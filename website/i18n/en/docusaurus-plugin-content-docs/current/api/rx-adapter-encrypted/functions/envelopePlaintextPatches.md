@@ -4,7 +4,7 @@
 function envelopePlaintextPatches(args): Promise<Record<string, unknown>>;
 ```
 
-Defined in: [rx-adapter-encrypted/src/encrypt-patch.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L23)
+Defined in: [rx-adapter-encrypted/src/encrypt-patch.ts:23](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/encrypt-patch.ts#L23)
 
 遍历明文补丁的顶层键；对于 `entity.encryptedPropertyMap` 中存在的键，
 将值替换为 `keyring.encrypt` 生成的信封字符串。未加密的键直接复制。

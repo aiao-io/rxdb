@@ -1,6 +1,6 @@
 # PGliteRestoreOptions
 
-Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L65)
+Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:65](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L65)
 
 PGlite 恢复选项。
 
@@ -16,7 +16,7 @@ PGlite 恢复选项。
 readonly onStage?: (stage) => void | Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L72)
+Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:72](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L72)
 
 阶段回调，会被 `await`。
 
@@ -42,7 +42,7 @@ Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:72](https:/
 readonly signal?: AbortSignal;
 ```
 
-Defined in: [rx/dist/backup/backup.interface.d.ts:137](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/backup/backup.interface.d.ts#L137)
+Defined in: [rx/dist/backup/backup.interface.d.ts:137](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/backup/backup.interface.d.ts#L137)
 
 在成功提交边界之前取消。
 

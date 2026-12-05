@@ -1,6 +1,6 @@
 # SerializedEvent
 
-Defined in: [types.ts:127](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L127)
+Defined in: [types.ts:127](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L127)
 
 序列化后的 RxDB 事件。
 
@@ -12,7 +12,7 @@ Defined in: [types.ts:127](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 data: Record<string, unknown>;
 ```
 
-Defined in: [types.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L132)
+Defined in: [types.ts:132](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L132)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [types.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 eventType: string;
 ```
 
-Defined in: [types.ts:129](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L129)
+Defined in: [types.ts:129](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L129)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [types.ts:129](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 id: string;
 ```
 
-Defined in: [types.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L128)
+Defined in: [types.ts:128](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L128)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [types.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 sequence: number;
 ```
 
-Defined in: [types.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L131)
+Defined in: [types.ts:131](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L131)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [types.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 timestamp: number;
 ```
 
-Defined in: [types.ts:130](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L130)
+Defined in: [types.ts:130](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L130)

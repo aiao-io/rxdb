@@ -4,7 +4,7 @@
 function throttle<Func>(func, timeFrame): (this, ...args) => void;
 ```
 
-Defined in: [utils/src/function/throttle.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/function/throttle.ts#L32)
+Defined in: [utils/src/function/throttle.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/function/throttle.ts#L32)
 
 创建一个节流函数，确保函数在指定时间间隔内最多执行一次
 与防抖不同，节流会定期执行函数，而非等待最后一次调用后执行，适用于限制高频事件（如滚动、调整大小）的触发频率

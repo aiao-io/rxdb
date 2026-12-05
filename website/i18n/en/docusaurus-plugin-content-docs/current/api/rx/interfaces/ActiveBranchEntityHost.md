@@ -1,6 +1,6 @@
 # ActiveBranchEntityHost
 
-Defined in: [rx/src/system/active-branch-guard.ts:145](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L145)
+Defined in: [rx/src/system/active-branch-guard.ts:145](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L145)
 
 [resolveSingleActiveBranch](/api/rx/functions/resolveSingleActiveBranch.md) 建 `main` 时需要的最小能力。
 
@@ -18,6 +18,6 @@ Defined in: [rx/src/system/active-branch-guard.ts:145](https://github.com/aiao-i
 readonly entityManager: EntityManager;
 ```
 
-Defined in: [rx/src/system/active-branch-guard.ts:147](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L147)
+Defined in: [rx/src/system/active-branch-guard.ts:147](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/active-branch-guard.ts#L147)
 
 用来 `instantiate(RxDBBranch)`

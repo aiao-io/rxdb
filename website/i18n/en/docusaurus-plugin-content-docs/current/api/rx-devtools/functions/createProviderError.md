@@ -4,7 +4,7 @@
 function createProviderError(code): DevToolsErrorPayload;
 ```
 
-Defined in: [v2/error-mapping.ts:176](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/error-mapping.ts#L176)
+Defined in: [v2/error-mapping.ts:176](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/error-mapping.ts#L176)
 
 按共享的可重试性表构造一个 provider 错误。
 

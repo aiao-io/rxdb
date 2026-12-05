@@ -1,6 +1,6 @@
 # PaletteGroup
 
-Defined in: [palette/controller.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L54)
+Defined in: [palette/controller.ts:54](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L54)
 
 结果分组。
 
@@ -12,7 +12,7 @@ Defined in: [palette/controller.ts:54](https://github.com/aiao-io/rxdb/blob/167a
 readonly entries: PaletteEntry[];
 ```
 
-Defined in: [palette/controller.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L62)
+Defined in: [palette/controller.ts:62](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L62)
 
 结果。
 
@@ -24,7 +24,7 @@ Defined in: [palette/controller.ts:62](https://github.com/aiao-io/rxdb/blob/167a
 readonly id: string;
 ```
 
-Defined in: [palette/controller.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L56)
+Defined in: [palette/controller.ts:56](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L56)
 
 来源标识。
 
@@ -36,7 +36,7 @@ Defined in: [palette/controller.ts:56](https://github.com/aiao-io/rxdb/blob/167a
 readonly label?: string;
 ```
 
-Defined in: [palette/controller.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L60)
+Defined in: [palette/controller.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L60)
 
 标题字面量。
 
@@ -48,6 +48,6 @@ Defined in: [palette/controller.ts:60](https://github.com/aiao-io/rxdb/blob/167a
 readonly labelKey?: string;
 ```
 
-Defined in: [palette/controller.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L58)
+Defined in: [palette/controller.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L58)
 
 标题翻译键。

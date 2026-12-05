@@ -4,7 +4,7 @@ sidebar_label: 'GraphPath⟨T⟩'
 
 # GraphPath`<T>`
 
-Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:255](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/dist/graph-repository.interface.d.ts#L255)
+Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:255](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/dist/graph-repository.interface.d.ts#L255)
 
 图路径结果
 
@@ -22,7 +22,7 @@ Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:255](https://g
 edges: object[];
 ```
 
-Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:264](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/dist/graph-repository.interface.d.ts#L264)
+Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:264](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/dist/graph-repository.interface.d.ts#L264)
 
 路径上的边数组（按顺序）
 
@@ -60,7 +60,7 @@ weight?: number | null;
 length: number;
 ```
 
-Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:273](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/dist/graph-repository.interface.d.ts#L273)
+Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:273](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/dist/graph-repository.interface.d.ts#L273)
 
 路径长度（跳数）
 
@@ -72,7 +72,7 @@ Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:273](https://g
 nodes: (InstanceType < T) > [];
 ```
 
-Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:260](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/dist/graph-repository.interface.d.ts#L260)
+Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:260](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/dist/graph-repository.interface.d.ts#L260)
 
 路径上的节点数组（按顺序）
 包括源节点和目标节点
@@ -85,6 +85,6 @@ Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:260](https://g
 totalWeight?: number;
 ```
 
-Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:277](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/dist/graph-repository.interface.d.ts#L277)
+Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:277](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/dist/graph-repository.interface.d.ts#L277)
 
 总权重（如果启用了边权重）

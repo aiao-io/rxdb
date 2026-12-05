@@ -4,7 +4,7 @@
 const MERGE_BRANCH_FAILED: 'MERGE_BRANCH_FAILED';
 ```
 
-Defined in: [rx/src/rx-events.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L94)
+Defined in: [rx/src/rx-events.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L94)
 
 分支合并失败事件类型
 

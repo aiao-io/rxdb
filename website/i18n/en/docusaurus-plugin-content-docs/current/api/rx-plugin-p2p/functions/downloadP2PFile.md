@@ -4,7 +4,7 @@
 function downloadP2PFile(options): Promise<P2PTransferResult>;
 ```
 
-Defined in: [rx-plugin-p2p/src/fallback.ts:203](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L203)
+Defined in: [rx-plugin-p2p/src/fallback.ts:203](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/fallback.ts#L203)
 
 先尝试 peer；没有 peer 或 P2P 可重试地失败时显式走服务器回退。
 

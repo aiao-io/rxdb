@@ -4,7 +4,7 @@ sidebar_label: 'MenuNode⟨TIcon⟩'
 
 # MenuNode`<TIcon>`
 
-Defined in: [layout/menu.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L4)
+Defined in: [layout/menu.ts:4](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L4)
 
 导航菜单节点。
 
@@ -22,7 +22,7 @@ Defined in: [layout/menu.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca1
 readonly children?: readonly MenuNode<TIcon>[];
 ```
 
-Defined in: [layout/menu.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L14)
+Defined in: [layout/menu.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L14)
 
 子节点。
 
@@ -34,7 +34,7 @@ Defined in: [layout/menu.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 readonly expanded?: boolean;
 ```
 
-Defined in: [layout/menu.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L16)
+Defined in: [layout/menu.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L16)
 
 分组初始是否展开；当前页所在分组总是展开。
 
@@ -46,7 +46,7 @@ Defined in: [layout/menu.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 readonly icon?: TIcon;
 ```
 
-Defined in: [layout/menu.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L10)
+Defined in: [layout/menu.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L10)
 
 图标，类型由三端绑定决定（React 节点、Vue 组件、Angular 图标名等）。
 
@@ -58,7 +58,7 @@ Defined in: [layout/menu.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 readonly id: string;
 ```
 
-Defined in: [layout/menu.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L6)
+Defined in: [layout/menu.ts:6](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L6)
 
 唯一标识。
 
@@ -70,7 +70,7 @@ Defined in: [layout/menu.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca1
 readonly label: string;
 ```
 
-Defined in: [layout/menu.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L8)
+Defined in: [layout/menu.ts:8](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L8)
 
 显示文本。
 
@@ -82,7 +82,7 @@ Defined in: [layout/menu.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca1
 readonly route?: string;
 ```
 
-Defined in: [layout/menu.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L12)
+Defined in: [layout/menu.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L12)
 
 路由地址；纯分组节点没有。
 
@@ -94,6 +94,6 @@ Defined in: [layout/menu.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 readonly testId?: string;
 ```
 
-Defined in: [layout/menu.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L18)
+Defined in: [layout/menu.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L18)
 
 测试标识，渲染为 `data-testid`。

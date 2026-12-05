@@ -1,6 +1,6 @@
 # DesktopSqliteClient
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L90)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L90)
 
 通过桌面 host 访问本地 SQLite 文件的客户端。
 
@@ -22,7 +22,7 @@ Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:90](
 readonly resolvedLocation: string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L93)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:93](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L93)
 
 host 解析出的逻辑位置，仅供诊断（AC#3）。
 
@@ -36,7 +36,7 @@ host 解析出的逻辑位置，仅供诊断（AC#3）。
 get sessionId(): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L95)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L95)
 
 本客户端在 host 上的会话 ID，用于把推送过来的变更事件对号入座。
 
@@ -52,7 +52,7 @@ Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:95](
 addEventListener(type, handler): Promise<void>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:149](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L149)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:149](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L149)
 
 注册变更事件监听。
 
@@ -88,7 +88,7 @@ Promise，注册方一律 `await`，否则监听可能尚未生效就开始写�
 beginSystemMigrationTransactionSql(): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:161](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L161)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:161](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L161)
 
 系统 schema 迁移使用的最强锁 SQL。
 
@@ -110,7 +110,7 @@ host 在 `open` 应答里给出的语句
 beginTransactionSql(): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L155)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:155](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L155)
 
 开启普通事务的 SQL。
 
@@ -132,7 +132,7 @@ host 在 `open` 应答里给出的语句
 describeBlankDatabase(): Promise<SqliteBlankDatabase>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L183)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:183](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L183)
 
 描述 host 上新建空库本来的样子。
 
@@ -160,7 +160,7 @@ Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:183]
 disconnect(): Promise<void>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:202](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L202)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:202](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L202)
 
 断开会话。
 
@@ -198,7 +198,7 @@ Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:202]
 execute(sql, bindings?): Promise<SqliteSuccessResult>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L128)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:128](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L128)
 
 在 host 上执行 SQL。
 
@@ -231,7 +231,7 @@ Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:128]
 setChangeEventsMuted(muted): Promise<void>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L172)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:172](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L172)
 
 暂停 / 恢复本会话的变更事件采集（US-217 恢复整库时静音）。
 
@@ -266,7 +266,7 @@ Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:172]
 version(): Promise<string>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L134)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:134](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L134)
 
 报告 host 侧 SQLite 引擎的版本。
 
@@ -292,7 +292,7 @@ static connect(
 ): Promise<DesktopSqliteClient>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L106)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:106](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L106)
 
 打开一个桌面数据库会话。
 
@@ -322,7 +322,7 @@ Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:106]
 static drop(transport, storage): Promise<boolean>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L119)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:119](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L119)
 
 删掉 host 上的一个库文件及其日志旁文件（US-313：回收只读检出位的快照库）。
 

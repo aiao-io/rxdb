@@ -1,6 +1,6 @@
 # BranchNotMaterializedError
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L123)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:123](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L123)
 
 物化依据不足，整次尝试以 `branch_not_materialized` 全量回滚（FR-044）。
 
@@ -36,7 +36,7 @@ new BranchNotMaterializedError(
 ): BranchNotMaterializedError;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L143)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:143](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L143)
 
 #### Parameters
 
@@ -74,7 +74,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 readonly attemptId: string | null;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:145](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L145)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:145](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L145)
 
 本次尝试的 attempt id，可据此清理或续用；一次都还没开始时是 `null`
 
@@ -86,7 +86,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 readonly branchId: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:144](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L144)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:144](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L144)
 
 物化失败的目标分支 id
 
@@ -98,7 +98,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 readonly cause?: unknown;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L148)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:148](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L148)
 
 来源方抛出的原始错误；只有 `source_failed` 带它
 
@@ -114,7 +114,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 readonly code: CommitErrorCode = CommitErrorCode.branch_not_materialized;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L125)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:125](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L125)
 
 错误码，恒为 [CommitErrorCode.branch\_not\_materialized](/api/rx-plugin-working-tree/variables/CommitErrorCode.md#branch_not_materialized)
 
@@ -126,7 +126,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 readonly detail: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:147](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L147)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:147](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L147)
 
 人读的补充说明
 
@@ -138,7 +138,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 message: string;
 ```
 
-Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
@@ -152,7 +152,7 @@ Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14
 name: string;
 ```
 
-Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
@@ -166,7 +166,7 @@ Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14
 readonly reason: BranchNotMaterializedReason;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:146](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L146)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:146](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-materialization.ts#L146)
 
 成因
 
@@ -178,7 +178,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/branch-materialization.ts:1
 stack?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 
@@ -192,7 +192,7 @@ Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14
 static stackTraceLimit: number;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:67](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L67)
 
 The `Error.stackTraceLimit` property specifies the number of stack frames
 collected by a stack trace (whether generated by `new Error().stack` or
@@ -216,7 +216,7 @@ not capture any frames.
 static captureStackTrace(targetObject, constructorOpt?): void;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:51](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L51)
 
 Creates a `.stack` property on `targetObject`, which when accessed returns
 a string representing the location in the code at which
@@ -285,7 +285,7 @@ a();
 static prepareStackTrace(err, stackTraces): any;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
+Defined in: [node\_modules/.pnpm/@types+node@26.6.11/node\_modules/@types/node/globals.d.ts:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+node@26.6.11/node_modules/@types/node/globals.d.ts#L55)
 
 #### Parameters
 

@@ -4,7 +4,7 @@
 function rxDBColumnTypeToPGliteType(property): PGliteDataType;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.utils.ts:231](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L231)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:231](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L231)
 
 将 RxDB 属性类型转换为 PGlite 数据类型
 

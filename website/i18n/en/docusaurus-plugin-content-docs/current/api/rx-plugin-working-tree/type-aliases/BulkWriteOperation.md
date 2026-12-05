@@ -4,7 +4,7 @@
 type BulkWriteOperation = InterceptedBulkWrite;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L32)
+Defined in: [rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L32)
 
 受门禁约束的两个 adapter 公开批量写方法。
 

@@ -4,7 +4,7 @@
 function cloneDeep<T>(value): T;
 ```
 
-Defined in: [utils/src/object/cloneDeep.ts:144](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/object/cloneDeep.ts#L144)
+Defined in: [utils/src/object/cloneDeep.ts:144](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/object/cloneDeep.ts#L144)
 
 深拷贝值。
 

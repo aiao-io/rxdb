@@ -4,6 +4,6 @@
 const WORKING_TREE_INITIAL_ASYNC_STATES: WorkingTreeAsyncStates;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:184](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L184)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:184](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L184)
 
 十四项全部「还没人问过」；三端入口的初值只有这一份。

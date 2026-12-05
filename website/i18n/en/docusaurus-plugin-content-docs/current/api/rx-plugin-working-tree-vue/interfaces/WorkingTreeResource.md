@@ -1,6 +1,6 @@
 # WorkingTreeResource
 
-Defined in: [use-working-tree.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L56)
+Defined in: [use-working-tree.ts:56](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L56)
 
 [useWorkingTree](/api/rx-plugin-working-tree-vue/functions/useWorkingTree.md) 的返回值。
 
@@ -34,7 +34,7 @@ Defined in: [use-working-tree.ts:56](https://github.com/aiao-io/rxdb/blob/167a80
 readonly checkBranchFromCommit: (commitId) => Promise<WorkingTreeBranchFromCommitCheck>;
 ```
 
-Defined in: [use-working-tree.ts:114](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L114)
+Defined in: [use-working-tree.ts:114](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L114)
 
 判一个可达提交能不能拿来建分支；三种被拒成因走返回值，不是异常。
 
@@ -56,7 +56,7 @@ Defined in: [use-working-tree.ts:114](https://github.com/aiao-io/rxdb/blob/167a8
 readonly checkBranchFromCommitState: ComputedRef<WorkingTreeCommandState<WorkingTreeBranchFromCommitCheck>>;
 ```
 
-Defined in: [use-working-tree.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L82)
+Defined in: [use-working-tree.ts:82](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L82)
 
 上一次 `checkBranchFromCommit()` 的相位；**没有 empty** —— 能建与三种被拒成因都是结果
 
@@ -68,7 +68,7 @@ Defined in: [use-working-tree.ts:82](https://github.com/aiao-io/rxdb/blob/167a80
 readonly commit: (message, options) => Promise<CommitResult>;
 ```
 
-Defined in: [use-working-tree.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L101)
+Defined in: [use-working-tree.ts:101](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L101)
 
 提交工作树里的**全部**未提交单元；CAS 落败走返回值，不是异常。
 
@@ -91,7 +91,7 @@ Defined in: [use-working-tree.ts:101](https://github.com/aiao-io/rxdb/blob/167a8
 readonly commitChanges: (commitId) => Promise<CommitChangeSetPage>;
 ```
 
-Defined in: [use-working-tree.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L99)
+Defined in: [use-working-tree.ts:99](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L99)
 
 读一个 commit 的全部变更单元。
 
@@ -113,7 +113,7 @@ Defined in: [use-working-tree.ts:99](https://github.com/aiao-io/rxdb/blob/167a80
 readonly commitChangesState: ComputedRef<WorkingTreeQueryState<CommitChangeSetPage>>;
 ```
 
-Defined in: [use-working-tree.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L70)
+Defined in: [use-working-tree.ts:70](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L70)
 
 单个 commit 变更集的相位；零变更单元（基线节点）是 `empty`
 
@@ -125,7 +125,7 @@ Defined in: [use-working-tree.ts:70](https://github.com/aiao-io/rxdb/blob/167a80
 readonly commitState: ComputedRef<WorkingTreeCommandState<CommitResult>>;
 ```
 
-Defined in: [use-working-tree.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L72)
+Defined in: [use-working-tree.ts:72](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L72)
 
 上一次 `commit()` 的相位；**没有 empty** —— 零未提交变更是 `empty_commit` 错误
 
@@ -137,7 +137,7 @@ Defined in: [use-working-tree.ts:72](https://github.com/aiao-io/rxdb/blob/167a80
 readonly createBranchFromCommit: (branchId, commitId) => Promise<WorkingTreeCreateBranchFromCommitResult>;
 ```
 
-Defined in: [use-working-tree.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L116)
+Defined in: [use-working-tree.ts:116](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L116)
 
 从一个可达提交建分支，不切换、不重读 status；三种被拒成因走返回值，不是异常。
 
@@ -160,7 +160,7 @@ Defined in: [use-working-tree.ts:116](https://github.com/aiao-io/rxdb/blob/167a8
 readonly createBranchFromCommitState: ComputedRef<WorkingTreeCommandState<WorkingTreeCreateBranchFromCommitResult>>;
 ```
 
-Defined in: [use-working-tree.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L84)
+Defined in: [use-working-tree.ts:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L84)
 
 上一次 `createBranchFromCommit()` 的相位；**没有 empty** —— 建好了与三种被拒成因都是结果
 
@@ -172,7 +172,7 @@ Defined in: [use-working-tree.ts:84](https://github.com/aiao-io/rxdb/blob/167a80
 readonly diff: (options?) => Promise<WorkingTreeDiff>;
 ```
 
-Defined in: [use-working-tree.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L95)
+Defined in: [use-working-tree.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L95)
 
 读当前分支相对 HEAD 的未提交改动。
 
@@ -194,7 +194,7 @@ Defined in: [use-working-tree.ts:95](https://github.com/aiao-io/rxdb/blob/167a80
 readonly diffState: ComputedRef<WorkingTreeQueryState<WorkingTreeDiff>>;
 ```
 
-Defined in: [use-working-tree.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L66)
+Defined in: [use-working-tree.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L66)
 
 未提交改动的相位；零条目是 `empty`
 
@@ -206,7 +206,7 @@ Defined in: [use-working-tree.ts:66](https://github.com/aiao-io/rxdb/blob/167a80
 readonly discard: (options) => Promise<WorkingTreeDiscardResult>;
 ```
 
-Defined in: [use-working-tree.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L103)
+Defined in: [use-working-tree.ts:103](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L103)
 
 把工作树整体退回 HEAD；成功后自动重读一次 status。
 
@@ -228,7 +228,7 @@ Defined in: [use-working-tree.ts:103](https://github.com/aiao-io/rxdb/blob/167a8
 readonly discardState: ComputedRef<WorkingTreeCommandState<WorkingTreeDiscardResult>>;
 ```
 
-Defined in: [use-working-tree.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L74)
+Defined in: [use-working-tree.ts:74](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L74)
 
 上一次 `discard()` 的相位；**没有 empty** —— `discardedCount: 0` 是成功的 no-op
 
@@ -240,7 +240,7 @@ Defined in: [use-working-tree.ts:74](https://github.com/aiao-io/rxdb/blob/167a80
 readonly enable: () => Promise<CommitCapabilityInfo>;
 ```
 
-Defined in: [use-working-tree.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L89)
+Defined in: [use-working-tree.ts:89](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L89)
 
 启用提交能力；成功后自动重读一次 status。
 
@@ -256,7 +256,7 @@ Defined in: [use-working-tree.ts:89](https://github.com/aiao-io/rxdb/blob/167a80
 readonly enableIfEmpty: () => Promise<WorkingTreeEnableIfEmptyResult>;
 ```
 
-Defined in: [use-working-tree.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L91)
+Defined in: [use-working-tree.ts:91](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L91)
 
 库为空时自动启用、有内容时跳过；三种结局后都自动重读一次 status。
 
@@ -272,7 +272,7 @@ Defined in: [use-working-tree.ts:91](https://github.com/aiao-io/rxdb/blob/167a80
 readonly enableIfEmptyState: ComputedRef<WorkingTreeCommandState<WorkingTreeEnableIfEmptyResult>>;
 ```
 
-Defined in: [use-working-tree.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L62)
+Defined in: [use-working-tree.ts:62](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L62)
 
 上一次 `enableIfEmpty()` 的相位；**没有 empty** —— `not_empty` 是结果，不是「没有内容」
 
@@ -284,7 +284,7 @@ Defined in: [use-working-tree.ts:62](https://github.com/aiao-io/rxdb/blob/167a80
 readonly enableState: ComputedRef<WorkingTreeCommandState<CommitCapabilityInfo>>;
 ```
 
-Defined in: [use-working-tree.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L60)
+Defined in: [use-working-tree.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L60)
 
 上一次 `enable()` 的相位
 
@@ -296,7 +296,7 @@ Defined in: [use-working-tree.ts:60](https://github.com/aiao-io/rxdb/blob/167a80
 readonly isEnabled: () => Promise<boolean>;
 ```
 
-Defined in: [use-working-tree.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L87)
+Defined in: [use-working-tree.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L87)
 
 读取这个库启没启用提交能力。
 
@@ -312,7 +312,7 @@ Defined in: [use-working-tree.ts:87](https://github.com/aiao-io/rxdb/blob/167a80
 readonly isEnabledState: ComputedRef<WorkingTreeCommandState<boolean>>;
 ```
 
-Defined in: [use-working-tree.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L58)
+Defined in: [use-working-tree.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L58)
 
 这个库启没启用提交能力；`boolean` 没有空形态，因此**没有 empty 相位**
 
@@ -324,7 +324,7 @@ Defined in: [use-working-tree.ts:58](https://github.com/aiao-io/rxdb/blob/167a80
 readonly listCommits: (options?) => Promise<CommitLogPage>;
 ```
 
-Defined in: [use-working-tree.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L97)
+Defined in: [use-working-tree.ts:97](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L97)
 
 读当前分支的可达提交历史。
 
@@ -346,7 +346,7 @@ Defined in: [use-working-tree.ts:97](https://github.com/aiao-io/rxdb/blob/167a80
 readonly listCommitsState: ComputedRef<WorkingTreeQueryState<CommitLogPage>>;
 ```
 
-Defined in: [use-working-tree.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L68)
+Defined in: [use-working-tree.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L68)
 
 提交历史的相位；空历史是 `empty`
 
@@ -358,7 +358,7 @@ Defined in: [use-working-tree.ts:68](https://github.com/aiao-io/rxdb/blob/167a80
 readonly restore: (target, options) => Promise<WorkingTreeRestoreResult>;
 ```
 
-Defined in: [use-working-tree.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L105)
+Defined in: [use-working-tree.ts:105](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L105)
 
 把一个可达历史 commit 的内容写回工作树；被拒走返回值，不是异常。成功与否都重读 status。
 
@@ -383,7 +383,7 @@ readonly restoreSession: () => Promise<
   | null>;
 ```
 
-Defined in: [use-working-tree.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L110)
+Defined in: [use-working-tree.ts:110](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L110)
 
 读当前分支那个未结束的恢复会话；没有就是 `null`。
 
@@ -403,7 +403,7 @@ readonly restoreSessionState: ComputedRef<WorkingTreeQueryState<
   | null>>;
 ```
 
-Defined in: [use-working-tree.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L78)
+Defined in: [use-working-tree.ts:78](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L78)
 
 未结束恢复会话的相位；没有会话是 `empty`，**带着**那个 `null`
 
@@ -415,7 +415,7 @@ Defined in: [use-working-tree.ts:78](https://github.com/aiao-io/rxdb/blob/167a80
 readonly restoreState: ComputedRef<WorkingTreeCommandState<WorkingTreeRestoreResult>>;
 ```
 
-Defined in: [use-working-tree.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L76)
+Defined in: [use-working-tree.ts:76](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L76)
 
 上一次 `restore()` 的相位；**没有 empty** —— 四个被拒成因与 `restoredCount: 0` 都是结果
 
@@ -427,7 +427,7 @@ Defined in: [use-working-tree.ts:76](https://github.com/aiao-io/rxdb/blob/167a80
 readonly status: () => Promise<WorkingTreeStatus>;
 ```
 
-Defined in: [use-working-tree.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L93)
+Defined in: [use-working-tree.ts:93](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L93)
 
 读当前分支的工作树摘要。
 
@@ -443,7 +443,7 @@ Defined in: [use-working-tree.ts:93](https://github.com/aiao-io/rxdb/blob/167a80
 readonly statusState: ComputedRef<WorkingTreeQueryState<WorkingTreeStatus>>;
 ```
 
-Defined in: [use-working-tree.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L64)
+Defined in: [use-working-tree.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L64)
 
 工作树摘要的相位；干净工作树是 `empty`，**带着**那份 status
 
@@ -455,7 +455,7 @@ Defined in: [use-working-tree.ts:64](https://github.com/aiao-io/rxdb/blob/167a80
 readonly switchBranch: (branchId, options?) => Promise<void>;
 ```
 
-Defined in: [use-working-tree.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L112)
+Defined in: [use-working-tree.ts:112](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L112)
 
 切到另一条分支；被 `requireClean` 拒掉时抛 `WorkingTreeDirtyError`。成功后自动重读一次 status。
 
@@ -478,6 +478,6 @@ Defined in: [use-working-tree.ts:112](https://github.com/aiao-io/rxdb/blob/167a8
 readonly switchBranchState: ComputedRef<WorkingTreeCommandState<void>>;
 ```
 
-Defined in: [use-working-tree.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L80)
+Defined in: [use-working-tree.ts:80](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L80)
 
 上一次 `switchBranch()` 的相位；**没有 empty** —— 切到当前分支是成功的 no-op

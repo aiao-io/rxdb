@@ -1,6 +1,6 @@
 # RxDBPluginP2PFiles
 
-Defined in: [rx-plugin-p2p/src/plugin.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/plugin.ts#L15)
+Defined in: [rx-plugin-p2p/src/plugin.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/plugin.ts#L15)
 
 P2P 插件壳：在 `use()` 时把清单实体登记进本实例配置。
 
@@ -26,7 +26,7 @@ P2P 插件壳：在 `use()` 时把清单实体登记进本实例配置。
 new RxDBPluginP2PFiles(rxdb): RxDBPluginP2PFiles;
 ```
 
-Defined in: [rx-plugin-p2p/src/plugin.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/plugin.ts#L25)
+Defined in: [rx-plugin-p2p/src/plugin.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/plugin.ts#L25)
 
 #### Parameters
 
@@ -54,7 +54,7 @@ Error 实例已经 `init()`（已调用过 `connect()`）
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [rx-plugin-p2p/src/plugin.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/plugin.ts#L17)
+Defined in: [rx-plugin-p2p/src/plugin.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/plugin.ts#L17)
 
 作用域式生命周期：不需要 `destroy()`。
 
@@ -70,7 +70,7 @@ Defined in: [rx-plugin-p2p/src/plugin.ts:17](https://github.com/aiao-io/rxdb/blo
 name: Uncapitalize<string> = 'p2pFiles';
 ```
 
-Defined in: [rx-plugin-p2p/src/plugin.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/plugin.ts#L19)
+Defined in: [rx-plugin-p2p/src/plugin.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/plugin.ts#L19)
 
 插件名。
 
@@ -86,7 +86,7 @@ Defined in: [rx-plugin-p2p/src/plugin.ts:19](https://github.com/aiao-io/rxdb/blo
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-plugin.d.ts#L183)
+Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-plugin.d.ts#L183)
 
 #### Inherited from
 
@@ -100,7 +100,7 @@ Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rxdb/blob/16
 install(): void;
 ```
 
-Defined in: [rx-plugin-p2p/src/plugin.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/plugin.ts#L35)
+Defined in: [rx-plugin-p2p/src/plugin.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/plugin.ts#L35)
 
 清单实体已在 `use()` 时登记；连接期间不创建任何资源。
 

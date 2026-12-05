@@ -4,7 +4,7 @@
 function createDevToolsV2Message<TType>(type, payload, options): DevToolsV2Envelope<TType>;
 ```
 
-Defined in: [v2/wire.ts:431](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L431)
+Defined in: [v2/wire.ts:431](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L431)
 
 构造一条 v2 消息。
 

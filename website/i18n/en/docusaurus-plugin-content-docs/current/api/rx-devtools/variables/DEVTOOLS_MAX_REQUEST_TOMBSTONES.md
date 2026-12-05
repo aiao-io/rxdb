@@ -4,7 +4,7 @@
 const DEVTOOLS_MAX_REQUEST_TOMBSTONES: 4096;
 ```
 
-Defined in: [v2/constants.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/constants.ts#L54)
+Defined in: [v2/constants.ts:54](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/constants.ts#L54)
 
 单 session 终态 request ID 墓碑上限。
 

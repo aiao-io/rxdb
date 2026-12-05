@@ -1,6 +1,6 @@
 # DesktopHostOpenResult
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L165)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:165](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L165)
 
 `open` 请求的响应。
 
@@ -12,7 +12,7 @@ Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:165]
 readonly beginSystemMigrationTransactionSql: string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:187](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L187)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:187](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L187)
 
 host 后端做系统 schema 迁移时使用的最强锁 SQL。
 
@@ -24,7 +24,7 @@ host 后端做系统 schema 迁移时使用的最强锁 SQL。
 readonly beginTransactionSql: string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:185](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L185)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:185](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L185)
 
 host 后端开启普通事务使用的 SQL。
 
@@ -36,7 +36,7 @@ host 后端开启普通事务使用的 SQL。
 readonly protocolVersion: number;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L183)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:183](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L183)
 
 host 所讲的线协议版本；与 [DesktopHostHandshakeResult.protocolVersion](/api/rx-adapter-electron/interfaces/DesktopHostHandshakeResult.md#protocolversion) 同源。
 
@@ -54,7 +54,7 @@ host 所讲的线协议版本；与 [DesktopHostHandshakeResult.protocolVersion]
 readonly resolvedLocation: string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L174)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:174](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L174)
 
 已解析的**逻辑**位置，仅供诊断与日志（AC#3）。
 
@@ -71,4 +71,4 @@ Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:174]
 readonly sessionId: string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:166](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L166)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:166](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L166)

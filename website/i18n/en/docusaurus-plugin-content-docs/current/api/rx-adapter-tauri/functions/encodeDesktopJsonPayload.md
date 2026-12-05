@@ -4,7 +4,7 @@
 function encodeDesktopJsonPayload(value): unknown;
 ```
 
-Defined in: [rx-adapter-tauri/src/desktop-json-codec.ts:163](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-tauri/src/desktop-json-codec.ts#L163)
+Defined in: [rx-adapter-tauri/src/desktop-json-codec.ts:163](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-tauri/src/desktop-json-codec.ts#L163)
 
 把协议负载编码成纯 JSON 可序列化的形状。
 

@@ -4,7 +4,7 @@
 function structuralEqual(a, b): boolean;
 ```
 
-Defined in: [rx-model/src/structural-equal.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/structural-equal.ts#L10)
+Defined in: [rx-model/src/structural-equal.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/structural-equal.ts#L10)
 
 结构化深比较，替代 JSON.stringify 比较。
 递归比较对象和数组，不依赖 key 序列化顺序。

@@ -4,7 +4,7 @@
 function createWechatFileVFS(module, options): MiniProgramFileVFS;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:559](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L559)
+Defined in: [rx-adapter-miniprogram/src/wechat-file-vfs.ts:559](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/wechat-file-vfs.ts#L559)
 
 创建单连接、回滚日志模式的微信同步文件 VFS；`createMiniProgramFileVFS` 的微信封装。
 

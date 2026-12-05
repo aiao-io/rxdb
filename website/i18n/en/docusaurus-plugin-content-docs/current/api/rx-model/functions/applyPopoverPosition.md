@@ -4,7 +4,7 @@
 function applyPopoverPosition(el, triggerRect, gap?, minSpaceBelow?): void;
 ```
 
-Defined in: [rx-model/src/query-builder/utils/popover-position.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/popover-position.ts#L29)
+Defined in: [rx-model/src/query-builder/utils/popover-position.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/popover-position.ts#L29)
 
 将 calcPopoverPosition 的结果直接应用到弹出层 DOM 元素。
 

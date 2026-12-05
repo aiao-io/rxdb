@@ -1,6 +1,6 @@
 # SubqueryBuilderComponent
 
-Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L68)
+Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L68)
 
 子查询构建器组件
 
@@ -25,7 +25,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 new SubqueryBuilderComponent(): SubqueryBuilderComponent;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:114](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L114)
+Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:114](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L114)
 
 #### Returns
 
@@ -39,7 +39,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 readonly fields: InputSignal<FieldMetadata[]>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L82)
+Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:82](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L82)
 
 字段列表
 
@@ -51,7 +51,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 readonly hasRules: Signal<boolean | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L102)
+Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:102](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L102)
 
 是否有规则
 
@@ -65,7 +65,7 @@ readonly initialQuery: InputSignal<
   | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L85)
+Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:85](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L85)
 
 初始查询
 
@@ -77,7 +77,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 readonly maxDepth: InputSignal<number>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L88)
+Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:88](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L88)
 
 最大嵌套层级
 
@@ -94,7 +94,7 @@ readonly queryChange: OutputEmitterRef<
   | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L91)
+Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:91](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L91)
 
 查询变更事件
 
@@ -106,7 +106,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 readonly rootGroup: Signal<UIRuleGroup | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L97)
+Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:97](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L97)
 
 根规则组
 
@@ -118,7 +118,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 readonly validationChange: OutputEmitterRef<ValidationResult>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L94)
+Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L94)
 
 验证变更事件
 
@@ -132,7 +132,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 get modelI18n(): ModelI18n;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L110)
+Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:110](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L110)
 
 ##### Returns
 
@@ -148,7 +148,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 get t(): (key, params?) => string;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L107)
+Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:107](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L107)
 
 ##### Returns
 
@@ -162,7 +162,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 handleAddFirstRule(): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:177](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L177)
+Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:177](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L177)
 
 添加第一条规则
 
@@ -178,7 +178,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 handleClear(): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:192](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L192)
+Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:192](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L192)
 
 清空所有规则
 
@@ -194,7 +194,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 ngOnDestroy(): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L172)
+Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:172](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L172)
 
 销毁服务
 
@@ -214,7 +214,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 onAddGroup(parentId): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:202](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L202)
+Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:202](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L202)
 
 添加子组到指定组
 
@@ -236,7 +236,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 onAddRule(event): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:197](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L197)
+Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:197](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L197)
 
 添加规则到指定组
 
@@ -260,7 +260,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 onRemoveItem(id): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:207](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L207)
+Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:207](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L207)
 
 删除规则或组
 
@@ -282,7 +282,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 onUpdateCombinator(event): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:217](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L217)
+Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:217](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L217)
 
 更新组合器
 
@@ -306,7 +306,7 @@ Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builde
 onUpdateRule(event): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:212](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L212)
+Defined in: [rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts:212](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/subquery-builder/subquery-builder.component.ts#L212)
 
 更新规则
 

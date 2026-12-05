@@ -4,7 +4,7 @@ sidebar_label: 'RuleGroupBase⟨T, K, RT⟩'
 
 # RuleGroupBase`<T, K, RT>`
 
-Defined in: [rx/src/repository/query.interface.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L123)
+Defined in: [rx/src/repository/query.interface.ts:123](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L123)
 
 查询规则组（基础）
 用于生成的类型文件，可以组合出更多复杂的类型
@@ -25,7 +25,7 @@ Defined in: [rx/src/repository/query.interface.ts:123](https://github.com/aiao-i
 combinator: 'and' | 'or';
 ```
 
-Defined in: [rx/src/repository/query.interface.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L124)
+Defined in: [rx/src/repository/query.interface.ts:124](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L124)
 
 ---
 
@@ -35,4 +35,4 @@ Defined in: [rx/src/repository/query.interface.ts:124](https://github.com/aiao-i
 rules: (RuleGroupBase<T, K, RT> | RT)[];
 ```
 
-Defined in: [rx/src/repository/query.interface.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L125)
+Defined in: [rx/src/repository/query.interface.ts:125](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L125)

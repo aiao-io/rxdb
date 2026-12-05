@@ -4,7 +4,7 @@ sidebar_label: 'Repository⟨T, RT⟩'
 
 # Repository`<T, RT>`
 
-Defined in: [rx/src/repository/Repository.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L89)
+Defined in: [rx/src/repository/Repository.ts:89](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L89)
 
 实体仓库
 根据配置决策实体的具体操作
@@ -33,7 +33,7 @@ Defined in: [rx/src/repository/Repository.ts:89](https://github.com/aiao-io/rxdb
 new Repository<T, RT>(rxdb, EntityType): Repository<T, RT>;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:181](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L181)
+Defined in: [rx/src/repository/Repository.ts:181](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L181)
 
 #### Parameters
 
@@ -58,7 +58,7 @@ Defined in: [rx/src/repository/Repository.ts:181](https://github.com/aiao-io/rxd
 readonly EntityType: T;
 ```
 
-Defined in: [rx/src/repository/RepositoryBase.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L44)
+Defined in: [rx/src/repository/RepositoryBase.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L44)
 
 #### Inherited from
 
@@ -72,7 +72,7 @@ Defined in: [rx/src/repository/RepositoryBase.ts:44](https://github.com/aiao-io/
 protected readonly local$: Observable<RT>;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:153](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L153)
+Defined in: [rx/src/repository/Repository.ts:153](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L153)
 
 本地仓库
 
@@ -84,7 +84,7 @@ Defined in: [rx/src/repository/Repository.ts:153](https://github.com/aiao-io/rxd
 protected readonly primary$: Observable<RT>;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L165)
+Defined in: [rx/src/repository/Repository.ts:165](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L165)
 
 主仓库（根据 SyncOptions 选择 local 或 remote）
 
@@ -99,7 +99,7 @@ Defined in: [rx/src/repository/Repository.ts:165](https://github.com/aiao-io/rxd
 protected readonly queryManager: QueryManager<T>;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:170](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L170)
+Defined in: [rx/src/repository/Repository.ts:170](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L170)
 
 查询缓存管理器
 
@@ -111,7 +111,7 @@ Defined in: [rx/src/repository/Repository.ts:170](https://github.com/aiao-io/rxd
 protected readonly remote$: Observable<IRepository<T>>;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:158](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L158)
+Defined in: [rx/src/repository/Repository.ts:158](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L158)
 
 远程仓库
 
@@ -123,7 +123,7 @@ Defined in: [rx/src/repository/Repository.ts:158](https://github.com/aiao-io/rxd
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [rx/src/repository/RepositoryBase.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L43)
+Defined in: [rx/src/repository/RepositoryBase.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L43)
 
 #### Inherited from
 
@@ -137,7 +137,7 @@ Defined in: [rx/src/repository/RepositoryBase.ts:43](https://github.com/aiao-io/
 readonly sync: SyncOptions;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:179](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L179)
+Defined in: [rx/src/repository/Repository.ts:179](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L179)
 
 本实例对该实体的生效同步配置（经 `rxdb.entitySync.resolve` 解析）
 
@@ -154,7 +154,7 @@ Defined in: [rx/src/repository/Repository.ts:179](https://github.com/aiao-io/rxd
 protected static _STATIC_METHODS: string[];
 ```
 
-Defined in: [rx/src/repository/Repository.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L139)
+Defined in: [rx/src/repository/Repository.ts:139](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L139)
 
 子类声明的"静态方法名"清单，用于把 `User.findOne(...)` 这样的方法
 注入到实体类上（[EntityManager.init](/api/rx/interfaces/EntityManager.md#init) 时挂）。
@@ -178,7 +178,7 @@ Defined in: [rx/src/repository/Repository.ts:139](https://github.com/aiao-io/rxd
 get static staticMethods(): string[];
 ```
 
-Defined in: [rx/src/repository/RepositoryBase.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L38)
+Defined in: [rx/src/repository/RepositoryBase.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L38)
 
 当前类（含继承链上各层）声明的全部静态方法名
 
@@ -203,7 +203,7 @@ Defined in: [rx/src/repository/RepositoryBase.ts:38](https://github.com/aiao-io/
 protected _setLocal(entity): void;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:587](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L587)
+Defined in: [rx/src/repository/Repository.ts:587](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L587)
 
 设置状态 local
 
@@ -225,7 +225,7 @@ Defined in: [rx/src/repository/Repository.ts:587](https://github.com/aiao-io/rxd
 protected _setLocals(entities): void;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:599](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L599)
+Defined in: [rx/src/repository/Repository.ts:599](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L599)
 
 #### Parameters
 
@@ -245,7 +245,7 @@ Defined in: [rx/src/repository/Repository.ts:599](https://github.com/aiao-io/rxd
 count(options): Observable<number>;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:440](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L440)
+Defined in: [rx/src/repository/Repository.ts:440](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L440)
 
 查询实体数量
 
@@ -267,7 +267,7 @@ Defined in: [rx/src/repository/Repository.ts:440](https://github.com/aiao-io/rxd
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:457](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L457)
+Defined in: [rx/src/repository/Repository.ts:457](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L457)
 
 创建实体
 
@@ -302,7 +302,7 @@ Defined in: [rx/src/repository/Repository.ts:457](https://github.com/aiao-io/rxd
 createEntityRef(data): EntityInstanceType<T>;
 ```
 
-Defined in: [rx/src/repository/RepositoryBase.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L58)
+Defined in: [rx/src/repository/RepositoryBase.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L58)
 
 创建（或复用）一个实体引用
 
@@ -336,7 +336,7 @@ Defined in: [rx/src/repository/RepositoryBase.ts:58](https://github.com/aiao-io/
 destroy(): void;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:242](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L242)
+Defined in: [rx/src/repository/Repository.ts:242](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L242)
 
 #### Returns
 
@@ -350,7 +350,7 @@ Defined in: [rx/src/repository/Repository.ts:242](https://github.com/aiao-io/rxd
 find(options): Observable<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:332](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L332)
+Defined in: [rx/src/repository/Repository.ts:332](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L332)
 
 查询多个实体
 
@@ -372,7 +372,7 @@ Defined in: [rx/src/repository/Repository.ts:332](https://github.com/aiao-io/rxd
 findAll(options): Observable<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:370](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L370)
+Defined in: [rx/src/repository/Repository.ts:370](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L370)
 
 查询所有实体
 
@@ -394,7 +394,7 @@ Defined in: [rx/src/repository/Repository.ts:370](https://github.com/aiao-io/rxd
 findByCursor(options): Observable<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:399](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L399)
+Defined in: [rx/src/repository/Repository.ts:399](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L399)
 
 通过游标进行分页查询
 
@@ -427,7 +427,7 @@ Defined in: [rx/src/repository/Repository.ts:399](https://github.com/aiao-io/rxd
 findOne(options): Observable<InstanceType<T> | null>;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:291](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L291)
+Defined in: [rx/src/repository/Repository.ts:291](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L291)
 
 查找一个实体
 
@@ -449,7 +449,7 @@ Defined in: [rx/src/repository/Repository.ts:291](https://github.com/aiao-io/rxd
 findOneOrFail(options): Observable<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:310](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L310)
+Defined in: [rx/src/repository/Repository.ts:310](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L310)
 
 查找一个实体，查不到就抛出错误
 
@@ -471,7 +471,7 @@ Defined in: [rx/src/repository/Repository.ts:310](https://github.com/aiao-io/rxd
 get(id): Observable<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:257](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L257)
+Defined in: [rx/src/repository/Repository.ts:257](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L257)
 
 根据 id 获取实体
 
@@ -495,7 +495,7 @@ getEntityRef(id):
   | undefined;
 ```
 
-Defined in: [rx/src/repository/RepositoryBase.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L68)
+Defined in: [rx/src/repository/RepositoryBase.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L68)
 
 按 ID 在当前进程的实体缓存中查找实体
 
@@ -524,7 +524,7 @@ Defined in: [rx/src/repository/RepositoryBase.ts:68](https://github.com/aiao-io/
 hasEntityRef(id): boolean;
 ```
 
-Defined in: [rx/src/repository/RepositoryBase.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L82)
+Defined in: [rx/src/repository/RepositoryBase.ts:82](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L82)
 
 判定当前进程的实体缓存里是否有指定 ID
 
@@ -557,7 +557,7 @@ Defined in: [rx/src/repository/RepositoryBase.ts:82](https://github.com/aiao-io/
 protected rawQuery(sql, params?): Promise<RawQueryResult>;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:576](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L576)
+Defined in: [rx/src/repository/Repository.ts:576](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L576)
 
 执行原始 SQL 查询
 用于条件 UPDATE 等需要绕过 ORM 的场景
@@ -581,7 +581,7 @@ Defined in: [rx/src/repository/Repository.ts:576](https://github.com/aiao-io/rxd
 refreshAllQueries(): void;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:238](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L238)
+Defined in: [rx/src/repository/Repository.ts:238](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L238)
 
 **`Internal`**
 
@@ -599,7 +599,7 @@ Defined in: [rx/src/repository/Repository.ts:238](https://github.com/aiao-io/rxd
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:515](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L515)
+Defined in: [rx/src/repository/Repository.ts:515](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L515)
 
 删除实体
 
@@ -634,7 +634,7 @@ Defined in: [rx/src/repository/Repository.ts:515](https://github.com/aiao-io/rxd
 reorder(id, target): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:551](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L551)
+Defined in: [rx/src/repository/Repository.ts:551](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L551)
 
 把一行移到目标位置（仅限启用了 `manualOrder` 的实体）
 
@@ -688,7 +688,7 @@ await todos.reorder(todoId, { group: { completed: true } }); // 分组排序：�
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/src/repository/Repository.ts:490](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L490)
+Defined in: [rx/src/repository/Repository.ts:490](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/Repository.ts#L490)
 
 更新实体
 
@@ -733,7 +733,7 @@ update 是规则形式时，读前像、判定与写入同在本地主适配器�
 updateEntity(entity, update): void;
 ```
 
-Defined in: [rx/src/repository/RepositoryBase.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L97)
+Defined in: [rx/src/repository/RepositoryBase.ts:97](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/RepositoryBase.ts#L97)
 
 用 `update` 覆盖实体字段
 

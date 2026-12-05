@@ -1,6 +1,6 @@
 # RxDBAdapterDesktopError
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts#L58)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts#L58)
 
 桌面适配器错误。
 
@@ -25,7 +25,7 @@ new RxDBAdapterDesktopError(
 ): RxDBAdapterDesktopError;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts#L74)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:74](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts#L74)
 
 #### Parameters
 
@@ -51,7 +51,7 @@ Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:74](https://
 cause?: unknown;
 ```
 
-Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es2022.error.d.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es2022.error.d.ts#L24)
 
 #### Inherited from
 
@@ -65,7 +65,7 @@ Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14
 readonly code: RxDBAdapterDesktopErrorCode;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts#L59)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts#L59)
 
 ---
 
@@ -75,7 +75,7 @@ Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:59](https://
 readonly detail: string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts#L68)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts#L68)
 
 未加 `[code]` 前缀的原始描述。
 
@@ -92,7 +92,7 @@ renderer 侧读到 `[open_failed] [open_failed] ...`。
 message: string;
 ```
 
-Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
@@ -106,7 +106,7 @@ Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14
 readonly name: "RxDBAdapterDesktopError" = "RxDBAdapterDesktopError";
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts#L60)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts#L60)
 
 #### Overrides
 
@@ -120,7 +120,7 @@ Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:60](https://
 stack?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 

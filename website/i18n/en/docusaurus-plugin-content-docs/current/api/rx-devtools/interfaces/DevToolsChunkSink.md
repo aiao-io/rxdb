@@ -1,6 +1,6 @@
 # DevToolsChunkSink
 
-Defined in: [provider/types.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L92)
+Defined in: [provider/types.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L92)
 
 分块传输的字节下沉口。
 
@@ -26,7 +26,7 @@ Defined in: [provider/types.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d1
 commit(): Promise<void>;
 ```
 
-Defined in: [provider/types.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L109)
+Defined in: [provider/types.ts:109](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L109)
 
 把临时文件提交为正式文件。仅在完整校验通过的 COMPLETE 之后调用。
 
@@ -44,7 +44,7 @@ Defined in: [provider/types.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d
 discard(): Promise<void>;
 ```
 
-Defined in: [provider/types.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L119)
+Defined in: [provider/types.ts:119](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L119)
 
 丢弃临时文件与全部中间状态。
 
@@ -66,7 +66,7 @@ Defined in: [provider/types.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d
 write(data): Promise<void>;
 ```
 
-Defined in: [provider/types.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L102)
+Defined in: [provider/types.ts:102](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L102)
 
 写入一块已解码的字节。
 

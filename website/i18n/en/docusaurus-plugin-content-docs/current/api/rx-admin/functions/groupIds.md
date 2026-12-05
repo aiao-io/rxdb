@@ -4,7 +4,7 @@
 function groupIds<T>(nodes): string[];
 ```
 
-Defined in: [layout/menu.ts:158](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L158)
+Defined in: [layout/menu.ts:158](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L158)
 
 菜单里的全部分组（有子项的节点）id，含嵌套分组，先序。
 

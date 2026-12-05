@@ -4,7 +4,7 @@
 function buildFtsTriggersSql(table, fields, options?): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/fts/build-fts-triggers.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/build-fts-triggers.ts#L83)
+Defined in: [rx-adapter-pglite/src/fts/build-fts-triggers.ts:83](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/build-fts-triggers.ts#L83)
 
 生成 PostgreSQL FTS 同步 trigger（函数 + trigger）。
 

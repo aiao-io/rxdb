@@ -1,6 +1,6 @@
 # KeyringStorageBinding
 
-Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L24)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L24)
 
 由各 adapter（sqlite-core、pglite …）实现，用于读写 keyring 单例行。
 
@@ -12,7 +12,7 @@ Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:24](https://github.com/
 readSingleton(): Promise<KeyringRow | null>;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L26)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L26)
 
 返回单例行；keyring 表为空时返回 `null`。
 
@@ -28,7 +28,7 @@ Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:26](https://github.com/
 writeSingleton(row): Promise<void>;
 ```
 
-Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L33)
+Defined in: [rx-adapter-encrypted/src/keyring-storage.ts:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/keyring-storage.ts#L33)
 
 插入单例行。如果行已存在，实现必须抛
 `EncryptedConfigurationError(code: 'keyring_singleton_conflict')`

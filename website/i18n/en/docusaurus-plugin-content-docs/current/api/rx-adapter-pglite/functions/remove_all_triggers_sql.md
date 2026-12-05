@@ -4,7 +4,7 @@
 function remove_all_triggers_sql(adapter, tableSet): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/table/remove\_trigger\_sql.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table/remove_trigger_sql.ts#L62)
+Defined in: [rx-adapter-pglite/src/table/remove\_trigger\_sql.ts:62](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table/remove_trigger_sql.ts#L62)
 
 生成删除所有实体触发器的 SQL
 

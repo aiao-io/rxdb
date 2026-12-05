@@ -12,7 +12,7 @@ type DevToolsProviderResult =
     };
 ```
 
-Defined in: [provider/types.ts:167](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L167)
+Defined in: [provider/types.ts:167](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L167)
 
 一次 provider 调用的结果。
 

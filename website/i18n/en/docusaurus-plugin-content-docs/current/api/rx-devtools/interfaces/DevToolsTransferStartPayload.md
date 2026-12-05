@@ -1,6 +1,6 @@
 # DevToolsTransferStartPayload
 
-Defined in: [v2/wire.ts:154](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L154)
+Defined in: [v2/wire.ts:154](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L154)
 
 `TRANSFER_START` 载荷。
 
@@ -12,7 +12,7 @@ Defined in: [v2/wire.ts:154](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 readonly requestId: string;
 ```
 
-Defined in: [v2/wire.ts:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L157)
+Defined in: [v2/wire.ts:157](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L157)
 
 发起本次传输的请求；用于把 transfer 的终态归因到某条 REQUEST。
 
@@ -24,7 +24,7 @@ Defined in: [v2/wire.ts:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 readonly totalBytes: number;
 ```
 
-Defined in: [v2/wire.ts:159](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L159)
+Defined in: [v2/wire.ts:159](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L159)
 
 声明的解码后总字节数；是否超限由协商出的三方最小值判定，不在 wire 层。
 
@@ -36,4 +36,4 @@ Defined in: [v2/wire.ts:159](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 readonly transferId: string;
 ```
 
-Defined in: [v2/wire.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L155)
+Defined in: [v2/wire.ts:155](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L155)

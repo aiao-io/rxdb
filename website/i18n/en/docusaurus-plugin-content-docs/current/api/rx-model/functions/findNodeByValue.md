@@ -4,7 +4,7 @@
 function findNodeByValue(nodes, value): FieldTreeNode | undefined;
 ```
 
-Defined in: [rx-model/src/query-builder/utils/field-tree.ts:303](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L303)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:303](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L303)
 
 在树中查找节点
 

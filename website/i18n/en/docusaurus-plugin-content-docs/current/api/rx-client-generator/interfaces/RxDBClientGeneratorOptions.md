@@ -1,6 +1,6 @@
 # RxDBClientGeneratorOptions
 
-Defined in: [core/RxDBClientGenerator.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L45)
+Defined in: [core/RxDBClientGenerator.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L45)
 
 RxDB 客户端生成器的代码形态与查询类型配置。
 
@@ -12,7 +12,7 @@ RxDB 客户端生成器的代码形态与查询类型配置。
 relationQueryDeep?: number;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L53)
+Defined in: [core/RxDBClientGenerator.ts:53](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L53)
 
 关系查询深度
 最小为 1
@@ -41,7 +41,7 @@ Defined in: [core/RxDBClientGenerator.ts:53](https://github.com/aiao-io/rxdb/blo
 splitFiles?: boolean;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L58)
+Defined in: [core/RxDBClientGenerator.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L58)
 
 是否按 entity 名字拆分到独立文件，index 文件集合导出所有 entity
 

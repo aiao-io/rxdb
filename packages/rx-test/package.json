@@ -2,9 +2,9 @@
   "name": "@aiao/rx-test",
   "version": "0.0.28",
   "description": "Cross-framework fixtures and test utilities for Aiao RxDB packages.",
-  "homepage": "https://rxdb.aiao.io/docs/frameworks",
+  "homepage": "https://rx.aiao.io/docs/frameworks",
   "bugs": {
-    "url": "https://github.com/aiao-io/rxdb/issues"
+    "url": "https://github.com/aiao-io/rx/issues"
   },
   "keywords": [
     "aiao",
@@ -18,7 +18,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aiao-io/rxdb.git",
+    "url": "git+https://github.com/aiao-io/rx.git",
     "directory": "packages/rx-test"
   },
   "type": "module",

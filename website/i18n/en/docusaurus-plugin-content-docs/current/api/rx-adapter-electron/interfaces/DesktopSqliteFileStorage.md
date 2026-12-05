@@ -1,6 +1,6 @@
 # DesktopSqliteFileStorage
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts#L13)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts#L13)
 
 SQLite 单文件桌面存储。
 
@@ -17,7 +17,7 @@ SQLite 单文件桌面存储。
 readonly databaseName: string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts#L16)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts#L16)
 
 应用作用域内的逻辑数据库名，例如 `app.sqlite3`。
 
@@ -29,4 +29,4 @@ Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:16](https:
 readonly engine: "sqlite";
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts#L14)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts#L14)

@@ -4,7 +4,7 @@
 function isCommitLogPageEmpty(page): boolean;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:287](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L287)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:287](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L287)
 
 `listCommits()` 的空：这个分支还没有历史。
 

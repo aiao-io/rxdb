@@ -4,7 +4,7 @@
 function parseCombo(combo): ParsedCombo;
 ```
 
-Defined in: [shortcuts/combo.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L72)
+Defined in: [shortcuts/combo.ts:72](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L72)
 
 解析组合键文本，如 `Mod+K`、`Alt+Shift+L`、`Mod+,`。
 

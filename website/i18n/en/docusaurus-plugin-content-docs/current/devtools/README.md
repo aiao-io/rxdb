@@ -65,7 +65,7 @@ The I18n panel shows the current language, available languages, the message cata
 
 After installing the browser extension, the DevTools panel appears in the browser developer tools (F12 → RxDB tab).
 
-The extension source lives at [apps/rxdb-devtools-extension](https://github.com/aiao-io/rxdb/tree/main/apps/rxdb-devtools-extension) (Manifest V3). The panel itself is in the shared library `modules/rxdb-devtools-panel`; the Chrome / Electron / Tauri hosts share one UI and state machine, and `apps/rxdb-devtools-extension` only provides the Chrome-side host adaptation.
+The extension source lives at [apps/rxdb-devtools-extension](https://github.com/aiao-io/rx/tree/main/apps/rxdb-devtools-extension) (Manifest V3). The panel itself is in the shared library `modules/rxdb-devtools-panel`; the Chrome / Electron / Tauri hosts share one UI and state machine, and `apps/rxdb-devtools-extension` only provides the Chrome-side host adaptation.
 
 ## Desktop debugging
 

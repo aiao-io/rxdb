@@ -4,7 +4,7 @@
 function transformValueJsToSqlite(value, property): SQLiteCompatibleType | undefined;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:166](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L166)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.utils.ts:166](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.utils.ts#L166)
 
 将 JS 类型值转换为 SQLite 兼容类型
 

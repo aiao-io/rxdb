@@ -1,6 +1,6 @@
 # CreateCapability
 
-Defined in: [rx-model/src/entity-capabilities.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L76)
+Defined in: [rx-model/src/entity-capabilities.ts:76](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L76)
 
 一条待建的行能不能新建，不能时的原因
 
@@ -12,7 +12,7 @@ Defined in: [rx-model/src/entity-capabilities.ts:76](https://github.com/aiao-io/
 readonly canCreate: boolean;
 ```
 
-Defined in: [rx-model/src/entity-capabilities.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L78)
+Defined in: [rx-model/src/entity-capabilities.ts:78](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L78)
 
 这一行可新建
 
@@ -24,6 +24,6 @@ Defined in: [rx-model/src/entity-capabilities.ts:78](https://github.com/aiao-io/
 readonly createReason?: CapabilityDeniedReason;
 ```
 
-Defined in: [rx-model/src/entity-capabilities.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L80)
+Defined in: [rx-model/src/entity-capabilities.ts:80](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L80)
 
 不可新建的原因；可新建时没有

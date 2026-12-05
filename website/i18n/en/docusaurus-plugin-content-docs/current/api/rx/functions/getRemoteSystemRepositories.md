@@ -11,7 +11,7 @@ function getRemoteSystemRepositories(
 }>;
 ```
 
-Defined in: [rx/src/system/system-repositories.ts:127](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system-repositories.ts#L127)
+Defined in: [rx/src/system/system-repositories.ts:127](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system-repositories.ts#L127)
 
 取远端适配器上的系统表仓库。
 

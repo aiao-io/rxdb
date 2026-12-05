@@ -4,7 +4,7 @@ sidebar_label: 'FindDescendantsQuery⟨T⟩'
 
 # FindDescendantsQuery`<T>`
 
-Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/query/tree-query.interface.ts#L16)
+Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/query/tree-query.interface.ts#L16)
 
 FindDescendants 查询任务
 查找指定实体的所有后代节点
@@ -23,7 +23,7 @@ FindDescendants 查询任务
 options: FindTreeOptions<T>;
 ```
 
-Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/query/tree-query.interface.ts#L18)
+Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/query/tree-query.interface.ts#L18)
 
 ---
 
@@ -33,4 +33,4 @@ Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:18](https://github
 type: 'findDescendants';
 ```
 
-Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/query/tree-query.interface.ts#L17)
+Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/query/tree-query.interface.ts#L17)

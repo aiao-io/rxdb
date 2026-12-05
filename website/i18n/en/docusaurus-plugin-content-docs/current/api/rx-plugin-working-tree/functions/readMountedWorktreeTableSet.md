@@ -4,7 +4,7 @@
 function readMountedWorktreeTableSet(database): WorktreeTableSet;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L123)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:123](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L123)
 
 本实例此刻挂的那套表：`worktreeTableSet$` 在订阅当下交出的那一套（US-314 C1）。
 

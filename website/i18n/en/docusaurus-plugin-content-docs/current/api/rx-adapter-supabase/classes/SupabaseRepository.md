@@ -4,7 +4,7 @@ sidebar_label: 'SupabaseRepository⟨T⟩'
 
 # SupabaseRepository`<T>`
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L99)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:99](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L99)
 
 Supabase Repository（Supabase 仓库）
 提供对 Supabase 表的 CRUD 操作
@@ -35,7 +35,7 @@ Supabase Repository（Supabase 仓库）
 new SupabaseRepository<T>(adapter, EntityType): SupabaseRepository<T>;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L102)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:102](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L102)
 
 #### Parameters
 
@@ -60,7 +60,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:102](https://github.c
 protected readonly adapter: RxDBAdapterSupabase;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L103)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:103](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L103)
 
 ---
 
@@ -70,7 +70,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:103](https://github.c
 readonly EntityType: T;
 ```
 
-Defined in: [rx/dist/repository/RepositoryBase.d.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L20)
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L20)
 
 #### Inherited from
 
@@ -84,7 +84,7 @@ Defined in: [rx/dist/repository/RepositoryBase.d.ts:20](https://github.com/aiao-
 protected readonly metadata: EntityMetadata;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L100)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:100](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L100)
 
 ---
 
@@ -94,7 +94,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:100](https://github.c
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [rx/dist/repository/RepositoryBase.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L19)
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L19)
 
 #### Inherited from
 
@@ -108,7 +108,7 @@ Defined in: [rx/dist/repository/RepositoryBase.d.ts:19](https://github.com/aiao-
 protected static _STATIC_METHODS: string[];
 ```
 
-Defined in: [rx/dist/repository/RepositoryBase.d.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L29)
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L29)
 
 子类声明的"静态方法名"清单，用于把 `User.findOne(...)` 这样的方法
 注入到实体类上（[EntityManager.init](/api/rx/interfaces/EntityManager.md#init) 时挂）。
@@ -132,7 +132,7 @@ Defined in: [rx/dist/repository/RepositoryBase.d.ts:29](https://github.com/aiao-
 get static staticMethods(): string[];
 ```
 
-Defined in: [rx/dist/repository/RepositoryBase.d.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L37)
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L37)
 
 当前类（含继承链上各层）声明的全部静态方法名
 
@@ -157,7 +157,7 @@ Defined in: [rx/dist/repository/RepositoryBase.d.ts:37](https://github.com/aiao-
 buildSelectFields(where, fields?): string;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:301](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L301)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:301](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L301)
 
 构建包含关系条件所需嵌入的 SELECT 字段。
 
@@ -182,7 +182,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:301](https://github.c
 protected column_name(field): string;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:313](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L313)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:313](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L313)
 
 #### Parameters
 
@@ -202,7 +202,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:313](https://github.c
 count(options): Promise<number>;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:196](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L196)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:196](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L196)
 
 统计满足条件的实体数量。
 
@@ -245,7 +245,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:196](https://github.c
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:221](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L221)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:221](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L221)
 
 创建实体并落库。
 
@@ -283,7 +283,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:221](https://github.c
 createEntityRef(data): EntityInstanceType<T>;
 ```
 
-Defined in: [rx/dist/repository/RepositoryBase.d.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L50)
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L50)
 
 创建（或复用）一个实体引用
 
@@ -317,7 +317,7 @@ Defined in: [rx/dist/repository/RepositoryBase.d.ts:50](https://github.com/aiao-
 find(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L121)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:121](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L121)
 
 查询多个实体。
 
@@ -358,7 +358,7 @@ getEntityRef(id):
   | undefined;
 ```
 
-Defined in: [rx/dist/repository/RepositoryBase.d.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L57)
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:57](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L57)
 
 按 ID 在当前进程的实体缓存中查找实体
 
@@ -387,7 +387,7 @@ Defined in: [rx/dist/repository/RepositoryBase.d.ts:57](https://github.com/aiao-
 hasEntityRef(id): boolean;
 ```
 
-Defined in: [rx/dist/repository/RepositoryBase.d.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L68)
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L68)
 
 判定当前进程的实体缓存里是否有指定 ID
 
@@ -420,7 +420,7 @@ Defined in: [rx/dist/repository/RepositoryBase.d.ts:68](https://github.com/aiao-
 protected primary_key_column(): string;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:309](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L309)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:309](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L309)
 
 #### Returns
 
@@ -434,7 +434,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:309](https://github.c
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:280](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L280)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:280](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L280)
 
 按 id 硬删除实体（无软删 / tombstone）。
 
@@ -472,7 +472,7 @@ RLS 拒绝，或删除的行与目标 id 不符
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:256](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L256)
+Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:256](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/SupabaseRepository.ts#L256)
 
 按 id 部分更新实体。
 
@@ -514,7 +514,7 @@ Defined in: [rx-adapter-supabase/src/SupabaseRepository.ts:256](https://github.c
 updateEntity(entity, update): void;
 ```
 
-Defined in: [rx/dist/repository/RepositoryBase.d.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L80)
+Defined in: [rx/dist/repository/RepositoryBase.d.ts:80](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/RepositoryBase.d.ts#L80)
 
 用 `update` 覆盖实体字段
 

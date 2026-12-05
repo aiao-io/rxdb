@@ -4,7 +4,7 @@
 function describeEntityFields(metadata, resolve): EntityFieldsDescriptor;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:556](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L556)
+Defined in: [rx/src/entity/entity-field.utils.ts:556](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L556)
 
 生成一个实体的完整字段描述。
 

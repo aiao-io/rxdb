@@ -1,6 +1,6 @@
 # RxDBBackupHeldLock
 
-Defined in: [rx/src/backup/backup-lock.ts:2](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-lock.ts#L2)
+Defined in: [rx/src/backup/backup-lock.ts:2](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-lock.ts#L2)
 
 已获得的 Web Lock。
 
@@ -12,7 +12,7 @@ Defined in: [rx/src/backup/backup-lock.ts:2](https://github.com/aiao-io/rxdb/blo
 release(): Promise<void>;
 ```
 
-Defined in: [rx/src/backup/backup-lock.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-lock.ts#L10)
+Defined in: [rx/src/backup/backup-lock.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-lock.ts#L10)
 
 释放锁，幂等。
 

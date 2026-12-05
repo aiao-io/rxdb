@@ -4,7 +4,7 @@
 const useEntityFormHeadless: (options) => UseEntityFormResult = useEntityForm;
 ```
 
-Defined in: [rx-model-react/src/entity-form/headless.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/headless.ts#L60)
+Defined in: [rx-model-react/src/entity-form/headless.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/headless.ts#L60)
 
 便于组合式 API 使用的命名别名。
 

@@ -1,6 +1,6 @@
 # RowMoveCommitHooks
 
-Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L68)
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L68)
 
 行拖放落库时与界面交互的钩子
 
@@ -12,7 +12,7 @@ Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:68](https://github
 readonly enabled: boolean;
 ```
 
-Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L70)
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:70](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L70)
 
 放下这一刻列表是否允许拖拽排序（[canReorderEntityList](/api/rx-model-vue/functions/canReorderEntityList.md) 的结论）
 
@@ -24,7 +24,7 @@ Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:70](https://github
 reorder(move): Promise<unknown>;
 ```
 
-Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L72)
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:72](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L72)
 
 落库重排，通常是 `repository.reorder(move.id, { prevId, nextId })`
 
@@ -46,7 +46,7 @@ Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:72](https://github
 restore(): void;
 ```
 
-Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L74)
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:74](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L74)
 
 把表格行恢复成最近一次已提交的顺序
 
@@ -62,7 +62,7 @@ Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:74](https://github
 setError(error): void;
 ```
 
-Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L78)
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:78](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L78)
 
 显示（或用 `null` 清除）落库错误
 
@@ -84,7 +84,7 @@ Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:78](https://github
 setPending(pending): void;
 ```
 
-Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L76)
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:76](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L76)
 
 重排进行中状态变化
 

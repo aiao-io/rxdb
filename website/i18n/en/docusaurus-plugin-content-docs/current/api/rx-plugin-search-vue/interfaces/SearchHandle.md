@@ -1,6 +1,6 @@
 # SearchHandle
 
-Defined in: [rx-plugin-search/dist/types.d.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L78)
+Defined in: [rx-plugin-search/dist/types.d.ts:78](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L78)
 
 由 `collection.search()` / `rxDB.search()` 返回的响应式句柄。
 
@@ -17,7 +17,7 @@ readonly error$: Observable<
   | undefined>;
 ```
 
-Defined in: [rx-plugin-search/dist/types.d.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L84)
+Defined in: [rx-plugin-search/dist/types.d.ts:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L84)
 
 最近一次执行错误；空查询与归一化后为空不视为错误
 
@@ -29,7 +29,7 @@ Defined in: [rx-plugin-search/dist/types.d.ts:84](https://github.com/aiao-io/rxd
 readonly hasMore$: Observable<boolean>;
 ```
 
-Defined in: [rx-plugin-search/dist/types.d.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L86)
+Defined in: [rx-plugin-search/dist/types.d.ts:86](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L86)
 
 是否还有下一页结果可加载
 
@@ -41,7 +41,7 @@ Defined in: [rx-plugin-search/dist/types.d.ts:86](https://github.com/aiao-io/rxd
 readonly results$: Observable<readonly Readonly<SearchResult>[]>;
 ```
 
-Defined in: [rx-plugin-search/dist/types.d.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L80)
+Defined in: [rx-plugin-search/dist/types.d.ts:80](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L80)
 
 响应式只读快照；数组与元素均在运行时冻结
 
@@ -53,7 +53,7 @@ Defined in: [rx-plugin-search/dist/types.d.ts:80](https://github.com/aiao-io/rxd
 readonly state$: Observable<SearchState>;
 ```
 
-Defined in: [rx-plugin-search/dist/types.d.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L82)
+Defined in: [rx-plugin-search/dist/types.d.ts:82](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L82)
 
 当前状态（便于非框架场景读取）
 
@@ -65,7 +65,7 @@ Defined in: [rx-plugin-search/dist/types.d.ts:82](https://github.com/aiao-io/rxd
 clear(): void;
 ```
 
-Defined in: [rx-plugin-search/dist/types.d.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L92)
+Defined in: [rx-plugin-search/dist/types.d.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L92)
 
 清空查询词，回到 `idle`，清空 results / error / pagination
 
@@ -81,7 +81,7 @@ Defined in: [rx-plugin-search/dist/types.d.ts:92](https://github.com/aiao-io/rxd
 destroy(): void;
 ```
 
-Defined in: [rx-plugin-search/dist/types.d.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L96)
+Defined in: [rx-plugin-search/dist/types.d.ts:96](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L96)
 
 取消订阅并释放资源（框架层自动调用）
 
@@ -97,7 +97,7 @@ Defined in: [rx-plugin-search/dist/types.d.ts:96](https://github.com/aiao-io/rxd
 loadMore(): Promise<void>;
 ```
 
-Defined in: [rx-plugin-search/dist/types.d.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L90)
+Defined in: [rx-plugin-search/dist/types.d.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L90)
 
 加载下一页；无更多数据时 no-op
 
@@ -113,7 +113,7 @@ Defined in: [rx-plugin-search/dist/types.d.ts:90](https://github.com/aiao-io/rxd
 retry(): void;
 ```
 
-Defined in: [rx-plugin-search/dist/types.d.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L94)
+Defined in: [rx-plugin-search/dist/types.d.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L94)
 
 在 `error` 状态下以最后一次查询词重新触发
 
@@ -129,7 +129,7 @@ Defined in: [rx-plugin-search/dist/types.d.ts:94](https://github.com/aiao-io/rxd
 setQuery(query): void;
 ```
 
-Defined in: [rx-plugin-search/dist/types.d.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L88)
+Defined in: [rx-plugin-search/dist/types.d.ts:88](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/dist/types.d.ts#L88)
 
 更新查询词（触发防抖）
 

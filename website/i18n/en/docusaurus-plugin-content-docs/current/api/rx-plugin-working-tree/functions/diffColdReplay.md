@@ -4,7 +4,7 @@
 function diffColdReplay(replayed, actual): readonly ColdReplayMismatch[];
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:303](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L303)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:303](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L303)
 
 比对重放结果与业务表实际内容
 

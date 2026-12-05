@@ -4,7 +4,7 @@
 type RxDBGrantSource = 'app' | 'remote';
 ```
 
-Defined in: [rx/src/grants/grant-snapshot.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grant-snapshot.ts#L20)
+Defined in: [rx/src/grants/grant-snapshot.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/grants/grant-snapshot.ts#L20)
 
 授权快照的来源
 

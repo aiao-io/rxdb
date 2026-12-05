@@ -12,7 +12,7 @@ type JsonValue =
     };
 ```
 
-Defined in: [rx/src/entity/entity-value.utils.ts:296](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-value.utils.ts#L296)
+Defined in: [rx/src/entity/entity-value.utils.ts:296](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-value.utils.ts#L296)
 
 JSON 可序列化的值。
 

@@ -1,6 +1,6 @@
 # TreeItemDirective
 
-Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L52)
+Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:52](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L52)
 
 树节点高亮指令（Angular 侧 `TreeItemDirective` 的 React 等价物）。
 
@@ -31,7 +31,7 @@ new TreeItemDirective(): TreeItemDirective;
 get isActive(): boolean;
 ```
 
-Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L56)
+Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:56](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L56)
 
 当前节点是否处于激活（高亮）状态。
 
@@ -47,7 +47,7 @@ Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:56](ht
 setActiveStyles(): void;
 ```
 
-Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L61)
+Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:61](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L61)
 
 设置激活样式（键盘导航命中时）。
 
@@ -63,7 +63,7 @@ Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:61](ht
 setInactiveStyles(): void;
 ```
 
-Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L66)
+Defined in: [rx-model-react/src/query-builder/tree-select/tree-select.tsx:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/tree-select/tree-select.tsx#L66)
 
 清除激活样式。
 

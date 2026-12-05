@@ -4,7 +4,7 @@
 function captureCrudWrite<TResult>(port, token, write, businessWrite): Promise<TResult>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:448](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L448)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:448](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L448)
 
 把一次普通 CRUD 写入包进工作树捕获的四步（FR-039）
 

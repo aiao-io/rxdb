@@ -1,6 +1,6 @@
 # HandshakeMessage
 
-Defined in: [types.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L115)
+Defined in: [types.ts:115](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L115)
 
 握手消息。
 
@@ -30,7 +30,7 @@ Defined in: [types.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 direction: 'page-to-devtools';
 ```
 
-Defined in: [types.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L117)
+Defined in: [types.ts:117](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L117)
 
 #### Overrides
 
@@ -44,7 +44,7 @@ Defined in: [types.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 payload: HandshakePayload | null;
 ```
 
-Defined in: [types.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L93)
+Defined in: [types.ts:93](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L93)
 
 #### Inherited from
 
@@ -58,7 +58,7 @@ Defined in: [types.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 sequence: number;
 ```
 
-Defined in: [types.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L95)
+Defined in: [types.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L95)
 
 #### Inherited from
 
@@ -72,7 +72,7 @@ Defined in: [types.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 source: '@aiao/rx-devtools';
 ```
 
-Defined in: [types.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L90)
+Defined in: [types.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L90)
 
 #### Inherited from
 
@@ -86,7 +86,7 @@ Defined in: [types.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 tabId?: number;
 ```
 
-Defined in: [types.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L96)
+Defined in: [types.ts:96](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L96)
 
 #### Inherited from
 
@@ -100,7 +100,7 @@ Defined in: [types.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 timestamp: number;
 ```
 
-Defined in: [types.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L94)
+Defined in: [types.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L94)
 
 #### Inherited from
 
@@ -114,7 +114,7 @@ Defined in: [types.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 type: 'HANDSHAKE';
 ```
 
-Defined in: [types.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L116)
+Defined in: [types.ts:116](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L116)
 
 #### Overrides
 

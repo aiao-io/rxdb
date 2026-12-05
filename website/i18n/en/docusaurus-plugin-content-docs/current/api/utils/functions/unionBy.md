@@ -4,7 +4,7 @@
 function unionBy<T>(array, getKey): T[];
 ```
 
-Defined in: [utils/src/array/unionBy.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/array/unionBy.ts#L21)
+Defined in: [utils/src/array/unionBy.ts:21](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/array/unionBy.ts#L21)
 
 根据指定的键函数对数组进行去重，返回唯一元素的新数组
 使用键函数提取每个元素的唯一标识符，保留第一次出现的元素

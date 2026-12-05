@@ -4,7 +4,7 @@
 function provideI18n(runtime): Provider;
 ```
 
-Defined in: [rx-i18n-angular/src/use-i18n.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n-angular/src/use-i18n.ts#L24)
+Defined in: [rx-i18n-angular/src/use-i18n.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n-angular/src/use-i18n.ts#L24)
 
 在当前注入器中提供运行时，销毁责任归调用方。
 

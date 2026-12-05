@@ -1,6 +1,6 @@
 # RowMoveEvent
 
-Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L17)
+Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L17)
 
 单行拖放的结果：被拖行与它落点前后的邻居
 
@@ -17,7 +17,7 @@ Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:17](https://g
 readonly id: string;
 ```
 
-Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L19)
+Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L19)
 
 被拖动行的主键
 
@@ -29,7 +29,7 @@ Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:19](https://g
 readonly nextId: string | null;
 ```
 
-Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L23)
+Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:23](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L23)
 
 落点之后那一行的主键；落到尾部为 `null`
 
@@ -41,6 +41,6 @@ Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:23](https://g
 readonly prevId: string | null;
 ```
 
-Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L21)
+Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:21](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L21)
 
 落点之前那一行的主键；落到首部为 `null`

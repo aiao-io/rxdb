@@ -4,7 +4,7 @@
 function isReadOnlyStatement(sql): boolean;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/execute-sql.utils.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts#L48)
+Defined in: [rx-adapter-sqlite-core/src/execute-sql.utils.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts#L48)
 
 判断语句是否为纯读（SELECT / EXPLAIN）。
 

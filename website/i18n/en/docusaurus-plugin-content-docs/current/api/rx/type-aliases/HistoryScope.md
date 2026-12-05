@@ -22,7 +22,7 @@ type HistoryScope =
     };
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:230](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L230)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:230](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L230)
 
 历史记录作用域配置
 

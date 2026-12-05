@@ -1,6 +1,6 @@
 # RemoteDeferredForeignKey
 
-Defined in: [rx/src/rx-adapter.ts:954](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L954)
+Defined in: [rx/src/rx-adapter.ts:954](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L954)
 
 推送时先写空、同一个请求里再补写的外键属性（US-038）
 
@@ -17,7 +17,7 @@ Defined in: [rx/src/rx-adapter.ts:954](https://github.com/aiao-io/rxdb/blob/167a
 readonly entity: string;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:958](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L958)
+Defined in: [rx/src/rx-adapter.ts:958](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L958)
 
 实体名
 
@@ -29,7 +29,7 @@ Defined in: [rx/src/rx-adapter.ts:958](https://github.com/aiao-io/rxdb/blob/167a
 readonly namespace: string;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:956](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L956)
+Defined in: [rx/src/rx-adapter.ts:956](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L956)
 
 实体命名空间
 
@@ -41,6 +41,6 @@ Defined in: [rx/src/rx-adapter.ts:956](https://github.com/aiao-io/rxdb/blob/167a
 readonly property: string;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:960](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L960)
+Defined in: [rx/src/rx-adapter.ts:960](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L960)
 
 外键属性名（不是列名，适配器按元数据换成列）

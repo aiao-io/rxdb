@@ -1,6 +1,6 @@
 # RxDBPluginStorage
 
-Defined in: [rx-plugin-storage/src/plugin.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/plugin.ts#L24)
+Defined in: [rx-plugin-storage/src/plugin.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/plugin.ts#L24)
 
 把 [RxdbFileStorage](/api/rx-plugin-storage/classes/RxdbFileStorage.md) 安装到单个 RxDB 实例的插件生命周期对象。
 
@@ -29,7 +29,7 @@ Defined in: [rx-plugin-storage/src/plugin.ts:24](https://github.com/aiao-io/rxdb
 new RxDBPluginStorage(rxdb, options?): RxDBPluginStorage;
 ```
 
-Defined in: [rx-plugin-storage/src/plugin.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/plugin.ts#L38)
+Defined in: [rx-plugin-storage/src/plugin.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/plugin.ts#L38)
 
 创建 storage 插件生命周期对象。
 
@@ -56,7 +56,7 @@ Defined in: [rx-plugin-storage/src/plugin.ts:38](https://github.com/aiao-io/rxdb
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [rx-plugin-storage/src/plugin.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/plugin.ts#L28)
+Defined in: [rx-plugin-storage/src/plugin.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/plugin.ts#L28)
 
 已迁移到作用域拆卸，宿主不再调用 `destroy()`。
 
@@ -72,7 +72,7 @@ Defined in: [rx-plugin-storage/src/plugin.ts:28](https://github.com/aiao-io/rxdb
 readonly name: "storage";
 ```
 
-Defined in: [rx-plugin-storage/src/plugin.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/plugin.ts#L30)
+Defined in: [rx-plugin-storage/src/plugin.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/plugin.ts#L30)
 
 RxDB 插件唯一名称。
 
@@ -88,7 +88,7 @@ RxDB 插件唯一名称。
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-plugin.d.ts#L183)
+Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-plugin.d.ts#L183)
 
 #### Inherited from
 
@@ -104,7 +104,7 @@ Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rxdb/blob/16
 get storage(): RxdbFileStorage | undefined;
 ```
 
-Defined in: [rx-plugin-storage/src/plugin.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/plugin.ts#L33)
+Defined in: [rx-plugin-storage/src/plugin.ts:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/plugin.ts#L33)
 
 当前连接纪元的文件存储服务；安装前与拆卸后为 `undefined`。
 
@@ -120,7 +120,7 @@ Defined in: [rx-plugin-storage/src/plugin.ts:33](https://github.com/aiao-io/rxdb
 install(scope): void;
 ```
 
-Defined in: [rx-plugin-storage/src/plugin.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/plugin.ts#L44)
+Defined in: [rx-plugin-storage/src/plugin.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/plugin.ts#L44)
 
 建服务、挂 `rxdb.storage`、注册 metadata 实体，三步各自登记撤销条目。
 

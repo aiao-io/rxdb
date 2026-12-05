@@ -1,6 +1,6 @@
 # PaletteControllerOptions
 
-Defined in: [palette/controller.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L103)
+Defined in: [palette/controller.ts:103](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L103)
 
 [PaletteController](/api/rx-admin/classes/PaletteController.md) 的构造选项。
 
@@ -12,7 +12,7 @@ Defined in: [palette/controller.ts:103](https://github.com/aiao-io/rxdb/blob/167
 readonly debounceMs?: number;
 ```
 
-Defined in: [palette/controller.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L109)
+Defined in: [palette/controller.ts:109](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L109)
 
 异步源防抖毫秒数，缺省 150。
 
@@ -24,7 +24,7 @@ Defined in: [palette/controller.ts:109](https://github.com/aiao-io/rxdb/blob/167
 readonly preferences: ReadableStore<AdminPreferences>;
 ```
 
-Defined in: [palette/controller.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L105)
+Defined in: [palette/controller.ts:105](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L105)
 
 偏好：读取每组结果上限与最近使用条数。
 
@@ -36,7 +36,7 @@ Defined in: [palette/controller.ts:105](https://github.com/aiao-io/rxdb/blob/167
 readonly recentsKey?: string;
 ```
 
-Defined in: [palette/controller.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L111)
+Defined in: [palette/controller.ts:111](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L111)
 
 最近使用的存储键，缺省 [PALETTE\_RECENTS\_KEY](/api/rx-admin/variables/PALETTE_RECENTS_KEY.md)。
 
@@ -48,6 +48,6 @@ Defined in: [palette/controller.ts:111](https://github.com/aiao-io/rxdb/blob/167
 readonly storage: StorageLike;
 ```
 
-Defined in: [palette/controller.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L107)
+Defined in: [palette/controller.ts:107](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L107)
 
 最近使用的持久化介质。

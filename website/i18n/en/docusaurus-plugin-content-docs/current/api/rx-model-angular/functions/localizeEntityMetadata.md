@@ -4,7 +4,7 @@
 function localizeEntityMetadata(metadata, i18n?): EntityMetadata;
 ```
 
-Defined in: [rx-model/dist/localized-metadata.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/localized-metadata.d.ts#L11)
+Defined in: [rx-model/dist/localized-metadata.d.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/localized-metadata.d.ts#L11)
 
 克隆显示元数据并解析实体、属性与关系文案，原实体声明及存储合同保持不变。
 

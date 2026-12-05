@@ -1,6 +1,6 @@
 # WorkingTreeCaptureMountPoint
 
-Defined in: [rx/dist/capture/capture-mount-points.d.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L33)
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L33)
 
 一条必须挂载工作树捕获的写原语。
 
@@ -21,7 +21,7 @@ Defined in: [rx/dist/capture/capture-mount-points.d.ts:33](https://github.com/ai
 readonly host: string;
 ```
 
-Defined in: [rx/dist/capture/capture-mount-points.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L18)
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L18)
 
 声明该方法的抽象基类名
 
@@ -37,7 +37,7 @@ Defined in: [rx/dist/capture/capture-mount-points.d.ts:18](https://github.com/ai
 readonly method: keyof RawWritePrimitives;
 ```
 
-Defined in: [rx/dist/capture/capture-mount-points.d.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L37)
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L37)
 
 这一行挂的是哪个写原语
 
@@ -53,7 +53,7 @@ Defined in: [rx/dist/capture/capture-mount-points.d.ts:37](https://github.com/ai
 readonly ordinal: WorkingTreeCaptureMountPointOrdinal;
 ```
 
-Defined in: [rx/dist/capture/capture-mount-points.d.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L35)
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L35)
 
 对应契约 §1 表格的第几行
 
@@ -65,7 +65,7 @@ Defined in: [rx/dist/capture/capture-mount-points.d.ts:35](https://github.com/ai
 readonly parameters: readonly string[];
 ```
 
-Defined in: [rx/dist/capture/capture-mount-points.d.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L22)
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:22](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L22)
 
 形参名，按声明顺序；可选标记与类型不参与
 
@@ -81,6 +81,6 @@ Defined in: [rx/dist/capture/capture-mount-points.d.ts:22](https://github.com/ai
 readonly why: string;
 ```
 
-Defined in: [rx/dist/capture/capture-mount-points.d.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L39)
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L39)
 
 为什么必须挂——注册表本身要能当文档读

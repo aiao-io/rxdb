@@ -4,7 +4,7 @@
 function generate_entity_insert_sql<T>(metadata, tableSet, entity, context?): Promise<GenerateSqlResult>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L59)
+Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L59)
 
 生成创建实体的 sql 语句
 

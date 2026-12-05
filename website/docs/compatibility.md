@@ -51,7 +51,7 @@
 | React   | `@aiao/code-editor-react`              | `react ^19.3.0`、`react-dom ^19.3.0`                                                                                                 | —        |
 | Vue     | `@aiao/code-editor-vue`                | `vue ^3.5.43`                                                                                                                        | —        |
 
-Angular 包目前仍使用精确 peer，各包的要求可能不同：例如 `rx-admin-angular` 仍声明 `22.2.3`，其余表中 Angular 绑定声明 `22.2.4`。工作区通过 overrides 使用 Angular `22.2.4`，这不代表外部消费者可以忽略发布包的 peer 要求。统一 peer 区间的工作见 [US-602](https://github.com/aiao-io/rxdb/blob/main/requirements/stories/tooling/US-602-ai-comprehensible-artifacts.md)。
+Angular 包目前仍使用精确 peer，各包的要求可能不同：例如 `rx-admin-angular` 仍声明 `22.2.3`，其余表中 Angular 绑定声明 `22.2.4`。工作区通过 overrides 使用 Angular `22.2.4`，这不代表外部消费者可以忽略发布包的 peer 要求。统一 peer 区间的工作见 [US-602](https://github.com/aiao-io/rx/blob/main/requirements/stories/tooling/US-602-ai-comprehensible-artifacts.md)。
 
 ## `@aiao/rx` × 适配器 / 插件
 
@@ -105,7 +105,7 @@ Angular 包目前仍使用精确 peer，各包的要求可能不同：例如 `rx
 | `rx-adapter-miniprogram`                       | 抖音小程序   | `TTWebAssembly`、`tt.getFileSystemManager()`、`BigInt` 等 11 项                      | `tt.getEnvInfoSync().common.USER_DATA_PATH` 下的 64 KiB 分块文件 |
 | `rx-adapter-miniprogram`                       | 支付宝小程序 | 逻辑层 `WebAssembly`、`my.getFileSystemManager()`、Worker 随机源等（含未文档化能力） | `my.env.USER_DATA_PATH` 下的 64 KiB 分块文件                     |
 
-> 全文搜索（`@aiao/rx-plugin-search`）的放行名单以 [backend-registry.ts](https://github.com/aiao-io/rxdb/blob/main/packages/rx-plugin-search/src/backend/backend-registry.ts) 的登记表为准：`sqlite-wasm` / `sqlite` / `sqliteai` 走 SQLite FTS5，`pglite` 走 `pg-tsvector`；`wa-sqlite` 与 `wa-sqlite-miniprogram` 登记为 `unverified`，桌面宿主、`http`、`supabase` 无本地 SQL 连接，均在 `createRxDatabase` 阶段抛 `SearchUnsupportedAdapterError`。
+> 全文搜索（`@aiao/rx-plugin-search`）的放行名单以 [backend-registry.ts](https://github.com/aiao-io/rx/blob/main/packages/rx-plugin-search/src/backend/backend-registry.ts) 的登记表为准：`sqlite-wasm` / `sqlite` / `sqliteai` 走 SQLite FTS5，`pglite` 走 `pg-tsvector`；`wa-sqlite` 与 `wa-sqlite-miniprogram` 登记为 `unverified`，桌面宿主、`http`、`supabase` 无本地 SQL 连接，均在 `createRxDatabase` 阶段抛 `SearchUnsupportedAdapterError`。
 
 ### `@aiao/rx-adapter-miniprogram` 的能力边界
 
@@ -122,7 +122,7 @@ Angular 包目前仍使用精确 peer，各包的要求可能不同：例如 `rx
 | 随机源   | 由 `wx.getRandomValues` / `tt.getRandomValues` / 支付宝 Worker 里的 `crypto.getRandomValues` 预取 64 KiB 随机池并在见底前后台补给；补给失败且余量耗尽时抛错，**任何情况下都不降级**到 `Math.random`        |
 | 全文搜索 | wasm 已编入 FTS5，可直接写 SQL 虚拟表；但 `@aiao/rx-plugin-search` 尚未放行本适配器                                                                                                                        |
 
-逐平台结论（判定依据与复议条件见[平台可行性矩阵](https://github.com/aiao-io/rxdb/blob/main/requirements/stories/adapter/miniprogram-platform-feasibility.md)）：
+逐平台结论（判定依据与复议条件见[平台可行性矩阵](https://github.com/aiao-io/rx/blob/main/requirements/stories/adapter/miniprogram-platform-feasibility.md)）：
 
 | 平台            | 结论       | 原因 / 边界                                                                                                                                                                                                                                      |
 | :-------------- | :--------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

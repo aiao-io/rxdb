@@ -4,7 +4,7 @@
 function urlJoin(...paths): string;
 ```
 
-Defined in: [utils/src/string/urlJoin.ts:199](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/string/urlJoin.ts#L199)
+Defined in: [utils/src/string/urlJoin.ts:199](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/string/urlJoin.ts#L199)
 
 拼接 URL / 路径片段
 

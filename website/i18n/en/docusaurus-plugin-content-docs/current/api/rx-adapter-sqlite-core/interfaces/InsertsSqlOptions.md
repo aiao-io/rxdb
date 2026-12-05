@@ -1,6 +1,6 @@
 # InsertsSqlOptions
 
-Defined in: [rx-adapter-sqlite-core/src/entity/inserts\_sql.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/inserts_sql.ts#L22)
+Defined in: [rx-adapter-sqlite-core/src/entity/inserts\_sql.ts:22](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/inserts_sql.ts#L22)
 
 批量新建的选项
 
@@ -12,7 +12,7 @@ Defined in: [rx-adapter-sqlite-core/src/entity/inserts\_sql.ts:22](https://githu
 readonly ignoreExisting?: boolean;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/entity/inserts\_sql.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/inserts_sql.ts#L30)
+Defined in: [rx-adapter-sqlite-core/src/entity/inserts\_sql.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/inserts_sql.ts#L30)
 
 主键已经存在时保留库里那一行、什么都不改（`ON CONFLICT DO NOTHING`），默认照常报主键冲突
 

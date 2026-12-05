@@ -16,7 +16,7 @@ function parseEntityFieldValueStrict(
     };
 ```
 
-Defined in: [rx-model/src/entity-value.utils.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-value.utils.ts#L155)
+Defined in: [rx-model/src/entity-value.utils.ts:155](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-value.utils.ts#L155)
 
 严格解析表单输入；失败时返回结构化原因，调用方不得覆盖原始输入。
 

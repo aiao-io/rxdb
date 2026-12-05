@@ -4,7 +4,7 @@
 function prepareIncrementalUpdate<T, RT>(task, data): IncrementalUpdateContext<T>;
 ```
 
-Defined in: [rx/src/query/merge-update.utils.ts:289](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L289)
+Defined in: [rx/src/query/merge-update.utils.ts:289](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/merge-update.utils.ts#L289)
 
 为一批 UPDATE 事件准备增量合并上下文。
 

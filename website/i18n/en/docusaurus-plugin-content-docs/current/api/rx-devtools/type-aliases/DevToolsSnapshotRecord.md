@@ -10,7 +10,7 @@ type DevToolsSnapshotRecord = readonly [
 ];
 ```
 
-Defined in: [provider/types.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L41)
+Defined in: [provider/types.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L41)
 
 快照的规范记录：`[side, logicalPath, id, size, contentVersion]`。
 

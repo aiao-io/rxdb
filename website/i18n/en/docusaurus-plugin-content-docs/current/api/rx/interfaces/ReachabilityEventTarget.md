@@ -1,6 +1,6 @@
 # ReachabilityEventTarget
 
-Defined in: [rx/src/network/reachability.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L33)
+Defined in: [rx/src/network/reachability.ts:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L33)
 
 监听 `online` / `offline` 的事件源形状
 
@@ -17,7 +17,7 @@ Defined in: [rx/src/network/reachability.ts:33](https://github.com/aiao-io/rxdb/
 addEventListener(type, listener): void;
 ```
 
-Defined in: [rx/src/network/reachability.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L34)
+Defined in: [rx/src/network/reachability.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L34)
 
 #### Parameters
 
@@ -38,7 +38,7 @@ Defined in: [rx/src/network/reachability.ts:34](https://github.com/aiao-io/rxdb/
 removeEventListener(type, listener): void;
 ```
 
-Defined in: [rx/src/network/reachability.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L35)
+Defined in: [rx/src/network/reachability.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/network/reachability.ts#L35)
 
 #### Parameters
 

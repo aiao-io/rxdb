@@ -1,6 +1,6 @@
 # RuleScope
 
-Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L25)
+Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L25)
 
 规则编译所在的查询层
 
@@ -23,7 +23,7 @@ EXISTS 子查询是这一层分到的别名，树查询的递归成员是 `child
 readonly alias: string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L27)
+Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L27)
 
 本层主表别名
 
@@ -35,6 +35,6 @@ Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:27](https://gi
 readonly reservedAliases: readonly string[];
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L29)
+Defined in: [rx-adapter-sqlite-core/src/query/sql\_alias.utils.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/sql_alias.utils.ts#L29)
 
 本层及外层各级已占用的别名：子查询新分的别名与子查询里的 JOIN 规划都要避开

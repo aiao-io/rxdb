@@ -4,7 +4,7 @@
 function generate_table_set_trigger_sql(adapter, tableSet, branchId, transactionId?): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/table/trigger\_sql.ts:285](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/table/trigger_sql.ts#L285)
+Defined in: [rx-adapter-sqlite-core/src/table/trigger\_sql.ts:285](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/table/trigger_sql.ts#L285)
 
 只重建一套表的变更触发器：表集与分支都由调用方给，不碰分支表。
 

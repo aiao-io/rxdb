@@ -4,7 +4,7 @@
 function assertSystemEntityPermissions(systemEntities): void;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:286](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L286)
+Defined in: [rx/src/entity/entity-permissions.ts:286](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L286)
 
 断言每张系统表三个写操作都声明为 `'system'`
 

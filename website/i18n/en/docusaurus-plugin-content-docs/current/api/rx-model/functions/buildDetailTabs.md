@@ -4,7 +4,7 @@
 function buildDetailTabs(metadata, i18n?): DetailTab[];
 ```
 
-Defined in: [rx-model/src/entity-detail/detail-tabs.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/detail-tabs.ts#L18)
+Defined in: [rx-model/src/entity-detail/detail-tabs.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-detail/detail-tabs.ts#L18)
 
 根据实体元数据构建详情页标签列表
 

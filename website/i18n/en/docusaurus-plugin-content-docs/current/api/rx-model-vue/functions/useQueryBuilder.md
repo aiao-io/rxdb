@@ -4,7 +4,7 @@
 function useQueryBuilder<T>(options?): UseQueryBuilderResult<T>;
 ```
 
-Defined in: [rx-model-vue/src/headless.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L50)
+Defined in: [rx-model-vue/src/headless.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L50)
 
 Vue 查询构建器绑定，深度同步字段元数据。
 

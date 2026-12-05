@@ -1,6 +1,6 @@
 # DevToolsConnector
 
-Defined in: [connector.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L131)
+Defined in: [connector.ts:131](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L131)
 
 RxDB DevTools 连接器。
 
@@ -14,7 +14,7 @@ RxDB DevTools 连接器。
 new DevToolsConnector(options?): DevToolsConnector;
 ```
 
-Defined in: [connector.ts:201](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L201)
+Defined in: [connector.ts:201](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L201)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ RangeError 当 `options.maxBufferSize` 不是正安全整数时（由 `EventBuff
 get capabilities(): DevToolsCapability;
 ```
 
-Defined in: [connector.ts:193](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L193)
+Defined in: [connector.ts:193](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L193)
 
 本页授予 DevTools 的命令能力档。
 
@@ -62,7 +62,7 @@ Defined in: [connector.ts:193](https://github.com/aiao-io/rxdb/blob/167a80d18ca1
 get connected(): boolean;
 ```
 
-Defined in: [connector.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L172)
+Defined in: [connector.ts:172](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L172)
 
 DevTools 是否已确认握手。
 
@@ -85,7 +85,7 @@ buffer 会一次性冲出。[disconnect](#disconnect) 与 `DISCONNECT` 命令都
 get enabled(): boolean;
 ```
 
-Defined in: [connector.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L183)
+Defined in: [connector.ts:183](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L183)
 
 连接器是否启用。
 
@@ -106,7 +106,7 @@ Defined in: [connector.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca1
 disconnect(): void;
 ```
 
-Defined in: [connector.ts:270](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L270)
+Defined in: [connector.ts:270](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L270)
 
 断开 connector 通信并清理本地监听。
 
@@ -136,7 +136,7 @@ init(
 ): void;
 ```
 
-Defined in: [connector.ts:228](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L228)
+Defined in: [connector.ts:228](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector.ts#L228)
 
 初始化连接器并注册唯一的 RxDB 实例。
 

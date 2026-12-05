@@ -4,7 +4,7 @@
 const REPLAY_MARKER_TAGS: object;
 ```
 
-Defined in: [rx-plugin-replay/src/markers.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/markers.ts#L14)
+Defined in: [rx-plugin-replay/src/markers.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/markers.ts#L14)
 
 本插件写进录像的三种标记 tag。
 

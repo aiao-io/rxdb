@@ -1,6 +1,6 @@
 # EncryptedDecryptError
 
-Defined in: [rx-adapter-encrypted/src/errors.ts:142](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L142)
+Defined in: [rx-adapter-encrypted/src/errors.ts:142](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L142)
 
 读取时信封层失败。
 
@@ -16,7 +16,7 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:142](https://github.com/aiao-io/
 new EncryptedDecryptError(init): EncryptedDecryptError;
 ```
 
-Defined in: [rx-adapter-encrypted/src/errors.ts:144](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L144)
+Defined in: [rx-adapter-encrypted/src/errors.ts:144](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L144)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:144](https://github.com/aiao-io/
 readonly cause?: unknown;
 ```
 
-Defined in: [rx-adapter-encrypted/src/errors.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L63)
+Defined in: [rx-adapter-encrypted/src/errors.ts:63](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L63)
 
 #### Inherited from
 
@@ -54,7 +54,7 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:63](https://github.com/aiao-io/r
 readonly code: DecryptCode;
 ```
 
-Defined in: [rx-adapter-encrypted/src/errors.ts:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L143)
+Defined in: [rx-adapter-encrypted/src/errors.ts:143](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L143)
 
 #### Overrides
 
@@ -68,7 +68,7 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:143](https://github.com/aiao-io/
 readonly entity?: string;
 ```
 
-Defined in: [rx-adapter-encrypted/src/errors.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L60)
+Defined in: [rx-adapter-encrypted/src/errors.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L60)
 
 #### Inherited from
 
@@ -82,7 +82,7 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:60](https://github.com/aiao-io/r
 readonly hint?: string;
 ```
 
-Defined in: [rx-adapter-encrypted/src/errors.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L62)
+Defined in: [rx-adapter-encrypted/src/errors.ts:62](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L62)
 
 #### Inherited from
 
@@ -96,7 +96,7 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:62](https://github.com/aiao-io/r
 message: string;
 ```
 
-Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1075](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1075)
 
 #### Inherited from
 
@@ -110,7 +110,7 @@ Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14
 name: string;
 ```
 
-Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1074](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1074)
 
 #### Inherited from
 
@@ -124,7 +124,7 @@ Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14
 readonly property?: string;
 ```
 
-Defined in: [rx-adapter-encrypted/src/errors.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L61)
+Defined in: [rx-adapter-encrypted/src/errors.ts:61](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L61)
 
 #### Inherited from
 
@@ -138,7 +138,7 @@ Defined in: [rx-adapter-encrypted/src/errors.ts:61](https://github.com/aiao-io/r
 stack?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
+Defined in: [node\_modules/.pnpm/typescript@6.0.3\_patch\_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node\_modules/typescript/lib/lib.es5.d.ts:1076](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/typescript@6.0.3_patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb/node_modules/typescript/lib/lib.es5.d.ts#L1076)
 
 #### Inherited from
 

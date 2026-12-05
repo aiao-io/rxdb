@@ -1,6 +1,6 @@
 # MissingMessageEntry
 
-Defined in: [entities.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L117)
+Defined in: [entities.ts:117](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L117)
 
 缺失 key 的本地诊断行。
 
@@ -24,7 +24,7 @@ new MissingMessageEntry(): MissingMessageEntry;
 id: string;
 ```
 
-Defined in: [entities.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L119)
+Defined in: [entities.ts:119](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L119)
 
 语言、命名空间、key 的编码。
 
@@ -36,7 +36,7 @@ Defined in: [entities.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca19
 key: string;
 ```
 
-Defined in: [entities.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L125)
+Defined in: [entities.ts:125](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L125)
 
 缺失键。
 
@@ -48,7 +48,7 @@ Defined in: [entities.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca19
 locale: string;
 ```
 
-Defined in: [entities.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L121)
+Defined in: [entities.ts:121](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L121)
 
 缺失时语言。
 
@@ -60,7 +60,7 @@ Defined in: [entities.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca19
 namespace: string;
 ```
 
-Defined in: [entities.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L123)
+Defined in: [entities.ts:123](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L123)
 
 命名空间。
 
@@ -72,6 +72,6 @@ Defined in: [entities.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca19
 updatedAt: Date;
 ```
 
-Defined in: [entities.ts:127](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L127)
+Defined in: [entities.ts:127](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L127)
 
 首次观察时间。

@@ -1,6 +1,6 @@
 # DevToolsProviderRegistry
 
-Defined in: [v2/endpoint.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L59)
+Defined in: [v2/endpoint.ts:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L59)
 
 端点访问 provider 的全部接缝。
 
@@ -22,7 +22,7 @@ conformance suite 才能对两者跑同一份断言。
 readonly descriptors: readonly DevToolsProviderDescriptor[];
 ```
 
-Defined in: [v2/endpoint.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L61)
+Defined in: [v2/endpoint.ts:61](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L61)
 
 本 session 存在的 provider 声明；顺序即 wire 上的顺序。
 
@@ -34,7 +34,7 @@ Defined in: [v2/endpoint.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 createChunkSink(name): DevToolsChunkSink;
 ```
 
-Defined in: [v2/endpoint.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L71)
+Defined in: [v2/endpoint.ts:71](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L71)
 
 为一次传输开一个分块落盘接收器；只有合法 COMPLETE 会 commit。
 
@@ -56,7 +56,7 @@ Defined in: [v2/endpoint.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 createChunkSource(requestId): DevToolsChunkSource | undefined;
 ```
 
-Defined in: [v2/endpoint.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L87)
+Defined in: [v2/endpoint.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L87)
 
 为一次已成功的 `files.download` 开一个字节来源。
 
@@ -90,7 +90,7 @@ Defined in: [v2/endpoint.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 provider(domain): DevToolsProvider;
 ```
 
-Defined in: [v2/endpoint.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L69)
+Defined in: [v2/endpoint.ts:69](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L69)
 
 取某个领域的 provider。
 

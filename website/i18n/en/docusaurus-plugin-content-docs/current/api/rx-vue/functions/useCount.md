@@ -4,7 +4,7 @@
 function useCount<T>(EntityType, options): RxDBResource<number>;
 ```
 
-Defined in: [rx-vue/src/hooks.ts:369](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L369)
+Defined in: [rx-vue/src/hooks.ts:369](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L369)
 
 统计匹配条件的实体数
 

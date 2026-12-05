@@ -1,6 +1,6 @@
 # DeleteContext
 
-Defined in: [rx-adapter-http/src/http.interface.ts:170](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L170)
+Defined in: [rx-adapter-http/src/http.interface.ts:170](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L170)
 
 `delete` 写入口的上下文。
 
@@ -17,7 +17,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:170](https://github.com/aiao-
 entityName: string;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:171](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L171)
+Defined in: [rx-adapter-http/src/http.interface.ts:171](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L171)
 
 ---
 
@@ -27,4 +27,4 @@ Defined in: [rx-adapter-http/src/http.interface.ts:171](https://github.com/aiao-
 ids: string[];
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L172)
+Defined in: [rx-adapter-http/src/http.interface.ts:172](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L172)

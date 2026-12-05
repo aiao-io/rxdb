@@ -4,7 +4,7 @@
 function useGraphPaths<T>(EntityType, options): RxDBResource<GraphQueryResult<GraphPath<T>>>;
 ```
 
-Defined in: [rx-angular/src/hooks.ts:299](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/hooks.ts#L299)
+Defined in: [rx-angular/src/hooks.ts:299](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/hooks.ts#L299)
 
 查找图结构中两个实体之间的路径
 

@@ -1,6 +1,6 @@
 # MenuMoveColumnView
 
-Defined in: [rx-plugin-board/src/drop-resolution.ts:138](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L138)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:138](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L138)
 
 菜单式移动的列视图：完整任务序列，不需要几何。
 
@@ -16,7 +16,7 @@ Defined in: [rx-plugin-board/src/drop-resolution.ts:138](https://github.com/aiao
 readonly columnId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rx-plugin-board/src/drop-resolution.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L139)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:139](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L139)
 
 ---
 
@@ -26,4 +26,4 @@ Defined in: [rx-plugin-board/src/drop-resolution.ts:139](https://github.com/aiao
 readonly taskIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [rx-plugin-board/src/drop-resolution.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L140)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:140](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L140)

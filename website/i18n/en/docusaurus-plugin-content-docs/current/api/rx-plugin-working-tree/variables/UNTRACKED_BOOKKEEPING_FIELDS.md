@@ -4,7 +4,7 @@
 const UNTRACKED_BOOKKEEPING_FIELDS: readonly string[] = ENTITY_BOOKKEEPING_FIELDS;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L49)
+Defined in: [rx-plugin-working-tree/src/working-tree/versioned-domain.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts#L49)
 
 第二类 untracked：实体行上的簿记字段，**全域**豁免
 

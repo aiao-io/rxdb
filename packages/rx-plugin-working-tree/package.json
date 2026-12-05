@@ -2,9 +2,9 @@
   "name": "@aiao/rx-plugin-working-tree",
   "version": "0.0.28",
   "description": "Local working tree and commit history for RxDB: capture uncommitted edits, review diffs, and commit them onto a branch.",
-  "homepage": "https://rxdb.aiao.io/docs/getting-started",
+  "homepage": "https://rx.aiao.io/docs/getting-started",
   "bugs": {
-    "url": "https://github.com/aiao-io/rxdb/issues"
+    "url": "https://github.com/aiao-io/rx/issues"
   },
   "keywords": [
     "aiao",
@@ -17,7 +17,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aiao-io/rxdb.git",
+    "url": "git+https://github.com/aiao-io/rx.git",
     "directory": "packages/rx-plugin-working-tree"
   },
   "type": "module",

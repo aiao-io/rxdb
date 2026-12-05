@@ -4,7 +4,7 @@
 function getDisplayNamePath(tree, value): string;
 ```
 
-Defined in: [rx-model/src/query-builder/utils/field-tree.ts:380](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L380)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:380](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L380)
 
 获取完整的 displayName 路径
 

@@ -1,6 +1,6 @@
 # ConflictDetectedEvent
 
-Defined in: [rx/src/rx-events.ts:536](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L536)
+Defined in: [rx/src/rx-events.ts:536](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L536)
 
 冲突检测事件
 
@@ -18,7 +18,7 @@ new ConflictDetectedEvent(
 ): ConflictDetectedEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:539](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L539)
+Defined in: [rx/src/rx-events.ts:539](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L539)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/rx-events.ts:539](https://github.com/aiao-io/rxdb/blob/167a8
 readonly conflicts: Conflict[];
 ```
 
-Defined in: [rx/src/rx-events.ts:541](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L541)
+Defined in: [rx/src/rx-events.ts:541](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L541)
 
 发现的冲突列表
 
@@ -52,7 +52,7 @@ Defined in: [rx/src/rx-events.ts:541](https://github.com/aiao-io/rxdb/blob/167a8
 readonly deferred: number;
 ```
 
-Defined in: [rx/src/rx-events.ts:545](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L545)
+Defined in: [rx/src/rx-events.ts:545](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L545)
 
 延迟处理的数量
 
@@ -64,7 +64,7 @@ Defined in: [rx/src/rx-events.ts:545](https://github.com/aiao-io/rxdb/blob/167a8
 readonly resolved: number;
 ```
 
-Defined in: [rx/src/rx-events.ts:543](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L543)
+Defined in: [rx/src/rx-events.ts:543](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L543)
 
 已自动解决的数量
 
@@ -76,4 +76,4 @@ Defined in: [rx/src/rx-events.ts:543](https://github.com/aiao-io/rxdb/blob/167a8
 readonly type: "CONFLICT_DETECTED" = CONFLICT_DETECTED_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:537](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L537)
+Defined in: [rx/src/rx-events.ts:537](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L537)

@@ -1,6 +1,6 @@
 # AdminLockScreenComponent
 
-Defined in: [rx-admin-angular/src/lock/lock-screen.component.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/lock/lock-screen.component.ts#L121)
+Defined in: [rx-admin-angular/src/lock/lock-screen.component.ts:121](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/lock/lock-screen.component.ts#L121)
 
 锁屏：模态 `<dialog>` 遮住界面，Esc 不能关闭；未设置密码时先要求设置，忘记密码可重置（数据不受影响）。
 未锁定时 `<dialog>` 保持关闭。
@@ -25,7 +25,7 @@ new AdminLockScreenComponent(): AdminLockScreenComponent;
 protected readonly locked: Signal<boolean>;
 ```
 
-Defined in: [rx-admin-angular/src/lock/lock-screen.component.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/lock/lock-screen.component.ts#L123)
+Defined in: [rx-admin-angular/src/lock/lock-screen.component.ts:123](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/lock/lock-screen.component.ts#L123)
 
 ---
 
@@ -35,7 +35,7 @@ Defined in: [rx-admin-angular/src/lock/lock-screen.component.ts:123](https://git
 protected readonly t: (key, params?) => string;
 ```
 
-Defined in: [rx-admin-angular/src/lock/lock-screen.component.ts:122](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/lock/lock-screen.component.ts#L122)
+Defined in: [rx-admin-angular/src/lock/lock-screen.component.ts:122](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/lock/lock-screen.component.ts#L122)
 
 翻译外壳文案。
 

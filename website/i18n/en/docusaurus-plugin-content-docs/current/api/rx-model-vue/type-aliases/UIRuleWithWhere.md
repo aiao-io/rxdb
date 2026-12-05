@@ -4,7 +4,7 @@
 type UIRuleWithWhere = UIRule & object;
 ```
 
-Defined in: [rx-model-vue/src/query-builder/query-rule/query-rule-types.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/query-rule/query-rule-types.ts#L9)
+Defined in: [rx-model-vue/src/query-builder/query-rule/query-rule-types.ts:9](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/query-rule/query-rule-types.ts#L9)
 
 带 where 子查询的 UI 规则（exists / notExists 规则的形状）。
 

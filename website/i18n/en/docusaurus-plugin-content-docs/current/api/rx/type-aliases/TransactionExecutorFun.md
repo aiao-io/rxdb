@@ -8,7 +8,7 @@ sidebar_label: 'TransactionExecutorFun⟨T⟩'
 type TransactionExecutorFun<T> = (executor) => Promise<T>;
 ```
 
-Defined in: [rx/src/transaction/transaction-executor.interface.ts:177](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L177)
+Defined in: [rx/src/transaction/transaction-executor.interface.ts:177](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/transaction/transaction-executor.interface.ts#L177)
 
 事务回调：参数是本次事务的 executor。
 

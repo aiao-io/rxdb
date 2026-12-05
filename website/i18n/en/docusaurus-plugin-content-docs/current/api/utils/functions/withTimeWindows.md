@@ -4,7 +4,7 @@
 function withTimeWindows<T>(source, debounce, audit): Observable<T>;
 ```
 
-Defined in: [utils/src/async/withTimeWindows.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/async/withTimeWindows.ts#L43)
+Defined in: [utils/src/async/withTimeWindows.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/async/withTimeWindows.ts#L43)
 
 按窗口配置给一条流挂上防抖 / 采样。
 

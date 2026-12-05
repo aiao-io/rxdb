@@ -4,7 +4,7 @@
 const DEVTOOLS_NEGOTIATION_WINDOW_MS: 1000;
 ```
 
-Defined in: [v2/constants.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/constants.ts#L23)
+Defined in: [v2/constants.ts:23](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/constants.ts#L23)
 
 版本决策窗口，单位毫秒。
 

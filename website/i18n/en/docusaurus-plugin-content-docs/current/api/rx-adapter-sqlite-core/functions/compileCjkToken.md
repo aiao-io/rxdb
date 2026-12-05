@@ -4,7 +4,7 @@
 function compileCjkToken(token): string | undefined;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts#L88)
+Defined in: [rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts:88](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/fts5/cjk-bigram.ts#L88)
 
 查询侧变换：把一个查询 token 编译成 FTS5 MATCH 片段。
 

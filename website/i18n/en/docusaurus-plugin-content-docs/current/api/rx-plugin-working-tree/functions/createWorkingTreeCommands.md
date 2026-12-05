@@ -4,7 +4,7 @@
 function createWorkingTreeCommands(database, patch): WorkingTreeCommands;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:216](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L216)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:216](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L216)
 
 把十四个命令接到状态格子上。
 

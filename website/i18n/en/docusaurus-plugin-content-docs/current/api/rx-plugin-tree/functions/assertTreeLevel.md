@@ -4,7 +4,7 @@
 function assertTreeLevel(level): number | undefined;
 ```
 
-Defined in: [rx-plugin-tree/src/repository/tree-level.utils.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-level.utils.ts#L10)
+Defined in: [rx-plugin-tree/src/repository/tree-level.utils.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-level.utils.ts#L10)
 
 校验树查询深度，未提供时保留不限深度的语义。
 

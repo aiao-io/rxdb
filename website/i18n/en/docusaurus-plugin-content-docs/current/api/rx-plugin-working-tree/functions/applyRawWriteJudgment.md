@@ -4,7 +4,7 @@
 function applyRawWriteJudgment<T>(sql, context, execute): Promise<T>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:836](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L836)
+Defined in: [rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts:836](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L836)
 
 判定并在放行时执行语句；捕获运行时 `gateRawWrite()` 的实现体
 

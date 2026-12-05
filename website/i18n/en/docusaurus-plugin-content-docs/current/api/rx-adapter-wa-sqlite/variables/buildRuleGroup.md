@@ -4,7 +4,7 @@
 const buildRuleGroup: <RG>(ruleGroup, fieldAliasMap?, entityMetadata?, adapter?, params?, scope?) => string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/query/query\_sql.d.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/query/query_sql.d.ts#L47)
+Defined in: [rx-adapter-sqlite-core/dist/query/query\_sql.d.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/query/query_sql.d.ts#L47)
 
 生成 ruleGroup sql 查询条件
 

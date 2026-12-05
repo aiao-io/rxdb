@@ -4,7 +4,7 @@
 function get_table_name_by_entity_type(EntityType, tableSet): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/table-name-resolver.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/table-name-resolver.ts#L101)
+Defined in: [rx-adapter-sqlite-core/src/table-name-resolver.ts:101](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/table-name-resolver.ts#L101)
 
 实体在给定表集里的物理表名。
 

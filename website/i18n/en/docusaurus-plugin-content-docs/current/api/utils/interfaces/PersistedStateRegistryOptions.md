@@ -1,6 +1,6 @@
 # PersistedStateRegistryOptions
 
-Defined in: [utils/src/@browser/persisted-state.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/@browser/persisted-state.ts#L100)
+Defined in: [utils/src/@browser/persisted-state.ts:100](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/@browser/persisted-state.ts#L100)
 
 [PersistedStateRegistry](/api/utils/classes/PersistedStateRegistry.md) 的构造选项。
 
@@ -12,7 +12,7 @@ Defined in: [utils/src/@browser/persisted-state.ts:100](https://github.com/aiao-
 onError?: (error) => void;
 ```
 
-Defined in: [utils/src/@browser/persisted-state.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/@browser/persisted-state.ts#L109)
+Defined in: [utils/src/@browser/persisted-state.ts:109](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/@browser/persisted-state.ts#L109)
 
 读盘 / 写盘失败时的旁路上报。
 

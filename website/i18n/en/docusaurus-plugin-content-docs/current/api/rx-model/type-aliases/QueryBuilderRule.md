@@ -8,7 +8,7 @@ sidebar_label: 'QueryBuilderRule⟨T⟩'
 type QueryBuilderRule<T> = UIRule & object;
 ```
 
-Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L58)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L58)
 
 查询规则（复用 RxDB Rule 类型 + UI 元数据）
 

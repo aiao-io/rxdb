@@ -1,6 +1,6 @@
 # DevToolsFilesProviderWithSource
 
-Defined in: [native/native-files-provider.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L116)
+Defined in: [native/native-files-provider.ts:116](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L116)
 
 同时具备出站字节源与入站落盘口的 `files` provider。
 
@@ -20,7 +20,7 @@ Defined in: [native/native-files-provider.ts:116](https://github.com/aiao-io/rxd
 readonly descriptor: DevToolsProviderDescriptor;
 ```
 
-Defined in: [provider/types.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L174)
+Defined in: [provider/types.ts:174](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L174)
 
 本 provider 的声明；授权矩阵的第二层直接读它。
 
@@ -36,7 +36,7 @@ Defined in: [provider/types.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d
 createChunkSink(transferId): DevToolsChunkSink;
 ```
 
-Defined in: [native/native-files-provider.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L124)
+Defined in: [native/native-files-provider.ts:124](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L124)
 
 取一次已登记上传的落盘接收器。
 
@@ -64,7 +64,7 @@ Defined in: [native/native-files-provider.ts:124](https://github.com/aiao-io/rxd
 createChunkSource(requestId): DevToolsChunkSource | undefined;
 ```
 
-Defined in: [native/native-files-provider.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L132)
+Defined in: [native/native-files-provider.ts:132](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L132)
 
 取一次已登记下载的字节源。
 
@@ -88,7 +88,7 @@ Defined in: [native/native-files-provider.ts:132](https://github.com/aiao-io/rxd
 invoke(operation, params): Promise<DevToolsProviderResult>;
 ```
 
-Defined in: [provider/types.ts:188](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L188)
+Defined in: [provider/types.ts:188](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L188)
 
 执行一个操作。
 

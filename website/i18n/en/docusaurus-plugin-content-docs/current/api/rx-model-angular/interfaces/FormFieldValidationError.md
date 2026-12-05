@@ -1,6 +1,6 @@
 # FormFieldValidationError
 
-Defined in: [rx-model/dist/entity-form/interfaces.d.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L82)
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:82](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L82)
 
 表单字段校验错误
 
@@ -12,7 +12,7 @@ Defined in: [rx-model/dist/entity-form/interfaces.d.ts:82](https://github.com/ai
 field: string;
 ```
 
-Defined in: [rx-model/dist/entity-form/interfaces.d.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L84)
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L84)
 
 出错字段名
 
@@ -24,7 +24,7 @@ Defined in: [rx-model/dist/entity-form/interfaces.d.ts:84](https://github.com/ai
 message: string;
 ```
 
-Defined in: [rx-model/dist/entity-form/interfaces.d.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L86)
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:86](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L86)
 
 错误提示信息
 
@@ -36,7 +36,7 @@ Defined in: [rx-model/dist/entity-form/interfaces.d.ts:86](https://github.com/ai
 reason?: object;
 ```
 
-Defined in: [rx-model/dist/entity-form/interfaces.d.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L88)
+Defined in: [rx-model/dist/entity-form/interfaces.d.ts:88](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/interfaces.d.ts#L88)
 
 用于按当前语言重新生成文案的确定性校验来源。
 

@@ -1,6 +1,6 @@
 # EntityExclusionRangeOptions
 
-Defined in: [rx/src/entity/exclusion-constraint.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L37)
+Defined in: [rx/src/entity/exclusion-constraint.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L37)
 
 区间排他的一维区间：起止两列与边界。
 
@@ -12,7 +12,7 @@ Defined in: [rx/src/entity/exclusion-constraint.ts:37](https://github.com/aiao-i
 bounds: '[)' | '[]';
 ```
 
-Defined in: [rx/src/entity/exclusion-constraint.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L43)
+Defined in: [rx/src/entity/exclusion-constraint.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L43)
 
 区间边界。
 
@@ -24,7 +24,7 @@ Defined in: [rx/src/entity/exclusion-constraint.ts:43](https://github.com/aiao-i
 from: string;
 ```
 
-Defined in: [rx/src/entity/exclusion-constraint.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L39)
+Defined in: [rx/src/entity/exclusion-constraint.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L39)
 
 区间起点列（属性名）；值为 NULL 即该侧无界。
 
@@ -36,6 +36,6 @@ Defined in: [rx/src/entity/exclusion-constraint.ts:39](https://github.com/aiao-i
 to: string;
 ```
 
-Defined in: [rx/src/entity/exclusion-constraint.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L41)
+Defined in: [rx/src/entity/exclusion-constraint.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/exclusion-constraint.ts#L41)
 
 区间终点列（属性名）；值为 NULL 即该侧无界。

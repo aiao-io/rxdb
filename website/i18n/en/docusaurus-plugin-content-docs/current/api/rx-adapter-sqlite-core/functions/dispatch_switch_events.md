@@ -4,7 +4,7 @@
 function dispatch_switch_events(adapter, switchAction, tableSet?): Promise<void>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/execute\_switch\_actions.ts:136](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/execute_switch_actions.ts#L136)
+Defined in: [rx-adapter-sqlite-core/src/version/execute\_switch\_actions.ts:136](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/execute_switch_actions.ts#L136)
 
 发送 switch 操作对应的本地事件
 

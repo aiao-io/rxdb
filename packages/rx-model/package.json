@@ -2,9 +2,9 @@
   "name": "@aiao/rx-model",
   "version": "0.0.28",
   "description": "Framework-agnostic entity model core for Aiao RxDB: metadata-driven forms, details, editable tables and query builder.",
-  "homepage": "https://rxdb.aiao.io/docs",
+  "homepage": "https://rx.aiao.io/docs",
   "bugs": {
-    "url": "https://github.com/aiao-io/rxdb/issues"
+    "url": "https://github.com/aiao-io/rx/issues"
   },
   "keywords": [
     "aiao",
@@ -17,7 +17,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aiao-io/rxdb.git",
+    "url": "git+https://github.com/aiao-io/rx.git",
     "directory": "packages/rx-model"
   },
   "type": "module",

@@ -68,7 +68,7 @@ Run package tests with:
 pnpm  nx test rx-vue --run
 ```
 
-Read the [English Vue guide](https://rxdb.aiao.io/en/docs/frameworks/vue) and the [Chinese mirror](https://github.com/aiao-io/rxdb/blob/main/packages/rx-vue/README.zh-CN.md) for the complete API.
+Read the [English Vue guide](https://rx.aiao.io/en/docs/frameworks/vue) and the [Chinese mirror](https://github.com/aiao-io/rx/blob/main/packages/rx-vue/README.zh-CN.md) for the complete API.
 
 Aiao RxDB 的 Vue 3 绑定。
 提供依赖注入和响应式 Vue 组合式函数。

@@ -4,7 +4,7 @@
 function canReorderEntityList(state): boolean;
 ```
 
-Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L57)
+Defined in: [rx-model/dist/entity-list/manual-order-list.d.ts:57](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/manual-order-list.d.ts#L57)
 
 实体列表当前是否允许拖拽排序
 

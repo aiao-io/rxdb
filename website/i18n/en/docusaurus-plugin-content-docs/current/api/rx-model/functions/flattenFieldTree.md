@@ -4,7 +4,7 @@
 function flattenFieldTree(nodes, separator?, prefix?): object[];
 ```
 
-Defined in: [rx-model/src/query-builder/utils/field-tree.ts:263](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L263)
+Defined in: [rx-model/src/query-builder/utils/field-tree.ts:263](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/field-tree.ts#L263)
 
 将字段树展平为选项列表
 

@@ -4,7 +4,7 @@
 type WorkingTreeSwitchBranchOptions = RxDBBranchSwitchPreconditions;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts#L34)
+Defined in: [rx-plugin-working-tree/src/working-tree/switch-branch-options.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/switch-branch-options.ts#L34)
 
 `switchBranch()` 的可选第二形参（FR-017、contracts/core-api.md §6）。
 

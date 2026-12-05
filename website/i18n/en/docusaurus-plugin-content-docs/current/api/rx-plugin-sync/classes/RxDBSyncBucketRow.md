@@ -1,6 +1,6 @@
 # RxDBSyncBucketRow
 
-Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L106)
+Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:106](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L106)
 
 本地行与分区的映射：一个本地实体行由哪些（分区、规则指纹）同步而来（US-033）
 
@@ -28,7 +28,7 @@ new RxDBSyncBucketRow(): RxDBSyncBucketRow;
 branchId: string;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:114](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L114)
+Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:114](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L114)
 
 本地分支
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:114](https://github.com/ai
 bucket: string;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L116)
+Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:116](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L116)
 
 远端分区
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:116](https://github.com/ai
 entity: string;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L112)
+Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:112](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L112)
 
 实体名
 
@@ -64,7 +64,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:112](https://github.com/ai
 entityId: string;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:120](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L120)
+Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:120](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L120)
 
 实体 id 的身份键（`getRxDBEntityIdentityKey()`）
 
@@ -76,7 +76,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:120](https://github.com/ai
 filterFingerprint: string;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:118](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L118)
+Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:118](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L118)
 
 实体同步规则的指纹
 
@@ -88,7 +88,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:118](https://github.com/ai
 id: string;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L108)
+Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:108](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L108)
 
 由作用域各字段与实体 id 算出的稳定 id
 
@@ -100,7 +100,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:108](https://github.com/ai
 namespace: string;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L110)
+Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:110](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L110)
 
 实体命名空间
 
@@ -112,6 +112,6 @@ Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:110](https://github.com/ai
 snapshotRunId: string | null;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:122](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L122)
+Defined in: [rx-plugin-sync/src/scoped-sync.entity.ts:122](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.entity.ts#L122)
 
 最近一次在快照里见到它的快照标识；只由增量写入时为 `null`

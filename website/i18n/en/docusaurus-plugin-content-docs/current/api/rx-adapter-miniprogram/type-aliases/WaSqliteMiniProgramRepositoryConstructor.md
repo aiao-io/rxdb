@@ -8,7 +8,7 @@ sidebar_label: 'WaSqliteMiniProgramRepositoryConstructor⟨T⟩'
 type WaSqliteMiniProgramRepositoryConstructor<T> = new (adapter, EntityType) => T;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:199](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L199)
+Defined in: [rx-adapter-miniprogram/src/mini-program.interface.ts:199](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/mini-program.interface.ts#L199)
 
 小程序 adapter 可替换的仓库构造器。
 

@@ -1,6 +1,6 @@
 # @aiao/rx-plugin-sync
 
-> Implements: [US-025 核心插件化外移](https://github.com/aiao-io/rxdb/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
+> Implements: [US-025 核心插件化外移](https://github.com/aiao-io/rx/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
 
 推拉同步、冲突落地与仓库依赖序。装上它，`rxdb.syncManager` 才存在。
 

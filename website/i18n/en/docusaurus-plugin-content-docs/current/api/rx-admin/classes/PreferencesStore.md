@@ -1,6 +1,6 @@
 # PreferencesStore
 
-Defined in: [preferences/store.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L82)
+Defined in: [preferences/store.ts:82](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L82)
 
 偏好状态树：深合并更新、按约束清洗、防抖持久化差异、跨标签同步。
 
@@ -21,7 +21,7 @@ Defined in: [preferences/store.ts:82](https://github.com/aiao-io/rxdb/blob/167a8
 new PreferencesStore(options): PreferencesStore;
 ```
 
-Defined in: [preferences/store.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L113)
+Defined in: [preferences/store.ts:113](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L113)
 
 创建偏好存储并同步加载已保存的偏好。
 
@@ -47,7 +47,7 @@ Defined in: [preferences/store.ts:113](https://github.com/aiao-io/rxdb/blob/167a
 readonly defaults: AdminPreferences;
 ```
 
-Defined in: [preferences/store.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L94)
+Defined in: [preferences/store.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L94)
 
 生效的默认树（应用默认值 + 扩展默认值）。
 
@@ -59,7 +59,7 @@ Defined in: [preferences/store.ts:94](https://github.com/aiao-io/rxdb/blob/167a8
 readonly hasDiff: ReadableStore<boolean>;
 ```
 
-Defined in: [preferences/store.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L96)
+Defined in: [preferences/store.ts:96](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L96)
 
 是否存在相对默认值的改动，驱动「重置」红点。
 
@@ -73,7 +73,7 @@ Defined in: [preferences/store.ts:96](https://github.com/aiao-io/rxdb/blob/167a8
 get changes$(): Observable<AdminPreferences>;
 ```
 
-Defined in: [preferences/store.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L104)
+Defined in: [preferences/store.ts:104](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L104)
 
 回放当前偏好并推送后续变更。
 
@@ -97,7 +97,7 @@ Defined in: [preferences/store.ts:104](https://github.com/aiao-io/rxdb/blob/167a
 get value(): AdminPreferences;
 ```
 
-Defined in: [preferences/store.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L99)
+Defined in: [preferences/store.ts:99](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L99)
 
 当前偏好的同步快照。
 
@@ -119,7 +119,7 @@ Defined in: [preferences/store.ts:99](https://github.com/aiao-io/rxdb/blob/167a8
 destroy(): void;
 ```
 
-Defined in: [preferences/store.ts:207](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L207)
+Defined in: [preferences/store.ts:207](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L207)
 
 落盘并移除宿主监听。
 
@@ -137,7 +137,7 @@ diff():
   | null;
 ```
 
-Defined in: [preferences/store.ts:170](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L170)
+Defined in: [preferences/store.ts:170](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L170)
 
 相对默认值的差异。
 
@@ -156,7 +156,7 @@ Defined in: [preferences/store.ts:170](https://github.com/aiao-io/rxdb/blob/167a
 exportJson(): string;
 ```
 
-Defined in: [preferences/store.ts:178](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L178)
+Defined in: [preferences/store.ts:178](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L178)
 
 导出可复制 / 分享的偏好配置。
 
@@ -174,7 +174,7 @@ Defined in: [preferences/store.ts:178](https://github.com/aiao-io/rxdb/blob/167a
 flush(): void;
 ```
 
-Defined in: [preferences/store.ts:196](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L196)
+Defined in: [preferences/store.ts:196](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L196)
 
 立即把待定的写入落盘；本实例没有未保存的改动时什么都不写（不会用旧状态覆盖其他标签刚写入的值）。
 
@@ -190,7 +190,7 @@ Defined in: [preferences/store.ts:196](https://github.com/aiao-io/rxdb/blob/167a
 importJson(json): ImportResult;
 ```
 
-Defined in: [preferences/store.ts:187](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L187)
+Defined in: [preferences/store.ts:187](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L187)
 
 导入偏好配置：以导出内容整体替换当前偏好（相对默认值），非法取值经清洗回到默认。
 
@@ -214,7 +214,7 @@ Defined in: [preferences/store.ts:187](https://github.com/aiao-io/rxdb/blob/167a
 reset(): void;
 ```
 
-Defined in: [preferences/store.ts:162](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L162)
+Defined in: [preferences/store.ts:162](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L162)
 
 回到默认树并清除已保存的差异。
 
@@ -230,7 +230,7 @@ Defined in: [preferences/store.ts:162](https://github.com/aiao-io/rxdb/blob/167a
 setPath(path, value): void;
 ```
 
-Defined in: [preferences/store.ts:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L157)
+Defined in: [preferences/store.ts:157](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L157)
 
 按点分路径写入单个值。
 
@@ -253,7 +253,7 @@ Defined in: [preferences/store.ts:157](https://github.com/aiao-io/rxdb/blob/167a
 subscribe(listener): () => void;
 ```
 
-Defined in: [preferences/store.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L140)
+Defined in: [preferences/store.ts:140](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L140)
 
 订阅后续变更。
 
@@ -281,7 +281,7 @@ Defined in: [preferences/store.ts:140](https://github.com/aiao-io/rxdb/blob/167a
 update(patch): void;
 ```
 
-Defined in: [preferences/store.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L148)
+Defined in: [preferences/store.ts:148](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/store.ts#L148)
 
 深合并补丁，清洗后提交并防抖持久化。
 

@@ -1,6 +1,6 @@
 # ~~Interface: IconLabeledItem~~
 
-Defined in: [rx-model/dist/entity-table/editors/icon-list-editor.d.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts#L7)
+Defined in: [rx-model/dist/entity-table/editors/icon-list-editor.d.ts:7](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts#L7)
 
 带图标的列表条目
 
@@ -16,7 +16,7 @@ Defined in: [rx-model/dist/entity-table/editors/icon-list-editor.d.ts:7](https:/
 color?: string;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/icon-list-editor.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts#L15)
+Defined in: [rx-model/dist/entity-table/editors/icon-list-editor.d.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts#L15)
 
 图标描边颜色（可选，配合 icon 使用）
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/dist/entity-table/editors/icon-list-editor.d.ts:15](https:
 icon?: IconData;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/icon-list-editor.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts#L13)
+Defined in: [rx-model/dist/entity-table/editors/icon-list-editor.d.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts#L13)
 
 Lucide 图标数据（可选，配合 color 使用）
 
@@ -40,7 +40,7 @@ Lucide 图标数据（可选，配合 color 使用）
 text: string;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/icon-list-editor.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts#L9)
+Defined in: [rx-model/dist/entity-table/editors/icon-list-editor.d.ts:9](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts#L9)
 
 显示文本
 
@@ -52,6 +52,6 @@ Defined in: [rx-model/dist/entity-table/editors/icon-list-editor.d.ts:9](https:/
 value: string;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/icon-list-editor.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts#L11)
+Defined in: [rx-model/dist/entity-table/editors/icon-list-editor.d.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/icon-list-editor.d.ts#L11)
 
 存储值

@@ -65,7 +65,7 @@ I18n 面板显示当前语言、可用语言、消息目录的来源与覆盖优
 
 安装浏览器扩展后，DevTools 面板会出现在浏览器开发者工具中（F12 → RxDB 标签页）。
 
-扩展源码位于 [apps/rxdb-devtools-extension](https://github.com/aiao-io/rxdb/tree/main/apps/rxdb-devtools-extension)（Manifest V3）。面板本体在共享 library `modules/rxdb-devtools-panel`，Chrome / Electron / Tauri 三个宿主共用同一份 UI 与状态机；`apps/rxdb-devtools-extension` 只提供 Chrome 侧的宿主适配。
+扩展源码位于 [apps/rxdb-devtools-extension](https://github.com/aiao-io/rx/tree/main/apps/rxdb-devtools-extension)（Manifest V3）。面板本体在共享 library `modules/rxdb-devtools-panel`，Chrome / Electron / Tauri 三个宿主共用同一份 UI 与状态机；`apps/rxdb-devtools-extension` 只提供 Chrome 侧的宿主适配。
 
 ## 桌面端调试
 

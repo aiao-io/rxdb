@@ -1,6 +1,6 @@
 # FieldTreeNode
 
-Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L10)
+Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L10)
 
 字段树节点（用于 CascadeSelect）
 
@@ -17,7 +17,7 @@ Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:10](https://githu
 children?: FieldTreeNode[];
 ```
 
-Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L22)
+Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:22](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L22)
 
 子节点
 
@@ -29,7 +29,7 @@ Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:22](https://githu
 description?: string;
 ```
 
-Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L24)
+Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L24)
 
 字段描述
 
@@ -41,7 +41,7 @@ Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:24](https://githu
 displayName: string;
 ```
 
-Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L16)
+Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L16)
 
 显示名称
 
@@ -53,7 +53,7 @@ Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:16](https://githu
 enum?: unknown[];
 ```
 
-Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L28)
+Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L28)
 
 枚举值
 
@@ -65,7 +65,7 @@ Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:28](https://githu
 isExistsOption?: boolean;
 ```
 
-Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L32)
+Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L32)
 
 是否是存在性检查选项（用于解决重复 key 问题）
 
@@ -77,7 +77,7 @@ Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:32](https://githu
 isNullCheckOption?: boolean;
 ```
 
-Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L34)
+Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L34)
 
 是否是空值检查选项（keyValue 字段的整体空值查询）
 
@@ -89,7 +89,7 @@ Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:34](https://githu
 isRelation: boolean;
 ```
 
-Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L20)
+Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L20)
 
 是否是关系字段
 
@@ -101,7 +101,7 @@ Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:20](https://githu
 label: string;
 ```
 
-Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L12)
+Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L12)
 
 当前层的字段名
 
@@ -113,7 +113,7 @@ Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:12](https://githu
 relationFields?: FieldMetadata[];
 ```
 
-Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L30)
+Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L30)
 
 关系目标实体的字段列表（用于 EXISTS 子查询）
 
@@ -125,7 +125,7 @@ Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:30](https://githu
 required?: boolean;
 ```
 
-Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L26)
+Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L26)
 
 是否必填
 
@@ -137,7 +137,7 @@ Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:26](https://githu
 type: PropertyType;
 ```
 
-Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L18)
+Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L18)
 
 字段类型
 
@@ -149,6 +149,6 @@ Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:18](https://githu
 value: string;
 ```
 
-Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L14)
+Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L14)
 
 完整路径（作为选中值）

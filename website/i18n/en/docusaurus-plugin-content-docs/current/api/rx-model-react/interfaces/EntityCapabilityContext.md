@@ -1,6 +1,6 @@
 # EntityCapabilityContext
 
-Defined in: [rx-model/dist/entity-capabilities.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-capabilities.d.ts#L14)
+Defined in: [rx-model/dist/entity-capabilities.d.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-capabilities.d.ts#L14)
 
 [deriveEntityCapabilities](/api/rx-model-react/variables/deriveEntityCapabilities.md) 的实例侧上下文。
 
@@ -12,7 +12,7 @@ Defined in: [rx-model/dist/entity-capabilities.d.ts:14](https://github.com/aiao-
 readonly grants?: RxDBGrantSnapshot;
 ```
 
-Defined in: [rx-model/dist/entity-capabilities.d.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-capabilities.d.ts#L28)
+Defined in: [rx-model/dist/entity-capabilities.d.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-capabilities.d.ts#L28)
 
 授权快照（`rxdb.grants.snapshot`，US-029）：规则形式的操作按它派生
 
@@ -28,7 +28,7 @@ Defined in: [rx-model/dist/entity-capabilities.d.ts:28](https://github.com/aiao-
 readonly readOnly?: boolean;
 ```
 
-Defined in: [rx-model/dist/entity-capabilities.d.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-capabilities.d.ts#L21)
+Defined in: [rx-model/dist/entity-capabilities.d.ts:21](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-capabilities.d.ts#L21)
 
 实体所在的实例是只读的（`rxdb.readOnly`，如只读检出位，US-313）：三项全关。
 

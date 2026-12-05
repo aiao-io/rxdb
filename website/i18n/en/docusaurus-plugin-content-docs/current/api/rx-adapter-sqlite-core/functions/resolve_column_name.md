@@ -4,7 +4,7 @@
 function resolve_column_name(fieldName, entityMetadata?): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:237](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L237)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:237](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L237)
 
 将 JS 属性名解析为数据库列名
 如果 entityMetadata 存在，优先使用 columnName

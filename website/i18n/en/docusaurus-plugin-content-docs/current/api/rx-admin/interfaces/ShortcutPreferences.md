@@ -1,6 +1,6 @@
 # ShortcutPreferences
 
-Defined in: [shortcuts/registry.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L14)
+Defined in: [shortcuts/registry.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L14)
 
 快捷键注册中心读写偏好的最小契约，`PreferencesStore` 天然满足。
 
@@ -16,7 +16,7 @@ Defined in: [shortcuts/registry.ts:14](https://github.com/aiao-io/rxdb/blob/167a
 readonly changes$: Observable<AdminPreferences>;
 ```
 
-Defined in: [store.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L14)
+Defined in: [store.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L14)
 
 回放当前值并推送后续变更的可观察对象。
 
@@ -32,7 +32,7 @@ Defined in: [store.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 readonly value: AdminPreferences;
 ```
 
-Defined in: [store.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L12)
+Defined in: [store.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L12)
 
 当前值的同步快照。
 
@@ -48,7 +48,7 @@ Defined in: [store.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 setPath(path, value): void;
 ```
 
-Defined in: [shortcuts/registry.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L16)
+Defined in: [shortcuts/registry.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L16)
 
 按点分路径写入偏好。
 
@@ -71,7 +71,7 @@ Defined in: [shortcuts/registry.ts:16](https://github.com/aiao-io/rxdb/blob/167a
 subscribe(listener): () => void;
 ```
 
-Defined in: [store.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L20)
+Defined in: [store.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L20)
 
 订阅后续变更，不回放当前值。
 

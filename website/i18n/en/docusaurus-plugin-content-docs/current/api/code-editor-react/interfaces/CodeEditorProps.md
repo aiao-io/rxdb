@@ -1,6 +1,6 @@
 # CodeEditorProps
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L55)
+Defined in: [code-editor-react/src/CodeEditor.tsx:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L55)
 
 `CodeEditor` 的属性。未列出的属性透传给宿主 `div`（`className` / `style` /
 `data-*` / DOM 事件等），`children` / `dangerouslySetInnerHTML` / `onChange` 除外。
@@ -17,7 +17,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:55](https://github.com/aiao-io
 about?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2914](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2914)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2914](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2914)
 
 #### Inherited from
 
@@ -31,7 +31,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 accessKey?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2887](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2887)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2887](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2887)
 
 #### Inherited from
 
@@ -45,7 +45,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 "aria-activedescendant"?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2585](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2585)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2585](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2585)
 
 Identifies the currently active element when DOM focus is on a composite widget, textbox, group, or application.
 
@@ -61,7 +61,7 @@ Identifies the currently active element when DOM focus is on a composite widget,
 "aria-atomic"?: Booleanish;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2587](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2587)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2587](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2587)
 
 Indicates whether assistive technologies will present all, or only parts of, the changed region based on the change notifications defined by the aria-relevant attribute.
 
@@ -77,7 +77,7 @@ Indicates whether assistive technologies will present all, or only parts of, the
 "aria-autocomplete"?: "none" | "both" | "inline" | "list";
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2592](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2592)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2592](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2592)
 
 Indicates whether inputting text could trigger display of one or more predictions of the user's intended value for an input and specifies how predictions would be
 presented if they are made.
@@ -94,7 +94,7 @@ presented if they are made.
 "aria-braillelabel"?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2598](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2598)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2598](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2598)
 
 Defines a string value that labels the current element, which is intended to be converted into Braille.
 
@@ -114,7 +114,7 @@ aria-label.
 "aria-brailleroledescription"?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2603](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2603)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2603](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2603)
 
 Defines a human-readable, author-localized abbreviated description for the role of an element, which is intended to be converted into Braille.
 
@@ -134,7 +134,7 @@ aria-roledescription.
 "aria-busy"?: Booleanish;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2604](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2604)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2604](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2604)
 
 #### Inherited from
 
@@ -148,7 +148,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 "aria-checked"?: boolean | "true" | "false" | "mixed";
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2609](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2609)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2609](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2609)
 
 Indicates the current "checked" state of checkboxes, radio buttons, and other widgets.
 
@@ -169,7 +169,7 @@ Indicates the current "checked" state of checkboxes, radio buttons, and other wi
 "aria-colcount"?: number;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2614](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2614)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2614](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2614)
 
 Defines the total number of columns in a table, grid, or treegrid.
 
@@ -189,7 +189,7 @@ aria-colindex.
 "aria-colindex"?: number;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2619](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2619)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2619](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2619)
 
 Defines an element's column index or position with respect to the total number of columns within a table, grid, or treegrid.
 
@@ -210,7 +210,7 @@ Defines an element's column index or position with respect to the total number o
 "aria-colindextext"?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2624](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2624)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2624](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2624)
 
 Defines a human readable text alternative of aria-colindex.
 
@@ -230,7 +230,7 @@ aria-rowindextext.
 "aria-colspan"?: number;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2629](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2629)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2629](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2629)
 
 Defines the number of columns spanned by a cell or gridcell within a table, grid, or treegrid.
 
@@ -251,7 +251,7 @@ Defines the number of columns spanned by a cell or gridcell within a table, grid
 "aria-controls"?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2634](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2634)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2634](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2634)
 
 Identifies the element (or elements) whose contents or presence are controlled by the current element.
 
@@ -271,7 +271,7 @@ aria-owns.
 "aria-current"?: boolean | "true" | "false" | "page" | "step" | "location" | "date" | "time";
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2636](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2636)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2636](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2636)
 
 Indicates the element that represents the current item within a container or set of related elements.
 
@@ -287,7 +287,7 @@ Indicates the element that represents the current item within a container or set
 "aria-describedby"?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2641](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2641)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2641](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2641)
 
 Identifies the element (or elements) that describes the object.
 
@@ -307,7 +307,7 @@ aria-labelledby
 "aria-description"?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2646](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2646)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2646](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2646)
 
 Defines a string value that describes or annotates the current element.
 
@@ -327,7 +327,7 @@ related aria-describedby.
 "aria-details"?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2651](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2651)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2651](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2651)
 
 Identifies the element that provides a detailed, extended description for the object.
 
@@ -347,7 +347,7 @@ aria-describedby.
 "aria-disabled"?: Booleanish;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2656](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2656)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2656](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2656)
 
 Indicates that the element is perceivable but disabled, so it is not editable or otherwise operable.
 
@@ -368,7 +368,7 @@ Indicates that the element is perceivable but disabled, so it is not editable or
 "aria-dropeffect"?: "none" | "link" | "copy" | "move" | "execute" | "popup";
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2661](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2661)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2661](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2661)
 
 Indicates what functions can be performed when a dragged object is released on the drop target.
 
@@ -388,7 +388,7 @@ in ARIA 1.1
 "aria-errormessage"?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2666](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2666)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2666](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2666)
 
 Identifies the element that provides an error message for the object.
 
@@ -409,7 +409,7 @@ Identifies the element that provides an error message for the object.
 "aria-expanded"?: Booleanish;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2668](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2668)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2668](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2668)
 
 Indicates whether the element, or another grouping element it controls, is currently expanded or collapsed.
 
@@ -425,7 +425,7 @@ Indicates whether the element, or another grouping element it controls, is curre
 "aria-flowto"?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2673](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2673)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2673](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2673)
 
 Identifies the next element (or elements) in an alternate reading order of content which, at the user's discretion,
 allows assistive technology to override the general default of reading in document source order.
@@ -442,7 +442,7 @@ allows assistive technology to override the general default of reading in docume
 "aria-grabbed"?: Booleanish;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2678](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2678)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2678](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2678)
 
 Indicates an element's "grabbed" state in a drag-and-drop operation.
 
@@ -470,7 +470,7 @@ in ARIA 1.1
   | "tree";
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2680](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2680)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2680](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2680)
 
 Indicates the availability and type of interactive popup element, such as menu or dialog, that can be triggered by an element.
 
@@ -486,7 +486,7 @@ Indicates the availability and type of interactive popup element, such as menu o
 "aria-hidden"?: Booleanish;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2685](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2685)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2685](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2685)
 
 Indicates whether the element is exposed to an accessibility API.
 
@@ -506,7 +506,7 @@ aria-disabled.
 "aria-invalid"?: boolean | "true" | "false" | "grammar" | "spelling";
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2690](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2690)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2690](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2690)
 
 Indicates the entered value does not conform to the format expected by the application.
 
@@ -526,7 +526,7 @@ aria-errormessage.
 "aria-keyshortcuts"?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2692](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2692)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2692](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2692)
 
 Indicates keyboard shortcuts that an author has implemented to activate or give focus to an element.
 
@@ -542,7 +542,7 @@ Indicates keyboard shortcuts that an author has implemented to activate or give 
 "aria-label"?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2697](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2697)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2697](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2697)
 
 Defines a string value that labels the current element.
 
@@ -562,7 +562,7 @@ aria-labelledby.
 "aria-labelledby"?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2702](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2702)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2702](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2702)
 
 Identifies the element (or elements) that labels the current element.
 
@@ -582,7 +582,7 @@ aria-describedby.
 "aria-level"?: number;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2704](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2704)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2704](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2704)
 
 Defines the hierarchical level of an element within a structure.
 
@@ -598,7 +598,7 @@ Defines the hierarchical level of an element within a structure.
 "aria-live"?: "off" | "assertive" | "polite";
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2706](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2706)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2706](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2706)
 
 Indicates that an element will be updated, and describes the types of updates the user agents, assistive technologies, and user can expect from the live region.
 
@@ -614,7 +614,7 @@ Indicates that an element will be updated, and describes the types of updates th
 "aria-modal"?: Booleanish;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2708](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2708)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2708](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2708)
 
 Indicates whether an element is modal when displayed.
 
@@ -630,7 +630,7 @@ Indicates whether an element is modal when displayed.
 "aria-multiline"?: Booleanish;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2710](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2710)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2710](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2710)
 
 Indicates whether a text box accepts multiple lines of input or only a single line.
 
@@ -646,7 +646,7 @@ Indicates whether a text box accepts multiple lines of input or only a single li
 "aria-multiselectable"?: Booleanish;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2712](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2712)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2712](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2712)
 
 Indicates that the user may select more than one item from the current selectable descendants.
 
@@ -662,7 +662,7 @@ Indicates that the user may select more than one item from the current selectabl
 "aria-orientation"?: "horizontal" | "vertical";
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2714](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2714)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2714](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2714)
 
 Indicates whether the element's orientation is horizontal, vertical, or unknown/ambiguous.
 
@@ -678,7 +678,7 @@ Indicates whether the element's orientation is horizontal, vertical, or unknown/
 "aria-owns"?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2720](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2720)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2720](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2720)
 
 Identifies an element (or elements) in order to define a visual, functional, or contextual parent/child relationship
 between DOM elements where the DOM hierarchy cannot be used to represent the relationship.
@@ -699,7 +699,7 @@ aria-controls.
 "aria-placeholder"?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2725](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2725)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2725](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2725)
 
 Defines a short hint (a word or short phrase) intended to aid the user with data entry when the control has no value.
 A hint could be a sample value or a brief description of the expected format.
@@ -716,7 +716,7 @@ A hint could be a sample value or a brief description of the expected format.
 "aria-posinset"?: number;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2730](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2730)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2730](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2730)
 
 Defines an element's number or position in the current set of listitems or treeitems. Not required if all elements in the set are present in the DOM.
 
@@ -736,7 +736,7 @@ aria-setsize.
 "aria-pressed"?: boolean | "true" | "false" | "mixed";
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2735](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2735)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2735](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2735)
 
 Indicates the current "pressed" state of toggle buttons.
 
@@ -757,7 +757,7 @@ Indicates the current "pressed" state of toggle buttons.
 "aria-readonly"?: Booleanish;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2740](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2740)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2740](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2740)
 
 Indicates that the element is not editable, but is otherwise operable.
 
@@ -787,7 +787,7 @@ aria-disabled.
   | "text removals";
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2745](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2745)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2745](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2745)
 
 Indicates what notifications the user agent will trigger when the accessibility tree within a live region is modified.
 
@@ -807,7 +807,7 @@ aria-atomic.
 "aria-required"?: Booleanish;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2758](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2758)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2758](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2758)
 
 Indicates that user input is required on the element before a form may be submitted.
 
@@ -823,7 +823,7 @@ Indicates that user input is required on the element before a form may be submit
 "aria-roledescription"?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2760](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2760)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2760](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2760)
 
 Defines a human-readable, author-localized description for the role of an element.
 
@@ -839,7 +839,7 @@ Defines a human-readable, author-localized description for the role of an elemen
 "aria-rowcount"?: number;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2765](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2765)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2765](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2765)
 
 Defines the total number of rows in a table, grid, or treegrid.
 
@@ -859,7 +859,7 @@ aria-rowindex.
 "aria-rowindex"?: number;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2770](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2770)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2770](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2770)
 
 Defines an element's row index or position with respect to the total number of rows within a table, grid, or treegrid.
 
@@ -880,7 +880,7 @@ Defines an element's row index or position with respect to the total number of r
 "aria-rowindextext"?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2775](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2775)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2775](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2775)
 
 Defines a human readable text alternative of aria-rowindex.
 
@@ -900,7 +900,7 @@ aria-colindextext.
 "aria-rowspan"?: number;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2780](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2780)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2780](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2780)
 
 Defines the number of rows spanned by a cell or gridcell within a table, grid, or treegrid.
 
@@ -921,7 +921,7 @@ Defines the number of rows spanned by a cell or gridcell within a table, grid, o
 "aria-selected"?: Booleanish;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2785](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2785)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2785](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2785)
 
 Indicates the current "selected" state of various widgets.
 
@@ -942,7 +942,7 @@ Indicates the current "selected" state of various widgets.
 "aria-setsize"?: number;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2790](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2790)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2790](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2790)
 
 Defines the number of items in the current set of listitems or treeitems. Not required if all elements in the set are present in the DOM.
 
@@ -962,7 +962,7 @@ aria-posinset.
 "aria-sort"?: "none" | "ascending" | "descending" | "other";
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2792](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2792)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2792](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2792)
 
 Indicates if items in a table or grid are sorted in ascending or descending order.
 
@@ -978,7 +978,7 @@ Indicates if items in a table or grid are sorted in ascending or descending orde
 "aria-valuemax"?: number;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2794](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2794)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2794](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2794)
 
 Defines the maximum allowed value for a range widget.
 
@@ -994,7 +994,7 @@ Defines the maximum allowed value for a range widget.
 "aria-valuemin"?: number;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2796](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2796)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2796](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2796)
 
 Defines the minimum allowed value for a range widget.
 
@@ -1010,7 +1010,7 @@ Defines the minimum allowed value for a range widget.
 "aria-valuenow"?: number;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2801](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2801)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2801](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2801)
 
 Defines the current value for a range widget.
 
@@ -1030,7 +1030,7 @@ aria-valuetext.
 "aria-valuetext"?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2803](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2803)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2803](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2803)
 
 Defines the human readable text alternative of aria-valuenow for a range widget.
 
@@ -1053,7 +1053,7 @@ autoCapitalize?:
   | "characters";
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2888](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2888)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2888](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2888)
 
 #### Inherited from
 
@@ -1067,7 +1067,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 autoCorrect?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2927](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2927)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2927](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2927)
 
 #### Inherited from
 
@@ -1081,7 +1081,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 autoFocus?: boolean;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:177](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L177)
+Defined in: [code-editor-react/src/CodeEditor.tsx:177](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L177)
 
 挂载后立即聚焦编辑器。
 
@@ -1108,7 +1108,7 @@ false;
 autoSave?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2928](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2928)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2928](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2928)
 
 #### Inherited from
 
@@ -1122,7 +1122,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 className?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2890](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2890)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2890](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2890)
 
 #### Inherited from
 
@@ -1136,7 +1136,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 color?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2929](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2929)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2929](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2929)
 
 #### Inherited from
 
@@ -1150,7 +1150,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 content?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2915](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2915)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2915](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2915)
 
 #### Inherited from
 
@@ -1164,7 +1164,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 contentEditable?: "inherit" | Booleanish | "plaintext-only";
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2891](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2891)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2891](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2891)
 
 #### Inherited from
 
@@ -1178,7 +1178,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 contextMenu?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2892](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2892)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2892](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2892)
 
 #### Inherited from
 
@@ -1192,7 +1192,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 datatype?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2916](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2916)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2916](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2916)
 
 #### Inherited from
 
@@ -1206,7 +1206,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 defaultChecked?: boolean;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2881](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2881)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2881](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2881)
 
 #### Inherited from
 
@@ -1220,7 +1220,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 defaultValue?: string | number | readonly string[];
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2882](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2882)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2882](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2882)
 
 #### Inherited from
 
@@ -1234,7 +1234,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 describedBy?: string;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:137](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L137)
+Defined in: [code-editor-react/src/CodeEditor.tsx:137](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L137)
 
 补充说明元素的 id，写成内部 textbox 的 `aria-describedby`。
 
@@ -1250,7 +1250,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:137](https://github.com/aiao-i
 dir?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2893](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2893)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2893](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2893)
 
 #### Inherited from
 
@@ -1264,7 +1264,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 disabled?: boolean;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L116)
+Defined in: [code-editor-react/src/CodeEditor.tsx:116](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L116)
 
 禁用：只读且不可编辑，并向辅助技术报告 `aria-disabled`。
 
@@ -1287,7 +1287,7 @@ false;
 draggable?: Booleanish;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2894](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2894)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2894](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2894)
 
 #### Inherited from
 
@@ -1301,7 +1301,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 enterKeyHint?: "search" | "next" | "enter" | "done" | "go" | "previous" | "send";
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2895](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2895)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2895](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2895)
 
 #### Inherited from
 
@@ -1315,7 +1315,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 exportparts?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2962](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2962)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2962](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2962)
 
 #### See
 
@@ -1333,7 +1333,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 hidden?: boolean;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2896](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2896)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2896](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2896)
 
 #### Inherited from
 
@@ -1347,7 +1347,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 highlightWhitespace?: boolean;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:169](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L169)
+Defined in: [code-editor-react/src/CodeEditor.tsx:169](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L169)
 
 显示空白字符。
 
@@ -1365,7 +1365,7 @@ false;
 id?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2897](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2897)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2897](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2897)
 
 #### Inherited from
 
@@ -1379,7 +1379,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 indentUnit?: string;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L157)
+Defined in: [code-editor-react/src/CodeEditor.tsx:157](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L157)
 
 一级缩进使用的字符串。
 
@@ -1397,7 +1397,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:157](https://github.com/aiao-i
 indentWithTab?: boolean;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:151](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L151)
+Defined in: [code-editor-react/src/CodeEditor.tsx:151](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L151)
 
 允许 Tab 键缩进。
 
@@ -1420,7 +1420,7 @@ false;
 inert?: boolean;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2948](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2948)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2948](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2948)
 
 #### See
 
@@ -1438,7 +1438,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 inlist?: any;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2917](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2917)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2917](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2917)
 
 #### Inherited from
 
@@ -1460,7 +1460,7 @@ inputMode?:
   | "decimal";
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2953](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2953)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2953](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2953)
 
 Hints at the type of data that might be entered by the user while editing the element or its contents
 
@@ -1480,7 +1480,7 @@ Hints at the type of data that might be entered by the user while editing the el
 is?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2958](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2958)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2958](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2958)
 
 Specify that a standard HTML element should behave like a defined custom built-in element
 
@@ -1500,7 +1500,7 @@ Specify that a standard HTML element should behave like a defined custom built-i
 itemID?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2933](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2933)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2933](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2933)
 
 #### Inherited from
 
@@ -1514,7 +1514,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 itemProp?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2930](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2930)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2930](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2930)
 
 #### Inherited from
 
@@ -1528,7 +1528,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 itemRef?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2934](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2934)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2934](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2934)
 
 #### Inherited from
 
@@ -1542,7 +1542,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 itemScope?: boolean;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2931](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2931)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2931](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2931)
 
 #### Inherited from
 
@@ -1556,7 +1556,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 itemType?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2932](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2932)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2932](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2932)
 
 #### Inherited from
 
@@ -1570,7 +1570,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 label?: string;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L125)
+Defined in: [code-editor-react/src/CodeEditor.tsx:125](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L125)
 
 可访问名称，写成内部 textbox 的 `aria-label`。
 
@@ -1589,7 +1589,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:125](https://github.com/aiao-i
 labelledBy?: string;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L131)
+Defined in: [code-editor-react/src/CodeEditor.tsx:131](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L131)
 
 承担标签的元素 id，写成内部 textbox 的 `aria-labelledby`。
 
@@ -1605,7 +1605,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:131](https://github.com/aiao-i
 lang?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2898](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2898)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2898](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2898)
 
 #### Inherited from
 
@@ -1619,7 +1619,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 language?: string;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L90)
+Defined in: [code-editor-react/src/CodeEditor.tsx:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L90)
 
 语法高亮语言名或别名；`''` 与 `'plaintext'` 表示不高亮。
 
@@ -1637,7 +1637,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:90](https://github.com/aiao-io
 languages?: readonly CodeEditorLanguageDescription[];
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L100)
+Defined in: [code-editor-react/src/CodeEditor.tsx:100](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L100)
 
 候选语言列表；空列表表示不高亮。
 
@@ -1662,7 +1662,7 @@ description 是否真的换了 —— 只有真换了才重新 `load()`。但这
 lineWrapping?: boolean;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:163](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L163)
+Defined in: [code-editor-react/src/CodeEditor.tsx:163](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L163)
 
 自动换行。
 
@@ -1680,7 +1680,7 @@ false;
 nonce?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2899](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2899)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2899](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2899)
 
 #### Inherited from
 
@@ -1694,7 +1694,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onAbort?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2421](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2421)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2421](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2421)
 
 #### Inherited from
 
@@ -1708,7 +1708,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onAbortCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2422](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2422)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2422](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2422)
 
 #### Inherited from
 
@@ -1722,7 +1722,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onAnimationEnd?: AnimationEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2551](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2551)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2551](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2551)
 
 #### Inherited from
 
@@ -1736,7 +1736,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onAnimationEndCapture?: AnimationEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2552](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2552)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2552](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2552)
 
 #### Inherited from
 
@@ -1750,7 +1750,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onAnimationIteration?: AnimationEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2553](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2553)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2553](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2553)
 
 #### Inherited from
 
@@ -1764,7 +1764,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onAnimationIterationCapture?: AnimationEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2554](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2554)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2554](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2554)
 
 #### Inherited from
 
@@ -1778,7 +1778,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onAnimationStart?: AnimationEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2549](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2549)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2549](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2549)
 
 #### Inherited from
 
@@ -1792,7 +1792,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onAnimationStartCapture?: AnimationEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2550](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2550)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2550](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2550)
 
 #### Inherited from
 
@@ -1806,7 +1806,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onAuxClick?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2467](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2467)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2467](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2467)
 
 #### Inherited from
 
@@ -1820,7 +1820,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onAuxClickCapture?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2468](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2468)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2468](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2468)
 
 #### Inherited from
 
@@ -1834,7 +1834,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onBeforeInput?: InputEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2393](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2393)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2393](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2393)
 
 #### Inherited from
 
@@ -1848,7 +1848,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onBeforeInputCapture?: InputEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2394](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2394)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2394](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2394)
 
 #### Inherited from
 
@@ -1862,7 +1862,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onBeforeToggle?: ToggleEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2558](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2558)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2558](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2558)
 
 #### Inherited from
 
@@ -1876,7 +1876,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onBlur?: FocusEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2387](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2387)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2387](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2387)
 
 #### Inherited from
 
@@ -1890,7 +1890,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onBlurCapture?: FocusEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2388](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2388)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2388](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2388)
 
 #### Inherited from
 
@@ -1904,7 +1904,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onCanPlay?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2423](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2423)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2423](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2423)
 
 #### Inherited from
 
@@ -1918,7 +1918,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onCanPlayCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2424](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2424)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2424](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2424)
 
 #### Inherited from
 
@@ -1932,7 +1932,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onCanPlayThrough?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2425](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2425)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2425](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2425)
 
 #### Inherited from
 
@@ -1946,7 +1946,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onCanPlayThroughCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2426](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2426)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2426](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2426)
 
 #### Inherited from
 
@@ -1960,7 +1960,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onChange?: (value) => void;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L78)
+Defined in: [code-editor-react/src/CodeEditor.tsx:78](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L78)
 
 用户编辑导致的内容变化。程序化写入（`value` 同步）**不**触发。
 
@@ -1987,7 +1987,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:78](https://github.com/aiao-io
 onChangeCapture?: ChangeEventHandler<HTMLDivElement, Element>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2392](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2392)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2392](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2392)
 
 #### Inherited from
 
@@ -2001,7 +2001,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onClick?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2469](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2469)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2469](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2469)
 
 #### Inherited from
 
@@ -2015,7 +2015,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onClickCapture?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2470](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2470)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2470](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2470)
 
 #### Inherited from
 
@@ -2029,7 +2029,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onCompositionEnd?: CompositionEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2377](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2377)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2377](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2377)
 
 #### Inherited from
 
@@ -2043,7 +2043,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onCompositionEndCapture?: CompositionEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2378](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2378)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2378](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2378)
 
 #### Inherited from
 
@@ -2057,7 +2057,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onCompositionStart?: CompositionEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2379](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2379)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2379](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2379)
 
 #### Inherited from
 
@@ -2071,7 +2071,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onCompositionStartCapture?: CompositionEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2380](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2380)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2380](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2380)
 
 #### Inherited from
 
@@ -2085,7 +2085,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onCompositionUpdate?: CompositionEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2381](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2381)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2381](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2381)
 
 #### Inherited from
 
@@ -2099,7 +2099,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onCompositionUpdateCapture?: CompositionEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2382](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2382)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2382](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2382)
 
 #### Inherited from
 
@@ -2113,7 +2113,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onContextMenu?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2471](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2471)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2471](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2471)
 
 #### Inherited from
 
@@ -2127,7 +2127,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onContextMenuCapture?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2472](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2472)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2472](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2472)
 
 #### Inherited from
 
@@ -2141,7 +2141,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onCopy?: ClipboardEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2369](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2369)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2369](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2369)
 
 #### Inherited from
 
@@ -2155,7 +2155,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onCopyCapture?: ClipboardEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2370](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2370)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2370](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2370)
 
 #### Inherited from
 
@@ -2169,7 +2169,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onCut?: ClipboardEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2371](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2371)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2371](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2371)
 
 #### Inherited from
 
@@ -2183,7 +2183,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onCutCapture?: ClipboardEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2372](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2372)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2372](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2372)
 
 #### Inherited from
 
@@ -2197,7 +2197,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDoubleClick?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2473](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2473)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2473](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2473)
 
 #### Inherited from
 
@@ -2211,7 +2211,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDoubleClickCapture?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2474](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2474)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2474](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2474)
 
 #### Inherited from
 
@@ -2225,7 +2225,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDrag?: DragEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2475](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2475)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2475](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2475)
 
 #### Inherited from
 
@@ -2239,7 +2239,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDragCapture?: DragEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2476](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2476)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2476](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2476)
 
 #### Inherited from
 
@@ -2253,7 +2253,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDragEnd?: DragEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2477](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2477)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2477](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2477)
 
 #### Inherited from
 
@@ -2267,7 +2267,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDragEndCapture?: DragEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2478](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2478)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2478](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2478)
 
 #### Inherited from
 
@@ -2281,7 +2281,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDragEnter?: DragEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2479](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2479)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2479](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2479)
 
 #### Inherited from
 
@@ -2295,7 +2295,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDragEnterCapture?: DragEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2480](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2480)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2480](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2480)
 
 #### Inherited from
 
@@ -2309,7 +2309,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDragExit?: DragEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2481](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2481)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2481](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2481)
 
 #### Inherited from
 
@@ -2323,7 +2323,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDragExitCapture?: DragEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2482](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2482)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2482](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2482)
 
 #### Inherited from
 
@@ -2337,7 +2337,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDragLeave?: DragEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2483](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2483)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2483](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2483)
 
 #### Inherited from
 
@@ -2351,7 +2351,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDragLeaveCapture?: DragEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2484](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2484)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2484](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2484)
 
 #### Inherited from
 
@@ -2365,7 +2365,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDragOver?: DragEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2485](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2485)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2485](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2485)
 
 #### Inherited from
 
@@ -2379,7 +2379,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDragOverCapture?: DragEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2486](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2486)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2486](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2486)
 
 #### Inherited from
 
@@ -2393,7 +2393,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDragStart?: DragEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2487](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2487)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2487](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2487)
 
 #### Inherited from
 
@@ -2407,7 +2407,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDragStartCapture?: DragEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2488](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2488)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2488](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2488)
 
 #### Inherited from
 
@@ -2421,7 +2421,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDrop?: DragEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2489](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2489)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2489](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2489)
 
 #### Inherited from
 
@@ -2435,7 +2435,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDropCapture?: DragEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2490](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2490)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2490](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2490)
 
 #### Inherited from
 
@@ -2449,7 +2449,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDurationChange?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2427](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2427)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2427](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2427)
 
 #### Inherited from
 
@@ -2463,7 +2463,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onDurationChangeCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2428](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2428)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2428](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2428)
 
 #### Inherited from
 
@@ -2477,7 +2477,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onEmptied?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2429](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2429)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2429](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2429)
 
 #### Inherited from
 
@@ -2491,7 +2491,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onEmptiedCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2430](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2430)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2430](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2430)
 
 #### Inherited from
 
@@ -2505,7 +2505,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onEncrypted?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2431](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2431)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2431](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2431)
 
 #### Inherited from
 
@@ -2519,7 +2519,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onEncryptedCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2432](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2432)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2432](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2432)
 
 #### Inherited from
 
@@ -2533,7 +2533,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onEnded?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2433](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2433)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2433](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2433)
 
 #### Inherited from
 
@@ -2547,7 +2547,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onEndedCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2434](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2434)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2434](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2434)
 
 #### Inherited from
 
@@ -2561,7 +2561,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onError?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2407](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2407)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2407](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2407)
 
 #### Inherited from
 
@@ -2575,7 +2575,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onErrorCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2408](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2408)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2408](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2408)
 
 #### Inherited from
 
@@ -2589,7 +2589,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onFocus?: FocusEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2385](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2385)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2385](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2385)
 
 #### Inherited from
 
@@ -2603,7 +2603,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onFocusCapture?: FocusEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2386](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2386)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2386](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2386)
 
 #### Inherited from
 
@@ -2617,7 +2617,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onGotPointerCapture?: PointerEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2533](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2533)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2533](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2533)
 
 #### Inherited from
 
@@ -2631,7 +2631,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onGotPointerCaptureCapture?: PointerEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2534](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2534)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2534](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2534)
 
 #### Inherited from
 
@@ -2645,7 +2645,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onInput?: InputEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2395](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2395)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2395](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2395)
 
 #### Inherited from
 
@@ -2659,7 +2659,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onInputCapture?: InputEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2396](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2396)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2396](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2396)
 
 #### Inherited from
 
@@ -2673,7 +2673,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onInvalid?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2401](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2401)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2401](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2401)
 
 #### Inherited from
 
@@ -2687,7 +2687,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onInvalidCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2402](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2402)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2402](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2402)
 
 #### Inherited from
 
@@ -2701,7 +2701,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onKeyDown?: KeyboardEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2411](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2411)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2411](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2411)
 
 #### Inherited from
 
@@ -2715,7 +2715,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onKeyDownCapture?: KeyboardEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2412](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2412)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2412](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2412)
 
 #### Inherited from
 
@@ -2729,7 +2729,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onKeyPress?: KeyboardEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2414](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2414)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2414](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2414)
 
 #### Deprecated
 
@@ -2747,7 +2747,7 @@ Use `onKeyUp` or `onKeyDown` instead
 onKeyPressCapture?: KeyboardEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2416](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2416)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2416](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2416)
 
 #### Deprecated
 
@@ -2765,7 +2765,7 @@ Use `onKeyUpCapture` or `onKeyDownCapture` instead
 onKeyUp?: KeyboardEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2417](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2417)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2417](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2417)
 
 #### Inherited from
 
@@ -2779,7 +2779,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onKeyUpCapture?: KeyboardEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2418](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2418)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2418](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2418)
 
 #### Inherited from
 
@@ -2793,7 +2793,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onLanguageError?: (error) => void;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:196](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L196)
+Defined in: [code-editor-react/src/CodeEditor.tsx:196](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L196)
 
 语言解析或加载失败。
 
@@ -2824,7 +2824,7 @@ CER-004：这条路径此前只有一条 `console.error`，宿主完全观测不
 onLoad?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2405](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2405)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2405](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2405)
 
 #### Inherited from
 
@@ -2838,7 +2838,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onLoadCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2406](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2406)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2406](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2406)
 
 #### Inherited from
 
@@ -2852,7 +2852,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onLoadedData?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2435](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2435)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2435](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2435)
 
 #### Inherited from
 
@@ -2866,7 +2866,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onLoadedDataCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2436](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2436)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2436](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2436)
 
 #### Inherited from
 
@@ -2880,7 +2880,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onLoadedMetadata?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2437](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2437)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2437](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2437)
 
 #### Inherited from
 
@@ -2894,7 +2894,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onLoadedMetadataCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2438](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2438)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2438](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2438)
 
 #### Inherited from
 
@@ -2908,7 +2908,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onLoadStart?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2439](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2439)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2439](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2439)
 
 #### Inherited from
 
@@ -2922,7 +2922,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onLoadStartCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2440](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2440)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2440](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2440)
 
 #### Inherited from
 
@@ -2936,7 +2936,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onLostPointerCapture?: PointerEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2535](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2535)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2535](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2535)
 
 #### Inherited from
 
@@ -2950,7 +2950,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onLostPointerCaptureCapture?: PointerEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2536](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2536)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2536](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2536)
 
 #### Inherited from
 
@@ -2964,7 +2964,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onMouseDown?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2491](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2491)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2491](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2491)
 
 #### Inherited from
 
@@ -2978,7 +2978,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onMouseDownCapture?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2492](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2492)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2492](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2492)
 
 #### Inherited from
 
@@ -2992,7 +2992,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onMouseEnter?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2493](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2493)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2493](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2493)
 
 #### Inherited from
 
@@ -3006,7 +3006,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onMouseLeave?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2494](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2494)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2494](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2494)
 
 #### Inherited from
 
@@ -3020,7 +3020,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onMouseMove?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2495](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2495)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2495](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2495)
 
 #### Inherited from
 
@@ -3034,7 +3034,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onMouseMoveCapture?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2496](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2496)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2496](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2496)
 
 #### Inherited from
 
@@ -3048,7 +3048,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onMouseOut?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2497](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2497)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2497](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2497)
 
 #### Inherited from
 
@@ -3062,7 +3062,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onMouseOutCapture?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2498](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2498)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2498](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2498)
 
 #### Inherited from
 
@@ -3076,7 +3076,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onMouseOver?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2499](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2499)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2499](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2499)
 
 #### Inherited from
 
@@ -3090,7 +3090,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onMouseOverCapture?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2500](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2500)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2500](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2500)
 
 #### Inherited from
 
@@ -3104,7 +3104,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onMouseUp?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2501](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2501)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2501](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2501)
 
 #### Inherited from
 
@@ -3118,7 +3118,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onMouseUpCapture?: MouseEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2502](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2502)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2502](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2502)
 
 #### Inherited from
 
@@ -3132,7 +3132,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPaste?: ClipboardEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2373](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2373)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2373](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2373)
 
 #### Inherited from
 
@@ -3146,7 +3146,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPasteCapture?: ClipboardEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2374](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2374)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2374](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2374)
 
 #### Inherited from
 
@@ -3160,7 +3160,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPause?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2441](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2441)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2441](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2441)
 
 #### Inherited from
 
@@ -3174,7 +3174,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPauseCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2442](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2442)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2442](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2442)
 
 #### Inherited from
 
@@ -3188,7 +3188,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPlay?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2443](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2443)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2443](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2443)
 
 #### Inherited from
 
@@ -3202,7 +3202,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPlayCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2444](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2444)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2444](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2444)
 
 #### Inherited from
 
@@ -3216,7 +3216,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPlaying?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2445](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2445)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2445](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2445)
 
 #### Inherited from
 
@@ -3230,7 +3230,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPlayingCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2446](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2446)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2446](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2446)
 
 #### Inherited from
 
@@ -3244,7 +3244,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPointerCancel?: PointerEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2525](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2525)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2525](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2525)
 
 #### Inherited from
 
@@ -3258,7 +3258,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPointerCancelCapture?: PointerEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2526](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2526)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2526](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2526)
 
 #### Inherited from
 
@@ -3272,7 +3272,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPointerDown?: PointerEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2519](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2519)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2519](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2519)
 
 #### Inherited from
 
@@ -3286,7 +3286,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPointerDownCapture?: PointerEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2520](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2520)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2520](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2520)
 
 #### Inherited from
 
@@ -3300,7 +3300,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPointerEnter?: PointerEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2527](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2527)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2527](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2527)
 
 #### Inherited from
 
@@ -3314,7 +3314,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPointerLeave?: PointerEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2528](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2528)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2528](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2528)
 
 #### Inherited from
 
@@ -3328,7 +3328,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPointerMove?: PointerEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2521](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2521)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2521](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2521)
 
 #### Inherited from
 
@@ -3342,7 +3342,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPointerMoveCapture?: PointerEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2522](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2522)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2522](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2522)
 
 #### Inherited from
 
@@ -3356,7 +3356,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPointerOut?: PointerEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2531](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2531)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2531](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2531)
 
 #### Inherited from
 
@@ -3370,7 +3370,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPointerOutCapture?: PointerEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2532](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2532)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2532](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2532)
 
 #### Inherited from
 
@@ -3384,7 +3384,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPointerOver?: PointerEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2529](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2529)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2529](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2529)
 
 #### Inherited from
 
@@ -3398,7 +3398,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPointerOverCapture?: PointerEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2530](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2530)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2530](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2530)
 
 #### Inherited from
 
@@ -3412,7 +3412,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPointerUp?: PointerEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2523](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2523)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2523](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2523)
 
 #### Inherited from
 
@@ -3426,7 +3426,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onPointerUpCapture?: PointerEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2524](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2524)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2524](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2524)
 
 #### Inherited from
 
@@ -3440,7 +3440,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onProgress?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2447](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2447)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2447](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2447)
 
 #### Inherited from
 
@@ -3454,7 +3454,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onProgressCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2448](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2448)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2448](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2448)
 
 #### Inherited from
 
@@ -3468,7 +3468,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onRateChange?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2449](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2449)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2449](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2449)
 
 #### Inherited from
 
@@ -3482,7 +3482,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onRateChangeCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2450](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2450)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2450](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2450)
 
 #### Inherited from
 
@@ -3496,7 +3496,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onReset?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2397](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2397)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2397](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2397)
 
 #### Inherited from
 
@@ -3510,7 +3510,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onResetCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2398](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2398)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2398](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2398)
 
 #### Inherited from
 
@@ -3524,7 +3524,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onScroll?: UIEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2539](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2539)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2539](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2539)
 
 #### Inherited from
 
@@ -3538,7 +3538,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onScrollCapture?: UIEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2540](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2540)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2540](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2540)
 
 #### Inherited from
 
@@ -3552,7 +3552,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onScrollEnd?: UIEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2541](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2541)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2541](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2541)
 
 #### Inherited from
 
@@ -3566,7 +3566,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onScrollEndCapture?: UIEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2542](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2542)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2542](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2542)
 
 #### Inherited from
 
@@ -3580,7 +3580,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onSeeked?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2451](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2451)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2451](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2451)
 
 #### Inherited from
 
@@ -3594,7 +3594,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onSeekedCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2452](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2452)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2452](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2452)
 
 #### Inherited from
 
@@ -3608,7 +3608,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onSeeking?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2453](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2453)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2453](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2453)
 
 #### Inherited from
 
@@ -3622,7 +3622,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onSeekingCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2454](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2454)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2454](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2454)
 
 #### Inherited from
 
@@ -3636,7 +3636,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onSelect?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2505](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2505)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2505](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2505)
 
 #### Inherited from
 
@@ -3650,7 +3650,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onSelectCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2506](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2506)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2506](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2506)
 
 #### Inherited from
 
@@ -3664,7 +3664,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onStalled?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2455](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2455)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2455](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2455)
 
 #### Inherited from
 
@@ -3678,7 +3678,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onStalledCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2456](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2456)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2456](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2456)
 
 #### Inherited from
 
@@ -3692,7 +3692,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onSubmit?: SubmitEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2399](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2399)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2399](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2399)
 
 #### Inherited from
 
@@ -3706,7 +3706,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onSubmitCapture?: SubmitEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2400](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2400)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2400](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2400)
 
 #### Inherited from
 
@@ -3720,7 +3720,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onSuspend?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2457](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2457)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2457](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2457)
 
 #### Inherited from
 
@@ -3734,7 +3734,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onSuspendCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2458](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2458)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2458](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2458)
 
 #### Inherited from
 
@@ -3748,7 +3748,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onTimeUpdate?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2459](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2459)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2459](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2459)
 
 #### Inherited from
 
@@ -3762,7 +3762,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onTimeUpdateCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2460](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2460)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2460](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2460)
 
 #### Inherited from
 
@@ -3776,7 +3776,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onToggle?: ToggleEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2557](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2557)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2557](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2557)
 
 #### Inherited from
 
@@ -3790,7 +3790,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onTouchCancel?: TouchEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2509](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2509)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2509](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2509)
 
 #### Inherited from
 
@@ -3804,7 +3804,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onTouchCancelCapture?: TouchEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2510](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2510)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2510](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2510)
 
 #### Inherited from
 
@@ -3818,7 +3818,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onTouchEnd?: TouchEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2511](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2511)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2511](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2511)
 
 #### Inherited from
 
@@ -3832,7 +3832,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onTouchEndCapture?: TouchEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2512](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2512)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2512](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2512)
 
 #### Inherited from
 
@@ -3846,7 +3846,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onTouchMove?: TouchEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2513](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2513)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2513](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2513)
 
 #### Inherited from
 
@@ -3860,7 +3860,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onTouchMoveCapture?: TouchEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2514](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2514)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2514](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2514)
 
 #### Inherited from
 
@@ -3874,7 +3874,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onTouchStart?: TouchEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2515](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2515)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2515](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2515)
 
 #### Inherited from
 
@@ -3888,7 +3888,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onTouchStartCapture?: TouchEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2516](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2516)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2516](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2516)
 
 #### Inherited from
 
@@ -3902,7 +3902,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onTransitionCancel?: TransitionEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2561](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2561)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2561](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2561)
 
 #### Inherited from
 
@@ -3916,7 +3916,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onTransitionCancelCapture?: TransitionEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2562](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2562)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2562](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2562)
 
 #### Inherited from
 
@@ -3930,7 +3930,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onTransitionEnd?: TransitionEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2563](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2563)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2563](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2563)
 
 #### Inherited from
 
@@ -3944,7 +3944,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onTransitionEndCapture?: TransitionEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2564](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2564)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2564](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2564)
 
 #### Inherited from
 
@@ -3958,7 +3958,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onTransitionRun?: TransitionEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2565](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2565)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2565](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2565)
 
 #### Inherited from
 
@@ -3972,7 +3972,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onTransitionRunCapture?: TransitionEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2566](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2566)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2566](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2566)
 
 #### Inherited from
 
@@ -3986,7 +3986,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onTransitionStart?: TransitionEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2567](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2567)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2567](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2567)
 
 #### Inherited from
 
@@ -4000,7 +4000,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onTransitionStartCapture?: TransitionEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2568](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2568)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2568](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2568)
 
 #### Inherited from
 
@@ -4014,7 +4014,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onVolumeChange?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2461](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2461)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2461](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2461)
 
 #### Inherited from
 
@@ -4028,7 +4028,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onVolumeChangeCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2462](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2462)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2462](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2462)
 
 #### Inherited from
 
@@ -4042,7 +4042,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onWaiting?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2463](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2463)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2463](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2463)
 
 #### Inherited from
 
@@ -4056,7 +4056,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onWaitingCapture?: ReactEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2464](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2464)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2464](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2464)
 
 #### Inherited from
 
@@ -4070,7 +4070,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onWheel?: WheelEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2545](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2545)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2545](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2545)
 
 #### Inherited from
 
@@ -4084,7 +4084,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 onWheelCapture?: WheelEventHandler<HTMLDivElement>;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2546](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2546)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2546](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2546)
 
 #### Inherited from
 
@@ -4098,7 +4098,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 part?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2966](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2966)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2966](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2966)
 
 #### See
 
@@ -4116,7 +4116,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 placeholder?: string;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L102)
+Defined in: [code-editor-react/src/CodeEditor.tsx:102](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L102)
 
 空文档时显示的占位文本。
 
@@ -4128,7 +4128,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:102](https://github.com/aiao-i
 popover?: "" | "auto" | "manual" | "hint";
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2940](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2940)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2940](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2940)
 
 #### Inherited from
 
@@ -4142,7 +4142,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 popoverTarget?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2942](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2942)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2942](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2942)
 
 #### Inherited from
 
@@ -4156,7 +4156,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 popoverTargetAction?: "hide" | "show" | "toggle";
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2941](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2941)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2941](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2941)
 
 #### Inherited from
 
@@ -4170,7 +4170,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 prefix?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2918](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2918)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2918](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2918)
 
 #### Inherited from
 
@@ -4184,7 +4184,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 property?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2919](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2919)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2919](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2919)
 
 #### Inherited from
 
@@ -4198,7 +4198,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 radioGroup?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2908](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2908)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2908](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2908)
 
 #### Inherited from
 
@@ -4212,7 +4212,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 readonly?: boolean;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L108)
+Defined in: [code-editor-react/src/CodeEditor.tsx:108](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L108)
 
 只读：仍可聚焦、可选择、可复制，但不能改。
 
@@ -4230,7 +4230,7 @@ false;
 ref?: Ref<CodeEditorHandle>;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L57)
+Defined in: [code-editor-react/src/CodeEditor.tsx:57](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L57)
 
 命令式句柄，见 [CodeEditorHandle](/api/code-editor-react/interfaces/CodeEditorHandle.md)。
 
@@ -4242,7 +4242,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:57](https://github.com/aiao-io
 rel?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2920](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2920)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2920](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2920)
 
 #### Inherited from
 
@@ -4256,7 +4256,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 resource?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2921](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2921)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2921](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2921)
 
 #### Inherited from
 
@@ -4270,7 +4270,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 results?: number;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2935](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2935)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2935](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2935)
 
 #### Inherited from
 
@@ -4284,7 +4284,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 rev?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2922](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2922)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2922](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2922)
 
 #### Inherited from
 
@@ -4298,7 +4298,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 role?: AriaRole;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2911](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2911)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2911](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2911)
 
 #### Inherited from
 
@@ -4312,7 +4312,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 root?: Document | ShadowRoot;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:184](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L184)
+Defined in: [code-editor-react/src/CodeEditor.tsx:184](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L184)
 
 CodeMirror 挂载的 DOM 根，用于 Shadow DOM 场景。
 
@@ -4329,7 +4329,7 @@ CodeMirror 挂载的 DOM 根，用于 Shadow DOM 场景。
 security?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2936](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2936)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2936](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2936)
 
 #### Inherited from
 
@@ -4343,7 +4343,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 setup?: CodeEditorSetup;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L143)
+Defined in: [code-editor-react/src/CodeEditor.tsx:143](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L143)
 
 CodeMirror 预设扩展集；`null` 表示不加载任何预设。
 
@@ -4361,7 +4361,7 @@ CodeMirror 预设扩展集；`null` 表示不加载任何预设。
 slot?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2900](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2900)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2900](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2900)
 
 #### Inherited from
 
@@ -4375,7 +4375,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 spellCheck?: Booleanish;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2901](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2901)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2901](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2901)
 
 #### Inherited from
 
@@ -4389,7 +4389,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 style?: CSSProperties;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2902](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2902)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2902](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2902)
 
 #### Inherited from
 
@@ -4403,7 +4403,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 suppressContentEditableWarning?: boolean;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2883](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2883)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2883](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2883)
 
 #### Inherited from
 
@@ -4417,7 +4417,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 suppressHydrationWarning?: boolean;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2884](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2884)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2884](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2884)
 
 #### Inherited from
 
@@ -4431,7 +4431,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 tabIndex?: number;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2903](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2903)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2903](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2903)
 
 #### Inherited from
 
@@ -4445,7 +4445,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 theme?: CodeEditorTheme;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L84)
+Defined in: [code-editor-react/src/CodeEditor.tsx:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L84)
 
 主题。
 
@@ -4463,7 +4463,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:84](https://github.com/aiao-io
 title?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2904](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2904)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2904](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2904)
 
 #### Inherited from
 
@@ -4477,7 +4477,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 translate?: "yes" | "no";
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2905](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2905)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2905](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2905)
 
 #### Inherited from
 
@@ -4491,7 +4491,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 typeof?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2923](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2923)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2923](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2923)
 
 #### Inherited from
 
@@ -4505,7 +4505,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 unselectable?: "off" | "on";
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2937](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2937)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2937](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2937)
 
 #### Inherited from
 
@@ -4519,7 +4519,7 @@ Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/
 value?: string;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L71)
+Defined in: [code-editor-react/src/CodeEditor.tsx:71](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L71)
 
 文档内容。
 
@@ -4548,7 +4548,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:71](https://github.com/aiao-io
 vocab?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2924](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2924)
+Defined in: [node\_modules/.pnpm/@types+react@19.3.3/node\_modules/@types/react/index.d.ts:2924](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts#L2924)
 
 #### Inherited from
 

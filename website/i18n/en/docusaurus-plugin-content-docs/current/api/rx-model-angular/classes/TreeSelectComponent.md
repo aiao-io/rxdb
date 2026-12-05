@@ -1,6 +1,6 @@
 # TreeSelectComponent
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:210](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L210)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:210](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L210)
 
 树形下拉选择组件
 
@@ -33,7 +33,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 new TreeSelectComponent(): TreeSelectComponent;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:287](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L287)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:287](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L287)
 
 #### Returns
 
@@ -47,7 +47,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 readonly activeItemId: Signal<string | null>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:273](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L273)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:273](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L273)
 
 ---
 
@@ -57,7 +57,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 protected readonly ChevronDownIcon: typeof LucideChevronDown;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:224](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L224)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:224](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L224)
 
 ---
 
@@ -67,7 +67,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 protected readonly ChevronRightIcon: typeof LucideChevronRight;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:225](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L225)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:225](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L225)
 
 ---
 
@@ -77,7 +77,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 protected readonly defaultTypeColor: "text-base-content/40" = 'text-base-content/40';
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:249](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L249)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:249](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L249)
 
 ---
 
@@ -87,7 +87,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 protected readonly defaultTypeIcon: typeof LucideType = TypeIcon;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:248](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L248)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:248](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L248)
 
 ---
 
@@ -97,7 +97,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 readonly displayValue: Signal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:257](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L257)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:257](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L257)
 
 ---
 
@@ -107,7 +107,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 protected readonly filterText: WritableSignal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:223](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L223)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:223](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L223)
 
 ---
 
@@ -117,7 +117,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 protected readonly listId: string;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:222](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L222)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:222](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L222)
 
 ---
 
@@ -127,7 +127,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 readonly minWidth: InputSignal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:254](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L254)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:254](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L254)
 
 ---
 
@@ -137,7 +137,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 readonly nodes: InputSignal<FieldTreeNode[]>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:251](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L251)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:251](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L251)
 
 ---
 
@@ -147,7 +147,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 readonly placeholder: InputSignal<string | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:253](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L253)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:253](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L253)
 
 ---
 
@@ -157,7 +157,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 readonly selectChange: OutputEmitterRef<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:255](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L255)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:255](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L255)
 
 ---
 
@@ -167,7 +167,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 readonly selected: InputSignal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:252](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L252)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:252](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L252)
 
 ---
 
@@ -177,7 +177,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 readonly selectedNode: Signal<FieldTreeNode | null | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:262](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L262)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:262](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L262)
 
 ---
 
@@ -187,7 +187,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 protected readonly typeColorMap: Partial<Record<string, string>>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:237](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L237)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:237](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L237)
 
 ---
 
@@ -197,7 +197,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 protected readonly typeIconMap: Partial<Record<string, LucideIconInput>>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:226](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L226)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:226](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L226)
 
 ---
 
@@ -207,7 +207,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 protected readonly uid: string;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:221](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L221)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:221](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L221)
 
 ---
 
@@ -217,7 +217,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 readonly visibleItems: Signal<FlatItem[]>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:267](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L267)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:267](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L267)
 
 ## Accessors
 
@@ -229,7 +229,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 get modelI18n(): ModelI18n;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:283](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L283)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:283](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L283)
 
 ##### Returns
 
@@ -245,7 +245,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 get t(): (key, params?) => string;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:280](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L280)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:280](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L280)
 
 ##### Returns
 
@@ -259,7 +259,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 onBeforeToggle(event): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:308](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L308)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:308](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L308)
 
 #### Parameters
 
@@ -279,7 +279,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 onItemClick(item): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:369](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L369)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:369](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L369)
 
 #### Parameters
 
@@ -299,7 +299,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 onKeydown(event): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:329](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L329)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:329](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L329)
 
 #### Parameters
 
@@ -319,7 +319,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 onToggle(event): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:319](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L319)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:319](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L319)
 
 #### Parameters
 
@@ -339,7 +339,7 @@ Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.componen
 protected trackItem(item): string;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:379](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L379)
+Defined in: [rx-model-angular/src/query-builder/tree-select/tree-select.component.ts:379](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/tree-select/tree-select.component.ts#L379)
 
 追踪函数：使用 value + isExistsOption 避免重复 key
 

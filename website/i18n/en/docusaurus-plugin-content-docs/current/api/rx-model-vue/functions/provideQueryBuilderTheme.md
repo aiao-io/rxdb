@@ -4,7 +4,7 @@
 function provideQueryBuilderTheme(theme): void;
 ```
 
-Defined in: [rx-model-vue/src/query-builder/theme/query-builder-theme.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts#L41)
+Defined in: [rx-model-vue/src/query-builder/theme/query-builder-theme.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/query-builder/theme/query-builder-theme.ts#L41)
 
 提供自定义查询构建器主题（须在组件的 `setup` 阶段调用）。
 

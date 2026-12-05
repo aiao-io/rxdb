@@ -1,6 +1,6 @@
 # P2PSignalingChannel
 
-Defined in: [rx-plugin-p2p/src/discovery.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L5)
+Defined in: [rx-plugin-p2p/src/discovery.ts:5](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L5)
 
 服务器信令只转发已认证的 SDP/ICE，不参与字节传输。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-p2p/src/discovery.ts:5](https://github.com/aiao-io/rxdb/b
 readonly close?: () => void | Promise<void>;
 ```
 
-Defined in: [rx-plugin-p2p/src/discovery.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L11)
+Defined in: [rx-plugin-p2p/src/discovery.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L11)
 
 关闭信令通道。
 
@@ -28,7 +28,7 @@ Defined in: [rx-plugin-p2p/src/discovery.ts:11](https://github.com/aiao-io/rxdb/
 readonly receive: (signal?) => Promise<P2PSignalingMessage>;
 ```
 
-Defined in: [rx-plugin-p2p/src/discovery.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L9)
+Defined in: [rx-plugin-p2p/src/discovery.ts:9](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L9)
 
 接收下一条信令消息。
 
@@ -50,7 +50,7 @@ Defined in: [rx-plugin-p2p/src/discovery.ts:9](https://github.com/aiao-io/rxdb/b
 readonly send: (message) => Promise<void>;
 ```
 
-Defined in: [rx-plugin-p2p/src/discovery.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L7)
+Defined in: [rx-plugin-p2p/src/discovery.ts:7](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/discovery.ts#L7)
 
 发送一条信令消息。
 

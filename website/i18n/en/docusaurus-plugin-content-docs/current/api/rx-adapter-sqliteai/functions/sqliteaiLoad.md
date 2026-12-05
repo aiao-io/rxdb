@@ -4,7 +4,7 @@
 function sqliteaiLoad(options?): Promise<Oo1Static>;
 ```
 
-Defined in: [rx-adapter-sqliteai/src/sqliteai-load.utils.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai-load.utils.ts#L46)
+Defined in: [rx-adapter-sqliteai/src/sqliteai-load.utils.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai-load.utils.ts#L46)
 
 加载 SqliteAI WASM 模块（带模块级缓存）。
 

@@ -4,7 +4,7 @@
 function aesDecrypt(cipherText, keyString, ivString): Promise<string>;
 ```
 
-Defined in: [utils/src/crypto/aesDecrypt.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/crypto/aesDecrypt.ts#L18)
+Defined in: [utils/src/crypto/aesDecrypt.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/crypto/aesDecrypt.ts#L18)
 
 使用 AES-GCM 算法解密数据
 

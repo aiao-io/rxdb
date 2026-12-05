@@ -111,7 +111,7 @@ US-207 → US-210 相同：Electron 侧前置已齐备、可即刻排期；Tauri
 传输层与 Rust 文件宿主已实现并接入 demo，**11 条 AC 全部 ✅**。
 
 最后两条 AC#6 / #7 已于 **2026-09-01 关闭**：`Release Desktop`
-[run 33476341615](https://github.com/aiao-io/rxdb/actions/runs/33476341615)（`workflow_dispatch`
+[run 33476341615](https://github.com/aiao-io/rx/actions/runs/33476341615)（`workflow_dispatch`
 on `main` @ `9d1735a`）**8/8 job 全 `success`、零 `skipped`**，`tauri-smoke` 三 OS 矩阵全绿，
 `desktop-webview-capability.spec.ts` 在 WebView2 / WKWebView / WebKitGTK 三家真实 webview 上
 与 2026-08-31 回填的 `EXPECTED_BY_PLATFORM` 逐列一致。这是判据要的「通过」而非「修过」。
@@ -166,7 +166,7 @@ project + 三平台打包矩阵）已由 US-210 建好（其 AC#1 / #9 同日关
 
 ### 三 OS 矩阵与 `EXPECTED_BY_PLATFORM`
 
-**回填已做完。** 2026-08-31 的 PR [aiao-io/rxdb#48](https://github.com/aiao-io/rxdb/pull/48)
+**回填已做完。** 2026-08-31 的 PR [aiao-io/rx#48](https://github.com/aiao-io/rx/pull/48)
 真实触发了 `release-desktop.yml`，`tauri-smoke` 的三 OS 矩阵跑到了
 `desktop-webview-capability.spec.ts`，`EXPECTED_BY_PLATFORM` 现在**三行齐全**：
 
@@ -186,7 +186,7 @@ project + 三平台打包矩阵）已由 US-210 建好（其 AC#1 / #9 同日关
 `desktop-file-storage.spec.ts`）。已由 `apps/dev-rx-tauri-e2e/src/warm-up.ts` globalSetup
 把这一次性冷启动成本付在断言之外解决（预热本身**不断言**，见该文件的 `@remarks`）。
 
-**这一步已完成**（2026-09-01）：[run 33476341615](https://github.com/aiao-io/rxdb/actions/runs/33476341615)
+**这一步已完成**（2026-09-01）：[run 33476341615](https://github.com/aiao-io/rx/actions/runs/33476341615)
 三 OS 全绿、零 job 跳过，AC#6 / #7 从 ⚠️ 升 ✅，本故事全部 AC 关闭。同一次跑也关掉了
 [US-208](../adapter/US-208-electron-pglite-data-directory.md) 的 AC#10。
 

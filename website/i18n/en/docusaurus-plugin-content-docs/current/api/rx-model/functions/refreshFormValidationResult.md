@@ -4,7 +4,7 @@
 function refreshFormValidationResult(result, fields, i18n?): FormValidationResult;
 ```
 
-Defined in: [rx-model/src/entity-form/form-validation.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/form-validation.ts#L49)
+Defined in: [rx-model/src/entity-form/form-validation.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-form/form-validation.ts#L49)
 
 按当前字段标签和语言重放已显示的校验错误，保留解析失败时的原输入。
 

@@ -1,6 +1,6 @@
 # CommitChangeUnitContent
 
-Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L77)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:77](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L77)
 
 进摘要的那部分单元内容——恰好是 `CommitChangeSet` 持久化的九列。
 
@@ -17,7 +17,7 @@ Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:77](https://github
 readonly entity: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L85)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:85](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L85)
 
 实体名
 
@@ -29,7 +29,7 @@ Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:85](https://github
 readonly entityId: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L87)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L87)
 
 实体主键
 
@@ -41,7 +41,7 @@ Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:87](https://github
 readonly inversePatch: Record<string, unknown> | null;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L93)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:93](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L93)
 
 反向字段变更包，用于恢复；NEW 无反向内容时为 `null`
 
@@ -53,7 +53,7 @@ Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:93](https://github
 readonly namespace: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L83)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:83](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L83)
 
 实体命名空间
 
@@ -65,7 +65,7 @@ Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:83](https://github
 readonly operation: CommitChangeUnitOperation;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L89)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:89](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L89)
 
 操作类型
 
@@ -77,7 +77,7 @@ Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:89](https://github
 readonly origin: CommitChangeUnitOrigin;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L95)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L95)
 
 变更来源；远端同步产生的未提交变化是 `remote_sync`
 
@@ -89,7 +89,7 @@ Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:95](https://github
 readonly patch: Record<string, unknown> | null;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L91)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:91](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L91)
 
 正向字段变更包；DELETE 无正向内容时为 `null`
 
@@ -101,7 +101,7 @@ Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:91](https://github
 readonly transactionId: string | null;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L81)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:81](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L81)
 
 所属事务 id；非事务写入为 `null`
 
@@ -113,6 +113,6 @@ Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:81](https://github
 readonly unitId: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L79)
+Defined in: [rx-plugin-working-tree/src/commit/change-unit.ts:79](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/change-unit.ts#L79)
 
 单元 id；完整事务的多行共享同一个值——拆散它等于把原子写入拆成多笔独立变更

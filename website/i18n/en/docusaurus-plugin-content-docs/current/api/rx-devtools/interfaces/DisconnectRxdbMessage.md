@@ -1,6 +1,6 @@
 # DisconnectRxdbMessage
 
-Defined in: [types.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L155)
+Defined in: [types.ts:155](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L155)
 
 请求断开 RxDB 实例。
 
@@ -18,7 +18,7 @@ Defined in: [types.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 direction: 'devtools-to-page';
 ```
 
-Defined in: [types.ts:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L157)
+Defined in: [types.ts:157](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L157)
 
 #### Overrides
 
@@ -32,7 +32,7 @@ Defined in: [types.ts:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 payload: object;
 ```
 
-Defined in: [types.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L93)
+Defined in: [types.ts:93](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L93)
 
 #### requestId
 
@@ -52,7 +52,7 @@ requestId: string;
 sequence: number;
 ```
 
-Defined in: [types.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L95)
+Defined in: [types.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L95)
 
 #### Inherited from
 
@@ -66,7 +66,7 @@ Defined in: [types.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 source: '@aiao/rx-devtools';
 ```
 
-Defined in: [types.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L90)
+Defined in: [types.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L90)
 
 #### Inherited from
 
@@ -80,7 +80,7 @@ Defined in: [types.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 tabId?: number;
 ```
 
-Defined in: [types.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L96)
+Defined in: [types.ts:96](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L96)
 
 #### Inherited from
 
@@ -94,7 +94,7 @@ Defined in: [types.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 timestamp: number;
 ```
 
-Defined in: [types.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L94)
+Defined in: [types.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L94)
 
 #### Inherited from
 
@@ -108,7 +108,7 @@ Defined in: [types.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 type: 'DISCONNECT_RXDB';
 ```
 
-Defined in: [types.ts:156](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L156)
+Defined in: [types.ts:156](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L156)
 
 #### Overrides
 

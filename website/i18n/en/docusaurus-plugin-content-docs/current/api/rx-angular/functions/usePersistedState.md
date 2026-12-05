@@ -4,7 +4,7 @@
 function usePersistedState<T>(namespace, name, initialValue, options?): PersistedState<T>;
 ```
 
-Defined in: [rx-angular/src/use-persisted-state.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-persisted-state.ts#L69)
+Defined in: [rx-angular/src/use-persisted-state.ts:69](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-persisted-state.ts#L69)
 
 创建（或复用）一份持久化到 `localStorage` 的命名空间状态。
 

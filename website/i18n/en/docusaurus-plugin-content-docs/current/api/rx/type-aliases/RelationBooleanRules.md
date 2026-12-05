@@ -8,7 +8,7 @@ sidebar_label: 'RelationBooleanRules⟨K, VT⟩'
 type RelationBooleanRules<K, VT> = RuleEqualNullable<K, VT>;
 ```
 
-Defined in: [rx/src/repository/relation-query.interface.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/relation-query.interface.ts#L75)
+Defined in: [rx/src/repository/relation-query.interface.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/relation-query.interface.ts#L75)
 
 布尔
 

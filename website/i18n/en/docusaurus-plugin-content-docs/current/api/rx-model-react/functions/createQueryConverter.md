@@ -4,7 +4,7 @@
 function createQueryConverter<T>(options?): QueryConverter<T>;
 ```
 
-Defined in: [rx-model/dist/query-builder/services/query-converter.service.d.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-converter.service.d.ts#L75)
+Defined in: [rx-model/dist/query-builder/services/query-converter.service.d.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-converter.service.d.ts#L75)
 
 创建 QueryConverter 实例的工厂函数
 

@@ -10,17 +10,17 @@ The protocol, renderer client, storage union, and error types **share one implem
 
 :::warning Rust host: the same project, but not distributed via npm
 
-The host crate lives in [`rust/`](https://github.com/aiao-io/rxdb/tree/main/packages/rx-adapter-tauri/rust) under this package's directory (crate name `aiao-rx-tauri`) — the two ends of the wire protocol live in the same project; changing one always sees the other.
+The host crate lives in [`rust/`](https://github.com/aiao-io/rx/tree/main/packages/rx-adapter-tauri/rust) under this package's directory (crate name `aiao-rx-tauri`) — the two ends of the wire protocol live in the same project; changing one always sees the other.
 
 **The crate is not yet published to crates.io**, so today it can only be referenced as a git dependency:
 
 ```toml
 # src-tauri/Cargo.toml
 [dependencies]
-aiao-rx-tauri = { git = "https://github.com/aiao-io/rxdb", tag = "v0.0.28" }
+aiao-rx-tauri = { git = "https://github.com/aiao-io/rx", tag = "v0.0.28" }
 ```
 
-See [`rust/README.md`](https://github.com/aiao-io/rxdb/blob/main/packages/rx-adapter-tauri/rust/README.md) for the limitations and plans.
+See [`rust/README.md`](https://github.com/aiao-io/rx/blob/main/packages/rx-adapter-tauri/rust/README.md) for the limitations and plans.
 
 :::
 
@@ -136,6 +136,6 @@ When you need the PostgreSQL dialect or cross-window change events, Electron + P
 
 ## Reference
 
-- [Package README](https://github.com/aiao-io/rxdb/tree/main/packages/rx-adapter-tauri)
-- [rust/README.md](https://github.com/aiao-io/rxdb/blob/main/packages/rx-adapter-tauri/rust/README.md) (crate reference style and limitations)
-- [dev-rx-tauri complete example](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rx-tauri): `src-tauri/src/lib.rs` (Rust-side wiring), `src/app/setup_rx_desktop.ts` (WebView-side wiring)
+- [Package README](https://github.com/aiao-io/rx/tree/main/packages/rx-adapter-tauri)
+- [rust/README.md](https://github.com/aiao-io/rx/blob/main/packages/rx-adapter-tauri/rust/README.md) (crate reference style and limitations)
+- [dev-rx-tauri complete example](https://github.com/aiao-io/rx/tree/main/apps/dev-rx-tauri): `src-tauri/src/lib.rs` (Rust-side wiring), `src/app/setup_rx_desktop.ts` (WebView-side wiring)

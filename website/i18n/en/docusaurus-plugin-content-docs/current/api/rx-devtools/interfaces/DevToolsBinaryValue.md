@@ -1,6 +1,6 @@
 # DevToolsBinaryValue
 
-Defined in: [serializer.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L16)
+Defined in: [serializer.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L16)
 
 仅供 DevTools wire protocol 使用的二进制表示。
 
@@ -12,7 +12,7 @@ Defined in: [serializer.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca1
 $rxdb: 1;
 ```
 
-Defined in: [serializer.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L17)
+Defined in: [serializer.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L17)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [serializer.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca1
 byteLength: number;
 ```
 
-Defined in: [serializer.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L21)
+Defined in: [serializer.ts:21](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L21)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [serializer.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca1
 encoding: 'base64url';
 ```
 
-Defined in: [serializer.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L19)
+Defined in: [serializer.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L19)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [serializer.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca1
 type: 'binary';
 ```
 
-Defined in: [serializer.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L18)
+Defined in: [serializer.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L18)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [serializer.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca1
 value: string;
 ```
 
-Defined in: [serializer.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L20)
+Defined in: [serializer.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L20)

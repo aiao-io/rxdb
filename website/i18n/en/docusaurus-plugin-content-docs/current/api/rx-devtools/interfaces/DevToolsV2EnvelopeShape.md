@@ -1,6 +1,6 @@
 # DevToolsV2EnvelopeShape
 
-Defined in: [v2/wire.ts:214](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L214)
+Defined in: [v2/wire.ts:214](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L214)
 
 外层校验通过、payload 尚未校验的 v2 消息形状。
 
@@ -12,7 +12,7 @@ Defined in: [v2/wire.ts:214](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 readonly direction: DevToolsV2Direction;
 ```
 
-Defined in: [v2/wire.ts:217](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L217)
+Defined in: [v2/wire.ts:217](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L217)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [v2/wire.ts:217](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 readonly payload: unknown;
 ```
 
-Defined in: [v2/wire.ts:220](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L220)
+Defined in: [v2/wire.ts:220](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L220)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [v2/wire.ts:220](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 readonly protocol: 2;
 ```
 
-Defined in: [v2/wire.ts:216](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L216)
+Defined in: [v2/wire.ts:216](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L216)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [v2/wire.ts:216](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 readonly sequence: number;
 ```
 
-Defined in: [v2/wire.ts:222](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L222)
+Defined in: [v2/wire.ts:222](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L222)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [v2/wire.ts:222](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 readonly sessionId: string | null;
 ```
 
-Defined in: [v2/wire.ts:219](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L219)
+Defined in: [v2/wire.ts:219](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L219)
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: [v2/wire.ts:219](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 readonly source: "@aiao/rx-devtools";
 ```
 
-Defined in: [v2/wire.ts:215](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L215)
+Defined in: [v2/wire.ts:215](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L215)
 
 ---
 
@@ -72,7 +72,7 @@ Defined in: [v2/wire.ts:215](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 readonly timestamp: number;
 ```
 
-Defined in: [v2/wire.ts:221](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L221)
+Defined in: [v2/wire.ts:221](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L221)
 
 ---
 
@@ -97,4 +97,4 @@ readonly type:
   | "TRANSFER_CANCEL";
 ```
 
-Defined in: [v2/wire.ts:218](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L218)
+Defined in: [v2/wire.ts:218](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L218)

@@ -1,6 +1,6 @@
 # CodeEditorHandle
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L42)
+Defined in: [code-editor-react/src/CodeEditor.tsx:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L42)
 
 CodeEditor 命令式句柄。
 
@@ -12,7 +12,7 @@ CodeEditor 命令式句柄。
 readonly host: HTMLDivElement | null;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L46)
+Defined in: [code-editor-react/src/CodeEditor.tsx:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L46)
 
 宿主 div 元素，未挂载或已卸载时为 null。
 
@@ -24,7 +24,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:46](https://github.com/aiao-io
 readonly view: EditorView | null;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L44)
+Defined in: [code-editor-react/src/CodeEditor.tsx:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L44)
 
 底层 CodeMirror EditorView，未挂载或已卸载时为 null。
 
@@ -36,7 +36,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:44](https://github.com/aiao-io
 blur(): void;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L47)
+Defined in: [code-editor-react/src/CodeEditor.tsx:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L47)
 
 #### Returns
 
@@ -50,7 +50,7 @@ Defined in: [code-editor-react/src/CodeEditor.tsx:47](https://github.com/aiao-io
 focus(): void;
 ```
 
-Defined in: [code-editor-react/src/CodeEditor.tsx:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L48)
+Defined in: [code-editor-react/src/CodeEditor.tsx:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/code-editor-react/src/CodeEditor.tsx#L48)
 
 #### Returns
 

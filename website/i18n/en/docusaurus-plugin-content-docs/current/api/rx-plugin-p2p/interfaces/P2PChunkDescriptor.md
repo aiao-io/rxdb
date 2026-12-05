@@ -1,6 +1,6 @@
 # P2PChunkDescriptor
 
-Defined in: [rx-plugin-p2p/src/chunking.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L27)
+Defined in: [rx-plugin-p2p/src/chunking.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L27)
 
 单个文件块的字节区间。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:27](https://github.com/aiao-io/rxdb/b
 readonly hash: string;
 ```
 
-Defined in: [rx-plugin-p2p/src/chunking.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L35)
+Defined in: [rx-plugin-p2p/src/chunking.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L35)
 
 块的 SHA-256（小写 hex）。
 
@@ -24,7 +24,7 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:35](https://github.com/aiao-io/rxdb/b
 readonly index: number;
 ```
 
-Defined in: [rx-plugin-p2p/src/chunking.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L29)
+Defined in: [rx-plugin-p2p/src/chunking.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L29)
 
 块序号，从 0 开始。
 
@@ -36,7 +36,7 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:29](https://github.com/aiao-io/rxdb/b
 readonly offset: number;
 ```
 
-Defined in: [rx-plugin-p2p/src/chunking.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L31)
+Defined in: [rx-plugin-p2p/src/chunking.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L31)
 
 块在文件内的起始字节。
 
@@ -48,6 +48,6 @@ Defined in: [rx-plugin-p2p/src/chunking.ts:31](https://github.com/aiao-io/rxdb/b
 readonly size: number;
 ```
 
-Defined in: [rx-plugin-p2p/src/chunking.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L33)
+Defined in: [rx-plugin-p2p/src/chunking.ts:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L33)
 
 块字节数。

@@ -1,6 +1,6 @@
 # EntityLocalUpdatedEvent
 
-Defined in: [rx/src/rx-events.ts:351](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L351)
+Defined in: [rx/src/rx-events.ts:351](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L351)
 
 本地实体更新成功事件
 
@@ -14,7 +14,7 @@ Defined in: [rx/src/rx-events.ts:351](https://github.com/aiao-io/rxdb/blob/167a8
 new EntityLocalUpdatedEvent(entities): EntityLocalUpdatedEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:353](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L353)
+Defined in: [rx/src/rx-events.ts:353](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L353)
 
 #### Parameters
 
@@ -34,7 +34,7 @@ Defined in: [rx/src/rx-events.ts:353](https://github.com/aiao-io/rxdb/blob/167a8
 readonly entities: RxDBEntityLocalUpdatedEventData<EntityType>[];
 ```
 
-Defined in: [rx/src/rx-events.ts:353](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L353)
+Defined in: [rx/src/rx-events.ts:353](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L353)
 
 ---
 
@@ -44,4 +44,4 @@ Defined in: [rx/src/rx-events.ts:353](https://github.com/aiao-io/rxdb/blob/167a8
 type: 'ENTITY_LOCAL_UPDATE' = ENTITY_LOCAL_UPDATE_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:352](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L352)
+Defined in: [rx/src/rx-events.ts:352](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L352)

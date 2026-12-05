@@ -1,6 +1,6 @@
 # ConnectorProviderPorts
 
-Defined in: [connector-providers.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L92)
+Defined in: [connector-providers.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L92)
 
 装配页内 provider 接缝的输入。
 
@@ -12,7 +12,7 @@ Defined in: [connector-providers.ts:92](https://github.com/aiao-io/rxdb/blob/167
 canClearI18nMissing?: boolean;
 ```
 
-Defined in: [connector-providers.ts:126](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L126)
+Defined in: [connector-providers.ts:126](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L126)
 
 已由连接器能力档与写策略计算的诊断清空许可。
 
@@ -24,7 +24,7 @@ Defined in: [connector-providers.ts:126](https://github.com/aiao-io/rxdb/blob/16
 database?: ConnectorDatabasePorts;
 ```
 
-Defined in: [connector-providers.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L98)
+Defined in: [connector-providers.ts:98](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L98)
 
 RxDB 接入口；省略即不宣告 `database` 领域。
 
@@ -36,7 +36,7 @@ RxDB 接入口；省略即不宣告 `database` 领域。
 getRootDirectory?: () => Promise<FileSystemDirectoryHandle>;
 ```
 
-Defined in: [connector-providers.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L94)
+Defined in: [connector-providers.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L94)
 
 OPFS 根目录入口；省略即本页没有 OPFS，`files` 领域不宣告。
 
@@ -52,7 +52,7 @@ OPFS 根目录入口；省略即本页没有 OPFS，`files` 领域不宣告。
 i18n?: DevToolsI18nPort;
 ```
 
-Defined in: [connector-providers.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L124)
+Defined in: [connector-providers.ts:124](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L124)
 
 应用显式注入的国际化结构端口。
 
@@ -64,7 +64,7 @@ Defined in: [connector-providers.ts:124](https://github.com/aiao-io/rxdb/blob/16
 nativeFiles?: Omit<DevToolsNativeFilesProviderPorts, "runtime">;
 ```
 
-Defined in: [connector-providers.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L106)
+Defined in: [connector-providers.ts:106](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L106)
 
 原生文件后端端口；给定时 `files` 走 `native-files` 而不是 OPFS。
 
@@ -81,7 +81,7 @@ Defined in: [connector-providers.ts:106](https://github.com/aiao-io/rxdb/blob/16
 runtime?: "browser" | "electron" | "tauri";
 ```
 
-Defined in: [connector-providers.ts:122](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L122)
+Defined in: [connector-providers.ts:122](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L122)
 
 descriptor 显示用 runtime；缺省 `browser`。
 
@@ -104,7 +104,7 @@ descriptor 显示用 runtime；缺省 `browser`。
 saveToDisk?: (file, name) => Promise<void>;
 ```
 
-Defined in: [connector-providers.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L96)
+Defined in: [connector-providers.ts:96](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L96)
 
 把一个文件交给页面自己的保存路径；见 OPFS provider 模块头第 2 条。
 
@@ -127,6 +127,6 @@ Defined in: [connector-providers.ts:96](https://github.com/aiao-io/rxdb/blob/167
 settings?: DevToolsProvider;
 ```
 
-Defined in: [connector-providers.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L108)
+Defined in: [connector-providers.ts:108](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L108)
 
 `settings` 领域 provider；缺省为浏览器 settings（`kind: opfs`）。

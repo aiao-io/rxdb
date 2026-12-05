@@ -4,7 +4,7 @@
 function whereEq<F, V>(field, value): object;
 ```
 
-Defined in: [rx-plugin-board/src/query.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/query.ts#L48)
+Defined in: [rx-plugin-board/src/query.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/query.ts#L48)
 
 `field = value` 规则组。
 

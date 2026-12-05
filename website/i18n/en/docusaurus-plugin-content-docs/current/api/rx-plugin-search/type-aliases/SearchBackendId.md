@@ -4,7 +4,7 @@
 type SearchBackendId = 'fts5' | 'pg-tsvector';
 ```
 
-Defined in: [rx-plugin-search/src/backend/search-backend.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L27)
+Defined in: [rx-plugin-search/src/backend/search-backend.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/search-backend.ts#L27)
 
 已实现的搜索后端标识。
 

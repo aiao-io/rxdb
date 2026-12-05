@@ -1,6 +1,6 @@
 # DrawerModelInput
 
-Defined in: [preferences/drawer-model.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L84)
+Defined in: [preferences/drawer-model.ts:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L84)
 
 [buildDrawerModel](/api/rx-admin/functions/buildDrawerModel.md) 的输入。
 
@@ -12,7 +12,7 @@ Defined in: [preferences/drawer-model.ts:84](https://github.com/aiao-io/rxdb/blo
 readonly items: readonly PreferenceItem[];
 ```
 
-Defined in: [preferences/drawer-model.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L88)
+Defined in: [preferences/drawer-model.ts:88](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L88)
 
 偏好项（内置 + 扩展）。
 
@@ -24,7 +24,7 @@ Defined in: [preferences/drawer-model.ts:88](https://github.com/aiao-io/rxdb/blo
 readonly prefs: AdminPreferences;
 ```
 
-Defined in: [preferences/drawer-model.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L86)
+Defined in: [preferences/drawer-model.ts:86](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L86)
 
 当前偏好。
 
@@ -36,7 +36,7 @@ Defined in: [preferences/drawer-model.ts:86](https://github.com/aiao-io/rxdb/blo
 readonly sources: Readonly<Record<PreferenceOptionSource, readonly PreferenceOption[]>>;
 ```
 
-Defined in: [preferences/drawer-model.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L92)
+Defined in: [preferences/drawer-model.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L92)
 
 运行时才能确定的选项来源。
 
@@ -48,7 +48,7 @@ Defined in: [preferences/drawer-model.ts:92](https://github.com/aiao-io/rxdb/blo
 readonly translate: (key) => string;
 ```
 
-Defined in: [preferences/drawer-model.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L90)
+Defined in: [preferences/drawer-model.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L90)
 
 翻译函数。
 
@@ -70,7 +70,7 @@ Defined in: [preferences/drawer-model.ts:90](https://github.com/aiao-io/rxdb/blo
 readonly write: (path, value) => void;
 ```
 
-Defined in: [preferences/drawer-model.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L94)
+Defined in: [preferences/drawer-model.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L94)
 
 写入偏好。
 

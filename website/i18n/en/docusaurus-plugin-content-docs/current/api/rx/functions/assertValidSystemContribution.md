@@ -4,7 +4,7 @@
 function assertValidSystemContribution(contribution, pluginName): void;
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:439](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L439)
+Defined in: [rx/src/rx-plugin-system.ts:439](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L439)
 
 校验贡献的形状
 

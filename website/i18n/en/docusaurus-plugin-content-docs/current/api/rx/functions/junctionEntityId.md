@@ -4,7 +4,7 @@
 function junctionEntityId(junction, endpoints): `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rx/src/entity/many-to-many-entity.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/many-to-many-entity.ts#L79)
+Defined in: [rx/src/entity/many-to-many-entity.ts:79](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/many-to-many-entity.ts#L79)
 
 多对多关联行的确定性 id（US-228）
 

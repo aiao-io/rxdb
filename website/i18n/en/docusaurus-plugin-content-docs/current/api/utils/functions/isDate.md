@@ -4,7 +4,7 @@
 function isDate(value): value is Date;
 ```
 
-Defined in: [utils/src/types/isDate.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/types/isDate.ts#L25)
+Defined in: [utils/src/types/isDate.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/types/isDate.ts#L25)
 
 检查值是否为Date对象
 使用instanceof和Object.prototype.toString.call()两种方式进行判断

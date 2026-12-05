@@ -4,7 +4,7 @@
 function isWorkingTreeCaptureMountPoint(signature): boolean;
 ```
 
-Defined in: [rx/dist/capture/capture-mount-points.d.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L72)
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:72](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L72)
 
 判定一个写原语签名是否为捕获挂载点
 

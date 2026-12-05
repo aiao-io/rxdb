@@ -4,7 +4,7 @@
 function queryNeedRefreshUpdate<T>(task, changes, refresh_rules, recalculate_rules, readFields?): object;
 ```
 
-Defined in: [rx/src/query/need\_refresh\_update.ts:146](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/need_refresh_update.ts#L146)
+Defined in: [rx/src/query/need\_refresh\_update.ts:146](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/need_refresh_update.ts#L146)
 
 判定一批 UPDATE 要不要回 SQL、能不能走 JS 增量。
 

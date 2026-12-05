@@ -4,7 +4,7 @@
 function useWorkingTree(): WorkingTreeResource;
 ```
 
-Defined in: [use-working-tree.ts:180](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L180)
+Defined in: [use-working-tree.ts:180](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L180)
 
 读写当前数据库的工作树。
 

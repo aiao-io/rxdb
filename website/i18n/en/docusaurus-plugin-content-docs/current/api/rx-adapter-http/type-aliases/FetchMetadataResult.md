@@ -9,7 +9,7 @@ type FetchMetadataResult =
     };
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L90)
+Defined in: [rx-adapter-http/src/http.interface.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L90)
 
 单页解析结果，两种形态**判别式**返回。
 

@@ -1,6 +1,6 @@
 # WorkingTreeIdleState
 
-Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L46)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L46)
 
 还没人发起过这次调用。
 
@@ -12,6 +12,6 @@ Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:46](https://
 readonly phase: "idle";
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L48)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L48)
 
 判别位

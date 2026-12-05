@@ -14,7 +14,7 @@ function generate_entity_inserts_sql<T>(
 }>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/entity/inserts\_sql.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/inserts_sql.ts#L36)
+Defined in: [rx-adapter-sqlite-core/src/entity/inserts\_sql.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/inserts_sql.ts#L36)
 
 生成批量创建实体的参数化 SQL
 

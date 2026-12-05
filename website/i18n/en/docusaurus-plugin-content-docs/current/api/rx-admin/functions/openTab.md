@@ -4,7 +4,7 @@
 function openTab(state, tab, options): TabsState;
 ```
 
-Defined in: [tabs/tabs-ops.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L81)
+Defined in: [tabs/tabs-ops.ts:81](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L81)
 
 打开（或激活）页签：已存在则更新标题并激活，不存在则追加到非固定区末尾；超出上限时淘汰最早的非固定、非当前页签。
 

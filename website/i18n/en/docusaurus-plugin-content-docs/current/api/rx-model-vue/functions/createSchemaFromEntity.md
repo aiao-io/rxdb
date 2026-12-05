@@ -4,7 +4,7 @@
 function createSchemaFromEntity(metadata, options?): FieldMetadata[];
 ```
 
-Defined in: [rx-model/dist/query-builder/utils/schema-factory.d.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/schema-factory.d.ts#L34)
+Defined in: [rx-model/dist/query-builder/utils/schema-factory.d.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/schema-factory.d.ts#L34)
 
 从 EntityMetadata 创建字段元数据
 

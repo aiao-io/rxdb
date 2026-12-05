@@ -4,7 +4,7 @@
 const modelZhHansMessages: object;
 ```
 
-Defined in: [rx-model/src/messages.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/messages.ts#L4)
+Defined in: [rx-model/src/messages.ts:4](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/messages.ts#L4)
 
 组件内置中文目录，保持已有默认文案。
 

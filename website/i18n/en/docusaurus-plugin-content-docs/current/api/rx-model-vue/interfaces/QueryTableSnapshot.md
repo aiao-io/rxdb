@@ -4,7 +4,7 @@ sidebar_label: 'QueryTableSnapshot⟨T⟩'
 
 # QueryTableSnapshot`<T>`
 
-Defined in: [rx-model/dist/entity-table/headless.d.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/headless.d.ts#L5)
+Defined in: [rx-model/dist/entity-table/headless.d.ts:5](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/headless.d.ts#L5)
 
 查询表格复用列表状态的无渲染快照。
 
@@ -26,7 +26,7 @@ Defined in: [rx-model/dist/entity-table/headless.d.ts:5](https://github.com/aiao
 readonly capabilities?: EntityCapabilities;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L18)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L18)
 
 #### Inherited from
 
@@ -40,7 +40,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:18](https://github.com/aiao
 readonly error: unknown;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L17)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L17)
 
 #### Inherited from
 
@@ -54,7 +54,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:17](https://github.com/aiao
 readonly hasNext: boolean | undefined;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L14)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L14)
 
 是否还有下一页；数据源未提供总数时为空。
 
@@ -70,7 +70,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:14](https://github.com/aiao
 readonly loading: boolean;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L16)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L16)
 
 #### Inherited from
 
@@ -84,7 +84,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:16](https://github.com/aiao
 readonly page: number;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L8)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:8](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L8)
 
 #### Inherited from
 
@@ -98,7 +98,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:8](https://github.com/aiao-
 readonly pageSize: number;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L9)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:9](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L9)
 
 #### Inherited from
 
@@ -112,7 +112,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:9](https://github.com/aiao-
 readonly query: unknown;
 ```
 
-Defined in: [rx-model/dist/entity-table/headless.d.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/headless.d.ts#L6)
+Defined in: [rx-model/dist/entity-table/headless.d.ts:6](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/headless.d.ts#L6)
 
 #### Overrides
 
@@ -126,7 +126,7 @@ Defined in: [rx-model/dist/entity-table/headless.d.ts:6](https://github.com/aiao
 readonly records: readonly T[];
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L10)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L10)
 
 #### Inherited from
 
@@ -140,7 +140,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:10](https://github.com/aiao
 readonly selectedIds: readonly string[];
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L15)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L15)
 
 #### Inherited from
 
@@ -154,7 +154,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:15](https://github.com/aiao
 readonly sorts: readonly OrderBy<string>[];
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L7)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:7](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L7)
 
 #### Inherited from
 
@@ -168,7 +168,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:7](https://github.com/aiao-
 readonly total: number | undefined;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L12)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L12)
 
 已知总数；数据源未提供时为空。
 

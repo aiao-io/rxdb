@@ -4,7 +4,7 @@ sidebar_label: 'UseQueryTableResult⟨T⟩'
 
 # UseQueryTableResult`<T>`
 
-Defined in: [rx-model-react/src/headless.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L155)
+Defined in: [rx-model-react/src/headless.ts:155](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L155)
 
 UseQueryTableResult 的控制器与响应式快照。
 
@@ -22,7 +22,7 @@ UseQueryTableResult 的控制器与响应式快照。
 readonly controller: QueryTableController<T>;
 ```
 
-Defined in: [rx-model-react/src/headless.ts:156](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L156)
+Defined in: [rx-model-react/src/headless.ts:156](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L156)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [rx-model-react/src/headless.ts:156](https://github.com/aiao-io/rxdb
 readonly snapshot: QueryTableSnapshot<T>;
 ```
 
-Defined in: [rx-model-react/src/headless.ts:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L157)
+Defined in: [rx-model-react/src/headless.ts:157](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L157)

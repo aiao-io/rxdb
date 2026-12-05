@@ -4,7 +4,7 @@
 function resolvePGliteInitOptions(dbName, options, serverExtensions?): ResolvedPGliteClientOptions;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L69)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:69](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L69)
 
 把 [PGliteClientOptions](/api/rx-adapter-pglite/interfaces/PGliteClientOptions.md) 规范化为 PGlite 构造函数能直接消费的形状。
 

@@ -1,6 +1,6 @@
 # ValidationService
 
-Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L50)
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L50)
 
 校验服务
 负责验证 QueryBuilder 规则和值
@@ -13,7 +13,7 @@ Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:50](ht
 new ValidationService(options?): ValidationService;
 ```
 
-Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L55)
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L55)
 
 #### Parameters
 
@@ -33,7 +33,7 @@ Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:55](ht
 getRules(): ValidationRule[];
 ```
 
-Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L75)
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L75)
 
 获取所有校验规则
 
@@ -49,7 +49,7 @@ Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:75](ht
 registerRule(rule): void;
 ```
 
-Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L67)
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:67](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L67)
 
 注册自定义校验规则
 
@@ -71,7 +71,7 @@ Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:67](ht
 unregisterRule(name): boolean;
 ```
 
-Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L71)
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:71](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L71)
 
 移除校验规则
 
@@ -93,7 +93,7 @@ Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:71](ht
 validateGroup(group, fields): ValidationResult;
 ```
 
-Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L63)
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:63](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L63)
 
 校验整个规则组
 
@@ -116,7 +116,7 @@ Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:63](ht
 validateRule(rule, field): ValidationResult;
 ```
 
-Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L59)
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L59)
 
 校验单条规则
 

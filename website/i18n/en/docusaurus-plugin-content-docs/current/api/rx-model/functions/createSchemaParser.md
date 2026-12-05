@@ -4,7 +4,7 @@
 function createSchemaParser(options?): SchemaParser;
 ```
 
-Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:312](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L312)
+Defined in: [rx-model/src/query-builder/services/schema-parser.service.ts:312](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/schema-parser.service.ts#L312)
 
 创建 SchemaParser 实例的工厂函数
 

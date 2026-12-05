@@ -1,6 +1,6 @@
 # CatalogMessage
 
-Defined in: [catalog.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L18)
+Defined in: [catalog.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L18)
 
 单条目录消息的结构。
 
@@ -12,7 +12,7 @@ Defined in: [catalog.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca1984
 readonly key: string;
 ```
 
-Defined in: [catalog.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L24)
+Defined in: [catalog.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L24)
 
 文案键。
 
@@ -24,7 +24,7 @@ Defined in: [catalog.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca1984
 readonly locale: string;
 ```
 
-Defined in: [catalog.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L20)
+Defined in: [catalog.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L20)
 
 规范化语言。
 
@@ -36,7 +36,7 @@ Defined in: [catalog.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca1984
 readonly namespace: string;
 ```
 
-Defined in: [catalog.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L22)
+Defined in: [catalog.ts:22](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L22)
 
 命名空间。
 
@@ -48,6 +48,6 @@ Defined in: [catalog.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca1984
 readonly value: string;
 ```
 
-Defined in: [catalog.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L26)
+Defined in: [catalog.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/catalog.ts#L26)
 
 ICU 源文案。

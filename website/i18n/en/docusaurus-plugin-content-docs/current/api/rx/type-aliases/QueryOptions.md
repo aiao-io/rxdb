@@ -16,7 +16,7 @@ type QueryOptions<T> =
   | RepositoryQueryExtensions<T>[keyof RepositoryQueryExtensions<T>];
 ```
 
-Defined in: [rx/src/repository/QueryManager.interface.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryManager.interface.ts#L91)
+Defined in: [rx/src/repository/QueryManager.interface.ts:91](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryManager.interface.ts#L91)
 
 一次查询任务的选项联合
 

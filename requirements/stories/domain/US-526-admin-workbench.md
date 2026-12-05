@@ -101,7 +101,7 @@ sqlite-wasm 而非 wa-sqlite 是第二个硬约束：全文搜索需要 FTS5，�
 
 ## References
 
-- [合入 PR #152](https://github.com/aiao-io/rxdb/pull/152)
+- [合入 PR #152](https://github.com/aiao-io/rx/pull/152)
 - [工作台组合验收](../../../apps/rxdb-admin-template-react-e2e/src/workbench.spec.ts) — AC#1～#8 的导航、CRUD、校验、关联筛选、刷新重开与失败反馈
 - [epic-010 模型驱动后台管理框架](../../epics/epic-010-model-driven-admin-framework.md)
 - [admin-framework 候选分析](../../domain-research/admin-framework.md) — 设计依据（孵化即冻结；首版边界与成功信号见其「首版边界与验收」）

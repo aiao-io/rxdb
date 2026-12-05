@@ -4,7 +4,7 @@
 function validateFieldValue(descriptor, value): FieldValidationError | null;
 ```
 
-Defined in: [rx/src/entity/entity-value.utils.ts:673](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-value.utils.ts#L673)
+Defined in: [rx/src/entity/entity-value.utils.ts:673](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-value.utils.ts#L673)
 
 按 [EntityFieldDescriptor](/api/rx/type-aliases/EntityFieldDescriptor.md) 校验单个字段值。
 

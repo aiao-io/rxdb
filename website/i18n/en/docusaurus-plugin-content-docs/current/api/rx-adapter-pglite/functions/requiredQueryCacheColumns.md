@@ -4,7 +4,7 @@
 function requiredQueryCacheColumns(metadata): ReadonlyMap<string, string>;
 ```
 
-Defined in: [rx-adapter-pglite/src/query-cache/query\_cache\_row\_contract.ts:118](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/query-cache/query_cache_row_contract.ts#L118)
+Defined in: [rx-adapter-pglite/src/query-cache/query\_cache\_row\_contract.ts:118](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/query-cache/query_cache_row_contract.ts#L118)
 
 算出「远端行必须自带」的列：本地表上 NOT NULL 且**建表时拿不到默认值**的那些。
 

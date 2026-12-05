@@ -1,6 +1,6 @@
 # TabsStoreOptions
 
-Defined in: [tabs/tabs-store.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L38)
+Defined in: [tabs/tabs-store.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L38)
 
 [TabsStore](/api/rx-admin/classes/TabsStore.md) 的构造选项。
 
@@ -12,7 +12,7 @@ Defined in: [tabs/tabs-store.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d
 readonly config: ReadableStore<TabsConfig>;
 ```
 
-Defined in: [tabs/tabs-store.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L40)
+Defined in: [tabs/tabs-store.ts:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L40)
 
 随偏好变化的配置。
 
@@ -24,7 +24,7 @@ Defined in: [tabs/tabs-store.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d
 readonly storageKey?: string;
 ```
 
-Defined in: [tabs/tabs-store.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L44)
+Defined in: [tabs/tabs-store.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L44)
 
 存储键，缺省 [TABS\_STORAGE\_KEY](/api/rx-admin/variables/TABS_STORAGE_KEY.md)。
 
@@ -36,7 +36,7 @@ Defined in: [tabs/tabs-store.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d
 readonly storages: object;
 ```
 
-Defined in: [tabs/tabs-store.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L42)
+Defined in: [tabs/tabs-store.ts:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-store.ts#L42)
 
 两种持久化介质。
 

@@ -4,7 +4,7 @@
 function resolveWatermarkContent(content, fallback): string;
 ```
 
-Defined in: [widgets/watermark.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/watermark.ts#L30)
+Defined in: [widgets/watermark.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/watermark.ts#L30)
 
 水印文案：显式内容优先，空白则使用宿主提供的默认文案。
 

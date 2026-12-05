@@ -4,7 +4,7 @@
 type CommitErrorCode = (typeof CommitErrorCode)[keyof typeof CommitErrorCode];
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-error-codes.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts#L36)
+Defined in: [rx-plugin-working-tree/src/commit/commit-error-codes.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts#L36)
 
 [CommitErrorCode](/api/rx-plugin-working-tree/variables/CommitErrorCode.md) 的值联合
 

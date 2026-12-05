@@ -1,6 +1,6 @@
 # WorkingTreeDiffTransaction
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L106)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:106](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L106)
 
 事务粒度下的一组单元。
 
@@ -17,7 +17,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:106](https://github
 readonly entries: readonly WorkingTreeDiffEntry[];
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L111)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:111](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L111)
 
 组内单元，保持读出的顺序
 
@@ -29,6 +29,6 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:111](https://github
 readonly transactionId: string | null;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L108)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:108](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L108)
 
 这一组的事务 id；`null` 表示这一组只有一次独立的写

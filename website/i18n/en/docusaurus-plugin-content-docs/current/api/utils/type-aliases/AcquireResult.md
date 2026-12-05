@@ -4,7 +4,7 @@
 type AcquireResult = ScopeDisposer | undefined;
 ```
 
-Defined in: [utils/src/lifecycle/lifecycle-scope.interface.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/lifecycle/lifecycle-scope.interface.ts#L27)
+Defined in: [utils/src/lifecycle/lifecycle-scope.interface.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/lifecycle/lifecycle-scope.interface.ts#L27)
 
 [LifecycleScope.acquire](/api/utils/classes/LifecycleScope.md#acquire) 的 **setup 返回值**：交出撤销方式，
 或返回 `undefined` 表示这次副作用无需释放。

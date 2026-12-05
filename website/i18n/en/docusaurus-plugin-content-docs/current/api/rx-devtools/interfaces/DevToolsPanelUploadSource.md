@@ -1,6 +1,6 @@
 # DevToolsPanelUploadSource
 
-Defined in: [v2/panel-endpoint.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L77)
+Defined in: [v2/panel-endpoint.ts:77](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L77)
 
 上传的字节来源。
 
@@ -12,7 +12,7 @@ Defined in: [v2/panel-endpoint.ts:77](https://github.com/aiao-io/rxdb/blob/167a8
 readonly totalBytes: number;
 ```
 
-Defined in: [v2/panel-endpoint.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L79)
+Defined in: [v2/panel-endpoint.ts:79](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L79)
 
 总字节数；用于 `TRANSFER_START` 的 `totalBytes` 与限额预检。
 
@@ -24,7 +24,7 @@ Defined in: [v2/panel-endpoint.ts:79](https://github.com/aiao-io/rxdb/blob/167a8
 read(offset, length): Promise<Uint8Array<ArrayBufferLike>>;
 ```
 
-Defined in: [v2/panel-endpoint.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L88)
+Defined in: [v2/panel-endpoint.ts:88](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L88)
 
 读取 `[offset, offset + length)`。
 

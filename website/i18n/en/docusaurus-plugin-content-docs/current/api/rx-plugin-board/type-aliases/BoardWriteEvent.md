@@ -32,6 +32,6 @@ type BoardWriteEvent =
     };
 ```
 
-Defined in: [rx-plugin-board/src/write-notifier.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/write-notifier.ts#L11)
+Defined in: [rx-plugin-board/src/write-notifier.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/write-notifier.ts#L11)
 
 写入状态机事件：移动与本列排序的落库结果（成功已提交 / 失败带原因）。

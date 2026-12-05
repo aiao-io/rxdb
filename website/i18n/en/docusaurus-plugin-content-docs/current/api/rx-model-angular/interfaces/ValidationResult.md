@@ -1,6 +1,6 @@
 # ValidationResult
 
-Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/validation.interface.d.ts#L76)
+Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:76](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/validation.interface.d.ts#L76)
 
 验证结果
 
@@ -12,7 +12,7 @@ Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:76](ht
 errors?: ValidationError[];
 ```
 
-Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/validation.interface.d.ts#L84)
+Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/validation.interface.d.ts#L84)
 
 错误列表
 
@@ -24,6 +24,6 @@ Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:84](ht
 valid: boolean;
 ```
 
-Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/validation.interface.d.ts#L80)
+Defined in: [rx-model/dist/query-builder/models/validation.interface.d.ts:80](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/validation.interface.d.ts#L80)
 
 是否有效

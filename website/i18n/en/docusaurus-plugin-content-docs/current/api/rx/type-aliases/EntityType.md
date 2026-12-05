@@ -8,7 +8,7 @@ sidebar_label: 'EntityType⟨StaticTypes, Instance⟩'
 type EntityType<StaticTypes, Instance> = IEntityStaticType<StaticTypes> & (new (...args) => Instance);
 ```
 
-Defined in: [rx/src/entity/entity.interface.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L107)
+Defined in: [rx/src/entity/entity.interface.ts:107](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L107)
 
 实体类型
 

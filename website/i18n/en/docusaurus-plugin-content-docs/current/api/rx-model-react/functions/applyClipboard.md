@@ -4,7 +4,7 @@
 function applyClipboard(table, clipboard, columns?): PendingWrite[];
 ```
 
-Defined in: [rx-model/dist/entity-table/vtable/table-clipboard.d.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts#L46)
+Defined in: [rx-model/dist/entity-table/vtable/table-clipboard.d.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts#L46)
 
 从内部剪贴板收集待写入操作（按列位置匹配，类 Excel 行为）。
 cellType 必须一致；行/列数不足时循环复用。

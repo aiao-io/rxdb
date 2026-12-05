@@ -4,7 +4,7 @@
 function extractFieldsFromMetadata(metadata, allModels, config?): FieldMetadata[];
 ```
 
-Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L148)
+Defined in: [rx-model/src/query-builder/utils/metadata-field-extractor.ts:148](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/metadata-field-extractor.ts#L148)
 
 从 EntityMetadata 提取字段（支持递归关系）
 

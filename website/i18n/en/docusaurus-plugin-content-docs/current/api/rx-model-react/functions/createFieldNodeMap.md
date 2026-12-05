@@ -4,7 +4,7 @@
 function createFieldNodeMap(tree): Map<string, FieldTreeNode>;
 ```
 
-Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L105)
+Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:105](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L105)
 
 创建字段名到节点的映射
 

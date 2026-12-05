@@ -4,7 +4,7 @@
 function createRootBinding(root): RootBinding;
 ```
 
-Defined in: [shell/root-binding.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/root-binding.ts#L50)
+Defined in: [shell/root-binding.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/root-binding.ts#L50)
 
 创建根节点绑定。
 

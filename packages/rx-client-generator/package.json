@@ -2,9 +2,9 @@
   "name": "@aiao/rx-client-generator",
   "version": "0.0.28",
   "description": "Type-safe client and repository generator for Aiao RxDB models.",
-  "homepage": "https://rxdb.aiao.io/docs/client-generator",
+  "homepage": "https://rx.aiao.io/docs/client-generator",
   "bugs": {
-    "url": "https://github.com/aiao-io/rxdb/issues"
+    "url": "https://github.com/aiao-io/rx/issues"
   },
   "keywords": [
     "aiao",
@@ -17,7 +17,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aiao-io/rxdb.git",
+    "url": "git+https://github.com/aiao-io/rx.git",
     "directory": "packages/rx-client-generator"
   },
   "type": "module",

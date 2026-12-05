@@ -4,7 +4,7 @@
 function plainObjectToFlattenPathObject(object): Record<string, unknown>;
 ```
 
-Defined in: [utils/src/object/plainObjectToFlattenPathObject.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/object/plainObjectToFlattenPathObject.ts#L85)
+Defined in: [utils/src/object/plainObjectToFlattenPathObject.ts:85](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/object/plainObjectToFlattenPathObject.ts#L85)
 
 将普通对象扁平化为路径键值对象
 

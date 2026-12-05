@@ -1,6 +1,6 @@
 # WorkingTreeWritePrimitiveSignature
 
-Defined in: [rx/dist/capture/capture-mount-points.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L16)
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L16)
 
 一个写原语的签名身份
 
@@ -28,7 +28,7 @@ Defined in: [rx/dist/capture/capture-mount-points.d.ts:16](https://github.com/ai
 readonly host: string;
 ```
 
-Defined in: [rx/dist/capture/capture-mount-points.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L18)
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L18)
 
 声明该方法的抽象基类名
 
@@ -40,7 +40,7 @@ Defined in: [rx/dist/capture/capture-mount-points.d.ts:18](https://github.com/ai
 readonly method: string;
 ```
 
-Defined in: [rx/dist/capture/capture-mount-points.d.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L20)
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L20)
 
 方法名
 
@@ -52,6 +52,6 @@ Defined in: [rx/dist/capture/capture-mount-points.d.ts:20](https://github.com/ai
 readonly parameters: readonly string[];
 ```
 
-Defined in: [rx/dist/capture/capture-mount-points.d.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L22)
+Defined in: [rx/dist/capture/capture-mount-points.d.ts:22](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/capture/capture-mount-points.d.ts#L22)
 
 形参名，按声明顺序；可选标记与类型不参与

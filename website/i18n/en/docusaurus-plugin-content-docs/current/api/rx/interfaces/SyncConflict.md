@@ -1,6 +1,6 @@
 # SyncConflict
 
-Defined in: [rx/src/sync-state.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L35)
+Defined in: [rx/src/sync-state.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L35)
 
 带发生时刻的冲突记录
 
@@ -16,7 +16,7 @@ Defined in: [rx/src/sync-state.ts:35](https://github.com/aiao-io/rxdb/blob/167a8
 at: Date;
 ```
 
-Defined in: [rx/src/sync-state.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L37)
+Defined in: [rx/src/sync-state.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L37)
 
 判定时刻
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/sync-state.ts:37](https://github.com/aiao-io/rxdb/blob/167a8
 entity: string;
 ```
 
-Defined in: [rx/src/sync-state.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L25)
+Defined in: [rx/src/sync-state.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L25)
 
 实体名
 
@@ -44,7 +44,7 @@ Defined in: [rx/src/sync-state.ts:25](https://github.com/aiao-io/rxdb/blob/167a8
 entityId: string;
 ```
 
-Defined in: [rx/src/sync-state.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L27)
+Defined in: [rx/src/sync-state.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L27)
 
 判定涉及的实体主键
 
@@ -60,7 +60,7 @@ Defined in: [rx/src/sync-state.ts:27](https://github.com/aiao-io/rxdb/blob/167a8
 namespace: string;
 ```
 
-Defined in: [rx/src/sync-state.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L23)
+Defined in: [rx/src/sync-state.ts:23](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L23)
 
 实体命名空间
 
@@ -76,7 +76,7 @@ Defined in: [rx/src/sync-state.ts:23](https://github.com/aiao-io/rxdb/blob/167a8
 winner: 'local' | 'remote';
 ```
 
-Defined in: [rx/src/sync-state.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L29)
+Defined in: [rx/src/sync-state.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L29)
 
 谁赢了：`remote` 意味着离线期间的本地改动被丢弃
 

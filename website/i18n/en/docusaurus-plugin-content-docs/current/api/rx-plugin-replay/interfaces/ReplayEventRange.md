@@ -1,6 +1,6 @@
 # ReplayEventRange
 
-Defined in: [rx-plugin-replay/src/types.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L82)
+Defined in: [rx-plugin-replay/src/types.ts:82](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L82)
 
 `readEvents()` 的时间区间（闭区间，epoch ms）。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-replay/src/types.ts:82](https://github.com/aiao-io/rxdb/b
 readonly from: number;
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L83)
+Defined in: [rx-plugin-replay/src/types.ts:83](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L83)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [rx-plugin-replay/src/types.ts:83](https://github.com/aiao-io/rxdb/b
 readonly to: number;
 ```
 
-Defined in: [rx-plugin-replay/src/types.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L84)
+Defined in: [rx-plugin-replay/src/types.ts:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/types.ts#L84)

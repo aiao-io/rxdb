@@ -1,6 +1,6 @@
 # ModelEditorI18n
 
-Defined in: [rx-model/dist/i18n.d.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/i18n.d.ts#L25)
+Defined in: [rx-model/dist/i18n.d.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/i18n.d.ts#L25)
 
 管理已打开 DOM 编辑器的翻译与订阅。
 
@@ -28,7 +28,7 @@ bind(
 ): void;
 ```
 
-Defined in: [rx-model/dist/i18n.d.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/i18n.d.ts#L32)
+Defined in: [rx-model/dist/i18n.d.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/i18n.d.ts#L32)
 
 绑定需要随语言立即更新的 DOM 属性。
 
@@ -56,7 +56,7 @@ bindValue(
 ): void;
 ```
 
-Defined in: [rx-model/dist/i18n.d.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/i18n.d.ts#L34)
+Defined in: [rx-model/dist/i18n.d.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/i18n.d.ts#L34)
 
 将已格式化的文案绑定回消息键，保留当前错误的语义。
 
@@ -80,7 +80,7 @@ Defined in: [rx-model/dist/i18n.d.ts:34](https://github.com/aiao-io/rxdb/blob/16
 clear(): void;
 ```
 
-Defined in: [rx-model/dist/i18n.d.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/i18n.d.ts#L36)
+Defined in: [rx-model/dist/i18n.d.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/i18n.d.ts#L36)
 
 关闭编辑器时解除订阅与 DOM 引用。
 
@@ -96,7 +96,7 @@ Defined in: [rx-model/dist/i18n.d.ts:36](https://github.com/aiao-io/rxdb/blob/16
 start(table): void;
 ```
 
-Defined in: [rx-model/dist/i18n.d.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/i18n.d.ts#L28)
+Defined in: [rx-model/dist/i18n.d.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/i18n.d.ts#L28)
 
 打开编辑器时订阅所属表格运行时。
 
@@ -118,7 +118,7 @@ Defined in: [rx-model/dist/i18n.d.ts:28](https://github.com/aiao-io/rxdb/blob/16
 t(key, params?): string;
 ```
 
-Defined in: [rx-model/dist/i18n.d.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/i18n.d.ts#L30)
+Defined in: [rx-model/dist/i18n.d.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/i18n.d.ts#L30)
 
 读取当前编辑器语言的文案。
 

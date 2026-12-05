@@ -147,7 +147,7 @@ A1 / A2 / B / C 全部关闭，故事 `Done`：A2 与 C 已关闭（见下），
 
 ## A2 验收记录
 
-A2 经 [#113](https://github.com/aiao-io/rxdb/pull/113) 合入（提交 `803f633c`，`feat(aiao)!:`），不改运行时代码；
+A2 经 [#113](https://github.com/aiao-io/rx/pull/113) 合入（提交 `803f633c`，`feat(aiao)!:`），不改运行时代码；
 迁移说明是[迁移指南](../../../website/docs/migration/v1.md)「`0.0.26` 之后（未发布）」第 9 项。
 逐条边放 `dependencies` 还是 peer 的判定表在 #113 描述里，下列验证证据取自 #113 的验证记录：
 
@@ -171,15 +171,15 @@ NodeNext 解析下报 `TS2305`——现存缺陷，#113 用已发布的 `0.0.26`
 B 已接入 Docusaurus `postBuild` 生成器。当前本地构建产物包含 `llms.txt`（17,836 B）和 `llms-full.txt`（8,178,175 B），完整文档包含 3,366 个 Markdown / MDX 文件。
 评审修复后生成器只读提交的 `package-knowledge.json`，站点地址取 Docusaurus 解析后的 `url` + `baseUrl`；同一份文档下 `llms.txt` 为 18,334 B、`llms-full.txt` 为 8,178,673 B（新增宿主备注与退役标记）。
 
-**线上 smoke（2026-10-15，AC#10 关闭）**：`https://rxdb.aiao.io/llms.txt` 与 `https://rxdb.aiao.io/llms-full.txt` 均 HTTP 200、
+**线上 smoke（2026-10-15，AC#10 关闭）**：`https://rx.aiao.io/llms.txt` 与 `https://rx.aiao.io/llms-full.txt` 均 HTTP 200、
 零重定向、`Content-Type: text/plain; charset=utf-8`（`netlify.toml` 的两个文件级 header 生效）、正文为 Markdown 而非 HTML fallback。
-`llms.txt` 部署产物 18,334 B：含发布版本标识 `v0.0.26`、包选型表与最小离线样例（4 个代码块），40 处站内链接全为 `rxdb.aiao.io`、无 `netlify.app` 泄漏。
+`llms.txt` 部署产物 18,334 B：含发布版本标识 `v0.0.26`、包选型表与最小离线样例（4 个代码块），40 处站内链接全为 `rx.aiao.io`、无 `netlify.app` 泄漏。
 `llms-full.txt` 部署产物 8,313,081 B：UTF-8 纯文本，3,491 个一级标题，正文以「参考」节收尾（迁移指南 / 兼容矩阵链接），无截断。
 
 > 2026-11-17 部署迁移：以下 Netlify 测量为历史验收记录；当前发布配置已迁到 Cloudflare Pages，DNS 切换步骤见 [website/README.md](../../../website/README.md)。
 
-部署形态：`rxdb.aiao.io` 为主域直出（2026-10-12 owner 定，PR #109）；旧域 `rxdb.netlify.app` 同部署直出、不重定向（两域名同 etag
-`8bc521bea6daf58a2ba5d84d87e7497a-ssl`）。运营问题与修复：`rxdb.aiao.io` 经 Cloudflare 代理且原响应头为
+部署形态：`rx.aiao.io` 为主域直出（2026-10-12 owner 定，PR #109）；旧域 `rxdb.netlify.app` 同部署直出、不重定向（两域名同 etag
+`8bc521bea6daf58a2ba5d84d87e7497a-ssl`）。运营问题与修复：`rx.aiao.io` 经 Cloudflare 代理且原响应头为
 `Cache-Control: public, max-age=0, must-revalidate`，两层 CDN 均不缓存，`llms-full.txt` 全量下载实测仅 ~16 KB/s（直连 `rxdb.netlify.app` 同文件 1.2 MB/s）；
 本 PR 在 `netlify.toml` 给两个文件加正缓存龄（`llms.txt` 5 分钟、`llms-full.txt` 1 小时，过期走 304 条件校验），部署后生效。
 代价是部署后存在 ≤ 5 分钟 / ≤ 1 小时的有界陈旧窗口，属已知取舍：选型索引的陈旧窗口收紧到分钟级，版本化 URL 会破坏 AC#10 的固定地址，不取。
@@ -237,7 +237,7 @@ A1 的 TSDoc（AC#12）与事实源、门禁、样例零耦合，可先单独提
 - **A2 · 发布链验证**：从各项目**解析后的** release packageRoot（如 `rx-angular` 是 `dist/packages/rx-angular`）真实 `pnpm pack`，
   在工作区外的临时消费者用 npm 与 pnpm 安装同批 tgz 验证（见 AC#8）
 - **B**：文档站构建产出 `llms.txt`（分节索引，头部由事实源生成：分层选型表 + 最小可运行样例）与 `llms-full.txt`；
-  链接一律取 [`docusaurus.config.ts`](../../../website/docusaurus.config.ts) 的 `url`（现为 `https://rxdb.aiao.io`），生成器不硬编码域名
+  链接一律取 [`docusaurus.config.ts`](../../../website/docusaurus.config.ts) 的 `url`（现为 `https://rx.aiao.io`），生成器不硬编码域名
 - **B · 语料口径**：投递范围内的包全部进 `llms.txt` 选型索引（一句话简述 + 权威链接）；范围外的包（只在 `main` 上，
   或 npm 上停在旧版本如 `rx-model` 系）一律不给安装命令，是不列还是显式标「未发布（仅 `main`）」在 B plan 二选一。
   站点从 `main` 构建（`.github/workflows/website.yml`），所以这条过滤必须在生成器里，不能指望站点内容自然对齐 npm。
@@ -272,7 +272,7 @@ A1 的 TSDoc（AC#12）与事实源、门禁、样例零耦合，可先单独提
 | 7   | A2 合并后                             | 对 `nx.json` 的 `release.projects`（`packages/*`，与门禁范围同集）解析出的全部项目跑 build                                                                                                                                                                                                                                                            | 全部通过，集合含 `rx-angular` / `rx-react` / `rx-vue`（它们不带 `js-lib` 标签，不能用 `tag:js-lib` 代替发布集合）；无运行时代码变更                                                                                                                                                                                                                                     | ✅   |
 | 8   | A2：各 packageRoot 已真实 `pnpm pack` | 解包检查；在工作区外临时项目分别用 npm、pnpm 安装同批 tgz（不经 workspace links / tsconfig paths），覆盖代表性 adapter / plugin / binding 组合                                                                                                                                                                                                        | 发布后的 dependencies / peers 为 `^<版本>`、入口与 `.d.ts` 齐全；三框架绑定可导入并最小构建；兼容组合下核心解析为同一路径；核心版本不兼容时安装或解析明确失败；A1 样例源编译、跑通 CRUD 断言并正常退出                                                                                                                                                                  | ✅   |
 | 9   | B：本地 build                         | `pnpm nx build website`                                                                                                                                                                                                                                                                                                                               | 输出含 `llms.txt` 与 `llms-full.txt`；`llms.txt` 每节有链接与一句话描述，投递范围内的包都在选型索引里、范围外的包没有安装命令（另有 fixture：不在 tag 树里的包、npm 上停在旧版本的包不生成安装命令），版本标识等于登记的 `v*` tag，链接以 `docusaurus.config.ts` 的 `url` 为前缀；两文件不超过 B plan 定的 UTF-8 字节上限，超限时构建失败而非静默截断；中文与代码块完整 | ✅   |
-| 10  | B：站点已部署                         | 请求 `https://rxdb.aiao.io/llms.txt` 与 `https://rxdb.aiao.io/llms-full.txt`                                                                                                                                                                                                                                                                          | 均为 HTTP 成功、最终 URL 符合部署策略（`rxdb.aiao.io` 为主域直出、零重定向；旧域 `rxdb.netlify.app` 同部署直出，2026-10-12 owner 定，PR #109）、`Content-Type: text/plain; charset=utf-8`、正文不是 HTML fallback，含版本标识、选型表与样例片段。线上请求只作部署 smoke，不进 fixtures 单测                                                                             | ✅   |
+| 10  | B：站点已部署                         | 请求 `https://rx.aiao.io/llms.txt` 与 `https://rx.aiao.io/llms-full.txt`                                                                                                                                                                                                                                                                              | 均为 HTTP 成功、最终 URL 符合部署策略（`rx.aiao.io` 为主域直出、零重定向；旧域 `rxdb.netlify.app` 同部署直出，2026-10-12 owner 定，PR #109）、`Content-Type: text/plain; charset=utf-8`、正文不是 HTML fallback，含版本标识、选型表与样例片段。线上请求只作部署 smoke，不进 fixtures 单测                                                                               | ✅   |
 | 11  | C：exporter 已锁定                    | 临时项目安装真实核心 tgz（**核心为直接依赖**），执行锁定的 exporter 固定命令                                                                                                                                                                                                                                                                          | 生成的 Skill 路径、内容、相对引用与事实源一致；`SKILL.md` ≤ 8192 字节；tgz 含 `skills/aiao-rx/SKILL.md`，`files` 去掉 `"skills"` 时不含（反向用例）；核心仅被 peer 自动安装、或 Skill 路径无效时，结果与所选 exporter 文档一致并明确报告，不靠手工拷贝                                                                                                                  | ✅   |
 | 12  | A1：TSDoc 已补                        | 读**实际打包**的 `.d.ts`，按符号与重载归属检查                                                                                                                                                                                                                                                                                                        | `RxDB.use` 区分三类插件且保留「普通插件晚装立即安装」；`RxDBAdapterLocalBase.transaction` 两个重载都带 ✅ / ❌ `@example`，各具体适配器的 `transaction` 覆写不带与基类矛盾的 TSDoc；正例可编译，反例由受控队列 spy 或带清理的超时用例证明会重新排队，不挂死测试套件                                                                                                     | ✅   |
 | 13  | 全部阶段合并                          | `pnpm test-all` + CI 审计步骤                                                                                                                                                                                                                                                                                                                         | 绿；新增 `*.spec.mjs` 全部基于 `__fixtures__/` 假包，不断言真实 `packages/` 内容；真实仓库校验只走 `audit:package-graph`                                                                                                                                                                                                                                                | ✅   |
@@ -332,7 +332,7 @@ backend 之间的单向依赖边真实存在且合法（`rx-adapter-miniprogram`
   **工作区绿不能证明外部消费者装配安全**，所以 AC#8 必须在工作区外跑。临时消费者的写法参照
   [`desktop-adapter-consumer.mjs`](../../../scripts/audit/desktop-adapter-consumer.mjs)（参数化目标表，不复制第二份脚本）。
 - 放在 `dependencies` 的兄弟边（`@aiao/utils`、`rx-adapter-sqlite-core` 之于各 SQLite 适配器等）由 manifest 照实读出，
-  是否改成 peer 按「消费者会不会直接 import、是否必须单实例」逐条判，判定表在 [#113](https://github.com/aiao-io/rxdb/pull/113) 描述里：
+  是否改成 peer 按「消费者会不会直接 import、是否必须单实例」逐条判，判定表在 [#113](https://github.com/aiao-io/rx/pull/113) 描述里：
   改成 peer 的只有 `rx-plugin-sync → rx-plugin-history`（必装）与 `rx-test → rx-plugin-tree`（optional），其余兄弟边留在 `dependencies`、写 `workspace:^`。
 - 对外承诺的措辞：声明共享宿主约束、**推荐把直接 import 的核心列为消费者顶层依赖**、用消费测试防止多实例。不写「改为 peer 即保证单实例」。
 - 影响面：消费者需显式安装核心包。提交标注 `BREAKING CHANGE`（0.x 下的级别换算见 versioning-policy §5），

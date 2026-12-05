@@ -4,7 +4,7 @@
 function queryNeedRefreshRemove<T>(task, changes, refresh_rules, recalculate_rules): object;
 ```
 
-Defined in: [rx/src/query/need\_refresh\_remove.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/need_refresh_remove.ts#L24)
+Defined in: [rx/src/query/need\_refresh\_remove.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/need_refresh_remove.ts#L24)
 
 ## Type Parameters
 

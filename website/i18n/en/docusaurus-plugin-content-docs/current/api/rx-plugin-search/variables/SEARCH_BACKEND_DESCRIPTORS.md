@@ -4,7 +4,7 @@
 const SEARCH_BACKEND_DESCRIPTORS: readonly SearchBackendDescriptor[];
 ```
 
-Defined in: [rx-plugin-search/src/backend/backend-registry.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/backend-registry.ts#L64)
+Defined in: [rx-plugin-search/src/backend/backend-registry.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/backend/backend-registry.ts#L64)
 
 全部登记项。
 

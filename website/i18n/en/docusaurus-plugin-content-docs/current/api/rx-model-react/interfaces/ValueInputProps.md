@@ -1,6 +1,6 @@
 # ValueInputProps
 
-Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L31)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L31)
 
 [ValueInput](/api/rx-model-react/functions/ValueInput.md) 的 props。
 
@@ -12,7 +12,7 @@ Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:31](ht
 enumOptions?: unknown[];
 ```
 
-Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L39)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L39)
 
 枚举选项列表。
 
@@ -24,7 +24,7 @@ Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:39](ht
 errorMessage?: string;
 ```
 
-Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L45)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L45)
 
 校验错误提示（显示为 tooltip 与错误样式）。
 
@@ -36,7 +36,7 @@ Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:45](ht
 fieldType?: string;
 ```
 
-Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L33)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L33)
 
 字段类型，缺省 `'string'`。
 
@@ -48,7 +48,7 @@ Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:33](ht
 onValueChange?: (value) => void;
 ```
 
-Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L47)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L47)
 
 值变更回调。
 
@@ -70,7 +70,7 @@ Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:47](ht
 onWhereChange?: (where) => void;
 ```
 
-Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L49)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L49)
 
 子查询变更回调。
 
@@ -92,7 +92,7 @@ Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:49](ht
 operator?: string;
 ```
 
-Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L35)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L35)
 
 操作符，缺省 `'='`。
 
@@ -104,7 +104,7 @@ Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:35](ht
 relationFields?: FieldMetadata[];
 ```
 
-Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L41)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L41)
 
 关系字段的目标字段列表（exists 子查询用）。
 
@@ -116,7 +116,7 @@ Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:41](ht
 value?: unknown;
 ```
 
-Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L37)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L37)
 
 当前值，缺省 `''`。
 
@@ -128,6 +128,6 @@ Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:37](ht
 where?: QueryBuilderRuleGroup<Record<string, unknown>>;
 ```
 
-Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L43)
+Defined in: [rx-model-react/src/query-builder/value-input/value-input.tsx:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/value-input/value-input.tsx#L43)
 
 exists 规则的 where 子查询。

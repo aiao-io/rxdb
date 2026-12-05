@@ -1,6 +1,6 @@
 # ScopedSyncIdentitySource
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.ts#L23)
+Defined in: [rx-plugin-sync/src/scoped-sync.ts:23](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.ts#L23)
 
 能报告「本地库该绑定给谁」的远端适配器
 
@@ -17,7 +17,7 @@ Defined in: [rx-plugin-sync/src/scoped-sync.ts:23](https://github.com/aiao-io/rx
 syncIdentity(): Promise<RxDBIdentity>;
 ```
 
-Defined in: [rx-plugin-sync/src/scoped-sync.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.ts#L25)
+Defined in: [rx-plugin-sync/src/scoped-sync.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/scoped-sync.ts#L25)
 
 当前调用者的身份；只读本地已有的会话状态
 

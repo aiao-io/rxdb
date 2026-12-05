@@ -1,6 +1,6 @@
 # RxDB
 
-Defined in: [rx/src/RxDB.ts:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L107)
+Defined in: [rx/src/RxDB.ts:107](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L107)
 
 RxDB 是个单例对象，负责管理插件、适配器、事件以及上下文等全局功能
 全局只能创建一个 RxDB 实例，所有 entity 都通过这个实例进行管理
@@ -14,7 +14,7 @@ RxDB 是个单例对象，负责管理插件、适配器、事件以及上下文
 new RxDB(options): RxDB;
 ```
 
-Defined in: [rx/src/RxDB.ts:690](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L690)
+Defined in: [rx/src/RxDB.ts:690](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L690)
 
 #### Parameters
 
@@ -34,7 +34,7 @@ Defined in: [rx/src/RxDB.ts:690](https://github.com/aiao-io/rxdb/blob/167a80d18c
 readonly connected$: Observable<boolean>;
 ```
 
-Defined in: [rx/src/RxDB.ts:456](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L456)
+Defined in: [rx/src/RxDB.ts:456](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L456)
 
 连接状态 Observable
 
@@ -54,7 +54,7 @@ Defined in: [rx/src/RxDB.ts:456](https://github.com/aiao-io/rxdb/blob/167a80d18c
 readonly entityManager: EntityManager;
 ```
 
-Defined in: [rx/src/RxDB.ts:475](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L475)
+Defined in: [rx/src/RxDB.ts:475](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L475)
 
 ---
 
@@ -64,7 +64,7 @@ Defined in: [rx/src/RxDB.ts:475](https://github.com/aiao-io/rxdb/blob/167a80d18c
 readonly entitySync: EntitySyncResolver;
 ```
 
-Defined in: [rx/src/RxDB.ts:505](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L505)
+Defined in: [rx/src/RxDB.ts:505](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L505)
 
 本实例的实体同步配置解析器 —— 「某个实体在这个库里走哪种同步策略」的唯一答案。
 
@@ -82,7 +82,7 @@ Defined in: [rx/src/RxDB.ts:505](https://github.com/aiao-io/rxdb/blob/167a80d18c
 readonly grants: RxDBGrants;
 ```
 
-Defined in: [rx/src/RxDB.ts:495](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L495)
+Defined in: [rx/src/RxDB.ts:495](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L495)
 
 授权快照：调用者在各作用域上有哪些成员权限（US-029）
 
@@ -100,7 +100,7 @@ Defined in: [rx/src/RxDB.ts:495](https://github.com/aiao-io/rxdb/blob/167a80d18c
 readonly localAdapter$: Observable<LocalRxDBAdapter>;
 ```
 
-Defined in: [rx/src/RxDB.ts:422](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L422)
+Defined in: [rx/src/RxDB.ts:422](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L422)
 
 ---
 
@@ -110,7 +110,7 @@ Defined in: [rx/src/RxDB.ts:422](https://github.com/aiao-io/rxdb/blob/167a80d18c
 readonly reachability: ReachabilityMonitor;
 ```
 
-Defined in: [rx/src/RxDB.ts:471](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L471)
+Defined in: [rx/src/RxDB.ts:471](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L471)
 
 远端可达性监视器，与 [RxDB.connected$](#connected) **并列**而不是合并。
 
@@ -133,7 +133,7 @@ local-first 写入唯一需要区分的状态。
 readonly remoteAdapter$: Observable<RemoteRxDBAdapter>;
 ```
 
-Defined in: [rx/src/RxDB.ts:437](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L437)
+Defined in: [rx/src/RxDB.ts:437](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L437)
 
 远程适配器
 
@@ -149,7 +149,7 @@ Defined in: [rx/src/RxDB.ts:437](https://github.com/aiao-io/rxdb/blob/167a80d18c
 readonly schemaManager: SchemaManager;
 ```
 
-Defined in: [rx/src/RxDB.ts:473](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L473)
+Defined in: [rx/src/RxDB.ts:473](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L473)
 
 ---
 
@@ -159,7 +159,7 @@ Defined in: [rx/src/RxDB.ts:473](https://github.com/aiao-io/rxdb/blob/167a80d18c
 readonly syncState: SyncStateHub;
 ```
 
-Defined in: [rx/src/RxDB.ts:485](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L485)
+Defined in: [rx/src/RxDB.ts:485](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L485)
 
 同步状态汇聚面：网通不通、还有多少没推上去、这会儿在不在推、上一次错在哪、上一次谁判负。
 
@@ -177,7 +177,7 @@ Defined in: [rx/src/RxDB.ts:485](https://github.com/aiao-io/rxdb/blob/167a80d18c
 readonly worktreeTableSet$: Observable<WorktreeTableSet>;
 ```
 
-Defined in: [rx/src/RxDB.ts:420](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L420)
+Defined in: [rx/src/RxDB.ts:420](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L420)
 
 [RxDB.worktreeTableSet](#worktreetableset-1) 的流：订阅时先交出当前那一套，换挂时发出新的一套（US-314 B1.4）
 
@@ -196,7 +196,7 @@ Defined in: [rx/src/RxDB.ts:420](https://github.com/aiao-io/rxdb/blob/167a80d18c
 get config(): RxDBOptions;
 ```
 
-Defined in: [rx/src/RxDB.ts:560](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L560)
+Defined in: [rx/src/RxDB.ts:560](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L560)
 
 ##### Returns
 
@@ -212,7 +212,7 @@ Defined in: [rx/src/RxDB.ts:560](https://github.com/aiao-io/rxdb/blob/167a80d18c
 get context(): RxDBContext;
 ```
 
-Defined in: [rx/src/RxDB.ts:539](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L539)
+Defined in: [rx/src/RxDB.ts:539](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L539)
 
 ##### Returns
 
@@ -224,7 +224,7 @@ Defined in: [rx/src/RxDB.ts:539](https://github.com/aiao-io/rxdb/blob/167a80d18c
 set context(context): void;
 ```
 
-Defined in: [rx/src/RxDB.ts:543](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L543)
+Defined in: [rx/src/RxDB.ts:543](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L543)
 
 ##### Parameters
 
@@ -246,7 +246,7 @@ Defined in: [rx/src/RxDB.ts:543](https://github.com/aiao-io/rxdb/blob/167a80d18c
 get firstConnectedAt(): Date | undefined;
 ```
 
-Defined in: [rx/src/RxDB.ts:552](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L552)
+Defined in: [rx/src/RxDB.ts:552](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L552)
 
 ##### Returns
 
@@ -262,7 +262,7 @@ Defined in: [rx/src/RxDB.ts:552](https://github.com/aiao-io/rxdb/blob/167a80d18c
 get initialized(): boolean;
 ```
 
-Defined in: [rx/src/RxDB.ts:581](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L581)
+Defined in: [rx/src/RxDB.ts:581](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L581)
 
 本连接纪元是否已走过 [RxDB.init](#init)（`connect()` 的第一步）
 
@@ -285,7 +285,7 @@ Defined in: [rx/src/RxDB.ts:581](https://github.com/aiao-io/rxdb/blob/167a80d18c
 get localAdapterIfConnected(): LocalRxDBAdapter | undefined;
 ```
 
-Defined in: [rx/src/RxDB.ts:680](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L680)
+Defined in: [rx/src/RxDB.ts:680](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L680)
 
 **`Internal`**
 
@@ -324,7 +324,7 @@ Defined in: [rx/src/RxDB.ts:680](https://github.com/aiao-io/rxdb/blob/167a80d18c
 get localAdapterSync(): LocalRxDBAdapter;
 ```
 
-Defined in: [rx/src/RxDB.ts:525](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L525)
+Defined in: [rx/src/RxDB.ts:525](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L525)
 
 当前已连接的本地适配器实例，**同步**读取。
 
@@ -361,7 +361,7 @@ Defined in: [rx/src/RxDB.ts:525](https://github.com/aiao-io/rxdb/blob/167a80d18c
 get readOnly(): boolean;
 ```
 
-Defined in: [rx/src/RxDB.ts:570](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L570)
+Defined in: [rx/src/RxDB.ts:570](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L570)
 
 是否只读实例（[RxDBOptions.readOnly](/api/rx/interfaces/RxDBOptions.md#readonly)）
 
@@ -383,7 +383,7 @@ Defined in: [rx/src/RxDB.ts:570](https://github.com/aiao-io/rxdb/blob/167a80d18c
 get systemContributions(): readonly RxDBSystemContribution[];
 ```
 
-Defined in: [rx/src/RxDB.ts:609](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L609)
+Defined in: [rx/src/RxDB.ts:609](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L609)
 
 **`Internal`**
 
@@ -413,7 +413,7 @@ readonly [`RxDBSystemContribution`](/api/rx/interfaces/RxDBSystemContribution.md
 get systemEntities(): readonly EntityType[];
 ```
 
-Defined in: [rx/src/RxDB.ts:630](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L630)
+Defined in: [rx/src/RxDB.ts:630](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L630)
 
 **`Internal`**
 
@@ -446,7 +446,7 @@ readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[]
 get version(): string;
 ```
 
-Defined in: [rx/src/RxDB.ts:556](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L556)
+Defined in: [rx/src/RxDB.ts:556](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L556)
 
 ##### Returns
 
@@ -464,7 +464,7 @@ get workingTreeCaptureHook():
   | undefined;
 ```
 
-Defined in: [rx/src/RxDB.ts:650](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L650)
+Defined in: [rx/src/RxDB.ts:650](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L650)
 
 **`Internal`**
 
@@ -497,7 +497,7 @@ RxDB.#resolve\_adapter\_instance，而不是 [RxDB.localAdapterSync](#localadapt
 get worktreeTableSet(): WorktreeTableSet;
 ```
 
-Defined in: [rx/src/RxDB.ts:591](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L591)
+Defined in: [rx/src/RxDB.ts:591](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L591)
 
 本实例挂的那一套业务表（US-314 可写检出位）：没换挂过就是主表集
 
@@ -517,7 +517,7 @@ Defined in: [rx/src/RxDB.ts:591](https://github.com/aiao-io/rxdb/blob/167a80d18c
 adapter(adapterName, adapter): this;
 ```
 
-Defined in: [rx/src/RxDB.ts:986](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L986)
+Defined in: [rx/src/RxDB.ts:986](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L986)
 
 注册 adapter
 
@@ -542,7 +542,7 @@ Defined in: [rx/src/RxDB.ts:986](https://github.com/aiao-io/rxdb/blob/167a80d18c
 adapterConnected$(adapterName): Observable<boolean>;
 ```
 
-Defined in: [rx/src/RxDB.ts:1418](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1418)
+Defined in: [rx/src/RxDB.ts:1418](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1418)
 
 指定适配器的连接状态流。
 
@@ -574,7 +574,7 @@ Defined in: [rx/src/RxDB.ts:1418](https://github.com/aiao-io/rxdb/blob/167a80d18
 addEventListener<T>(type, listener): void;
 ```
 
-Defined in: [rx/src/RxDB.ts:1644](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1644)
+Defined in: [rx/src/RxDB.ts:1644](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1644)
 
 #### Type Parameters
 
@@ -601,7 +601,7 @@ Defined in: [rx/src/RxDB.ts:1644](https://github.com/aiao-io/rxdb/blob/167a80d18
 assertCallerIdentity(remote): Promise<void>;
 ```
 
-Defined in: [rx/src/RxDB.ts:740](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L740)
+Defined in: [rx/src/RxDB.ts:740](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L740)
 
 **`Internal`**
 
@@ -634,7 +634,7 @@ Defined in: [rx/src/RxDB.ts:740](https://github.com/aiao-io/rxdb/blob/167a80d18c
 bindIdentity(executor, identity): Promise<void>;
 ```
 
-Defined in: [rx/src/RxDB.ts:759](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L759)
+Defined in: [rx/src/RxDB.ts:759](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L759)
 
 **`Internal`**
 
@@ -673,7 +673,7 @@ Defined in: [rx/src/RxDB.ts:759](https://github.com/aiao-io/rxdb/blob/167a80d18c
 branchMaterializationSource(source, scope?): this;
 ```
 
-Defined in: [rx/src/RxDB.ts:968](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L968)
+Defined in: [rx/src/RxDB.ts:968](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L968)
 
 登记 metadata-only 分支的首次物化来源
 
@@ -717,7 +717,7 @@ rxdb.use(rxDBPluginSync); // 装配时自动登记
 broadcastCapabilityEnabled(capability): void;
 ```
 
-Defined in: [rx/src/RxDB.ts:1640](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1640)
+Defined in: [rx/src/RxDB.ts:1640](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1640)
 
 通知同源的其他连接：某个能力刚在本连接上被启用（FR-037）。
 
@@ -757,7 +757,7 @@ Defined in: [rx/src/RxDB.ts:1640](https://github.com/aiao-io/rxdb/blob/167a80d18
 connect<K>(adapterName): Promise<RxDBAdapters[K]>;
 ```
 
-Defined in: [rx/src/RxDB.ts:1164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1164)
+Defined in: [rx/src/RxDB.ts:1164](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1164)
 
 连接适配器
 
@@ -795,7 +795,7 @@ Defined in: [rx/src/RxDB.ts:1164](https://github.com/aiao-io/rxdb/blob/167a80d18
 connect(adapterName): Promise<IRxDBAdapter>;
 ```
 
-Defined in: [rx/src/RxDB.ts:1165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1165)
+Defined in: [rx/src/RxDB.ts:1165](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1165)
 
 连接适配器
 
@@ -829,7 +829,7 @@ Defined in: [rx/src/RxDB.ts:1165](https://github.com/aiao-io/rxdb/blob/167a80d18
 destroy(): Promise<void>;
 ```
 
-Defined in: [rx/src/RxDB.ts:1563](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1563)
+Defined in: [rx/src/RxDB.ts:1563](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1563)
 
 终态销毁：断开全部适配器，再释放**跟随实例**而不是连接纪元的那部分资源。
 
@@ -866,7 +866,7 @@ await rxdb.destroy();
 disconnect(adapterName): Promise<void>;
 ```
 
-Defined in: [rx/src/RxDB.ts:1440](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1440)
+Defined in: [rx/src/RxDB.ts:1440](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1440)
 
 断开适配器连接
 
@@ -898,7 +898,7 @@ Defined in: [rx/src/RxDB.ts:1440](https://github.com/aiao-io/rxdb/blob/167a80d18
 disconnectAll(): Promise<void>;
 ```
 
-Defined in: [rx/src/RxDB.ts:1536](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1536)
+Defined in: [rx/src/RxDB.ts:1536](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1536)
 
 断开全部适配器并执行全局拆卸。
 
@@ -931,7 +931,7 @@ reject。不作废的话，它们会在 `#shutdown()` 之后醒来，把刚清�
 dispatchEvent(event): void;
 ```
 
-Defined in: [rx/src/RxDB.ts:1652](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1652)
+Defined in: [rx/src/RxDB.ts:1652](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1652)
 
 #### Parameters
 
@@ -953,7 +953,7 @@ Defined in: [rx/src/RxDB.ts:1652](https://github.com/aiao-io/rxdb/blob/167a80d18
 getAdapter<K>(adapterName): Promise<RxDBAdapters[K]>;
 ```
 
-Defined in: [rx/src/RxDB.ts:1061](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1061)
+Defined in: [rx/src/RxDB.ts:1061](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1061)
 
 获取适配器实例
 
@@ -985,7 +985,7 @@ Defined in: [rx/src/RxDB.ts:1061](https://github.com/aiao-io/rxdb/blob/167a80d18
 getAdapter(adapterName): Promise<IRxDBAdapter>;
 ```
 
-Defined in: [rx/src/RxDB.ts:1062](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1062)
+Defined in: [rx/src/RxDB.ts:1062](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1062)
 
 获取适配器实例
 
@@ -1015,7 +1015,7 @@ getBranchMaterializationSource():
   | undefined;
 ```
 
-Defined in: [rx/src/RxDB.ts:1147](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1147)
+Defined in: [rx/src/RxDB.ts:1147](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1147)
 
 取已登记的首次物化来源
 
@@ -1039,7 +1039,7 @@ Defined in: [rx/src/RxDB.ts:1147](https://github.com/aiao-io/rxdb/blob/167a80d18
 getPlugins(name): readonly IRxDBPlugin[];
 ```
 
-Defined in: [rx/src/RxDB.ts:1050](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1050)
+Defined in: [rx/src/RxDB.ts:1050](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1050)
 
 按名字取已注册的插件实例。
 
@@ -1073,7 +1073,7 @@ getQueryCacheEngine():
   | undefined;
 ```
 
-Defined in: [rx/src/RxDB.ts:1121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1121)
+Defined in: [rx/src/RxDB.ts:1121](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1121)
 
 取已注册的 QueryCache 读引擎工厂
 
@@ -1099,7 +1099,7 @@ getQueryCacheOutbox():
   | undefined;
 ```
 
-Defined in: [rx/src/RxDB.ts:1134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1134)
+Defined in: [rx/src/RxDB.ts:1134](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1134)
 
 取已注册的查询出站队列提供者
 
@@ -1125,7 +1125,7 @@ getRepositoryConfig(repositoryName):
   | undefined;
 ```
 
-Defined in: [rx/src/RxDB.ts:1094](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1094)
+Defined in: [rx/src/RxDB.ts:1094](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1094)
 
 获取 Repository 配置
 
@@ -1150,7 +1150,7 @@ Repository 配置对象，如果不存在返回 undefined
 getRepositoryNames(): string[];
 ```
 
-Defined in: [rx/src/RxDB.ts:1108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1108)
+Defined in: [rx/src/RxDB.ts:1108](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1108)
 
 列出当前已注册的 Repository 名称
 
@@ -1174,7 +1174,7 @@ Defined in: [rx/src/RxDB.ts:1108](https://github.com/aiao-io/rxdb/blob/167a80d18
 init(): void;
 ```
 
-Defined in: [rx/src/RxDB.ts:775](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L775)
+Defined in: [rx/src/RxDB.ts:775](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L775)
 
 初始化实例：装配插件、拉起 Schema / Entity / Version 管理器、开网关与事件系统。
 
@@ -1201,7 +1201,7 @@ Defined in: [rx/src/RxDB.ts:775](https://github.com/aiao-io/rxdb/blob/167a80d18c
 invalidateRemoteEntity(entity, namespace?): void;
 ```
 
-Defined in: [rx/src/RxDB.ts:1616](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1616)
+Defined in: [rx/src/RxDB.ts:1616](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1616)
 
 上报「远端某个实体的数据已变」（US-023）。
 
@@ -1243,7 +1243,7 @@ socket.on('changed', ({ entity }) => rxdb.invalidateRemoteEntity(entity));
 mountWorktreeTableSet(tableSet): Promise<void>;
 ```
 
-Defined in: [rx/src/RxDB.ts:1463](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1463)
+Defined in: [rx/src/RxDB.ts:1463](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1463)
 
 换挂一套业务表（US-314 B1.4）：此后本实例的读写都落在这套表上，当前分支是它持有的那条分支。
 
@@ -1278,7 +1278,7 @@ Defined in: [rx/src/RxDB.ts:1463](https://github.com/aiao-io/rxdb/blob/167a80d18
 notifyWorktreeTableSetCreated(executor, tableSet): Promise<void>;
 ```
 
-Defined in: [rx/src/RxDB.ts:1490](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1490)
+Defined in: [rx/src/RxDB.ts:1490](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1490)
 
 一套可写检出位的表刚建好：在建它的那笔事务里，按 `use()` 的顺序调各插件的 `worktreeTableSet.created`（US-314 B2.5，见 `WorktreeTableSetHooks`）。
 
@@ -1306,7 +1306,7 @@ Defined in: [rx/src/RxDB.ts:1490](https://github.com/aiao-io/rxdb/blob/167a80d18
 queryCacheEngine(factory, scope?): this;
 ```
 
-Defined in: [rx/src/RxDB.ts:903](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L903)
+Defined in: [rx/src/RxDB.ts:903](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L903)
 
 注册 QueryCache 读引擎工厂
 
@@ -1347,7 +1347,7 @@ rxdb.use(rxDBPluginQueryCache);
 queryCacheOutbox(provider, scope?): this;
 ```
 
-Defined in: [rx/src/RxDB.ts:934](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L934)
+Defined in: [rx/src/RxDB.ts:934](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L934)
 
 注册查询出站队列提供者
 
@@ -1385,7 +1385,7 @@ rxdb.use(rxDBPluginSync);
 removeEventListener<T>(type, listener): void;
 ```
 
-Defined in: [rx/src/RxDB.ts:1648](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1648)
+Defined in: [rx/src/RxDB.ts:1648](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1648)
 
 #### Type Parameters
 
@@ -1416,7 +1416,7 @@ repository<RT>(
 ): this;
 ```
 
-Defined in: [rx/src/RxDB.ts:864](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L864)
+Defined in: [rx/src/RxDB.ts:864](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L864)
 
 注册 Repository
 统一接口，所有 repository 配置存储在 RxDB 中
@@ -1457,7 +1457,7 @@ Defined in: [rx/src/RxDB.ts:864](https://github.com/aiao-io/rxdb/blob/167a80d18c
 use<Options>(plugin, options?): RxDB;
 ```
 
-Defined in: [rx/src/RxDB.ts:1020](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1020)
+Defined in: [rx/src/RxDB.ts:1020](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1020)
 
 安装插件
 
@@ -1516,7 +1516,7 @@ Defined in: [rx/src/RxDB.ts:1020](https://github.com/aiao-io/rxdb/blob/167a80d18
 worktreeTableSetFingerprint(tableSet): string;
 ```
 
-Defined in: [rx/src/RxDB.ts:1507](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1507)
+Defined in: [rx/src/RxDB.ts:1507](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/RxDB.ts#L1507)
 
 一套可写检出位的表的指纹（US-314 B2.6）：成员实体的结构指纹（[WorktreeTableSet.schemaFingerprintOf](/api/rx/classes/WorktreeTableSet.md#schemafingerprintof)），
 并上各插件建表集钩子的指纹（`WorktreeTableSetHooks.fingerprint`）。

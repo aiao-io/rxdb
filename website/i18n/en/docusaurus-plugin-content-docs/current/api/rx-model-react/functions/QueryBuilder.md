@@ -4,7 +4,7 @@
 function QueryBuilder<T>(__namedParameters): Element;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L75)
+Defined in: [rx-model-react/src/query-builder/query-builder/query-builder.tsx:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-builder/query-builder.tsx#L75)
 
 Query Builder 主组件。
 

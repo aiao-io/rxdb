@@ -11,7 +11,7 @@ type DevToolsPanelUploadResult =
     };
 ```
 
-Defined in: [v2/panel-endpoint.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L73)
+Defined in: [v2/panel-endpoint.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L73)
 
 一次上传的结果。
 

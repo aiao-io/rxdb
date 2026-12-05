@@ -89,7 +89,7 @@ US-217 已交付的契约（证据见其[阶段 A / B 验收记录](../adapter/U
 
 ## References
 
-- [合入 PR #152](https://github.com/aiao-io/rxdb/pull/152)
+- [合入 PR #152](https://github.com/aiao-io/rx/pull/152)
 - [备份与独立环境恢复验收](../../../apps/rxdb-admin-template-react-e2e/src/backup-restore.spec.ts) — 下载、故障注入、独立浏览器上下文恢复与已有库保留
 - [备份错误分类断言](../../../apps/rxdb-admin-template-react/src/app/backup/backup-ops.spec.ts) · [恢复中断与清理入口断言](../../../apps/rxdb-admin-template-react/src/app/pages/backup-page.spec.tsx)
 - [epic-010 模型驱动后台管理框架](../../epics/epic-010-model-driven-admin-framework.md)

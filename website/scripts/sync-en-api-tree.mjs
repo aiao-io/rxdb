@@ -14,7 +14,7 @@ const websiteRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const zh = join(websiteRoot, 'docs', 'api');
 const en = join(websiteRoot, 'i18n', 'en', 'docusaurus-plugin-content-docs', 'current', 'api');
 const sha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: websiteRoot, encoding: 'utf8' }).trim();
-const blobBase = `https://github.com/aiao-io/rxdb/blob/${sha}/`;
+const blobBase = `https://github.com/aiao-io/rx/blob/${sha}/`;
 
 const definedIn = /^Defined in: (.+):(\d+)$/gm;
 

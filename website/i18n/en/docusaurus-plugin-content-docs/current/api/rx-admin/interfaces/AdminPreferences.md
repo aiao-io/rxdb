@@ -1,6 +1,6 @@
 # AdminPreferences
 
-Defined in: [preferences/types.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L41)
+Defined in: [preferences/types.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L41)
 
 后台外壳的全局偏好树。
 
@@ -16,7 +16,7 @@ Defined in: [preferences/types.ts:41](https://github.com/aiao-io/rxdb/blob/167a8
 app: object;
 ```
 
-Defined in: [preferences/types.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L43)
+Defined in: [preferences/types.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L43)
 
 应用级行为。
 
@@ -100,7 +100,7 @@ watermarkContent: string;
 breadcrumb: object;
 ```
 
-Defined in: [preferences/types.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L119)
+Defined in: [preferences/types.ts:119](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L119)
 
 面包屑。
 
@@ -152,7 +152,7 @@ styleType: BreadcrumbStyle;
 content: object;
 ```
 
-Defined in: [preferences/types.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L64)
+Defined in: [preferences/types.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L64)
 
 内容区。
 
@@ -212,7 +212,7 @@ top: number;
 copyright: object;
 ```
 
-Defined in: [preferences/types.ts:164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L164)
+Defined in: [preferences/types.ts:164](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L164)
 
 版权信息。
 
@@ -272,7 +272,7 @@ icpLink: string;
 extension: Record<string, unknown>;
 ```
 
-Defined in: [preferences/types.ts:220](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L220)
+Defined in: [preferences/types.ts:220](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L220)
 
 应用注册的扩展偏好，键为扩展 key。
 
@@ -284,7 +284,7 @@ Defined in: [preferences/types.ts:220](https://github.com/aiao-io/rxdb/blob/167a
 footer: object;
 ```
 
-Defined in: [preferences/types.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L155)
+Defined in: [preferences/types.ts:155](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L155)
 
 页脚。
 
@@ -320,7 +320,7 @@ height: number;
 header: object;
 ```
 
-Defined in: [preferences/types.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L112)
+Defined in: [preferences/types.ts:112](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L112)
 
 顶栏。
 
@@ -348,7 +348,7 @@ menuAlign: MenuAlign;
 logo: object;
 ```
 
-Defined in: [preferences/types.ts:179](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L179)
+Defined in: [preferences/types.ts:179](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L179)
 
 Logo。
 
@@ -384,7 +384,7 @@ source: string;
 navigation: object;
 ```
 
-Defined in: [preferences/types.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L105)
+Defined in: [preferences/types.ts:105](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L105)
 
 导航菜单。
 
@@ -412,7 +412,7 @@ styleType: NavigationStyle;
 palette: object;
 ```
 
-Defined in: [preferences/types.ts:199](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L199)
+Defined in: [preferences/types.ts:199](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L199)
 
 命令面板。
 
@@ -440,7 +440,7 @@ recents: number;
 shortcuts: object;
 ```
 
-Defined in: [preferences/types.ts:206](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L206)
+Defined in: [preferences/types.ts:206](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L206)
 
 快捷键。
 
@@ -468,7 +468,7 @@ enable: boolean;
 sidebar: object;
 ```
 
-Defined in: [preferences/types.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L88)
+Defined in: [preferences/types.ts:88](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L88)
 
 侧栏。
 
@@ -536,7 +536,7 @@ width: number;
 tabbar: object;
 ```
 
-Defined in: [preferences/types.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L132)
+Defined in: [preferences/types.ts:132](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L132)
 
 页签栏。
 
@@ -628,7 +628,7 @@ wheelable: boolean;
 theme: object;
 ```
 
-Defined in: [preferences/types.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L73)
+Defined in: [preferences/types.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L73)
 
 主题装饰层。
 
@@ -688,7 +688,7 @@ semiDarkSidebar: boolean;
 transition: object;
 ```
 
-Defined in: [preferences/types.ts:188](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L188)
+Defined in: [preferences/types.ts:188](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L188)
 
 页面切换。
 
@@ -732,7 +732,7 @@ progress: boolean;
 widget: object;
 ```
 
-Defined in: [preferences/types.ts:213](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L213)
+Defined in: [preferences/types.ts:213](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/types.ts#L213)
 
 顶栏部件。
 

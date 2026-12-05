@@ -4,7 +4,7 @@
 const DEFAULT_QUERY_BUILDER_THEME: QueryBuilderTheme;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/theme/default-query-builder-theme.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/theme/default-query-builder-theme.ts#L19)
+Defined in: [rx-model-angular/src/query-builder/theme/default-query-builder-theme.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/theme/default-query-builder-theme.ts#L19)
 
 默认主题（原生 HTML 实现）
 

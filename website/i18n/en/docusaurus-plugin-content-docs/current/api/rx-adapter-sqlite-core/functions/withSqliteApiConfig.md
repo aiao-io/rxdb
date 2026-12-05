@@ -4,7 +4,7 @@
 function withSqliteApiConfig<T>(config, run): Promise<T>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L66)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L66)
 
 临时设置 `globalThis.sqlite3ApiConfig`，执行 `run` 后恢复原值。
 

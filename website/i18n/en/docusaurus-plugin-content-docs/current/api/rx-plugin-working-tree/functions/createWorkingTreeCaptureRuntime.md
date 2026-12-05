@@ -4,7 +4,7 @@
 function createWorkingTreeCaptureRuntime(adapter, entityManager, entities, databaseSync): WorkingTreeCaptureRuntime;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:666](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L666)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-hook.ts:666](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-hook.ts#L666)
 
 按一个库的实体登记造出捕获运行时
 

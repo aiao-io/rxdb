@@ -1,6 +1,6 @@
 # ResolveScopeInput
 
-Defined in: [rx-plugin-search/src/core/scope-resolver.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/scope-resolver.ts#L13)
+Defined in: [rx-plugin-search/src/core/scope-resolver.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/scope-resolver.ts#L13)
 
 解析参与聚合的 collection 范围。
 
@@ -20,7 +20,7 @@ Defined in: [rx-plugin-search/src/core/scope-resolver.ts:13](https://github.com/
 readonly candidates: readonly string[];
 ```
 
-Defined in: [rx-plugin-search/src/core/scope-resolver.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/scope-resolver.ts#L14)
+Defined in: [rx-plugin-search/src/core/scope-resolver.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/scope-resolver.ts#L14)
 
 ---
 
@@ -30,7 +30,7 @@ Defined in: [rx-plugin-search/src/core/scope-resolver.ts:14](https://github.com/
 readonly excludedCollections?: readonly string[];
 ```
 
-Defined in: [rx-plugin-search/src/core/scope-resolver.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/scope-resolver.ts#L15)
+Defined in: [rx-plugin-search/src/core/scope-resolver.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/scope-resolver.ts#L15)
 
 ---
 
@@ -40,4 +40,4 @@ Defined in: [rx-plugin-search/src/core/scope-resolver.ts:15](https://github.com/
 readonly requested?: readonly string[];
 ```
 
-Defined in: [rx-plugin-search/src/core/scope-resolver.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/scope-resolver.ts#L16)
+Defined in: [rx-plugin-search/src/core/scope-resolver.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/scope-resolver.ts#L16)

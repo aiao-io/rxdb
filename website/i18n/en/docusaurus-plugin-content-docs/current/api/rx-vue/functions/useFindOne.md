@@ -4,7 +4,7 @@
 function useFindOne<T>(EntityType, options): RxDBResource<InstanceType<T> | undefined>;
 ```
 
-Defined in: [rx-vue/src/hooks.ts:289](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L289)
+Defined in: [rx-vue/src/hooks.ts:289](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L289)
 
 查找匹配条件的单个实体
 

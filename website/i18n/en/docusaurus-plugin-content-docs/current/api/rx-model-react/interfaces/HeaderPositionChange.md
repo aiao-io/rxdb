@@ -1,6 +1,6 @@
 # HeaderPositionChange
 
-Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L28)
+Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L28)
 
 VTable `change_header_position` 事件参数中本模块用到的部分
 
@@ -12,7 +12,7 @@ VTable `change_header_position` 事件参数中本模块用到的部分
 readonly movingColumnOrRow?: "row" | "column";
 ```
 
-Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L40)
+Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L40)
 
 拖动的是行还是列
 
@@ -24,7 +24,7 @@ Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:40](https://g
 readonly source: object;
 ```
 
-Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L30)
+Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L30)
 
 拖动起点
 
@@ -48,7 +48,7 @@ readonly row: number;
 readonly target: object;
 ```
 
-Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L35)
+Defined in: [rx-model/dist/entity-table/vtable/table-row-move.d.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-row-move.d.ts#L35)
 
 放下后的位置
 

@@ -1,6 +1,6 @@
 # DevToolsPanelUploadRequest
 
-Defined in: [v2/panel-endpoint.ts:126](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L126)
+Defined in: [v2/panel-endpoint.ts:126](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L126)
 
 一次上传调用的入参。
 
@@ -12,7 +12,7 @@ Defined in: [v2/panel-endpoint.ts:126](https://github.com/aiao-io/rxdb/blob/167a
 readonly params: (transferId) => unknown;
 ```
 
-Defined in: [v2/panel-endpoint.ts:138](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L138)
+Defined in: [v2/panel-endpoint.ts:138](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L138)
 
 构造 `files.upload` 请求的 `params`。
 
@@ -43,6 +43,6 @@ transferId。让调用方自己拼，好过本模块往调用方的对象里塞�
 readonly source: DevToolsPanelUploadSource;
 ```
 
-Defined in: [v2/panel-endpoint.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L140)
+Defined in: [v2/panel-endpoint.ts:140](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L140)
 
 字节来源。

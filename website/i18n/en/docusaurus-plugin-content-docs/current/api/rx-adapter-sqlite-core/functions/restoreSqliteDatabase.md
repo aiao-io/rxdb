@@ -4,7 +4,7 @@
 function restoreSqliteDatabase(source, input, options): Promise<SqliteRestoreOutcome>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:726](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L726)
+Defined in: [rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts:726](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/restore-sqlite-database.ts#L726)
 
 把 [writeSqliteBackup](/api/rx-adapter-sqlite-core/functions/writeSqliteBackup.md) 产出的归档恢复进一个空的 SQLite 库。
 

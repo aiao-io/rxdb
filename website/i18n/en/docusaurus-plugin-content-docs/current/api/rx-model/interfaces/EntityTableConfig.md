@@ -1,6 +1,6 @@
 # EntityTableConfig
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L71)
+Defined in: [rx-model/src/entity-table/interfaces.ts:71](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L71)
 
 表格配置
 
@@ -12,6 +12,6 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:71](https://github.com/aiao
 tooltipDelay?: number;
 ```
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L73)
+Defined in: [rx-model/src/entity-table/interfaces.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L73)
 
 单元格错误 tooltip 延迟（毫秒），默认 800

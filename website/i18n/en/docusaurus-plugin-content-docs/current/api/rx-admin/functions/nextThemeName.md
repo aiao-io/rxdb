@@ -4,7 +4,7 @@
 function nextThemeName(current, themes): string;
 ```
 
-Defined in: [theme/themes.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/theme/themes.ts#L94)
+Defined in: [theme/themes.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/theme/themes.ts#L94)
 
 顶栏主题按钮的下一个状态：system → 浅色 → 深色 → system。
 

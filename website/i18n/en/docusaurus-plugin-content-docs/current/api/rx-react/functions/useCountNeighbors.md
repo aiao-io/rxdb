@@ -4,7 +4,7 @@
 function useCountNeighbors<T>(EntityType, options): RxDBResource<number>;
 ```
 
-Defined in: [rx-react/src/hooks.ts:297](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/hooks.ts#L297)
+Defined in: [rx-react/src/hooks.ts:297](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/hooks.ts#L297)
 
 统计图实体的邻居数量。
 

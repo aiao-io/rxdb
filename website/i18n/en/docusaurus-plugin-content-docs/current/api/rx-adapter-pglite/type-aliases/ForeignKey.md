@@ -4,7 +4,7 @@
 type ForeignKey = object;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L172)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:172](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L172)
 
 外键约束信息类型
 描述表之间的外键关系

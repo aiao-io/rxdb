@@ -1,6 +1,6 @@
 # RxDBPluginHistory
 
-Defined in: [rx-plugin-history/src/plugin.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/plugin.ts#L37)
+Defined in: [rx-plugin-history/src/plugin.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/plugin.ts#L37)
 
 历史 / 撤销重做 / 分支插件。
 
@@ -40,7 +40,7 @@ Defined in: [rx-plugin-history/src/plugin.ts:37](https://github.com/aiao-io/rxdb
 new RxDBPluginHistory(rxdb): RxDBPluginHistory;
 ```
 
-Defined in: [rx/dist/rx-plugin.d.ts:184](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-plugin.d.ts#L184)
+Defined in: [rx/dist/rx-plugin.d.ts:184](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-plugin.d.ts#L184)
 
 #### Parameters
 
@@ -64,7 +64,7 @@ Defined in: [rx/dist/rx-plugin.d.ts:184](https://github.com/aiao-io/rxdb/blob/16
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [rx-plugin-history/src/plugin.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/plugin.ts#L38)
+Defined in: [rx-plugin-history/src/plugin.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/plugin.ts#L38)
 
 声明本插件已迁移到作用域拆卸。
 
@@ -89,7 +89,7 @@ Defined in: [rx-plugin-history/src/plugin.ts:38](https://github.com/aiao-io/rxdb
 name: Uncapitalize<string> = 'history';
 ```
 
-Defined in: [rx-plugin-history/src/plugin.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/plugin.ts#L39)
+Defined in: [rx-plugin-history/src/plugin.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/plugin.ts#L39)
 
 插件名，用于日志与宿主侧的错误归因
 
@@ -105,7 +105,7 @@ Defined in: [rx-plugin-history/src/plugin.ts:39](https://github.com/aiao-io/rxdb
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-plugin.d.ts#L183)
+Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-plugin.d.ts#L183)
 
 #### Inherited from
 
@@ -119,7 +119,7 @@ Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rxdb/blob/16
 install(scope): void;
 ```
 
-Defined in: [rx-plugin-history/src/plugin.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/plugin.ts#L41)
+Defined in: [rx-plugin-history/src/plugin.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/plugin.ts#L41)
 
 安装插件。
 

@@ -4,7 +4,7 @@
 function compileCheckRuleGroup(metadata, group, subject): string;
 ```
 
-Defined in: [rx/src/entity/check-constraint.ts:418](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L418)
+Defined in: [rx/src/entity/check-constraint.ts:418](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L418)
 
 把单行规则组编译成带括号的 SQL 表达式（只拼字面量）。
 

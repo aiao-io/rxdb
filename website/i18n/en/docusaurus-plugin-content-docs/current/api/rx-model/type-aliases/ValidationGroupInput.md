@@ -4,7 +4,7 @@
 type ValidationGroupInput = object;
 ```
 
-Defined in: [rx-model/src/query-builder/services/validation.service.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/validation.service.ts#L26)
+Defined in: [rx-model/src/query-builder/services/validation.service.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/services/validation.service.ts#L26)
 
 校验规则组输入（宽松递归结构）
 

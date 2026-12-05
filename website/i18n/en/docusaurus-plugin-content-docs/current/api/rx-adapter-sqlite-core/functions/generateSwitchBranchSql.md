@@ -4,7 +4,7 @@
 function generateSwitchBranchSql(adapter, branchId): string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/switch\_branch.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/switch_branch.ts#L108)
+Defined in: [rx-adapter-sqlite-core/src/version/switch\_branch.ts:108](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/switch_branch.ts#L108)
 
 生成切换分支的 SQL 语句（[generateSwitchBranchStatements](/api/rx-adapter-sqlite-core/functions/generateSwitchBranchStatements.md) 拼成的一整段）。
 

@@ -1,6 +1,6 @@
 # CreateContext
 
-Defined in: [rx-adapter-http/src/http.interface.ts:151](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L151)
+Defined in: [rx-adapter-http/src/http.interface.ts:151](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L151)
 
 `create` 写入口的上下文。
 
@@ -17,7 +17,7 @@ Defined in: [rx-adapter-http/src/http.interface.ts:151](https://github.com/aiao-
 data: unknown;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:153](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L153)
+Defined in: [rx-adapter-http/src/http.interface.ts:153](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L153)
 
 ---
 
@@ -27,4 +27,4 @@ Defined in: [rx-adapter-http/src/http.interface.ts:153](https://github.com/aiao-
 entityName: string;
 ```
 
-Defined in: [rx-adapter-http/src/http.interface.ts:152](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L152)
+Defined in: [rx-adapter-http/src/http.interface.ts:152](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/http.interface.ts#L152)

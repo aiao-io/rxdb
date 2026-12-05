@@ -4,7 +4,7 @@ sidebar_label: 'QueryConverter⟨T⟩'
 
 # QueryConverter`<T>`
 
-Defined in: [rx-model/dist/query-builder/services/query-converter.service.d.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-converter.service.d.ts#L17)
+Defined in: [rx-model/dist/query-builder/services/query-converter.service.d.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-converter.service.d.ts#L17)
 
 Query 转换服务
 负责 QueryBuilder 状态与 RxDB Query 之间的双向转换
@@ -23,7 +23,7 @@ Query 转换服务
 new QueryConverter<T>(options?): QueryConverter<T>;
 ```
 
-Defined in: [rx-model/dist/query-builder/services/query-converter.service.d.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-converter.service.d.ts#L22)
+Defined in: [rx-model/dist/query-builder/services/query-converter.service.d.ts:22](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-converter.service.d.ts#L22)
 
 #### Parameters
 
@@ -43,7 +43,7 @@ Defined in: [rx-model/dist/query-builder/services/query-converter.service.d.ts:2
 fromRxDBQuery(query): QueryBuilderState<T>;
 ```
 
-Defined in: [rx-model/dist/query-builder/services/query-converter.service.d.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-converter.service.d.ts#L49)
+Defined in: [rx-model/dist/query-builder/services/query-converter.service.d.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-converter.service.d.ts#L49)
 
 将 RxDB Query 转换为 QueryBuilder 状态
 
@@ -74,7 +74,7 @@ const state = converter.fromRxDBQuery(rxdbQuery);
 toRxDBQuery(state): RuleGroup<T>;
 ```
 
-Defined in: [rx-model/dist/query-builder/services/query-converter.service.d.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-converter.service.d.ts#L36)
+Defined in: [rx-model/dist/query-builder/services/query-converter.service.d.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/query-converter.service.d.ts#L36)
 
 将 QueryBuilder 状态转换为 RxDB Query
 

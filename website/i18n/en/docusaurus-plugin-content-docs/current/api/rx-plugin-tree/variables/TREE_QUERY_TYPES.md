@@ -4,7 +4,7 @@
 const TREE_QUERY_TYPES: ReadonlySet<string>;
 ```
 
-Defined in: [rx-plugin-tree/src/constants.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/constants.ts#L37)
+Defined in: [rx-plugin-tree/src/constants.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/constants.ts#L37)
 
 树查询任务类型集合
 

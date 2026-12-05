@@ -4,7 +4,7 @@
 function transformEntityValueToSql(metadata, entity, opts?): Promise<Record<string, unknown>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.utils.ts:437](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L437)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:437](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L437)
 
 将实体值转换为 SQL 兼容格式
 

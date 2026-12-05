@@ -4,7 +4,7 @@
 function readCommitChangeSetPage(executor, codec, commitId): Promise<CommitChangeSetPage>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-changes.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-changes.ts#L37)
+Defined in: [rx-plugin-working-tree/src/commit/commit-changes.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-changes.ts#L37)
 
 读一个 commit 的全部变更单元。
 

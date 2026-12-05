@@ -4,7 +4,7 @@
 const rxDBPluginSync: Plugin<RxDBPluginSyncOptions>;
 ```
 
-Defined in: [rx-plugin-sync/src/plugin.ts:191](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/plugin.ts#L191)
+Defined in: [rx-plugin-sync/src/plugin.ts:191](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/plugin.ts#L191)
 
 同步插件工厂。
 

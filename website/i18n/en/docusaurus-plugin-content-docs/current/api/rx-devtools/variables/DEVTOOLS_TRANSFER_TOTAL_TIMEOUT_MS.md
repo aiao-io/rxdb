@@ -4,7 +4,7 @@
 const DEVTOOLS_TRANSFER_TOTAL_TIMEOUT_MS: 600000;
 ```
 
-Defined in: [v2/constants.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/constants.ts#L78)
+Defined in: [v2/constants.ts:78](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/constants.ts#L78)
 
 transfer 的总时长上限，单位毫秒；从 START 通过 guard 起算。
 

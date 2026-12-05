@@ -1,6 +1,6 @@
 # GlobalOverlayEditor
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L64)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L64)
 
 全局浮层列表编辑器抽象基类
 
@@ -39,7 +39,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:64](h
 new GlobalOverlayEditor(): GlobalOverlayEditor;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L79)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:79](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L79)
 
 构造浮层编辑器基类（子类在 onStart 中构建面板）
 
@@ -55,7 +55,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:79](h
 protected container: HTMLElement | null;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L67)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:67](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L67)
 
 ---
 
@@ -65,7 +65,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:67](h
 protected editCol: number;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L71)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:71](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L71)
 
 ---
 
@@ -75,7 +75,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:71](h
 abstract readonly editorType: string;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L77)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:77](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L77)
 
 VTable 编辑器类型标识（注册到 VTable 的编辑器名，子类赋值）
 
@@ -87,7 +87,7 @@ VTable 编辑器类型标识（注册到 VTable 的编辑器名，子类赋值�
 protected editRow: number;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L72)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:72](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L72)
 
 ---
 
@@ -97,7 +97,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:72](h
 protected readonly messages: ModelEditorI18n;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L66)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L66)
 
 ---
 
@@ -111,7 +111,7 @@ protected table:
   | null;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L68)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L68)
 
 ## Accessors
 
@@ -123,7 +123,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:68](h
 get protected focusedIndex(): number;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L75)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L75)
 
 ##### Returns
 
@@ -139,7 +139,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:75](h
 get abstract protected initialFocusIndex(): number;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L73)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L73)
 
 ##### Returns
 
@@ -155,7 +155,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:73](h
 get abstract protected itemCount(): number;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L74)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:74](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L74)
 
 ##### Returns
 
@@ -169,7 +169,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:74](h
 adjustPosition(rect): void;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L89)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:89](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L89)
 
 根据新的单元格矩形重新定位浮层面板
 
@@ -195,7 +195,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:89](h
 abstract protected buildRows(panel): void;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L90)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L90)
 
 #### Parameters
 
@@ -215,7 +215,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:90](h
 protected close(): void;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L96)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:96](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L96)
 
 #### Returns
 
@@ -229,7 +229,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:96](h
 abstract getValue(): string;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L85)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:85](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L85)
 
 返回编辑结果值
 
@@ -249,7 +249,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:85](h
 isEditorElement(target): boolean;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L87)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L87)
 
 判断目标元素是否属于浮层面板
 
@@ -275,7 +275,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:87](h
 protected onDeleteKey(): void;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L95)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L95)
 
 #### Returns
 
@@ -289,7 +289,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:95](h
 onEnd(): void;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L83)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:83](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L83)
 
 关闭浮层：移除面板并注销全局鼠标/键盘监听
 
@@ -309,7 +309,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:83](h
 abstract protected onFocusChange(idx, prev): void;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L92)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L92)
 
 #### Parameters
 
@@ -330,7 +330,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:92](h
 abstract protected onRowClick(idx): void;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L91)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:91](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L91)
 
 #### Parameters
 
@@ -350,7 +350,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:91](h
 onStart(ctx): void;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L81)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:81](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L81)
 
 打开浮层：渲染行、定位面板并注册全局鼠标/键盘监听
 
@@ -376,7 +376,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:81](h
 protected refocusTable(): void;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L97)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:97](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L97)
 
 #### Returns
 
@@ -390,7 +390,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:97](h
 protected rowAt(idx): HTMLElement | null;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L93)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:93](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L93)
 
 #### Parameters
 
@@ -410,7 +410,7 @@ Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:93](h
 protected setFocused(idx): void;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L94)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L94)
 
 #### Parameters
 

@@ -8,7 +8,7 @@ sidebar_label: 'Rule⟨T, K, VT⟩'
 type Rule<T, K, VT> = DistributedRule<T, K, VT> | GenericRule<T, K, VT> | DynamicRuleForKey<K>;
 ```
 
-Defined in: [rx/dist/repository/query.interface.d.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/query.interface.d.ts#L76)
+Defined in: [rx/dist/repository/query.interface.d.ts:76](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/query.interface.d.ts#L76)
 
 查询规则
 

@@ -4,7 +4,7 @@
 function useGraphNeighbors<T>(EntityType, options): RxDBResource<GraphQueryResult<NeighborResult<T, EdgeInfo>>>;
 ```
 
-Defined in: [rx-angular/src/hooks.ts:259](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/hooks.ts#L259)
+Defined in: [rx-angular/src/hooks.ts:259](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/hooks.ts#L259)
 
 查找图结构中的邻接实体
 

@@ -4,7 +4,7 @@
 function assertMutationsTableSet<T>(rxdb, options): void;
 ```
 
-Defined in: [rx/src/entity/worktree-table-set-guard.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/worktree-table-set-guard.ts#L49)
+Defined in: [rx/src/entity/worktree-table-set-guard.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/worktree-table-set-guard.ts#L49)
 
 在批量写实际执行时核对实体所属表集；必须与写入共用事务边界。
 

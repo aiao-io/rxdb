@@ -1,6 +1,6 @@
 # PGliteRestoreResult
 
-Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L76)
+Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:76](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L76)
 
 PGlite 恢复结果。
 
@@ -16,7 +16,7 @@ PGlite 恢复结果。
 readonly bytes: number;
 ```
 
-Defined in: [rx/dist/backup/backup.interface.d.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/backup/backup.interface.d.ts#L94)
+Defined in: [rx/dist/backup/backup.interface.d.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/backup/backup.interface.d.ts#L94)
 
 文件数据总字节数。
 
@@ -32,7 +32,7 @@ Defined in: [rx/dist/backup/backup.interface.d.ts:94](https://github.com/aiao-io
 readonly database?: PGliteRestoredDatabase;
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L81)
+Defined in: [rx-adapter-pglite/src/backup/restore-pglite-database.ts:81](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/restore-pglite-database.ts#L81)
 
 内存目标恢复出来的数据库，交给 [PGliteClientOptions.restoredDatabase](/api/rx-adapter-pglite/interfaces/PGliteClientOptions.md#restoreddatabase) 领取；
 IndexedDB 目标的数据已在存储里，此项为空。
@@ -45,7 +45,7 @@ IndexedDB 目标的数据已在存储里，此项为空。
 readonly entries: number;
 ```
 
-Defined in: [rx/dist/backup/backup.interface.d.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/backup/backup.interface.d.ts#L92)
+Defined in: [rx/dist/backup/backup.interface.d.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/backup/backup.interface.d.ts#L92)
 
 条目数（文件 + 目录）。
 
@@ -61,7 +61,7 @@ Defined in: [rx/dist/backup/backup.interface.d.ts:92](https://github.com/aiao-io
 readonly manifest: RxDBBackupManifest;
 ```
 
-Defined in: [rx/dist/backup/backup.interface.d.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/backup/backup.interface.d.ts#L113)
+Defined in: [rx/dist/backup/backup.interface.d.ts:113](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/backup/backup.interface.d.ts#L113)
 
 #### Inherited from
 
@@ -75,7 +75,7 @@ Defined in: [rx/dist/backup/backup.interface.d.ts:113](https://github.com/aiao-i
 readonly scope: RxDBBackupScope;
 ```
 
-Defined in: [rx/dist/backup/backup.interface.d.ts:114](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/backup/backup.interface.d.ts#L114)
+Defined in: [rx/dist/backup/backup.interface.d.ts:114](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/backup/backup.interface.d.ts#L114)
 
 #### Inherited from
 
@@ -89,7 +89,7 @@ Defined in: [rx/dist/backup/backup.interface.d.ts:114](https://github.com/aiao-i
 readonly sha256: string;
 ```
 
-Defined in: [rx/dist/backup/backup.interface.d.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/backup/backup.interface.d.ts#L96)
+Defined in: [rx/dist/backup/backup.interface.d.ts:96](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/backup/backup.interface.d.ts#L96)
 
 结束标记之前全部归档字节的 SHA-256。
 

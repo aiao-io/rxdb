@@ -4,7 +4,7 @@
 function execute_switch_actions(adapter, switchAction, disableTriggers?, localChanges?): Promise<void>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/execute\_switch\_actions.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/execute_switch_actions.ts#L83)
+Defined in: [rx-adapter-sqlite-core/src/version/execute\_switch\_actions.ts:83](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/execute_switch_actions.ts#L83)
 
 执行 SwitchVersionSqlResult 中的 SQL 操作并发送事件
 

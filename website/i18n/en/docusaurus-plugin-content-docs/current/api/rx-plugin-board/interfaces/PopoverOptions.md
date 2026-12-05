@@ -1,6 +1,6 @@
 # PopoverOptions
 
-Defined in: [rx-plugin-board/src/popover.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/popover.ts#L17)
+Defined in: [rx-plugin-board/src/popover.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/popover.ts#L17)
 
 定位选项：`end` 与触发器右边对齐（默认），`start` 左边对齐。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-board/src/popover.ts:17](https://github.com/aiao-io/rxdb/
 readonly align?: "end" | "start";
 ```
 
-Defined in: [rx-plugin-board/src/popover.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/popover.ts#L18)
+Defined in: [rx-plugin-board/src/popover.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/popover.ts#L18)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-plugin-board/src/popover.ts:18](https://github.com/aiao-io/rxdb/
 readonly gap?: number;
 ```
 
-Defined in: [rx-plugin-board/src/popover.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/popover.ts#L20)
+Defined in: [rx-plugin-board/src/popover.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/popover.ts#L20)
 
 与触发器的间距，默认 4px。
 
@@ -34,6 +34,6 @@ Defined in: [rx-plugin-board/src/popover.ts:20](https://github.com/aiao-io/rxdb/
 readonly margin?: number;
 ```
 
-Defined in: [rx-plugin-board/src/popover.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/popover.ts#L22)
+Defined in: [rx-plugin-board/src/popover.ts:22](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/popover.ts#L22)
 
 与视口边缘的最小距离，默认 8px。

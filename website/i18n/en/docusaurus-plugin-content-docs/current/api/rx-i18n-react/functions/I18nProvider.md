@@ -4,7 +4,7 @@
 function I18nProvider(props): ReactElement;
 ```
 
-Defined in: [rx-i18n-react/src/use-i18n.tsx:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n-react/src/use-i18n.tsx#L31)
+Defined in: [rx-i18n-react/src/use-i18n.tsx:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-i18n-react/src/use-i18n.tsx#L31)
 
 为子组件提供运行时，销毁责任归调用方。
 

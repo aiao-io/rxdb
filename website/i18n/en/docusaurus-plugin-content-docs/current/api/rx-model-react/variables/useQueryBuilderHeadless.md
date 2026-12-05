@@ -4,7 +4,7 @@
 const useQueryBuilderHeadless: <T>(options) => UseQueryBuilderResult<T> = useQueryBuilder;
 ```
 
-Defined in: [rx-model-react/src/headless.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L60)
+Defined in: [rx-model-react/src/headless.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L60)
 
 useQueryBuilderHeadless 的等价命名别名。
 

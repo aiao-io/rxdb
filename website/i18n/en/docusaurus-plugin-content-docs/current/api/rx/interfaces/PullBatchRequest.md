@@ -1,6 +1,6 @@
 # PullBatchRequest
 
-Defined in: [rx/src/rx-adapter.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L37)
+Defined in: [rx/src/rx-adapter.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L37)
 
 一次批量拉取里针对**单个实体**的水位线请求
 
@@ -20,7 +20,7 @@ Defined in: [rx/src/rx-adapter.ts:37](https://github.com/aiao-io/rxdb/blob/167a8
 entity: string;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L39)
+Defined in: [rx/src/rx-adapter.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L39)
 
 ---
 
@@ -30,7 +30,7 @@ Defined in: [rx/src/rx-adapter.ts:39](https://github.com/aiao-io/rxdb/blob/167a8
 namespace?: string;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L38)
+Defined in: [rx/src/rx-adapter.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L38)
 
 ---
 
@@ -40,4 +40,4 @@ Defined in: [rx/src/rx-adapter.ts:38](https://github.com/aiao-io/rxdb/blob/167a8
 sinceId: number;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L40)
+Defined in: [rx/src/rx-adapter.ts:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L40)

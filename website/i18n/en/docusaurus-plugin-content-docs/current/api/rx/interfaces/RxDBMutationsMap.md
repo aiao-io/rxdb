@@ -4,7 +4,7 @@ sidebar_label: 'RxDBMutationsMap⟨T⟩'
 
 # RxDBMutationsMap`<T>`
 
-Defined in: [rx/src/rx-adapter.ts:150](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L150)
+Defined in: [rx/src/rx-adapter.ts:150](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L150)
 
 一次事务内要落库的全部变更，按「建 / 删 / 改」分好组
 
@@ -30,7 +30,7 @@ Defined in: [rx/src/rx-adapter.ts:150](https://github.com/aiao-io/rxdb/blob/167a
 create: Map<T, Set<InstanceType<T>>>;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:151](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L151)
+Defined in: [rx/src/rx-adapter.ts:151](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L151)
 
 ---
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/rx-adapter.ts:151](https://github.com/aiao-io/rxdb/blob/167a
 remove: Map<T, Set<InstanceType<T>>>;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:152](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L152)
+Defined in: [rx/src/rx-adapter.ts:152](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L152)
 
 ---
 
@@ -50,4 +50,4 @@ Defined in: [rx/src/rx-adapter.ts:152](https://github.com/aiao-io/rxdb/blob/167a
 update: Map<T, Set<InstanceType<T>>>;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:153](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L153)
+Defined in: [rx/src/rx-adapter.ts:153](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L153)

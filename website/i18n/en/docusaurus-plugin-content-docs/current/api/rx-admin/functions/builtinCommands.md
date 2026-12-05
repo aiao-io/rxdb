@@ -4,7 +4,7 @@
 function builtinCommands<T>(shell): ShellCommand[];
 ```
 
-Defined in: [shell/builtins.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/builtins.ts#L34)
+Defined in: [shell/builtins.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/builtins.ts#L34)
 
 外壳内置的命令面板命令。
 

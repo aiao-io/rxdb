@@ -4,7 +4,7 @@
 const rxDBPluginWorkingTree: Plugin<RxDBPluginWorkingTreeOptions>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/plugin.ts:368](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/plugin.ts#L368)
+Defined in: [rx-plugin-working-tree/src/plugin.ts:368](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/plugin.ts#L368)
 
 RxDB 工作树插件工厂。
 

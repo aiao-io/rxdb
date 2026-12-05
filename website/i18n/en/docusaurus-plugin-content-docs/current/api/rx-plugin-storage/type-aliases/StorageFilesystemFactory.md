@@ -4,7 +4,7 @@
 type StorageFilesystemFactory = (rootDir, context) => StorageFilesystem;
 ```
 
-Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L172)
+Defined in: [rx-plugin-storage/src/filesystem/storage-filesystem.ts:172](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/filesystem/storage-filesystem.ts#L172)
 
 按存储根目录创建后端实例的工厂。
 

@@ -4,7 +4,7 @@ sidebar_label: 'FindNeighborsQuery⟨T⟩'
 
 # FindNeighborsQuery`<T>`
 
-Defined in: [rx-plugin-graph/src/graph-query.interface.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-query.interface.ts#L8)
+Defined in: [rx-plugin-graph/src/graph-query.interface.ts:8](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-query.interface.ts#L8)
 
 FindNeighbors 查询任务
 查找指定节点的邻居节点
@@ -23,7 +23,7 @@ FindNeighbors 查询任务
 options: FindNeighborsOptions<T>;
 ```
 
-Defined in: [rx-plugin-graph/src/graph-query.interface.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-query.interface.ts#L10)
+Defined in: [rx-plugin-graph/src/graph-query.interface.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-query.interface.ts#L10)
 
 ---
 
@@ -33,4 +33,4 @@ Defined in: [rx-plugin-graph/src/graph-query.interface.ts:10](https://github.com
 type: 'findNeighbors';
 ```
 
-Defined in: [rx-plugin-graph/src/graph-query.interface.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-query.interface.ts#L9)
+Defined in: [rx-plugin-graph/src/graph-query.interface.ts:9](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-query.interface.ts#L9)

@@ -1,6 +1,6 @@
 # UrlFormat
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L50)
+Defined in: [rx/src/entity/cascade-options.interface.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L50)
 
 URL。
 
@@ -16,7 +16,7 @@ URL。
 kind: 'url';
 ```
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L51)
+Defined in: [rx/src/entity/cascade-options.interface.ts:51](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L51)
 
 ---
 
@@ -26,4 +26,4 @@ Defined in: [rx/src/entity/cascade-options.interface.ts:51](https://github.com/a
 schemes?: readonly string[];
 ```
 
-Defined in: [rx/src/entity/cascade-options.interface.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L52)
+Defined in: [rx/src/entity/cascade-options.interface.ts:52](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/cascade-options.interface.ts#L52)

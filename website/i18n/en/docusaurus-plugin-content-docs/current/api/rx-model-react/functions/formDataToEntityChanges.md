@@ -4,7 +4,7 @@
 function formDataToEntityChanges(original, formData, fields): Record<string, unknown>;
 ```
 
-Defined in: [rx-model/dist/entity-form/form-data.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/form-data.d.ts#L19)
+Defined in: [rx-model/dist/entity-form/form-data.d.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/form-data.d.ts#L19)
 
 计算表单数据相对原实体对象的变更集
 

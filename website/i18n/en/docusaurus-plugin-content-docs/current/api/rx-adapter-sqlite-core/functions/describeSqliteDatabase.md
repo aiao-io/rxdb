@@ -4,7 +4,7 @@
 function describeSqliteDatabase(executor): Promise<SqliteBlankDatabase>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-blank-database.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-blank-database.ts#L87)
+Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-blank-database.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-blank-database.ts#L87)
 
 描述一个库的结构与全部行，供恢复判断目标是否「恰好等于新建空库」。
 

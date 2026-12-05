@@ -4,7 +4,7 @@
 function validateField(field, value, i18n?): FieldValidationError | null;
 ```
 
-Defined in: [rx-model/dist/entity-form/form-validation.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/form-validation.d.ts#L10)
+Defined in: [rx-model/dist/entity-form/form-validation.d.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/form-validation.d.ts#L10)
 
 校验单个表单字段值
 

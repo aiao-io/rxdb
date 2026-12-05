@@ -4,7 +4,7 @@
 const DESKTOP_HOST_TRANSPORT_KEY: '__aiaoRxdbDesktopHost__' = '__aiaoRxdbDesktopHost__';
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L70)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:70](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L70)
 
 preload 把传输层挂到 renderer 全局时使用的键。
 

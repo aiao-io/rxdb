@@ -4,7 +4,7 @@
 function buildAAD(parts): Uint8Array;
 ```
 
-Defined in: [rx-adapter-encrypted/src/envelope.ts:190](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/envelope.ts#L190)
+Defined in: [rx-adapter-encrypted/src/envelope.ts:190](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/envelope.ts#L190)
 
 v2 确定性 AAD 构造器。
 

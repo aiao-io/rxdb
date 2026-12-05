@@ -1,6 +1,6 @@
 # EventBuffer
 
-Defined in: [buffer.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L12)
+Defined in: [buffer.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L12)
 
 事件缓冲区
 在 DevTools 断开连接时缓存事件，重连后 flush
@@ -15,7 +15,7 @@ FIFO 策略：当缓冲区满时，移除最旧的事件
 new EventBuffer(maxSize?): EventBuffer;
 ```
 
-Defined in: [buffer.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L36)
+Defined in: [buffer.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L36)
 
 #### Parameters
 
@@ -37,7 +37,7 @@ Defined in: [buffer.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 get isEmpty(): boolean;
 ```
 
-Defined in: [buffer.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L27)
+Defined in: [buffer.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L27)
 
 缓冲区是否为空
 
@@ -55,7 +55,7 @@ Defined in: [buffer.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 get isFull(): boolean;
 ```
 
-Defined in: [buffer.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L32)
+Defined in: [buffer.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L32)
 
 缓冲区是否已满
 
@@ -73,7 +73,7 @@ Defined in: [buffer.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 get length(): number;
 ```
 
-Defined in: [buffer.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L17)
+Defined in: [buffer.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L17)
 
 当前缓冲区大小
 
@@ -91,7 +91,7 @@ Defined in: [buffer.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 get maxSize(): number;
 ```
 
-Defined in: [buffer.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L22)
+Defined in: [buffer.ts:22](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L22)
 
 最大缓冲区大小
 
@@ -107,7 +107,7 @@ Defined in: [buffer.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 clear(): void;
 ```
 
-Defined in: [buffer.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L59)
+Defined in: [buffer.ts:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L59)
 
 清空缓冲区
 
@@ -123,7 +123,7 @@ Defined in: [buffer.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 flush(): SerializedEvent[];
 ```
 
-Defined in: [buffer.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L52)
+Defined in: [buffer.ts:52](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L52)
 
 清空并返回所有缓冲的事件
 
@@ -139,7 +139,7 @@ Defined in: [buffer.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 push(event): void;
 ```
 
-Defined in: [buffer.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L44)
+Defined in: [buffer.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/buffer.ts#L44)
 
 添加事件到缓冲区
 

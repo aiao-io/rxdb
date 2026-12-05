@@ -4,7 +4,7 @@
 function deriveCreateCapability(metadata, draft, context?): CreateCapability;
 ```
 
-Defined in: [rx-model/src/entity-capabilities.ts:192](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L192)
+Defined in: [rx-model/src/entity-capabilities.ts:192](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-capabilities.ts#L192)
 
 一条待建的行能不能新建（US-029）
 

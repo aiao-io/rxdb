@@ -28,9 +28,9 @@ await rxdb.disconnect('pglite');
 
 Choose `store: 'idb'` for persistent browser storage. Register your entity classes in `entities` before connecting. Inside a transaction, use the callback executor’s `getRepository(Entity)` for all reads and writes that belong to that transaction.
 
-`backup()` streams a database archive. Restore with `restorePGliteDatabase()` into an empty, disconnected target. For a memory target, give the returned `database` handle to the same instance through the adapter’s `restoredDatabase` option before connecting. Back up external files separately. [Adapter guide](https://rxdb.aiao.io/en/docs/adapters) · [Runnable transaction example](../_media/main.ts)
+`backup()` streams a database archive. Restore with `restorePGliteDatabase()` into an empty, disconnected target. For a memory target, give the returned `database` handle to the same instance through the adapter’s `restoredDatabase` option before connecting. Back up external files separately. [Adapter guide](https://rx.aiao.io/en/docs/adapters) · [Runnable transaction example](../_media/main.ts)
 
-[简体中文](https://github.com/aiao-io/rxdb/blob/main/packages/rx-adapter-pglite/README.zh-CN.md)
+[简体中文](https://github.com/aiao-io/rx/blob/main/packages/rx-adapter-pglite/README.zh-CN.md)
 
 `@aiao/rx-adapter-pglite` — RxDB 适配器（PGlite / WebAssembly PostgreSQL 后端）。
 

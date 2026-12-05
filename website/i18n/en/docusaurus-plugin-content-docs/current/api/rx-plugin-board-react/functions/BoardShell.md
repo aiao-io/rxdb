@@ -4,7 +4,7 @@
 function BoardShell(__namedParameters): ReactNode;
 ```
 
-Defined in: [rx-plugin-board-react/src/board-shell.tsx:196](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-react/src/board-shell.tsx#L196)
+Defined in: [rx-plugin-board-react/src/board-shell.tsx:196](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-react/src/board-shell.tsx#L196)
 
 看板外壳（US-537 / US-539 AC#4 / #5）：启动选择（新建空看板 / 装载演示数据 / 从备份恢复）、
 准备中与恢复中、工具栏（重置为演示数据 / 从备份恢复）与应用内确认，看板阶段嵌入 [BoardView](/api/rx-plugin-board-react/functions/BoardView.md)。

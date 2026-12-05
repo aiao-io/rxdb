@@ -4,7 +4,7 @@
 const SYSTEM_ENTITY_PERMISSIONS: object;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L33)
+Defined in: [rx/src/entity/entity-permissions.ts:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L33)
 
 系统表的权限声明：三操作都只许系统写
 

@@ -4,7 +4,7 @@
 function write_new_branch(rxdb, executor, input): Promise<RxDBBranch>;
 ```
 
-Defined in: [rx-plugin-history/src/create-branch.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/create-branch.ts#L44)
+Defined in: [rx-plugin-history/src/create-branch.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/create-branch.ts#L44)
 
 **`Internal`**
 

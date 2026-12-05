@@ -4,7 +4,7 @@
 function isRedactedErrorMessage(value): value is string;
 ```
 
-Defined in: [v2/errors.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/errors.ts#L132)
+Defined in: [v2/errors.ts:132](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/errors.ts#L132)
 
 判断值是否为符合脱敏要求的错误说明。
 

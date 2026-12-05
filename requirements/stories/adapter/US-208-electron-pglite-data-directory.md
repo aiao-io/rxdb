@@ -112,7 +112,7 @@ AC#4 的落地过程中查出并修掉了一个**产品缺陷**：`transaction_p
 才能被 Node fs backend 打开，这类问题只会在真实产物里暴露。
 
 **dispatch 已经跑过了，而且它确实抓到了缺陷。** 2026-08-31 的 PR
-[aiao-io/rxdb#48](https://github.com/aiao-io/rxdb/pull/48) 真实触发了 `release-desktop.yml`
+[aiao-io/rx#48](https://github.com/aiao-io/rx/pull/48) 真实触发了 `release-desktop.yml`
 的三 OS 矩阵：macOS / Linux 通过，**Windows 红在 `Cannot find module '@electric-sql/pglite'`**。
 
 根因不在 asar 解包那一层，而在更前面的**依赖收集**：electron-builder 26 只走
@@ -125,7 +125,7 @@ external 依赖改声明进 `dependencies`，并补两条单测把
 与 esbuild 的 `external` 上（`src-electron/desktop-sqlite-bridge.spec.ts`），三者任一处漂移即红。
 
 **那次修完之后本条曾保持 ⬜**：AC#10 要的是「通过」，不是「修过」。**2026-09-01 补上了这一跑**——
-`Release Desktop` [run 33476341615](https://github.com/aiao-io/rxdb/actions/runs/33476341615)
+`Release Desktop` [run 33476341615](https://github.com/aiao-io/rx/actions/runs/33476341615)
 （`workflow_dispatch` on `main` @ `9d1735a`）**8/8 job 全 `success`、零 `skipped`**，
 `electron-smoke` 三 OS 矩阵全绿，其中 `windows-latest` 由红转绿，直接证实了上述依赖收集修复。
 本条关闭，十一条 AC 全关。修复留下的长期不变量已转

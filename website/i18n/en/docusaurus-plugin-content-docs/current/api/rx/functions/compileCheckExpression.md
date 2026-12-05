@@ -4,7 +4,7 @@
 function compileCheckExpression(metadata, check): string;
 ```
 
-Defined in: [rx/src/entity/check-constraint.ts:442](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L442)
+Defined in: [rx/src/entity/check-constraint.ts:442](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L442)
 
 编译实体级 CHECK 为规范化 SQL 表达式（不含 `CHECK (...)` 包装）。
 

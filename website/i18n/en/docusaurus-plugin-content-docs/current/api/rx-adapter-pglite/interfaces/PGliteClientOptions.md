@@ -1,6 +1,6 @@
 # PGliteClientOptions
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L53)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:53](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L53)
 
 PGlite 客户端配置选项
 扩展自 PGlite 原生配置
@@ -17,7 +17,7 @@ PGlite 客户端配置选项
 database?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:501](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L501)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:501](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L501)
 
 #### Inherited from
 
@@ -31,7 +31,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 dataDir?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:499](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L499)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:499](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L499)
 
 #### Inherited from
 
@@ -45,7 +45,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 debug?: DebugLevel;
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:503](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L503)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:503](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L503)
 
 #### Inherited from
 
@@ -59,7 +59,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 extensions?: Extensions;
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:505](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L505)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:505](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L505)
 
 #### Inherited from
 
@@ -73,7 +73,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 fs?: Filesystem;
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:502](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L502)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:502](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L502)
 
 #### Inherited from
 
@@ -87,7 +87,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 fsBundle?: File | Blob;
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:511](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L511)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:511](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L511)
 
 #### Inherited from
 
@@ -101,7 +101,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 icuDataDir?: File | Blob;
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:507](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L507)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:507](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L507)
 
 #### Inherited from
 
@@ -115,7 +115,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 initDbStartParams?: string[];
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:515](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L515)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:515](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L515)
 
 #### Inherited from
 
@@ -129,7 +129,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 initdbWasmModule?: Module;
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:510](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L510)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:510](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L510)
 
 #### Inherited from
 
@@ -143,7 +143,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 initialMemory?: number;
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:508](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L508)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:508](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L508)
 
 #### Inherited from
 
@@ -157,7 +157,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 loadDataDir?: File | Blob;
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:506](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L506)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:506](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L506)
 
 #### Inherited from
 
@@ -171,7 +171,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 noInitDb?: boolean;
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:498](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L498)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:498](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L498)
 
 #### Inherited from
 
@@ -185,7 +185,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 onStderr?: (text) => boolean;
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:518](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L518)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:518](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L518)
 
 #### Parameters
 
@@ -209,7 +209,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 onStdout?: (text) => boolean;
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:517](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L517)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:517](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L517)
 
 #### Parameters
 
@@ -233,7 +233,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 parsers?: ParserOptions;
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:512](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L512)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:512](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L512)
 
 #### Inherited from
 
@@ -247,7 +247,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 pgliteWasmModule?: Module;
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:509](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L509)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:509](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L509)
 
 #### Inherited from
 
@@ -261,7 +261,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 postgresqlconf?: string | string[];
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:516](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L516)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:516](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L516)
 
 #### Inherited from
 
@@ -275,7 +275,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 relaxedDurability?: boolean;
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:504](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L504)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:504](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L504)
 
 #### Inherited from
 
@@ -289,7 +289,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 restoredDatabase?: PGliteRestoredDatabase;
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L68)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L68)
 
 领取 [restorePGliteDatabase](/api/rx-adapter-pglite/functions/restorePGliteDatabase.md) 恢复到内存目标得到的数据库，代替新建空库。
 
@@ -305,7 +305,7 @@ Defined in: [rx-adapter-pglite/src/pglite.interface.ts:68](https://github.com/ai
 serializers?: SerializerOptions;
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:513](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L513)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:513](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L513)
 
 #### Inherited from
 
@@ -319,7 +319,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 startParams?: string[];
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:514](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L514)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:514](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L514)
 
 #### Inherited from
 
@@ -333,7 +333,7 @@ Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@elec
 store?: "memory" | "idb";
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.interface.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L60)
+Defined in: [rx-adapter-pglite/src/pglite.interface.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.interface.ts#L60)
 
 存储类型
 
@@ -349,7 +349,7 @@ Defined in: [rx-adapter-pglite/src/pglite.interface.ts:60](https://github.com/ai
 username?: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:500](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L500)
+Defined in: [node\_modules/.pnpm/@electric-sql+pglite@0.5.12/node\_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts:500](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@electric-sql+pglite@0.5.12/node_modules/@electric-sql/pglite/dist/pglite-C1eAkqkG.d.ts#L500)
 
 #### Inherited from
 

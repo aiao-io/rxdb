@@ -78,7 +78,7 @@ function assertDesktopHostResponse<TKind>(
     >;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:451](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L451)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:451](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L451)
 
 校验一条 host 应答，并把错误应答还原成本地异常。
 

@@ -4,7 +4,7 @@
 function getOptionGroupChildren(maxDepth?): string[];
 ```
 
-Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L117)
+Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:117](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L117)
 
 获取 CascadeSelect 的 optionGroupChildren 配置
 

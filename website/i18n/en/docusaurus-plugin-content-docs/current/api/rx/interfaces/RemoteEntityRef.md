@@ -1,6 +1,6 @@
 # RemoteEntityRef
 
-Defined in: [rx/src/rx-adapter.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L95)
+Defined in: [rx/src/rx-adapter.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L95)
 
 远端回执里的实体引用
 
@@ -17,7 +17,7 @@ Defined in: [rx/src/rx-adapter.ts:95](https://github.com/aiao-io/rxdb/blob/167a8
 entity: string;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L99)
+Defined in: [rx/src/rx-adapter.ts:99](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L99)
 
 实体名
 
@@ -29,7 +29,7 @@ Defined in: [rx/src/rx-adapter.ts:99](https://github.com/aiao-io/rxdb/blob/167a8
 entityId: string;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L101)
+Defined in: [rx/src/rx-adapter.ts:101](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L101)
 
 实体主键
 
@@ -41,6 +41,6 @@ Defined in: [rx/src/rx-adapter.ts:101](https://github.com/aiao-io/rxdb/blob/167a
 namespace: string;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L97)
+Defined in: [rx/src/rx-adapter.ts:97](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L97)
 
 实体命名空间

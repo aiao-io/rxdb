@@ -8,7 +8,7 @@ sidebar_label: 'SqliteaiRepositoryConstructor⟨T⟩'
 type SqliteaiRepositoryConstructor<T> = new (adapter, EntityType) => T;
 ```
 
-Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L43)
+Defined in: [rx-adapter-sqliteai/src/sqliteai.interface.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/sqliteai.interface.ts#L43)
 
 自定义 Repository 类的构造器签名（用户可覆盖默认 Repository / TreeRepository）。
 

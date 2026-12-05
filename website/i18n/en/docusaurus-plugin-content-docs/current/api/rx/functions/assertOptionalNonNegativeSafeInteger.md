@@ -4,7 +4,7 @@
 function assertOptionalNonNegativeSafeInteger(value, errorMessage): number | undefined;
 ```
 
-Defined in: [rx/src/repository/number-validation.utils.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/number-validation.utils.ts#L11)
+Defined in: [rx/src/repository/number-validation.utils.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/number-validation.utils.ts#L11)
 
 校验可选的非负安全整数，不赋予缺省值任何领域语义。
 

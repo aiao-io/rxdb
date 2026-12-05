@@ -20,7 +20,7 @@ type WriteEntranceDecision =
     };
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L125)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:125](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L125)
 
 [classifyWriteEntrance](/api/rx-plugin-working-tree/functions/classifyWriteEntrance.md) 的结论。
 

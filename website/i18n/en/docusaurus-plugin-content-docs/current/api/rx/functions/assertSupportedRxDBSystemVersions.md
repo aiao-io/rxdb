@@ -4,7 +4,7 @@
 function assertSupportedRxDBSystemVersions(state): void;
 ```
 
-Defined in: [rx/src/system/migration.ts:310](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L310)
+Defined in: [rx/src/system/migration.ts:310](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/migration.ts#L310)
 
 断言库的版本不高于本进程支持的版本，否则拒绝打开。
 

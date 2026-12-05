@@ -1,6 +1,6 @@
 # EdgeInfo
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L72)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:72](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L72)
 
 边信息（基础）
 
@@ -17,7 +17,7 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:72](https://githu
 direction: 'in' | 'out';
 ```
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L75)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L75)
 
 ---
 
@@ -27,7 +27,7 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:75](https://githu
 sourceId: string;
 ```
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L73)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L73)
 
 ---
 
@@ -37,4 +37,4 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:73](https://githu
 targetId: string;
 ```
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L74)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:74](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L74)

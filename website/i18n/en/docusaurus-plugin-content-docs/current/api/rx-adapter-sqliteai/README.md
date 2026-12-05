@@ -41,12 +41,12 @@ import { createSqliteClient, RxDBAdapterSqliteai, sqliteaiLoad } from '@aiao/rx-
 
 ## 文档
 
-- 仓库主页：[https://github.com/aiao-io/rxdb](https://github.com/aiao-io/rxdb)
+- 仓库主页：[https://github.com/aiao-io/rx](https://github.com/aiao-io/rx)
 - 适配器与存储后端指南见项目文档站
 
 ## License
 
-[MIT](https://github.com/aiao-io/rxdb/blob/main/LICENSE)
+[MIT](https://github.com/aiao-io/rx/blob/main/LICENSE)
 
 ## Classes
 

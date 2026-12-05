@@ -1,6 +1,6 @@
 # KeyEventLike
 
-Defined in: [shortcuts/combo.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L7)
+Defined in: [shortcuts/combo.ts:7](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L7)
 
 键盘事件的最小契约，`KeyboardEvent` 天然满足。
 
@@ -16,7 +16,7 @@ Defined in: [shortcuts/combo.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d1
 readonly altKey: boolean;
 ```
 
-Defined in: [shortcuts/combo.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L17)
+Defined in: [shortcuts/combo.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L17)
 
 Alt（Option）是否按下。
 
@@ -28,7 +28,7 @@ Alt（Option）是否按下。
 readonly code: string;
 ```
 
-Defined in: [shortcuts/combo.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L11)
+Defined in: [shortcuts/combo.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L11)
 
 物理键位。
 
@@ -40,7 +40,7 @@ Defined in: [shortcuts/combo.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d
 readonly ctrlKey: boolean;
 ```
 
-Defined in: [shortcuts/combo.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L13)
+Defined in: [shortcuts/combo.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L13)
 
 Ctrl 是否按下。
 
@@ -52,7 +52,7 @@ Ctrl 是否按下。
 readonly key: string;
 ```
 
-Defined in: [shortcuts/combo.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L9)
+Defined in: [shortcuts/combo.ts:9](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L9)
 
 产生的字符值。
 
@@ -64,7 +64,7 @@ Defined in: [shortcuts/combo.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d1
 readonly metaKey: boolean;
 ```
 
-Defined in: [shortcuts/combo.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L15)
+Defined in: [shortcuts/combo.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L15)
 
 Meta（Command / Windows）是否按下。
 
@@ -76,6 +76,6 @@ Meta（Command / Windows）是否按下。
 readonly shiftKey: boolean;
 ```
 
-Defined in: [shortcuts/combo.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L19)
+Defined in: [shortcuts/combo.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L19)
 
 Shift 是否按下。

@@ -4,7 +4,7 @@ sidebar_label: 'UseEntityDialogResult⟨TResult, TData⟩'
 
 # UseEntityDialogResult`<TResult, TData>`
 
-Defined in: [rx-model-react/src/headless.ts:133](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L133)
+Defined in: [rx-model-react/src/headless.ts:133](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L133)
 
 UseEntityDialogResult 的控制器与响应式快照。
 
@@ -23,7 +23,7 @@ UseEntityDialogResult 的控制器与响应式快照。
 readonly controller: EntityDialogController<TResult, TData>;
 ```
 
-Defined in: [rx-model-react/src/headless.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L134)
+Defined in: [rx-model-react/src/headless.ts:134](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L134)
 
 ---
 
@@ -33,4 +33,4 @@ Defined in: [rx-model-react/src/headless.ts:134](https://github.com/aiao-io/rxdb
 readonly snapshot: EntityDialogSnapshot<TResult, TData>;
 ```
 
-Defined in: [rx-model-react/src/headless.ts:135](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L135)
+Defined in: [rx-model-react/src/headless.ts:135](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/headless.ts#L135)

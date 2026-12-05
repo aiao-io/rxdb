@@ -1,6 +1,6 @@
 # DevToolsNativeSnapshotPorts
 
-Defined in: [native/native-snapshot-source.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L64)
+Defined in: [native/native-snapshot-source.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L64)
 
 原生快照来源的构造端口。
 
@@ -12,7 +12,7 @@ Defined in: [native/native-snapshot-source.ts:64](https://github.com/aiao-io/rxd
 readonly lock: DevToolsSnapshotLock;
 ```
 
-Defined in: [native/native-snapshot-source.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L66)
+Defined in: [native/native-snapshot-source.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L66)
 
 storage 全局独占锁。
 
@@ -24,7 +24,7 @@ storage 全局独占锁。
 epoch(): Promise<string>;
 ```
 
-Defined in: [native/native-snapshot-source.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L73)
+Defined in: [native/native-snapshot-source.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L73)
 
 当前 capture epoch。
 
@@ -44,7 +44,7 @@ Defined in: [native/native-snapshot-source.ts:73](https://github.com/aiao-io/rxd
 readCommittedFiles(signal): Promise<readonly DevToolsSnapshotEntry[]>;
 ```
 
-Defined in: [native/native-snapshot-source.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L77)
+Defined in: [native/native-snapshot-source.ts:77](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L77)
 
 锁内读出全部**已提交**的逻辑文件；在途上传的临时产物不得出现。
 
@@ -66,7 +66,7 @@ Defined in: [native/native-snapshot-source.ts:77](https://github.com/aiao-io/rxd
 readMetadata(signal): Promise<readonly DevToolsSnapshotEntry[]>;
 ```
 
-Defined in: [native/native-snapshot-source.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L75)
+Defined in: [native/native-snapshot-source.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-snapshot-source.ts#L75)
 
 锁内读出全部元数据行。
 

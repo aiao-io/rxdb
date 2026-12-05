@@ -4,7 +4,7 @@
 function resolveMiniProgramRuntimeGlobal(host): typeof globalThis;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/runtime-global.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/runtime-global.ts#L69)
+Defined in: [rx-adapter-miniprogram/src/runtime-global.ts:69](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/runtime-global.ts#L69)
 
 解析宿主的真实全局对象：`host.runtimeGlobal` 优先，否则用环境里的 `globalThis`。
 

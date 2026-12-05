@@ -1,6 +1,6 @@
 # ConnectorDatabasePorts
 
-Defined in: [connector-providers.ts:141](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L141)
+Defined in: [connector-providers.ts:141](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L141)
 
 `database` 领域的接入口；**三项缺一不可**。
 
@@ -22,7 +22,7 @@ Defined in: [connector-providers.ts:141](https://github.com/aiao-io/rxdb/blob/16
 emitEvent: (eventType, data) => void;
 ```
 
-Defined in: [connector-providers.ts:147](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L147)
+Defined in: [connector-providers.ts:147](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L147)
 
 把一条已遮罩的 RxDB 事件推给对端；通常接 v2 端点的 `emitEvent`。
 
@@ -45,7 +45,7 @@ Defined in: [connector-providers.ts:147](https://github.com/aiao-io/rxdb/blob/16
 getEntityMetadata: GetEntityMetadataFn;
 ```
 
-Defined in: [connector-providers.ts:145](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L145)
+Defined in: [connector-providers.ts:145](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L145)
 
 实体元数据读取函数（通常是 `@aiao/rx` 的 `getEntityMetadata`）。
 
@@ -57,7 +57,7 @@ Defined in: [connector-providers.ts:145](https://github.com/aiao-io/rxdb/blob/16
 getRxDB: () => DevToolsRxDB | undefined;
 ```
 
-Defined in: [connector-providers.ts:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L143)
+Defined in: [connector-providers.ts:143](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-providers.ts#L143)
 
 取当前 RxDB 实例；返回 `undefined` 表示还没 init（操作回 `provider_unavailable`）。
 

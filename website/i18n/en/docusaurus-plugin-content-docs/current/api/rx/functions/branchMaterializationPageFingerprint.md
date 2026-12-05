@@ -4,7 +4,7 @@
 function branchMaterializationPageFingerprint(payload): string;
 ```
 
-Defined in: [rx/src/sync-contract/branch-materialization-source.ts:230](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L230)
+Defined in: [rx/src/sync-contract/branch-materialization-source.ts:230](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/branch-materialization-source.ts#L230)
 
 算一页快照 payload 的指纹——**这是分页指纹的公开口径**（FR-044）。
 

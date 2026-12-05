@@ -4,7 +4,7 @@
 function isEntityOperationRule(value): value is EntityOperationRule;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L60)
+Defined in: [rx/src/entity/entity-permissions.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L60)
 
 权限值是不是规则形式（US-029）
 

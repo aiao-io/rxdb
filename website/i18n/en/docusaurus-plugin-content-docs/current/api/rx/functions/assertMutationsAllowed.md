@@ -4,7 +4,7 @@
 function assertMutationsAllowed(options): void;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:260](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L260)
+Defined in: [rx/src/entity/entity-permissions.ts:260](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L260)
 
 批量公开写入口的整批预检
 

@@ -4,7 +4,7 @@
 function registerSystemEntities(entities): void;
 ```
 
-Defined in: [rx/src/system/system-entities.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system-entities.ts#L92)
+Defined in: [rx/src/system/system-entities.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system-entities.ts#L92)
 
 登记插件贡献的系统表
 

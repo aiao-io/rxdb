@@ -4,7 +4,7 @@
 function injectQueryBuilder<T>(options?): InjectQueryBuilderReturn<T>;
 ```
 
-Defined in: [rx-model-angular/src/headless/bindings.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L110)
+Defined in: [rx-model-angular/src/headless/bindings.ts:110](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L110)
 
 注入响应式查询构建器控制器。
 

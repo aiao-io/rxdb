@@ -1,6 +1,6 @@
 # PlatformSource
 
-Defined in: [shortcuts/combo.ts:150](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L150)
+Defined in: [shortcuts/combo.ts:150](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L150)
 
 `navigator` 里与平台判断相关的字段。
 
@@ -12,7 +12,7 @@ Defined in: [shortcuts/combo.ts:150](https://github.com/aiao-io/rxdb/blob/167a80
 readonly platform?: string;
 ```
 
-Defined in: [shortcuts/combo.ts:152](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L152)
+Defined in: [shortcuts/combo.ts:152](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L152)
 
 已废弃但普遍可用的平台名。
 
@@ -24,7 +24,7 @@ Defined in: [shortcuts/combo.ts:152](https://github.com/aiao-io/rxdb/blob/167a80
 readonly userAgent?: string;
 ```
 
-Defined in: [shortcuts/combo.ts:154](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L154)
+Defined in: [shortcuts/combo.ts:154](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L154)
 
 UA 字符串。
 
@@ -36,7 +36,7 @@ UA 字符串。
 readonly userAgentData?: object;
 ```
 
-Defined in: [shortcuts/combo.ts:156](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L156)
+Defined in: [shortcuts/combo.ts:156](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L156)
 
 UA Client Hints。
 

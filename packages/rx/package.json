@@ -2,9 +2,9 @@
   "name": "@aiao/rx",
   "version": "0.0.28",
   "description": "TypeScript local-first data layer with reactive queries and SQLite adapters.",
-  "homepage": "https://rxdb.aiao.io/docs/getting-started",
+  "homepage": "https://rx.aiao.io/docs/getting-started",
   "bugs": {
-    "url": "https://github.com/aiao-io/rxdb/issues"
+    "url": "https://github.com/aiao-io/rx/issues"
   },
   "keywords": [
     "aiao",
@@ -19,7 +19,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aiao-io/rxdb.git",
+    "url": "git+https://github.com/aiao-io/rx.git",
     "directory": "packages/rx"
   },
   "type": "module",

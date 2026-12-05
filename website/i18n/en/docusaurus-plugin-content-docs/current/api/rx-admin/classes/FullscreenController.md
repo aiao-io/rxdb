@@ -1,6 +1,6 @@
 # FullscreenController
 
-Defined in: [widgets/fullscreen.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L46)
+Defined in: [widgets/fullscreen.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L46)
 
 浏览器全屏控制，状态随 `fullscreenchange` 同步（Esc 退出也能感知）。
 
@@ -18,7 +18,7 @@ Defined in: [widgets/fullscreen.ts:46](https://github.com/aiao-io/rxdb/blob/167a
 new FullscreenController(document): FullscreenController;
 ```
 
-Defined in: [widgets/fullscreen.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L66)
+Defined in: [widgets/fullscreen.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L66)
 
 创建控制器。
 
@@ -42,7 +42,7 @@ Defined in: [widgets/fullscreen.ts:66](https://github.com/aiao-io/rxdb/blob/167a
 get isFullscreen(): ReadableStore<boolean>;
 ```
 
-Defined in: [widgets/fullscreen.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L53)
+Defined in: [widgets/fullscreen.ts:53](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L53)
 
 是否处于全屏。
 
@@ -60,7 +60,7 @@ Defined in: [widgets/fullscreen.ts:53](https://github.com/aiao-io/rxdb/blob/167a
 get unsupported(): ReadableStore<boolean>;
 ```
 
-Defined in: [widgets/fullscreen.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L58)
+Defined in: [widgets/fullscreen.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L58)
 
 环境当前是否无法使用全屏：能力缺失，或最近一次切换被拒绝 / 无响应。
 
@@ -76,7 +76,7 @@ Defined in: [widgets/fullscreen.ts:58](https://github.com/aiao-io/rxdb/blob/167a
 destroy(): void;
 ```
 
-Defined in: [widgets/fullscreen.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L90)
+Defined in: [widgets/fullscreen.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L90)
 
 停止监听。
 
@@ -92,7 +92,7 @@ Defined in: [widgets/fullscreen.ts:90](https://github.com/aiao-io/rxdb/blob/167a
 toggle(): Promise<void>;
 ```
 
-Defined in: [widgets/fullscreen.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L75)
+Defined in: [widgets/fullscreen.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/fullscreen.ts#L75)
 
 进入或退出全屏。
 

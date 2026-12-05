@@ -4,7 +4,7 @@
 type ReplayRecordingDbFactory = (entities) => RxDB | Promise<RxDB>;
 ```
 
-Defined in: [rx-plugin-replay/src/options.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/options.ts#L29)
+Defined in: [rx-plugin-replay/src/options.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/options.ts#L29)
 
 录制库工厂：收到本插件的实体清单，返回一个**独立**的 `RxDB`（不要是被录的应用库）。
 

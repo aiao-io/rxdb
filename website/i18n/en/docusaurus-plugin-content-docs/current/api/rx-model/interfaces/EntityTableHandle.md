@@ -1,6 +1,6 @@
 # EntityTableHandle
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L84)
+Defined in: [rx-model/src/entity-table/interfaces.ts:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L84)
 
 实体表格的命令面：三端 `EntityTable` 组件对外暴露的同一组命令。
 
@@ -18,7 +18,7 @@ input / output、Vue 暴露给内部父组件的状态）不在契约内，按�
 readonly tableInstance: ListTableAll | null;
 ```
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L86)
+Defined in: [rx-model/src/entity-table/interfaces.ts:86](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L86)
 
 当前 VTable 表格实例；未初始化时为 `null`。
 
@@ -34,7 +34,7 @@ changeCellValue(
 ): void;
 ```
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L88)
+Defined in: [rx-model/src/entity-table/interfaces.ts:88](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L88)
 
 从业务层回滚单元格值（校验失败时恢复原值）。
 
@@ -58,7 +58,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:88](https://github.com/aiao
 redrawTheme(): void;
 ```
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L90)
+Defined in: [rx-model/src/entity-table/interfaces.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L90)
 
 用当前暗色模式与 CSS 变量重绘主题。
 
@@ -74,7 +74,7 @@ Defined in: [rx-model/src/entity-table/interfaces.ts:90](https://github.com/aiao
 restoreRecords(): void;
 ```
 
-Defined in: [rx-model/src/entity-table/interfaces.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L92)
+Defined in: [rx-model/src/entity-table/interfaces.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/interfaces.ts#L92)
 
 把行恢复成最近一次交给表格的顺序（拖放被拒或落库失败时调用）。
 

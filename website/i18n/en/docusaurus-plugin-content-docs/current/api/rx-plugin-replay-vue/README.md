@@ -66,12 +66,12 @@ function onRestore({ result }: ReplayerCommitRestoreEvent): void {
 
 ## 文档
 
-- 仓库主页：[https://github.com/aiao-io/rxdb](https://github.com/aiao-io/rxdb)
+- 仓库主页：[https://github.com/aiao-io/rx](https://github.com/aiao-io/rx)
 - 插件指南见项目文档站
 
 ## License
 
-[MIT](https://github.com/aiao-io/rxdb/blob/main/LICENSE)
+[MIT](https://github.com/aiao-io/rx/blob/main/LICENSE)
 
 rx-plugin-replay-vue - Vue 会话回放组件
 

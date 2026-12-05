@@ -4,7 +4,7 @@
 function intersection<T>(...arrays): T[];
 ```
 
-Defined in: [utils/src/array/intersection.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/array/intersection.ts#L29)
+Defined in: [utils/src/array/intersection.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/array/intersection.ts#L29)
 
 计算多个数组的交集，返回所有输入数组中都存在的元素
 使用严格相等运算符 (===) 进行元素比较，结果数组保留第一个数组中的元素顺序

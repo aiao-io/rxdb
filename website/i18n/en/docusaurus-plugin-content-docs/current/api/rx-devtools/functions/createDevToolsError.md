@@ -4,7 +4,7 @@
 function createDevToolsError(code, options?): DevToolsErrorPayload;
 ```
 
-Defined in: [v2/errors.ts:146](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/errors.ts#L146)
+Defined in: [v2/errors.ts:146](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/errors.ts#L146)
 
 创建对外错误 envelope。
 

@@ -1,6 +1,6 @@
 # FtsOptions
 
-Defined in: [rx-adapter-pglite/src/fts/types.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L68)
+Defined in: [rx-adapter-pglite/src/fts/types.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L68)
 
 FTS DDL 生成选项。
 
@@ -12,7 +12,7 @@ FTS DDL 生成选项。
 readonly regconfig?: string;
 ```
 
-Defined in: [rx-adapter-pglite/src/fts/types.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L73)
+Defined in: [rx-adapter-pglite/src/fts/types.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L73)
 
 PostgreSQL `regconfig`（决定 `to_tsvector` 的语言行为）。
 默认 [DEFAULT\_FTS\_REGCONFIG](/api/rx-adapter-pglite/variables/DEFAULT_FTS_REGCONFIG.md)。
@@ -25,7 +25,7 @@ PostgreSQL `regconfig`（决定 `to_tsvector` 的语言行为）。
 readonly schema?: string;
 ```
 
-Defined in: [rx-adapter-pglite/src/fts/types.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L85)
+Defined in: [rx-adapter-pglite/src/fts/types.ts:85](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/fts/types.ts#L85)
 
 目标表所在的 schema（= 实体的 `namespace`）。
 

@@ -4,7 +4,7 @@
 function useBoard(rxdb, options?): UseBoardReturn;
 ```
 
-Defined in: [rx-plugin-board-vue/src/use-board.ts:163](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L163)
+Defined in: [rx-plugin-board-vue/src/use-board.ts:163](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board-vue/src/use-board.ts#L163)
 
 看板领域桥：Vue ref + 动作集合。组件卸载（或作用域释放）时自动清理订阅。
 

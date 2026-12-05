@@ -1,6 +1,6 @@
 # GraphEntityBase
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/GraphEntityBase.ts#L26)
+Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/GraphEntityBase.ts#L26)
 
 图实体装饰器配置
 定义了图结构所需的边关系和遍历能力
@@ -17,7 +17,7 @@ Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:26](https://github.com/aiao-
 new GraphEntityBase(initData?): GraphEntityBase;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L117)
+Defined in: [rx/dist/entity/entity-base.d.ts:117](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L117)
 
 实体基类构造函数
 子类会通过 Entity 装饰器增强此构造函数
@@ -44,7 +44,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:117](https://github.com/aiao-io/rxd
 readonly createdAt: Date;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L36)
+Defined in: [rx/dist/entity/entity-base.d.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L36)
 
 创建时间
 实体创建时自动设置为当前时间
@@ -61,7 +61,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:36](https://github.com/aiao-io/rxdb
 readonly createdBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L46)
+Defined in: [rx/dist/entity/entity-base.d.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L46)
 
 创建者ID
 记录创建此实体的用户ID
@@ -78,7 +78,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:46](https://github.com/aiao-io/rxdb
 readonly id: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L31)
+Defined in: [rx/dist/entity/entity-base.d.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L31)
 
 实体唯一标识符
 自动生成的UUID，作为主键
@@ -95,7 +95,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:31](https://github.com/aiao-io/rxdb
 remove: () => Promise<GraphEntityBase>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L97)
+Defined in: [rx/dist/entity/entity-base.d.ts:97](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L97)
 
 删除
 
@@ -115,7 +115,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:97](https://github.com/aiao-io/rxdb
 reset: () => void;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L101)
+Defined in: [rx/dist/entity/entity-base.d.ts:101](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L101)
 
 重置数据
 
@@ -135,7 +135,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:101](https://github.com/aiao-io/rxd
 save: () => Promise<GraphEntityBase>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L110)
+Defined in: [rx/dist/entity/entity-base.d.ts:110](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L110)
 
 保存实体。
 
@@ -161,7 +161,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:110](https://github.com/aiao-io/rxd
 readonly updatedAt: Date;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L41)
+Defined in: [rx/dist/entity/entity-base.d.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L41)
 
 更新时间
 实体创建或更新时自动设置为当前时间
@@ -178,7 +178,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:41](https://github.com/aiao-io/rxdb
 readonly updatedBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L51)
+Defined in: [rx/dist/entity/entity-base.d.ts:51](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L51)
 
 更新者ID
 记录最后更新此实体的用户ID
@@ -195,7 +195,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:51](https://github.com/aiao-io/rxdb
 static addEdge: <T>(this, from, to, weight?, properties?) => Promise<void>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/GraphEntityBase.ts#L124)
+Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:124](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/GraphEntityBase.ts#L124)
 
 添加边
 
@@ -235,7 +235,7 @@ await User.addEdge(userA, userB, 8, { category: 'colleague' });
 static count: <T>(this, options) => Observable<number>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L93)
+Defined in: [rx/dist/entity/entity-base.d.ts:93](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L93)
 
 查询实体数量
 
@@ -270,7 +270,7 @@ Observable 包装的数量
 static countNeighbors: <T, U>(this, options) => Promise<number>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/GraphEntityBase.ts#L68)
+Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/GraphEntityBase.ts#L68)
 
 统计邻居节点数量
 
@@ -311,7 +311,7 @@ User.countNeighbors$({ entityId: 'user1', level: 1 }).subscribe(count => {
 static countNeighbors$: <T, U>(this, options) => Observable<number>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/GraphEntityBase.ts#L74)
+Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:74](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/GraphEntityBase.ts#L74)
 
 统计邻居节点数量的响应式版本。
 
@@ -341,7 +341,7 @@ Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:74](https://github.com/aiao-
 static find: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L75)
+Defined in: [rx/dist/entity/entity-base.d.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L75)
 
 查询多个实体
 
@@ -376,7 +376,7 @@ Observable 包装的实体实例数组
 static findAll: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L81)
+Defined in: [rx/dist/entity/entity-base.d.ts:81](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L81)
 
 查询所有实体
 
@@ -411,7 +411,7 @@ Observable 包装的实体实例数组
 static findByCursor: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L87)
+Defined in: [rx/dist/entity/entity-base.d.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L87)
 
 通过游标进行分页查询
 
@@ -446,7 +446,7 @@ Observable 包装的实体实例数组
 static findNeighbors: <T, U>(this, options) => Promise<GraphQueryResult<NeighborResult<new () => T, GraphEdgeInfoType<U>>>>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/GraphEntityBase.ts#L43)
+Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/GraphEntityBase.ts#L43)
 
 查询邻居节点（带边信息）
 
@@ -489,7 +489,7 @@ User.findNeighbors$({ entityId: 'user1', level: 1 }).subscribe(neighbors => {
 static findNeighbors$: <T, U>(this, options) => Observable<GraphQueryResult<NeighborResult<new () => T, GraphEdgeInfoType<U>>>>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/GraphEntityBase.ts#L49)
+Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/GraphEntityBase.ts#L49)
 
 查询邻居节点的响应式版本。
 
@@ -519,7 +519,7 @@ Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:49](https://github.com/aiao-
 static findOne: <T>(this, options) => Observable<T | null>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L63)
+Defined in: [rx/dist/entity/entity-base.d.ts:63](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L63)
 
 查找一个实体
 
@@ -554,7 +554,7 @@ Observable 包装的实体实例或 null
 static findOneOrFail: <T>(this, options) => Observable<T>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L69)
+Defined in: [rx/dist/entity/entity-base.d.ts:69](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L69)
 
 查找一个实体，查不到就抛出错误
 
@@ -589,7 +589,7 @@ Observable 包装的实体实例
 static findPaths: <T, U>(this, options) => Promise<GraphQueryResult<GraphPath<new () => T>>>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/GraphEntityBase.ts#L98)
+Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:98](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/GraphEntityBase.ts#L98)
 
 查询两个节点之间的所有路径
 
@@ -635,7 +635,7 @@ City.findPaths$({
 static findPaths$: <T, U>(this, options) => Observable<GraphQueryResult<GraphPath<new () => T>>>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/GraphEntityBase.ts#L104)
+Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:104](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/GraphEntityBase.ts#L104)
 
 查询路径的响应式版本。
 
@@ -665,7 +665,7 @@ Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:104](https://github.com/aiao
 static get: <T>(this, id) => Observable<T>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L57)
+Defined in: [rx/dist/entity/entity-base.d.ts:57](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L57)
 
 根据 id 获取实体
 
@@ -700,7 +700,7 @@ Observable 包装的实体实例
 static removeEdge: <T>(this, from, to) => Promise<void>;
 ```
 
-Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:143](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/GraphEntityBase.ts#L143)
+Defined in: [rx-plugin-graph/src/GraphEntityBase.ts:143](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/GraphEntityBase.ts#L143)
 
 移除边
 

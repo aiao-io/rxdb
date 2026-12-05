@@ -4,7 +4,7 @@
 type DevToolsErrorOrigin = 'dom' | 'node' | 'rust';
 ```
 
-Defined in: [v2/error-mapping.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/error-mapping.ts#L36)
+Defined in: [v2/error-mapping.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/error-mapping.ts#L36)
 
 错误的来源平台。
 

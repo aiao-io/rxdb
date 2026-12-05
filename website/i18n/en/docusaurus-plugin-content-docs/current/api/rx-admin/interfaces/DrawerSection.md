@@ -1,6 +1,6 @@
 # DrawerSection
 
-Defined in: [preferences/drawer-model.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L64)
+Defined in: [preferences/drawer-model.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L64)
 
 抽屉里的一个分组。
 
@@ -12,7 +12,7 @@ Defined in: [preferences/drawer-model.ts:64](https://github.com/aiao-io/rxdb/blo
 readonly id: string;
 ```
 
-Defined in: [preferences/drawer-model.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L66)
+Defined in: [preferences/drawer-model.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L66)
 
 分组标识。
 
@@ -24,7 +24,7 @@ Defined in: [preferences/drawer-model.ts:66](https://github.com/aiao-io/rxdb/blo
 readonly rows: DrawerRow[];
 ```
 
-Defined in: [preferences/drawer-model.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L70)
+Defined in: [preferences/drawer-model.ts:70](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L70)
 
 分组内的设置行。
 
@@ -36,6 +36,6 @@ Defined in: [preferences/drawer-model.ts:70](https://github.com/aiao-io/rxdb/blo
 readonly title: string;
 ```
 
-Defined in: [preferences/drawer-model.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L68)
+Defined in: [preferences/drawer-model.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/drawer-model.ts#L68)
 
 分组标题。

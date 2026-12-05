@@ -4,7 +4,7 @@
 function verifyChunk(bytes, descriptor): Promise<boolean>;
 ```
 
-Defined in: [rx-plugin-p2p/src/chunking.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L116)
+Defined in: [rx-plugin-p2p/src/chunking.ts:116](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/chunking.ts#L116)
 
 校验一个块的长度与哈希。
 

@@ -4,7 +4,7 @@
 const CORE_SYSTEM_ENTITIES: readonly EntityType[];
 ```
 
-Defined in: [rx/src/system/system-entities.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system-entities.ts#L20)
+Defined in: [rx/src/system/system-entities.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system-entities.ts#L20)
 
 核心自带的系统表，每个库都有
 

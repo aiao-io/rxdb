@@ -1,6 +1,6 @@
 # IdleTimerOptions
 
-Defined in: [utils/src/@browser/IdleTimer.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/@browser/IdleTimer.ts#L24)
+Defined in: [utils/src/@browser/IdleTimer.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/@browser/IdleTimer.ts#L24)
 
 [IdleTimer](/api/utils/classes/IdleTimer.md) 的构造参数。
 
@@ -12,7 +12,7 @@ Defined in: [utils/src/@browser/IdleTimer.ts:24](https://github.com/aiao-io/rxdb
 timeout?: number;
 ```
 
-Defined in: [utils/src/@browser/IdleTimer.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/@browser/IdleTimer.ts#L32)
+Defined in: [utils/src/@browser/IdleTimer.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/@browser/IdleTimer.ts#L32)
 
 多少毫秒内没有用户交互就算空闲。
 

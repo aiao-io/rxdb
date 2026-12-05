@@ -1,6 +1,6 @@
 # DevToolsConnectorEndpointPorts
 
-Defined in: [v2/endpoint.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L91)
+Defined in: [v2/endpoint.ts:91](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L91)
 
 端点的构造端口。
 
@@ -12,7 +12,7 @@ Defined in: [v2/endpoint.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 readonly capability: DevToolsCapability;
 ```
 
-Defined in: [v2/endpoint.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L97)
+Defined in: [v2/endpoint.ts:97](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L97)
 
 connector owner 本地配置的档位；wire 上回显的值不作数。
 
@@ -24,7 +24,7 @@ connector owner 本地配置的档位；wire 上回显的值不作数。
 readonly clock: DevToolsClock;
 ```
 
-Defined in: [v2/endpoint.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L95)
+Defined in: [v2/endpoint.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L95)
 
 全部时限的唯一注入点。
 
@@ -36,7 +36,7 @@ Defined in: [v2/endpoint.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 readonly legacyHandshake: AnyDevToolsMessage;
 ```
 
-Defined in: [v2/endpoint.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L103)
+Defined in: [v2/endpoint.ts:103](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L103)
 
 owner 自己构造的 eager v1 握手；端点只决定它何时出门。
 
@@ -48,7 +48,7 @@ owner 自己构造的 eager v1 握手；端点只决定它何时出门。
 readonly mutationPolicy: DevToolsMutationPolicy;
 ```
 
-Defined in: [v2/endpoint.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L99)
+Defined in: [v2/endpoint.ts:99](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L99)
 
 connector owner 本地配置的写入开关。
 
@@ -60,7 +60,7 @@ connector owner 本地配置的写入开关。
 readonly providers: DevToolsProviderRegistry;
 ```
 
-Defined in: [v2/endpoint.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L101)
+Defined in: [v2/endpoint.ts:101](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L101)
 
 provider 接缝。
 
@@ -72,7 +72,7 @@ provider 接缝。
 readonly send: (message) => void;
 ```
 
-Defined in: [v2/endpoint.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L93)
+Defined in: [v2/endpoint.ts:93](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L93)
 
 出站回调；v1 legacy 握手与 v2 帧都走这里。
 
@@ -94,6 +94,6 @@ Defined in: [v2/endpoint.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 readonly supportedVersions?: readonly number[];
 ```
 
-Defined in: [v2/endpoint.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L105)
+Defined in: [v2/endpoint.ts:105](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L105)
 
 覆盖本端声明的协议版本列表，默认 `[2, 1]`。

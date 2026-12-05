@@ -4,7 +4,7 @@ sidebar_label: 'NeighborResult⟨T, EdgeInfoType⟩'
 
 # NeighborResult`<T, EdgeInfoType>`
 
-Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/dist/graph-repository.interface.d.ts#L100)
+Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:100](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/dist/graph-repository.interface.d.ts#L100)
 
 图邻居查询结果（基础）
 
@@ -23,7 +23,7 @@ Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:100](https://g
 edge: EdgeInfoType;
 ```
 
-Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/dist/graph-repository.interface.d.ts#L108)
+Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:108](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/dist/graph-repository.interface.d.ts#L108)
 
 连接边信息
 
@@ -35,7 +35,7 @@ Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:108](https://g
 level: number;
 ```
 
-Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/dist/graph-repository.interface.d.ts#L115)
+Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:115](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/dist/graph-repository.interface.d.ts#L115)
 
 跳数（从起始节点的距离）
 
@@ -51,6 +51,6 @@ Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:115](https://g
 node: InstanceType<T>;
 ```
 
-Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/dist/graph-repository.interface.d.ts#L104)
+Defined in: [rx-plugin-graph/dist/graph-repository.interface.d.ts:104](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/dist/graph-repository.interface.d.ts#L104)
 
 邻居节点

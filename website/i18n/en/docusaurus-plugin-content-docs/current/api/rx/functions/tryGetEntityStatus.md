@@ -4,7 +4,7 @@
 function tryGetEntityStatus<T>(target): EntityStatus<T> | undefined;
 ```
 
-Defined in: [rx/src/rx-utils.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L131)
+Defined in: [rx/src/rx-utils.ts:131](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L131)
 
 探测实体状态：查不到返回 `undefined`，不抛错。
 

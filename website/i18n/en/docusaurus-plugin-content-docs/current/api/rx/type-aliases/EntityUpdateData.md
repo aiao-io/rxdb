@@ -8,7 +8,7 @@ sidebar_label: 'EntityUpdateData⟨T⟩'
 type EntityUpdateData<T> = Omit<Partial<InstanceType<T>>, 'id'> & object;
 ```
 
-Defined in: [rx/src/entity/entity.interface.ts:246](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L246)
+Defined in: [rx/src/entity/entity.interface.ts:246](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L246)
 
 实体更新数据类型
 用于表示更新实体时传递的数据结构

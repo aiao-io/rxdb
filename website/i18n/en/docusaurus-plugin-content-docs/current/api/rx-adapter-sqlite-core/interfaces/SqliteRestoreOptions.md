@@ -1,6 +1,6 @@
 # SqliteRestoreOptions
 
-Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L62)
+Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:62](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L62)
 
 SQLite 恢复选项。
 
@@ -16,7 +16,7 @@ SQLite 恢复选项。
 readonly onStage?: (stage) => void | Promise<void>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L69)
+Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:69](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L69)
 
 阶段回调，会被 `await`。
 
@@ -42,7 +42,7 @@ Defined in: [rx-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:69](ht
 readonly signal?: AbortSignal;
 ```
 
-Defined in: [rx/dist/backup/backup.interface.d.ts:137](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/backup/backup.interface.d.ts#L137)
+Defined in: [rx/dist/backup/backup.interface.d.ts:137](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/backup/backup.interface.d.ts#L137)
 
 在成功提交边界之前取消。
 

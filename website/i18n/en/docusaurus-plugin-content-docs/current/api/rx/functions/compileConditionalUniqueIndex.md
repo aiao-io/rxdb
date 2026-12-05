@@ -4,7 +4,7 @@
 function compileConditionalUniqueIndex(metadata, index): CompiledConditionalUniqueIndex;
 ```
 
-Defined in: [rx/src/entity/conditional-unique-index.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/conditional-unique-index.ts#L64)
+Defined in: [rx/src/entity/conditional-unique-index.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/conditional-unique-index.ts#L64)
 
 编译条件唯一索引。
 

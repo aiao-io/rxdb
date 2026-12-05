@@ -4,7 +4,7 @@
 function createWorktreeCommands(database, patch): WorktreeCommands;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:151](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L151)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-commands.ts:151](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts#L151)
 
 造一份检出位命令。
 

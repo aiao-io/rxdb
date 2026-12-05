@@ -8,7 +8,7 @@ sidebar_label: 'SqliteRepositoryConstructor⟨T⟩'
 type SqliteRepositoryConstructor<T> = new (adapter, EntityType) => T;
 ```
 
-Defined in: [rx-adapter-wa-sqlite/src/sqlite.interface.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/sqlite.interface.ts#L71)
+Defined in: [rx-adapter-wa-sqlite/src/sqlite.interface.ts:71](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/sqlite.interface.ts#L71)
 
 SQLite 仓库构造函数类型。
 

@@ -4,7 +4,7 @@
 function uninstallWorkingTreeCapture(target): void;
 ```
 
-Defined in: [rx/src/capture/capture-interceptor.ts:354](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L354)
+Defined in: [rx/src/capture/capture-interceptor.ts:354](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-interceptor.ts#L354)
 
 卸载捕获挂载点，把五个写原语恢复到安装前的样子
 

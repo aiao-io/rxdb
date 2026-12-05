@@ -4,7 +4,7 @@
 type ColdReplaySnapshot = readonly ColdReplayRow[];
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L54)
+Defined in: [rx-plugin-working-tree/src/working-tree/cold-replay.ts:54](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/cold-replay.ts#L54)
 
 一组业务数据行
 

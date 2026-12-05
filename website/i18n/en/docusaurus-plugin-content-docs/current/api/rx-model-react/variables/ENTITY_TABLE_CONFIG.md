@@ -4,7 +4,7 @@
 const ENTITY_TABLE_CONFIG: Context<EntityTableConfig | undefined>;
 ```
 
-Defined in: [rx-model-react/src/entity-table/config.tsx:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/config.tsx#L24)
+Defined in: [rx-model-react/src/entity-table/config.tsx:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-table/config.tsx#L24)
 
 实体表格配置 context。
 

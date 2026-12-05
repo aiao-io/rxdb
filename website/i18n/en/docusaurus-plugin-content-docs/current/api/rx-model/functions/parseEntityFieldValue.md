@@ -4,7 +4,7 @@
 function parseEntityFieldValue(type, raw): unknown;
 ```
 
-Defined in: [rx-model/src/entity-value.utils.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-value.utils.ts#L112)
+Defined in: [rx-model/src/entity-value.utils.ts:112](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-value.utils.ts#L112)
 
 将原始值解析为指定字段类型的目标值
 

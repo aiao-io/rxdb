@@ -9,7 +9,7 @@ function validateEntityMetadataSet(
 ): readonly EntityMetadataValidationError[];
 ```
 
-Defined in: [rx/src/entity/metadata-validate.ts:973](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/metadata-validate.ts#L973)
+Defined in: [rx/src/entity/metadata-validate.ts:973](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/metadata-validate.ts#L973)
 
 跨实体聚合校验，并把全部违规排序后一次性返回。
 

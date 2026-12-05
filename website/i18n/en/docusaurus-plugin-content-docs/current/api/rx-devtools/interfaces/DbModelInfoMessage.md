@@ -1,6 +1,6 @@
 # DbModelInfoMessage
 
-Defined in: [types.ts:292](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L292)
+Defined in: [types.ts:292](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L292)
 
 数据库模型信息响应；旧面板会忽略未知消息类型。
 
@@ -16,7 +16,7 @@ Defined in: [types.ts:292](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 direction: 'page-to-devtools';
 ```
 
-Defined in: [types.ts:294](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L294)
+Defined in: [types.ts:294](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L294)
 
 #### Overrides
 
@@ -30,7 +30,7 @@ Defined in: [types.ts:294](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 payload: DbModelInfoPayload | null;
 ```
 
-Defined in: [types.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L93)
+Defined in: [types.ts:93](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L93)
 
 #### Inherited from
 
@@ -44,7 +44,7 @@ Defined in: [types.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 sequence: number;
 ```
 
-Defined in: [types.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L95)
+Defined in: [types.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L95)
 
 #### Inherited from
 
@@ -58,7 +58,7 @@ Defined in: [types.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 source: '@aiao/rx-devtools';
 ```
 
-Defined in: [types.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L90)
+Defined in: [types.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L90)
 
 #### Inherited from
 
@@ -72,7 +72,7 @@ Defined in: [types.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 tabId?: number;
 ```
 
-Defined in: [types.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L96)
+Defined in: [types.ts:96](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L96)
 
 #### Inherited from
 
@@ -86,7 +86,7 @@ Defined in: [types.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 timestamp: number;
 ```
 
-Defined in: [types.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L94)
+Defined in: [types.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L94)
 
 #### Inherited from
 
@@ -100,7 +100,7 @@ Defined in: [types.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 type: 'DB_MODEL_INFO';
 ```
 
-Defined in: [types.ts:293](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L293)
+Defined in: [types.ts:293](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L293)
 
 #### Overrides
 

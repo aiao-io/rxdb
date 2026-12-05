@@ -1,6 +1,6 @@
 # WorkingTreeStatus
 
-Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L49)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L49)
 
 一次 `status()` 的全部回答（contracts/core-api.md §3）。
 
@@ -19,7 +19,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:49](https://githu
 readonly activationRevision: number;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L69)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:69](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L69)
 
 捕获位之一：分支激活 revision
 
@@ -31,7 +31,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:69](https://githu
 readonly branchId: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L51)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:51](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L51)
 
 当前 active 分支 id
 
@@ -43,7 +43,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:51](https://githu
 readonly byOrigin: WorkingTreeOriginBreakdown;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L66)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L66)
 
 未提交条目按来源的分布；`remote_sync` **不豁免**（硬裁决 6）
 
@@ -55,7 +55,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:66](https://githu
 readonly clean: boolean;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L57)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:57](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L57)
 
 没有未提交条目
 
@@ -67,7 +67,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:57](https://githu
 readonly conflicted: boolean;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L63)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:63](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L63)
 
 有未结束的恢复会话，但它捕获的 revision 已经分叉
 
@@ -79,7 +79,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:63](https://githu
 readonly entryCount: number;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L54)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:54](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L54)
 
 未提交条目数，取自冗余列
 
@@ -91,7 +91,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:54](https://githu
 readonly headRevision: number;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L72)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:72](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L72)
 
 捕获位之一：HEAD 推进 revision
 
@@ -103,7 +103,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:72](https://githu
 readonly restoring: boolean;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L60)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L60)
 
 有未结束的恢复会话，且它捕获的两个 revision 仍然对得上
 
@@ -115,6 +115,6 @@ Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:60](https://githu
 readonly workingTreeRevision: number;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L75)
+Defined in: [rx-plugin-working-tree/src/working-tree/status.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/status.ts#L75)
 
 捕获位之一：工作树 revision

@@ -4,7 +4,7 @@
 function useAdminShell(): AdminShell<Component>;
 ```
 
-Defined in: [context.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/context.ts#L12)
+Defined in: [context.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/context.ts#L12)
 
 读取最近的外壳。
 

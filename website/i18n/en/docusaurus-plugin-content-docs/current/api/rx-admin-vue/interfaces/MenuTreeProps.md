@@ -1,6 +1,6 @@
 # MenuTreeProps
 
-Defined in: [types.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L40)
+Defined in: [types.ts:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L40)
 
 [MenuTree](/api/rx-admin-vue/variables/AdminShellProvider.md) 的属性；菜单项右侧附加内容走 `extra` 插槽。
 
@@ -12,7 +12,7 @@ Defined in: [types.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 readonly nodes: readonly MenuNode<Component>[];
 ```
 
-Defined in: [types.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L42)
+Defined in: [types.ts:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L42)
 
 菜单树。
 
@@ -24,6 +24,6 @@ Defined in: [types.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 readonly rail: boolean;
 ```
 
-Defined in: [types.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L44)
+Defined in: [types.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L44)
 
 折叠为图标轨（只渲染叶子的图标）。

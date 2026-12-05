@@ -4,7 +4,7 @@ sidebar_label: 'FindAllOptions⟨T, U, W⟩'
 
 # FindAllOptions`<T, U, W>`
 
-Defined in: [rx/src/repository/query-options.interface.ts:175](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L175)
+Defined in: [rx/src/repository/query-options.interface.ts:175](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L175)
 
 FindAll 查询选项
 
@@ -24,7 +24,7 @@ FindAll 查询选项
 orderBy?: OrderBy<W>[];
 ```
 
-Defined in: [rx/src/repository/query-options.interface.ts:206](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L206)
+Defined in: [rx/src/repository/query-options.interface.ts:206](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L206)
 
 排序条件
 
@@ -44,7 +44,7 @@ orderBy: [
 where: U;
 ````
 
-Defined in: [rx/src/repository/query-options.interface.ts:195](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L195)
+Defined in: [rx/src/repository/query-options.interface.ts:195](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L195)
 
 查询条件
 用于过滤查询结果

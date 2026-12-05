@@ -1,6 +1,6 @@
 # RuleGroupJoinOptions
 
-Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:343](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L343)
+Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:343](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L343)
 
 JOIN 规划选项
 
@@ -16,7 +16,7 @@ JOIN 规划选项
 baseAlias?: string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:347](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L347)
+Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:347](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L347)
 
 查询根表别名，缺省为主表别名 `_`
 
@@ -28,7 +28,7 @@ Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:347](https://github.c
 fieldAliasMap?: ReadonlyMap<string, string>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:365](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L365)
+Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:365](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L365)
 
 预置字段别名映射
 
@@ -45,7 +45,7 @@ Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:365](https://github.c
 reservedAliases?: readonly string[];
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:356](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L356)
+Defined in: [rx-adapter-sqlite-core/src/query/join\_sql.ts:356](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/join_sql.ts#L356)
 
 已被占用、不能被关系别名复用的表别名
 

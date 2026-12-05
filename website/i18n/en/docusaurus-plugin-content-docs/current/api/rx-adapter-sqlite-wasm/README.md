@@ -119,7 +119,7 @@ Web Lock（`navigator.locks`）里排队，死在事务中间的标签页留下�
 
 ## 完整示例
 
-参考 [dev-rx-angular](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rx-angular) 中的集成示例。
+参考 [dev-rx-angular](https://github.com/aiao-io/rx/tree/main/apps/dev-rx-angular) 中的集成示例。
 
 ## Fileoverview
 

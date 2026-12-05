@@ -1,6 +1,6 @@
 # SafeListEditor
 
-Defined in: [rx-model/dist/entity-table/editors/safe-list-editor.d.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/safe-list-editor.d.ts#L7)
+Defined in: [rx-model/dist/entity-table/editors/safe-list-editor.d.ts:7](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/safe-list-editor.d.ts#L7)
 
 Workaround for VTable `ListEditor` bug:
 `onEnd` throws TypeError when `element.parentNode` is null
@@ -18,7 +18,7 @@ during keyboard-triggered cell navigation.
 new SafeListEditor(editorConfig): SafeListEditor;
 ```
 
-Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L12)
+Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L12)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@
 container?: HTMLElement;
 ```
 
-Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L9)
+Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:9](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L9)
 
 #### Inherited from
 
@@ -56,7 +56,7 @@ Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@
 editorConfig?: ListEditorConfig;
 ```
 
-Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L8)
+Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:8](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L8)
 
 #### Inherited from
 
@@ -70,7 +70,7 @@ Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@
 editorType: string;
 ```
 
-Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L6)
+Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:6](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L6)
 
 #### Inherited from
 
@@ -84,7 +84,7 @@ Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@
 element?: HTMLSelectElement;
 ```
 
-Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L10)
+Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L10)
 
 #### Inherited from
 
@@ -98,7 +98,7 @@ Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@
 input?: HTMLInputElement;
 ```
 
-Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:7](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L7)
+Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:7](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L7)
 
 #### Inherited from
 
@@ -112,7 +112,7 @@ Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@
 successCallback?: () => void;
 ```
 
-Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L11)
+Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L11)
 
 #### Returns
 
@@ -130,7 +130,7 @@ Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@
 _bindSelectChangeEvent(): void;
 ```
 
-Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L14)
+Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L14)
 
 #### Returns
 
@@ -148,7 +148,7 @@ Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@
 adjustPosition(rect): void;
 ```
 
-Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L18)
+Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L18)
 
 #### Parameters
 
@@ -172,7 +172,7 @@ Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@
 createElement(value): void;
 ```
 
-Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L13)
+Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L13)
 
 #### Parameters
 
@@ -196,7 +196,7 @@ Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@
 endEditing(): void;
 ```
 
-Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L19)
+Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L19)
 
 #### Returns
 
@@ -214,7 +214,7 @@ Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@
 getValue(): string;
 ```
 
-Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L16)
+Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L16)
 
 #### Returns
 
@@ -232,7 +232,7 @@ Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@
 isEditorElement(target): boolean;
 ```
 
-Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L21)
+Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:21](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L21)
 
 #### Parameters
 
@@ -256,7 +256,7 @@ Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@
 onEnd(): void;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/safe-list-editor.d.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/safe-list-editor.d.ts#L9)
+Defined in: [rx-model/dist/entity-table/editors/safe-list-editor.d.ts:9](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/safe-list-editor.d.ts#L9)
 
 调用父类 onEnd，吞掉键盘导航场景下 parentNode 为 null 引发的 TypeError
 
@@ -276,7 +276,7 @@ Defined in: [rx-model/dist/entity-table/editors/safe-list-editor.d.ts:9](https:/
 onStart(__namedParameters): void;
 ```
 
-Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L17)
+Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L17)
 
 #### Parameters
 
@@ -300,7 +300,7 @@ Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@
 setValue(value): void;
 ```
 
-Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L15)
+Defined in: [node\_modules/.pnpm/@visactor+vtable-editors@1.26.9/node\_modules/@visactor/vtable-editors/cjs/list-editor.d.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/node_modules/.pnpm/@visactor+vtable-editors@1.26.9/node_modules/@visactor/vtable-editors/cjs/list-editor.d.ts#L15)
 
 #### Parameters
 

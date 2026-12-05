@@ -1,6 +1,6 @@
 # RxDBContext
 
-Defined in: [rx/src/rx.interface.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L56)
+Defined in: [rx/src/rx.interface.ts:56](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L56)
 
 RxDB 环境上下文
 
@@ -19,7 +19,7 @@ RxDB 环境上下文
 clientId?: string;
 ```
 
-Defined in: [rx/src/rx.interface.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L74)
+Defined in: [rx/src/rx.interface.ts:74](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L74)
 
 客户端唯一 ID
 
@@ -38,7 +38,7 @@ tab 冲突，pull/push 的"自己消息过滤"会失效，导致本 tab 把自�
 userId?: string;
 ```
 
-Defined in: [rx/src/rx.interface.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L63)
+Defined in: [rx/src/rx.interface.ts:63](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L63)
 
 当前登录用户 ID
 

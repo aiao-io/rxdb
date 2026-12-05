@@ -8,7 +8,7 @@ sidebar_label: 'GraphQueryResult⟨T⟩'
 type GraphQueryResult<T> = T[] & object;
 ```
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:145](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L145)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:145](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L145)
 
 带资源截断状态的图查询数组。
 

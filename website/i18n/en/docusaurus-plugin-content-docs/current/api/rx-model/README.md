@@ -64,7 +64,7 @@ Run package tests with:
 pnpm nx test rx-model --run
 ```
 
-Read the [English entity model guide](https://rxdb.aiao.io/en/docs/entity-model/) and the [Chinese mirror](https://github.com/aiao-io/rxdb/blob/main/packages/rx-model/README.zh-CN.md) for the full API examples.
+Read the [English entity model guide](https://rx.aiao.io/en/docs/entity-model/) and the [Chinese mirror](https://github.com/aiao-io/rx/blob/main/packages/rx-model/README.zh-CN.md) for the full API examples.
 
 Aiao RxDB 的实体模型工具，供各框架共用。
 

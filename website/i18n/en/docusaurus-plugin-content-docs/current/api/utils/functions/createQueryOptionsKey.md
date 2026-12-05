@@ -4,7 +4,7 @@
 function createQueryOptionsKey(options, label?): string;
 ```
 
-Defined in: [utils/src/object/createQueryOptionsKey.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/object/createQueryOptionsKey.ts#L92)
+Defined in: [utils/src/object/createQueryOptionsKey.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/object/createQueryOptionsKey.ts#L92)
 
 计算查询选项的内容 key，并把游标实体投影成确定的数据快照。
 

@@ -4,7 +4,7 @@
 const rxDBPluginSearch: Plugin<SearchPluginOptions>;
 ```
 
-Defined in: [rx-plugin-search/src/plugin.ts:904](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/plugin.ts#L904)
+Defined in: [rx-plugin-search/src/plugin.ts:904](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/plugin.ts#L904)
 
 插件工厂；与 `rxDBPluginTrigger` 等同形态。
 

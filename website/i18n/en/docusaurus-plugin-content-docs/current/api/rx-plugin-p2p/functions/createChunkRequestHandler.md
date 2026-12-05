@@ -4,7 +4,7 @@
 function createChunkRequestHandler(manifest, readRange): (request, signal?) => Promise<Uint8Array<ArrayBufferLike>>;
 ```
 
-Defined in: [rx-plugin-p2p/src/transfer.ts:497](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L497)
+Defined in: [rx-plugin-p2p/src/transfer.ts:497](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L497)
 
 建立只服务本清单内容的块请求处理器。
 

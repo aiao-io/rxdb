@@ -10,7 +10,7 @@ function dropIndicatorAnchor(
 } | null;
 ```
 
-Defined in: [rx-plugin-board/src/drop-resolution.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L121)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:121](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L121)
 
 落点反馈的可见锚点：插入线画在可见的前邻居之后，前邻居被筛掉时画在可见的后邻居之前；
 两侧都不可见或空列追加返回 `null`（调用方退回整列高亮）。

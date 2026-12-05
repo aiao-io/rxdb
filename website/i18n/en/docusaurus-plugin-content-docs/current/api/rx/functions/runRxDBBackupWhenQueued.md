@@ -4,7 +4,7 @@
 function runRxDBBackupWhenQueued<T>(queue, task, options): Promise<T>;
 ```
 
-Defined in: [rx/src/backup/backup-queue.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-queue.ts#L28)
+Defined in: [rx/src/backup/backup-queue.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-queue.ts#L28)
 
 在 adapter 的串行队列里执行备份任务，排队本身有时限、可取消。
 

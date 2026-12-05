@@ -1310,7 +1310,7 @@ jobs:
         with:
           use_oidc: true
           token: ${{ secrets.CODECOV_TOKEN }}
-          slug: aiao-io/rxdb
+          slug: aiao-io/rx
           codecov_yml_path: .github/codecov.yml
 
       - name: Upload test results to Codecov
@@ -1319,7 +1319,7 @@ jobs:
         with:
           use_oidc: true
           token: ${{ secrets.CODECOV_TOKEN }}
-          slug: aiao-io/rxdb
+          slug: aiao-io/rx
           codecov_yml_path: .github/codecov.yml
           report_type: test_results
 

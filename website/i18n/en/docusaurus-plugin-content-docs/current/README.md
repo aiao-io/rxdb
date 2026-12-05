@@ -16,4 +16,4 @@ RxDB gives Angular, React, and Vue applications an in-browser database, reactive
 
 The Admin, I18n, Board, and P2P package families are currently workspace packages. Run the examples from this repository until those packages are published.
 
-To run the checks or open a pull request, follow the [contributing guide](https://github.com/aiao-io/rxdb/blob/main/CONTRIBUTING.md).
+To run the checks or open a pull request, follow the [contributing guide](https://github.com/aiao-io/rx/blob/main/CONTRIBUTING.md).

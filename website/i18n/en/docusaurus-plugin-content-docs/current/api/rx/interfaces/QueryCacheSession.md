@@ -4,7 +4,7 @@ sidebar_label: 'QueryCacheSession⟨T⟩'
 
 # QueryCacheSession`<T>`
 
-Defined in: [rx/src/repository/query-cache-engine.interface.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L58)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L58)
 
 一个 QueryCache 实体一份的引擎会话。
 
@@ -27,7 +27,7 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:58](https://githu
 clear(): void;
 ```
 
-Defined in: [rx/src/repository/query-cache-engine.interface.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L83)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:83](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L83)
 
 清空记忆。
 
@@ -49,7 +49,7 @@ Defined in: [rx/src/repository/query-cache-engine.interface.ts:83](https://githu
 createPrimary(localAdapter, remoteAdapter): QueryCachePrimary<T>;
 ```
 
-Defined in: [rx/src/repository/query-cache-engine.interface.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L73)
+Defined in: [rx/src/repository/query-cache-engine.interface.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-cache-engine.interface.ts#L73)
 
 建一个主仓储。
 

@@ -32,7 +32,7 @@ type RestoreInput =
     };
 ```
 
-Defined in: [rx-plugin-board/src/restore-machine.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/restore-machine.ts#L14)
+Defined in: [rx-plugin-board/src/restore-machine.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/restore-machine.ts#L14)
 
 状态机输入（宿主把用户动作与执行结果翻译成输入）。
 

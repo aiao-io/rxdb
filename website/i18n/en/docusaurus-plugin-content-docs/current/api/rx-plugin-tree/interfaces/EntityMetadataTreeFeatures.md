@@ -1,6 +1,6 @@
 # EntityMetadataTreeFeatures
 
-Defined in: [rx-plugin-tree/src/entity/tree-metadata.interface.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-metadata.interface.ts#L12)
+Defined in: [rx-plugin-tree/src/entity/tree-metadata.interface.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-metadata.interface.ts#L12)
 
 实体元数据树形结构特性接口
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-tree/src/entity/tree-metadata.interface.ts:12](https://gi
 hasChildren?: boolean;
 ```
 
-Defined in: [rx-plugin-tree/src/entity/tree-metadata.interface.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-metadata.interface.ts#L34)
+Defined in: [rx-plugin-tree/src/entity/tree-metadata.interface.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-metadata.interface.ts#L34)
 
 是否有子节点
 在树结构里使用，表示当前节点是否有子节点
@@ -31,7 +31,7 @@ false;
 type?: "adjacency-list";
 ```
 
-Defined in: [rx-plugin-tree/src/entity/tree-metadata.interface.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-metadata.interface.ts#L27)
+Defined in: [rx-plugin-tree/src/entity/tree-metadata.interface.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-metadata.interface.ts#L27)
 
 树形结构类型
 

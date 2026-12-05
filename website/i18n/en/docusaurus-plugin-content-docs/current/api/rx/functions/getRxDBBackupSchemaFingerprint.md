@@ -4,7 +4,7 @@
 function getRxDBBackupSchemaFingerprint(rxdb): string;
 ```
 
-Defined in: [rx/src/backup/backup-target.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-target.ts#L31)
+Defined in: [rx/src/backup/backup-target.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-target.ts#L31)
 
 实体结构指纹。
 

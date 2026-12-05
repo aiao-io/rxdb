@@ -2,9 +2,9 @@
   "name": "@aiao/rx-adapter-sqliteai",
   "version": "0.0.28",
   "description": "SQLiteAI adapter with vector and AI functions for Aiao RxDB.",
-  "homepage": "https://rxdb.aiao.io/docs/adapters/sqliteai",
+  "homepage": "https://rx.aiao.io/docs/adapters/sqliteai",
   "bugs": {
-    "url": "https://github.com/aiao-io/rxdb/issues"
+    "url": "https://github.com/aiao-io/rx/issues"
   },
   "keywords": [
     "aiao",
@@ -17,7 +17,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aiao-io/rxdb.git",
+    "url": "git+https://github.com/aiao-io/rx.git",
     "directory": "packages/rx-adapter-sqliteai"
   },
   "type": "module",

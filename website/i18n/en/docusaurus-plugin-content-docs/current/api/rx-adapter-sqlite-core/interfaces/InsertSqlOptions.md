@@ -1,6 +1,6 @@
 # InsertSqlOptions
 
-Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L24)
+Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L24)
 
 生成插入 SQL 时的选项。
 
@@ -16,7 +16,7 @@ Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:24](https://github
 clientId?: string;
 ```
 
-Defined in: [rx/dist/rx.interface.d.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx.interface.d.ts#L70)
+Defined in: [rx/dist/rx.interface.d.ts:70](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx.interface.d.ts#L70)
 
 客户端唯一 ID
 
@@ -39,7 +39,7 @@ tab 冲突，pull/push 的"自己消息过滤"会失效，导致本 tab 把自�
 createdAt?: Date;
 ```
 
-Defined in: [rx/dist/repository/query.interface.d.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/query.interface.d.ts#L109)
+Defined in: [rx/dist/repository/query.interface.d.ts:109](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/query.interface.d.ts#L109)
 
 #### Inherited from
 
@@ -53,7 +53,7 @@ Defined in: [rx/dist/repository/query.interface.d.ts:109](https://github.com/aia
 encryption?: EncryptionContext;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L26)
+Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L26)
 
 ---
 
@@ -63,7 +63,7 @@ Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:26](https://github
 returning?: false;
 ```
 
-Defined in: [rx/dist/repository/query.interface.d.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/query.interface.d.ts#L104)
+Defined in: [rx/dist/repository/query.interface.d.ts:104](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/query.interface.d.ts#L104)
 
 是否返回数据
 
@@ -79,7 +79,7 @@ Defined in: [rx/dist/repository/query.interface.d.ts:104](https://github.com/aia
 updatedAt?: Date;
 ```
 
-Defined in: [rx/dist/repository/query.interface.d.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/query.interface.d.ts#L108)
+Defined in: [rx/dist/repository/query.interface.d.ts:108](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/repository/query.interface.d.ts#L108)
 
 自定义更新时间
 
@@ -95,7 +95,7 @@ Defined in: [rx/dist/repository/query.interface.d.ts:108](https://github.com/aia
 useReplace?: boolean;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L25)
+Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/entity/insert_sql.ts#L25)
 
 ---
 
@@ -105,7 +105,7 @@ Defined in: [rx-adapter-sqlite-core/src/entity/insert\_sql.ts:25](https://github
 userId?: string;
 ```
 
-Defined in: [rx/dist/rx.interface.d.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx.interface.d.ts#L60)
+Defined in: [rx/dist/rx.interface.d.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx.interface.d.ts#L60)
 
 当前登录用户 ID
 

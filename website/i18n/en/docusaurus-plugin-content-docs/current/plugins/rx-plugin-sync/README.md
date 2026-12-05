@@ -1,6 +1,6 @@
 # @aiao/rx-plugin-sync
 
-> Implements: [US-025 core plugin extraction](https://github.com/aiao-io/rxdb/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
+> Implements: [US-025 core plugin extraction](https://github.com/aiao-io/rx/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
 
 Push-pull sync, conflict landing, and repository dependency ordering. Install it and `rxdb.syncManager` exists.
 

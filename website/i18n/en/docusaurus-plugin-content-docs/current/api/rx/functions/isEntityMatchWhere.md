@@ -4,7 +4,7 @@
 function isEntityMatchWhere<T>(entity, ruleGroup): boolean;
 ```
 
-Defined in: [rx/src/query/query-matching.utils.ts:398](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/query-matching.utils.ts#L398)
+Defined in: [rx/src/query/query-matching.utils.ts:398](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/query/query-matching.utils.ts#L398)
 
 判断实体是否匹配规则组
 

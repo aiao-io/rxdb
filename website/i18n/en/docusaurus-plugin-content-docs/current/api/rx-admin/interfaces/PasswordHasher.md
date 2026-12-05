@@ -1,6 +1,6 @@
 # PasswordHasher
 
-Defined in: [widgets/lock.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L5)
+Defined in: [widgets/lock.ts:5](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L5)
 
 密码哈希。
 
@@ -12,7 +12,7 @@ Defined in: [widgets/lock.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 hash(password, salt): Promise<string>;
 ```
 
-Defined in: [widgets/lock.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L12)
+Defined in: [widgets/lock.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L12)
 
 对密码加盐哈希。
 

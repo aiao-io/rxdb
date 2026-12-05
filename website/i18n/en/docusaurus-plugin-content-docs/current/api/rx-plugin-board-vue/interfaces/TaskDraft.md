@@ -1,6 +1,6 @@
 # TaskDraft
 
-Defined in: [rx-plugin-board/dist/detail-service.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/detail-service.d.ts#L24)
+Defined in: [rx-plugin-board/dist/detail-service.d.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/detail-service.d.ts#L24)
 
 详情草稿：打开后只编辑内存态。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-board/dist/detail-service.d.ts:24](https://github.com/aia
 readonly description: string;
 ```
 
-Defined in: [rx-plugin-board/dist/detail-service.d.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/detail-service.d.ts#L26)
+Defined in: [rx-plugin-board/dist/detail-service.d.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/detail-service.d.ts#L26)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-plugin-board/dist/detail-service.d.ts:26](https://github.com/aia
 readonly dueDate: string | null;
 ```
 
-Defined in: [rx-plugin-board/dist/detail-service.d.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/detail-service.d.ts#L27)
+Defined in: [rx-plugin-board/dist/detail-service.d.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/detail-service.d.ts#L27)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-board/dist/detail-service.d.ts:27](https://github.com/aia
 readonly labelIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [rx-plugin-board/dist/detail-service.d.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/detail-service.d.ts#L28)
+Defined in: [rx-plugin-board/dist/detail-service.d.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/detail-service.d.ts#L28)
 
 ---
 
@@ -42,4 +42,4 @@ Defined in: [rx-plugin-board/dist/detail-service.d.ts:28](https://github.com/aia
 readonly title: string;
 ```
 
-Defined in: [rx-plugin-board/dist/detail-service.d.ts:25](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/detail-service.d.ts#L25)
+Defined in: [rx-plugin-board/dist/detail-service.d.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/detail-service.d.ts#L25)

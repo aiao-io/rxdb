@@ -1,6 +1,6 @@
 # TauriOptions
 
-Defined in: [rx-adapter-tauri/src/tauri-options.interface.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-tauri/src/tauri-options.interface.ts#L23)
+Defined in: [rx-adapter-tauri/src/tauri-options.interface.ts:23](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-tauri/src/tauri-options.interface.ts#L23)
 
 Tauri 适配器选项。
 
@@ -28,7 +28,7 @@ Electron 侧可以省略它，因为 preload 用 `contextBridge` 把传输层挂
 batchTimeout?: number;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts#L38)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts#L38)
 
 变更事件的防抖窗口（毫秒），省略时用 host 的默认值。
 
@@ -49,7 +49,7 @@ Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:
 databaseName?: string;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts#L30)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts#L30)
 
 覆盖逻辑数据库名。
 
@@ -71,7 +71,7 @@ Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:
 repositories?: Record<string, AdapterRepositoryConstructor<RxDBAdapterSqliteBase>>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/sqlite-core.types.d.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/sqlite-core.types.d.ts#L92)
+Defined in: [rx-adapter-sqlite-core/dist/sqlite-core.types.d.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/sqlite-core.types.d.ts#L92)
 
 #### Inherited from
 
@@ -85,7 +85,7 @@ Defined in: [rx-adapter-sqlite-core/dist/sqlite-core.types.d.ts:92](https://gith
 readonly transport: DesktopHostTransport;
 ```
 
-Defined in: [rx-adapter-tauri/src/tauri-options.interface.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-tauri/src/tauri-options.interface.ts#L30)
+Defined in: [rx-adapter-tauri/src/tauri-options.interface.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-tauri/src/tauri-options.interface.ts#L30)
 
 与 Rust 宿主通信的传输层，通常由 [createTauriHostTransport](/api/rx-adapter-tauri/functions/createTauriHostTransport.md) 建。
 

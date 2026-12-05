@@ -4,7 +4,7 @@
 function useFindByCursor<T>(EntityType, options): RxDBResource<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-vue/src/hooks.ts:338](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L338)
+Defined in: [rx-vue/src/hooks.ts:338](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L338)
 
 使用游标分页查找实体
 

@@ -4,7 +4,7 @@
 function getTableContainer(table): HTMLElement | undefined;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/vtable-compat.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/vtable-compat.ts#L40)
+Defined in: [rx-model/src/entity-table/vtable/vtable-compat.ts:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/vtable-compat.ts#L40)
 
 获取表格 DOM 容器元素
 

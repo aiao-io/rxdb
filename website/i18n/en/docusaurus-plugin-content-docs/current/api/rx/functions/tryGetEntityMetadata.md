@@ -4,7 +4,7 @@
 function tryGetEntityMetadata(target): Readonly<EntityMetadataType> | undefined;
 ```
 
-Defined in: [rx/src/rx-utils.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L59)
+Defined in: [rx/src/rx-utils.ts:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L59)
 
 探测实体元数据：查不到返回 `undefined`，不抛错。
 

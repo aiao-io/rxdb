@@ -4,7 +4,7 @@
 function useRepositoryQuery<T, TOptions, RT>(EntityType, method, defaultValue, options): RxDBResource<RT>;
 ```
 
-Defined in: [rx-vue/src/hooks.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L124)
+Defined in: [rx-vue/src/hooks.ts:124](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L124)
 
 RxDB 仓库查询的核心钩子实现，管理响应式订阅和状态更新。
 

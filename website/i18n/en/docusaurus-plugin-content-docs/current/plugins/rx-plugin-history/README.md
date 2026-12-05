@@ -1,6 +1,6 @@
 # @aiao/rx-plugin-history
 
-> Implements: [US-025 core plugin extraction](https://github.com/aiao-io/rxdb/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
+> Implements: [US-025 core plugin extraction](https://github.com/aiao-io/rx/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
 
 History, undo/redo, and branches. Install it and `rxdb.versionManager` exists.
 

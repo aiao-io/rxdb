@@ -1,6 +1,6 @@
 # DisconnectRxdbResultPayload
 
-Defined in: [types.ts:168](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L168)
+Defined in: [types.ts:168](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L168)
 
 断开 RxDB 实例的结果载荷。
 
@@ -18,7 +18,7 @@ Defined in: [types.ts:168](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 error: string | null;
 ```
 
-Defined in: [types.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L174)
+Defined in: [types.ts:174](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L174)
 
 失败原因；成功时为 `null`。
 
@@ -30,7 +30,7 @@ Defined in: [types.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 requestId: string;
 ```
 
-Defined in: [types.ts:170](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L170)
+Defined in: [types.ts:170](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L170)
 
 回显请求的 `requestId`，用于把结果对回发起方。
 
@@ -42,7 +42,7 @@ Defined in: [types.ts:170](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 status: DisconnectStatus;
 ```
 
-Defined in: [types.ts:176](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L176)
+Defined in: [types.ts:176](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L176)
 
 断开走到了哪条路径。
 
@@ -54,6 +54,6 @@ Defined in: [types.ts:176](https://github.com/aiao-io/rxdb/blob/167a80d18ca19842
 success: boolean;
 ```
 
-Defined in: [types.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L172)
+Defined in: [types.ts:172](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L172)
 
 是否已确定不再持有该实例。

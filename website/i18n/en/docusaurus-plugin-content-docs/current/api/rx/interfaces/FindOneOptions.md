@@ -4,7 +4,7 @@ sidebar_label: 'FindOneOptions⟨T, U, W⟩'
 
 # FindOneOptions`<T, U, W>`
 
-Defined in: [rx/src/repository/query-options.interface.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L23)
+Defined in: [rx/src/repository/query-options.interface.ts:23](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L23)
 
 FindOne 查询选项
 
@@ -24,7 +24,7 @@ FindOne 查询选项
 orderBy?: OrderBy<W>[];
 ```
 
-Defined in: [rx/src/repository/query-options.interface.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L29)
+Defined in: [rx/src/repository/query-options.interface.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L29)
 
 ---
 
@@ -34,4 +34,4 @@ Defined in: [rx/src/repository/query-options.interface.ts:29](https://github.com
 where: U;
 ```
 
-Defined in: [rx/src/repository/query-options.interface.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L28)
+Defined in: [rx/src/repository/query-options.interface.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query-options.interface.ts#L28)

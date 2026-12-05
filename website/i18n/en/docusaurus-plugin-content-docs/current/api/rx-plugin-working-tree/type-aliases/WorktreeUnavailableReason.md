@@ -20,7 +20,7 @@ type WorktreeUnavailableReason =
   | 'name_taken';
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-errors.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-errors.ts#L31)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-errors.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-errors.ts#L31)
 
 检出位打不开、改不了名的原因。
 

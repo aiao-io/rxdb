@@ -4,7 +4,7 @@
 function reorderTab(state, key, toIndex): TabsState;
 ```
 
-Defined in: [tabs/tabs-ops.ts:199](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L199)
+Defined in: [tabs/tabs-ops.ts:199](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/tabs/tabs-ops.ts#L199)
 
 把页签移到目标位置；目标位置被限制在其所属分组（固定 / 非固定）之内。
 

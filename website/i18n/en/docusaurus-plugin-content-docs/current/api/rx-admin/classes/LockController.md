@@ -1,6 +1,6 @@
 # LockController
 
-Defined in: [widgets/lock.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L72)
+Defined in: [widgets/lock.ts:72](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L72)
 
 锁屏：遮住界面，密码解锁。
 
@@ -17,7 +17,7 @@ Defined in: [widgets/lock.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18c
 new LockController(options): LockController;
 ```
 
-Defined in: [widgets/lock.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L87)
+Defined in: [widgets/lock.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L87)
 
 创建控制器并读取已保存的锁定状态。
 
@@ -41,7 +41,7 @@ Defined in: [widgets/lock.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18c
 get locked(): ReadableStore<boolean>;
 ```
 
-Defined in: [widgets/lock.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L79)
+Defined in: [widgets/lock.ts:79](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L79)
 
 是否处于锁定状态。
 
@@ -57,7 +57,7 @@ Defined in: [widgets/lock.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18c
 destroy(): void;
 ```
 
-Defined in: [widgets/lock.ts:146](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L146)
+Defined in: [widgets/lock.ts:146](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L146)
 
 停止跨标签监听。
 
@@ -73,7 +73,7 @@ Defined in: [widgets/lock.ts:146](https://github.com/aiao-io/rxdb/blob/167a80d18
 hasPassword(): boolean;
 ```
 
-Defined in: [widgets/lock.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L96)
+Defined in: [widgets/lock.ts:96](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L96)
 
 是否已设置锁屏密码；未设置时锁屏界面要求先设置。
 
@@ -89,7 +89,7 @@ Defined in: [widgets/lock.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18c
 lock(): void;
 ```
 
-Defined in: [widgets/lock.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L101)
+Defined in: [widgets/lock.ts:101](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L101)
 
 锁定界面。
 
@@ -105,7 +105,7 @@ Defined in: [widgets/lock.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18
 resetPassword(): void;
 ```
 
-Defined in: [widgets/lock.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L140)
+Defined in: [widgets/lock.ts:140](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L140)
 
 忘记密码：清除密码并解锁。数据不受影响。
 
@@ -121,7 +121,7 @@ Defined in: [widgets/lock.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18
 setPassword(password): Promise<void>;
 ```
 
-Defined in: [widgets/lock.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L111)
+Defined in: [widgets/lock.ts:111](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L111)
 
 设置（或更换）锁屏密码并解锁。
 
@@ -147,7 +147,7 @@ Defined in: [widgets/lock.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18
 unlock(): void;
 ```
 
-Defined in: [widgets/lock.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L134)
+Defined in: [widgets/lock.ts:134](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L134)
 
 直接解锁（不校验）。
 
@@ -163,7 +163,7 @@ Defined in: [widgets/lock.ts:134](https://github.com/aiao-io/rxdb/blob/167a80d18
 unlockWith(password): Promise<boolean>;
 ```
 
-Defined in: [widgets/lock.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L124)
+Defined in: [widgets/lock.ts:124](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/lock.ts#L124)
 
 校验密码并解锁。
 

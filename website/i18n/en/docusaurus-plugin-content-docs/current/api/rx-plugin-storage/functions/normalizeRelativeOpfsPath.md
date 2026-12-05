@@ -4,7 +4,7 @@
 function normalizeRelativeOpfsPath(path): string;
 ```
 
-Defined in: [rx-plugin-storage/src/paths.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/paths.ts#L94)
+Defined in: [rx-plugin-storage/src/paths.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-storage/src/paths.ts#L94)
 
 把 storage 路径规范化为不带开头 `/` 的 OPFS 相对路径。
 

@@ -1,6 +1,6 @@
 # BoardStorage
 
-Defined in: [rx-plugin-board/src/board-storage.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L10)
+Defined in: [rx-plugin-board/src/board-storage.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L10)
 
 键值存储接口（宿主注入：浏览器 `localStorage` / 测试内存表）。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-board/src/board-storage.ts:10](https://github.com/aiao-io
 get(key): string | null;
 ```
 
-Defined in: [rx-plugin-board/src/board-storage.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L11)
+Defined in: [rx-plugin-board/src/board-storage.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L11)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [rx-plugin-board/src/board-storage.ts:11](https://github.com/aiao-io
 remove(key): void;
 ```
 
-Defined in: [rx-plugin-board/src/board-storage.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L13)
+Defined in: [rx-plugin-board/src/board-storage.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L13)
 
 #### Parameters
 
@@ -52,7 +52,7 @@ Defined in: [rx-plugin-board/src/board-storage.ts:13](https://github.com/aiao-io
 set(key, value): void;
 ```
 
-Defined in: [rx-plugin-board/src/board-storage.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L12)
+Defined in: [rx-plugin-board/src/board-storage.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/board-storage.ts#L12)
 
 #### Parameters
 

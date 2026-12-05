@@ -1,6 +1,6 @@
 # EntityFieldConfig
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L24)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L24)
 
 实体字段配置
 
@@ -12,7 +12,7 @@ Defined in: [rx-model/dist/entity-field.utils.d.ts:24](https://github.com/aiao-i
 displayName: string;
 ```
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L28)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L28)
 
 显示名称
 
@@ -24,7 +24,7 @@ Defined in: [rx-model/dist/entity-field.utils.d.ts:28](https://github.com/aiao-i
 encrypted?: boolean;
 ```
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L61)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:61](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L61)
 
 是否为加密列
 仅在元数据声明 `encrypted: true` 时输出该键
@@ -37,7 +37,7 @@ Defined in: [rx-model/dist/entity-field.utils.d.ts:61](https://github.com/aiao-i
 enumValues?: readonly string[];
 ```
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L40)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L40)
 
 枚举类型的可选值
 
@@ -49,7 +49,7 @@ Defined in: [rx-model/dist/entity-field.utils.d.ts:40](https://github.com/aiao-i
 field: string;
 ```
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L26)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L26)
 
 字段名
 
@@ -61,7 +61,7 @@ Defined in: [rx-model/dist/entity-field.utils.d.ts:26](https://github.com/aiao-i
 format?: FieldFormat;
 ```
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L51)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:51](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L51)
 
 字段语义标注（只影响展示与控件选择，不改变运行时值类型）
 仅在元数据声明 `format` 时输出该键
@@ -74,7 +74,7 @@ Defined in: [rx-model/dist/entity-field.utils.d.ts:51](https://github.com/aiao-i
 keyValueSchema?: Record<string, KeyValueSchemaEntry>;
 ```
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L42)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L42)
 
 键值类型字段的 Schema
 
@@ -86,7 +86,7 @@ Defined in: [rx-model/dist/entity-field.utils.d.ts:42](https://github.com/aiao-i
 nullable?: boolean;
 ```
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L34)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L34)
 
 是否可为空
 
@@ -98,7 +98,7 @@ Defined in: [rx-model/dist/entity-field.utils.d.ts:34](https://github.com/aiao-i
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L56)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:56](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L56)
 
 枚举/多选值的展示元数据（label / color / disabled），键是 `enum` 的子集
 仅在元数据声明 `options` 时输出该键
@@ -111,7 +111,7 @@ Defined in: [rx-model/dist/entity-field.utils.d.ts:56](https://github.com/aiao-i
 readonly?: boolean;
 ```
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L32)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L32)
 
 是否只读
 
@@ -123,7 +123,7 @@ Defined in: [rx-model/dist/entity-field.utils.d.ts:32](https://github.com/aiao-i
 relatedEntityName?: string;
 ```
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L44)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L44)
 
 关系字段关联的实体名
 
@@ -135,7 +135,7 @@ Defined in: [rx-model/dist/entity-field.utils.d.ts:44](https://github.com/aiao-i
 relatedNamespace?: string;
 ```
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L46)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L46)
 
 关系字段关联实体的命名空间
 
@@ -147,7 +147,7 @@ Defined in: [rx-model/dist/entity-field.utils.d.ts:46](https://github.com/aiao-i
 required?: boolean;
 ```
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L36)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L36)
 
 是否必填
 
@@ -159,7 +159,7 @@ Defined in: [rx-model/dist/entity-field.utils.d.ts:36](https://github.com/aiao-i
 type: EntityFieldType;
 ```
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L30)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L30)
 
 字段类型
 
@@ -171,6 +171,6 @@ Defined in: [rx-model/dist/entity-field.utils.d.ts:30](https://github.com/aiao-i
 unique?: boolean;
 ```
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L38)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L38)
 
 是否唯一

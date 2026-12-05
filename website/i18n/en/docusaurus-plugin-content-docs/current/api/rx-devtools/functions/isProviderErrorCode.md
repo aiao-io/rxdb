@@ -24,7 +24,7 @@ function isProviderErrorCode(
   | 'operation_failed';
 ```
 
-Defined in: [v2/errors.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/errors.ts#L117)
+Defined in: [v2/errors.ts:117](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/errors.ts#L117)
 
 判断值是否为 provider 错误码。
 

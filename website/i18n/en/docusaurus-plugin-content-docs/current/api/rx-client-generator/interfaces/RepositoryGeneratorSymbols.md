@@ -1,6 +1,6 @@
 # RepositoryGeneratorSymbols
 
-Defined in: [generators/RepositoryGenerator.interface.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L67)
+Defined in: [generators/RepositoryGenerator.interface.ts:67](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L67)
 
 生成器自报的产物符号
 
@@ -20,7 +20,7 @@ Defined in: [generators/RepositoryGenerator.interface.ts:67](https://github.com/
 readonly entityInterfaces?: readonly string[];
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L76)
+Defined in: [generators/RepositoryGenerator.interface.ts:76](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L76)
 
 实体类要 `implements` 的接口名，从 [IRepositoryGenerator.entityBaseModuleSpecifier](/api/rx-client-generator/interfaces/IRepositoryGenerator.md#entitybasemodulespecifier)
 引入；非空时取代默认的 `IEntity`。
@@ -33,7 +33,7 @@ Defined in: [generators/RepositoryGenerator.interface.ts:76](https://github.com/
 readonly instanceMembers?: readonly string[];
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L71)
+Defined in: [generators/RepositoryGenerator.interface.ts:71](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L71)
 
 写入实体类的实例成员名。
 
@@ -45,6 +45,6 @@ Defined in: [generators/RepositoryGenerator.interface.ts:71](https://github.com/
 readonly types?: readonly RepositoryGeneratorTypeSymbol[];
 ```
 
-Defined in: [generators/RepositoryGenerator.interface.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L69)
+Defined in: [generators/RepositoryGenerator.interface.ts:69](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGenerator.interface.ts#L69)
 
 写入实体声明文件的顶层类型。

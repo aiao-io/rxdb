@@ -4,7 +4,7 @@
 function isDevToolsProviderDescriptorSet(value): value is readonly DevToolsProviderDescriptor[];
 ```
 
-Defined in: [provider/descriptor.ts:189](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L189)
+Defined in: [provider/descriptor.ts:189](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L189)
 
 判断值是否为合法的 descriptor 集合：每个领域最多一份。
 

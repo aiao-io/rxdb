@@ -4,7 +4,7 @@
 function createWorkingTreeCommitsInitialRows(entityManager, branchIds): any[];
 ```
 
-Defined in: [rx-plugin-working-tree/src/migrations/0004-working-tree-commits.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/migrations/0004-working-tree-commits.ts#L54)
+Defined in: [rx-plugin-working-tree/src/migrations/0004-working-tree-commits.ts:54](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/migrations/0004-working-tree-commits.ts#L54)
 
 造出 epic-006 持久层的全部初始行（§8 第 2–3 步）
 

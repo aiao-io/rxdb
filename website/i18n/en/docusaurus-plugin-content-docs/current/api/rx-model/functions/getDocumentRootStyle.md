@@ -4,7 +4,7 @@
 function getDocumentRootStyle(): Pick<CSSStyleDeclaration, 'getPropertyValue'> | undefined;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-theme.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-theme.ts#L50)
+Defined in: [rx-model/src/entity-table/vtable/table-theme.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-theme.ts#L50)
 
 获取文档根元素的计算样式
 

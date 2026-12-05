@@ -1,6 +1,6 @@
 # IPGliteClient
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:233](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L233)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:233](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L233)
 
 PGlite 客户端的最小公开契约。
 
@@ -15,7 +15,7 @@ PGlite 客户端的最小公开契约。
 readonly pendingNotificationCount?: number;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:315](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L315)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:315](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L315)
 
 尚未分发的 NOTIFY 行事件数量。
 
@@ -27,7 +27,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:315](https://github.com/aiao-
 describeQuery?(query, options?): Promise<DescribeQueryResult>;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:278](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L278)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:278](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L278)
 
 描述查询
 
@@ -58,7 +58,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:278](https://github.com/aiao-
 disconnect(): Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:335](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L335)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:335](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L335)
 
 #### Returns
 
@@ -72,7 +72,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:335](https://github.com/aiao-
 exec(query, options?): Promise<Results[]>;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:266](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L266)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:266](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L266)
 
 执行 SQL 查询，可以包含多个语句
 使用 PostgreSQL 的"简单查询"协议消息
@@ -98,7 +98,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:266](https://github.com/aiao-
 forceClose(): Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:334](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L334)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:334](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L334)
 
 不执行持久化同步，直接释放客户端资源。
 
@@ -114,7 +114,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:334](https://github.com/aiao-
 hasStoragePeer?(): boolean;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:302](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L302)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:302](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L302)
 
 当前 realm 中是否有其他客户端持有同一份持久化存储。
 
@@ -130,7 +130,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:302](https://github.com/aiao-
 init(dbName, options): Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:234](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L234)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:234](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L234)
 
 #### Parameters
 
@@ -155,7 +155,7 @@ liveQuery?<T>(
 ): Promise<LiveQuery<T>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:327](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L327)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:327](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L327)
 
 创建 PGlite live query，数据变化时自动回调
 
@@ -194,7 +194,7 @@ query<T>(
 ): Promise<Results<T>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:243](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L243)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:243](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L243)
 
 执行单个 SQL 语句
 使用 PostgreSQL 的"扩展查询"协议消息
@@ -227,7 +227,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:243](https://github.com/aiao-
 runExclusive ? <T>fn : Promise<T>;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:299](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L299)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:299](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L299)
 
 独占运行函数，在函数运行期间不允许其他事务或查询
 这在使用 execProtocol 方法时特别有用，因为它们不会被阻塞，
@@ -265,7 +265,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:299](https://github.com/aiao-
 snapshotDataDir ? <T>fn : Promise<T>;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:312](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L312)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:312](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L312)
 
 在一致快照上读取数据目录。
 
@@ -299,7 +299,7 @@ Worker 客户端不提供，[RxDBAdapterPGlite.backup](/api/rx-adapter-pglite/cl
 sql<T>(sqlStrings, ...params): Promise<Results<T>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:258](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L258)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:258](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L258)
 
 执行单个 SQL 语句，类似于 query，但使用模板语句，其中模板值将被视为参数
 
@@ -338,7 +338,7 @@ const results = await db.sql`SELECT * FROM ${identifier`foo`} WHERE id = ${id}`;
 transaction<T>(callback): Promise<T>;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:285](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L285)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:285](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L285)
 
 执行事务
 
@@ -368,7 +368,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:285](https://github.com/aiao-
 version(): Promise<string>;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:336](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L336)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:336](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L336)
 
 #### Returns
 

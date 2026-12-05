@@ -4,7 +4,7 @@
 function inRule<F, V>(field, values): object;
 ```
 
-Defined in: [rx-plugin-board/src/query.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/query.ts#L23)
+Defined in: [rx-plugin-board/src/query.ts:23](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/query.ts#L23)
 
 `field IN [...]` 规则。
 

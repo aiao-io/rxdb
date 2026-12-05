@@ -4,7 +4,7 @@
 function getEntityType(metadata): EntityType;
 ```
 
-Defined in: [rx/src/rx-utils.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L75)
+Defined in: [rx/src/rx-utils.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-utils.ts#L75)
 
 从实体元数据取回实体类。
 

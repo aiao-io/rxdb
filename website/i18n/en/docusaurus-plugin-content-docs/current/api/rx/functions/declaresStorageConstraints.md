@@ -4,7 +4,7 @@
 function declaresStorageConstraints(metadata): boolean;
 ```
 
-Defined in: [rx/src/system/constraint-drift.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/constraint-drift.ts#L83)
+Defined in: [rx/src/system/constraint-drift.ts:83](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/constraint-drift.ts#L83)
 
 实体是否声明了任何声明式存储约束（CHECK / 条件唯一索引 / 区间排他，含继承来的）。
 

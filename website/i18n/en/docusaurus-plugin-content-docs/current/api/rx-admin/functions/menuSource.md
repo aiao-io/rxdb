@@ -4,7 +4,7 @@
 function menuSource<T>(shell): PaletteSource;
 ```
 
-Defined in: [shell/builtins.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/builtins.ts#L59)
+Defined in: [shell/builtins.ts:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/builtins.ts#L59)
 
 菜单来源：每个带路由的菜单项一条（带路由的节点也照常收录它的后代），副标题是它所在的父级路径。
 

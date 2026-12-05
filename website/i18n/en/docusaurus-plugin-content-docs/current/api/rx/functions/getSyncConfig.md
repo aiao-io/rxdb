@@ -4,7 +4,7 @@
 function getSyncConfig(metadata, globalSync?): SyncOptions | undefined;
 ```
 
-Defined in: [rx/src/sync-contract/sync-type-utils.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L30)
+Defined in: [rx/src/sync-contract/sync-type-utils.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L30)
 
 获取实体的有效同步配置（支持全局配置回退）
 

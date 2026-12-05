@@ -1,6 +1,6 @@
 # LayoutState
 
-Defined in: [layout/layout-state.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L16)
+Defined in: [layout/layout-state.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L16)
 
 推导出的布局，三端壳按它渲染，不再各自判断。
 
@@ -12,7 +12,7 @@ Defined in: [layout/layout-state.ts:16](https://github.com/aiao-io/rxdb/blob/167
 readonly brandInHeader: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L36)
+Defined in: [layout/layout-state.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L36)
 
 Logo 放在顶栏（顶部导航与顶栏+侧栏）而不是侧栏头部。
 
@@ -24,7 +24,7 @@ Logo 放在顶栏（顶部导航与顶栏+侧栏）而不是侧栏头部。
 readonly contentMaxWidth: number | null;
 ```
 
-Defined in: [layout/layout-state.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L50)
+Defined in: [layout/layout-state.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L50)
 
 内容区最大宽度（px），`null` 不限。
 
@@ -36,7 +36,7 @@ Defined in: [layout/layout-state.ts:50](https://github.com/aiao-io/rxdb/blob/167
 readonly contentPadding: object;
 ```
 
-Defined in: [layout/layout-state.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L52)
+Defined in: [layout/layout-state.ts:52](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L52)
 
 内容区四向内边距（px）。
 
@@ -72,7 +72,7 @@ readonly top: number;
 readonly footerFixed: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L46)
+Defined in: [layout/layout-state.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L46)
 
 页脚固定在视口底部。
 
@@ -84,7 +84,7 @@ Defined in: [layout/layout-state.ts:46](https://github.com/aiao-io/rxdb/blob/167
 readonly footerHeight: number;
 ```
 
-Defined in: [layout/layout-state.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L48)
+Defined in: [layout/layout-state.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L48)
 
 页脚高度（px）。
 
@@ -96,7 +96,7 @@ Defined in: [layout/layout-state.ts:48](https://github.com/aiao-io/rxdb/blob/167
 readonly headerHeight: number;
 ```
 
-Defined in: [layout/layout-state.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L32)
+Defined in: [layout/layout-state.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L32)
 
 顶栏高度（px）。
 
@@ -108,7 +108,7 @@ Defined in: [layout/layout-state.ts:32](https://github.com/aiao-io/rxdb/blob/167
 readonly headerMenu: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L34)
+Defined in: [layout/layout-state.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L34)
 
 顶栏渲染水平菜单。
 
@@ -120,7 +120,7 @@ Defined in: [layout/layout-state.ts:34](https://github.com/aiao-io/rxdb/blob/167
 readonly mode: LayoutMode;
 ```
 
-Defined in: [layout/layout-state.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L18)
+Defined in: [layout/layout-state.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L18)
 
 生效的布局模式（移动端一律按侧栏导航，侧栏以抽屉呈现）。
 
@@ -132,7 +132,7 @@ Defined in: [layout/layout-state.ts:18](https://github.com/aiao-io/rxdb/blob/167
 readonly semiDarkHeader: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L61)
+Defined in: [layout/layout-state.ts:61](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L61)
 
 顶栏使用半深色。
 
@@ -144,7 +144,7 @@ Defined in: [layout/layout-state.ts:61](https://github.com/aiao-io/rxdb/blob/167
 readonly semiDarkSidebar: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L59)
+Defined in: [layout/layout-state.ts:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L59)
 
 侧栏使用半深色。
 
@@ -156,7 +156,7 @@ Defined in: [layout/layout-state.ts:59](https://github.com/aiao-io/rxdb/blob/167
 readonly showBreadcrumb: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L40)
+Defined in: [layout/layout-state.ts:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L40)
 
 是否显示面包屑。
 
@@ -168,7 +168,7 @@ Defined in: [layout/layout-state.ts:40](https://github.com/aiao-io/rxdb/blob/167
 readonly showFooter: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L44)
+Defined in: [layout/layout-state.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L44)
 
 是否显示页脚。
 
@@ -180,7 +180,7 @@ Defined in: [layout/layout-state.ts:44](https://github.com/aiao-io/rxdb/blob/167
 readonly showHeader: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L30)
+Defined in: [layout/layout-state.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L30)
 
 是否渲染顶栏。
 
@@ -192,7 +192,7 @@ Defined in: [layout/layout-state.ts:30](https://github.com/aiao-io/rxdb/blob/167
 readonly showMenuToggle: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L38)
+Defined in: [layout/layout-state.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L38)
 
 顶栏显示菜单开关按钮。
 
@@ -204,7 +204,7 @@ Defined in: [layout/layout-state.ts:38](https://github.com/aiao-io/rxdb/blob/167
 readonly showSidebar: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L20)
+Defined in: [layout/layout-state.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L20)
 
 是否渲染侧栏。
 
@@ -216,7 +216,7 @@ Defined in: [layout/layout-state.ts:20](https://github.com/aiao-io/rxdb/blob/167
 readonly showTabbar: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L42)
+Defined in: [layout/layout-state.ts:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L42)
 
 是否显示页签栏。
 
@@ -228,7 +228,7 @@ Defined in: [layout/layout-state.ts:42](https://github.com/aiao-io/rxdb/blob/167
 readonly sidebarCollapsed: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L24)
+Defined in: [layout/layout-state.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L24)
 
 侧栏折叠为图标轨（仅桌面）。
 
@@ -240,7 +240,7 @@ Defined in: [layout/layout-state.ts:24](https://github.com/aiao-io/rxdb/blob/167
 readonly sidebarDrawer: boolean;
 ```
 
-Defined in: [layout/layout-state.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L22)
+Defined in: [layout/layout-state.ts:22](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L22)
 
 侧栏以抽屉（覆盖层）呈现。
 
@@ -252,7 +252,7 @@ Defined in: [layout/layout-state.ts:22](https://github.com/aiao-io/rxdb/blob/167
 readonly sidebarExpandedWidth: number;
 ```
 
-Defined in: [layout/layout-state.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L28)
+Defined in: [layout/layout-state.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L28)
 
 侧栏展开宽度（px），悬停展开与抽屉使用。
 
@@ -264,6 +264,6 @@ Defined in: [layout/layout-state.ts:28](https://github.com/aiao-io/rxdb/blob/167
 readonly sidebarWidth: number;
 ```
 
-Defined in: [layout/layout-state.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L26)
+Defined in: [layout/layout-state.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L26)
 
 侧栏占位宽度（px）：折叠取折叠宽度，抽屉不占位。

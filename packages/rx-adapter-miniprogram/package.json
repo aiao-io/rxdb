@@ -2,9 +2,9 @@
   "name": "@aiao/rx-adapter-miniprogram",
   "version": "0.0.28",
   "description": "Experimental WeChat, Douyin and Alipay Mini Program adapter for local SQLite storage.",
-  "homepage": "https://rxdb.aiao.io/docs/adapters",
+  "homepage": "https://rx.aiao.io/docs/adapters",
   "bugs": {
-    "url": "https://github.com/aiao-io/rxdb/issues"
+    "url": "https://github.com/aiao-io/rx/issues"
   },
   "keywords": [
     "aiao",
@@ -19,7 +19,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aiao-io/rxdb.git",
+    "url": "git+https://github.com/aiao-io/rx.git",
     "directory": "packages/rx-adapter-miniprogram"
   },
   "type": "module",

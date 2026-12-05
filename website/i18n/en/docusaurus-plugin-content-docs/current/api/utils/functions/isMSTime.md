@@ -4,7 +4,7 @@
 function isMSTime(value): value is MSTime;
 ```
 
-Defined in: [utils/src/date/isMSTime.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/date/isMSTime.ts#L24)
+Defined in: [utils/src/date/isMSTime.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/date/isMSTime.ts#L24)
 
 判断是否是 ms 时间字符串
 

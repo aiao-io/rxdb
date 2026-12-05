@@ -1,6 +1,6 @@
 # DevToolsRxdbDatabaseProviderPorts
 
-Defined in: [rx/database-provider.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L58)
+Defined in: [rx/database-provider.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L58)
 
 `database` provider 的构造端口。
 
@@ -12,7 +12,7 @@ Defined in: [rx/database-provider.ts:58](https://github.com/aiao-io/rxdb/blob/16
 readonly canClearI18nMissing?: boolean;
 ```
 
-Defined in: [rx/database-provider.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L92)
+Defined in: [rx/database-provider.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L92)
 
 当前session确实允许清空诊断。
 
@@ -24,7 +24,7 @@ Defined in: [rx/database-provider.ts:92](https://github.com/aiao-io/rxdb/blob/16
 getEntityMetadata: GetEntityMetadataFn;
 ```
 
-Defined in: [rx/database-provider.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L77)
+Defined in: [rx/database-provider.ts:77](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L77)
 
 实体元数据读取函数；异常按上游语义透传（不遮罩等于明文泄漏）。
 
@@ -36,7 +36,7 @@ Defined in: [rx/database-provider.ts:77](https://github.com/aiao-io/rxdb/blob/16
 readonly i18n?: DevToolsI18nPort;
 ```
 
-Defined in: [rx/database-provider.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L90)
+Defined in: [rx/database-provider.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L90)
 
 应用显式提供的国际化运行时。
 
@@ -48,7 +48,7 @@ Defined in: [rx/database-provider.ts:90](https://github.com/aiao-io/rxdb/blob/16
 readonly runtime: "browser" | "electron" | "tauri";
 ```
 
-Defined in: [rx/database-provider.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L80)
+Defined in: [rx/database-provider.ts:80](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L80)
 
 仅用于 descriptor 显示。
 
@@ -60,7 +60,7 @@ Defined in: [rx/database-provider.ts:80](https://github.com/aiao-io/rxdb/blob/16
 emitEvent(eventType, data): void;
 ```
 
-Defined in: [rx/database-provider.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L88)
+Defined in: [rx/database-provider.ts:88](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L88)
 
 把一条已遮罩、已序列化的 RxDB 事件推给对端。
 
@@ -83,7 +83,7 @@ Defined in: [rx/database-provider.ts:88](https://github.com/aiao-io/rxdb/blob/16
 getRxDB(): DevToolsRxDB | undefined;
 ```
 
-Defined in: [rx/database-provider.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L74)
+Defined in: [rx/database-provider.ts:74](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L74)
 
 取当前 RxDB 实例。
 

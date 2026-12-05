@@ -4,7 +4,7 @@
 function getTableNameByMetadata(metadata, tableSet): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/table-name-resolver.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table-name-resolver.ts#L103)
+Defined in: [rx-adapter-pglite/src/table-name-resolver.ts:103](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/table-name-resolver.ts#L103)
 
 实体在给定表集里的完全限定表名。
 

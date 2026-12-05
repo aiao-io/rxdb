@@ -69,7 +69,7 @@ function getSqliteWasmAssetUrl(vfs: 'opfs' | 'idb'): string {
 }
 
 function getPgliteDataDir(storageName: string, opfsAvailable: boolean): string {
-  return opfsAvailable ? `opfs-ahp://rx-benchmarks/${storageName}/` : `idb://${storageName}`;
+  return opfsAvailable ? `opfs-ahp://rxdb-benchmarks/${storageName}/` : `idb://${storageName}`;
 }
 
 let opfsAvailablePromise: Promise<boolean> | undefined;

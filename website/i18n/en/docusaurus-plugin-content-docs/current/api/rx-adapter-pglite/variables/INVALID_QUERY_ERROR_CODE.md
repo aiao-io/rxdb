@@ -4,7 +4,7 @@
 const INVALID_QUERY_ERROR_CODE: 'INVALID_QUERY';
 ```
 
-Defined in: [rx-adapter-pglite/src/pglite.utils.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L128)
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:128](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L128)
 
 查询编译失败的错误码：`where` / `orderBy` 无法被翻译成 SQL。
 

@@ -4,7 +4,7 @@
 function shouldAutoFocusCodeEditor(state): boolean;
 ```
 
-Defined in: [accessibility.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/accessibility.ts#L82)
+Defined in: [accessibility.ts:82](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/accessibility.ts#L82)
 
 判断初始化时是否应当执行 `autoFocus`。
 

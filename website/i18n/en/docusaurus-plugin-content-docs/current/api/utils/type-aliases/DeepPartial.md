@@ -12,7 +12,7 @@ type DeepPartial<T> = {
 };
 ```
 
-Defined in: [utils/src/types/DeepPartial.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/types/DeepPartial.ts#L46)
+Defined in: [utils/src/types/DeepPartial.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/types/DeepPartial.ts#L46)
 
 创建一个类型的深度部分类型
 所有属性（包括嵌套对象和数组元素的属性）都变为可选

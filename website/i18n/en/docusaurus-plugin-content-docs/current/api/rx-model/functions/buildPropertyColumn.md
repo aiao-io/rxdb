@@ -4,7 +4,7 @@
 function buildPropertyColumn(config): ColumnDefine;
 ```
 
-Defined in: [rx-model/src/entity-table/columns/column-utils.ts:241](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L241)
+Defined in: [rx-model/src/entity-table/columns/column-utils.ts:241](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/columns/column-utils.ts#L241)
 
 根据属性类型配置构建 VTable ColumnDefine
 

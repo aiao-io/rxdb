@@ -1,6 +1,6 @@
 # ICascadeOptions
 
-Defined in: [rx/src/entity/relation-types.interface.ts:163](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L163)
+Defined in: [rx/src/entity/relation-types.interface.ts:163](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L163)
 
 外键级联选项接口
 定义关系的外键约束配置
@@ -26,7 +26,7 @@ onDelete?:
   | OnDeleteAction;
 ```
 
-Defined in: [rx/src/entity/relation-types.interface.ts:182](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L182)
+Defined in: [rx/src/entity/relation-types.interface.ts:182](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L182)
 
 删除时的级联行为
 定义删除父表记录时如何处理子表的外键
@@ -64,7 +64,7 @@ onUpdate?:
   | OnUpdateAction;
 ```
 
-Defined in: [rx/src/entity/relation-types.interface.ts:205](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L205)
+Defined in: [rx/src/entity/relation-types.interface.ts:205](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L205)
 
 更新时的级联行为
 定义更新父表主键时如何处理子表的外键

@@ -4,7 +4,7 @@
 function useSearch(source, options?): UseSearchReturn;
 ```
 
-Defined in: [rx-plugin-search-angular/src/inject-search.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-angular/src/inject-search.ts#L110)
+Defined in: [rx-plugin-search-angular/src/inject-search.ts:110](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search-angular/src/inject-search.ts#L110)
 
 将 `SearchHandle` 的响应式输出适配为 Angular signal。
 

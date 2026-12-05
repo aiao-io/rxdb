@@ -4,7 +4,7 @@
 const useEntityDetailHeadless: (options) => UseEntityDetailResult = useEntityDetail;
 ```
 
-Defined in: [rx-model-vue/src/headless.ts:145](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L145)
+Defined in: [rx-model-vue/src/headless.ts:145](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L145)
 
 useEntityDetailHeadless 的等价命名别名。
 

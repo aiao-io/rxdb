@@ -2,9 +2,9 @@
   "name": "@aiao/rx-admin-react",
   "version": "0.0.28",
   "description": "React bindings for the Aiao RxDB admin shell: layout, preferences drawer, tab bar, command palette and lock screen.",
-  "homepage": "https://rxdb.aiao.io/docs",
+  "homepage": "https://rx.aiao.io/docs",
   "bugs": {
-    "url": "https://github.com/aiao-io/rxdb/issues"
+    "url": "https://github.com/aiao-io/rx/issues"
   },
   "keywords": [
     "aiao",
@@ -18,7 +18,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aiao-io/rxdb.git",
+    "url": "git+https://github.com/aiao-io/rx.git",
     "directory": "packages/rx-admin-react"
   },
   "files": [

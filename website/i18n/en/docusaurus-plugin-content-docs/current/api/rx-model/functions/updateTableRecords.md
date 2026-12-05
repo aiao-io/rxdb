@@ -4,7 +4,7 @@
 function updateTableRecords(table, records, prevColumns, newColumns): void;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-operations.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-operations.ts#L100)
+Defined in: [rx-model/src/entity-table/vtable/table-operations.ts:100](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-operations.ts#L100)
 
 更新表格数据并恢复列宽（按 field 名匹配，容忍列增删）
 

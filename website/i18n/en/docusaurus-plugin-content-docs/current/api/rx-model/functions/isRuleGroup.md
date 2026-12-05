@@ -4,7 +4,7 @@
 function isRuleGroup<T>(item): item is QueryBuilderRuleGroup<T>;
 ```
 
-Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:205](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L205)
+Defined in: [rx-model/src/query-builder/models/query-builder-state.ts:205](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/models/query-builder-state.ts#L205)
 
 类型守卫：判断是否为规则组
 

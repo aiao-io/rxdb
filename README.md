@@ -2,11 +2,11 @@
 
 # RxDB
 
-[![PR CI](https://github.com/aiao-io/rxdb/actions/workflows/pr.yml/badge.svg?branch=main)](https://github.com/aiao-io/rxdb/actions/workflows/pr.yml)
+[![PR CI](https://github.com/aiao-io/rx/actions/workflows/pr.yml/badge.svg?branch=main)](https://github.com/aiao-io/rx/actions/workflows/pr.yml)
 [![npm](https://img.shields.io/npm/v/@aiao/rx)](https://www.npmjs.com/package/@aiao/rx)
-[![codecov](https://codecov.io/gh/aiao-io/rxdb/graph/badge.svg?token=VJW8U2PNBG)](https://codecov.io/gh/aiao-io/rxdb)
+[![codecov](https://codecov.io/gh/aiao-io/rx/graph/badge.svg?token=VJW8U2PNBG)](https://codecov.io/gh/aiao-io/rx)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Docs](https://img.shields.io/badge/docs-rxdb.aiao.io-0ea5e9)](https://rxdb.aiao.io/en/)
+[![Docs](https://img.shields.io/badge/docs-rx.aiao.io-0ea5e9)](https://rx.aiao.io/en/)
 
 </div>
 
@@ -20,17 +20,17 @@ This project is a TypeScript data layer for local-first applications. It combine
 - Use one model declaration for database schemas, TypeScript types, and reactive data flows.
 - Run SQLite directly in the browser to build offline-first applications with app-like behavior.
 
-> The capability summary follows the current `main` branch. Admin, I18n, Board, and P2P packages are not yet part of the npm release set. Run examples from this workspace and check the [compatibility matrix](https://rxdb.aiao.io/en/docs/compatibility) before consuming published packages.
+> The capability summary follows the current `main` branch. Admin, I18n, Board, and P2P packages are not yet part of the npm release set. Run examples from this workspace and check the [compatibility matrix](https://rx.aiao.io/en/docs/compatibility) before consuming published packages.
 
 Chinese readers can use the [简体中文 README](README.zh-CN.md).
 
 ## Demo
 
-| Framework | URL                                                            |
-| --------- | -------------------------------------------------------------- |
-| Angular   | [rxdb.aiao.io/demo/angular](https://rxdb.aiao.io/demo/angular) |
-| React     | [rxdb.aiao.io/demo/react](https://rxdb.aiao.io/demo/react)     |
-| Vue       | [rxdb.aiao.io/demo/vue](https://rxdb.aiao.io/demo/vue)         |
+| Framework | URL                                                        |
+| --------- | ---------------------------------------------------------- |
+| Angular   | [rx.aiao.io/demo/angular](https://rx.aiao.io/demo/angular) |
+| React     | [rx.aiao.io/demo/react](https://rx.aiao.io/demo/react)     |
+| Vue       | [rx.aiao.io/demo/vue](https://rx.aiao.io/demo/vue)         |
 
 ## What problem does RxDB solve?
 
@@ -64,9 +64,9 @@ Related projects include [Jazz](https://jazz.tools/), [LiveStore](https://github
 | Hosts            | Browser, Node.js 26+, Electron, and Tauri                                         |
 
 > [!NOTE]
-> The API is still evolving. Pin versions before production use and follow the [migration guide](https://rxdb.aiao.io/en/docs/migration/). The status overview tracks progress ([100/160 delivered](requirements/status-overview.md)).
+> The API is still evolving. Pin versions before production use and follow the [migration guide](https://rx.aiao.io/en/docs/migration/). The status overview tracks progress ([100/160 delivered](requirements/status-overview.md)).
 
-Support and feedback are welcome. Use the [bug report](https://github.com/aiao-io/rxdb/issues/new?template=bug_report.yml), [feature request](https://github.com/aiao-io/rxdb/issues/new?template=feature_request.yml), or [question form](https://github.com/aiao-io/rxdb/issues/new?template=question.yml).
+Support and feedback are welcome. Use the [bug report](https://github.com/aiao-io/rx/issues/new?template=bug_report.yml), [feature request](https://github.com/aiao-io/rx/issues/new?template=feature_request.yml), or [question form](https://github.com/aiao-io/rx/issues/new?template=question.yml).
 
 ## Install
 
@@ -109,7 +109,7 @@ const database = new RxDB({
 });
 ```
 
-The [Getting Started documentation](https://rxdb.aiao.io/en/docs/getting-started/) contains the complete setup for adapters, repositories, and framework bindings.
+The [Getting Started documentation](https://rx.aiao.io/en/docs/getting-started/) contains the complete setup for adapters, repositories, and framework bindings.
 
 ## Workspace development
 
@@ -165,7 +165,7 @@ The project is working toward a stable 1.0 release. Current work focuses on publ
 - [Status overview](requirements/status-overview.md)
 - [Roadmap](requirements/roadmap.md)
 - [Release plan](requirements/release-plan.md)
-- [Compatibility matrix](https://rxdb.aiao.io/en/docs/compatibility)
+- [Compatibility matrix](https://rx.aiao.io/en/docs/compatibility)
 - [English support plan](requirements/english-support-plan.md)
 
 ## Contributing

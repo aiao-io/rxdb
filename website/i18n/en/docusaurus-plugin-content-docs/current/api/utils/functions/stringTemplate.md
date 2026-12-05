@@ -4,7 +4,7 @@
 function stringTemplate(templateString, data): string;
 ```
 
-Defined in: [utils/src/string/stringTemplate.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/string/stringTemplate.ts#L16)
+Defined in: [utils/src/string/stringTemplate.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/string/stringTemplate.ts#L16)
 
 使用对象路径替换模板中的 `${path}` 占位符
 

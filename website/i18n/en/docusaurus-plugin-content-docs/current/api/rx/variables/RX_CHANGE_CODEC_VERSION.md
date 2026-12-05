@@ -4,7 +4,7 @@
 const RX_CHANGE_CODEC_VERSION: 1;
 ```
 
-Defined in: [rx/src/system/change-codec.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change-codec.ts#L33)
+Defined in: [rx/src/system/change-codec.ts:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change-codec.ts#L33)
 
 当前编/解码协议的版本号。
 

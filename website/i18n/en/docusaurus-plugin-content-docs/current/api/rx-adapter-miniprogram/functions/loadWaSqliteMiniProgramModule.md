@@ -4,7 +4,7 @@
 function loadWaSqliteMiniProgramModule(options, host): Promise<WaSqliteEmscriptenModule>;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/loader.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/loader.ts#L39)
+Defined in: [rx-adapter-miniprogram/src/loader.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/loader.ts#L39)
 
 使用小程序 WASM 运行时加载同步 wa-sqlite Emscripten 模块。
 

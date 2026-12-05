@@ -1,6 +1,6 @@
 # DevToolsClock
 
-Defined in: [v2/clock.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/clock.ts#L33)
+Defined in: [v2/clock.ts:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/clock.ts#L33)
 
 协议时钟端口。
 
@@ -17,7 +17,7 @@ Defined in: [v2/clock.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 now(): number;
 ```
 
-Defined in: [v2/clock.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/clock.ts#L40)
+Defined in: [v2/clock.ts:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/clock.ts#L40)
 
 当前时刻，单位毫秒。
 
@@ -37,7 +37,7 @@ Defined in: [v2/clock.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 setTimeout(handler, delayMs): DevToolsCancelTimer;
 ```
 
-Defined in: [v2/clock.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/clock.ts#L49)
+Defined in: [v2/clock.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/clock.ts#L49)
 
 登记一次性延时回调。
 

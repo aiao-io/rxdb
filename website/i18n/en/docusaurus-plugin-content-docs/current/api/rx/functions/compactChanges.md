@@ -4,7 +4,7 @@
 function compactChanges<T>(changes, actions?): SwitchVersionActions;
 ```
 
-Defined in: [rx/src/sync-contract/compact-changes.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/compact-changes.ts#L46)
+Defined in: [rx/src/sync-contract/compact-changes.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/compact-changes.ts#L46)
 
 压缩变更列表为 SwitchVersionActions（专用于 Push 场景）
 

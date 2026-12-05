@@ -4,7 +4,7 @@
 function needsOfflineWrite(metadata, globalSync?): boolean;
 ```
 
-Defined in: [rx/src/sync-contract/sync-type-utils.ts:312](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L312)
+Defined in: [rx/src/sync-contract/sync-type-utils.ts:312](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L312)
 
 检查 repository 在远端不可达时是否接受本地写（并在恢复连接后重放）
 

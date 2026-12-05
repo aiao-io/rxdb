@@ -1,6 +1,6 @@
 # EntityFormController
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L85)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:85](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L85)
 
 表单的共享状态和动作。
 
@@ -16,7 +16,7 @@ Defined in: [rx-model/dist/entity-form/headless.d.ts:85](https://github.com/aiao
 new EntityFormController(options): EntityFormController;
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L89)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:89](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L89)
 
 #### Parameters
 
@@ -38,7 +38,7 @@ Defined in: [rx-model/dist/entity-form/headless.d.ts:89](https://github.com/aiao
 get snapshot(): EntityFormSnapshot;
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L88)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:88](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L88)
 
 当前不可变快照；每次读取都会返回新的数据对象。
 
@@ -54,7 +54,7 @@ Defined in: [rx-model/dist/entity-form/headless.d.ts:88](https://github.com/aiao
 cancel(): EntityFormData;
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L131)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:131](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L131)
 
 恢复到最近一次 setData / setEntity 的输入并发出取消事件。
 
@@ -70,7 +70,7 @@ Defined in: [rx-model/dist/entity-form/headless.d.ts:131](https://github.com/aia
 discardInput(fieldName): void;
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:127](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L127)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:127](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L127)
 
 丢弃字段尚未通过解析的输入，保留最近一次合法值。
 
@@ -97,7 +97,7 @@ Defined in: [rx-model/dist/entity-form/headless.d.ts:127](https://github.com/aia
 dispose(): void;
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:133](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L133)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:133](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L133)
 
 解除订阅并阻止后续动作通知。
 
@@ -115,7 +115,7 @@ getFieldState(fieldName):
   | undefined;
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L91)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:91](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L91)
 
 读取单个字段的渲染状态。
 
@@ -138,7 +138,7 @@ Defined in: [rx-model/dist/entity-form/headless.d.ts:91](https://github.com/aiao
 setData(data): void;
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L95)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L95)
 
 替换宿主数据，并清除旧的输入与错误。
 
@@ -160,7 +160,7 @@ Defined in: [rx-model/dist/entity-form/headless.d.ts:95](https://github.com/aiao
 setEntity(entity): void;
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L97)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:97](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L97)
 
 将实体转换为表单数据后替换宿主数据。
 
@@ -190,7 +190,7 @@ setField(fieldName, rawValue):
 };
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L109)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:109](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L109)
 
 解析并写入字段。
 
@@ -223,7 +223,7 @@ Defined in: [rx-model/dist/entity-form/headless.d.ts:109](https://github.com/aia
 setFields(fields): void;
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L99)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:99](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L99)
 
 更新字段元数据并清理无法映射到新字段的错误。
 
@@ -245,7 +245,7 @@ Defined in: [rx-model/dist/entity-form/headless.d.ts:99](https://github.com/aiao
 setMode(mode): void;
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L103)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:103](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L103)
 
 切换模式；view 模式会阻止所有字段写入和提交。
 
@@ -267,7 +267,7 @@ Defined in: [rx-model/dist/entity-form/headless.d.ts:103](https://github.com/aia
 setRelatedEntityProvider(provider): void;
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L101)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:101](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L101)
 
 更新关系候选提供者并刷新只读展示值。
 
@@ -289,7 +289,7 @@ Defined in: [rx-model/dist/entity-form/headless.d.ts:101](https://github.com/aia
 submit(): EntityFormSubmitResult;
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:129](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L129)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:129](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L129)
 
 校验并返回数据及相对初始实体的变更集；尚未修正的解析错误同样使提交失败。
 
@@ -305,7 +305,7 @@ Defined in: [rx-model/dist/entity-form/headless.d.ts:129](https://github.com/aia
 subscribe(listener): () => void;
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L93)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:93](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L93)
 
 订阅状态和动作事件，返回可安全重复调用的清理函数。
 
@@ -327,7 +327,7 @@ Defined in: [rx-model/dist/entity-form/headless.d.ts:93](https://github.com/aiao
 validate(): FormValidationResult;
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L121)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:121](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L121)
 
 校验当前数据，不产生提交副作用。
 

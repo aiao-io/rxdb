@@ -1,6 +1,6 @@
 # QueryGroupComponent
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:310](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L310)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:310](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L310)
 
 查询规则组组件（递归）
 
@@ -33,7 +33,7 @@ new QueryGroupComponent(): QueryGroupComponent;
 readonly addGroup: OutputEmitterRef<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:323](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L323)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:323](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L323)
 
 ---
 
@@ -46,7 +46,7 @@ readonly addRule: OutputEmitterRef<{
 }>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:322](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L322)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:322](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L322)
 
 ---
 
@@ -56,7 +56,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 readonly allowCollapse: InputSignal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:320](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L320)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:320](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L320)
 
 是否允许展开/收起组（默认开启）
 
@@ -68,7 +68,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 readonly canAddGroup: Signal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:332](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L332)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:332](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L332)
 
 是否可以添加子组（未达到最大深度）
 
@@ -80,7 +80,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 readonly collapsed: WritableSignal<boolean>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:329](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L329)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:329](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L329)
 
 当前组是否已折叠
 
@@ -92,7 +92,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 readonly depth: InputSignal<number>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:316](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L316)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:316](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L316)
 
 ---
 
@@ -102,7 +102,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 readonly dragDropHandler: InputSignal<QueryDragDropHandler | undefined>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:318](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L318)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:318](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L318)
 
 ---
 
@@ -112,7 +112,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 readonly errors: InputSignal<ValidationError[]>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:315](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L315)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:315](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L315)
 
 ---
 
@@ -122,7 +122,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 readonly fields: InputSignal<FieldMetadata[]>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:314](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L314)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:314](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L314)
 
 ---
 
@@ -132,7 +132,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 readonly group: InputSignal<UIRuleGroup>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:313](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L313)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:313](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L313)
 
 ---
 
@@ -142,7 +142,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 readonly maxDepth: InputSignal<number>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:317](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L317)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:317](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L317)
 
 ---
 
@@ -152,7 +152,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 readonly nestingLimitHint: Signal<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:335](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L335)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:335](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L335)
 
 达到嵌套上限时展示给用户的原因（AC 要求「超过提示」，不能静默）
 
@@ -164,7 +164,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 readonly removeItem: OutputEmitterRef<string>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:324](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L324)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:324](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L324)
 
 ---
 
@@ -177,7 +177,7 @@ readonly updateCombinator: OutputEmitterRef<{
 }>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:326](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L326)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:326](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L326)
 
 ---
 
@@ -190,7 +190,7 @@ readonly updateRule: OutputEmitterRef<{
 }>;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:325](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L325)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:325](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L325)
 
 ## Accessors
 
@@ -202,7 +202,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 get modelI18n(): ModelI18n;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:341](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L341)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:341](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L341)
 
 ##### Returns
 
@@ -218,7 +218,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 get t(): (key, params?) => string;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:338](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L338)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:338](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L338)
 
 切换折叠状态
 
@@ -234,7 +234,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 asRule(item): UIRule;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:407](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L407)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:407](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L407)
 
 类型转换：转为规则
 
@@ -256,7 +256,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 asRuleGroup(item): UIRuleGroup;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:402](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L402)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:402](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L402)
 
 类型转换：转为规则组
 
@@ -278,7 +278,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 isDragging(itemId): boolean;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:416](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L416)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:416](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L416)
 
 #### Parameters
 
@@ -298,7 +298,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 isDropInvalid(itemId): boolean;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:425](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L425)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:425](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L425)
 
 #### Parameters
 
@@ -318,7 +318,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 isDropTarget(itemId, mode): boolean;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:420](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L420)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:420](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L420)
 
 #### Parameters
 
@@ -339,7 +339,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 isRuleGroup(item): item is UIRuleGroup;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:397](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L397)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:397](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L397)
 
 类型守卫：是否为规则组
 
@@ -361,7 +361,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 onAddGroup(): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:375](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L375)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:375](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L375)
 
 添加子组
 
@@ -377,7 +377,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 onAddRule(): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:357](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L357)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:357](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L357)
 
 添加规则
 
@@ -393,7 +393,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 onItemDragEnd(): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:496](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L496)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:496](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L496)
 
 #### Returns
 
@@ -407,7 +407,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 onItemDragLeave(event): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:457](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L457)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:457](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L457)
 
 #### Parameters
 
@@ -432,7 +432,7 @@ onItemDragOver(
 ): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:444](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L444)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:444](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L444)
 
 #### Parameters
 
@@ -455,7 +455,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 onItemDragStart(event, item): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:430](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L430)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:430](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L430)
 
 #### Parameters
 
@@ -481,7 +481,7 @@ onItemDrop(
 ): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:465](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L465)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:465](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L465)
 
 #### Parameters
 
@@ -504,7 +504,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 onRemove(): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:382](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L382)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:382](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L382)
 
 删除此组
 
@@ -520,7 +520,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 onRuleRemove(id): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:392](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L392)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:392](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L392)
 
 删除规则
 
@@ -542,7 +542,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 onRuleUpdate(event): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:387](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L387)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:387](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L387)
 
 规则更新
 
@@ -566,7 +566,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 toggleCollapse(): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:345](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L345)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:345](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L345)
 
 #### Returns
 
@@ -580,7 +580,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 toggleCombinator(combinator): void;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:350](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L350)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:350](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L350)
 
 切换组合器
 
@@ -602,7 +602,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 trackByItem(item): string;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:412](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L412)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:412](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L412)
 
 追踪函数
 

@@ -1,6 +1,6 @@
 # P2PChunkSource
 
-Defined in: [rx-plugin-p2p/src/transfer.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L20)
+Defined in: [rx-plugin-p2p/src/transfer.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L20)
 
 能从一个已认证 peer 请求文件块的最小通道。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-p2p/src/transfer.ts:20](https://github.com/aiao-io/rxdb/b
 readonly id: string;
 ```
 
-Defined in: [rx-plugin-p2p/src/transfer.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L22)
+Defined in: [rx-plugin-p2p/src/transfer.ts:22](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L22)
 
 peer 标识，用于隔离坏 peer 与汇报 `sourcesUsed`。
 
@@ -24,7 +24,7 @@ peer 标识，用于隔离坏 peer 与汇报 `sourcesUsed`。
 readonly requestChunk: (request, signal) => Promise<Uint8Array<ArrayBufferLike>>;
 ```
 
-Defined in: [rx-plugin-p2p/src/transfer.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L24)
+Defined in: [rx-plugin-p2p/src/transfer.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/transfer.ts#L24)
 
 请求一个字节区间；`signal` 在超时、取消或传输失败时中止。
 

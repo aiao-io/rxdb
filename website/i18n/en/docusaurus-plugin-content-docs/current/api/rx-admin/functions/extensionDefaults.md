@@ -4,7 +4,7 @@
 function extensionDefaults(extensions): Record<string, unknown>;
 ```
 
-Defined in: [preferences/schema/extension.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/extension.ts#L98)
+Defined in: [preferences/schema/extension.ts:98](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/extension.ts#L98)
 
 汇总扩展默认值。
 

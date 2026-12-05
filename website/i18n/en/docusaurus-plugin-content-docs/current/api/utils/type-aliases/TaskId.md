@@ -4,6 +4,6 @@
 type TaskId = string | number;
 ```
 
-Defined in: [utils/src/async/AsyncQueueExecutor.ts:2](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/async/AsyncQueueExecutor.ts#L2)
+Defined in: [utils/src/async/AsyncQueueExecutor.ts:2](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/async/AsyncQueueExecutor.ts#L2)
 
 任务去重标识。相同 id 的任务在前一次未结算前会复用同一个 Promise。

@@ -8,7 +8,7 @@ sidebar_label: 'RuleGroup⟨T, K, RT⟩'
 type RuleGroup<T, K, RT> = RuleGroupBase<T, K, RT>;
 ```
 
-Defined in: [rx/src/repository/query.interface.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L131)
+Defined in: [rx/src/repository/query.interface.ts:131](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L131)
 
 查询规则组（自动计算类型）
 

@@ -4,7 +4,7 @@ sidebar_label: 'FindTreeOptions⟨T, WhereType⟩'
 
 # FindTreeOptions`<T, WhereType>`
 
-Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-repository.interface.ts#L6)
+Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:6](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-repository.interface.ts#L6)
 
 树结构查询配置
 
@@ -25,7 +25,7 @@ entityId?:
   | null;
 ```
 
-Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-repository.interface.ts#L10)
+Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-repository.interface.ts#L10)
 
 查询的根实体 ID
 
@@ -37,7 +37,7 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:10](http
 level?: number;
 ```
 
-Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-repository.interface.ts#L41)
+Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-repository.interface.ts#L41)
 
 查询深度（层级数包含当前节点本身）
 
@@ -68,7 +68,7 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:41](http
 where?: WhereType;
 ```
 
-Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-repository.interface.ts#L20)
+Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-repository.interface.ts#L20)
 
 查询条件
 

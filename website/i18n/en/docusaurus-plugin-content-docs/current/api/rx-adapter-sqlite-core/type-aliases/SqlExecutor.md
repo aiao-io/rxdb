@@ -4,7 +4,7 @@
 type SqlExecutor = object;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L15)
+Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L15)
 
 能直发 SQL 的事务门面。
 
@@ -21,7 +21,7 @@ Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:15](
 execute(sql, bindings?): Promise<SqliteSuccessResult>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L16)
+Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L16)
 
 #### Parameters
 

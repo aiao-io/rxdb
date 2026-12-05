@@ -4,7 +4,7 @@
 function getCSSVariableValue(name, fallback, style?): string;
 ```
 
-Defined in: [rx-model/dist/entity-table/vtable/table-theme.d.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-theme.d.ts#L41)
+Defined in: [rx-model/dist/entity-table/vtable/table-theme.d.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-theme.d.ts#L41)
 
 读取单个 CSS 变量值，为空时回退到默认值
 

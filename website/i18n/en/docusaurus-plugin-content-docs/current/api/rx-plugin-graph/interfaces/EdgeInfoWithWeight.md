@@ -1,6 +1,6 @@
 # EdgeInfoWithWeight
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L81)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:81](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L81)
 
 边信息（带权重）
 
@@ -20,7 +20,7 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:81](https://githu
 direction: 'in' | 'out';
 ```
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L75)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L75)
 
 #### Inherited from
 
@@ -34,7 +34,7 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:75](https://githu
 sourceId: string;
 ```
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L73)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L73)
 
 #### Inherited from
 
@@ -48,7 +48,7 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:73](https://githu
 targetId: string;
 ```
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L74)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:74](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L74)
 
 #### Inherited from
 
@@ -62,4 +62,4 @@ Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:74](https://githu
 weight: number | null;
 ```
 
-Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L82)
+Defined in: [rx-plugin-graph/src/graph-repository.interface.ts:82](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-repository.interface.ts#L82)

@@ -4,7 +4,7 @@
 function buildFormFields(metadata, mode, i18n?): FormFieldConfig[];
 ```
 
-Defined in: [rx-model/dist/entity-form/form-fields.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/form-fields.d.ts#L11)
+Defined in: [rx-model/dist/entity-form/form-fields.d.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/form-fields.d.ts#L11)
 
 根据实体元数据和表单模式构建表单字段列表
 

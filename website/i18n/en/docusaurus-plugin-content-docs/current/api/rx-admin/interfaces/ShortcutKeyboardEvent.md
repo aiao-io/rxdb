@@ -1,6 +1,6 @@
 # ShortcutKeyboardEvent
 
-Defined in: [shortcuts/registry.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L20)
+Defined in: [shortcuts/registry.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L20)
 
 键盘事件，除按键信息外还需要能阻止默认行为。
 
@@ -16,7 +16,7 @@ Defined in: [shortcuts/registry.ts:20](https://github.com/aiao-io/rxdb/blob/167a
 readonly altKey: boolean;
 ```
 
-Defined in: [shortcuts/combo.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L17)
+Defined in: [shortcuts/combo.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L17)
 
 Alt（Option）是否按下。
 
@@ -32,7 +32,7 @@ Alt（Option）是否按下。
 readonly code: string;
 ```
 
-Defined in: [shortcuts/combo.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L11)
+Defined in: [shortcuts/combo.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L11)
 
 物理键位。
 
@@ -48,7 +48,7 @@ Defined in: [shortcuts/combo.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d
 readonly ctrlKey: boolean;
 ```
 
-Defined in: [shortcuts/combo.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L13)
+Defined in: [shortcuts/combo.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L13)
 
 Ctrl 是否按下。
 
@@ -64,7 +64,7 @@ Ctrl 是否按下。
 readonly isComposing?: boolean;
 ```
 
-Defined in: [shortcuts/registry.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L24)
+Defined in: [shortcuts/registry.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L24)
 
 输入法组合中。
 
@@ -76,7 +76,7 @@ Defined in: [shortcuts/registry.ts:24](https://github.com/aiao-io/rxdb/blob/167a
 readonly key: string;
 ```
 
-Defined in: [shortcuts/combo.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L9)
+Defined in: [shortcuts/combo.ts:9](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L9)
 
 产生的字符值。
 
@@ -92,7 +92,7 @@ Defined in: [shortcuts/combo.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d1
 readonly metaKey: boolean;
 ```
 
-Defined in: [shortcuts/combo.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L15)
+Defined in: [shortcuts/combo.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L15)
 
 Meta（Command / Windows）是否按下。
 
@@ -108,7 +108,7 @@ Meta（Command / Windows）是否按下。
 readonly repeat?: boolean;
 ```
 
-Defined in: [shortcuts/registry.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L26)
+Defined in: [shortcuts/registry.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L26)
 
 长按重复触发。
 
@@ -120,7 +120,7 @@ Defined in: [shortcuts/registry.ts:26](https://github.com/aiao-io/rxdb/blob/167a
 readonly shiftKey: boolean;
 ```
 
-Defined in: [shortcuts/combo.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L19)
+Defined in: [shortcuts/combo.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/combo.ts#L19)
 
 Shift 是否按下。
 
@@ -136,7 +136,7 @@ Shift 是否按下。
 readonly target?: unknown;
 ```
 
-Defined in: [shortcuts/registry.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L22)
+Defined in: [shortcuts/registry.ts:22](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L22)
 
 事件目标，用于判断是否正在输入。
 
@@ -148,7 +148,7 @@ Defined in: [shortcuts/registry.ts:22](https://github.com/aiao-io/rxdb/blob/167a
 preventDefault(): void;
 ```
 
-Defined in: [shortcuts/registry.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L28)
+Defined in: [shortcuts/registry.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shortcuts/registry.ts#L28)
 
 阻止浏览器默认行为。
 

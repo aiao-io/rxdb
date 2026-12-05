@@ -4,7 +4,7 @@
 function withTriggersDisabled<T>(adapter, tx, body, tableSet?): Promise<T>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L93)
+Defined in: [rx-adapter-sqlite-core/src/version/with\_triggers\_disabled.ts:93](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/version/with_triggers_disabled.ts#L93)
 
 在触发器停用的窗口内执行一段写入：删触发器 → 跑 `body` → 重建触发器。
 

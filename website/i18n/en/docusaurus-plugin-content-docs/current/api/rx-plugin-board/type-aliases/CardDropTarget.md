@@ -14,6 +14,6 @@ type CardDropTarget =
     };
 ```
 
-Defined in: [rx-plugin-board/src/drop-resolution.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L13)
+Defined in: [rx-plugin-board/src/drop-resolution.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/drop-resolution.ts#L13)
 
 卡片落点：两邻之间（首部 `prevId=null`、尾部 `nextId=null`）或空列追加。

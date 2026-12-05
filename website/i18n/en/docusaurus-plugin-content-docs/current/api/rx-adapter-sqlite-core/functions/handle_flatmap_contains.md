@@ -4,7 +4,7 @@
 function handle_flatmap_contains(entityMetadata, originalField, rule, tableAlias?): string | null;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:487](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L487)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_sql.utils.ts:487](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_sql.utils.ts#L487)
 
 处理 keyValue 字段的 contains/notContains 查询
 

@@ -1,6 +1,6 @@
 # ReplayerCommitRestoreEvent
 
-Defined in: [rx-plugin-replay/dist/replayer/mount-replayer.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay/dist/replayer/mount-replayer.d.ts#L16)
+Defined in: [rx-plugin-replay/dist/replayer/mount-replayer.d.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay/dist/replayer/mount-replayer.d.ts#L16)
 
 点 commit 标记恢复的结果；`restoreToCommit()` 抛错时 `reason` 为 `'error'`。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-replay/dist/replayer/mount-replayer.d.ts:16](https://gith
 readonly marker: ReplayCommitMarker;
 ```
 
-Defined in: [rx-plugin-replay/dist/replayer/mount-replayer.d.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay/dist/replayer/mount-replayer.d.ts#L17)
+Defined in: [rx-plugin-replay/dist/replayer/mount-replayer.d.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay/dist/replayer/mount-replayer.d.ts#L17)
 
 ---
 
@@ -28,4 +28,4 @@ readonly result:
 };
 ```
 
-Defined in: [rx-plugin-replay/dist/replayer/mount-replayer.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay/dist/replayer/mount-replayer.d.ts#L18)
+Defined in: [rx-plugin-replay/dist/replayer/mount-replayer.d.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-replay/dist/replayer/mount-replayer.d.ts#L18)

@@ -1,6 +1,6 @@
 # SchemaParserOptions
 
-Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:6](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts#L6)
+Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:6](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts#L6)
 
 解析器配置选项
 
@@ -12,7 +12,7 @@ Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:6](
 displayNameGenerator?: (fieldName, metadata?) => string;
 ```
 
-Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts#L34)
+Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts#L34)
 
 自定义显示名称生成器
 
@@ -36,7 +36,7 @@ Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:34]
 entityMetadataMap?: Map<string, Readonly<EntityMetadataType>>;
 ```
 
-Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts#L26)
+Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts#L26)
 
 实体元数据映射（用于解析关系字段的目标实体字段）
 键为实体名称，值为实体元数据
@@ -49,7 +49,7 @@ Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:26]
 fieldFilter?: (field) => boolean;
 ```
 
-Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts#L30)
+Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts#L30)
 
 自定义字段过滤器
 
@@ -71,7 +71,7 @@ Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:30]
 includeComputedProperties?: boolean;
 ```
 
-Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts#L16)
+Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts#L16)
 
 是否包含计算属性
 
@@ -89,7 +89,7 @@ false;
 includeForeignKeys?: boolean;
 ```
 
-Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts#L11)
+Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts#L11)
 
 是否包含外键字段
 
@@ -107,7 +107,7 @@ false;
 includeRelations?: boolean;
 ```
 
-Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:21](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts#L21)
+Defined in: [rx-model/dist/query-builder/services/schema-parser.service.d.ts:21](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/schema-parser.service.d.ts#L21)
 
 是否包含关系字段（用于 EXISTS 操作符）
 

@@ -8,7 +8,7 @@ sidebar_label: 'RxDBChangeCounter⟨W⟩'
 type RxDBChangeCounter<W> = (options) => Promise<number>;
 ```
 
-Defined in: [rx/src/sync-contract/change-records.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/change-records.ts#L18)
+Defined in: [rx/src/sync-contract/change-records.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/change-records.ts#L18)
 
 按条件数变更行。
 

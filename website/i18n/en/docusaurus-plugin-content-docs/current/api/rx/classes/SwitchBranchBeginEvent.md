@@ -1,6 +1,6 @@
 # SwitchBranchBeginEvent
 
-Defined in: [rx/src/rx-events.ts:430](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L430)
+Defined in: [rx/src/rx-events.ts:430](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L430)
 
 分支切换开始事件
 
@@ -16,7 +16,7 @@ Defined in: [rx/src/rx-events.ts:430](https://github.com/aiao-io/rxdb/blob/167a8
 new SwitchBranchBeginEvent(branchName): SwitchBranchBeginEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:423](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L423)
+Defined in: [rx/src/rx-events.ts:423](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L423)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/rx-events.ts:423](https://github.com/aiao-io/rxdb/blob/167a8
 readonly branchName: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:425](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L425)
+Defined in: [rx/src/rx-events.ts:425](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L425)
 
 分支名称
 
@@ -56,4 +56,4 @@ Defined in: [rx/src/rx-events.ts:425](https://github.com/aiao-io/rxdb/blob/167a8
 type: 'SWITCH_BRANCH_BEGIN' = SWITCH_BRANCH_BEGIN;
 ```
 
-Defined in: [rx/src/rx-events.ts:431](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L431)
+Defined in: [rx/src/rx-events.ts:431](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L431)

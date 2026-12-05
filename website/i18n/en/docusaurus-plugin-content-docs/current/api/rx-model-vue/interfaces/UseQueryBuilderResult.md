@@ -4,7 +4,7 @@ sidebar_label: 'UseQueryBuilderResult⟨T⟩'
 
 # UseQueryBuilderResult`<T>`
 
-Defined in: [rx-model-vue/src/headless.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L45)
+Defined in: [rx-model-vue/src/headless.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L45)
 
 UseQueryBuilderResult 的控制器与响应式快照。
 
@@ -22,7 +22,7 @@ UseQueryBuilderResult 的控制器与响应式快照。
 readonly controller: QueryBuilderController<T>;
 ```
 
-Defined in: [rx-model-vue/src/headless.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L46)
+Defined in: [rx-model-vue/src/headless.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L46)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [rx-model-vue/src/headless.ts:46](https://github.com/aiao-io/rxdb/bl
 readonly snapshot: ShallowRef<QueryBuilderSnapshot<T>>;
 ```
 
-Defined in: [rx-model-vue/src/headless.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L47)
+Defined in: [rx-model-vue/src/headless.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-vue/src/headless.ts#L47)

@@ -4,7 +4,7 @@
 function useGet<T>(EntityType, options): RxDBResource<InstanceType<T> | undefined>;
 ```
 
-Defined in: [rx-vue/src/hooks.ts:271](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L271)
+Defined in: [rx-vue/src/hooks.ts:271](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/hooks.ts#L271)
 
 通过 ID 获取单个实体
 

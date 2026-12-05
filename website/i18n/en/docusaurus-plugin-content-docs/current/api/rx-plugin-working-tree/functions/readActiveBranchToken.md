@@ -4,7 +4,7 @@
 function readActiveBranchToken(executor): Promise<ActiveBranchToken>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:176](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L176)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:176](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L176)
 
 读本实例当前分支的令牌：挂的那套表持有的分支
 

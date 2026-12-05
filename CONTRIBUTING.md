@@ -166,9 +166,9 @@ pnpm nx show project <project-name>
 
 ## Getting help
 
-- Read the [documentation](https://rxdb.aiao.io/en/).
-- Search [existing issues](https://github.com/aiao-io/rxdb/issues).
-- Use the [bug report](https://github.com/aiao-io/rxdb/issues/new?template=bug_report.yml), [feature request](https://github.com/aiao-io/rxdb/issues/new?template=feature_request.yml), or [question form](https://github.com/aiao-io/rxdb/issues/new?template=question.yml).
+- Read the [documentation](https://rx.aiao.io/en/).
+- Search [existing issues](https://github.com/aiao-io/rx/issues).
+- Use the [bug report](https://github.com/aiao-io/rx/issues/new?template=bug_report.yml), [feature request](https://github.com/aiao-io/rx/issues/new?template=feature_request.yml), or [question form](https://github.com/aiao-io/rx/issues/new?template=question.yml).
 
 ## License
 

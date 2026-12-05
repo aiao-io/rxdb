@@ -2,9 +2,9 @@
   "name": "@aiao/rx-adapter-encrypted",
   "version": "0.0.28",
   "description": "Transparent AES-GCM field encryption wrapper for Aiao database adapters.",
-  "homepage": "https://rxdb.aiao.io/docs/adapters/encrypted",
+  "homepage": "https://rx.aiao.io/docs/adapters/encrypted",
   "bugs": {
-    "url": "https://github.com/aiao-io/rxdb/issues"
+    "url": "https://github.com/aiao-io/rx/issues"
   },
   "keywords": [
     "aiao",
@@ -17,7 +17,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aiao-io/rxdb.git",
+    "url": "git+https://github.com/aiao-io/rx.git",
     "directory": "packages/rx-adapter-encrypted"
   },
   "type": "module",

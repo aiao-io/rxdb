@@ -1,6 +1,6 @@
 # KeyValueSchemaEntry
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L11)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L11)
 
 键值类型字段中单个键的 Schema 配置
 
@@ -12,7 +12,7 @@ Defined in: [rx-model/dist/entity-field.utils.d.ts:11](https://github.com/aiao-i
 label?: string;
 ```
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L13)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L13)
 
 键的显示名称
 
@@ -24,7 +24,7 @@ Defined in: [rx-model/dist/entity-field.utils.d.ts:13](https://github.com/aiao-i
 nullable?: boolean;
 ```
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L19)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L19)
 
 是否可为空
 
@@ -36,7 +36,7 @@ Defined in: [rx-model/dist/entity-field.utils.d.ts:19](https://github.com/aiao-i
 required?: boolean;
 ```
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L17)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L17)
 
 是否必填
 
@@ -48,6 +48,6 @@ Defined in: [rx-model/dist/entity-field.utils.d.ts:17](https://github.com/aiao-i
 type?: "string" | "number" | "boolean" | "date" | "integer";
 ```
 
-Defined in: [rx-model/dist/entity-field.utils.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L15)
+Defined in: [rx-model/dist/entity-field.utils.d.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-field.utils.d.ts#L15)
 
 值的类型

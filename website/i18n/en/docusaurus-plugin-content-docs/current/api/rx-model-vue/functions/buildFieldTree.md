@@ -4,7 +4,7 @@
 function buildFieldTree(fields, i18n?): FieldTreeNode[];
 ```
 
-Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L62)
+Defined in: [rx-model/dist/query-builder/utils/field-tree.d.ts:62](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/utils/field-tree.d.ts#L62)
 
 将扁平字段列表转换为树结构
 

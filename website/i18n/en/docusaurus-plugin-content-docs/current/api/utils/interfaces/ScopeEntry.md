@@ -1,6 +1,6 @@
 # ScopeEntry
 
-Defined in: [utils/src/lifecycle/lifecycle-scope.interface.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/lifecycle/lifecycle-scope.interface.ts#L35)
+Defined in: [utils/src/lifecycle/lifecycle-scope.interface.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/lifecycle/lifecycle-scope.interface.ts#L35)
 
 [LifecycleScope.getEntries](/api/utils/classes/LifecycleScope.md#getentries) 返回的快照节点。
 
@@ -15,7 +15,7 @@ Defined in: [utils/src/lifecycle/lifecycle-scope.interface.ts:35](https://github
 children: ScopeEntry[];
 ```
 
-Defined in: [utils/src/lifecycle/lifecycle-scope.interface.ts:43](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/lifecycle/lifecycle-scope.interface.ts#L43)
+Defined in: [utils/src/lifecycle/lifecycle-scope.interface.ts:43](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/lifecycle/lifecycle-scope.interface.ts#L43)
 
 子作用域条目的下级快照，递归到底。
 
@@ -29,6 +29,6 @@ Defined in: [utils/src/lifecycle/lifecycle-scope.interface.ts:43](https://github
 label: string;
 ```
 
-Defined in: [utils/src/lifecycle/lifecycle-scope.interface.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/lifecycle/lifecycle-scope.interface.ts#L37)
+Defined in: [utils/src/lifecycle/lifecycle-scope.interface.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/lifecycle/lifecycle-scope.interface.ts#L37)
 
 登记时传入的标签；未传时为 `'anonymous'`。只用于诊断，不参与身份判定。

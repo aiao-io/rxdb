@@ -1,6 +1,6 @@
 # PullRepositoryOptions
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:401](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L401)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:401](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L401)
 
 拉取仓库选项
 
@@ -12,7 +12,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:401](https://githu
 conflictResolver?: ConflictResolver;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:455](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L455)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:455](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L455)
 
 Repository 级 pull 过程中使用的冲突解决器。
 
@@ -27,7 +27,7 @@ MERGE 和 DEFER 作为待办项暂未实现。
 fetchAll?: boolean;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:415](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L415)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:415](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L415)
 
 是否多次请求拉取所有变更
 
@@ -49,7 +49,7 @@ false;
 filter?: RuleGroup;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:447](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L447)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:447](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L447)
 
 行级过滤条件（用于 SyncType.Filter）
 
@@ -73,7 +73,7 @@ filter: {
 includeRelated?: boolean;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:431](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L431)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:431](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L431)
 
 是否包含关联实体（级联同步）
 
@@ -102,7 +102,7 @@ true;
 limit?: number;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:406](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L406)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:406](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L406)
 
 单次请求拉取的最大变更数；必须是正整数，否则 `pullRepository` 直接抛 `RxDBError`，一个请求都不发
 

@@ -4,7 +4,7 @@
 function isArrayBuffer(value): value is ArrayBuffer;
 ```
 
-Defined in: [utils/src/types/isArrayBuffer.ts:23](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/types/isArrayBuffer.ts#L23)
+Defined in: [utils/src/types/isArrayBuffer.ts:23](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/types/isArrayBuffer.ts#L23)
 
 检查值是否为ArrayBuffer类型
 使用instanceof运算符进行判断

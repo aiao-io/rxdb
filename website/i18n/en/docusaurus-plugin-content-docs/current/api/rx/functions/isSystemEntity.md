@@ -4,7 +4,7 @@
 function isSystemEntity(EntityClass): boolean;
 ```
 
-Defined in: [rx/src/system/system-entities.ts:150](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system-entities.ts#L150)
+Defined in: [rx/src/system/system-entities.ts:150](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/system-entities.ts#L150)
 
 判断一个实体类是不是 RxDB 注入的系统表
 

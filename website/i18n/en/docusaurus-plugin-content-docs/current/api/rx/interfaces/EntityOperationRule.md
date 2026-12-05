@@ -1,6 +1,6 @@
 # EntityOperationRule
 
-Defined in: [rx/src/entity/entity-options.interface.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L61)
+Defined in: [rx/src/entity/entity-options.interface.ts:61](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L61)
 
 规则形式的写权限：调用者在**这一行所属的作用域**上要有 `requires` 这项成员权限（US-029）
 
@@ -28,6 +28,6 @@ permissions: `{ update: { requires: 'edit' } }`;
 readonly requires: string;
 ```
 
-Defined in: [rx/src/entity/entity-options.interface.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L63)
+Defined in: [rx/src/entity/entity-options.interface.ts:63](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L63)
 
 所需的成员权限名，非空字符串

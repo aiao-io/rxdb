@@ -1,6 +1,6 @@
 # FieldMetadata
 
-Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:112](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L112)
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:112](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L112)
 
 字段元数据
 
@@ -12,7 +12,7 @@ Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:112](ht
 description?: string;
 ```
 
-Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L128)
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:128](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L128)
 
 字段描述
 
@@ -24,7 +24,7 @@ Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:128](ht
 displayName: string;
 ```
 
-Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:120](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L120)
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:120](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L120)
 
 显示名称
 
@@ -36,7 +36,7 @@ Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:120](ht
 enum?: unknown[];
 ```
 
-Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:140](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L140)
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:140](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L140)
 
 枚举值（如果适用）
 
@@ -48,7 +48,7 @@ Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:140](ht
 isRelation?: boolean;
 ```
 
-Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L148)
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:148](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L148)
 
 是否是关系字段
 
@@ -60,7 +60,7 @@ Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:148](ht
 keyValueFields?: FieldMetadata[];
 ```
 
-Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L164)
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:164](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L164)
 
 keyValue 子属性字段列表（用于嵌套属性查询）
 
@@ -72,7 +72,7 @@ keyValue 子属性字段列表（用于嵌套属性查询）
 name: string;
 ```
 
-Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L116)
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:116](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L116)
 
 字段名称
 
@@ -84,7 +84,7 @@ Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:116](ht
 nullable?: boolean;
 ```
 
-Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:136](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L136)
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:136](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L136)
 
 是否可空
 
@@ -96,7 +96,7 @@ Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:136](ht
 pattern?: string;
 ```
 
-Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:144](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L144)
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:144](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L144)
 
 正则验证（字符串类型）
 
@@ -108,7 +108,7 @@ Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:144](ht
 relationFields?: FieldMetadata[];
 ```
 
-Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:160](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L160)
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:160](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L160)
 
 关系目标实体的字段列表（用于 EXISTS 子查询）
 
@@ -120,7 +120,7 @@ Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:160](ht
 relationKind?: "1:1" | "1:m" | "m:1" | "m:n";
 ```
 
-Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:156](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L156)
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:156](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L156)
 
 关系类型（1:1, 1:m, m:1, m:n）
 
@@ -132,7 +132,7 @@ Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:156](ht
 relationTarget?: string;
 ```
 
-Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:152](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L152)
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:152](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L152)
 
 关系目标实体名称
 
@@ -144,7 +144,7 @@ Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:152](ht
 required?: boolean;
 ```
 
-Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L132)
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:132](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L132)
 
 是否必填
 
@@ -156,6 +156,6 @@ Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:132](ht
 type: PropertyType;
 ```
 
-Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L124)
+Defined in: [rx-model/dist/query-builder/models/query-builder-state.d.ts:124](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/models/query-builder-state.d.ts#L124)
 
 字段类型

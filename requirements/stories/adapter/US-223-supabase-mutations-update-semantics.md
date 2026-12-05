@@ -105,7 +105,7 @@ const upserts = [
 
 ## 验证记录
 
-验证日期：2026-10-28，评审修复复验 2026-10-29。AC#1～7 全部通过，实现见 [PR #170](https://github.com/aiao-io/rxdb/pull/170)。
+验证日期：2026-10-28，评审修复复验 2026-10-29。AC#1～7 全部通过，实现见 [PR #170](https://github.com/aiao-io/rx/pull/170)。
 
 - 先写失败回归，再实现并转绿：直写载荷不再混入 upsert，owner / 共享编辑 RLS 正向修改、拒绝与已删除错误、整批回滚、`mutations()` 返回服务器最终行均有覆盖。列级 SELECT 权限回归同时验证原计数 UPDATE 不要求读取无关列。
 - 与 US-224 共同完成完整 affected 门禁：49 项任务、4 个受影响项目、36 项依赖任务全部通过。
@@ -130,4 +130,4 @@ const upserts = [
 - [US-220 Supabase 推送 UPDATE 的落库语义](US-220-supabase-update-push-semantics.md) — 推送路径的同一缺陷
 - [US-218 Supabase 远端启用 RLS 时的推送完整性](US-218-supabase-rls-push-integrity.md)
 
-- [PR #170](https://github.com/aiao-io/rxdb/pull/170)
+- [PR #170](https://github.com/aiao-io/rx/pull/170)

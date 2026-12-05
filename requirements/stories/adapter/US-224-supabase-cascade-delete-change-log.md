@@ -94,7 +94,7 @@ INVEST 检查清单:
 
 ## 验证记录
 
-验证日期：2026-10-28，评审修复复验 2026-10-29。AC#1～9 全部通过，实现见 [PR #170](https://github.com/aiao-io/rxdb/pull/170)。
+验证日期：2026-10-28，评审修复复验 2026-10-29。AC#1～9 全部通过，实现见 [PR #170](https://github.com/aiao-io/rx/pull/170)。
 
 - 先写失败回归，再实现并转绿。级联日志缺失及混合批次按 DELETE → INSERT 顺序复活子行的回归先红后绿；完整 `OLD`、显式删除去重、最终回执、幂等重试、事务设置恢复与 UUID 输入表示均有覆盖。
 - 与 US-223 共同完成完整 affected 门禁：49 项任务、4 个受影响项目、36 项依赖任务全部通过。
@@ -117,4 +117,4 @@ INVEST 检查清单:
 - [US-218 Supabase 远端启用 RLS 时的推送完整性](US-218-supabase-rls-push-integrity.md) — 推送路径的日志由客户端随批下发
 - [US-223 Supabase 直写路径的 UPDATE 落库语义](US-223-supabase-mutations-update-semantics.md)
 
-- [PR #170](https://github.com/aiao-io/rxdb/pull/170)
+- [PR #170](https://github.com/aiao-io/rx/pull/170)

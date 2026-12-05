@@ -4,7 +4,7 @@
 function isIgnorableDetachedVersionEventError(error): boolean;
 ```
 
-Defined in: [rx-plugin-history/src/detached-event-error.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/detached-event-error.ts#L30)
+Defined in: [rx-plugin-history/src/detached-event-error.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-history/src/detached-event-error.ts#L30)
 
 **`Internal`**
 

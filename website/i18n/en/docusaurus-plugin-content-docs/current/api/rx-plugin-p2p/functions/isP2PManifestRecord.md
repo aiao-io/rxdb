@@ -4,7 +4,7 @@
 function isP2PManifestRecord(value): value is P2PManifestRecord;
 ```
 
-Defined in: [rx-plugin-p2p/src/manifest.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/manifest.ts#L103)
+Defined in: [rx-plugin-p2p/src/manifest.ts:103](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/manifest.ts#L103)
 
 判断一条同步行是否符合清单的内容寻址规则。
 

@@ -4,7 +4,7 @@
 type RxDBBranchSwitchPreconditions = object;
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:120](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L120)
+Defined in: [rx/src/rx-plugin-system.ts:120](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L120)
 
 切分支时调用方能提出的前置条件
 

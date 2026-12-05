@@ -1,6 +1,6 @@
 # BoardHostContext
 
-Defined in: [rx-plugin-board/dist/host-context.d.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/host-context.d.ts#L10)
+Defined in: [rx-plugin-board/dist/host-context.d.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/host-context.d.ts#L10)
 
 看板宿主上下文（US-534 技术笔记「恢复中」是共同写门禁）。
 
@@ -18,7 +18,7 @@ Defined in: [rx-plugin-board/dist/host-context.d.ts:10](https://github.com/aiao-
 readonly boardId: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [rx-plugin-board/dist/host-context.d.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/host-context.d.ts#L12)
+Defined in: [rx-plugin-board/dist/host-context.d.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/host-context.d.ts#L12)
 
 当前板 id；尚未选板（启动选择阶段）为 `null`。
 
@@ -30,6 +30,6 @@ Defined in: [rx-plugin-board/dist/host-context.d.ts:12](https://github.com/aiao-
 readonly restoring: boolean;
 ```
 
-Defined in: [rx-plugin-board/dist/host-context.d.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/host-context.d.ts#L14)
+Defined in: [rx-plugin-board/dist/host-context.d.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/dist/host-context.d.ts#L14)
 
 任一页面开始恢复即进入；恢复失败解除后恢复可写。

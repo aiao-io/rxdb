@@ -1,6 +1,6 @@
 # EntityDetailControllerOptions
 
-Defined in: [rx-model/dist/entity-detail/headless.d.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L15)
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L15)
 
 详情表单输入及初始 Tab 与打开状态。
 
@@ -16,7 +16,7 @@ Defined in: [rx-model/dist/entity-detail/headless.d.ts:15](https://github.com/ai
 readonly activeTab?: string;
 ```
 
-Defined in: [rx-model/dist/entity-detail/headless.d.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L17)
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L17)
 
 ---
 
@@ -26,7 +26,7 @@ Defined in: [rx-model/dist/entity-detail/headless.d.ts:17](https://github.com/ai
 readonly data?: EntityFormData;
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L74)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:74](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L74)
 
 #### Inherited from
 
@@ -40,7 +40,7 @@ Defined in: [rx-model/dist/entity-form/headless.d.ts:74](https://github.com/aiao
 readonly entity?: Record<string, unknown>;
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L75)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L75)
 
 #### Inherited from
 
@@ -54,7 +54,7 @@ Defined in: [rx-model/dist/entity-form/headless.d.ts:75](https://github.com/aiao
 readonly fields: readonly FormFieldConfig[];
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L73)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L73)
 
 #### Inherited from
 
@@ -68,7 +68,7 @@ Defined in: [rx-model/dist/entity-form/headless.d.ts:73](https://github.com/aiao
 readonly i18n?: ModelI18n;
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L77)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:77](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L77)
 
 #### Inherited from
 
@@ -82,7 +82,7 @@ Defined in: [rx-model/dist/entity-form/headless.d.ts:77](https://github.com/aiao
 readonly mode?: FormMode;
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L76)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:76](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L76)
 
 #### Inherited from
 
@@ -96,7 +96,7 @@ Defined in: [rx-model/dist/entity-form/headless.d.ts:76](https://github.com/aiao
 readonly open?: boolean;
 ```
 
-Defined in: [rx-model/dist/entity-detail/headless.d.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L18)
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L18)
 
 ---
 
@@ -106,7 +106,7 @@ Defined in: [rx-model/dist/entity-detail/headless.d.ts:18](https://github.com/ai
 readonly relatedEntityProvider?: RelatedEntityProvider;
 ```
 
-Defined in: [rx-model/dist/entity-form/headless.d.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L78)
+Defined in: [rx-model/dist/entity-form/headless.d.ts:78](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L78)
 
 #### Inherited from
 
@@ -120,4 +120,4 @@ Defined in: [rx-model/dist/entity-form/headless.d.ts:78](https://github.com/aiao
 readonly tabs?: readonly DetailTab[];
 ```
 
-Defined in: [rx-model/dist/entity-detail/headless.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L16)
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L16)

@@ -4,7 +4,7 @@
 function resolveDesktopHostTransport(): DesktopHostTransport;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L81)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:81](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L81)
 
 读取 preload 注入的传输层。
 

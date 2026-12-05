@@ -4,7 +4,7 @@
 function assertWaSqliteDatabaseName(dbName): void;
 ```
 
-Defined in: [rx-adapter-wa-sqlite/src/SqliteClient.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/SqliteClient.ts#L96)
+Defined in: [rx-adapter-wa-sqlite/src/SqliteClient.ts:96](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-wa-sqlite/src/SqliteClient.ts#L96)
 
 在加载浏览器 VFS 前校验数据库名。
 

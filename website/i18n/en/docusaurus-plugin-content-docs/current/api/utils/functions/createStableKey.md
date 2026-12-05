@@ -4,7 +4,7 @@
 function createStableKey(value, label?): string;
 ```
 
-Defined in: [utils/src/object/createStableKey.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/object/createStableKey.ts#L76)
+Defined in: [utils/src/object/createStableKey.ts:76](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/object/createStableKey.ts#L76)
 
 把任意可序列化的值转成稳定字符串 key，用于「内容是否变化」的判定。
 

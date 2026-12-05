@@ -4,7 +4,7 @@
 function isDocumentDarkMode(): boolean;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-theme.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-theme.ts#L84)
+Defined in: [rx-model/src/entity-table/vtable/table-theme.ts:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-theme.ts#L84)
 
 判断当前文档是否处于暗色模式
 

@@ -1,6 +1,6 @@
 # RxDBClientGenerator
 
-Defined in: [core/RxDBClientGenerator.ts:224](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L224)
+Defined in: [core/RxDBClientGenerator.ts:224](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L224)
 
 RxDB Client 生成器
 
@@ -12,7 +12,7 @@ RxDB Client 生成器
 new RxDBClientGenerator(options?): RxDBClientGenerator;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:246](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L246)
+Defined in: [core/RxDBClientGenerator.ts:246](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L246)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [core/RxDBClientGenerator.ts:246](https://github.com/aiao-io/rxdb/bl
 config: Required<RxDBClientGeneratorOptions>;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:241](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L241)
+Defined in: [core/RxDBClientGenerator.ts:241](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L241)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [core/RxDBClientGenerator.ts:241](https://github.com/aiao-io/rxdb/bl
 entityMetadataOptionsMap: Map<string, EntityMetadataOptions[]>;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:233](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L233)
+Defined in: [core/RxDBClientGenerator.ts:233](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L233)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [core/RxDBClientGenerator.ts:233](https://github.com/aiao-io/rxdb/bl
 metadataMap: Map<string, Readonly<EntityMetadataType>>;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:238](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L238)
+Defined in: [core/RxDBClientGenerator.ts:238](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L238)
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: [core/RxDBClientGenerator.ts:238](https://github.com/aiao-io/rxdb/bl
 metadataOptionsSet: Set<EntityMetadataOptions>;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:236](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L236)
+Defined in: [core/RxDBClientGenerator.ts:236](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L236)
 
 ---
 
@@ -72,7 +72,7 @@ Defined in: [core/RxDBClientGenerator.ts:236](https://github.com/aiao-io/rxdb/bl
 metadataSet: Set<Readonly<EntityMetadataType>>;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:237](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L237)
+Defined in: [core/RxDBClientGenerator.ts:237](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L237)
 
 ---
 
@@ -82,7 +82,7 @@ Defined in: [core/RxDBClientGenerator.ts:237](https://github.com/aiao-io/rxdb/bl
 project: Project;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:239](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L239)
+Defined in: [core/RxDBClientGenerator.ts:239](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L239)
 
 ## Methods
 
@@ -96,7 +96,7 @@ addEntity(
 ): void;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:276](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L276)
+Defined in: [core/RxDBClientGenerator.ts:276](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L276)
 
 添加实体配置或带元数据的实体类。
 
@@ -126,7 +126,7 @@ Defined in: [core/RxDBClientGenerator.ts:276](https://github.com/aiao-io/rxdb/bl
 exec(): void;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:403](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L403)
+Defined in: [core/RxDBClientGenerator.ts:403](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L403)
 
 执行生成器并在内存中创建生成文件。
 
@@ -149,7 +149,7 @@ Defined in: [core/RxDBClientGenerator.ts:403](https://github.com/aiao-io/rxdb/bl
 generateEntityJsFile(): void;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:431](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L431)
+Defined in: [core/RxDBClientGenerator.ts:431](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L431)
 
 生成实体的 js 文件
 公开此方法以便测试使用
@@ -168,7 +168,7 @@ getMetadata(mappedEntity, mappedNamespace?):
   | undefined;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:336](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L336)
+Defined in: [core/RxDBClientGenerator.ts:336](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L336)
 
 按实体名称和 namespace 查找已登记的元数据。
 
@@ -196,7 +196,7 @@ getRepositoryGenerator(name):
   | undefined;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:391](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L391)
+Defined in: [core/RxDBClientGenerator.ts:391](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L391)
 
 获取 Repository 生成器
 
@@ -221,7 +221,7 @@ Defined in: [core/RxDBClientGenerator.ts:391](https://github.com/aiao-io/rxdb/bl
 getSourceFiles(): SourceFile[];
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:423](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L423)
+Defined in: [core/RxDBClientGenerator.ts:423](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L423)
 
 获取最近一次成功执行生成器创建的文件。
 
@@ -243,7 +243,7 @@ Defined in: [core/RxDBClientGenerator.ts:423](https://github.com/aiao-io/rxdb/bl
 getSourceGetters(metadata): readonly EntitySourceGetter[];
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:314](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L314)
+Defined in: [core/RxDBClientGenerator.ts:314](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L314)
 
 读取实体附加的 getter 定义。
 
@@ -267,7 +267,7 @@ readonly [`EntitySourceGetter`](/api/rx-client-generator/interfaces/EntitySource
 registerAbstractMetadata(abstractEntityName, metadataOptions): void;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:346](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L346)
+Defined in: [core/RxDBClientGenerator.ts:346](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L346)
 
 登记可被后续实体继承的抽象元数据。
 
@@ -290,7 +290,7 @@ Defined in: [core/RxDBClientGenerator.ts:346](https://github.com/aiao-io/rxdb/bl
 registerRepositoryGenerator(generator): void;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:374](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L374)
+Defined in: [core/RxDBClientGenerator.ts:374](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L374)
 
 注册 Repository 生成器
 用于扩展支持自定义 Repository 类型
@@ -333,7 +333,7 @@ generator.registerRepositoryGenerator(new GeoRepositoryGenerator());
 setMetadata(metadata): void;
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:325](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L325)
+Defined in: [core/RxDBClientGenerator.ts:325](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L325)
 
 按 `(namespace, name)` 登记 metadata
 

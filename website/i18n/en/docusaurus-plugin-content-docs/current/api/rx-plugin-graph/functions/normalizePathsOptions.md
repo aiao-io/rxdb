@@ -4,7 +4,7 @@
 function normalizePathsOptions<T, U, V>(options): FindPathsOptions<T, U, V>;
 ```
 
-Defined in: [rx-plugin-graph/src/utils.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/utils.ts#L58)
+Defined in: [rx-plugin-graph/src/utils.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/utils.ts#L58)
 
 规范化路径查询选项
 

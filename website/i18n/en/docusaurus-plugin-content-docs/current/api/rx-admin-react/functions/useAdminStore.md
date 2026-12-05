@@ -4,7 +4,7 @@
 function useAdminStore<T>(store): T;
 ```
 
-Defined in: [context.tsx:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/context.tsx#L49)
+Defined in: [context.tsx:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/context.tsx#L49)
 
 订阅一个外壳存储，返回当前快照；值变化时重新渲染。
 

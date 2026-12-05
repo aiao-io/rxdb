@@ -4,7 +4,7 @@ sidebar_label: 'CountNeighborsQuery⟨T⟩'
 
 # CountNeighborsQuery`<T>`
 
-Defined in: [rx-plugin-graph/src/graph-query.interface.ts:17](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-query.interface.ts#L17)
+Defined in: [rx-plugin-graph/src/graph-query.interface.ts:17](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-query.interface.ts#L17)
 
 CountNeighbors 查询任务
 统计指定节点的邻居节点数量
@@ -23,7 +23,7 @@ CountNeighbors 查询任务
 options: FindNeighborsOptions<T>;
 ```
 
-Defined in: [rx-plugin-graph/src/graph-query.interface.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-query.interface.ts#L19)
+Defined in: [rx-plugin-graph/src/graph-query.interface.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-query.interface.ts#L19)
 
 ---
 
@@ -33,4 +33,4 @@ Defined in: [rx-plugin-graph/src/graph-query.interface.ts:19](https://github.com
 type: 'countNeighbors';
 ```
 
-Defined in: [rx-plugin-graph/src/graph-query.interface.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-query.interface.ts#L18)
+Defined in: [rx-plugin-graph/src/graph-query.interface.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/graph-query.interface.ts#L18)

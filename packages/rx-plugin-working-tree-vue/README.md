@@ -112,9 +112,9 @@ Vue `@aiao/rx-plugin-working-tree-vue`（本包） 的
 
 ## 文档
 
-- 仓库主页：[https://github.com/aiao-io/rxdb](https://github.com/aiao-io/rxdb)
+- 仓库主页：[https://github.com/aiao-io/rx](https://github.com/aiao-io/rx)
 - 工作树与提交能力见 [`@aiao/rx-plugin-working-tree`](../rx-plugin-working-tree)
 
 ## License
 
-[MIT](https://github.com/aiao-io/rxdb/blob/main/LICENSE)
+[MIT](https://github.com/aiao-io/rx/blob/main/LICENSE)

@@ -4,7 +4,7 @@
 function toCheckViolationError(cause, metadata, row): unknown;
 ```
 
-Defined in: [rx/src/system/check-violation.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/check-violation.ts#L83)
+Defined in: [rx/src/system/check-violation.ts:83](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/check-violation.ts#L83)
 
 把 CHECK 违约的原始错误归一成 [RxDBCheckViolationError](/api/rx/classes/RxDBCheckViolationError.md)。
 

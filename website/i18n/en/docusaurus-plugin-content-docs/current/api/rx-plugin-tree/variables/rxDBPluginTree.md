@@ -4,7 +4,7 @@
 const rxDBPluginTree: Plugin<RxDBPluginTreeOptions>;
 ```
 
-Defined in: [rx-plugin-tree/src/plugin.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/plugin.ts#L111)
+Defined in: [rx-plugin-tree/src/plugin.ts:111](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/plugin.ts#L111)
 
 [RxDBPluginTree](/api/rx-plugin-tree/classes/RxDBPluginTree.md) 的工厂，交给 `RxDB.use()`。
 

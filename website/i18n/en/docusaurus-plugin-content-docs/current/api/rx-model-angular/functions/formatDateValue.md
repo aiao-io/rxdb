@@ -4,7 +4,7 @@
 function formatDateValue(v, i18n?): string;
 ```
 
-Defined in: [rx-model/dist/entity-table/columns/column-utils.d.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/columns/column-utils.d.ts#L86)
+Defined in: [rx-model/dist/entity-table/columns/column-utils.d.ts:86](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/columns/column-utils.d.ts#L86)
 
 格式化日期值为本地字符串
 

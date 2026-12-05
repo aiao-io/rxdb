@@ -4,7 +4,7 @@
 const TREE_ADJACENCY_LIST_ENTITY_BASE_OPTIONS: EntityMetadataOptions;
 ```
 
-Defined in: [rx-plugin-tree/src/constants.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/constants.ts#L56)
+Defined in: [rx-plugin-tree/src/constants.ts:56](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/constants.ts#L56)
 
 `TreeAdjacencyListEntityBase` 的 `@Entity` 元数据。
 

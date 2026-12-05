@@ -4,7 +4,7 @@
 function deleteIndexedDatabase(name): Promise<void>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/worktree/drop-storage.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/worktree/drop-storage.ts#L26)
+Defined in: [rx-adapter-sqlite-core/src/worktree/drop-storage.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/worktree/drop-storage.ts#L26)
 
 删一个 IndexedDB 库；库不存在时什么都不做。
 

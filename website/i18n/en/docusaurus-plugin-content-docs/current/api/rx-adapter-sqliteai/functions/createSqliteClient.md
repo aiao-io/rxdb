@@ -4,7 +4,7 @@
 function createSqliteClient(dbName, options): Promise<SqliteClientLike>;
 ```
 
-Defined in: [rx-adapter-sqliteai/src/create\_sqlite\_client.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/create_sqlite_client.ts#L26)
+Defined in: [rx-adapter-sqliteai/src/create\_sqlite\_client.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqliteai/src/create_sqlite_client.ts#L26)
 
 创建 SqliteAI 客户端实例并完成初始化。
 

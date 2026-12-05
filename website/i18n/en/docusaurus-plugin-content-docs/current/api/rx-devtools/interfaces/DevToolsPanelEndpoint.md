@@ -1,6 +1,6 @@
 # DevToolsPanelEndpoint
 
-Defined in: [v2/panel-endpoint.ts:154](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L154)
+Defined in: [v2/panel-endpoint.ts:154](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L154)
 
 panel 数据面客户端。
 
@@ -12,7 +12,7 @@ panel 数据面客户端。
 readonly capability: DevToolsCapability | null;
 ```
 
-Defined in: [v2/panel-endpoint.ts:164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L164)
+Defined in: [v2/panel-endpoint.ts:164](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L164)
 
 connector 声明的档位；未协商成功时为 `null`。
 
@@ -24,7 +24,7 @@ connector 声明的档位；未协商成功时为 `null`。
 readonly descriptors: readonly DevToolsProviderDescriptor[];
 ```
 
-Defined in: [v2/panel-endpoint.ts:166](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L166)
+Defined in: [v2/panel-endpoint.ts:166](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L166)
 
 connector 声明的 provider descriptor；未协商成功时为空。
 
@@ -36,7 +36,7 @@ connector 声明的 provider descriptor；未协商成功时为空。
 readonly downgraded: boolean;
 ```
 
-Defined in: [v2/panel-endpoint.ts:162](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L162)
+Defined in: [v2/panel-endpoint.ts:162](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L162)
 
 已进入 v1 facade 却发现对端会说 v2——提示用户重连以升级。
 
@@ -48,7 +48,7 @@ Defined in: [v2/panel-endpoint.ts:162](https://github.com/aiao-io/rxdb/blob/167a
 readonly inflightRequests: number;
 ```
 
-Defined in: [v2/panel-endpoint.ts:168](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L168)
+Defined in: [v2/panel-endpoint.ts:168](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L168)
 
 在途请求数。
 
@@ -60,7 +60,7 @@ Defined in: [v2/panel-endpoint.ts:168](https://github.com/aiao-io/rxdb/blob/167a
 readonly inflightTransfers: number;
 ```
 
-Defined in: [v2/panel-endpoint.ts:170](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L170)
+Defined in: [v2/panel-endpoint.ts:170](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L170)
 
 在途上传数。
 
@@ -72,7 +72,7 @@ Defined in: [v2/panel-endpoint.ts:170](https://github.com/aiao-io/rxdb/blob/167a
 readonly rejectedFrames: number;
 ```
 
-Defined in: [v2/panel-endpoint.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L174)
+Defined in: [v2/panel-endpoint.ts:174](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L174)
 
 被拒帧数（含协商机拒掉的）；「拒绝」是可数的，「沉默」不是。
 
@@ -84,7 +84,7 @@ Defined in: [v2/panel-endpoint.ts:174](https://github.com/aiao-io/rxdb/blob/167a
 readonly rejection: DevToolsErrorPayload | null;
 ```
 
-Defined in: [v2/panel-endpoint.ts:172](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L172)
+Defined in: [v2/panel-endpoint.ts:172](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L172)
 
 对端在协商期回报的错误。
 
@@ -96,7 +96,7 @@ Defined in: [v2/panel-endpoint.ts:172](https://github.com/aiao-io/rxdb/blob/167a
 readonly sessionId: string | null;
 ```
 
-Defined in: [v2/panel-endpoint.ts:158](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L158)
+Defined in: [v2/panel-endpoint.ts:158](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L158)
 
 当前 session；未协商或已断开时为 `null`。
 
@@ -108,7 +108,7 @@ Defined in: [v2/panel-endpoint.ts:158](https://github.com/aiao-io/rxdb/blob/167a
 readonly sessionOpen: boolean;
 ```
 
-Defined in: [v2/panel-endpoint.ts:160](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L160)
+Defined in: [v2/panel-endpoint.ts:160](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L160)
 
 session 是否仍然开着。
 
@@ -120,7 +120,7 @@ session 是否仍然开着。
 readonly state: DevToolsPanelNegotiationState;
 ```
 
-Defined in: [v2/panel-endpoint.ts:156](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L156)
+Defined in: [v2/panel-endpoint.ts:156](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L156)
 
 协商状态。
 
@@ -132,7 +132,7 @@ Defined in: [v2/panel-endpoint.ts:156](https://github.com/aiao-io/rxdb/blob/167a
 clearEventBuffer(): void;
 ```
 
-Defined in: [v2/panel-endpoint.ts:210](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L210)
+Defined in: [v2/panel-endpoint.ts:210](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L210)
 
 请求 connector 清空本 session 的事件缓冲。
 
@@ -148,7 +148,7 @@ Defined in: [v2/panel-endpoint.ts:210](https://github.com/aiao-io/rxdb/blob/167a
 disconnect(): void;
 ```
 
-Defined in: [v2/panel-endpoint.ts:214](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L214)
+Defined in: [v2/panel-endpoint.ts:214](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L214)
 
 主动断开：发 `DISCONNECT` 并就地结算所有在途工作。
 
@@ -164,7 +164,7 @@ Defined in: [v2/panel-endpoint.ts:214](https://github.com/aiao-io/rxdb/blob/167a
 dispose(): void;
 ```
 
-Defined in: [v2/panel-endpoint.ts:216](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L216)
+Defined in: [v2/panel-endpoint.ts:216](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L216)
 
 停止收发并结算所有在途工作。
 
@@ -180,7 +180,7 @@ Defined in: [v2/panel-endpoint.ts:216](https://github.com/aiao-io/rxdb/blob/167a
 download(request): Promise<DevToolsPanelDownloadResult>;
 ```
 
-Defined in: [v2/panel-endpoint.ts:201](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L201)
+Defined in: [v2/panel-endpoint.ts:201](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L201)
 
 驱动一次 `files.download`。
 
@@ -204,7 +204,7 @@ Defined in: [v2/panel-endpoint.ts:201](https://github.com/aiao-io/rxdb/blob/167a
 onEvent(listener): () => void;
 ```
 
-Defined in: [v2/panel-endpoint.ts:208](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L208)
+Defined in: [v2/panel-endpoint.ts:208](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L208)
 
 订阅 connector 推来的事件。
 
@@ -228,7 +228,7 @@ Defined in: [v2/panel-endpoint.ts:208](https://github.com/aiao-io/rxdb/blob/167a
 ping(): void;
 ```
 
-Defined in: [v2/panel-endpoint.ts:212](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L212)
+Defined in: [v2/panel-endpoint.ts:212](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L212)
 
 发送 `PING`。
 
@@ -244,7 +244,7 @@ Defined in: [v2/panel-endpoint.ts:212](https://github.com/aiao-io/rxdb/blob/167a
 receive(frame): void;
 ```
 
-Defined in: [v2/panel-endpoint.ts:178](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L178)
+Defined in: [v2/panel-endpoint.ts:178](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L178)
 
 处理一帧入站消息。
 
@@ -270,7 +270,7 @@ request(
 ): Promise<DevToolsPanelRequestResult>;
 ```
 
-Defined in: [v2/panel-endpoint.ts:187](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L187)
+Defined in: [v2/panel-endpoint.ts:187](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L187)
 
 发起一次 provider 调用。
 
@@ -296,7 +296,7 @@ Defined in: [v2/panel-endpoint.ts:187](https://github.com/aiao-io/rxdb/blob/167a
 start(): void;
 ```
 
-Defined in: [v2/panel-endpoint.ts:176](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L176)
+Defined in: [v2/panel-endpoint.ts:176](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L176)
 
 发出首个 `PROTOCOL_HELLO`。
 
@@ -312,7 +312,7 @@ Defined in: [v2/panel-endpoint.ts:176](https://github.com/aiao-io/rxdb/blob/167a
 upload(request): Promise<DevToolsPanelUploadResult>;
 ```
 
-Defined in: [v2/panel-endpoint.ts:194](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L194)
+Defined in: [v2/panel-endpoint.ts:194](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L194)
 
 驱动一次 `files.upload`。
 

@@ -4,7 +4,7 @@
 function numberStepScreenSize(value, step?, devicePixelRatio?): number;
 ```
 
-Defined in: [utils/src/number/numberStepScreenSize.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/number/numberStepScreenSize.ts#L16)
+Defined in: [utils/src/number/numberStepScreenSize.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/number/numberStepScreenSize.ts#L16)
 
 根据设备像素比调整数值后，按步长取整
 主要用于处理不同DPI屏幕下的尺寸计算，确保在高分辨率屏幕上保持合适的步长

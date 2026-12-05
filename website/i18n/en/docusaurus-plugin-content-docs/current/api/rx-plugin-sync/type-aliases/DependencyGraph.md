@@ -4,7 +4,7 @@
 type DependencyGraph = Map<string, RepositoryDependency>;
 ```
 
-Defined in: [rx-plugin-sync/src/dependency-graph.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/dependency-graph.ts#L139)
+Defined in: [rx-plugin-sync/src/dependency-graph.ts:139](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/dependency-graph.ts#L139)
 
 依赖图
 键：`{namespace}:{entity}`。

@@ -4,7 +4,7 @@
 const DEFAULT_HTTP_CONFIG: HttpNumericConfig;
 ```
 
-Defined in: [rx-adapter-http/src/config.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/config.ts#L20)
+Defined in: [rx-adapter-http/src/config.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-http/src/config.ts#L20)
 
 六个数值配置的默认值。
 

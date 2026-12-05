@@ -1,6 +1,6 @@
 # DevToolsRxdbDatabaseProvider
 
-Defined in: [rx/database-provider.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L96)
+Defined in: [rx/database-provider.ts:96](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L96)
 
 `database` provider；额外暴露订阅回收入口。
 
@@ -16,7 +16,7 @@ Defined in: [rx/database-provider.ts:96](https://github.com/aiao-io/rxdb/blob/16
 readonly descriptor: DevToolsProviderDescriptor;
 ```
 
-Defined in: [provider/types.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L174)
+Defined in: [provider/types.ts:174](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L174)
 
 本 provider 的声明；授权矩阵的第二层直接读它。
 
@@ -32,7 +32,7 @@ Defined in: [provider/types.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d
 dispose(): void;
 ```
 
-Defined in: [rx/database-provider.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L106)
+Defined in: [rx/database-provider.ts:106](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/database-provider.ts#L106)
 
 摘掉全部 RxDB 事件监听，并关闭事件转发（之后要再收事件须重新调用 `events`）。
 
@@ -55,7 +55,7 @@ Defined in: [rx/database-provider.ts:106](https://github.com/aiao-io/rxdb/blob/1
 invoke(operation, params): Promise<DevToolsProviderResult>;
 ```
 
-Defined in: [provider/types.ts:188](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L188)
+Defined in: [provider/types.ts:188](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L188)
 
 执行一个操作。
 

@@ -4,7 +4,7 @@
 const WRITE_TARGET_CLASSES: readonly ['versioned', 'untracked', 'system'];
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L34)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry-matrix.ts#L34)
 
 一次写所针对的表类别
 

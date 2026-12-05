@@ -1,6 +1,6 @@
 # EntityForeignKeyMetadataOptions
 
-Defined in: [rx/src/entity/property-types.interface.ts:576](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L576)
+Defined in: [rx/src/entity/property-types.interface.ts:576](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L576)
 
 实体级外键约束。
 
@@ -21,7 +21,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:576](https://github.com/a
 mappedEntity: Capitalize<string>;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:582](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L582)
+Defined in: [rx/src/entity/property-types.interface.ts:582](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L582)
 
 被引用实体。
 
@@ -33,7 +33,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:582](https://github.com/a
 mappedNamespace?: Lowercase<string>;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:584](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L584)
+Defined in: [rx/src/entity/property-types.interface.ts:584](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L584)
 
 被引用实体命名空间，默认继承当前实体命名空间。
 
@@ -45,7 +45,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:584](https://github.com/a
 mappedProperties: [string, ...string[]];
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:586](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L586)
+Defined in: [rx/src/entity/property-types.interface.ts:586](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L586)
 
 被引用实体的属性或关系 ID 字段。
 
@@ -57,7 +57,7 @@ Defined in: [rx/src/entity/property-types.interface.ts:586](https://github.com/a
 name: Uncapitalize<string>;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:578](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L578)
+Defined in: [rx/src/entity/property-types.interface.ts:578](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L578)
 
 约束名。
 
@@ -75,7 +75,7 @@ onDelete?:
   | OnDeleteAction;
 ```
 
-Defined in: [rx/src/entity/relation-types.interface.ts:182](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L182)
+Defined in: [rx/src/entity/relation-types.interface.ts:182](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L182)
 
 删除时的级联行为
 定义删除父表记录时如何处理子表的外键
@@ -117,7 +117,7 @@ onUpdate?:
   | OnUpdateAction;
 ```
 
-Defined in: [rx/src/entity/relation-types.interface.ts:205](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L205)
+Defined in: [rx/src/entity/relation-types.interface.ts:205](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/relation-types.interface.ts#L205)
 
 更新时的级联行为
 定义更新父表主键时如何处理子表的外键
@@ -150,6 +150,6 @@ OnUpdateAction.RESTRICT（推荐不更新主键）
 properties: [string, ...string[]];
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:580](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L580)
+Defined in: [rx/src/entity/property-types.interface.ts:580](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L580)
 
 当前实体的属性或关系 ID 字段。

@@ -8,7 +8,7 @@ sidebar_label: 'EntityInstanceType⟨T⟩'
 type EntityInstanceType<T> = T extends new (...args) => infer R ? R : never;
 ```
 
-Defined in: [rx/src/entity/entity.interface.ts:129](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L129)
+Defined in: [rx/src/entity/entity.interface.ts:129](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.interface.ts#L129)
 
 实体实例类型
 

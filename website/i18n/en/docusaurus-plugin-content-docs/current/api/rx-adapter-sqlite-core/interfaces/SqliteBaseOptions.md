@@ -1,6 +1,6 @@
 # SqliteBaseOptions
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L98)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:98](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L98)
 
 SQLite 适配器的基础选项（与后端无关）。
 
@@ -17,4 +17,4 @@ SQLite 适配器的基础选项（与后端无关）。
 repositories?: Record<string, AdapterRepositoryConstructor<RxDBAdapterSqliteBase>>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L99)
+Defined in: [rx-adapter-sqlite-core/src/sqlite-core.types.ts:99](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/sqlite-core.types.ts#L99)

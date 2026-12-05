@@ -55,7 +55,7 @@ pnpm i
 
 ### 集成测试
 
-端到端集成示例已迁入三个独立仓库 [rxdb-todo-react](https://github.com/aiao-io/rxdb-todo-react) / [rxdb-todo-vue](https://github.com/aiao-io/rxdb-todo-vue) / [rxdb-todo-angular](https://github.com/aiao-io/rxdb-todo-angular)，均可在 StackBlitz 一键打开；Taro 微信小程序示例已迁入 [apps/dev-rx-miniprogram](./apps/dev-rx-miniprogram)
+端到端集成示例已迁入三个独立仓库 [rxdb-todo-react](https://github.com/aiao-io/rx-todo-react) / [rxdb-todo-vue](https://github.com/aiao-io/rx-todo-vue) / [rxdb-todo-angular](https://github.com/aiao-io/rx-todo-angular)，均可在 StackBlitz 一键打开；Taro 微信小程序示例已迁入 [apps/dev-rx-miniprogram](./apps/dev-rx-miniprogram)
 
 ### 单元测试
 
@@ -255,8 +255,8 @@ pnpm nx show project <project-name>
 ## 获取帮助
 
 - 查看 [项目文档](README.zh-CN.md)
-- 浏览 [Issues](https://github.com/aiao-io/rxdb/issues) 查找已知问题
-- 提交新的 [Issue](https://github.com/aiao-io/rxdb/issues/new) 报告 bug 或建议新功能
+- 浏览 [Issues](https://github.com/aiao-io/rx/issues) 查找已知问题
+- 提交新的 [Issue](https://github.com/aiao-io/rx/issues/new) 报告 bug 或建议新功能
 - 加入社区讨论
 
 ## 致谢

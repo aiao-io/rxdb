@@ -4,7 +4,7 @@
 type SortOrderKey = string;
 ```
 
-Defined in: [rx/src/sortable/sortable.interface.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.interface.ts#L44)
+Defined in: [rx/src/sortable/sortable.interface.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.interface.ts#L44)
 
 手动排序键
 

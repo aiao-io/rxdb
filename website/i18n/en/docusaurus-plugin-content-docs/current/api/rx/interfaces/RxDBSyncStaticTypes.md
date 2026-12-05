@@ -1,6 +1,6 @@
 # RxDBSyncStaticTypes
 
-Defined in: [rx/src/system/types.ts:469](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L469)
+Defined in: [rx/src/system/types.ts:469](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L469)
 
 静态类型
 
@@ -12,7 +12,7 @@ Defined in: [rx/src/system/types.ts:469](https://github.com/aiao-io/rxdb/blob/16
 countOptions: CountOptions<typeof RxDBSync, RxDBSyncRuleGroup>;
 ```
 
-Defined in: [rx/src/system/types.ts:501](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L501)
+Defined in: [rx/src/system/types.ts:501](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L501)
 
 查询选项
 
@@ -24,7 +24,7 @@ Defined in: [rx/src/system/types.ts:501](https://github.com/aiao-io/rxdb/blob/16
 findAllOptions: FindAllOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [rx/src/system/types.ts:493](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L493)
+Defined in: [rx/src/system/types.ts:493](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L493)
 
 查询选项
 
@@ -36,7 +36,7 @@ Defined in: [rx/src/system/types.ts:493](https://github.com/aiao-io/rxdb/blob/16
 findByCursorOptions: FindByCursorOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [rx/src/system/types.ts:497](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L497)
+Defined in: [rx/src/system/types.ts:497](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L497)
 
 查询选项
 
@@ -48,7 +48,7 @@ Defined in: [rx/src/system/types.ts:497](https://github.com/aiao-io/rxdb/blob/16
 findOneOptions: FindOneOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [rx/src/system/types.ts:489](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L489)
+Defined in: [rx/src/system/types.ts:489](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L489)
 
 查询选项
 
@@ -60,7 +60,7 @@ Defined in: [rx/src/system/types.ts:489](https://github.com/aiao-io/rxdb/blob/16
 findOneOrFailOptions: FindOneOrFailOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [rx/src/system/types.ts:481](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L481)
+Defined in: [rx/src/system/types.ts:481](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L481)
 
 查询选项
 
@@ -72,7 +72,7 @@ Defined in: [rx/src/system/types.ts:481](https://github.com/aiao-io/rxdb/blob/16
 findOptions: FindOptions<typeof RxDBSync, RxDBSyncRuleGroup, RxDBSyncOrderByField>;
 ```
 
-Defined in: [rx/src/system/types.ts:485](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L485)
+Defined in: [rx/src/system/types.ts:485](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L485)
 
 查询选项
 
@@ -84,7 +84,7 @@ Defined in: [rx/src/system/types.ts:485](https://github.com/aiao-io/rxdb/blob/16
 getOptions: string;
 ```
 
-Defined in: [rx/src/system/types.ts:477](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L477)
+Defined in: [rx/src/system/types.ts:477](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L477)
 
 查询选项
 
@@ -96,6 +96,6 @@ Defined in: [rx/src/system/types.ts:477](https://github.com/aiao-io/rxdb/blob/16
 idType: string;
 ```
 
-Defined in: [rx/src/system/types.ts:473](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L473)
+Defined in: [rx/src/system/types.ts:473](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/types.ts#L473)
 
 id 类型

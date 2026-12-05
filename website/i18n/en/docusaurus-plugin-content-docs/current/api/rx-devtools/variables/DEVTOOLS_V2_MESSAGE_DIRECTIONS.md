@@ -4,7 +4,7 @@
 const DEVTOOLS_V2_MESSAGE_DIRECTIONS: object;
 ```
 
-Defined in: [v2/wire.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L82)
+Defined in: [v2/wire.ts:82](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L82)
 
 每种消息允许的方向；`'both'` 表示双向。
 

@@ -4,7 +4,7 @@
 function isSupportedVersionList(value): value is number[];
 ```
 
-Defined in: [v2/guards.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/guards.ts#L65)
+Defined in: [v2/guards.ts:65](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/guards.ts#L65)
 
 判断值是否为合法的 `PROTOCOL_HELLO.supportedVersions`。
 

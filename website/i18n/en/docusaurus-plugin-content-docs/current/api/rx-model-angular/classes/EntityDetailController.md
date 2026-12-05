@@ -1,6 +1,6 @@
 # EntityDetailController
 
-Defined in: [rx-model/dist/entity-detail/headless.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L24)
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L24)
 
 详情页的 Tab、草稿、保存与取消状态。
 
@@ -12,7 +12,7 @@ Defined in: [rx-model/dist/entity-detail/headless.d.ts:24](https://github.com/ai
 new EntityDetailController(options): EntityDetailController;
 ```
 
-Defined in: [rx-model/dist/entity-detail/headless.d.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L30)
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L30)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [rx-model/dist/entity-detail/headless.d.ts:30](https://github.com/ai
 readonly form: EntityFormController;
 ```
 
-Defined in: [rx-model/dist/entity-detail/headless.d.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L27)
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L27)
 
 同一详情实例使用的共享表单控制器。
 
@@ -46,7 +46,7 @@ Defined in: [rx-model/dist/entity-detail/headless.d.ts:27](https://github.com/ai
 get snapshot(): EntityDetailSnapshot;
 ```
 
-Defined in: [rx-model/dist/entity-detail/headless.d.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L29)
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L29)
 
 读取详情页当前状态。
 
@@ -62,7 +62,7 @@ Defined in: [rx-model/dist/entity-detail/headless.d.ts:29](https://github.com/ai
 cancel(): void;
 ```
 
-Defined in: [rx-model/dist/entity-detail/headless.d.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L40)
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L40)
 
 恢复最近宿主输入，并使正在保存的旧会话失效。
 
@@ -78,7 +78,7 @@ Defined in: [rx-model/dist/entity-detail/headless.d.ts:40](https://github.com/ai
 close(): void;
 ```
 
-Defined in: [rx-model/dist/entity-detail/headless.d.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L46)
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L46)
 
 关闭当前详情会话，使迟到保存不能关闭后续会话。
 
@@ -94,7 +94,7 @@ Defined in: [rx-model/dist/entity-detail/headless.d.ts:46](https://github.com/ai
 dispose(): void;
 ```
 
-Defined in: [rx-model/dist/entity-detail/headless.d.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L50)
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L50)
 
 释放表单订阅和资源，阻止迟到任务更新。
 
@@ -110,7 +110,7 @@ Defined in: [rx-model/dist/entity-detail/headless.d.ts:50](https://github.com/ai
 open(): void;
 ```
 
-Defined in: [rx-model/dist/entity-detail/headless.d.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L48)
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L48)
 
 打开一个新的详情会话。
 
@@ -126,7 +126,7 @@ Defined in: [rx-model/dist/entity-detail/headless.d.ts:48](https://github.com/ai
 save(onSave?): Promise<EntityFormSubmitResult>;
 ```
 
-Defined in: [rx-model/dist/entity-detail/headless.d.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L42)
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L42)
 
 持久化当前草稿；重入、过期会话和销毁后的迟到结果均不会回写界面。
 
@@ -148,7 +148,7 @@ Defined in: [rx-model/dist/entity-detail/headless.d.ts:42](https://github.com/ai
 selectTab(key): void;
 ```
 
-Defined in: [rx-model/dist/entity-detail/headless.d.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L34)
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L34)
 
 激活已声明的 Tab，未知 key 会抛错。
 
@@ -178,7 +178,7 @@ setField(field, value):
 };
 ```
 
-Defined in: [rx-model/dist/entity-detail/headless.d.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L36)
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L36)
 
 沿用表单的严格解析和只读约束修改字段。
 
@@ -208,7 +208,7 @@ Defined in: [rx-model/dist/entity-detail/headless.d.ts:36](https://github.com/ai
 subscribe(listener): () => void;
 ```
 
-Defined in: [rx-model/dist/entity-detail/headless.d.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L32)
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L32)
 
 订阅详情状态事件，返回取消订阅函数。
 
@@ -230,7 +230,7 @@ Defined in: [rx-model/dist/entity-detail/headless.d.ts:32](https://github.com/ai
 validate(): FormValidationResult;
 ```
 
-Defined in: [rx-model/dist/entity-detail/headless.d.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L38)
+Defined in: [rx-model/dist/entity-detail/headless.d.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/headless.d.ts#L38)
 
 校验当前草稿并同步字段错误。
 

@@ -4,7 +4,7 @@
 function getSyncableRepositories(entities, globalSync?): Readonly<EntityMetadataType>[];
 ```
 
-Defined in: [rx/src/sync-contract/sync-type-utils.ts:350](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L350)
+Defined in: [rx/src/sync-contract/sync-type-utils.ts:350](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L350)
 
 获取需要同步的 repository 列表
 

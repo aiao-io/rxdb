@@ -2,9 +2,9 @@
   "name": "@aiao/rx-adapter-sqlite",
   "version": "0.0.28",
   "description": "Official SQLite WASM adapter for Aiao RxDB.",
-  "homepage": "https://rxdb.aiao.io/docs/adapters/sqlite",
+  "homepage": "https://rx.aiao.io/docs/adapters/sqlite",
   "bugs": {
-    "url": "https://github.com/aiao-io/rxdb/issues"
+    "url": "https://github.com/aiao-io/rx/issues"
   },
   "keywords": [
     "aiao",
@@ -17,7 +17,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aiao-io/rxdb.git",
+    "url": "git+https://github.com/aiao-io/rx.git",
     "directory": "packages/rx-adapter-sqlite"
   },
   "type": "module",

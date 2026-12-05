@@ -4,7 +4,7 @@
 function buildFieldContainsSql(opts): string;
 ```
 
-Defined in: [rx-plugin-search/src/core/search-engine.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L148)
+Defined in: [rx-plugin-search/src/core/search-engine.ts:148](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/search-engine.ts#L148)
 
 单字段 contains fallback SQL。
 

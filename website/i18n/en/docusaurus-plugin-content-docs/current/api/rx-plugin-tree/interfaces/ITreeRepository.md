@@ -4,7 +4,7 @@ sidebar_label: 'ITreeRepository⟨T⟩'
 
 # ITreeRepository`<T>`
 
-Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-repository.interface.ts#L47)
+Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-repository.interface.ts#L47)
 
 树结构仓库接口
 
@@ -26,7 +26,7 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:47](http
 count(options): Promise<number>;
 ```
 
-Defined in: [rx/dist/repository/repository.interface.d.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/repository/repository.interface.d.ts#L33)
+Defined in: [rx/dist/repository/repository.interface.d.ts:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/repository/repository.interface.d.ts#L33)
 
 查询实体数量
 
@@ -54,7 +54,7 @@ Defined in: [rx/dist/repository/repository.interface.d.ts:33](https://github.com
 countAncestors(options): Promise<number>;
 ```
 
-Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-repository.interface.ts#L82)
+Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:82](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-repository.interface.ts#L82)
 
 查询祖先节点数量
 
@@ -81,7 +81,7 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:82](http
 countDescendants(options): Promise<number>;
 ```
 
-Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-repository.interface.ts#L64)
+Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-repository.interface.ts#L64)
 
 查询子孙实体数量
 
@@ -108,7 +108,7 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:64](http
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/dist/repository/repository.interface.d.ts:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/repository/repository.interface.d.ts#L40)
+Defined in: [rx/dist/repository/repository.interface.d.ts:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/repository/repository.interface.d.ts#L40)
 
 创建实体
 
@@ -136,7 +136,7 @@ Defined in: [rx/dist/repository/repository.interface.d.ts:40](https://github.com
 find(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx/dist/repository/repository.interface.d.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/repository/repository.interface.d.ts#L26)
+Defined in: [rx/dist/repository/repository.interface.d.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/repository/repository.interface.d.ts#L26)
 
 查询多个实体
 
@@ -169,7 +169,7 @@ Defined in: [rx/dist/repository/repository.interface.d.ts:26](https://github.com
 findAncestors(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-repository.interface.ts#L73)
+Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-repository.interface.ts#L73)
 
 查询祖先节点
 
@@ -196,7 +196,7 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:73](http
 findDescendants(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-repository.interface.ts#L55)
+Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/repository/tree-repository.interface.ts#L55)
 
 查询子孙实体
 
@@ -223,7 +223,7 @@ Defined in: [rx-plugin-tree/src/repository/tree-repository.interface.ts:55](http
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/dist/repository/repository.interface.d.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/repository/repository.interface.d.ts#L55)
+Defined in: [rx/dist/repository/repository.interface.d.ts:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/repository/repository.interface.d.ts#L55)
 
 删除实体
 
@@ -251,7 +251,7 @@ Defined in: [rx/dist/repository/repository.interface.d.ts:55](https://github.com
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx/dist/repository/repository.interface.d.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/repository/repository.interface.d.ts#L48)
+Defined in: [rx/dist/repository/repository.interface.d.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/repository/repository.interface.d.ts#L48)
 
 更新实体
 

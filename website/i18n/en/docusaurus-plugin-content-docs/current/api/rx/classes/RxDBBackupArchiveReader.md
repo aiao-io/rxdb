@@ -1,6 +1,6 @@
 # RxDBBackupArchiveReader
 
-Defined in: [rx/src/backup/backup-archive.ts:307](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L307)
+Defined in: [rx/src/backup/backup-archive.ts:307](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L307)
 
 流式归档读取器。
 
@@ -22,7 +22,7 @@ Defined in: [rx/src/backup/backup-archive.ts:307](https://github.com/aiao-io/rxd
 new RxDBBackupArchiveReader(source, signal?): RxDBBackupArchiveReader;
 ```
 
-Defined in: [rx/src/backup/backup-archive.ts:320](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L320)
+Defined in: [rx/src/backup/backup-archive.ts:320](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L320)
 
 #### Parameters
 
@@ -43,7 +43,7 @@ Defined in: [rx/src/backup/backup-archive.ts:320](https://github.com/aiao-io/rxd
 next(): Promise<RxDBBackupArchiveItem>;
 ```
 
-Defined in: [rx/src/backup/backup-archive.ts:349](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L349)
+Defined in: [rx/src/backup/backup-archive.ts:349](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L349)
 
 读取下一项。
 
@@ -61,7 +61,7 @@ Defined in: [rx/src/backup/backup-archive.ts:349](https://github.com/aiao-io/rxd
 readManifest(): Promise<RxDBBackupManifest>;
 ```
 
-Defined in: [rx/src/backup/backup-archive.ts:330](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L330)
+Defined in: [rx/src/backup/backup-archive.ts:330](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup-archive.ts#L330)
 
 读取并校验魔数与 manifest 的结构（兼容性判定由调用方负责）。
 

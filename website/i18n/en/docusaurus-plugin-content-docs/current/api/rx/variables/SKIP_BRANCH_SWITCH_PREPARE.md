@@ -4,7 +4,7 @@
 const SKIP_BRANCH_SWITCH_PREPARE: SwitchBranchOptions['prepare'];
 ```
 
-Defined in: [rx/src/rx-adapter.ts:247](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L247)
+Defined in: [rx/src/rx-adapter.ts:247](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L247)
 
 显式表态「这次调用没有分支要校验」的空实现
 

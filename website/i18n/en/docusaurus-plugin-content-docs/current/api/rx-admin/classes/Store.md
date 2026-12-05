@@ -4,7 +4,7 @@ sidebar_label: 'Store⟨T⟩'
 
 # Store`<T>`
 
-Defined in: [store.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L24)
+Defined in: [store.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L24)
 
 可写的响应式存储，按引用去重。
 
@@ -26,7 +26,7 @@ Defined in: [store.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 new Store<T>(initial): Store<T>;
 ```
 
-Defined in: [store.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L38)
+Defined in: [store.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L38)
 
 创建存储。
 
@@ -48,7 +48,7 @@ Defined in: [store.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 readonly changes$: Observable<T>;
 ```
 
-Defined in: [store.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L27)
+Defined in: [store.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L27)
 
 回放当前值并推送后续变更。
 
@@ -66,7 +66,7 @@ Defined in: [store.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 get value(): T;
 ```
 
-Defined in: [store.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L30)
+Defined in: [store.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L30)
 
 当前值的同步快照。
 
@@ -88,7 +88,7 @@ Defined in: [store.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 set(next): void;
 ```
 
-Defined in: [store.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L47)
+Defined in: [store.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L47)
 
 写入新值；与当前值同引用时不通知。
 
@@ -110,7 +110,7 @@ Defined in: [store.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 subscribe(listener): () => void;
 ```
 
-Defined in: [store.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L65)
+Defined in: [store.ts:65](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L65)
 
 订阅后续变更。
 
@@ -138,7 +138,7 @@ Defined in: [store.ts:65](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 update(project): void;
 ```
 
-Defined in: [store.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L56)
+Defined in: [store.ts:56](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/store.ts#L56)
 
 以当前值计算下一个值。
 

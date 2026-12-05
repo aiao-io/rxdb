@@ -4,7 +4,7 @@
 function getEntityPermissionRule(metadata, operation): EntityOperationRule | undefined;
 ```
 
-Defined in: [rx/src/entity/entity-permissions.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L70)
+Defined in: [rx/src/entity/entity-permissions.ts:70](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-permissions.ts#L70)
 
 读取实体对某个写操作的规则（US-029）
 

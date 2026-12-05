@@ -1,6 +1,6 @@
 # RxDBAdapterPGlite
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:173](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L173)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:173](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L173)
 
 RxDB PGlite 适配器
 
@@ -28,7 +28,7 @@ RxDB PGlite 适配器
 new RxDBAdapterPGlite(rxdb, options): RxDBAdapterPGlite;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:262](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L262)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:262](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L262)
 
 #### Parameters
 
@@ -53,7 +53,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:262](https://github.com/
 readonly changeErrors$: Observable<Error>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:232](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L232)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:232](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L232)
 
 PGlite NOTIFY 变更处理错误流。
 
@@ -70,7 +70,7 @@ PGlite NOTIFY 变更处理错误流。
 name: string = ADAPTER_NAME;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:223](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L223)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:223](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L223)
 
 适配器名称
 
@@ -86,7 +86,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:223](https://github.com/
 protected readonly repository_cache: Map<EntityType, RepositoryInstance<EntityType>>;
 ```
 
-Defined in: [rx/dist/rx-adapter.d.ts:351](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L351)
+Defined in: [rx/dist/rx-adapter.d.ts:351](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L351)
 
 #### Inherited from
 
@@ -100,7 +100,7 @@ Defined in: [rx/dist/rx-adapter.d.ts:351](https://github.com/aiao-io/rxdb/blob/1
 protected readonly repository_map: Map<string, AdapterRepositoryConstructor<RxDBAdapterPGlite, RepositoryInstance<EntityType>>>;
 ```
 
-Defined in: [rx/dist/rx-adapter.d.ts:350](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L350)
+Defined in: [rx/dist/rx-adapter.d.ts:350](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L350)
 
 #### Inherited from
 
@@ -114,7 +114,7 @@ Defined in: [rx/dist/rx-adapter.d.ts:350](https://github.com/aiao-io/rxdb/blob/1
 readonly rxdb: RxDB;
 ```
 
-Defined in: [rx/dist/rx-adapter.d.ts:349](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L349)
+Defined in: [rx/dist/rx-adapter.d.ts:349](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L349)
 
 #### Inherited from
 
@@ -130,7 +130,7 @@ Defined in: [rx/dist/rx-adapter.d.ts:349](https://github.com/aiao-io/rxdb/blob/1
 get encryption(): AdapterEncryptionFacade;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:242](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L242)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:242](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L242)
 
 ##### Returns
 
@@ -146,7 +146,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:242](https://github.com/
 get encryptionContext(): EncryptionContext;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:234](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L234)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:234](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L234)
 
 ##### Returns
 
@@ -162,7 +162,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:234](https://github.com/
 get tableSet(): WorktreeTableSet;
 ```
 
-Defined in: [rx/dist/rx-adapter.d.ts:413](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L413)
+Defined in: [rx/dist/rx-adapter.d.ts:413](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L413)
 
 本实例挂的那一套业务表（US-314 库内影子表）
 
@@ -192,7 +192,7 @@ get workingTreeCaptureHook():
   | undefined;
 ```
 
-Defined in: [rx/dist/rx-adapter.d.ts:381](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L381)
+Defined in: [rx/dist/rx-adapter.d.ts:381](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L381)
 
 **`Internal`**
 
@@ -217,7 +217,7 @@ Defined in: [rx/dist/rx-adapter.d.ts:381](https://github.com/aiao-io/rxdb/blob/1
 get workingTreeRawWriteContext(): RawWriteContext;
 ```
 
-Defined in: [rx/dist/rx-adapter.d.ts:404](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L404)
+Defined in: [rx/dist/rx-adapter.d.ts:404](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L404)
 
 **`Internal`**
 
@@ -257,7 +257,7 @@ raw 语句上都被调用，而它不含 per-call 状态。两个字段只在那
 adoptWorktreeEncryption(source): void;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:331](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L331)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:331](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L331)
 
 沿用主库适配器的密钥环（只读检出位，US-313）。
 
@@ -287,7 +287,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:331](https://github.com/
 backup(sink, options?): Promise<RxDBBackupResult>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:948](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L948)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:948](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L948)
 
 把整个数据库写成一份可恢复的归档。
 
@@ -337,7 +337,7 @@ console.log(result.sha256);
 protected backupExtensions(): Promise<readonly string[]>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:1066](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L1066)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:1066](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L1066)
 
 备份 manifest 记录的扩展名（已排序）。
 
@@ -359,7 +359,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:1066](https://github.com
 protected backupStorage(): string;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:1053](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L1053)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:1053](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L1053)
 
 备份 manifest 记录的存储后端。
 
@@ -386,7 +386,7 @@ RxDBBackupError `unsupported_combination` 当前存储不支持备份
 bootstrapTransaction<T>(transactionFun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:903](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L903)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:903](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L903)
 
 **`Internal`**
 
@@ -421,7 +421,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:903](https://github.com/
 canDropStorage(): boolean;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:343](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L343)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:343](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L343)
 
 按当前数据目录，`dropStorage()` 删不删得掉本库（只读检出位建快照库之前问一次，US-313）。
 
@@ -443,7 +443,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:343](https://github.com/
 checkEntityConstraints(EntityTypes): Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:832](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L832)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:832](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L832)
 
 只读漂移检查：元数据声明的存储约束与目录里的实际对象比对（US-030 AC#10）。
 
@@ -475,7 +475,7 @@ RxDBConstraintDriftError。
 completeBootstrap(): void;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:637](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L637)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:637](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L637)
 
 **`Internal`**
 
@@ -504,7 +504,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:637](https://github.com/
 connect(): Promise<IRxDBAdapter>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:613](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L613)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:613](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L613)
 
 连接到数据库
 
@@ -526,7 +526,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:613](https://github.com/
 protected createClient(): IPGliteClient;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:1030](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L1030)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:1030](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L1030)
 
 创建底层客户端。子类覆写它即可换掉整条数据通路。
 
@@ -551,7 +551,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:1030](https://github.com
 createTables<T>(EntityTypes, entities?): Promise<boolean>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:743](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L743)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:743](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L743)
 
 创建数据库表。建表走引导链路，不能等就绪门。
 
@@ -595,7 +595,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:743](https://github.com/
 createUncachedRepository<T>(entity, host): IRepository<T>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:707](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L707)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:707](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L707)
 
 **`Internal`**
 
@@ -631,7 +631,7 @@ createWorktreeTableSet(
 ): Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:778](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L778)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:778](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L778)
 
 在调用方的事务里建一套可写检出位的表并播种（US-314 B1.5），做法见 `worktree/worktree-table-set.ts`。
 
@@ -668,7 +668,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:778](https://github.com/
 deleteByIds(entityName, ids): Observable<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:452](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L452)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:452](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L452)
 
 QueryCache 按 id 批量删除；摘触发器、补事件的理由同 [upsertMany](#upsertmany)。
 
@@ -695,7 +695,7 @@ QueryCache 按 id 批量删除；摘触发器、补事件的理由同 [upsertMan
 disconnect(): Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:646](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L646)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:646](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L646)
 
 断开数据库连接
 
@@ -717,7 +717,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:646](https://github.com/
 dispatchAfterCommit(event): void;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:557](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L557)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:557](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L557)
 
 **`Internal`**
 
@@ -747,7 +747,7 @@ PGlite 不派核心的事务事件，核心不会替它把事务里派的事件�
 dropStorage(): Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:358](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L358)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:358](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L358)
 
 删掉本库的持久存储（只读检出位回收快照库，US-313）。
 
@@ -778,7 +778,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:358](https://github.com/
 dropWorktreeTableSet(executor, tableSet): Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:796](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L796)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:796](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L796)
 
 在调用方的事务里删掉一套可写检出位的表（US-314 B1.5）：按目录找这套表的 schema，整个删掉。
 
@@ -813,7 +813,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:796](https://github.com/
 getMetadataByIds(entityName, ids): Observable<Map<string, string>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:388](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L388)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:388](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L388)
 
 QueryCache：id → updatedAt。物理定位经 `resolveQueryCacheTarget`（PGL-012）。
 
@@ -840,7 +840,7 @@ QueryCache：id → updatedAt。物理定位经 `resolveQueryCacheTarget`（PGL-
 getRepository<T, RT>(entity): RT;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:719](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L719)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:719](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L719)
 
 取该实体在**本适配器**上的仓储实例。
 
@@ -882,7 +882,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:719](https://github.com/
 getRxDBChangeSequence(): Promise<number>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:492](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L492)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:492](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L492)
 
 RxDBChange 序列当前值。
 契约对齐 sqlite_sequence：返回最后已用 id；`is_called=false` 时减 1。
@@ -903,7 +903,7 @@ RxDBChange 序列当前值。
 getTableColumns<T>(EntityType): Promise<PgliteTableColumn[]>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:875](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L875)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:875](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L875)
 
 获取表的列信息
 
@@ -933,7 +933,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:875](https://github.com/
 importWorktreeSnapshot(snapshot): Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:314](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L314)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:314](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L314)
 
 把主库读出的行与增量写进本库（只读检出位建快照，US-313）。
 
@@ -968,7 +968,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:314](https://github.com/
 internalQuery<T>(sql, params?): Promise<Results<T>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:983](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L983)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:983](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L983)
 
 内部查询方法 (Public Alias)
 供核心同步逻辑使用，绕过队列直接查询。
@@ -998,7 +998,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:983](https://github.com/
 isEncryptedAtRest(value): boolean;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:282](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L282)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:282](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L282)
 
 判定一个落库值是否已处于加密后的 at-rest 形态（FR-038）。
 
@@ -1033,7 +1033,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:282](https://github.com/
 isTableExisted(EntityType): Promise<boolean>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:856](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L856)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:856](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L856)
 
 判断表是否存在
 
@@ -1065,7 +1065,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:856](https://github.com/
 listWorktreeTableSetSuffixes(executor): Promise<readonly string[]>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:807](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L807)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:807](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L807)
 
 按目录列出现存的可写检出位表集（US-314 B2.6）：名字末尾是 `$<后缀>` 的 schema 各属于哪一套。
 
@@ -1097,7 +1097,7 @@ liveQuery<T>(
 ): Promise<LiveQuery<T>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:1006](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L1006)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:1006](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L1006)
 
 PGlite live query。调用方负责 unsubscribe。
 
@@ -1131,7 +1131,7 @@ mergeChanges(
 ): Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:479](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L479)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:479](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L479)
 
 合并远程变更。`disableTriggers` 用于 pull，避免再写 RxDBChange。
 
@@ -1159,7 +1159,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:479](https://github.com/
 migrateSystemSchema(): Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:840](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L840)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:840](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L840)
 
 在应用迁移或仓储运行前升级 RxDB 拥有的表。
 不需要持久化系统 schema 状态的 adapter 保持默认的 no-op 实现。
@@ -1180,7 +1180,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:840](https://github.com/
 mutations<T>(mutations): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:471](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L471)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:471](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L471)
 
 批量修改实体（创建/更新/删除）
 
@@ -1212,7 +1212,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:471](https://github.com/
 physicalTableNames(metadata): readonly string[];
 ```
 
-Defined in: [rx/dist/rx-adapter.d.ts:486](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L486)
+Defined in: [rx/dist/rx-adapter.d.ts:486](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L486)
 
 一张实体表在本适配器发出的 SQL 里可能被写成的全部名字。
 
@@ -1259,7 +1259,7 @@ raw 写门禁认不出某张受版本控制的表，于是**静默放行**一条
 query<T>(sql, bindings?): Promise<Results<T>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:965](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L965)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:965](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L965)
 
 查询入口。引导窗外走 writeQuery；引导窗就绪后再入队。
 
@@ -1288,7 +1288,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:965](https://github.com/
 rawQuery(sql, params?): Promise<RawQueryResult>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:999](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L999)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:999](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L999)
 
 原始 SQL。
 
@@ -1330,7 +1330,7 @@ readWorktreeSnapshotPage(
 ): Promise<WorktreeSnapshotPage>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:295](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L295)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:295](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L295)
 
 读一页存储形态的行（只读检出位建快照，US-313）。
 
@@ -1361,7 +1361,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:295](https://github.com/
 protected ready(): Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:1039](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L1039)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:1039](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L1039)
 
 就绪门。必须在获取队列槽位之前调用。
 等的是整个 `RxDB.connect()`，引导链路走 [bootstrapTransaction](#bootstraptransaction)。
@@ -1378,7 +1378,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:1039](https://github.com
 reconcileEntityIndexes(EntityTypes): Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:811](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L811)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:811](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L811)
 
 在用户迁移和缺表补建后幂等收敛实体索引。
 
@@ -1404,7 +1404,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:811](https://github.com/
 removeMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:520](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L520)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:520](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L520)
 
 批量删除实体
 
@@ -1438,7 +1438,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:520](https://github.com/
 protected repository<RT>(repositoryName, RepositoryClass): void;
 ```
 
-Defined in: [rx/dist/rx-adapter.d.ts:354](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L354)
+Defined in: [rx/dist/rx-adapter.d.ts:354](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L354)
 
 #### Type Parameters
 
@@ -1469,7 +1469,7 @@ Defined in: [rx/dist/rx-adapter.d.ts:354](https://github.com/aiao-io/rxdb/blob/1
 restoreEntity<T>(entity, options): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:682](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L682)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:682](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L682)
 
 尚未实现。
 
@@ -1498,7 +1498,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:682](https://github.com/
 runInTransaction<T>(transactionFun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:914](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L914)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:914](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L914)
 
 真实适配器一律新开事务。「已在事务中就复用」由 executor 门面接管。
 
@@ -1531,7 +1531,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:914](https://github.com/
 saveMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:562](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L562)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:562](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L562)
 
 按类型分组 UPSERT，再更新实体状态。
 
@@ -1563,7 +1563,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:562](https://github.com/
 sealWorktreeReadOnly(): Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:382](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L382)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:382](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L382)
 
 把本库封成只读（只读检出位，US-313）：此后每个事务都是只读事务，写语句被 Postgres 拒绝。
 
@@ -1591,7 +1591,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:382](https://github.com/
 setRxDBChangeSequence(sequence): Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:509](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L509)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:509](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L509)
 
 设置 RxDBChange 序列。`sequence` 是最后已用 id；`< 1` 用 `setval(1, false)`。
 
@@ -1613,7 +1613,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:509](https://github.com/
 protected settleRepositoryTransaction(executor, committed): void;
 ```
 
-Defined in: [rx/dist/rx-adapter.d.ts:795](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L795)
+Defined in: [rx/dist/rx-adapter.d.ts:795](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L795)
 
 提交或回滚公开仓库的实体状态，必须在交还事务队列之前调用。
 
@@ -1640,7 +1640,7 @@ Defined in: [rx/dist/rx-adapter.d.ts:795](https://github.com/aiao-io/rxdb/blob/1
 setWorkingTreeCaptureHook(hook): void;
 ```
 
-Defined in: [rx/dist/rx-adapter.d.ts:431](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L431)
+Defined in: [rx/dist/rx-adapter.d.ts:431](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L431)
 
 **`Internal`**
 
@@ -1679,7 +1679,7 @@ Defined in: [rx/dist/rx-adapter.d.ts:431](https://github.com/aiao-io/rxdb/blob/1
 switchBranch(options): Promise<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:669](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L669)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:669](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L669)
 
 切换分支期间抑制 `rxdb_branch` NOTIFY。
 
@@ -1705,7 +1705,7 @@ Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:669](https://github.com/
 transaction<T>(transactionFun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:889](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L889)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:889](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L889)
 
 通过执行器在同一事务内读写。
 
@@ -1766,7 +1766,7 @@ await adapter.transaction(async () => {
 protected transactionalRepository<T, R>(EntityType, repository): R;
 ```
 
-Defined in: [rx/dist/rx-adapter.d.ts:797](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L797)
+Defined in: [rx/dist/rx-adapter.d.ts:797](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L797)
 
 将公开仓库的整次操作放进事务，执行器创建仓库时不调用本方法。
 
@@ -1800,7 +1800,7 @@ Defined in: [rx/dist/rx-adapter.d.ts:797](https://github.com/aiao-io/rxdb/blob/1
 upsertMany<T>(entityName, data): Observable<void>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:423](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L423)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:423](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L423)
 
 QueryCache upsert。未知键与缺必填列一律 fail-fast。
 
@@ -1844,7 +1844,7 @@ QueryCache 同步的实体只在主表集，挂在可写检出位上摘的也是
 version(): Promise<string>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:696](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L696)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:696](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L696)
 
 获取 PostgreSQL 版本
 
@@ -1866,7 +1866,7 @@ PostgreSQL 版本字符串
 worktreeTableSetMounted(): void;
 ```
 
-Defined in: [rx/dist/rx-adapter.d.ts:461](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L461)
+Defined in: [rx/dist/rx-adapter.d.ts:461](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L461)
 
 **`Internal`**
 
@@ -1893,7 +1893,7 @@ Defined in: [rx/dist/rx-adapter.d.ts:461](https://github.com/aiao-io/rxdb/blob/1
 writeQuery<T>(sql, bindings?): Promise<Results<T>>;
 ```
 
-Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:975](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L975)
+Defined in: [rx-adapter-pglite/src/RxDBAdapterPGlite.ts:975](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts#L975)
 
 #### Type Parameters
 

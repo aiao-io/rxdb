@@ -1,6 +1,6 @@
 # RxDBPluginTree
 
-Defined in: [rx-plugin-tree/src/plugin.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/plugin.ts#L44)
+Defined in: [rx-plugin-tree/src/plugin.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/plugin.ts#L44)
 
 树形结构插件。
 
@@ -40,7 +40,7 @@ const rxdb = new RxDB({ entities: [Category] }).use(rxDBPluginTree);
 new RxDBPluginTree(rxdb): RxDBPluginTree;
 ```
 
-Defined in: [rx/dist/rx-plugin.d.ts:184](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/rx-plugin.d.ts#L184)
+Defined in: [rx/dist/rx-plugin.d.ts:184](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/rx-plugin.d.ts#L184)
 
 #### Parameters
 
@@ -64,7 +64,7 @@ Defined in: [rx/dist/rx-plugin.d.ts:184](https://github.com/aiao-io/rxdb/blob/16
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [rx-plugin-tree/src/plugin.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/plugin.ts#L45)
+Defined in: [rx-plugin-tree/src/plugin.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/plugin.ts#L45)
 
 声明本插件已迁移到作用域拆卸。
 
@@ -89,7 +89,7 @@ Defined in: [rx-plugin-tree/src/plugin.ts:45](https://github.com/aiao-io/rxdb/bl
 name: Uncapitalize<string> = 'tree';
 ```
 
-Defined in: [rx-plugin-tree/src/plugin.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/plugin.ts#L46)
+Defined in: [rx-plugin-tree/src/plugin.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/plugin.ts#L46)
 
 插件名，用于日志与宿主侧的错误归因
 
@@ -105,7 +105,7 @@ Defined in: [rx-plugin-tree/src/plugin.ts:46](https://github.com/aiao-io/rxdb/bl
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/rx-plugin.d.ts#L183)
+Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/rx-plugin.d.ts#L183)
 
 #### Inherited from
 
@@ -119,7 +119,7 @@ Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rxdb/blob/16
 install(scope): void;
 ```
 
-Defined in: [rx-plugin-tree/src/plugin.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/plugin.ts#L48)
+Defined in: [rx-plugin-tree/src/plugin.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/plugin.ts#L48)
 
 安装插件。
 

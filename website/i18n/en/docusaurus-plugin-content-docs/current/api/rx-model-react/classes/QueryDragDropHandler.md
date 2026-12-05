@@ -1,6 +1,6 @@
 # QueryDragDropHandler
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L51)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:51](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L51)
 
 拖拽状态管理器（Angular 侧同款类；signal → 订阅模型，React 侧经 useSyncExternalStore 消费）。
 
@@ -18,7 +18,7 @@ Angular 的构造函数直接收 `moveItemFn`；React 侧服务实例在 effect 
 new QueryDragDropHandler(moveItemFn?): QueryDragDropHandler;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L56)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:56](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L56)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ drop(
 ): void;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L96)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:96](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L96)
 
 放置：调用 moveItemFn 并复位；moveItemFn 抛错（如循环嵌套被服务层拒绝）时静默复位。
 
@@ -66,7 +66,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:96](ht
 end(): void;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L106)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:106](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L106)
 
 结束拖拽（复位状态）。
 
@@ -82,7 +82,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:106](h
 getState(): QueryDragDropState;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L66)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L66)
 
 当前状态快照。
 
@@ -98,7 +98,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:66](ht
 leave(): void;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L91)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:91](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L91)
 
 清掉目标但保留被拖项。
 
@@ -119,7 +119,7 @@ over(
 ): void;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L84)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L84)
 
 记录目标与放置模式（更深层的 over 优先：浅层事件不覆盖深层目标）。
 
@@ -144,7 +144,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:84](ht
 reset(): void;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L110)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:110](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L110)
 
 #### Returns
 
@@ -158,7 +158,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:110](h
 setMoveItemFn(moveItemFn): void;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L61)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:61](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L61)
 
 绑定 / 替换 moveItem 实现。
 
@@ -180,7 +180,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:61](ht
 start(itemId): void;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L79)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:79](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L79)
 
 记录被拖项。
 
@@ -202,7 +202,7 @@ Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:79](ht
 subscribe(listener): () => void;
 ```
 
-Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L71)
+Defined in: [rx-model-react/src/query-builder/query-group/query-group.tsx:71](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/query-builder/query-group/query-group.tsx#L71)
 
 订阅状态变更（useSyncExternalStore 的 subscribe）。
 

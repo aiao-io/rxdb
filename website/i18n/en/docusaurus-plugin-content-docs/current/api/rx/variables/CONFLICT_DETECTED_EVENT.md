@@ -4,7 +4,7 @@
 const CONFLICT_DETECTED_EVENT: 'CONFLICT_DETECTED';
 ```
 
-Defined in: [rx/src/rx-events.ts:133](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L133)
+Defined in: [rx/src/rx-events.ts:133](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L133)
 
 同步过程中检出冲突
 

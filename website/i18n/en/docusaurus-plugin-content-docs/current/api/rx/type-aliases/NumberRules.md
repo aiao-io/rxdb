@@ -13,7 +13,7 @@ type NumberRules<T, K, VT> =
   | RuleBetween<T, K, VT>;
 ```
 
-Defined in: [rx/src/repository/query.interface.ts:202](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L202)
+Defined in: [rx/src/repository/query.interface.ts:202](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L202)
 
 数字
 

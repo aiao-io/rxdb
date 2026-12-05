@@ -1,6 +1,6 @@
 # IMutationContext
 
-Defined in: [rx/src/repository/query.interface.ts:167](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L167)
+Defined in: [rx/src/repository/query.interface.ts:167](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L167)
 
 操作上下文
 
@@ -20,7 +20,7 @@ Defined in: [rx/src/repository/query.interface.ts:167](https://github.com/aiao-i
 clientId?: string;
 ```
 
-Defined in: [rx/src/rx.interface.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L74)
+Defined in: [rx/src/rx.interface.ts:74](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L74)
 
 客户端唯一 ID
 
@@ -43,7 +43,7 @@ tab 冲突，pull/push 的"自己消息过滤"会失效，导致本 tab 把自�
 createdAt?: Date;
 ```
 
-Defined in: [rx/src/repository/query.interface.ts:178](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L178)
+Defined in: [rx/src/repository/query.interface.ts:178](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L178)
 
 ---
 
@@ -53,7 +53,7 @@ Defined in: [rx/src/repository/query.interface.ts:178](https://github.com/aiao-i
 returning?: false;
 ```
 
-Defined in: [rx/src/repository/query.interface.ts:171](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L171)
+Defined in: [rx/src/repository/query.interface.ts:171](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L171)
 
 是否返回数据
 
@@ -65,7 +65,7 @@ Defined in: [rx/src/repository/query.interface.ts:171](https://github.com/aiao-i
 updatedAt?: Date;
 ```
 
-Defined in: [rx/src/repository/query.interface.ts:176](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L176)
+Defined in: [rx/src/repository/query.interface.ts:176](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/query.interface.ts#L176)
 
 自定义更新时间
 
@@ -77,7 +77,7 @@ Defined in: [rx/src/repository/query.interface.ts:176](https://github.com/aiao-i
 userId?: string;
 ```
 
-Defined in: [rx/src/rx.interface.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L63)
+Defined in: [rx/src/rx.interface.ts:63](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx.interface.ts#L63)
 
 当前登录用户 ID
 

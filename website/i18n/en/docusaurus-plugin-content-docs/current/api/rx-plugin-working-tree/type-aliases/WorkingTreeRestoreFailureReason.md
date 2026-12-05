@@ -4,7 +4,7 @@
 type WorkingTreeRestoreFailureReason = 'conflict' | 'dirty_working_tree' | 'incompatible_schema' | 'unreachable_target';
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L81)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:81](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L81)
 
 一次 `restore()` 被拒的成因。
 

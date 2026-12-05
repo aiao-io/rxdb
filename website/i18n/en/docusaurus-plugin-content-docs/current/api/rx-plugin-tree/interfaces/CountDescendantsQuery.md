@@ -4,7 +4,7 @@ sidebar_label: 'CountDescendantsQuery⟨T⟩'
 
 # CountDescendantsQuery`<T>`
 
-Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/query/tree-query.interface.ts#L34)
+Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/query/tree-query.interface.ts#L34)
 
 CountDescendants 查询任务
 统计指定实体的后代节点数量
@@ -23,7 +23,7 @@ CountDescendants 查询任务
 options: FindTreeOptions<T>;
 ```
 
-Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/query/tree-query.interface.ts#L36)
+Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/query/tree-query.interface.ts#L36)
 
 ---
 
@@ -33,4 +33,4 @@ Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:36](https://github
 type: 'countDescendants';
 ```
 
-Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/query/tree-query.interface.ts#L35)
+Defined in: [rx-plugin-tree/src/query/tree-query.interface.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/query/tree-query.interface.ts#L35)

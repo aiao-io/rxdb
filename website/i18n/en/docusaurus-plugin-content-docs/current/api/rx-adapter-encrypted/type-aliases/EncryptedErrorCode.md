@@ -30,6 +30,6 @@ type EncryptedErrorCode =
   | 'projection_on_encrypted';
 ```
 
-Defined in: [rx-adapter-encrypted/src/errors.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L10)
+Defined in: [rx-adapter-encrypted/src/errors.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-encrypted/src/errors.ts#L10)
 
 所有具体子类 `code` 字面量的联合类型。

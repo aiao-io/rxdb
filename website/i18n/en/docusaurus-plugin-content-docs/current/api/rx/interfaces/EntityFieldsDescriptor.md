@@ -1,6 +1,6 @@
 # EntityFieldsDescriptor
 
-Defined in: [rx/src/entity/entity-field.utils.ts:328](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L328)
+Defined in: [rx/src/entity/entity-field.utils.ts:328](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L328)
 
 一个实体的完整字段描述。
 
@@ -12,7 +12,7 @@ Defined in: [rx/src/entity/entity-field.utils.ts:328](https://github.com/aiao-io
 dtoVersion: 1;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:329](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L329)
+Defined in: [rx/src/entity/entity-field.utils.ts:329](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L329)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx/src/entity/entity-field.utils.ts:329](https://github.com/aiao-io
 entity: string;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:330](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L330)
+Defined in: [rx/src/entity/entity-field.utils.ts:330](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L330)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rx/src/entity/entity-field.utils.ts:330](https://github.com/aiao-io
 fields: EntityFieldDescriptor[];
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:332](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L332)
+Defined in: [rx/src/entity/entity-field.utils.ts:332](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L332)
 
 ---
 
@@ -42,4 +42,4 @@ Defined in: [rx/src/entity/entity-field.utils.ts:332](https://github.com/aiao-io
 namespace: string;
 ```
 
-Defined in: [rx/src/entity/entity-field.utils.ts:331](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L331)
+Defined in: [rx/src/entity/entity-field.utils.ts:331](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-field.utils.ts#L331)

@@ -1,6 +1,6 @@
 # ISortableEntity
 
-Defined in: [rx/src/sortable/sortable.interface.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.interface.ts#L60)
+Defined in: [rx/src/sortable/sortable.interface.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.interface.ts#L60)
 
 可手动排序实体的形状
 
@@ -25,6 +25,6 @@ class Category extends EntityBase implements ISortableEntity {
 sortOrder: string;
 ```
 
-Defined in: [rx/src/sortable/sortable.interface.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.interface.ts#L62)
+Defined in: [rx/src/sortable/sortable.interface.ts:62](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.interface.ts#L62)
 
 排序键，非空

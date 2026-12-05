@@ -1,6 +1,6 @@
 # RxDBRestoreOptions
 
-Defined in: [rx/src/backup/backup.interface.ts:146](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L146)
+Defined in: [rx/src/backup/backup.interface.ts:146](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L146)
 
 恢复选项。
 
@@ -17,6 +17,6 @@ Defined in: [rx/src/backup/backup.interface.ts:146](https://github.com/aiao-io/r
 readonly signal?: AbortSignal;
 ```
 
-Defined in: [rx/src/backup/backup.interface.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L148)
+Defined in: [rx/src/backup/backup.interface.ts:148](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/backup/backup.interface.ts#L148)
 
 在成功提交边界之前取消。

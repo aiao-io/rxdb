@@ -4,7 +4,7 @@ sidebar_label: 'BroadcastTopic⟨T⟩'
 
 # BroadcastTopic`<T>`
 
-Defined in: [utils/src/@browser/broadcast-channel-pool.ts:3](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/@browser/broadcast-channel-pool.ts#L3)
+Defined in: [utils/src/@browser/broadcast-channel-pool.ts:3](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/@browser/broadcast-channel-pool.ts#L3)
 
 ## Type Parameters
 
@@ -20,7 +20,7 @@ Defined in: [utils/src/@browser/broadcast-channel-pool.ts:3](https://github.com/
 close: () => void;
 ```
 
-Defined in: [utils/src/@browser/broadcast-channel-pool.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/@browser/broadcast-channel-pool.ts#L13)
+Defined in: [utils/src/@browser/broadcast-channel-pool.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/@browser/broadcast-channel-pool.ts#L13)
 
 关闭本 topic 持有的 channel。幂等；关闭后 `emit` 是空操作。
 
@@ -41,7 +41,7 @@ UTL-009：以前 channel 的生命周期绑在 RxJS observer 计数上（最后�
 emit: (message) => void;
 ```
 
-Defined in: [utils/src/@browser/broadcast-channel-pool.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/@browser/broadcast-channel-pool.ts#L5)
+Defined in: [utils/src/@browser/broadcast-channel-pool.ts:5](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/@browser/broadcast-channel-pool.ts#L5)
 
 #### Parameters
 
@@ -61,4 +61,4 @@ Defined in: [utils/src/@browser/broadcast-channel-pool.ts:5](https://github.com/
 message$: Observable<T>;
 ```
 
-Defined in: [utils/src/@browser/broadcast-channel-pool.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/@browser/broadcast-channel-pool.ts#L4)
+Defined in: [utils/src/@browser/broadcast-channel-pool.ts:4](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/@browser/broadcast-channel-pool.ts#L4)

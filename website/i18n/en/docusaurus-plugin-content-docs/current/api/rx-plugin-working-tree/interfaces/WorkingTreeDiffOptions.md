@@ -1,6 +1,6 @@
 # WorkingTreeDiffOptions
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L44)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L44)
 
 一次 `diff()` 的可选项（contracts/core-api.md §3）。
 
@@ -18,7 +18,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:44](https://github.
 readonly cursor?: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L55)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L55)
 
 上一页的 [WorkingTreeDiff.nextCursor](/api/rx-plugin-working-tree/interfaces/WorkingTreeDiff.md#nextcursor)；从它之后接着读。**只在 `granularity: 'entity'` 下可用**
 
@@ -30,7 +30,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:55](https://github.
 readonly entities?: readonly string[];
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L49)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L49)
 
 只看这些实体名；给空数组即「一个都不看」，不当成「不过滤」
 
@@ -42,7 +42,7 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:49](https://github.
 readonly granularity?: WorkingTreeDiffGranularity;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L46)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L46)
 
 摊开的粒度，默认 `'entity'`
 
@@ -54,6 +54,6 @@ Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:46](https://github.
 readonly limit?: number;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L52)
+Defined in: [rx-plugin-working-tree/src/working-tree/diff.ts:52](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/diff.ts#L52)
 
 本页最多给几行；不给即一次给全。**只在 `granularity: 'entity'` 下可用**

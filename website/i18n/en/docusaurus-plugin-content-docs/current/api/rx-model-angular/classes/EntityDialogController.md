@@ -4,7 +4,7 @@ sidebar_label: 'EntityDialogController⟨TResult, TData⟩'
 
 # EntityDialogController`<TResult, TData>`
 
-Defined in: [rx-model/dist/entity-dialog/headless.d.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L16)
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L16)
 
 连接消费方弹窗外壳的打开、关闭与结果状态。
 
@@ -23,7 +23,7 @@ Defined in: [rx-model/dist/entity-dialog/headless.d.ts:16](https://github.com/ai
 new EntityDialogController<TResult, TData>(options?): EntityDialogController<TResult, TData>;
 ```
 
-Defined in: [rx-model/dist/entity-dialog/headless.d.ts:20](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L20)
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:20](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L20)
 
 #### Parameters
 
@@ -45,7 +45,7 @@ Defined in: [rx-model/dist/entity-dialog/headless.d.ts:20](https://github.com/ai
 get snapshot(): EntityDialogSnapshot<TResult, TData>;
 ```
 
-Defined in: [rx-model/dist/entity-dialog/headless.d.ts:19](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L19)
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L19)
 
 读取当前弹窗生命周期状态。
 
@@ -61,7 +61,7 @@ Defined in: [rx-model/dist/entity-dialog/headless.d.ts:19](https://github.com/ai
 close(result?): void;
 ```
 
-Defined in: [rx-model/dist/entity-dialog/headless.d.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L26)
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L26)
 
 关闭弹窗，可附带关闭结果。
 
@@ -83,7 +83,7 @@ Defined in: [rx-model/dist/entity-dialog/headless.d.ts:26](https://github.com/ai
 dispose(): void;
 ```
 
-Defined in: [rx-model/dist/entity-dialog/headless.d.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L35)
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L35)
 
 清理全部监听并拒绝后续生命周期动作。
 
@@ -99,7 +99,7 @@ Defined in: [rx-model/dist/entity-dialog/headless.d.ts:35](https://github.com/ai
 open(data?): void;
 ```
 
-Defined in: [rx-model/dist/entity-dialog/headless.d.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L24)
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L24)
 
 打开弹窗并清除上一次结果。
 
@@ -121,7 +121,7 @@ Defined in: [rx-model/dist/entity-dialog/headless.d.ts:24](https://github.com/ai
 resolve(result): void;
 ```
 
-Defined in: [rx-model/dist/entity-dialog/headless.d.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L28)
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L28)
 
 提交结果并关闭弹窗。
 
@@ -143,7 +143,7 @@ Defined in: [rx-model/dist/entity-dialog/headless.d.ts:28](https://github.com/ai
 setData(data): void;
 ```
 
-Defined in: [rx-model/dist/entity-dialog/headless.d.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L33)
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L33)
 
 替换消费方弹窗使用的数据；与最近一次数据结构相同时不做任何事。
 
@@ -169,7 +169,7 @@ Defined in: [rx-model/dist/entity-dialog/headless.d.ts:33](https://github.com/ai
 subscribe(listener): () => void;
 ```
 
-Defined in: [rx-model/dist/entity-dialog/headless.d.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L22)
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:22](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L22)
 
 订阅打开、关闭、数据和结果事件。
 

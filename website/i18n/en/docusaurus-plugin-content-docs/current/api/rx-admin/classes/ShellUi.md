@@ -1,6 +1,6 @@
 # ShellUi
 
-Defined in: [layout/ui-state.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L29)
+Defined in: [layout/ui-state.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L29)
 
 外壳瞬时界面状态的持有者与动作集合。
 
@@ -30,7 +30,7 @@ new ShellUi(): ShellUi;
 get changes$(): Observable<ShellUiState>;
 ```
 
-Defined in: [layout/ui-state.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L38)
+Defined in: [layout/ui-state.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L38)
 
 回放当前状态并推送后续变更。
 
@@ -54,7 +54,7 @@ Defined in: [layout/ui-state.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d
 get value(): ShellUiState;
 ```
 
-Defined in: [layout/ui-state.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L33)
+Defined in: [layout/ui-state.ts:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L33)
 
 当前状态的快照。
 
@@ -76,7 +76,7 @@ Defined in: [layout/ui-state.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d
 refresh(): void;
 ```
 
-Defined in: [layout/ui-state.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L94)
+Defined in: [layout/ui-state.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L94)
 
 刷新当前页面：递增刷新计数，内容区据此重建。
 
@@ -92,7 +92,7 @@ Defined in: [layout/ui-state.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d
 setDrawer(open): void;
 ```
 
-Defined in: [layout/ui-state.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L60)
+Defined in: [layout/ui-state.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L60)
 
 设置移动端侧栏抽屉。
 
@@ -114,7 +114,7 @@ Defined in: [layout/ui-state.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d
 setHoverExpanded(expanded): void;
 ```
 
-Defined in: [layout/ui-state.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L68)
+Defined in: [layout/ui-state.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L68)
 
 设置折叠侧栏的悬停展开。
 
@@ -136,7 +136,7 @@ Defined in: [layout/ui-state.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d
 setMaximized(maximized): void;
 ```
 
-Defined in: [layout/ui-state.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L81)
+Defined in: [layout/ui-state.ts:81](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L81)
 
 设置内容最大化。
 
@@ -158,7 +158,7 @@ Defined in: [layout/ui-state.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d
 setNavigating(navigating): void;
 ```
 
-Defined in: [layout/ui-state.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L102)
+Defined in: [layout/ui-state.ts:102](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L102)
 
 标记导航进行中。
 
@@ -180,7 +180,7 @@ Defined in: [layout/ui-state.ts:102](https://github.com/aiao-io/rxdb/blob/167a80
 setPreferencesOpen(open): void;
 ```
 
-Defined in: [layout/ui-state.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L89)
+Defined in: [layout/ui-state.ts:89](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L89)
 
 打开 / 关闭偏好抽屉。
 
@@ -202,7 +202,7 @@ Defined in: [layout/ui-state.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d
 subscribe(listener): () => void;
 ```
 
-Defined in: [layout/ui-state.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L47)
+Defined in: [layout/ui-state.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L47)
 
 订阅后续变更。
 
@@ -230,7 +230,7 @@ Defined in: [layout/ui-state.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d
 toggleDrawer(): void;
 ```
 
-Defined in: [layout/ui-state.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L52)
+Defined in: [layout/ui-state.ts:52](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L52)
 
 切换移动端侧栏抽屉。
 
@@ -246,7 +246,7 @@ Defined in: [layout/ui-state.ts:52](https://github.com/aiao-io/rxdb/blob/167a80d
 toggleMaximize(): void;
 ```
 
-Defined in: [layout/ui-state.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L73)
+Defined in: [layout/ui-state.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/ui-state.ts#L73)
 
 切换内容最大化。
 

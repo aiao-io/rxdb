@@ -4,7 +4,7 @@ sidebar_label: 'SwitchVersionChange⟨T⟩'
 
 # SwitchVersionChange`<T>`
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:346](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L346)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:346](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L346)
 
 ## Type Parameters
 
@@ -20,7 +20,7 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:346](https://githu
 inversePatch: (Partial<InstanceType<T>>) | null;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:348](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L348)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:348](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L348)
 
 ---
 
@@ -30,4 +30,4 @@ Defined in: [rx/src/sync-contract/VersionManager.interface.ts:348](https://githu
 patch: (Partial<InstanceType<T>>) | null;
 ```
 
-Defined in: [rx/src/sync-contract/VersionManager.interface.ts:347](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L347)
+Defined in: [rx/src/sync-contract/VersionManager.interface.ts:347](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/VersionManager.interface.ts#L347)

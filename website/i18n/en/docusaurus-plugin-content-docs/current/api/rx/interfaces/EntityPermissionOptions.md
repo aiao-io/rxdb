@@ -1,6 +1,6 @@
 # EntityPermissionOptions
 
-Defined in: [rx/src/entity/entity-options.interface.ts:153](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L153)
+Defined in: [rx/src/entity/entity-options.interface.ts:153](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L153)
 
 实体的写操作权限声明
 
@@ -36,7 +36,7 @@ class ExchangeRate extends EntityBase {}
 create?: EntityOperationPermission;
 ```
 
-Defined in: [rx/src/entity/entity-options.interface.ts:155](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L155)
+Defined in: [rx/src/entity/entity-options.interface.ts:155](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L155)
 
 新增
 
@@ -48,7 +48,7 @@ Defined in: [rx/src/entity/entity-options.interface.ts:155](https://github.com/a
 delete?: EntityOperationPermission;
 ```
 
-Defined in: [rx/src/entity/entity-options.interface.ts:159](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L159)
+Defined in: [rx/src/entity/entity-options.interface.ts:159](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L159)
 
 删除
 
@@ -60,6 +60,6 @@ Defined in: [rx/src/entity/entity-options.interface.ts:159](https://github.com/a
 update?: EntityOperationPermission;
 ```
 
-Defined in: [rx/src/entity/entity-options.interface.ts:157](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L157)
+Defined in: [rx/src/entity/entity-options.interface.ts:157](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L157)
 
 修改

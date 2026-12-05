@@ -4,7 +4,7 @@
 function sqlStringLiteral(value): string;
 ```
 
-Defined in: [rx/src/system/sql-literal.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sql-literal.ts#L64)
+Defined in: [rx/src/system/sql-literal.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sql-literal.ts#L64)
 
 把字符串拼成 SQL 字符串字面量。
 

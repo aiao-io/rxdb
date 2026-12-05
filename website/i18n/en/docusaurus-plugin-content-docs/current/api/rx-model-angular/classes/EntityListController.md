@@ -4,7 +4,7 @@ sidebar_label: 'EntityListController⟨T⟩'
 
 # EntityListController`<T>`
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L82)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:82](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L82)
 
 列表筛选、分页、选择与数据状态的共享控制器。
 
@@ -26,7 +26,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:82](https://github.com/aiao
 new EntityListController<T>(options?): EntityListController<T>;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L86)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:86](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L86)
 
 #### Parameters
 
@@ -48,7 +48,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:86](https://github.com/aiao
 get snapshot(): EntityListSnapshot<T>;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L85)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:85](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L85)
 
 读取当前列表状态；实体实例保留原有方法。
 
@@ -64,7 +64,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:85](https://github.com/aiao
 clearSelection(): void;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:126](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L126)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:126](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L126)
 
 清空当前选择。
 
@@ -80,7 +80,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:126](https://github.com/aia
 create(data): Promise<T>;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:116](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L116)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:116](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L116)
 
 创建实体；有查询数据源时保存成功后重新加载当前页。
 
@@ -107,7 +107,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:116](https://github.com/aia
 dispose(): void;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L128)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:128](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L128)
 
 中止查询并移除订阅，销毁后的迟到结果不会回写。
 
@@ -123,7 +123,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:128](https://github.com/aia
 refresh(loader?): Promise<readonly T[]>;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L110)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:110](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L110)
 
 执行当前查询；刷新期间保留旧页，成功后替换，失败时保留旧页并暴露错误。
 
@@ -145,7 +145,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:110](https://github.com/aia
 remove(ids): Promise<void>;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:120](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L120)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:120](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L120)
 
 删除实体；部分成功时先收敛成功项，再以 AggregateError 报告失败项。
 
@@ -167,7 +167,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:120](https://github.com/aia
 select(ids): void;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:122](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L122)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:122](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L122)
 
 选择当前页中存在的实体，自动去重和过滤未知 ID。
 
@@ -189,7 +189,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:122](https://github.com/aia
 setCapabilities(capabilities): void;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:108](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L108)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:108](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L108)
 
 替换现有能力约束，后续写入动作按新约束判定。
 
@@ -211,7 +211,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:108](https://github.com/aia
 setError(error): void;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L106)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:106](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L106)
 
 暴露宿主数据源或写入动作的错误。
 
@@ -233,7 +233,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:106](https://github.com/aia
 setLoading(loading): void;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L104)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:104](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L104)
 
 更新由宿主管理的数据源加载状态。
 
@@ -255,7 +255,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:104](https://github.com/aia
 setPage(page, pageSize?): void;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L100)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:100](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L100)
 
 设置从零开始的页码和每页条数，丢弃旧页；与当前页相同时不做任何事。
 
@@ -278,7 +278,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:100](https://github.com/aia
 setQuery(query): void;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L96)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:96](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L96)
 
 切换查询并清除旧页与待完成请求，随后可调用 refresh 取数；与当前查询结构相同时不做任何事。
 
@@ -300,7 +300,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:96](https://github.com/aiao
 setRecords(records, total?): void;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:102](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L102)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:102](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L102)
 
 用宿主记录替换当前页，可同时提供总数。
 
@@ -323,7 +323,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:102](https://github.com/aia
 setSorts(sorts): void;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:98](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L98)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:98](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L98)
 
 替换排序规则并回到第一页，丢弃旧查询结果。
 
@@ -345,7 +345,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:98](https://github.com/aiao
 subscribe(listener): () => void;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L88)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:88](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L88)
 
 订阅后续状态变化，返回取消订阅函数。
 
@@ -367,7 +367,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:88](https://github.com/aiao
 syncInput(input): void;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L94)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L94)
 
 同步宿主输入，只转发相对上一次输入（首次为构造选项）真正变化的项。
 
@@ -394,7 +394,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:94](https://github.com/aiao
 toggleSelection(id): void;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L124)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:124](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L124)
 
 切换一个实体的选择状态。
 
@@ -416,7 +416,7 @@ Defined in: [rx-model/dist/entity-list/headless.d.ts:124](https://github.com/aia
 update(id, changes): Promise<T>;
 ```
 
-Defined in: [rx-model/dist/entity-list/headless.d.ts:118](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L118)
+Defined in: [rx-model/dist/entity-list/headless.d.ts:118](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-list/headless.d.ts#L118)
 
 更新实体；同一实体的并发更新按调用顺序执行并保留实例方法。
 

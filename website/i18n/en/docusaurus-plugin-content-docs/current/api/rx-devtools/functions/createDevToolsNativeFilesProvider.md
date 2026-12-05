@@ -4,7 +4,7 @@
 function createDevToolsNativeFilesProvider(ports): DevToolsNativeFilesProvider;
 ```
 
-Defined in: [native/native-files-provider.ts:181](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L181)
+Defined in: [native/native-files-provider.ts:181](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L181)
 
 建一个原生文件后端的 `files` provider。
 

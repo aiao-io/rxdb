@@ -4,7 +4,7 @@
 type WorkingTreeStatePatch = <K>(key, state) => void;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L60)
+Defined in: [rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts#L60)
 
 往某一格状态里写一个新相位。
 

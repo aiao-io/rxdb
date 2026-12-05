@@ -4,7 +4,7 @@
 function getFingerprintByEntities<T>(entities): Fingerprint[];
 ```
 
-Defined in: [rx/src/repository/fingerprint.utils.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/fingerprint.utils.ts#L44)
+Defined in: [rx/src/repository/fingerprint.utils.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/fingerprint.utils.ts#L44)
 
 多个实体指纹计算
 

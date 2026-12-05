@@ -4,7 +4,7 @@
 function createMemoryStorage(initial?): StorageLike;
 ```
 
-Defined in: [storage.ts:16](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/storage.ts#L16)
+Defined in: [storage.ts:16](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/storage.ts#L16)
 
 创建内存存储，用于 SSR、测试或存储不可用时的会话内持久化。
 

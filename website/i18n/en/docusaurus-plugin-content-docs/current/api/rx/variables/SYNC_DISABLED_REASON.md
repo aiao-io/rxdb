@@ -4,7 +4,7 @@
 const SYNC_DISABLED_REASON: 'sync is disabled (RxDBSync.enabled = false)';
 ```
 
-Defined in: [rx/src/sync-contract/sync-type-utils.ts:175](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L175)
+Defined in: [rx/src/sync-contract/sync-type-utils.ts:175](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L175)
 
 `RxDBSync.enabled` 被关闭时的原因短语
 

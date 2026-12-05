@@ -4,7 +4,7 @@
 function buildRules(entityRules, rxdbNamedImports, siblingNamedImports?): string[];
 ```
 
-Defined in: [generators/RepositoryGeneratorBase.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGeneratorBase.ts#L57)
+Defined in: [generators/RepositoryGeneratorBase.ts:57](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/generators/RepositoryGeneratorBase.ts#L57)
 
 把规则数据渲染成规则类型字面量，并顺带登记所需的命名导入。
 

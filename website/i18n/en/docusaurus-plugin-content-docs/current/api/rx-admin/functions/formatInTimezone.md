@@ -4,7 +4,7 @@
 function formatInTimezone(date, zone, options?, locale?): string;
 ```
 
-Defined in: [widgets/timezone.ts:122](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/timezone.ts#L122)
+Defined in: [widgets/timezone.ts:122](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/timezone.ts#L122)
 
 按时区格式化日期。
 

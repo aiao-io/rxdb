@@ -1,6 +1,6 @@
 # DevToolsProviderDescriptor
 
-Defined in: [provider/descriptor.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L84)
+Defined in: [provider/descriptor.ts:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L84)
 
 provider descriptor；每个领域最多一份。
 
@@ -12,7 +12,7 @@ provider descriptor；每个领域最多一份。
 readonly domain: "database" | "files" | "settings";
 ```
 
-Defined in: [provider/descriptor.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L85)
+Defined in: [provider/descriptor.ts:85](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L85)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [provider/descriptor.ts:85](https://github.com/aiao-io/rxdb/blob/167
 readonly kind: "rxdb" | "unavailable" | "opfs" | "native-files" | "idb" | "sqlite";
 ```
 
-Defined in: [provider/descriptor.ts:88](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L88)
+Defined in: [provider/descriptor.ts:88](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L88)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [provider/descriptor.ts:88](https://github.com/aiao-io/rxdb/blob/167
 readonly limits: DevToolsProviderLimits;
 ```
 
-Defined in: [provider/descriptor.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L92)
+Defined in: [provider/descriptor.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L92)
 
 ---
 
@@ -56,7 +56,7 @@ readonly operations: readonly (
   | "export")[];
 ```
 
-Defined in: [provider/descriptor.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L90)
+Defined in: [provider/descriptor.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L90)
 
 协议定义顺序的有序子集；`unavailable` 时必须为空。
 
@@ -72,7 +72,7 @@ readonly reason?:
   | "initialization_failed";
 ```
 
-Defined in: [provider/descriptor.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L94)
+Defined in: [provider/descriptor.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L94)
 
 仅当 `kind === 'unavailable'` 时存在且必填。
 
@@ -84,7 +84,7 @@ Defined in: [provider/descriptor.ts:94](https://github.com/aiao-io/rxdb/blob/167
 readonly runtime: "browser" | "electron" | "tauri";
 ```
 
-Defined in: [provider/descriptor.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L91)
+Defined in: [provider/descriptor.ts:91](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L91)
 
 ---
 
@@ -94,6 +94,6 @@ Defined in: [provider/descriptor.ts:91](https://github.com/aiao-io/rxdb/blob/167
 readonly version: 1;
 ```
 
-Defined in: [provider/descriptor.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L87)
+Defined in: [provider/descriptor.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L87)
 
 descriptor schema 版本，固定为 1。

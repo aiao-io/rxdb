@@ -8,7 +8,7 @@ sidebar_label: 'DevToolsProviderKind⟨TDomain⟩'
 type DevToolsProviderKind<TDomain> = (typeof DEVTOOLS_PROVIDER_KINDS)[TDomain][number];
 ```
 
-Defined in: [provider/descriptor.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L39)
+Defined in: [provider/descriptor.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/descriptor.ts#L39)
 
 领域到语义 kind 的映射。
 

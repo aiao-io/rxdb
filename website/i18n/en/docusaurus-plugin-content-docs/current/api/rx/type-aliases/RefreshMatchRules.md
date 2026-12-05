@@ -4,7 +4,7 @@
 type RefreshMatchRules = RefreshMatchRuleName[][];
 ```
 
-Defined in: [rx/src/repository/QueryManager.interface.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryManager.interface.ts#L123)
+Defined in: [rx/src/repository/QueryManager.interface.ts:123](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/QueryManager.interface.ts#L123)
 
 刷新匹配规则
 二维数组表示多组规则的组合，每组规则内的条件是 AND 关系，组与组之间是 OR 关系

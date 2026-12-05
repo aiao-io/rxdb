@@ -1,6 +1,6 @@
 # DesktopHostOpenRequest
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:103](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L103)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:103](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L103)
 
 打开一个数据库会话。
 
@@ -12,7 +12,7 @@ Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:103]
 readonly batchTimeout?: number;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L113)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:113](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L113)
 
 变更事件的防抖窗口（毫秒），省略时用 host 的默认值。
 
@@ -29,7 +29,7 @@ Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:113]
 readonly kind: "open";
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:104](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L104)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:104](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L104)
 
 ---
 
@@ -39,4 +39,4 @@ Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:104]
 readonly storage: DesktopSqliteFileStorage;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:105](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L105)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:105](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L105)

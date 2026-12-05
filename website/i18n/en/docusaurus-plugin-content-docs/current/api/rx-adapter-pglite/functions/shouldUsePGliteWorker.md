@@ -4,7 +4,7 @@
 function shouldUsePGliteWorker(options): boolean;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L100)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:100](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L100)
 
 判断是否需要为 PGlite 启用 Web Worker。
 

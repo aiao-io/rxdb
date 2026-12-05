@@ -2,9 +2,9 @@
   "name": "@aiao/rx-adapter-supabase",
   "version": "0.0.28",
   "description": "Supabase adapter for remote data access and reactive synchronization.",
-  "homepage": "https://rxdb.aiao.io/docs/adapters/supabase",
+  "homepage": "https://rx.aiao.io/docs/adapters/supabase",
   "bugs": {
-    "url": "https://github.com/aiao-io/rxdb/issues"
+    "url": "https://github.com/aiao-io/rx/issues"
   },
   "keywords": [
     "aiao",
@@ -17,7 +17,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aiao-io/rxdb.git",
+    "url": "git+https://github.com/aiao-io/rx.git",
     "directory": "packages/rx-adapter-supabase"
   },
   "type": "module",

@@ -4,7 +4,7 @@
 function createSqliteClient(dbName, options, owner?): Promise<SqliteClientLike>;
 ```
 
-Defined in: [rx-adapter-sqlite-wasm/src/create\_sqlite\_client.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-wasm/src/create_sqlite_client.ts#L46)
+Defined in: [rx-adapter-sqlite-wasm/src/create\_sqlite\_client.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-wasm/src/create_sqlite_client.ts#L46)
 
 创建并初始化 sqlite-wasm 客户端。
 

@@ -4,7 +4,7 @@
 function deriveLayout(input): LayoutState;
 ```
 
-Defined in: [layout/layout-state.ts:77](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L77)
+Defined in: [layout/layout-state.ts:77](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/layout-state.ts#L77)
 
 由偏好、视口与菜单推导布局。
 

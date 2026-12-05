@@ -1,6 +1,6 @@
 # TransactionCommitEvent
 
-Defined in: [rx/src/rx-events.ts:400](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L400)
+Defined in: [rx/src/rx-events.ts:400](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L400)
 
 事务提交事件
 
@@ -12,7 +12,7 @@ Defined in: [rx/src/rx-events.ts:400](https://github.com/aiao-io/rxdb/blob/167a8
 new TransactionCommitEvent(transactionId?): TransactionCommitEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:404](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L404)
+Defined in: [rx/src/rx-events.ts:404](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L404)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [rx/src/rx-events.ts:404](https://github.com/aiao-io/rxdb/blob/167a8
 readonly transactionId?: string;
 ```
 
-Defined in: [rx/src/rx-events.ts:404](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L404)
+Defined in: [rx/src/rx-events.ts:404](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L404)
 
 要提交的事务身份，须与对应的 [TransactionBeginEvent](/api/rx/classes/TransactionBeginEvent.md) 一致
 
@@ -44,4 +44,4 @@ Defined in: [rx/src/rx-events.ts:404](https://github.com/aiao-io/rxdb/blob/167a8
 type: 'TRANSACTION_COMMIT' = TRANSACTION_COMMIT;
 ```
 
-Defined in: [rx/src/rx-events.ts:401](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L401)
+Defined in: [rx/src/rx-events.ts:401](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L401)

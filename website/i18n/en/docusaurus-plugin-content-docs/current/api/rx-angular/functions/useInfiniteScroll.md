@@ -4,7 +4,7 @@
 function useInfiniteScroll<T>(EntityType, options): InfiniteScrollResource<InstanceType<T>>;
 ```
 
-Defined in: [rx-angular/src/use-infinite-scroll.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-infinite-scroll.ts#L50)
+Defined in: [rx-angular/src/use-infinite-scroll.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/use-infinite-scroll.ts#L50)
 
 从当前 Angular 注入上下文创建无限滚动资源。
 

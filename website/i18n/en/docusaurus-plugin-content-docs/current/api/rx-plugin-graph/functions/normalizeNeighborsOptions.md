@@ -4,7 +4,7 @@
 function normalizeNeighborsOptions<T, U, V>(options, preserveZeroLevel?): FindNeighborsOptions<T, U, V>;
 ```
 
-Defined in: [rx-plugin-graph/src/utils.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/utils.ts#L41)
+Defined in: [rx-plugin-graph/src/utils.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-graph/src/utils.ts#L41)
 
 规范化邻居查询选项
 

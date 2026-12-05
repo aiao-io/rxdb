@@ -4,7 +4,7 @@ sidebar_label: 'TreeAdjacencyListEntityBase⟨Id⟩'
 
 # TreeAdjacencyListEntityBase`<Id>`
 
-Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity-base.ts#L46)
+Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity-base.ts#L46)
 
 树形实体装饰器配置
 定义了树形结构所需的父子关系
@@ -31,7 +31,7 @@ Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:46](https://github.co
 new TreeAdjacencyListEntityBase<Id>(initData?): TreeAdjacencyListEntityBase<Id>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L117)
+Defined in: [rx/dist/entity/entity-base.d.ts:117](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L117)
 
 实体基类构造函数
 子类会通过 Entity 装饰器增强此构造函数
@@ -58,7 +58,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:117](https://github.com/aiao-io/rxd
 readonly createdAt: Date;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L36)
+Defined in: [rx/dist/entity/entity-base.d.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L36)
 
 创建时间
 实体创建时自动设置为当前时间
@@ -79,7 +79,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:36](https://github.com/aiao-io/rxdb
 readonly createdBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L46)
+Defined in: [rx/dist/entity/entity-base.d.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L46)
 
 创建者ID
 记录创建此实体的用户ID
@@ -100,7 +100,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:46](https://github.com/aiao-io/rxdb
 hasChildren?: boolean | null;
 ```
 
-Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity-base.ts#L59)
+Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity-base.ts#L59)
 
 是否有子节点，由数据库计算属性自动填充。
 `declare` 因为它是 metadata 注入的计算属性，class 不需要初始化。
@@ -117,7 +117,7 @@ Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:59](https://github.co
 readonly id: Id;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L31)
+Defined in: [rx/dist/entity/entity-base.d.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L31)
 
 实体唯一标识符
 自动生成的UUID，作为主键
@@ -138,7 +138,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:31](https://github.com/aiao-io/rxdb
 parentId?: Id | null;
 ```
 
-Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity-base.ts#L53)
+Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:53](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity-base.ts#L53)
 
 父节点ID
 
@@ -154,7 +154,7 @@ Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:53](https://github.co
 remove: () => Promise<TreeAdjacencyListEntityBase<Id>>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L97)
+Defined in: [rx/dist/entity/entity-base.d.ts:97](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L97)
 
 删除
 
@@ -174,7 +174,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:97](https://github.com/aiao-io/rxdb
 reset: () => void;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:101](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L101)
+Defined in: [rx/dist/entity/entity-base.d.ts:101](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L101)
 
 重置数据
 
@@ -194,7 +194,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:101](https://github.com/aiao-io/rxd
 save: () => Promise<TreeAdjacencyListEntityBase<Id>>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:110](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L110)
+Defined in: [rx/dist/entity/entity-base.d.ts:110](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L110)
 
 保存实体。
 
@@ -220,7 +220,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:110](https://github.com/aiao-io/rxd
 readonly updatedAt: Date;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L41)
+Defined in: [rx/dist/entity/entity-base.d.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L41)
 
 更新时间
 实体创建或更新时自动设置为当前时间
@@ -241,7 +241,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:41](https://github.com/aiao-io/rxdb
 readonly updatedBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L51)
+Defined in: [rx/dist/entity/entity-base.d.ts:51](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L51)
 
 更新者ID
 记录最后更新此实体的用户ID
@@ -262,7 +262,7 @@ Defined in: [rx/dist/entity/entity-base.d.ts:51](https://github.com/aiao-io/rxdb
 static count: <T>(this, options) => Observable<number>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L93)
+Defined in: [rx/dist/entity/entity-base.d.ts:93](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L93)
 
 查询实体数量
 
@@ -297,7 +297,7 @@ Observable 包装的数量
 static countAncestors: <T>(this, options) => Observable<number>;
 ```
 
-Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity-base.ts#L96)
+Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:96](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity-base.ts#L96)
 
 统计祖先节点数量
 
@@ -328,7 +328,7 @@ Observable 包装的祖先节点数量
 static countDescendants: <T>(this, options) => Observable<number>;
 ```
 
-Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity-base.ts#L76)
+Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:76](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity-base.ts#L76)
 
 统计子孙节点数量
 
@@ -359,7 +359,7 @@ Observable 包装的子孙节点数量
 static find: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L75)
+Defined in: [rx/dist/entity/entity-base.d.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L75)
 
 查询多个实体
 
@@ -394,7 +394,7 @@ Observable 包装的实体实例数组
 static findAll: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L81)
+Defined in: [rx/dist/entity/entity-base.d.ts:81](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L81)
 
 查询所有实体
 
@@ -429,7 +429,7 @@ Observable 包装的实体实例数组
 static findAncestors: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity-base.ts#L86)
+Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:86](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity-base.ts#L86)
 
 查询所有祖先节点
 
@@ -460,7 +460,7 @@ Observable 包装的祖先节点数组
 static findByCursor: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L87)
+Defined in: [rx/dist/entity/entity-base.d.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L87)
 
 通过游标进行分页查询
 
@@ -495,7 +495,7 @@ Observable 包装的实体实例数组
 static findDescendants: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity-base.ts#L66)
+Defined in: [rx-plugin-tree/src/entity/tree-entity-base.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-plugin-tree/src/entity/tree-entity-base.ts#L66)
 
 查询所有子孙节点
 
@@ -526,7 +526,7 @@ Observable 包装的子孙节点数组
 static findOne: <T>(this, options) => Observable<T | null>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:63](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L63)
+Defined in: [rx/dist/entity/entity-base.d.ts:63](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L63)
 
 查找一个实体
 
@@ -561,7 +561,7 @@ Observable 包装的实体实例或 null
 static findOneOrFail: <T>(this, options) => Observable<T>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L69)
+Defined in: [rx/dist/entity/entity-base.d.ts:69](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L69)
 
 查找一个实体，查不到就抛出错误
 
@@ -596,7 +596,7 @@ Observable 包装的实体实例
 static get: <T>(this, id) => Observable<T>;
 ```
 
-Defined in: [rx/dist/entity/entity-base.d.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L57)
+Defined in: [rx/dist/entity/entity-base.d.ts:57](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx/dist/entity/entity-base.d.ts#L57)
 
 根据 id 获取实体
 

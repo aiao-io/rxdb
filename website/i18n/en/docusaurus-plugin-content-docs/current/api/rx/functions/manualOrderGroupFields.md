@@ -4,7 +4,7 @@
 function manualOrderGroupFields(metadata): readonly string[];
 ```
 
-Defined in: [rx/src/sortable/sortable.utils.ts:60](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.utils.ts#L60)
+Defined in: [rx/src/sortable/sortable.utils.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.utils.ts#L60)
 
 手动排序实体的分组字段
 

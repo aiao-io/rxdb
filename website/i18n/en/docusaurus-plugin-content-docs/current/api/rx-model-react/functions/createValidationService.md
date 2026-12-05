@@ -4,7 +4,7 @@
 function createValidationService(options?): ValidationService;
 ```
 
-Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L95)
+Defined in: [rx-model/dist/query-builder/services/validation.service.d.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/query-builder/services/validation.service.d.ts#L95)
 
 创建 ValidationService 实例的工厂函数
 

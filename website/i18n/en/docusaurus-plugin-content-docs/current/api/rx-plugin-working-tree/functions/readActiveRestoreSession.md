@@ -4,7 +4,7 @@
 function readActiveRestoreSession(executor, branchId): Promise<WorkingTreeRestoreSessionInfo | null>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:471](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L471)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:471](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L471)
 
 读当前分支那个未结束的恢复会话，没有就是 `null`。
 

@@ -4,7 +4,7 @@
 function pendingQueryCacheWriteIds(rxdb, namespace, entity): Promise<ReadonlySet<string>>;
 ```
 
-Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:477](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L477)
+Defined in: [rx-plugin-sync/src/query-cache-outbox.ts:477](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/query-cache-outbox.ts#L477)
 
 取出某个 QueryCache 仓库当前**被出站队列占着**的实体 id。
 

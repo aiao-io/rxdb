@@ -9,7 +9,7 @@ type PGliteDataDirItem = Exclude<
 >;
 ```
 
-Defined in: [rx-adapter-pglite/src/backup/pglite-data-dir.ts:58](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-data-dir.ts#L58)
+Defined in: [rx-adapter-pglite/src/backup/pglite-data-dir.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/backup/pglite-data-dir.ts#L58)
 
 数据目录快照里的一项：目录或文件的条目头，或紧随文件条目头的一块内容。
 

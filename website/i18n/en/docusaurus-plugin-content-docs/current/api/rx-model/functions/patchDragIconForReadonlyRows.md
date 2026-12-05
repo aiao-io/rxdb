@@ -4,7 +4,7 @@
 function patchDragIconForReadonlyRows(table): void;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/table-operations.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-operations.ts#L18)
+Defined in: [rx-model/src/entity-table/vtable/table-operations.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-operations.ts#L18)
 
 HACK: VTable 不提供禁用特定行拖拽的 API，通过 monkey-patch 内部属性实现
 

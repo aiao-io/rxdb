@@ -4,7 +4,7 @@
 const DESKTOP_HOST_MAX_SQL_LENGTH: number;
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-protocol-primitives.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-protocol-primitives.d.ts#L13)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-protocol-primitives.d.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-protocol-primitives.d.ts#L13)
 
 SQLite 线协议上单条 SQL 文本的长度上限（UTF-16 码元）。
 

@@ -4,7 +4,7 @@
 function decodeCanonicalBase64(value): Uint8Array<ArrayBufferLike> | undefined;
 ```
 
-Defined in: [v2/base64.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/base64.ts#L85)
+Defined in: [v2/base64.ts:85](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/base64.ts#L85)
 
 解码 RFC 4648 标准 base64，并要求输入是该字节序列的**规范**编码。
 

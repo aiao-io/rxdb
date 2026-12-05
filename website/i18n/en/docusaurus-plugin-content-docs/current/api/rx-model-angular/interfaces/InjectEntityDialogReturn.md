@@ -4,7 +4,7 @@ sidebar_label: 'InjectEntityDialogReturn⟨TResult, TData⟩'
 
 # InjectEntityDialogReturn`<TResult, TData>`
 
-Defined in: [rx-model-angular/src/headless/bindings.ts:168](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L168)
+Defined in: [rx-model-angular/src/headless/bindings.ts:168](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L168)
 
 InjectEntityDialogReturn 的控制器与响应式快照。
 
@@ -23,7 +23,7 @@ InjectEntityDialogReturn 的控制器与响应式快照。
 readonly controller: EntityDialogController<TResult, TData>;
 ```
 
-Defined in: [rx-model-angular/src/headless/bindings.ts:169](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L169)
+Defined in: [rx-model-angular/src/headless/bindings.ts:169](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L169)
 
 ---
 
@@ -33,4 +33,4 @@ Defined in: [rx-model-angular/src/headless/bindings.ts:169](https://github.com/a
 readonly snapshot: Signal<EntityDialogSnapshot<TResult, TData>>;
 ```
 
-Defined in: [rx-model-angular/src/headless/bindings.ts:170](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L170)
+Defined in: [rx-model-angular/src/headless/bindings.ts:170](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/headless/bindings.ts#L170)

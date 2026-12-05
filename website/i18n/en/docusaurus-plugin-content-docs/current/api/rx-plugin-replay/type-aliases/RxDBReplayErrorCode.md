@@ -13,7 +13,7 @@ type RxDBReplayErrorCode =
   | 'not_installed';
 ```
 
-Defined in: [rx-plugin-replay/src/errors.ts:14](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/errors.ts#L14)
+Defined in: [rx-plugin-replay/src/errors.ts:14](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-replay/src/errors.ts#L14)
 
 [RxDBReplayError](/api/rx-plugin-replay/classes/RxDBReplayError.md) 的可判别原因。
 

@@ -4,7 +4,7 @@
 function toggleGroup(open, id, siblings, accordion): Set<string>;
 ```
 
-Defined in: [layout/menu.ts:191](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L191)
+Defined in: [layout/menu.ts:191](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L191)
 
 切换分组展开状态；手风琴模式下同级只保留一个展开。
 

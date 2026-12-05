@@ -1,6 +1,6 @@
 # RxDBBranchSwitchContext
 
-Defined in: [rx/src/rx-plugin-system.ts:131](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L131)
+Defined in: [rx/src/rx-plugin-system.ts:131](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L131)
 
 [RxDBSystemContribution.prepareBranchSwitch](/api/rx/interfaces/RxDBSystemContribution.md#preparebranchswitch) 拿到的上下文
 
@@ -12,7 +12,7 @@ Defined in: [rx/src/rx-plugin-system.ts:131](https://github.com/aiao-io/rxdb/blo
 readonly currentBranchId: string | null;
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:142](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L142)
+Defined in: [rx/src/rx-plugin-system.ts:142](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L142)
 
 当前分支 id；一条 active 分支都没有时为 `null`
 
@@ -24,7 +24,7 @@ Defined in: [rx/src/rx-plugin-system.ts:142](https://github.com/aiao-io/rxdb/blo
 readonly executor: TransactionExecutor;
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L139)
+Defined in: [rx/src/rx-plugin-system.ts:139](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L139)
 
 **切换事务本身**的执行器
 
@@ -43,7 +43,7 @@ readonly preconditions:
   | undefined;
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:148](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L148)
+Defined in: [rx/src/rx-plugin-system.ts:148](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L148)
 
 调用方提出的前置条件；没提出时是 `undefined`，与空对象是同一件事
 
@@ -55,6 +55,6 @@ Defined in: [rx/src/rx-plugin-system.ts:148](https://github.com/aiao-io/rxdb/blo
 readonly targetBranchId: string;
 ```
 
-Defined in: [rx/src/rx-plugin-system.ts:145](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L145)
+Defined in: [rx/src/rx-plugin-system.ts:145](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-plugin-system.ts#L145)
 
 要切过去的分支 id

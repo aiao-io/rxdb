@@ -4,7 +4,7 @@
 function createAuthenticatedP2PFileManifest(options): Promise<P2PManifestRecord>;
 ```
 
-Defined in: [rx-plugin-p2p/src/manifest.ts:125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/manifest.ts#L125)
+Defined in: [rx-plugin-p2p/src/manifest.ts:125](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/manifest.ts#L125)
 
 从已经认证的主体创建带持有声明的文件清单。
 

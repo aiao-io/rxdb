@@ -4,7 +4,7 @@
 function collectInvalidSearchableFields(metadatas): readonly InvalidSearchableField[];
 ```
 
-Defined in: [rx-plugin-search/src/core/schema-validator.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/schema-validator.ts#L54)
+Defined in: [rx-plugin-search/src/core/schema-validator.ts:54](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/schema-validator.ts#L54)
 
 扫描 entity metadata 中所有被显式标注 `searchable: true` 的字段，
 收集类型不合法（非 string/enum/stringArray）的条目。

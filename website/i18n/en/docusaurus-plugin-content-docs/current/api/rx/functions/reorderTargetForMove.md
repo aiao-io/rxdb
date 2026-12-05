@@ -4,7 +4,7 @@
 function reorderTargetForMove<Id>(ids, fromIndex, toIndex): ReorderBetween<Id> | null;
 ```
 
-Defined in: [rx/src/sortable/sortable.utils.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.utils.ts#L109)
+Defined in: [rx/src/sortable/sortable.utils.ts:109](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sortable/sortable.utils.ts#L109)
 
 把「第 `fromIndex` 行拖到第 `toIndex` 行」换算成 `Repository.reorder()` 的邻居目标
 

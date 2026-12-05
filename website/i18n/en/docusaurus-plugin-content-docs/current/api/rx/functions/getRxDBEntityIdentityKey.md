@@ -4,7 +4,7 @@
 function getRxDBEntityIdentityKey(id): string;
 ```
 
-Defined in: [rx/src/system/change-codec.ts:476](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change-codec.ts#L476)
+Defined in: [rx/src/system/change-codec.ts:476](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change-codec.ts#L476)
 
 计算一个稳定可索引的"身份键"字符串：`rxid1:` + 编码字节的 hex。
 

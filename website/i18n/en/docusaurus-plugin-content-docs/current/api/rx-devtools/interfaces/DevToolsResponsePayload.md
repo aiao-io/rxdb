@@ -1,6 +1,6 @@
 # DevToolsResponsePayload
 
-Defined in: [v2/wire.ts:136](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L136)
+Defined in: [v2/wire.ts:136](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L136)
 
 `RESPONSE` 载荷。
 
@@ -12,7 +12,7 @@ Defined in: [v2/wire.ts:136](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 readonly requestId: string;
 ```
 
-Defined in: [v2/wire.ts:137](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L137)
+Defined in: [v2/wire.ts:137](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L137)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [v2/wire.ts:137](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 readonly result: unknown;
 ```
 
-Defined in: [v2/wire.ts:138](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L138)
+Defined in: [v2/wire.ts:138](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L138)

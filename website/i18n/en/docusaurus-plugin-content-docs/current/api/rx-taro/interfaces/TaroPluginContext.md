@@ -1,6 +1,6 @@
 # TaroPluginContext
 
-Defined in: [index.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L45)
+Defined in: [index.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L45)
 
 **`Experimental`**
 
@@ -14,7 +14,7 @@ Defined in: [index.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 readonly paths: object;
 ```
 
-Defined in: [index.ts:47](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L47)
+Defined in: [index.ts:47](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L47)
 
 **`Experimental`**
 
@@ -34,7 +34,7 @@ readonly appPath: string;
 modifyRunnerOpts(hook): void;
 ```
 
-Defined in: [index.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L49)
+Defined in: [index.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L49)
 
 **`Experimental`**
 

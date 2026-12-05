@@ -1,6 +1,6 @@
 # DevToolsPanelDownloadRequest
 
-Defined in: [v2/panel-endpoint.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L109)
+Defined in: [v2/panel-endpoint.ts:109](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L109)
 
 一次下载调用的入参。
 
@@ -12,7 +12,7 @@ Defined in: [v2/panel-endpoint.ts:109](https://github.com/aiao-io/rxdb/blob/167a
 readonly params: (requestId) => unknown;
 ```
 
-Defined in: [v2/panel-endpoint.ts:120](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L120)
+Defined in: [v2/panel-endpoint.ts:120](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L120)
 
 构造 `files.download` 请求的 `params`。
 
@@ -42,6 +42,6 @@ connector 侧的 `createChunkSource(requestId)` 只拿得到它，provider 想�
 readonly sink: DevToolsChunkSink;
 ```
 
-Defined in: [v2/panel-endpoint.ts:122](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L122)
+Defined in: [v2/panel-endpoint.ts:122](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L122)
 
 字节下沉口；只有完整收完才会被 `commit`，其余终态一律 `discard`。

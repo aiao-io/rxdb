@@ -4,7 +4,7 @@
 function isNoSync(metadata, globalSync?): boolean;
 ```
 
-Defined in: [rx/src/sync-contract/sync-type-utils.ts:331](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L331)
+Defined in: [rx/src/sync-contract/sync-type-utils.ts:331](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/sync-type-utils.ts#L331)
 
 检查 repository 是否完全不同步
 

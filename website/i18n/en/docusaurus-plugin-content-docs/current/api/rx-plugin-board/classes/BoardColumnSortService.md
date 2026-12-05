@@ -1,6 +1,6 @@
 # BoardColumnSortService
 
-Defined in: [rx-plugin-board/src/column-sort-service.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/column-sort-service.ts#L66)
+Defined in: [rx-plugin-board/src/column-sort-service.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/column-sort-service.ts#L66)
 
 本列排序（US-535）：列菜单「按截止日排序」「按标题排序」的一次性重排。
 
@@ -25,7 +25,7 @@ new BoardColumnSortService(
 ): BoardColumnSortService;
 ```
 
-Defined in: [rx-plugin-board/src/column-sort-service.ts:67](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/column-sort-service.ts#L67)
+Defined in: [rx-plugin-board/src/column-sort-service.ts:67](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/column-sort-service.ts#L67)
 
 #### Parameters
 
@@ -47,7 +47,7 @@ Defined in: [rx-plugin-board/src/column-sort-service.ts:67](https://github.com/a
 sortColumn(columnId, mode): Promise<ColumnSortResult>;
 ```
 
-Defined in: [rx-plugin-board/src/column-sort-service.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/column-sort-service.ts#L73)
+Defined in: [rx-plugin-board/src/column-sort-service.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-board/src/column-sort-service.ts#L73)
 
 #### Parameters
 

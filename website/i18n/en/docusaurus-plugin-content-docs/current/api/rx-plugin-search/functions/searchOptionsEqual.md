@@ -4,7 +4,7 @@
 function searchOptionsEqual(left, right): boolean;
 ```
 
-Defined in: [rx-plugin-search/src/core/options-equality.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/options-equality.ts#L53)
+Defined in: [rx-plugin-search/src/core/options-equality.ts:53](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-search/src/core/options-equality.ts#L53)
 
 判断两份 [SearchOptions](/api/rx-plugin-search/interfaces/SearchOptions.md) 在**重建 `SearchHandle` 的意义上**是否等价。
 

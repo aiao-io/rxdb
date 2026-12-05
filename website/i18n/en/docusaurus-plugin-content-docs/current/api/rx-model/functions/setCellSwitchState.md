@@ -4,7 +4,7 @@
 function setCellSwitchState(table, col, row, value): void;
 ```
 
-Defined in: [rx-model/src/entity-table/vtable/vtable-compat.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/vtable-compat.ts#L27)
+Defined in: [rx-model/src/entity-table/vtable/vtable-compat.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/vtable-compat.ts#L27)
 
 设置 switch/checkbox/radio 单元格视觉状态
 

@@ -4,7 +4,7 @@ sidebar_label: 'BreadcrumbItem⟨TIcon⟩'
 
 # BreadcrumbItem`<TIcon>`
 
-Defined in: [layout/menu.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L22)
+Defined in: [layout/menu.ts:22](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L22)
 
 面包屑项。
 
@@ -22,7 +22,7 @@ Defined in: [layout/menu.ts:22](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 readonly icon?: TIcon;
 ```
 
-Defined in: [layout/menu.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L28)
+Defined in: [layout/menu.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L28)
 
 图标。
 
@@ -34,7 +34,7 @@ Defined in: [layout/menu.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 readonly id: string;
 ```
 
-Defined in: [layout/menu.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L24)
+Defined in: [layout/menu.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L24)
 
 标识。
 
@@ -46,7 +46,7 @@ Defined in: [layout/menu.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 readonly label: string;
 ```
 
-Defined in: [layout/menu.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L26)
+Defined in: [layout/menu.ts:26](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L26)
 
 文本。
 
@@ -58,6 +58,6 @@ Defined in: [layout/menu.ts:26](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 readonly route?: string;
 ```
 
-Defined in: [layout/menu.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L30)
+Defined in: [layout/menu.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L30)
 
 地址；无地址或最后一项不可点击。

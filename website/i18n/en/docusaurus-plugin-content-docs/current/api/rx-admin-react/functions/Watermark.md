@@ -4,7 +4,7 @@
 function Watermark(): ReactElement<unknown, string | JSXElementConstructor<any>> | null;
 ```
 
-Defined in: [watermark.tsx:8](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/watermark.tsx#L8)
+Defined in: [watermark.tsx:8](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/watermark.tsx#L8)
 
 水印：平铺的旋转文字覆盖层，不拦截任何交互。
 

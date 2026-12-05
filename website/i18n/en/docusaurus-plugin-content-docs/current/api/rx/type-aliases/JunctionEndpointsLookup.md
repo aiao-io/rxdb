@@ -4,7 +4,7 @@
 type JunctionEndpointsLookup = (metadata) => readonly EntityMetadata[] | undefined;
 ```
 
-Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/entity-sync-resolver.ts#L70)
+Defined in: [rx/src/sync-contract/entity-sync-resolver.ts:70](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-contract/entity-sync-resolver.ts#L70)
 
 查多对多中间表的两端（US-228）
 

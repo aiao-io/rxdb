@@ -4,7 +4,7 @@
 function assertQueryCacheRowContract(entityName, rows, metadata): void;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query-cache-row-contract.ts:266](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts#L266)
+Defined in: [rx-adapter-sqlite-core/src/query-cache-row-contract.ts:266](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query-cache-row-contract.ts#L266)
 
 落地前校验远端行的列集，不合契约就 fail-fast。
 

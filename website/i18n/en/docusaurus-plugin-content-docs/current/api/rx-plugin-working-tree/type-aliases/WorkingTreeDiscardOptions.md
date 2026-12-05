@@ -4,7 +4,7 @@
 type WorkingTreeDiscardOptions = WorkingTreeCredentials;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/discard-command.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/discard-command.ts#L49)
+Defined in: [rx-plugin-working-tree/src/working-tree/discard-command.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/discard-command.ts#L49)
 
 一次 `discard()` 的入参（contracts/core-api.md §3）。
 

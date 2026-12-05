@@ -4,7 +4,7 @@
 type CodeEditorLanguageErrorKind = 'not-found' | 'load-failed';
 ```
 
-Defined in: [language-error.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/language-error.ts#L28)
+Defined in: [language-error.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/language-error.ts#L28)
 
 语言失败的类别。
 

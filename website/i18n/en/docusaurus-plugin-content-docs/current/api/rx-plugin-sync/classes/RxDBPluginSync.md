@@ -1,6 +1,6 @@
 # RxDBPluginSync
 
-Defined in: [rx-plugin-sync/src/plugin.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/plugin.ts#L72)
+Defined in: [rx-plugin-sync/src/plugin.ts:72](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/plugin.ts#L72)
 
 推拉同步 / 冲突 / 仓库依赖序插件。
 
@@ -51,7 +51,7 @@ Defined in: [rx-plugin-sync/src/plugin.ts:72](https://github.com/aiao-io/rxdb/bl
 new RxDBPluginSync(rxdb): RxDBPluginSync;
 ```
 
-Defined in: [rx/dist/rx-plugin.d.ts:184](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-plugin.d.ts#L184)
+Defined in: [rx/dist/rx-plugin.d.ts:184](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-plugin.d.ts#L184)
 
 #### Parameters
 
@@ -75,7 +75,7 @@ Defined in: [rx/dist/rx-plugin.d.ts:184](https://github.com/aiao-io/rxdb/blob/16
 readonly inject: readonly ["plugin:history"];
 ```
 
-Defined in: [rx-plugin-sync/src/plugin.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/plugin.ts#L74)
+Defined in: [rx-plugin-sync/src/plugin.ts:74](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/plugin.ts#L74)
 
 声明本插件需要哪些依赖就绪之后才能安装。
 
@@ -121,7 +121,7 @@ async install(scope: LifecycleScope) {
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [rx-plugin-sync/src/plugin.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/plugin.ts#L73)
+Defined in: [rx-plugin-sync/src/plugin.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/plugin.ts#L73)
 
 声明本插件已迁移到作用域拆卸。
 
@@ -146,7 +146,7 @@ Defined in: [rx-plugin-sync/src/plugin.ts:73](https://github.com/aiao-io/rxdb/bl
 name: Uncapitalize<string> = 'sync';
 ```
 
-Defined in: [rx-plugin-sync/src/plugin.ts:75](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/plugin.ts#L75)
+Defined in: [rx-plugin-sync/src/plugin.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/plugin.ts#L75)
 
 插件名，用于日志与宿主侧的错误归因
 
@@ -162,7 +162,7 @@ Defined in: [rx-plugin-sync/src/plugin.ts:75](https://github.com/aiao-io/rxdb/bl
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-plugin.d.ts#L183)
+Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-plugin.d.ts#L183)
 
 #### Inherited from
 
@@ -176,7 +176,7 @@ Defined in: [rx/dist/rx-plugin.d.ts:183](https://github.com/aiao-io/rxdb/blob/16
 readonly system: RxDBSystemContribution = SYNC_SYSTEM_CONTRIBUTION;
 ```
 
-Defined in: [rx-plugin-sync/src/plugin.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/plugin.ts#L76)
+Defined in: [rx-plugin-sync/src/plugin.ts:76](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/plugin.ts#L76)
 
 本插件对系统层的贡献：系统实体、初始行、系统迁移与能力认领。
 
@@ -201,7 +201,7 @@ Defined in: [rx-plugin-sync/src/plugin.ts:76](https://github.com/aiao-io/rxdb/bl
 install(scope): void;
 ```
 
-Defined in: [rx-plugin-sync/src/plugin.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/plugin.ts#L78)
+Defined in: [rx-plugin-sync/src/plugin.ts:78](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-sync/src/plugin.ts#L78)
 
 安装插件。
 

@@ -4,7 +4,7 @@
 function createSchemaFromEntities(metadataMap, options?): Map<string, FieldMetadata[]>;
 ```
 
-Defined in: [rx-model/src/query-builder/utils/schema-factory.ts:69](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/schema-factory.ts#L69)
+Defined in: [rx-model/src/query-builder/utils/schema-factory.ts:69](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/query-builder/utils/schema-factory.ts#L69)
 
 从多个 EntityMetadata 批量创建字段元数据
 

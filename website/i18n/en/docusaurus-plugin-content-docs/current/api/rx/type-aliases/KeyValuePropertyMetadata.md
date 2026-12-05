@@ -9,7 +9,7 @@ type KeyValuePropertyMetadata =
   | Pick<BooleanProperty, support_keys>;
 ```
 
-Defined in: [rx/src/entity/property-types.interface.ts:457](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L457)
+Defined in: [rx/src/entity/property-types.interface.ts:457](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/property-types.interface.ts#L457)
 
 keyValue 属性元数据联合类型
 keyValue 的嵌套属性不需要 columnName，直接用 name 作为键

@@ -4,7 +4,7 @@
 type WorkingTreeRestoreOptions = WorkingTreeCredentials;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L72)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-command.ts:72](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-command.ts#L72)
 
 一次 `restore()` 的入参：三个捕获位，没有第四个。
 

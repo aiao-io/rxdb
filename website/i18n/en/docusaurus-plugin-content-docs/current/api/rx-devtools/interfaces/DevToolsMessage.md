@@ -4,7 +4,7 @@ sidebar_label: 'DevToolsMessage⟨T⟩'
 
 # DevToolsMessage`<T>`
 
-Defined in: [types.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L89)
+Defined in: [types.ts:89](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L89)
 
 基础消息结构。
 
@@ -42,7 +42,7 @@ Defined in: [types.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 direction: MessageDirection;
 ```
 
-Defined in: [types.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L91)
+Defined in: [types.ts:91](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L91)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [types.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 payload: T;
 ```
 
-Defined in: [types.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L93)
+Defined in: [types.ts:93](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L93)
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: [types.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 sequence: number;
 ```
 
-Defined in: [types.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L95)
+Defined in: [types.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L95)
 
 ---
 
@@ -72,7 +72,7 @@ Defined in: [types.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 source: '@aiao/rx-devtools';
 ```
 
-Defined in: [types.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L90)
+Defined in: [types.ts:90](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L90)
 
 ---
 
@@ -82,7 +82,7 @@ Defined in: [types.ts:90](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 tabId?: number;
 ```
 
-Defined in: [types.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L96)
+Defined in: [types.ts:96](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L96)
 
 ---
 
@@ -92,7 +92,7 @@ Defined in: [types.ts:96](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 timestamp: number;
 ```
 
-Defined in: [types.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L94)
+Defined in: [types.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L94)
 
 ---
 
@@ -102,4 +102,4 @@ Defined in: [types.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420
 type: MessageType;
 ```
 
-Defined in: [types.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L92)
+Defined in: [types.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L92)

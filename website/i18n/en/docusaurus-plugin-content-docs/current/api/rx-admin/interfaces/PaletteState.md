@@ -1,6 +1,6 @@
 # PaletteState
 
-Defined in: [palette/controller.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L66)
+Defined in: [palette/controller.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L66)
 
 命令面板状态。
 
@@ -12,7 +12,7 @@ Defined in: [palette/controller.ts:66](https://github.com/aiao-io/rxdb/blob/167a
 readonly failed: readonly string[];
 ```
 
-Defined in: [palette/controller.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L74)
+Defined in: [palette/controller.ts:74](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L74)
 
 搜索失败的异步源标识。
 
@@ -24,7 +24,7 @@ Defined in: [palette/controller.ts:74](https://github.com/aiao-io/rxdb/blob/167a
 readonly groups: PaletteGroup[];
 ```
 
-Defined in: [palette/controller.ts:76](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L76)
+Defined in: [palette/controller.ts:76](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L76)
 
 分组结果。
 
@@ -36,7 +36,7 @@ Defined in: [palette/controller.ts:76](https://github.com/aiao-io/rxdb/blob/167a
 readonly loading: boolean;
 ```
 
-Defined in: [palette/controller.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L72)
+Defined in: [palette/controller.ts:72](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L72)
 
 有异步源正在搜索。
 
@@ -48,7 +48,7 @@ Defined in: [palette/controller.ts:72](https://github.com/aiao-io/rxdb/blob/167a
 readonly mode: "recent" | "results";
 ```
 
-Defined in: [palette/controller.ts:82](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L82)
+Defined in: [palette/controller.ts:82](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L82)
 
 `recent`：空查询时的最近使用 / 建议；`results`：查询结果。
 
@@ -60,7 +60,7 @@ Defined in: [palette/controller.ts:82](https://github.com/aiao-io/rxdb/blob/167a
 readonly open: boolean;
 ```
 
-Defined in: [palette/controller.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L68)
+Defined in: [palette/controller.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L68)
 
 是否打开。
 
@@ -72,7 +72,7 @@ Defined in: [palette/controller.ts:68](https://github.com/aiao-io/rxdb/blob/167a
 readonly query: string;
 ```
 
-Defined in: [palette/controller.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L70)
+Defined in: [palette/controller.ts:70](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L70)
 
 查询文本。
 
@@ -84,7 +84,7 @@ Defined in: [palette/controller.ts:70](https://github.com/aiao-io/rxdb/blob/167a
 readonly selectedIndex: number;
 ```
 
-Defined in: [palette/controller.ts:80](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L80)
+Defined in: [palette/controller.ts:80](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L80)
 
 选中项下标。
 
@@ -96,6 +96,6 @@ Defined in: [palette/controller.ts:80](https://github.com/aiao-io/rxdb/blob/167a
 readonly total: number;
 ```
 
-Defined in: [palette/controller.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L78)
+Defined in: [palette/controller.ts:78](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/palette/controller.ts#L78)
 
 结果总数。

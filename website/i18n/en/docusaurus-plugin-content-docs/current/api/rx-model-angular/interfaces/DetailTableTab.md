@@ -1,6 +1,6 @@
 # DetailTableTab
 
-Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L27)
+Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L27)
 
 表格标签配置（展示关联实体的关系数据）
 
@@ -16,7 +16,7 @@ Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:27](https://github.com/
 foreignKeyField?: string;
 ```
 
-Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L39)
+Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L39)
 
 ONE_TO_MANY: 关联实体中指向当前实体的外键字段，如 'ownerId'
 
@@ -28,7 +28,7 @@ ONE_TO_MANY: 关联实体中指向当前实体的外键字段，如 'ownerId'
 key: string;
 ```
 
-Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L11)
+Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L11)
 
 标签唯一标识
 
@@ -44,7 +44,7 @@ Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:11](https://github.com/
 label: string;
 ```
 
-Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L13)
+Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L13)
 
 标签显示名称
 
@@ -60,7 +60,7 @@ Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:13](https://github.com/
 mappedProperty?: string;
 ```
 
-Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:41](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L41)
+Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:41](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L41)
 
 MANY_TO_MANY: 关联实体中指向当前实体的关系属性名，如 'orderItems'
 
@@ -72,7 +72,7 @@ MANY_TO_MANY: 关联实体中指向当前实体的关系属性名，如 'orderIt
 relatedEntityName: string;
 ```
 
-Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L33)
+Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L33)
 
 关联实体名
 
@@ -84,7 +84,7 @@ Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:33](https://github.com/
 relatedNamespace: string;
 ```
 
-Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L35)
+Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L35)
 
 关联实体命名空间
 
@@ -96,7 +96,7 @@ Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:35](https://github.com/
 relationKind: RelationKind;
 ```
 
-Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L37)
+Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L37)
 
 关系类型
 
@@ -108,7 +108,7 @@ Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:37](https://github.com/
 relationName: string;
 ```
 
-Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L31)
+Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L31)
 
 关系名
 
@@ -120,7 +120,7 @@ Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:31](https://github.com/
 type: 'table';
 ```
 
-Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L29)
+Defined in: [rx-model/dist/entity-detail/interfaces.d.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-detail/interfaces.d.ts#L29)
 
 标签类型：表格
 

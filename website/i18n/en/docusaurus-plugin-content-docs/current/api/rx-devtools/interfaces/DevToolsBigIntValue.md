@@ -1,6 +1,6 @@
 # DevToolsBigIntValue
 
-Defined in: [serializer.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L9)
+Defined in: [serializer.ts:9](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L9)
 
 仅供 DevTools wire protocol 使用的精确 bigint 表示。
 
@@ -12,7 +12,7 @@ Defined in: [serializer.ts:9](https://github.com/aiao-io/rxdb/blob/167a80d18ca19
 $rxdb: 1;
 ```
 
-Defined in: [serializer.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L10)
+Defined in: [serializer.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L10)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [serializer.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca1
 type: 'bigint';
 ```
 
-Defined in: [serializer.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L11)
+Defined in: [serializer.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L11)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [serializer.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca1
 value: string;
 ```
 
-Defined in: [serializer.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L12)
+Defined in: [serializer.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L12)

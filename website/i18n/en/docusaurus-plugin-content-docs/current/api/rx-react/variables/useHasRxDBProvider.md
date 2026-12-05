@@ -4,7 +4,7 @@
 const useHasRxDBProvider: () => boolean = defaultProvider.useHasRxDBProvider;
 ```
 
-Defined in: [rx-react/src/rx-react.tsx:407](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/rx-react.tsx#L407)
+Defined in: [rx-react/src/rx-react.tsx:407](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/rx-react.tsx#L407)
 
 组件树中有没有最近的 [RxDBProvider](/api/rx-react/variables/RxDBProvider.md)。
 

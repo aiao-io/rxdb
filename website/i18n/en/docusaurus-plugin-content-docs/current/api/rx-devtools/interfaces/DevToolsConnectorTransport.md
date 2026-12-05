@@ -1,6 +1,6 @@
 # DevToolsConnectorTransport
 
-Defined in: [connector-transport.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-transport.ts#L30)
+Defined in: [connector-transport.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-transport.ts#L30)
 
 connector 传输层的最小抽象。
 
@@ -20,7 +20,7 @@ connector 传输层的最小抽象。
 closeSessionPort(): void;
 ```
 
-Defined in: [connector-transport.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-transport.ts#L64)
+Defined in: [connector-transport.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-transport.ts#L64)
 
 关闭会话私有端口；幂等。
 
@@ -36,7 +36,7 @@ Defined in: [connector-transport.ts:64](https://github.com/aiao-io/rxdb/blob/167
 createSessionPort(onMessage): Transferable | undefined;
 ```
 
-Defined in: [connector-transport.ts:61](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-transport.ts#L61)
+Defined in: [connector-transport.ts:61](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-transport.ts#L61)
 
 创建会话私有端口，返回随握手移交的那一端。
 
@@ -65,7 +65,7 @@ Defined in: [connector-transport.ts:61](https://github.com/aiao-io/rxdb/blob/167
 send(message, transfer?): void;
 ```
 
-Defined in: [connector-transport.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-transport.ts#L37)
+Defined in: [connector-transport.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-transport.ts#L37)
 
 发送一条消息到面板。
 
@@ -88,7 +88,7 @@ Defined in: [connector-transport.ts:37](https://github.com/aiao-io/rxdb/blob/167
 subscribe(callback): () => void;
 ```
 
-Defined in: [connector-transport.ts:49](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-transport.ts#L49)
+Defined in: [connector-transport.ts:49](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-transport.ts#L49)
 
 订阅面板消息。
 

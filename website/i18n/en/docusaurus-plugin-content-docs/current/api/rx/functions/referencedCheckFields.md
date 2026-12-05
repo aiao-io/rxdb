@@ -4,7 +4,7 @@
 function referencedCheckFields(check): readonly string[];
 ```
 
-Defined in: [rx/src/entity/check-constraint.ts:477](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L477)
+Defined in: [rx/src/entity/check-constraint.ts:477](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/check-constraint.ts#L477)
 
 收集规则树引用的全部字段（含 `ref` 目标），按声明序去重。
 

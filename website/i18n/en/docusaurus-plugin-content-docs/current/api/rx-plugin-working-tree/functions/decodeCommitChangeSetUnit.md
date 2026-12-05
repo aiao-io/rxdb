@@ -4,7 +4,7 @@
 function decodeCommitChangeSetUnit(context, row): CommitChangeUnitContent;
 ```
 
-Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:258](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L258)
+Defined in: [rx-plugin-working-tree/src/commit/commit-codec.ts:258](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/commit/commit-codec.ts#L258)
 
 把一行 `rxdb_commit_change_set` 还原成变更单元内容。
 

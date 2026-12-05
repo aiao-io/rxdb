@@ -4,7 +4,7 @@
 type LocalRxDBAdapter = IRxDBAdapter & RxDBAdapterLocalBase;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:366](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L366)
+Defined in: [rx/src/rx-adapter.ts:366](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L366)
 
 本地适配器的完整形态：接口契约 + 本地基类能力。
 

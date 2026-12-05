@@ -4,7 +4,7 @@
 function provideRxDB(source): EnvironmentProviders;
 ```
 
-Defined in: [rx-angular/src/rx.provider.ts:128](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/rx.provider.ts#L128)
+Defined in: [rx-angular/src/rx.provider.ts:128](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-angular/src/rx.provider.ts#L128)
 
 配置 Angular 注入器使用的 RxDB 实例。
 

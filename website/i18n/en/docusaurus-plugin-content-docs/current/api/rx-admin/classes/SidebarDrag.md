@@ -1,6 +1,6 @@
 # SidebarDrag
 
-Defined in: [layout/sidebar-drag.ts:18](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar-drag.ts#L18)
+Defined in: [layout/sidebar-drag.ts:18](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar-drag.ts#L18)
 
 一次侧栏宽度拖拽。
 
@@ -22,7 +22,7 @@ new SidebarDrag(
 ): SidebarDrag;
 ```
 
-Defined in: [layout/sidebar-drag.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar-drag.ts#L38)
+Defined in: [layout/sidebar-drag.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar-drag.ts#L38)
 
 开始一次拖动，宽度以此刻的偏好宽度为起点。
 
@@ -52,7 +52,7 @@ Defined in: [layout/sidebar-drag.ts:38](https://github.com/aiao-io/rxdb/blob/167
 get width(): number;
 ```
 
-Defined in: [layout/sidebar-drag.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar-drag.ts#L27)
+Defined in: [layout/sidebar-drag.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar-drag.ts#L27)
 
 当前宽度：拖动中是预览值，结束后停在最后一次的值。
 
@@ -68,7 +68,7 @@ Defined in: [layout/sidebar-drag.ts:27](https://github.com/aiao-io/rxdb/blob/167
 cancel(): void;
 ```
 
-Defined in: [layout/sidebar-drag.ts:71](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar-drag.ts#L71)
+Defined in: [layout/sidebar-drag.ts:71](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar-drag.ts#L71)
 
 放弃：撤掉预览，偏好保持拖动前的宽度。重复调用无效。
 
@@ -84,7 +84,7 @@ Defined in: [layout/sidebar-drag.ts:71](https://github.com/aiao-io/rxdb/blob/167
 end(): void;
 ```
 
-Defined in: [layout/sidebar-drag.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar-drag.ts#L62)
+Defined in: [layout/sidebar-drag.ts:62](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar-drag.ts#L62)
 
 松手：把预览宽度提交到偏好，并撤掉预览。重复调用无效。
 
@@ -100,7 +100,7 @@ Defined in: [layout/sidebar-drag.ts:62](https://github.com/aiao-io/rxdb/blob/167
 move(clientX): number;
 ```
 
-Defined in: [layout/sidebar-drag.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar-drag.ts#L53)
+Defined in: [layout/sidebar-drag.ts:53](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar-drag.ts#L53)
 
 指针移动：按位移换算宽度（限制在 [SIDEBAR\_WIDTH\_RANGE](/api/rx-admin/variables/SIDEBAR_WIDTH_RANGE.md)）并预览。
 

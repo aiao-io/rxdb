@@ -12,7 +12,7 @@ type WorkingTreeCreateBranchFromCommitResult =
     };
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/branch-from-commit.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts#L55)
+Defined in: [rx-plugin-working-tree/src/working-tree/branch-from-commit.ts:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts#L55)
 
 [WorkingTreeManager.createBranchFromCommit](/api/rx-plugin-working-tree/classes/WorkingTreeManager.md#createbranchfromcommit) 的结果
 

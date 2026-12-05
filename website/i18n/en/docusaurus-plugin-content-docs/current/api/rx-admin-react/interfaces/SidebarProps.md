@@ -1,6 +1,6 @@
 # SidebarProps
 
-Defined in: [layout/sidebar.tsx:107](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar.tsx#L107)
+Defined in: [layout/sidebar.tsx:107](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar.tsx#L107)
 
 [Sidebar](/api/rx-admin-react/functions/Sidebar.md) 的属性。
 
@@ -12,7 +12,7 @@ Defined in: [layout/sidebar.tsx:107](https://github.com/aiao-io/rxdb/blob/167a80
 readonly brandIcon?: ReactNode;
 ```
 
-Defined in: [layout/sidebar.tsx:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar.tsx#L111)
+Defined in: [layout/sidebar.tsx:111](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar.tsx#L111)
 
 品牌图标。
 
@@ -24,7 +24,7 @@ Defined in: [layout/sidebar.tsx:111](https://github.com/aiao-io/rxdb/blob/167a80
 readonly menu: readonly MenuNode<ReactNode>[];
 ```
 
-Defined in: [layout/sidebar.tsx:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar.tsx#L109)
+Defined in: [layout/sidebar.tsx:109](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar.tsx#L109)
 
 菜单树。
 
@@ -36,6 +36,6 @@ Defined in: [layout/sidebar.tsx:109](https://github.com/aiao-io/rxdb/blob/167a80
 readonly renderMenuExtra?: RenderMenuExtra;
 ```
 
-Defined in: [layout/sidebar.tsx:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar.tsx#L113)
+Defined in: [layout/sidebar.tsx:113](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/sidebar.tsx#L113)
 
 菜单项右侧附加内容。

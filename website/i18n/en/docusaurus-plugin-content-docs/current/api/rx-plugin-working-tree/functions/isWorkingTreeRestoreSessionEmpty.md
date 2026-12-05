@@ -4,7 +4,7 @@
 function isWorkingTreeRestoreSessionEmpty(session): boolean;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:301](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L301)
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:301](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L301)
 
 `restoreSession()` 的空：当前分支没有未结束的恢复会话。
 

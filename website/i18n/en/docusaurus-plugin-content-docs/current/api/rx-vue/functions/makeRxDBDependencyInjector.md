@@ -4,7 +4,7 @@
 function makeRxDBDependencyInjector<T>(): RxDBDependencyInjection<T>;
 ```
 
-Defined in: [rx-vue/src/rx-vue.ts:182](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/rx-vue.ts#L182)
+Defined in: [rx-vue/src/rx-vue.ts:182](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-vue/src/rx-vue.ts#L182)
 
 创建一组类型安全的 RxDB Vue 依赖注入函数。
 

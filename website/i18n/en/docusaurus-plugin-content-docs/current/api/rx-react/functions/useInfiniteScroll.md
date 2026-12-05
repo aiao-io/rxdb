@@ -4,7 +4,7 @@
 function useInfiniteScroll<T>(EntityType, options): InfiniteScrollResource<InstanceType<T>>;
 ```
 
-Defined in: [rx-react/src/useInfiniteScroll.ts:106](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/useInfiniteScroll.ts#L106)
+Defined in: [rx-react/src/useInfiniteScroll.ts:106](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-react/src/useInfiniteScroll.ts#L106)
 
 使用 RxDB 游标查询提供无限滚动状态。
 

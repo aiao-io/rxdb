@@ -4,7 +4,7 @@
 function activeGroupIds<T>(nodes, url): string[];
 ```
 
-Defined in: [layout/menu.ts:144](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L144)
+Defined in: [layout/menu.ts:144](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L144)
 
 当前地址所在的分组 id，用于初始展开侧栏。
 

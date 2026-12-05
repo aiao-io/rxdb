@@ -1,6 +1,6 @@
 # RxDBAdapterSupabase
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:160](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L160)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:160](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L160)
 
 Supabase 适配器
 
@@ -36,7 +36,7 @@ rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: supabase })
 new RxDBAdapterSupabase(rxdb, options): RxDBAdapterSupabase;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:202](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L202)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:202](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L202)
 
 #### Parameters
 
@@ -61,7 +61,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:202](https://github.
 readonly name: "supabase" = ADAPTER_NAME;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:188](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L188)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:188](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L188)
 
 适配器名，与 `RxDB.adapter()` 登记时用的键同值；错误消息与 `getAdapter()` 都按它认人
 
@@ -77,7 +77,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:188](https://github.
 readonly options: SupabaseAdapterOptions;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:204](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L204)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:204](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L204)
 
 ---
 
@@ -87,7 +87,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:204](https://github.
 protected readonly repository_cache: Map<EntityType, RepositoryInstance<EntityType>>;
 ```
 
-Defined in: [rx/dist/rx-adapter.d.ts:351](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L351)
+Defined in: [rx/dist/rx-adapter.d.ts:351](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L351)
 
 #### Inherited from
 
@@ -101,7 +101,7 @@ Defined in: [rx/dist/rx-adapter.d.ts:351](https://github.com/aiao-io/rxdb/blob/1
 protected readonly repository_map: Map<string, AdapterRepositoryConstructor<RxDBAdapterSupabase, RepositoryInstance<EntityType>>>;
 ```
 
-Defined in: [rx/dist/rx-adapter.d.ts:350](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L350)
+Defined in: [rx/dist/rx-adapter.d.ts:350](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L350)
 
 #### Inherited from
 
@@ -115,7 +115,7 @@ Defined in: [rx/dist/rx-adapter.d.ts:350](https://github.com/aiao-io/rxdb/blob/1
 readonly rxdb: RxDB;
 ```
 
-Defined in: [rx/dist/rx-adapter.d.ts:349](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L349)
+Defined in: [rx/dist/rx-adapter.d.ts:349](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L349)
 
 #### Inherited from
 
@@ -129,7 +129,7 @@ Defined in: [rx/dist/rx-adapter.d.ts:349](https://github.com/aiao-io/rxdb/blob/1
 readonly supportsDeferredForeignKeys: true = true;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:196](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L196)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:196](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L196)
 
 `rxdb_mutations` 能先把外键写空、再补写（`p_deferred_columns`，US-038）
 
@@ -152,7 +152,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:196](https://github.
 get client(): SupabaseClient;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:198](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L198)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:198](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L198)
 
 ##### Returns
 
@@ -166,7 +166,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:198](https://github.
 backendId(): Promise<string>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:285](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L285)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:285](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L285)
 
 远端身份：`rxdb_backend` 单行表里的 id
 
@@ -196,7 +196,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:285](https://github.
 branchExists(branchId): Promise<boolean>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1114](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L1114)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1114](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L1114)
 
 #### Parameters
 
@@ -220,7 +220,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1114](https://github
 callerGrants(): Promise<readonly RxDBGrant[]>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:575](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L575)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:575](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L575)
 
 当前调用者在各作用域上的成员权限（US-029）
 
@@ -261,7 +261,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:575](https://github.
 callerIdentity(): Promise<RxDBIdentity>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:310](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L310)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:310](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L310)
 
 当前调用者的身份（US-035）
 
@@ -298,7 +298,7 @@ supabase-js 对 `client.auth` 的任何访问都抛错；而 Realtime 持有的�
 connect(): Promise<IRxDBAdapter>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:230](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L230)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:230](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L230)
 
 建立连接并把系统表补到当前水位。
 
@@ -325,7 +325,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:230](https://github.
 countPendingChanges(probes, branchIds): Promise<number[]>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:698](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L698)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:698](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L698)
 
 一次数清多个待拉数探针（US-236）
 
@@ -361,7 +361,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:698](https://github.
 disconnect(): Promise<void>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:251](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L251)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:251](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L251)
 
 断开连接并释放底层句柄。
 
@@ -386,7 +386,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:251](https://github.
 fetchMetadata(entityName, queryFilter): Observable<QueryCacheEntityMetadata[]>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1167](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L1167)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1167](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L1167)
 
 获取实体元数据，用于新鲜度比较（QueryCache 专用）
 
@@ -425,7 +425,7 @@ adapter
 findByIds<T>(entityName, ids): Observable<T[]>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1213](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L1213)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1213](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L1213)
 
 按 ID 列表批量获取完整数据（QueryCache 专用）
 
@@ -467,7 +467,7 @@ getBucketChangeCount(
 ): Promise<number>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:774](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L774)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:774](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L774)
 
 分区在游标之后的日志条数（US-233）
 
@@ -512,7 +512,7 @@ getBucketSnapshotPoint(
 ): Promise<number>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:737](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L737)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:737](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L737)
 
 分区日志的水位：某个 bucket 在给定分支上的最大日志 id（US-033）
 
@@ -550,7 +550,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:737](https://github.
 getCallerBuckets(): Promise<string[]>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:551](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L551)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:551](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L551)
 
 当前调用者可读的分区（US-033）
 
@@ -589,7 +589,7 @@ getChangeCount(
 }>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:919](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L919)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:919](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L919)
 
 获取远程变更数量（轻量级，不下载数据）(T042, US2)
 
@@ -638,7 +638,7 @@ getEntityHistory<T>(
 ): Promise<SupabaseEntityHistoryItem[]>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:613](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L613)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:613](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L613)
 
 读一行的远端变更历史（US-229）
 
@@ -689,7 +689,7 @@ for (const entry of history) console.log(entry.createdAt, entry.actor, entry.pat
 getEntitySyncInfo(namespace, entity): Promise<SupabaseEntitySyncInfo>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:641](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L641)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:641](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L641)
 
 实体在远端的登记信息（US-033）
 
@@ -718,7 +718,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:641](https://github.
 getEntitySyncInfos(entities): Promise<SupabaseEntitySyncInfo[]>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:667](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L667)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:667](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L667)
 
 一次问齐多个实体的登记信息（US-236）
 
@@ -754,7 +754,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:667](https://github.
 getRepository<T, RT>(EntityType): RT;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:394](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L394)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:394](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L394)
 
 取该实体在**本适配器**上的仓储实例。
 
@@ -796,7 +796,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:394](https://github.
 isTableExisted(EntityType): Promise<boolean>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:415](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L415)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:415](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L415)
 
 该实体对应的表在库里是否已存在。
 
@@ -831,7 +831,7 @@ mergeChanges(
 ): Promise<RemoteMergeResult>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:971](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L971)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:971](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L971)
 
 应用压缩后的变更到远程（事务）
 
@@ -878,7 +878,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:971](https://github.
 mutations<T>(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:353](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L353)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:353](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L353)
 
 批量修改实体（事务）
 
@@ -923,7 +923,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:353](https://github.
 pullBranches(): Promise<RemoteBranchInfo[]>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1125](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L1125)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1125](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L1125)
 
 #### Returns
 
@@ -949,7 +949,7 @@ pullBucketChanges(
 ): Promise<RemoteChange[]>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:849](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L849)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:849](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L849)
 
 拉某个分区在游标之后的增量日志（US-033）
 
@@ -990,7 +990,7 @@ pullBucketSnapshot(
 ): Promise<Record<string, unknown>[]>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:811](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L811)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:811](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L811)
 
 按分区从业务表读一页快照（US-033）
 
@@ -1033,7 +1033,7 @@ pullChanges(
 ): Promise<RemoteChange[]>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:458](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L458)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:458](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L458)
 
 从远程拉取变更记录
 
@@ -1080,7 +1080,7 @@ pullChangesBatch(
 ): Promise<RemoteChange[]>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1044](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L1044)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1044](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L1044)
 
 批量拉取多个实体的变更记录（单次 HTTP 请求）
 
@@ -1116,7 +1116,7 @@ pushBranches(branches): Promise<{
 }>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1100](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L1100)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1100](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L1100)
 
 #### Parameters
 
@@ -1143,7 +1143,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1100](https://github
 removeMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:338](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L338)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:338](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L338)
 
 批量删除实体（非事务）
 
@@ -1175,7 +1175,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:338](https://github.
 protected repository<RT>(repositoryName, RepositoryClass): void;
 ```
 
-Defined in: [rx/dist/rx-adapter.d.ts:354](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L354)
+Defined in: [rx/dist/rx-adapter.d.ts:354](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/dist/rx-adapter.d.ts#L354)
 
 #### Type Parameters
 
@@ -1206,7 +1206,7 @@ Defined in: [rx/dist/rx-adapter.d.ts:354](https://github.com/aiao-io/rxdb/blob/1
 saveMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:327](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L327)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:327](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L327)
 
 批量保存实体（upsert 语义，非事务）
 
@@ -1242,7 +1242,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:327](https://github.
 syncIdentity(): Promise<RxDBIdentity>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:897](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L897)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:897](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L897)
 
 同步插件绑定本地库时用的调用者身份（US-033）
 
@@ -1268,7 +1268,7 @@ Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:897](https://github.
 version(): Promise<string>;
 ```
 
-Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:263](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L263)
+Defined in: [rx-adapter-supabase/src/RxDBAdapterSupabase.ts:263](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#L263)
 
 底层数据库引擎的版本号（如 SQLite 的 `3.45.0`），用于诊断与能力判断。
 

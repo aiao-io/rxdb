@@ -4,7 +4,7 @@
 function isDevToolsIdentifier(value): value is string;
 ```
 
-Defined in: [v2/ids.ts:74](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/ids.ts#L74)
+Defined in: [v2/ids.ts:74](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/ids.ts#L74)
 
 判断值是否为合法的 `requestId` / `transferId`。
 

@@ -1,6 +1,6 @@
 # DevToolsTransferChunkPayload
 
-Defined in: [v2/wire.ts:163](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L163)
+Defined in: [v2/wire.ts:163](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L163)
 
 `TRANSFER_CHUNK` 载荷。
 
@@ -12,7 +12,7 @@ Defined in: [v2/wire.ts:163](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 readonly chunkIndex: number;
 ```
 
-Defined in: [v2/wire.ts:165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L165)
+Defined in: [v2/wire.ts:165](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L165)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [v2/wire.ts:165](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 readonly dataBase64: string;
 ```
 
-Defined in: [v2/wire.ts:168](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L168)
+Defined in: [v2/wire.ts:168](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L168)
 
 RFC 4648 标准字母表 + 规范填充；**规范性由 transfer 状态机判定**，见下方说明。
 
@@ -34,7 +34,7 @@ RFC 4648 标准字母表 + 规范填充；**规范性由 transfer 状态机判�
 readonly offset: number;
 ```
 
-Defined in: [v2/wire.ts:166](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L166)
+Defined in: [v2/wire.ts:166](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L166)
 
 ---
 
@@ -44,4 +44,4 @@ Defined in: [v2/wire.ts:166](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 readonly transferId: string;
 ```
 
-Defined in: [v2/wire.ts:164](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L164)
+Defined in: [v2/wire.ts:164](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/wire.ts#L164)

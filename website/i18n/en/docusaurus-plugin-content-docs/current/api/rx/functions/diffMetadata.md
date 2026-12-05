@@ -4,7 +4,7 @@
 function diffMetadata(remoteMetadata, localMetadata): DiffResult;
 ```
 
-Defined in: [rx/src/repository/diff-metadata.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/diff-metadata.ts#L66)
+Defined in: [rx/src/repository/diff-metadata.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/repository/diff-metadata.ts#L66)
 
 比较远程元数据与本地元数据，确定同步动作
 

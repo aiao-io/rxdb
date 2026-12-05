@@ -4,7 +4,7 @@
 function encodeCanonicalBase64(bytes): string;
 ```
 
-Defined in: [v2/base64.ts:62](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/base64.ts#L62)
+Defined in: [v2/base64.ts:62](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/base64.ts#L62)
 
 把字节序列编码为 RFC 4648 标准 base64（带规范 padding）。
 

@@ -1,6 +1,6 @@
 # DevToolsConnectorNegotiation
 
-Defined in: [v2/negotiation-connector.ts:64](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L64)
+Defined in: [v2/negotiation-connector.ts:64](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L64)
 
 connector 协商机。
 
@@ -12,7 +12,7 @@ connector 协商机。
 readonly negotiatedVersion: number | null;
 ```
 
-Defined in: [v2/negotiation-connector.ts:70](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L70)
+Defined in: [v2/negotiation-connector.ts:70](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L70)
 
 与对端协商出的最高共同版本；无交集时为 `null`。
 
@@ -24,7 +24,7 @@ Defined in: [v2/negotiation-connector.ts:70](https://github.com/aiao-io/rxdb/blo
 readonly rejectedFrames: number;
 ```
 
-Defined in: [v2/negotiation-connector.ts:72](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L72)
+Defined in: [v2/negotiation-connector.ts:72](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L72)
 
 被状态机拒绝的帧数。
 
@@ -36,7 +36,7 @@ Defined in: [v2/negotiation-connector.ts:72](https://github.com/aiao-io/rxdb/blo
 readonly sessionId: string;
 ```
 
-Defined in: [v2/negotiation-connector.ts:68](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L68)
+Defined in: [v2/negotiation-connector.ts:68](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L68)
 
 本次 transport connection 的 session 身份，构造时即铸造。
 
@@ -48,7 +48,7 @@ Defined in: [v2/negotiation-connector.ts:68](https://github.com/aiao-io/rxdb/blo
 readonly state: DevToolsConnectorNegotiationState;
 ```
 
-Defined in: [v2/negotiation-connector.ts:66](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L66)
+Defined in: [v2/negotiation-connector.ts:66](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L66)
 
 当前状态。
 
@@ -60,7 +60,7 @@ Defined in: [v2/negotiation-connector.ts:66](https://github.com/aiao-io/rxdb/blo
 dispose(): void;
 ```
 
-Defined in: [v2/negotiation-connector.ts:86](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L86)
+Defined in: [v2/negotiation-connector.ts:86](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L86)
 
 停止响应。
 
@@ -76,7 +76,7 @@ Defined in: [v2/negotiation-connector.ts:86](https://github.com/aiao-io/rxdb/blo
 receive(frame): void;
 ```
 
-Defined in: [v2/negotiation-connector.ts:84](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L84)
+Defined in: [v2/negotiation-connector.ts:84](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L84)
 
 处理一帧入站消息。
 
@@ -98,7 +98,7 @@ Defined in: [v2/negotiation-connector.ts:84](https://github.com/aiao-io/rxdb/blo
 start(): void;
 ```
 
-Defined in: [v2/negotiation-connector.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L78)
+Defined in: [v2/negotiation-connector.ts:78](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L78)
 
 发出 eager legacy HANDSHAKE。
 

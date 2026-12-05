@@ -4,7 +4,7 @@ sidebar_label: 'EntityMutationsOptions⟨T⟩'
 
 # EntityMutationsOptions`<T>`
 
-Defined in: [rx/src/entity/entity.utils.ts:452](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.utils.ts#L452)
+Defined in: [rx/src/entity/entity.utils.ts:452](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.utils.ts#L452)
 
 [getEntityMutations](/api/rx/functions/getEntityMutations.md) 的入参
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/entity/entity.utils.ts:452](https://github.com/aiao-io/rxdb/
 needRemoveEntities: object[];
 ```
 
-Defined in: [rx/src/entity/entity.utils.ts:461](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.utils.ts#L461)
+Defined in: [rx/src/entity/entity.utils.ts:461](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.utils.ts#L461)
 
 待删除的实体
 
@@ -44,6 +44,6 @@ Defined in: [rx/src/entity/entity.utils.ts:461](https://github.com/aiao-io/rxdb/
 needSaveEntities: (InstanceType < T) > [];
 ```
 
-Defined in: [rx/src/entity/entity.utils.ts:454](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.utils.ts#L454)
+Defined in: [rx/src/entity/entity.utils.ts:454](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity.utils.ts#L454)
 
 待写入（新增或更新由各自的 [getEntityStatus](/api/rx/functions/getEntityStatus.md) 判定）的实体

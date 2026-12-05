@@ -1,6 +1,6 @@
 # WorkingTreeWritePrimitiveSignature
 
-Defined in: [rx/src/capture/capture-mount-points.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-mount-points.ts#L37)
+Defined in: [rx/src/capture/capture-mount-points.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-mount-points.ts#L37)
 
 一个写原语的签名身份
 
@@ -28,7 +28,7 @@ Defined in: [rx/src/capture/capture-mount-points.ts:37](https://github.com/aiao-
 readonly host: string;
 ```
 
-Defined in: [rx/src/capture/capture-mount-points.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-mount-points.ts#L39)
+Defined in: [rx/src/capture/capture-mount-points.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-mount-points.ts#L39)
 
 声明该方法的抽象基类名
 
@@ -40,7 +40,7 @@ Defined in: [rx/src/capture/capture-mount-points.ts:39](https://github.com/aiao-
 readonly method: string;
 ```
 
-Defined in: [rx/src/capture/capture-mount-points.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-mount-points.ts#L42)
+Defined in: [rx/src/capture/capture-mount-points.ts:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-mount-points.ts#L42)
 
 方法名
 
@@ -52,6 +52,6 @@ Defined in: [rx/src/capture/capture-mount-points.ts:42](https://github.com/aiao-
 readonly parameters: readonly string[];
 ```
 
-Defined in: [rx/src/capture/capture-mount-points.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-mount-points.ts#L45)
+Defined in: [rx/src/capture/capture-mount-points.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/capture/capture-mount-points.ts#L45)
 
 形参名，按声明顺序；可选标记与类型不参与

@@ -4,7 +4,7 @@
 function sha256Hex(message): string;
 ```
 
-Defined in: [rx/src/system/sha256.ts:133](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sha256.ts#L133)
+Defined in: [rx/src/system/sha256.ts:133](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/sha256.ts#L133)
 
 算一段字节的 SHA-256。
 

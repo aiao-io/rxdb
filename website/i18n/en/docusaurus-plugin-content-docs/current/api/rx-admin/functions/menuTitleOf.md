@@ -4,7 +4,7 @@
 function menuTitleOf<T>(nodes, url): string | undefined;
 ```
 
-Defined in: [layout/menu.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L87)
+Defined in: [layout/menu.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L87)
 
 当前地址对应的菜单标题。
 

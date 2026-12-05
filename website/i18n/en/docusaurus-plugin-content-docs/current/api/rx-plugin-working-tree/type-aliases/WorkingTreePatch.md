@@ -4,6 +4,6 @@
 type WorkingTreePatch = Readonly<Record<string, unknown>> | null;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:24](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L24)
+Defined in: [rx-plugin-working-tree/src/working-tree/write-entry.ts:24](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/write-entry.ts#L24)
 
 字段级 patch；`null` 表示「这一侧没有值」（insert 的逆、delete 的正向）。

@@ -1,6 +1,6 @@
 # WorktreeAddOptions
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L85)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:85](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L85)
 
 [WorktreeManager.add](/api/rx-plugin-working-tree/classes/WorktreeManager.md#add) 的选项。
 
@@ -12,7 +12,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:85](https:/
 readonly name?: string;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L87)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L87)
 
 名字（GitHub Desktop 的 Worktree name），缺省用分支 id
 
@@ -24,7 +24,7 @@ Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:87](https:/
 readonly owner?: WorktreeOwner;
 ```
 
-Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L95)
+Defined in: [rx-plugin-working-tree/src/checkout/worktree-manager.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts#L95)
 
 归属，缺省 `persistent`。
 

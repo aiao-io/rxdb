@@ -4,7 +4,7 @@
 function createWebStorage(kind, host?): StorageLike;
 ```
 
-Defined in: [storage.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/storage.ts#L56)
+Defined in: [storage.ts:56](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/storage.ts#L56)
 
 包装浏览器存储。
 

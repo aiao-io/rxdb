@@ -1,6 +1,6 @@
 # ShellTheme
 
-Defined in: [shell/types.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L79)
+Defined in: [shell/types.ts:79](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L79)
 
 主题控制。
 
@@ -12,7 +12,7 @@ Defined in: [shell/types.ts:79](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 readonly darkName: string | undefined;
 ```
 
-Defined in: [shell/types.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L87)
+Defined in: [shell/types.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L87)
 
 半深色侧栏 / 顶栏使用的深色主题名；可选主题里没有深色主题时为 `undefined`。
 
@@ -24,7 +24,7 @@ Defined in: [shell/types.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 readonly isDark: ReadableStore<boolean>;
 ```
 
-Defined in: [shell/types.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L85)
+Defined in: [shell/types.ts:85](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L85)
 
 当前是否深色。
 
@@ -36,7 +36,7 @@ Defined in: [shell/types.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 readonly options: readonly ThemeOption[];
 ```
 
-Defined in: [shell/types.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L81)
+Defined in: [shell/types.ts:81](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L81)
 
 可选主题。
 
@@ -48,7 +48,7 @@ Defined in: [shell/types.ts:81](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 readonly resolved: ReadableStore<string>;
 ```
 
-Defined in: [shell/types.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L83)
+Defined in: [shell/types.ts:83](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L83)
 
 已解析的具体主题名（`system` 已按系统明暗解析）。
 
@@ -60,7 +60,7 @@ Defined in: [shell/types.ts:83](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 cycle(): void;
 ```
 
-Defined in: [shell/types.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L94)
+Defined in: [shell/types.ts:94](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L94)
 
 在 system → 浅色 → 深色 之间循环。
 
@@ -76,7 +76,7 @@ Defined in: [shell/types.ts:94](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 label(name): string;
 ```
 
-Defined in: [shell/types.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L99)
+Defined in: [shell/types.ts:99](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L99)
 
 主题的显示名。
 
@@ -98,7 +98,7 @@ Defined in: [shell/types.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca
 set(name): void;
 ```
 
-Defined in: [shell/types.ts:92](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L92)
+Defined in: [shell/types.ts:92](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/types.ts#L92)
 
 选择主题。
 

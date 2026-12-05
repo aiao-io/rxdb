@@ -1,6 +1,6 @@
 # AlipayStandardWasmApi
 
-Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:56](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L56)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:56](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L56)
 
 逻辑层的标准 `WebAssembly` 子集。
 
@@ -20,7 +20,7 @@ instantiate(bytes, imports): Promise<{
 }>;
 ```
 
-Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L57)
+Defined in: [rx-adapter-miniprogram/src/hosts/alipay-api.ts:57](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-miniprogram/src/hosts/alipay-api.ts#L57)
 
 #### Parameters
 

@@ -1,6 +1,6 @@
 # UIRuleGroup
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:10](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L10)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:10](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L10)
 
 UI 规则组（宽松类型）
 
@@ -12,7 +12,7 @@ UI 规则组（宽松类型）
 combinator: 'and' | 'or';
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:12](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L12)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L12)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 id: string;
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:11](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L11)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L11)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [rx-model-angular/src/query-builder/query-group/query-group.componen
 rules: (UIRule | UIRuleGroup)[];
 ```
 
-Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:13](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L13)
+Defined in: [rx-model-angular/src/query-builder/query-group/query-group.component.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-angular/src/query-builder/query-group/query-group.component.ts#L13)

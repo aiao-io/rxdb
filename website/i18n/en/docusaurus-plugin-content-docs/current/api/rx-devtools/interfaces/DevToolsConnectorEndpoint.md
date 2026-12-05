@@ -1,6 +1,6 @@
 # DevToolsConnectorEndpoint
 
-Defined in: [v2/endpoint.ts:109](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L109)
+Defined in: [v2/endpoint.ts:109](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L109)
 
 connector 侧 v2 端点。
 
@@ -12,7 +12,7 @@ connector 侧 v2 端点。
 readonly inflightDownloads: number;
 ```
 
-Defined in: [v2/endpoint.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L119)
+Defined in: [v2/endpoint.ts:119](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L119)
 
 在途出站（下载）transfer 数。
 
@@ -24,7 +24,7 @@ Defined in: [v2/endpoint.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18c
 readonly inflightRequests: number;
 ```
 
-Defined in: [v2/endpoint.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L115)
+Defined in: [v2/endpoint.ts:115](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L115)
 
 在途 request 数。
 
@@ -36,7 +36,7 @@ Defined in: [v2/endpoint.ts:115](https://github.com/aiao-io/rxdb/blob/167a80d18c
 readonly inflightTransfers: number;
 ```
 
-Defined in: [v2/endpoint.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L117)
+Defined in: [v2/endpoint.ts:117](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L117)
 
 在途入站 transfer 数。
 
@@ -48,7 +48,7 @@ Defined in: [v2/endpoint.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18c
 readonly sessionId: string;
 ```
 
-Defined in: [v2/endpoint.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L111)
+Defined in: [v2/endpoint.ts:111](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L111)
 
 本端点铸造的 session 身份；构造即固定，握手成功与否都不变。
 
@@ -60,7 +60,7 @@ Defined in: [v2/endpoint.ts:111](https://github.com/aiao-io/rxdb/blob/167a80d18c
 readonly sessionOpen: boolean;
 ```
 
-Defined in: [v2/endpoint.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L113)
+Defined in: [v2/endpoint.ts:113](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L113)
 
 是否已建立并仍持有 v2 session。
 
@@ -72,7 +72,7 @@ Defined in: [v2/endpoint.ts:113](https://github.com/aiao-io/rxdb/blob/167a80d18c
 dispose(): void;
 ```
 
-Defined in: [v2/endpoint.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L139)
+Defined in: [v2/endpoint.ts:139](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L139)
 
 释放全部计时器、传输与订阅。
 
@@ -88,7 +88,7 @@ Defined in: [v2/endpoint.ts:139](https://github.com/aiao-io/rxdb/blob/167a80d18c
 emitEvent(eventType, data): void;
 ```
 
-Defined in: [v2/endpoint.ts:137](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L137)
+Defined in: [v2/endpoint.ts:137](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L137)
 
 把 provider 推上来的一条事件发给面板。
 
@@ -119,7 +119,7 @@ Defined in: [v2/endpoint.ts:137](https://github.com/aiao-io/rxdb/blob/167a80d18c
 receive(frame): void;
 ```
 
-Defined in: [v2/endpoint.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L123)
+Defined in: [v2/endpoint.ts:123](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L123)
 
 处理一帧入站数据；非本协议的值一律忽略。
 
@@ -141,7 +141,7 @@ Defined in: [v2/endpoint.ts:123](https://github.com/aiao-io/rxdb/blob/167a80d18c
 start(): void;
 ```
 
-Defined in: [v2/endpoint.ts:121](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L121)
+Defined in: [v2/endpoint.ts:121](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L121)
 
 发出 eager v1 握手，开始协商。
 

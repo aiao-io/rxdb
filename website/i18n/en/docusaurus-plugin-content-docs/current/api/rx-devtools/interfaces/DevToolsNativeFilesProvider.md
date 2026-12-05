@@ -1,6 +1,6 @@
 # DevToolsNativeFilesProvider
 
-Defined in: [native/native-files-provider.ts:136](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L136)
+Defined in: [native/native-files-provider.ts:136](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L136)
 
 原生 `files` provider；在 [DevToolsFilesProviderWithSource](/api/rx-devtools/interfaces/DevToolsFilesProviderWithSource.md) 之上多一个快照回收入口。
 
@@ -16,7 +16,7 @@ Defined in: [native/native-files-provider.ts:136](https://github.com/aiao-io/rxd
 readonly descriptor: DevToolsProviderDescriptor;
 ```
 
-Defined in: [provider/types.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L174)
+Defined in: [provider/types.ts:174](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L174)
 
 本 provider 的声明；授权矩阵的第二层直接读它。
 
@@ -32,7 +32,7 @@ Defined in: [provider/types.ts:174](https://github.com/aiao-io/rxdb/blob/167a80d
 createChunkSink(transferId): DevToolsChunkSink;
 ```
 
-Defined in: [native/native-files-provider.ts:124](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L124)
+Defined in: [native/native-files-provider.ts:124](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L124)
 
 取一次已登记上传的落盘接收器。
 
@@ -64,7 +64,7 @@ Defined in: [native/native-files-provider.ts:124](https://github.com/aiao-io/rxd
 createChunkSource(requestId): DevToolsChunkSource | undefined;
 ```
 
-Defined in: [native/native-files-provider.ts:132](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L132)
+Defined in: [native/native-files-provider.ts:132](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L132)
 
 取一次已登记下载的字节源。
 
@@ -92,7 +92,7 @@ Defined in: [native/native-files-provider.ts:132](https://github.com/aiao-io/rxd
 dispose(): void;
 ```
 
-Defined in: [native/native-files-provider.ts:144](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L144)
+Defined in: [native/native-files-provider.ts:144](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L144)
 
 释放诊断快照仓库与其计时器。
 
@@ -113,7 +113,7 @@ Defined in: [native/native-files-provider.ts:144](https://github.com/aiao-io/rxd
 invoke(operation, params): Promise<DevToolsProviderResult>;
 ```
 
-Defined in: [provider/types.ts:188](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L188)
+Defined in: [provider/types.ts:188](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/types.ts#L188)
 
 执行一个操作。
 

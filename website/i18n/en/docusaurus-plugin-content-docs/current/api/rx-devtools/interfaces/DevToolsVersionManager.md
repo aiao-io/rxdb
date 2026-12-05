@@ -1,6 +1,6 @@
 # DevToolsVersionManager
 
-Defined in: [connector-types.ts:53](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L53)
+Defined in: [connector-types.ts:53](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L53)
 
 DevTools 实际调用的分支写操作子集。
 
@@ -25,7 +25,7 @@ DevTools 实际调用的分支写操作子集。
 createBranch(name): Promise<unknown>;
 ```
 
-Defined in: [connector-types.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L57)
+Defined in: [connector-types.ts:57](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L57)
 
 按名字建分支。
 
@@ -47,7 +47,7 @@ Defined in: [connector-types.ts:57](https://github.com/aiao-io/rxdb/blob/167a80d
 removeBranch(branchId): Promise<unknown>;
 ```
 
-Defined in: [connector-types.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L59)
+Defined in: [connector-types.ts:59](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L59)
 
 删除指定分支。
 
@@ -69,7 +69,7 @@ Defined in: [connector-types.ts:59](https://github.com/aiao-io/rxdb/blob/167a80d
 switchBranch(branchId): Promise<unknown>;
 ```
 
-Defined in: [connector-types.ts:55](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L55)
+Defined in: [connector-types.ts:55](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-types.ts#L55)
 
 切到指定分支。
 

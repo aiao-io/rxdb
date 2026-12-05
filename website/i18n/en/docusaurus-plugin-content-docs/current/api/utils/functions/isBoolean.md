@@ -4,7 +4,7 @@
 function isBoolean(value): value is boolean;
 ```
 
-Defined in: [utils/src/types/isBoolean.ts:15](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/types/isBoolean.ts#L15)
+Defined in: [utils/src/types/isBoolean.ts:15](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/types/isBoolean.ts#L15)
 
 检查值是否为布尔原始值。
 

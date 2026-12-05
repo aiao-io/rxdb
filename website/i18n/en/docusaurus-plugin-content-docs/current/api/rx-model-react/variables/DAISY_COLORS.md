@@ -4,7 +4,7 @@
 const DAISY_COLORS: object;
 ```
 
-Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L4)
+Defined in: [rx-model/dist/entity-table/editors/global-overlay-editor.d.ts:4](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/editors/global-overlay-editor.d.ts#L4)
 
 daisyUI v5 主题色引用（CSS 变量，主题自适应）
 

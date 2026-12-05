@@ -1,6 +1,6 @@
 # SwitchBranchOptions
 
-Defined in: [rx/src/rx-adapter.ts:190](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L190)
+Defined in: [rx/src/rx-adapter.ts:190](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L190)
 
 `adapter.switchBranch()` 的参数
 
@@ -19,7 +19,7 @@ Defined in: [rx/src/rx-adapter.ts:190](https://github.com/aiao-io/rxdb/blob/167a
 actions: SwitchVersionActions;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:209](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L209)
+Defined in: [rx/src/rx-adapter.ts:209](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L209)
 
 本次切换要在同一个事务里套用的版本动作（撤销/重做的写回、redo 栈作废等）。
 
@@ -36,7 +36,7 @@ Defined in: [rx/src/rx-adapter.ts:209](https://github.com/aiao-io/rxdb/blob/167a
 branchId?: string;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:200](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L200)
+Defined in: [rx/src/rx-adapter.ts:200](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L200)
 
 目标分支 id。
 
@@ -55,7 +55,7 @@ Defined in: [rx/src/rx-adapter.ts:200](https://github.com/aiao-io/rxdb/blob/167a
 prepare: context => Promise<void>;
 ```
 
-Defined in: [rx/src/rx-adapter.ts:228](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L228)
+Defined in: [rx/src/rx-adapter.ts:228](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-adapter.ts#L228)
 
 切换事务内的前置钩子：适配器在解析出目标分支之后、动第一行之前 await 它。
 

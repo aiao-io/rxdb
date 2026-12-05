@@ -1,6 +1,6 @@
 # AdminHeaderComponent
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L28)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L28)
 
 顶栏：菜单开关、品牌（顶栏布局时）、水平菜单、面包屑与部件。内容最大化时不渲染。
 
@@ -24,7 +24,7 @@ new AdminHeaderComponent(): AdminHeaderComponent;
 readonly brandIcon: InputSignal<TemplateRef<unknown> | undefined>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L48)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L48)
 
 品牌图标模板。
 
@@ -36,7 +36,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:48](https://github.
 readonly end: InputSignal<TemplateRef<unknown> | undefined>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:54](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L54)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:54](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L54)
 
 顶栏部件区之后的扩展内容模板。
 
@@ -48,7 +48,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:54](https://github.
 protected readonly expanded: Signal<boolean>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:39](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L39)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:39](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L39)
 
 ---
 
@@ -58,7 +58,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:39](https://github.
 protected readonly isDark: Signal<boolean>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:34](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L34)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:34](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L34)
 
 ---
 
@@ -68,7 +68,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:34](https://github.
 protected readonly layout: Signal<LayoutState>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L31)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L31)
 
 ---
 
@@ -78,7 +78,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:31](https://github.
 readonly menu: InputSignal<readonly MenuNode<LucideIconInput>[]>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:45](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L45)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:45](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L45)
 
 菜单树（顶部导航模式渲染为水平菜单）。
 
@@ -90,7 +90,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:45](https://github.
 protected readonly Menu: typeof LucideMenu = LucideMenu;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L42)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L42)
 
 ---
 
@@ -100,7 +100,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:42](https://github.
 protected readonly mobile: Signal<boolean>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:35](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L35)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:35](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L35)
 
 ---
 
@@ -110,7 +110,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:35](https://github.
 protected readonly prefs: Signal<AdminPreferences>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L33)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L33)
 
 ---
 
@@ -120,7 +120,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:33](https://github.
 protected readonly semiDark: Signal<string | undefined>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:36](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L36)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:36](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L36)
 
 ---
 
@@ -130,7 +130,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:36](https://github.
 protected readonly shell: AdminShell<LucideIconInput>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L29)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L29)
 
 ---
 
@@ -140,7 +140,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:29](https://github.
 readonly start: InputSignal<TemplateRef<unknown> | undefined>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:51](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L51)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:51](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L51)
 
 顶栏部件区之前的扩展内容模板。
 
@@ -152,7 +152,7 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:51](https://github.
 protected readonly t: (key, params?) => string;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:30](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L30)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:30](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L30)
 
 翻译外壳文案。
 
@@ -175,4 +175,4 @@ Defined in: [rx-admin-angular/src/layout/header.component.ts:30](https://github.
 protected readonly ui: Signal<ShellUiState>;
 ```
 
-Defined in: [rx-admin-angular/src/layout/header.component.ts:32](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L32)
+Defined in: [rx-admin-angular/src/layout/header.component.ts:32](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/rx-admin-angular/src/layout/header.component.ts#L32)

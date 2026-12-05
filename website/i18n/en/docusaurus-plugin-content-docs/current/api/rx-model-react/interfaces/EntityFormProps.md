@@ -1,6 +1,6 @@
 # EntityFormProps
 
-Defined in: [rx-model-react/src/entity-form/entity-form.tsx:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L27)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L27)
 
 [EntityForm](/api/rx-model-react/functions/EntityForm.md) 的 props。
 
@@ -12,7 +12,7 @@ Defined in: [rx-model-react/src/entity-form/entity-form.tsx:27](https://github.c
 data: EntityFormData;
 ```
 
-Defined in: [rx-model-react/src/entity-form/entity-form.tsx:31](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L31)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:31](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L31)
 
 表单数据（字段名 → 值）。
 
@@ -24,7 +24,7 @@ Defined in: [rx-model-react/src/entity-form/entity-form.tsx:31](https://github.c
 fields: FormFieldConfig[];
 ```
 
-Defined in: [rx-model-react/src/entity-form/entity-form.tsx:29](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L29)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L29)
 
 表单字段配置。
 
@@ -36,7 +36,7 @@ Defined in: [rx-model-react/src/entity-form/entity-form.tsx:29](https://github.c
 mode?: FormMode;
 ```
 
-Defined in: [rx-model-react/src/entity-form/entity-form.tsx:33](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L33)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:33](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L33)
 
 表单模式（view / edit / create），缺省 `view`。
 
@@ -48,7 +48,7 @@ Defined in: [rx-model-react/src/entity-form/entity-form.tsx:33](https://github.c
 onFieldChanged?: (event) => void;
 ```
 
-Defined in: [rx-model-react/src/entity-form/entity-form.tsx:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L44)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L44)
 
 字段值变更。
 
@@ -70,7 +70,7 @@ Defined in: [rx-model-react/src/entity-form/entity-form.tsx:44](https://github.c
 onFormCancelled?: () => void;
 ```
 
-Defined in: [rx-model-react/src/entity-form/entity-form.tsx:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L48)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L48)
 
 取消（本地数据重置为最近一次输入）。
 
@@ -86,7 +86,7 @@ Defined in: [rx-model-react/src/entity-form/entity-form.tsx:48](https://github.c
 onFormSubmitted?: (data) => void;
 ```
 
-Defined in: [rx-model-react/src/entity-form/entity-form.tsx:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L46)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L46)
 
 校验通过后的提交。
 
@@ -108,7 +108,7 @@ Defined in: [rx-model-react/src/entity-form/entity-form.tsx:46](https://github.c
 onValidationErrors?: (result) => void;
 ```
 
-Defined in: [rx-model-react/src/entity-form/entity-form.tsx:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L50)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L50)
 
 校验失败（解析失败或提交校验失败）。
 
@@ -130,7 +130,7 @@ Defined in: [rx-model-react/src/entity-form/entity-form.tsx:50](https://github.c
 relatedEntityProvider?: RelatedEntityProvider;
 ```
 
-Defined in: [rx-model-react/src/entity-form/entity-form.tsx:40](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L40)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:40](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L40)
 
 关联实体候选提供者（关系字段下拉数据源）。
 
@@ -147,6 +147,6 @@ Defined in: [rx-model-react/src/entity-form/entity-form.tsx:40](https://github.c
 showActions?: boolean;
 ```
 
-Defined in: [rx-model-react/src/entity-form/entity-form.tsx:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L42)
+Defined in: [rx-model-react/src/entity-form/entity-form.tsx:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model-react/src/entity-form/entity-form.tsx#L42)
 
 是否渲染保存 / 取消按钮，缺省 `true`。

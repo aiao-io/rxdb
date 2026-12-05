@@ -4,7 +4,7 @@
 function inDriftScope(name): boolean;
 ```
 
-Defined in: [rx/src/system/constraint-drift.ts:73](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/constraint-drift.ts#L73)
+Defined in: [rx/src/system/constraint-drift.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/constraint-drift.ts#L73)
 
 是否在比对范围内（`ck_` / `uq_` / `ex_` 起头）。
 

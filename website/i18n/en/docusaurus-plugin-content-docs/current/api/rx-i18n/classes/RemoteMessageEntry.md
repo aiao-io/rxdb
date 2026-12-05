@@ -1,6 +1,6 @@
 # RemoteMessageEntry
 
-Defined in: [entities.ts:85](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L85)
+Defined in: [entities.ts:85](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L85)
 
 远端目录缓存，和 MessageEntry 分表以隔离 QueryCache orphan 清理。
 
@@ -28,7 +28,7 @@ new RemoteMessageEntry(): RemoteMessageEntry;
 id: string;
 ```
 
-Defined in: [entities.ts:87](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L87)
+Defined in: [entities.ts:87](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L87)
 
 locale、namespace、key 的确定性 JSON 编码。
 
@@ -44,7 +44,7 @@ locale、namespace、key 的确定性 JSON 编码。
 key: string;
 ```
 
-Defined in: [entities.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L93)
+Defined in: [entities.ts:93](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L93)
 
 文案键。
 
@@ -60,7 +60,7 @@ Defined in: [entities.ts:93](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 locale: string;
 ```
 
-Defined in: [entities.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L89)
+Defined in: [entities.ts:89](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L89)
 
 规范化语言。
 
@@ -76,7 +76,7 @@ Defined in: [entities.ts:89](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 namespace: string;
 ```
 
-Defined in: [entities.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L91)
+Defined in: [entities.ts:91](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L91)
 
 命名空间。
 
@@ -92,7 +92,7 @@ Defined in: [entities.ts:91](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 source: MessageSource;
 ```
 
-Defined in: [entities.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L97)
+Defined in: [entities.ts:97](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L97)
 
 远端缓存的来源标记。
 
@@ -108,7 +108,7 @@ Defined in: [entities.ts:97](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 updatedAt: Date;
 ```
 
-Defined in: [entities.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L99)
+Defined in: [entities.ts:99](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L99)
 
 最近更新时间。
 
@@ -124,7 +124,7 @@ Defined in: [entities.ts:99](https://github.com/aiao-io/rxdb/blob/167a80d18ca198
 value: string;
 ```
 
-Defined in: [entities.ts:95](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L95)
+Defined in: [entities.ts:95](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L95)
 
 ICU 源文案。
 

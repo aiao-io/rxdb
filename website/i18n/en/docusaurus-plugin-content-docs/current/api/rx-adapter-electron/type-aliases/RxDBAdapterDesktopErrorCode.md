@@ -26,7 +26,7 @@ type RxDBAdapterDesktopErrorCode =
   | 'unsupported_operation';
 ```
 
-Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:38](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts#L38)
+Defined in: [rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/dist/desktop/desktop-error.d.ts#L38)
 
 桌面适配器对外承诺的稳定错误码。
 

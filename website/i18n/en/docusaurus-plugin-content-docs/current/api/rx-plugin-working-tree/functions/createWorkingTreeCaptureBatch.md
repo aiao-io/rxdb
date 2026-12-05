@@ -4,7 +4,7 @@
 function createWorkingTreeCaptureBatch(executor, host, token): WorkingTreeCaptureBatch;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:348](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L348)
+Defined in: [rx-plugin-working-tree/src/working-tree/capture-runtime.ts:348](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/capture-runtime.ts#L348)
 
 建一批变更共用的捕获上下文
 

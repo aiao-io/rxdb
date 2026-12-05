@@ -4,7 +4,7 @@
 function rx_adapter_mutations<T>(adapter, mutations): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/rx\_adapter\_mutations.ts:28](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/rx_adapter_mutations.ts#L28)
+Defined in: [rx-adapter-sqlite-core/src/rx\_adapter\_mutations.ts:28](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/rx_adapter_mutations.ts#L28)
 
 ## Type Parameters
 

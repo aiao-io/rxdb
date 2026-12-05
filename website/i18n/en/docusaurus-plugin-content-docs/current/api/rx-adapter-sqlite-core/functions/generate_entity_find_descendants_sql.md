@@ -4,7 +4,7 @@
 function generate_entity_find_descendants_sql(adapter, metadata, options): GenerateSqlResult;
 ```
 
-Defined in: [rx-adapter-sqlite-core/src/query/query\_tree\_sql.ts:186](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_tree_sql.ts#L186)
+Defined in: [rx-adapter-sqlite-core/src/query/query\_tree\_sql.ts:186](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-core/src/query/query_tree_sql.ts#L186)
 
 查询子孙节点
 

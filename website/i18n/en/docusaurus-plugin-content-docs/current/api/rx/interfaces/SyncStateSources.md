@@ -1,6 +1,6 @@
 # SyncStateSources
 
-Defined in: [rx/src/sync-state.ts:117](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L117)
+Defined in: [rx/src/sync-state.ts:117](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L117)
 
 [SyncStateHub](/api/rx/classes/SyncStateHub.md) 的上游数据源
 
@@ -21,6 +21,6 @@ QueryCache 的出站数不在这里：它没有天然的实时流（水位线存
 online$: Observable<boolean>;
 ```
 
-Defined in: [rx/src/sync-state.ts:119](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L119)
+Defined in: [rx/src/sync-state.ts:119](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/sync-state.ts#L119)
 
 远端可达性，来自 `ReachabilityMonitor.online$`

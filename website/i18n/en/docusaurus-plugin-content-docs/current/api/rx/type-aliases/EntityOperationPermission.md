@@ -4,7 +4,7 @@
 type EntityOperationPermission = 'both' | 'system' | EntityOperationRule;
 ```
 
-Defined in: [rx/src/entity/entity-options.interface.ts:78](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L78)
+Defined in: [rx/src/entity/entity-options.interface.ts:78](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/entity/entity-options.interface.ts#L78)
 
 单个写操作对谁开放
 

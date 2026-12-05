@@ -4,7 +4,7 @@
 function snapshotSelection(table, columns?): ClipboardContent | null;
 ```
 
-Defined in: [rx-model/dist/entity-table/vtable/table-clipboard.d.ts:27](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts#L27)
+Defined in: [rx-model/dist/entity-table/vtable/table-clipboard.d.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/vtable/table-clipboard.d.ts#L27)
 
 将当前 VTable 选区快照为剪贴板内容。
 

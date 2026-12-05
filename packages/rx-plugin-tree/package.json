@@ -2,9 +2,9 @@
   "name": "@aiao/rx-plugin-tree",
   "version": "0.0.28",
   "description": "Tree entities, hierarchy queries and incremental merge for Aiao RxDB.",
-  "homepage": "https://rxdb.aiao.io/docs/plugins",
+  "homepage": "https://rx.aiao.io/docs/plugins",
   "bugs": {
-    "url": "https://github.com/aiao-io/rxdb/issues"
+    "url": "https://github.com/aiao-io/rx/issues"
   },
   "keywords": [
     "aiao",
@@ -17,7 +17,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aiao-io/rxdb.git",
+    "url": "git+https://github.com/aiao-io/rx.git",
     "directory": "packages/rx-plugin-tree"
   },
   "type": "module",

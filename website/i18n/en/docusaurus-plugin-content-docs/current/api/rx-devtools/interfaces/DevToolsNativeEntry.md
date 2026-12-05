@@ -1,6 +1,6 @@
 # DevToolsNativeEntry
 
-Defined in: [native/native-files-provider.ts:42](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L42)
+Defined in: [native/native-files-provider.ts:42](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L42)
 
 一条原生目录项。
 
@@ -12,7 +12,7 @@ Defined in: [native/native-files-provider.ts:42](https://github.com/aiao-io/rxdb
 readonly kind: "file" | "directory";
 ```
 
-Defined in: [native/native-files-provider.ts:46](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L46)
+Defined in: [native/native-files-provider.ts:46](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L46)
 
 条目类型。
 
@@ -24,7 +24,7 @@ Defined in: [native/native-files-provider.ts:46](https://github.com/aiao-io/rxdb
 readonly lastModified: number;
 ```
 
-Defined in: [native/native-files-provider.ts:50](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L50)
+Defined in: [native/native-files-provider.ts:50](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L50)
 
 最后修改时间（epoch 毫秒）。
 
@@ -36,7 +36,7 @@ Defined in: [native/native-files-provider.ts:50](https://github.com/aiao-io/rxdb
 readonly name: string;
 ```
 
-Defined in: [native/native-files-provider.ts:44](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L44)
+Defined in: [native/native-files-provider.ts:44](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L44)
 
 条目在所属目录内的逻辑名。
 
@@ -48,6 +48,6 @@ Defined in: [native/native-files-provider.ts:44](https://github.com/aiao-io/rxdb
 readonly size: number;
 ```
 
-Defined in: [native/native-files-provider.ts:48](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L48)
+Defined in: [native/native-files-provider.ts:48](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/native/native-files-provider.ts#L48)
 
 字节数；目录恒为 0。

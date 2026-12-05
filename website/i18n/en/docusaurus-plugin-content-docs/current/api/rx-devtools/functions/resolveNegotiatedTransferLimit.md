@@ -4,7 +4,7 @@
 function resolveNegotiatedTransferLimit(limits): number | undefined;
 ```
 
-Defined in: [provider/limits.ts:37](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/limits.ts#L37)
+Defined in: [provider/limits.ts:37](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/limits.ts#L37)
 
 协商出实际生效的 transfer 上限。
 

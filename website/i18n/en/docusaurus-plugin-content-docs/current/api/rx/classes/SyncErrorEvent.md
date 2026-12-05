@@ -1,6 +1,6 @@
 # SyncErrorEvent
 
-Defined in: [rx/src/rx-events.ts:520](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L520)
+Defined in: [rx/src/rx-events.ts:520](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L520)
 
 同步错误事件
 
@@ -14,7 +14,7 @@ Defined in: [rx/src/rx-events.ts:520](https://github.com/aiao-io/rxdb/blob/167a8
 new SyncErrorEvent(direction, error): SyncErrorEvent;
 ```
 
-Defined in: [rx/src/rx-events.ts:523](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L523)
+Defined in: [rx/src/rx-events.ts:523](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L523)
 
 #### Parameters
 
@@ -35,7 +35,7 @@ Defined in: [rx/src/rx-events.ts:523](https://github.com/aiao-io/rxdb/blob/167a8
 readonly direction: SyncDirection;
 ```
 
-Defined in: [rx/src/rx-events.ts:525](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L525)
+Defined in: [rx/src/rx-events.ts:525](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L525)
 
 同步方向
 
@@ -47,7 +47,7 @@ Defined in: [rx/src/rx-events.ts:525](https://github.com/aiao-io/rxdb/blob/167a8
 readonly error: Error;
 ```
 
-Defined in: [rx/src/rx-events.ts:527](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L527)
+Defined in: [rx/src/rx-events.ts:527](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L527)
 
 错误信息
 
@@ -59,4 +59,4 @@ Defined in: [rx/src/rx-events.ts:527](https://github.com/aiao-io/rxdb/blob/167a8
 readonly type: "SYNC_ERROR" = SYNC_ERROR_EVENT;
 ```
 
-Defined in: [rx/src/rx-events.ts:521](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L521)
+Defined in: [rx/src/rx-events.ts:521](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/rx-events.ts#L521)

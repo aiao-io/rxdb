@@ -1,6 +1,6 @@
 # PGliteClientEvents
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:219](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L219)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:219](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L219)
 
 PGlite 客户端事件映射：
 每个 [PGliteChangeType](/api/rx-adapter-pglite/enumerations/PGliteChangeType.md) 对应一个 [PGliteChangeEvent](/api/rx-adapter-pglite/interfaces/PGliteChangeEvent.md)，
@@ -14,7 +14,7 @@ PGlite 客户端事件映射：
 DELETE: PGliteChangeEvent;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:222](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L222)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:222](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L222)
 
 ---
 
@@ -24,7 +24,7 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:222](https://github.com/aiao-
 INSERT: PGliteChangeEvent;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:220](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L220)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:220](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L220)
 
 ---
 
@@ -34,4 +34,4 @@ Defined in: [rx-adapter-pglite/src/PGliteClient.ts:220](https://github.com/aiao-
 UPDATE: PGliteChangeEvent;
 ```
 
-Defined in: [rx-adapter-pglite/src/PGliteClient.ts:221](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L221)
+Defined in: [rx-adapter-pglite/src/PGliteClient.ts:221](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/PGliteClient.ts#L221)

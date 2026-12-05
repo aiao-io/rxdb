@@ -4,7 +4,7 @@
 function encodeRxDBChangeEntityId(id): string;
 ```
 
-Defined in: [rx/src/system/change-codec.ts:350](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change-codec.ts#L350)
+Defined in: [rx/src/system/change-codec.ts:350](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx/src/system/change-codec.ts#L350)
 
 把 `RxDBEntityId` 包成带有版本号的字符串。**所有** id 一律包信封 —— string /
 number / bigint 都带前缀、版本号与类型 tag，靠 tag 在反序列化时区分。

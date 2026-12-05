@@ -4,7 +4,7 @@
 function checkRestoreCompatibility(executor, codec, target): Promise<RestoreCompatibility>;
 ```
 
-Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:297](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L297)
+Defined in: [rx-plugin-working-tree/src/working-tree/restore-precheck.ts:297](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/restore-precheck.ts#L297)
 
 判断「把工作树恢复到目标 commit」在当前客户端是否可行。
 

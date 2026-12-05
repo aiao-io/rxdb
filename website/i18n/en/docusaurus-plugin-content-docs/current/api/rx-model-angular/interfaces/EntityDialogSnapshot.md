@@ -4,7 +4,7 @@ sidebar_label: 'EntityDialogSnapshot⟨TResult, TData⟩'
 
 # EntityDialogSnapshot`<TResult, TData>`
 
-Defined in: [rx-model/dist/entity-dialog/headless.d.ts:2](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L2)
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:2](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L2)
 
 无弹窗实现依赖的对话框生命周期状态。
 
@@ -23,7 +23,7 @@ Defined in: [rx-model/dist/entity-dialog/headless.d.ts:2](https://github.com/aia
 readonly data: TData | undefined;
 ```
 
-Defined in: [rx-model/dist/entity-dialog/headless.d.ts:5](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L5)
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:5](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L5)
 
 ---
 
@@ -33,7 +33,7 @@ Defined in: [rx-model/dist/entity-dialog/headless.d.ts:5](https://github.com/aia
 readonly open: boolean;
 ```
 
-Defined in: [rx-model/dist/entity-dialog/headless.d.ts:3](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L3)
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:3](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L3)
 
 ---
 
@@ -43,4 +43,4 @@ Defined in: [rx-model/dist/entity-dialog/headless.d.ts:3](https://github.com/aia
 readonly result: TResult | undefined;
 ```
 
-Defined in: [rx-model/dist/entity-dialog/headless.d.ts:4](https://github.com/aiao-io/rxdb/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L4)
+Defined in: [rx-model/dist/entity-dialog/headless.d.ts:4](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-dialog/headless.d.ts#L4)
