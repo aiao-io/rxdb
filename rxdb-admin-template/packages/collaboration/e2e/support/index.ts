@@ -11,5 +11,6 @@ export * from './elsewhere.js';
 export * from './i18n.js';
 export * from './invitation.js';
 export * from './realtime.js';
+export * from './scripts.js';
 export * from './session.js';
 export * from './types.js';

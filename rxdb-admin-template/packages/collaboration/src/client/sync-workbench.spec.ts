@@ -1044,6 +1044,20 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     expect(workbench.state.pushDisabledReason?.code).toBe('no-edit');
   });
 
+  it('没有编辑权的成员直接调用推送命令（相当于去掉入口的不可用标记后点击）：被 no-edit 拦下，不存版本、不上传，轮次不变（ADMIN-US-227 AC#8）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    await enterWithEdits(controllers[0], ['a']);
+    controllers[0].database!.grants = ['read', 'comment'];
+    controllers[0].changed();
+    expect(workbench.state.pushDisabledReason?.code).toBe('no-edit');
+    await workbench.state.push();
+    expect(controllers[0].commitConfirmed).not.toHaveBeenCalled();
+    expect(controllers[0].pushConfirmed).not.toHaveBeenCalled();
+    expect(workbench.state.round).toBe(0);
+    expect(workbench.state.lastResult).toBeNull();
+  });
+
   it('按功能判定的键（ADMIN-US-242）：读同一份授权快照，经功能权限表给出可用、停用或隐藏及原因码；推送的停用原因跟「推送」行', async () => {
     const { workbench, controllers } = setup();
     workbench.controller();
