@@ -106,6 +106,14 @@
         "command": "node aiao-desktop/apps/tauri/verify-macos-distribution.mjs"
       }
     },
+    "verify-windows-distribution": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [],
+      "options": {
+        "command": "node aiao-desktop/apps/tauri/verify-windows-distribution.mjs"
+      }
+    },
     "verify-live-release": {
       "executor": "nx:run-commands",
       "cache": false,
