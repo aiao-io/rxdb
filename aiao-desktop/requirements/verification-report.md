@@ -10,6 +10,12 @@ Windows x64 `0.1.1` → `0.1.2` 已按同一 Web 摘要交叉构建；双安装�
 
 追加取证：可选的 `verify-embedded-web --asset` 检查确认 `main-VEPZNKIZ.js` 引用的 Music 模块 `chunk-Biok7KKk.js` 在三个原生可执行文件中解压后与 Web 逐字节一致。Tauri 测试现为 24/24，含按需块缺失、过期和非法名称负例；此项仍不代表原生界面验收。[按需模块证据](evidence/2026-12-05/native-menu-merged-music-module.json)
 
+## 2026-12-05 两个历史产物的聚合红项与定位
+
+`main-ASH45J62.js` 的产品 `verify` 退出 1：74 组 Chromium 通过，文件权限卡在首个全可见控件取样时超时，未形成 P95。`main-2WFK3O4K.js` 的产品 `verify` 也退出 1：75 组 Chromium 通过；同一权限卡用例收齐 30 次，P95 为 16.54 ms（门槛 200 ms），真实 Docker PTY 与网关重启通过，但网关浏览器组为 9/10，失败的是刷新后再次登记目标。
+
+在更新的 `main-VEPZNKIZ.js` 上复现登记红项：刷新后「网络」面板被替换，第二次登记时表单只留下能力和授权选项，名称、系统和地址未填，浏览器原生校验拦住了提交。复现不说明登记记录丢失，也不是最新产物的聚合结论。[历史结果、计时样本与定向复现](evidence/2026-12-05/product-verify-menu-checkpoints.json)
+
 ## 2026-12-05 菜单验收修订后的同源原生候选与 Web 预检
 
 源码 `967107232`，Web 入口 `main-2WFK3O4K.js`。macOS arm64 `0.1.2` 与 Windows x64 `0.1.1` → `0.1.2` 均从这个产物打包并核对嵌入入口和样式字节。Mac 整包 ad-hoc 校验及联网拒绝通过，预留 HOME 未启动；Windows 只核验了传输摘要、PE 和卸载保护。仍未完成整机断网首启、Windows 实机、正式签名、公证和更新源复验。[Mac 证据](evidence/2026-12-05/macos-offline-kit-menu-repaired-candidate.json) · [Windows 证据](evidence/2026-12-05/windows-native-menu-repaired-candidate-pair.json)
