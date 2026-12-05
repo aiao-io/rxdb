@@ -153,7 +153,7 @@ const workbench = mountWorkbench(
 
 const probe = {
   async mergeText(value: string): Promise<string | Uint8Array | undefined> {
-    await workbench.session.applyExternalFiles({ [entry]: value });
+    await workbench.session.applyExternalFiles({ [entry]: value }, []);
     return workbench.session.getSavedSnapshot().files[entry];
   },
   setDisconnectedChange(content: string, cursor: string): void {
