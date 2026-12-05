@@ -87,13 +87,7 @@
           <ul class="app-list" role="list">
             @for (app of visible(); track app.id) {
               <li class="app-row" [attr.data-store-app]="app.id">
-                <button
-                  class="app-card"
-                  [attr.aria-label]="app.name"
-                  (click)="showDetails(app.id)"
-                  tabindex="0"
-                  type="button"
-                >
+                <button class="app-card" (click)="showDetails(app.id)" tabindex="0" type="button">
                   <img [ngSrc]="'icons/desktop/' + app.app.icon + '.webp'" alt="" height="48" width="48" />
                   <span class="app-copy">
                     <strong>{{ app.name }}</strong>

@@ -123,6 +123,12 @@ export class NotesApp {
   );
   protected readonly actionError = signal('');
   protected readonly failure = computed(() => this.actionError() || this.editor.error());
+  protected readonly saveStatus = computed(() =>
+    this.busy() || this.editor.saving() ? this.i18n.t('apps.notes.saving')
+    : this.editor.dirty() ? this.i18n.t('apps.notes.unsavedChanges')
+    : this.i18n.t('apps.notes.saved')
+  );
+  protected readonly recoveryDisabled = computed(() => this.busy() || this.editor.saving() || this.win.closePending());
   protected readonly folders = computed(() => [
     ...FOLDERS.map(folder => ({ ...folder, count: folderCount(this.notes(), folder.name) })),
     ...this.noteFolders().map(folder => ({
@@ -165,6 +171,13 @@ export class NotesApp {
           {
             [file]: [
               { id: 'n', label: this.i18n.t('apps.notes.newNote'), key: '⌘N', run: () => this.create() },
+              {
+                id: 's',
+                label: this.i18n.t('apps.notes.saveNote'),
+                key: '⌘S',
+                disabled: !this.editable(),
+                run: () => this.retry()
+              },
               {
                 id: 'p',
                 label: this.i18n.t(this.current()?.pinned ? 'apps.notes.unpinNote' : 'apps.notes.pinNote'),
@@ -483,7 +496,25 @@ export class NotesApp {
     if (this.editable()) this.surface?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
   }
 
-  private duplicate(): Promise<boolean> {
+  protected retry(): Promise<boolean> {
+    return this.operate(() => undefined);
+  }
+
+  protected discardChanges(): Promise<boolean> {
+    return this.operate(async () => {
+      const draft = this.editor.value();
+      if (!draft) return;
+      const repository = await this.data.repository(Note);
+      const [latest] = await repository.find({ where: this.whereId(draft.id), limit: 1 });
+      this.editor.discard(latest ?? null);
+      this.duplicateId = null;
+      this.loaded = latest?.id ?? null;
+      this.selected.set(this.loaded);
+      this.mountEditor(latest ?? null, false);
+    }, false);
+  }
+
+  protected duplicate(): Promise<boolean> {
     return this.operate(async () => {
       const value = this.editor.value();
       if (!value) return;

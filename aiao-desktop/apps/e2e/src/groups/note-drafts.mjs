@@ -55,10 +55,16 @@ export const noteDrafts = {
     await page.keyboard.type(' bold');
     await doc().press('ControlOrMeta+b');
     const failedBody = await doc().innerHTML();
+    await expect(doc().locator('strong')).toHaveText('bold');
+    const persistedBody = await doc().evaluate(element => {
+      const snapshot = element.cloneNode(true);
+      snapshot.querySelectorAll('br.ProseMirror-trailingBreak').forEach(decoration => decoration.remove());
+      return snapshot.innerHTML;
+    });
     await expect(win().getByRole('alert')).toContainText('Local storage could not complete this change. Try again.');
     expect(await doc().innerHTML()).toBe(failedBody);
     await expect(win().getByRole('status')).toHaveText('Unsaved changes');
-    expect(await rows(`SELECT body FROM "${TABLE}" WHERE id = ?`, [initialId])).not.toEqual([[failedBody]]);
+    expect(await rows(`SELECT body FROM "${TABLE}" WHERE id = ?`, [initialId])).not.toEqual([[persistedBody]]);
     result.failedWriteKeepsContent = true;
     expect(await page.evaluate(() => globalThis.dispatchEvent(new Event('beforeunload', { cancelable: true })))).toBe(
       false
@@ -93,7 +99,7 @@ export const noteDrafts = {
     expect(reached.found).toBe(true);
     await page.keyboard.press('Enter');
     await expect(win().getByRole('status')).toHaveText('Saved');
-    expect(await rows(`SELECT body FROM "${TABLE}" WHERE id = ?`, [initialId])).toEqual([[failedBody]]);
+    expect(await rows(`SELECT body FROM "${TABLE}" WHERE id = ?`, [initialId])).toEqual([[persistedBody]]);
     result.keyboardRecovery = true;
     await session.reloadDesktop(page, { finder: false });
     await open();

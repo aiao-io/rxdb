@@ -1835,9 +1835,9 @@ export const a11y = {
       await expect(search).toBeFocused();
       await page.keyboard.type('notes');
       await expect(store.getByRole('heading', { name: 'Search Results' })).toBeVisible();
-      await expect(store.getByRole('button', { name: 'Freeform', exact: true })).toHaveCount(0);
-      const notes = store.getByRole('button', { name: 'Notes', exact: true });
-      await tabTo(info => info.name === 'Notes');
+      await expect(store.getByRole('button', { name: /^Freeform\b/ })).toHaveCount(0);
+      const notes = store.getByRole('button', { name: /^Notes\b/ });
+      await tabTo(info => info.app === 'appstore' && info.text.startsWith('Notes'));
       await expect(notes).toBeFocused();
       await press('Space');
       await expect(store.getByRole('button', { name: 'Back', exact: true })).toBeFocused();
