@@ -1,5 +1,13 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 Aiao Code 远程编辑器 HEAD 历史复用
+
+在冻结的 `main-RPPY4NCI.js` 上做 A/B/B/A 回环：每组完整 30 次，旧版 P95 **545.25 / 559.27 ms**，候选 **443.36 / 440.31 ms**，两轮均通过 500 ms 门槛。候选在测量窗口不再重复请求 history，保留状态与保存路径；单测覆盖 HEAD 改变后重新读历史。此结果只证明同机，没发布 Aiao Code，未关闭跨机 LAN 验收。[校时、逐次发送与正文可见、分段、源码与产物指纹](evidence/2026-12-06/aiao-code-editor-head-history-qualification.json)。
+
+## 2026-12-06 生产别名复验固定本次入口摘要
+
+旧只读巡检可能在两个别名都返回同一个旧版本时通过。新增回归先红，修复后 91 项通过。部署地址通过但生产别名失败时，命令给出带本次上传摘要的复验命令；不会用生产巡检替代 Preview。真实生产只读检查仍因自定义域 Chromium 入口不符退出 1。未上传、未改边缘配置。[复验记录](evidence/2026-12-06/web-production-pinned-alias-recheck.json)。
+
 ## 2026-12-06 三端 SC-005 缓存还原与生产 Chromium 复查
 
 Angular、React、Vue 各实际跑一次 SC-005，均零重试通过；首次可见分别为 **344 / 191 / 176 ms**。三端分别移走首次输出后重跑，均命中本机缓存并逐字节恢复报告。此项修复冻结轮的缺报告问题，不是编辑器局域网延迟验收。[三端测量和缓存回执](evidence/2026-12-06/sc005-working-tree-report-cache.json)。
