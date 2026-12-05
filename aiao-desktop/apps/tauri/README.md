@@ -46,13 +46,14 @@ macOS 手动升级时，先保留旧版和外部工作区备份。把新应用�
 
 运营人员在 `tauri-package` 构建环境中同时设置 `AIAO_DESKTOP_UPDATE_ENDPOINT` 和 `AIAO_DESKTOP_UPDATE_PUBLIC_KEY`。前者是官方 HTTPS 发布源的 `latest.json` 地址，后者是 Tauri signer `.pub` 文件内容。内部候选包显示当前版本和更新源未配置状态。更新信任的公钥随应用发布，私钥仅用于发布环境。
 
-生成并完成平台签名后，对每个实际交付的 `.dmg` 或 `.exe` 运行 `pnpm exec tauri signer sign --app-version <版本> <安装包>`。签名私钥通过 Tauri signer 的发布环境变量提供。将安装包和相邻 `.sig` 文件交给下述清单任务，继续使用构建安装版时的 `AIAO_DESKTOP_UPDATE_PUBLIC_KEY`。输入文件中的相对路径从输入文件所在目录解析，`source` 填对应的官方发布页。发布页、更新源和安装包地址须使用 HTTPS，不得携带凭据或 URL 片段（包括末尾的空 `#`）。
+生成并完成平台签名后，对每个实际交付的 `.dmg` 或 `.exe` 运行 `pnpm exec tauri signer sign --app-version <版本> <安装包>`。签名私钥通过 Tauri signer 的发布环境变量提供。将安装包和相邻 `.sig` 文件交给下述清单任务，继续使用构建安装版时的 `AIAO_DESKTOP_UPDATE_PUBLIC_KEY`。输入文件中的相对路径从输入文件所在目录解析，`source` 填对应的官方发布页。每个平台的 `approvedSha256` 必须来自前一步通过的 macOS 或 Windows 分发回执；不要在生成清单时从待测安装器重算该值。发布页、更新源和安装包地址须使用 HTTPS，不得携带凭据或 URL 片段（包括末尾的空 `#`）。
 
 ```json
 {
   "platforms": {
     "darwin-aarch64": {
       "file": "AiaoDesktop_0.2.0_aarch64.dmg",
+      "approvedSha256": "<替换为 macOS 分发回执的 64 位 SHA-256>",
       "url": "https://download.example.test/aiao-desktop/0.2.0/AiaoDesktop_0.2.0_aarch64.dmg"
     }
   },
@@ -65,7 +66,7 @@ macOS 手动升级时，先保留旧版和外部工作区备份。把新应用�
 pnpm nx run aiao-desktop-tauri:release-manifest -- ./release-input.json ./dist/aiao-desktop-release
 ```
 
-清单任务需要 Rust；用更新公钥逐个验证安装包字节与签名绑定的版本，并从同一次读取计算 SHA-256 和字节数。任何一项验签失败都不写入新清单；任务不代替系统签名和公证。可用 `pnpm nx run aiao-desktop-tauri:test-release` 复验。
+清单任务需要 Rust；用更新公钥逐个验证安装包字节与签名绑定的版本，并从同一次读取计算 SHA-256 和字节数。计算值还必须等于该平台已批准的摘要；缺摘要、摘要不符或验签失败都不写入新清单。摘要用于绑定两次检查，不代替系统签名、公证或可信发布回执。可用 `pnpm nx run aiao-desktop-tauri:test-release` 复验。
 
 `installers.json` 公布实际提供的系统、架构、版本、字节数、发布来源与 SHA-256。`latest.json` 提供安装版检查更新需要的地址和版本绑定签名。安装包上传完成后再发布清单。对没有列出的系统或架构按发布页的实际支持范围处理。
 

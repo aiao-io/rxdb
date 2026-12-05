@@ -13,6 +13,7 @@ const updaterFixtures = new URL('./src-tauri/src/updater/fixtures/', import.meta
 const signature = (await readFile(new URL('fixture.sig', updaterFixtures), 'utf8')).trim();
 const publicKey = (await readFile(new URL('updater.pub', updaterFixtures), 'utf8')).trim();
 const installer = 'ADESK manual update signature fixture\n';
+const approvedSha256 = '8f656532054be444809b855027a4c0bd6f58df5e07ec0877d9796ff41cf96018';
 
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), 'adesk-release-'));
@@ -22,7 +23,11 @@ async function fixture(t) {
   const url = `${source}/${basename(file)}`;
   await writeFile(file, installer);
   await writeFile(`${file}.sig`, ` ${signature}\n`);
-  const input = { version: '0.2.0', source, platforms: { 'darwin-aarch64': { file: basename(file), url } } };
+  const input = {
+    version: '0.2.0',
+    source,
+    platforms: { 'darwin-aarch64': { file: basename(file), url, approvedSha256 } }
+  };
   const inputPath = join(root, 'release-input.json');
   const output = join(root, 'out');
   return {
@@ -66,11 +71,44 @@ test('验签成功后为同一安装器生成更新清单和公开完整性信�
   });
 });
 
+test('有效的 Tauri 更新签名不能替代系统分发检查锁定的摘要', async t => {
+  const release = await fixture(t);
+  release.input.platforms['darwin-aarch64'].approvedSha256 = '0'.repeat(64);
+  await rejectRelease(release, /darwin-aarch64.*approved SHA-256/u);
+});
+
+test('未记录有效的批准摘要时不生成清单', async t => {
+  const release = await fixture(t);
+  const entry = release.input.platforms['darwin-aarch64'];
+  for (const invalid of [undefined, null, approvedSha256.toUpperCase(), 'not-a-digest']) {
+    entry.approvedSha256 = invalid;
+    await rejectRelease(release, /darwin-aarch64.*approved SHA-256/u);
+  }
+});
+
+test('第二个平台有有效更新签名、但与批准摘要不符，不留下部分清单', async t => {
+  const release = await fixture(t);
+  const windows = 'Aiao-Desktop_0.2.0_x64.exe';
+  const file = join(dirname(release.file), windows);
+  release.input.platforms['windows-x86_64'] = {
+    file: windows,
+    url: `${release.input.source}/${windows}`,
+    approvedSha256: '0'.repeat(64)
+  };
+  await writeFile(file, installer);
+  await writeFile(`${file}.sig`, signature);
+  await rejectRelease(release, /windows-x86_64.*approved SHA-256/u);
+});
+
 test('任一平台安装包被改动时不写出任何清单', async t => {
   const release = await fixture(t);
   const windows = 'Aiao-Desktop_0.2.0_x64.exe';
   const file = join(dirname(release.file), windows);
-  release.input.platforms['windows-x86_64'] = { file: windows, url: `${release.input.source}/${windows}` };
+  release.input.platforms['windows-x86_64'] = {
+    file: windows,
+    url: `${release.input.source}/${windows}`,
+    approvedSha256
+  };
   await writeFile(file, installer.replace('ADESK', 'aDESK'));
   await writeFile(`${file}.sig`, signature);
   await rejectRelease(release, /windows-x86_64.*signature/iu);
