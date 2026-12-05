@@ -24,6 +24,7 @@ import {
   expectForbidden,
   expectList,
   expectUnpushed,
+  expireIdentity,
   firstOpenOnNewDevice,
   freshOtp,
   insertCategory,
@@ -225,18 +226,6 @@ async function blockCloud(context: BrowserContext) {
   const handler = (route: Route) => route.abort('internetdisconnected');
   await context.route(matches, handler);
   return () => context.unroute(matches, handler);
-}
-
-/** 本机记下的身份（平台会话层的离线身份记录）改为已过期。 */
-async function expireIdentity(page: Page) {
-  await page.evaluate(() => {
-    const key = Object.keys(localStorage).find(
-      item => item.startsWith('admin-collaboration-session:') && item.endsWith(':identity')
-    );
-    if (!key) throw new Error('Missing offline identity record');
-    const record = JSON.parse(localStorage.getItem(key)!) as { expiresAt: number };
-    localStorage.setItem(key, JSON.stringify({ ...record, expiresAt: 1 }));
-  });
 }
 
 test(

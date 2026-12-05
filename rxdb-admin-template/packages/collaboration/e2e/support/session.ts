@@ -69,6 +69,17 @@ export async function presetPreferences(page: Page, values: Record<string, unkno
     { key: preferencesKey(), stored: values }
   );
 }
+/** 本机记下的身份（平台会话层的离线身份记录）改为已过期：离线冷启动时全站登录门禁不再认它。 */
+export async function expireIdentity(page: Page) {
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find(
+      item => item.startsWith('admin-collaboration-session:') && item.endsWith(':identity')
+    );
+    if (!key) throw new Error('Missing offline identity record');
+    const record = JSON.parse(localStorage.getItem(key)!) as { expiresAt: number };
+    localStorage.setItem(key, JSON.stringify({ ...record, expiresAt: 1 }));
+  });
+}
 /** 外壳顶栏的全局账号菜单（展开它的开关）。 */
 export const accountMenu = (page: Page) => page.getByTestId('account-menu').locator('summary');
 /**

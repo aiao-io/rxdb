@@ -211,3 +211,14 @@ export async function deleteRecord(page: Page, entity: string, find: [string, un
     .poll(async () => ((await listRecords(page, [find[0]])) ?? []).some(record => record[find[0]] === find[1]))
     .toBe(false);
 }
+
+/** 本机数据实体页（`/local/entities/…`）列表里的名称：表格画在画布上，直接读它的表格；还没有列表时为 null。 */
+export const localCategoryNames = (page: Page) =>
+  page
+    .getByTestId('entity-shell')
+    .locator('canvas')
+    .first()
+    .evaluate(canvas => {
+      const table = (canvas as HTMLCanvasElement & { __vtable__?: { records?: { name?: string }[] } }).__vtable__;
+      return table?.records?.map(record => record.name) ?? null;
+    });

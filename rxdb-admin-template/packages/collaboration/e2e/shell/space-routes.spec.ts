@@ -5,19 +5,25 @@ import {
   accountMenu,
   act,
   bilingual,
+  branchChip,
   createPr,
   createRecord,
   createTask,
   enterWorkbench,
   expectForbidden,
   expectInviteState,
+  expectList,
+  expectUnpushed,
   firstOpenOnNewDevice,
+  localCategoryNames,
   login,
   openView,
   pushBranch,
   rows,
   scope,
   secondTab,
+  syncAction,
+  syncGroup,
   t
 } from '../support/index.js';
 
@@ -110,23 +116,31 @@ test(
     await expect(page).toHaveURL(/\/changes\/[^/]+$/);
     const address = new URL(page.url()).pathname;
     await openView(page, '分支');
-    await createRecord(page, '资产分类', { 分类名: '未推送的' });
+    await createRecord(page, '资产分类', { 分类名: '仅本机的分类' });
     await page.goto(address);
     await page.reload();
     await expect(page).toHaveURL(new RegExp(`${address}$`));
     await expect(page.getByRole('heading', { name: '恢复位置', exact: true })).toBeVisible();
     await expect(page.getByTestId('branch-chip')).toContainText(t('分支：{v0}', { v0: '恢复位置' }));
+    // 未推送的修改都在：芯片上的未推送数仍是 1，分支上的列表里也有这条记录
+    await expectUnpushed(page, 1);
     const tab = await secondTab(page);
     await expect(tab).toHaveURL(new RegExp(`${address}$`));
     await expect(tab.getByRole('heading', { name: '恢复位置', exact: true })).toBeVisible();
     await expect(tab.getByTestId('branch-chip')).toContainText(t('分支：{v0}', { v0: '恢复位置' }));
+    await expectUnpushed(tab, 1);
     await tab.close();
+    await openView(page, '分支');
+    await expectList(page, '资产分类', 'name', ['已推送的', '仅本机的分类']);
     const reviewerContext = await browser.newContext();
     const reviewer = await reviewerContext.newPage();
     await login(reviewer, fixture.accounts.reviewer, address);
     await expect(reviewer).toHaveURL(new RegExp(`${address}$`));
     // 另一名成员在这台设备上第一次进入工作台：先载入主干
     await expect(reviewer.getByRole('heading', { name: '恢复位置', exact: true })).toBeVisible(firstOpenOnNewDevice);
+    // 看不到我未推送的修改：页面上没有这条记录，分支芯片没有未推送数
+    await expect(reviewer.locator('body')).not.toContainText('仅本机的分类');
+    await expectUnpushed(reviewer, 0);
     await reviewerContext.close();
   }
 );
@@ -154,6 +168,12 @@ test(
     await page.goto(`/s/${old}${change}?view=x`);
     await expect(page).toHaveURL(new RegExp(`${change}\\?view=x$`));
     await expect(page.getByRole('heading', { name: '旧地址', exact: true })).toBeVisible();
+    // 侧栏与账号菜单里不再有「团队协作」入口
+    await expect(page.getByTestId('collaboration-nav-link')).toHaveCount(0);
+    await expect(page.getByTestId('admin-sidebar')).not.toContainText(/团队协作|team collaboration/i);
+    await accountMenu(page).click();
+    await expect(page.getByTestId('account-menu')).not.toContainText(/团队协作|team collaboration/i);
+    await page.keyboard.press('Escape');
     // 管理员新建的邀请链接：站点根加邀请片段，地址里没有工作台标识
     const admin = await (await page.context().browser())!.newContext();
     const adminPage = await admin.newPage();
@@ -275,8 +295,10 @@ test(
     await login(page, fixture.accounts.editor);
     await enterWorkbench(page);
     await accountMenu(page).click();
+    await expect(page.getByTestId('account-local-data')).toContainText(t('本机数据（未同步）'));
     await page.getByTestId('account-local-data').click();
     await expect(page).toHaveURL(/\/local$/);
+    await expect(page.getByTestId('workbench-sync-group')).toHaveCount(0);
     const banner = page.getByTestId('local-data-banner');
     await expect(banner).toBeVisible();
     await expect(banner).toContainText(t('本机数据（未同步）'));
@@ -306,5 +328,138 @@ test(
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(firstEntityPage);
     await enterWorkbench(page);
+  }
+);
+
+test(
+  '首次进入载入完成后经账号菜单去本机数据、再点横幅回到工作台：不再载入，也不下载主干版本；管理员与只读成员各一次（AC#2）',
+  bilingual,
+  async ({ browser, page }) => {
+    const fixture = await roleFixture(page.request);
+    for (const account of [fixture.accounts.admin, fixture.accounts.viewer]) {
+      const context = await browser.newContext();
+      const tab = await context.newPage();
+      const downloads: string[] = [];
+      tab.on('request', request => {
+        if (request.url().includes('/rpc/admin_commit_exchange')) downloads.push(request.url());
+      });
+      await login(tab, account);
+      await enterWorkbench(tab);
+      // 此设备第一次进入：载入时下载过主干版本
+      const loaded = downloads.length;
+      expect(loaded).toBeGreaterThan(0);
+      await accountMenu(tab).click();
+      await tab.getByTestId('account-local-data').click();
+      await expect(tab).toHaveURL(/\/local$/);
+      await expect(tab.getByTestId('local-data-banner')).toBeVisible();
+      await tab.getByTestId('local-data-back').click();
+      await expect(tab).toHaveURL(firstEntityPage);
+      await enterWorkbench(tab);
+      await expect(tab.getByTestId('space-loading')).toHaveCount(0);
+      await expect(tab.getByTestId('space-unavailable')).toHaveCount(0);
+      expect(downloads.length).toBe(loaded);
+      await context.close();
+    }
+  }
+);
+
+test(
+  '工作台与本机数据之间往返：本机数据的地址、侧栏与数据都是本机的、没有同步组；期间请求的回执与新通知到达，本机数据不变；回到工作台，2 条未推送的修改都在，那条请求按原请求确认结果、不重复生效，新通知可见；另一个标签页始终停在工作台（AC#3）',
+  bilingual,
+  async ({ page, browser }) => {
+    const fixture = await roleFixture(page.request);
+    const space = fixture.workbench;
+    const stack = { supabaseUrl: fixture.supabaseUrl, supabaseKey: fixture.supabaseKey };
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    // 一条已送审的分支：另一名成员评论它时，我收到通知
+    await createTask(page, '收通知的分支');
+    await createRecord(page, '资产分类', { 分类名: '送审的分类' });
+    await pushBranch(page);
+    await createPr(page);
+    const prId = new URL(page.url()).pathname.split('/').at(-1)!;
+    // 往返的分支：先存 1 条并发出推送，推送在途时再存 2 条
+    await createTask(page, '往返的分支');
+    await createRecord(page, '资产分类', { 分类名: '在途的分类' });
+    const workbenchAddress = page.url();
+    const other = await secondTab(page);
+    await enterWorkbench(other);
+    const commitsBefore = (await rows(page, stack, `admin_commits?${scope(space)}&select=id`)).length;
+    const sent: string[] = [];
+    page.on('request', request => {
+      if (request.method() !== 'POST' || !request.url().includes('/commands')) return;
+      const body = request.postDataJSON() as { type?: string; operationId?: string } | null;
+      if (body?.type === 'upload') sent.push(body.operationId ?? '');
+    });
+    let release: () => void = () => undefined;
+    const released = new Promise<void>(resolve => (release = resolve));
+    await page.route('**/collaboration-api/workspaces/*/*/commands', async route => {
+      const body = route.request().postDataJSON() as { type?: string } | null;
+      if (body?.type === 'upload') await released;
+      await route.continue();
+    });
+    await syncAction(page).click();
+    await page.getByTestId('push-confirm-submit').click();
+    await expect(syncAction(page)).toHaveAttribute('aria-busy', 'true');
+    await createRecord(page, '资产分类', { 分类名: '工作台里的甲' });
+    await createRecord(page, '资产分类', { 分类名: '工作台里的乙' });
+    // 经账号菜单进入本机数据：地址、侧栏与数据都是本机数据的，页面上没有同步组与 ↑N
+    await accountMenu(page).click();
+    await page.getByTestId('account-local-data').click();
+    await expect(page).toHaveURL(/\/local$/);
+    await expect(page.getByTestId('local-data-banner')).toBeVisible();
+    await page.locator('aside a[href="/local/entities/assets/AssetCategory"]').first().click();
+    await expect(page).toHaveURL(/\/local\/entities\/assets\/AssetCategory$/);
+    await expect.poll(() => localCategoryNames(page), firstOpenOnNewDevice).toEqual([]);
+    await expect(syncGroup(page)).toHaveCount(0);
+    await expect(branchChip(page)).toHaveCount(0);
+    // 期间：那条请求的回执到达，另一名成员在我的变更请求里留言，我收到通知
+    const landed = page.waitForResponse(
+      response =>
+        response.request().method() === 'POST' &&
+        response.url().includes('/commands') &&
+        (response.request().postDataJSON() as { type?: string }).type === 'upload'
+    );
+    release();
+    await landed;
+    const reviewerContext = await browser.newContext();
+    const reviewer = await reviewerContext.newPage();
+    await login(reviewer, fixture.accounts.reviewer);
+    await enterWorkbench(reviewer);
+    await act(reviewer, space, {
+      type: 'thread',
+      id: crypto.randomUUID(),
+      prId,
+      candidateId: null,
+      recordId: null,
+      field: null,
+      body: '本机数据期间来的评论',
+      required: false,
+      mentions: []
+    });
+    await reviewerContext.close();
+    // 本机数据的页面与记录不变
+    await expect(page.getByTestId('local-data-banner')).toBeVisible();
+    await expect(syncGroup(page)).toHaveCount(0);
+    expect(await localCategoryNames(page)).toEqual([]);
+    // 回到工作台：分支还是这一条，推送在途时存的 2 条都在；那条请求按原请求确认结果
+    await page.getByTestId('local-data-back').click();
+    await enterWorkbench(page);
+    await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: '往返的分支' }));
+    // 那条请求的结果按原请求确认：推送成功，没有留下结果不确定的待确认请求
+    await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success', firstOpenOnNewDevice);
+    await expect(syncGroup(page).getByTestId('sync-attention-link')).toHaveCount(0);
+    await openView(page, '分支');
+    await expectUnpushed(page, 2);
+    await expectList(page, '资产分类', 'name', ['在途的分类', '工作台里的甲', '工作台里的乙']);
+    // 不重复生效：只发出过一次上传（同一个幂等键），云端只多 1 个版本
+    expect(new Set(sent).size).toBe(1);
+    expect((await rows(page, stack, `admin_commits?${scope(space)}&select=id`)).length).toBe(commitsBefore + 1);
+    // 新通知可见
+    await openView(page, '通知');
+    await expect(page.getByRole('heading', { name: t('通知（{v0} 条未读）', { v0: 1 }) })).toBeVisible();
+    // 另一个标签页始终停在工作台
+    await expect(other).toHaveURL(workbenchAddress);
+    await expect(syncGroup(other)).toBeVisible();
   }
 );

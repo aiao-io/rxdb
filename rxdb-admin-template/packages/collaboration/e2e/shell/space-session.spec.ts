@@ -9,12 +9,17 @@ import {
   enterWorkbench,
   entityTab,
   expectList,
+  expireIdentity,
   fillField,
+  firstOpenOnNewDevice,
   freshOtp,
+  localCategoryNames,
   login,
   logout,
   offlineShellCached,
   openView,
+  secondTab,
+  submitLogin,
   syncGroup,
   t,
   unsavedInput
@@ -26,6 +31,9 @@ import {
 
 /** 工作台的第一个实体页（站点根在概览交付之前落到这里）。 */
 const firstEntityPage = /\/entities\/[^/]+\/[^/?#]+$/;
+
+/** 打开着的表单（原生对话框或 ARIA 对话框）。 */
+const openForm = (page: Page) => page.locator('dialog[open], [role="dialog"]');
 
 /** 页签栏持久化在本机的页签地址（外壳的存储键以 `.tabs` 结尾，不含用户标识）。 */
 function tabUrls(page: Page) {
@@ -72,6 +80,44 @@ test(
     await expect(page).toHaveURL(here);
     await expectList(page, '资产分类', 'name', ['未推送的分类']);
     await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('1');
+  }
+);
+
+test(
+  '离线、本机记下的身份已过期、另一个标签页仍开着工作台：新标签页不显示工作台内容，写明离线时无法登录；恢复联网后不刷新即可登录，回到该地址，未推送的修改仍在（AC#5 的第二种）',
+  bilingual,
+  async ({ page }) => {
+    const fixture = await roleFixture(page.request);
+    const account = fixture.accounts.editor;
+    await login(page, account);
+    await enterWorkbench(page);
+    await createTask(page, '身份过期');
+    await createRecord(page, '资产分类', { 分类名: '过期时未推送的分类' });
+    const here = page.url();
+    await expect(page.locator('.collaboration')).toHaveAttribute('data-offline-ready', 'true');
+    // 另一个标签页仍开着工作台
+    const open = await secondTab(page);
+    await enterWorkbench(open);
+    await page.context().setOffline(true);
+    await expireIdentity(page);
+    const tab = await page.context().newPage();
+    await tab.goto(here);
+    // 全站登录门禁不认过期的本机身份：不显示工作台内容，登录入口保留、停用并写明离线时无法登录
+    await expect(tab).toHaveURL(/\/login\?redirect=/);
+    const signIn = tab.getByRole('button', { name: t('登录'), exact: true });
+    await expect(signIn).toBeDisabled();
+    await expect(tab.getByText(t('离线时无法登录，联网后再试'), { exact: true })).toBeVisible();
+    await expect(tab.locator('body')).not.toContainText('过期时未推送的分类');
+    await expect(editor(tab)).toHaveCount(0);
+    await expect(syncGroup(tab)).toHaveCount(0);
+    // 恢复联网：入口不刷新即可用；登录并在线确认仍是成员后回到该地址，未推送的修改仍在
+    await page.context().setOffline(false);
+    await expect(signIn).toBeEnabled();
+    await expect(tab.getByText(t('离线时无法登录，联网后再试'), { exact: true })).toHaveCount(0);
+    await submitLogin(tab, await freshOtp(page.request, account));
+    await expect(tab).toHaveURL(here, firstOpenOnNewDevice);
+    await expectList(tab, '资产分类', 'name', ['过期时未推送的分类']);
+    await expect(syncGroup(tab).getByTestId('sync-pushable-count')).toHaveText('1');
   }
 );
 
@@ -129,9 +175,13 @@ test(
     await page.getByTestId('account-local-data').dispatchEvent('click');
     await expect(page.getByText(t('先在编辑界面里保存或取消未保存的输入'), { exact: true }).first()).toBeVisible();
     expect(page.url()).toBe(here);
+    // 焦点回到那个表单
+    await expect(openForm(page).locator(':focus')).toHaveCount(1);
     await page.goBack();
     await expect(page).toHaveURL(here);
     await expect(page.getByTestId('local-data-banner')).toHaveCount(0);
+    await expect(page.getByText(t('先在编辑界面里保存或取消未保存的输入'), { exact: true }).first()).toBeVisible();
+    await expect(openForm(page).locator(':focus')).toHaveCount(1);
     // 取消对话框：输入作废，之后离开成功
     await page.getByRole('button', { name: t('取消'), exact: true }).click();
     await expect(unsavedInput(page)).toHaveCount(0);
@@ -176,10 +226,15 @@ test(
     await page.goto('/local/entities/assets/AssetCategory');
     // 新账号第一次打开本机数据：本机库按身份建好之前列表不出现（整轮负载下会超过默认的 5 秒）
     await expect(page.getByRole('button', { name: t('+ 新增'), exact: true })).toBeVisible({ timeout: 15_000 });
-    // 在线时打开过一次新增对话框：Angular 的详情对话框是按需加载的代码块，离线外壳只缓存在线时取到过的资源
+    // 在线时打开过一次新增对话框并存下一条记录：Angular 的详情对话框是按需加载的代码块，离线外壳只缓存在线时取到过的资源
     await page.getByRole('button', { name: t('+ 新增'), exact: true }).click();
-    await expect(page.getByRole('group', { name: t('分类名') })).toBeVisible();
-    await page.getByRole('button', { name: t('取消'), exact: true }).click();
+    await page
+      .getByRole('group', { name: t('分类名') })
+      .getByRole('textbox')
+      .fill('在线时存的分类');
+    await page.getByRole('button', { name: t('保存'), exact: true }).click();
+    await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toHaveCount(0);
+    await expect.poll(() => localCategoryNames(page)).toEqual(['在线时存的分类']);
     // 等离线外壳缓存好外壳文档与这一页的分包（本机数据的库连上之后才准备）
     await offlineShellCached(page);
     await page.context().setOffline(true);
@@ -188,6 +243,8 @@ test(
       await expect(page.getByTestId('local-data-banner')).toBeVisible();
       await expect(page.getByTestId('workbench-sync-group')).toHaveCount(0);
     }
+    // 记录与离线前相同
+    await expect.poll(() => localCategoryNames(page)).toEqual(['在线时存的分类']);
     await page.getByRole('button', { name: t('+ 新增'), exact: true }).click();
     await page
       .getByRole('group', { name: t('分类名') })
@@ -197,17 +254,8 @@ test(
     await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toHaveCount(0);
     await page.reload();
     await expect
-      .poll(() =>
-        page
-          .getByTestId('entity-shell')
-          .locator('canvas')
-          .first()
-          .evaluate(canvas => {
-            const table = (canvas as HTMLCanvasElement & { __vtable__?: { records?: { name?: string }[] } }).__vtable__;
-            return table?.records?.map(record => record.name);
-          })
-      )
-      .toContain('离线新增的分类');
+      .poll(() => localCategoryNames(page))
+      .toEqual(expect.arrayContaining(['在线时存的分类', '离线新增的分类']));
     await expect(page.goto('/login')).rejects.toThrow(/ERR_INTERNET_DISCONNECTED/);
     await page.context().setOffline(false);
   }
