@@ -138,14 +138,26 @@ function readData(path) {
     Number.isInteger(version) && version > 0 && Number.isFinite(seededAt) && seededAt > 0,
     'Disk seed is incomplete.'
   );
-  const files = db.prepare('select id, name, content_id from "desktop$desktop_file" order by id').all();
-  const markers = db
-    .prepare(
-      `select m.opfs_path from "desktop$desktop_file" f
-    join "storage$storage_file_meta" m on m.id=f.content_id where f.name=?`
-    )
-    .all(markerName);
-  assert.equal(files.filter(row => row.name === markerName).length, 1, 'Expected a unique saved probe document.');
+  const files = db.prepare('select id, name, type, parentId, content_id from "desktop$desktop_file" order by id').all();
+  const named = files.filter(row => row.name === markerName);
+  assert.equal(named.length, 1, 'Expected a unique saved probe document.');
+  const file = named[0];
+  const byId = new Map(files.map(row => [row.id, row]));
+  const documents = byId.get(file.parentId);
+  const home = byId.get(documents?.parentId);
+  const users = byId.get(home?.parentId);
+  assert(
+    file.type === 'file' &&
+      documents?.type === 'folder' &&
+      documents.name === 'Documents' &&
+      home?.type === 'folder' &&
+      home.name === 'stevejobs' &&
+      users?.type === 'folder' &&
+      users.name === 'Users' &&
+      users.parentId === null,
+    'Expected the saved probe in the seeded Documents folder.'
+  );
+  const markers = db.prepare('select opfs_path from "storage$storage_file_meta" where id=?').all(file.content_id);
   assert.equal(markers.length, 1, 'Expected a unique saved probe body.');
   return { check, diskSeed: { version, seededAt }, files, marker: markers[0].opfs_path };
 }

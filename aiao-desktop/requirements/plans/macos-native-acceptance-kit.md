@@ -22,7 +22,7 @@ pnpm nx run aiao-desktop-tauri:macos-offline-kit -- \
 2. 登录后从桌面菜单栏的「聚焦」打开内置「文本编辑」（搜 `TextEdit`；不是 Finder 中 macOS 自带的 `TextEdit.app`）。用 `⌘S` 将 `Native-Offline-Probe.txt` 保存到 `Documents`，正文精确为 `Aiao Desktop native offline persistence probe.`。记录一次明确需要联网的入口在断网时的真实提示。保持断网，用 `⌘Q` 正常退出；工具自动取第一份 SQLite 快照。
 3. 仍断网，执行 `./offline-acceptance.mjs reopen`，在应用中读回标记正文后用 `⌘Q` 正常退出。工具再次记录启动前后网络状态、应用退出码和工作区快照；两库快检、唯一标记正文和文件记录/文件体摘要都必须通过，且两份快照必须一致。保留 `candidate.json` 和两套取证文件，再恢复原网络。不记录真实工作区或网络地址。
 
-已更新本机暂存套件内的取证脚本：原生登记库的工作区元数据和保留重装表都必须为空。活动代际、待恢复、待抹除或保留标记不会被误计为干净首启；包指纹未变，测试 HOME 仍为空。[真实登记库正反例与只读复核](../evidence/2026-12-05/macos-offline-registry-check.json)
+已更新本机暂存套件内的取证脚本：原生登记库的工作区元数据和保留重装表都必须为空。活动代际、待恢复、待抹除或保留标记不会被误计为干净首启；包指纹未变，测试 HOME 仍为空。[真实登记库正反例与只读复核](../evidence/2026-12-05/macos-offline-registry-check.json)。取证脚本还会核对标记文稿确实位于种子工作区的 Documents，并在快照中比较文件类型和父目录。[文稿目录正反例](../evidence/2026-12-06/macos-offline-documents-location.json)
 
 ### 交付与失败重试
 
