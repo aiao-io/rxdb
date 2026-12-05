@@ -8,7 +8,9 @@
 
 `6ecd2ebc3` 的 `main-RPPY4NCI.js` 通过 Web 单测 **3070/3070**（行覆盖率 **95.78%**）、macOS Rust 单测 **21/21**、初始工作区及 Chromium **11/11** 组零重试冒烟。严格 Brotli 冷启动两轮各 30 次，P95 **2830 / 2784 ms**（门槛 **3000 ms**）；计算器热打开 P95 **58 / 56 ms**。两个回环来源共六次入口摘要核验、工作区隔离、同机桌面接入线上 Aiao Code 的九项检查和四项固定基线字节门禁都通过。637 个文件的 dry-run 未创建项目、未上传。本节不计作生产双域、整机断网、Windows 实机或全量门禁通过。[同一入口摘要、退出码与计时样本](evidence/2026-12-06/web-maps-streamline-preflight.json)
 
-## 2026-12-06 同摘要的真实 WebGPU 和编辑器回环
+同一 `main-RPPY4NCI.js` 在桌面 Chrome 用真实 WebGPU 通过 **8/8** 阶段：四模型下载真实响应体并生成可见回复、Qwen3 另验思考和最终回复、禁用模型网络后从缓存重开 SmolLM2 135M，以及缓存缺失负例。未验证原生 WebView 或整机断网。[同摘要 WebGPU 回执](evidence/2026-12-06/local-chat-webgpu-maps-streamline.json)
+
+## 2026-12-06 上一地图摘要的真实 WebGPU 和编辑器回环
 
 桌面 Chrome 实际使用 WebGPU 运行四个本地聊天模型。四个模型都下载了真实响应体并生成可见回复；Qwen3 单列验证思考和最终回复；禁止模型网络后刷新，SmolLM2 135M 从既有缓存再次生成，没有下载。缓存缺失的阻断负例另列，不当成生成成功。[真实 GPU 报告](evidence/2026-12-06/local-chat-webgpu-maps-opfs.json)
 
