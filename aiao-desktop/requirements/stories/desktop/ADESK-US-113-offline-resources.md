@@ -68,6 +68,8 @@ capabilities: []
 
 - **2026-12-05 地图接入 CARTO Basemaps key。** 地图窗口提供申请链接和当前标签页的 key 设置。`maps-workflow` 检查键盘配置、收到 `200` 鉴权提示图时显示错误、替换后成功加载、刷新保留及移除。`offline-resources` 验证网络失败后重试。
 
+- **2026-12-06 地图默认直接使用应用的 CARTO Basemaps key。** `maps-workflow` 检查打开地图即发送带默认 key 的瓦片请求、鉴权提示图处理、自定义 key 刷新保留及恢复默认 key。
+
 ## 实现文件
 
 - `aiao-desktop/apps/web/src/app/services/weather-store.ts`

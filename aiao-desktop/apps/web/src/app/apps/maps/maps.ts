@@ -155,9 +155,8 @@ export class MapsApp {
   protected readonly suggestions = computed(() => this.localMatches(this.query()));
   protected readonly offline = signal(false);
   protected readonly loadingTiles = signal(false);
-  protected readonly hasMapKey = computed(() => this.mapsKey.value().length > 0);
-  protected readonly editingMapKey = signal(false);
-  protected readonly mapKeyEditorOpen = computed(() => !this.hasMapKey() || this.editingMapKey());
+  protected readonly hasCustomMapKey = this.mapsKey.custom;
+  protected readonly mapKeyEditorOpen = signal(false);
   protected readonly tileAccess = signal<'unchecked' | 'checking' | 'ready' | 'failed'>('unchecked');
   protected readonly placeName = placeName;
   protected readonly samePlace = samePlace;
@@ -371,7 +370,7 @@ export class MapsApp {
   }
 
   protected openMapKeyEditor(input: HTMLInputElement): void {
-    this.editingMapKey.set(true);
+    this.mapKeyEditorOpen.set(true);
     requestAnimationFrame(() => input.focus());
   }
 
@@ -386,14 +385,13 @@ export class MapsApp {
 
   protected closeMapKeyEditor(input: HTMLInputElement, opener: HTMLButtonElement): void {
     input.value = '';
-    this.editingMapKey.set(false);
+    this.mapKeyEditorOpen.set(false);
     opener.focus();
   }
 
-  protected clearMapKey(input: HTMLInputElement): void {
-    input.value = '';
+  protected resetMapKey(input: HTMLInputElement, opener: HTMLButtonElement): void {
     this.mapsKey.set('');
-    input.focus();
+    this.closeMapKeyEditor(input, opener);
   }
 
   protected retryTiles(): void {
@@ -476,7 +474,7 @@ export class MapsApp {
     this.tileAccess.set('unchecked');
     this.fails = 0;
     this.offline.set(false);
-    this.loadingTiles.set(this.hasMapKey());
+    this.loadingTiles.set(true);
     this.tiles.forEach(tile => tile.img.remove());
     this.tiles.clear();
     this.layout();
@@ -513,7 +511,6 @@ export class MapsApp {
       `translate3d(${-Math.round(left)}px,${-Math.round(top)}px,0)`
     );
     const apiKey = this.mapsKey.value();
-    if (!apiKey) return;
     if (this.tileAccess() === 'unchecked') void this.checkTileAccess(apiKey);
     if (this.tileAccess() !== 'ready') return;
     this.fill(range, apiKey);

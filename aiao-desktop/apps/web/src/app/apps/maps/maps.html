@@ -270,14 +270,14 @@
       </div>
       <div class="card-actions">
         <button class="btn" tabindex="0" type="submit">{{ i18n.t('apps.maps.applyKey') }}</button>
-        @if (hasMapKey()) {
-          <button class="btn" (click)="clearMapKey(mapKeyInput)" tabindex="0" type="button">
-            {{ i18n.t('apps.maps.clearKey') }}
-          </button>
-          <button class="btn" (click)="closeMapKeyEditor(mapKeyInput, mapKeyToggle)" tabindex="0" type="button">
-            {{ i18n.t('apps.maps.cancelKey') }}
+        @if (hasCustomMapKey()) {
+          <button class="btn" (click)="resetMapKey(mapKeyInput, mapKeyToggle)" tabindex="0" type="button">
+            {{ i18n.t('apps.maps.useDefaultKey') }}
           </button>
         }
+        <button class="btn" (click)="closeMapKeyEditor(mapKeyInput, mapKeyToggle)" tabindex="0" type="button">
+          {{ i18n.t('apps.maps.cancelKey') }}
+        </button>
         <a
           class="btn"
           href="https://www.carto.com/basemaps/apikey/"

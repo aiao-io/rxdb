@@ -12,13 +12,13 @@ Aiao Desktop 使用 `ADESK-US-*` / `ADESK-EPIC-*` 编号，在本目录独立统
 
 US-213 的阶段 A 驱动原型位于 `gateway/`，归产品根 Nx 目标验收；产品根的私有 manifest 声明 Node 专用依赖。它与浏览器运行时独立，不变更既有 web、e2e 的依赖方向。
 
-## D-03：只有前端，不带任何密钥
+## D-03：只有前端，敏感密钥不进产物
 
-浏览器版的前端产物里不能出现任何密钥。地图的 CARTO Basemaps key 由用户在窗口内设置，使用当前标签页的会话存储。`aiao-desktop:audit-secrets` 扫描 web 的构建产物，命中密钥形状即失败，只报文件与类型，不回显取值。以后要接入需要密钥的服务，先立故事加服务端应用，密钥只放服务端。
+Maps 的默认 CARTO Basemaps key 随网页产物一起发布，用于浏览器直接请求底图。服务端密钥与发布凭据等敏感密钥不能进入前端产物。`aiao-desktop:audit-secrets` 扫描 web 的构建产物，命中敏感密钥形状时只报文件与类型，并使门禁失败。以后接入需要服务端密钥的服务，先立故事加服务端应用，密钥只放服务端。
 
 ## D-04：外网内容可缺失
 
-Photos 的内置样片由桌面以同源 WebP 按需提供。Photos 的在线搜索结果和从维基共享资源添加的照片、地图瓦片与地名搜索、天气、Safari 的原站网页、网站图标、视频嵌入与维基百科内容、网页字体，都来自外网。CARTO 底图使用用户在地图窗口输入的 Basemaps key。该设置保存在当前标签页的会话存储，浏览器直接向 CARTO 请求瓦片。它们加载失败时应用照常打开，页面不出现错误；冒烟拦截全部外网请求来守住这一点，只放过**外部来源**的资源加载失败的控制台信息：来源按消息的 `location` 或文字里的地址判定，桌面自己来源的加载失败（图标、字体、wasm、chunk 的 404）照常算页面错误；测试主动让某个同源资源失败时要先登记它的地址。Firefox 与 WebKit 里少数完全无法归属来源的消息（应用自己捕获后打印的 `NetworkError…`、`Load failed`）在 D-19 之下只是可选诊断，保留忽略；Chromium 里这类文字一律算错误。外网内容本身的显示效果不在当前验收范围内。
+Photos 的内置样片由桌面以同源 WebP 按需提供。Photos 的在线搜索结果和从维基共享资源添加的照片、地图瓦片与地名搜索、天气、Safari 的原站网页、网站图标、视频嵌入与维基百科内容、网页字体，都来自外网。Maps 打开时，浏览器直接向 CARTO 请求瓦片。默认使用随应用发布的 Basemaps key，用户可以在当前标签页设置自己的 key，也可以恢复默认值。它们加载失败时应用照常打开，页面不出现错误；冒烟拦截全部外网请求来守住这一点，只放过**外部来源**的资源加载失败的控制台信息：来源按消息的 `location` 或文字里的地址判定，桌面自己来源的加载失败（图标、字体、wasm、chunk 的 404）照常算页面错误；测试主动让某个同源资源失败时要先登记它的地址。Firefox 与 WebKit 里少数完全无法归属来源的消息（应用自己捕获后打印的 `NetworkError…`、`Load failed`）在 D-19 之下只是可选诊断，保留忽略；Chromium 里这类文字一律算错误。外网内容本身的显示效果不在当前验收范围内。
 
 这些请求会让第三方看到用户的 IP；Safari 直接向目标网站请求网页，地名搜索会把搜索词发给对应的第三方。每个外网主机的用途、会发送的数据和触发方式（打开应用就请求，还是用户操作后才请求）登记在代码里的清单 [external-content.ts](../apps/web/src/app/shared/external-content.ts)，主机以它为准，这里不再另列一份。「桌面帮助」中的「外部内容」页由它渲染，web 单测会对账源码里出现的每个外网主机，新增主机必须先登记（[ADESK-US-007](stories/platform/ADESK-US-007-external-content-disclosure.md)）。清单里还登记了集成应用 Aiao Code 的线上页面（[D-10](#d-10应用分三类登记在同一张表里)），它加载失败时由自己的窗口显示原因与重试。
 
@@ -34,7 +34,7 @@ Photos 的内置样片由桌面以同源 WebP 按需提供。Photos 的在线搜
 
 本地开发统一用 `pnpm nx dev aiao-desktop` 启动，做法参考 aiao-media 的开发入口（2026-11-12 用户要求）。端口固定：Web 开发服务器 4410、正式构建预览 4411、开发导航 4412，统一登记在 `scripts/dev/services.mjs`，与仓库里多数 Angular 应用的 4200、Web Desktop 与 aiao-media 的 4300 段、aiao-model-design 的 4400 段错开。端口被占用时直接失败，不自动换号，因为导航页上的链接依赖固定地址。
 
-产品没有服务端，开发导航由产品根的本地 Node 服务提供：只监听 `127.0.0.1`，只接受指向本机的 Host，不进入 web 的构建产物，页面里也不放任何密钥（[D-03](#d-03只有前端不带任何密钥)）。正式构建预览不随代码热更新，不随 `nx dev` 启动，需要时单独运行。
+产品没有服务端，开发导航由产品根的本地 Node 服务提供：只监听 `127.0.0.1`，只接受指向本机的 Host，不进入 web 的构建产物，页面里也不放任何密钥（[D-03](#d-03只有前端敏感密钥不进产物)）。正式构建预览不随代码热更新，不随 `nx dev` 启动，需要时单独运行。
 
 ## D-07：系统数据存在本地 SQLite
 
@@ -135,7 +135,7 @@ Aiao Code 为接入补了 `Cross-Origin-Resource-Policy: cross-origin`，带 COE
 
 用户于 2026-11-13 要求把 Aiao Desktop 发布到 Cloudflare，并建立一键发布命令（[ADESK-US-003](stories/platform/ADESK-US-003-cloudflare-pages-deploy.md)）。这是产品第一次对外托管，边界随之改变：
 
-- 托管：Cloudflare Pages 项目 `aiao-desktop`（经典 Pages，与 `aiao-vscode` 同一做法），生产分支 `main`，生产地址 `https://aiao-desktop.pages.dev`。产物是纯静态文件，没有 Functions，不带任何密钥（[D-03](#d-03只有前端不带任何密钥)）；发布凭据只在发布者本机（wrangler 的 OAuth 登录），不进仓库、不进构建产物，也不进 CI。
+- 托管：Cloudflare Pages 项目 `aiao-desktop`（经典 Pages，与 `aiao-vscode` 同一做法），生产分支 `main`，生产地址 `https://aiao-desktop.pages.dev`。产物是纯静态文件，没有 Functions，不带敏感密钥（[D-03](#d-03只有前端敏感密钥不进产物)）；发布凭据只在发布者本机（wrangler 的 OAuth 登录），不进仓库、不进构建产物，也不进 CI。
 - 随构建发布的两个托管配置放在 `apps/web/public/`：`_headers` 对全站返回 COOP 与 COEP（[D-05](#d-05终端依赖跨源隔离)），以及 `X-Frame-Options: SAMEORIGIN`——任何其他站点都不能把整个桌面嵌进 iframe（否则「抹掉磁盘」「登录 GitHub」这类敏感操作可被点击劫持），同源嵌入的几猫3A大作不受影响。整站的 `Content-Security-Policy` 这次没有做：Pages 会把同名响应头拼起来，oauth 返回页自带的 CSP 会变成两条策略的拼接值，线上对账按响应头逐字比对也会失败；`saltline.html` 是内联脚本的单文件游戏、Vivari 需要 wasm，整站 `script-src` 的改动面与回归风险另行评估。`_redirects` 把 `/saltline.html` 200 改写成原样返回——Pages 默认把 `.html` 308 到无扩展名地址，而浏览器会长期缓存这条 308，游戏的 iframe 又直接加载 `saltline.html`（[D-15](#d-15随桌面发布的单文件游戏在同源-iframe-里运行)）。
 - 一键命令是 `pnpm nx run aiao-desktop:deploy`：Nx 先完成正式构建与密钥扫描，`scripts/deploy/deploy.mjs` 再检查产物、首次发布时新建项目、上传，最后把线上文件与本地产物逐个对账。`--dry-run` 只检查不发布，`--preview` 发布到 Preview 分支而不动生产。
 
