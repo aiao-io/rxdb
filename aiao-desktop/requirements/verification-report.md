@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-05 Web 手势合并后的发布预检
+
+用 `main-QRB4QM4E.js` 同一摘要通过 632 个文件的发布 dry-run、376 个文本文件的密钥扫描和 55/63 需求门禁；未创建项目、未上传。两个本机来源共 6 次入口核对及各自文件、备忘录和外观的隔离均通过；本地桌面嵌入真实线上 Aiao Code，9 项通过且无页面或控制台错误。**未验生产桌面双域，也没有发布。** [完整产物指纹与预检摘要](evidence/2026-12-05/web-release-remote-wheel-preflight.json)
+
 ## 2026-12-05 合入远端 Web 手势改动
 
 合入远端 `9f366f4e8` 并解决 `main.ts` 的冲突：保留 Finder 并行预热，只在浏览器启用手势限制。补齐现行冒烟清单的三项手势与 Stocks 行情声明，夹具自检 103 项通过。干净工作区最初没有 Orbit 输出，Web 构建未发现 Orbit 项目边；显式登记后，Web 构建自行调度 Orbit 并通过。新产物 `main-QRB4QM4E.js` 通过 lint、类型检查、四项固定字节门禁，Chromium 外壳和 Stocks 首轮 2/2。旧冷启动与原生证据仅适用各自摘要，不移作新版证据。[合并、失败与复验](evidence/2026-12-05/responsive-remote-wheel-integration.json)
