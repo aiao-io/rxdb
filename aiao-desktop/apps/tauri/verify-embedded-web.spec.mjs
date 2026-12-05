@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { brotliCompressSync } from 'node:zlib';
+import { verifyEmbeddedWeb } from './verify-embedded-web.mjs';
+
+const entry = 'main-WEB123.js';
+const stylesheet = 'styles-ABC123.css';
+const javascript = Buffer.from('globalThis.desktop = "current release";');
+const css = Buffer.from('html { color: black; }');
+const webIndex = `<link rel="stylesheet" href="${stylesheet}"><script src="${entry}" type="module"></script>`;
+const nativeIndex = `<!DOCTYPE html><style nonce="__TAURI_STYLE_NONCE__"></style>${webIndex}`;
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+
+function fixture(t, { index = nativeIndex, script = javascript, styles = css, compress = true } = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'adesk-embedded-web-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const web = join(root, 'browser');
+  const build = join(root, 'build');
+  const assets = join(build, 'aiao-desktop-fixture/out/tauri-codegen-assets');
+  mkdirSync(web);
+  mkdirSync(assets, { recursive: true });
+  writeFileSync(join(web, entry), javascript);
+  writeFileSync(join(web, stylesheet), css);
+  writeFileSync(join(web, 'index.html'), webIndex);
+  const pack = value => (compress ? brotliCompressSync(value) : Buffer.from(value));
+  const packed = [
+    ['index.html', index],
+    ['entry.js', script],
+    ['asset.css', styles]
+  ].map(([name, value]) => {
+    const bytes = pack(value);
+    writeFileSync(join(assets, name), bytes);
+    return bytes;
+  });
+  writeFileSync(join(assets, 'not-brotli.js'), 'unrelated cargo asset');
+  const binary = join(root, 'aiao-desktop');
+  writeFileSync(binary, Buffer.concat([Buffer.from('native fixture\0'), ...packed]));
+  return { root, web, build, binary, packed };
+}
+
+test('从原生二进制验证经过改写的入口 HTML、与网页源相同的 JS 和 CSS', t => {
+  for (const compress of [true, false]) {
+    const { web, build, binary, packed } = fixture(t, { compress });
+    const report = verifyEmbeddedWeb(web, build, [binary]);
+    assert.deepEqual(report.source, {
+      indexSha256: hash(webIndex),
+      entry,
+      entrySha256: hash(javascript),
+      stylesheet,
+      stylesheetSha256: hash(css)
+    });
+    assert.equal(report.executables[0].filename, 'aiao-desktop');
+    const linked = report.executables[0].assets;
+    assert.equal(linked.index.decodedSha256, hash(nativeIndex));
+    assert.equal(linked.entry.decodedSha256, hash(javascript));
+    assert.equal(linked.stylesheet.decodedSha256, hash(css));
+    assert.equal(linked.entry.packedSha256, hash(packed[1]));
+    assert.equal(linked.entry.encoding, compress ? 'br' : 'identity');
+  }
+});
+
+test('拒绝同名旧内容、把入口写在注释里的 HTML、以及缺少样式引用的 HTML', t => {
+  for (const [options, error] of [
+    [{ script: Buffer.from('stale script') }, /main-WEB123\.js/],
+    [{ styles: Buffer.from('stale styles') }, /styles-ABC123\.css/],
+    [{ index: `<!-- ${webIndex} -->` }, /index\.html/],
+    [{ index: `<script src="${entry}" type="module"></script>` }, /index\.html/]
+  ]) {
+    const { web, build, binary } = fixture(t, options);
+    assert.throws(() => verifyEmbeddedWeb(web, build, [binary]), error);
+  }
+});
+
+test('Cargo 目录里有正确的产物也不能替代每个可执行文件中的证据', t => {
+  const { root, web, build, binary, packed } = fixture(t);
+  const stale = join(root, 'aiao-desktop.exe');
+  writeFileSync(stale, Buffer.concat([packed[0], packed[2]]));
+  assert.throws(() => verifyEmbeddedWeb(web, build, [binary, stale]), /aiao-desktop\.exe: main-WEB123\.js/);
+});
+
+test('拒绝没有可执行文件或没有唯一入口的输入', t => {
+  const { web, build, binary } = fixture(t);
+  assert.throws(() => verifyEmbeddedWeb(web, build, []), /executable/);
+  writeFileSync(join(web, 'index.html'), `${webIndex}${webIndex}`);
+  assert.throws(() => verifyEmbeddedWeb(web, build, [binary]), /Web index/);
+});

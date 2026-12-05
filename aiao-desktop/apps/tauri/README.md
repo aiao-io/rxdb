@@ -21,6 +21,19 @@ macOS 上安装 `cargo-xwin`、LLVM、NSIS 和 Rust 的 `x86_64-pc-windows-msvc`
 
 在 Windows 运行安装或卸载时，安装器检查旧版可执行文件的占用情况。请在 Aiao Desktop 保存并退出，再运行安装器。系统检查失败也会停止安装或卸载，静默执行返回安装失败状态。脚本编译记录和实机验收状态见 [US-012](../../requirements/stories/platform/ADESK-US-012-tauri-update-and-uninstall.md)。
 
+## 核对包内 Web 入口
+
+保留本次打包使用的正式 `browser` 产物，以及对应 Cargo profile 下的 `build/` 目录。验证 macOS 包中的可执行文件：
+
+```bash
+pnpm nx run aiao-desktop-tauri:verify-embedded-web -- \
+  dist/aiao-desktop/apps/web/browser \
+  aiao-desktop/apps/tauri/src-tauri/target/debug/build \
+  'aiao-desktop/apps/tauri/src-tauri/target/debug/bundle/macos/Aiao Desktop Workspace Test.app/Contents/MacOS/aiao-desktop'
+```
+
+核对 Windows 交叉构建时，把 Cargo 目录改为 `target/x86_64-pc-windows-msvc/debug/build/`，传入从每个 NSIS 安装包提取的 `aiao-desktop.exe`，而不是安装器本身。可一次传入两个版本的应用可执行文件。任务确认原生改写的 `index.html` 指向预期的入口和样式，再确认 JS 和 CSS 的解压字节与 Web 产物完全相同，且三个资源的打包字节实际存在于每个可执行文件。任何一个文件不符时退出非零。它不重建产物，也不代替系统签名、WebView 启动和实机验收；不检查其余按需资源。
+
 ## macOS 整机离线验收
 
 在仓库根目录运行 `pnpm nx run aiao-desktop-tauri:macos-offline-kit -- <隔离候选.app>`。它校验并复制候选，准备独立空 HOME。按 [macOS 整机离线清单](../../requirements/plans/macos-native-acceptance-kit.md) 在本机断网、启动、存稿、重开和取证。不要在远程会话中断网。
