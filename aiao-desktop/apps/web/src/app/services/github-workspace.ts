@@ -110,7 +110,12 @@ export class GithubWorkspace {
   private readonly i18nRuntime = inject(I18N);
   private readonly files = inject(FileSystem);
   private worker?: GithubGitBackend;
-  private overlayTree?: { projectId: string; head: string; files: WeakRef<readonly GitFile[]> };
+  private overlayTree?: {
+    projectId: string;
+    head: string;
+    files: WeakRef<readonly GitFile[]>;
+    digests: Map<string, string | null>;
+  };
   private get git() {
     return (this.worker ??= new GithubGitBackend());
   }
@@ -250,15 +255,7 @@ export class GithubWorkspace {
   }
 
   inspect(id: string) {
-    return this.use(id, 'read', async () => {
-      const [snapshot, status, branches, history] = await Promise.all([
-        this.git.snapshot(id),
-        this.git.status(id),
-        this.git.branches(id),
-        this.git.history(id)
-      ]);
-      return { snapshot, status, branches, history };
-    });
+    return this.use(id, 'read', () => this.git.inspect(id));
   }
 
   open(id: string) {
@@ -382,10 +379,7 @@ export class GithubWorkspace {
       )
         return null;
       if (!status.head || status.branch !== identity.branch) return null;
-      const cached = this.overlayTree;
-      const previous = cached?.projectId === id && cached.head === status.head ? cached.files.deref() : undefined;
-      const files = previous ?? (await this.git.committed(id)).files;
-      if (!previous) this.overlayTree = { projectId: id, head: status.head, files: new WeakRef(files) };
+      const { files } = await this.committedTree(id, status.head);
       const base = branchBaseOf(record, status.branch);
       const upstream = base?.localHead === status.head ? base.head : null;
       const tracked = new Set(files.map(file => file.path));
@@ -551,25 +545,67 @@ export class GithubWorkspace {
     return wire(result);
   }
 
+  private async committedTree(id: string, head: string) {
+    const cached = this.overlayTree;
+    const match = cached?.projectId === id && cached.head === head ? cached : undefined;
+    const files = match?.files.deref() ?? (await this.git.committed(id)).files;
+    const digests = match?.digests ?? new Map<string, string | null>();
+    if (match?.files.deref() !== files) this.overlayTree = { projectId: id, head, files: new WeakRef(files), digests };
+    return { files, digests };
+  }
+
+  private readHead(id: string, paths: readonly string[]) {
+    return this.lock(id, async () => {
+      const { head, origin, branch, revision } = await this.git.checkoutRevision(id);
+      const address = origin && parseGithubRemote(origin);
+      if (!head || !address) return null;
+      const { files, digests } = await this.committedTree(id, head);
+      const bytesByPath = new Map(files.map(file => [file.path, file.bytes]));
+      const blobs = await Promise.all(
+        [...new Set(paths)].map(async path => {
+          if (digests.has(path)) return { path, sha256: digests.get(path) ?? null };
+          const bytes = bytesByPath.get(path);
+          const sha256 = bytes ? await hashBytes(bytes) : null;
+          if (bytes) digests.set(path, sha256);
+          return { path, sha256 };
+        })
+      );
+      return {
+        origin: `https://github.com/${address.owner.toLowerCase()}/${address.repo.toLowerCase()}`,
+        branch,
+        head,
+        revision,
+        blobs
+      };
+    });
+  }
+
   private async matchLocalHead(id: string, head: string, remoteFiles: readonly GitFile[]): Promise<string | null> {
     return sameFiles((await this.git.committed(id)).files, remoteFiles) ? head : null;
   }
 
   private async mergePull(id: string, base: GithubRepositoryRecord, current: GitSnapshot, remote: GithubRemoteOpen) {
     const merged = await this.connection.remote.pull(base, current.files, true, remote);
-    const { changed, removed } = worktreeDelta(current.files, merged.files);
-    const paths = [...removed, ...changed.map(file => file.path)];
+    const delta = worktreeDelta(current.files, merged.files);
+    const matchesRemote = sameFiles(merged.files, remote.files);
     return this.withWorktree(id, 'write', async () => {
       const status = await this.git.status(id);
-      const snapshot = await this.git.save(id, changed, current.revision, removed);
-      if (status.entries.length) return { snapshot, localHead: base.localHead };
+      const dirty = status.entries.length > 0;
+      const canAdopt =
+        !!base.localHead &&
+        status.head === base.localHead &&
+        matchesRemote &&
+        status.entries.every(({ index }) => index === ' ' || index === '?');
+      const snapshot = await this.git.save(id, delta.changed, current.revision, delta.removed);
+      if (dirty && !canAdopt) return { snapshot, localHead: base.localHead };
+      const committedDelta = dirty ? worktreeDelta((await this.git.committed(id)).files, merged.files) : delta;
+      const paths = [...committedDelta.removed, ...committedDelta.changed.map(file => file.path)];
       let head = status.head;
       if (paths.length) {
         await this.git.stage(id, paths);
         head = await this.git.commit(id, `Pull ${remote.record.name}@${base.branch}`);
       }
-      const localHead = sameFiles(merged.files, remote.files) ? head : (base.localHead ?? null);
-      return { snapshot, localHead };
+      return { snapshot, localHead: matchesRemote ? head : (base.localHead ?? null) };
     });
   }
 
@@ -682,6 +718,8 @@ export class GithubWorkspace {
         return this.unstage(id, request.paths);
       case 'readDiff':
         return this.readDiff(id, request.path, request.kind);
+      case 'readHead':
+        return this.readHead(id, request.paths);
       case 'discardWorking':
         return this.discardWorking(id, request.path);
       case 'commit':

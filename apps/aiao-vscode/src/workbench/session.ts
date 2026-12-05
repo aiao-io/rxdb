@@ -50,6 +50,15 @@ export interface WorkbenchCommit {
   readonly message: string;
 }
 
+/** 当前检出的已提交文件字节摘要；显式 null 表示路径不在提交树中。 */
+export interface WorkbenchHeadProof {
+  readonly origin: string;
+  readonly branch: string;
+  readonly head: string;
+  readonly revision: string;
+  readonly blobs: Readonly<Record<string, string | null>>;
+}
+
 /** Git Worker 对工作台暴露的文件与版本管理入口。 */
 export interface WorkbenchBackend {
   open(projectId: string): Promise<WorkbenchSnapshot>;
@@ -65,6 +74,8 @@ export interface WorkbenchBackend {
   /** 移动文件或整个文件夹前缀（单次事务）。 */
   move(projectId: string, from: string, to: string): Promise<void>;
   status(projectId: string): Promise<WorkbenchStatus>;
+  /** 桌面绑定仓库可只读核对指定的已提交路径。 */
+  readHead?(projectId: string, paths: readonly string[]): Promise<WorkbenchHeadProof | null>;
   stage(projectId: string, paths: readonly string[]): Promise<void>;
   unstage(projectId: string, paths: readonly string[]): Promise<void>;
   readDiff(projectId: string, path: string, kind: 'working' | 'staged'): Promise<WorkbenchDiff>;
@@ -109,6 +120,7 @@ export type WorkbenchExternalFilesOptions =
       readonly mode: 'adjudicate';
       readonly projectId: string;
       readonly sourceId: string;
+      readonly branch?: string;
       readonly signal?: AbortSignal;
     };
 
@@ -171,6 +183,13 @@ const equalFile = (left: string | Uint8Array | undefined, right: string | Uint8A
 };
 const fileAt = (files: WorkbenchFiles, path: string): WorkbenchFiles[string] | undefined =>
   Object.hasOwn(files, path) ? files[path] : undefined;
+async function remoteDigest(content: WorkbenchRemoteFile): Promise<string | null> {
+  if (content === null) return null;
+  const bytes = typeof content === 'string' ? fileEncoder.encode(content) : new Uint8Array(content);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
 const equalFiles = (left: WorkbenchFiles, right: WorkbenchFiles): boolean =>
   Object.keys(left).length === Object.keys(right).length &&
   Object.keys(left).every(path => equalFile(left[path], fileAt(right, path)));
@@ -236,6 +255,46 @@ export class WorkbenchSession {
     });
     this.#remoteWrites = new Map(entries);
     this.#remoteSourceId = writes.sourceId;
+  }
+
+  /** 只清理已进入匹配仓库及分支 HEAD 的回显归属，不写文件或丢弃草稿。 */
+  async reconcileRemoteWrites(
+    projectId: string,
+    source: { readonly sourceId: string; readonly origin: string; readonly branch: string },
+    signal?: AbortSignal
+  ): Promise<boolean> {
+    const generation = this.#generation;
+    const revision = this.#state.revision;
+    const active = () =>
+      !signal?.aborted &&
+      this.#current(generation) &&
+      this.#opening === null &&
+      !this.#savePending &&
+      this.#state.projectId === projectId &&
+      this.#state.revision === revision &&
+      this.#remoteSourceId === source.sourceId;
+    if (!active() || !this.backend.readHead || !this.#remoteWrites.size) return false;
+    const paths = [...this.#remoteWrites.keys()].sort();
+    const proof = await this.backend.readHead(projectId, paths);
+    if (!active() || !proof?.head || proof.origin !== source.origin || proof.branch !== source.branch) return false;
+    const matching = await Promise.all(
+      paths.map(async path => {
+        const value = this.#remoteWrites.get(path);
+        const matched =
+          value !== undefined && Object.hasOwn(proof.blobs, path) && proof.blobs[path] === (await remoteDigest(value));
+        return matched ? path : null;
+      })
+    );
+    if (!active() || !matching.some(path => path !== null)) return false;
+    const snapshot = proof.revision === revision ? null : await this.backend.open(projectId);
+    if (!active() || (snapshot && (snapshot.projectId !== projectId || snapshot.revision !== proof.revision)))
+      return false;
+    for (const path of matching) if (path !== null) this.#remoteWrites.delete(path);
+    if (snapshot) {
+      this.#runId++;
+      this.#mergeSavedSnapshot(snapshot, []);
+    } else this.#update({});
+    return true;
   }
 
   /** 获取独立于源码文件的未保存文本快照。 */
@@ -579,7 +638,7 @@ export class WorkbenchSession {
     projectId: string,
     generation: number,
     remote: ReadonlyMap<string, WorkbenchRemoteFile>,
-    { sourceId, signal }: Extract<WorkbenchExternalFilesOptions, { mode: 'adjudicate' }>
+    { sourceId, branch, signal }: Extract<WorkbenchExternalFilesOptions, { mode: 'adjudicate' }>
   ): Promise<void> {
     if (signal?.aborted || !this.#current(generation)) return;
     if (!sourceId.trim()) throw new Error('远程工作树配对身份不能为空');
@@ -590,7 +649,7 @@ export class WorkbenchSession {
     }
     if (!remote.size) return;
     const status = await this.backend.status(projectId);
-    if (signal?.aborted || !this.#current(generation)) return;
+    if (signal?.aborted || !this.#current(generation) || (branch && status.branch !== branch)) return;
     const localChanges = new Set(
       status.entries.flatMap(({ path, originalPath }) => (originalPath ? [path, originalPath] : [path]))
     );

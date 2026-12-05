@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
 import { overlayCapture } from './overlay-capture.mjs';
+import { overlayFeed } from './overlay-feed.mjs';
+import { worktreeGit } from './overlay-repository.mjs';
 
 const run = promisify(execFile);
 async function fixture(t) {
@@ -64,6 +66,31 @@ test('快照基于 HEAD 和工作树字节收敛，每个路径保留一个版�
   await git('commit', '-m', 'done');
   assert.deepEqual((await capture.snapshot()).rows, []);
   assert.equal(await capture.content(edited.path, current[0].version), null);
+});
+
+test('轮询读取 Git 状态时远端恰好提交，不发布混合快照，重新读取后使用新 HEAD', async t => {
+  const { git, root, write } = await fixture(t);
+  const initialHead = await git('rev-parse', 'HEAD');
+  await write('edit.txt', 'about to commit');
+  const readGit = worktreeGit(root);
+  let statusReads = 0;
+  const capture = overlayCapture(root, async (...args) => {
+    const status = await readGit(...args);
+    if (++statusReads === 2) await git('commit', '-am', 'commit during overlay scan');
+    return status;
+  });
+  const channel = overlayFeed(capture.snapshot);
+  const first = await channel.pull({ origin: 'https://github.com/example/fixture', branch: 'main' });
+  assert.equal(first.identity.baseCommit, initialHead);
+  assert.deepEqual(first.rows.map(row => row.path), ['edit.txt']);
+  assert.equal(channel.ack(first.cursor), true);
+  const next = await channel.pull(first.identity, first.cursor);
+  const submitted = await git('rev-parse', 'HEAD');
+  assert.notEqual(submitted, initialHead);
+  assert.equal(next.identity.baseCommit, submitted);
+  assert.deepEqual(next.rows, []);
+  assert.deepEqual(next.removed, ['edit.txt']);
+  assert.equal(statusReads, 3);
 });
 
 test('忽略文件、敏感路径、越界链接与链接下的原有文件均不提供载荷', async t => {

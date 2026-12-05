@@ -3,14 +3,17 @@ import { OVERLAY_CHUNK_BYTES, OVERLAY_MAX_BYTES } from './overlay-limits.mjs';
 /** 宿主页轮询增量游标的间隔；与桌面编码窗口的 overlay 刷新同档。 */
 export const OVERLAY_HOST_POLL_MS = 250;
 
+const staleVersion = Symbol('stale_version');
+
 /**
  * 网关宿主页侧的 overlay 端口协议：为工作台（父文档）提供快照、增量与按版本字节读取。
  * 连接只接受一次性宿主票据；票据换取的会话随租约撤销一起失效。
  */
-export function serveOverlayHostPort({ port, parentOrigin, connect, now = Date.now }) {
+export function serveOverlayHostPort({ port, parentOrigin, connect }) {
   let closed = false;
   let auth;
   let wire;
+  let queued = Promise.resolve();
   const watchers = new Map();
   const fault = message => {
     if (!closed && port.onmessage) port.postMessage({ type: 'fault', message });
@@ -35,10 +38,10 @@ export function serveOverlayHostPort({ port, parentOrigin, connect, now = Date.n
   async function pull(cursor) {
     const frame = await wire.request({ kind: 'overlay_pull', repository: auth.repository, ...(cursor && { cursor }) });
     if (frame.kind !== 'overlay_changes') throw new Error('Overlay unavailable');
-    const { identity, rows, removed, cursor: next, full } = frame;
+    const { identity, rows, cursor: next } = frame;
     if (!identity || identity.origin !== auth.repository.origin || identity.branch !== auth.repository.branch)
       throw new Error('Repository changed');
-    return { rows, removed, cursor: next, full };
+    return { rows, cursor: next };
   }
 
   async function readBytes(path, version, size) {
@@ -47,6 +50,7 @@ export function serveOverlayHostPort({ port, parentOrigin, connect, now = Date.n
     do {
       const length = Math.min(OVERLAY_CHUNK_BYTES, size - offset);
       const frame = await wire.request({ kind: 'overlay_read', path, version, offset, length });
+      if (frame?.kind === 'overlay_error' && frame.error === 'stale_version') throw staleVersion;
       if (
         frame.kind !== 'overlay_content' ||
         frame.path !== path ||
@@ -73,8 +77,9 @@ export function serveOverlayHostPort({ port, parentOrigin, connect, now = Date.n
     return joined;
   }
 
-  async function assemble(rows, removed) {
+  async function assemble(rows) {
     const files = {};
+    // 批次退出回显的路径不是删文件指令；只有实测删除行能进入 removedPaths。
     const removedPaths = [];
     const rejected = [];
     for (const row of rows) {
@@ -82,27 +87,61 @@ export function serveOverlayHostPort({ port, parentOrigin, connect, now = Date.n
       else if (row.size > OVERLAY_MAX_BYTES) rejected.push({ path: row.path, reason: 'too_large' });
       else files[row.path] = new Uint8Array(await readBytes(row.path, row.version, row.size));
     }
-    for (const path of removed) removedPaths.push(path);
     return { files, removedPaths: [...new Set(removedPaths)], rejected };
   }
 
+  async function readBatch(cursor) {
+    const changes = await pull(cursor);
+    const batch = await assemble(changes.rows);
+    const ack = await wire.request({ kind: 'overlay_ack', cursor: changes.cursor });
+    if (ack.kind !== 'overlay_ack' || ack.accepted !== true) throw new Error('Overlay cursor rejected');
+    return { cursor: changes.cursor, ...batch };
+  }
+
+  async function captureBatch(cursor) {
+    try {
+      return await readBatch(cursor);
+    } catch (error) {
+      if (error !== staleVersion) throw error;
+      return readBatch(cursor);
+    }
+  }
+
+  function enqueue(task) {
+    const result = queued.then(task);
+    queued = result.then(
+      () => undefined,
+      () => undefined
+    );
+    return result;
+  }
+
+  function unwatch(id) {
+    const timer = watchers.get(id);
+    if (!timer) return;
+    clearInterval(timer);
+    watchers.delete(id);
+  }
+
+  const hasChanges = batch =>
+    Object.keys(batch.files).length > 0 || batch.removedPaths.length > 0 || batch.rejected.length > 0;
+
   function watch(id, cursor) {
+    unwatch(id);
     let pending = false;
+    const active = () => !closed && watchers.get(id) === timer;
     const timer = setInterval(() => {
-      if (closed || pending || wire === undefined) return;
+      if (!active() || pending) return;
       pending = true;
-      void Promise.resolve()
-        .then(() => pull(cursor))
-        .then(async changes => {
-          if (closed) return null;
-          if (!changes.rows.length && !changes.removed.length) return null;
-          cursor = changes.cursor;
-          return { cursor: changes.cursor, ...(await assemble(changes.rows, changes.removed)) };
-        })
+      void enqueue(() => (active() ? captureBatch(cursor) : undefined))
         .then(batch => {
-          if (batch && !closed) port.postMessage({ type: 'change', id, batch });
+          if (!active() || !batch) return;
+          cursor = batch.cursor;
+          if (hasChanges(batch)) port.postMessage({ type: 'change', id, batch });
         })
-        .catch(() => fault('Overlay connection lost'))
+        .catch(error => {
+          if (active() && error !== staleVersion) fault('Overlay connection lost');
+        })
         .finally(() => {
           pending = false;
         });
@@ -137,13 +176,10 @@ export function serveOverlayHostPort({ port, parentOrigin, connect, now = Date.n
       case 'call': {
         if (!Number.isSafeInteger(data.id) || !['snapshot', 'pull'].includes(data.method))
           return fail(data.id, 'Invalid call');
-        const deliver = changes => ({ cursor: changes.cursor, ...changes.assembled });
-        void Promise.resolve()
-          .then(() => (data.method === 'snapshot' ? pull(undefined) : pull(data.cursor)))
-          .then(async changes =>
-            deliver({ cursor: changes.cursor, assembled: await assemble(changes.rows, changes.removed) })
-          )
-          .then(batch => reply({ type: 'result', id: data.id, batch }, Object.values(batch.files)))
+        void enqueue(() => (closed ? undefined : captureBatch(data.method === 'snapshot' ? undefined : data.cursor)))
+          .then(batch => {
+            if (batch) reply({ type: 'result', id: data.id, batch }, Object.values(batch.files));
+          })
           .catch(() => fail(data.id, 'Overlay unavailable'));
         return;
       }
@@ -151,14 +187,9 @@ export function serveOverlayHostPort({ port, parentOrigin, connect, now = Date.n
         if (!Number.isSafeInteger(data.id) || typeof data.cursor !== 'string') return fail(data.id, 'Invalid watch');
         watch(data.id, data.cursor);
         return;
-      case 'unwatch': {
-        const timer = watchers.get(data.id);
-        if (timer) {
-          clearInterval(timer);
-          watchers.delete(data.id);
-        }
+      case 'unwatch':
+        unwatch(data.id);
         return;
-      }
       case 'teardown':
         fault('teardown');
         return;

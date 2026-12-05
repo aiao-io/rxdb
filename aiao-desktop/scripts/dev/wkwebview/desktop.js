@@ -25,13 +25,21 @@
 
   async function verify() {
     const disk = await navigator.storage.getDirectory();
-    const names = [];
-    for await (const name of disk.keys()) names.push(name);
+    const stored = localStorage.getItem('aiao-desktop:data-location');
+    const active = stored === null ? null : JSON.parse(stored).active;
+    if (active !== null && !/^[a-f0-9]{12}$/u.test(active)) throw new Error('Invalid active desktop generation');
+    const suffix = active === null ? '' : `-${active}`;
+    const entries = new Map();
+    for await (const [name, handle] of disk.entries()) entries.set(name, handle.kind);
+    const sqlite = [...entries].find(
+      ([name, kind]) => kind === 'file' && name.startsWith(`aiao-desktop${suffix}@`) && name.endsWith('.sqlite')
+    );
     report({
       ok: true,
       folder,
-      sqlite: names.find(name => /^aiao-desktop@.*\.sqlite$/u.test(name)) ?? null,
-      filesDirectory: names.includes('aiao-desktop-files'),
+      sqlite: sqlite?.[0] ?? null,
+      storageEntries: [...entries.keys()].sort(),
+      filesDirectory: entries.get(`aiao-desktop-files${suffix}`) === 'directory',
       language: document.documentElement.lang
     });
   }

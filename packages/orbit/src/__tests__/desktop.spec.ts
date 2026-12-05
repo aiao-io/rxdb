@@ -1615,7 +1615,8 @@ describe('Git 工作区（workspace.call）：分片传输、时限与取消', (
     { projectId: 'p1', operation: 'open' },
     status,
     { projectId: 'p1', operation: 'history' },
-    { projectId: 'p1', operation: 'readDiff', path: 'a.txt', kind: 'working' }
+    { projectId: 'p1', operation: 'readDiff', path: 'a.txt', kind: 'working' },
+    { projectId: 'p1', operation: 'readHead', paths: ['a.txt', 'src/b.bin'] }
   ];
   const writes: DesktopWorkspaceRequest[] = [
     { projectId: 'p1', operation: 'save', expectedRevision: 1, files: [] },
@@ -1717,6 +1718,9 @@ describe('Git 工作区（workspace.call）：分片传输、时限与取消', (
     const bad = [
       { projectId: 'p1', operation: 'format' },
       { projectId: 'p1', operation: 'status', extra: 1 },
+      { projectId: 'p1', operation: 'readHead', paths: ['.git/config'] },
+      { projectId: 'p1', operation: 'readHead', paths: ['../elsewhere'] },
+      { projectId: 'p1', operation: 'readHead' },
       { operation: 'status' },
       null,
       '文本'

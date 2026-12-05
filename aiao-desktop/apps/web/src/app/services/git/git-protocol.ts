@@ -31,6 +31,13 @@ export interface GitCommit {
   readonly authoredAt: number | null;
 }
 
+export interface GitInspection {
+  readonly snapshot: GitSnapshot;
+  readonly status: GitStatus;
+  readonly branches: readonly GitBranch[];
+  readonly history: readonly GitCommit[];
+}
+
 export interface GitHistoryComparison {
   readonly ahead: number;
   readonly behind: number;

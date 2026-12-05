@@ -1,5 +1,233 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-05 Pull 清理复验与局域网恢复夹具
+
+US-214 AC#14 在桌面与 Aiao Code 两份正式产物上通过：等待手动同步的提示可见，仅 Fetch 后保留本地原 HEAD、桌面行和两个注入路径；Pull 后提交树的修改摘要与删除匹配，清理两处回显且无关草稿不变。该 AC 已关闭，独立的 AC#12 双机延迟和阶段 C 依赖不变。[同指纹实测](evidence/2026-12-05/aiao-code-lan-editor-phase-trace.json)
+
+US-213 AC#11/#12 新增[双机在途恢复步骤](plans/lan-acceptance-kit.md#在途编码会话恢复us-213-ac11--12)。B 机模型替身只监听本机；专用提示持续保持流，普通提示正常完成。定向测试先红后绿，五项通过，产品 lint 无警告。只验证夹具，尚未在两机实际中断并恢复会话。[夹具证据](evidence/2026-12-05/lan-recovery-fixture.json)
+
+## 2026-12-05 合并 Git 读取降低编辑器回显延迟
+
+GitHub 工作台的快照、状态、分支和历史合为一次 Worker 读取与一次项目锁，仍先协调卷内改动，不绕过冲突检查、持久化或 HEAD 核对。仅替换这一段 Web 源码的隔离 A/B，两边各取 30 次，P95 **881.68 → 621.25 ms**，仍超 500 ms。随后合入工作树的新 Web 构建 `main-5RXSB3KH.js` 已通过 lint、typecheck、Web 单测 2952 项（行覆盖 95.69%）、生产构建与双产物宿主页 5/5（含 AC#14）。同摘要的 GitHub App Chromium 与固定基线字节门禁通过；真实网关 TLS 回环收齐 30 次，P95 **522.52 ms**，仍未过 500 ms，不能代替异机 LAN。独立 Brotli 冷启动 30 次 P95 **2895 ms**，通过 3000 ms 门禁；产品聚合另验；此前 `main-PXDCIVA2.js` 的冷启动和原生候选证据不得移用。[对照与工作树复验](evidence/2026-12-05/aiao-code-lan-editor-phase-trace.json)
+
+## 2026-12-05 US-413 假通道的增量与切项目重放
+
+Chromium 用真实 OPFS Git 与 CodeMirror，验证 MessagePort 增量更新正文、新增和移除文件，以及重载、切项目和切回时先重放快照再订阅；两项目文件互不串入。冲突保留草稿不给计时样本。30 次编辑器更新 P95 158.07 ms，达到本机假通道 300 ms 门槛。lint/typecheck 通过；不计真实网关局域网档。[浏览器实测](evidence/2026-12-05/aiao-code-fake-overlay-project-switch.json)
+
+## 2026-12-05 US-413 回显协议与独立采样已接入
+
+已认证宿主页组装字节后确认游标，整批拉取、读取和确认串行执行。Aiao Code 为同一目标保存备用新票，不断开原租约；真实工作树 TLS 回环签发从 1 到 2，认证始终 1 次，续票后编辑器能更新，超限文件仍拒收。Aiao Code lint/typecheck/单测 1364 项、网关 lint/单测 98 项和生产构建通过。移植后双产物宿主页 5/5（包括 US-214 AC#14）及工作树恢复 4/4 通过。隔离版与实际工作树均收齐 30 次编辑器正文更新，P95 分别为 882.55 和 899.73 ms，均高于 500 ms；真实双机仍未验收。[产物、取样与复验](evidence/2026-12-05/aiao-code-lan-editor-phase-trace.json)
+
+## 2026-12-05 同摘要独立复测的 Web 冷启动达标
+
+用 `main-PXDCIVA2.js` 的同一入口摘要，等待此前重型浏览器验证及隔离构建退出后，重新取 30 个独立 Brotli 冷启动样本并取 30 个计算器热启动样本。P95 分别为 **2886 ms**（门槛 3000 ms）和 51 ms；初测的 3019 ms 仍保留。再用 `--brotli --enforce-budget` 完整复测，冷/热 P95 为 **2861 / 51 ms**，严格门禁退出 0。三次单轮诊断样本不计入门禁。自定义域生产入口仍需复验，未发布。[三轮取样与构建摘要](evidence/2026-12-05/launch-latency-cursor-dock-recheck.json)
+
+## 2026-12-05 当前工作树产品聚合通过，Web 冷启动初测超线
+
+冻结 Web `main-PXDCIVA2.js` 与 Aiao Code `main-LYAPIIU5.js` 后，`aiao-desktop:verify` 78 个任务聚合退出 0，六项摘要前后一致。Web 单测 2948 项，Chromium 默认 67 组通过（`game` 第三次通过），真实 Docker 浏览器 10/10、工作树恢复 4/4、宿主页 5/5（含 US-214 AC#14）。相同 Web 摘要的独立 Brotli 测量冷启动 P95 3019 ms（30 次，门槛 3000 ms），**没有通过**；本机双域、线上 Aiao Code 嵌入、字节门禁及发布 dry-run 通过，未发布。冷启动命令已加 `--brotli --enforce-budget`，在保存 30 个样本后超线退出非零；边界、无效模式等单测随 E2E lint/test 104/104 通过。[聚合与预检指纹](evidence/2026-12-05/product-verify-cursor-dock.json)
+
+## 2026-12-05 EPIC-005 Windows 双版本候选对齐 macOS 的 Web 构建
+
+两套未签名的 NSIS 候选 `0.1.1`、`0.1.2` 已交叉构建并解包。核对两个 PE 版本、x64 应用、独立标识、`main-PXDCIVA2.js` 和卸载拦截；安装包大小及摘要已落盘。只验证交叉产物，尚未运行 Windows 安装器或 WebView2。[新候选与摘要](evidence/2026-12-05/windows-native-current-candidate-pair.json) · [实机交接](plans/windows-native-acceptance-kit.md)
+
+## 2026-12-05 US-010 / US-011 macOS 最新断网候选与保留故障时重开
+
+用上述 Web 重打的 macOS `0.1.2` 已验包并暂存；Rust 21/21、发行验签 10/10。联网启动被取证工具拒绝，独立 HOME 保持为空。[最新断网候选](evidence/2026-12-05/macos-offline-kit-current-candidate.json)尚未执行整机断网。另一份 `0.1.2` 隔离包完成权限制约、低空间故障保持时重开原工作区的实测：原稿可读，两库与快照一致，修复后重试导入并重开读回备份正文。[故障与重开证据](evidence/2026-12-05/macos-workspace-import-fault-reopen.json)
+
+## 2026-12-05 远程终端首条命令与 Dock 焦点回归
+
+浏览器 WebSocket 记录确认首条命令完整送出，但 Alpine BusyBox 处把光标应答 `CSI 1;5R` 与 Ctrl+方向键前缀混淆，可能吞掉接下来的字符。仅让远程终端在这一坐标的标准光标查询回 `CSI 01;5R`，不改坐标、其他报告或用户输入。真实 xterm 回归和会话单测 8/8；新加的浏览器断言在旧构建上按预期失败。另在真实工作树确认 TextEdit 最后一扇窗关闭时，旧 Dock 焦点请求会抢走已经移到启动台的焦点；修复后在上游隔离树的文稿和 Dock 两组通过（键盘取消固定的相邻图标接管保持）。主候选 `main-PXDCIVA2.js` 的五组定向 Chromium 通过；含真实 Docker 的终端三项连续三轮通过。每轮三十次，按键／输出 xterm 渲染 P95 分别为 33.93/16.65；33.84/17.83；33.17/16.84 ms，均低于 200 ms，含同地址重配与旧容器回收。此后的聚合和 30 次独立冷启动见上节；未发布。[追踪、正反与隔离指纹](evidence/2026-12-05/terminal-cursor-and-dock-focus-regression.json)
+
+## 2026-12-05 overlay 版本竞争修复后的产品聚合重跑
+
+四个前后摘要一致，Chromium 默认 67 组、Web 单测 2,945 项（行覆盖率 95.61%）、工作树恢复 4/4、宿主页 5/5 均通过，包含上轮失败的 US-214 AC#14。全量 `verify` 仍退出 1：真实 Docker 网关浏览器 9/10，终端进程重启用例在重启前收到缺首段的命令，未到达重启断言。定向复跑真实 Docker 终端组 2/3，重启用例通过，另一个真实 PTY 用例复现同样的首段命令丢失。保留前次失败与本次 AC#14 通过两份证据，不将产品聚合标绿或发布。[聚合日志摘要和冻结指纹](evidence/2026-12-05/product-verify-overlay-race.json)
+
+## 2026-12-05 US-214 工作树版本竞争复验
+
+网关采样跨越真实 Git 提交、宿主页在快照后读取已失效版本，分别新增了可重现测试。采样不发布混合 HEAD；宿主页丢弃未交付批次，从旧游标重拉一次，若仍过期则等下一次轮询；真正的读取故障仍提示断开。网关测试 94/94（行覆盖率 94.96%），双正式构建宿主页 5/5，Fetch 保留回显、Pull 后桌面与编辑器清理，无关草稿保留。上轮聚合失败仍保留，等聚合复验，不以定向绿替代。[红绿对照与双指纹](evidence/2026-12-05/overlay-version-race-recheck.json)
+
+## 2026-12-05 overlay 双构建产品聚合复验失败
+
+正式 Web `main-UOEFY5E5.js` 与 Aiao Code `main-LYAPIIU5.js` 的串行 `verify` 退出 1。Web 单测 2,945 项（行覆盖率 95.61%）、Chromium 默认 67 组、独立文件与夹具组、真实 Docker 网关浏览器 10/10 均通过。US-214 AC#14 在远端已提交、本地尚未 Fetch/Pull 时收到 `stale_version`，页面显示无法读取工作树，20 秒内未显示新的远端 HEAD。前一轮宿主页定向通过不能覆盖这次失败，AC#14 恢复待复验。[双指纹与失败记录](evidence/2026-12-05/product-verify-overlay.json)
+
+## 2026-12-05 US-010 macOS 候选完整性与原生启动
+
+旧候选缺少整个 `.app` 的资源签名；打包改用 ad-hoc 签名且不传入 Apple 发行凭据。新版及其复制品均通过系统严格完整性检查；单改图标即被拒绝。打包回归 11/11、原生 21/21、发行验签 10/10，lint 通过。独立空 HOME 联网实测两次均从 `tauri://localhost` 进入 Finder，经原生菜单退出，两份工作区快照一致：184 条文件记录、94 个文件体、两库快检 `ok`。Gatekeeper 仍不信任本候选，未正式签名或公证。[正反取证](evidence/2026-12-05/macos-candidate-adhoc-integrity.json) · [未使用的整机断网测试入口](plans/macos-native-acceptance-kit.md)
+
+## 2026-12-05 US-012 当前原生候选的迁移失败与重试
+
+用 macOS 隔离 `0.1.2` 和一份工作区副本构造 `2026112101` 旧版主目录。试验触发器拒绝写入新 schema 记录时，原生窗口显示迁移失败、源与目标版本、重试提示；原库字节不变，无活动指针或暂存代际残留。解除故障后重开，活动库实际迁移到 `2026120101`、主目录从 `prasenjit` 改为 `stevejobs`，原文稿恢复，原始工作区、旧代际和新代际的 95 个文件体摘要一致。已把同一合成夹具加入 Windows 清单，**尚未在 Windows 上执行**。[实测证据](evidence/2026-12-05/macos-native-legacy-migration-rehearsal.json) · [跨平台夹具](plans/windows-native-acceptance-kit.md)
+
+## 2026-12-05 US-010 整机离线取证步骤的联网对照
+
+使用同一个 `0.1.2` macOS 候选和另一份空 HOME，从包内 TextEdit 存储 `Native-Offline-Probe.txt`，正常退出，重开读回正文，再正常退出。取证脚本获得相同的两份快照：活动库与登记库快检通过，185 条文件记录、95 个文件体及 46 字节标记正文的摘要一致。预留的断网验收 HOME 仍为空，**本轮没有断网**。[证据](evidence/2026-12-05/macos-offline-collector-rehearsal.json)
+
+## 2026-12-05 上游合成树预演（未合入）
+
+独立目录对齐上游与本地改动后，首屏回归查明通知横幅在 idle 时提前加载；移除闲时触发并保留菜单栏的首屏加载，首次通知与懒加载组复验通过。Podcast 重试后不能跳转是 WAV 夹具忽略 `Range`，修正 `206` 后原有播放断言通过。各应用文案移出开机目录后，同一固定基线的四项字节检查通过；Podcast 样式拆分不再超预算。先前十组定向复验留下 Maps 可访问名称和 TextEdit 焦点两项。Maps 现以可见的 Save/Saved 为名称、把动作留作说明，Maps 和语言组通过；Dock 焦点修复后，文稿与 Dock 通过，保留键盘取消固定行为。隔离树固定字节四项通过；这里的上游功能未合入实际分支。[指纹与正反结果](evidence/2026-12-05/isolated-upstream-premerge.json)
+
+## 2026-12-05 US-012 Finder 暂存中断仍保留旧版
+
+将 `0.1.1` 复制到独立暂存目录，写入 8 MiB 后切断只读测试映像，Finder 返回 `-36`。旧版 `0.1.0` 留在原测试安装路径，并可重开原文稿。同一 DMG 核验后在另一暂存目录手动重试，`0.1.1` 也读回同一文稿；两进程正常退出，活动库和登记库快检通过，文件记录及文件体摘要不变。调试包不通过严格签名检查；正式发行物及 Windows 不算通过。[证据](evidence/2026-12-05/macos-finder-staged-copy-retry.json)
+
+## 2026-12-05 US-012 Finder 覆盖中断与工作区恢复
+
+Finder 将替换版写至 8,388,608／140,260,992 字节后，探针切断回环只读 DMG 的范围读取并成功弹出测试映像。原安装路径未保留旧版，也未留下半安装应用。重新从同一 SHA-256 的本地 DMG 手工复制完整 `0.1.1` 后，系统 WKWebView 在 `tauri://localhost` 打开原 TextEdit 文稿，SQLite 中深色设置不变，进程退出码为 0；活动库、登记库、185 条文件记录与 95 个文件体复核一致。没有捕获系统错误框，重装不是第二次 Finder 覆盖。该次验证说明原工作区可恢复，**不满足保留旧版的验收条件**。[实机记录](evidence/2026-12-05/macos-finder-replacement-interrupted.json)
+
+## 2026-12-05 Web overlay 候选的 macOS 原生回归
+
+`main-UOEFY5E5.js` 打包到 macOS arm64 隔离 `0.1.2`，空白测试 HOME 首次启动进入 `tauri://localhost`，访达可用，聚焦能打开计算器并算得 `3`；重开恢复计算器与示例文件，两次均正常退出。184 条文件记录、94 个文件体的摘要一致，活动库和登记库快检通过。另对同一 Web 指纹重跑密钥扫描（322 个文本文件）、原生测试 21/21 和发行验签 10/10；未验整机离线、正式安装和 Windows。[指纹及原始结果](evidence/2026-12-05/macos-current-native-candidate-reopen.json)
+
+## 2026-12-05 US-214 双正式构建的提交清理与克隆边界
+
+Aiao Code 工作区路由补上只对绑定项目转发的 `readHead`，核对已提交内容后才清理回显归属。双正式构建验证：Fetch 不去掉修改和删除的两条回显；手动 Pull 后本地 HEAD 前进、工作树干净，桌面行与编辑器归属均清空，无关 README 草稿仍未保存。真实 Claude SDK 用回环模型夹具克隆时，私有未推送文件未进入本地；其后的未提交编辑可以回显，并在本地提交匹配内容后清理。AC#14、AC#17 已通过本机可重复验收，宿主套件 5/5；不代替异机局域网或正式发布。[指纹与实测结果](evidence/2026-12-05/overlay-commit-cleanup-dual-build.json)
+
+## 2026-12-05 US-214 手动 Pull 后的提交与回显
+
+双正式构建联验发现：Aiao Code 已回显的修改和删除使 GitHub Desktop 的 Pull 显示成功，却未推进本地 HEAD。已补上与上游树完全一致、无已暂存改动且本地仍在共同基线时的提交路径；工作区测试从 19/20 到 20/20。复验确认 Pull 后本地 HEAD 更新、Git 改动列表为空、桌面回显行清理；Aiao Code 还保留两个注入路径，整条 AC 未通过。[修复及未通过断言](evidence/2026-12-05/overlay-pull-editor-head-recheck.json)
+
+## 2026-12-05 US-010 / US-012 发布构建拒绝无效更新公钥
+
+修复前，仅有注释、没有有效公钥正文的配置也能生成发布参数。现在两个平台的发布参数均拒绝正文缺失、截断、编码错误或算法标识不受支持的公钥。macOS 的真实 `tauri-package` 目标用测试地址和截断公钥在打包器启动前退出 1。打包 10/10、发布验签 10/10、原生 21/21、lint 通过。没有使用正式公钥、运行发布或验收 Windows 安装。[正反向结果](evidence/2026-12-05/native-release-invalid-updater-key.json)
+
+## 2026-12-05 US-010 / US-012 发布构建缺失更新配置
+
+修复前，发布构建在更新源与公钥都缺失时，会生成不带更新配置的打包参数。现在 macOS 和 Windows 的发布参数均拒绝缺失配置，候选参数不受影响。回归先失败后通过；打包 9/9、发布验签 10/10、原生 21/21、lint 通过。清空配置后运行真实 `tauri-package` 目标，打包器未启动，命令按预期退出 1。未执行正式签名、公证、发布或 Windows 安装。[原始结果](evidence/2026-12-05/native-release-updater-config-gate.json)
+
+## 2026-12-05 终端渲染回调构建的发布前复验
+
+新构建 `main-NMXMH6AK.js` 的浏览器入口 SHA-256 为 `77af6e1265491868b7c586896b492657ddaca2a821c64a06bcf5993347d38c59`。本机双向隔离 14/14，六次入口响应匹配摘要；同一候选联接线上 Aiao Code 的 9 项检查全过。首屏和连库字节门禁四项全过。独立 Brotli 采样冷启动、计算器热打开各 30 次，P95 分别为 2,846 ms 和 51 ms。未发布，不能沿用旧产物的全量门禁或替代生产浏览器反查。[摘要、逐项结果与完整样本](evidence/2026-12-05/web-release-terminal-render-recheck.json)
+
+## 2026-12-05 US-213 / US-214 / US-215 延迟套件同机回环演练
+
+Chromium 使用 Web 正式构建 `main-NMXMH6AK.js`，经 TLS 回环连接网关、真实隔离 Docker PTY 和模型替身。文本、权限卡、终端键入、终端输出与工作区行各 30 个样本；P95 分别为 4.99、21.25、34.33、21.02、64.83 ms。终端按 xterm 渲染回调取时间；旧产物虽已显示回显，但回调采样为零，正确报错。对照只将终端输出起算点提前 400 ms，P95 变为 419.88 ms，命令退出 1。该证据不替代异机局域网实测或生产发布。[完整样本、校时与退出码](evidence/2026-12-05/lan-latency-loopback-onrender.json)
+
+## 2026-12-05 US-012 Windows 系统卸载器保留数据
+
+第一轮 Windows 候选的 NSIS 模板允许勾选后直接递归删除应用数据目录。新增卸载前置拦截：勾选时停止在删除安装文件、注册表项和工作区之前，并引导到磁盘工具；未勾选仍走正常的程序卸载。包装回归先失败后通过，两版 NSIS 已在 macOS 交叉编译、检查展开指令并解包，未执行 Windows 安装器。[修复证据及候选路径](evidence/2026-12-05/windows-nsis-uninstall-data-guard.json)
+
+## 2026-12-05 Web 发布浏览器门禁与自定义域名改写
+
+用同一候选 `main-2V3BIH5Q.js`，从干净 Chromium 上下文往返两个本机来源，六次入口响应均与候选摘要相同，双向隔离 14/14；同一候选联接真实线上 Aiao Code 9/9，错误集合为空。用未更新的两个生产地址做反证：双域名脚本和 Aiao Code 脚本均在入口不匹配时退出 1，不会把旧部署功能正常当作当前候选通过。只读核对还发现 `desktop.aiao.io` 会按浏览器请求注入 Cloudflare Web Analytics 脚本：带和不带 Chromium 请求特征的 HTML 差异仅为该标签和换行。未改边缘配置、未发布；需处理改写后按本次上传产物重新验收。[发布浏览器验收的正反证据](evidence/2026-12-05/web-release-browser-gate.json)。
+
+## 2026-12-05 US-010 / US-012 发布前验签
+
+发行清单生成前，工具使用与安装版相同的更新公钥验证每个安装包的字节及其签名绑定的版本，并从同一次读取计算 SHA-256。实测 `0.1.1` 隔离 DMG（109,541,347 字节）可生成两份清单，摘要与实际下载一致；改动一字节或把清单版本改为 `0.1.2` 均退出 1、不写清单。此为本地发布前检查，不是正式签名、公证或官方源验收。 修复前四个拒绝用例失败；修复后发行集成 7/7、原生 21/21、打包 7/7，lint 通过。 [发行前验签证据](evidence/2026-12-05/native-release-manifest-verification.json)
+
+## 2026-12-05 US-012 更新包验签拒绝与退出协商
+
+macOS 隔离候选 `0.1.0` 从回环 HTTPS 下载被改动一字节的 `0.1.1` 安装包，原生面板明确拒绝签名，未生成安装包，保留重试入口。用同一版本绑定签名和正确字节重试通过，屏幕 SHA-256 与实际文件一致。打开未存储文稿后，从更新面板请求退出；取消后原进程和草稿保留，磁盘上的文稿和二进制不变。再次请求退出并选择存储后进程正常退出，重开同一旧版读回正文；185 条文件记录和 95 个文件体只有演练文稿一项发生预期变化，两库快检通过。未启动安装器，不代替正式来源、系统覆盖和 Windows 验收。[验签与退出证据](evidence/2026-12-05/macos-update-rejection-and-exit.json)
+
+## 2026-12-05 US-012 保留工作区恢复失败与重试
+
+临时安装包重装后，故意让隔离登记库拒绝清除待恢复标记。原生界面报错并保留恢复入口；撤销故障后无需重启，再点一次即可登录并打开原文稿。再次正常启动时不再提示恢复。失败、重试和重开前后，186 条文件记录与 96 个文件体摘要一致，两库 SQLite 快检通过，浅色设置不变。新增宿主回归覆盖失败不改工作区指针和同一连接重试，原生测试 21/21。这只验证本机隔离候选，不替代系统安装器或 Windows 验收。[AC#7 原始证据](evidence/2026-12-05/macos-retained-workspace-retry.json)
+
+## 2026-12-05 US-013 首屏与开机连库字节门禁
+
+`aiao-desktop-e2e:compare-initial` v3 对比 `f1c8f85eb` 留存产物和 `main-2V3BIH5Q.js` 候选，initial 原始／gzip 减少 86,297／20,525 B，boot 原始／gzip 减少 265／75 B，四项均通过。分别在同一基线的独立副本只扩大入口 CSS 和中文文案 chunk，两个负例均只触发预期口径且退出码均为 1。这是显式的产物字节门禁，不代替启动耗时测量或默认 CI。[命令、基线、变体与摘要](evidence/2026-12-05/first-load-byte-gate.json)
+
+## 2026-12-05 当前发布候选启动耗时
+
+同一正式候选 `main-2V3BIH5Q.js` 在产品门禁完成后独立测量。Brotli、30 ms 模拟网络延迟、10 Mbit/s；各 30 次冷启动和计算器热打开，P95 分别为 **2,889 ms** 和 **50 ms**，冷启动低于 **3,000 ms** 门槛。Nx 报告目标成功；外层 shell 记录退出码时出错，原始样本与 Nx 输出完整留存。[60 次采样、产物指纹和口径](evidence/2026-12-05/launch-latency-current-candidate.json)
+
+## 2026-12-05 当前候选产品门禁通过
+
+正式 Web 产物 `main-2V3BIH5Q.js` 的串行产品 `verify` 退出码为 0，78 个任务（Nx 汇总 55 个缓存命中），用时 27 分 41 秒。Chromium 默认冒烟 67/67，独立 Aiao Code 文件组和夹具组通过；Web 单测 2,940 项、行覆盖率 95.60%。上次失败的 US-214 AC#6 在整轮重跑通过（宿主页网关 3/3）。两项显式启用的真实 Docker 用例未计入；实际 Docker 本机另有[证据](evidence/2026-12-05/gateway-local.json)。这不是生产、异机 LAN 或 Windows 验收。[当前候选门禁与产物摘要](evidence/2026-12-05/product-verify-current.json)
+
+## 2026-12-05 当前候选产品门禁与冲突定向复跑
+
+首次串行 `verify` 退出码为 1，唯一失败项是 US-214 AC#6：工作台文件已显示未保存，但冲突按钮未出现。Web 2940 项单测与 67 组 Chromium 默认冒烟通过。原测试单独复跑 3/3；补强测试后连续三轮各 3/3：写入远端前确认编辑器精确正文和未保存标签，裁决后检查远端原文件不变，失败时输出桌面 Git OID、编辑器正文和问题面板。未更改产品行为或等待时限，未复现首次失败，根因仍未确定。定向通过不替代产品门禁重跑。[失败与定向复跑记录](evidence/2026-12-05/gateway-overlay-conflict-retest.json)
+
+## 2026-12-05 当前 Web 候选发布预检
+
+从已构建的 `main-2V3BIH5Q.js` 正式产物运行 `deploy --dry-run`，477 个文件、所需托管响应头及终端运行时资源检查通过。记录全产物文件清单摘要和入口、Service Worker 等关键文件摘要，待批准时可核对同一候选。没有调用发布上传、新建项目或变更线上地址。[候选指纹与预检结果](evidence/2026-12-05/web-release-current-preflight.json)
+
+## 2026-12-05 产品全量门禁（磁盘工具目录拆分前）
+
+前一候选的串行产品 `verify` 退出码为 0：78 个任务，其中 51 个本地缓存命中；67 组 Chromium 默认冒烟、独立 Aiao Code 文件组和夹具组均通过。Web 单测 2938/2938，行覆盖率 95.60%。网关浏览器套件跳过 2 项需显式启用的真实 Docker 用例，另有[本机运行记录](evidence/2026-12-05/gateway-local.json)。这轮早于磁盘工具目录拆分和隔离候选版本选项，不能作为最终工作树全量通过的证据。[前一候选的门禁摘要](evidence/2026-12-05/product-verify-pre-catalog-split.json)
+
+## 2026-12-05 US-010 Finder 新装中断与重试
+
+Finder 向空目录实际写入 8 MiB 后断开只读只供本机的原始 DMG。Finder 报错 `-36`，确认后目录无残留；用同一映像在原目录重试，完整包通过校验，首次进入桌面后正常退出，两库 SQLite 快检通过。覆盖已有版本时的中断仍未验收。[原始证据](evidence/2026-12-05/macos-finder-fresh-copy-interrupted.json)
+
+## 2026-12-05 US-010 macOS Finder 新装候选
+
+只读 `0.1.1` DMG 经 Finder 复制到空目录，新工作区首次进入桌面并正常退出。观察到候选执行文件在写入后发起推出，但强制推出完成时包已完整，三个包文件摘要一致；不计为复制中断通过。[复制与启动证据](evidence/2026-12-05/macos-finder-clean-install.json)
+
+## 2026-12-05 US-010 macOS 首次启动与本地运行时边界
+
+当前隔离安装候选从空白测试 HOME 启动，Finder 与计算器可用。缺少共享内存时本地 Shell 给出 Chrome 网页版入口；没有已登记的远程目标时不显示已连接。应用正常退出，活动库和登记库 SQLite 快检通过。设备保持联网，本轮不计为整机离线。[实测与权限配置](evidence/2026-12-05/macos-native-host-boundary.json)
+
+## 2026-12-05 US-011 macOS 候选系统导出与浏览器回读
+
+当前隔离安装候选使用系统 Save 面板导出到工作区外，另一次取消只报告取消。独立核对清单、数据库归档与 96 个文件体；源工作区业务数据快照未变。新 Chromium 配置显式导入并识别安装版来源；退出重开后仍读回同一文稿字节及浅色设置。[完整证据](evidence/2026-12-05/macos-native-backup-export-return.json)
+
+## 2026-12-05 US-011 macOS 浏览器与安装版双向隔离
+
+同一台 Mac 上，Chromium 和隔离 Tauri 候选各自写入不同的文稿和外观设置；两端关闭并重开后各自读回，未出现另一端的文稿。原生 SQLite 库和登记库快检通过，物理文件体摘要与界面读回一致。这不替代 Windows 实机和签名发行包验收。[AC#4 原始结果](evidence/2026-12-05/macos-browser-workspace-isolation.json)
+
+## 2026-12-05 US-011 macOS 原生坏备份拒绝
+
+隔离候选用系统 Open 面板拒绝截断、非法路径、超限、不兼容版本四类备份，均未展示恢复确认。有效对照可到达确认页并取消。重开后 TextEdit 读回同一原稿，工作区登记、SQLite 检查、业务记录和文件体摘要未变。只覆盖 macOS 候选，Windows 仍需实测。[结果与提示原文](evidence/2026-12-05/macos-invalid-backup-native-panel.json)
+
+## 2026-12-05 磁盘工具文案与固定首屏基线
+
+用留存的 `f1c8f85eb` 正式产物做 v3 对照，旧候选的开机链多 126 B（gzip 32 B），仅中文目录发生变化。磁盘工具备份恢复的专用提示改随应用按需加载后，开机链少 265 B（gzip 75 B），initial 与 boot 四项均通过且未调阈值。中英文案、zh-Hans 与重试定向用例 15/15；Web 与 E2E lint、Web 类型检查、Chromium 的备份、语言、原生 CSP、PWA 四组检查均通过（无重试）。该轮没有测启动耗时。[同基线正反结果](evidence/2026-12-05/boot-catalog-boundary.json)
+
+## 2026-12-05 US-012 macOS 暂存复制中断与重试
+
+从只读 DMG 暂存隔离候选 `0.1.1`，在可执行文件实际写入但尚未完成时终止复制。`0.1.0` 仍能启动并读回文稿；清理残件后校验完整包、手动换入新版，新版也能启动并读回同一原稿。工作区 SQLite 快检通过，文件行与文件体摘要一致。Finder 原地覆盖开始后中断仍待验收。[实机证据](evidence/2026-12-05/macos-staged-replacement-interrupted.json)
+
+## 2026-12-05 US-010 / US-012 Windows x64 候选包
+
+无签名 NSIS `0.1.0` 和 `0.1.1` 交叉构建成功。解包验证了 x64 内嵌程序、PE 版本、相同的隔离应用标识及当前生产模式网页入口。打包单测 9/9、lint 通过。没有在 Windows 安装或运行。[候选指纹](evidence/2026-12-05/windows-x64-nsis-upgrade-pair.json) · [Windows 实机清单](plans/windows-native-acceptance-kit.md)
+
+## 2026-12-05 US-009 PWA 暖缓存与离线首次打开
+
+正式构建在普通 Chromium 标签页不下载计算器脚本。仅注入 `appinstalled`，真实 Worker 缓存桌面组 342 项；没有测试代码手工请求计算器或图标。发现默认壁纸在 Worker 接管前下载、断网重启产生资源错误；修复后只补缓存当前页已经加载过的壁纸。断网后首次加载计算器脚本由 Worker 提供，`1 + 2 = 3`，用户数据与版本切换正常。`pwa`、`lazy-loading`、`offline-resources` 三组 54 项均通过；禁用安装事件监听和强制提前下载的两份反证产物均失败。未做系统安装或生产发布。[正反证据与产物清单](evidence/2026-12-05/pwa-install-cache.json)
+
+另在带界面的 Chrome for Testing 隔离配置中实际登记并打开 PWA，独立窗口将桌面组从 57 项暖到 342 项。停止本地源站并重启 Chromium 后，再打开同一个已安装 PWA，走正常登录页，首次打开计算器得到 `3`，脚本由 Worker 提供；文件夹、备忘录和深色外观仍在。安装前及卸载后均拒绝启动。这只验证浏览器内安装和独立窗口，不创建 macOS 应用快捷方式，也不以 DevTools 安装代替浏览器原生安装确认框。[独立窗口与重开证据](evidence/2026-12-05/pwa-standalone-reopen.json)
+
+## 2026-12-05 SQLite worker 开机字节归因
+
+构建模块表和六次 Chromium 空库冷启动交叉确认：约 391 KiB 大块属于备份恢复，常规 SQLite OPFS 启动只取另一条 worker 链与同步 WASM。修正 `compare-initial` 的 boot 统计范围，未改变产物下载或 PWA 缓存策略。恢复块单独变大不命中门禁，SQLite VFS loader 变大同时命中 raw 与 gzip。E2E 单测 99/99、lint 与五组定向冒烟通过。[原始数据](evidence/2026-12-05/sqlite-worker-attribution.json)
+
+## 2026-12-05 US-012 macOS 回环 HTTPS 更新演练
+
+隔离版 `0.1.0` 从回环 HTTPS 发现 `0.1.1`，通过系统 Save 面板下载并验证版本绑定签名，界面、发布清单和落盘 DMG 的 SHA-256 一致。从更新面板正常退出后，用下载的 DMG 替换临时安装，新版读回旧文稿并报告已是最新。185 条文件记录和 95 个文件体摘要一致。未使用正式源或正式签名包。[演练记录](evidence/2026-12-05/macos-update-rehearsal.json)
+
+## 2026-12-05 Web 首屏与 Terminal 样式预算
+
+Finder 实现独立拆包、随开机并行预热，保留启动后自动打开；Terminal 的 xterm 样式随窗口请求。静态闭包减少 86,384 B，构建未再报告首屏或组件样式预算告警。旧产物在两条新增断言上失败；新产物九组定向 Chromium 冒烟通过（含小组件、PWA、原生 CSP 与终端）。冷启动 P95 2,946 ms，热打开 P95 51 ms。未发布。[对照、断言及逐样本记录](evidence/2026-12-05/first-load-budget.json)
+
+## 2026-12-05 US-011 macOS 导入中断、清理与重试
+
+隔离候选经系统 Open 面板导入浏览器备份，在待恢复记录、暂存库和文件体已写入且活动指针未切换时收到 `SIGKILL`。重开自动清理暂存，原 184 条文件记录与 94 个文件体摘要不变。同一份备份重试后，正常退出再登录，TextEdit 读回文稿，75 字节及 SHA-256 一致。新旧工作区数据库与登记库 `quick_check` 均为 `ok`。[实机证据](evidence/2026-12-05/macos-workspace-import-interrupted.json)
+
+## 2026-12-05 US-011 macOS 导入写权限拒绝与重试
+
+隔离候选确认导入前撤销测试文件体目录的写权限。旧包只显示英文系统错误；修复后提示检查安装版工作区权限，原数据与活动指针不变。还原权限后在原进程重试成功，正常退出并重开读回导入文稿，原库和文件体仍保留。Web 定向测试 18/18，打包与清单测试 8/8。[旧包与新版对照](evidence/2026-12-05/macos-workspace-import-permission.json)
+
+## 2026-12-05 US-011 macOS 实际低空间导入与原地重试
+
+macOS arm64 隔离候选从系统面板选包。临时卷仅剩 512,000 字节时，导入明确报空间不足，原工作区与暂存目录不变。释放空间后在同一进程重试成功，退出重开后仍能在 TextEdit 读取导入文稿。旧库文件记录和文件体保留，SQLite 检查通过。[实机步骤与快照](evidence/2026-12-05/macos-workspace-import-retry.json)
+
+## 2026-12-05 US-010 / US-011 / US-012 macOS 工作区原地重试
+
+旧隔离候选恢复目录权限后实际按「重新载入」，仍回到权限错误页。宿主改为只缓存成功打开的工作区，保留原独占锁。新候选在权限恢复和占用者退出两种情况下均可在原进程重新载入并打开 Finder，前后 184 条文件记录及 94 个文件体摘要一致，两个 SQLite 库的 `quick_check` 均为 `ok`。Rust 新用例先失败再通过，整个原生测试目标 20/20。[实际操作与数据摘要](evidence/2026-12-05/macos-workspace-reload.json)
+
+## 2026-12-05 US-011 / US-012 macOS 数据权限与进程独占
+
+隔离候选的测试工作区权限被撤销后，应用显示阻断提示和恢复建议，不显示抹除入口。恢复权限后另起进程可启动；同一目录的第二实例被拒绝，首进程未退出。再次重开后，文件记录和文件体摘要一致，活动库与登记库的 SQLite `quick_check` 均为 `ok`。[原生窗口与磁盘证据](evidence/2026-12-05/macos-workspace-faults.json)。本轮未验发布签名包、安装文件替换或 Windows。Tauri lint、8 项打包与清单测试和 19 项 Rust 测试无缓存复跑通过。
+
+## 2026-12-05 US-213 线上 Web 直连本机
+
+本机 Google Chrome 打开真实 `https://desktop.aiao.io/`，默认权限未修改。网关仅监听 `127.0.0.1`，限制为精确线上来源。验证错码拒绝、一次性配对、WebSocket 通道、经 Agent SDK 的本机模型替身回复、撤销断线与旧码拒绝。无需第二台设备；不替代异机 LAN、真实模型账号或 Aiao Code 回显验收。[线上回环原始记录](evidence/2026-12-05/production-web-loopback.json)
+
+## 2026-12-05 当前分支本机复验
+
+macOS arm64 隔离候选经只读磁盘映像安装，验证宿主禁网首次初始化、首启中断重试和重开完整性；本机网关 Chromium 回归含真实 Docker PTY。原始数据、验证口径及仍缺的设备证据见[本机复验](evidence/2026-12-05/README.md)。
+
 ## 2026-12-03 US-010 安装版首次启动中断重试
 
 在 `b4e24314a` 和工作区改动生成的 macOS arm64 隔离安装包内，首次启动生成文件体后向候选进程发送 `SIGKILL`。中断时已有 26 条文件行，磁盘初始化标记为零。重开后 Finder 显示初始目录，持久化 184 条文件行且无同级重名，完成标记一行。重试前后 SQLite 副本均通过 `PRAGMA quick_check`。[候选命令、步骤与结果](evidence/2026-12-03/native-first-start-interrupted.json)

@@ -5,17 +5,18 @@ import { chromium, expect } from 'playwright/test';
 import { contentTypes, outputRoot } from '../../apps/e2e/src/desktop-server.mjs';
 import { desktopHeaders } from '../../apps/e2e/src/fixtures/artifact-server.mjs';
 import { createHelpers } from '../../apps/e2e/src/harness/helpers.mjs';
-import { clockOffsetBounds, conservativeLatency, sampleGatewayClock } from '../test-support/clock-calibration.mjs';
-import { lanModelServer, p95, pinHash, subscribeEvents } from './lan-support.mjs';
+import { clockOffsetBounds, sampleGatewayClock } from '../test-support/clock-calibration.mjs';
+import { lanModelServer, latencySamples, overBudget, p95, pinHash, subscribeEvents } from './lan-support.mjs';
 
 /**
- * A 机局域网验收采样（US-213 AC#13/14、US-215 AC#6、US-214 AC#11）。
+ * A 机局域网验收采样（US-213 AC#14/16、US-215 AC#7、US-214 AC#12）。
  * 环境变量：
  *   LAN_GATEWAY_URL  B 机网关 https 地址（必填）
  *   LAN_TS_URL       B 机时间戳端点（必填，lan-instrument.mjs 的 /events）
- *   LAN_PAIR_CODE    B 机配对码（可留空，脚本会逐次在 stdin 索取新码）
+ *   LAN_PAIR_CODE    B 机配对码（Nx 运行必填；直接交互运行可从 stdin 输入）
  *   LAN_CERT         B 机证书路径（必填，按 SPKI 钉扎，不做全局信任）
  *   LAN_MODEL_PORT   A 机模型替身端口（默认 4599；B 机以 ANTHROPIC_BASE_URL 指向它）
+ *   LAN_MODEL_BIND   A 机模型替身监听接口（默认 127.0.0.1，跨机填 A 机私网 IP）
  * 桌面在本机以生产来源 https://desktop.aiao.io 顶替（路由拦截 + 生产响应头）：
  * 工作台握手只信任该来源的宿主，且 TLS 网关要求 https 桌面来源。
  * 用法：
@@ -60,6 +61,7 @@ function main() {
   let browser;
   let terminal;
   let events;
+  let model;
   const netFails = [];
   const consoleErrors = [];
   return Promise.resolve()
@@ -67,8 +69,17 @@ function main() {
       const gatewayUrl = env('LAN_GATEWAY_URL');
       const tsUrl = env('LAN_TS_URL');
       const certPath = env('LAN_CERT');
+      let codes = process.env.LAN_PAIR_CODE?.trim() ?? '';
+      if (!codes && !process.stdin.isTTY) throw new Error('Set LAN_PAIR_CODE when running non-interactively');
+      const segments = ['text', 'permission', 'terminal', 'overlay'];
+      if ([...skip].some(segment => !segments.includes(segment)) || segments.every(segment => skip.has(segment)))
+        throw new Error('Select at least one of text, permission, terminal, overlay');
+      const codingEnabled = ['text', 'permission', 'overlay'].some(segment => !skip.has(segment));
       const kinds = ['text-delta', 'file-permission', 'pty-input', 'pty-output', 'overlay-captured'];
       events = subscribeEvents(tsUrl, kinds);
+      await events.ready;
+      if (!skip.has('text') || !skip.has('permission'))
+        model = await lanModelServer(modelPort, process.env.LAN_MODEL_BIND ?? '127.0.0.1');
       /* 桌面以生产来源顶替（见文件头注释）。 */
       const gatewayHash = pinHash(certPath);
       browser = await chromium.launch({
@@ -80,7 +91,11 @@ function main() {
           '--disable-features=LocalNetworkAccessChecks'
         ]
       });
-      const page = await browser.newPage({ locale: 'en-US', serviceWorkers: 'block' });
+      const page = await browser.newPage({
+        locale: 'en-US',
+        serviceWorkers: 'block',
+        viewport: { width: 1440, height: 900 }
+      });
       page.on('requestfailed', request => {
         if (netFails.length < 50) netFails.push(`${request.url()} :: ${request.failure()?.errorText ?? 'unknown'}`);
       });
@@ -97,14 +112,13 @@ function main() {
       await win('finder').waitFor();
 
       /* 配对码只在 B 机终端显示：默认逐次从 stdin 索取，也可一次给全 LAN_PAIR_CODE。 */
-      let codes = process.env.LAN_PAIR_CODE ?? '';
-      terminal = createInterface({ input: process.stdin, output: process.stdout, terminal: false });
       const nextCode = async purpose => {
         const match = /\S+/u.exec(codes);
         if (match) {
           codes = codes.slice(match.index + match[0].length);
           return match[0];
         }
+        terminal ??= createInterface({ input: process.stdin, output: process.stdout, terminal: false });
         process.stdout.write(`B 机回车生成配对码并粘贴（${purpose}）: `);
         for await (const line of terminal) {
           const code = line.trim();
@@ -120,34 +134,36 @@ function main() {
       await pane.getByLabel('Target name').fill('LAN node');
       await pane.getByLabel('Operating system').fill('Linux');
       await pane.getByLabel('Gateway address').fill(gatewayUrl);
-      if (!skip.has('text') || !skip.has('permission') || !skip.has('overlay'))
-        await pane.getByRole('checkbox', { name: 'Coding', exact: true }).check();
+      if (codingEnabled) await pane.getByRole('checkbox', { name: 'Coding', exact: true }).check();
       if (!skip.has('overlay')) await pane.locator('input[value="overlay"]').check();
       if (!skip.has('terminal')) await pane.getByRole('checkbox', { name: 'Terminal', exact: true }).check();
       await pane.getByLabel('I authorize this target and the selected capabilities').check();
       await pane.getByRole('button', { name: 'Register target' }).click();
       const row = pane.locator('[data-target-id]');
       await expect(row).toContainText('Disconnected');
-      await row.getByLabel('Pairing code').fill(await nextCode('目标登记配对'));
-      const exchange = page.waitForResponse(
-        response => response.url() === `${gatewayUrl}/pair` && response.request().method() === 'POST'
-      );
-      await row.getByRole('button', { name: 'Connect', exact: true }).click();
-      await expect(row).toContainText('Connected');
-      const paired = await exchange;
-      const { token } = await paired.json();
-      const bounds = clockOffsetBounds(await sampleGatewayClock(page, gatewayUrl, token));
-
-      /* 模型替身必须在 B 机网关发出模型请求前就绪；端口固定，B 机的 ANTHROPIC_BASE_URL 指向它。 */
-      if (!skip.has('text') || !skip.has('permission')) {
-        const model = lanModelServer(modelPort);
-        process.on('exit', () => model.close());
+      const connect = async (scope, purpose) => {
+        await scope.getByLabel('Pairing code').fill(await nextCode(purpose));
+        const exchange = page.waitForResponse(
+          response => response.url() === `${gatewayUrl}/pair` && response.request().method() === 'POST'
+        );
+        await scope.getByRole('button', { name: 'Connect', exact: true }).click();
+        const paired = await exchange;
+        if (!paired.ok()) throw new Error(`Pairing failed: ${paired.status()}`);
+        return (await paired.json()).token;
+      };
+      let token;
+      if (codingEnabled) {
+        token = await connect(row, '目标登记配对');
+        await expect(row).toContainText('Connected');
       }
+      await settings.locator('.tl .c').click();
+      let beforeClock = token && (await sampleGatewayClock(page, gatewayUrl, token));
+      if (!skip.has('text') || !skip.has('permission')) await launch('Remote Coding');
 
-      const results = {};
+      const samples = {};
+      const log = (measurement, result) => console.log(JSON.stringify({ measurement, ...result }));
 
       if (!skip.has('text')) {
-        await launch('Remote Coding');
         const app = win('coding');
         await expect(app.locator('[data-connected-target]')).toContainText(gatewayUrl);
         await expect(app.getByRole('status')).toHaveText('Connected');
@@ -163,14 +179,16 @@ function main() {
         await app.getByLabel('Message').fill('Stream the sample.');
         await app.getByRole('button', { name: 'Send', exact: true }).click();
         await expect(app.locator('[data-reply]')).toHaveText(alphabet, { timeout: 60_000 });
+        await expect.poll(() => events['text-delta'].length, { timeout: 60_000 }).toBe(30);
+        await expect(app.getByRole('status')).toHaveText('Connected');
         const rendered = await page.evaluate(() => window.__lanDeltas);
-        await expect.poll(() => events['text-delta'].length, { timeout: 60_000 }).toBeGreaterThanOrEqual(30);
-        const started = events['text-delta'].slice(-30);
-        const samplesMs = rendered
-          .slice(-30)
-          .map((end, i) => Math.round(conservativeLatency(started[i].at, end, bounds) * 100) / 100);
-        results.text = { samplesMs, p95Ms: Math.round(p95(samplesMs) * 100) / 100, thresholdMs: 300 };
-        console.log(JSON.stringify({ measurement: 'lan-sdk-text-to-dom', ...results.text }));
+        const started = [...events['text-delta']];
+        samples.text = {
+          started: () => started,
+          rendered,
+          measurement: 'lan-sdk-text-to-dom',
+          thresholdMs: 300
+        };
       }
 
       if (!skip.has('permission')) {
@@ -204,17 +222,16 @@ function main() {
           await app.getByLabel('File name', { exact: true }).fill(name);
           await app.getByRole('button', { name: 'Allow creation', exact: true }).click();
           await expect(app.locator('article').last()).toContainText(`Created workspace/${name}`, { timeout: 60_000 });
+          await expect(app.getByRole('status')).toHaveText('Connected');
         }
         const rendered = await page.evaluate(() => window.__lanCards);
-        await expect.poll(() => events['file-permission'].length, { timeout: 60_000 }).toBeGreaterThanOrEqual(30);
-        const started = events['file-permission'].slice(-30);
-        const samplesMs = rendered
-          .slice(-30)
-          .map((end, i) => Math.round(conservativeLatency(started[i].at, end, bounds) * 100) / 100);
-        results.permission = { samplesMs, p95Ms: Math.round(p95(samplesMs) * 100) / 100, thresholdMs: 300 };
-        console.log(
-          JSON.stringify({ measurement: 'lan-sdk-file-permission-to-visible-control', ...results.permission })
-        );
+        await expect.poll(() => events['file-permission'].length, { timeout: 60_000 }).toBe(30);
+        samples.permission = {
+          started: () => events['file-permission'],
+          rendered,
+          measurement: 'lan-sdk-file-permission-to-visible-control',
+          thresholdMs: 300
+        };
       }
 
       if (!skip.has('terminal')) {
@@ -224,41 +241,41 @@ function main() {
         const panel = window.locator('.terminal-remote-panel');
         const remote = panel.getByRole('combobox', { name: 'Target', exact: true });
         await remote.selectOption({ label: `LAN node · ${gatewayUrl}` });
-        await panel.getByLabel('Pairing code').fill(await nextCode('终端配对'));
-        await panel.getByRole('button', { name: 'Connect', exact: true }).click();
+        if (token) await panel.getByRole('button', { name: 'Connect', exact: true }).click();
+        else token = await connect(panel, '终端配对');
         await expect(panel.getByRole('status')).toHaveText('Isolated remote shell connected.');
+        beforeClock ??= await sampleGatewayClock(page, gatewayUrl, token);
         const input = panel.locator('.xterm-helper-textarea');
         const rows = panel.locator('.xterm-rows');
         const run = async command => {
           await input.focus();
-          await page.keyboard.type(command);
+          await page.keyboard.insertText(command);
           await page.keyboard.press('Enter');
         };
-        await rows.evaluate((element, letters) => {
-          const keyAt = new Map();
-          const commandAt = new Map();
-          const observer = new MutationObserver(() => {
-            const text = element.textContent ?? '';
+        await expect(rows).toContainText(/\$\s*$/u);
+        const screen = panel.locator('.terminal-remote-screen');
+        await screen.evaluate((element, letters) => {
+          const keys = new Map();
+          const output = new Map();
+          element.addEventListener('aiao-terminal-rendered', () => {
+            const at = performance.timeOrigin + performance.now();
+            const text = element.querySelector('.xterm-rows')?.textContent ?? '';
             const matched = /LATENCY-KEY:([\da-z]*)/u.exec(text)?.[1] ?? '';
-            const prefix = letters.slice(0, matched.length);
-            const outputs = Array.from(text.matchAll(/LATENCY-OUT-(\d{2})/gu), match => match[1]);
-            requestAnimationFrame(() => {
-              const at = performance.timeOrigin + performance.now();
-              if (matched === prefix) for (const key of matched) if (!keyAt.has(key)) keyAt.set(key, at);
-              for (const index of outputs) if (!commandAt.has(index)) commandAt.set(index, at);
-            });
+            if (letters.startsWith(matched)) for (const key of matched) if (!keys.has(key)) keys.set(key, at);
+            for (const [, id] of text.matchAll(/LATENCY-OUT-(\d{2})/gu)) if (!output.has(id)) output.set(id, at);
           });
-          observer.observe(element, { subtree: true, childList: true, characterData: true });
-          window.lanShell = () => ({ keys: [...keyAt], output: [...commandAt] });
+          window.lanShell = () => ({ keys: [...keys], output: [...output] });
         }, alphabet);
-        await run('stty -icanon echo; printf "\\nLATENCY-KEY:"; cat > /dev/null');
+        await run(
+          'stty -icanon echo; printf "\\nLATENCY-%s:" KEY; dd bs=1 count=30 of=/dev/null 2>/dev/null; stty icanon -echo; printf "\\nLATENCY-%s\\n" READY'
+        );
         await expect(rows).toContainText('LATENCY-KEY:');
         for (let index = 0; index < 30; index++) {
           await page.keyboard.press(alphabet[index]);
           await expect(rows).toContainText(`LATENCY-KEY:${alphabet.slice(0, index + 1)}`);
+          await expect.poll(() => page.evaluate(() => window.lanShell().keys.length)).toBe(index + 1);
         }
-        await input.press('Control+c');
-        await run('stty icanon -echo');
+        await expect(rows).toContainText('LATENCY-READY');
         await run('i=0; while [ "$i" -lt 30 ]; do printf "LATENCY-OUT-%02d\\n" "$i"; i=$((i+1)); sleep 0.04; done');
         await expect(rows).toContainText('LATENCY-OUT-29', { timeout: 30_000 });
         await expect
@@ -268,23 +285,9 @@ function main() {
           })
           .toEqual([30, 30]);
         const rendered = await page.evaluate(() => window.lanShell());
-        await expect.poll(() => events['pty-input'].length, { timeout: 30_000 }).toBeGreaterThanOrEqual(30);
-        await expect.poll(() => events['pty-output'].length, { timeout: 30_000 }).toBeGreaterThanOrEqual(30);
-        const keyMs = rendered.keys.map(([key, at], i) => {
-          const started = events['pty-input'].findLast(event => event.key === key);
-          return Math.round(conservativeLatency(started.at, at, bounds) * 100) / 100;
-        });
-        const outputMs = rendered.output.map(([index, at]) => {
-          const started = events['pty-output'].findLast(event => event.id === index);
-          return Math.round(conservativeLatency(started.at, at, bounds) * 100) / 100;
-        });
-        results.terminal = {
-          keyMs,
-          outputMs,
-          p95Ms: { key: Math.round(p95(keyMs) * 100) / 100, output: Math.round(p95(outputMs) * 100) / 100 },
-          thresholdMs: 300
-        };
-        console.log(JSON.stringify({ measurement: 'lan-terminal-echo', ...results.terminal }));
+        await expect.poll(() => events['pty-input'].length, { timeout: 30_000 }).toBe(30);
+        await expect.poll(() => events['pty-output'].length, { timeout: 30_000 }).toBe(30);
+        samples.terminal = rendered;
       }
 
       if (!skip.has('overlay')) {
@@ -306,12 +309,16 @@ function main() {
         await origin.fill('https://github.com/example/notebook.git');
         await origin.press('Enter');
         await expect(origin).toHaveCount(0);
-        /* 先制造一次改动让行出现（文本与采样循环首个样本区分开，保证 30 个独立版本事件）。 */
-        await fetch(`${tsUrl.replace(/\/events$/u, '')}/edit`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: 'lan prime' })
-        });
+        const edit = async text => {
+          const response = await fetch(new URL('/edit', tsUrl), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text }),
+            signal: AbortSignal.timeout(10_000)
+          });
+          if (!response.ok) throw new Error(`Overlay fixture edit failed: ${response.status}`);
+        };
+        await edit('lan prime');
         await launch('Remote Coding');
         const coding = win('coding');
         /* 先让会话加载远程仓库身份，本地配对仓库匹配上后 Live updates 复选框才渲染。 */
@@ -320,43 +327,56 @@ function main() {
         await coding.getByRole('checkbox', { name: 'Live updates' }).check();
         const row = coding.locator('[data-overlay-path="edit.txt"]');
         await expect(row).toContainText('Modified', { timeout: 60_000 });
-        await coding.evaluate(element => {
+        await row.evaluate(element => {
           window.__lanRows = [];
           new MutationObserver(() => {
-            window.__lanRows.push(performance.timeOrigin + performance.now());
-          }).observe(element.querySelector('[data-overlay-path="edit.txt"]'), {
-            subtree: true,
-            childList: true,
-            characterData: true
-          });
+            window.__lanRows.push([
+              Number(element.dataset.overlayCaptured),
+              performance.timeOrigin + performance.now()
+            ]);
+          }).observe(element, { attributes: true, attributeFilter: ['data-overlay-captured'] });
         });
-        const before = events['overlay-captured'].length;
+        const captured = () => events['overlay-captured'].filter(event => event.path === 'edit.txt');
+        await expect.poll(() => captured().length, { timeout: 60_000 }).toBe(1);
         for (let index = 0; index < 30; index++) {
-          await fetch(`${tsUrl.replace(/\/events$/u, '')}/edit`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text: `lan sample ${index}` })
-          });
-          await new Promise(resolve => setTimeout(resolve, 1000));
+          await edit(`lan sample ${index}`);
+          await expect.poll(() => captured().length, { timeout: 60_000 }).toBe(index + 2);
+          await expect.poll(() => page.evaluate(() => window.__lanRows.length), { timeout: 60_000 }).toBe(index + 1);
         }
-        await expect
-          .poll(() => events['overlay-captured'].length - before, { timeout: 60_000 })
-          .toBeGreaterThanOrEqual(30);
-        await expect
-          .poll(() => page.evaluate(() => window.__lanRows.length), { timeout: 60_000 })
-          .toBeGreaterThanOrEqual(30);
-        const started = events['overlay-captured'].slice(before, before + 30);
-        const rendered = (await page.evaluate(() => window.__lanRows)).slice(-30);
-        const samplesMs = rendered.map(
-          (end, i) => Math.round(conservativeLatency(started[i].at, end, bounds) * 100) / 100
-        );
-        results.overlay = { samplesMs, p95Ms: Math.round(p95(samplesMs) * 100) / 100, thresholdMs: 1000 };
-        console.log(JSON.stringify({ measurement: 'lan-overlay-capture-to-row', ...results.overlay }));
+        const rendered = await page.evaluate(() => window.__lanRows);
+        samples.overlay = {
+          started: () => captured().slice(1),
+          rendered,
+          identify: event => event.capturedAt,
+          measurement: 'lan-overlay-capture-to-row',
+          thresholdMs: 1000
+        };
       }
 
+      const afterClock = await sampleGatewayClock(page, gatewayUrl, token);
+      const beforeBounds = clockOffsetBounds(beforeClock);
+      const afterBounds = clockOffsetBounds(afterClock);
+      clockOffsetBounds([...beforeClock, ...afterClock]);
+      const bounds = { upperMs: Math.max(beforeBounds.upperMs, afterBounds.upperMs) };
+      log('lan-clock-calibration', { beforeClock, afterClock, beforeBounds, afterBounds, ...bounds });
+      if (events.invalid || events.disconnected) throw new Error('Timestamp stream interrupted or invalid');
+      const results = {};
+      for (const [segment, sample] of Object.entries(samples)) {
+        if (segment === 'terminal') continue;
+        const { started, rendered, identify, thresholdMs, measurement } = sample;
+        const samplesMs = latencySamples(started(), rendered, bounds, identify);
+        results[segment] = { samplesMs, p95Ms: p95(samplesMs), thresholdMs };
+        log(measurement, results[segment]);
+      }
+      if (samples.terminal) {
+        const keyMs = latencySamples(events['pty-input'], samples.terminal.keys, bounds, event => event.key);
+        const outputMs = latencySamples(events['pty-output'], samples.terminal.output, bounds, event => event.id);
+        results.terminal = { keyMs, outputMs, p95Ms: { key: p95(keyMs), output: p95(outputMs) }, thresholdMs: 300 };
+        log('lan-terminal-echo', results.terminal);
+      }
       const summary = Object.fromEntries(Object.entries(results).map(([segment, result]) => [segment, result.p95Ms]));
-      console.log(JSON.stringify({ measurement: 'lan-acceptance-summary', segments: summary }));
-      const failures = Object.entries(results).filter(([, result]) => result.p95Ms > result.thresholdMs);
+      log('lan-acceptance-summary', { browser: browser.version(), segments: summary, skipped: [...skip], ...bounds });
+      const failures = Object.entries(results).filter(([, result]) => overBudget(result.p95Ms, result.thresholdMs));
       if (failures.length) {
         console.error('超过阈值的段: ' + failures.map(([segment]) => segment).join(', '));
         process.exitCode = 1;
@@ -364,6 +384,17 @@ function main() {
     })
     .catch(error => {
       console.error(error instanceof Error ? error.message : error);
+      if (events)
+        console.error(
+          '时间戳计数:',
+          JSON.stringify(
+            Object.fromEntries(
+              Object.entries(events)
+                .filter(([, entries]) => Array.isArray(entries))
+                .map(([kind, entries]) => [kind, entries.length])
+            )
+          )
+        );
       if (netFails.length) console.error('网络失败:\n' + netFails.join('\n'));
       if (consoleErrors.length) console.error('页面错误:\n' + consoleErrors.join('\n'));
       process.exitCode = 1;
@@ -372,6 +403,10 @@ function main() {
       await browser?.close().catch(() => undefined);
       terminal?.close();
       events?.close();
+      if (model) {
+        model.closeAllConnections();
+        await model[Symbol.asyncDispose]();
+      }
     });
 }
 

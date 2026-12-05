@@ -63,8 +63,8 @@ async function chooseArchive(failure: { readonly inspect?: Error; readonly resto
   return { fixture, root, restore, confirm, input };
 }
 
-async function attemptRestore(error: Error) {
-  const { fixture, root, restore, confirm } = await chooseArchive({ restore: error });
+async function attemptRestore(error: Error, locale = 'en') {
+  const { fixture, root, restore, confirm } = await chooseArchive({ restore: error }, locale);
   expect(confirm()).not.toBeNull();
   confirm()?.click();
   await fixture.whenStable();
@@ -79,6 +79,20 @@ it.each([
   const { root, restore, confirm } = await attemptRestore(error);
   expect(restore).toHaveBeenCalledOnce();
   expect(root.querySelector('[role=alert]')?.textContent).toBe('Storage is full. Free up space, then try again.');
+  expect(confirm()?.disabled).toBe(false);
+});
+
+it.each([
+  ['en', 'Cannot write to the installed workspace. Check the application data folder permissions, then try again.'],
+  ['zh', '无法写入安装版工作区。请检查应用数据文件夹的权限，然后重试。'],
+  ['zh-Hans', '无法写入安装版工作区。请检查应用数据文件夹的权限，然后重试。']
+])('按界面语言提示安装版导入写权限恢复：%s', async (locale, message) => {
+  const { root, restore, confirm } = await attemptRestore(
+    new StorageBackendError('permission_denied', 'Permission denied on the staging directory'),
+    locale
+  );
+  expect(restore).toHaveBeenCalledOnce();
+  expect(root.querySelector('[role=alert]')?.textContent).toBe(message);
   expect(confirm()?.disabled).toBe(false);
 });
 

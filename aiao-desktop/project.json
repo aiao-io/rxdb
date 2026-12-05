@@ -47,6 +47,24 @@
         "command": "node --test --experimental-test-coverage --test-coverage-include=\"**/gateway/{pairing,loopback,tls-listener,operator,operator-workspace,overlay-capture,overlay-channel,overlay-feed,overlay-limits,overlay-host-port,host-tickets,overlay-repository,history-reader,history-worker,delivery-journal,chat-socket,turn-channel,text-turn,tool-description,question-permission,workspace-file,workspace-server,workspace-path,workspace-check,workspace-grant,docker-shell-runtime,docker-shell-owner,shell-channel}.mjs\" --test-coverage-lines=80 --test-coverage-functions=80 --test-coverage-branches=80 gateway/*.spec.mjs"
       }
     },
+    "gateway-lan-latency": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [{ "projects": ["aiao-desktop-web"], "target": "build" }],
+      "options": {
+        "cwd": "aiao-desktop",
+        "command": "node gateway/browser/lan-latency.mjs"
+      }
+    },
+    "gateway-lan-echo": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [{ "projects": ["aiao-desktop-web"], "target": "build" }],
+      "options": {
+        "cwd": "aiao-desktop",
+        "command": "node gateway/browser/overlay-host/lan-echo.mjs"
+      }
+    },
     "gateway-shell-verify": {
       "executor": "nx:run-commands",
       "cache": false,

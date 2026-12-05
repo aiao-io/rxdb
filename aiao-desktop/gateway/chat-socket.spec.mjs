@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { channel } from 'node:diagnostics_channel';
 import { on, once } from 'node:events';
 import { test } from 'node:test';
 import WebSocket from 'ws';
+import { startLoopback } from './loopback.mjs';
 import { modelGateway, questionReply, textReply } from './test-support/model-fixture.mjs';
 
 const origin = 'http://127.0.0.1:4411';
@@ -34,6 +36,60 @@ async function accept(t, gateway) {
   assert.deepEqual(await client.read(), { kind: 'ready' });
   return client;
 }
+
+test('编辑器延迟只在网关向已授权宿主页发送非空变更时取时间戳', async t => {
+  const identity = { origin: 'github.com/example/fixture', branch: 'main', baseCommit: '0'.repeat(40) };
+  const row = { path: 'edit.txt', oid: '1'.repeat(40), version: 'v1', size: 18 };
+  let rows = [row];
+  const gateway = await startLoopback(origin, {
+    readRepository: () => identity,
+    capture: { snapshot: () => ({ identity, rows }) }
+  });
+  t.after(() => gateway.close());
+  const sent = [];
+  const observer = channel('aiao.desktop.gateway.overlay-host-change-sent');
+  const record = event => sent.push(event);
+  observer.subscribe(record);
+  t.after(() => observer.unsubscribe(record));
+
+  const desktop = await open(t, gateway);
+  desktop.send({ kind: 'auth', token: await pair(gateway) });
+  assert.equal((await desktop.read()).kind, 'ready');
+  desktop.send({ kind: 'overlay_pull', repository: identity });
+  assert.equal((await desktop.read()).kind, 'overlay_changes');
+  assert.deepEqual(sent, []);
+  desktop.send({ kind: 'host_ticket', origin: 'https://vscode.aiao.io' });
+  const ticket = await desktop.read();
+  assert.equal(ticket.kind, 'host_ticket');
+
+  const host = await open(t, gateway, gateway.url);
+  host.send({ kind: 'auth_host', token: ticket.token });
+  assert.equal((await host.read()).overlayHost, true);
+  host.send({ kind: 'overlay_pull', repository: identity });
+  const snapshot = await host.read();
+  assert.equal(snapshot.full, true);
+  assert.deepEqual(sent, []);
+  host.send({ kind: 'overlay_ack', cursor: snapshot.cursor });
+  assert.deepEqual(await host.read(), { kind: 'overlay_ack', accepted: true });
+
+  const changed = { ...row, oid: '2'.repeat(40), version: 'v2' };
+  rows = [changed];
+  const started = Date.now();
+  host.send({ kind: 'overlay_pull', repository: identity, cursor: snapshot.cursor });
+  const changes = await host.read();
+  assert.equal(changes.kind, 'overlay_changes');
+  assert.equal(changes.full, false);
+  assert.deepEqual(changes.rows, [changed]);
+  assert.equal(sent.length, 1);
+  assert.deepEqual(sent[0].rows, [changed]);
+  assert.ok(sent[0].at >= started && sent[0].at <= Date.now());
+
+  host.send({ kind: 'overlay_ack', cursor: changes.cursor });
+  assert.deepEqual(await host.read(), { kind: 'overlay_ack', accepted: true });
+  host.send({ kind: 'overlay_pull', repository: identity, cursor: changes.cursor });
+  assert.deepEqual((await host.read()).rows, []);
+  assert.equal(sent.length, 1);
+});
 
 test('unapproved origins, URL credentials and unauthenticated commands never reach the engine', async t => {
   const { gateway, requests } = await modelGateway(t, origin, textReply);

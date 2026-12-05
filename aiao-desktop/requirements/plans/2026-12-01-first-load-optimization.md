@@ -23,16 +23,16 @@ build 预算 `maximumWarning: 1.3mb / maximumError: 1.5mb`，当前余量约 **6
 
 ### 1.2 关键路径上、但不在口径里的下载
 
-| 项                                                                                            | 大小                          | 时机                                                                                   |
-| --------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------- |
-| zh 目录 chunk（BJ80X4mM）                                                                     | 91K raw / 27K gz              | 实施前 `main.ts` 在**所有设备**上 bootstrap 前 `await`；实施后仅 zh 设备 await（P1-1） |
-| sqlite 适配器边界（BI-RzctQ）+ 依赖（WpJ2rpT9）                                               | 12K + 172K                    | 开机连库时按需（US-132 AC15，设计良好）                                                |
-| sqlite worker 链（VJQHU2PG 11K / TY2XTRLV 65K / IEF6LNM6 391K / LEGG5YE2 20K / 74S3B6DX 16K） | ~500K                         | 开机连库时（在开机画面期间，不阻塞首帧）                                               |
-| wa-sqlite.wasm                                                                                | 824K（OPFS 路径）             | 开机连库时                                                                             |
-| 当前壁纸                                                                                      | 0.9~1.9MB（1 张 JPG，实施前） | 桌面渲染背景；已转 WebP（P0-1），6 张全尺寸合计 3.85MB（-47%）                         |
-| Google Fonts CSS + woff2                                                                      | 外部、**渲染阻塞**            | 实施前 index.html `<head>` 同步样式表；已移除（P1-2）                                  |
+| 项                                                              | 大小                          | 时机                                                                                   |
+| --------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------- |
+| zh 目录 chunk（BJ80X4mM）                                       | 91K raw / 27K gz              | 实施前 `main.ts` 在**所有设备**上 bootstrap 前 `await`；实施后仅 zh 设备 await（P1-1） |
+| sqlite 适配器边界（BI-RzctQ）+ 依赖（WpJ2rpT9）                 | 12K + 172K                    | 开机连库时按需（US-132 AC15，设计良好）                                                |
+| sqlite worker 链（12 月 5 日按实际创建与依赖关系复核，见 P2-2） | 206,840 B raw（3 个脚本）     | OPFS 开机连库时；不含备份恢复 worker                                                   |
+| wa-sqlite.wasm                                                  | 824K（OPFS 路径）             | 开机连库时                                                                             |
+| 当前壁纸                                                        | 0.9~1.9MB（1 张 JPG，实施前） | 桌面渲染背景；已转 WebP（P0-1），6 张全尺寸合计 3.85MB（-47%）                         |
+| Google Fonts CSS + woff2                                        | 外部、**渲染阻塞**            | 实施前 index.html `<head>` 同步样式表；已移除（P1-2）                                  |
 
-开机连库链合计约 **1.5MB raw**，完全不受预算与 compare-initial 门禁约束。
+最初的首屏预算不含开机连库链。后续 P0-2 单列 boot 体积门禁，12 月 5 日复核后修正了把恢复 worker 计入 boot 的问题。
 
 ### 1.3 Service Worker 首访后台预缓存
 
@@ -62,15 +62,17 @@ D-21 的预缓存清单里**没有壁纸**。把 ngsw-config 的 `wallpapers` �
 
 **已实施（2026-12-01，含用户拍板「图片可以使用 webp 压缩」）**：wallpapers 组改 lazy；12 张壁纸 JPG→WebP（cwebp，全尺寸 3.85MB，-47%，sources.json 的 bytes/sha256 重记）；`wallpaper.ts` 与 spec 同步 .webp；pwa 冒烟 `wallpapersPrecached` 改名 `wallpapersLazy`（断言 lazy 模式 + 13 URL），`wallpapersOffline` 语义改为「在线走真实 UI 切换六张壁纸、离线只验证已用过的当前壁纸仍显示」（用户拍板：离线不是关键功能、不主动预加载）；D-24、US-113 已同步修订。
 
-### P0-2 把开机链纳入测量门禁（防隐性回归）✅ 已实施（story 待办）
+### P0-2 把开机链纳入测量门禁（防隐性回归）✅ 已验收
 
 `initialFootprint`（harness/chunks.mjs）明确不含 Worker、动态模块、wasm、字体。开机链 ~1.5MB raw 无任何门禁，`compareStartup` 也只有时间口径。
 
 - 改动：`compare-initial.mjs` 增加第二度量 `bootBytes`：sqlite 适配器闭包（`sqliteAdapterScripts()` 已存在）+ 其 worker 静态闭包（worker 文件也可走 `staticImports`）+ wa-sqlite wasm + zh 目录 chunk；check 规则与 initial 一致（不增长）。
 - 可选：`compareStartup` 的 `sample()` 里同时累计 `ready` 之前的传输字节（network 事件已开启）。
-- **待办**：落一个 ADESK story（如 US-2xx：首次加载字节门禁），AC 引用 compare-initial 新度量——本批只落了实现与门禁，故事编号待需求工作流分配。
+- 验收契约见 [ADESK-US-013](../stories/platform/ADESK-US-013-first-load-byte-gate.md)，范围是显式运行的候选对比，不是新增默认 CI 任务。
 
 **已实施（2026-12-01）**：`chunks.mjs` 新增 `workerScripts` / `zhCatalogScripts` / `bootFootprint`（实测 21 文件、3.9MB raw / 1.46MB gzip；与 initialFootprint 允许重叠，是开机链整体上限）；`compare-initial.mjs` 升 v2，checks 增加 `bootRawDoesNotGrow` / `bootGzipDoesNotGrow`；`chunks.spec.mjs` 12 用例含真实 dist 守卫断言。对比当日基线：boot +582B raw / +254B gzip、initial +299B raw / +191B gzip——都是本批特征成本（P1-1 条件判断 +69B；schema 2026120101 升级步骤的中文 summary 进闭包 +230B/+513B），1.3mb 预算内余量 4.8%，发版时随基线重定。
+
+**2026-12-05 固定基线复验**：用 `f1c8f85eb` 留存的正式产物和 v3 口径，发现开机连库链仅因全局中文目录新增磁盘工具写权限提示而增加 126 B（gzip 32 B）。磁盘工具专用的四条备份恢复提示移入按需功能目录，保留通用服务使用的超限提示。复测静态首屏和开机链四项均不增长，中文和英文错误文案与重试路径不变。[字节差值、摘要和红绿证据](../evidence/2026-12-05/boot-catalog-boundary.json)。同一基线分别扩大静态样式和开机中文目录，两个负例均只让预期字节检查失败并返回 1。[门禁验收](../evidence/2026-12-05/first-load-byte-gate.json)
 
 ### P1-1 zh 目录按设备语言条件预热（en 设备关键路径 -27KB gz + 一个 RTT）✅ 已实施
 
@@ -103,21 +105,16 @@ if (shouldAwaitZhCatalog(navigator.language)) {
 
 **拍板（2026-12-01）：选项 A。** 已实施：index.html 删除 fonts.googleapis.com / fonts.gstatic.com 的 preconnect 与 stylesheet link；`external-content` 清单同步删去两条字体主机（web 单测对账与 e2e 冒烟跟着清单走，无独立断言）；`styles.scss` 的 `--font-ui` / `--font-mono` 字体栈名字保留，无 @font-face 时浏览器自然落到系统字体。
 
-### P2-1 JS 预缓存范围收缩（-4~6MB，**需拍板改 D-21**）
+### P2-1 按安装状态分开缓存桌面资源
 
-D-21 承诺「离线重开 + 首次打开尚未执行过的内置应用」，因此全部 177 个根级 JS 进 prefetch。若要收缩，只有两种符合 ngsw glob 表达能力的做法：
+不采用把懒应用永久移出离线桌面清单的 X / Y 草案：普通标签页不需要全量后台下载，但安装版仍应能离线首次打开已暖缓存的本地应用。生产构建的 `desktop` 组保持懒加载；收到 `appinstalled` 或在独立窗口启动后，产品按正式清单发起暖缓存，不提前执行应用。骨架预缓存和已加载入口暖缓存不变，终端、媒体、游戏及未用过的壁纸不加入批量暖缓存。验收口径见 [D-21](../decisions.md#d-21pwa-安装与缓存边界)。
 
-- **方案 X：desktop 组改正向清单**。prefetch 只列 `/main-*.js`、`/styles-*.css`、`/worker-*.js`（含 worker-chunk-*）、`/sqlite-wasm/*.wasm`、icons 等；`/chunk-*.js` 全部转 lazy。首屏闭包的 chunk 首访随页面加载自动进运行时缓存；懒加载应用的 chunk 首次打开时下载（cache-first，之后离线可用）。**离线承诺降级为「已打开过的应用离线可用」**，与 D-21 冲突。
-- **方案 Y：构建后重写 ngsw.json**。用 e2e harness 已有的 `initialScripts()` / `sqliteAdapterScripts()` 闭包计算脚本，构建后把 desktop 组的 urls 精确替换为「首屏闭包 + 开机链 + 图标」，大懒加载 chunk（Terminal 422K、GitHub 226K、pdfjs+three 438K 等）转 lazy。收益精确、不误伤首屏，但 D-21 同样要改，且多一个后处理脚本要维护与测试。
-
-两个方案都动产品承诺，须由用户拍板。若接受，推荐 X（简单、可审计）。预期：首访后台下载 8.2MB → 约 2-4MB（取决于 icons 是否保留在 prefetch）。
-
-**2026-12-01 用户拍板的方向**：离线不是关键功能、不主动预加载；PWA 预缓存策略**后续统一调整**时再整体考虑——方向是安装 PWA / Chrome「在应用中打开」之后（`display-mode: standalone` 检测）才开始渐进加载离线资源，普通浏览器访问不预加载。本批不实施。
+**2026-12-05 正式构建复验**：普通标签页未请求或缓存计算器；注入安装信号后完整缓存 desktop 的 342 项并补缓存接管前已用到的默认壁纸，不额外预取终端资源。断网后首次打开计算器成功，数据与更新机制保持。两种反证变体均被冒烟拒绝。不把模拟信号当成实际系统安装，也不将 8,784,414 B 清单字节数视作网络实测。[真实 Worker 复验](../evidence/2026-12-05/pwa-install-cache.json)
 
 ### P2-2 深水区：boot 链与 RxDB 瘦身（调研项，收益中等、风险中等）
 
-- **worker 链 391K（IEF6LNM6）归因**：这是开机必下的最大单文件。定位其组成（comlink + RxDB 存储协议 + sqlite glue 是否与主包重复编译），看能否与主 chunk 共享或精简。两个 175K 的 V3ZSONUZ / V3TOR3VS 字节数完全相同、仅第 8 字节不同，疑似同一 worker 的两份变体，值得确认是否都需要 prefetch。
-- **RxDB core 225K 与数据装配 102K 锁在首屏**：根层 `provideRxDB` + `provideI18n` 所致。结构性缓解 = App 先渲染纯静态 BootScreen 壳、DesktopPage 懒加载（initial 可降约 330K raw，FCP 提前）；但 ready 时间不变（同一批字节只是晚下载），且改动面大。仅当 1.3mb 预算告急（余量已 5%）时才值得做，现记录为逃生门。
+- **worker 归因已完成（2026-12-05）**：正式构建的 400,818 B 大块由备份恢复 worker 引用，不在普通开机路径；其中 RxDB 210,477 B、SQLite adapter core 128,204 B，有相同源模块出现在主线程构建，但服务于不同入口。两份 179,460 B VFS loader 分属 SQLite 专用 worker 和备份恢复 worker。Chromium 中英各三次空库冷启动（关闭 SW 与缓存）都只请求专用 worker 的三份脚本和同步 WASM。已将 `compare-initial` 升为 v3：SQLite 主线程适配器、专用 worker（含其动态依赖）、中文目录和两种 WASM；普通 Chromium 冒烟守住 worker 请求边界。相同产物按新口径少计 722,523 B，不是下载减量。安装 PWA 的后台暖缓存可按现行策略预取恢复资源，本批不改。[构建、网络和门禁正反证据](../evidence/2026-12-05/sqlite-worker-attribution.json)
+- **首屏 RxDB 结构复核**：构建模块表测得 RxDB 源模块 256,850 B 进入静态首屏。若改成先渲染静态 BootScreen、再懒载整个桌面，可能让第一帧更早，但不能据此推断 Finder 和 Dock 更快可用；数据和依赖仍要加载。当前首屏在预算内，先不拆根层注入图。
 - **壁纸格式** ✅ 已实施（2026-12-01，随 P0-1）：6 张全尺寸 JPG → WebP，合计 3.85MB（-47%）；AVIF 未采用（用户指定 webp）。
 
 ## 三、建议落地顺序
@@ -125,14 +122,13 @@ D-21 承诺「离线重开 + 首次打开尚未执行过的内置应用」，因
 1. **P0-1 + P0-2** ✅ 已实施（2026-12-01）：壁纸 lazy + WebP + boot 字节门禁。
 2. **P1-1** ✅ 已实施（2026-12-01）：zh 条件预热。
 3. **P1-2** ✅ 已实施（2026-12-01）：按选项 A 移除 Google Fonts。
-4. **P2-1**：JS 预缓存收缩待用户拍板是否修改 D-21（方向见 P2-1 注记，与 PWA 策略统一调整）。
-5. **P2-2**：作为后续调研 story，先出归因报告再决定是否动代码（391K worker 归因 + RxDB 首屏结构；壁纸格式已随 P0-1 完成）。
+4. **P2-1**：普通标签页不全量下载；安装版保留缓存完成后的离线首次启动能力，见本节及 D-21。
+5. **P2-2**：已完成归因与计量修正；不为减少统计字节而改动产品加载时序。
 
 每步验证（nx target 的 cwd 是 `aiao-desktop/apps/e2e`，`--baseline-dist` 相对该目录解析；下面用绝对路径）：`pnpm nx run aiao-desktop-web:build --configuration=production` → `node aiao-desktop/apps/e2e/src/compare-initial.mjs --baseline-dist=<旧产物>/browser --dist=<新产物>/browser`（或 `--measure-startup`）→ 冒烟 `pwa`、`lazy-loading`、`language`、`external-content`、`offline-resources` 组 → `deploy-test`。
 
 ## 四、待拍板 / 待办
 
-1. D-21 是否允许修改（P2-1 的前提）：离线承诺维持「全部内置应用」还是放宽为「已打开过的应用」？与「PWA 预缓存策略统一调整」（安装/在应用中打开后才渐进加载）一并考虑。
+1. ~~P2-1 桌面缓存范围~~：普通标签页与安装版分开处理，不把安装版降级到必须在线打开过应用。
 2. ~~字体方案选 A（删除）/ B（异步）/ C（自托管）~~ 已拍板 A（2026-12-01），已实施。
-3. P2-2 是否立项调研（391K worker 归因 + RxDB 首屏结构）？
-4. P0-2 的 ADESK story（首次加载字节门禁）待需求工作流分配编号后落稿。
+3. ~~P2-2 worker 与 RxDB 首屏归因~~ 已完成；若以后出现实测回归，再评估装配拆分。

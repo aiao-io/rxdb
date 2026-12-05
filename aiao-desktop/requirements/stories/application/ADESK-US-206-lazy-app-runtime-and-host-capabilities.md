@@ -25,7 +25,7 @@ capabilities: []
 
 ### In Scope
 
-- **Shell-first**：桌面首屏只急切加载菜单栏、桌面层、Dock、窗口管理、启动台、Spotlight、系统设置、应用清单元数据、图标、应用目录服务和 Finder。桌面启动后会自动打开一个 Finder 窗口（[`desktop-page.ts`](../../../apps/web/src/app/pages/desktop-page.ts) 里的 `this.wm.open('finder', { path: HOME_PATH })`），所以 Finder 的组件与磁盘服务随启动加载，按壳层处理，不算「应用实现 chunk」。其余应用的实现、应用专属样式、应用专属数据访问和远程 iframe 都不能因为注册而提前执行。
+- **Shell-first**：桌面首屏只急切加载菜单栏、桌面层、Dock、窗口管理、启动台、Spotlight、系统设置、应用清单元数据、图标、应用目录服务和 Finder。桌面启动后会自动打开一个 Finder 窗口（[`desktop-page.ts`](../../../apps/web/src/app/pages/desktop-page.ts) 里的 `this.wm.open('finder', { path: HOME_PATH })`），Finder 的组件单独拆包并在开机时并行预热，算壳层启动资源，不占静态首屏闭包。其余应用的实现、应用专属样式、应用专属数据访问和远程 iframe 都不能因为注册而提前执行。
 - **全应用按需加载**：
   - `builtin-component` 使用每个应用独立的 dynamic import；`registry.ts` 不再静态 import 所有组件。这一项只归本故事，[ADESK-US-205](ADESK-US-205-application-management.md) 不改加载时机。
   - `bundled-html` 只在窗口真正打开时创建 iframe 并请求入口；预装只代表可用和受保护，不代表已加载。

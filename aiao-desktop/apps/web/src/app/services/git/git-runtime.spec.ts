@@ -99,6 +99,7 @@ function createRuntimeFixture() {
   let commandFailure = '';
   let journalFailure = '';
   const commands: string[][] = [];
+  const loads: string[] = [];
   const writes = new Map<string, number>();
   const treeSeq = { value: 0 };
   /** 内容寻址的假 blob id：同一批字节在任何 scratch/真实 .git 里都得到同一个 id（unstage 会把 scratch 的 index 拷回真实根）。 */
@@ -497,6 +498,7 @@ function createRuntimeFixture() {
           HEAPU8: new Uint8Array(64),
           opfsWriteFile: write,
           opfsLoadTree: async (root: string) => {
+            loads.push(root);
             const diskRoot = root.slice('/opfs'.length);
             if (!disk.analyzePath(diskRoot).exists) return false;
             fs.ensure(root);
@@ -518,6 +520,7 @@ function createRuntimeFixture() {
     disk,
     writes,
     commands,
+    loads,
     failWrite: (path: string) => {
       faultPath = path;
     },
@@ -546,6 +549,52 @@ describe('Git workspace operation contract', () => {
       }
     });
     runtime = await GitWorkbenchRuntime.create(loader, async () => ({ loadOpfsGit: fixture.loader.load }));
+  });
+
+  it('在一次 OPFS 装入中读取同版本的工作树、状态、分支和历史', async () => {
+    await runtime.initialize('inspection', [file('repo.txt', 'initial')]);
+    await runtime.stage('inspection', ['repo.txt']);
+    const head = await runtime.commit('inspection', 'Initial');
+    await runtime.createBranch('inspection', 'topic');
+    await runtime.save('inspection', [file('repo.txt', 'changed'), file('extra.txt', 'untracked')]);
+    await runtime.stage('inspection', ['repo.txt']);
+    const expected = {
+      snapshot: await runtime.snapshot('inspection'),
+      status: await runtime.status('inspection'),
+      branches: await runtime.branches('inspection'),
+      history: await runtime.history('inspection')
+    };
+    expect(expected.status).toMatchObject({ head, branch: 'main' });
+    expect(expected.status.entries).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ path: 'repo.txt', index: 'M' }),
+        expect.objectContaining({ path: 'extra.txt', worktree: '?' })
+      ])
+    );
+    expect(expected.branches).toEqual([
+      { name: 'main', oid: head, current: true },
+      { name: 'topic', oid: head, current: false }
+    ]);
+    expect(expected.history).toMatchObject([{ oid: head, message: 'Initial' }]);
+    fixture.loads.length = 0;
+    fixture.commands.length = 0;
+
+    expect(await runtime.inspect('inspection')).toEqual(expected);
+    expect(fixture.loads).toHaveLength(1);
+    expect(fixture.commands.filter(([command]) => command === 'status')).toHaveLength(1);
+    expect(fixture.commands.filter(([command]) => command === 'rev-parse')).toHaveLength(1);
+  });
+
+  it('空仓库返回未出生分支，不遍历提交历史', async () => {
+    const snapshot = await runtime.initialize('unborn', []);
+    fixture.commands.length = 0;
+    expect(await runtime.inspect('unborn')).toEqual({
+      snapshot,
+      status: { head: null, branch: 'main', raw: '', entries: [] },
+      branches: [{ name: 'main', oid: null, current: true }],
+      history: []
+    });
+    expect(fixture.commands.filter(([command]) => command === 'rev-list')).toHaveLength(0);
   });
 
   it('requires explicit browser capabilities', async () => {

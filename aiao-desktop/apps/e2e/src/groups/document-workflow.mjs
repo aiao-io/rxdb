@@ -22,6 +22,7 @@ export const documentWorkflow = {
     'documentWorkflow.conflictCanSaveCopy',
     'documentWorkflow.quitCancellationIsAtomic',
     'documentWorkflow.keyboardDialogFocus',
+    'documentWorkflow.closingWindowKeepsNewFocus',
     'documentWorkflow.beforeUnloadProtectsDraft',
     'documentWorkflow.restartCancellationKeepsSession',
     'documentWorkflow.savedDocumentDoesNotBlockUnload'
@@ -81,8 +82,20 @@ export const documentWorkflow = {
     result.savedPathRestored =
       (await editor().getAttribute('aria-label')) === 'document-workflow.txt' &&
       (await text().innerText()) === '新建文档 🌏\n第二行';
+    const launchpad = page.locator('#dock .di[data-app="launchpad"]');
+    const lastWindow = page.locator('.win[data-app="textedit"]');
+    await lastWindow.locator('.tl .c').evaluate(button => button.focus());
     await close();
-    await expect(helpers.win('textedit')).toHaveCount(0);
+    const closingWindow = lastWindow.and(page.locator('.closing'));
+    await closingWindow.evaluate(frame => {
+      if (!frame.isConnected) throw new Error('The TextEdit close animation ended before focusing Launchpad');
+      const anchor = document.querySelector('#dock .di[data-app="launchpad"]');
+      anchor.focus();
+      if (document.activeElement !== anchor) throw new Error('Could not focus Launchpad during close');
+    });
+    await expect(lastWindow).toHaveCount(0);
+    await expect(launchpad).toBeFocused();
+    result.closingWindowKeepsNewFocus = true;
     await openFile('document-workflow.txt');
     result.reopenedBytesMatch = (await text().innerText()) === '新建文档 🌏\n第二行';
 

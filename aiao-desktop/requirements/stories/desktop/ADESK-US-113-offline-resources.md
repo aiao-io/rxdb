@@ -59,7 +59,7 @@ capabilities: []
 
 ## 修订记录
 
-- **2026-12-01（首屏优化 P0-1，用户拍板：离线不是关键功能、不主动预加载）**：壁纸组按 [D-24](../../decisions.md#d-24本地壁纸与外网响应的真实状态) 从预缓存改为 lazy 按需缓存，`ngsw-config.json` 的 wallpapers 组 installMode/updateMode 为 lazy；壁纸文件同时转为 WebP。AC1 的离线承诺随之降级：**在线用过（含在设置里切换过）的壁纸离线可用（cache-first），「新装后立即离线」只能显示当前壁纸**，其余壁纸到设置面板时才下载。pwa 冒烟断言同步改为：在线走一遍六张壁纸切换（验证 WebP 渲染与运行时缓存），离线只验证当前壁纸仍显示（`pwa.wallpapersLazy` / `pwa.wallpapersOffline`）。PWA 预缓存策略后续统一调整（方向：安装/「在应用中打开」后才渐进加载离线资源）。
+- **2026-12-01（首屏优化 P0-1，用户拍板：离线不是关键功能、不主动预加载）**：壁纸组按 [D-24](../../decisions.md#d-24本地壁纸与外网响应的真实状态) 从预缓存改为 lazy 按需缓存，`ngsw-config.json` 的 wallpapers 组 installMode/updateMode 为 lazy；壁纸文件同时转为 WebP。AC1 的离线承诺随之降级：**在线用过（含在设置里切换过）的壁纸离线可用（cache-first），「新装后立即离线」只能显示当前壁纸**，其余壁纸到设置面板时才下载。pwa 冒烟断言同步改为：在线走一遍六张壁纸切换（验证 WebP 渲染与运行时缓存），离线只验证当前壁纸仍显示（`pwa.wallpapersLazy` / `pwa.wallpapersOffline`）。安装暖缓存按 [D-21](../../decisions.md#d-21pwa-安装与缓存边界) 补存 Worker 接管前已成功请求的壁纸；普通标签页不变，仍不预取整组。
 
 ## 实现文件
 

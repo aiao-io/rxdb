@@ -215,6 +215,42 @@ mod tests {
     use super::*;
 
     #[test]
+    fn failed_resume_keeps_the_marker_and_selection_until_retry() {
+        let fixture = tempfile::tempdir().unwrap();
+        let root = fixture.path().canonicalize().unwrap();
+        let registry = Registry::open(&root, &[]).unwrap();
+        let selection = r#"{"version":1,"active":"aabbccddeeff","previous":"001122334455"}"#;
+        registry.set(LOCATION, Some(selection)).unwrap();
+        registry
+            .set(RETAINED_WORKSPACE, Some(RETAINED_MARKER))
+            .unwrap();
+
+        let fault = Connection::open(root.join(DATABASE)).unwrap();
+        fault
+            .execute_batch(
+                "CREATE TRIGGER deny_resume BEFORE DELETE ON retained_for_reinstall
+                 BEGIN SELECT RAISE(ABORT, 'Registry write refused'); END;",
+            )
+            .unwrap();
+        let error = registry.set(RETAINED_WORKSPACE, None).unwrap_err();
+        assert!(error.to_string().contains("Registry write refused"));
+        assert_eq!(
+            registry.read().unwrap(),
+            BTreeMap::from([
+                (LOCATION.into(), selection.into()),
+                (RETAINED_WORKSPACE.into(), RETAINED_MARKER.into()),
+            ])
+        );
+
+        fault.execute_batch("DROP TRIGGER deny_resume").unwrap();
+        registry.set(RETAINED_WORKSPACE, None).unwrap();
+        assert_eq!(
+            registry.read().unwrap(),
+            BTreeMap::from([(LOCATION.into(), selection.into())])
+        );
+    }
+
+    #[test]
     fn retained_marker_survives_restart_and_keeps_legacy_metadata_readable() {
         let fixture = tempfile::tempdir().unwrap();
         let root = fixture.path().canonicalize().unwrap();

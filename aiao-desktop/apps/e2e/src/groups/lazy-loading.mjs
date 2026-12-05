@@ -4,10 +4,12 @@ import {
   componentScripts,
   diskImageSeedScripts,
   lazyScripts,
+  scriptClosure,
   scriptNameOf,
   scriptsDeclaring,
   seedScripts,
   sqliteAdapterScripts,
+  sqliteWorkerScripts,
   terminalRuntimeScripts
 } from '../harness/chunks.mjs';
 import { surgery, tableCounts } from '../harness/database.mjs';
@@ -24,7 +26,7 @@ function zhCatalogChunks(distRoot) {
 const SHELL_DOMAINS = ['calendar', 'reminders', 'stocks', 'weather'];
 const SHELL_MARKERS = ['seed:disk', ...SHELL_DOMAINS.map(domain => `seed:${domain}`)];
 
-/** 随桌面发布、按需加载的应用的根组件选择器（Finder 属于壳层，在首屏包里）。每个应用独立成一个 chunk。 */
+/** 随桌面发布、按需加载的应用的根组件选择器（Finder 随壳层启动，单独检查）。每个应用独立成一个 chunk。 */
 const APP_SELECTORS = [
   'app-app-store',
   'app-github',
@@ -110,6 +112,7 @@ export const lazyLoading = {
   keys: [
     'lazyLoading.everyAppIsItsOwnChunk',
     'lazyLoading.startupLoadsOnlyShellScripts',
+    'lazyLoading.startupLoadsOnlySqliteWorker',
     'lazyLoading.diskImagesLoadOnlyWhenSeeded',
     'lazyLoading.startupSkipsAppEntries',
     'lazyLoading.menuLoadsNoPanels',
@@ -148,12 +151,15 @@ export const lazyLoading = {
     const starterArchives = globSync('initial-workspace/volume-*.bin.gz', { cwd: distRoot }).map(
       path => new URL(path, origin).href
     );
+    const finderEntries = chunkOf('app-finder');
+    const finderChunks = scriptClosure(distRoot, finderEntries);
     const sqliteChunks = [...sqliteAdapterScripts(distRoot)].filter(name => lazy.has(name));
     /* 中英目录随首屏下载（zh 目录是懒加载 chunk，注册前先预热）：目录属于壳层，不算应用按需项。 */
     const shellSeedChunks = new Set([
       ...SHELL_DOMAINS.flatMap(seedChunkOf),
       ...diskImageChunks,
       ...sqliteChunks,
+      ...finderChunks,
       ...zhCatalogChunks(distRoot)
     ]);
     const terminalRuntime = terminalRuntimeScripts(distRoot);
@@ -212,6 +218,7 @@ export const lazyLoading = {
 
     let mark = requests.length;
     await session.openDesktop();
+    await win('finder').locator('app-finder [data-path]').waitFor();
     await eventually(async () => (await markerKeys()).includes('seed:weather'));
     const startup = scriptsSince(mark);
     const startupRequests = requests.slice(mark);
@@ -226,6 +233,8 @@ export const lazyLoading = {
     );
     lazyLoading.startupLoadsOnlyShellScripts =
       startup.length > 0 &&
+      finderEntries.length === 1 &&
+      finderEntries.every(name => lazy.has(name) && startup.includes(name)) &&
       sqliteChunks.length > 0 &&
       sqliteChunks.every(name => startup.includes(name)) &&
       OPTIONAL_COMPONENTS.every(selector => chunkOf(selector).length === 1 && lazy.has(chunkOf(selector)[0])) &&
@@ -233,6 +242,11 @@ export const lazyLoading = {
         [...OPTIONAL_COMPONENTS.flatMap(chunkOf), ...notificationWidgets, ...forbiddenFor(null)].includes(name)
       ) &&
       startup.filter(name => lazy.has(name)).every(name => shellSeedChunks.has(name));
+    const sqliteWorker = sqliteWorkerScripts(distRoot);
+    const startupWorkers = startup.filter(name => name.startsWith('worker-'));
+    lazyLoading.startupLoadsOnlySqliteWorker =
+      (session.engine !== 'chromium' || startupWorkers.length > 0) &&
+      startupWorkers.every(name => sqliteWorker.has(name));
     lazyLoading.startupSkipsAppEntries =
       requests.slice(mark).some(url => url.startsWith(`${origin}/`)) &&
       entriesSince(mark, isRemoteEntry) === 0 &&
@@ -459,7 +473,14 @@ export const lazyLoading = {
     mark = requests.length;
     await launch('Terminal');
     await win('terminal').locator('.xterm-helper-textarea').waitFor();
+    const terminalStyle = new URL('terminal.css', `${origin}/`).href;
+    const terminalStyleApplied = await win('terminal')
+      .locator('.xterm')
+      .evaluate(node => getComputedStyle(node).position === 'relative');
     lazyLoading.terminalRuntimeOnDemand =
+      entriesSince(0, url => url === terminalStyle) === 1 &&
+      entriesSince(mark, url => url === terminalStyle) === 1 &&
+      terminalStyleApplied &&
       terminalRuntime.length > 0 &&
       terminalRuntime.every(name => !before(mark).includes(name) && scriptsSince(mark).includes(name));
 

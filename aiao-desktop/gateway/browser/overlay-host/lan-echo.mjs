@@ -5,10 +5,12 @@ import { chromium, expect } from 'playwright/test';
 import { outputRoot } from '../../../apps/e2e/src/desktop-server.mjs';
 import { desktopHeaders } from '../../../apps/e2e/src/fixtures/artifact-server.mjs';
 import { createHelpers } from '../../../apps/e2e/src/harness/helpers.mjs';
-import { pinHash } from '../lan-support.mjs';
+import { sampleGatewayClock } from '../../test-support/clock-calibration.mjs';
+import { overBudget, pinHash, subscribeEvents } from '../lan-support.mjs';
+import { EDITOR_SEND_EVENT, measureLanEditor } from './lan-editor.mjs';
 
 /**
- * A 机跨机回显验收（US-214 AC#9 / AC#10）：桌面登记 B 机网关目标，打开
+ * A 机跨机回显验收（US-214 AC#9 / AC#10，--measure-editor 另采样 US-413）：桌面登记 B 机网关目标，打开
  * https://vscode.aiao.io 工作台，验证远程未提交改动出现在文件树与编辑器，
  * 以及超 512 KiB 文件拒收并提示原因。
  *
@@ -99,28 +101,56 @@ async function edit(tsUrl, text, path) {
   if (!response.ok || !outcome.written) throw new Error(`/edit failed: ${outcome.error ?? response.status}`);
 }
 
+function decodeKind(payload) {
+  if (typeof payload !== 'string') return;
+  try {
+    const frame = JSON.parse(payload);
+    return frame.error ? undefined : frame.kind;
+  } catch {
+    return undefined;
+  }
+}
+
+async function verifyTicketRenewal(renewal, tsUrl, workbench) {
+  const before = { ...renewal };
+  if (!before.issued || !before.connected) throw new Error('Missing initial host connection');
+  await expect.poll(() => renewal.issued, { timeout: 55_000 }).toBeGreaterThan(before.issued);
+  const text = 'remote draft after ticket renewal';
+  await edit(tsUrl, text);
+  await expect(workbench.locator('.cm-content').filter({ hasText: text })).toBeVisible({ timeout: 15_000 });
+  console.log(JSON.stringify({ measurement: 'lan-workbench-ticket-renewal', before, after: renewal }));
+  if (renewal.connected !== before.connected)
+    throw new Error('Live workspace reconnected while renewing an unused host ticket');
+}
+
 function main() {
   let browser;
   let terminal;
+  let events;
   const netFails = [];
   const consoleErrors = [];
   return Promise.resolve()
     .then(async () => {
       const gatewayUrl = env('LAN_GATEWAY_URL');
       const tsUrl = env('LAN_TS_URL');
+      if (process.argv.includes('--measure-editor')) {
+        events = subscribeEvents(tsUrl, [EDITOR_SEND_EVENT]);
+        await events.ready;
+      }
       /* 桌面以生产来源顶替（见文件头注释）：https 满足 TLS 网关的来源要求，
          desktop.aiao.io 在工作台受信宿主名单里。 */
       const gatewayHash = pinHash(env('LAN_CERT'));
       browser = await chromium.launch({
         args: [
           '--disable-gpu',
-          /* 自动化等价于用户对 LNA 的一次性授权（套件文档已记录）。 */
+          /* 该浏览器单独关闭 LNA 检查，只验回显，不代表真实授权流程。 */
           '--disable-features=LocalNetworkAccessChecks',
           `--ignore-certificate-errors-spki-list=${gatewayHash}`
         ]
       });
       const page = await browser.newPage({ locale: 'en-US', serviceWorkers: 'block' });
       const hostRequests = [];
+      const renewal = process.argv.includes('--verify-ticket-renewal') ? { issued: 0, connected: 0 } : undefined;
       page.on('request', request => {
         const url = request.url();
         if (url.includes('overlay-host')) hostRequests.push(`request: ${url}`);
@@ -138,6 +168,13 @@ function main() {
       });
       page.on('websocket', socket => {
         if (netFails.length < 50) netFails.push(`WS ${socket.url()}`);
+        if (!renewal || socket.url() !== gatewayUrl.replace(/^http/u, 'ws') + '/chat') return;
+        socket.on('framesent', ({ payload }) => {
+          if (decodeKind(payload) === 'auth_host') renewal.connected++;
+        });
+        socket.on('framereceived', ({ payload }) => {
+          if (decodeKind(payload) === 'host_ticket') renewal.issued++;
+        });
       });
       page.on('console', message => {
         if ((message.type() === 'error' || message.type() === 'warning') && consoleErrors.length < 50)
@@ -208,7 +245,13 @@ function main() {
       const row = pane.locator('[data-target-id]');
       await expect(row).toContainText('Disconnected');
       await row.getByLabel('Pairing code').fill(await nextCode('目标登记配对'));
+      const exchange = page.waitForResponse(
+        response => response.url() === `${gatewayUrl}/pair` && response.request().method() === 'POST'
+      );
       await row.getByRole('button', { name: 'Connect', exact: true }).click();
+      const paired = await exchange;
+      if (!paired.ok()) throw new Error(`Pairing failed: ${paired.status()}`);
+      const { token } = await paired.json();
       await expect(row).toContainText('Connected');
 
       /* 远程工作树先产生未提交改动：B 机捕获心跳看到后，桌面编码窗口出现该行。 */
@@ -245,6 +288,17 @@ function main() {
           timeout: 30_000
         });
         console.log(JSON.stringify({ measurement: 'lan-workbench-echo', edit: 'remote draft', visible: true }));
+        if (renewal) await verifyTicketRenewal(renewal, tsUrl, workbench);
+        if (events) {
+          const result = await measureLanEditor({
+            frame: workbench,
+            events,
+            sampleClock: () => sampleGatewayClock(page, gatewayUrl, token),
+            edit: text => edit(tsUrl, text)
+          });
+          console.log(JSON.stringify({ measurement: 'lan-workbench-editor', browser: browser.version(), ...result }));
+          if (overBudget(result.p95Ms, result.thresholdMs)) process.exitCode = 1;
+        }
 
         /* AC#10：超 512 KiB 的文件拒收并提示原因。 */
         await edit(tsUrl, 'x'.repeat(512 * 1024 + 1), 'big.bin');
@@ -280,6 +334,7 @@ function main() {
     .finally(async () => {
       await browser?.close().catch(() => undefined);
       terminal?.close();
+      events?.close();
     });
 }
 

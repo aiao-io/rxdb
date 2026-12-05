@@ -18,6 +18,7 @@ import {
   type GitFile,
   type GitFileDiff,
   type GitHistoryComparison,
+  type GitInspection,
   type GitSnapshot,
   type GitStatus
 } from './git-protocol.js';
@@ -279,6 +280,18 @@ export class GitWorkbenchRuntime {
 
   async snapshot(projectId: string): Promise<GitSnapshot> {
     return this.lock(projectId, true, context => this.snapshotContext(context));
+  }
+
+  async inspect(projectId: string): Promise<GitInspection> {
+    return this.lock(projectId, true, async context => {
+      const status = await this.statusContext(context);
+      return {
+        snapshot: this.snapshotContext(context),
+        status,
+        branches: this.branchesAt(context.root, status.branch),
+        history: await this.historyAtHead(status.head)
+      };
+    });
   }
 
   async pathsAtAncestor(projectId: string, oid: string, paths: readonly string[]): Promise<string[]> {
@@ -595,10 +608,7 @@ export class GitWorkbenchRuntime {
   }
 
   async history(projectId: string): Promise<readonly GitCommit[]> {
-    return this.lock(projectId, true, async context => {
-      if (!(await this.statusContext(context)).head) return [];
-      return this.readCommitMetadata(await this.commitIds('HEAD'));
-    });
+    return this.lock(projectId, true, async context => this.historyAtHead((await this.statusContext(context)).head));
   }
 
   async compareHistory(projectId: string, branch: string): Promise<GitHistoryComparison> {
@@ -713,6 +723,7 @@ export class GitWorkbenchRuntime {
   checkoutRevision(projectId: string) {
     return this.lock(projectId, true, async context => ({
       origin: originUrl(new TextDecoder().decode(this.fs.readFile(`${context.root}/.git/config`))),
+      revision: context.revision,
       ...(await this.headContext(context))
     }));
   }
@@ -757,6 +768,10 @@ export class GitWorkbenchRuntime {
         throw cause;
       }
     });
+  }
+
+  private async historyAtHead(head: string | null): Promise<readonly GitCommit[]> {
+    return head ? this.readCommitMetadata(await this.commitIds('HEAD')) : [];
   }
 
   private async commitIds(ref: string): Promise<readonly string[]> {
@@ -865,8 +880,11 @@ export class GitWorkbenchRuntime {
   }
 
   private async branchesContext(context: ProjectContext): Promise<readonly GitBranch[]> {
-    const current = (await this.statusContext(context)).branch;
-    const refs = this.readBranchRefs(context.root);
+    return this.branchesAt(context.root, (await this.statusContext(context)).branch);
+  }
+
+  private branchesAt(root: string, current: string): readonly GitBranch[] {
+    const refs = this.readBranchRefs(root);
     if (current !== 'detached' && !refs.has(current)) refs.set(current, null);
     return [...refs]
       .sort(([left], [right]) =>

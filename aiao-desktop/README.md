@@ -79,9 +79,11 @@ pnpm nx run aiao-desktop-web:serve-static
 
 打开 `http://127.0.0.1:4411`。生产部署使用 HTTPS，并保留 `_headers` 中的 COOP / COEP 与 Service Worker 缓存规则。`pnpm nx serve aiao-desktop-web` 默认是开发构建，不注册 Service Worker。
 
-首次联网打开后，Worker 在应用稳定时注册（最长等待 30 秒），随后预缓存桌面与内置应用代码、SQLite WASM 和安装图标。等 Worker 安装完成后，断网刷新仍可启动桌面、使用内置应用并读取本地文件夹、备忘录和设置。外网内容及集成应用仍需要网络；终端 assets/vendor、媒体与同源游戏在使用时缓存，未下载过的资源不能离线首次使用。
+首次联网打开后，Worker 在应用稳定时注册（最长等待 30 秒）。普通标签页只预缓存桌面骨架并暖入口 JS/CSS；尚未打开的应用不会后台全量下载。安装 PWA 或在独立窗口中联网打开时，桌面才在后台缓存内置应用代码、SQLite WASM 和图标，并补缓存接管前已经加载的壁纸，不批量下载其他壁纸。
 
-打开或刷新页面时检查更新，在后台下载新版，当前窗口不会被强制刷新。下一次刷新或重新打开时使用已缓存完整的新版，SQLite 与 OPFS 数据继续保留。PWA 与同源浏览器标签页共用站点数据；安装不会复制、迁移或备份数据。
+离线前先给安装版留出联网下载时间：桌面资源缓存完成后，可以离线重开桌面、首次打开已缓存的内置应用并读取本地文件夹、备忘录和设置。外网内容及集成应用仍需要网络；终端 assets/vendor、媒体与同源游戏在使用时缓存，未下载过的资源不能离线首次使用。
+
+打开或刷新页面时检查更新，在后台下载新版，当前窗口不会被强制刷新。Worker 准备好新版后，下一次刷新或重新打开才会切换；独立窗口在联网时补齐新版桌面资源，SQLite 与 OPFS 数据继续保留。PWA 与同源浏览器标签页共用站点数据；安装不会复制、迁移或备份数据。
 
 正式构建回归：`pnpm nx run aiao-desktop-e2e:e2e --group=pwa`。图标源文件是 `apps/web/public/icons/desktop.svg`，修改后运行 `pnpm nx run aiao-desktop-web:pwa-icons`。验收边界见 [ADESK-US-009](requirements/stories/platform/ADESK-US-009-pwa.md)。
 
@@ -158,14 +160,21 @@ pnpm nx run aiao-desktop:deploy --preview   # 发布到 Preview 分支（https:/
 
 `_headers`（全站 COOP / COEP / X-Frame-Options）与 `_redirects`（`/saltline.html` 200 改写）放在 [apps/web/public](apps/web/public)，随构建发布。改了响应头要同步 [config.mjs](scripts/deploy/config.mjs) 的 `requiredHeaders`、[serve-static](apps/web/tools/serve-static.mjs) 与冒烟的桌面静态服务器；web 的 `serve` 开发配置只同步跨源隔离那两项。`deploy-test` 会校验它们一致。全站规则里不放 `Content-Security-Policy`：Pages 会把同名响应头拼起来，oauth 返回页自带的 CSP 会变成两条策略的拼接值。时限、传播等待与自定义域名都登记在 `config.mjs`。
 
-发布后的浏览器级验收，用真实的桌面加真实的 Aiao Code（要外网）：
+**已知发布风险：边缘改写入口。** 先用已发布产物事先记录的 SHA-256 运行 `verify-domains -- --expected-index-sha256="$PREVIOUS_ENTRY_SHA256"`。如果 Pages 域名匹配、仅 `desktop.aiao.io` 不匹配，而且差异是自动注入的 Web Analytics 脚本，先单独批准边缘配置变更，再按 [Cloudflare 网站和路径规则](https://developers.cloudflare.com/web-analytics/configuration-options/rules/) 只排除 `desktop.aiao.io` 的页面，不关闭整个域的统计。变更前记录原规则；变更后在两个域名以**同一个已发布摘要**复验，确认既有部署正常且不再改写，才进入新版本发布。若未通过，先核对规则作用范围和优先级，不上传新版本、不降低摘要门槛。[已发布入口的复测证据](requirements/evidence/2026-12-05/web-release-production-edge-recheck.json)
+
+发布后，在仓库根目录从**本次上传的构建**取入口摘要。先验两个生产域名的数据双向隔离，再验真实线上 Aiao Code：
 
 ```bash
-pnpm nx run aiao-desktop-e2e:verify-aiao-code --desktop-url=https://aiao-desktop.pages.dev
+ENTRY_SHA256=$(shasum -a 256 dist/aiao-desktop/apps/web/browser/index.html | cut -d ' ' -f 1)
+pnpm nx run aiao-desktop-e2e:verify-domains -- --expected-index-sha256="$ENTRY_SHA256"
+pnpm nx run aiao-desktop-e2e:verify-aiao-code --excludeTaskDependencies -- --desktop-url=https://aiao-desktop.pages.dev --expected-index-sha256="$ENTRY_SHA256"
+pnpm nx run aiao-desktop-e2e:verify-aiao-code --excludeTaskDependencies -- --desktop-url=https://desktop.aiao.io --expected-index-sha256="$ENTRY_SHA256"
 ```
+
+两个脚本使用全新浏览器上下文。双域名验收在两端分别新建测试文件夹、文稿、备忘录与外观设置，往返后检查互不泄露、各自保留。没有发布权限时，可用 `verify-domains -- --local --expected-index-sha256="$ENTRY_SHA256"` 在两个本机来源演练，但记录不是生产验收。摘要校验针对 Chromium 实际收到的 HTML；如果边缘服务向浏览器重写入口（例如自动注入 Analytics 脚本），即使普通 HTTP 检查通过也不能按本次产物验收。先核对并处理边缘改写，再重跑；不要从线上响应反取摘要替代本地候选摘要。
 
 - **回滚**：在 Cloudflare 面板 Workers & Pages → aiao-desktop → Deployments 里选命令结尾打印的回滚点，Rollback to this deployment。回滚只换静态产物，不回滚浏览器里已升级的数据：数据升级过之后，先对照 [ADESK-US-106](requirements/stories/desktop/ADESK-US-106-database-upgrade-path.md) 的「回滚目标」表，早于降级保护的部署不能再作为回滚目标（[D-16](requirements/decisions.md#d-16发布到-cloudflare-pages一键发布命令)）。
 - **自定义域名**：在同一个项目的 Custom domains 里添加（Pages 没有对应的 CLI），绑定后下一次发布会自动核对它的入口页（`inspect-live` 的只读核对读 [config.mjs](scripts/deploy/config.mjs) 的 `customDomains`，绑了新域名要同步登记）。`desktop.aiao.io` 已绑定；2026-11-14在真实Chrome配置中核对了同站项目与已有GitHub登录状态，记录见验收台账。换域名也换了桌面自己的 Origin：本地库、文件体与设置不会自动出现在新地址，旧地址上的数据原样留在旧地址（[ADESK-US-004](requirements/stories/platform/ADESK-US-004-custom-domain.md)）。
-- **发布前**：命令不重跑浏览器冒烟，完整门禁用 `pnpm nx run aiao-desktop:verify`。
+- **发布前**：命令不重跑浏览器冒烟，完整门禁用 `pnpm nx run aiao-desktop:verify`。 用 `pnpm nx run aiao-desktop-e2e:measure-launch-latency --parallel=1 -- --brotli --enforce-budget` 单独检查同一候选的 30 次冷启动；P95 高于 3000 ms 时保留原始样本并退出非零。
 
 本次生产部署 `b093f8b2` 已上传并完成线上复验，入口为 `desktop.aiao.io` 与 `aiao-desktop.pages.dev`；原始发布下载超时及后续95文件完整核对见[发布收尾记录](requirements/evidence/2026-11-14/release-closeout.json)。当前20/22个已立项故事Done，剩余物理键盘与VoiceOver实际验收。

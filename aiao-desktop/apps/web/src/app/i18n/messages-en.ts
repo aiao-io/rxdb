@@ -1334,9 +1334,6 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'error.backup.firstAidFirst': 'Run First Aid before exporting: {issues}',
   'error.backup.repairStopped':
     'Repair stopped because file references are damaged. Restore a known-good backup first.',
-  'error.backup.incompatibleVersion': 'This backup requires a matching version of Aiao Desktop.',
-  'error.backup.invalidArchive': 'The backup is invalid or damaged. Export a new backup and try again.',
-  'error.backup.storageFull': 'Storage is full. Free up space, then try again.',
   'error.backup.tooLarge': 'Desktop backups are limited to 256 MiB. Reduce the backup size and try again.',
   'error.calendar.calendar': 'This calendar is no longer available. Choose another calendar before saving.',
   'error.calendar.chooseCalendar': 'Choose a calendar.',

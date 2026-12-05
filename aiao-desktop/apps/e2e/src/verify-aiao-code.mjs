@@ -11,12 +11,12 @@
  *                         即桌面与 Aiao Code 都是线上版本的真实组合；发布后用它做浏览器级验收。
  *   --vscode-dist=<目录>  vscode.aiao.io 的请求改由本地构建产物应答（Aiao Code 发布前验证），响应头照
  *                         apps/aiao-vscode/public/_headers 补齐；这时屏蔽 Service Worker，免得它缓存本地产物。
+ *   --expected-index-sha256=<摘要>  要求浏览器收到的桌面入口与指定发布产物逐字节相同。
  *   --output=<文件>       保存带环境、产物摘要与页面错误的 JSON 报告。
  *   --headed              显示浏览器窗口。
  *   --screenshot=<文件>   终端跑通后截一张整页图。
  */
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { existsSync, statSync, writeFileSync } from 'node:fs';
 import { arch, cpus, platform, release } from 'node:os';
 import { extname, join, normalize, resolve } from 'node:path';
@@ -25,12 +25,14 @@ import { expect as playwrightExpect } from 'playwright/test';
 
 import { startDesktopServer } from './desktop-server.mjs';
 import { failureReasons, isPassed, recordConsoleError } from './harness/aiao-code-report.mjs';
+import { expectedIndexDigest, observeEntrypoint } from './harness/desktop-entrypoint.mjs';
 
 const VSCODE = 'https://vscode.aiao.io';
 const expect = playwrightExpect.configure({ timeout: 30_000 });
 const argument = name => process.argv.find(value => value.startsWith(`--${name}=`))?.slice(name.length + 3);
 const vscodeDist = argument('vscode-dist') ? resolve(process.cwd(), argument('vscode-dist')) : undefined;
 const desktopUrl = argument('desktop-url');
+const expected = expectedIndexDigest(argument('expected-index-sha256'));
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -88,6 +90,7 @@ const report = {
   },
   target: vscodeDist ? `local:${vscodeDist}` : VSCODE,
   desktop: desktopUrl ?? 'local build',
+  expectedIndexSha256: expected ?? null,
   checks: {},
   timings: {},
   desktopErrors: [],
@@ -131,12 +134,9 @@ const workbench = frame => frame.getByRole('region', { name: '浏览器开发工
 
 try {
   const entry = await page.goto(`${desktop.origin}/?boot=0`);
-  report.artifact = {
-    entryUrl: entry.url(),
-    indexSha256: createHash('sha256')
-      .update(await entry.body())
-      .digest('hex')
-  };
+  const observed = await observeEntrypoint(page, desktop.origin, entry, expected);
+  report.artifact = { entryUrl: entry.url(), ...observed };
+  if (observed.problems.length) throw new Error(observed.problems.join(' '));
   await page.locator('.win[data-app="finder"]').waitFor();
 
   /* #1 从 Dock 打开，工作台出现并报告就绪。 */

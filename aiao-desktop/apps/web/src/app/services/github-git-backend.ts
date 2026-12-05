@@ -5,6 +5,7 @@ import type {
   GitFile,
   GitFileDiff,
   GitFileVersion,
+  GitInspection,
   GitSnapshot,
   GitStatus,
   GitStatusEntry
@@ -221,6 +222,16 @@ function commits(value: unknown): readonly GitCommit[] {
   });
 }
 
+function inspection(value: unknown): GitInspection {
+  const item = recordOf(value, 'inspection');
+  return {
+    snapshot: snapshot(item['snapshot']),
+    status: status(item['status']),
+    branches: branches(item['branches']),
+    history: commits(item['history'])
+  };
+}
+
 function archive(value: unknown): Uint8Array {
   return bytesOf(value, 'archive');
 }
@@ -314,6 +325,7 @@ export class GithubGitBackend {
       const item = recordOf(value, 'checkoutRevision');
       return {
         origin: nullableStringOf(item['origin'], 'checkoutRevision.origin'),
+        revision: integerOf(item['revision'], 'checkoutRevision.revision'),
         branch: stringOf(item['branch'], 'checkoutRevision.branch'),
         head: nullableStringOf(item['head'], 'checkoutRevision.head')
       };
@@ -333,6 +345,10 @@ export class GithubGitBackend {
 
   snapshot(projectId: string): Promise<GitSnapshot> {
     return this.call('snapshot', { projectId }).then(snapshot);
+  }
+
+  inspect(projectId: string): Promise<GitInspection> {
+    return this.call('inspect', { projectId }).then(inspection);
   }
 
   remove(projectId: string, path: string): Promise<GitSnapshot> {

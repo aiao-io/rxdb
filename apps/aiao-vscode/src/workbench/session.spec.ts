@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createSavePreviewController } from './save-preview.js';
-import { WorkbenchSession, type WorkbenchBackend, type WorkbenchFiles } from './session.js';
+import { WorkbenchSession, type WorkbenchBackend, type WorkbenchFiles, type WorkbenchHeadProof } from './session.js';
 
 function fixture() {
   let revision = '1';
@@ -299,6 +299,72 @@ describe('WorkbenchSession', () => {
     expect(reopened.state.remoteConflicts.size).toBe(0);
     expect(reopened.state.files).toEqual({ 'main.ts': 'restored remotely', 'remote.ts': 'remote-2' });
     expect(reopened.getRemoteWrites()).toEqual({ ...recorded, revision: '3' });
+  });
+
+  it('只有匹配仓库身份与已提交文件摘要才清理回显，保留本地草稿与其他远程版本', async () => {
+    const { backend } = fixture();
+    const session = new WorkbenchSession(backend);
+    await session.open('first');
+    const source = { sourceId: 'paired', origin: 'https://github.com/a/b', branch: 'main' };
+    await session.applyExternalFiles({ 'image.bin': Uint8Array.of(0, 255), 'wait.ts': 'wait' }, ['main.ts'], {
+      mode: 'adjudicate',
+      projectId: 'first',
+      sourceId: source.sourceId
+    });
+    session.edit('draft.ts', 'local unsaved');
+    const blob = '06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8';
+    const proof: WorkbenchHeadProof = {
+      origin: source.origin,
+      branch: source.branch,
+      head: '2'.repeat(40),
+      revision: '2',
+      blobs: { 'image.bin': blob, 'main.ts': null, 'wait.ts': '0'.repeat(64) }
+    };
+    backend.readHead = vi
+      .fn<NonNullable<WorkbenchBackend['readHead']>>()
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ ...proof, branch: 'other' })
+      .mockResolvedValueOnce({ ...proof, origin: 'https://github.com/a/other' })
+      .mockResolvedValueOnce({ ...proof, revision: 'incorrect' })
+      .mockResolvedValueOnce(proof);
+    for (let check = 0; check < 4; check++) {
+      expect(await session.reconcileRemoteWrites('first', source)).toBe(false);
+      expect(session.getRemoteWrites()?.paths).toEqual(['image.bin', 'main.ts', 'wait.ts']);
+    }
+    expect(await session.reconcileRemoteWrites('first', source)).toBe(true);
+    expect(backend.readHead).toHaveBeenCalledWith('first', ['image.bin', 'main.ts', 'wait.ts']);
+    expect(session.getRemoteWrites()?.paths).toEqual(['wait.ts']);
+    expect(session.state.files).toEqual({
+      'image.bin': Uint8Array.of(0, 255),
+      'wait.ts': 'wait',
+      'draft.ts': 'local unsaved'
+    });
+    expect(session.getDrafts()['draft.ts']?.content).toBe('local unsaved');
+    expect(backend.save).toHaveBeenCalledTimes(1);
+  });
+
+  it('配对中止或远程批次换新后，不消费旧 HEAD 核对响应', async () => {
+    const { backend } = fixture();
+    const session = new WorkbenchSession(backend);
+    await session.open('first');
+    const source = { sourceId: 'paired', origin: 'https://github.com/a/b', branch: 'main' };
+    const options = { mode: 'adjudicate', projectId: 'first', sourceId: source.sourceId } as const;
+    await session.applyExternalFiles({}, ['main.ts'], options);
+    const proof = Promise.withResolvers<WorkbenchHeadProof>();
+    const reading = Promise.withResolvers<void>();
+    backend.readHead = vi.fn(() => {
+      reading.resolve();
+      return proof.promise;
+    });
+    const abort = new AbortController();
+    const checking = session.reconcileRemoteWrites('first', source, abort.signal);
+    await reading.promise;
+    abort.abort();
+    await session.applyExternalFiles({ 'main.ts': 'newer remote' }, [], options);
+    proof.resolve({ ...source, head: '2'.repeat(40), revision: '2', blobs: { 'main.ts': null } });
+    expect(await checking).toBe(false);
+    expect(session.getRemoteWrites()?.paths).toEqual(['main.ts']);
+    expect(session.state.files['main.ts']).toBe('newer remote');
   });
 
   it.each(['other-source', 'staged', 'stale-revision'] as const)(

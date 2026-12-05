@@ -5,7 +5,7 @@ status: In Progress
 priority: High
 epic: ADESK-EPIC-005
 created: 2026-11-22
-updated: 2026-12-03
+updated: 2026-12-05
 tags: [platform, desktop, tauri, storage, migration]
 dependsOn: [ADESK-US-010]
 capabilities: [rxdb:US-210]

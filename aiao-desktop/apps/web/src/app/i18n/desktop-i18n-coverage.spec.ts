@@ -8,6 +8,7 @@ import { DESKTOP_APP_MANIFESTS } from '../apps/app-manifests';
 import { ABOUT_EN, ABOUT_ZH } from './about-catalog';
 import { CALCULATOR_EN, CALCULATOR_ZH } from './calculator-catalog';
 import { CODING_EN, CODING_ZH } from './coding-catalog';
+import { DISK_UTILITY_EN, DISK_UTILITY_ZH } from './disk-utility-catalog';
 import { HELP_EN, HELP_ZH } from './help-catalog';
 import { DESKTOP_MESSAGES_EN } from './messages-en';
 import { DESKTOP_MESSAGES_ZH } from './messages-zh';
@@ -61,6 +62,7 @@ describe('desktop 目录覆盖门禁', () => {
       ...Object.keys(ABOUT_EN),
       ...Object.keys(CALCULATOR_EN),
       ...Object.keys(CODING_EN),
+      ...Object.keys(DISK_UTILITY_EN),
       ...Object.keys(PHOTOS_EN),
       ...Object.keys(REMOTE_TERMINAL_EN),
       ...Object.keys(SHELF_EN),
@@ -73,6 +75,7 @@ describe('desktop 目录覆盖门禁', () => {
       ...Object.keys(ABOUT_ZH),
       ...Object.keys(CALCULATOR_ZH),
       ...Object.keys(CODING_ZH),
+      ...Object.keys(DISK_UTILITY_ZH),
       ...Object.keys(PHOTOS_ZH),
       ...Object.keys(REMOTE_TERMINAL_ZH),
       ...Object.keys(SHELF_ZH),
@@ -90,6 +93,15 @@ describe('desktop 目录覆盖门禁', () => {
         'apps.about.name'
       ]);
       expect(Object.keys(catalog).filter(key => key.startsWith('apps.calculator.'))).toEqual(['apps.calculator.name']);
+    }
+  });
+
+  it('备份面板专用的恢复提示不进入开机目录', () => {
+    for (const catalog of [DESKTOP_MESSAGES_EN, DESKTOP_MESSAGES_ZH]) {
+      expect(catalog['error.backup.incompatibleVersion']).toBeUndefined();
+      expect(catalog['error.backup.invalidArchive']).toBeUndefined();
+      expect(catalog['error.backup.nativeWriteDenied']).toBeUndefined();
+      expect(catalog['error.backup.storageFull']).toBeUndefined();
     }
   });
 

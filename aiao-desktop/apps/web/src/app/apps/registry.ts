@@ -9,20 +9,25 @@ import {
   assertManifests
 } from '../services/desktop-apps';
 import { DESKTOP_APP_MANIFESTS } from './app-manifests';
-import { FinderApp } from './finder/finder';
 import { loadGithubApp } from './github/load-github-app';
+import { windowStylesheet } from './window-stylesheet';
 
 type Manifests = typeof DESKTOP_APP_MANIFESTS;
 type BuiltinAppId = { [K in keyof Manifests]: Manifests[K]['kind'] extends 'builtin' ? K : never }[keyof Manifests];
 
+export const loadFinderApp = () => import('./finder/finder').then(module => module.FinderApp);
+
+const loadTerminalStyles = windowStylesheet('terminal.css');
+
 /**
  * 内置应用的装载函数（D-18）：每个应用一次动态导入，窗口真正打开时才下载它的 chunk。
- * 只有 Finder 随壳层静态装载——桌面启动后会自动打开一个 Finder 窗口，它与磁盘服务本来就在首屏里。
+ * Finder 启动时并行加载，启动后仍自动打开原有窗口。
  * 新增内置应用时漏登记装载函数编译不过。
  */
 const BUILTIN_LOADERS: Readonly<Record<BuiltinAppId, AppLoader>> = {
-  finder: async () => FinderApp,
-  terminal: () => import('./terminal/terminal').then(m => m.TerminalApp),
+  finder: loadFinderApp,
+  terminal: () =>
+    Promise.all([import('./terminal/terminal'), loadTerminalStyles()]).then(([module]) => module.TerminalApp),
   github: loadGithubApp,
   coding: () => import('./coding/coding').then(m => m.RemoteCodingApp),
   calculator: () => import('./calculator/calculator').then(m => m.CalculatorApp),

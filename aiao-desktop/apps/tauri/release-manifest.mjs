@@ -1,7 +1,7 @@
-import { createHash } from 'node:crypto';
-import { createReadStream } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, extname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { releaseUrl } from './package.mjs';
 
 const extensions = new Map([
@@ -11,14 +11,19 @@ const extensions = new Map([
   ['windows-x86_64', '.exe']
 ]);
 
-async function digest(file) {
-  const hash = createHash('sha256');
-  let bytes = 0;
-  for await (const chunk of createReadStream(file)) {
-    hash.update(chunk);
-    bytes += chunk.length;
-  }
-  return { sha256: hash.digest('hex'), bytes };
+const verifierManifest = fileURLToPath(new URL('./release-verifier/Cargo.toml', import.meta.url));
+
+function verifyInstaller(platform, file, version, signature) {
+  const result = spawnSync(
+    'cargo',
+    ['run', '--locked', '--quiet', '--release', '--manifest-path', verifierManifest, '--', file, version],
+    { input: signature, encoding: 'utf8' }
+  );
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`The ${platform} installer signature check failed: ${result.stderr.trim()}`);
+  const checks = /^([a-f0-9]{64}) ([1-9]\d*)$/u.exec(result.stdout.trim());
+  if (!checks) throw new Error(`The ${platform} installer verifier returned invalid integrity data.`);
+  return { sha256: checks[1], bytes: Number(checks[2]) };
 }
 
 async function packageEntry(platform, artifact, version, directory) {
@@ -29,23 +34,20 @@ async function packageEntry(platform, artifact, version, directory) {
   if (extname(file).toLowerCase() !== extension || extname(url.pathname).toLowerCase() !== extension)
     throw new Error(`${platform} requires a ${extension} installer.`);
   const signature = (await readFile(`${file}.sig`, 'utf8')).trim();
-  const comment = Buffer.from(signature, 'base64').toString('utf8').split('\n')[2];
-  if (!comment?.startsWith('trusted comment: ') || !comment.split('\t').includes(`version:${version}`))
-    throw new Error(`The ${platform} signature must be written for version ${version}.`);
-  const checks = await digest(file);
-  if (!checks.bytes) throw new Error(`The ${platform} installer is empty.`);
+  const checks = verifyInstaller(platform, file, version, signature);
   return { platform, asset: { url: url.href, signature }, installer: { url: url.href, ...checks } };
 }
 
-export async function assembleRelease({ version, source, platforms }, directory = '.') {
+async function assembleRelease({ version, source, platforms }, directory) {
+  if (!process.env.AIAO_DESKTOP_UPDATE_PUBLIC_KEY?.trim())
+    throw new Error('Set AIAO_DESKTOP_UPDATE_PUBLIC_KEY to the Tauri signer public key used by the app.');
   if (typeof version !== 'string' || !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/u.test(version))
     throw new Error('Set the stable installer version as major.minor.patch.');
   releaseUrl(source);
   const entries = Object.entries(platforms ?? {});
   if (!entries.length) throw new Error('Provide at least one signed installer.');
-  const items = await Promise.all(
-    entries.map(([platform, artifact]) => packageEntry(platform, artifact, version, directory))
-  );
+  const items = [];
+  for (const [platform, artifact] of entries) items.push(await packageEntry(platform, artifact, version, directory));
   return {
     update: { version, platforms: Object.fromEntries(items.map(({ platform, asset }) => [platform, asset])) },
     installers: {

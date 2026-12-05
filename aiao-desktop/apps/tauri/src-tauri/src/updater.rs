@@ -252,10 +252,14 @@ mod tests {
             ..Config::default()
         };
         assert!(release_source(config.clone()).is_ok());
+        assert!(secure_url(
+            &Url::parse("https://example.test/latest.json?label=%23").unwrap()
+        ));
         for url in [
             "http://example.test/latest.json",
             "https://user@example.test/latest.json",
             "https://example.test/latest.json#x",
+            "https://example.test/latest.json#",
         ] {
             assert!(!secure_url(&Url::parse(url).unwrap()));
         }

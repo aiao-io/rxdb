@@ -55,6 +55,11 @@
             "input": "aiao-desktop/apps/web/src/app/apps/github/github.scss",
             "bundleName": "github",
             "inject": false
+          },
+          {
+            "input": "node_modules/@xterm/xterm/css/xterm.css",
+            "bundleName": "terminal",
+            "inject": false
           }
         ],
         "tsConfig": "aiao-desktop/apps/web/tsconfig.app.json",

@@ -23,3 +23,13 @@ AC#17 已验证本地工作树入口、克隆窗口和两个登记分支的离�
 2026-12-02 已在 Aiao Code 的 Chromium 假通道验证 AC#6 的编辑器裁决和 AC#9 的文件树与编辑器更新。真实 OPFS 工作区保留本地草稿和远程候选，采纳远程版后可以重载读回。工作台接收事件到编辑器显示的本机 P95 为 253.57 ms，共 30 次。桌面网关、仓库身份传递、工作树写入范围和跨机仍待联合验收。[工作台验收](../../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md) · [原始采样](../evidence/2026-12-02/editor-remote-loopback.json)
 
 同一假通道已复验重载后补齐断线期间的新版本，保存记录不包含远程文件体。更换配对或出现本地修订和暂存改动时，远程候选不会自动覆盖本地文件。2026-12-03 经真实网关宿主页链（`gateway-overlay-host-test` 的 AC#6 用例）完成桌面接线验收：工作台本地缓冲改为「local draft」后，远程端再改出「remote draft v2」，状态栏出现「远程冲突 (1)」，裁决对话框同时展示本地与远程双方内容，采纳远程版本后编辑器读出远程内容、冲突清空。[重连采样](../evidence/2026-12-02/editor-remote-reconnect.json)
+
+2026-12-05 同机回环复跑 LAN 套件，按唯一捕获标识核对 30 次真实 Git 工作树扫描与桌面行刷新，P95 为 64.83 ms（阈值 1 s）。仅核对桌面行，不替代 Aiao Code 编辑器或 AC#12 异机验收。[原始样本与校时](../evidence/2026-12-05/lan-latency-loopback-onrender.json)
+
+2026-12-05 补验 AC#14 的正式桌面与 Aiao Code。远端提交、推送且桌面只 Fetch 时，编辑器仍持有 `edit.txt` 和 `delete.txt` 的回显。复现手动 Pull 显示成功、实际仍有两项未提交的缺陷。修复后，只有本地 HEAD 仍在共同基线、暂存区未改且合并结果与已推送的上游树完全一致，才允许在 Pull 时将这些路径纳入提交；暂存、分叉和无关文件三个反例不会触发。重跑读到本地新 HEAD、空的 Git 改动列表以及桌面回显行已清理。Aiao Code 显示已提交的修改和删除、保留无关未保存草稿，但仍保留两个路径的注入记录，AC#14 尚未通过。[正式产物与阶段结果](../evidence/2026-12-05/overlay-pull-editor-head-recheck.json) · [端到端复现](../../gateway/browser/overlay-host/pull-editor.spec.mjs)
+
+随后在双正式构建补验 AC#14：Aiao Code 的工作区路由此前未转发 `readHead`，现只对绑定项目转发；网关路径退出 overlay 不再被当作文件删除。仅 Fetch 时原 HEAD 和两个注入路径不变；手动 Pull 后本地 HEAD 前进，Git 工作树无改动，已提交的修改摘要和删除分别匹配，桌面行与编辑器归属均清空，同时保留未保存的 README 草稿。
+
+同一套件补验 AC#17：真实 Claude SDK 通过回环模型夹具执行克隆，在远程保留未推送提交。桌面从已发布分支导入工作树，Aiao Code 能读原 README，但已提交到远程、未发布的文件没有进入本地工作树。之后未提交的 README 编辑正常回显；只在远程提交时仍保留回显，本地也提交同内容后才清理桌面行和编辑器归属。宿主端到端 5/5；两条用例都已纳入 `gateway-overlay-host-test`。未发布、未覆盖真实外网或异机 AC#12。[双构建指纹与实测结果](../evidence/2026-12-05/overlay-commit-cleanup-dual-build.json)
+
+`main-5RXSB3KH.js` 的实际工作树复验也通过 AC#14：等待提示可见，仅 Fetch 后仍在原 HEAD 并保留两条回显；Pull 后本地提交树的修改摘要、删除与干净工作树均匹配，桌面行与编辑器注入归属清空，README 草稿保留。验收行已关闭，AC#12 双机计时和阶段 C 依赖不因此关闭。[同指纹复验](../evidence/2026-12-05/aiao-code-lan-editor-phase-trace.json)

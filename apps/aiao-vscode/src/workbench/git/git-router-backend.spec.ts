@@ -95,6 +95,25 @@ describe('Git backend router', () => {
     expect(github.save).toHaveBeenCalledWith('github:octo/repo@main', {}, 'sha', ['old.ts']);
   });
 
+  it('只向当前绑定的桌面项目转发 HEAD 核对，不访问其他后端', async () => {
+    const proof = {
+      origin: 'https://github.com/example/repo',
+      branch: 'main',
+      head: 'a'.repeat(40),
+      revision: '2',
+      blobs: { 'missing.txt': null }
+    };
+    const readHead = vi.fn(async () => proof);
+    const desktop = { id: 'bound', backend: { ...fakeBackend(), readHead } };
+    const scoped = createRouterBackend({ local, github, desktop });
+    expect(router.readHead).toBeUndefined();
+    expect(scoped.readHead).toBeDefined();
+    await expect(scoped.readHead?.('bound', ['missing.txt'])).resolves.toEqual(proof);
+    await expect(scoped.readHead?.('local', ['missing.txt'])).resolves.toBeNull();
+    await expect(scoped.readHead?.('github:example/repo@main', ['missing.txt'])).resolves.toBeNull();
+    expect(readHead).toHaveBeenCalledExactlyOnceWith('bound', ['missing.txt']);
+  });
+
   it('routes pull to the selected remote backend and returns its snapshot', async () => {
     const snapshot = { projectId: 'github:octo/repo@main', revision: 'head-2', files: { 'a.ts': 'remote' } };
     github.pull = vi.fn(async () => snapshot);

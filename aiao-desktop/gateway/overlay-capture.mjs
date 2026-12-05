@@ -19,6 +19,7 @@ function candidates(status) {
 }
 
 const unsafe = Symbol('unsupported file');
+const changedDuringCapture = new Error('Working tree changed during capture');
 
 async function readBlob(root, path, algorithm, payload) {
   const name = join(root, path);
@@ -43,7 +44,7 @@ async function readBlob(root, path, algorithm, payload) {
         position += chunk.length;
       }
       const after = await file.stat({ bigint: true });
-      if (after.ctimeNs !== stat.ctimeNs) throw new Error('Working tree changed during capture');
+      if (after.ctimeNs !== stat.ctimeNs) throw changedDuringCapture;
       const hasRange = payload && (payload.start < position || (position === 0 && payload.start === 0));
       return { oid: hash.digest('hex'), size: Number(stat.size), bytes: hasRange ? Buffer.concat(chunks) : null };
     } finally {
@@ -57,8 +58,7 @@ async function readBlob(root, path, algorithm, payload) {
 }
 
 /** 每次完整采样成功后替换元数据。载荷按版本现读，仅保留当次请求的字节。 */
-export function overlayCapture(directory) {
-  const git = worktreeGit(directory);
+export function overlayCapture(directory, git = worktreeGit(directory)) {
   let previous = new Map();
   let scope;
   let pending = Promise.resolve();
@@ -105,15 +105,21 @@ export function overlayCapture(directory) {
         );
         if (payload && same) bytes = blob?.bytes ?? null;
       }
-      if (JSON.stringify(await readOverlayRepository(directory)) !== key)
-        throw new Error('Repository changed during capture');
+      if (JSON.stringify(await readOverlayRepository(directory)) !== key) throw changedDuringCapture;
     }
     previous = next;
     scope = key;
     return { snapshot: { identity, rows: [...next.values()] }, bytes };
   }
   function enqueue(path, version, range) {
-    const result = pending.then(() => scan(path, version, range));
+    const result = pending.then(async () => {
+      try {
+        return await scan(path, version, range);
+      } catch (error) {
+        if (error !== changedDuringCapture) throw error;
+        return scan(path, version, range);
+      }
+    });
     pending = result.then(
       () => undefined,
       () => undefined

@@ -12,6 +12,20 @@
         "command": "node --test *.spec.mjs"
       }
     },
+    "macos-offline-kit": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node aiao-desktop/apps/tauri/offline-acceptance.mjs prepare"
+      }
+    },
+    "test-release": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "aiao-desktop/apps/tauri",
+        "command": "node --test release-manifest.integration.mjs"
+      }
+    },
     "lint": {
       "executor": "nx:run-commands",
       "options": {
@@ -21,7 +35,7 @@
     },
     "test-native": {
       "executor": "nx:run-commands",
-      "dependsOn": [{ "projects": ["aiao-desktop-web"], "target": "build" }],
+      "dependsOn": ["test-release", { "projects": ["aiao-desktop-web"], "target": "build" }],
       "options": {
         "cwd": "aiao-desktop/apps/tauri/src-tauri",
         "command": "cargo test --locked --bin aiao-desktop"
@@ -37,13 +51,14 @@
     },
     "release-manifest": {
       "executor": "nx:run-commands",
+      "cache": false,
       "options": {
         "command": "node aiao-desktop/apps/tauri/release-manifest.mjs"
       }
     },
     "tauri-package": {
       "executor": "nx:run-commands",
-      "dependsOn": ["test", { "projects": ["aiao-desktop-web"], "target": "build" }],
+      "dependsOn": ["test", "test-release", { "projects": ["aiao-desktop-web"], "target": "build" }],
       "options": {
         "cwd": "aiao-desktop/apps/tauri",
         "command": "node package.mjs release"

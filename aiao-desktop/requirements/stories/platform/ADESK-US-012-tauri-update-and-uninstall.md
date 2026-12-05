@@ -5,7 +5,7 @@ status: In Progress
 priority: Medium
 epic: ADESK-EPIC-005
 created: 2026-11-22
-updated: 2026-12-03
+updated: 2026-12-05
 tags: [platform, desktop, tauri, update, uninstall]
 dependsOn: [ADESK-US-010, ADESK-US-011]
 capabilities: [rxdb:US-210]
@@ -64,7 +64,7 @@ INVEST 检查清单:
 
 ## 验收证据
 
-运行 `pnpm nx run aiao-desktop-tauri:test-native` 校验迁移恢复、卸载边界和安装包签名。系统退出、重装后的显式恢复和磁盘工具中的检查更新需从候选应用包复验。 [验收记录与原始结果](../../plans/ADESK-US-012-evidence.md)。
+运行 `pnpm nx run aiao-desktop-tauri:test-native` 校验迁移恢复、卸载边界和安装包签名。系统退出、重装后的显式恢复和磁盘工具中的检查更新需从候选应用包复验。 AC#7 已在 macOS 隔离候选实测登记写入失败及同一进程重试；Windows 尚未验收。 [验收记录与原始结果](../../plans/ADESK-US-012-evidence.md)。
 
 ## 技术笔记
 

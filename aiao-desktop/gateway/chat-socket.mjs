@@ -1,3 +1,4 @@
+import { channel as diagnosticChannel } from 'node:diagnostics_channel';
 import { addAbortListener } from 'node:events';
 import { WebSocket, WebSocketServer } from 'ws';
 import { overlayChannel } from './overlay-channel.mjs';
@@ -15,6 +16,8 @@ function decode(bytes, binary) {
 }
 
 const HOST_FRAMES = ['overlay_pull', 'overlay_read', 'overlay_ack'];
+export const OVERLAY_HOST_SEND_CHANNEL = 'aiao.desktop.gateway.overlay-host-change-sent';
+const hostChangeSent = diagnosticChannel(OVERLAY_HOST_SEND_CHANNEL);
 
 /**
  * 接受一次认证帧；失去配对、关闭窗口或撤销后，挂起的问题与模型请求一起终止。
@@ -29,7 +32,12 @@ function connect(socket, authorize, config, writer, terminal) {
   function send(event) {
     if (socket.readyState !== WebSocket.OPEN || lease?.aborted || hostLease?.aborted) return;
     if (socket.bufferedAmount > 128 * 1024) return stop();
-    socket.send(JSON.stringify(event));
+    const payload = JSON.stringify(event);
+    const trace =
+      hostLease && event.kind === 'overlay_changes' && !event.full && event.rows.length && hostChangeSent.hasSubscribers;
+    const at = trace ? Date.now() : undefined;
+    socket.send(payload);
+    if (at !== undefined) hostChangeSent.publish({ at, rows: event.rows });
   }
   function createChannel() {
     const next = turnChannel(

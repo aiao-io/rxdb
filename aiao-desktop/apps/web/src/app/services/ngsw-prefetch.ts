@@ -3,7 +3,7 @@
  *
  * ngsw-config 里桌面组（js/css/wasm/icons）是 lazy：SW 接管页面后，任何一次 fetch 命中该组的资源都会被写进缓存。
  * 因此「全量预取」就是拿 ngsw.json 里 desktop 组的 url 清单，逐个 fetch 一遍——只走网络与缓存，不执行任何 JS。
- * 普通网页只额外暖一次已加载的入口资源，让第二次访问的首屏也能命中缓存。
+ * 普通网页只额外暖一次入口资源；安装版还补缓存已经加载、但未经过 SW 的壁纸。
  */
 
 export const DESKTOP_ASSET_GROUP = 'desktop';
@@ -55,6 +55,31 @@ export function documentEntryUrls(doc: Document): readonly string[] {
   return urls;
 }
 
+type WallpaperTiming = Pick<
+  PerformanceResourceTiming,
+  'name' | 'initiatorType' | 'workerStart' | 'responseStatus' | 'decodedBodySize'
+>;
+
+/** 只补缓存当前页已下载、且下载时还未被 SW 接管的同源壁纸，不扫描壁纸组清单。 */
+export function loadedWallpaperUrls(baseUri: string, entries: readonly WallpaperTiming[]): readonly string[] {
+  const folder = new URL('wallpapers/', baseUri).href;
+  return [
+    ...new Set(
+      entries
+        .filter(
+          entry =>
+            entry.name.startsWith(folder) &&
+            entry.initiatorType === 'fetch' &&
+            entry.workerStart === 0 &&
+            entry.responseStatus >= 200 &&
+            entry.responseStatus < 300 &&
+            entry.decodedBodySize > 0
+        )
+        .map(entry => entry.name)
+    )
+  ];
+}
+
 interface NgswManifest {
   assetGroups?: readonly { name: string; urls?: readonly string[] }[];
 }
@@ -87,6 +112,7 @@ export interface NgswPrefetchHost {
   readonly waitForControl: () => Promise<boolean>;
   readonly onAppInstalled: (handler: () => void) => void;
   readonly entryUrls: () => readonly string[];
+  readonly wallpaperUrls: () => readonly string[];
 }
 
 export const browserNgswPrefetchHost: NgswPrefetchHost = {
@@ -97,7 +123,9 @@ export const browserNgswPrefetchHost: NgswPrefetchHost = {
       typeof navigator !== 'undefined' && 'serviceWorker' in navigator ? navigator.serviceWorker : undefined
     ),
   onAppInstalled: handler => window.addEventListener('appinstalled', handler, { once: true }),
-  entryUrls: () => documentEntryUrls(document)
+  entryUrls: () => documentEntryUrls(document),
+  wallpaperUrls: () =>
+    loadedWallpaperUrls(document.baseURI, performance.getEntriesByType('resource') as PerformanceResourceTiming[])
 };
 
 export interface NgswPrefetchOptions {
@@ -109,7 +137,9 @@ export interface NgswPrefetchOptions {
 export async function runNgswPrefetch(host: NgswPrefetchHost, options: NgswPrefetchOptions): Promise<void> {
   if (!(await host.waitForControl())) return;
   await prefetchAssets(host.entryUrls(), host.fetch, 1);
-  if (options.full) await prefetchAssets(await desktopAssetUrls(host.fetch), host.fetch);
+  if (!options.full) return;
+  const desktop = await desktopAssetUrls(host.fetch);
+  await prefetchAssets([...host.wallpaperUrls(), ...desktop], host.fetch);
 }
 
 /** 后台任务统一收口：失败只在控制台留警告，不产生未处理拒绝。 */
