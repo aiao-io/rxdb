@@ -2,13 +2,8 @@
  * @fileoverview 同步 SHA-256（FIPS 180-4），只为提交指纹而存在。
  *
  * @remarks
- * **为什么要自己写一份摘要。** 指纹必须是同步的：`computeChangeUnitFingerprint()`
- * 被工作树捕获路径在写原语内部逐条调用，那里没有 await 的余地；而本仓能拿到的现成实现
- * 没有一个同时满足「同步」与「浏览器 + Node 都能跑」：
- *
- * - `crypto.subtle.digest()` 是 **Promise**，且只在 secure context 里存在；
- * - `node:crypto` 的 `createHash()` 是同步的，但 `packages/rxdb` 要跑在浏览器里；
- * - `@aiao/utils` 的 crypto 一律是 WebCrypto 之上的异步封装。
+ * 工作树写入与提交图校验都需要同步摘要。Node 使用原生 `crypto.hash`，浏览器和小程序用下面的 JavaScript 实现。
+ * 通过 `process.getBuiltinModule` 获取 Node 内建模块，浏览器产物不需要解析 `node:crypto`。
  *
  * **为什么是 SHA-256 而不是随便一个更短的散列。** 这些指纹会被写进**永不可变**的提交历史：
  * 换算法 = 全库已有 `contentFingerprint` 全部作废。所以要选一个 RFC 冻结、有公开测试向量、
@@ -131,6 +126,8 @@ const padMessage = (message: Uint8Array): Uint8Array => {
  * 调用点可能按不同编码入摘要。
  */
 export const sha256Hex = (message: Uint8Array): string => {
+  const nativeHash = typeof process === 'undefined' ? undefined : process.getBuiltinModule?.('node:crypto')?.hash;
+  if (nativeHash) return nativeHash('sha256', message, 'hex');
   const padded = padMessage(message);
   const view = new DataView(padded.buffer);
   const state = Uint32Array.from(INITIAL_STATE);
