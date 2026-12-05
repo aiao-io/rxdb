@@ -1,12 +1,16 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 macOS 最终 DMG 主程序权限门禁
+
+实际挂载两份只读演练 DMG：`0700` 主程序被拒，`0755` 通过权限和架构检查，两份均正常卸载且输入未变。演练明确替换了签名、公证相关命令，不是正式分发通过证据。Tauri 工具回归先 3 项失败，修复后 **52/52**，lint 通过。预留的 Mac 隔离包未修改或启动，HOME 仍为空。[DMG 对照、既有候选摘要及系统拒绝回执](evidence/2026-12-06/macos-final-dmg-executable-mode-gate.json)。
+
 ## 2026-12-06 Aiao Code 远程编辑器 HEAD 历史复用
 
-在冻结的 `main-RPPY4NCI.js` 上做 A/B/B/A 回环：每组完整 30 次，旧版 P95 **545.25 / 559.27 ms**，候选 **443.36 / 440.31 ms**，两轮均通过 500 ms 门槛。候选在测量窗口不再重复请求 history，保留状态与保存路径；单测覆盖 HEAD 改变后重新读历史。此结果只证明同机，没发布 Aiao Code，未关闭跨机 LAN 验收。[校时、逐次发送与正文可见、分段、源码与产物指纹](evidence/2026-12-06/aiao-code-editor-head-history-qualification.json)。
+在冻结的 `main-RPPY4NCI.js` 上做 A/B/B/A 回环：每组完整 30 次，旧版 P95 **545.25 / 559.27 ms**，候选 **443.36 / 440.31 ms**，两轮均通过 500 ms 门槛。候选在测量窗口不再重复请求 history，保留状态与保存路径；单测覆盖 HEAD 改变后重新读历史。合并版本重新构建后，同一 Web/编辑器入口摘要的独立 30 次回环 P95 **492.31 ms**，文件往返及宿主页回归通过。[合并后回执](evidence/2026-12-06/aiao-code-editor-head-history-integrated.json)。这些结果只证明同机，没发布 Aiao Code，未关闭跨机 LAN 验收。[校时、逐次发送与正文可见、分段、源码与产物指纹](evidence/2026-12-06/aiao-code-editor-head-history-qualification.json)。
 
 ## 2026-12-06 生产别名复验固定本次入口摘要
 
-旧只读巡检可能在两个别名都返回同一个旧版本时通过。新增回归先红，修复后 91 项通过。部署地址通过但生产别名失败时，命令给出带本次上传摘要的复验命令；不会用生产巡检替代 Preview。真实生产只读检查仍因自定义域 Chromium 入口不符退出 1。未上传、未改边缘配置。[复验记录](evidence/2026-12-06/web-production-pinned-alias-recheck.json)。
+旧只读巡检可能在两个别名都返回同一个旧版本时通过。新增回归先红，修复后 91 项通过。部署地址通过但生产别名失败时，命令给出带本次上传摘要的复验命令；不会用生产巡检替代 Preview。干净提交上的真实生产只读复验仍因自定义域 Chromium 入口不符退出 1；合并后重新跑发布测试 91 项全过，冻结 Web 指纹不变。未上传、未改边缘配置。[复验记录](evidence/2026-12-06/web-production-pinned-alias-recheck.json)。
 
 ## 2026-12-06 三端 SC-005 缓存还原与生产 Chromium 复查
 
