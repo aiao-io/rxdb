@@ -398,10 +398,17 @@ export const localMail = {
     await helpers.launch('Photos');
     const photos = helpers.win('photos');
     await photos.locator('[data-pi]').first().dblclick();
-    await expect(photos.locator('.stage img')).toBeVisible();
-    const url = await photos.locator('.stage img').getAttribute('src');
+    const image = photos.locator('.stage img');
+    await expect(image).toBeVisible();
+    await expect(image).toHaveAttribute('src', '/assets/photos/sydney-fur-seals.webp');
     await choose(photos, '[data-pshare]', 'Mail Draft');
-    expect((await field('Message').inputValue()).replace(/\/\d+px-/, '/')).toBe(url.replace(/\/\d+px-/, '/'));
+    await expect(field('Subject')).toHaveValue('Sydney (AU), Coast, Australian Fur Seals');
+    const sharedPhoto = new URL(await field('Message').inputValue());
+    expect(sharedPhoto.origin).toBe('https://upload.wikimedia.org');
+    const photoFile = 'Sydney_(AU),_Coast,_Australian_Fur_Seals_--_2019_--_3489.jpg';
+    expect(decodeURIComponent(sharedPhoto.pathname).replace(/\/\d+px-/, '/')).toBe(
+      `/wikipedia/commons/thumb/3/3b/${photoFile}/${photoFile}`
+    );
     await panel().getByRole('button', { name: 'Discard Changes', exact: true }).click();
 
     await helpers.closeAll();

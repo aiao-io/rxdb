@@ -103,7 +103,13 @@ export const worldClock = {
     await win.getByRole('button', { name: 'Resume', exact: true }).click();
     await win.locator('[data-ctab="world"]').click();
     await page.clock.runFor(3000);
-    await expect(page.locator('[data-nb-title]', { hasText: 'Timer finished' })).toBeVisible();
+    const banner = page.locator('[data-nb-title]', { hasText: 'Timer finished' });
+    await expect
+      .poll(async () => {
+        await render();
+        return banner.isVisible();
+      })
+      .toBe(true);
     await win.locator('[data-ctab="timer"]').click();
     await render();
     await expect(readout).toHaveText('0:00');

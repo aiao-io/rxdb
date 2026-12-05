@@ -29,8 +29,11 @@ async function verifyCompactLayout(session, monitor) {
   await helpers.spotlight('dark mode');
   await page.keyboard.press('Enter');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('#spot')).toHaveCount(0);
 
-  const edge = await monitor.locator('[data-rz="e"]').boundingBox();
+  const resizeHandle = monitor.locator('[data-rz="e"]');
+  await resizeHandle.click({ trial: true });
+  const edge = await resizeHandle.boundingBox();
   const x = edge.x + edge.width / 2;
   const y = edge.y + edge.height / 2;
   await page.mouse.move(x, y);

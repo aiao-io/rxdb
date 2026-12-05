@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-05 Chromium 五组定向复验
+
+同一份正式 Web `main-GLYI3CWG.js` 不重建，只修正检查脚本：启动台纳入本地聊天，邮件分享区分本地缩略图与对外分享地址，磁盘抹掉定位当前确认按钮，活动监视器等待窗口边缘可拖动，时钟用虚拟时钟推进通知渲染。真实 Chromium 首轮 **5/5**、不重试；检查脚本 lint 与 104 项工具自检通过。该结果不能替代全量 Chromium 和产品门禁。[产物与测试文件摘要](evidence/2026-12-05/chromium-smoke-harness-recheck.json)
+
 ## 2026-12-05 合并版 Web 的严格冷启动达标
 
 正式 Web `main-GLYI3CWG.js` 在上一轮聚合门禁退出后，单独跑 30 次 Brotli 冷启动和 30 次计算器热打开。冷启动 P95 **2974 ms**（门槛 **3000 ms**），热打开 P95 **53 ms**，严格命令退出 0。上一版 `main-72IC6KZE.js` 的 3070 ms 失败不抹掉；全量产品门禁和线上发布另验。[同摘要与 60 个原始样本](evidence/2026-12-05/launch-latency-integrated-candidate.json)
