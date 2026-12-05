@@ -68,7 +68,7 @@ pnpm nx run aiao-desktop-tauri:verify-mac-cross-schema -- "$WORKSPACE" "$PIN" fi
 pnpm nx run aiao-desktop-tauri:verify-mac-cross-schema -- "$WORKSPACE" "$PIN" reopen "$FIRST_RECEIPT"
 ```
 
-核对新活动代际为 `2026120502`、两次代际与文件体清单一致、原库与两个合成文稿的摘要匹配。除 D-28 指定的 `Music/lofi-loop.mp3` 外，工具还逐项核对所有旧文件体同路径保留且字节不变；对出厂样例按旧／新摘要验证实际替换，不允许其他文件以相同大小的内容静默变化。[真实留存副本正反例](../evidence/2026-12-06/macos-real-cross-schema-file-body-preservation.json)。工具只读检查落盘状态，发现非空 WAL 或回滚日志会失败；不要手工清理或 checkpoint 来补成正常退出证据。`runtime: not-verified` 必须和两轮界面与退出记录一起归档才可作为验收依据；仍不抵扣 Windows、正式分发或整机断网。
+核对新活动代际为 `2026120502`、两次代际与文件体清单一致、原库与两个合成文稿的摘要匹配。除 D-28 指定的 `Music/lofi-loop.mp3` 外，工具还逐项核对所有旧文件体同路径保留且字节不变；对出厂样例按旧／新摘要验证实际替换，不允许其他文件以相同大小的内容静默变化。[真实留存副本正反例](../evidence/2026-12-06/macos-real-cross-schema-file-body-preservation.json)。 文件体存在不等于 Finder 仍可访问：两轮回执的 `preservedDesktopFileRows` 还须等于旧库的 186 条，核对原文件和目录的名称、父目录、类型及内容引用；出厂音频只允许内容引用按上述规则替换。[目录与引用正反例](../evidence/2026-12-06/macos-real-cross-schema-directory-preservation.json)。工具只读检查落盘状态，发现非空 WAL 或回滚日志会失败；不要手工清理或 checkpoint 来补成正常退出证据。`runtime: not-verified` 必须和两轮界面与退出记录一起归档才可作为验收依据；仍不抵扣 Windows、正式分发或整机断网。
 
 ## 升级应先暂存，原地覆盖只作故障对照（US-012 #4 的 macOS 部分）
 

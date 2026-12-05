@@ -65,3 +65,5 @@ Windows x64 的 `0.1.0` 和 `0.1.1` 隔离 NSIS 候选已完成交叉构建。�
 入库的 `verify-mac-cross-schema` 已在同一历史旧库及两份迁移后留存副本上校验原库、两代文稿和重开代际，另以回滚日志和错误阶段作为负例。[只读门禁回执](../evidence/2026-12-06/macos-real-cross-schema-readback-gate.json)。真正的界面读回与正常退出仍按 [Mac 交接清单](macos-native-acceptance-kit.md#真实旧库升级后从界面读回us-012-1)执行。
 
 只读门禁新增整批旧文件体对账：两份留存的实际迁移快照分别通过，95 个非出厂例外文件体同路径保留，出厂音频替换匹配预先锁定的两份摘要。只改普通文件体一个字节且保持长度的独立副本，在首次迁移对账时被拒。此处没有再次启动候选。[回执](../evidence/2026-12-06/macos-real-cross-schema-file-body-preservation.json)
+
+进一步核对旧库 186 条文件与目录记录：迁移后及重开同一代际均保留原名称、类型、父目录及内容引用（D-28 出厂音频仅允许内容引用换成预定新字节）。真实留存快照仅改普通文件名、所有文件体仍在时，门禁也会拒绝。[只读回执](../evidence/2026-12-06/macos-real-cross-schema-directory-preservation.json)
