@@ -41,7 +41,10 @@ function fakeFetch(handlers) {
     const entry = handlers[pathname];
     assert.ok(entry, `没有为 ${pathname} 准备应答`);
     const queue = Array.isArray(entry) ? entry : [entry];
-    const step = queue[Math.min(calls.filter(call => call.pathname === pathname).length - 1, queue.length - 1)];
+    const step =
+      typeof entry === 'function' ?
+        entry(new Headers(init.headers))
+      : queue[Math.min(calls.filter(call => call.pathname === pathname).length - 1, queue.length - 1)];
     if (step instanceof Error) throw step;
     return new Response(step.body, { status: step.status ?? 200, headers: step.headers ?? ISOLATED });
   };
@@ -79,7 +82,78 @@ test('逐个文件对账通过：_headers 与 _redirects 不是站点内容，�
   const distDir = await fixture(t, SITE);
   const { result, calls } = await run(distDir, GOOD);
   assert.deepEqual(result, { checked: 3, failures: [] });
-  assert.deepEqual(calls.map(call => call.pathname).sort(), ['/', '/assets/worker.js', '/main.js']);
+  assert.deepEqual(calls.map(call => call.pathname).sort(), ['/', '/', '/assets/worker.js', '/main.js']);
+});
+
+function isChromiumNavigation(headers) {
+  return /Chrome\//u.test(headers.get('user-agent') ?? '') && headers.get('accept')?.startsWith('text/html');
+}
+
+test('发布对账不能把仅对 Chromium 请求改写的入口算为本次构建', async t => {
+  const distDir = await fixture(t, SITE);
+  const { result, calls } = await run(distDir, {
+    ...GOOD,
+    '/': headers => ({ body: SITE['index.html'] + (isChromiumNavigation(headers) ? '<script></script>' : '') })
+  });
+  assert.equal(result.checked, 3);
+  assert.equal(result.failures.length, 1);
+  assert.equal(result.failures[0].path, 'index.html');
+  assert.match(result.failures[0].reason, /Chromium 请求头：内容与构建产物不一致/);
+  assert.equal(calls.filter(call => isChromiumNavigation(new Headers(call.init.headers))).length, 1);
+});
+
+test('Chromium 入口同样要求正确的状态码及必需响应头', async t => {
+  const distDir = await fixture(t, SITE);
+  for (const [reply, problem] of [
+    [{ status: 302, body: '' }, /Chromium 请求头：状态码 302/],
+    [{ body: SITE['index.html'], headers: {} }, /Chromium 请求头：响应头.*缺少/]
+  ]) {
+    const { result } = await run(distDir, {
+      ...GOOD,
+      '/': headers => (isChromiumNavigation(headers) ? reply : GOOD['/'])
+    });
+    assert.equal(result.failures.length, 1);
+    assert.match(result.failures[0].reason, problem);
+  }
+});
+
+test('别名的 Chromium 入口未传播时保留原始失败原因，随后验到本次构建才通过', async t => {
+  const distDir = await fixture(t, SITE);
+  let chromiumRequests = 0;
+  const waits = [];
+  const { result } = await run(
+    distDir,
+    {
+      ...GOOD,
+      '/': headers => (isChromiumNavigation(headers) && ++chromiumRequests === 1 ? STALE_INDEX : GOOD['/'])
+    },
+    { propagation: PROPAGATION, onWait: info => waits.push(info) }
+  );
+  assert.deepEqual(result, { checked: 3, failures: [] });
+  assert.equal(chromiumRequests, 2);
+  assert.equal(waits.length, 1);
+  assert.match(waits[0].reason, /Chromium 请求头：内容与构建产物不一致/);
+});
+
+test('传播等待后不能把不同时刻各自通过的两种入口拼成一次通过', async t => {
+  const distDir = await fixture(t, SITE);
+  let plain = 0;
+  let chromium = 0;
+  const { result } = await run(
+    distDir,
+    {
+      ...GOOD,
+      '/': headers => {
+        if (isChromiumNavigation(headers)) return ++chromium === 1 ? STALE_INDEX : FRESH_INDEX;
+        return ++plain === 1 ? FRESH_INDEX : { status: 404, body: 'not found' };
+      }
+    },
+    { propagation: PROPAGATION }
+  );
+  assert.equal(plain, 2);
+  assert.equal(chromium, 1);
+  assert.equal(result.failures.length, 1);
+  assert.match(result.failures[0].reason, /状态码 404/);
 });
 
 test('请求不跟随重定向、不用缓存', async t => {
@@ -160,7 +234,7 @@ test('本次部署独有的地址要求立即一致：内容不一致不等待�
   const { result, calls } = await run(distDir, { ...GOOD, '/': [STALE_INDEX, FRESH_INDEX] });
   assert.equal(result.failures.length, 1);
   assert.match(result.failures[0].reason, /内容与构建产物不一致/);
-  assert.equal(calls.filter(call => call.pathname === '/').length, 1);
+  assert.equal(calls.filter(call => call.pathname === '/' && !call.init.headers).length, 1);
 });
 
 test('别名在传播窗口内先返回旧部署：轮询到指向本次部署就通过，只提示一次', async t => {
@@ -172,7 +246,7 @@ test('别名在传播窗口内先返回旧部署：轮询到指向本次部署�
     { propagation: PROPAGATION, onWait: info => waits.push(info) }
   );
   assert.deepEqual(result, { checked: 3, failures: [] });
-  assert.equal(calls.filter(call => call.pathname === '/').length, 3);
+  assert.equal(calls.filter(call => call.pathname === '/' && !call.init.headers).length, 3);
   assert.equal(waits.length, 1);
   assert.equal(waits[0].path, 'index.html');
   assert.match(waits[0].reason, /内容与构建产物不一致/);
@@ -187,7 +261,7 @@ test('旧部署还缺新增的响应头，同样算传播没完成：等到带�
     { propagation: PROPAGATION }
   );
   assert.deepEqual(result.failures, []);
-  assert.equal(calls.filter(call => call.pathname === '/').length, 2);
+  assert.equal(calls.filter(call => call.pathname === '/' && !call.init.headers).length, 2);
 });
 
 test('等到时限仍是旧部署：才算失败，失败信息带原因与已等待的时间', async t => {
@@ -200,7 +274,7 @@ test('等到时限仍是旧部署：才算失败，失败信息带原因与已�
   assert.equal(result.failures.length, 1);
   assert.equal(result.failures[0].path, 'index.html');
   assert.match(result.failures[0].reason, /内容与构建产物不一致.*已等待 \d+ 秒仍未指向本次部署/);
-  const attempts = calls.filter(call => call.pathname === '/').length;
+  const attempts = calls.filter(call => call.pathname === '/' && !call.init.headers).length;
   assert.ok(attempts >= 2 && attempts <= 8, `轮询次数应受时限约束：${attempts}`);
 });
 
@@ -212,7 +286,7 @@ test('传播等待只针对「200 但不一致」：404 与重定向是确定的
   ]) {
     const { result, calls } = await run(distDir, { ...GOOD, '/': missing }, { propagation: PROPAGATION });
     assert.equal(result.failures.length, 1);
-    assert.equal(calls.filter(call => call.pathname === '/').length, 1);
+    assert.equal(calls.filter(call => call.pathname === '/' && !call.init.headers).length, 1);
   }
 });
 
@@ -224,7 +298,7 @@ test('传播等待不吞网络错误：用尽重试后直接报请求失败，�
     { propagation: PROPAGATION, retries: 1 }
   );
   assert.match(result.failures[0].reason, /请求失败.*fetch failed/);
-  assert.equal(calls.filter(call => call.pathname === '/').length, 2);
+  assert.equal(calls.filter(call => call.pathname === '/' && !call.init.headers).length, 2);
 });
 
 test('waitUntilReachable：只要有 HTTP 应答（哪怕 404）就算连得上，不多请求', async () => {

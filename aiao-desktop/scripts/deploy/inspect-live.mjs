@@ -8,13 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { deployConfig } from './config.mjs';
-
-const chromiumHeaders = {
-  'User-Agent':
-    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36',
-  Accept:
-    'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7'
-};
+import { chromiumNavigationHeaders } from './navigation-headers.mjs';
 
 function inspectResponseSet({ targets, requiredHeaders, fetchImpl }, headers) {
   return Promise.all(
@@ -62,7 +56,7 @@ function summarize(entries) {
 export async function inspectEntrypoints({ targets, requiredHeaders, fetchImpl = fetch }) {
   const settings = { targets, requiredHeaders, fetchImpl };
   const [plain, browser] = (
-    await Promise.all([inspectResponseSet(settings), inspectResponseSet(settings, chromiumHeaders)])
+    await Promise.all([inspectResponseSet(settings), inspectResponseSet(settings, chromiumNavigationHeaders)])
   ).map(summarize);
   const matchesPlain = browser.entries.every(
     (entry, index) => !!entry.sha256 && entry.sha256 === plain.entries[index].sha256
