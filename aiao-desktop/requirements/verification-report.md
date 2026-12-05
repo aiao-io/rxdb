@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 地图精简后的 Mac 候选
+
+`6ecd2ebc3` 正式 Web `main-RPPY4NCI.js` 通过需求、格式、密钥扫描及 Chromium 地图、离线资源 2/2 组零重试。地图使用拦截的响应，未验证真实服务。[构建、指纹与冒烟结果](evidence/2026-12-06/maps-streamline-offline-workflow.json) · [同入口的 Mac 包](evidence/2026-12-06/macos-offline-kit-maps-streamline-candidate.json)通过严格 ad-hoc 整包检查、入口、样式、按需块及初始卷核对。联网负例在独立副本被拒；预留 HOME 仍空。不是整机断网、Windows 实机或正式发布通过记录。
+
 ## 2026-12-06 同摘要的真实 WebGPU 和编辑器回环
 
 桌面 Chrome 实际使用 WebGPU 运行四个本地聊天模型。四个模型都下载了真实响应体并生成可见回复；Qwen3 单列验证思考和最终回复；禁止模型网络后刷新，SmolLM2 135M 从既有缓存再次生成，没有下载。缓存缺失的阻断负例另列，不当成生成成功。[真实 GPU 报告](evidence/2026-12-06/local-chat-webgpu-maps-opfs.json)

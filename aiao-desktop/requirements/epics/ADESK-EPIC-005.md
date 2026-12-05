@@ -50,7 +50,7 @@ owner: jimmy
 
 再次同步 Maps 默认底图改动后，`941491200` 重建为 `main-5ZMY33EJ.js`。[macOS arm64 `0.1.2` 新候选](../evidence/2026-12-06/macos-offline-kit-maps-opfs-candidate.json) 已复核严格 ad-hoc 签名、入口与按需块、初始卷，独立联网对照被拒；预留 HOME 未启动。[Windows x64 新候选](../evidence/2026-12-06/windows-native-maps-opfs-candidate-pair.json)已从双版本安装器解包，确认 x64 PE、卸载保护、同 schema `2026120502` 及与 Mac 相同的 Web 资源。上一轮的 `main-M4KTTIAB.js` 只保留为历史证据。最新候选都未完成本轮真实设备验收，也不是正式发行物。
 
-远端 `8581de76d` 又修改了地图运行代码；`main-5ZMY33EJ.js` 的候选和回执仍有效，但只代表该历史摘要。先对新合并代码重建并核对内嵌字节，再锁定新候选供本轮实机验收。两轮都不能用交叉构建或联网演练代替整机断网、Windows 运行及正式发行。
+远端 `8581de76d` 又修改了地图运行代码；`6ecd2ebc3` 重建为 `main-RPPY4NCI.js`。[新 Mac arm64 `0.1.2` 候选](../evidence/2026-12-06/macos-offline-kit-maps-streamline-candidate.json)通过严格 ad-hoc 签名和内嵌字节核对，联网对照在启动前被拒，预留 HOME 仍为空。`main-5ZMY33EJ.js` 的回执只代表该历史摘要。Mac 整机断网和 Windows 实机仍未执行。
 
 ## 剩余验收顺序
 
