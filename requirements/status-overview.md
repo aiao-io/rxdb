@@ -10,8 +10,8 @@
 | :------------- | :--- |
 | ✅ Done        | 100  |
 | 🚧 In Progress | 13   |
-| 👀 In Review   | 20   |
-| 📝 Backlog     | 27   |
+| 👀 In Review   | 39   |
+| 📝 Backlog     | 8    |
 | 🚫 Blocked     | 0    |
 | **合计**       | 160  |
 
@@ -34,7 +34,7 @@ Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关
 - [US-706 服务器兜底与认证](stories/future/US-706-p2p-fallback-auth.md)：未通过 AC#3～#5（3/6）
 - [US-707 跨运行时 demo 与多实例 e2e](stories/future/US-707-p2p-cross-runtime-e2e.md)：未通过 AC#4～#8（5/8）
 
-## 待评审（20 条）
+## 待评审（39 条）
 
 - [US-029 按作用域的成员写权限：实体声明作用域与所需权限，本地写入口快速拒绝，三端按行显隐入口](stories/core/US-029-rbac-owner-role-permission.md)：AC 已全部通过
 - [US-030 实体元数据层的声明式存储约束](stories/core/US-030-declarative-storage-constraints.md)：AC 已全部通过
@@ -55,6 +55,25 @@ Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关
 - [US-316 撤销/重做的多仓库作用域：几个实体合起来撤，跨它们的事务整条撤](stories/collaboration/US-316-multi-repository-history-scope.md)：AC 已全部通过
 - [US-317 待推送清单：与待推数同一口径的历史项流](stories/collaboration/US-317-pushable-histories.md)：AC 已全部通过
 - [US-318 本地外键级联删除与源删除记进同一个事务：一次撤销整组恢复，互相引用的也撤得回来](stories/collaboration/US-318-cascade-delete-one-transaction.md)：AC 已全部通过
+- [US-507 BOM 图骨架：物料、修订与多重边 BOM 行](stories/domain/US-507-bom-graph-skeleton.md)：AC 已全部通过
+- [US-508 BOM 视图解析：类型/组织/修订/生效期过滤](stories/domain/US-508-bom-view-resolution.md)：AC 已全部通过
+- [US-509 DAG 约束与环路检测下沉存储层](stories/domain/US-509-bom-dag-cycle-detection.md)：AC 已全部通过
+- [US-510 多级展开与 where-used 反查](stories/domain/US-510-bom-multilevel-explosion.md)：AC 已全部通过
+- [US-511 展开数量正确性：用量语义、三类损耗、虚拟件穿透](stories/domain/US-511-bom-quantity-semantics.md)：AC 已全部通过
+- [US-512 替代组与替代策略](stories/domain/US-512-bom-substitute-group.md)：AC 已全部通过
+- [US-513 联产品与副产品：多输出物料流](stories/domain/US-513-bom-coproduct-byproduct.md)：AC 已全部通过
+- [US-514 成本卷算](stories/domain/US-514-bom-cost-rollup.md)：AC 已全部通过
+- [US-515 变更管理（ECN）驱动的生效期](stories/domain/US-515-bom-change-management.md)：AC 已全部通过
+- [US-516 EBOM ↔ MBOM 映射与差异对比](stories/domain/US-516-ebom-mbom-mapping.md)：AC 已全部通过
+- [US-517 可配置销售 BOM：特征、选项与选择条件](stories/domain/US-517-configurable-sales-bom.md)：AC 已全部通过
+- [US-518 序列与批次有效性](stories/domain/US-518-bom-unit-lot-effectivity.md)：AC 已全部通过
+- [US-519 扩展属性：jsonb 值 + attr_def 元数据 + 热字段提升](stories/domain/US-519-bom-extension-attributes.md)：AC 已全部通过
+- [US-520 工艺路线挂接与工序投料分摊](stories/domain/US-520-bom-routing-operation.md)：AC 已全部通过
+- [US-521 ERP/MRP 集成契约](stories/domain/US-521-bom-erp-mrp-integration.md)：AC 已全部通过
+- [US-522 三框架 BOM 编辑与展开视图](stories/domain/US-522-bom-tri-framework-ui.md)：AC 已全部通过
+- [US-523 as-built / as-maintained 实例 BOM](stories/domain/US-523-bom-as-built-instance.md)：AC 已全部通过
+- [US-524 工艺路线本体：工序、工作中心、工时与费率](stories/domain/US-524-routing-master-model.md)：AC 已全部通过
+- [US-525 BOM 端到端 demo：一份数据集走完全域](stories/domain/US-525-bom-end-to-end-demo.md)：AC 已全部通过
 - [US-713 P2P demo 管理后台：管理员总览并处置账号与服务](stories/future/US-713-p2p-admin-console.md)：未通过 AC#11（1/11）
 
 ## 阻塞（0 条）
@@ -188,25 +207,25 @@ Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关
 
 ### [BOM 领域模型](epics/epic-009-bom-domain-model.md)
 
-- ⬜ [US-507 BOM 图骨架：物料、修订与多重边 BOM 行](stories/domain/US-507-bom-graph-skeleton.md)
-- ⬜ [US-508 BOM 视图解析：类型/组织/修订/生效期过滤](stories/domain/US-508-bom-view-resolution.md)
-- ⬜ [US-509 DAG 约束与环路检测下沉存储层](stories/domain/US-509-bom-dag-cycle-detection.md)
-- ⬜ [US-510 多级展开与 where-used 反查](stories/domain/US-510-bom-multilevel-explosion.md)
-- ⬜ [US-511 展开数量正确性：用量语义、三类损耗、虚拟件穿透](stories/domain/US-511-bom-quantity-semantics.md)
-- ⬜ [US-512 替代组与替代策略](stories/domain/US-512-bom-substitute-group.md)
-- ⬜ [US-513 联产品与副产品：多输出物料流](stories/domain/US-513-bom-coproduct-byproduct.md)
-- ⬜ [US-514 成本卷算](stories/domain/US-514-bom-cost-rollup.md)
-- ⬜ [US-515 变更管理（ECN）驱动的生效期](stories/domain/US-515-bom-change-management.md)
-- ⬜ [US-516 EBOM ↔ MBOM 映射与差异对比](stories/domain/US-516-ebom-mbom-mapping.md)
-- ⬜ [US-517 可配置销售 BOM：特征、选项与选择条件](stories/domain/US-517-configurable-sales-bom.md)
-- ⬜ [US-518 序列与批次有效性](stories/domain/US-518-bom-unit-lot-effectivity.md)
-- ⬜ [US-519 扩展属性：jsonb 值 + attr_def 元数据 + 热字段提升](stories/domain/US-519-bom-extension-attributes.md)
-- ⬜ [US-520 工艺路线挂接与工序投料分摊](stories/domain/US-520-bom-routing-operation.md)
-- ⬜ [US-521 ERP/MRP 集成契约](stories/domain/US-521-bom-erp-mrp-integration.md)
-- ⬜ [US-522 三框架 BOM 编辑与展开视图](stories/domain/US-522-bom-tri-framework-ui.md)
-- ⬜ [US-523 as-built / as-maintained 实例 BOM](stories/domain/US-523-bom-as-built-instance.md)
-- ⬜ [US-524 工艺路线本体：工序、工作中心、工时与费率](stories/domain/US-524-routing-master-model.md)
-- ⬜ [US-525 BOM 端到端 demo：一份数据集走完全域](stories/domain/US-525-bom-end-to-end-demo.md)
+- 👀 [US-507 BOM 图骨架：物料、修订与多重边 BOM 行](stories/domain/US-507-bom-graph-skeleton.md)
+- 👀 [US-508 BOM 视图解析：类型/组织/修订/生效期过滤](stories/domain/US-508-bom-view-resolution.md)
+- 👀 [US-509 DAG 约束与环路检测下沉存储层](stories/domain/US-509-bom-dag-cycle-detection.md)
+- 👀 [US-510 多级展开与 where-used 反查](stories/domain/US-510-bom-multilevel-explosion.md)
+- 👀 [US-511 展开数量正确性：用量语义、三类损耗、虚拟件穿透](stories/domain/US-511-bom-quantity-semantics.md)
+- 👀 [US-512 替代组与替代策略](stories/domain/US-512-bom-substitute-group.md)
+- 👀 [US-513 联产品与副产品：多输出物料流](stories/domain/US-513-bom-coproduct-byproduct.md)
+- 👀 [US-514 成本卷算](stories/domain/US-514-bom-cost-rollup.md)
+- 👀 [US-515 变更管理（ECN）驱动的生效期](stories/domain/US-515-bom-change-management.md)
+- 👀 [US-516 EBOM ↔ MBOM 映射与差异对比](stories/domain/US-516-ebom-mbom-mapping.md)
+- 👀 [US-517 可配置销售 BOM：特征、选项与选择条件](stories/domain/US-517-configurable-sales-bom.md)
+- 👀 [US-518 序列与批次有效性](stories/domain/US-518-bom-unit-lot-effectivity.md)
+- 👀 [US-519 扩展属性：jsonb 值 + attr_def 元数据 + 热字段提升](stories/domain/US-519-bom-extension-attributes.md)
+- 👀 [US-520 工艺路线挂接与工序投料分摊](stories/domain/US-520-bom-routing-operation.md)
+- 👀 [US-521 ERP/MRP 集成契约](stories/domain/US-521-bom-erp-mrp-integration.md)
+- 👀 [US-522 三框架 BOM 编辑与展开视图](stories/domain/US-522-bom-tri-framework-ui.md)
+- 👀 [US-523 as-built / as-maintained 实例 BOM](stories/domain/US-523-bom-as-built-instance.md)
+- 👀 [US-524 工艺路线本体：工序、工作中心、工时与费率](stories/domain/US-524-routing-master-model.md)
+- 👀 [US-525 BOM 端到端 demo：一份数据集走完全域](stories/domain/US-525-bom-end-to-end-demo.md)
 
 ### [模型驱动后台管理框架](epics/epic-010-model-driven-admin-framework.md)
 

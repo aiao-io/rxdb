@@ -10,8 +10,8 @@
 import {
   EntityStaticType,
   EntityType,
-  getEntityMetadata,
   getEntityStatus,
+  getEntityStorageMetadata,
   planMutationWrites,
   RxDBMutationsMap,
   toStorageConstraintViolationError
@@ -126,7 +126,7 @@ export default async <T extends EntityType = EntityType>(
   // ========== 处理 CREATE 操作 ==========
   const applyCreates = async (EntityType: T, entities: InstanceType<T>[]) => {
     entities.forEach(e => all_entities.add(e));
-    const meta = getEntityMetadata(EntityType);
+    const meta = getEntityStorageMetadata(adapter.rxdb, EntityType);
 
     // 生成 INSERT SQL；生成器读的就是这一刻的字段值。多对多中间表的行 id 由两端派生（US-228）：
     // 库里已有同一对（关联过、只是没加载进内存）时保留那一行，下面按 id 读回来交给这个实例
@@ -169,7 +169,7 @@ export default async <T extends EntityType = EntityType>(
   // ========== 处理 UPDATE 操作（按 patch 分组优化）==========
   const applyUpdates = async (EntityType: T, entities: InstanceType<T>[]) => {
     entities.forEach(e => all_entities.add(e));
-    const meta = getEntityMetadata(EntityType);
+    const meta = getEntityStorageMetadata(adapter.rxdb, EntityType);
 
     const repo = adapter.getRepository<typeof EntityType, PGliteRepository<typeof EntityType>>(EntityType);
 
@@ -210,7 +210,7 @@ export default async <T extends EntityType = EntityType>(
   // ========== 处理 DELETE 操作 ==========
   const applyRemoves = async (EntityType: T, entities: InstanceType<T>[]) => {
     if (entities.length === 0) return;
-    const meta = getEntityMetadata(EntityType);
+    const meta = getEntityStorageMetadata(adapter.rxdb, EntityType);
 
     // 生成 DELETE SQL
     for (const statement of generate_entity_deletes_sql(meta, adapter.tableSet, entities)) {
