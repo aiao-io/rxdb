@@ -32,6 +32,8 @@ owner: jimmy
 
 发布前验签门禁已通过：必须校验安装器字节与签名绑定的版本，验签失败不生成新清单；同一批字节还必须匹配先前平台分发检查批准的摘要，[真实更新验签夹具已覆盖错包和多平台部分失败](../evidence/2026-12-06/native-release-approved-installer-digest.json)。发布页、更新源和安装包地址也与原生端一致，拒绝 URL 片段（包括空 `#`）。[发行地址正反例](../evidence/2026-12-05/native-release-url-contract.json) · [发行前验签证据](../evidence/2026-12-05/native-release-manifest-verification.json)。发布构建缺少 HTTPS 更新源或更新公钥时会在打包前停止；隔离候选仍不启用更新源。[发布配置门禁](../evidence/2026-12-05/native-release-updater-config-gate.json)。格式不合法的更新公钥也会在打包前被拒绝；[双平台参数回归及 macOS 打包反例](../evidence/2026-12-05/native-release-invalid-updater-key.json)已通过。
 
+发布清单现在只写到全新的目录：两份文件先暂存，再一起出现在目标路径；重复生成、旧目录残缺和两次并行生成都不会混用不同验收批次的清单。[夹具回归与命令回执](../evidence/2026-12-06/native-release-manifest-pair.json)。没有上传或发布。
+
 同一个 Web 发布候选重新打包的 [macOS `0.1.2` 原生回归](../evidence/2026-12-05/macos-current-native-candidate-reopen.json)已通过包内启动、内置计算器、退出与重开；两次 SQLite 快检通过，文件记录与文件体不变。该轮设备仍联网，不抵扣整机离线验收。此后修复了本地候选缺少资源签名的问题：[新版 ad-hoc 候选](../evidence/2026-12-05/macos-candidate-adhoc-integrity.json)完整包校验通过，篡改图标会被拒绝，同一包启动与重开均通过；仍不是正式签名或已公证的发行物。
 
 同一台 Mac 足够验证 macOS 候选，不需要第二台 Mac。[整机断网与安全替换的验证步骤](../plans/macos-native-acceptance-kit.md)可在这台机器执行；断网取证工具已入库；[合并版 `0.1.2` 候选](../evidence/2026-12-05/macos-offline-kit-merged-candidate.json)通过严格包完整性检查，包内有麦克风用途声明和签名授权；联网负例未启动应用，暂存的 HOME 仍为空。此前的 Windows x64 `0.1.1` → `0.1.2` NSIS 候选使用合并前的 Web 产物，解包核对了版本、x64 应用及卸载保护；工作区仍须通过磁盘工具确认删除。[交叉构建与解包检查](../evidence/2026-12-05/windows-native-current-candidate-pair.json)不能代替 [Windows 实机验收](../plans/windows-native-acceptance-kit.md)。

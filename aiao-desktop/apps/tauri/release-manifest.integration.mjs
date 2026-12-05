@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -29,14 +29,14 @@ async function fixture(t) {
     platforms: { 'darwin-aarch64': { file: basename(file), url, approvedSha256 } }
   };
   const inputPath = join(root, 'release-input.json');
-  const output = join(root, 'out');
+  const output = join(root, 'release', 'out');
   return {
     input,
     file,
     output,
-    async generate(key = publicKey) {
+    async generate(key = publicKey, destination = output) {
       await writeFile(inputPath, JSON.stringify(input));
-      await exec(process.execPath, [script, inputPath, output], {
+      await exec(process.execPath, [script, inputPath, destination], {
         env: { ...process.env, AIAO_DESKTOP_UPDATE_PUBLIC_KEY: key }
       });
     }
@@ -69,6 +69,45 @@ test('验签成功后为同一安装器生成更新清单和公开完整性信�
       'darwin-aarch64': { url, sha256: '8f656532054be444809b855027a4c0bd6f58df5e07ec0877d9796ff41cf96018', bytes: 38 }
     }
   });
+});
+
+test('同一输出路径不可重复生成清单，保留上次已验证的两个文件', async t => {
+  const release = await fixture(t);
+  await release.generate();
+  const latest = join(release.output, 'latest.json');
+  const installers = join(release.output, 'installers.json');
+  const before = [await readFile(latest), await readFile(installers)];
+  const entry = release.input.platforms['darwin-aarch64'];
+  entry.url = entry.url.replace(basename(release.file), 'replacement.dmg');
+  await assert.rejects(release.generate(), /already exists/u);
+  assert.deepEqual([await readFile(latest), await readFile(installers)], before);
+});
+
+test('拒绝现存输出目录，不补写残缺清单，也不接管空目录', async t => {
+  const release = await fixture(t);
+  await mkdir(join(release.output, 'installers.json'), { recursive: true });
+  await assert.rejects(release.generate(), /already exists/u);
+  assert.deepEqual(await readdir(release.output), ['installers.json']);
+  await rm(join(release.output, 'installers.json'), { recursive: true });
+  await assert.rejects(release.generate(), /already exists/u);
+  assert.deepEqual(await readdir(release.output), []);
+});
+
+test('并发生成同一输出只有一个成功，不能留下来自两次输入的清单', async t => {
+  const release = await fixture(t);
+  const other = await fixture(t);
+  const url = `${other.input.source}/alternative.dmg`;
+  other.input.platforms['darwin-aarch64'].url = url;
+  const results = await Promise.allSettled([release.generate(), other.generate(publicKey, release.output)]);
+  assert.equal(results.filter(result => result.status === 'fulfilled').length, 1);
+  assert.match(results.find(result => result.status === 'rejected').reason.message, /already exists/u);
+  const [latest, installers] = await Promise.all(
+    ['latest.json', 'installers.json'].map(name => readFile(join(release.output, name), 'utf8').then(JSON.parse))
+  );
+  const winner = results[0].status === 'fulfilled' ? release.input.platforms['darwin-aarch64'].url : url;
+  assert.equal(latest.platforms['darwin-aarch64'].url, winner);
+  assert.equal(installers.platforms['darwin-aarch64'].url, winner);
+  assert.deepEqual(await readdir(dirname(release.output)), [basename(release.output)]);
 });
 
 test('有效的 Tauri 更新签名不能替代系统分发检查锁定的摘要', async t => {

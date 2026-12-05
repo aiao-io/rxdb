@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, extname, resolve } from 'node:path';
+import { lstat, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { releaseUrl } from './package.mjs';
 
@@ -63,17 +63,39 @@ async function assembleRelease({ version, source, platforms }, directory) {
   };
 }
 
+async function requireNewOutput(output) {
+  try {
+    await lstat(output);
+  } catch (error) {
+    if (error.code === 'ENOENT') return;
+    throw error;
+  }
+  throw new Error(`Release output already exists: ${output}. Choose a new directory.`);
+}
+
+async function writePublication(output, { update, installers }) {
+  await requireNewOutput(output);
+  const parent = dirname(output);
+  await mkdir(parent, { recursive: true });
+  const staging = await mkdtemp(join(parent, '.aiao-release-'));
+  try {
+    await writeFile(join(staging, 'latest.json'), `${JSON.stringify(update, null, 2)}\n`);
+    await writeFile(join(staging, 'installers.json'), `${JSON.stringify(installers, null, 2)}\n`);
+    await requireNewOutput(output);
+    await rename(staging, output).catch(async error => {
+      await requireNewOutput(output);
+      throw error;
+    });
+  } catch (error) {
+    await rm(staging, { recursive: true, force: true });
+    throw error;
+  }
+}
+
 if (import.meta.main) {
   const [, , input, output] = process.argv;
   if (!input || !output) throw new Error('Pass the release input JSON and the output directory.');
   const inputPath = resolve(input);
-  const { update, installers } = await assembleRelease(
-    JSON.parse(await readFile(inputPath, 'utf8')),
-    dirname(inputPath)
-  );
-  await mkdir(output, { recursive: true });
-  await Promise.all([
-    writeFile(resolve(output, 'latest.json'), `${JSON.stringify(update, null, 2)}\n`),
-    writeFile(resolve(output, 'installers.json'), `${JSON.stringify(installers, null, 2)}\n`)
-  ]);
+  const publication = await assembleRelease(JSON.parse(await readFile(inputPath, 'utf8')), dirname(inputPath));
+  await writePublication(resolve(output), publication);
 }
