@@ -33,7 +33,7 @@ CI 的 `setup` job 每轮都会执行。表格里各 spec 那一行写的 `node 
 | [coverage-serve.mjs](#coverage-servemjs)                                    | 本地查覆盖率                                 | 起一个静态 HTTP 服务，把 Istanbul HTML 报告渲染出来                                                           | `pnpm coverage:serve`                                                         |
 | [e2e-static-server.mjs](#e2e-static-servermjs)                              | Playwright webServer                         | 直接 `node` 起 SPA 静态服务，避免 nx file-server 残留孤儿进程占端口                                           | `node scripts/e2e-static-server.mjs --root <dir> --port <n>`                  |
 | `e2e-static-server.spec.mjs`                                                | 改静态服务后                                 | Node test runner，覆盖缺 root / 端口占用 / SPA fallback / 路径穿越                                            | `node --test scripts/e2e-static-server.spec.mjs`                              |
-| [merge-vitest-reports.mjs](#merge-vitest-reportsmjs)                        | browser 覆盖跑完                             | 把 Node 与 browser 的 Istanbul JSON + JUnit testsuite 合并到唯一门禁目录                                      | `rxdb-plugin-search:test-browser`                                             |
+| [merge-vitest-reports.mjs](#merge-vitest-reportsmjs)                        | browser 覆盖跑完                             | 把 Node 与 browser（或 N 个分片）的 Istanbul JSON + JUnit testsuite 合并到唯一门禁目录                        | `rxdb-plugin-search:test-browser`                                             |
 | [merge-vitest-reports.spec.mjs](#merge-vitest-reports-specmjs)              | 改 merger 后                                 | Node test runner，覆盖 coverage union + JUnit 计数累加                                                        | `node --test scripts/merge-vitest-reports.spec.mjs`                           |
 | [test-all-log.mjs](#test-all-logmjs)                                        | 跑 `test-all` 想留档                         | 包一层 Nx affected，跑后写结构化报告（耗时/缓存/失败/跳过）到日志                                             | `pnpm test-all:log`                                                           |
 | [test-all-log.spec.mjs](#test-all-log-specmjs)                              | 改 test-all-log 后                           | Node test runner，覆盖 `formatNxLog` / `parseNxLog` / `renderReport`                                          | `node --test scripts/test-all-log.spec.mjs`                                   |
@@ -278,6 +278,9 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
   2. `mergeJunitFiles(nodeFile, browserFile, outputFile)`：
      - 解析两份 JUnit XML，按 `<testsuites>` 根属性累加 `tests / failures / errors / time`；
      - 两边的 `<testsuite>` 块原文追加到合并文件，避免 Nx 端 CI 报告只看到某一份。
+  3. `mergeCoverageDirectoryList(dirs, outputDir)` / `mergeJunitFileList(files, outputFile)`：上面两个的 N 份版本，
+     少于两份输入直接抛错。CLI 形式 `--inputs=<dir>,<dir>,… --output=<dir>`，由 CI coverage job 的
+     「Merge shard coverage」把 vitest `--shard` 拆开的几片合并回一份（见 `ci/plan-test-lanes.mjs` 的 `SHARD_PROJECTS`）。
 - **何时手动跑**：CI 上 `coverage-summary.json` 显示覆盖率被另一份跑的产物覆写时；想离线把 Node + browser 的报告合并成一份。
 
 ### `merge-vitest-reports.spec.mjs`
@@ -328,9 +331,12 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
   build / typecheck 等前置任务，同项目的 `test-node` / `test-env` 合并计算。它只影响分桶是否均衡，
   不影响正确性；跑一轮 CI 后把偏差大的值补回来即可，**别拿本地耗时填**。
   `LANE_COUNT` 受 GitHub 免费额度的 20 并发 job 约束。
-- **当前瓶颈**：main 成功运行 `40493402982` / `40453820388` 的两次冷测均值显示，PGlite
-  约 709s、Electron 393s、Angular demo 350s；更新权重后四条常规 lane 估算为 761 / 761 / 760 / 761s，
-  旧权重按同一批项目回放则为 830 / 792 / 887 / 534s。保持四条 lane，优先消除负载失衡。
+- **分片（`SHARD_PROJECTS`）**：登记的项目不进常规装箱，按 vitest `--shard=<i>/<n>` 拆成 n 条独占 lane
+  （`lane` 为 `<项目>-<i>`，`shard` 字段非空）。它们的覆盖率 artifact 叫 `coverage-shard-<lane>`，
+  coverage job 用 `merge-vitest-reports.mjs --inputs=…` 合并回 `coverage/packages/<pkg>/` 再交给门禁。
+  新增分片项目时这条链路不用改；但项目的 vitest 配置必须带 `scripts/coverage-atomic-reporter.mjs`（写 final / summary）与 junit 输出。
+- **当前瓶颈**（main run `47496181842` / 全量 run `47485484393` 均值）：PGlite 约 996s（6 轮 main 在 714~1200s 之间波动），
+  单独决定 test 阶段墙钟，因此拆成两片（各约 500s）。其余项目合计约 2800s，四条常规 lane 各约 700s。
   `website` / `benchmarks` 等轻项目同样必须登记：缺项会按 60s 估成重任务，挤歪装箱。
 
 ### `ci/plan-test-lanes.spec.mjs`
@@ -338,7 +344,7 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
 - **触发**：`node --test scripts/ci/plan-test-lanes.spec.mjs`。
 - **做什么**：Node 自带 test runner，覆盖「不丢不重」「Supabase 项目独立成 lane」
   「重任务被拆散」「同输入同输出（matrix 必须可复现）」「输入顺序无关」「lane 名唯一」
-  「未登记权重的新包照常调度且必须告警」「`label` 报出最重项目 +N 且唯一」。
+  「未登记权重的新包照常调度且必须告警」「`label` 报出最重项目 +N 且唯一」「分片项目拆成独占 lane、带 `shard`」。
 - **何时手动跑**：改了装箱算法、lane 数、Supabase 项目清单或 lane 展示名。
 
 ### `ci/plan-e2e-jobs.mjs`

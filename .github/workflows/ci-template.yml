@@ -660,18 +660,26 @@ jobs:
 
       # 覆盖率参数只给 `matrix.coverage` 为真的 lane：内存 lane 跑 test-memory，它的命令带
       # `--coverage.enabled=false`，后面再追加 `--coverage` 会把它重新打开（v8 插桩会抬高被测的 RSS）。
+      #
+      # 分片 lane（`matrix.shard` 非空，见 plan-test-lanes.mjs 的 SHARD_PROJECTS）只有一个项目，
+      # `--shard=<i>/<n>` 经 run-commands 原样转发给 vitest，只跑该片的测试文件。
+      # 两片写同一个 coverage/packages/<pkg>/，各自上传成独立 artifact，由 coverage job 合并。
       - name: Test
         env:
           PROJECTS: ${{ matrix.projects }}
           TARGET: ${{ matrix.target }}
           COVERAGE: ${{ matrix.coverage }}
+          SHARD: ${{ matrix.shard }}
         run: |
           set -euo pipefail
-          COVERAGE_ARGS=()
+          EXTRA_ARGS=()
           if [ "$COVERAGE" = "true" ]; then
-            COVERAGE_ARGS=(--coverage --coverage.reporter=json --coverage.reporter=json-summary --coverage.reporter=lcovonly)
+            EXTRA_ARGS+=(--coverage --coverage.reporter=json --coverage.reporter=json-summary --coverage.reporter=lcovonly)
           fi
-          pnpm exec nx run-many -t "$TARGET" -p "$PROJECTS" --output-style=stream --parallel=1 "${COVERAGE_ARGS[@]}"
+          if [ -n "$SHARD" ]; then
+            EXTRA_ARGS+=("--shard=$SHARD")
+          fi
+          pnpm exec nx run-many -t "$TARGET" -p "$PROJECTS" --output-style=stream --parallel=1 "${EXTRA_ARGS[@]}"
 
       # 只传门禁和 Codecov 真正要读的四种文件。html 报告有几百 MB，
       # 传上去除了拖慢 CI 没人看。
@@ -695,7 +703,8 @@ jobs:
           # 名字前缀 `coverage-lane-` 是有意的：coverage job 要按固定顺序叠加
           # lane → test-browser → acceptance（后两者与 lane 的项目集有重叠，
           # 且它们的值才是权威的）。详见 coverage job 里的下载步骤。
-          name: coverage-lane-${{ matrix.lane }}
+          # 分片 lane 用 `coverage-shard-` 前缀，coverage job 先合并再叠加，见那边的 Merge shard coverage。
+          name: ${{ matrix.shard != '' && 'coverage-shard-' || 'coverage-lane-' }}${{ matrix.lane }}
           path: |
             coverage/**/coverage-final.json
             coverage/**/coverage-summary.json
@@ -1271,6 +1280,36 @@ jobs:
           pattern: coverage-lane-*
           merge-multiple: true
           path: coverage
+
+      # 分片 lane 的 artifact 叫 `coverage-shard-<pkg>-<i>`（见 test job 的上传步骤），不进上一步：
+      # 同一个包的几片写的是同一个 coverage/packages/<pkg>/，merge-multiple 叠上去只会留下最后解压的那片。
+      # 这里各自解到独立目录（不加 merge-multiple 时每个 artifact 一个子目录），下一步再合并。
+      - name: Download shard coverage
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: coverage-shard-*
+          path: ${{ runner.temp }}/coverage-shards
+
+      # 同一个包的所有分片合成一份 final / summary / junit 写回 coverage/packages/<pkg>/，交给门禁。
+      # 少了一片时 merge 脚本要求至少两份输入，直接失败，不会把半份数据交给门禁。
+      # lcov 不合并：各片原样放进 coverage/packages/<pkg>/shard-<i>/，Codecov 按源文件路径自己累加。
+      - name: Merge shard coverage
+        env:
+          SHARD_ROOT: ${{ runner.temp }}/coverage-shards
+        run: |
+          set -euo pipefail
+          [ -d "$SHARD_ROOT" ] || exit 0
+          for pkg in $(ls "$SHARD_ROOT" | sed -E 's/^coverage-shard-(.+)-[0-9]+$/\1/' | sort -u); do
+            inputs=()
+            for dir in "$SHARD_ROOT"/coverage-shard-"$pkg"-*/packages/"$pkg"; do
+              inputs+=("$dir")
+              index=$(basename "$(dirname "$(dirname "$dir")")" | sed -E 's/.*-([0-9]+)$/\1/')
+              mkdir -p "coverage/packages/$pkg/shard-$index"
+              cp "$dir/lcov.info" "coverage/packages/$pkg/shard-$index/lcov.info"
+            done
+            echo "merge $pkg <- ${inputs[*]}"
+            node scripts/merge-vitest-reports.mjs --inputs="$(IFS=,; echo "${inputs[*]}")" --output="coverage/packages/$pkg"
+          done
 
       # rxdb-plugin-search / rxdb-plugin-storage 的 test-browser 会把 node + browser
       # 两段覆盖率合并后写进 **同一个** coverage/packages/<pkg>/，即 lane 刚写过的位置，
