@@ -44,7 +44,7 @@ AC#5 在 macOS arm64 隔离安装版实测。空工作区初始化期间发送 `
 
 当前 Mac 已备好[合并版 `0.1.2` 独立副本](../evidence/2026-12-05/macos-offline-kit-integrated-candidate.json)和未使用的测试 HOME。已严格核验签名，并从签名可执行文件验证压缩后的入口 HTML 和模块均嵌入包内。模块解压后与 `main-GLYI3CWG.js` 逐字节一致；包内 HTML 有 Tauri 的样式 nonce 占位，与 Web HTML 的摘要分开记录。联网对照在启动前拒绝，未初始化测试工作区。AC#3 和 AC#7 的 macOS 部分仍需要人在这台 Mac 旁断开实际链路，验证首次启动、存稿和离线重开，见 [macOS 整机离线清单](macos-native-acceptance-kit.md)。
 
-[已核验的 Windows x64 NSIS `0.1.1` → `0.1.2`](../evidence/2026-12-05/windows-native-current-candidate-pair.json)含卸载保护，使用旧 Web 产物 `main-PXDCIVA2.js`，不能当成与当前 macOS 候选同指纹的证据，也未在 Windows 运行。
+[已核验的 Windows x64 NSIS `0.1.1` → `0.1.2`](../evidence/2026-12-05/windows-native-current-candidate-pair.json)含卸载保护，使用旧 Web 产物 `main-PXDCIVA2.js`；实际交接换用[与 macOS 候选同 Web 入口摘要的新构建](../evidence/2026-12-05/windows-native-integrated-candidate-pair.json)。两轮均未在 Windows 运行。
 
 另用完全独立的空 HOME [联网演练](../evidence/2026-12-05/macos-offline-collector-rehearsal.json)：由包内 TextEdit 在 Documents 存入取证标记，正常退出、重开读回正文后再次退出。两次实际工作区快照完全一致，SQLite 两库均通过快检；预留的整机断网测试 HOME 仍为空。不计入离线 AC。
 

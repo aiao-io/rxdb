@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-05 Windows 双版本候选与 macOS 同 Web 入口
+
+`0.1.1`、`0.1.2` Windows x64 双版本已用合并版重新交叉构建，解包后的 PE 分别为 `0.1.1.0`、`0.1.2.0`，使用同一隔离标识，保留卸载数据拦截；每个 PE 的 `main-GLYI3CWG.js` 与 `styles-QDXLQFQW.css` 解压后与 macOS 候选对应的正式 Web 字节一致。两个安装器已复制到仓库本地交接目录并复核摘要。尚未运行 Windows 安装器、WebView2 或工作区迁移，不是正式签名包。[安装包与内嵌资源摘要](evidence/2026-12-05/windows-native-integrated-candidate-pair.json) · [实机清单](plans/windows-native-acceptance-kit.md)
+
 ## 2026-12-05 Chromium 五组定向复验
 
 同一份正式 Web `main-GLYI3CWG.js` 不重建，只修正检查脚本：启动台纳入本地聊天，邮件分享区分本地缩略图与对外分享地址，磁盘抹掉定位当前确认按钮，活动监视器等待窗口边缘可拖动，时钟用虚拟时钟推进通知渲染。真实 Chromium 首轮 **5/5**、不重试；检查脚本 lint 与 104 项工具自检通过。该结果不能替代全量 Chromium 和产品门禁。[产物与测试文件摘要](evidence/2026-12-05/chromium-smoke-harness-recheck.json)
