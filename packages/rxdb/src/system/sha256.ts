@@ -113,6 +113,12 @@ const padMessage = (message: Uint8Array): Uint8Array => {
   return padded;
 };
 
+type NativeSha256 = (algorithm: 'sha256', message: Uint8Array, encoding: 'hex') => string;
+
+const runtime = globalThis as typeof globalThis & {
+  process?: { getBuiltinModule?(id: 'node:crypto'): { hash?: NativeSha256 } | undefined };
+};
+
 /**
  * 算一段字节的 SHA-256。
  *
@@ -126,7 +132,7 @@ const padMessage = (message: Uint8Array): Uint8Array => {
  * 调用点可能按不同编码入摘要。
  */
 export const sha256Hex = (message: Uint8Array): string => {
-  const nativeHash = typeof process === 'undefined' ? undefined : process.getBuiltinModule?.('node:crypto')?.hash;
+  const nativeHash = runtime.process?.getBuiltinModule?.('node:crypto')?.hash;
   if (nativeHash) return nativeHash('sha256', message, 'hex');
   const padded = padMessage(message);
   const view = new DataView(padded.buffer);
