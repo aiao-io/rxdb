@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
+import { scanBuild } from '../check-web-secrets.mjs';
 import {
   createProjectArgs,
   deployArgs,
@@ -9,9 +13,11 @@ import {
   parseDeployments,
   parseProjects,
   runDeploy,
+  withUploadSnapshot,
   wranglerCommand,
   wranglerEnv
 } from './deploy.mjs';
+import { listDistFiles } from './dist-check.mjs';
 
 const CONFIG = {
   projectName: 'aiao-desktop',
@@ -25,8 +31,8 @@ const CONFIG = {
   propagation: { timeoutMs: 120_000, intervalMs: 5000 }
 };
 const FILES = [
-  { path: 'index.html', size: 10 },
-  { path: 'main.js', size: 20 }
+  { path: 'index.html', size: 10, sha256: '1'.repeat(64) },
+  { path: 'main.js', size: 20, sha256: '2'.repeat(64) }
 ];
 /** wrangler 的结构化输出（WRANGLER_OUTPUT_FILE_PATH）；environment 是 Cloudflare 判定的部署环境。 */
 const deployOutput = environment =>
@@ -61,6 +67,8 @@ function fakeDeps({
   const deps = {
     config: CONFIG,
     checkDist: async () => ({ files: FILES, problems }),
+    withUploadSnapshot: (source, _files, upload) => upload(source),
+    scanBuild: async () => ({ filesScanned: 2, findings: [] }),
     wrangler: async args => {
       calls.wrangler.push(args);
       if (args.includes('project') && args.includes('list')) return JSON.stringify(projects);
@@ -223,12 +231,15 @@ test('liveTargets：部署地址逐文件对账，别名与自定义域名只核
 
 test('--dry-run 只做产物检查，不碰 wrangler 与线上', async () => {
   const { deps, calls } = fakeDeps();
+  deps.withUploadSnapshot = () => assert.fail('dry-run 不应创建临时副本');
+  deps.scanBuild = () => assert.fail('dry-run 不应检查不存在的临时副本');
   const result = await runDeploy({ dryRun: true, preview: false }, deps);
   assert.equal(result.ok, true);
   assert.deepEqual(calls.wrangler, []);
   assert.deepEqual(calls.deploy, []);
   assert.deepEqual(calls.live, []);
   assert.match(calls.log.join('\n'), /dry-run.*pages deploy.*--branch main/s);
+  assert.ok(calls.log.some(line => line.includes(FILES[0].sha256)));
 });
 
 test('产物检查不通过时，一个 wrangler 命令都不跑', async () => {
@@ -263,6 +274,128 @@ test('项目已存在：不新建，记下上一版生产部署，发布到 main
   assert.match(log, /11111111-aaaa/);
   assert.match(log, /f00dbab/);
   assert.match(log, /未提交/);
+});
+
+test('上传前固定私有副本，并把快照而非原目录交给 Wrangler', async () => {
+  const { deps, calls } = fakeDeps();
+  const snapshot = '/private/aiao-desktop-upload/browser';
+  let insideSnapshot = false;
+  deps.withUploadSnapshot = async (source, files, upload) => {
+    assert.equal(source, CONFIG.distDir);
+    assert.deepEqual(files, FILES);
+    insideSnapshot = true;
+    try {
+      return await upload(snapshot);
+    } finally {
+      insideSnapshot = false;
+    }
+  };
+  const check = deps.checkDist;
+  deps.checkDist = directory => {
+    assert.equal(directory, insideSnapshot ? snapshot : CONFIG.distDir);
+    return check(directory);
+  };
+  const query = deps.wrangler;
+  deps.wrangler = args => {
+    assert.equal(insideSnapshot, true);
+    return query(args);
+  };
+  const upload = deps.wranglerDeploy;
+  deps.wranglerDeploy = args => {
+    assert.equal(insideSnapshot, true);
+    return upload(args);
+  };
+  const result = await runDeploy({ dryRun: false, preview: false }, deps);
+  assert.equal(result.ok, true);
+  assert.deepEqual(calls.deploy, [deployArgs({ ...CONFIG, distDir: snapshot, branch: 'main', dirty: true })]);
+  assert.equal(insideSnapshot, false);
+});
+
+async function uploadFixture(t) {
+  const source = await mkdtemp(path.join(os.tmpdir(), 'aiao-desktop-upload-test-'));
+  t.after(() => rm(source, { recursive: true, force: true }));
+  await mkdir(path.join(source, 'assets'));
+  await Promise.all(
+    Object.entries({
+      'index.html': 'entry 1',
+      _headers: 'headers',
+      _redirects: 'redirects',
+      'assets/main.js': 'script'
+    }).map(([file, bytes]) => writeFile(path.join(source, file), bytes))
+  );
+  const { deps, calls } = fakeDeps();
+  deps.config = { ...CONFIG, distDir: source };
+  deps.checkDist = async distDir => ({ files: await listDistFiles(distDir), problems: [] });
+  deps.withUploadSnapshot = withUploadSnapshot;
+  deps.scanBuild = scanBuild;
+  return { source, deps, calls };
+}
+
+test('上传使用经核验的副本：原目录随后被覆盖也不影响实际输入及入口指纹', async t => {
+  const { source, deps, calls } = await uploadFixture(t);
+  const baseline = await listDistFiles(source);
+  const query = deps.wrangler;
+  let snapshot;
+  deps.wrangler = async args => {
+    await writeFile(path.join(source, 'index.html'), 'entry 2');
+    return query(args);
+  };
+  deps.wranglerDeploy = async args => {
+    snapshot = args[2];
+    assert.notEqual(snapshot, source);
+    assert.deepEqual(await listDistFiles(snapshot), baseline);
+    assert.equal(await readFile(path.join(snapshot, 'index.html'), 'utf8'), 'entry 1');
+    if (process.platform !== 'win32') assert.equal((await stat(snapshot)).mode & 0o777, 0o700);
+    return DEPLOY_OUTPUT;
+  };
+  assert.equal((await runDeploy({ dryRun: false, preview: false }, deps)).ok, true);
+  assert.ok(snapshot);
+  await assert.rejects(stat(snapshot), { code: 'ENOENT' });
+  assert.ok(calls.log.some(line => line.includes(baseline.find(file => file.path === 'index.html').sha256)));
+});
+
+test('同字节数的重建发生在复制前时，拒绝上传且清理副本', async t => {
+  const { source, deps, calls } = await uploadFixture(t);
+  let snapshot;
+  const check = deps.checkDist;
+  deps.checkDist = async distDir => {
+    const result = await check(distDir);
+    if (distDir === source) await writeFile(path.join(source, 'index.html'), 'entry 2');
+    else snapshot = distDir;
+    return result;
+  };
+  await assert.rejects(runDeploy({ dryRun: false, preview: false }, deps), /产物.*已改变/);
+  assert.ok(snapshot);
+  await assert.rejects(stat(snapshot), { code: 'ENOENT' });
+  assert.deepEqual(calls.wrangler, []);
+  assert.deepEqual(calls.deploy, []);
+  assert.deepEqual(calls.live, []);
+});
+
+test('实际上传副本重新扫密钥，命中即停止且不回显匹配值', async t => {
+  const { source, deps, calls } = await uploadFixture(t);
+  const syntheticKey = `AKIA${'X'.repeat(16)}`;
+  await writeFile(path.join(source, 'assets/main.js'), syntheticKey);
+  await assert.rejects(runDeploy({ dryRun: false, preview: false }, deps), error => {
+    assert.match(error.message, /assets\/main\.js: AWS 访问密钥/);
+    assert.ok(!error.message.includes(syntheticKey));
+    return true;
+  });
+  assert.deepEqual(calls.wrangler, []);
+  assert.deepEqual(calls.deploy, []);
+});
+
+test('Wrangler 上传失败时也移除副本，不继续对账', async t => {
+  const { deps, calls } = await uploadFixture(t);
+  let snapshot;
+  deps.wranglerDeploy = async args => {
+    snapshot = args[2];
+    throw new Error('upload failed');
+  };
+  await assert.rejects(runDeploy({ dryRun: false, preview: false }, deps), /upload failed/);
+  assert.ok(snapshot);
+  await assert.rejects(stat(snapshot), { code: 'ENOENT' });
+  assert.deepEqual(calls.live, []);
 });
 
 test('项目不存在：先带 --force 新建，再发布；没有上一版可回滚', async () => {

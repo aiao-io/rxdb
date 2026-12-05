@@ -1,11 +1,13 @@
 // 一键发布 Aiao Desktop 到 Cloudflare Pages（D-16）：
 //   pnpm nx run aiao-desktop:deploy [--dry-run] [--preview]
-// Nx 先完成正式构建与密钥扫描；本脚本再检查产物、必要时新建 Pages 项目、上传，并把线上文件与本地产物逐个对账。
+// Nx 先完成正式构建与密钥扫描；本脚本再检查产物、必要时新建 Pages 项目、上传，并把线上文件与实际交给上传工具的产物逐个对账。
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
+import { scanBuild } from '../check-web-secrets.mjs';
 import { deployConfig } from './config.mjs';
 import { checkDist } from './dist-check.mjs';
 import { checkLive, waitUntilReachable } from './live-check.mjs';
@@ -242,8 +244,39 @@ async function prepareProject(config, production, deps) {
   return { existing, previous };
 }
 
+/** 在私有临时目录中复制清单里的文件，包括 Pages 专用配置，上传结束后移除副本。 */
+export async function withUploadSnapshot(source, files, upload) {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'aiao-desktop-upload-'));
+  try {
+    for (const file of files) {
+      const target = path.join(directory, file.path);
+      await mkdir(path.dirname(target), { recursive: true });
+      await copyFile(path.join(source, file.path), target);
+    }
+    return await upload(directory);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+async function uploadSnapshot({ config, files, branch, production, source, deps }) {
+  return deps.withUploadSnapshot(config.distDir, files, async distDir => {
+    const snapshot = await deps.checkDist(distDir);
+    if (!isDeepStrictEqual(snapshot.files, files))
+      throw new Error('产物在准备上传副本时已改变，请停止重新构建后重试。');
+    if (snapshot.problems.length > 0) throw new Error(snapshot.problems.join('；'));
+    const { filesScanned, findings } = await deps.scanBuild({ distDir });
+    if (!filesScanned) throw new Error('上传副本里没有可扫描的文本文件。');
+    if (findings.length > 0)
+      throw new Error(`上传副本命中敏感密钥形状：${findings.map(({ file, kind }) => `${file}: ${kind}`).join('；')}`);
+    const { existing, previous } = await prepareProject(config, production, deps);
+    const args = deployArgs({ ...config, distDir, branch, dirty: source.dirty });
+    return { existing, previous, deployed: parseDeployOutput(await deps.wranglerDeploy(args)) };
+  });
+}
+
 /**
- * 发布流程：产物检查 → 项目就绪 → 上传 → 线上对账。任何一步失败都立刻停下，不降级、不重试上传。
+ * 发布流程：产物检查 → 校验上传副本 → 项目就绪 → 上传 → 线上对账。任何一步失败都立刻停下，不降级、不重试上传。
  *
  * @param options `parseArgs` 的结果
  * @param deps 外部依赖（wrangler、产物检查、线上对账、Git、日志），测试用替身
@@ -255,7 +288,7 @@ export async function runDeploy(options, deps) {
   const production = branch === config.productionBranch;
   log(`🚀 发布 ${config.projectName} 到 Cloudflare Pages（${production ? '生产' : 'Preview'}，分支 ${branch}）`);
 
-  const { files, problems } = await deps.checkDist();
+  const { files, problems } = await deps.checkDist(config.distDir);
   if (problems.length > 0) {
     for (const problem of problems) log(`❌ ${problem}`);
     return { ok: false };
@@ -263,17 +296,18 @@ export async function runDeploy(options, deps) {
   const total = files.reduce((sum, file) => sum + file.size, 0);
   log(`✅ 产物检查：${files.length} 个文件，${formatBytes(total)}，托管响应头（跨源隔离、防嵌入）齐全`);
 
+  const entrySha256 = files.find(file => file.path === 'index.html').sha256;
   const source = deps.git();
-  const args = deployArgs({ ...config, branch, dirty: source.dirty });
   if (options.dryRun) {
+    log(`   候选入口 index.html SHA-256：${entrySha256}`);
+    const args = deployArgs({ ...config, distDir: '<校验后的临时产物目录>', branch, dirty: source.dirty });
     log(`🧪 dry-run：不新建项目、不上传。将执行：wrangler ${args.join(' ')}`);
     return { ok: true, dryRun: true };
   }
 
-  const { existing, previous } = await prepareProject(config, production, deps);
-
-  const deployed = parseDeployOutput(await deps.wranglerDeploy(args));
+  const { existing, previous, deployed } = await uploadSnapshot({ config, files, branch, production, source, deps });
   log(`✅ 已上传：${deployed.url}`);
+  log(`   上传入口 index.html SHA-256：${entrySha256}`);
   const expected = production ? 'production' : 'preview';
   if (deployed.environment !== expected) {
     log(
@@ -352,7 +386,9 @@ function readGitState(config) {
 function createDeps(config) {
   return {
     config,
-    checkDist: () => checkDist({ distDir: config.distDir, requiredHeaders: config.requiredHeaders }),
+    checkDist: distDir => checkDist({ distDir, requiredHeaders: config.requiredHeaders }),
+    withUploadSnapshot,
+    scanBuild,
     wrangler: args => runWrangler(config, args, { capture: true }),
     wranglerDeploy: args => wranglerDeploy(config, args),
     waitReachable: options => waitUntilReachable(options),
