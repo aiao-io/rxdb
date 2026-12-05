@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 系统 WKWebView 的工作区边界
+
+用同一份 `main-RPPY4NCI.js` 正式网页复测 macOS 系统 WKWebView：回环 HTTP 重开读回 Finder 文件夹，导出的 97 个归档条目逐一通过摘要校验；坏包在确认前拒绝，原目录保留，有效包恢复并重开读回。无 Tauri IPC 的 `tauri://localhost` 显示「安装版工作区不可用」，不允许抹除或操作 Finder，OPFS 为空且没有浏览器活动指针。旧探针误要求安装版来源创建浏览器工作区，现已拆开两条路径，未改产品运行逻辑。[原始回执](evidence/2026-12-06/native-wkwebview-no-tauri-host.json)
+
 ## 2026-12-06 macOS 最终 DMG 启动路径权限
 
 对五个真实只读挂载的演练 DMG 比较新旧检查。主程序均为 `0755`、文件内容与 `Info.plist` 字节一致；旧检查放过四个目录或 `Info.plist` 仅所有者可访问的变体。新增检查分别拒绝 `.app`、`Contents`、`MacOS` 的 `0700` 以及 `Info.plist` 的 `0600`，权限正常的对照与上轮产品演练 DMG 均通过路径检查。隔离路径对照对正式信任、公证调用使用替身；真实分发命令仍拒绝未签名的外层 DMG。合并后 Tauri 工具 **62/62**、发行集成 **17/17**、lint 通过。未安装、未启动或发布。[正反例](evidence/2026-12-06/macos-final-dmg-launch-path-modes.json)。

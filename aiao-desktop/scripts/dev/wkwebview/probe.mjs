@@ -54,22 +54,17 @@ async function storageProbe(run) {
 }
 
 async function desktopProbe(run) {
-  const indexSha256 = createHash('sha256')
-    .update(await readFile(join(outputRoot, 'index.html')))
-    .digest('hex');
-  const customScheme = values['desktop-scheme'];
-  const server = customScheme ? undefined : await startDesktopServer();
-  const origin = server?.origin ?? 'tauri://localhost';
+  const indexSha256 = await desktopIndexSha256();
+  const server = await startDesktopServer();
+  const { origin } = server;
   try {
     const reports = [];
     for (const phase of ['write', 'read']) {
       const result = await run(`${origin}/?boot=0&nativeProbe=${phase}`, join(root, 'desktop.js'), outputRoot);
       assert.equal(result.ok, true, JSON.stringify(result));
       assert.equal(result.phase, phase);
-      if (!customScheme) {
-        assert.equal(result.isolated, true);
-        assert.equal(result.sharedArrayBuffer, 'function');
-      }
+      assert.equal(result.isolated, true);
+      assert.equal(result.sharedArrayBuffer, 'function');
       assert.ok(result.sqlite, JSON.stringify(result));
       assert.equal(result.filesDirectory, true);
       assert.deepEqual(result.errors, []);
@@ -77,11 +72,12 @@ async function desktopProbe(run) {
     }
     return { origin, indexSha256, reports };
   } finally {
-    server?.close();
+    server.close();
   }
 }
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+const desktopIndexSha256 = async () => sha256(await readFile(join(outputRoot, 'index.html')));
 
 function inspectArchive(archive, origin) {
   const magic = Buffer.from('AIAO-DESKTOP-BACKUP/1\n');
@@ -105,6 +101,31 @@ function inspectArchive(archive, origin) {
 
 function desktopUrl(origin, params) {
   return `${origin}/?${new URLSearchParams({ boot: '0', ...params })}`;
+}
+
+async function desktopSchemeProbe(run) {
+  const origin = 'tauri://localhost';
+  const { language, ...result } = await run(desktopUrl(origin), join(root, 'no-tauri-host.js'), outputRoot);
+  const expectedTitle = language?.startsWith('zh') ? '安装版工作区不可用' : 'The installed workspace is unavailable';
+  assert.deepEqual(
+    result,
+    {
+      origin,
+      problemVisible: true,
+      title: expectedTitle,
+      canReload: true,
+      canErase: false,
+      finderInteractive: false,
+      finderEntries: 0,
+      backupOpen: false,
+      tauriInvoke: false,
+      browserSelection: null,
+      opfsEntries: [],
+      errors: []
+    },
+    'The installed origin without Tauri IPC must block access without creating a browser workspace'
+  );
+  return { indexSha256: await desktopIndexSha256(), language, ...result };
 }
 
 async function backupProbe(run, temp) {
@@ -173,46 +194,11 @@ async function backupProbe(run, temp) {
     assert.equal(reopened.ok, true, JSON.stringify(reopened));
     assert.equal(reopened.folder, folder);
     assert.deepEqual(reopened.errors, []);
-    const schemeOrigin = 'tauri://localhost';
-    const schemeArchivePath = join(temp, 'native.aiao-backup');
-    const seeded = await run(
-      desktopUrl(schemeOrigin, { nativeProbe: 'write', folder: absent }),
-      desktopScript,
-      outputRoot
-    );
-    assert.equal(seeded.ok, true, JSON.stringify(seeded));
-    const schemeExport = await run(desktopUrl(schemeOrigin), backupScript, outputRoot, schemeArchivePath);
-    assert.equal(schemeExport.completed, true, JSON.stringify(schemeExport));
-    const schemeArchive = inspectArchive(await readFile(schemeArchivePath), schemeOrigin);
-    const schemeRestore = await run(
-      desktopUrl(schemeOrigin, { restoreFrom: source.origin, folder, absent }),
-      backupScript,
-      outputRoot,
-      localFile,
-      'restore'
-    );
-    assert.equal(schemeRestore.completed, true, JSON.stringify(schemeRestore));
-    assert.equal(schemeRestore.reload, true);
-    assert.equal(schemeRestore.chooserCalls, 1);
-    assert.equal(schemeRestore.restoredFolder, folder);
-    const schemeReopened = await run(
-      desktopUrl(schemeOrigin, { nativeProbe: 'read', folder, absent }),
-      desktopScript,
-      outputRoot
-    );
-    assert.equal(schemeReopened.ok, true, JSON.stringify(schemeReopened));
-    assert.equal(schemeReopened.folder, folder);
-    assert.deepEqual(schemeReopened.errors, []);
     return {
-      indexSha256: sha256(await readFile(join(outputRoot, 'index.html'))),
+      indexSha256: await desktopIndexSha256(),
       loopback: { origin: source.origin, ...downloaded, ...archive },
       rejected: { ...rejected, preserved },
-      restored: { ...restored, replacedFolder: absent, reopened },
-      customScheme: {
-        origin: schemeOrigin,
-        exported: { ...schemeExport, ...schemeArchive },
-        restored: { ...schemeRestore, replacedFolder: absent, reopened: schemeReopened }
-      }
+      restored: { ...restored, replacedFolder: absent, reopened }
     };
   } finally {
     source.close();
@@ -232,7 +218,8 @@ try {
   try {
     const probe =
       values['desktop-backup'] ? backupProbe
-      : values.desktop || values['desktop-scheme'] ? desktopProbe
+      : values['desktop-scheme'] ? desktopSchemeProbe
+      : values.desktop ? desktopProbe
       : storageProbe;
     const result = await probe(run, temp);
     console.log(

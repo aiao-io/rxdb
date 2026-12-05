@@ -109,9 +109,11 @@ AC#1～#5 ✅，AC#6 ⬜，符合「In Review 至少一条当前 AC 未 ✅」�
 
 macOS 27.2.1 的系统 WKWebView 已通过独立探针实测。回环 HTTP 与 `tauri://localhost` 使用同一套 COOP 和 COEP 响应头，分别在两个宿主进程中写入和读回 IndexedDB、OPFS 及 Worker 同步文件。两个来源的 `crossOriginIsolated` 都为真。HTTP 的主线程和 Worker 均提供 `SharedArrayBuffer`，Service Worker 能注册并在重开后激活。自定义协议的两个执行环境均缺少 `SharedArrayBuffer`，注册 Service Worker 返回要求 HTTP 或 HTTPS 的 `TypeError`。运行命令为 `pnpm nx run aiao-desktop:probe-macos-webview`。正式 Tauri 宿主、原生文件桥接、安装和升级按对应 AC 另验。[逐进程原始结果](../evidence/2026-12-02/native-wk-storage.json)
 
-正式网页在两个来源都能写入并在宿主重启后读回 Finder 文件夹。运行 `pnpm nx run aiao-desktop:probe-macos-webview --args=--desktop-backup`，回环 HTTP 页面的磁盘工具通过 `WKDownload` 写出归档，清单和 95 个条目的校验和全部匹配。自定义协议在生成归档时被来源校验拒绝。[正式网页结果](../evidence/2026-12-02/native-wk-desktop-custom-scheme.json) · [备份结果](../evidence/2026-12-02/native-wk-desktop-backup.json)
+迁移到原生存储前的正式网页曾在两个来源写入并在宿主重启后读回 Finder 文件夹。运行 `pnpm nx run aiao-desktop:probe-macos-webview --args=--desktop-backup`，回环 HTTP 页面的磁盘工具通过 `WKDownload` 写出归档，清单和 95 个条目的校验和全部匹配。自定义协议在生成归档时被来源校验拒绝。[正式网页结果](../evidence/2026-12-02/native-wk-desktop-custom-scheme.json) · [备份结果](../evidence/2026-12-02/native-wk-desktop-backup.json)
 
 同一探针从第二个回环地址通过系统 WebView 的文件选择回调读入实际归档。损坏包校验失败，原工作区重开可读。有效包完成确认、工作区切换和重开验收。这个结果覆盖回环宿主的文件选择回调与网页恢复流程，安装版的宿主与原生存储仍待验证。[恢复原始记录](../evidence/2026-12-02/native-wk-desktop-restore.json)
+
+2026-12-06 用当前构建复验：回环 HTTP 仍能写入、重开、导出和恢复。`tauri://localhost` 在没有 Tauri IPC 时必须显示「安装版工作区不可用」，只提供重新加载；Finder 被阻断，不创建浏览器工作区。此前自定义协议下使用 OPFS 的结果只作历史记录。[系统 WKWebView 复验](../evidence/2026-12-06/native-wkwebview-no-tauri-host.json)
 
 ## 三、ADESK-US-210 远程应用仿真与调度
 
