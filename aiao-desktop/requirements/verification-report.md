@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-05 阶段提交与远端合并
+
+独立工作树已合并 `origin/012-web-desktop-product` 的 `71f7fd7aa`，包含远端 `main` 的 `39ad3a50b`。需求门禁为 55/63。初次合并的 Web 产物触发开机连库字节回退和壳层按需加载检查；后续只移动应用私有双语文案，并改为有通知时才加载横幅，未修改字节阈值。修复后的正式 Web 构建、lint、类型检查、3044 项单测和首屏字节门禁通过。Tauri 打包单测 15 项、发行清单集成 10 项、Rust 21 项通过。Chromium 定向复验仍在跑；没有用自动化结果替代 macOS 整机断网、Windows 实机、签名公证或发布验收。[提交、产物与门禁数据](evidence/2026-12-05/actual-stage-integration.json)
+
 ## 2026-12-05 Pull 清理复验与局域网恢复夹具
 
 US-214 AC#14 在桌面与 Aiao Code 两份正式产物上通过：等待手动同步的提示可见，仅 Fetch 后保留本地原 HEAD、桌面行和两个注入路径；Pull 后提交树的修改摘要与删除匹配，清理两处回显且无关草稿不变。该 AC 已关闭，独立的 AC#12 双机延迟和阶段 C 依赖不变。[同指纹实测](evidence/2026-12-05/aiao-code-lan-editor-phase-trace.json)
