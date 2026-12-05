@@ -17,6 +17,16 @@ import { startNgswPrefetch } from './app/services/ngsw-prefetch';
 const native = isNativeDesktop(location.href);
 // Finder 与连库并行预热，加载失败交由窗口自己的装载流程报告。
 void loadFinderApp().catch(() => undefined);
+if (!native) {
+  document.documentElement.style.touchAction = 'pan-x pan-y';
+  window.addEventListener(
+    'wheel',
+    event => {
+      if (event.ctrlKey) event.preventDefault();
+    },
+    { capture: true, passive: false }
+  );
+}
 const zhCatalog = shouldAwaitZhCatalog(navigator.language) ? warmDesktopZhCatalog() : undefined;
 
 try {
