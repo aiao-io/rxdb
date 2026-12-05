@@ -153,7 +153,7 @@ pnpm nx run aiao-desktop:deploy --preview   # 发布到 Preview 分支（https:/
 命令按顺序做这些事，任何一步失败就停下并以非零退出：
 
 1. Nx 先完成 web 的正式构建与 `audit-secrets`。
-2. 检查产物：有 `index.html` 与 `_headers`，`_headers` 的 `/*` 规则里 COOP / COEP / X-Frame-Options 各恰好一次。实际发布前，把清单内文件复制到私有临时目录，核对全部字节数与 SHA-256，并重新扫描副本的密钥；有差异则不查询项目、不上传。dry-run 不创建副本。
+2. 检查产物：有 `index.html` 与 `_headers`，`_headers` 的 `/*` 规则里 COOP / COEP / X-Frame-Options 各恰好一次。实际发布前，把清单内文件复制到私有临时目录，核对全部字节数与 SHA-256，并重新扫描副本的密钥；有差异则不查询项目、不上传。副本通过后，在 `dist/aiao-desktop/release-inventories/` 保存本次完整指纹并打印该文件的 SHA-256；写入失败不接触线上，后续上传超时也保留这份文件。dry-run 不创建副本或指纹。
 3. 项目不存在则新建；读出当前的生产部署，作为回滚点。
 4. `wrangler pages deploy` 只上传上述副本，结束后清理；日志打印本次上传的入口 SHA-256。分支显式给 `main`，在功能分支上执行也不会误发到 Preview。wrangler 子进程有时限（查询 5 分钟，含首次下载；上传 10 分钟），网络停滞时终止整个进程组并失败，信息提醒到 Pages 面板核对是否已产生部署。
 5. 线上对账：部署地址的每个文件与实际上传副本的字节数、SHA-256 一致且都带上述响应头，要求立即一致；生产地址与已绑定的自定义域名只核对入口页。所有入口用普通和 Chromium 导航请求头核对，同一轮两种响应都必须匹配本次产物；这不代替真实浏览器验收。别名在传播窗口里可能还回上一版部署，内容或响应头不一致时每 5 秒重试一次、最多等 2 分钟，超时才失败（信息带已等待的时间）。新项目的子域名证书要几分钟才签发，命令会等它就绪。
@@ -161,6 +161,14 @@ pnpm nx run aiao-desktop:deploy --preview   # 发布到 Preview 分支（https:/
 `_headers`（全站 COOP / COEP / X-Frame-Options）与 `_redirects`（`/saltline.html` 200 改写）放在 [apps/web/public](apps/web/public)，随构建发布。改了响应头要同步 [config.mjs](scripts/deploy/config.mjs) 的 `requiredHeaders`、[serve-static](apps/web/tools/serve-static.mjs) 与冒烟的桌面静态服务器；web 的 `serve` 开发配置只同步跨源隔离那两项。`deploy-test` 会校验它们一致。全站规则里不放 `Content-Security-Policy`：Pages 会把同名响应头拼起来，oauth 返回页自带的 CSP 会变成两条策略的拼接值。时限、传播等待与自定义域名都登记在 `config.mjs`。
 
 **已知发布风险：边缘改写入口。** 先用已发布产物事先记录的 SHA-256 运行 `verify-domains -- --expected-index-sha256="$PREVIOUS_ENTRY_SHA256"`。如果 Pages 域名匹配、仅 `desktop.aiao.io` 不匹配，而且差异是自动注入的 Web Analytics 脚本，先单独批准边缘配置变更，再按 [Cloudflare 网站和路径规则](https://developers.cloudflare.com/web-analytics/configuration-options/rules/) 只排除 `desktop.aiao.io` 的页面，不关闭整个域的统计。变更前记录原规则；变更后在两个域名以**同一个已发布摘要**复验，确认既有部署正常且不再改写，才进入新版本发布。若未通过，先核对规则作用范围和优先级，不上传新版本、不降低摘要门槛。[已发布入口的复测证据](requirements/evidence/2026-12-05/web-release-production-edge-recheck.json)
+
+若要复核一次上传（包括上传超时后已在 Pages 面板确认确有部署），保留上传前的 `inventory.json` 和当时打印的摘要，再使用该次**独立部署地址**：
+
+```bash
+pnpm nx run aiao-desktop:verify-upload -- "$INVENTORY_FILE" "$INVENTORY_SHA256" "$DEPLOYMENT_URL"
+```
+
+命令不重建、不上传，只读取并校验指纹文件，随后用 HTTPS 逐文件核对；不会把生产别名、Preview 别名或自定义域名当成该次部署。不从现有 `dist` 或线上响应重建指纹，`ngsw.json` 只差时间戳也失败。清理 `dist` 前应将指纹文件与命令日志一起另存。该复验只覆盖独立部署，不能替代下面的双域和真实浏览器验收。
 
 发布后，在仓库根目录使用 deploy 日志的「上传入口 index.html SHA-256」；不要从可能已重建的 `dist` 取值。 若部署地址逐文件通过而生产别名仍不一致，先用 `inspect-live -- --expected-index-sha256="$ENTRY_SHA256"` 复验，防止两个域名同时返回同一旧版时误判通过。先验两个生产域名的数据双向隔离，再验真实线上 Aiao Code：
 

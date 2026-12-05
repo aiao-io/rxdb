@@ -12,6 +12,7 @@ import { deployConfig } from './config.mjs';
 import { checkDist } from './dist-check.mjs';
 import { checkLive, waitUntilReachable } from './live-check.mjs';
 import { runProcess } from './run-process.mjs';
+import { writeUploadInventory } from './upload-inventory.mjs';
 
 const USAGE = 'pnpm nx run aiao-desktop:deploy [--dry-run] [--preview]';
 
@@ -151,6 +152,8 @@ export function liveTargets({ deploymentUrl, customDomains, branch, productionBr
   return [...targets, { label: '生产地址', url: `https://${pagesDomain}`, full: false }, ...custom];
 }
 
+const shellArgument = value => `'${value.replaceAll("'", "'\"'\"'")}'`;
+
 const formatBytes = bytes => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
 /** 先等地址连得上；一直连不上就记成该地址的一条失败（路径记为「(连接)」），不再逐文件请求。 */
@@ -274,9 +277,11 @@ async function uploadSnapshot({ config, files, branch, production, source, deps 
     if (!filesScanned) throw new Error('上传副本里没有可扫描的文本文件。');
     if (findings.length > 0)
       throw new Error(`上传副本命中敏感密钥形状：${findings.map(({ file, kind }) => `${file}: ${kind}`).join('；')}`);
+    const inventory = await deps.recordUploadInventory(snapshot.files, branch, source);
+    deps.log(`   上传指纹（上传前保存）：${inventory.path}（SHA-256 ${inventory.sha256}）`);
     const { existing, previous } = await prepareProject(config, production, deps);
     const args = deployArgs({ ...config, distDir, branch, dirty: source.dirty });
-    return { existing, previous, deployed: parseDeployOutput(await deps.wranglerDeploy(args)) };
+    return { existing, previous, inventory, deployed: parseDeployOutput(await deps.wranglerDeploy(args)) };
   });
 }
 
@@ -310,9 +315,19 @@ export async function runDeploy(options, deps) {
     return { ok: true, dryRun: true };
   }
 
-  const { existing, previous, deployed } = await uploadSnapshot({ config, files, branch, production, source, deps });
+  const { existing, previous, inventory, deployed } = await uploadSnapshot({
+    config,
+    files,
+    branch,
+    production,
+    source,
+    deps
+  });
   log(`✅ 已上传：${deployed.url}`);
   log(`   上传入口 index.html SHA-256：${entrySha256}`);
+  log(
+    `   独立部署只读复验：pnpm nx run aiao-desktop:verify-upload -- ${shellArgument(inventory.path)} ${inventory.sha256} ${shellArgument(deployed.url)}`
+  );
   const expected = production ? 'production' : 'preview';
   if (deployed.environment !== expected) {
     log(
@@ -394,6 +409,8 @@ function createDeps(config) {
     checkDist: distDir => checkDist({ distDir, requiredHeaders: config.requiredHeaders }),
     withUploadSnapshot,
     scanBuild,
+    recordUploadInventory: (files, branch, source) =>
+      writeUploadInventory(config.inventoryDir, config, files, branch, source),
     wrangler: args => runWrangler(config, args, { capture: true }),
     wranglerDeploy: args => wranglerDeploy(config, args),
     waitReachable: options => waitUntilReachable(options),

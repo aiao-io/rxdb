@@ -240,6 +240,14 @@
         "command": "node --test scripts/deploy/*.spec.mjs"
       }
     },
+    "verify-upload": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [],
+      "options": {
+        "command": "node aiao-desktop/scripts/deploy/upload-inventory.mjs"
+      }
+    },
     "inspect-live": {
       "executor": "nx:run-commands",
       "cache": false,

@@ -32,6 +32,8 @@ export const deployConfig = Object.freeze({
   workDir: path.resolve(import.meta.dirname, '../..'),
   /** web 的正式构建产物（`aiao-desktop-web:build`）。 */
   distDir: path.resolve(import.meta.dirname, '../../../dist/aiao-desktop/apps/web/browser'),
+  /** 上传前的指纹留存，位于 Web 构建输出之外，重建不覆写。 */
+  inventoryDir: path.resolve(import.meta.dirname, '../../../dist/aiao-desktop/release-inventories'),
   /**
    * 托管方必须对所有响应返回的响应头：终端依赖跨源隔离（D-05，COOP 与 COEP），桌面不允许被其他站点嵌入（D-16，X-Frame-Options）。
    * 不在全站规则里放 `Content-Security-Policy`：Pages 会把同名响应头拼起来，`/github-oauth-return.html` 自带的 CSP 会变成两条策略的拼接值。
