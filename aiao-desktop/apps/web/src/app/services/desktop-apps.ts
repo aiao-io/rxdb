@@ -223,7 +223,7 @@ export interface DesktopOpenOptions {
  *
  * 各应用恢复哪些参数：
  * - Finder：`path`——窗口当前所在目录（用户在窗口里换目录，Finder 会更新它）；
- * - 系统设置：`section`——打开时的分区；
+ * - 系统设置：`section`——当前分区；
  * - Safari：`url`——打开时带的网址；
  * - TextEdit、预览：`file`（文件名）与 `nodePath`（文件的卷内路径）；文件已不在磁盘上就不恢复这个窗口并提示；
  * - GitHub Desktop、Aiao Code：`projectId`，Aiao Code 的直属目录另存 `workspacePath` 和 `workspaceName`；

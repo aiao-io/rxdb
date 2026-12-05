@@ -54,7 +54,9 @@ import { filterSettingsGroups, findSection, SETTINGS_GROUPS } from './settings-d
 })
 export class SettingsApp {
   private readonly win = inject(DesktopWindow);
-  private readonly selected = signal(this.win.options.section || 'appearance');
+  private readonly selected = computed(
+    () => this.win.restoreOptions()?.section || this.win.options.section || 'appearance'
+  );
   private readonly generation = signal(0);
 
   protected readonly query = signal('');
@@ -85,7 +87,7 @@ export class SettingsApp {
   }
 
   protected select(id: string): void {
-    this.selected.set(id);
+    this.win.restoreOptions.set({ section: id });
     this.refresh();
   }
 

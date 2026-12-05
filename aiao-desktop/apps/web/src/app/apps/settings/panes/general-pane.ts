@@ -1,8 +1,9 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, inject } from '@angular/core';
 
+import { useAboutI18n } from '../../../i18n/about-catalog';
 import { Toast } from '../../../services/toast';
 import { WindowManager } from '../../../services/window-manager';
+import { DESKTOP_NAME, desktopEdition } from '../../../shared/desktop-info';
 import { Icon } from '../../../shared/icon';
 
 interface GeneralRow {
@@ -53,8 +54,8 @@ interface GeneralRow {
     <div class="st-group">
       <div class="st-item">
         <div class="lb" style="min-width: 0; flex: 1">
-          MacBook Pro 16″ · Apple M4 Max · 128 GB
-          <div class="hint">macOS Tahoe 26.0 (26A5240b) — {{ i18n.t('general.upToDate') }}</div>
+          {{ name }}
+          <div class="hint">{{ i18n.t(edition) }}</div>
         </div>
         <div class="rt">
           <button class="btn pri" (click)="about()">{{ i18n.t('general.moreInfo') }}</button>
@@ -66,7 +67,9 @@ interface GeneralRow {
 export class GeneralPane {
   private readonly wm = inject(WindowManager);
   private readonly toast = inject(Toast);
-  protected readonly i18n = useI18n();
+  protected readonly i18n = useAboutI18n();
+  protected readonly name = DESKTOP_NAME;
+  protected readonly edition = desktopEdition(location.href);
 
   protected readonly rows: readonly GeneralRow[] = [
     { label: 'general.about', icon: 'g-gear', run: () => this.about() },

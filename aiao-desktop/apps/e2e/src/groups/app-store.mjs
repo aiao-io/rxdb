@@ -7,10 +7,11 @@ export const appStore = {
   description: '预装应用的获取状态、商店详情、开源鸣谢与直接打开',
   keys: ['appStore.acquired', 'appStore.details', 'appStore.opensInstalledApp'],
   async run(session) {
-    const { helpers } = session;
+    const { page, helpers } = session;
     await session.openDesktop();
     await helpers.closeAll();
-    await helpers.launch('App Store');
+    await page.getByRole('menuitem', { name: 'Apple', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'App Store…', exact: true }).click();
     const store = helpers.win('appstore');
     const row = id => store.locator(`[data-store-app="${id}"]`);
     const back = store.getByRole('button', { name: 'Back', exact: true });

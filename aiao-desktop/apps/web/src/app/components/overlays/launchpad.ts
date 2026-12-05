@@ -48,9 +48,8 @@ import { Toast } from '../../services/toast';
 import { clamp } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 
-/** 7 × 4，与真实启动台在这个高度下的网格一致。 */
-const LAUNCHPAD_PER_PAGE = 28;
-const LAUNCHPAD_COLS = 7;
+const LAUNCHPAD_ROWS = 4;
+const LAUNCHPAD_COLUMN_WIDTH = 90;
 
 /** 启动台的网格顺序与文件夹存成偏好表里的 JSON 行，跨标签页共享（规则见 ADESK-US-105）。 */
 const ORDER_KEY = 'launchpad:order';
@@ -83,7 +82,10 @@ interface LaunchpadDrag {
     '[attr.aria-label]': 'aria()',
     'aria-modal': 'true',
     '[class.out]': "overlays.launchpad() === 'closing'",
-    '(pointerdown)': 'backdrop($event)',
+    '[class.compact]': 'compact()',
+    '[style.--lpad-columns]': 'columns()',
+    '(click)': 'backdrop($event)',
+    '(window:resize)': 'resize()',
     '(wheel)': 'wheel($event)'
   },
   template: `
@@ -241,15 +243,6 @@ interface LaunchpadDrag {
     .app.folder .art {
       color: #7db9f0;
     }
-    .dots i {
-      position: relative;
-      cursor: var(--cur-default);
-    }
-    .dots i::after {
-      content: '';
-      position: absolute;
-      inset: -5px;
-    }
     .dots i:focus-visible {
       outline: 2px solid rgba(255, 255, 255, 0.92);
       outline-offset: 2px;
@@ -274,8 +267,10 @@ export class Launchpad {
   private readonly gridBox = viewChild.required<ElementRef<HTMLElement>>('grid');
   private readonly deleteCancelBtn = viewChild<ElementRef<HTMLButtonElement>>('delCancel');
   private readonly deleteOkBtn = viewChild<ElementRef<HTMLButtonElement>>('delOk');
+  private readonly viewportWidth = signal(innerWidth);
   private readonly query = signal('');
   private readonly requestedPage = signal(0);
+  private readonly perPage = computed(() => this.columns() * LAUNCHPAD_ROWS);
   /** 库里恢复的顺序与文件夹；恢复完成前为 `null`（直接用登记表顺序）。 */
   private readonly savedOrder = signal<LaunchpadOrder | null>(null);
   private readonly savedFolders = signal<LaunchpadFolders | null>(null);
@@ -316,18 +311,21 @@ export class Launchpad {
   /** 当前打开的文件夹名；`null` 是主网格。 */
   protected readonly folderId = signal<string | null>(null);
 
-  protected readonly pages = computed(() => Math.max(1, Math.ceil(this.matches().length / LAUNCHPAD_PER_PAGE)));
+  protected readonly compact = computed(() => this.viewportWidth() <= 640);
+  protected readonly columns = computed(() => clamp(Math.floor(this.viewportWidth() / LAUNCHPAD_COLUMN_WIDTH), 2, 7));
+  protected readonly pages = computed(() => Math.max(1, Math.ceil(this.matches().length / this.perPage())));
   protected readonly page = computed(() => clamp(this.requestedPage(), 0, this.pages() - 1));
-  protected readonly visible = computed(() =>
-    this.matches().slice(this.page() * LAUNCHPAD_PER_PAGE, (this.page() + 1) * LAUNCHPAD_PER_PAGE)
-  );
+  protected readonly visible = computed(() => {
+    const start = this.page() * this.perPage();
+    return this.matches().slice(start, start + this.perPage());
+  });
   protected readonly dots = computed(() => Array.from({ length: this.pages() }, (_, i) => i));
 
   constructor() {
     /* 打开动画走完再聚焦搜索框；这时已经选中应用、启动台在关闭，就不再抢走新窗口拿到的焦点。 */
     afterNextRender(() =>
       setTimeout(() => {
-        if (this.overlays.launchpad() === 'open') this.queryInput().nativeElement.focus();
+        if (this.overlays.launchpad() === 'open') this.queryInput().nativeElement.focus({ preventScroll: true });
       }, 120)
     );
     this.preferences.ready.then(
@@ -381,9 +379,16 @@ export class Launchpad {
     inject(DestroyRef).onDestroy(() => this.endDragWatch());
   }
 
+  protected resize(): void {
+    const columns = this.columns();
+    const start = this.page() * this.perPage();
+    this.viewportWidth.set(innerWidth);
+    if (this.columns() !== columns) this.showPage(Math.floor(start / this.perPage()));
+  }
+
   protected search(value: string): void {
     this.query.set(value);
-    this.requestedPage.set(0);
+    this.showPage(0);
   }
 
   protected key(event: KeyboardEvent): void {
@@ -436,7 +441,7 @@ export class Launchpad {
     });
   }
 
-  protected backdrop(event: PointerEvent): void {
+  protected backdrop(event: MouseEvent): void {
     const target = event.target as HTMLElement;
     if (target === this.host || target.classList.contains('grid')) this.overlays.closeLaunchpad();
   }
@@ -458,7 +463,7 @@ export class Launchpad {
   /** 打开（或返回）一个文件夹；`null` 回到主网格。 */
   protected openFolder(name: string | null): void {
     this.folderId.set(name);
-    this.requestedPage.set(0);
+    this.showPage(0);
   }
 
   protected folderByKey(event: Event, name: string): void {
@@ -477,7 +482,7 @@ export class Launchpad {
     const from = this.page();
     const next = clamp(index, 0, this.pages() - 1);
     if (next === from) return;
-    this.requestedPage.set(next);
+    this.showPage(next);
     this.animateTurn(Math.sign(next - from));
   }
 
@@ -522,11 +527,16 @@ export class Launchpad {
     else (active === ok ? cancel : ok).focus();
   }
 
+  private showPage(page: number): void {
+    this.requestedPage.set(page);
+    this.gridBox().nativeElement.scrollTop = 0;
+  }
+
   private turn(delta: number): void {
     const from = this.page();
     const next = clamp(from + delta, 0, this.pages() - 1);
     if (next === from) return;
-    this.requestedPage.set(next);
+    this.showPage(next);
     this.animateTurn(delta);
   }
 
@@ -659,7 +669,7 @@ export class Launchpad {
     if (!rects.length) return;
     const drop = resolveLaunchpadDrop(rects, x, y);
     const name = this.folderId();
-    const start = this.page() * LAUNCHPAD_PER_PAGE;
+    const start = this.page() * this.perPage();
     if (drop.kind === 'tile') {
       if (drop.key === dragged) return;
       if (drop.key.startsWith(FOLDER_PREFIX)) {
@@ -694,9 +704,8 @@ export class Launchpad {
   private outsideRows(rects: readonly LaunchpadTileRect[], y: number): boolean {
     const first = rects[0];
     const last = rects[rects.length - 1];
-    const rows = Math.ceil(rects.length / LAUNCHPAD_COLS);
-    const gap =
-      rows > 1 ? rects[Math.min(LAUNCHPAD_COLS, rects.length - 1)].top - first.bottom : first.bottom - first.top;
+    const secondRow = rects[this.columns()];
+    const gap = secondRow ? secondRow.top - first.bottom : first.bottom - first.top;
     return y < first.top - gap / 2 || y > last.bottom + gap / 2;
   }
 

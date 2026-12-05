@@ -18,6 +18,24 @@ async function verifyDefaultFavourites(safari) {
   }
 }
 
+async function verifySidebarSpacing(safari) {
+  const toggle = safari.locator('[data-sb]');
+  const list = safari.locator('.sf-side .in');
+  await toggle.click();
+  await expect(list.locator('.gh')).toHaveText(['Favourites', 'Reading List']);
+  await expect(list.locator('.si')).toHaveCount(5);
+  const smallestInset = () =>
+    list.evaluate(panel => {
+      const panelRect = panel.getBoundingClientRect();
+      const items = Array.from(panel.querySelectorAll('.gh, .si'), item => item.getBoundingClientRect());
+      return Math.min(...items.map(item => Math.min(item.left - panelRect.left, panelRect.right - item.right)));
+    });
+  await expect
+    .poll(smallestInset, { message: 'Safari sidebar headings and rows have room on both sides' })
+    .toBeGreaterThanOrEqual(8);
+  await toggle.click();
+}
+
 async function verifySmartSearch(safari, address) {
   await address.fill('baidu');
   const suggestions = safari.getByRole('listbox');
@@ -101,13 +119,14 @@ async function verifyTabReordering(page, safari, address) {
 
 export const safariStorage = {
   name: 'safari-storage',
-  description: 'Safari 地址栏建议、标签拖动、内置收藏及历史写入重试',
+  description: 'Safari 侧栏间距、地址栏建议、标签拖动、内置收藏及历史写入重试',
   keys: [
     'safariStorage.defaultFavourites',
     'safariStorage.historyRetry',
     'safariStorage.noPrivacyReport',
     'safariStorage.bookmarkRetry',
     'safariStorage.persisted',
+    'safariStorage.sidebarSpacing',
     'safariStorage.smartSearch',
     'safariStorage.tabReordering'
   ],
@@ -121,6 +140,7 @@ export const safariStorage = {
     await helpers.launch('Safari');
     const safari = helpers.win('safari');
     await verifyDefaultFavourites(safari);
+    await verifySidebarSpacing(safari);
     await expect(safari.getByText('Privacy Report', { exact: true })).toHaveCount(0);
     const address = safari.locator('[data-url]');
     await verifySmartSearch(safari, address);
@@ -175,6 +195,7 @@ export const safariStorage = {
         historyRetry: true,
         bookmarkRetry: true,
         persisted: true,
+        sidebarSpacing: true,
         smartSearch: true,
         tabReordering: true
       }

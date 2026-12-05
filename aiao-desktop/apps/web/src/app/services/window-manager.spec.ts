@@ -5,6 +5,7 @@ import { ApprovedRelease } from '../data/approved-catalog';
 import { FakeDom, configureServices } from '../testing/angular';
 import { stubViewport } from '../testing/browser';
 import { StubApp, testApps } from '../testing/desktop-apps';
+import { fileNode } from '../testing/nodes';
 import { ApplicationRegistry } from './application-registry';
 import { ApplicationRuntime } from './application-runtime';
 import { AppLoader, DESKTOP_APPS, DesktopAppId, DesktopAppRegistry, DesktopOpenOptions } from './desktop-apps';
@@ -155,6 +156,19 @@ describe('WindowManager 打开窗口', () => {
     expect(wm.front()).toBe(notes);
     expect(wm.focused()).toBe(notes);
     expect(dock.bounce).toHaveBeenCalledTimes(2);
+  });
+
+  it('新建与复用窗口均传递文件请求，普通激活保留最近一次请求', () => {
+    const { wm } = setup();
+    const first = fileNode('first.mp3');
+    const second = fileNode('second.wav');
+    const win = open(wm, 'music', { node: first });
+    expect(win.fileRequest()?.node).toBe(first);
+    expect(open(wm, 'music', { node: second })).toBe(win);
+    const request = win.fileRequest();
+    expect(request?.node).toBe(second);
+    expect(open(wm, 'music').fileRequest()).toBe(request);
+    expect(open(wm, 'music', { node: second }).fileRequest()).not.toBe(request);
   });
 
   it('单实例应用的窗口已最小化时再打开：从 Dock 还原它', () => {

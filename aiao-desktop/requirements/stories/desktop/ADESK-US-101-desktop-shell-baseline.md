@@ -68,7 +68,7 @@ capabilities: []
 
 `mediaShelves.podcasts` 验证播客首页的 Anyway.FM 精选、196 条单集、目录搜索、透明滚动条、进度条拖动与键盘定位、失败重试、倍速、最小化暂停与本机音频。`a11y.podcasts` 覆盖侧栏、节目详情的键盘访问及无障碍扫描。[媒体冒烟](../../../apps/e2e/src/groups/media-shelves.mjs) · [无障碍冒烟](../../../apps/e2e/src/groups/a11y.mjs)
 
-`safariStorage.smartSearch` 验证 Safari 地址栏的收藏格子和分组结果，以及点击收藏、历史和匹配项或用方向键选中后回车能打开对应地址。`safariStorage.tabReordering` 验证标签跟随指针、相邻标签让位、拖至末尾、保持当前页及移出标签栏后取消。[Safari 冒烟](../../../apps/e2e/src/groups/safari-storage.mjs)
+`safariStorage.smartSearch` 验证 Safari 地址栏的收藏格子和分组结果，以及点击收藏、历史和匹配项或用方向键选中后回车能打开对应地址。`safariStorage.tabReordering` 验证标签跟随指针、相邻标签让位、拖至末尾、保持当前页及移出标签栏后取消。`safariStorage.sidebarSpacing` 验证展开 Safari 侧栏后，个人收藏和阅读列表的标题与条目两侧均有留白。[Safari 冒烟](../../../apps/e2e/src/groups/safari-storage.mjs)
 
 ## 技术笔记
 

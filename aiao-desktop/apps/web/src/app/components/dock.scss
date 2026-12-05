@@ -24,6 +24,13 @@
   outline-offset: 2px;
 }
 
+#dock .di[data-app='launchpad'] {
+  -webkit-tap-highlight-color: transparent;
+}
+#dock .di[data-app='launchpad']:focus-visible .art {
+  outline-color: #fff;
+}
+
 /* 拖动中：Dock 抬到启动台之上，让位的图标淡出，其余图标与玻璃面板平滑地让出插入位置。 */
 #dockwrap.dragging {
   z-index: 960;

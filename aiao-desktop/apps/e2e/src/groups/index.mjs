@@ -2,6 +2,7 @@ import { a11y } from './a11y.mjs';
 import { aiaoCodeFiles } from './aiao-code-files.mjs';
 import { appLifecycle } from './app-lifecycle.mjs';
 import { appStore } from './app-store.mjs';
+import { appleMenu } from './apple-menu.mjs';
 import { applicationsProtection } from './applications-protection.mjs';
 import { applicationsUpgrade } from './applications-upgrade.mjs';
 import { applications } from './applications.mjs';
@@ -99,6 +100,7 @@ export const GROUPS = [
   { ...mapsWorkflow, weight: 16 },
   { ...runtimeActivity, weight: 30 },
   { ...appStore, weight: 15 },
+  { ...appleMenu, weight: 12 },
   { ...approvedCatalog, weight: 15 },
   { ...storageFaults, weight: 80 },
   { ...backupStorage, weight: 40 },
