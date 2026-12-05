@@ -136,6 +136,8 @@ const KEYS = [
   'a11y.appStore.noViolations',
   'a11y.books.keyboardControls',
   'a11y.books.noViolations',
+  'a11y.podcasts.keyboardControls',
+  'a11y.podcasts.noViolations',
   'a11y.activity.keyboardControls',
   'a11y.activity.noViolations',
   'a11y.localChat.keyboardControls',
@@ -1857,6 +1859,31 @@ export const a11y = {
     const clock = {};
     await guarded('clock', clock, async () => Object.assign(clock, await checkClockAccessibility(session)));
 
+    const podcasts = {};
+    await guarded('podcasts', podcasts, async () => {
+      await session.helpers.closeAll();
+      await session.helpers.launch('Podcasts');
+      const window = win('podcasts');
+      const navigation = window.getByRole('navigation', { name: 'Podcasts' });
+      await expect(navigation.getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+      const scan = async () => {
+        const { violations } = await new AxeBuilder({ page }).include('app-podcasts').analyze();
+        return violations.map(violation => violation.id);
+      };
+      const homeViolations = await scan();
+      expect((await tabTo(info => info.app === 'podcasts' && info.name === 'Browse')).found).toBe(true);
+      await press('Space');
+      await expect(navigation.getByRole('button', { name: 'Browse' })).toHaveAttribute('aria-current', 'page');
+      expect((await tabTo(info => info.app === 'podcasts' && info.name === 'Gravity Assist NASA')).found).toBe(true);
+      await press('Enter');
+      await expect(window.getByRole('heading', { name: 'Gravity Assist' })).toBeFocused();
+      await press('Tab');
+      await expect(window.getByRole('link', { name: 'Show Website' })).toBeFocused();
+      await expect(window.getByRole('group', { name: 'Podcast Player' })).toBeVisible();
+      podcasts.keyboardControls = [];
+      podcasts.noViolations = [...homeViolations, ...(await scan())];
+    });
+
     const tv = {};
     await guarded('tv', tv, async () => {
       await session.helpers.closeAll();
@@ -1864,6 +1891,11 @@ export const a11y = {
       const window = win('tv');
       const navigation = window.getByRole('navigation', { name: 'TV' });
       await expect(navigation.getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+      const scan = async () => {
+        const { violations } = await new AxeBuilder({ page }).include('app-tv').analyze();
+        return violations.map(violation => violation.id);
+      };
+      const homeViolations = await scan();
       expect((await tabTo(info => info.app === 'tv' && info.name === 'Search')).found).toBe(true);
       await expect(window.getByRole('searchbox', { name: 'Search' })).toBeFocused();
       expect((await tabTo(info => info.app === 'tv' && info.name === 'Live TV')).found).toBe(true);
@@ -1878,8 +1910,7 @@ export const a11y = {
       await press('Escape');
       await expect(channel).toBeFocused();
       tv.keyboardControls = [];
-      const axe = await new AxeBuilder({ page }).include('app-tv').analyze();
-      tv.noViolations = axe.violations.map(violation => violation.id);
+      tv.noViolations = [...homeViolations, ...(await scan())];
     });
 
     const mail = {};
@@ -2082,6 +2113,7 @@ export const a11y = {
         textedit,
         appStore,
         books,
+        podcasts,
         mail,
         messages,
         activity,

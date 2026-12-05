@@ -104,7 +104,6 @@
             <button
               class="tile"
               #tile
-              [attr.aria-label]="card.film.name"
               (click)="play(card.film, tile, card.progress?.position)"
               tabindex="0"
               type="button"

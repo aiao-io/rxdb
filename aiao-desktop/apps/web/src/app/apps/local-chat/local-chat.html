@@ -5,17 +5,23 @@
   <div class="title">{{ i18n.t('apps.localChat.name') }}</div>
 </div>
 <section class="chat" [attr.aria-label]="i18n.t('apps.localChat.name')">
-  <aside class="chat-sidebar" [attr.aria-label]="i18n.t('localChat.chats')">
-    <label class="model-picker">
-      <span>{{ i18n.t('localChat.model') }}</span>
-      <select #modelPicker tabindex="0" [value]="session.model()" (change)="select(modelPicker.value)">
+  <aside class="sbar chat-sidebar" [attr.aria-label]="i18n.t('localChat.chats')">
+    <div class="model-picker" uiSelect [items]="modelItems" [value]="session.model()" (valueChange)="select($event)">
+      <span class="picker-label" uiSelectLabel>{{ i18n.t('localChat.model') }}</span>
+      <button class="model-trigger" type="button" tabindex="0" uiSelectTrigger>
+        <span uiSelectValue></span>
+        <svg appIcon="g-chev-ud"></svg>
+      </button>
+      <div class="model-menu" *uiSelectContent="{ side: 'bottom', align: 'start', sideOffset: 5, collisionPadding: 8 }">
         @for (model of models; track model.id) {
-          <option [value]="model.id" [selected]="model.id === session.model()">
-            {{ model.name }} · {{ i18n.t('localChat.download', { mb: model.downloadMB }) }}
-          </option>
+          <div class="model-option" [value]="model.id" uiSelectItem>
+            <span class="model-check" aria-hidden="true"><svg *uiSelectItemIndicator appIcon="g-check"></svg></span>
+            <span>{{ model.name }}</span>
+            <span class="model-download">{{ i18n.t('localChat.download', { mb: model.downloadMB }) }}</span>
+          </div>
         }
-      </select>
-    </label>
+      </div>
+    </div>
     <button class="new-chat" type="button" tabindex="0" [disabled]="session.busy()" (click)="newChat()" uiButton>
       <svg appIcon="g-plus"></svg>
       {{ i18n.t('localChat.clear') }}
@@ -29,7 +35,9 @@
       uiListbox
     >
       @for (chat of chatList(); track chat.id) {
-        <div class="chat-list-item" [value]="chat.id" [title]="chat.title" uiListboxItem>{{ chat.title }}</div>
+        <div class="si chat-list-item" [class.on]="chat.id === session.activeChatId()" [value]="chat.id" [title]="chat.title" uiListboxItem>
+          <span class="nm">{{ chat.title }}</span>
+        </div>
       }
     </div>
     <div class="sidebar-footer">

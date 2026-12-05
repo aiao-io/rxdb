@@ -66,6 +66,8 @@
     "a11y.overlays.spotlightEscapeRestoresFocus",
     "a11y.overlays.spotlightOpensByEnter",
     "a11y.overlays.spotlightTabStaysInside",
+    "a11y.podcasts.keyboardControls",
+    "a11y.podcasts.noViolations",
     "a11y.preview.keyboardControls",
     "a11y.resources.keyboardControls",
     "a11y.resources.noViolations",

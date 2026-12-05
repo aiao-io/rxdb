@@ -13,6 +13,7 @@ import { HELP_EN, HELP_ZH } from './help-catalog';
 import { DESKTOP_MESSAGES_EN } from './messages-en';
 import { DESKTOP_MESSAGES_ZH } from './messages-zh';
 import { PHOTOS_EN, PHOTOS_ZH } from './photos-catalog';
+import { PODCASTS_EN, PODCASTS_ZH } from './podcasts-catalog';
 import { REMOTE_TERMINAL_EN, REMOTE_TERMINAL_ZH } from './remote-terminal-catalog';
 import { SHELF_EN, SHELF_ZH } from './shelf-catalog';
 import { TARGETS_EN, TARGETS_ZH } from './targets-catalog';
@@ -64,6 +65,7 @@ describe('desktop 目录覆盖门禁', () => {
       ...Object.keys(CODING_EN),
       ...Object.keys(LOCAL_CHAT_EN),
       ...Object.keys(PHOTOS_EN),
+      ...Object.keys(PODCASTS_EN),
       ...Object.keys(REMOTE_TERMINAL_EN),
       ...Object.keys(SHELF_EN),
       ...Object.keys(TARGETS_EN),
@@ -77,6 +79,7 @@ describe('desktop 目录覆盖门禁', () => {
       ...Object.keys(CODING_ZH),
       ...Object.keys(LOCAL_CHAT_ZH),
       ...Object.keys(PHOTOS_ZH),
+      ...Object.keys(PODCASTS_ZH),
       ...Object.keys(REMOTE_TERMINAL_ZH),
       ...Object.keys(SHELF_ZH),
       ...Object.keys(TARGETS_ZH),

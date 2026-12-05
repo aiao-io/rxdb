@@ -1,6 +1,15 @@
 import { afterRenderEffect, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Button } from '@ui-sdk/angular/button';
 import { Listbox, ListboxItem } from '@ui-sdk/angular/listbox';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectItemIndicator,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue
+} from '@ui-sdk/angular/select';
 import { Textarea } from '@ui-sdk/angular/textarea';
 import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
@@ -17,7 +26,11 @@ import { LocalChatSettings } from './local-chat-settings';
 
 @Component({
   selector: 'app-local-chat',
-  imports: [Button, Icon, Listbox, ListboxItem, LocalChatSettings, Textarea, TrafficLights],
+  imports: [
+    Button, Icon, Listbox, ListboxItem, LocalChatSettings,
+    Select, SelectContent, SelectItem, SelectItemIndicator, SelectLabel, SelectTrigger, SelectValue,
+    Textarea, TrafficLights
+  ],
   templateUrl: './local-chat.html',
   styleUrl: './local-chat.scss'
 })
@@ -30,6 +43,7 @@ export class LocalChatApp {
 
   protected readonly i18n = useLocalChatI18n();
   protected readonly models = LOCAL_CHAT_MODELS;
+  protected readonly modelItems = this.models.map(model => ({ value: model.id, label: model.name }));
   protected readonly modelNames = new Map(this.models.map(model => [model.id, model.name]));
   protected readonly promptLimit = CHAT_PROMPT_LIMIT;
   protected readonly settingsOpen = signal(false);

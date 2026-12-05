@@ -73,6 +73,14 @@ export async function checkLocalChatAccessibility(session) {
   const { chat, model, gear, prompt, transcript, status } = controls(session);
   await expect(chat).toBeVisible();
   await model.focus();
+  await session.page.keyboard.press('Enter');
+  const choices = session.page.getByRole('listbox', { name: 'Model', exact: true });
+  await expect(choices).toBeVisible();
+  const selectionAxe = await new AxeBuilder({ page: session.page }).include('.model-menu').analyze();
+  await session.page.keyboard.press('Home');
+  await session.page.keyboard.press('Enter');
+  await expect(model).toHaveText('LFM2.5 350M');
+  await expect(model).toBeFocused();
   await session.page.keyboard.press('Tab');
   await expect(chat.getByRole('button', { name: 'New chat', exact: true })).toBeFocused();
   await gear.focus();
@@ -104,7 +112,7 @@ export async function checkLocalChatAccessibility(session) {
   await expect(status).toHaveText('Ready to chat');
   const axe = await new AxeBuilder({ page: session.page }).include('app-local-chat').analyze();
   await session.helpers.closeAll();
-  return { keyboardControls: [], noViolations: [...axe.violations, ...settingsAxe.violations].map(violation => violation.id) };
+  return { keyboardControls: [], noViolations: [...axe.violations, ...selectionAxe.violations, ...settingsAxe.violations].map(violation => violation.id) };
 }
 
 export const localChat = {
@@ -126,10 +134,16 @@ export const localChat = {
     const { chat, model, gear, list, prompt, transcript, status } = controls(session);
     const send = chat.getByRole('button', { name: 'Send', exact: true });
     const stop = chat.getByRole('button', { name: 'Stop', exact: true });
-    await expect(model.getByRole('option')).toHaveCount(MODELS.length);
-    const options = (await model.getByRole('option').allTextContents()).map(label => label.trim());
-    expect(options).toEqual(MODELS.map(({ name, downloadMB }) => `${name} · ≈ ${downloadMB} MB download`));
-    await expect(model).toHaveValue('SmolLM2-135M-Instruct-q0f16-MLC');
+    await expect(model).toHaveText('SmolLM2 135M');
+    await model.click();
+    const choices = session.page.getByRole('listbox', { name: 'Model', exact: true });
+    await expect(choices.getByRole('option')).toHaveCount(MODELS.length);
+    for (const { name, downloadMB } of MODELS) {
+      await expect(choices.getByRole('option', { name: new RegExp(name) })).toContainText(`≈ ${downloadMB} MB download`);
+    }
+    await expect(choices.getByRole('option', { name: /SmolLM2 135M/ })).toHaveAttribute('aria-selected', 'true');
+    await session.page.keyboard.press('Escape');
+    await expect(choices).not.toBeVisible();
     expect(settingsRequests).toEqual([]);
     await expect(send).toBeDisabled();
     await prompt.fill('first');
@@ -151,7 +165,10 @@ export const localChat = {
     await expect(transcript.getByText('Reply to first', { exact: true })).toBeVisible();
     await expect(transcript.getByText('second', { exact: true })).toHaveCount(0);
 
-    await model.selectOption({ label: options[3] });
+    await model.click();
+    await choices.getByRole('option', { name: /Qwen3 0.6B/ }).click();
+    await expect(model).toHaveText('Qwen3 0.6B');
+    await expect(choices).not.toBeVisible();
     await gear.click();
     const settings = session.page.getByRole('dialog', { name: 'Generation settings' });
     await expect(settings.getByText(MODELS[3].name, { exact: true })).toBeVisible();

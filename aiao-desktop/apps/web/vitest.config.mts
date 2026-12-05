@@ -44,6 +44,8 @@ export default defineConfig({
         'src/app/apps/shelf/tv/tv-playback.ts',
         'src/app/apps/shelf/tv/tv-progress.ts',
         'src/app/apps/books/book-catalog.ts',
+        'src/app/apps/podcasts/podcast-catalog.ts',
+        'src/app/apps/podcasts/podcast-playback.ts',
         'src/app/apps/textedit/text-document.ts',
         'src/app/apps/reminders/reminder-drafts.ts',
         'src/app/apps/notes/note-document.ts',

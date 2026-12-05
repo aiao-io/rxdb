@@ -48,7 +48,7 @@ const APP_SELECTORS = [
   'app-clock',
   'app-freeform',
   'app-facetime',
-  'app-shelf',
+  'app-podcasts',
   'app-tv',
   'app-activity-monitor',
   'app-disk-utility',

@@ -1,0 +1,50 @@
+@let player = playback();
+<audio #media crossorigin="anonymous" preload="metadata" hidden
+  (loadedmetadata)="player.sync()" (durationchange)="player.sync()" (timeupdate)="player.sync()"
+  (pause)="player.paused()" (ended)="player.ended()" (error)="player.failed()"></audio>
+@let track = player.track();
+<div class="player-shell">
+  @if (player.phase() === 'failed') {
+    <div class="player-error" role="alert">
+      <span>{{ track?.local ? shelfI18n.t('shelf.failed') : i18n.t('podcasts.failed') }}</span>
+      @if (player.online(); as entry) {
+        <a [href]="entry.episode.site" target="_blank" rel="noopener noreferrer" tabindex="0">{{ i18n.t('podcasts.episodeWebsite') }}</a>
+      }
+    </div>
+  }
+  <div class="player" role="group" [attr.aria-label]="i18n.t('podcasts.player')">
+    <div class="transport">
+      <button class="speed" type="button" tabindex="0" [disabled]="!track" (click)="player.cycleRate()" [attr.aria-label]="i18n.t('podcasts.speed') + ' ' + player.rate() + '×'">{{ player.rate() }}×</button>
+      <button type="button" tabindex="0" [disabled]="!player.duration()" (click)="player.seek(player.position() - 15)" [attr.aria-label]="i18n.t('podcasts.rewind')"><span class="skip" aria-hidden="true">15</span></button>
+      @let action = player.phase() === 'failed' ? 'podcasts.retry' : player.running() ? 'podcasts.pause' : 'podcasts.play';
+      <button class="transport-play" type="button" tabindex="0" [disabled]="!track" (click)="player.toggle()" [attr.aria-label]="i18n.t(action)">
+        <svg [appIcon]="player.running() ? 'g-pause' : 'g-play'"></svg>
+      </button>
+      <button type="button" tabindex="0" [disabled]="!player.duration()" (click)="player.seek(player.position() + 30)" [attr.aria-label]="i18n.t('podcasts.forward')"><span class="skip forward" aria-hidden="true">30</span></button>
+    </div>
+    <div class="artwork player-cover">
+      @if (player.online(); as entry) {
+        <img [ngSrc]="entry.show.artwork" crossorigin="anonymous" fill alt="" />
+      } @else {
+        <svg appIcon="app-podcasts"></svg>
+      }
+    </div>
+    <div class="now-playing">
+      <strong [title]="track?.title ?? ''">{{ track?.title ?? i18n.t('podcasts.emptyPlayer') }}</strong>
+      @if (player.phase() === 'loading') {
+        <span role="status" class="muted">{{ i18n.t('podcasts.buffering') }}</span>
+      } @else if (track) {
+        <div class="timeline">
+          <span>{{ time(player.position()) }}</span>
+          <input #seek type="range" min="0" step="1" [max]="player.duration() || 1" [value]="player.position()" [disabled]="!player.duration()" [attr.aria-label]="i18n.t('podcasts.seek')" [attr.aria-valuetext]="time(player.position())" (input)="player.seek(seek.valueAsNumber)" />
+          <span>{{ time(player.duration()) }}</span>
+        </div>
+      }
+    </div>
+    @if (track) {
+      <button type="button" tabindex="0" (click)="dismiss.emit()" [attr.aria-label]="track.local ? shelfI18n.t('shelf.close') : i18n.t('podcasts.clear')">
+        <svg appIcon="g-x"></svg>
+      </button>
+    }
+  </div>
+</div>
