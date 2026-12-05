@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-05 Mac 离线取证按真实登记库状态判定
+
+原工具只检查 `active` 前缀，漏掉实际登记键。新增回归在旧工具上如预期失败，修复后验证了拒绝活动代际、待恢复、待抹除和保留重装标记；Tauri 工具 25/25、lint 通过。更新后的工具只读检查之前的联网演练库，与首启、重开快照完全一致。本机离线套件仅替换取证脚本，仍匹配锁定包指纹和严格签名；联网拒绝、测试 HOME 仍为空，不计整机断网通过。[证据](evidence/2026-12-05/macos-offline-registry-check.json)
+
 ## 2026-12-05 合入 `196d6663e` 后重新锁定交接产物
 
 合并提交 `5c5ec7634` 重建出 `main-VEPZNKIZ.js`；Music 的懒加载模块和入口已变化，前一轮的证据不移作新版。新版首屏字节四项、Music／Finder／PWA／无障碍四组零重试、本机双来源、真实 Aiao Code 嵌入、密钥扫描与发布 dry-run 均通过。格式检查、Web／E2E／Tauri lint、Tauri 22 项和 E2E 工具 104 项均通过。[Web 预检证据](evidence/2026-12-05/web-release-menu-merged-preflight.json)

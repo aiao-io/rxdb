@@ -122,7 +122,7 @@ function listBodies(root, folder = root) {
 function readRegistry(path) {
   using db = database(path);
   assert(
-    !db.prepare("select 1 from workspace_metadata where key like 'active%'").get(),
+    !db.prepare('select 1 from workspace_metadata union all select 1 from retained_for_reinstall limit 1').get(),
     'Expected an untouched first-launch workspace.'
   );
   return quickCheck(db);
