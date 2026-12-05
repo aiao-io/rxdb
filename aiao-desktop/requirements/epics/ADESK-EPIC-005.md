@@ -48,6 +48,8 @@ owner: jimmy
 
 2026-12-06 合入 OPFS 句柄释放修复后，重新构建的 [macOS arm64 `0.1.2` 候选](../evidence/2026-12-06/macos-offline-kit-opfs-candidate.json) 使用 `main-M4KTTIAB.js`；已核对 ad-hoc 签名及嵌入资源（入口、样式、音乐、应用商店、初始卷），并在另一空 HOME 验证联网时拒绝运行。预留测试 HOME 仍为空。同一 Web 构建的 [Windows x64 `0.1.1` → `0.1.2` 候选](../evidence/2026-12-06/windows-native-opfs-candidate-pair.json) 已核对双安装器摘要、解包应用的 x64 PE、卸载保护、内嵌 Web 字节和相同的 schema `2026120502`。本轮取证仅更新交接指纹，不表示 macOS 整机断网、Windows 实机或正式发行已验收。历史跨 schema 套件及故障夹具仍单列。
 
+再次同步 Maps 默认底图改动后，`941491200` 重建为 `main-5ZMY33EJ.js`。[macOS arm64 `0.1.2` 新候选](../evidence/2026-12-06/macos-offline-kit-maps-opfs-candidate.json) 已复核严格 ad-hoc 签名、入口与按需块、初始卷，独立联网对照被拒；预留 HOME 未启动。上一轮的 `main-M4KTTIAB.js` 只保留为历史证据，不用于新候选的同摘要验收。
+
 ## 剩余验收顺序
 
 1. **当前 Mac**：用已暂存的 arm64 `0.1.2` 候选，在整机断网下从空工作区首启、保存文稿、正常退出，再断网重开并读回。同机即可，不要求第二台 Mac。Web 回环和主进程禁网是另外两项证据，不能替代这里的整机断网。

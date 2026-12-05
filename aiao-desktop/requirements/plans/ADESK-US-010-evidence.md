@@ -2,7 +2,7 @@
 
 [用户故事](../stories/platform/ADESK-US-010-tauri-install-and-launch.md)
 
-**当前实机交接**：请使用 `84076a1cf` 的同一 Web 入口 `main-M4KTTIAB.js` 打出的 [macOS arm64 `0.1.2`](../evidence/2026-12-06/macos-offline-kit-opfs-candidate.json) 和 [Windows x64 `0.1.1` → `0.1.2`](../evidence/2026-12-06/windows-native-opfs-candidate-pair.json)。复核通过了 Mac 的严格 ad-hoc 整包校验、可执行文件和签名资源摘要，以及 Windows 双版本安装器的 SHA-256、解包应用的 x64 PE、内嵌资源与卸载保护。Mac 的测试 HOME 仍为空，两端都未完成本轮实机验收。不要混用下文同版本的历史候选。[Mac 整机断网步骤](macos-native-acceptance-kit.md) · [Windows 实机步骤](windows-native-acceptance-kit.md)
+**当前 Mac 实机交接**：使用 `941491200` 的 Web 入口 `main-5ZMY33EJ.js` 打包的 [macOS arm64 `0.1.2`](../evidence/2026-12-06/macos-offline-kit-maps-opfs-candidate.json)。已通过严格 ad-hoc 整包校验及内嵌资源核对，测试 HOME 仍为空。[Mac 整机断网步骤](macos-native-acceptance-kit.md) · [Windows 实机步骤及对应安装器指纹](windows-native-acceptance-kit.md)。不要混用同版本的历史候选。
 
 2026-12-02 在 macOS 27.2.1 的系统 WKWebView 中，通过回环 HTTP 和 `tauri://localhost` 分别加载同一份正式网页。两个来源都能在 Finder 新建文件夹并改名，退出宿主后重开能够读回。自定义协议缺少终端所需的 `SharedArrayBuffer`。安装包、签名与 macOS / Windows 安装冒烟待验收。[回环 HTTP 结果](../evidence/2026-12-02/native-wk-desktop.json) · [自定义协议结果](../evidence/2026-12-02/native-wk-desktop-custom-scheme.json)
 

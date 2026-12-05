@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 地图合并后的正式构建与定向检查
+
+`941491200` 重建 `main-5ZMY33EJ.js`；`index.html` SHA-256 为 `9516caba519f7f3907948f08a7f1dc177d966bdbcc6c148683461e1ebe153637`。[地图 Chromium 冒烟](evidence/2026-12-06/maps-default-key-workflow.json)零重试通过，覆盖替身的默认 key 授权失败、自定义与恢复默认、本地地点和持久化；不代表真实地图服务、双域或生产发布通过。需求和格式门禁通过，构建的 382 个文本文件未命中敏感密钥扫描。[Mac 候选](evidence/2026-12-06/macos-offline-kit-maps-opfs-candidate.json)已核对同摘要内嵌资源及严格 ad-hoc 签名，整机断网尚未执行。
+
 ## 2026-12-06 Mac 离线取证核对文稿目录和快照位置
 
 旧脚本按同名文稿和正文取证，可能接受存在桌面而非 Documents 的文件；对照快照也看不到不改变正文的移动。新脚本核对磁盘种子的 Documents 层级，并把每行类型与父目录纳入摘要。两条回归先失败，修复后 Tauri 工具 27/27、lint 通过。此前联网演练的真实库两次只读输出一致；本机预留候选签名和指纹未变，联网负例在启动前拒绝，HOME 仍为空。**不计整机断网验收。**[证据](evidence/2026-12-06/macos-offline-documents-location.json)
