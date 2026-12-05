@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-05 合并后界面定向复验
+
+正式 Web `main-63QY7E5C.js` 的 Mail、Messages、手机工具栏和 Stocks 冒烟首轮 **4/4**，其中手机工具栏逐一检查了 35 个窗口。旧构建的 Mail 窄窗搜索红项保留；新构建验证了桌面窄窗独立搜索行、手机原位搜索和关闭后的焦点恢复。Stocks 在报价旁标出非实时演示行情；Messages 保留长回复和新消息滚动。生产构建没有组件样式预算告警，首屏四项字节门禁、密钥扫描与发布 dry-run 均通过。未发布，亦不计作全量产品或原生实机验收。[同摘要复验记录](evidence/2026-12-05/chromium-responsive-merge-recheck.json)
+
 ## 2026-12-05 Windows 双版本候选与 macOS 同 Web 入口
 
 `0.1.1`、`0.1.2` Windows x64 双版本已用合并版重新交叉构建，解包后的 PE 分别为 `0.1.1.0`、`0.1.2.0`，使用同一隔离标识，保留卸载数据拦截；每个 PE 的 `main-GLYI3CWG.js` 与 `styles-QDXLQFQW.css` 解压后与 macOS 候选对应的正式 Web 字节一致。两个安装器已复制到仓库本地交接目录并复核摘要。尚未运行 Windows 安装器、WebView2 或工作区迁移，不是正式签名包。[安装包与内嵌资源摘要](evidence/2026-12-05/windows-native-integrated-candidate-pair.json) · [实机清单](plans/windows-native-acceptance-kit.md)
