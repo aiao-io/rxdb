@@ -7,7 +7,8 @@
   "sourceRoot": "apps/dev-rxdb-vue-e2e/src",
   "targets": {
     "e2e": {
-      "dependsOn": ["dev-rxdb-vue:build"]
+      "dependsOn": ["dev-rxdb-vue:build"],
+      "outputs": ["...", "{workspaceRoot}/dist/benchmarks/reports/working-tree-ui-first-visible-vue.json"]
     }
   }
 }
