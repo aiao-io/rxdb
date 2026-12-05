@@ -34,27 +34,85 @@ export function parseHeadersFile(text) {
   return rules;
 }
 
-/**
- * 列出产物目录下的全部文件。
- *
- * @param distDir 产物目录；不存在时抛出 `ENOENT`
- * @returns 相对路径（`/` 分隔）、字节数和 SHA-256，按路径的码点顺序排序
- */
-export async function listDistFiles(distDir) {
+const pagesConfigFiles = new Set(['_headers', '_redirects']);
+
+async function scanDist(distDir, includePwa = false) {
   const entries = await readdir(distDir, { recursive: true, withFileTypes: true });
   const files = [];
+  const pwaFiles = new Map();
+  let manifest;
   for (const entry of entries) {
     if (!entry.isFile()) continue;
     const absolute = path.join(entry.parentPath, entry.name);
     const relative = path.relative(distDir, absolute).split(path.sep).join('/');
     const bytes = await readFile(absolute);
     files.push({ path: relative, size: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
+    if (!includePwa) continue;
+    if (relative === 'ngsw.json') manifest = bytes;
+    else if (!pagesConfigFiles.has(relative))
+      pwaFiles.set(`/${relative}`, createHash('sha1').update(bytes).digest('hex'));
   }
-  return files.sort((a, b) =>
-    a.path < b.path ? -1
-    : a.path > b.path ? 1
-    : 0
+  files.sort((a, b) => (a.path < b.path ? -1 : Number(a.path > b.path)));
+  return { files, pwaFiles, manifest };
+}
+
+/** 返回按路径排序的文件指纹：相对路径、字节数、SHA-256。 */
+export async function listDistFiles(distDir) {
+  return (await scanDist(distDir)).files;
+}
+
+const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+function parseManifest(bytes) {
+  try {
+    return JSON.parse(bytes);
+  } catch {
+    return null;
+  }
+}
+
+function cachePath(url) {
+  return (
+    url.startsWith('/') &&
+    url
+      .slice(1)
+      .split('/')
+      .every(
+        segment =>
+          segment && segment !== '.' && segment !== '..' && !/[%?#\\]/u.test(segment) && !/\p{Cc}/u.test(segment)
+      )
   );
+}
+
+function validatePwaManifest(bytes, files) {
+  const manifest = parseManifest(bytes);
+  if (
+    !isRecord(manifest) ||
+    manifest.configVersion !== 1 ||
+    !Number.isSafeInteger(manifest.timestamp) ||
+    manifest.timestamp <= 0 ||
+    manifest.index !== '/index.html' ||
+    !Array.isArray(manifest.assetGroups) ||
+    !isRecord(manifest.hashTable) ||
+    !Object.hasOwn(manifest.hashTable, '/index.html') ||
+    !manifest.assetGroups.every(group => isRecord(group) && Array.isArray(group.urls))
+  ) {
+    return ['ngsw.json：PWA 缓存清单无效或未缓存首页'];
+  }
+  const urls = manifest.assetGroups.flatMap(group => group.urls);
+  if (!urls.every(url => typeof url === 'string' && cachePath(url))) return ['ngsw.json：缓存路径无效'];
+  if (
+    new Set(urls).size !== urls.length ||
+    urls.length !== Object.keys(manifest.hashTable).length ||
+    !urls.every(url => Object.hasOwn(manifest.hashTable, url))
+  ) {
+    return ['ngsw.json：缓存分组与摘要表不一致'];
+  }
+  return urls.flatMap(url => {
+    const actual = files.get(url);
+    if (!actual) return [`ngsw.json：${url} 不在发布产物中`];
+    return actual === manifest.hashTable[url] ? [] : [`ngsw.json：${url} 的缓存摘要与发布产物不一致`];
+  });
 }
 
 /** `_headers` 里每个必需的响应头（跨源隔离、防嵌入）必须在全站规则 `/*` 里恰好出现一次，取值精确匹配。 */
@@ -97,16 +155,16 @@ async function vendorProblems(distDir, names) {
 }
 
 /**
- * 检查要上传的产物：入口页、托管响应头（跨源隔离与防嵌入）与固定版本的终端工具与运行时资源齐全。
+ * 检查要上传的产物：入口与 PWA 清单一致，托管响应头和固定版本的终端资源齐全。
  *
  * @param options.distDir web 的构建产物目录
  * @param options.requiredHeaders 必需的响应头与取值
  * @returns 全部文件，以及问题清单（空表示可以发布）
  */
 export async function checkDist({ distDir, requiredHeaders, runtimeAssets }) {
-  let files;
+  let distribution;
   try {
-    files = await listDistFiles(distDir);
+    distribution = await scanDist(distDir, true);
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
     return {
@@ -114,9 +172,11 @@ export async function checkDist({ distDir, requiredHeaders, runtimeAssets }) {
       problems: [`产物目录 ${distDir} 不存在，先构建 aiao-desktop-web（pnpm nx build aiao-desktop-web）`]
     };
   }
+  const { files, pwaFiles, manifest } = distribution;
   const problems = [];
   const names = new Set(files.map(file => file.path));
   for (const file of missingReleaseVersionPaths(files)) problems.push(`产物里没有 ${file}，先构建 aiao-desktop-web`);
+  if (manifest && names.has('index.html')) problems.push(...validatePwaManifest(manifest, pwaFiles));
   if (names.has('_headers')) {
     const rules = parseHeadersFile(await readFile(path.join(distDir, '_headers'), 'utf8'));
     problems.push(...headerProblems(rules, requiredHeaders));

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -44,7 +44,19 @@ async function fixture(t, files, { vendor = true, pwa = true } = {}) {
   const runtimes = vendor ? { 'vendor/pyodide/pyodide.asm.wasm': runtimeBytes } : {};
   const assets =
     vendor ? Object.fromEntries(VENDOR_TOOLS.map(tool => [`vendor/${tool.name}-pack.bin`, vendorPack(tool)])) : {};
-  const serviceWorker = pwa ? { 'ngsw.json': '{"timestamp":1}', 'ngsw-worker.js': 'worker' } : {};
+  const hashTable = Object.fromEntries(
+    ['index.html', 'main.js']
+      .filter(name => Object.hasOwn(files, name))
+      .map(name => [`/${name}`, createHash('sha1').update(files[name]).digest('hex')])
+  );
+  const manifest = {
+    configVersion: 1,
+    timestamp: 1,
+    index: '/index.html',
+    assetGroups: [{ name: 'desktop', urls: Object.keys(hashTable) }],
+    hashTable
+  };
+  const serviceWorker = pwa ? { 'ngsw.json': JSON.stringify(manifest), 'ngsw-worker.js': 'worker' } : {};
   for (const [relative, content] of Object.entries({ ...assets, ...runtimes, ...serviceWorker, ...files })) {
     const file = path.join(root, relative);
     await mkdir(path.dirname(file), { recursive: true });
@@ -108,6 +120,49 @@ test('缺少 PWA 缓存清单或 Service Worker 时拒绝发布产物', async t 
   assert.equal(problems.length, 2);
   assert.ok(problems.some(item => item.includes('ngsw.json')));
   assert.ok(problems.some(item => item.includes('ngsw-worker.js')));
+});
+
+test('首页相同但缓存清单仍指向旧脚本字节时，发布预检失败', async t => {
+  const before = Buffer.from('console.log(1)');
+  const current = Buffer.from('console.log(2)');
+  const distDir = await fixture(t, { 'index.html': 'entry', 'main.js': before, _headers: GOOD_HEADERS });
+  await writeFile(path.join(distDir, 'main.js'), current);
+  const { problems } = await checkDist({ distDir, requiredHeaders: REQUIRED });
+  assert.deepEqual(problems, ['ngsw.json：/main.js 的缓存摘要与发布产物不一致']);
+});
+
+test('拒绝缺失的缓存资源、散落的摘要与路径外跳，不读取清单指定的外部文件', async t => {
+  const distDir = await fixture(t, { 'index.html': 'entry', 'main.js': 'x', _headers: GOOD_HEADERS });
+  await rm(path.join(distDir, 'main.js'));
+  assert.deepEqual((await checkDist({ distDir, requiredHeaders: REQUIRED })).problems, [
+    'ngsw.json：/main.js 不在发布产物中'
+  ]);
+  const manifestPath = path.join(distDir, 'ngsw.json');
+  const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+  manifest.assetGroups[0].urls[1] = '/%2e%2e/outside';
+  manifest.hashTable['/%2e%2e/outside'] = manifest.hashTable['/main.js'];
+  await writeFile(manifestPath, JSON.stringify(manifest));
+  assert.match((await checkDist({ distDir, requiredHeaders: REQUIRED })).problems.join('；'), /缓存路径无效/u);
+  delete manifest.hashTable['/%2e%2e/outside'];
+  manifest.assetGroups[0].urls.pop();
+  await writeFile(manifestPath, JSON.stringify(manifest));
+  assert.match(
+    (await checkDist({ distDir, requiredHeaders: REQUIRED })).problems.join('；'),
+    /缓存分组与摘要表不一致/u
+  );
+});
+
+test('拒绝 HTML 或未把首页列入缓存的清单，不修改原清单', async t => {
+  for (const body of [
+    '<html>SPA</html>',
+    JSON.stringify({ configVersion: 1, timestamp: 1, index: '/index.html', assetGroups: [], hashTable: {} })
+  ]) {
+    const distDir = await fixture(t, { 'index.html': 'entry', 'ngsw.json': body, _headers: GOOD_HEADERS });
+    const { problems } = await checkDist({ distDir, requiredHeaders: REQUIRED });
+    assert.equal(problems.length, 1);
+    assert.match(problems[0], /ngsw.json.*清单/u);
+    assert.equal(await readFile(path.join(distDir, 'ngsw.json'), 'utf8'), body);
+  }
 });
 
 test('产物目录不存在时提示先构建', async t => {
