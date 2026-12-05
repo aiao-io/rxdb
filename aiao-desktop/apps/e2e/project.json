@@ -90,6 +90,15 @@
         "command": "eslint . --max-warnings=0"
       }
     },
+    "verify-local-chat-webgpu": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [{ "projects": ["aiao-desktop-web"], "target": "build" }],
+      "options": {
+        "cwd": "aiao-desktop/apps/e2e",
+        "command": "node src/verify-local-chat-webgpu.mjs"
+      }
+    },
     "verify-aiao-code": {
       "executor": "nx:run-commands",
       "cache": false,

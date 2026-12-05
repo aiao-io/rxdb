@@ -42,6 +42,15 @@ capabilities: []
 
 验收入口为 `aiao-desktop-e2e:e2e --group=local-chat` 和同一目标的 `a11y` 检查组。实际 GPU 与模型源需要用桌面 Chrome 验证，详见[验收台账](../../verification-report.md)。
 
+真机复验使用已构建的产物和本机桌面 Chrome。显式传入本次产物的入口摘要（SHA-256）与报告路径：
+
+```bash
+pnpm nx run aiao-desktop-e2e:verify-local-chat-webgpu --excludeTaskDependencies -- \
+  --expected-index-sha256="$ENTRY_SHA256" --output="/tmp/aiao-local-chat-webgpu.json"
+```
+
+不进 CI；全跑需从公开模型源下载约 1 GB。`--control-only` 只验证打开时不加载、无缓存且浏览器拦截外网时明确失败。全跑逐个记录四个模型是否在实际 GPU 生成、Qwen3 思考模式，以及禁止外网后由新的生产 Worker 从缓存生成。单个模型失败不跳过其他模型；依赖失败时相关思考或缓存步骤标为未运行，整轮仍失败。此处断网是浏览器范围，不是整机断网。
+
 ## 实现入口
 
 - [内置应用](../../../apps/web/src/app/apps/local-chat/local-chat.ts)
