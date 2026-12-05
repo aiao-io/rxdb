@@ -149,5 +149,33 @@
     "full affected gate",
     "macOS offline first launch or Windows runtime",
     "manual VoiceOver"
-  ]
+  ],
+  "worldClockRecheck": {
+    "artifact": {
+      "entry": "main-ASH45J62.js",
+      "path": "dist/aiao-desktop/apps/web/browser",
+      "indexSha256": "c29a4139d3db2baddfc99dd99d0098458c3bd2e78192686d2cf1b7f593292929"
+    },
+    "failedSource": {
+      "sha": "66a6e73c2fd9c04327451474716098bf02a84383",
+      "changes": ""
+    },
+    "failure": "The 390 px layout uses a native combobox introduced in bdbd557cd, not the hidden desktop tabs (world-clock.mjs:128).",
+    "passedSource": {
+      "sha": "66a6e73c2fd9c04327451474716098bf02a84383",
+      "changes": "M src/groups/world-clock.mjs"
+    },
+    "testPatchCommittedAs": "a40bd8301eeaee7ee820014ddb6b828758d016e6",
+    "checks": {
+      "worldClock": {
+        "winter": true,
+        "summer": true,
+        "cityRetry": true,
+        "stopwatch": true,
+        "countdown": true
+      }
+    },
+    "exit": 0,
+    "retries": 0
+  }
 }

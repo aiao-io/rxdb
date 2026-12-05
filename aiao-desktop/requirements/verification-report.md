@@ -300,6 +300,10 @@ macOS arm64 隔离候选从系统面板选包。临时卷仅剩 512,000 字节�
 
 macOS arm64 隔离候选经只读磁盘映像安装，验证宿主禁网首次初始化、首启中断重试和重开完整性；本机网关 Chromium 回归含真实 Docker PTY。原始数据、验证口径及仍缺的设备证据见[本机复验](evidence/2026-12-05/README.md)。
 
+## 2026-12-05 备忘录、中文模拟通话和时钟窄窗复验
+
+`83ff84fe1` 的正式 Web 构建 `main-ASH45J62.js` 在 Chromium 零重试通过 `note-drafts`、`persistence` 和 `a11y`；保存成功后不留状态栏，写锁、冲突、副本、表格扩展和重开仍按原口径验证。同一产物另复验两处过时断言：`29c3676a8` 校验中文模拟通话实际控件，`a40bd8301` 校验 390 px 窄窗的时钟选择器与实际切换。`language`、`local-facetime`、`world-clock` 均零重试通过。[红绿记录、命令和摘要](evidence/2026-12-05/notes-and-language-remote-wheel-recheck.json)。只记定向验收，未标记新合并版产品全量通过。
+
 ## 2026-12-05 US-140 博客离线选刊
 
 下线前，在独立检出的正式构建上运行 `pnpm nx run aiao-desktop-e2e:e2e --group=blog --retries=0`，Chromium 拦截外网后仍能解码六张图片，来源筛选、搜索、原文链接和窄窗口操作通过。单独运行博客的无障碍检查，浅色与深色均完成键盘路径，axe 在博客窗口内均为零违规。版面尺寸取自本机 macOS Sequoia 15.7.9 的 AppKit 控件。安装版和 VoiceOver 未验收。[用户故事](stories/desktop/ADESK-US-140-blog-reader.md)
