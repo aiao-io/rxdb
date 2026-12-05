@@ -7,7 +7,9 @@ import {
   LANE_COUNT,
   MEMORY_TARGET,
   NO_COVERAGE_PROJECTS,
+  SHARD_PROJECTS,
   SUPABASE_PROJECTS,
+  WEIGHTS,
   planTestLanes
 } from './plan-test-lanes.mjs';
 
@@ -238,4 +240,44 @@ test('CLI：缺 --projects 时给出用法并失败', () => {
 
   assert.equal(result.status, 1);
   assert.match(result.stderr, /用法/);
+});
+
+test('分片项目拆成 N 条独占 lane：每条带 shard、项目只有它自己，不再进常规装箱', () => {
+  const result = plan(['heavy', 'mid', 'light'], { shardProjects: { heavy: 2 } });
+  const shardLanes = result.include.filter(lane => lane.shard !== '');
+
+  assert.deepEqual(
+    shardLanes.map(lane => [lane.lane, lane.label, lane.projects, lane.shard, lane.coverage]),
+    [
+      ['heavy-1', 'heavy 1/2', 'heavy', '1/2', true],
+      ['heavy-2', 'heavy 2/2', 'heavy', '2/2', true]
+    ]
+  );
+  assert.deepEqual(allProjects({ include: result.include.filter(lane => lane.shard === '') }).sort(), ['light', 'mid']);
+});
+
+test('分片项目不在本次 test 集里时不产出分片 lane', () => {
+  const result = plan(['mid', 'light'], { shardProjects: { heavy: 2 } });
+
+  assert.ok(result.include.every(lane => lane.shard === ''));
+});
+
+test('常规 lane、Supabase lane、内存 lane 的 shard 都是空串', () => {
+  const result = plan(['rxdb-adapter-supabase', 'heavy', 'light'], { memoryProjects: ['heavy'] });
+
+  assert.ok(result.include.every(lane => lane.shard === ''));
+});
+
+test('分片 lane 的 key 可直接拼进 artifact 名', () => {
+  const result = plan(['heavy'], { shardProjects: { heavy: 3 } });
+
+  assert.ok(result.include.every(lane => /^[\w.-]+$/.test(lane.lane)));
+  assert.equal(new Set(result.include.map(lane => lane.lane)).size, 3);
+});
+
+test('真实常量：分片数都是 ≥2 的整数，分片项目都登记了权重', () => {
+  for (const [name, count] of Object.entries(SHARD_PROJECTS)) {
+    assert.ok(Number.isInteger(count) && count >= 2, `${name} 的分片数必须是 ≥2 的整数`);
+    assert.ok(WEIGHTS[name] !== undefined, `${name} 必须登记权重`);
+  }
 });
