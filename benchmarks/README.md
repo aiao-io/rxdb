@@ -61,6 +61,8 @@ benchmarks/
 
 Node 基准的文件作用、运行命令和输出位置见 [`node/README.md`](node/README.md)。工作树门禁涉及 reference 画像、报告格式和冻结规则，见 [`node/working-tree/README.md`](node/working-tree/README.md)。
 
+三端工作树 E2E 的 SC-005「首次可见状态」本轮报告位于 `dist/benchmarks/reports/working-tree-ui-first-visible-{angular,react,vue}.json`。`benchmarks/reports/` 内同名文件是历史样本，不随测试重写。
+
 ## 浏览器搜索 CI
 
 ```bash
