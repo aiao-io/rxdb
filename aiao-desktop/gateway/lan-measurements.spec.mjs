@@ -59,11 +59,12 @@ test('恢复夹具先完成正常回复，特定提示保持流打开直到验�
     model.closeAllConnections();
     await model[Symbol.asyncDispose]();
   });
-  const send = content => fetch(`http://127.0.0.1:${model.address().port}/v1/messages`, {
-    method: 'POST',
-    body: JSON.stringify({ model: 'fixture', messages: [{ role: 'user', content }] }),
-    signal: AbortSignal.timeout(3000)
-  });
+  const send = content =>
+    fetch(`http://127.0.0.1:${model.address().port}/v1/messages`, {
+      method: 'POST',
+      body: JSON.stringify({ model: 'fixture', messages: [{ role: 'user', content }] }),
+      signal: AbortSignal.timeout(3000)
+    });
   const partial = await send([{ type: 'text', text: 'LAN recovery: hold' }]);
   assert.equal(partial.status, 200);
   const reader = partial.body.getReader();

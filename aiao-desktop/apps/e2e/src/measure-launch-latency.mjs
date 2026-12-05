@@ -45,7 +45,10 @@ async function measureWarm(session) {
 
 function p95(samples) {
   assert.equal(samples.length, SAMPLE_COUNT, `Expected ${SAMPLE_COUNT} startup samples`);
-  assert(samples.every(value => Number.isFinite(value) && value >= 0), 'Invalid startup sample');
+  assert(
+    samples.every(value => Number.isFinite(value) && value >= 0),
+    'Invalid startup sample'
+  );
   return samples.toSorted((a, b) => a - b)[Math.ceil(SAMPLE_COUNT * 0.95) - 1];
 }
 

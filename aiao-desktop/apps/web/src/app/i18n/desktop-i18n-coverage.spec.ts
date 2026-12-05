@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { DESKTOP_APP_MANIFESTS } from '../apps/app-manifests';
+import { APP_STORE_EN, APP_STORE_ZH } from '../apps/app-store/app-store-i18n';
 import { BOOKS_EN, BOOKS_ZH } from '../apps/books/books-i18n';
 import { LOCAL_CHAT_EN, LOCAL_CHAT_ZH } from '../apps/local-chat/local-chat-catalog';
-import { APP_STORE_EN, APP_STORE_ZH } from '../apps/app-store/app-store-i18n';
 import { MAPS_EN, MAPS_ZH } from '../apps/maps/maps-i18n';
 import { PREVIEW_EN, PREVIEW_ZH } from '../apps/preview/preview-i18n';
 import { SAFARI_EN, SAFARI_ZH } from '../apps/safari/safari-i18n';

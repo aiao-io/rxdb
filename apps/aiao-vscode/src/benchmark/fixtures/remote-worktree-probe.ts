@@ -90,7 +90,9 @@ const source: WorkbenchRemoteSource = {
       const previous = editorChange;
       await deliver(data);
       const renderedAt =
-        editorChange && editorChange !== previous && editorChange.value === data.files[entry] ? editorChange.at : undefined;
+        editorChange && editorChange !== previous && editorChange.value === data.files[entry] ?
+          editorChange.at
+        : undefined;
       const result: ProbeResult = {
         elapsed: renderedAt === undefined ? null : renderedAt - started,
         editor: slot['editorText']

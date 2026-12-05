@@ -113,12 +113,16 @@ export async function githubUpstream(t, page, git, { repository = 'example/noteb
       const json = await storeObject(bare, request.method(), path, request.postDataJSON(), ref);
       return route.fulfill({ headers, json });
     }
-    const json = await readObject(async (...args) => {
-      const { stdout } = await run('git', ['--git-dir', bare, ...args], {
-        encoding: args[0] === 'cat-file' ? 'buffer' : 'utf8'
-      });
-      return stdout;
-    }, path, branch);
+    const json = await readObject(
+      async (...args) => {
+        const { stdout } = await run('git', ['--git-dir', bare, ...args], {
+          encoding: args[0] === 'cat-file' ? 'buffer' : 'utf8'
+        });
+        return stdout;
+      },
+      path,
+      branch
+    );
     await route.fulfill({ headers, json });
   });
   return { bare, upstream, publish, paths };

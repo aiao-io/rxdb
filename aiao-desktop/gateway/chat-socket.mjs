@@ -34,7 +34,11 @@ function connect(socket, authorize, config, writer, terminal) {
     if (socket.bufferedAmount > 128 * 1024) return stop();
     const payload = JSON.stringify(event);
     const trace =
-      hostLease && event.kind === 'overlay_changes' && !event.full && event.rows.length && hostChangeSent.hasSubscribers;
+      hostLease &&
+      event.kind === 'overlay_changes' &&
+      !event.full &&
+      event.rows.length &&
+      hostChangeSent.hasSubscribers;
     const at = trace ? Date.now() : undefined;
     socket.send(payload);
     if (at !== undefined) hostChangeSent.publish({ at, rows: event.rows });

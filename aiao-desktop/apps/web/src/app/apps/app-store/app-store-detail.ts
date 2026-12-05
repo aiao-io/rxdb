@@ -2,8 +2,8 @@ import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 
 import { BUNDLED_APP_VERSION } from '../../services/desktop-apps';
-import type { StoreApp } from './app-store-model';
 import { useAppStoreI18n } from './app-store-i18n';
+import type { StoreApp } from './app-store-model';
 
 @Component({
   selector: 'app-store-detail',

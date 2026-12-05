@@ -43,8 +43,8 @@ import { HOME_SPOT, MAP_LANDMARKS, PlaceSpot, mapLinks, samePlace } from './maps
 import { isPlaceSpotList, recordRecent, suggestRecent } from './maps-suggest';
 import { MapPlace } from './maps.entities';
 
-import { Place, searchPlaces } from './maps-search';
 import { useMapsI18n } from './maps-i18n';
+import { Place, searchPlaces } from './maps-search';
 
 /** 搜索结果面板的几种状态。 */
 type MapResults =

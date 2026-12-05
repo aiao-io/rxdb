@@ -42,6 +42,7 @@ import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { markMatches } from '../preview/preview-find';
 import { SafariBrowsers } from './safari-browsers';
+import { useSafariI18n } from './safari-i18n';
 import { WikiHit, fetchWikiArticle, fetchWikiSearch } from './safari-network';
 import { SafariOverview } from './safari-overview';
 import { SafariHit, SafariPage, SafariProgress, SafariTile } from './safari-page';
@@ -66,7 +67,6 @@ import {
   videoId,
   wikiTitle
 } from './safari-url';
-import { useSafariI18n } from './safari-i18n';
 
 /** 页面区的一次内容；`id` 每次递增，模板据此整块重建（iframe 重新加载）。 */
 interface SafariView {

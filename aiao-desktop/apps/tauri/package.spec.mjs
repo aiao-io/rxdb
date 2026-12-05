@@ -180,7 +180,7 @@ test('发布包的更新源绑定 HTTPS 和签名版本，候选包不启用发�
 test('双平台发布拒绝伪装成 Tauri 更新公钥的无效内容', () => {
   const short = Buffer.from('Edtruncated').toString('base64');
   const unsupported = Buffer.from(`XX${'k'.repeat(40)}`).toString('base64');
-  const wrap = (value) => Buffer.from(`untrusted comment: fixture public key\n${value}\n`).toString('base64');
+  const wrap = value => Buffer.from(`untrusted comment: fixture public key\n${value}\n`).toString('base64');
   for (const platform of ['darwin', 'win32']) {
     for (const key of [wrap(''), wrap(short), wrap(unsupported), wrap('!'.repeat(56))]) {
       assert.throws(

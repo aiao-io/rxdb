@@ -7,10 +7,10 @@ import { WindowManager } from '../../services/window-manager';
 import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { AppStoreDetail } from './app-store-detail';
+import { useAppStoreI18n } from './app-store-i18n';
 import type { StoreAppId } from './app-store-listings';
 import { filterCatalog, installedStoreApps } from './app-store-model';
 import { STORE_CATEGORIES, STORE_SECTIONS, type StoreSection } from './app-store-sections';
-import { useAppStoreI18n } from './app-store-i18n';
 
 @Component({
   selector: 'app-app-store',

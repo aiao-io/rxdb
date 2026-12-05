@@ -82,7 +82,10 @@ test('轮询读取 Git 状态时远端恰好提交，不发布混合快照，重
   const channel = overlayFeed(capture.snapshot);
   const first = await channel.pull({ origin: 'https://github.com/example/fixture', branch: 'main' });
   assert.equal(first.identity.baseCommit, initialHead);
-  assert.deepEqual(first.rows.map(row => row.path), ['edit.txt']);
+  assert.deepEqual(
+    first.rows.map(row => row.path),
+    ['edit.txt']
+  );
   assert.equal(channel.ack(first.cursor), true);
   const next = await channel.pull(first.identity, first.cursor);
   const submitted = await git('rev-parse', 'HEAD');

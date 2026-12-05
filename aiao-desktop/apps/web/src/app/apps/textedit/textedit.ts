@@ -13,7 +13,6 @@ import {
   viewChild
 } from '@angular/core';
 
-
 import {
   AlertDialog,
   AlertDialogClose,
@@ -35,9 +34,9 @@ import { WindowManager } from '../../services/window-manager';
 import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { SaveLocation, TextDocument } from './text-document';
+import { useTextEditI18n } from './textedit-i18n';
 import { cleanRichHtml, FONT_SIZES, FONTS, richBody, richSource } from './textedit-rich';
 import { autolink, findInEditor } from './textedit-text';
-import { useTextEditI18n } from './textedit-i18n';
 
 const TEXT_EXTENSIONS = ['text/*', 'application/json', 'application/xml', '.md', '.log', '.sh', '.ts', '.tsx'];
 const STYLES = [

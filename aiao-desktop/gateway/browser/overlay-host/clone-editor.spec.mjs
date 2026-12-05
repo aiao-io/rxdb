@@ -9,8 +9,8 @@ import { promisify } from 'node:util';
 import { expect } from 'playwright/test';
 import { modelFixture, textReply, toolReply } from '../../test-support/model-fixture.mjs';
 import { githubUpstream } from '../github-upstream.mjs';
-import { serveLocalVscode, VSCODE } from './workbench-artifact.mjs';
 import { pairedOverlay } from '../paired-overlay.mjs';
+import { serveLocalVscode, VSCODE } from './workbench-artifact.mjs';
 
 const run = promisify(execFile);
 const origin = 'https://github.com/example/sdk-notebook';
@@ -124,10 +124,11 @@ test('US-214 AC#17：Claude 克隆含未推送提交的工作树，只把未提�
   const tree = path => workbench.locator(`[data-tree-path="${path}"]`);
   const editor = text => workbench.locator('.cm-content').filter({ hasText: text });
   const injected = () => document.evaluate(() => window.workbench.session.getRemoteWrites()?.paths ?? []);
-  const head = () => document.evaluate(async () => {
-    const { backend, state } = window.workbench.session;
-    return (await backend.status(state.projectId)).head;
-  });
+  const head = () =>
+    document.evaluate(async () => {
+      const { backend, state } = window.workbench.session;
+      return (await backend.status(state.projectId)).head;
+    });
   const privateFileAbsent = async () => {
     await expect(tree('PRIVATE-NOTE.txt')).toHaveCount(0);
     const paths = await document.evaluate(() => Object.keys(window.workbench.session.getSavedSnapshot().files));
@@ -180,6 +181,9 @@ test('US-214 AC#17：Claude 克隆含未推送提交的工作树，只把未提�
   await expect(row).toHaveCount(0, { timeout: 20_000 });
   assert.deepEqual(external, []);
   const localHead = await head();
-  console.log('Claude clone HEAD checkpoints:', JSON.stringify({ publishedHead, unpublishedHead, remoteHead, localBase, localHead }));
+  console.log(
+    'Claude clone HEAD checkpoints:',
+    JSON.stringify({ publishedHead, unpublishedHead, remoteHead, localBase, localHead })
+  );
   console.log('Published-only checkout, uncommitted echo and local HEAD cleanup confirmed.');
 });

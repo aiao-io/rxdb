@@ -84,10 +84,11 @@ test('US-214 AC#14：手动 Pull 后才解除编辑器回显并保留无关本�
   const workbench = win('vscode').frameLocator('iframe');
   const document = workbench.locator('body');
   const injected = () => document.evaluate(() => window.workbench.session.getRemoteWrites()?.paths ?? []);
-  const committedProof = () => document.evaluate(() => {
-    const { backend, state } = window.workbench.session;
-    return backend.readHead(state.projectId, ['delete.txt', 'edit.txt']);
-  });
+  const committedProof = () =>
+    document.evaluate(() => {
+      const { backend, state } = window.workbench.session;
+      return backend.readHead(state.projectId, ['delete.txt', 'edit.txt']);
+    });
   const localStatus = () =>
     document.evaluate(async () => {
       const { backend, state } = window.workbench.session;
@@ -170,13 +171,16 @@ test('US-214 AC#14：手动 Pull 后才解除编辑器回显并保留无关本�
   } catch (error) {
     const problems = await workbench.locator('[data-log="problems"] .wb-panel-content').allTextContents();
     console.log('Workbench problems:', problems);
-    console.log('Workbench HEAD checkpoint:', await document.evaluate(async () => {
-      const session = window.workbench.session;
-      const { backend, state } = session;
-      const paths = session.getRemoteWrites()?.paths ?? [];
-      const proof = await backend.readHead?.(state.projectId, paths).catch(cause => ({ error: String(cause) }));
-      return { revision: state.revision, paths, proof };
-    }));
+    console.log(
+      'Workbench HEAD checkpoint:',
+      await document.evaluate(async () => {
+        const session = window.workbench.session;
+        const { backend, state } = session;
+        const paths = session.getRemoteWrites()?.paths ?? [];
+        const proof = await backend.readHead?.(state.projectId, paths).catch(cause => ({ error: String(cause) }));
+        return { revision: state.revision, paths, proof };
+      })
+    );
     throw error;
   }
   console.log('Editor overlay ownership is empty after Pull.');

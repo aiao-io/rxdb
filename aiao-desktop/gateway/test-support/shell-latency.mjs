@@ -43,11 +43,15 @@ export function measurePty(runtime) {
         const keyAt = new Map();
         const commandAt = new Map();
         const clock = () => performance.timeOrigin + performance.now();
-        screen.addEventListener('keydown', event => {
-          if (event.key.length === 1 && alphabet.includes(event.key) && !browserKeyAt.has(event.key)) {
-            browserKeyAt.set(event.key, clock());
-          }
-        }, true);
+        screen.addEventListener(
+          'keydown',
+          event => {
+            if (event.key.length === 1 && alphabet.includes(event.key) && !browserKeyAt.has(event.key)) {
+              browserKeyAt.set(event.key, clock());
+            }
+          },
+          true
+        );
         screen.addEventListener('aiao-terminal-rendered', () => {
           const at = clock();
           const text = screen.querySelector('.xterm-rows')?.textContent ?? '';
@@ -91,7 +95,10 @@ export function measurePty(runtime) {
       const p95 = values => values.toSorted((a, b) => a - b)[28];
       const result = { keyMs, gatewayKeyMs, outputMs, p95Ms: { key: p95(keyMs), output: p95(outputMs) } };
       assert([...keyMs, ...gatewayKeyMs, ...outputMs].every(ms => ms >= 0));
-      assert(Object.values(result.p95Ms).every(ms => ms <= 200), JSON.stringify(result));
+      assert(
+        Object.values(result.p95Ms).every(ms => ms <= 200),
+        JSON.stringify(result)
+      );
       return result;
     }
   };

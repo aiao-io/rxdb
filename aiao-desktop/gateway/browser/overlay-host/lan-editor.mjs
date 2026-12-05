@@ -49,7 +49,10 @@ async function armEditor(frame, text) {
     window.__lanEditorProbe?.observer.disconnect();
     const check = () => {
       const editor = [...document.querySelectorAll('[data-editor-path="edit.txt"] .cm-content')].find(
-        node => node.textContent === expected && node.getClientRects().length && getComputedStyle(node).visibility === 'visible'
+        node =>
+          node.textContent === expected &&
+          node.getClientRects().length &&
+          getComputedStyle(node).visibility === 'visible'
       );
       if (!editor) return;
       window.__lanEditorProbe.at = performance.timeOrigin + performance.now();

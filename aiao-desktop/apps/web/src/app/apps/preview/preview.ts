@@ -14,7 +14,6 @@ import {
 import type { RenderTask } from 'pdfjs-dist';
 import { GlobalWorkerOptions, RenderingCancelledException } from 'pdfjs-dist';
 
-
 import { extensionOf, fileKind, mimeTypeOf } from '../../disk/disk-kinds';
 import { ContentActions } from '../../services/content-actions';
 import { DesktopMenus } from '../../services/desktop-menus';
