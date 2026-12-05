@@ -1067,6 +1067,7 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'apps.stocks.noMatches': 'No matching stocks',
   'apps.stocks.openDemo': 'Open (demo)',
   'apps.stocks.pe': 'P/E',
+  'apps.stocks.quoteScope': 'Demo quote · Not live',
   'apps.stocks.removeFromWatchlist': 'Remove from Watchlist',
   'apps.stocks.search': 'Search',
   'apps.stocks.searchStocks': 'Search stocks',

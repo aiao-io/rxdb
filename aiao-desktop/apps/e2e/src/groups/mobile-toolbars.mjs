@@ -152,11 +152,19 @@ export const mobileToolbars = {
     await closeAll();
     await helpers.launch('Mail');
     const mail = win('mail');
+    const mailHeader = mail.locator('.mail-header');
+    const mailMore = mail.getByRole('button', { name: 'More actions', exact: true });
+    await expect(mailMore).toBeVisible();
+    await expect(mail).not.toHaveClass(/\bopening\b/);
+    const mailHeaderHeight = await mailHeader.evaluate(node => node.offsetHeight);
     await mail.getByRole('button', { name: 'Search mail' }).tap();
     await expect(mail.getByRole('textbox', { name: 'Search mail' })).toBeFocused();
+    await expect(mailMore).toBeHidden();
+    expect(await mailHeader.evaluate(node => node.offsetHeight)).toBe(mailHeaderHeight);
     expect(await clippedControls(mail)).toEqual([]);
     await mail.getByRole('button', { name: 'Close Search' }).tap();
     await expect(mail.getByRole('button', { name: 'Search mail' })).toBeFocused();
+    await expect(mailMore).toBeVisible();
 
     await closeAll();
     await helpers.launch('TextEdit');

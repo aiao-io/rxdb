@@ -1057,6 +1057,7 @@ export const DESKTOP_MESSAGES_ZH: Readonly<Record<string, string>> = {
   'apps.stocks.noMatches': '没有匹配的股票',
   'apps.stocks.openDemo': '开盘（演示）',
   'apps.stocks.pe': '市盈率',
+  'apps.stocks.quoteScope': '演示行情 · 非实时',
   'apps.stocks.removeFromWatchlist': '从关注列表移除',
   'apps.stocks.search': '搜索',
   'apps.stocks.searchStocks': '搜索股票',

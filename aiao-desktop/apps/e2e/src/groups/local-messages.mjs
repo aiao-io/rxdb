@@ -387,6 +387,14 @@ export const localMessages = {
         return bubble.clientHeight > log.clientHeight && bubble.scrollHeight <= bubble.clientHeight + 1;
       })
     ).toBe(true);
+    await expect
+      .poll(() =>
+        longReply.evaluate(bubble => {
+          const log = bubble.parentElement;
+          return log.scrollHeight - log.clientHeight - log.scrollTop;
+        })
+      )
+      .toBeLessThanOrEqual(1);
     result.longReplyBubble = true;
     result.assistantPersistenceAndContext = true;
     await helpers.closeAll();

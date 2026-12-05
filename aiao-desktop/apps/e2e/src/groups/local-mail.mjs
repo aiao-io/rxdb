@@ -75,9 +75,12 @@ async function checkMailHeader({ page, helpers }) {
     const headerHeight = await expectHeaderRow(mail);
     await searchButton.click();
     await expect(search).toBeFocused();
-    expect(await expectHeaderRow(mail)).toBeGreaterThan(headerHeight);
+    const layoutWidth = await mail.locator('.mail-layout').evaluate(layout => layout.clientWidth);
+    expect(await expectHeaderRow(mail), `Mail 搜索应在 ${layoutWidth}px 窗口换行`).toBeGreaterThan(headerHeight);
     const searchBox = await mail.locator('.mail-search').boundingBox();
+    const controlsBox = await mail.locator('.mail-window-controls').boundingBox();
     const listBox = await mail.locator('[data-mlist]').boundingBox();
+    expect(searchBox.y).toBeGreaterThanOrEqual(controlsBox.y + controlsBox.height);
     expect(searchBox.y + searchBox.height).toBeLessThanOrEqual(listBox.y);
     await search.fill('no matching local mail');
     await expect(mail.getByText('0 messages', { exact: true })).toBeVisible();

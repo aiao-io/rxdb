@@ -1,5 +1,5 @@
 <div class="wb mail-layout" #layout [style.--mail-sidebar-width.px]="sidebarPane().size">
-  <header class="mail-header" data-drag>
+  <header class="mail-header" [class.searching]="searchOpen()" data-drag>
     <div class="mail-window-controls">
       <app-traffic-lights />
       @let sidebarLabel = sidebarOpen() ? i18n.t('shell.menu.hideSidebar') : i18n.t('shell.menu.showSidebar');
