@@ -5,7 +5,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { mergeCoverageDirectories, mergeJunitFiles } from './merge-vitest-reports.mjs';
+import {
+  mergeCoverageDirectories,
+  mergeCoverageDirectoryList,
+  mergeJunitFileList,
+  mergeJunitFiles
+} from './merge-vitest-reports.mjs';
 
 const loc = (line, startColumn, endColumn) => ({
   start: { line, column: startColumn },
@@ -313,5 +318,95 @@ test('借命中数借最窄的包含区间，与容器在报告里的先后无�
     ];
     assert.equal(await borrowedHits(containers), 6, `${label}：宽的在前`);
     assert.equal(await borrowedHits(containers.toReversed()), 6, `${label}：窄的在前`);
+  }
+});
+
+test('分片合并：N 份 coverage 按位置累加，未执行到的文件在任一分片执行过就算覆盖', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'vitest-merge-shards-'));
+  try {
+    const shards = [join(root, '1'), join(root, '2'), join(root, '3')];
+    const outputDir = join(root, 'merged');
+    const a = coverageFile('/workspace/src/a.ts', 1);
+    const b = coverageFile('/workspace/src/b.ts', 0);
+    await Promise.all(shards.map(dir => mkdir(dir)));
+    await writeFile(join(shards[0], 'coverage-final.json'), JSON.stringify({ [a.path]: a, [b.path]: b }));
+    await writeFile(
+      join(shards[1], 'coverage-final.json'),
+      JSON.stringify({ [a.path]: coverageFile(a.path, 2), [b.path]: b })
+    );
+    await writeFile(
+      join(shards[2], 'coverage-final.json'),
+      JSON.stringify({ [a.path]: coverageFile(a.path, 0), [b.path]: coverageFile(b.path, 4) })
+    );
+
+    const summary = await mergeCoverageDirectoryList(shards, outputDir);
+    const merged = JSON.parse(await readFile(join(outputDir, 'coverage-final.json'), 'utf8'));
+
+    assert.deepEqual(merged[a.path].s, { 0: 3, 1: 0 });
+    assert.deepEqual(merged[b.path].s, { 0: 4, 1: 0 });
+    assert.deepEqual([summary.total.statements.total, summary.total.statements.covered], [4, 2]);
+    assert.deepEqual(JSON.parse(await readFile(join(outputDir, 'coverage-summary.json'), 'utf8')), summary);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('分片合并：至少要两份输入 —— 少了一片就是某条 lane 没产出，必须失败而不是照单份发布', async () => {
+  await assert.rejects(() => mergeCoverageDirectoryList(['/only-one'], '/out'), /至少两份/);
+});
+
+test('分片合并：N 份 JUnit 的 testsuite 全部保留、根统计逐项累加', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'vitest-merge-junit-shards-'));
+  try {
+    const suite = name => `<testsuite name="${name}" tests="1"></testsuite>`;
+    const files = [1, 2, 3].map(index => join(root, `${index}.xml`));
+    await Promise.all(
+      files.map((file, index) =>
+        writeFile(
+          file,
+          `<?xml version="1.0"?><testsuites name="vitest tests" tests="${index + 1}" failures="${index}" errors="0" time="1.5">${suite(`s${index}`)}</testsuites>`
+        )
+      )
+    );
+    const output = join(root, 'out', 'junit.xml');
+
+    await mergeJunitFileList(files, output);
+    const xml = await readFile(output, 'utf8');
+
+    assert.match(xml, /<testsuites name="vitest tests" tests="6" failures="3" errors="0" time="4.5">/);
+    assert.deepEqual(
+      [...xml.matchAll(/<testsuite name="(s\d)"/g)].map(match => match[1]),
+      ['s0', 's1', 's2']
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('CLI：--inputs 合并多份分片到 --output，coverage 与 junit 一起', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'vitest-merge-cli-shards-'));
+  try {
+    const shards = [join(root, 's1'), join(root, 's2')];
+    const outputDir = join(root, 'out');
+    const file = coverageFile('/workspace/src/a.ts', 1);
+    const junit = '<?xml version="1.0"?><testsuites tests="2" failures="0" errors="0" time="1"></testsuites>';
+    for (const dir of shards) {
+      await mkdir(dir);
+      await writeFile(join(dir, 'coverage-final.json'), JSON.stringify({ [file.path]: file }));
+      await writeFile(join(dir, 'junit.xml'), junit);
+    }
+
+    const result = spawnSync(
+      process.execPath,
+      [join(import.meta.dirname, 'merge-vitest-reports.mjs'), `--inputs=${shards.join(',')}`, `--output=${outputDir}`],
+      { encoding: 'utf8' }
+    );
+
+    assert.equal(result.status, 0, result.stderr);
+    const merged = JSON.parse(await readFile(join(outputDir, 'coverage-final.json'), 'utf8'));
+    assert.deepEqual(merged[file.path].s, { 0: 2, 1: 0 });
+    assert.match(await readFile(join(outputDir, 'junit.xml'), 'utf8'), /tests="4"/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });

@@ -27,12 +27,22 @@
 import { pathToFileURL } from 'node:url';
 
 /**
- * 非 Supabase 任务铺开的 lane 上限。
+ * 非 Supabase、非分片任务铺开的 lane 上限。
  *
- * main 的两轮冷测按当前权重装箱，四条 lane 约 761s，离最重的 PGlite（709s）仅差 52s。
- * 再加 lane 收益有限，却多占一个并发位；多条 PR 同跑时排队已经是主要瓶颈。
+ * PGlite 拆成分片 lane 之后（见 {@link SHARD_PROJECTS}），剩下的项目合计约 2800s（main run 47496181842 / 47485484393 均值），
+ * 四条 lane 各约 700s，与两条 PGlite 分片（各约 500~600s）持平。再加 lane 只多占并发位。
  */
 export const LANE_COUNT = 4;
+
+/**
+ * 按 vitest `--shard` 拆成多条独占 lane 的项目：项目名 → 分片数。
+ *
+ * PGlite 一个包的 test 占 714~1200s（6 轮 main 实测，随 runner 波动），而其余最重的 lane 只要约 700s：
+ * 它单独决定整个 test 阶段的墙钟。vitest 按文件分片，202 个文件拆两半，两条 lane 各跑约一半。
+ * 两片的覆盖率由 coverage job 用 scripts/merge-vitest-reports.mjs 合并回 `coverage/packages/<pkg>/`，
+ * 所以这里登记的项目必须同时在 ci-template.yml 的 coverage job 里有对应的合并步骤（分片 lane 的覆盖率 artifact 叫 `coverage-shard-<项目>-<i>`，不进 `coverage-lane-*`）。
+ */
+export const SHARD_PROJECTS = { 'rx-adapter-pglite': 2 };
 
 /**
  * 需要本地 Supabase Docker 栈的项目。
@@ -67,30 +77,31 @@ export const NO_COVERAGE_PROJECTS = ['website', 'e2e-parity'];
  * 各项目 test 任务的实测耗时（秒），只用于 lane 装箱。
  *
  * 来源：main 成功运行 40493402982、40453820388（2026-10-27），取可用冷测均值向上取整。
+ * 2026-12-05 按 main run 47496181842 与全量 run 47485484393 的均值更新了耗时变化超过 20% 的项目。
  * 只量 Test step 内相邻串行任务的起始时间差；最后一个量到 Nx 完成行。
  * 排除缓存回放与 build/typecheck，项目内 test-node/test-env 的实测时间合并进 test 权重。
- * dev-rx-angular 已从 188s 增至 350s，alipay-probe 从 185s 降至 21s；旧权重会让四条
- * lane 的实测负载落在 534–887s，更新后约 760–761s。不要拿缓存命中或本地机器耗时回填。
+ * 分片项目（{@link SHARD_PROJECTS}）的权重不参与常规装箱，只用于 summary 与估算。
+ * 不要拿缓存命中或本地机器耗时回填。
  */
 export const WEIGHTS = {
-  'rx-adapter-pglite': 709,
+  'rx-adapter-pglite': 996,
   'rx-adapter-electron': 393,
   'dev-rx-angular': 350,
   'rx-adapter-sqliteai': 125,
   'rx-model-angular': 111,
-  'rx-adapter-sqlite': 107,
-  'rx-plugin-replay': 105,
-  'rx-client-generator': 98,
+  'rx-adapter-sqlite': 85,
+  'rx-plugin-replay': 83,
+  'rx-client-generator': 121,
   'rx-adapter-wa-sqlite': 86,
   'rxdb-devtools-panel': 83,
-  'dev-rx-http-server': 75,
+  'dev-rx-http-server': 139,
   'rx-adapter-sqlite-wasm': 71,
   'dev-rx-tauri': 59,
   rx: 55,
   'angular-todo': 54,
   'rx-adapter-sqlite-core': 47,
-  'rx-adapter-supabase': 37,
-  'dev-rx-supabase': 35,
+  'rx-adapter-supabase': 72,
+  'dev-rx-supabase': 115,
   'rxdb-devtools-extension': 34,
   'rx-plugin-search': 27,
   'rx-plugin-graph': 24,
@@ -103,7 +114,7 @@ export const WEIGHTS = {
   'rx-model-react': 18,
   'rx-devtools': 16,
   'rx-plugin-sync': 16,
-  'rx-model': 15,
+  'rx-model': 29,
   'rx-plugin-history': 15,
   'rx-angular': 13,
   'rx-model-vue': 12,
@@ -144,7 +155,24 @@ export const WEIGHTS = {
   'rx-plugin-replay-vue': 2,
   'orbit-protocol': 2,
   'e2e-parity': 1,
-  website: 1
+  website: 1,
+  'dev-rx-p2p': 28,
+  orbit: 11,
+  'rx-admin': 5,
+  'rx-admin-angular': 65,
+  'rx-admin-react': 11,
+  'rxdb-admin-template-angular': 29,
+  'rxdb-admin-template-vue': 5,
+  'rx-admin-vue': 13,
+  'rx-i18n': 17,
+  'rx-i18n-angular': 5,
+  'rx-i18n-react': 1,
+  'rx-i18n-vue': 1,
+  'rx-plugin-board': 148,
+  'rx-plugin-board-angular': 33,
+  'rx-plugin-board-react': 45,
+  'rx-plugin-board-vue': 32,
+  'rx-plugin-p2p': 4
 };
 
 /** 权重表里没登记的新包按这个值估算。宁可高估，避免新包把一条 lane 拖成长尾。 */
@@ -195,8 +223,10 @@ const laneLabel = names => (names.length > 1 ? `${names[0]} +${names.length - 1}
  * @param {string[]} [options.supabaseProjects] 需要 Supabase 栈、钉在独立 lane 的项目
  * @param {string[]} [options.noCoverageProjects] test 目标不采集覆盖率的项目
  * @param {string[]} [options.memoryProjects] 有 {@link MEMORY_TARGET} target 的项目，另开一条 lane 跑它
+ * @param {Record<string, number>} [options.shardProjects] 按 vitest `--shard` 拆成多条独占 lane 的项目 → 分片数
  * @param {(names: string[]) => void} [options.warn] 权重缺失时的告警出口（测试里可替换）
- * @returns {{ include: { lane: string, label: string, projects: string, target: string, supabase: boolean, coverage: boolean }[] }}
+ * @returns {{ include: { lane: string, label: string, projects: string, target: string, supabase: boolean, coverage: boolean, shard: string }[] }}
+ *   `shard` 是传给 vitest 的 `<index>/<count>`，非分片 lane 为空串
  */
 export function planTestLanes({
   projects,
@@ -205,6 +235,7 @@ export function planTestLanes({
   supabaseProjects = SUPABASE_PROJECTS,
   noCoverageProjects = NO_COVERAGE_PROJECTS,
   memoryProjects = [],
+  shardProjects = SHARD_PROJECTS,
   warn = warnUnweighted
 }) {
   const unique = [...new Set(projects)].filter(Boolean);
@@ -213,7 +244,8 @@ export function planTestLanes({
 
   const weightOf = name => weights[name] ?? DEFAULT_WEIGHT;
   const needsSupabase = unique.filter(name => supabaseProjects.includes(name)).sort();
-  const rest = unique.filter(name => !supabaseProjects.includes(name));
+  const sharded = unique.filter(name => shardProjects[name] !== undefined).sort();
+  const rest = unique.filter(name => !supabaseProjects.includes(name) && shardProjects[name] === undefined);
   const collectsCoverage = names => names.some(name => !noCoverageProjects.includes(name));
 
   const include = packLanes(rest, laneCount, weightOf).map((lane, index) => ({
@@ -222,8 +254,23 @@ export function planTestLanes({
     projects: [...lane.names].sort().join(','),
     target: 'test',
     supabase: false,
-    coverage: collectsCoverage(lane.names)
+    coverage: collectsCoverage(lane.names),
+    shard: ''
   }));
+
+  // 分片 lane 排在常规 lane 前面：它们是整个 test 阶段最长的几条，先拿到 runner。
+  const shardLanes = sharded.flatMap(name =>
+    Array.from({ length: shardProjects[name] }, (_, index) => ({
+      lane: `${name}-${index + 1}`,
+      label: `${name} ${index + 1}/${shardProjects[name]}`,
+      projects: name,
+      target: 'test',
+      supabase: false,
+      coverage: collectsCoverage([name]),
+      shard: `${index + 1}/${shardProjects[name]}`
+    }))
+  );
+  include.unshift(...shardLanes);
 
   // Supabase lane 不套 laneLabel：它的看点不是最重的包，而是「这条要起 Docker」。
   if (needsSupabase.length > 0) {
@@ -233,7 +280,8 @@ export function planTestLanes({
       projects: needsSupabase.join(','),
       target: 'test',
       supabase: true,
-      coverage: collectsCoverage(needsSupabase)
+      coverage: collectsCoverage(needsSupabase),
+      shard: ''
     });
   }
 
@@ -247,7 +295,8 @@ export function planTestLanes({
       projects: memory.join(','),
       target: MEMORY_TARGET,
       supabase: false,
-      coverage: false
+      coverage: false,
+      shard: ''
     });
   }
 

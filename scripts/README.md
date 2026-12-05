@@ -33,12 +33,14 @@ CI 的 `setup` job 每轮都会执行。表格里各 spec 那一行写的 `node 
 | [coverage-serve.mjs](#coverage-servemjs)                                    | 本地查覆盖率                                 | 起一个静态 HTTP 服务，把 Istanbul HTML 报告渲染出来                                                           | `pnpm coverage:serve`                                                         |
 | [e2e-static-server.mjs](#e2e-static-servermjs)                              | Playwright webServer                         | 直接 `node` 起 SPA 静态服务，避免 nx file-server 残留孤儿进程占端口                                           | `node scripts/e2e-static-server.mjs --root <dir> --port <n>`                  |
 | `e2e-static-server.spec.mjs`                                                | 改静态服务后                                 | Node test runner，覆盖缺 root / 端口占用 / SPA fallback / 路径穿越                                            | `node --test scripts/e2e-static-server.spec.mjs`                              |
-| [merge-vitest-reports.mjs](#merge-vitest-reportsmjs)                        | browser 覆盖跑完                             | 把 Node 与 browser 的 Istanbul JSON + JUnit testsuite 合并到唯一门禁目录                                      | `rx-plugin-search:test-browser`                                               |
+| [merge-vitest-reports.mjs](#merge-vitest-reportsmjs)                        | browser 覆盖跑完                             | 把 Node 与 browser（或 N 个分片）的 Istanbul JSON + JUnit testsuite 合并到唯一门禁目录                        | `rx-plugin-search:test-browser`                                             |
 | [merge-vitest-reports.spec.mjs](#merge-vitest-reports-specmjs)              | 改 merger 后                                 | Node test runner，覆盖 coverage union + JUnit 计数累加                                                        | `node --test scripts/merge-vitest-reports.spec.mjs`                           |
 | [test-all-log.mjs](#test-all-logmjs)                                        | 跑 `test-all` 想留档                         | 包一层 Nx affected，跑后写结构化报告（耗时/缓存/失败/跳过）到日志                                             | `pnpm test-all:log`                                                           |
 | [test-all-log.spec.mjs](#test-all-log-specmjs)                              | 改 test-all-log 后                           | Node test runner，覆盖 `formatNxLog` / `parseNxLog` / `renderReport`                                          | `node --test scripts/test-all-log.spec.mjs`                                   |
 | [ci/plan-test-lanes.mjs](#ciplan-test-lanesmjs)                             | CI `setup` job                               | 按实测耗时把 test 项目 LPT 装箱成并行 lane，输出 `strategy.matrix` JSON                                       | `node scripts/ci/plan-test-lanes.mjs --projects=a,b,c`                        |
 | [ci/plan-test-lanes.spec.mjs](#ciplan-test-lanesspecmjs)                    | 改分桶算法后                                 | Node test runner，覆盖不丢不重 / 可复现 / Supabase 独立 lane / 新包告警                                       | `node --test scripts/ci/plan-test-lanes.spec.mjs`                             |
+| [ci/plan-e2e-jobs.mjs](#ciplan-e2e-jobsmjs)                                 | CI `setup` job                               | 把 e2e / e2e-remote 任务分到 job：短任务按 `E2E_GROUPS` 合并，重任务独占，输出 `strategy.matrix` JSON         | `node scripts/ci/plan-e2e-jobs.mjs --local=a --remote=b --desktop=false`      |
+| [ci/plan-e2e-jobs.spec.mjs](#ciplan-e2e-jobsspecmjs)                        | 改 e2e 分组后                                | Node test runner，覆盖不丢不重 / 分组退化 / Electron 独占与桌面过滤 / CLI 参数校验                            | `node --test scripts/ci/plan-e2e-jobs.spec.mjs`                               |
 | [ci/probe-nx-cloud.mjs](#ciprobe-nx-cloudmjs)                               | 手动（CI 已下线，云关停中）                  | 探测 Nx Cloud `/nx-cloud/ping`，fail-closed 输出 `NX_NO_CLOUD`                                                | `node scripts/ci/probe-nx-cloud.mjs`                                          |
 | [ci/probe-nx-cloud.spec.mjs](#ciprobe-nx-cloudspecmjs)                      | 改 Cloud 探测分类后                          | Node test runner，覆盖 2xx / FREE plan / 401 / 超时 / 缺 id                                                   | `node --test scripts/ci/probe-nx-cloud.spec.mjs`                              |
 | [runner.mjs](#runnermjs)                                                    | 内部依赖                                     | `spawn` 封装：彩色错误打印、参数透传                                                                          | `import { run } from './runner.mjs'`                                          |
@@ -254,7 +256,7 @@ check-workspace.mjs              →  .env 初始化 + rx-test 预构建（posti
   - 可叠加 `--projects=a,b,c`（Nx affected 模式，只评估指定包）。
 - **做什么**：
   1. 探测各包候选路径下的 `coverage-summary.json`；
-  2. 应用硬门槛：`rxdb` / `rx-angular` / `rx-react` / `rx-vue` 四个核心包 ≥ 90%，其余公开包 ≥ 80%（statements / branches / functions / lines 四指标），不达标直接 `process.exit(1)`；
+  2. 应用硬门槛：`rx` / `rx-angular` / `rx-react` / `rx-vue` 四个核心包 ≥ 90%，其余公开包 ≥ 80%（statements / branches / functions / lines 四指标），不达标直接 `process.exit(1)`；
   3. 达标的包若低于 `scripts/audit/coverage-baseline.json` 历史值，发 WARN（不阻塞），用于趋势告警；
   4. `--update` 模式：现值覆写 baseline（含下降），无 summary 或不在 `--projects` 内的包**保留旧记录**。
 - **何时手动跑**：提 PR 前想确认没有新拖低覆盖率；每个 sprint 末更新 baseline 留档。
@@ -276,6 +278,9 @@ check-workspace.mjs              →  .env 初始化 + rx-test 预构建（posti
   2. `mergeJunitFiles(nodeFile, browserFile, outputFile)`：
      - 解析两份 JUnit XML，按 `<testsuites>` 根属性累加 `tests / failures / errors / time`；
      - 两边的 `<testsuite>` 块原文追加到合并文件，避免 Nx 端 CI 报告只看到某一份。
+  3. `mergeCoverageDirectoryList(dirs, outputDir)` / `mergeJunitFileList(files, outputFile)`：上面两个的 N 份版本，
+     少于两份输入直接抛错。CLI 形式 `--inputs=<dir>,<dir>,… --output=<dir>`，由 CI coverage job 的
+     「Merge shard coverage」把 vitest `--shard` 拆开的几片合并回一份（见 `ci/plan-test-lanes.mjs` 的 `SHARD_PROJECTS`）。
 - **何时手动跑**：CI 上 `coverage-summary.json` 显示覆盖率被另一份跑的产物覆写时；想离线把 Node + browser 的报告合并成一份。
 
 ### `merge-vitest-reports.spec.mjs`
@@ -326,9 +331,12 @@ check-workspace.mjs              →  .env 初始化 + rx-test 预构建（posti
   build / typecheck 等前置任务，同项目的 `test-node` / `test-env` 合并计算。它只影响分桶是否均衡，
   不影响正确性；跑一轮 CI 后把偏差大的值补回来即可，**别拿本地耗时填**。
   `LANE_COUNT` 受 GitHub 免费额度的 20 并发 job 约束。
-- **当前瓶颈**：main 成功运行 `40493402982` / `40453820388` 的两次冷测均值显示，PGlite
-  约 709s、Electron 393s、Angular demo 350s；更新权重后四条常规 lane 估算为 761 / 761 / 760 / 761s，
-  旧权重按同一批项目回放则为 830 / 792 / 887 / 534s。保持四条 lane，优先消除负载失衡。
+- **分片（`SHARD_PROJECTS`）**：登记的项目不进常规装箱，按 vitest `--shard=<i>/<n>` 拆成 n 条独占 lane
+  （`lane` 为 `<项目>-<i>`，`shard` 字段非空）。它们的覆盖率 artifact 叫 `coverage-shard-<lane>`，
+  coverage job 用 `merge-vitest-reports.mjs --inputs=…` 合并回 `coverage/packages/<pkg>/` 再交给门禁。
+  新增分片项目时这条链路不用改；但项目的 vitest 配置必须带 `scripts/coverage-atomic-reporter.mjs`（写 final / summary）与 junit 输出。
+- **当前瓶颈**（main run `47496181842` / 全量 run `47485484393` 均值）：PGlite 约 996s（6 轮 main 在 714~1200s 之间波动），
+  单独决定 test 阶段墙钟，因此拆成两片（各约 500s）。其余项目合计约 2800s，四条常规 lane 各约 700s。
   `website` / `benchmarks` 等轻项目同样必须登记：缺项会按 60s 估成重任务，挤歪装箱。
 
 ### `ci/plan-test-lanes.spec.mjs`
@@ -336,8 +344,27 @@ check-workspace.mjs              →  .env 初始化 + rx-test 预构建（posti
 - **触发**：`node --test scripts/ci/plan-test-lanes.spec.mjs`。
 - **做什么**：Node 自带 test runner，覆盖「不丢不重」「Supabase 项目独立成 lane」
   「重任务被拆散」「同输入同输出（matrix 必须可复现）」「输入顺序无关」「lane 名唯一」
-  「未登记权重的新包照常调度且必须告警」「`label` 报出最重项目 +N 且唯一」。
+  「未登记权重的新包照常调度且必须告警」「`label` 报出最重项目 +N 且唯一」「分片项目拆成独占 lane、带 `shard`」。
 - **何时手动跑**：改了装箱算法、lane 数、Supabase 项目清单或 lane 展示名。
+
+### `ci/plan-e2e-jobs.mjs`
+
+- **触发**：`.github/workflows/ci-template.yml` 的 `setup` job；本地调试用
+  `node scripts/ci/plan-e2e-jobs.mjs --local=a-e2e,b-e2e --remote=c-e2e --desktop=true|false`。
+- **做什么**：把本次 affected 的 `e2e` / `e2e-remote` 任务分到 CI job。`E2E_GROUPS` 里登记的短任务合进
+  同一个 job、`--parallel=1` 串行跑；没登记的任务（angular / react / vue 这类重任务、新增的 e2e 应用）各自独占。
+  `dev-rx-electron-e2e` 永远独占（workflow 里的 SUID 沙箱步骤按单项目写死），`--desktop=false` 时跳过。
+- **为什么要分组**：GitHub 免费计划同时最多 20 个 Linux job。一个任务一个 job 时一轮 CI 有 30 多个 job，
+  单个 PR 就会自己排队；一半 e2e 只跑 1~4 分钟，却各付约 1 分钟的 checkout + install。
+- **改它要同步改什么**：分组依据是脚本头注释里的实测耗时；某组合计超过最慢 test lane（约 20 分钟）时拆开，
+  否则会拉长关键路径。
+
+### `ci/plan-e2e-jobs.spec.mjs`
+
+- **触发**：`node --test scripts/ci/plan-e2e-jobs.spec.mjs`。
+- **做什么**：覆盖「每个 (项目, target) 恰好一个 job」「组内只剩一个时退化成单独 job」「Electron 独占与桌面过滤」
+  「同输入同输出」「key 文件名安全」「`--desktop` 只收 true / false」。
+- **何时手动跑**：改了分组表、label 规则或 CLI 参数。
 
 ### `ci/probe-nx-cloud.mjs`
 

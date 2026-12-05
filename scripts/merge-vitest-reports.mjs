@@ -1,5 +1,9 @@
 /**
  * 合并多个 vitest JSON 报告（coverage-final.json）为一份汇总，写入 artifacts 目录。
+ *
+ * 两种用法：
+ *   - `--node=<dir> --browser=<dir> [--output=<dir>]`：同一个包 Node 与 browser 两次运行的报告（test-browser 用）。
+ *   - `--inputs=<dir>,<dir>,... --output=<dir>`：同一个包按 vitest `--shard` 拆开的 N 份报告（CI coverage job 用）。
  */
 
 import { realpathSync } from 'node:fs';
@@ -148,11 +152,16 @@ const mergeSummaries = summaries => {
   return Object.fromEntries(Object.entries(totals).map(([key, [total, covered]]) => [key, metric(total, covered)]));
 };
 
-/** 合并 Node/browser 两次 Vitest 的 Istanbul JSON 产物。 */
-export const mergeCoverageDirectories = async (nodeDir, browserDir, outputDir) => {
-  const nodeCoverage = await readJson(join(nodeDir, 'coverage-final.json'));
-  const browserCoverage = await readJson(join(browserDir, 'coverage-final.json'));
-  const merged = mergeCoverageMaps(nodeCoverage, browserCoverage);
+/**
+ * 合并 N 份 Vitest 的 Istanbul JSON 产物（同一个包的多个分片或多次运行），写出校验过的 final + summary。
+ * @param {string[]} inputDirs 各含一份 `coverage-final.json` 的目录，至少两个
+ * @param {string} outputDir 输出目录
+ */
+export const mergeCoverageDirectoryList = async (inputDirs, outputDir) => {
+  if (inputDirs.length < 2)
+    throw new Error(`分片合并至少两份输入，收到 ${inputDirs.length} 份：${inputDirs.join(', ')}`);
+  const reports = await Promise.all(inputDirs.map(dir => readJson(join(dir, 'coverage-final.json'))));
+  const merged = reports.reduce(mergeCoverageMaps);
   const summaries = Object.values(merged).map(fileSummary);
   const summary = {
     ...Object.fromEntries(Object.entries(merged).map(([path, file]) => [path, fileSummary(file)])),
@@ -161,6 +170,10 @@ export const mergeCoverageDirectories = async (nodeDir, browserDir, outputDir) =
   await writeValidatedCoveragePair(outputDir, merged, summary);
   return summary;
 };
+
+/** 合并 Node/browser 两次 Vitest 的 Istanbul JSON 产物。 */
+export const mergeCoverageDirectories = (nodeDir, browserDir, outputDir) =>
+  mergeCoverageDirectoryList([nodeDir, browserDir], outputDir);
 
 const parseRootAttributes = xml => {
   const match = xml.match(/<testsuites\b([^>]*)>/);
@@ -173,32 +186,59 @@ const numericAttribute = (attrs, key) => Number.parseFloat(attrs[key] ?? '0') ||
 
 const extractSuites = xml => [...xml.matchAll(/<testsuite\b[\s\S]*?<\/testsuite>/g)].map(match => match[0]);
 
-/** 合并两份 Vitest JUnit 根节点和 testsuite。 */
-export const mergeJunitFiles = async (nodeFile, browserFile, outputFile) => {
-  const [nodeXml, browserXml] = await Promise.all([readFile(nodeFile, 'utf8'), readFile(browserFile, 'utf8')]);
-  const nodeAttrs = parseRootAttributes(nodeXml);
-  const browserAttrs = parseRootAttributes(browserXml);
+/** 合并 N 份 Vitest JUnit 的根节点统计和 testsuite，按输入顺序保留。 */
+export const mergeJunitFileList = async (files, outputFile) => {
+  const xmls = await Promise.all(files.map(file => readFile(file, 'utf8')));
+  const roots = xmls.map(parseRootAttributes);
+  const sum = key => roots.reduce((total, attrs) => total + numericAttribute(attrs, key), 0);
   const attrs = {
-    name: nodeAttrs.name ?? browserAttrs.name ?? 'vitest tests',
-    tests: numericAttribute(nodeAttrs, 'tests') + numericAttribute(browserAttrs, 'tests'),
-    failures: numericAttribute(nodeAttrs, 'failures') + numericAttribute(browserAttrs, 'failures'),
-    errors: numericAttribute(nodeAttrs, 'errors') + numericAttribute(browserAttrs, 'errors'),
-    time: numericAttribute(nodeAttrs, 'time') + numericAttribute(browserAttrs, 'time')
+    name: roots.find(root => root.name !== undefined)?.name ?? 'vitest tests',
+    tests: sum('tests'),
+    failures: sum('failures'),
+    errors: sum('errors'),
+    time: sum('time')
   };
-  const suites = [...extractSuites(nodeXml), ...extractSuites(browserXml)];
+  const suites = xmls.flatMap(extractSuites);
   const root = `<?xml version="1.0" encoding="UTF-8" ?>\n<testsuites name="${attrs.name}" tests="${attrs.tests}" failures="${attrs.failures}" errors="${attrs.errors}" time="${attrs.time}">\n${suites.join('\n')}\n</testsuites>\n`;
   await mkdir(dirname(outputFile), { recursive: true });
   await writeFile(outputFile, root);
 };
+
+/** 合并两份 Vitest JUnit 根节点和 testsuite。 */
+export const mergeJunitFiles = (nodeFile, browserFile, outputFile) =>
+  mergeJunitFileList([nodeFile, browserFile], outputFile);
 
 const parseArg = (args, name, fallback) => {
   const value = args.find(arg => arg.startsWith(`${name}=`));
   return value ? value.slice(name.length + 1) : fallback;
 };
 
+/** 分片合并的输出目录必须显式给：缺了不能静默落到某个默认包目录里。 */
+const requireArg = (args, name) => {
+  const value = parseArg(args, name, undefined);
+  if (value === undefined) throw new Error(`缺少 ${name}=<dir>`);
+  return value;
+};
+
+const mergeShards = async (inputs, outputDir) => {
+  const dirs = inputs.split(',').filter(Boolean);
+  await mergeCoverageDirectoryList(dirs, outputDir);
+  await mergeJunitFileList(
+    dirs.map(dir => join(dir, 'junit.xml')),
+    join(outputDir, 'junit.xml')
+  );
+};
+
 // 入口判定按真实路径转 file URL：路径里的空格要编码，经符号链接（如 macOS 的 /var → /private/var）启动时
 // import.meta.url 是解析后的真实路径
-if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+const isEntry = process.argv[1] !== undefined && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
+const inputs = parseArg(process.argv.slice(2), '--inputs', undefined);
+
+if (isEntry && inputs !== undefined) {
+  await mergeShards(inputs, requireArg(process.argv.slice(2), '--output'));
+}
+
+if (isEntry && inputs === undefined) {
   const nodeDir = parseArg(process.argv.slice(2), '--node', 'coverage/packages/rx-plugin-search');
   const browserDir = parseArg(process.argv.slice(2), '--browser', 'coverage/packages/rx-plugin-search-browser');
   const outputDir = parseArg(process.argv.slice(2), '--output', nodeDir);
