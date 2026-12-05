@@ -35,7 +35,40 @@ jobs:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
       NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
 
+  # ---- Website 预览：CI 全绿后人工批准才构建、发布 ----------------------------------
+  # 拆开前每个 PR 每次 push 都要白跑一遍约 17 分钟的整站构建（只改 README 的 PR #252：
+  # CI 5 分钟，预览 23 分钟），还多占一个并发位。现在默认不构建。
+  #
+  # 流程：ci 全绿 → website-approval 停在「Waiting」→ PR 页面点 Review deployments → Approve
+  #       → website-build（约 17 分钟）→ website-preview 发布 → website-preview-comment 更新链接。
+  # 不批准就到此为止，不占 runner。新的 push 会取消上一轮（含在等批准的那个，见上面的 concurrency）。
+  #
+  # 环境 `website-preview` 在仓库 Settings → Environments 里配了 Required reviewers。
+  # 环境被删掉时 GitHub 会在首次引用时自动重建一个**没有保护规则**的同名环境，
+  # 这里就退化成「CI 一绿就自动发布」—— 删环境之前先改这里。
+  #
+  # fork / Dependabot PR 不发预览（website.yml 里也会拦），所以连批准都不请求。
+  website-approval:
+    needs: ci
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: website-preview
+    permissions: {}
+    steps:
+      # PR 编号经 env 传入；也别把 `#` 写进未加引号的 YAML 标量，那会被当成注释截断命令。
+      - env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: echo "Website preview approved for PR $PR_NUMBER"
+
+  website-build:
+    needs: website-approval
+    uses: ./.github/workflows/website-build.yml
+    permissions:
+      contents: read
+
   website-preview:
+    needs: website-build
     uses: ./.github/workflows/website.yml
     permissions:
       contents: read
