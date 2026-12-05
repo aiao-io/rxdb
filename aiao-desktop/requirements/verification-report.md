@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 地图精简构建的产品门禁
+
+冻结源 `6ecd2ebc3` / Web `main-RPPY4NCI.js` 的 `aiao-desktop:verify` 退出 0，78 项任务用时 31 分 12 秒，56 项命中本机缓存。Chromium 主冒烟 **76/76** 组通过，Aiao Code 文件与夹具组各自通过；同一轮网关浏览器 **10/10**（含真实 Docker PTY）、回显恢复 **4/4**、工作台宿主页 **5/5** 通过。该轮录得 Web 单测 **3070/3070**、行覆盖率 **95.78%**（聚合使用本地缓存）。[逐组结果、构建与日志摘要](evidence/2026-12-06/product-verify-maps-streamline.json)。全仓 affected、三端报告缓存、异机 LAN、整机离线及生产发布仍须分别取证。
+
 ## 2026-12-06 地图精简后的 Mac 候选
 
 `6ecd2ebc3` 正式 Web `main-RPPY4NCI.js` 通过需求、格式、密钥扫描及 Chromium 地图、离线资源 2/2 组零重试。地图使用拦截的响应，未验证真实服务。[构建、指纹与冒烟结果](evidence/2026-12-06/maps-streamline-offline-workflow.json) · [同入口的 Mac 包](evidence/2026-12-06/macos-offline-kit-maps-streamline-candidate.json)通过严格 ad-hoc 整包检查、入口、样式、按需块及初始卷核对。联网负例在独立副本被拒；预留 HOME 仍空。[同入口的 Windows 双版本](evidence/2026-12-06/windows-native-maps-streamline-candidate-pair.json)和[真实旧包升级套件](evidence/2026-12-06/windows-cross-schema-maps-streamline-handoff.json)已核对 PE、内嵌入口与 schema、卸载保护和传输字节。不是整机断网、Windows 实机或正式发布通过记录。
