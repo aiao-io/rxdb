@@ -33,8 +33,13 @@ async function packageEntry(platform, artifact, version, directory) {
   const url = releaseUrl(artifact.url);
   if (extname(file).toLowerCase() !== extension || extname(url.pathname).toLowerCase() !== extension)
     throw new Error(`${platform} requires a ${extension} installer.`);
+  const { approvedSha256 } = artifact;
+  if (typeof approvedSha256 !== 'string' || !/^[a-f0-9]{64}$/u.test(approvedSha256))
+    throw new Error(`${platform} requires the approved SHA-256 from the platform distribution check.`);
   const signature = (await readFile(`${file}.sig`, 'utf8')).trim();
   const checks = verifyInstaller(platform, file, version, signature);
+  if (checks.sha256 !== approvedSha256)
+    throw new Error(`${platform} signed installer differs from the approved SHA-256.`);
   return { platform, asset: { url: url.href, signature }, installer: { url: url.href, ...checks } };
 }
 

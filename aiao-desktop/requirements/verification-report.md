@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 原生更新清单绑定已批准的安装器
+
+`release-manifest` 要求每个平台提供平台分发检查锁定的 SHA-256，并与真实 Tauri 更新验签读到的同一批字节核对。即使更新签名有效，换包后摘要不符也不生成清单；多平台中任一不符同样不写。三条回归先失败后通过，发行工具 **13/13**、Tauri 工具 **57/57**；Nx 命令正例写出两份清单，错误摘要退出 1 且无输出目录。使用签名夹具，不计任何系统正式签名、真实设备或发布。[验证回执](evidence/2026-12-06/native-release-approved-installer-digest.json)。
+
 ## 2026-12-06 Windows 正式 EXE 分发门禁
 
 新增 Windows 只读检查：只把 SHA-256 一致的私有副本交给系统读取，要求有效内嵌 Authenticode、指定发布者证书摘要、时间戳及正式产品的文件与产品版本。Tauri 工具 **57/57**，lint 通过；macOS 上执行入口明确拒绝，PowerShell 脚本语法、字面路径和证书 DER SHA-256 已用合成证书验证。Windows 信任结果在本轮是替身，未运行安装器，**未完成 Windows 系统验签、签名正例或实际安装**。[取证](evidence/2026-12-06/windows-final-installer-distribution-gate.json)。
