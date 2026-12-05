@@ -48,6 +48,17 @@ Get-FileHash -LiteralPath '.\Aiao Desktop Workspace Test_0.1.1_x64-setup.exe', '
 3. 把 Windows 测试工作区另存到外部备份；确认候选没有运行，再复制 `blocked` 的内容到空的隔离测试工作区。核对基础库 SHA-256 与 `blockedDbSha256` 一致后启动。界面应显示升级失败和恢复建议。正常退出后，基础库摘要不变、旧主目录仍为 `prasenjit`，登记库没有活动或待恢复代际，也没有残留的新代际文件。保留这一轮工作区作证据。
 4. 候选退出后，改用 `retry` 的内容作为同一隔离测试位置的工作区（相同旧 schema、同一文稿，仅去掉预设故障）。核对 `retryDbSha256`，再启动。应能登录并读回文稿。退出后基础库摘要不变；登记库指向新代际，旧库和新库快检均 `ok`。基础库仍为 `2026112101` / `prasenjit`；新库的版本应为 `fixture.json.fromVersion`（即候选 schema），主目录为 `stevejobs`，两代的文稿文件体 SHA-256 均与 `probeBodySha256` 一致。以上是两个独立对照。US-012 的原地重试必须另取证：保留失败工作区的快照，在候选关闭时仅对 `blocked` 测试工作区移除 `aiao_qa_block_migration` 触发器并截断 WAL，记录修改后的基础库摘要，再从同一工作区启动并重复成功路径的检查。不能对原库操作。
 
+两次候选正常退出后，把仅含合成数据的隔离 `workspace` 分别复制到取证目录，仍保留末两级 `io.aiao.desktop.workspace-test/workspace`。在 Node 26 测试主机（不要求 Windows 验收机安装开发工具）核对落盘证据：
+
+```bash
+pnpm nx run aiao-desktop-tauri:verify-migration-workspace -- "$BLOCKED_WORKSPACE" "$PINNED_FIXTURE_JSON" blocked
+pnpm nx run aiao-desktop-tauri:verify-migration-workspace -- "$RETRY_WORKSPACE" "$PINNED_FIXTURE_JSON" retry
+pnpm nx run aiao-desktop-tauri:verify-migration-workspace -- \
+  "$SAME_WORKSPACE" "$PINNED_FIXTURE_JSON" same-workspace-retry "$PRE_RUN_BASE_SHA256"
+```
+
+`PINNED_FIXTURE_JSON` 使用制备时另存的原件；第三条的摘要必须在同一工作区移除触发器、截断 WAL 后、重开应用前采集，不能在测试结束补算。工具拒绝非隔离目录、待提交的 WAL/回滚日志与残留代际；核对活动指针、两代版本、主目录、基础库摘要和文稿 SHA-256。输出的 `runtime: not-verified` 表示未判定应用是否真实运行或界面是否符合预期，仍需保留 Windows 实机记录。
+
 `fixture.json` 的 `windowsRuntime: not-run` 是固定边界：制作、校验或复制这两份工作区不会执行任何 Windows 验收。[历史工具演练](../evidence/2026-12-06/native-migration-fixture-tool-rehearsal.json)和[新旧 schema 对照](../evidence/2026-12-06/native-migration-fixture-schema-rehearsal.json)用 Mac 隔离候选的工作区副本验证夹具生成与触发器正反例，不替代 Windows 运行时。
 
 ## 证据交付

@@ -19,6 +19,13 @@
         "command": "node aiao-desktop/apps/tauri/migration-fixture.mjs"
       }
     },
+    "verify-migration-workspace": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node aiao-desktop/apps/tauri/migration-fixture.mjs verify"
+      }
+    },
     "macos-offline-kit": {
       "executor": "nx:run-commands",
       "cache": false,
