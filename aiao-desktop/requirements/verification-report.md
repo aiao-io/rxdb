@@ -80,6 +80,8 @@ US-213 AC#11/#12 新增[双机在途恢复步骤](plans/lan-acceptance-kit.md#�
 
 GitHub 工作台的快照、状态、分支和历史合为一次 Worker 读取与一次项目锁，仍先协调卷内改动，不绕过冲突检查、持久化或 HEAD 核对。仅替换这一段 Web 源码的隔离 A/B，两边各取 30 次，P95 **881.68 → 621.25 ms**，仍超 500 ms。随后合入工作树的新 Web 构建 `main-5RXSB3KH.js` 已通过 lint、typecheck、Web 单测 2952 项（行覆盖 95.69%）、生产构建与双产物宿主页 5/5（含 AC#14）。同摘要的 GitHub App Chromium 与固定基线字节门禁通过；真实网关 TLS 回环收齐 30 次，P95 **522.52 ms**，仍未过 500 ms，不能代替异机 LAN。独立 Brotli 冷启动 30 次 P95 **2895 ms**，通过 3000 ms 门禁；产品聚合另验；此前 `main-PXDCIVA2.js` 的冷启动和原生候选证据不得移用。[对照与工作树复验](evidence/2026-12-05/aiao-code-lan-editor-phase-trace.json)
 
+仅将 Git 历史读取改为读取已提交 HEAD，不加载工作树目录；保持网关、正式编辑器和其余 Web 逻辑不变。串行按 A/B/B/A 各取 30 个真实回环样本，四轮 P95 为 **526.96 / 516.52 / 547.41 / 584.65 ms**，均未过 500 ms。未将试验代码合入产品，不以本机回环替代异机 LAN。[样本与构建指纹](evidence/2026-12-05/aiao-code-editor-head-only-ab.json)
+
 ## 2026-12-05 US-413 假通道的增量与切项目重放
 
 Chromium 用真实 OPFS Git 与 CodeMirror，验证 MessagePort 增量更新正文、新增和移除文件，以及重载、切项目和切回时先重放快照再订阅；两项目文件互不串入。冲突保留草稿不给计时样本。30 次编辑器更新 P95 158.07 ms，达到本机假通道 300 ms 门槛。lint/typecheck 通过；不计真实网关局域网档。[浏览器实测](evidence/2026-12-05/aiao-code-fake-overlay-project-switch.json)
