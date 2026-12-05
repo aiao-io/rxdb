@@ -34,7 +34,7 @@ owner: jimmy
 
 同一个 Web 发布候选重新打包的 [macOS `0.1.2` 原生回归](../evidence/2026-12-05/macos-current-native-candidate-reopen.json)已通过包内启动、内置计算器、退出与重开；两次 SQLite 快检通过，文件记录与文件体不变。该轮设备仍联网，不抵扣整机离线验收。此后修复了本地候选缺少资源签名的问题：[新版 ad-hoc 候选](../evidence/2026-12-05/macos-candidate-adhoc-integrity.json)完整包校验通过，篡改图标会被拒绝，同一包启动与重开均通过；仍不是正式签名或已公证的发行物。
 
-同一台 Mac 足够验证 macOS 候选，不需要第二台 Mac。[整机断网与安全替换的验证步骤](../plans/macos-native-acceptance-kit.md)可在这台机器执行；断网取证工具已入库；[最新 `0.1.2` 候选](../evidence/2026-12-05/macos-offline-kit-current-candidate.json)通过严格包完整性检查，单独暂存的 HOME 仍为空。Windows x64 `0.1.1` → `0.1.2` NSIS 候选已用同一 Web 产物重打，解包核对了版本、x64 应用及卸载保护；工作区仍须通过磁盘工具确认删除。[交叉构建与解包检查](../evidence/2026-12-05/windows-native-current-candidate-pair.json)不能代替 [Windows 实机验收](../plans/windows-native-acceptance-kit.md)。
+同一台 Mac 足够验证 macOS 候选，不需要第二台 Mac。[整机断网与安全替换的验证步骤](../plans/macos-native-acceptance-kit.md)可在这台机器执行；断网取证工具已入库；[合并版 `0.1.2` 候选](../evidence/2026-12-05/macos-offline-kit-merged-candidate.json)通过严格包完整性检查，包内有麦克风用途声明和签名授权；联网负例未启动应用，暂存的 HOME 仍为空。此前的 Windows x64 `0.1.1` → `0.1.2` NSIS 候选使用合并前的 Web 产物，解包核对了版本、x64 应用及卸载保护；工作区仍须通过磁盘工具确认删除。[交叉构建与解包检查](../evidence/2026-12-05/windows-native-current-candidate-pair.json)不能代替 [Windows 实机验收](../plans/windows-native-acceptance-kit.md)。
 
 ## 剩余验收顺序
 
