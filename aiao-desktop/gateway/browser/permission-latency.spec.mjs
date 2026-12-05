@@ -12,7 +12,7 @@ test('30 次文件权限回调到用户可见确认卡的本机 P95 在 200ms �
   t.after(() => desktop.close());
   let name;
   let syntax = false;
-  const { gateway } = await modelGateway(t, desktop.origin, (body, res) => {
+  const { gateway, requests } = await modelGateway(t, desktop.origin, (body, res) => {
     if (body.messages.flatMap(m => m.content).some(block => block.type === 'tool_result')) return textReply(body, res);
     if (syntax) return toolReply(body, res, 'mcp__workspace__check_script', { name });
     toolReply(body, res, fileTool, { name, content: 'const value = 1;' });
@@ -39,13 +39,14 @@ test('30 次文件权限回调到用户可见确认卡的本机 P95 在 200ms �
   clock.subscribe(received);
   t.after(() => clock.unsubscribe(received));
   await app.evaluate(element => {
-    window.__visibleCards = [];
+    window.__filePermission = { visible: [], observed: 0, lastIntersectionRatio: null };
     const seen = new WeakSet();
     const visible = new IntersectionObserver(
       entries => {
         for (const entry of entries) {
+          window.__filePermission.lastIntersectionRatio = entry.intersectionRatio;
           if (entry.intersectionRatio < 1) continue;
-          window.__visibleCards.push(performance.timeOrigin + entry.time);
+          window.__filePermission.visible.push(performance.timeOrigin + entry.time);
           visible.unobserve(entry.target);
         }
       },
@@ -55,6 +56,7 @@ test('30 次文件权限回调到用户可见确认卡的本机 P95 在 200ms �
       const option = element.querySelector('fieldset input');
       if (!option || seen.has(option)) return;
       seen.add(option);
+      window.__filePermission.observed++;
       visible.observe(option);
     }).observe(element, { subtree: true, childList: true });
   });
@@ -62,7 +64,26 @@ test('30 次文件权限回调到用户可见确认卡的本机 P95 在 200ms �
     name = `sample-${index}.txt`;
     await app.getByLabel('Message').fill(`Create ${name}`);
     await app.getByRole('button', { name: 'Send', exact: true }).click();
-    await expect.poll(() => page.evaluate(() => window.__visibleCards.length)).toBe(index + 1);
+    try {
+      await expect.poll(() => page.evaluate(() => window.__filePermission.visible.length)).toBe(index + 1);
+    } catch (error) {
+      const browserProbe = await app
+        .evaluate(
+          element => ({
+            controlPresent: !!element.querySelector('fieldset input'),
+            controlsObserved: window.__filePermission.observed,
+            controlsFullyVisible: window.__filePermission.visible.length,
+            lastIntersectionRatio: window.__filePermission.lastIntersectionRatio
+          }),
+          undefined,
+          { timeout: 1_000 }
+        )
+        .catch(() => null);
+      t.diagnostic(
+        JSON.stringify({ sample: index + 1, modelRequests: requests.length, sdkCallbacks: start.length, browserProbe })
+      );
+      throw error;
+    }
     const finalName = index === 1 ? 'edited.js' : name;
     if (index === 0) {
       await app.getByLabel('Reason for declining (optional)').fill('Different project');
@@ -80,7 +101,7 @@ test('30 次文件权限回调到用户可见确认卡的本机 P95 在 200ms �
   await app.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(app.locator('article').last()).toContainText('Gateway workspace policy denied');
   await expect(app.getByRole('status')).toHaveText('Connected');
-  const end = await page.evaluate(() => window.__visibleCards);
+  const end = await page.evaluate(() => window.__filePermission.visible);
   assert.equal(start.length, 31);
   assert.equal(end.length, 30);
   const samplesMs = end.map((time, i) => Math.round((time - start[i]) * 100) / 100);
