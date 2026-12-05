@@ -26,8 +26,10 @@ async function openIsolatedFolder(page: Page): Promise<void> {
   await page.getByRole('button', { name: '创建', exact: true }).click();
   const folder = fileRow(page, name);
   await expect(folder).toBeVisible({ timeout: 10000 });
-  await folder.getByRole('button', { name }).click();
-  await expect(page.getByRole('button', { name: '上传文件', exact: true })).toBeVisible();
+  await folder.getByRole('button', { name, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/opfs/${name}$`));
+  await expect(folder).toHaveCount(0);
+  await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
 }
 
 test.describe('OPFS Page', () => {

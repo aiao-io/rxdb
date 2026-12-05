@@ -397,8 +397,13 @@ test.describe('看板页对齐（US-539，看板 v2）', () => {
 
     // 改名改色：引用卡片同步
     await page.getByTestId('label-row').filter({ hasText: '核心' }).getByTestId('label-edit').click();
-    await page.getByTestId('label-name-input').fill('Core');
-    await page.getByTestId('label-color-input').fill('#0969da');
+    const labelName = page.getByTestId('label-name-input');
+    const labelColor = page.getByTestId('label-color-input');
+    await expect(labelName).toBeFocused();
+    await labelName.fill('Core');
+    await labelColor.fill('#0969da');
+    await expect(labelName).toHaveValue('Core');
+    await expect(labelColor).toHaveValue('#0969da');
     await page.getByTestId('label-editor-save').click();
     await pressEscape(page);
     const card = page.getByTestId('task-card').filter({ hasText: '修复登录 bug' });
