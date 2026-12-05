@@ -22,6 +22,8 @@
 
 北京时间 02:11，两域的普通 HTTP 响应正文、`pages.dev` 的 Chromium 请求头版本，以及两域的 `main-RPPY4NCI.js` 模块，都与 `6ecd2ebc3` 本地构建对应字节一致。`desktop.aiao.io` 在 Chromium 请求头下仍多出一条 Cloudflare Analytics 脚本，入口 SHA-256 与候选不同。仅为定位原因做的剔除对照不能用于发布验收。**未在本轮上传、未修改边缘配置；本证据不证明具体部署 ID、全文件对账、真实 Chromium 双域或线上 Aiao Code 通过。** [两域四份入口及模块摘要](evidence/2026-12-06/web-maps-streamline-live-entry-diagnostic.json)。`inspect-live` 已加这条对照：新增两条回归先红后绿，发布工具测试 78/78。新版脚本对当时线上入口退出 1，保留普通响应一致、Chromium 请求头响应不一致的独立结果。
 
+发布命令的入口对账现在也会用两套请求头比对本次本地原始字节；传播轮询重验两套，不沿用上一轮的通过结果。四项回归先红后绿，发布工具 **82/82**。用同一核对函数只读请求线上三个入口：部署独立地址和生产 `pages.dev` 两套均通过；自定义域普通请求相符，Chromium 请求头版被判不一致。未执行上传、未修改边缘配置，也未把请求头抽查算作浏览器通过。[门禁回归与实际请求](evidence/2026-12-06/web-production-release-browser-response-gate.json)。
+
 ## 2026-12-06 上一地图摘要的真实 WebGPU 和编辑器回环
 
 桌面 Chrome 实际使用 WebGPU 运行四个本地聊天模型。四个模型都下载了真实响应体并生成可见回复；Qwen3 单列验证思考和最终回复；禁止模型网络后刷新，SmolLM2 135M 从既有缓存再次生成，没有下载。缓存缺失的阻断负例另列，不当成生成成功。[真实 GPU 报告](evidence/2026-12-06/local-chat-webgpu-maps-opfs.json)

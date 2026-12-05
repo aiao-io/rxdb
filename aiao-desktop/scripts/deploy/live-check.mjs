@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { chromiumNavigationHeaders } from './navigation-headers.mjs';
 
 /** Pages 自己消费、不会作为站点内容返回的配置文件。 */
 const SERVER_ONLY = new Set(['_headers', '_redirects']);
@@ -64,10 +65,10 @@ export async function waitUntilReachable({
  * 请求一次，网络错误与 5xx 重试；4xx 与重定向是确定的结果，不重试。
  * 用尽重试后，5xx 照实返回响应，网络错误返回 `error`。
  */
-async function fetchWithRetry(url, { fetchImpl, retries, retryDelayMs, timeoutMs }) {
+async function fetchWithRetry(url, { fetchImpl, retries, retryDelayMs, timeoutMs }, headers) {
   for (let attempt = 0; ; attempt += 1) {
     try {
-      const init = { redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(timeoutMs) };
+      const init = { redirect: 'manual', cache: 'no-store', headers, signal: AbortSignal.timeout(timeoutMs) };
       const response = await fetchImpl(url, init);
       if (response.status < 500 || attempt >= retries) {
         return { response, body: Buffer.from(await response.arrayBuffer()) };
@@ -94,19 +95,32 @@ function mismatch({ response, body }, local, requiredHeaders) {
   return undefined;
 }
 
-/**
- * 核对一个文件。别名与自定义域名在发布后的传播窗口里可能还回上一版部署：200，响应头或内容却不是本次的。
- * 给了 `propagation` 时，这种「200 但不一致」在时限内反复请求直到一致；网络错误、4xx、重定向是确定的结果，不等。
- */
+async function verifyResponse({ url, local, options }, headers) {
+  const label = headers ? 'Chromium 请求头：' : '';
+  const fetched = await fetchWithRetry(url, options, headers);
+  if (fetched.error) return { reason: `${label}请求失败：${describeError(fetched.error)}`, canPropagate: false };
+  const difference = mismatch(fetched, local, options.requiredHeaders);
+  if (difference === undefined) return undefined;
+  return { reason: `${label}${difference}`, canPropagate: fetched.response.status === 200 };
+}
+
+async function verifyOnce(file, context) {
+  const plain = await verifyResponse(context);
+  if (plain || file !== 'index.html') return plain;
+  return verifyResponse(context, chromiumNavigationHeaders);
+}
+
+/** 传播等待以完整的一轮核对为准；不沿用上一轮通过的入口。 */
 async function verifyFile(file, options) {
   const { propagation } = options;
   const url = new URL(publicPath(file.path), options.baseUrl).href;
   const local = await readFile(path.join(options.distDir, file.path));
+  const context = { url, local, options };
   for (let attempt = 0; ; attempt += 1) {
-    const fetched = await fetchWithRetry(url, options);
-    if (fetched.error) return `请求失败：${describeError(fetched.error)}`;
-    const reason = mismatch(fetched, local, options.requiredHeaders);
-    if (reason === undefined || !propagation || fetched.response.status !== 200) return reason;
+    const failure = await verifyOnce(file.path, context);
+    if (!failure) return undefined;
+    const { reason, canPropagate } = failure;
+    if (!propagation || !canPropagate) return reason;
     if (attempt === 0) options.onWait?.({ path: file.path, reason });
     if (Date.now() + propagation.intervalMs > propagation.deadline) {
       const waited = Math.round((Date.now() - propagation.startedAt) / 1000);
@@ -126,7 +140,7 @@ async function forEachLimited(items, limit, task) {
 }
 
 /**
- * 逐个文件核对线上站点。
+ * 逐个文件核对线上站点；入口同时用普通和 Chromium 导航请求头核对，仍计作一个文件。
  *
  * @param options.distDir 本地构建产物目录
  * @param options.files 要核对的文件（`listDistFiles` 的元素）；`_headers`、`_redirects` 不是站点内容，自动跳过

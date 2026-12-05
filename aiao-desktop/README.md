@@ -156,7 +156,7 @@ pnpm nx run aiao-desktop:deploy --preview   # 发布到 Preview 分支（https:/
 2. 检查产物：有 `index.html` 与 `_headers`，`_headers` 的 `/*` 规则里 COOP / COEP / X-Frame-Options 各恰好一次。
 3. 项目不存在则新建；读出当前的生产部署，作为回滚点。
 4. `wrangler pages deploy` 上传。分支显式给 `main`，在功能分支上执行也不会误发到 Preview。wrangler 子进程有时限（查询 5 分钟，含首次下载；上传 10 分钟），网络停滞时终止整个进程组并失败，信息提醒到 Pages 面板核对是否已产生部署。
-5. 线上对账：部署地址的每个文件与本地产物逐字节一致且都带上述响应头，要求立即一致；生产地址与已绑定的自定义域名核对入口页，它们在传播窗口里可能还回上一版部署，内容或响应头不一致时每 5 秒重试一次、最多等 2 分钟，超时才失败（信息带已等待的时间）。新项目的子域名证书要几分钟才签发，命令会等它就绪。
+5. 线上对账：部署地址的每个文件与本地产物逐字节一致且都带上述响应头，要求立即一致；生产地址与已绑定的自定义域名只核对入口页。所有入口用普通和 Chromium 导航请求头核对，同一轮两种响应都必须匹配本次产物；这不代替真实浏览器验收。别名在传播窗口里可能还回上一版部署，内容或响应头不一致时每 5 秒重试一次、最多等 2 分钟，超时才失败（信息带已等待的时间）。新项目的子域名证书要几分钟才签发，命令会等它就绪。
 
 `_headers`（全站 COOP / COEP / X-Frame-Options）与 `_redirects`（`/saltline.html` 200 改写）放在 [apps/web/public](apps/web/public)，随构建发布。改了响应头要同步 [config.mjs](scripts/deploy/config.mjs) 的 `requiredHeaders`、[serve-static](apps/web/tools/serve-static.mjs) 与冒烟的桌面静态服务器；web 的 `serve` 开发配置只同步跨源隔离那两项。`deploy-test` 会校验它们一致。全站规则里不放 `Content-Security-Policy`：Pages 会把同名响应头拼起来，oauth 返回页自带的 CSP 会变成两条策略的拼接值。时限、传播等待与自定义域名都登记在 `config.mjs`。
 
