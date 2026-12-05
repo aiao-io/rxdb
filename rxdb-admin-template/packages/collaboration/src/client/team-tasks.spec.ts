@@ -587,6 +587,29 @@ describe('下发违约与失败回滚：不留孤儿分支，账本与库保持�
     const view = await tasks.prepare(context, remote, download);
     expect([...database.branches.keys()]).toEqual(['main', view.branchId]);
   });
+  it('切到此设备已有的分支走到注入点「switch-branch」：注入抛错模拟平台拒绝切换，位置与本机记录不变，撤去注入后再切成功（ADMIN-US-249 AC#15 的注入）', async () => {
+    const { database, tasks, remote, download, context } = await memoryDevice();
+    const view = await tasks.prepare(context, remote, download);
+    await database.switchBranch('main');
+    const before = tasks.ledger.read(context);
+    const reached: string[] = [];
+    Reflect.set(globalThis, testPointsKey, {
+      'switch-branch': () => {
+        reached.push(database.active);
+        throw new Error('平台拒绝切换');
+      }
+    });
+    try {
+      await expect(tasks.prepare(context, remote, download)).rejects.toThrow('平台拒绝切换');
+    } finally {
+      Reflect.deleteProperty(globalThis, testPointsKey);
+    }
+    expect(reached).toEqual(['main']);
+    expect(database.active).toBe('main');
+    expect(tasks.ledger.read(context)).toEqual(before);
+    expect((await tasks.prepare(context, remote, download)).branchId).toBe(view.branchId);
+    expect(database.active).toBe(view.branchId);
+  });
   it('另存之后跟随远端时新分支下发失败：切回原分支、删掉新分支，之后照常读状态，联网后照常跟随', async () => {
     const { database, tasks, remote, download, context } = await memoryDevice();
     await tasks.prepare(context, remote, download);

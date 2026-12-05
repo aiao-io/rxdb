@@ -482,7 +482,10 @@ export class TeamTasks {
       const database = await this.attach(scopeOf(context));
       const existing = this.ledger.read(context);
       const entry = existing ?? (await this.createTaskBranch(database, context, task, download, current));
-      if (existing) await database.switchBranch(existing.branchId);
+      if (existing) {
+        await reachTestPoint('switch-branch');
+        await database.switchBranch(existing.branchId);
+      }
       current();
       this.ledger.write(context, () => ({ ...entry, locked: false, verifiedAt: Date.now() }));
       this.unlocked.add(contextKey(context));

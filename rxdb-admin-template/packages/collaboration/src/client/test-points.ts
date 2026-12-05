@@ -17,9 +17,16 @@ export const testPointsKey = '__adminCollaborationTestPoints';
  * - `save-written`：保存即得名（ADMIN-US-249 AC#8）时，保存已写入、名称还没写进本机记录：停住再关页面，模拟写入与得名之间页面被关掉（下次进入补上名称）。
  * - `update-written`：更新分支（ADMIN-US-256）的第二段里，重放已写到新分支并核对过条数、本机记录尚未改指（已推送的分支也还没存成
  *   版本、没发接替登记）：停住再关页面，模拟中途被打断（下次进入撤回）；抛错以注入写入之后的失败（回退、零变化）。
+ * - `switch-branch`：切到此设备已有的分支（ADMIN-US-249 AC#15）时，调平台切换分支之前：抛错以注入平台拒绝切换（位置与本机记录都不变）。
  */
 export type TestPoint =
-  'carry-written' | 'pull-landing' | 'first-load-page' | 'restore-switched' | 'save-written' | 'update-written';
+  | 'carry-written'
+  | 'pull-landing'
+  | 'first-load-page'
+  | 'restore-switched'
+  | 'save-written'
+  | 'switch-branch'
+  | 'update-written';
 
 /**
  * 内核里可由用例调小的时限与上限：页面加载之前在 {@link testPointsKey} 的对象上以同名的键挂一个正数。

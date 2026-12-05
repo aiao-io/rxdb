@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { testPointsKey } from '../../src/client/test-points.js';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
 import {
   act,
@@ -265,5 +266,59 @@ test(
     await openBranch(page, '丁');
     await expect(branchChip(page)).toHaveText(branchText('丁', t('已推送')));
     await expectList(page, '资产分类', 'name', ['丁的分类']);
+  }
+);
+
+test(
+  '切到乙时平台拒绝切换（注入）：位置与列表不变并写明可读原因，本机分支记录不变；撤去注入后再选一次切换成功（AC#15 的第二种情形）',
+  bilingual,
+  async ({ page }) => {
+    test.setTimeout(240_000);
+    // 内核的测试注入点 switch-branch：页面上的 __refuseSwitch 为 true 时抛错，模拟平台拒绝切换
+    await page.addInitScript(key => {
+      Object.assign(globalThis, {
+        __refuseSwitch: false,
+        [key]: {
+          'switch-branch': () => {
+            if ((globalThis as unknown as { __refuseSwitch: boolean }).__refuseSwitch) throw new Error('平台拒绝切换');
+          }
+        }
+      });
+    }, testPointsKey);
+    const fixture = await roleFixture(page.request);
+    const account = fixture.accounts.editor;
+    await login(page, account);
+    await enterWorkbench(page);
+    // 乙：已推送、此设备已有；甲：当前位置，1 项未推送
+    await createTask(page, '乙');
+    await createRecord(page, '资产分类', { 分类名: '乙的分类' });
+    await pushBranch(page);
+    await createTask(page, '甲');
+    await createRecord(page, '资产分类', { 分类名: '原位置的修改' });
+    await expectUnpushed(page, 1);
+    const here = await branchChip(page).textContent();
+    const ledger = () =>
+      page.evaluate(() =>
+        Object.keys(localStorage)
+          .filter(key => key.startsWith('admin-collaboration-branch-v1:'))
+          .sort()
+          .map(key => [key, localStorage.getItem(key)])
+      );
+    const ledgerBefore = await ledger();
+    const refuse = (on: boolean) =>
+      page.evaluate(refused => Object.assign(globalThis, { __refuseSwitch: refused }), on);
+    await refuse(true);
+    await branchChip(page).click();
+    await itemOf(page, '乙').click();
+    await expect(page.getByText(t('操作没有完成：发生了未预期的错误，可以再试一次'))).toBeVisible();
+    await expect(branchChip(page)).toHaveText(here!);
+    await expectUnpushed(page, 1);
+    await expectList(page, '资产分类', 'name', ['原位置的修改']);
+    expect(await ledger()).toEqual(ledgerBefore);
+    // 撤去注入，再选一次：切换成功
+    await refuse(false);
+    await openBranch(page, '乙');
+    await expect(branchChip(page)).toHaveText(branchText('乙', t('已推送')));
+    await expectList(page, '资产分类', 'name', ['乙的分类']);
   }
 );
