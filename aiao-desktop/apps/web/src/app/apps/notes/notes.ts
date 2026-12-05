@@ -20,6 +20,7 @@ import { DesktopWindow } from '../../services/desktop-window';
 import { PopoverService, RETURNS_FOCUS } from '../../services/popover';
 import { WindowManager } from '../../services/window-manager';
 import { Icon } from '../../shared/icon';
+import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { sanitizeNoteBody } from './note-body';
 import {
@@ -87,7 +88,7 @@ const commandState = (command: string): boolean => {
  */
 @Component({
   selector: 'app-notes',
-  imports: [Icon, TrafficLights],
+  imports: [Icon, ResizableSidebar, TrafficLights],
   host: { style: 'display: contents' },
   templateUrl: './notes.html'
 })

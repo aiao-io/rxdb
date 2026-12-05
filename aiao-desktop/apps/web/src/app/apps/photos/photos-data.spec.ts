@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { PHOTO_SEED_DATA, ZOOM_STEPS, longDate, photoDate, thumbAt, zoomStep } from './photos-data';
@@ -35,11 +36,23 @@ describe('zoomStep', () => {
 });
 
 describe('PHOTO_SEED_DATA', () => {
-  it('初始照片的缩略图与日期字段完整', () => {
-    expect(PHOTO_SEED_DATA.length).toBeGreaterThan(0);
+  it('初始照片保留公开来源，并从同源静态资源加载网格缩略图与大图', () => {
+    expect(PHOTO_SEED_DATA).toHaveLength(40);
+    const files = new Set<string>();
     for (const photo of PHOTO_SEED_DATA) {
-      expect(photo.thumb).toMatch(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\//);
+      expect(photo.thumb).toMatch(/^https:\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/thumb\//);
       expect(photo.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      const thumbnail = thumbAt(photo.thumb, 250);
+      const detail = thumbAt(photo.thumb, 1280);
+      expect(thumbAt(photo.thumb, 500)).toBe(thumbnail);
+      expect(thumbnail).toMatch(/^\/assets\/photos\/[a-z0-9-]+-thumb\.webp$/);
+      expect(detail).toBe(thumbnail.replace('-thumb.webp', '.webp'));
+      files.add(thumbnail).add(detail);
+    }
+    expect(files.size).toBe(80);
+    for (const file of files) {
+      const bytes = readFileSync(new URL(`../../../../public${file}`, import.meta.url));
+      expect(bytes.toString('ascii', 8, 12)).toBe('WEBP');
     }
   });
 });

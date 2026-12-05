@@ -12,7 +12,9 @@ import { ToggleSwitch } from '../toggle-switch';
     <div class="st-group">
       <div class="st-item">
         <div class="lb">Bluetooth</div>
-        <div class="rt"><div [(appSwitch)]="system.bluetooth" data-k="bt"></div></div>
+        <div class="rt">
+          <button [(appSwitch)]="system.bluetooth" aria-label="Bluetooth" data-k="bt" type="button"></button>
+        </div>
       </div>
     </div>
     <div class="st-label">My Devices</div>

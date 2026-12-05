@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADESK-EPIC-002
 created: 2026-11-12
-updated: 2026-11-13
+updated: 2026-12-05
 tags: [desktop, shell, e2e]
 dependsOn: []
 capabilities: []
@@ -52,11 +52,27 @@ capabilities: []
 
 验收证据：[smoke.mjs](../../../apps/e2e/src/smoke.mjs)（`aiao-desktop-e2e:e2e`）。各 AC 对应输出 JSON 里的检查项：#1 `shell`，#2 `finderNavigates`，#3 `calculatorWorks`，#4 `appleMenu` 与 `appMenu`，#5 `minimized` 与 `restored`，#6 `terminalState`，#7 `launchpadOpens` 与 `launchpadCloses`，#8 `spotlightFinds`（用脚本派发的按键触发，真实键盘上的可用性见[能力矩阵](../../capability-matrix.md#快捷键)），#9 `notificationsOpen` 与 `notificationsClose`，#10 `notesWorks`、`everyAppOpens` 与 `unopened`，#11 脚本收集的页面错误与控制台错误。结论见[验收台账](../../verification-report.md#浏览器冒烟)。
 
+`calculatorInput.displayFit` 验证长结果完整显示为单行并右对齐，窗口变窄后继续适配，清零后恢复原字号。[计算器冒烟](../../../apps/e2e/src/groups/calculator-input.mjs)
+
+预览将 PDF 页码放在标题下方，工具栏提供缩放、旋转、分享与 PDF 查找。`contentActions.previewDocumentLayout` 验证从预览选文件打开、按窗口适配、实际大小与旋转。`a11y.preview.keyboardControls` 验证用键盘切换缩略图、调整边栏宽度、查找高亮及焦点回归。[预览冒烟](../../../apps/e2e/src/groups/content-actions.mjs) · [无障碍冒烟](../../../apps/e2e/src/groups/a11y.mjs)
+
+`tvStreams.playback` 验证精选轮播、按需加载 HLS、失败重试、电影续播和从资料库打开本地视频。`a11y.tv` 验证侧栏和频道的键盘操作、退出播放后的焦点回归和无障碍扫描。[TV 冒烟](../../../apps/e2e/src/groups/tv-streams.mjs) · [无障碍冒烟](../../../apps/e2e/src/groups/a11y.mjs)
+
+`sidebarPanes.resizeAndScroll` 逐一验证内置应用的毛玻璃边栏，覆盖分隔线拖动、键盘调宽、滚轮滚动和透明滚动条轨道。`a11y.voice.sidebarKeyboard` 另验证语音备忘录分隔线的 Tab 路径和键盘宽度边界。[边栏冒烟](../../../apps/e2e/src/groups/sidebar-panes.mjs) · [无障碍冒烟](../../../apps/e2e/src/groups/a11y.mjs)
+
+`mediaShelves.books` 验证图书馆加载真实封面、按作者筛选、阅读公版正文、跳转目录、刷新后继续阅读，以及打开与关闭本机文本。`a11y.books` 验证图书馆与阅读器的键盘焦点和无障碍扫描。[图书冒烟](../../../apps/e2e/src/groups/media-shelves.mjs) · [无障碍冒烟](../../../apps/e2e/src/groups/a11y.mjs)
+
 ## 技术笔记
 
 Chromium 冒烟的 `shell.fileBackedIcons` 验证 Dock 的 Finder 图标和菜单栏图标从 `public/icons/desktop/` 加载为独立资源。[shell.mjs](../../../apps/e2e/src/groups/shell.mjs)
 
-桌面最初是一份单文件 HTML 的全局脚本运行时，现已全部改写为 Angular 组件与服务：页面不再挂 `WM`、`APPS` 等全局入口，也不注入脚本（AC#1 验证）。应用由 [registry.ts](../../../apps/web/src/app/apps/registry.ts) 登记，App Store、Podcasts、TV 与 Books 共用书架组件。终端要求跨源隔离（[D-05](../../decisions.md#d-05终端依赖跨源隔离)），冒烟的静态服务器与开发服务器都返回所需的响应头。`?boot=0` 或 `#noboot` 跳过开机动画，冒烟依赖这一点。
+桌面最初是一份单文件 HTML 的全局脚本运行时，现已全部改写为 Angular 组件与服务：页面不再挂 `WM`、`APPS` 等全局入口，也不注入脚本（AC#1 验证）。应用由 [registry.ts](../../../apps/web/src/app/apps/registry.ts) 登记，Books 有独立的图书馆和阅读器。终端要求跨源隔离（[D-05](../../decisions.md#d-05终端依赖跨源隔离)），冒烟的静态服务器与开发服务器都返回所需的响应头。`?boot=0` 或 `#noboot` 跳过开机动画，冒烟依赖这一点。
+
+TV 参照 macOS 的 Apple TV，侧栏提供搜索、主页、直播和资料库。主页提供大幅精选、横向片单和继续观看。在线播放使用独立播放视图，退出时将电影进度写入桌面本地偏好。[Apple TV 导航](https://support.apple.com/en-hk/guide/tvapp/atvb5e608b5e/web) · [Apple TV 浏览指南](https://support.apple.com/en-hk/guide/tvapp/atvbb35c9fc3/web) · [封面出处与授权](../../../apps/web/public/media/tv/CREDITS.txt)
+
+TV 在线频道使用 Mux 样片和 Free-TV 清单中经浏览器直连验证的公开直播。播放请求直接发往所选视频源。播放器优先使用原生 HLS，按需加载 hls.js 支持 MSE。台源可用性取决于提供方与观看地区。[内置频道](../../../apps/web/src/app/apps/shelf/tv/tv-channels.ts) · [Mux HLS 样片](https://test-streams.mux.dev/) · [Free-TV 清单](https://github.com/Free-TV/IPTV)
+
+Books 的书架参照本机 macOS 15.7.9 的 Apple Books。标准窗口为 1024 × 768，搜索框置于 200 点侧栏的交通灯下方。六本英文公版书随桌面发布，阅读位置存入桌面偏好。[原版来源与资源说明](../../../apps/web/src/app/apps/books/SOURCES.md)
 
 ## 实现文件
 

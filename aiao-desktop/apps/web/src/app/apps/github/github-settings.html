@@ -11,39 +11,16 @@
     <header class="gh-repository-dialog-header">
       <h2 [id]="idPrefix() + '-title'">{{ i18n.t('apps.github.settingsTitle') }}</h2>
     </header>
-    <div class="gh-settings-body">
-      <div
-        class="gh-settings-sidebar"
-        #tabList
-        [attr.aria-label]="i18n.t('apps.github.settingsSections')"
-        aria-orientation="vertical"
-        role="tablist"
-      >
+    <div class="gh-settings-body" activation="automatic" defaultValue="accounts" loop orientation="vertical" uiTabs>
+      <div class="gh-settings-sidebar" [attr.aria-label]="i18n.t('apps.github.settingsSections')" uiTabsList>
         @for (item of tabs; track item.id) {
-          <button
-            class="gh-preferences-tab"
-            [attr.aria-controls]="idPrefix() + '-' + item.id"
-            [attr.aria-selected]="tab() === item.id"
-            [attr.data-tab]="item.id"
-            [attr.tabindex]="tab() === item.id ? 0 : -1"
-            [id]="idPrefix() + '-' + item.id + '-tab'"
-            (click)="tab.set(item.id)"
-            (keydown)="navigateTabs($event, tabList)"
-            role="tab"
-            type="button"
-          >
+          <button class="gh-preferences-tab" [attr.data-tab]="item.id" [value]="item.id" type="button" uiTabsTab>
             <svg [lucideIcon]="item.icon" aria-hidden="true" size="16"></svg>
             {{ i18n.t(item.label) }}
           </button>
         }
       </div>
-      <div
-        class="gh-settings-content gh-preferences-panel"
-        [attr.aria-labelledby]="idPrefix() + '-accounts-tab'"
-        [hidden]="tab() !== 'accounts'"
-        [id]="idPrefix() + '-accounts'"
-        role="tabpanel"
-      >
+      <div class="gh-settings-content gh-preferences-panel" uiTabsPanel="accounts">
         <h3>{{ i18n.t('apps.github.githubCom') }}</h3>
         @if (account(); as user) {
           <div class="gh-preferences-account">
@@ -130,13 +107,7 @@
           {{ i18n.t('apps.github.signIntoGithubEnterprise') }}
         </button>
       </div>
-      <div
-        class="gh-settings-content gh-preferences-panel"
-        [attr.aria-labelledby]="idPrefix() + '-appearance-tab'"
-        [hidden]="tab() !== 'appearance'"
-        [id]="idPrefix() + '-appearance'"
-        role="tabpanel"
-      >
+      <div class="gh-settings-content gh-preferences-panel" uiTabsPanel="appearance">
         <fieldset>
           <legend>{{ i18n.t('apps.github.theme') }}</legend>
           <div class="gh-preferences-themes">

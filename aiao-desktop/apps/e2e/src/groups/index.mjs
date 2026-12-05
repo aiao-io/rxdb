@@ -32,10 +32,13 @@ import { imageThumbnails } from './image-thumbnails.mjs';
 import { integratedApp } from './integrated-app.mjs';
 import { language } from './language.mjs';
 import { lazyLoading } from './lazy-loading.mjs';
+import { localChat } from './local-chat.mjs';
 import { localFaceTime } from './local-facetime.mjs';
 import { localMail } from './local-mail.mjs';
 import { localMessages } from './local-messages.mjs';
+import { mapsWorkflow } from './maps-workflow.mjs';
 import { mediaShelves } from './media-shelves.mjs';
+import { tvStreams } from './tv-streams.mjs';
 import { multiTabStartup } from './multi-tab-startup.mjs';
 import { multiTab } from './multi-tab.mjs';
 import { musicPlayback } from './music-playback.mjs';
@@ -53,6 +56,7 @@ import { reminderDrafts } from './reminder-drafts.mjs';
 import { reminderFilters } from './reminder-filters.mjs';
 import { runtimeActivity } from './runtime-activity.mjs';
 import { safariStorage } from './safari-storage.mjs';
+import { sidebarPanes } from './sidebar-panes.mjs';
 import { settingsWorkflow } from './settings-workflow.mjs';
 import { shellInteraction } from './shell-interaction.mjs';
 import { shell } from './shell.mjs';
@@ -89,6 +93,7 @@ export const GROUPS = [
   { ...contacts, weight: 25 },
   { ...aiaoCodeFiles, default: false, engines: ['chromium'], exclusive: true, weight: 80 },
   { ...offlineResources, weight: 35 },
+  { ...mapsWorkflow, weight: 16 },
   { ...runtimeActivity, weight: 30 },
   { ...approvedCatalog, weight: 60 },
   { ...storageFaults, weight: 80 },
@@ -97,6 +102,7 @@ export const GROUPS = [
   { ...fileManagement, weight: 35 },
   { ...imageThumbnails, weight: 25 },
   { ...finderSidebarResize, weight: 10 },
+  { ...sidebarPanes, weight: 20 },
   { ...finderSidebar, weight: 10 },
   { ...documentWorkflow, weight: 30 },
   { ...shell, weight: 20 },
@@ -129,8 +135,10 @@ export const GROUPS = [
   { ...clockAlarms, weight: 10 },
   { ...musicPlayback, weight: 12 },
   { ...mediaShelves, weight: 12 },
+  { ...tvStreams, engines: ['chromium'], weight: 12 },
   { ...voiceRecording, weight: 12 },
   { ...localFaceTime, weight: 8 },
+  { ...localChat, weight: 8 },
   { ...lazyLoading, weight: 25 },
   { ...appLifecycle, weight: 30 },
   { ...hostCapabilities, weight: 45 },

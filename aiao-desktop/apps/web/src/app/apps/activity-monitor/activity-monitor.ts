@@ -73,8 +73,8 @@ export class ActivityClosePanel {
 @Component({
   selector: 'app-activity-monitor',
   imports: [Icon, TrafficLights],
-  host: { style: 'display: contents' },
-  templateUrl: './activity-monitor.html'
+  templateUrl: './activity-monitor.html',
+  styleUrl: './activity-monitor.scss'
 })
 export class ActivityMonitorApp {
   private readonly popover = inject(PopoverService);
@@ -85,17 +85,13 @@ export class ActivityMonitorApp {
   protected readonly tabs = TABS;
   protected readonly tab = signal<ActivityTab>('Windows');
   protected readonly query = signal('');
-  /** 搜索过滤后的进程行；查询为空时是全部窗口。 */
-  protected readonly rows = computed(() => filterActivityRows(this.activity.rows(), this.query()));
-  /** 度量标签下的行：窗口 + 稳定生成的演示读数。 */
-  protected readonly metric = computed(() => {
+  protected readonly metricNotes = METRIC_NOTES;
+  protected readonly rows = computed(() => {
     const tab = this.tab();
-    if (tab === 'Windows') return [];
-    return this.rows().map(row => ({ row, value: metricValue(tab, `${row.appId}|${row.id}`) }));
-  });
-  protected readonly metricNote = computed(() => {
-    const tab = this.tab();
-    return tab === 'Windows' ? '' : this.i18n.t(METRIC_NOTES[tab]);
+    return filterActivityRows(this.activity.rows(), this.query()).map(row => ({
+      ...row,
+      value: tab === 'Windows' ? null : metricValue(tab, `${row.appId}|${row.id}`)
+    }));
   });
 
   constructor() {

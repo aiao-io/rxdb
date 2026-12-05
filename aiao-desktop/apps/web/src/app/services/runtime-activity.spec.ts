@@ -37,6 +37,7 @@ describe('RuntimeActivity', () => {
     expect(activity.visible(win)).toBe(true);
     expect(activity.rows()[0]).toMatchObject({
       id: win.id,
+      icon: win.app.icon,
       title: win.title(),
       state: 'Ready',
       visibility: 'Foreground',

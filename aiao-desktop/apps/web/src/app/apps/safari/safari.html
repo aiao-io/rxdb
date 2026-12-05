@@ -36,26 +36,34 @@
           <svg appIcon="g-chev-r"></svg>
         </button>
       </div>
-      <div class="sf-url" data-nodrag style="position: relative">
+      <div
+        class="sf-url"
+        #addressAnchor
+        [autoHighlight]="false"
+        [controller]="addressController"
+        [filter]="false"
+        [value]="addressInput()"
+        (beforeOpenChange)="openSuggestions($event)"
+        (submit)="submit($event)"
+        (valueChange)="updateAddress($event)"
+        data-nodrag
+        loop
+        openOnFocus
+        style="position: relative"
+        submitOnSelect
+        uiAutocomplete
+      >
         <span data-urlico><svg [appIcon]="urlIcon()"></svg></span>
         <input
           #urlField
-          [attr.aria-expanded]="suggestOpen() && suggestions().length ? 'true' : 'false'"
+          [attr.aria-label]="i18n.t('apps.safari.address.placeholder')"
           [placeholder]="i18n.t('apps.safari.address.placeholder')"
-          (blur)="closeSuggest()"
-          (focus)="focusField(urlField)"
-          (input)="suggest(urlField.value)"
-          (keydown.arrowdown)="suggestDown($event)"
-          (keydown.arrowup)="suggestUp($event)"
-          (keydown.enter)="submit($event, urlField)"
-          (keydown.escape)="cancelSuggest($event, urlField)"
-          aria-activedescendant="suggestOpen() && suggestAt() >= 0 ? 'sf-sug-' + suggestAt() : null"
-          aria-autocomplete="list"
-          aria-controls="sf-suggest"
+          (focus)="urlField.select()"
+          (keydown.escape)="cancelAddress($event, urlField)"
           autocomplete="off"
           data-url
-          role="combobox"
           spellcheck="false"
+          uiAutocompleteInput
         />
         <button
           class="tbtn"
@@ -66,37 +74,30 @@
         >
           <svg appIcon="g-reload"></svg>
         </button>
-        @if (suggestOpen() && suggestions().length) {
-          <div
-            id="sf-suggest"
-            [attr.aria-label]="i18n.t('apps.safari.suggest.listLabel')"
-            data-sf-suggest
-            role="listbox"
-            style="
-              position: absolute;
-              top: calc(100% + 6px);
-              left: 0;
-              right: 0;
-              z-index: 40;
-              display: flex;
-              flex-direction: column;
-              gap: 1px;
-              padding: 4px;
-              border-radius: 8px;
-              background: var(--win);
-              box-shadow:
-                0 12px 34px -8px rgba(0, 0, 0, 0.35),
-                0 0 0 0.5px var(--line-2);
-            "
-          >
-            @for (s of suggestions(); track s.url; let i = $index) {
+        <div
+          [anchor]="addressAnchor"
+          [sideOffset]="6"
+          align="start"
+          data-sf-suggest
+          side="bottom"
+          style="
+            position: absolute;
+            width: var(--anchor-width);
+            z-index: 40;
+            padding: 4px;
+            border-radius: 8px;
+            background: var(--win);
+            box-shadow:
+              0 12px 34px -8px rgba(0, 0, 0, 0.35),
+              0 0 0 0.5px var(--line-2);
+          "
+          uiAutocompleteContent
+        >
+          <div [attr.aria-label]="i18n.t('apps.safari.suggest.listLabel')" uiAutocompleteList>
+            @for (s of suggestions(); track s.url) {
               <button
-                [attr.aria-selected]="i === suggestAt()"
-                [attr.id]="'sf-sug-' + i"
-                [style.background]="i === suggestAt() ? 'var(--hover)' : null"
-                (mousedown)="pickSuggest(s.url)"
-                (mousemove)="suggestAt.set(i)"
-                role="option"
+                [label]="s.url"
+                [value]="s.url"
                 style="
                   display: flex;
                   flex-direction: column;
@@ -106,7 +107,6 @@
                   padding: 4px 8px;
                   border: 0;
                   border-radius: 5px;
-                  background: none;
                   text-align: left;
                   cursor: default;
                   font: inherit;
@@ -114,13 +114,14 @@
                 "
                 tabindex="-1"
                 type="button"
+                uiAutocompleteItem
               >
                 <span style="font-size: 12px">{{ s.label }}</span>
                 <span style="font-size: 11px; color: var(--txt-2)">{{ s.url }}</span>
               </button>
             }
           </div>
-        }
+        </div>
       </div>
       <div class="sf-r">
         <button
@@ -266,9 +267,9 @@
     </div>
   }
   <div class="sf-body">
-    <div class="sf-side" data-side>
+    <app-resizable-sidebar class="sf-side" [sidebarOpen]="sidebar()" data-side>
       @if (sidebar()) {
-        <div class="in">
+        <div class="in sidebar-scroll scroll" data-nodrag>
           <div class="grp">
             <div class="gh">{{ i18n.t('apps.safari.favourites') }}</div>
             @for (fav of favourites(); track fav.name) {
@@ -306,7 +307,7 @@
           </div>
         </div>
       }
-    </div>
+    </app-resizable-sidebar>
     <div
       class="sf-page scroll"
       #pageBox
@@ -336,13 +337,6 @@
                   }
                 </div>
               }
-              <div class="sf-priv">
-                <svg appIcon="g-shield"></svg>
-                <div>
-                  <b>{{ i18n.t('apps.safari.privacyReport') }}</b>
-                  {{ i18n.t('apps.safari.trackersPrevented', { count: trackers() }) }}
-                </div>
-              </div>
             </div>
           }
           @case ('local') {

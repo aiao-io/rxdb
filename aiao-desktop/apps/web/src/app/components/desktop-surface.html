@@ -5,6 +5,7 @@
   [appFileDrop]="desktopPath"
   (contextmenu)="surfaceMenu($event)"
   (pointerdown)="pressSurface($event)"
+  (keydown)="widgetEditKey($event)"
   (dragover)="overWidget($event)"
   (drop)="dropWidget($event)"
   aria-label="Desktop"

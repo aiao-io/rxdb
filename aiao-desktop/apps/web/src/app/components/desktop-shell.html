@@ -1,6 +1,8 @@
 <div id="stage" [class.fullscreen]="fullscreen()">
   <app-wallpaper></app-wallpaper>
-  <app-menubar [attr.inert]="behind() ? '' : null"></app-menubar>
+  @defer (on immediate) {
+    <app-menubar [attr.inert]="behind() ? '' : null" />
+  }
   <app-window-layer [attr.inert]="behind() ? '' : null"></app-window-layer>
   <app-dock [attr.inert]="behind() ? '' : null"></app-dock>
   <app-desktop-surface [attr.inert]="behind() ? '' : null"></app-desktop-surface>

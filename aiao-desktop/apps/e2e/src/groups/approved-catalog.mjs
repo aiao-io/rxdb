@@ -66,6 +66,8 @@ export const approvedCatalog = {
     const modal = () => store().locator('.confirmation');
     const showStore = async () => {
       await helpers.launch('App Store');
+      const approved = store().getByRole('button', { name: 'Approved Apps', exact: true });
+      if ((await approved.getAttribute('aria-current')) !== 'page') await approved.click();
       await expect(store().getByRole('button', { name: 'Refresh Catalog' })).toBeEnabled();
     };
     const closePrompt = target => target.locator('[data-catalog-close-confirm]');
@@ -94,6 +96,11 @@ export const approvedCatalog = {
     try {
       await session.openDesktop();
       await helpers.closeAll();
+      await helpers.launch('App Store');
+      await expect(store().getByRole('heading', { name: 'Discover', exact: true })).toBeVisible();
+      await store().getByRole('button', { name: 'Get Notes', exact: true }).click();
+      await expect(store().getByRole('button', { name: 'Notes added', exact: true })).toBeDisabled();
+      expect(await installed()).toEqual([]);
       await showStore();
       await expect(store().getByText('No approved apps available', { exact: true })).toBeVisible();
       expect(await store().getByRole('alert').count()).toBe(0);

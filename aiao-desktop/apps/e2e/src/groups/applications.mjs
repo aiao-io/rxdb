@@ -16,6 +16,7 @@ export const applications = {
   standins: ['aiao-code', 'game'],
   keys: [
     'applications.matchesLaunchpad',
+    'applications.blogUnlisted',
     'applications.hasSaltlineAndAiaoCodePackages',
     'applications.finderPackageOpensApp',
     'applications.spotlightOpensSameApp',
@@ -67,6 +68,16 @@ export const applications = {
     const expected = entries.filter(entry => !NOT_IN_APPLICATIONS.includes(entry.id)).map(entry => `${entry.name}.app`);
     result.matchesLaunchpad = JSON.stringify(sorted(packages)) === JSON.stringify(sorted(expected));
     result.hasSaltlineAndAiaoCodePackages = packages.includes('几猫3A大作.app') && packages.includes('Aiao Code.app');
+
+    await spotlight('Blog');
+    const search = page.locator('#spot');
+    await search.getByText('Search the web for “Blog”', { exact: true }).waitFor();
+    result.blogUnlisted =
+      !entries.some(entry => entry.id === 'blog') &&
+      !packages.includes('Blog.app') &&
+      (await search.getByRole('option', { name: /^Blog(?:\.app)?, Application(?:,|$)/ }).count()) === 0;
+    await page.keyboard.press('Escape');
+    await search.waitFor({ state: 'detached' });
 
     await finder.locator('[data-place="Macintosh HD"]').click();
     await finder.locator('[data-view="column"]').click();

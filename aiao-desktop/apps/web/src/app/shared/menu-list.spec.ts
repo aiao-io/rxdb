@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { isMenuKey } from '../services/focus-order';
-import { HoverOpen, nextIndex, submenuPlacement } from './menu-list';
+import { HoverOpen, nextIndex, submenuPlacement } from './menu-interaction';
 
 const key = (init: Partial<KeyboardEvent>) => init as KeyboardEvent;
 

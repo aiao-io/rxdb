@@ -67,7 +67,7 @@ export class CalendarWidget {
       } @else {
         <p>{{ i18n.t('apps.weather.noData') }}</p>
       }
-      <app-weather-status [showRefresh]="true" />
+      <app-weather-status />
     </div>
   `
 })

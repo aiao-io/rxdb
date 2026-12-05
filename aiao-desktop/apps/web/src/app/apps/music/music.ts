@@ -13,6 +13,7 @@ import { SystemState } from '../../services/system-state';
 import { Toast } from '../../services/toast';
 import { clamp, mmss } from '../../shared/format';
 import { Icon } from '../../shared/icon';
+import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { Slider } from '../../shared/slider';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { AlbumArt } from './album-art';
@@ -67,7 +68,7 @@ type MusicBody = 'search' | 'songs' | 'artists' | 'albums';
  */
 @Component({
   selector: 'app-music',
-  imports: [AlbumArt, Icon, Slider, TrafficLights],
+  imports: [AlbumArt, Icon, Slider, ResizableSidebar, TrafficLights],
   host: { style: 'display: contents' },
   templateUrl: './music.html'
 })

@@ -49,7 +49,9 @@ const ALERT_SOUND_LABELS: Readonly<Record<AlertSoundKey, string>> = {
       </div>
       <div class="st-item">
         <div class="lb">Mute</div>
-        <div class="rt"><div [(appSwitch)]="system.muted" data-k="mute"></div></div>
+        <div class="rt">
+          <button [(appSwitch)]="system.muted" aria-label="Mute" data-k="mute" type="button"></button>
+        </div>
       </div>
     </div>
     <div class="st-label">Sound Effects</div>
@@ -64,7 +66,14 @@ const ALERT_SOUND_LABELS: Readonly<Record<AlertSoundKey, string>> = {
       </div>
       <div class="st-item">
         <div class="lb">Play user-interface sound effects</div>
-        <div class="rt"><div [(appSwitch)]="settings.uiSounds" data-k="ui"></div></div>
+        <div class="rt">
+          <button
+            [(appSwitch)]="settings.uiSounds"
+            aria-label="Play user interface sound effects"
+            data-k="ui"
+            type="button"
+          ></button>
+        </div>
       </div>
     </div>
     <div class="st-label">Output device</div>

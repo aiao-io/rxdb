@@ -1,9 +1,22 @@
 import { Service, computed, signal } from '@angular/core';
 
 import type { DiskPath } from '../disk/disk-path';
+import type { TagColor } from '../disk/tags';
+import type { WindowBox } from './desktop-window';
 
 /** 面板的两种用途：打开选一个文件；保存选位置与文件名。 */
 export type FilePanelMode = 'open' | 'save';
+
+export interface SaveFormat {
+  readonly extension: string;
+  readonly label: string;
+}
+
+export interface SaveSheet {
+  readonly anchor: () => WindowBox;
+  readonly formats: readonly [SaveFormat, ...SaveFormat[]];
+  readonly defaultExtension: string;
+}
 
 /** 打开或保存面板的一次请求（ADESK-US-206 阶段 D）：谁在请求、要什么、有哪些限制。 */
 export interface FilePanelRequest {
@@ -19,6 +32,8 @@ export interface FilePanelRequest {
   readonly suggestedName: string;
   /** 文件名的字符数上限。 */
   readonly nameLength: number;
+  readonly initialDir?: DiskPath;
+  readonly saveSheet?: SaveSheet;
   /**
    * 面板关闭之后把焦点还给发起它的窗口（远程应用要交回它的文档）；没有它的窗口（内置应用）由面板记住打开前的焦点元素、关闭后还回去。
    */
@@ -28,7 +43,13 @@ export interface FilePanelRequest {
 /** 用户在面板里选定的结果。取消不是结果，面板用 `null` 表示取消。 */
 export type FilePanelResult =
   | { readonly kind: 'open'; readonly path: DiskPath }
-  | { readonly kind: 'save'; readonly dir: DiskPath; readonly name: string; readonly replace: boolean };
+  | {
+      readonly kind: 'save';
+      readonly dir: DiskPath;
+      readonly name: string;
+      readonly replace: boolean;
+      readonly tags?: readonly TagColor[];
+    };
 
 /** 发起请求的一方拿到的凭据：等结果，或在窗口关闭、实例销毁时把面板收回。 */
 export interface FilePanelTicket {

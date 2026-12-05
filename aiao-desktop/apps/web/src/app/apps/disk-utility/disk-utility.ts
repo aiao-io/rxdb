@@ -7,6 +7,7 @@ import { DesktopWindow } from '../../services/desktop-window';
 import { PopoverService } from '../../services/popover';
 import { Toast } from '../../services/toast';
 import { Icon } from '../../shared/icon';
+import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { BackupPanel } from './backup-panel';
 import { ErasePanel, FirstAidPanel } from './disk-panels';
@@ -18,7 +19,7 @@ const bytes = (value: number | null, notReported: string): string =>
 
 @Component({
   selector: 'app-disk-utility',
-  imports: [Icon, TrafficLights, BackupPanel],
+  imports: [Icon, ResizableSidebar, TrafficLights, BackupPanel],
   host: { style: 'display: contents' },
   templateUrl: './disk-utility.html'
 })

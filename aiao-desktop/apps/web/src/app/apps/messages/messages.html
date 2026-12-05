@@ -1,192 +1,219 @@
-<div class="wb">
-  <div class="msg">
-    <div class="msg-list scroll" data-drag style="padding-top: 0">
-      <div style="display: flex; align-items: center; height: 38px; padding: 0 4px 0 2px">
-        <app-traffic-lights />
-        <div style="flex: 1"></div>
-        <button
-          class="tbtn"
-          [attr.aria-label]="i18n.t('apps.messages.newConversation')"
-          [disabled]="creating() || win.closePending()"
-          [title]="i18n.t('apps.messages.newConversation')"
-          (click)="create()"
-          data-cnew
-          data-nodrag
-          tabindex="0"
-        >
-          <svg appIcon="g-compose"></svg>
-        </button>
+<div class="wb msg" #layout [class.compact]="sidebarCompact()" [style.--msg-sidebar-width.px]="sidebarWidth()">
+  <div class="msg-list" [id]="sidebarId">
+    <div class="msg-sidebar-header" data-drag>
+      <app-traffic-lights />
+      <button
+        class="tbtn"
+        [attr.aria-label]="i18n.t('apps.messages.newConversation')"
+        [disabled]="creating() || win.closePending()"
+        [title]="i18n.t('apps.messages.newConversation')"
+        (click)="create()"
+        data-cnew
+        data-nodrag
+        tabindex="0"
+        type="button"
+      >
+        <svg appIcon="g-compose"></svg>
+      </button>
+      <div class="sfield msg-search" [hidden]="sidebarCompact()" data-nodrag>
+        <svg appIcon="g-search"></svg>
+        <input
+          #search
+          [attr.aria-label]="i18n.t('apps.messages.searchConversations')"
+          [disabled]="win.closePending()"
+          [placeholder]="i18n.t('shell.menu.search')"
+          [value]="query()"
+          (input)="query.set(search.value)"
+          data-csearch
+        />
       </div>
-      <div style="padding: 0 2px 8px">
-        <div class="sfield" data-nodrag>
-          <span><svg appIcon="g-search"></svg></span>
-          <input
-            #search
-            [attr.aria-label]="i18n.t('apps.messages.searchConversations')"
-            [disabled]="win.closePending()"
-            [placeholder]="i18n.t('shell.menu.search')"
-            [value]="query()"
-            (input)="query.set(search.value)"
-            data-csearch
-          />
-        </div>
-      </div>
-      <div data-clist>
-        @for (row of rows(); track row.chat.id) {
-          <button
-            class="msg-c"
-            [attr.aria-pressed]="row.chat.id === chat()?.id"
-            [attr.data-ci]="row.index"
-            [attr.data-cid]="row.chat.id"
-            [class.on]="row.chat.id === chat()?.id"
-            [disabled]="win.closePending()"
-            (click)="select(row.chat.id)"
-            (contextmenu)="menu($event, row.chat.id)"
-            (keydown)="rowKey($event, row.chat.id)"
-            style="width: 100%; text-align: left; border: 0"
-            tabindex="0"
-            type="button"
-          >
-            <span class="av" [style.background]="row.chat.color" aria-hidden="true">{{ row.chat.name[0] }}</span>
-            <span class="bd">
-              <b>
-                @if (unreadIds().has(row.chat.id)) {
-                  <span aria-hidden="true" style="color: var(--blue)">●</span>
-                }
-                {{ row.chat.name }}
-              </b>
-              <p>
-                {{ row.draft.trim() ? i18n.t('apps.messages.draftPrefix', { text: row.draft }) : row.last }}
-              </p>
-            </span>
-            <span class="tm">{{ row.chat.time }}</span>
-          </button>
-        } @empty {
-          @if (query()) {
-            <div style="padding: 22px 10px; text-align: center; font-size: 12px; color: var(--txt-3)">
-              {{ i18n.t('apps.messages.noResults') }}
-            </div>
-          }
-        }
-      </div>
+      <button
+        class="tbtn msg-search-button"
+        [attr.aria-label]="i18n.t('apps.messages.searchConversations')"
+        [class.on]="query()"
+        [disabled]="win.closePending()"
+        [hidden]="!sidebarCompact()"
+        [title]="i18n.t('apps.messages.searchConversations')"
+        (click)="focusSearch()"
+        data-nodrag
+        tabindex="0"
+        type="button"
+      >
+        <svg appIcon="g-search"></svg>
+      </button>
     </div>
-    <div class="msg-th">
-      <div class="msg-hd" data-drag>
+    <div class="msg-conversations sidebar-scroll scroll" data-clist>
+      @for (row of rows(); track row.chat.id) {
         <button
-          class="who"
-          #who
-          [title]="i18n.t('apps.messages.conversationDetails')"
-          (click)="details(who)"
-          data-cdetails
-          style="border: 0; background: transparent; text-align: left"
+          class="msg-c"
+          [attr.aria-label]="sidebarCompact() ? row.chat.name : null"
+          [attr.aria-pressed]="row.chat.id === chat()?.id"
+          [attr.data-ci]="row.index"
+          [attr.data-cid]="row.chat.id"
+          [attr.title]="sidebarCompact() ? row.chat.name : null"
+          [class.on]="row.chat.id === chat()?.id"
+          [class.unread]="unreadIds().has(row.chat.id)"
+          [disabled]="win.closePending()"
+          (click)="select(row.chat.id)"
+          (contextmenu)="menu($event, row.chat.id)"
+          (keydown)="rowKey($event, row.chat.id)"
           tabindex="0"
           type="button"
         >
-          <span class="av sm" [style.background]="chat()?.color" aria-hidden="true" data-cav>{{ initial() }}</span>
-          <span data-cname>{{ chat()?.name }}</span>
-          <svg appIcon="g-chev-r"></svg>
+          <span class="msg-avatar" [style.--avatar-tint]="row.chat.color" aria-hidden="true">
+            {{ row.chat.name[0] }}
+          </span>
+          <span class="msg-row">
+            <b class="msg-name">{{ row.chat.name }}</b>
+            <span class="msg-time">{{ row.chat.time }}</span>
+            <span class="msg-preview">
+              {{ row.draft.trim() ? i18n.t('apps.messages.draftPrefix', { text: row.draft }) : row.last }}
+            </span>
+          </span>
         </button>
-        <div style="flex: 1"></div>
-        <button
-          class="tbtn"
-          [attr.aria-label]="i18n.t('apps.messages.callsUnavailable')"
-          [title]="i18n.t('apps.messages.noCallingService')"
-          data-cft
-          data-nodrag
-          disabled
-        >
-          <svg appIcon="g-facetime"></svg>
-        </button>
-        <button
-          class="tbtn"
-          #info
-          [attr.aria-label]="i18n.t('apps.messages.localConversationDetails')"
-          [title]="i18n.t('apps.messages.details')"
-          (click)="details(info)"
-          data-cinfo
-          data-nodrag
-          tabindex="0"
-        >
-          <svg appIcon="g-info"></svg>
-        </button>
-      </div>
-      <div style="padding: 8px 14px; font-size: 12px; background: var(--win); color: var(--txt)">
-        {{ i18n.t('apps.messages.localBanner') }}
-      </div>
-      <div class="msg-body scroll" #body data-cbody>
-        <div class="msg-day">{{ i18n.t('apps.messages.localConversation') }}</div>
-        @for (bubble of thread(); track $index) {
-          <div class="bub" [class.me]="bubble.me" [class.tail]="bubble.tail">{{ bubble.text }}</div>
+      } @empty {
+        @if (query()) {
+          <p class="msg-note msg-scope">{{ i18n.t('apps.messages.noResults') }}</p>
         }
+      }
+    </div>
+  </div>
+  <div
+    class="msg-divider"
+    [attr.aria-controls]="sidebarId"
+    [attr.aria-label]="i18n.t('apps.messages.conversationSidebar')"
+    [attr.aria-valuemax]="sidebarMaxWidth()"
+    [attr.aria-valuemin]="sidebarMinWidth"
+    [attr.aria-valuenow]="sidebarWidth()"
+    [attr.aria-valuetext]="
+      sidebarCompact() ?
+        i18n.t('apps.messages.collapsedSidebar')
+      : i18n.t('apps.messages.sidebarWidthPixels', { width: sidebarWidth() })
+    "
+    (keydown)="resizeSidebarWithKeys($event)"
+    (pointerdown)="startSidebarDrag($event)"
+    aria-orientation="vertical"
+    data-nodrag
+    role="separator"
+    tabindex="0"
+  ></div>
+  <div class="msg-th">
+    <div class="msg-hd" data-drag>
+      <button
+        class="tbtn msg-recipient"
+        #who
+        [title]="i18n.t('apps.messages.conversationDetails')"
+        (click)="details(who)"
+        data-cdetails
+        tabindex="0"
+        type="button"
+      >
+        <span>{{ i18n.t('apps.messages.to') }}</span>
+        <b class="msg-name" data-cname>{{ chat()?.name }}</b>
+        <svg appIcon="g-chev-r"></svg>
+      </button>
+      <button
+        class="tbtn"
+        [attr.aria-label]="i18n.t('apps.messages.callsUnavailable')"
+        [title]="i18n.t('apps.messages.noCallingService')"
+        data-cft
+        data-nodrag
+        disabled
+        type="button"
+      >
+        <svg appIcon="g-facetime"></svg>
+      </button>
+      <button
+        class="tbtn"
+        #info
+        [attr.aria-label]="i18n.t('apps.messages.localConversationDetails')"
+        [title]="i18n.t('apps.messages.details')"
+        (click)="details(info)"
+        data-cinfo
+        data-nodrag
+        tabindex="0"
+        type="button"
+      >
+        <svg appIcon="g-info"></svg>
+      </button>
+    </div>
+    <div class="msg-note msg-scope">{{ i18n.t('apps.messages.localBanner') }}</div>
+    <div class="msg-body scroll" #body data-cbody>
+      @for (bubble of thread(); track $index) {
+        <div class="bub" [class.me]="bubble.me" [class.tail]="bubble.tail">{{ bubble.text }}</div>
+      }
+    </div>
+    <div class="msg-note msg-notices">
+      <div aria-live="polite" role="status">
+        {{
+          currentDraft()?.saving ? i18n.t('apps.messages.savingLocally')
+          : currentDraft()?.text?.trim() ? i18n.t('apps.messages.unsavedDraft')
+          : i18n.t('apps.messages.savedLocally')
+        }}
       </div>
-      <div style="padding: 6px 14px; background: var(--win); color: var(--txt)">
-        <div aria-live="polite" role="status" style="font-size: 12px">
-          {{
-            currentDraft()?.saving ? i18n.t('apps.messages.savingLocally')
-            : currentDraft()?.text?.trim() ? i18n.t('apps.messages.unsavedDraft')
-            : i18n.t('apps.messages.savedLocally')
-          }}
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      }
+      @if (currentDraft()?.error; as problem) {
+        <p role="alert">{{ problem }}</p>
+      }
+      @if (currentDraft()?.text?.trim()) {
+        <div class="msg-draft-actions">
+          <button
+            class="btn"
+            [disabled]="currentDraft()?.saving || win.closePending()"
+            (click)="saveLocal()"
+            tabindex="0"
+            type="button"
+          >
+            {{ currentDraft()?.error ? i18n.t('apps.messages.retryLocalSave') : i18n.t('apps.messages.saveLocally') }}
+          </button>
+          <button
+            class="btn"
+            [disabled]="currentDraft()?.saving || win.closePending()"
+            (click)="discard()"
+            tabindex="0"
+            type="button"
+          >
+            {{ i18n.t('apps.messages.discardDraft') }}
+          </button>
         </div>
-        @if (error()) {
-          <p role="alert" style="margin: 6px 0">{{ error() }}</p>
-        }
-        @if (currentDraft()?.error; as problem) {
-          <p role="alert" style="margin: 6px 0">{{ problem }}</p>
-        }
-        @if (currentDraft()?.text?.trim()) {
-          <div style="display: flex; gap: 6px; margin-top: 6px">
-            <button
-              class="btn"
-              [disabled]="currentDraft()?.saving || win.closePending()"
-              (click)="saveLocal()"
-              tabindex="0"
-            >
-              {{ currentDraft()?.error ? i18n.t('apps.messages.retryLocalSave') : i18n.t('apps.messages.saveLocally') }}
-            </button>
-            <button
-              class="btn"
-              [disabled]="currentDraft()?.saving || win.closePending()"
-              (click)="discard()"
-              tabindex="0"
-            >
-              {{ i18n.t('apps.messages.discardDraft') }}
-            </button>
-          </div>
-        }
-      </div>
-      <div class="msg-comp">
+      }
+    </div>
+    <div class="msg-comp">
+      <button
+        class="tbtn msg-add"
+        #attachButton
+        [attr.aria-label]="i18n.t('apps.messages.localConversationActions')"
+        [disabled]="currentDraft()?.saving || win.closePending()"
+        [title]="i18n.t('apps.messages.apps')"
+        (click)="attach(attachButton)"
+        data-cattach
+        tabindex="0"
+        type="button"
+      >
+        <svg appIcon="g-plus"></svg>
+      </button>
+      <div class="msg-field">
+        <input
+          #field
+          [attr.aria-label]="i18n.t('apps.messages.localMessageDraft')"
+          [attr.data-message-draft-id]="currentDraft()?.id ?? null"
+          [disabled]="currentDraft()?.saving || win.closePending() || !chat()"
+          [placeholder]="i18n.t('apps.messages.writeLocalMessage')"
+          [value]="currentDraft()?.text ?? ''"
+          (input)="edit(field.value)"
+          (keydown.enter)="enter($event)"
+          data-cinput
+        />
         <button
-          class="tbtn"
-          #attachButton
-          [attr.aria-label]="i18n.t('apps.messages.localConversationActions')"
-          [disabled]="currentDraft()?.saving || win.closePending()"
-          [title]="i18n.t('apps.messages.apps')"
-          (click)="attach(attachButton)"
-          data-cattach
-          tabindex="0"
-        >
-          <svg appIcon="g-plus"></svg>
-        </button>
-        <div class="fld">
-          <input
-            #field
-            [attr.aria-label]="i18n.t('apps.messages.localMessageDraft')"
-            [attr.data-message-draft-id]="currentDraft()?.id ?? null"
-            [disabled]="currentDraft()?.saving || win.closePending() || !chat()"
-            [placeholder]="i18n.t('apps.messages.writeLocalMessage')"
-            [value]="currentDraft()?.text ?? ''"
-            (input)="edit(field.value)"
-            (keydown.enter)="enter($event)"
-            data-cinput
-          />
-        </div>
-        <button
-          class="tbtn"
+          class="tbtn msg-save"
           [attr.aria-label]="i18n.t('apps.messages.saveMessageLocally')"
           [disabled]="currentDraft()?.saving || win.closePending() || !currentDraft()?.text?.trim()"
           (click)="saveLocal()"
           data-send
           tabindex="0"
+          type="button"
         >
           <svg appIcon="g-chev-u"></svg>
         </button>

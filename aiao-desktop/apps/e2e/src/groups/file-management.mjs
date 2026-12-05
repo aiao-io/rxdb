@@ -531,7 +531,7 @@ export const fileManagement = {
     await expect(helpers.win('textedit').locator('[data-te-doc]')).toHaveText(text);
     result.openWithOpensSelectedFile = true;
     await helpers.win('textedit').locator('[data-te-doc]').fill('edited original');
-    await helpers.win('textedit').getByRole('button', { name: 'Save', exact: true }).click();
+    await helpers.win('textedit').locator('[data-te-doc]').press('ControlOrMeta+s');
     await expect(helpers.win('textedit').getByRole('status')).toContainText('Saved');
     await helpers.win('textedit').locator('.tl .c').click();
     result.duplicateIsIndependent = (await diskText(session, 'renamed copy.txt')) === text;
@@ -636,7 +636,8 @@ export const fileManagement = {
     /* AC5：聚焦搜索与终端 `open` 与双击走同一套分派，同样按默认关联打开（此时 html 的默认是 TextEdit）。 */
     await helpers.spotlight('index.html');
     const spotlightHit = page
-      .locator('#spot-results [role="option"]')
+      .locator('#spot')
+      .getByRole('option')
       .filter({ has: page.locator('.nm', { hasText: /^index\.html$/ }) })
       .first();
     await expect(spotlightHit).toBeVisible();
@@ -733,7 +734,7 @@ export const fileManagement = {
     await openItem('real.pdf');
     await expect(helpers.win('preview').locator('[data-pv-canvas]')).toBeVisible();
     await expect(helpers.win('preview').locator('[data-pv-failed]')).toHaveCount(0);
-    await expect(helpers.win('preview').locator('[data-pv-nav]')).toHaveText('1 of 1');
+    await expect(helpers.win('preview').locator('[data-pv-nav]')).toHaveText('Page 1 of 1');
     result.previewRendersPdf =
       guidelinesWidth > 0 &&
       (await helpers
@@ -1109,7 +1110,10 @@ export const fileManagement = {
     await emptyTrash.click();
     const emptyDialog = page.getByRole('alertdialog');
     await expect(emptyDialog).toBeVisible();
-    await emptyDialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+    const cancelEmpty = emptyDialog.getByRole('button', { name: 'Cancel', exact: true });
+    await expect(cancelEmpty).toBeFocused();
+    await cancelEmpty.press('Escape');
+    await expect(emptyTrash).toBeFocused();
     await expect(emptyDialog).toHaveCount(0);
     const remainsAfterCancel = await item('shortcut-trash.txt').count();
     await emptyTrash.click();

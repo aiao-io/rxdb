@@ -1,0 +1,54 @@
+<ng-container uiDialog [open]="open()" (openChange)="openChange.emit($event)">
+  <div class="settings-backdrop" *uiDialogBackdrop></div>
+  <div class="settings-window" *uiDialogContent="{ initialFocus: 'content', finalFocus: trigger() }">
+    <header class="settings-title">
+      <h2 uiDialogTitle>{{ i18n.t('localChat.settings') }}</h2>
+      <p>{{ modelName() }}</p>
+    </header>
+    <div class="settings-fields">
+      @for (field of fields; track field.key) {
+        <div
+          class="sampling"
+          [min]="field.min"
+          [max]="field.max"
+          [step]="field.step"
+          [value]="options()[field.key]"
+          (valueChange)="sampling(field.key, $event)"
+          uiSlider
+        >
+          <div class="sampling-label">
+            <span>{{ i18n.t(field.label) }}</span>
+            <span aria-hidden="true">{{ options()[field.key] }}</span>
+          </div>
+          <div class="sampling-control" uiSliderControl>
+            <div class="sampling-track" uiSliderTrack><div class="sampling-indicator" uiSliderIndicator></div></div>
+            <div class="sampling-thumb" [aria-label]="i18n.t(field.label)" uiSliderThumb></div>
+          </div>
+        </div>
+      }
+      <div class="thinking-setting">
+        <div>
+          <span>{{ i18n.t('localChat.thinking') }}</span>
+          @if (!supportsThinking()) {
+            <p>{{ i18n.t('localChat.thinkingModel') }}</p>
+          }
+        </div>
+        <button
+          class="thinking-switch"
+          type="button"
+          tabindex="0"
+          [attr.aria-label]="i18n.t('localChat.thinking')"
+          [checked]="supportsThinking() && options().thinking"
+          [disabled]="!supportsThinking()"
+          (checkedChange)="thinking($event)"
+          uiSwitch
+        >
+          <span class="thinking-thumb" uiSwitchThumb></span>
+        </button>
+      </div>
+    </div>
+    <footer class="settings-footer">
+      <button type="button" tabindex="0" uiButton uiDialogClose>{{ i18n.t('localChat.done') }}</button>
+    </footer>
+  </div>
+</ng-container>

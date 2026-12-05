@@ -1,5 +1,25 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-05 US-140 博客离线选刊
+
+下线前，在独立检出的正式构建上运行 `pnpm nx run aiao-desktop-e2e:e2e --group=blog --retries=0`，Chromium 拦截外网后仍能解码六张图片，来源筛选、搜索、原文链接和窄窗口操作通过。单独运行博客的无障碍检查，浅色与深色均完成键盘路径，axe 在博客窗口内均为零违规。版面尺寸取自本机 macOS Sequoia 15.7.9 的 AppKit 控件。安装版和 VoiceOver 未验收。[用户故事](stories/desktop/ADESK-US-140-blog-reader.md)
+
+下线后，正式构建的 Chromium `applications` 检查组通过，确认启动台、聚焦搜索和 Finder 的 Applications 都已移除「博客」。[检查项](../apps/e2e/src/groups/applications.mjs)
+
+## 2026-12-05 US-133 本地模型聊天
+
+正式构建、lint、类型检查与需求门禁通过，web 单测 2967 项通过。Chromium 的 `local-chat` 和 `external-content` 检查组通过，覆盖首次加载、模型切换、多轮输入、流式回复、停止、重试及清空记录。单独运行 `a11y` 组中的本地聊天检查，通过键盘加载、发送和停止，axe 未报告问题。
+
+使用以 `983bf3a26` 为基线加入本地聊天改动的正式构建，本机 Chrome 158.0.8127.109 通过 AMD Radeon RX Vega 56 的 WebGPU `shader-f16` 依次下载并运行 SmolLM2 135M、SmolLM2 360M 和 LFM2.5 350M，每款均生成了回复片段。保持桌面打开，拦截所有外部请求，切回 SmolLM2 135M 后从缓存重新加载并生成回复。[用户故事](stories/desktop/ADESK-US-133-local-chat.md) · [冒烟检查](../apps/e2e/src/groups/local-chat.mjs)
+
+以首次下载量排列模型时，核对了 WebLLM `0.2.89` 预置文本模型的 141 个去重权重仓库。LFM2.5 350M 成为默认项，界面显示模型文件的估算下载量。11 项会话与 Worker 单测通过，在基线 `c6416b8a5` 加入本次改动的独立检出中，web 和 e2e lint、正式构建及 `local-chat` 冒烟通过。
+
+首条消息加载、对话侧栏及 ui-sdk 独立配置窗口通过正式构建上的 `local-chat` 冒烟。检查了默认 SmolLM2 135M、下载失败后重试原消息、切换后保留对话及参数进入生成请求。键盘与 axe 定向检查和 16 项本地聊天单测通过。再次用本机 Chrome 和 AMD Radeon RX Vega 56 运行 Qwen3 0.6B，分别确认开启思考时显示独立思考内容和关闭思考时直接回复。
+
+## 2026-12-05 语音备忘录外观与 macOS 录音
+
+在 macOS 15.7.9 的系统 WKWebView 中，`tauri://localhost` 补上包内麦克风用途声明后可访问录音接口。候选包已核对用途声明，系统 WebView 用合成音源完成编码和回放。Chromium 与 WebKit 冒烟通过实时波形、草稿试听、隐藏时停止、写入失败重试与重开后播放。本机当前无音频输入设备，实际收音待接入麦克风后验收。[录音检查组](../apps/e2e/src/groups/voice-recording.mjs) · [打包配置检查](../apps/tauri/package.spec.mjs)
+
 ## 2026-12-03 US-010 安装版首次启动中断重试
 
 在 `b4e24314a` 和工作区改动生成的 macOS arm64 隔离安装包内，首次启动生成文件体后向候选进程发送 `SIGKILL`。中断时已有 26 条文件行，磁盘初始化标记为零。重开后 Finder 显示初始目录，持久化 184 条文件行且无同级重名，完成标记一行。重试前后 SQLite 副本均通过 `PRAGMA quick_check`。[候选命令、步骤与结果](evidence/2026-12-03/native-first-start-interrupted.json)

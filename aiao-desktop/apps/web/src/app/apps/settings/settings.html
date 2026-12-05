@@ -1,6 +1,6 @@
 <div class="wb">
   <div class="st">
-    <div class="st-side" data-drag>
+    <app-resizable-sidebar class="st-side" [contentMinWidth]="400" [sidebarMinWidth]="168" data-drag>
       <div style="display: flex; align-items: center; height: 38px; padding: 0 12px"><app-traffic-lights /></div>
       <div class="top">
         <div class="sfield" data-nodrag>
@@ -15,7 +15,7 @@
           />
         </div>
       </div>
-      <div class="st-scroll">
+      <div class="st-scroll sidebar-scroll scroll" data-nodrag>
         <div
           class="st-row"
           [attr.aria-label]="i18n.t('settings.section.account')"
@@ -63,7 +63,7 @@
           </div>
         }
       </div>
-    </div>
+    </app-resizable-sidebar>
     <div class="st-main scroll">
       <div class="st-head" data-drag>
         <h2 data-sttitle>{{ i18n.t(section().name) }}</h2>

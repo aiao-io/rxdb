@@ -34,6 +34,23 @@ function media() {
   return { track, stream, getUserMedia, Recorder };
 }
 
+function audioAnalysis() {
+  const close = vi.fn().mockResolvedValue(undefined);
+  const resume = vi.fn().mockResolvedValue(undefined);
+  const connect = vi.fn();
+  const analyse = vi.fn((samples: Float32Array) => samples.fill(0.25));
+  vi.stubGlobal(
+    'AudioContext',
+    class {
+      close = close;
+      resume = resume;
+      createMediaStreamSource = vi.fn(() => ({ connect }));
+      createAnalyser = vi.fn(() => ({ getFloatTimeDomainData: analyse }));
+    }
+  );
+  return { close, resume, connect, analyse };
+}
+
 describe('本地录音资源生命周期', () => {
   it('缺少录音器时先说明不可用，不请求麦克风', async () => {
     const { getUserMedia } = media();
@@ -45,6 +62,7 @@ describe('本地录音资源生命周期', () => {
   });
   it('授权请求取消后，即使迟到的流成功也立即释放，不覆盖新状态', async () => {
     const { getUserMedia, stream, track } = media();
+    const { close, connect } = audioAnalysis();
     const pending = Promise.withResolvers<typeof stream>();
     getUserMedia.mockReturnValueOnce(pending.promise);
     const capture = new VoiceCapture();
@@ -53,6 +71,42 @@ describe('本地录音资源生命周期', () => {
     pending.resolve(stream);
     await run;
     expect(track.stop).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalledOnce();
+    expect(connect).not.toHaveBeenCalled();
+    expect(capture.stage()).toBe('idle');
+  });
+  it('从音轨取样绘制实时波形，草稿保留波形，丢弃后清空', async () => {
+    vi.useFakeTimers();
+    const { Recorder, track, getUserMedia } = media();
+    const { close, resume, analyse } = audioAnalysis();
+    const capture = new VoiceCapture();
+    await capture.start();
+    expect(resume.mock.invocationCallOrder[0]).toBeLessThan(getUserMedia.mock.invocationCallOrder[0]);
+    vi.advanceTimersByTime(1100);
+    expect(capture.levels().at(-1)).toBeGreaterThan(0);
+    expect(capture.seconds()).toBe(1);
+    Recorder.latest.chunk('audio');
+    capture.stop();
+    await Promise.resolve();
+    const levels = capture.levels();
+    const ticks = analyse.mock.calls.length;
+    vi.advanceTimersByTime(3000);
+    expect(analyse).toHaveBeenCalledTimes(ticks);
+    expect(capture.levels()).toBe(levels);
+    expect(close).toHaveBeenCalledOnce();
+    expect(track.stop).toHaveBeenCalledOnce();
+    capture.discard();
+    expect(capture.levels().every(level => level === 0)).toBe(true);
+  });
+  it.each([
+    ['NotFoundError', 'noInput'],
+    ['NotReadableError', 'deviceBusy']
+  ])('将 %s 显示为可处理的设备错误', async (name, reason) => {
+    const { getUserMedia } = media();
+    getUserMedia.mockRejectedValueOnce(new DOMException('', name));
+    const capture = new VoiceCapture();
+    await capture.start();
+    expect(capture.error()).toBe(reason);
     expect(capture.stage()).toBe('idle');
   });
   it('停止后拼接全部分片，释放设备；保留草稿直到显式丢弃', async () => {

@@ -20,7 +20,7 @@ export class SafariBookmark extends EntityBase {
   declare name: string;
   /** 没有站点图标时用的色块，CSS 颜色值。 */
   declare color: string;
-  /** 地址，不带协议，例如 `news.ycombinator.com`。 */
+  /** 收藏地址，例如 `https://www.doubao.com/chat/`。 */
   declare url: string;
   /** 在收藏夹里的次序，从 0 起。 */
   declare position: number;

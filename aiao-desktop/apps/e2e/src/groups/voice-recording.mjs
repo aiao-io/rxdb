@@ -17,17 +17,18 @@ export const voiceRecording = {
     await page.addInitScript(() => {
       const harness = { calls: 0, mode: 'deny', tracks: [] };
       window.__memoMic = harness;
-      navigator.mediaDevices.getUserMedia = async options => {
+      MediaDevices.prototype.getUserMedia = async options => {
         harness.calls++;
         if (options.video || !options.audio) throw new Error('Unexpected media request');
         if (harness.mode === 'deny') throw new DOMException('Denied by test', 'NotAllowedError');
-        if (harness.mode === 'hold') await new Promise(r => (harness.release = r));
         const ctx = new AudioContext();
         const osc = ctx.createOscillator();
         const dest = ctx.createMediaStreamDestination();
         osc.connect(dest);
         osc.start();
-        await ctx.resume();
+        const running = ctx.resume();
+        if (harness.mode === 'hold') await new Promise(r => (harness.release = r));
+        await running;
         harness.tracks.push(...dest.stream.getTracks());
         return dest.stream;
       };
@@ -37,6 +38,7 @@ export const voiceRecording = {
     const win = helpers.win('voice');
     const btn = name => win.getByRole('button', { name, exact: true });
     const sql = statement => surgery(session, db => db.shell.execute(statement));
+    await expect(win.getByRole('heading', { name: 'All Recordings' })).toBeVisible();
     await expect(btn('Record')).toBeVisible();
     expect(await page.evaluate(() => window.__memoMic.calls)).toBe(0);
     await btn('Record').click();
@@ -50,6 +52,9 @@ export const voiceRecording = {
     await btn('Record').click();
     await expect(btn('Stop recording')).toBeVisible();
     await expect.poll(() => win.locator('[data-record-elapsed]').textContent()).not.toBe('0:00');
+    await expect
+      .poll(() => win.locator('.waveform.live span').evaluateAll(bars => bars.some(bar => parseFloat(bar.style.height) > 0)))
+      .toBe(true);
     await win.locator('.tl .m').click();
     await expect.poll(() => page.evaluate(() => window.__memoMic.tracks.at(-1)?.readyState)).toBe('ended');
     await page.locator('#dock .di[data-app="voice"]').click();
@@ -69,6 +74,9 @@ export const voiceRecording = {
     await expect.poll(() => win.locator('[data-record-elapsed]').textContent()).not.toBe('0:00');
     await btn('Stop recording').click();
     await title.fill('B04 tone');
+    const preview = win.locator('audio[aria-label="Preview recording"]');
+    await expect(preview).toBeVisible();
+    await expect.poll(() => preview.evaluate(el => el.readyState)).toBeGreaterThan(1);
     await expect
       .poll(() => page.evaluate(() => window.__memoMic.tracks.every(track => track.readyState === 'ended')))
       .toBe(true);

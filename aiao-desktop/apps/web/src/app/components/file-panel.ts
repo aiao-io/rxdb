@@ -15,9 +15,11 @@ import {
   viewChild
 } from '@angular/core';
 
-import type { DiskPath } from '../disk/disk-path';
+import { FINDER_TAG_LABEL_KEYS } from '../apps/finder/finder-menus';
+import { DESKTOP, HOME, displayDiskPath, type DiskPath } from '../disk/disk-path';
+import { TAG_COLORS, type TagColor } from '../disk/tags';
 import { ActiveFilePanel, FilePanels } from '../services/file-panels';
-import { FileSystem, isLocked } from '../services/file-system';
+import { FileSystem, describeDiskError, isLocked } from '../services/file-system';
 import { FocusTrap } from '../shared/focus-trap';
 import { Icon } from '../shared/icon';
 import {
@@ -36,7 +38,11 @@ import {
 let serial = 0;
 
 /** `browse`：选位置与文件名；`replace`：目标已存在，等用户确认覆盖。 */
-type Phase = 'browse' | 'replace';
+type Phase = 'browse' | 'replace' | 'new-folder';
+
+const FAVORITES = [DESKTOP, [...HOME, 'Documents'], [...HOME, 'Downloads'], HOME, []];
+const folderKey = (path: DiskPath): string => path.join('/');
+const folderName = (path: DiskPath): string => displayDiskPath(path).at(-1) ?? pathLabel([]);
 
 /**
  * 桌面自己的打开 / 保存面板（ADESK-US-206 阶段 D，`filesystem` 能力）：模态，盖在窗口层上，读的是虚拟磁盘。
@@ -56,7 +62,7 @@ type Phase = 'browse' | 'replace';
   selector: 'app-file-panel',
   imports: [Icon, FocusTrap],
   templateUrl: './file-panel.html',
-  styleUrl: './file-panel.scss',
+  styleUrls: ['./file-panel.scss', './save-sheet.scss', './save-sheet-controls.scss'],
   encapsulation: ViewEncapsulation.None,
   host: { style: 'display: contents', '(keydown)': 'keydown($event)' }
 })
@@ -65,9 +71,13 @@ export class FilePanel {
   private readonly injector = inject(Injector);
   private readonly disk = inject(FileSystem);
   private readonly panels = inject(FilePanels);
-  private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
+  private readonly list = viewChild<ElementRef<HTMLElement>>('list');
   private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
   private readonly cancelButton = viewChild<ElementRef<HTMLButtonElement>>('cancelButton');
+  private readonly auxiliaryCancel = viewChild<ElementRef<HTMLButtonElement>>('auxiliaryCancel');
+  private readonly newFolderField = viewChild<ElementRef<HTMLInputElement>>('newFolderField');
+  private readonly history = signal<readonly DiskPath[]>([]);
+  private readonly historyIndex = signal(-1);
   /** 用户选的文件夹；还没选过就是起始文件夹。 */
   private readonly chosen = signal<DiskPath | null>(null);
 
@@ -75,6 +85,20 @@ export class FilePanel {
   protected readonly uid = `fp${++serial}`;
   protected readonly request = computed(() => this.panel().request);
   protected readonly isSave = computed(() => this.request().mode === 'save');
+  protected readonly sheet = computed(() => this.request().saveSheet);
+  protected readonly anchor = computed(() => this.sheet()?.anchor());
+  protected readonly expanded = signal(true);
+  protected readonly grid = signal(true);
+  protected readonly query = signal('');
+  protected readonly sort = signal<'name' | 'modified'>('name');
+  protected readonly tagOptions = TAG_COLORS;
+  protected readonly tagLabelKey = FINDER_TAG_LABEL_KEYS;
+  protected readonly tags = signal<readonly TagColor[]>([]);
+  protected readonly tagsOpen = signal(false);
+  protected readonly extension = linkedSignal(() => this.sheet()?.defaultExtension ?? '');
+  protected readonly newFolderName = signal('');
+  protected readonly newFolderError = signal<string | null>(null);
+  protected readonly creatingFolder = signal(false);
   protected readonly heading = computed(() =>
     this.isSave() ? this.i18n.t('shell.filePanel.save') : this.i18n.t('shell.dock.open')
   );
@@ -89,13 +113,32 @@ export class FilePanel {
   /** 面板此刻所在的文件夹；它被别处删除、改名时退到最近的还在的上级。 */
   protected readonly dir = computed(() => {
     const nodeAt = (path: DiskPath) => this.disk.nodeAt(path);
-    return nearestFolder(this.chosen() ?? startFolder(nodeAt), nodeAt);
+    return nearestFolder(this.chosen() ?? this.request().initialDir ?? startFolder(nodeAt), nodeAt);
   });
   protected readonly where = computed(() => pathLabel(this.dir()));
+  protected readonly currentFolder = computed(() => folderKey(this.dir()));
+  protected readonly favorites = computed(() => FAVORITES.filter(path => this.disk.nodeAt(path)?.kind === 'folder'));
+  protected readonly locations = computed(() => {
+    const dir = this.dir();
+    const folders = [...this.favorites(), ...dir.map((_, index) => dir.slice(0, index + 1))];
+    return Array.from(new Map(folders.map(path => [folderKey(path), path])).values());
+  });
+  protected readonly canGoBack = computed(() => this.historyIndex() > 0);
+  protected readonly canGoForward = computed(() => this.historyIndex() < this.history().length - 1);
+  protected readonly auxiliary = computed(() => this.sheet() && this.phase() !== 'browse');
+  protected readonly locked = computed(() => isLocked(this.dir()));
+  protected readonly folderKey = folderKey;
+  protected readonly folderName = folderName;
   protected readonly folder = computed(() => this.disk.nodeAt(this.dir()));
   protected readonly entries = computed(() => {
     const { mode, accept, maxBytes } = this.request();
-    return panelEntries(this.folder(), { mode, accept, maxBytes }, this.i18n.t);
+    const query = this.query().trim().toLocaleLowerCase();
+    const entries = panelEntries(this.folder(), { mode, accept, maxBytes }, this.i18n.t).filter(entry =>
+      entry.name.toLocaleLowerCase().includes(query)
+    );
+    return this.sort() === 'modified' ?
+        entries.sort((a, b) => (b.node.date?.getTime() ?? 0) - (a.node.date?.getTime() ?? 0))
+      : entries;
   });
   protected readonly activeName = signal<string | null>(null);
   protected readonly activeIndex = computed(() => this.entries().findIndex(entry => entry.name === this.activeName()));
@@ -103,9 +146,14 @@ export class FilePanel {
   protected readonly activeId = computed(() => (this.activeIndex() < 0 ? null : this.rowId(this.activeIndex())));
   protected readonly name = linkedSignal(() => this.request().suggestedName);
   protected readonly phase = signal<Phase>('browse');
-  protected readonly conflict = computed(() => saveConflict(this.folder(), this.name()));
+  protected readonly proposedName = computed(() => {
+    const name = this.name();
+    if (!this.sheet() || !name.trim() || name === '.' || name === '..' || name.lastIndexOf('.') > 0) return name;
+    return `${name}.${this.extension()}`;
+  });
+  protected readonly conflict = computed(() => saveConflict(this.folder(), this.proposedName()));
   /** 保存真正写到的名字：覆盖已有文件时是它现在的名字（用户输入的大小写可以不同）。 */
-  protected readonly target = computed(() => saveName(this.conflict(), this.name()));
+  protected readonly target = computed(() => saveName(this.conflict(), this.proposedName()));
   /** 保存时挡住「Save」的原因（给用户看的一句话）；可以保存为 `null`。 */
   protected readonly problem = computed(() => (this.isSave() ? this.saveProblem() : null));
   protected readonly canConfirm = computed(() => {
@@ -135,6 +183,13 @@ export class FilePanel {
     });
   }
 
+  protected locationIcon(path: DiskPath): string {
+    if (!path.length) return 'f-hd';
+    if (path === DESKTOP) return 'g-desktop';
+    if (path.at(-1) === 'Downloads') return 'g-download';
+    return 'g-folder-g';
+  }
+
   protected rowId(index: number): string {
     return `${this.uid}-row-${index}`;
   }
@@ -155,14 +210,90 @@ export class FilePanel {
   protected rename(value: string): void {
     this.name.set(value);
     this.phase.set('browse');
+    const sheet = this.sheet();
+    if (!sheet || value.lastIndexOf('.') < 1 || value.endsWith('.')) return;
+    const ext = value.slice(value.lastIndexOf('.') + 1).toLowerCase();
+    const matching = sheet.formats.find(
+      ({ extension }) => extension === ext || (extension === 'html' && ext === 'htm')
+    );
+    this.extension.set(matching?.extension ?? sheet.formats[0].extension);
+  }
+
+  protected changeFormat(extension: string): void {
+    const name = this.name();
+    const dot = name.lastIndexOf('.');
+    this.extension.set(extension);
+    if (dot > 0) this.name.set(`${name.slice(0, dot)}.${extension}`);
+  }
+
+  protected openLocation(key: string): void {
+    const path = this.locations().find(location => folderKey(location) === key);
+    if (path) this.navigate(path);
+  }
+
+  protected navigate(path: DiskPath, selected: string | null = null): void {
+    const current = this.dir();
+    if (folderKey(path) === folderKey(current)) return;
+    const index = this.historyIndex();
+    const history = index === -1 ? [current] : this.history().slice(0, index + 1);
+    this.history.set([...history, path]);
+    this.historyIndex.set(history.length);
+    this.setDirectory(path, selected);
+  }
+
+  protected travel(step: number): void {
+    const index = this.historyIndex() + step;
+    const path = this.history()[index];
+    if (!path) return;
+    this.historyIndex.set(index);
+    this.setDirectory(path);
+  }
+
+  protected closeTagsOnBlur(control: HTMLElement, event: FocusEvent): void {
+    if (event.relatedTarget instanceof Node && control.contains(event.relatedTarget)) return;
+    this.tagsOpen.set(false);
+  }
+
+  protected toggleTag(tag: TagColor): void {
+    this.tags.update(tags => (tags.includes(tag) ? tags.filter(value => value !== tag) : [...tags, tag]));
+  }
+
+  protected requestNewFolder(): void {
+    this.newFolderError.set(null);
+    this.newFolderName.set(this.i18n.t('apps.finder.untitledFolder'));
+    this.phase.set('new-folder');
+    afterNextRender(
+      () => {
+        const field = this.newFolderField()?.nativeElement;
+        field?.focus();
+        field?.select();
+      },
+      { injector: this.injector }
+    );
+  }
+
+  protected async createFolder(): Promise<void> {
+    const name = this.newFolderName();
+    const dir = this.dir();
+    const invalid = fileNameProblem(name, this.request().nameLength, this.i18n.t);
+    this.newFolderError.set(invalid);
+    if (invalid || this.creatingFolder() || this.locked()) return;
+    this.creatingFolder.set(true);
+    try {
+      await this.disk.newFolder(dir, name);
+      this.navigate([...dir, name]);
+      afterNextRender(() => this.field()?.nativeElement.focus(), { injector: this.injector });
+    } catch (error) {
+      this.newFolderError.set(describeDiskError(error));
+    } finally {
+      this.creatingFolder.set(false);
+    }
   }
 
   protected up(): void {
     const dir = this.dir();
     if (dir.length === 0) return;
-    this.chosen.set(dir.slice(0, -1));
-    this.activeName.set(dir.at(-1) ?? null);
-    this.phase.set('browse');
+    this.navigate(dir.slice(0, -1), dir.at(-1));
   }
 
   /** 「Open」/「Save」/「Replace」：打开选定的文件（选的是文件夹就进入）；保存时目标已存在先请用户确认覆盖。 */
@@ -179,15 +310,19 @@ export class FilePanel {
     if (replace && this.phase() === 'browse') {
       this.phase.set('replace');
       /* 默认按钮是「Cancel」：连按两次 Enter 不会替用户覆盖文件。 */
-      afterNextRender(() => this.cancelButton()?.nativeElement.focus(), { injector: this.injector });
+      afterNextRender(() => (this.auxiliaryCancel() ?? this.cancelButton())?.nativeElement.focus(), {
+        injector: this.injector
+      });
       return;
     }
-    panel.submit({ kind: 'save', dir: this.dir(), name: this.target(), replace });
+    const selection = { kind: 'save', dir: this.dir(), name: this.target(), replace } as const;
+    panel.submit(this.tags().length ? { ...selection, tags: this.tags() } : selection);
   }
 
   /** 「Cancel」与 Esc：覆盖确认里先退回保存面板，否则取消整个面板。 */
   protected dismiss(): void {
-    if (this.phase() === 'replace') {
+    if (this.creatingFolder()) return;
+    if (this.phase() !== 'browse') {
       this.phase.set('browse');
       afterNextRender(() => this.field()?.nativeElement.focus(), { injector: this.injector });
       return;
@@ -200,10 +335,11 @@ export class FilePanel {
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
-      this.dismiss();
+      if (this.tagsOpen()) this.tagsOpen.set(false);
+      else this.dismiss();
       return;
     }
-    if (!event.metaKey && !event.ctrlKey) event.stopPropagation();
+    if (this.sheet() || (!event.metaKey && !event.ctrlKey)) event.stopPropagation();
   }
 
   /** 点选一行（事件委托：条目本身不处理事件，列表是唯一的 Tab 停靠点）。 */
@@ -248,8 +384,13 @@ export class FilePanel {
   }
 
   private enter(entry: PanelEntry): void {
-    this.chosen.set([...this.dir(), entry.name]);
-    this.activeName.set(null);
+    this.navigate([...this.dir(), entry.name]);
+  }
+
+  private setDirectory(path: DiskPath, selected: string | null = null): void {
+    this.chosen.set(path);
+    this.activeName.set(selected);
+    this.query.set('');
     this.phase.set('browse');
   }
 
@@ -263,8 +404,8 @@ export class FilePanel {
   }
 
   private saveProblem(): string | null {
-    const name = this.name();
-    if (isLocked(this.dir())) return this.i18n.t('shell.filePanel.permissionDenied');
+    const name = this.proposedName();
+    if (this.locked()) return this.i18n.t('shell.filePanel.permissionDenied');
     const invalid = fileNameProblem(name, this.request().nameLength, this.i18n.t);
     if (invalid) return invalid;
     const conflict = this.conflict();
@@ -277,7 +418,7 @@ export class FilePanel {
   private focusFirst(): void {
     const field = this.field()?.nativeElement;
     if (!field) {
-      this.list().nativeElement.focus();
+      this.list()?.nativeElement.focus();
       return;
     }
     field.focus();

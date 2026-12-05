@@ -34,10 +34,9 @@ export function latAt(y: number, z: number): number {
  * CARTO 的 OSM 底图：浅色用 Voyager（蓝水、绿地、暖色陆地、白路，是最接近 Apple 地图的免费栅格样式），
  * 深色用 Dark Matter。高分屏取 @2x。
  */
-export function tileUrl(x: number, y: number, z: number, dark: boolean, retina: boolean): string {
-  const sub = 'abcd'[(x + y) % 4];
+export function tileUrl(x: number, y: number, z: number, dark: boolean, retina: boolean, apiKey: string): string {
   const style = dark ? 'dark_all' : 'rastertiles/voyager';
-  return `https://${sub}.basemaps.cartocdn.com/${style}/${z}/${x}/${y}${retina ? '@2x' : ''}.png`;
+  return `https://basemaps.cartocdn.com/${style}/${z}/${x}/${y}${retina ? '@2x' : ''}.png?key=${encodeURIComponent(apiKey)}`;
 }
 
 /** 按结果的包围盒选缩放级别，国家不会落在街道级别。`box` 是 [南, 北, 西, 东]。 */
@@ -84,3 +83,37 @@ export const pointLatLon = (
   lat: latAt(clamp(worldY(centerLat, z) + dy, 0, TILE * (1 << z)), z),
   lon: lonAt(worldX(centerLon, z) + dx, z)
 });
+
+/** 选取能放进 96 像素的最接近的整段实际距离。 */
+export function mapScale(latitude: number, zoom: number): { meters: number; pixels: number } {
+  const radians = (clamp(latitude, -85.05, 85.05) * Math.PI) / 180;
+  const metersPerPixel = (2 * Math.PI * 6_378_137 * Math.cos(radians)) / (TILE << zoom);
+  const limit = metersPerPixel * 96;
+  const magnitude = 10 ** Math.floor(Math.log10(limit));
+  const unit = limit / magnitude;
+  const meters =
+    magnitude *
+    (unit >= 5 ? 5
+    : unit >= 2 ? 2
+    : 1);
+  return { meters, pixels: Math.round(meters / metersPerPixel) };
+}
+
+interface MapCoordinate {
+  readonly latitude: number;
+  readonly longitude: number;
+}
+
+/** 标记相对于视口中心的像素偏移，东西方向取离视口最近的一份。 */
+export function pinOffset(
+  view: MapCoordinate & { readonly zoom: number },
+  spot: MapCoordinate
+): { x: number; y: number } {
+  const { zoom } = view;
+  const width = TILE << zoom;
+  const dx = worldX(spot.longitude, zoom) - worldX(view.longitude, zoom);
+  return {
+    x: dx - Math.round(dx / width) * width,
+    y: worldY(spot.latitude, zoom) - worldY(view.latitude, zoom)
+  };
+}

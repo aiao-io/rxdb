@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   ElementRef,
@@ -9,12 +10,14 @@ import {
   input,
   signal
 } from '@angular/core';
+import { Menu, MenuCheckboxItem, MenuItem, MenuSeparator } from '@ui-sdk/angular/menu';
+import { createTypeahead } from '@ui-sdk/core';
 
 import { MenuItemAria, menuItemAria } from '../services/aria';
-import { typeaheadIndex } from '../services/focus-order';
 import { MenuCommand, MenuEntry, MenuSearchField, isMenuCommand } from '../services/menu';
 import { PopoverService } from '../services/popover';
 import { Icon } from './icon';
+import { HoverOpen, nextIndex, submenuPlacement } from './menu-interaction';
 
 type MenuRow =
   | { readonly type: 'sep' }
@@ -28,82 +31,6 @@ const toRow = (entry: MenuEntry): MenuRow => {
   if ('field' in entry) return { type: 'field', field: entry };
   return { type: 'item', command: entry, aria: menuItemAria(entry) };
 };
-
-/** 子菜单大致宽度：只用来决定往右还是往左展开，不参与精确布局。 */
-const FLYOUT_WIDTH = 200;
-
-/** 悬停多久才展开子菜单（与 macOS 的悬停延迟一致）：指针路过子菜单项时不会一闪而过。 */
-export const SUBMENU_HOVER_DELAY = 180;
-
-/**
- * 悬停展开子菜单的时序闸：进入子菜单项延迟片刻才展开，延迟结束前离开就取消；
- * 取消（普通项悬停、宿主 pointerleave、销毁）都走 `cancel`。
- */
-export class HoverOpen {
-  private timer: ReturnType<typeof setTimeout> | null = null;
-  private target: MenuCommand | null = null;
-
-  constructor(
-    private readonly open: (command: MenuCommand, row: HTMLElement) => void,
-    private readonly delay = SUBMENU_HOVER_DELAY
-  ) {}
-
-  enter(command: MenuCommand, row: HTMLElement): void {
-    this.cancel();
-    this.target = command;
-    this.timer = setTimeout(() => {
-      this.timer = null;
-      this.target = null;
-      this.open(command, row);
-    }, this.delay);
-  }
-
-  /** 指针在延迟结束前离开这一行：取消这次展开；已经在等别的行则不动。 */
-  leave(command: MenuCommand): void {
-    if (this.target === command) this.cancel();
-  }
-
-  cancel(): void {
-    if (this.timer !== null) {
-      clearTimeout(this.timer);
-      this.timer = null;
-    }
-    this.target = null;
-  }
-}
-
-/**
- * 方向键、Home、End 在 `count` 个可用项里要去的下标；不是导航键时为 `null`。
- * 焦点不在任何项上（`at` 为 -1）时，向下去第一项，向上去最后一项。
- */
-export function nextIndex(key: string, at: number, count: number): number | null {
-  if (key === 'Home') return 0;
-  if (key === 'End') return count - 1;
-  if (key === 'ArrowDown') return (at + 1) % count;
-  if (key === 'ArrowUp') return at < 0 ? count - 1 : (at - 1 + count) % count;
-  return null;
-}
-
-/**
- * 子菜单相对菜单面板的位置：默认贴在被展开项的右侧；右边放不下时改为左对齐展开。
- * `top` 夹在视口里，避免靠近屏幕底部时展开到屏幕外。
- */
-export function submenuPlacement(
-  host: { readonly clientWidth: number; readonly top: number },
-  row: {
-    readonly offsetLeft: number;
-    readonly offsetTop: number;
-    readonly offsetWidth: number;
-    readonly right: number;
-  },
-  height: number,
-  viewport: { readonly width: number; readonly height: number }
-): { readonly left: number | null; readonly right: number | null; readonly top: number } {
-  const top = Math.max(0, Math.min(row.offsetTop - 5, viewport.height - host.top - height - 8));
-  if (row.right + FLYOUT_WIDTH > viewport.width - 8)
-    return { left: null, right: Math.max(4, host.clientWidth - row.offsetLeft - 4), top };
-  return { left: row.offsetLeft + row.offsetWidth - 4, right: null, top };
-}
 
 interface Flyout {
   readonly command: MenuCommand;
@@ -137,7 +64,7 @@ interface MenuGroup {
  */
 @Component({
   selector: 'app-menu-list',
-  imports: [Icon],
+  imports: [Icon, Menu, MenuCheckboxItem, MenuItem, MenuSeparator, NgTemplateOutlet],
   host: {
     class: 'pop',
     role: 'menu',
@@ -154,13 +81,16 @@ interface MenuGroup {
         [attr.role]="group.key === 'fly' ? 'menu' : 'presentation'"
         [class.mfly]="group.key === 'fly'"
         [class.mroot]="group.key === 'root'"
+        [modal]="false"
         [style.left.px]="group.left"
         [style.right.px]="group.right"
         [style.top.px]="group.top"
+        defaultOpen
+        uiMenu
       >
         @for (row of group.rows; track $index) {
           @if (row.type === 'sep') {
-            <div class="msep" role="separator"></div>
+            <div class="msep" uiMenuSeparator></div>
           } @else if (row.type === 'head') {
             <div class="mhead" role="presentation">{{ row.text }}</div>
           } @else if (row.type === 'field') {
@@ -175,25 +105,7 @@ interface MenuGroup {
               />
             </div>
           } @else {
-            <div
-              class="mi"
-              [attr.aria-checked]="row.aria.checked"
-              [attr.aria-disabled]="row.command.disabled ? 'true' : null"
-              [attr.aria-expanded]="isOpen(row.command) ? 'true' : null"
-              [attr.aria-haspopup]="row.command.submenu ? 'menu' : null"
-              [attr.aria-keyshortcuts]="row.aria.shortcut"
-              [attr.data-act]="row.command.id"
-              [attr.role]="row.aria.role"
-              [class.dis]="row.command.disabled"
-              [class.on]="row.command.checked"
-              (click)="activate(row.command, $event)"
-              (keydown.enter)="activateByKey($event, row.command)"
-              (keydown.space)="activateByKey($event, row.command)"
-              (mousedown)="hold($event, row.command)"
-              (pointerenter)="hover(row.command, group.key === 'fly', $event)"
-              (pointerleave)="rowLeave(row.command)"
-              tabindex="-1"
-            >
+            <ng-template #body>
               @if (group.checks) {
                 <span class="ck" aria-hidden="true"><svg appIcon="g-check"></svg></span>
               }
@@ -206,7 +118,54 @@ interface MenuGroup {
               } @else if (row.command.key; as key) {
                 <span class="k" aria-hidden="true">{{ key }}</span>
               }
-            </div>
+            </ng-template>
+            @if (row.command.checked !== undefined && !row.command.submenu?.length) {
+              <div
+                class="mi"
+                [attr.aria-keyshortcuts]="row.aria.shortcut"
+                [attr.data-act]="row.command.id"
+                [checked]="row.command.checked"
+                [class.dis]="row.command.disabled"
+                [class.on]="row.command.checked"
+                [closeOnSelect]="false"
+                [disabled]="row.command.disabled ?? false"
+                [label]="row.command.label"
+                [value]="row.command.id"
+                (checkedChange)="run(row.command)"
+                (keydown.enter)="activateByKey($event, row.command)"
+                (keydown.space)="activateByKey($event, row.command)"
+                (mousedown)="hold($event, row.command)"
+                (pointerenter)="hover(row.command, group.key === 'fly', $event)"
+                (pointerleave)="rowLeave(row.command)"
+                uiMenuCheckboxItem
+              >
+                <ng-container [ngTemplateOutlet]="body" />
+              </div>
+            } @else {
+              <div
+                class="mi"
+                #trigger
+                [attr.aria-expanded]="isOpen(row.command) ? 'true' : null"
+                [attr.aria-haspopup]="row.command.submenu?.length ? 'menu' : null"
+                [attr.aria-keyshortcuts]="row.aria.shortcut"
+                [attr.data-act]="row.command.id"
+                [class.dis]="row.command.disabled"
+                [class.on]="row.command.checked"
+                [closeOnSelect]="false"
+                [disabled]="row.command.disabled ?? false"
+                [label]="row.command.label"
+                [value]="row.command.id"
+                (keydown.enter)="activateByKey($event, row.command)"
+                (keydown.space)="activateByKey($event, row.command)"
+                (mousedown)="hold($event, row.command)"
+                (pointerenter)="hover(row.command, group.key === 'fly', $event)"
+                (pointerleave)="rowLeave(row.command)"
+                (select)="activate(row.command, trigger)"
+                uiMenuItem
+              >
+                <ng-container [ngTemplateOutlet]="body" />
+              </div>
+            }
           }
         }
       </div>
@@ -218,6 +177,7 @@ export class MenuList implements OnDestroy {
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly flyoutState = signal<Flyout | null>(null);
+  private readonly typeahead = createTypeahead();
   private readonly hoverOpen = new HoverOpen((command, row) => this.openSubmenu(command, row, false));
 
   protected readonly rows = computed(() => this.items().map(toRow));
@@ -284,25 +244,17 @@ export class MenuList implements OnDestroy {
     setTimeout(() => field.search(query), 0);
   }
 
-  protected activate(command: MenuCommand, event?: Event): void {
-    if (command.disabled) return;
-    if (command.submenu?.length) {
-      const row = event?.currentTarget as HTMLElement | null;
-      if (row) this.openSubmenu(command, row, false);
-      return;
-    }
-    this.run(command);
+  protected activate(command: MenuCommand, row: HTMLElement): void {
+    if (command.submenu?.length) this.openSubmenu(command, row, false);
+    else this.run(command);
   }
 
   protected activateByKey(event: Event, command: MenuCommand): void {
     event.preventDefault();
     if (command.disabled) return;
-    if (command.submenu?.length) {
-      const row = event.currentTarget as HTMLElement | null;
-      if (row) this.openSubmenu(command, row, true);
-      return;
-    }
-    this.run(command);
+    const row = event.currentTarget as HTMLElement;
+    if (command.submenu?.length) this.openSubmenu(command, row, true);
+    else row.click();
   }
 
   /** 鼠标悬停：子菜单项延迟片刻展开（像 macOS，路过不闪）；悬停普通项收起已展开的那一层。 */
@@ -385,7 +337,7 @@ export class MenuList implements OnDestroy {
     this.moveFocus(event, '.mroot > .mi:not(.dis)');
   }
 
-  private run(command: MenuCommand): void {
+  protected run(command: MenuCommand): void {
     if (command.disabled) return;
     this.popover.close(false, 'command');
     const action = command.run;
@@ -423,11 +375,13 @@ export class MenuList implements OnDestroy {
   private target(event: KeyboardEvent, items: readonly HTMLElement[], at: number): number | null {
     const moved = nextIndex(event.key, at, items.length);
     if (moved !== null || event.ctrlKey || event.metaKey || event.altKey) return moved;
-    return typeaheadIndex(
+    this.typeahead.reset();
+    const match = this.typeahead(
+      event.key,
       items.map(item => item.textContent?.trim() ?? ''),
-      at,
-      event.key
+      at
     );
+    return match === -1 ? null : match;
   }
 
   private moveFocus(event: KeyboardEvent, selector: string): void {

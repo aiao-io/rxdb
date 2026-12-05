@@ -12,6 +12,7 @@ import { PopoverService } from '../../services/popover';
 import { Toast } from '../../services/toast';
 import { mmss } from '../../shared/format';
 import { Icon } from '../../shared/icon';
+import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { callKindKey, lengthLabel, whenLabel } from './facetime-log';
 import { FaceTimeCall } from './facetime.entities';
@@ -41,7 +42,7 @@ const initialsOf = (name: string): string =>
  */
 @Component({
   selector: 'app-facetime',
-  imports: [Icon, TrafficLights],
+  imports: [Icon, ResizableSidebar, TrafficLights],
   host: { style: 'display: contents' },
   templateUrl: './facetime.html'
 })

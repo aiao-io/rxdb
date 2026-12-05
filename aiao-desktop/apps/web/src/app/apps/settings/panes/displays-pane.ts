@@ -29,11 +29,20 @@ import { ToggleSwitch } from '../toggle-switch';
       </div>
       <div class="st-item">
         <div class="lb">Automatically adjust brightness</div>
-        <div class="rt"><div [(appSwitch)]="settings.autoBrightness" data-k="autob"></div></div>
+        <div class="rt">
+          <button
+            [(appSwitch)]="settings.autoBrightness"
+            aria-label="Automatically adjust brightness"
+            data-k="autob"
+            type="button"
+          ></button>
+        </div>
       </div>
       <div class="st-item">
         <div class="lb">True Tone</div>
-        <div class="rt"><div [(appSwitch)]="settings.trueTone" data-k="tt"></div></div>
+        <div class="rt">
+          <button [(appSwitch)]="settings.trueTone" aria-label="True Tone" data-k="tt" type="button"></button>
+        </div>
       </div>
     </div>
     <div class="st-label">Colour</div>

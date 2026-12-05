@@ -85,7 +85,9 @@ owner: jimmy
 - [ADESK-US-129 Finder 仿真文件操作、虚拟列表与本地邮件分享](../stories/desktop/ADESK-US-129-finder-parity-and-mail.md) (High)
 - [ADESK-US-130 桌面冷启动与首次使用时加载](../stories/desktop/ADESK-US-130-desktop-on-demand.md) (High)
 - [ADESK-US-131 设置里的退出与重置本地数据](../stories/desktop/ADESK-US-131-settings-sign-out-data-reset.md) (High)
+- [ADESK-US-133 本地模型聊天](../stories/desktop/ADESK-US-133-local-chat.md) (Medium)
 - [ADESK-US-132 界面多语言（跟随系统 + 语言与地区切换）](../stories/desktop/ADESK-US-132-desktop-i18n.md) (Medium)
+- [ADESK-US-140 博客离线选刊（已下线）](../stories/desktop/ADESK-US-140-blog-reader.md) (Medium)
 - [ADESK-US-212 文件简介与打开方式](../stories/desktop/ADESK-US-212-file-info-and-open-with.md) (High)
 - [ADESK-US-216 桌面小组件管理](../stories/desktop/ADESK-US-216-desktop-widgets.md) (High)
 

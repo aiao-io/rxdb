@@ -8,75 +8,77 @@
 >
   <app-traffic-lights />
   <div class="sbar" #sidebar [id]="sidebarId" [style.display]="sidebarVisible() ? '' : 'none'" data-drag data-fsb>
-    @for (group of sidebarGroups(); track group.head) {
-      @let removable = group.head === favouritesGroup;
-      @let reorderable = group.items.length > 1;
-      @let shortcuts = (reorderable ? 'Alt+ArrowUp Alt+ArrowDown' : '') + (removable ? ' Alt+Backspace' : '');
-      <div class="grp" [attr.aria-label]="sidebarName(group.head)" role="group">
-        <div class="gh" aria-hidden="true">{{ sidebarName(group.head) }}</div>
-        <div
-          class="finder-place-list"
-          [cdkDropListData]="group"
-          (cdkDropListDropped)="dropSidebarPlace($event)"
-          cdkDropList
-        >
-          @for (place of group.items; track place[0]; let index = $index) {
-            <button
-              class="si"
-              [appFileDrop]="placeDirectory(place[0])"
-              [attr.aria-current]="placeOn(place[0]) ? 'true' : null"
-              [attr.aria-keyshortcuts]="shortcuts.trim() || null"
-              [attr.data-drop-directory]="placeDirectory(place[0])?.join('/')"
-              [attr.data-place]="place[0]"
-              [cdkDragData]="place[0]"
-              [cdkDragDisabled]="!removable && !reorderable"
-              [class.on]="placeOn(place[0])"
-              (cdkDragMoved)="updateSidebarPlaceDrag($event.event, removable)"
-              (cdkDragStarted)="updateSidebarPlaceDrag($event.event, removable)"
-              (click)="goto(place[0])"
-              (keydown.alt.arrowdown)="moveSidebarPlace($event, group, place[0], index + 1)"
-              (keydown.alt.arrowup)="moveSidebarPlace($event, group, place[0], index - 1)"
-              (keydown.alt.backspace)="removeSidebarPlaceByKey($event, place[0], removable)"
-              cdkDrag
-              tabindex="0"
-              type="button"
-            >
-              <ng-template #placeLabel let-entry>
-                @if (entry[1].startsWith('dot#')) {
-                  <span
-                    class="ico"
-                    [style.background]="entry[1].slice(3)"
-                    aria-hidden="true"
-                    style="width: 11px; height: 11px; margin: 0 2px; border-radius: 50%"
-                  ></span>
-                } @else {
-                  <svg class="ico" [appIcon]="entry[1]"></svg>
-                }
-                <span class="nm">{{ sidebarName(entry[0]) }}</span>
-              </ng-template>
-              <ng-container [ngTemplateOutlet]="placeLabel" [ngTemplateOutletContext]="{ $implicit: place }" />
-              <ng-template [data]="{ $implicit: place }" cdkDragPlaceholder let-entry>
-                <span class="si finder-place-placeholder" aria-hidden="true">
-                  <ng-container [ngTemplateOutlet]="placeLabel" [ngTemplateOutletContext]="{ $implicit: entry }" />
-                </span>
-              </ng-template>
-              <ng-template [data]="{ $implicit: place }" [matchSize]="true" cdkDragPreview let-entry>
-                <span
-                  class="si finder-place-preview"
-                  [class.finder-place-removing]="sidebarPlaceRemoving()"
-                  aria-hidden="true"
-                >
-                  <ng-container [ngTemplateOutlet]="placeLabel" [ngTemplateOutletContext]="{ $implicit: entry }" />
-                  @if (sidebarPlaceRemoving()) {
-                    <span class="finder-place-remove">×</span>
+    <div class="sidebar-scroll scroll" data-nodrag>
+      @for (group of sidebarGroups(); track group.head) {
+        @let removable = group.head === favouritesGroup;
+        @let reorderable = group.items.length > 1;
+        @let shortcuts = (reorderable ? 'Alt+ArrowUp Alt+ArrowDown' : '') + (removable ? ' Alt+Backspace' : '');
+        <div class="grp" [attr.aria-label]="sidebarName(group.head)" role="group">
+          <div class="gh" aria-hidden="true">{{ sidebarName(group.head) }}</div>
+          <div
+            class="finder-place-list"
+            [cdkDropListData]="group"
+            (cdkDropListDropped)="dropSidebarPlace($event)"
+            cdkDropList
+          >
+            @for (place of group.items; track place[0]; let index = $index) {
+              <button
+                class="si"
+                [appFileDrop]="placeDirectory(place[0])"
+                [attr.aria-current]="placeOn(place[0]) ? 'true' : null"
+                [attr.aria-keyshortcuts]="shortcuts.trim() || null"
+                [attr.data-drop-directory]="placeDirectory(place[0])?.join('/')"
+                [attr.data-place]="place[0]"
+                [cdkDragData]="place[0]"
+                [cdkDragDisabled]="!removable && !reorderable"
+                [class.on]="placeOn(place[0])"
+                (cdkDragMoved)="updateSidebarPlaceDrag($event.event, removable)"
+                (cdkDragStarted)="updateSidebarPlaceDrag($event.event, removable)"
+                (click)="goto(place[0])"
+                (keydown.alt.arrowdown)="moveSidebarPlace($event, group, place[0], index + 1)"
+                (keydown.alt.arrowup)="moveSidebarPlace($event, group, place[0], index - 1)"
+                (keydown.alt.backspace)="removeSidebarPlaceByKey($event, place[0], removable)"
+                cdkDrag
+                tabindex="0"
+                type="button"
+              >
+                <ng-template #placeLabel let-entry>
+                  @if (entry[1].startsWith('dot#')) {
+                    <span
+                      class="ico"
+                      [style.background]="entry[1].slice(3)"
+                      aria-hidden="true"
+                      style="width: 11px; height: 11px; margin: 0 2px; border-radius: 50%"
+                    ></span>
+                  } @else {
+                    <svg class="ico" [appIcon]="entry[1]"></svg>
                   }
-                </span>
-              </ng-template>
-            </button>
-          }
+                  <span class="nm">{{ sidebarName(entry[0]) }}</span>
+                </ng-template>
+                <ng-container [ngTemplateOutlet]="placeLabel" [ngTemplateOutletContext]="{ $implicit: place }" />
+                <ng-template [data]="{ $implicit: place }" cdkDragPlaceholder let-entry>
+                  <span class="si finder-place-placeholder" aria-hidden="true">
+                    <ng-container [ngTemplateOutlet]="placeLabel" [ngTemplateOutletContext]="{ $implicit: entry }" />
+                  </span>
+                </ng-template>
+                <ng-template [data]="{ $implicit: place }" [matchSize]="true" cdkDragPreview let-entry>
+                  <span
+                    class="si finder-place-preview"
+                    [class.finder-place-removing]="sidebarPlaceRemoving()"
+                    aria-hidden="true"
+                  >
+                    <ng-container [ngTemplateOutlet]="placeLabel" [ngTemplateOutletContext]="{ $implicit: entry }" />
+                    @if (sidebarPlaceRemoving()) {
+                      <span class="finder-place-remove">×</span>
+                    }
+                  </span>
+                </ng-template>
+              </button>
+            }
+          </div>
         </div>
-      </div>
-    }
+      }
+    </div>
   </div>
   <div
     class="fx-divider"
@@ -91,11 +93,7 @@
       : i18n.t('apps.finder.collapsed')
     "
     (keydown)="sidebarKey($event)"
-    (lostpointercapture)="endSidebarDrag($event)"
-    (pointercancel)="endSidebarDrag($event)"
     (pointerdown)="startSidebarDrag($event)"
-    (pointermove)="moveSidebarDrag($event)"
-    (pointerup)="endSidebarDrag($event)"
     aria-orientation="vertical"
     aria-valuemin="0"
     data-nodrag
@@ -228,6 +226,7 @@
         <strong aria-hidden="true">{{ i18n.t('apps.finder.trash') }}</strong>
         <button
           class="tbtn trash-empty"
+          #emptyTrashButton
           [attr.aria-label]="i18n.t('shell.dock.emptyTrash')"
           [disabled]="!trashFull()"
           (click)="emptyTrash()"

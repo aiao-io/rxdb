@@ -3,6 +3,7 @@ import { expect as playwrightExpect } from 'playwright/test';
 
 import { pressUntil } from '../harness/a11y.mjs';
 import { traced } from '../harness/host-calls.mjs';
+import { CARTO_TILES, checkMapAccessibility, fulfillMapTile } from './maps-workflow.mjs';
 
 const expect = playwrightExpect.configure({ timeout: 15_000 });
 const payload = temperature => ({
@@ -26,10 +27,6 @@ const PLACE = {
   display_name: 'Tokyo, Japan',
   boundingbox: ['35', '36', '139', '140']
 };
-const TILE = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==',
-  'base64'
-);
 const cors = { 'access-control-allow-origin': '*' };
 
 const buttonContrast = button => {
@@ -64,16 +61,9 @@ export async function checkResourceAccessibility(session) {
   await page.keyboard.press('Enter');
   await expect(weather.locator('app-weather-status button')).toBeEnabled();
   const weatherAxe = await new AxeBuilder({ page }).include('.win[data-app="weather"]').analyze();
-  await helpers.launch('Maps');
-  const maps = helpers.win('maps');
-  await expect(maps.getByRole('button', { name: 'Retry map' })).toBeVisible();
-  const mapStop = await pressUntil(page, focus => focus.app === 'maps' && focus.name === 'Retry map');
-  expect(mapStop.found).toBe(true);
-  await page.keyboard.press('Enter');
-  await expect(maps.getByRole('button', { name: 'Retry map' })).toBeVisible();
-  const mapsAxe = await new AxeBuilder({ page }).include('.win[data-app="maps"]').analyze();
+  const mapViolations = await checkMapAccessibility(session);
   await helpers.closeAll();
-  return { keyboardControls: true, noViolations: [...weatherAxe.violations, ...mapsAxe.violations] };
+  return { keyboardControls: true, noViolations: [...weatherAxe.violations, ...mapViolations] };
 }
 
 export const offlineResources = {
@@ -108,15 +98,7 @@ export const offlineResources = {
       if (weatherMode === 'invalid') return route.fulfill({ headers: cors, json: { current: payload(100).current } });
       await route.fulfill({ headers: cors, json: payload(weatherMode === 'cool' ? 64 : 72) });
     });
-    await context.route('https://*.basemaps.cartocdn.com/**', route =>
-      mapMode === 'failed' ?
-        route.abort()
-      : route.fulfill({
-          contentType: 'image/png',
-          body: TILE,
-          headers: { 'cross-origin-resource-policy': 'cross-origin' }
-        })
-    );
+    await context.route(CARTO_TILES, route => (mapMode === 'failed' ? route.abort() : fulfillMapTile(route)));
     await context.route('https://nominatim.openstreetmap.org/**', route =>
       route.fulfill({
         headers: cors,
@@ -137,15 +119,15 @@ export const offlineResources = {
       await expect(view.getByRole('alert')).toContainText('Weather is unavailable');
       expect(await view.innerText()).not.toMatch(/\d+°/);
     }
+    await expect(widget.getByRole('button')).toHaveCount(0);
     result.noInventedWeather = true;
 
     weatherMode = 'hold';
     const requestsBefore = weatherRequests;
     await weather.getByRole('button', { name: 'Retry weather' }).click();
     await expect(weather.getByRole('status')).toHaveText('Updating weather…');
-    /* 桌面小组件也有刷新按钮（键盘可达）；请求进行中它同样禁用，不额外发请求。 */
-    await expect(widget.locator('button')).toHaveCount(1);
-    await expect(widget.getByRole('button', { name: /^(Retry|Refresh) weather$/ })).toBeDisabled();
+    await expect(widget.getByRole('status')).toHaveText('Updating weather…');
+    await expect(widget.getByRole('button')).toHaveCount(0);
     await expect.poll(() => typeof releaseWeather).toBe('function');
     expect(weatherRequests).toBe(requestsBefore + 1);
     weatherMode = 'warm';
@@ -166,7 +148,7 @@ export const offlineResources = {
     await expect(weather.getByRole('button', { name: 'Retry weather' })).toBeEnabled();
     const contrast = await weather.locator('app-weather-status button').evaluate(buttonContrast);
     expect(contrast, 'Enabled weather retry text must be readable').toBeGreaterThanOrEqual(4.5);
-    await expect(widget.locator('app-weather-status button')).toHaveCount(1);
+    await expect(widget.getByRole('button')).toHaveCount(0);
     const staleAxe = await new AxeBuilder({ page }).include('.win[data-app="weather"]').analyze();
     expect(staleAxe.violations).toEqual([]);
     await page.screenshot({ path: '/tmp/aiao-offline-weather-stale.png' });
@@ -178,11 +160,12 @@ export const offlineResources = {
       await expect(view.getByRole('alert')).toHaveCount(0);
       await expect(view).not.toContainText('Showing an earlier forecast');
     }
+    await expect(widget.getByRole('button')).toHaveCount(0);
     result.weatherRecovers = true;
 
     await helpers.launch('Maps');
     const maps = helpers.win('maps');
-    await expect(maps.getByRole('alert')).toContainText('Some map tiles could not be loaded');
+    await expect(maps.getByRole('alert')).toContainText('CARTO tiles could not be loaded');
     expect(await page.evaluate(() => navigator.onLine)).toBe(true);
     mapMode = 'ready';
     await maps.getByRole('button', { name: 'Retry map' }).click();

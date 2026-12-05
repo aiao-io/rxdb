@@ -113,6 +113,14 @@ export const settingsWorkflow = {
     result.notificationWriteRetry = true;
 
     const select = id => window.locator(`[data-sec="${id}"]`).click();
+    await select('bluetooth');
+    const bluetooth = window.getByRole('switch', { name: 'Bluetooth', exact: true });
+    await expect(bluetooth).toBeChecked();
+    await expect(bluetooth).toHaveAttribute('tabindex', '0');
+    await bluetooth.press('Space');
+    await expect(bluetooth).not.toBeChecked();
+    await bluetooth.press('Enter');
+    await expect(bluetooth).toBeChecked();
     for (const [section, selector] of [
       ['appearance', '[data-accent="green"]'],
       ['dock', '[data-k="ind"]'],
@@ -178,6 +186,13 @@ export const settingsWorkflow = {
     await expect(title).toHaveText('Sound');
     const mute = window.locator('[data-k="mute"]');
     const volume = page.locator('[data-st="vol"]');
+    const slider = window.getByRole('slider', { name: 'Output volume', exact: true });
+    await slider.press('Home');
+    await expect(slider).toHaveAttribute('aria-valuetext', '0%');
+    await slider.press('ArrowRight');
+    await expect(slider).toHaveAttribute('aria-valuetext', '5%');
+    await slider.press('PageUp');
+    await expect(slider).toHaveAttribute('aria-valuetext', '15%');
     await expect(mute).not.toHaveClass(/\bon\b/);
     await mute.click();
     await expect(mute).toHaveClass(/\bon\b/);

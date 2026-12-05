@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/angular/tabs';
 
 import { useI18n } from '@aiao/rxdb-i18n-angular';
 
@@ -10,7 +11,6 @@ import { AppNotifications } from '../../services/app-notifications';
 import { Clock } from '../../services/clock';
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
-import { barIndex } from '../../services/focus-order';
 import { PopoverService } from '../../services/popover';
 import { WindowManager } from '../../services/window-manager';
 import { AnalogClock } from '../../shared/analog-clock';
@@ -57,7 +57,7 @@ type Timer =
 /** 世界时钟与闹钟保存在本地，秒表和计时器跟随窗口实例。 */
 @Component({
   selector: 'app-clock',
-  imports: [AnalogClock, FocusTrap, TrafficLights, Icon],
+  imports: [Tabs, TabsList, TabsPanel, TabsTab, AnalogClock, FocusTrap, TrafficLights, Icon],
   host: { style: 'display: contents' },
   templateUrl: './clock.html',
   styleUrls: ['./clock.scss', './clock-controls.scss']
@@ -173,21 +173,11 @@ export class ClockApp {
     });
   }
 
-  protected selectTab(tab: ClockTab): void {
-    if (this.alarmEditor() || this.tab() === tab) return;
+  protected selectTab(value: string | null): void {
+    const tab = TABS.find(entry => entry.id === value)?.id;
+    if (!tab || this.alarmEditor() || this.tab() === tab) return;
     this.tab.set(tab);
     this.writeError.set('');
-  }
-
-  protected moveTab(event: KeyboardEvent, tabs: HTMLElement): void {
-    if (event.altKey || event.ctrlKey || event.metaKey || this.alarmEditor()) return;
-    const current = TABS.findIndex(entry => entry.id === this.tab());
-    const index = barIndex(event.key, current, TABS.length);
-    if (index === null) return;
-    event.preventDefault();
-    event.stopPropagation();
-    this.selectTab(TABS[index].id);
-    tabs.querySelectorAll('button')[index].focus();
   }
 
   protected openAddCity(event: Event): void {

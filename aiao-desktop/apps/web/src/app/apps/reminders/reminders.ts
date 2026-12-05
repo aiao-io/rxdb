@@ -22,6 +22,7 @@ import { DesktopWindow } from '../../services/desktop-window';
 import { PopoverService } from '../../services/popover';
 import { WindowManager } from '../../services/window-manager';
 import { Icon } from '../../shared/icon';
+import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { ReminderDrafts, ReminderWrite, reminderFailureMessage } from './reminder-drafts';
 import { ReminderDeletePanel } from './reminders-confirm';
@@ -43,7 +44,7 @@ import { Reminder } from './reminders.entities';
 
 @Component({
   selector: 'app-reminders',
-  imports: [Icon, TrafficLights],
+  imports: [Icon, ResizableSidebar, TrafficLights],
   host: { style: 'display: contents' },
   templateUrl: './reminders.html'
 })

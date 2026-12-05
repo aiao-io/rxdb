@@ -1,17 +1,7 @@
 @let id = def().id;
 @let name = i18n.t(def().labelKey);
-<button
-  class="wg-card"
-  type="button"
-  tabindex="0"
-  [attr.data-widget]="id"
-  [attr.aria-label]="i18n.t(added() ? 'shell.widgets.addedAria' : 'shell.widgets.addAria', { name })"
-  [attr.aria-disabled]="added() ? 'true' : null"
-  [draggable]="!added()"
-  (click)="add()"
-  (dragstart)="drag($event)"
->
-  <span class="wg-art" [attr.data-preview]="id" aria-hidden="true">
+<div class="wg-tile" #tile>
+  <div class="wg-art" [attr.data-preview]="id" aria-hidden="true">
     @switch (id) {
       @case ('calendar') {
         <b class="wg-month">{{ i18n.formatDate(today, { month: 'long' }) }}</b>
@@ -51,11 +41,23 @@
         <span class="wg-stock-value">48,147</span>
       }
     }
-  </span>
-  <span class="wg-badge" aria-hidden="true">
-    <svg [attr.data-icon]="added() ? 'g-check' : 'g-plus'" [style.--desktop-icon-image]="imageOf(added() ? 'g-check' : 'g-plus')"></svg>
-  </span>
-</button>
+  </div>
+  <button
+    class="wg-card"
+    type="button"
+    tabindex="0"
+    [attr.data-widget]="id"
+    [attr.aria-label]="i18n.t(added() ? 'shell.widgets.addedAria' : 'shell.widgets.addAria', { name })"
+    [attr.aria-disabled]="added() ? 'true' : null"
+    [draggable]="!added()"
+    (click)="add()"
+    (dragstart)="drag($event, tile)"
+  >
+    <span class="wg-badge" aria-hidden="true">
+      <svg [attr.data-icon]="added() ? 'g-check' : 'g-plus'" [style.--desktop-icon-image]="imageOf(added() ? 'g-check' : 'g-plus')"></svg>
+    </span>
+  </button>
+</div>
 @if (caption()) {
   <div class="wg-caption">
     <b>{{ i18n.t(info().name) }}</b>

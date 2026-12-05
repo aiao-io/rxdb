@@ -15,7 +15,9 @@ import { ToggleSwitch } from '../toggle-switch';
     <div class="st-group">
       <div class="st-item">
         <div class="lb">Wi‑Fi</div>
-        <div class="rt"><div [(appSwitch)]="system.wifi" data-k="wifi"></div></div>
+        <div class="rt">
+          <button [(appSwitch)]="system.wifi" aria-label="Wi‑Fi" data-k="wifi" type="button"></button>
+        </div>
       </div>
     </div>
     <div class="st-label">Known Network</div>

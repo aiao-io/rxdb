@@ -157,13 +157,16 @@
 }
 
 .clock-sheet {
-  display: grid;
-  gap: 12px;
   width: min(100%, 340px);
   padding: 16px;
   border-radius: 12px;
   background: var(--win);
   box-shadow: 0 10px 35px #0005;
+}
+
+.clock-sheet form {
+  display: grid;
+  gap: 12px;
 }
 
 .clock-sheet h2 {

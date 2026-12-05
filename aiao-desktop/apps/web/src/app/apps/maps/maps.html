@@ -1,132 +1,306 @@
-<div class="tb" data-drag>
-  <div class="title">{{ i18n.t('apps.maps.name') }}</div>
+<div class="tb maps-toolbar" data-drag>
   <div class="tbz"><app-traffic-lights /></div>
+  <button
+    class="tbtn"
+    [attr.aria-controls]="windowId + '-map-places'"
+    [attr.aria-expanded]="sidebarOpen()"
+    [attr.aria-label]="i18n.t('apps.maps.places')"
+    [class.on]="sidebarOpen()"
+    [title]="i18n.t('apps.maps.places')"
+    (click)="sidebarOpen.set(!sidebarOpen())"
+    data-nodrag
+    tabindex="0"
+    type="button"
+  >
+    <svg appIcon="g-sidebar"></svg>
+  </button>
+  <button
+    class="tbtn"
+    #mapKeyToggle
+    [attr.aria-controls]="windowId + '-map-key'"
+    [attr.aria-expanded]="mapKeyEditorOpen()"
+    [attr.aria-label]="i18n.t('apps.maps.cartoKey')"
+    [title]="i18n.t('apps.maps.cartoKey')"
+    (click)="openMapKeyEditor(mapKeyInput)"
+    data-nodrag
+    tabindex="0"
+    type="button"
+  >
+    <svg appIcon="g-gear"></svg>
+  </button>
+  <div class="title">{{ i18n.t('apps.maps.name') }}</div>
   <div class="grow"></div>
-  <div class="tbz">
-    <div class="sfield" data-nodrag style="width: 210px">
-      <span><svg appIcon="g-search"></svg></span>
+  <form class="map-search" (keydown.escape)="dismiss()" (submit)="find($event)" data-nodrag>
+    <div class="sfield">
+      <button [attr.aria-label]="i18n.t('apps.maps.search')" tabindex="0" type="submit">
+        <svg appIcon="g-search"></svg>
+      </button>
       <input
         #search
         [attr.aria-label]="i18n.t('apps.maps.search')"
         [placeholder]="i18n.t('apps.maps.search')"
-        (input)="input($event, search)"
-        (keydown.enter)="find($event, search)"
-        (keydown.escape)="dismiss(search)"
+        [value]="query()"
+        (input)="input(search.value)"
         data-msearch
         spellcheck="false"
       />
-    </div>
-  </div>
-</div>
-<div
-  class="maps"
-  #mapBox
-  [attr.aria-label]="i18n.t('apps.maps.map')"
-  (contextmenu)="menu($event)"
-  (dblclick)="doubleClick($event)"
-  (keydown)="key($event)"
-  (pointerdown)="down($event)"
-  (wheel)="wheel($event)"
-  data-map
-  role="region"
-  tabindex="0"
->
-  <div class="pane" #pane data-pane></div>
-  <svg class="pin" #pin viewBox="0 0 26 34">
-    <path d="M13 0a13 13 0 0 0-13 13c0 8.7 13 21 13 21s13-12.3 13-21A13 13 0 0 0 13 0z" fill="#f0453a"></path>
-    <circle cx="13" cy="12.6" fill="#fff" r="4.6"></circle>
-  </svg>
-  <div class="card" data-card>
-    <h3>{{ card().title }}</h3>
-    <p>{{ card().sub }}</p>
-    <div class="row">
-      <button class="btn pri" (click)="directions()" data-dir style="flex: 1" tabindex="0">
-        {{ i18n.t('apps.maps.directions') }}
-      </button>
-      <button class="btn" (click)="save()" data-save style="flex: 1" tabindex="0">
-        {{ i18n.t('apps.maps.save') }}
-      </button>
-    </div>
-  </div>
-  <div class="zoom">
-    <button [title]="i18n.t('apps.maps.zoomIn')" (click)="zoom(1)" data-z="1" tabindex="0">
-      <svg appIcon="g-plus"></svg>
-    </button>
-    <button [title]="i18n.t('apps.maps.zoomOut')" (click)="zoom(-1)" data-z="-1" tabindex="0">
-      <svg appIcon="g-minus"></svg>
-    </button>
-  </div>
-  <div class="attr">© OpenStreetMap · CARTO</div>
-  @if (results(); as panel) {
-    <div class="results">
-      @switch (panel.status) {
-        @case ('searching') {
-          <div style="padding: 9px 10px; font-size: 12px; color: var(--txt-2)">
-            {{ i18n.t('apps.maps.searching') }}
-          </div>
-        }
-        @case ('empty') {
-          <div style="padding: 9px 10px; font-size: 12px; color: var(--txt-2)">
-            {{ i18n.t('apps.maps.noResults', { query: panel.query }) }}
-          </div>
-        }
-        @case ('failed') {
-          <div role="alert" style="padding: 9px 10px; font-size: 12px; color: var(--txt-2)">
-            {{ i18n.t('apps.maps.searchUnavailable') }}
-          </div>
-          <button class="btn" (click)="retrySearch()" tabindex="0">{{ i18n.t('apps.maps.retrySearch') }}</button>
-        }
-        @case ('hits') {
-          @for (hit of panel.hits; track $index) {
-            <button [attr.data-hit]="$index" (click)="pick(hit)" tabindex="0">
-              <b>{{ placeName(hit) }}</b>
-              <span>{{ hit.display_name }}</span>
-            </button>
-          }
-        }
-      }
-    </div>
-  }
-  @if (suggest(); as panel) {
-    <div class="results" data-msuggest>
-      @if (panel.recent.length) {
-        <div style="padding: 7px 10px 3px; font-size: 11px; color: var(--txt-2); text-transform: uppercase">
-          {{ i18n.t('apps.maps.recent') }}
-        </div>
-        @for (spot of panel.recent; track $index) {
-          <button [attr.data-recent]="$index" (click)="pickRecent(spot)" tabindex="0">
-            <b>{{ spot.title }}</b>
-            <span>{{ spot.subtitle }}</span>
-          </button>
-        }
-      }
-      @for (hit of panel.hits; track $index) {
-        <button [attr.data-suggest-hit]="$index" (click)="pick(hit)" tabindex="0">
-          <b>{{ placeName(hit) }}</b>
-          <span>{{ hit.display_name }}</span>
+      @if (query()) {
+        <button
+          [attr.aria-label]="i18n.t('apps.maps.clearSearch')"
+          (click)="dismiss(); search.focus()"
+          tabindex="0"
+          type="button"
+        >
+          <svg appIcon="g-x"></svg>
         </button>
       }
-      @if (panel.loading) {
-        <div style="padding: 9px 10px; font-size: 12px; color: var(--txt-2)">
-          {{ i18n.t('apps.maps.searching') }}
-        </div>
-      } @else if (!panel.recent.length && !panel.hits.length) {
-        <div style="padding: 9px 10px; font-size: 12px; color: var(--txt-2)">
-          {{ i18n.t('apps.maps.noSuggestions') }}
-        </div>
-      }
     </div>
-  }
-  @if (loadingTiles()) {
-    <div class="offline" role="status">{{ i18n.t('apps.maps.loadingTiles') }}</div>
-  }
-  @if (offline()) {
-    <div class="offline" role="alert">
-      <b style="display: block; font-size: 13px; color: var(--txt); margin-bottom: 2px">
-        {{ i18n.t('apps.maps.mapUnavailable') }}
-      </b>
-      {{ i18n.t('apps.maps.tilesFailed') }}
-      <button class="btn" (click)="retryTiles()" tabindex="0">{{ i18n.t('apps.maps.retryMap') }}</button>
+    @let panel = results();
+    @let spots = panel?.status === 'local' ? panel.spots : suggestions();
+    @if (panel || spots.length) {
+      <div class="results" [attr.aria-label]="i18n.t('apps.maps.searchResults')" role="region">
+        @switch (panel?.status) {
+          @case ('searching') {
+            <p role="status">{{ i18n.t('apps.maps.searching') }}</p>
+          }
+          @case ('empty') {
+            <p role="status">{{ i18n.t('apps.maps.noResults', { query: panel.query }) }}</p>
+          }
+          @case ('failed') {
+            <p role="alert">{{ i18n.t('apps.maps.searchUnavailable') }}</p>
+            <button (click)="retrySearch(); search.focus()" tabindex="0" type="button">
+              {{ i18n.t('apps.maps.retrySearch') }}
+            </button>
+          }
+          @case ('hits') {
+            @for (hit of panel.hits; track $index) {
+              <button [attr.data-hit]="$index" (click)="pick(hit); search.focus()" tabindex="0" type="button">
+                <b>{{ placeName(hit) }}</b>
+                <span>{{ hit.display_name }}</span>
+              </button>
+            }
+          }
+          @default {
+            @for (spot of spots; track spot) {
+              <button (click)="choose(spot); search.focus()" tabindex="0" type="button">
+                <b>{{ spot.title }}</b>
+                <span>{{ spot.subtitle }}</span>
+              </button>
+            }
+          }
+        }
+      </div>
+    }
+  </form>
+</div>
+<div class="maps-workspace">
+  <aside
+    class="places"
+    [attr.aria-label]="i18n.t('apps.maps.places')"
+    [hidden]="!sidebarOpen()"
+    [id]="windowId + '-map-places'"
+  >
+    @for (section of sections(); track section.id) {
+      <section [attr.aria-labelledby]="windowId + '-map-section-' + section.id">
+        <h3 [id]="windowId + '-map-section-' + section.id">{{ section.title }}</h3>
+        @for (spot of section.spots; track spot) {
+          <button
+            class="place"
+            [attr.aria-current]="samePlace(spot, selected()) ? 'location' : null"
+            (click)="choose(spot)"
+            tabindex="0"
+            type="button"
+          >
+            <span class="place-icon"><svg [appIcon]="section.icon"></svg></span>
+            <span class="place-label">
+              <b>{{ spot.title }}</b>
+              <small>{{ spot.subtitle }}</small>
+            </span>
+          </button>
+        } @empty {
+          <p class="places-empty">
+            {{ i18n.t(section.id === 'favourites' ? 'apps.maps.noFavourites' : 'apps.maps.noRecent') }}
+          </p>
+        }
+        @if (section.id === 'recent' && section.spots.length) {
+          <button class="clear-recents" (click)="clearRecents()" tabindex="0" type="button">
+            {{ i18n.t('apps.maps.clearRecents') }}
+          </button>
+        }
+      </section>
+    }
+  </aside>
+  <div
+    class="maps"
+    #mapBox
+    [attr.aria-label]="i18n.t('apps.maps.map')"
+    (contextmenu)="menu($event)"
+    (dblclick)="doubleClick($event)"
+    (keydown)="key($event)"
+    (lostpointercapture)="endDrag($event)"
+    (pointerdown)="down($event)"
+    (pointermove)="pan($event)"
+    (wheel)="wheel($event)"
+    data-map
+    role="region"
+    tabindex="0"
+  >
+    <div class="pane" #pane aria-hidden="true" data-pane></div>
+    <svg class="pin" #pin aria-hidden="true" viewBox="0 0 26 34">
+      <path d="M13 0a13 13 0 0 0-13 13c0 8.7 13 21 13 21s13-12.3 13-21A13 13 0 0 0 13 0z" fill="#f0453a"></path>
+      <circle cx="13" cy="12.6" fill="#fff" r="4.6"></circle>
+    </svg>
+    <div class="map-tools" [attr.aria-label]="i18n.t('apps.maps.mapControls')" role="group">
+      <div class="btn compass" [attr.title]="i18n.t('apps.maps.northUp')" aria-hidden="true">N ▲</div>
+      <button
+        class="btn"
+        [attr.aria-label]="i18n.t('apps.maps.recenter')"
+        [title]="i18n.t('apps.maps.recenter')"
+        (click)="center()"
+        tabindex="0"
+        type="button"
+      >
+        <svg appIcon="g-pin"></svg>
+      </button>
+      <a
+        class="btn"
+        [attr.aria-label]="i18n.t('apps.maps.open3d')"
+        [href]="links().threeD"
+        [title]="i18n.t('apps.maps.open3d')"
+        rel="noopener noreferrer"
+        tabindex="0"
+        target="_blank"
+      >
+        3D
+        <span aria-hidden="true">↗</span>
+      </a>
+      <div class="zoom">
+        <button
+          [attr.aria-label]="i18n.t('apps.maps.zoomIn')"
+          [disabled]="zoomLevel() === maxZoom"
+          [title]="i18n.t('apps.maps.zoomIn')"
+          (click)="zoom(1)"
+          data-z="1"
+          tabindex="0"
+          type="button"
+        >
+          <svg appIcon="g-plus"></svg>
+        </button>
+        <button
+          [attr.aria-label]="i18n.t('apps.maps.zoomOut')"
+          [disabled]="zoomLevel() === minZoom"
+          [title]="i18n.t('apps.maps.zoomOut')"
+          (click)="zoom(-1)"
+          data-z="-1"
+          tabindex="0"
+          type="button"
+        >
+          <svg appIcon="g-minus"></svg>
+        </button>
+      </div>
     </div>
-  }
+    <div class="map-scale" data-map-scale>
+      {{
+        scale().meters >= 1000 ?
+          i18n.t('apps.maps.scaleKilometers', { distance: scale().meters / 1000 })
+        : i18n.t('apps.maps.scaleMeters', { distance: scale().meters })
+      }}
+      <div class="scale-rule" [style.width.px]="scale().pixels"></div>
+    </div>
+    <section class="card" [attr.aria-labelledby]="windowId + '-map-selection'" data-card>
+      <h3 [id]="windowId + '-map-selection'">{{ selected().title }}</h3>
+      <p>{{ selected().subtitle }}</p>
+      <div class="card-actions">
+        <a
+          class="btn pri"
+          [attr.aria-label]="i18n.t('apps.maps.openDirections')"
+          [href]="links().directions"
+          [title]="i18n.t('apps.maps.openDirections')"
+          data-dir
+          rel="noopener noreferrer"
+          tabindex="0"
+          target="_blank"
+        >
+          {{ i18n.t('apps.maps.directions') }}
+          <span aria-hidden="true">↗</span>
+        </a>
+        <button
+          class="btn"
+          [attr.aria-label]="i18n.t(isFavourite() ? 'apps.maps.removeFavourite' : 'apps.maps.saveToFavourites')"
+          [disabled]="saving()"
+          [title]="i18n.t(isFavourite() ? 'apps.maps.removeFavourite' : 'apps.maps.saveToFavourites')"
+          (click)="toggleFavourite()"
+          data-save
+          tabindex="0"
+          type="button"
+        >
+          <svg appIcon="g-star"></svg>
+          {{ i18n.t(isFavourite() ? 'apps.maps.saved' : 'apps.maps.save') }}
+        </button>
+        <button
+          class="btn"
+          [attr.aria-label]="i18n.t('apps.maps.copyCoordinates')"
+          [title]="i18n.t('apps.maps.copyCoordinates')"
+          (click)="copySelected()"
+          tabindex="0"
+          type="button"
+        >
+          <svg appIcon="g-share"></svg>
+        </button>
+      </div>
+    </section>
+    <div class="map-attribution">© OpenStreetMap contributors · © CARTO</div>
+    <form
+      class="offline"
+      [attr.aria-label]="i18n.t('apps.maps.cartoKey')"
+      [hidden]="!mapKeyEditorOpen()"
+      [id]="windowId + '-map-key'"
+      (submit)="applyMapKey($event, mapKeyInput, mapKeyToggle)"
+    >
+      <label [attr.for]="windowId + '-map-key-input'">{{ i18n.t('apps.maps.cartoKey') }}</label>
+      <p>{{ i18n.t('apps.maps.cartoKeyHint') }}</p>
+      <div class="sfield">
+        <input
+          #mapKeyInput
+          [id]="windowId + '-map-key-input'"
+          autocomplete="off"
+          required
+          spellcheck="false"
+          type="password"
+        />
+      </div>
+      <div class="card-actions">
+        <button class="btn" tabindex="0" type="submit">{{ i18n.t('apps.maps.applyKey') }}</button>
+        @if (hasMapKey()) {
+          <button class="btn" (click)="clearMapKey(mapKeyInput)" tabindex="0" type="button">
+            {{ i18n.t('apps.maps.clearKey') }}
+          </button>
+          <button class="btn" (click)="closeMapKeyEditor(mapKeyInput, mapKeyToggle)" tabindex="0" type="button">
+            {{ i18n.t('apps.maps.cancelKey') }}
+          </button>
+        }
+        <a
+          class="btn"
+          href="https://www.carto.com/basemaps/apikey/"
+          rel="noopener noreferrer"
+          tabindex="0"
+          target="_blank"
+        >
+          {{ i18n.t('apps.maps.requestKey') }}
+        </a>
+      </div>
+    </form>
+    @if (!mapKeyEditorOpen() && loadingTiles()) {
+      <div class="offline" role="status">{{ i18n.t('apps.maps.loadingTiles') }}</div>
+    }
+    @if (!mapKeyEditorOpen() && offline()) {
+      <div class="offline" role="alert">
+        <b>{{ i18n.t('apps.maps.mapUnavailable') }}</b>
+        <p>{{ i18n.t(tileAccess() === 'failed' ? 'apps.maps.tileAccessFailed' : 'apps.maps.tilesFailed') }}</p>
+        <button class="btn" (click)="retryTiles()" tabindex="0" type="button">
+          {{ i18n.t('apps.maps.retryMap') }}
+        </button>
+      </div>
+    }
+  </div>
 </div>

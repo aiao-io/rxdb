@@ -25,8 +25,6 @@ export const WIDGET_PREVIEWS = {
 export class WidgetPreview {
   private readonly widgets = inject(DesktopWidgets);
   protected readonly i18n = useI18n();
-  readonly def = input.required<DesktopWidgetDef>();
-  readonly caption = input(false);
   protected readonly added = computed(() => this.widgets.ids().includes(this.def().id));
   protected readonly info = computed(() => WIDGET_PREVIEWS[this.def().id]);
   protected readonly imageOf = desktopIconImage;
@@ -42,15 +40,18 @@ export class WidgetPreview {
     { hour: 16, temp: 64, icon: 'g-sun' }
   ];
 
+  readonly def = input.required<DesktopWidgetDef>();
+  readonly caption = input(false);
+
   protected hourLabel(hour: number): string {
-    return this.i18n.formatDate(Date.UTC(2000, 0, 1, hour), { hour: 'numeric', timeZone: 'UTC' });
+    return this.i18n.formatDate(new Date(Date.UTC(2000, 0, 1, hour)), { hour: 'numeric', timeZone: 'UTC' });
   }
 
   protected add(): void {
     if (!this.added()) this.widgets.add(this.def().id);
   }
 
-  protected drag(event: DragEvent): void {
+  protected drag(event: DragEvent, tile: HTMLElement): void {
     const transfer = event.dataTransfer;
     if (!transfer || this.added()) {
       event.preventDefault();
@@ -58,5 +59,8 @@ export class WidgetPreview {
     }
     transfer.effectAllowed = 'copy';
     transfer.setData(WIDGET_DRAG_TYPE, this.def().id);
+    const { left, top } = tile.getBoundingClientRect();
+    transfer.setDragImage(tile, event.clientX - left, event.clientY - top);
+    event.stopPropagation();
   }
 }

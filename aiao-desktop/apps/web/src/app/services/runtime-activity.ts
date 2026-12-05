@@ -40,6 +40,7 @@ export class RuntimeActivity {
     this.wm.windows().map(win => ({
       id: win.id,
       appId: win.appId,
+      icon: win.app.icon,
       title: win.title(),
       source:
         win.app.kind === 'web' ? this.t('apps.activity.source.webApp')

@@ -74,9 +74,13 @@ capabilities: []
 
 回归入口：`pnpm nx run aiao-desktop-e2e:e2e --args='--group=external-content --parallel=1'`；无障碍回归用同一命令把组名换成 `a11y`。`external-content` 组用受控网站响应覆盖百度地址及另一普通域名的原站加载、表单提交、前进后退、刷新、无阅读代理请求、临时会话隔离、宿主跨源隔离及外部打开；`a11y.safari.*` 检查新链接的名称、Tab / Enter 路径与 axe。2026-11-16 上述两组在正式构建上通过；web 的 1352 条单测、既有覆盖率门槛、web/e2e 的 lint 与 typecheck 通过。受控响应不代表百度线上可用性；另用真实网络确认本地正式构建可显示百度首页，证据与边界见[本次验收](../../evidence/2026-11-16/safari-no-reader/README.md)。`externalContent.safariHintShown` 当时检查原站页面上的浏览器打开提示。
 
-## 网页工具栏移除（2026-12-05）
+## Safari 界面更新（2026-12-05）
 
 普通网页占满 Safari 内容区。`external-content` 组的 `safari.noBrowserToolbar` 检查工具栏已移除。`a11y.safari.frameNamed` 通过键盘打开网页并核对 iframe 的可访问名称。
+
+起始页的内置收藏按豆包、百度、文心助手排序。图标取自豆包和百度官网以及文心助手的应用清单，随网页构建发布。已有库首次读取 Safari 数据时迁移收藏种子到版本 2，保留个人收藏。`safari-storage` 组的 `safariStorage.defaultFavourites` 核对起始页的三个地址、顺序及图标加载，`desktop-data.spec.ts` 覆盖新建和升级。
+
+`Safari` 起始页底部的隐私报告已移除，由 `safari-storage` 组的 `safariStorage.noPrivacyReport` 检查。
 
 ## References
 

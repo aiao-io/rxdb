@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect } from 'playwright/test';
 
+import { checkLocalChatAccessibility } from './local-chat.mjs';
 import { checkClockAccessibility } from './clock-alarms.mjs';
 import { checkResourceAccessibility } from './offline-resources.mjs';
 import { checkActivityAccessibility } from './runtime-activity.mjs';
@@ -128,16 +129,31 @@ const KEYS = [
   'a11y.safari.frameNamed',
   'a11y.fileOperations.keyboardImport',
   'a11y.fileOperations.namedDialogs',
+  'a11y.textedit.keyboardSheet',
   'a11y.fileOperations.keyboardAndFocus',
   'a11y.fileOperations.noViolations',
+  'a11y.appStore.keyboardControls',
+  'a11y.appStore.noViolations',
+  'a11y.books.keyboardControls',
+  'a11y.books.noViolations',
   'a11y.activity.keyboardControls',
   'a11y.activity.noViolations',
+  'a11y.localChat.keyboardControls',
+  'a11y.localChat.noViolations',
   'a11y.clock.keyboardControls',
   'a11y.clock.noViolations',
+  'a11y.preview.keyboardControls',
+  'a11y.tv.keyboardControls',
+  'a11y.tv.noViolations',
   'a11y.mail.keyboardControls',
   'a11y.mail.noViolations',
+  'a11y.messages.sidebarSplitter',
+  'a11y.messages.sidebarKeyboard',
+  'a11y.voice.sidebarKeyboard',
   'a11y.resources.keyboardControls',
-  'a11y.resources.noViolations'
+  'a11y.resources.noViolations',
+  'a11y.widgets.keyboardControls',
+  'a11y.widgets.noViolations'
 ];
 
 /** 按点分路径往嵌套对象里写值。 */
@@ -319,16 +335,12 @@ export const a11y = {
         ),
         ascending(dockStops) ? [] : ['Dock 的停靠点不是从左到右']
       );
-      const iconStops = desktopStops.filter(stop => desktopNames.includes(stop.name));
-      const weatherStops = desktopStops.filter(stop => /^(Retry|Refresh) weather$/.test(stop.name));
       tabPath.desktopAfterDock = problems(
         sameList(
-          iconStops.map(stop => stop.name),
+          desktopStops.map(stop => stop.name),
           desktopNames
         ),
-        desktopNames.length >= 5 ? [] : ['桌面缺少既有图标'],
-        weatherStops.length === 1 ? [] : ['桌面天气应有一个可达的刷新或重试按钮'],
-        desktopStops.length === iconStops.length + weatherStops.length ? [] : ['桌面出现未登记的停靠点']
+        desktopNames.length >= 5 ? [] : ['桌面缺少既有图标']
       );
       tabPath.regionsInVisibleOrder = sameList(collapse(stops.map(stop => stop.region)), [
         'menubar',
@@ -1745,6 +1757,93 @@ export const a11y = {
       fileOperations.noViolations = violations;
     });
 
+    const textedit = {};
+    await guarded('textedit', textedit, async () => {
+      await session.helpers.closeAll();
+      await session.helpers.launch('TextEdit');
+      const editor = win('textedit');
+      const body = editor.getByRole('textbox', { name: 'Document text' });
+      await expect(editor.getByRole('toolbar', { name: 'Text formatting' })).toBeVisible();
+      await body.focus();
+      await press('ControlOrMeta+s');
+      const sheet = page.getByRole('dialog', { name: 'Save — TextEdit' });
+      const field = sheet.getByRole('textbox', { name: 'Save As:' });
+      await expect(field).toBeFocused();
+      await press('Tab');
+      await expect(sheet.getByRole('button', { name: 'Tags:' })).toBeFocused();
+      await press('Space');
+      await expect(sheet.getByRole('group', { name: 'Tags:' })).toBeVisible();
+      await press('Escape');
+      await expect(sheet.getByRole('group', { name: 'Tags:' })).toHaveCount(0);
+      await press('Escape');
+      await expect(sheet).toHaveCount(0);
+      await expect(body).toBeFocused();
+      textedit.keyboardSheet = [];
+    });
+
+    const books = {};
+    await guarded('books', books, async () => {
+      await session.helpers.closeAll();
+      await session.helpers.launch('Books');
+      const window = win('books');
+      const search = window.getByRole('searchbox', { name: 'Search' });
+      const library = window.getByRole('navigation', { name: 'Library' });
+      await expect(library.getByRole('button', { name: 'All Books' })).toHaveAttribute('aria-current', 'page');
+      await expect(window.getByRole('region', { name: 'All Books' })).toBeVisible();
+      const shelfAxe = await new AxeBuilder({ page }).include('.books-library').analyze();
+      await search.focus();
+      await page.keyboard.type('carroll');
+      const alice = window.getByRole('button', { name: /Alice’s Adventures in Wonderland/ });
+      expect((await tabTo(info => info.app === 'books' && info.name?.includes('Alice’s Adventures'))).found).toBe(true);
+      await expect(alice).toBeFocused();
+      await press('Enter');
+      const back = window.getByRole('button', { name: 'Back to Library' });
+      await expect(back).toBeFocused();
+      await press('Tab');
+      const toggle = window.getByRole('button', { name: 'Contents' });
+      await expect(toggle).toBeFocused();
+      await press('Space');
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      const contents = window.getByRole('navigation', { name: 'Contents' });
+      await expect(contents.getByRole('button', { name: 'Down the Rabbit-Hole' })).toHaveAttribute('aria-current', 'location');
+      const readerAxe = await new AxeBuilder({ page }).include('app-book-reader').analyze();
+      await press('Shift+Tab');
+      await expect(back).toBeFocused();
+      await press('Enter');
+      await expect(alice).toBeFocused();
+      books.keyboardControls = [];
+      books.noViolations = [...shelfAxe.violations, ...readerAxe.violations].map(violation => violation.id);
+    });
+
+    const appStore = {};
+    await guarded('appStore', appStore, async () => {
+      await session.helpers.closeAll();
+      await session.helpers.launch('App Store');
+      const store = win('appstore');
+      const navigation = store.getByRole('navigation', { name: 'App Store Sections' });
+      const search = store.getByRole('searchbox', { name: 'Search Apps' });
+      const discover = navigation.getByRole('button', { name: 'Discover' });
+      await expect(discover).toHaveAttribute('aria-current', 'page');
+      const axe = await new AxeBuilder({ page }).include('app-app-store').analyze();
+      appStore.noViolations = axe.violations.map(violation => violation.id);
+      await tabTo(info => info.name === 'Search Apps');
+      await expect(search).toBeFocused();
+      await page.keyboard.type('notes');
+      await expect(store.getByRole('heading', { name: 'Search Results' })).toBeVisible();
+      await expect(store.getByRole('button', { name: 'Get Freeform' })).toHaveCount(0);
+      const get = store.getByRole('button', { name: 'Get Notes' });
+      await tabTo(info => info.name === 'Get Notes');
+      await expect(get).toBeFocused();
+      await press('Space');
+      await expect(store.getByRole('button', { name: 'Notes added' })).toBeFocused();
+      await expect(store.getByRole('status')).toHaveText('Notes added in the demo.');
+      await tabTo(info => info.name === 'Updates');
+      await press('Enter');
+      await expect(store.getByRole('heading', { name: 'Updates' })).toBeVisible();
+      await expect(search).toHaveValue('');
+      appStore.keyboardControls = [];
+    });
+
     const resources = {};
     await guarded('resources', resources, async () =>
       Object.assign(resources, await checkResourceAccessibility(session))
@@ -1752,8 +1851,36 @@ export const a11y = {
     const activity = {};
     await guarded('activity', activity, async () => Object.assign(activity, await checkActivityAccessibility(session)));
 
+    const localChat = {};
+    await guarded('localChat', localChat, async () => Object.assign(localChat, await checkLocalChatAccessibility(session)));
+
     const clock = {};
     await guarded('clock', clock, async () => Object.assign(clock, await checkClockAccessibility(session)));
+
+    const tv = {};
+    await guarded('tv', tv, async () => {
+      await session.helpers.closeAll();
+      await session.helpers.launch('TV');
+      const window = win('tv');
+      const navigation = window.getByRole('navigation', { name: 'TV' });
+      await expect(navigation.getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+      expect((await tabTo(info => info.app === 'tv' && info.name === 'Search')).found).toBe(true);
+      await expect(window.getByRole('searchbox', { name: 'Search' })).toBeFocused();
+      expect((await tabTo(info => info.app === 'tv' && info.name === 'Live TV')).found).toBe(true);
+      await press('Space');
+      await expect(navigation.getByRole('button', { name: 'Live TV' })).toHaveAttribute('aria-current', 'page');
+      const channel = window.getByRole('button', { name: 'NHK WORLD-JAPAN' });
+      expect((await tabTo(info => info.app === 'tv' && info.name === 'NHK WORLD-JAPAN')).found).toBe(true);
+      await expect(channel).toBeFocused();
+      await press('Enter');
+      await expect(window.getByRole('button', { name: 'Back to browsing' })).toBeFocused();
+      await expect(window.locator('app-tv .browser')).toHaveAttribute('inert', '');
+      await press('Escape');
+      await expect(channel).toBeFocused();
+      tv.keyboardControls = [];
+      const axe = await new AxeBuilder({ page }).include('app-tv').analyze();
+      tv.noViolations = axe.violations.map(violation => violation.id);
+    });
 
     const mail = {};
     await guarded('mail', mail, async () => {
@@ -1770,6 +1897,21 @@ export const a11y = {
       await press('Space');
       await expect(window.locator('[data-box="Inbox"]')).toBeVisible();
       await expect(window.getByRole('group', { name: 'Mail actions' })).toBeVisible();
+      for (const name of ['Mailboxes', 'Message List']) {
+        const separator = window.getByRole('separator', { name });
+        expect(
+          (await tabTo(info => info.app === 'mail' && info.role === 'separator' && info.name === name)).found
+        ).toBe(true);
+        await press('Home');
+        const min = await separator.getAttribute('aria-valuemin');
+        await expect(separator).toHaveAttribute('aria-valuenow', min);
+        await press('ArrowRight');
+        await expect(separator).toHaveAttribute('aria-valuenow', String(Number(min) + 16));
+        await press('End');
+        await expect(separator).toHaveAttribute('aria-valuenow', await separator.getAttribute('aria-valuemax'));
+        await expect(separator).toBeFocused();
+        await press('Home');
+      }
       await press('Meta+f');
       const search = window.getByRole('textbox', { name: 'Search mail', exact: true });
       await expect(search).toBeFocused();
@@ -1778,11 +1920,151 @@ export const a11y = {
       await expect(trigger).toBeFocused();
       await press('Enter');
       await expect(search).toBeFocused();
-      const axe = await new AxeBuilder({ page }).include('.mail-header').analyze();
+      const axe = await new AxeBuilder({ page }).include('.mail-header').include('.mail-divider').analyze();
       mail.keyboardControls = true;
       mail.noViolations = axe.violations;
       await press('Escape');
       await session.helpers.closeAll();
+    });
+
+    const messages = {};
+    await guarded('messages', messages, async () => {
+      await session.helpers.closeAll();
+      expect(await openFromDock('Messages', 'messages')).toBe(true);
+      const window = win('messages');
+      const name = 'Conversation Sidebar';
+      const splitter = window.getByRole('separator', { name });
+      await expect(splitter).toHaveAttribute('aria-orientation', 'vertical');
+      await expect(splitter).toHaveAttribute('aria-controls', await window.locator('.msg-list').getAttribute('id'));
+      expect(await window.ariaSnapshot()).toContain(`- separator "${name}"`);
+      messages.sidebarSplitter = true;
+      expect((await tabTo(info => info.app === 'messages' && info.role === 'separator' && info.name === name)).found).toBe(true);
+      const search = window.getByRole('textbox', { name: 'Search conversations', exact: true });
+      const initial = Number(await splitter.getAttribute('aria-valuenow'));
+      await press('ArrowLeft');
+      await expect.poll(async () => Number(await splitter.getAttribute('aria-valuenow'))).toBeLessThan(initial);
+      await press('Home');
+      await expect(splitter).toHaveAttribute('aria-valuenow', await splitter.getAttribute('aria-valuemin'));
+      await expect(search).toBeHidden();
+      await expect(splitter).toBeFocused();
+      await press('ArrowRight');
+      await expect(search).toBeVisible();
+      await press('End');
+      const expanded = await splitter.getAttribute('aria-valuemax');
+      await expect(splitter).toHaveAttribute('aria-valuenow', expanded);
+      await press('Enter');
+      await expect(search).toBeHidden();
+      await press('Enter');
+      await expect(splitter).toHaveAttribute('aria-valuenow', expanded);
+      await press('Home');
+      await press('Meta+f');
+      await expect(search).toBeFocused();
+      messages.sidebarKeyboard = true;
+      await session.helpers.closeAll();
+    });
+
+    const preview = {};
+    await guarded('preview', preview, async () => {
+      await session.helpers.closeAll();
+      await session.helpers.desktopIcon('Interface Guidelines.pdf').dblclick();
+      const window = win('preview');
+      const sidebarButton = window.getByRole('button', { name: 'Sidebar Options' });
+      const thumbnails = window.getByRole('complementary', { name: 'Thumbnails' });
+      await expect(sidebarButton).toBeVisible();
+      expect((await tabTo(info => info.app === 'preview' && info.name === 'Sidebar Options')).found).toBe(true);
+      await press('Enter');
+      const hide = page.getByRole('menuitemcheckbox', { name: 'Hide Sidebar' });
+      await expect(hide).toBeFocused();
+      await press('Enter');
+      await expect(thumbnails).toBeHidden();
+      await expect(sidebarButton).toBeFocused();
+      await press('Enter');
+      await expect(hide).toBeFocused();
+      await press('ArrowDown');
+      await expect(page.getByRole('menuitemcheckbox', { name: 'Thumbnails' })).toBeFocused();
+      await press('Enter');
+      await expect(thumbnails.getByRole('button', { name: 'Page 1' })).toHaveAttribute('aria-current', 'page');
+      const splitter = window.getByRole('separator', { name: 'Sidebar' });
+      expect((await tabTo(info => info.app === 'preview' && info.role === 'separator')).found).toBe(true);
+      await press('Home');
+      const min = await splitter.getAttribute('aria-valuemin');
+      await expect(splitter).toHaveAttribute('aria-valuenow', min);
+      await press('ArrowRight');
+      await expect(splitter).toHaveAttribute('aria-valuenow', String(Number(min) + 16));
+      await press('ControlOrMeta+f');
+      const search = window.getByRole('searchbox', { name: 'Search' });
+      await expect(search).toBeFocused();
+      await search.pressSequentially('materials');
+      await expect(window.locator('[data-pv-textlayer] mark').first()).toBeVisible();
+      await press('Escape');
+      await expect(window.getByRole('button', { name: 'Search', exact: true })).toBeFocused();
+      await expect(window.locator('[data-pv-textlayer]')).toHaveCount(0);
+      const axe = await new AxeBuilder({ page }).include('.win[data-app="preview"]').analyze();
+      preview.keyboardControls = axe.violations;
+      await session.helpers.closeAll();
+    });
+
+    const voice = {};
+    await guarded('voice', voice, async () => {
+      await session.helpers.closeAll();
+      await session.helpers.launch('Voice Memos');
+      const window = win('voice');
+      const splitter = window.getByRole('separator', { name: 'Sidebar' });
+      await expect(splitter).toHaveAttribute('aria-orientation', 'vertical');
+      await expect(splitter).toHaveAttribute('aria-controls', await window.locator('.sbar').getAttribute('id'));
+      expect(await window.ariaSnapshot()).toContain('- separator "Sidebar"');
+      expect((await tabTo(info => info.app === 'voice' && info.role === 'separator' && info.name === 'Sidebar')).found).toBe(true);
+      await press('Home');
+      await expect(splitter).toHaveAttribute('aria-valuenow', await splitter.getAttribute('aria-valuemin'));
+      await expect(window.getByRole('button', { name: 'Record', exact: true })).toBeVisible();
+      await press('End');
+      await expect(splitter).toHaveAttribute('aria-valuenow', await splitter.getAttribute('aria-valuemax'));
+      await expect(splitter).toBeFocused();
+      const axe = await new AxeBuilder({ page }).include('.voice-window .sidebar-splitter').analyze();
+      voice.sidebarKeyboard = axe.violations;
+      await session.helpers.closeAll();
+    });
+
+    const widgets = {};
+    await guarded('widgets', widgets, async () => {
+      await session.helpers.closeAll();
+      const desktop = page.locator('#desktop');
+      const entryPoint = { x: 420, y: 180 };
+      await desktop.locator('.wgt-slot[data-widget="stocks"]').click({ button: 'right' });
+      await page.getByRole('menuitem', { name: 'Remove Widget', exact: true }).click();
+      await desktop.click({ button: 'right', position: entryPoint });
+      await page.getByRole('menuitem', { name: 'Edit Widgets…', exact: true }).click();
+      const gallery = page.getByRole('region', { name: 'Edit Widgets…' });
+      const search = gallery.getByRole('searchbox', { name: 'Search Widgets' });
+      const done = gallery.getByRole('button', { name: 'Done' });
+      await expect(search).toBeFocused();
+      await press('Shift+Tab');
+      await expect(desktop.getByRole('button', { name: 'Remove Weather widget' })).toBeFocused();
+      await press('Tab');
+      await expect(search).toBeFocused();
+      await page.keyboard.type('stock');
+      await expect(gallery.locator('[data-preview]')).toHaveCount(1);
+      const add = gallery.getByRole('button', { name: 'Add Stocks widget' });
+      await press('Tab');
+      await expect(gallery.getByRole('button', { name: 'Clear Search' })).toBeFocused();
+      await press('Tab');
+      await expect(gallery.getByRole('button', { name: 'All Widgets' })).toBeFocused();
+      await press('Tab');
+      await expect(gallery.getByRole('button', { name: 'Stocks', exact: true })).toBeFocused();
+      await press('Tab');
+      await expect(add).toBeFocused();
+      await press('Space');
+      await expect(desktop.locator('.wgt-slot[data-widget="stocks"]')).toBeVisible();
+      await expect(gallery.getByRole('button', { name: 'Stocks widget added' })).toBeFocused();
+      await press('Tab');
+      await expect(done).toBeFocused();
+      await press('Tab');
+      await expect(desktop.getByRole('group', { name: 'Calendar', exact: true })).toBeFocused();
+      const axe = await new AxeBuilder({ page }).include('.wg-gallery').analyze();
+      widgets.noViolations = axe.violations.map(violation => violation.id);
+      await press('Escape');
+      await expect(gallery).toHaveCount(0);
+      widgets.keyboardControls = [];
     });
 
     return {
@@ -1797,9 +2079,18 @@ export const a11y = {
         axe: axeResult,
         safari,
         fileOperations,
+        textedit,
+        appStore,
+        books,
         mail,
+        messages,
         activity,
+        localChat,
         clock,
+        tv,
+        preview,
+        voice,
+        widgets,
         resources
       }
     };

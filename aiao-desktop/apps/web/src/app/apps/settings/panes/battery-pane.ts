@@ -57,7 +57,14 @@ const LOW_POWER_LABELS: Readonly<Record<LowPowerMode, string>> = {
       </div>
       <div class="st-item">
         <div class="lb">Optimised battery charging</div>
-        <div class="rt"><div [(appSwitch)]="settings.optimisedCharging" data-k="obc"></div></div>
+        <div class="rt">
+          <button
+            [(appSwitch)]="settings.optimisedCharging"
+            aria-label="Optimized Battery Charging"
+            data-k="obc"
+            type="button"
+          ></button>
+        </div>
       </div>
     </div>
   `

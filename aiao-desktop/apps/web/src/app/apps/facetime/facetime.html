@@ -1,5 +1,11 @@
 <div class="wb">
-  <div class="sbar" data-drag style="width: 270px; padding-top: 0">
+  <app-resizable-sidebar
+    class="sbar"
+    [contentMinWidth]="220"
+    [sidebarMinWidth]="150"
+    data-drag
+    style="--sidebar-default-width: 270px; padding-top: 0"
+  >
     <div class="sb-top"><app-traffic-lights /></div>
     <div style="padding: 0 10px 10px">
       <button
@@ -13,7 +19,7 @@
         {{ i18n.t('apps.facetime.newFaceTime') }}
       </button>
     </div>
-    <div data-ftlist style="overflow: auto; padding: 0 8px">
+    <div class="sidebar-scroll scroll" data-ftlist data-nodrag style="padding: 0 8px">
       @for (call of calls(); track $index; let i = $index) {
         <div
           class="si"
@@ -34,7 +40,7 @@
         </div>
       }
     </div>
-  </div>
+  </app-resizable-sidebar>
   <div class="wmain" style="background: #111114">
     <div class="tbar" data-drag style="height: 52px; background: transparent; border: 0"></div>
     <div

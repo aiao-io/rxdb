@@ -1,5 +1,13 @@
 <div class="wb">
-  <div class="sbar" [style.display]="sidebar() ? null : 'none'" data-drag style="width: 196px">
+  <app-resizable-sidebar
+    class="sbar"
+    [contentMinWidth]="380"
+    [sidebarMinWidth]="150"
+    [sidebarOpen]="sidebar()"
+    [style.display]="sidebar() ? null : 'none'"
+    data-drag
+    style="--sidebar-default-width: 196px"
+  >
     <div style="display: flex; align-items: center; height: 38px; padding: 0 10px 0 12px">
       @if (sidebar()) {
         <app-traffic-lights />
@@ -29,27 +37,29 @@
         <svg appIcon="g-sidebar"></svg>
       </button>
     </div>
-    <div class="grp">
-      <div class="gh">{{ i18n.t('apps.notes.onThisBrowser') }}</div>
-      @for (item of folders(); track item.name) {
-        <button
-          class="si"
-          [attr.aria-pressed]="folder() === item.name"
-          [attr.data-folder]="item.name"
-          [class.on]="folder() === item.name"
-          [disabled]="busy() || win.closePending()"
-          (click)="pickFolder(item.name)"
-          style="width: 100%; text-align: left; border: 0"
-          tabindex="0"
-          type="button"
-        >
-          <svg class="ico" [appIcon]="item.icon"></svg>
-          <span class="nm">{{ item.name }}</span>
-          <span class="tail">{{ item.count }}</span>
-        </button>
-      }
+    <div class="sidebar-scroll scroll" data-nodrag>
+      <div class="grp">
+        <div class="gh">{{ i18n.t('apps.notes.onThisBrowser') }}</div>
+        @for (item of folders(); track item.name) {
+          <button
+            class="si"
+            [attr.aria-pressed]="folder() === item.name"
+            [attr.data-folder]="item.name"
+            [class.on]="folder() === item.name"
+            [disabled]="busy() || win.closePending()"
+            (click)="pickFolder(item.name)"
+            style="width: 100%; text-align: left; border: 0"
+            tabindex="0"
+            type="button"
+          >
+            <svg class="ico" [appIcon]="item.icon"></svg>
+            <span class="nm">{{ item.name }}</span>
+            <span class="tail">{{ item.count }}</span>
+          </button>
+        }
+      </div>
     </div>
-  </div>
+  </app-resizable-sidebar>
   <div class="nt">
     <div class="nt-list">
       <div class="nt-search" data-drag style="display: flex; gap: 8px; align-items: center; padding-top: 9px">

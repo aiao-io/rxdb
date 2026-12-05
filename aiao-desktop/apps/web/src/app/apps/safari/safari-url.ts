@@ -28,9 +28,9 @@ const decode = (text: string): string => {
 export const hostOf = (url: string): string => stripScheme(url).split('/')[0];
 
 const LOCAL_FAVICONS = new Map([
-  ['doubao.com', 'icons/safari/doubao.png'],
-  ['baidu.com', 'icons/safari/baidu.png'],
-  ['wenxin.baidu.com', 'icons/safari/wenxin.png']
+  ['doubao.com', 'icons/safari/doubao.webp'],
+  ['baidu.com', 'icons/safari/baidu.webp'],
+  ['wenxin.baidu.com', 'icons/safari/wenxin.webp']
 ]);
 
 /** 内置收藏使用本地图标，其他站点通过 DuckDuckGo 取得图标。 */

@@ -1,12 +1,12 @@
 import {
-  Component,
-  DestroyRef,
-  ElementRef,
-  Injector,
   afterNextRender,
   afterRenderEffect,
+  Component,
   computed,
+  DestroyRef,
+  ElementRef,
   inject,
+  Injector,
   signal,
   viewChild
 } from '@angular/core';
@@ -20,13 +20,16 @@ import { DesktopWindow } from '../../services/desktop-window';
 import { PopoverService } from '../../services/popover';
 import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
+import { fileTransfer } from '../../shared/file-drop';
 import { FocusTrap } from '../../shared/focus-trap';
 import { MONS } from '../../shared/format';
 import { Icon } from '../../shared/icon';
+import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { MailComposer } from '../mail/mail-composer';
 import { searchCommons } from './commons-search';
-import { ImportedPhoto, PhotoLibrary } from './photo-library';
+import { localPhotoId, PHOTO_FILE_TYPES, readLocalPhoto } from './local-photo';
+import { IMPORTED_ALBUM, ImportedPhoto, PhotoLibrary } from './photo-library';
 import { PhotoSrc } from './photo-loader';
 import { longDate, photoDate, thumbAt, zoomStep } from './photos-data';
 import { PhotoAsset } from './photos.entities';
@@ -56,28 +59,31 @@ const LIBRARY_VIEWS = [
   ['Library', 'g-gallery', 'apps.photos.library'],
   ['Recents', 'g-clock-a', 'apps.photos.recents'],
   ['Favourites', 'g-star', 'apps.photos.favourites'],
-  ['Memories', 'g-star', 'apps.photos.memories'],
-  [RECENTLY_DELETED, 'g-tag', 'apps.photos.recentlyDeleted']
+  ['Memories', 'g-star', 'apps.photos.memories']
 ] as const;
 
 const GROUPS = [
-  { name: 'Years', width: 38, key: 'apps.photos.years' },
-  { name: 'Months', width: 44, key: 'apps.photos.months' },
-  { name: 'Days', width: 36, key: 'apps.photos.days' },
-  { name: 'All', width: 32, key: 'apps.photos.all' }
+  { name: 'Years', key: 'apps.photos.years' },
+  { name: 'Months', key: 'apps.photos.months' },
+  { name: 'Days', key: 'apps.photos.days' },
+  { name: 'All', key: 'apps.photos.all' }
 ] as const;
 
 /** 侧栏视图名的目录键；名字不在清单里时原样返回。 */
-const viewKey = (name: string): string => LIBRARY_VIEWS.find(([viewName]) => viewName === name)?.[2] ?? name;
+const viewKey = (name: string): string => {
+  if (name === IMPORTED_ALBUM) return 'apps.photos.imports';
+  if (name === RECENTLY_DELETED) return 'apps.photos.recentlyDeleted';
+  return LIBRARY_VIEWS.find(([viewName]) => viewName === name)?.[2] ?? name;
+};
 
 /** 「回忆」只挑这几个相簿。 */
 const MEMORY_ALBUMS = ['Skies', 'Travel', 'Coast'];
 
 const COLUMNS: Readonly<Record<PhotoGroup, string>> = {
-  Years: 'repeat(auto-fill,minmax(340px,1fr))',
-  Months: 'repeat(auto-fill,minmax(240px,1fr))',
-  Days: 'repeat(auto-fill,minmax(190px,1fr))',
-  All: 'repeat(auto-fill,minmax(126px,1fr))'
+  Years: 'repeat(auto-fill,minmax(min(100%, 300px),1fr))',
+  Months: 'repeat(auto-fill,minmax(min(100%, 215px),1fr))',
+  Days: 'repeat(auto-fill,minmax(min(100%, 160px),1fr))',
+  All: 'repeat(auto-fill,minmax(min(100%, var(--photo-size)),1fr))'
 };
 
 const groupKey = (photo: PhotoAsset, group: PhotoGroup): string => {
@@ -102,9 +108,16 @@ const bucketOf = (key: string, items: readonly PhotoAsset[], group: PhotoGroup):
 @Component({
   selector: 'app-photos',
   providers: [ContentActions],
-  imports: [FocusTrap, Icon, PhotoSrc, TrafficLights],
-  host: { style: 'display: contents', '(keydown)': 'key($event)' },
-  templateUrl: './photos.html'
+  imports: [FocusTrap, Icon, PhotoSrc, ResizableSidebar, TrafficLights],
+  host: {
+    style: 'display: contents',
+    '(keydown)': 'key($event)',
+    '(dragover)': 'dragOver($event)',
+    '(dragleave)': 'dragLeave($event)',
+    '(drop)': 'drop($event)'
+  },
+  templateUrl: './photos.html',
+  styleUrl: './photos.scss'
 })
 export class PhotosApp {
   private readonly win = inject(DesktopWindow);
@@ -115,12 +128,18 @@ export class PhotosApp {
   private readonly mail = inject(MailComposer);
   private readonly injector = inject(Injector);
   private readonly searchField = viewChild.required<ElementRef<HTMLInputElement>>('search');
+  private readonly picker = viewChild.required<ElementRef<HTMLInputElement>>('picker');
+  private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
   private readonly strip = viewChild<ElementRef<HTMLElement>>('strip');
   private destroyed = false;
+  private anchor: PhotoAsset['id'] | null = null;
 
   protected readonly i18n = usePhotosI18n();
   protected readonly writing = signal(false);
   protected readonly writeError = signal('');
+  protected readonly dropping = signal(false);
+  protected readonly importing = signal(false);
+  protected readonly fileTypes = PHOTO_FILE_TYPES;
   protected readonly actions = inject(ContentActions);
   protected readonly libraryViews = LIBRARY_VIEWS;
   protected readonly groups = GROUPS;
@@ -130,29 +149,36 @@ export class PhotosApp {
   protected readonly thumbAt = thumbAt;
   protected readonly view = signal('Library');
   protected readonly recentlyDeleted = RECENTLY_DELETED;
+  protected readonly importedAlbum = IMPORTED_ALBUM;
+  protected readonly localPhotoId = localPhotoId;
   protected readonly group = signal<PhotoGroup>('All');
   /** 正在查看的照片（详情页）。 */
   protected readonly opened = signal<string | null>(null);
   /** 网格里选中的格子；点一下只换选中，不重绘，双击才打开。 */
-  protected readonly picked = signal<string | null>(null);
+  protected readonly picked = signal<readonly string[]>([]);
+  protected readonly tileSize = signal(108);
   /** 详情页的缩放档位（1 / 2 / 4）。 */
   protected readonly zoom = signal(1);
   /** 等确认删除的照片。 */
-  protected readonly confirmDelete = signal<PhotoAsset | null>(null);
+  protected readonly confirmDelete = signal<readonly PhotoAsset[] | null>(null);
   protected readonly query = signal('');
   protected readonly web = signal<WebState | null>(null);
   protected readonly info = signal(true);
   /** 侧栏相簿；第一次导入时再多出「Imported」。 */
-  protected readonly albums = computed(() => this.library.albums().map(album => album.name));
+  protected readonly albums = computed(() =>
+    this.library
+      .albums()
+      .map(album => album.name)
+      .filter(name => name !== IMPORTED_ALBUM)
+  );
 
   /** 当前侧栏选择与搜索词对应的照片；废纸篓里的照片只出现在 Recently Deleted。 */
   protected readonly list = computed(() => {
     const view = this.view();
     let photos = this.library.photos();
-    if (view === RECENTLY_DELETED) {
-      photos = photos.filter(photo => this.library.trash().has(photo.id));
-    } else {
-      photos = photos.filter(photo => !this.library.trash().has(photo.id));
+    const trash = this.library.trash();
+    photos = photos.filter(photo => trash.has(photo.id) === (view === RECENTLY_DELETED));
+    if (view !== RECENTLY_DELETED) {
       if (view === 'Favourites') photos = photos.filter(photo => photo.favourite);
       else if (view === 'Recents') photos = photos.slice(0, 18);
       else if (view === 'Memories') photos = photos.filter(photo => MEMORY_ALBUMS.includes(photo.album));
@@ -164,14 +190,17 @@ export class PhotosApp {
       [photo.title, photo.place, photo.album, photo.credit, photo.date].join(' ').toLowerCase().includes(query)
     );
   });
-  protected readonly detail = computed(() => this.opened() !== null);
+  protected readonly detail = computed(() => !!this.selected());
   protected readonly big = computed(() => this.group() !== 'All');
   protected readonly columns = computed(() => COLUMNS[this.group()]);
-  protected readonly selected = computed(() => this.library.photos().find(photo => photo.id === this.opened()));
-  protected readonly current = computed(() => {
-    const id = this.opened() ?? this.picked();
-    return this.library.photos().find(photo => photo.id === id);
+  protected readonly selected = computed(() => this.list().find(photo => photo.id === this.opened()));
+  protected readonly selection = computed(() => {
+    const selected = this.selected();
+    if (selected) return [selected];
+    const ids = new Set(this.picked());
+    return this.list().filter(photo => ids.has(photo.id));
   });
+  protected readonly current = computed(() => this.selection().at(-1));
   protected readonly position = computed(() => this.list().findIndex(photo => photo.id === this.opened()) + 1);
   protected readonly buckets = computed<readonly Bucket[]>(() => {
     const list = this.list();
@@ -195,18 +224,19 @@ export class PhotosApp {
   });
   protected readonly status = computed(() => {
     const photo = this.current();
-    if (this.detail() && photo)
-      return [photo.place || photo.album, photo.date, photo.credit].filter(Boolean).join(' · ');
+    if (this.detail() && photo) return [photo.place, photo.date, photo.credit].filter(Boolean).join(' · ');
+    const selected = this.selection().length;
+    if (selected > 0) return this.i18n.t('apps.photos.selectedCount', { count: selected });
     const count = this.list().length;
-    const favourites = this.library.photos().filter(item => item.favourite).length;
+    const favourites = this.list().filter(item => item.favourite).length;
     const web = this.web();
     const found = web ? this.i18n.t('apps.photos.fromCommons', { count: web.items.length }) : '';
     const tail =
-      this.query() ? found : (
-        this.i18n.t(favourites === 1 ? 'apps.photos.favouritesCountOne' : 'apps.photos.favouritesCountMany', {
+      this.query() ? found
+      : this.view() === RECENTLY_DELETED ? ''
+      : this.i18n.t(favourites === 1 ? 'apps.photos.favouritesCountOne' : 'apps.photos.favouritesCountMany', {
           count: favourites
-        })
-      );
+        });
     return [this.i18n.t(count === 1 ? 'apps.photos.photoCountOne' : 'apps.photos.photoCountMany', { count }), tail]
       .filter(Boolean)
       .join(' · ');
@@ -226,6 +256,23 @@ export class PhotosApp {
     this.win.setMenus(
       computed(() =>
         menus.standard('photos', {
+          [this.i18n.t('shell.menu.sectionFile')]: [
+            {
+              id: 'n',
+              label: this.i18n.t('shell.menu.newWindow'),
+              key: '⌘N',
+              run: () => this.wm.open('photos', { force: true })
+            },
+            {
+              id: 'import',
+              label: this.i18n.t('apps.photos.import'),
+              key: '⇧⌘I',
+              disabled: this.writing() || !!this.confirmDelete(),
+              run: () => this.chooseFiles()
+            },
+            '-',
+            { id: 'w', label: this.i18n.t('shell.menu.closeWindow'), key: '⌘W', run: () => this.wm.closeFront() }
+          ],
           [this.i18n.t('shell.menu.sectionView')]: [
             {
               id: 'y',
@@ -289,7 +336,13 @@ export class PhotosApp {
     const target = event.target as Element;
     if (target.closest('input, textarea, [contenteditable="true"]')) return;
     /* 确认弹层开着时，Esc 与 Tab 由弹层自己处理，其余按键不落在照片上。 */
-    if (this.confirmDelete()) return;
+    if (this.confirmDelete() || event.defaultPrevented) return;
+    if ((event.key === 'Delete' || event.key === 'Backspace') && this.selection().length) {
+      event.preventDefault();
+      this.remove();
+      return;
+    }
+    if (!target.closest('[data-pbody]')) return;
     if (this.detail()) {
       if (event.key === 'ArrowRight') this.keyStep(event, 1);
       if (event.key === 'ArrowLeft') this.keyStep(event, -1);
@@ -307,12 +360,17 @@ export class PhotosApp {
     event.preventDefault();
     const photos = this.list();
     if (!photos.length) return;
-    const at = photos.findIndex(photo => photo.id === this.picked());
-    this.picked.set(photos[(at + moveBy + photos.length) % photos.length].id);
+    const at = photos.findIndex(
+      photo => photo.id === (target.closest('[data-pi]')?.getAttribute('data-pi') ?? this.anchor)
+    );
+    const next = photos[at < 0 ? 0 : (at + moveBy + photos.length) % photos.length].id;
+    this.select(next, event);
+    this.focusTile(next);
   }
 
   protected show(view: string): void {
     this.view.set(view);
+    this.clearSelection();
     this.opened.set(null);
     this.zoom.set(1);
     this.query.set('');
@@ -326,19 +384,54 @@ export class PhotosApp {
     this.zoom.set(1);
   }
 
-  protected select(id: string): void {
-    this.picked.set(id);
+  protected pickTile(event: MouseEvent, id: PhotoAsset['id']): void {
+    event.stopPropagation();
+    (event.currentTarget as HTMLButtonElement).focus({ preventScroll: true });
+    this.select(id, event);
   }
 
-  protected open(id: string): void {
+  protected select(id: PhotoAsset['id'], event?: MouseEvent | KeyboardEvent): void {
+    const additive = event?.metaKey || event?.ctrlKey;
+    if (event?.shiftKey && this.anchor) {
+      const ids = this.list().map(photo => photo.id);
+      const from = ids.indexOf(this.anchor);
+      const to = ids.indexOf(id);
+      if (from >= 0 && to >= 0) {
+        const range = ids.slice(Math.min(from, to), Math.max(from, to) + 1);
+        this.picked.set(additive ? [...new Set([...this.picked(), ...range])] : range);
+        return;
+      }
+    }
+    this.anchor = id;
+    const picked = this.picked();
+    this.picked.set(
+      !additive ? [id]
+      : picked.includes(id) ? picked.filter(item => item !== id)
+      : [...picked, id]
+    );
+  }
+
+  protected clearSelection(): void {
+    this.anchor = null;
+    this.picked.set([]);
+  }
+
+  protected setTileSize(event: Event): void {
+    this.tileSize.set((event.target as HTMLInputElement).valueAsNumber);
+  }
+
+  protected open(id: PhotoAsset['id']): void {
     this.opened.set(id);
-    this.picked.set(id);
+    this.select(id);
     this.zoom.set(1);
+    this.body().nativeElement.focus();
   }
 
   protected back(): void {
+    const id = this.opened();
     this.opened.set(null);
     this.zoom.set(1);
+    if (id) afterNextRender(() => this.focusTile(id), { injector: this.injector });
   }
 
   protected step(delta: number): void {
@@ -359,15 +452,11 @@ export class PhotosApp {
     this.toast.show(favourite ? 'apps.photos.addedToFavourites' : 'apps.photos.removedFromFavourites');
   }
 
-  /** 删除入口：先弹确认，确认后软删（废纸篓视图里是永久删除）。 */
   protected remove(): void {
-    const photo = this.current();
-    if (!photo) {
-      this.toast.show('apps.photos.selectPhotoFirst');
-      return;
-    }
+    const photos = this.selection();
+    if (!photos.length || this.writing()) return;
     this.writeError.set('');
-    this.confirmDelete.set(photo);
+    this.confirmDelete.set(photos);
   }
 
   protected cancelDelete(): void {
@@ -376,53 +465,68 @@ export class PhotosApp {
     this.confirmDelete.set(null);
   }
 
-  /** 确认删除：普通视图移进废纸篓，废纸篓视图里永久删除。 */
   protected async deletePhoto(): Promise<void> {
-    const photo = this.confirmDelete();
-    if (!photo) return;
+    const photos = this.confirmDelete();
+    if (!photos?.length) return;
     const permanent = this.view() === RECENTLY_DELETED;
-    const title = photo.title;
     await this.write(async () => {
-      if (permanent) await this.library.remove(photo);
-      else await this.library.trashPhoto(photo);
+      if (permanent) await this.deleteOriginals(photos);
+      else await this.library.trashPhotos(photos);
       this.confirmDelete.set(null);
       this.opened.set(null);
-      this.picked.set(null);
-      this.toast.show(permanent ? 'apps.photos.deletedPermanently' : 'apps.photos.movedToRecentlyDeleted', {
-        name: title
-      });
+      this.clearSelection();
+      this.toast.show(this.deleteMessage(photos, permanent));
     });
   }
 
-  /** 废纸篓里恢复一张照片。 */
-  protected async recover(photo: PhotoAsset): Promise<void> {
+  protected async recover(): Promise<void> {
+    const photos = this.selection();
+    if (!photos.length) return;
     await this.write(async () => {
-      await this.library.restorePhoto(photo);
+      await this.library.restorePhotos(photos);
       this.opened.set(null);
-      this.picked.set(null);
-      this.toast.show('apps.photos.recovered', { name: photo.title });
+      this.clearSelection();
+      this.toast.show(
+        photos.length === 1 ?
+          this.i18n.t('apps.photos.recovered', { name: photos[0].title })
+        : this.i18n.t('apps.photos.recoveredCount', { count: photos.length })
+      );
     });
   }
 
-  /** 网格与详情图的右键菜单：收藏、复制地址与删除。 */
   protected menu(event: MouseEvent, photo: PhotoAsset): void {
-    this.picked.set(photo.id);
+    if (!this.picked().includes(photo.id)) this.select(photo.id);
+    const one = this.selection().length === 1;
+    const trashed = this.view() === RECENTLY_DELETED;
     this.popover.contextMenu(
       event,
       [
+        ...(trashed ? [{ id: 'r', label: this.i18n.t('apps.photos.recover'), run: () => void this.recover() }]
+        : one ?
+          [
+            {
+              id: 'f',
+              label: this.i18n.t(photo.favourite ? 'apps.photos.removeFromFavourites' : 'apps.photos.addToFavourites'),
+              run: () => void this.toggleFavourite()
+            },
+            ...(!localPhotoId(photo.thumb) ?
+              [
+                {
+                  id: 'c',
+                  label: this.i18n.t('apps.photos.copyImageAddress'),
+                  disabled: this.actions.busy(),
+                  run: () => this.actions.copy(photo.thumb)
+                }
+              ]
+            : [])
+          ]
+        : []),
         {
-          id: 'f',
-          label: this.i18n.t(photo.favourite ? 'apps.photos.removeFromFavourites' : 'apps.photos.addToFavourites'),
-          run: () => void this.toggleFavourite()
-        },
-        {
-          id: 'c',
-          label: this.i18n.t('apps.photos.copyImageAddress'),
-          disabled: this.actions.busy(),
-          run: () => this.actions.copy(photo.thumb)
-        },
-        '-',
-        { id: 'd', label: this.i18n.t('apps.photos.delete'), run: () => this.confirmDelete.set(photo) }
+          id: 'd',
+          label: this.i18n.t(trashed ? 'apps.photos.deletePermanently' : 'apps.photos.delete'),
+          disabled: this.writing(),
+          run: () => this.remove()
+        }
       ],
       this.i18n.t('apps.photos.photoAria')
     );
@@ -470,6 +574,7 @@ export class PhotosApp {
   }
 
   protected find(text: string): void {
+    this.clearSelection();
     this.query.set(text.trim());
     this.opened.set(null);
     this.web.set(null);
@@ -487,12 +592,13 @@ export class PhotosApp {
     if (!item) return;
     const photo = await this.write(() => this.library.add(item));
     if (!photo) return;
-    this.picked.set(photo.id);
+    this.select(photo.id);
     this.toast.show('apps.photos.addedToLibrary', { name: photo.title });
   }
 
   protected share(anchor: Element, event: MouseEvent): void {
     const photo = this.current();
+    const online = photo && !localPhotoId(photo.thumb) ? photo : undefined;
     this.popover.menuUnder(
       anchor,
       [
@@ -501,7 +607,7 @@ export class PhotosApp {
           label: this.i18n.t('apps.photos.mailDraft'),
           icon: 'g-compose',
           disabled: !photo,
-          run: () => photo && this.mail.compose(photo.title, '', photo.thumb)
+          run: () => photo && this.mail.compose(photo.title, '', online?.thumb ?? '')
         },
         {
           id: 'g',
@@ -513,20 +619,112 @@ export class PhotosApp {
         {
           id: 'c',
           label: this.i18n.t('apps.photos.copyImageAddress'),
-          disabled: !photo || this.actions.busy(),
-          run: () => photo && this.actions.copy(photo.thumb)
+          disabled: !online || this.actions.busy(),
+          run: () => online && this.actions.copy(online.thumb)
         },
         {
           id: 'w',
           label: this.i18n.t('apps.photos.openOnCommons'),
+          disabled: !!photo && !online,
           run: () => {
-            if (photo) this.wm.open('safari', { url: photo.thumb });
+            if (online) this.wm.open('safari', { url: online.thumb });
             else this.toast.show('apps.photos.selectPhotoFirst');
           }
         }
       ],
       { keyboard: event.detail === 0, label: this.i18n.t('apps.photos.sharingAria') }
     );
+  }
+
+  protected chooseFiles(): void {
+    if (!this.writing() && !this.confirmDelete()) this.picker().nativeElement.click();
+  }
+
+  protected choose(event: Event): void {
+    const picker = event.target as HTMLInputElement;
+    const files = Array.from(picker.files ?? []);
+    picker.value = '';
+    void this.importFiles(files);
+  }
+
+  protected dragOver(event: DragEvent): void {
+    const transfer = fileTransfer(event);
+    if (!transfer) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const accepting = !this.writing() && !this.confirmDelete();
+    transfer.dropEffect = accepting ? 'copy' : 'none';
+    this.dropping.set(accepting);
+  }
+
+  protected dragLeave(event: DragEvent): void {
+    const panel = event.currentTarget as HTMLElement;
+    if (event.relatedTarget instanceof Node && panel.contains(event.relatedTarget)) return;
+    this.dropping.set(false);
+  }
+
+  protected drop(event: DragEvent): void {
+    const transfer = fileTransfer(event);
+    if (!transfer) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.dropping.set(false);
+    void this.importFiles(Array.from(transfer.files));
+  }
+
+  private async importFiles(files: readonly File[]): Promise<void> {
+    if (!files.length || this.writing() || this.confirmDelete()) return;
+    this.importing.set(true);
+    const result = await this.write(async () => {
+      let count = 0;
+      const errors: string[] = [];
+      for (const file of files) {
+        const input = await readLocalPhoto(file);
+        if (typeof input === 'string') {
+          errors.push(
+            this.i18n.t(input === 'size' ? 'apps.photos.fileTooLarge' : 'apps.photos.invalidFile', { name: file.name })
+          );
+          continue;
+        }
+        try {
+          await this.library.addLocal(input);
+          count += 1;
+        } catch (error) {
+          errors.push(`${file.name} · ${localWriteFailureMessage(error, key => this.i18n.t(key))}`);
+        }
+      }
+      return { count, errors };
+    });
+    this.importing.set(false);
+    if (this.destroyed || !result) return;
+    if (result.count) {
+      this.show(IMPORTED_ALBUM);
+      const key = result.count === 1 ? 'apps.photos.importedOne' : 'apps.photos.importedCount';
+      this.toast.show(this.i18n.t(key, { count: result.count }));
+    }
+    if (result.errors.length) this.writeError.set(result.errors.join('\n'));
+  }
+
+  private async deleteOriginals(photos: readonly PhotoAsset[]): Promise<void> {
+    for (const photo of photos) {
+      await this.library.remove(photo);
+      this.confirmDelete.update(remaining => remaining?.slice(1) ?? null);
+    }
+  }
+
+  private deleteMessage(photos: readonly PhotoAsset[], permanent: boolean): string {
+    if (photos.length === 1) {
+      return this.i18n.t(permanent ? 'apps.photos.deletedPermanently' : 'apps.photos.movedToRecentlyDeleted', {
+        name: photos[0].title
+      });
+    }
+    return this.i18n.t(permanent ? 'apps.photos.deletedCount' : 'apps.photos.trashedCount', { count: photos.length });
+  }
+
+  private focusTile(id: string): void {
+    this.body()
+      .nativeElement.querySelector<HTMLElement>(`[data-pi="${CSS.escape(id)}"]`)
+      ?.focus();
   }
 
   private async write<T>(operation: () => Promise<T>): Promise<T | undefined> {

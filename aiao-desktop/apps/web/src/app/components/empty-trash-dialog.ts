@@ -1,26 +1,28 @@
 import { Component, output } from '@angular/core';
 
-import { FocusTrap } from '../shared/focus-trap';
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogOpenChange,
+  AlertDialogTitle
+} from '@ui-sdk/angular/alert-dialog';
 
 /** 清倒废纸篓前的不可逆操作确认。 */
 @Component({
   selector: 'app-empty-trash-dialog',
-  imports: [FocusTrap],
+  imports: [AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle],
   template: `
-    <div
-      class="empty-trash-dialog"
-      (keydown.escape)="finish(false, $event)"
-      appFocusTrap
-      aria-labelledby="empty-trash-title"
-      aria-modal="true"
-      role="alertdialog"
-    >
-      <div class="empty-trash-card">
-        <h2 id="empty-trash-title">Empty Trash?</h2>
-        <p>Are you sure you want to permanently erase the items in the Trash? This action cannot be undone.</p>
+    <div class="empty-trash-dialog" (beforeOpenChange)="finish($event)" defaultOpen uiAlertDialog>
+      <div class="empty-trash-card" [initialFocus]="cancel" inline uiAlertDialogContent>
+        <h2 uiAlertDialogTitle>Empty Trash?</h2>
+        <p uiAlertDialogDescription>
+          Are you sure you want to permanently erase the items in the Trash? This action cannot be undone.
+        </p>
         <div class="empty-trash-actions">
-          <button (click)="finish(false)" data-autofocus tabindex="0" type="button">Cancel</button>
-          <button class="danger" (click)="finish(true)" tabindex="0" type="button">Empty Trash</button>
+          <button #cancel tabindex="0" type="button" uiAlertDialogClose>Cancel</button>
+          <button class="danger" tabindex="0" type="button" uiAlertDialogClose value="confirm">Empty Trash</button>
         </div>
       </div>
     </div>
@@ -91,9 +93,7 @@ import { FocusTrap } from '../shared/focus-trap';
 export class EmptyTrashDialog {
   readonly finished = output<boolean>();
 
-  protected finish(confirmed: boolean, event?: Event): void {
-    event?.preventDefault();
-    event?.stopPropagation();
-    this.finished.emit(confirmed);
+  protected finish(event: AlertDialogOpenChange): void {
+    this.finished.emit(event.returnValue === 'confirm');
   }
 }

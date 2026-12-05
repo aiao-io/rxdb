@@ -236,7 +236,7 @@ export const backupStorage = {
     await expect(page.locator('#stage')).toBeVisible();
     await helpers.launch('Disk Utility');
     await expect(old.page.locator('[data-data-replaced]')).toBeVisible();
-    await oldEditor.getByRole('button', { name: 'Save', exact: true }).click();
+    await oldEditor.locator('[data-te-doc]').press('ControlOrMeta+s');
     await expect(oldEditor.getByRole('alert')).toContainText('another tab');
     result.oldTabKeepsDraftAndRejectsWrites =
       (await oldEditor.locator('[data-te-doc]').innerText()) === 'draft in another tab';

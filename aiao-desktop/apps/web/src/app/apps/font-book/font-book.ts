@@ -6,6 +6,7 @@ import { Preferences } from '../../data/preferences';
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
 import { Icon } from '../../shared/icon';
+import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { Slider } from '../../shared/slider';
 import { TrafficLights } from '../../shared/traffic-lights';
 import {
@@ -35,7 +36,7 @@ const DISABLED_KEY = 'fontbook:disabled';
  */
 @Component({
   selector: 'app-font-book',
-  imports: [Icon, TrafficLights, Slider],
+  imports: [Icon, ResizableSidebar, TrafficLights, Slider],
   host: { style: 'display: contents' },
   templateUrl: './font-book.html'
 })

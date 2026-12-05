@@ -61,14 +61,12 @@ export const nativeCsp = {
         return getComputedStyle(node).display === 'contents' && getComputedStyle(path).display === 'flex';
       });
     await helpers.desktopIcon('prasenx.txt').dispatchEvent('dblclick');
-    const textedit = await helpers
-      .win('textedit')
-      .locator('app-textedit')
-      .getByRole('status')
-      .evaluate(node => {
-        const style = getComputedStyle(node);
-        return style.display === 'flex' && style.backgroundColor.startsWith('rgb(');
-      });
+    const editor = helpers.win('textedit');
+    await expect(editor.getByRole('status')).toContainText('Saved');
+    const textedit = await editor.getByRole('textbox', { name: 'Document text' }).evaluate(node => {
+      const style = getComputedStyle(node);
+      return node.isContentEditable && style.whiteSpace === 'pre-wrap' && style.backgroundColor.startsWith('rgb(');
+    });
     await page.evaluate(() => {
       Object.defineProperty(globalThis, 'SharedArrayBuffer', { value: undefined, configurable: true });
     });

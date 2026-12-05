@@ -1,13 +1,14 @@
 .wg-gallery {
+  --wg-leading: max(232px, 50% - 528px);
+  --wg-padding: 20px;
   --wg-muted: color-mix(in srgb, var(--txt) 74%, var(--win));
   position: absolute;
-  inset: auto 0 0;
+  inset: auto auto 0 var(--wg-leading);
   z-index: 852;
   display: grid;
   grid-template: minmax(0, 1fr) auto / clamp(168px, 22vw, 244px) minmax(0, 1fr);
-  width: min(1056px, 100% - 64px);
-  height: min(570px, max(340px, 64%), 100% - var(--mb-h) - 12px);
-  margin-inline: auto;
+  width: min(1056px, 100% - var(--wg-leading) - 24px);
+  height: var(--wg-height, min(570px, max(340px, 64%), 100% - var(--mb-h) - 12px));
   border: 1px solid var(--menu-border);
   border-bottom: 0;
   border-radius: 20px 20px 0 0;
@@ -44,7 +45,7 @@
   flex: none;
   gap: 6px;
   height: 30px;
-  margin: 20px 20px 14px;
+  margin: 20px var(--wg-padding) 14px;
   padding-inline: 8px 4px;
   border-radius: 7px;
   background: var(--fill-2);
@@ -110,13 +111,11 @@
 
 .wg-categories,
 .wg-results {
-  overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
 }
 
 .wg-categories {
-  padding: 6px 14px 12px;
+  padding: 6px max(10px, var(--wg-padding) - 6px) 12px;
 }
 
 .wg-category {
@@ -149,38 +148,28 @@
   white-space: nowrap;
 }
 
-.wg-category svg,
-.wg-all-icon {
+.wg-category svg {
   width: 26px;
   height: 26px;
   flex: none;
 }
 
 .wg-all-icon {
-  position: relative;
   color: var(--wg-muted);
 }
 
-.wg-all-icon::before,
-.wg-all-icon::after {
-  content: '';
-  position: absolute;
-  border: 1.4px solid;
-  border-radius: 2px;
-}
-
-.wg-all-icon::before {
-  inset: 5px 13px 15px 2px;
-  box-shadow: 0 9px 0 -1px color-mix(in srgb, var(--win) 25%, transparent), 0 9px 0 0 currentColor;
-}
-
-.wg-all-icon::after {
-  inset: 5px 2px 6px 16px;
+.wg-results-column {
+  container-type: inline-size;
 }
 
 .wg-results {
-  min-width: 0;
-  padding: 20px 20px 0;
+  height: 100%;
+  padding-block-start: 20px;
+}
+
+.wg-results > * {
+  --wg-scrollbar-width: calc(100cqi - 100%);
+  margin-inline: var(--wg-padding) max(0px, var(--wg-padding) - var(--wg-scrollbar-width));
 }
 
 .wg-section + .wg-section {
@@ -212,7 +201,7 @@
   display: grid;
   min-height: 100%;
   place-content: center;
-  margin: 0;
+  margin-block: 0;
   color: var(--wg-muted);
 }
 
@@ -223,7 +212,7 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 63px;
-  padding: 12px 20px;
+  padding: 12px var(--wg-padding);
   border-top: 1px solid var(--line);
   background: color-mix(in srgb, var(--win) 18%, transparent);
   font-weight: 550;
@@ -248,20 +237,17 @@
   background: #0062cc;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 860px) {
   .wg-gallery {
-    width: calc(100% - 16px);
-    grid-template-columns: clamp(116px, 33vw, 168px) minmax(0, 1fr);
+    --wg-padding: 10px;
+    grid-template-columns: clamp(116px, 18vw, 150px) minmax(0, 1fr);
   }
+}
 
-  .wg-search {
-    margin-inline: 10px;
-  }
-
-  .wg-categories,
-  .wg-results,
-  .wg-footer {
-    padding-inline: 10px;
+@media (max-width: 560px) {
+  .wg-gallery {
+    inset-inline: 8px;
+    width: auto;
   }
 }
 

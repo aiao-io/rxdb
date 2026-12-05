@@ -6,7 +6,10 @@ import { AppInstallationFlow } from '../../services/app-installation-flow';
 import { InstalledApplications } from '../../services/installed-applications';
 import { FocusTrap } from '../../shared/focus-trap';
 import { Icon } from '../../shared/icon';
+import { TrafficLights } from '../../shared/traffic-lights';
+import { AppStoreDemo } from './app-store-demo';
 import { filterCatalog } from './app-store-model';
+import { DemoSection, STORE_SECTIONS, StoreSection } from './app-store-sections';
 
 /** 桌面能力说明文案的消息 key（确认面板里按当前语言解析展示）。 */
 const capabilityNameKeys: Readonly<Record<DesktopCapability, string>> = {
@@ -25,7 +28,7 @@ const capabilityNameKeys: Readonly<Record<DesktopCapability, string>> = {
 
 @Component({
   selector: 'app-app-store',
-  imports: [FocusTrap, Icon],
+  imports: [AppStoreDemo, FocusTrap, Icon, TrafficLights],
   providers: [AppInstallationFlow],
   templateUrl: './app-store.html',
   styleUrl: './app-store.scss'
@@ -34,14 +37,23 @@ export class AppStore {
   protected readonly applications = inject(InstalledApplications);
   protected readonly flow = inject(AppInstallationFlow);
   protected readonly i18n = useI18n();
-  /** 搜索过滤后的目录条目（名称、摘要、来源都参与匹配）。 */
+  protected readonly sections = STORE_SECTIONS;
+  protected readonly section = signal<StoreSection>('discover');
   protected readonly query = signal('');
   protected readonly visibleItems = computed(() =>
     filterCatalog(this.flow.items(), item => `${item.latest.name} ${item.latest.summary} ${item.origin}`, this.query())
   );
 
-  constructor() {
-    void this.flow.refresh();
+  protected select(section: StoreSection): void {
+    this.query.set('');
+    if (section === this.section()) return;
+    this.section.set(section);
+    if (section === 'approved') void this.flow.refresh();
+  }
+
+  protected selectFromContent(section: DemoSection, navigation: HTMLElement): void {
+    this.select(section);
+    navigation.querySelector<HTMLButtonElement>(`[data-store-section="${section}"]`)?.focus();
   }
 
   protected capability(value: DesktopCapability): string {

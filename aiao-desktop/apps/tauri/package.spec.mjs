@@ -46,6 +46,14 @@ test('隔离候选可以用单独的应用身份，不覆盖正式安装的工�
   assert.throws(() => tauriBuildArgs('darwin', 'candidate', '--unknown'), /Unknown package option/u);
 });
 
+test('macOS 安装包声明录音用途并在签名时授予麦克风权限', async () => {
+  const { bundle } = await readJson(resolve(configDir, 'tauri.conf.json'));
+  const usage = await readFile(resolve(configDir, 'Info.plist'), 'utf8');
+  assert.match(usage, /<key>NSMicrophoneUsageDescription<\/key>\s*<string>[^<]+<\/string>/u);
+  const entitlements = await readFile(resolve(configDir, bundle.macOS.entitlements), 'utf8');
+  assert.match(entitlements, /<key>com\.apple\.security\.device\.audio-input<\/key>\s*<true\/>/u);
+});
+
 test('macOS 可以为实机验收创建独立应用身份的 Windows x64 候选', () => {
   const args = tauriBuildArgs('darwin', 'candidate', '--windows-x64');
   const configAt = args.indexOf('--config');

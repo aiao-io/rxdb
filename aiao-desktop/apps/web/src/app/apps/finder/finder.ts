@@ -32,6 +32,7 @@ import {
   viewChild,
   viewChildren
 } from '@angular/core';
+import { bindDrag } from '@ui-sdk/core';
 
 import { EmptyTrashDialog } from '../../components/empty-trash-dialog';
 import { showInfoPanel } from '../../components/overlays/info-panel-launcher';
@@ -241,6 +242,7 @@ export class FinderApp implements FinderCommands {
   private readonly layout = viewChild.required<ElementRef<HTMLElement>>('layout');
   private readonly sidebar = viewChild.required<ElementRef<HTMLElement>>('sidebar');
   private readonly sidebarSplitter = viewChild.required<ElementRef<HTMLElement>>('sidebarSplitter');
+  private readonly emptyTrashButton = viewChild<ElementRef<HTMLButtonElement>>('emptyTrashButton');
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
   private readonly marqueeBox = viewChild.required<ElementRef<HTMLElement>>('marquee');
   private readonly importInput = viewChild.required<ElementRef<HTMLInputElement>>('importInput');
@@ -257,7 +259,7 @@ export class FinderApp implements FinderCommands {
   private readonly sidebarPreview = signal<number | null>(null);
   private sidebarRestoreWidth = SIDEBAR_INITIAL_WIDTH;
   private springFolderTimer: ReturnType<typeof setTimeout> | null = null;
-  private sidebarDrag: { pointerId: number; x: number; width: number } | null = null;
+  private sidebarDrag: (() => void) | null = null;
   private columnDrag: { pointerId: number; x: number; width: number } | null = null;
   private headerDrag: { pointerId: number; x: number; width: number; column: ListColumn } | null = null;
   private dropHandled = false;
@@ -457,6 +459,7 @@ export class FinderApp implements FinderCommands {
     });
 
     const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(() => this.sidebarDrag?.());
     destroyRef.onDestroy(() => this.clearSpringFolder());
     destroyRef.onDestroy(() => {
       if (this.settingsSaveTimer !== null) clearTimeout(this.settingsSaveTimer);
@@ -693,7 +696,12 @@ export class FinderApp implements FinderCommands {
 
   protected finishEmptyTrash(confirmed: boolean): void {
     this.emptyTrashPrompt.set(false);
-    if (!confirmed) return;
+    if (!confirmed) {
+      afterNextRender(() => this.emptyTrashButton()?.nativeElement.focus({ preventScroll: true }), {
+        injector: this.injector
+      });
+      return;
+    }
     this.fs.emptyTrash().then(
       () => {
         this.setSelection([]);
@@ -808,27 +816,22 @@ export class FinderApp implements FinderCommands {
   protected startSidebarDrag(event: PointerEvent): void {
     if (event.button !== 0 || this.sidebarDrag) return;
     const handle = event.currentTarget as HTMLElement;
+    const initialWidth = this.sidebarWidth();
+    const snapPoint = initialWidth === 0 ? SIDEBAR_SNAP_DISTANCE : SIDEBAR_MIN_WIDTH - SIDEBAR_SNAP_DISTANCE;
     event.preventDefault();
-    handle.setPointerCapture(event.pointerId);
     handle.focus({ preventScroll: true });
-    this.sidebarDrag = { pointerId: event.pointerId, x: event.clientX, width: this.sidebarWidth() };
-  }
-
-  protected moveSidebarDrag(event: PointerEvent): void {
-    const drag = this.sidebarDrag;
-    if (drag?.pointerId !== event.pointerId) return;
-    const width = drag.width + event.clientX - drag.x;
-    const snapPoint = drag.width === 0 ? SIDEBAR_SNAP_DISTANCE : SIDEBAR_MIN_WIDTH - SIDEBAR_SNAP_DISTANCE;
-    this.sidebarPreview.set(width <= snapPoint ? 0 : clamp(width, SIDEBAR_MIN_WIDTH, this.sidebarMaxWidth()));
-  }
-
-  protected endSidebarDrag(event: PointerEvent): void {
-    const drag = this.sidebarDrag;
-    if (drag?.pointerId !== event.pointerId) return;
-    const width = this.sidebarWidth();
-    if (event.type === 'pointerup' && width !== drag.width) this.setSidebarWidth(width);
-    this.sidebarDrag = null;
-    this.sidebarPreview.set(null);
+    this.sidebarDrag = bindDrag(handle, event, {
+      onMove: ({ x }) => {
+        const width = initialWidth + x - event.clientX;
+        this.sidebarPreview.set(width <= snapPoint ? 0 : clamp(width, SIDEBAR_MIN_WIDTH, this.sidebarMaxWidth()));
+      },
+      onEnd: (_event, canceled) => {
+        const width = this.sidebarWidth();
+        if (!canceled && width !== initialWidth) this.setSidebarWidth(width);
+        this.sidebarPreview.set(null);
+        this.sidebarDrag = null;
+      }
+    });
   }
 
   protected sidebarKey(event: KeyboardEvent): void {

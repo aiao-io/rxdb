@@ -13,6 +13,16 @@ import {
   viewChild
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
+import {
+  Autocomplete,
+  AutocompleteContent,
+  AutocompleteInput,
+  AutocompleteItem,
+  AutocompleteList,
+  AutocompleteOpenChange,
+  AutocompleteSubmit,
+  createAutocompleteController
+} from '@ui-sdk/angular/autocomplete';
 
 import { ContentActions } from '../../services/content-actions';
 import { DesktopMenus } from '../../services/desktop-menus';
@@ -25,13 +35,14 @@ import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
 import { clamp } from '../../shared/format';
 import { Icon } from '../../shared/icon';
+import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { markMatches } from '../preview/preview-find';
 import { SafariBrowsers } from './safari-browsers';
 import { WikiHit, fetchWikiArticle, fetchWikiSearch } from './safari-network';
 import { SafariOverview } from './safari-overview';
 import { SafariHit, SafariPage, SafariProgress, SafariTile } from './safari-page';
-import { AddressSuggestion, suggestAddresses } from './safari-suggest';
+import { suggestAddresses } from './safari-suggest';
 import { SafariTab, blankTab, moveTab, setTabPinned } from './safari-tabs';
 import {
   LOCAL_SITES,
@@ -100,7 +111,17 @@ const exec = (command: string): void => {
  */
 @Component({
   selector: 'app-safari',
-  imports: [Icon, NgTemplateOutlet, TrafficLights],
+  imports: [
+    Autocomplete,
+    AutocompleteContent,
+    AutocompleteInput,
+    AutocompleteItem,
+    AutocompleteList,
+    Icon,
+    NgTemplateOutlet,
+    ResizableSidebar,
+    TrafficLights
+  ],
   providers: [ContentActions],
   host: { style: 'display: contents' },
   templateUrl: './safari.html'
@@ -153,10 +174,11 @@ export class SafariApp {
   /** 页面缩放：对页面区整体用 CSS zoom（含 iframe）。 */
   protected readonly zoom = signal(1);
   protected readonly finding = signal(false);
-  protected readonly suggestions = signal<readonly AddressSuggestion[]>([]);
-  protected readonly suggestOpen = signal(false);
-  /** 高亮的建议下标；-1 表示没有高亮（回车使用地址栏原文）。 */
-  protected readonly suggestAt = signal(-1);
+  protected readonly addressController = createAutocompleteController();
+  protected readonly addressInput = signal('');
+  protected readonly suggestions = computed(() =>
+    suggestAddresses(this.addressInput(), this.browsers.history(), this.favourites(), 6, key => this.i18n.t(key))
+  );
   protected readonly findCount = computed(() =>
     this.findTotal() ?
       this.i18n.t('apps.safari.find.count', { current: this.findAt() + 1, total: this.findTotal() })
@@ -179,7 +201,6 @@ export class SafariApp {
       .slice(0, 8)
       .map(url => ({ url, label: this.titleOf(url).split(' — ')[0], dot: favColor(url) }))
   );
-  protected readonly trackers = computed(() => 9 + (this.browsers.history().length % 7));
   protected readonly tab = computed(() => this.tabs()[this.current()]);
   protected readonly kind = computed(() => kindOf(this.tab().url));
   protected readonly address = computed(() => (this.kind() === 'start' ? '' : this.tab().url));
@@ -211,7 +232,7 @@ export class SafariApp {
 
     afterRenderEffect(() => {
       this.revision();
-      this.urlField().nativeElement.value = this.address();
+      this.addressInput.set(this.address());
     });
     /* 页面里的链接和按钮是运行时注入的 HTML，用一个委托监听接住。 */
     afterNextRender(() => {
@@ -395,75 +416,34 @@ export class SafariApp {
     );
   }
 
-  protected submit(event: Event, field: HTMLInputElement): void {
-    event.preventDefault();
-    field.blur();
-    const at = this.suggestOpen() ? this.suggestAt() : -1;
-    const pick = at >= 0 ? this.suggestions()[at] : undefined;
-    this.closeSuggest();
-    if (pick) {
-      this.go(pick.url);
-      return;
-    }
-    this.go(field.value.trim());
+  protected updateAddress(value: string): void {
+    this.addressInput.set(value);
+    if (!this.suggestions().length) this.addressController.setOpen(false);
   }
 
-  /** ⌘L：聚焦地址栏并全选当前地址（macOS 的 Open Location）。 */
+  protected openSuggestions(event: AutocompleteOpenChange): void {
+    if (event.value && !this.suggestions().length) event.cancel();
+  }
+
+  protected submit(event: AutocompleteSubmit): void {
+    if (event.event instanceof KeyboardEvent && event.event.isComposing) return;
+    event.event?.preventDefault();
+    this.urlField().nativeElement.blur();
+    this.go(event.value.trim());
+  }
+
+  /** ⌘L：聚焦地址栏并全选当前地址。 */
   protected focusAddress(): void {
     const field = this.urlField().nativeElement;
     field.focus();
     field.select();
   }
 
-  /** 聚焦地址栏：全选当前地址，并按当前值给建议。 */
-  protected focusField(field: HTMLInputElement): void {
-    field.select();
-    this.suggest(field.value);
-  }
-
-  protected cancelSuggest(event: Event, field: HTMLInputElement): void {
-    if (this.suggestOpen()) {
-      event.preventDefault();
-      this.closeSuggest();
-      return;
-    }
+  protected cancelAddress(event: Event, field: HTMLInputElement): void {
+    if (!(event instanceof KeyboardEvent) || event.isComposing || event.defaultPrevented) return;
+    if (field.getAttribute('aria-expanded') === 'true') return;
     field.blur();
     this.render();
-  }
-
-  protected suggest(value: string): void {
-    this.suggestions.set(
-      suggestAddresses(value, this.browsers.history(), this.favourites(), 6, key => this.i18n.t(key))
-    );
-    this.suggestAt.set(-1);
-    this.suggestOpen.set(true);
-  }
-
-  protected suggestDown(event: Event): void {
-    const length = this.suggestions().length;
-    if (!length) return;
-    event.preventDefault();
-    this.suggestAt.update(at => (at + 1) % length);
-    this.suggestOpen.set(true);
-  }
-
-  protected suggestUp(event: Event): void {
-    const length = this.suggestions().length;
-    if (!length) return;
-    event.preventDefault();
-    this.suggestAt.update(at => (at <= 0 ? length - 1 : at - 1));
-    this.suggestOpen.set(true);
-  }
-
-  protected closeSuggest(): void {
-    this.suggestOpen.set(false);
-  }
-
-  protected pickSuggest(url: string): void {
-    this.closeSuggest();
-    const field = this.urlField().nativeElement;
-    field.blur();
-    this.go(url);
   }
 
   /** ⌘F：打开查找条并聚焦；已打开时只聚焦。 */

@@ -456,6 +456,14 @@ describe('FileSystem 新建文件夹', () => {
     expect(changes).toEqual([[[...DESKTOP, 'untitled folder']], [[...DESKTOP, 'untitled folder 2']]]);
   });
 
+  it('保存面板按用户给出的名称新建文件夹，不会重用同名目录或重建已删除的父目录', async () => {
+    const { fs } = await mounted();
+    expect(await fs.newFolder(DESKTOP, 'Drafts')).toBe('Drafts');
+    await expect(fs.newFolder(DESKTOP, 'drafts')).rejects.toMatchObject({ code: 'EEXIST' });
+    await expect(fs.newFolder([...DESKTOP, 'Missing'], 'child')).rejects.toMatchObject({ code: 'ENOENT' });
+    expect(await fs.run(store => store.kindOf([...DESKTOP, 'Missing']))).toBeNull();
+  });
+
   it('卷根与 System 里不允许新建，不通知也不改磁盘', async () => {
     const { fs, changes } = await mounted();
     for (const dir of [[], ['System'], ['System', 'Library']]) {

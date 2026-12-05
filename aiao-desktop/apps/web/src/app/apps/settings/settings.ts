@@ -7,6 +7,7 @@ import { DesktopWindow } from '../../services/desktop-window';
 import { SystemSettingsStore } from '../../services/system-settings';
 import { SystemState } from '../../services/system-state';
 import { Icon } from '../../shared/icon';
+import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { USER_PROFILE } from '../../shared/user-profile';
 import { AccountPane } from './panes/account-pane';
@@ -45,6 +46,7 @@ const DEVICE_PANELS = new Set(['wifi', 'bluetooth', 'network', 'general', 'displ
     NotificationsPane,
     PrivacyPane,
     SoundPane,
+    ResizableSidebar,
     TrafficLights,
     WallpaperPane,
     WifiPane

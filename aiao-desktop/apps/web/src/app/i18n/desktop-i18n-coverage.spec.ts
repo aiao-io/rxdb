@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { DESKTOP_APP_MANIFESTS } from '../apps/app-manifests';
+import { LOCAL_CHAT_EN, LOCAL_CHAT_ZH } from '../apps/local-chat/local-chat-catalog';
 import { ABOUT_EN, ABOUT_ZH } from './about-catalog';
 import { CALCULATOR_EN, CALCULATOR_ZH } from './calculator-catalog';
 import { CODING_EN, CODING_ZH } from './coding-catalog';
@@ -61,6 +62,7 @@ describe('desktop 目录覆盖门禁', () => {
       ...Object.keys(ABOUT_EN),
       ...Object.keys(CALCULATOR_EN),
       ...Object.keys(CODING_EN),
+      ...Object.keys(LOCAL_CHAT_EN),
       ...Object.keys(PHOTOS_EN),
       ...Object.keys(REMOTE_TERMINAL_EN),
       ...Object.keys(SHELF_EN),
@@ -73,6 +75,7 @@ describe('desktop 目录覆盖门禁', () => {
       ...Object.keys(ABOUT_ZH),
       ...Object.keys(CALCULATOR_ZH),
       ...Object.keys(CODING_ZH),
+      ...Object.keys(LOCAL_CHAT_ZH),
       ...Object.keys(PHOTOS_ZH),
       ...Object.keys(REMOTE_TERMINAL_ZH),
       ...Object.keys(SHELF_ZH),

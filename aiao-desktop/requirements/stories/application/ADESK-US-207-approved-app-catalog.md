@@ -61,6 +61,8 @@ capabilities: []
 
 远程协议不报告草稿，当前采取逐窗口明确确认，不宣称自动保存远程文档。正式目录为空是运营输入边界，不影响机制验收；实际发布条目不在本次交付中。
 
+App Store 默认打开「探索」演示页，「已批准的应用」提供正式目录与版本管理。`approvedCatalog.productionEmpty` 验证演示获取与正式空状态，`a11y.appStore.keyboardControls` 和 `a11y.appStore.noViolations` 验证演示的键盘路径与 axe。
+
 ## 实现文件
 
 - `aiao-desktop/apps/web/src/app/data/`

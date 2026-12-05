@@ -239,7 +239,6 @@ a,
 .fv-list .row,
 .fv-col .ci,
 .nt-i,
-.msg-c,
 .alb,
 .ph-cell,
 .sf-tab,
@@ -390,6 +389,7 @@ svg {
 .scroll::-webkit-scrollbar {
   width: 14px;
   height: 14px;
+  background: transparent;
 }
 .scroll::-webkit-scrollbar-track {
   background: transparent;
@@ -420,6 +420,11 @@ svg {
 [data-bars='always'] .scroll::-webkit-scrollbar-thumb {
   background: rgba(120, 120, 128, 0.42);
   background-clip: padding-box;
+}
+.sidebar-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
 }
 /* Sidebar icon size, which on a real Mac nudges the row height along with the glyph. */
 [data-sb-icons='small'] :is(.sbar .si, .finder-place-preview) {
@@ -1071,6 +1076,10 @@ svg {
 }
 
 /* Toggle switch */
+button.sw {
+  padding: 0;
+  border: 0;
+}
 .sw {
   position: relative;
   width: 38px;
@@ -1111,6 +1120,14 @@ svg {
   flex: 1;
   cursor: var(--cur-hand);
 }
+.sl-base,
+.sl-control {
+  display: flex;
+  align-items: center;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
 .sl .trk {
   position: relative;
   height: 4px;
@@ -1121,7 +1138,6 @@ svg {
 }
 .sl .fil {
   position: absolute;
-  inset: 0 auto 0 0;
   background: var(--blue);
   border-radius: 2px;
 }
@@ -1130,26 +1146,24 @@ svg {
   top: 50%;
   width: 18px;
   height: 18px;
-  margin-left: -9px;
   border-radius: 50%;
   background: #fff;
-  transform: translateY(-50%);
   box-shadow:
     0 1px 3px rgba(0, 0, 0, 0.26),
     0 0 0 0.5px rgba(0, 0, 0, 0.08);
   transition: transform 0.1s ease;
 }
 .sl:active .kn {
-  transform: translateY(-50%) scale(1.06);
+  transform: scale(1.06);
 }
 .sl.plain .fil {
   background: var(--txt-2);
 }
 /* 滑块的键盘焦点画在旋钮上（整条滑轨外面画框会盖住旁边的图标）。 */
-.sl:focus-visible {
+.sl .kn input:focus-visible {
   outline: none;
 }
-.sl:focus-visible .kn {
+.sl .kn:has(input:focus-visible) {
   box-shadow:
     0 0 0 3px color-mix(in srgb, var(--blue) 60%, transparent),
     0 1px 3px rgba(0, 0, 0, 0.26);
@@ -1576,7 +1590,6 @@ svg {
 }
 /* Content panes — these are the opaque ones */
 .cal-main,
-.msg-th,
 .ph-main,
 .fx,
 .nt-ed,
@@ -1588,7 +1601,7 @@ svg {
 /* Tahoe-style inset sidebar */
 .sbar {
   flex: none;
-  width: 200px;
+  width: var(--sidebar-default-width, 200px);
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -2161,7 +2174,7 @@ svg {
   position: absolute;
   top: 0;
   bottom: 22px;
-  left: max(5px, calc(var(--finder-sidebar-width) - 5px));
+  left: max(5px, var(--finder-sidebar-width));
   z-index: 5;
   width: 10px;
   cursor: col-resize;
@@ -2853,6 +2866,12 @@ svg {
   user-select: text;
   cursor: var(--cur-text);
 }
+.calc-value {
+  display: block;
+  flex: none;
+  white-space: nowrap;
+  transform-origin: right bottom;
+}
 .calc-keys {
   flex: 1;
   display: grid;
@@ -2943,6 +2962,13 @@ svg {
   display: flex;
   flex-direction: column;
   padding: 6px 0;
+}
+.cal-side-list {
+  display: flex;
+  flex-direction: column;
+}
+.cal-side-list > * {
+  flex: none;
 }
 .cal-main {
   flex: 1;
@@ -3760,6 +3786,17 @@ svg {
     0 0.5px 2px rgba(0, 0, 0, 0.13),
     0 0 0 0.5px rgba(0, 0, 0, 0.05);
 }
+[data-sf-suggest] [role='listbox'] {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+[data-sf-suggest] button {
+  background: none;
+}
+[data-sf-suggest] [data-highlighted] {
+  background: var(--hover);
+}
 [data-theme='dark'] .sf-tab.on {
   background: #5a5a5e;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
@@ -3828,7 +3865,12 @@ svg {
   cursor: var(--cur-hand);
   color: var(--txt);
 }
-.sf-ov .pv {
+.sf-ov .te-doc a {
+  color: var(--blue);
+  text-decoration: underline;
+  cursor: var(--cur-hand);
+}
+.pv {
   aspect-ratio: 4/3;
   border-radius: 8px;
   background: var(--win-3);
@@ -3902,13 +3944,16 @@ svg {
   display: flex;
 }
 .sf-side {
+  display: flex;
   flex: none;
+  flex-direction: column;
   width: 0;
   min-width: 0;
-  overflow: hidden;
   background: var(--sidebar);
   -webkit-backdrop-filter: blur(44px) var(--vib);
   backdrop-filter: blur(44px) var(--vib);
+}
+.sf-side:not(.sidebar-resizing) {
   transition: width 0.24s var(--e-out);
 }
 .sf.sb .sf-side {
@@ -3916,7 +3961,6 @@ svg {
   border-right: 0.5px solid var(--line);
 }
 .sf-side .in {
-  width: 198px;
   padding: 8px 0;
 }
 .sf-page {
@@ -4035,28 +4079,6 @@ svg {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.sf-priv {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  max-width: 560px;
-  margin-top: 36px;
-  padding: 12px 15px;
-  border-radius: 12px;
-  background: var(--fill);
-  font-size: 12.5px;
-  color: var(--txt-2);
-}
-.sf-priv svg {
-  width: 16px;
-  height: 16px;
-  color: var(--txt-2);
-  flex: none;
-}
-.sf-priv b {
-  color: var(--txt);
-  font-weight: 600;
 }
 
 /* the fake site */
@@ -4705,8 +4727,6 @@ svg {
   padding: 0 10px 8px;
 }
 .st-scroll {
-  flex: 1;
-  overflow: auto;
   padding: 0 10px 14px;
 }
 .st-row {
@@ -5139,34 +5159,6 @@ svg {
   filter: brightness(1.07);
 }
 
-.te {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  background: var(--win);
-}
-.te-doc {
-  flex: 1;
-  overflow: auto;
-  padding: 22px 34px 40px;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  line-height: 1.6;
-  -webkit-user-select: text;
-  user-select: text;
-  cursor: var(--cur-text);
-  white-space: pre-wrap;
-}
-.te-doc a {
-  color: var(--blue);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: var(--cur-hand);
-}
-.te-doc a:hover {
-  text-decoration-thickness: 1.5px;
-}
 .pv {
   flex: 1;
   display: grid;
@@ -5209,418 +5201,12 @@ svg {
   box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.4);
 }
 
-.msg {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-}
-.msg-list {
-  flex: none;
-  width: 250px;
-  border-right: 0.5px solid var(--line);
-  background: var(--win-2);
-  overflow: auto;
-  padding: 6px 8px;
-}
-.msg-c {
-  display: flex;
-  gap: 9px;
-  padding: 8px 9px;
-  border-radius: 10px;
-  margin: 0 0 2px;
-}
-.msg-c:hover {
-  background: var(--hover);
-}
-.msg-c.on {
-  background: #0064cc;
-  color: #fff;
-}
-.win:not(.front) .msg-c.on {
-  background: var(--sel-soft);
-  color: var(--txt);
-}
-.win:not(.front) .msg-c.on .bd p,
-.win:not(.front) .msg-c.on .tm {
-  color: var(--txt);
-}
-.msg-c .av {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  flex: none;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
-}
-.msg-c .bd {
-  flex: 1;
-  min-width: 0;
-}
-/* Sender and subject each hold one line — Mail truncates, it never wraps them */
-.msg-c .bd b {
-  display: block;
-  font-size: 12.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.msg-c .bd p {
-  margin: 0;
-  font-size: 11.5px;
-  color: var(--txt);
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-.msg-c.on .bd p {
-  color: #fff;
-}
-.msg-c .tm {
-  font-size: 10.5px;
-  color: var(--txt);
-  flex: none;
-}
-.msg-c.on .tm {
-  color: #fff;
-}
-.msg-th {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.msg-hd {
-  flex: none;
-  height: 52px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-  border-bottom: 0.5px solid var(--line);
-  font-size: 13px;
-  font-weight: 600;
-  background: var(--chrome);
-  -webkit-backdrop-filter: blur(30px) var(--vib);
-  backdrop-filter: blur(30px) var(--vib);
-}
-.msg-hd .who {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--txt);
-}
-.msg-hd .who svg {
-  width: 11px;
-  height: 11px;
-  color: var(--txt);
-}
-.msg-hd .av.sm {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 600;
-}
-.msg-body {
-  flex: 1;
-  overflow: auto;
-  padding: 16px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  background: var(--win);
-}
-.bub {
-  max-width: 66%;
-  padding: 7px 13px 8px;
-  border-radius: 18px;
-  font-size: 13.5px;
-  line-height: 1.34;
-  align-self: flex-start;
-  background: var(--fill-2);
-  position: relative;
-  -webkit-user-select: text;
-  user-select: text;
-}
-.bub.me {
-  align-self: flex-end;
-  background: #0064cc;
-  color: #fff;
-}
-/* iMessage draws a little tail only on the last bubble of a run */
-.bub.tail {
-  margin-bottom: 9px;
-}
-.bub.tail::before {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: -5px;
-  width: 14px;
-  height: 15px;
-  background: var(--fill-2);
-  border-bottom-right-radius: 14px;
-}
-.bub.tail::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: -7px;
-  width: 9px;
-  height: 16px;
-  background: var(--win);
-  border-bottom-right-radius: 11px;
-}
-.bub.tail.me::before {
-  left: auto;
-  right: -5px;
-  background: #0064cc;
-  border-bottom-right-radius: 0;
-  border-bottom-left-radius: 14px;
-}
-.bub.tail.me::after {
-  left: auto;
-  right: -7px;
-  border-bottom-right-radius: 0;
-  border-bottom-left-radius: 11px;
-}
-.msg-comp {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 9px 14px;
-  border-top: 0.5px solid var(--line);
-}
-.msg-comp .fld {
-  flex: 1;
-  height: 28px;
-  border-radius: 14px;
-  padding: 0 13px;
-  display: flex;
-  align-items: center;
-  background: var(--field);
-  box-shadow: 0 0 0 0.5px var(--field-border);
-  font-size: 13px;
-}
-.msg-comp .fld input {
-  flex: 1;
-  border: 0;
-  background: none;
-  cursor: var(--cur-text);
-}
-.msg-day {
-  align-self: center;
-  font-size: 11px;
-  color: var(--txt);
-  margin: 8px 0 6px;
-  font-weight: 500;
-}
-
-.msg-comp input:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
-}
-
 .wx-app {
   flex: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
-.maps {
-  flex: 1;
-  position: relative;
-  min-height: 0;
-  overflow: hidden;
-  background: #eaeae5;
-  cursor: var(--cur-fist);
-}
-[data-theme='dark'] .maps {
-  background: #1b1f24;
-}
-/* The tile pane holds every loaded tile at a fixed offset and is moved as one
-   layer, so a drag is a single transform rather than forty style writes. */
-.maps .pane {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-  will-change: transform;
-}
-[data-theme='dark'] .maps .pane {
-  filter: saturate(1.08) brightness(1.06);
-}
-.maps .pane img {
-  position: absolute;
-  width: 256px;
-  height: 256px;
-  display: block;
-  opacity: 0;
-  transition: opacity 0.22s linear;
-  -webkit-user-drag: none;
-  pointer-events: none;
-}
-.maps .pane img.in {
-  opacity: 1;
-}
-.maps .attr {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  z-index: 3;
-  padding: 2px 7px 2px 8px;
-  border-radius: 5px 0 0 0;
-  font-size: 9.5px;
-  color: var(--txt-2);
-  background: color-mix(in srgb, var(--win) 74%, transparent);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  pointer-events: none;
-}
-/* Dropped pin, in the DOM rather than the canvas so it can bounce on arrival. */
-.maps .pin {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 2;
-  width: 26px;
-  height: 34px;
-  margin: -34px 0 0 -13px;
-  pointer-events: none;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.34));
-  animation: pinDrop 0.42s cubic-bezier(0.2, 1.5, 0.4, 1) both;
-}
-@keyframes pinDrop {
-  from {
-    transform: translateY(-16px) scale(0.72);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-.maps .offline {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 4;
-  padding: 13px 17px;
-  border-radius: 11px;
-  text-align: center;
-  font-size: 12.5px;
-  color: var(--txt-2);
-  background: var(--menu);
-  -webkit-backdrop-filter: blur(30px) var(--vib);
-  backdrop-filter: blur(30px) var(--vib);
-  box-shadow: var(--shadow-pop);
-  border: 0.5px solid var(--menu-border);
-}
-.maps .results {
-  position: absolute;
-  left: 14px;
-  top: 14px;
-  z-index: 5;
-  width: 290px;
-  max-height: 60%;
-  overflow: auto;
-  padding: 5px;
-  border-radius: 12px;
-  background: var(--menu);
-  -webkit-backdrop-filter: blur(34px) var(--vib);
-  backdrop-filter: blur(34px) var(--vib);
-  box-shadow: var(--shadow-pop);
-  border: 0.5px solid var(--menu-border);
-}
-.maps .results button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 7px 10px;
-  border-radius: 7px;
-  cursor: var(--cur-hand);
-}
-.maps .results button:hover {
-  background: var(--hover);
-}
-.maps .results b {
-  display: block;
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.maps .results span {
-  display: block;
-  font-size: 11px;
-  color: var(--txt-2);
-  margin-top: 1px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.maps .card {
-  position: absolute;
-  left: 14px;
-  top: 14px;
-  width: 250px;
-  padding: 12px 14px;
-  border-radius: 13px;
-  background: var(--menu);
-  -webkit-backdrop-filter: blur(34px) var(--vib);
-  backdrop-filter: blur(34px) var(--vib);
-  box-shadow: var(--shadow-pop);
-  border: 0.5px solid var(--menu-border);
-}
-.maps .card h3 {
-  margin: 0 0 2px;
-  font-size: 16px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-}
-.maps .card p {
-  margin: 0;
-  font-size: 12px;
-  color: var(--txt-2);
-}
-.maps .card .row {
-  display: flex;
-  gap: 8px;
-  margin-top: 11px;
-}
-.maps .zoom {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  display: flex;
-  flex-direction: column;
-  border-radius: 9px;
-  overflow: hidden;
-  background: var(--menu);
-  -webkit-backdrop-filter: blur(30px);
-  backdrop-filter: blur(30px);
-  box-shadow: var(--shadow-pop);
-}
-.maps .zoom button {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-}
-.maps .zoom button + button {
-  border-top: 0.5px solid var(--line);
-}
-
 .ph {
   flex: 1;
   display: flex;

@@ -1,6 +1,8 @@
+import { prebuiltAppConfig } from '@mlc-ai/web-llm';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { LOCAL_CHAT_MODELS } from '../apps/local-chat/local-chat-models';
 
 import {
   EXTERNAL_CONTENT,
@@ -47,7 +49,7 @@ const D04_HOSTS = [
 
 /**
  * 写成 URL 的外网主机：`http(s)://` 与 `ws(s)://` 之后的主机名，忽略用户名密码与端口。
- * 子域用模板占位的（地图瓦片的 `https://${sub}.basemaps.cartocdn.com`）去掉占位，取固定的那一段。
+ * 子域用模板占位的（例如 `https://${sub}.cdn.example.org`）去掉占位，取固定的那一段。
  */
 const URL_HOST = /\b(?:https?|wss?):\/\/(?:[^\s/@'"`<>]+@)?(?:\$\{[^}]*\}\.)?([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*)/g;
 
@@ -83,6 +85,14 @@ const entryOf = (host: string): ExternalContentEntry => {
   return entry;
 };
 
+function webLlmHosts(): string[] {
+  const ids = new Set<string>(LOCAL_CHAT_MODELS.map(model => model.id));
+  const modelSources = prebuiltAppConfig.model_list
+    .filter(record => ids.has(record.model_id))
+    .flatMap(record => [record.model, record.model_lib].flatMap(hostsIn));
+  return [...modelSources, 'us.aws.cdn.hf.co'];
+}
+
 describe('源码里的外网主机与清单对账', () => {
   it('src 里出现的每个外网主机都登记过：在清单里、在「只是链接」名单里，或明确不是请求', () => {
     const unregistered = sourceFiles().flatMap(file => unregisteredHosts(read(file)).map(host => `${host}（${file}）`));
@@ -97,8 +107,13 @@ describe('源码里的外网主机与清单对账', () => {
     expect(EXTERNAL_CONTENT_NOTICE.join(' ')).toContain(LOOPBACK_GATEWAY_HOST);
   });
 
-  it('扫描确实读到了源码：登记过的主机在 src 里都有出处，清单里没有陈旧条目', () => {
-    const used = new Set(sourceFiles().flatMap(file => hostsIn(read(file))));
+  it('WebLLM 预置清单和下载重定向的主机都有披露', () => {
+    const disclosed = new Set(EXTERNAL_CONTENT.map(entry => entry.host));
+    expect(webLlmHosts().filter(host => !disclosed.has(host))).toEqual([]);
+  });
+
+  it('登记的主机在源码或依赖的运行时配置中有出处', () => {
+    const used = new Set([...sourceFiles().flatMap(file => hostsIn(read(file))), ...webLlmHosts()]);
     const stale = [...REGISTERED].filter(host => !used.has(host)).sort();
     expect(stale).toEqual([]);
   });
@@ -121,7 +136,7 @@ describe('源码里的外网主机与清单对账', () => {
   it('已登记的主机与端口、用户名密码、路径的各种写法都认得出，不会误报', () => {
     const fake = [
       "fetch('https://en.wikipedia.org/w/api.php');",
-      'const tile = `https://${sub}.basemaps.cartocdn.com/${z}/${x}/${y}.png`;',
+      'const tile = `https://basemaps.cartocdn.com/${z}/${x}/${y}.png`;',
       'open http://localhost:3000 and give it a second',
       'xmlns="http://www.w3.org/2000/svg"',
       'const id = `https://${host}/path`; // 主机完全由用户输入决定，没有固定的一段，不在对账范围'

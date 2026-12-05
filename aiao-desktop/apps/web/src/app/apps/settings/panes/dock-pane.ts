@@ -53,7 +53,9 @@ const MINIMIZE_LABELS: Readonly<Record<MinimizeEffect, string>> = { genie: 'Geni
       </div>
       <div class="st-item">
         <div class="lb">Enable magnification</div>
-        <div class="rt"><div [(appSwitch)]="system.dockMagOn" data-k="mag"></div></div>
+        <div class="rt">
+          <button [(appSwitch)]="system.dockMagOn" aria-label="Magnification" data-k="mag" type="button"></button>
+        </div>
       </div>
       <div class="st-item">
         <div class="lb">Position on screen</div>
@@ -73,15 +75,36 @@ const MINIMIZE_LABELS: Readonly<Record<MinimizeEffect, string>> = { genie: 'Geni
       </div>
       <div class="st-item">
         <div class="lb">Automatically hide and show the Dock</div>
-        <div class="rt"><div [(appSwitch)]="system.dockAutoHide" data-k="autohide"></div></div>
+        <div class="rt">
+          <button
+            [(appSwitch)]="system.dockAutoHide"
+            aria-label="Automatically hide and show the Dock"
+            data-k="autohide"
+            type="button"
+          ></button>
+        </div>
       </div>
       <div class="st-item">
         <div class="lb">Animate opening apps</div>
-        <div class="rt"><div [(appSwitch)]="system.dockAnimateOpen" data-k="anim"></div></div>
+        <div class="rt">
+          <button
+            [(appSwitch)]="system.dockAnimateOpen"
+            aria-label="Animate opening applications"
+            data-k="anim"
+            type="button"
+          ></button>
+        </div>
       </div>
       <div class="st-item">
         <div class="lb">Show indicators for open applications</div>
-        <div class="rt"><div [(appSwitch)]="system.dockShowIndicators" data-k="ind"></div></div>
+        <div class="rt">
+          <button
+            [(appSwitch)]="system.dockShowIndicators"
+            aria-label="Show indicators for open applications"
+            data-k="ind"
+            type="button"
+          ></button>
+        </div>
       </div>
     </div>
   `

@@ -65,11 +65,19 @@ export const EXTERNAL_CONTENT: readonly ExternalContentEntry[] = [
   {
     host: 'upload.wikimedia.org',
     purpose:
-      'Thumbnails of the Wikimedia Commons photographs in Photos, and of the pictures in Safari’s Wikipedia pages.',
+      'Thumbnails for online search results and photos added from Wikimedia Commons, and for Safari’s Wikipedia pages.',
     sends: 'Which picture and what thumbnail width, as part of the address.',
     trigger: 'on-open',
-    when: 'Photos asks for the thumbnails near the visible area when it opens, and for more as you scroll.',
+    when: 'When online results or photos added from Commons come into view, or when Safari loads a Wikipedia page.',
     apps: ['Photos', 'Safari']
+  },
+  {
+    host: 'thumb.wikimedia.org',
+    purpose: 'The thumbnail service used by Wikimedia Commons search and imported online photos.',
+    sends: 'Which picture and what thumbnail width, as part of the address.',
+    trigger: 'on-open',
+    when: 'When online search results or photos added from Commons come into view.',
+    apps: ['Photos']
   },
   {
     host: 'commons.wikimedia.org',
@@ -82,18 +90,17 @@ export const EXTERNAL_CONTENT: readonly ExternalContentEntry[] = [
   {
     host: 'basemaps.cartocdn.com',
     purpose: 'Map tiles in Maps: CARTO’s Voyager and Dark Matter styles, drawn from OpenStreetMap data.',
-    sends:
-      'The position of each tile (zoom level, x and y) for the area you are looking at, the light or dark style, and whether your screen is high-density. Requests go to the a, b, c and d subdomains.',
+    sends: 'The position and style of each tile, image density, the desktop origin and the CARTO key you entered.',
     trigger: 'on-open',
-    when: 'Maps asks for the visible tiles when it opens, and for more as you pan or zoom.',
+    when: 'After you enter a CARTO key, Maps asks for tiles as you open, pan or zoom the map.',
     apps: ['Maps']
   },
   {
     host: 'nominatim.openstreetmap.org',
     purpose: 'Place search in Maps, through OpenStreetMap’s Nominatim geocoder.',
-    sends: 'The search words you type in Maps.',
+    sends: 'The search words you submit in Maps when there are no local matches.',
     trigger: 'on-action',
-    when: 'When you press Return in the Maps search field.',
+    when: 'When you submit a search that has no local matches.',
     apps: ['Maps']
   },
   {
@@ -147,6 +154,19 @@ export const EXTERNAL_CONTENT: readonly ExternalContentEntry[] = [
     when: 'When you enter a YouTube watch link in Safari.',
     apps: ['Safari']
   },
+  ...[
+    ['test-streams.mux.dev', 'Public HLS demo films from Mux.'],
+    ['media-osa.hls.nhkworld.jp', 'The public NHK WORLD-JAPAN live stream.'],
+    ['live.france24.com', 'The public France 24 Español live stream.'],
+    ['live-hls-apps-aje-fa.getaj.net', 'The public Al Jazeera English live stream.']
+  ].map(([host, purpose]) => ({
+    host,
+    purpose,
+    sends: 'The selected stream playlist and media segment addresses.',
+    trigger: 'on-action' as const,
+    when: 'When you play an online film or select a live channel in TV.',
+    apps: ['TV']
+  })),
   {
     host: 'vscode.aiao.io',
     purpose: 'Aiao Code, a code editor hosted as a separate site and shown inside its own window.',
@@ -164,6 +184,30 @@ export const EXTERNAL_CONTENT: readonly ExternalContentEntry[] = [
     trigger: 'on-action',
     when: 'When you choose to sign in with GitHub in Aiao Code or the GitHub workbench.',
     apps: ['Aiao Code', 'GitHub Desktop']
+  },
+  {
+    host: 'huggingface.co',
+    purpose: 'Model files and tokenizer data for Local Chat.',
+    sends: 'The selected model and file names in the request address. Messages are processed on the device.',
+    trigger: 'on-action',
+    when: 'When you load an uncached model in Local Chat.',
+    apps: ['Local Chat']
+  },
+  {
+    host: 'us.aws.cdn.hf.co',
+    purpose: 'Hugging Face model weight downloads for Local Chat.',
+    sends: 'The selected model file address supplied by the Hugging Face redirect.',
+    trigger: 'on-action',
+    when: 'When Hugging Face redirects a model file request.',
+    apps: ['Local Chat']
+  },
+  {
+    host: 'raw.githubusercontent.com',
+    purpose: 'The compiled WebGPU program for the selected Local Chat model.',
+    sends: 'The name of the model program requested.',
+    trigger: 'on-action',
+    when: 'When you load a model whose compiled program is missing from the cache.',
+    apps: ['Local Chat']
   },
   {
     host: 'api.github.com',
@@ -195,6 +239,15 @@ export interface LinkOnlyHost {
  * 「只是链接」名单。出现在源码里、但桌面自己从不请求的外网主机：逐个确认过，点击链接才由浏览器在新标签页打开。
  */
 export const LINK_ONLY_HOSTS: readonly LinkOnlyHost[] = [
+  { host: 'www.carto.com', reason: 'The Request a CARTO key link in Maps opens CARTO’s Basemaps registration page.' },
+  {
+    host: 'www.openstreetmap.org',
+    reason: 'Maps opens the directions page with the selected destination coordinates when you choose Directions.'
+  },
+  {
+    host: 'demo.f4map.com',
+    reason: 'Maps opens a 3D view at the selected coordinates when you choose 3D.'
+  },
   {
     host: 'developer.mozilla.org',
     reason:

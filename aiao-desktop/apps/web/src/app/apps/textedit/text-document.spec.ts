@@ -99,6 +99,35 @@ it('配额失败保留旧版本和草稿，重试成功才清除未保存状态'
   expect(doc.error()).toBeNull();
 });
 
+it('另存为纯文本写入转换后的正文，成功后才更新编辑器内容', async () => {
+  const { doc, files, choose } = setup();
+  choose.mockResolvedValue({ path: COPY, replace: false, content: '正文 🌏' });
+  doc.edit('<b>正文 🌏</b>');
+  files.create.mockRejectedValueOnce(new Error('Disk full'));
+  expect(await doc.save()).toBe(false);
+  expect(doc.text()).toBe('<b>正文 🌏</b>');
+  expect(await doc.save()).toBe(true);
+  expect(files.create).toHaveBeenLastCalledWith(COPY, new TextEncoder().encode('正文 🌏'), false);
+  expect(doc.text()).toBe('正文 🌏');
+  expect(doc.dirty()).toBe(false);
+});
+
+it('转换写盘期间继续编辑时，保留新稿并只记录已写入的版本', async () => {
+  const { doc, files, choose } = setup();
+  choose.mockResolvedValue({ path: COPY, replace: false, content: 'first' });
+  let finish!: (result: Awaited<ReturnType<AppContextFiles['create']>>) => void;
+  files.create.mockImplementation(() => new Promise(resolve => (finish = resolve)));
+  doc.edit('<b>first</b>');
+  const saving = doc.save();
+  await Promise.resolve();
+  doc.edit('<b>next</b>');
+  finish({ kind: 'ok', stamp: { modified: 101, size: 5 } });
+  expect(await saving).toBe(true);
+  expect(doc.text()).toBe('<b>next</b>');
+  expect(doc.savedText()).toBe('first');
+  expect(doc.dirty()).toBe(true);
+});
+
 it('迟到读取不覆盖开始读取后的新编辑', async () => {
   const { doc, files } = setup();
   let finish!: (value: FileSnapshot) => void;

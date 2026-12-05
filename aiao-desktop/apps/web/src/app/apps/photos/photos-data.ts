@@ -1,24 +1,40 @@
 import { DAYS, MONS } from '../../shared/format';
 
-/** 图库里一张初始照片的记录。`thumb` 是维基共享资源上的缩略图地址，任意宽度都能由它换算。 */
+/** 图库里一张初始照片的记录。 */
 export interface PhotoSeed {
   readonly title: string;
+  /** 随桌面发布的 WebP 文件名，不含扩展名。 */
+  readonly asset: string;
   readonly place: string;
   readonly credit: string;
   readonly album: string;
   /** `YYYY-MM-DD`。 */
   readonly date: string;
+  /** 复制与分享使用的公开地址，也是已保存样片的标识。 */
   readonly thumb: string;
   readonly fav: boolean;
 }
 
+/** 替换旧向日葵样片的照片。 */
+export const SUNFLOWER_PHOTO: PhotoSeed = {
+  title: 'Sunflower close-up',
+  asset: 'sunflower',
+  place: '',
+  credit: 'Jim Bahn',
+  album: 'Close-ups',
+  date: '2022-09-27',
+  thumb:
+    'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Sunflower_close-up1.jpg/500px-Sunflower_close-up1.jpg',
+  fav: false
+};
+
 /**
- * 图库的初始照片：真实的维基共享资源特色图片，带着它们本来的标题、地点、日期和摄影师。
- * 缩略图地址是 500px 版本，共享资源能按宽度渲染，所以格子按需要的尺寸去取。
+ * 图库的初始照片来自维基共享资源。内置 WebP 随桌面发布，署名和授权收录在 `public/assets/photos/CREDITS.txt`。
  */
 export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   {
     title: 'Sydney (AU), Coast, Australian Fur Seals',
+    asset: 'sydney-fur-seals',
     place: 'Sydney, Australia',
     credit: 'Dietmar Rabich',
     album: 'Coast',
@@ -29,6 +45,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'New York City at night',
+    asset: 'new-york-night',
     place: 'New York City',
     credit: 'Paulo Barcellos Jr.',
     album: 'Cities',
@@ -39,6 +56,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Northern lights over Mývatn (Iceland)',
+    asset: 'myvatn-northern-lights',
     place: 'Iceland',
     credit: 'Giles Laurent',
     album: 'Skies',
@@ -49,6 +67,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Human looking at the stars during Perseids with th',
+    asset: 'perseids',
     place: 'Under the Perseids',
     credit: 'Giles Laurent',
     album: 'Skies',
@@ -59,6 +78,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Étang de Thau and Sète',
+    asset: 'etang-de-thau',
     place: 'Sète, France',
     credit: 'Christian Ferrer',
     album: 'Coast',
@@ -69,6 +89,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Peterborough (AU), Port Campbell National Park, Worm B',
+    asset: 'worm-bay',
     place: 'Victoria, Australia',
     credit: 'Dietmar Rabich',
     album: 'Coast',
@@ -79,6 +100,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Lac de Montriond',
+    asset: 'lac-de-montriond',
     place: 'Haute-Savoie, France',
     credit: 'Krzysztof Golik',
     album: 'Landscapes',
@@ -89,6 +111,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Gaztelugache, Bermeo',
+    asset: 'gaztelugatxe',
     place: 'Bermeo, Basque Country',
     credit: 'Diego Delso',
     album: 'Coast',
@@ -99,6 +122,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Water reflection of Kinkaku-ji Temple a sunny day, Kyo',
+    asset: 'kinkaku-ji',
     place: 'Kyoto, Japan',
     credit: 'Basile Morin',
     album: 'Travel',
@@ -109,6 +133,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Sunlight through clouds and view of Ginkaku-ji Temple',
+    asset: 'ginkaku-ji',
     place: 'Kyoto, Japan',
     credit: 'Basile Morin',
     album: 'Travel',
@@ -119,6 +144,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Bontecou Lake Milky Way panorama',
+    asset: 'bontecou-milky-way',
     place: 'Hudson Valley, New York',
     credit: 'Juliancolton',
     album: 'Skies',
@@ -129,6 +155,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Lo sbadiglio',
+    asset: 'yawning-cat',
     place: '',
     credit: 'Alberto Peracchio',
     album: 'Wildlife',
@@ -138,6 +165,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Dülmen, Börnste, Waldweg',
+    asset: 'dulmen-forest',
     place: 'Dülmen, Germany',
     credit: 'Dietmar Rabich',
     album: 'Nature',
@@ -148,6 +176,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Québec city at night, view from Lévis city',
+    asset: 'quebec-night',
     place: 'Québec City, Canada',
     credit: 'Wilfredor',
     album: 'Cities',
@@ -158,6 +187,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Vulpes lagopus in Iceland',
+    asset: 'arctic-fox',
     place: 'Iceland',
     credit: 'Jonathen Pie https://unsplash.com/@r3dmax',
     album: 'Wildlife',
@@ -168,6 +198,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Larus occidentalis in flight',
+    asset: 'western-gull',
     place: '',
     credit: 'Frank Schulenburg',
     album: 'Wildlife',
@@ -178,6 +209,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Afternoon at Tennfjorden, Raftsundet',
+    asset: 'tennfjorden',
     place: 'Lofoten, Norway',
     credit: 'Ximonic (Simo Räsänen)',
     album: 'Nature',
@@ -188,6 +220,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Hyacinth macaw (Anodorhynchus hyacinthinus) in flight',
+    asset: 'hyacinth-macaw',
     place: '',
     credit: 'Charles J. Sharp',
     album: 'Wildlife',
@@ -198,6 +231,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Piazzetta San Marco Venice',
+    asset: 'piazzetta-san-marco',
     place: 'Venice, Italy',
     credit: 'Benh LIEU SONG',
     album: 'Travel',
@@ -208,6 +242,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Mountain lake, Mylgval mountain cirque, Western Caucas',
+    asset: 'mylgval-mountain-lake',
     place: 'Western Caucasus',
     credit: 'Vyacheslav Argenberg',
     album: 'Landscapes',
@@ -218,6 +253,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Larus californicus Palo Alto May 2011',
+    asset: 'california-gull',
     place: 'Palo Alto, California',
     credit: 'King of Hearts',
     album: 'Wildlife',
@@ -228,6 +264,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'The Bridge',
+    asset: 'the-bridge',
     place: '',
     credit: 'Frank Schulenburg',
     album: 'Cities',
@@ -238,6 +275,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Panorama Piazza San Marco and Venice on Easter 2013',
+    asset: 'venice-panorama',
     place: 'Venice, Italy',
     credit: 'This Photo was taken by Wolfgang Moroder. ',
     album: 'Travel',
@@ -248,6 +286,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Namib-Naukluft Sand Dunes',
+    asset: 'namib-naukluft-dunes',
     place: 'Sossusvlei, Namibia',
     credit: 'Yathin S Krishnappa',
     album: 'Nature',
@@ -258,6 +297,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Canal Grande Chiesa della Salute e Dogana dal ponte de',
+    asset: 'grand-canal',
     place: 'Venice, Italy',
     credit: 'This Photo was taken by Wolfgang Moroder. ',
     album: 'Travel',
@@ -268,6 +308,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Aurora borealis above Storfjorden and the Lyngen Alps',
+    asset: 'storfjorden-aurora',
     place: 'Troms, Norway',
     credit: 'Ximonic (Simo Räsänen)',
     album: 'Skies',
@@ -278,6 +319,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Tilisunahütte Panorama',
+    asset: 'tilisunahutte',
     place: 'Montafon, Austria',
     credit: 'böhringer friedrich',
     album: 'Landscapes',
@@ -288,6 +330,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Sossusvlei sand dunes',
+    asset: 'sossusvlei-dunes',
     place: 'Sossusvlei, Namibia',
     credit: 'Winfried Bruenken (Amrum)',
     album: 'Nature',
@@ -298,6 +341,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Havelock Island, Sandy lagoon, Andaman Islands',
+    asset: 'havelock-lagoon',
     place: 'Havelock Island, Andamans',
     credit: 'Vyacheslav Argenberg',
     album: 'Coast',
@@ -308,6 +352,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Havelock Island, Mangrove tree on the beach, Andaman I',
+    asset: 'havelock-mangrove',
     place: 'Havelock Island, Andamans',
     credit: 'Vyacheslav Argenberg',
     album: 'Coast',
@@ -318,6 +363,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Chola Mountain Lake, Nepal',
+    asset: 'chola-lake',
     place: 'Solukhumbu, Nepal',
     credit: 'Vyacheslav Argenberg',
     album: 'Landscapes',
@@ -328,6 +374,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Mountains in snow, Mountain lake',
+    asset: 'snowy-mountain-lake',
     place: 'Solukhumbu, Nepal',
     credit: 'Vyacheslav Argenberg',
     album: 'Landscapes',
@@ -338,6 +385,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'San Francisco with two bridges and the low fog',
+    asset: 'san-francisco-fog',
     place: 'San Francisco, California',
     credit: 'Brocken Inaglory',
     album: 'Cities',
@@ -348,6 +396,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Golden Gate Bridge at sunset',
+    asset: 'golden-gate-sunset',
     place: 'San Francisco, California',
     credit: 'Brocken Inaglory',
     album: 'Cities',
@@ -358,6 +407,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Boletus in Finnish forest',
+    asset: 'forest-boletus',
     place: 'Finland',
     credit: 'Petritap',
     album: 'Nature',
@@ -366,18 +416,10 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
       'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Boletus_in_Finnish_forest.jpg/500px-Boletus_in_Finnish_forest.jpg',
     fav: false
   },
-  {
-    title: 'Sunflower macro wide',
-    place: '',
-    credit: 'Muhammad Mahdi Karim',
-    album: 'Close-ups',
-    date: '2009-03-09',
-    thumb:
-      'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Sunflower_macro_wide.jpg/500px-Sunflower_macro_wide.jpg',
-    fav: false
-  },
+  SUNFLOWER_PHOTO,
   {
     title: 'New York Midtown Skyline at night',
+    asset: 'midtown-skyline',
     place: 'New York City',
     credit: 'Diliff',
     album: 'Cities',
@@ -388,6 +430,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: "Lily Lilium 'Citronella' Flower",
+    asset: 'citronella-lily',
     place: '',
     credit: 'Photo by and (c)2007 Derek Ramsey (Ram-Man',
     album: 'Close-ups',
@@ -398,6 +441,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Lienz',
+    asset: 'lienz',
     place: 'Lienz, Austria',
     credit: 'böhringer friedrich',
     album: 'Landscapes',
@@ -407,6 +451,7 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   },
   {
     title: 'Sossusvlei Dune Namib Desert Namibia Luca Galuzzi 2004',
+    asset: 'sossusvlei-dune',
     place: 'Sossusvlei, Namibia',
     credit: 'Luca Galuzzi (Lucag)',
     album: 'Nature',
@@ -417,14 +462,13 @@ export const PHOTO_SEED_DATA: readonly PhotoSeed[] = [
   }
 ];
 
-/*
- * upload.wikimedia.org 现在只提供固定的几档缩略图宽度：要 400 会得到一个 400 状态码，
- * 带着 HTML 正文，被 Chromium 当成不透明响应拦掉。所以每次请求都向上取最近的一档。
- */
+const SEED_ASSETS = new Map(PHOTO_SEED_DATA.map(photo => [photo.thumb, photo.asset]));
 const THUMB_SIZES = [250, 500, 1280];
 
-/** 把缩略图地址换成不小于 `want` 的最近一档宽度。 */
+/** 用公开地址识别已保存的内置样片。在线照片仍采用共享资源的固定宽度档。 */
 export const thumbAt = (thumb: string, want: number): string => {
+  const asset = SEED_ASSETS.get(thumb);
+  if (asset) return `/assets/photos/${asset}${want <= 500 ? '-thumb' : ''}.webp`;
   const width = THUMB_SIZES.find(size => size >= want) ?? THUMB_SIZES[THUMB_SIZES.length - 1];
   return thumb.replace(/\/\d+px-/, `/${width}px-`);
 };

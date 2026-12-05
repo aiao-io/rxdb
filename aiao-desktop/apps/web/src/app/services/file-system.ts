@@ -38,7 +38,8 @@ import {
   isWithin,
   parentOf,
   samePath,
-  uniqueName
+  uniqueName,
+  sameName
 } from '../disk/disk-path';
 import { DiskError, DiskStore } from '../disk/disk-store';
 import { FileRow, FsNode, buildTree, emptyVolume, nodeAt as findNode, searchNodes } from '../disk/disk-tree';
@@ -267,13 +268,14 @@ export class FileSystem {
   }
 
   /** 在目录里新建「untitled folder」，重名时追加序号；返回新名字。 */
-  async newFolder(dir: DiskPath): Promise<string> {
+  async newFolder(dir: DiskPath, requestedName?: string): Promise<string> {
     if (isLocked(dir)) throw new DiskError('EACCES', dir, this.t('error.fileSystem.folderCreateDenied'));
     const name = await this.exclusive(async store => {
-      const folder = uniqueName(
-        (await store.list(dir)).map(entry => entry.name),
-        this.t('apps.finder.untitledFolder')
-      );
+      if ((await store.kindOf(dir)) !== 'directory') throw new DiskError('ENOENT', dir);
+      const entries = await store.list(dir);
+      if (requestedName && entries.some(entry => sameName(entry.name, requestedName)))
+        throw new DiskError('EEXIST', [...dir, requestedName]);
+      const folder = requestedName ?? uniqueName(entries.map(entry => entry.name), this.t('apps.finder.untitledFolder'));
       await store.mkdir([...dir, folder]);
       return folder;
     });

@@ -1,118 +1,177 @@
-<section [attr.aria-label]="i18n.t('apps.appstore.approvedApplications')" [inert]="flow.pending() !== null">
-  <header>
-    <div>
-      <h1>{{ i18n.t('apps.appstore.name') }}</h1>
-      <p>{{ i18n.t('apps.appstore.approvedApplicationsNote') }}</p>
-    </div>
-    <div class="sfield" data-nodrag style="width: 190px">
-      <span><svg appIcon="g-search"></svg></span>
+@let selected = section();
+<div class="store-shell" [inert]="flow.pending() !== null">
+  <aside class="store-sidebar">
+    <div class="store-drag" data-drag><app-traffic-lights /></div>
+    <label class="store-search">
+      <svg appIcon="g-search"></svg>
       <input
         #search
-        [attr.aria-label]="i18n.t('apps.appstore.searchCatalog')"
+        [attr.aria-label]="
+          i18n.t(selected === 'approved' ? 'apps.appstore.searchCatalog' : 'apps.appstore.demo.searchApps')
+        "
         [placeholder]="i18n.t('apps.appstore.search')"
         [value]="query()"
         (input)="query.set(search.value)"
         data-asearch
+        type="search"
       />
-    </div>
-    <button [disabled]="flow.busy()" (click)="flow.refresh()" tabindex="0" type="button">
-      {{ i18n.t('apps.appstore.refreshCatalog') }}
-    </button>
-  </header>
-  <p class="scope">{{ i18n.t('apps.appstore.scopeNote') }}</p>
-  @if (applications.failure()) {
-    <div class="problem" role="alert">
-      <h2>{{ i18n.t('apps.appstore.attentionTitle') }}</h2>
-      <p>{{ applications.failure() }}</p>
-      <p>{{ i18n.t('apps.appstore.attentionMessage') }}</p>
-      <button [disabled]="flow.busy()" (click)="flow.requestReset()" tabindex="0" type="button">
-        {{ i18n.t('apps.appstore.resetOptionalApps') }}
-      </button>
-    </div>
-  }
-  @for (problem of applications.catalog().problems; track $index) {
-    <p class="problem" role="alert">{{ problem }}</p>
-  }
-  @if (!flow.items().length && !applications.failure()) {
-    <div class="empty">
-      <h2>{{ i18n.t('apps.appstore.noAppsTitle') }}</h2>
-      <p>{{ i18n.t('apps.appstore.noAppsMessage') }}</p>
-    </div>
-  }
-  @for (item of visibleItems(); track item.id) {
-    <article [attr.aria-label]="item.latest.name" [attr.data-catalog-app]="item.id">
-      <div class="app-details">
-        <h2>{{ item.latest.name }}</h2>
-        <p>{{ item.latest.summary }}</p>
-        <p class="origin">{{ item.origin }}</p>
+    </label>
+    <nav class="store-nav" #navigation [attr.aria-label]="i18n.t('apps.appstore.demo.sections')">
+      @for (section of sections; track section.id) {
+        <button
+          [attr.aria-current]="selected === section.id ? 'page' : null"
+          [attr.data-store-section]="section.id"
+          (click)="select(section.id)"
+          tabindex="0"
+          type="button"
+        >
+          <svg [appIcon]="section.icon"></svg>
+          {{ i18n.t(`apps.appstore.section.${section.id}`) }}
+        </button>
+      }
+      <div class="store-management">
+        <button
+          [attr.aria-current]="selected === 'approved' ? 'page' : null"
+          (click)="select('approved')"
+          tabindex="0"
+          type="button"
+        >
+          <svg appIcon="g-shield"></svg>
+          {{ i18n.t('apps.appstore.section.approved') }}
+        </button>
       </div>
-      <p>
-        {{ i18n.t('apps.appstore.latestApprovedVersion', { version: item.latest.version }) }} ·
-        {{
-          item.installed ?
-            i18n.t('apps.appstore.installedVersion', { version: item.installed.version })
-          : i18n.t('apps.appstore.notInstalled')
-        }}
-      </p>
-      <div class="actions">
-        @if (!item.installed) {
-          <button
-            class="primary"
-            [disabled]="flow.busy()"
-            (click)="flow.request(item.id, item.latest.version)"
-            tabindex="0"
-            type="button"
+    </nav>
+    <div class="store-demo-label">
+      <svg appIcon="app-appstore"></svg>
+      {{ i18n.t('apps.appstore.demo.label') }}
+    </div>
+  </aside>
+  <div class="store-main">
+    <div class="store-drag" data-drag></div>
+    @if (selected === 'approved') {
+      <section class="catalog" [attr.aria-label]="i18n.t('apps.appstore.approvedApplications')">
+        <header>
+          <div>
+            <h1>{{ i18n.t('apps.appstore.approvedApplications') }}</h1>
+            <p>{{ i18n.t('apps.appstore.approvedApplicationsNote') }}</p>
+          </div>
+          <button [disabled]="flow.busy()" (click)="flow.refresh()" tabindex="0" type="button">
+            {{ i18n.t('apps.appstore.refreshCatalog') }}
+          </button>
+        </header>
+        <p class="scope">{{ i18n.t('apps.appstore.scopeNote') }}</p>
+        @if (applications.failure()) {
+          <div class="problem" role="alert">
+            <h2>{{ i18n.t('apps.appstore.attentionTitle') }}</h2>
+            <p>{{ applications.failure() }}</p>
+            <p>{{ i18n.t('apps.appstore.attentionMessage') }}</p>
+            <button [disabled]="flow.busy()" (click)="flow.requestReset()" tabindex="0" type="button">
+              {{ i18n.t('apps.appstore.resetOptionalApps') }}
+            </button>
+          </div>
+        }
+        @for (problem of applications.catalog().problems; track $index) {
+          <p class="problem" role="alert">{{ problem }}</p>
+        }
+        @if (!flow.items().length && !applications.failure()) {
+          <div class="empty">
+            <h2>{{ i18n.t('apps.appstore.noAppsTitle') }}</h2>
+            <p>{{ i18n.t('apps.appstore.noAppsMessage') }}</p>
+          </div>
+        }
+        @for (item of visibleItems(); track item.id) {
+          <article [attr.aria-label]="item.latest.name" [attr.data-catalog-app]="item.id">
+            <div class="app-details">
+              <h2>{{ item.latest.name }}</h2>
+              <p>{{ item.latest.summary }}</p>
+              <p class="origin">{{ item.origin }}</p>
+            </div>
+            <p>
+              {{ i18n.t('apps.appstore.latestApprovedVersion', { version: item.latest.version }) }} ·
+              {{
+                item.installed ?
+                  i18n.t('apps.appstore.installedVersion', { version: item.installed.version })
+                : i18n.t('apps.appstore.notInstalled')
+              }}
+            </p>
+            <div class="actions">
+              @if (!item.installed) {
+                <button
+                  class="primary"
+                  [disabled]="flow.busy()"
+                  (click)="flow.request(item.id, item.latest.version)"
+                  tabindex="0"
+                  type="button"
+                >
+                  {{ i18n.t('apps.appstore.install') }}
+                </button>
+              } @else {
+                <button
+                  class="primary"
+                  [disabled]="flow.busy()"
+                  (click)="flow.open(item.id)"
+                  tabindex="0"
+                  type="button"
+                >
+                  {{ i18n.t('apps.appstore.open') }}
+                </button>
+                @if (item.canUpdate) {
+                  <button
+                    [disabled]="flow.busy()"
+                    (click)="flow.request(item.id, item.latest.version)"
+                    tabindex="0"
+                    type="button"
+                  >
+                    {{ i18n.t('apps.appstore.updateTo', { version: item.latest.version }) }}
+                  </button>
+                }
+                @if (item.rollback; as previous) {
+                  <button
+                    [disabled]="flow.busy()"
+                    (click)="flow.request(item.id, previous.version)"
+                    tabindex="0"
+                    type="button"
+                  >
+                    {{ i18n.t('apps.appstore.rollBackTo', { version: previous.version }) }}
+                  </button>
+                }
+                <button [disabled]="flow.busy()" (click)="flow.request(item.id, null)" tabindex="0" type="button">
+                  {{ i18n.t('apps.appstore.uninstall') }}
+                </button>
+              }
+            </div>
+          </article>
+        } @empty {
+          @if (flow.items().length) {
+            <div class="empty">
+              <h2>{{ i18n.t('apps.appstore.demo.noResults') }}</h2>
+            </div>
+          }
+        }
+        @if (flow.busy()) {
+          <div
+            class="store-progress"
+            [attr.aria-label]="i18n.t('apps.appstore.installationProgress')"
+            aria-valuetext="{{ flow.status() }}"
+            role="progressbar"
+            style="margin: 8px 0"
           >
-            {{ i18n.t('apps.appstore.install') }}
-          </button>
-        } @else {
-          <button class="primary" [disabled]="flow.busy()" (click)="flow.open(item.id)" tabindex="0" type="button">
-            {{ i18n.t('apps.appstore.open') }}
-          </button>
-          @if (item.canUpdate) {
-            <button
-              [disabled]="flow.busy()"
-              (click)="flow.request(item.id, item.latest.version)"
-              tabindex="0"
-              type="button"
-            >
-              {{ i18n.t('apps.appstore.updateTo', { version: item.latest.version }) }}
-            </button>
-          }
-          @if (item.rollback; as previous) {
-            <button
-              [disabled]="flow.busy()"
-              (click)="flow.request(item.id, previous.version)"
-              tabindex="0"
-              type="button"
-            >
-              {{ i18n.t('apps.appstore.rollBackTo', { version: previous.version }) }}
-            </button>
-          }
-          <button [disabled]="flow.busy()" (click)="flow.request(item.id, null)" tabindex="0" type="button">
-            {{ i18n.t('apps.appstore.uninstall') }}
+            <div class="store-progress-fill"></div>
+          </div>
+          <button class="btn" (click)="flow.cancel()" tabindex="0" type="button">
+            {{ i18n.t('apps.appstore.cancel') }}
           </button>
         }
-      </div>
-    </article>
-  }
-  @if (flow.busy()) {
-    <div
-      class="store-progress"
-      [attr.aria-label]="i18n.t('apps.appstore.installationProgress')"
-      aria-valuetext="{{ flow.status() }}"
-      role="progressbar"
-      style="margin: 8px 0"
-    >
-      <div class="store-progress-fill"></div>
-    </div>
-    <button class="btn" (click)="flow.cancel()" tabindex="0" type="button">{{ i18n.t('apps.appstore.cancel') }}</button>
-  }
-  <p aria-live="polite" role="status">{{ flow.status() }}</p>
-  @if (flow.error()) {
-    <p class="problem" role="alert">{{ flow.error() }}</p>
-  }
-</section>
+        <p aria-live="polite" role="status">{{ flow.status() }}</p>
+        @if (flow.error()) {
+          <p class="problem" role="alert">{{ flow.error() }}</p>
+        }
+      </section>
+    } @else {
+      <app-store-demo [query]="query()" [section]="selected" (navigate)="selectFromContent($event, navigation)" />
+    }
+  </div>
+</div>
 @if (flow.pending(); as request) {
   <div class="scrim">
     <div

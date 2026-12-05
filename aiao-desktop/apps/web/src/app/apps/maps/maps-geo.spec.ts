@@ -7,7 +7,10 @@ import {
   arrowDelta,
   latAt,
   lonAt,
+  mapScale,
+  pinOffset,
   pointLatLon,
+  tileUrl,
   worldX,
   worldY,
   zoomForBox
@@ -53,5 +56,38 @@ describe('zoomForBox / 投影往返', () => {
   it('世界像素与经纬度互逆', () => {
     expect(lonAt(worldX(CUPERTINO.lon, 12), 12)).toBeCloseTo(CUPERTINO.lon, 9);
     expect(latAt(worldY(CUPERTINO.lat, 12), 12)).toBeCloseTo(CUPERTINO.lat, 9);
+  });
+});
+
+describe('mapScale', () => {
+  it('随纬度和缩放显示对应的实际距离', () => {
+    const equator = mapScale(0, 15);
+    expect(equator.meters).toBe(200);
+    expect(equator.pixels).toBeCloseTo(42, 0);
+    expect(mapScale(60, 15).meters).toBe(mapScale(0, 16).meters);
+    expect(mapScale(60, 15).pixels).toBeCloseTo(mapScale(0, 16).pixels);
+    expect(mapScale(0, 10).meters).toBe(10_000);
+  });
+});
+
+describe('pinOffset', () => {
+  it('拖动后标记仍指向所选地点，并显示跨日期变更线的最近副本', () => {
+    const view = { latitude: 10, longitude: 179.9, zoom: 8 };
+    expect(pinOffset(view, view)).toEqual({ x: 0, y: 0 });
+    const pin = pinOffset(view, { latitude: 10.1, longitude: -179.9 });
+    expect(pin.x).toBeCloseTo((0.2 / 360) * (TILE << view.zoom));
+    expect(pin.y).toBeLessThan(0);
+  });
+});
+
+describe('tileUrl', () => {
+  it('向 CARTO 提供会话 key 和当前瓦片样式与分辨率', () => {
+    const url = new URL(tileUrl(5276, 12713, 15, false, true, 'test+key & value'));
+    expect(url.origin).toBe('https://basemaps.cartocdn.com');
+    expect(url.pathname).toBe('/rastertiles/voyager/15/5276/12713@2x.png');
+    expect(url.searchParams.get('key')).toBe('test+key & value');
+    const dark = new URL(tileUrl(5276, 12713, 15, true, false, 'test-key'));
+    expect(dark.pathname).toBe('/dark_all/15/5276/12713.png');
+    expect(dark.searchParams.get('key')).toBe('test-key');
   });
 });

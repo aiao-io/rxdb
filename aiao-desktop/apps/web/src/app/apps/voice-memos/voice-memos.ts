@@ -1,4 +1,5 @@
 import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import { isNativeDesktop } from '../../data/desktop-runtime';
 import { ALL_ROWS, liveQuery } from '../../data/live-query';
 import { localWriteFailureMessage } from '../../data/local-write-error';
 import { HOME } from '../../disk/disk-path';
@@ -8,6 +9,8 @@ import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
 import { FileSystem } from '../../services/file-system';
 import { mmss } from '../../shared/format';
+import { Icon } from '../../shared/icon';
+import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { type CaptureError, MAX_AUDIO_BYTES, VoiceCapture } from './voice-capture';
 import { VoiceMemo } from './voice-memos.entities';
@@ -15,6 +18,8 @@ import { VoiceMemo } from './voice-memos.entities';
 const ERROR_KEYS = {
   denied: 'voice.denied',
   unavailable: 'voice.unavailable',
+  noInput: 'voice.noInput',
+  deviceBusy: 'voice.deviceBusy',
   failed: 'voice.failed',
   empty: 'voice.empty',
   limit: 'voice.limit'
@@ -32,7 +37,7 @@ const extension = (name: string): string => name.split('.').at(-1)?.toLowerCase(
 
 @Component({
   selector: 'app-voice-memos',
-  imports: [TrafficLights],
+  imports: [Icon, ResizableSidebar, TrafficLights],
   host: { style: 'display: contents' },
   templateUrl: './voice-memos.html',
   styleUrl: './voice-memos.scss'
@@ -47,16 +52,30 @@ export class VoiceMemosApp {
     VoiceMemo
   );
   private readonly files = computed(() =>
-    (this.fs.nodeAt(MUSIC)?.children ?? []).filter(
-      node => node.kind === 'file' && !node.hidden && Object.hasOwn(TYPES, extension(node.name))
-    )
+    (this.fs.nodeAt(MUSIC)?.children ?? [])
+      .filter(node => node.kind === 'file' && !node.hidden && Object.hasOwn(TYPES, extension(node.name)))
+      .sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0))
   );
   protected readonly currentFile = computed(() => this.files().find(node => fileKey(node.name) === this.selected()), {
-    equal: (a, b) => a?.id === b?.id && a?.name === b?.name && a?.contentId === b?.contentId && a?.bytes === b?.bytes
+    equal: (a, b) =>
+      a?.id === b?.id &&
+      a?.name === b?.name &&
+      a?.contentId === b?.contentId &&
+      a?.bytes === b?.bytes &&
+      a?.date?.getTime() === b?.date?.getTime()
   });
-  protected readonly errorKeys = ERROR_KEYS;
+  protected readonly currentSample = computed(() => this.samples().find(n => `sample:${n.id}` === this.selected()));
   protected readonly i18n = useVoiceI18n();
   protected readonly capture = new VoiceCapture();
+  protected readonly captureMessage = computed(() => {
+    const code = this.capture.error();
+    if (!code) return '';
+    const native = isNativeDesktop(window.location.href);
+    if (native && code === 'denied') return this.i18n.t('voice.nativeDenied');
+    if (native && code === 'unavailable') return this.i18n.t('voice.nativeUnavailable');
+    return this.i18n.t(ERROR_KEYS[code]);
+  });
+  protected readonly formatDate = computed(() => new Intl.DateTimeFormat(this.i18n.locale(), { dateStyle: 'medium' }));
   protected readonly clock = mmss;
   protected readonly query = signal('');
   protected readonly title = signal('');
@@ -67,11 +86,18 @@ export class VoiceMemosApp {
   protected readonly active = this.selected.asReadonly();
   protected readonly entries = computed(() => {
     const needle = this.query().trim().toLocaleLowerCase();
-    const files = this.files().map(n => ({ key: fileKey(n.name), title: n.name, detail: n.size ?? '' }));
+    const date = this.formatDate();
+    const files = this.files().map(n => ({
+      key: fileKey(n.name),
+      title: n.name,
+      detail: n.date ? date.format(n.date) : '',
+      tail: n.size ?? ''
+    }));
     const samples = this.samples().map(n => ({
       key: `sample:${n.id}`,
       title: n.title,
-      detail: this.i18n.t('voice.sample') + ' · ' + mmss(n.duration)
+      detail: this.i18n.t('voice.sample'),
+      tail: mmss(n.duration)
     }));
     return [...files, ...samples].filter(n => n.title.toLocaleLowerCase().includes(needle));
   });
@@ -80,6 +106,7 @@ export class VoiceMemosApp {
     const menus = inject(DesktopMenus);
     this.win.setMenus(computed(() => menus.standard('voice')));
     effect(onCleanup => {
+      const draft = this.capture.draft();
       const file = this.currentFile();
       let active = true;
       let url = '';
@@ -89,6 +116,11 @@ export class VoiceMemosApp {
         active = false;
         if (url) URL.revokeObjectURL(url);
       });
+      if (draft) {
+        url = URL.createObjectURL(draft);
+        this.playback.set(url);
+        return;
+      }
       if (!file?.path) return;
       if ((file.bytes ?? 0) > MAX_AUDIO_BYTES) {
         this.playError.set(true);
@@ -185,6 +217,17 @@ export class VoiceMemosApp {
     } finally {
       this.saving.set(false);
     }
+  }
+  protected onPlayerKey(player: HTMLAudioElement, event: KeyboardEvent): void {
+    if (event.key !== ' ') return;
+    event.preventDefault();
+    if (event.repeat) return;
+    if (!player.paused) return player.pause();
+    const src = player.src;
+    void player.play().catch((error: unknown) => {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      if (player.isConnected && player.src === src) this.playError.set(true);
+    });
   }
   protected seek(player: HTMLAudioElement, delta: number): void {
     if (!player.seekable.length) return;

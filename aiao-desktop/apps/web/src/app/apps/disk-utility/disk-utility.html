@@ -1,14 +1,16 @@
 <div class="wb">
-  <div class="sbar" data-drag style="width: 180px">
+  <app-resizable-sidebar class="sbar" data-drag style="--sidebar-default-width: 180px">
     <div style="display: flex; align-items: center; height: 38px; padding: 0 12px"><app-traffic-lights /></div>
-    <div class="grp">
-      <div class="gh">{{ i18n.t(native ? 'apps.diskutil.nativeStorage' : 'apps.diskutil.browserStorage') }}</div>
-      <div class="si on">
-        <svg class="ico" appIcon="g-hd"></svg>
-        <span class="nm">Macintosh HD</span>
+    <div class="sidebar-scroll scroll" data-nodrag>
+      <div class="grp">
+        <div class="gh">{{ i18n.t(native ? 'apps.diskutil.nativeStorage' : 'apps.diskutil.browserStorage') }}</div>
+        <div class="si on">
+          <svg class="ico" appIcon="g-hd"></svg>
+          <span class="nm">Macintosh HD</span>
+        </div>
       </div>
     </div>
-  </div>
+  </app-resizable-sidebar>
   <div class="wmain">
     <div class="tbar" data-drag style="height: 52px">
       <div class="fx-title">Macintosh HD</div>

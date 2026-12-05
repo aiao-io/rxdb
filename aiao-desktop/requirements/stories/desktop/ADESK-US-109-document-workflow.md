@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADESK-EPIC-002
 created: 2026-11-17
-updated: 2026-11-18
+updated: 2026-12-05
 tags: [desktop, files, data-safety]
 dependsOn: [ADESK-US-102, ADESK-US-105, ADESK-US-206]
 capabilities: []
@@ -22,13 +22,15 @@ capabilities: []
 ### In Scope
 
 - TextEdit 新建保存、另存为、重新打开、保存状态与可重试错误。
+- 依据本机 macOS TextEdit 的工具栏、标尺和文档级保存面板提供常用格式化、查找、纯文本与 HTML 保存。
+- 保存面板提供收藏位置、展开与收起、创建文件夹、Finder 标签及明确的覆盖确认。
 - 同一文件并发改动的版本拒绝、重新加载和另存副本。
 - 关闭、退出应用、重启、关机的保存／放弃／取消；多个窗口全部批准后才销毁。
 - 刷新/离开页面的浏览器未保存提示；请求期间保留编辑和正确状态。
 
 ### Out of Scope
 
-- 富文本格式落盘、多人合并算法；浏览器异常退出后的任意内存恢复。
+- RTF / RTFD 互操作、多人合并算法；浏览器异常退出后的任意内存恢复。
 - 物理快捷键与读屏播报另按 US-107/108 的证据边界记录。
 
 ## 验收标准
@@ -55,7 +57,8 @@ capabilities: []
 - AC5–7：`documentWorkflow.cancelCloseKeepsDraft`、`discardCloses`、`saveOnClose`、`cancelSaveKeepsDraft`、`quitCancellationIsAtomic`、`restartCancellationKeepsSession`；WindowManager / Session 单测覆盖关闭失败、重复请求和关机分支。
 - AC8：TextDocument 单测覆盖保存期间编辑、请求合并、迟到加载、dispose；WindowManager 单测覆盖协商期间重复关闭。
 - AC9–10：`beforeUnloadProtectsDraft`、`savedDocumentDoesNotBlockUnload`、`keyboardDialogFocus`，以及原 file-panel/a11y 回归；真实设备验收边界不变。
-- 保存工具条背景回归：[`documentWorkflow.saveBarHasOpaqueBackground`](../../../apps/e2e/src/groups/document-workflow.mjs) 检查工具条不透出桌面。
+- `documentWorkflow.nativeEditorChrome`、`nativeSaveSheet`、`richTextReopens` 覆盖编辑器外观、保存面板展开与收起、创建目录和重新打开富文本。
+- `a11y.textedit.keyboardSheet` 覆盖保存面板的可访问名称、键盘操作和取消后的焦点恢复。
 
 ## 实现文件
 

@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FreeformStroke } from '../apps/freeform/freeform.entities';
 import { MailMessage } from '../apps/mail/mail.entities';
 import { Note } from '../apps/notes/notes.entities';
+import { PhotoAsset } from '../apps/photos/photos.entities';
 import { SafariBookmark, SafariReadingItem } from '../apps/safari/safari.entities';
 import { WeatherCity } from '../apps/weather/weather.entities';
 import { DesktopFile } from '../disk/desktop-file.entity';
@@ -458,6 +459,44 @@ describe('DesktopData 数据域的初始数据：首次读取才种（D-18）', 
     expect(db.table(SafariReadingItem).rows).toEqual([expect.objectContaining(reading)]);
     expect(valueOf(db, seedMarkerKey('safari'))).toMatchObject({ version: 2 });
     expect(adapter.transaction).toHaveBeenCalledTimes(1);
+  });
+
+  it('Photos 升级时只更新原有向日葵样片的来源与署名', async () => {
+    const { data, db } = setup({
+      probe: PROBES.current,
+      existing: [
+        { key: seedMarkerKey('photos'), value: { version: 1, seededAt: 1 } },
+        { key: 'com.apple.Photos.trash', value: ['seed-sunflower'] }
+      ]
+    });
+    const previous = {
+      id: 'seed-sunflower',
+      title: 'Sunflower macro wide',
+      credit: 'Muhammad Mahdi Karim',
+      place: '',
+      album: 'Close-ups',
+      date: '2009-03-09',
+      thumb: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Sunflower_macro_wide.jpg/500px-Sunflower_macro_wide.jpg',
+      favourite: true,
+      position: 35
+    };
+    const imported = { ...previous, id: 'imported-sunflower', album: 'Imported', position: -1 };
+    const photos = db.table(PhotoAsset);
+    photos.seed([previous, imported]);
+    await data.ensureSeeded(PhotoAsset);
+
+    expect(photos.rows).toEqual([
+      expect.objectContaining({
+        ...previous,
+        title: 'Sunflower close-up',
+        credit: 'Jim Bahn',
+        date: '2022-09-27',
+        thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Sunflower_close-up1.jpg/500px-Sunflower_close-up1.jpg'
+      }),
+      expect.objectContaining(imported)
+    ]);
+    expect(valueOf(db, 'com.apple.Photos.trash')).toEqual(['seed-sunflower']);
+    expect(valueOf(db, seedMarkerKey('photos'))).toMatchObject({ version: 2 });
   });
 
   it('第一次 ensureSeeded(Note) 才种 notes 域：种子和标记在同一个事务里写，标记最后写，别的数据域不受影响', async () => {

@@ -3,6 +3,9 @@ import { Service, computed, inject } from '@angular/core';
 import { DesktopData } from '../../data/desktop-data';
 import { ALL_ROWS, liveQuery } from '../../data/live-query';
 import { Preferences } from '../../data/preferences';
+import { DesktopAppServices } from '../../services/desktop-app-services';
+import { ImageThumbnailCache } from '../../services/image-thumbnail-cache';
+import { localPhotoId, localPhotoReference } from './local-photo';
 import { PhotoAlbum, PhotoAsset } from './photos.entities';
 
 /** 导入的照片放进这个相簿。 */
@@ -38,6 +41,7 @@ const albumNamed = (name: string) => ({
 export class PhotoLibrary {
   private readonly data = inject(DesktopData);
   private readonly preferences = inject(Preferences);
+  private readonly services = inject(DesktopAppServices);
 
   private readonly rows = liveQuery(
     () => PhotoAsset.findAll({ where: ALL_ROWS, orderBy: [{ field: 'position', sort: 'asc' }] }),
@@ -65,26 +69,58 @@ export class PhotoLibrary {
     return favourite;
   }
 
-  /** 移进废纸篓（软删）：行保留，图库视图不再显示。 */
-  trashPhoto(photo: PhotoAsset): Promise<void> {
-    return this.preferences.update(PHOTOS_TRASH_KEY, isIdList, ids => [...new Set([...(ids ?? []), photo.id])]);
+  /** 软删只改变图库状态，原件仍然可以恢复。 */
+  trashPhotos(photos: readonly PhotoAsset[]): Promise<void> {
+    return this.preferences.update(PHOTOS_TRASH_KEY, isIdList, ids => [
+      ...new Set([...(ids ?? []), ...photos.map(photo => photo.id)])
+    ]);
   }
 
-  /** 从废纸篓恢复。 */
-  restorePhoto(photo: PhotoAsset): Promise<void> {
-    return this.clearTrash(photo.id);
+  /** 从最近删除中恢复所选照片。 */
+  restorePhotos(photos: readonly PhotoAsset[]): Promise<void> {
+    const selection = new Set<string>(photos.map(photo => photo.id));
+    return this.preferences.update(PHOTOS_TRASH_KEY, isIdList, ids => (ids ?? []).filter(id => !selection.has(id)));
   }
 
-  /** 永久删除：行和废纸篓记录一起清掉。 */
+  /** 先提交图库删除。文件删除失败时恢复照片与最近删除记录。 */
   remove(photo: PhotoAsset): Promise<void> {
-    return this.preferences.update(
-      PHOTOS_TRASH_KEY,
-      isIdList,
-      ids => (ids ?? []).filter(id => id !== photo.id),
-      async executor => {
-        await executor.getRepository(PhotoAsset).remove(photo);
+    return this.data.tabs.exclusive(async () => {
+      const id = localPhotoId(photo.thumb);
+      const original = id ? this.copy(photo) : null;
+      await this.preferences.update(
+        PHOTOS_TRASH_KEY,
+        isIdList,
+        ids => {
+          if (!ids?.includes(photo.id)) throw new Error('Photo is no longer in Recently Deleted.');
+          return ids.filter(item => item !== photo.id);
+        },
+        async executor => {
+          await executor.getRepository(PhotoAsset).remove(photo);
+        }
+      );
+      if (!id || !original) return;
+      try {
+        await this.data.database.storage.delete(id);
+      } catch (error) {
+        await this.replaceDeletedAsset(original, error);
       }
-    );
+      await this.services.get(ImageThumbnailCache).remove(id);
+    });
+  }
+
+  /** 原件与照片行都已写入才算导入完成。 */
+  async addLocal(file: File): Promise<PhotoAsset> {
+    const { storage } = await this.data.ready;
+    await this.data.ensureSeeded(PhotoAsset);
+    return this.data.tabs.exclusive(async () => {
+      const body = await storage.upload(new File([file], crypto.randomUUID(), { type: file.type }), { path: 'photos' });
+      try {
+        return await this.add({ title: file.name, credit: '', thumb: localPhotoReference(body.id) });
+      } catch (error) {
+        await storage.delete(body.id);
+        throw error;
+      }
+    });
   }
 
   /** 导入的照片排在最前，进「Imported」相簿；第一次导入时同时建出这个相簿。 */
@@ -110,7 +146,38 @@ export class PhotoLibrary {
     });
   }
 
-  private clearTrash(id: string): Promise<void> {
-    return this.preferences.update(PHOTOS_TRASH_KEY, isIdList, ids => (ids ?? []).filter(item => item !== id));
+  private copy(photo: PhotoAsset): PhotoAsset {
+    const { id, title, place, credit, album, date, thumb, favourite, position, createdAt, updatedAt } = photo;
+    return this.data.instantiate(PhotoAsset, {
+      id,
+      title,
+      place,
+      credit,
+      album,
+      date,
+      thumb,
+      favourite,
+      position,
+      createdAt,
+      updatedAt
+    });
+  }
+
+  private async replaceDeletedAsset(photo: PhotoAsset, cause: unknown): Promise<never> {
+    try {
+      await this.preferences.update(
+        PHOTOS_TRASH_KEY,
+        isIdList,
+        ids => [...(ids ?? []), photo.id],
+        async executor => {
+          await executor.getRepository(PhotoAsset).create(photo);
+        }
+      );
+    } catch (error) {
+      throw new AggregateError([cause, error], 'Could not restore the photo after a failed deletion.', {
+        cause: error
+      });
+    }
+    throw cause;
   }
 }

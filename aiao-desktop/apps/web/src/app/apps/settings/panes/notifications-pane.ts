@@ -2,6 +2,7 @@ import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, computed, inject, signal } from '@angular/core';
 
 import { Preferences } from '../../../data/preferences';
+import { ToggleSwitch } from '../toggle-switch';
 
 /** 免打扰开关的偏好键：与通知系统共用（开启时横幅静音但仍进通知中心）。 */
 export const FOCUS_DND_KEY = 'focus:dnd';
@@ -16,7 +17,7 @@ const isBoolean = (value: unknown): value is boolean => typeof value === 'boolea
  */
 @Component({
   selector: 'app-notifications-pane',
-  imports: [],
+  imports: [ToggleSwitch],
   host: { style: 'display: contents' },
   template: `
     @if (saveFailed()) {
@@ -31,13 +32,10 @@ const isBoolean = (value: unknown): value is boolean => typeof value === 'boolea
         </div>
         <div class="rt">
           <button
-            class="sw"
-            [attr.aria-checked]="dnd()"
-            [class.on]="dnd()"
-            (click)="setDnd(!dnd())"
+            [appSwitch]="dnd()"
+            (appSwitchChange)="setDnd($event)"
             aria-label="Do Not Disturb"
             data-k="dnd"
-            role="switch"
             type="button"
           ></button>
         </div>
@@ -52,13 +50,10 @@ const isBoolean = (value: unknown): value is boolean => typeof value === 'boolea
         </div>
         <div class="rt">
           <button
-            class="sw"
-            [attr.aria-checked]="banners()"
-            [class.on]="banners()"
-            (click)="setBanners(!banners())"
+            [appSwitch]="banners()"
+            (appSwitchChange)="setBanners($event)"
             aria-label="Show notification banners"
             data-k="banners"
-            role="switch"
             type="button"
           ></button>
         </div>

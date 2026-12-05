@@ -31,6 +31,74 @@ const contrast = element => {
   );
 };
 
+async function checkFixedSidebarHeader(page, win) {
+  const grip = await win.locator('[data-rz="s"]').boundingBox();
+  const x = grip.x + grip.width / 2;
+  const y = grip.y + grip.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 240, { steps: 6 });
+  await page.mouse.up();
+
+  const search = win.getByRole('textbox', { name: 'Search conversations', exact: true });
+  const compose = win.getByRole('button', { name: 'New Conversation', exact: true });
+  const lights = win.locator('.tl');
+  const list = win.locator('[data-clist]');
+  const first = list.locator('[data-cid]').first();
+  const last = list.locator('[data-cid]').last();
+  await first.hover();
+  const before = await Promise.all([
+    search.boundingBox(),
+    compose.boundingBox(),
+    lights.boundingBox(),
+    last.boundingBox()
+  ]);
+  await page.mouse.wheel(0, 650);
+  await expect.poll(async () => (await last.boundingBox()).y).toBeLessThan(before[3].y - 20);
+  expect(await Promise.all([search.boundingBox(), compose.boundingBox(), lights.boundingBox()])).toEqual(
+    before.slice(0, 3)
+  );
+  await first.scrollIntoViewIfNeeded();
+}
+
+async function checkResizableSidebar(page, win) {
+  const splitter = win.getByRole('separator', { name: 'Conversation Sidebar' });
+  const sidebar = win.locator('.msg-list');
+  const width = async () => Math.round((await sidebar.boundingBox()).width);
+  const initial = await width();
+  const windowBounds = await win.boundingBox();
+  const drag = async (delta, finish) => {
+    await splitter.hover();
+    const box = await splitter.boundingBox();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + delta, y, { steps: 6 });
+    await finish();
+    await page.mouse.up();
+  };
+
+  await drag(56, () => expect.poll(width).toBeGreaterThan(initial));
+  const expanded = await width();
+  await drag(-expanded + 85, async () => {
+    await expect.poll(width).toBeLessThan(initial / 2);
+    await page.keyboard.press('Escape');
+  });
+  await expect.poll(width).toBe(expanded);
+
+  await drag(-expanded + 85, () => expect.poll(width).toBeLessThan(initial / 2));
+  await expect(win.getByRole('textbox', { name: 'Search conversations', exact: true })).toBeHidden();
+  const conversation = sidebar.getByRole('button', { name: 'John', exact: true });
+  await conversation.click();
+  await expect(conversation).toHaveAttribute('aria-pressed', 'true');
+
+  await drag(160, () => expect.poll(width).toBeGreaterThan(initial / 2));
+  await expect(win.getByRole('textbox', { name: 'Search conversations', exact: true })).toBeVisible();
+  await expect(sidebar.locator('[data-cid].on')).toContainText('John');
+  expect(await win.boundingBox()).toEqual(windowBounds);
+}
+
 export const localMessages = {
   name: 'local-messages',
   description: '本地会话范围、独立草稿、真实写入失败与重试、关闭等待及无假通讯',
@@ -48,7 +116,9 @@ export const localMessages = {
     'localMessages.explicitDiscard',
     'localMessages.beforeUnloadGuard',
     'localMessages.persistenceAndKeyboard',
-    'localMessages.noViolations'
+    'localMessages.noViolations',
+    'localMessages.fixedSidebarHeader',
+    'localMessages.resizableSidebar'
   ],
   async run(session) {
     const { page, helpers } = session;
@@ -217,6 +287,10 @@ export const localMessages = {
     expect(await page.evaluate(() => globalThis.dispatchEvent(new Event('beforeunload', { cancelable: true })))).toBe(
       true
     );
+    await checkFixedSidebarHeader(page, win());
+    result.fixedSidebarHeader = true;
+    await checkResizableSidebar(page, win());
+    result.resizableSidebar = true;
     await helpers.closeAll();
     return { localMessages: result };
   }

@@ -1,71 +1,73 @@
 <div class="wb">
-  <div class="cal-side" data-drag>
+  <app-resizable-sidebar class="cal-side" [contentMinWidth]="360" [sidebarMinWidth]="152" data-drag>
     <div class="sb-top" style="height: 44px"><app-traffic-lights /></div>
-    <div class="grp" style="padding: 0 10px">
-      <div class="gh">{{ i18n.t('apps.calendar.iCloud') }}</div>
-      <div data-cals>
-        @for (cal of store.calendars(); track cal.id) {
+    <div class="cal-side-list sidebar-scroll scroll" data-nodrag>
+      <div class="grp" style="padding: 0 10px">
+        <div class="gh">{{ i18n.t('apps.calendar.iCloud') }}</div>
+        <div data-cals>
+          @for (cal of store.calendars(); track cal.id) {
+            <div
+              class="si cal-tick"
+              [attr.data-cal]="cal.id"
+              [class.off]="!cal.on"
+              (click)="toggle(cal.id)"
+              (keydown.enter)="toggle(cal.id)"
+              tabindex="-1"
+            >
+              <span class="tick" [style.--c]="cal.c"><svg appIcon="g-check"></svg></span>
+              <span class="nm">{{ cal.name }}</span>
+            </div>
+          }
+        </div>
+      </div>
+      <div data-mini>
+        <div class="mini">
+          <div class="mh">
+            <span>{{ mini().label }}</span>
+          </div>
+          <div class="mg">
+            @for (letter of letters; track $index) {
+              <span>{{ letter }}</span>
+            }
+            @for (cell of mini().cells; track $index) {
+              <i
+                [attr.aria-label]="cell.d ? cell.d + ' ' + mini().label : null"
+                [attr.role]="cell.d ? 'button' : null"
+                [attr.tabindex]="cell.d ? '-1' : null"
+                [class.out]="cell.out"
+                [class.sel]="cell.d === day() && cell.m === month() && cell.y === year()"
+                [class.today]="cell.today"
+                (click)="miniPick(cell)"
+                (keydown.enter)="miniPick(cell)"
+              >
+                {{ cell.text }}
+              </i>
+            }
+          </div>
+        </div>
+      </div>
+      <div data-agenda style="margin-top: auto; padding: 10px 14px">
+        <div class="gh" style="padding-left: 0">{{ i18n.t('apps.calendar.upcoming') }}</div>
+        @for (item of upcoming(); track item.id) {
           <div
-            class="si cal-tick"
-            [attr.data-cal]="cal.id"
-            [class.off]="!cal.on"
-            (click)="toggle(cal.id)"
-            (keydown.enter)="toggle(cal.id)"
+            class="cal-up"
+            [attr.data-ev]="item.id"
+            (click)="edit(item.id)"
+            (keydown.enter)="edit(item.id)"
             tabindex="-1"
           >
-            <span class="tick" [style.--c]="cal.c"><svg appIcon="g-check"></svg></span>
-            <span class="nm">{{ cal.name }}</span>
+            <i [style.background]="item.color"></i>
+            <div style="min-width: 0">
+              <div class="t">{{ item.title }}</div>
+              <div class="s">{{ item.when }}</div>
+            </div>
           </div>
+        } @empty {
+          <div style="font-size: 11.5px; color: var(--txt-3)">{{ i18n.t('apps.calendar.nothingScheduled') }}</div>
         }
       </div>
     </div>
-    <div data-mini>
-      <div class="mini">
-        <div class="mh">
-          <span>{{ mini().label }}</span>
-        </div>
-        <div class="mg">
-          @for (letter of letters; track $index) {
-            <span>{{ letter }}</span>
-          }
-          @for (cell of mini().cells; track $index) {
-            <i
-              [attr.aria-label]="cell.d ? cell.d + ' ' + mini().label : null"
-              [attr.role]="cell.d ? 'button' : null"
-              [attr.tabindex]="cell.d ? '-1' : null"
-              [class.out]="cell.out"
-              [class.sel]="cell.d === day() && cell.m === month() && cell.y === year()"
-              [class.today]="cell.today"
-              (click)="miniPick(cell)"
-              (keydown.enter)="miniPick(cell)"
-            >
-              {{ cell.text }}
-            </i>
-          }
-        </div>
-      </div>
-    </div>
-    <div data-agenda style="margin-top: auto; padding: 10px 14px">
-      <div class="gh" style="padding-left: 0">{{ i18n.t('apps.calendar.upcoming') }}</div>
-      @for (item of upcoming(); track item.id) {
-        <div
-          class="cal-up"
-          [attr.data-ev]="item.id"
-          (click)="edit(item.id)"
-          (keydown.enter)="edit(item.id)"
-          tabindex="-1"
-        >
-          <i [style.background]="item.color"></i>
-          <div style="min-width: 0">
-            <div class="t">{{ item.title }}</div>
-            <div class="s">{{ item.when }}</div>
-          </div>
-        </div>
-      } @empty {
-        <div style="font-size: 11.5px; color: var(--txt-3)">{{ i18n.t('apps.calendar.nothingScheduled') }}</div>
-      }
-    </div>
-  </div>
+  </app-resizable-sidebar>
   <div class="cal-main">
     <div class="cal-head" data-drag>
       <h3 data-mon>{{ heading() }}</h3>

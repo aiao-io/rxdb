@@ -10,6 +10,7 @@ export type BuiltinDesktopAppId =
   | 'vscode'
   | 'github'
   | 'coding'
+  | 'local-chat'
   | 'calculator'
   | 'about'
   | 'textedit'
@@ -275,7 +276,8 @@ export const LAUNCH_ORDER: readonly DesktopAppId[] = [
   'textedit',
   'preview',
   'settings',
-  'about'
+  'about',
+  'local-chat'
 ];
 
 const KINDS: readonly string[] = ['system', 'builtin', 'web'];
