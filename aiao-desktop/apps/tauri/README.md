@@ -66,7 +66,7 @@ macOS 手动升级时，先保留旧版和外部工作区备份。把新应用�
 pnpm nx run aiao-desktop-tauri:release-manifest -- ./release-input.json ./dist/aiao-desktop-release/0.2.0
 ```
 
-清单任务需要 Rust；用更新公钥逐个验证安装包字节与签名绑定的版本，并从同一次读取计算 SHA-256 和字节数。计算值还必须等于该平台已批准的摘要；缺摘要、摘要不符或验签失败都不写入新清单。摘要用于绑定两次检查，不代替系统签名、公证或可信发布回执。 每次使用新的输出目录；命令拒绝覆盖已有目录（包括空目录）。两份清单在同一父目录暂存，写完后一起交付；命令退出 0 后才使用指定输出，忽略中断遗留的隐藏暂存目录。可用 `pnpm nx run aiao-desktop-tauri:test-release` 复验。
+清单任务需要 Rust；用更新公钥逐个验证安装包字节与签名绑定的版本，并从同一次读取计算 SHA-256 和字节数。计算值还必须等于该平台已批准的摘要；缺摘要、摘要不符或验签失败都不写入新清单。摘要用于绑定两次检查，不代替系统签名、公证或可信发布回执。 每次使用新的输出目录；命令拒绝覆盖已有目录（包括空目录）。两份清单在同一父目录暂存，写完后一起交付；命令退出 0 后才使用指定输出，忽略中断遗留的隐藏暂存目录。成功时打印 `manifestPairSha256`：按 `latest.json`、`installers.json` 的顺序，将两个小写 SHA-256 各加一个换行后拼接，再求 SHA-256。上传前将这个摘要随发布回执另存。可用 `pnpm nx run aiao-desktop-tauri:test-release` 复验。
 
 `installers.json` 公布实际提供的系统、架构、版本、字节数、发布来源与 SHA-256。`latest.json` 提供安装版检查更新需要的地址和版本绑定签名。安装包上传完成后再发布清单。对没有列出的系统或架构按发布页的实际支持范围处理。
 
@@ -96,14 +96,15 @@ pnpm nx run aiao-desktop-tauri:verify-windows-distribution -- `
 
 ### 正式更新源只读对账
 
-经批准发布后，用上一步本地验签生成并保留的两份清单作基准（不能从正在验收的站点重新下载基准）。设置与发行包构建时相同的 `AIAO_DESKTOP_UPDATE_ENDPOINT`，并传入公开完整性清单的正式地址：
+经批准发布后，用上一步本地验签生成并保留的两份清单和当时另存的 `manifestPairSha256` 作基准。不得从正在验收的站点重取清单，也不得从待核对的本地文件重算预期摘要。设置与发行包构建时相同的 `AIAO_DESKTOP_UPDATE_ENDPOINT`，并传入公开完整性清单的正式地址：
 
 ```bash
 pnpm nx run aiao-desktop-tauri:verify-live-release -- \
-  ./dist/aiao-desktop-release/0.2.0 https://download.example.test/aiao-desktop/installers.json
+  ./dist/aiao-desktop-release/0.2.0 "$RELEASE_MANIFEST_PAIR_SHA256" \
+  https://download.example.test/aiao-desktop/installers.json
 ```
 
-任务只发 HTTPS GET，不写远端，也不跟随重定向。两份清单须返回 200 并与本地逐字节一致；随后流式核对每个实际下载安装包的字节数和 SHA-256。成功时输出 JSON 回执；内容被改写、安装包缺失、响应被截断或摘要不一致时命令退出非零。此步骤不替代平台签名、公证、系统安装升级或数据恢复实测。
+本地两份清单与当时锁定的摘要不符时，不发出任何请求。之后只发 HTTPS GET，不写远端，也不跟随重定向。两份清单须返回 200 并与本地逐字节一致；随后流式核对每个实际下载安装包的字节数和 SHA-256。成功时输出 JSON 回执；内容被改写、安装包缺失、响应被截断或摘要不一致时命令退出非零。此步骤不替代平台签名、公证、系统安装升级或数据恢复实测。
 
 ## 卸载准备
 
