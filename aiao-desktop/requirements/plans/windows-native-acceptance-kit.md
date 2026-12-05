@@ -38,36 +38,17 @@ Get-FileHash -LiteralPath '.\Aiao Desktop Workspace Test_0.1.1_x64-setup.exe', '
 
 两份候选的应用版本不同，但数据库 schema 都是 `2026120101`。直接互相安装不会触发迁移。下述**合成旧库**补测 US-012 #3 的失败、保留和重试，不代替真实旧版安装器到新版的升级。相同夹具的 [macOS 原生演练](../evidence/2026-12-05/macos-native-legacy-migration-rehearsal.json)已验证：失败时活动指针未切换；解除故障后实际执行主目录迁移，原文稿字节不变。
 
-1. 用隔离候选创建 Windows 测试工作区并保存 `Native-Only.txt`。正常退出，确认没有同标识候选在运行。在 `%APPDATA%` 中只操作从磁盘工具确认的 `io.aiao.desktop.workspace-test` 工作区；把整个工作区复制到测试备份，再从备份复制一份作夹具。不得操作正式标识、真实工作区或外部用户文稿。
-2. SQLite 对**夹具副本**运行 `PRAGMA quick_check;`，要求返回 `ok`。基础库 `rxdb-data/aiao-desktop.sqlite` 的 `schema:desktop` 必须是 `2026120101`，登记库 `workspace-state.sqlite` 的 `workspace_metadata` 必须为空。对夹具的基础库执行以下 SQL；第一次和第二次 `SELECT changes()` 均应返回 `1`。不能确认前置条件时不要使用该夹具。
+1. 用隔离候选创建测试工作区，在应用内保存一份合成的 `Native-Only.txt`，正常退出。不要使用正式标识、已有代际的工作区或真实用户文稿。可以在另一台机器用已正常退出的隔离候选制作这组数据，再把夹具传到 Windows 测试机；在 Windows 的验收步骤不能省略。
+2. 从磁盘工具确认隔离候选的 `io.aiao.desktop.workspace-test/workspace`，在仓库根目录用下列任务制作两份夹具。输出目录必须不存在且在源工作区之外。工具检查两库、登记状态、旧主目录迁移前置条件和测试文稿，把 `blocked`、`retry` 与 `fixture.json` 写入输出目录，不写源工作区。若输出没有 `fixture.json`，整套夹具不可用。
 
-   ```sql
-   BEGIN IMMEDIATE;
-   UPDATE "desktop$desktop_file"
-   SET name = 'prasenjit'
-   WHERE type = 'folder' AND name = 'stevejobs' AND "parentId" IN (
-     SELECT id FROM "desktop$desktop_file" WHERE name = 'Users' AND "parentId" IS NULL
-   );
-   SELECT changes();
-   UPDATE "desktop$system_preference"
-   SET value = replace(value, '"stevejobs"', '"prasenjit"')
-   WHERE key LIKE 'windows:layout:%';
-   UPDATE "desktop$system_preference"
-   SET value = json_set(value, '$.version', 2026112101)
-   WHERE key = 'schema:desktop';
-   SELECT changes();
-   CREATE TRIGGER aiao_qa_block_migration
-   BEFORE UPDATE OF value ON "desktop$system_preference"
-   WHEN NEW.key = 'schema:desktop' AND json_extract(NEW.value, '$.version') > 2026112101
-   BEGIN
-     SELECT RAISE(ABORT, 'Aiao QA: block migration record');
-   END;
-   COMMIT;
-   PRAGMA wal_checkpoint(TRUNCATE);
+   ```bash
+   pnpm nx run aiao-desktop-tauri:prepare-migration-fixtures -- '<隔离候选的 workspace 路径>' '<新输出目录>'
    ```
 
-3. 保存备份不动，把夹具副本放到隔离候选的工作区位置。对基础库取 SHA-256 后启动。预期界面显示升级失败、两个 schema 版本和兼容旧版的恢复建议；正常退出后，基础库 SHA-256 仍一致，旧主目录仍为 `prasenjit`，登记库没有活动或待恢复代际，也没有残留的新代际文件。
-4. 应用退出期间，只在夹具副本执行 `DROP TRIGGER aiao_qa_block_migration; PRAGMA wal_checkpoint(TRUNCATE);`，重新记录基础库 SHA-256，再启动候选。应能登录并读回文稿。退出后，基础库 SHA-256 仍与解除故障后相同；登记库指向新的活动代际，旧库和新库快检均 `ok`。基础库仍为 `2026112101` / `prasenjit`；新库为 `2026120101` / `stevejobs`，两代的文稿文件体 SHA-256 相同。
+3. 把 Windows 测试工作区另存到外部备份；确认候选没有运行，再复制 `blocked` 的内容到空的隔离测试工作区。核对基础库 SHA-256 与 `blockedDbSha256` 一致后启动。界面应显示升级失败和恢复建议。正常退出后，基础库摘要不变、旧主目录仍为 `prasenjit`，登记库没有活动或待恢复代际，也没有残留的新代际文件。保留这一轮工作区作证据。
+4. 候选退出后，改用 `retry` 的内容作为同一隔离测试位置的工作区（相同旧 schema、同一文稿，仅去掉预设故障）。核对 `retryDbSha256`，再启动。应能登录并读回文稿。退出后基础库摘要不变；登记库指向新代际，旧库和新库快检均 `ok`。基础库仍为 `2026112101` / `prasenjit`；新库为 `2026120101` / `stevejobs`，两代的文稿文件体 SHA-256 均与 `probeBodySha256` 一致。以上是两个独立对照。US-012 的原地重试必须另取证：保留失败工作区的快照，在候选关闭时仅对 `blocked` 测试工作区移除 `aiao_qa_block_migration` 触发器并截断 WAL，记录修改后的基础库摘要，再从同一工作区启动并重复成功路径的检查。不能对原库操作。
+
+`fixture.json` 的 `windowsRuntime: not-run` 是固定边界：制作、校验或复制这两份工作区不会执行任何 Windows 验收。
 
 ## 证据交付
 

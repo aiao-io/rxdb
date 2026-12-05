@@ -12,6 +12,13 @@
         "command": "node --test *.spec.mjs"
       }
     },
+    "prepare-migration-fixtures": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node aiao-desktop/apps/tauri/migration-fixture.mjs"
+      }
+    },
     "macos-offline-kit": {
       "executor": "nx:run-commands",
       "cache": false,
