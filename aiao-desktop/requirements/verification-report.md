@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 macOS 最终 DMG 启动路径权限
+
+对五个真实只读挂载的演练 DMG 比较新旧检查。主程序均为 `0755`、文件内容与 `Info.plist` 字节一致；旧检查放过四个目录或 `Info.plist` 仅所有者可访问的变体。新增检查分别拒绝 `.app`、`Contents`、`MacOS` 的 `0700` 以及 `Info.plist` 的 `0600`，权限正常的对照与上轮产品演练 DMG 均通过路径检查。隔离路径对照对正式信任、公证调用使用替身；真实分发命令仍拒绝未签名的外层 DMG。合并后 Tauri 工具 **62/62**、发行集成 **17/17**、lint 通过。未安装、未启动或发布。[正反例](evidence/2026-12-06/macos-final-dmg-launch-path-modes.json)。
+
 ## 2026-12-06 macOS 发行构建权限复验
 
 macOS 发行构建改为每次创建私有 Cargo 目标目录，编译和打包统一用 `umask 022`。以 `umask 077`、指向旧 `0700` 产物的三项 Cargo 环境变量运行真实 `tauri-package`，旧文件及权限不变，新主程序、`.app` 和只读挂载的 DMG 中应用及主程序分别为 `0755`；包内 Web 入口与样式字节复核通过，DMG 在 Developer ID 检查处按预期拒绝。缺更新配置时退出 1，未创建运行目录。合并后 Tauri 工具 **60/60**、发行集成 **17/17**、lint 通过。未替换离线候选、未安装、未启动、未公证或发行。[取证](evidence/2026-12-06/macos-release-build-isolated-umask.json)。
