@@ -270,7 +270,9 @@ function macCrossSchemaFixture(t) {
   const { source } = fixture(t, { version: 2026120101 });
   const bodyFiles = [
     ['desktop.txt', 'Desktop probe'],
-    ['documents.txt', 'Documents probe']
+    ['documents.txt', 'Documents probe'],
+    ['factory.mp3', 'Old factory sample'],
+    ['unrelated.txt', 'Other document']
   ];
   {
     using data = new DatabaseSync(join(source, dbName));
@@ -278,9 +280,12 @@ function macCrossSchemaFixture(t) {
       UPDATE "desktop$system_preference" SET value='{"appearance":"light"}' WHERE key='system:settings';
       INSERT INTO "desktop$desktop_file" VALUES ('desktop','Desktop','folder','home',NULL),
         ('documents','Documents','folder','home',NULL),
+        ('music','Music','folder','home',NULL),
+        ('factory','lofi-loop.mp3','file','music','sample'),
         ('probe1','Native Isolation 20261205.txt','file','desktop','body1'),
         ('probe2','Update Rehearsal.txt','file','documents','body2');
-      INSERT INTO "storage$storage_file_meta" VALUES ('body1','desktop.txt'), ('body2','documents.txt');`);
+      INSERT INTO "storage$storage_file_meta" VALUES ('body1','desktop.txt'), ('body2','documents.txt'),
+        ('sample','factory.mp3');`);
   }
   rmSync(join(source, bodies, 'fixture.bin'));
   for (const [name, text] of bodyFiles) writeFileSync(join(source, bodies, name), text);
@@ -306,9 +311,24 @@ function macCrossSchemaFixture(t) {
       bundleIdentifier: 'io.aiao.desktop.workspace-test',
       binarySha256: 'a'.repeat(64)
     },
-    firstLaunchOnPriorWorkspace: { active: { schema: 2026120502 } }
+    firstLaunchOnPriorWorkspace: { active: { schema: 2026120502 } },
+    fileBodies: {
+      replacedFactorySample: {
+        path: 'Music/lofi-loop.mp3',
+        oldSha256: sha256('Old factory sample'),
+        currentSha256: sha256('New factory sample')
+      }
+    }
   };
   return { source, pin: Buffer.from(JSON.stringify(evidence)), evidence };
+}
+
+function activateMac(source) {
+  activate(source, 2026120502);
+  rmSync(join(source, activeBodies, 'factory.mp3'));
+  writeFileSync(join(source, activeBodies, 'current-factory.mp3'), 'New factory sample');
+  using data = new DatabaseSync(join(source, activeDb));
+  data.exec(`UPDATE "storage$storage_file_meta" SET opfs_path='current-factory.mp3' WHERE id='sample'`);
 }
 
 test('Mac 真实旧库按独立回执核对空登记、迁移与重开，不依赖 Windows 夹具或暗色偏好', t => {
@@ -319,7 +339,7 @@ test('Mac 真实旧库按独立回执核对空登记、迁移与重开，不依�
   assert.equal(before.historicalEvidenceSha256, sha256(pin));
   assert.equal(before.runtime, 'not-verified');
   assert.throws(() => verifyMacCrossSchema(source, pin, 'first'), /registry/u);
-  activate(source, 2026120502);
+  activateMac(source);
   const first = verifyMacCrossSchema(source, pin, 'first');
   assert.equal(first.active.generation, generation);
   assert.equal(first.active.schema, 2026120502);
@@ -343,7 +363,7 @@ test('Mac 迁移取证拒绝基准被改、错误目录、未落盘回滚和不�
   writeFileSync(oldBody, 'Changed probe');
   assert.throws(() => verifyMacCrossSchema(source, pin, 'before'), /historical baseline/u);
   writeFileSync(oldBody, original);
-  activate(source, 2026120502);
+  activateMac(source);
   const first = verifyMacCrossSchema(source, pin, 'first');
   assert.throws(() => verifyMacCrossSchema(source, pin, 'reopen', { ...first, phase: 'before' }), /first receipt/u);
   assert.throws(
@@ -364,4 +384,29 @@ test('Mac 迁移取证拒绝基准被改、错误目录、未落盘回滚和不�
   assert.throws(() => verifyMacCrossSchema(source, pin, 'first'), /probe.*directory/u);
   writeFileSync(join(source, `${activeDb}-journal`), 'uncommitted');
   assert.throws(() => verifyMacCrossSchema(source, pin, 'first'), /journal/u);
+});
+
+test('Mac 跨版本首次验收拒绝非探针文件体丢失或变化，允许指定的出厂样例换体', t => {
+  const { source, pin } = macCrossSchemaFixture(t);
+  activateMac(source);
+  assert.equal(verifyMacCrossSchema(source, pin, 'first').active.schema, 2026120502);
+  const body = join(source, activeBodies, 'unrelated.txt');
+  writeFileSync(body, 'Changed other document');
+  assert.throws(() => verifyMacCrossSchema(source, pin, 'first'), /original file body/u);
+  rmSync(body);
+  assert.throws(() => verifyMacCrossSchema(source, pin, 'first'), /original file body/u);
+});
+
+test('Mac 跨版本取证拒绝错误的出厂样例字节或将样例放错目录', t => {
+  const { source, pin } = macCrossSchemaFixture(t);
+  activateMac(source);
+  const sample = join(source, activeBodies, 'current-factory.mp3');
+  writeFileSync(sample, 'Wrong factory sample');
+  assert.throws(() => verifyMacCrossSchema(source, pin, 'first'), /factory sample digest/u);
+  writeFileSync(sample, 'New factory sample');
+  {
+    using data = new DatabaseSync(join(source, activeDb));
+    data.exec(`UPDATE "desktop$desktop_file" SET parentId='documents' WHERE id='factory'`);
+  }
+  assert.throws(() => verifyMacCrossSchema(source, pin, 'first'), /lofi-loop.mp3 type or directory/u);
 });

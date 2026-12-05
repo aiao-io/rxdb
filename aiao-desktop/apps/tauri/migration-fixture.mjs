@@ -378,21 +378,22 @@ function hashBodies(root, prefix = '') {
   });
 }
 
-function macProbes(data, bodyMap) {
-  const query = data.prepare(`SELECT d.type, p.name AS parent, s.opfs_path AS body FROM "desktop$desktop_file" d
+function macDocumentQuery(data) {
+  return data.prepare(`SELECT d.type, p.name AS parent, s.opfs_path AS body FROM "desktop$desktop_file" d
     LEFT JOIN "storage$storage_file_meta" s ON s.id=d.content_id
     LEFT JOIN "desktop$desktop_file" p ON p.id=d.parentId AND p.type='folder'
     LEFT JOIN "desktop$desktop_file" h ON h.id=p.parentId AND h.type='folder' AND h.name='stevejobs'
     JOIN "desktop$desktop_file" u ON u.id=h.parentId AND u.type='folder' AND u.name='Users' AND u.parentId IS NULL
     WHERE d.name=?`);
-  return [...macProbeFolders].map(([name, folder]) => {
-    const rows = query.all(name);
-    assert.equal(rows.length, 1, `Expected a unique probe ${name} in the seeded home directory.`);
-    const [{ type, parent, body }] = rows;
-    assert(type === 'file' && parent === folder, `Unexpected probe ${name} type or directory.`);
-    assert(bodyMap.has(body), `Missing regular body for probe ${name}.`);
-    return { name, parent, sha256: bodyMap.get(body) };
-  });
+}
+
+function macDocumentBody(query, bodyMap, name, folder) {
+  const rows = query.all(name);
+  assert.equal(rows.length, 1, `Expected a unique probe ${name} in the seeded home directory.`);
+  const [{ type, parent, body }] = rows;
+  assert(type === 'file' && parent === folder, `Unexpected probe ${name} type or directory.`);
+  assert(bodyMap.has(body), `Missing regular body for probe ${name}.`);
+  return { path: body, sha256: bodyMap.get(body) };
 }
 
 function inspectMacGeneration(workspace, generation) {
@@ -402,19 +403,32 @@ function inspectMacGeneration(workspace, generation) {
   const bodies = hashBodies(join(workspace, filesDir, bodiesName(generation))).sort(([a], [b]) =>
     a < b ? -1 : Number(a > b)
   );
-  return {
+  const bodyMap = new Map(bodies);
+  const query = macDocumentQuery(data);
+  const state = {
     schema: inspectSchema(data),
     appearance: inspectAppearance(data),
     databaseQuickCheck: 'ok',
     sha256: sha256(readFileSync(file)),
     bodyCount: bodies.length,
     bodyIndexSha256: sha256(JSON.stringify(bodies)),
-    probes: macProbes(data, new Map(bodies))
+    probes: [...macProbeFolders].map(([name, parent]) => ({
+      name,
+      parent,
+      sha256: macDocumentBody(query, bodyMap, name, parent).sha256
+    }))
   };
+  return { state, bodyMap, sample: macDocumentBody(query, bodyMap, 'lofi-loop.mp3', 'Music') };
 }
 
 function readMacHistoricalPin(bytes) {
-  const { source, destinationCandidate: candidate, firstLaunchOnPriorWorkspace: historical } = JSON.parse(bytes);
+  const {
+    source,
+    destinationCandidate: candidate,
+    firstLaunchOnPriorWorkspace: historical,
+    fileBodies
+  } = JSON.parse(bytes);
+  const sample = fileBodies?.replacedFactorySample;
   assert(
     source?.appVersion === '0.1.0' &&
       source.registryQuickCheck === 'ok' &&
@@ -424,14 +438,27 @@ function readMacHistoricalPin(bytes) {
       candidate?.appVersion === '0.1.2' &&
       candidate.bundleIdentifier === candidateId &&
       isDigest(candidate.binarySha256) &&
-      historical?.active?.schema === 2026120502,
+      historical?.active?.schema === 2026120502 &&
+      sample?.path === 'Music/lofi-loop.mp3' &&
+      isDigest(sample.oldSha256) &&
+      isDigest(sample.currentSha256) &&
+      sample.oldSha256 !== sample.currentSha256,
     'Expected the historical Mac 0.1.0 to 0.1.2 candidate evidence.'
   );
   return {
     baseline: source.base,
     candidateBinarySha256: candidate.binarySha256,
-    targetSchema: historical.active.schema
+    targetSchema: historical.active.schema,
+    sample
   };
+}
+
+function verifyMacBodyPreservation(old, migrated, sample) {
+  assert.equal(migrated.sample.sha256, sample.currentSha256, 'Unexpected migrated factory sample digest.');
+  for (const [path, digest] of old.bodyMap) {
+    if (path === old.sample.path) continue;
+    assert.equal(migrated.bodyMap.get(path), digest, 'An original file body is missing or changed after migration.');
+  }
 }
 
 function checkMacReopen(active, first, stable) {
@@ -455,20 +482,23 @@ function checkMacReopen(active, first, stable) {
 /** 核对已冻结的 Mac 真实旧库、迁移后两代和重开结果，不验证界面或正常退出。 */
 export function verifyMacCrossSchema(path, evidence, phase, first) {
   assert(['before', 'first', 'reopen'].includes(phase), 'Expected before, first or reopen.');
-  const { baseline, candidateBinarySha256, targetSchema } = readMacHistoricalPin(evidence);
+  const { baseline, candidateBinarySha256, targetSchema, sample } = readMacHistoricalPin(evidence);
   const { workspace, rows } = readCrossSchemaWorkspace(path);
   if (phase === 'before') assert.equal(rows.length, 0, 'Expected the prior workspace registry to be empty.');
   const generation = phase === 'before' ? null : activeGeneration(rows, phase);
   assertGenerations(workspace, generation, ['aiao-desktop-backup-export']);
-  const base = inspectMacGeneration(workspace, null);
+  const original = inspectMacGeneration(workspace, null);
+  const base = original.state;
   assert.deepEqual(base, baseline, 'Old workspace differs from the historical baseline.');
+  assert.equal(original.sample.sha256, sample.oldSha256, 'Unexpected original factory sample digest.');
   const stable = { historicalEvidenceSha256: sha256(evidence), candidateBinarySha256, base };
-  const active = generation ? { generation, ...inspectMacGeneration(workspace, generation) } : null;
-  if (active) {
-    assert.equal(active.schema, targetSchema, 'Unexpected migrated schema.');
-    assert.equal(active.appearance, base.appearance, 'Migrated appearance differs from the prior workspace.');
-    assert.deepEqual(active.probes, base.probes, 'Migrated probe contents differ from the prior workspace.');
-  }
+  if (!generation) return { phase, ...stable, active: null, registryQuickCheck: 'ok', runtime: 'not-verified' };
+  const migrated = inspectMacGeneration(workspace, generation);
+  const active = { generation, ...migrated.state };
+  assert.equal(active.schema, targetSchema, 'Unexpected migrated schema.');
+  assert.equal(active.appearance, base.appearance, 'Migrated appearance differs from the prior workspace.');
+  assert.deepEqual(active.probes, base.probes, 'Migrated probe contents differ from the prior workspace.');
+  verifyMacBodyPreservation(original, migrated, sample);
   if (phase === 'reopen') checkMacReopen(active, first, stable);
   return { phase, ...stable, active, registryQuickCheck: 'ok', runtime: 'not-verified' };
 }
