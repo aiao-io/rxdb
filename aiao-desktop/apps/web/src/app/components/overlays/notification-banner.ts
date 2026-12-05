@@ -1,7 +1,16 @@
 import { useI18n } from '@aiao/rxdb-i18n-angular';
-import { Component, DestroyRef, effect, inject } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject } from '@angular/core';
+import {
+  Toast,
+  ToastAction,
+  ToastClose,
+  ToastDescription,
+  ToastRegion,
+  ToastTitle,
+  createToaster
+} from '@ui-sdk/angular/toast';
 
-import { AppNotifications } from '../../services/app-notifications';
+import { AppNotifications, MAX_BANNERS } from '../../services/app-notifications';
 import { appDisplayName } from '../../services/desktop-app-name';
 import { Icon } from '../../shared/icon';
 
@@ -11,53 +20,60 @@ export const BANNER_AUTO_DISMISS_MS = 5_000;
 /**
  * 通知横幅栈（[BANNER]）：顶部右侧堆叠的应用通知横幅，最新的在最上，每个 5 秒自动消失（指针悬停暂停），
  * 点横幅打开来源应用，× 只关横幅不碰通知中心里的条目。专注模式（勿扰）开启时新通知不再入队。
- * 组件常驻渲染（overlay-layer），selector 固定 `app-notification-banner-stack`；样式内联，不依赖全局样式表。
  */
 @Component({
   selector: 'app-notification-banner-stack',
-  imports: [Icon],
-  host: {
-    style:
-      'position: fixed; top: calc(var(--mb-h) + 10px); right: 10px; z-index: 980; display: flex; flex-direction: column; gap: 10px; pointer-events: none;'
-  },
+  imports: [Icon, Toast, ToastAction, ToastClose, ToastDescription, ToastRegion, ToastTitle],
   template: `
-    @for (banner of notes.banners(); track banner.id) {
-      <div
-        class="nb"
-        [attr.data-banner-id]="banner.id"
-        (pointerenter)="pause(banner.id)"
-        (pointerleave)="resume(banner.id)"
-        data-nb-banner
-      >
-        <button
-          class="nb-x"
-          [attr.aria-label]="i18n.t('shell.notificationCentre.dismissBanner', { app: appName(banner.app) })"
-          (click)="notes.dismissBanner(banner.id)"
-          tabindex="0"
-          type="button"
-        >
-          ×
-        </button>
-        <button
-          class="nb-main"
-          [attr.aria-label]="
-            i18n.t('shell.notificationCentre.openNote', { app: appName(banner.app), title: banner.title })
-          "
-          (click)="notes.bannerOpen(banner.id)"
-          tabindex="0"
-          type="button"
-        >
-          <svg class="nb-icon" [appIcon]="banner.app.icon"></svg>
-          <span class="nb-txt">
-            <span class="nb-app" data-nb-app>{{ appName(banner.app) }}</span>
-            <b data-nb-title>{{ banner.title }}</b>
-            <span class="nb-body" data-nb-body>{{ banner.body }}</span>
-          </span>
-        </button>
-      </div>
-    }
+    <div class="nb-region" #region="uiToastRegion" [maxVisible]="maxBanners" [toaster]="toaster" expanded uiToastRegion>
+      @for (item of region.state().toasts; track item.toast.id) {
+        @if (byId().get(item.toast.id); as banner) {
+          <div class="nb" [attr.data-banner-id]="banner.id" [uiToast]="item.toast" data-nb-banner>
+            <button
+              class="nb-x"
+              [attr.aria-label]="i18n.t('shell.notificationCentre.dismissBanner', { app: appName(banner.app) })"
+              tabindex="0"
+              type="button"
+              uiToastClose
+            >
+              ×
+            </button>
+            <button
+              class="nb-main"
+              [attr.aria-label]="
+                i18n.t('shell.notificationCentre.openNote', { app: appName(banner.app), title: banner.title })
+              "
+              tabindex="0"
+              type="button"
+              uiToastAction
+            >
+              <svg class="nb-icon" [appIcon]="banner.app.icon"></svg>
+              <span class="nb-txt">
+                <span class="nb-app" data-nb-app>{{ appName(banner.app) }}</span>
+                <b data-nb-title uiToastTitle>{{ banner.title }}</b>
+                <span class="nb-body" data-nb-body uiToastDescription>{{ banner.body }}</span>
+              </span>
+            </button>
+          </div>
+        }
+      }
+    </div>
   `,
   styles: `
+    .nb-region {
+      position: fixed;
+      inset: calc(var(--mb-h) + 10px) 10px auto auto;
+      z-index: 980;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      pointer-events: none;
+      overflow: visible;
+    }
     .nb {
       pointer-events: auto;
       width: 344px;
@@ -150,51 +166,33 @@ export const BANNER_AUTO_DISMISS_MS = 5_000;
   `
 })
 export class NotificationBanner {
-  private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
-  private readonly paused = new Set<string>();
-  protected readonly notes = inject(AppNotifications);
+  private readonly notes = inject(AppNotifications);
   protected readonly i18n = useI18n();
   protected readonly appName = appDisplayName.bind(null, this.i18n);
+  protected readonly maxBanners = MAX_BANNERS;
+  protected readonly toaster = createToaster({ duration: BANNER_AUTO_DISMISS_MS });
+  protected readonly byId = computed(() => new Map(this.notes.banners().map(banner => [banner.id, banner])));
 
   constructor() {
     effect(() => {
-      const banners = this.notes.banners();
-      const shown = new Set(banners.map(banner => banner.id));
-      for (const [id, timer] of this.timers) {
-        if (shown.has(id)) continue;
-        clearTimeout(timer);
-        this.timers.delete(id);
-        this.paused.delete(id);
+      const banners = this.byId();
+      const shown = new Set(this.toaster.toasts().map(toast => toast.id));
+      for (const id of shown) {
+        if (!banners.has(id)) this.toaster.dismiss(id);
       }
-      for (const banner of banners) {
-        if (!this.timers.has(banner.id) && !this.paused.has(banner.id)) this.arm(banner.id);
+      for (const banner of [...banners.values()].reverse()) {
+        if (shown.has(banner.id)) continue;
+        this.toaster({
+          id: banner.id,
+          title: banner.title,
+          description: banner.body,
+          action: { label: banner.title, onAction: () => this.notes.bannerOpen(banner.id) },
+          onDismiss: ({ reason }) => {
+            if (reason !== 'imperative') this.notes.dismissBanner(banner.id);
+          }
+        });
       }
     });
-    inject(DestroyRef).onDestroy(() => {
-      for (const timer of this.timers.values()) clearTimeout(timer);
-    });
-  }
-
-  /** 指针悬停：暂停自动消失的计时。 */
-  protected pause(id: string): void {
-    const timer = this.timers.get(id);
-    if (timer) {
-      clearTimeout(timer);
-      this.timers.delete(id);
-    }
-    this.paused.add(id);
-  }
-
-  /** 指针离开：重新计时，满 {@link BANNER_AUTO_DISMISS_MS} 自动消失。 */
-  protected resume(id: string): void {
-    this.paused.delete(id);
-    this.arm(id);
-  }
-
-  private arm(id: string): void {
-    this.timers.set(
-      id,
-      setTimeout(() => this.notes.dismissBanner(id), BANNER_AUTO_DISMISS_MS)
-    );
+    inject(DestroyRef).onDestroy(() => this.toaster.dismiss());
   }
 }

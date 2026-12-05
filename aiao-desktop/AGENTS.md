@@ -21,10 +21,11 @@
 apps/e2e ──（只读构建产物 dist/aiao-desktop/apps/web）──> apps/web
 apps/e2e ──（native-csp 只读取内容安全策略）──> apps/tauri
 apps/web ──> 平台包（@aiao/rxdb、@aiao/rxdb-angular、@aiao/rxdb-adapter-sqlite-wasm（浏览器）、@aiao/rxdb-adapter-tauri（安装版）、@aiao/rxdb-plugin-tree、@aiao/rxdb-plugin-storage、@aiao/utils、@aiao/orbit）
+apps/web ──（用户加载模型时）──> WebLLM 模型与编译程序下载源
 apps/web ──（运行时，经 Orbit 的 iframe）──> 集成应用的线上地址（https://vscode.aiao.io）
 apps/e2e ──（只读构建产物 packages/orbit/dist，拼替身应用）──> @aiao/orbit
 apps/e2e ──（仅 e2e-aiao-code-files，只读正式产物）──> apps/aiao-vscode
-apps/web ──> 第三方库（@angular/*、rxjs、comlink、@xterm/*、@vivari/core）
+apps/web ──> 第三方库（@angular/*、rxjs、comlink、@xterm/*、@vivari/core、@mlc-ai/web-llm、@ui-sdk/angular、@ui-sdk/core）
 apps/tauri ──（打包时嵌入正式网页产物）──> apps/web
 apps/tauri ──（原生 SQLite 与文件体）──> packages/rxdb-adapter-tauri/rust
 产品根 ──（implicitDependencies）──> apps/web、apps/e2e、apps/tauri

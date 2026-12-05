@@ -1,7 +1,9 @@
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { existsSync, globSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
+
+import { desktopIconImage } from './icon';
 
 const web = join(import.meta.dirname, '../../..');
 const icons = join(web, 'public/icons/desktop');
@@ -25,11 +27,31 @@ function literalIcons(): { name: string; file: string }[] {
 }
 
 describe('桌面图标文件', () => {
+  it('彩色图标使用 WebP，单色图标使用 SVG', () => {
+    expect(desktopIconImage('app-diskutil')).toBe('url("icons/desktop/app-diskutil.webp")');
+    expect(desktopIconImage('g-apple')).toBe('url("icons/desktop/g-apple.svg")');
+  });
+
+  it('网页静态位图使用 WebP，Apple 主屏幕图标使用 PNG', () => {
+    const appleTouchIcon = 'public/icons/apple-touch-icon.png';
+    const bitmaps = globSync('{public,src}/**/*.{png,jpg,jpeg,gif,avif,webp,ico,apng,bmp,heic,tiff}', { cwd: web })
+      .map(name => name.split(sep).join('/'))
+      .filter(name => name !== appleTouchIcon);
+    expect(bitmaps).toContain('public/icons/desktop/app-diskutil.webp');
+    expect(bitmaps.filter(name => !name.endsWith('.webp'))).toEqual([]);
+    for (const name of bitmaps) {
+      const image = readFileSync(join(web, name));
+      expect(image.toString('ascii', 0, 4)).toBe('RIFF');
+      expect(image.toString('ascii', 8, 12)).toBe('WEBP');
+    }
+    expect(readFileSync(join(web, appleTouchIcon)).toString('hex', 0, 8)).toBe('89504e470d0a1a0a');
+  });
+
   it('模板里写死的每个图标名都有同名资源：缺了浏览器只会报 404，界面上是一块空白', () => {
     const found = literalIcons();
     expect(found.length).toBeGreaterThan(100);
     const missing = found.filter(
-      ({ name }) => !existsSync(join(icons, `${name}.${name.startsWith('g-') ? 'svg' : 'png'}`))
+      ({ name }) => !existsSync(join(icons, `${name}.${name.startsWith('g-') ? 'svg' : 'webp'}`))
     );
     expect(missing).toEqual([]);
   });

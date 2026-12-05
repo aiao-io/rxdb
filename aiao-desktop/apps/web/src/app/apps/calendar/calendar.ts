@@ -22,6 +22,7 @@ import { WindowManager } from '../../services/window-manager';
 import { FocusTrap } from '../../shared/focus-trap';
 import { DAYS, DAYS3, MONS, MONS3, clamp } from '../../shared/format';
 import { Icon } from '../../shared/icon';
+import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { CalendarDraftEditor } from './calendar-draft';
 import { CalendarEventEditor } from './calendar-event-editor';
@@ -119,7 +120,7 @@ const LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'] as const;
 /** 日历：日、周、月、年四种视图，事件来自共享的日历存储；每个窗口各自记着翻到哪一天。 */
 @Component({
   selector: 'app-calendar',
-  imports: [FocusTrap, Icon, TrafficLights],
+  imports: [FocusTrap, Icon, ResizableSidebar, TrafficLights],
   host: { style: 'display: contents', '(keydown)': 'key($event)' },
   templateUrl: './calendar.html'
 })
@@ -144,6 +145,7 @@ export class CalendarApp {
   private timeDragAbort: AbortController | null = null;
   private readonly editor: CalendarDraftEditor;
 
+  protected readonly deleteMessageId = `${this.win.id}-delete-message`;
   protected readonly store = inject(CalendarStore);
   protected readonly i18n = useI18n();
   protected readonly views = VIEWS;

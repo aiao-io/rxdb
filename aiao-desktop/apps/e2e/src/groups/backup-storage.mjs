@@ -37,6 +37,11 @@ async function restoreAndWaitForReload(page, panel) {
   expect(generation).toMatch(/^[a-f0-9]{12}$/);
 }
 
+async function selectBackup(page, openPicker, buffer) {
+  const [picker] = await Promise.all([page.waitForEvent('filechooser', { timeout: 10_000 }), openPicker()]);
+  await picker.setFiles({ name: 'desktop.aiao-backup', mimeType: 'application/vnd.aiao.desktop-backup', buffer });
+}
+
 export const backupStorage = {
   name: 'backup-storage',
   description: '完整备份、校验拒绝、独立恢复与真实存储检查',
@@ -109,7 +114,9 @@ export const backupStorage = {
         .toContain('dark');
     });
     await helpers.launch('Disk Utility');
-    const disk = () => helpers.win('diskutil').last();
+    const disk = () => page.getByRole('dialog', { name: 'Disk Utility', exact: true });
+    const exportButton = disk().getByRole('button', { name: 'Export Backup', exact: true });
+    const importButton = disk().getByRole('button', { name: 'Import Backup', exact: true });
     result.nativeActionsAbsentInBrowser =
       (await disk().locator('[data-native-update], [data-native-uninstall]').count()) === 0;
     await expect(disk().locator('[data-storage-health]')).toContainText('Origin quota estimate');
@@ -132,8 +139,9 @@ export const backupStorage = {
       };
     });
     const downloadEvent = page.waitForEvent('download');
-    await disk().getByRole('button', { name: 'Export Backup', exact: true }).click();
+    await exportButton.click();
     await expect.poll(() => page.evaluate(() => window.__backupReading === true)).toBe(true);
+    await expect(importButton).toBeDisabled();
     await writer.helpers
       .win('finder')
       .locator('input[type="file"]')
@@ -156,11 +164,13 @@ export const backupStorage = {
     result.exportSerializesOtherTabWrites = true;
     const archive = await readFile(await download.path());
     result.exportsCompleteArchive = archive.subarray(0, 22).toString().startsWith('AIAO-DESKTOP-BACKUP/1\n');
-    const choose = async buffer =>
-      disk()
-        .getByLabel('Choose backup')
-        .setInputFiles({ name: 'desktop.aiao-backup', mimeType: 'application/vnd.aiao.desktop-backup', buffer });
-    await choose(archive.subarray(0, archive.length - 1));
+    const choose = buffer => selectBackup(page, () => importButton.click(), buffer);
+    await expect(disk().locator('app-backup-panel input[type="file"]')).toBeHidden();
+    await expect(exportButton).toBeEnabled();
+    await exportButton.focus();
+    await page.keyboard.press('Tab');
+    await expect(importButton).toBeFocused();
+    await selectBackup(page, () => page.keyboard.press('Enter'), archive.subarray(0, archive.length - 1));
     await expect(disk().getByRole('alert')).toBeVisible();
     result.rejectsDamagedArchive =
       (await diskText(session, 'backup-test.txt')) === '备份保留 🌏\nsecond line' &&
@@ -214,7 +224,10 @@ export const backupStorage = {
     await expect(draft.locator('[data-te-doc]')).toHaveText('main unsaved draft');
     await helpers.launch('Disk Utility');
     await disk().getByRole('button', { name: 'Erase', exact: true }).click();
-    await page.locator('.pop [data-e]').click();
+    await page
+      .getByRole('dialog', { name: 'Erase Macintosh HD', exact: true })
+      .getByRole('button', { name: 'Erase', exact: true })
+      .click();
     await expect(prompt).toBeVisible();
     await prompt.getByRole('button', { name: 'Cancel', exact: true }).click();
     result.unsavedRestoreAndEraseCancellation =
@@ -233,23 +246,24 @@ export const backupStorage = {
     const accessibility = await new AxeBuilder({ page }).include('app-backup-panel').analyze();
     result.backupControlsAccessible = accessibility.violations.map(issue => `${issue.id}: ${issue.help}`);
     await restoreAndWaitForReload(page, disk());
-    await expect(page.locator('#stage')).toBeVisible();
-    await helpers.launch('Disk Utility');
     await expect(old.page.locator('[data-data-replaced]')).toBeVisible();
-    await oldEditor.getByRole('button', { name: 'Save', exact: true }).click();
+    await oldEditor.locator('[data-te-doc]').press('ControlOrMeta+s');
     await expect(oldEditor.getByRole('alert')).toContainText('another tab');
     result.oldTabKeepsDraftAndRejectsWrites =
       (await oldEditor.locator('[data-te-doc]').innerText()) === 'draft in another tab';
     await old.page.close({ runBeforeUnload: false });
     result.restoresFilesIntoNewGeneration = (await diskText(session, 'backup-test.txt')) === '备份保留 🌏\nsecond line';
+    await helpers.restored();
+    await helpers.closeAll();
+    await helpers.launch('Disk Utility');
     await disk().getByRole('button', { name: 'First Aid', exact: true }).click();
+    const firstAid = page.getByRole('dialog', { name: 'First Aid', exact: true });
+    const aidLog = firstAid.getByRole('status');
     /* First Aid 是两步式：先点 Run 才开始检查（macOS 语义）。 */
-    await page.getByRole('button', { name: 'Run', exact: true }).click();
-    await expect(page.locator('.pop [data-log]')).toContainText('Check complete.');
-    result.firstAidUsesRealData = (await page.locator('.pop [data-log]').innerText()).includes(
-      'File references and sizes are consistent.'
-    );
-    await page.getByRole('button', { name: 'Done', exact: true }).click();
+    await firstAid.getByRole('button', { name: 'Run', exact: true }).click();
+    await expect(aidLog).toContainText('Check complete.');
+    result.firstAidUsesRealData = (await aidLog.innerText()).includes('File references and sizes are consistent.');
+    await firstAid.getByRole('button', { name: 'Done', exact: true }).click();
     const otherServer = await startArtifactServer({ root: session.distRoot });
     const other = await createSession({
       browser: session.browser,
@@ -262,11 +276,8 @@ export const backupStorage = {
       await other.helpers.closeAll();
       await other.helpers.launch('Disk Utility');
       const target = () => other.helpers.win('diskutil').last();
-      await target().getByLabel('Choose backup').setInputFiles({
-        name: 'migration.aiao-backup',
-        mimeType: 'application/vnd.aiao.desktop-backup',
-        buffer: archive
-      });
+      const importOnTarget = target().getByRole('button', { name: 'Import Backup', exact: true });
+      await selectBackup(other.page, () => importOnTarget.click(), archive);
       await expect(target().getByRole('button', { name: 'Restore Desktop', exact: true })).toBeEnabled();
       await restoreAndWaitForReload(other.page, target());
       await expect(other.page.locator('html')).toHaveAttribute('data-theme', 'dark');

@@ -10,6 +10,7 @@ import { PopoverService } from '../../services/popover';
 import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
 import { Icon } from '../../shared/icon';
+import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { TrafficLights } from '../../shared/traffic-lights';
 import {
   ContactDraftField,
@@ -30,11 +31,11 @@ type ContactField = readonly [label: string, value: string];
 /** 通讯录：左侧可搜索姓名列表，右侧可查看、编辑和删除联系人；数据来自桌面库。 */
 @Component({
   selector: 'app-contacts',
-  imports: [Icon, TrafficLights],
+  imports: [Icon, ResizableSidebar, TrafficLights],
   host: { style: 'display: contents' },
   template: `
     <div class="wb">
-      <div class="sbar" data-drag style="width: 250px; padding-top: 0">
+      <app-resizable-sidebar class="sbar" data-drag style="--sidebar-default-width: 250px; padding-top: 0">
         <div class="sb-top"><app-traffic-lights /></div>
         <div style="padding: 0 10px 8px">
           <div class="sfield" data-nodrag>
@@ -48,7 +49,7 @@ type ContactField = readonly [label: string, value: string];
             />
           </div>
         </div>
-        <div style="overflow: auto; padding: 0 8px">
+        <div class="sidebar-scroll scroll" data-nodrag style="padding: 0 8px">
           @for (contact of filteredContacts(); track contact.id; let i = $index) {
             <div
               class="si"
@@ -71,7 +72,7 @@ type ContactField = readonly [label: string, value: string];
             </div>
           }
         </div>
-      </div>
+      </app-resizable-sidebar>
       <div class="wmain">
         <div class="tbar" data-drag style="height: 52px">
           <div class="grow"></div>

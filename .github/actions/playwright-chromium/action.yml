@@ -41,9 +41,11 @@ runs:
         echo "versions=$version_key" >> "$GITHUB_OUTPUT"
         echo "Playwright versions: $version_key"
 
-    - name: Cache Playwright browsers
+    # restore + 只在 main 上 save，不用会在每个分支回写的 actions/cache：PR 作用域写的那份只有该 PR
+    # 看得见（2026-12-05 缓存列表里 3 份 PR 作用域的副本、main 上一份都没有，后者已被 LRU 挤掉）。
+    - name: Restore Playwright browsers
       id: cache
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cache/ms-playwright
         key: playwright-chromium-${{ runner.os }}-${{ steps.version.outputs.versions }}
@@ -100,6 +102,14 @@ runs:
             exit 1
           fi
         done < "$cli_file"
+
+    # 一轮 CI 里有十几个 job 用这个 action，同 key 只有第一个写入成功，其余打一条 warning，无害。
+    - name: Save Playwright browsers
+      if: steps.cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: ${{ steps.cache.outputs.cache-primary-key }}
 
     # 这份配置对整个 job 生效（不止本 action），有意为之：任何 apt 使用者都该有上界，
     # 同时把 runner 偶发不可达的 azure 镜像切到 archive 镜像。

@@ -19,6 +19,60 @@ const launchFromLaunchpad = async (page, name) => {
   await page.locator('#lpad [data-lq]').press('Enter');
 };
 
+async function verifyLocalizedSettings(win, page) {
+  const body = win.locator('[data-stbody]');
+  for (const [id, title, text] of [
+    ['appearance', '外观', ['浅色', '深色', '自动', '强调色', '高亮色', '侧边栏图标大小', '显示滚动条']],
+    ['dock', '桌面与程序坞', ['大小', '启用放大', '屏幕上的位置', '最小化时使用', '自动隐藏和显示程序坞']],
+    ['displays', '显示器', ['亮度', '自动调节亮度', '原彩显示', '色彩描述文件', '夜览']],
+    ['wifi', 'Wi‑Fi', ['已知网络', '已连接 · 1.2 Gbps', '详细信息…', '其他网络']],
+    ['bluetooth', '蓝牙', ['我的设备', '已连接 · 92%', '未连接']],
+    ['network', '网络', ['雷雳网桥', '未连接', '防火墙', '远程目标']],
+    ['general', '通用', ['关于本机', '更多信息', '已是最新']],
+    ['language-region', '语言与地区', ['简体中文']],
+    ['wallpaper', '墙纸', ['桌面图片', '蓝色山脊']],
+    ['sound', '声音', ['输出与输入', '输出音量', '静音', '提示音', '输出设备']],
+    ['battery', '电池', ['电池健康', '正常', '最大容量', '循环计数', '低电量模式', '优化电池充电']],
+    ['notifications', '通知', ['专注', '勿扰模式', '显示通知横幅']],
+    ['privacy', '隐私与安全性', ['定位服务', '屏幕与系统音频录制', '完全磁盘访问权限', '允许以下来源的应用']]
+  ]) {
+    await win.locator(`[data-sec="${id}"]`).click();
+    await expect(win.locator('[data-sttitle]')).toHaveText(title);
+    for (const label of text) await expect(body).toContainText(label);
+    await expect(body).not.toContainText('设备信息为模拟数据');
+  }
+
+  for (const [section, picker, labels] of [
+    ['appearance', 'sidebarIcons', ['小', '中', '大']],
+    ['appearance', 'scrollbars', ['自动', '滚动时', '始终']],
+    ['dock', 'dockPosition', ['底部', '左侧', '右侧']],
+    ['dock', 'minimizeEffect', ['神奇效果', '缩放效果']],
+    ['battery', 'lowPowerMode', ['从不', '始终', '仅使用电池时']]
+  ]) {
+    await win.locator(`[data-sec="${section}"]`).click();
+    const button = body.locator(`[data-pick="${picker}"]`);
+    await button.click();
+    const options = page.getByRole('menuitemcheckbox');
+    await expect(options).toHaveText(labels);
+    await options.last().click();
+    await expect(button).toHaveText(labels.at(-1));
+  }
+
+  await win.locator('[data-sec="sound"]').click();
+  await expect(body.getByRole('slider', { name: '输出音量' })).toBeVisible();
+  const alert = body.locator('[data-pick="alertSound"]');
+  await alert.click();
+  await page.getByRole('menuitemcheckbox', { name: '吹气', exact: true }).click();
+  await expect(alert).toHaveText('吹气');
+
+  await win.getByRole('button', { name: 'Apple 账户' }).click();
+  await expect(body).toContainText('登录与安全性');
+  await body.getByRole('button', { name: '退出登录…', exact: true }).click();
+  await expect(body.locator('[data-account-warning]')).toContainText('永久删除');
+  await body.getByRole('button', { name: '取消', exact: true }).click();
+  await expect(body.locator('[data-account-warning]')).toHaveCount(0);
+}
+
 /**
  * 界面语言（ADESK-US-132）：默认英文、语言与地区即时切换、中文分区搜索、刷新保持、
  * 第二标签页跟随，以及 zh-CN 设备首启中文（独立上下文、全新库）。
@@ -33,6 +87,7 @@ export const language = {
     'language.formatsLocalized',
     'language.appNamesLocalized',
     'language.zhSearchBySection',
+    'language.settingsPagesLocalized',
     'language.lazyHelpAndCoding',
     'language.reloadKeepsChinese',
     'language.secondTabFollows',
@@ -101,6 +156,9 @@ export const language = {
     await expect(win.locator('[data-settings-empty]')).toHaveText('没有匹配的设置');
     await search.fill('');
     result.zhSearchBySection = true;
+
+    await verifyLocalizedSettings(win, page);
+    result.settingsPagesLocalized = true;
 
     /* 刷新保持中文（devicePreferredLocale 落库）。 */
     await session.reloadDesktop();

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { policyViolations } from '../../testing/sanitizer';
 import { NOTE_POLICY, sanitizeNoteBody } from './note-body';
 import { SEED_NOTES } from './notes-data';
-import { CHECKLIST_ITEM, TABLE_HTML, newNoteBody } from './notes-model';
+import { newNoteBody } from './notes-model';
 
 /** 浏览器自己解析再序列化的形式：编辑区读回的 `innerHTML` 就是这个。 */
 const roundTrip = (html: string): string => new DOMParser().parseFromString(html, 'text/html').body.innerHTML;
@@ -37,12 +37,13 @@ describe('sanitizeNoteBody：编辑器自己的内容不受影响', () => {
       expect(sanitizeNoteBody(seed.body).replace(/<\/?tbody>/g, ''), seed.title).toBe(seed.body);
   });
 
-  it('新建笔记、Checklist、Table 插入的内容原样通过', () => {
+  it('新建笔记、旧版待办与表格原样通过', () => {
+    const item = '<div class="todo"><i contenteditable="false"></i><span>&nbsp;</span></div>';
     for (const html of [
       newNoteBody(new Date(2026, 6, 27, 16, 12)),
-      CHECKLIST_ITEM,
-      `<h1>List</h1>${CHECKLIST_ITEM}${CHECKLIST_ITEM.replace('class="todo"', 'class="todo done"')}`,
-      TABLE_HTML
+      item,
+      `<h1>List</h1>${item}${item.replace('class="todo"', 'class="todo done"')}`,
+      '<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>'
     ])
       expect(sanitizeNoteBody(html)).toBe(roundTrip(html));
   });

@@ -8,6 +8,7 @@ describe('mimeTypeOf', () => {
     expect(mimeTypeOf('Interface Guidelines.pdf')).toBe('application/pdf');
     expect(mimeTypeOf('todo.md')).toBe('text/markdown');
     expect(mimeTypeOf('aurora-synth-demo.wav')).toBe('audio/wav');
+    expect(mimeTypeOf('trailer.webm')).toBe('video/webm');
     expect(mimeTypeOf('notes')).toBe('text/plain');
     expect(mimeTypeOf('Xcode_26.xip')).toBe('application/x-xar');
     expect(mimeTypeOf('data.bin')).toBe('application/octet-stream');

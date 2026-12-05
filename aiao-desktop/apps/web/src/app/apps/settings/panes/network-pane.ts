@@ -1,3 +1,4 @@
+import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, computed, inject } from '@angular/core';
 
 import { SystemState } from '../../../services/system-state';
@@ -25,8 +26,10 @@ import { RemoteTargetPane } from './remote-target-pane';
     </div>
     <div class="st-group">
       <div class="st-item">
-        <div class="lb">Firewall</div>
-        <div class="rt"><span style="font-size: 12px; color: var(--txt-2)">On</span></div>
+        <div class="lb">{{ i18n.t('settings.network.firewall') }}</div>
+        <div class="rt">
+          <span style="font-size: 12px; color: var(--txt-2)">{{ i18n.t('shell.controlCentre.on') }}</span>
+        </div>
       </div>
     </div>
     <app-remote-target-pane />
@@ -35,9 +38,14 @@ import { RemoteTargetPane } from './remote-target-pane';
 export class NetworkPane {
   private readonly system = inject(SystemState);
 
+  protected readonly i18n = useI18n();
   protected readonly services = computed(() => [
-    { name: 'Wi‑Fi', status: this.system.wifiName(), colour: '#30d158' },
-    { name: 'Thunderbolt Bridge', status: 'Not Connected', colour: '#8e8e93' },
-    { name: 'VPN — Home', status: 'Not Connected', colour: '#8e8e93' }
+    { name: this.i18n.t('settings.section.wifi'), status: this.system.wifiName(), colour: '#30d158' },
+    {
+      name: this.i18n.t('settings.network.thunderbolt'),
+      status: this.i18n.t('settings.notConnected'),
+      colour: '#8e8e93'
+    },
+    { name: this.i18n.t('settings.network.vpnHome'), status: this.i18n.t('settings.notConnected'), colour: '#8e8e93' }
   ]);
 }

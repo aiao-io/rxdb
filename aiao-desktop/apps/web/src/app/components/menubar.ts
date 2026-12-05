@@ -1,5 +1,6 @@
 import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, ElementRef, ViewEncapsulation, computed, inject, signal, viewChildren } from '@angular/core';
+import { Menubar as SdkMenubar } from '@ui-sdk/angular/menubar';
 
 import { StatusKey, StatusSnapshot, statusLabel } from '../services/aria';
 import { Clock } from '../services/clock';
@@ -41,7 +42,7 @@ const PANELS: Readonly<Partial<Record<StatusKey, PopoverComponent>>> = {
  */
 @Component({
   selector: 'app-menubar',
-  imports: [Icon, BatteryIcon],
+  imports: [Icon, BatteryIcon, SdkMenubar],
   templateUrl: './menubar.html',
   styleUrl: './menubar.scss',
   encapsulation: ViewEncapsulation.None,

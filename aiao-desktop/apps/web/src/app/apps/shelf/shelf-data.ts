@@ -49,32 +49,7 @@ export const SHELF_ROWS: Readonly<Record<ShelfAppId, readonly ShelfRow[]>> = {
       ]
     }
   ],
-  tv: [
-    {
-      head: 'Continue Watching',
-      sub: 'Apple TV+',
-      seed: 2,
-      ratio: 0.68,
-      items: [
-        ['Severance', 'S2 · E4'],
-        ['Silo', 'S2 · E7'],
-        ['For All Mankind', 'S5 · E1'],
-        ['Foundation', 'S3 · E9']
-      ]
-    },
-    {
-      head: 'New & Noteworthy',
-      sub: '',
-      seed: 6,
-      ratio: 0.68,
-      items: [
-        ['The Studio', 'Comedy'],
-        ['Presumed Innocent', 'Thriller'],
-        ['Slow Horses', 'Drama'],
-        ['Shrinking', 'Comedy']
-      ]
-    }
-  ],
+  tv: [],
   books: [
     {
       head: 'Current',

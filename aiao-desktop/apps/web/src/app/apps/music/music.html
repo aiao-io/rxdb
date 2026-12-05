@@ -1,27 +1,29 @@
 <div class="wb col">
   <div class="mu">
     <div class="mu-top">
-      <div class="sbar" data-drag style="width: 206px">
+      <app-resizable-sidebar class="sbar" data-drag style="--sidebar-default-width: 206px">
         <div class="sb-top"><app-traffic-lights /></div>
-        @for (group of sidebar(); track group.key) {
-          <div class="grp">
-            <div class="gh">{{ i18n.t(group.key) }}</div>
-            @for (item of group.items; track item[0]) {
-              <div
-                class="si"
-                [attr.data-mv]="item[0]"
-                [class.on]="view() === item[0]"
-                (click)="open(item[0])"
-                (keydown.enter)="open(item[0])"
-                tabindex="-1"
-              >
-                <svg class="ico" [appIcon]="item[1]"></svg>
-                <span class="nm">{{ item[2] ? i18n.t(item[2]) : item[0] }}</span>
-              </div>
-            }
-          </div>
-        }
-      </div>
+        <div class="sidebar-scroll scroll" data-nodrag>
+          @for (group of sidebar(); track group.key) {
+            <div class="grp">
+              <div class="gh">{{ i18n.t(group.key) }}</div>
+              @for (item of group.items; track item[0]) {
+                <div
+                  class="si"
+                  [attr.data-mv]="item[0]"
+                  [class.on]="view() === item[0]"
+                  (click)="open(item[0])"
+                  (keydown.enter)="open(item[0])"
+                  tabindex="-1"
+                >
+                  <svg class="ico" [appIcon]="item[1]"></svg>
+                  <span class="nm">{{ item[2] ? i18n.t(item[2]) : item[0] }}</span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </app-resizable-sidebar>
       <div class="mu-main">
         <div class="tbar" data-drag style="height: 52px; border-bottom: 0.5px solid var(--line)">
           <button

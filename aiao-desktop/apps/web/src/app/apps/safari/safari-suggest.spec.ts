@@ -41,8 +41,14 @@ describe('suggestAddresses 地址栏自动补全', () => {
     expect(suggestAddresses('', ['', 'example.com'], FAVOURITES).map(s => s.url)).toEqual(['example.com']);
   });
 
-  it('建议带显示标题', () => {
+  it('网址和标题相同时省略副标题', () => {
+    expect(suggestAddresses('', ['https://example.com/'], FAVOURITES)).toEqual([
+      { url: 'https://example.com/', label: 'example.com', detail: '' }
+    ]);
+  });
+
+  it('建议优先显示自定义收藏名称', () => {
     const [first] = suggestAddresses('hacker', [], FAVOURITES);
-    expect(first?.label).toBe('news.ycombinator.com');
+    expect(first).toEqual({ url: 'news.ycombinator.com', label: 'Hacker News', detail: 'news.ycombinator.com' });
   });
 });

@@ -1,0 +1,159 @@
+@let state = session.state();
+@let generating = state.kind === 'generating' || state.kind === 'stopping';
+<div class="tb" data-drag>
+  <div class="tbz"><app-traffic-lights /></div>
+  <div class="title">{{ i18n.t('apps.localChat.name') }}</div>
+</div>
+<section class="chat" [attr.aria-label]="i18n.t('apps.localChat.name')">
+  <aside class="sbar chat-sidebar" [attr.aria-label]="i18n.t('localChat.chats')">
+    <div class="model-picker" uiSelect [items]="modelItems" [value]="session.model()" (valueChange)="select($event)">
+      <span class="picker-label" uiSelectLabel>{{ i18n.t('localChat.model') }}</span>
+      <button class="model-trigger" type="button" tabindex="0" uiSelectTrigger>
+        <span uiSelectValue></span>
+        <svg appIcon="g-chev-ud"></svg>
+      </button>
+      <div class="model-menu" *uiSelectContent="{ side: 'bottom', align: 'start', sideOffset: 5, collisionPadding: 8 }">
+        @for (model of models; track model.id) {
+          <div class="model-option" [value]="model.id" uiSelectItem>
+            <span class="model-check" aria-hidden="true"><svg *uiSelectItemIndicator appIcon="g-check"></svg></span>
+            <span>{{ model.name }}</span>
+            <span class="model-download">{{ i18n.t('localChat.download', { mb: model.downloadMB }) }}</span>
+          </div>
+        }
+      </div>
+    </div>
+    <button class="new-chat" type="button" tabindex="0" [disabled]="session.busy()" (click)="newChat()" uiButton>
+      <svg appIcon="g-plus"></svg>
+      {{ i18n.t('localChat.clear') }}
+    </button>
+    <div
+      class="chat-list"
+      [attr.aria-label]="i18n.t('localChat.chats')"
+      [disabled]="session.busy()"
+      [value]="session.activeChatId()"
+      (valueChange)="openChat($event)"
+      uiListbox
+    >
+      @for (chat of chatList(); track chat.id) {
+        <div class="si chat-list-item" [class.on]="chat.id === session.activeChatId()" [value]="chat.id" [title]="chat.title" uiListboxItem>
+          <span class="nm">{{ chat.title }}</span>
+        </div>
+      }
+    </div>
+    <div class="sidebar-footer">
+      <button
+        #settingsTrigger
+        class="settings-trigger"
+        type="button"
+        tabindex="0"
+        aria-haspopup="dialog"
+        [attr.aria-label]="i18n.t('localChat.settings')"
+        [title]="i18n.t('localChat.settings')"
+        (click)="settingsOpen.set(true)"
+      >
+        <svg appIcon="g-gear"></svg>
+      </button>
+      @defer (when settingsOpen()) {
+        <app-local-chat-settings
+          [open]="settingsOpen()"
+          [trigger]="settingsTrigger"
+          [modelName]="modelNames.get(session.model())!"
+          [supportsThinking]="canThink()"
+          [options]="options()"
+          (openChange)="settingsOpen.set($event)"
+          (optionsChange)="editOptions($event)"
+        />
+      } @error {
+        <span role="alert">{{ i18n.t('localChat.settingsLoadError') }}</span>
+      }
+    </div>
+  </aside>
+
+  <div class="chat-main">
+    <div class="status-line">
+      <span role="status">{{ i18n.t(`localChat.state.${state.kind}`) }}</span>
+      @if (state.kind === 'loading') {
+        <progress max="1" [value]="state.progress" [attr.aria-label]="i18n.t('localChat.progress')"></progress>
+        <span aria-hidden="true">{{ (state.progress * 100).toFixed(0) }}%</span>
+        <button type="button" tabindex="0" (click)="cancelLoading()" uiButton>{{ i18n.t('localChat.cancel') }}</button>
+      }
+    </div>
+
+    @if (state.kind === 'error') {
+      <div class="error" role="alert">
+        {{ i18n.t(`localChat.error.${state.reason}`) }}
+        @if (session.canRetry()) {
+          <button type="button" tabindex="0" (click)="session.retry()" uiButton>{{ i18n.t('localChat.retry') }}</button>
+        }
+        @if (state.detail) {
+          <details>
+            <summary tabindex="0">{{ i18n.t('localChat.details') }}</summary>
+            <p>{{ state.detail }}</p>
+          </details>
+        }
+      </div>
+    }
+
+    <div
+      #transcript
+      class="transcript"
+      role="log"
+      [attr.aria-label]="i18n.t('localChat.conversation')"
+      [attr.aria-busy]="session.busy()"
+      tabindex="0"
+      (scroll)="onScroll($event)"
+    >
+      @if (!session.turns().length) {
+        <div class="empty"><p>{{ i18n.t('localChat.privacy') }}</p></div>
+      }
+      @for (turn of session.turns(); track $index) {
+        <article class="turn">
+          <div class="message user">
+            <strong>{{ i18n.t('localChat.you') }}</strong>
+            <p>{{ turn.prompt }}</p>
+          </div>
+          @let reply = readReply(turn.model, turn.reply);
+          @if (reply.answer || reply.thought || !$last || !session.busy()) {
+            <div class="message assistant">
+              <strong>{{ modelNames.get(turn.model) }}</strong>
+              @if (reply.thought) {
+                <details class="thought">
+                  <summary tabindex="0">{{ i18n.t('localChat.thought') }}</summary>
+                  <p>{{ reply.thought }}</p>
+                </details>
+              }
+              @if (reply.answer || !$last || !session.busy()) {
+                <p>{{ reply.answer || i18n.t('localChat.noReply') }}</p>
+              }
+            </div>
+          }
+        </article>
+      }
+    </div>
+
+    <form class="composer" (submit)="submit($event)">
+      <textarea
+        #composer
+        rows="2"
+        tabindex="0"
+        [maxLength]="promptLimit"
+        [readOnly]="state.kind === 'loading'"
+        [attr.aria-label]="i18n.t('localChat.prompt')"
+        [placeholder]="i18n.t('localChat.prompt')"
+        [value]="draft()"
+        (input)="editDraft(composer.value)"
+        (keydown.enter)="enter($event)"
+        uiTextarea
+      ></textarea>
+      <button
+        type="submit"
+        tabindex="0"
+        class="primary"
+        [disabled]="generating ? state.kind === 'stopping' : !canSend()"
+        uiButton
+      >
+        {{ i18n.t(generating ? 'localChat.stop' : 'localChat.send') }}
+      </button>
+    </form>
+  </div>
+</section>

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { useCalculatorI18n } from '../../i18n/calculator-catalog';
 
 import { DesktopMenus } from '../../services/desktop-menus';
@@ -70,7 +70,9 @@ const KEYBOARD: Readonly<Record<string, CalcKey>> = {
       <div class="tbz"></div>
     </div>
     <div class="calc">
-      <div class="calc-out" data-out>{{ display() }}</div>
+      <div class="calc-out" #output data-out>
+        <span class="calc-value" #value>{{ display() }}</span>
+      </div>
       <div class="calc-keys">
         @for (button of buttons; track button.key) {
           <button
@@ -98,6 +100,8 @@ export class CalculatorApp {
   private readonly wm = inject(WindowManager);
   private readonly toast = inject(Toast);
   private readonly state = signal(CALC_RESET);
+  private readonly output = viewChild.required<ElementRef<HTMLDivElement>>('output');
+  private readonly value = viewChild.required<ElementRef<HTMLSpanElement>>('value');
 
   protected readonly i18n = useCalculatorI18n();
   protected readonly buttons = BUTTONS;
@@ -116,6 +120,23 @@ export class CalculatorApp {
   protected readonly clearLabel = computed(() => (this.state().cur !== '0' || this.state().op ? 'C' : 'AC'));
 
   constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const output = this.output().nativeElement;
+      const value = this.value().nativeElement;
+      const widths = new Map<Element, number>();
+      const observer = new ResizeObserver(entries => {
+        for (const entry of entries) widths.set(entry.target, entry.contentBoxSize[0].inlineSize);
+        const availableWidth = widths.get(output);
+        const textWidth = widths.get(value);
+        if (!availableWidth || !textWidth) return;
+        value.style.scale = String(Math.min(1, availableWidth / textWidth));
+      });
+      observer.observe(output);
+      observer.observe(value);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+
     const menus = inject(DesktopMenus);
     /* 菜单名就是 standard() 的合并键：覆盖要用翻译后的分区名。 */
     const edit = this.i18n.t('shell.menu.sectionEdit');

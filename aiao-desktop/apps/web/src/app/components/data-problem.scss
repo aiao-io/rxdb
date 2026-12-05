@@ -12,18 +12,10 @@
   font: 13px/1.5 var(--font-ui);
 }
 .dp-card {
-  width: min(480px, 100%);
-  padding: 26px 28px 22px;
-  border-radius: 14px;
-  background: var(--win);
-  box-shadow:
-    0 0 0 0.5px var(--line-2),
-    var(--shadow-pop);
+  --mac-dialog-width: 480px;
 }
 .dp-card h1 {
-  margin: 0 0 8px;
-  font-size: 17px;
-  font-weight: 650;
+  margin-block-end: 8px;
 }
 .dp-card p {
   margin: 0 0 10px;
@@ -50,21 +42,4 @@
 .dp-failure {
   color: var(--red);
   font-weight: 500;
-}
-.dp-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 9px;
-  margin-top: 14px;
-}
-.dp-actions .btn {
-  height: 28px;
-  padding: 0 16px;
-}
-.dp-actions .btn.danger {
-  background: var(--red);
-  color: #fff;
-}
-.dp-actions .btn:disabled {
-  opacity: 0.55;
 }

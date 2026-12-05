@@ -1,6 +1,17 @@
-import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+  viewChild
+} from '@angular/core';
 
 import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { LucideFlag, LucideForward, LucideReply } from '@lucide/angular';
 
 import { DesktopData } from '../../data/desktop-data';
 import { ALL_ROWS, liveQuery } from '../../data/live-query';
@@ -27,23 +38,78 @@ import {
 } from './mail-model';
 import { MailMailbox, MailMessage } from './mail.entities';
 
+const STACKED_WIDTH = 500;
+const SIDEBAR_MIN_WIDTH = 120;
+const LIST_MIN_WIDTH = 176;
+const READING_MIN_WIDTH = 192;
+const STACKED_MIN_HEIGHT = 96;
+const RESIZE_STEP = 16;
+
+type MailPane = 'sidebar' | 'listWidth' | 'listHeight';
+
+interface PaneSize {
+  readonly pane: MailPane;
+  readonly size: number;
+}
+
+interface PaneLayout extends PaneSize {
+  readonly min: number;
+  readonly max: number;
+}
+
 /** 邮件：邮箱侧栏、邮件列表与阅读区，可标旗、回复、转发；邮件和已读、旗标都存在本地库里。 */
 @Component({
   selector: 'app-mail',
-  imports: [Icon, TrafficLights],
+  imports: [Icon, TrafficLights, LucideFlag, LucideForward, LucideReply],
   providers: [ContentActions],
   host: { style: 'display: contents' },
-  templateUrl: './mail.html'
+  templateUrl: './mail.html',
+  styleUrl: './mail.scss'
 })
 export class MailApp {
   private readonly data = inject(DesktopData);
+  private readonly injector = inject(Injector);
   private readonly toast = inject(Toast);
   private readonly wm = inject(WindowManager);
+  private readonly win = inject(DesktopWindow);
   private readonly popover = inject(PopoverService);
   private readonly searchField = viewChild.required<ElementRef<HTMLInputElement>>('search');
+  private readonly searchButton = viewChild.required<ElementRef<HTMLButtonElement>>('searchButton');
+  private readonly layout = viewChild.required<ElementRef<HTMLDivElement>>('layout');
+  private readonly content = viewChild.required<ElementRef<HTMLDivElement>>('content');
+  private readonly layoutWidth = signal(this.win.initialBox.width);
+  private readonly contentHeight = signal(0);
+  private readonly paneSizes = signal<Partial<Record<MailPane, number>>>({});
+  private readonly panePreview = signal<PaneSize | null>(null);
+  private paneDrag: (PaneSize & { pointerId: number; position: number }) | null = null;
 
   protected readonly composer = inject(MailComposer);
   protected readonly i18n = useI18n();
+  protected readonly sidebarOpen = signal(true);
+  protected readonly stacked = computed(() => this.layoutWidth() < STACKED_WIDTH);
+  protected readonly sidebarPane = computed(() => {
+    const width = this.layoutWidth();
+    const min = Math.min(SIDEBAR_MIN_WIDTH, Math.floor(width / 2));
+    const reserved = READING_MIN_WIDTH + (this.stacked() ? 0 : LIST_MIN_WIDTH);
+    const max = Math.max(min, width - reserved);
+    return this.paneLayout('sidebar', clamp(Math.round(width * 0.2), SIDEBAR_MIN_WIDTH, 196), min, max);
+  });
+  protected readonly listPane = computed(() => {
+    if (this.stacked()) {
+      const height = this.contentHeight();
+      const min = Math.min(STACKED_MIN_HEIGHT, Math.floor(height / 2));
+      return this.paneLayout('listHeight', Math.round(height * 0.44), min, height - min);
+    }
+    const width = this.layoutWidth();
+    const sidebar = this.sidebarOpen() ? this.sidebarPane().size : 0;
+    return this.paneLayout(
+      'listWidth',
+      clamp(Math.round(width * 0.34), LIST_MIN_WIDTH, 344),
+      LIST_MIN_WIDTH,
+      width - sidebar - READING_MIN_WIDTH
+    );
+  });
+  protected readonly searchOpen = signal(false);
   protected readonly query = signal('');
   protected readonly error = signal('');
   protected readonly savingFlag = signal(false);
@@ -72,8 +138,7 @@ export class MailApp {
 
   constructor() {
     const menus = inject(DesktopMenus);
-    const win = inject(DesktopWindow);
-    win.setMenus(
+    this.win.setMenus(
       computed(() =>
         menus.standard(
           'mail',
@@ -111,13 +176,89 @@ export class MailApp {
         )
       )
     );
-    this.composer.bindWindow(win);
+    this.composer.bindWindow(this.win);
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const layout = this.layout().nativeElement;
+      const content = this.content().nativeElement;
+      const observer = new ResizeObserver(() => {
+        this.layoutWidth.set(layout.clientWidth);
+        this.contentHeight.set(content.clientHeight);
+      });
+      observer.observe(layout);
+      observer.observe(content);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
   }
 
   protected openBox(name: string): void {
     this.box.set(name);
+    this.setQuery('');
+  }
+
+  protected setQuery(query: string): void {
+    this.query.set(query);
     this.selection.set(0);
-    this.query.set('');
+  }
+
+  protected toggleSidebar(): void {
+    this.sidebarOpen.update(open => !open);
+  }
+
+  protected startPaneResize(event: PointerEvent, layout: PaneLayout): void {
+    if (event.button !== 0 || this.paneDrag) return;
+    const handle = event.currentTarget as HTMLElement;
+    event.preventDefault();
+    handle.setPointerCapture(event.pointerId);
+    handle.focus({ preventScroll: true });
+    this.paneDrag = {
+      pane: layout.pane,
+      size: layout.size,
+      pointerId: event.pointerId,
+      position: layout.pane === 'listHeight' ? event.clientY : event.clientX
+    };
+  }
+
+  protected movePaneResize(event: PointerEvent, layout: PaneLayout): void {
+    const drag = this.paneDrag;
+    if (drag?.pointerId !== event.pointerId || drag.pane !== layout.pane) return;
+    const position = drag.pane === 'listHeight' ? event.clientY : event.clientX;
+    this.panePreview.set({ pane: drag.pane, size: Math.round(drag.size + position - drag.position) });
+  }
+
+  protected endPaneResize(event: PointerEvent, layout: PaneLayout): void {
+    const drag = this.paneDrag;
+    if (drag?.pointerId !== event.pointerId) return;
+    if (event.type === 'pointerup' && drag.pane === layout.pane && drag.size !== layout.size) {
+      this.setPaneSize(layout.pane, layout.size);
+    }
+    this.paneDrag = null;
+    this.panePreview.set(null);
+  }
+
+  protected resizePaneWithKeys(event: KeyboardEvent, layout: PaneLayout): void {
+    if (this.paneDrag) return;
+    const stacked = layout.pane === 'listHeight';
+    let size: number;
+    switch (event.key) {
+      case stacked ? 'ArrowUp' : 'ArrowLeft':
+        size = layout.size - RESIZE_STEP;
+        break;
+      case stacked ? 'ArrowDown' : 'ArrowRight':
+        size = layout.size + RESIZE_STEP;
+        break;
+      case 'Home':
+        size = layout.min;
+        break;
+      case 'End':
+        size = layout.max;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    const next = clamp(size, layout.min, layout.max);
+    if (next !== layout.size) this.setPaneSize(layout.pane, next);
   }
 
   protected select(index: number): void {
@@ -126,9 +267,24 @@ export class MailApp {
     if (mail?.unread) void this.update(mail, { unread: false });
   }
 
-  /** ⌘F：焦点交给搜索框。 */
   protected focusSearch(): void {
-    this.searchField().nativeElement.focus();
+    if (this.searchOpen()) {
+      this.searchField().nativeElement.focus({ preventScroll: true });
+      return;
+    }
+    this.searchOpen.set(true);
+    afterNextRender(
+      { write: () => this.searchField().nativeElement.focus({ preventScroll: true }) },
+      {
+        injector: this.injector
+      }
+    );
+  }
+
+  protected closeSearch(): void {
+    this.searchOpen.set(false);
+    if (this.query()) this.setQuery('');
+    this.searchButton().nativeElement.focus({ preventScroll: true });
   }
 
   /** 邮件列表方向键：上下移动选中项并把焦点带过去。 */
@@ -152,34 +308,8 @@ export class MailApp {
     this.popover.contextMenu(
       event,
       [
-        {
-          id: 'r',
-          label: this.i18n.t('apps.mail.reply'),
-          run: () =>
-            this.composer.compose(
-              this.i18n.t('apps.mail.reSubject', { subject: mail.subject }),
-              counterpartOf(mail),
-              `\n\n${mail.sender}:\n${mail.body}`
-            )
-        },
-        {
-          id: 'f',
-          label: this.i18n.t('apps.mail.forward'),
-          run: () =>
-            this.composer.compose(
-              this.i18n.t('apps.mail.fwdSubject', { subject: mail.subject }),
-              '',
-              printableText({
-                title: mail.subject,
-                paragraphs: [
-                  this.i18n.t('apps.mail.fromLine', { name: mail.sender }),
-                  this.i18n.t('apps.mail.toLabel', { name: mail.recipient }),
-                  mail.timeLabel,
-                  mail.body
-                ]
-              })
-            )
-        },
+        { id: 'r', label: this.i18n.t('apps.mail.reply'), run: () => this.reply(mail) },
+        { id: 'f', label: this.i18n.t('apps.mail.forward'), run: () => this.forward(mail, mail.body) },
         '-',
         {
           id: 'g',
@@ -216,6 +346,24 @@ export class MailApp {
     this.composer.compose();
   }
 
+  protected reply(mail: MailMessage | undefined): void {
+    if (!mail) return;
+    this.composer.compose(
+      this.i18n.t('apps.mail.reSubject', { subject: mail.subject }),
+      counterpartOf(mail),
+      `\n\n${mail.sender}:\n${mail.body}`
+    );
+  }
+
+  protected forward(mail: MailMessage | undefined, body?: string): void {
+    if (!mail) return;
+    this.composer.compose(
+      this.i18n.t('apps.mail.fwdSubject', { subject: mail.subject }),
+      '',
+      printableText(this.messageContent(mail, body))
+    );
+  }
+
   protected async toggleFlag(): Promise<void> {
     const target = this.current();
     if (!target || this.savingFlag()) return;
@@ -248,47 +396,13 @@ export class MailApp {
 
   protected share(anchor: HTMLElement, event: MouseEvent): void {
     const mail = this.current();
-    const content: PrintableContent | null =
-      mail ?
-        {
-          title: mail.subject,
-          paragraphs: [
-            this.i18n.t('apps.mail.fromLine', { name: mail.sender }),
-            this.i18n.t('apps.mail.toLabel', { name: mail.recipient }),
-            mail.timeLabel,
-            this.displayBody(mail.body)
-          ]
-        }
-      : null;
+    const content = mail && this.messageContent(mail);
     const disabled = !content || this.actions.busy();
     this.popover.menuUnder(
       anchor,
       [
-        {
-          id: 'r',
-          label: this.i18n.t('apps.mail.reply'),
-          disabled: !mail,
-          run: () =>
-            mail &&
-            this.composer.compose(
-              this.i18n.t('apps.mail.reSubject', { subject: mail.subject }),
-              counterpartOf(mail),
-              `\n\n${mail.sender}:\n${mail.body}`
-            )
-        },
-        {
-          id: 'f',
-          label: this.i18n.t('apps.mail.forward'),
-          disabled: !mail,
-          run: () =>
-            mail &&
-            content &&
-            this.composer.compose(
-              this.i18n.t('apps.mail.fwdSubject', { subject: mail.subject }),
-              '',
-              printableText(content)
-            )
-        },
+        { id: 'r', label: this.i18n.t('apps.mail.reply'), disabled: !mail, run: () => this.reply(mail) },
+        { id: 'f', label: this.i18n.t('apps.mail.forward'), disabled: !mail, run: () => this.forward(mail) },
         '-',
         {
           id: 'c',
@@ -305,6 +419,28 @@ export class MailApp {
       ],
       { keyboard: event.detail === 0, label: this.i18n.t('apps.mail.sharingMenu') }
     );
+  }
+
+  private paneLayout(pane: MailPane, initial: number, min: number, max: number): PaneLayout {
+    const preview = this.panePreview();
+    const size = preview?.pane === pane ? preview.size : (this.paneSizes()[pane] ?? initial);
+    return { pane, min, max, size: clamp(size, min, max) };
+  }
+
+  private setPaneSize(pane: MailPane, size: number): void {
+    this.paneSizes.update(sizes => ({ ...sizes, [pane]: size }));
+  }
+
+  private messageContent(mail: MailMessage, body = this.displayBody(mail.body)): PrintableContent {
+    return {
+      title: mail.subject,
+      paragraphs: [
+        this.i18n.t('apps.mail.fromLine', { name: mail.sender }),
+        this.i18n.t('apps.mail.toLabel', { name: mail.recipient }),
+        mail.timeLabel,
+        body
+      ]
+    };
   }
 
   private async trash(mail: MailMessage): Promise<void> {

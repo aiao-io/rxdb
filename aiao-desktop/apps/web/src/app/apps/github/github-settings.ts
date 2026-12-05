@@ -1,6 +1,7 @@
 import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, input, model, output, signal } from '@angular/core';
 import { LucideDynamicIcon, LucideHome, LucidePaintbrush, LucideUserRound } from '@lucide/angular';
+import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/angular/tabs';
 
 import { GITHUB_APP_LANGUAGES, type GithubAppLanguage } from '../../i18n/github-app-i18n';
 import type { GitHubSession } from '../../services/github/github-types';
@@ -17,7 +18,6 @@ import {
   type GithubAppearance
 } from './github-appearance';
 
-type SettingsTab = 'accounts' | 'appearance';
 const preview = new Date(2017, 9, 19, 14, 30, 45);
 type SelectKey = 'tabSize' | 'dateFormat' | 'timeFormat' | 'numberFormat';
 const selectValues: { readonly [K in SelectKey]: readonly GithubAppearance[K][] } = {
@@ -29,13 +29,12 @@ const selectValues: { readonly [K in SelectKey]: readonly GithubAppearance[K][] 
 
 @Component({
   selector: 'app-github-settings',
-  imports: [FocusTrap, LucideDynamicIcon],
+  imports: [FocusTrap, LucideDynamicIcon, Tabs, TabsList, TabsPanel, TabsTab],
   templateUrl: './github-settings.html',
   host: { style: 'display: contents' }
 })
 export class GithubSettings {
   protected readonly i18n = useI18n();
-  protected readonly tab = signal<SettingsTab>('accounts');
   protected readonly tokenForm = signal(false);
   protected readonly UserRound = LucideUserRound;
   protected readonly tabs = [
@@ -94,17 +93,6 @@ export class GithubSettings {
 
   protected languageLabel(item: { readonly value: GithubAppLanguage; readonly label: string }): string {
     return item.value === 'desktop' ? this.i18n.t(item.label) : item.label;
-  }
-
-  protected navigateTabs(event: KeyboardEvent, list: HTMLElement): void {
-    const key = event.key;
-    if (key === 'Home') this.tab.set('accounts');
-    else if (key === 'End') this.tab.set('appearance');
-    else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) {
-      this.tab.update(tab => (tab === 'accounts' ? 'appearance' : 'accounts'));
-    } else return;
-    event.preventDefault();
-    list.querySelector<HTMLElement>(`[data-tab="${this.tab()}"]`)?.focus();
   }
 
   protected update<K extends keyof GithubAppearance>(key: K, value: GithubAppearance[K]): void {

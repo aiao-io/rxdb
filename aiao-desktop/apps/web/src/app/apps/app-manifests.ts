@@ -145,8 +145,8 @@ export const DESKTOP_APP_MANIFESTS = {
     kind: 'builtin',
     bundleId: 'io.aiao.desktop.textedit',
     ...preinstalled,
-    w: 620,
-    h: 520,
+    w: 602,
+    h: 492,
     minW: 340,
     minH: 240,
     single: false
@@ -339,8 +339,8 @@ export const DESKTOP_APP_MANIFESTS = {
     kind: 'builtin',
     bundleId: 'io.aiao.desktop.clock',
     ...preinstalled,
-    w: 520,
-    h: 420,
+    w: 720,
+    h: 550,
     minW: 360,
     minH: 300
   },
@@ -385,7 +385,12 @@ export const DESKTOP_APP_MANIFESTS = {
     nameKey: 'apps.books.name',
     icon: 'app-books',
     bundleId: 'io.aiao.desktop.books',
-    ...shelf
+    kind: 'builtin',
+    ...preinstalled,
+    w: 1024,
+    h: 768,
+    minW: 520,
+    minH: 340
   },
   appstore: {
     id: 'appstore',
@@ -393,7 +398,8 @@ export const DESKTOP_APP_MANIFESTS = {
     nameKey: 'apps.appstore.name',
     icon: 'app-appstore',
     bundleId: 'io.aiao.desktop.app-store',
-    ...shelf
+    ...shelf,
+    h: 640
   },
   facetime: {
     id: 'facetime',
@@ -459,6 +465,20 @@ export const DESKTOP_APP_MANIFESTS = {
     h: 500,
     minW: 460,
     minH: 320
+  },
+  'local-chat': {
+    id: 'local-chat',
+    name: 'Local Chat',
+    nameKey: 'apps.localChat.name',
+    icon: 'app-local-chat',
+    kind: 'builtin',
+    bundleId: 'io.aiao.desktop.local-chat',
+    ...preinstalled,
+    w: 760,
+    h: 580,
+    minW: 420,
+    minH: 340,
+    single: true
   },
   saltline: {
     id: 'saltline',

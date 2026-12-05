@@ -584,6 +584,8 @@ async function terminalRoundTrip(session) {
     await github.getByRole('button', { name: 'Open note.txt', exact: true }).click();
     const editor = github.locator('[data-github-editor]');
     await expect(editor).toHaveValue('before-draft\n');
+    await editor.click();
+    await expect(editor).toHaveCSS('outline-style', 'none');
     await editor.fill('not yet saved\n');
     expect(await outputOf('echo terminal-write > note.txt && git status --short')).toMatch(/M\s+note\.txt/);
     await expect(changedFileCheckbox(github, 'note.txt')).toBeVisible();
@@ -867,7 +869,7 @@ export const githubApp = {
       (await github.locator('[data-github-empty]').textContent())?.includes('GitHub workbench') === true;
     await expect(github.locator('[data-github-system-icon]').first()).toHaveAttribute(
       'src',
-      'icons/desktop/app-github.png'
+      'icons/desktop/app-github.webp'
     );
     await expect(github.locator('.gh-app')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 

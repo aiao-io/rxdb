@@ -1,151 +1,258 @@
 @let viewState = view();
-<div class="tb plain" data-drag>
-  <div class="title">{{ name }}</div>
-  <div class="tbz"><app-traffic-lights /></div>
-  <div class="grow"></div>
-  <div class="tbz">
-    @if (view().kind === 'pdf' || view().kind === 'image') {
+<div class="preview-window">
+  <div class="tb tall plain preview-bar" data-drag>
+    <app-traffic-lights />
+    @if (viewState.kind === 'pdf') {
       <button
-        class="tbtn"
-        [attr.aria-label]="i18n.t('apps.preview.rotateLeft')"
-        [title]="i18n.t('apps.preview.rotateLeft')"
-        (click)="rotateBy(-90)"
+        class="tbtn preview-sidebar-button"
+        #sidebarAnchor
+        [attr.aria-label]="i18n.t('apps.preview.sidebarOptions')"
+        [title]="i18n.t('apps.preview.sidebarOptions')"
+        (click)="openSidebarMenu(sidebarAnchor, $event)"
+        aria-haspopup="menu"
         data-nodrag
-        data-pv-rotl
         tabindex="0"
+        type="button"
       >
-        ↺
-      </button>
-      <button
-        class="tbtn"
-        [attr.aria-label]="i18n.t('apps.preview.rotateRight')"
-        [title]="i18n.t('apps.preview.rotateRight')"
-        (click)="rotateBy(90)"
-        data-nodrag
-        data-pv-rotr
-        tabindex="0"
-      >
-        ↻
+        <svg appIcon="g-sidebar"></svg>
+        <svg class="preview-chevron" appIcon="g-chev-d"></svg>
       </button>
     }
-    <button
-      class="tbtn"
-      #share
-      [attr.aria-label]="i18n.t('apps.preview.share')"
-      [title]="i18n.t('apps.preview.share')"
-      (click)="openShare(share, $event)"
-      data-nodrag
-      data-pvshare
-      tabindex="0"
-    >
-      <svg appIcon="g-share"></svg>
-    </button>
-    <button class="tbtn" [title]="i18n.t('apps.preview.search')" (click)="toggleFind()" data-nodrag data-pvfind>
-      <svg appIcon="g-search"></svg>
-    </button>
-    <div
-      class="sfield"
-      [style.opacity]="finding() ? '1' : '0'"
-      [style.padding]="finding() ? null : '0'"
-      [style.width]="finding() ? '150px' : '0px'"
-      data-nodrag
-      data-pvfield
-      style="
-        overflow: hidden;
-        transition:
-          width 0.22s var(--e-out),
-          opacity 0.16s,
-          padding 0.22s;
-      "
-    >
-      <span><svg appIcon="g-search"></svg></span>
-      <input
-        #field
-        [placeholder]="i18n.t('apps.preview.search')"
-        (input)="find(field.value)"
-        (keydown.enter)="stepMatchDirection($event)"
-        spellcheck="false"
-      />
+    <div class="preview-heading">
+      <span class="preview-name" [title]="name">{{ name }}</span>
+      @if (viewState.kind === 'pdf') {
+        <div class="preview-page-nav" data-nodrag data-pv-nav>
+          <button
+            class="tbtn preview-page-step"
+            [attr.aria-label]="i18n.t('apps.preview.previousPage')"
+            [disabled]="page() <= 1"
+            [title]="i18n.t('apps.preview.previousPage')"
+            (click)="prevPage()"
+            data-pv-prev
+            tabindex="0"
+            type="button"
+          >
+            <svg appIcon="g-chev-l"></svg>
+          </button>
+          @if (paging()) {
+            <input
+              class="preview-page-input"
+              #pageInput
+              [attr.aria-label]="i18n.t('apps.preview.goToPageAria')"
+              [value]="page()"
+              (blur)="paging.set(false)"
+              (keydown.enter)="jumpPage(pageInput.value)"
+              (keydown.escape)="finishPaging()"
+              data-pv-page-input
+              inputmode="numeric"
+              spellcheck="false"
+            />
+          } @else {
+            <button
+              class="preview-page-number"
+              #pageButton
+              [title]="i18n.t('apps.preview.goToPageTitle')"
+              (click)="startPaging()"
+              data-pv-pageno
+              tabindex="0"
+              type="button"
+            >
+              {{ i18n.t('apps.preview.pageStatus', { page: page(), count: pageCount() }) }}
+            </button>
+          }
+          <button
+            class="tbtn preview-page-step"
+            [attr.aria-label]="i18n.t('apps.preview.nextPage')"
+            [disabled]="page() >= pageCount()"
+            [title]="i18n.t('apps.preview.nextPage')"
+            (click)="nextPage()"
+            data-pv-next
+            tabindex="0"
+            type="button"
+          >
+            <svg appIcon="g-chev-r"></svg>
+          </button>
+        </div>
+      }
+    </div>
+    <div class="preview-tools" data-nodrag>
+      @if (canTransform()) {
+        <div class="preview-zoom">
+          <button
+            class="tbtn"
+            [attr.aria-label]="i18n.t('apps.preview.zoomOut')"
+            [title]="i18n.t('apps.preview.zoomOut')"
+            (click)="changeZoom(0.8)"
+            tabindex="0"
+            type="button"
+          >
+            <svg appIcon="g-minus"></svg>
+          </button>
+          <button
+            class="tbtn preview-actual-size"
+            [attr.aria-label]="'1:1 ' + i18n.t('apps.preview.actualSize')"
+            [title]="i18n.t('apps.preview.actualSize')"
+            (click)="actualSize()"
+            tabindex="0"
+            type="button"
+          >
+            1:1
+          </button>
+          <button
+            class="tbtn"
+            [attr.aria-label]="i18n.t('apps.preview.zoomIn')"
+            [title]="i18n.t('apps.preview.zoomIn')"
+            (click)="changeZoom(1.25)"
+            tabindex="0"
+            type="button"
+          >
+            <svg appIcon="g-plus"></svg>
+          </button>
+        </div>
+        <div class="preview-rotate">
+          <button
+            class="tbtn"
+            [attr.aria-label]="i18n.t('apps.preview.rotateLeft')"
+            [title]="i18n.t('apps.preview.rotateLeft')"
+            (click)="rotateBy(-90)"
+            data-pv-rotl
+            tabindex="0"
+            type="button"
+          >
+            <svg class="preview-rotate-left" appIcon="g-reload"></svg>
+          </button>
+          <button
+            class="tbtn"
+            [attr.aria-label]="i18n.t('apps.preview.rotateRight')"
+            [title]="i18n.t('apps.preview.rotateRight')"
+            (click)="rotateBy(90)"
+            data-pv-rotr
+            tabindex="0"
+            type="button"
+          >
+            <svg appIcon="g-reload"></svg>
+          </button>
+        </div>
+      }
+      <button
+        class="tbtn"
+        #share
+        [attr.aria-label]="i18n.t('apps.preview.share')"
+        [title]="i18n.t('apps.preview.share')"
+        (click)="openShare(share, $event)"
+        aria-haspopup="menu"
+        data-pvshare
+        tabindex="0"
+        type="button"
+      >
+        <svg appIcon="g-share"></svg>
+      </button>
+      @if (viewState.kind === 'pdf') {
+        <button
+          class="tbtn preview-find-button"
+          #findButton
+          [attr.aria-expanded]="finding()"
+          [attr.aria-label]="i18n.t('apps.preview.search')"
+          [title]="i18n.t('apps.preview.search')"
+          (click)="finding() ? closeFind() : showFind()"
+          data-pvfind
+          tabindex="0"
+          type="button"
+        >
+          <svg appIcon="g-search"></svg>
+          <span>{{ i18n.t('apps.preview.search') }}</span>
+        </button>
+      }
     </div>
   </div>
-</div>
-@if (actions.error()) {
-  <p
-    data-content-error
-    role="alert"
-    style="margin: 0; padding: 8px 14px; color: var(--txt); background: var(--win); flex-shrink: 0"
-  >
-    {{ actions.error() }}
-  </p>
-}
-<div class="pv" #body style="flex-direction: column">
-  @switch (viewState.kind) {
-    @case ('pdf') {
-      @if (viewState.kind === 'pdf') {
-        <div style="display: flex; flex: 1; min-height: 0">
-          <div
-            data-pv-thumbs
-            style="
-              flex: none;
-              width: 96px;
-              overflow-y: auto;
-              display: flex;
-              flex-direction: column;
-              gap: 10px;
-              padding: 14px 4px 14px 14px;
-            "
-          >
-            @for (n of pageNumbers(); track n) {
-              <button
-                [attr.aria-label]="i18n.t('apps.preview.page', { page: n })"
-                [attr.data-pv-thumb]="n"
-                [style.box-shadow]="n === page() ? '0 0 0 2px var(--blue)' : '0 0 0 0.5px rgba(0, 0, 0, 0.25)'"
-                (click)="page.set(n)"
-                style="padding: 0; border: 0; background: none; border-radius: 4px; cursor: var(--cur-hand)"
-                tabindex="0"
-                type="button"
-              >
-                <canvas
-                  #thumb
-                  [attr.data-pv-thumb-canvas]="n"
-                  style="display: block; width: 72px; border-radius: 3px; background: #fff"
-                ></canvas>
-              </button>
-            }
-          </div>
-          <div
-            #pdfBox
-            data-pv-pdf
-            style="
-              flex: 1;
-              min-width: 0;
-              min-height: 0;
-              overflow: auto;
-              display: grid;
-              place-items: start center;
-              padding: 18px;
-            "
-          >
-            <div style="position: relative; flex: none">
-              <canvas #pdfCanvas data-pv-canvas style="box-shadow: 0 10px 40px -12px rgba(0, 0, 0, 0.55)"></canvas>
+  @if (finding() && viewState.kind === 'pdf') {
+    <div class="preview-find" data-pvfield>
+      <label class="sfield preview-search-field">
+        <svg appIcon="g-search"></svg>
+        <input
+          #field
+          [attr.aria-label]="i18n.t('apps.preview.search')"
+          [placeholder]="i18n.t('apps.preview.search')"
+          (input)="find(field.value)"
+          (keydown.enter)="stepMatchDirection($event)"
+          (keydown.escape)="closeFind()"
+          spellcheck="false"
+          type="search"
+        />
+      </label>
+      <button
+        class="tbtn"
+        [attr.aria-label]="i18n.t('apps.preview.closeSearch')"
+        [title]="i18n.t('apps.preview.closeSearch')"
+        (click)="closeFind()"
+        tabindex="0"
+        type="button"
+      >
+        <svg appIcon="g-x"></svg>
+      </button>
+    </div>
+  }
+  @if (actions.error()) {
+    <p class="preview-action-error" data-content-error role="alert">{{ actions.error() }}</p>
+  }
+  <div class="preview-layout">
+    @if (viewState.kind === 'pdf') {
+      <app-resizable-sidebar
+        class="preview-sidebar"
+        [contentMinWidth]="232"
+        [hidden]="!thumbnails()"
+        [sidebarMinWidth]="104"
+        [sidebarOpen]="thumbnails()"
+      >
+        <aside class="preview-thumbnails" [attr.aria-label]="i18n.t('apps.preview.thumbnails')" data-pv-thumbs>
+          @for (n of pageNumbers(); track n) {
+            <button
+              class="preview-thumb"
+              [attr.aria-current]="n === page() ? 'page' : null"
+              [attr.aria-label]="i18n.t('apps.preview.page', { page: n })"
+              [attr.data-pv-thumb]="n"
+              (click)="page.set(n)"
+              tabindex="0"
+              type="button"
+            >
+              <canvas #thumb [attr.data-pv-thumb-canvas]="n" aria-hidden="true"></canvas>
+              <span>{{ n }}</span>
+            </button>
+          }
+        </aside>
+      </app-resizable-sidebar>
+    }
+    @switch (viewState.kind) {
+      @case ('empty') {
+        <div class="preview-message">
+          <button class="tbtn preview-open-button" (click)="openFile()" tabindex="0" type="button">
+            <svg appIcon="g-folder-open"></svg>
+            {{ i18n.t('apps.preview.open') }}
+          </button>
+        </div>
+      }
+      @case ('pdf') {
+        <div class="preview-viewport" #viewport [attr.aria-label]="name" data-pv-pdf role="region" tabindex="0">
+          <div class="preview-stage">
+            <div class="preview-page">
+              <canvas
+                #pdfCanvas
+                [attr.aria-label]="i18n.t('apps.preview.page', { page: page() })"
+                data-pv-canvas
+                role="img"
+              ></canvas>
               @if (spans().length) {
-                <div
-                  data-pv-textlayer
-                  style="position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: transparent"
-                >
+                <div class="preview-text-layer" aria-hidden="true" data-pv-textlayer>
                   @for (span of spans(); track $index) {
                     <span
                       [style.font-size.px]="span.size"
                       [style.height.px]="span.size"
                       [style.left.px]="span.x"
                       [style.top.px]="span.y"
-                      style="position: absolute; display: block; white-space: pre; font-family: sans-serif"
                     >
                       @for (segment of span.segments; track $index) {
                         @if (segment.hit) {
-                          <mark style="background: rgba(255, 226, 96, 0.55); border-radius: 2px">
-                            {{ segment.text }}
-                          </mark>
+                          <mark>{{ segment.text }}</mark>
                         } @else {
                           {{ segment.text }}
                         }
@@ -157,128 +264,64 @@
             </div>
           </div>
         </div>
+      }
+      @case ('image') {
+        @let image = displayImage();
         <div
-          data-pv-nav
-          style="display: flex; align-items: center; justify-content: center; gap: 14px; padding: 8px 0 14px"
+          class="preview-viewport"
+          #viewport
+          [attr.aria-label]="name"
+          data-pv-image-viewport
+          role="region"
+          tabindex="0"
         >
-          <button
-            class="tbtn"
-            [disabled]="page() <= 1"
-            [title]="i18n.t('apps.preview.previousPage')"
-            (click)="prevPage()"
-            data-pv-prev
-            tabindex="0"
-          >
-            <svg appIcon="g-chev-l"></svg>
-          </button>
-          @if (!paging()) {
-            <button
-              [attr.aria-label]="i18n.t('apps.preview.goToPageNumber', { page: page() })"
-              [title]="i18n.t('apps.preview.goToPageTitle')"
-              (click)="startPaging()"
-              data-pv-pageno
-              style="
-                font-size: 12px;
-                color: var(--txt-2);
-                background: none;
-                border: 0;
-                padding: 2px 4px;
-                border-radius: 4px;
-                cursor: var(--cur-hand);
-              "
-              tabindex="0"
-              type="button"
+          <div class="preview-stage">
+            <div
+              class="preview-image-frame"
+              [style.height.px]="image?.frame?.height"
+              [style.width.px]="image?.frame?.width"
             >
-              {{ page() }}
-            </button>
-            <span style="font-size: 12px; color: var(--txt-2)">
-              {{ i18n.t('apps.preview.of', { count: pageCount() }) }}
-            </span>
-          } @else {
-            <input
-              #pageInput
-              [attr.aria-label]="i18n.t('apps.preview.goToPageAria')"
-              [value]="page()"
-              (blur)="cancelPaging()"
-              (keydown.enter)="jumpPage(pageInput.value)"
-              (keydown.escape)="cancelPaging()"
-              data-pv-page-input
-              spellcheck="false"
-              style="
-                width: 44px;
-                height: 22px;
-                padding: 0 6px;
-                border-radius: 5px;
-                border: 0.5px solid var(--line-2);
-                background: var(--fill);
-                color: var(--txt);
-                font: inherit;
-                font-size: 12px;
-                text-align: center;
-              "
-            />
-            <span style="font-size: 12px; color: var(--txt-2)">
-              {{ i18n.t('apps.preview.of', { count: pageCount() }) }}
-            </span>
-          }
-          <button
-            class="tbtn"
-            [disabled]="page() >= pageCount()"
-            [title]="i18n.t('apps.preview.nextPage')"
-            (click)="nextPage()"
-            data-pv-next
-            tabindex="0"
-          >
-            <svg appIcon="g-chev-r"></svg>
-          </button>
-        </div>
-      }
-    }
-    @case ('video') {
-      <video
-        #movie
-        [attr.aria-label]="name"
-        [src]="viewState.url"
-        (error)="videoFailed()"
-        (loadedmetadata)="
-          frameSize.set(movie.videoWidth && movie.videoHeight ? movie.videoWidth + ' × ' + movie.videoHeight : '')
-        "
-        controls
-        playsinline
-        preload="metadata"
-        style="max-width: 100%; max-height: 78%"
-        tabindex="0"
-      ></video>
-      <div>
-        {{ name }}
-        @if (frameSize()) {
-          · {{ frameSize() }}
-        }
-      </div>
-    }
-    @case ('image') {
-      @if (viewState.kind === 'image') {
-        <img
-          [alt]="name"
-          [src]="viewState.url"
-          [style.transform]="rotation() ? 'rotate(' + rotation() + 'deg)' : null"
-          [style.zoom]="zoom() === 1 ? null : zoom()"
-          (error)="imageFailed()"
-          data-pv-image
-          style="max-height: 78%"
-        />
-        <div style="margin-top: 14px; font-size: 12px; color: var(--txt-2)">{{ name }}</div>
-      }
-    }
-    @case ('failed') {
-      @if (viewState.kind === 'failed') {
-        <div data-pv-failed style="text-align: center; color: var(--txt-2); font-size: 13px">
-          <div style="font-weight: 600; color: var(--txt); margin-bottom: 6px">
-            {{ i18n.t('error.preview.couldNotOpen', { name: name }) }}
+              <img
+                #picture
+                [alt]="name"
+                [src]="viewState.url"
+                [style.height.px]="image?.size?.height"
+                [style.transform]="'translate(-50%, -50%) rotate(' + rotation() + 'deg)'"
+                [style.width.px]="image?.size?.width"
+                (error)="imageFailed()"
+                (load)="imageLoaded(picture)"
+                data-pv-image
+              />
+            </div>
           </div>
-          {{ viewState.reason }}
+        </div>
+      }
+      @case ('video') {
+        <div class="preview-message">
+          <video
+            #movie
+            [attr.aria-label]="name"
+            [src]="viewState.url"
+            (error)="videoFailed()"
+            (loadedmetadata)="
+              frameSize.set(movie.videoWidth && movie.videoHeight ? movie.videoWidth + ' × ' + movie.videoHeight : '')
+            "
+            controls
+            playsinline
+            preload="metadata"
+            tabindex="0"
+          ></video>
+          @if (frameSize()) {
+            <span>{{ frameSize() }}</span>
+          }
+        </div>
+      }
+      @case ('failed') {
+        <div class="preview-message" data-pv-failed>
+          <strong>{{ i18n.t('error.preview.couldNotOpen', { name }) }}</strong>
+          <span>{{ viewState.reason }}</span>
         </div>
       }
     }
-  }
+  </div>
 </div>

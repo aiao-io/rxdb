@@ -36,26 +36,33 @@
           <svg appIcon="g-chev-r"></svg>
         </button>
       </div>
-      <div class="sf-url" data-nodrag style="position: relative">
+      <div
+        class="sf-url"
+        #addressAnchor
+        [autoHighlight]="false"
+        [controller]="addressController"
+        [defaultValue]="address()"
+        [filter]="false"
+        (beforeOpenChange)="openSuggestions($event)"
+        (beforeValueChange)="updateAddressQuery($event)"
+        (submit)="submit($event)"
+        data-nodrag
+        loop
+        openOnFocus
+        submitOnSelect
+        uiAutocomplete
+      >
         <span data-urlico><svg [appIcon]="urlIcon()"></svg></span>
         <input
           #urlField
-          [attr.aria-expanded]="suggestOpen() && suggestions().length ? 'true' : 'false'"
+          [attr.aria-label]="i18n.t('apps.safari.address.placeholder')"
           [placeholder]="i18n.t('apps.safari.address.placeholder')"
-          (blur)="closeSuggest()"
-          (focus)="focusField(urlField)"
-          (input)="suggest(urlField.value)"
-          (keydown.arrowdown)="suggestDown($event)"
-          (keydown.arrowup)="suggestUp($event)"
-          (keydown.enter)="submit($event, urlField)"
-          (keydown.escape)="cancelSuggest($event, urlField)"
-          aria-activedescendant="suggestOpen() && suggestAt() >= 0 ? 'sf-sug-' + suggestAt() : null"
-          aria-autocomplete="list"
-          aria-controls="sf-suggest"
+          (focus)="selectAddress(urlField)"
+          (keydown.escape)="cancelAddress($event, urlField)"
           autocomplete="off"
           data-url
-          role="combobox"
           spellcheck="false"
+          uiAutocompleteInput
         />
         <button
           class="tbtn"
@@ -66,61 +73,69 @@
         >
           <svg appIcon="g-reload"></svg>
         </button>
-        @if (suggestOpen() && suggestions().length) {
-          <div
-            id="sf-suggest"
-            [attr.aria-label]="i18n.t('apps.safari.suggest.listLabel')"
-            data-sf-suggest
-            role="listbox"
-            style="
-              position: absolute;
-              top: calc(100% + 6px);
-              left: 0;
-              right: 0;
-              z-index: 40;
-              display: flex;
-              flex-direction: column;
-              gap: 1px;
-              padding: 4px;
-              border-radius: 8px;
-              background: var(--win);
-              box-shadow:
-                0 12px 34px -8px rgba(0, 0, 0, 0.35),
-                0 0 0 0.5px var(--line-2);
-            "
-          >
-            @for (s of suggestions(); track s.url; let i = $index) {
-              <button
-                [attr.aria-selected]="i === suggestAt()"
-                [attr.id]="'sf-sug-' + i"
-                [style.background]="i === suggestAt() ? 'var(--hover)' : null"
-                (mousedown)="pickSuggest(s.url)"
-                (mousemove)="suggestAt.set(i)"
-                role="option"
-                style="
-                  display: flex;
-                  flex-direction: column;
-                  align-items: flex-start;
-                  gap: 1px;
-                  width: 100%;
-                  padding: 4px 8px;
-                  border: 0;
-                  border-radius: 5px;
-                  background: none;
-                  text-align: left;
-                  cursor: default;
-                  font: inherit;
-                  color: var(--txt);
-                "
-                tabindex="-1"
-                type="button"
-              >
-                <span style="font-size: 12px">{{ s.label }}</span>
-                <span style="font-size: 11px; color: var(--txt-2)">{{ s.url }}</span>
-              </button>
+        <div
+          class="sf-suggest"
+          [anchor]="addressAnchor"
+          [sideOffset]="3"
+          align="center"
+          data-sf-suggest
+          side="bottom"
+          uiAutocompleteContent
+        >
+          <div [attr.aria-label]="i18n.t('apps.safari.suggest.listLabel')" uiAutocompleteList>
+            @if (addressFavourites().length) {
+              <div class="sf-suggest-group" uiAutocompleteGroup>
+                <div class="sf-suggest-heading" uiAutocompleteGroupLabel>{{ i18n.t('apps.safari.favourites') }}</div>
+                <div class="sf-suggest-favourites">
+                  @for (tile of addressFavourites(); track tile.url) {
+                    <button
+                      class="sf-suggest-tile"
+                      [label]="tile.url"
+                      [value]="tile.url"
+                      tabindex="-1"
+                      type="button"
+                      uiAutocompleteItem
+                    >
+                      <ng-container
+                        [ngTemplateOutlet]="suggestIcon"
+                        [ngTemplateOutletContext]="{ $implicit: tile.url }"
+                      />
+                      <span class="sf-suggest-label">{{ tile.label }}</span>
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+            @if (suggestions().length) {
+              <div class="sf-suggest-group" uiAutocompleteGroup>
+                <div class="sf-suggest-heading" uiAutocompleteGroupLabel>
+                  {{ i18n.t(addressQuery().trim() ? 'apps.safari.suggest.matches' : 'apps.safari.suggest.recent') }}
+                </div>
+                @for (suggestion of suggestions(); track suggestion.url) {
+                  <button
+                    class="sf-suggest-row"
+                    [label]="suggestion.url"
+                    [value]="suggestion.url"
+                    tabindex="-1"
+                    type="button"
+                    uiAutocompleteItem
+                  >
+                    <ng-container
+                      [ngTemplateOutlet]="suggestIcon"
+                      [ngTemplateOutletContext]="{ $implicit: suggestion.url }"
+                    />
+                    <span class="sf-suggest-text">
+                      <span class="sf-suggest-label">{{ suggestion.label }}</span>
+                      @if (suggestion.detail) {
+                        <span class="sf-suggest-detail">{{ suggestion.detail }}</span>
+                      }
+                    </span>
+                  </button>
+                }
+              </div>
             }
           </div>
-        }
+        </div>
       </div>
       <div class="sf-r">
         <button
@@ -147,13 +162,13 @@
         </button>
       </div>
     </div>
-    <div class="sf-tabs" data-tabs>
+    <div class="sf-tabs" (reorder)="reorderTabs($event)" appSafariTabDrag data-nodrag data-tabs>
       @if (tabs().length > 1) {
         @for (item of tabs(); track item; let i = $index) {
           <div
             class="sf-tab"
             [attr.data-i]="i"
-            [attr.draggable]="true"
+            [attr.data-pinned]="item.pinned ? '' : null"
             [class.on]="i === current()"
             [style.flex]="item.pinned ? '0 0 auto' : null"
             [style.justify-content]="item.pinned ? 'center' : null"
@@ -161,10 +176,6 @@
             [style.width]="item.pinned ? '27px' : null"
             (click)="selectTab(i)"
             (contextmenu)="tabMenu($event, i)"
-            (dragend)="tabDragEnd()"
-            (dragover)="tabDragOver($event)"
-            (dragstart)="tabDragStart($event, i)"
-            (drop)="tabDrop($event, i)"
             (keydown.enter)="selectTab(i)"
             tabindex="-1"
           >
@@ -266,9 +277,9 @@
     </div>
   }
   <div class="sf-body">
-    <div class="sf-side" data-side>
+    <app-resizable-sidebar class="sf-side" [sidebarOpen]="sidebar()" data-side>
       @if (sidebar()) {
-        <div class="in">
+        <div class="in sidebar-scroll scroll" data-nodrag>
           <div class="grp">
             <div class="gh">{{ i18n.t('apps.safari.favourites') }}</div>
             @for (fav of favourites(); track fav.name) {
@@ -306,7 +317,7 @@
           </div>
         </div>
       }
-    </div>
+    </app-resizable-sidebar>
     <div
       class="sf-page scroll"
       #pageBox
@@ -336,13 +347,6 @@
                   }
                 </div>
               }
-              <div class="sf-priv">
-                <svg appIcon="g-shield"></svg>
-                <div>
-                  <b>{{ i18n.t('apps.safari.privacyReport') }}</b>
-                  {{ i18n.t('apps.safari.trackersPrevented', { count: trackers() }) }}
-                </div>
-              </div>
             </div>
           }
           @case ('local') {
@@ -358,22 +362,14 @@
             </div>
           }
           @case ('frame') {
-            <div class="sf-web">
-              <div class="sf-web-actions">
-                <span>{{ i18n.t('apps.safari.frame.notLoading') }}</span>
-                <a class="btn" [href]="page.url" rel="noopener noreferrer" tabindex="0" target="_blank">
-                  {{ i18n.t('apps.safari.frame.openInBrowser') }}
-                </a>
-              </div>
-              <iframe
-                class="sf-frame"
-                [src]="page.src"
-                [title]="hostOf(page.url)"
-                credentialless
-                referrerpolicy="no-referrer"
-                sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-              ></iframe>
-            </div>
+            <iframe
+              class="sf-frame"
+              [src]="page.src"
+              [title]="hostOf(page.url)"
+              credentialless
+              referrerpolicy="no-referrer"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+            ></iframe>
           }
           @case ('same-origin') {
             <div class="sf-blocked" data-same-origin>
@@ -485,6 +481,16 @@
     </div>
   </div>
 </div>
+
+<ng-template #suggestIcon let-url>
+  <span class="sf-suggest-icon" aria-hidden="true">
+    @if (localFaviconOf(hostOf(url)); as icon) {
+      <img [src]="icon" alt="" />
+    } @else {
+      <svg appIcon="g-globe"></svg>
+    }
+  </span>
+</ng-template>
 
 <ng-template #favicon let-size="size" let-url>
   @if (favColor(url); as color) {

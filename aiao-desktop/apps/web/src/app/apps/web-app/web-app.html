@@ -79,9 +79,10 @@
 </div>
 
 @if (lease?.confirming()) {
-  <div class="webapp-close-scrim">
+  <div class="webapp-close-scrim mac-dialog-backdrop">
     <div
-      class="webapp-close-confirm"
+      class="mac-dialog mac-alert"
+      [attr.aria-describedby]="win.id + '-close-message ' + win.id + '-close-notice'"
       [attr.aria-label]="i18n.t('apps.webApp.closeAria', { name: app.name })"
       (keydown.escape)="keepEditing($event)"
       appFocusTrap
@@ -89,14 +90,20 @@
       data-catalog-close-confirm
       role="dialog"
     >
-      <h2>{{ i18n.t('apps.webApp.closePrompt', { name: app.name }) }}</h2>
-      <p>{{ i18n.t('apps.webApp.closeBody') }}</p>
-      <p>{{ i18n.t('apps.webApp.closeNotice') }}</p>
-      <div class="webapp-close-actions">
-        <button (click)="keepEditing($event)" data-autofocus tabindex="0" type="button">
+      <svg class="mac-alert-icon" [appIcon]="app.icon"></svg>
+      <h2 class="mac-dialog-title">{{ i18n.t('apps.webApp.closePrompt', { name: app.name }) }}</h2>
+      <p class="mac-dialog-message" [id]="win.id + '-close-message'">{{ i18n.t('apps.webApp.closeBody') }}</p>
+      <p class="mac-dialog-message" [id]="win.id + '-close-notice'">{{ i18n.t('apps.webApp.closeNotice') }}</p>
+      <div class="mac-dialog-actions">
+        <button class="mac-dialog-button" (click)="keepEditing($event)" data-autofocus tabindex="0" type="button">
           {{ i18n.t('apps.webApp.keepEditing') }}
         </button>
-        <button (click)="lease.answer(true)" tabindex="0" type="button">
+        <button
+          class="mac-dialog-button mac-dialog-button--destructive"
+          (click)="lease.answer(true)"
+          tabindex="0"
+          type="button"
+        >
           {{ i18n.t('shell.menu.closeWindow') }}
         </button>
       </div>

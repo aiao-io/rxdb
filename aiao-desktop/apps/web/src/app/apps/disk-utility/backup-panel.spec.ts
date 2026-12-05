@@ -28,7 +28,7 @@ const manifest: DesktopBackupManifest = {
   entries: []
 };
 
-async function chooseArchive(failure: { readonly inspect?: Error; readonly restore?: Error }, locale = 'en') {
+function renderPanel(failure: { readonly inspect?: Error; readonly restore?: Error }, locale = 'en') {
   const inspect = vi.fn<DesktopBackup['inspect']>().mockResolvedValue({ manifest, database: new Blob(), files: [] });
   if (failure.inspect) inspect.mockRejectedValue(failure.inspect);
   const restore = vi.fn<DesktopBackup['restore']>().mockRejectedValue(failure.restore);
@@ -53,14 +53,20 @@ async function chooseArchive(failure: { readonly inspect?: Error; readonly resto
   const root = fixture.nativeElement as HTMLElement;
   const input = root.querySelector<HTMLInputElement>('input[type=file]');
   expect(input).not.toBeNull();
+  const confirm = () => root.querySelector<HTMLButtonElement>('[data-restore-confirm] button.pri');
+  return { fixture, root, restore, confirm, input: input! };
+}
+
+async function chooseArchive(failure: Parameters<typeof renderPanel>[0], locale = 'en') {
+  const panel = renderPanel(failure, locale);
+  const { fixture, input } = panel;
   const transfer = new DataTransfer();
   transfer.items.add(new File(['workspace'], 'workspace.aiao-backup'));
-  input!.files = transfer.files;
-  input!.dispatchEvent(new Event('change', { bubbles: true }));
+  input.files = transfer.files;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
   await fixture.whenStable();
   fixture.detectChanges();
-  const confirm = () => root.querySelector<HTMLButtonElement>('[data-restore-confirm] button.pri');
-  return { fixture, root, restore, confirm, input };
+  return panel;
 }
 
 async function attemptRestore(error: Error, locale = 'en') {
@@ -71,6 +77,21 @@ async function attemptRestore(error: Error, locale = 'en') {
   fixture.detectChanges();
   return { root, restore, confirm };
 }
+
+it.each([
+  ['en', 'Import Backup'],
+  ['zh', '导入备份']
+])('通过本地化的导入按钮打开文件选择器 %s', (locale, label) => {
+  const { root, input } = renderPanel({}, locale);
+  const button = [...root.querySelectorAll<HTMLButtonElement>('button.btn')].find(
+    button => button.textContent?.trim() === label
+  );
+  const openPicker = vi.spyOn(input, 'click');
+  expect(button?.getAttribute('tabindex')).toBe('0');
+  expect(input.hidden).toBe(true);
+  button?.click();
+  expect(openPicker).toHaveBeenCalledOnce();
+});
 
 it.each([
   new RxDBBackupError('storage_full', 'SQLite rejected "COMMIT;"'),
@@ -117,5 +138,5 @@ it.each([
   expect(root.querySelector('[role=alert]')?.textContent).toBe(message);
   expect(confirm()).toBeNull();
   expect(restore).not.toHaveBeenCalled();
-  expect(input?.disabled).toBe(false);
+  expect(input.disabled).toBe(false);
 });

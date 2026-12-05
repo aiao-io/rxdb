@@ -33,7 +33,7 @@ const SCROLLBAR_POLICIES: Readonly<Record<ScrollbarPolicy, string>> = {
 const SWATCHES = [
   {
     mode: 'light',
-    label: 'Light',
+    labelKey: 'settings.appearance.light',
     background: 'linear-gradient(160deg,#a8d8ea,#3a91b8)',
     bar: 'rgba(255,255,255,.62)',
     window: '#fff',
@@ -41,7 +41,7 @@ const SWATCHES = [
   },
   {
     mode: 'dark',
-    label: 'Dark',
+    labelKey: 'settings.appearance.dark',
     background: 'linear-gradient(160deg,#243b55,#0d1b2a)',
     bar: 'rgba(30,30,32,.7)',
     window: '#2c2c2e',
@@ -75,7 +75,7 @@ const SWATCHES = [
               ></div>
               <div class="dk" [style.background]="swatch.dock"></div>
             </div>
-            <span>{{ swatch.label }}</span>
+            <span>{{ i18n.t(swatch.labelKey) }}</span>
           </div>
         }
         <div
@@ -93,13 +93,13 @@ const SWATCHES = [
             ></div>
             <div class="wn" style="background: linear-gradient(110deg, #fff 0 50%, #2c2c2e 50%)"></div>
           </div>
-          <span>Auto</span>
+          <span>{{ i18n.t('settings.appearance.auto') }}</span>
         </div>
       </div>
     </div>
     <div class="st-group">
       <div class="st-item">
-        <div class="lb">Accent colour</div>
+        <div class="lb">{{ i18n.t('settings.appearance.accentColour') }}</div>
         <div class="rt">
           <div class="accs">
             @for (dot of accentDots(); track dot.key) {
@@ -118,7 +118,7 @@ const SWATCHES = [
         </div>
       </div>
       <div class="st-item">
-        <div class="lb">Highlight colour</div>
+        <div class="lb">{{ i18n.t('settings.appearance.highlightColour') }}</div>
         <div class="rt">
           <div class="accs">
             @for (dot of highlightDots(); track dot.key) {
@@ -137,7 +137,7 @@ const SWATCHES = [
         </div>
       </div>
       <div class="st-item">
-        <div class="lb">Sidebar icon size</div>
+        <div class="lb">{{ i18n.t('settings.appearance.sidebarIcons') }}</div>
         <div class="rt">
           <button class="btn" #sizes (click)="pickSidebarIcons(sizes)" data-pick="sidebarIcons">
             {{ sidebarIconLabel() }} <svg appIcon="g-chev-d"></svg>
@@ -145,7 +145,7 @@ const SWATCHES = [
         </div>
       </div>
       <div class="st-item">
-        <div class="lb">Show scroll bars</div>
+        <div class="lb">{{ i18n.t('settings.appearance.scrollbars') }}</div>
         <div class="rt">
           <button class="btn" #bars (click)="pickScrollbars(bars)" data-pick="scrollbars">
             {{ scrollbarLabel() }} <svg appIcon="g-chev-d"></svg>
@@ -156,8 +156,8 @@ const SWATCHES = [
     <div class="hint" style="margin: -8px 0 0 4px">
       {{
         system.appearance() === 'auto' ?
-          'Auto switches between light and dark as the day goes by.'
-        : 'Accent colour applies to buttons, controls and selections.'
+          i18n.t('settings.appearance.autoHint')
+        : i18n.t('settings.appearance.accentHint')
       }}
     </div>
   `
@@ -215,14 +215,14 @@ export class AppearancePane {
   /** 这两个按钮都是真的菜单，选了就写回系统状态（根元素的属性由主题服务同步）。 */
   private pick<T extends string>(
     anchor: Element,
-    labels: Readonly<Record<T, string>>,
+    labelKeys: Readonly<Record<T, string>>,
     current: WritableSignal<T>
   ): void {
     this.popover.menuUnder(
       anchor,
-      (Object.keys(labels) as T[]).map(id => ({
+      (Object.keys(labelKeys) as T[]).map(id => ({
         id,
-        label: labels[id],
+        label: this.i18n.t(labelKeys[id]),
         checked: current() === id,
         run: () => {
           current.set(id);

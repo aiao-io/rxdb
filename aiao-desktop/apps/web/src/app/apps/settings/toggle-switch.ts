@@ -1,19 +1,17 @@
-import { Directive, model } from '@angular/core';
+import { Directive, ElementRef, inject } from '@angular/core';
+import { Switch } from '@ui-sdk/angular/switch';
 
-/**
- * 设置面板里的开关（`.sw`）。绑系统状态时用 `[(appSwitch)]="signal"`；
- * 只改外观的开关只给初始值，状态留在这个元素上，面板重建后回到初始值。
- */
 @Directive({
-  selector: '[appSwitch]',
-  host: {
-    class: 'sw',
-    tabindex: '-1',
-    '[class.on]': 'appSwitch()',
-    '(click)': 'appSwitch.set(!appSwitch())',
-    '(keydown.enter)': 'appSwitch.set(!appSwitch())'
-  }
+  selector: 'button[appSwitch]',
+  hostDirectives: [{ directive: Switch, inputs: ['checked: appSwitch'], outputs: ['checkedChange: appSwitchChange'] }],
+  host: { class: 'sw', tabindex: '0', '[class.on]': 'state().checked', '(keydown.enter)': 'enter($event)' }
 })
 export class ToggleSwitch {
-  readonly appSwitch = model(false);
+  private readonly button = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
+  protected readonly state = inject(Switch).state;
+
+  protected enter(event: Event): void {
+    event.preventDefault();
+    this.button.click();
+  }
 }

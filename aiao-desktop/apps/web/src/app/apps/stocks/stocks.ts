@@ -9,6 +9,7 @@ import { PopoverService } from '../../services/popover';
 import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
 import { Icon } from '../../shared/icon';
+import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { Sparkline } from '../../shared/status-glyphs';
 import { TrafficLights } from '../../shared/traffic-lights';
 import {
@@ -42,7 +43,7 @@ type Range = (typeof RANGES)[number][0];
 /** 股票：左侧自选列表，右侧行情详情；切换时间范围会重画走势。自选列表来自本地库，所有窗口共用。 */
 @Component({
   selector: 'app-stocks',
-  imports: [Icon, Sparkline, TrafficLights],
+  imports: [Icon, Sparkline, ResizableSidebar, TrafficLights],
   host: { style: 'display: contents' },
   templateUrl: './stocks.html'
 })

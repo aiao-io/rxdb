@@ -41,15 +41,17 @@ const archiveErrorMessages = {
         <button class="btn" [disabled]="busy()" (click)="exportBackup()" tabindex="0" type="button">
           {{ i18n.t('apps.diskutil.exportBackup') }}
         </button>
-        <label style="display: flex; align-items: center; gap: 8px; font-size: 12px"
-          >{{ i18n.t('apps.diskutil.chooseBackup') }}
-          <input
-            [disabled]="busy()"
-            (change)="choose($event)"
-            accept=".aiao-backup,application/vnd.aiao.desktop-backup"
-            type="file"
-          />
-        </label>
+        <button class="btn" [disabled]="busy()" (click)="backupInput.click()" tabindex="0" type="button">
+          {{ i18n.t('apps.diskutil.importBackup') }}
+        </button>
+        <input
+          #backupInput
+          [disabled]="busy()"
+          (change)="choose(backupInput)"
+          accept=".aiao-backup,application/vnd.aiao.desktop-backup"
+          hidden
+          type="file"
+        />
       </div>
       @if (manifest(); as info) {
         <div data-restore-confirm style="margin-top: 12px; padding: 12px; background: var(--win-2); border-radius: 6px">
@@ -114,8 +116,7 @@ export class BackupPanel {
     });
   }
 
-  protected async choose(event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
+  protected async choose(input: HTMLInputElement): Promise<void> {
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;

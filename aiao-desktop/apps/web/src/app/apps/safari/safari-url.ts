@@ -27,8 +27,19 @@ const decode = (text: string): string => {
 /** 取主机名，不含协议和路径。 */
 export const hostOf = (url: string): string => stripScheme(url).split('/')[0];
 
-/** DuckDuckGo 对没有图标的主机也回 200，缺图标表现为解码失败，样式可以绕开它。 */
-export const faviconOf = (host: string): string => `https://icons.duckduckgo.com/ip3/${encodeURIComponent(host)}.ico`;
+const LOCAL_FAVICONS = new Map([
+  ['doubao.com', 'icons/safari/doubao.webp'],
+  ['baidu.com', 'icons/safari/baidu.webp'],
+  ['wenxin.baidu.com', 'icons/safari/wenxin.webp']
+]);
+
+/** 地址栏只读取随桌面发布的站点图标。 */
+export const localFaviconOf = (host: string): string | undefined =>
+  LOCAL_FAVICONS.get(host.toLowerCase().replace(/^www\./, ''));
+
+/** 内置收藏使用本地图标，其他站点通过 DuckDuckGo 取得图标。 */
+export const faviconOf = (host: string): string =>
+  localFaviconOf(host) ?? `https://icons.duckduckgo.com/ip3/${encodeURIComponent(host)}.ico`;
 
 /** 补全协议，用于抓取与内嵌。 */
 export const resolveUrl = (url: string): string => (/^https?:\/\//.test(url) ? url : `https://${url}`);

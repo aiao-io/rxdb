@@ -1,3 +1,6 @@
+import '@angular/compiler';
+
+import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { expect, it, vi } from 'vitest';
 
@@ -5,7 +8,6 @@ import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
 import { FilePanels } from '../../services/file-panels';
 import { FileSystem } from '../../services/file-system';
-import { PopoverService } from '../../services/popover';
 import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
 import { configureServices } from '../../testing/angular';
@@ -35,7 +37,7 @@ it('关闭协商保存新文档时，在下一次渲染之前就能取到恢复�
   configureServices([
     { provide: DesktopWindow, useValue: win },
     { provide: DesktopMenus, useValue: { standard: () => [] } },
-    { provide: PopoverService, useValue: {} },
+    { provide: DOCUMENT, useValue: new EventTarget() },
     { provide: WindowManager, useValue: {} },
     { provide: Toast, useValue: { show: vi.fn() } },
     {

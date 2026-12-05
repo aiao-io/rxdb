@@ -17,7 +17,7 @@ export class PhotoAlbum extends EntityBase {
 }
 
 /**
- * 图库里的一张照片。库里只存元数据与外网图片的地址（`thumb`），图片本身不进库；
+ * 图库里的一张照片。`thumb` 保存外网地址或本机文件引用，原件由文件存储管理。
  * 收藏与删除是用户改的状态，导入的照片是用户加的。
  */
 @Entity({
@@ -45,7 +45,7 @@ export class PhotoAsset extends EntityBase {
   declare album: string;
   /** `YYYY-MM-DD`；按日历日存串而不是时间戳，避免时区把日期推到前一天。 */
   declare date: string;
-  /** 维基共享资源上的缩略图地址，任意宽度都能由它换算。 */
+  /** 维基共享资源的缩略图地址，或 `local:` 开头的存储文件引用。 */
   declare thumb: string;
   declare favourite: boolean;
   /** 图库顺序，小的在前；导入的照片取当前最小值减一，排在最前面。 */

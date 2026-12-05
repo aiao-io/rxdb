@@ -120,7 +120,7 @@
 .gh-app button:focus-visible,
 .gh-app input:focus-visible,
 .gh-app select:focus-visible,
-.gh-app textarea:focus-visible {
+.gh-app textarea:not([data-github-editor]):focus-visible {
   outline: 2px solid var(--gd-accent);
   outline-offset: 1px;
 }
@@ -738,22 +738,14 @@
 }
 
 .gh-modal-layer {
-  position: absolute;
-  z-index: 80;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 12px;
-  background: rgba(0, 0, 0, 0.4);
+  --mac-dialog-layer: 80;
 }
 
 :is(.gh-local-repository-dialog, .gh-settings-dialog) {
-  max-height: 100%;
   overflow: auto;
-  border: 1px solid var(--gd-border);
-  border-radius: 8px;
+  border-color: var(--gd-border);
   background: var(--gd-panel);
-  box-shadow: var(--gd-shadow);
+  color: var(--gd-fg);
 }
 
 .gh-local-repository-dialog {
@@ -802,10 +794,7 @@
 }
 
 .gh-settings-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
+  margin-block-start: 0;
   padding: 12px 16px;
   border-top: 1px solid var(--gd-border);
 }
@@ -814,8 +803,7 @@
   min-width: 80px;
 }
 
-.gh-app[data-github-theme='dark'] .gh-settings-section,
-.gh-app[data-github-theme='dark'] .gh-settings-dialog .gd-btn-primary:not(:disabled) {
+.gh-app[data-github-theme='dark'] .gh-settings-section {
   --gd-accent: #1f6feb;
   --gd-accent-hover: #1158c7;
 }
@@ -2671,19 +2659,4 @@
   margin: 0 0 6px;
   color: var(--gd-muted);
   font-size: 12px;
-}
-
-.gh-remove-repository-dialog {
-  width: min(440px, 100%);
-  font-size: 13px;
-}
-
-.gh-remove-repository-dialog .gh-repository-dialog-header {
-  min-height: 50px;
-  padding-inline: 16px;
-}
-
-.gh-remove-repository-body {
-  margin: 0;
-  padding: 12px 16px;
 }

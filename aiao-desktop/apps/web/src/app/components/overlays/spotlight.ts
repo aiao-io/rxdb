@@ -1,4 +1,12 @@
 import { useI18n } from '@aiao/rxdb-i18n-angular';
+import {
+  Command,
+  CommandGroup,
+  CommandGroupLabel,
+  CommandInput,
+  CommandItem,
+  CommandList
+} from '@ui-sdk/angular/command';
 
 import {
   Component,
@@ -6,7 +14,6 @@ import {
   Injector,
   Signal,
   afterNextRender,
-  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -38,7 +45,6 @@ import {
 import { ThemeService } from '../../services/theme';
 import { WindowManager } from '../../services/window-manager';
 import { diskKindLabel } from '../../shared/disk-kind-label';
-import { clamp } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 
 interface SpotlightHit {
@@ -63,7 +69,7 @@ interface SpotlightGroup {
  */
 @Component({
   selector: 'app-spotlight',
-  imports: [Icon],
+  imports: [Command, CommandGroup, CommandGroupLabel, CommandInput, CommandItem, CommandList, Icon],
   host: {
     id: 'spot',
     class: 'nosel',
@@ -74,53 +80,39 @@ interface SpotlightGroup {
   },
   template: `
     <div class="scrim" (pointerdown)="overlays.closeSpotlight()" aria-hidden="true"></div>
-    <div class="box">
+    <div class="box" [filter]="false" [loop]="false" (queryChange)="search($event)" uiCommand>
       <div class="qrow">
         <svg appIcon="g-spot"></svg>
         <input
           #query
-          [attr.aria-activedescendant]="activeId()"
-          [attr.aria-expanded]="hasResults()"
           [attr.aria-label]="i18n.t('shell.overlay.spotlightSearch')"
           [placeholder]="i18n.t('shell.overlay.spotlightSearch')"
-          (input)="search(query.value)"
-          (keydown)="key($event)"
-          aria-autocomplete="list"
-          aria-controls="spot-results"
+          (keydown.enter)="closeEmpty($event)"
+          (keydown.escape)="overlays.closeSpotlight()"
           autocomplete="off"
           data-sq
-          role="combobox"
           spellcheck="false"
+          uiCommandInput
         />
       </div>
-      <div
-        class="res scroll"
-        id="spot-results"
-        #results
-        [attr.aria-label]="i18n.t('shell.overlay.results')"
-        data-sres
-        role="listbox"
-      >
+      <div class="res scroll" [attr.aria-label]="i18n.t('shell.overlay.results')" data-sres uiCommandList>
         @for (group of groups(); track group.title) {
-          <div [attr.aria-label]="group.title" role="group">
-            <div class="cat" aria-hidden="true">{{ group.title }}</div>
+          <div uiCommandGroup>
+            <div class="cat" uiCommandGroupLabel>{{ group.title }}</div>
             @for (row of group.hits; track row.index) {
               <div
                 class="r"
+                #item="uiCommandItem"
                 [attr.aria-label]="
                   row.hit.subtitle ?
                     row.hit.name + ', ' + row.hit.kind + ', ' + row.hit.subtitle
                   : row.hit.name + ', ' + row.hit.kind
                 "
-                [attr.aria-selected]="row.index === selected()"
                 [attr.data-i]="row.index"
-                [attr.id]="'spot-opt-' + row.index"
-                [class.on]="row.index === selected()"
-                (click)="fire(row.index)"
-                (keydown.enter)="fire(row.index)"
-                (mousemove)="selected.set(row.index)"
-                role="option"
-                tabindex="-1"
+                [class.on]="item.state().highlighted"
+                [value]="row.index.toString()"
+                (select)="fire(row.hit)"
+                uiCommandItem
               >
                 <span class="art"><svg [appIcon]="row.hit.icon"></svg></span><span class="nm">{{ row.hit.name }}</span>
                 @if (row.hit.subtitle) {
@@ -169,7 +161,6 @@ export class Spotlight {
 
   private readonly injector = inject(Injector);
   private readonly queryInput = viewChild.required<ElementRef<HTMLInputElement>>('query');
-  private readonly resultsBox = viewChild.required<ElementRef<HTMLElement>>('results');
   private hits: SpotlightHit[] = [];
   private readonly actions = computed<readonly SpotlightHit[]>(() => [
     {
@@ -218,45 +209,27 @@ export class Spotlight {
   /** 当前查询（已 trim）。 */
   protected readonly term = signal('');
   protected readonly groups = signal<readonly SpotlightGroup[]>([]);
-  protected readonly selected = signal(0);
-  protected readonly hasResults = computed(() => this.groups().length > 0);
-  /** `aria-activedescendant`：方向键选中的结果行；没有结果时没有。 */
-  protected readonly activeId = computed(() => (this.hasResults() ? `spot-opt-${this.selected()}` : null));
-
   constructor() {
     afterNextRender(() =>
       setTimeout(() => {
         if (this.overlays.spotlight() === 'open') this.queryInput().nativeElement.focus();
       }, 30)
     );
-    afterRenderEffect(() => {
-      this.selected();
-      this.resultsBox().nativeElement.querySelector('.r.on')?.scrollIntoView({ block: 'nearest' });
-    });
   }
 
   protected search(value: string): void {
     this.term.set(value.trim());
-    this.selected.set(0);
     this.refresh();
   }
 
-  protected key(event: KeyboardEvent): void {
-    if (event.key === 'ArrowDown') this.move(event, 1);
-    else if (event.key === 'ArrowUp') this.move(event, -1);
-    else if (event.key === 'Enter') {
-      event.preventDefault();
-      this.fire(this.selected());
-    } else if (event.key === 'Escape') {
-      event.preventDefault();
+  protected closeEmpty(event: Event): void {
+    if (event instanceof KeyboardEvent && !event.isComposing && this.groups().length === 0)
       this.overlays.closeSpotlight();
-    }
   }
 
-  protected fire(index: number): void {
-    const hit = this.hits[index];
+  protected fire(hit: SpotlightHit): void {
     this.overlays.closeSpotlight();
-    if (hit) setTimeout(hit.run, 60);
+    setTimeout(hit.run, 60);
   }
 
   private notes(): readonly Note[] {
@@ -283,12 +256,6 @@ export class Spotlight {
   private refresh(): void {
     this.hits = [];
     this.groups.set(this.term() ? this.collect(this.term()) : []);
-    this.selected.update(index => clamp(index, 0, Math.max(this.hits.length - 1, 0)));
-  }
-
-  private move(event: KeyboardEvent, delta: number): void {
-    event.preventDefault();
-    if (this.hits.length) this.selected.set(clamp(this.selected() + delta, 0, this.hits.length - 1));
   }
 
   private collect(q: string): SpotlightGroup[] {

@@ -3,8 +3,8 @@ import { kindOf, titleFor } from './safari-url';
 /** 地址栏建议里的一行。 */
 export interface AddressSuggestion {
   readonly url: string;
-  /** 建议行显示的标题（与标签标题一致）。 */
   readonly label: string;
+  readonly detail: string;
 }
 
 /** 收藏夹给建议提供的候选来源。 */
@@ -26,12 +26,15 @@ export function suggestAddresses(
   t?: (key: string) => string
 ): readonly AddressSuggestion[] {
   const q = query.trim().toLowerCase();
+  const names = new Map(favourites.map(({ url, name }) => [url, name]));
   const seen = new Set<string>();
   const out: AddressSuggestion[] = [];
   const push = (url: string): void => {
     if (!url || kindOf(url) === 'start' || seen.has(url) || out.length >= limit) return;
     seen.add(url);
-    out.push({ url, label: titleFor(url, t) });
+    const label = names.get(url) ?? titleFor(url, t);
+    const text = url.replace(/^https?:\/\/|\/$/g, '');
+    out.push({ url, label, detail: text === label ? '' : text });
   };
   if (!q) {
     for (const url of history) push(url);

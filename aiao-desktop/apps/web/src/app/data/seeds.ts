@@ -29,7 +29,7 @@ export interface DataSeed {
   /** 只能经 `executor.getRepository(…)` 写入；实体用 `rxdb.entityManager.instantiate` 创建。 */
   run(executor: TransactionExecutor, rxdb: RxDB): Promise<void>;
   /** 把已有种子从旧版本迁到当前版本；迁移与标记更新在同一个事务里提交。 */
-  migrate?(executor: TransactionExecutor, fromVersion: number): Promise<void>;
+  migrate?(executor: TransactionExecutor, fromVersion: number, rxdb: RxDB): Promise<void>;
 }
 
 /**
@@ -111,7 +111,7 @@ export const DATA_DOMAINS: readonly DataDomain[] = [
   }
 ];
 
-/** 实体所属的数据域；没有数据域的实体（系统偏好、磁盘文件行、Freeform 笔迹）为 `undefined`。 */
+/** 实体所属的数据域；没有数据域的实体（系统偏好、磁盘文件行、Freeform 看板和旧笔迹）为 `undefined`。 */
 export function domainOf(entity: EntityType): DataDomain | undefined {
   return DATA_DOMAINS.find(domain => domain.entities.includes(entity));
 }

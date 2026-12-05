@@ -1,182 +1,116 @@
-<section [attr.aria-label]="i18n.t('apps.appstore.approvedApplications')" [inert]="flow.pending() !== null">
-  <header>
-    <div>
-      <h1>{{ i18n.t('apps.appstore.name') }}</h1>
-      <p>{{ i18n.t('apps.appstore.approvedApplicationsNote') }}</p>
-    </div>
-    <div class="sfield" data-nodrag style="width: 190px">
-      <span><svg appIcon="g-search"></svg></span>
+@let selected = section();
+@let current = detail();
+<div class="store-shell">
+  <aside class="store-sidebar">
+    <div class="store-drag" data-drag><app-traffic-lights /></div>
+    <label class="store-search">
+      <svg appIcon="g-search"></svg>
       <input
-        #search
-        [attr.aria-label]="i18n.t('apps.appstore.searchCatalog')"
+        #searchField
+        [attr.aria-label]="i18n.t('apps.appstore.searchApps')"
         [placeholder]="i18n.t('apps.appstore.search')"
         [value]="query()"
-        (input)="query.set(search.value)"
+        (input)="search(searchField.value)"
         data-asearch
+        type="search"
       />
+    </label>
+    <nav class="store-nav" #navigation [attr.aria-label]="i18n.t('apps.appstore.sections')">
+      @for (section of sections; track section.id) {
+        <button
+          [attr.aria-current]="!current && !searching() && selected === section.id ? 'page' : null"
+          [attr.data-store-section]="section.id"
+          (click)="select(section.id)"
+          tabindex="0"
+          type="button"
+        >
+          <svg [appIcon]="section.icon"></svg>
+          {{ i18n.t(`apps.appstore.section.${section.id}`) }}
+        </button>
+      }
+    </nav>
+  </aside>
+  <div class="store-main">
+    <div class="store-drag store-toolbar" data-drag>
+      @if (current) {
+        <button class="back" #backButton (click)="back()" data-nodrag tabindex="0" type="button">
+          <svg appIcon="g-chev-l"></svg>
+          {{ i18n.t('apps.appstore.back') }}
+        </button>
+      }
     </div>
-    <button [disabled]="flow.busy()" (click)="flow.refresh()" tabindex="0" type="button">
-      {{ i18n.t('apps.appstore.refreshCatalog') }}
-    </button>
-  </header>
-  <p class="scope">{{ i18n.t('apps.appstore.scopeNote') }}</p>
-  @if (applications.failure()) {
-    <div class="problem" role="alert">
-      <h2>{{ i18n.t('apps.appstore.attentionTitle') }}</h2>
-      <p>{{ applications.failure() }}</p>
-      <p>{{ i18n.t('apps.appstore.attentionMessage') }}</p>
-      <button [disabled]="flow.busy()" (click)="flow.requestReset()" tabindex="0" type="button">
-        {{ i18n.t('apps.appstore.resetOptionalApps') }}
-      </button>
-    </div>
-  }
-  @for (problem of applications.catalog().problems; track $index) {
-    <p class="problem" role="alert">{{ problem }}</p>
-  }
-  @if (!flow.items().length && !applications.failure()) {
-    <div class="empty">
-      <h2>{{ i18n.t('apps.appstore.noAppsTitle') }}</h2>
-      <p>{{ i18n.t('apps.appstore.noAppsMessage') }}</p>
-    </div>
-  }
-  @for (item of visibleItems(); track item.id) {
-    <article [attr.aria-label]="item.latest.name" [attr.data-catalog-app]="item.id">
-      <div class="app-details">
-        <h2>{{ item.latest.name }}</h2>
-        <p>{{ item.latest.summary }}</p>
-        <p class="origin">{{ item.origin }}</p>
-      </div>
-      <p>
-        {{ i18n.t('apps.appstore.latestApprovedVersion', { version: item.latest.version }) }} ·
-        {{
-          item.installed ?
-            i18n.t('apps.appstore.installedVersion', { version: item.installed.version })
-          : i18n.t('apps.appstore.notInstalled')
-        }}
-      </p>
-      <div class="actions">
-        @if (!item.installed) {
-          <button
-            class="primary"
-            [disabled]="flow.busy()"
-            (click)="flow.request(item.id, item.latest.version)"
-            tabindex="0"
-            type="button"
-          >
-            {{ i18n.t('apps.appstore.install') }}
-          </button>
-        } @else {
-          <button class="primary" [disabled]="flow.busy()" (click)="flow.open(item.id)" tabindex="0" type="button">
-            {{ i18n.t('apps.appstore.open') }}
-          </button>
-          @if (item.canUpdate) {
-            <button
-              [disabled]="flow.busy()"
-              (click)="flow.request(item.id, item.latest.version)"
-              tabindex="0"
-              type="button"
-            >
-              {{ i18n.t('apps.appstore.updateTo', { version: item.latest.version }) }}
-            </button>
-          }
-          @if (item.rollback; as previous) {
-            <button
-              [disabled]="flow.busy()"
-              (click)="flow.request(item.id, previous.version)"
-              tabindex="0"
-              type="button"
-            >
-              {{ i18n.t('apps.appstore.rollBackTo', { version: previous.version }) }}
-            </button>
-          }
-          <button [disabled]="flow.busy()" (click)="flow.request(item.id, null)" tabindex="0" type="button">
-            {{ i18n.t('apps.appstore.uninstall') }}
-          </button>
-        }
-      </div>
-    </article>
-  }
-  @if (flow.busy()) {
-    <div
-      class="store-progress"
-      [attr.aria-label]="i18n.t('apps.appstore.installationProgress')"
-      aria-valuetext="{{ flow.status() }}"
-      role="progressbar"
-      style="margin: 8px 0"
-    >
-      <div class="store-progress-fill"></div>
-    </div>
-    <button class="btn" (click)="flow.cancel()" tabindex="0" type="button">{{ i18n.t('apps.appstore.cancel') }}</button>
-  }
-  <p aria-live="polite" role="status">{{ flow.status() }}</p>
-  @if (flow.error()) {
-    <p class="problem" role="alert">{{ flow.error() }}</p>
-  }
-</section>
-@if (flow.pending(); as request) {
-  <div class="scrim">
-    <div
-      class="confirmation"
-      [attr.aria-label]="
-        request.kind === 'reset' ?
-          i18n.t('apps.appstore.resetOptionalAppsAction')
-        : i18n.t('apps.appstore.actionLabel', { action: i18n.t(request.action), name: request.name })
-      "
-      (keydown.escape)="cancel($event)"
-      appFocusTrap
-      aria-modal="true"
-      role="dialog"
-    >
-      @if (request.kind === 'reset') {
-        <h2>{{ i18n.t('apps.appstore.resetDialogTitle') }}</h2>
-        <p>{{ i18n.t('apps.appstore.resetDialogMessage') }}</p>
-        <p>{{ i18n.t('apps.appstore.resetDialogWarning') }}</p>
+    <div class="store-content" #content>
+      @if (current) {
+        <app-store-detail [listing]="current" (openApp)="open(current.id)" />
       } @else {
-        <h2>{{ i18n.t('apps.appstore.confirmTitle', { action: i18n.t(request.action), name: request.name }) }}</h2>
-        <p>
-          {{
-            request.previous ?
-              i18n.t('apps.appstore.currentlyInstalled', { version: request.previous })
-            : i18n.t('apps.appstore.notInstalled')
-          }}
-        </p>
-        @if (request.release; as release) {
-          <p>{{ i18n.t('apps.appstore.approvedVersion', { version: release.version }) }}</p>
-          <p class="origin">{{ release.url }}</p>
-          <h3>{{ i18n.t('apps.appstore.desktopAccess') }}</h3>
-          @if (release.capabilities.length) {
-            <ul>
-              @for (permission of release.capabilities; track permission) {
-                <li>{{ capability(permission) }}</li>
-              }
-            </ul>
-          } @else {
-            <p>{{ i18n.t('apps.appstore.noCapabilities') }}</p>
-          }
-          <h3>{{ i18n.t('apps.appstore.browserPermissions') }}</h3>
-          <p>
-            {{ release.allow.length ? release.allow.join(', ') : i18n.t('apps.appstore.noBrowserPermissions') }}
-          </p>
-        } @else {
-          <p>{{ i18n.t('apps.appstore.uninstallMessage') }}</p>
+        <h1>{{ title() }}</h1>
+        @if (!searching() && selected === 'discover') {
+          <div class="features">
+            <button class="feature" (click)="selectFromContent('create', navigation)" tabindex="0" type="button">
+              <span class="feature-label">{{ i18n.t('apps.appstore.editorsPick') }}</span>
+              <strong>{{ i18n.t('apps.appstore.createTitle') }}</strong>
+              <span class="feature-description">{{ i18n.t('apps.appstore.createDescription') }}</span>
+              <span class="feature-art feature-create" aria-hidden="true">
+                <img class="art-notes" alt="" height="88" ngSrc="icons/desktop/app-notes.webp" width="88" />
+                <img class="art-freeform" alt="" height="126" ngSrc="icons/desktop/app-freeform.webp" width="126" />
+                <img class="art-photos" alt="" height="87" ngSrc="icons/desktop/app-photos.webp" width="87" />
+              </span>
+            </button>
+            <button class="feature" (click)="selectFromContent('play', navigation)" tabindex="0" type="button">
+              <span class="feature-label">{{ i18n.t('apps.appstore.featuredGame') }}</span>
+              <strong>{{ i18n.t('apps.appstore.playTitle') }}</strong>
+              <span class="feature-description">{{ i18n.t('apps.appstore.playDescription') }}</span>
+              <span class="feature-art feature-play" aria-hidden="true">
+                <img alt="" fill ngSrc="wallpapers/night-thumb.webp" sizes="(max-width: 720px) 65vw, 30vw" />
+                <img class="art-game" alt="" height="108" ngSrc="icons/desktop/app-saltline.webp" width="108" />
+              </span>
+            </button>
+          </div>
+          <h2 class="chart-heading">{{ i18n.t('apps.appstore.featuredApps') }}</h2>
         }
-        <p>{{ i18n.t('apps.appstore.saveWorkWarning') }}</p>
+        @if (!searching() && selected === 'categories') {
+          <div class="category-grid">
+            @for (category of categories; track category.id) {
+              <button (click)="selectFromContent(category.id, navigation)" tabindex="0" type="button">
+                <svg [appIcon]="category.icon"></svg>
+                {{ i18n.t(`apps.appstore.section.${category.id}`) }}
+                <svg appIcon="g-chev-r"></svg>
+              </button>
+            }
+          </div>
+        } @else if (!searching() && selected === 'updates') {
+          <div class="empty-state">
+            <svg appIcon="g-download"></svg>
+            <h2>{{ i18n.t('apps.appstore.noUpdates') }}</h2>
+          </div>
+        } @else if (visible().length) {
+          <ul class="app-list" role="list">
+            @for (app of visible(); track app.id) {
+              <li class="app-row" [attr.data-store-app]="app.id">
+                <button
+                  class="app-card"
+                  [attr.aria-label]="app.name"
+                  (click)="showDetails(app.id)"
+                  tabindex="0"
+                  type="button"
+                >
+                  <img [ngSrc]="'icons/desktop/' + app.app.icon + '.webp'" alt="" height="48" width="48" />
+                  <span class="app-copy">
+                    <strong>{{ app.name }}</strong>
+                    <span>{{ app.summary }}</span>
+                  </span>
+                </button>
+                <span class="acquired">{{ i18n.t('apps.appstore.acquired') }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="empty-state">
+            <svg appIcon="g-search"></svg>
+            <h2>{{ i18n.t('apps.appstore.noResults') }}</h2>
+          </div>
+        }
       }
-      @if (flow.error()) {
-        <p class="problem" role="alert">{{ flow.error() }}</p>
-      }
-      <div class="actions">
-        <button [disabled]="flow.busy()" (click)="flow.cancel()" data-autofocus tabindex="0" type="button">
-          {{ i18n.t('apps.appstore.cancel') }}
-        </button>
-        <button class="primary" [disabled]="flow.busy()" (click)="flow.confirm()" tabindex="0" type="button">
-          {{
-            flow.busy() ? i18n.t('apps.appstore.working')
-            : request.kind === 'reset' ? i18n.t('apps.appstore.resetOptionalAppsAction')
-            : i18n.t(request.action)
-          }}
-        </button>
-      </div>
     </div>
   </div>
-}
+</div>

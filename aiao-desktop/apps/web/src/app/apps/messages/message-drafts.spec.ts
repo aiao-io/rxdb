@@ -32,7 +32,6 @@ describe('MessageDrafts', () => {
     expect(await drafts.save('A')).toBe(true);
     expect(drafts.get('A')).toBeUndefined();
     expect(drafts.get('B')?.text).toBe('second');
-    expect(drafts.dirty()).toBe(true);
     expect(write.mock.calls[0][0]).toMatchObject({ threadId: 'A', text: 'first 🌏' });
   });
 
@@ -53,7 +52,6 @@ describe('MessageDrafts', () => {
       [{ id, threadId: 'A', text: 'original' }],
       [{ id, threadId: 'A', text: 'original' }]
     ]);
-    expect(drafts.dirty()).toBe(false);
   });
 
   it('重复保存共享在途 Promise，输入与丢弃在完成前不能改动它', async () => {
@@ -85,10 +83,10 @@ describe('MessageDrafts', () => {
     const { drafts, write } = setup();
     drafts.edit('A', 'unsent');
     expect(await drafts.settle()).toBe(true);
-    expect(drafts.dirty()).toBe(true);
+    expect(drafts.get('A')?.text).toBe('unsent');
     expect(write).not.toHaveBeenCalled();
     expect(drafts.discard('A')).toBe(true);
-    expect(drafts.dirty()).toBe(false);
+    expect(drafts.get('A')).toBeUndefined();
   });
 
   it('一个会话保存失败不会阻断其他会话写入，关闭等待返回失败', async () => {
@@ -110,13 +108,19 @@ describe('MessageDrafts', () => {
   it('空白文本不会创建消息，明确丢弃只作用于对应会话', async () => {
     const { drafts, write } = setup();
     drafts.edit('A', '  ');
-    expect(drafts.dirty()).toBe(false);
     expect(await drafts.save('A')).toBe(true);
     expect(await drafts.save('missing')).toBe(true);
     drafts.edit('B', 'kept');
     expect(drafts.discard('missing')).toBe(true);
     expect(drafts.get('B')?.text).toBe('kept');
     expect(write).not.toHaveBeenCalled();
+  });
+
+  it('清空输入可以移除已失效会话的草稿', () => {
+    const { drafts } = setup();
+    drafts.edit('missing', 'unsent');
+    drafts.edit('missing', '');
+    expect(drafts.get('missing')).toBeUndefined();
   });
 
   it('失败后可以修改内容但保留相同 ID，容量错误与冲突提供操作提示', async () => {

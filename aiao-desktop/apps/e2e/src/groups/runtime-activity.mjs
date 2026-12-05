@@ -6,6 +6,56 @@ import { traced } from '../harness/host-calls.mjs';
 
 const expect = playwrightExpect.configure({ timeout: 15_000 });
 
+async function expectTabsFit(monitor) {
+  const tabs = monitor.locator('[data-amon-tab]');
+  await expect(tabs).toHaveCount(6);
+  await expect
+    .poll(() =>
+      tabs.evaluateAll(buttons =>
+        buttons.every(button => {
+          const bounds = button.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(button);
+          const label = range.getBoundingClientRect();
+          return label.left >= bounds.left && label.right <= bounds.right;
+        })
+      )
+    )
+    .toBe(true);
+}
+
+async function verifyCompactLayout(session, monitor) {
+  const { page, helpers } = session;
+  await helpers.spotlight('dark mode');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  const edge = await monitor.locator('[data-rz="e"]').boundingBox();
+  const x = edge.x + edge.width / 2;
+  const y = edge.y + edge.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 350, y, { steps: 6 });
+  await page.mouse.up();
+  await expect(monitor).toHaveCSS('width', '560px');
+  await expectTabsFit(monitor);
+  const toolbar = monitor.locator('.monitor-toolbar');
+  expect(await toolbar.evaluate(element => element.scrollWidth)).toBeLessThanOrEqual(
+    await toolbar.evaluate(element => element.clientWidth)
+  );
+  const network = monitor.getByRole('button', { name: 'Network', exact: true });
+  await network.click();
+  await expect(network).toHaveAttribute('aria-pressed', 'true');
+  await expect(monitor.getByRole('table', { name: 'Network usage' })).toBeVisible();
+  const axe = await new AxeBuilder({ page }).include('.win[data-app="activity"]').analyze();
+  expect(axe.violations.map(item => item.id)).toEqual([]);
+  await monitor.screenshot({ path: '/tmp/aiao-runtime-activity-dark-ui.png' });
+
+  await helpers.spotlight('dark mode');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+}
+
 export async function checkActivityAccessibility(session) {
   const { page, helpers } = session;
   await helpers.closeAll();
@@ -67,6 +117,20 @@ export const runtimeActivity = {
     expect(listed).toEqual(actual);
     await expect(monitor.locator('[data-activity-scope]')).toContainText('usage are not available');
     expect(await monitor.locator('[data-cpuring], [data-graph]').count()).toBe(0);
+
+    await expectTabsFit(monitor);
+    const search = monitor.getByRole('searchbox', { name: 'Search processes' });
+    await search.fill('  calcuLATOR  ');
+    await expect(monitor.locator('[data-activity-id]')).toHaveCount(1);
+    await expect(row('calculator')).toBeVisible();
+    await search.fill('no-such-window');
+    await expect(monitor.getByText('No matching windows')).toBeVisible();
+    await expect(row('calculator')).toHaveCount(0);
+    await search.clear();
+    await monitor.getByRole('button', { name: 'Memory', exact: true }).click();
+    await expect(monitor.getByRole('table', { name: 'Memory usage' })).toBeVisible();
+    await expect(monitor.locator('[data-activity-metric-note]')).toContainText('Demo readings');
+    await monitor.getByRole('button', { name: 'Windows', exact: true }).click();
     result.realWindows = true;
 
     await row('calculator').getByRole('button', { name: 'Show Calculator' }).click();
@@ -134,7 +198,8 @@ export const runtimeActivity = {
     await expect(row('vscode')).toContainText('Ready');
     result.reopenHasCurrentState = true;
     await expect(monitor).not.toHaveClass(/opening/);
-    await page.screenshot({ path: '/tmp/aiao-runtime-activity-ui.png' });
+    await monitor.screenshot({ path: '/tmp/aiao-runtime-activity-ui.png' });
+    await verifyCompactLayout(session, monitor);
     Object.assign(result, await checkActivityAccessibility(session));
     return { runtimeActivity: result };
   }

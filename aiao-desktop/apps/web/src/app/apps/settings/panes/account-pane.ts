@@ -1,12 +1,9 @@
+import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, inject, signal } from '@angular/core';
 
 import { DesktopData } from '../../../data/desktop-data';
 import { Icon } from '../../../shared/icon';
 import { USER_PROFILE } from '../../../shared/user-profile';
-
-/** 退出确认要说明的清除范围（与数据问题阻断界面的抹除范围一致）。 */
-const SIGN_OUT_WARNING =
-  'Signing out erases all desktop data: files, settings, app records and previous restore copies are permanently removed. Games, terminal runtime images, remote apps and downloaded backups are kept. Close other desktop tabs first.';
 
 interface AccountRow {
   readonly label: string;
@@ -38,11 +35,11 @@ interface AccountRow {
           <div data-account-name style="font-size: 24px; font-weight: 600; letter-spacing: -0.02em">
             {{ name }}
           </div>
-          <div style="font-size: 13px; color: var(--txt-2)">Apple Account</div>
+          <div style="font-size: 13px; color: var(--txt-2)">{{ i18n.t('settings.section.account') }}</div>
         </div>
       </div>
 
-      <div class="st-label">Account</div>
+      <div class="st-label">{{ i18n.t('settings.account.heading') }}</div>
       <div class="st-group">
         @for (row of rows; track row.label) {
           <div class="st-item">
@@ -59,15 +56,15 @@ interface AccountRow {
               "
               ><svg [appIcon]="row.icon" style="width: 13px; height: 13px"></svg
             ></span>
-            <div class="lb" style="min-width: 0; flex: 1">{{ row.label }}</div>
-            <div class="rt" style="color: var(--txt-2)">{{ row.value }}</div>
+            <div class="lb" style="min-width: 0; flex: 1">{{ i18n.t(row.label) }}</div>
+            <div class="rt" style="color: var(--txt-2)">{{ i18n.t(row.value) }}</div>
           </div>
         }
       </div>
 
       @if (failure()) {
         <p data-account-failure role="alert" style="margin: 12px 4px 0; color: var(--red); font-size: 12.5px">
-          Couldn’t sign out: {{ failure() }}
+          {{ i18n.t('settings.account.signOutError', { reason: i18n.t(failure()) }) }}
         </p>
       }
       @if (confirming()) {
@@ -75,7 +72,7 @@ interface AccountRow {
           data-account-warning
           style="margin: 14px 4px 0; color: var(--red); font-size: 12.5px; font-weight: 500; line-height: 1.5"
         >
-          {{ SIGN_OUT_WARNING }}
+          {{ i18n.t('settings.account.signOutWarning') }}
         </p>
         <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; padding: 0 4px">
           <button
@@ -86,7 +83,7 @@ interface AccountRow {
             tabindex="0"
             type="button"
           >
-            Cancel
+            {{ i18n.t('settings.account.cancel') }}
           </button>
           <button
             class="btn"
@@ -97,13 +94,13 @@ interface AccountRow {
             tabindex="0"
             type="button"
           >
-            {{ signingOut() ? 'Signing Out…' : 'Sign Out' }}
+            {{ signingOut() ? i18n.t('settings.account.signingOut') : i18n.t('settings.account.signOut') }}
           </button>
         </div>
       } @else {
         <div style="margin-top: 14px; padding: 0 4px">
           <button class="btn" (click)="ask()" data-account-signout style="color: var(--red)" tabindex="0" type="button">
-            Sign Out…
+            {{ i18n.t('settings.account.signOutAction') }}
           </button>
         </div>
       }
@@ -112,13 +109,13 @@ interface AccountRow {
 })
 export class AccountPane {
   private readonly data = inject(DesktopData);
+  protected readonly i18n = useI18n();
   protected readonly name = USER_PROFILE.name;
   protected readonly avatar = USER_PROFILE.avatar;
-  protected readonly SIGN_OUT_WARNING = SIGN_OUT_WARNING;
   protected readonly rows: readonly AccountRow[] = [
-    { label: 'Sign-In & Security', value: 'Password', icon: 'g-lock', bg: '#8e8e93' },
-    { label: 'iCloud', value: 'On', icon: 'g-cloud', bg: '#0a84ff' },
-    { label: 'Devices', value: 'This Mac', icon: 'g-desktop', bg: '#8e8e93' }
+    { label: 'settings.account.security', value: 'settings.account.password', icon: 'g-lock', bg: '#8e8e93' },
+    { label: 'settings.account.iCloud', value: 'shell.controlCentre.on', icon: 'g-cloud', bg: '#0a84ff' },
+    { label: 'settings.account.devices', value: 'general.thisMac', icon: 'g-desktop', bg: '#8e8e93' }
   ];
   protected readonly confirming = signal(false);
   protected readonly signingOut = signal(false);

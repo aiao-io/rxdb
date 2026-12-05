@@ -31,11 +31,11 @@ import {
   gridMetrics,
   rangeSelectIds
 } from '../services/desktop-items';
-import { DesktopWidgetDef, DesktopWidgetId, DesktopWidgets, widgetInsertionIndex } from '../services/desktop-widgets';
+import { DESKTOP_WIDGET_DEFS, DesktopWidgetDef, DesktopWidgetId, DesktopWidgets, widgetInsertionIndex } from '../services/desktop-widgets';
 import { DockState } from '../services/dock-state';
 import { FileOpener } from '../services/file-opener';
 import { FileSystem, describeDiskError } from '../services/file-system';
-import { isMenuKey } from '../services/focus-order';
+import { isMenuKey, tabTarget } from '../services/focus-order';
 import { MenuEntry } from '../services/menu';
 import { PopoverService } from '../services/popover';
 import { Session } from '../services/session';
@@ -44,11 +44,13 @@ import { WindowManager } from '../services/window-manager';
 import { diskKindLabel } from '../shared/disk-kind-label';
 import { FileDrop } from '../shared/file-drop';
 import { FileThumbnail } from '../shared/file-thumbnail';
+import { tabbablesIn } from '../shared/focus-trap';
 import { clamp } from '../shared/format';
 import { Icon } from '../shared/icon';
 import { showInfoPanel } from './overlays/info-panel-launcher';
 import { showQuickLook } from './overlays/quick-look-launcher';
 import { WidgetGallery } from './widgets/widget-gallery';
+import { WIDGET_DRAG_TYPE } from './widgets/widget-preview';
 import { CalendarWidget, StocksWidget, WeatherWidget } from './widgets/widgets';
 
 /** 网格到屏幕右边缘与顶缘的留白；列宽行高由「Show View Options」换算（gridMetrics）。 */
@@ -462,8 +464,19 @@ export class DesktopSurface {
     this.marquee(event);
   }
 
+  protected widgetEditKey(event: KeyboardEvent): void {
+    if (!this.widgets.editing() || event.key !== 'Tab') return;
+    const focused = this.document.activeElement;
+    if (!(focused instanceof HTMLElement) || !focused.closest('.wg-gallery, .wgt-slot')) return;
+    const items = tabbablesIn(this.surface().nativeElement).filter(node => node.closest('.wg-gallery, .wgt-slot'));
+    const target = tabTarget(items, focused, event.shiftKey);
+    if (!target) return;
+    event.preventDefault();
+    target.focus();
+  }
+
   protected surfaceMenu(event: MouseEvent): void {
-    if ((event.target as Element).closest('.dicon, .wgt, .wgt-slot, input')) return;
+    if ((event.target as Element).closest('.dicon, .wgt, .wgt-slot, .wg-gallery, input')) return;
     this.menuPoint = { x: event.clientX, y: event.clientY };
     this.menuKeyboard = false;
     this.popover.contextMenu(event, [
@@ -507,6 +520,22 @@ export class DesktopSurface {
         run: () => this.openViewOptions()
       }
     ]);
+  }
+
+  protected overWidget(event: DragEvent): void {
+    const transfer = this.widgetTransfer(event);
+    if (!transfer) return;
+    event.preventDefault();
+    transfer.dropEffect = 'copy';
+  }
+
+  protected dropWidget(event: DragEvent): void {
+    const transfer = this.widgetTransfer(event);
+    if (!transfer) return;
+    event.preventDefault();
+    const id = transfer.getData(WIDGET_DRAG_TYPE);
+    const def = DESKTOP_WIDGET_DEFS.find(entry => entry.id === id);
+    if (def) this.widgets.add(def.id);
   }
 
   /** 右键小组件：移除与进入编辑模式的菜单（macOS 同款）。 */
@@ -626,6 +655,12 @@ export class DesktopSurface {
       event.preventDefault();
       if (!event.repeat) this.desktop.toggleStacks();
     }
+  }
+
+  private widgetTransfer(event: DragEvent): DataTransfer | null {
+    if (!this.widgets.editing() || (event.target as Element).closest('.wg-gallery')) return null;
+    const transfer = event.dataTransfer;
+    return transfer?.types.includes(WIDGET_DRAG_TYPE) ? transfer : null;
   }
 
   /** 按当前顺序用解析法重算各槽位的 top/bottom（高度与 gap 不变，不依赖 DOM 重排后的测量）。 */

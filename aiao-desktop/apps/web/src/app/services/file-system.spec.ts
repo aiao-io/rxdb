@@ -105,6 +105,36 @@ async function mounted(options?: Options) {
 const folderNames = (fs: FileSystem, path: DiskPath): string[] =>
   (fs.nodeAt(path)?.children ?? []).map(child => child.name);
 
+describe('首次建立媒体资料库', () => {
+  const directory = [...HOME, 'Movies', 'TV'];
+  const sample = { name: 'TV Sample.mp4', data: new Uint8Array([1, 2, 3]) };
+  const samplePath = [...directory, sample.name];
+
+  it('并发初始化只创建一次，已删除的样片不会被补回', async () => {
+    const { fs, changes } = await mounted();
+    await Promise.all([fs.initializeFolder(directory, sample), fs.initializeFolder(directory, sample)]);
+    await flush();
+    expect(folderNames(fs, directory)).toEqual([sample.name]);
+    expect(await fs.read(samplePath)).toEqual(sample.data);
+    expect(changes).toContainEqual([directory]);
+
+    await fs.moveToTrash(samplePath);
+    await fs.initializeFolder(directory, sample);
+    await flush();
+    expect(folderNames(fs, directory)).toEqual([]);
+  });
+
+  it('保留重名文件，允许清理冲突后重新初始化', async () => {
+    const { fs } = await mounted();
+    await fs.writeText(directory, 'existing');
+    await expect(fs.initializeFolder(directory, sample)).rejects.toMatchObject({ code: 'ENOTDIR' });
+    expect(await fs.readText(directory)).toBe('existing');
+    await fs.moveToTrash(directory);
+    await fs.initializeFolder(directory, sample);
+    expect(await fs.read(samplePath)).toEqual(sample.data);
+  });
+});
+
 const infoOf = (dir: string): DiskPath => ['Applications', dir, 'Contents', 'Info.plist'];
 
 /** 预装包的目录名，按清单。 */
@@ -454,6 +484,14 @@ describe('FileSystem 新建文件夹', () => {
     await flush();
     expect(fs.nodeAt([...DESKTOP, 'untitled folder 2'])?.kind).toBe('folder');
     expect(changes).toEqual([[[...DESKTOP, 'untitled folder']], [[...DESKTOP, 'untitled folder 2']]]);
+  });
+
+  it('保存面板按用户给出的名称新建文件夹，不会重用同名目录或重建已删除的父目录', async () => {
+    const { fs } = await mounted();
+    expect(await fs.newFolder(DESKTOP, 'Drafts')).toBe('Drafts');
+    await expect(fs.newFolder(DESKTOP, 'drafts')).rejects.toMatchObject({ code: 'EEXIST' });
+    await expect(fs.newFolder([...DESKTOP, 'Missing'], 'child')).rejects.toMatchObject({ code: 'ENOENT' });
+    expect(await fs.run(store => store.kindOf([...DESKTOP, 'Missing']))).toBeNull();
   });
 
   it('卷根与 System 里不允许新建，不通知也不改磁盘', async () => {

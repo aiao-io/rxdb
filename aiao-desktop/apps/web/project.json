@@ -18,7 +18,7 @@
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
-        "allowedCommonJsDependencies": ["ms"],
+        "allowedCommonJsDependencies": ["ms", "direction", "is-hotkey", "lodash", "roughjs"],
         "assets": [
           {
             "glob": "**/*",
@@ -59,6 +59,21 @@
           {
             "input": "node_modules/@xterm/xterm/css/xterm.css",
             "bundleName": "terminal",
+            "inject": false
+          },
+          {
+            "input": "node_modules/@plait/angular-board/styles/styles.scss",
+            "bundleName": "freeform-vendor",
+            "inject": false
+          },
+          {
+            "input": "node_modules/@plait/angular-text/styles/styles.scss",
+            "bundleName": "freeform-vendor",
+            "inject": false
+          },
+          {
+            "input": "aiao-desktop/apps/web/src/app/apps/freeform/freeform.scss",
+            "bundleName": "freeform-vendor",
             "inject": false
           }
         ],

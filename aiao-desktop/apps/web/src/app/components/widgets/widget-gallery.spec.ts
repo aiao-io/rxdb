@@ -2,81 +2,116 @@
 
 import '@angular/compiler';
 
+import { readFileSync } from 'node:fs';
+
 import { I18n } from '@aiao/rxdb-i18n';
 import { I18N } from '@aiao/rxdb-i18n-angular';
 import { DOCUMENT } from '@angular/common';
-import { signal } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { DESKTOP_MESSAGES_EN } from '../../i18n/messages-en';
-import { DesktopWidgets } from '../../services/desktop-widgets';
+import { DESKTOP_MESSAGES_ZH } from '../../i18n/messages-zh';
+import { DesktopWidgetDef, DesktopWidgets } from '../../services/desktop-widgets';
 import { configureServices } from '../../testing/angular';
 import { WidgetGallery } from './widget-gallery';
 
-function setup(ids: readonly string[] = ['calendar', 'weather']) {
-  const widgets = {
-    ids: signal(ids),
-    editing: signal(true),
-    add: vi.fn(),
-    stopEditing: vi.fn()
-  };
+@Component({
+  selector: 'app-widget-preview',
+  host: { '[attr.data-widget]': 'def.id' },
+  template: ''
+})
+class WidgetPreviewStub {
+  @Input({ required: true }) def!: DesktopWidgetDef;
+  @Input() caption = false;
+}
+
+function setup(locale = 'en') {
+  const widgets = { stopEditing: vi.fn() };
   const i18n = new I18n({
     defaultLocale: 'en',
-    deviceLocale: 'en',
+    deviceLocale: locale,
     namespace: 'desktop',
-    catalogs: [{ locale: 'en', namespace: 'desktop', messages: DESKTOP_MESSAGES_EN }]
+    catalogs: [
+      { locale: 'en', namespace: 'desktop', messages: DESKTOP_MESSAGES_EN },
+      { locale: 'zh', namespace: 'desktop', messages: DESKTOP_MESSAGES_ZH }
+    ]
   });
   configureServices([
     { provide: DOCUMENT, useValue: document },
     { provide: I18N, useValue: i18n },
     { provide: DesktopWidgets, useValue: widgets }
   ]);
+  const template = readFileSync('src/app/components/widgets/widget-gallery.html', 'utf8');
+  TestBed.overrideComponent(WidgetGallery, {
+    set: { imports: [WidgetPreviewStub], template, templateUrl: undefined, styleUrl: undefined }
+  });
   const fixture = TestBed.createComponent(WidgetGallery);
   fixture.detectChanges();
-  return { fixture, root: fixture.nativeElement as HTMLElement, widgets };
+  const root = fixture.nativeElement as HTMLElement;
+  const input = (value: string) => {
+    const search = root.querySelector<HTMLInputElement>('input[type="search"]')!;
+    search.value = value;
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+  };
+  return { fixture, root, widgets, input };
 }
 
-const cardsOf = (root: HTMLElement): Element[] => [...root.querySelectorAll('.wg-card')];
+const button = (root: HTMLElement, text: string): HTMLButtonElement =>
+  [...root.querySelectorAll('button')].find(node => node.textContent?.trim() === text)!;
+const previews = (root: ParentNode) =>
+  [...root.querySelectorAll('app-widget-preview')].map(node => node.getAttribute('data-widget'));
+const categories = (root: HTMLElement) => [...root.querySelectorAll('.wg-category')].map(node => node.textContent?.trim());
 
 describe('WidgetGallery 小组件库', () => {
-  it('渲染注册表里的全部小组件，名称用应用名文案，图标带 data-icon', () => {
+  it('打开时选中所有小组件，显示搜索框、应用分类及建议预览', () => {
     const { root } = setup();
-    const cards = cardsOf(root);
-    expect(cards).toHaveLength(3);
-    expect(cards.map(card => card.querySelector('.wg-name')?.textContent?.trim())).toEqual([
-      'Calendar',
-      'Weather',
-      'Stocks'
-    ]);
-    expect(cards.map(card => card.querySelector('svg')?.getAttribute('data-icon'))).toEqual([
-      'app-calendar',
-      'app-weather',
-      'app-stocks'
-    ]);
+    expect(root.querySelector('input')?.getAttribute('aria-label')).toBe('Search Widgets');
+    expect(categories(root)).toEqual(['All Widgets', 'Calendar', 'Stocks', 'Weather']);
+    expect(button(root, 'All Widgets').getAttribute('aria-pressed')).toBe('true');
+    expect(previews(root.querySelector('.wg-suggestions')!)).toEqual(['calendar', 'weather', 'stocks']);
   });
 
-  it('已添加的小组件显示 Added 且按钮禁用，未添加的可点 Add', () => {
-    const { root } = setup(['calendar', 'weather']);
-    const adds = cardsOf(root).map(card => card.querySelector<HTMLButtonElement>('.wg-add'));
-    expect(adds[0]?.disabled).toBe(true);
-    expect(adds[0]?.textContent?.trim()).toBe('Added');
-    expect(adds[1]?.disabled).toBe(true);
-    expect(adds[2]?.disabled).toBe(false);
-    expect(adds[2]?.textContent?.trim()).toBe('Add');
+  it('选择应用只显示该应用的预览，再选所有小组件返回图库', () => {
+    const { root, fixture } = setup();
+    button(root, 'Weather').click();
+    fixture.detectChanges();
+    expect(button(root, 'Weather').getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelector('.wg-suggestions')).toBeNull();
+    expect(previews(root)).toEqual(['weather']);
+    button(root, 'All Widgets').click();
+    fixture.detectChanges();
+    expect(root.querySelector('.wg-suggestions')).not.toBeNull();
   });
 
-  it('点 Add 调 add，点 Done 调 stopEditing', () => {
+  it('搜索忽略大小写及首尾空白，空结果可清除', () => {
+    const { root, fixture, input } = setup();
+    button(root, 'Calendar').click();
+    fixture.detectChanges();
+    input('  sToCk  ');
+    expect(categories(root)).toEqual(['All Widgets', 'Stocks']);
+    expect(previews(root)).toEqual(['stocks']);
+    input('missing');
+    expect(root.querySelector('[role="status"]')?.textContent?.trim()).toBe('No widgets found');
+    root.querySelector<HTMLButtonElement>('[aria-label="Clear Search"]')?.click();
+    fixture.detectChanges();
+    expect((root.querySelector('input') as HTMLInputElement).value).toBe('');
+    expect(categories(root)).toHaveLength(4);
+  });
+
+  it('搜索匹配当前语言的应用名和英文应用标识', () => {
+    const { root, input } = setup('zh');
+    input('天');
+    expect(previews(root)).toEqual(['weather']);
+    input('ＣＡＬＥＮＤＡＲ');
+    expect(previews(root)).toEqual(['calendar']);
+  });
+
+  it('点完成退出编辑模式', () => {
     const { root, widgets } = setup();
-    cardsOf(root)[2]?.querySelector<HTMLButtonElement>('.wg-add')?.click();
-    expect(widgets.add).toHaveBeenCalledWith('stocks');
-    root.querySelector<HTMLButtonElement>('.wg-done')?.click();
+    button(root, 'Done').click();
     expect(widgets.stopEditing).toHaveBeenCalledOnce();
-  });
-
-  it('全部移除后每个小组件都可添加', () => {
-    const { root } = setup([]);
-    const adds = cardsOf(root).map(card => card.querySelector<HTMLButtonElement>('.wg-add'));
-    expect(adds.every(add => add && !add.disabled)).toBe(true);
   });
 });

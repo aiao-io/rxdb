@@ -14,17 +14,8 @@ function errorMessage(error: unknown): string {
 @Component({
   selector: 'app-native-update-panel',
   imports: [FocusTrap],
-  host: { class: 'pop' },
+  host: { class: 'mac-dialog-popover', style: '--mac-dialog-width: 440px' },
   styles: `
-    :host {
-      box-sizing: border-box;
-      width: min(440px, calc(100vw - 24px));
-      padding: 16px;
-    }
-    h2 {
-      font-size: 15px;
-      margin-block: 0 10px;
-    }
     dl {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
@@ -38,16 +29,16 @@ function errorMessage(error: unknown): string {
     dd {
       margin-inline-start: 0;
     }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 16px;
-    }
   `,
   template: `
-    <div [attr.aria-label]="i18n.t('apps.diskutil.update')" appFocusTrap aria-modal="true" role="dialog">
-      <h2>{{ i18n.t('apps.diskutil.update') }}</h2>
+    <div
+      class="mac-dialog mac-dialog--sheet"
+      [attr.aria-label]="i18n.t('apps.diskutil.update')"
+      appFocusTrap
+      aria-modal="true"
+      role="dialog"
+    >
+      <h2 class="mac-dialog-title">{{ i18n.t('apps.diskutil.update') }}</h2>
       @let info = result();
       @let offer = info?.status;
       @let installer = saved();
@@ -90,11 +81,19 @@ function errorMessage(error: unknown): string {
       @if (error(); as reason) {
         <p role="alert">{{ reason }}</p>
       }
-      <div class="actions">
+      <div class="mac-dialog-actions">
         @if (installer) {
-          <button class="btn pri" (click)="quit()" type="button">{{ i18n.t('apps.diskutil.updateQuit') }}</button>
+          <button class="mac-dialog-button mac-dialog-button--primary" (click)="quit()" tabindex="0" type="button">
+            {{ i18n.t('apps.diskutil.updateQuit') }}
+          </button>
         } @else if (offer?.state === 'available') {
-          <button class="btn pri" [disabled]="!!working()" (click)="save(offer.id)" type="button">
+          <button
+            class="mac-dialog-button mac-dialog-button--primary"
+            [disabled]="!!working()"
+            (click)="save(offer.id)"
+            tabindex="0"
+            type="button"
+          >
             {{ i18n.t('apps.diskutil.updateDownload') }}
           </button>
         }
@@ -105,9 +104,13 @@ function errorMessage(error: unknown): string {
             offer.state === 'up-to-date' ||
             (offer.state === 'available' && error()))
         ) {
-          <button class="btn" (click)="check()" type="button">{{ i18n.t('apps.diskutil.updateCheckAgain') }}</button>
+          <button class="mac-dialog-button" (click)="check()" tabindex="0" type="button">
+            {{ i18n.t('apps.diskutil.updateCheckAgain') }}
+          </button>
         }
-        <button class="btn" (click)="popover.close()" type="button">{{ i18n.t('apps.diskutil.cancel') }}</button>
+        <button class="mac-dialog-button" (click)="popover.close()" tabindex="0" type="button">
+          {{ i18n.t('apps.diskutil.cancel') }}
+        </button>
       </div>
     </div>
   `

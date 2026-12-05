@@ -9,7 +9,11 @@ import {
   input,
   signal
 } from '@angular/core';
+import { DesktopData } from '../../data/desktop-data';
 import { DesktopAppServices } from '../../services/desktop-app-services';
+import { ImageThumbnailCache } from '../../services/image-thumbnail-cache';
+import { imageDataUrl } from '../../shared/image-url';
+import { localPhotoId } from './local-photo';
 
 /** 同时在下载的图片上限。 */
 const MAX_ACTIVE = 5;
@@ -25,8 +29,7 @@ export interface QueuedImage {
 }
 
 /**
- * 缩略图下载队列。四十张格子同时向维基共享资源要缩略图，换来的是一墙 429，Chromium
- * 再把它们统统拦掉，格子全是灰的。所以一次只下几张，只下接近视口的，被拒绝的请求稍后重试。
+ * 缩略图下载队列。接近视口才请求，限制并发以免在线照片触发服务端限流。
  */
 @Service({ autoProvided: false })
 export class PhotoLoadQueue {
@@ -96,6 +99,7 @@ export class PhotoLoadQueue {
 @Directive({
   selector: 'img[appPhotoSrc]',
   host: {
+    crossorigin: 'anonymous',
     'data-q': '1',
     '[attr.data-src]': 'appPhotoSrc()',
     '[attr.data-try]': 'attempts() || null',
@@ -107,10 +111,13 @@ export class PhotoLoadQueue {
   }
 })
 export class PhotoSrc implements QueuedImage {
-  private readonly queue = inject(DesktopAppServices).get(PhotoLoadQueue);
+  private readonly services = inject(DesktopAppServices);
+  private readonly data = inject(DesktopData);
+  private readonly queue = this.services.get(PhotoLoadQueue);
   private readonly first = inject(new HostAttributeToken('data-first'), { optional: true }) !== null;
   private retry: ReturnType<typeof setTimeout> | undefined;
   private loading = false;
+  private disposed = false;
 
   protected readonly attempts = signal(0);
   protected readonly shown = signal(false);
@@ -126,6 +133,7 @@ export class PhotoSrc implements QueuedImage {
   constructor() {
     afterNextRender(() => (this.first ? this.queue.jump(this) : this.queue.watch(this)));
     inject(DestroyRef).onDestroy(() => {
+      this.disposed = true;
       clearTimeout(this.retry);
       this.queue.forget(this);
       if (this.loading) this.queue.release();
@@ -135,6 +143,11 @@ export class PhotoSrc implements QueuedImage {
   /** 直接写元素的 `src`：用 `[attr.src]` 绑 null 会被净化成 `src=""`，每张图都先报一次错。 */
   begin(): void {
     this.loading = true;
+    const id = localPhotoId(this.appPhotoSrc());
+    if (id) {
+      void this.loadLocal(id);
+      return;
+    }
     /* 重试要换一个缓存里没有登记为损坏的地址；共享资源会忽略缩略图上的未知查询参数，所以这是免费的破缓存。 */
     const tries = this.attempts();
     this.element.src = this.appPhotoSrc() + (tries > 0 ? `?r=${tries}` : '');
@@ -148,12 +161,31 @@ export class PhotoSrc implements QueuedImage {
   protected errored(): void {
     const tries = this.attempts() + 1;
     this.attempts.set(tries);
-    if (tries <= MAX_RETRIES) this.retry = setTimeout(() => this.queue.requeue(this), 500 * tries * tries);
+    if (!localPhotoId(this.appPhotoSrc()) && tries <= MAX_RETRIES)
+      this.retry = setTimeout(() => this.queue.requeue(this), 500 * tries * tries);
     else this.broken.set(true);
     this.finish();
   }
 
+  private async loadLocal(id: string): Promise<void> {
+    try {
+      const url = this.first ? await this.originalUrl(id) : await this.services.get(ImageThumbnailCache).get(id);
+      if (this.disposed) return;
+      if (url) this.element.src = url;
+      else this.errored();
+    } catch {
+      if (!this.disposed) this.errored();
+    }
+  }
+
+  private async originalUrl(id: string): Promise<string> {
+    const { storage } = await this.data.ready;
+    const blob = await storage.read(id);
+    return imageDataUrl(new Uint8Array(await blob.arrayBuffer()), blob.type);
+  }
+
   private finish(): void {
+    if (!this.loading) return;
     this.loading = false;
     this.queue.release();
   }

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { filterCatalog } from './app-store-model';
+import { DESKTOP_MESSAGES_EN } from '../../i18n/messages-en';
+import { DESKTOP_MESSAGES_ZH } from '../../i18n/messages-zh';
+import { testApps } from '../../testing/desktop-apps';
+import { STORE_LISTINGS } from './app-store-listings';
+import { filterCatalog, installedStoreApps } from './app-store-model';
 
 interface Item {
   readonly id: string;
@@ -30,5 +34,23 @@ describe('filterCatalog', () => {
 
   it('没有匹配项时返回空列表', () => {
     expect(filterCatalog(ITEMS, text, 'unknown')).toEqual([]);
+  });
+});
+
+describe('商店应用', () => {
+  it('从已登记且可打开的应用生成获取列表', () => {
+    const apps = testApps();
+    expect(installedStoreApps(apps)).toMatchObject([{ id: 'notes', app: apps.notes }]);
+    expect(installedStoreApps(testApps({ notes: { showInApplications: false } }))).toEqual([]);
+  });
+
+  it('每个商品与鸣谢的动态文案均有中英翻译', () => {
+    const keys = STORE_LISTINGS.flatMap(({ id, credits }) => [
+      ...['summary', 'description', 'preview', 'data'].map(field => `apps.appstore.listing.${id}.${field}`),
+      ...credits.map(credit => `apps.appstore.credit.${credit.key}`)
+    ]);
+    for (const messages of [DESKTOP_MESSAGES_EN, DESKTOP_MESSAGES_ZH]) {
+      expect(keys.filter(key => !messages[key])).toEqual([]);
+    }
   });
 });

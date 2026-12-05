@@ -1,55 +1,99 @@
-import type { DesktopCapability } from '@aiao/orbit/desktop';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
-import { Component, computed, inject, signal } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
+import { Component, ElementRef, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 
-import { AppInstallationFlow } from '../../services/app-installation-flow';
-import { InstalledApplications } from '../../services/installed-applications';
-import { FocusTrap } from '../../shared/focus-trap';
+import { ApplicationRegistry } from '../../services/application-registry';
+import { appDisplayName } from '../../services/desktop-app-name';
+import { WindowManager } from '../../services/window-manager';
 import { Icon } from '../../shared/icon';
-import { filterCatalog } from './app-store-model';
-
-/** 桌面能力说明文案的消息 key（确认面板里按当前语言解析展示）。 */
-const capabilityNameKeys: Readonly<Record<DesktopCapability, string>> = {
-  window: 'apps.appstore.capability.window',
-  menu: 'apps.appstore.capability.menu',
-  app: 'apps.appstore.capability.app',
-  appearance: 'apps.appstore.capability.appearance',
-  'appearance:write': 'apps.appstore.capability.appearanceWrite',
-  notification: 'apps.appstore.capability.notification',
-  'clipboard:read': 'apps.appstore.capability.clipboardRead',
-  'clipboard:write': 'apps.appstore.capability.clipboardWrite',
-  'filesystem:read': 'apps.appstore.capability.filesystemRead',
-  'filesystem:write': 'apps.appstore.capability.filesystemWrite',
-  workspace: 'apps.appstore.capability.workspace'
-};
+import { TrafficLights } from '../../shared/traffic-lights';
+import { AppStoreDetail } from './app-store-detail';
+import type { StoreAppId } from './app-store-listings';
+import { filterCatalog, installedStoreApps } from './app-store-model';
+import { STORE_CATEGORIES, STORE_SECTIONS, type StoreSection } from './app-store-sections';
 
 @Component({
   selector: 'app-app-store',
-  imports: [FocusTrap, Icon],
-  providers: [AppInstallationFlow],
+  imports: [AppStoreDetail, Icon, NgOptimizedImage, TrafficLights],
+  host: { '(keydown.escape)': 'back($event)' },
   templateUrl: './app-store.html',
-  styleUrl: './app-store.scss'
+  styleUrls: ['./app-store.scss', './app-store-browse.scss']
 })
 export class AppStore {
-  protected readonly applications = inject(InstalledApplications);
-  protected readonly flow = inject(AppInstallationFlow);
-  protected readonly i18n = useI18n();
-  /** 搜索过滤后的目录条目（名称、摘要、来源都参与匹配）。 */
-  protected readonly query = signal('');
-  protected readonly visibleItems = computed(() =>
-    filterCatalog(this.flow.items(), item => `${item.latest.name} ${item.latest.summary} ${item.origin}`, this.query())
+  private readonly registry = inject(ApplicationRegistry);
+  private readonly windows = inject(WindowManager);
+  private readonly injector = inject(Injector);
+  private readonly backButton = viewChild<ElementRef<HTMLButtonElement>>('backButton');
+  private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
+  private readonly selected = signal<StoreAppId | null>(null);
+  private readonly listings = computed(() =>
+    installedStoreApps(this.registry.apps()).map(listing => ({
+      ...listing,
+      name: appDisplayName(this.i18n, listing.app),
+      summary: this.i18n.t(`apps.appstore.listing.${listing.id}.summary`)
+    }))
   );
+  private browseScrollTop = 0;
 
-  constructor() {
-    void this.flow.refresh();
+  protected readonly i18n = useI18n();
+  protected readonly sections = STORE_SECTIONS;
+  protected readonly categories = STORE_CATEGORIES;
+  protected readonly section = signal<StoreSection>('discover');
+  protected readonly query = signal('');
+  protected readonly searching = computed(() => !!this.query().trim());
+  protected readonly title = computed(() =>
+    this.i18n.t(this.searching() ? 'apps.appstore.searchResults' : `apps.appstore.section.${this.section()}`)
+  );
+  protected readonly detail = computed(() => this.listings().find(listing => listing.id === this.selected()));
+  protected readonly visible = computed(() => {
+    const listings = this.listings();
+    if (this.searching()) return filterCatalog(listings, app => `${app.name} ${app.summary}`, this.query());
+    const section = this.section();
+    return section === 'discover' ? listings : listings.filter(app => app.category === section);
+  });
+
+  protected select(section: StoreSection): void {
+    this.section.set(section);
+    this.search('');
   }
 
-  protected capability(value: DesktopCapability): string {
-    return this.i18n.t(capabilityNameKeys[value]);
+  protected selectFromContent(section: StoreSection, navigation: HTMLElement): void {
+    this.select(section);
+    navigation.querySelector<HTMLButtonElement>(`[data-store-section="${section}"]`)?.focus();
   }
 
-  protected cancel(event: Event): void {
-    event.stopPropagation();
-    this.flow.cancel();
+  protected search(query: string): void {
+    this.selected.set(null);
+    this.query.set(query);
+    this.content().nativeElement.scrollTop = 0;
+  }
+
+  protected showDetails(id: StoreAppId): void {
+    const content = this.content().nativeElement;
+    this.browseScrollTop = content.scrollTop;
+    this.selected.set(id);
+    content.scrollTop = 0;
+    afterNextRender({ write: () => this.backButton()?.nativeElement.focus() }, { injector: this.injector });
+  }
+
+  protected back(event?: Event): void {
+    const id = this.selected();
+    if (!id) return;
+    event?.stopPropagation();
+    this.selected.set(null);
+    afterNextRender(
+      {
+        write: () => {
+          const content = this.content().nativeElement;
+          content.scrollTop = this.browseScrollTop;
+          content.querySelector<HTMLButtonElement>(`[data-store-app="${id}"] button`)?.focus({ preventScroll: true });
+        }
+      },
+      { injector: this.injector }
+    );
+  }
+
+  protected open(id: StoreAppId): void {
+    this.windows.open(id);
   }
 }

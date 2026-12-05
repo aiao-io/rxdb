@@ -6,6 +6,8 @@ import type { AppContextFiles, FileStamp } from '../../services/app-files';
 export interface SaveLocation {
   readonly path: DiskPath;
   readonly replace: boolean;
+  readonly content?: string;
+  readonly afterSave?: () => void;
 }
 
 export class TextDocument {
@@ -87,7 +89,8 @@ export class TextDocument {
     try {
       const target = asCopy || !path ? await this.chooseSave(this.name()) : null;
       if (this.disposed || ((asCopy || !path) && !target)) return this.cancel();
-      const text = this.text();
+      const revision = this.revision;
+      const text = target?.content ?? this.text();
       const bytes = new TextEncoder().encode(text);
       const result = target ? await this.files.create(target.path, bytes, target.replace) : await this.replace(bytes);
       if (result.kind === 'changed')
@@ -126,7 +129,9 @@ export class TextDocument {
       if (target) this.path.set(target.path);
       this.stamp.set(result.stamp);
       this.savedText.set(text);
+      if (this.revision === revision) this.text.set(text);
       this.status.set('ready');
+      target?.afterSave?.();
       return true;
     } catch (error) {
       return this.fail(error);

@@ -55,7 +55,7 @@ capabilities: []
 
 - AC#1：`pwa.manifest`、`pwa.installable`、`pwa.workerControlsDesktop`。
 - AC#2：`pwa.desktopPrecached` 检查骨架与组规则，`pwa.browserKeepsAppsLazy`、`pwa.installedDesktopPrecached` 对照安装事件前后的真实网络与缓存，`pwa.largeResourcesLazy`、`pwa.lazyResourceOffline` 检查大资源边界。安装事件由测试注入，未模拟 Worker 或 Cache Storage。
-- AC#3：`pwa.offlineReload`、`pwa.offlineIcons`（离线加载应用 PNG 与菜单栏 SVG）、`pwa.offlineFirstAppLaunch`、`pwa.offlineDataIntact`、`pwa.offlineIsolation`。
+- AC#3：`pwa.offlineReload`、`pwa.offlineIcons`（离线加载应用 WebP 与菜单栏 SVG）、`pwa.offlineFirstAppLaunch`、`pwa.offlineDataIntact`、`pwa.offlineIsolation`。
 - AC#4：`pwa.onlineRecovery`。
 - AC#5：`pwa.updateWaitsForReload`、`pwa.updatedAfterReload`、`pwa.dataSurvivesUpdate`。更新夹具只改正式产物 HTML 与对应哈希，保留同一个 Origin；不模拟 Worker 或缓存 API。
 - AC#6：`pnpm nx run aiao-desktop:verify --parallel=1`。

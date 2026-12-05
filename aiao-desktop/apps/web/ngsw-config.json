@@ -6,7 +6,7 @@
       "installMode": "prefetch",
       "updateMode": "prefetch",
       "resources": {
-        "files": ["/index.html", "/favicon.ico", "/manifest.webmanifest", "/profile/steve-jobs.jpg"]
+        "files": ["/index.html", "/favicon.webp", "/manifest.webmanifest", "/profile/steve-jobs.webp"]
       }
     },
     {

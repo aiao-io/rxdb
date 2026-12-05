@@ -29,26 +29,41 @@ const TAB_LABEL_KEYS: Readonly<Record<ActivityTab, string>> = {
 /** 结束进程的确认弹层：Cancel 或 Esc 关闭，Close 才执行关闭窗口。 */
 @Component({
   selector: 'app-activity-close-panel',
-  imports: [FocusTrap],
-  host: { class: 'pop', style: 'width: 320px; padding: 14px' },
+  imports: [FocusTrap, Icon],
+  host: { class: 'mac-dialog-popover' },
   template: `
     <div
+      class="mac-dialog mac-alert"
       [attr.aria-label]="i18n.t('apps.activity.closeWindow')"
       (keydown.escape)="popover.close()"
       appFocusTrap
+      aria-describedby="activity-confirm-message"
       aria-modal="true"
       role="dialog"
-      style="display: flex; flex-direction: column; gap: 12px"
     >
-      <h2 style="font-size: 14px; margin: 0">{{ i18n.t('apps.activity.closeWindowTitle', { name: title() }) }}</h2>
-      <p style="font-size: 12px; color: var(--txt-2); margin: 0">
+      <svg class="mac-alert-icon" appIcon="app-activity"></svg>
+      <h2 class="mac-dialog-title">{{ i18n.t('apps.activity.closeWindowTitle', { name: title() }) }}</h2>
+      <p class="mac-dialog-message" id="activity-confirm-message">
         {{ i18n.t('apps.activity.closeWindowMessage') }}
       </p>
-      <div style="display: flex; justify-content: flex-end; gap: 8px">
-        <button class="btn" (click)="popover.close()" data-aclose-cancel tabindex="0" type="button">
+      <div class="mac-dialog-actions">
+        <button
+          class="mac-dialog-button"
+          (click)="popover.close()"
+          data-aclose-cancel
+          data-autofocus
+          tabindex="0"
+          type="button"
+        >
           {{ i18n.t('apps.activity.cancel') }}
         </button>
-        <button class="btn" (click)="confirmClose()" data-aclose-confirm tabindex="0" type="button">
+        <button
+          class="mac-dialog-button mac-dialog-button--primary"
+          (click)="confirmClose()"
+          data-aclose-confirm
+          tabindex="0"
+          type="button"
+        >
           {{ i18n.t('apps.activity.close') }}
         </button>
       </div>
@@ -73,8 +88,8 @@ export class ActivityClosePanel {
 @Component({
   selector: 'app-activity-monitor',
   imports: [Icon, TrafficLights],
-  host: { style: 'display: contents' },
-  templateUrl: './activity-monitor.html'
+  templateUrl: './activity-monitor.html',
+  styleUrl: './activity-monitor.scss'
 })
 export class ActivityMonitorApp {
   private readonly popover = inject(PopoverService);
@@ -85,17 +100,13 @@ export class ActivityMonitorApp {
   protected readonly tabs = TABS;
   protected readonly tab = signal<ActivityTab>('Windows');
   protected readonly query = signal('');
-  /** 搜索过滤后的进程行；查询为空时是全部窗口。 */
-  protected readonly rows = computed(() => filterActivityRows(this.activity.rows(), this.query()));
-  /** 度量标签下的行：窗口 + 稳定生成的演示读数。 */
-  protected readonly metric = computed(() => {
+  protected readonly metricNotes = METRIC_NOTES;
+  protected readonly rows = computed(() => {
     const tab = this.tab();
-    if (tab === 'Windows') return [];
-    return this.rows().map(row => ({ row, value: metricValue(tab, `${row.appId}|${row.id}`) }));
-  });
-  protected readonly metricNote = computed(() => {
-    const tab = this.tab();
-    return tab === 'Windows' ? '' : this.i18n.t(METRIC_NOTES[tab]);
+    return filterActivityRows(this.activity.rows(), this.query()).map(row => ({
+      ...row,
+      value: tab === 'Windows' ? null : metricValue(tab, `${row.appId}|${row.id}`)
+    }));
   });
 
   constructor() {

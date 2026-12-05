@@ -2,6 +2,7 @@ import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, computed, inject, signal } from '@angular/core';
 
 import { Preferences } from '../../../data/preferences';
+import { ToggleSwitch } from '../toggle-switch';
 
 /** 免打扰开关的偏好键：与通知系统共用（开启时横幅静音但仍进通知中心）。 */
 export const FOCUS_DND_KEY = 'focus:dnd';
@@ -16,49 +17,43 @@ const isBoolean = (value: unknown): value is boolean => typeof value === 'boolea
  */
 @Component({
   selector: 'app-notifications-pane',
-  imports: [],
+  imports: [ToggleSwitch],
   host: { style: 'display: contents' },
   template: `
     @if (saveFailed()) {
       <p role="alert">{{ i18n.t('settings.saveFailed') }}</p>
     }
-    <div class="st-label">Focus</div>
+    <div class="st-label">{{ i18n.t('shell.controlCentre.focus') }}</div>
     <div class="st-group">
       <div class="st-item">
         <div class="lb" style="min-width: 0; flex: 1">
-          Do Not Disturb
-          <div class="hint">While on, notifications go to Notification Centre without banners or sounds.</div>
+          {{ i18n.t('settings.notifications.dnd') }}
+          <div class="hint">{{ i18n.t('settings.notifications.dndHint') }}</div>
         </div>
         <div class="rt">
           <button
-            class="sw"
-            [attr.aria-checked]="dnd()"
-            [class.on]="dnd()"
-            (click)="setDnd(!dnd())"
-            aria-label="Do Not Disturb"
+            [appSwitch]="dnd()"
+            [attr.aria-label]="i18n.t('settings.notifications.dnd')"
+            (appSwitchChange)="setDnd($event)"
             data-k="dnd"
-            role="switch"
             type="button"
           ></button>
         </div>
       </div>
     </div>
-    <div class="st-label">Notifications</div>
+    <div class="st-label">{{ i18n.t('settings.section.notifications') }}</div>
     <div class="st-group">
       <div class="st-item">
         <div class="lb" style="min-width: 0; flex: 1">
-          Show notification banners
-          <div class="hint">Banners appear in the top-right corner and dismiss after a few seconds.</div>
+          {{ i18n.t('settings.notifications.banners') }}
+          <div class="hint">{{ i18n.t('settings.notifications.bannersHint') }}</div>
         </div>
         <div class="rt">
           <button
-            class="sw"
-            [attr.aria-checked]="banners()"
-            [class.on]="banners()"
-            (click)="setBanners(!banners())"
-            aria-label="Show notification banners"
+            [appSwitch]="banners()"
+            [attr.aria-label]="i18n.t('settings.notifications.banners')"
+            (appSwitchChange)="setBanners($event)"
             data-k="banners"
-            role="switch"
             type="button"
           ></button>
         </div>

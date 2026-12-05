@@ -16,6 +16,7 @@ export const applications = {
   standins: ['aiao-code', 'game'],
   keys: [
     'applications.matchesLaunchpad',
+    'applications.blogUnlisted',
     'applications.hasSaltlineAndAiaoCodePackages',
     'applications.finderPackageOpensApp',
     'applications.spotlightOpensSameApp',
@@ -52,7 +53,7 @@ export const applications = {
     const calculatorItem = finder.locator('.fitem[data-name="Calculator.app"]');
     result.finderPresentation =
       (await calculatorItem.locator('.nm').textContent())?.trim() === 'Calculator' &&
-      (await showsIconAsset(calculatorItem.locator('.art svg'), 'app-calculator.png'));
+      (await showsIconAsset(calculatorItem.locator('.art svg'), 'app-calculator.webp'));
     await calculatorItem.click();
     result.finderPathHasNoBackground = await finder.locator('[data-path]').evaluate(node => {
       const transparent = 'rgba(0, 0, 0, 0)';
@@ -68,20 +69,30 @@ export const applications = {
     result.matchesLaunchpad = JSON.stringify(sorted(packages)) === JSON.stringify(sorted(expected));
     result.hasSaltlineAndAiaoCodePackages = packages.includes('几猫3A大作.app') && packages.includes('Aiao Code.app');
 
+    await spotlight('Blog');
+    const search = page.locator('#spot');
+    await search.getByText('Search the web for “Blog”', { exact: true }).waitFor();
+    result.blogUnlisted =
+      !entries.some(entry => entry.id === 'blog') &&
+      !packages.includes('Blog.app') &&
+      (await search.getByRole('option', { name: /^Blog(?:\.app)?, Application(?:,|$)/ }).count()) === 0;
+    await page.keyboard.press('Escape');
+    await search.waitFor({ state: 'detached' });
+
     await finder.locator('[data-place="Macintosh HD"]').click();
     await finder.locator('[data-view="column"]').click();
     await finder.locator('.ci[data-name="Applications"]').click();
     const columnItem = finder.locator('.ci[data-name="Calculator.app"]');
     const columnPresentation =
       (await columnItem.locator('.nm').textContent())?.trim() === 'Calculator' &&
-      (await showsIconAsset(columnItem.locator('.art svg'), 'app-calculator.png'));
+      (await showsIconAsset(columnItem.locator('.art svg'), 'app-calculator.webp'));
     await columnItem.click();
     const preview = finder.getByRole('group', { name: 'Preview of Calculator', exact: true });
     const path = finder.getByRole('navigation', { name: 'Path' });
     result.finderColumnPresentation =
       columnPresentation &&
       (await appears(preview)) &&
-      (await showsIconAsset(preview.locator('.big svg'), 'app-calculator.png')) &&
+      (await showsIconAsset(preview.locator('.big svg'), 'app-calculator.webp')) &&
       (await path.getByRole('button', { name: 'Calculator', exact: true }).isVisible());
 
     /* 路径栏放不下时（与 macOS Finder 对齐）：文字不换行、以省略号截断，按钮最小缩到只剩图标。 */

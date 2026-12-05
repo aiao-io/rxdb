@@ -1,0 +1,137 @@
+<aside class="sidebar">
+  <div class="traffic" data-drag><app-traffic-lights /></div>
+  <nav [attr.aria-label]="i18n.t('apps.podcasts.name')">
+    @for (item of pages; track item.id) {
+      @if (item.id === 'local') {
+        <div class="nav-section">{{ i18n.t('podcasts.library') }}</div>
+      }
+      <button type="button" tabindex="0" (click)="navigate(item.id)" [attr.aria-current]="activePage() === item.id ? 'page' : null">
+        <svg [appIcon]="item.icon"></svg>
+        <span>{{ i18n.t(item.label) }}</span>
+      </button>
+    }
+  </nav>
+</aside>
+
+<div class="main-pane">
+  <div class="toolbar" data-drag>
+    @if (show() && !searching()) {
+      <button data-nodrag class="quiet-button" type="button" tabindex="0" (click)="closeShow()">
+        <svg appIcon="g-chev-l"></svg>
+        {{ i18n.t('podcasts.back') }}
+      </button>
+    }
+    <label class="search" data-nodrag>
+      <svg appIcon="g-search"></svg>
+      <input #searchBox type="search" [attr.aria-label]="i18n.t('podcasts.search')" [placeholder]="i18n.t('podcasts.search')" [value]="query()" (input)="search(searchBox.value)" />
+    </label>
+  </div>
+
+  <div class="content scroll" #content>
+    <h2 #heading tabindex="-1" class="page-title">
+      {{ searching() ? i18n.t('podcasts.searchResults') : show()?.title ?? i18n.t(pageTitle()) }}
+    </h2>
+    @if (searching()) {
+      @if (results().length) {
+        <ng-container *ngTemplateOutlet="episodes; context: { $implicit: results() }" />
+      } @else {
+        <p class="muted" role="status">{{ i18n.t('podcasts.noResults') }}</p>
+      }
+    } @else if (page() === 'local') {
+      <input #file type="file" [accept]="audioAccept" (change)="openLocal(file)" hidden />
+      <button #openButton class="accent-button" type="button" tabindex="0" (click)="file.click()">
+        <svg appIcon="g-folder-open"></svg>{{ i18n.t('podcasts.openAudio') }}
+      </button>
+      @if (invalidFile()) {
+        <p role="alert">{{ shelfI18n.t('shelf.format') }}</p>
+      }
+    } @else if (show(); as selected) {
+      <section class="show-detail" [attr.aria-label]="selected.title">
+        <div class="artwork detail-cover">
+          <img [ngSrc]="selected.artwork" crossorigin="anonymous" fill alt="" />
+        </div>
+        <div class="show-description">
+          <div class="category">{{ i18n.t(selected.category) }}</div>
+          <strong>{{ selected.publisher }}</strong>
+          <div class="show-links">
+            <a [href]="selected.site" target="_blank" rel="noopener noreferrer" tabindex="0">{{ i18n.t('podcasts.showWebsite') }}</a>
+            <a [href]="selected.feed" target="_blank" rel="noopener noreferrer" tabindex="0">RSS</a>
+          </div>
+        </div>
+      </section>
+      <h3 class="section-title">{{ i18n.t('podcasts.episodes') }}</h3>
+      <ng-container *ngTemplateOutlet="episodes; context: { $implicit: showEpisodes() }" />
+    } @else {
+      @if (page() === 'home') {
+        <section class="featured" [attr.aria-label]="i18n.t('podcasts.featured')">
+          <div class="feature-copy">
+            <div class="category">{{ i18n.t('podcasts.featured') }} · {{ featured.show.title }}</div>
+            <h3>{{ featured.episode.title }}</h3>
+            <p class="muted">{{ date(featured.episode.published) }} · {{ time(featured.episode.seconds) }}</p>
+            <button class="accent-button" type="button" tabindex="0" (click)="play(featured, featured.episode.audio)" [attr.aria-label]="playLabel(featured)">
+              @let playing = player.running() && player.online()?.episode.id === featured.episode.id;
+              <svg [appIcon]="playing ? 'g-pause' : 'g-play'"></svg>{{ i18n.t(playing ? 'podcasts.pause' : 'podcasts.play') }}
+            </button>
+          </div>
+          <div class="artwork feature-cover">
+            <img [ngSrc]="featured.show.artwork" crossorigin="anonymous" fill alt="" />
+          </div>
+        </section>
+        <h3 class="section-title">{{ i18n.t('podcasts.shows') }}</h3>
+      }
+      <div class="show-grid">
+        @for (item of shows; track item.id) {
+          <button class="show-card" type="button" tabindex="0" (click)="openShow(item)">
+            <div class="artwork square">
+              <img [ngSrc]="item.artwork" crossorigin="anonymous" fill alt="" />
+            </div>
+            <strong>{{ item.title }}</strong>
+            <span class="muted">{{ item.publisher }}</span>
+          </button>
+        }
+      </div>
+      @if (page() === 'home') {
+        <h3 class="section-title">{{ i18n.t('podcasts.episodes') }}</h3>
+        <ng-container *ngTemplateOutlet="episodes; context: { $implicit: sampleEpisodes }" />
+      }
+    }
+  </div>
+
+  <app-podcast-player [playback]="player" (dismiss)="clearPlayer()" />
+</div>
+
+<ng-template #episodes let-entries>
+  <ul class="episodes">
+    @for (entry of entries; track entry.episode.id) {
+      <li class="episode-row">
+        <div class="artwork episode-cover">
+          <img [ngSrc]="entry.show.artwork" crossorigin="anonymous" fill alt="" />
+        </div>
+        <div class="episode-info">
+          <div class="muted episode-meta">{{ entry.show.title }} · {{ date(entry.episode.published) }} · {{ time(entry.episode.seconds) }}</div>
+          <strong>{{ entry.episode.title }}</strong>
+        </div>
+        @if (entry.episode.audio; as url) {
+          <button
+            class="episode-play"
+            type="button"
+            tabindex="0"
+            (click)="play(entry, url)"
+            [attr.aria-label]="playLabel(entry)"
+          >
+            <svg [appIcon]="player.running() && player.online()?.episode.id === entry.episode.id ? 'g-pause' : 'g-play'"></svg>
+          </button>
+        } @else {
+          <a
+            class="episode-site"
+            [href]="entry.episode.site"
+            [attr.aria-label]="i18n.t('podcasts.playOnWebsite') + ' ' + entry.episode.title"
+            target="_blank"
+            rel="noopener noreferrer"
+            tabindex="0"
+          >{{ i18n.t('podcasts.playOnWebsite') }}</a>
+        }
+      </li>
+    }
+  </ul>
+</ng-template>

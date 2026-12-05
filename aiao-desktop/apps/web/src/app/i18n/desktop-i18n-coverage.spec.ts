@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { DESKTOP_APP_MANIFESTS } from '../apps/app-manifests';
+import { BOOKS_EN, BOOKS_ZH } from '../apps/books/books-i18n';
+import { LOCAL_CHAT_EN, LOCAL_CHAT_ZH } from '../apps/local-chat/local-chat-catalog';
 import { ABOUT_EN, ABOUT_ZH } from './about-catalog';
 import { CALCULATOR_EN, CALCULATOR_ZH } from './calculator-catalog';
 import { CODING_EN, CODING_ZH } from './coding-catalog';
@@ -13,7 +15,9 @@ import { HELP_EN, HELP_ZH } from './help-catalog';
 import { DESKTOP_MESSAGES_EN } from './messages-en';
 import { DESKTOP_MESSAGES_ZH } from './messages-zh';
 import { PHOTOS_EN, PHOTOS_ZH } from './photos-catalog';
+import { PODCASTS_EN, PODCASTS_ZH } from './podcasts-catalog';
 import { REMOTE_TERMINAL_EN, REMOTE_TERMINAL_ZH } from './remote-terminal-catalog';
+import { SETTINGS_EN, SETTINGS_ZH } from './settings-catalog';
 import { SHELF_EN, SHELF_ZH } from './shelf-catalog';
 import { TARGETS_EN, TARGETS_ZH } from './targets-catalog';
 import { VOICE_EN, VOICE_ZH } from './voice-catalog';
@@ -60,11 +64,15 @@ describe('desktop 目录覆盖门禁', () => {
       ...Object.keys(DESKTOP_MESSAGES_EN),
       ...Object.keys(HELP_EN),
       ...Object.keys(ABOUT_EN),
+      ...Object.keys(BOOKS_EN),
       ...Object.keys(CALCULATOR_EN),
       ...Object.keys(CODING_EN),
       ...Object.keys(DISK_UTILITY_EN),
+      ...Object.keys(LOCAL_CHAT_EN),
       ...Object.keys(PHOTOS_EN),
+      ...Object.keys(PODCASTS_EN),
       ...Object.keys(REMOTE_TERMINAL_EN),
+      ...Object.keys(SETTINGS_EN),
       ...Object.keys(SHELF_EN),
       ...Object.keys(TARGETS_EN),
       ...Object.keys(VOICE_EN)
@@ -73,11 +81,15 @@ describe('desktop 目录覆盖门禁', () => {
       ...Object.keys(DESKTOP_MESSAGES_ZH),
       ...Object.keys(HELP_ZH),
       ...Object.keys(ABOUT_ZH),
+      ...Object.keys(BOOKS_ZH),
       ...Object.keys(CALCULATOR_ZH),
       ...Object.keys(CODING_ZH),
       ...Object.keys(DISK_UTILITY_ZH),
+      ...Object.keys(LOCAL_CHAT_ZH),
       ...Object.keys(PHOTOS_ZH),
+      ...Object.keys(PODCASTS_ZH),
       ...Object.keys(REMOTE_TERMINAL_ZH),
+      ...Object.keys(SETTINGS_ZH),
       ...Object.keys(SHELF_ZH),
       ...Object.keys(TARGETS_ZH),
       ...Object.keys(VOICE_ZH)

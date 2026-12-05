@@ -25,7 +25,7 @@ import {
   recoverApplicationChange
 } from '../disk/application-journal';
 import { DesktopFile } from '../disk/desktop-file.entity';
-import { DiskBatchJournal, DiskBatchRecord, recoverDiskBatch } from '../disk/disk-batch';
+import { DiskBatchJournal, DiskBatchRecord, recoverDiskBatch, runDiskBatch } from '../disk/disk-batch';
 import {
   DESKTOP,
   DISK_ROOTS,
@@ -38,7 +38,8 @@ import {
   isWithin,
   parentOf,
   samePath,
-  uniqueName
+  uniqueName,
+  sameName
 } from '../disk/disk-path';
 import { DiskError, DiskStore } from '../disk/disk-store';
 import { FileRow, FsNode, buildTree, emptyVolume, nodeAt as findNode, searchNodes } from '../disk/disk-tree';
@@ -54,7 +55,8 @@ import {
   importFiles as importEntries,
   moveEntryTo,
   renameWithConflict,
-  restoreEntry
+  restoreEntry,
+  validateName
 } from '../disk/file-operations';
 import { ProtectedDiskStore } from '../disk/protected-store';
 import { BLOB_DIR, RxdbDiskStore } from '../disk/rxdb-disk-store';
@@ -267,13 +269,14 @@ export class FileSystem {
   }
 
   /** 在目录里新建「untitled folder」，重名时追加序号；返回新名字。 */
-  async newFolder(dir: DiskPath): Promise<string> {
+  async newFolder(dir: DiskPath, requestedName?: string): Promise<string> {
     if (isLocked(dir)) throw new DiskError('EACCES', dir, this.t('error.fileSystem.folderCreateDenied'));
     const name = await this.exclusive(async store => {
-      const folder = uniqueName(
-        (await store.list(dir)).map(entry => entry.name),
-        this.t('apps.finder.untitledFolder')
-      );
+      if ((await store.kindOf(dir)) !== 'directory') throw new DiskError('ENOENT', dir);
+      const entries = await store.list(dir);
+      if (requestedName && entries.some(entry => sameName(entry.name, requestedName)))
+        throw new DiskError('EEXIST', [...dir, requestedName]);
+      const folder = requestedName ?? uniqueName(entries.map(entry => entry.name), this.t('apps.finder.untitledFolder'));
       await store.mkdir([...dir, folder]);
       return folder;
     });
@@ -410,6 +413,22 @@ export class FileSystem {
     const targets = await this.exclusive(store => importEntries(store, dir, files, this.batchJournal()));
     this.notifyChanges(targets);
     return targets;
+  }
+
+  /** 首次创建目录并写入一个内置文件。已存在的目录由用户管理。 */
+  async initializeFolder(dir: DiskPath, initial: ImportedFile): Promise<void> {
+    this.requireWritable(dir);
+    const name = validateName(initial.name);
+    const created = await this.exclusive(async store => {
+      const kind = await store.kindOf(dir);
+      if (kind === 'directory') return false;
+      if (kind === 'file') throw new DiskError('ENOTDIR', dir);
+      const parent = parentOf(dir);
+      if ((await store.kindOf(parent)) !== 'directory') throw new DiskError('ENOENT', parent);
+      await runDiskBatch(store, this.batchJournal(), [dir], () => store.write([...dir, name], initial.data));
+      return true;
+    });
+    if (created) this.notifyChanges([dir]);
   }
 
   async restore(path: DiskPath, dir?: DiskPath): Promise<DiskPath> {

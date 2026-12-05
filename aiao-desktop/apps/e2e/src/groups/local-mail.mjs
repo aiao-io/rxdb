@@ -8,11 +8,139 @@ import { traced } from '../harness/host-calls.mjs';
 const expect = playwrightExpect.configure({ timeout: 15_000 });
 const TABLE = 'desktop$mail_message';
 
+async function expectHeaderRow(mail, inlineSearch = false) {
+  const header = mail.locator('.mail-header');
+  const bounds = await header.boundingBox();
+  const controls = await header.locator('.mail-window-controls').boundingBox();
+  const selectors = inlineSearch ? 'button:visible, input:visible' : 'button:visible:not(.mail-search-close)';
+  for (const control of await header.locator(selectors).all()) {
+    const box = await control.boundingBox();
+    expect(Math.abs(box.y + box.height / 2 - controls.y - controls.height / 2)).toBeLessThanOrEqual(1);
+    expect(box.x).toBeGreaterThanOrEqual(bounds.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width + 1);
+  }
+  return bounds.height;
+}
+
+async function dragBy(page, handle, dx, dy, check) {
+  const box = await handle.boundingBox();
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  try {
+    await page.mouse.move(x + dx, y + dy);
+    await check();
+  } finally {
+    await page.mouse.up();
+  }
+}
+
+async function checkPaneDrag(page, divider, pane, orientation) {
+  await expect(divider).toHaveAttribute('aria-orientation', orientation);
+  const size = () =>
+    pane.evaluate((node, width) => (width ? node.offsetWidth : node.offsetHeight), orientation === 'vertical');
+  const initial = await size();
+  const expected = initial + 48;
+  const width = orientation === 'vertical';
+  await dragBy(page, divider, width ? 48 : 0, width ? 0 : 48, async () => {
+    await expect.poll(size).toBe(expected);
+    await expect(divider).toHaveAttribute('aria-valuenow', String(expected));
+  });
+  expect(await size()).toBe(expected);
+  return expected;
+}
+
+async function checkMailHeader({ page, helpers }) {
+  const mail = helpers.win('mail');
+  const heading = mail.getByRole('heading', { name: 'Inbox', exact: true });
+  const actions = mail.getByRole('group', { name: 'Mail actions' });
+  const searchButton = mail.getByRole('button', { name: 'Search mail', exact: true });
+  const search = mail.getByRole('textbox', { name: 'Search mail', exact: true });
+  const viewport = page.viewportSize();
+  try {
+    await page.setViewportSize({ width: 480, height: 700 });
+    await helpers.launch('Mail');
+    await expect(heading).toBeVisible();
+    await expect(mail).not.toHaveClass(/\bopening\b/);
+    await expect(mail.locator('[data-mail-id]').first()).toBeVisible();
+    const messageCount = await mail.locator('[data-mail-id]').count();
+    await expect(mail.getByText(`${messageCount} messages`, { exact: true })).toBeVisible();
+    expect((await mail.boundingBox()).width).toBeLessThan(480);
+    const headerHeight = await expectHeaderRow(mail);
+    await searchButton.click();
+    await expect(search).toBeFocused();
+    expect(await expectHeaderRow(mail)).toBeGreaterThan(headerHeight);
+    const searchBox = await mail.locator('.mail-search').boundingBox();
+    const noticeBox = await mail.locator('.mail-notices').boundingBox();
+    expect(searchBox.y + searchBox.height).toBeLessThanOrEqual(noticeBox.y);
+    await search.fill('no matching local mail');
+    await expect(mail.getByText('0 messages', { exact: true })).toBeVisible();
+    for (const name of ['Reply', 'Forward', 'Move to Trash']) {
+      await expect(actions.getByRole('button', { name, exact: true })).toBeDisabled();
+    }
+    await mail.getByRole('button', { name: 'Close Search', exact: true }).click();
+    await expect(searchButton).toBeFocused();
+    await expect(search).toBeHidden();
+    expect(await expectHeaderRow(mail)).toBe(headerHeight);
+    await expect(mail.locator('[data-mail-id]')).toHaveCount(messageCount);
+    await checkPaneDrag(
+      page,
+      mail.getByRole('separator', { name: 'Message List' }),
+      mail.locator('[data-mlist]'),
+      'horizontal'
+    );
+    await helpers.closeAll();
+  } finally {
+    await page.setViewportSize(viewport);
+  }
+}
+
+async function checkMailPanes(page, mail) {
+  const sidebar = mail.getByRole('complementary', { name: 'Mailboxes' });
+  const sidebarDivider = mail.getByRole('separator', { name: 'Mailboxes' });
+  const list = mail.locator('[data-mlist]');
+  const listDivider = mail.getByRole('separator', { name: 'Message List' });
+  const reading = mail.locator('[data-mread]');
+  const frame = await mail.boundingBox();
+  const initialReading = (await reading.boundingBox()).width;
+  const subject = await reading.getByRole('heading').innerText();
+  const sidebarSize = await checkPaneDrag(page, sidebarDivider, sidebar, 'vertical');
+  const listSize = await checkPaneDrag(page, listDivider, list, 'vertical');
+  expect((await reading.boundingBox()).width).toBeCloseTo(initialReading - 96, 0);
+  expect(await mail.boundingBox()).toEqual(frame);
+  await expect(reading.getByRole('heading')).toHaveText(subject);
+
+  await mail.getByRole('button', { name: 'Hide Sidebar', exact: true }).click();
+  await expect(sidebarDivider).toBeHidden();
+  await mail.getByRole('button', { name: 'Show Sidebar', exact: true }).click();
+  await expect(sidebarDivider).toHaveAttribute('aria-valuenow', String(sidebarSize));
+
+  const edge = mail.locator('[data-rz="e"]');
+  const shrink = frame.width - 620;
+  await dragBy(page, edge, -shrink, 0, async () => {
+    await expect.poll(async () => (await mail.boundingBox()).width).toBe(620);
+    await expect.poll(async () => (await list.boundingBox()).width).toBeLessThan(listSize);
+    await expectHeaderRow(mail);
+  });
+  await mail.getByRole('button', { name: 'Search mail', exact: true }).click();
+  const search = mail.getByRole('textbox', { name: 'Search mail', exact: true });
+  await expect(search).toBeFocused();
+  await expectHeaderRow(mail, true);
+  await search.press('Escape');
+  await dragBy(page, edge, shrink, 0, async () => {
+    await expect(listDivider).toHaveAttribute('aria-valuenow', String(listSize));
+  });
+}
+
 export const localMail = {
   name: 'local-mail',
   description: '本地邮件草稿、面板恢复、真实写失败、并发冲突、副本与搜索',
   keys: [
     'localMail.localScope',
+    'localMail.headerLayoutAndSearch',
+    'localMail.resizablePanes',
+    'localMail.headerMovesMessageToTrash',
     'localMail.failedSaveKeepsFields',
     'localMail.hiddenAndReplacedPanelKeepsDraft',
     'localMail.closeAndRestartKeepDraft',
@@ -51,7 +179,12 @@ export const localMail = {
     };
     await session.openDesktop();
     await helpers.closeAll();
+    await checkMailHeader(session);
+    result.headerLayoutAndSearch = true;
     await open();
+    await expect(win()).not.toHaveClass(/\bopening\b/);
+    await checkMailPanes(page, win());
+    result.resizablePanes = true;
     await expect(win()).toContainText('No email service is connected');
     await expect(win().locator('[data-box="Sent"]')).toContainText('Local Sent Archive');
     const sentCount = await rows(`SELECT count(*) FROM "${TABLE}" WHERE mailbox = 'Sent'`);
@@ -60,6 +193,8 @@ export const localMail = {
     await expect(panel()).toBeVisible();
     await field('To').fill('local@example.invalid');
     await field('Subject').fill('failed-mail title');
+    await field('Message').click();
+    await expect(field('Message')).toHaveCSS('outline-style', 'none');
     await field('Message').fill('Local draft 🌏\nSecond line');
     const id = await panel().getAttribute('data-draft-id');
     await sql(`CREATE TRIGGER fail_mail_create BEFORE INSERT ON "${TABLE}"
@@ -156,13 +291,14 @@ export const localMail = {
     await expect(field('Message')).toHaveValue('Edited saved draft\nPreserved newline');
     await panel().getByRole('button', { name: 'Hide Draft' }).click();
     result.persistedDraftEditable = true;
+    await win().getByRole('button', { name: 'Search mail', exact: true }).click();
     for (const query of ['LOCAL@EXAMPLE', 'FAILED-MAIL', 'preserved newline']) {
       await win().getByRole('textbox', { name: 'Search mail', exact: true }).fill(query);
       await expect(win().locator(`[data-mail-id="${id}"]`)).toHaveCount(1);
     }
     await win().getByRole('textbox', { name: 'Search mail', exact: true }).fill('not found');
     await expect(win().locator('[data-mail-id]')).toHaveCount(0);
-    await win().getByRole('textbox', { name: 'Search mail', exact: true }).fill('');
+    await win().getByRole('button', { name: 'Close Search', exact: true }).click();
     await sql(`CREATE TRIGGER fail_mail_flag BEFORE UPDATE ON "${TABLE}"
       BEGIN SELECT RAISE(ABORT, 'Cannot change mail'); END`);
     await win().getByRole('button', { name: 'Flag', exact: true }).click();
@@ -228,7 +364,27 @@ export const localMail = {
     await expect(field('Subject')).toHaveValue(`Fwd: ${sourceTitle}`);
     expect(await field('Message').inputValue()).toContain(sourceBody);
     await panel().getByRole('button', { name: 'Discard Changes', exact: true }).click();
+    const actions = win().getByRole('group', { name: 'Mail actions' });
+    await actions.getByRole('button', { name: 'Reply', exact: true }).click();
+    await expect(field('Subject')).toHaveValue(`Re: ${sourceTitle}`);
+    expect(await field('Message').inputValue()).toContain(sourceBody);
+    await panel().getByRole('button', { name: 'Discard Changes', exact: true }).click();
+    await actions.getByRole('button', { name: 'Forward', exact: true }).click();
+    await expect(field('Subject')).toHaveValue(`Fwd: ${sourceTitle}`);
+    expect(await field('Message').inputValue()).toContain(sourceBody);
+    await panel().getByRole('button', { name: 'Discard Changes', exact: true }).click();
     result.replyAndForwardContent = true;
+    const lastMail = win().locator('[data-mail-id]').last();
+    const trashId = await lastMail.getAttribute('data-mail-id');
+    await lastMail.click();
+    await actions.getByRole('button', { name: 'Move to Trash', exact: true }).click();
+    await expect(win().locator(`[data-mail-id="${trashId}"]`)).toHaveCount(0);
+    await expect(win().locator('[data-mail-id][aria-pressed="true"]')).toHaveClass(/\bon\b/);
+    await win().locator('[data-box="Trash"]').click();
+    await expect(win().locator(`[data-mail-id="${trashId}"]`)).toBeVisible();
+    await expect(win().getByText('1 message', { exact: true })).toBeVisible();
+    await expect(actions.getByRole('button', { name: 'Move to Trash', exact: true })).toBeDisabled();
+    result.headerMovesMessageToTrash = true;
     await helpers.closeAll();
     const imageName = 'Screenshot 2026-07-27 at 4.34.11 PM.png';
     await helpers.desktopIcon(imageName).dblclick();

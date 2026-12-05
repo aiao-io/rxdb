@@ -27,14 +27,13 @@ export class MessageSaveError extends Error {
   }
 }
 
-/** 每个会话保留独立输入；仅明确保存才追加本地消息，成功后才清空对应草稿。 */
+/** 每个会话保留独立输入；发送写入成功后才清空。 */
 export class MessageDrafts {
   private readonly state = signal<ReadonlyMap<string, MessageDraft>>(new Map());
   private readonly writes = new Map<string, Promise<boolean>>();
   private disposed = false;
 
   readonly rows = computed(() => [...this.state().values()]);
-  readonly dirty = computed(() => this.rows().some(row => row.text.trim().length > 0));
   readonly pending = computed(() => this.rows().some(row => row.saving));
 
   constructor(
@@ -49,6 +48,10 @@ export class MessageDrafts {
 
   edit(threadId: string, text: string): void {
     if (this.disposed || this.writes.has(threadId)) return;
+    if (!text) {
+      this.discard(threadId);
+      return;
+    }
     const existing = this.get(threadId);
     this.put({ id: existing?.id ?? this.createId(), threadId, text, saving: false, error: '' });
   }

@@ -1,3 +1,12 @@
+export const LOCAL_ASSISTANT = {
+  id: 'a1a00000-0000-4000-8000-000000000001',
+  name: 'Aiao',
+  color: '#5262a5',
+  timeLabel: '',
+  isGroup: false,
+  position: 0
+} as const;
+
 /** 界面里的一条消息：谁说的，说了什么。 */
 export interface ChatLine {
   readonly from: 'me' | 'them';

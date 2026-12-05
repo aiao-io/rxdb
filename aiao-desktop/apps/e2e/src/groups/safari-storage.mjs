@@ -1,18 +1,129 @@
 import { expect } from 'playwright/test';
 import { surgery } from '../harness/database.mjs';
 
+async function verifyDefaultFavourites(safari) {
+  const favourites = safari.locator('.sf-start .sf-grid').first().locator('.sf-tile');
+  await expect(favourites).toHaveText(['豆包', '百度', '文心助手']);
+  const sites = [
+    ['https://www.doubao.com/chat/', 'doubao'],
+    ['https://www.baidu.com', 'baidu'],
+    ['https://wenxin.baidu.com', 'wenxin']
+  ];
+  for (const [position, [url, icon]] of sites.entries()) {
+    const tile = favourites.nth(position);
+    const image = tile.locator('img');
+    await expect(tile).toHaveAttribute('data-goto', url);
+    await expect(image).toHaveAttribute('src', new RegExp(`^icons/safari/${icon}\\.[a-z]+$`));
+    await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  }
+}
+
+async function verifySmartSearch(safari, address) {
+  await address.fill('baidu');
+  const suggestions = safari.getByRole('listbox');
+  await expect(suggestions.getByRole('group', { name: 'Bookmarks and History' })).toBeVisible();
+  await expect(suggestions.getByRole('option', { name: /百度/ }).first()).toBeVisible();
+  await address.press('ArrowDown');
+  const selection = suggestions.getByRole('option', { selected: true });
+  await expect(selection).toHaveCount(1);
+  const optionId = await selection.getAttribute('id');
+  expect(optionId).toBeTruthy();
+  await expect(address).toHaveAttribute('aria-activedescendant', optionId);
+  await expect(address).toBeFocused();
+  await address.press('Escape');
+  await expect(suggestions).toBeHidden();
+  await expect(address).toBeFocused();
+  await address.fill('apple.com');
+  await address.press('Enter');
+  await address.click();
+  const favourites = suggestions.getByRole('group', { name: 'Favourites' });
+  await expect(favourites.getByRole('option')).toHaveText(['豆包', '百度', '文心助手']);
+  await expect(address).toHaveValue('apple.com');
+  await address.fill('wenxin');
+  await expect(favourites).toBeHidden();
+  const match = suggestions.getByRole('option', { name: /文心助手/ });
+  await expect(match).toHaveText('文心助手wenxin.baidu.com');
+  await match.click();
+  const frame = safari.locator('iframe.sf-frame');
+  await expect(frame).toHaveAttribute('src', 'https://wenxin.baidu.com');
+  await expect(suggestions).toBeHidden();
+
+  await address.click();
+  await favourites.getByRole('option', { name: '百度', exact: true }).click();
+  await expect(frame).toHaveAttribute('src', 'https://www.baidu.com');
+  await expect(suggestions).toBeHidden();
+
+  await address.fill('wenxin');
+  await address.press('ArrowDown');
+  await address.press('Enter');
+  await expect(frame).toHaveAttribute('src', 'https://wenxin.baidu.com');
+  await expect(suggestions).toBeHidden();
+
+  await address.click();
+  const recent = suggestions.getByRole('group', { name: 'Recently Visited' });
+  await recent.getByRole('option', { name: /Apple/ }).click();
+  await expect(address).toHaveValue('apple.com');
+  await expect(frame).toHaveCount(0);
+  await expect(suggestions).toBeHidden();
+}
+
+async function verifyTabReordering(page, safari, address) {
+  const labels = safari.locator('.sf-tab .nm');
+  const initial = ['storage.example.test', 'Apple', 'Start Page'];
+  await safari.locator('[data-newtab]').click();
+  await address.fill('apple.com');
+  await address.press('Enter');
+  await safari.locator('[data-newtab]').click();
+  await expect(labels).toHaveText(initial);
+  const tabs = safari.locator('.sf-tab');
+  const [first, second, last] = await Promise.all([0, 1, 2].map(index => tabs.nth(index).boundingBox()));
+  const windowBox = await safari.boundingBox();
+  const tabY = first.y + first.height / 2;
+  const tabX = box => box.x + box.width / 2;
+  await page.mouse.move(tabX(first), tabY);
+  await page.mouse.down();
+  await page.mouse.move(tabX(last), tabY, { steps: 8 });
+  await expect.poll(async () => (await tabs.nth(0).boundingBox()).x).toBeGreaterThan(second.x);
+  await expect.poll(async () => (await tabs.nth(1).boundingBox()).x).toBeLessThan(second.x - 10);
+  await expect(labels).toHaveText(initial);
+  await page.mouse.up();
+  await expect(labels).toHaveText(['Apple', 'Start Page', 'storage.example.test']);
+  await expect(safari.locator('.sf-tab.on .nm')).toHaveText('Start Page');
+  expect(await safari.boundingBox()).toEqual(windowBox);
+
+  await page.mouse.move(tabX(last), tabY);
+  await page.mouse.down();
+  await page.mouse.move(tabX(first), tabY, { steps: 8 });
+  await page.mouse.move(tabX(first), tabY + 70);
+  await page.mouse.up();
+  await expect(labels).toHaveText(['Apple', 'Start Page', 'storage.example.test']);
+}
+
 export const safariStorage = {
   name: 'safari-storage',
-  description: 'Safari 收藏与历史拒写后可重试，重新打开后仍各保留一条',
-  keys: ['safariStorage.historyRetry', 'safariStorage.bookmarkRetry', 'safariStorage.persisted'],
+  description: 'Safari 地址栏建议、标签拖动、内置收藏及历史写入重试',
+  keys: [
+    'safariStorage.defaultFavourites',
+    'safariStorage.historyRetry',
+    'safariStorage.noPrivacyReport',
+    'safariStorage.bookmarkRetry',
+    'safariStorage.persisted',
+    'safariStorage.smartSearch',
+    'safariStorage.tabReordering'
+  ],
   async run(session) {
     const { page, context, helpers } = session;
     const url = 'https://storage.example.test/article';
-    await context.route(url, route => route.fulfill({ contentType: 'text/html', body: '<p>Article</p>' }));
+    for (const fixture of [url, 'https://wenxin.baidu.com/', 'https://www.baidu.com/']) {
+      await context.route(fixture, route => route.fulfill({ contentType: 'text/html', body: '<p>Article</p>' }));
+    }
     await session.openDesktop();
     await helpers.launch('Safari');
     const safari = helpers.win('safari');
+    await verifyDefaultFavourites(safari);
+    await expect(safari.getByText('Privacy Report', { exact: true })).toHaveCount(0);
     const address = safari.locator('[data-url]');
+    await verifySmartSearch(safari, address);
     const enter = async () => {
       await address.fill(url);
       await address.press('Enter');
@@ -52,10 +163,21 @@ export const safariStorage = {
     await expect(page.locator('#toast')).toHaveText('Added to Favourites');
     await add();
     await expect(page.locator('#toast')).toHaveText('Already in Favourites');
+    await verifyTabReordering(page, safari, address);
     await page.reload();
     await helpers.restored();
     expect(await count('safari_history_entry')).toBe(1);
     expect(await count('safari_bookmark')).toBe(1);
-    return { safariStorage: { historyRetry: true, bookmarkRetry: true, persisted: true } };
+    return {
+      safariStorage: {
+        defaultFavourites: true,
+        noPrivacyReport: true,
+        historyRetry: true,
+        bookmarkRetry: true,
+        persisted: true,
+        smartSearch: true,
+        tabReordering: true
+      }
+    };
   }
 };

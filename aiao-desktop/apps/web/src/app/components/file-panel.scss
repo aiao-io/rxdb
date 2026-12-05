@@ -15,13 +15,7 @@
   width: min(560px, 100%);
   height: min(470px, 100%);
   padding: 16px 18px 14px;
-  border-radius: 12px;
-  background: var(--win);
-  color: var(--txt);
   font-size: 13px;
-  box-shadow:
-    0 0 0 0.5px var(--line-2),
-    var(--shadow-pop);
 }
 .fp-head {
   display: flex;
@@ -143,11 +137,8 @@
   color: var(--txt-2);
 }
 .fp-foot {
-  display: flex;
-  justify-content: flex-end;
-  gap: 9px;
+  margin-block-start: 0;
 }
-.fp-foot .btn,
 .fp-where .btn {
   height: 26px;
 }
@@ -157,4 +148,17 @@
 .fp .btn:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 1px;
+}
+
+.fp-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+.fp-form {
+  display: grid;
+  gap: 8px;
 }

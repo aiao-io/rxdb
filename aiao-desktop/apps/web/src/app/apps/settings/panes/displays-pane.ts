@@ -1,3 +1,4 @@
+import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, inject } from '@angular/core';
 
 import { SystemSettingsStore } from '../../../services/system-settings';
@@ -12,44 +13,63 @@ import { ToggleSwitch } from '../toggle-switch';
   imports: [Icon, Slider, ToggleSwitch],
   host: { style: 'display: contents' },
   template: `
-    <div class="st-label">Built‑in Liquid Retina XDR Display</div>
+    <div class="st-label">{{ i18n.t('settings.displays.builtIn') }}</div>
     <div class="st-group">
       <div class="st-item">
-        <div class="lb">Brightness</div>
+        <div class="lb">{{ i18n.t('settings.displays.brightness') }}</div>
         <div class="rt">
           <svg appIcon="g-sun"></svg>
           <app-slider
+            [label]="i18n.t('settings.displays.brightness')"
             [value]="system.brightness()"
             (valueChange)="system.setBrightness($event)"
             data-slider="sbri"
-            label="Brightness"
             style="max-width: 220px"
           />
         </div>
       </div>
       <div class="st-item">
-        <div class="lb">Automatically adjust brightness</div>
-        <div class="rt"><div [(appSwitch)]="settings.autoBrightness" data-k="autob"></div></div>
+        <div class="lb">{{ i18n.t('settings.displays.autoBrightness') }}</div>
+        <div class="rt">
+          <button
+            [(appSwitch)]="settings.autoBrightness"
+            [attr.aria-label]="i18n.t('settings.displays.autoBrightness')"
+            data-k="autob"
+            type="button"
+          ></button>
+        </div>
       </div>
       <div class="st-item">
-        <div class="lb">True Tone</div>
-        <div class="rt"><div [(appSwitch)]="settings.trueTone" data-k="tt"></div></div>
+        <div class="lb">{{ i18n.t('settings.displays.trueTone') }}</div>
+        <div class="rt">
+          <button
+            [(appSwitch)]="settings.trueTone"
+            [attr.aria-label]="i18n.t('settings.displays.trueTone')"
+            data-k="tt"
+            type="button"
+          ></button>
+        </div>
       </div>
     </div>
-    <div class="st-label">Colour</div>
+    <div class="st-label">{{ i18n.t('settings.displays.colour') }}</div>
     <div class="st-group">
       <div class="st-item">
-        <div class="lb">Colour profile</div>
-        <div class="rt"><span style="font-size: 12px; color: var(--txt-2)">Apple XDR Display (P3‑1600 nits)</span></div>
+        <div class="lb">{{ i18n.t('settings.displays.colourProfile') }}</div>
+        <div class="rt">
+          <span style="font-size: 12px; color: var(--txt-2)">{{ i18n.t('settings.displays.profileXdr') }}</span>
+        </div>
       </div>
       <div class="st-item">
-        <div class="lb">Night Shift</div>
-        <div class="rt"><span style="font-size: 12px; color: var(--txt-2)">Off</span></div>
+        <div class="lb">{{ i18n.t('settings.displays.nightShift') }}</div>
+        <div class="rt">
+          <span style="font-size: 12px; color: var(--txt-2)">{{ i18n.t('shell.controlCentre.off') }}</span>
+        </div>
       </div>
     </div>
   `
 })
 export class DisplaysPane {
+  protected readonly i18n = useI18n();
   protected readonly system = inject(SystemState);
   protected readonly settings = inject(SystemSettingsStore);
 }

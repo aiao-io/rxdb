@@ -9,48 +9,47 @@ import { FocusTrap } from '../../shared/focus-trap';
 @Component({
   selector: 'app-native-uninstall-panel',
   imports: [FocusTrap],
-  host: { class: 'pop' },
-  styles: `
-    :host {
-      box-sizing: border-box;
-      width: min(440px, calc(100vw - 24px));
-      padding: 16px;
-    }
-    h2 {
-      font-size: 15px;
-      margin-block: 0 10px;
-    }
-    p {
-      font-size: 12px;
-      overflow-wrap: anywhere;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 16px;
-    }
-  `,
+  host: { class: 'mac-dialog-popover', style: '--mac-dialog-width: 440px' },
   template: `
-    <div [attr.aria-label]="i18n.t('apps.diskutil.uninstall')" appFocusTrap aria-modal="true" role="dialog">
-      <h2>{{ i18n.t('apps.diskutil.uninstall') }}</h2>
-      <p>{{ i18n.t('apps.diskutil.uninstallSteps') }}</p>
-      <p>{{ i18n.t('apps.diskutil.uninstallKeepBody') }}</p>
+    <div
+      class="mac-dialog mac-dialog--sheet"
+      [attr.aria-label]="i18n.t('apps.diskutil.uninstall')"
+      appFocusTrap
+      aria-modal="true"
+      role="dialog"
+    >
+      <h2 class="mac-dialog-title">{{ i18n.t('apps.diskutil.uninstall') }}</h2>
+      <p class="mac-dialog-message">{{ i18n.t('apps.diskutil.uninstallSteps') }}</p>
+      <p class="mac-dialog-message">{{ i18n.t('apps.diskutil.uninstallKeepBody') }}</p>
       @if (workspacePath(); as path) {
-        <p>
+        <p class="mac-dialog-message">
           {{ i18n.t('apps.diskutil.workspacePath') }} <b>{{ path }}</b>
         </p>
       }
-      <p>{{ i18n.t('apps.diskutil.uninstallEraseBody') }}</p>
-      <p>{{ i18n.t('apps.diskutil.uninstallBackupBody') }}</p>
-      <div class="actions">
-        <button class="btn pri" (click)="requestExit('retain-workspace')" data-uninstall-keep type="button">
-          {{ i18n.t('apps.diskutil.uninstallKeep') }}
-        </button>
-        <button class="btn" (click)="requestExit('erase-workspace')" data-uninstall-erase type="button">
+      <p class="mac-dialog-message">{{ i18n.t('apps.diskutil.uninstallEraseBody') }}</p>
+      <p class="mac-dialog-message">{{ i18n.t('apps.diskutil.uninstallBackupBody') }}</p>
+      <div class="mac-dialog-actions">
+        <button
+          class="mac-dialog-button mac-dialog-button--destructive"
+          (click)="requestExit('erase-workspace')"
+          data-uninstall-erase
+          tabindex="0"
+          type="button"
+        >
           {{ i18n.t('apps.diskutil.uninstallErase') }}
         </button>
-        <button class="btn" (click)="popover.close()" type="button">{{ i18n.t('apps.diskutil.cancel') }}</button>
+        <button class="mac-dialog-button" (click)="popover.close()" data-autofocus tabindex="0" type="button">
+          {{ i18n.t('apps.diskutil.cancel') }}
+        </button>
+        <button
+          class="mac-dialog-button mac-dialog-button--primary"
+          (click)="requestExit('retain-workspace')"
+          data-uninstall-keep
+          tabindex="0"
+          type="button"
+        >
+          {{ i18n.t('apps.diskutil.uninstallKeep') }}
+        </button>
       </div>
     </div>
   `

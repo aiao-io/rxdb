@@ -6,7 +6,7 @@ import { DesktopData } from '../../data/desktop-data';
 import { ALL_ROWS, liveQuery } from '../../data/live-query';
 import { time12Plain } from '../../shared/format';
 import { LocalMessage, MessageSaveError } from './message-drafts';
-import { buildChats } from './messages-model';
+import { buildChats, LOCAL_ASSISTANT } from './messages-model';
 import { ChatMessage, ChatThread } from './messages.entities';
 
 /** 某个会话里的全部消息。 */
@@ -34,42 +34,32 @@ export class MessagesStore {
     ChatMessage
   );
 
-  /** 全部会话（最新建的在最前）连同各自的消息（按发送顺序）。 */
-  readonly chats = computed(() => buildChats(this.threads(), this.lines()));
+  /** 助手固定排在顶部，其余会话按创建顺序排列。 */
+  readonly chats = computed(() => {
+    const threads = this.threads();
+    const assistant = threads.find(thread => thread.id === LOCAL_ASSISTANT.id);
+    return buildChats([assistant ?? LOCAL_ASSISTANT, ...threads.filter(thread => thread !== assistant)], this.lines());
+  });
 
   /** 按稳定 ID 追加本地记录，重试不会重复插入，不产生任何远程发送。 */
   append(message: LocalMessage): Promise<void> {
-    return this.data.transaction(async executor => {
-      const threads = executor.getRepository(ChatThread);
-      const [thread] = await threads.find({
-        where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: message.threadId }] },
-        limit: 1
-      });
-      if (!thread) throw new MessageSaveError('missing', key => this.i18n.t(key));
-      const messages = executor.getRepository(ChatMessage);
-      const [existing] = await messages.find({
-        where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: message.id }] },
-        limit: 1
-      });
-      if (existing) {
-        if (existing.threadId !== message.threadId || existing.text !== message.text || existing.sender !== 'me')
-          throw new MessageSaveError('conflict', key => this.i18n.t(key));
-        return;
-      }
-      const [last] = await messages.find({
-        where: inThread(message.threadId),
-        orderBy: [{ field: 'position', sort: 'desc' }],
-        limit: 1
-      });
-      await messages.create(
-        this.data.instantiate(ChatMessage, {
-          ...message,
-          sender: 'me',
-          position: last ? last.position + 1 : 0
-        })
-      );
-      await threads.update(thread, { timeLabel: time12Plain(new Date()) });
+    return this.appendLine({ ...message, sender: 'me' });
+  }
+
+  async assistantHistory() {
+    const repository = await this.data.repository(ChatMessage);
+    const lines = await repository.find({
+      where: inThread(LOCAL_ASSISTANT.id),
+      orderBy: [{ field: 'position', sort: 'desc' }],
+      limit: 48
     });
+    const last = lines[0];
+    if (last?.sender !== 'me') return;
+    return { promptId: last.id, lines: lines.toReversed().map(line => ({ from: line.sender, text: line.text })) };
+  }
+
+  appendReply(promptId: ChatMessage['id'], text: string): Promise<void> {
+    return this.appendLine({ id: crypto.randomUUID(), threadId: LOCAL_ASSISTANT.id, sender: 'them', text }, promptId);
   }
 
   /** 新建一个空会话（像 ⌘N 那样），排在列表最前面；返回新会话的编号。 */
@@ -103,6 +93,45 @@ export class MessagesStore {
       const lines = await messages.find({ where: inThread(threadId) });
       for (const line of lines) await messages.remove(line);
       await threads.remove(thread);
+    });
+  }
+
+  private appendLine(message: LocalMessage & Pick<ChatMessage, 'sender'>, replyTo?: string): Promise<void> {
+    return this.data.transaction(async executor => {
+      const threads = executor.getRepository(ChatThread);
+      const [existingThread] = await threads.find({
+        where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: message.threadId }] },
+        limit: 1
+      });
+      const messages = executor.getRepository(ChatMessage);
+      const [last] = await messages.find({
+        where: inThread(message.threadId),
+        orderBy: [{ field: 'position', sort: 'desc' }],
+        limit: 1
+      });
+      if (replyTo && (!existingThread || last?.id !== replyTo)) return;
+      const thread =
+        existingThread ??
+        (message.threadId === LOCAL_ASSISTANT.id ?
+          await threads.create(this.data.instantiate(ChatThread, LOCAL_ASSISTANT))
+        : undefined);
+      if (!thread) throw new MessageSaveError('missing', key => this.i18n.t(key));
+      const [existing] = await messages.find({
+        where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: message.id }] },
+        limit: 1
+      });
+      if (existing) {
+        if (existing.threadId !== message.threadId || existing.text !== message.text || existing.sender !== message.sender)
+          throw new MessageSaveError('conflict', key => this.i18n.t(key));
+        return;
+      }
+      await messages.create(
+        this.data.instantiate(ChatMessage, {
+          ...message,
+          position: last ? last.position + 1 : 0
+        })
+      );
+      await threads.update(thread, { timeLabel: time12Plain(new Date()) });
     });
   }
 }

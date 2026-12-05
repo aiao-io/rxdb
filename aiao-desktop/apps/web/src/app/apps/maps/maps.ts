@@ -7,7 +7,6 @@ import {
   afterNextRender,
   afterRenderEffect,
   computed,
-  effect,
   inject,
   signal,
   untracked,
@@ -32,13 +31,16 @@ import {
   arrowDelta,
   latAt,
   lonAt,
+  mapScale,
+  pinOffset,
   pointLatLon,
   tileUrl,
   worldX,
   worldY,
   zoomForBox
 } from './maps-geo';
-import { PlaceSpot, samePlace } from './maps-places';
+import { MapsKey } from './maps-key';
+import { HOME_SPOT, MAP_LANDMARKS, PlaceSpot, mapLinks, samePlace } from './maps-places';
 import { isPlaceSpotList, recordRecent, suggestRecent } from './maps-suggest';
 import { MapPlace } from './maps.entities';
 
@@ -49,29 +51,11 @@ type MapResults =
   | { readonly status: 'searching' }
   | { readonly status: 'empty'; readonly query: string }
   | { readonly status: 'failed'; readonly query: string }
+  | { readonly status: 'local'; readonly spots: readonly PlaceSpot[] }
   | { readonly status: 'hits'; readonly hits: readonly Place[] };
 
-/** 输入中的建议面板：最近地点 + 远程命中。 */
-type SuggestPanel = {
-  readonly status: 'hits';
-  readonly query: string;
-  readonly recent: readonly PlaceSpot[];
-  readonly hits: readonly Place[];
-  readonly loading: boolean;
-};
-
-/** 最近地点的偏好键。 */
 const RECENT_KEY = 'maps:recent';
-/** 建议请求的防抖（Nominatim 使用政策：只在输入停顿后查一次）。 */
-const SUGGEST_DELAY = 500;
-/** 至少两个字符才发建议请求。 */
-const SUGGEST_MIN = 2;
-
-/** 地图左上角的地点卡片。 */
-interface MapCard {
-  readonly title: string;
-  readonly sub: string;
-}
+const SEARCH_INTERVAL = 1_000;
 
 interface TileEntry {
   readonly img: HTMLImageElement;
@@ -82,6 +66,7 @@ interface TileEntry {
 
 /** 一次拖动：起点指针、起点的世界像素坐标，以及是否真的动过。 */
 interface Drag {
+  readonly pointerId: number;
   readonly x: number;
   readonly y: number;
   readonly worldX: number;
@@ -91,8 +76,9 @@ interface Drag {
 
 const MIN_ZOOM = 2;
 const MAX_ZOOM = 19;
+const TILE_CHECK_TIMEOUT = 10_000;
 /** 点在这些浮层上不拖动也不双击缩放。 */
-const OVERLAYS = '.zoom,.card,.results,.offline';
+const OVERLAYS = '.map-tools,.card,.results,.offline,.map-attribution';
 
 const placeName = (place: Place): string => place.name || place.display_name.split(',')[0];
 
@@ -103,17 +89,19 @@ const titleIs = (title: string) => ({
 
 /**
  * 地图：Web Mercator 的 256px 瓦片放在一个整体平移的图层里，支持拖动、滚轮与双击缩放、搜索和落针。
- * 「Save」把当前地点收藏进本地库，收藏出现在菜单栏的 Favourites 菜单里。
+ * 视口与选中的地点各自独立，收藏与最近地点由本地库保存。
  */
 @Component({
   selector: 'app-maps',
   imports: [Icon, TrafficLights],
   host: { style: 'display: contents' },
-  templateUrl: './maps.html'
+  templateUrl: './maps.html',
+  styleUrl: './maps.scss'
 })
 export class MapsApp {
   private readonly win = inject(DesktopWindow);
   private readonly system = inject(SystemState);
+  private readonly mapsKey = inject(MapsKey);
   private readonly toast = inject(Toast);
   private readonly renderer = inject(Renderer2);
   private readonly data = inject(DesktopData);
@@ -138,22 +126,41 @@ export class MapsApp {
   private searchSeq = 0;
   private searchController: AbortController | null = null;
   private tileGeneration = 0;
+  private tileCheck: AbortController | undefined;
   private closed = false;
-  /** 建议请求的序号与控制器：过期的响应不能顶掉新的。 */
-  private suggestSeq = 0;
-  private suggestTimer: ReturnType<typeof setTimeout> | undefined;
-  private suggestController: AbortController | null = null;
-  /** 最近使用的地点，存偏好，启动时恢复。 */
-  private readonly recentState = signal<readonly PlaceSpot[]>([]);
-  private readonly restoredRecent = signal(false);
+  private drag: Drag | null = null;
+  private lastSearchRequest = -SEARCH_INTERVAL;
   protected readonly i18n = useI18n();
+  protected readonly windowId = this.win.id;
 
-  protected readonly card = signal<MapCard>({ title: CUPERTINO.title, sub: CUPERTINO.sub });
+  protected readonly sidebarOpen = signal(true);
+  protected readonly query = signal('');
+  protected readonly selected = signal(HOME_SPOT);
+  protected readonly zoomLevel = signal(CUPERTINO.zoom);
+  protected readonly minZoom = MIN_ZOOM;
+  protected readonly maxZoom = MAX_ZOOM;
+  protected readonly scale = signal(mapScale(CUPERTINO.lat, CUPERTINO.zoom), {
+    equal: (a, b) => a.meters === b.meters && a.pixels === b.pixels
+  });
+  protected readonly recent = computed(() => this.preferences.get(RECENT_KEY, isPlaceSpotList) ?? []);
+  protected readonly sections = computed(() => [
+    { id: 'explore', title: this.i18n.t('apps.maps.explore'), icon: 'g-pin', spots: MAP_LANDMARKS },
+    { id: 'favourites', title: this.i18n.t('apps.maps.sectionFavourites'), icon: 'g-star', spots: this.places() },
+    { id: 'recent', title: this.i18n.t('apps.maps.recent'), icon: 'g-clock-a', spots: this.recent() }
+  ]);
+  protected readonly isFavourite = computed(() => this.places().some(place => samePlace(place, this.selected())));
+  protected readonly saving = signal(false);
+  protected readonly links = computed(() => mapLinks(this.selected()));
   protected readonly results = signal<MapResults | null>(null);
-  protected readonly suggest = signal<SuggestPanel | null>(null);
+  protected readonly suggestions = computed(() => this.localMatches(this.query()));
   protected readonly offline = signal(false);
-  protected readonly loadingTiles = signal(true);
+  protected readonly loadingTiles = signal(false);
+  protected readonly hasMapKey = computed(() => this.mapsKey.value().length > 0);
+  protected readonly editingMapKey = signal(false);
+  protected readonly mapKeyEditorOpen = computed(() => !this.hasMapKey() || this.editingMapKey());
+  protected readonly tileAccess = signal<'unchecked' | 'checking' | 'ready' | 'failed'>('unchecked');
   protected readonly placeName = placeName;
+  protected readonly samePlace = samePlace;
 
   constructor() {
     const menus = inject(DesktopMenus);
@@ -177,7 +184,7 @@ export class MapsApp {
               {
                 id: 'home',
                 label: this.i18n.t('apps.maps.goToCupertino'),
-                run: () => this.goto(CUPERTINO.lat, CUPERTINO.lon, CUPERTINO.zoom, CUPERTINO.title, CUPERTINO.sub)
+                run: () => this.choose(HOME_SPOT)
               }
             ],
             [favourites]: this.favouriteEntries()
@@ -186,32 +193,19 @@ export class MapsApp {
         )
       )
     );
-    /* 最近地点：恢复偏好，之后每次记录写回。 */
-    this.preferences.ready.then(
-      () => {
-        const saved = this.preferences.get(RECENT_KEY, isPlaceSpotList);
-        if (saved) this.recentState.set(saved);
-        this.restoredRecent.set(true);
-      },
-      () => undefined
-    );
-    effect(() => {
-      const recent = this.recentState();
-      if (!this.restoredRecent()) return;
-      untracked(() => void this.preferences.set(RECENT_KEY, recent).catch(() => undefined));
-    });
     destroyRef.onDestroy(() => {
       this.closed = true;
       this.searchController?.abort();
-      this.suggestController?.abort();
-      clearTimeout(this.suggestTimer);
+      this.tileCheck?.abort();
     });
-    this.win.afterResize.subscribe(() => this.layout());
-    /* 窗口刚创建时再等一帧，尺寸才是真的。 */
-    afterNextRender(() => requestAnimationFrame(() => this.layout()));
-    /* 深色主题换另一套底图：旧瓦片全部作废，按新风格重排。 */
+    afterNextRender(() => {
+      const observer = new ResizeObserver(() => this.layout());
+      observer.observe(this.mapBox().nativeElement);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
     afterRenderEffect(() => {
       this.system.theme();
+      this.mapsKey.value();
       untracked(() => this.restyle());
     });
   }
@@ -231,184 +225,21 @@ export class MapsApp {
   }
 
   protected down(event: PointerEvent): void {
-    if ((event.target as Element).closest(OVERLAYS)) return;
-    const box = this.mapBox().nativeElement;
-    box.setPointerCapture(event.pointerId);
-    const drag: Drag = {
+    if (event.button !== 0 || this.drag || this.isOverlay(event)) return;
+    this.mapBox().nativeElement.setPointerCapture(event.pointerId);
+    this.drag = {
+      pointerId: event.pointerId,
       x: event.clientX,
       y: event.clientY,
       worldX: worldX(this.lon, this.z),
       worldY: worldY(this.lat, this.z),
       moved: false
     };
-    const stopMove = this.renderer.listen(box, 'pointermove', (move: PointerEvent) => this.pan(drag, move));
-    const stopUp = this.renderer.listen(box, 'pointerup', () => {
-      stopMove();
-      stopUp();
-      if (drag.moved)
-        this.card.set({
-          title: this.i18n.t('apps.maps.droppedPin'),
-          sub: `${this.lat.toFixed(4)}, ${this.lon.toFixed(4)}`
-        });
-    });
   }
 
-  /** 滚轮以指针为中心缩放，和所有地图一样。 */
-  protected wheel(event: WheelEvent): void {
-    event.preventDefault();
-    this.zoomAt(event, event.deltaY < 0 ? 1 : -1);
-  }
-
-  protected doubleClick(event: MouseEvent): void {
-    if ((event.target as Element).closest(OVERLAYS)) return;
-    this.zoomAt(event, 1);
-  }
-
-  protected directions(): void {
-    this.toast.show(this.i18n.t('apps.maps.noRouting', { name: this.card().title }));
-  }
-
-  protected save(): void {
-    const { title, sub } = this.card();
-    const spot: PlaceSpot = { title, subtitle: sub, latitude: this.lat, longitude: this.lon, zoom: this.z };
-    void this.keep(spot);
-    this.recordSpot(spot);
-    this.toast.show(this.i18n.t('apps.maps.addedToFavourites', { name: title }));
-  }
-
-  /** 方向键平移：一次一块瓦片的距离；焦点在输入框或按钮上时不动。 */
-  protected key(event: KeyboardEvent): void {
-    if ((event.target as Element).closest('input, button')) return;
-    const delta = arrowDelta(event.key);
-    if (!delta) return;
-    event.preventDefault();
-    this.panBy(delta[0], delta[1]);
-  }
-
-  /** 地图右键：落针、复制坐标、收藏与回 Cupertino。 */
-  protected menu(event: MouseEvent): void {
-    event.preventDefault();
-    const box = this.mapBox().nativeElement.getBoundingClientRect();
-    const point = pointLatLon(
-      this.lat,
-      this.lon,
-      this.z,
-      event.clientX - box.left - box.width / 2,
-      event.clientY - box.top - box.height / 2
-    );
-    this.popover.contextMenu(
-      event,
-      [
-        {
-          id: 'pin',
-          label: this.i18n.t('apps.maps.dropPin'),
-          run: () => {
-            this.lat = point.lat;
-            this.lon = point.lon;
-            this.card.set({
-              title: this.i18n.t('apps.maps.droppedPin'),
-              sub: `${point.lat.toFixed(4)}, ${point.lon.toFixed(4)}`
-            });
-            this.layout();
-          }
-        },
-        { id: 'copy', label: this.i18n.t('apps.maps.copyCoordinates'), run: () => void this.copyCoordinates(point) },
-        '-',
-        {
-          id: 'save',
-          label: this.i18n.t('apps.maps.saveToFavourites'),
-          run: () => {
-            this.lat = point.lat;
-            this.lon = point.lon;
-            this.save();
-          }
-        },
-        {
-          id: 'home',
-          label: this.i18n.t('apps.maps.goToCupertino'),
-          run: () => this.goto(CUPERTINO.lat, CUPERTINO.lon, CUPERTINO.zoom, CUPERTINO.title, CUPERTINO.sub)
-        }
-      ],
-      this.i18n.t('apps.maps.actions')
-    );
-  }
-
-  /** 输入防抖后拉取建议：最近地点即时出现，远程命中按 Nominatim 政策限频。 */
-  protected input(event: Event, field: HTMLInputElement): void {
-    const query = field.value.trim();
-    clearTimeout(this.suggestTimer);
-    if (query.length < SUGGEST_MIN) {
-      this.clearSuggest();
-      return;
-    }
-    this.suggestTimer = setTimeout(() => void this.fetchSuggest(query), SUGGEST_DELAY);
-  }
-
-  protected find(event: Event, field: HTMLInputElement): void {
-    event.preventDefault();
-    this.clearSuggest();
-    void this.search(field.value.trim());
-  }
-
-  protected dismiss(field: HTMLInputElement): void {
-    field.value = '';
-    this.clearResults();
-    this.clearSuggest();
-  }
-
-  protected pick(place: Place): void {
-    const zoom = place.boundingbox ? zoomForBox(place.boundingbox.map(Number)) : 15;
-    const title = placeName(place);
-    const subtitle = place.display_name.split(',').slice(1, 4).join(',').trim();
-    this.goto(+place.lat, +place.lon, zoom, title, subtitle);
-    this.recordSpot({ title, subtitle, latitude: +place.lat, longitude: +place.lon, zoom });
-    this.clearResults();
-  }
-
-  /** 点建议面板里的最近地点：直接回那里。 */
-  protected pickRecent(spot: PlaceSpot): void {
-    this.goto(spot.latitude, spot.longitude, spot.zoom, spot.title, spot.subtitle);
-    this.recordSpot(spot);
-    this.clearResults();
-    this.clearSuggest();
-  }
-
-  /** 收藏一处地点；库里已经有同一处就不重复添加。 */
-  protected retryTiles(): void {
-    this.restyle();
-  }
-
-  protected retrySearch(): void {
-    const panel = this.results();
-    if (panel?.status === 'failed') void this.search(panel.query);
-  }
-
-  private async keep(spot: PlaceSpot): Promise<void> {
-    await this.data.transaction(async executor => {
-      const places = executor.getRepository(MapPlace);
-      const sameTitle = await places.find({ where: titleIs(spot.title) });
-      if (sameTitle.some(place => samePlace(place, spot))) return;
-      await places.create(this.data.instantiate(MapPlace, spot));
-    });
-  }
-
-  /** 菜单栏 Favourites 菜单：每处收藏一项，点了回到那里。 */
-  private favouriteEntries(): MenuEntry[] {
-    const places = this.places();
-    if (!places.length) return [{ id: 'none', label: this.i18n.t('apps.maps.noFavourites'), disabled: true }];
-    return places.map(place => ({
-      id: place.id,
-      label: place.title,
-      run: () => this.goto(place.latitude, place.longitude, place.zoom, place.title, place.subtitle)
-    }));
-  }
-
-  private zoomAt(event: MouseEvent, dir: number): void {
-    const rect = this.mapBox().nativeElement.getBoundingClientRect();
-    this.zoom(dir, event.clientX - rect.left - rect.width / 2, event.clientY - rect.top - rect.height / 2);
-  }
-
-  private pan(drag: Drag, event: PointerEvent): void {
+  protected pan(event: PointerEvent): void {
+    const drag = this.drag;
+    if (drag?.pointerId !== event.pointerId) return;
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
     if (!drag.moved && Math.hypot(dx, dy) < 2) return;
@@ -418,12 +249,219 @@ export class MapsApp {
     this.layout();
   }
 
-  private goto(lat: number, lon: number, zoom: number, title: string, sub: string): void {
-    this.lat = lat;
-    this.lon = lon;
-    if (zoom) this.z = clamp(zoom, MIN_ZOOM, MAX_ZOOM);
+  protected endDrag(event: PointerEvent): void {
+    if (this.drag?.pointerId === event.pointerId) this.drag = null;
+  }
+
+  protected wheel(event: WheelEvent): void {
+    if (this.isOverlay(event)) return;
+    event.preventDefault();
+    this.zoomAt(event, event.deltaY < 0 ? 1 : -1);
+  }
+
+  protected doubleClick(event: MouseEvent): void {
+    if (this.isOverlay(event)) return;
+    this.zoomAt(event, 1);
+  }
+
+  protected center(): void {
+    this.goto(this.selected(), this.z);
+  }
+
+  protected copySelected(): void {
+    const { latitude, longitude } = this.selected();
+    void this.copyCoordinates({ lat: latitude, lon: longitude });
+  }
+
+  protected toggleFavourite(): void {
+    void this.writeFavourite(this.selected(), !this.isFavourite());
+  }
+
+  /** 方向键平移：一次一块瓦片的距离；焦点在输入框或按钮上时不动。 */
+  protected key(event: KeyboardEvent): void {
+    if (this.isOverlay(event)) return;
+    const delta = arrowDelta(event.key);
+    if (!delta) return;
+    event.preventDefault();
+    this.panBy(delta[0], delta[1]);
+  }
+
+  /** 地图右键：落针、复制坐标、收藏与回 Cupertino。 */
+  protected menu(event: MouseEvent): void {
+    if (this.isOverlay(event)) return;
+    event.preventDefault();
+    const box = this.mapBox().nativeElement.getBoundingClientRect();
+    const point = pointLatLon(
+      this.lat,
+      this.lon,
+      this.z,
+      event.clientX - box.left - box.width / 2,
+      event.clientY - box.top - box.height / 2
+    );
+    const lon = point.lon - Math.floor((point.lon + 180) / 360) * 360;
+    const spot: PlaceSpot = {
+      title: this.i18n.t('apps.maps.droppedPin'),
+      subtitle: `${point.lat.toFixed(4)}, ${lon.toFixed(4)}`,
+      latitude: point.lat,
+      longitude: lon,
+      zoom: this.z
+    };
+    this.popover.contextMenu(
+      event,
+      [
+        { id: 'pin', label: this.i18n.t('apps.maps.dropPin'), run: () => this.choose(spot) },
+        {
+          id: 'copy',
+          label: this.i18n.t('apps.maps.copyCoordinates'),
+          run: () => void this.copyCoordinates({ lat: point.lat, lon })
+        },
+        '-',
+        {
+          id: 'save',
+          label: this.i18n.t('apps.maps.saveToFavourites'),
+          run: () => void this.writeFavourite(spot, true)
+        },
+        { id: 'home', label: this.i18n.t('apps.maps.goToCupertino'), run: () => this.choose(HOME_SPOT) }
+      ],
+      this.i18n.t('apps.maps.actions')
+    );
+  }
+
+  protected input(query: string): void {
+    this.clearResults();
+    this.query.set(query);
+  }
+
+  protected find(event: Event): void {
+    event.preventDefault();
+    const query = this.query().trim();
+    if (!query) return;
+    const spots = this.suggestions();
+    if (!spots.length) {
+      void this.search(query);
+      return;
+    }
+    this.clearResults();
+    this.results.set({ status: 'local', spots });
+  }
+
+  protected dismiss(): void {
+    this.input('');
+  }
+
+  protected pick(place: Place): void {
+    this.choose({
+      title: placeName(place),
+      subtitle: place.display_name.split(',').slice(1, 4).join(',').trim(),
+      latitude: Number(place.lat),
+      longitude: Number(place.lon),
+      zoom: place.boundingbox ? zoomForBox(place.boundingbox.map(Number)) : 15
+    });
+  }
+
+  protected choose({ title, subtitle, latitude, longitude, zoom }: PlaceSpot): void {
+    const spot = { title, subtitle, latitude, longitude, zoom };
+    this.goto(spot);
+    this.recordSpot(spot);
+    this.dismiss();
+  }
+
+  protected clearRecents(): void {
+    void this.preferences.set(RECENT_KEY, []).catch(() => this.recentFailed());
+  }
+
+  protected openMapKeyEditor(input: HTMLInputElement): void {
+    this.editingMapKey.set(true);
+    requestAnimationFrame(() => input.focus());
+  }
+
+  protected applyMapKey(event: SubmitEvent, input: HTMLInputElement, opener: HTMLButtonElement): void {
+    event.preventDefault();
+    const key = input.value.trim();
+    if (!key) return;
+    if (key === this.mapsKey.value()) this.restyle();
+    this.mapsKey.set(key);
+    this.closeMapKeyEditor(input, opener);
+  }
+
+  protected closeMapKeyEditor(input: HTMLInputElement, opener: HTMLButtonElement): void {
+    input.value = '';
+    this.editingMapKey.set(false);
+    opener.focus();
+  }
+
+  protected clearMapKey(input: HTMLInputElement): void {
+    input.value = '';
+    this.mapsKey.set('');
+    input.focus();
+  }
+
+  protected retryTiles(): void {
+    this.restyle();
+  }
+
+  protected retrySearch(): void {
+    const panel = this.results();
+    if (panel?.status === 'failed') void this.search(panel.query);
+  }
+
+  private localMatches(query: string): readonly PlaceSpot[] {
+    const places = [...MAP_LANDMARKS, ...this.recent(), ...this.places()];
+    const matches: PlaceSpot[] = [];
+    for (const spot of suggestRecent(places, query)) {
+      if (matches.some(item => samePlace(item, spot))) continue;
+      matches.push(spot);
+      if (matches.length === 6) break;
+    }
+    return matches;
+  }
+
+  private async writeFavourite(spot: PlaceSpot, keep: boolean): Promise<void> {
+    if (this.saving()) return;
+    this.saving.set(true);
+    try {
+      await this.data.transaction(async executor => {
+        const places = executor.getRepository(MapPlace);
+        const sameTitle = await places.find({ where: titleIs(spot.title) });
+        const existing = sameTitle.find(place => samePlace(place, spot));
+        if (keep && !existing) await places.create(this.data.instantiate(MapPlace, spot));
+        if (!keep && existing) await places.remove(existing);
+      });
+      const key = keep ? 'apps.maps.addedToFavourites' : 'apps.maps.removedFromFavourites';
+      this.toast.show(this.i18n.t(key, { name: spot.title }));
+    } catch {
+      this.toast.show(this.i18n.t('error.maps.favouriteFailed'));
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  /** 菜单栏 Favourites 菜单：每处收藏一项，点了回到那里。 */
+  private favouriteEntries(): MenuEntry[] {
+    const places = this.places();
+    if (!places.length) return [{ id: 'none', label: this.i18n.t('apps.maps.noFavourites'), disabled: true }];
+    return places.map(place => ({
+      id: place.id,
+      label: place.title,
+      run: () => this.choose(place)
+    }));
+  }
+
+  private zoomAt(event: MouseEvent, dir: number): void {
+    const rect = this.mapBox().nativeElement.getBoundingClientRect();
+    this.zoom(dir, event.clientX - rect.left - rect.width / 2, event.clientY - rect.top - rect.height / 2);
+  }
+
+  private isOverlay(event: Event): boolean {
+    return event.target instanceof Element && event.target.closest(OVERLAYS) !== null;
+  }
+
+  private goto(spot: PlaceSpot, zoom = spot.zoom): void {
+    this.selected.set(spot);
+    this.lat = spot.latitude;
+    this.lon = spot.longitude;
+    this.z = clamp(zoom, MIN_ZOOM, MAX_ZOOM);
     this.layout();
-    if (title) this.card.set({ title, sub });
     /* 重放一遍落针动画，到达才看得见。 */
     const pin = this.pin().nativeElement;
     pin.style.animation = 'none';
@@ -434,9 +472,11 @@ export class MapsApp {
 
   private restyle(): void {
     this.tileGeneration++;
+    this.tileCheck?.abort();
+    this.tileAccess.set('unchecked');
     this.fails = 0;
     this.offline.set(false);
-    this.loadingTiles.set(true);
+    this.loadingTiles.set(this.hasMapKey());
     this.tiles.forEach(tile => tile.img.remove());
     this.tiles.clear();
     this.layout();
@@ -448,6 +488,13 @@ export class MapsApp {
     const width = box.clientWidth;
     const height = box.clientHeight;
     if (!width || !height) return;
+
+    this.zoomLevel.set(this.z);
+    this.scale.set(mapScale(this.lat, this.z));
+    const offset = pinOffset({ latitude: this.lat, longitude: this.lon, zoom: this.z }, this.selected());
+    const pin = this.pin().nativeElement;
+    pin.style.left = `${width / 2 + offset.x}px`;
+    pin.style.top = `${height / 2 + offset.y}px`;
 
     /* 视口左上角的世界像素坐标。 */
     const left = worldX(this.lon, this.z) - width / 2;
@@ -465,25 +512,67 @@ export class MapsApp {
       'transform',
       `translate3d(${-Math.round(left)}px,${-Math.round(top)}px,0)`
     );
-    this.fill(range);
+    const apiKey = this.mapsKey.value();
+    if (!apiKey) return;
+    if (this.tileAccess() === 'unchecked') void this.checkTileAccess(apiKey);
+    if (this.tileAccess() !== 'ready') return;
+    this.fill(range, apiKey);
     this.prune(range);
   }
 
-  private fill(range: { x0: number; x1: number; y0: number; y1: number }): void {
-    const rows = 1 << this.z;
-    for (let x = range.x0; x <= range.x1; x++) {
-      for (let y = Math.max(range.y0, 0); y <= Math.min(range.y1, rows - 1); y++) this.ensureTile(x, y);
+  /** CARTO 的鉴权提示图也返回 HTTP 200，因此先验证当前中心点的 @2x 瓦片尺寸。 */
+  private async checkTileAccess(apiKey: string): Promise<void> {
+    this.tileAccess.set('checking');
+    const controller = new AbortController();
+    this.tileCheck = controller;
+    const generation = this.tileGeneration;
+    const tileCount = 1 << this.z;
+    const x = Math.floor(worldX(this.lon, this.z) / TILE);
+    const y = clamp(Math.floor(worldY(this.lat, this.z) / TILE), 0, tileCount - 1);
+    const url = tileUrl(this.wrapTileX(x), y, this.z, this.system.theme() === 'dark', true, apiKey);
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(TILE_CHECK_TIMEOUT)]);
+    try {
+      const response = await fetch(url, { redirect: 'error', referrerPolicy: 'strict-origin', signal });
+      if (!response.ok) throw new Error('CARTO tile unavailable');
+      const tile = await createImageBitmap(await response.blob());
+      const ready = tile.width === TILE * 2 && tile.height === TILE * 2;
+      tile.close();
+      this.finishTileCheck(generation, ready);
+    } catch {
+      this.finishTileCheck(generation, false);
     }
   }
 
-  private ensureTile(x: number, y: number): void {
+  private finishTileCheck(generation: number, ready: boolean): void {
+    if (this.closed || generation !== this.tileGeneration) return;
+    this.tileCheck = undefined;
+    this.tileAccess.set(ready ? 'ready' : 'failed');
+    if (ready) this.layout();
+    else this.online(false);
+  }
+
+  /** 地图在东西方向环绕，CARTO 只接收落在世界宽度内的横坐标。 */
+  private wrapTileX(x: number): number {
+    const columns = 1 << this.z;
+    return ((x % columns) + columns) % columns;
+  }
+
+  private fill(range: { x0: number; x1: number; y0: number; y1: number }, apiKey: string): void {
+    const rows = 1 << this.z;
+    for (let x = range.x0; x <= range.x1; x++) {
+      for (let y = Math.max(range.y0, 0); y <= Math.min(range.y1, rows - 1); y++) this.ensureTile(x, y, apiKey);
+    }
+  }
+
+  private ensureTile(x: number, y: number, apiKey: string): void {
     const z = this.z;
-    const columns = 1 << z;
-    const wrapped = ((x % columns) + columns) % columns; // 东西向绕地球一圈
+    const wrapped = this.wrapTileX(x);
     const key = `${z}/${wrapped}/${y}/${x}`;
     if (this.tiles.has(key)) return;
 
     const img: HTMLImageElement = this.renderer.createElement('img');
+    img.crossOrigin = 'anonymous';
+    img.referrerPolicy = 'strict-origin';
     this.renderer.setAttribute(img, 'alt', '');
     this.renderer.setStyle(img, 'left', `${x * TILE}px`);
     this.renderer.setStyle(img, 'top', `${y * TILE}px`);
@@ -499,7 +588,7 @@ export class MapsApp {
       if (this.tiles.get(key)?.img === img) this.tiles.delete(key);
       this.online(false);
     });
-    img.src = tileUrl(wrapped, y, z, this.system.theme() === 'dark', devicePixelRatio > 1);
+    img.src = tileUrl(wrapped, y, z, this.system.theme() === 'dark', devicePixelRatio > 1, apiKey);
     this.renderer.appendChild(this.pane().nativeElement, img);
     this.tiles.set(key, { img, z, x, y });
   }
@@ -536,37 +625,14 @@ export class MapsApp {
     this.layout();
   }
 
-  /** 拉取远程建议；最近地点先出现，远程命中到达后补上。 */
-  private async fetchSuggest(query: string): Promise<void> {
-    if (this.closed) return;
-    const recent = suggestRecent(this.recentState(), query);
-    this.suggestSeq++;
-    const seq = this.suggestSeq;
-    this.suggestController?.abort();
-    const controller = new AbortController();
-    this.suggestController = controller;
-    this.suggest.set({ status: 'hits', query, recent, hits: [], loading: true });
-    try {
-      const hits = await searchPlaces(query, controller.signal);
-      if (this.closed || seq !== this.suggestSeq) return;
-      this.suggest.set({ status: 'hits', query, recent, hits, loading: false });
-    } catch {
-      if (!this.closed && seq === this.suggestSeq)
-        this.suggest.set({ status: 'hits', query, recent, hits: [], loading: false });
-    }
-  }
-
-  private clearSuggest(): void {
-    this.suggestSeq++;
-    clearTimeout(this.suggestTimer);
-    this.suggestController?.abort();
-    this.suggestController = null;
-    this.suggest.set(null);
-  }
-
-  /** 记一次最近使用：去重移到最前，写偏好由 effect 完成。 */
   private recordSpot(spot: PlaceSpot): void {
-    this.recentState.update(recent => recordRecent(recent, spot));
+    void this.preferences
+      .update(RECENT_KEY, isPlaceSpotList, recent => recordRecent(recent ?? [], spot))
+      .catch(() => this.recentFailed());
+  }
+
+  private recentFailed(): void {
+    this.toast.show(this.i18n.t('error.maps.recentFailed'));
   }
 
   private async copyCoordinates(point: { lat: number; lon: number }): Promise<void> {
@@ -579,7 +645,7 @@ export class MapsApp {
     }
   }
 
-  /** Nominatim 是 OpenStreetMap 自己的地理编码，无需密钥、开放 CORS；按它的使用政策，只在回车时查一次。 */
+  /** 只有明确提交的在线搜索会访问 Nominatim，两次请求至少间隔一秒。 */
   private async search(query: string): Promise<void> {
     if (!query) return;
     this.clearResults();
@@ -589,6 +655,10 @@ export class MapsApp {
     this.searchController = controller;
     const timeout = setTimeout(() => controller.abort(), 10_000);
     try {
+      const delay = this.lastSearchRequest + SEARCH_INTERVAL - performance.now();
+      if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
+      if (controller.signal.aborted) return;
+      this.lastSearchRequest = performance.now();
       const hits = await searchPlaces(query, controller.signal);
       if (this.closed || seq !== this.searchSeq) return;
       this.results.set(hits.length ? { status: 'hits', hits } : { status: 'empty', query });

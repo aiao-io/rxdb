@@ -11,13 +11,21 @@ import type { FileOperationRequest } from './finder-model';
 @Component({
   selector: 'app-file-operation-dialog',
   imports: [FocusTrap],
+  host: { class: 'mac-dialog-backdrop mac-dialog-backdrop--sheet' },
   template: `
-    <div [attr.aria-label]="title()" (keydown.escape)="cancel($event)" appFocusTrap aria-modal="true" role="dialog">
+    <div
+      class="mac-dialog mac-dialog--sheet"
+      [attr.aria-label]="title()"
+      (keydown.escape)="cancel($event)"
+      appFocusTrap
+      aria-modal="true"
+      role="dialog"
+    >
       <form (submit)="submit($event)">
-        <h2>{{ title() }}</h2>
+        <h2 class="mac-dialog-title">{{ title() }}</h2>
         @switch (request().kind) {
           @case ('restore') {
-            <p>
+            <p class="mac-dialog-message">
               {{ i18n.t('apps.finder.restoreDialogMessage', { name: request().node.name }) }}
             </p>
             <label
@@ -51,11 +59,12 @@ import type { FileOperationRequest } from './finder-model';
         @if (error()) {
           <p role="alert">{{ error() }}</p>
         }
-        <div class="actions">
-          <button [disabled]="busy()" (click)="cancel()" tabindex="0" type="button">
+        <div class="mac-dialog-actions">
+          <button class="mac-dialog-button" [disabled]="busy()" (click)="cancel()" tabindex="0" type="button">
             {{ i18n.t('apps.finder.cancel') }}
           </button>
           <button
+            class="mac-dialog-button mac-dialog-button--primary"
             [disabled]="busy() || (request().kind === 'open-with' && !applications().length)"
             tabindex="0"
             type="submit"
@@ -67,30 +76,11 @@ import type { FileOperationRequest } from './finder-model';
     </div>
   `,
   styles: `
-    :host {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      z-index: 20;
-      background: #0004;
+    .mac-dialog-title {
+      margin-block-end: 16px;
     }
-    form {
-      width: min(380px, 90%);
-      padding: 22px;
-      border-radius: 12px;
-      background: var(--win-2);
-      color: var(--txt);
-      box-shadow: 0 12px 50px #0005;
-    }
-    h2 {
-      margin: 0 0 16px;
-      font-size: 16px;
-      overflow-wrap: anywhere;
-    }
-    p {
-      line-height: 1.5;
-      overflow-wrap: anywhere;
+    .mac-dialog-message {
+      margin-block-end: 12px;
     }
     label {
       display: grid;
@@ -113,19 +103,6 @@ import type { FileOperationRequest } from './finder-model';
       padding: 8px;
       color: inherit;
       background: var(--field);
-      border: 1px solid #888;
-      border-radius: 5px;
-    }
-    .actions {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-      margin-top: 20px;
-    }
-    button {
-      background: var(--win);
-      color: var(--txt);
-      padding: 7px 14px;
       border: 1px solid #888;
       border-radius: 5px;
     }

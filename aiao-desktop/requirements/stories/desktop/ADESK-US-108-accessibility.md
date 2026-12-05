@@ -5,7 +5,7 @@ status: In Review
 priority: Medium
 epic: ADESK-EPIC-002
 created: 2026-11-13
-updated: 2026-11-15
+updated: 2026-12-05
 tags: [desktop, a11y, e2e]
 dependsOn: [ADESK-US-101]
 capabilities: []
@@ -48,6 +48,8 @@ capabilities: []
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
 验收证据：第 1～5 条由冒烟的无障碍树断言与键盘驱动用例覆盖（`aiao-desktop-e2e:e2e` 新增 `a11y` 检查组）；第 6 条是只在本机跑的读屏实测，不进 CI，结论记录在[验收台账](../../verification-report.md#us-108-本机读屏验收记录)。恢复人工验收时按[操作清单](../../../apps/e2e/VOICEOVER.md)填写 V01～V14。
+
+`a11y.clock.keyboardControls` 和 `a11y.clock.noViolations` 检查时钟标签的方向键切换与读屏名称，以及闹钟表单的打开、焦点循环和关闭后焦点还原。
 
 ## 技术笔记
 

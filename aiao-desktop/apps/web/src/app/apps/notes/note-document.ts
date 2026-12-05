@@ -14,8 +14,8 @@ export class NoteSaveError extends Error {
   constructor(readonly kind: 'conflict' | 'missing') {
     super(
       kind === 'conflict' ?
-        'This note changed in another window. Save a copy or discard your changes to load the saved note.'
-      : 'This note is no longer available. Save a copy to keep your changes.'
+        'This note changed in another window. Your edits are still here. Choose Duplicate from the note’s menu to keep them.'
+      : 'This note is no longer available. Your edits are still here.'
     );
   }
 }

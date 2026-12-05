@@ -1,5 +1,13 @@
 <div class="wb">
-  <div class="sbar" [style.display]="sidebar() ? null : 'none'" data-drag style="width: 196px">
+  <app-resizable-sidebar
+    class="sbar"
+    [contentMinWidth]="380"
+    [sidebarMinWidth]="150"
+    [sidebarOpen]="sidebar()"
+    [style.display]="sidebar() ? null : 'none'"
+    data-drag
+    style="--sidebar-default-width: 196px"
+  >
     <div style="display: flex; align-items: center; height: 38px; padding: 0 10px 0 12px">
       @if (sidebar()) {
         <app-traffic-lights />
@@ -29,27 +37,29 @@
         <svg appIcon="g-sidebar"></svg>
       </button>
     </div>
-    <div class="grp">
-      <div class="gh">{{ i18n.t('apps.notes.onThisBrowser') }}</div>
-      @for (item of folders(); track item.name) {
-        <button
-          class="si"
-          [attr.aria-pressed]="folder() === item.name"
-          [attr.data-folder]="item.name"
-          [class.on]="folder() === item.name"
-          [disabled]="busy() || win.closePending()"
-          (click)="pickFolder(item.name)"
-          style="width: 100%; text-align: left; border: 0"
-          tabindex="0"
-          type="button"
-        >
-          <svg class="ico" [appIcon]="item.icon"></svg>
-          <span class="nm">{{ item.name }}</span>
-          <span class="tail">{{ item.count }}</span>
-        </button>
-      }
+    <div class="sidebar-scroll scroll" data-nodrag>
+      <div class="grp">
+        <div class="gh">{{ i18n.t('apps.notes.onThisBrowser') }}</div>
+        @for (item of folders(); track item.name) {
+          <button
+            class="si"
+            [attr.aria-pressed]="folder() === item.name"
+            [attr.data-folder]="item.name"
+            [class.on]="folder() === item.name"
+            [disabled]="busy() || win.closePending()"
+            (click)="pickFolder(item.name)"
+            style="width: 100%; text-align: left; border: 0"
+            tabindex="0"
+            type="button"
+          >
+            <svg class="ico" [appIcon]="item.icon"></svg>
+            <span class="nm">{{ item.name }}</span>
+            <span class="tail">{{ item.count }}</span>
+          </button>
+        }
+      </div>
     </div>
-  </div>
+  </app-resizable-sidebar>
   <div class="nt">
     <div class="nt-list">
       <div class="nt-search" data-drag style="display: flex; gap: 8px; align-items: center; padding-top: 9px">
@@ -115,7 +125,7 @@
           class="tbtn"
           [attr.aria-label]="current()?.pinned ? i18n.t('apps.notes.unpinNote') : i18n.t('apps.notes.pinNote')"
           [attr.aria-pressed]="current()?.pinned ?? false"
-          [disabled]="busy() || win.closePending() || !editor.value()"
+          [disabled]="!editable()"
           [title]="current()?.pinned ? i18n.t('apps.notes.unpinNote') : i18n.t('apps.notes.pinNote')"
           (click)="togglePin()"
           data-nodrag
@@ -130,7 +140,7 @@
             [attr.aria-pressed]="active().includes(item.command)"
             [attr.data-f]="item.command"
             [class.on]="active().includes(item.command)"
-            [disabled]="busy() || win.closePending() || !editor.value()"
+            [disabled]="!editable()"
             [title]="i18n.t(item.title)"
             (click)="format(item.command)"
             data-nodrag
@@ -143,12 +153,12 @@
         <button
           class="tbtn"
           [attr.aria-label]="i18n.t('apps.notes.bulletedList')"
-          [attr.aria-pressed]="active().includes('insertUnorderedList')"
-          [class.on]="active().includes('insertUnorderedList')"
-          [disabled]="busy() || win.closePending() || !editor.value()"
+          [attr.aria-pressed]="active().includes('bulletList')"
+          [class.on]="active().includes('bulletList')"
+          [disabled]="!editable()"
           [title]="i18n.t('apps.notes.bulletedList')"
-          (click)="format('insertUnorderedList')"
-          data-f="insertUnorderedList"
+          (click)="format('bulletList')"
+          data-f="bulletList"
           data-nodrag
           tabindex="0"
         >
@@ -157,8 +167,10 @@
         <button
           class="tbtn"
           [attr.aria-label]="i18n.t('apps.notes.checklist')"
-          [disabled]="busy() || win.closePending() || !editor.value()"
+          [disabled]="!editable()"
           [title]="i18n.t('apps.notes.checklist')"
+          [attr.aria-pressed]="active().includes('taskList')"
+          [class.on]="active().includes('taskList')"
           (click)="checklist()"
           data-check
           data-nodrag
@@ -169,7 +181,7 @@
         <button
           class="tbtn"
           [attr.aria-label]="i18n.t('apps.notes.table')"
-          [disabled]="busy() || win.closePending() || !editor.value()"
+          [disabled]="!editable()"
           [title]="i18n.t('apps.notes.table')"
           (click)="table()"
           data-nodrag
@@ -193,71 +205,17 @@
         </button>
         <div style="flex: 1"></div>
       </div>
-      <div style="padding: 6px 14px; background: var(--card); color: var(--txt)">
-        <div aria-live="polite" role="status" style="font-size: 12px">
-          {{
-            busy() || editor.saving() ? i18n.t('apps.notes.saving')
-            : editor.dirty() ? i18n.t('apps.notes.unsavedChanges')
-            : i18n.t('apps.notes.saved')
-          }}
+      @if (folder() === trashFolder && current()) {
+        <div class="nt-notice">
+          <button class="btn" [disabled]="busy() || win.closePending()" (click)="recover()" tabindex="0">
+            {{ i18n.t('apps.notes.recoverNote') }}
+          </button>
         </div>
-        @if (folder() === trashFolder && current()) {
-          <div style="margin-top: 6px">
-            <button class="btn" [disabled]="busy() || win.closePending()" (click)="recover()" tabindex="0">
-              {{ i18n.t('apps.notes.recoverNote') }}
-            </button>
-          </div>
-        }
-        @if (failure(); as problem) {
-          <p role="alert" style="margin: 6px 0; overflow-wrap: anywhere">{{ problem }}</p>
-        }
-        @if (editor.dirty() || failure()) {
-          <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px">
-            <button
-              class="btn"
-              [disabled]="busy() || editor.saving() || win.closePending() || !editor.value()"
-              (click)="retry()"
-              tabindex="0"
-            >
-              {{ i18n.t('apps.notes.retrySave') }}
-            </button>
-            <button
-              class="btn"
-              [disabled]="busy() || editor.saving() || win.closePending() || !editor.value()"
-              (click)="saveCopy()"
-              tabindex="0"
-            >
-              {{ i18n.t('apps.notes.saveACopy') }}
-            </button>
-            <button
-              class="btn"
-              [disabled]="busy() || editor.saving() || win.closePending() || !editor.dirty()"
-              (click)="discardChanges()"
-              tabindex="0"
-            >
-              {{ i18n.t('apps.notes.discardChanges') }}
-            </button>
-          </div>
-        }
-      </div>
-      <div
-        class="nt-doc selectable"
-        #doc
-        [attr.aria-label]="i18n.t('apps.notes.noteContent')"
-        [attr.aria-readonly]="busy() || win.closePending() || !editor.value()"
-        [attr.contenteditable]="!busy() && !win.closePending() && editor.value() ? 'true' : 'false'"
-        (click)="docClick($event)"
-        (focus)="focused()"
-        (input)="saveSoon()"
-        (keydown)="docKey($event)"
-        (keyup)="syncFormats()"
-        (mouseup)="syncFormats()"
-        aria-multiline="true"
-        data-doc
-        role="textbox"
-        spellcheck="false"
-        tabindex="0"
-      ></div>
+      }
+      @if (failure(); as problem) {
+        <p class="nt-notice" role="alert">{{ problem }}</p>
+      }
+      <div class="nt-doc" #doc></div>
     </div>
   </div>
 </div>

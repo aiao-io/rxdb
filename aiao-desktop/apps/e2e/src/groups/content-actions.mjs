@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect as playwrightExpect } from 'playwright/test';
 
 import { pressUntil } from '../harness/a11y.mjs';
-import { traced } from '../harness/host-calls.mjs';
+import { filePanel, traced } from '../harness/host-calls.mjs';
 
 const expect = playwrightExpect.configure({ timeout: 15_000 });
 
@@ -13,6 +13,7 @@ export const contentActions = {
     'contentActions.unavailableContentDisabled',
     'contentActions.pdfTextInClipboard',
     'contentActions.copyFailureAndRecovery',
+    'contentActions.previewDocumentLayout',
     'contentActions.selectedDocumentPrint',
     'contentActions.printFailureAndCleanup',
     'contentActions.imageNameAndPrint',
@@ -71,7 +72,8 @@ export const contentActions = {
 
     await helpers.launch('Preview');
     let preview = helpers.win('preview');
-    await expect(preview.locator('[data-pv-failed]')).toBeVisible();
+    const open = preview.getByRole('button', { name: 'Open…', exact: true });
+    await expect(open).toBeVisible();
     await preview.locator('[data-pvshare]').click();
     await expect(page.getByRole('menuitem', { name: 'Copy File Name', exact: true })).toHaveAttribute(
       'aria-disabled',
@@ -80,13 +82,40 @@ export const contentActions = {
     await expect(page.getByRole('menuitem', { name: 'Print…', exact: true })).toHaveAttribute('aria-disabled', 'true');
     await page.keyboard.press('Escape');
     result.unavailableContentDisabled = true;
-    await helpers.closeAll();
-
-    await helpers.desktopIcon('Interface Guidelines.pdf').dblclick();
-    preview = helpers.win('preview');
-    /* PDF 按页渲染：画布与页码导航可见（早期 [data-pv-sheet] 文本视图已随按页渲染移除）。 */
-    await expect(preview.locator('[data-pv-canvas]')).toBeVisible();
-    await expect(preview.locator('[data-pv-nav]')).toContainText(/1\s+of\s+\d+/);
+    await open.click();
+    const picker = page.getByRole('dialog', { name: 'Open — Preview' });
+    await expect(picker).toBeVisible();
+    const panel = filePanel(page);
+    if (!(await panel.location()).endsWith('Desktop')) {
+      await panel.up.click();
+      await panel.row('Desktop').dblclick();
+    }
+    await panel.row('Interface Guidelines.pdf').dblclick();
+    await expect(picker).toBeHidden();
+    await expect(preview).toHaveCount(1);
+    const canvas = preview.locator('[data-pv-canvas]');
+    await expect(canvas).toHaveCSS('width', /\d+px/);
+    await expect(preview.locator('[data-pv-nav]')).toHaveText('Page 1 of 1');
+    const width = () => canvas.evaluate(element => Number.parseFloat(element.style.width));
+    const fits = (viewport, selector) =>
+      viewport.evaluate((element, target) => {
+        const doc = element.querySelector(target).getBoundingClientRect();
+        const box = element.getBoundingClientRect();
+        return doc.width > 0 && doc.height > 0 && doc.width <= box.width && doc.height <= box.height;
+      }, selector);
+    await expect.poll(width).toBeGreaterThan(0);
+    const initialWidth = await width();
+    const pdfFits = () => fits(preview.locator('[data-pv-pdf]'), 'canvas');
+    await expect.poll(pdfFits).toBe(true);
+    await preview.getByRole('button', { name: 'Zoom In' }).click();
+    await expect.poll(width).toBeGreaterThan(initialWidth);
+    await preview.getByRole('button', { name: 'Actual Size' }).click();
+    await expect.poll(width).toBe(612);
+    await preview.getByRole('button', { name: 'Rotate Left' }).click();
+    await expect.poll(width).toBe(792);
+    await preview.getByRole('button', { name: 'Rotate Right' }).click();
+    await page.keyboard.press('ControlOrMeta+9');
+    await expect.poll(width).toBe(initialWidth);
     const stop = await pressUntil(page, focus => focus.app === 'preview' && focus.name === 'Share');
     expect(stop.found).toBe(true);
     await page.keyboard.press('Enter');
@@ -151,6 +180,15 @@ export const contentActions = {
     await helpers.desktopIcon(imageName).dblclick();
     preview = helpers.win('preview');
     await expect(preview.locator('[data-pv-image]')).toBeVisible();
+    const imageViewport = preview.locator('[data-pv-image-viewport]');
+    const imageFits = () => fits(imageViewport, 'img');
+    await expect.poll(imageFits).toBe(true);
+    await preview.getByRole('button', { name: 'Actual Size' }).click();
+    await expect(preview.locator('[data-pv-image]')).toHaveCSS('width', '1440px');
+    await page.keyboard.press('ControlOrMeta+9');
+    await preview.getByRole('button', { name: 'Rotate Right' }).click();
+    await expect.poll(imageFits).toBe(true);
+    result.previewDocumentLayout = true;
     await choose(preview, '[data-pvshare]', 'Copy File Name');
     await expect.poll(clipboard).toBe(imageName);
     await choose(preview, '[data-pvshare]', 'Print…');
@@ -196,12 +234,10 @@ export const contentActions = {
       'true'
     );
     await page.keyboard.press('Escape');
-    await photos.locator('[data-pi]').first().dblclick();
-    await expect(photos.locator('.stage img')).toBeVisible();
-    const imageSource = await photos.locator('.stage img').getAttribute('src');
+    await photos.locator('[data-pi][title="Sydney (AU), Coast, Australian Fur Seals"]').dblclick();
+    await expect(photos.locator('.stage img')).toHaveJSProperty('naturalWidth', 1280);
     await choose(photos, '[data-pshare]', 'Copy Image Address');
-    await expect.poll(clipboard).toMatch(/^https:\/\/upload\.wikimedia\.org\//);
-    expect((await clipboard()).replace(/\/\d+px-/, '/')).toBe(imageSource.replace(/\/\d+px-/, '/'));
+    await expect.poll(clipboard).toMatch(/^https:\/\/upload\.wikimedia\.org\/.*\/500px-Sydney_/);
     result.photoAddressInClipboard = true;
     await helpers.closeAll();
     await helpers.launch('Safari');
