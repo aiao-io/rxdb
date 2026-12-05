@@ -189,9 +189,63 @@
     "scope": "Same Tauri sources as the merge commit. No new installer generated or tested."
   },
   "notCovered": [
-    "Chromium scoped follow-up and full product verification",
+    "Full product verification for the merged candidate; the scoped Chromium run passed.",
     "Strict cold startup timing for the final merged Web artifact",
     "Repack and real-device validation for macOS and Windows",
     "Release signing, notarization, official update origin, or deployment"
-  ]
+  ],
+  "verifiedCandidate": {
+    "source": "8379f707b02d3ea29666df8e3cce9b8dce836139",
+    "frontendEntry": "main-72IC6KZE.js",
+    "indexSha256": "3fc4b0f7cf0767a281dd4f33aeffa58534495d4f610e8264f7b60ea12e02c7fe",
+    "webUnitTestsPassed": 3044,
+    "webLineCoveragePercent": 95.78,
+    "byteChecks": {
+      "rawDoesNotGrow": true,
+      "gzipDoesNotGrow": true,
+      "bootRawDoesNotGrow": true,
+      "bootGzipDoesNotGrow": true
+    },
+    "byteChange": {
+      "rawBytes": -74949,
+      "gzipBytes": -13365,
+      "boot": {
+        "rawBytes": -4506,
+        "gzipBytes": -857
+      }
+    },
+    "chromium": {
+      "passed": true,
+      "groups": {
+        "maps-workflow": true,
+        "app-store": true,
+        "approved-catalog": true,
+        "document-workflow": true,
+        "pwa": true,
+        "native-csp": true,
+        "safari-storage": true,
+        "preview-video": true,
+        "media-shelves": true,
+        "voice-recording": true,
+        "local-chat": true,
+        "lazy-loading": true,
+        "freeform-workflow": true,
+        "language": true
+      },
+      "mapsWorkflow": {
+        "keyboardAndAxe": true,
+        "localPlaces": true,
+        "viewportAndLinks": true,
+        "placePersistence": true
+      },
+      "localChat": {
+        "onDemand": true,
+        "modelSwitch": true,
+        "streaming": true,
+        "retry": true,
+        "clear": true
+      },
+      "reportSha256": "e66c368e8b9f231de8e16cddefde660d095ddbedc1318f48b71b57c4d4e6be2b"
+    }
+  }
 }
