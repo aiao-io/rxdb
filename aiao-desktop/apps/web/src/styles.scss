@@ -2597,11 +2597,11 @@ button.sw {
   background: var(--blue);
   color: #fff;
 }
-/* Finder 条目与侧栏的键盘焦点：图标视图框住图标，其余视图在行内描边。 */
-.fitem:focus-visible {
+/* Finder 图标的键盘焦点和拖放目标框住图标，其余视图在行内描边。 */
+.fitem:is(:focus-visible, .file-drop-active) {
   outline: none;
 }
-.fitem:focus-visible .art {
+.fitem:is(:focus-visible, .file-drop-active) .art {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
   border-radius: 9px;

@@ -416,6 +416,7 @@ export const fileManagement = {
     });
     await expect(projects).toHaveClass(/\bfile-drop-active\b/);
     await expect(projects).toHaveCSS('outline-style', 'none');
+    await expect(projects.locator('.art')).toHaveCSS('outline-style', 'solid');
     await projects.drop({ files: payload('from-folder.txt', Buffer.from(text)) });
     await projects.dblclick();
     await expect(trashWin.locator('[role="option"][data-name="from-desktop-folder.txt"]')).toBeVisible();

@@ -46,8 +46,7 @@ capabilities: []
 | 6   | 虚拟磁盘有内置指南 PDF 与真实 PDF | 双击打开                               | Preview 按页渲染版式，逐页导航可用；分享/打印可用提取的文本                             | ✅   |
 | 7   | 未知扩展名、文件夹、.app 包       | 右键菜单与简介                         | 行为与 US-110 一致：未知类型提示打不开，文件夹与程序包无打开方式区                      | ✅   |
 | 8   | 新面板与对话框                    | 纯键盘操作与 Esc                       | 焦点进入并约束于面板，关闭回原条目，axe 无违规                                          | ✅   |
-
-| 9   | 虚拟磁盘有 MP3 或 WAV 文件        | 双击或按回车打开                       | Music 播放该文件，显示文件名和实际进度。再次打开音频文件复用同一窗口                    | ✅   |
+| 9   | 虚拟磁盘有 MP3 或 WAV 文件        | 双击或用 Finder 的打开快捷键                       | Music 播放该文件，显示文件名和实际进度。再次打开音频文件复用同一窗口                    | ✅   |
 
 ## 验收证据
 
@@ -62,7 +61,7 @@ capabilities: []
 - AC7：未知类型、文件夹与程序包的行为由 `file-opener.spec.ts` 与 file-management 组既有检查（`openWithOpensSelectedFile` 等）覆盖。
 - AC8：`fileManagement.getInfoShowsPanel`——键盘打开的面板焦点进入面板，Tab / Shift+Tab 在面板内循环不漏出，Esc 关闭后焦点回到原条目；面板 axe 扫描无违规。Open With… 对话框的键盘路径沿用 US-110 的检查。
 
-- AC9：`musicPlayback.opensLocalAudio`、`musicPlayback.replacesLocalAudio`、`musicPlayback.rejectsInvalidAudio` 覆盖 Finder 双击真实 MP3、回车换曲、回收媒体源，以及双击损坏的桌面音频后显示错误。见 [Music 冒烟](../../../apps/e2e/src/groups/music-playback.mjs)。
+- AC9：`musicPlayback.opensLocalAudio`、`musicPlayback.replacesLocalAudio`、`musicPlayback.rejectsInvalidAudio` 覆盖 Finder 双击真实 MP3、用 ⌘O（其他平台 Ctrl+O）换曲、回收媒体源，以及双击损坏的桌面音频后显示错误。见 [Music 冒烟](../../../apps/e2e/src/groups/music-playback.mjs)。
 
 ## 实现文件
 

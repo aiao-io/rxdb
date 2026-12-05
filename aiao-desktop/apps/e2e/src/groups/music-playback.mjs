@@ -44,7 +44,7 @@ async function verifyLocalAudio({ page, helpers }) {
 
   await page.locator('#dock .di[data-app="finder"]').click();
   await expect(finder).toHaveClass(/\bfront\b/u);
-  await item('music-b.mp3').press('Enter');
+  await item('music-b.mp3').press('ControlOrMeta+o');
   const secondUrl = await verifyPlaying('music-b.mp3', 8);
   await expect(win).toHaveAttribute('id', id);
   expect(secondUrl).not.toBe(firstUrl);
