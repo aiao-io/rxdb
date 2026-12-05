@@ -285,6 +285,77 @@ it('先写入远程快照再订阅，在已打开编辑器保留双方并允许�
   expect(host.querySelector<HTMLButtonElement>('[data-action="remote-conflicts"]')?.hidden).toBe(true);
 });
 
+it('远程回显只在 HEAD 改变时重读提交历史，但每次刷新工作树状态', async () => {
+  const { source, listeners } = remoteFixture();
+  const { host, handle, backend, editorHandle } = fixture(
+    true,
+    undefined,
+    undefined,
+    [],
+    files,
+    undefined,
+    null,
+    undefined,
+    { remoteWorktree: source }
+  );
+  let head = 'a'.repeat(40);
+  let changedPath = 'src/main.ts';
+  vi.mocked(backend.status).mockImplementation(async () => ({
+    branch: 'main',
+    head,
+    entries: [{ path: changedPath, index: ' ', worktree: 'M' }]
+  }));
+  vi.mocked(backend.history).mockImplementation(async () => [{ oid: head, message: `history for ${head[0]}` }]);
+  await handle.ready;
+  await vi.waitFor(() => expect(listeners.has('one')).toBe(true));
+  await click(host, '[data-action="git"]');
+  const history = host.querySelector('[data-slot="history"]');
+  await vi.waitFor(() => expect(history?.textContent).toContain('history for a'));
+  const reads = vi.mocked(backend.history).mock.calls.length;
+  const deliver = listeners.get('one')!;
+  changedPath = 'src/label.ts';
+  await deliver({ cursor: 'same-head', files: { 'src/main.ts': 'remote draft' }, removedPaths: [] });
+  await vi.waitFor(() => expect(host.querySelector('[data-scm-path="src/label.ts"]')).not.toBeNull());
+  expect(editorHandle.update).toHaveBeenLastCalledWith('remote draft', 'typescript');
+  expect(backend.history).toHaveBeenCalledTimes(reads);
+  expect(history?.textContent).toContain('history for a');
+
+  vi.mocked(backend.history).mockResolvedValueOnce([{ oid: head, message: 'explicitly refreshed history' }]);
+  await click(host, '[data-action="refresh-tree"]');
+  await vi.waitFor(() => expect(history?.textContent).toContain('explicitly refreshed history'));
+  expect(backend.history).toHaveBeenCalledTimes(reads + 1);
+
+  head = 'b'.repeat(40);
+  await deliver({ cursor: 'new-head', files: { 'src/main.ts': 'remote follow-up' }, removedPaths: [] });
+  await vi.waitFor(() => expect(history?.textContent).toContain('history for b'));
+  expect(backend.history).toHaveBeenCalledTimes(reads + 2);
+});
+
+it.each(['a'.repeat(7), 'b'.repeat(40)])('回显不复用不能确认属于当前 HEAD 的历史：%s', async uncertainOid => {
+  const { source, listeners } = remoteFixture();
+  const { host, handle, backend } = fixture(true, undefined, undefined, [], files, undefined, null, undefined, {
+    remoteWorktree: source
+  });
+  const head = 'a'.repeat(40);
+  vi.mocked(backend.status).mockResolvedValue({ branch: 'main', head, entries: [] });
+  vi.mocked(backend.history).mockResolvedValue([{ oid: uncertainOid, message: 'unverified history' }]);
+  await handle.ready;
+  await vi.waitFor(() => expect(listeners.has('one')).toBe(true));
+  await click(host, '[data-action="git"]');
+  const history = host.querySelector('[data-slot="history"]');
+  await vi.waitFor(() => expect(history?.textContent).toContain('unverified history'));
+  const reads = vi.mocked(backend.history).mock.calls.length;
+
+  vi.mocked(backend.history).mockResolvedValue([{ oid: head, message: 'confirmed history' }]);
+  await listeners.get('one')!({
+    cursor: 'confirm-current-head',
+    files: { 'src/main.ts': 'remote draft' },
+    removedPaths: []
+  });
+  await vi.waitFor(() => expect(history?.textContent).toContain('confirmed history'));
+  expect(backend.history).toHaveBeenCalledTimes(reads + 1);
+});
+
 it('切换项目重新取快照，旧订阅和 GitHub 虚拟会话不向工作区写入', async () => {
   const { source, listeners } = remoteFixture();
   const github = githubProjectInfo('org', 'repo', 'main', 1);

@@ -38,7 +38,13 @@ import { mountPreview, type PreviewEvent } from './preview/preview-sandbox.js';
 import { projectArchiveInfo } from './project-archive.js';
 import { createRemoteWorktreeReceiver, type WorkbenchRemoteSource } from './remote-worktree.js';
 import { createSavePreviewController, type SavePreviewPhase } from './save-preview.js';
-import { WorkbenchSession, type WorkbenchBackend, type WorkbenchState, type WorkbenchStatus } from './session.js';
+import {
+  WorkbenchSession,
+  type WorkbenchBackend,
+  type WorkbenchCommit,
+  type WorkbenchState,
+  type WorkbenchStatus
+} from './session.js';
 import { angularTemplate } from './templates-angular.js';
 import { frontendTemplates, type WorkbenchTemplate } from './templates.js';
 import {
@@ -212,8 +218,7 @@ export function mountWorkbench(
   });
   const session = new WorkbenchSession(backend);
   let remoteWorktree =
-    options.remoteWorktree &&
-    createRemoteWorktreeReceiver(options.remoteWorktree, session, () => void refreshGit().catch(report), report);
+    options.remoteWorktree && createRemoteWorktreeReceiver(options.remoteWorktree, session, refreshRemoteGit, report);
   let openedProject: WorkbenchProjectInfo | undefined;
   const navigation = createWorkbenchNavigation();
   const logContents = new Map(
@@ -252,6 +257,7 @@ export function mountWorkbench(
   let initializing = true;
   let pendingOperations = 0;
   let gitRefresh = 0;
+  let renderedHistory: { readonly projectId: string; readonly head: string | null } | undefined;
   let activeTreePath: string | null = null;
   let selectedEditorPath: string | null = null;
   let renderedProjectId: string | null = null;
@@ -1036,12 +1042,27 @@ export function mountWorkbench(
       })
       .catch(report);
   }
-  async function refreshGit(): Promise<void> {
+  function refreshRemoteGit(): void {
+    void refreshGit({ reuseRenderedHistory: true }).catch(report);
+  }
+
+  async function refreshGit({ reuseRenderedHistory = false } = {}): Promise<void> {
     if (!project || disposed || (options.desktopFolder && project.id === options.desktopProject?.id)) return;
     const id = project.id;
     const request = ++gitRefresh;
-    const [status, commits] = await Promise.all([backend.status(id), backend.history(id)]);
-    if (disposed || project?.id !== id || request !== gitRefresh) return;
+    const current = () => !disposed && project?.id === id && request === gitRefresh;
+    const statusRequest = backend.status(id);
+    // 回显改变工作树而不改变提交；只复用已经显示且与当前 HEAD 绑定的历史。
+    const historyRequest =
+      reuseRenderedHistory ?
+        statusRequest.then(status =>
+          !current() || (renderedHistory?.projectId === id && renderedHistory.head === status.head) ?
+            undefined
+          : backend.history(id)
+        )
+      : backend.history(id);
+    const [status, commits] = await Promise.all([statusRequest, historyRequest]);
+    if (!current()) return;
     element('[data-slot="branch-name"]').textContent = status.branch;
     gitStatus = status;
     scm.update(status);
@@ -1051,7 +1072,13 @@ export function mountWorkbench(
     badge.textContent = String(status.entries.length);
     badge.hidden = status.entries.length === 0;
     await Promise.all([...diffs.keys()].map(loadDiff));
-    if (disposed || project?.id !== id || request !== gitRefresh) return;
+    if (commits && current()) renderCommitHistory(id, status.head, commits);
+  }
+
+  function renderCommitHistory(id: string, head: string | null, commits: readonly WorkbenchCommit[]): void {
+    // 两次读取间 HEAD 可能变化；短 OID 不能证明历史与当前 HEAD 一致。
+    const matchesHead = head === null ? commits.length === 0 : head.length === 40 && commits[0]?.oid === head;
+    renderedHistory = matchesHead ? { projectId: id, head } : undefined;
     const history = element('[data-slot="history"]');
     history.replaceChildren();
     for (const commit of commits) {
@@ -2962,8 +2989,7 @@ export function mountWorkbench(
     session,
     setRemoteWorktree(source) {
       remoteWorktree?.stop();
-      remoteWorktree =
-        source && createRemoteWorktreeReceiver(source, session, () => void refreshGit().catch(report), report);
+      remoteWorktree = source && createRemoteWorktreeReceiver(source, session, refreshRemoteGit, report);
       watchRemoteProject(openedProject);
     },
     refreshLayout: () => docking.refreshLayout(),
