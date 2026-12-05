@@ -963,6 +963,27 @@ describe('位置模型：进入空间即停在一条工作分支上（ADMIN-US-2
     expect(seen).toEqual(['unnamed']);
   });
 
+  it('两个标签页同时保存同一条未命名分支：另一个标签页在取名与写入之间先得了名，本页保持那个名字，不再取名、不得到带序号的第二个名字（ADMIN-US-250 AC#14）', async () => {
+    const { tasks } = await entered();
+    const position = await tasks.locate(scope);
+    await create(tasks, 'AssetCategory', { name: '甲' });
+    Reflect.set(globalThis, testPointsKey, {
+      // 注入：另一个标签页（共用本机记录）在这一步里先写下了名称
+      'save-written': () => {
+        tasks.ledger.write(position.context, current => ({ ...current!, name: 'admin的修改', nameSource: 'system' }));
+      }
+    });
+    try {
+      expect(await tasks.nameOnSave(position.context, 'admin')).toMatchObject({
+        name: 'admin的修改',
+        nameSource: 'system'
+      });
+    } finally {
+      Reflect.deleteProperty(globalThis, testPointsKey);
+    }
+    expect(tasks.ledger.list(admin.id).map(entry => entry.name)).toEqual(['admin的修改']);
+  });
+
   it('新建本机分支：在本机主干头建，起点与远端头都是本机主干头，不登记；原分支的修改留在原分支', async () => {
     const { tasks } = await entered();
     const position = await tasks.locate(scope);

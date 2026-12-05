@@ -644,14 +644,9 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     body.className =
       layout.aside.length ? 'grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]' : 'flex flex-col gap-4';
     if (prs.focusThread) focusThread(prs.focusThread);
+    // 草稿键不含当前分支：评论、回复这些输入属于变更请求，不属于位置，另一个标签页换了位置之后未发送的文字与焦点照旧保留（ADMIN-US-250 AC#12）
     formDrafts.restore(
-      JSON.stringify([
-        controller.user?.id,
-        controller.workspace?.teamId,
-        controller.workspace?.appId,
-        controller.task?.context.taskId,
-        prs.selected
-      ]),
+      JSON.stringify([controller.user?.id, controller.workspace?.teamId, controller.workspace?.appId, prs.selected]),
       JSON.stringify([controller.user?.id, controller.workspace?.teamId, controller.workspace?.appId])
     );
     if (focusLabel) restoreFocus(focusLabel, selection);

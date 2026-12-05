@@ -583,11 +583,16 @@ export class TeamTasks {
       if (entry.nameSource !== 'unnamed' || !(await this.branchStatus(database, context)).entryCount)
         return this.read(database, context);
       await reachTestPoint('save-written');
-      const taken = new Set(this.entriesOf(scopeOf(context)).map(item => item.name));
-      const stem = tx('{v0}的修改', { v0: displayName });
-      let name = stem;
-      for (let index = 2; taken.has(name); index++) name = `${stem} ${index}`;
-      this.ledger.write(context, current => ({ ...current!, name, nameSource: 'system' }));
+      // 取名与写入在同一步里：两个标签页同时保存同一条未命名分支时（本机记录是共用的），先写的得名，后到的看到已得名就不再取名，
+      // 不会因为撞上对方刚取的名字而得到带序号的第二个名字（ADMIN-US-250 AC#14）
+      this.ledger.write(context, current => {
+        if (current!.nameSource !== 'unnamed') return current!;
+        const taken = new Set(this.entriesOf(scopeOf(context)).map(item => item.name));
+        const stem = tx('{v0}的修改', { v0: displayName });
+        let name = stem;
+        for (let index = 2; taken.has(name); index++) name = `${stem} ${index}`;
+        return { ...current!, name, nameSource: 'system' };
+      });
       return this.read(database, context);
     });
   }

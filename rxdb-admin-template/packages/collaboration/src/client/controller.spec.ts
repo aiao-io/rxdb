@@ -34,6 +34,7 @@ import type { TeamScope } from './team-database.js';
 import { memoryDownload } from './team-server.testing.js';
 import { sharedBranchId, type SpaceCoordinator } from './team-tasks.js';
 import { legacyTaskBranch, memoryStorage, MemoryTeamDatabase } from './team.testing.js';
+import { testPointsKey } from './test-points.js';
 import { teamPageOf, teamSummary } from './view.testing.js';
 vi.mock('@supabase/supabase-js', () => ({ createClient: vi.fn() }));
 const controllers: CollaborationController[] = [];
@@ -3733,6 +3734,39 @@ describe('多标签页的锁与跟随（ADMIN-US-250）', () => {
     expect(await databases.of().currentBranch()).toBe(b.task!.branchId);
     await vi.waitFor(() => expect(a.task?.nameSource).toBe('unnamed'));
   });
+  it('本页已起 misplaced 遮罩时另一个标签页开始独占段：遮罩不被 busy 盖掉，跟随完之后放回，写明哪条记录存到了哪条分支（ADMIN-US-250 AC#9）', async () => {
+    const locks = new MemoryLocks();
+    const hub = new MemoryChannelHub();
+    const tab =
+      (id: string): SpaceCoordinator =>
+      scope =>
+        new SpaceLock(JSON.stringify([scope.userId, scope.teamId, scope.appId]), id, locks, hub.open());
+    const { controller: a, space, storage, databases, ledger } = await setup(tab('tab-a'));
+    ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
+    const b = new CollaborationController('/test', databases.open, new TaskLedger(storage), undefined, tab('tab-b'));
+    controllers.push(b);
+    b.user = alice;
+    b.snapshot = teamSummary(space.state, alice);
+    await b.tasks.login('alice');
+    vi.spyOn(b.reader, 'team').mockResolvedValue(teamPageOf(b.snapshot));
+    await b.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    const database = databases.of();
+    const own = b.task!.branchId;
+    // 注入：另一个标签页把库切到了「补货」，本页的写入落在那里，本页起 misplaced 遮罩
+    await a.createTask('补货');
+    await vi.waitFor(() => expect(b.task?.name).toBe('补货'));
+    const restock = b.task!.branchId;
+    await database.switchBranch(own);
+    database.edit('r1');
+    await vi.waitFor(() => expect(b.gate).toMatchObject({ reason: 'misplaced', record: 'r1', branchId: own }));
+    // 另一个标签页随后又开始一段独占段：本页的 busy 遮罩不把 misplaced 盖掉
+    await a.switchBranch(null, 0);
+    await vi.waitFor(() => expect(b.task?.nameSource).toBe('unnamed'));
+    await vi.waitFor(() =>
+      expect(b.gate).toMatchObject({ reason: 'misplaced', entity: 'Item', record: 'r1', branchId: own })
+    );
+    expect(restock).not.toBe(own);
+  });
   it('本页的独占段一拿到锁就起本页的遮罩，不等在场标签页的回执：遮罩在 begin 发出之前（AC#3；合并之后的落地同样走独占段）', async () => {
     const locks = new MemoryLocks();
     const hub = new MemoryChannelHub();
@@ -3833,6 +3867,28 @@ describe('多标签页的锁与跟随（ADMIN-US-250）', () => {
     expect(send).not.toHaveBeenCalled();
     held.resolve();
     await pushing;
+  });
+  it('另一个标签页正在推送：本页切换分支与回到「主干」都按 running 拒绝，本页仍停在原来的分支上，芯片与实体页不丢（ADMIN-US-250 AC#5）', async () => {
+    const locks = new MemoryLocks();
+    const hub = new MemoryChannelHub();
+    const name = (scope: { userId: string; teamId: string; appId: string }) =>
+      JSON.stringify([scope.userId, scope.teamId, scope.appId]);
+    const { controller } = await setup(scope => new SpaceLock(name(scope), 'tab-a', locks, hub.open()));
+    await controller.createTask('补货');
+    await controller.createTask('调价');
+    const open = controller.task!;
+    const restock = controller.branchMenu().find(item => item.name === '补货')!;
+    const other = new SpaceLock(name({ userId: 'alice', teamId: 'team', appId: 'assets' }), 'tab-b', locks, hub.open());
+    const held = Promise.withResolvers<void>();
+    const pushing = other.push(() => held.promise);
+    await expect(controller.switchBranch(restock.id, 0)).rejects.toMatchObject({ code: 'running' });
+    expect(controller.task).toMatchObject({ context: open.context, branchId: open.branchId });
+    await expect(controller.switchBranch(null, 0)).rejects.toMatchObject({ code: 'running' });
+    expect(controller.task).toMatchObject({ context: open.context, branchId: open.branchId });
+    held.resolve();
+    await pushing;
+    await controller.switchBranch(restock.id, 0);
+    expect(controller.task?.name).toBe('补货');
   });
   it('另一个标签页推送完：本页重读这条分支，芯片的登记状态与 ↑N 跟发起页一致（ADMIN-US-250 AC#5）', async () => {
     const locks = new MemoryLocks();
@@ -3940,6 +3996,30 @@ describe('多标签页的锁与跟随（ADMIN-US-250）', () => {
     expect(controller.gate).toBeNull();
     expect(controller.task).toMatchObject({ branchId: restock, name: '补货', saved: 1 });
     expect(database.branch().entries.map(entry => entry.entityId)).toEqual(['r1']);
+  });
+  it('测试注入的直接写入：页面挂了注入对象时按实体名与字段值各写一条，返回写入前后本页记住的分支与库里的真实位置；写入落错地方时照样被事后核对发现（ADMIN-US-250 AC#9）', async () => {
+    const points: Record<string, unknown> = {};
+    vi.stubGlobal(testPointsKey, points);
+    const { controller, database } = await setup();
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    await controller.createTask('补货');
+    const restock = controller.task!.branchId;
+    await controller.switchBranch('task', 0);
+    const own = controller.task!.branchId;
+    const write = points['write'] as (
+      entity: string,
+      records: readonly Record<string, string>[]
+    ) => Promise<{ ids: string[]; before: string | null; after: string | null; landed: string }>;
+    const first = await write('Item', [{ name: '甲' }, { name: '乙' }]);
+    expect(first.ids).toHaveLength(2);
+    expect(first).toMatchObject({ before: own, after: own, landed: own });
+    expect(database.branch().entries.map(entry => entry.entityId)).toEqual(first.ids);
+    await vi.waitFor(() => expect(controller.task).toMatchObject({ saved: 2 }));
+    // 库被另一个标签页切走之后写入：落在「补货」上，真实位置如实返回，遮罩写明
+    await database.switchBranch(restock);
+    const second = await write('Item', [{ name: '丙' }]);
+    expect(second).toMatchObject({ before: own, landed: restock });
+    await vi.waitFor(() => expect(controller.gate).toMatchObject({ reason: 'misplaced', branchId: restock }));
   });
   it('本页的写入落在主干镜像上：起本机副本需要修复的遮罩；另一个标签页转发来的写入与本页动作自己的写入不核对（ADMIN-US-250 AC#9）', async () => {
     const { controller, database } = await setup();

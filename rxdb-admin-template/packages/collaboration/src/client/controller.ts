@@ -26,6 +26,7 @@ import {
   type SharedRecords,
   type SignalKind,
   type Task,
+  type Value,
   type WorkspaceSignal,
   type WorkspaceSummary
 } from '../model.js';
@@ -109,6 +110,7 @@ import {
   type TaskView,
   type TeamOpener
 } from './team-tasks.js';
+import { offerTestWrite, type TestWriteResult } from './test-points.js';
 import { tx } from './translate.js';
 import { VersionFacts, type VersionFact } from './version-facts.js';
 import { WorkspaceFeed, type FeedStatus } from './workspace-feed.js';
@@ -536,6 +538,7 @@ export class CollaborationController extends EventTarget {
     this.tasks = new TeamTasks(ledger, open, coordinate, repairs);
     this.spaceLocksMissing = coordinate === browserSpaceLock && !spaceLocksSupported();
     this.tasks.onSpace(event => void this.onSpaceEvent(event).catch(error => this.failure(error)));
+    offerTestWrite((entity, records) => this.directWrite(entity, records));
     this.api = new CollaborationApi(
       base,
       async () => {
@@ -1121,7 +1124,12 @@ export class CollaborationController extends EventTarget {
     this.closeTask();
     this.changed();
     const epoch = ++this.generation;
-    this.showTask(await this.current(this.tasks.trunk(scope, left), epoch));
+    try {
+      this.showTask(await this.current(this.tasks.trunk(scope, left), epoch));
+    } catch (error) {
+      await this.restorePosition(open, epoch, error);
+      throw error;
+    }
   }
   /**
    * 芯片下拉里的「新建分支…」（ADMIN-US-249 阶段 C）：都只在本机，不发云端请求。当前是「主干」位置（没有修改）时只给工作分支写上
@@ -2205,7 +2213,12 @@ export class CollaborationController extends EventTarget {
    */
   private async restorePosition(previous: TaskView | null, epoch: number, error: unknown): Promise<void> {
     if (!previous || (error instanceof CollaborationError && error.code === 'cancelled')) return;
-    this.showTask(await this.current(this.tasks.resume(previous.context), epoch));
+    // 另一个标签页占着锁而被拒（`running`）：这次切换什么都没做，库的位置没变，只重读原位置；再走一次切换会被同一把锁拒绝，本页就没有位置了
+    // （ADMIN-US-250 AC#5）
+    const refused = error instanceof CollaborationError && error.code === 'running';
+    this.showTask(
+      await this.current(refused ? this.tasks.view(previous.context) : this.tasks.resume(previous.context), epoch)
+    );
   }
   /**
    * 离线切到此设备已有的一条分支（ADMIN-US-252 AC#2）：不读团队页、不访问网络。此设备没有取回的、已锁定的（退出账号时锁定、从没联网
@@ -2219,10 +2232,16 @@ export class CollaborationController extends EventTarget {
     const entry = this.tasks.ledger.read(context);
     demand(entry, 'offline', '需要联网才能取回这条分支');
     demand(openableOffline(entry), 'offline', '需要联网重新验证身份后才能打开这条分支');
+    const previous = this.task;
     this.closeTask();
     this.changed();
     const epoch = ++this.generation;
-    this.showTask(await this.current(this.tasks.openLocal(context), epoch));
+    try {
+      this.showTask(await this.current(this.tasks.openLocal(context), epoch));
+    } catch (error) {
+      await this.restorePosition(previous, epoch, error);
+      throw error;
+    }
   }
   /** 读取团队页：取数窗口见 {@link CollaborationController.teamWindow}；同一上下文与取数窗口共享在途的那一次。 */
   private loadTeamRequest(
@@ -3454,6 +3473,8 @@ export class CollaborationController extends EventTarget {
     if (message.type !== 'begin' || message.operation === 'push' || this.spaceLoading) return;
     // 被位置自检拦在主干镜像上、没有打开着的分支（ADMIN-US-236 AC#8）：那一页可能正在修复，轮到之后按它结束时的位置决定
     const stranded = this.gate?.reason === 'mirror-dirty' && !this.task ? this.gate : null;
+    // 落点核对的结果（`misplaced`）不因另一个标签页的独占段而丢：那条记录存到了哪条分支不会因为本页跟随而变，跟随完放回
+    const misplaced = this.gate?.reason === 'misplaced' ? this.gate : null;
     this.gate = { reason: 'busy', operation: message.operation, remote: true, startedAt: message.startedAt };
     this.changed();
     const turn = await this.tasks.waitTurn();
@@ -3461,6 +3482,10 @@ export class CollaborationController extends EventTarget {
     if (stranded) return this.followStranded(stranded, turn?.branchId);
     // 没收到发起页的 `end`（被关掉或崩溃）时不知道它写没写过：按撤销边界推进了处理
     await this.followSpace(turn?.branchId, turn ? turn.advanced : true);
+    if (misplaced && !this.gate) {
+      this.gate = misplaced;
+      this.changed();
+    }
   }
   /**
    * 被位置自检拦在主干镜像上的本页跟随另一个标签页的独占段（ADMIN-US-236 AC#8）：那一段停在了别的分支上（搬完了），或发起页没留下
@@ -3746,6 +3771,37 @@ export class CollaborationController extends EventTarget {
     if (this.task?.context.taskId !== open.context.taskId) return;
     this.task = view;
     this.changed();
+  }
+  /**
+   * 测试注入的直接写入（{@link offerTestWrite}，ADMIN-US-250 AC#7、AC#9）：不经界面与遮罩，按实体名与字段值在打开着的库里各写一条记录，
+   * 写入前后各记下本页记住的分支，并读库里的真实位置，供用例核对「落在记住的分支上，或者被发现」。
+   */
+  private async directWrite(
+    entity: string,
+    records: readonly Readonly<Record<string, Value>>[]
+  ): Promise<TestWriteResult> {
+    const database = this.tasks.database;
+    demand(database, 'missing', '先打开分支');
+    const before = this.task?.branchId ?? null;
+    const changes = records.map(fields => ({
+      operation: 'insert' as const,
+      entity,
+      id: crypto.randomUUID(),
+      fields
+    }));
+    await database.writeChanges(changes, [entity]);
+    const { branchId } = await database.tree.status();
+    const result = {
+      ids: changes.map(change => change.id),
+      before,
+      after: this.task?.branchId ?? null,
+      landed: branchId
+    };
+    // 绕过界面的写入照样核对落点：本页正在执行自己的动作（跟随、切换）时界面的写入监听不核对（那期间的写入是动作自己写的），这里不受此限
+    const first = changes[0];
+    if (first) this.ownWrite = { own: true, entity, id: first.id };
+    await this.misplaced();
+    return result;
   }
   /**
    * 落点的事后核对（ADMIN-US-250 AC#9）：本页界面写入之后读库的真实位置，与本页记住的分支不同说明这次保存落错了地方——

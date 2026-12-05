@@ -1,3 +1,5 @@
+import type { Value } from '../model.js';
+
 /**
  * 内核的测试注入点：浏览器用例在页面加载之前（`page.addInitScript`）往 `globalThis` 的 {@link testPointsKey} 上挂一组函数，
  * 内核走到同名的步骤时调用它并等它结束。用例可以让它返回一个不会结束的 Promise，在这一步停住再关掉页面，模拟中途被打断；
@@ -48,4 +50,29 @@ export function testLimit(limit: TestLimit, fallback: number): number {
   if (typeof points !== 'object' || points === null) return fallback;
   const value: unknown = Reflect.get(points, limit);
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+/** 一次直接写入的结果（{@link offerTestWrite}）：写进去的记录标识，以及写入前后本页记住的分支与库里的真实位置。 */
+export interface TestWriteResult {
+  readonly ids: readonly string[];
+  /** 写入前本页记住的平台分支；没有打开分支时为 null */
+  readonly before: string | null;
+  /** 写入之后本页记住的平台分支（写入途中可能已经跟随到别处） */
+  readonly after: string | null;
+  /** 写入之后库里的真实位置 */
+  readonly landed: string;
+}
+
+/**
+ * 把「直接写入」交给用例：页面加载之前挂了 {@link testPointsKey} 的对象时，在它的 `write` 键上放一个函数，用例（`page.evaluate`）调它按实体名与
+ * 字段值各写一条记录，不经界面、不经遮罩的任何拦截（ADMIN-US-250 AC#7、AC#9：模拟绕过界面的写入与停在主干镜像上的本机修改）。
+ * 生产页面没有挂那个对象，什么都不放。
+ *
+ * @param write - 按实体名与各条记录的字段值写入的函数
+ */
+export function offerTestWrite(
+  write: (entity: string, records: readonly Readonly<Record<string, Value>>[]) => Promise<TestWriteResult>
+): void {
+  const points: unknown = Reflect.get(globalThis, testPointsKey);
+  if (typeof points === 'object' && points !== null) Reflect.set(points, 'write', write);
 }
