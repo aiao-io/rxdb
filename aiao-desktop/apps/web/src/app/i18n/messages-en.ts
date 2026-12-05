@@ -988,7 +988,6 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'apps.notes.retrySave': 'Retry Save',
   'apps.notes.saveACopy': 'Save a Copy',
   'apps.notes.saveNote': 'Save Note',
-  'apps.notes.saved': 'Saved',
   'apps.notes.saving': 'Saving…',
   'apps.notes.search': 'Search',
   'apps.notes.searchNotes': 'Search notes',

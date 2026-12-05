@@ -221,7 +221,9 @@
           </button>
         </div>
       }
-      <p class="nt-notice nt-save-status" role="status">{{ saveStatus() }}</p>
+      @if (saveStatus(); as status) {
+        <p class="nt-notice nt-save-status" role="status">{{ status }}</p>
+      }
       @if (failure(); as problem) {
         <p class="nt-notice" role="alert">{{ problem }}</p>
       }

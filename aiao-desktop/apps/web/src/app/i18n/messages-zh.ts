@@ -978,7 +978,6 @@ export const DESKTOP_MESSAGES_ZH: Readonly<Record<string, string>> = {
   'apps.notes.retrySave': '重试存储',
   'apps.notes.saveACopy': '存储副本',
   'apps.notes.saveNote': '存储备忘录',
-  'apps.notes.saved': '已存储',
   'apps.notes.saving': '正在存储…',
   'apps.notes.search': '搜索',
   'apps.notes.searchNotes': '搜索备忘录',
