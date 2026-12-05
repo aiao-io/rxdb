@@ -58,7 +58,11 @@ capabilities: []
 
 - 复验入口：`pnpm nx run rxdb-admin-template:ac-continuity-check`（对照表与证据入口校验，`scripts/check-ac-continuity.mjs`）、`pnpm nx run rxdb-admin-template:ac-continuity-test`（校验器的单测，`scripts/check-ac-continuity.spec.mjs`，也可在产品根直接 `node --test scripts/check-ac-continuity.spec.mjs`）；两项都在产品根的 `test` 目标里，与 `requirements-check` 同级。
 - AC#1、AC#2、AC#4、AC#5：单测文件 `scripts/check-ac-continuity.spec.mjs` 的对应用例（AC#1 缺行多行与处置非法、AC#2 去向编号前移后关键短语对不上、AC#4 部分接替缺一组即失败、AC#5 `test` 目标带上对照表校验）逐条通过；真实对照表校验通过，全部旧 AC 各有一行。
-- AC#3 ⚠️：清单校验部分由同一单测文件的「AC#3」与「接替故事尚未 Done」两条用例覆盖，并且真实对照表登记的文件、标题与 Nx 目标全部有效。「登记的入口全部通过」还差：登记在协作包全栈用例目录里、属于三端全栈结果的用例（`e2e/collaboration.spec.ts` 与 `e2e/shell/` 下的 5 个文件）在三端与英文三端全部通过，已核对；但登记的 `e2e/deployed-otp.spec.ts`、`e2e/deployed-rls.spec.ts`、`e2e/deployed-smoke.spec.ts` 属部署层，不在三端全栈结果里，`apps/react-e2e/src/` 下的登记用例与服务端及客户端单测、集成测试入口也没有在本轮复验，这几类通过证据补齐后才能标 ✅。复验命令：全栈用例 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -- collaboration.spec`，其余按对照表登记的文件与 Nx 目标逐个运行。
+- AC#3 ⚠️：清单校验部分由同一单测文件的「AC#3」与「接替故事尚未 Done」两条用例覆盖，并且真实对照表登记的文件、标题与 Nx 目标全部有效（`ac-continuity-check`；接替故事已 Done 的 ADMIN-US-210 AC#1 与 ADMIN-US-211 AC#7 已登记接替部分的证据入口，指向 ADMIN-US-255 的 `e2e/shell/diff-table.spec.ts` 与 `e2e/shell/conflict-resolution.spec.ts` 用例）。「登记的入口全部通过」按层复验：
+  - 三端全栈用例：`pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -- collaboration.spec bypass-forbidden conflict-merge local-import-removed space-entities sync-group --workers=2`，六个项目与三端比对通过（覆盖登记的 `e2e/collaboration.spec.ts` 与 `e2e/shell/` 下的五个文件）。
+  - 应用端用例：`pnpm nx run-many -t e2e -p rxdb-admin-template-react-e2e,rxdb-admin-template-angular-e2e,rxdb-admin-template-vue-e2e --parallel=1`（`apps/react-e2e/src/` 下登记的用例，三端共用同一目录）通过。
+  - 服务端与客户端：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration`、`pnpm nx run-many -t test -p rxdb-admin-template-react,rxdb-admin-template-angular,rxdb-admin-template-vue,rxdb-admin-template` 通过。
+  - 还差，所以保持 ⚠️：部署层与演练类入口没有在本地预演栈上复验——登记的 `e2e/deployed-otp.spec.ts`、`e2e/deployed-rls.spec.ts`、`e2e/deployed-smoke.spec.ts`（只在已部署目标运行，复验入口是 `pnpm nx run rxdb-admin-template:e2e-local` 与 `rollback-drill`，要求预演栈上在线的是当前代码的发布）、`rxdb-admin-template:deploy-local`、`failure-drill`、`monitor-drill`、`retention-check`、`env-check`、`migration-check`（要求干净的预演栈，需先带 `--volumes` 清掉栈上数据），以及 `admin-collaboration:benchmark-growth`、`benchmark-edge`。这些会替换预演栈上在线的发布或清空它的数据，需要负责人确认可在本机预演栈上执行，或交给 CI 的部署环境；补齐并全部通过后才能标 ✅。
 
 ## 技术笔记
 

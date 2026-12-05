@@ -10,6 +10,7 @@ import { promisify } from 'node:util';
 import pg from 'pg';
 import { parseSchemaManifest } from '../dist/server/schema.js';
 import { containerNetwork, startEdgeFunction } from '../dist/server/server/edge-fixture.js';
+import { rewriteAsLegacyMerge } from '../dist/server/server/legacy-shape-fixture.js';
 import { applyMigrations } from '../dist/server/server/migrate.js';
 import { CollaborationRepository } from '../dist/server/server/repository.js';
 import { servicePasswordStatement, serviceRole } from '../dist/server/server/service-role.js';
@@ -232,7 +233,8 @@ try {
     schema,
     supabaseUrl,
     supabaseKey,
-    accessToken: async account => accessToken(account)
+    accessToken: async account => accessToken(account),
+    legacyMerge: (workspace, commitId, source) => rewriteAsLegacyMerge(owner, workspace, commitId, source)
   });
   // 测试夹具：建账号与工作区、签发验证码；两种模式都由本进程提供，命令入口不在这里
   const fixtureServer = createServer((request, response) => fixtures.handle(request, response));

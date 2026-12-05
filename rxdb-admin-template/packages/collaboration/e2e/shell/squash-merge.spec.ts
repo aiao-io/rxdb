@@ -2,17 +2,29 @@ import { expect, test, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import type { Audit, ChangeSet } from '../../src/model.js';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
+import { auditEntries, entryOf, traceOf, traceRow } from '../support/audit.js';
 import {
   accountContext,
+  act,
   api,
   bilingual,
   branchChip,
+  cancelConflicts,
+  chooseConflict,
+  confirmConflicts,
+  confirmUpdate,
+  conflictItem,
   createPr,
   createRecord,
   createTask,
+  editRecord,
   enterWorkbench,
   exchangeCommit,
   expectList,
+  expectUnpushed,
+  freshOtp,
+  insertCategory,
+  legacyShaped,
   login,
   mainRecords,
   mergeToMain,
@@ -20,20 +32,26 @@ import {
   openView,
   pullBranch,
   pushBranch,
+  pushedElsewhere,
+  recordValue,
   rows,
   rpc,
   scope,
   spaceSnapshot,
   state,
   syncGroup,
-  t
+  t,
+  updateBranch,
+  updateConfirm,
+  updateConflicts
 } from '../support/index.js';
 
 /**
  * 压缩合并：每次合并在主干上只写一个单父版本（ADMIN-US-275）的三端用例：三个 Playwright 项目跑同一份文件（AC#9）。
  * 「两条都已获批准……」承载 ADMIN-US-262 AC#6 的主干前进，中文与英文各一遍（`@bilingual`，262 AC#9）；用到的辅助的界面文案经 `t()` 取。
  * 合并版本是种类 normal、唯一的父是合并时的主干头、作者是合并人、带合并预览标识的版本；分支上的版本不进主干的祖先链，
- * 经变更请求追溯。升级前的双父合并版本（AC#6）在服务端与平台级单测里覆盖，全栈里造不出旧形状的数据。
+ * 经变更请求追溯。升级前的双父合并版本（AC#6）：现行的合并命令只写压缩合并版本，用例先经真实的合并命令写出主干版本，再请夹具服务
+ * （`/__legacy-merge`，只有本机隔离栈提供）把它改写成升级前的形状，其余不动。
  */
 
 /** 版本表的一行（只读投影 `admin_commits`）。 */
@@ -443,5 +461,247 @@ test(
     expect(main).toContain('第一条的分类');
     expect(main).toContain('第二条的分类');
     await mergerSide.context.close();
+  }
+);
+
+/** 历史页里某个版本的那一行。 */
+const versionRow = (page: Page, id: string) =>
+  page.getByTestId('history-page').locator(`[data-testid="history-row"][data-version-id="${id}"]`);
+/** 一条分类的单元：新增带名称与说明，修改带前后值。 */
+const categoryUnit = (
+  id: string,
+  operation: ChangeSet['operation'],
+  patch: ChangeSet['patch'],
+  inversePatch: ChangeSet['inversePatch']
+): ChangeSet => ({ namespace: 'assets', entity: 'AssetCategory', entityId: id, operation, patch, inversePatch });
+/**
+ * 需要审核的工作台里经命令入口让一条分支以压缩合并进入主干：作者送审，审核者批准当前合并预览，合并者合并。
+ * 与界面上的送审、批准与合并是同一组命令，只是不经页面，用来准备「合并之前」与「同事合并之后」的主干。
+ * @returns 合并写下的主干头
+ */
+async function landed(author: Page, merger: Page, fixture: RoleFixture, title: string, changes: ChangeSet[]) {
+  const space = fixture.workbench;
+  const { taskId, source } = await pushedElsewhere(author, fixture, fixture.accounts.admin.id, title, changes);
+  const prId = randomUUID();
+  const submitted = await act(author, space, {
+    type: 'submit',
+    id: prId,
+    taskId,
+    title,
+    description: '',
+    expectedSource: source
+  });
+  const candidateId = String(submitted['candidateId']);
+  await act(merger, space, {
+    type: 'review',
+    prId,
+    candidateId,
+    expectedSource: source,
+    decision: 'approve',
+    reason: '',
+    expectedRevision: 0
+  });
+  const { head } = await state(merger, fixture, space);
+  await act(merger, space, { type: 'merge', prId, candidateId, expectedSource: source, expectedTarget: head });
+  return (await state(merger, fixture, space)).head;
+}
+
+test(
+  '丁的分支以合并之前的主干头为起点、已推送，与合并内容有一处同字段修改：主干合并之后丁拉取并点「更新分支」，冲突处理恰好列出那一处，选择之前主干与原分支都不变，取消零变化；逐项选「用我的」之后接替分支以最新主干为起点、重放丁的净变更，甲带来的数据都在（AC#7）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request);
+    const space = fixture.workbench;
+    const { admin, editor, merger } = fixture.accounts;
+    const jia = await accountContext(browser, baseURL, admin);
+    const yi = await accountContext(browser, baseURL, merger);
+    const office = randomUUID();
+    const key = `${office}/description`;
+    // 主干起步：「办公」说明是「旧说明」
+    const start = await landed(jia.page, yi.page, fixture, '起步', [
+      categoryUnit(office, 'insert', { name: '办公', description: '旧说明' }, null)
+    ]);
+    // 丁在合并之前的主干头上建分支，改了说明并推送；没有进行中的变更请求
+    await login(page, editor);
+    await enterWorkbench(page);
+    await createTask(page, '丁的修改');
+    await editRecord(page, '资产分类', ['name', '办公'], { 说明: ['旧说明', '丁的说明'] });
+    await pushBranch(page);
+    // 甲的分支改了同一个字段并新增一条分类，经变更请求合并进主干
+    const head = await landed(jia.page, yi.page, fixture, '甲的修改', [
+      categoryUnit(office, 'update', { description: '甲的说明' }, { description: '旧说明' }),
+      ...insertCategory('甲的新增分类')
+    ]);
+    // 丁拉取后分支落后 1 个版本
+    await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveText('1', { timeout: 30_000 });
+    await pullBranch(page);
+    await expect(page.getByTestId('branch-chip-behind')).toContainText(t('落后 {v0}', { v0: 1 }));
+    const before = await state(page, fixture, space);
+    expect(before.head).toBe(head);
+    expect(before.head).not.toBe(start);
+    const original = before.tasks.find(task => task.name === '丁的修改')!;
+    const snapshot = await spaceSnapshot(page, fixture, space);
+    // 更新分支：冲突处理恰好列出同字段的那一处；选择之前主干与原分支都不变，取消零变化
+    await updateBranch(page);
+    await expect(updateConflicts(page).getByTestId('conflict-item')).toHaveCount(1);
+    await expect(conflictItem(page, key)).toBeVisible();
+    expect(await spaceSnapshot(page, fixture, space)).toEqual(snapshot);
+    await cancelConflicts(page);
+    expect(await spaceSnapshot(page, fixture, space)).toEqual(snapshot);
+    await expect(updateConfirm(page)).toHaveCount(0);
+    // 逐项选择「用我的」，确认后接替分支以最新主干为起点
+    await updateBranch(page);
+    await chooseConflict(page, key, 'source');
+    await confirmConflicts(page);
+    await expect(updateConfirm(page)).toHaveAttribute('data-kind', 'pushed');
+    const result = await confirmUpdate(page);
+    await expect(result).toHaveAttribute('data-outcome', 'done');
+    await expectList(page, '资产分类', 'name', ['办公', '甲的新增分类']);
+    expect(await recordValue(page, '资产分类', ['name', '办公'], '说明')).toBe('丁的说明');
+    await expectUnpushed(page, 0);
+    // 云端：主干不变，原分支被接替，接替分支以最新主干为起点、只有丁重放的 1 个版本
+    expect((await state(page, fixture, space)).head).toBe(head);
+    const [successor] = await rows<{ id: string; base: string; head: string }>(
+      page,
+      fixture,
+      `admin_tasks?${scope(space)}&succeeded_from=eq.${original.id}&select=id,base,head`
+    );
+    expect(successor.base).toBe(head);
+    const [version] = await rows<{ parent_ids: string[]; author_id: string }>(
+      page,
+      fixture,
+      `admin_commits?${scope(space)}&id=eq.${encodeURIComponent(successor.head)}&select=parent_ids,author_id`
+    );
+    expect(version).toEqual({ parent_ids: [head], author_id: editor.id });
+    await jia.context.close();
+    await yi.context.close();
+  }
+);
+
+test(
+  '升级前写入的合并版本与压缩合并版本同在主干上：历史页两者都写「合并：〈标题〉」与合并人，对比跨越新旧两种版本只有后一次合并带来的记录，从旧版本恢复得到当时的数据；审计页两次合并的追溯都能展开；另一台停在更早主干头的设备拉取之后两个版本都落地，数据齐全；旧版本的标识、种类与父前后不变（AC#6）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request, 0, 'none');
+    const space = fixture.workbench;
+    const { admin, viewer } = fixture.accounts;
+    // 另一台设备（只读成员）先进入工作台，停在合并之前的主干头
+    const later = await accountContext(browser, baseURL, viewer);
+    await enterWorkbench(later.page);
+    await expectList(later.page, '资产分类', 'name', []);
+    const root = (await state(later.page, fixture, space)).head;
+    // 升级前：A 分支合并进主干，版本改写成旧形状（两个父，第二父是分支头）；升级后：B 分支压缩合并，以旧版本为父
+    await login(page, admin);
+    await enterWorkbench(page);
+    const [oldId, newId] = [randomUUID(), randomUUID()];
+    const old = await pushedElsewhere(page, fixture, admin.id, '旧合并', insertCategory('旧合并的分类', oldId));
+    await act(page, space, {
+      type: 'merge_branch',
+      taskId: old.taskId,
+      title: '旧合并',
+      description: '',
+      expectedSource: old.source
+    });
+    const legacy = (await state(page, fixture, space)).head;
+    await legacyShaped(page.request, fixture, legacy, old.source);
+    const fresh = await pushedElsewhere(page, fixture, admin.id, '新合并', insertCategory('新合并的分类', newId));
+    await act(page, space, {
+      type: 'merge_branch',
+      taskId: fresh.taskId,
+      title: '新合并',
+      description: '',
+      expectedSource: fresh.source
+    });
+    const squash = (await state(page, fixture, space)).head;
+    const shapes = async () => {
+      const all = await versions(page, fixture);
+      return [legacy, squash].map(id => all.find(row => row.id === id));
+    };
+    // 主干上两种形状并存：旧版本是双父的合并版本，新版本是单父的 normal，父是旧版本
+    const [oldRow, newRow] = await shapes();
+    expect(oldRow).toMatchObject({
+      id: legacy,
+      kind: 'merge',
+      parent_ids: [root, old.source],
+      candidate_id: expect.any(String)
+    });
+    expect(newRow).toMatchObject({
+      id: squash,
+      kind: 'normal',
+      parent_ids: [legacy],
+      candidate_id: expect.any(String)
+    });
+    // 管理员的另一台设备首次进入：从零拉取两种形状的主干版本
+    const admin2 = await accountContext(browser, baseURL, await freshOtp(page.request, admin));
+    const side = admin2.page;
+    await enterWorkbench(side);
+    await expectList(side, '资产分类', 'name', ['旧合并的分类', '新合并的分类']);
+    // 历史：两个版本都写「合并：〈标题〉」与合并人，旧版本的来源分支也追溯得到
+    await openView(side, '历史');
+    for (const [id, title] of [
+      [legacy, '旧合并'],
+      [squash, '新合并']
+    ] as const) {
+      const entry = versionRow(side, id);
+      await expect(entry).toBeVisible({ timeout: 20_000 });
+      await expect(entry).toHaveAttribute('data-kind', 'merge');
+      await expect(entry).toHaveAttribute('data-pulled', 'true');
+      await expect(entry).toContainText(t('合并：{v0}', { v0: title }));
+      await expect(entry).toContainText(t('{v0}：{v1}', { v0: t('合并人'), v1: admin.email }));
+      await expect(entry.getByTestId('history-origin')).toHaveText(t('来自分支「{v0}」', { v0: title }));
+    }
+    // 对比跨越新旧两种版本：差异就是后一次合并带来的那一条记录
+    await versionRow(side, legacy).getByTestId('history-select').check();
+    await versionRow(side, squash).getByTestId('history-select').check();
+    await side.getByTestId('history-compare').click();
+    const result = side.getByTestId('history-compare-result');
+    await expect(result.getByTestId('history-compare-older')).toHaveAttribute('data-version-id', legacy);
+    await expect(result.getByTestId('history-compare-newer')).toHaveAttribute('data-version-id', squash);
+    const table = result.getByTestId('diff-table');
+    await expect(table.locator(`[data-testid="diff-record"][data-record-id="${newId}"]`)).toHaveAttribute(
+      'data-change-kind',
+      'insert'
+    );
+    await expect(table.getByTestId('diff-record')).toHaveCount(1);
+    // 从旧版本恢复：新分支上的数据就是旧版本那一刻的样子（只有旧合并带来的分类）
+    await versionRow(side, legacy).locator(':scope > details > summary').click();
+    const restoreEntry = versionRow(side, legacy).getByTestId('history-restore');
+    await expect(restoreEntry).not.toHaveAttribute('aria-disabled', 'true');
+    await restoreEntry.click();
+    await side.getByTestId('history-restore-accept').click();
+    const restored = t('恢复到 {v0}', { v0: t('合并：{v0}', { v0: '旧合并' }) });
+    await expect(branchChip(side)).toContainText(t('分支：{v0}', { v0: restored }), { timeout: 30_000 });
+    await expectList(side, '资产分类', 'name', ['旧合并的分类']);
+    await expectUnpushed(side, 1);
+    // 审计：两次合并各一条，追溯都能展开并读到合并人、合并的版本与分支上的版本
+    await openView(side, '审计');
+    await expect(entryOf(side, 'merge_branch')).toHaveCount(2, { timeout: 20_000 });
+    for (const merged of await entryOf(side, 'merge_branch').all()) {
+      await traceOf(merged).locator('summary').click();
+      for (const part of ['merger', 'version', 'branch-versions'])
+        await expect(traceRow(merged, part), part).toHaveAttribute('data-state', 'loaded', { timeout: 20_000 });
+    }
+    await expect(auditEntries(side).filter({ hasText: t('一键把分支 {v0} 合并到主干', { v0: '旧合并' }) })).toHaveCount(
+      1
+    );
+    await expect(auditEntries(side).filter({ hasText: t('一键把分支 {v0} 合并到主干', { v0: '新合并' }) })).toHaveCount(
+      1
+    );
+    await admin2.context.close();
+    // 另一台停在更早主干头的设备拉取：两个版本都落地（旧版本带着它的侧枝），数据齐全，没有因旧形状被拒
+    const pullable = syncGroup(later.page).getByTestId('sync-pullable-count');
+    await expect(pullable).toHaveText('2', { timeout: 30_000 });
+    await pullBranch(later.page);
+    await expect(pullable).toHaveCount(0);
+    const pulled = later.page.getByTestId('sync-result').getByTestId('pull-version');
+    await expect(pulled).toHaveCount(2);
+    await expect(pulled.nth(0)).toHaveAttribute('data-version-id', squash);
+    await expect(pulled.nth(1)).toHaveAttribute('data-version-id', legacy);
+    await expectList(later.page, '资产分类', 'name', ['旧合并的分类', '新合并的分类']);
+    // 旧版本没有被改写：标识、种类与父都与进入之前一样
+    expect(await shapes()).toEqual([oldRow, newRow]);
+    await later.context.close();
   }
 );

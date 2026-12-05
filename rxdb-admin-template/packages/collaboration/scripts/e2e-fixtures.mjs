@@ -46,6 +46,8 @@ export const workspaceTables = [
  * @param {string} options.supabaseUrl 浏览器使用的 Supabase 地址
  * @param {string} options.supabaseKey 公开 anon key
  * @param {(account: { id: string, email: string }) => Promise<string>} options.accessToken 取一个已登录用户的 access token
+ * @param {(workspace: { teamId: string, appId: string }, commitId: string, source: string) => Promise<void>} [options.legacyMerge]
+ *   把一个压缩合并版本改写成升级前的双父合并版本（ADMIN-US-275 AC#6，只有本机隔离栈提供；已部署目标不提供，路由返回 404）
  */
 export function fixtureService(options) {
   const users = [];
@@ -209,7 +211,22 @@ export function fixtureService(options) {
     };
   }
   /**
-   * 夹具的 HTTP 路由：`/__fixture`、`/__roles?extra=n`（角色夹具）、`/__otp?email=…`，以及给 Playwright 判断就绪的 `/__ready`。
+   * 把主干上的一个压缩合并版本改写成升级前的形状（`/__legacy-merge?teamId=…&appId=…&commitId=…&source=…`，ADMIN-US-275 AC#6）：
+   * 现行的合并命令只写压缩合并版本，全栈里造不出旧数据，用例先经真实的合并命令写出版本，再由它改写。
+   * @param {string} url 请求路径（带查询串）
+   */
+  async function legacyMerge(url) {
+    const params = new URL(url, 'http://localhost').searchParams;
+    const [teamId, appId, commitId, source] = ['teamId', 'appId', 'commitId', 'source'].map(name => params.get(name));
+    if (!teamId || !appId || !commitId || !source)
+      throw new Error('Legacy merge needs teamId, appId, commitId and source');
+    if (!teams.includes(teamId)) throw new Error('Legacy merge only rewrites teams this fixture created');
+    await options.legacyMerge({ teamId, appId }, commitId, source);
+    return { rewritten: commitId };
+  }
+  /**
+   * 夹具的 HTTP 路由：`/__fixture`、`/__roles?extra=n`（角色夹具）、`/__otp?email=…`、`/__legacy-merge?…`（只有提供改写的目标），
+   * 以及给 Playwright 判断就绪的 `/__ready`。
    * @param {import('node:http').IncomingMessage} request
    * @param {import('node:http').ServerResponse} response
    */
@@ -222,6 +239,7 @@ export function fixtureService(options) {
       request.url === '/__fixture' || request.url?.startsWith('/__fixture?') ? fixture(request.url)
       : request.url === '/__roles' || request.url?.startsWith('/__roles?') ? roles(request.url)
       : request.url?.startsWith('/__otp?') ? otp(request.url)
+      : options.legacyMerge && request.url?.startsWith('/__legacy-merge?') ? legacyMerge(request.url)
       : undefined;
     if (!route) {
       response.writeHead(404).end();

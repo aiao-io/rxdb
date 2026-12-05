@@ -1,7 +1,7 @@
-import type { Page } from '@playwright/test';
+import type { APIRequestContext, Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import type { ChangeSet } from '../../src/model.js';
-import type { RoleFixture } from '../fixtures.js';
+import { fixtures, type RoleFixture } from '../fixtures.js';
 import { act, exchangeCommit, state } from './api.js';
 
 /**
@@ -74,4 +74,17 @@ export async function mergedElsewhere(
     description: '',
     expectedSource: source
   });
+}
+
+/**
+ * 把主干上一个压缩合并版本改写成升级前的双父合并版本（ADMIN-US-275 AC#6）：现行的合并命令只写压缩合并版本，全栈里造不出旧数据，
+ * 所以先经真实的合并命令写出版本，再请夹具服务（只有本机隔离栈提供）把它的种类改回合并、补上第二父并复算指纹，其余不动。
+ * @param commitId - 合并写下的主干版本
+ * @param source - 合并时的来源分支头（`pushedElsewhere()` 交回的 `source`），成为第二父
+ */
+export async function legacyShaped(request: APIRequestContext, fixture: RoleFixture, commitId: string, source: string) {
+  const { teamId, appId } = fixture.workbench;
+  const query = new URLSearchParams({ teamId, appId, commitId, source });
+  const response = await request.get(`${fixtures}/__legacy-merge?${query}`, { timeout: 60_000 });
+  if (!response.ok()) throw new Error(`Legacy merge rewrite failed: ${response.status()}`);
 }
