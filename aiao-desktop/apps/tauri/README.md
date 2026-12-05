@@ -80,7 +80,7 @@ pnpm nx run aiao-desktop-tauri:verify-macos-distribution -- \
   /path/to/AiaoDesktop_0.2.0_aarch64.dmg "$FINAL_DMG_SHA256" "$APPLE_TEAM_ID" 0.2.0 arm64
 ```
 
-脚本在私有副本上校验外层 DMG 的签名团队、公证票据与系统评估，再只读挂载、核对其中的 `io.aiao.desktop` 应用的签名、版本和架构。检查结束卸载并删掉副本；输入包字节变化或任一检查失败都不出通过回执。通用包传 `universal`，Intel 包传 `x86_64`。这是对签名产物的门禁，不替代从官方 HTTPS 下载、Finder 安装、Gatekeeper 正常启动或真实离线验收。
+脚本在私有副本上校验外层 DMG 的签名团队、公证票据与系统评估，再只读挂载、核对其中的 `io.aiao.desktop` 应用的签名、版本、架构及主程序执行权限。主程序必须是普通文件，并为所有用户保留执行位；不能靠签名完整性替代权限核对。检查结束卸载并删掉副本；输入包字节变化或任一检查失败都不出通过回执。通用包传 `universal`，Intel 包传 `x86_64`。这是对签名产物的门禁，不替代从官方 HTTPS 下载、Finder 安装、Gatekeeper 正常启动或真实离线验收。
 
 ### 正式更新源只读对账
 

@@ -28,6 +28,7 @@ async function fixture(t) {
     if (args[1] === 'Print :CFBundleIdentifier') return 'io.aiao.desktop';
     if (args[1] === 'Print :CFBundleShortVersionString') return '0.2.0';
     if (args[1] === 'Print :CFBundleExecutable') return 'aiao-desktop';
+    if (program === '/usr/bin/stat') return '100755';
     if (args[0] === '-archs') return 'arm64';
     return '';
   };
@@ -76,6 +77,11 @@ test('对最终 DMG 验签和公证、只读装载、核对其中应用并清理
     'context:primary-signature',
     snapshot
   ]);
+  assert.deepEqual(call(calls, '-f'), [
+    '-f',
+    '%p',
+    path.join(mount, 'Aiao Desktop.app', 'Contents', 'MacOS', 'aiao-desktop')
+  ]);
   assert.ok(call(calls, 'notary-submission')?.at(-1).endsWith('/Aiao Desktop.app'));
   assert.equal(call(calls, 'distribution'), undefined, 'Apple 要求公证票据附在外层 DMG，不要求包内 app 单独 stapling');
   const checks = calls.filter(([program, args]) => program.endsWith('/codesign') && args.includes('-R'));
@@ -83,6 +89,32 @@ test('对最终 DMG 验签和公证、只读装载、核对其中应用并清理
   assert.ok(checks.every(([, args]) => args.join(' ').includes('TESTTEAM12')));
   assert.equal(checks[0][1].at(-1), snapshot);
   assert.match(checks[1][1].join(' '), /identifier "io\.aiao\.desktop"/u);
+});
+
+test('包内主程序缺少组或其他用户执行位时拒绝并卸载', async t => {
+  const { input, run, calls } = await fixture(t);
+  for (const mode of ['100700', '100740', '100754']) {
+    calls.length = 0;
+    await assert.rejects(
+      verifyMacDistribution(input, (program, args) => (program === '/usr/bin/stat' ? mode : run(program, args))),
+      /main executable.*execute permission/iu
+    );
+    assert.ok(call(calls, 'detach'));
+    assert.equal(call(calls, '-archs'), undefined);
+  }
+});
+
+test('不把符号链接或目录算作包内主程序', async t => {
+  const { input, run, calls } = await fixture(t);
+  for (const mode of ['120755', '40755', '']) {
+    calls.length = 0;
+    await assert.rejects(
+      verifyMacDistribution(input, (program, args) => (program === '/usr/bin/stat' ? mode : run(program, args))),
+      /main executable.*regular file/iu
+    );
+    assert.ok(call(calls, 'detach'));
+    assert.equal(call(calls, '-archs'), undefined);
+  }
 });
 
 test('DMG 公证或分发签名不合格时不挂载', async t => {

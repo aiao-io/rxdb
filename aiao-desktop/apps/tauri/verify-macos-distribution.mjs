@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { createReadStream } from 'node:fs';
+import { constants, createReadStream } from 'node:fs';
 import { copyFile, lstat, mkdir, mkdtemp, rm, rmdir, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -64,21 +64,28 @@ async function withReadOnlyVolume(image, run, inspect) {
   }
 }
 
+async function verifyMainExecutable(executable, run) {
+  const permissions = await run('/usr/bin/stat', ['-f', '%p', executable]);
+  const mode = /^[0-7]+$/u.test(permissions) ? Number.parseInt(permissions, 8) : 0;
+  if ((mode & constants.S_IFMT) !== constants.S_IFREG) throw new Error('The main executable must be a regular file.');
+  if ((mode & 0o111) !== 0o111) throw new Error('The main executable must grant execute permission to all users.');
+}
+
 async function verifyApplication(mount, input, requirement, run) {
   const app = path.join(mount, 'Aiao Desktop.app');
   if (!(await lstat(app)).isDirectory()) throw new Error('Expected a real Aiao Desktop.app in the disk image.');
   await run(codesign, ['--verify', '--deep', '--strict', app]);
   await run(codesign, ['--verify', '--strict', '-R', `=${requirement} and identifier "${identifier}"`, app]);
-  await run('/usr/bin/syspolicy_check', ['notary-submission', app]);
   const plist = key => run('/usr/libexec/PlistBuddy', ['-c', `Print :${key}`, path.join(app, 'Contents/Info.plist')]);
   if ((await plist('CFBundleIdentifier')) !== identifier) throw new Error('Unexpected application identifier.');
   if ((await plist('CFBundleShortVersionString')) !== input.version)
     throw new Error('Application version differs from the expected version.');
-  const executable = await plist('CFBundleExecutable');
-  if (!/^[A-Za-z0-9_-]+$/u.test(executable)) throw new Error('Invalid CFBundleExecutable.');
-  const actual = (await run('/usr/bin/lipo', ['-archs', path.join(app, 'Contents/MacOS', executable)]))
-    .split(/\s+/u)
-    .sort();
+  const name = await plist('CFBundleExecutable');
+  if (!/^[A-Za-z0-9_-]+$/u.test(name)) throw new Error('Invalid CFBundleExecutable.');
+  const executable = path.join(app, 'Contents', 'MacOS', name);
+  await verifyMainExecutable(executable, run);
+  await run('/usr/bin/syspolicy_check', ['notary-submission', app]);
+  const actual = (await run('/usr/bin/lipo', ['-archs', executable])).split(/\s+/u).sort();
   const expected = input.architecture === 'universal' ? ['arm64', 'x86_64'] : [input.architecture];
   if (actual.join(' ') !== expected.join(' '))
     throw new Error('Application architecture differs from the expected architecture.');
