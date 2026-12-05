@@ -41,10 +41,10 @@ SQLite 系的备份用 `octet_length()` 做分页探测，要求 SQLite ≥ 3.43
 
 ### 归档
 
-归档是 `@aiao/rxdb` 核心定义的流式容器（`backup-archive`），两种 adapter 共用：
+归档是 `@aiao/rx` 核心定义的流式容器（`backup-archive`），两种 adapter 共用：
 
 - 8 字节魔数 `RXDBBAK\x01`，其后是 `类型(1 字节) + 长度(4 字节大端) + 载荷` 的帧序列：manifest → 每个条目一个条目头帧加若干数据帧 → 结束标记。
-- 数据帧不超过 `RXDB_BACKUP_CHUNK_SIZE`（64 KiB），JSON 帧不超过 64 KiB；读取方拒绝超限帧——这是两端内存上界的来源：编解码层同时持有的数据不超过一帧加上输入流自身的一个 chunk。
+- 数据帧不超过 `RX_BACKUP_CHUNK_SIZE`（64 KiB），JSON 帧不超过 64 KiB；读取方拒绝超限帧——这是两端内存上界的来源：编解码层同时持有的数据不超过一帧加上输入流自身的一个 chunk。
 - 结束标记记录条目数、文件字节数，以及结束标记之前**全部归档字节**的 SHA-256。摘要只有读到结尾才知道，因此恢复时必须先把数据写进可丢弃的暂存区，`end` 之后才能提交。
 - 输入在结束标记之前耗尽报 `truncated_archive`；结束标记之后还有字节报 `corrupt_archive`。
 
@@ -61,7 +61,7 @@ SQLite 系的备份用 `octet_length()` 做分页探测，要求 SQLite ≥ 3.43
 
 | 字段                                                   | 内容                                                                        | 恢复时                            |
 | ------------------------------------------------------ | --------------------------------------------------------------------------- | --------------------------------- |
-| `format` / `formatVersion`                             | `rxdb-backup` / `1`                                                         | 必须逐字相等                      |
+| `format` / `formatVersion`                             | `rx-backup` / `1`                                                           | 必须逐字相等                      |
 | `scope`                                                | 数据库与外置文件的包含声明                                                  | 校验                              |
 | `adapter.name`                                         | adapter 标识，如 `pglite`                                                   | 相等                              |
 | `adapter.engine` / `adapter.engineCompatibility`       | 引擎与数据兼容键（`sqlite` / `sqlite-3`，`postgres` / `postgres-<大版本>`） | 相等                              |
@@ -76,10 +76,10 @@ SQLite 系的备份用 `octet_length()` 做分页探测，要求 SQLite ≥ 3.43
 
 `computeRxDBSchemaFingerprint(entities)` 把用户实体的 `namespace` / `name` / `tableName` / `extends` / 属性 / 计算属性 / 关系 / 索引 / 外键 / 特性等存储相关字段，经规范化 JSON（键按码点排序、丢弃 `displayName` / `description` 等展示文案、bigint / 日期 / 二进制带类型标签）后 SHA-256。与实体声明顺序无关；系统实体不参与（系统表结构由 `rxdb.systemSchemaVersion` 单独把关）。
 
-备份与恢复两端都自动计算指纹并比较，**正常流程不需要调用它**。它从 `@aiao/rxdb` 导出，供工具链或测试使用：
+备份与恢复两端都自动计算指纹并比较，**正常流程不需要调用它**。它从 `@aiao/rx` 导出，供工具链或测试使用：
 
 ```typescript
-import { computeRxDBSchemaFingerprint } from '@aiao/rxdb';
+import { computeRxDBSchemaFingerprint } from '@aiao/rx';
 
 const fingerprint = computeRxDBSchemaFingerprint([Todo, Tag]);
 ```
@@ -104,7 +104,7 @@ const fingerprint = computeRxDBSchemaFingerprint([Todo, Tag]);
 备份能力随 adapter 一起提供，无需额外安装：
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-wa-sqlite
+npm install @aiao/rx @aiao/rx-adapter-wa-sqlite
 ```
 
 ## 备份
@@ -122,8 +122,8 @@ adapter.backup(sink: WritableStream<Uint8Array>, options?: RxDBBackupOptions): P
 ### SQLite 适配器
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 const rxdb = new RxDB({
   dbName: 'myapp',
@@ -134,7 +134,7 @@ rxdb.adapter('wa-sqlite', db => new RxDBAdapterWaSqlite(db, { vfs: 'IDBBatchAtom
 await rxdb.connect('wa-sqlite');
 
 const adapter = await rxdb.getAdapter('wa-sqlite');
-const handle = await showSaveFilePicker({ suggestedName: 'myapp.rxdb-backup' });
+const handle = await showSaveFilePicker({ suggestedName: 'myapp.rx-backup' });
 const result = await adapter.backup(await handle.createWritable());
 
 console.log(result.entries); // 条目数（文件 + 目录）
@@ -151,10 +151,10 @@ SQLite 的备份是**逻辑转储**：在 adapter 串行队列里开一个读事
 调用方式完全相同：
 
 ```typescript
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 
 const adapter = await rxdb.getAdapter('pglite');
-const handle = await showSaveFilePicker({ suggestedName: 'myapp.rxdb-backup' });
+const handle = await showSaveFilePicker({ suggestedName: 'myapp.rx-backup' });
 const result = await adapter.backup(await handle.createWritable());
 ```
 
@@ -186,7 +186,7 @@ await adapter.backup(sink, {
 `restore()` 必须在 `rxdb.connect()` **之前**调用，目标实例本身不能已经连接：
 
 ```typescript
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 // 目标实例：只注册 adapter，不 connect
 const target = new RxDB({
@@ -214,8 +214,8 @@ await target.connect('wa-sqlite'); // 持久化目标：恢复完成后正常连
 PGlite 的恢复是**自由函数**（目标还没连接、没有 adapter 可调）。目标实例会被 `init()`（计算实体集合），但不会被连接；`options` 必须和之后 `new RxDBAdapterPGlite(rxdb, options)` 传入的是**同一份选项**：
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rxdb-adapter-pglite';
+import { RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rx-adapter-pglite';
 
 const options = { store: 'idb' };
 const target = new RxDB({
@@ -235,7 +235,7 @@ IndexedDB 目标：验证通过之前不落盘，提交点是一次性刷入 Ind
 **内存目标**：内存库没有「之后再打开同一个位置」这回事，恢复结果经 `PGliteRestoredDatabase` 句柄交给 adapter 领取。句柄只能被领取一次，且只能被恢复时校验过的那个 RxDB 实例、以同一组扩展领取：
 
 ```typescript
-import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rx-adapter-pglite';
 
 const options = { store: 'memory' };
 const target = new RxDB({
@@ -255,8 +255,8 @@ await target.connect('pglite');
 页面在恢复中途关闭、或恢复失败后清理本身也失败时，目标留有未完成标记，之后的连接报 `restore_incomplete`。清理必须先于连接调用；没有标记时什么都不做，内存存储没有残留可言：
 
 ```typescript
-import { isRxDBBackupError } from '@aiao/rxdb';
-import { cleanupIncompletePGliteRestore } from '@aiao/rxdb-adapter-pglite';
+import { isRxDBBackupError } from '@aiao/rx';
+import { cleanupIncompletePGliteRestore } from '@aiao/rx-adapter-pglite';
 
 try {
   await restorePGliteDatabase(archiveStream, { rxdb: target, options });
@@ -299,7 +299,7 @@ await adapter.restore(archiveStream, {
 
 以下是 adapter 之上的自由函数与常量，供 adapter 实现者与高级场景使用；应用代码优先用上面的 adapter 方法。
 
-来自 `@aiao/rxdb-adapter-sqlite-core`：
+来自 `@aiao/rx-adapter-sqlite-core`：
 
 | 导出                                 | 签名                                                                                                                              |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -314,7 +314,7 @@ await adapter.restore(archiveStream, {
 
 其中 `describeSqliteDatabase` 描述一个库的对象清单、结构与全部行，恢复用它判定目标是否「恰好等于引擎新建的空库」（先比对象清单与每表行数，一致才读行，引擎表里攒了大量行的目标不会被整库读进内存）。`SqliteRestoreOutcome.client` 只在内存目标恢复时非空，由 adapter 接管。
 
-来自 `@aiao/rxdb-adapter-pglite`：
+来自 `@aiao/rx-adapter-pglite`：
 
 | 导出                             | 签名                                                                                                                                |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -326,16 +326,16 @@ await adapter.restore(archiveStream, {
 | `PGLITE_EXCLUDED_FILES`          | 不入档的运行态文件集合                                                                                                              |
 | `PGLITE_DATA_DIR`                | `'/pglite/data'`                                                                                                                    |
 
-来自 `@aiao/rxdb`（归档容器与错误分类，两端共用）：
+来自 `@aiao/rx`（归档容器与错误分类，两端共用）：
 
 | 导出                                                                          | 说明                                                                                    |
 | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `RxDBBackupError` / `isRxDBBackupError(error, code?)` / `RxDBBackupErrorCode` | 稳定错误分类；只按 `code` 分支，`message` 仅供人读                                      |
 | `RxDBBackupArchiveWriter` / `RxDBBackupArchiveReader`                         | 流式归档写入 / 读取器；调用顺序 `writeManifest` → `beginEntry` / `writeData` → `finish` |
-| `RXDB_BACKUP_CHUNK_SIZE`                                                      | `64 * 1024`                                                                             |
+| `RX_BACKUP_CHUNK_SIZE`                                                        | `64 * 1024`                                                                             |
 | `parseRxDBBackupManifest` / `assertRxDBBackupCompatible`                      | manifest 校验与兼容性判定                                                               |
 | `computeRxDBSchemaFingerprint`                                                | `(entities: readonly EntityType[]) => string`                                           |
-| `RXDB_BACKUP_FORMAT` / `RXDB_BACKUP_FORMAT_VERSION` / `RXDB_BACKUP_SCOPE`     | `'rxdb-backup'` / `1` / `{ database: 'included', externalFiles: 'excluded' }`           |
+| `RX_BACKUP_FORMAT` / `RX_BACKUP_FORMAT_VERSION` / `RX_BACKUP_SCOPE`           | `'rx-backup'` / `1` / `{ database: 'included', externalFiles: 'excluded' }`             |
 
 ## 边界与承诺
 
@@ -347,7 +347,7 @@ await adapter.restore(archiveStream, {
 
 :::warning 外置文件不在归档内
 
-备份范围是**数据库本身**：用户表、关系、系统表、变更历史、数据库对象与 keyring 的非秘密元数据。`rxdb-plugin-storage` 管理的外置文件本体**不在归档内**——结果与 manifest 以 `scope: { database: 'included', externalFiles: 'excluded' }` 声明这一点。调用方必须另行备份外置文件，不能据此报告「完整应用备份成功」。
+备份范围是**数据库本身**：用户表、关系、系统表、变更历史、数据库对象与 keyring 的非秘密元数据。`rx-plugin-storage` 管理的外置文件本体**不在归档内**——结果与 manifest 以 `scope: { database: 'included', externalFiles: 'excluded' }` 声明这一点。调用方必须另行备份外置文件，不能据此报告「完整应用备份成功」。
 
 :::
 

@@ -10,7 +10,7 @@ The system entity `RxDBBranch` is no longer a tree entity: its decorator changed
 | ---------------------------------------------------------- | --------------------------------------------------------------------------- |
 | `RxDBBranch` static methods                                | `findDescendants` / `findAncestors` / `countDescendants` / `countAncestors` |
 | `LocalRxDBBranchRepository` / `RemoteRxDBBranchRepository` | The same four methods                                                       |
-| Top-level exports of `@aiao/rxdb`                          | The `RxDBBranchTreeRuleGroup` type                                          |
+| Top-level exports of `@aiao/rx`                            | The `RxDBBranchTreeRuleGroup` type                                          |
 
 The remaining branch queries (`find` / `findAll` / `findOne` / `count` / `get` and so on), plus `parentId`, `parent$`, and `children$`, are all kept with unchanged behavior.
 

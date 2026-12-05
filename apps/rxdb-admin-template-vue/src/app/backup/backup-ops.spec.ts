@@ -1,5 +1,5 @@
-import { RxDBBackupError } from '@aiao/rxdb';
-import { I18n } from '@aiao/rxdb-i18n';
+import { RxDBBackupError } from '@aiao/rx';
+import { I18n } from '@aiao/rx-i18n';
 import { describe, expect, it } from 'vitest';
 import { pageEnMessages, pageZhMessages } from '../i18n/page-messages';
 import {
@@ -41,12 +41,12 @@ describe('collectBackup', () => {
 
 describe('backupDownloadName', () => {
   it('文件名带日期时间戳与固定扩展名', () => {
-    expect(backupDownloadName(new Date(2026, 0, 5, 9, 7))).toBe('工作台备份-20260105-0907.rxdb-backup');
+    expect(backupDownloadName(new Date(2026, 0, 5, 9, 7))).toBe('工作台备份-20260105-0907.rx-backup');
   });
 
   it('下载文件名可使用当前语言的前缀', () => {
     expect(backupDownloadName(new Date(2026, 0, 5, 9, 7), 'workbench-backup')).toBe(
-      'workbench-backup-20260105-0907.rxdb-backup'
+      'workbench-backup-20260105-0907.rx-backup'
     );
   });
 });

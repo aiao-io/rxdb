@@ -6,7 +6,7 @@ priority: Low
 epic: epic-010-model-driven-admin-framework
 created: 2026-10-19
 updated: 2026-10-28
-tags: [domain, admin-framework, workbench, rxdb-model, e2e]
+tags: [domain, admin-framework, workbench, rx-model, e2e]
 ---
 
 # 用户故事：模型驱动数据工作台：预置 schema 的录入 / 编辑 / 筛选闭环
@@ -35,7 +35,7 @@ tags: [domain, admin-framework, workbench, rxdb-model, e2e]
 - 预置 2~3 个**有关联**的实体 schema（关联字段出现在筛选与详情里），只对声明可见的实体给出导航入口
 - 预置数据对应一个使用者会持续维护的轻量数据场景（如个人轻量事项 / 样例资产清单），录入 / 编辑闭环
   在该数据上验证——纯粹播放预置数据不能证明重复 CRUD 劳动已减少（优先级评审的反方结论）
-- 列表 / 详情 / 表单 / 筛选一律复用 rxdb-model 三框架组件与三端 demo 实体页已验证的用法，
+- 列表 / 详情 / 表单 / 筛选一律复用 rx-model 三框架组件与三端 demo 实体页已验证的用法，
   **不新增公共框架 API**——首版只做产品化组装；若组装中发现必须新增公共 API，需三端对称并另立 story
 - 实体操作入口按 `deriveEntityCapabilities` 派生（`both / system` 声明即权限真相源），工作台不引入
   角色 / owner / 行级隔离
@@ -69,13 +69,13 @@ tags: [domain, admin-framework, workbench, rxdb-model, e2e]
 
 ## 技术笔记
 
-**现有组件与页面是半成品，本故事是组装不是重写。** [`deriveEntityCapabilities`](../../../packages/rxdb-model/src/entity-capabilities.ts)
+**现有组件与页面是半成品，本故事是组装不是重写。** [`deriveEntityCapabilities`](../../../packages/rx-model/src/entity-capabilities.ts)
 从实体元数据的 `permissions` 派生 `canCreate / canEdit / canDelete`（US-027 交付）；三端列表组件均已消费
-（[`EntityList`](../../../packages/rxdb-model-vue/src/index.ts) / [`EntityList`](../../../packages/rxdb-model-react/src/index.ts) /
-[`EntityListComponent`](../../../packages/rxdb-model-angular/src/index.ts)）。三端 demo 的实体页是现成的装配先例：
-[React 实体列表页](../../../apps/dev-rxdb-react/src/app/pages/entities/entity-list-page.tsx)、
-[Angular 实体页](../../../apps/dev-rxdb-angular/src/app/pages/entity/entity.page.ts)、
-[Vue GeneratorPage](../../../apps/dev-rxdb-vue/src/pages/GeneratorPage.vue)。
+（[`EntityList`](../../../packages/rx-model-vue/src/index.ts) / [`EntityList`](../../../packages/rx-model-react/src/index.ts) /
+[`EntityListComponent`](../../../packages/rx-model-angular/src/index.ts)）。三端 demo 的实体页是现成的装配先例：
+[React 实体列表页](../../../apps/dev-rx-react/src/app/pages/entities/entity-list-page.tsx)、
+[Angular 实体页](../../../apps/dev-rx-angular/src/app/pages/entity/entity.page.ts)、
+[Vue GeneratorPage](../../../apps/dev-rx-vue/src/pages/GeneratorPage.vue)。
 
 **框架与适配器选取（已定案）**：React + sqlite-wasm 主线程 `idb`（IndexedDB 持久化，满足 AC#7）。
 选主线程 IndexedDB 而不是 OPFS 是硬约束：US-217 的备份 / 恢复矩阵里浏览器可备份的组合只有主线程 memory/idb，
@@ -96,16 +96,16 @@ sqlite-wasm 而非 wa-sqlite 是第二个硬约束：全文搜索需要 FTS5，�
 
 ## 实现文件
 
-- `apps/rxdb-admin-template-react/` — 工作台应用（壳、预置 schema、导航、CRUD 接线、持久化；`@aiao/rxdb-devtools` 经 `getDevToolsConnector` 接线）
+- `apps/rxdb-admin-template-react/` — 工作台应用（壳、预置 schema、导航、CRUD 接线、持久化；`@aiao/rx-devtools` 经 `getDevToolsConnector` 接线）
 - `apps/rxdb-admin-template-react-e2e/` — 已交付；端到端组合验收（domain/ 目录硬约束的领域测试应用）
 
 ## References
 
-- [合入 PR #152](https://github.com/aiao-io/rxdb/pull/152)
+- [合入 PR #152](https://github.com/aiao-io/rx/pull/152)
 - [工作台组合验收](../../../apps/rxdb-admin-template-react-e2e/src/workbench.spec.ts) — AC#1～#8 的导航、CRUD、校验、关联筛选、刷新重开与失败反馈
 - [epic-010 模型驱动后台管理框架](../../epics/epic-010-model-driven-admin-framework.md)
 - [admin-framework 候选分析](../../domain-research/admin-framework.md) — 设计依据（孵化即冻结；首版边界与成功信号见其「首版边界与验收」）
 - [US-527 工作台备份恢复闭环](US-527-admin-backup-restore.md) · [US-528 独立消费接入示例](US-528-admin-consumer-example.md)
 - [US-027 实体操作权限模型](../core/US-027-entity-permission-model.md) — `both / system` 声明与能力派生
-- [`deriveEntityCapabilities`](../../../packages/rxdb-model/src/entity-capabilities.ts) — 操作入口派生的证据锚点
-- 现有消费页面先例：[React](../../../apps/dev-rxdb-react/src/app/pages/entities/entity-list-page.tsx) · [Vue GeneratorPage](../../../apps/dev-rxdb-vue/src/pages/GeneratorPage.vue) · [Angular](../../../apps/dev-rxdb-angular/src/app/pages/entity/entity.page.ts)
+- [`deriveEntityCapabilities`](../../../packages/rx-model/src/entity-capabilities.ts) — 操作入口派生的证据锚点
+- 现有消费页面先例：[React](../../../apps/dev-rx-react/src/app/pages/entities/entity-list-page.tsx) · [Vue GeneratorPage](../../../apps/dev-rx-vue/src/pages/GeneratorPage.vue) · [Angular](../../../apps/dev-rx-angular/src/app/pages/entity/entity.page.ts)

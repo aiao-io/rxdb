@@ -1,0 +1,7 @@
+# SQLITE_WASM_VFS_LIST
+
+```ts
+const SQLITE_WASM_VFS_LIST: ReadonlyArray<Readonly<VFSConfig>>;
+```
+
+Defined in: [rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts:81](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts#L81)

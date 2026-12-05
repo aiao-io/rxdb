@@ -63,7 +63,7 @@ tags: [plugin, storage, opfs, remote-cache]
 
 ## 实现文件
 
-- `packages/rxdb-plugin-storage/` — Storage 插件
+- `packages/rx-plugin-storage/` — Storage 插件
   - `plugin.ts` — `RxDBPluginStorage` / `rxdbStorage` factory / `rxdb.storage` 类型扩展
   - `storage.service.ts` — `RxdbFileStorage`（核心文件操作服务），AC #11-15 新增 `fetch(opfsPath, options)` 方法
   - `file-meta.entity.ts` — `StorageFileMeta` 实体
@@ -72,8 +72,8 @@ tags: [plugin, storage, opfs, remote-cache]
 
 ### 演示用例
 
-- `apps/dev-rxdb-angular/` — 在 storage 演示页加入"远程图片缓存"分块：调用 `rxdb.storage.fetch('images/1.jpg', { url: 'http://static.aiao.io/images/1.jpg' })`，首次联网、二次离线命中
+- `apps/dev-rx-angular/` — 在 storage 演示页加入"远程图片缓存"分块：调用 `rxdb.storage.fetch('images/1.jpg', { url: 'http://static.aiao.io/images/1.jpg' })`，首次联网、二次离线命中
 
 ## 文档
 
-- [网站文档](../../../website/docs/plugins/rxdb-plugin-storage/README.md)
+- [网站文档](../../../website/docs/plugins/rx-plugin-storage/README.md)

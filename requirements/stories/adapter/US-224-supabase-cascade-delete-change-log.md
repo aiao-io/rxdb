@@ -33,7 +33,7 @@ INVEST 检查清单:
 客户端只推了父行的删除，数据库按外键级联删掉的子行没有任何一条 `rxdb_change`，其它端拉取时收不到，子行留在它们的本地库里。
 
 触发器模式（`p_skip_sync = false`）是对照：级联删掉的子行各落一条 DELETE 日志。两种模式都由回归 SQL
-`rxdb_sql_regression.test_cascade_delete_logging()` 固定（[`supabase-sql-security-regressions.sql`](../../../packages/rxdb-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql)，
+`rxdb_sql_regression.test_cascade_delete_logging()` 固定（[`supabase-sql-security-regressions.sql`](../../../packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql)，
 夹具表 `cascade_parent_ids` / `cascade_child_ids`），修复前推送路径那一段断言的是「子行 0 条日志」。
 
 ## 范围边界
@@ -88,13 +88,13 @@ INVEST 检查清单:
   一起回滚，不能污染后续调用。
 - 外键动作可删除调用方按 RLS 看不到的行。完整 `OLD` 进入日志沿用现有触发器模式的可读边界，
   不只暴露 id；业务表 RLS 不等于日志的逐行授权隔离。需要隔离日志读取的应用必须另行限制日志访问。
-- 部署先在同一数据库事务中按 02 → 04 更新 `docker/sql/02-rxdb-sync-functions.sql` 与 `04-rxdb-utils-functions.sql`
+- 部署先在同一数据库事务中按 02 → 04 更新 `docker/sql/02-rx-sync-functions.sql` 与 `04-rx-utils-functions.sql`
   并一起提交，再升级客户端；不能原子执行时须在维护窗口禁止写入，避免新触发器与旧 RPC 混用。
-  `01-rxdb-system-tables.sql` 无变化。升级与边界见[迁移说明](../../../website/docs/migration/supabase-update-push.md)。
+  `01-rx-system-tables.sql` 无变化。升级与边界见[迁移说明](../../../website/docs/migration/supabase-update-push.md)。
 
 ## 验证记录
 
-验证日期：2026-10-28，评审修复复验 2026-10-29。AC#1～9 全部通过，实现见 [PR #170](https://github.com/aiao-io/rxdb/pull/170)。
+验证日期：2026-10-28，评审修复复验 2026-10-29。AC#1～9 全部通过，实现见 [PR #170](https://github.com/aiao-io/rx/pull/170)。
 
 - 先写失败回归，再实现并转绿。级联日志缺失及混合批次按 DELETE → INSERT 顺序复活子行的回归先红后绿；完整 `OLD`、显式删除去重、最终回执、幂等重试、事务设置恢复与 UUID 输入表示均有覆盖。
 - 与 US-223 共同完成完整 affected 门禁：49 项任务、4 个受影响项目、36 项依赖任务全部通过。
@@ -106,15 +106,15 @@ INVEST 检查清单:
 
 ## 实现文件
 
-- `docker/sql/02-rxdb-sync-functions.sql` — 实际 DELETE 与完整 `OLD` 捕获
-- `docker/sql/04-rxdb-utils-functions.sql` — 删除上下文、回执与快照收口、源日志与隐式日志顺序、事务设置恢复
-- `packages/rxdb-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql` — 复现段翻成正向断言
-- `packages/rxdb-adapter-supabase/src/__tests__/cascade-delete-sync.spec.ts` — 两客户端拉取与混合批次不复活回归
-- `packages/rxdb-adapter-supabase/src/__tests__/run-supabase-sql-security-regressions.sh` — 39 个独立用例与 `all` 单事务组合执行入口
+- `docker/sql/02-rx-sync-functions.sql` — 实际 DELETE 与完整 `OLD` 捕获
+- `docker/sql/04-rx-utils-functions.sql` — 删除上下文、回执与快照收口、源日志与隐式日志顺序、事务设置恢复
+- `packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql` — 复现段翻成正向断言
+- `packages/rx-adapter-supabase/src/__tests__/cascade-delete-sync.spec.ts` — 两客户端拉取与混合批次不复活回归
+- `packages/rx-adapter-supabase/src/__tests__/run-supabase-sql-security-regressions.sh` — 39 个独立用例与 `all` 单事务组合执行入口
 
 ## References
 
 - [US-218 Supabase 远端启用 RLS 时的推送完整性](US-218-supabase-rls-push-integrity.md) — 推送路径的日志由客户端随批下发
 - [US-223 Supabase 直写路径的 UPDATE 落库语义](US-223-supabase-mutations-update-semantics.md)
 
-- [PR #170](https://github.com/aiao-io/rxdb/pull/170)
+- [PR #170](https://github.com/aiao-io/rx/pull/170)

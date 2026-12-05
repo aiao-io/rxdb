@@ -4,17 +4,17 @@
 function traverseObjectKeys(value, callback, activeObjects?): void;
 ```
 
-Defined in: [packages/utils/src/collection/traverseObjectKeys.ts:23](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/utils/src/collection/traverseObjectKeys.ts#L23)
+Defined in: [utils/src/collection/traverseObjectKeys.ts:23](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/collection/traverseObjectKeys.ts#L23)
 
-Depth-first traversal of all own keys in a plain object
+深度优先遍历普通对象中的所有自有键
 
 ## Parameters
 
-| Parameter        | Type                      | Description                                  |
-| ---------------- | ------------------------- | -------------------------------------------- |
-| `value`          | `unknown`                 | The object or array to traverse              |
-| `callback`       | `Callback`                | Callback invoked for each object property    |
-| `activeObjects?` | `WeakSet`&lt;`object`&gt; | Set of objects on the current recursion path |
+| Parameter        | Type                      | Description              |
+| ---------------- | ------------------------- | ------------------------ |
+| `value`          | `unknown`                 | 要遍历的对象或数组       |
+| `callback`       | `Callback`                | 每个对象属性对应的回调   |
+| `activeObjects?` | `WeakSet`&lt;`object`&gt; | 当前递归路径中的对象集合 |
 
 ## Returns
 

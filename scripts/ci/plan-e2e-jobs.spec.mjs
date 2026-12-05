@@ -86,8 +86,8 @@ test('组内短名的共有前缀被剥掉', () => {
   assert.equal(job.label, 'admin: a, b');
 });
 
-test('dev-rxdb-* 前缀与 -e2e 后缀从短名里剥掉', () => {
-  const [job] = plan(['dev-rxdb-angular-e2e']).include;
+test('dev-rx-* 前缀与 -e2e 后缀从短名里剥掉', () => {
+  const [job] = plan(['dev-rx-angular-e2e']).include;
 
   assert.equal(job.label, 'angular');
 });
@@ -131,8 +131,8 @@ test('真实分组表：一个 (项目, target) 不会同时登记在两个组�
 
 test('CLI 输出可直接喂给 strategy.matrix 的 JSON，e2e-remote 带上 supabase 标记', () => {
   const result = runCli(
-    '--local=dev-rxdb-angular-e2e,dev-rxdb-electron-e2e',
-    '--remote=dev-rxdb-supabase-e2e,dev-rxdb-p2p-e2e',
+    '--local=dev-rx-angular-e2e,dev-rx-electron-e2e',
+    '--remote=dev-rx-supabase-e2e,dev-rx-p2p-e2e',
     '--desktop=false'
   );
 
@@ -140,16 +140,16 @@ test('CLI 输出可直接喂给 strategy.matrix 的 JSON，e2e-remote 带上 sup
   assert.deepEqual(JSON.parse(result.stdout), {
     include: [
       {
-        key: 'dev-rxdb-angular-e2e-e2e',
+        key: 'dev-rx-angular-e2e-e2e',
         label: 'angular',
-        projects: 'dev-rxdb-angular-e2e',
+        projects: 'dev-rx-angular-e2e',
         target: 'e2e',
         supabase: false
       },
       {
         key: 'remote',
         label: 'remote: p2p, supabase',
-        projects: 'dev-rxdb-p2p-e2e,dev-rxdb-supabase-e2e',
+        projects: 'dev-rx-p2p-e2e,dev-rx-supabase-e2e',
         target: 'e2e-remote',
         supabase: true
       }

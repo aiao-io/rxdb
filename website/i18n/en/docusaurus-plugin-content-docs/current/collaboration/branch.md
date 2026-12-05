@@ -4,15 +4,15 @@ RxDB provides Git-like branch management: create multiple local data branches, e
 
 ## Quick start
 
-Branches and history come from `@aiao/rxdb-plugin-history`, not core:
+Branches and history come from `@aiao/rx-plugin-history`, not core:
 
 ```bash
-pnpm add @aiao/rxdb-plugin-history
+pnpm add @aiao/rx-plugin-history
 ```
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
+import { RxDB, SyncType } from '@aiao/rx';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
 
 const rxdb = new RxDB({
   dbName: 'myApp',
@@ -36,7 +36,7 @@ await rxdb.versionManager.removeBranch('feature-1');
 :::warning When `versionManager` is available
 `rxdb.versionManager` is attached by the history plugin within the connection epoch — it only exists **after `await connect()`**. Reading it without the plugin installed gives `undefined`; core has no fallback.
 
-The sync methods (`syncRepository` / `bulkSync` / `push` / `pull`, etc.) have moved from `versionManager` to `rxdb.syncManager` of `@aiao/rxdb-plugin-sync`; see [History and sync split](../migration/history-sync-plugins.md).
+The sync methods (`syncRepository` / `bulkSync` / `push` / `pull`, etc.) have moved from `versionManager` to `rxdb.syncManager` of `@aiao/rx-plugin-sync`; see [History and sync split](../migration/history-sync-plugins.md).
 :::
 
 ## Branch management API
@@ -70,10 +70,10 @@ Deleting a branch also deletes all of its change history.
 
 ### Get the current branch
 
-The current branch is the branch held by the table set this instance is mounted on. Do not query by `activated = true`: it only says which branch the primary checkout rests on. When mounted on a [writable checkout](../plugins/rxdb-plugin-working-tree/README.md#writable-checkouts), the branch held by that table set has `activated` false.
+The current branch is the branch held by the table set this instance is mounted on. Do not query by `activated = true`: it only says which branch the primary checkout rests on. When mounted on a [writable checkout](../plugins/rx-plugin-working-tree/README.md#writable-checkouts), the branch held by that table set has `activated` false.
 
 ```typescript
-import { getCurrentBranch, RxDBBranch } from '@aiao/rxdb';
+import { getCurrentBranch, RxDBBranch } from '@aiao/rx';
 
 // Read once (same value as `rxdb.versionManager.getCurrentBranch()`)
 const currentBranch = await getCurrentBranch(rxdb);
@@ -232,10 +232,10 @@ const todos = await firstValueFrom(
 await view.close();
 ```
 
-A branch view matches row for row what you would read after switching to that branch; a commit view is the data exactly as of that `commit()`, and the commit must be on the reachable parent chain of the current branch's HEAD. A snapshot holds the data as of its build time; `view.refresh()` rebuilds it. For the snapshot store configuration, lifecycle, and supported backends, see [the working-tree plugin's read-only checkout](../plugins/rxdb-plugin-working-tree/README.md#read-only-checkouts).
+A branch view matches row for row what you would read after switching to that branch; a commit view is the data exactly as of that `commit()`, and the commit must be on the reachable parent chain of the current branch's HEAD. A snapshot holds the data as of its build time; `view.refresh()` rebuilds it. For the snapshot store configuration, lifecycle, and supported backends, see [the working-tree plugin's read-only checkout](../plugins/rx-plugin-working-tree/README.md#read-only-checkouts).
 
 ## Related pages
 
 - [Sync strategies](./sync.md) — data sync configuration
 - [Undo/Redo](./undo-redo.md) — undo and redo
-- [Working tree and commit history](../plugins/rxdb-plugin-working-tree/README.md) — capture uncommitted changes and commit history (`@aiao/rxdb-plugin-working-tree`); with the plugin installed, `switchBranch()` additionally accepts a precondition parameter (`requireClean` / `expectedActivationRevision`); when omitted, behavior stays byte-for-byte what it is today
+- [Working tree and commit history](../plugins/rx-plugin-working-tree/README.md) — capture uncommitted changes and commit history (`@aiao/rx-plugin-working-tree`); with the plugin installed, `switchBranch()` additionally accepts a precondition parameter (`requireClean` / `expectedActivationRevision`); when omitted, behavior stays byte-for-byte what it is today

@@ -109,7 +109,7 @@ AC#5 的理由：允许 `consume` 边带负用量等于给同一件事留了两�
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/` — 待建；`flow_direction` 语义与反向流处理
+- `packages/rx-plugin-bom/` — 待建；`flow_direction` 语义与反向流处理
 
 ## References
 

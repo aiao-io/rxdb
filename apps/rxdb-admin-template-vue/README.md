@@ -25,7 +25,7 @@ pnpm nx run rxdb-admin-template-vue-e2e:e2e --workers=2
 | 导航与图标                                         | [workbench-menu.ts](src/app/shell/workbench-menu.ts)        |
 | 外壳偏好、主题与旧键迁移                           | [workbench-shell.ts](src/app/shell/workbench-shell.ts)      |
 | 中英文目录与模型字段文案                           | [i18n](src/app/i18n/)                                       |
-| 本地数据库、历史与搜索插件                         | [setup_rxdb.ts](src/app/rxdb/setup_rxdb.ts)                 |
+| 本地数据库、历史与搜索插件                         | [setup_rx.ts](src/app/rx/setup_rx.ts)                       |
 | 备份恢复互斥、错误与清理状态                       | [backup-controller.ts](src/app/backup/backup-controller.ts) |
 
 修改已有应用的数据库名和偏好前缀需要数据迁移方案。替换样例实体时同步检查关系、可搜索字段及中英文目录；主题清单与 `src/styles.css` 保持一致。

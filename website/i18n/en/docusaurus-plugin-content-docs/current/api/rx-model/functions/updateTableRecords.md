@@ -1,0 +1,22 @@
+# updateTableRecords()
+
+```ts
+function updateTableRecords(table, records, prevColumns, newColumns): void;
+```
+
+Defined in: [rx-model/src/entity-table/vtable/table-operations.ts:100](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/src/entity-table/vtable/table-operations.ts#L100)
+
+更新表格数据并恢复列宽（按 field 名匹配，容忍列增删）
+
+## Parameters
+
+| Parameter     | Type                                                                   | Description                    |
+| ------------- | ---------------------------------------------------------------------- | ------------------------------ |
+| `table`       | `ListTableAll`                                                         | 目标表格实例                   |
+| `records`     | [`EntityTableRecord`](/api/rx-model/interfaces/EntityTableRecord.md)[] | 更新后的行数据                 |
+| `prevColumns` | `ColumnsDefine` \| `undefined`                                         | 更新前的列定义，用于读取旧列宽 |
+| `newColumns`  | `ColumnsDefine` \| `undefined`                                         | 更新后的列定义                 |
+
+## Returns
+
+`void`

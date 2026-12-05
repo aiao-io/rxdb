@@ -12,13 +12,13 @@
 
 应用使用 `ADMIN-US-*` / `ADMIN-EPIC-*`。平台故事保留在根 requirements，使用 `capabilities` 引用，应用内依赖使用 `dependsOn`。平台完成不代表本应用已接线或验收。
 
-当前孵化应用使用 React。公共 `rxdb-admin` / `rxdb-model` 等包继续遵守 Angular / React / Vue 对称与同 PR 合并治理；不为应用孵化额外创建两份应用模板。
+当前孵化应用使用 React。公共 `rx-admin` / `rx-model` 等包继续遵守 Angular / React / Vue 对称与同 PR 合并治理；不为应用孵化额外创建两份应用模板。
 
 ## D-03：数据兼容与宿主边界
 
 保留默认数据库名 `admin-workbench`、偏好前缀 `aiao.workbench` 和旧偏好迁移。新业务改名意味着使用另一份本机数据，不自动迁移原库。更换既有数据标识须另设迁移故事。
 
-当前数据库组合固定为 sqlite-wasm 主线程 + IndexedDB，见 [setup_rxdb](../src/app/rxdb/setup_rxdb.ts)。搜索依赖 FTS5，备份恢复有后端组合限制；适配器选择不是本批次模板配置选项。
+当前数据库组合固定为 sqlite-wasm 主线程 + IndexedDB，见 [setup_rx](../src/app/rx/setup_rx.ts)。搜索依赖 FTS5，备份恢复有后端组合限制；适配器选择不是本批次模板配置选项。
 
 ## D-04：模板扩展先验证实际路径
 

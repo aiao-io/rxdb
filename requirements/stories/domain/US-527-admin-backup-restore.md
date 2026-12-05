@@ -31,7 +31,7 @@ tags: [domain, admin-framework, backup, restore]
 ### In Scope
 
 - 复用 [US-217](../adapter/US-217-local-database-backup-restore.md) 已交付的备份 / 恢复能力
-  （[`RxDBBackupResult`](../../../packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts) 及其错误分类），
+  （[`RxDBBackupResult`](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts) 及其错误分类），
   本故事只做工作台接线：入口、进度 / 结果反馈与失败语义
 - 备份产物落到用户文件（下载），恢复从用户文件读入
 - 失败结果明确：备份失败（存储满 / IO 错误）与恢复失败（归档损坏 / 能力组合不支持 / 恢复中断）
@@ -89,11 +89,11 @@ US-217 已交付的契约（证据见其[阶段 A / B 验收记录](../adapter/U
 
 ## References
 
-- [合入 PR #152](https://github.com/aiao-io/rxdb/pull/152)
+- [合入 PR #152](https://github.com/aiao-io/rx/pull/152)
 - [备份与独立环境恢复验收](../../../apps/rxdb-admin-template-react-e2e/src/backup-restore.spec.ts) — 下载、故障注入、独立浏览器上下文恢复与已有库保留
 - [备份错误分类断言](../../../apps/rxdb-admin-template-react/src/app/backup/backup-ops.spec.ts) · [恢复中断与清理入口断言](../../../apps/rxdb-admin-template-react/src/app/pages/backup-page.spec.tsx)
 - [epic-010 模型驱动后台管理框架](../../epics/epic-010-model-driven-admin-framework.md)
 - [admin-framework 候选分析](../../domain-research/admin-framework.md) — 设计依据（首版边界第 4 条）
 - [US-217 本地数据库一致性备份与恢复](../adapter/US-217-local-database-backup-restore.md) — 前置（已 Done）；只承诺同 adapter 恢复
 - [US-526 模型驱动数据工作台](US-526-admin-workbench.md) — 前置：工作台应用壳
-- [`RxDBBackupResult`](../../../packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts) — 备份结果契约的证据锚点
+- [`RxDBBackupResult`](../../../packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts) — 备份结果契约的证据锚点

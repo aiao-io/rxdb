@@ -89,7 +89,7 @@ AC#3 / #7 是价值待证的候选优化，依赖 [US-030](../core/US-030-declar
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/` — 待建；`attr_def` 与 `ext` 校验
+- `packages/rx-plugin-bom/` — 待建；`attr_def` 与 `ext` 校验
 
 ## References
 

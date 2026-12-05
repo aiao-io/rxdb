@@ -6,7 +6,7 @@
  *
  * 校验项：
  *   - $schemaVersion、release.kind（normal / bridge / migration）、release.version（semver）、protocolVersion；
- *   - release.version 必须同时匹配发布 tag 与 `packages/rxdb/package.json` 的 version；
+ *   - release.version 必须同时匹配发布 tag 与 `packages/rx/package.json` 的 version；
  *   - systemSchemaUpgrade / changeCodecUpgrade 布尔位；normal 与 bridge 一律禁止升级；
  *   - normal 不进入 bridge 链（bridge.tag / bridge.version 必须为 null）；
  *   - migration 必须指向已发布的 bridge tag，且协议兼容；
@@ -56,10 +56,10 @@ const NON_MIGRATION_KINDS = new Set(['normal', 'bridge']);
 const LAST_INELIGIBLE_BRIDGE_VERSION = '0.0.25';
 
 // 系统版本常量的声明位置与取值口径；`bridgeTagVersionConstants` 钩子按同一口径从 tag 上读。
-export const SYSTEM_SCHEMA_VERSION_SOURCE = 'packages/rxdb/src/system/migration.ts';
-export const CHANGE_CODEC_VERSION_SOURCE = 'packages/rxdb/src/system/change-codec.ts';
-const SYSTEM_SCHEMA_VERSION_PATTERN = /export const RXDB_SYSTEM_SCHEMA_VERSION\s*=\s*(\d+)/;
-const CHANGE_CODEC_VERSION_PATTERN = /export const RXDB_CHANGE_CODEC_VERSION\s*=\s*(\d+)/;
+export const SYSTEM_SCHEMA_VERSION_SOURCE = 'packages/rx/src/system/migration.ts';
+export const CHANGE_CODEC_VERSION_SOURCE = 'packages/rx/src/system/change-codec.ts';
+const SYSTEM_SCHEMA_VERSION_PATTERN = /export const RX_SYSTEM_SCHEMA_VERSION\s*=\s*(\d+)/;
+const CHANGE_CODEC_VERSION_PATTERN = /export const RX_CHANGE_CODEC_VERSION\s*=\s*(\d+)/;
 
 /**
  * 从两份源码文本里解析系统版本常量。
@@ -226,7 +226,7 @@ export const validateManifest = (manifest, options = {}) => {
   // 清单版本必须与发布产物同步推进；只改其一会让清单长期停在陈旧值而无人察觉。
   if (options.packageVersion && options.packageVersion !== release.version) {
     errors.push(
-      `release.version ${release.version} does not match packages/rxdb/package.json version ${options.packageVersion}`
+      `release.version ${release.version} does not match packages/rx/package.json version ${options.packageVersion}`
     );
   }
   if (!Number.isInteger(release.protocolVersion) || release.protocolVersion < 1) {
@@ -378,10 +378,10 @@ const gitPreviousReleaseTag = version =>
 
 const gitTagSupportsProtocol = tag => {
   const requiredFiles = [
-    'packages/rxdb/src/RxDB.ts',
-    'packages/rxdb/src/rxdb-adapter.ts',
-    'packages/rxdb-adapter-pglite/src/RxDBAdapterPGlite.ts',
-    'packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts'
+    'packages/rx/src/RxDB.ts',
+    'packages/rx/src/rx-adapter.ts',
+    'packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts',
+    'packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts'
   ];
   return requiredFiles.every(file => {
     try {
@@ -414,8 +414,8 @@ export const resolveReleaseTag = (args, env) => {
 
 const loadManifest = async manifestPath => JSON.parse(await readFile(manifestPath, 'utf8'));
 
-// 清单声明的版本必须与真正被发布的 `@aiao/rxdb` 版本一致。
-const PACKAGE_JSON_PATH = fileURLToPath(new URL('../packages/rxdb/package.json', import.meta.url));
+// 清单声明的版本必须与真正被发布的 `@aiao/rx` 版本一致。
+const PACKAGE_JSON_PATH = fileURLToPath(new URL('../packages/rx/package.json', import.meta.url));
 const loadPackageVersion = async () => JSON.parse(await readFile(PACKAGE_JSON_PATH, 'utf8')).version;
 
 // 工作树（= 候选发布提交）上的系统版本常量；读不到时返回 null 交给纯函数报错，不静默跳过。

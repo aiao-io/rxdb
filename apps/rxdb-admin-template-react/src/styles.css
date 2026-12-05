@@ -1,7 +1,7 @@
 @import 'tailwindcss';
-@import '@aiao/rxdb-model-react/tailwind.css';
-@import '@aiao/rxdb-admin-react/tailwind.css';
-@import '@aiao/rxdb-admin/admin.css';
+@import '@aiao/rx-model-react/tailwind.css';
+@import '@aiao/rx-admin-react/tailwind.css';
+@import '@aiao/rx-admin/admin.css';
 
 @plugin 'daisyui/index.js' {
   themes:

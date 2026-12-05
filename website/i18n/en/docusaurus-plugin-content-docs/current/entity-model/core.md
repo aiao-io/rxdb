@@ -1,13 +1,13 @@
 # Framework-agnostic core
 
-`@aiao/rxdb-model` is a pure logic layer with no UI framework dependency; any frontend stack can consume it. All rendering configuration and validation for UI components is derived from entity metadata by the functions here.
+`@aiao/rx-model` is a pure logic layer with no UI framework dependency; any frontend stack can consume it. All rendering configuration and validation for UI components is derived from entity metadata by the functions here.
 
 ## Field value utilities
 
 Parsing (raw input → typed value), formatting (typed value → display string), and structural equality:
 
 ```typescript
-import { parseEntityFieldValue, formatEntityFieldValue, structuralEqual } from '@aiao/rxdb-model';
+import { parseEntityFieldValue, formatEntityFieldValue, structuralEqual } from '@aiao/rx-model';
 
 // '2026-10-09' → ISO string; 'a,b' → ['a', 'b']; invalid input returns null instead of throwing
 const parsed = parseEntityFieldValue('date', '2026-10-09');
@@ -22,7 +22,7 @@ structuralEqual({ a: 1, b: 2 }, { b: 2, a: 1 }); // true
 ## Forms: field config, two-way conversion, and validation
 
 ```typescript
-import { getEntityMetadata } from '@aiao/rxdb';
+import { getEntityMetadata } from '@aiao/rx';
 import {
   buildFormFields,
   createDefaultFormData,
@@ -31,7 +31,7 @@ import {
   validateForm,
   type EntityFormData,
   type EntityInstance
-} from '@aiao/rxdb-model';
+} from '@aiao/rx-model';
 import { Todo } from './entities/Todo';
 
 const metadata = getEntityMetadata(Todo);
@@ -66,7 +66,7 @@ async function saveForm(todo: EntityInstance, formData: EntityFormData): Promise
 `buildDetailTabs` generates one basic form block plus one table block per one-to-many / many-to-many relation:
 
 ```typescript
-import { buildDetailTabs } from '@aiao/rxdb-model';
+import { buildDetailTabs } from '@aiao/rx-model';
 
 const tabs = buildDetailTabs(metadata);
 // [{ key: 'basic', type: 'form', label: 'Basic info' }, { key, type: 'table', relationName, … }, …]
@@ -77,7 +77,7 @@ const tabs = buildDetailTabs(metadata);
 `buildEditableColumns` produces columns in a fixed order: ID column → ordinary property columns (skipping `id` / `createdAt` / `updatedAt` and the audit fields `createdBy` / `updatedBy`) → computed property columns → foreign key relation columns → the `createdAt` / `updatedAt` system time columns → the action column (view + delete):
 
 ```typescript
-import { actionsColumn, buildEditableColumns, deriveEntityCapabilities } from '@aiao/rxdb-model';
+import { actionsColumn, buildEditableColumns, deriveEntityCapabilities } from '@aiao/rx-model';
 
 const { canDelete } = deriveEntityCapabilities(metadata);
 const columns = buildEditableColumns(metadata, {
@@ -96,8 +96,8 @@ Each property type maps to a suitable cell editor (boolean switch, enum dropdown
 The full operation surface over a query condition tree (rules, AND/OR groups, nesting), mutually convertible with the repository query format:
 
 ```typescript
-import { getEntityMetadata } from '@aiao/rxdb';
-import { createQueryBuilderService, createSchemaFromEntity } from '@aiao/rxdb-model';
+import { getEntityMetadata } from '@aiao/rx';
+import { createQueryBuilderService, createSchemaFromEntity } from '@aiao/rx-model';
 import { Todo } from './entities/Todo';
 
 // Field metadata is derived from entity metadata; validation uses it to check field existence, operator and value against field type

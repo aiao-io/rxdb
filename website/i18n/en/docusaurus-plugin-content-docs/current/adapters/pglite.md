@@ -1,11 +1,11 @@
 # PGlite adapter
 
-`@aiao/rxdb-adapter-pglite` lets you run a PostgreSQL database in the browser, based on [PGlite](https://github.com/electric-sql/pglite), giving you full PostgreSQL capabilities in the browser.
+`@aiao/rx-adapter-pglite` lets you run a PostgreSQL database in the browser, based on [PGlite](https://github.com/electric-sql/pglite), giving you full PostgreSQL capabilities in the browser.
 
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-pglite @electric-sql/pglite
+npm install @aiao/rx @aiao/rx-adapter-pglite @electric-sql/pglite
 ```
 
 ## Core concepts
@@ -33,8 +33,8 @@ PGlite supports several storage options:
 
 ```typescript
 import { firstValueFrom } from 'rxjs';
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 
 const rxdb = new RxDB({
@@ -122,7 +122,7 @@ const settings = await firstValueFrom(
 
 ### 3. Full-text search
 
-PGlite natively supports PostgreSQL's `tsvector` / GIN indexes; the current rxdb metadata API does not directly expose these extension fields yet, so create the indexes yourself through raw SQL. For full-text search on structured fields, prefer [`@aiao/rxdb-plugin-search`](/plugins/rxdb-plugin-search/README.md): this adapter supports it (pg-tsvector backend); in the SQLite family, sqlite-wasm / sqlite / sqliteai are compatible (FTS5 backend), while wa-sqlite and the mini-program adapter are not yet allowlisted.
+PGlite natively supports PostgreSQL's `tsvector` / GIN indexes; the current rxdb metadata API does not directly expose these extension fields yet, so create the indexes yourself through raw SQL. For full-text search on structured fields, prefer [`@aiao/rx-plugin-search`](/plugins/rx-plugin-search/README.md): this adapter supports it (pg-tsvector backend); in the SQLite family, sqlite-wasm / sqlite / sqliteai are compatible (FTS5 backend), while wa-sqlite and the mini-program adapter are not yet allowlisted.
 
 ### 4. Array types
 
@@ -154,7 +154,7 @@ const posts = await firstValueFrom(
 PGlite supports full ACID transactions (the correct entry point is the adapter's `transaction()`, see [Transactions](/model-mutation/transaction.md)):
 
 ```typescript
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 
 const adapter = await rxdb.getAdapter('pglite');
 
@@ -254,7 +254,7 @@ console.log('Query plan:', result);
 Use transactions for batch operations:
 
 ```typescript
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 
 const adapter = await rxdb.getAdapter('pglite');
 
@@ -406,8 +406,8 @@ await sqliteRxdb.disconnect('wa-sqlite');
 ## Complete example
 
 ```typescript
-import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 
 // Define the entity

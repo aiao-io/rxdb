@@ -1,6 +1,6 @@
 # Cross-realm writer lease removal
 
-The set of writer lease / upgrade guard APIs publicly exported by `@aiao/rxdb` 0.0.25 was deleted from core **with no replacement**. **This is a breaking change**: code that references these symbols directly fails at compile time.
+The set of writer lease / upgrade guard APIs publicly exported by `@aiao/rx` 0.0.25 was deleted from core **with no replacement**. **This is a breaking change**: code that references these symbols directly fails at compile time.
 
 Applications that only use `RxDB.connect()` normally and never imported these symbols directly are unaffected and can upgrade as-is — the lease was always started internally by core during connection; applications had no entry point to call.
 
@@ -12,15 +12,15 @@ The lease tried to block, at runtime, an old client that "connected earlier, hun
 
 ### 1. Delete references to the following symbols
 
-| Category  | Removed symbols                                                                                                                                                                                    |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Constants | `RXDB_WRITER_PROTOCOL_VERSION` / `RXDB_WRITER_LEASE_TTL_MS` / `RXDB_WRITER_HEARTBEAT_INTERVAL_MS` / `RXDB_UPGRADE_OWNER_TTL_MS` / `RXDB_WRITER_LEASE_TABLE_NAME` / `RXDB_UPGRADE_GUARD_TABLE_NAME` |
-| Functions | `readRxDBUpgradeGuard` / `assertRxDBUpgradeClaimable` / `readRxDBWriterLease` / `resolveRxDBWriterEpoch` / `createRxDBActiveWriterLeaseError`                                                      |
-| Types     | `RxDBUpgradeGuardState` / `RxDBUpgradeGuardSnapshot` / `RxDBWriterLeaseSnapshot` / `RxDBWriterLeaseErrorCode`                                                                                      |
-| Errors    | `RxDBWriterLeaseError`                                                                                                                                                                             |
+| Category  | Removed symbols                                                                                                                                                                        |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Constants | `RX_WRITER_PROTOCOL_VERSION` / `RX_WRITER_LEASE_TTL_MS` / `RX_WRITER_HEARTBEAT_INTERVAL_MS` / `RX_UPGRADE_OWNER_TTL_MS` / `RX_WRITER_LEASE_TABLE_NAME` / `RX_UPGRADE_GUARD_TABLE_NAME` |
+| Functions | `readRxDBUpgradeGuard` / `assertRxDBUpgradeClaimable` / `readRxDBWriterLease` / `resolveRxDBWriterEpoch` / `createRxDBActiveWriterLeaseError`                                          |
+| Types     | `RxDBUpgradeGuardState` / `RxDBUpgradeGuardSnapshot` / `RxDBWriterLeaseSnapshot` / `RxDBWriterLeaseErrorCode`                                                                          |
+| Errors    | `RxDBWriterLeaseError`                                                                                                                                                                 |
 
 ```diff
--import { RxDBWriterLeaseError } from '@aiao/rxdb';
+-import { RxDBWriterLeaseError } from '@aiao/rx';
 -
 -try {
 -  await rxdb.connect('pglite');
@@ -51,7 +51,7 @@ DROP TABLE IF EXISTS "rxdb"."rxdb_upgrade_guard";
 
 `startWriterLease()` on `RxDBAdapterLocalBase` was deleted at the same time, and core no longer calls it from `connect()`. Custom local adapters that `override`d it should delete the method along with its heartbeat / fencing logic; `migrateSystemSchema()` stays unchanged.
 
-The conformance suite `rowsAffectedConformanceSuite` exported by `@aiao/rxdb-adapter-sqlite-core/testing` was also deleted — it asserted exactly the `rowsAffected` behavior the lease heartbeat depended on. Adapter tests that called it just delete that one line; the other shared suites are unchanged.
+The conformance suite `rowsAffectedConformanceSuite` exported by `@aiao/rx-adapter-sqlite-core/testing` was also deleted — it asserted exactly the `rowsAffected` behavior the lease heartbeat depended on. Adapter tests that called it just delete that one line; the other shared suites are unchanged.
 
 ## See also
 

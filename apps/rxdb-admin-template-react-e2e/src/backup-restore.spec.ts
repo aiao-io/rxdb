@@ -40,7 +40,7 @@ test.describe('工作台备份与恢复', () => {
   let dir: string;
 
   test.beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'rxdb-admin-backup-'));
+    dir = await mkdtemp(join(tmpdir(), 'rx-admin-backup-'));
   });
 
   test.afterEach(async () => {
@@ -177,7 +177,7 @@ test.describe('工作台备份与恢复', () => {
 
   test('AC#4 损坏归档恢复失败给出可读原因，数据保留不变', async ({ page, browser }) => {
     await resetE2eState(page);
-    const corrupt = join(dir, 'corrupt.rxdb-backup');
+    const corrupt = join(dir, 'corrupt.rx-backup');
     await writeFile(corrupt, '这不是一个备份归档', 'utf8');
 
     const { context, page: fresh } = await freshContextPage(browser);

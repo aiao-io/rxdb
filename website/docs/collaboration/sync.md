@@ -3,7 +3,7 @@
 RxDB 支持在本地与远程之间灵活同步数据。通过配置 `sync` 选项，你可以实现从完全离线到实时同步的各种模式。
 
 ```ts
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 
 const rxdb = new RxDB({
   dbName: 'demo',
@@ -38,17 +38,17 @@ const rxdb = new RxDB({
 推拉同步不在 core 里，需要装两个插件：
 
 ```bash
-pnpm add @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync
+pnpm add @aiao/rx-plugin-history @aiao/rx-plugin-sync
 ```
 
-`@aiao/rxdb-plugin-sync` 声明 `inject: ['plugin:history']`，历史插件是它进入 active 的硬前置——一次往返结束要作废 undo 边界、结算待拉计数，那些状态的主人在历史侧。没装历史插件时同步插件不会安装，`rxdb.syncManager` 这个槽位就不存在。
+`@aiao/rx-plugin-sync` 声明 `inject: ['plugin:history']`，历史插件是它进入 active 的硬前置——一次往返结束要作废 undo 边界、结算待拉计数，那些状态的主人在历史侧。没装历史插件时同步插件不会安装，`rxdb.syncManager` 这个槽位就不存在。
 
 ```ts
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
-import { RxDBAdapterSupabase } from '@aiao/rxdb-adapter-supabase';
+import { RxDB, SyncType } from '@aiao/rx';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
 
 const rxdb = new RxDB({
   dbName: 'my-app',
@@ -127,7 +127,7 @@ await sync.syncRepository('public', 'Todo', { direction: 'push' });
 - **认出引用的是哪一行**：按关系外键，或引用了被引用实体 `id` 的复合外键（`foreignKeys` 的 `mappedProperties` 含 `id`），只由这样的复合外键成的环同样支持。复合外键引用的是别的唯一列时认不出被引用的行，推送并组与拉取补齐都看不到这条外键。
 - **只影响环和下游**：环推不上、拉不下时，只有环上的仓库和依赖它们的下游失败，其他仓库照常推拉。
 
-失败时报 `RxDBForeignKeyCycleError`（从 `@aiao/rxdb-plugin-sync` 导出），`reason` 说明原因：
+失败时报 `RxDBForeignKeyCycleError`（从 `@aiao/rx-plugin-sync` 导出），`reason` 说明原因：
 
 | `reason`                  | 什么时候                                                                                                              | 怎么办                                                                                                                                                             |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -159,7 +159,7 @@ await sync.syncRepository('public', 'Todo', { direction: 'push' });
 如果自定义 resolver 返回 `MERGE` 或 `DEFER`，运行时会抛出错误并发出冲突待处理事件，避免在没有持久化冲突状态的情况下静默丢失远端变更。
 
 ```ts
-import { LWWConflictResolver, type Conflict, type ConflictResolution, type ConflictResolver } from '@aiao/rxdb';
+import { LWWConflictResolver, type Conflict, type ConflictResolution, type ConflictResolver } from '@aiao/rx';
 
 // 设置类数据以远端为准，其余照常按 LWW
 class SettingsFollowRemote implements ConflictResolver {
@@ -195,8 +195,8 @@ const result = await rxdb.syncManager.syncRepository('public', 'Todo', {
   已经推到旧远端的本地变更不会重推。
 
 ```ts
-import { RxDBPartialSyncError } from '@aiao/rxdb';
-import { RemoteBackendMismatchError } from '@aiao/rxdb-plugin-sync';
+import { RxDBPartialSyncError } from '@aiao/rx';
+import { RemoteBackendMismatchError } from '@aiao/rx-plugin-sync';
 
 try {
   await rxdb.syncManager.sync();
@@ -215,7 +215,7 @@ Supabase 的服务端配置与已有部署的升级步骤见[远端身份迁移�
 ### 监听同步事件
 
 ```ts
-import { SYNC_COMPLETE_EVENT, SYNC_ERROR_EVENT } from '@aiao/rxdb';
+import { SYNC_COMPLETE_EVENT, SYNC_ERROR_EVENT } from '@aiao/rx';
 
 // 监听同步完成
 rxdb.addEventListener(SYNC_COMPLETE_EVENT, event => {
@@ -240,7 +240,7 @@ rxdb.addEventListener('CONFLICT_DETECTED', event => {
 ### Filter 基本配置
 
 ```ts
-import { Entity, EntityBase, PropertyType, SyncType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
 import { subDays } from 'date-fns';
 
 @Entity({
@@ -341,7 +341,7 @@ sync: {
 ### QueryCache 基本配置
 
 ```ts
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 
 const rxdb = new RxDB({
   dbName: 'catalog',
@@ -377,7 +377,7 @@ const rows = await repo.find({
 | :------------- | :------------------------------- | :-------------------------------------------------------------------------------------------------------------------------- |
 | 事实源         | 本地（可离线写）                 | 远端（离线时本地可写，联网后重放）                                                                                          |
 | 写路径         | 写本地，随同步推送               | 先写远端，成功后才更新本地缓存；远端返回业务错误（401、校验等）则本地不动；网络不可达时落本地并排队，联网后按 REST 动词重放 |
-| 本地 changelog | 记录（支持 undo/redo、冲突解决） | 远端可达时**不记录**；离线排队走独立的出站队列（复用 `rxdb_change`，由 `@aiao/rxdb-plugin-sync` 重放）                      |
+| 本地 changelog | 记录（支持 undo/redo、冲突解决） | 远端可达时**不记录**；离线排队走独立的出站队列（复用 `rxdb_change`，由 `@aiao/rx-plugin-sync` 重放）                        |
 | 远端删除       | 经变更流下发                     | 同步时按孤儿从本地清除                                                                                                      |
 | 本地数据完整性 | 完整数据集 / 子集                | 仅「查过的 `where`」的并集                                                                                                  |
 
@@ -523,12 +523,12 @@ PGlite 侧**不作此要求**——它按列集把批分组，每组一条 INSER
 `RxDBOptions.identity` 让库记住它属于谁，身份对不上就拒绝打开、也不与远端交换数据。
 
 ```ts
-import { getRxDBIdentityDatabaseName, RXDB_ANONYMOUS_SUBJECT, RxDB, SyncType } from '@aiao/rxdb';
+import { getRxDBIdentityDatabaseName, RX_ANONYMOUS_SUBJECT, RxDB, SyncType } from '@aiao/rx';
 
 // 先有会话，再创建 RxDB：库名要在创建时就定下来
 const identity = {
   scope: 'https://project-a.supabase.co', // 后端标识：同一个用户在不同后端是不同的库
-  subject: session?.user.id ?? RXDB_ANONYMOUS_SUBJECT // 登录用用户 id，未登录用 anon
+  subject: session?.user.id ?? RX_ANONYMOUS_SUBJECT // 登录用用户 id，未登录用 anon
 };
 
 const rxdb = new RxDB({
@@ -550,7 +550,7 @@ const rxdb = new RxDB({
 **不提供自动改绑**：把库改绑给另一个身份，等于把上一个身份的数据交给他。
 
 ```ts
-import { RxDBIdentityMismatchError } from '@aiao/rxdb';
+import { RxDBIdentityMismatchError } from '@aiao/rx';
 
 try {
   await rxdb.connect('wa-sqlite');
@@ -579,7 +579,7 @@ try {
 浏览器端按装饰器声明的 QueryCache 走 HTTP，Node 后端是权威库，同一个类只需要纯本地。
 
 ```ts
-import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDB, SyncType } from '@aiao/rx';
 import { Recipe } from '@modules/recipes-domain'; // 装饰器声明 QueryCache + http
 
 const server = new RxDB({

@@ -1,38 +1,38 @@
 # Tauri 适配器
 
-`@aiao/rxdb-adapter-tauri` 把数据落到 **Tauri 应用私有目录里的真实 SQLite 文件**：数据由 Rust 侧用 `rusqlite` 直接读写，WebView 只通过 `invoke` / `listen` 发协议请求，因此它既拿不到文件系统句柄，也拿不到物理路径，**不需要**给应用授予 `sql` / `fs` / `shell` 任何插件权限。
+`@aiao/rx-adapter-tauri` 把数据落到 **Tauri 应用私有目录里的真实 SQLite 文件**：数据由 Rust 侧用 `rusqlite` 直接读写，WebView 只通过 `invoke` / `listen` 发协议请求，因此它既拿不到文件系统句柄，也拿不到物理路径，**不需要**给应用授予 `sql` / `fs` / `shell` 任何插件权限。
 
 ## 定位
 
 本 npm 包**只有 WebView 这一侧**：`createTauriHostTransport` 是一根把 `invoke` / `listen` 接上协议的管子，加上 `RxDBAdapterTauri` 这个适配器本体（含 JSON 标签编解码）。管子那头真正开库的 `rusqlite` 宿主是一个 Rust crate，随应用二进制走，npm 装不来。
 
-协议、renderer client、存储联合与错误类型与 Electron 侧**共用同一份实现**（在 `@aiao/rxdb-adapter-sqlite-core/desktop-host`），差别只在特权侧是 Rust 还是 `node:sqlite`。查询、事务、分支切换全部来自 `@aiao/rxdb-adapter-sqlite-core`，与 wa-sqlite / sqlite-wasm 同语义。
+协议、renderer client、存储联合与错误类型与 Electron 侧**共用同一份实现**（在 `@aiao/rx-adapter-sqlite-core/desktop-host`），差别只在特权侧是 Rust 还是 `node:sqlite`。查询、事务、分支切换全部来自 `@aiao/rx-adapter-sqlite-core`，与 wa-sqlite / sqlite-wasm 同语义。
 
 :::warning Rust 宿主：同一个项目，但不经 npm 分发
 
-宿主 crate 就在本包目录下的 [`rust/`](https://github.com/aiao-io/rxdb/tree/main/packages/rxdb-adapter-tauri/rust)（crate 名 `aiao-rxdb-tauri`）——线协议的两端住在同一个项目里，改一端必然看见另一端。
+宿主 crate 就在本包目录下的 [`rust/`](https://github.com/aiao-io/rx/tree/main/packages/rx-adapter-tauri/rust)（crate 名 `aiao-rx-tauri`）——线协议的两端住在同一个项目里，改一端必然看见另一端。
 
 **该 crate 尚未发布到 crates.io**，因此今天只能按 git 依赖引用：
 
 ```toml
 # src-tauri/Cargo.toml
 [dependencies]
-aiao-rxdb-tauri = { git = "https://github.com/aiao-io/rxdb", tag = "v0.0.28" }
+aiao-rx-tauri = { git = "https://github.com/aiao-io/rx", tag = "v0.0.28" }
 ```
 
-限制说明与后续计划见 [`rust/README.md`](https://github.com/aiao-io/rxdb/blob/main/packages/rxdb-adapter-tauri/rust/README.md)。
+限制说明与后续计划见 [`rust/README.md`](https://github.com/aiao-io/rx/blob/main/packages/rx-adapter-tauri/rust/README.md)。
 
 :::
 
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb-adapter-tauri
+npm install @aiao/rx-adapter-tauri
 ```
 
 ## Rust 侧：注册命令、托管宿主、接上两处回收
 
-`aiao-rxdb-tauri` 是**普通 crate，不是 Tauri 插件**，命令因此由应用自己 `generate_handler!` 注册：
+`aiao-rx-tauri` 是**普通 crate，不是 Tauri 插件**，命令因此由应用自己 `generate_handler!` 注册：
 
 ```rust
 use aiao_rxdb_tauri::commands::{rxdb_desktop_request, DesktopHost};
@@ -75,8 +75,8 @@ tauri::Builder::default()
 ## WebView 侧：像用别的适配器一样用
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { createTauriHostTransport, RxDBAdapterTauri, TAURI_ADAPTER_NAME } from '@aiao/rxdb-adapter-tauri';
+import { RxDB, SyncType } from '@aiao/rx';
+import { createTauriHostTransport, RxDBAdapterTauri, TAURI_ADAPTER_NAME } from '@aiao/rx-adapter-tauri';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
@@ -115,11 +115,11 @@ await rxdb.disconnectAll();
 | SQLite 单文件         | ✅ 适配器名 `sqlite-tauri`，Rust 宿主自备            |
 | PGlite data directory | ❌ 永不支持：PGlite 的同步文件系统契约要 Node 主进程 |
 
-不在矩阵内的组合会被 `assertDesktopSqliteStorage` 以 `unsupported_runtime_engine` 拒绝——不静默退化。全文搜索同样不可用：`@aiao/rxdb-plugin-search` 的放行名单里没有 `sqlite-tauri`，`createRxDatabase` 阶段会抛 `SearchUnsupportedAdapterError`。错误码与 Electron 侧**完全共用同一套**（`RxDBAdapterDesktopErrorCode`，定义在 `@aiao/rxdb-adapter-sqlite-core/desktop-host`），程序分支请读 `error.code`，不要匹配消息文本。
+不在矩阵内的组合会被 `assertDesktopSqliteStorage` 以 `unsupported_runtime_engine` 拒绝——不静默退化。全文搜索同样不可用：`@aiao/rx-plugin-search` 的放行名单里没有 `sqlite-tauri`，`createRxDatabase` 阶段会抛 `SearchUnsupportedAdapterError`。错误码与 Electron 侧**完全共用同一套**（`RxDBAdapterDesktopErrorCode`，定义在 `@aiao/rx-adapter-sqlite-core/desktop-host`），程序分支请读 `error.code`，不要匹配消息文本。
 
 ## DevTools 调试窗口
 
-Tauri WebView 不支持安装 Chrome 扩展，`@aiao/rxdb-devtools` 在 Tauri 上的形态是**开发态调试窗口**（US-905）：显式开发配置下创建标签固定的 `rxdb-devtools` 窗口，与主 WebView 的 connector 之间走版本化、双向、严格校验的定向 transport。调试窗口**不是第二个 RxDB writer**——它不直接打开 SQLite，只通过主 WebView connector 经 US-210 宿主与文件宿主的窄接缝使用受限调试能力；release 产物静态不含调试窗口 bootstrap、专用 command 与只服务该 label 的 capability。DevTools 的 VFS 强制档里，idb 档与 opfs 档同形态地跑在 dedicated Worker（生产路径仍保留 SharedWorker 让多标签页共享同一条连接）。接入方式见[开发者工具](../devtools/README.md)。
+Tauri WebView 不支持安装 Chrome 扩展，`@aiao/rx-devtools` 在 Tauri 上的形态是**开发态调试窗口**（US-905）：显式开发配置下创建标签固定的 `rx-devtools` 窗口，与主 WebView 的 connector 之间走版本化、双向、严格校验的定向 transport。调试窗口**不是第二个 RxDB writer**——它不直接打开 SQLite，只通过主 WebView connector 经 US-210 宿主与文件宿主的窄接缝使用受限调试能力；release 产物静态不含调试窗口 bootstrap、专用 command 与只服务该 label 的 capability。DevTools 的 VFS 强制档里，idb 档与 opfs 档同形态地跑在 dedicated Worker（生产路径仍保留 SharedWorker 让多标签页共享同一条连接）。接入方式见[开发者工具](../devtools/README.md)。
 
 ## 与 Electron 的选择
 
@@ -136,6 +136,6 @@ Tauri WebView 不支持安装 Chrome 扩展，`@aiao/rxdb-devtools` 在 Tauri �
 
 ## 参考
 
-- [包 README](https://github.com/aiao-io/rxdb/tree/main/packages/rxdb-adapter-tauri)
-- [rust/README.md](https://github.com/aiao-io/rxdb/blob/main/packages/rxdb-adapter-tauri/rust/README.md)（crate 引用方式与限制）
-- [dev-rxdb-tauri 完整示例](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rxdb-tauri)：`src-tauri/src/lib.rs`（Rust 侧接线）、`src/app/setup_rxdb_desktop.ts`（WebView 侧接线）
+- [包 README](https://github.com/aiao-io/rx/tree/main/packages/rx-adapter-tauri)
+- [rust/README.md](https://github.com/aiao-io/rx/blob/main/packages/rx-adapter-tauri/rust/README.md)（crate 引用方式与限制）
+- [dev-rx-tauri 完整示例](https://github.com/aiao-io/rx/tree/main/apps/dev-rx-tauri)：`src-tauri/src/lib.rs`（Rust 侧接线）、`src/app/setup_rx_desktop.ts`（WebView 侧接线）

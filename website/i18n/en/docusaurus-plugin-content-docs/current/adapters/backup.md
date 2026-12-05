@@ -41,10 +41,10 @@ An in-memory target is only promised to be usable within the current instance: t
 
 ### Archive
 
-The archive is a streaming container (`backup-archive`) defined by the `@aiao/rxdb` core and shared by both adapter families:
+The archive is a streaming container (`backup-archive`) defined by the `@aiao/rx` core and shared by both adapter families:
 
 - An 8-byte magic `RXDBBAK\x01`, followed by a frame sequence of `type (1 byte) + length (4-byte big-endian) + payload`: manifest → one entry-header frame plus data frames per entry → end marker.
-- Data frames never exceed `RXDB_BACKUP_CHUNK_SIZE` (64 KiB) and JSON frames never exceed 64 KiB; readers reject oversized frames. This is where the memory bound on both ends comes from: the codec layer never holds more than one frame plus one chunk of the input stream.
+- Data frames never exceed `RX_BACKUP_CHUNK_SIZE` (64 KiB) and JSON frames never exceed 64 KiB; readers reject oversized frames. This is where the memory bound on both ends comes from: the codec layer never holds more than one frame plus one chunk of the input stream.
 - The end marker records the entry count, the file byte count, and the SHA-256 of **all archive bytes before the end marker**. The digest is only known once the end is reached, so restore must first write the data into a discardable staging area and can only commit after `end`.
 - Input that runs out before the end marker reports `truncated_archive`; bytes after the end marker report `corrupt_archive`.
 
@@ -61,7 +61,7 @@ The archive begins with a manifest (`RxDBBackupManifest`); compatibility is vali
 
 | field                                                  | content                                                                                     | on restore                                      |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `format` / `formatVersion`                             | `rxdb-backup` / `1`                                                                         | must match verbatim                             |
+| `format` / `formatVersion`                             | `rx-backup` / `1`                                                                           | must match verbatim                             |
 | `scope`                                                | declaration of database and external file coverage                                          | validated                                       |
 | `adapter.name`                                         | adapter id, e.g. `pglite`                                                                   | equal                                           |
 | `adapter.engine` / `adapter.engineCompatibility`       | engine and data compatibility keys (`sqlite` / `sqlite-3`, `postgres` / `postgres-<major>`) | equal                                           |
@@ -76,10 +76,10 @@ The archive begins with a manifest (`RxDBBackupManifest`); compatibility is vali
 
 `computeRxDBSchemaFingerprint(entities)` SHA-256s the storage-relevant fields of user entities — `namespace` / `name` / `tableName` / `extends` / properties / computed properties / relations / indexes / foreign keys / features — as canonicalized JSON (keys sorted by code point, display text such as `displayName` / `description` dropped, bigint / dates / binary tagged with their types). It does not depend on the entity declaration order; system entities do not participate (system table structure is gated separately by `rxdb.systemSchemaVersion`).
 
-Both backup and restore compute and compare the fingerprint automatically — **normal flows never need to call it**. It is exported from `@aiao/rxdb` for tooling and tests:
+Both backup and restore compute and compare the fingerprint automatically — **normal flows never need to call it**. It is exported from `@aiao/rx` for tooling and tests:
 
 ```typescript
-import { computeRxDBSchemaFingerprint } from '@aiao/rxdb';
+import { computeRxDBSchemaFingerprint } from '@aiao/rx';
 
 const fingerprint = computeRxDBSchemaFingerprint([Todo, Tag]);
 ```
@@ -104,7 +104,7 @@ Each adapter has its own serial queue (`AsyncQueueExecutor`); backup tasks run t
 Backup ships with the adapters; nothing extra to install:
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-wa-sqlite
+npm install @aiao/rx @aiao/rx-adapter-wa-sqlite
 ```
 
 ## Backup
@@ -122,8 +122,8 @@ adapter.backup(sink: WritableStream<Uint8Array>, options?: RxDBBackupOptions): P
 ### SQLite adapters
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 const rxdb = new RxDB({
   dbName: 'myapp',
@@ -134,7 +134,7 @@ rxdb.adapter('wa-sqlite', db => new RxDBAdapterWaSqlite(db, { vfs: 'IDBBatchAtom
 await rxdb.connect('wa-sqlite');
 
 const adapter = await rxdb.getAdapter('wa-sqlite');
-const handle = await showSaveFilePicker({ suggestedName: 'myapp.rxdb-backup' });
+const handle = await showSaveFilePicker({ suggestedName: 'myapp.rx-backup' });
 const result = await adapter.backup(await handle.createWritable());
 
 console.log(result.entries); // entry count (files + directories)
@@ -151,10 +151,10 @@ SQLite backup is a **logical dump**: inside the adapter's serial queue it opens 
 The call shape is identical:
 
 ```typescript
-import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 
 const adapter = await rxdb.getAdapter('pglite');
-const handle = await showSaveFilePicker({ suggestedName: 'myapp.rxdb-backup' });
+const handle = await showSaveFilePicker({ suggestedName: 'myapp.rx-backup' });
 const result = await adapter.backup(await handle.createWritable());
 ```
 
@@ -186,7 +186,7 @@ Restore only writes to an **empty** target; it never merges or overwrites. Compa
 `restore()` must be called **before** `rxdb.connect()`, and the target instance itself must not already be connected:
 
 ```typescript
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 // Target instance: register the adapter only, do not connect
 const target = new RxDB({
@@ -214,8 +214,8 @@ Change events are silent during restore: restored rows are not new changes and p
 PGlite restore is a **free function** (the target is not connected yet, so there is no adapter to call). The target instance is `init()`ed (computing the entity set) but not connected; `options` must be the **same options object** passed later to `new RxDBAdapterPGlite(rxdb, options)`:
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rxdb-adapter-pglite';
+import { RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rx-adapter-pglite';
 
 const options = { store: 'idb' };
 const target = new RxDB({
@@ -235,7 +235,7 @@ IndexedDB targets: nothing is persisted until validation passes; the commit poin
 **In-memory targets**: an in-memory database has no "reopen the same location later" — the restore result is handed to the adapter through a `PGliteRestoredDatabase` handle. The handle can be claimed exactly once, and only by the RxDB instance validated during restore, with the same set of extensions:
 
 ```typescript
-import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rxdb-adapter-pglite';
+import { RxDBAdapterPGlite, restorePGliteDatabase } from '@aiao/rx-adapter-pglite';
 
 const options = { store: 'memory' };
 const target = new RxDB({
@@ -255,8 +255,8 @@ await target.connect('pglite');
 When the page closed mid-restore, or a failed restore's own cleanup also failed, the target keeps an incomplete marker and later connections report `restore_incomplete`. Cleanup must be called before connecting; without a marker it does nothing, and in-memory storage has nothing left behind:
 
 ```typescript
-import { isRxDBBackupError } from '@aiao/rxdb';
-import { cleanupIncompletePGliteRestore } from '@aiao/rxdb-adapter-pglite';
+import { isRxDBBackupError } from '@aiao/rx';
+import { cleanupIncompletePGliteRestore } from '@aiao/rx-adapter-pglite';
 
 try {
   await restorePGliteDatabase(archiveStream, { rxdb: target, options });
@@ -299,7 +299,7 @@ await adapter.restore(archiveStream, {
 
 Free functions and constants above the adapters, for adapter implementers and advanced scenarios; application code should prefer the adapter methods above.
 
-From `@aiao/rxdb-adapter-sqlite-core`:
+From `@aiao/rx-adapter-sqlite-core`:
 
 | export                               | signature                                                                                                                         |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -314,7 +314,7 @@ From `@aiao/rxdb-adapter-sqlite-core`:
 
 `describeSqliteDatabase` describes a database's object list, schema, and all rows; restore uses it to decide whether the target "exactly equals the empty database a fresh engine creates" (it compares the object list and per-table row counts first, and only reads rows when they match, so a target whose engine tables hold many rows is never fully read into memory). `SqliteRestoreOutcome.client` is non-null only for in-memory target restores, where the adapter takes it over.
 
-From `@aiao/rxdb-adapter-pglite`:
+From `@aiao/rx-adapter-pglite`:
 
 | export                           | signature                                                                                                                           |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -326,16 +326,16 @@ From `@aiao/rxdb-adapter-pglite`:
 | `PGLITE_EXCLUDED_FILES`          | set of runtime files not archived                                                                                                   |
 | `PGLITE_DATA_DIR`                | `'/pglite/data'`                                                                                                                    |
 
-From `@aiao/rxdb` (archive container and error classification, shared by both ends):
+From `@aiao/rx` (archive container and error classification, shared by both ends):
 
 | export                                                                        | description                                                                                           |
 | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `RxDBBackupError` / `isRxDBBackupError(error, code?)` / `RxDBBackupErrorCode` | stable error classification; branch on `code` only, `message` is human-readable only                  |
 | `RxDBBackupArchiveWriter` / `RxDBBackupArchiveReader`                         | streaming archive writer / reader; call order `writeManifest` → `beginEntry` / `writeData` → `finish` |
-| `RXDB_BACKUP_CHUNK_SIZE`                                                      | `64 * 1024`                                                                                           |
+| `RX_BACKUP_CHUNK_SIZE`                                                        | `64 * 1024`                                                                                           |
 | `parseRxDBBackupManifest` / `assertRxDBBackupCompatible`                      | manifest validation and compatibility decision                                                        |
 | `computeRxDBSchemaFingerprint`                                                | `(entities: readonly EntityType[]) => string`                                                         |
-| `RXDB_BACKUP_FORMAT` / `RXDB_BACKUP_FORMAT_VERSION` / `RXDB_BACKUP_SCOPE`     | `'rxdb-backup'` / `1` / `{ database: 'included', externalFiles: 'excluded' }`                         |
+| `RX_BACKUP_FORMAT` / `RX_BACKUP_FORMAT_VERSION` / `RX_BACKUP_SCOPE`           | `'rx-backup'` / `1` / `{ database: 'included', externalFiles: 'excluded' }`                           |
 
 ## Boundaries and guarantees
 
@@ -347,7 +347,7 @@ An archive can only be restored to a target with the **same adapter and the same
 
 :::warning External files are not in the archive
 
-The backup scope is the **database itself**: user tables, relations, system tables, change history, database objects, and the keyring's non-secret metadata. The external file bodies managed by `rxdb-plugin-storage` are **not in the archive** — the result and manifest declare this as `scope: { database: 'included', externalFiles: 'excluded' }`. Callers must back up external files separately and must not report "full application backup succeeded" on this basis.
+The backup scope is the **database itself**: user tables, relations, system tables, change history, database objects, and the keyring's non-secret metadata. The external file bodies managed by `rx-plugin-storage` are **not in the archive** — the result and manifest declare this as `scope: { database: 'included', externalFiles: 'excluded' }`. Callers must back up external files separately and must not report "full application backup succeeded" on this basis.
 
 :::
 

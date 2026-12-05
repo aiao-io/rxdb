@@ -547,7 +547,7 @@ DECLARE
   t text;
 BEGIN
   -- `CREATE OR REPLACE TRIGGER`（PG 14+）而不是 DROP + CREATE：后者会对全库的
-  -- auth.*/realtime.* 表加 AccessExclusiveLock，详见 01-rxdb-system-tables.sql。
+  -- auth.*/realtime.* 表加 AccessExclusiveLock，详见 01-rx-system-tables.sql。
   FOREACH t IN ARRAY public_tables LOOP
     EXECUTE format(
       'CREATE OR REPLACE TRIGGER %I BEFORE UPDATE ON public.%I FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()',
@@ -699,7 +699,7 @@ CREATE TABLE IF NOT EXISTS public.rls_unique_probe (
 -- （仓库 save() 直写，`options.update` 整实体进 `p_upserts`，走
 -- `INSERT … ON CONFLICT DO UPDATE`）。策略形状照搬 US-220 SQL 回归的
 -- rls_update_owner / rls_update_shared（见
--- packages/rxdb-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql），
+-- packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql），
 -- 但落成 public 持久表：mutations() 的复现走 vitest 真实链路
 -- （spec：mutations-update-rls-repro.spec.ts），回归 SQL 的事务内夹具表对它不可见。
 --
@@ -826,7 +826,7 @@ GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO authenticated;
 -- ============================================
 -- 分区实体（US-033）：公开商品在 public 区，租户内部商品在 tenant:<tenantId> 区，区由生成列 rxdb_bucket 算，
 -- 能读哪些区由 RLS 按 rxdb_caller_buckets() 裁决。默认的 caller buckets 不含租户区，租户内部商品只有
--- service_role 读得到；dev-rxdb-supabase 的演示 SQL 在此之上补租户、成员与成员的写权限。
+-- service_role 读得到；dev-rx-supabase 的演示 SQL 在此之上补租户、成员与成员的写权限。
 -- 公开视图（US-036）只含公开行、不含成本价，给只读浏览实体走 QueryCache。用 security_invoker：沿用业务表的
 -- RLS 与列权限；定义者权限的视图绕过这两层，Supabase Advisor 报 security_definer_view（ERROR）。
 -- 放在文件末尾：上面的整库 GRANT 每次初始化都会把表级权限放宽，anon 的列权限要在它之后收。

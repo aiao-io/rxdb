@@ -1,6 +1,6 @@
 # RxDB DevTools Extension (Angular)
 
-Chrome DevTools 扩展（Manifest V3），用于检查任意接入 [`@aiao/rxdb-devtools`](../../packages/rxdb-devtools) 的本地优先应用：实时事件流、数据库/实体数据、分支管理、文件浏览与存储管理。
+Chrome DevTools 扩展（Manifest V3），用于检查任意接入 [`@aiao/rx-devtools`](../../packages/rx-devtools) 的本地优先应用：实时事件流、数据库/实体数据、分支管理、文件浏览与存储管理。
 
 面板本体不在本目录，而在共享 library [`modules/rxdb-devtools-panel`](../../modules/rxdb-devtools-panel)（Angular + signals + daisyUI/Tailwind），Chrome / Electron / Tauri 三个宿主共用同一份 UI 与状态机。本目录只提供 **Chrome 侧的宿主适配**：四段中继、`chrome.*` API 的封装、以及 MV3 打包。
 
@@ -14,10 +14,10 @@ Chrome DevTools 扩展（Manifest V3），用于检查任意接入 [`@aiao/rxdb-
 
 ## 架构
 
-四段中继，消息协议由 `@aiao/rxdb-devtools` 定义（v2 信封 + 版本协商）：
+四段中继，消息协议由 `@aiao/rx-devtools` 定义（v2 信封 + 版本协商）：
 
 ```text
-被检查页面 (@aiao/rxdb-devtools connector)
+被检查页面 (@aiao/rx-devtools connector)
         │  window.postMessage
         ▼
 src/content/bridge.ts    ── 页面 ↔ 扩展 消息桥接（由 background 经 chrome.scripting 注入）
@@ -65,18 +65,18 @@ pnpm nx run rxdb-devtools-extension:test
 pnpm nx run rxdb-devtools-extension:build-desktop-dev
 
 # ② 终端 1：renderer dev server，占住 4120 不退
-pnpm nx serve dev-rxdb-electron
+pnpm nx serve dev-rx-electron
 
 # ③ 终端 2：带四个开关启动 Electron，指向 ① 的产物（在仓库根目录跑）
 env -u ELECTRON_RUN_AS_NODE \
-  DEV_RXDB_DEVTOOLS=1 \
-  DEV_RXDB_DEVTOOLS_EXTENSION="$PWD/apps/rxdb-devtools-extension/dist-desktop-dev" \
-  DEV_RXDB_DEVTOOLS_CAPABILITY=full \
-  DEV_RXDB_DEVTOOLS_MUTATION=allow \
-  ./node_modules/.bin/electron dist/apps/dev-rxdb-electron --serve
+  DEV_RX_DEVTOOLS=1 \
+  DEV_RX_DEVTOOLS_EXTENSION="$PWD/apps/rxdb-devtools-extension/dist-desktop-dev" \
+  DEV_RX_DEVTOOLS_CAPABILITY=full \
+  DEV_RX_DEVTOOLS_MUTATION=allow \
+  ./node_modules/.bin/electron dist/apps/dev-rx-electron --serve
 ```
 
-③ 里的 `electron dist/apps/dev-rxdb-electron --serve` 就是 `nx dev` 那个 target 的命令本体；这里直接跑它，是为了绕开下面那条依赖链问题。首次跑之前（或改过主进程代码后）需要有 `dist/apps/dev-rxdb-electron/src-electron/`，由 `pnpm nx run dev-rxdb-electron:watch-main` 产出。
+③ 里的 `electron dist/apps/dev-rx-electron --serve` 就是 `nx dev` 那个 target 的命令本体；这里直接跑它，是为了绕开下面那条依赖链问题。首次跑之前（或改过主进程代码后）需要有 `dist/apps/dev-rx-electron/src-electron/`，由 `pnpm nx run dev-rx-electron:watch-main` 产出。
 
 应用窗口起来后打开 DevTools（`Cmd/Ctrl + Option/Shift + I`）→ 切到 **RxDB** 面板。面板应当直接进入已连接状态（Electron 上没有运行时授权模型，静态 host permission 在安装时即生效，不会出现「允许访问当前站点」按钮）。
 
@@ -91,25 +91,25 @@ Electron 真正加载页面之前就被拆了**。实测表征（`nx dev` 单跑
 ➜  Local:   http://127.0.0.1:4120/            ← serve 起来了
 Command was killed with SIGTERM: tsc … --watch  ← 紧接着被拆
 electron: Failed to load URL: http://localhost:4120/ with error: ERR_CONNECTION_REFUSED
-[dev-rxdb-electron] 窗口加载失败： Error: ERR_CONNECTION_REFUSED (-102)
+[dev-rx-electron] 窗口加载失败： Error: ERR_CONNECTION_REFUSED (-102)
 ```
 
 所以 dev server 必须由**另一个不会被收掉的进程**持有，也就是上面的终端 1。
 
 ### 四个 env 开关
 
-由 [`devtools-extension.ts`](../dev-rxdb-electron/src-electron/devtools-extension.ts) 解析，**一律显式给全，缺一即抛**——没有默认扩展目录、没有默认档位。猜一个目录出来意味着路径写错时会去加载另一个碰巧存在的扩展；给档位一个默认值意味着漏配的那次运行拿到的是「某个人当初觉得合理」的权限。
+由 [`devtools-extension.ts`](../dev-rx-electron/src-electron/devtools-extension.ts) 解析，**一律显式给全，缺一即抛**——没有默认扩展目录、没有默认档位。猜一个目录出来意味着路径写错时会去加载另一个碰巧存在的扩展；给档位一个默认值意味着漏配的那次运行拿到的是「某个人当初觉得合理」的权限。
 
-| 变量                           | 取值                         | 含义                                      |
-| ------------------------------ | ---------------------------- | ----------------------------------------- |
-| `DEV_RXDB_DEVTOOLS`            | 逐字 `1`                     | 总开关；不是 `1` 就一步都不往下走         |
-| `DEV_RXDB_DEVTOOLS_EXTENSION`  | **绝对路径**                 | unpacked 扩展目录，即 `dist-desktop-dev/` |
-| `DEV_RXDB_DEVTOOLS_CAPABILITY` | `none` / `readonly` / `full` | 本次运行的能力档                          |
-| `DEV_RXDB_DEVTOOLS_MUTATION`   | 逐字 `allow`，省略即只读     | 写入开关；要在面板里改文件才需要          |
+| 变量                         | 取值                         | 含义                                      |
+| ---------------------------- | ---------------------------- | ----------------------------------------- |
+| `DEV_RX_DEVTOOLS`            | 逐字 `1`                     | 总开关；不是 `1` 就一步都不往下走         |
+| `DEV_RX_DEVTOOLS_EXTENSION`  | **绝对路径**                 | unpacked 扩展目录，即 `dist-desktop-dev/` |
+| `DEV_RX_DEVTOOLS_CAPABILITY` | `none` / `readonly` / `full` | 本次运行的能力档                          |
+| `DEV_RX_DEVTOOLS_MUTATION`   | 逐字 `allow`，省略即只读     | 写入开关；要在面板里改文件才需要          |
 
 一个开关都不设时（正式启动路径）**一个扩展都不加载**，产物里也没有扩展源码与加载路径——运行时闸门与 `electron-builder.json` 的构建期排除各挡一半，由 `devtools-extension-loading.spec.ts` 守住。
 
-后两个开关经 `webPreferences.additionalArguments` → preload → 页内 `getDevToolsConnector()` 生效。用启动参数而不是 IPC 是时序决定的：connector 是应用 bootstrap 时建的一次性全局单例，异步 IPC 到不了那么早。没开开发态 DevTools 时一条参数都不带，页内沿用 `@aiao/rxdb-devtools` 的库默认档（`full` + 只读），而不是一份长得像配置的默认值。
+后两个开关经 `webPreferences.additionalArguments` → preload → 页内 `getDevToolsConnector()` 生效。用启动参数而不是 IPC 是时序决定的：connector 是应用 bootstrap 时建的一次性全局单例，异步 IPC 到不了那么早。没开开发态 DevTools 时一条参数都不带，页内沿用 `@aiao/rx-devtools` 的库默认档（`full` + 只读），而不是一份长得像配置的默认值。
 
 > `capabilities: 'none'` 下 connector 连事件订阅都不建立，面板会一直是空的——那是预期行为，不是没连上。
 
@@ -129,14 +129,14 @@ electron: Failed to load URL: http://localhost:4120/ with error: ERR_CONNECTION_
 - **`TypeError: Cannot read properties of undefined (reading 'registerSchemesAsPrivileged')`**：应用以**纯 Node** 启动了，不是 Electron。原因是**任何 Electron 宿主都会给自己派生的子进程设 `ELECTRON_RUN_AS_NODE=1`**——VS Code 的集成终端是最常见的一个。同一条命令在系统终端里正常、在 VS Code 终端里必炸，而报错跟真因毫无关系。解法是把它剥掉：
 
   ```bash
-  env -u ELECTRON_RUN_AS_NODE pnpm nx dev dev-rxdb-electron
+  env -u ELECTRON_RUN_AS_NODE pnpm nx dev dev-rx-electron
   ```
 
-  （e2e 侧早有防护，见 `apps/dev-rxdb-electron-e2e/src/packaged-app.ts` 的 `launchEnv()`。）
+  （e2e 侧早有防护，见 `apps/dev-rx-electron-e2e/src/packaged-app.ts` 的 `launchEnv()`。）
 
 - **面板 tab 根本找不到**：DevTools 的 `TabbedPane` 会把放不下的 tab **移出 DOM**，只挂在「»」下拉里。先把窗口放宽（e2e 里是 `setSize(1600, 1000)`）再找。
 - **注入失败是完全无声的**：service worker 的日志在生产构建里全关，Chromium 的安装警告也不落 stderr。唯一能看见真因的通道是在 `panel.html` 帧里直接调 `chrome.scripting.executeScript`，错误消息当场就有。
-- **别用 `window.__AIAO_RXDB_DEVTOOLS_BRIDGE__` 判断桥注没注进去**：`chrome.scripting` 在**隔离世界**执行，从主世界看这个值永远是 false，这个观测口径是错的。
+- **别用 `window.__AIAO_RX_DEVTOOLS_BRIDGE__` 判断桥注没注进去**：`chrome.scripting` 在**隔离世界**执行，从主世界看这个值永远是 false，这个观测口径是错的。
 
 ## 已知限制
 

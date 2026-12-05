@@ -1,0 +1,9 @@
+# P2P_FILES_PROTOCOL
+
+```ts
+const P2P_FILES_PROTOCOL: 'p2p.files';
+```
+
+Defined in: [rx-plugin-p2p/src/files-protocol.ts:11](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-p2p/src/files-protocol.ts#L11)
+
+files 协议在 hello 里声明的名字。

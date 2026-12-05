@@ -54,7 +54,7 @@ function compile(directory, declaration) {
   writeFileSync(join(directory, 'package.json'), '{"type":"module","private":true}\n');
   writeFileSync(join(directory, 'main.ts'), sample);
   const source = [
-    'import type { RxDBAdapterLocalBase } from "@aiao/rxdb";',
+    'import type { RxDBAdapterLocalBase } from "@aiao/rx";',
     'import { Note } from "./main.js";',
     ...transactionExamples(declaration).map(
       (block, index) =>
@@ -76,7 +76,7 @@ function compile(directory, declaration) {
 }
 
 try {
-  execFileSync('pnpm', ['pack', '--pack-destination', temporary], { cwd: join(root, 'packages/rxdb'), stdio: 'pipe' });
+  execFileSync('pnpm', ['pack', '--pack-destination', temporary], { cwd: join(root, 'packages/rx'), stdio: 'pipe' });
   const archive = readdirSync(temporary).find(name => name.endsWith('.tgz'));
   if (!archive) throw new Error('核心 pnpm pack 未生成 tgz');
   execFileSync('tar', ['-xzf', join(temporary, archive), '-C', temporary], { stdio: 'pipe' });
@@ -88,7 +88,7 @@ try {
       .map(name => [`${archive}:dist/${name}`, readFileSync(join(declarationsRoot, name), 'utf8')])
   );
   const adapterSources = Object.fromEntries(
-    globSync('packages/rxdb-adapter-*/src/**/*.ts', { cwd: root })
+    globSync('packages/rx-adapter-*/src/**/*.ts', { cwd: root })
       .filter(file => !/(?:^|\/)__tests__(?:\/|$)|\.(spec|test)\.ts$/.test(file))
       .sort()
       .map(file => [file, readFileSync(join(root, file), 'utf8')])

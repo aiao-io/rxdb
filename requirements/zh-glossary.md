@@ -58,7 +58,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 | ------------------ | -------------------- | -------------------------------------------------------------- |
 | 纪元               | rxdb / utils         | 一次 `init() → #shutdown()` 的连接生命周期                     |
 | 宿主               | 多个项目             | `host` 的上下文译法；需说明是 RxDB、应用、DOM 元素还是桌面进程 |
-| 活查询             | rxdb / rxdb-test     | 项目内既有术语（live query）                                   |
+| 活查询             | rxdb / rx-test       | 项目内既有术语（live query）                                   |
 | 同步水位线         | rxdb / supabase      | 每个实体的 `sinceId` 游标                                      |
 | 迁移执行标记       | rxdb                 | `rxdb_migration.name` 中已执行的迁移集合                       |
 | 系统版本标记       | rxdb                 | schema / change codec 的固定版本标记                           |
@@ -85,7 +85,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 
 以下只记录已核对的注释语境，不是完整词频清单。新增或删除词时先更新上面的语义表，再补充这里的示例。
 
-### `packages/rxdb`（核心）
+### `packages/rx`（核心）
 
 - 迁移竞争：**占坑**、**抢不到**、**占坑冲突**；统一改为“认领执行权 / 认领失败 / 执行权竞争”。
 - 事务与事件：**顶账**改为说明队列归属；**回呼**改“回调”；**惊动订阅者**改“通知订阅者”；**单趟**按“一次 / 一轮”选择；**他 tab**改“其他 tab”。
@@ -97,82 +97,82 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 - 词：连接纪元、`connection-epoch`、scope 过期
 - 🟢 全部保留；`lifecycle-scope.interface.ts` 的「重新取得当前纪元的作用域」已是项目内标准译
 
-### `packages/rxdb-adapter-sqlite-core`
+### `packages/rx-adapter-sqlite-core`
 
 - 词：就绪门（`ready()` gate）、放行、半成品、撑满、撑爆、裸
 - 🟢 就绪门、放行、半成品、裸 保留
 - 🟡 撑满 / 撑爆 按语境改为“用尽预算 / 超出上限”。
 
-### `packages/rxdb-adapter-electron`
+### `packages/rx-adapter-electron`
 
 - 词：半成品桥接、管子、桥、宿主、**钉住**
 - 🔴 “钉住”按语境改为“约束 / 固定 / 卡死”，不要全局替换成“锁死”。
 - 🟢 半成品、管子、桥、宿主 保留
 
-### `packages/rxdb-adapter-supabase`
+### `packages/rx-adapter-supabase`
 
 - 词：同步水位线（`sinceId`）、**撑爆**、活查询
 - 🟢 同步水位线、活查询保留
 - 🟡 “撑爆”按语境改为“超出上限 / 超出 URL 限制”。
 
-### `packages/rxdb-adapter-tauri`
+### `packages/rx-adapter-tauri`
 
 - 词：Rust 宿主、传输层、`node:sqlite` 宿主
 - 🟢 全部保留（标准术语）
 
-### `packages/rxdb-adapter-pglite`
+### `packages/rx-adapter-pglite`
 
 - 词：宿主、拦腰截断、影子表
 - 🟢 宿主、影子表保留；“拦腰截断”只在确实表达解析或字符串截断时保留。
 
-### `packages/rxdb-angular` / `react` / `vue`
+### `packages/rx-angular` / `react` / `vue`
 
 - 词：宿主（统一）、挂入管道、占位值、`shallowRef`、`markRaw`、销毁钩子
 - 🟢 全部保留（标准前端术语）
 
-### `packages/rxdb-plugin-search`
+### `packages/rx-plugin-search`
 
 - 词：**钉死**（`fts5-runtime.spec.ts` 注释）、短路、漂移检测放行
 - 🔴 “钉死”按语境改“约束 / 卡死”；表示两值关联时改“绑定”或“保持一致”。
 - 🟢 短路、放行 保留
 
-### `packages/rxdb-plugin-storage`
+### `packages/rx-plugin-storage`
 
 - 词：宿主、三处宿主改动
 - 🟢 全部保留
 
-### `packages/rxdb-plugin-workspace`
+### `packages/rx-plugin-workspace`
 
 - 词：其他 tab、占用旧版本连接
 - 🟢 “其他 tab 占用旧版本连接”已按本规约改写，跨 tab、阻塞保留
 
-### `packages/rxdb-plugin-graph`
+### `packages/rx-plugin-graph`
 
 - 词：已拆掉的纪元、**挂在 rxdb 上**
 - 🔴 “挂在 RxDB 上”按语境改“注册到 RxDB”或“由 RxDB 持有”。
 - 🟢 纪元 保留
 
-### `packages/rxdb-adapter-http`
+### `packages/rx-adapter-http`
 
 - 词：**吃掉**（`RxDBAdapterHttp.ts`、`transport.ts`）
 - 🔴 “吃掉”按语境改“丢掉”（用户选择被重连清掉）或“覆盖 / 截断”（URL 拼接丢掉 `/v1`）。
 
-### `packages/rxdb-plugin-working-tree` / `rxdb-plugin-querycache` / `rxdb-plugin-sync` / `rxdb-model*`
+### `packages/rx-plugin-working-tree` / `rx-plugin-querycache` / `rx-plugin-sync` / `rx-model*`
 
 - 这些包晚于本表建立，🔴 候选词命中较多；先按上文语义表逐处对线，命中位置用「检索命令」复核，不在此登记静态清单。
 
-### `packages/rxdb-client-generator`
+### `packages/rx-client-generator`
 
 - 词：桩（stub）、半成品、死循环、孤儿节点
 - 🟢 全部保留
 
-### `packages/rxdb-devtools`
+### `packages/rx-devtools`
 
 - 词：**占着** host 的 fd / 并发名额 / 存储配额
 - 🔴 资源语境的“占着”改“占用”（`opfs-files-provider.ts`、`native-files-provider.ts`、`v2/endpoint.ts`）。
 - 🟢 缓冲区、附着、快照 保留
 
-### `packages/rxdb-test`
+### `packages/rx-test`
 
 - 词：活查询、清理后重连
 - 🟢 活查询保留；只有重新发现“清了再连”时才改为“清理后重连”。
@@ -193,7 +193,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 | 认领执行权   | `runMigrations()` / `MIGRATION_CLAIM_RETRIES`（`system/migration-runner.ts`） | 通过唯一键 `INSERT` 竞争迁移执行权；冲突时整批回滚并重试              |
 | 同步水位线   | `RxDBAdapterRemoteBase.pullChangesBatch` 的 `PullBatchRequest.sinceId`        | 某个实体已处理到的远程 change ID，不包含该 ID 本身                    |
 | 迁移执行标记 | `rxdb_migration.name`                                                         | 已成功执行的迁移名称集合，不等同于同步水位线                          |
-| 系统版本标记 | `RXDB_SYSTEM_SCHEMA_WATERMARK` / `RXDB_CHANGE_CODEC_WATERMARK`                | 固定的系统 schema 或 change codec 版本，不等同于远程游标              |
+| 系统版本标记 | `RX_SYSTEM_SCHEMA_WATERMARK` / `RX_CHANGE_CODEC_WATERMARK`                    | 固定的系统 schema 或 change codec 版本，不等同于远程游标              |
 | 就绪门       | `RxDBAdapterSqliteBase.ready()`                                               | `connect()` 完成、表结构就绪后才放行的等待门                          |
 
 “首次出现”按模块或 API 符号计算。不要在规范中写易失效的行号；代码移动后只需确认锚点仍存在。

@@ -1,6 +1,6 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { RXDB_DEVTOOLS_MESSAGE, type DevToolsMessage } from '@modules/rxdb-devtools-panel/wire';
+import { RX_DEVTOOLS_MESSAGE, type DevToolsMessage } from '@modules/rxdb-devtools-panel/wire';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastService } from '../components/toast.component';
 import { DEVTOOLS_TRANSPORT } from '../transport';
@@ -20,7 +20,7 @@ class PortStub {
 
   emit(type: DevToolsMessage['type'], payload: unknown = null): void {
     this.listener?.({
-      source: RXDB_DEVTOOLS_MESSAGE,
+      source: RX_DEVTOOLS_MESSAGE,
       direction: 'page-to-devtools',
       type,
       payload,

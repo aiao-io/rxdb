@@ -7,7 +7,7 @@
 迁移脚本在 `RxDB` 配置的 `migrations` 数组中声明，每条迁移实现 `MigrationType`：
 
 ```typescript
-import type { MigrationType, TransactionExecutor } from '@aiao/rxdb';
+import type { MigrationType, TransactionExecutor } from '@aiao/rx';
 
 interface MigrationType {
   name: string; // 唯一名称，按名称字典序排序执行
@@ -63,7 +63,7 @@ SQLite 系列适配器与 PGlite 会在应用迁移、业务 Repository 和新�
 ## 声明迁移
 
 ```typescript
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 
 const db = new RxDB({

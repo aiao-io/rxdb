@@ -4,7 +4,7 @@ import {
   isDevToolsV2Message,
   type DevToolsPanelEndpoint,
   type DevToolsPanelNegotiationState
-} from '@aiao/rxdb-devtools';
+} from '@aiao/rx-devtools';
 import { effect, inject, Injectable, OnDestroy, signal } from '@angular/core';
 import { isDevToolsMessage, logger } from '@modules/rxdb-devtools-panel/wire';
 import { DEVTOOLS_TRANSPORT } from '../transport/devtools-transport';
@@ -15,7 +15,7 @@ import { DEVTOOLS_TRANSPORT } from '../transport/devtools-transport';
  * @remarks
  * 从 Chrome 扩展的 `DevToolsEndpointService` 上移：它**只做接线**——把 {@link DEVTOOLS_TRANSPORT}
  * 的原始收发接到阶段 B 冻结的 panel 端点上。协商时机、1,000 ms 窗口、`HANDSHAKE_ACK` 的所有权、
- * 降级判定全部在 `@aiao/rxdb-devtools` 的状态机里，这里一条协议分支都不写——一旦宿主开始参与
+ * 降级判定全部在 `@aiao/rx-devtools` 的状态机里，这里一条协议分支都不写——一旦宿主开始参与
  * 版本决策，Chrome / Electron / Tauri 就得各写一份同样的决策，三份实现的分歧只会在真实设备上才暴露。
  *
  * 协商是**证据触发**的：`start()` 发出首帧 `PROTOCOL_HELLO` 之后，状态机要等到第一条 legacy

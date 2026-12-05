@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useAdminStore } from '@aiao/rxdb-admin-vue';
-import { useI18n } from '@aiao/rxdb-i18n-vue';
-import { useSearch } from '@aiao/rxdb-plugin-search-vue';
-import { useRxDB } from '@aiao/rxdb-vue';
+import { useAdminStore } from '@aiao/rx-admin-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
+import { useSearch } from '@aiao/rx-plugin-search-vue';
+import { useRxDB } from '@aiao/rx-vue';
 import { computed } from 'vue';
 import { entityDisplayName, fieldDisplayName } from '../entities/entity-labels';
 import { visibleEntityEntries } from '../entities/entity-registry';
@@ -61,8 +61,10 @@ function resultLabel(entity: string, field: string): string {
         class="bg-base-200 rounded-box flex flex-col gap-1 p-3"
         data-testid="search-result"
       >
-        <span class="text-sm font-medium">{{ resultLabel(result.entity, result.matchedField) }}</span
-        ><span class="text-base-content/70 text-sm">{{ result.snippet }}</span>
+        <span class="text-sm font-medium">{{ resultLabel(result.entity, result.matchedField) }}</span><span
+          class="text-base-content/70 text-sm"
+          >{{ result.snippet }}</span
+        >
       </div>
     </div>
     <button

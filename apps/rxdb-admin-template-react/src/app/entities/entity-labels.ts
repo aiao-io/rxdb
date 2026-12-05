@@ -1,4 +1,4 @@
-import type { I18n } from '@aiao/rxdb-i18n';
+import type { I18n } from '@aiao/rx-i18n';
 import { domainModelZhMessages } from '../i18n/domain-messages';
 import type { WorkbenchEntityEntry } from './entity-registry';
 
@@ -9,7 +9,7 @@ export function entityDisplayName(entry: WorkbenchEntityEntry, translate?: I18n[
   const key = `entity.${entry.namespace}.${entry.name}.displayName`;
   return declaredMessages[key] === undefined ?
       entry.displayName
-    : (translate?.(key, undefined, 'rxdb-model') ?? declaredMessages[key]);
+    : (translate?.(key, undefined, 'rx-model') ?? declaredMessages[key]);
 }
 
 /** 按搜索命中的属性或关系读取显示标签，字段标识与记录值保持不变。 */
@@ -19,5 +19,5 @@ export function fieldDisplayName(entry: WorkbenchEntityEntry, field: string, tra
   const key = [`${prefix}.property.${field}`, `${prefix}.relation.${relation}`].find(
     candidate => declaredMessages[candidate] !== undefined
   );
-  return key === undefined ? field : (translate?.(key, undefined, 'rxdb-model') ?? declaredMessages[key]);
+  return key === undefined ? field : (translate?.(key, undefined, 'rx-model') ?? declaredMessages[key]);
 }

@@ -34,7 +34,7 @@
       "dependsOn": [
         {
           "target": "build",
-          "projects": ["rxdb-admin"]
+          "projects": ["rx-admin"]
         }
       ]
     },
@@ -42,7 +42,7 @@
       "dependsOn": [
         {
           "target": "build",
-          "projects": ["rxdb-admin"]
+          "projects": ["rx-admin"]
         }
       ]
     }

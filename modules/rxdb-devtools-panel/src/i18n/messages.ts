@@ -1,4 +1,4 @@
-import type { MessageCatalog } from '@aiao/rxdb-i18n';
+import type { MessageCatalog } from '@aiao/rx-i18n';
 
 /** 面板文案命名空间：与仓库其它目录隔离，键对齐由 audit-i18n 静态校验。 */
 const PANEL_NAMESPACE = 'panel';
@@ -72,7 +72,7 @@ export const panelZhMessages = {
   'settings.clearFailed': '清理失败',
 
   'storage.sourceTooltip': '数据来源：RxDB StorageFileMeta 实体',
-  'storage.pluginMissingTitle': '当前页面未安装 @aiao/rxdb-plugin-storage',
+  'storage.pluginMissingTitle': '当前页面未安装 @aiao/rx-plugin-storage',
   'storage.pluginMissingBody': '被检查页面的 RxDB 没有注册 storage:StorageFileMeta 实体，因此这里没有文件可列。',
   'storage.empty': '无存储文件',
   'storage.path': '路径',
@@ -197,7 +197,7 @@ export const panelEnMessages = {
   'settings.clearFailed': 'Clear failed',
 
   'storage.sourceTooltip': 'Data source: RxDB StorageFileMeta entity',
-  'storage.pluginMissingTitle': 'The inspected page does not have @aiao/rxdb-plugin-storage installed',
+  'storage.pluginMissingTitle': 'The inspected page does not have @aiao/rx-plugin-storage installed',
   'storage.pluginMissingBody':
     'The inspected page’s RxDB does not register the storage:StorageFileMeta entity, so there are no files to list here.',
   'storage.empty': 'No storage files',

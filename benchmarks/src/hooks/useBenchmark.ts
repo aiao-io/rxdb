@@ -1,5 +1,5 @@
-import type { RxDB } from '@aiao/rxdb';
-import { useI18n } from '@aiao/rxdb-i18n-react';
+import type { RxDB } from '@aiao/rx';
+import { useI18n } from '@aiao/rx-i18n-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { clearDB } from '../clear-db';
 import type { BenchmarkResult, ScenarioRunOptions } from '../constants';
@@ -8,7 +8,7 @@ import { runConcurrencyTests } from '../scenarios/concurrency';
 import { runLatencyTests } from '../scenarios/latency';
 import { runScalabilityTests } from '../scenarios/scalability';
 import { runThroughputTests } from '../scenarios/throughput';
-import { createRxDB, type BenchmarkDatabase, type BenchmarkSqliteAdapter } from '../utils/rxdb-factory';
+import { createRxDB, type BenchmarkDatabase, type BenchmarkSqliteAdapter } from '../utils/rx-factory';
 
 export type BenchmarkState = 'idle' | 'running' | 'completed' | 'error';
 

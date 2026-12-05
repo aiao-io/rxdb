@@ -1,6 +1,6 @@
 # 事务
 
-这篇讲的是当前实现里的事务事件机制，不是鼓励你在业务层直接依赖某个公开 `rxdb.transaction(...)` API。
+这篇讲的是当前实现里的事务事件机制，不是鼓励你在业务层直接依赖某个公开 `rx.transaction(...)` API。
 
 ## 结论
 
@@ -79,7 +79,7 @@ if (this.#transaction_event_pending && isTransactionEvent(event) === false) {
 适配器 `transaction()` / `runInTransaction()` 的回调现在收到 `TransactionExecutor`，不再是裸 client：
 
 ```typescript
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 
 await adapter.transaction(async (executor: TransactionExecutor) => {
   const repo = executor.getRepository(Todo);

@@ -23,7 +23,7 @@ INVEST 检查清单:
 
 > 当前已发布基线是 `v0.0.28`（系统 schema 7、change codec 1），已包含 3 → 7 的升级。源码系统 schema 为 8，
 > 下一次发布须验收 7 → 8；3 → 7 的旧库 fixture 继续作为兼容回归。当前版本常量见
-> [`migration.ts`](../../../packages/rxdb/src/system/migration.ts)，发布与真实 tag 门禁见
+> [`migration.ts`](../../../packages/rx/src/system/migration.ts)，发布与真实 tag 门禁见
 > [release-plan](../../release-plan.md#下一次发布迁移发布schema-78)。AC10–AC14 的 fixture 通过不代替真实发布门禁。
 
 ## 作为/我想要/以便
@@ -129,13 +129,13 @@ AC13 由后端排他锁本身满足：迁移在 `BEGIN EXCLUSIVE`（SQLite）/ �
 
 ## 实现文件
 
-- `packages/rxdb/src/system/` — RxDBChange entityId、schema/codec 版本与生成类型
-- `packages/rxdb-plugin-history/src/` — history、undo/redo 与 branch（identity key 在核心 `system/change-codec.ts`）
-- `packages/rxdb/src/gateway/` — 跨 Tab codec 边界
-- `packages/rxdb/src/RxDB.ts` — 内建迁移顺序、锁与 watermark
-- `packages/rxdb-adapter-sqlite-core/src/` — trigger codec 与 SQLite 系统迁移
-- `packages/rxdb-adapter-pglite/src/` — trigger codec 与 PGlite 系统迁移
-- `packages/rxdb-adapter-sqlite-core/src/__tests__/shared-system-schema-migration.suite.ts` 与 `packages/rxdb-adapter-pglite/src/__tests__/system-schema-migration.spec.ts` — 旧库升级 fixture 与迁移套件
+- `packages/rx/src/system/` — RxDBChange entityId、schema/codec 版本与生成类型
+- `packages/rx-plugin-history/src/` — history、undo/redo 与 branch（identity key 在核心 `system/change-codec.ts`）
+- `packages/rx/src/gateway/` — 跨 Tab codec 边界
+- `packages/rx/src/RxDB.ts` — 内建迁移顺序、锁与 watermark
+- `packages/rx-adapter-sqlite-core/src/` — trigger codec 与 SQLite 系统迁移
+- `packages/rx-adapter-pglite/src/` — trigger codec 与 PGlite 系统迁移
+- `packages/rx-adapter-sqlite-core/src/__tests__/shared-system-schema-migration.suite.ts` 与 `packages/rx-adapter-pglite/src/__tests__/system-schema-migration.spec.ts` — 旧库升级 fixture 与迁移套件
 
 ## References
 

@@ -7,7 +7,7 @@ A plugin is a factory passed to `rxdb.use()`. RxDB calls the factory with the da
 Start with the database and adapter from Getting Started. Insert the following plugin before the example’s first `await rxdb.connect('wa-sqlite')`. [Getting Started](/getting-started/README.md)
 
 ```typescript
-import { ENTITY_LOCAL_CREATE_EVENT, type EntityLocalCreatedEvent, type Plugin } from '@aiao/rxdb';
+import { ENTITY_LOCAL_CREATE_EVENT, type EntityLocalCreatedEvent, type Plugin } from '@aiao/rx';
 
 const logInserts: Plugin = db => ({
   name: 'logInserts',
@@ -48,4 +48,4 @@ Register a plugin that contributes repositories or system tables before `init()`
 
 ## Contribute a plugin
 
-Export the factory and public types from the package entry point. Test registration, a real operation, and a disconnect/reconnect cycle. If the plugin exposes UI bindings, cover the same operation in Angular, React, and Vue. Document the required adapter, setup order, and any data the plugin persists. [Contribution guide](https://github.com/aiao-io/rxdb/blob/main/CONTRIBUTING.md)
+Export the factory and public types from the package entry point. Test registration, a real operation, and a disconnect/reconnect cycle. If the plugin exposes UI bindings, cover the same operation in Angular, React, and Vue. Document the required adapter, setup order, and any data the plugin persists. [Contribution guide](https://github.com/aiao-io/rx/blob/main/CONTRIBUTING.md)

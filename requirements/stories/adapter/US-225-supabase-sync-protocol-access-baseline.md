@@ -29,15 +29,15 @@ INVEST 检查清单:
 
 ## 修复前症状（`258856694`）
 
-1. **anon 可读全部日志。** [`rxdb-change-grants.sql`](../../../docker/sql/production/rxdb-change-grants.sql) 保留读权限，表本身也没开 RLS：
+1. **anon 可读全部日志。** [`rx-change-grants.sql`](../../../docker/sql/production/rx-change-grants.sql) 保留读权限，表本身也没开 RLS：
 
    ```sql
    GRANT SELECT ON public.rxdb_change TO anon, authenticated;
    ```
 
-   [`rxdb_pull_changes`](../../../docker/sql/02-rxdb-sync-functions.sql) 是 `SECURITY INVOKER`，`p_filter` 由客户端传、可以不传，快照不完整的日志直接放行（`OR NOT change."snapshotComplete"`）。anon key 本来就打在前端包里，等于日志全文（含 `beforeData` / `afterData`）对外公开。
+   [`rxdb_pull_changes`](../../../docker/sql/02-rx-sync-functions.sql) 是 `SECURITY INVOKER`，`p_filter` 由客户端传、可以不传，快照不完整的日志直接放行（`OR NOT change."snapshotComplete"`）。anon key 本来就打在前端包里，等于日志全文（含 `beforeData` / `afterData`）对外公开。
 
-2. **实时通知带完整行。** [`RxDBAdapterSupabase.#createRealtimeChannel()`](../../../packages/rxdb-adapter-supabase/src/RxDBAdapterSupabase.ts) 订阅的是日志表本身：
+2. **实时通知带完整行。** [`RxDBAdapterSupabase.#createRealtimeChannel()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) 订阅的是日志表本身：
 
    ```ts
    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'rxdb_change' }, payload =>
@@ -45,7 +45,7 @@ INVEST 检查清单:
 
    `rxdb_change` 在 `supabase_realtime` 发布里、没有 RLS，每条变更连同 `patch` 推给所有订阅者。
 
-3. **分支无主。** [`rxdb_enable_sync_for_branch`](../../../docker/sql/02-rxdb-sync-functions.sql) 是 `SECURITY DEFINER`，授给了 anon / authenticated，任何客户端都能登记或改写任意分支 ID；生产授权脚本也没有收回 `rxdb_branch` 的直写（`01-rxdb-system-tables.sql` 对两个角色 `GRANT ALL`）。[`rxdb_mutations`](../../../docker/sql/04-rxdb-utils-functions.sql) 对非 main 日志不做业务写：
+3. **分支无主。** [`rxdb_enable_sync_for_branch`](../../../docker/sql/02-rx-sync-functions.sql) 是 `SECURITY DEFINER`，授给了 anon / authenticated，任何客户端都能登记或改写任意分支 ID；生产授权脚本也没有收回 `rxdb_branch` 的直写（`01-rx-system-tables.sql` 对两个角色 `GRANT ALL`）。[`rxdb_mutations`](../../../docker/sql/04-rx-utils-functions.sql) 对非 main 日志不做业务写：
 
    ```text
    4. 经 rxdb_insert_changes（SECURITY DEFINER）写 rxdb_change：按 p_changes 原顺序，只写 applied 实体的 main 日志与全部非 main 日志
@@ -53,7 +53,7 @@ INVEST 检查清单:
 
    因此非 main 推送不过任何业务表 RLS：任何人都能往别人的分支写入任意 `afterData`，分支主人拉取后照单物化。
 
-4. **anon 可直接调用存在性探针。** [`rxdb_existing_ids`](../../../docker/sql/04-rxdb-utils-functions.sql) 带 `SET row_security = off`，授给了 anon / authenticated，可以跨租户判断某个主键是否存在。
+4. **anon 可直接调用存在性探针。** [`rxdb_existing_ids`](../../../docker/sql/04-rx-utils-functions.sql) 带 `SET row_security = off`，授给了 anon / authenticated，可以跨租户判断某个主键是否存在。
 
 ## 范围边界
 
@@ -62,8 +62,8 @@ INVEST 检查清单:
 - **anon 退出日志同步协议**（生产授权脚本）：收回 anon 对 `rxdb_change`、`rxdb_branch` 的读取；收回 anon 与 `PUBLIC` 对日志协议 RPC 的执行权，包括拉取、推送（`rxdb_mutations` 及其内部函数）、分支登记和存在性探针。保留连接时调用的 `rxdb_server_version`、`rxdb_backend_id`、`rxdb_check_rls`；anon 仍可按业务表自己的 GRANT 与 RLS 直接读写。
 - **非 main 分支按所有者写入**：新表 `rxdb_branch_owner` 记录每个非 main 分支的所有者（`auth.uid()`）。第一个登记或推送该分支的已登录用户认领它，之后只有所有者能登记、改写或往它推送日志；收回客户端对 `rxdb_branch` 的直写。已有日志或登记、却没有所有者的旧分支拒绝写入，文档给出补登所有者的 SQL。
 - **实时通知不带行内容**：`rxdb_change` 移出 `supabase_realtime` 发布，改由日志插入触发器经 `realtime.send` 按 bucket 向私有频道发元数据（`namespace`、`entity`、`entityId`、`type`、`branchId`、`clientId`、`createdAt`、`bucket`），不含 `patch` / `inversePatch` / `beforeData` / `afterData`；未分区旧日志使用统一频道，分区日志使用带 bucket 的频道，旧日志只对 authenticated 开放，分区频道按 caller buckets 开放。适配器订阅当前身份有权加入的频道，派发的远端事件只带 `id`。
-- **测试与 demo 改用已登录身份**：适配器真栈测试以测试栈的 JWT 密钥签发 authenticated 令牌；`dev-rxdb-supabase` 没有会话时匿名登录（Supabase 匿名用户的数据库角色是 authenticated）。
-- **生产库升级**：增量脚本 `production/rxdb-sync-access-upgrade.sql` 只补 01 本次新增的系统对象，与 02、04、生产权限脚本在同一个事务里执行，不重跑 01，业务表的权限保持原样。旧分支补登覆盖只有日志、从未登记的祖先分支。
+- **测试与 demo 改用已登录身份**：适配器真栈测试以测试栈的 JWT 密钥签发 authenticated 令牌；`dev-rx-supabase` 没有会话时匿名登录（Supabase 匿名用户的数据库角色是 authenticated）。
+- **生产库升级**：增量脚本 `production/rx-sync-access-upgrade.sql` 只补 01 本次新增的系统对象，与 02、04、生产权限脚本在同一个事务里执行，不重跑 01，业务表的权限保持原样。旧分支补登覆盖只有日志、从未登记的祖先分支。
 - **文档**：`website/docs/adapters/supabase.md` 写明生产权限模型与适用边界；`website/docs/migration/supabase-sync-access.md` 给出升级命令与旧分支补登。
 
 ### Out of Scope
@@ -91,7 +91,7 @@ INVEST 检查清单:
 | 11  | anon 订阅同一私有频道                                                                       | 另一个客户端推送一条变更                                                                                    | 订阅被拒，收不到通知                                                                                                           | ✅   |
 | 12  | 适配器已连接并订阅                                                                          | 另一个客户端推送当前分支的变更                                                                              | 本端可拉取计数增加，拉取后数据一致（原有实时用例在新通知上回归）                                                               | ✅   |
 | 13  | 适配器真栈测试                                                                              | 以 authenticated 身份全量运行                                                                               | 全部通过                                                                                                                       | ✅   |
-| 14  | `dev-rxdb-supabase` 首次打开，没有会话                                                      | 启动应用；在 Todo 页点「匿名登录」                                                                          | 以访客打开、不自动登录（epic-015 起公开数据给 anon）；匿名登录后完成同步；e2e 通过                                             | ✅   |
+| 14  | `dev-rx-supabase` 首次打开，没有会话                                                        | 启动应用；在 Todo 页点「匿名登录」                                                                          | 以访客打开、不自动登录（epic-015 起公开数据给 anon）；匿名登录后完成同步；e2e 通过                                             | ✅   |
 | 15  | `website/docs/adapters/supabase.md`                                                         | 阅读                                                                                                        | 写明 anon 不参与日志同步、未分区旧日志与分区日志的适用边界、分支所有者与旧分支补登、实时通知不带内容、已知的存在性信号         | ✅   |
 | 16  | 生产授权脚本已执行过                                                                        | 再执行一次                                                                                                  | 幂等，权限与发布结果不变                                                                                                       | ✅   |
 | 17  | 客户端没有登录会话（令牌是 anon key、不是 JWT 或没有）                                      | `rxdb.connect('supabase')`                                                                                  | 不订阅通知频道、不按退避重试，只提示一次；登录后再 `connect()` 才订阅；service_role 令牌照常订阅                               | ✅   |
@@ -103,25 +103,25 @@ INVEST 检查清单:
 
 验收证据：
 
-| AC      | 证据                                                                                                                                                                                                                                                                                                                                 |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| #1～#4  | SQL 回归 `anon-sync-protocol`（`test_anon_sync_protocol` + `_verify`）、`branch-ownership` 里 authenticated 的拉取与读分支                                                                                                                                                                                                           |
-| #5～#8  | SQL 回归 `branch-ownership`（`test_branch_ownership`，`seed_legacy_branches` 造旧分支）；`production-change-grants` 的非 main 推送随首写认领                                                                                                                                                                                         |
-| #9、#10 | SQL 回归 `realtime-notifications`（发布成员、通知载荷的键集合、不含行内容、按 bucket 分频道、450 条聚合成 200 + 200 + 50）；真栈 `realtime-notifications.spec.ts`「已登录的订阅者收到只带元数据的通知」                                                                                                                              |
-| #11     | 同一真栈用例：anon 订阅状态不是 `SUBSCRIBED`、收不到通知；SQL 层 `visible_change_notifications()` 对 anon 为 0                                                                                                                                                                                                                       |
-| #12     | 真栈 `realtime-notifications.spec.ts`「另一台设备推送后可拉取计数增加，拉取后本地数据一致」。通知处理器用例见 [handle-supabase-change.spec.ts](../../../packages/rxdb-adapter-supabase/src/__tests__/handle-supabase-change.spec.ts)                                                                                                 |
-| #13     | `pnpm nx test rxdb-adapter-supabase` 在隔离栈上以 authenticated 身份运行适配器测试                                                                                                                                                                                                                                                   |
-| #14     | 无会话时的匿名登录见 [supabase-session.spec.ts](../../../apps/dev-rxdb-supabase/src/app/supabase-session.spec.ts)。两个浏览器上下文之间的同步见 [remote-sync.spec.ts](../../../apps/dev-rxdb-supabase-e2e/src/remote-sync.spec.ts)。epic-015 起 demo 首次打开是访客（公开数据给 anon），Todo 页点「匿名登录」后同步，同一组 e2e 覆盖 |
-| #15     | `website/docs/adapters/supabase.md` 的「日志同步只对已登录身份开放」「适用边界」「非 main 分支按所有者写入」「从旧版本升级」「实时同步」与两处已知限制                                                                                                                                                                               |
-| #16     | SQL 回归的生产段落连续执行两次生产权限脚本，`production-grants-idempotent` 断言策略、触发器各一份且权限符合生产模型                                                                                                                                                                                                                  |
-| #17     | `review-regressions.spec.ts`「change notifications need a signed-in session」：anon 令牌、新式 publishable key、非 JSON 载荷、无令牌四种都不订阅且 10 秒内不重试，登录后再连接才订阅，service_role 照常订阅；真栈 `realtime-notifications.spec.ts`「只拿 anon key 的适配器连接时不订阅通知，也不反复重试」                           |
-| #18     | SQL 回归 `sync-access-upgrade`：`prepare_sync_access_upgrade` 把 RxDB 对象退回升级前的样子并建好收紧权限的业务表，按迁移指南的顺序 `\i` 四份文件后，`test_sync_access_upgrade` 逐项比对业务表权限并核对生产模型                                                                                                                      |
-| #19     | `run-supabase-sql-security-regressions.sh` 的 `sync-access-upgrade-atomic`：与迁移指南相同的 `psql --single-transaction` 命令，在生产权限脚本之前注入失败，同一次执行最前面建的哨兵表不留下                                                                                                                                          |
-| #20     | SQL 回归 `branch-ownership` 的 `backfill_legacy_branch_owners`（迁移指南第 3 步的查询与补登语句）与 `test_branch_owner_backfill`                                                                                                                                                                                                     |
+| AC      | 证据                                                                                                                                                                                                                                                                                                                             |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #1～#4  | SQL 回归 `anon-sync-protocol`（`test_anon_sync_protocol` + `_verify`）、`branch-ownership` 里 authenticated 的拉取与读分支                                                                                                                                                                                                       |
+| #5～#8  | SQL 回归 `branch-ownership`（`test_branch_ownership`，`seed_legacy_branches` 造旧分支）；`production-change-grants` 的非 main 推送随首写认领                                                                                                                                                                                     |
+| #9、#10 | SQL 回归 `realtime-notifications`（发布成员、通知载荷的键集合、不含行内容、按 bucket 分频道、450 条聚合成 200 + 200 + 50）；真栈 `realtime-notifications.spec.ts`「已登录的订阅者收到只带元数据的通知」                                                                                                                          |
+| #11     | 同一真栈用例：anon 订阅状态不是 `SUBSCRIBED`、收不到通知；SQL 层 `visible_change_notifications()` 对 anon 为 0                                                                                                                                                                                                                   |
+| #12     | 真栈 `realtime-notifications.spec.ts`「另一台设备推送后可拉取计数增加，拉取后本地数据一致」。通知处理器用例见 [handle-supabase-change.spec.ts](../../../packages/rx-adapter-supabase/src/__tests__/handle-supabase-change.spec.ts)                                                                                               |
+| #13     | `pnpm nx test rx-adapter-supabase` 在隔离栈上以 authenticated 身份运行适配器测试                                                                                                                                                                                                                                                 |
+| #14     | 无会话时的匿名登录见 [supabase-session.spec.ts](../../../apps/dev-rx-supabase/src/app/supabase-session.spec.ts)。两个浏览器上下文之间的同步见 [remote-sync.spec.ts](../../../apps/dev-rx-supabase-e2e/src/remote-sync.spec.ts)。epic-015 起 demo 首次打开是访客（公开数据给 anon），Todo 页点「匿名登录」后同步，同一组 e2e 覆盖 |
+| #15     | `website/docs/adapters/supabase.md` 的「日志同步只对已登录身份开放」「适用边界」「非 main 分支按所有者写入」「从旧版本升级」「实时同步」与两处已知限制                                                                                                                                                                           |
+| #16     | SQL 回归的生产段落连续执行两次生产权限脚本，`production-grants-idempotent` 断言策略、触发器各一份且权限符合生产模型                                                                                                                                                                                                              |
+| #17     | `review-regressions.spec.ts`「change notifications need a signed-in session」：anon 令牌、新式 publishable key、非 JSON 载荷、无令牌四种都不订阅且 10 秒内不重试，登录后再连接才订阅，service_role 照常订阅；真栈 `realtime-notifications.spec.ts`「只拿 anon key 的适配器连接时不订阅通知，也不反复重试」                       |
+| #18     | SQL 回归 `sync-access-upgrade`：`prepare_sync_access_upgrade` 把 RxDB 对象退回升级前的样子并建好收紧权限的业务表，按迁移指南的顺序 `\i` 四份文件后，`test_sync_access_upgrade` 逐项比对业务表权限并核对生产模型                                                                                                                  |
+| #19     | `run-supabase-sql-security-regressions.sh` 的 `sync-access-upgrade-atomic`：与迁移指南相同的 `psql --single-transaction` 命令，在生产权限脚本之前注入失败，同一次执行最前面建的哨兵表不留下                                                                                                                                      |
+| #20     | SQL 回归 `branch-ownership` 的 `backfill_legacy_branch_owners`（迁移指南第 3 步的查询与补登语句）与 `test_branch_owner_backfill`                                                                                                                                                                                                 |
 
 ## 验证记录
 
-先用 `pnpm nx run rxdb-adapter-supabase:test-env` 启动隔离栈，再用 `pnpm nx run rxdb-adapter-supabase:sql-security-regressions` 复验 SQL 权限。验收时的环境与结果见[隔离栈验证记录](US-225-evidence.md)。
+先用 `pnpm nx run rx-adapter-supabase:test-env` 启动隔离栈，再用 `pnpm nx run rx-adapter-supabase:sql-security-regressions` 复验 SQL 权限。验收时的环境与结果见[隔离栈验证记录](US-225-evidence.md)。
 
 ## 技术笔记
 
@@ -137,12 +137,12 @@ INVEST 检查清单:
 
 ## 实现文件
 
-- `docker/sql/01-rxdb-system-tables.sql`、`docker/sql/02-rxdb-sync-functions.sql`、`docker/sql/04-rxdb-utils-functions.sql` — 分支所有者列与校验、实时广播触发器
-- `docker/sql/production/rxdb-change-grants.sql` — anon 退出日志协议、收回分支表直写、私有频道授权、移出实时发布
-- `docker/sql/production/rxdb-sync-access-upgrade.sql` — 生产库升级的增量脚本
-- `packages/rxdb-adapter-supabase/src/` — 订阅私有频道、处理不带内容的通知
-- `packages/rxdb-adapter-supabase/src/__tests__/` — SQL 回归用例（含升级与旧分支补登）、升级原子性检查、以 authenticated 身份运行的真栈测试
-- `apps/dev-rxdb-supabase/` — 无会话时匿名登录
+- `docker/sql/01-rx-system-tables.sql`、`docker/sql/02-rx-sync-functions.sql`、`docker/sql/04-rx-utils-functions.sql` — 分支所有者列与校验、实时广播触发器
+- `docker/sql/production/rx-change-grants.sql` — anon 退出日志协议、收回分支表直写、私有频道授权、移出实时发布
+- `docker/sql/production/rx-sync-access-upgrade.sql` — 生产库升级的增量脚本
+- `packages/rx-adapter-supabase/src/` — 订阅私有频道、处理不带内容的通知
+- `packages/rx-adapter-supabase/src/__tests__/` — SQL 回归用例（含升级与旧分支补登）、升级原子性检查、以 authenticated 身份运行的真栈测试
+- `apps/dev-rx-supabase/` — 无会话时匿名登录
 - `website/docs/adapters/supabase.md` — 生产权限模型与适用边界
 - `website/docs/migration/supabase-sync-access.md` — 升级命令与旧分支补登
 

@@ -15,7 +15,7 @@ import { loadParityGolden, normalizeParitySnapshot } from './board-parity.mjs';
 function validRaw() {
   return {
     seed: {
-      boardTitle: 'rxdb 1.0 发布计划',
+      boardTitle: 'rx 1.0 发布计划',
       columns: [
         {
           title: 'To do',
@@ -47,7 +47,7 @@ function validRaw() {
 }
 
 /** 某个工作区根下的 e2e spec 路径：golden 按「spec 所在目录 / ../../../modules/e2e-parity」定位。 */
-const specPathUnder = root => join(root, 'apps', 'dev-rxdb-angular-e2e', 'src', 'board-parity.spec.ts');
+const specPathUnder = root => join(root, 'apps', 'dev-rx-angular-e2e', 'src', 'board-parity.spec.ts');
 
 test('完整原始快照归一化成语义快照：标签排序、空截止日归一为 null、列序与任务序保留', () => {
   assert.deepEqual(normalizeParitySnapshot(validRaw()), {
@@ -55,7 +55,7 @@ test('完整原始快照归一化成语义快照：标签排序、空截止日�
     version: 1,
     snapshot: {
       seed: {
-        boardTitle: 'rxdb 1.0 发布计划',
+        boardTitle: 'rx 1.0 发布计划',
         columns: [
           {
             title: 'To do',

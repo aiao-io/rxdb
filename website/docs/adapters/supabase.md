@@ -1,6 +1,6 @@
 # Supabase 适配器
 
-`@aiao/rxdb-adapter-supabase` 提供了与 [Supabase](https://supabase.com/) 后端的集成能力，实现本地数据与云端数据库的双向同步、实时订阅和事务性批量操作。
+`@aiao/rx-adapter-supabase` 提供了与 [Supabase](https://supabase.com/) 后端的集成能力，实现本地数据与云端数据库的双向同步、实时订阅和事务性批量操作。
 
 :::warning bigint / binary 不支持远程同步
 Supabase adapter 当前不支持 `PropertyType.bigint` 或 `PropertyType.binary` 的远程 CRUD、
@@ -14,7 +14,7 @@ push、pull、RPC 与 Realtime。实际绑定 Supabase remote 的实体包含这
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-supabase @supabase/supabase-js
+npm install @aiao/rx @aiao/rx-adapter-supabase @supabase/supabase-js
 ```
 
 ## 核心概念
@@ -47,7 +47,7 @@ npm install @aiao/rxdb @aiao/rxdb-adapter-supabase @supabase/supabase-js
 游标只在同一个库里有效：库被推倒重建、或 `rxdb_change` 被 `TRUNCATE` 之后 `id` 从头计数，旧游标会越过新库的全部 `id`。
 所以远端还有一个身份值：单行表 `rxdb_backend` 的 `id`，经 `rxdb_backend_id()` 读出（适配器的 `backendId()`）。
 库重建时这张表跟着重建、生成新值，`TRUNCATE rxdb_change` 时触发器 `rxdb_change_rotate_backend_id` 换新值。
-同步插件 `@aiao/rxdb-plugin-sync` 把它和游标存在一起，对不上就停止同步并报 `RemoteBackendMismatchError`，见[同步策略](../collaboration/sync.md#远端重置)。
+同步插件 `@aiao/rx-plugin-sync` 把它和游标存在一起，对不上就停止同步并报 `RemoteBackendMismatchError`，见[同步策略](../collaboration/sync.md#远端重置)。
 
 ### QueryCache 模式
 
@@ -159,7 +159,7 @@ USING (rxdb_bucket = ANY((SELECT public.rxdb_caller_buckets())::text[]));
 
 `SECURITY DEFINER` 成员函数的所有者需要能够读取成员表。不要把成员表直接授给客户端角色，也不要在函数里使用可被客户端角色覆盖的 `search_path`。成员关系发生变化而业务表没有写入时，下一轮同步会按新的 caller buckets 加入或退出整个租户区。
 
-重新执行 `02-rxdb-sync-functions.sql` 会把 `rxdb_caller_buckets()` 恢复成平台默认（只有 `public` 与 `user:<auth.uid()>`），升级命令里都有这一步。覆盖装回之前，同步拉取、业务表 RLS 与实时频道都只认默认的两个区：客户端把租户区当成已撤销，清掉本机这些区的数据，覆盖装回之后再整块重拉，期间没有任何报错。所以升级时把自己的覆盖放进同一个事务，排在生产权限脚本之前执行。
+重新执行 `02-rx-sync-functions.sql` 会把 `rxdb_caller_buckets()` 恢复成平台默认（只有 `public` 与 `user:<auth.uid()>`），升级命令里都有这一步。覆盖装回之前，同步拉取、业务表 RLS 与实时频道都只认默认的两个区：客户端把租户区当成已撤销，清掉本机这些区的数据，覆盖装回之后再整块重拉，期间没有任何报错。所以升级时把自己的覆盖放进同一个事务，排在生产权限脚本之前执行。
 
 ### 在授权区内使用实体 filter
 
@@ -194,7 +194,7 @@ export class Document extends EntityBase {}
 
 - 区由服务端按写后的行算：载荷里的 `rxdb_bucket` 一律不认（它是生成列，推送不写它），分区日志也不带正文。每次修改的完整前后快照记在[远端变更历史](#远端变更历史)里，只对能编辑这一行的成员开放。
 - 一行换区（例如公开改成租户内部）时，旧区记一条不带内容的移除、新区记一条写入；只读得到旧区的客户端下次同步时把这一行删掉。
-- 能不能写由业务表 RLS 裁决。被拒的修改在本地对齐成远端的样子，被拒清单在 `rxdb.syncState` 的 `lastRejections` 里（见[被拒的推送](../plugins/rxdb-plugin-sync/README.md#被拒的推送)）；被移出某个区时，本地清理会跳过未推送的行，这些行随后推送被拒，同样对齐。
+- 能不能写由业务表 RLS 裁决。被拒的修改在本地对齐成远端的样子，被拒清单在 `rxdb.syncState` 的 `lastRejections` 里（见[被拒的推送](../plugins/rx-plugin-sync/README.md#被拒的推送)）；被移出某个区时，本地清理会跳过未推送的行，这些行随后推送被拒，同样对齐。
 - 推送成功之后撤销历史清空，已推送的修改不能再撤销；拉取到远端改写了本地数据之后同样清空。没推送的修改照样待推。
 - 与远端的修改冲突时沿用拉取的冲突解决（默认按编辑时刻 LWW）。
 
@@ -211,7 +211,7 @@ caller buckets 只决定能读哪些区。同一个租户里要分出管理员�
 | `scope`       | `text`   | 作用域键，如 `user:<auth.uid()>`、`tenant:<租户 id>` |
 | `permissions` | `text[]` | 调用者在这个作用域上的权限，如 `{read,edit,manage}`  |
 
-平台默认（`04-rxdb-utils-functions.sql`）：anon 零行；登录用户只有自己的 `user:<auth.uid()>`，权限 `read`、`edit`，与历史判定的平台默认 `rxdb_caller_can_edit_default`「分区实体只认调用者自己的 user 区」同口径。权限名归部署方，参考实现用 epic-015 的六项：`read`（查看）、`edit`（增删改）、`comment`、`review`、`merge`、`manage`（调整成员权限）；管理员是 `read + edit + manage`，员工是 `read`。
+平台默认（`04-rx-utils-functions.sql`）：anon 零行；登录用户只有自己的 `user:<auth.uid()>`，权限 `read`、`edit`，与历史判定的平台默认 `rxdb_caller_can_edit_default`「分区实体只认调用者自己的 user 区」同口径。权限名归部署方，参考实现用 epic-015 的六项：`read`（查看）、`edit`（增删改）、`comment`、`review`、`merge`、`manage`（调整成员权限）；管理员是 `read + edit + manage`，员工是 `read`。
 
 `rxdb_caller_scopes(p_permission)` 返回调用者带有某项权限的全部作用域键，按键排序。写策略与历史判定都经它读 `rxdb_caller_grants()`，和客户端读到的是同一份结果。两个函数都授给 `anon` 与 `authenticated`，anon 得到空结果。
 
@@ -277,11 +277,11 @@ $$;
 
 几条要点：
 
-- **防自我提权**：客户端不能写权限列。演示那样允许自助加入的，成员表的 `INSERT` 只按列授予作用域列（`GRANT INSERT (tenant_id) ON … TO authenticated`），不授予 `UPDATE`：PostgreSQL 的 INSERT 列权限只检查语句里写到的列，自助加入只写作用域列，权限取缺省的 `read`。改权限只经 `SECURITY DEFINER` 的 RPC，函数里校验调用者在该作用域有 `manage`，并拒绝撤掉最后一个有 `manage` 的成员；参考实现是 `apps/dev-rxdb-supabase/supabase/catalog-demo.sql` 的 `demo_set_member_permissions`（先锁租户行，两个管理员同时互相降权也不会一个都不剩）。允许成员自己退出的，退出同样只经 `SECURITY DEFINER` 的 RPC、守同一个不变量（演示的 `demo_leave_tenant`），成员表不授 `DELETE`：唯一的管理员直接删掉自己的成员行，作用域就没人能再管成员了。
+- **防自我提权**：客户端不能写权限列。演示那样允许自助加入的，成员表的 `INSERT` 只按列授予作用域列（`GRANT INSERT (tenant_id) ON … TO authenticated`），不授予 `UPDATE`：PostgreSQL 的 INSERT 列权限只检查语句里写到的列，自助加入只写作用域列，权限取缺省的 `read`。改权限只经 `SECURITY DEFINER` 的 RPC，函数里校验调用者在该作用域有 `manage`，并拒绝撤掉最后一个有 `manage` 的成员；参考实现是 `apps/dev-rx-supabase/supabase/catalog-demo.sql` 的 `demo_set_member_permissions`（先锁租户行，两个管理员同时互相降权也不会一个都不剩）。允许成员自己退出的，退出同样只经 `SECURITY DEFINER` 的 RPC、守同一个不变量（演示的 `demo_leave_tenant`），成员表不授 `DELETE`：唯一的管理员直接删掉自己的成员行，作用域就没人能再管成员了。
 - **权限放在成员表，不放 JWT**：权限按作用域算，塞进令牌的 `app_metadata` 不自然；令牌里的角色要等刷新才生效，成员表改了下一次请求就生效。
 - **员工的列可见范围**：列权限按数据库角色授予，员工与管理员都是 `authenticated`，分不出人。员工读得到本租户行的全部列（演示里的成本价也一样）；按人隐藏列要改走视图或 RPC。
-- **降权后推送被拒**：降权之前在本机改下、还没推送的修改，推送时 UPDATE 改到零行而行还在，报 `42501`，回执为被拒，本机按远端对齐，见[被拒的推送](../plugins/rxdb-plugin-sync/README.md#被拒的推送)。客户端在连接时、每次拉取与改了成员关系之后读一次 `rpc('rxdb_caller_grants')`，两次读之间界面上可能还是旧权限，以推送时服务端的裁决为准。撤销、重做不按权限禁用：员工本来写不出修改，撤掉降权之前的修改正好让本机回到远端的样子。
-- **升级之后重新加载覆盖**：重新执行 `04-rxdb-utils-functions.sql` 会把 `rxdb_caller_grants()` 与 `rxdb_caller_can_edit` 都恢复成平台默认。覆盖装回之前，按 `rxdb_caller_scopes('edit')` 写的策略只认调用者自己的 user 区，租户里的写入全部被拒（不会放宽）。把覆盖放进升级的同一个事务、生产权限脚本之前，见[装上成员权限](#装上成员权限)。
+- **降权后推送被拒**：降权之前在本机改下、还没推送的修改，推送时 UPDATE 改到零行而行还在，报 `42501`，回执为被拒，本机按远端对齐，见[被拒的推送](../plugins/rx-plugin-sync/README.md#被拒的推送)。客户端在连接时、每次拉取与改了成员关系之后读一次 `rpc('rxdb_caller_grants')`，两次读之间界面上可能还是旧权限，以推送时服务端的裁决为准。撤销、重做不按权限禁用：员工本来写不出修改，撤掉降权之前的修改正好让本机回到远端的样子。
+- **升级之后重新加载覆盖**：重新执行 `04-rx-utils-functions.sql` 会把 `rxdb_caller_grants()` 与 `rxdb_caller_can_edit` 都恢复成平台默认。覆盖装回之前，按 `rxdb_caller_scopes('edit')` 写的策略只认调用者自己的 user 区，租户里的写入全部被拒（不会放宽）。把覆盖放进升级的同一个事务、生产权限脚本之前，见[装上成员权限](#装上成员权限)。
 
 #### 本机按成员权限判定
 
@@ -304,7 +304,7 @@ class Document extends EntityBase {}
 - **服务端没装 `rxdb_caller_grants()`**：声明了作用域的客户端连接时报 `SupabaseConfigError`，点名缺的函数与部署文档；不会静默放行，也不当成空授权。先按[装上成员权限](#装上成员权限)部署。
 - **离线**：连接时连不上远端，沿用本地库里上一次的快照；降权在下一轮同步之后才在本机生效，那之前写下的修改推送时被拒、按回执对齐（见上一条「降权后推送被拒」）。
 
-`dev-rxdb-supabase` 的商品（`CatalogItem`）就是这样声明的：商品页的新建、编辑、删除按声明与授权快照逐行派生（`@aiao/rxdb-model` 的 `deriveRowCapabilities()` / `deriveCreateCapability()`），演示里没有自己的判定；员工在本机写当场 `PermissionDeniedError`，断网重开沿用上次的快照。
+`dev-rx-supabase` 的商品（`CatalogItem`）就是这样声明的：商品页的新建、编辑、删除按声明与授权快照逐行派生（`@aiao/rx-model` 的 `deriveRowCapabilities()` / `deriveCreateCapability()`），演示里没有自己的判定；员工在本机写当场 `PermissionDeniedError`，断网重开沿用上次的快照。
 
 ### 规则之外的公开数据：在线浏览
 
@@ -336,9 +336,9 @@ GRANT SELECT ON public.catalog_items_public TO anon, authenticated;
 浏览实体与同步实体分开声明，同步类型用 `syncOverrides` 给出：
 
 ```ts
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 
 @Entity({
   name: 'PublicCatalogItem',
@@ -384,17 +384,17 @@ rxdb.use(rxDBPluginQueryCache);
 
 ### 为每个身份创建本地库
 
-用 `scopedDatabaseName()` 给每个 Supabase 项目和身份生成稳定、互不相同的数据库名。结果包含不透明的身份摘要，不包含用户 ID 原文。未登录时使用 `RXDB_ANONYMOUS_SUBJECT`，匿名登录用户仍使用 Supabase JWT 的 `sub`，因此不会与未登录访客共用本地库。
+用 `scopedDatabaseName()` 给每个 Supabase 项目和身份生成稳定、互不相同的数据库名。结果包含不透明的身份摘要，不包含用户 ID 原文。未登录时使用 `RX_ANONYMOUS_SUBJECT`，匿名登录用户仍使用 Supabase JWT 的 `sub`，因此不会与未登录访客共用本地库。
 
 ```ts
-import { RXDB_ANONYMOUS_SUBJECT, RxDB, SyncType, type RxDBIdentity } from '@aiao/rxdb';
-import { scopedDatabaseName } from '@aiao/rxdb-plugin-sync';
+import { RX_ANONYMOUS_SUBJECT, RxDB, SyncType, type RxDBIdentity } from '@aiao/rx';
+import { scopedDatabaseName } from '@aiao/rx-plugin-sync';
 
 const supabaseUrl = 'https://your-project.supabase.co';
 const identity: RxDBIdentity = {
   // 与适配器 callerIdentity() 报告的同口径：项目 URL 的 origin，不带尾斜杠和路径
   scope: new URL(supabaseUrl).origin,
-  subject: session?.user.id ?? RXDB_ANONYMOUS_SUBJECT
+  subject: session?.user.id ?? RX_ANONYMOUS_SUBJECT
 };
 
 const rxdb = new RxDB({
@@ -414,7 +414,7 @@ const rxdb = new RxDB({
 声明了 `identity` 时，会话先与声明的身份核对，对不上抛核心的 `RxDBIdentityMismatchError`，本地绑定不会被写错；没有声明时按第一次同步的会话绑定，之后对不上抛同步插件的 `IdentityMismatchError`。这份绑定同时记进库的身份绑定：应用之后改为声明 `identity` 打开同一个库，打开时按第一次同步的那个会话核对，声明成别的身份会被拒绝连接。`IdentityMismatchError` 是 `RxDBIdentityMismatchError` 的子类，按后者 catch 能接住两种情况：
 
 ```ts
-import { RxDBIdentityMismatchError } from '@aiao/rxdb';
+import { RxDBIdentityMismatchError } from '@aiao/rx';
 
 try {
   await rxdb.syncManager.sync();
@@ -432,8 +432,8 @@ try {
 ### 方式一：传入 URL + Key
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterSupabase } from '@aiao/rxdb-adapter-supabase';
+import { RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
 
 const rxdb = new RxDB({
   dbName: 'myapp',
@@ -611,7 +611,7 @@ const { data } = await client.rpc('rxdb_mutations', {
 
 区分「被拒」与「已不存在」依赖存在性探针 `rxdb_existing_ids`（`SECURITY DEFINER`，只接受挂了 RxDB 同步触发器的表），它绕过行级权限回答「这些 id 是否存在」，不返回任何列值。从旧版本升级见 [Supabase 修改推送语义迁移](../migration/supabase-update-push.md)。
 
-本地 push 的每条 `p_changes` 都携带 `clientId` 和 `localId`，两者组成远端幂等键。数据库必须安装 `docker/sql/01-rxdb-system-tables.sql` 中的部分唯一索引，并使用同版本的 `rxdb_mutations`：RPC 收到纯重试批次时返回首次提交的 remoteId，同时跳过重复的实体 upsert/delete。升级脚本会先为每个重复键保留最早 change、删除后续重复记录，再创建唯一索引。
+本地 push 的每条 `p_changes` 都携带 `clientId` 和 `localId`，两者组成远端幂等键。数据库必须安装 `docker/sql/01-rx-system-tables.sql` 中的部分唯一索引，并使用同版本的 `rxdb_mutations`：RPC 收到纯重试批次时返回首次提交的 remoteId，同时跳过重复的实体 upsert/delete。升级脚本会先为每个重复键保留最早 change、删除后续重复记录，再创建唯一索引。
 
 #### 级联删除的日志
 
@@ -735,7 +735,7 @@ import {
   SupabaseConfigError,
   SupabaseNetworkError,
   SupabaseDataError
-} from '@aiao/rxdb-adapter-supabase';
+} from '@aiao/rx-adapter-supabase';
 
 try {
   await rxdb.connect('supabase');
@@ -853,7 +853,7 @@ VALUES (
 适配器的 `getEntityHistory` 包了这个 RPC，`createdAt` 转成 `Date`，其余字段与上表一致：
 
 ```ts
-import type { RxDBAdapterSupabase } from '@aiao/rxdb-adapter-supabase';
+import type { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
 
 const adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
 const page = await adapter.getEntityHistory(CatalogItem, item.id, { limit: 50 });
@@ -865,7 +865,7 @@ anon 调用、远端没有这个 RPC 或返回的不是历史数组时抛 `Supab
 
 ### 按自己的权限模型判定
 
-平台默认的 `rxdb_caller_can_edit_default`：未分区实体看调用者角色对业务表有没有 `UPDATE` 权限；分区实体只认调用者自己的 `user:<auth.uid()>` 区，公开区与其他区默认谁都看不到。权限模型不同的部署方用 `CREATE OR REPLACE` 覆盖 `rxdb_caller_can_edit`（签名不变），与[配置 caller buckets](#配置-caller-buckets) 同一模式；只改自己关心的实体，其余交回默认。dev-rxdb-supabase 的商品只对所属租户里有 `edit` 的成员开放（员工看不到），与 `catalog_items_member_*` 写策略同口径，都经 `rxdb_caller_scopes` 读成员权限（见[配置成员权限](#配置成员权限)）：
+平台默认的 `rxdb_caller_can_edit_default`：未分区实体看调用者角色对业务表有没有 `UPDATE` 权限；分区实体只认调用者自己的 `user:<auth.uid()>` 区，公开区与其他区默认谁都看不到。权限模型不同的部署方用 `CREATE OR REPLACE` 覆盖 `rxdb_caller_can_edit`（签名不变），与[配置 caller buckets](#配置-caller-buckets) 同一模式；只改自己关心的实体，其余交回默认。dev-rx-supabase 的商品只对所属租户里有 `edit` 的成员开放（员工看不到），与 `catalog_items_member_*` 写策略同口径，都经 `rxdb_caller_scopes` 读成员权限（见[配置成员权限](#配置成员权限)）：
 
 ```sql
 CREATE OR REPLACE FUNCTION public.rxdb_caller_can_edit(p_namespace text, p_entity text, p_row jsonb)
@@ -887,7 +887,7 @@ REVOKE ALL ON FUNCTION public.rxdb_caller_can_edit(text, text, jsonb) FROM PUBLI
 
 未分区实体的默认只看表级权限。业务表用 RLS 按行限制编辑（例如只能改自己创建的行）时，默认判定比 RLS 宽：有表级 `UPDATE` 权限的已登录身份读得到这张表全部行的历史。正文本来就在对已登录身份可读的未分区日志里，多出来的是操作者与来源；这样的表也要覆盖判定，与 UPDATE 策略同口径。
 
-`p_row` 是记录时的整行，判定只能用它和调用者的身份，不能假设这一行现在还在业务表里。判定函数只在读取 RPC 里以属主身份调用，覆盖之后同样收回客户端角色的执行权，免得它成了探测别人权限的通道。重新执行 `04-rxdb-utils-functions.sql` 会把它恢复成平台默认：升级之后先重新加载自己的覆盖，再执行生产权限脚本。`02-rxdb-sync-functions.sql` 对 `rxdb_caller_buckets()` 同理，见[配置 caller buckets](#配置-caller-buckets)。
+`p_row` 是记录时的整行，判定只能用它和调用者的身份，不能假设这一行现在还在业务表里。判定函数只在读取 RPC 里以属主身份调用，覆盖之后同样收回客户端角色的执行权，免得它成了探测别人权限的通道。重新执行 `04-rx-utils-functions.sql` 会把它恢复成平台默认：升级之后先重新加载自己的覆盖，再执行生产权限脚本。`02-rx-sync-functions.sql` 对 `rxdb_caller_buckets()` 同理，见[配置 caller buckets](#配置-caller-buckets)。
 
 ### 保留期限
 
@@ -897,12 +897,12 @@ REVOKE ALL ON FUNCTION public.rxdb_caller_can_edit(text, text, jsonb) FROM PUBLI
 
 ### 让日志 id 顺序等于提交顺序
 
-已有部署重新执行一次 `docker/sql/02-rxdb-sync-functions.sql` 即可装上 `rxdb_change_serialize_append` 触发器，
-客户端无需升级，`01-rxdb-system-tables.sql` 不用重跑。升级前已经漏掉的变更不会自动补回，见[迁移说明](../migration/supabase-change-log-order.md)。
+已有部署重新执行一次 `docker/sql/02-rx-sync-functions.sql` 即可装上 `rxdb_change_serialize_append` 触发器，
+客户端无需升级，`01-rx-system-tables.sql` 不用重跑。升级前已经漏掉的变更不会自动补回，见[迁移说明](../migration/supabase-change-log-order.md)。
 
 ### 装上远端身份
 
-已有部署先建 `rxdb_backend` 表，再重新执行新版 `docker/sql/02-rxdb-sync-functions.sql` 与生产权限脚本，最后升级客户端。
+已有部署先建 `rxdb_backend` 表，再重新执行新版 `docker/sql/02-rx-sync-functions.sql` 与生产权限脚本，最后升级客户端。
 新客户端连到没有 `rxdb_backend_id()` 的库时，同步入口报 `Could not find the function public.rxdb_backend_id`。完整步骤见[迁移说明](../migration/supabase-remote-backend.md)。
 
 有意重置远端时，推倒重建或 `TRUNCATE public.rxdb_change` 都会自动换身份，已有客户端停下来等应用改绑。
@@ -910,9 +910,9 @@ REVOKE ALL ON FUNCTION public.rxdb_caller_can_edit(text, text, jsonb) FROM PUBLI
 
 ### 更新 UPDATE 与级联删除函数
 
-已有系统表与幂等索引的数据库，先在同一数据库事务中按 02 → 04 执行新版 `docker/sql/02-rxdb-sync-functions.sql`、`docker/sql/04-rxdb-utils-functions.sql` 并一起提交，再升级客户端。前者更新 DELETE 捕获，后者更新 UPDATE 返回行与删除日志统一写入；两者必须配套，不能在写入流量下分别提交。
+已有系统表与幂等索引的数据库，先在同一数据库事务中按 02 → 04 执行新版 `docker/sql/02-rx-sync-functions.sql`、`docker/sql/04-rx-utils-functions.sql` 并一起提交，再升级客户端。前者更新 DELETE 捕获，后者更新 UPDATE 返回行与删除日志统一写入；两者必须配套，不能在写入流量下分别提交。
 
-用 `psql --single-transaction` 同时传入两个 `-f`；Supabase SQL Editor 则须在同一次执行中用 `BEGIN` / `COMMIT` 包住两份文件的完整内容。若工具无法原子执行，须在维护窗口禁止业务写入，直到两份脚本部署完成。`01-rxdb-system-tables.sql` 本次无变化，无需为这两项修复重跑；从更早版本升级仍须满足原有系统表与推送回执迁移前置。完整命令见[迁移说明](../migration/supabase-update-push.md)。
+用 `psql --single-transaction` 同时传入两个 `-f`；Supabase SQL Editor 则须在同一次执行中用 `BEGIN` / `COMMIT` 包住两份文件的完整内容。若工具无法原子执行，须在维护窗口禁止业务写入，直到两份脚本部署完成。`01-rx-system-tables.sql` 本次无变化，无需为这两项修复重跑；从更早版本升级仍须满足原有系统表与推送回执迁移前置。完整命令见[迁移说明](../migration/supabase-update-push.md)。
 
 ### 装上远端变更历史
 
@@ -920,22 +920,22 @@ REVOKE ALL ON FUNCTION public.rxdb_caller_can_edit(text, text, jsonb) FROM PUBLI
 
 ### 装上外键成环的推送
 
-已有部署在同一个事务里执行新版 `docker/sql/04-rxdb-utils-functions.sql` 与生产权限脚本：`psql --single-transaction -f docker/sql/04-rxdb-utils-functions.sql -f docker/sql/production/rxdb-change-grants.sql`。新版 04 删掉旧的六参数 `rxdb_mutations`、换成带 `p_deferred_columns` 的七参数版本，权限脚本按新签名重新授权。04 会把 `rxdb_caller_can_edit` 恢复成平台默认，覆盖过它的部署要重新加载自己的覆盖，再执行一次生产权限脚本。旧客户端不传这个参数，照常推送。环上的表要给行的创建者开 UPDATE 策略。完整步骤见[迁移说明](../migration/supabase-fk-cycle-push.md)。
+已有部署在同一个事务里执行新版 `docker/sql/04-rx-utils-functions.sql` 与生产权限脚本：`psql --single-transaction -f docker/sql/04-rx-utils-functions.sql -f docker/sql/production/rx-change-grants.sql`。新版 04 删掉旧的六参数 `rxdb_mutations`、换成带 `p_deferred_columns` 的七参数版本，权限脚本按新签名重新授权。04 会把 `rxdb_caller_can_edit` 恢复成平台默认，覆盖过它的部署要重新加载自己的覆盖，再执行一次生产权限脚本。旧客户端不传这个参数，照常推送。环上的表要给行的创建者开 UPDATE 策略。完整步骤见[迁移说明](../migration/supabase-fk-cycle-push.md)。
 
 ### 装上成员权限
 
-已有部署在同一个事务里执行新版 `docker/sql/04-rxdb-utils-functions.sql`、自己的覆盖与生产权限脚本：04 装上 `rxdb_caller_grants()` 与 `rxdb_caller_scopes()`，同时把 `rxdb_caller_can_edit` 恢复成平台默认，覆盖要在生产权限脚本之前重新加载。只装平台默认、不覆盖时，每个登录用户只在自己的 user 区上有 `read + edit`，现有的写策略与同步都不受影响。要按成员权限分管理员与员工，先覆盖 `rxdb_caller_grants()`，再把写策略与历史判定改判 `edit`（[配置成员权限](#配置成员权限)），三者放进同一个事务。客户端无需升级；给实体声明作用域、让本机也按成员权限判定的客户端（[本机按成员权限判定](#本机按成员权限判定)），要等服务端装好之后再上线，否则连接报错。完整步骤见[迁移说明](../migration/supabase-member-permissions.md)。
+已有部署在同一个事务里执行新版 `docker/sql/04-rx-utils-functions.sql`、自己的覆盖与生产权限脚本：04 装上 `rxdb_caller_grants()` 与 `rxdb_caller_scopes()`，同时把 `rxdb_caller_can_edit` 恢复成平台默认，覆盖要在生产权限脚本之前重新加载。只装平台默认、不覆盖时，每个登录用户只在自己的 user 区上有 `read + edit`，现有的写策略与同步都不受影响。要按成员权限分管理员与员工，先覆盖 `rxdb_caller_grants()`，再把写策略与历史判定改判 `edit`（[配置成员权限](#配置成员权限)），三者放进同一个事务。客户端无需升级；给实体声明作用域、让本机也按成员权限判定的客户端（[本机按成员权限判定](#本机按成员权限判定)），要等服务端装好之后再上线，否则连接报错。完整步骤见[迁移说明](../migration/supabase-member-permissions.md)。
 
 ### 装上批量状态统计
 
-已有部署在同一个事务里执行新版 `docker/sql/02-rxdb-sync-functions.sql`、自己的 `rxdb_caller_buckets` 覆盖与生产权限脚本，装上 `rxdb_entity_sync_infos` 与 `rxdb_pending_change_counts`（[同步状态统计 RPC](#同步状态统计-rpc)），再升级客户端。02 会把 `rxdb_caller_buckets()` 恢复成平台默认，覆盖要放在生产权限脚本之前。旧客户端不调这两个函数，照常同步；新客户端连到旧版 SQL 时，状态统计与拉取报 `Could not find the function public.rxdb_entity_sync_infos`。完整步骤见[迁移说明](../migration/supabase-sync-status-batch.md)。
+已有部署在同一个事务里执行新版 `docker/sql/02-rx-sync-functions.sql`、自己的 `rxdb_caller_buckets` 覆盖与生产权限脚本，装上 `rxdb_entity_sync_infos` 与 `rxdb_pending_change_counts`（[同步状态统计 RPC](#同步状态统计-rpc)），再升级客户端。02 会把 `rxdb_caller_buckets()` 恢复成平台默认，覆盖要放在生产权限脚本之前。旧客户端不调这两个函数，照常同步；新客户端连到旧版 SQL 时，状态统计与拉取报 `Could not find the function public.rxdb_entity_sync_infos`。完整步骤见[迁移说明](../migration/supabase-sync-status-batch.md)。
 
 ### 日志同步只对已登录身份开放
 
-基础 SQL 里的 `docker/sql/01-rxdb-system-tables.sql` 与 `03-business-tables.sql` 以 `GRANT ALL ON ALL TABLES IN SCHEMA public` 给 `anon` / `authenticated` 授权；Supabase 的默认权限还会在建表、建函数时把执行权授给 `anon`。执行完基础 SQL 之后，再执行一次生产权限脚本：
+基础 SQL 里的 `docker/sql/01-rx-system-tables.sql` 与 `03-business-tables.sql` 以 `GRANT ALL ON ALL TABLES IN SCHEMA public` 给 `anon` / `authenticated` 授权；Supabase 的默认权限还会在建表、建函数时把执行权授给 `anon`。执行完基础 SQL 之后，再执行一次生产权限脚本：
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docker/sql/production/rxdb-change-grants.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docker/sql/production/rx-change-grants.sql
 ```
 
 脚本收口四类入口：
@@ -959,7 +959,7 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docker/sql/production/rxdb-change-gra
 
 分支表、远端身份表与日志表一样开着 RLS、只建读取策略。Supabase 上整库 `GRANT` 很常见，只收回写权限并不牢靠；没有写策略，客户端即便重新拿到写权限也改不了一行。这三张表因此不会被 Supabase Advisor 报成 `RLS Disabled in Public`，[RLS 自检](#rls-自检)默认检查的 `rxdb_branch` 也能通过。已有部署重新执行一次生产权限脚本即可生效。
 
-脚本可以重复执行。任何含 `GRANT ALL ON ALL TABLES IN SCHEMA public` 的脚本（如 `docker/sql/01-rxdb-system-tables.sql`）重跑后会把权限放宽回去，01～04 里先 DROP 再重建的函数也会重新带上默认权限，之后都要再执行一次本脚本，所以它总是最后执行。本脚本只收回 RxDB 自己的对象：01 的整库授权会把执行那一刻 public 下的业务表一并放宽，这部分它收不回来。所以从旧版本升级时不重跑 01，走增量脚本，见[从旧版本升级](#从旧版本升级)；在已有业务表的库上首次执行 01 之后，要核对并恢复业务表自己的权限。仓库的开发初始化脚本（`docker/init-db.sh`）与 CI 的 Supabase 环境都在 01～04 之后加载它，开发库与生产同口径；仓库的 Supabase 测试以 `authenticated` 测试用户身份运行，对 `rxdb_change` 的预置与清理经 `service_role` 身份。
+脚本可以重复执行。任何含 `GRANT ALL ON ALL TABLES IN SCHEMA public` 的脚本（如 `docker/sql/01-rx-system-tables.sql`）重跑后会把权限放宽回去，01～04 里先 DROP 再重建的函数也会重新带上默认权限，之后都要再执行一次本脚本，所以它总是最后执行。本脚本只收回 RxDB 自己的对象：01 的整库授权会把执行那一刻 public 下的业务表一并放宽，这部分它收不回来。所以从旧版本升级时不重跑 01，走增量脚本，见[从旧版本升级](#从旧版本升级)；在已有业务表的库上首次执行 01 之后，要核对并恢复业务表自己的权限。仓库的开发初始化脚本（`docker/init-db.sh`）与 CI 的 Supabase 环境都在 01～04 之后加载它，开发库与生产同口径；仓库的 Supabase 测试以 `authenticated` 测试用户身份运行，对 `rxdb_change` 的预置与清理经 `service_role` 身份。
 
 #### 适用边界
 
@@ -991,7 +991,7 @@ main 推送的分区取写完之后业务表那一行的 `rxdb_bucket`。这次�
 
 #### 从旧版本升级
 
-在同一个事务里（`psql --single-transaction`）依次执行增量脚本 `production/rxdb-sync-access-upgrade.sql`（建所有者表、把日志表移出 Realtime 发布）、`02-rxdb-sync-functions.sql`（所有者校验、通知触发器）、`04-rxdb-utils-functions.sql`（推送时校验分支所有者），最后执行生产权限脚本；然后升级客户端。不要为此重跑整份 01：它的整库授权会放宽业务表的权限。任一步失败整批回滚，库停在升级前的状态。02 与 04 会把 `rxdb_caller_buckets()` 与 `rxdb_caller_can_edit` 恢复成平台默认，覆盖过它们的部署在同一个事务里、生产权限脚本之前重新加载自己的覆盖。旧客户端订阅的是日志表的 `postgres_changes`，升级 SQL 之后收不到实时通知；把实体改成分区实体之前，拉取与推送不受影响（之后旧客户端会拉到不带正文的分区日志，先升级全部客户端）。依赖 anon key 同步的应用要先接入登录（或匿名登录）再升级。按区实体还要部署生成列、caller buckets 和对应 RLS。完整命令与旧分支补登见[迁移说明](../migration/supabase-sync-access.md)。
+在同一个事务里（`psql --single-transaction`）依次执行增量脚本 `production/rx-sync-access-upgrade.sql`（建所有者表、把日志表移出 Realtime 发布）、`02-rx-sync-functions.sql`（所有者校验、通知触发器）、`04-rx-utils-functions.sql`（推送时校验分支所有者），最后执行生产权限脚本；然后升级客户端。不要为此重跑整份 01：它的整库授权会放宽业务表的权限。任一步失败整批回滚，库停在升级前的状态。02 与 04 会把 `rxdb_caller_buckets()` 与 `rxdb_caller_can_edit` 恢复成平台默认，覆盖过它们的部署在同一个事务里、生产权限脚本之前重新加载自己的覆盖。旧客户端订阅的是日志表的 `postgres_changes`，升级 SQL 之后收不到实时通知；把实体改成分区实体之前，拉取与推送不受影响（之后旧客户端会拉到不带正文的分区日志，先升级全部客户端）。依赖 anon key 同步的应用要先接入登录（或匿名登录）再升级。按区实体还要部署生成列、caller buckets 和对应 RLS。完整命令与旧分支补登见[迁移说明](../migration/supabase-sync-access.md)。
 
 收紧后，日志只剩两条写入路径：
 
@@ -1031,10 +1031,10 @@ CREATE POLICY todos_delete ON public.todos
 
 推送被策略拒绝时的表现取决于数据库与客户端的版本：
 
-| 版本                                    | 表现                                                                                                                                                                                                      |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 客户端不传 `p_receipts`（推送回执之前） | 整批回滚：抛 `SupabaseDataError`，`code` 为 `42501`（被拒）或 `RX001`（行已不存在），水位线不推进，整批变更仍待推送                                                                                       |
-| 客户端与数据库都支持推送回执            | 逐实体处理：被拒的实体写上 `rejectedAt` 与 `rejection`，不再重推；同一批里其它实体照常落库；被拒列表经 `syncState.lastRejections` 暴露，见 [被拒的推送](../plugins/rxdb-plugin-sync/README.md#被拒的推送) |
+| 版本                                    | 表现                                                                                                                                                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 客户端不传 `p_receipts`（推送回执之前） | 整批回滚：抛 `SupabaseDataError`，`code` 为 `42501`（被拒）或 `RX001`（行已不存在），水位线不推进，整批变更仍待推送                                                                                     |
+| 客户端与数据库都支持推送回执            | 逐实体处理：被拒的实体写上 `rejectedAt` 与 `rejection`，不再重推；同一批里其它实体照常落库；被拒列表经 `syncState.lastRejections` 暴露，见 [被拒的推送](../plugins/rx-plugin-sync/README.md#被拒的推送) |
 
 两种版本的组合与升级顺序见 [Supabase 推送回执迁移](../migration/supabase-push-receipts.md)。
 
@@ -1085,7 +1085,7 @@ ERROR: function rxdb_mutations does not exist
 3. 确认客户端已登录：anon 订阅会被拒，订阅状态是 `CHANNEL_ERROR`，Realtime 日志里的 topic 会是 `rxdb:changes` 或对应的 bucket 频道。日志里的令牌若是 anon key 本身（`iss=supabase-demo` 之类），说明订阅前没有调 `realtime.setAuth()`。
 4. 通知不经 `postgres_changes`：`rxdb_change` 不在 Realtime Publication 里是预期的，不要再把它加回去，否则订阅者会收到带 `patch` 的完整行。
 
-如果启动日志提示 `RLS self-check skipped because RPC "rxdb_check_rls" is not installed`，说明数据库还没应用最新的 `04-rxdb-utils-functions.sql`。
+如果启动日志提示 `RLS self-check skipped because RPC "rxdb_check_rls" is not installed`，说明数据库还没应用最新的 `04-rx-utils-functions.sql`。
 
 ### clientId 冲突
 

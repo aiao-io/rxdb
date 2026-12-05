@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isDevToolsMessage, RXDB_DEVTOOLS_MESSAGE } from './types';
+import { isDevToolsMessage, RX_DEVTOOLS_MESSAGE } from './types';
 
 describe('isDevToolsMessage', () => {
   /**
@@ -8,7 +8,7 @@ describe('isDevToolsMessage', () => {
    * 严校验下 `EVENT` 的 payload 必须是 `SerializedEvent`，所以这里补上真实形状。
    */
   it('accepts a well-formed message', () => {
-    const envelope = { source: RXDB_DEVTOOLS_MESSAGE, payload: null, timestamp: 1, sequence: 1 };
+    const envelope = { source: RX_DEVTOOLS_MESSAGE, payload: null, timestamp: 1, sequence: 1 };
     expect(
       isDevToolsMessage({
         ...envelope,
@@ -25,17 +25,17 @@ describe('isDevToolsMessage', () => {
   });
 
   it('rejects an invalid direction', () => {
-    expect(isDevToolsMessage({ source: RXDB_DEVTOOLS_MESSAGE, direction: 'sideways', type: 'EVENT' })).toBe(false);
+    expect(isDevToolsMessage({ source: RX_DEVTOOLS_MESSAGE, direction: 'sideways', type: 'EVENT' })).toBe(false);
   });
 
   it('rejects a missing or non-string type', () => {
-    expect(isDevToolsMessage({ source: RXDB_DEVTOOLS_MESSAGE, direction: 'page-to-devtools' })).toBe(false);
-    expect(isDevToolsMessage({ source: RXDB_DEVTOOLS_MESSAGE, direction: 'page-to-devtools', type: 5 })).toBe(false);
+    expect(isDevToolsMessage({ source: RX_DEVTOOLS_MESSAGE, direction: 'page-to-devtools' })).toBe(false);
+    expect(isDevToolsMessage({ source: RX_DEVTOOLS_MESSAGE, direction: 'page-to-devtools', type: 5 })).toBe(false);
   });
 
   it('rejects unknown types and incomplete envelopes', () => {
     const envelope = {
-      source: RXDB_DEVTOOLS_MESSAGE,
+      source: RX_DEVTOOLS_MESSAGE,
       direction: 'page-to-devtools',
       payload: null,
       timestamp: 1,
@@ -53,11 +53,11 @@ describe('isDevToolsMessage', () => {
 });
 
 describe('isDevToolsMessage —— 严格协议校验（P0-1）', () => {
-  const envelope = { source: RXDB_DEVTOOLS_MESSAGE, payload: null, timestamp: 1, sequence: 1 };
+  const envelope = { source: RX_DEVTOOLS_MESSAGE, payload: null, timestamp: 1, sequence: 1 };
 
   /**
    * P0-1：扩展自建了一个**同名**的 `isDevToolsMessage`，只校验 envelope，
-   * 把核心库 `@aiao/rxdb-devtools` 的严校验整个遮住了 ——
+   * 把核心库 `@aiao/rx-devtools` 的严校验整个遮住了 ——
    * 而下游全部 `as` 盲转（`message.payload as { message: string }` 之类）。
    * 结果是页面里任意脚本都能用畸形 payload 打崩面板。
    *

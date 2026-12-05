@@ -2,7 +2,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import { defaultClientConditions, defineConfig } from 'vite';
-import { createBootstrapScript } from '../../packages/rxdb-admin/src/bootstrap.ts';
+import { createBootstrapScript } from '../../packages/rx-admin/src/bootstrap.ts';
 import { appHtmlPlugin } from './app-html-plugin.ts';
 
 const sourceConditions = ['@aiao/source', ...defaultClientConditions];

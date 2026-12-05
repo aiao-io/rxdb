@@ -1,0 +1,77 @@
+# I18nSettings
+
+Defined in: [entities.ts:19](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L19)
+
+当前设备的语言状态；不参与跨设备同步。
+
+## Constructors
+
+### Constructor
+
+```ts
+new I18nSettings(): I18nSettings;
+```
+
+#### Returns
+
+`I18nSettings`
+
+## Properties
+
+### defaultLocale \{#defaultlocale\}
+
+```ts
+defaultLocale: string;
+```
+
+Defined in: [entities.ts:27](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L27)
+
+应用默认语言。
+
+---
+
+### deviceLocale \{#devicelocale\}
+
+```ts
+deviceLocale: string;
+```
+
+Defined in: [entities.ts:23](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L23)
+
+宿主探测语言。
+
+---
+
+### devicePreferredLocale \{#devicepreferredlocale\}
+
+```ts
+devicePreferredLocale: string | null;
+```
+
+Defined in: [entities.ts:25](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L25)
+
+用户在本设备显式选择的语言。
+
+---
+
+### id \{#id\}
+
+```ts
+id: string;
+```
+
+Defined in: [entities.ts:21](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L21)
+
+固定为 singleton。
+
+---
+
+### updatedAt \{#updatedat\}
+
+```ts
+updatedAt: Date;
+```
+
+Defined in: [entities.ts:29](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/entities.ts#L29)
+
+单调递增的本地修订时间，供响应式查询识别偏好变更。

@@ -64,7 +64,7 @@ owner 明确了目标：不同用户同步到自己有权限的数据是关键�
 - [ ] 写入模式：实体声明只读、直写或仅经 PR；直接 REST、RxDB 推送、离线重放与服务端命令执行同一模式（直写模式下分区实体的本地写入、撤销/重做与推送由 [US-034](../stories/core/US-034-bucketed-entity-local-writes.md) 认领；按成员权限的只读即员工，服务端与演示由 [US-234](../stories/adapter/US-234-supabase-tenant-member-permissions.md) 认领，本地判定与界面由 [US-029](../stories/core/US-029-rbac-owner-role-permission.md) 认领；仅经 PR **尚无故事认领**）
 - [ ] 远端变更历史：每次业务写入在独立于同步日志的历史表里记完整前后快照、操作者与来源，只对当前能编辑该行的成员经受控 RPC 按列权限开放（由 [US-229](../stories/adapter/US-229-supabase-change-history.md) 认领）
 - [ ] 存在性信号：读授权落地后，推送对不可见的行按「不存在」处理，取代 [US-218](../stories/adapter/US-218-supabase-rls-push-integrity.md) AC#2 对「被拒绝」与「已不存在」的区分（**尚无故事认领**）
-- [ ] 租户内成员权限：同一租户里管理员能改、员工只能看；越权的写在服务端被拒、在本机对齐，本地写入口当场拒绝，三端按行显隐（服务端与 `dev-rxdb-supabase` 演示由 [US-234](../stories/adapter/US-234-supabase-tenant-member-permissions.md) 认领，本地判定与三端界面由 [US-029](../stories/core/US-029-rbac-owner-role-permission.md) 认领）
+- [ ] 租户内成员权限：同一租户里管理员能改、员工只能看；越权的写在服务端被拒、在本机对齐，本地写入口当场拒绝，三端按行显隐（服务端与 `dev-rx-supabase` 演示由 [US-234](../stories/adapter/US-234-supabase-tenant-member-permissions.md) 认领，本地判定与三端界面由 [US-029](../stories/core/US-029-rbac-owner-role-permission.md) 认领）
 - [ ] 三端验收：Angular / React / Vue 对同一权限矩阵运行同一组用户流程（实体列表与详情的权限矩阵由 [US-029](../stories/core/US-029-rbac-owner-role-permission.md) 阶段 D 认领；同步、身份切换等其余流程**尚无故事认领**）
 
 ## 故事
@@ -76,14 +76,14 @@ owner 明确了目标：不同用户同步到自己有权限的数据是关键�
 - [US-036 规则之外的公开数据：在线浏览走只读浏览实体，不进同步子集](../stories/core/US-036-browse-public-data-outside-sync-rule.md) (High)
 - [US-034 分区实体的本地写入：本地增删改可撤销/重做，推送后锁定](../stories/core/US-034-bucketed-entity-local-writes.md) (High)
 - [US-229 Supabase 远端变更历史：每次业务写入记完整前后快照，只对能编辑的成员开放](../stories/adapter/US-229-supabase-change-history.md) (High)
-- [US-234 Supabase 租户内成员权限：管理员能改、员工只能看，dev-rxdb-supabase 完整演示](../stories/adapter/US-234-supabase-tenant-member-permissions.md) (High) — A 服务端成员权限与演示（演示部分排在 epic-016 的页面骨架之后）→ B 演示接入引擎声明（前置 US-029 阶段 C）
+- [US-234 Supabase 租户内成员权限：管理员能改、员工只能看，dev-rx-supabase 完整演示](../stories/adapter/US-234-supabase-tenant-member-permissions.md) (High) — A 服务端成员权限与演示（演示部分排在 epic-016 的页面骨架之后）→ B 演示接入引擎声明（前置 US-029 阶段 C）
 - [US-029 按作用域的成员写权限：实体声明作用域与所需权限，本地写入口快速拒绝，三端按行显隐入口](../stories/core/US-029-rbac-owner-role-permission.md) (High) — A 声明与校验 → B 授权快照与本地判定 → C Supabase 授权来源（前置 US-234 阶段 A）∥ D 三端按行派生
 
 前置的访问底线 [US-225](../stories/adapter/US-225-supabase-sync-protocol-access-baseline.md) 归 epic-004。
 
 ## 演示
 
-`dev-rxdb-supabase` 的 `/catalog`（商品目录）在同一个后端上走通第一批三个故事，说明见 [demo README](../../apps/dev-rxdb-supabase/README.md#商品目录按身份授权的同步)：
+`dev-rx-supabase` 的 `/catalog`（商品目录）在同一个后端上走通第一批三个故事，说明见 [demo README](../../apps/dev-rx-supabase/README.md#商品目录按身份授权的同步)：
 
 - 访客（anon，不登录）只同步公开区里规则选中的分类，成本价没有列权限；Alice（星河零售）、Bob（极光百货）各自还同步所在租户的内部商品（US-033 AC#1、#2）。
 - 「模拟服务端变更」以当前身份直写业务表：公开改内部、删除、加入或退出租户之后同步，本机按区补快照或整块清理（US-033 AC#3～#7）。
@@ -91,18 +91,18 @@ owner 明确了目标：不同用户同步到自己有权限的数据是关键�
 - 规则之外的公开商品在线浏览，一键把分类加进同步规则（US-036）。
 - 所在租户的商品在本机新建、编辑、删除，推送之前撤销、重做，推送之后锁定；访客的写入口禁用（US-034）。
 - 所在租户的商品打开「历史」看远端记下的每次修改：前后值、操作者与写入路径；访客与别的租户的成员没有入口（US-229）。
-- 远端 e2e：[catalog-sync.spec.ts](../../apps/dev-rxdb-supabase-e2e/src/catalog-sync.spec.ts)、[catalog-local-writes.spec.ts](../../apps/dev-rxdb-supabase-e2e/src/catalog-local-writes.spec.ts)。
+- 远端 e2e：[catalog-sync.spec.ts](../../apps/dev-rx-supabase-e2e/src/catalog-sync.spec.ts)、[catalog-local-writes.spec.ts](../../apps/dev-rx-supabase-e2e/src/catalog-local-writes.spec.ts)。
 
 ## 现状核实（`258856694`）
 
-| 论断                             | 证据                                                                                                                                                                        |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 日志拉取不经业务表 RLS           | [`rxdb_pull_changes`](../../docker/sql/02-rxdb-sync-functions.sql) 读的是 `rxdb_change` 本身，业务表的策略管不到日志里的 `beforeData` / `afterData`                         |
-| filter 只缩小范围，不是授权      | 同一函数的 `p_filter` 由客户端传、可以不传；`OR NOT change."snapshotComplete"` 让快照不完整的日志直接放行                                                                   |
-| 失去读权限的行留在本机           | 增量拉取只写入新变更，没有「此行对你已不可见」的移除信号                                                                                                                    |
-| 游标不分身份                     | [`sync-record-utils.ts`](../../packages/rxdb/src/sync-contract/sync-record-utils.ts) 的 ``const syncId = `${namespace}:${entity}:${branchId}`;``                            |
-| QueryCache 的对账天然受 RLS 约束 | [`QueryCacheEngine`](../../packages/rxdb-plugin-querycache/src/QueryCacheEngine.ts) 以调用方身份查远端元数据，`planReconcile` 把 `orphanIds` 列入删除，出站队列占着的行跳过 |
-| `context.userId` 不是凭据        | 由调用方设置，只用于写审计；实体的 `'both' / 'system'` 写权限不判成员、所有者或行读取（[US-027](../stories/core/US-027-entity-permission-model.md)）                        |
+| 论断                             | 证据                                                                                                                                                                      |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 日志拉取不经业务表 RLS           | [`rxdb_pull_changes`](../../docker/sql/02-rx-sync-functions.sql) 读的是 `rxdb_change` 本身，业务表的策略管不到日志里的 `beforeData` / `afterData`                         |
+| filter 只缩小范围，不是授权      | 同一函数的 `p_filter` 由客户端传、可以不传；`OR NOT change."snapshotComplete"` 让快照不完整的日志直接放行                                                                 |
+| 失去读权限的行留在本机           | 增量拉取只写入新变更，没有「此行对你已不可见」的移除信号                                                                                                                  |
+| 游标不分身份                     | [`sync-record-utils.ts`](../../packages/rx/src/sync-contract/sync-record-utils.ts) 的 ``const syncId = `${namespace}:${entity}:${branchId}`;``                            |
+| QueryCache 的对账天然受 RLS 约束 | [`QueryCacheEngine`](../../packages/rx-plugin-querycache/src/QueryCacheEngine.ts) 以调用方身份查远端元数据，`planReconcile` 把 `orphanIds` 列入删除，出站队列占着的行跳过 |
+| `context.userId` 不是凭据        | 由调用方设置，只用于写审计；实体的 `'both' / 'system'` 写权限不判成员、所有者或行读取（[US-027](../stories/core/US-027-entity-permission-model.md)）                      |
 
 ## 验收矩阵（立项时细化）
 

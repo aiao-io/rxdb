@@ -1,0 +1,39 @@
+---
+sidebar_label: 'WorkingTreeSuccessState⟨T⟩'
+---
+
+# WorkingTreeSuccessState`<T>`
+
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:58](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L58)
+
+调用成功，`value` 是它的返回值。
+
+## Type Parameters
+
+| Type Parameter                    |
+| --------------------------------- |
+| <a id="type-parameter-t"></a> `T` |
+
+## Properties
+
+### phase \{#phase\}
+
+```ts
+readonly phase: "success";
+```
+
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:60](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L60)
+
+判别位
+
+---
+
+### value \{#value\}
+
+```ts
+readonly value: T;
+```
+
+Defined in: [rx-plugin-working-tree/src/working-tree/async-state.ts:63](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-plugin-working-tree/src/working-tree/async-state.ts#L63)
+
+原样的返回值；`CommitResult.ok === false` 的冲突也走这里

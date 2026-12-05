@@ -1,29 +1,29 @@
 {
   "configurations": [
     {
-      "name": "dev-rxdb-angular",
+      "name": "dev-rx-angular",
       "runtimeExecutable": "sh",
       "runtimeArgs": [
         "-c",
-        "pnpm nx serve dev-rxdb-angular --port=${PORT:-4200}"
+        "pnpm nx serve dev-rx-angular --port=${PORT:-4200}"
       ],
       "autoPort": true
     },
     {
-      "name": "dev-rxdb-react",
+      "name": "dev-rx-react",
       "runtimeExecutable": "sh",
       "runtimeArgs": [
         "-c",
-        "pnpm nx serve dev-rxdb-react --port=${PORT:-4201}"
+        "pnpm nx serve dev-rx-react --port=${PORT:-4201}"
       ],
       "autoPort": true
     },
     {
-      "name": "dev-rxdb-vue",
+      "name": "dev-rx-vue",
       "runtimeExecutable": "sh",
       "runtimeArgs": [
         "-c",
-        "pnpm nx serve dev-rxdb-vue --port=${PORT:-4203}"
+        "pnpm nx serve dev-rx-vue --port=${PORT:-4203}"
       ],
       "autoPort": true
     },
@@ -47,31 +47,31 @@
       "autoPort": true
     },
     {
-      "name": "dev-rxdb-angular-e2e-static",
+      "name": "dev-rx-angular-e2e-static",
       "runtimeExecutable": "node",
       "runtimeArgs": [
         "scripts/e2e-static-server.mjs",
         "--root",
-        "dist/apps/dev-rxdb-angular/browser",
+        "dist/apps/dev-rx-angular/browser",
         "--port",
         "8200"
       ],
       "port": 8200
     },
     {
-      "name": "dev-rxdb-angular-static-4206",
+      "name": "dev-rx-angular-static-4206",
       "runtimeExecutable": "node",
       "runtimeArgs": [
         "scripts/e2e-static-server.mjs",
         "--root",
-        "dist/apps/dev-rxdb-angular/browser",
+        "dist/apps/dev-rx-angular/browser",
         "--port",
         "4206"
       ],
       "port": 4206
     },
     {
-      "name": "dev-rxdb-angular-attach",
+      "name": "dev-rx-angular-attach",
       "url": "http://localhost:4200",
       "port": 4200
     }

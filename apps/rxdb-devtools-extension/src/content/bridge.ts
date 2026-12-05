@@ -68,11 +68,11 @@ function announceReady(): void {
   window.postMessage(createBridgePing(), window.location.origin);
 }
 
-const bridgeWindow = window as Window & { __AIAO_RXDB_DEVTOOLS_BRIDGE__?: boolean };
+const bridgeWindow = window as Window & { __AIAO_RX_DEVTOOLS_BRIDGE__?: boolean };
 
 function init(): void {
-  if (bridgeWindow.__AIAO_RXDB_DEVTOOLS_BRIDGE__) return;
-  bridgeWindow.__AIAO_RXDB_DEVTOOLS_BRIDGE__ = true;
+  if (bridgeWindow.__AIAO_RX_DEVTOOLS_BRIDGE__) return;
+  bridgeWindow.__AIAO_RX_DEVTOOLS_BRIDGE__ = true;
   logger.info('Bridge: Initializing');
   setupPageListener();
   setupExtensionListener();

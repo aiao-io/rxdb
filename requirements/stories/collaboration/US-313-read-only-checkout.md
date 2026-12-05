@@ -34,7 +34,7 @@ epic-006 多检出位[场景二](../../epics/epic-006-working-tree-commits.md#�
 
 1. **看另一条分支只能切过去。** active 分支全库唯一（epic-006 现状 1），切换会带走所有标签页的活查询；
    三端 demo 的切换带 `requireClean`，工作树不空就被拒。
-2. **看历史提交只有 `restore()` 一条路。** [`restoreWorkingTree()`](../../../packages/rxdb-plugin-working-tree/src/working-tree/restore-command.ts)
+2. **看历史提交只有 `restore()` 一条路。** [`restoreWorkingTree()`](../../../packages/rx-plugin-working-tree/src/working-tree/restore-command.ts)
    在 dirty 工作树上直接拒绝（`reason: 'dirty_working_tree'`）；恢复出来的内容成为未提交变更，看完只能 `discard()` 整棵工作树。
 3. **差异替代不了完整数据。** `compareBranches()` 只给有差异的实体；排序、分页、聚合、树形展开都要整张表。
 
@@ -116,9 +116,9 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
 
 1. **快照库**：与主库同类后端、独立库名。大库不吃内存，关闭即删，持久归属刷新后还在。
 2. **API 落点**：工作树插件，`rxdb.workingTree.checkouts`。检出位登记是它的第 11 张系统表，三端绑定沿用
-   `rxdb-plugin-working-tree-{angular,react,vue}`。
-3. **第二实例的实体类**：同一个实体类不能注册到两个实例（[`entity-manager.ts`](../../../packages/rxdb/src/entity/entity-manager.ts)：
-   `is registered with multiple RxDB instances`）。用 `cloneEntityClasses()`，已从 `@aiao/rxdb/testing` 提为主入口公开 API，
+   `rx-plugin-working-tree-{angular,react,vue}`。
+3. **第二实例的实体类**：同一个实体类不能注册到两个实例（[`entity-manager.ts`](../../../packages/rx/src/entity/entity-manager.ts)：
+   `is registered with multiple RxDB instances`）。用 `cloneEntityClasses()`，已从 `@aiao/rx/testing` 提为主入口公开 API，
    不放宽注册限制。
 4. **首批后端**：PGlite 与 SQLite 系（pglite / sqlite / sqlite-wasm / wa-sqlite / sqliteai / electron），与捕获、提交两套 conformance 同口径。
 5. **范围修正**：只读视图不含全文搜索与 QueryCache 实体；AC4 判据为「密文是主库已有信封的逐字节拷贝、建快照不调用密钥环」；
@@ -137,7 +137,7 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
 - **快照实例的适配器显式配置**：主实例的适配器工厂没有取用口（`RxDB.#adapters` 私有），而且照搬不安全——demo 的 SharedWorker
   按外层库名或常量命名，Worker 里的 `SqliteClient.init()` 已初始化就直接返回，第二个实例会悄悄连到主库上。
   插件选项 `worktrees: { adapter: db => …, plugins?: [...] }` 提供工厂，工厂按 `db.config.dbName` 定存储位置（先例：
-  `rxdb-plugin-replay` 的 `createRecordingDb`）；`open()` 校验快照适配器与主适配器同名。快照库的逻辑库名为
+  `rx-plugin-replay` 的 `createRecordingDb`）；`open()` 校验快照适配器与主适配器同名。快照库的逻辑库名为
   `wt-` 加 24 位十六进制（主库库名与检出位 id 的 SHA-256 前缀）：wa-sqlite 的 VFS 把库名限在 49 字节以内（含版本后缀），
   Electron 宿主只认 `[A-Za-z0-9._@-]`，主库库名原样拼进去两边都会被拒。登记行记着库名，回收按登记行找库。
 - **快照实例**：克隆实体类（`log: false`，快照库不建变更日志触发器），`syncOverrides` 全部本地、`SyncType.None`，
@@ -183,7 +183,7 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
   （快照实例的实体全是 `log: false` 的克隆，否则封印后 SQLite 带日志的事务要重建它的触发器，会被拒）。
   一致性套件接多对多时还暴露了一个既有缺陷，已一并修掉：解绑后保存，中间行留在根实体的待删集合里，切走再切回来
   那一行被切换插回，下一次哪怕只改一个标量的 `save()` 都会把它再删一遍。
-- **登记表**：[`Worktree`](../../../packages/rxdb-plugin-working-tree/src/checkout/worktree.entity.ts) 定义当前字段、模式与表集标识，
+- **登记表**：[`Worktree`](../../../packages/rx-plugin-working-tree/src/checkout/worktree.entity.ts) 定义当前字段、模式与表集标识，
   命名空间为 `rxdb`，使用系统权限与 `log: false`。缺失的贡献表由 `RxDB.#ensureSystemTables` 补建。
   顺序不变量：先写登记行再建库，先删库再删登记行；不在本文复制容易随可写检出位演进而过期的字段清单。
 - **提交视图**：`selectRestoreReplayPath()` 取可达路径（取不到即 `unreachable_target`，与 restore 同口径），
@@ -209,7 +209,7 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
   后台回收失败只打到控制台：没有调用方接得住，留下的快照库下一个连接纪元再试。
 - **三端绑定**：插件核心出 `createWorktreeCommands` 与异步状态（后发请求胜出，与 `working-tree-commands.ts` 同形），
   三端各一个 `useWorktrees()`；打开的视图把 `view.rxdb` 交给各端现成的 Provider（React `RxDBProvider`、Vue `provideRxDB`、
-  Angular 组件级 `{ provide: RxDB }`），现有查询 hook 与 rxdb-model 的实体列表照用；`deriveEntityCapabilities` 认 `rxdb.readOnly`，
+  Angular 组件级 `{ provide: RxDB }`），现有查询 hook 与 rx-model 的实体列表照用；`deriveEntityCapabilities` 认 `rxdb.readOnly`，
   只读时不出写控件。demo 的快照适配器走主线程 IDB VFS（先例：`replay-recording.ts`）。
 - **阶段 D 的发现**（做 demo 时揪出、一并修掉）：
   - 核心系统实体每个实例都登记，只读检出位一开，主实例上 `RxDBBranch.find()` 这类静态调用就报多实例，三端查询 hook 走的都是它。
@@ -224,28 +224,28 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
 
 ## 实现文件
 
-- `packages/rxdb/src/entity/clone-entity-classes.ts` — 公开的实体类克隆（关系表单独一份）
-- `packages/rxdb/src/RxDB.ts`、`rxdb.interface.ts`、`RxDBError.ts`、`repository/Repository.ts`、`entity/entity-manager.ts` — `readOnly` 与 `RxDBReadOnlyError`
-- `packages/rxdb/src/schema/SchemaManager.ts` — 生成类清单
-- `packages/rxdb/src/entity/many-to-many-entity.ts` — 两端都不记日志时中间表也不记
-- `packages/rxdb/src/entity/relation-cache.ts`、`entity-status.ts`、`entity-manager.ts` — 保存删掉的中间行不再待删
-- `packages/rxdb/src/rxdb-adapter.ts`、`worktree-snapshot.interface.ts` — 快照原语声明（`Worktree*` 类型）、`dropStorage` / `canDropStorage`
-- `packages/rxdb-adapter-sqlite-core/src/worktree/`、`packages/rxdb-adapter-pglite/src/worktree/` 与两个适配器类 — 快照原语、
+- `packages/rx/src/entity/clone-entity-classes.ts` — 公开的实体类克隆（关系表单独一份）
+- `packages/rx/src/RxDB.ts`、`rx.interface.ts`、`RxDBError.ts`、`repository/Repository.ts`、`entity/entity-manager.ts` — `readOnly` 与 `RxDBReadOnlyError`
+- `packages/rx/src/schema/SchemaManager.ts` — 生成类清单
+- `packages/rx/src/entity/many-to-many-entity.ts` — 两端都不记日志时中间表也不记
+- `packages/rx/src/entity/relation-cache.ts`、`entity-status.ts`、`entity-manager.ts` — 保存删掉的中间行不再待删
+- `packages/rx/src/rx-adapter.ts`、`worktree-snapshot.interface.ts` — 快照原语声明（`Worktree*` 类型）、`dropStorage` / `canDropStorage`
+- `packages/rx-adapter-sqlite-core/src/worktree/`、`packages/rx-adapter-pglite/src/worktree/` 与两个适配器类 — 快照原语、
   引擎封印；两边的 `convertSwitchResultToSql` 与写入值转换加信封直通开关；`dropStorage` / `canDropStorage`（阶段 C）
-- `packages/rxdb-adapter-sqlite-core/src/worktree/drop-storage.ts` — SQLite 系共用的删 IndexedDB 库与删 OPFS 文件（占用时退避重试）
-- `packages/rxdb-adapter-sqlite-core/src/desktop/desktop-host-protocol.ts`、`desktop-sqlite-client.ts`、
-  `packages/rxdb-adapter-electron/src/electron-sqlite-host.ts` — 桌面线协议的 `drop` 请求与宿主的删库
-- `apps/dev-rxdb-electron/src-electron/desktop-host-request-guard.ts`、`preload.ts` — 请求种类闭集加 `drop`
-- `packages/rxdb-plugin-history/src/switch-branch-actions.ts` — 任意两点之间的增量计算（复用）
-- `packages/rxdb-plugin-working-tree/src/checkout/` — 登记表、建快照、只读钩子、提交视图、生命周期、`WorktreeManager`
-- `packages/rxdb-plugin-working-tree/src/working-tree/testing/` — 检出位一致性套件 `worktreeConformanceSuite`，接六个后端
+- `packages/rx-adapter-sqlite-core/src/worktree/drop-storage.ts` — SQLite 系共用的删 IndexedDB 库与删 OPFS 文件（占用时退避重试）
+- `packages/rx-adapter-sqlite-core/src/desktop/desktop-host-protocol.ts`、`desktop-sqlite-client.ts`、
+  `packages/rx-adapter-electron/src/electron-sqlite-host.ts` — 桌面线协议的 `drop` 请求与宿主的删库
+- `apps/dev-rx-electron/src-electron/desktop-host-request-guard.ts`、`preload.ts` — 请求种类闭集加 `drop`
+- `packages/rx-plugin-history/src/switch-branch-actions.ts` — 任意两点之间的增量计算（复用）
+- `packages/rx-plugin-working-tree/src/checkout/` — 登记表、建快照、只读钩子、提交视图、生命周期、`WorktreeManager`
+- `packages/rx-plugin-working-tree/src/working-tree/testing/` — 检出位一致性套件 `worktreeConformanceSuite`，接六个后端
   （各后端 `src/__tests__/worktree-conformance.spec.ts`；快照库的适配器由各自测试工厂的 `create*WorktreeAdapter` 造）
 - `scripts/audit/working-tree-suite-callsites.mjs` — 调用点门禁从 6 × 2 扩到 6 × 3
-- `packages/rxdb-plugin-working-tree-{angular,react,vue}` — `useWorktrees()`
-- `packages/rxdb/src/entity/entity-manager.ts` — 只读实例不跟可写实例抢共用类的静态解析
-- `packages/rxdb-model/src/entity-capabilities.ts`、`entity-table/` — 只读能力推导；建表后给 VTable 的焦点输入框补可读名
+- `packages/rx-plugin-working-tree-{angular,react,vue}` — `useWorktrees()`
+- `packages/rx/src/entity/entity-manager.ts` — 只读实例不跟可写实例抢共用类的静态解析
+- `packages/rx-model/src/entity-capabilities.ts`、`entity-table/` — 只读能力推导；建表后给 VTable 的焦点输入框补可读名
 - 三端 demo 不提供只读入口（见设计决定 8），worktree 界面随 [US-314](US-314-writable-worktrees.md)
-- `website/docs/plugins/rxdb-plugin-working-tree/README.md`、`website/docs/collaboration/branch.md` — 只读检出位文档
+- `website/docs/plugins/rx-plugin-working-tree/README.md`、`website/docs/collaboration/branch.md` — 只读检出位文档
 
 ## 价值待证
 
@@ -257,14 +257,14 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
   [US-314](US-314-writable-worktrees.md) 的可写检出位又覆盖了「同时停在另一条线上」的大部分用途。只读检出位独有的只剩三项：
   同一页面开第二个实例并排看、不占用分支、不建分支就看某个可达提交。
 - 快照库这条路径（只读三层防线、四个快照原语、六个后端的 `dropStorage()`、登记 / 锁 / 回收）还没有发布：
-  npm 上的 `@aiao/rxdb-plugin-working-tree@0.0.28` 不含 `checkouts`。撤掉它不涉及迁移，也不破坏已发布的 API。
+  npm 上的 `@aiao/rx-plugin-working-tree@0.0.28` 不含 `checkouts`。撤掉它不涉及迁移，也不破坏已发布的 API。
 
 **处置（owner，2026-10-27）**：保留现状、不再扩展；1.0 首发前评估是否撤掉快照库路径。
 **解锁条件**：出现具名消费方，或 1.0 前的评估认定三项独有能力值得做公开 API 承诺。
 
 ## References
 
-- [PR #122](https://github.com/aiao-io/rxdb/pull/122)（squash `b109ba33`）— 交付
+- [PR #122](https://github.com/aiao-io/rx/pull/122)（squash `b109ba33`）— 交付
 - [epic-006 场景二：不切换就预览或对比](../../epics/epic-006-working-tree-commits.md#场景二不切换就预览或对比)
 - [epic-006 共同前提：不切换也能读到另一条线](../../epics/epic-006-working-tree-commits.md#共同前提不切换也能读到另一条线)
 - [epic-006 设计指点](../../epics/epic-006-working-tree-commits.md#设计指点)

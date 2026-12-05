@@ -119,7 +119,7 @@ AC#8 与 US-510 AC#11、US-514 AC#11 同一裁决：截断或未解析的结构�
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/` — 待建；导出契约与批量导入
+- `packages/rx-plugin-bom/` — 待建；导出契约与批量导入
 
 ## References
 

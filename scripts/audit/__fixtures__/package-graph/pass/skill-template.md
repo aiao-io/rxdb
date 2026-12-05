@@ -1,5 +1,5 @@
 ---
-name: aiao-rxdb
+name: aiao-rx
 description: Aiao RxDB fixture skill {{version}}
 license: MIT
 ---

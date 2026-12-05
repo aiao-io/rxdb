@@ -4,15 +4,15 @@ RxDB 提供类似 Git 的分支管理能力，让你可以在本地创建多个�
 
 ## 快速开始
 
-分支与历史由 `@aiao/rxdb-plugin-history` 提供，不在 core 里：
+分支与历史由 `@aiao/rx-plugin-history` 提供，不在 core 里：
 
 ```bash
-pnpm add @aiao/rxdb-plugin-history
+pnpm add @aiao/rx-plugin-history
 ```
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
+import { RxDB, SyncType } from '@aiao/rx';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
 
 const rxdb = new RxDB({
   dbName: 'myApp',
@@ -36,7 +36,7 @@ await rxdb.versionManager.removeBranch('feature-1');
 :::warning `versionManager` 的可用时机
 `rxdb.versionManager` 由历史插件在连接纪元内挂载，**`await connect()` 之后才存在**。没装插件时读它拿到的是 `undefined`——core 不做 fallback 兜底。
 
-同步方法（`syncRepository` / `bulkSync` / `push` / `pull` 等）已经从 `versionManager` 搬到 `@aiao/rxdb-plugin-sync` 的 `rxdb.syncManager`，见[历史与同步拆包](../migration/history-sync-plugins.md)。
+同步方法（`syncRepository` / `bulkSync` / `push` / `pull` 等）已经从 `versionManager` 搬到 `@aiao/rx-plugin-sync` 的 `rxdb.syncManager`，见[历史与同步拆包](../migration/history-sync-plugins.md)。
 :::
 
 ## 分支管理 API
@@ -70,10 +70,10 @@ await rxdb.versionManager.removeBranch('feature-1');
 
 ### 获取当前分支
 
-当前分支是本实例挂着的那套表持有的分支。别按 `activated = true` 查：它只说主检出位停在哪条分支上，挂在[可写检出位](../plugins/rxdb-plugin-working-tree/README.md#可写检出位)上时，那套表持有的分支 `activated` 是假。
+当前分支是本实例挂着的那套表持有的分支。别按 `activated = true` 查：它只说主检出位停在哪条分支上，挂在[可写检出位](../plugins/rx-plugin-working-tree/README.md#可写检出位)上时，那套表持有的分支 `activated` 是假。
 
 ```typescript
-import { getCurrentBranch, RxDBBranch } from '@aiao/rxdb';
+import { getCurrentBranch, RxDBBranch } from '@aiao/rx';
 
 // 读一次（`rxdb.versionManager.getCurrentBranch()` 同一份）
 const currentBranch = await getCurrentBranch(rxdb);
@@ -231,10 +231,10 @@ const todos = await firstValueFrom(
 await view.close();
 ```
 
-分支视图与「切过去读到的数据」逐行一致；提交视图是那次 `commit()` 刚完成时的数据，提交要在当前分支 HEAD 的可达父链上。快照是建立时刻的数据，`view.refresh()` 重建。配置快照库、生命周期与支持的后端见[工作树插件的只读检出位](../plugins/rxdb-plugin-working-tree/README.md#只读检出位)。
+分支视图与「切过去读到的数据」逐行一致；提交视图是那次 `commit()` 刚完成时的数据，提交要在当前分支 HEAD 的可达父链上。快照是建立时刻的数据，`view.refresh()` 重建。配置快照库、生命周期与支持的后端见[工作树插件的只读检出位](../plugins/rx-plugin-working-tree/README.md#只读检出位)。
 
 ## 相关文档
 
 - [同步策略](./sync.md) - 了解数据同步配置
 - [Undo/Redo](./undo-redo.md) - 撤销和重做功能
-- [工作树与提交历史](../plugins/rxdb-plugin-working-tree/README.md) - 未提交改动捕获与提交历史（`@aiao/rxdb-plugin-working-tree`）；装上该插件后 `switchBranch()` 多接受一个前置条件参数（`requireClean` / `expectedActivationRevision`），不传时行为与今天逐字节一致
+- [工作树与提交历史](../plugins/rx-plugin-working-tree/README.md) - 未提交改动捕获与提交历史（`@aiao/rx-plugin-working-tree`）；装上该插件后 `switchBranch()` 多接受一个前置条件参数（`requireClean` / `expectedActivationRevision`），不传时行为与今天逐字节一致

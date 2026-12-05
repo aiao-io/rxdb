@@ -59,12 +59,12 @@ INVEST 检查清单:
 
 ### AC#1 — `cancel()` 排空在途写入
 
-[`DevToolsTransferTable`](../../../packages/rxdb-devtools/src/v2/transfer.ts) 的 `cancel()` 与
+[`DevToolsTransferTable`](../../../packages/rx-devtools/src/v2/transfer.ts) 的 `cancel()` 与
 `complete()` 一样，首行先 `await entry.writes` 再结算，并照 `complete()` 那样**重新取一次 entry**
 ——排队期间这条传输可能已经因为写失败或超时终结。
 
 两者排空的理由不同：`complete()` 怕 commit 出短文件，`cancel()` 怕清理扫空。清理路径的另一半是
-[`deferredSink`](../../../packages/rxdb-devtools/src/native/native-files-provider.ts)，它的
+[`deferredSink`](../../../packages/rx-devtools/src/native/native-files-provider.ts)，它的
 `discard()` 是 `await opened?.discard()`，而 `opened` 要等 `open()` 兑现才被赋值。少了这次排空，
 「CHUNK 紧跟 CANCEL」这条时序里 `discard()` 会在句柄尚未打开时命中那条空操作分支，随后兑现的
 `open()` 又把 host 的 `.rxdb-tmp` 建出来——没有人再去清它。
@@ -76,7 +76,7 @@ INVEST 检查清单:
 
 ### AC#2 — Electron 装配处接 `pagehide → dispose()`
 
-[`createDevToolsDesktopFilesystem`](../../../packages/rxdb-plugin-storage/src/devtools-desktop-filesystem.ts)
+[`createDevToolsDesktopFilesystem`](../../../packages/rx-plugin-storage/src/devtools-desktop-filesystem.ts)
 返回的 `dispose()` 用来关 host 的 `file.*` 会话，两端装配处各接一行，与 Tauri 逐字相同：
 
 ```ts
@@ -95,11 +95,11 @@ Playwright + 打包产物的代价。为此把 provider 装配从 `default` 里�
 
 ## 实现文件
 
-- `packages/rxdb-devtools/src/v2/transfer.ts` — `cancel()` 排空在途写入（AC#1）
-- `packages/rxdb-devtools/src/__tests__/v2/transfer.spec.ts` — 在途写入未兑现时不得结算（AC#1，状态机层）
-- `packages/rxdb-devtools/src/__tests__/native/native-files-provider.spec.ts` — 句柄仍在打开时取消不留临时产物（AC#1，provider 层）
-- `apps/dev-rxdb-electron/src/app/setup_rxdb_desktop.ts` — `createDesktopDevToolsProviders` 接 `pagehide → dispose()`（AC#2）
-- `apps/dev-rxdb-electron/src/app/setup_rxdb_devtools.spec.ts` — 对真 host 桥读 `openSessionCount`，刷新后不增（AC#2）
+- `packages/rx-devtools/src/v2/transfer.ts` — `cancel()` 排空在途写入（AC#1）
+- `packages/rx-devtools/src/__tests__/v2/transfer.spec.ts` — 在途写入未兑现时不得结算（AC#1，状态机层）
+- `packages/rx-devtools/src/__tests__/native/native-files-provider.spec.ts` — 句柄仍在打开时取消不留临时产物（AC#1，provider 层）
+- `apps/dev-rx-electron/src/app/setup_rx_desktop.ts` — `createDesktopDevToolsProviders` 接 `pagehide → dispose()`（AC#2）
+- `apps/dev-rx-electron/src/app/setup_rx_devtools.spec.ts` — 对真 host 桥读 `openSessionCount`，刷新后不增（AC#2）
 
 ## References
 

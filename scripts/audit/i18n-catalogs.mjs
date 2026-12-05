@@ -14,10 +14,10 @@ const checks = [
     ]
   },
   {
-    name: 'rxdb-admin',
+    name: 'rx-admin',
     entries: [
-      ['packages/rxdb-admin/src/i18n/zh-hans.ts', 'adminZhHansMessages'],
-      ['packages/rxdb-admin/src/i18n/en.ts', 'adminEnMessages']
+      ['packages/rx-admin/src/i18n/zh-hans.ts', 'adminZhHansMessages'],
+      ['packages/rx-admin/src/i18n/en.ts', 'adminEnMessages']
     ]
   },
   {
@@ -28,17 +28,17 @@ const checks = [
     ]
   },
   {
-    name: 'rxdb-model',
+    name: 'rx-model',
     entries: [
-      ['packages/rxdb-model/src/messages.ts', 'modelZhHansMessages'],
-      ['packages/rxdb-model/src/messages.ts', 'modelEnMessages']
+      ['packages/rx-model/src/messages.ts', 'modelZhHansMessages'],
+      ['packages/rx-model/src/messages.ts', 'modelEnMessages']
     ]
   },
   {
-    name: 'rxdb-plugin-board',
+    name: 'rx-plugin-board',
     entries: [
-      ['packages/rxdb-plugin-board/src/i18n/messages.ts', 'boardZhMessages'],
-      ['packages/rxdb-plugin-board/src/i18n/messages.ts', 'boardEnMessages']
+      ['packages/rx-plugin-board/src/i18n/messages.ts', 'boardZhMessages'],
+      ['packages/rx-plugin-board/src/i18n/messages.ts', 'boardEnMessages']
     ]
   },
   {

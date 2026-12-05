@@ -1,5 +1,5 @@
-import { createDevToolsV2Message, isDevToolsMessage as isStrictDevToolsMessage } from '@aiao/rxdb-devtools';
-import { RXDB_DEVTOOLS_MESSAGE } from '@modules/rxdb-devtools-panel/wire';
+import { createDevToolsV2Message, isDevToolsMessage as isStrictDevToolsMessage } from '@aiao/rx-devtools';
+import { RX_DEVTOOLS_MESSAGE } from '@modules/rxdb-devtools-panel/wire';
 import { describe, expect, it, vi } from 'vitest';
 import {
   createBridgePing,
@@ -16,7 +16,7 @@ import {
  */
 function message(direction: 'page-to-devtools' | 'devtools-to-page') {
   return {
-    source: RXDB_DEVTOOLS_MESSAGE,
+    source: RX_DEVTOOLS_MESSAGE,
     direction,
     type: direction === 'page-to-devtools' ? ('HANDSHAKE' as const) : ('PING' as const),
     payload: null,
@@ -77,14 +77,14 @@ describe('forwardPageMessage', () => {
 
 describe('createBridgePing', () => {
   it('passes the connector 的严格校验，才能唤醒页面重新握手', () => {
-    // connector 用的是 @aiao/rxdb-devtools 的严格守卫（envelope 必须精确匹配），
+    // connector 用的是 @aiao/rx-devtools 的严格守卫（envelope 必须精确匹配），
     // 比扩展内部的宽松守卫更挑剔；bridge 自造的 PING 必须过这一关。
     expect(isStrictDevToolsMessage(createBridgePing())).toBe(true);
   });
 
   it('是发往页面的 PING', () => {
     expect(createBridgePing()).toMatchObject({
-      source: RXDB_DEVTOOLS_MESSAGE,
+      source: RX_DEVTOOLS_MESSAGE,
       direction: 'devtools-to-page',
       type: 'PING',
       payload: null

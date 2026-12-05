@@ -61,7 +61,7 @@ const packagesDir = join(root, 'packages');
 const baselineDir = join(root, 'requirements', 'api-baseline');
 
 // 不纳入 API 基线的包：测试夹具 / 非产品公开 API。
-const EXCLUDED = new Set(['rxdb-test']);
+const EXCLUDED = new Set(['rx-test']);
 
 /**
  * **无导出表面**的资产入口白名单 —— 这些 `exports` 子路径指向二进制 / CJS 文件，
@@ -71,32 +71,32 @@ const EXCLUDED = new Set(['rxdb-test']);
  * 新增一个既不在白名单、又没有源入口声明的子路径 → 门禁红（见 `resolveScanEntries()`）。
  * 反向也守：白名单登记了包里已不存在的入口，或登记的包已退出扫描范围，同样门禁红。
  *
- * `rxdb-adapter-miniprogram` 原先随包分发的 wa-sqlite glue + wasm 已改为直接依赖
+ * `rx-adapter-miniprogram` 原先随包分发的 wa-sqlite glue + wasm 已改为直接依赖
  * `@subframe7536/sqlite-wasm`，资产不再经本仓库的 `exports` 暴露；仅剩
  * `./alipay-random-worker.js`：支付宝小程序 Worker 脚本，手写 ES5、无 import / export，
  * 由应用作为 Worker 文件加载（协议见 `src/hosts/alipay-random.ts`），无 TS 导出表面。
  *
- * `@aiao/rxdb-test/*`（全部子路径）不在此列——整包已由 EXCLUDED 排除，非产品 API。
+ * `@aiao/rx-test/*`（全部子路径）不在此列——整包已由 EXCLUDED 排除，非产品 API。
  * 三个 model 绑定包的 CSS 资产入口同理：三包的 `tailwind.css`（Tailwind `@source` 注册）与
- * `rxdb-model-react` / `rxdb-model-vue` 的 `index.css`（vite 抽出的编译后组件样式 bundle）
+ * `rx-model-react` / `rx-model-vue` 的 `index.css`（vite 抽出的编译后组件样式 bundle）
  * 都无 TS 导出表面，前者由消费方的 Tailwind 管线消费、后者由消费方直接引入，无供应链风险面。
  * 看板核心包的 `board.css` 与三个看板绑定包同名的 `board-view.css`（三端共用样式的交付入口）同理。
  * 后台外壳核心包的 `admin.css`（三端共享的样式契约）与三个外壳绑定包的 `tailwind.css` 同理。
  * @type {Map<string, string[]>}
  */
 const ASSET_SUBPATHS = new Map([
-  ['rxdb-adapter-miniprogram', ['./alipay-random-worker.js']],
-  ['rxdb-admin', ['./admin.css']],
-  ['rxdb-admin-angular', ['./tailwind.css']],
-  ['rxdb-admin-react', ['./tailwind.css']],
-  ['rxdb-admin-vue', ['./tailwind.css']],
-  ['rxdb-model-angular', ['./tailwind.css']],
-  ['rxdb-model-react', ['./index.css', './tailwind.css']],
-  ['rxdb-plugin-board', ['./board.css']],
-  ['rxdb-plugin-board-angular', ['./board-view.css']],
-  ['rxdb-plugin-board-react', ['./board-view.css']],
-  ['rxdb-plugin-board-vue', ['./board-view.css']],
-  ['rxdb-model-vue', ['./index.css', './tailwind.css']]
+  ['rx-adapter-miniprogram', ['./alipay-random-worker.js']],
+  ['rx-admin', ['./admin.css']],
+  ['rx-admin-angular', ['./tailwind.css']],
+  ['rx-admin-react', ['./tailwind.css']],
+  ['rx-admin-vue', ['./tailwind.css']],
+  ['rx-model-angular', ['./tailwind.css']],
+  ['rx-model-react', ['./index.css', './tailwind.css']],
+  ['rx-plugin-board', ['./board.css']],
+  ['rx-plugin-board-angular', ['./board-view.css']],
+  ['rx-plugin-board-react', ['./board-view.css']],
+  ['rx-plugin-board-vue', ['./board-view.css']],
+  ['rx-model-vue', ['./index.css', './tailwind.css']]
 ]);
 
 const mode = process.argv.includes('--update') ? 'update' : 'check';
@@ -107,7 +107,7 @@ const mode = process.argv.includes('--update') ? 'update' : 'check';
  *   - 必须位于 packages/ 下、是目录；
  *   - 必须有 src/index.ts（主入口解析目标固定）；
  *   - 必须有 package.json，且 private !== true；
- *   - 默认排除 rxdb-test（测试夹具，不属于产品 API）。
+ *   - 默认排除 rx-test（测试夹具，不属于产品 API）。
  * @returns {string[]} 包名（目录名）排序后
  */
 function listPublicPackages() {
@@ -310,8 +310,8 @@ function diffEntries(previous, current) {
  * 运行里有效。
  */
 const NAMING = {
-  /** 适用范围「`packages/rxdb` 核心共享契约」= 这一个包 */
-  corePackage: 'rxdb',
+  /** 适用范围「`packages/rx` 核心共享契约」= 这一个包 */
+  corePackage: 'rx',
   /**
    * 核心新增导出允许的前缀
    *
@@ -343,7 +343,7 @@ const NAMING = {
     'SKIP_BRANCH_SWITCH_PREPARE',
     // US-025 阶段 E 的增量合并原语。正向前缀规则的适用范围写的是「核心共享契约」，
     // 实现上却读整个 diff —— 于是任何与工作树无关的核心新增导出都会撞上它。
-    // 这十二个是树查询外移到 `@aiao/rxdb-plugin-tree` 所需的 merge 引擎入口，
+    // 这十二个是树查询外移到 `@aiao/rx-plugin-tree` 所需的 merge 引擎入口，
     // 叫 `Commit*` / `WorkingTree*` 只会让核心看起来把合并判定当成提交能力的一部分。
     // 按本表自己的规矩逐名登记，不放宽成前缀。
     'applyExternalEntityUpdate',
@@ -381,7 +381,7 @@ const NAMING = {
     'getFingerprintByEntities',
     'getFingerprintByEntity',
     'getFingerprintPrimitive',
-    // `@aiao/rxdb/testing` 的测试台符号。这个子路径依赖 vitest（可选 peer），不进生产主入口，
+    // `@aiao/rx/testing` 的测试台符号。这个子路径依赖 vitest（可选 peer），不进生产主入口，
     // 也就不在「核心共享契约」的射程内——而正向规则读的是整个 diff，照样会把它们捞上来。
     // 叫成 `Commit*` / `WorkingTree*` 等于宣称核心把「造一个合并测试任务」当成提交能力。
     'collectEmissions',
@@ -415,8 +415,8 @@ const NAMING = {
     'EntityMutationsOptions',
     // 本地 / 远端适配器的具名交集（`IRxDBAdapter & RxDBAdapterLocalBase` 与其远端对偶）。
     // 上不上公开面不是风格问题，是编译期的硬约束：这个交集会经**推断**出来的返回类型跨包传播，
-    // 而匿名交集在下游包做声明发射时没法经 `@aiao/rxdb` 命名——`@aiao/source` 条件把裸说明符
-    // 解析到 `src/index.ts`，发射器于是退回一条指向 `packages/rxdb/src/` 的相对路径，把核心包
+    // 而匿名交集在下游包做声明发射时没法经 `@aiao/rx` 命名——`@aiao/source` 条件把裸说明符
+    // 解析到 `src/index.ts`，发射器于是退回一条指向 `packages/rx/src/` 的相对路径，把核心包
     // 源码拽进下游的编译程序（ng-packagr 给每个入口点强制 `rootDir`，当场判 TS6059，一次 181 条）。
     // 具名别名让发射器有一个可经 barrel 命名的符号，逃逸不再发生。
     // 理由与 T126 那三项同族：适配器契约刻意不认识工作树，叫 `WorkingTree*` 会让 `IRxDBAdapter`
@@ -426,7 +426,7 @@ const NAMING = {
     // `EntityMetadata` 背后的那个接口。它**事实上早已在公开面上**——`EntityMetadata` 就是
     // `Readonly<EntityMetadataType>`，这里只是让它可被命名。必须可命名的理由与上面两个同源：
     // `Readonly<…>` 这层别名在进入联合或被泛型实例化时会丢掉，展开成对底层接口的引用，
-    // 届时底层接口若不能经本 barrel 命名，下游的声明发射同样退回 `packages/rxdb/src/` 的相对路径。
+    // 届时底层接口若不能经本 barrel 命名，下游的声明发射同样退回 `packages/rx/src/` 的相对路径。
     // 装的是实体元数据，与提交能力毫无关系，叫 `Commit*` / `WorkingTree*` 只会是个谎。
     'EntityMetadataType',
     // metadata-only 分支首次物化的来源契约（2026-09-26 评审 P1）。同步插件实现、
@@ -454,10 +454,10 @@ const NAMING = {
     'createSha256',
     'isRxDBBackupError',
     'parseRxDBBackupManifest',
-    'RXDB_BACKUP_CHUNK_SIZE',
-    'RXDB_BACKUP_FORMAT',
-    'RXDB_BACKUP_FORMAT_VERSION',
-    'RXDB_BACKUP_SCOPE',
+    'RX_BACKUP_CHUNK_SIZE',
+    'RX_BACKUP_FORMAT',
+    'RX_BACKUP_FORMAT_VERSION',
+    'RX_BACKUP_SCOPE',
     'RxDBBackupArchiveItem',
     'RxDBBackupArchiveReader',
     'RxDBBackupArchiveWriter',
@@ -554,7 +554,7 @@ const NAMING = {
     // 算作差异或覆盖——历史插件依赖不到工作树插件，两处各存一份迟早分叉。它说的是实体行上哪些列不表达
     // 用户意图，叫 `Commit*` / `WorkingTree*` 等于宣称分支对比是提交能力的一部分。
     'ENTITY_BOOKKEEPING_FIELDS',
-    // US-313 从 `@aiao/rxdb/testing` 提到主入口：同一页面开第二个实例（只读检出位的快照库、失败现场的导入库）
+    // US-313 从 `@aiao/rx/testing` 提到主入口：同一页面开第二个实例（只读检出位的快照库、失败现场的导入库）
     // 都要它绕开「一个实体类只能注册到一个实例」。它是实体登记的通用工具，与提交能力无关。
     // `CloneEntityClassesOptions` 是它的入参形状，理由与 `EntityMutationsOptions` 同族：包外要给这个对象起名，
     // 不导出就只能写 `Parameters<typeof cloneEntityClasses>[1]` 或照抄一份结构。
@@ -568,7 +568,7 @@ const NAMING = {
     // 只登记应用必须用到的四个：声明身份的类型、未登录的身份值、按身份算库名、身份对不上时抛的错。
     // 键的算法、水位行名与两处核对是核心与同步插件之间的内部约定，不进公开面。
     'RxDBIdentity',
-    'RXDB_ANONYMOUS_SUBJECT',
+    'RX_ANONYMOUS_SUBJECT',
     'getRxDBIdentityDatabaseName',
     'RxDBIdentityMismatchError',
     // US-226 待推数的计数口径：同一事务的变更算一条记录，不在事务里的各算一条。数的是核心的变更日志
@@ -628,13 +628,8 @@ const NAMING = {
    * 名单是封闭的：这里不接受新增。
    */
   grandfathered: {
-    rxdb: ['SwitchBranchOptions'],
-    'rxdb-plugin-workspace': [
-      'WorkspaceCacheEntry',
-      'WorkspaceCacheId',
-      'WorkspaceCorruptedEntry',
-      'WorkspaceFlushError'
-    ]
+    rx: ['SwitchBranchOptions'],
+    'rx-plugin-workspace': ['WorkspaceCacheEntry', 'WorkspaceCacheId', 'WorkspaceCorruptedEntry', 'WorkspaceFlushError']
   }
 };
 

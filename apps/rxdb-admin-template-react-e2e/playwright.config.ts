@@ -11,7 +11,7 @@ const port = 8212;
 const baseURL = process.env['BASE_URL'] || `http://${host}:${port}`;
 
 /**
- * 对 production build（vite preview）跑，与 dev-rxdb-react-e2e 同款理由：
+ * 对 production build（vite preview）跑，与 dev-rx-react-e2e 同款理由：
  * dev server 的懒加载 chunk 间歇性失败；preview 每次起新进程 serve 本次产物
  * （`--strictPort` + `reuseExistingServer: false`，端口被孤儿进程占住时显式失败）。
  */

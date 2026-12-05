@@ -1,11 +1,11 @@
 # SQLite 适配器
 
-`@aiao/rxdb-adapter-wa-sqlite` 提供了在浏览器中运行 SQLite 数据库的能力，基于 [wa-sqlite](https://github.com/rhashimoto/wa-sqlite) 实现，支持多种虚拟文件系统 (VFS) 和运行模式。
+`@aiao/rx-adapter-wa-sqlite` 提供了在浏览器中运行 SQLite 数据库的能力，基于 [wa-sqlite](https://github.com/rhashimoto/wa-sqlite) 实现，支持多种虚拟文件系统 (VFS) 和运行模式。
 
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-wa-sqlite rxjs
+npm install @aiao/rx @aiao/rx-adapter-wa-sqlite rxjs
 ```
 
 ## 核心概念
@@ -25,8 +25,8 @@ SQLite 适配器支持多种 VFS，接入时同时考虑支持等级与宿主能
 ## 基础使用
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 const rxdb = new RxDB({
   dbName: 'myapp',
@@ -56,7 +56,7 @@ Worker / SharedWorker 文件需要**自己编写**：用 comlink 的 `expose` �
 ```typescript
 /// <reference lib="webworker" />
 
-import { WaSqliteClient } from '@aiao/rxdb-adapter-wa-sqlite';
+import { WaSqliteClient } from '@aiao/rx-adapter-wa-sqlite';
 import { expose } from 'comlink';
 
 const client = new WaSqliteClient();
@@ -67,7 +67,7 @@ expose(client);
 #### sqlite-shared.worker.ts
 
 ```typescript
-import { WaSqliteClient } from '@aiao/rxdb-adapter-wa-sqlite';
+import { WaSqliteClient } from '@aiao/rx-adapter-wa-sqlite';
 import { expose } from 'comlink';
 
 declare let self: SharedWorkerGlobalScope;
@@ -196,7 +196,7 @@ export default defineConfig({
   },
 
   optimizeDeps: {
-    exclude: ['@aiao/rxdb-adapter-wa-sqlite']
+    exclude: ['@aiao/rx-adapter-wa-sqlite']
   }
 });
 ```
@@ -231,7 +231,7 @@ const adapter = new RxDBAdapterWaSqlite(db, {
 使用事务批量执行操作（正确入口是适配器的 `transaction()`，见[事务](/model-mutation/transaction.md)）：
 
 ```typescript
-import type { TransactionExecutor } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rx';
 
 const adapter = await rxdb.getAdapter('wa-sqlite');
 
@@ -366,8 +366,8 @@ if (available) {
 下例默认使用 IDB。仅在完成实验性 OPFS 评估后，显式调用 `initDatabase({ experimentalOPFS: true })`；启用时检查宿主能力，不支持则报错。
 
 ```typescript
-import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterWaSqlite, WaSqliteOptions } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDB, Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';
+import { RxDBAdapterWaSqlite, WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
 import { checkOPFSAvailable } from '@aiao/utils';
 
 // 定义实体

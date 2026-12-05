@@ -151,7 +151,7 @@ BroadcastChannel 按纪元建立和关闭。断开连接后的草稿增删不会
 
 ### 搜索插件不再自己发起 `connect()`
 
-`@aiao/rxdb-plugin-search` 过去在 `install()` 里自己调 `db.connect(localAdapterName)` 把连接顶起来。现在它改为声明 `inject: ['adapter:local']`，由调度器在本地适配器就绪之后再装——插件不再替你连接。
+`@aiao/rx-plugin-search` 过去在 `install()` 里自己调 `db.connect(localAdapterName)` 把连接顶起来。现在它改为声明 `inject: ['adapter:local']`，由调度器在本地适配器就绪之后再装——插件不再替你连接。
 
 ```diff
  db.use(rxDBPluginSearch);

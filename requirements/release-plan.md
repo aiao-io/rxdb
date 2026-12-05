@@ -11,13 +11,13 @@
 - 当前清单检查通过只说明历史声明可读取，不说明下一次迁移发布已就绪。开发、测试、合入不受发布时点阻塞。
 - 发布前必须跑绿 `pnpm run release:preflight`；该入口会禁用 Nx 构建缓存重建全部发布包，并把全包校验结果绑定到待发布提交和产物，当前已接入两个手工入口，待受控 registry 验收。
 
-基线可用 `git show v0.0.28:packages/rxdb/src/system/migration.ts`、当前 `RXDB_SYSTEM_SCHEMA_VERSION` 与 `RXDB_CHANGE_CODEC_VERSION` 复核；版本产物清单以对应 tag 与 registry 为准。
+基线可用 `git show v0.0.28:packages/rx/src/system/migration.ts`、当前 `RX_SYSTEM_SCHEMA_VERSION` 与 `RX_CHANGE_CODEC_VERSION` 复核；版本产物清单以对应 tag 与 registry 为准。
 
 ## 开项：版本漂移
 
 | 开项                          | 当前事实与后续动作                                                                                         |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `@aiao/rxdb-model@0.0.26`     | 该产物引用了其钉死依赖的 core 0.0.26 不具备的导出。owner 后续决定是否 deprecate；后续版本不修复旧版本本身  |
+| `@aiao/rx-model@0.0.26`       | 该产物引用了其钉死依赖的 core 0.0.26 不具备的导出。owner 后续决定是否 deprecate；后续版本不修复旧版本本身  |
 | GitHub Release `v0.0.26` 正文 | CHANGELOG 已补录 US-018 首发的 default factory 破坏性语义，Release 正文仍需同步                            |
 | Angular peer 范围             | 7 个 Angular 包的 `@angular/*` peer 为精确版本；下次统一发版前决定兼容范围，不能把工作区版本相同当消费兼容 |
 
@@ -31,7 +31,7 @@
 
 ### ② 三个框架绑定包的破坏性变更
 
-`useWorkingTree` / `WorkingTreeResource` 从 `@aiao/rxdb-plugin-working-tree-{angular,react,vue}` 导入。它们在旧框架根包中从未正式发布，仍需为跟随 main 的消费者提供 import 迁移说明。
+`useWorkingTree` / `WorkingTreeResource` 从 `@aiao/rx-plugin-working-tree-{angular,react,vue}` 导入。它们在旧框架根包中从未正式发布，仍需为跟随 main 的消费者提供 import 迁移说明。
 
 ### ③ 已知影响：系统 schema 号抬升之后，旧客户端打不开升级过的库
 
@@ -66,7 +66,7 @@ CHANGELOG 从 `v0.0.28` 起量。自动生成结果须人工复核：规范提�
 2. 推 tag、完成 npm 发布并核对产物后，再把 `release` 切到新 tag、重新生成，单独评审该登记变更。生成检查不自动判断是否选了最新发布。
 3. 删除仍在登记发布中的包时，先标 `retired: true` 保留投递边界；新登记已不含该包时，再删事实源条目。
 
-生成物包括 `requirements/generated/package-knowledge.*` 与 `packages/rxdb/skills/aiao-rxdb/SKILL.md`；站点只读取提交的生成物。
+生成物包括 `requirements/generated/package-knowledge.*` 与 `packages/rx/skills/aiao-rx/SKILL.md`；站点只读取提交的生成物。
 
 ## 桥接锚点定案
 
@@ -81,7 +81,7 @@ CHANGELOG 从 `v0.0.28` 起量。自动生成结果须人工复核：规范提�
 ## 执行顺序
 
 1. owner 确定版本号、旧 bundle 策略与最低版本，确认隔离措施实际可用。
-2. 更新包版本、`RXDB_VERSION`、lockfile、迁移清单和 CHANGELOG；重新生成包组合知识并提交最终待发布内容。
+2. 更新包版本、`RX_VERSION`、lockfile、迁移清单和 CHANGELOG；重新生成包组合知识并提交最终待发布内容。
 3. 在最终待发布提交上跑绿 `pnpm test-all`，完成受支持入口的消费者检查。之后源码、清单或产物变化都使旧证据失效，需要相应复验。
 4. 对最终待发布提交运行下方门禁。核对 tag、包版本、系统常量、发布清单和 tarball 的一致性，确认工作区干净。
 5. 按 owner 选择的分支/tag 操作发布经核对的产物；从发布 tag 的干净检出完成发布，不从其他分支借构建产物。

@@ -1,13 +1,13 @@
 # SQLite WASM adapter
 
-`@aiao/rxdb-adapter-sqlite-wasm` provides cross-platform SQLite support based on [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm), with built-in FTS5 / UPDATE DELETE LIMIT extensions and type-safe VFS presets.
+`@aiao/rx-adapter-sqlite-wasm` provides cross-platform SQLite support based on [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm), with built-in FTS5 / UPDATE DELETE LIMIT extensions and type-safe VFS presets.
 
-It shares the `@aiao/rxdb-adapter-sqlite-core` core with `@aiao/rxdb-adapter-wa-sqlite`; the difference is that the underlying WASM comes from the subframe package, with richer VFS presets — it is **one of the FTS5-backend adapters** for `@aiao/rxdb-plugin-search` (sqlite / sqliteai are also compatible; PGlite uses the pg-tsvector backend).
+It shares the `@aiao/rx-adapter-sqlite-core` core with `@aiao/rx-adapter-wa-sqlite`; the difference is that the underlying WASM comes from the subframe package, with richer VFS presets — it is **one of the FTS5-backend adapters** for `@aiao/rx-plugin-search` (sqlite / sqliteai are also compatible; PGlite uses the pg-tsvector backend).
 
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-sqlite-wasm @subframe7536/sqlite-wasm@1.4.0
+npm install @aiao/rx @aiao/rx-adapter-sqlite-wasm @subframe7536/sqlite-wasm@1.4.0
 ```
 
 The Vite example below imports the underlying WASM asset directly, so the install command explicitly declares `@subframe7536/sqlite-wasm@1.4.0`, matching the adapter's current pin. After an adapter upgrade, sync it with the version fixed in the adapter's `dependencies`; alternatively use the copy-to-`public` approach described later.
@@ -25,8 +25,8 @@ The Vite example below imports the underlying WASM asset directly, so the instal
 ## Basic usage
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
 import wasmUrl from '@subframe7536/sqlite-wasm/wasm-async?url';
 
 const rxdb = new RxDB({
@@ -51,7 +51,7 @@ await rxdb.connect('sqlite-wasm');
 
 `wasmUrl` must point at the `@subframe7536/sqlite-wasm` artifact actually installed by this adapter. The main-thread IDB example and the board shell use `dist/wa-sqlite-async.wasm`; the OPFS preset uses `dist/wa-sqlite.wasm`. Vite resolves in-package assets with the `?url` import above; alternatively copy the corresponding files into the app's public directory and pass a deployed path such as `/sqlite-wasm/wa-sqlite-async.wasm`.
 
-The repository copies assets from `packages/rxdb-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist/` to guarantee the adapter's actual dependency. Do not substitute the official SQLite WASM or a same-named file from another wa-sqlite.
+The repository copies assets from `packages/rx-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist/` to guarantee the adapter's actual dependency. Do not substitute the official SQLite WASM or a same-named file from another wa-sqlite.
 
 ## OPFS mode
 
@@ -59,7 +59,7 @@ The repository copies assets from `packages/rxdb-adapter-sqlite-wasm/node_module
 
 ```typescript
 // sqlite.worker.ts
-import { SqliteClient } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { SqliteClient } from '@aiao/rx-adapter-sqlite-wasm';
 import { expose } from 'comlink';
 
 expose(new SqliteClient());
@@ -86,7 +86,7 @@ Put one client in the SharedWorker and `expose` the same one for every connectin
 
 ```typescript
 // sqlite-shared.worker.ts
-import { SqliteClient } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { SqliteClient } from '@aiao/rx-adapter-sqlite-wasm';
 import { expose } from 'comlink';
 
 declare let self: SharedWorkerGlobalScope;
@@ -120,12 +120,12 @@ rxdb.adapter(
 
 ## Using the full-text search plugin
 
-`@aiao/rxdb-plugin-search` supports two backends, FTS5 and pg-tsvector: the SQLite family allowlists sqlite-wasm / sqlite / sqliteai, PGlite uses pg-tsvector; wa-sqlite and the mini-program adapter are not yet allowlisted. This adapter (FTS5 backend) is used like this:
+`@aiao/rx-plugin-search` supports two backends, FTS5 and pg-tsvector: the SQLite family allowlists sqlite-wasm / sqlite / sqliteai, PGlite uses pg-tsvector; wa-sqlite and the mini-program adapter are not yet allowlisted. This adapter (FTS5 backend) is used like this:
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
-import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
+import { RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
 
 const rxdb = new RxDB({
   dbName: 'demo',
@@ -159,14 +159,14 @@ export default defineConfig({
     }
   },
   optimizeDeps: {
-    exclude: ['@aiao/rxdb-adapter-sqlite-wasm']
+    exclude: ['@aiao/rx-adapter-sqlite-wasm']
   }
 });
 ```
 
 ## Compared with wa-sqlite
 
-| dimension               | `rxdb-adapter-sqlite-wasm`                  | `rxdb-adapter-wa-sqlite`     |
+| dimension               | `rx-adapter-sqlite-wasm`                    | `rx-adapter-wa-sqlite`       |
 | ----------------------- | ------------------------------------------- | ---------------------------- |
 | underlying WASM         | @subframe7536/sqlite-wasm                   | wa-sqlite                    |
 | FTS5 support            | ✅ built in                                 | ❌ unsupported               |
@@ -177,5 +177,5 @@ export default defineConfig({
 ## Reference
 
 - [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm)
-- [Full-text search plugin](../plugins/rxdb-plugin-search/README.md)
+- [Full-text search plugin](../plugins/rx-plugin-search/README.md)
 - [SQLite adapter (wa-sqlite)](./sqlite.md)

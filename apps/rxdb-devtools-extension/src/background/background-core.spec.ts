@@ -1,5 +1,5 @@
-import { createDevToolsV2Message } from '@aiao/rxdb-devtools';
-import { RXDB_DEVTOOLS_MESSAGE } from '@modules/rxdb-devtools-panel/wire';
+import { createDevToolsV2Message } from '@aiao/rx-devtools';
+import { RX_DEVTOOLS_MESSAGE } from '@modules/rxdb-devtools-panel/wire';
 import { describe, expect, it, vi } from 'vitest';
 import { createBackgroundController, type BackgroundPort } from './background-core';
 
@@ -17,7 +17,7 @@ function devtoolsMessage(type = 'EVENT', direction: 'page-to-devtools' | 'devtoo
     type === 'EVENT' ? { id: 'e1', eventType: 'insert', timestamp: 1, sequence: 1, data: {} }
     : type === 'DB_INFO' ? {}
     : null;
-  return { source: RXDB_DEVTOOLS_MESSAGE, direction, type, payload, timestamp: 1, sequence: 1 };
+  return { source: RX_DEVTOOLS_MESSAGE, direction, type, payload, timestamp: 1, sequence: 1 };
 }
 
 /**
@@ -27,7 +27,7 @@ function devtoolsMessage(type = 'EVENT', direction: 'page-to-devtools' | 'devtoo
  */
 function initMessage(tabId: number) {
   return {
-    source: RXDB_DEVTOOLS_MESSAGE,
+    source: RX_DEVTOOLS_MESSAGE,
     direction: 'devtools-to-page' as const,
     type: 'INIT',
     payload: null,

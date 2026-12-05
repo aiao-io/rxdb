@@ -4,12 +4,12 @@
 function isOPFSSupported(): boolean;
 ```
 
-Defined in: [packages/utils/src/@browser/opfs-detection.ts:5](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/utils/src/@browser/opfs-detection.ts#L5)
+Defined in: [utils/src/@browser/opfs-detection.ts:5](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/@browser/opfs-detection.ts#L5)
 
-Detects whether the current environment exposes the OPFS API
+检测当前环境是否暴露 OPFS API
 
 ## Returns
 
 `boolean`
 
-Whether OPFS is supported
+是否支持 OPFS

@@ -1,0 +1,9 @@
+# switchDisabledForReadonly
+
+```ts
+const switchDisabledForReadonly: SwitchDisableCallback;
+```
+
+Defined in: [rx-model/dist/entity-table/columns/column-utils.d.ts:178](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-table/columns/column-utils.d.ts#L178)
+
+禁用 switch：只读行不可操作

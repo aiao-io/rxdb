@@ -26,13 +26,13 @@ epic-001~006 按**产品能力**分组（核心引擎、同步、UI、未来能�
 [epic-007](epic-007-public-api-gates.md) 按**发布约束**分组，
 [epic-008](epic-008-lifecycle-scope.md) 是**横切实现约束**。BOM 领域模型三者都不是：
 
-- 它不是引擎能力——`@aiao/rxdb` 不会因为它多出一个查询原语，挂进 epic-001 会让「核心 MVP」的愿景失真；
+- 它不是引擎能力——`@aiao/rx` 不会因为它多出一个查询原语，挂进 epic-001 会让「核心 MVP」的愿景失真；
 - 它是**应用领域模型**：一层建立在现有实体/仓储/活查询之上的行业语义。
 
 **但分界线不落在「只差多重边」这一句上。** 本 Epic 的 AC 有四类要求落在引擎声明面之外：
 属性级与实体级 CHECK、条件唯一与区间排他索引、生成列与索引方法、以及写入期的跨行判定。
-[`EntityMetadataOptions`](../../packages/rxdb/src/entity/entity-options.interface.ts) 里没有 CHECK 的落点，
-[`EntityIndexMetadataOptions`](../../packages/rxdb/src/entity/property-types.interface.ts) 的自有字段只有
+[`EntityMetadataOptions`](../../packages/rx/src/entity/entity-options.interface.ts) 里没有 CHECK 的落点，
+[`EntityIndexMetadataOptions`](../../packages/rx/src/entity/property-types.interface.ts) 的自有字段只有
 `properties` 与 `normalized`（`unique` 来自它继承的 `IEntityObject`）——没有 `where`、没有表达式列、没有索引方法。
 
 前三类与 BOM 无关，已单列为 [US-030 实体元数据层的声明式存储约束](../stories/core/US-030-declarative-storage-constraints.md)
@@ -82,7 +82,7 @@ epic-001~006 按**产品能力**分组（核心引擎、同步、UI、未来能�
 
 **解锁记录（2026-10-12，owner 决定）**：本 Epic 的 19 条故事原标价值待证、不进任何排期批次；
 owner 于 2026-10-12 决定解锁，**驱动者 = 需要一个完整功能的 BOM 演示应用**——
-`apps/dev-rxdb-bom` 独立 app 展示全域能力（[US-525](../stories/domain/US-525-bom-end-to-end-demo.md) 阶段 A～F）。
+`apps/dev-rx-bom` 独立 app 展示全域能力（[US-525](../stories/domain/US-525-bom-end-to-end-demo.md) 阶段 A～F）。
 
 原判据是 [CONVENTIONS 的病灶数 ≥ 抽象数](../CONVENTIONS.md#价值待证)：这 19 条新增约 15 个抽象
 （`item_revision` / `bom_substitute_group` / `ecn` / `bom_map` / `flow_direction` / `config_condition` /
@@ -102,7 +102,7 @@ owner 于 2026-10-12 决定解锁，**驱动者 = 需要一个完整功能的 BO
 开工顺序见[首轮可开工切片](#首轮可开工切片)：第 0 步（决策复核 + 演示范围确认）先行，第 0 步不成立后面都不开工。
 
 本 Epic 没有一条带脱离 BOM 场景的独立病灶。[US-509](../stories/domain/US-509-bom-dag-cycle-detection.md)
-的「写入期拒绝成环」不是在补 `@aiao/rxdb-plugin-graph` 的缺口：图插件允许成环与自环是**既定语义**，
+的「写入期拒绝成环」不是在补 `@aiao/rx-plugin-graph` 的缺口：图插件允许成环与自环是**既定语义**，
 `directed-weighted.spec.ts`「查找循环交易」与 `graph-semantics.spec.ts`「自环边」等用例把它钉住，
 读侧由路径查询的 `cycle` 判定与 `GRAPH_MAX_PATH_EXPANSIONS` 保证终止。无环是 BOM 的领域约束。
 
@@ -138,7 +138,7 @@ owner 已批准演示交付范围，按下表顺序推进，并先完成第 0 �
   [microsoft/sql-server-samples@beaab06e](https://github.com/microsoft/sql-server-samples/tree/beaab06ef72831089ca80e5355d65e661fd19b26/samples/databases/adventure-works/oltp-install-script)
   的 `BillOfMaterials.csv` / `Product.csv` / `UnitMeasure.csv`（制表符分隔、无表头；SHA-256 前 12 位依次为
   `a27765426bd4` / `df0379a7cba8` / `6e4d07534b69`）。数据不进仓库；落成测试夹具时随实现 PR 定位置，并保留 MIT 声明。
-- **驱动者（已定，owner 2026-10-12 决定）**：完整功能的 BOM 演示应用——`apps/dev-rxdb-bom` 独立 app 展示全域能力
+- **驱动者（已定，owner 2026-10-12 决定）**：完整功能的 BOM 演示应用——`apps/dev-rx-bom` 独立 app 展示全域能力
   （US-525 阶段 A～F）。示例库仍只是形态样本，不代替驱动者；第 0 步复核的是演示范围与决策 1～8 对样本的成立性。
 
 | 形态       | 实测                                                                                                                                                                                                       | 对模型与默认决策的复核                                                                                                         |
@@ -189,7 +189,7 @@ Stem           ×1 EA   [2021-08-08, ∞)            → Metal Bar 1 ×1
 | 未声明的前置                                            | 各故事 References 已逐条标「前置」，并按阶段 / AC 写明依赖                                                                                                                                                                                                                                                                                                       |
 | US-525 的评估日 AC 没有归属                             | 已成为 [US-508](../stories/domain/US-508-bom-view-resolution.md) AC#7 / #8（`as_of_date` 必填、不读系统时钟）                                                                                                                                                                                                                                                    |
 | ECN 要写已发布头，US-507 AC#10 又禁写                   | [US-515 已发布头的写入协议](../stories/domain/US-515-bom-change-management.md#已发布头的写入协议)：只放行挂在 `draft` ECN 上的写入与状态转移级联；US-508 按 ECN 状态定可见性；首轮无 ECN，全部拒绝                                                                                                                                                               |
-| 动态错误消息的 SQLite 宿主版本门槛                      | [US-030](../stories/core/US-030-declarative-storage-constraints.md) AC#7 按连接的实际版本校验；Tauri 的 [Rust 依赖清单](../../packages/rxdb-adapter-tauri/rust/Cargo.toml) 使用 rusqlite 0.33 + bundled，不再以升级依赖作为未完成前置                                                                                                                            |
+| 动态错误消息的 SQLite 宿主版本门槛                      | [US-030](../stories/core/US-030-declarative-storage-constraints.md) AC#7 按连接的实际版本校验；Tauri 的 [Rust 依赖清单](../../packages/rx-adapter-tauri/rust/Cargo.toml) 使用 rusqlite 0.33 + bundled，不再以升级依赖作为未完成前置                                                                                                                              |
 | US-509 自反边依赖 US-030 的 CHECK                       | 自反边改由同一可达性触发器拒绝（US-509 AC#2，路径长度 0），不再依赖 US-030，进首轮验收                                                                                                                                                                                                                                                                           |
 | US-511 阶梯行按「同头同子件」成组，与 US-507 多重图冲突 | 阶梯以 `(bom_header_id, tier_group_no)` 成组（[US-511](../stories/domain/US-511-bom-quantity-semantics.md) AC#6 / #19）                                                                                                                                                                                                                                          |
 | US-525 固定日期种子撞禁止追溯生效                       | [US-508](../stories/domain/US-508-bom-view-resolution.md) 历史装载通道（AC#13 / #14，可审计而非不可绕过）；种子按阶段分层追加                                                                                                                                                                                                                                    |

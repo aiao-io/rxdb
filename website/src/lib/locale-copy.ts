@@ -124,7 +124,7 @@ const englishCopy: Readonly<Record<string, string>> = {
   '框架差异集中在 UI 绑定 API，核心数据语义保持一致。':
     'Framework differences stay in the UI binding APIs while core data semantics remain the same.',
   源码可直接对照: 'Compare the source directly',
-  '每个演示都对应 apps/dev-rxdb-* 下的完整源码。': 'Each demo maps to a complete application under apps/dev-rxdb-*.',
+  '每个演示都对应 apps/dev-rx-* 下的完整源码。': 'Each demo maps to a complete application under apps/dev-rx-*.',
   覆盖完整业务场景: 'Cover complete business scenarios',
   '包含关系详情页、任务看板、语言切换与文件管理，可用于评估实际接入。':
     'The demos include relation details, task boards, language switching, and file management for integration evaluation.',
@@ -281,8 +281,8 @@ const englishCopy: Readonly<Record<string, string>> = {
   '4. 复用同一套查询语义': '4. Reuse one set of query semantics',
   '三个框架共享模型与查询语义，差异集中在各自的 UI 绑定 API。':
     'All three frameworks share model and query semantics; the differences stay in their UI binding APIs.',
-  '# rxdb.config.ts 声明实体文件（entities）与输出目录（outDir），见「客户端生成」文档':
-    '# rxdb.config.ts declares the entity files (entities) and the output directory (outDir)',
+  '# rx.config.ts 声明实体文件（entities）与输出目录（outDir），见「客户端生成」文档':
+    '# rx.config.ts declares the entity files (entities) and the output directory (outDir)',
   '# 输出内容包括：': '# Generated output includes:',
   '# - 实体类型与静态类型映射': '# - Entity types and static type mappings',
   '# - Repository 查询方法签名': '# - Repository query method signatures',

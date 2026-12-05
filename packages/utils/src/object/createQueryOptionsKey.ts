@@ -5,7 +5,7 @@ import { createStableKey } from './createStableKey.js';
  *
  * @remarks
  * `findByCursor` 强制 `orderBy` 非空且以 `id` 结尾
- * （`packages/rxdb/src/repository/Repository.ts` 的两处 `RxDBError`），
+ * （`packages/rx/src/repository/Repository.ts` 的两处 `RxDBError`），
  * 因此正常调用一定能从 `orderBy` 取到字段名。`orderBy` 缺省 / 为空 / 不是数组时，
  * 查询本身会被核心拒绝——算 key 这一步只需给出**确定**结果，不代核心做校验，
  * 更不能在组件 setup / render 阶段提前抛错把错误指向错误的地方。

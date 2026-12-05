@@ -84,35 +84,35 @@ AC#5 保留原编号与未验收状态，供解锁时细化，不能计作已交
 
 ## 技术笔记
 
-**当前声明面覆盖 A～C。** [`EntityMetadataOptions`](../../../packages/rxdb/src/entity/entity-options.interface.ts)
-提供 `checks` / `exclusions`；[`EntityIndexMetadataOptions`](../../../packages/rxdb/src/entity/property-types.interface.ts)
+**当前声明面覆盖 A～C。** [`EntityMetadataOptions`](../../../packages/rx/src/entity/entity-options.interface.ts)
+提供 `checks` / `exclusions`；[`EntityIndexMetadataOptions`](../../../packages/rx/src/entity/property-types.interface.ts)
 提供条件唯一的 `where`，并保留 `properties` / `normalized` 等既有声明。
 生成列、索引 `expression` / `method` 不在当前声明面；它们属于未立项的候选阶段 D。
 
 **阶段 C 的双后端等价是最贵的一段。** PGlite 有范围类型 + GiST `EXCLUDE`；SQLite 没有，
 必须用触发器补。触发器生成在本仓有现成先例——FTS 按方言各有一份生成器：PGlite 的
-[`fts/build-fts-triggers.ts`](../../../packages/rxdb-adapter-pglite/src/fts/build-fts-triggers.ts) 与 SQLite 共享层的
-[`fts5/build-fts-triggers.ts`](../../../packages/rxdb-adapter-sqlite-core/src/fts5/build-fts-triggers.ts)。可复用的是**机制**，不是那份 SQL。
+[`fts/build-fts-triggers.ts`](../../../packages/rx-adapter-pglite/src/fts/build-fts-triggers.ts) 与 SQLite 共享层的
+[`fts5/build-fts-triggers.ts`](../../../packages/rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts)。可复用的是**机制**，不是那份 SQL。
 声明与语义见下文「区间排他的声明与语义」。
 
 **SQLite 版本门槛是阶段 C 与插件触发器的共同前置。** SQLite 的 `RAISE(ABORT, msg)` 在 3.47.0（2024-10-21）之前只接受字符串字面量，
 触发器拼不出「冲突区间」「环路径」「位号数与 `qty`」这类动态消息——AC#4、[US-509](../domain/US-509-bom-dag-cycle-detection.md) AC#1、
 [US-507](../domain/US-507-bom-graph-skeleton.md) AC#5 都依赖它。
-门槛由 [`SQLITE_MIN_HOST_VERSION` / `assertSqliteHostVersion()`](../../../packages/rxdb-adapter-sqlite-core/src/system/sqlite-version.ts)
+门槛由 [`SQLITE_MIN_HOST_VERSION` / `assertSqliteHostVersion()`](../../../packages/rx-adapter-sqlite-core/src/system/sqlite-version.ts)
 定义，`RxDBAdapterSqliteBase` 每次连接读取一次 `SELECT sqlite_version()`，按实际宿主版本判定，不从包版本猜测。
-Tauri 的 [`rust/Cargo.toml`](../../../packages/rxdb-adapter-tauri/rust/Cargo.toml) 使用 **rusqlite 0.33**，
-[`Cargo.lock`](../../../packages/rxdb-adapter-tauri/rust/Cargo.lock) 锁定 rusqlite 0.33.0 / libsqlite3-sys 0.31.0；
+Tauri 的 [`rust/Cargo.toml`](../../../packages/rx-adapter-tauri/rust/Cargo.toml) 使用 **rusqlite 0.33**，
+[`Cargo.lock`](../../../packages/rx-adapter-tauri/rust/Cargo.lock) 锁定 rusqlite 0.33.0 / libsqlite3-sys 0.31.0；
 它不再是待升级的前置。其他宿主同样以运行时检查为准，低于门槛时按 AC#7 显式失败。
 
-**违约错误的判别。** 按 [`RxDBError.ts`](../../../packages/rxdb/src/RxDBError.ts) 的约定「新错误按类名主判别」，
+**违约错误的判别。** 按 [`RxDBError.ts`](../../../packages/rx/src/RxDBError.ts) 的约定「新错误按类名主判别」，
 各 AC 说的「同一错误码」指适配器归一后的**同一个错误类**，不另立码表：
 
-| 违约                                  | 错误类（核心，`RxDBError` 子类）                                                                                    | PG 识别                           | SQLite 识别                                                        |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------ |
-| CHECK（阶段 A）                       | `RxDBCheckViolationError`                                                                                           | SQLSTATE `23514`                  | 原生 `CHECK constraint failed: <约束名>`                           |
-| 条件唯一（阶段 B）                    | 不新增类，与现有唯一冲突同一口径（[`isUniqueConstraintViolation`](../../../packages/rxdb/src/system/migration.ts)） | SQLSTATE `23505`                  | 原生 `UNIQUE constraint failed`                                    |
-| 区间排他（阶段 C）                    | `RxDBExclusionViolationError`                                                                                       | SQLSTATE `23P01`                  | 触发器 `RAISE(ABORT, 'rxdb:exclusion_violation:<约束名>:' \|\| …)` |
-| 已有表约束漂移（`init()`，阶段 A 起） | `RxDBConstraintDriftError`                                                                                          | 查 `pg_constraint` / `pg_indexes` | 查 `sqlite_master`                                                 |
+| 违约                                  | 错误类（核心，`RxDBError` 子类）                                                                                  | PG 识别                           | SQLite 识别                                                        |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------ |
+| CHECK（阶段 A）                       | `RxDBCheckViolationError`                                                                                         | SQLSTATE `23514`                  | 原生 `CHECK constraint failed: <约束名>`                           |
+| 条件唯一（阶段 B）                    | 不新增类，与现有唯一冲突同一口径（[`isUniqueConstraintViolation`](../../../packages/rx/src/system/migration.ts)） | SQLSTATE `23505`                  | 原生 `UNIQUE constraint failed`                                    |
+| 区间排他（阶段 C）                    | `RxDBExclusionViolationError`                                                                                     | SQLSTATE `23P01`                  | 触发器 `RAISE(ABORT, 'rxdb:exclusion_violation:<约束名>:' \|\| …)` |
+| 已有表约束漂移（`init()`，阶段 A 起） | `RxDBConstraintDriftError`                                                                                        | 查 `pg_constraint` / `pg_indexes` | 查 `sqlite_master`                                                 |
 
 约束名由元数据确定性生成，适配器凭它反查实体与列；冲突值取自适配器自己发出的那一行（原生 CHECK 消息不带值），
 已有冲突区间取自 PG 的 `DETAIL` 或触发器消息。直连 SQL 拿不到错误类，只拿到原生消息或 `rxdb:` 前缀消息。
@@ -123,7 +123,7 @@ AC#1 / #4 的「消息骨架一致」指归一后的类与字段一致，不要�
 已发布头协议外写入 → `BomWriteProtocolError`（[US-507](../domain/US-507-bom-graph-skeleton.md) AC#5 / #10、
 [US-515](../domain/US-515-bom-change-management.md)）。
 
-**CHECK 的声明语法。** 不自造表达式 DSL：复用查询 [`RuleGroup`](../../../packages/rxdb/src/repository/query.interface.ts) 的形状
+**CHECK 的声明语法。** 不自造表达式 DSL：复用查询 [`RuleGroup`](../../../packages/rx/src/repository/query.interface.ts) 的形状
 （`combinator` + `rules` 递归），按 CHECK 只看单行的性质收窄，另补一种查询里没有的比较：
 
 ```ts
@@ -154,7 +154,7 @@ AC#1 / #4 的「消息骨架一致」指归一后的类与字段一致，不要�
 - **属性级 `check`** 是语法糖：`EntityPropertyMetadataOptions` 上一条省略 `field` 的规则，编译成以属性名为 `name` 的实体级 CHECK。
 - **值只拼字面量。** 复用的是 `RuleGroup` 的形状与类型，不是查询构造器：PG 的 `buildRuleGroupPG` 走 `$n` 占位符，
   而 DDL 里的 CHECK 不能带占位符。CHECK 另走一条只拼字面量的编译路径，放在核心、两类适配器共用：
-  列名用 [`sql-literal.ts`](../../../packages/rxdb/src/system/sql-literal.ts) 的 `quoteSqlIdentifier`，值用同文件的字面量函数——
+  列名用 [`sql-literal.ts`](../../../packages/rx/src/system/sql-literal.ts) 的 `quoteSqlIdentifier`，值用同文件的字面量函数——
   `sqlBooleanLiteral` / `sqlTimestampLiteral` 已按两后端的存储形态统一，同一字面量两边都对，不按后端分叉；
   缺的字面量类型（如非整数）在那里按「转不动就拒绝」的口径补。
 - **字面量不得超出列类型值域**（AC#15）：PG 把 `PropertyType.integer` 建成 `integer`（int4），SQLite 的整数是 8 字节。
@@ -162,7 +162,7 @@ AC#1 / #4 的「消息骨架一致」指归一后的类与字段一致，不要�
   需要更大值域的列声明为 `bigint`。`uuid` 列同理：PG 建表时就按 uuid 解析字面量（非法文本让 DDL 失败，SQLite 照建），
   大写 / 无连字符的合法写法在 PG 按值比较、在 SQLite 按文本比较，所以只收小写规范形态（8-4-4-4-12），`where` 同一条路径。
 - **字符串比较按字节序**：PGlite 默认排序规则是 `C`，与 SQLite 的 `BINARY` 一致；远端 PG 的 locale 排序不在本故事内（Out of Scope 已排除远端）。
-- **继承**：`checks` / `exclusions` 按 `name` 进 [`transitionMetadata()`](../../../packages/rxdb/src/entity/metadata-transition.ts)，
+- **继承**：`checks` / `exclusions` 按 `name` 进 [`transitionMetadata()`](../../../packages/rx/src/entity/metadata-transition.ts)，
   与 `indexes` / `foreignKeys` 同一套 Map 覆盖——子实体同名项覆盖父实体的，异名项全部生效（AC#17）；属性级 `check` 编译出的项以属性名为键，同样参与覆盖。
 - **NULL 按 SQL 三值逻辑**：比较遇 NULL 结果未知，CHECK 放行。两后端一致，但与查询的 WHERE（未知即不命中）相反，
   要拒 NULL 须显式写 `notNull`（AC#8）。US-511 AC#21 的阶梯三字段（三者同空，或 `tier_group_no` 与 `lotsize_from` 同非空）正是用 `null` / `notNull` 组合写出。
@@ -185,7 +185,7 @@ indexes: [
 索引名为 `uq_` + 表名 + 索引 `name` + 规范化定义哈希，定义含 namespace——SQLite 的索引名是库级的，跨 namespace 的同名表不撞名。
 
 `ON CONFLICT` 推断子句要命中带 `where` 的唯一索引，须带同一 `WHERE`，否则两后端都拒绝该语句。今天的实体保存路径全以主键为冲突目标，不受影响；
-插件里已有非主键目标（[`SqliteGraphRepository`](../../../packages/rxdb-plugin-graph/src/sqlite/SqliteGraphRepository.ts) 的 `("sourceId", "targetId")`），
+插件里已有非主键目标（[`SqliteGraphRepository`](../../../packages/rx-plugin-graph/src/sqlite/SqliteGraphRepository.ts) 的 `("sourceId", "targetId")`），
 在同一列集上加条件唯一时要一并核对。
 
 **区间排他的声明与语义（阶段 C）。** 形状是「相等列 + 区间维」，全部维**同时**相交才算冲突：
@@ -222,8 +222,8 @@ indexes: [
 - **违约错误** `RxDBExclusionViolationError` 携带实体、约束名与逐维的双方区间（`incoming` / `existing`，端点 `null` 即无界；时间维为 `Date`、整数维为 `number`、bigint 维为 `bigint`）。
   PG 的整数范围按 `[a,b)` 规范化输出，`[]` 维换回闭区间后再上报，两后端给出同一组值；PGlite worker 模式只回传消息文本、没有 `DETAIL`，此时 `ranges` 为空、约束名仍准确。
 - **按行即时检查，两后端一致**：PG 不用 `DEFERRABLE`，SQLite 触发器逐行触发；本故事不提供延迟检查。代价落在批量重放路径——
-  两类适配器的 `execute_switch_actions`（[PGlite](../../../packages/rxdb-adapter-pglite/src/version/execute_switch_actions.ts) /
-  [SQLite](../../../packages/rxdb-adapter-sqlite-core/src/version/execute_switch_actions.ts)）都按 deletes → inserts → updates 执行，
+  两类适配器的 `execute_switch_actions`（[PGlite](../../../packages/rx-adapter-pglite/src/version/execute_switch_actions.ts) /
+  [SQLite](../../../packages/rx-adapter-sqlite-core/src/version/execute_switch_actions.ts)）都按 deletes → inserts → updates 执行，
   「截止旧行 + 新开一行」的 redo 会先插新行、后截旧行，中间态重叠被拒。对**声明了区间排他的实体**，重放（undo / redo / 切分支 / 同步拉取）改为
   删除 → 更新 → 插入，更新内部收窄类（相等列不变、每一维只缩不扩）排最前，其余保持原相对顺序（核心 `exclusion-write-order.ts`）：删除与更新执行完时表是合法终态去掉本批新插行，
   逐行插回去的每一步仍是终态的子集。外键不受影响——两后端都在提交时检查外键（SQLite 事务内 `defer_foreign_keys`、PG 外键 `DEFERRABLE INITIALLY DEFERRED`）。
@@ -243,7 +243,7 @@ indexes: [
 哈希让「改表达式不改名」也成为可检出的漂移（AC#11）。`uq_` / `ex_` 的规范化定义含 namespace：它们在 SQLite 上是库级对象（索引、触发器），
 两个 namespace 下同名表、同名约束、同一定义不会撞成同一个名字。
 
-今天的已有表处理：[`RxDB.#ensureEntityTables`](../../../packages/rxdb/src/RxDB.ts) 只给**缺失**的表建表；
+今天的已有表处理：[`RxDB.#ensureEntityTables`](../../../packages/rx/src/RxDB.ts) 只给**缺失**的表建表；
 已有表上只有 PGlite 实现了可选的 `reconcileEntityIndexes`（以 `IF NOT EXISTS` 补建索引），SQLite family 没有实现。
 照这个现状直接加 `checks`，老库会静默没有约束——正是本故事要消灭的「不变量只活在声明里」。
 
@@ -264,7 +264,7 @@ PG 虽能 `ADD CONSTRAINT`，但老数据违约时，启动就成了一次无界
 本故事声明的约束类索引（带 `where` 的唯一索引）与区间排他同样只走漂移检查，`reconcileEntityIndexes` 补建时跳过它们。
 
 **与既有写入路径的交互。** 同步拉取把整批应用与水位推进放在一个事务里
-（[`pull-batch.ts`](../../../packages/rxdb-plugin-sync/src/pull-batch.ts) / [`pull-repository.ts`](../../../packages/rxdb-plugin-sync/src/pull-repository.ts)）。
+（[`pull-batch.ts`](../../../packages/rx-plugin-sync/src/pull-batch.ts) / [`pull-repository.ts`](../../../packages/rx-plugin-sync/src/pull-repository.ts)）。
 远端行违反本地约束时事务回滚、水位不动，下次拉取重取同一行、再失败，直到有人修远端数据或改本地约束。今天的唯一冲突已经是这个行为，
 本故事只是让能触发它的约束变多。不新增隔离或跳过（Out of Scope）；要求违约以归一后的错误类原样抛出、不被吞，
 消息点名实体与约束名，运维才看得见是哪一行卡住。
@@ -298,20 +298,20 @@ owner 确认的约束仍有效：同步拉取遇本地约束拒绝不做隔离�
 
 ## 实现文件
 
-- `packages/rxdb/src/entity/` — 元数据接口与校验：`check-constraint.ts`（CHECK 与 `where` 共用的单行规则组编译）、`conditional-unique-index.ts`、
+- `packages/rx/src/entity/` — 元数据接口与校验：`check-constraint.ts`（CHECK 与 `where` 共用的单行规则组编译）、`conditional-unique-index.ts`、
   `exclusion-constraint.ts`、`constraint-name.ts`（三类共用的确定性命名）；`metadata-transition.ts` 的继承合并、`metadata-validate.ts` 的
   `invalidCheck` / `invalidIndexWhere` / `invalidExclusion`
-- `packages/rxdb/src/system/` — `check-violation.ts` / `exclusion-violation.ts`（违约归一化）、`constraint-drift.ts`（漂移比对共享核心）、
+- `packages/rx/src/system/` — `check-violation.ts` / `exclusion-violation.ts`（违约归一化）、`constraint-drift.ts`（漂移比对共享核心）、
   `exclusion-write-order.ts`（AC#14 的执行顺序）
-- `packages/rxdb/src/RxDB.ts` — AC#6 的能力判定与 `init()` 漂移检查的调用点（与 `reconcileEntityIndexes` 同一时机）
-- `packages/rxdb-adapter-sqlite-core/` — SQLite family 的 DDL（`table/create_table_sql.ts`、`table/exclusion_trigger_sql.ts`）、漂移检查、
-  写入路径归一化；`version/execute_switch_actions.ts` 与 `rxdb_adapter_mutations.ts` 的执行顺序（AC#14）
-- `packages/rxdb-adapter-pglite/` — PG 侧 DDL、`btree_gist` 装载（`pglite-server-extensions.ts`）、漂移检查、写入路径归一化；执行顺序同上
-- `packages/rxdb-test/src/check-constraint/` — 两后端共用的契约套件（CHECK / 条件唯一 / 区间排他）
-- `requirements/api-baseline/rxdb.json` — 三个新错误类是 `packages/rxdb` 的新导出，跑 `pnpm audit:api-surface:update` 同步基线并补 TSDoc
+- `packages/rx/src/RxDB.ts` — AC#6 的能力判定与 `init()` 漂移检查的调用点（与 `reconcileEntityIndexes` 同一时机）
+- `packages/rx-adapter-sqlite-core/` — SQLite family 的 DDL（`table/create_table_sql.ts`、`table/exclusion_trigger_sql.ts`）、漂移检查、
+  写入路径归一化；`version/execute_switch_actions.ts` 与 `rx_adapter_mutations.ts` 的执行顺序（AC#14）
+- `packages/rx-adapter-pglite/` — PG 侧 DDL、`btree_gist` 装载（`pglite-server-extensions.ts`）、漂移检查、写入路径归一化；执行顺序同上
+- `packages/rx-test/src/check-constraint/` — 两后端共用的契约套件（CHECK / 条件唯一 / 区间排他）
+- `requirements/api-baseline/rx.json` — 三个新错误类是 `packages/rx` 的新导出，跑 `pnpm audit:api-surface:update` 同步基线并补 TSDoc
 
 ## References
 
 - [epic-004 未来功能](../../epics/epic-004-future-features.md)
 - [epic-009 BOM 领域模型](../../epics/epic-009-bom-domain-model.md) — 当前全部消费方
-- [`EntityIndexMetadataOptions`](../../../packages/rxdb/src/entity/property-types.interface.ts) — 现有索引声明面
+- [`EntityIndexMetadataOptions`](../../../packages/rx/src/entity/property-types.interface.ts) — 现有索引声明面

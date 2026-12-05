@@ -16,7 +16,7 @@
  *    `vm.syncRepository()` 是文档里最常见的形态（本仓库出问题的那份就是这么写的），
  *    调用行里根本不出现槽位名，只盯调用行的判据一条都抓不到。
  * 2. **用到槽位就得说清它从哪来。** 正文出现 `rxdb.versionManager` 的文档必须提到
- *    `@aiao/rxdb-plugin-history`，出现 `rxdb.syncManager` 的必须提到 `@aiao/rxdb-plugin-sync`。
+ *    `@aiao/rx-plugin-history`，出现 `rxdb.syncManager` 的必须提到 `@aiao/rx-plugin-sync`。
  *    core 不再自动创建这两个实例，不提插件的示例读者照抄就是 `undefined`。
  * 3. **QueryCache 要三个包齐全。** `connect()` 连查读引擎与出站队列两个槽，
  *    前者来自 querycache 插件、后者来自 sync 插件，而 sync `inject: ['plugin:history']`。
@@ -63,8 +63,8 @@ export const MOVED_SYNC_METHODS = [
 
 /** 槽位 → 提供它的包。读到槽位名却不提包名的文档，等于教人拿 `undefined`。 */
 export const SLOT_PACKAGES = {
-  versionManager: '@aiao/rxdb-plugin-history',
-  syncManager: '@aiao/rxdb-plugin-sync'
+  versionManager: '@aiao/rx-plugin-history',
+  syncManager: '@aiao/rx-plugin-sync'
 };
 
 /** 类体里 `  foo(` / `  async foo(` 这一层缩进的方法名。 */
@@ -247,8 +247,8 @@ const collectReadmes = async root => {
  */
 export const run = async ({ root }) => {
   const [versionManagerSource, syncManagerSource] = await Promise.all([
-    readFile(path.join(root, 'packages/rxdb-plugin-history/src/VersionManager.ts'), 'utf8'),
-    readFile(path.join(root, 'packages/rxdb-plugin-sync/src/SyncManager.ts'), 'utf8')
+    readFile(path.join(root, 'packages/rx-plugin-history/src/VersionManager.ts'), 'utf8'),
+    readFile(path.join(root, 'packages/rx-plugin-sync/src/SyncManager.ts'), 'utf8')
   ]);
   const facts = JSON.parse(await readFile(path.join(root, 'requirements/package-graph.json'), 'utf8'));
   const queryCache = queryCacheRequirements(facts, scanPackages(path.join(root, 'packages')));

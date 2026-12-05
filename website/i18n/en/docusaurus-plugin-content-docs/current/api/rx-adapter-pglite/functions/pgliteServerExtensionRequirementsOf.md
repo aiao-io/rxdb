@@ -1,0 +1,25 @@
+# pgliteServerExtensionRequirementsOf()
+
+```ts
+function pgliteServerExtensionRequirementsOf(entities): PGliteServerExtensionRequirements;
+```
+
+Defined in: [rx-adapter-pglite/src/pglite.utils.ts:38](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-adapter-pglite/src/pglite.utils.ts#L38)
+
+一组实体要求适配器装载的 PGlite 服务端扩展（见 `pglite-server-extensions.ts`）：
+有实体声明了区间排他（`exclusions`）即要 `btree_gist`。
+
+## Parameters
+
+| Parameter  | Type                                                          | Description                              |
+| ---------- | ------------------------------------------------------------- | ---------------------------------------- |
+| `entities` | readonly [`EntityType`](/api/rx/type-aliases/EntityType.md)[] | 参与建库的实体（`rxdb.config.entities`） |
+
+## Returns
+
+[`PGliteServerExtensionRequirements`](/api/rx-adapter-pglite/interfaces/PGliteServerExtensionRequirements.md)
+
+## Remarks
+
+浏览器 / Node 下适配器据此自动装载；桌面端（Electron）的 PGlite 由宿主在主进程创建，
+宿主用同一个判定决定要不要在 `createRuntime` 里装 `@electric-sql/pglite/contrib/btree_gist`。

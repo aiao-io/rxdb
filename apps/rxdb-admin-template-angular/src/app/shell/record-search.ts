@@ -1,6 +1,6 @@
-import type { RxDB } from '@aiao/rxdb';
-import type { PaletteItem, PaletteSource } from '@aiao/rxdb-admin';
-import type { I18n } from '@aiao/rxdb-i18n';
+import type { RxDB } from '@aiao/rx';
+import type { PaletteItem, PaletteSource } from '@aiao/rx-admin';
+import type { I18n } from '@aiao/rx-i18n';
 import { filter, firstValueFrom } from 'rxjs';
 import { entityDisplayName, fieldDisplayName } from '../entities/entity-labels';
 import { visibleEntityEntries } from '../entities/entity-registry';

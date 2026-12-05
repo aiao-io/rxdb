@@ -23,17 +23,17 @@
  * 有人把 `const { adapter } = …` 改名成 `const { localAdapter } = …`，那处受信写就从第 1 类
  * 掉进「不认识」，门禁安静地少管一个地方——而这正是这条门禁存在的理由。所以**未登记即报出**。
  *
- * **与 `packages/rxdb/src/__tests__/trusted-write/trusted-callsite-registry.spec.ts` 的分工**：
+ * **与 `packages/rx/src/__tests__/trusted-write/trusted-callsite-registry.spec.ts` 的分工**：
  * 那份跑在 chromium 里，够得着 `TRUSTED_CALLSITE_REGISTRY` 这个 TS 值，能断言它与
- * epic-006「受信调用点登记表」的表格逐格一致；但它只看得见 `packages/rxdb/src`，而且 vitest 的
+ * epic-006「受信调用点登记表」的表格逐格一致；但它只看得见 `packages/rx/src`，而且 vitest 的
  * `import.meta.glob` 本来就进不了 `dist/` 与别的包。这一份跑在 node 里，看得见整个
- * `packages/`（含 rxdb-devtools 那两处门面调用），但读不到 TS 导出，只能把登记表从源码里**词法解析**
+ * `packages/`（含 rx-devtools 那两处门面调用），但读不到 TS 导出，只能把登记表从源码里**词法解析**
  * 出来。两者互不覆盖，**不要合并**。
  *
  * **US-025 抽包之后，「登记表每一行在真实代码里找不找得到」整半边只剩这一份在守。** #1~#9 的声明
- * 搬进了 `rxdb-plugin-history`（#1~#6）与 `rxdb-plugin-sync`（#7~#9），8 处 QueryCache 批量写搬进了
- * `rxdb-plugin-querycache` 与 `rxdb-plugin-sync`——核心那份的 `import.meta.glob` 一处都看不见了。
- * 后来补登的 #10 / #11 在 `rxdb-plugin-working-tree` 里、#12 在 `rxdb-plugin-sync` 里，同样只有这一份看得见。
+ * 搬进了 `rx-plugin-history`（#1~#6）与 `rx-plugin-sync`（#7~#9），8 处 QueryCache 批量写搬进了
+ * `rx-plugin-querycache` 与 `rx-plugin-sync`——核心那份的 `import.meta.glob` 一处都看不见了。
+ * 后来补登的 #10 / #11 在 `rx-plugin-working-tree` 里、#12 在 `rx-plugin-sync` 里，同样只有这一份看得见。
  * 连同搬过来的还有 `verifiedAtLine` 的核对（{@link LINE_DRIFT_TOLERANCE}）：那是原先核心独有的一条，
  * 落在这里之前它已经在抽包里漂了 471 行而无人报警。
  *
@@ -79,10 +79,10 @@ import ts from 'typescript';
 import { blankStringLiterals, stripComments } from './working-tree-suite-callsites.mjs';
 
 /** 登记表与意图枚举的源文件，供 {@link parseRegistry} 词法解析。 */
-export const REGISTRY_SOURCE_FILE = 'rxdb/src/trusted-write/trusted-write-intent.ts';
+export const REGISTRY_SOURCE_FILE = 'rx/src/trusted-write/trusted-write-intent.ts';
 
 /** 批量写方法名的真实出处，供 {@link parseBulkWriteMethods} 解析。 */
-export const BULK_WRITE_GATE_SOURCE_FILE = 'rxdb-plugin-working-tree/src/working-tree/bulk-write-gate.ts';
+export const BULK_WRITE_GATE_SOURCE_FILE = 'rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts';
 
 /**
  * 受信写原语的宿主变量名
@@ -126,8 +126,8 @@ export const BULK_WRITE_METHODS = Object.freeze(['upsertMany', 'deleteByIds']);
  * 而它会以全绿的形态一直存在下去。
  */
 export const QUERY_CACHE_BULK_WRITE_CALLSITES = Object.freeze([
-  'rxdb-plugin-querycache/src/QueryCacheEngine.ts·this.localAdapter',
-  'rxdb-plugin-sync/src/query-cache-outbox.ts·localAdapter'
+  'rx-plugin-querycache/src/QueryCacheEngine.ts·this.localAdapter',
+  'rx-plugin-sync/src/query-cache-outbox.ts·localAdapter'
 ]);
 
 /**

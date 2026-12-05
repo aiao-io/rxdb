@@ -7,7 +7,7 @@ When an entity's structure changes (new fields, renames, data backfills), run a 
 Migration scripts are declared in the `migrations` array of the `RxDB` configuration; each migration implements `MigrationType`:
 
 ```typescript
-import type { MigrationType, TransactionExecutor } from '@aiao/rxdb';
+import type { MigrationType, TransactionExecutor } from '@aiao/rx';
 
 interface MigrationType {
   name: string; // unique name; migrations run sorted by name
@@ -61,7 +61,7 @@ System migrations are one-way upgrades. An upgraded database is not promised to 
 ## Declaring migrations
 
 ```typescript
-import { RxDB } from '@aiao/rxdb';
+import { RxDB } from '@aiao/rx';
 import { firstValueFrom } from 'rxjs';
 
 const db = new RxDB({

@@ -11,7 +11,7 @@
 sqlite-sync 是照搬 cr-sqlite 的 CRDT 扩展：冲突全部自动裁决、不留给用户，服务端绑定 SQLite Cloud 托管的 CloudSync，合并写入绕开 RxDB 引擎直接落表。
 这三点分别与 RxDB 的同步冲突方向（git 式、由用户裁决，见 [LiveStore 调研](livestore-research.md)的结论表）、服务端自主可控、引擎持有写入路径相冲突。
 
-对照中发现的拉取游标漏行问题，修复见下文 P0，状态以 [RV-01a1c49dee517814adf2e68788ad084e](reviews/rxdb-adapter-supabase/RV-01a1c49dee517814adf2e68788ad084e-pull-cursor-commit-order.md) 为准。
+对照中发现的拉取游标漏行问题，修复见下文 P0，状态以 [RV-01a1c49dee517814adf2e68788ad084e](reviews/rx-adapter-supabase/RV-01a1c49dee517814adf2e68788ad084e-pull-cursor-commit-order.md) 为准。
 
 | 日期       | 事项                            | 结论性质 | 记录                                                                                |
 | ---------- | ------------------------------- | -------- | ----------------------------------------------------------------------------------- |
@@ -22,7 +22,7 @@ sqlite-sync 是照搬 cr-sqlite 的 CRDT 扩展：冲突全部自动裁决、不
 ## 两个仓库是什么
 
 - **sqliteai/sqlite-wasm** 只是打包仓库：用 Emscripten 把官方 SQLite WASM 与 sync / vector / memory 三个扩展静态编进同一个 wasm，每条连接经 `sqlite3_auto_extension` 自动注册（源码实证，`wasm.c`）。
-  [rxdb-adapter-sqliteai](../packages/rxdb-adapter-sqliteai/README.md) 依赖它，sync 扩展一直在包里，代码里从未调用。扩展注册时只登记函数与虚拟表，库里没有 `cloudsync_init` 留下的配置就不建表、不读写（源码实证，`dbsync_register_functions`）。
+  [rx-adapter-sqliteai](../packages/rx-adapter-sqliteai/README.md) 依赖它，sync 扩展一直在包里，代码里从未调用。扩展注册时只登记函数与虚拟表，库里没有 `cloudsync_init` 留下的配置就不建表、不读写（源码实证，`dbsync_register_functions`）。
 - **sqliteai/sqlite-sync** 是同步本体：客户端扩展（SQLite）、服务端扩展（PostgreSQL，beta）与托管的 CloudSync 服务三件套，网络层编在客户端扩展里，以 SQL 函数暴露（`cloudsync_network_sync()` 等）。
 
 ## 现有能力对照
@@ -45,10 +45,10 @@ sqlite-sync 是照搬 cr-sqlite 的 CRDT 扩展：冲突全部自动裁决、不
    （源码实证，[`merge_did_cid_win`](https://github.com/sqliteai/sqlite-sync/blob/9e372e883bf1d2a475352f2c072529ffb3c1940a/src/cloudsync.c#L1930)）。
    RxDB 要的是冲突停在合并状态，由用户逐项裁决。
 2. **合并写入绕开 RxDB 引擎。** **推断**：远端变更经 SQL 直接写业务表，会触发 RxDB 自己的变更触发器
-   （[trigger_sql.ts](../packages/rxdb-adapter-sqlite-core/src/table/trigger_sql.ts)），被记成本地变更：进撤销栈，`remoteId` 为空，会被 RxDB 的同步再推一遍。另有几处不匹配：
+   （[trigger_sql.ts](../packages/rx-adapter-sqlite-core/src/table/trigger_sql.ts)），被记成本地变更：进撤销栈，`remoteId` 为空，会被 RxDB 的同步再推一遍。另有几处不匹配：
    - 工作树的影子表集与分支语义都带不过去；
    - 只有 sqliteai 一个适配器带这个扩展；
-   - `cloudsync_init` 要求非空列都有 `DEFAULT`，[RxDB 生成的建表语句](../packages/rxdb-adapter-sqlite-core/src/table/create_table_sql.ts)只在实体声明了默认值时才写；
+   - `cloudsync_init` 要求非空列都有 `DEFAULT`，[RxDB 生成的建表语句](../packages/rx-adapter-sqlite-core/src/table/create_table_sql.ts)只在实体声明了默认值时才写；
    - C 列的表一次 INSERT 共写约 C+2 行，删除留下的墓碑不自动回收（文档声明，`PERFORMANCE.md`），叠加在 RxDB 自己的日志之上。
 3. **服务端绑定托管服务。** 客户端网络层只对接 CloudSync；托管版 Supabase 装不了这个 C 扩展，文档只给出替换 Postgres 镜像的自托管路线，PostgreSQL 端官方标为 beta（文档声明）。
 4. **同步会卡住整个库。** 网络等待期间持有库的读写，请求默认超时 300 秒（文档声明，`API.md`）。sqliteai 适配器的一个 Worker 同一时间只借给一条连接，同步期间 RxDB 的查询全部排队。
@@ -70,8 +70,8 @@ RxDB 的 Supabase 拉取以 `rxdb_change` 的自增 `id` 为游标，每次取 `
 复验（需本检出的隔离测试栈）：
 
 ```bash
-pnpm nx run rxdb-adapter-supabase:test-env
-pnpm nx test rxdb-adapter-supabase -- src/__tests__/pull-commit-order.spec.ts --coverage.enabled=false
+pnpm nx run rx-adapter-supabase:test-env
+pnpm nx test rx-adapter-supabase -- src/__tests__/pull-commit-order.spec.ts --coverage.enabled=false
 ```
 
 ## 可借鉴方向
@@ -97,7 +97,7 @@ RxDB 的拉取结果需要带上「扫描到了哪」，与上一条一起做。
 ### P2：文本字段按行三方合并
 
 Block-level LWW 把文本按行切块合并，不同行的并发编辑都保留。按 git 式方向，对应的是 diff3 行级三方合并：两端改同一文本字段的不同行自动合并，改到同一行停在合并状态。
-不引入 CRDT，与[历史插件](../website/docs/plugins/rxdb-plugin-history/README.md)的分支合并预览共用基线。入场信号：长文本字段在合并预览里频繁报 `overwrite` 冲突。
+不引入 CRDT，与[历史插件](../website/docs/plugins/rx-plugin-history/README.md)的分支合并预览共用基线。入场信号：长文本字段在合并预览里频繁报 `overwrite` 冲突。
 
 ### P2：schema 哈希握手
 

@@ -39,7 +39,7 @@ INVEST 检查清单:
 
     条件放宽后，进度之前、刚变得匹配的行永远拉不到。
 
-  - 离开条件的行不会自动从本地删除，要手动调 [`syncManager.cleanupExpired()`](../../../packages/rxdb-plugin-sync/src/cleanup-expired.ts)，遇到不能取反的操作符会报错（`Cannot invert operator`）。
+  - 离开条件的行不会自动从本地删除，要手动调 [`syncManager.cleanupExpired()`](../../../packages/rx-plugin-sync/src/cleanup-expired.ts)，遇到不能取反的操作符会报错（`Cannot invert operator`）。
 - **换账号不隔离。** 同一个本地库换了身份，上一个账号同步下来的行仍在本地。
 
 ## 交付阶段
@@ -95,12 +95,12 @@ INVEST 检查清单:
 
 验收证据：
 
-- SQL 安全回归通过 `pnpm nx run rxdb-adapter-supabase:sql-security-regressions --output-style=static`，覆盖分区列、行换区、调用者分区、快照、增量拉取与 RLS。
-- `rxdb-plugin-sync` 测试通过 38 个文件、573 个测试，覆盖分区快照与增量、加入与退出分区、条件指纹、条件放宽与收窄、行换区、失败分区续拉、未推送本地变更保护、身份绑定与库名指纹。
-- `rxdb-adapter-supabase` 测试通过 47 个文件、679 个测试，review regression 通过 103 个测试，覆盖身份读取、按分区拉取、filter 约束与旧协议兼容。
-- 覆盖率门禁 `pnpm audit:coverage --check --projects=rxdb-plugin-sync,rxdb-adapter-supabase` 通过。`rxdb-plugin-sync` 的 statements / branches / functions / lines 为 94.97% / 87.73% / 95.40% / 96.24%，`rxdb-adapter-supabase` 为 93.98% / 85.98% / 95.71% / 95.54%。
+- SQL 安全回归通过 `pnpm nx run rx-adapter-supabase:sql-security-regressions --output-style=static`，覆盖分区列、行换区、调用者分区、快照、增量拉取与 RLS。
+- `rx-plugin-sync` 测试通过 38 个文件、573 个测试，覆盖分区快照与增量、加入与退出分区、条件指纹、条件放宽与收窄、行换区、失败分区续拉、未推送本地变更保护、身份绑定与库名指纹。
+- `rx-adapter-supabase` 测试通过 47 个文件、679 个测试，review regression 通过 103 个测试，覆盖身份读取、按分区拉取、filter 约束与旧协议兼容。
+- 覆盖率门禁 `pnpm audit:coverage --check --projects=rx-plugin-sync,rx-adapter-supabase` 通过。`rx-plugin-sync` 的 statements / branches / functions / lines 为 94.97% / 87.73% / 95.40% / 96.24%，`rx-adapter-supabase` 为 93.98% / 85.98% / 95.71% / 95.54%。
 - 基于 `64555bbc2` 的 affected 校验通过 98 个项目、83 个任务，命令为 `pnpm nx affected -t lint test typecheck --base=64555bbc2 --parallel=4 --nxBail --output-style=static`。
-- 文档验收对应 `website/docs/adapters/supabase.md` 与 `packages/rxdb-adapter-supabase/README.md`。
+- 文档验收对应 `website/docs/adapters/supabase.md` 与 `packages/rx-adapter-supabase/README.md`。
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -117,8 +117,8 @@ INVEST 检查清单:
 ## 实现文件
 
 - `docker/sql/` — 日志的分区列与索引、触发器写分区与行换区、`rxdb_caller_buckets()`、按区快照与按区拉取的函数、分区 RLS、测试夹具
-- `packages/rxdb-plugin-sync/` — 按区进度、加入与退出区、条件指纹、自动清理、身份绑定守卫、按身份算库名的工具
-- `packages/rxdb-adapter-supabase/` — 按区拉取与快照；真栈契约测试
+- `packages/rx-plugin-sync/` — 按区进度、加入与退出区、条件指纹、自动清理、身份绑定守卫、按身份算库名的工具
+- `packages/rx-adapter-supabase/` — 按区拉取与快照；真栈契约测试
 - `website/docs/` — 按授权分区同步
 
 ## References

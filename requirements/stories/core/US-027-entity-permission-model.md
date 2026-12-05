@@ -6,7 +6,7 @@ priority: Low
 epic: epic-004-future-features
 created: 2026-09-20
 updated: 2026-10-06
-tags: [core, permission, model, rxdb-model]
+tags: [core, permission, model, rx-model]
 ---
 
 # 用户故事：实体操作权限模型
@@ -15,7 +15,7 @@ tags: [core, permission, model, rxdb-model]
 
 **作为** 模型开发者
 **我想要** 在实体定义上逐个操作（创建 / 更新 / 删除）声明它是否对用户开放
-**以便** 用户经公开写入口误写系统维护的实体（14 张系统表，或业务里只由同步 / 迁移写入的实体）时当场抛错并指名实体与操作，rxdb-model 的 Angular / React / Vue 绑定按同一份声明隐藏入口、呈现只读，而不是靠逐字段 readonly 与 `isSystemEntity()` 特判维系
+**以便** 用户经公开写入口误写系统维护的实体（14 张系统表，或业务里只由同步 / 迁移写入的实体）时当场抛错并指名实体与操作，rx-model 的 Angular / React / Vue 绑定按同一份声明隐藏入口、呈现只读，而不是靠逐字段 readonly 与 `isSystemEntity()` 特判维系
 
 定位是公开写入口上的**快速失败**，不是防御边界：适配器 / 执行器层的写不判定（见范围边界）。
 这与受信写门禁的定位一致，`trusted-write-scope.ts` 自述「这道门禁不是防御边界，是一致性契约」。
@@ -25,7 +25,7 @@ tags: [core, permission, model, rxdb-model]
 1. **系统表进了 demo 的实体目录。** `SchemaManager.init()` 把 `rxdb.systemEntities` 并进
    `config.entities`：核心 4 张（`CORE_SYSTEM_ENTITIES`）加 working-tree 插件经 `createSystemContribution()` 贡献的 10 张，
    都在 `rxdb` 命名空间。三个 demo 的实体目录都从 `config.entities` 构建，于是目录里多出一个 `rxdb` 分组、14 张表。
-   rxdb-model 现成的只读守卫都认行上的 `_readonly`：单元格编辑器与行删除在 `column-utils.ts`（`isReadonly()` 分支、
+   rx-model 现成的只读守卫都认行上的 `_readonly`：单元格编辑器与行删除在 `column-utils.ts`（`isReadonly()` 分支、
    `disabledEditorForReadonly`、`switchDisabledForReadonly`），
    拖拽在 `table-operations.ts`（`patchDragIconForReadonlyRows()`、`collectReorderedIds()`），
    粘贴与 Delete 键清空单元格在 `table-clipboard.ts`（`applyClipboard()`、`applySystemText()`、`collectDeleteWrites()`），
@@ -88,7 +88,7 @@ tags: [core, permission, model, rxdb-model]
    非测试源码没有子类调用它。门面子类里额外的写方法只有图插件 `GraphRepository` 的 `addEdge()` / `removeEdge()`
    （也挂成实体静态方法），直接交给本地适配器的图仓储，写 `graph_edge_entity.ts` 生成的 `<Name>_edges` 边实体。
 
-5. **受信写通道守的是捕获层一致性，不是执行者身份。** `packages/rxdb/src/trusted-write/`：fail-closed、
+5. **受信写通道守的是捕获层一致性，不是执行者身份。** `packages/rx/src/trusted-write/`：fail-closed、
    作用域对象 + WeakMap、取用即清除。每个作用域只存一条声明，挂在适配器实例上时并发调用会互相顶掉
    （`trusted-write-concurrency.spec.ts` 的文件头）——拿这种作用域给写归类执行者，并发的用户写会被算成系统写，
    反之亦然。本故事因此不复用它：执行者按层区分（见「权限声明」），不需要系统写作用域、actor 归类或
@@ -172,7 +172,7 @@ AC#1（未配置 `permissions` 的实体零变化）每个阶段都守住；阶�
 - 公开写入口判定：门面 `Repository` 的 `create()` / `update()` / `remove()` 与 `EntityManager.mutations()`（整批预检）；
   `PermissionDeniedError`
 - `permissions` 的 TSDoc：定位（快速失败，不是防御边界）、判定的入口、不判定的路径（Out of Scope 前四条）
-- rxdb-model 与 Angular / React / Vue 三个绑定的 UI 能力派生（按钮显隐、单元格 / 表单只读、详情模式、关系 Tab）
+- rx-model 与 Angular / React / Vue 三个绑定的 UI 能力派生（按钮显隐、单元格 / 表单只读、详情模式、关系 Tab）
 
 ### Out of Scope
 
@@ -211,25 +211,25 @@ AC#1（未配置 `permissions` 的实体零变化）每个阶段都守住；阶�
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-各条 AC 的证据（用例名可直接 grep；`rxdb` 指 `packages/rxdb/src/__tests__/entity/`）：
+各条 AC 的证据（用例名可直接 grep；`rx` 指 `packages/rx/src/__tests__/entity/`）：
 
 | AC     | 证据                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1      | `rxdb` 的 `entity-permissions-enforcement.spec.ts`「US-027 AC#1 未配置 permissions 的实体零变化」；`rxdb-model` 的 `entity-capabilities.spec.ts`「未声明 permissions：三个能力全开（AC#1）」；三端 `entity-list.real.spec`「未声明 permissions 的实体照常提供新增」；各包既有测试与三端 e2e 不回归                                                                                                                                                                                                           |
-| 2      | `rxdb` 的 `entity-permissions.spec.ts`「US-027 AC#2 非法值与未知键」，含「RxDB.init() 汇总后抛错，消息带实体名、键与非法值」                                                                                                                                                                                                                                                                                                                                                                                 |
+| 1      | `rx` 的 `entity-permissions-enforcement.spec.ts`「US-027 AC#1 未配置 permissions 的实体零变化」；`rx-model` 的 `entity-capabilities.spec.ts`「未声明 permissions：三个能力全开（AC#1）」；三端 `entity-list.real.spec`「未声明 permissions 的实体照常提供新增」；各包既有测试与三端 e2e 不回归                                                                                                                                                                                                               |
+| 2      | `rx` 的 `entity-permissions.spec.ts`「US-027 AC#2 非法值与未知键」，含「RxDB.init() 汇总后抛错，消息带实体名、键与非法值」                                                                                                                                                                                                                                                                                                                                                                                   |
 | 3      | 同文件「US-027 AC#3 按操作就近继承」                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | 4      | 同文件「US-027 AC#4 核心系统表声明」；working-tree 的 `system-entity-registration.spec.ts`「10 个类一律 namespace=rxdb、log=false，且表名与 data-model.md §1 一致」断言 `permissions` 等于 `SYSTEM_ENTITY_PERMISSIONS`                                                                                                                                                                                                                                                                                       |
 | 5      | 同文件「US-027 AC#5 插件贡献的系统表必须声明完整」，含「经 use() 贡献漏声明的系统表，init() 抛错」                                                                                                                                                                                                                                                                                                                                                                                                           |
-| 6      | `rxdb` 的 `entity-permissions-enforcement.spec.ts`「US-027 AC#6 单条入口逐个拒绝」（门面、`EntityManager`、实体实例三类入口按操作参数化）；pglite 的 `entity-permissions.spec.ts`「AC#6 单条入口被拒后库里原样」                                                                                                                                                                                                                                                                                             |
+| 6      | `rx` 的 `entity-permissions-enforcement.spec.ts`「US-027 AC#6 单条入口逐个拒绝」（门面、`EntityManager`、实体实例三类入口按操作参数化）；pglite 的 `entity-permissions.spec.ts`「AC#6 单条入口被拒后库里原样」                                                                                                                                                                                                                                                                                               |
 | 7      | 同文件「US-027 AC#7 批量入口整批预检」；pglite 的「AC#7 批量与带出关联实体的单条 save() 整批被拒」                                                                                                                                                                                                                                                                                                                                                                                                           |
 | 8      | 同文件「US-027 AC#8 QueryCache 批次在任何写发出之前被拒」                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| 9      | pglite 的「AC#9 适配器 / 执行器层不判定」（`adapter.mutations()` 与 `transaction()` 执行器）；14 张系统表声明后 rxdb-plugin-sync / history / working-tree 全量测试不回归                                                                                                                                                                                                                                                                                                                                     |
+| 9      | pglite 的「AC#9 适配器 / 执行器层不判定」（`adapter.mutations()` 与 `transaction()` 执行器）；14 张系统表声明后 rx-plugin-sync / history / working-tree 全量测试不回归                                                                                                                                                                                                                                                                                                                                       |
 | 10～12 | 三端 `entity-list.real.spec`「US-027 新增 / 编辑 / 删除入口按实体 permissions 派生」（AC#10～12 各一条，删除与编辑都落库断言）；`column-utils.spec.ts`「readonly rows still show delete when the record can be deleted (update: system, US-027 AC#11)」与「editable rows hide delete …（delete: system, US-027 AC#12）」；三端 e2e「US-027 create / update / delete: system」三条（`AuditLog` / `Invoice` / `Contract`）。AC#11 的粘贴、拖拽、键盘切换走背景第 1 条的现成 `_readonly` 守卫，由其既有用例覆盖 |
 | 13、16 | `column-utils.spec.ts`「keeps only the view icon when the record cannot be deleted (delete hidden)」；三端 `entity-list.real.spec`「只读行（系统表）view-action 以 view 模式打开详情：字段只读、无保存入口」与「系统表整表只读：不提供新增，每一行都标 _readonly」；三端 e2e「系统表只读：无新增 / 删除入口，「查看」以 view 模式打开详情」（`RxDBBranch`）                                                                                                                                                  |
 | 14     | `build-editable-columns.spec.ts` 与 `form.spec.ts` 的「实体级权限不覆盖字段级只读 …（US-027 AC#14）」                                                                                                                                                                                                                                                                                                                                                                                                        |
 | 15     | 三端 `entity-detail.real.spec`「US-027 AC#15 关系 tab 内嵌列表与独立列表同一派生：发票行只读可删，合同行可编辑不可删」                                                                                                                                                                                                                                                                                                                                                                                       |
 
-演示实体在 `@aiao/rxdb-test` 的 `entities/`：`AuditLog`（`create: 'system'`）、`Invoice`（`update: 'system'`）、
+演示实体在 `@aiao/rx-test` 的 `entities/`：`AuditLog`（`create: 'system'`）、`Invoice`（`update: 'system'`）、
 `Contract`（`delete: 'system'`），后两者经多对一关联 `Account`，供 AC#15 的关系 Tab 使用；
 `published-model-invariants.spec.ts`「declares the US-027 permission demos exactly as the three demo apps rely on」锁住声明。
 `ENTITIES` 由客户端生成器按实体名字母序输出，三个 dev app 的 `/entities` 因此重定向到 `public/Account`。
@@ -267,7 +267,7 @@ AC#1（未配置 `permissions` 的实体零变化）每个阶段都守住；阶�
   US-029 阶段 B 的全部拒绝路径沿用这个类型，逐行判定的批量拒绝同样落进这份清单，所以形状在本故事阶段 B 就定成清单。
 - **TSDoc 定位**：`permissions` 的 TSDoc 写明判定在哪些入口、不在哪些路径（Out of Scope 前四条），并写明这是快速失败、
   不是防御边界。调用方不能把「没报错」当成「拦住了」。
-- **UI 派生**：`deriveEntityCapabilities()`（`@aiao/rxdb-model`）从元数据派生 `{ canCreate, canEdit, canDelete }`。`canCreate=false` 并进三端 `EntityList`
+- **UI 派生**：`deriveEntityCapabilities()`（`@aiao/rx-model`）从元数据派生 `{ canCreate, canEdit, canDelete }`。`canCreate=false` 并进三端 `EntityList`
   的 `isCreateBlocked`；`_readonly` 只表示 `canEdit=false`，继续驱动背景第 1 条列出的现成守卫，并决定「查看」的打开模式；
   删除另走 `actionsColumn()` 新增的删除能力参数，类型取按行谓词 `(record) => boolean`——本故事全表同值，
   US-029 按行求值，签名不用再改。`actionsColumn()` 的四个调用方是 `build-editable-columns.ts` 与三端 `EntityList`。
@@ -287,34 +287,34 @@ owner 决定不等 US-029 立项，三个阶段一次交付。下游 [US-029](US
 
 ## 实现文件
 
-| 阶段 | 文件                                                                                                                                                       | 说明                                                                                                                                            |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0    | `packages/rxdb-model/src/entity-table/columns/column-utils.ts`                                                                                             | `actionsColumn()` 对只读行保留「查看」                                                                                                          |
-| 0    | `packages/rxdb-model-angular/src/entity-list/`、`packages/rxdb-model-react/src/entity-list/`、`packages/rxdb-model-vue/src/entity-list/`                   | `openViewDialog` 对只读行传 `'view'`，三端同交                                                                                                  |
-| A    | `packages/rxdb/src/entity/entity-options.interface.ts`、`packages/rxdb/src/entity/metadata.interface.ts`                                                   | `EntityMetadataOptions.permissions` 类型与 TSDoc（定位、判定入口、不判定的路径）；运行期元数据的 `permissions`                                  |
-| A    | `packages/rxdb/src/entity/entity-permissions.ts`                                                                                                           | `ENTITY_OPERATIONS`、`SYSTEM_ENTITY_PERMISSIONS`、`getEntityPermission()`、`mergeEntityPermissions()`、`assertSystemEntityPermissions()`        |
-| A    | `packages/rxdb/src/entity/metadata-transition.ts`                                                                                                          | `transitionMetadata()` 经 `mergeEntityPermissions()` 按操作就近继承                                                                             |
-| A    | `packages/rxdb/src/entity/metadata-validate.ts`                                                                                                            | `validatePermissions()`：非法值与未知键进 `invalidPermissions` 违规                                                                             |
-| A    | `packages/rxdb/src/system/{change,migration,branch,sync}.ts`                                                                                               | 核心 4 张系统表的声明                                                                                                                           |
-| A    | `packages/rxdb-plugin-working-tree/src/commit/*.entity.ts`、`packages/rxdb-plugin-working-tree/src/working-tree/*.entity.ts`                               | working-tree 贡献的 10 张系统表的声明                                                                                                           |
-| A    | `packages/rxdb/src/RxDB.ts`                                                                                                                                | `init()` 调 `assertSystemEntityPermissions(this.systemEntities)`，与 `assertNoSystemEntityOverride()` 相邻                                      |
-| B    | `packages/rxdb/src/entity/entity-permissions.ts`                                                                                                           | `PermissionDeniedError`、`PermissionViolation`、`assertEntityOperationAllowed()`、`assertMutationsAllowed()`                                    |
-| B    | `packages/rxdb/src/repository/Repository.ts`                                                                                                               | 门面 `create()` / `update()` / `remove()` 调 `assertEntityOperationAllowed()`，以 rejected Promise 给出；`reorder()` 开事务前同样调用（US-028） |
-| B    | `packages/rxdb/src/entity/entity-manager.ts`                                                                                                               | `mutations()` 分派前调 `assertMutationsAllowed()` 整批预检                                                                                      |
-| C    | `packages/rxdb-model/src/entity-capabilities.ts`                                                                                                           | `deriveEntityCapabilities()` 与 `EntityCapabilities`                                                                                            |
-| C    | `packages/rxdb-model/src/entity-table/columns/column-utils.ts`                                                                                             | `actionsColumn()` 的删除谓词 `(record) => boolean`                                                                                              |
-| C    | `packages/rxdb-model/src/entity-table/columns/build-editable-columns.ts`                                                                                   | 删除谓词取 `canDelete`                                                                                                                          |
-| C    | `packages/rxdb-model-angular/src/entity-list/`、`packages/rxdb-model-react/src/entity-list/`、`packages/rxdb-model-vue/src/entity-list/`                   | 「+ 新增」显隐、行 `_readonly`、删除谓词改由能力派生，三端同交                                                                                  |
-| C    | `packages/rxdb-test/entities/{AuditLog,Invoice,Contract,Account}.ts`                                                                                       | 权限演示实体（三个 dev app 的 e2e 与三端关系 Tab 用例共用）                                                                                     |
-| C    | `apps/dev-rxdb-angular-e2e/src/entity-model.spec.ts`、`apps/dev-rxdb-react-e2e/src/entity-model.spec.ts`、`apps/dev-rxdb-vue-e2e/src/entity-model.spec.ts` | 系统表（AC#16）与三种权限演示实体（AC#10～12）e2e                                                                                               |
+| 阶段 | 文件                                                                                                                                                 | 说明                                                                                                                                            |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | `packages/rx-model/src/entity-table/columns/column-utils.ts`                                                                                         | `actionsColumn()` 对只读行保留「查看」                                                                                                          |
+| 0    | `packages/rx-model-angular/src/entity-list/`、`packages/rx-model-react/src/entity-list/`、`packages/rx-model-vue/src/entity-list/`                   | `openViewDialog` 对只读行传 `'view'`，三端同交                                                                                                  |
+| A    | `packages/rx/src/entity/entity-options.interface.ts`、`packages/rx/src/entity/metadata.interface.ts`                                                 | `EntityMetadataOptions.permissions` 类型与 TSDoc（定位、判定入口、不判定的路径）；运行期元数据的 `permissions`                                  |
+| A    | `packages/rx/src/entity/entity-permissions.ts`                                                                                                       | `ENTITY_OPERATIONS`、`SYSTEM_ENTITY_PERMISSIONS`、`getEntityPermission()`、`mergeEntityPermissions()`、`assertSystemEntityPermissions()`        |
+| A    | `packages/rx/src/entity/metadata-transition.ts`                                                                                                      | `transitionMetadata()` 经 `mergeEntityPermissions()` 按操作就近继承                                                                             |
+| A    | `packages/rx/src/entity/metadata-validate.ts`                                                                                                        | `validatePermissions()`：非法值与未知键进 `invalidPermissions` 违规                                                                             |
+| A    | `packages/rx/src/system/{change,migration,branch,sync}.ts`                                                                                           | 核心 4 张系统表的声明                                                                                                                           |
+| A    | `packages/rx-plugin-working-tree/src/commit/*.entity.ts`、`packages/rx-plugin-working-tree/src/working-tree/*.entity.ts`                             | working-tree 贡献的 10 张系统表的声明                                                                                                           |
+| A    | `packages/rx/src/RxDB.ts`                                                                                                                            | `init()` 调 `assertSystemEntityPermissions(this.systemEntities)`，与 `assertNoSystemEntityOverride()` 相邻                                      |
+| B    | `packages/rx/src/entity/entity-permissions.ts`                                                                                                       | `PermissionDeniedError`、`PermissionViolation`、`assertEntityOperationAllowed()`、`assertMutationsAllowed()`                                    |
+| B    | `packages/rx/src/repository/Repository.ts`                                                                                                           | 门面 `create()` / `update()` / `remove()` 调 `assertEntityOperationAllowed()`，以 rejected Promise 给出；`reorder()` 开事务前同样调用（US-028） |
+| B    | `packages/rx/src/entity/entity-manager.ts`                                                                                                           | `mutations()` 分派前调 `assertMutationsAllowed()` 整批预检                                                                                      |
+| C    | `packages/rx-model/src/entity-capabilities.ts`                                                                                                       | `deriveEntityCapabilities()` 与 `EntityCapabilities`                                                                                            |
+| C    | `packages/rx-model/src/entity-table/columns/column-utils.ts`                                                                                         | `actionsColumn()` 的删除谓词 `(record) => boolean`                                                                                              |
+| C    | `packages/rx-model/src/entity-table/columns/build-editable-columns.ts`                                                                               | 删除谓词取 `canDelete`                                                                                                                          |
+| C    | `packages/rx-model-angular/src/entity-list/`、`packages/rx-model-react/src/entity-list/`、`packages/rx-model-vue/src/entity-list/`                   | 「+ 新增」显隐、行 `_readonly`、删除谓词改由能力派生，三端同交                                                                                  |
+| C    | `packages/rx-test/entities/{AuditLog,Invoice,Contract,Account}.ts`                                                                                   | 权限演示实体（三个 dev app 的 e2e 与三端关系 Tab 用例共用）                                                                                     |
+| C    | `apps/dev-rx-angular-e2e/src/entity-model.spec.ts`、`apps/dev-rx-react-e2e/src/entity-model.spec.ts`、`apps/dev-rx-vue-e2e/src/entity-model.spec.ts` | 系统表（AC#16）与三种权限演示实体（AC#10～12）e2e                                                                                               |
 
 ## References
 
 - [vision.md](../../vision.md) — 阶段 4「字段级权限、只读规则、条件显示和统一校验」
-- [受信写作用域](../../../packages/rxdb/src/trusted-write/trusted-write-scope.ts) — 「不是防御边界，是一致性契约」：本故事判定的同一定位
-- [受信写并发用例](../../../packages/rxdb-plugin-history/src/__tests__/trusted-write-concurrency.spec.ts) — 挂在适配器上的作用域在并发下互相顶掉，不适合拿来归类执行者
-- [受信调用点登记表](../../../packages/rxdb/src/__tests__/trusted-write/trusted-callsite-registry.spec.ts) — 登记的全部调用点都守在 `switchBranch()` / `mergeChanges()` 上
-- [实体管理器](../../../packages/rxdb/src/entity/entity-manager.ts) — `mutations()` 与「本批不是原子的」`#mutations_query_cache()`
-- [系统表清单](../../../packages/rxdb/src/system/system-entities.ts) — `CORE_SYSTEM_ENTITIES` 与 `isSystemEntity()`
+- [受信写作用域](../../../packages/rx/src/trusted-write/trusted-write-scope.ts) — 「不是防御边界，是一致性契约」：本故事判定的同一定位
+- [受信写并发用例](../../../packages/rx-plugin-history/src/__tests__/trusted-write-concurrency.spec.ts) — 挂在适配器上的作用域在并发下互相顶掉，不适合拿来归类执行者
+- [受信调用点登记表](../../../packages/rx/src/__tests__/trusted-write/trusted-callsite-registry.spec.ts) — 登记的全部调用点都守在 `switchBranch()` / `mergeChanges()` 上
+- [实体管理器](../../../packages/rx/src/entity/entity-manager.ts) — `mutations()` 与「本批不是原子的」`#mutations_query_cache()`
+- [系统表清单](../../../packages/rx/src/system/system-entities.ts) — `CORE_SYSTEM_ENTITIES` 与 `isSystemEntity()`
 - [US-029 按作用域的成员写权限](US-029-rbac-owner-role-permission.md) — 下游：阶段 A / B / D 分别依赖本故事阶段 A / B / C
 - [US-028 可排序实体](US-028-sortable-entity.md) — `Repository.reorder()` 接入本故事的判定原语；`update: 'system'` 的可排序实体经 `_readonly` 派生整表不开拖拽手柄

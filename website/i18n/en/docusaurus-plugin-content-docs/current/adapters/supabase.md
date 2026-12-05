@@ -1,6 +1,6 @@
 # Supabase adapter
 
-`@aiao/rxdb-adapter-supabase` provides integration with a [Supabase](https://supabase.com/) backend, enabling bidirectional sync between local data and the cloud database, realtime subscriptions, and transactional batch operations.
+`@aiao/rx-adapter-supabase` provides integration with a [Supabase](https://supabase.com/) backend, enabling bidirectional sync between local data and the cloud database, realtime subscriptions, and transactional batch operations.
 
 :::warning bigint / binary do not support remote sync
 The Supabase adapter currently does not support remote CRUD,
@@ -14,7 +14,7 @@ database connection.
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-supabase @supabase/supabase-js
+npm install @aiao/rx @aiao/rx-adapter-supabase @supabase/supabase-js
 ```
 
 ## Core concepts
@@ -47,7 +47,7 @@ The cost is that log-writing transactions queue from the first log write to comm
 The cursor is only valid within one database: after the database is torn down and rebuilt, or after `rxdb_change` is `TRUNCATE`d, `id` counts from the start again and an old cursor skips past every `id` of the new database.
 So the remote also carries an identity value: the `id` of the single-row table `rxdb_backend`, read through `rxdb_backend_id()` (the adapter's `backendId()`).
 Rebuilding the database rebuilds this table and generates a new value; `TRUNCATE rxdb_change` rotates it via the trigger `rxdb_change_rotate_backend_id`.
-The sync plugin `@aiao/rxdb-plugin-sync` stores it together with the cursor, and on mismatch stops syncing and reports `RemoteBackendMismatchError`; see [Sync strategy](../collaboration/sync.md#remote-reset).
+The sync plugin `@aiao/rx-plugin-sync` stores it together with the cursor, and on mismatch stops syncing and reports `RemoteBackendMismatchError`; see [Sync strategy](../collaboration/sync.md#remote-reset).
 
 ### QueryCache mode
 
@@ -62,8 +62,8 @@ sync of that `where`. Configuration and call surface: [Sync strategy · QueryCac
 ### Option 1: pass URL + key
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterSupabase } from '@aiao/rxdb-adapter-supabase';
+import { RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
 
 const rxdb = new RxDB({
   dbName: 'myapp',
@@ -223,7 +223,7 @@ Both errors carry JSON-text `details` with keys `op` / `schema` / `table` / `ent
 
 Distinguishing "rejected" from "no longer exists" relies on the existence probe `rxdb_existing_ids` (`SECURITY DEFINER`, only accepting tables with RxDB sync triggers attached), which answers "do these ids exist" bypassing row-level permissions and returns no column values. See [Supabase update push semantics migration](../migration/supabase-update-push.md) for upgrading from older versions.
 
-Every `p_changes` in a local push carries `clientId` and `localId`, which together form the remote idempotency key. The database must have the partial unique indexes from `docker/sql/01-rxdb-system-tables.sql` installed and use the same version of `rxdb_mutations`: on a pure retry batch the RPC returns the first commit's remoteId and skips duplicate entity upserts/deletes. The upgrade script keeps the earliest change per duplicate key, deletes the later duplicates, and only then creates the unique index.
+Every `p_changes` in a local push carries `clientId` and `localId`, which together form the remote idempotency key. The database must have the partial unique indexes from `docker/sql/01-rx-system-tables.sql` installed and use the same version of `rxdb_mutations`: on a pure retry batch the RPC returns the first commit's remoteId and skips duplicate entity upserts/deletes. The upgrade script keeps the earliest change per duplicate key, deletes the later duplicates, and only then creates the unique index.
 
 #### Logging cascade deletes
 
@@ -323,7 +323,7 @@ import {
   SupabaseConfigError,
   SupabaseNetworkError,
   SupabaseDataError
-} from '@aiao/rxdb-adapter-supabase';
+} from '@aiao/rx-adapter-supabase';
 
 try {
   await rxdb.connect('supabase');
@@ -372,12 +372,12 @@ local-only and use the SQLite family or PGlite; do not bypass the validation wit
 
 ### Make log id order equal commit order
 
-Existing deployments just re-run `docker/sql/02-rxdb-sync-functions.sql` once to install the `rxdb_change_serialize_append` trigger;
-no client upgrade needed, `01-rxdb-system-tables.sql` does not need a re-run. Changes already missed before the upgrade are not backfilled automatically; see the [migration guide](../migration/supabase-change-log-order.md).
+Existing deployments just re-run `docker/sql/02-rx-sync-functions.sql` once to install the `rxdb_change_serialize_append` trigger;
+no client upgrade needed, `01-rx-system-tables.sql` does not need a re-run. Changes already missed before the upgrade are not backfilled automatically; see the [migration guide](../migration/supabase-change-log-order.md).
 
 ### Install the remote identity
 
-Existing deployments first create the `rxdb_backend` table, then re-run the new `docker/sql/02-rxdb-sync-functions.sql` and the production permission script, and finally upgrade the client.
+Existing deployments first create the `rxdb_backend` table, then re-run the new `docker/sql/02-rx-sync-functions.sql` and the production permission script, and finally upgrade the client.
 A new client connecting to a database without `rxdb_backend_id()` gets `Could not find the function public.rxdb_backend_id` at the sync entry. Full steps in the [migration guide](../migration/supabase-remote-backend.md).
 
 When resetting the remote on purpose, tearing it down and rebuilding, or `TRUNCATE public.rxdb_change`, both rotate the identity automatically; existing clients stop and wait for the app to rebind.
@@ -385,20 +385,20 @@ Only `DELETE`ing logs without resetting the sequence keeps the cursor valid and 
 
 ### Install the batched sync status RPCs
 
-Existing deployments run the new `docker/sql/02-rxdb-sync-functions.sql`, their own `rxdb_caller_buckets` override, and the production permission script in one transaction to install `rxdb_entity_sync_infos` and `rxdb_pending_change_counts` ([Sync status RPCs](#sync-status-rpcs)), then upgrade the client. 02 resets `rxdb_caller_buckets()` to the platform default, so the override goes before the permission script. Old clients do not call the two functions and keep syncing; a new client against old SQL gets `Could not find the function public.rxdb_entity_sync_infos` from status queries and pulls. Full steps in the [migration guide](../migration/supabase-sync-status-batch.md).
+Existing deployments run the new `docker/sql/02-rx-sync-functions.sql`, their own `rxdb_caller_buckets` override, and the production permission script in one transaction to install `rxdb_entity_sync_infos` and `rxdb_pending_change_counts` ([Sync status RPCs](#sync-status-rpcs)), then upgrade the client. 02 resets `rxdb_caller_buckets()` to the platform default, so the override goes before the permission script. Old clients do not call the two functions and keep syncing; a new client against old SQL gets `Could not find the function public.rxdb_entity_sync_infos` from status queries and pulls. Full steps in the [migration guide](../migration/supabase-sync-status-batch.md).
 
 ### Update the UPDATE and cascade-delete functions
 
-Databases with existing system tables and idempotency indexes: first run the new `docker/sql/02-rxdb-sync-functions.sql` and `docker/sql/04-rxdb-utils-functions.sql` in the same database transaction in 02 → 04 order and commit together, then upgrade the client. The former updates DELETE capture; the latter updates UPDATE row returns and unified delete-log writes; the two must go together and must not be committed separately under write traffic.
+Databases with existing system tables and idempotency indexes: first run the new `docker/sql/02-rx-sync-functions.sql` and `docker/sql/04-rx-utils-functions.sql` in the same database transaction in 02 → 04 order and commit together, then upgrade the client. The former updates DELETE capture; the latter updates UPDATE row returns and unified delete-log writes; the two must go together and must not be committed separately under write traffic.
 
-Use `psql --single-transaction` with both `-f`s; in the Supabase SQL Editor, wrap the complete contents of both files in `BEGIN` / `COMMIT` in one execution. If the tool cannot execute atomically, block business writes in a maintenance window until both scripts are deployed. `01-rxdb-system-tables.sql` is unchanged in this release and needs no re-run for these two fixes; upgrading from even earlier versions still must satisfy the original system-table and push-receipt migration prerequisites. Full commands in the [migration guide](../migration/supabase-update-push.md).
+Use `psql --single-transaction` with both `-f`s; in the Supabase SQL Editor, wrap the complete contents of both files in `BEGIN` / `COMMIT` in one execution. If the tool cannot execute atomically, block business writes in a maintenance window until both scripts are deployed. `01-rx-system-tables.sql` is unchanged in this release and needs no re-run for these two fixes; upgrading from even earlier versions still must satisfy the original system-table and push-receipt migration prerequisites. Full commands in the [migration guide](../migration/supabase-update-push.md).
 
 ### Tighten change-log write permissions
 
-The base SQL `docker/sql/01-rxdb-system-tables.sql` and `03-business-tables.sql` grant `anon` / `authenticated` via `GRANT ALL ON ALL TABLES IN SCHEMA public`, and the change log table `public.rxdb_change` is among them. After the base SQL, run the production permission script once more:
+The base SQL `docker/sql/01-rx-system-tables.sql` and `03-business-tables.sql` grant `anon` / `authenticated` via `GRANT ALL ON ALL TABLES IN SCHEMA public`, and the change log table `public.rxdb_change` is among them. After the base SQL, run the production permission script once more:
 
 ```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docker/sql/production/rxdb-change-grants.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docker/sql/production/rx-change-grants.sql
 ```
 
 The script does four things:
@@ -408,7 +408,7 @@ The script does four things:
 - keeps `SELECT`. The pull function `rxdb_pull_changes` is `SECURITY INVOKER` and reads the logs under the caller's identity; Realtime also delivers the logs' `INSERT` events under the caller's identity. Revoking `SELECT` would break both pull and realtime sync at once;
 - revokes `INSERT` / `UPDATE` / `DELETE` / `TRUNCATE` on the remote identity table `rxdb_backend`, keeping `SELECT`. A client able to modify this row could make every client misjudge a remote reset and stop syncing; reads go through `rxdb_backend_id()`, and rotation only through the `TRUNCATE rxdb_change` trigger, both `SECURITY DEFINER`.
 
-The script can be re-run. Any script containing `GRANT ALL ON ALL TABLES IN SCHEMA public` (such as `docker/sql/01-rxdb-system-tables.sql`) loosens the permissions back when re-run, so always run this script after them — hence it is always last. The repository's development initialization script (`docker/init-db.sh`) and the CI Supabase environment both load it after 01–04, keeping development and production on the same footing; the repository's Supabase tests provision and clean up `rxdb_change` via the `service_role` identity, with `anon` read-only.
+The script can be re-run. Any script containing `GRANT ALL ON ALL TABLES IN SCHEMA public` (such as `docker/sql/01-rx-system-tables.sql`) loosens the permissions back when re-run, so always run this script after them — hence it is always last. The repository's development initialization script (`docker/init-db.sh`) and the CI Supabase environment both load it after 01–04, keeping development and production on the same footing; the repository's Supabase tests provision and clean up `rxdb_change` via the `service_role` identity, with `anon` read-only.
 
 After tightening, only two write paths remain for the logs:
 
@@ -448,10 +448,10 @@ Why separate:
 
 What happens when a push is rejected by policy depends on the database and client versions:
 
-| version                                                  | behavior                                                                                                                                                                                                                                                                                       |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| client does not send `p_receipts` (before push receipts) | whole batch rolls back: throws `SupabaseDataError` with `code` `42501` (rejected) or `RX001` (row no longer exists); the watermark does not advance and the whole batch stays pending                                                                                                          |
-| both client and database support push receipts           | per-entity handling: rejected entities get `rejectedAt` and `rejection` written and are not pushed again; other entities in the batch land as usual; the rejected list is exposed via `syncState.lastRejections`, see [Rejected pushes](../plugins/rxdb-plugin-sync/README.md#rejected-pushes) |
+| version                                                  | behavior                                                                                                                                                                                                                                                                                     |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| client does not send `p_receipts` (before push receipts) | whole batch rolls back: throws `SupabaseDataError` with `code` `42501` (rejected) or `RX001` (row no longer exists); the watermark does not advance and the whole batch stays pending                                                                                                        |
+| both client and database support push receipts           | per-entity handling: rejected entities get `rejectedAt` and `rejection` written and are not pushed again; other entities in the batch land as usual; the rejected list is exposed via `syncState.lastRejections`, see [Rejected pushes](../plugins/rx-plugin-sync/README.md#rejected-pushes) |
 
 See [Supabase push receipts migration](../migration/supabase-push-receipts.md) for the two version combinations and the upgrade order.
 
@@ -489,7 +489,7 @@ After confirming the new remote is the one to sync with, call `rxdb.syncManager.
 2. Confirm the `RxDBChange` table was added to the Realtime Publication
 3. Check whether the RLS (Row Level Security) policies allow reading
 
-If the startup log says `RLS self-check skipped because RPC "rxdb_check_rls" is not installed`, the database has not applied the latest `04-rxdb-utils-functions.sql` yet.
+If the startup log says `RLS self-check skipped because RPC "rxdb_check_rls" is not installed`, the database has not applied the latest `04-rx-utils-functions.sql` yet.
 
 ### clientId conflicts
 

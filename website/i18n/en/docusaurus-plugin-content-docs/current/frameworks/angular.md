@@ -1,18 +1,18 @@
 # Angular integration
 
-`@aiao/rxdb-angular` exposes Angular services, Signals, and directives for RxDB.
+`@aiao/rx-angular` exposes Angular services, Signals, and directives for RxDB.
 
 ## Install
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-angular
+npm install @aiao/rx @aiao/rx-angular
 ```
 
 ## Provide the database
 
 ```typescript
 import type { ApplicationConfig } from '@angular/core';
-import { provideRxDB } from '@aiao/rxdb-angular';
+import { provideRxDB } from '@aiao/rx-angular';
 
 export const appConfig: ApplicationConfig = {
   providers: [provideRxDB(rxdb)]
@@ -27,7 +27,7 @@ Inject `RxDB` for imperative operations and use the query helpers for Signals-ba
 
 ```typescript
 import { Component } from '@angular/core';
-import { useFindAll } from '@aiao/rxdb-angular';
+import { useFindAll } from '@aiao/rx-angular';
 
 @Component({
   template: `@for (todo of todos.value(); track todo.id) {
@@ -41,4 +41,4 @@ export class TodoListComponent {
 }
 ```
 
-See the [Angular API reference](/api/rxdb-angular/README.md) for providers, query helpers, and lifecycle behavior.
+See the [Angular API reference](/api/rx-angular/README.md) for providers, query helpers, and lifecycle behavior.

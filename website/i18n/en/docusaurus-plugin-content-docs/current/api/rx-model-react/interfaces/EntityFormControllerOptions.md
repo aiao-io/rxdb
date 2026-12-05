@@ -1,0 +1,69 @@
+# EntityFormControllerOptions
+
+Defined in: [rx-model/dist/entity-form/headless.d.ts:72](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L72)
+
+创建 headless 表单所需的输入。
+
+## Extended by
+
+- [`EntityDetailControllerOptions`](/api/rx-model-react/interfaces/EntityDetailControllerOptions.md)
+
+## Properties
+
+### data? \{#data\}
+
+```ts
+readonly data?: EntityFormData;
+```
+
+Defined in: [rx-model/dist/entity-form/headless.d.ts:74](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L74)
+
+---
+
+### entity? \{#entity\}
+
+```ts
+readonly entity?: Record<string, unknown>;
+```
+
+Defined in: [rx-model/dist/entity-form/headless.d.ts:75](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L75)
+
+---
+
+### fields \{#fields\}
+
+```ts
+readonly fields: readonly FormFieldConfig[];
+```
+
+Defined in: [rx-model/dist/entity-form/headless.d.ts:73](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L73)
+
+---
+
+### i18n? \{#i18n\}
+
+```ts
+readonly i18n?: ModelI18n;
+```
+
+Defined in: [rx-model/dist/entity-form/headless.d.ts:77](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L77)
+
+---
+
+### mode? \{#mode\}
+
+```ts
+readonly mode?: FormMode;
+```
+
+Defined in: [rx-model/dist/entity-form/headless.d.ts:76](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L76)
+
+---
+
+### relatedEntityProvider? \{#relatedentityprovider\}
+
+```ts
+readonly relatedEntityProvider?: RelatedEntityProvider;
+```
+
+Defined in: [rx-model/dist/entity-form/headless.d.ts:78](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rx-model/dist/entity-form/headless.d.ts#L78)

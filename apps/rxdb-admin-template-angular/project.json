@@ -21,7 +21,7 @@
           },
           {
             "glob": "*.wasm",
-            "input": "packages/rxdb-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist",
+            "input": "packages/rx-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist",
             "output": "sqlite-wasm/",
             "followSymlinks": true
           }
@@ -99,7 +99,7 @@
         "prepare-html",
         {
           "target": "build",
-          "projects": ["rxdb-admin-angular", "rxdb-model-angular", "rxdb-angular", "rxdb-i18n-angular"]
+          "projects": ["rx-admin-angular", "rx-model-angular", "rx-angular", "rx-i18n-angular"]
         }
       ]
     },
@@ -142,7 +142,7 @@
       "dependsOn": [
         {
           "target": "build",
-          "projects": ["rxdb-admin"]
+          "projects": ["rx-admin"]
         }
       ]
     },

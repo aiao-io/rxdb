@@ -1,7 +1,7 @@
-import type { EntityType } from '@aiao/rxdb';
-import type { I18n } from '@aiao/rxdb-i18n';
-import { I18nProvider } from '@aiao/rxdb-i18n-react';
-import type { SearchResult, SearchState } from '@aiao/rxdb-plugin-search';
+import type { EntityType } from '@aiao/rx';
+import type { I18n } from '@aiao/rx-i18n';
+import { I18nProvider } from '@aiao/rx-i18n-react';
+import type { SearchResult, SearchState } from '@aiao/rx-plugin-search';
 import { act, cleanup, render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -26,9 +26,9 @@ const mocks = vi.hoisted(() => ({
   }
 }));
 
-vi.mock('@aiao/rxdb-react', () => ({ useRxDB: () => mocks.database }));
-vi.mock('@aiao/rxdb-plugin-search-react', () => ({ useSearch: () => mocks.search }));
-vi.mock('@aiao/rxdb-admin-react', () => ({ useAdminStore: () => ({ extension: { searchPageSize: 20 } }) }));
+vi.mock('@aiao/rx-react', () => ({ useRxDB: () => mocks.database }));
+vi.mock('@aiao/rx-plugin-search-react', () => ({ useSearch: () => mocks.search }));
+vi.mock('@aiao/rx-admin-react', () => ({ useAdminStore: () => ({ extension: { searchPageSize: 20 } }) }));
 vi.mock('../shell/workbench-shell', () => ({
   SEARCH_PAGE_SIZE_KEY: 'searchPageSize',
   workbenchShell: { preferences: {} }

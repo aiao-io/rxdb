@@ -55,27 +55,27 @@ owner 于 2026-11-06 批准，是 [US-530](US-530-admin-shell-preferences-appear
 
 ## 技术笔记
 
-- [`ShortcutRegistry`](../../../packages/rxdb-admin/src/shortcuts/registry.ts) 与 [组合键语法](../../../packages/rxdb-admin/src/shortcuts/combo.ts)：含 Alt 的组合匹配 `event.code`，
+- [`ShortcutRegistry`](../../../packages/rx-admin/src/shortcuts/registry.ts) 与 [组合键语法](../../../packages/rx-admin/src/shortcuts/combo.ts)：含 Alt 的组合匹配 `event.code`，
   因为 macOS 上 ⌥L 的 `event.key` 是 `¬`。
-- [`PaletteController`](../../../packages/rxdb-admin/src/palette/controller.ts) 汇总同步 / 异步来源并管理选中项、最近使用与取消；
-  [`matchText` / `rankItems`](../../../packages/rxdb-admin/src/palette/fuzzy.ts) 产出带高亮区间的匹配与排序。
+- [`PaletteController`](../../../packages/rx-admin/src/palette/controller.ts) 汇总同步 / 异步来源并管理选中项、最近使用与取消；
+  [`matchText` / `rankItems`](../../../packages/rx-admin/src/palette/fuzzy.ts) 产出带高亮区间的匹配与排序。
 - 搜索句柄的 `state$` 与 `results$` 派生自同一份快照，状态先到、结果还是旧值；来源必须等 `state$` 结算后再读 `results$`，
   不能用 `combineLatest` 合并（会在状态已变而结果仍为空的瞬间结算，面板永远搜不到数据）。
-- 扩展偏好项由 [`extensionToItem`](../../../packages/rxdb-admin/src/preferences/schema/extension.ts) 转成同一套 `PreferenceItem`，抽屉无需特判。
+- 扩展偏好项由 [`extensionToItem`](../../../packages/rx-admin/src/preferences/schema/extension.ts) 转成同一套 `PreferenceItem`，抽屉无需特判。
 
 ## 实现文件
 
-- `packages/rxdb-admin/src/shortcuts/`、`src/palette/` — 快捷键与命令面板。
-- `packages/rxdb-admin/src/preferences/schema/extension.ts` — 扩展偏好项。
-- `packages/rxdb-admin-{react,vue,angular}/src/palette/`、`src/preferences/shortcut-list.*` — 三端命令面板与快捷键列表。
+- `packages/rx-admin/src/shortcuts/`、`src/palette/` — 快捷键与命令面板。
+- `packages/rx-admin/src/preferences/schema/extension.ts` — 扩展偏好项。
+- `packages/rx-admin-{react,vue,angular}/src/palette/`、`src/preferences/shortcut-list.*` — 三端命令面板与快捷键列表。
 - `apps/rxdb-admin-template-react/src/app/shell/record-search.ts`、`workbench-shell.ts` — 全文搜索来源与「每页条数」扩展。
 - `apps/rxdb-admin-template-react-e2e/src/admin-shell.spec.ts`、`admin-shell.a11y.spec.ts` — 快捷键、面板、扩展的组合验收。
 
 ## 验收证据
 
-- 核心单测：[快捷键](../../../packages/rxdb-admin/src/__tests__/shortcuts/registry.spec.ts)、[命令面板](../../../packages/rxdb-admin/src/__tests__/palette/controller.spec.ts)、[模糊匹配](../../../packages/rxdb-admin/src/__tests__/palette/fuzzy.spec.ts)。
+- 核心单测：[快捷键](../../../packages/rx-admin/src/__tests__/shortcuts/registry.spec.ts)、[命令面板](../../../packages/rx-admin/src/__tests__/palette/controller.spec.ts)、[模糊匹配](../../../packages/rx-admin/src/__tests__/palette/fuzzy.spec.ts)。
 - 应用单测：[全文搜索来源](../../../apps/rxdb-admin-template-react/src/app/shell/record-search.spec.ts)（状态与结果到达顺序、未连接、失败、取消）。
-- 三端组件单测：[React](../../../packages/rxdb-admin-react/src/__tests__/palette-lock.spec.tsx)、[Vue](../../../packages/rxdb-admin-vue/src/__tests__/palette-lock.spec.ts)、[Angular](../../../packages/rxdb-admin-angular/src/__tests__/palette-lock.spec.ts)。
+- 三端组件单测：[React](../../../packages/rx-admin-react/src/__tests__/palette-lock.spec.tsx)、[Vue](../../../packages/rx-admin-vue/src/__tests__/palette-lock.spec.ts)、[Angular](../../../packages/rx-admin-angular/src/__tests__/palette-lock.spec.ts)。
 - 真实工作台：[外壳验收](../../../apps/rxdb-admin-template-react-e2e/src/admin-shell.spec.ts)（面板、数据记录来源、快捷键启停、扩展驱动分页）与 [a11y 走查](../../../apps/rxdb-admin-template-react-e2e/src/admin-shell.a11y.spec.ts)。
 
 ## References

@@ -4,9 +4,9 @@ hello:
   description: Hello tag description
 
 rxdb:
-  label: RxDB
+  label: Rx
   permalink: /rxdb
-  description: RxDB 项目相关更新与思考
+  description: Rx 项目相关更新与思考
 
 Local-first:
   label: Local-first

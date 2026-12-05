@@ -1,6 +1,6 @@
-import { RxDBBackupError } from '@aiao/rxdb';
-import { I18n } from '@aiao/rxdb-i18n';
-import { I18nProvider } from '@aiao/rxdb-i18n-react';
+import { RxDBBackupError } from '@aiao/rx';
+import { I18n } from '@aiao/rx-i18n';
+import { I18nProvider } from '@aiao/rx-i18n-react';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { of } from 'rxjs';
@@ -17,14 +17,14 @@ const mocks = vi.hoisted(() => ({
   cleanupIncompleteRestore: vi.fn()
 }));
 
-vi.mock('@aiao/rxdb-react', () => ({ useRxDB: () => mocks }));
+vi.mock('@aiao/rx-react', () => ({ useRxDB: () => mocks }));
 vi.mock('../backup/backup-ops', async importOriginal => ({
   ...(await importOriginal<typeof import('../backup/backup-ops')>()),
   downloadBlob: vi.fn()
 }));
 
 function archive(): File {
-  const file = new File(['archive'], 'workbench.rxdb-backup');
+  const file = new File(['archive'], 'workbench.rx-backup');
   Object.defineProperty(file, 'stream', { value: () => new ReadableStream() });
   return file;
 }

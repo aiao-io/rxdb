@@ -115,7 +115,7 @@ AC#4 的「装机区间可查」意味着实例节点需要 `installed_at` / `re
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/` — 待建；实例 BOM
+- `packages/rx-plugin-bom/` — 待建；实例 BOM
 
 ## References
 

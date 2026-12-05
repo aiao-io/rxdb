@@ -16,9 +16,9 @@
 仓库内提供三套可运行演示，任选一个启动：
 
 ```bash
-pnpm nx serve dev-rxdb-angular
-pnpm nx serve dev-rxdb-react
-pnpm nx serve dev-rxdb-vue
+pnpm nx serve dev-rx-angular
+pnpm nx serve dev-rx-react
+pnpm nx serve dev-rx-vue
 ```
 
 看板、后台外壳、国际化和 P2P 的适用边界与本地运行入口见[能力与示例](./capabilities.md)。如需从最小代码开始，请继续阅读。
@@ -28,20 +28,20 @@ pnpm nx serve dev-rxdb-vue
 ### 核心包
 
 ```bash npm2yarn
-npm install @aiao/rxdb @aiao/rxdb-adapter-wa-sqlite rxjs
+npm install @aiao/rx @aiao/rx-adapter-wa-sqlite rxjs
 ```
 
 ### 框架集成（按需）
 
 ```bash npm2yarn
 # React
-npm install @aiao/rxdb-react
+npm install @aiao/rx-react
 
 # Vue 3
-npm install @aiao/rxdb-vue
+npm install @aiao/rx-vue
 
 # Angular
-npm install @aiao/rxdb-angular
+npm install @aiao/rx-angular
 ```
 
 完整的环境要求、WASM 路径与 Vite 配置详见 [安装与初始化](./install.md)。
@@ -51,7 +51,7 @@ npm install @aiao/rxdb-angular
 ### 1. 定义数据模型
 
 ```typescript
-import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
+import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 @Entity({
   name: 'Todo',
@@ -69,8 +69,8 @@ export class Todo extends EntityBase {}
 ### 2. 初始化数据库
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDB, SyncType } from '@aiao/rx';
+import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 
 const rxdb = new RxDB({
   dbName: 'myapp',
@@ -163,7 +163,7 @@ subscription.unsubscribe();
 ### React
 
 ```tsx
-import { RxDBProvider, useFind } from '@aiao/rxdb-react';
+import { RxDBProvider, useFind } from '@aiao/rx-react';
 
 function App() {
   return (
@@ -205,7 +205,7 @@ function TodoList() {
 
 ```vue
 <script lang="ts" setup>
-import { useFind } from '@aiao/rxdb-vue';
+import { useFind } from '@aiao/rx-vue';
 
 const {
   value: todos,
@@ -235,7 +235,7 @@ const {
 
 ```typescript
 import { Component } from '@angular/core';
-import { provideRxDB, useFind } from '@aiao/rxdb-angular';
+import { provideRxDB, useFind } from '@aiao/rx-angular';
 
 @Component({
   selector: 'app-todo-list',

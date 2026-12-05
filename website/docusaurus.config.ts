@@ -41,7 +41,7 @@ const config: Config = {
   },
 
   // 在此处设置站点的生产 URL
-  url: 'https://rxdb.aiao.io',
+  url: 'https://rx.aiao.io',
   // 设置站点服务的 /<baseUrl>/ 路径名
   // 对于 GitHub Pages 部署，通常是 '/<projectName>/'
   baseUrl: '/',
@@ -49,7 +49,7 @@ const config: Config = {
   // GitHub Pages 部署配置
   // 如果不使用 GitHub Pages，则不需要这些配置
   organizationName: 'aiao-io', // 通常是您的 GitHub 组织/用户名
-  projectName: 'rxdb', // 通常是您的仓库名称
+  projectName: 'rx', // 通常是您的仓库名称
 
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
@@ -121,7 +121,7 @@ const config: Config = {
           sidebarPath: './sidebars.ts',
           // 请更改为您的仓库
           // 删除此项可移除"编辑此页面"链接
-          editUrl: 'https://github.com/aiao-io/rxdb/tree/main/website/',
+          editUrl: 'https://github.com/aiao-io/rx/tree/main/website/',
           editLocalizedFiles: true,
           showLastUpdateAuthor: true,
           showLastUpdateTime: true,
@@ -169,7 +169,7 @@ const config: Config = {
         { to: '/blog', label: '博客', position: 'left' },
         { type: 'localeDropdown', position: 'right' },
         {
-          href: 'https://github.com/aiao-io/rxdb',
+          href: 'https://github.com/aiao-io/rx',
           position: 'right',
           className: 'header-github-link',
           'aria-label': 'GitHub repository'
@@ -198,9 +198,9 @@ const config: Config = {
         {
           title: '社区',
           items: [
-            { label: 'GitHub', href: 'https://github.com/aiao-io/rxdb' },
-            { label: '更新日志', href: 'https://github.com/aiao-io/rxdb/blob/main/CHANGELOG.md' },
-            { label: '贡献指南', href: 'https://github.com/aiao-io/rxdb/blob/main/CONTRIBUTING.md' }
+            { label: 'GitHub', href: 'https://github.com/aiao-io/rx' },
+            { label: '更新日志', href: 'https://github.com/aiao-io/rx/blob/main/CHANGELOG.md' },
+            { label: '贡献指南', href: 'https://github.com/aiao-io/rx/blob/main/CONTRIBUTING.md' }
           ]
         }
       ],

@@ -1,13 +1,13 @@
 # 框架无关核心
 
-`@aiao/rxdb-model` 是纯逻辑层，不依赖任何 UI 框架，可被任意前端技术栈消费。所有 UI 组件的渲染配置与校验都由这里的函数从实体元数据派生。
+`@aiao/rx-model` 是纯逻辑层，不依赖任何 UI 框架，可被任意前端技术栈消费。所有 UI 组件的渲染配置与校验都由这里的函数从实体元数据派生。
 
 ## 字段值工具
 
 解析（原始输入 → 类型值）、格式化（类型值 → 展示字符串）与结构相等比较：
 
 ```typescript
-import { parseEntityFieldValue, formatEntityFieldValue, structuralEqual } from '@aiao/rxdb-model';
+import { parseEntityFieldValue, formatEntityFieldValue, structuralEqual } from '@aiao/rx-model';
 
 // '2026-10-09' → ISO 字符串；'a,b' → ['a', 'b']；非法输入返回 null 而不抛异常
 const parsed = parseEntityFieldValue('date', '2026-10-09');
@@ -22,7 +22,7 @@ structuralEqual({ a: 1, b: 2 }, { b: 2, a: 1 }); // true
 ## 表单：字段配置、双向转换与校验
 
 ```typescript
-import { getEntityMetadata } from '@aiao/rxdb';
+import { getEntityMetadata } from '@aiao/rx';
 import {
   buildFormFields,
   createDefaultFormData,
@@ -31,7 +31,7 @@ import {
   validateForm,
   type EntityFormData,
   type EntityInstance
-} from '@aiao/rxdb-model';
+} from '@aiao/rx-model';
 import { Todo } from './entities/Todo';
 
 const metadata = getEntityMetadata(Todo);
@@ -66,7 +66,7 @@ async function saveForm(todo: EntityInstance, formData: EntityFormData): Promise
 `buildDetailTabs` 生成一个基础表单区块，并为每个一对多/多对多关系生成一个表格区块：
 
 ```typescript
-import { buildDetailTabs } from '@aiao/rxdb-model';
+import { buildDetailTabs } from '@aiao/rx-model';
 
 const tabs = buildDetailTabs(metadata);
 // [{ key: 'basic', type: 'form', label: '基本信息' }, { key, type: 'table', relationName, … }, …]
@@ -77,7 +77,7 @@ const tabs = buildDetailTabs(metadata);
 `buildEditableColumns` 按固定顺序产出列：ID 列 → 普通属性列（跳过 `id` / `createdAt` / `updatedAt` 与审计字段 `createdBy` / `updatedBy`）→ 计算属性列 → 外键关系列 → `createdAt` / `updatedAt` 系统时间列 → 操作列（查看 + 删除）：
 
 ```typescript
-import { actionsColumn, buildEditableColumns, deriveEntityCapabilities } from '@aiao/rxdb-model';
+import { actionsColumn, buildEditableColumns, deriveEntityCapabilities } from '@aiao/rx-model';
 
 const { canDelete } = deriveEntityCapabilities(metadata);
 const columns = buildEditableColumns(metadata, {
@@ -96,8 +96,8 @@ const columns = buildEditableColumns(metadata, {
 查询条件树（规则、AND/OR 分组、嵌套）的完整操作面，与仓库查询格式互为可转换表示：
 
 ```typescript
-import { getEntityMetadata } from '@aiao/rxdb';
-import { createQueryBuilderService, createSchemaFromEntity } from '@aiao/rxdb-model';
+import { getEntityMetadata } from '@aiao/rx';
+import { createQueryBuilderService, createSchemaFromEntity } from '@aiao/rx-model';
 import { Todo } from './entities/Todo';
 
 // 字段元数据从实体元数据派生；校验按它判断字段是否存在、操作符与值是否匹配字段类型

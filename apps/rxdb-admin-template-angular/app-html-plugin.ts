@@ -1,4 +1,4 @@
-import type { BootstrapScriptOptions } from '@aiao/rxdb-admin';
+import type { BootstrapScriptOptions } from '@aiao/rx-admin';
 import type { Plugin } from 'vite';
 import { appConfig, type AppConfig } from './src/app/app-config.ts';
 const escapeHtml = (value: string): string =>

@@ -1,0 +1,28 @@
+# findActiveRoot()
+
+```ts
+function findActiveRoot<T>(nodes, url): MenuNode<T> | undefined;
+```
+
+Defined in: [layout/menu.ts:97](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu.ts#L97)
+
+当前地址所属的一级节点。
+
+## Type Parameters
+
+| Type Parameter                    |
+| --------------------------------- |
+| <a id="type-parameter-t"></a> `T` |
+
+## Parameters
+
+| Parameter | Type                                                                     | Description |
+| --------- | ------------------------------------------------------------------------ | ----------- |
+| `nodes`   | readonly [`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt;[] | 菜单树。    |
+| `url`     | `string`                                                                 | 当前地址。  |
+
+## Returns
+
+[`MenuNode`](/api/rx-admin/interfaces/MenuNode.md)&lt;`T`&gt; \| `undefined`
+
+一级节点；没有匹配返回 `undefined`。
