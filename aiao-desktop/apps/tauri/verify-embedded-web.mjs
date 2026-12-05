@@ -54,37 +54,56 @@ function describeLinkedAsset(binary, candidates, label) {
   };
 }
 
-export function verifyEmbeddedWeb(web, cargoBuild, binaries) {
+function buildChunks(web, names, cargoBuild) {
+  const unique = new Set(names);
+  assert(
+    unique.size === names.length && names.every(name => /^chunk-[A-Za-z0-9_-]+\.js$/u.test(name)),
+    'Invalid or duplicate build chunk name.'
+  );
+  return new Map(
+    names.map(name => {
+      const bytes = readFileSync(join(web, name));
+      return [name, { digest: sha256(bytes), candidates: exactAsset(cargoBuild, name, bytes) }];
+    })
+  );
+}
+
+function exactAsset(cargoBuild, name, bytes) {
+  assert(bytes.length > 0, `${name}: empty Web asset.`);
+  return candidates(cargoBuild, { name, maxBytes: bytes.length, matches: value => value.equals(bytes) });
+}
+
+export function verifyEmbeddedWeb(web, cargoBuild, binaries, chunks = []) {
   assert(binaries.length > 0, 'At least one native executable is required.');
   const index = readFileSync(join(web, indexName));
   const refs = indexReferences(index);
   assert(refs, 'Web index must identify one hashed module entry and one hashed stylesheet.');
   const { entry, stylesheet } = refs;
   const files = { entry: readFileSync(join(web, entry)), stylesheet: readFileSync(join(web, stylesheet)) };
-  const exact = (key, bytes) => {
-    assert(bytes.length > 0, `${refs[key]}: empty Web asset.`);
-    return { name: refs[key], maxBytes: bytes.length, matches: value => value.equals(bytes) };
-  };
-  const specs = {
-    index: {
-      name: indexName,
-      maxBytes: index.length + 16 * 1024,
-      matches: value => {
-        const linked = indexReferences(value);
-        return linked?.entry === entry && linked?.stylesheet === stylesheet;
-      }
-    },
-    entry: exact('entry', files.entry),
-    stylesheet: exact('stylesheet', files.stylesheet)
-  };
-  const assets = Object.entries(specs).map(([key, spec]) => [key, spec.name, candidates(cargoBuild, spec)]);
+  const indexes = candidates(cargoBuild, {
+    name: indexName,
+    maxBytes: index.length + 16 * 1024,
+    matches: value => {
+      const linked = indexReferences(value);
+      return linked?.entry === entry && linked?.stylesheet === stylesheet;
+    }
+  });
+  const assets = [
+    ['index', indexName, indexes],
+    ['entry', entry, exactAsset(cargoBuild, entry, files.entry)],
+    ['stylesheet', stylesheet, exactAsset(cargoBuild, stylesheet, files.stylesheet)]
+  ];
+  const additional = buildChunks(web, chunks, cargoBuild);
   return {
     source: {
       indexSha256: sha256(index),
       entry,
       entrySha256: sha256(files.entry),
       stylesheet,
-      stylesheetSha256: sha256(files.stylesheet)
+      stylesheetSha256: sha256(files.stylesheet),
+      ...(additional.size && {
+        additionalAssets: Object.fromEntries([...additional].map(([name, value]) => [name, value.digest]))
+      })
     },
     executables: binaries.map(path => {
       const binary = readFileSync(path);
@@ -93,19 +112,36 @@ export function verifyEmbeddedWeb(web, cargoBuild, binaries) {
         key,
         describeLinkedAsset(binary, values, `${filename}: ${name}`)
       ]);
-      return { filename, executableSha256: sha256(binary), assets: Object.fromEntries(linked) };
+      const additionalAssets = Object.fromEntries(
+        [...additional].map(([name, value]) => [
+          name,
+          describeLinkedAsset(binary, value.candidates, `${filename}: ${name}`)
+        ])
+      );
+      return {
+        filename,
+        executableSha256: sha256(binary),
+        assets: Object.fromEntries(linked),
+        ...(additional.size && { additionalAssets })
+      };
     })
   };
 }
 
 if (import.meta.main) {
   try {
-    const [web, cargoBuild, ...binaries] = process.argv.slice(2);
+    const [web, cargoBuild, ...rest] = process.argv.slice(2);
     assert(
-      web && cargoBuild && binaries.length,
-      'Usage: verify-embedded-web.mjs <browser-dist> <cargo-build> <executable> [...]'
+      web && cargoBuild,
+      'Usage: verify-embedded-web.mjs <browser-dist> <cargo-build> <executable> [...] [--asset=chunk-*.js]'
     );
-    console.log(JSON.stringify(verifyEmbeddedWeb(web, cargoBuild, binaries), null, 2));
+    const binaries = [];
+    const chunks = [];
+    for (const arg of rest) {
+      if (arg.startsWith('--asset=')) chunks.push(arg.slice('--asset='.length));
+      else binaries.push(arg);
+    }
+    console.log(JSON.stringify(verifyEmbeddedWeb(web, cargoBuild, binaries, chunks), null, 2));
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

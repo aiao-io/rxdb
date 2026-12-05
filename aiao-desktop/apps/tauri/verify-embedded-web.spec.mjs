@@ -9,13 +9,15 @@ import { verifyEmbeddedWeb } from './verify-embedded-web.mjs';
 
 const entry = 'main-WEB123.js';
 const stylesheet = 'styles-ABC123.css';
+const musicChunk = 'chunk-Biok7KKk.js';
+const music = Buffer.from('export const MusicApp = 1;');
 const javascript = Buffer.from('globalThis.desktop = "current release";');
 const css = Buffer.from('html { color: black; }');
 const webIndex = `<link rel="stylesheet" href="${stylesheet}"><script src="${entry}" type="module"></script>`;
 const nativeIndex = `<!DOCTYPE html><style nonce="__TAURI_STYLE_NONCE__"></style>${webIndex}`;
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 
-function fixture(t, { index = nativeIndex, script = javascript, styles = css, compress = true } = {}) {
+function fixture(t, { index = nativeIndex, script = javascript, styles = css, compress = true, chunk = music } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'adesk-embedded-web-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const web = join(root, 'browser');
@@ -26,11 +28,13 @@ function fixture(t, { index = nativeIndex, script = javascript, styles = css, co
   writeFileSync(join(web, entry), javascript);
   writeFileSync(join(web, stylesheet), css);
   writeFileSync(join(web, 'index.html'), webIndex);
+  writeFileSync(join(web, musicChunk), music);
   const pack = value => (compress ? brotliCompressSync(value) : Buffer.from(value));
   const packed = [
     ['index.html', index],
     ['entry.js', script],
-    ['asset.css', styles]
+    ['asset.css', styles],
+    ['music.js', chunk]
   ].map(([name, value]) => {
     const bytes = pack(value);
     writeFileSync(join(assets, name), bytes);
@@ -87,4 +91,33 @@ test('拒绝没有可执行文件或没有唯一入口的输入', t => {
   assert.throws(() => verifyEmbeddedWeb(web, build, []), /executable/);
   writeFileSync(join(web, 'index.html'), `${webIndex}${webIndex}`);
   assert.throws(() => verifyEmbeddedWeb(web, build, [binary]), /Web index/);
+});
+
+test('指定的按需模块必须和正式 Web 字节一致，且实际链接到每个候选', t => {
+  const { root, web, build, binary, packed } = fixture(t);
+  const report = verifyEmbeddedWeb(web, build, [binary], [musicChunk]);
+  assert.deepEqual(report.source.additionalAssets, { [musicChunk]: hash(music) });
+  assert.deepEqual(report.executables[0].additionalAssets[musicChunk], {
+    decodedSha256: hash(music),
+    decodedBytes: music.length,
+    packedSha256: hash(packed[3]),
+    packedBytes: packed[3].length,
+    encoding: 'br'
+  });
+  const stale = join(root, 'aiao-desktop.exe');
+  writeFileSync(stale, Buffer.concat(packed.slice(0, 3)));
+  assert.throws(() => verifyEmbeddedWeb(web, build, [binary, stale], [musicChunk]), /aiao-desktop.exe: chunk-Biok7KKk/);
+
+  const different = fixture(t, { chunk: Buffer.from('stale chunk') });
+  assert.throws(
+    () => verifyEmbeddedWeb(different.web, different.build, [different.binary], [musicChunk]),
+    /no matching Web asset/u
+  );
+});
+
+test('拒绝非构建块文件名、重复名称及直接指定入口', t => {
+  const { web, build, binary } = fixture(t);
+  for (const names of [[`../${musicChunk}`], [musicChunk, musicChunk], [entry], ['redirect.js'], ['']]) {
+    assert.throws(() => verifyEmbeddedWeb(web, build, [binary], names), /Invalid or duplicate build chunk/u);
+  }
 });
