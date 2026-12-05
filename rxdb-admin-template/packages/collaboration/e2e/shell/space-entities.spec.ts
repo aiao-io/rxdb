@@ -1,5 +1,5 @@
-import { expect, test, type CDPSession, type Page, type Request } from '@playwright/test';
-import { roleFixture } from '../fixtures.js';
+import { expect, test, type Browser, type CDPSession, type Locator, type Page, type Request } from '@playwright/test';
+import { roleFixture, type RoleFixture } from '../fixtures.js';
 import {
   accountContext,
   actionIcon,
@@ -25,6 +25,7 @@ import {
   openBranchMenu,
   openView,
   pushBranch,
+  recordValue,
   rowOf,
   syncGroup,
   t
@@ -58,6 +59,81 @@ async function chooseViewOption(page: Page, label: string, option: string) {
 /** 列表里当前列出的分类名（不重选实体，保留地址里的筛选）。 */
 async function listedNames(page: Page): Promise<unknown[]> {
   return ((await listRecords(page, ['name'])) ?? []).map(record => record['name']).sort();
+}
+
+/** 列表视图设置里按分类名升序排序，等列表跟着重排（字符串按 Unicode 码点比较：乙 U+4E59 在 甲 U+7532 之前）。 */
+async function sortCategoriesAscending(page: Page) {
+  await editor(page).getByText(t('排序'), { exact: true }).click();
+  await chooseViewOption(page, t('添加排序字段'), t('分类名'));
+  await chooseViewOption(page, t('{p0}排序方向').replace('{p0}', t('分类名')), t('升序'));
+  await expect
+    .poll(async () => ((await listRecords(page, ['name'])) ?? []).map(record => record['name']))
+    .toEqual(['乙分类', '甲分类']);
+  await page.keyboard.press('Escape');
+}
+
+/** 把列表滚到最后一行（表格画在画布上，经表格实例滚动）。 */
+async function scrollListToEnd(page: Page) {
+  await editor(page)
+    .locator('canvas')
+    .first()
+    .evaluate(canvas => {
+      const table = (
+        canvas as unknown as {
+          __vtable__: { rowCount: number; scrollToCell(cell: { col: number; row: number }): void };
+        }
+      ).__vtable__;
+      table.scrollToCell({ col: 0, row: table.rowCount - 1 });
+    });
+}
+
+/** 在列表工具栏的筛选里加一条「名称包含 text」的条件并确定（与本机数据实体页同一套筛选）。 */
+async function filterNameContains(page: Page, text: string) {
+  await editor(page)
+    .getByRole('button', { name: t('筛选') })
+    .click();
+  await page.getByRole('button', { name: t('添加第一个条件') }).click();
+  const rule = page.locator('.rxdb-query-rule').first();
+  await rule.locator('button[data-rxdb-query-picker]').first().click();
+  await page.locator('[role="treeitem"][data-rxdb-field="name"]').click();
+  await rule.locator('button[data-rxdb-query-picker]').nth(1).click();
+  await page.locator('[role="option"][data-rxdb-option="contains"]').click();
+  await rule.locator(`input[placeholder="${t('输入值')}"]`).fill(text);
+  await page.getByRole('button', { name: t('确定'), exact: true }).click();
+}
+
+/**
+ * 管理员（持有合并权）在无需审核的工作台里建好分属三个实体的记录并一键合并进主干（ADMIN-US-262 步骤四）：
+ * 分类「乙分类」「甲分类」、资产「甲资产」（分类甲分类）、项目「甲项目」。之后进入工作台的账号首次载入就带着它们。
+ */
+async function seedMain(browser: Browser, baseURL: string | undefined, fixture: RoleFixture) {
+  const adminSide = await accountContext(browser, baseURL, fixture.accounts.admin);
+  const admin = adminSide.page;
+  await enterWorkbench(admin);
+  await createTask(admin, '主干种子');
+  await createRecord(admin, '资产分类', { 分类名: '乙分类' });
+  await createRecord(admin, '资产分类', { 分类名: '甲分类' });
+  await createRecord(admin, '资产', { 名称: '甲资产' }, { 分类: '甲分类' });
+  await createRecord(admin, '项目', { 项目名: '甲项目' });
+  await pushBranch(admin);
+  await mergeToMain(admin);
+  await adminSide.context.close();
+}
+
+/** 以查看方式打开「甲分类」的详情：没有保存入口，字段只读，直接关闭。 */
+async function viewCategoryReadOnly(page: Page) {
+  const view = await actionIcon(page, 'view-action', await rowOf(page, '资产分类', 'name', '甲分类'));
+  await page.mouse.click(view.x, view.y);
+  // 查看方式的字段是只读的：显示为文字或只读输入框，两种都不能编辑
+  const name = field(page, '分类名');
+  await expect(async () => {
+    const input = name.locator('input');
+    expect((await input.count()) ? await input.inputValue() : await name.innerText()).toContain('甲分类');
+  }).toPass();
+  await expect(name.locator('input:not([readonly]):not([disabled])')).toHaveCount(0);
+  await expect(page.getByRole('dialog').getByRole('button', { name: t('保存'), exact: true })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 }
 
 /**
@@ -121,21 +197,11 @@ test(
 );
 
 test(
-  '主干有分属多个实体的记录：只读成员按列排序、滚到底、以查看方式打开详情后直接关闭，断网后重复；列出的与主干一致，全程没有修改（AC#1、AC#3 的查看方式）',
+  '主干有分属多个实体的记录：只读成员筛选、按列排序、滚到底、以查看方式打开详情后直接关闭，断网后重复；列出的与主干一致，全程没有修改（AC#1、AC#3 的查看方式）',
   bilingual,
   async ({ page, browser, baseURL }) => {
     const fixture = await roleFixture(page.request, 0, 'none');
-    // 管理员（持有合并权）在无需审核的工作台里建两个实体的记录，一键合并进主干（ADMIN-US-262 步骤四）
-    const adminSide = await accountContext(browser, baseURL, fixture.accounts.admin);
-    const admin = adminSide.page;
-    await enterWorkbench(admin);
-    await createTask(admin, '主干种子');
-    await createRecord(admin, '资产分类', { 分类名: '乙分类' });
-    await createRecord(admin, '资产分类', { 分类名: '甲分类' });
-    await createRecord(admin, '资产', { 名称: '甲资产' }, { 分类: '甲分类' });
-    await pushBranch(admin);
-    await mergeToMain(admin);
-    await adminSide.context.close();
+    await seedMain(browser, baseURL, fixture);
 
     await login(page, fixture.accounts.viewer);
     await enterWorkbench(page);
@@ -147,43 +213,55 @@ test(
       }
       await expectList(page, '资产', 'name', ['甲资产']);
       await expectList(page, '资产分类', 'name', ['甲分类', '乙分类']);
-      // 排序：按分类名升序，列表跟着重排。字符串按 Unicode 码点比较（乙 U+4E59 在 甲 U+7532 之前），升序与默认的 id 降序
-      // 顺序不同，证明排序生效
-      await editor(page).getByText(t('排序'), { exact: true }).click();
-      await chooseViewOption(page, t('添加排序字段'), t('分类名'));
-      await chooseViewOption(page, t('{p0}排序方向').replace('{p0}', t('分类名')), t('升序'));
-      await expect
-        .poll(async () => ((await listRecords(page, ['name'])) ?? []).map(record => record['name']))
-        .toEqual(['乙分类', '甲分类']);
-      await page.keyboard.press('Escape');
-      // 滚到底：最后一行可见
-      await editor(page)
-        .locator('canvas')
-        .first()
-        .evaluate(canvas => {
-          const table = (
-            canvas as unknown as {
-              __vtable__: { rowCount: number; scrollToCell(cell: { col: number; row: number }): void };
-            }
-          ).__vtable__;
-          table.scrollToCell({ col: 0, row: table.rowCount - 1 });
-        });
-      // 以查看方式打开一条记录的详情：没有保存入口，字段只读；直接关闭
-      const view = await actionIcon(page, 'view-action', await rowOf(page, '资产分类', 'name', '甲分类'));
-      await page.mouse.click(view.x, view.y);
-      // 查看方式的字段是只读的：显示为文字或只读输入框，两种都不能编辑
-      const name = field(page, '分类名');
-      await expect(async () => {
-        const input = name.locator('input');
-        expect((await input.count()) ? await input.inputValue() : await name.innerText()).toContain('甲分类');
-      }).toPass();
-      await expect(name.locator('input:not([readonly]):not([disabled])')).toHaveCount(0);
-      await expect(page.getByRole('dialog').getByRole('button', { name: t('保存'), exact: true })).toHaveCount(0);
-      await page.keyboard.press('Escape');
-      await expect(page.getByRole('dialog')).toHaveCount(0);
+      // 筛选：名称包含「甲」只留一条，清除后回到全部
+      await filterNameContains(page, '甲');
+      await expect.poll(() => listedNames(page)).toEqual(['甲分类']);
+      await editor(page).getByTestId('clear-filter').click();
+      await expect.poll(() => listedNames(page)).toEqual(['乙分类', '甲分类']);
+      // 排序：按分类名升序，列表跟着重排；升序与默认的 id 降序顺序不同，证明排序生效
+      await sortCategoriesAscending(page);
+      await scrollListToEnd(page);
+      // 以查看方式打开一条记录的详情后直接关闭
+      await viewCategoryReadOnly(page);
       await expect(badge(page)).toHaveCount(0);
     }
     await page.context().setOffline(false);
+  }
+);
+
+test(
+  '编辑者逐个实体浏览：筛选、排序、滚到底、打开详情后直接关闭，断网后重复；列出的与主干一致，全程没有修改，主干不变（AC#1）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    const fixture = await roleFixture(page.request, 0, 'none');
+    await seedMain(browser, baseURL, fixture);
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    const main = await mainRecords(page, fixture, fixture.workbench);
+    await expect(page.locator('.collaboration')).toHaveAttribute('data-offline-ready', 'true');
+    for (const online of [true, false]) {
+      if (!online) {
+        await page.context().setOffline(true);
+        await page.reload();
+      }
+      // 每个实体各有地址，列出的记录与主干一致
+      await expectList(page, '资产', 'name', ['甲资产']);
+      await expectList(page, '项目', 'name', ['甲项目']);
+      await expectList(page, '资产分类', 'name', ['乙分类', '甲分类']);
+      // 筛选：名称包含「甲」只留一条，清除后回到全部
+      await filterNameContains(page, '甲');
+      await expect.poll(() => listedNames(page)).toEqual(['甲分类']);
+      await editor(page).getByTestId('clear-filter').click();
+      await expect.poll(() => listedNames(page)).toEqual(['乙分类', '甲分类']);
+      await sortCategoriesAscending(page);
+      await scrollListToEnd(page);
+      // 打开详情后直接关闭：有编辑权时详情是编辑方式，不改动、不保存
+      expect(await recordValue(page, '资产分类', ['name', '甲分类'], '分类名')).toBe('甲分类');
+      await expect(badge(page)).toHaveCount(0);
+      await expect(page.getByTestId('entity-load-failed')).toHaveCount(0);
+    }
+    await page.context().setOffline(false);
+    expect(await mainRecords(page, fixture, fixture.workbench)).toBe(main);
   }
 );
 
@@ -218,6 +296,42 @@ test(
     await page.reload();
     await expectList(page, '资产分类', 'name', ['改过的分类']);
     await expect(badge(page)).toHaveText('1');
+  }
+);
+
+test(
+  '三个实体里各做一处并保存：新增一条、编辑一条、删除一条，↑N 为 3，命令入口没有请求；刷新后三处都在；另一账号看不到、主干不变（AC#2）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    const fixture = await roleFixture(page.request, 0, 'none');
+    await seedMain(browser, baseURL, fixture);
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    const main = await mainRecords(page, fixture, fixture.workbench);
+    await createTask(page, '三个实体各一处');
+    const sent = commandLog(page);
+    await createRecord(page, '资产分类', { 分类名: '新增的分类' });
+    await editRecord(page, '项目', ['name', '甲项目'], { 项目名: ['甲项目', '改过的项目'] });
+    await deleteRecord(page, '资产', ['name', '甲资产']);
+    await expect(badge(page)).toHaveText('3');
+    expect(sent).toEqual([]);
+    await expectList(page, '资产分类', 'name', ['乙分类', '甲分类', '新增的分类']);
+    await expectList(page, '项目', 'name', ['改过的项目']);
+    await expectList(page, '资产', 'name', []);
+    expect(await mainRecords(page, fixture, fixture.workbench)).toBe(main);
+    // 另一账号进入工作台：三个实体里都还是主干的样子
+    const other = await accountContext(browser, baseURL, fixture.accounts.viewer);
+    await enterWorkbench(other.page);
+    await expectList(other.page, '资产分类', 'name', ['乙分类', '甲分类']);
+    await expectList(other.page, '项目', 'name', ['甲项目']);
+    await expectList(other.page, '资产', 'name', ['甲资产']);
+    await other.context.close();
+    // 刷新后三处修改都在，↑N 仍为 3
+    await page.reload();
+    await expectList(page, '资产分类', 'name', ['乙分类', '甲分类', '新增的分类']);
+    await expectList(page, '项目', 'name', ['改过的项目']);
+    await expectList(page, '资产', 'name', []);
+    await expect(badge(page)).toHaveText('3');
   }
 );
 
@@ -286,6 +400,43 @@ test(
 );
 
 test(
+  '只读成员与审核者只用键盘走一遍：Tab 依次经过的控件里没有新增与删除；说明是读屏可读的状态；详情以查看方式打开（AC#3）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    const fixture = await roleFixture(page.request, 0, 'none');
+    await seedMain(browser, baseURL, fixture);
+    for (const role of ['viewer', 'reviewer'] as const) {
+      await login(page, fixture.accounts[role]);
+      await enterWorkbench(page);
+      await entityTab(page, '资产分类');
+      await expectList(page, '资产分类', 'name', ['乙分类', '甲分类']);
+      const notice = page.getByTestId('space-entity-readonly');
+      await expect(notice).toHaveAttribute('role', 'status');
+      // 焦点从实体页顶部出发，只按 Tab 走四十下，记下每一站的可访问名称
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      const stops: string[] = [];
+      for (let step = 0; step < 40; step++) {
+        await page.keyboard.press('Tab');
+        stops.push(
+          await page.evaluate(() => {
+            const element = document.activeElement as HTMLElement | null;
+            const label = element?.getAttribute('aria-label') ?? element?.innerText ?? '';
+            return label.trim().split('\n')[0];
+          })
+        );
+      }
+      // 走得到列表工具栏的筛选，却没有新增与删除
+      expect(stops).toContain(t('筛选'));
+      expect(stops).not.toContain(t('+ 新增'));
+      expect(stops.filter(stop => stop.includes(t('删除')))).toEqual([]);
+      await expect(addButton(page)).toHaveCount(0);
+      await viewCategoryReadOnly(page);
+      await logout(page);
+    }
+  }
+);
+
+test(
   '编辑表单有未保存的输入：离开前浏览器提示；点侧栏另一个菜单与后退都被拦下、焦点回到表单并提示；有未保存的标记；取消后可以离开（AC#4）',
   bilingual,
   async ({ page }) => {
@@ -321,6 +472,39 @@ test(
     await expect(marker).toHaveCount(0);
     await changesLink(page).click();
     await expect(page).toHaveURL(/\/changes$/);
+  }
+);
+
+test(
+  '未保存的输入：后退被拦下并提示、焦点回到表单；保存之后标记消失，可以离开，再后退不再被拦（AC#4）',
+  bilingual,
+  async ({ page }) => {
+    const fixture = await roleFixture(page.request);
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    await createTask(page, '保存后离开');
+    await entityTab(page, '资产分类');
+    await addButton(page).click();
+    await fillField(page, '分类名', '保存了再走');
+    const marker = page.locator('[data-testid="space-entities"] [data-unsaved-input]');
+    await expect(marker).toBeVisible();
+    const prompt = page.getByText(t('先在编辑界面里保存或取消未保存的输入'), { exact: true });
+    await expect(prompt).toHaveCount(0);
+    const here = page.url();
+    // 点浏览器后退：被拦下，焦点回到表单，提示出现
+    await page.goBack();
+    await expect(prompt.first()).toBeVisible();
+    await expect(page).toHaveURL(here);
+    expect(await page.evaluate(() => !!document.activeElement?.closest('dialog[open], [role="dialog"]'))).toBe(true);
+    await expect(marker).toBeVisible();
+    // 保存：标记消失，侧栏的另一个菜单可以进入
+    await page.getByRole('button', { name: t('保存'), exact: true }).click();
+    await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toHaveCount(0);
+    await expect(marker).toHaveCount(0);
+    await changesLink(page).click();
+    await expect(page).toHaveURL(/\/changes$/);
+    await page.goBack();
+    await expect(page).toHaveURL(here);
   }
 );
 
@@ -367,8 +551,14 @@ test(
     await expect(workbench.getByRole('heading', { name: t('工作台'), exact: true })).toHaveCount(0);
     await expect(workbench.getByTestId('branch-context')).toHaveCount(0);
     await expect(workbench.getByTestId('branch-actions')).toHaveCount(0);
-    await expect((await openBranchMenu(page)).getByTestId('branch-context')).toBeVisible();
+    const menu = await openBranchMenu(page);
+    await expect(menu.getByTestId('branch-context')).toBeVisible();
+    // 创建或查看变更请求的主动作由分支菜单承接（ADMIN-US-262）
+    await expect(menu.getByTestId('branch-main-action')).toBeVisible();
     await closeBranchMenu(page);
+    // 实体页签与侧栏的「工作区」都不存在：实体页里没有页签栏，侧栏没有叫「工作区」的入口
+    await expect(editor(page).getByRole('tab')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /^(工作区|Workspace)$/ })).toHaveCount(0);
     // 「另存为新分支」由 ADMIN-US-232 AC#2 接替：出路只在「我的修改」页的分叉条目上，实体页上方不再有它
     await expect(page.getByRole('button', { name: t('另存为新分支…'), exact: true })).toHaveCount(0);
     // 「放弃修改」的入口由「我的修改」页接替（ADMIN-US-231 AC#8）：上下文区不再有它，在「我的修改」页仍可用
@@ -378,6 +568,7 @@ test(
     await expect(editor(page)).toBeVisible();
     await openView(page, '我的修改');
     await expect(page.getByTestId('my-changes-discard')).toBeVisible();
+    await expect(page.getByTestId('my-changes-main-action')).toBeVisible();
   }
 );
 
@@ -401,5 +592,65 @@ test(
     await expect(writeBlocked(page)).toHaveCount(0);
     await expect(addButton(page)).toBeVisible();
     await expect(page.getByTestId('space-entity-readonly')).toHaveCount(0);
+  }
+);
+
+/** 断言 `note` 整个排在列表画布的上方（说明在实体页里列表之上的位置，三端相同）。 */
+async function expectAboveList(page: Page, note: Locator) {
+  const noteBox = await note.boundingBox();
+  const listBox = await editor(page).locator('canvas').first().boundingBox();
+  expect(noteBox).not.toBeNull();
+  expect(listBox).not.toBeNull();
+  expect(noteBox!.y + noteBox!.height).toBeLessThanOrEqual(listBox!.y);
+}
+
+test(
+  '实体页上方的说明三端位置、文案、testid 相同：只读说明、有未保存的输入、历史恢复的说明都排在列表之上（AC#11）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    const fixture = await roleFixture(page.request, 0, 'none');
+    await seedMain(browser, baseURL, fixture);
+    // 第二个主干版本：恢复到第一个版本才会有可恢复的差异
+    const adminSide = await accountContext(browser, baseURL, await freshOtp(page.request, fixture.accounts.admin));
+    await enterWorkbench(adminSide.page);
+    await createTask(adminSide.page, '第二版');
+    await createRecord(adminSide.page, '资产分类', { 分类名: '丙分类' });
+    await pushBranch(adminSide.page);
+    await mergeToMain(adminSide.page);
+    await adminSide.context.close();
+
+    // 只读说明：列表之上，读屏可读（status），写明角色
+    await login(page, fixture.accounts.viewer);
+    await enterWorkbench(page);
+    await entityTab(page, '资产分类');
+    const notice = page.getByTestId('space-entity-readonly');
+    await expect(notice).toHaveAttribute('role', 'status');
+    await expect(notice).toContainText(t('只读成员'));
+    await expectAboveList(page, notice);
+    await logout(page);
+
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    // 历史恢复的说明：从最早的主干版本恢复，实体页上方给出这一句
+    await openView(page, '历史');
+    const first = page.getByTestId('history-row').last();
+    await first.locator(':scope > details > summary').click();
+    await first.getByTestId('history-restore').click();
+    await page.getByTestId('history-restore-confirm').getByTestId('history-restore-accept').click();
+    await openView(page, '分支');
+    const restoring = page.getByText(t('修改来自历史版本的恢复，推送后形成新的版本'), { exact: true });
+    await expect(restoring).toBeVisible();
+    await expectAboveList(page, restoring);
+    // 有未保存的输入：同样在列表之上，读屏可读
+    await entityTab(page, '资产分类');
+    await addButton(page).click();
+    await fillField(page, '分类名', '还没保存');
+    const unsaved = page.locator('p[data-unsaved-input]');
+    await expect(unsaved).toHaveText(t('有未保存的输入：先在编辑界面里保存或取消，才能推送或切换分支'));
+    await expect(unsaved).toHaveAttribute('role', 'status');
+    await expectAboveList(page, unsaved);
+    await expect(page.locator('[data-unsaved-input]')).toHaveCount(2);
+    await page.getByRole('button', { name: t('取消'), exact: true }).click();
+    await expect(page.locator('[data-unsaved-input]')).toHaveCount(0);
   }
 );
