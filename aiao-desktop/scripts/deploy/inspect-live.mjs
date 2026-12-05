@@ -9,29 +9,36 @@ import { parseArgs } from 'node:util';
 
 import { deployConfig } from './config.mjs';
 
-/** 只读核对线上入口，不跟随重定向；内容摘要和响应头均保留供复核。入口都要返回 200、带齐 `requiredHeaders`，且内容彼此一致。 */
-export async function inspectEntrypoints({ targets, requiredHeaders, fetchImpl = fetch }) {
-  const entries = await Promise.all(
+const chromiumHeaders = {
+  'User-Agent':
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36',
+  Accept:
+    'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7'
+};
+
+function inspectResponseSet({ targets, requiredHeaders, fetchImpl }, headers) {
+  return Promise.all(
     targets.map(async url => {
       try {
         const response = await fetchImpl(url, {
           redirect: 'manual',
           cache: 'no-store',
+          headers,
           signal: AbortSignal.timeout(30_000)
         });
         const body = Buffer.from(await response.arrayBuffer());
-        const headers = Object.fromEntries(
+        const responseHeaders = Object.fromEntries(
           Object.keys(requiredHeaders).map(name => [name, response.headers.get(name)])
         );
         const problems = Object.entries(requiredHeaders)
-          .filter(([name, expected]) => headers[name] !== expected)
-          .map(([name, expected]) => `${name}: ${headers[name]}，期望 ${expected}`);
+          .filter(([name, expected]) => responseHeaders[name] !== expected)
+          .map(([name, expected]) => `${name}: ${responseHeaders[name]}，期望 ${expected}`);
         if (response.status !== 200) problems.unshift(`HTTP ${response.status}，期望 200`);
         return {
           url,
           status: response.status,
           location: response.headers.get('location'),
-          headers,
+          headers: responseHeaders,
           bytes: body.length,
           sha256: createHash('sha256').update(body).digest('hex'),
           problems
@@ -41,8 +48,31 @@ export async function inspectEntrypoints({ targets, requiredHeaders, fetchImpl =
       }
     })
   );
-  const sameEntrypoint = entries.every(entry => entry.sha256 && entry.sha256 === entries[0].sha256);
-  return { entries, sameEntrypoint, passed: sameEntrypoint && entries.every(entry => entry.problems.length === 0) };
+}
+
+function summarize(entries) {
+  const firstDigest = entries[0]?.sha256;
+  return {
+    entries,
+    sameEntrypoint: Boolean(firstDigest) && entries.every(entry => entry.sha256 === firstDigest)
+  };
+}
+
+/** 只读比较普通请求和 Chromium 请求头版本的原始响应；不改写响应、也不等同真实浏览器验收。 */
+export async function inspectEntrypoints({ targets, requiredHeaders, fetchImpl = fetch }) {
+  const settings = { targets, requiredHeaders, fetchImpl };
+  const [plain, browser] = (
+    await Promise.all([inspectResponseSet(settings), inspectResponseSet(settings, chromiumHeaders)])
+  ).map(summarize);
+  const matchesPlain = browser.entries.every(
+    (entry, index) => !!entry.sha256 && entry.sha256 === plain.entries[index].sha256
+  );
+  const passed =
+    plain.sameEntrypoint &&
+    browser.sameEntrypoint &&
+    matchesPlain &&
+    [...plain.entries, ...browser.entries].every(entry => entry.problems.length === 0);
+  return { ...plain, chromiumHeaders: { ...browser, matchesPlain }, passed };
 }
 
 /** 要核对的线上入口：项目的 pages.dev 生产地址，加 `config.mjs` 登记的自定义域名。 */
@@ -59,7 +89,7 @@ async function main() {
   });
   const report = {
     format: 'aiao-desktop.inspect-live',
-    version: 1,
+    version: 2,
     measuredAt: new Date().toISOString(),
     source: {
       sha: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),

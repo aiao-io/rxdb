@@ -16,6 +16,39 @@ test('两个入口内容一致、状态与跨源隔离头完整才通过', async
   assert.equal(report.entries[0].sha256, report.entries[1].sha256);
 });
 
+test('普通请求同摘要、浏览器请求头触发边缘改写时，线上巡检失败', async () => {
+  const requests = [];
+  const report = await inspectEntrypoints({
+    targets,
+    requiredHeaders,
+    fetchImpl: async (url, init) => {
+      const headers = new Headers(init.headers);
+      const withBrowserHeaders =
+        /Chrome\//u.test(headers.get('user-agent') ?? '') && headers.get('accept')?.startsWith('text/html');
+      requests.push({ url, withBrowserHeaders });
+      return response(url === targets[1] && withBrowserHeaders ? 'desktop plus beacon' : 'desktop');
+    }
+  });
+  assert.equal(requests.length, 4);
+  assert.equal(requests.filter(call => call.withBrowserHeaders).length, 2);
+  assert.equal(report.sameEntrypoint, true);
+  assert.equal(report.chromiumHeaders.sameEntrypoint, false);
+  assert.equal(report.chromiumHeaders.matchesPlain, false);
+  assert.equal(report.passed, false);
+});
+
+test('浏览器请求头触发两边相同的改写也不能当成原入口字节', async () => {
+  const report = await inspectEntrypoints({
+    targets,
+    requiredHeaders,
+    fetchImpl: async (_, init) => response(new Headers(init.headers).has('user-agent') ? 'rewritten' : 'desktop')
+  });
+  assert.equal(report.sameEntrypoint, true);
+  assert.equal(report.chromiumHeaders.sameEntrypoint, true);
+  assert.equal(report.chromiumHeaders.matchesPlain, false);
+  assert.equal(report.passed, false);
+});
+
 test('入口内容不同不能当成同一部署', async () => {
   const report = await inspectEntrypoints({ targets, requiredHeaders, fetchImpl: async url => response(url) });
   assert.equal(report.passed, false);

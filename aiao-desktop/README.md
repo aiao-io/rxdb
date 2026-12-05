@@ -67,7 +67,7 @@ pnpm nx run aiao-desktop-e2e:verify-domains
 pnpm nx run aiao-desktop:inspect-live
 ```
 
-Firefox / WebKit 两条是[D-19](requirements/decisions.md#d-19只验收桌面-chrome)之下保留的可选诊断：本轮只验收桌面 Chrome，所以它们和下面的验收脚本一样不进 CI，结果不改变支持范围；其中少数无法确定来源的控制台信息（应用自己捕获后打印的 `NetworkError…`、`Load failed`）仍按外网被拦截的噪音忽略，默认的 Chromium 冒烟则一律按来源判定。键盘脚本需要操作者用手按键；读屏按[VoiceOver清单](apps/e2e/VOICEOVER.md)保留真实播报。`inspect-live`只读核对线上入口（项目的 pages.dev 地址加 [config.mjs](scripts/deploy/config.mjs) 登记的自定义域名），不能代替`deploy`的本次发布对账。
+Firefox / WebKit 两条是[D-19](requirements/decisions.md#d-19只验收桌面-chrome)之下保留的可选诊断：本轮只验收桌面 Chrome，所以它们和下面的验收脚本一样不进 CI，结果不改变支持范围；其中少数无法确定来源的控制台信息（应用自己捕获后打印的 `NetworkError…`、`Load failed`）仍按外网被拦截的噪音忽略，默认的 Chromium 冒烟则一律按来源判定。键盘脚本需要操作者用手按键；读屏按[VoiceOver清单](apps/e2e/VOICEOVER.md)保留真实播报。`inspect-live`只读核对项目的 pages.dev 地址和 [config.mjs](scripts/deploy/config.mjs) 登记的自定义域名。它比较普通请求与 Chromium 请求头下的入口原始字节，边缘改写会使检查失败；不替代真实 Chromium 验收或本次 `deploy` 对账。
 
 ## PWA 安装与离线使用
 
