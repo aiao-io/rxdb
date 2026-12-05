@@ -11,7 +11,8 @@ export const appStore = {
     const { page, helpers } = session;
     await session.openDesktop();
     await helpers.closeAll();
-    await helpers.launch('App Store');
+    await page.getByRole('menuitem', { name: 'Apple', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'App Store…', exact: true }).click();
     const store = helpers.win('appstore');
     const row = id => store.locator(`[data-store-app="${id}"]`);
     const back = store.getByRole('button', { name: 'Back', exact: true });

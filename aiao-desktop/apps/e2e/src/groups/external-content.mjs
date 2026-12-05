@@ -23,13 +23,13 @@ function reachesOutside(root) {
 }
 
 /**
- * 外网内容说明（ADESK-US-007）：「关于本机」里的 External Content 页列出清单里的每个外网主机，
+ * 外网内容说明（ADESK-US-007）：「桌面帮助」里的 External Content 页列出清单里的每个外网主机，
  * Safari 直接加载原站，不再请求阅读代理；外网全拦截时说明页照样打得开。
  *
  * e2e 不 import web 的源码，所以不在这里写主机清单：主机列表从页面的行里读出来，
  * 数量对照页面容器的 `data-external-count`（它绑定的是源码里的清单条数），点名会发送搜索词的地名服务。
  * 依赖的页面钩子：
- * - 关于本机：`.win[data-app="about"]` 里的 `[data-external-content-open]`（标题栏按钮）；
+ * - 桌面帮助：`app-desktop-help` 里的「外部内容」按钮；
  * - 说明页：`[data-external-content]`（`data-external-count`）、`[data-external-host]`（`data-external-trigger`，
  *   行内 `b`、`[data-external-purpose]`、`[data-external-sends]`、`[data-external-apps]`）、`[data-external-notice]`；
  * - Safari：`.win[data-app="safari"]` 里的 `[data-url]`、`iframe.sf-frame`。
@@ -37,7 +37,7 @@ function reachesOutside(root) {
  */
 export const externalContent = {
   name: 'external-content',
-  description: '外网内容说明：关于本机里的说明页逐项列出外网主机，Safari 直接访问网站，外网全拦截下说明页可达',
+  description: '外网内容说明：桌面帮助逐项列出外网主机，Safari 直接访问网站，外网全拦截下说明页可达',
   keys: [
     'externalContent.pageListsEveryHost',
     'externalContent.reachableOffline',
@@ -52,17 +52,15 @@ export const externalContent = {
   ],
   async run(session) {
     const { page } = session;
-    const { win, closeAll, shows } = session.helpers;
+    const { closeAll, shows } = session.helpers;
     await session.openDesktop();
     await closeAll();
 
-    /* 从 Apple 菜单进「关于本机」，再点标题栏的 External Content。 */
-    await page.locator('#menubar .mb-item.apple').dispatchEvent('mousedown');
-    await page.locator('#layer-menu .pop .mi', { hasText: 'About This Mac' }).click();
-    const aboutWin = win('about');
-    await aboutWin.waitFor();
-    await aboutWin.locator('[data-external-content-open]').click();
-    const content = aboutWin.locator('[data-external-content]');
+    await page.getByRole('menubar').getByRole('menuitem', { name: 'Help', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Desktop Help', exact: true }).click();
+    const help = page.getByRole('dialog', { name: 'Desktop Help', exact: true });
+    await help.getByRole('button', { name: 'External Content', exact: true }).click();
+    const content = help.locator('[data-external-content]');
     const visible = await shows(content);
     const rows =
       visible ?
@@ -95,6 +93,9 @@ export const externalContent = {
       notices.some(text => /\bIP\b/.test(text));
     const reachableOffline = visible && rows.length > 0 && selfContained;
 
+    await help.getByRole('button', { name: 'Back to Help', exact: true }).click();
+    await expect(content).toHaveCount(0);
+    await help.getByRole('button', { name: 'Done', exact: true }).click();
     const safari = await verifySafari(session);
     return { externalContent: { pageListsEveryHost, reachableOffline }, safari };
   }

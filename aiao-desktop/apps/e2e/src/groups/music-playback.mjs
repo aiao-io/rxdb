@@ -1,9 +1,78 @@
+import { readFile } from 'node:fs/promises';
 import { expect } from 'playwright/test';
+
+async function verifyLocalAudio({ page, helpers }) {
+  const finder = helpers.win('finder');
+  await finder.locator('[data-place="Desktop"]').click();
+  // 夹具为 440 Hz 和 660 Hz 的合成正弦波，由 LAME 编为 5 秒和 8 秒的单声道 MP3。
+  const files = await Promise.all(
+    ['music-a.mp3', 'music-b.mp3'].map(async name => ({
+      name,
+      mimeType: 'audio/mpeg',
+      buffer: await readFile(new URL(`../fixtures/${name}`, import.meta.url))
+    }))
+  );
+  await finder
+    .locator('input[type=file]')
+    .setInputFiles([
+      ...files,
+      { name: 'broken.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('not an audio file') }
+    ]);
+  await page.evaluate(() => {
+    const revoke = URL.revokeObjectURL.bind(URL);
+    window.__releasedMusicUrls = [];
+    URL.revokeObjectURL = url => {
+      window.__releasedMusicUrls.push(url);
+      revoke(url);
+    };
+  });
+
+  const win = helpers.win('music');
+  const audio = win.locator('audio');
+  const item = name => finder.locator(`[role="option"][data-name="${name}"]`);
+  const verifyPlaying = async (name, seconds) => {
+    await expect(win.locator('[data-npt]')).toHaveText(name);
+    await expect.poll(() => audio.evaluate(media => Math.round(media.duration))).toBe(seconds);
+    await expect.poll(() => audio.evaluate(media => media.currentTime)).toBeGreaterThan(0);
+    await expect.poll(() => audio.evaluate(media => media.paused)).toBe(false);
+    return audio.evaluate(media => media.currentSrc);
+  };
+  const released = url => page.evaluate(src => window.__releasedMusicUrls.includes(src), url);
+
+  await item('music-a.mp3').dblclick();
+  const firstUrl = await verifyPlaying('music-a.mp3', 5);
+  expect(firstUrl).toMatch(/^blob:/u);
+  const id = await win.getAttribute('id');
+  await win.getByRole('button', { name: 'Pause', exact: true }).click();
+  await expect.poll(() => audio.evaluate(media => media.paused)).toBe(true);
+
+  await page.locator('#dock .di[data-app="finder"]').click();
+  await expect(finder).toHaveClass(/\bfront\b/u);
+  await item('music-b.mp3').press('ControlOrMeta+o');
+  const secondUrl = await verifyPlaying('music-b.mp3', 8);
+  await expect(win).toHaveAttribute('id', id);
+  expect(secondUrl).not.toBe(firstUrl);
+  await expect.poll(() => released(firstUrl)).toBe(true);
+
+  await helpers.closeAll();
+  await expect.poll(() => released(secondUrl)).toBe(true);
+  await page.locator('#desktop [data-id="file:broken.mp3"]').dblclick();
+  await expect(win.locator('[data-npt]')).toHaveText('broken.mp3');
+  await expect(win.getByRole('alert')).toContainText('Could not play this audio file');
+  await expect.poll(() => audio.evaluate(media => media.paused)).toBe(true);
+}
 
 export const musicPlayback = {
   name: 'music-playback',
-  description: '合成器启动失败可重试，音频时钟驱动进度，暂停、隐藏和关闭释放设备',
-  keys: ['musicPlayback.retry', 'musicPlayback.progress', 'musicPlayback.release'],
+  description: '合成曲目可重试与暂停，Finder 和桌面交给 Music 播放真实音频文件',
+  keys: [
+    'musicPlayback.retry',
+    'musicPlayback.progress',
+    'musicPlayback.release',
+    'musicPlayback.opensLocalAudio',
+    'musicPlayback.replacesLocalAudio',
+    'musicPlayback.rejectsInvalidAudio'
+  ],
   async run(session) {
     const { page, helpers } = session;
     await session.openDesktop();
@@ -46,6 +115,17 @@ export const musicPlayback = {
     await button.click();
     await win.locator('.tl .c').click();
     await expect.poll(closed).toBe(true);
-    return { musicPlayback: { retry: true, progress: true, release: true } };
+    await expect(win).toHaveCount(0);
+    await verifyLocalAudio(session);
+    return {
+      musicPlayback: {
+        retry: true,
+        progress: true,
+        release: true,
+        opensLocalAudio: true,
+        replacesLocalAudio: true,
+        rejectsInvalidAudio: true
+      }
+    };
   }
 };

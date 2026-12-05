@@ -408,10 +408,17 @@ export const fileManagement = {
     await expect(trashWin.locator('[role="option"][data-name="from-desktop.txt"]')).toBeVisible();
     await trashWin.locator('[data-place="Desktop"]').dispatchEvent('click');
     await expect(trashWin.getByRole('button', { name: /^Import/ })).toHaveCount(0);
-    await trashWin
-      .locator('[role="option"][data-name="Projects"]')
-      .drop({ files: payload('from-folder.txt', Buffer.from(text)) });
-    await trashWin.locator('[role="option"][data-name="Projects"]').dblclick();
+    const projects = trashWin.locator('[role="option"][data-name="Projects"]');
+    await projects.evaluate(folder => {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(new File([], 'from-folder.txt'));
+      folder.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer }));
+    });
+    await expect(projects).toHaveClass(/\bfile-drop-active\b/);
+    await expect(projects).toHaveCSS('outline-style', 'none');
+    await expect(projects.locator('.art')).toHaveCSS('outline-style', 'solid');
+    await projects.drop({ files: payload('from-folder.txt', Buffer.from(text)) });
+    await projects.dblclick();
     await expect(trashWin.locator('[role="option"][data-name="from-desktop-folder.txt"]')).toBeVisible();
     await expect(trashWin.locator('[role="option"][data-name="from-folder.txt"]')).toBeVisible();
     result.dropsOnDesktopFolder = (await diskText(session, 'from-desktop-folder.txt')) === text;

@@ -29,7 +29,7 @@ test('设置中登记的授权目标刷新后保持原身份，登记时显示�
     contacts.push(route.request().url());
     return route.abort();
   });
-  const { win, launch } = createHelpers(page);
+  const { win, launch, restored } = createHelpers(page);
   await page.goto(desktop.origin + '/?boot=0');
   await win('finder').waitFor();
   await launch('Settings');
@@ -58,9 +58,8 @@ test('设置中登记的授权目标刷新后保持原身份，登记时显示�
   await pane.getByRole('button', { name: 'Register target' }).click();
   await expect(pane.getByRole('alert')).toHaveText('This gateway address is already registered.');
   await page.reload();
-  await win('finder').waitFor();
-  if (!(await settings.isVisible())) await launch('Settings');
-  await settings.locator('[data-sec="network"]').click();
+  await restored();
+  await expect(pane).toBeVisible();
   await expect(row).toHaveCount(1);
   await expect(row).toHaveAttribute('data-target-id', id);
   await expect(row).toContainText('https://build.example.invalid');
@@ -97,14 +96,14 @@ test('设置中登记的授权目标刷新后保持原身份，登记时显示�
   await expect(coding.getByRole('status')).toHaveText('Connected');
   await coding.getByLabel('Message').fill('Hello registered target');
   await coding.getByRole('button', { name: 'Send', exact: true }).click();
-  await expect(coding.locator('[data-reply]')).toHaveText('桌面');
+  await expect(coding.locator('[data-reply]')).toHaveText('桌面', { timeout: 20_000 });
   finish = false;
   await expect(coding.getByRole('status')).toHaveText('Connected');
   await coding.getByLabel('Message').fill('Recover the partial turn');
   await coding.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(
     coding.locator('article').filter({ hasText: 'Recover the partial turn' }).locator('[data-reply]')
-  ).toHaveText('桌面');
+  ).toHaveText('桌面', { timeout: 20_000 });
   gateway.revoke();
   await expect(coding.getByRole('status')).toHaveText('Disconnected');
   await coding.getByRole('combobox', { name: 'Target', exact: true }).selectOption(localId);

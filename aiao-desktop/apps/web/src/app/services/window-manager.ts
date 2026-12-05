@@ -184,6 +184,8 @@ export class WindowManager {
       : app.single === false ? undefined
       : candidates.at(-1);
     if (existing) {
+      if (options.node) existing.fileRequest.set({ node: options.node });
+      if (options.section) existing.restoreOptions.update(restore => ({ ...restore, section: options.section }));
       if (existing.minimized()) this.unminimize(existing.id);
       else this.focus(existing.id);
       /* 再次打开是明确的使用意图：刷新后延后装载的窗口（终端、游戏）此刻装载。 */
@@ -200,6 +202,7 @@ export class WindowManager {
     const top = Math.round(clamp(mb + 26 + step, mb + 6, innerHeight - height - 90));
     const win = new DesktopWindow(`w${++this.seq}`, app, options, { left, top, width, height });
     win.quiet = !this.started;
+    if (options.node) win.fileRequest.set({ node: options.node });
 
     this.windowsState.update(list => [...list, win]);
     this.runtime.start(win);

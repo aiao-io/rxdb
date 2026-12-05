@@ -58,9 +58,10 @@
   <div id="sleeper" [class.wake]="session.sleep() === 'waking'" aria-hidden="true"></div>
 }
 @if (session.confirm(); as request) {
+  @let copy = prompt(request);
   <div class="session-confirm mac-dialog-backdrop mac-dialog-backdrop--screen">
     <div
-      class="mac-dialog mac-alert"
+      class="mac-dialog session-dialog"
       (keydown)="confirmKey($event)"
       appFocusTrap
       aria-describedby="session-confirm-message"
@@ -68,9 +69,13 @@
       aria-modal="true"
       role="alertdialog"
     >
-      <svg class="mac-alert-icon" appIcon="g-power"></svg>
-      <h2 class="mac-dialog-title" id="session-confirm-title">{{ prompt(request).title }}</h2>
-      <p class="mac-dialog-message" id="session-confirm-message">{{ prompt(request).message }}</p>
+      <div class="session-icon" aria-hidden="true">
+        <svg [appIcon]="request.mode === 'restart' ? 'g-reload' : 'g-power'"></svg>
+      </div>
+      <div class="session-copy">
+        <h2 class="mac-dialog-title" id="session-confirm-title">{{ copy.title }}</h2>
+        <p class="mac-dialog-message" id="session-confirm-message">{{ copy.message }}</p>
+      </div>
       <div class="mac-dialog-actions">
         <button
           class="mac-dialog-button"
@@ -87,7 +92,7 @@
           tabindex="0"
           type="button"
         >
-          {{ prompt(request).action }}
+          {{ copy.action }}
         </button>
       </div>
     </div>

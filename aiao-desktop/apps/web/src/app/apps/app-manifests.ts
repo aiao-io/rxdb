@@ -132,10 +132,10 @@ export const DESKTOP_APP_MANIFESTS = {
     bundleId: 'io.aiao.desktop.about',
     ...preinstalled,
     showInApplications: false,
-    w: 400,
-    h: 468,
-    minW: 400,
-    minH: 468
+    w: 300,
+    h: 398,
+    minW: 280,
+    minH: 350
   },
   textedit: {
     id: 'textedit',

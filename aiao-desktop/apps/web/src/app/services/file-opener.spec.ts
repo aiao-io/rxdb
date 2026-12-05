@@ -70,11 +70,12 @@ describe('FileOpener 按扩展名打开文件', () => {
     expect(wm.open.mock.calls.map(call => call[0])).toEqual(['preview', 'preview', 'preview', 'preview', 'preview']);
   });
 
-  it('音频文件交给音乐，不带文件参数，也不进「最近使用」（音乐不播放文件）', () => {
+  it.each(['song.mp3', 'recording.WAV'])('把 %s 的实际文件交给 Music 并记入最近使用', name => {
     const { opener, wm, fs } = setup();
-    opener.open(fileNode('song.mp3'));
-    expect(wm.open).toHaveBeenCalledExactlyOnceWith('music');
-    expect(fs.noteOpened).not.toHaveBeenCalled();
+    const node = fileNode(name);
+    opener.open(node);
+    expect(wm.open).toHaveBeenCalledExactlyOnceWith('music', { file: name, node });
+    expect(fs.noteOpened).toHaveBeenCalledExactlyOnceWith(node.path);
   });
 
   it('没有应用能打开的文件：提示原因，不开窗口，也不进「最近使用」', () => {
@@ -186,6 +187,15 @@ describe('FileOpener.openApp 按应用 id 打开（终端的 open -a / -b）', (
     expect(launcher.activate).not.toHaveBeenCalled();
   });
 
+  it('指定 Music 时传入支持的音频文件', () => {
+    const { opener, wm, fs, launcher } = setup();
+    const node = fileNode('song.mp3');
+    expect(opener.openApp('music', node)).toBe(true);
+    expect(wm.open).toHaveBeenCalledExactlyOnceWith('music', { file: node.name, node });
+    expect(fs.noteOpened).toHaveBeenCalledExactlyOnceWith(node.path);
+    expect(launcher.activate).not.toHaveBeenCalled();
+  });
+
   it('没有路径的节点不记入最近使用', () => {
     const { opener, wm, fs } = setup();
     expect(opener.openApp('textedit', fileNode('virtual.txt', null))).toBe(true);
@@ -223,6 +233,8 @@ describe('Open With 应用选择', () => {
       { id: 'textedit', name: 'TextEdit', icon: 'app-textedit' }
     ]);
     expect(opener.choices(fileNode('image.png'))).toEqual([{ id: 'preview', name: 'Preview', icon: 'app-preview' }]);
+    expect(opener.choices(fileNode('song.mp3'))).toEqual([{ id: 'music', name: 'Music', icon: 'app-music' }]);
+    expect(opener.choices(folderNode('album.mp3', []))).toEqual([]);
     expect(opener.choices(fileNode('archive.zip'))).toEqual([]);
     expect(opener.choices(folderNode('project', []))).toEqual([]);
     expect(opener.choices(fileNode('Safari.app'))).toEqual([]);

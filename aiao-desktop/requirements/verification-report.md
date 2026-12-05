@@ -1,5 +1,31 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-05 Mac 离线取证按真实登记库状态判定
+
+原工具只检查 `active` 前缀，漏掉实际登记键。新增回归在旧工具上如预期失败，修复后验证了拒绝活动代际、待恢复、待抹除和保留重装标记；Tauri 工具 25/25、lint 通过。更新后的工具只读检查之前的联网演练库，与首启、重开快照完全一致。本机离线套件仅替换取证脚本，仍匹配锁定包指纹和严格签名；联网拒绝、测试 HOME 仍为空，不计整机断网通过。[证据](evidence/2026-12-05/macos-offline-registry-check.json)
+
+## 2026-12-05 合入 `196d6663e` 后重新锁定交接产物
+
+合并提交 `5c5ec7634` 重建出 `main-VEPZNKIZ.js`；Music 的懒加载模块和入口已变化，前一轮的证据不移作新版。新版首屏字节四项、Music／Finder／PWA／无障碍四组零重试、本机双来源、真实 Aiao Code 嵌入、密钥扫描与发布 dry-run 均通过。格式检查、Web／E2E／Tauri lint、Tauri 22 项和 E2E 工具 104 项均通过。[Web 预检证据](evidence/2026-12-05/web-release-menu-merged-preflight.json)
+
+同一产物的 macOS arm64 `0.1.2` 候选已通过 Web 字节比对和严格 ad-hoc 整包校验；联网对照拒绝，预留 HOME 未启动。它不是整机断网或正式签名验收。[Mac 证据](evidence/2026-12-05/macos-offline-kit-menu-merged-candidate.json)
+
+Windows x64 `0.1.1` → `0.1.2` 已按同一 Web 摘要交叉构建；双安装器的传输摘要、x64 PE、嵌入字节和卸载保护检查通过。未在 Windows 上运行或安装。[Windows 证据](evidence/2026-12-05/windows-native-menu-merged-candidate-pair.json)
+
+追加取证：可选的 `verify-embedded-web --asset` 检查确认 `main-VEPZNKIZ.js` 引用的 Music 模块 `chunk-Biok7KKk.js` 在三个原生可执行文件中解压后与 Web 逐字节一致。Tauri 测试现为 24/24，含按需块缺失、过期和非法名称负例；此项仍不代表原生界面验收。[按需模块证据](evidence/2026-12-05/native-menu-merged-music-module.json)
+
+## 2026-12-05 两个历史产物的聚合红项与定位
+
+`main-ASH45J62.js` 的产品 `verify` 退出 1：74 组 Chromium 通过，文件权限卡在首个全可见控件取样时超时，未形成 P95。`main-2WFK3O4K.js` 的产品 `verify` 也退出 1：75 组 Chromium 通过；同一权限卡用例收齐 30 次，P95 为 16.54 ms（门槛 200 ms），真实 Docker PTY 与网关重启通过，但网关浏览器组为 9/10，失败的是刷新后再次登记目标。
+
+在更新的 `main-VEPZNKIZ.js` 上复现登记红项：刷新后「网络」面板被替换，第二次登记时表单只留下能力和授权选项，名称、系统和地址未填，浏览器原生校验拦住了提交。复现不说明登记记录丢失。`b60b8af55` 先等窗口恢复并断言原「网络」面板可见，不再重复点击分区；仅功能测试的模型替身回包沿用 20 秒等待，不放宽延迟门槛。`main-VEPZNKIZ.js` 不重建，定向连续 3 次通过，修改文件格式和 lint 通过；不计最新产物聚合通过。[历史结果、计时样本与红绿记录](evidence/2026-12-05/product-verify-menu-checkpoints.json)
+
+## 2026-12-05 菜单验收修订后的同源原生候选与 Web 预检
+
+源码 `967107232`，Web 入口 `main-2WFK3O4K.js`。macOS arm64 `0.1.2` 与 Windows x64 `0.1.1` → `0.1.2` 均从这个产物打包并核对嵌入入口和样式字节。Mac 整包 ad-hoc 校验及联网拒绝通过，预留 HOME 未启动；Windows 只核验了传输摘要、PE 和卸载保护。仍未完成整机断网首启、Windows 实机、正式签名、公证和更新源复验。[Mac 证据](evidence/2026-12-05/macos-offline-kit-menu-repaired-candidate.json) · [Windows 证据](evidence/2026-12-05/windows-native-menu-repaired-candidate-pair.json)
+
+同摘要通过 12 组零重试定向冒烟、四项字节检查、本机双来源的六次入口和工作区隔离检查、本地桌面嵌入真实线上 Aiao Code 的九项检查，以及 377 个文本文件的密钥扫描和 633 个文件的发布 dry-run。未发布，未验证生产桌面双域；定向冒烟不是聚合门禁或冷启动计时的通过记录。[Web 预检证据](evidence/2026-12-05/web-release-menu-repaired-preflight.json)
+
 ## 2026-12-05 Web 手势合并后的发布预检
 
 用 `main-QRB4QM4E.js` 同一摘要通过 632 个文件的发布 dry-run、376 个文本文件的密钥扫描和 55/63 需求门禁；未创建项目、未上传。两个本机来源共 6 次入口核对及各自文件、备忘录和外观的隔离均通过；本地桌面嵌入真实线上 Aiao Code，9 项通过且无页面或控制台错误。**未验生产桌面双域，也没有发布。** [完整产物指纹与预检摘要](evidence/2026-12-05/web-release-remote-wheel-preflight.json)
@@ -327,6 +353,8 @@ macOS arm64 隔离候选经只读磁盘映像安装，验证宿主禁网首次�
 Finder 风格侧栏与 ui-sdk 模型下拉菜单通过正式构建、lint 和类型检查。Chromium 的 `local-chat` 检查组验证默认项、下载量、选中标记、鼠标切换与 Escape 关闭。亮色和深色主题下的定向键盘与 axe 检查通过，键盘选中模型后焦点回到触发按钮。
 
 合并后的 `main-ASH45J62.js` 已在本机有界面的 Chrome 158.0.8127.108 验证 Apple Metal WebGPU 支持 `shader-f16`，且不是软件回退。用全新无缓存配置打开本地聊天，发送前没有启动推理 Worker；拦截外网后发送，正式 Worker 启动并正确报告模型加载失败，没有留下该模型的权重缓存。[同摘要负例](evidence/2026-12-05/local-chat-merged-webgpu-control.json)不计模型生成、缓存复用或整机断网验收。
+
+同摘要的新 Chrome 配置随后开放已知模型下载地址。SmolLM2 135M 启动正式 Worker，CDN 返回 8 个 `200` 响应头，但 300 秒内界面既未就绪也未报错。[首次模型加载超时](evidence/2026-12-05/local-chat-merged-webgpu-download-timeout.json)未确认所有响应体下载完成，不归因为 WebGPU 不可用，也不计模型生成、其他模型或缓存复用通过。
 
 ## 2026-12-05 语音备忘录外观与 macOS 录音
 

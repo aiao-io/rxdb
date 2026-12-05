@@ -32,7 +32,7 @@ pnpm nx run aiao-desktop-tauri:verify-embedded-web -- \
   'aiao-desktop/apps/tauri/src-tauri/target/debug/bundle/macos/Aiao Desktop Workspace Test.app/Contents/MacOS/aiao-desktop'
 ```
 
-核对 Windows 交叉构建时，把 Cargo 目录改为 `target/x86_64-pc-windows-msvc/debug/build/`，传入从每个 NSIS 安装包提取的 `aiao-desktop.exe`，而不是安装器本身。可一次传入两个版本的应用可执行文件。任务确认原生改写的 `index.html` 指向预期的入口和样式，再确认 JS 和 CSS 的解压字节与 Web 产物完全相同，且三个资源的打包字节实际存在于每个可执行文件。任何一个文件不符时退出非零。它不重建产物，也不代替系统签名、WebView 启动和实机验收；不检查其余按需资源。
+核对 Windows 交叉构建时，把 Cargo 目录改为 `target/x86_64-pc-windows-msvc/debug/build/`，传入从每个 NSIS 安装包提取的 `aiao-desktop.exe`，而不是安装器本身。可一次传入两个版本的应用可执行文件。任务确认原生改写的 `index.html` 指向预期的入口和样式，再确认 JS 和 CSS 的解压字节与 Web 产物完全相同，且三个资源的打包字节实际存在于每个可执行文件。任何一个文件不符时退出非零。它不重建产物，也不代替系统签名、WebView 启动和实机验收。若变更了按需加载的功能，可在可执行文件参数之后追加 `--asset=chunk-<hash>.js`（可重复指定不同文件），核对指定模块的解压字节和链接位置。未指定的按需资源不在检查范围内。
 
 ## macOS 整机离线验收
 

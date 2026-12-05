@@ -252,10 +252,9 @@ describe('browser workbench Git persistence', () => {
           'Wasm linear memory excludes JS caches and browser process memory.'
         ]
       };
-      await writeFile(
-        resolve(workspaceRoot, 'apps/aiao-vscode/benchmarks/browser-workbench-git-us404.json'),
-        `${JSON.stringify(report, null, 2)}\n`
-      );
+      const reportPath = resolve(workspaceRoot, 'dist/apps/aiao-vscode/benchmarks/browser-workbench-git-us404.json');
+      await mkdir(dirname(reportPath), { recursive: true });
+      await writeFile(reportPath, `${JSON.stringify(report, null, 2)}\n`);
     }
     await browser?.close();
     await closeServer?.();

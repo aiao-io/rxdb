@@ -1418,6 +1418,16 @@ button.sw {
   container: app-window / inline-size;
   contain: layout style;
 }
+.win[data-app='about'] {
+  background: color-mix(in srgb, var(--win) 72%, transparent);
+  backdrop-filter: blur(var(--glass-blur)) var(--vib);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .win[data-app='about'] {
+    background: var(--win);
+    backdrop-filter: none;
+  }
+}
 .win.front {
   box-shadow: var(--shadow-win);
   z-index: 10;
@@ -1567,6 +1577,12 @@ button.sw {
     inset 0 0 0 0.5px rgba(0, 0, 0, 0.13),
     inset 0 0.5px 0 rgba(255, 255, 255, 0.32);
 }
+.win.front .tl button:disabled,
+.win .tl button:disabled {
+  background: var(--fill);
+  box-shadow: inset 0 0 0 0.5px var(--line-2);
+  cursor: default;
+}
 .tl button svg {
   position: absolute;
   inset: 0;
@@ -1607,8 +1623,7 @@ button.sw {
 .ph-main,
 .fx,
 .nt-ed,
-.te,
-.about {
+.te {
   background: var(--win);
 }
 
@@ -1637,14 +1652,14 @@ button.sw {
 .sb-top.sm {
   height: 38px;
 }
-.sbar .grp {
+:is(.sbar, .sf-side) .grp {
   padding: 0 10px;
   margin-top: 9px;
 }
-.sbar .grp:first-child {
+:is(.sbar, .sf-side) .grp:first-child {
   margin-top: 2px;
 }
-.sbar .gh {
+:is(.sbar, .sf-side) .gh {
   padding: 0 8px 4px;
   font-size: 11.5px;
   font-weight: 600;
@@ -2582,11 +2597,11 @@ button.sw {
   background: var(--blue);
   color: #fff;
 }
-/* Finder 条目与侧栏的键盘焦点：图标视图框住图标，其余视图在行内描边。 */
-.fitem:focus-visible {
+/* Finder 图标的键盘焦点和拖放目标框住图标，其余视图在行内描边。 */
+.fitem:is(:focus-visible, .file-drop-active) {
   outline: none;
 }
-.fitem:focus-visible .art {
+.fitem:is(:focus-visible, .file-drop-active) .art {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
   border-radius: 9px;
@@ -2615,6 +2630,9 @@ button.sw {
 }
 
 /* list view */
+.fx-body:has(> .fv-list-wrap) {
+  padding-block-start: 0;
+}
 .fv-list {
   display: flex;
   flex-direction: column;
@@ -5596,59 +5614,9 @@ button.sw {
 }
 
 /* ==========================================================================
-   18. SIMPLE APPS (About / Preview / TextEdit / placeholders)
+   18. SIMPLE APPS (Preview / TextEdit / placeholders)
    ========================================================================== */
-.about {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 26px 34px 22px;
-  background: var(--win);
-  min-height: 0;
-  overflow: auto;
-}
-.about .mark {
-  width: 88px;
-  height: 88px;
-  margin-bottom: 10px;
-  color: var(--txt);
-}
-.about h1 {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-}
-.about .ver {
-  font-size: 12.5px;
-  color: var(--txt-2);
-  margin: 2px 0 18px;
-}
-.about dl {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 5px 14px;
-  font-size: 12px;
-  width: 100%;
-  max-width: 340px;
-  margin: 0 0 18px;
-}
-.about dt {
-  text-align: right;
-  font-weight: 600;
-  color: var(--txt);
-}
-.about dd {
-  margin: 0;
-  color: var(--txt-2);
-}
-.about .btns {
-  display: flex;
-  gap: 9px;
-}
-
-/* About ▸ External Content: the page that says where pictures, maps, forecasts and web pages come from. */
+/* Desktop Help ▸ External Content. */
 .ec {
   flex: 1;
   min-height: 0;
@@ -6369,6 +6337,7 @@ button.sw {
 
 /* --- Launchpad ----------------------------------------------------------- */
 #lpad {
+  -webkit-tap-highlight-color: transparent;
   position: absolute;
   inset: 0;
   display: flex;
@@ -6444,13 +6413,14 @@ button.sw {
   min-height: 0;
   width: min(1420px, 88vw);
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--lpad-columns), minmax(0, 1fr));
   grid-auto-rows: min-content;
-  align-content: center;
+  align-content: safe center;
   justify-items: center;
   gap: min(38px, 3.6vh) 0;
   padding: 0 0 6px;
-  overflow: hidden;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
   animation: lpGrid 0.36s var(--e-out) both;
 }
 @keyframes lpGrid {
@@ -6508,7 +6478,6 @@ button.sw {
 /* clears the dock, which stays visible under Launchpad */
 #lpad .dots {
   display: flex;
-  gap: 10px;
   flex: none;
   align-items: center;
   justify-content: center;
@@ -6516,6 +6485,15 @@ button.sw {
   margin-bottom: calc(var(--dock-size) + 34px);
 }
 #lpad .dots i {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  cursor: var(--cur-default);
+}
+#lpad .dots i::after {
+  content: '';
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -6523,8 +6501,50 @@ button.sw {
   box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.14);
   transition: background 0.2s ease;
 }
-#lpad .dots i.on {
+#lpad .dots i.on::after {
   background: rgba(255, 255, 255, 0.96);
+}
+
+#lpad.compact .sq {
+  width: min(360px, calc(100% - 40px));
+  height: 44px;
+}
+#lpad.compact .sq input {
+  font-size: 16px;
+}
+#lpad.compact :is(.fbar, .grid) {
+  width: calc(100% - 32px);
+}
+#lpad.compact .fbar {
+  margin-top: 12px;
+}
+#lpad.compact .fbar .back {
+  min-height: 44px;
+}
+#lpad.compact .grid {
+  gap: min(22px, 2.2dvh) 12px;
+  padding: 6px;
+}
+#lpad.compact .app {
+  width: 100%;
+  min-width: 0;
+  gap: 6px;
+}
+#lpad.compact .app .art {
+  --lpad-icon-size: clamp(44px, 9dvh, 62px);
+  width: var(--lpad-icon-size);
+  height: var(--lpad-icon-size);
+}
+#lpad.compact .app .nm {
+  max-width: 100%;
+}
+#lpad.compact .dots {
+  height: 44px;
+  margin-bottom: calc(var(--dock-size) + 24px);
+}
+#lpad.compact .dots i {
+  width: 44px;
+  height: 44px;
 }
 
 /* Voice Memos waveform */
@@ -7380,6 +7400,7 @@ app-mail-compose input:focus-visible {
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  padding-block-start: var(--finder-content-inset);
   font-size: 12.5px;
 }
 

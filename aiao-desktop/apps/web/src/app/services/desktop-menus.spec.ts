@@ -48,8 +48,8 @@ function setup() {
     windowMenuEntries: vi.fn((): MenuEntry[] => []),
     showAppWindows: vi.fn()
   });
-  const toast = { show: vi.fn() };
   const session = { sleepNow: vi.fn(), restart: vi.fn(), shutDown: vi.fn(), lock: vi.fn() };
+  const toast = { show: vi.fn() };
   const popover = { openComponent: vi.fn() };
   const desktopItems = { newFolder: vi.fn(), canUndoTrash: vi.fn(() => false), undoTrash: vi.fn() };
   const fs = {
@@ -83,7 +83,7 @@ function setup() {
     { provide: DesktopItems, useValue: desktopItems },
     { provide: FileSystem, useValue: fs }
   ]);
-  return { menus: TestBed.inject(DesktopMenus), wm, toast, session, popover, desktopItems, fs };
+  return { menus: TestBed.inject(DesktopMenus), wm, session, popover, desktopItems, fs };
 }
 
 /** 按 id 点击菜单项。 */
@@ -158,14 +158,13 @@ const githubTarget = (
   }) satisfies GithubCommands;
 
 describe('DesktopMenus 苹果菜单', () => {
-  it('关于本机、系统设置交给窗口管理器；App Store 只提示', () => {
-    const { menus, wm, toast } = setup();
+  it('关于本机、系统设置和 App Store 都打开对应窗口', () => {
+    const { menus, wm } = setup();
     const apple = menus.apple();
     click(apple, 'about');
     click(apple, 'set');
-    expect(wm.open.mock.calls).toEqual([['about'], ['settings']]);
     click(apple, 'store');
-    expect(toast.show).toHaveBeenCalledExactlyOnceWith('shell.menu.appStoreMissing');
+    expect(wm.open.mock.calls).toEqual([['about'], ['settings'], ['appstore']]);
   });
 
   it('睡眠、重启、关机与锁屏交给会话；注销也是回到锁屏，标题带用户名', () => {
@@ -191,7 +190,7 @@ describe('DesktopMenus 苹果菜单', () => {
     const [component, options] = popover.openComponent.mock.calls[0] ?? [];
     expect(component).toEqual({ load: expect.any(Function) });
     await expect(component.load()).resolves.toBe(ForceQuitPanel);
-    expect(options).toEqual({ x: 360, y: 160, origin: 'center' });
+    expect(options).toEqual({ x: 330, y: 152, origin: 'center', focus: true, onClose: expect.any(Function) });
   });
 
   it('「最近项目」按最近打开的应用生成子菜单；没有记录时置灰', () => {

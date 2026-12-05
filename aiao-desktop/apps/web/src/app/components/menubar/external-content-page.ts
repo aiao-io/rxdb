@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { externalSourceKey, useAboutI18n } from '../../i18n/about-catalog';
+import { externalSourceKey, useExternalContentI18n } from '../../i18n/external-content-catalog';
 
 import {
   EXTERNAL_CONTENT,
@@ -9,7 +9,7 @@ import {
 } from '../../shared/external-content';
 
 /**
- * 「关于本机 ▸ External Content」：外网内容的说明页（ADESK-US-007）。
+ * 「桌面帮助 ▸ 外部内容」：外网内容的说明页（ADESK-US-007）。
  * 内容全部来自 `shared/external-content.ts` 的清单，页面自己不请求任何外网资源，所以拦截外网时照样打得开。
  *
  * 稳定的钩子供冒烟定位：容器 `data-external-content`（`data-external-count` 是清单的条数），
@@ -21,10 +21,10 @@ import {
   host: { style: 'display: contents' },
   template: `
     <div class="ec selectable" [attr.data-external-count]="entries.length" data-external-content>
-      <h2>{{ i18n.t('apps.about.externalContentTitle') }}</h2>
-      <h3>{{ i18n.t('apps.about.localSources') }}</h3>
-      <p>{{ i18n.t('apps.about.localSourcesNote') }}</p>
-      <h3>{{ i18n.t('apps.about.externalHosts') }}</h3>
+      <h2>{{ i18n.t('shell.help.externalContent.externalContentTitle') }}</h2>
+      <h3>{{ i18n.t('shell.help.externalContent.localSources') }}</h3>
+      <p>{{ i18n.t('shell.help.externalContent.localSourcesNote') }}</p>
+      <h3>{{ i18n.t('shell.help.externalContent.externalHosts') }}</h3>
       @for (key of noticeKeys; track key) {
         <p data-external-notice>{{ i18n.t(key) }}</p>
       }
@@ -45,24 +45,24 @@ import {
             </div>
             <p data-external-purpose>{{ i18n.t(sourceKey(entry.host, 'purpose')) }}</p>
             <p class="ec-line">
-              <span class="ec-k">{{ i18n.t('apps.about.sends') }}</span>
+              <span class="ec-k">{{ i18n.t('shell.help.externalContent.sends') }}</span>
               <span data-external-sends>{{ i18n.t(sourceKey(entry.host, 'sends')) }}</span>
             </p>
             <p class="ec-line">
-              <span class="ec-k">{{ i18n.t('apps.about.when') }}</span>
+              <span class="ec-k">{{ i18n.t('shell.help.externalContent.when') }}</span>
               <span>{{ i18n.t(sourceKey(entry.host, 'when')) }}</span>
             </p>
             <p class="ec-line">
-              <span class="ec-k">{{ i18n.t('apps.about.usedBy') }}</span>
+              <span class="ec-k">{{ i18n.t('shell.help.externalContent.usedBy') }}</span>
               <span data-external-apps>{{ appsLabel(entry.apps) }}</span>
             </p>
           </li>
         }
       </ul>
-      <h3>{{ i18n.t('apps.about.sitesOpenInSafari') }}</h3>
+      <h3>{{ i18n.t('shell.help.externalContent.sitesOpenInSafari') }}</h3>
       <p data-external-safari-sites>{{ i18n.t(sourceKey('safari', 'sites')) }}</p>
-      <h3>{{ i18n.t('apps.about.linkSources') }}</h3>
-      <p>{{ i18n.t('apps.about.linkSourcesNote') }}</p>
+      <h3>{{ i18n.t('shell.help.externalContent.linkSources') }}</h3>
+      <p>{{ i18n.t('shell.help.externalContent.linkSourcesNote') }}</p>
       <ul class="ec-links">
         @for (link of linkOnly; track link.host) {
           <li [attr.data-link-host]="link.host">
@@ -75,7 +75,7 @@ import {
   `
 })
 export class ExternalContentPage {
-  protected readonly i18n = useAboutI18n();
+  protected readonly i18n = useExternalContentI18n();
   protected readonly entries = EXTERNAL_CONTENT;
   protected readonly sourceKey = externalSourceKey;
   protected readonly noticeKeys = EXTERNAL_CONTENT_NOTICE.map((_, index) => externalSourceKey('notice', index));
@@ -83,6 +83,6 @@ export class ExternalContentPage {
   protected readonly linkOnly = LINK_ONLY_HOSTS;
 
   protected appsLabel(keys: readonly string[]): string {
-    return keys.map(key => this.i18n.t(key)).join(this.i18n.t('apps.about.appSeparator'));
+    return keys.map(key => this.i18n.t(key)).join(this.i18n.t('shell.help.externalContent.appSeparator'));
   }
 }

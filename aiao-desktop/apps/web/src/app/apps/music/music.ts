@@ -1,4 +1,14 @@
-import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  viewChild
+} from '@angular/core';
 import { combineLatest, map } from 'rxjs';
 
 import { useI18n } from '@aiao/rxdb-i18n-angular';
@@ -8,6 +18,7 @@ import { DesktopAppServices } from '../../services/desktop-app-services';
 import { ALL_ROWS, liveQuery } from '../../data/live-query';
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
+import { FileSystem, FsNode } from '../../services/file-system';
 import { PopoverService } from '../../services/popover';
 import { SystemState } from '../../services/system-state';
 import { Toast } from '../../services/toast';
@@ -17,6 +28,7 @@ import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { Slider } from '../../shared/slider';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { AlbumArt } from './album-art';
+import { LocalMusicPlayback } from './local-music-playback';
 import { EMPTY_LIBRARY, SongRow, buildLibrary } from './music-model';
 import { MusicAlbum, MusicPlaylist, MusicTrack } from './music.entities';
 import { NowPlaying } from './now-playing';
@@ -63,7 +75,7 @@ const viewKey = (name: string): string => {
 type MusicBody = 'search' | 'songs' | 'artists' | 'albums';
 
 /**
- * 音乐：侧栏浏览、搜索，以及真的会响的播放器（Web Audio 合成）。
+ * 音乐：浏览和搜索曲库，播放合成曲目与磁盘中的音频。
  * 专辑、歌曲与歌单存在本地库里；正在播的歌与播放位置只是运行时状态（见 {@link NowPlaying}）。
  */
 @Component({
@@ -76,8 +88,13 @@ export class MusicApp {
   private readonly win = inject(DesktopWindow);
   private readonly popover = inject(PopoverService);
   private readonly toast = inject(Toast);
+  private readonly fs = inject(FileSystem);
   private readonly nowPlaying = inject(DesktopAppServices).get(NowPlaying);
   private readonly synth = new Synth();
+  private readonly synthPlaying = signal(false);
+  private readonly synthFailed = signal(false);
+  private readonly fileAudio = viewChild<ElementRef<HTMLAudioElement>>('fileAudio');
+  private readonly filePlayback = new LocalMusicPlayback(path => this.fs.read(path));
   /** 专辑与歌曲一起读：两边都到齐才发出，曲库里不会出现指向未读到专辑的歌。 */
   private readonly library = liveQuery(
     () =>
@@ -96,7 +113,12 @@ export class MusicApp {
   /** 侧栏点选压入历史，前进后退才有意义。 */
   private readonly history = signal<readonly string[]>(['Recently Added']);
   /** 拖动进度条时只动标签，松手再重新起音，免得合成器每次指针移动都拆了重建。 */
-  private scrubbing = false;
+  private readonly scrubPosition = signal<number | null>(null);
+  private readonly duration = computed(() =>
+    this.fileName() ? this.filePlayback.duration() : (this.song()?.duration ?? 0)
+  );
+  private readonly position = computed(() => (this.fileName() ? this.filePlayback.position() : this.nowPlaying.pos()));
+  private readonly displayedPosition = computed(() => this.scrubPosition() ?? this.position());
   private generation = 0;
   private starting = false;
 
@@ -112,9 +134,12 @@ export class MusicApp {
   protected readonly cursor = signal(0);
   protected readonly query = signal('');
   protected readonly index = this.nowPlaying.index;
-  protected readonly pos = this.nowPlaying.pos;
-  protected readonly audioFailed = signal(false);
-  protected readonly playing = signal(false);
+  protected readonly fileName = this.filePlayback.name;
+  protected readonly playing = computed(() => (this.fileName() ? this.filePlayback.running() : this.synthPlaying()));
+  protected readonly playbackError = computed(() => {
+    if (this.fileName()) return this.filePlayback.failed() ? 'apps.music.filePlaybackFailed' : null;
+    return this.synthFailed() ? 'apps.music.audioFailed' : null;
+  });
   protected readonly shuffle = signal(false);
   protected readonly repeat = signal(false);
   protected readonly picked = signal<number | null>(null);
@@ -125,9 +150,8 @@ export class MusicApp {
   protected readonly canGoForward = computed(() => this.cursor() < this.history().length - 1);
   /** 正在播的歌；曲库还没读到时没有。 */
   protected readonly song = computed<SongRow | undefined>(() => this.songs()[this.index()]);
-  protected readonly duration = computed(() => this.song()?.duration ?? 0);
-  protected readonly elapsed = computed(() => mmss(this.pos()));
-  protected readonly remaining = computed(() => `-${mmss(Math.max(0, this.duration() - this.pos()))}`);
+  protected readonly elapsed = computed(() => mmss(this.displayedPosition()));
+  protected readonly remaining = computed(() => `-${mmss(Math.max(0, this.duration() - this.displayedPosition()))}`);
 
   /** 输入的搜索词优先于侧栏，和在音乐里打字会跳到结果一样；歌单与 Songs 一样直接列出整个曲库。 */
   protected readonly body = computed<MusicBody>(() => {
@@ -168,8 +192,20 @@ export class MusicApp {
           {
             [this.i18n.t('apps.music.controls')]: [
               { id: 'p', label: this.i18n.t('apps.music.play'), key: '␣', run: () => this.toggle() },
-              { id: 'n', label: this.i18n.t('apps.music.next'), key: '⌘→', run: () => this.skip(1) },
-              { id: 'b', label: this.i18n.t('apps.music.previous'), key: '⌘←', run: () => this.skip(-1) },
+              {
+                id: 'n',
+                label: this.i18n.t('apps.music.next'),
+                key: '⌘→',
+                disabled: !!this.fileName(),
+                run: () => this.skip(1)
+              },
+              {
+                id: 'b',
+                label: this.i18n.t('apps.music.previous'),
+                key: '⌘←',
+                disabled: !!this.fileName(),
+                run: () => this.skip(-1)
+              },
               '-',
               {
                 id: 's',
@@ -198,30 +234,34 @@ export class MusicApp {
         )
       )
     );
-    this.win.beforeClose.subscribe(() => this.stopAll());
+    this.win.restoreOptions.set({});
+    this.win.beforeClose.subscribe(() => this.disposePlayback());
 
+    effect(() => {
+      const request = this.win.fileRequest();
+      const media = this.fileAudio()?.nativeElement;
+      if (request && media) untracked(() => this.playFile(media, request.node));
+    });
     effect(() => this.synth.setLevel(this.system.volume(), this.system.muted()));
     /* 进度条的旋钮跟着播放位置走；拖动期间由指针说了算。 */
     effect(() => {
       const duration = this.duration();
-      const fraction = duration ? this.pos() / duration : 0;
-      untracked(() => {
-        if (!this.scrubbing) this.seekValue.set(fraction);
-      });
+      const fraction = duration ? this.position() / duration : 0;
+      if (this.scrubPosition() === null) this.seekValue.set(fraction);
     });
 
     effect(() => {
-      if (this.win.hidden() || this.win.minimized()) untracked(() => this.stopAll());
+      if (this.win.hidden() || this.win.minimized()) untracked(() => this.pausePlayback());
     });
     const onVisibility = () => {
-      if (document.hidden) this.stopAll();
+      if (document.hidden) this.pausePlayback();
     };
     document.addEventListener('visibilitychange', onVisibility);
     const timer = setInterval(() => this.advance(), 1000);
     inject(DestroyRef).onDestroy(() => {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisibility);
-      this.stopAll();
+      this.disposePlayback();
     });
   }
 
@@ -242,15 +282,21 @@ export class MusicApp {
   }
 
   protected toggle(): void {
-    if (!this.song()) return;
-    if (this.playing() || this.starting) this.stopAll();
-    else void this.startSynth(this.pos());
     this.picked.set(null);
+    if (this.fileName()) {
+      void this.filePlayback.toggle();
+      return;
+    }
+    if (!this.song()) return;
+    if (this.synthPlaying() || this.starting) this.stopSynth();
+    else void this.startSynth(this.nowPlaying.pos());
   }
 
   protected play(index: number, from = 0): void {
+    this.filePlayback.clear();
+    this.scrubPosition.set(null);
     this.index.set(clamp(index, 0, this.songs().length - 1));
-    this.pos.set(from);
+    this.nowPlaying.pos.set(from);
     void this.startSynth(from);
     this.picked.set(null);
   }
@@ -313,21 +359,41 @@ export class MusicApp {
   }
 
   protected skip(step: number): void {
+    if (this.fileName()) return;
     const count = this.songs().length;
     if (count) this.play((this.index() + step + count) % count);
   }
 
   protected scrub(fraction: number): void {
-    this.scrubbing = true;
-    this.pos.set(clamp(fraction, 0, 0.999) * this.duration());
+    this.scrubPosition.set(clamp(fraction, 0, 0.999) * this.duration());
   }
 
   /** 松手后从离落点最近的小节线接着播。 */
   protected seekTo(fraction: number): void {
     const at = clamp(fraction, 0, 0.999) * this.duration();
-    this.scrubbing = false;
-    this.pos.set(at);
-    if (this.playing() || this.starting) void this.startSynth(at);
+    this.scrubPosition.set(null);
+    if (this.fileName()) return this.filePlayback.seek(at);
+    this.nowPlaying.pos.set(at);
+    if (this.synthPlaying() || this.starting) void this.startSynth(at);
+  }
+
+  private playFile(media: HTMLAudioElement, node: FsNode): void {
+    this.stopSynth();
+    this.scrubPosition.set(null);
+    this.picked.set(null);
+    void this.filePlayback.open(media, node);
+    if (this.win.hidden() || this.win.minimized() || document.hidden) this.filePlayback.pause();
+  }
+
+  private pausePlayback(): void {
+    this.scrubPosition.set(null);
+    this.stopSynth();
+    this.filePlayback.pause();
+  }
+
+  private disposePlayback(): void {
+    this.stopSynth();
+    this.filePlayback.clear();
   }
 
   /** 合成器按歌曲序号和所属专辑的次序推出音符。 */
@@ -336,12 +402,12 @@ export class MusicApp {
     if (!song) return;
     const generation = ++this.generation;
     this.starting = true;
-    this.audioFailed.set(false);
+    this.synthFailed.set(false);
     try {
       const ready = await this.synth.start(this.index(), song.album, from);
       if (generation !== this.generation) return;
       if (!ready) return this.failAudio();
-      this.playing.set(true);
+      this.synthPlaying.set(true);
     } catch {
       if (generation === this.generation) this.failAudio();
     } finally {
@@ -350,24 +416,24 @@ export class MusicApp {
   }
 
   private failAudio(): void {
-    this.stopAll();
-    this.audioFailed.set(true);
+    this.stopSynth();
+    this.synthFailed.set(true);
   }
 
-  private stopAll(): void {
+  private stopSynth(): void {
     this.generation++;
     this.starting = false;
     const at = this.synth.position();
-    if (at !== null) this.pos.set(at);
-    this.playing.set(false);
+    if (at !== null) this.nowPlaying.pos.set(at);
+    this.synthPlaying.set(false);
     this.synth.dispose();
   }
 
   private advance(): void {
-    if (!this.playing() || this.starting || this.scrubbing) return;
+    if (!this.synthPlaying() || this.starting || this.scrubPosition() !== null) return;
     const at = this.synth.position();
     if (at === null) return this.failAudio();
-    this.pos.set(at);
-    if (this.pos() >= this.duration()) this.skip(1);
+    this.nowPlaying.pos.set(at);
+    if (at >= this.duration()) this.skip(1);
   }
 }

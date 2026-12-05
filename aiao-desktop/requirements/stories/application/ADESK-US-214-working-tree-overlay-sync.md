@@ -74,7 +74,7 @@ capabilities: []
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-AC#14 已用桌面和 Aiao Code 的正式构建、真实网关与独立的 Git 工作树复验：看到等待提示后仅 Fetch，本地 HEAD 与回显不变；手动 Pull 后，按本地提交树核对修改与删除，清理覆盖行和编辑器注入，不影响无关草稿。[双构建复验](../../evidence/2026-12-05/aiao-code-lan-editor-phase-trace.json)。AC#12 仍需真实双机校时采样，阶段 C 的依赖保持不变。
+[编辑器回显与 Pull 清理复验记录](../../plans/ADESK-US-214-evidence.md)。
 
 运行 `pnpm nx run aiao-desktop:gateway-overlay-recovery-test` 和 `pnpm nx run aiao-desktop:gateway-browser-test`，复验真实 Git 夹具中的工作树覆盖层、增量恢复、冲突保留和清理。双正式构建的编辑器回显、Pull 清理和克隆边界由 `pnpm nx run aiao-desktop:gateway-overlay-host-test` 复验。局域网延迟与传输按真实授权目标验收。 [验收记录与原始结果](../../plans/ADESK-US-214-evidence.md)。
 

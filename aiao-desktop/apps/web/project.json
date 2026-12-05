@@ -1,10 +1,10 @@
 {
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "implicitDependencies": ["orbit"],
   "name": "aiao-desktop-web",
   "prefix": "app",
   "projectType": "application",
   "sourceRoot": "aiao-desktop/apps/web/src",
-  "implicitDependencies": ["orbit"],
   "tags": ["scope:aiao-desktop", "type:app", "layer:ui", "angular-app"],
   "targets": {
     "build": {

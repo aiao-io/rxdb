@@ -13,6 +13,7 @@ import { WindowManager } from './window-manager';
 
 const PREVIEW = new Set(['png', 'jpg', 'jpeg', 'heic', 'pdf', 'key', 'numbers', 'mp4', 'mov', 'webm']);
 const MUSIC = new Set(['mp3', 'wav']);
+const DOCUMENT_APPS = new Set<DesktopAppId>(['textedit', 'preview', 'safari']);
 
 /** 「打开方式」关联的偏好键（D-28）：值是小写扩展名到应用 id 的记录。 */
 export const OPEN_WITH_KEY = 'open-with:associations';
@@ -79,25 +80,14 @@ export class FileOpener {
       return;
     }
     const candidates = this.candidatesOf(node);
-    const associated = this.associations()[extensionOf(node.name)];
-    if (associated && candidates.includes(associated as DesktopAppId)) {
-      if (node.path) this.fs.noteOpened(node.path);
-      this.wm.open(associated as DesktopAppId, { file: node.name, node });
-      return;
-    }
-    const [preferred] = candidates;
-    if (preferred) {
-      if (node.path) this.fs.noteOpened(node.path);
-      this.wm.open(preferred, { file: node.name, node });
-      return;
-    }
-    /* 打不开的文件不进「最近使用」：像 macOS 一样，只有真正交给应用打开的才记。 */
-    if (MUSIC.has(extensionOf(node.name))) this.wm.open('music');
+    const associated = this.associations()[extensionOf(node.name)] as DesktopAppId;
+    const preferred = candidates.includes(associated) ? associated : candidates[0];
+    if (preferred) this.openDocument(preferred, node);
     else this.toast.show('error.finder.noAppCanOpen', { name: node.name });
   }
 
   /**
-   * 用指定应用（按应用 id）打开：TextEdit、预览与 Safari 带上文件，其余应用只是启动。
+   * 用指定应用（按应用 id）打开：文档应用与支持此文件的应用接收文件。
    * 返回是否找到了这个应用；终端的 `open -a` / `-b` 在虚拟机里已经把名字或包标识解析成了 id。
    */
   openApp(id: string, node: FsNode | null): boolean {
@@ -106,10 +96,8 @@ export class FileOpener {
       return false;
     }
     const appId = id as DesktopAppId;
-    if (node && (appId === 'textedit' || appId === 'preview' || appId === 'safari')) {
-      if (node.path) this.fs.noteOpened(node.path);
-      this.wm.open(appId, { file: node.name, node });
-    } else this.launcher.activate(appId);
+    if (node && (DOCUMENT_APPS.has(appId) || this.candidatesOf(node).includes(appId))) this.openDocument(appId, node);
+    else this.launcher.activate(appId);
     return true;
   }
 
@@ -125,12 +113,19 @@ export class FileOpener {
     return this.preferences.update(OPEN_WITH_KEY, isAssociations, current => ({ ...current, [extension]: appId }));
   }
 
-  /** 能真正接收这类文件的应用：html 归 Safari 与 TextEdit，文本类归 TextEdit，图片/PDF/影片归预览。 */
+  private openDocument(app: DesktopAppId, node: FsNode): void {
+    if (node.path) this.fs.noteOpened(node.path);
+    this.wm.open(app, { file: node.name, node });
+  }
+
+  /** 能接收该文件的应用，按内置默认优先序排列。 */
   private candidatesOf(node: FsNode): readonly DesktopAppId[] {
+    if (node.kind !== 'file') return [];
     const extension = extensionOf(node.name);
     if (extension === 'html') return ['safari', 'textedit'];
     if (isTextName(node.name)) return ['textedit'];
     if (PREVIEW.has(extension)) return ['preview'];
+    if (MUSIC.has(extension)) return ['music'];
     return [];
   }
 

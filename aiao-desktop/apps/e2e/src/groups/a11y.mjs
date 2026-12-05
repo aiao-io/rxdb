@@ -2062,6 +2062,8 @@ export const a11y = {
       const send = window.getByRole('button', { name: 'Send message', exact: true });
       await input.fill('Keyboard message');
       expect(await window.ariaSnapshot()).toContain('- log "Messages in this conversation"');
+      await expect(input).toBeFocused();
+      await expect(send).toBeEnabled();
       await press('Tab');
       await expect(send).toBeFocused();
       await press('Enter');
