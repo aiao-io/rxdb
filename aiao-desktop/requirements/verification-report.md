@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 Mac 候选系统分发检查
+
+`6ecd2ebc3` 的 Mac `0.1.2` 隔离候选严格整包校验通过，但系统分发检查退出 **70**：主程序权限为 `0700`、只有 ad-hoc 签名、未附公证票据。只在独立副本将主程序权限改为 `0755`，两份包的可执行文件与 `CodeResources` 字节相同；重新检查只消除权限错误，分发仍退出 **70**。未改动预留包、未启动应用、未改变系统策略。正式 `.app` 与 `.dmg` 必须对最终交付物重新验收。[系统分发检查的权限对照](evidence/2026-12-06/macos-maps-streamline-distribution-assessment.json)。
+
 ## 2026-12-06 地图精简构建的产品门禁
 
 冻结源 `6ecd2ebc3` / Web `main-RPPY4NCI.js` 的 `aiao-desktop:verify` 退出 0，78 项任务用时 31 分 12 秒，56 项命中本机缓存。Chromium 主冒烟 **76/76** 组通过，Aiao Code 文件与夹具组各自通过；同一轮网关浏览器 **10/10**（含真实 Docker PTY）、回显恢复 **4/4**、工作台宿主页 **5/5** 通过。该轮录得 Web 单测 **3070/3070**、行覆盖率 **95.78%**（聚合使用本地缓存）。[逐组结果、构建与日志摘要](evidence/2026-12-06/product-verify-maps-streamline.json)。全仓 affected、三端报告缓存、异机 LAN、整机离线及生产发布仍须分别取证。
