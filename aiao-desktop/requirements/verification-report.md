@@ -324,6 +324,8 @@ macOS arm64 隔离候选经只读磁盘映像安装，验证宿主禁网首次�
 
 Finder 风格侧栏与 ui-sdk 模型下拉菜单通过正式构建、lint 和类型检查。Chromium 的 `local-chat` 检查组验证默认项、下载量、选中标记、鼠标切换与 Escape 关闭。亮色和深色主题下的定向键盘与 axe 检查通过，键盘选中模型后焦点回到触发按钮。
 
+合并后的 `main-ASH45J62.js` 已在本机有界面的 Chrome 158.0.8127.108 验证 Apple Metal WebGPU 支持 `shader-f16`，且不是软件回退。用全新无缓存配置打开本地聊天，发送前没有启动推理 Worker；拦截外网后发送，正式 Worker 启动并正确报告模型加载失败，没有留下该模型的权重缓存。[同摘要负例](evidence/2026-12-05/local-chat-merged-webgpu-control.json)不计模型生成、缓存复用或整机断网验收。
+
 ## 2026-12-05 语音备忘录外观与 macOS 录音
 
 在 macOS 15.7.9 的系统 WKWebView 中，`tauri://localhost` 补上包内麦克风用途声明后可访问录音接口。候选包已核对用途声明，系统 WebView 用合成音源完成编码和回放。Chromium 与 WebKit 冒烟通过实时波形、草稿试听、隐藏时停止、写入失败重试与重开后播放。本机当前无音频输入设备，实际收音待接入麦克风后验收。[录音检查组](../apps/e2e/src/groups/voice-recording.mjs) · [打包配置检查](../apps/tauri/package.spec.mjs)
