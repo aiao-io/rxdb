@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 Windows 正式 EXE 分发门禁
+
+新增 Windows 只读检查：只把 SHA-256 一致的私有副本交给系统读取，要求有效内嵌 Authenticode、指定发布者证书摘要、时间戳及正式产品的文件与产品版本。Tauri 工具 **57/57**，lint 通过；macOS 上执行入口明确拒绝，PowerShell 脚本语法、字面路径和证书 DER SHA-256 已用合成证书验证。Windows 信任结果在本轮是替身，未运行安装器，**未完成 Windows 系统验签、签名正例或实际安装**。[取证](evidence/2026-12-06/windows-final-installer-distribution-gate.json)。
+
 ## 2026-12-06 留存 Web 上传指纹并只读复验
 
 上传副本校验与密钥扫描通过后，先留存逐文件指纹并打印清单摘要，再查询 Pages 项目。发布工具退出或 `dist` 重建后仍可用 `verify-upload` 复核独立部署；截短指纹文件和把生产别名当独立部署均被拒绝。以冻结候选指纹读取现有线上独立部署 `fc005f99`，完整核对 635 个响应，**634 匹配，`ngsw.json` 仍不同，严格复验退出 1**。这不是从历史生产上传留存的清单；未上传、未改边缘。发布脚本测试 **98/98**，干净提交 dry-run、lint、需求门禁通过。[完整回执](evidence/2026-12-06/web-release-upload-inventory-recheck.json)。

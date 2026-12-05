@@ -82,6 +82,17 @@ pnpm nx run aiao-desktop-tauri:verify-macos-distribution -- \
 
 脚本在私有副本上校验外层 DMG 的签名团队、公证票据与系统评估，再只读挂载、核对其中的 `io.aiao.desktop` 应用的签名、版本、架构及主程序执行权限。主程序必须是普通文件，并为所有用户保留执行位；不能靠签名完整性替代权限核对。检查结束卸载并删掉副本；输入包字节变化或任一检查失败都不出通过回执。通用包传 `universal`，Intel 包传 `x86_64`。这是对签名产物的门禁，不替代从官方 HTTPS 下载、Finder 安装、Gatekeeper 正常启动或真实离线验收。
 
+### Windows 正式安装包分发门禁
+
+在 Windows 发布验证机上使用 PowerShell 7、Node 和本仓库，针对**实际交付的 NSIS `.exe`** 执行下列命令。安装器摘要、版本及发布者证书的 DER SHA-256 都从可信发布清单或发布环境另外取得；不要从待测 EXE 反取期望发布者。证书轮换需更新这项审核值。先完成正式代码签名及时间戳，再验最终字节，随后才做 Tauri 更新签名与清单。
+
+```powershell
+pnpm nx run aiao-desktop-tauri:verify-windows-distribution -- `
+  $FinalInstaller $FinalInstallerSha256 $ApprovedPublisherCertSha256 0.2.0
+```
+
+检查私有副本的字节与 SHA-256、Windows 报告的有效内嵌 Authenticode 签名、指定发布者证书 SHA-256、时间戳证书和 `Aiao Desktop` 的精确文件／产品版本；原件变化或缺任一项均退出非零。不执行安装器、不改证书库。此检查不判断安装器内嵌程序的架构、SmartScreen 的目标设备行为、WebView2 或任何安装流程：还要按 [Windows 实机交接](../../requirements/plans/windows-native-acceptance-kit.md)在获准架构上运行正式包。候选交叉构建的未签名 EXE 不是正式发行物。
+
 ### 正式更新源只读对账
 
 经批准发布后，用上一步本地验签生成并保留的两份清单作基准（不能从正在验收的站点重新下载基准）。设置与发行包构建时相同的 `AIAO_DESKTOP_UPDATE_ENDPOINT`，并传入公开完整性清单的正式地址：
