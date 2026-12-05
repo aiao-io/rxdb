@@ -40,10 +40,13 @@ export const appStore = {
     await expect(title).toBeHidden();
     const bar = await toolbar.boundingBox();
     const artwork = content.locator('.art-notes');
-    await artwork.evaluate((icon, toolbarCenterY) => {
-      const { y, height } = icon.getBoundingClientRect();
-      icon.closest('.store-content').scrollTop += y + height / 2 - toolbarCenterY;
-    }, bar.y + bar.height / 2);
+    await artwork.evaluate(
+      (icon, toolbarCenterY) => {
+        const { y, height } = icon.getBoundingClientRect();
+        icon.closest('.store-content').scrollTop += y + height / 2 - toolbarCenterY;
+      },
+      bar.y + bar.height / 2
+    );
     await expect(title).toHaveText('Discover');
     await expect(title).toBeVisible();
     await expect(toolbar).toHaveCSS('backdrop-filter', /blur\(/);
