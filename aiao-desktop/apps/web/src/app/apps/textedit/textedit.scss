@@ -24,12 +24,35 @@
   align-items: center;
   gap: 6px;
   min-height: 28px;
-  overflow-x: auto;
   padding: 3px 7px 4px;
+}
+.te-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
   scrollbar-width: none;
 }
-.te-toolbar > * {
+.te-tools > * {
   flex: none;
+}
+.te-toolbar .te-scroll-tools {
+  display: none;
+}
+@container app-window (width < 520px) {
+  .te-toolbar {
+    gap: 3px;
+    padding-inline: 4px;
+  }
+  .te-toolbar .te-scroll-tools {
+    display: flex;
+    flex: none;
+    height: 32px;
+  }
+  .te-toolbar :is(select, .te-color, .te-segment) {
+    height: 32px;
+  }
 }
 .te-toolbar select,
 .te-color,

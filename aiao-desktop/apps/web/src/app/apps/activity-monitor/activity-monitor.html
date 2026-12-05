@@ -18,6 +18,20 @@
       </button>
     }
   </div>
+  <div class="toolbar-picker monitor-picker" data-nodrag>
+    <svg appIcon="g-list"></svg>
+    <svg appIcon="g-chev-d"></svg>
+    <select
+      #viewSelect
+      [attr.aria-label]="i18n.t('apps.activity.views')"
+      (change)="tab.set(tabs[viewSelect.selectedIndex])"
+      tabindex="0"
+    >
+      @for (entry of tabs; track entry) {
+        <option [selected]="activeTab === entry" [value]="entry">{{ tabLabel(entry) }}</option>
+      }
+    </select>
+  </div>
   <div class="sfield monitor-search" data-nodrag>
     <svg appIcon="g-search"></svg>
     <input
@@ -130,6 +144,6 @@
       {{ tabLabel(activeTab) }} ·
       {{ i18n.t('apps.activity.processesShown', { shown: rows().length, total: activity.rows().length }) }}
     </p>
-    <p data-activity-metric-note>{{ i18n.t('apps.activity.demoReadings') }} {{ i18n.t(metricNotes[activeTab]) }}</p>
+    <p data-activity-metric-note>{{ i18n.t(metricNotes[activeTab]) }}</p>
   }
 </footer>

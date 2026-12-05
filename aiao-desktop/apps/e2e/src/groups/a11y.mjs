@@ -130,6 +130,7 @@ const KEYS = [
   'a11y.fileOperations.keyboardImport',
   'a11y.fileOperations.namedDialogs',
   'a11y.textedit.keyboardSheet',
+  'a11y.notes.tableMenu',
   'a11y.fileOperations.keyboardAndFocus',
   'a11y.fileOperations.noViolations',
   'a11y.appStore.keyboardControls',
@@ -156,6 +157,7 @@ const KEYS = [
   'a11y.resources.keyboardControls',
   'a11y.resources.noViolations',
   'a11y.widgets.keyboardControls',
+  'a11y.compactToolbar.keyboard',
   'a11y.widgets.noViolations'
 ];
 
@@ -1760,6 +1762,41 @@ export const a11y = {
       fileOperations.noViolations = violations;
     });
 
+    const notes = {};
+    await guarded('notes', notes, async () => {
+      await session.helpers.closeAll();
+      await session.helpers.launch('Notes');
+      const window = win('notes').last();
+      const body = window.getByRole('textbox', { name: 'Note content' });
+      const button = window.getByRole('button', { name: 'Table', exact: true });
+      await window.locator('[data-items] [data-id]').filter({ hasText: 'Window shadow recipe' }).click();
+      await body.getByRole('columnheader', { name: 'Layer', exact: true }).click();
+      expect((await tabTo(info => info.app === 'notes' && info.name === 'Table', 'Shift+Tab')).found).toBe(true);
+      await expect(button).toHaveAttribute('aria-haspopup', 'menu');
+      await press('Space');
+      const menu = page.getByRole('menu', { name: 'Table', exact: true });
+      expect(
+        missingInOrder(await menu.ariaSnapshot(), [
+          '- menu "Table"',
+          '- menuitem "Add Row Above"',
+          '- menuitem "Add Row Below"',
+          '- menuitem "Add Column to the Left"',
+          '- menuitem "Add Column to the Right"'
+        ])
+      ).toEqual([]);
+      await expect(menu.getByRole('menuitem', { name: 'Add Row Above' })).toBeFocused();
+      await press('Escape');
+      await expect(button).toBeFocused();
+      await expect(menu).toHaveCount(0);
+      await press('Enter');
+      await expect(menu.getByRole('menuitem', { name: 'Add Row Above' })).toBeFocused();
+      await press('ArrowDown');
+      await press('Enter');
+      await expect(body).toBeFocused();
+      await expect(body.getByRole('row')).toHaveCount(6);
+      notes.tableMenu = [];
+    });
+
     const textedit = {};
     await guarded('textedit', textedit, async () => {
       await session.helpers.closeAll();
@@ -2139,6 +2176,30 @@ export const a11y = {
       widgets.keyboardControls = [];
     });
 
+    const compactToolbar = {};
+    await guarded('compactToolbar', compactToolbar, async () => {
+      await session.helpers.closeAll();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await session.helpers.launch('Safari');
+      const window = win('safari');
+      const address = window.getByRole('combobox', { name: 'Search or enter website name' });
+      await expect(address).toBeVisible();
+      await address.focus();
+      await press('Escape');
+      await press('Tab');
+      await expect(window.getByRole('button', { name: 'New Tab' })).toBeFocused();
+      await press('Tab');
+      const more = window.getByRole('button', { name: 'More', exact: true });
+      await expect(more).toBeFocused();
+      await press('Enter');
+      const menu = page.getByRole('menu', { name: 'More', exact: true });
+      await expect(menu.getByRole('menuitem', { name: 'Reload' })).toBeFocused();
+      await expect(menu.getByRole('menuitem', { name: 'Show Tab Overview' })).toBeVisible();
+      await press('Escape');
+      await expect(more).toBeFocused();
+      compactToolbar.keyboard = true;
+    });
+
     return {
       a11y: {
         tabPath,
@@ -2152,6 +2213,7 @@ export const a11y = {
         safari,
         fileOperations,
         textedit,
+        notes,
         appStore,
         books,
         podcasts,
@@ -2164,7 +2226,8 @@ export const a11y = {
         preview,
         voice,
         widgets,
-        resources
+        resources,
+        compactToolbar
       }
     };
   }

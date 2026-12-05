@@ -17,6 +17,7 @@ import { ContentActions } from '../../services/content-actions';
 import { DesktopAppServices } from '../../services/desktop-app-services';
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
+import type { MenuEntry } from '../../services/menu';
 import { PopoverService } from '../../services/popover';
 import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
@@ -153,6 +154,7 @@ export class PhotosApp {
   protected readonly importedAlbum = IMPORTED_ALBUM;
   protected readonly localPhotoId = localPhotoId;
   protected readonly group = signal<PhotoGroup>('All');
+  protected readonly compactSidebar = signal(false);
   /** 正在查看的照片（详情页）。 */
   protected readonly opened = signal<string | null>(null);
   /** 网格里选中的格子；点一下只换选中，不重绘，双击才打开。 */
@@ -597,44 +599,27 @@ export class PhotosApp {
     this.toast.show('apps.photos.addedToLibrary', { name: photo.title });
   }
 
-  protected share(anchor: Element, event: MouseEvent): void {
-    const photo = this.current();
-    const online = photo && !localPhotoId(photo.thumb) ? photo : undefined;
+  protected toolbarMenu(anchor: HTMLElement, event: MouseEvent): void {
     this.popover.menuUnder(
       anchor,
       [
         {
-          id: 'm',
-          label: this.i18n.t('apps.photos.mailDraft'),
-          icon: 'g-compose',
-          disabled: !photo,
-          run: () => photo && this.mail.compose(photo.title, '', online?.thumb ?? '')
+          id: 'sidebar',
+          label: this.i18n.t(this.compactSidebar() ? 'shell.menu.hideSidebar' : 'shell.menu.showSidebar'),
+          run: () => this.compactSidebar.update(open => !open)
         },
-        {
-          id: 'g',
-          label: this.i18n.t('apps.photos.openMessages'),
-          icon: 'g-facetime',
-          run: () => this.wm.open('messages')
-        },
-        '-',
-        {
-          id: 'c',
-          label: this.i18n.t('apps.photos.copyImageAddress'),
-          disabled: !online || this.actions.busy(),
-          run: () => online && this.actions.copy(online.thumb)
-        },
-        {
-          id: 'w',
-          label: this.i18n.t('apps.photos.openOnCommons'),
-          disabled: !!photo && !online,
-          run: () => {
-            if (online) this.wm.open('safari', { url: online.thumb });
-            else this.toast.show('apps.photos.selectPhotoFirst');
-          }
-        }
+        ...this.photoActions(),
+        { id: 'share', label: this.i18n.t('apps.photos.share'), submenu: this.shareItems() }
       ],
-      { keyboard: event.detail === 0, label: this.i18n.t('apps.photos.sharingAria') }
+      { keyboard: event.detail === 0, label: this.i18n.t('shell.menu.moreActions') }
     );
+  }
+
+  protected share(anchor: Element, event: MouseEvent): void {
+    this.popover.menuUnder(anchor, this.shareItems(), {
+      keyboard: event.detail === 0,
+      label: this.i18n.t('apps.photos.sharingAria')
+    });
   }
 
   protected chooseFiles(): void {
@@ -671,6 +656,62 @@ export class PhotosApp {
     event.stopPropagation();
     this.dropping.set(false);
     void this.importFiles(Array.from(transfer.files));
+  }
+
+  private photoActions(): MenuEntry[] {
+    const disabled = this.writing() || !this.selection().length;
+    if (!this.detail() && this.view() === this.recentlyDeleted) {
+      return [
+        { id: 'recover', label: this.i18n.t('apps.photos.recover'), disabled, run: () => this.recover() },
+        { id: 'remove', label: this.i18n.t('apps.photos.deletePermanently'), disabled, run: () => this.remove() }
+      ];
+    }
+    return [
+      {
+        id: 'favorite',
+        label: this.i18n.t('apps.photos.favourite'),
+        checked: !!this.current()?.favourite,
+        disabled: this.writing() || this.selection().length !== 1,
+        run: () => void this.toggleFavourite()
+      },
+      ...(this.detail() ? [{ id: 'info', label: this.i18n.t('apps.photos.info'), run: () => this.toggleInfo() }] : [])
+    ];
+  }
+
+  private shareItems(): MenuEntry[] {
+    const photo = this.current();
+    const online = photo && !localPhotoId(photo.thumb) ? photo : undefined;
+    return [
+      {
+        id: 'm',
+        label: this.i18n.t('apps.photos.mailDraft'),
+        icon: 'g-compose',
+        disabled: !photo,
+        run: () => photo && this.mail.compose(photo.title, '', online?.thumb ?? '')
+      },
+      {
+        id: 'g',
+        label: this.i18n.t('apps.photos.openMessages'),
+        icon: 'g-facetime',
+        run: () => this.wm.open('messages')
+      },
+      '-',
+      {
+        id: 'c',
+        label: this.i18n.t('apps.photos.copyImageAddress'),
+        disabled: !online || this.actions.busy(),
+        run: () => online && this.actions.copy(online.thumb)
+      },
+      {
+        id: 'w',
+        label: this.i18n.t('apps.photos.openOnCommons'),
+        disabled: !!photo && !online,
+        run: () => {
+          if (online) this.wm.open('safari', { url: online.thumb });
+          else this.toast.show('apps.photos.selectPhotoFirst');
+        }
+      }
+    ];
   }
 
   private async importFiles(files: readonly File[]): Promise<void> {

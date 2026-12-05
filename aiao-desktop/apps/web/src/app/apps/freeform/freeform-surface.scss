@@ -25,6 +25,15 @@ app-freeform-surface {
     touch-action: none;
   }
 
+  .plait-board-container.pointer-hand .board-host-svg {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .plait-board-container.pointer-hand.viewport-moving .board-host-svg {
+    cursor: grabbing;
+  }
+
   .ff-board-image {
     display: block;
     width: 100%;

@@ -178,17 +178,15 @@ export const narrowScreen = {
 
     /* 触摸拖动标题栏移动窗口：垂直方向跟着手指（不检查水平方向，窗口已经贴着屏幕边缘）。 */
     const before = await finder.boundingBox();
-    const handle = await finder.locator('[data-drag]').first().boundingBox();
-    const grab = { x: handle.x + handle.width - 16, y: handle.y + 8 };
+    const dragTitle = () => finder.locator('.fx-title').boundingBox().then(centerOf);
+    const grab = await dragTitle();
     await touchDrag(session, grab, { x: grab.x - 10, y: grab.y + 60 });
     await page.waitForTimeout(250);
     const moved = await finder.boundingBox();
     narrowScreen.touchDragMovesWindow = Math.abs(moved.y - (before.y + 60)) <= 4;
 
     /* 往屏幕外拖：松手后窗口仍然在屏幕内。 */
-    const handle2 = await finder.locator('[data-drag]').first().boundingBox();
-    const grab2 = { x: handle2.x + handle2.width - 16, y: handle2.y + 8 };
-    await touchDrag(session, grab2, { x: viewport.width - 4, y: viewport.height - 40 });
+    await touchDrag(session, await dragTitle(), { x: viewport.width - 4, y: viewport.height - 40 });
     await page.waitForTimeout(400);
     const edge = await finder.boundingBox();
     narrowScreen.touchDragKeepsWindowOnScreen =

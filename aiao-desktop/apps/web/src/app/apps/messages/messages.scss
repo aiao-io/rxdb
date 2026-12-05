@@ -189,6 +189,26 @@
   width: 12px;
 }
 
+@container app-window (width < 480px) {
+  .msg-hd {
+    gap: 3px;
+    padding-inline: 5px;
+  }
+  .msg-hd .tbtn {
+    height: 34px;
+  }
+  .msg-hd [data-cft] {
+    display: none;
+  }
+  .msg-recipient {
+    justify-content: start;
+    flex: 1;
+  }
+  .msg-recipient > span {
+    display: none;
+  }
+}
+
 .msg-note {
   flex: none;
   padding: 6px 15px;

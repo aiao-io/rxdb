@@ -1,6 +1,13 @@
-<div class="wb">
-  <app-resizable-sidebar class="cal-side" [contentMinWidth]="360" [sidebarMinWidth]="152" data-drag>
-    <div class="sb-top" style="height: 44px"><app-traffic-lights /></div>
+<div class="wb cal-layout">
+  <app-traffic-lights class="cal-lights" />
+  <app-resizable-sidebar
+    class="cal-side"
+    [class.cal-side-open]="compactSidebar()"
+    [contentMinWidth]="360"
+    [sidebarMinWidth]="152"
+    data-drag
+  >
+    <div class="sb-top" style="height: 44px"></div>
     <div class="cal-side-list sidebar-scroll scroll" data-nodrag>
       <div class="grp" style="padding: 0 10px">
         <div class="gh">{{ i18n.t('apps.calendar.iCloud') }}</div>
@@ -70,7 +77,7 @@
   </app-resizable-sidebar>
   <div class="cal-main">
     <div class="cal-head" data-drag>
-      <h3 data-mon>{{ heading() }}</h3>
+      <h3 [title]="heading()" data-mon>{{ heading() }}</h3>
       <div class="grow" style="flex: 1"></div>
       <button
         class="tbtn"
@@ -81,7 +88,9 @@
       >
         <svg appIcon="g-chev-l"></svg>
       </button>
-      <button class="btn" (click)="goToday()" data-nodrag data-today>{{ i18n.t('apps.calendar.today') }}</button>
+      <button class="btn cal-wide" (click)="goToday()" data-nodrag data-today>
+        {{ i18n.t('apps.calendar.today') }}
+      </button>
       <button
         class="tbtn"
         [attr.aria-label]="i18n.t('apps.calendar.nextPeriod')"
@@ -91,7 +100,7 @@
       >
         <svg appIcon="g-chev-r"></svg>
       </button>
-      <div class="seg" data-nodrag style="margin-left: 6px">
+      <div class="seg cal-wide" data-nodrag style="margin-left: 6px">
         @for (item of views; track item.view) {
           <button
             [attr.data-view]="item.view"
@@ -112,6 +121,18 @@
         data-nodrag
       >
         <svg appIcon="g-plus"></svg>
+      </button>
+      <button
+        class="tbtn cal-more-tools"
+        #moreButton
+        [attr.aria-label]="i18n.t('shell.menu.moreActions')"
+        (click)="toolbarMenu(moreButton, $event)"
+        aria-haspopup="menu"
+        data-nodrag
+        tabindex="0"
+        type="button"
+      >
+        <svg appIcon="g-ellipsis"></svg>
       </button>
     </div>
     <div class="cal-dows" data-dows>

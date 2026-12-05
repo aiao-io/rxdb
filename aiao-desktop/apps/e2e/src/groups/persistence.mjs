@@ -32,18 +32,54 @@ async function editNote(session, notes) {
   await expect(doc.locator('strong')).toHaveText('smoke-note-body');
   await expect(notes.locator('[data-items]')).toContainText('smoke-note-body');
   await expect(notes.getByRole('button', { name: /Retry Save|Save a Copy|Discard Changes/ })).toHaveCount(0);
+  await expandNoteTable(page, notes, doc);
+}
+
+async function expandNoteTable(page, notes, doc) {
+  const button = notes.getByRole('button', { name: 'Table', exact: true });
+  await doc.press('End');
+  await doc.press('Enter');
+  await button.click();
+  const table = doc.locator('table');
+  await expect(table.getByRole('row')).toHaveCount(3);
+  await table.locator('tr').nth(1).locator('td').nth(1).click();
+  await page.keyboard.insertText('table anchor');
+  const anchor = table.getByRole('cell', { name: 'table anchor', exact: true });
+  const menu = page.getByRole('menu', { name: 'Table', exact: true });
+  await button.press('Enter');
+  await expect(menu.getByRole('menuitem', { name: 'Add Row Above', exact: true })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(doc).toBeFocused();
+  for (const name of ['Add Row Above', 'Add Column to the Right', 'Add Column to the Left']) {
+    await anchor.click();
+    await button.click();
+    await menu.getByRole('menuitem', { name, exact: true }).click();
+  }
+  await expectExpandedTable(doc, 5);
+  await table.locator('tr').last().locator('td').last().click();
+  await page.keyboard.press('Tab');
+  await expectExpandedTable(doc, 6);
+}
+
+async function expectExpandedTable(doc, rowCount) {
+  const table = doc.locator('table');
+  await expect(table.getByRole('row')).toHaveCount(rowCount);
+  await expect(table.getByRole('columnheader')).toHaveCount(5);
+  await expect(table.locator('tr').nth(2).locator('td').nth(2)).toHaveText('table anchor');
 }
 
 async function checkNoteConflict(session, notes) {
   const row = notes.locator('[data-id]').filter({ hasText: 'smoke-note-body' });
   await row.click();
   const doc = notes.locator('[data-doc]');
-  await expect(doc.locator('strong')).toHaveText('smoke-note-body');
+  await expect(doc.locator('strong').filter({ hasText: 'smoke-note-body' })).toHaveText('smoke-note-body');
+  await expectExpandedTable(doc, 6);
   const id = await row.getAttribute('data-id');
   await surgery(session, async ({ shell }) => {
     const remoteBody = '<h1>New Note</h1><p>remote note change</p>';
     await shell.execute(`UPDATE "${NOTE_TABLE}" SET body = ? WHERE id = ?`, [remoteBody, id]);
-    await doc.locator('strong').click();
+    await doc.locator('strong').filter({ hasText: 'smoke-note-body' }).click();
     await doc.press('End');
     await session.page.keyboard.insertText(' local edit');
     await expect(notes.getByRole('alert')).toContainText('changed in another window');

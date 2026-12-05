@@ -226,6 +226,7 @@ export const windowLayout = {
     'windowLayout.frontTerminalStartsWithoutClick',
     'windowLayout.restoredTerminalDoesNotStealFocus',
     'windowLayout.backgroundTerminalStaysDeferred',
+    'windowLayout.terminalStartsAfterClosingFinder',
     'windowLayout.gameStaysDeferredEvenInFront',
     'windowLayout.startupRequestsNoDeferredChunks',
     'windowLayout.startupRequestsNoSaltlineEntry',
@@ -280,6 +281,7 @@ export const windowLayout = {
     await session.page.close();
 
     await mixedWindows(scenario);
+    await closeFinderToStartTerminal(scenario);
     await twoFindersAndZoom(scenario);
     await integratedApp(scenario, 'standard');
     await integratedApp(scenario, 'transparent');
@@ -426,6 +428,32 @@ async function mixedWindows({ session, result, requests, loadedSince, gameEntryS
     (await appears(shellPrompt, 30_000)) &&
     loadedSince(typed, 'app-terminal') &&
     (await terminalWin.locator('.xterm-helper-textarea:focus').count()) === 1;
+  await page.close();
+}
+
+async function closeFinderToStartTerminal({ session, result }) {
+  const { page, helpers } = await session.openDesktopPage();
+  const { win, appears, shows } = helpers;
+  const finder = win('finder');
+  const terminal = win('terminal');
+  await page.locator('#dock .di[data-app="terminal"]').click();
+  await terminal.waitFor();
+  await page.locator('#dock .di[data-app="finder"]').click();
+  const layout = await savedLayout(session, page, saved => appsIn(saved).join() === 'terminal,finder');
+
+  await page.reload({ waitUntil: 'load' });
+  await finder.waitFor();
+  await terminal.waitFor();
+  const deferred = await shows(terminal.locator('[data-window-idle]'));
+  await finder.locator('.tl .c').click();
+
+  const shellPrompt = terminal.locator('.xterm-rows').filter({ hasText: /~\$/ });
+  result.terminalStartsAfterClosingFinder =
+    layout !== null &&
+    deferred &&
+    (await appears(shellPrompt, 30_000)) &&
+    (await terminal.evaluate(node => node.classList.contains('front'))) &&
+    (await terminal.locator('.xterm-helper-textarea:focus').count()) === 1;
   await page.close();
 }
 

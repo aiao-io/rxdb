@@ -197,13 +197,15 @@ export const localMessages = {
     await expect(row(assistantId)).toContainText('Aiao');
     expect(loads()).toBe(0);
     await row(firstId).click();
-    await expect(win()).toContainText('Nothing is sent to other people.');
+    await expect(win()).not.toContainText('Local conversations, including sample data.');
     await expect(win().getByRole('button', { name: 'Calls unavailable' })).toBeDisabled();
     const details = win().getByRole('button', { name: 'Local conversation details', exact: true });
     await details.focus();
     await details.press('Enter');
     const dialog = page.getByRole('dialog', { name: 'Local conversation details', exact: true });
-    await expect(dialog).toContainText('No messaging or calling service is connected.');
+    await expect(dialog).toContainText(/\d+ local messages/);
+    await expect(dialog).not.toContainText('Sample conversations are included.');
+    await expect(dialog).not.toContainText('No messaging or calling service is connected.');
     await expect(dialog.getByRole('button', { name: 'Close Details' })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(dialog).toHaveCount(0);

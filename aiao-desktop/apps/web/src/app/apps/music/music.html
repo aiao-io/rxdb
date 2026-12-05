@@ -55,7 +55,6 @@
         <div class="mu-hd">
           <h2 data-mtitle>{{ title() }}</h2>
           <span data-mcount>{{ count() }}</span>
-          <p>{{ i18n.t('apps.music.localSource') }}</p>
           @if (audioFailed()) {
             <p role="alert">{{ i18n.t('apps.music.audioFailed') }}</p>
           }
@@ -178,10 +177,28 @@
           data-slider="mvol"
         />
       </div>
-      <button class="tbtn" [class.on]="shuffle()" (click)="shuffle.set(!shuffle())" data-c="shuffle">
+      <button
+        class="tbtn"
+        [attr.aria-label]="i18n.t('apps.music.shuffle')"
+        [attr.aria-pressed]="shuffle()"
+        [class.on]="shuffle()"
+        (click)="shuffle.set(!shuffle())"
+        data-c="shuffle"
+        tabindex="0"
+        type="button"
+      >
         <svg appIcon="g-shuffle"></svg>
       </button>
-      <button class="tbtn" [class.on]="repeat()" (click)="repeat.set(!repeat())" data-c="repeat">
+      <button
+        class="tbtn"
+        [attr.aria-label]="i18n.t('apps.music.repeat')"
+        [attr.aria-pressed]="repeat()"
+        [class.on]="repeat()"
+        (click)="repeat.set(!repeat())"
+        data-c="repeat"
+        tabindex="0"
+        type="button"
+      >
         <svg appIcon="g-repeat"></svg>
       </button>
     </div>

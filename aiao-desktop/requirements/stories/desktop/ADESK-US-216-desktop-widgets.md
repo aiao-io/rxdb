@@ -53,6 +53,7 @@ capabilities: []
 
 桌面行为由正式构建上的浏览器冒烟验证。运行 `pnpm nx run aiao-desktop-e2e:e2e --group=widget-management`。原始验收见[验收台账](../../verification-report.md)。
 
+- `widgetManagement.desktopGlass` 检查三张桌面卡片在浅色和深色主题下的半透明底色与背景模糊样式。
 - AC1/AC2：`widgetManagement.removeViaContextMenu`——右键小组件出现菜单，点「移除小组件」后该小组件消失、其余顺序不变。
 - AC3：`widgetManagement.editModeOpens` 和 `widgetManagement.galleryLayout` 验证编辑按钮及图库的底部位置、玻璃材质和双栏。`widgetManagement.galleryLayout` 也验证右栏滚轮可用，经典滚动条的占宽计入右侧留白。
 - AC4/AC5：`widgetManagement.galleryAddsBack` 和 `widgetManagement.galleryDragsToDesktop` 验证从图库点按和拖放都能加回。

@@ -64,13 +64,35 @@
   box-shadow: 0 1px 3px #0002;
 }
 
+.clock-view-select {
+  grid-area: tabs;
+  display: none;
+  min-width: 0;
+  height: 36px;
+  border: 0.5px solid var(--line-2);
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--txt);
+  font: 16px var(--font-ui);
+}
+
 @container (max-width: 440px) {
   .clock-toolbar {
-    grid-template: 'lights action' 28px 'tabs tabs' auto / 1fr auto;
+    grid-template: 'lights tabs action' / auto minmax(0, 1fr) 36px;
+    padding-inline: 8px;
   }
 
-  .clock-tabs button {
-    padding-inline: 6px;
+  .clock-tabs {
+    display: none;
+  }
+
+  .clock-view-select {
+    display: block;
+  }
+
+  .clock-action .clock-icon {
+    width: 36px;
+    height: 36px;
   }
 }
 

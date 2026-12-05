@@ -2,6 +2,7 @@ import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import {
   LucideGitFork,
+  LucideKeyboard,
   LucideMousePointer2,
   LucideNetwork,
   LucidePenLine,
@@ -27,6 +28,8 @@ import { TrafficLights } from '../../shared/traffic-lights';
 import { FreeformClearPanel } from './freeform-clear';
 import { FreeformLibrary } from './freeform-library';
 import { FreeformSave } from './freeform-save';
+import { FREEFORM_EDIT_SHORTCUTS, FREEFORM_TOOL_SHORTCUTS } from './freeform-shortcuts';
+import { FreeformShortcutsPanel } from './freeform-shortcuts-panel';
 import { FreeformSurface } from './freeform-surface';
 import { FreeformBoard } from './freeform.entities';
 
@@ -59,6 +62,7 @@ const PENS = [
     Icon,
     TrafficLights,
     LucideGitFork,
+    LucideKeyboard,
     LucideMousePointer2,
     LucideNetwork,
     LucidePenLine,
@@ -89,7 +93,7 @@ export class FreeformApp {
   protected readonly i18n = useI18n();
   protected readonly sections = SECTIONS;
   protected readonly dark = computed(() => this.system.theme() === 'dark');
-  protected readonly sidebar = new CollapsibleSidebar(this.layoutWidth, 400);
+  protected readonly sidebar = new CollapsibleSidebar(this.layoutWidth, 440);
   protected readonly sidebarId = `${this.win.id}-sidebar`;
   protected readonly dotted = signal(true);
   protected readonly section = signal<Section>('all');
@@ -97,14 +101,15 @@ export class FreeformApp {
   protected readonly surface = viewChild(FreeformSurface);
   protected readonly elementCount = signal(0);
   protected readonly busy = signal(false);
-  protected readonly clearing = signal(false);
+  protected readonly canvasLocked = signal(false);
   protected readonly actionFailure = signal<unknown>(null);
   protected readonly writing = computed(() => this.active()?.save.saving() ?? false);
-  protected readonly ready = computed(() => !!this.surface()?.ready() && !this.clearing());
+  protected readonly ready = computed(() => !!this.surface()?.ready() && !this.canvasLocked());
   protected readonly failure = computed(() => {
     const error = this.active()?.save.failure() ?? this.actionFailure();
     return error === null ? '' : localWriteFailureMessage(error, key => this.i18n.t(key));
   });
+  protected readonly canCreateBoard = computed(() => !this.busy() && !this.canvasLocked() && !this.failure());
   protected readonly favoriteBoards = computed(() => this.boards().filter(board => board.favorite));
   protected readonly shelf = computed(() => {
     switch (this.section()) {
@@ -138,7 +143,14 @@ export class FreeformApp {
       computed(() =>
         menus.standard('freeform', {
           [this.i18n.t('shell.menu.sectionFile')]: [
-            { id: 'new', label: this.i18n.t('apps.freeform.newBoard'), key: '⌘N', run: () => void this.create() }
+            {
+              id: 'new',
+              label: this.i18n.t('apps.freeform.newBoard'),
+              key: '⌘N',
+              alternateKey: '⌃N',
+              disabled: !this.canCreateBoard(),
+              run: () => void this.create()
+            }
           ],
           [this.i18n.t('shell.menu.sectionEdit')]: this.editMenu()
         })
@@ -161,8 +173,17 @@ export class FreeformApp {
   }
 
   protected async create(): Promise<void> {
-    if (!this.canNavigate()) return;
-    await this.run(async () => this.open(await this.library.create()));
+    if (!this.canCreateBoard()) return;
+    await this.run(async () => {
+      this.canvasLocked.set(true);
+      try {
+        const save = this.active()?.save;
+        if (save && !(await save.whenSaved())) return;
+        this.open(await this.library.create());
+      } finally {
+        this.canvasLocked.set(false);
+      }
+    });
   }
 
   protected open(board: FreeformBoard): void {
@@ -199,57 +220,64 @@ export class FreeformApp {
   }
 
   protected shapes(event: MouseEvent): void {
-    this.menu(
-      event,
-      'apps.freeform.insertShape',
-      [
-        ['rectangle', 'apps.freeform.rectangle', BasicShapes.rectangle],
-        ['round', 'apps.freeform.roundRectangle', BasicShapes.roundRectangle],
-        ['circle', 'apps.freeform.ellipse', BasicShapes.ellipse],
-        ['triangle', 'apps.freeform.triangle', BasicShapes.triangle],
-        ['diamond', 'apps.freeform.diamond', BasicShapes.diamond]
-      ].map(([id, label, shape]) => ({ id, label: this.i18n.t(label), run: () => this.surface()?.choose(shape) }))
-    );
+    this.menu(event, 'apps.freeform.insertShape', this.shapeItems());
   }
 
   protected palette(event: MouseEvent): void {
-    this.menu(event, 'apps.freeform.draw', [
-      ...PENS.map(({ color, label }) => ({
-        id: color,
-        label: this.i18n.t(label),
-        checked: this.surface()?.penColor() === color,
-        run: () => this.surface()?.pen(color)
-      })),
-      '-',
-      { id: 'eraser', label: this.i18n.t('apps.freeform.eraser'), run: () => this.surface()?.erase() }
-    ]);
+    this.menu(event, 'apps.freeform.draw', this.penItems());
   }
 
   protected options(event: MouseEvent): void {
-    const current = this.active();
-    if (!current) return;
-    const anchor = event.currentTarget as HTMLElement;
-    this.menu(event, 'apps.freeform.options', [
+    this.menu(event, 'apps.freeform.options', this.boardOptions(event.currentTarget as HTMLElement));
+  }
+
+  protected canvasTools(event: MouseEvent, upload: HTMLInputElement): void {
+    this.menu(event, 'apps.freeform.canvasTools', [
+      { id: 'select', label: this.i18n.t('apps.freeform.select'), run: () => this.surface()?.select() },
+      { id: 'hand', label: this.i18n.t('apps.freeform.hand'), run: () => this.surface()?.hand() },
+      { id: 'pen', label: this.i18n.t('apps.freeform.draw'), run: () => this.surface()?.pen() },
+      { id: 'palette', label: this.i18n.t('apps.freeform.penColors'), submenu: this.penItems() },
+      { id: 'sticky', label: this.i18n.t('apps.freeform.insertSticky'), run: () => this.surface()?.sticky() },
+      { id: 'shape', label: this.i18n.t('apps.freeform.insertShape'), submenu: this.shapeItems() },
+      { id: 'text', label: this.i18n.t('apps.freeform.insertText'), run: () => this.surface()?.text() },
+      { id: 'mind', label: this.i18n.t('apps.freeform.insertMindMap'), run: () => this.surface()?.mind() },
       {
-        id: 'favorite',
-        label: this.i18n.t('apps.freeform.favorite'),
-        checked: current.board.favorite,
-        run: () => void this.favorite(current)
-      },
-      {
-        id: 'export',
-        label: this.i18n.t('apps.freeform.exportPng'),
-        disabled: !this.elementCount(),
-        run: () => void this.exportPng()
+        id: 'media',
+        label: this.i18n.t('apps.freeform.insertMedia'),
+        disabled: this.busy(),
+        run: () => upload.click()
       },
       '-',
       {
-        id: 'clear',
-        label: this.i18n.t('apps.freeform.clearBoard'),
-        disabled: !this.elementCount() || this.writing(),
-        run: () => this.clear(anchor)
+        id: 'options',
+        label: this.i18n.t('apps.freeform.options'),
+        disabled: this.busy(),
+        submenu: this.boardOptions(event.currentTarget as HTMLElement)
       }
     ]);
+  }
+
+  protected toolHint(key: keyof typeof FREEFORM_TOOL_SHORTCUTS): string {
+    return `${this.i18n.t(FREEFORM_TOOL_SHORTCUTS[key].label)} (${key.toUpperCase()})`;
+  }
+
+  protected editHint(command: keyof typeof FREEFORM_EDIT_SHORTCUTS): string {
+    const { label, keys } = FREEFORM_EDIT_SHORTCUTS[command];
+    return `${this.i18n.t(label)} (${keys})`;
+  }
+
+  protected showShortcuts(anchor: HTMLElement): void {
+    const { right, bottom } = anchor.getBoundingClientRect();
+    this.popover.openComponent(FreeformShortcutsPanel, {
+      x: right,
+      y: bottom + 4,
+      right: true,
+      origin: 'top right',
+      focus: true,
+      onClose: reason => {
+        if (RETURNS_FOCUS.has(reason)) anchor.focus();
+      }
+    });
   }
 
   protected zoomMenu(event: MouseEvent): void {
@@ -295,13 +323,14 @@ export class FreeformApp {
       {
         count: this.elementCount(),
         clear: () => {
-          this.clearing.set(true);
+          if (this.canvasLocked() || this.active() !== current) return;
+          this.canvasLocked.set(true);
           void current.save
             .clear(() => {
               surface.clearSavedBoard();
               this.elementCount.set(0);
             })
-            .finally(() => this.clearing.set(false));
+            .finally(() => this.canvasLocked.set(false));
         }
       }
     );
@@ -310,15 +339,15 @@ export class FreeformApp {
   protected async retry(): Promise<void> {
     const current = this.active();
     if (current?.save.failure() != null) {
-      this.clearing.set(true);
-      await current.save.retry().finally(() => this.clearing.set(false));
+      this.canvasLocked.set(true);
+      await current.save.retry().finally(() => this.canvasLocked.set(false));
       return;
     }
     if (this.retryAction) await this.run(this.retryAction);
   }
 
   private canNavigate(): boolean {
-    return !this.busy() && !this.writing() && this.active()?.save.failure() == null;
+    return this.canCreateBoard() && !this.writing();
   }
 
   private async run(action: () => Promise<unknown>): Promise<void> {
@@ -353,6 +382,60 @@ export class FreeformApp {
       link.download = `${this.title()}.png`;
       link.click();
     });
+  }
+
+  private shapeItems(): MenuEntry[] {
+    const shapes = [
+      { id: 'rectangle', ...FREEFORM_TOOL_SHORTCUTS.r, key: 'R' },
+      { id: 'round', label: 'apps.freeform.roundRectangle', pointer: BasicShapes.roundRectangle },
+      { id: 'circle', ...FREEFORM_TOOL_SHORTCUTS.o, key: 'O' },
+      { id: 'triangle', label: 'apps.freeform.triangle', pointer: BasicShapes.triangle },
+      { id: 'diamond', label: 'apps.freeform.diamond', pointer: BasicShapes.diamond }
+    ];
+    return shapes.map(({ pointer, label, ...item }) => ({
+      ...item,
+      label: this.i18n.t(label),
+      run: () => this.surface()?.choose(pointer)
+    }));
+  }
+
+  private penItems(): MenuEntry[] {
+    return [
+      ...PENS.map(({ color, label }) => ({
+        id: color,
+        label: this.i18n.t(label),
+        checked: this.surface()?.penColor() === color,
+        run: () => this.surface()?.pen(color)
+      })),
+      '-',
+      { id: 'eraser', label: this.i18n.t('apps.freeform.eraser'), key: 'E', run: () => this.surface()?.erase() }
+    ];
+  }
+
+  private boardOptions(anchor: HTMLElement): MenuEntry[] {
+    const current = this.active();
+    if (!current) return [];
+    return [
+      {
+        id: 'favorite',
+        label: this.i18n.t('apps.freeform.favorite'),
+        checked: current.board.favorite,
+        run: () => void this.favorite(current)
+      },
+      {
+        id: 'export',
+        label: this.i18n.t('apps.freeform.exportPng'),
+        disabled: !this.elementCount(),
+        run: () => void this.exportPng()
+      },
+      '-',
+      {
+        id: 'clear',
+        label: this.i18n.t('apps.freeform.clearBoard'),
+        disabled: !this.elementCount() || this.writing(),
+        run: () => this.clear(anchor)
+      }
+    ];
   }
 
   private menu(event: MouseEvent, label: string, items: readonly MenuEntry[]): void {

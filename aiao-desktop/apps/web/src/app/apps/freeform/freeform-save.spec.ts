@@ -22,6 +22,25 @@ describe('FreeformSave', () => {
     expect(save.saving()).toBe(false);
   });
 
+  it('waits for queued edits before allowing navigation', async () => {
+    const initial = Promise.withResolvers<void>();
+    const latest = Promise.withResolvers<void>();
+    const write = vi.fn().mockReturnValueOnce(initial.promise).mockReturnValueOnce(latest.promise);
+    const save = new FreeformSave(write);
+    void save.capture(first);
+    void save.capture(second);
+    const finished = vi.fn();
+    const settled = save.whenSaved().then(finished);
+
+    initial.resolve();
+    await vi.waitFor(() => expect(write.mock.calls).toEqual([[first], [second]]));
+    expect(finished).not.toHaveBeenCalled();
+
+    latest.resolve();
+    await settled;
+    expect(finished).toHaveBeenCalledWith(true);
+  });
+
   it('retains edits made during a failed write and retries the latest canvas', async () => {
     const error = new Error('storage unavailable');
     const gate = Promise.withResolvers<void>();
@@ -29,7 +48,9 @@ describe('FreeformSave', () => {
     const save = new FreeformSave(write);
     const started = save.capture(first);
     void save.capture(second);
+    const settled = save.whenSaved();
     gate.reject(error);
+    await expect(settled).resolves.toBe(false);
     await started;
     expect(save.failure()).toBe(error);
     await save.capture(third);

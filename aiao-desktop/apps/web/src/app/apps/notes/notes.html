@@ -1,17 +1,15 @@
-<div class="wb">
+<div class="wb notes-layout" [class.nt-hide-folders]="!sidebar()">
+  <app-traffic-lights class="nt-lights" />
   <app-resizable-sidebar
     class="sbar"
+    [class.nt-folder-drawer-open]="compactFolders()"
     [contentMinWidth]="380"
     [sidebarMinWidth]="150"
-    [sidebarOpen]="sidebar()"
-    [style.display]="sidebar() ? null : 'none'"
+    [sidebarOpen]="sidebar() || compactFolders()"
     data-drag
     style="--sidebar-default-width: 196px"
   >
     <div style="display: flex; align-items: center; height: 38px; padding: 0 10px 0 12px">
-      @if (sidebar()) {
-        <app-traffic-lights />
-      }
       <div style="flex: 1"></div>
       <button
         class="tbtn"
@@ -47,7 +45,7 @@
             [attr.data-folder]="item.name"
             [class.on]="folder() === item.name"
             [disabled]="busy() || win.closePending()"
-            (click)="pickFolder(item.name)"
+            (click)="pickFolder(item.name); compactFolders.set(false)"
             style="width: 100%; text-align: left; border: 0"
             tabindex="0"
             type="button"
@@ -62,10 +60,19 @@
   </app-resizable-sidebar>
   <div class="nt">
     <div class="nt-list">
-      <div class="nt-search" data-drag style="display: flex; gap: 8px; align-items: center; padding-top: 9px">
-        @if (!sidebar()) {
-          <app-traffic-lights />
-        }
+      <div class="nt-search" data-drag>
+        <button
+          class="tbtn nt-folder-toggle"
+          [attr.aria-controls]="win.id + '-sidebar'"
+          [attr.aria-expanded]="compactFolders()"
+          [attr.aria-label]="i18n.t('apps.notes.toggleFolders')"
+          (click)="toggleCompactFolders()"
+          data-nodrag
+          tabindex="0"
+          type="button"
+        >
+          <svg appIcon="g-sidebar"></svg>
+        </button>
         <div class="sfield" data-nodrag style="flex: 1">
           <span><svg appIcon="g-search"></svg></span>
           <input
@@ -180,10 +187,12 @@
         </button>
         <button
           class="tbtn"
+          [attr.aria-haspopup]="inTable() ? 'menu' : null"
           [attr.aria-label]="i18n.t('apps.notes.table')"
+          [class.on]="inTable()"
           [disabled]="!editable()"
           [title]="i18n.t('apps.notes.table')"
-          (click)="table()"
+          (click)="table($event)"
           data-nodrag
           data-table
           tabindex="0"

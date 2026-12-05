@@ -66,14 +66,19 @@ async function checkMailHeader({ page, helpers }) {
     await expect(mail.locator('[data-mail-id]').first()).toBeVisible();
     const messageCount = await mail.locator('[data-mail-id]').count();
     await expect(mail.getByText(`${messageCount} messages`, { exact: true })).toBeVisible();
+    const selected = mail.locator('[data-mail-id][aria-pressed="true"]');
+    await expect(selected).toHaveCSS('display', 'flex');
+    await expect(selected).toHaveCSS('background-color', 'rgb(0, 100, 204)');
+    await expect(selected.locator('.mail-preview')).toHaveCSS('-webkit-line-clamp', '2');
+    await expect(mail.locator('.mail-notices')).toBeHidden();
     expect((await mail.boundingBox()).width).toBeLessThan(480);
     const headerHeight = await expectHeaderRow(mail);
     await searchButton.click();
     await expect(search).toBeFocused();
     expect(await expectHeaderRow(mail)).toBeGreaterThan(headerHeight);
     const searchBox = await mail.locator('.mail-search').boundingBox();
-    const noticeBox = await mail.locator('.mail-notices').boundingBox();
-    expect(searchBox.y + searchBox.height).toBeLessThanOrEqual(noticeBox.y);
+    const listBox = await mail.locator('[data-mlist]').boundingBox();
+    expect(searchBox.y + searchBox.height).toBeLessThanOrEqual(listBox.y);
     await search.fill('no matching local mail');
     await expect(mail.getByText('0 messages', { exact: true })).toBeVisible();
     for (const name of ['Reply', 'Forward', 'Move to Trash']) {
@@ -185,12 +190,14 @@ export const localMail = {
     await expect(win()).not.toHaveClass(/\bopening\b/);
     await checkMailPanes(page, win());
     result.resizablePanes = true;
-    await expect(win()).toContainText('No email service is connected');
+    await expect(win()).not.toContainText('No email service is connected');
+    await expect(win()).not.toContainText('This record does not confirm email delivery.');
     await expect(win().locator('[data-box="Sent"]')).toContainText('Local Sent Archive');
     const sentCount = await rows(`SELECT count(*) FROM "${TABLE}" WHERE mailbox = 'Sent'`);
     result.localScope = true;
     await win().getByRole('button', { name: 'New Mail Draft' }).click();
     await expect(panel()).toBeVisible();
+    await expect(panel()).not.toContainText('No email service is connected');
     await field('To').fill('local@example.invalid');
     await field('Subject').fill('failed-mail title');
     await field('Message').click();
@@ -397,18 +404,19 @@ export const localMail = {
     await helpers.closeAll();
     await helpers.launch('Photos');
     const photos = helpers.win('photos');
-    await photos.locator('[data-pi]').first().dblclick();
+    const photo = photos.locator('[data-pi]').first();
+    const photoId = await photo.getAttribute('data-pi');
+    const [[photoTitle, photoAddress]] = await rows('SELECT title, thumb FROM "desktop$photo_asset" WHERE id = ?', [
+      photoId
+    ]);
+    await photo.dblclick();
     const image = photos.locator('.stage img');
     await expect(image).toBeVisible();
     await expect(image).toHaveAttribute('src', '/assets/photos/sydney-fur-seals.webp');
     await choose(photos, '[data-pshare]', 'Mail Draft');
-    await expect(field('Subject')).toHaveValue('Sydney (AU), Coast, Australian Fur Seals');
-    const sharedPhoto = new URL(await field('Message').inputValue());
-    expect(sharedPhoto.origin).toBe('https://upload.wikimedia.org');
-    const photoFile = 'Sydney_(AU),_Coast,_Australian_Fur_Seals_--_2019_--_3489.jpg';
-    expect(decodeURIComponent(sharedPhoto.pathname).replace(/\/\d+px-/, '/')).toBe(
-      `/wikipedia/commons/thumb/3/3b/${photoFile}/${photoFile}`
-    );
+    await expect(field('Subject')).toHaveValue(photoTitle);
+    expect(new URL(photoAddress).origin).toBe('https://upload.wikimedia.org');
+    await expect(field('Message')).toHaveValue(photoAddress);
     await panel().getByRole('button', { name: 'Discard Changes', exact: true }).click();
 
     await helpers.closeAll();

@@ -107,7 +107,7 @@ describe('源码里的外网主机与清单对账', () => {
       '127.0.0.2',
       '192.168.0.1'
     ]);
-    expect(EXTERNAL_CONTENT_NOTICE.join(' ')).toContain(LOOPBACK_GATEWAY_HOST);
+    expect(EXTERNAL_CONTENT_NOTICE.map(note => note.en).join(' ')).toContain(LOOPBACK_GATEWAY_HOST);
   });
 
   it('WebLLM 预置清单和下载重定向的主机都有披露', () => {
@@ -121,7 +121,8 @@ describe('源码里的外网主机与清单对账', () => {
       show.episodes.flatMap(episode => (episode.audio ? [new URL(episode.audio).host] : []))
     );
     for (const host of artwork) expect(entryOf(host).trigger).toBe('on-open');
-    for (const host of [...audio, ...PODCAST_AUDIO_REDIRECTS]) expect(entryOf(host).apps).toContain('Podcasts');
+    for (const host of [...audio, ...PODCAST_AUDIO_REDIRECTS])
+      expect(entryOf(host).apps).toContain('apps.podcasts.name');
   });
 
   it('登记的主机在源码或依赖的运行时配置中有出处', () => {
@@ -176,21 +177,25 @@ describe('外网内容清单本身', () => {
     expect(linkOnly.filter(host => host in NOT_A_REQUEST)).toEqual([]);
   });
 
-  it('每一项的主机、用途、会发送的数据、触发时机与用到它的应用都非空，触发方式取值合法', () => {
+  it('每项的应用名称、触发方式和中英文说明都已登记', () => {
     const triggers = Object.keys(EXTERNAL_TRIGGERS);
     for (const entry of EXTERNAL_CONTENT) {
-      for (const field of ['host', 'purpose', 'sends', 'when'] as const)
-        expect(entry[field].trim(), `${entry.host}.${field}`).not.toBe('');
       expect(triggers, `${entry.host}.trigger`).toContain(entry.trigger);
       expect(entry.apps.length, `${entry.host}.apps`).toBeGreaterThan(0);
       for (const app of entry.apps) expect(app.trim(), `${entry.host}.apps`).not.toBe('');
     }
-    for (const link of LINK_ONLY_HOSTS) expect(link.reason.trim(), `${link.host}.reason`).not.toBe('');
-    for (const [host, reason] of Object.entries(NOT_A_REQUEST)) expect(reason.trim(), `${host} 的理由`).not.toBe('');
-    for (const trigger of Object.values(EXTERNAL_TRIGGERS)) {
-      expect(trigger.label.trim()).not.toBe('');
-      expect(trigger.meaning.trim()).not.toBe('');
+    const copies = [
+      ...EXTERNAL_CONTENT.flatMap(({ purpose, sends, when }) => [purpose, sends, when]),
+      ...LINK_ONLY_HOSTS.map(link => link.reason),
+      ...Object.values(EXTERNAL_TRIGGERS).flatMap(trigger => [trigger.label, trigger.meaning]),
+      ...EXTERNAL_CONTENT_NOTICE,
+      SAFARI_ENTERED_SITES
+    ];
+    for (const { en, zh } of copies) {
+      expect(en.trim()).not.toBe('');
+      expect(zh.trim()).not.toBe('');
     }
+    for (const [host, reason] of Object.entries(NOT_A_REQUEST)) expect(reason.trim(), `${host} 的理由`).not.toBe('');
   });
 
   it('D-04 点名的每个外网主机都在清单里', () => {
@@ -206,22 +211,27 @@ describe('外网内容清单本身', () => {
 
   it('地名搜索点名了会发送的内容，且只在用户操作后请求', () => {
     const nominatim = entryOf('nominatim.openstreetmap.org');
-    expect(nominatim.sends).toMatch(/search words/i);
+    expect(nominatim.sends.en).toMatch(/search words/i);
     expect(nominatim.trigger).toBe('on-action');
   });
 
-  it('GitHub 授权只由账户登录操作触发，并说明桌面不保存令牌', () => {
+  it('GitHub 授权由登录操作触发，公开说明令牌保存位置和推送内容', () => {
     const github = entryOf('github.com');
     expect(github.trigger).toBe('on-action');
-    expect(github.apps).toEqual(['Aiao Code', 'GitHub Desktop']);
-    expect(github.sends).toContain('does not store your credentials or access token');
-    expect(entryOf('api.github.com').apps).toEqual(['GitHub Desktop']);
+    expect(github.apps).toEqual(['apps.vscode.name', 'apps.github.name']);
+    expect(github.sends.en).toContain('encrypted in this desktop’s IndexedDB');
+    const exchange = entryOf('vscode.aiao.io');
+    expect(exchange.apps).toEqual(github.apps);
+    expect(exchange.sends.en).toContain('authorization code');
+    const api = entryOf('api.github.com');
+    expect(api.apps).toEqual(['apps.github.name']);
+    expect(api.sends.en).toContain('files and commit details');
   });
 
   it('统一写明所有请求至少让第三方看到用户的 IP，也写明了 Safari 里用户输入的站点', () => {
-    expect(EXTERNAL_CONTENT_NOTICE.join(' ')).toMatch(/IP address/);
-    expect(SAFARI_ENTERED_SITES).toMatch(/directly/i);
-    expect(SAFARI_ENTERED_SITES).toMatch(/browser tab/i);
+    expect(EXTERNAL_CONTENT_NOTICE.map(note => note.en).join(' ')).toMatch(/IP address/);
+    expect(SAFARI_ENTERED_SITES.en).toMatch(/directly/i);
+    expect(SAFARI_ENTERED_SITES.en).toMatch(/open the address in your browser/i);
   });
 });
 
@@ -230,6 +240,6 @@ describe('Safari 原站访问', () => {
     const readerSources = sourceFiles().filter(file => /r\.jina\.ai|data-reader|fetchReader/.test(read(file)));
     expect(readerSources).toEqual([]);
     expect(EXTERNAL_CONTENT.some(entry => entry.host === 'r.jina.ai')).toBe(false);
-    expect(SAFARI_ENTERED_SITES).not.toMatch(/Reader|refuses embedding/);
+    expect(SAFARI_ENTERED_SITES.en).not.toMatch(/Reader|refuses embedding/);
   });
 });

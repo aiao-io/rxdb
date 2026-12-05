@@ -56,9 +56,6 @@
         padding-bottom: 20px;
       "
     >
-      <p data-ftscope style="color: #eee; text-align: center; padding-inline: 12px">
-        {{ i18n.t('apps.facetime.scope') }}
-      </p>
       @if (saveError(); as message) {
         <div role="alert">{{ message }}</div>
         <button class="btn" [disabled]="saving()" (click)="saveRecord()" type="button">

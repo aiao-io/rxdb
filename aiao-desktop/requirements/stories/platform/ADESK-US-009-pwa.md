@@ -57,7 +57,7 @@ capabilities: []
 - AC#2：`pwa.desktopPrecached` 检查骨架与组规则，`pwa.browserKeepsAppsLazy`、`pwa.installedDesktopPrecached` 对照安装事件前后的真实网络与缓存，`pwa.largeResourcesLazy`、`pwa.lazyResourceOffline` 检查大资源边界。安装事件由测试注入，未模拟 Worker 或 Cache Storage。
 - AC#3：`pwa.offlineReload`、`pwa.offlineIcons`（离线加载应用 WebP 与菜单栏 SVG）、`pwa.offlineFirstAppLaunch`、`pwa.offlineDataIntact`、`pwa.offlineIsolation`。
 - AC#4：`pwa.onlineRecovery`。
-- AC#5：`pwa.updateWaitsForReload`、`pwa.updatedAfterReload`、`pwa.dataSurvivesUpdate`。更新夹具只改正式产物 HTML 与对应哈希，保留同一个 Origin；不模拟 Worker 或缓存 API。
+- AC#5：`pwa.updateWaitsForReload`、`pwa.updatedAfterReload`、`pwa.dataSurvivesUpdate`。更新夹具只改正式产物 HTML 与对应哈希，保留同一个 Origin。`pwa.updateRestartReadable` 验证浅色、深色以及浅色配黄色高亮时的重启按钮文字对比度。测试点击「重新启动」切换版本。
 - AC#6：`pnpm nx run aiao-desktop:verify --parallel=1`。
 
 本轮记录：[2026-11-16 验收证据](../../evidence/2026-11-16/pwa.md)。源码基线 `1111da18b6` 加本次工作区改动，darwin arm64 / Node v26.12.0 / 无头 Chromium 158.0.8127.18。PWA 专项与 PWA / 终端联跑均通过。首次 verify 的终端组启动失败在隔离复跑及联跑通过；路线图漏记导致的需求门禁失败已修复并复验。首次失败保留在证据中，不将聚合命令首次退出码改写为成功。

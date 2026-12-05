@@ -15,6 +15,19 @@
         </button>
       }
     </div>
+    <select
+      class="clock-view-select"
+      #viewSelect
+      [attr.aria-label]="i18n.t('apps.clock.name')"
+      [disabled]="alarmEditor() !== null"
+      (change)="selectTab(viewSelect.value)"
+      data-nodrag
+      tabindex="0"
+    >
+      @for (entry of tabs; track entry.id) {
+        <option [selected]="tab() === entry.id" [value]="entry.id">{{ i18n.t(entry.label) }}</option>
+      }
+    </select>
     <div class="clock-action" data-nodrag>
       @switch (tab()) {
         @case ('world') {

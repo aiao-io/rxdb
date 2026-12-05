@@ -11,6 +11,7 @@ export const musicPlayback = {
     const win = helpers.win('music');
     const button = win.locator('[data-c="play"]');
     await expect(win.locator('[data-npt]')).toBeVisible();
+    await expect(win).not.toContainText('Local synthesized sample library.');
     await page.evaluate(() => {
       const Base = window.AudioContext;
       window.__musicAudio = { allow: false, contexts: [], starts: 0 };

@@ -1,6 +1,7 @@
 <div
   class="wb finder-layout"
   #layout
+  [class.finder-compact]="compactToolbar()"
   [class.sidebar-collapsed]="!sidebarVisible()"
   [class.trash-window]="isTrash()"
   [inert]="fileOperation() !== null || emptyTrashPrompt() || renameConflict() !== null || deletePrompt() !== null"
@@ -128,52 +129,34 @@
       </button>
       <div class="fx-title" aria-hidden="true" data-title>{{ title() }}</div>
       <div class="grow" style="flex: 1"></div>
-
-      <div class="seg" [attr.aria-label]="i18n.t('shell.menu.sectionView')" data-nodrag role="group">
-        <button
-          [attr.aria-label]="i18n.t('apps.finder.viewIcons')"
-          [attr.aria-pressed]="view() === 'icon'"
-          [class.on]="view() === 'icon'"
-          (click)="setView('icon')"
-          data-view="icon"
+      <div class="seg fx-view-buttons" [attr.aria-label]="i18n.t('shell.menu.sectionView')" data-nodrag role="group">
+        @for (option of views; track option.id) {
+          <button
+            [attr.aria-label]="i18n.t(option.label)"
+            [attr.aria-pressed]="view() === option.id"
+            [attr.data-view]="option.id"
+            [class.on]="view() === option.id"
+            (click)="setView(option.id)"
+            tabindex="0"
+            type="button"
+          >
+            <svg [appIcon]="option.icon"></svg>
+          </button>
+        }
+      </div>
+      <div class="toolbar-picker fx-view-picker" data-nodrag>
+        <svg [appIcon]="viewIcon()"></svg>
+        <svg appIcon="g-chev-d"></svg>
+        <select
+          #viewSelect
+          [attr.aria-label]="i18n.t('shell.menu.sectionView')"
+          (change)="setView(views[viewSelect.selectedIndex].id)"
           tabindex="0"
-          type="button"
         >
-          <svg appIcon="g-grid"></svg>
-        </button>
-        <button
-          [attr.aria-label]="i18n.t('apps.finder.viewList')"
-          [attr.aria-pressed]="view() === 'list'"
-          [class.on]="view() === 'list'"
-          (click)="setView('list')"
-          data-view="list"
-          tabindex="0"
-          type="button"
-        >
-          <svg appIcon="g-list"></svg>
-        </button>
-        <button
-          [attr.aria-label]="i18n.t('apps.finder.viewColumns')"
-          [attr.aria-pressed]="view() === 'column'"
-          [class.on]="view() === 'column'"
-          (click)="setView('column')"
-          data-view="column"
-          tabindex="0"
-          type="button"
-        >
-          <svg appIcon="g-columns"></svg>
-        </button>
-        <button
-          [attr.aria-label]="i18n.t('apps.finder.viewGallery')"
-          [attr.aria-pressed]="view() === 'gallery'"
-          [class.on]="view() === 'gallery'"
-          (click)="setView('gallery')"
-          data-view="gallery"
-          tabindex="0"
-          type="button"
-        >
-          <svg appIcon="g-gallery"></svg>
-        </button>
+          @for (option of views; track option.id) {
+            <option [selected]="view() === option.id" [value]="option.id">{{ i18n.t(option.label) }}</option>
+          }
+        </select>
       </div>
       <button
         class="tbtn"
@@ -209,7 +192,7 @@
       >
         <svg appIcon="g-ellipsis"></svg>
       </button>
-      <div class="sfield" data-nodrag>
+      <div class="sfield" [class.fx-search-active]="query()" data-nodrag>
         <span aria-hidden="true"><svg appIcon="g-search"></svg></span>
         <input
           #queryInput
@@ -217,6 +200,7 @@
           [placeholder]="i18n.t('apps.finder.search')"
           [value]="query()"
           (input)="search(queryInput.value)"
+          (keydown.escape)="queryInput.blur()"
           data-q
         />
       </div>

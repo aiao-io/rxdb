@@ -3,35 +3,41 @@
     <div class="sf-r1">
       <div class="sf-l">
         <app-traffic-lights />
-        <div style="width: 8px"></div>
+        <div class="sf-spacer"></div>
         <button
           class="tbtn"
+          [attr.aria-label]="i18n.t('apps.safari.toolbar.sidebar')"
           [class.on]="sidebar()"
           [title]="i18n.t('apps.safari.toolbar.sidebar')"
           (click)="toggleSidebar()"
           data-nodrag
           data-sb
+          tabindex="0"
         >
           <svg appIcon="g-sidebar"></svg>
         </button>
         <div class="sf-sep"></div>
         <button
           class="tbtn"
+          [attr.aria-label]="i18n.t('apps.safari.back')"
           [class.dis]="!canBack()"
           [title]="i18n.t('apps.safari.back')"
           (click)="back()"
           data-back
           data-nodrag
+          tabindex="0"
         >
           <svg appIcon="g-chev-l"></svg>
         </button>
         <button
           class="tbtn"
+          [attr.aria-label]="i18n.t('apps.safari.forward')"
           [class.dis]="!canForward()"
           [title]="i18n.t('apps.safari.forward')"
           (click)="forward()"
           data-fwd
           data-nodrag
+          tabindex="0"
         >
           <svg appIcon="g-chev-r"></svg>
         </button>
@@ -66,10 +72,11 @@
         />
         <button
           class="tbtn"
+          [attr.aria-label]="i18n.t('apps.safari.toolbar.reload')"
           [title]="i18n.t('apps.safari.toolbar.reload')"
           (click)="reload()"
           data-reload
-          style="min-width: 20px; height: 20px"
+          tabindex="0"
         >
           <svg appIcon="g-reload"></svg>
         </button>
@@ -139,26 +146,52 @@
       </div>
       <div class="sf-r">
         <button
-          class="tbtn"
+          class="tbtn sf-wide-action"
+          [attr.aria-label]="i18n.t('apps.safari.toolbar.share')"
           [disabled]="actions.busy()"
           [title]="i18n.t('apps.safari.toolbar.share')"
           (click)="share()"
           data-nodrag
           data-share
+          tabindex="0"
         >
           <svg appIcon="g-share"></svg>
         </button>
         <button
-          class="tbtn"
+          class="tbtn sf-wide-action"
+          [attr.aria-label]="i18n.t('apps.safari.toolbar.showTabOverview')"
           [title]="i18n.t('apps.safari.toolbar.showTabOverview')"
           (click)="overview()"
           data-nodrag
           data-overview
+          tabindex="0"
         >
           <svg appIcon="g-grid"></svg>
         </button>
-        <button class="tbtn" [title]="i18n.t('apps.safari.newTab')" (click)="newTab()" data-newtab data-nodrag>
+        <button
+          class="tbtn"
+          [attr.aria-label]="i18n.t('apps.safari.newTab')"
+          [title]="i18n.t('apps.safari.newTab')"
+          (click)="newTab()"
+          data-newtab
+          data-nodrag
+          tabindex="0"
+          type="button"
+        >
           <svg appIcon="g-plus"></svg>
+        </button>
+        <button
+          class="tbtn sf-more"
+          #moreButton
+          [attr.aria-label]="i18n.t('apps.safari.toolbar.more')"
+          [title]="i18n.t('apps.safari.toolbar.more')"
+          (click)="toolbarMenu(moreButton, $event)"
+          aria-haspopup="menu"
+          data-nodrag
+          tabindex="0"
+          type="button"
+        >
+          <svg appIcon="g-ellipsis"></svg>
         </button>
       </div>
     </div>

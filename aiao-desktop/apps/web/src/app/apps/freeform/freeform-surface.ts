@@ -17,6 +17,7 @@ import {
   BoardTransforms,
   CoreTransforms,
   PlaitBoard,
+  PlaitElement,
   PlaitHistoryBoard,
   PlaitPointerType,
   ThemeColorMode,
@@ -27,7 +28,6 @@ import {
   toHostPoint,
   toImage,
   toViewBoxPoint,
-  type PlaitElement,
   type PlaitI18nBoard,
   type Viewport
 } from '@plait/core';
@@ -45,6 +45,7 @@ import {
 import { ERASER, PEN } from './drawnix/freehand';
 import { withFreehand } from './drawnix/with-freehand';
 import { withFreeformImages } from './freeform-images';
+import { FREEFORM_TOOL_SHORTCUTS } from './freeform-shortcuts';
 
 const INITIAL_VIEWPORT: Viewport = { zoom: 1, origination: [0, 0] };
 
@@ -55,24 +56,12 @@ const PLAIT_MESSAGES: Readonly<Partial<Record<string, string>>> = {
   [DrawI18nKey.lineText]: 'apps.freeform.defaultText'
 };
 
-const TOOL_SHORTCUTS: Readonly<Partial<Record<string, string>>> = {
-  h: PlaitPointerType.hand,
-  v: PlaitPointerType.selection,
-  p: PEN,
-  e: ERASER,
-  t: BasicShapes.text,
-  a: ArrowLineShape.straight,
-  r: BasicShapes.rectangle,
-  o: BasicShapes.ellipse,
-  m: MindPointerType.mind
-};
-
 @Component({
   selector: 'app-freeform-surface',
   imports: [PlaitBoardComponent],
   template: `
     <plait-board
-      [plaitOptions]="options"
+      [plaitOptions]="options()"
       [plaitPlugins]="plugins"
       [plaitTheme]="theme()"
       [plaitValue]="source()"
@@ -82,7 +71,7 @@ const TOOL_SHORTCUTS: Readonly<Partial<Record<string, string>>> = {
       (keydown)="canvasKey($event)"
     />
   `,
-  host: { 'data-ff': '' },
+  host: { 'data-ff': '', '[attr.inert]': "locked() ? '' : null" },
   styleUrl: './freeform-surface.scss',
   encapsulation: ViewEncapsulation.None
 })
@@ -93,7 +82,12 @@ export class FreeformSurface {
   private readonly boardView = viewChild(PlaitBoardComponent);
   private clearCommitted = false;
   protected readonly viewport = INITIAL_VIEWPORT;
-  protected readonly options = { hideScrollbar: true, disabledScrollOnNonFocus: false, themeColors: MindThemeColors };
+  protected readonly options = computed(() => ({
+    hideScrollbar: true,
+    disabledScrollOnNonFocus: false,
+    themeColors: MindThemeColors,
+    readonly: this.locked()
+  }));
   protected readonly plugins = [
     withDraw,
     withGroup,
@@ -109,6 +103,7 @@ export class FreeformSurface {
   readonly elements = input.required<PlaitElement[]>();
   readonly label = input.required<string>();
   readonly dark = input(false);
+  readonly locked = input(false);
   readonly changed = output<PlaitElement[]>();
   readonly ready = computed(() => !!this.board());
   readonly zoom = signal(1);
@@ -139,6 +134,10 @@ export class FreeformSurface {
 
   select(): void {
     this.choose(PlaitPointerType.selection);
+  }
+
+  hand(): void {
+    this.choose(PlaitPointerType.hand);
   }
 
   pen(color = this.penColor()): void {
@@ -230,17 +229,23 @@ export class FreeformSurface {
 
   deleteSelection(): void {
     const board = this.board();
-    if (!board || !getSelectedElements(board).length || PlaitBoard.hasBeenTextEditing(board)) return;
+    if (!board || PlaitBoard.hasBeenTextEditing(board)) return;
+    const [first] = getSelectedElements(board);
+    if (!first) return;
+    const [index] = PlaitBoard.findPath(board, first);
+    const order = [...board.children.slice(index), ...board.children.slice(0, index).reverse()].map(
+      element => element.id
+    );
     PlaitHistoryBoard.setSplittingOnce(board, true);
     deleteFragment(board);
-    PlaitBoard.getViewportContainer(board).focus({ preventScroll: true });
+    queueMicrotask(() => this.focusAfterDelete(board, order));
   }
 
   selectAll(): void {
     const board = this.board();
     if (!board || !board.children.length) return;
     this.select();
-    Transforms.addSelectionWithTemporaryElements(board, board.children);
+    Transforms.addSelectionWithTemporaryElements(board, [...board.children]);
   }
 
   clearSavedBoard(): void {
@@ -298,7 +303,34 @@ export class FreeformSurface {
 
   protected canvasKey(event: KeyboardEvent): void {
     const board = this.board();
-    if (board && event.target === PlaitBoard.getViewportContainer(board)) this.editKey(board, event);
+    if (!board || this.locked()) return;
+    const target = event.target;
+    if (
+      target === PlaitBoard.getViewportContainer(board) ||
+      (target instanceof SVGGElement && target.hasAttribute('data-ff-focus'))
+    ) {
+      this.handleShortcut(board, event);
+    }
+  }
+
+  private focusAfterDelete(board: PlaitBoard, order: readonly string[]): void {
+    if (this.destroy.destroyed || this.board() !== board) return;
+    const remaining = new Map(board.children.map(element => [element.id, element]));
+    const next =
+      getSelectedElements(board).find(PlaitElement.hasMounted) ?? order.map(id => remaining.get(id)).find(Boolean);
+    if (!next) {
+      PlaitBoard.getViewportContainer(board).focus({ preventScroll: true });
+      return;
+    }
+    this.setPointer(board, PlaitPointerType.selection);
+    Transforms.addSelectionWithTemporaryElements(board, [next]);
+    const node = PlaitElement.getElementG(next);
+    // 对象可在删除后接收程序焦点，Tab 顺序仍由画布和工具栏管理。
+    node.setAttribute('tabindex', '-1');
+    node.setAttribute('role', 'group');
+    node.setAttribute('aria-label', this.i18n.t('apps.freeform.canvasObject'));
+    node.setAttribute('data-ff-focus', '');
+    node.focus({ preventScroll: true });
   }
 
   private editKey(board: PlaitBoard, event: KeyboardEvent): void {
@@ -321,20 +353,23 @@ export class FreeformSurface {
     }
   }
 
+  private handleShortcut(board: PlaitBoard, event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.isComposing || PlaitBoard.hasBeenTextEditing(board)) return;
+    this.editKey(board, event);
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const key = event.key.toLowerCase() as keyof typeof FREEFORM_TOOL_SHORTCUTS;
+    if (!Object.hasOwn(FREEFORM_TOOL_SHORTCUTS, key)) return;
+    event.preventDefault();
+    this.setPointer(board, FREEFORM_TOOL_SHORTCUTS[key].pointer);
+  }
+
   private registerShortcuts(board: PlaitBoard): void {
     const keyDown = board.keyDown;
     board.keyDown = event => {
+      if (this.locked()) return;
       if (event.target instanceof Element && event.target.closest('input,textarea,[contenteditable="true"]')) return;
-      this.editKey(board, event);
-      if (event.defaultPrevented || event.isComposing) return;
-      const modified = event.metaKey || event.ctrlKey || event.altKey || event.shiftKey;
-      const tool = modified ? undefined : TOOL_SHORTCUTS[event.key.toLowerCase()];
-      if (tool) {
-        event.preventDefault();
-        this.setPointer(board, tool);
-        return;
-      }
-      keyDown(event);
+      this.handleShortcut(board, event);
+      if (!event.defaultPrevented && !event.isComposing) keyDown(event);
     };
   }
 

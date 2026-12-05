@@ -16,7 +16,7 @@ const BOX: WindowBox = { left: 100, top: 80, width: 600, height: 400 };
 /** 装载函数的 spy：用来断言“恢复时没有请求应用载荷”。 */
 const loaders = () => {
   const calls = new Map<DesktopAppId, ReturnType<typeof vi.fn<AppLoader>>>();
-  const apps = testApps({ terminal: { restore: 'deferred' } });
+  const apps = testApps({ terminal: { restore: 'foreground' }, music: { restore: 'deferred' } });
   const spied = Object.fromEntries(
     Object.entries(apps).map(([id, app]) => {
       if (!app.load) return [id, app];
@@ -197,13 +197,13 @@ describe('WindowManager 恢复时的装载策略', () => {
 
   it('清单声明 restore: deferred 的应用只重建外框，不请求载荷；哪怕它是前台窗口', async () => {
     const { wm, calls } = setup();
-    const win = restore(wm, spec('terminal', { foreground: true }));
+    const win = restore(wm, spec('music', { foreground: true }));
     await settle();
     expect(win.state()).toBe('registered');
     expect(win.content()).toBeNull();
     expect(wm.focused()).toBe(win);
     expect(wm.front()).toBe(win);
-    expect(calls.get('terminal')).not.toHaveBeenCalled();
+    expect(calls.get('music')).not.toHaveBeenCalled();
   });
 
   it('最小化的窗口只重建外框：藏在 Dock 里、不请求载荷、不参与前台和层叠判断', async () => {
@@ -325,14 +325,63 @@ describe('WindowManager 激活延后的窗口', () => {
 
   it('只是切换焦点（点标题栏、⌘`）不会装载延后的窗口', async () => {
     const { wm, calls } = setup();
-    const win = restore(wm, spec('terminal', { layer: 11 }));
-    restore(wm, spec('terminal', { layer: 12, foreground: true }));
-    /* ⌘` 只循环前台应用自己的窗口：前台 terminal 的窗口里把最底层的（延后的那个）提到最前，仍不装载。 */
+    const win = restore(wm, spec('music', { layer: 11 }));
+    restore(wm, spec('music', { layer: 12, foreground: true }));
     wm.cycle();
     expect(wm.focused()).toBe(win);
     wm.focus(win.id);
     await settle();
     expect(win.state()).toBe('registered');
+    expect(calls.get('music')).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])('关闭 Finder 后启动接到前台的终端，按原焦点决定是否聚焦（%s）', async hadFocus => {
+    const { wm, calls } = setup();
+    const finder = restore(wm, spec('finder', { foreground: true, layer: 13 }));
+    const terminal = restore(wm, spec('terminal', { layer: 12 }));
+    const minimized = restore(wm, spec('terminal', { layer: 14, minimized: true }));
+    attachFrame(wm, finder).holdsFocus.mockReturnValue(hadFocus);
+    const frame = attachFrame(wm, terminal);
+    expect(calls.get('terminal')).not.toHaveBeenCalled();
+
+    wm.close(finder.id);
+    await settle();
+
+    expect(wm.focused()).toBe(terminal);
+    expect(terminal.state()).toBe('ready');
+    expect(terminal.quiet).toBe(!hadFocus);
+    expect(frame.focusContent).toHaveBeenCalledTimes(Number(hadFocus));
+    expect(calls.get('terminal')).toHaveBeenCalledTimes(1);
+    expect(minimized.state()).toBe('registered');
+  });
+
+  it('关闭前台窗口后，只等用户启动的窗口接到前台时继续延后', async () => {
+    const { wm, calls } = setup();
+    const finder = restore(wm, spec('finder', { foreground: true, layer: 13 }));
+    const deferred = restore(wm, spec('music', { layer: 12 }));
+    const terminal = restore(wm, spec('terminal'));
+
+    wm.close(finder.id);
+    await settle();
+
+    expect(wm.focused()).toBe(deferred);
+    expect(deferred.state()).toBe('registered');
+    expect(terminal.state()).toBe('registered');
+    expect(calls.get('music')).not.toHaveBeenCalled();
+    expect(calls.get('terminal')).not.toHaveBeenCalled();
+  });
+
+  it('关闭所有窗口时不会启动一同关闭的终端', async () => {
+    const { wm, calls } = setup();
+    const layer = wm.reserveLayers(2);
+    const finder = restore(wm, spec('finder', { layer, foreground: true }));
+    restore(wm, spec('terminal', { layer: layer + 1 }));
+    wm.focus(finder.id);
+
+    wm.closeAll();
+    await vi.advanceTimersByTimeAsync(200);
+
+    expect(wm.windows()).toEqual([]);
     expect(calls.get('terminal')).not.toHaveBeenCalled();
   });
 

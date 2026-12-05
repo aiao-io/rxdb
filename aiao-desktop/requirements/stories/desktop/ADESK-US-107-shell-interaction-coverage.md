@@ -5,7 +5,7 @@ status: Done
 priority: Medium
 epic: ADESK-EPIC-002
 created: 2026-11-13
-updated: 2026-11-15
+updated: 2026-12-05
 tags: [desktop, shell, e2e]
 dependsOn: [ADESK-US-101, ADESK-US-102]
 capabilities: []
@@ -74,6 +74,12 @@ capabilities: []
 原始记录：[Chromium最终聚合检查](../../evidence/2026-11-14/chromium-verify.json)；执行环境、命令和证据边界见[证据索引](../../evidence/2026-11-14/README.md)与[验收台账](../../verification-report.md)。
 
 AC#8 已于 2026-11-14～2026-11-15 由用户在本机 Chrome 普通标签页手按九组组合完成逐项记录，详见[人工反馈与边界](../../evidence/2026-11-14/manual-chrome-acceptance.md)及[原始按键事件](../../evidence/2026-11-14/manual-keyboard-probe-events.json)。未到达页面的目标组合与可用界面入口已登记在能力矩阵；不声明被占用或未送达的组合可用。⌘+Backquote 的本轮菜单切至 Notes 依据用户直接反馈，事后探针快照仍为 Calculator，未冒充自动状态变化证据。
+
+## 窄窗口工具栏验收（2026-12-05）
+
+应用根据自己的窗口宽度切换紧凑工具栏。Finder 用原生下拉框切换四种文件视图。Safari 在同一行保留地址栏、返回和新建标签页，其他操作从「更多」进入。照片、时钟和活动监视器收拢视图选择，文本编辑的格式工具可以用箭头或触摸滑动。
+
+`mobile-toolbars` 在 320 CSS 像素宽度逐个打开启动台应用，检查工具栏操作的裁切和遮挡。在 390 CSS 像素宽度验证 Finder 四种视图、Safari 标签页、日历视图、邮件搜索和文本编辑的格式工具。`a11y.compactToolbar.keyboard` 检查窄窗口中 Safari 的 Tab 顺序和菜单关闭后焦点返回。[触屏冒烟](../../../apps/e2e/src/groups/mobile-toolbars.mjs) · [键盘冒烟](../../../apps/e2e/src/groups/a11y.mjs)
 
 ## References
 

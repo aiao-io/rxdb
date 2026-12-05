@@ -6,7 +6,7 @@ const expect = playwrightExpect.configure({ timeout: 15_000 });
 
 export const stocksWorkflow = {
   name: 'stocks-workflow',
-  description: 'Stocks 本地搜索、空结果、选中详情与演示数据声明',
+  description: 'Stocks 本地搜索、空结果、选中详情与演示字段标记',
   keys: [
     'stocksWorkflow.initialWatchlist',
     'stocksWorkflow.searchesBySymbol',
@@ -14,8 +14,8 @@ export const stocksWorkflow = {
     'stocksWorkflow.emptySearch',
     'stocksWorkflow.clearsSearch',
     'stocksWorkflow.detailFollowsSelection',
-    'stocksWorkflow.declaresDemoData',
-    'stocksWorkflow.widgetDeclaresDemo'
+    'stocksWorkflow.demoFieldLabels',
+    'stocksWorkflow.widgetWatchlist'
   ],
   async run(session) {
     const { helpers } = session;
@@ -25,8 +25,8 @@ export const stocksWorkflow = {
     await helpers.closeAll();
     const widget = session.page.locator('#dwidgets app-stocks-widget');
     await expect(widget.locator('.stk .row')).toHaveCount(3);
-    await expect(widget.locator('.wh .s')).toHaveText('Demo data');
-    result.widgetDeclaresDemo = true;
+    await expect(widget).not.toContainText('Demo data');
+    result.widgetWatchlist = true;
     await helpers.launch('Stocks');
 
     const window = helpers.win('stocks');
@@ -65,9 +65,11 @@ export const stocksWorkflow = {
     await expect(body).toContainText('Amazon.com');
     result.detailFollowsSelection = true;
 
-    await expect(window.locator('[data-demo]')).toHaveText('Demo data · No live market feed');
-    await expect(body).toContainText('Open (demo)');
-    result.declaresDemoData = true;
+    await expect(window).not.toContainText('Demo data · No live market feed');
+    for (const label of ['Open (demo)', 'High (demo)', 'Low (demo)']) {
+      await expect(body).toContainText(label);
+    }
+    result.demoFieldLabels = true;
 
     await helpers.closeAll();
     return { stocksWorkflow: result };
