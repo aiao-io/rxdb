@@ -12,7 +12,7 @@
 
 ## 2026-12-06 生产双域入口只读诊断
 
-北京时间 02:11，两域的普通 HTTP 响应正文、`pages.dev` 的 Chromium 请求头版本，以及两域的 `main-RPPY4NCI.js` 模块，都与 `6ecd2ebc3` 本地构建对应字节一致。`desktop.aiao.io` 在 Chromium 请求头下仍多出一条 Cloudflare Analytics 脚本，入口 SHA-256 与候选不同。仅为定位原因做的剔除对照不能用于发布验收。**未在本轮上传、未修改边缘配置；本证据不证明具体部署 ID、全文件对账、真实 Chromium 双域或线上 Aiao Code 通过。** [两域四份入口及模块摘要](evidence/2026-12-06/web-maps-streamline-live-entry-diagnostic.json)
+北京时间 02:11，两域的普通 HTTP 响应正文、`pages.dev` 的 Chromium 请求头版本，以及两域的 `main-RPPY4NCI.js` 模块，都与 `6ecd2ebc3` 本地构建对应字节一致。`desktop.aiao.io` 在 Chromium 请求头下仍多出一条 Cloudflare Analytics 脚本，入口 SHA-256 与候选不同。仅为定位原因做的剔除对照不能用于发布验收。**未在本轮上传、未修改边缘配置；本证据不证明具体部署 ID、全文件对账、真实 Chromium 双域或线上 Aiao Code 通过。** [两域四份入口及模块摘要](evidence/2026-12-06/web-maps-streamline-live-entry-diagnostic.json)。`inspect-live` 已加这条对照：新增两条回归先红后绿，发布工具测试 78/78。新版脚本对当时线上入口退出 1，保留普通响应一致、Chromium 请求头响应不一致的独立结果。
 
 ## 2026-12-06 上一地图摘要的真实 WebGPU 和编辑器回环
 

@@ -88,5 +88,86 @@
     "deployment identity or full per-file byte audit",
     "strict Chromium dual-origin or live Aiao Code acceptance",
     "release authorization"
-  ]
+  ],
+  "inspectLiveV2": {
+    "commandExit": 1,
+    "logSha256": "8fd561a44b9dce8251f25c942f4bbfa7e3a3a40e1427afed8a318f87baa27078",
+    "report": {
+      "format": "aiao-desktop.inspect-live",
+      "version": 2,
+      "measuredAt": "2026-12-05T18:15:41.718Z",
+      "source": {
+        "sha": "7dbac126021a1765e0288a4077106fb5bf4f9429",
+        "changes": ""
+      },
+      "environment": {
+        "os": "darwin",
+        "release": "27.2.0",
+        "node": "v26.12.0"
+      },
+      "command": "pnpm nx run aiao-desktop:inspect-live --args=\"--output=<文件>\"",
+      "entries": [
+        {
+          "url": "https://aiao-desktop.pages.dev/",
+          "status": 200,
+          "location": null,
+          "headers": {
+            "Cross-Origin-Opener-Policy": "same-origin",
+            "Cross-Origin-Embedder-Policy": "require-corp",
+            "X-Frame-Options": "SAMEORIGIN"
+          },
+          "bytes": 3086,
+          "sha256": "c2c1c3fa370f6bb4a540afba1c3089426042d3d6ae4245e560a370a244e68ef3",
+          "problems": []
+        },
+        {
+          "url": "https://desktop.aiao.io/",
+          "status": 200,
+          "location": null,
+          "headers": {
+            "Cross-Origin-Opener-Policy": "same-origin",
+            "Cross-Origin-Embedder-Policy": "require-corp",
+            "X-Frame-Options": "SAMEORIGIN"
+          },
+          "bytes": 3086,
+          "sha256": "c2c1c3fa370f6bb4a540afba1c3089426042d3d6ae4245e560a370a244e68ef3",
+          "problems": []
+        }
+      ],
+      "sameEntrypoint": true,
+      "chromiumHeaders": {
+        "entries": [
+          {
+            "url": "https://aiao-desktop.pages.dev/",
+            "status": 200,
+            "location": null,
+            "headers": {
+              "Cross-Origin-Opener-Policy": "same-origin",
+              "Cross-Origin-Embedder-Policy": "require-corp",
+              "X-Frame-Options": "SAMEORIGIN"
+            },
+            "bytes": 3086,
+            "sha256": "c2c1c3fa370f6bb4a540afba1c3089426042d3d6ae4245e560a370a244e68ef3",
+            "problems": []
+          },
+          {
+            "url": "https://desktop.aiao.io/",
+            "status": 200,
+            "location": null,
+            "headers": {
+              "Cross-Origin-Opener-Policy": "same-origin",
+              "Cross-Origin-Embedder-Policy": "require-corp",
+              "X-Frame-Options": "SAMEORIGIN"
+            },
+            "bytes": 3453,
+            "sha256": "d0399c67ddfbfe79035018b0b0796c0b0271b1fccfa4c1ba80af267a96a02ccf",
+            "problems": []
+          }
+        ],
+        "sameEntrypoint": false,
+        "matchesPlain": false
+      },
+      "passed": false
+    }
+  }
 }
