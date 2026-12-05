@@ -131,10 +131,16 @@
         </div>
       </div>
     </div>
-    <audio #fileAudio [volume]="system.volume()" [muted]="system.muted()"></audio>
+    <audio #fileAudio [muted]="system.muted()" [volume]="system.volume()"></audio>
     <div class="mu-bar">
       <div class="ctl">
-        <button [attr.aria-label]="i18n.t('apps.music.previous')" [disabled]="!!fileName()" (click)="skip(-1)" data-c="prev" tabindex="0">
+        <button
+          [attr.aria-label]="i18n.t('apps.music.previous')"
+          [disabled]="!!fileName()"
+          (click)="skip(-1)"
+          data-c="prev"
+          tabindex="0"
+        >
           <svg appIcon="g-bwd"></svg>
         </button>
         <button
@@ -146,12 +152,20 @@
         >
           <svg [appIcon]="playing() ? 'g-pause' : 'g-play'"></svg>
         </button>
-        <button [attr.aria-label]="i18n.t('apps.music.next')" [disabled]="!!fileName()" (click)="skip(1)" data-c="next" tabindex="0">
+        <button
+          [attr.aria-label]="i18n.t('apps.music.next')"
+          [disabled]="!!fileName()"
+          (click)="skip(1)"
+          data-c="next"
+          tabindex="0"
+        >
           <svg appIcon="g-fwd"></svg>
         </button>
       </div>
       @if (fileName(); as name) {
-        <div class="meta"><b data-npt [title]="name">{{ name }}</b></div>
+        <div class="meta">
+          <b [title]="name" data-npt>{{ name }}</b>
+        </div>
       } @else if (song(); as current) {
         <div class="cv" data-npcv><app-album-art [index]="current.album" /></div>
         <div class="meta">

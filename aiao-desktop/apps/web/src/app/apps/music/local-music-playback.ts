@@ -89,20 +89,31 @@ export class LocalMusicPlayback {
   }
 
   private attach(source: AudioSource, blob: Blob): void {
-    const { media, events: { signal } } = source;
+    const {
+      media,
+      events: { signal }
+    } = source;
     const sync = () => this.sync(media);
     media.addEventListener('loadedmetadata', sync, { signal });
     media.addEventListener('durationchange', sync, { signal });
     media.addEventListener('timeupdate', sync, { signal });
-    media.addEventListener('ended', () => {
-      sync();
-      this.phase.set('paused');
-    }, { signal });
-    media.addEventListener('error', () => {
-      if (!media.error) return;
-      this.attempt++;
-      this.phase.set('failed');
-    }, { signal });
+    media.addEventListener(
+      'ended',
+      () => {
+        sync();
+        this.phase.set('paused');
+      },
+      { signal }
+    );
+    media.addEventListener(
+      'error',
+      () => {
+        if (!media.error) return;
+        this.attempt++;
+        this.phase.set('failed');
+      },
+      { signal }
+    );
     source.url = URL.createObjectURL(blob);
     media.src = source.url;
   }

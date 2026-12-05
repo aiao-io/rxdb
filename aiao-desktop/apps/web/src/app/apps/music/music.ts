@@ -1,4 +1,14 @@
-import { Component, DestroyRef, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  viewChild
+} from '@angular/core';
 import { combineLatest, map } from 'rxjs';
 
 import { useI18n } from '@aiao/rxdb-i18n-angular';
@@ -104,8 +114,10 @@ export class MusicApp {
   private readonly history = signal<readonly string[]>(['Recently Added']);
   /** 拖动进度条时只动标签，松手再重新起音，免得合成器每次指针移动都拆了重建。 */
   private readonly scrubPosition = signal<number | null>(null);
-  private readonly duration = computed(() => this.fileName() ? this.filePlayback.duration() : (this.song()?.duration ?? 0));
-  private readonly position = computed(() => this.fileName() ? this.filePlayback.position() : this.nowPlaying.pos());
+  private readonly duration = computed(() =>
+    this.fileName() ? this.filePlayback.duration() : (this.song()?.duration ?? 0)
+  );
+  private readonly position = computed(() => (this.fileName() ? this.filePlayback.position() : this.nowPlaying.pos()));
   private readonly displayedPosition = computed(() => this.scrubPosition() ?? this.position());
   private generation = 0;
   private starting = false;
@@ -123,7 +135,7 @@ export class MusicApp {
   protected readonly query = signal('');
   protected readonly index = this.nowPlaying.index;
   protected readonly fileName = this.filePlayback.name;
-  protected readonly playing = computed(() => this.fileName() ? this.filePlayback.running() : this.synthPlaying());
+  protected readonly playing = computed(() => (this.fileName() ? this.filePlayback.running() : this.synthPlaying()));
   protected readonly playbackError = computed(() => {
     if (this.fileName()) return this.filePlayback.failed() ? 'apps.music.filePlaybackFailed' : null;
     return this.synthFailed() ? 'apps.music.audioFailed' : null;
@@ -180,8 +192,20 @@ export class MusicApp {
           {
             [this.i18n.t('apps.music.controls')]: [
               { id: 'p', label: this.i18n.t('apps.music.play'), key: '␣', run: () => this.toggle() },
-              { id: 'n', label: this.i18n.t('apps.music.next'), key: '⌘→', disabled: !!this.fileName(), run: () => this.skip(1) },
-              { id: 'b', label: this.i18n.t('apps.music.previous'), key: '⌘←', disabled: !!this.fileName(), run: () => this.skip(-1) },
+              {
+                id: 'n',
+                label: this.i18n.t('apps.music.next'),
+                key: '⌘→',
+                disabled: !!this.fileName(),
+                run: () => this.skip(1)
+              },
+              {
+                id: 'b',
+                label: this.i18n.t('apps.music.previous'),
+                key: '⌘←',
+                disabled: !!this.fileName(),
+                run: () => this.skip(-1)
+              },
               '-',
               {
                 id: 's',

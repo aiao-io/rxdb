@@ -5,15 +5,19 @@ async function verifyLocalAudio({ page, helpers }) {
   const finder = helpers.win('finder');
   await finder.locator('[data-place="Desktop"]').click();
   // 夹具为 440 Hz 和 660 Hz 的合成正弦波，由 LAME 编为 5 秒和 8 秒的单声道 MP3。
-  const files = await Promise.all(['music-a.mp3', 'music-b.mp3'].map(async name => ({
-    name,
-    mimeType: 'audio/mpeg',
-    buffer: await readFile(new URL(`../fixtures/${name}`, import.meta.url))
-  })));
-  await finder.locator('input[type=file]').setInputFiles([
-    ...files,
-    { name: 'broken.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('not an audio file') }
-  ]);
+  const files = await Promise.all(
+    ['music-a.mp3', 'music-b.mp3'].map(async name => ({
+      name,
+      mimeType: 'audio/mpeg',
+      buffer: await readFile(new URL(`../fixtures/${name}`, import.meta.url))
+    }))
+  );
+  await finder
+    .locator('input[type=file]')
+    .setInputFiles([
+      ...files,
+      { name: 'broken.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('not an audio file') }
+    ]);
   await page.evaluate(() => {
     const revoke = URL.revokeObjectURL.bind(URL);
     window.__releasedMusicUrls = [];
