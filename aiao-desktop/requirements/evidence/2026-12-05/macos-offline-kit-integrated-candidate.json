@@ -34,5 +34,26 @@
     "Real microphone input",
     "Windows lifecycle",
     "Formal distribution"
-  ]
+  ],
+  "embeddedWeb": {
+    "packagedIndex": {
+      "decodedBytes": 3108,
+      "decodedSha256": "12274652b7523bc9f7780bb5b15ebb0cfa65bfe64de6d8f3a87802feaf0eb7ad",
+      "packedBytes": 1844,
+      "packedSha256": "ed8be5cb2412b50d1ca1ab8d6f547a333a8b0117571133bbe43ff72996164898",
+      "encoding": "br",
+      "exactPackedBytesInExecutable": true,
+      "externalScriptAndStylesheetReferencesMatchSource": true
+    },
+    "entry": {
+      "filename": "main-GLYI3CWG.js",
+      "agreesWithWebBuild": true,
+      "decodedBytes": 136008,
+      "decodedSha256": "73f52b29be87723b89a664b9de01f26bce461001f7fcbe0c6e32a166ba9fb6aa",
+      "packedBytes": 43293,
+      "packedSha256": "e2cd2412327c4b418b505847ca12038ae8f642f738f86e6ca604216407a3fc77",
+      "encoding": "br",
+      "exactPackedBytesInExecutable": true
+    }
+  }
 }
