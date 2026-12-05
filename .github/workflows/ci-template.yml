@@ -848,7 +848,7 @@ jobs:
     needs: setup
     if: needs.setup.outputs.has_e2e == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: ${{ matrix.playwrightProject != '' && 65 || 40 }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.setup.outputs.e2e_matrix) }}
@@ -1003,7 +1003,7 @@ jobs:
           ADMIN_E2E_REPORT: ${{ runner.temp }}/admin-e2e/${{ matrix.key }}.json
         run: |
           mkdir -p "$(dirname "$ADMIN_E2E_REPORT")"
-          pnpm exec nx run "$PROJECT:e2e" --output-style=stream -- --project="$PLAYWRIGHT_PROJECT" --shard="$SHARD" --workers=2
+          pnpm exec nx run "$PROJECT:e2e" --output-style=stream -- --project="$PLAYWRIGHT_PROJECT" --shard="$SHARD" --workers=1
 
       - name: Upload admin fullstack E2E result
         if: ${{ !cancelled() && matrix.playwrightProject != '' }}

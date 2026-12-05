@@ -93,11 +93,14 @@ test(
     await enterWorkbench(page);
     await createTask(page, '身份过期');
     await createRecord(page, '资产分类', { 分类名: '过期时未推送的分类' });
+    await expectList(page, '资产分类', 'name', ['过期时未推送的分类']);
+    await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('1');
     const here = page.url();
     await expect(page.locator('.collaboration')).toHaveAttribute('data-offline-ready', 'true');
     // 另一个标签页仍开着工作台
     const open = await secondTab(page);
     await enterWorkbench(open);
+    await expectList(open, '资产分类', 'name', ['过期时未推送的分类']);
     await page.context().setOffline(true);
     await expireIdentity(page);
     const tab = await page.context().newPage();

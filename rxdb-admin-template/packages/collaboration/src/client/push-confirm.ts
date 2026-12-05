@@ -20,6 +20,8 @@ export const pushConfirmPageSize = 100;
 export interface PushConfirmInput {
   /** 待推送清单（一条记录一行） */
   readonly rows: readonly PendingRow[];
+  /** 从当前同步组取回焦点，按钮可能已重新渲染。 */
+  readonly restoreFocus?: () => void;
   /** 推送到的分支名 */
   readonly branchName: string;
   /** 数据模式清单：实体与字段的显示名、记录标题字段；没有时显示原名 */
@@ -76,6 +78,7 @@ export function pushSummary(rows: readonly PendingRow[]): string {
  */
 export function confirmPush(input: PushConfirmInput): Promise<{ message: string } | null> {
   const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const restoreFocus = input.restoreFocus ?? (() => opener?.focus());
   const summary = pushSummary(input.rows);
   const { dialog, box, close } = modal(tx('推送到分支「{v0}」', { v0: input.branchName }), {
     icon: 'cloud-upload',
@@ -122,7 +125,7 @@ export function confirmPush(input: PushConfirmInput): Promise<{ message: string 
       if (settled) return;
       settled = true;
       close();
-      opener?.focus();
+      restoreFocus();
       resolve(value);
     };
     const cancel = button('取消', () => finish(null), false, { tone: 'ghost' });

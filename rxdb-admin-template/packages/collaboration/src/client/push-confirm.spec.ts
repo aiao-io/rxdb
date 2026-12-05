@@ -81,6 +81,25 @@ describe('推送确认条（ADMIN-US-229 AC#1、AC#10）', () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  it('同步组重绘后关闭确认条，将焦点交回当前的推送按钮', async () => {
+    const host = document.createElement('div');
+    const opener = document.createElement('button');
+    host.append(opener);
+    document.body.append(host);
+    opener.focus();
+    const result = confirmPush({
+      rows,
+      branchName: 'b',
+      schema: undefined,
+      restoreFocus: () => host.querySelector('button')?.focus()
+    });
+    const replacement = document.createElement('button');
+    host.replaceChildren(replacement);
+    q('push-confirm')!.dispatchEvent(new window.Event('cancel') as unknown as Event);
+    await expect(result).resolves.toBeNull();
+    expect(document.activeElement).toBe(replacement);
+  });
+
   it('单组超过 100 行先渲染 100 行，「显示更多」再追加', async () => {
     const many = foldPending(
       Array.from({ length: pushConfirmPageSize + 5 }, (_, index) =>

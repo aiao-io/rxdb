@@ -10,6 +10,7 @@ import {
   enterWorkbench,
   exchangeCommit,
   expectForbidden,
+  fillSettled,
   freshOtp,
   login,
   logout,
@@ -580,8 +581,8 @@ test('两个标签页：甲改了阶段配置还没保存时乙先保存另一�
   await saveProtection(page, 3);
   await expect(radio(other, 'review')).toBeChecked();
   // 有未保存输入时离开页面（刷新或关闭）：浏览器先提示，选择留下时输入仍在
-  await radio(page, 'staged').check();
-  await stageCards(page).first().getByLabel('阶段名称', { exact: true }).fill('还没保存的阶段');
+  await radio(page, 'staged').press('Space');
+  await fillSettled(stageCards(page).first().getByLabel('阶段名称', { exact: true }), '还没保存的阶段');
   const prompts: string[] = [];
   page.on('dialog', async dialog => {
     prompts.push(dialog.type());

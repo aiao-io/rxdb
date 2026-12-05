@@ -355,8 +355,10 @@ test(
     const comment = other.getByTestId('pr-comment-form').getByLabel(t('新评论'));
     await expect(comment).toBeVisible(firstOpenOnNewDevice);
     await fillSettled(comment, '还没发送的评论');
-    await comment.focus();
-    await expect(comment).toBeFocused();
+    await expect(async () => {
+      await comment.focus();
+      await expect(comment).toBeFocused({ timeout: 1000 });
+    }).toPass({ timeout: 15000 });
     // 甲切换分支，再拉取一次（主干另有一个版本）
     const admin = await accountContext(browser, baseURL, fixture.accounts.admin);
     await enterWorkbench(admin.page);

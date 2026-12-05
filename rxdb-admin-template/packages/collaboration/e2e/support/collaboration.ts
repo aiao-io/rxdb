@@ -97,14 +97,13 @@ export const syncAction = (page: Page) => syncGroup(page).getByTestId('sync-acti
 export async function checkUpdates(page: Page) {
   const group = syncGroup(page);
   const round = Number(await group.getAttribute('data-sync-round'));
-  await group.getByTestId('sync-action-menu').focus();
-  await page.keyboard.press('Enter');
+  await group.getByTestId('sync-action-menu').press('Enter');
   const check = group.getByTestId('sync-check');
   await expect(check).toBeFocused();
   // 拉取停用时（一轮进行中、本机副本、离线）「检查更新」带 aria-disabled，回车只收起下拉、不开新一轮：等它可用再按（与点击的
   // 操作超时同为 10 秒）。等待中的重绘保持下拉展开，并把焦点还给同一个 sync-check
   await expect(check).not.toHaveAttribute('aria-disabled', 'true', { timeout: 10_000 });
-  await page.keyboard.press('Enter');
+  await check.press('Enter');
   await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
   return page.getByTestId('sync-result');
 }

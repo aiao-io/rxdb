@@ -141,7 +141,11 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
   const run = () => {
     const state = workbench.state;
     if (syncActionReason(state)) return;
-    void { pull: state.pull, push: state.push, check: state.check }[state.action]();
+    if (state.action === 'push') {
+      void state.push(() => host.querySelector<HTMLElement>('[data-testid="sync-action"]')?.focus());
+      return;
+    }
+    void state[state.action]();
   };
 
   /** 唯一的同步按钮：文字（紧凑形态下只有图标）、↓M 与 ↑N 徽标、进行中标记与停用原因。 */

@@ -1166,6 +1166,30 @@ describe('需要处理的条目卡片与动作（ADMIN-US-232）', () => {
     expect(q('attention-result')?.getAttribute('role')).toBe('status');
   });
 
+  it('放弃按钮等待修改清单就绪，确认框只展示读到的记录', async () => {
+    const reading = Promise.withResolvers<void>();
+    const { host, settle } = setup({
+      scene: { attention: [divergedItem()], diverged: true },
+      controller(controller) {
+        const tree = controller.database.tree;
+        const status = tree.status.bind(tree);
+        vi.spyOn(tree, 'status').mockImplementationOnce(async () => {
+          await reading.promise;
+          return status();
+        });
+      }
+    });
+    const current = () => action(host, 'discard-follow');
+    expect(current().getAttribute('aria-disabled')).toBe('true');
+    current().click();
+    expect(document.querySelector('[data-testid="attention-discard-dialog"]')).toBeNull();
+    reading.resolve();
+    await settle();
+    expect(current().getAttribute('aria-disabled')).toBeNull();
+    current().click();
+    expect(document.querySelectorAll('[data-testid="attention-discard-row"]')).toHaveLength(3);
+  });
+
   it('放弃本机修改并跟上：确认框逐条列出将丢失的记录与字段的改前→改后，写明云端的版本保留；取消零变化（AC#3）', async () => {
     const { host, workbench, settle } = setup({ scene: { attention: [divergedItem()], diverged: true } });
     await settle();

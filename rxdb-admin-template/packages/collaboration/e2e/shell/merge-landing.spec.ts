@@ -114,7 +114,9 @@ test(
     const rounds = await round(page);
     // 合并：回执返回之后，落地停在注入点上；其间另一位合并人又合并一条
     await openPr(page, `${title} · ${t('待审核')}`);
-    await page.getByTestId('pr-merge').click();
+    const merge = page.getByTestId('pr-merge');
+    await expect(merge).toBeEnabled(settled);
+    await merge.press('Enter');
     await expect(page.locator('html')).toHaveAttribute('data-test-point', 'pull-landing', settled);
     const merged = (await state(page, fixture, space)).head;
     expect(merged).not.toBe(before.head);

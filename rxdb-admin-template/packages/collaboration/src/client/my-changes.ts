@@ -335,6 +335,10 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     if (view.attending) return tx('正在处理另一项，结束后可用');
     // 本机副本需要修复（ADMIN-US-236）：搬到新分支、重新载入与继续修复的停用原因由内核判定（与执行时再判的是同一个）
     if (item.kind === 'local-copy') return workbench.localCopyBlocked(item, action.id);
+    const discarding = action.id === 'discard' || action.id === 'discard-follow';
+    if (discarding && (!view.changes || (state.pushable > 0 && view.changes.rows.length === 0))) {
+      return tx('正在读取改动…');
+    }
     if (!onBranchActions.has(action.id)) return null;
     // 另存、放弃并跟上与搬到更新后的分支（ADMIN-US-256）都要在这条分支上做：要从它的历史另起分支、导入云端版本
     if (item.branchId !== state.branch?.id)
@@ -485,7 +489,8 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
    */
   const discardDialog = (item: AttentionItem, opener: HTMLElement, variant: DiscardVariant) => {
     const schema = controller.schema();
-    const rows = view.changes?.rows ?? [];
+    if (!view.changes) return;
+    const { rows } = view.changes;
     const { dialog, box, close } = modal(variant.title, { icon: 'undo-2', description: variant.description });
     dialog.dataset['testid'] = 'attention-discard-dialog';
     box.append(element('p', tx('将丢失 {v0} 条记录的修改：', { v0: rows.length }), 'text-sm font-medium', true));

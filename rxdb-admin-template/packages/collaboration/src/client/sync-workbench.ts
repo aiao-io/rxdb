@@ -288,7 +288,7 @@ export interface SyncWorkbenchState {
   readonly pullDisabledReason: SyncDisabledReason | null;
   /** 当前分支的主动作（ADMIN-US-262）；在主干位置、分支不是我的或已合并、没有编辑权或还没读到工作台时为 null */
   readonly mainAction: SyncMainAction | null;
-  readonly push: () => Promise<void>;
+  readonly push: (restoreFocus?: () => void) => Promise<void>;
   readonly pull: () => Promise<void>;
   /** 检查更新：只重读工作台的元数据与 ↓N，不导入版本、不推送，计一轮 */
   readonly check: () => Promise<void>;
@@ -890,12 +890,12 @@ export class SyncWorkbench {
    * 确认后按打开时记下的捕获位存成一个版本，再把本机未确认的版本逐批上传。捕获位对不上（期间别处保存过）时这一轮不算，
    * 重读清单、让用户重新确认，不会把没看过的修改存进版本。超限时在存版本之前拦下。
    */
-  readonly #push = async (): Promise<void> => {
+  readonly #push = async (restoreFocus?: () => void): Promise<void> => {
     const controller = this.#controller;
     if (!controller || this.#state.pushDisabledReason || this.#confirming) return;
     if (!(await this.#saved(controller))) return;
     let again = true;
-    while (again) again = await this.#pushOnce(controller);
+    while (again) again = await this.#pushOnce(controller, restoreFocus);
   };
 
   /** 一个动作本身；返回已翻译的结果说法。 */
@@ -1230,7 +1230,7 @@ export class SyncWorkbench {
   }
 
   /** 一次确认与推送；返回 true 时捕获位已过期，要重新确认。 */
-  async #pushOnce(controller: CollaborationController): Promise<boolean> {
+  async #pushOnce(controller: CollaborationController, restoreFocus?: () => void): Promise<boolean> {
     const database = controller.teamDatabase();
     const task = controller.task;
     if (!database || !task) return false;
@@ -1245,7 +1245,8 @@ export class SyncWorkbench {
       schema: controller.schema(),
       messageLocked: captured.entryCount === 0,
       expired,
-      reviewing: branchReviewing(controller)
+      reviewing: branchReviewing(controller),
+      restoreFocus
     }).finally(() => (this.#confirming = false));
     if (!answer) return false;
     return this.#pushRound(controller, database, rows.length, answer.message, captured);
