@@ -486,7 +486,11 @@ export class MapsApp {
     };
     const x = Math.round((range.x0 * TILE - left) * magnification);
     const y = Math.round((range.y0 * TILE - top) * magnification);
-    this.renderer.setStyle(this.pane().nativeElement, 'transform', `translate3d(${x}px,${y}px,0) scale(${magnification})`);
+    this.renderer.setStyle(
+      this.pane().nativeElement,
+      'transform',
+      `translate3d(${x}px,${y}px,0) scale(${magnification})`
+    );
     if (this.tileAccess() === 'unchecked') void this.checkTileAccess(tileZoom);
     if (this.tileAccess() !== 'ready') return;
     this.fill(range, tileZoom);
