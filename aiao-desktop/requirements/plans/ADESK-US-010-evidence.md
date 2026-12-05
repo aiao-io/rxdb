@@ -2,6 +2,8 @@
 
 [用户故事](../stories/platform/ADESK-US-010-tauri-install-and-launch.md)
 
+**当前实机交接**：请使用 `5c5ec7634` 的同一 Web 入口 `main-VEPZNKIZ.js` 打出的 [macOS arm64 `0.1.2`](../evidence/2026-12-05/macos-offline-kit-menu-merged-candidate.json) 和 [Windows x64 `0.1.1` → `0.1.2`](../evidence/2026-12-05/windows-native-menu-merged-candidate-pair.json)。复核通过了 Mac 的严格 ad-hoc 整包校验、可执行文件和签名资源摘要，以及 Windows 两份安装器的 SHA-256。Mac 的测试 HOME 仍为空，两端都未完成本轮实机验收。不要混用下文同版本的历史候选。[Mac 整机断网步骤](macos-native-acceptance-kit.md) · [Windows 实机步骤](windows-native-acceptance-kit.md)
+
 2026-12-02 在 macOS 27.2.1 的系统 WKWebView 中，通过回环 HTTP 和 `tauri://localhost` 分别加载同一份正式网页。两个来源都能在 Finder 新建文件夹并改名，退出宿主后重开能够读回。自定义协议缺少终端所需的 `SharedArrayBuffer`。安装包、签名与 macOS / Windows 安装冒烟待验收。[回环 HTTP 结果](../evidence/2026-12-02/native-wk-desktop.json) · [自定义协议结果](../evidence/2026-12-02/native-wk-desktop-custom-scheme.json)
 
 同日将上述正式构建打入 Tauri 调试 `.app`，从应用包启动两次。首次启动在 Finder 创建 `Native Tauri Probe`，第二次进程启动后读回，两个进程均以 0 退出。实测 Tauri 2.12.5、CLI 2.12.6、macOS arm64。正式签名、公证和 Windows 实机安装继续验收。[Tauri 应用包实测](../evidence/2026-12-02/native-tauri-app-launch.json)
@@ -42,15 +44,15 @@ AC#5 在 macOS arm64 隔离安装版实测。空工作区初始化期间发送 `
 
 2026-12-05 用 overlay 修复后的正式 Web 构建 `main-UOEFY5E5.js` 重新打包隔离 macOS arm64 `0.1.2`。应用在全新测试 HOME、无 Node 和 pnpm 的 PATH 上从包内 `tauri://localhost` 到达登录与访达；经聚焦打开计算器，`1 + 2` 返回 `3`。退出重开后有计算器窗口和本地示例文件；两次退出码为 0，184 条文件记录和 94 个文件体摘要不变，初始化标记唯一，活动库和登记库快检均为 `ok`。设备保持联网，未使用系统安装、正式签名或官方更新源。[构建指纹与重开证据](../evidence/2026-12-05/macos-current-native-candidate-reopen.json)
 
-当前 Mac 已备好[合并后 `0.1.2` 独立副本](../evidence/2026-12-05/macos-offline-kit-responsive-merge-candidate.json)和未使用的测试 HOME。已严格核验签名，并从签名可执行文件验证压缩后的入口 HTML、模块和样式均嵌入包内。模块和样式解压后与正式 Web 的 `main-63QY7E5C.js`、`styles-M4VE4IMR.css` 逐字节一致；包内 HTML 有 Tauri 的样式 nonce 占位，与 Web HTML 的摘要分开记录。联网对照在启动前拒绝，未初始化测试工作区。AC#3 和 AC#7 的 macOS 部分仍需要人在这台 Mac 旁断开实际链路，验证首次启动、存稿和离线重开，见 [macOS 整机离线清单](macos-native-acceptance-kit.md)。
+此前已在本机暂存过[使用 `main-63QY7E5C.js` 的 `0.1.2` 独立副本](../evidence/2026-12-05/macos-offline-kit-responsive-merge-candidate.json)和未使用的测试 HOME。已严格核验签名，并从签名可执行文件验证压缩后的入口 HTML、模块和样式均嵌入包内。模块和样式解压后与正式 Web 的 `main-63QY7E5C.js`、`styles-M4VE4IMR.css` 逐字节一致；包内 HTML 有 Tauri 的样式 nonce 占位，与 Web HTML 的摘要分开记录。联网对照在启动前拒绝，未初始化测试工作区。AC#3 和 AC#7 的 macOS 部分仍需要人在这台 Mac 旁断开实际链路，验证首次启动、存稿和离线重开，见 [macOS 整机离线清单](macos-native-acceptance-kit.md)。
 
-[已核验的 Windows x64 NSIS `0.1.1` → `0.1.2`](../evidence/2026-12-05/windows-native-current-candidate-pair.json)含卸载保护，使用旧 Web 产物 `main-PXDCIVA2.js`；后续[双版本](../evidence/2026-12-05/windows-native-integrated-candidate-pair.json)使用上一轮 macOS Web 入口 `main-GLYI3CWG.js`，与本轮 Mac 候选不是同一产物。两轮均未在 Windows 运行。
+[已核验的 Windows x64 NSIS `0.1.1` → `0.1.2`](../evidence/2026-12-05/windows-native-current-candidate-pair.json)含卸载保护，使用旧 Web 产物 `main-PXDCIVA2.js`；后续[双版本](../evidence/2026-12-05/windows-native-integrated-candidate-pair.json)使用上一轮 macOS Web 入口 `main-GLYI3CWG.js`，与同段 `main-63QY7E5C.js` 的 Mac 候选不是同一产物。两轮均未在 Windows 运行。
 
-同一最新候选另取空白副本[通过联网原生存稿与重开](../evidence/2026-12-05/macos-responsive-merge-runtime-reopen.json)；两轮 SQLite 快检通过，正文与工作区摘要保持不变，预留的离线套件未动。整机断网仍未执行。
+`main-63QY7E5C.js` 的 Mac 候选另取空白副本[通过联网原生存稿与重开](../evidence/2026-12-05/macos-responsive-merge-runtime-reopen.json)；两轮 SQLite 快检通过，正文与工作区摘要保持不变，预留的离线套件未动。整机断网仍未执行。
 
 早先另用独立空 HOME 的[联网演练](../evidence/2026-12-05/macos-offline-collector-rehearsal.json)：由包内 TextEdit 在 Documents 存入取证标记，正常退出、重开读回正文后再次退出。两次实际工作区快照完全一致，SQLite 两库均通过快检；预留的整机断网测试 HOME 仍为空。不计入离线 AC。
 
-2026-12-05 用同一 Web 摘要重新构建隔离 `0.1.2`。旧 `.app` 只有二进制签名，没有 `CodeResources`，严格校验失败。macOS 候选打包改用 ad-hoc 封存整个包，并剥离发行签名与公证环境；新包及复制品均通过 `codesign --verify --deep --strict`，篡改图标后失败。独立空 HOME 下原生登录与 Finder 可用，两次经系统菜单正常退出；两个 SQLite 库快检通过且工作区快照一致。当前正式断网测试副本为这一新包，HOME 未使用；Gatekeeper 仍拒绝确认信任，本轮没有正式签名或公证。[包完整性与启动复验](../evidence/2026-12-05/macos-candidate-adhoc-integrity.json)
+2026-12-05 用同一 Web 摘要重新构建隔离 `0.1.2`。旧 `.app` 只有二进制签名，没有 `CodeResources`，严格校验失败。macOS 候选打包改用 ad-hoc 封存整个包，并剥离发行签名与公证环境；新包及复制品均通过 `codesign --verify --deep --strict`，篡改图标后失败。独立空 HOME 下原生登录与 Finder 可用，两次经系统菜单正常退出；两个 SQLite 库快检通过且工作区快照一致。该轮预留断网副本的 HOME 未使用；Gatekeeper 仍拒绝确认信任，本轮没有正式签名或公证。[包完整性与启动复验](../evidence/2026-12-05/macos-candidate-adhoc-integrity.json)
 
 断网验收工具已入库，`aiao-desktop-tauri:macos-offline-kit` 可从任意已核验的隔离 macOS 候选重新准备干净副本。已验证实际联网时拒绝启动、篡改候选不可暂存，以及能只读复核已完成的联网演练库。[工具验证记录](../evidence/2026-12-05/macos-offline-kit-reproducibility.json)不抵扣 AC#3/#7。
 
