@@ -58,6 +58,17 @@ describe('顶栏分支芯片（ADMIN-US-249）', () => {
     expect(host.querySelector('[data-testid="branch-chip-behind"]')?.textContent).toBe(' · 落后 1');
   });
 
+  it('分支名永远不会被挤成不可见：芯片的宽度上限容得下英文的完整说明，名称段至少留一截可见（读屏扫描按可见文字比对可访问名称）', () => {
+    const host = document.createElement('div');
+    mountBranchChip(host, kernel(local));
+    const chip = host.querySelector<HTMLElement>('[data-testid="branch-chip"]')!;
+    const name = chip.querySelector<HTMLElement>('[data-user-content]')!.parentElement!;
+    expect(chip.classList.contains('max-w-72')).toBe(false);
+    expect(chip.classList.contains('max-w-2xl')).toBe(true);
+    expect(name.classList.contains('truncate')).toBe(true);
+    expect(name.classList.contains('min-w-20')).toBe(true);
+  });
+
   it('随内核变化重绘；不在空间里（没有位置）不渲染；卸载后不再订阅', () => {
     const host = document.createElement('div');
     const { workbench, set, listeners } = kernel(null);

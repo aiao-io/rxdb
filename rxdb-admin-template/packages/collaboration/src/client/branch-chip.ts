@@ -613,7 +613,7 @@ function carryChoices(choices: CarryChoices, chose: (mode: 'carry' | 'stay') => 
 
 /** 芯片按钮。 */
 function chip(branch: SyncBranch): HTMLElement {
-  const node = element('button', '', 'btn btn-ghost btn-sm max-w-72 flex-nowrap gap-1 font-normal');
+  const node = element('button', '', 'btn btn-ghost btn-sm max-w-2xl flex-nowrap gap-1 font-normal');
   node.setAttribute('type', 'button');
   node.dataset['testid'] = 'branch-chip';
   node.dataset['branchState'] = branch.state;
@@ -625,7 +625,7 @@ function chip(branch: SyncBranch): HTMLElement {
     node.append(element('span', '主干'));
     return node;
   }
-  node.append(withUserContent('分支：{v0}', { v0: branch.name }, 'v0', 'truncate'));
+  node.append(withUserContent('分支：{v0}', { v0: branch.name }, 'v0', 'truncate min-w-20'));
   node.append(element('span', ` · ${tx(stateLabels[branch.state])}`, 'shrink-0 whitespace-nowrap max-md:hidden', true));
   if (branch.unpushed) node.append(count(tx('未推送 {v0}', { v0: branch.unpushed }), 'branch-chip-unpushed'));
   if (branch.behind) node.append(count(tx('落后 {v0}', { v0: branch.behind }), 'branch-chip-behind'));
