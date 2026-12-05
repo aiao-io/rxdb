@@ -26,6 +26,16 @@ pnpm nx run aiao-desktop-tauri:macos-offline-kit -- \
 
 交付 `candidate.json`、两次的 `*.start-network.json`、`*.end-network.json`、`*.exit.json` 和 `*.workspace.json`。另记下断链方式、断网期间尝试的联网入口及界面原文、重开后读回文稿的结果。自动文件只能证明启动前和退出时的网络状态以及磁盘快照，不能代替期间始终断网和界面实际可用的人工记录。应用日志仅在排障时检查，不直接归档。
 
+回到仓库根目录，用暂存套件路径替换 `<套件目录>`，把自动回执和仓库里对应的候选证据核对：
+
+```bash
+pnpm nx run aiao-desktop-tauri:verify-offline-evidence -- \
+  '<套件目录>' \
+  aiao-desktop/requirements/evidence/2026-12-05/macos-offline-kit-notes-merge-candidate.json
+```
+
+命令只读取九份 JSON 回执和预先锁定的候选证据，不读取应用日志。它校验候选版本与摘要、四份断网采样的时序、两次正常退出、首启期间的初始化时间、两库快检与两份工作区快照。成功后归档输出和原回执；输出中的 `manualAcceptance: not-verified` 不会改成通过，仍要附上前述现场记录。若使用重新打包的候选，应传入该候选在测试前独立核验的证据，不能临时拿回执本身当作预期摘要。
+
 若中途恢复了网络、应用异常退出，或未生成完整的 `first` 证据，保留该轮为失败或未完成；不要清掉旧记录或用已有数据重跑首启。从原候选重新备一份空 HOME，再从 `first` 开始。若脚本在实际启动之前就拒绝了联网状态，且目录只含候选、脚本、`candidate.json` 和空 HOME，可在断网后使用原预留套件。
 
 [独立联网演练](../evidence/2026-12-05/macos-offline-collector-rehearsal.json)已证实候选能保存并重开文稿。[入库取证工具的验证](../evidence/2026-12-05/macos-offline-kit-reproducibility.json)验证了拒绝联网与篡改包，并用演练库核对只读取证结果，没有使用留给断网测试的 HOME。两轮均不计整机断网验收。
