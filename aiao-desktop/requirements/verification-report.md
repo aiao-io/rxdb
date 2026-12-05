@@ -328,6 +328,8 @@ Finder 风格侧栏与 ui-sdk 模型下拉菜单通过正式构建、lint 和类
 
 合并后的 `main-ASH45J62.js` 已在本机有界面的 Chrome 158.0.8127.108 验证 Apple Metal WebGPU 支持 `shader-f16`，且不是软件回退。用全新无缓存配置打开本地聊天，发送前没有启动推理 Worker；拦截外网后发送，正式 Worker 启动并正确报告模型加载失败，没有留下该模型的权重缓存。[同摘要负例](evidence/2026-12-05/local-chat-merged-webgpu-control.json)不计模型生成、缓存复用或整机断网验收。
 
+同摘要的新 Chrome 配置随后开放已知模型下载地址。SmolLM2 135M 启动正式 Worker，CDN 返回 8 个 `200` 响应头，但 300 秒内界面既未就绪也未报错。[首次模型加载超时](evidence/2026-12-05/local-chat-merged-webgpu-download-timeout.json)未确认所有响应体下载完成，不归因为 WebGPU 不可用，也不计模型生成、其他模型或缓存复用通过。
+
 ## 2026-12-05 语音备忘录外观与 macOS 录音
 
 在 macOS 15.7.9 的系统 WKWebView 中，`tauri://localhost` 补上包内麦克风用途声明后可访问录音接口。候选包已核对用途声明，系统 WebView 用合成音源完成编码和回放。Chromium 与 WebKit 冒烟通过实时波形、草稿试听、隐藏时停止、写入失败重试与重开后播放。本机当前无音频输入设备，实际收音待接入麦克风后验收。[录音检查组](../apps/e2e/src/groups/voice-recording.mjs) · [打包配置检查](../apps/tauri/package.spec.mjs)
