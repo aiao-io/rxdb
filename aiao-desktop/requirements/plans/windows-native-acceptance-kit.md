@@ -36,7 +36,7 @@ Get-FileHash -LiteralPath '.\Aiao Desktop Workspace Test_0.1.1_x64-setup.exe', '
 
 ## 真实旧安装包 → 新安装包：验证成功迁移
 
-[跨 schema 安装器证据](../evidence/2026-12-06/windows-cross-schema-handoff.json)锁定两个未改动的历史候选：`0.1.1 / main-PXDCIVA2.js / 2026120101` → `0.1.2 / main-VEPZNKIZ.js / 2026120502`。两份安装器的应用标识相同，解包后的 EXE 均实际包含各自的 Web 入口和不同 schema 模块。已将这两份包复制到本地 `dist/aiao-desktop/windows-lifecycle-schema-20261201-to-20261205/`。**同名同版本不代表相同构建**；先用上面的 PowerShell 命令与这份新证据逐项核对，不使用前文同 schema 套件的 `0.1.1` 替代旧包。
+[当前跨 schema 安装器证据](../evidence/2026-12-06/windows-cross-schema-maps-opfs-handoff.json)锁定历史 `0.1.1 / main-PXDCIVA2.js / 2026120101` → 当前 `0.1.2 / main-5ZMY33EJ.js / 2026120502`。两份安装器的应用标识相同，解包后的 x64 EXE 实际包含各自的 Web 入口和不同 schema 模块。两份包已放到 `dist/aiao-desktop/windows-lifecycle-schema-20261201-to-20261205-941491200/`。**同名同版本不代表相同构建**；用上面的 PowerShell 命令逐项对照这里的摘要，不使用前文同 schema 套件的 `0.1.1`。搭配 `main-VEPZNKIZ.js` 的[上一套组合](../evidence/2026-12-06/windows-cross-schema-handoff.json)保留用于回溯。
 
 1. 另开一个干净的隔离测试账户或恢复到初始设备快照。安装该 `0.1.1`，由旧应用自己创建工作区。在内置 TextEdit 保存 `Native-Only.txt`、切换深色外观，再正常退出。记录原生界面、文稿正文摘要、基础库摘要和 schema `2026120101`；工作区登记不得已有活动代际。不要导入或改写数据库制造这个起点。
 2. 不卸载旧版、不重置工作区，用匹配摘要的 `0.1.2` 原位升级应用，然后启动。记录版本、原生窗口和同一工作区可否读回正文及深色设置；正常退出并再次启动复验。

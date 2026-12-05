@@ -56,4 +56,4 @@ Windows x64 的 `0.1.0` 和 `0.1.1` 隔离 NSIS 候选已完成交叉构建。�
 
 2026-12-05，当前 `0.1.2` 候选 [复验已知旧主目录迁移的失败与重试](../evidence/2026-12-05/macos-native-legacy-migration-rehearsal.json)。使用合成旧库，写版本记录被拒绝后活动指针未动，原库摘要不变；解除故障后实际重命名主目录并切换到校验通过的新库，原稿字节不变。相同夹具已列入 [Windows 清单](windows-native-acceptance-kit.md)，未替代正式历史版本或 Windows 实机。
 
-2026-12-06 重新解包两个历史 Windows 安装器，核对安装器、应用和内嵌 schema 字节：真实旧候选 `0.1.1`（`2026120101`）与 `0.1.2`（`2026120502`）已组成独立的[跨 schema 成功迁移套件](../evidence/2026-12-06/windows-cross-schema-handoff.json)，另用合成旧库验证失败和原地恢复。两条路径仍须在 Windows 上实际执行；内部候选不验证官方签名或更新源。
+2026-12-06 重新解包两个历史 Windows 安装器，核对安装器、应用和内嵌 schema 字节：真实旧候选 `0.1.1`（`2026120101`）与 `0.1.2`（`2026120502`）已组成独立的[跨 schema 成功迁移套件](../evidence/2026-12-06/windows-cross-schema-handoff.json)，另用合成旧库验证失败和原地恢复。两条路径仍须在 Windows 上实际执行；内部候选不验证官方签名或更新源。 Maps 合并后保留同一历史起点，换成 [最新 `0.1.2` 构建的跨 schema 组合](../evidence/2026-12-06/windows-cross-schema-maps-opfs-handoff.json)；已经再次从两个安装器解包验证实际链接的 schema，只替换实机交接包，不记作迁移通过。
