@@ -9,6 +9,7 @@ const installersUrl = `${base}/installers.json`;
 const platforms = { 'darwin-aarch64': 'Aiao-Desktop.dmg', 'windows-x86_64': 'Aiao-Desktop.exe' };
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = body => Buffer.from(`${JSON.stringify(body)}\n`);
+const pin = ({ latest, installers }) => sha256(`${sha256(latest)}\n${sha256(installers)}\n`);
 
 function publication() {
   const files = new Map();
@@ -36,6 +37,7 @@ function publication() {
       return body instanceof Response ? body : new Response(body);
     }
   };
+  input.expectedManifestPairSha256 = pin(input);
   return { input, files, requests, latest, installers };
 }
 
@@ -43,6 +45,7 @@ test('对账两份线上清单和所有安装包，只读下载并锁定摘要�
   const { input, requests, installers } = publication();
   const receipt = await verifyLiveRelease(input);
   assert.equal(receipt.version, '0.2.0');
+  assert.equal(receipt.manifestPairSha256, input.expectedManifestPairSha256);
   assert.deepEqual(receipt.manifests, {
     latest: { bytes: input.latest.length, sha256: sha256(input.latest) },
     installers: { bytes: input.installers.length, sha256: sha256(input.installers) }
@@ -102,7 +105,29 @@ test('拒绝本地两份清单版本、平台或地址不一致及不安全的�
   ]) {
     const fixture = publication();
     alter(fixture);
+    fixture.input.expectedManifestPairSha256 = pin(fixture.input);
     await assert.rejects(verifyLiveRelease(fixture.input), /local|HTTPS/iu);
     assert.deepEqual(fixture.requests, []);
+  }
+});
+
+test('即使本地替代清单和线上完全相同，也不能使用与生成时不同的基准', async () => {
+  for (const label of ['latest', 'installers']) {
+    const { input, files, requests } = publication();
+    const url = input[`${label}Url`];
+    const replacement = Buffer.concat([input[label], Buffer.from(' ')]);
+    input[label] = replacement;
+    files.set(url, replacement);
+    await assert.rejects(verifyLiveRelease(input), /manifest pair SHA-256.*(does not match|invalid)/iu);
+    assert.deepEqual(requests, []);
+  }
+});
+
+test('未提供准确的生成阶段摘要时，在任何网络请求前失败', async () => {
+  for (const value of [undefined, '', '0'.repeat(64), 'F'.repeat(64)]) {
+    const { input, requests } = publication();
+    input.expectedManifestPairSha256 = value;
+    await assert.rejects(verifyLiveRelease(input), /manifest pair SHA-256.*(does not match|invalid)/iu);
+    assert.deepEqual(requests, []);
   }
 });

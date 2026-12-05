@@ -3,11 +3,11 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { releaseUrl } from './package.mjs';
+import { manifestPairSha256, sha256 } from './release-manifest-fingerprint.mjs';
 
 const format = 'aiao-desktop.native-release-conformance';
 const manifestTimeout = 30_000;
 const installerTimeout = 300_000;
-const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const fingerprint = bytes => ({ bytes: bytes.length, sha256: sha256(bytes) });
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -85,7 +85,20 @@ async function compareResponse(fetchImpl, url, label, expected, timeout) {
 }
 
 /** 对账由本地发行验签任务生成的清单及线上安装包，不写文件，也不验证安装或系统签名。 */
-export async function verifyLiveRelease({ latestUrl, installersUrl, latest, installers, fetchImpl = fetch }) {
+export async function verifyLiveRelease({
+  latestUrl,
+  installersUrl,
+  latest,
+  installers,
+  expectedManifestPairSha256,
+  fetchImpl = fetch
+}) {
+  assert(
+    typeof expectedManifestPairSha256 === 'string' && /^[a-f0-9]{64}$/u.test(expectedManifestPairSha256),
+    'Expected manifest pair SHA-256 is invalid.'
+  );
+  const pair = manifestPairSha256(latest, installers);
+  assert(pair === expectedManifestPairSha256, 'Local manifest pair SHA-256 does not match the release receipt.');
   const endpoints = { latest: releaseUrl(latestUrl).href, installers: releaseUrl(installersUrl).href };
   const { version, assets } = localPublication(latest, installers);
   const manifests = {
@@ -103,21 +116,27 @@ export async function verifyLiveRelease({ latestUrl, installersUrl, latest, inst
     const result = await compareResponse(fetchImpl, url, `${platform} installer`, { bytes, sha256 }, installerTimeout);
     verified.set(platform, result);
   }
-  return { version, manifests, installers: Object.fromEntries(verified) };
+  return { version, manifestPairSha256: pair, manifests, installers: Object.fromEntries(verified) };
 }
 
 if (import.meta.main) {
   try {
-    const [directory, installersUrl, ...extra] = process.argv.slice(2);
+    const [directory, expectedManifestPairSha256, installersUrl, ...extra] = process.argv.slice(2);
     const latestUrl = process.env.AIAO_DESKTOP_UPDATE_ENDPOINT?.trim();
     assert(
-      directory && installersUrl && latestUrl && !extra.length,
-      'Set AIAO_DESKTOP_UPDATE_ENDPOINT and pass <verified-manifest-dir> <online-installers.json-URL>.'
+      directory && expectedManifestPairSha256 && installersUrl && latestUrl && !extra.length,
+      'Set AIAO_DESKTOP_UPDATE_ENDPOINT and pass <verified-manifest-dir> <manifest-pair-sha256> <online-installers.json-URL>.'
     );
     const [latest, installers] = await Promise.all(
       ['latest.json', 'installers.json'].map(file => readFile(join(directory, file)))
     );
-    const receipt = await verifyLiveRelease({ latestUrl, installersUrl, latest, installers });
+    const receipt = await verifyLiveRelease({
+      latestUrl,
+      installersUrl,
+      latest,
+      installers,
+      expectedManifestPairSha256
+    });
     console.log(JSON.stringify({ format, checkedAt: new Date().toISOString(), ...receipt }, null, 2));
   } catch (error) {
     console.error(error.message);

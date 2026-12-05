@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { access, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
@@ -36,7 +37,7 @@ async function fixture(t) {
     output,
     async generate(key = publicKey, destination = output) {
       await writeFile(inputPath, JSON.stringify(input));
-      await exec(process.execPath, [script, inputPath, destination], {
+      return exec(process.execPath, [script, inputPath, destination], {
         env: { ...process.env, AIAO_DESKTOP_UPDATE_PUBLIC_KEY: key }
       });
     }
@@ -69,6 +70,16 @@ test('验签成功后为同一安装器生成更新清单和公开完整性信�
       'darwin-aarch64': { url, sha256: '8f656532054be444809b855027a4c0bd6f58df5e07ec0877d9796ff41cf96018', bytes: 38 }
     }
   });
+});
+
+test('生成任务输出唯一可独立复算的清单组摘要，供日后校验两份已批准的原始字节', async t => {
+  const release = await fixture(t);
+  const { stdout } = await release.generate();
+  const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+  const hashes = await Promise.all(
+    ['latest.json', 'installers.json'].map(name => readFile(join(release.output, name)).then(sha256))
+  );
+  assert.deepEqual(JSON.parse(stdout), { manifestPairSha256: sha256(`${hashes.join('\n')}\n`) });
 });
 
 test('同一输出路径不可重复生成清单，保留上次已验证的两个文件', async t => {

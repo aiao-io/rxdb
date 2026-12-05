@@ -3,6 +3,7 @@ import { lstat, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { releaseUrl } from './package.mjs';
+import { manifestPairSha256 } from './release-manifest-fingerprint.mjs';
 
 const extensions = new Map([
   ['darwin-aarch64', '.dmg'],
@@ -73,14 +74,14 @@ async function requireNewOutput(output) {
   throw new Error(`Release output already exists: ${output}. Choose a new directory.`);
 }
 
-async function writePublication(output, { update, installers }) {
+async function writePublication(output, latest, installers) {
   await requireNewOutput(output);
   const parent = dirname(output);
   await mkdir(parent, { recursive: true });
   const staging = await mkdtemp(join(parent, '.aiao-release-'));
   try {
-    await writeFile(join(staging, 'latest.json'), `${JSON.stringify(update, null, 2)}\n`);
-    await writeFile(join(staging, 'installers.json'), `${JSON.stringify(installers, null, 2)}\n`);
+    await writeFile(join(staging, 'latest.json'), latest);
+    await writeFile(join(staging, 'installers.json'), installers);
     await requireNewOutput(output);
     await rename(staging, output).catch(async error => {
       await requireNewOutput(output);
@@ -96,6 +97,12 @@ if (import.meta.main) {
   const [, , input, output] = process.argv;
   if (!input || !output) throw new Error('Pass the release input JSON and the output directory.');
   const inputPath = resolve(input);
-  const publication = await assembleRelease(JSON.parse(await readFile(inputPath, 'utf8')), dirname(inputPath));
-  await writePublication(resolve(output), publication);
+  const { update, installers } = await assembleRelease(
+    JSON.parse(await readFile(inputPath, 'utf8')),
+    dirname(inputPath)
+  );
+  const latestBytes = Buffer.from(`${JSON.stringify(update, null, 2)}\n`);
+  const installerBytes = Buffer.from(`${JSON.stringify(installers, null, 2)}\n`);
+  await writePublication(resolve(output), latestBytes, installerBytes);
+  console.log(JSON.stringify({ manifestPairSha256: manifestPairSha256(latestBytes, installerBytes) }));
 }
