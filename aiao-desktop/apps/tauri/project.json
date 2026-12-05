@@ -99,6 +99,14 @@
         "command": "node aiao-desktop/apps/tauri/release-manifest.mjs"
       }
     },
+    "verify-live-release": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [],
+      "options": {
+        "command": "node aiao-desktop/apps/tauri/verify-live-release.mjs"
+      }
+    },
     "tauri-package": {
       "executor": "nx:run-commands",
       "dependsOn": ["test", "test-release", { "projects": ["aiao-desktop-web"], "target": "build" }],
