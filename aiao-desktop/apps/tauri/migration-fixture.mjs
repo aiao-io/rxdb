@@ -4,10 +4,11 @@ import { cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, 
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
+import schemaSnapshot from '../web/src/app/data/schema-fingerprint.snapshot.json' with { type: 'json' };
 
 const candidateId = 'io.aiao.desktop.workspace-test';
 const databasePath = join('rxdb-data', 'aiao-desktop.sqlite');
-const currentVersion = 2026120101;
+const supportedSourceVersions = new Set([schemaSnapshot.version, 2026120101]);
 const legacyVersion = 2026112101;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -41,14 +42,16 @@ function inspectSource(source) {
   );
   using data = readOnly(join(source, databasePath));
   quickCheck(data);
-  const versions = data
-    .prepare(
-      `SELECT json_extract(value, '$.version') AS version FROM "desktop$system_preference"
-    WHERE key='schema:desktop'`
-    )
-    .all()
-    .map(row => row.version);
-  assert.deepEqual(versions, [currentVersion], 'Expected the current schema in the isolated candidate.');
+  const records = data.prepare(`SELECT value FROM "desktop$system_preference" WHERE key='schema:desktop'`).all();
+  assert.equal(records.length, 1, 'Expected exactly one schema record in the isolated candidate.');
+  const record = JSON.parse(records[0].value);
+  assert(
+    record &&
+      supportedSourceVersions.has(record.version) &&
+      typeof record.build === 'string' &&
+      Number.isFinite(record.upgradedAt),
+    'Expected a complete schema record from the current or archived isolated candidate.'
+  );
   const probe = data
     .prepare(
       `SELECT s.opfs_path AS path FROM "desktop$desktop_file" d
@@ -58,7 +61,7 @@ function inspectSource(source) {
   assert.equal(probe.length, 1, 'Save exactly one synthetic Native-Only.txt probe before preparing a fixture.');
   const body = resolve(source, 'rxdb-files/aiao-desktop-files', probe[0].path);
   assert(inside(join(source, 'rxdb-files/aiao-desktop-files'), body), 'Probe file body is outside the workspace.');
-  return relative(source, body);
+  return { fromVersion: record.version, probeBody: relative(source, body) };
 }
 
 function inside(parent, path) {
@@ -66,7 +69,7 @@ function inside(parent, path) {
   return within !== '' && !isAbsolute(within) && within !== '..' && !within.startsWith(`..${sep}`);
 }
 
-function downgrade(root, block) {
+function downgrade(root, fromVersion, block) {
   const path = join(root, databasePath);
   {
     using db = new DatabaseSync(path, { allowExtension: false });
@@ -87,8 +90,8 @@ function downgrade(root, block) {
         `UPDATE "desktop$system_preference" SET value=json_set(value, '$.version', ?)
       WHERE key='schema:desktop' AND json_extract(value, '$.version')=?`
       )
-      .run(legacyVersion, currentVersion);
-    assert.equal(schema.changes, 1, 'Expected exactly one current schema record.');
+      .run(legacyVersion, fromVersion);
+    assert.equal(schema.changes, 1, 'Expected exactly one matching source schema record.');
     if (block)
       db.exec(`CREATE TRIGGER aiao_qa_block_migration BEFORE UPDATE OF value ON "desktop$system_preference"
       WHEN NEW.key='schema:desktop' AND json_extract(NEW.value, '$.version') > ${legacyVersion}
@@ -109,7 +112,8 @@ export function prepareMigrationFixtures(sourcePath, outputPath) {
   assert(source !== output && !inside(source, output), 'Put fixtures outside the source workspace.');
   assert(!lstatSync(output, { throwIfNoEntry: false }), 'Fixture output already exists.');
   regularTree(source);
-  const probeBody = inspectSource(source);
+  const inspected = inspectSource(source);
+  const { fromVersion, probeBody } = inspected;
   const probeBodySha256 = sha256(readFileSync(join(source, probeBody)));
   const sourceDbSha256 = sha256(readFileSync(join(source, databasePath)));
   mkdirSync(output, { mode: 0o700 });
@@ -118,15 +122,15 @@ export function prepareMigrationFixtures(sourcePath, outputPath) {
     const copy = join(output, name);
     cpSync(source, copy, { recursive: true, errorOnExist: true, force: false });
     assert.equal(sha256(readFileSync(join(copy, databasePath))), sourceDbSha256, 'Source changed while copying.');
-    copies[name] = downgrade(copy, name === 'blocked');
+    copies[name] = downgrade(copy, fromVersion, name === 'blocked');
     assert.equal(sha256(readFileSync(join(copy, probeBody))), probeBodySha256, 'Fixture probe bytes changed.');
   }
   assert.equal(sha256(readFileSync(join(source, databasePath))), sourceDbSha256, 'Source database changed.');
-  assert.equal(inspectSource(source), probeBody, 'Source probe location changed.');
+  assert.deepEqual(inspectSource(source), inspected, 'Source schema or probe location changed.');
   assert.equal(sha256(readFileSync(join(source, probeBody))), probeBodySha256, 'Source probe changed.');
   const report = {
     candidateId,
-    fromVersion: currentVersion,
+    fromVersion,
     fixtureVersion: legacyVersion,
     sourceDbSha256,
     probeBodySha256,

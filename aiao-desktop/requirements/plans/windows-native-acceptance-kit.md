@@ -36,17 +36,17 @@ Get-FileHash -LiteralPath '.\Aiao Desktop Workspace Test_0.1.1_x64-setup.exe', '
 
 ## 双版本 schema 相同时：补测原生迁移失败与恢复
 
-两份候选的应用版本不同，但数据库 schema 都是 `2026120101`。直接互相安装不会触发迁移。下述**合成旧库**补测 US-012 #3 的失败、保留和重试，不代替真实旧版安装器到新版的升级。相同夹具的 [macOS 原生演练](../evidence/2026-12-05/macos-native-legacy-migration-rehearsal.json)已验证：失败时活动指针未切换；解除故障后实际执行主目录迁移，原文稿字节不变。
+用同一 Web 产物打包的两份候选虽然应用版本不同，但数据库 schema 相同，直接互相安装不会触发迁移。历史归档的 `main-VEPZNKIZ.js` 使用 `2026120101`；新套件按其冻结 Web 提交的 `schema-fingerprint.snapshot.json` 核对版本，不沿用历史值。下述**合成旧库**补测 US-012 #3 的失败、保留和重试，不代替真实旧版安装器到新版的升级。相同夹具的 [macOS 原生演练](../evidence/2026-12-05/macos-native-legacy-migration-rehearsal.json)已验证：失败时活动指针未切换；解除故障后实际执行主目录迁移，原文稿字节不变。
 
 1. 用隔离候选创建测试工作区，在应用内保存一份合成的 `Native-Only.txt`，正常退出。不要使用正式标识、已有代际的工作区或真实用户文稿。可以在另一台机器用已正常退出的隔离候选制作这组数据，再把夹具传到 Windows 测试机；在 Windows 的验收步骤不能省略。
-2. 从磁盘工具确认隔离候选的 `io.aiao.desktop.workspace-test/workspace`，在仓库根目录用下列任务制作两份夹具。输出目录必须不存在且在源工作区之外。工具检查两库、登记状态、旧主目录迁移前置条件和测试文稿，把 `blocked`、`retry` 与 `fixture.json` 写入输出目录，不写源工作区。若输出没有 `fixture.json`，整套夹具不可用。
+2. 从磁盘工具确认隔离候选的 `io.aiao.desktop.workspace-test/workspace`，在仓库根目录用下列任务制作两份夹具。输出目录必须不存在且在源工作区之外。工具检查两库、登记状态、旧主目录迁移前置条件和测试文稿，把 `blocked`、`retry` 与 `fixture.json` 写入输出目录，不写源工作区。若输出没有 `fixture.json`，或 `fromVersion` 与被测候选的 schema 版本不同，整套夹具不可用。
 
    ```bash
    pnpm nx run aiao-desktop-tauri:prepare-migration-fixtures -- '<隔离候选的 workspace 路径>' '<新输出目录>'
    ```
 
 3. 把 Windows 测试工作区另存到外部备份；确认候选没有运行，再复制 `blocked` 的内容到空的隔离测试工作区。核对基础库 SHA-256 与 `blockedDbSha256` 一致后启动。界面应显示升级失败和恢复建议。正常退出后，基础库摘要不变、旧主目录仍为 `prasenjit`，登记库没有活动或待恢复代际，也没有残留的新代际文件。保留这一轮工作区作证据。
-4. 候选退出后，改用 `retry` 的内容作为同一隔离测试位置的工作区（相同旧 schema、同一文稿，仅去掉预设故障）。核对 `retryDbSha256`，再启动。应能登录并读回文稿。退出后基础库摘要不变；登记库指向新代际，旧库和新库快检均 `ok`。基础库仍为 `2026112101` / `prasenjit`；新库为 `2026120101` / `stevejobs`，两代的文稿文件体 SHA-256 均与 `probeBodySha256` 一致。以上是两个独立对照。US-012 的原地重试必须另取证：保留失败工作区的快照，在候选关闭时仅对 `blocked` 测试工作区移除 `aiao_qa_block_migration` 触发器并截断 WAL，记录修改后的基础库摘要，再从同一工作区启动并重复成功路径的检查。不能对原库操作。
+4. 候选退出后，改用 `retry` 的内容作为同一隔离测试位置的工作区（相同旧 schema、同一文稿，仅去掉预设故障）。核对 `retryDbSha256`，再启动。应能登录并读回文稿。退出后基础库摘要不变；登记库指向新代际，旧库和新库快检均 `ok`。基础库仍为 `2026112101` / `prasenjit`；新库的版本应为 `fixture.json.fromVersion`（即候选 schema），主目录为 `stevejobs`，两代的文稿文件体 SHA-256 均与 `probeBodySha256` 一致。以上是两个独立对照。US-012 的原地重试必须另取证：保留失败工作区的快照，在候选关闭时仅对 `blocked` 测试工作区移除 `aiao_qa_block_migration` 触发器并截断 WAL，记录修改后的基础库摘要，再从同一工作区启动并重复成功路径的检查。不能对原库操作。
 
 `fixture.json` 的 `windowsRuntime: not-run` 是固定边界：制作、校验或复制这两份工作区不会执行任何 Windows 验收。 [工具演练](../evidence/2026-12-06/native-migration-fixture-tool-rehearsal.json)用 Mac 隔离候选的实际工作区副本验证生成和触发器正反例，不替代 Windows 运行时。
 
