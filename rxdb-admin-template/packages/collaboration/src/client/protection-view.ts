@@ -800,6 +800,8 @@ function openConfirm(ctx: Context, count: number): void {
  * 重读工作台，保留没保存的输入，页面提示保存被拒并给出「载入最新」。其余失败原样抛出，交给执行入口提示。
  */
 async function save(ctx: Context, stages: Stage[]): Promise<void> {
+  const level = ctx.draft.level;
+  const original = canonical(stages);
   try {
     await ctx.controller.run({ type: 'policy', stages, expectedVersion: ctx.draft.base });
   } catch (error) {
@@ -809,7 +811,19 @@ async function save(ctx: Context, stages: Stage[]): Promise<void> {
     ctx.redraw();
     return;
   }
-  drafts.delete(ctx.controller);
+  if (drafts.get(ctx.controller) === ctx.draft) {
+    if (ctx.draft.level === level && canonical(savedStages(ctx.draft)) === original) {
+      drafts.delete(ctx.controller);
+    } else {
+      drafts.set(ctx.controller, {
+        ...ctx.draft,
+        base: ctx.draft.base + 1,
+        baseStages: stages,
+        original,
+        rejected: false
+      });
+    }
+  }
   ctx.redraw();
 }
 

@@ -492,6 +492,35 @@ describe('草稿与并发（ADMIN-US-243 AC#6）', () => {
     expect(field(cards(rejected)[0], '所需人数').value).toBe('2');
   });
 
+  it('保存回执晚到时保留此后编辑的阶段，并以刚保存的修订为基准', async () => {
+    const reply = Promise.withResolvers<Record<string, unknown>>();
+    const performed = Promise.withResolvers<void>();
+    let actions = 0;
+    const { view, controller, snapshot, render } = setup({
+      perform: async work => {
+        const current = ++actions;
+        await work();
+        if (current === 2) performed.resolve();
+      }
+    });
+    controller.run.mockReturnValueOnce(reply.promise);
+    choose(view, 'none');
+    await openConfirm(view);
+    await confirm(controller);
+    choose(view, 'staged');
+    type(field(cards(view)[0], '阶段名称'), '下一次保存的阶段');
+    snapshot.policy = { version: 2, stages: [] };
+    reply.resolve({});
+    await performed.promise;
+
+    const current = render();
+    expect(radio(current, 'staged').checked).toBe(true);
+    expect(field(cards(current)[0], '阶段名称').value).toBe('下一次保存的阶段');
+    await openConfirm(current);
+    await confirm(controller, 2);
+    expect(controller.run.mock.calls[1][0]).toMatchObject({ type: 'policy', expectedVersion: 2 });
+  });
+
   it('没有改动时修订前进即换成最新配置；有未保存的改动时挂离开提示，保存或改回之后撤下', async () => {
     const { snapshot, render, controller } = setup();
     const leaving = () => {

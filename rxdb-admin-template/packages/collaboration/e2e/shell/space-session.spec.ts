@@ -119,6 +119,8 @@ test(
     await expect(tab.getByText(t('离线时无法登录，联网后再试'), { exact: true })).toHaveCount(0);
     await submitLogin(tab, await freshOtp(page.request, account));
     await expect(tab).toHaveURL(here, firstOpenOnNewDevice);
+    await enterWorkbench(tab);
+    await expect(tab.getByTestId('space-gate')).toHaveCount(0, firstOpenOnNewDevice);
     await expectList(tab, '资产分类', 'name', ['过期时未推送的分类']);
     await expect(syncGroup(tab).getByTestId('sync-pushable-count')).toHaveText('1');
   }

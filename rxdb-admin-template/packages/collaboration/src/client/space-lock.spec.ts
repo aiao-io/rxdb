@@ -27,6 +27,27 @@ describe('空间级的锁与通道（ADMIN-US-250）', () => {
     expect(locks.heldExclusive(lockName('space-db'))).toBe(false);
   });
 
+  it('收到独占段通知后先通知本页的订阅方，再向发起页发回执', async () => {
+    const locks = new MemoryLocks();
+    const hub = new MemoryChannelHub();
+    const a = new SpaceLock('space-db', 'tab-a', locks, hub.open());
+    const channel = hub.open();
+    const b = new SpaceLock('space-db', 'tab-b', locks, channel);
+    const post = channel.postMessage.bind(channel);
+    const order: string[] = [];
+    vi.spyOn(channel, 'postMessage').mockImplementation(message => {
+      if (message.type === 'ack') order.push('ack');
+      post(message);
+    });
+    b.subscribe(message => order.push(message.type));
+
+    await a.exclusive('pull', async () => void order.push('pull'));
+
+    expect(order).toEqual(['begin', 'ack', 'pull', 'end', 'ack']);
+    a.close();
+    b.close();
+  });
+
   it('拿到锁就调用 entered（本页的遮罩立即挡住），之后才发 begin、等回执、执行；拿不到锁时不调用，排队的轮到时才调用（ADMIN-US-250 AC#3）', async () => {
     const { a, b } = tabs();
     let release: () => void = () => undefined;

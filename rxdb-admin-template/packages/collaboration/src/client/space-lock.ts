@@ -290,22 +290,18 @@ export class SpaceLock {
       this.#post(message);
     });
   }
-  /** 收到另一个标签页的消息：记下它在做什么、给 `begin` 回执，再交给订阅方。 */
+  /** 收到另一页的消息后先更新本页状态，再通知发起页继续。 */
   #receive(message: SpaceMessage): void {
-    if (message.from === this.id) return;
-    if (message.type === 'begin') {
-      this.#remote = message.operation;
-      if (message.operation !== 'push') this.#post({ type: 'ack', to: message.from, from: this.id });
-    }
+    if (message.from === this.id || (message.type === 'ack' && message.to !== this.id)) return;
+    if (message.type === 'begin') this.#remote = message.operation;
     if (message.type === 'end') {
       this.#remote = null;
-      if (!message.push) {
-        this.#turn = { branchId: message.branchId, advanced: message.advanced };
-        this.#post({ type: 'ack', to: message.from, from: this.id });
-      }
+      if (!message.push) this.#turn = { branchId: message.branchId, advanced: message.advanced };
     }
-    if (message.type === 'ack' && message.to !== this.id) return;
     for (const listener of [...this.#listeners]) listener(message);
+    if ((message.type === 'begin' && message.operation !== 'push') || (message.type === 'end' && !message.push)) {
+      this.#post({ type: 'ack', to: message.from, from: this.id });
+    }
   }
 }
 
