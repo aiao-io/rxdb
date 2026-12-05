@@ -184,6 +184,11 @@
     "test-browser": {
       "executor": "nx:run-commands",
       "dependsOn": ["^build", "assets"],
+      "outputs": [
+        "{workspaceRoot}/coverage/{projectRoot}",
+        "{workspaceRoot}/coverage/{projectRoot}-browser",
+        "{workspaceRoot}/dist/{projectRoot}/benchmarks"
+      ],
       "options": {
         "cwd": "apps/aiao-vscode",
         "command": "vitest run --config vite.config.mts --project=aiao-vscode-browser"
