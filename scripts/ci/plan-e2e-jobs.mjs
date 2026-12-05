@@ -64,6 +64,25 @@ export const E2E_GROUPS = [
   }
 ];
 
+const ADMIN_FULLSTACK_PROJECT = 'rxdb-admin-template-fullstack-e2e';
+const ADMIN_FULLSTACK_FRAMEWORKS = ['react', 'angular', 'vue'];
+
+const adminFullstackJobs = () =>
+  ADMIN_FULLSTACK_FRAMEWORKS.flatMap(framework =>
+    [framework, `${framework}-en`].flatMap((playwrightProject, language) => {
+      const total = language === 0 ? 4 : 2;
+      return Array.from({ length: total }, (_, offset) => ({
+        key: `admin-fullstack-${playwrightProject}-${offset + 1}`,
+        label: `admin ${playwrightProject} ${offset + 1}/${total}`,
+        projects: ADMIN_FULLSTACK_PROJECT,
+        target: 'e2e',
+        supabase: false,
+        playwrightProject,
+        shard: `${offset + 1}/${total}`
+      }));
+    })
+  );
+
 const TARGETS = ['e2e', 'e2e-remote'];
 
 /** 剥掉共有的 `dev-rxdb-` 前缀和 `-e2e` 后缀，只留区分彼此的那一段。不匹配的名字原样保留。 */
@@ -110,6 +129,8 @@ export function planE2eJobs({ local, remote, desktopChanged, groups = E2E_GROUPS
     const pending = new Set(
       byTarget[target].filter(project => project && (project !== DESKTOP_E2E_PROJECT || desktopChanged))
     );
+
+    if (target === 'e2e' && pending.delete(ADMIN_FULLSTACK_PROJECT)) include.push(...adminFullstackJobs());
 
     for (const group of groups.filter(entry => entry.target === target)) {
       const members = group.projects.filter(project => pending.has(project) && project !== DESKTOP_E2E_PROJECT);

@@ -83,3 +83,17 @@ describe('三端全栈用例的结果比对（ADMIN-US-225 AC#7）', () => {
     ]);
   });
 });
+
+describe('分片报告', () => {
+  it('合并多个报告后仍比对三端用例', () => {
+    const react = report([['shell/a.spec.ts', '甲', 'react', 'expected']]);
+    const angular = report([['shell/a.spec.ts', '甲', 'angular', 'expected']]);
+    const vue = report([['shell/a.spec.ts', '甲', 'vue', 'expected']]);
+    expect(compareFrameworks(react, angular, vue)).toEqual([]);
+  });
+
+  it('同一端同一用例落进多个分片时失败', () => {
+    const shard = report(all('shell/a.spec.ts', '甲'));
+    expect(compareFrameworks(shard, shard)).toContain('react 重复执行了用例：shell/a.spec.ts › 外壳 › 甲');
+  });
+});

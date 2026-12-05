@@ -4,7 +4,7 @@
  * （文件 › 套件 › 标题）集合必须相同、结果一致，按端跳过的用例与某端独有或缺少的用例都使比对失败；英文一组可以没有用例。
  * 只在已部署目标下运行的项目（`rls`、`otp-*`、`smoke-*`）与 ADMIN-US-226 的验证项目不参与比较。
  *
- * 用法：`node scripts/framework-parity.mjs <report.json>`；有差异时逐条列出并以非零状态退出。
+ * 用法：`node scripts/framework-parity.mjs <report.json> [<report.json> ...]`；有差异时逐条列出并以非零状态退出。
  */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -14,18 +14,23 @@ import { pathToFileURL } from 'node:url';
 export const frameworks = ['react', 'angular', 'vue'];
 /** 英文一组：同一组三端，项目名带 `-en`。 */
 export const englishFrameworks = frameworks.map(name => `${name}-en`);
+const comparedProjects = new Set([...frameworks, ...englishFrameworks]);
 
 /** 把报告里的套件树展开成「用例键 → 项目 → 结果」。 */
-function collect(suites, trail, outcomes) {
+function collect(suites, trail, outcomes, duplicates) {
   for (const suite of suites ?? []) {
     const here = trail.length ? [...trail, suite.title] : [suite.file ?? suite.title];
     for (const spec of suite.specs ?? []) {
       const key = [...here, spec.title].join(' › ');
       const byProject = outcomes.get(key) ?? new Map();
-      for (const test of spec.tests ?? []) byProject.set(test.projectName, test.status);
+      for (const test of spec.tests ?? []) {
+        if (!comparedProjects.has(test.projectName)) continue;
+        if (byProject.has(test.projectName)) duplicates.push(`${test.projectName} 重复执行了用例：${key}`);
+        byProject.set(test.projectName, test.status);
+      }
       outcomes.set(key, byProject);
     }
-    collect(suite.suites, here, outcomes);
+    collect(suite.suites, here, outcomes, duplicates);
   }
   return outcomes;
 }
@@ -57,20 +62,31 @@ function compareGroup(outcomes, group, required) {
 
 /**
  * 比较三端的用例集合与结果，返回差异（空数组即一致）：中文一组必须有用例，英文一组有用例时同样比对。
- * @param {{ suites?: object[] }} report Playwright JSON 报告
+ * @param {...{ suites?: object[] }} reports Playwright JSON 报告
  * @returns {string[]}
  */
-export function compareFrameworks(report) {
-  const outcomes = collect(report.suites, [], new Map());
-  const errors = [...compareGroup(outcomes, frameworks, true), ...compareGroup(outcomes, englishFrameworks, false)];
+export function compareFrameworks(...reports) {
+  const duplicates = [];
+  const outcomes = collect(
+    reports.flatMap(report => report.suites ?? []),
+    [],
+    new Map(),
+    duplicates
+  );
+  const errors = [
+    ...duplicates,
+    ...compareGroup(outcomes, frameworks, true),
+    ...compareGroup(outcomes, englishFrameworks, false)
+  ];
   const order = message => (message.endsWith('没有执行任何用例') ? 0 : 1);
   return errors.sort((a, b) => order(a) - order(b));
 }
 
 async function main() {
-  const file = process.argv[2];
-  if (!file) throw new Error('Usage: node scripts/framework-parity.mjs <report.json>');
-  const errors = compareFrameworks(JSON.parse(await readFile(file, 'utf8')));
+  const files = process.argv.slice(2);
+  if (files.length === 0) throw new Error('Usage: node scripts/framework-parity.mjs <report.json> [<report.json> ...]');
+  const reports = await Promise.all(files.map(async file => JSON.parse(await readFile(file, 'utf8'))));
+  const errors = compareFrameworks(...reports);
   if (errors.length) {
     process.stderr.write(`🔴 三端全栈用例不一致：\n${errors.map(error => `  - ${error}`).join('\n')}\n`);
     process.exitCode = 1;
