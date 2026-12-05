@@ -207,7 +207,13 @@ function assertGenerations(workspace, generation) {
   assert.deepEqual(readdirSync(join(workspace, filesDir)).sort(), bodyNames.sort(), 'Unexpected file body generation.');
 }
 
-function inspectGeneration(workspace, generation, home, expectedSchema, pinned, blocked = false) {
+function inspectGeneration(
+  workspace,
+  generation,
+  home,
+  expectedSchema,
+  { blocked = false, readAppearance = false } = {}
+) {
   const path = join(workspace, databaseDir, dbName(generation));
   using data = readOnly(path);
   quickCheck(data);
@@ -228,8 +234,8 @@ function inspectGeneration(workspace, generation, home, expectedSchema, pinned, 
   const body = probePath(data, join(workspace, filesDir, bodiesName(generation)));
   assert(lstatSync(body).isFile(), 'Expected a regular probe body.');
   const probeBodySha256 = sha256(readFileSync(body));
-  assert.equal(probeBodySha256, pinned.probeBodySha256, 'The probe body no longer matches the original.');
-  return { schema, home, quickCheck: 'ok', dbSha256: sha256(readFileSync(path)), probeBodySha256 };
+  const state = { schema, home, quickCheck: 'ok', dbSha256: sha256(readFileSync(path)), probeBodySha256 };
+  return readAppearance ? { ...state, appearance: inspectAppearance(data) } : state;
 }
 
 const isDigest = value => typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value);
@@ -262,13 +268,121 @@ export function verifyMigrationWorkspace(workspacePath, pinned, phase, preRunDig
   const registry = inspectRegistry(join(workspace, registryPath));
   const generation = activeGeneration(registry, phase);
   assertGenerations(workspace, generation);
-  const base = inspectGeneration(workspace, null, 'prasenjit', legacyVersion, pinned, phase === 'blocked');
+  const base = inspectGeneration(workspace, null, 'prasenjit', legacyVersion, { blocked: phase === 'blocked' });
   assert.equal(base.dbSha256, expected, 'Base database digest changed after the run.');
-  const active = generation ? inspectGeneration(workspace, generation, 'stevejobs', pinned.fromVersion, pinned) : null;
+  const active = generation ? inspectGeneration(workspace, generation, 'stevejobs', pinned.fromVersion) : null;
+  assertProbe(base, pinned.probeBodySha256);
+  if (active) assertProbe(active, pinned.probeBodySha256);
   return { phase, registryQuickCheck: 'ok', base, active, runtime: 'not-verified' };
 }
 
+function inspectAppearance(data) {
+  return data
+    .prepare(
+      `SELECT json_extract(value, '$.appearance') AS appearance FROM "desktop$system_preference" WHERE key='system:settings'`
+    )
+    .get()?.appearance;
+}
+
+function assertProbe(generation, expected) {
+  assert.equal(generation.probeBodySha256, expected, 'The probe body no longer matches the original.');
+}
+
+function crossSchemaCandidates(pin) {
+  const candidates = pin?.candidates;
+  assert(
+    pin?.identity === candidateId && Array.isArray(candidates) && candidates.length === 2,
+    'Invalid candidate pair.'
+  );
+  assert.deepEqual(
+    candidates.map(item => item?.version),
+    ['0.1.1', '0.1.2'],
+    'Unexpected candidate versions.'
+  );
+  const summaries = candidates.map(item => ({
+    version: item.version,
+    schema: item.schema,
+    sha256: item.installer?.sha256
+  }));
+  const [old, current] = summaries;
+  assert(
+    old.schema === 2026120101 && current.schema === schemaSnapshot.version && old.schema < current.schema,
+    'Invalid source or target schema.'
+  );
+  assert(
+    summaries.every(candidate => isDigest(candidate.sha256)) && old.sha256 !== current.sha256,
+    'Invalid candidate digests.'
+  );
+  return summaries;
+}
+
+function readCrossSchemaWorkspace(path) {
+  const workspace = realpathSync(path);
+  assertIsolated(workspace);
+  regularTree(workspace);
+  return { workspace, rows: inspectRegistry(join(workspace, registryPath)) };
+}
+
+/** 读取真实旧版退出后的合成文稿、外观和基础库；不修改工作区。 */
+export function captureCrossSchemaSource(path, pin) {
+  const candidates = crossSchemaCandidates(pin);
+  const { workspace, rows } = readCrossSchemaWorkspace(path);
+  assert.equal(rows.length, 0, 'The old workspace registry must be empty.');
+  assertGenerations(workspace, null);
+  const base = inspectGeneration(workspace, null, 'stevejobs', candidates[0].schema, { readAppearance: true });
+  assert.equal(base.appearance, 'dark', 'Set and save the dark appearance before taking the baseline.');
+  return { candidateId, candidates, base, registryQuickCheck: 'ok', runtime: 'not-verified' };
+}
+
+/** 对照升级前回执，只核对落盘结果；平台、安装器行为和界面需实机另验。 */
+export function verifyCrossSchemaUpgrade(path, pin, baseline) {
+  const candidates = crossSchemaCandidates(pin);
+  assert(
+    baseline?.candidateId === candidateId &&
+      baseline.runtime === 'not-verified' &&
+      baseline.registryQuickCheck === 'ok' &&
+      baseline.base?.schema === candidates[0].schema &&
+      baseline.base?.appearance === 'dark' &&
+      baseline.base?.home === 'stevejobs' &&
+      baseline.base?.quickCheck === 'ok' &&
+      isDigest(baseline.base.dbSha256) &&
+      isDigest(baseline.base.probeBodySha256),
+    'Invalid pre-upgrade baseline.'
+  );
+  assert.deepEqual(baseline.candidates, candidates, 'The baseline was captured for a different candidate pair.');
+  const { workspace, rows } = readCrossSchemaWorkspace(path);
+  const generation = activeGeneration(rows, 'cross-schema');
+  assertGenerations(workspace, generation);
+  const base = inspectGeneration(workspace, null, 'stevejobs', candidates[0].schema, { readAppearance: true });
+  assert.equal(base.dbSha256, baseline.base.dbSha256, 'Base database digest changed after the upgrade.');
+  assertProbe(base, baseline.base.probeBodySha256);
+  const active = inspectGeneration(workspace, generation, base.home, candidates[1].schema, { readAppearance: true });
+  assertProbe(active, baseline.base.probeBodySha256);
+  assert.equal(active.appearance, baseline.base.appearance, 'The migrated appearance does not match the baseline.');
+  return { candidateId, candidates, generation, registryQuickCheck: 'ok', base, active, runtime: 'not-verified' };
+}
+
 function main([source, output, ...rest]) {
+  if (source === 'capture-cross-schema' || source === 'verify-cross-schema') {
+    const [pinPath, baselinePath, ...extra] = rest;
+    const capture = source === 'capture-cross-schema';
+    assert(
+      output && pinPath && (capture ? !baselinePath : baselinePath) && !extra.length,
+      'Usage: migration-fixture.mjs <capture-cross-schema|verify-cross-schema> <workspace> <installer-pair.json> [pre-upgrade.json]'
+    );
+    const pinBytes = readFileSync(pinPath);
+    const pin = JSON.parse(pinBytes);
+    const installerPairSha256 = sha256(pinBytes);
+    if (capture) return { installerPairSha256, ...captureCrossSchemaSource(output, pin) };
+    const before = readFileSync(baselinePath);
+    const baseline = JSON.parse(before);
+    assert.equal(
+      baseline.installerPairSha256,
+      installerPairSha256,
+      'The baseline points to a different installer-pair receipt.'
+    );
+    return { installerPairSha256, baselineSha256: sha256(before), ...verifyCrossSchemaUpgrade(output, pin, baseline) };
+  }
   if (source === 'verify') {
     const [fixture, phase, preRunDigest, ...extra] = rest;
     assert(

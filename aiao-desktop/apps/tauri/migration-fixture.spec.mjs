@@ -6,7 +6,12 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import schemaSnapshot from '../web/src/app/data/schema-fingerprint.snapshot.json' with { type: 'json' };
-import { prepareMigrationFixtures, verifyMigrationWorkspace } from './migration-fixture.mjs';
+import {
+  captureCrossSchemaSource,
+  prepareMigrationFixtures,
+  verifyCrossSchemaUpgrade,
+  verifyMigrationWorkspace
+} from './migration-fixture.mjs';
 
 const dbName = 'rxdb-data/aiao-desktop.sqlite';
 const bodies = 'rxdb-files/aiao-desktop-files';
@@ -24,7 +29,7 @@ function fixture(t, { id = 'io.aiao.desktop.workspace-test', active = false, ver
   using db = new DatabaseSync(join(source, dbName));
   db.exec(`CREATE TABLE "desktop$system_preference" (key TEXT PRIMARY KEY, value TEXT);
     INSERT INTO "desktop$system_preference" VALUES ('schema:desktop', '{"version":${version},"build":"fixture","upgradedAt":1}'),
-      ('windows:layout:finder', '{"home":"stevejobs"}');
+      ('windows:layout:finder', '{"home":"stevejobs"}'), ('system:settings', '{"appearance":"dark"}');
     CREATE TABLE "desktop$desktop_file" (id TEXT PRIMARY KEY,name TEXT,type TEXT,parentId TEXT,content_id TEXT);
     INSERT INTO "desktop$desktop_file" VALUES ('users','Users','folder',NULL,NULL),
       ('home','stevejobs','folder','users',NULL),('probe','Native-Only.txt','file','home','body');
@@ -189,4 +194,67 @@ test('原地移除触发器后，以重新启动前独立记录的基础库摘�
   );
   writeFileSync(join(workspace, `${dbName}-journal`), 'uncommitted');
   assert.throws(() => verifyMigrationWorkspace(workspace, report, 'same-workspace-retry', afterRemoval), /journal/u);
+});
+
+function crossSchemaFixture(t) {
+  const { source } = fixture(t, { version: 2026120101 });
+  const pin = {
+    identity: 'io.aiao.desktop.workspace-test',
+    candidates: [
+      { version: '0.1.1', schema: 2026120101, installer: { sha256: 'a'.repeat(64) } },
+      { version: '0.1.2', schema: 2026120502, installer: { sha256: 'b'.repeat(64) } }
+    ]
+  };
+  return { source, pin };
+}
+
+test('真实跨库验收按旧版关机时基线取证，再核对新版的独立代际、文稿和外观', t => {
+  const { source, pin } = crossSchemaFixture(t);
+  const bytes = readFileSync(join(source, dbName));
+  const baseline = captureCrossSchemaSource(source, pin);
+  assert.equal(baseline.base.schema, 2026120101);
+  assert.equal(baseline.base.appearance, 'dark');
+  assert.equal(baseline.base.dbSha256, createHash('sha256').update(bytes).digest('hex'));
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /registry/u);
+  activate(source, 2026120502);
+  const result = verifyCrossSchemaUpgrade(source, pin, baseline);
+  assert.deepEqual(result.base, baseline.base);
+  assert.equal(result.active.schema, 2026120502);
+  assert.equal(result.active.appearance, 'dark');
+  assert.equal(result.active.probeBodySha256, result.base.probeBodySha256);
+  assert.equal(result.generation, generation);
+  assert.equal(result.runtime, 'not-verified');
+  assert.deepEqual(readFileSync(join(source, dbName)), bytes);
+  assert.throws(() => captureCrossSchemaSource(source, pin), /registry/u);
+});
+
+test('真实跨库验收拒绝同 schema 套件、另一个安装器指纹、旧库变化、损坏正文和外观重置', t => {
+  const { source, pin } = crossSchemaFixture(t);
+  const baseline = captureCrossSchemaSource(source, pin);
+  const base = join(source, dbName);
+  const body = join(source, activeBodies, 'fixture.bin');
+  const originalDb = readFileSync(base);
+  const wrongPin = structuredClone(pin);
+  wrongPin.candidates[1].schema = 2026120101;
+  assert.throws(() => captureCrossSchemaSource(source, wrongPin), /schema/u);
+  activate(source, 2026120502);
+  wrongPin.candidates[1].schema = 2026120502;
+  wrongPin.candidates[1].installer.sha256 = 'c'.repeat(64);
+  assert.throws(() => verifyCrossSchemaUpgrade(source, wrongPin, baseline), /candidate/u);
+  {
+    using db = new DatabaseSync(base);
+    db.exec(`UPDATE "desktop$system_preference" SET value='{}' WHERE key='windows:layout:finder'`);
+  }
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /base.*digest/iu);
+  writeFileSync(base, originalDb);
+  const originalBody = readFileSync(body);
+  writeFileSync(body, 'Changed probe');
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /probe body/u);
+  writeFileSync(body, originalBody);
+  {
+    using db = new DatabaseSync(join(source, activeDb));
+    db.exec(`UPDATE "desktop$system_preference" SET value='{"appearance":"auto"}' WHERE key='system:settings'`);
+  }
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /appearance/u);
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, { ...baseline, base: undefined }), /baseline/u);
 });

@@ -26,6 +26,20 @@
         "command": "node aiao-desktop/apps/tauri/migration-fixture.mjs verify"
       }
     },
+    "capture-cross-schema-source": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node aiao-desktop/apps/tauri/migration-fixture.mjs capture-cross-schema"
+      }
+    },
+    "verify-cross-schema-upgrade": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node aiao-desktop/apps/tauri/migration-fixture.mjs verify-cross-schema"
+      }
+    },
     "macos-offline-kit": {
       "executor": "nx:run-commands",
       "cache": false,

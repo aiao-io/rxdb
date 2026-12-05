@@ -42,6 +42,16 @@ Get-FileHash -LiteralPath '.\Aiao Desktop Workspace Test_0.1.1_x64-setup.exe', '
 2. 不卸载旧版、不重置工作区，用匹配摘要的 `0.1.2` 原位升级应用，然后启动。记录版本、原生窗口和同一工作区可否读回正文及深色设置；正常退出并再次启动复验。
 3. 记录基础库与新活动库的 SQLite 快检、登记库只指向一个新代际、两代文稿摘要相同；基础库仍为 `2026120101` 且摘要不变，活动库为 `2026120502`。单独记录安装器中断或应用迁移中断，不与成功路径混算。此路径仍需 Windows 实机；未签名的内部包也不能证明官网发布或签名更新链路通过。
 
+从 Windows 带回的只读取证副本必须保留末两级 `io.aiao.desktop.workspace-test/workspace`，且只含合成验收数据。升级前（步骤 1）即保存旧库回执，不可用升级后残留的基础库回填。可以在另一台已有 Node 26 的取证主机跑命令，Windows 不必安装开发工具。为避免 Nx 日志混入回执，保留完整输出，在交付前提取实际脚本输出的单个 JSON 对象：
+
+```bash
+PAIR=aiao-desktop/requirements/evidence/2026-12-06/windows-cross-schema-maps-opfs-handoff.json
+pnpm nx run aiao-desktop-tauri:capture-cross-schema-source -- "$OLD_WORKSPACE" "$PAIR"
+pnpm nx run aiao-desktop-tauri:verify-cross-schema-upgrade -- "$UPGRADED_WORKSPACE" "$PAIR" "$PRE_UPGRADE_JSON"
+```
+
+在第一次升级关闭和随后重开关闭后均运行第二条，核对 `generation` 未改变。取证工具只读校验两库、登记、原库摘要、文稿字节、深色外观及预先锁定的安装器对；`runtime: not-verified` 表示仍需实机界面、安装结果和两次正常关闭的证据。
+
 ## 用合成旧库验证迁移失败与原地重试
 
 用同一 Web 产物打包的两份候选虽然应用版本不同，但数据库 schema 相同，直接互相安装不会触发迁移。`main-5ZMY33EJ.js` 的实际 schema 是 `2026120502`；后续套件按各自冻结 Web 提交的 `schema-fingerprint.snapshot.json` 核对版本，不沿用旧包值。下述**合成旧库**补测 US-012 #3 的失败、保留和重试，不代替真实旧版安装器到新版的升级。相同夹具的 [macOS 原生演练](../evidence/2026-12-05/macos-native-legacy-migration-rehearsal.json)已验证：失败时活动指针未切换；解除故障后实际执行主目录迁移，原文稿字节不变。
