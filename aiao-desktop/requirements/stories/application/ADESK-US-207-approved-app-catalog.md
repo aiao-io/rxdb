@@ -61,7 +61,7 @@ capabilities: []
 
 远程协议不报告草稿，当前采取逐窗口明确确认，不宣称自动保存远程文档。正式目录为空是运营输入边界，不影响机制验收；实际发布条目不在本次交付中。
 
-2026-12-05 更新。App Store 改为展示已获取的精选应用与详情，移除了批准目录入口。此前安装的可选应用可从启动台打开和卸载。当前冒烟通过 `approvedCatalog.offlineAndReloadKeepInstallation` 与 `approvedCatalog.uninstallKeepsUserAndRemoteData` 验证既有安装。`appStore` 和 `a11y.appStore` 检查商店详情与键盘操作。上表为原版生命周期验收记录。
+[应用商店和既有安装回归记录](../../evidence/ADESK-US-207-evidence.md)
 
 ## 实现文件
 
