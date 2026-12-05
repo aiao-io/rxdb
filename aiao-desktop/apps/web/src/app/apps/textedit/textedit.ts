@@ -13,7 +13,6 @@ import {
   viewChild
 } from '@angular/core';
 
-import { useI18n } from '@aiao/rxdb-i18n-angular';
 
 import {
   AlertDialog,
@@ -38,6 +37,7 @@ import { TrafficLights } from '../../shared/traffic-lights';
 import { SaveLocation, TextDocument } from './text-document';
 import { cleanRichHtml, FONT_SIZES, FONTS, richBody, richSource } from './textedit-rich';
 import { autolink, findInEditor } from './textedit-text';
+import { useTextEditI18n } from './textedit-i18n';
 
 const TEXT_EXTENSIONS = ['text/*', 'application/json', 'application/xml', '.md', '.log', '.sh', '.ts', '.tsx'];
 const STYLES = [
@@ -96,7 +96,7 @@ export class TextEditApp {
   private renderedSource: string | null = null;
   private selection: Range | null = null;
   private readonly searchField = viewChild<ElementRef<HTMLInputElement>>('searchField');
-  protected readonly i18n = useI18n();
+  protected readonly i18n = useTextEditI18n();
   protected readonly document = new TextDocument(
     appFilesOver(this.fs),
     name => this.chooseSave(name),

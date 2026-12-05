@@ -25,6 +25,7 @@ function zhCatalogChunks(distRoot) {
 /** 壳层自己会读的数据域：桌面上的日历、天气、股票小组件，以及通知中心里的提醒事项小组件（D-18）。 */
 const SHELL_DOMAINS = ['calendar', 'reminders', 'stocks', 'weather'];
 const SHELL_MARKERS = ['seed:disk', ...SHELL_DOMAINS.map(domain => `seed:${domain}`)];
+const SHELL_COMPONENTS = ['app-finder', 'app-menubar'];
 
 /** 随桌面发布、按需加载的应用的根组件选择器（Finder 随壳层启动，单独检查）。每个应用独立成一个 chunk。 */
 const APP_SELECTORS = [
@@ -51,6 +52,7 @@ const APP_SELECTORS = [
   'app-freeform',
   'app-facetime',
   'app-podcasts',
+  'app-books',
   'app-tv',
   'app-activity-monitor',
   'app-disk-utility',
@@ -75,6 +77,7 @@ const OPTIONAL_COMPONENTS = [
   'app-launchpad',
   'app-spotlight',
   'app-notification-centre',
+  'app-notification-banner-stack',
   ...Object.values(PANELS),
   'app-mail-compose',
   'app-empty-trash-dialog',
@@ -153,15 +156,15 @@ export const lazyLoading = {
     const starterArchives = globSync('initial-workspace/volume-*.bin.gz', { cwd: distRoot }).map(
       path => new URL(path, origin).href
     );
-    const finderEntries = chunkOf('app-finder');
-    const finderChunks = scriptClosure(distRoot, finderEntries);
+    const shellEntries = SHELL_COMPONENTS.flatMap(chunkOf);
+    const shellChunks = scriptClosure(distRoot, shellEntries);
     const sqliteChunks = [...sqliteAdapterScripts(distRoot)].filter(name => lazy.has(name));
     /* 中英目录随首屏下载（zh 目录是懒加载 chunk，注册前先预热）：目录属于壳层，不算应用按需项。 */
     const shellSeedChunks = new Set([
       ...SHELL_DOMAINS.flatMap(seedChunkOf),
       ...diskImageChunks,
       ...sqliteChunks,
-      ...finderChunks,
+      ...shellChunks,
       ...zhCatalogChunks(distRoot)
     ]);
     const terminalRuntime = terminalRuntimeScripts(distRoot);
@@ -221,6 +224,7 @@ export const lazyLoading = {
     let mark = requests.length;
     await session.openDesktop();
     await win('finder').locator('app-finder [data-path]').waitFor();
+    await page.locator('app-menubar #mb-clock').waitFor();
     await eventually(async () => (await markerKeys()).includes('seed:weather'));
     const startup = scriptsSince(mark);
     const startupRequests = requests.slice(mark);
@@ -235,8 +239,8 @@ export const lazyLoading = {
     );
     lazyLoading.startupLoadsOnlyShellScripts =
       startup.length > 0 &&
-      finderEntries.length === 1 &&
-      finderEntries.every(name => lazy.has(name) && startup.includes(name)) &&
+      SHELL_COMPONENTS.every(selector => chunkOf(selector).length === 1) &&
+      shellEntries.every(name => lazy.has(name) && startup.includes(name)) &&
       sqliteChunks.length > 0 &&
       sqliteChunks.every(name => startup.includes(name)) &&
       OPTIONAL_COMPONENTS.every(selector => chunkOf(selector).length === 1 && lazy.has(chunkOf(selector)[0])) &&

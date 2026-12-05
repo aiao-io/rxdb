@@ -14,7 +14,6 @@ import {
 import type { RenderTask } from 'pdfjs-dist';
 import { GlobalWorkerOptions, RenderingCancelledException } from 'pdfjs-dist';
 
-import { useI18n } from '@aiao/rxdb-i18n-angular';
 
 import { extensionOf, fileKind, mimeTypeOf } from '../../disk/disk-kinds';
 import { ContentActions } from '../../services/content-actions';
@@ -36,6 +35,7 @@ import { MailComposer } from '../mail/mail-composer';
 import { OpenedPdf, PdfTextItem, openPdf } from './pdf-viewer';
 import { PdfLayerSpan, PdfSearchResult, findPageHits, layerSpans, searchPdf } from './preview-find';
 import { PreviewSize, fitPreviewScale, rotatePreviewSize } from './preview-geometry';
+import { usePreviewI18n } from './preview-i18n';
 
 /** pdf.js 的 worker 由构建配置随应用发布（`pdfjs/pdf.worker.min.mjs`）。 */
 GlobalWorkerOptions.workerSrc = new URL('pdfjs/pdf.worker.min.mjs', document.baseURI).href;
@@ -124,7 +124,7 @@ export class PreviewApp {
     const size = this.documentSize();
     return size && rotatePreviewSize(size, this.rotation());
   });
-  protected readonly i18n = useI18n();
+  protected readonly i18n = usePreviewI18n();
   protected readonly actions = inject(ContentActions);
   protected readonly content = computed<PrintableContent | null>(() => {
     const view = this.view();

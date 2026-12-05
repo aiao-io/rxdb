@@ -292,6 +292,7 @@ export interface LinkOnlyHost {
  * 「只是链接」名单。出现在源码里、但桌面自己从不请求的外网主机：逐个确认过，点击链接才由浏览器在新标签页打开。
  */
 export const LINK_ONLY_HOSTS: readonly LinkOnlyHost[] = [
+  { host: 'standardebooks.org', reason: 'Books opens the source edition in a new tab only when you choose its link.' },
   { host: 'anyway.fm', reason: 'Podcasts links to the official Anyway.FM show, RSS feed and episode pages.' },
   { host: 'etw.fm', reason: 'Podcasts links to the 声东击西 show, RSS feed and episode pages.' },
   { host: 'syntax.fm', reason: 'Podcasts links to the Syntax show and episode pages.' },

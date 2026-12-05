@@ -1,4 +1,3 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
@@ -67,6 +66,7 @@ import {
   videoId,
   wikiTitle
 } from './safari-url';
+import { useSafariI18n } from './safari-i18n';
 
 /** 页面区的一次内容；`id` 每次递增，模板据此整块重建（iframe 重新加载）。 */
 interface SafariView {
@@ -164,7 +164,7 @@ export class SafariApp {
   /** 本窗口查找条是否已经提示过「只支持起始页与本地页」。 */
   private findHint = false;
   protected readonly actions = inject(ContentActions);
-  protected readonly i18n = useI18n();
+  protected readonly i18n = useSafariI18n();
 
   protected readonly system = inject(SystemState);
   protected readonly favourites = this.browsers.favourites;

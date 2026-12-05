@@ -1,4 +1,3 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { NgOptimizedImage } from '@angular/common';
 import { Component, ElementRef, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 
@@ -11,6 +10,7 @@ import { AppStoreDetail } from './app-store-detail';
 import type { StoreAppId } from './app-store-listings';
 import { filterCatalog, installedStoreApps } from './app-store-model';
 import { STORE_CATEGORIES, STORE_SECTIONS, type StoreSection } from './app-store-sections';
+import { useAppStoreI18n } from './app-store-i18n';
 
 @Component({
   selector: 'app-app-store',
@@ -35,7 +35,7 @@ export class AppStore {
   );
   private browseScrollTop = 0;
 
-  protected readonly i18n = useI18n();
+  protected readonly i18n = useAppStoreI18n();
   protected readonly sections = STORE_SECTIONS;
   protected readonly categories = STORE_CATEGORIES;
   protected readonly section = signal<StoreSection>('discover');

@@ -19,7 +19,7 @@
       <app-mission-control [appFocusTrap]="overlays.mission() === 'open'" [trapInitialFocus]="false" />
     }
   }
-  @defer (on idle; when notes.banners().length > 0) {
+  @defer (when notes.banners().length > 0) {
     <app-notification-banner-stack />
   }
   <!-- [UPDATE] 网页版更新横幅：ngsw 装好新版本后显示，点「重新启动」刷新（WebUpdate）。 -->
