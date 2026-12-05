@@ -32,7 +32,7 @@ function reachesOutside(root) {
  * - 关于本机：`.win[data-app="about"]` 里的 `[data-external-content-open]`（标题栏按钮）；
  * - 说明页：`[data-external-content]`（`data-external-count`）、`[data-external-host]`（`data-external-trigger`，
  *   行内 `b`、`[data-external-purpose]`、`[data-external-sends]`、`[data-external-apps]`）、`[data-external-notice]`；
- * - Safari：`.win[data-app="safari"]` 里的 `[data-url]`、`iframe.sf-frame` 与“Open in Browser”链接。
+ * - Safari：`.win[data-app="safari"]` 里的 `[data-url]`、`iframe.sf-frame`。
  * 外网请求由会话统一拦截，页面错误由运行器统一判定。
  */
 export const externalContent = {
@@ -40,7 +40,6 @@ export const externalContent = {
   description: '外网内容说明：关于本机里的说明页逐项列出外网主机，Safari 直接访问网站，外网全拦截下说明页可达',
   keys: [
     'externalContent.pageListsEveryHost',
-    'externalContent.safariHintShown',
     'externalContent.reachableOffline',
     'safari.noReader',
     'safari.liveWebsite',
@@ -49,7 +48,7 @@ export const externalContent = {
     'safari.navigation',
     'safari.credentialless',
     'safari.isolationPreserved',
-    'safari.externalBrowserLink'
+    'safari.noBrowserToolbar'
   ],
   async run(session) {
     const { page } = session;
@@ -97,8 +96,7 @@ export const externalContent = {
     const reachableOffline = visible && rows.length > 0 && selfContained;
 
     const safari = await verifySafari(session);
-    const safariHintShown = await shows(win('safari').getByText('Page not loading? Open it in your browser.'));
-    return { externalContent: { pageListsEveryHost, safariHintShown, reachableOffline }, safari };
+    return { externalContent: { pageListsEveryHost, reachableOffline }, safari };
   }
 };
 
@@ -155,7 +153,7 @@ async function verifySafari(session) {
     navigation: false,
     credentialless: false,
     isolationPreserved: await page.evaluate(() => crossOriginIsolated && typeof SharedArrayBuffer === 'function'),
-    externalBrowserLink: false
+    noBrowserToolbar: false
   };
   const frame = safari.locator('iframe.sf-frame');
   if (!(await shows(frame))) return result;
@@ -188,11 +186,10 @@ async function verifySafari(session) {
   await content.getByRole('heading', { name: 'Live website' }).waitFor();
   result.navigation = back && forward && navigations.filter(entry => entry.url === second).length > beforeReload;
   if (!result.navigation) console.error({ back, forward, beforeReload, urls: navigations.map(entry => entry.url) });
-  const link = safari.getByRole('link', { name: 'Open in Browser', exact: true });
-  const [opened] = await Promise.all([context.waitForEvent('page'), link.click()]);
-  await opened.waitForURL(second);
-  result.externalBrowserLink = await opened.evaluate(() => window.opener === null);
-  await opened.close();
+  const browserToolbar = safari
+    .locator('.sf-web-actions')
+    .or(safari.getByRole('link', { name: 'Open in Browser', exact: true }));
+  result.noBrowserToolbar = (await browserToolbar.count()) === 0;
   result.noReader &&= !requests.some(url => new URL(url).hostname === 'r.jina.ai');
   return result;
 }

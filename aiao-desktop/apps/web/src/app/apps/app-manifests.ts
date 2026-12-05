@@ -339,8 +339,8 @@ export const DESKTOP_APP_MANIFESTS = {
     kind: 'builtin',
     bundleId: 'io.aiao.desktop.clock',
     ...preinstalled,
-    w: 520,
-    h: 420,
+    w: 720,
+    h: 550,
     minW: 360,
     minH: 300
   },

@@ -5,6 +5,8 @@
   [appFileDrop]="desktopPath"
   (contextmenu)="surfaceMenu($event)"
   (pointerdown)="pressSurface($event)"
+  (dragover)="overWidget($event)"
+  (drop)="dropWidget($event)"
   aria-label="Desktop"
   role="group"
   tabindex="-1"
@@ -38,6 +40,7 @@
           <button
             class="wgt-remove"
             type="button"
+            tabindex="0"
             [attr.aria-label]="i18n.t('shell.widgets.removeAria', { name: i18n.t(def.labelKey) })"
             (click)="widgets.remove(def.id)"
           ></button>

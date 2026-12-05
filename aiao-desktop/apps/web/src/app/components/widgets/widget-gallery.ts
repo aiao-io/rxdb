@@ -1,54 +1,70 @@
 import { useI18n } from '@aiao/rxdb-i18n-angular';
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 
 import { DESKTOP_WIDGET_DEFS, DesktopWidgetId, DesktopWidgets } from '../../services/desktop-widgets';
 import { desktopIconImage } from '../../shared/icon';
+import { WIDGET_PREVIEWS, WidgetPreview } from './widget-preview';
 
-/**
- * 「编辑小组件」的小组件库：桌面底部居中的玻璃面板，列出注册表里的每个小组件。
- * 已添加的显示「已添加」并禁用；「完成」退出编辑模式。内联渲染在桌面层，不走弹出层。
- * 图标直接绑 `data-icon` 与图片变量（不用 Icon 指令：必填输入在 host binding 里读取，JIT 单测环境会 NG0950）。
- */
+const normalize = (text: string): string => text.normalize('NFKC').trim().toLowerCase();
+
+/** 桌面小组件图库。预览与桌面槽位共用注册表和已添加状态。 */
 @Component({
   selector: 'app-widget-gallery',
-  template: `
-    <div class="wg-gallery" role="group" [attr.aria-label]="i18n.t('shell.desktop.editWidgets')">
-      @for (def of defs; track def.id) {
-        <div class="wg-card">
-          <svg [attr.data-icon]="def.icon" [style.--desktop-icon-image]="imageOf(def.icon)"></svg>
-          <div class="wg-name">{{ i18n.t(def.labelKey) }}</div>
-          <button class="btn wg-add" type="button" [disabled]="added(def.id)" (click)="add(def.id)">
-            @if (added(def.id)) {
-              {{ i18n.t('shell.widgets.added') }}
-            } @else {
-              {{ i18n.t('shell.widgets.add') }}
-            }
-          </button>
-        </div>
-      }
-      <button class="btn wg-done" type="button" (click)="stop()">{{ i18n.t('apps.about.done') }}</button>
-    </div>
-  `,
-  encapsulation: ViewEncapsulation.None
+  imports: [WidgetPreview],
+  templateUrl: './widget-gallery.html',
+  styleUrl: './widget-gallery.scss'
 })
 export class WidgetGallery {
+  private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
+  private readonly results = viewChild.required<ElementRef<HTMLElement>>('results');
   protected readonly widgets = inject(DesktopWidgets);
   protected readonly i18n = useI18n();
   protected readonly defs = DESKTOP_WIDGET_DEFS;
+  protected readonly previewInfo = WIDGET_PREVIEWS;
+  protected readonly imageOf = desktopIconImage;
+  protected readonly query = signal('');
+  protected readonly category = signal<DesktopWidgetId | null>(null);
+  protected readonly matching = computed(() => {
+    const query = normalize(this.query());
+    const collator = new Intl.Collator(this.i18n.locale());
+    return this.defs
+      .map(def => ({ ...def, name: this.i18n.t(def.labelKey) }))
+      .filter(def => [def.id, def.name, this.i18n.t(this.previewInfo[def.id].name)].some(term => normalize(term).includes(query)))
+      .sort((a, b) => collator.compare(a.name, b.name));
+  });
+  protected readonly visible = computed(() => {
+    const category = this.category();
+    return this.matching().filter(def => category === null || def.id === category);
+  });
+  protected readonly showSuggestions = computed(() => this.category() === null && !normalize(this.query()));
 
-  protected added(id: DesktopWidgetId): boolean {
-    return this.widgets.ids().includes(id);
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const document = host.ownerDocument;
+      const active = document.activeElement;
+      const opener = active instanceof HTMLElement && active !== document.body ? active : host.closest<HTMLElement>('#desktop');
+      this.search().nativeElement.focus({ preventScroll: true });
+      destroyRef.onDestroy(() => {
+        const focused = document.activeElement;
+        if ((focused === document.body || host.contains(focused)) && opener?.isConnected) opener.focus({ preventScroll: true });
+      });
+    });
   }
 
-  protected imageOf(icon: string): string {
-    return desktopIconImage(icon);
+  protected select(id: DesktopWidgetId | null): void {
+    this.category.set(id);
+    this.results().nativeElement.scrollTop = 0;
   }
 
-  protected add(id: DesktopWidgetId): void {
-    this.widgets.add(id);
+  protected filter(query: string): void {
+    this.query.set(query);
+    this.select(null);
   }
 
-  protected stop(): void {
-    this.widgets.stopEditing();
+  protected clear(): void {
+    this.filter('');
+    this.search().nativeElement.focus();
   }
 }

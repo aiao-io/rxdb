@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect } from 'playwright/test';
 
+import { checkClockAccessibility } from './clock-alarms.mjs';
 import { checkResourceAccessibility } from './offline-resources.mjs';
 import { checkActivityAccessibility } from './runtime-activity.mjs';
 
@@ -124,15 +125,17 @@ const KEYS = [
   'a11y.tree.everyControlNamed',
   'a11y.tree.decorativeSvgHidden',
   'a11y.axe.noViolations',
-  'a11y.safari.browserLinkNamed',
-  'a11y.safari.keyboardOpen',
-  'a11y.safari.actionsAccessible',
+  'a11y.safari.frameNamed',
   'a11y.fileOperations.keyboardImport',
   'a11y.fileOperations.namedDialogs',
   'a11y.fileOperations.keyboardAndFocus',
   'a11y.fileOperations.noViolations',
   'a11y.activity.keyboardControls',
   'a11y.activity.noViolations',
+  'a11y.clock.keyboardControls',
+  'a11y.clock.noViolations',
+  'a11y.mail.keyboardControls',
+  'a11y.mail.noViolations',
   'a11y.resources.keyboardControls',
   'a11y.resources.noViolations'
 ];
@@ -1654,23 +1657,9 @@ export const a11y = {
         throw new Error('Tab 未能到达 Safari 地址栏');
       await page.keyboard.type(url);
       await press('Enter');
-      const window = win('safari');
-      const link = window.getByRole('link', { name: 'Open in Browser', exact: true });
-      await link.waitFor();
-      safari.browserLinkNamed = problems(
-        (await link.getAttribute('href')) === url ? [] : ['外部打开链接没有指向当前网址'],
-        (await window.locator('iframe.sf-frame').getAttribute('title')) === 'www.baidu.com' ? [] : ['网页没有名称']
-      );
-      const reached = await tabTo(info => info.app === 'safari' && info.tag === 'a' && info.name === 'Open in Browser');
-      if (!reached.found) throw new Error('Tab 未能到达 Open in Browser');
-      const [opened] = await Promise.all([session.context.waitForEvent('page'), press('Enter')]);
-      await opened.waitForURL(url);
-      safari.keyboardOpen = problems(
-        (await opened.evaluate(() => window.opener === null)) ? [] : ['新页保留了 opener']
-      );
-      await opened.close();
-      const actions = await new AxeBuilder({ page }).include('.sf-web-actions').analyze();
-      safari.actionsAccessible = actions.violations.map(violation => violation.id);
+      const frame = win('safari').locator('iframe.sf-frame');
+      await frame.waitFor();
+      safari.frameNamed = problems((await frame.getAttribute('title')) === 'www.baidu.com' ? [] : ['网页没有名称']);
     });
 
     await guarded('fileOperations', fileOperations, async () => {
@@ -1763,6 +1752,39 @@ export const a11y = {
     const activity = {};
     await guarded('activity', activity, async () => Object.assign(activity, await checkActivityAccessibility(session)));
 
+    const clock = {};
+    await guarded('clock', clock, async () => Object.assign(clock, await checkClockAccessibility(session)));
+
+    const mail = {};
+    await guarded('mail', mail, async () => {
+      await session.helpers.closeAll();
+      expect(await openFromDock('Mail', 'mail')).toBe(true);
+      const window = win('mail');
+      const toggle = window.getByRole('button', { name: /^(Hide|Show) Sidebar$/ });
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      expect((await tabTo(info => info.app === 'mail' && info.name === 'Hide Sidebar')).found).toBe(true);
+      await press('Space');
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(window.locator('[data-box="Inbox"]')).toBeHidden();
+      await expect(toggle).toBeFocused();
+      await press('Space');
+      await expect(window.locator('[data-box="Inbox"]')).toBeVisible();
+      await expect(window.getByRole('group', { name: 'Mail actions' })).toBeVisible();
+      await press('Meta+f');
+      const search = window.getByRole('textbox', { name: 'Search mail', exact: true });
+      await expect(search).toBeFocused();
+      await press('Escape');
+      const trigger = window.getByRole('button', { name: 'Search mail', exact: true });
+      await expect(trigger).toBeFocused();
+      await press('Enter');
+      await expect(search).toBeFocused();
+      const axe = await new AxeBuilder({ page }).include('.mail-header').analyze();
+      mail.keyboardControls = true;
+      mail.noViolations = axe.violations;
+      await press('Escape');
+      await session.helpers.closeAll();
+    });
+
     return {
       a11y: {
         tabPath,
@@ -1775,7 +1797,9 @@ export const a11y = {
         axe: axeResult,
         safari,
         fileOperations,
+        mail,
         activity,
+        clock,
         resources
       }
     };

@@ -358,22 +358,14 @@
             </div>
           }
           @case ('frame') {
-            <div class="sf-web">
-              <div class="sf-web-actions">
-                <span>{{ i18n.t('apps.safari.frame.notLoading') }}</span>
-                <a class="btn" [href]="page.url" rel="noopener noreferrer" tabindex="0" target="_blank">
-                  {{ i18n.t('apps.safari.frame.openInBrowser') }}
-                </a>
-              </div>
-              <iframe
-                class="sf-frame"
-                [src]="page.src"
-                [title]="hostOf(page.url)"
-                credentialless
-                referrerpolicy="no-referrer"
-                sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-              ></iframe>
-            </div>
+            <iframe
+              class="sf-frame"
+              [src]="page.src"
+              [title]="hostOf(page.url)"
+              credentialless
+              referrerpolicy="no-referrer"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+            ></iframe>
           }
           @case ('same-origin') {
             <div class="sf-blocked" data-same-origin>

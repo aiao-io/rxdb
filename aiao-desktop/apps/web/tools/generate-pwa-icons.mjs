@@ -9,10 +9,10 @@ const sharp = createRequire(import.meta.url)(join(store, sharpDirectory, 'node_m
 const icons = resolve(import.meta.dirname, '../public/icons');
 const source = readFileSync(join(icons, 'desktop.svg'));
 for (const [name, size] of [
-  ['icon-192.png', 192],
-  ['icon-512.png', 512],
-  ['icon-maskable-512.png', 512],
-  ['apple-touch-icon.png', 180]
+  ['icon-192.webp', 192],
+  ['icon-512.webp', 512],
+  ['icon-maskable-512.webp', 512]
 ]) {
-  await sharp(source).resize(size, size).png().toFile(join(icons, name));
+  await sharp(source).resize(size, size).webp({ lossless: true, effort: 6 }).toFile(join(icons, name));
 }
+await sharp(source).resize(180, 180).png().toFile(join(icons, 'apple-touch-icon.png'));

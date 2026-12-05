@@ -52,7 +52,7 @@ export const applications = {
     const calculatorItem = finder.locator('.fitem[data-name="Calculator.app"]');
     result.finderPresentation =
       (await calculatorItem.locator('.nm').textContent())?.trim() === 'Calculator' &&
-      (await showsIconAsset(calculatorItem.locator('.art svg'), 'app-calculator.png'));
+      (await showsIconAsset(calculatorItem.locator('.art svg'), 'app-calculator.webp'));
     await calculatorItem.click();
     result.finderPathHasNoBackground = await finder.locator('[data-path]').evaluate(node => {
       const transparent = 'rgba(0, 0, 0, 0)';
@@ -74,14 +74,14 @@ export const applications = {
     const columnItem = finder.locator('.ci[data-name="Calculator.app"]');
     const columnPresentation =
       (await columnItem.locator('.nm').textContent())?.trim() === 'Calculator' &&
-      (await showsIconAsset(columnItem.locator('.art svg'), 'app-calculator.png'));
+      (await showsIconAsset(columnItem.locator('.art svg'), 'app-calculator.webp'));
     await columnItem.click();
     const preview = finder.getByRole('group', { name: 'Preview of Calculator', exact: true });
     const path = finder.getByRole('navigation', { name: 'Path' });
     result.finderColumnPresentation =
       columnPresentation &&
       (await appears(preview)) &&
-      (await showsIconAsset(preview.locator('.big svg'), 'app-calculator.png')) &&
+      (await showsIconAsset(preview.locator('.big svg'), 'app-calculator.webp')) &&
       (await path.getByRole('button', { name: 'Calculator', exact: true }).isVisible());
 
     /* 路径栏放不下时（与 macOS Finder 对齐）：文字不换行、以省略号截断，按钮最小缩到只剩图标。 */

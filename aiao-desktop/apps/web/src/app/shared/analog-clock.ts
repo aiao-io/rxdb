@@ -17,24 +17,54 @@ const TICKS = Array.from({ length: 60 }, (_, i) => {
   return { ...hand(i * 6, big ? 38 : 40.5, 43.5), big };
 });
 
+const NUMERALS = Array.from({ length: 12 }, (_, index) => ({ value: index || 12, ...hand(index * 30, 0, 36) }));
+
 /** 指针表盘（时钟小组件与时钟应用共用）。 */
 @Component({
   selector: 'app-analog-clock',
   host: { style: 'display: contents' },
   template: `
-    <svg [style.height.px]="size()" [style.width.px]="size()" style="color: var(--txt)" viewBox="0 0 100 100">
-      <circle cx="50" cy="50" fill="var(--win)" r="47" stroke="var(--line)" stroke-width="1" />
-      @for (tick of ticks; track $index) {
-        <line
-          [attr.stroke-opacity]="tick.big ? 0.78 : 0.28"
-          [attr.stroke-width]="tick.big ? 2 : 1"
-          [attr.x1]="tick.x1"
-          [attr.x2]="tick.x2"
-          [attr.y1]="tick.y1"
-          [attr.y2]="tick.y2"
-          stroke="currentColor"
-          stroke-linecap="round"
-        />
+    <svg
+      [style.height.px]="size()"
+      [style.width.px]="size()"
+      style="color: var(--analog-clock-ink, var(--txt))"
+      viewBox="0 0 100 100"
+    >
+      <circle
+        cx="50"
+        cy="50"
+        fill="var(--analog-clock-face, var(--win))"
+        r="47"
+        stroke="var(--line)"
+        stroke-width="1"
+      />
+      @if (numbered()) {
+        @for (numeral of numerals; track numeral.value) {
+          <text
+            [attr.x]="numeral.x2"
+            [attr.y]="numeral.y2"
+            dominant-baseline="central"
+            fill="currentColor"
+            font-size="11"
+            font-weight="600"
+            text-anchor="middle"
+          >
+            {{ numeral.value }}
+          </text>
+        }
+      } @else {
+        @for (tick of ticks; track $index) {
+          <line
+            [attr.stroke-opacity]="tick.big ? 0.78 : 0.28"
+            [attr.stroke-width]="tick.big ? 2 : 1"
+            [attr.x1]="tick.x1"
+            [attr.x2]="tick.x2"
+            [attr.y1]="tick.y1"
+            [attr.y2]="tick.y2"
+            stroke="currentColor"
+            stroke-linecap="round"
+          />
+        }
       }
       @let h = hands();
       <line
@@ -60,12 +90,12 @@ const TICKS = Array.from({ length: 60 }, (_, i) => {
         [attr.x2]="h.second.x2"
         [attr.y1]="h.second.y1"
         [attr.y2]="h.second.y2"
-        stroke="#ff453a"
+        stroke="var(--analog-clock-second, #ff453a)"
         stroke-linecap="round"
         stroke-width="1.2"
       />
       <circle cx="50" cy="50" fill="currentColor" r="2.6" />
-      <circle cx="50" cy="50" fill="#ff453a" r="1.2" />
+      <circle cx="50" cy="50" fill="var(--analog-clock-second, #ff453a)" r="1.2" />
     </svg>
   `
 })
@@ -83,6 +113,7 @@ export class AnalogClock {
       : null;
   });
   protected readonly ticks = TICKS;
+  protected readonly numerals = NUMERALS;
   protected readonly hands = computed(() => {
     const d = this.time();
     const time = this.zonedFormatter()?.formatToParts(d);
@@ -96,4 +127,5 @@ export class AnalogClock {
   readonly time = input.required<Date>();
   readonly timeZone = input<string>();
   readonly size = input(130);
+  readonly numbered = input(false);
 }

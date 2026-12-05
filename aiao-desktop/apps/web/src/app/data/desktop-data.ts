@@ -315,7 +315,7 @@ export class DesktopData {
         const fromVersion = seedVersionOf(marker.value);
         if (!seed.migrate || fromVersion === undefined || fromVersion >= seed.version) return;
         await adapter.transaction(async executor => {
-          await seed.migrate!(executor, fromVersion);
+          await seed.migrate!(executor, fromVersion, this.rxdb);
           await executor
             .getRepository(SystemPreference)
             .update(marker, { value: { version: seed.version, seededAt: Date.now() } });

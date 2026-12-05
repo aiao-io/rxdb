@@ -670,86 +670,30 @@ svg {
 }
 .wgt-remove {
   position: absolute;
-  top: 6px;
-  left: 6px;
+  top: -7px;
+  left: -7px;
   z-index: 2;
-  width: 18px;
-  height: 18px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
   padding: 0;
-  border: none;
+  border: 1px solid var(--menu-border);
   border-radius: 50%;
-  background: rgba(80, 80, 85, 0.75);
-}
-.wgt-remove::before,
-.wgt-remove::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 8px;
-  height: 1.5px;
-  border-radius: 1px;
-  background: #fff;
-}
-.wgt-remove::before {
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-.wgt-remove::after {
-  transform: translate(-50%, -50%) rotate(-45deg);
-}
-[data-theme='dark'] .wgt-remove {
-  background: rgba(190, 190, 196, 0.85);
-}
-.wg-gallery {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(var(--dock-size) + 14px + var(--dock-bottom) + 28px);
-  z-index: 8;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px;
   background: var(--menu);
-  -webkit-backdrop-filter: blur(42px) var(--vib);
-  backdrop-filter: blur(42px) var(--vib);
-  border: 0.5px solid var(--menu-border);
-  border-radius: 12px;
-  box-shadow: var(--shadow-pop);
-  /* 不能复用 popIn：它结尾把 transform 归 none，会抹掉居中用的 translateX。 */
-  animation: wg-pop 0.13s var(--e-out) both;
-}
-@keyframes wg-pop {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.wg-gallery .wg-card {
-  width: 128px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 10px;
-  border-radius: 9px;
-}
-.wg-gallery .wg-card svg {
-  width: 44px;
-  height: 44px;
-}
-.wg-gallery .wg-name {
-  font-size: 12.5px;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 1px 4px #0003;
   color: var(--txt);
 }
-.wg-gallery .wg-add:disabled {
-  opacity: 0.55;
-  cursor: default;
+.wgt-remove::before {
+  content: '';
+  width: 9px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
 }
-.wg-gallery .wg-done {
-  margin-left: 4px;
+.wgt-remove:hover {
+  background: var(--win);
 }
 
 /* ==========================================================================
@@ -4282,28 +4226,6 @@ svg {
 }
 
 /* Live pages. Anything fetched off the network lands in one of these. */
-.sf-web {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-.sf-web-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 12px;
-  border-bottom: 0.5px solid var(--line-2);
-  background: var(--win);
-  color: var(--txt-2);
-  font-size: 12px;
-}
-.sf-web .sf-frame {
-  flex: 1;
-  min-height: 0;
-  height: auto;
-}
 .sf-frame {
   width: 100%;
   height: 100%;
@@ -7126,11 +7048,6 @@ app-mail-compose textarea:focus-visible {
   display: grid;
   place-items: center;
   box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.28);
-}
-
-/* [impl:fileops] Alias 种类图标资源 f-alias.png 缺失（资源文件不在本角色清单内），否则 Finder 会渲染破图；补资源或改映射二选一。 */
-.f-alias {
-  /* 无需 CSS：图标走 public/icons/desktop/<name>.png 资源（shared/icon.ts 的 [appIcon] 指令）。仓库目前没有 f-alias.png，需主会话补充该资源（可参照 f-txt.png 风格，建议带小箭头角标的文档样式），或把 disk-kinds.ts 里 ALIAS_KIND.icon 改成已有图标再补资源。 */
 }
 
 /* [impl:dock] 覆盖全局 DOCK 段的 #dock transition（补上 transform 供自动隐藏滑出/滑入与位置旋转动画）；必须注入在 styles.scss 的 DOCK 一节之后，否则被原规则覆盖。 */

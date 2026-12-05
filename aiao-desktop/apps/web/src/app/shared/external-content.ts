@@ -100,9 +100,33 @@ export const EXTERNAL_CONTENT: readonly ExternalContentEntry[] = [
     host: 'icons.duckduckgo.com',
     purpose: 'Website icons on Safari’s start page, sidebar, tabs and tab overview.',
     sends:
-      'The host name of each site shown, such as en.wikipedia.org: your favourites, the sites you visit often and your open tabs.',
+      'The host name of sites that use remote icons, such as en.wikipedia.org.',
     trigger: 'on-open',
-    when: 'Safari asks for the icons of its favourites when it opens, and for any new site you visit.',
+    when: 'When Safari shows a site that uses a remote icon, including in favourites, recent sites and open tabs.',
+    apps: ['Safari']
+  },
+  {
+    host: 'www.doubao.com',
+    purpose: 'Opening Doubao chat in Safari.',
+    sends: 'The page address and any information you submit to Doubao.',
+    trigger: 'on-action',
+    when: 'When you open the Doubao favourite or visit its address in Safari.',
+    apps: ['Safari']
+  },
+  {
+    host: 'www.baidu.com',
+    purpose: 'Opening Baidu Search in Safari.',
+    sends: 'The page address and any information you submit to Baidu.',
+    trigger: 'on-action',
+    when: 'When you open the Baidu favourite or visit its address in Safari.',
+    apps: ['Safari']
+  },
+  {
+    host: 'wenxin.baidu.com',
+    purpose: 'Opening Wenxin Assistant in Safari.',
+    sends: 'The page address and any information you submit to Wenxin Assistant.',
+    trigger: 'on-action',
+    when: 'When you open the Wenxin Assistant favourite or visit its address in Safari.',
     apps: ['Safari']
   },
   {
@@ -154,10 +178,10 @@ export const EXTERNAL_CONTENT: readonly ExternalContentEntry[] = [
 
 /**
  * Safari 里由用户输入决定的站点：主机不固定，没法逐个登记，单独写明。
- * 普通网址由 iframe 直接加载；用户可以用浏览器新标签页访问原站。
+ * 普通网址由 iframe 直接加载，使用独立的临时会话。
  */
 export const SAFARI_ENTERED_SITES =
-  'Safari loads websites directly in a frame, using a temporary session separate from your existing sign-in. The site receives the page address, including its path and query, and loads its own resources. If the page cannot be embedded or you need your existing sign-in, choose Open in Browser to open a new browser tab. These hosts depend on what you type, so they are not listed one by one.';
+  'Safari loads websites directly in a frame, using a temporary session separate from your existing sign-in. The site receives the page address, including its path and query, and loads its own resources. If the page cannot be embedded or you need your existing sign-in, open its address in a browser tab. Other sites depend on the address you enter in Safari.';
 
 /** 只是链接、不发请求的主机：写在文字里或点击才在新窗口打开，桌面本身从不请求它。 */
 export interface LinkOnlyHost {

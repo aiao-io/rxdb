@@ -867,7 +867,7 @@ export const githubApp = {
       (await github.locator('[data-github-empty]').textContent())?.includes('GitHub workbench') === true;
     await expect(github.locator('[data-github-system-icon]').first()).toHaveAttribute(
       'src',
-      'icons/desktop/app-github.png'
+      'icons/desktop/app-github.webp'
     );
     await expect(github.locator('.gh-app')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 

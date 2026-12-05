@@ -85,10 +85,12 @@ export const pwa = {
       async icons =>
         Promise.all(
           icons.map(async icon => {
-            const image = new Image();
-            image.src = icon.src;
-            await image.decode();
-            return `${image.naturalWidth}x${image.naturalHeight}` === icon.sizes;
+            const response = await fetch(icon.src);
+            const blob = await response.blob();
+            const image = await createImageBitmap(blob);
+            const size = `${image.width}x${image.height}`;
+            image.close();
+            return response.ok && icon.type === 'image/webp' && blob.type === icon.type && size === icon.sizes;
           })
         ),
       manifest.icons
@@ -242,7 +244,7 @@ export const pwa = {
       return image.naturalWidth === 3200;
     });
     result.offlineIcons =
-      (await showsIconAsset(page.locator('#dock [data-app="finder"] .art svg'), 'app-finder.png')) &&
+      (await showsIconAsset(page.locator('#dock [data-app="finder"] .art svg'), 'app-finder.webp')) &&
       (await showsIconAsset(page.locator('#menubar .mb-item.apple svg'), 'g-apple.svg'));
     result.offlineIsolation = await page.evaluate(() => crossOriginIsolated && typeof SharedArrayBuffer === 'function');
     await helpers.closeAll();
@@ -260,7 +262,7 @@ export const pwa = {
       .first()
       .evaluate(async image => {
         await image.decode();
-        return image.currentSrc === new URL('profile/steve-jobs.jpg', document.baseURI).href;
+        return image.currentSrc === new URL('profile/steve-jobs.webp', document.baseURI).href;
       });
     result.noWallpaperNetwork = remoteWallpapers.length === 0;
     await page.screenshot({ path: '/tmp/aiao-wallpapers-offline.png' });

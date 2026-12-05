@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FreeformStroke } from '../apps/freeform/freeform.entities';
 import { MailMessage } from '../apps/mail/mail.entities';
 import { Note } from '../apps/notes/notes.entities';
+import { SafariBookmark, SafariReadingItem } from '../apps/safari/safari.entities';
 import { WeatherCity } from '../apps/weather/weather.entities';
 import { DesktopFile } from '../disk/desktop-file.entity';
 import { CalendarEventRow, CalendarListRow } from '../services/calendar.entities';
@@ -413,6 +414,50 @@ describe('DesktopData 数据域的初始数据：首次读取才种（D-18）', 
     expect(markers(db)).toEqual([]);
     expect(adapter.transaction).not.toHaveBeenCalled();
     expect(db.table(Note).rows).toEqual([]);
+  });
+
+  it('Safari 首次打开时按顺序写入豆包、百度和文心助手的收藏', async () => {
+    const { data, db } = setup({ probe: PROBES.current });
+    await settled(data);
+    await data.ensureSeeded(SafariBookmark);
+
+    expect(db.table(SafariBookmark).rows).toEqual([
+      expect.objectContaining({ name: '豆包', url: 'https://www.doubao.com/chat/', position: 0 }),
+      expect.objectContaining({ name: '百度', url: 'https://www.baidu.com', position: 1 }),
+      expect.objectContaining({ name: '文心助手', url: 'https://wenxin.baidu.com', position: 2 })
+    ]);
+    expect(valueOf(db, seedMarkerKey('safari'))).toMatchObject({ version: 2 });
+  });
+
+  it('Safari 已有收藏升级时替换未改动的旧内置项，复用用户收藏的百度地址并保留阅读列表', async () => {
+    const { data, db, adapter } = setup({
+      probe: PROBES.current,
+      existing: [{ key: seedMarkerKey('safari'), value: { version: 1, seededAt: 1 } }]
+    });
+    const reading = { url: 'https://example.com/reading', title: '稍后阅读', position: 0 };
+    db.table(SafariReadingItem).seed([reading]);
+    const bookmarks = db.table(SafariBookmark);
+    bookmarks.seed([
+      { name: 'Apple', color: '#1d1d1f', url: 'apple.com', position: 0 },
+      { id: 'my-wiki', name: '我的维基百科', color: '#636466', url: 'en.wikipedia.org/wiki/MacOS', position: 1 },
+      { id: 'my-baidu', name: '我的百度', color: '#8e8e93', url: 'https://www.baidu.com/', position: 8 },
+      { id: 'my-site', name: '我的收藏', color: '#8e8e93', url: 'https://example.com', position: 9 }
+    ]);
+    await settled(data);
+    await data.ensureSeeded(SafariBookmark);
+    await data.ensureSeeded(SafariReadingItem);
+
+    const rows = await bookmarks.find({ orderBy: [{ field: 'position', sort: 'asc' }] });
+    expect(rows).toEqual([
+      expect.objectContaining({ name: '豆包', url: 'https://www.doubao.com/chat/', position: 0 }),
+      expect.objectContaining({ id: 'my-baidu', name: '我的百度', url: 'https://www.baidu.com/', position: 1 }),
+      expect.objectContaining({ name: '文心助手', url: 'https://wenxin.baidu.com', position: 2 }),
+      expect.objectContaining({ id: 'my-wiki', name: '我的维基百科', position: 3 }),
+      expect.objectContaining({ id: 'my-site', name: '我的收藏', position: 4 })
+    ]);
+    expect(db.table(SafariReadingItem).rows).toEqual([expect.objectContaining(reading)]);
+    expect(valueOf(db, seedMarkerKey('safari'))).toMatchObject({ version: 2 });
+    expect(adapter.transaction).toHaveBeenCalledTimes(1);
   });
 
   it('第一次 ensureSeeded(Note) 才种 notes 域：种子和标记在同一个事务里写，标记最后写，别的数据域不受影响', async () => {

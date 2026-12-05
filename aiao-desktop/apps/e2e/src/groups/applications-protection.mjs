@@ -48,12 +48,12 @@ export const applicationsProtection = {
     result.finderRefusalExplains = refusal.includes('can’t be moved to the Trash') && refusal.includes('preinstalled');
     const trash = page.locator('#dock .di[data-app="trash"]');
     const art = trash.locator('.art svg');
-    const full = await showsIconAsset(art, 'app-trash-full.png');
+    const full = await showsIconAsset(art, 'app-trash-full.webp');
     await trash.click({ button: 'right' });
     await page.locator('#layer-menu .pop .mi', { hasText: 'Empty Trash' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Empty Trash', exact: true }).click();
     await art.and(page.locator('[data-icon="app-trash"]')).waitFor({ state: 'attached' });
-    const empty = await showsIconAsset(art, 'app-trash.png');
+    const empty = await showsIconAsset(art, 'app-trash.webp');
     result.emptyTrashCannotRemovePackage = (await item.count()) === 1;
     result.trashArtworkReflectsContents = full && empty;
 

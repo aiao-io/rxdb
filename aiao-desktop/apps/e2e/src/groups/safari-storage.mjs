@@ -1,10 +1,32 @@
 import { expect } from 'playwright/test';
 import { surgery } from '../harness/database.mjs';
 
+async function verifyDefaultFavourites(safari) {
+  const favourites = safari.locator('.sf-start .sf-grid').first().locator('.sf-tile');
+  await expect(favourites).toHaveText(['豆包', '百度', '文心助手']);
+  const sites = [
+    ['https://www.doubao.com/chat/', 'doubao'],
+    ['https://www.baidu.com', 'baidu'],
+    ['https://wenxin.baidu.com', 'wenxin']
+  ];
+  for (const [position, [url, icon]] of sites.entries()) {
+    const tile = favourites.nth(position);
+    const image = tile.locator('img');
+    await expect(tile).toHaveAttribute('data-goto', url);
+    await expect(image).toHaveAttribute('src', `icons/safari/${icon}.png`);
+    await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  }
+}
+
 export const safariStorage = {
   name: 'safari-storage',
-  description: 'Safari 收藏与历史拒写后可重试，重新打开后仍各保留一条',
-  keys: ['safariStorage.historyRetry', 'safariStorage.bookmarkRetry', 'safariStorage.persisted'],
+  description: 'Safari 内置收藏显示本地图标，收藏与历史拒写后可重试并持久保存',
+  keys: [
+    'safariStorage.defaultFavourites',
+    'safariStorage.historyRetry',
+    'safariStorage.bookmarkRetry',
+    'safariStorage.persisted'
+  ],
   async run(session) {
     const { page, context, helpers } = session;
     const url = 'https://storage.example.test/article';
@@ -12,6 +34,7 @@ export const safariStorage = {
     await session.openDesktop();
     await helpers.launch('Safari');
     const safari = helpers.win('safari');
+    await verifyDefaultFavourites(safari);
     const address = safari.locator('[data-url]');
     const enter = async () => {
       await address.fill(url);
@@ -56,6 +79,6 @@ export const safariStorage = {
     await helpers.restored();
     expect(await count('safari_history_entry')).toBe(1);
     expect(await count('safari_bookmark')).toBe(1);
-    return { safariStorage: { historyRetry: true, bookmarkRetry: true, persisted: true } };
+    return { safariStorage: { defaultFavourites: true, historyRetry: true, bookmarkRetry: true, persisted: true } };
   }
 };

@@ -22,7 +22,7 @@ US-213 的阶段 A 驱动原型位于 `gateway/`，归产品根 Nx 目标验收�
 
 这些请求会让第三方看到用户的 IP；Safari 直接向目标网站请求网页，地名搜索会把搜索词发给对应的第三方。每个外网主机的用途、会发送的数据和触发方式（打开应用就请求，还是用户操作后才请求）登记在代码里的清单 [external-content.ts](../apps/web/src/app/shared/external-content.ts)，主机以它为准，这里不再另列一份。「关于本机」里的 External Content 页由它渲染，web 单测会对账源码里出现的每个外网主机，新增主机必须先登记（[ADESK-US-007](stories/platform/ADESK-US-007-external-content-disclosure.md)）。清单里还登记了集成应用 Aiao Code 的线上页面（[D-10](#d-10应用分三类登记在同一张表里)），它加载失败时由自己的窗口显示原因与重试。
 
-2026-11-16 按用户要求移除 Safari 阅读模式与 `r.jina.ai` 依赖。普通网址直接由 `credentialless iframe` 加载，使用独立临时会话；桌面保留 COOP/COEP。窗口里持续提供“Open in Browser”链接，用户可访问原站或使用已有登录状态。站点自己的 X-Frame-Options / CSP 限制仍然有效，不从白名单或 iframe 的 load 事件推断是否加载成功。
+2026-11-16 按用户要求移除 Safari 阅读模式与 `r.jina.ai` 依赖。普通网址直接由 `credentialless iframe` 加载，使用独立临时会话。网页占满 Safari 内容区。桌面保留 COOP/COEP。站点自己的 X-Frame-Options / CSP 限制仍然有效，不从白名单或 iframe 的 load 事件推断是否加载成功。
 
 2026-12-01 拍板移除 Google Fonts（首屏优化 P1-2 选项 A）：index.html 不再加载 fonts.googleapis.com / fonts.gstatic.com 的 preconnect 与样式表，字体栈落到系统字体；网页字体不再属于外网内容，[external-content.ts](../apps/web/src/app/shared/external-content.ts) 清单同步删去两条字体主机。
 

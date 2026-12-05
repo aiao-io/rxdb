@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADESK-EPIC-002
 created: 2026-11-12
-updated: 2026-11-23
+updated: 2026-12-05
 tags: [desktop, rxdb, sqlite, opfs, terminal, e2e]
 dependsOn: [ADESK-US-101]
 capabilities: []
@@ -79,6 +79,8 @@ Git 验收对应 `disk-terminal` 组的 `diskState.gitCommandsWork`、`diskState
 运行时补验：#17～#22 对应 `terminal-runtimes` 检查组。Python REPL 在同一项目目录恢复 pip 包、按需加载 NumPy，并在退出后回写文件；`pythonInput` 检查终端逐键输入能被 `input()` 完整读取。Bun 另覆盖 TS 文件与参数、`Bun.file` / `Bun.write` 共享桌面文件、package.json 的 pre / post 脚本、退出码和 REPL；`terminal-packages` 的 `bunx`、`bunInstallsDependency` 与 `bunRunsDependency` 覆盖包执行入口及固定 registry 的真实安装与执行。完整资源清单与兼容边界见[终端资源说明](../../../scripts/vivari/README.md)。首次资源接入的浏览器报告与脚本门禁结果登记在[2026-11-15 证据](../../evidence/2026-11-15/README.md)，Bun 与 Python 的终端交互补验见[2026-11-16 证据](../../evidence/2026-11-16/README.md)。
 
 #24 由 `disk-terminal` 组的 `diskState.finderHiddenGitDirectory`、`diskState.finderHiddenFilesDefaults` 和 `a11y` 组的 `a11y.finder.hiddenFilesMenu` 验收。`⌘⇧.` 在按键能传到页面时仍可用，菜单提示 `⌃⇧.`。内置终端执行 `defaults write com.apple.finder AppleShowAllFiles -bool true` 开启，执行同一命令并传入 `false` 关闭。三个入口共用本地库中的偏好，写入后立即更新 Finder。
+
+`worldClock.cityRetry` 覆盖城市写入及删除重试，`clockAlarms.retry`、`clockAlarms.reload` 与 `clockAlarms.failedToggle` 覆盖闹钟写入重试、编辑后重载及开关写入失败。
 
 ## 技术笔记
 

@@ -6,7 +6,7 @@ const hasAccountAvatar = locator =>
     .evaluate(async image => {
       if (!(image instanceof HTMLImageElement)) return false;
       await image.decode();
-      return image.currentSrc === new URL('profile/steve-jobs.jpg', document.baseURI).href;
+      return image.currentSrc === new URL('profile/steve-jobs.webp', document.baseURI).href;
     })
     .catch(() => false);
 

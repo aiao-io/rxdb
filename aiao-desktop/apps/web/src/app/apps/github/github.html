@@ -162,7 +162,7 @@
                     role="menuitem"
                     type="button"
                   >
-                    <img alt="" data-github-system-icon src="icons/desktop/app-github.png" />
+                    <img alt="" data-github-system-icon src="icons/desktop/app-github.webp" />
                     <span class="min-w-0 flex-1 truncate text-left">
                       <strong>{{ result.fullName }}</strong>
                       <small>
@@ -715,7 +715,7 @@
           <section class="gd-commit-header gh-commit-box" [attr.aria-label]="i18n.t('apps.github.commitChanges')">
             <div class="gh-commit-fields">
               <div class="gh-commit-summary">
-                <img class="gh-commit-avatar" [src]="session()?.avatarUrl ?? 'profile/steve-jobs.jpg'" alt="" />
+                <img class="gh-commit-avatar" [src]="session()?.avatarUrl ?? 'profile/steve-jobs.webp'" alt="" />
                 <input
                   #commitMessageInput
                   [attr.aria-label]="i18n.t('apps.github.commitSummary')"
@@ -1370,7 +1370,7 @@
     </div>
   } @else {
     <div class="gh-empty" [inert]="repositoryModalOpen()" data-github-empty>
-      <div class="gh-mark"><img alt="" data-github-system-icon src="icons/desktop/app-github.png" /></div>
+      <div class="gh-mark"><img alt="" data-github-system-icon src="icons/desktop/app-github.webp" /></div>
       <h2>{{ i18n.t('apps.github.githubWorkbench') }}</h2>
       <p>{{ i18n.t('apps.github.emptyWorkbenchMessage') }}</p>
       <button class="gd-btn-primary" (click)="toggleRepositoryMenu()" type="button">

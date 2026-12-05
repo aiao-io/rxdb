@@ -1,0 +1,70 @@
+<section class="wg-gallery" [attr.aria-label]="i18n.t('shell.desktop.editWidgets')">
+  <div class="wg-sidebar">
+    <div class="wg-search">
+      <svg aria-hidden="true" data-icon="g-search" [style.--desktop-icon-image]="imageOf('g-search')"></svg>
+      <input
+        #search
+        type="search"
+        [attr.aria-label]="i18n.t('shell.widgets.search')"
+        [placeholder]="i18n.t('shell.widgets.search')"
+        [value]="query()"
+        (input)="filter(search.value)"
+      />
+      @if (query()) {
+        <button
+          class="wg-clear"
+          type="button"
+          tabindex="0"
+          [attr.aria-label]="i18n.t('shell.widgets.clearSearch')"
+          (click)="clear()"
+        >
+          <svg aria-hidden="true" data-icon="g-x" [style.--desktop-icon-image]="imageOf('g-x')"></svg>
+        </button>
+      }
+    </div>
+    <div class="wg-categories" role="group" [attr.aria-label]="i18n.t('shell.widgets.categories')">
+      <button class="wg-category" type="button" tabindex="0" [attr.aria-pressed]="category() === null" (click)="select(null)">
+        <span class="wg-all-icon" aria-hidden="true"></span>
+        <span>{{ i18n.t('shell.widgets.all') }}</span>
+      </button>
+      @for (def of matching(); track def.id) {
+        <button class="wg-category" type="button" tabindex="0" [attr.aria-pressed]="category() === def.id" (click)="select(def.id)">
+          <svg aria-hidden="true" [attr.data-icon]="def.icon" [style.--desktop-icon-image]="imageOf(def.icon)"></svg>
+          <span>{{ def.name }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="wg-results" #results>
+    @if (showSuggestions()) {
+      <section class="wg-section wg-suggestions">
+        <h2>{{ i18n.t('shell.widgets.suggestions') }}</h2>
+        <div class="wg-preview-row">
+          @for (def of defs; track def.id) {
+            <app-widget-preview [def]="def" />
+          }
+        </div>
+      </section>
+    }
+    @for (def of visible(); track def.id) {
+      <section class="wg-section">
+        @if (category() === null) {
+          <h2>{{ def.name }}</h2>
+        }
+        <div class="wg-preview-row" [class.wg-selected-app]="category() !== null">
+          <app-widget-preview [def]="def" [caption]="true" />
+        </div>
+      </section>
+    } @empty {
+      <p class="wg-empty" role="status">{{ i18n.t('shell.widgets.empty') }}</p>
+    }
+  </div>
+
+  <footer class="wg-footer">
+    <span>{{ i18n.t('shell.widgets.dragHint') }}</span>
+    <button class="wg-done" type="button" tabindex="0" (click)="widgets.stopEditing()">
+      {{ i18n.t('apps.about.done') }}
+    </button>
+  </footer>
+</section>

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   Alarm,
   WORLD_CLOCK_DIRECTORY,
-  alarmLabel,
+  formatClockOffset,
   formatDuration,
   formatElapsed,
   isAlarmList,
@@ -14,8 +14,10 @@ import {
   removeAlarm,
   shouldRing,
   stopwatchElapsed,
+  stopwatchLap,
   timerRemaining,
-  upsertAlarm
+  upsertAlarm,
+  worldClockDetails
 } from './clock-model';
 
 describe('WORLD_CLOCK_DIRECTORY / nextWorldClockPosition', () => {
@@ -25,13 +27,36 @@ describe('WORLD_CLOCK_DIRECTORY / nextWorldClockPosition', () => {
     for (const entry of WORLD_CLOCK_DIRECTORY) expect(Number.isFinite(entry.offsetHours)).toBe(true);
   });
 
+  it('以日期和当地夏令时计算相对设备的时差', () => {
+    const winter = new Date('2026-01-15T23:30:00Z');
+    const summer = new Date('2026-07-15T23:30:00Z');
+    const utc = worldClockDetails(winter, 'Etc/UTC', 0);
+    const london = worldClockDetails(summer, 'Europe/London', 0);
+    expect(worldClockDetails(winter, 'Europe/London', -4.5)).toEqual(utc);
+    expect(london.dayNumber).toBe(utc.dayNumber + 182);
+    expect(london.hour).toBe(0);
+    expect(london.minute).toBe(30);
+    expect(london.offsetMinutes).toBe(60 + summer.getTimezoneOffset());
+    expect(worldClockDetails(winter, 'Asia/Kolkata', 0).offsetMinutes).toBe(330 + winter.getTimezoneOffset());
+    expect(formatClockOffset(-210)).toBe('−3:30');
+    expect(formatClockOffset(345)).toBe('+5:45');
+    expect(formatClockOffset(0)).toBe('+0:00');
+  });
+
+  it('保留旧数据中未登记城市的相对时差', () => {
+    const time = new Date(2026, 0, 15, 23, 15);
+    const city = worldClockDetails(time, undefined, 2.5);
+    expect(city).toMatchObject({ hour: 1, minute: 45, offsetMinutes: 150 });
+    expect(city.dayNumber).toBe(worldClockDetails(time, undefined, 0).dayNumber + 1);
+  });
+
   it('新城市排到末尾，空列表从 0 开始', () => {
     expect(nextWorldClockPosition([0, 1, 2])).toBe(3);
     expect(nextWorldClockPosition([])).toBe(0);
   });
 });
 
-describe('parseAlarmTime / alarmLabel', () => {
+describe('parseAlarmTime', () => {
   it('HH:MM 与 H:MM 都解析', () => {
     expect(parseAlarmTime('7:05')).toEqual({ hour: 7, minute: 5 });
     expect(parseAlarmTime('23:59')).toEqual({ hour: 23, minute: 59 });
@@ -42,12 +67,6 @@ describe('parseAlarmTime / alarmLabel', () => {
     expect(parseAlarmTime('12:60')).toBeNull();
     expect(parseAlarmTime('7')).toBeNull();
     expect(parseAlarmTime('7:05 PM')).toBeNull();
-  });
-
-  it('显示成 12 小时写法', () => {
-    expect(alarmLabel({ hour: 7, minute: 5 })).toBe('7:05 AM');
-    expect(alarmLabel({ hour: 0, minute: 30 })).toBe('12:30 AM');
-    expect(alarmLabel({ hour: 23, minute: 5 })).toBe('11:05 PM');
   });
 });
 
@@ -89,6 +108,8 @@ describe('upsertAlarm / removeAlarm / isAlarmList', () => {
   it('移除一座闹钟，偏好校验逐项通过', () => {
     expect(removeAlarm(alarms, 'a').map(alarm => alarm.id)).toEqual(['b']);
     expect(isAlarmList(alarms)).toBe(true);
+    expect(isAlarmList([{ ...alarms[0], label: 'Morning' }])).toBe(true);
+    expect(isAlarmList([{ ...alarms[0], label: 12 }])).toBe(false);
     expect(isAlarmList([{ id: 'x', hour: 99, minute: 0, enabled: true }])).toBe(false);
     expect(isAlarmList('no')).toBe(false);
   });
@@ -100,9 +121,16 @@ describe('stopwatchElapsed / formatElapsed', () => {
     expect(stopwatchElapsed(null, 500, 4000)).toBe(500);
   });
 
-  it('显示成 MM:SS.t', () => {
-    expect(formatElapsed(65_400)).toBe('01:05.4');
-    expect(formatElapsed(0)).toBe('00:00.0');
+  it('显示到百分之一秒', () => {
+    expect(formatElapsed(65_419)).toBe('01:05.41');
+    expect(formatElapsed(0)).toBe('00:00.00');
+  });
+
+  it('第一圈从零算起，后续圈从上一圈的总耗时算起', () => {
+    const first = stopwatchLap([], 1230);
+    const second = stopwatchLap([first], 3140);
+    expect(first).toEqual({ number: 1, split: 1230, total: 1230 });
+    expect(second).toEqual({ number: 2, split: 1910, total: 3140 });
   });
 });
 
@@ -117,6 +145,9 @@ describe('timerRemaining / parseDurationSeconds / formatDuration', () => {
     expect(parseDurationSeconds('5')).toBe(300);
     expect(parseDurationSeconds('1:30')).toBe(90);
     expect(parseDurationSeconds('0:45')).toBe(45);
+    expect(parseDurationSeconds('2:03:04')).toBe(7384);
+    expect(parseDurationSeconds('1:60:00')).toBeNull();
+    expect(parseDurationSeconds('1:00:60')).toBeNull();
     expect(parseDurationSeconds('0')).toBeNull();
     expect(parseDurationSeconds('1:60')).toBeNull();
     expect(parseDurationSeconds('abc')).toBeNull();
@@ -124,6 +155,7 @@ describe('timerRemaining / parseDurationSeconds / formatDuration', () => {
 
   it('显示成 M:SS，最后一秒取整向上', () => {
     expect(formatDuration(90_000)).toBe('1:30');
+    expect(formatDuration(3_661_000)).toBe('1:01:01');
     expect(formatDuration(100)).toBe('0:01');
     expect(formatDuration(0)).toBe('0:00');
   });
