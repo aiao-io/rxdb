@@ -2,15 +2,19 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
 import {
   accountContext,
+  actionIcon,
   bilingual,
   createRecord,
   editor,
   enterWorkbench,
   entityTab,
   expectList,
+  field,
   insertCategory,
+  listRecords,
   login,
   mergedElsewhere,
+  rowOf,
   syncGroup,
   t
 } from '../support/index.js';
@@ -93,6 +97,62 @@ test(
     await expect(syncGroup(offline).getByTestId('sync-pushable-count')).toContainText('1', { timeout: 20_000 });
     await offline.waitForTimeout(2000);
     expect(commands).toEqual([]);
+  }
+);
+
+test(
+  '离线浏览的实体页（AC#4）：断网关掉全部标签页后重开，逐一打开每个实体页，在分类页筛选、排序并以查看方式打开已有记录的详情，全程没有发往云端的请求',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    const fixture = await mainWithCategory(page, browser, baseURL);
+    await readyOnMyChanges(page, fixture.accounts.editor);
+    const { page: offline, cloud } = await reopenOffline(page.context(), '/entities/assets/AssetCategory');
+    await expect(editor(offline).locator('canvas').first()).toBeVisible({ timeout: 20_000 });
+    // 联网时一个实体页都没打开过：五个实体页逐一打开，都能显示列表
+    for (const entity of ['资产', '维护记录', '里程碑', '项目', '资产分类']) {
+      await entityTab(offline, entity);
+      await expect(editor(offline).locator('canvas').first()).toBeVisible({ timeout: 20_000 });
+    }
+    // 再存一条分类，列表有两行，排序与筛选才看得出效果
+    await createRecord(offline, '资产分类', { 分类名: '备用' });
+    await expectList(offline, '资产分类', 'name', ['办公', '备用']);
+    // 排序：按分类名升序。默认是 id 降序（新存的「备用」在前），升序按码点比较、「办公」在前，两种顺序不同，才证明排序生效
+    const names = async () => ((await listRecords(offline, ['name'])) ?? []).map(record => record['name']);
+    const before = await names();
+    await editor(offline).getByText(t('排序'), { exact: true }).click();
+    for (const [label, option] of [
+      [t('添加排序字段'), t('分类名')],
+      [t('{p0}排序方向').replace('{p0}', t('分类名')), t('升序')]
+    ] as const) {
+      await offline.getByRole('combobox', { name: label, exact: true }).click();
+      await offline.getByRole('option', { name: option, exact: true }).click();
+    }
+    await expect.poll(names).toEqual([...before].sort());
+    await offline.keyboard.press('Escape');
+    // 筛选：分类名包含「备」，只剩一行
+    await offline.getByRole('button', { name: t('筛选'), exact: true }).click();
+    await offline.getByRole('button', { name: t('添加第一个条件'), exact: true }).click();
+    const rule = offline.locator('.rxdb-query-rule').first();
+    await rule.locator('button[data-rxdb-query-picker]').first().click();
+    await offline.locator('[role="treeitem"][data-rxdb-field="name"]').click();
+    await rule.locator('button[data-rxdb-query-picker]').nth(1).click();
+    await offline.locator('[role="option"][data-rxdb-option="contains"]').click();
+    await rule.locator(`input[placeholder="${t('输入值')}"]`).fill('备');
+    await offline.getByRole('button', { name: t('确定'), exact: true }).click();
+    await expect.poll(names).toEqual(['备用']);
+    // 以查看方式打开联网时合并进主干的那条记录前先去掉筛选：重新选页签清掉地址里的筛选
+    await offline.goto('/entities/assets/AssetCategory');
+    await expectList(offline, '资产分类', 'name', ['办公', '备用']);
+    const view = await actionIcon(offline, 'view-action', await rowOf(offline, '资产分类', 'name', '办公'));
+    await offline.mouse.click(view.x, view.y);
+    const name = field(offline, '分类名');
+    await expect(async () => {
+      const input = name.locator('input');
+      expect((await input.count()) ? await input.inputValue() : await name.innerText()).toContain('办公');
+    }).toPass();
+    await offline.keyboard.press('Escape');
+    expect(cloud).toEqual([]);
+    await offline.context().setOffline(false);
   }
 );
 

@@ -5,7 +5,7 @@ status: In Review
 priority: Medium
 epic: ADMIN-EPIC-007
 created: 2026-11-29
-updated: 2026-12-04
+updated: 2026-12-05
 tags: [admin, workbench, offline, import, collaboration]
 dependsOn:
   [ADMIN-US-204, ADMIN-US-229, ADMIN-US-230, ADMIN-US-238, ADMIN-US-249, ADMIN-US-250, ADMIN-US-225, ADMIN-US-237]
@@ -88,7 +88,7 @@ capabilities: [rxdb:US-319, rxdb:US-306]
 - AC#1 ✅：`e2e/shell/first-load.spec.ts`「首次载入的进度（AC#1、AC#3）」逐页断言 `space-loading` 的 `data-loaded`、`data-total` 与「已载入 n / 共 m 个版本」，完成之前没有实体页、同步组与分支芯片。剩余版本数的口径（含旧合并带进来的侧枝，与之后各页实际下发之和一致）由 `src/server/read-projections.integration.spec.ts`「pages exchange records by whole merge groups on a chain mixing upgrade-era merges and squash merges」逐个页大小核对；进度换算与落盘 `src/client/team-tasks.spec.ts`「逐页报告已载入与总数」、`src/client/task-ledger.spec.ts`「首次载入的进度」；进度页 `src/client/space-loading.spec.ts`。
 - AC#2 ✅：同文件「载入中断（AC#2）」；续传不重复下载由 `team-tasks.spec.ts`「中途失败之后重新进入（关闭页面再打开）」在持久化的 PGlite 上验证（同一个库重开，已载入的版本不再下载）；暂停、恢复联网不续传、重试才续传 `src/client/controller.spec.ts`「断网：已暂停并写明原因……」。
 - AC#3 ✅：同文件「首次载入的进度（AC#1、AC#3）」（主干在载入途中前进、第二个标签页同一进度且不发下发请求）；排队与不自己续传 `team-tasks.spec.ts`「另一个标签页正在载入时排队、不另起下载……」。
-- AC#4 ✅：`e2e/shell/offline-browse.spec.ts` 编辑者与只读成员两条；「需要联网」说明 `src/client/mount.spec.ts`「离线冷启动打开依赖云端的页面（%s）」；预取与就绪标记 `mount.spec.ts`「工作台库打开之后先预取懒加载路由再交给离线外壳缓存……」；清单落盘 `controller.spec.ts`「读过的数据模式清单随本机副本落盘……」、`task-ledger.spec.ts`「数据模式清单随本机副本落盘」。
+- AC#4 ✅：`e2e/shell/offline-browse.spec.ts` 编辑者与只读成员两条，另有「离线浏览的实体页」一条（离线冷启动后逐一打开五个实体页，在分类页新增、排序、筛选并以查看方式打开已有记录的详情，全程没有发往云端的请求），三端中英文都通过；「需要联网」说明 `src/client/mount.spec.ts`「离线冷启动打开依赖云端的页面（%s）」；预取与就绪标记 `mount.spec.ts`「工作台库打开之后先预取懒加载路由再交给离线外壳缓存……」；清单落盘 `controller.spec.ts`「读过的数据模式清单随本机副本落盘……」、`task-ledger.spec.ts`「数据模式清单随本机副本落盘」。
 - AC#5、AC#7、AC#8 ✅（D-28 移除回归）：`e2e/shell/local-import-removed.spec.ts`「「从本机数据导入」已移除（D-28）……（ADMIN-US-239 AC#5、AC#7、AC#8）」（本机数据里有记录的设备，编辑者与只读成员各一遍；断网再恢复联网，命令入口没有收到带本机数据的请求）；空态没有导入按钮 `src/client/space-empty-state.spec.ts` 与三端 `apps/<react|angular|vue>/src/app/pages/entity-list-page.spec.*`「编辑者：一条记录都没有时……没有「从本机数据导入…」（D-28 已移除）」；`e2e/shell/first-use.spec.ts`「工作台实体页的空态（AC#2）」同批改为断言没有导入入口。
 - AC#6 ✅（D-28 移除回归）：`src/space-features.spec.ts`「D-28：「从本机数据导入」随实体页改版移除……」；会话锁只剩拉取、切换与进入 `src/client/space-lock.ts` 的 `SpaceOperation`；三端 `apps/<react|angular|vue>/src/app/pages/space-page.spec.*`「D-28：不再把本机数据的读取交给协作界面」。`import-anonymous.ts`、`import-plan.ts`、`local-import-entry.ts` 及其单测已删除，排序 `importOrder` 移到 `src/client/write-order.ts`（单测 `write-order.spec.ts`），校验用例读本机库的助手移到 `src/client/local-records.testing.ts`。
 - AC#9 ✅：`src/client/team-database.spec.ts`（真实 RxDB）没有编辑权的授权快照下 `writeChanges()` 以 `PermissionDeniedError` 拒绝，分支上没有新增修改。
