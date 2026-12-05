@@ -619,3 +619,64 @@ test(
       await expect(diffRecord(page, pc).locator(`[data-testid="diff-field"][data-field="${field}"]`)).toHaveCount(0);
   }
 );
+
+test(
+  '检查落在冲突选择上（AC#7）：手动填写的名称与另一条分类重名，确认后检查不通过，检查项写明出路并有「重新处理这处冲突」；点它重新打开冲突处理、定位到那一处，改成不重名后重新确认，检查全部通过',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    const fixture = await roleFixture(page.request, 0, 'none');
+    const admin = await adminSide(browser, baseURL, fixture);
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    // 同名的记录里按标识排在第一的不报唯一：kept 排在 renamed 之前，重名检查才落在被改名的那条上
+    const [kept, renamed] = [ids(), ids()].sort();
+    const withName = (name: string): Records => ({
+      [kept]: category('重名类'),
+      [renamed]: category(name)
+    });
+    const [request] = await conflicted(
+      admin.side,
+      { page, id: fixture.accounts.editor.id },
+      fixture,
+      withName('原名'),
+      withName('主干改名'),
+      [{ title: '检查落在冲突选择上', records: withName('我改名') }]
+    );
+    await admin.context.close();
+    await openChanges(page, request.title);
+
+    // 手动填写成与另一条分类重名的名称，确认
+    const dialog = await openConflicts(page);
+    const at = item(dialog, `${renamed}/name`);
+    await at.getByTestId('conflict-custom').check();
+    await at.getByTestId('conflict-custom-input').fill('重名类');
+    await dialog.getByTestId('conflict-confirm').click();
+    await expect(dialog).toHaveCount(0);
+    await expect(confirmIssues(page, 0, 1)).toBeVisible({ timeout: 20_000 });
+
+    // 检查项落在这处冲突选择上：写明重名、出路是重新处理这处冲突，并有定位与重新处理两个动作
+    const check = page
+      .locator('[data-testid="preview-issue"][data-issue="check"]')
+      .filter({ hasText: t('名称必须唯一') });
+    await expect(check).toHaveCount(1);
+    await expect(check).toContainText(
+      t('出路：{v0}', { v0: t('分支所有者或有合并权的成员重新处理这处冲突，按所选重新生成合并预览') })
+    );
+    await expect(check).not.toContainText(renamed);
+    await expect(check.getByTestId('diff-check')).toBeVisible();
+    const reopen = check.getByTestId('diff-check-conflict');
+    await expect(reopen).toHaveAttribute('data-conflict-key', `${renamed}/name`);
+
+    // 重新处理：打开冲突处理，定位到那一处，上次的手填值还在
+    await reopen.click();
+    await expect(dialog).toBeVisible();
+    await expect(at.getByTestId('conflict-custom')).toBeChecked();
+    await expect(at.getByTestId('conflict-custom-input')).toHaveValue('重名类');
+    await expect(at.getByTestId('conflict-custom')).toBeFocused();
+    await at.getByTestId('conflict-custom-input').fill('不重名的新名称');
+    await dialog.getByTestId('conflict-confirm').click();
+    await expect(dialog).toHaveCount(0);
+    await expect(confirmIssues(page, 0, 0)).toBeVisible({ timeout: 20_000 });
+    expect(await values(page, renamed, 'name')).toEqual(['主干改名', '不重名的新名称']);
+  }
+);

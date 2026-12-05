@@ -6,14 +6,14 @@
 
 | 状态           | 数量 |
 | -------------- | ---: |
-| ✅ Done        |   32 |
-| 🚧 In Progress |   28 |
+| ✅ Done        |   33 |
+| 🚧 In Progress |   27 |
 | 👀 In Review   |    4 |
 | 📝 Backlog     |   12 |
 | 🚫 Blocked     |    5 |
 | **合计**       |   81 |
 
-## 进行中（28 条）
+## 进行中（27 条）
 
 - [ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)：内核、三端绑定、停用原因表与替换示例已有实现；D-26 改写（2026-12-01）后顶栏只留全局入口、同步组改为单个同步按钮（先拉取后推送），单按钮、收起六个平台部件、账号只显示头像与对应的浏览器用例未做
 - [ADMIN-US-228 术语一次切换与协作用例迁移](stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)：步骤一已合入（术语表、停用词门禁、留存文案、种子与文档）；步骤二豁免清单已清空，历史分区接上主干版本格式化函数，用例与 testid 迁移清单及其校验已合入；停用词走查与英文一遍未做
@@ -29,7 +29,6 @@
 - [ADMIN-US-252 离线开工](stories/collaboration/ADMIN-US-252-offline-start.md)：离线保存即有分支、离线新建与切换分支（含下拉写明离线、没取回的分支停用）、以云端确认为准的恢复联网与重试、联网提示 `sync-reconnect`（拉取在推送之前、关闭按工作台记下、跨标签页收起）已实现并有单测；三端浏览器用例 `e2e/shell/offline-start.spec.ts` 已运行通过（react/angular/vue，中文与英文各一遍，2026-12-04），AC#1～AC#3、AC#5～AC#10 通过；AC#4 推送后芯片上的落后数要等已登记分支的落后读取（ADMIN-US-230），保持 ⚠️
 - [ADMIN-US-262 一步送审与请求合并](stories/collaboration/ADMIN-US-262-one-step-submit-request-merge.md)：步骤一至三已有实现：送审命令与同一事务重算（服务端合一）；「我的修改」页与分支菜单的主动作、送审对话框、撤回与重新打开（主动作与对话框）；列表与页面的预览待刷新、打开即重算、被请求审核、被请求合并与有新版本三类通知（预览待刷新与通知）。一键合并到主干（步骤四）与退回修改、必须处理的讨论按分支延续（步骤五，AC#13）也已实现；Edge 三档实测在门槛内；独立安全评审三轮共五条发现均已修复并复核为 Resolved（另存为新分支继承拦截项即 AC#14，来源链封顶 100 层）；三端与中英文一遍只差「两个标签页同时送审」一条（本机库跨标签页撞锁，随 ADMIN-US-250）；本机落地随 ADMIN-US-235、分支归档随 ADMIN-US-253
 - [ADMIN-US-235 合并之后的本机落地](stories/collaboration/ADMIN-US-235-after-merge-local-landing.md)：步骤一（合并人一侧：限定到这次合并的本机快进、结果提示、跨标签页只落地一次、快进被打断与结果不确定时退回 ↓N、来源分支是当前分支时回到主干）已实现，浏览器用例 `e2e/shell/merge-landing.spec.ts` 在真栈上三端运行通过（react/angular/vue 各 30 用例，界面语言中文与英文各一遍，2026-12-04）；AC#1、AC#6、AC#10 通过；步骤二（作者一侧的检测与回到主干）与步骤三（搬迁）进行中
-- [ADMIN-US-255 看得懂的差异与冲突处理](stories/collaboration/ADMIN-US-255-readable-diff-conflict-resolution.md)：步骤一（差异表与取值显示）已实现：按实体分组与条数、系统字段不算修改、500 条分页、取值写法复用平台 `formatEntityFieldValue()`、检查定位；步骤二（冲突处理面板）已实现；三端用例 `e2e/shell/diff-table.spec.ts`、`e2e/shell/conflict-resolution.spec.ts` 在真栈三端运行通过（react/angular/vue，中文与英文各一遍，2026-12-04），AC#1～AC#9 通过
 - [ADMIN-US-256 更新分支：把主干新版本并进仅在此设备或未送审的分支](stories/collaboration/ADMIN-US-256-update-branch-local-or-unreviewed.md)：步骤一（服务端）已合入：接替登记命令 `succeed`、迁移与投影、对已被接替分支的拒绝、首次登记声明原起点，退回修改沿接替关系延续与来源链上限对更新同样生效（默认做法，待产品确认）；客户端更新（步骤二至四）已实现，三端浏览器用例在真栈上运行通过（react/angular/vue 各 30 用例，界面语言中文与英文各一遍，2026-12-04）；AC#1 至 AC#8 通过，AC#9（只用键盘走完）与步骤三的超限分批未开始
 - [ADMIN-US-258 版本历史、对比与恢复](stories/collaboration/ADMIN-US-258-version-history-compare-restore.md)：三步都已实现：历史页每行的合并人、来源分支与记录数（新读取函数 `admin_commit_change_counts`，一份迁移）、尚未拉取标记、位置选择器与分支的版本；两个版本的净差异对比；纯本机恢复（确认框、仅在此设备的新分支、失败回退与中途被打断的清理）；「我的修改」页的历史页签。单测与真库集成测试通过，三端用例 `e2e/shell/version-history.spec.ts` 在真栈三端运行通过（react/angular/vue，中文与英文各一遍，2026-12-04），AC#1～AC#11 通过，AC#12 有已拍板的偏差（保持现状，见故事证据：分叉时分支版本留在待拉取、进「需要处理」）；旧用例 `collaboration.spec.ts` 的两条恢复用例待改到新入口
 - [ADMIN-US-263 审核一屏完成：合并条件清单、批准并合并与自动合并](stories/collaboration/ADMIN-US-263-single-screen-review-merge-checklist.md)：步骤一与步骤二已实现：服务端与客户端共用一份合并条件规则（不改行为），契约测试逐状态比对清单的第一项未满足条件与服务端拒绝码、钉住核对顺序；批准由服务端归入阶段、批准的门、「后续阶段可以审核了」通知与撤销阻塞意见的回避；一屏布局、合并条件清单与结论动作、改动上评论与被提及、被退回修改、已合并三类通知。真栈三端用例与 PostgreSQL 集成层、边缘函数包复跑通过（react/angular/vue 各 30 用例，界面语言中文与英文各一遍，2026-12-04）；AC#1、AC#2、AC#4、AC#8 通过，AC#3 场景一等 ADMIN-US-254，第 3 步（批准并合并与自动合并，AC#5、AC#6）未开始，AC#9（只用键盘与读屏）待补浏览器用例
@@ -141,7 +140,7 @@
 - 🚧 [ADMIN-US-252 离线开工](stories/collaboration/ADMIN-US-252-offline-start.md)
 - 🚧 [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)
 - ⬜ [ADMIN-US-254 团队分支：看见同事在改什么，并能移交](stories/collaboration/ADMIN-US-254-team-branches-transfer.md)
-- 🚧 [ADMIN-US-255 看得懂的差异与冲突处理](stories/collaboration/ADMIN-US-255-readable-diff-conflict-resolution.md)
+- ✅ [ADMIN-US-255 看得懂的差异与冲突处理](stories/collaboration/ADMIN-US-255-readable-diff-conflict-resolution.md)
 - 🚧 [ADMIN-US-256 更新分支：把主干新版本并进仅在此设备或未送审的分支](stories/collaboration/ADMIN-US-256-update-branch-local-or-unreviewed.md)
 - ⬜ [ADMIN-US-257 接替已送审的分支并留痕](stories/collaboration/ADMIN-US-257-succeed-reviewed-branch-with-trace.md)
 - 🚧 [ADMIN-US-258 版本历史、对比与恢复](stories/collaboration/ADMIN-US-258-version-history-compare-restore.md)

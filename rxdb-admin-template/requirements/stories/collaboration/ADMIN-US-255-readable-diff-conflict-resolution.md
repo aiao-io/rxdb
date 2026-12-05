@@ -1,11 +1,11 @@
 ---
 id: ADMIN-US-255
 title: 看得懂的差异与冲突处理
-status: In Progress
+status: Done
 priority: High
 epic: ADMIN-EPIC-008
 created: 2026-11-29
-updated: 2026-12-04
+updated: 2026-12-05
 tags: [admin, diff, conflict, collaboration]
 dependsOn: [ADMIN-US-210, ADMIN-US-211, ADMIN-US-225, ADMIN-US-226]
 capabilities: []
@@ -74,17 +74,17 @@ capabilities: []
 
 验收证据（步骤一、步骤二都已实现，三端用例已在全栈入口三端运行通过（react/angular/vue，中文与英文各一遍））：交付时按 AC 编号补测试文件与复验命令，三端各有同层证据。AC#8 里两次绕过界面的直接调用在真栈（Supabase 加命令入口）上断言，组件层或单测通过不算。
 
-- AC#1 ⚠️：`packages/collaboration/src/client/diff-table.spec.ts`「差异表（ADMIN-US-255 AC#1）」（按实体分组与条数、系统字段不算修改、顶部条数、表内无标识与内部名、技术详情展开才写标识、同名加序号、500 条分页与同键停页）与「提交变更表」；浏览器用例 `e2e/shell/diff-table.spec.ts` 的「差异表（AC#1、AC#2）」「超过 500 条记录时分页（AC#1）」，已三端运行通过（react/angular/vue，中文与英文各一遍）。
-- AC#2 ⚠️：组件层 `src/client/records-view.spec.ts`「取值的显示规则（ADMIN-US-255 AC#2）」：空值、0/1 布尔、只记日期、日期时间与货币、百分比、评分、时长按 `@aiao/rxdb-model` 的 `formatEntityFieldValue()`（协作包加为依赖，V5 观测能加载）、枚举选项文字与枚举值、关联标题与「（已删除的记录）」；浏览器部分同上「差异表（AC#1、AC#2）」（文本、数字、日期、关联、清空、删除）。同一套写法供冲突面板复用（步骤二）。
-- AC#7 ⚠️：`src/client/pr-view.spec.ts`「检查不通过的定位（ADMIN-US-255 AC#7）」；`diff-table.spec.ts`「检查定位：……」与「检查定位到没有改动的记录……」；浏览器用例 `diff-table.spec.ts`「检查不通过的定位（AC#7）」已三端运行通过（react/angular/vue，中文与英文各一遍）。「重新处理这处冲突」随步骤二的面板接上。浏览器用例 `e2e/shell/diff-table.spec.ts` 的「差异表（AC#1、AC#2）」已三端运行通过（react/angular/vue，中文与英文各一遍）。
+- AC#1 ✅：`packages/collaboration/src/client/diff-table.spec.ts`「差异表（ADMIN-US-255 AC#1）」（按实体分组与条数、系统字段不算修改、顶部条数、表内无标识与内部名、技术详情展开才写标识、同名加序号、500 条分页与同键停页）与「提交变更表」；浏览器用例 `e2e/shell/diff-table.spec.ts` 的「差异表（AC#1、AC#2）」「超过 500 条记录时分页（AC#1）」，已三端运行通过（react/angular/vue，中文与英文各一遍）。
+- AC#2 ✅：组件层 `src/client/records-view.spec.ts`「取值的显示规则（ADMIN-US-255 AC#2）」：空值、0/1 布尔、只记日期、日期时间与货币、百分比、评分、时长按 `@aiao/rxdb-model` 的 `formatEntityFieldValue()`（协作包加为依赖，V5 观测能加载）、枚举选项文字与枚举值、关联标题与「（已删除的记录）」；浏览器部分同上「差异表（AC#1、AC#2）」（文本、数字、日期、关联、清空、删除）。同一套写法供冲突面板复用（步骤二）。
+- AC#7 ✅：`src/client/pr-view.spec.ts`「检查不通过的定位（ADMIN-US-255 AC#7）」；`diff-table.spec.ts`「检查定位：……」与「检查定位到没有改动的记录……」；浏览器用例 `diff-table.spec.ts`「检查不通过的定位（AC#7）」已三端运行通过（react/angular/vue，中文与英文各一遍）。「重新处理这处冲突」随步骤二的面板接上。浏览器用例 `e2e/shell/diff-table.spec.ts` 的「差异表（AC#1、AC#2）」已三端运行通过（react/angular/vue，中文与英文各一遍）。
 
-- AC#3 ⚠️：纯逻辑 `src/client/conflict-plan.spec.ts`（冲突分类与顺序、批量、进度与确认停用、草稿比对、与平台表单 `validateEntityFieldValue()` 的对照）；控件与取值 `src/client/resolution-input.spec.ts`（按字段类型的控件、控件原文与落库形态互换、与合并预览检查同一套 `valueRule()` / `checkMessage()` 的即时校验、`readResolution()` 不再解析 JSON）；面板 `src/client/conflict-view.spec.ts`「冲突处理面板：三值对比」「手动填写的控件与即时校验」（项目与里程碑夹具覆盖文本、数字、整数、枚举、日期时间、布尔与可为空的关联）；接入 `src/client/pr-view.spec.ts`「三方合并预览的冲突处理面板（ADMIN-US-255 步骤二）」；浏览器用例 `e2e/shell/conflict-resolution.spec.ts`「字段冲突（AC#3）」已写，三端运行通过（react/angular/vue，中文与英文各一遍）。
-- AC#4 ⚠️：`conflict-plan.spec.ts`「批量、进度与是否可确认」（含先批量再改一处与逐项选择的合并结果相同）；`conflict-view.spec.ts`「进度与批量（AC#4）」；浏览器用例「批量（AC#4）」已写（两份各 12 处，分别验「其余全部用主干的」「其余全部用我的」），三端运行通过（react/angular/vue，中文与英文各一遍）。
-- AC#5 ⚠️：`conflict-plan.spec.ts`「冲突分类与呈现顺序」（分支删除、主干删除、双方新建与实体不一致、改了的业务字段、关联影响至多 5 条）；`conflict-view.spec.ts`「整条记录的冲突（AC#5）」；浏览器用例「整条记录的冲突（AC#5）」已写，三端运行通过（react/angular/vue，中文与英文各一遍）。
-- AC#6 ⚠️：`conflict-plan.spec.ts`「选择草稿与重新确认（AC#6）」（键是 用户 × 工作台 × 场景、坏值清掉、退出删除该用户的草稿）；`conflict-view.spec.ts`「选择草稿与重新确认（AC#6）」（刷新后恢复、变化后待重新确认、stale 后移除不再冲突的那处且所填的值不丢）；`pr-view.spec.ts` 的 stale 不关闭面板、重绘交新内容；浏览器用例「选择草稿与重新确认（AC#6）」已写（刷新、主干前进、扣下实时通知后注入主干前进使确认被拒、换账号），三端运行通过（react/angular/vue，中文与英文各一遍）。
-- AC#7（步骤二补充）⚠️：检查项落在当前合并预览某处冲突的选择上时，出路写「重新处理这处冲突」，能改值的人有 `diff-check-conflict` 打开面板并定位到那一处（`pr-view.spec.ts`「检查项落在某处冲突的选择上」）。
-- AC#8 ⚠️：只读呈现 `conflict-view.spec.ts`「只读呈现（AC#8）」与 `pr-view.spec.ts` 的审核者、合并者用例；浏览器用例「只读呈现与绕过（AC#8）」已写：审核者与无关编辑者以有效会话直接发 `candidate` 带冲突选择，经 `expectForbidden()` 在真栈上断言 403 与空间不变，三端运行通过（react/angular/vue，中文与英文各一遍）。
-- AC#9 ⚠️：面板是协作包里的一份原生 DOM，三端共用；`conflict-view.spec.ts`「键盘与焦点」「对话框与英文界面」；浏览器用例全部带 `@bilingual`，「只用键盘完成全部选择（AC#9）」只用键盘选择、核对单选组的可访问名称与说明、英文界面无未翻译文字，三端运行通过（react/angular/vue，中文与英文各一遍）。
+- AC#3 ✅：纯逻辑 `src/client/conflict-plan.spec.ts`（冲突分类与顺序、批量、进度与确认停用、草稿比对、与平台表单 `validateEntityFieldValue()` 的对照）；控件与取值 `src/client/resolution-input.spec.ts`（按字段类型的控件、控件原文与落库形态互换、与合并预览检查同一套 `valueRule()` / `checkMessage()` 的即时校验、`readResolution()` 不再解析 JSON）；面板 `src/client/conflict-view.spec.ts`「冲突处理面板：三值对比」「手动填写的控件与即时校验」（项目与里程碑夹具覆盖文本、数字、整数、枚举、日期时间、布尔与可为空的关联）；接入 `src/client/pr-view.spec.ts`「三方合并预览的冲突处理面板（ADMIN-US-255 步骤二）」；浏览器用例 `e2e/shell/conflict-resolution.spec.ts`「字段冲突（AC#3）」已写，三端运行通过（react/angular/vue，中文与英文各一遍）。
+- AC#4 ✅：`conflict-plan.spec.ts`「批量、进度与是否可确认」（含先批量再改一处与逐项选择的合并结果相同）；`conflict-view.spec.ts`「进度与批量（AC#4）」；浏览器用例「批量（AC#4）」已写（两份各 12 处，分别验「其余全部用主干的」「其余全部用我的」），三端运行通过（react/angular/vue，中文与英文各一遍）。
+- AC#5 ✅：`conflict-plan.spec.ts`「冲突分类与呈现顺序」（分支删除、主干删除、双方新建与实体不一致、改了的业务字段、关联影响至多 5 条）；`conflict-view.spec.ts`「整条记录的冲突（AC#5）」；浏览器用例「整条记录的冲突（AC#5）」已写，三端运行通过（react/angular/vue，中文与英文各一遍）。
+- AC#6 ✅：`conflict-plan.spec.ts`「选择草稿与重新确认（AC#6）」（键是 用户 × 工作台 × 场景、坏值清掉、退出删除该用户的草稿）；`conflict-view.spec.ts`「选择草稿与重新确认（AC#6）」（刷新后恢复、变化后待重新确认、stale 后移除不再冲突的那处且所填的值不丢）；`pr-view.spec.ts` 的 stale 不关闭面板、重绘交新内容；浏览器用例「选择草稿与重新确认（AC#6）」已写（刷新、主干前进、扣下实时通知后注入主干前进使确认被拒、换账号），三端运行通过（react/angular/vue，中文与英文各一遍）。
+- AC#7（步骤二补充）✅：检查项落在当前合并预览某处冲突的选择上时，出路写「重新处理这处冲突」，能改值的人有 `diff-check-conflict` 打开面板并定位到那一处（`pr-view.spec.ts`「检查项落在某处冲突的选择上」）。；浏览器用例 `e2e/shell/conflict-resolution.spec.ts`「检查落在冲突选择上（AC#7）」（手填与另一条分类重名的名称，确认后检查不通过，检查项写明出路并有「重新处理这处冲突」，点它重新打开冲突处理、定位到那一处、手填值仍在，改成不重名后重新确认，检查全部通过）三端中英文都通过
+- AC#8 ✅：只读呈现 `conflict-view.spec.ts`「只读呈现（AC#8）」与 `pr-view.spec.ts` 的审核者、合并者用例；浏览器用例「只读呈现与绕过（AC#8）」已写：审核者与无关编辑者以有效会话直接发 `candidate` 带冲突选择，经 `expectForbidden()` 在真栈上断言 403 与空间不变，三端运行通过（react/angular/vue，中文与英文各一遍）。
+- AC#9 ✅：面板是协作包里的一份原生 DOM，三端共用；`conflict-view.spec.ts`「键盘与焦点」「对话框与英文界面」；浏览器用例全部带 `@bilingual`，「只用键盘完成全部选择（AC#9）」只用键盘选择、核对单选组的可访问名称与说明、英文界面无未翻译文字，三端运行通过（react/angular/vue，中文与英文各一遍）。
 
 步骤二与技术笔记的出入：面板放在 `modal()` 对话框里，从「数据变更」的「处理冲突」（能改值的人）或「查看冲突」（只读）打开；面板的确认沿用「按所选重新生成合并预览」。「三方合并预览」分区对所有有查看权的成员渲染，`pr-preview` 标识只留给能管理变更请求的人（功能权限表的入口），只读时是 `pr-preview-readonly`。草稿键以 `admin-collaboration-form:conflicts:` 开头（「此设备上的数据」全部移除时一并清掉），在控制器锁定会话时（退出、会话失效、换账号）删除该用户的草稿。没有草稿的那几处取当前合并预览已有的选择；那份预览不是这一组三方版本时带出但标「待重新确认」。非必填文本没填写时要求填写或选「清空」（「请填写取值」）。记录选择是检索框加下拉，已选的那条总留在列表里。「提交手动填写的取值后不能批准」的说明位按技术笔记等 ADMIN-US-254。`FormDrafts` 的持久草稿机制不再有生产代码使用，移除要改 `mount.ts`，留待后续。旧词条「待处理」「采用来源」「保留目标」「自定义结果（JSON 值）」与旧版本行、旧分区说明已删；「冲突：{v0} / {v1}」「冲突处理」仍被 `e2e/shell/conflict-merge.spec.ts` 引用，随那份用例改写后再删。
 
