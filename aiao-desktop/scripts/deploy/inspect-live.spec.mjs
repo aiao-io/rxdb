@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 
 import { deployConfig } from './config.mjs';
@@ -14,6 +15,40 @@ test('两个入口内容一致、状态与跨源隔离头完整才通过', async
   assert.equal(report.passed, true);
   assert.equal(report.entries.length, 2);
   assert.equal(report.entries[0].sha256, report.entries[1].sha256);
+});
+
+test('两个域名一致地返回旧入口时，不得通过本次上传指纹复验', async () => {
+  const expectedIndexSha256 = createHash('sha256').update('new desktop').digest('hex');
+  const report = await inspectEntrypoints({
+    targets,
+    requiredHeaders,
+    expectedIndexSha256,
+    fetchImpl: async () => response('old desktop')
+  });
+  assert.equal(report.sameEntrypoint, true);
+  assert.equal(report.chromiumHeaders.matchesPlain, true);
+  assert.equal(report.expectedIndexSha256, expectedIndexSha256);
+  assert.equal(report.passed, false);
+  for (const entry of [...report.entries, ...report.chromiumHeaders.entries]) {
+    assert.match(entry.problems.join(' '), /上传入口 SHA-256/u);
+  }
+});
+
+test('两种请求均符合独立上传指纹才通过，非法指纹不访问网络', async () => {
+  const expectedIndexSha256 = createHash('sha256').update('desktop').digest('hex');
+  const calls = [];
+  const fetchImpl = async url => {
+    calls.push(url);
+    return response();
+  };
+  const options = { targets, requiredHeaders, fetchImpl };
+  for (const invalid of ['', '0'.repeat(63), 'x'.repeat(64), `${'0'.repeat(64)}\n`]) {
+    await assert.rejects(inspectEntrypoints({ ...options, expectedIndexSha256: invalid }), /SHA-256/u);
+  }
+  assert.equal(calls.length, 0);
+  const report = await inspectEntrypoints({ ...options, expectedIndexSha256 });
+  assert.equal(report.passed, true);
+  assert.equal(calls.length, 4);
 });
 
 test('普通请求同摘要、浏览器请求头触发边缘改写时，线上巡检失败', async () => {

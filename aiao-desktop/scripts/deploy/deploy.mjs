@@ -200,7 +200,14 @@ async function verifyTargets(targets, files, deps) {
   return failures;
 }
 
-function summarize({ deps, deployed, branch, previous, source, failures }) {
+function aliasRecheck({ config, branch, deploymentUrl, entrySha256 }) {
+  if (branch === config.productionBranch) {
+    return `   部署地址已逐文件核对通过；别名或自定义域名仍不一致，可能是传播或边缘改写。用本次上传的指纹运行 pnpm nx run aiao-desktop:inspect-live -- --expected-index-sha256=${entrySha256}，确认不一致的原因后再决定是否回滚`;
+  }
+  return `   Preview 别名 https://${branch}.${projectDomain(deploymentUrl)} 仍不一致；用本次上传的入口 SHA-256 复核该别名，不检查生产入口来替代`;
+}
+
+function summarize({ deps, deployed, branch, previous, source, failures, entrySha256 }) {
   const { log, config } = deps;
   log('');
   log(failures.length === 0 ? '🎉 发布完成' : '❌ 已上传，但线上核对没有通过（上面列出了原因）');
@@ -208,9 +215,7 @@ function summarize({ deps, deployed, branch, previous, source, failures }) {
   if (branch === config.productionBranch) log(`   生产：https://${projectDomain(deployed.url)}`);
   log(`   源提交：${source.hash}${source.dirty ? '（含未提交改动）' : ''}`);
   if (failures.length > 0 && failures.every(failure => failure.url !== deployed.url)) {
-    log(
-      '   部署地址已逐文件核对通过，没通过的只有别名或自定义域名：多半是边缘节点的传播还没完成。稍等片刻再运行 pnpm nx run aiao-desktop:inspect-live 复核，确认线上确实不对再回滚'
-    );
+    log(aliasRecheck({ config, branch, deploymentUrl: deployed.url, entrySha256 }));
   }
   if (previous) {
     log(
@@ -324,7 +329,7 @@ export async function runDeploy(options, deps) {
     productionBranch: config.productionBranch
   });
   const failures = await verifyTargets(targets, files, deps);
-  summarize({ deps, deployed, branch, previous, source, failures });
+  summarize({ deps, deployed, branch, previous, source, failures, entrySha256 });
   return {
     ok: failures.length === 0,
     deploymentId: deployed.deploymentId,

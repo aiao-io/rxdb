@@ -468,7 +468,7 @@ test('别名还在传播时告诉用户在等什么与最多等多久；等到�
   );
 });
 
-test('只有别名或自定义域名没通过时，总结提示多半是传播还没完成：先复核再决定是否回滚', async () => {
+test('生产别名失败时，复核命令使用本次上传的摘要，不把边缘改写说成尚未传播', async () => {
   const failures = [{ path: 'index.html', reason: '内容与构建产物不一致；已等待 120 秒仍未指向本次部署' }];
   const alias = fakeDeps({
     projects: [project('aiao-desktop', 'aiao-desktop.pages.dev, desktop.aiao.io')],
@@ -476,7 +476,10 @@ test('只有别名或自定义域名没通过时，总结提示多半是传播�
     failures
   });
   assert.equal((await runDeploy({ dryRun: false, preview: false }, alias.deps)).ok, false);
-  assert.match(alias.calls.log.join('\n'), /部署地址已逐文件核对通过.*传播.*inspect-live.*再回滚/s);
+  const summary = alias.calls.log.join('\n');
+  assert.match(summary, /部署地址已逐文件核对通过.*边缘改写/u);
+  assert.ok(summary.includes(`inspect-live -- --expected-index-sha256=${FILES[0].sha256}`));
+  assert.doesNotMatch(summary, /多半是边缘节点的传播/u);
 
   const deployed = fakeDeps({
     projects: [project('aiao-desktop', 'aiao-desktop.pages.dev')],
@@ -486,6 +489,17 @@ test('只有别名或自定义域名没通过时，总结提示多半是传播�
   });
   assert.equal((await runDeploy({ dryRun: false, preview: false }, deployed.deps)).ok, false);
   assert.doesNotMatch(deployed.calls.log.join('\n'), /部署地址已逐文件核对通过/);
+});
+
+test('Preview 别名失败时不建议用默认的线上生产入口巡检', async () => {
+  const { calls, deps } = fakeDeps({
+    projects: [project('aiao-desktop', 'aiao-desktop.pages.dev')],
+    failures: [{ path: 'index.html', reason: '入口字节不同' }],
+    failingHosts: ['preview.aiao-desktop.pages.dev']
+  });
+  assert.equal((await runDeploy({ dryRun: false, preview: true }, deps)).ok, false);
+  assert.match(calls.log.join('\n'), /Preview 别名.*preview\.aiao-desktop\.pages\.dev/u);
+  assert.doesNotMatch(calls.log.join('\n'), /inspect-live/u);
 });
 
 test('核对每个地址前先等它连得上：新项目的子域名证书要几分钟才签发', async () => {
