@@ -3,7 +3,8 @@ name: Admin fullstack e2e (shards)
 # 临时工作流（ADMIN 需求收口用）：三端全栈用例共 1413 条，ci-template.yml 里的单个 e2e 任务 40 分钟只跑得完约 110 条
 # 就被取消，拿不到完整结果。这里按 Playwright project × 分片并行跑，每片约 80 条，给 requirements 里各故事的验收证据。
 #
-# 只在本文件自己变动时触发（改一行 `rerun` 即可重跑），不随每次推送运行；收口之后删除本文件。
+# 只在本文件自己变动时触发，不随每次推送运行；要重跑就把下面 rerun 的数字加一。收口之后删除本文件。
+# rerun: 2
 # 按 `--project` 跑时 e2e-own-stack.sh 会跳过三端比对（分片后每端只有一部分用例，比对没有意义）；完整入口的比对仍由
 # ci-template.yml 的 `e2e (rxdb-admin-template-fullstack)` 负责。
 on:

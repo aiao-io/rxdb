@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { t } from './i18n.js';
+import { entityName, t } from './i18n.js';
 
 /**
  * 填值并确认当前输入框里确实是这个值。
@@ -19,10 +19,12 @@ export const editor = (page: Page) => page.getByTestId('space-entities');
 /** 按显示名开头匹配的正则：菜单项有未推送的修改时可访问名称后面跟着「未推送 N 条记录」（ADMIN-US-231）。 */
 const leading = (label: string) => new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|$)`);
 /**
- * 经侧栏工作台菜单的「数据」组打开某个实体的实体页（菜单名是实体元数据的显示名，写中文原文、按项目语言取文案），等列表出现。
+ * 经侧栏工作台菜单的「数据」组打开某个实体的实体页（菜单名是实体元数据的显示名，写中文原文、按项目语言经 entityName 取显示名，不能用 t：同一个中文词在别处另有英文单数写法），等列表出现。
  */
 export async function entityTab(page: Page, label: string) {
-  const link = page.getByTestId('space-entity-nav-link').and(page.getByRole('link', { name: leading(t(label)) }));
+  const link = page
+    .getByTestId('space-entity-nav-link')
+    .and(page.getByRole('link', { name: leading(entityName(label)) }));
   const target = await link.getAttribute('href');
   await link.click();
   if (target) await expect.poll(() => new URL(page.url()).pathname).toBe(target);

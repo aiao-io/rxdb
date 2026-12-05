@@ -59,6 +59,7 @@ import { operationLabels, recordName, shownValue } from './pending-text.js';
 import { pushSummary } from './push-confirm.js';
 import { recordListSearch } from './record-filter.js';
 import { mirrorMoveConfirm, mirrorMoveName } from './repair-dialog.js';
+import { takeGotoPush } from './sign-out-confirm.js';
 import { workbenchPath } from './space-directory.js';
 import { focusOpenForm } from './space-leave.js';
 import { staleReminder } from './stale-reminder.js';
@@ -102,6 +103,8 @@ export type MyChangesController = MyChangesSource &
     | 'discardDraft'
     | 'ensureSaved'
     | 'failure'
+    | 'openTask'
+    | 'spaceLoading'
     | 'uploadExpired'
     | 'pendingRequests'
     | 'addEventListener'
@@ -166,6 +169,23 @@ const directions: Readonly<Record<SyncActivity['command'], string>> = {
 let pageSequence = 0;
 
 /**
+ * 退出确认里点了「先去推送」（ADMIN-US-234 AC#1）：本页只列当前分支，所以挂载时若记下了要切到的分支就切过去。
+ *
+ * @remarks
+ * 已在工作台里时站内导航不会让内核再收到控制器的变化，内核进入工作台时读意图的那一次已经过去；本页是意图的落点，在这里补读。
+ * 工作台还在首次载入时不取，留给内核在载入结束之后读；意图读一次即清，两处不会各切一次。
+ *
+ * @param controller - 内核持有的协作控制器
+ */
+function followGotoPush(controller: MyChangesController): void {
+  const userId = controller.user?.id;
+  if (!userId || !controller.workspace || !controller.snapshot || controller.spaceLoading) return;
+  const taskId = takeGotoPush(window.sessionStorage, userId);
+  if (!taskId || controller.task?.context.taskId === taskId) return;
+  void controller.openTask(taskId).catch((error: unknown) => controller.failure(error));
+}
+
+/**
  * 「我的修改」页的地址：修改页签不带查询参数，历史页签带 `tab=history`。
  *
  * @param tab - 页签
@@ -215,6 +235,7 @@ interface PageView {
 export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): () => void {
   useTranslation(options.translate);
   const { workbench, controller } = options;
+  followGotoPush(controller);
   const id = `my-changes-${++pageSequence}`;
   const view: PageView = {
     tab: options.tab ?? myChangesTabOf(window.location.search),

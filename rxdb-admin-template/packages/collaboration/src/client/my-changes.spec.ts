@@ -227,6 +227,8 @@ class FakeController extends EventTarget {
   /** 各范围的版本（新的在前），按 `before` 与 `limit` 分页。 */
   versions = new Map<string, CommitSummary[]>();
   readonly discardDraft = vi.fn(async () => undefined);
+  readonly openTask = vi.fn<(id: string) => Promise<void>>(async () => undefined);
+  spaceLoading = false;
   readonly ensureSaved = vi.fn();
   readonly failure = vi.fn(async () => undefined);
   expired = false;
@@ -1426,5 +1428,37 @@ describe('本机副本需要修复的条目（ADMIN-US-236）', () => {
     set({ online: false });
     expect(action(host, 'reload').title).toBe('当前离线。联网后可用；离线时不会发出请求');
     expect(action(host, 'move-mirror').getAttribute('aria-disabled')).toBeNull();
+  });
+});
+
+describe('退出确认里「先去推送」落在本页（ADMIN-US-234 AC#1）', () => {
+  const key = 'admin-collaboration-goto-push:u1';
+
+  it('已在工作台里时，页面挂载就切到记下的那条分支，读一次即清；已在那条分支上时不切', () => {
+    window.sessionStorage.setItem(key, 'task-2');
+    const first = setup();
+    expect(first.controller.openTask).toHaveBeenCalledExactlyOnceWith('task-2');
+    expect(window.sessionStorage.getItem(key)).toBeNull();
+    first.dispose();
+    window.sessionStorage.setItem(key, 'task-1');
+    const second = setup();
+    expect(second.controller.openTask).not.toHaveBeenCalled();
+    expect(window.sessionStorage.getItem(key)).toBeNull();
+  });
+
+  it('工作台还在首次载入时不取，留给内核进入工作台之后读', () => {
+    window.sessionStorage.setItem(key, 'task-2');
+    const { controller } = setup({
+      controller: loading => {
+        loading.spaceLoading = true;
+      }
+    });
+    expect(controller.openTask).not.toHaveBeenCalled();
+    expect(window.sessionStorage.getItem(key)).toBe('task-2');
+  });
+
+  it('没有记下分支时什么都不做', () => {
+    const { controller } = setup();
+    expect(controller.openTask).not.toHaveBeenCalled();
   });
 });

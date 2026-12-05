@@ -1,11 +1,11 @@
 ---
 id: ADMIN-US-253
 title: 分支管理：列表、改名、归档、恢复与删除
-status: Backlog
+status: In Progress
 priority: High
 epic: ADMIN-EPIC-008
 created: 2026-11-29
-updated: 2026-12-04
+updated: 2026-12-05
 tags: [admin, branch, management, archive, collaboration]
 dependsOn: [ADMIN-US-229, ADMIN-US-230, ADMIN-US-232, ADMIN-US-235, ADMIN-US-242, ADMIN-US-249, ADMIN-US-256]
 capabilities: [rxdb:US-306, rxdb:US-308]
@@ -92,8 +92,10 @@ AC 按交付阶段排列：AC#1～AC#6 属步骤 1，AC#7～AC#12 属步骤 2，
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据（进行中：步骤一的服务端部分与步骤二的服务端已交付——分支概览读取函数与读取层、状态表迁移与存量回填、插入后触发器、`admin_tasks` 改写、四条命令，以及上传、建变更请求、重开、送审、一键合并与接替登记对已归档和已删除分支的拒绝；客户端（分支页、行内动作、功能权限表的四行与越权探针、三端用例）尚未开始，所以涉及服务端的 AC 只标 ⚠️，其余仍是 ⬜）：
+验收证据（进行中：只有服务端部分有证据——分支概览读取函数与读取层、状态表迁移与存量回填、插入后触发器、`admin_tasks` 改写、四条命令，以及上传、建变更请求、重开、送审、一键合并与接替登记对已归档和已删除分支的拒绝；上面列的单测已重新跑过且通过。客户端（分支页、行内动作、功能权限表的四行与越权探针、三端用例）尚未开始，所以涉及服务端的 AC 只标 ⚠️，其余是 ⬜。三端全栈用例里没有用例覆盖分支页：`e2e/shell/merge-to-main.spec.ts` 只提到分支归档随本故事，`e2e/shell/audit-log.spec.ts` 只用到改名命令造一条审计，都不断言本故事的任何 AC）：
 
+- 三端全栈复验命令（分支页用例落地后）：`pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -- <分支管理 spec 文件名片段>`；目前没有对应用例。
+- 仍缺：AC#1～AC#5、AC#13、AC#15、AC#17、AC#18 没有任何证据（⬜，分支页、本机改名与删除、离线、跨设备同步、三端一致都属客户端）；AC#6、AC#7、AC#8、AC#9、AC#10、AC#11、AC#12、AC#14、AC#16 只差客户端与三端浏览器用例。
 - 复验入口：单测在 `rxdb-admin-template/packages/collaboration` 下 `npx vitest run --maxWorkers=2 src/server/branch-states.spec.ts src/server/input.spec.ts src/server/split-state.spec.ts src/server/pg-workspace.spec.ts src/server/branch-blockers.spec.ts src/server/branch-succession.spec.ts src/server/space-features.contract.spec.ts src/reader.spec.ts`；集成层（一次性 PostgreSQL 容器，需 Docker，逐个文件跑）`npx vitest run -c vitest.integration.config.mts src/server/repository.integration.spec.ts`，`read-projections`、`service-role` 与 `contract` 三个集成文件同样逐个跑（`contract` 的 Edge 入口要先重新构建函数产物 `build-edge`）。
 - AC#6 ⚠️：只有服务端部分（计数封顶）：`src/server/read-projections.integration.spec.ts` 的「分支概览（admin_branch_overview）：成员与只读成员读到领先、落后、最近推送与最近一条变更请求，领先数封顶 101；被移出成员与其他工作台读到 NULL（读取层报 forbidden），别的工作区与不认识的标识不在结果里；一次只看前 50 个标识，读取层按每批 50 个分批」；读取层：`src/reader.spec.ts` 的「分支概览：按每批 50 个标识调读取函数 admin_branch_overview 并合并（同一标识只问一次）；不认识的标识不在结果里；读取函数返回 NULL 即无权访问」。落后数的封顶与领先数同一写法，集成层只造了领先 102 个版本的分支。
 - AC#7 ⚠️：只有服务端部分（改名命令、审计带原名称与新名称、名称校验）：`src/server/branch-states.spec.ts` 的「分支所有者有编辑权时可以改名、归档、恢复与删除：每条命令把状态修订号加一、记下操作者与时间，结果带变更前后的名称与归档状态（AC#7、AC#8、AC#9）」；`src/server/input.spec.ts` 的「改名只收分支标识、名称与预期的状态修订号，名称的校验同新建分支：去掉首尾空白后非空、不超过 10000 个字符」；投影与接替带出当前名称：`src/server/repository.integration.spec.ts` 的「每条分支都有状态行（ADMIN-US-253）：命令路径新建与接替登记的、迁移所有者直接写进分支表的，都由插入后触发器得到初始状态行；改名只改状态行，登记表里的名称不变，投影与接替带出当前名称」。重名由本机判定（见技术笔记「服务端：四条命令」），不在服务端。

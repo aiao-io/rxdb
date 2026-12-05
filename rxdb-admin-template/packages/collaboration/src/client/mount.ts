@@ -563,10 +563,15 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     });
   controller.addEventListener('change', change);
   // 首次保存的说明出现与关闭只改同步状态、控制器不派发变化（ADMIN-US-240 AC#6）：说明换了才重绘，打字时照旧推迟（AC#7）
+  // 变更请求页的「本机还有 N 项未推送」读本机分支的 ↑N（ADMIN-US-262 AC#5）：推送让它归零同样只改同步状态，
+  // 变更请求的修订先于它到达时，页面上的说明会留下，所以 ↑N 变了也重绘
   let shownHint = workbench.state.hint;
+  let shownUnpushed = workbench.state.branch?.unpushed;
   const unsubscribeHint = workbench.subscribe(() => {
-    if (workbench.state.hint === shownHint) return;
-    shownHint = workbench.state.hint;
+    const { hint, branch } = workbench.state;
+    if (hint === shownHint && branch?.unpushed === shownUnpushed) return;
+    shownHint = hint;
+    shownUnpushed = branch?.unpushed;
     if (controller.user && !busy && typing()) {
       stale = true;
       return;

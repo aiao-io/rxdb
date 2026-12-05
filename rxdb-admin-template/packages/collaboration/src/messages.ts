@@ -612,8 +612,9 @@ export const collaborationEnglish: Record<string, string> = {
   审核中: 'In review',
   '未推送 {v0}': 'Unpushed {v0}',
   '落后 {v0}': 'Behind {v0}',
-  '未推送 {v0} 条记录': '{v0} unpushed records',
-  '落后 {v0} 个主干版本': '{v0} Main versions behind',
+  // 芯片的可访问名称（WCAG 2.5.3）：可见文字「Unpushed {v0}」「Behind {v0}」须原样出现在名称里，单位只能接在后面
+  '未推送 {v0} 条记录': 'Unpushed {v0} records',
+  '落后 {v0} 个主干版本': 'Behind {v0} Main versions',
   '{v0}的修改': 'Changes by {v0}',
   找回的修改: 'Recovered changes',
   '还没有分支：新建一条分支来修改数据': 'No branches yet: create one to change data',

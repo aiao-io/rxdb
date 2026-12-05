@@ -207,8 +207,11 @@ export function countCommands(context: BrowserContext): () => number {
   return () => count;
 }
 
-/** 受邀人登录之后在卡片上点「加入」，等「邀请已接受」的提示。 */
+/**
+ * 受邀人登录之后在卡片上点「加入」，等「邀请已接受」的提示。加入之后紧接着是此设备第一次进入工作台，提示在首次载入期间才画出来，
+ * 与 `accept()` 同样按首次打开放宽等待上限（只放宽等它出现的时间，断言不变）。
+ */
 export async function joinFromCard(page: Page) {
   await page.getByTestId('invite-join').click();
-  await expect(page.getByText(t('邀请已接受'), { exact: true })).toBeVisible();
+  await expect(page.getByText(t('邀请已接受'), { exact: true })).toBeVisible(firstOpenOnNewDevice);
 }

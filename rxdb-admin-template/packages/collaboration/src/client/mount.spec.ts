@@ -507,6 +507,26 @@ describe('首次保存的说明跟随同步状态（ADMIN-US-240 AC#6）', () =>
   });
 });
 
+describe('变更请求页的「本机还有 N 项未推送」跟随同步状态（ADMIN-US-262 AC#5）', () => {
+  it('推送让 ↑N 归零只改同步状态、控制器没有紧接着派发变化：变更请求页照样重绘，说明不留在页面上', async () => {
+    const page = await inPullRequest();
+    const workbench = defaultSyncWorkbench();
+    const state = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(workbench), 'state')!.get!;
+    let unpushed = 1;
+    vi.spyOn(workbench, 'state', 'get').mockImplementation(() => ({
+      ...state.call(workbench),
+      branch: { id: 't1', unpushed } as never
+    }));
+    workbench.state.dismissHint('first-save');
+    await settle();
+    h.state.controls = true;
+    unpushed = 0;
+    workbench.state.dismissHint('first-save');
+    await settle();
+    expect(page.host.querySelector('[data-testid="pr-merge"]')).not.toBeNull();
+  });
+});
+
 describe('实体页上方不再有旧「工作台」面板（D-28，ADMIN-US-238）', () => {
   it('实体路由上不渲染页头、离线状态、上下文条与分支操作条，没有要说明的事时整块不占位；未保存的输入与历史恢复只在出现时单独标出；离线状态在「我的修改」页', async () => {
     const page = setup(member, '/entities/assets/Asset');

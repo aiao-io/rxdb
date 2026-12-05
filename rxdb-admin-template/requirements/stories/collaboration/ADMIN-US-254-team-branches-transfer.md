@@ -5,7 +5,7 @@ status: Backlog
 priority: Medium
 epic: ADMIN-EPIC-008
 created: 2026-11-29
-updated: 2026-12-01
+updated: 2026-12-05
 tags: [admin, branch, team, transfer, presence, collaboration]
 dependsOn: [ADMIN-US-215, ADMIN-US-232, ADMIN-US-233, ADMIN-US-241, ADMIN-US-242, ADMIN-US-253, ADMIN-US-272]
 capabilities: [rxdb:US-314, rxdb:US-319]
@@ -92,7 +92,7 @@ AC 按交付阶段排列：AC#1～AC#3 属步骤一，AC#4～AC#15 属步骤二�
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：尚未实现。交付时按 AC 编号补测试文件与复验命令。验证层级：AC#14 是服务端集成用例（`server/repository.integration.spec.ts`），两条命令在两个连接上并发；其余 AC 都是三端浏览器用例，跑在 ADMIN-US-225 的全栈基座上，多个账号用多个浏览器上下文，「直接调用被拒绝」另有服务端集成用例（`server/engine.spec.ts`），AC#15 的响应丢失用基座的网络拦截。只做过版本作者、从未持有分支的人被排除，按计划「三端落地与验收证据」组的口径由 `engine.spec` 与 ADMIN-US-257 AC#8 覆盖，不另占本故事的 AC。
+验收证据：17 条 AC 均为 ⬜，没有任何同层证据。核对结果：协作包源码里没有移交相关的实现（`model.ts`、`server/tasks.ts`、`approval.ts` 无移交命令、两份名单与待接收字段；`client/branch-transfer.ts` 不存在；`supabase/migrations/` 没有对应迁移）；`e2e/shell/team-branches.spec.ts` 尚未新增，`e2e/shell/review-checklist.spec.ts` 里只有一处注释说明 ADMIN-US-263 AC#3 场景一的用例要等本故事交付阶段的步骤二补上，没有任何用例断言本故事的 AC。仍差的内容：AC#1～AC#3 的只读分区、在线位置与离线说明；AC#4～AC#15 的迁移、三条移交命令、审核资格排除与本机处理；AC#16 的成员离开遗留通知；AC#17 的三端用例。交付后的复验命令：三端全栈用例 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -- team-branches.spec`；服务端单测 packages/collaboration 下 `npx vitest run src/server/engine.spec.ts`，AC#14 的集成用例 `npx vitest run src/server/repository.integration.spec.ts`。 验证层级：AC#14 是服务端集成用例（`server/repository.integration.spec.ts`），两条命令在两个连接上并发；其余 AC 都是三端浏览器用例，跑在 ADMIN-US-225 的全栈基座上，多个账号用多个浏览器上下文，「直接调用被拒绝」另有服务端集成用例（`server/engine.spec.ts`），AC#15 的响应丢失用基座的网络拦截。只做过版本作者、从未持有分支的人被排除，按计划「三端落地与验收证据」组的口径由 `engine.spec` 与 ADMIN-US-257 AC#8 覆盖，不另占本故事的 AC。
 
 ## 交付阶段
 

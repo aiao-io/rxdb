@@ -67,6 +67,35 @@ function appCatalog(): ReadonlyMap<string, string> {
   return appEnglish;
 }
 
+let entityEnglish: ReadonlyMap<string, string> | undefined;
+/** 实体显示名（只取 `*.displayName` 词条）的中文 → 英文，第一次用到时读源文件。 */
+function entityNames(): ReadonlyMap<string, string> {
+  if (entityEnglish) return entityEnglish;
+  const domain = source('rxdb-admin-template/apps/react/src/app/i18n/domain-messages.ts');
+  const english = catalog(domain, 'domainModelEnMessages');
+  entityEnglish = new Map(
+    [...catalog(domain, 'domainModelZhMessages')].flatMap(([key, value]) =>
+      key.endsWith('.displayName') && english.has(key) ? [[value, english.get(key)!] as const] : []
+    )
+  );
+  return entityEnglish;
+}
+
+/**
+ * 实体显示名在当前项目语言下的写法（侧栏菜单项名）：只查实体的 `displayName` 词条。{@link t} 按中文文案合并目录，
+ * 同一个中文词在别处另有英文（「资产」既是资产实体的「Assets」，也是维护记录里关联字段的「Asset」；「项目」「里程碑」同理），
+ * 后者会盖掉前者，按 {@link t} 取到的单数名去匹配菜单会落到别的实体上（「Asset」以 `^Asset(\s|$)` 匹配到「Asset categories」）。
+ *
+ * @param zh - 实体显示名的中文原文
+ * @returns 当前语言下的实体显示名；没有这个实体时抛错
+ */
+export function entityName(zh: string): string {
+  if (uiLanguage() === 'zh') return zh;
+  const name = entityNames().get(zh);
+  if (name === undefined) throw new Error(`没有实体显示名：${zh}`);
+  return name;
+}
+
 /**
  * 界面文案在当前项目语言下的写法：中文项目原样返回（填好占位符），英文项目先查协作包的英文目录，再查应用与 rxdb-model 的目录；
  * 都没有时抛错，免得用例在英文一遍里拿中文原文去找而静默落空。

@@ -289,7 +289,8 @@ test('实时连接中断期间被改为只读成员、又保存了 2 项（共 5
   const realtime = await holdRealtime(page);
   const fixture = await threeUnpushed(page, '断连降权');
   // 实时通知不转给页面：本页不知道已被降权，授权快照仍是编辑者的，照常能保存
-  realtime.mute();
+  // 同时钉住周期核对读的工作区行：每 10 秒的核对会在静音期间自己查到降权，实体页的「+ 新增」随即消失，用例就没有「本页还不知道」的现场
+  realtime.mute({ pinWorkspaceRow: true });
   await setEditorPermissions(browser, baseURL, fixture, ['read']);
   for (const name of ['断连甲', '断连乙']) await createRecord(page, '资产分类', { 分类名: name });
   await expect(pushableBadge(page)).toHaveText('5');

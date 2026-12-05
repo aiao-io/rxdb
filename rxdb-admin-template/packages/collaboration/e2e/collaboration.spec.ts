@@ -517,7 +517,7 @@ test('跨设备分叉另存为新分支后原分支跟上云端，两边的版�
   await createRecord(page, '资产分类', { 分类名: '共同起点' });
   await pushBranch(page);
   // 本机还没检查到另一台设备推送的版本：实时通知不转给页面，推送照常发出、由服务端以分叉拒绝
-  realtime.mute();
+  realtime.mute({ pinWorkspaceRow: true });
   const otherContext = await anotherDevice(browser, page, baseURL);
   const other = await otherContext.newPage();
   await other.goto('/');

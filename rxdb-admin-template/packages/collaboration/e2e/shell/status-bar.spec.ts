@@ -31,10 +31,21 @@ async function expectDocked(page: Page, label: string) {
   const viewport = page.viewportSize()!;
   const box = (await bar.boundingBox())!;
   expect(Math.abs(box.y + box.height - viewport.height), `${label}：状态栏没有贴住底边`).toBeLessThanOrEqual(1);
-  const chip = (await bar.getByTestId('branch-chip').boundingBox())!;
-  const status = (await bar.getByTestId('sync-status').boundingBox())!;
-  expect(chip.x, `${label}：分支芯片不在左侧`).toBeLessThan(viewport.width / 2);
-  expect(status.x + status.width, `${label}：状态标识不在右侧`).toBeGreaterThan(viewport.width / 2);
+  // 状态标识随同步状态（在线、同步中）重绘、节点会被替换；量到的瞬间节点恰好被换掉时 boundingBox 为 null，所以重试到量得出来
+  const rightEdge = async (testid: string) => {
+    const box = await bar.getByTestId(testid).boundingBox();
+    return box ? box.x + box.width : Number.NaN;
+  };
+  const leftEdge = async (testid: string) => {
+    const box = await bar.getByTestId(testid).boundingBox();
+    return box ? box.x : Number.NaN;
+  };
+  await expect
+    .poll(() => leftEdge('branch-chip'), { message: `${label}：分支芯片不在左侧` })
+    .toBeLessThan(viewport.width / 2);
+  await expect
+    .poll(() => rightEdge('sync-status'), { message: `${label}：状态标识不在右侧` })
+    .toBeGreaterThan(viewport.width / 2);
   const scrollable = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(scrollable, `${label}：出现了横向滚动`).toBe(false);
 }

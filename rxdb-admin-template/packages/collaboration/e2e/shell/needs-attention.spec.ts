@@ -111,7 +111,7 @@ test('推送时云端这条分支在另一台设备上已有新版本：推送�
   const realtime = await holdRealtime(page);
   const { fixture, task } = await pushedBranch(page, '两台设备');
   // 本机还没检查到另一台设备推送的版本：实时通知不转给页面，推送照常发出、由服务端拒绝
-  realtime.mute();
+  realtime.mute({ pinWorkspaceRow: true });
   await pushFromAnotherDevice(browser, page, baseURL, '两台设备');
   const remote = (await state(page, keys(fixture), fixture.workbench)).tasks.find(item => item.id === task.id)!;
   // 本机在旧分支头上有 2 条修改，还没检查到云端的新版本
@@ -194,7 +194,7 @@ test('另存为新分支：确认框写明上传的项数与谁能看到；回�
   const { fixture, task } = await pushedBranch(page, '原分支');
   await createPr(page);
   // 推送被服务端以分叉拒绝的现场：本机还没检查到另一台设备的版本
-  realtime.mute();
+  realtime.mute({ pinWorkspaceRow: true });
   await pushFromAnotherDevice(browser, page, baseURL, '原分支');
   await createRecord(page, '资产分类', { 分类名: '本机甲' });
   await createRecord(page, '资产分类', { 分类名: '本机乙' });
@@ -343,7 +343,7 @@ test('离线：需要处理的条目与计数照常，每个动作保留、可�
 }) => {
   const realtime = await holdRealtime(page);
   await pushedBranch(page, '离线分支');
-  realtime.mute();
+  realtime.mute({ pinWorkspaceRow: true });
   await pushFromAnotherDevice(browser, page, baseURL, '离线分支');
   await createRecord(page, '资产分类', { 分类名: '本机' });
   await pushRound(page);
@@ -414,7 +414,7 @@ test(
     // 重试送达后再造一次分叉
     await actionOf(page, 'uncertain', 'retry').click();
     await expect(items(page)).toHaveCount(0);
-    realtime.mute();
+    realtime.mute({ pinWorkspaceRow: true });
     await pushFromAnotherDevice(browser, page, baseURL, '文案');
     await openView(page, '分支');
     await createRecord(page, '资产分类', { 分类名: '分叉' });

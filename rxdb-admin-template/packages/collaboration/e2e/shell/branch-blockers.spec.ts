@@ -424,7 +424,7 @@ test(
     await reviewerSide.context.close();
     // 甲的另一台设备在「调价」上推了一个版本；这台设备上又存了一项，推送因分叉被拒，需要处理里出现分叉条目。
     // 本页先不收实时通知：否则 ↓1 先到，同步按钮成了「拉取」，推送不会发出
-    realtime.mute();
+    realtime.mute({ pinWorkspaceRow: true });
     const other = await anotherDevice(browser, page, baseURL);
     const device = await other.newPage();
     await device.goto('/');

@@ -80,10 +80,11 @@ test(
   bilingual,
   async ({ page, browser }) => {
     const fixture = await roleFixture(page.request);
-    // 在一个干净的浏览器上下文里登录但不进入工作台（停在本机数据），之后离线打开工作台地址
+    // 在一个干净的浏览器上下文里登录但不进入工作台（停在本机数据），之后离线打开工作台地址。落在本机数据的分类页而不是首页：
+    // 首页与备份页不由外壳抢先连库（opensLocalLibraryOnEntry），不连库就不准备离线外壳
     const context = await browser.newContext();
     const fresh = await context.newPage();
-    await login(fresh, fixture.accounts.viewer, '/local');
+    await login(fresh, fixture.accounts.viewer, '/local/entities/assets/AssetCategory');
     await expect(fresh.getByTestId('local-data-banner')).toBeVisible();
     // 本机数据的库连上后离线外壳缓存好外壳文档
     await expect

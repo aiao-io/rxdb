@@ -141,6 +141,8 @@ test('有两条分支各有未推送修改时退出账号：确认框逐行列�
   await enterWorkbench(page);
   await createTask(page, '分支甲');
   for (const name of ['甲一', '甲二', '甲三']) await createRecord(page, '资产分类', { 分类名: name });
+  // 离开分支时内核把此刻的 ↑N 记进这条分支的本机记录（退出确认读它）：等 ↑N 算到 3 再建分支，否则记下的是还没算完的 2
+  await expect(pushableBadge(page)).toHaveText('3');
   await createTask(page, '分支乙');
   await createRecord(page, '资产分类', { 分类名: '乙一' });
   await expect(pushableBadge(page)).toHaveText('1');

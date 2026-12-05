@@ -130,7 +130,7 @@ test(
     await expect(rows).toHaveCount(2);
     await expect(rows.nth(0)).toContainText(t('合并：{v0}', { v0: '他人二' }));
     await expect(rows.nth(1)).toContainText(t('合并：{v0}', { v0: '他人一' }));
-    await expect(rows.nth(0)).toContainText(`${t('合并人')}：${admin.email}`);
+    await expect(rows.nth(0)).toContainText(t('{v0}：{v1}', { v0: t('合并人'), v1: admin.email }));
     await expect(notice).not.toContainText('Merge ');
     await expect(page.getByTestId('sync-result')).toHaveCount(0);
     // 之后的那次合并没有落地：↓N 为 1；轮次不变
