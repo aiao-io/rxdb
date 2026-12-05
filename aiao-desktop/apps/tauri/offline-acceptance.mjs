@@ -95,7 +95,7 @@ function inside(root, path) {
 function database(path) {
   assert(statSync(path).isFile(), 'Workspace database is missing.');
   assert(
-    !statSync(`${path}-wal`, { throwIfNoEntry: false })?.size,
+    ['wal', 'journal'].every(suffix => !statSync(`${path}-${suffix}`, { throwIfNoEntry: false })?.size),
     'Quit the test app normally before taking a snapshot.'
   );
   return new DatabaseSync(pathToFileURL(path).href + '?mode=ro&immutable=1', { readOnly: true });
