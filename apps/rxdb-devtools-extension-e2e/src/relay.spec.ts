@@ -117,12 +117,17 @@ async function handshakeThroughRelay(
   context: Parameters<typeof openPanel>[0],
   extensionId: string,
   fixture: { page: Page; url: string; tabId: number }
-): Promise<void> {
+): Promise<Page> {
   const panel = await openPanel(context, extensionId, fixture.url, fixture.tabId);
   await fixture.page.reload();
-  await panel.evaluate(
+  await notifyNavigation(panel, fixture.page);
+  return panel;
+}
+
+function notifyNavigation(panel: Page, inspectedPage: Page): Promise<void> {
+  return panel.evaluate(
     url => (window as unknown as { __emitNavigated(v: string): void }).__emitNavigated(url),
-    fixture.url
+    inspectedPage.url()
   );
 }
 
@@ -172,6 +177,35 @@ test.describe('真实四段中继', () => {
     expect(acks[0]?.sessionId).toBe(offers[0]?.sessionId);
     // v2 赢下协商之后，面板不再发 legacy ACK；端口车道上出现一条就说明有人替它答了。
     expect(acks.filter(frame => frame.protocol !== 2)).toHaveLength(0);
+  });
+
+  test('站内切换保留事件和选中项，整页刷新后继续接收新事件', async ({ context, extensionId, serviceWorker }) => {
+    const { page, url, tabId } = await openFixture(context, serviceWorker, '?capabilities=readonly');
+    const panel = await handshakeThroughRelay(context, extensionId, { page, url, tabId });
+    const events = panel.locator('app-event-list');
+    const emit = (entity: string) =>
+      page.evaluate(
+        value => window.__fixture?.emit('ENTITY_LOCAL_CREATE', { type: 'ENTITY_LOCAL_CREATE', entity: value }),
+        entity
+      );
+
+    await expect.poll(() => page.evaluate(() => window.__fixture?.connected)).toBe(true);
+    await emit('before-route');
+    const selected = events.getByRole('button', { name: /before-route/ });
+    await selected.click();
+
+    await page.evaluate(() => history.pushState(null, '', '/team?capabilities=readonly#details'));
+    await notifyNavigation(panel, page);
+    await emit('after-route');
+    await expect(panel.getByText(/^2 (events|事件)$/)).toBeVisible();
+    await expect(selected).toHaveClass(/\bactive\b/);
+
+    await page.reload();
+    await notifyNavigation(panel, page);
+    await expect.poll(() => page.evaluate(() => window.__fixture?.connected)).toBe(true);
+    await emit('after-reload');
+    await expect(events.getByRole('button', { name: /after-reload/ })).toBeVisible();
+    await expect(selected).toHaveCount(0);
   });
 
   test('AC#41 capability 为 none 时握手前后都零业务数据', async ({ context, extensionId, serviceWorker }) => {

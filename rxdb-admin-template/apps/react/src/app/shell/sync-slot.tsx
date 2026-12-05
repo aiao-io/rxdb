@@ -1,0 +1,33 @@
+import { mountBranchSlot, mountStatusSlot, mountSyncSlot } from '@rxdb-admin-template/collaboration/auth';
+import { useEffect, useRef } from 'react';
+import { workbenchShell } from './workbench-shell';
+
+/** 三处槽位各挂什么：顶栏的同步组、底部状态栏左侧的分支芯片、右侧的状态标识与上次检查时间。 */
+const mounts = { header: mountSyncSlot, branch: mountBranchSlot, status: mountStatusSlot } as const;
+
+/** 同步部件槽位的属性。 */
+export interface SyncSlotProps {
+  /** 挂哪一处；缺省顶栏的同步组 */
+  readonly part?: keyof typeof mounts;
+}
+
+/**
+ * 同步部件的宿主（ADMIN-US-227；ADMIN-US-249 候选阶段 D）：在工作台且首次载入完成时才动态挂上部件。顶栏的同步组排在账号菜单
+ * 之前；分支芯片挂底部状态栏左侧，状态标识与上次检查时间挂右侧。与 Angular、Vue 的同名组件对称。
+ */
+export function SyncSlot({ part = 'header' }: SyncSlotProps) {
+  const host = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!host.current) return;
+    return mounts[part](host.current, {
+      translate: (key, values) => workbenchShell.i18n.t(key, values),
+      subscribeLanguage: listener => {
+        const sub = workbenchShell.i18n.changes$.subscribe(listener);
+        return () => sub.unsubscribe();
+      },
+      mobile: workbenchShell.isMobile,
+      navigate: path => workbenchShell.navigate(path)
+    });
+  }, [part]);
+  return <span ref={host} className='contents' />;
+}

@@ -8,7 +8,13 @@ export interface ListViewSettingsControllerOptions {
   fields: () => readonly string[];
   /** 提交字段的新顺序。 */
   onReorder: (fields: string[]) => void;
+  /** 定位由外部弹层接管时，关闭内部的 DOM 弹层监听。 */
+  positionPopover?: boolean;
 }
+
+const FIELD_ROW_HEIGHT = 40;
+
+type FieldDragPreview = { list: HTMLElement; position: string; element: HTMLDivElement };
 
 /** 三框架共用的列表配置弹层定位、指针拖拽与键盘重排。 */
 export class ListViewSettingsController {
@@ -16,12 +22,13 @@ export class ListViewSettingsController {
   readonly #options: ListViewSettingsControllerOptions;
   readonly #drag: FixedRowDrag<string>;
   #popover: HTMLElement | null = null;
+  #preview: FieldDragPreview | undefined;
 
   constructor(root: HTMLElement, options: ListViewSettingsControllerOptions) {
     this.#root = root;
     this.#options = options;
     this.#drag = new FixedRowDrag({
-      rowHeight: 40,
+      rowHeight: FIELD_ROW_HEIGHT,
       scrollElement: () => this.#list().parentElement!,
       listElement: () => this.#list(),
       ids: options.fields,
@@ -33,11 +40,13 @@ export class ListViewSettingsController {
         options.onReorder(reordered);
       }
     });
-    root.addEventListener('toggle', this.#onToggle, true);
+    if (options.positionPopover !== false) {
+      root.addEventListener('toggle', this.#onToggle, true);
+      window.addEventListener('resize', this.#position);
+      window.addEventListener('scroll', this.#position, true);
+    }
     root.addEventListener('pointerdown', this.#onPointerDown);
     root.addEventListener('keydown', this.#onKeydown);
-    window.addEventListener('resize', this.#position);
-    window.addEventListener('scroll', this.#position, true);
   }
 
   /** 释放弹层与拖拽监听，取消尚未提交的拖拽。 */
@@ -49,6 +58,11 @@ export class ListViewSettingsController {
     this.#root.removeEventListener('keydown', this.#onKeydown);
     window.removeEventListener('resize', this.#position);
     window.removeEventListener('scroll', this.#position, true);
+  }
+
+  /** 弹层关闭时丢弃尚未提交的拖拽。 */
+  cancelDrag(): void {
+    this.#drag.cancel();
   }
 
   readonly #position = (): void => {
@@ -71,7 +85,7 @@ export class ListViewSettingsController {
       return;
     }
     if (this.#popover !== panel) return;
-    this.#drag.cancel();
+    this.cancelDrag();
     this.#popover = null;
   };
 
@@ -96,9 +110,53 @@ export class ListViewSettingsController {
   }
 
   #showDrag(state: FixedRowDragState | null): void {
-    this.#root.querySelectorAll<HTMLElement>('[data-list-view-field]').forEach((row, index) => {
-      row.toggleAttribute('data-dragging', state?.fromIndex === index);
-      row.dataset['dropTarget'] = String(state?.overIndex === index);
+    if (!state) {
+      this.#clearPreview();
+      return;
+    }
+    const preview = (this.#preview ??= this.#mountPreview());
+    preview.element.style.top = `${state.overIndex * FIELD_ROW_HEIGHT}px`;
+    const { fromIndex, overIndex } = state;
+    const direction = Math.sign(overIndex - fromIndex);
+    const first = Math.min(fromIndex, overIndex);
+    const last = Math.max(fromIndex, overIndex);
+    preview.list.querySelectorAll<HTMLElement>('[data-list-view-field]').forEach((row, index) => {
+      row.toggleAttribute('data-dragging', index === fromIndex);
+      row.style.translate =
+        index >= first && index <= last && index !== fromIndex ? `0 ${-direction * FIELD_ROW_HEIGHT}px` : '';
+    });
+  }
+
+  #mountPreview(): FieldDragPreview {
+    const list = this.#list();
+    const position = list.style.position;
+    const element = list.ownerDocument.createElement('div');
+    element.setAttribute('data-rxdb-drop-placeholder', '');
+    element.setAttribute('aria-hidden', 'true');
+    Object.assign(element.style, {
+      position: 'absolute',
+      insetInline: '0',
+      height: `${FIELD_ROW_HEIGHT}px`,
+      pointerEvents: 'none',
+      boxSizing: 'border-box',
+      border: '1px dashed var(--color-primary, Highlight)',
+      borderRadius: '4px',
+      background: 'color-mix(in srgb, var(--color-primary, Highlight) 12%, var(--color-base-100, Canvas))'
+    });
+    list.style.position = 'relative';
+    list.append(element);
+    return { list, position, element };
+  }
+
+  #clearPreview(): void {
+    if (!this.#preview) return;
+    const { list, position, element } = this.#preview;
+    this.#preview = undefined;
+    element.remove();
+    list.style.position = position;
+    list.querySelectorAll<HTMLElement>('[data-list-view-field]').forEach(row => {
+      row.removeAttribute('data-dragging');
+      row.style.translate = '';
     });
   }
 }

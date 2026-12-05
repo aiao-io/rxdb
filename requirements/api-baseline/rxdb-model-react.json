@@ -46,6 +46,10 @@
         "kind": "value"
       },
       {
+        "name": "buildFieldTreeView",
+        "kind": "value"
+      },
+      {
         "name": "buildFormFields",
         "kind": "value"
       },
@@ -159,6 +163,10 @@
       },
       {
         "name": "createEntityDialogHeadless",
+        "kind": "value"
+      },
+      {
+        "name": "createEntityDirtyTracker",
         "kind": "value"
       },
       {
@@ -338,6 +346,14 @@
         "kind": "type"
       },
       {
+        "name": "EntityCreateDialog",
+        "kind": "value"
+      },
+      {
+        "name": "EntityCreateDialogProps",
+        "kind": "type"
+      },
+      {
         "name": "EntityDetail",
         "kind": "value"
       },
@@ -380,6 +396,14 @@
       {
         "name": "EntityDialogSnapshot",
         "kind": "type"
+      },
+      {
+        "name": "EntityDirtyListener",
+        "kind": "type"
+      },
+      {
+        "name": "EntityDirtyTracker",
+        "kind": "both"
       },
       {
         "name": "EntityFieldConfig",
@@ -550,6 +574,10 @@
         "kind": "type"
       },
       {
+        "name": "FieldTreeViewItem",
+        "kind": "type"
+      },
+      {
         "name": "FieldValidationError",
         "kind": "type"
       },
@@ -587,6 +615,10 @@
       },
       {
         "name": "formatEntityFieldValue",
+        "kind": "value"
+      },
+      {
+        "name": "formatEntitySaveError",
         "kind": "value"
       },
       {
@@ -938,6 +970,10 @@
         "kind": "value"
       },
       {
+        "name": "preserveActionsColumnWidthOnResize",
+        "kind": "value"
+      },
+      {
         "name": "PropertyColumnConfig",
         "kind": "type"
       },
@@ -1118,7 +1154,15 @@
         "kind": "both"
       },
       {
+        "name": "RelationFieldActionContext",
+        "kind": "type"
+      },
+      {
         "name": "restoreTableRecords",
+        "kind": "value"
+      },
+      {
+        "name": "revalidateFormField",
         "kind": "value"
       },
       {

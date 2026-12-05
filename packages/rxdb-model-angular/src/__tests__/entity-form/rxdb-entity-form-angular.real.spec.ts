@@ -13,6 +13,14 @@ import { EntityFormComponent } from '../../entity-form/rxdb-entity-form-angular'
  * 不复制任何组件逻辑到 spec 内。
  */
 
+function selectOptions(fixture: { detectChanges(): void }, field: HTMLElement): HTMLElement[] {
+  field.querySelector<HTMLButtonElement>('[role=combobox]')!.click();
+  fixture.detectChanges();
+  const trigger = field.querySelector('[role=combobox]')!;
+  const list = document.getElementById(trigger.getAttribute('aria-controls') ?? '');
+  return [...(list?.querySelectorAll<HTMLElement>('[role=option]') ?? [])];
+}
+
 const FIELDS: FormFieldConfig[] = [
   { field: 'name', displayName: '名称', type: 'string', required: true },
   { field: 'active', displayName: '启用', type: 'boolean' },
@@ -103,7 +111,7 @@ describe('EntityFormComponent（真实组件）', () => {
 
     expect(fieldset(fixture, '名称').querySelector('input[type=text]')).toBeTruthy();
     expect(fieldset(fixture, '启用').querySelector('input[type=checkbox]')).toBeTruthy();
-    expect(fieldset(fixture, '状态').querySelector('select')).toBeTruthy();
+    expect(fieldset(fixture, '状态').querySelector('[role=combobox]')).toBeTruthy();
     expect(fieldset(fixture, '截止时间').querySelector('input[type=datetime-local]')).toBeTruthy();
     expect(fieldset(fixture, '分数').querySelector('input[type=number]')).toBeTruthy();
     expect(fieldset(fixture, '数量').querySelector('input[type=number]')).toBeTruthy();
@@ -111,14 +119,14 @@ describe('EntityFormComponent（真实组件）', () => {
     expect(fieldset(fixture, '权重').querySelector('input[type=text]')).toBeTruthy();
     expect(fieldset(fixture, '元数据').querySelector('textarea')).toBeTruthy();
     expect(fieldset(fixture, '属性').querySelector('textarea')).toBeTruthy();
-    expect(fieldset(fixture, '负责人').querySelector('select')).toBeTruthy();
-    expect(fieldset(fixture, '头像').querySelector('select')).toBeTruthy();
+    expect(fieldset(fixture, '负责人').querySelector('[role=combobox]')).toBeTruthy();
+    expect(fieldset(fixture, '头像').querySelector('[role=combobox]')).toBeTruthy();
     expect(fieldset(fixture, '备注').querySelector('input[type=text]')).toBeTruthy();
   });
 
   it('enum 渲染全部枚举值，nullable 时带 (空) 选项', () => {
     const { fixture } = render();
-    const options = [...fieldset(fixture, '状态').querySelectorAll('option')].map(o => o.textContent?.trim());
+    const options = selectOptions(fixture, fieldset(fixture, '状态')).map(o => o.textContent?.trim());
 
     expect(options).toEqual(['(空)', 'new', 'doing', 'done']);
   });
@@ -135,10 +143,10 @@ describe('EntityFormComponent（真实组件）', () => {
     );
     fixture.detectChanges();
 
-    const ownerOptions = [...fieldset(fixture, '负责人').querySelectorAll('option')].map(o => o.textContent?.trim());
+    const ownerOptions = selectOptions(fixture, fieldset(fixture, '负责人')).map(o => o.textContent?.trim());
     expect(ownerOptions).toEqual(['(空)', '张三', '李四']);
 
-    const avatarOptions = [...fieldset(fixture, '头像').querySelectorAll('option')].map(o => o.textContent?.trim());
+    const avatarOptions = selectOptions(fixture, fieldset(fixture, '头像')).map(o => o.textContent?.trim());
     expect(avatarOptions).toEqual(['(空)', 'logo.png']);
   });
 
@@ -166,7 +174,7 @@ describe('EntityFormComponent（真实组件）', () => {
     const { fixture } = render({ mode: 'view' });
 
     expect(fixture.nativeElement.querySelector('input')).toBeNull();
-    expect(fixture.nativeElement.querySelector('select')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[role=combobox]')).toBeNull();
     expect(fixture.nativeElement.querySelector('textarea')).toBeNull();
     expect(fixture.nativeElement.querySelectorAll('.input-ghost').length).toBe(FIELDS.length - 1);
   });
@@ -229,12 +237,10 @@ describe('EntityFormComponent（真实组件）', () => {
 
   it('枚举变更写入解析后的字符串', () => {
     const { fixture, component } = render();
-    const select = fieldset(fixture, '状态').querySelector('select') as HTMLSelectElement;
-
-    select.value = 'done';
-    select.dispatchEvent(new Event('change'));
+    const options = selectOptions(fixture, fieldset(fixture, '状态'));
+    const done = options.find(option => option.textContent?.trim() === 'done')!;
+    done.click();
     fixture.detectChanges();
-
     expect(component.formData()['status']).toBe('done');
   });
 
@@ -468,9 +474,9 @@ describe('EntityFormComponent format 语义控件（真实组件）', () => {
 
   it('enum options 渲染 label 且 disabled 选项不可选', () => {
     const { fixture } = render();
-    const options = [...fieldset(fixture, '状态二').querySelectorAll('option')];
+    const options = selectOptions(fixture, fieldset(fixture, '状态二'));
     expect(options.map(o => o.textContent?.trim())).toEqual(['叉', '勾']);
-    expect((options[1] as HTMLOptionElement).disabled).toBe(true);
+    expect(options[1].getAttribute('aria-disabled')).toBe('true');
   });
 
   it('dateTime display=time / datetime 映射对应输入类型与管道格式', () => {

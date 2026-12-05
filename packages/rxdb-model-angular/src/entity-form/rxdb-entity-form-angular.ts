@@ -4,15 +4,20 @@ import {
   type EntityFormData,
   type FormFieldChangeEvent,
   type FormFieldConfig,
+  type FormFieldValidationError,
   type FormMode,
   type FormValidationResult,
   type RelatedEntityItem,
-  type RelatedEntityProvider
+  type RelatedEntityProvider,
+  type RelationFieldActionContext
 } from '@aiao/rxdb-model';
-import { DatePipe, JsonPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, input, output } from '@angular/core';
+import { DatePipe, JsonPipe, NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, input, output, type TemplateRef } from '@angular/core';
 import { injectEntityForm } from '../headless/bindings';
 import { useModelI18n } from '../i18n';
+import { FormSelectComponent } from './form-select.component';
+
+let nextFormId = 0;
 
 /**
  * 元数据驱动表单组件：按字段类型渲染对应输入控件，支持 create / edit / view 三模式；
@@ -20,9 +25,11 @@ import { useModelI18n } from '../i18n';
  */
 @Component({
   selector: 'rxdb-entity-form',
-  imports: [DatePipe, JsonPipe],
+  imports: [DatePipe, JsonPipe, NgTemplateOutlet, FormSelectComponent],
   template: `<form class="grid grid-cols-1 gap-4 md:grid-cols-2" (submit)="$event.preventDefault(); onSubmit()">
     @for (field of editableFields(); track field.field) {
+      @let error = errorMessages().get(field.field);
+      @let errorId = error ? formId + '-error-' + field.field : null;
       <fieldset class="fieldset" [class.md:col-span-2]="isWideField(field)">
         <legend class="fieldset-legend">
           {{ field.displayName }}
@@ -37,30 +44,29 @@ import { useModelI18n } from '../i18n';
             @case ('boolean') {
               <input
                 class="toggle"
+                [attr.aria-describedby]="errorId"
+                [attr.aria-invalid]="errorId ? true : null"
                 [checked]="!!formData()[field.field]"
                 (change)="onFieldChange(field, $any($event.target).checked)"
                 type="checkbox"
               />
             }
             @case ('enum') {
-              <select
-                class="select"
-                [value]="formData()[field.field] ?? ''"
-                (change)="onFieldChange(field, $any($event.target).value)"
-              >
-                @if (field.nullable) {
-                  <option value="">{{ t('text.98057319c7') }}</option>
-                }
-                @for (val of field.enumValues ?? []; track val) {
-                  <option [disabled]="enumOptionDisabled(field, val)" [value]="val">
-                    {{ enumOptionLabel(field, val) }}
-                  </option>
-                }
-              </select>
+              <rxdb-form-select
+                [allowEmpty]="!!field.nullable"
+                [errorId]="errorId"
+                [label]="field.displayName"
+                [options]="enumSelectOptions(field)"
+                [placeholder]="t('text.98057319c7')"
+                [value]="selectedRelatedId(field)"
+                (valueChange)="onFieldChange(field, $event)"
+              />
             }
             @case ('date') {
               <input
                 class="input"
+                [attr.aria-describedby]="errorId"
+                [attr.aria-invalid]="errorId ? true : null"
                 [type]="dateInputType(field)"
                 [value]="formData()[field.field] ? ($any(formData()[field.field]) | date: datePipeFormat(field)) : ''"
                 (change)="onFieldChange(field, $any($event.target).value)"
@@ -70,6 +76,8 @@ import { useModelI18n } from '../i18n';
               <div class="flex items-center gap-2">
                 <input
                   class="input flex-1"
+                  [attr.aria-describedby]="errorId"
+                  [attr.aria-invalid]="errorId ? true : null"
                   [attr.max]="numericBounds(field).max"
                   [attr.min]="numericBounds(field).min"
                   [attr.step]="numericBounds(field).step ?? 'any'"
@@ -87,6 +95,8 @@ import { useModelI18n } from '../i18n';
               <div class="flex items-center gap-2">
                 <input
                   class="input flex-1"
+                  [attr.aria-describedby]="errorId"
+                  [attr.aria-invalid]="errorId ? true : null"
                   [attr.max]="numericBounds(field).max"
                   [attr.min]="numericBounds(field).min"
                   [attr.step]="numericBounds(field).step ?? '1'"
@@ -103,6 +113,8 @@ import { useModelI18n } from '../i18n';
             @case ('bigint') {
               <input
                 class="input"
+                [attr.aria-describedby]="errorId"
+                [attr.aria-invalid]="errorId ? true : null"
                 [placeholder]="field.placeholder ?? ''"
                 [value]="formData()[field.field] ?? ''"
                 (change)="onFieldChange(field, $any($event.target).value)"
@@ -113,6 +125,8 @@ import { useModelI18n } from '../i18n';
             @case ('binary') {
               <textarea
                 class="textarea min-h-16 font-mono"
+                [attr.aria-describedby]="errorId"
+                [attr.aria-invalid]="errorId ? true : null"
                 [placeholder]="field.placeholder ?? t('text.0f4507b76e')"
                 [value]="binaryToHex(formData()[field.field])"
                 (change)="onFieldChange(field, $any($event.target).value)"
@@ -125,6 +139,8 @@ import { useModelI18n } from '../i18n';
                     <label class="flex items-center gap-2">
                       <input
                         class="checkbox"
+                        [attr.aria-describedby]="errorId"
+                        [attr.aria-invalid]="errorId ? true : null"
                         [checked]="multiSelected(field, val)"
                         [disabled]="enumOptionDisabled(field, val)"
                         (change)="onMultiSelectChange(field, val, $any($event.target).checked)"
@@ -140,6 +156,8 @@ import { useModelI18n } from '../i18n';
               } @else {
                 <input
                   class="input"
+                  [attr.aria-describedby]="errorId"
+                  [attr.aria-invalid]="errorId ? true : null"
                   [placeholder]="field.placeholder ?? t('text.07a7f1dd37')"
                   [value]="$any(formData()[field.field] ?? []).join(', ')"
                   (change)="onFieldChange(field, $any($event.target).value)"
@@ -150,6 +168,8 @@ import { useModelI18n } from '../i18n';
             @case ('numberArray') {
               <input
                 class="input"
+                [attr.aria-describedby]="errorId"
+                [attr.aria-invalid]="errorId ? true : null"
                 [placeholder]="field.placeholder ?? t('text.65c1f50349')"
                 [value]="$any(formData()[field.field] ?? []).join(', ')"
                 (change)="onFieldChange(field, $any($event.target).value)"
@@ -159,6 +179,8 @@ import { useModelI18n } from '../i18n';
             @case ('json') {
               <textarea
                 class="textarea min-h-24"
+                [attr.aria-describedby]="errorId"
+                [attr.aria-invalid]="errorId ? true : null"
                 [placeholder]="field.placeholder ?? 'JSON'"
                 [value]="formData()[field.field] !== null ? (formData()[field.field] | json) : ''"
                 (change)="onFieldChange(field, $any($event.target).value)"
@@ -167,39 +189,30 @@ import { useModelI18n } from '../i18n';
             @case ('keyValue') {
               <textarea
                 class="textarea min-h-24"
+                [attr.aria-describedby]="errorId"
+                [attr.aria-invalid]="errorId ? true : null"
                 [placeholder]="field.placeholder ?? 'JSON'"
                 [value]="formData()[field.field] !== null ? (formData()[field.field] | json) : ''"
                 (change)="onFieldChange(field, $any($event.target).value)"
               ></textarea>
             }
-            @case ('oneToOne') {
-              <select
-                class="select"
-                [value]="formData()[field.field] ?? ''"
-                (change)="onFieldChange(field, $any($event.target).value)"
-              >
-                <option value="">{{ t('text.98057319c7') }}</option>
-                @for (item of relatedItemsMap().get(field.field) ?? []; track item.id) {
-                  <option [value]="item.id">{{ item.displayName }}</option>
-                }
-              </select>
-              @if ((relatedItemsMap().get(field.field) ?? []).length === 0) {
-                <span class="text-warning text-xs" data-testid="relation-empty-hint">
-                  {{ t('text.5366e25b36', { p0: field.displayName }) }}
-                </span>
-              }
-            }
+            @case ('oneToOne')
             @case ('manyToOne') {
-              <select
-                class="select"
-                [value]="formData()[field.field] ?? ''"
-                (change)="onFieldChange(field, $any($event.target).value)"
-              >
-                <option value="">{{ t('text.98057319c7') }}</option>
-                @for (item of relatedItemsMap().get(field.field) ?? []; track item.id) {
-                  <option [value]="item.id">{{ item.displayName }}</option>
-                }
-              </select>
+              <div class="flex items-center gap-2">
+                <rxdb-form-select
+                  [allowEmpty]="true"
+                  [errorId]="errorId"
+                  [label]="field.displayName"
+                  [options]="relatedSelectOptions(field)"
+                  [placeholder]="t('text.98057319c7')"
+                  [value]="selectedRelatedId(field)"
+                  (valueChange)="onFieldChange(field, $event)"
+                />
+                <ng-container
+                  [ngTemplateOutlet]="relationFieldAction() ?? null"
+                  [ngTemplateOutletContext]="relationActionContext(field)"
+                />
+              </div>
               @if ((relatedItemsMap().get(field.field) ?? []).length === 0) {
                 <span class="text-warning text-xs" data-testid="relation-empty-hint">
                   {{ t('text.5366e25b36', { p0: field.displayName }) }}
@@ -211,36 +224,47 @@ import { useModelI18n } from '../i18n';
                 <div class="flex items-center gap-2">
                   <input
                     class="h-9 w-12 cursor-pointer border-0 bg-transparent"
+                    [attr.aria-describedby]="errorId"
+                    [attr.aria-invalid]="errorId ? true : null"
                     [value]="colorValue(field)"
                     (change)="onFieldChange(field, $any($event.target).value)"
                     type="color"
                   />
                   <input
                     class="input flex-1"
+                    [attr.aria-describedby]="errorId"
+                    [attr.aria-invalid]="errorId ? true : null"
                     [placeholder]="field.placeholder ?? '#rrggbb'"
                     [value]="formData()[field.field] ?? ''"
-                    (change)="onFieldChange(field, $any($event.target).value)"
+                    (input)="onFieldChange(field, $any($event.target).value)"
                     type="text"
                   />
                 </div>
               } @else if (isTextareaFormat(field)) {
                 <textarea
                   class="textarea min-h-16"
+                  [attr.aria-describedby]="errorId"
+                  [attr.aria-invalid]="errorId ? true : null"
                   [placeholder]="field.placeholder ?? ''"
                   [value]="formData()[field.field] ?? ''"
-                  (change)="onFieldChange(field, $any($event.target).value)"
+                  (input)="onFieldChange(field, $any($event.target).value)"
                 ></textarea>
               } @else {
                 <input
                   class="input"
+                  [attr.aria-describedby]="errorId"
+                  [attr.aria-invalid]="errorId ? true : null"
                   [placeholder]="field.placeholder ?? ''"
                   [type]="textInputType(field)"
                   [value]="formData()[field.field] ?? ''"
-                  (change)="onFieldChange(field, $any($event.target).value)"
+                  (input)="onFieldChange(field, $any($event.target).value)"
                 />
               }
             }
           }
+        }
+        @if (errorId) {
+          <p class="text-error text-sm" [id]="errorId" role="alert">{{ error }}</p>
         }
         @if (field.helpText) {
           <p class="label">{{ field.helpText }}</p>
@@ -259,11 +283,19 @@ import { useModelI18n } from '../i18n';
 export class EntityFormComponent {
   readonly #modelBinding = useModelI18n();
   #lastInputData: EntityFormData | undefined;
+  protected readonly formId = `rxdb-entity-form-${nextFormId++}`;
+  protected readonly errorMessages = computed(
+    () => new Map(this.fieldErrors()?.map(({ field, message }) => [field, message]))
+  );
 
   readonly fields = input.required<FormFieldConfig[]>();
   readonly data = input.required<EntityFormData>();
+  /** 要在对应控件旁显示的字段错误。 */
+  readonly fieldErrors = input<readonly FormFieldValidationError[]>();
   readonly mode = input<FormMode>('view');
   readonly relatedEntityProvider = input<RelatedEntityProvider>();
+  /** 渲染可编辑关联字段的扩展操作。 */
+  readonly relationFieldAction = input<TemplateRef<RelationFieldActionContext>>();
   readonly showActions = input(true);
 
   readonly fieldChanged = output<FormFieldChangeEvent>();
@@ -483,5 +515,28 @@ export class EntityFormComponent {
       : [];
     const next = checked ? [...list, value] : list.filter(v => v !== value);
     this.onFieldChange(field, next);
+  }
+
+  protected enumSelectOptions(field: FormFieldConfig) {
+    return (field.enumValues ?? []).map(value => ({
+      value,
+      label: this.enumOptionLabel(field, value),
+      disabled: this.enumOptionDisabled(field, value)
+    }));
+  }
+
+  protected relatedSelectOptions(field: FormFieldConfig) {
+    return (this.relatedItemsMap().get(field.field) ?? []).map(({ id, displayName }) => ({
+      value: id,
+      label: displayName
+    }));
+  }
+
+  protected selectedRelatedId(field: FormFieldConfig): string {
+    return String(this.formData()[field.field] ?? '');
+  }
+
+  protected relationActionContext(field: FormFieldConfig): RelationFieldActionContext {
+    return { field, select: id => this.onFieldChange(field, id) };
   }
 }

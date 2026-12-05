@@ -1,0 +1,144 @@
+import { expect, type Browser, type Locator, type Page } from '@playwright/test';
+import { testPointsKey, type TestWriteResult } from '../../src/client/test-points.js';
+import { roleFixture, type Protection, type RoleFixture } from '../fixtures.js';
+import {
+  branchChip,
+  checkUpdates,
+  createTask,
+  enterWorkbench,
+  mergeToMain,
+  pushBranch,
+  syncAction
+} from './collaboration.js';
+import { createRecord, editor, fillField } from './editor.js';
+import { insertCategory, mergedElsewhere } from './elsewhere.js';
+import { t } from './i18n.js';
+import { accountContext, login } from './session.js';
+
+/**
+ * 本机一致性保护（ADMIN-US-250）的双标签页助手：同一账号在同一浏览器上下文里开两个标签页，遮罩 `space-gate`、跟随后的常驻提示
+ * `space-notice`、测试注入点（拉取落地停住、直接写入）与「另一账号每轮向主干合并一个版本」的合并者会话。
+ */
+
+/** 空间遮罩（`data-reason` 为 busy、moved、mirror-dirty、misplaced 等）。 */
+export const gate = (page: Page) => page.getByTestId('space-gate');
+/** 跟随另一个标签页换了位置之后的常驻提示。 */
+export const notice = (page: Page) => page.getByTestId('space-notice');
+
+/** 一个标签页上的分支名：芯片文字的第一段去掉「分支：」前缀；芯片写「主干」时就是「主干」。 */
+export async function chipName(page: Page): Promise<string> {
+  const text = ((await branchChip(page).innerText()).split(/\s*·\s*|\n/)[0] ?? '').trim();
+  const prefix = t('分支：{v0}', { v0: '' });
+  return text.startsWith(prefix) ? text.slice(prefix.length) : text;
+}
+
+/** 被遮罩挡住：点不到（遮罩之外的内容 inert，点击超时），没有命令发出。 */
+export async function blocked(target: Locator) {
+  await expect(target.click({ timeout: 1000 })).rejects.toThrow();
+}
+
+/**
+ * 编辑者进入工作台，建分支「补货」与「调价」（停在「调价」上，上面有一条未推送的修改）。`protection` 是工作台的初始主干保护，
+ * `restock` 为 true 时「补货」上也有一条未推送的修改。
+ */
+export async function oneTab(page: Page, protection: Protection = 'review', restock = false) {
+  const fixture = await roleFixture(page.request, 0, protection);
+  await login(page, fixture.accounts.editor);
+  await enterWorkbench(page);
+  await createTask(page, '补货');
+  if (restock) await createRecord(page, '资产分类', { 分类名: '补货上的修改' });
+  await createTask(page, '调价');
+  await createRecord(page, '资产分类', { 分类名: '调价上的修改' });
+  return fixture;
+}
+
+/** 两个标签页停在同一个空间的同一条分支「调价」上（同 {@link oneTab}）：`other` 是同一浏览器上下文里再开的那一页。 */
+export async function twoTabs(page: Page, protection: Protection = 'review', restock = false) {
+  const fixture = await oneTab(page, protection, restock);
+  const other = await page.context().newPage();
+  await other.goto(page.url());
+  await expect(branchChip(other)).toContainText(t('分支：{v0}', { v0: '调价' }), { timeout: 20_000 });
+  return { other, fixture };
+}
+
+/** 另一账号（无需审核的合并者）向主干合并 1 个版本：在自己的浏览器上下文里保存、推送并一键合并到主干。 */
+export async function mainVersion(browser: Browser, baseURL: string | undefined, fixture: RoleFixture, name: string) {
+  const context = await browser.newContext({ baseURL });
+  const merger = await context.newPage();
+  await login(merger, fixture.accounts.merger);
+  await enterWorkbench(merger);
+  await createRecord(merger, '资产分类', { 分类名: name });
+  await pushBranch(merger);
+  await mergeToMain(merger);
+  await context.close();
+}
+
+/** 合并者的会话：登录一次，之后每次 `next()` 绕过界面向主干合并一个版本（记录名「主干 n」）。 */
+export async function mainMerger(browser: Browser, baseURL: string | undefined, fixture: RoleFixture) {
+  const side = await accountContext(browser, baseURL, fixture.accounts.merger);
+  await enterWorkbench(side.page);
+  let count = 0;
+  return {
+    next: async () => {
+      count += 1;
+      const name = `主干${count}`;
+      await mergedElsewhere(side.page, fixture, fixture.accounts.merger.id, name, insertCategory(name));
+      return name;
+    },
+    close: () => side.context.close()
+  };
+}
+
+/**
+ * 在页面加载之前挂上 `pull-landing` 注入点：拉取切到主干镜像之后停住，页面上记一个标记供用例等待；`release` 为 true 时
+ * 用例可以经 `globalThis.__releasePullLanding()` 放行，否则一直停着（模拟落地途中被关掉）。
+ */
+export async function holdPullLanding(page: Page, release: boolean) {
+  await page.addInitScript(
+    ({ key, release }) => {
+      Object.assign(globalThis, {
+        [key]: {
+          'pull-landing': () =>
+            new Promise<void>(resolve => {
+              document.documentElement.dataset['testPoint'] = 'pull-landing';
+              if (release) Object.assign(globalThis, { __releasePullLanding: resolve });
+            })
+        }
+      });
+    },
+    { key: testPointsKey, release }
+  );
+}
+
+/** 经测试注入点在这一页的库里各写一条分类（不经界面、不经遮罩的任何拦截），交回写入前后本页记住的分支与库里的真实位置。 */
+export async function directWrite(page: Page, names: readonly string[]): Promise<TestWriteResult> {
+  return page.evaluate(
+    ({ key, names }) => {
+      const points = Reflect.get(globalThis, key) as {
+        write(entity: string, records: { name: string }[]): Promise<TestWriteResult>;
+      };
+      return points.write(
+        'AssetCategory',
+        names.map(name => ({ name }))
+      );
+    },
+    { key: testPointsKey, names: [...names] }
+  );
+}
+
+/** 点同步按钮的「拉取」（同步按钮还不是拉取时先检查更新），等内核停在 `pull-landing` 注入点上。 */
+export async function startPull(page: Page) {
+  const action = syncAction(page);
+  if ((await action.getAttribute('data-action')) !== 'pull') await checkUpdates(page);
+  await expect(action).toHaveAttribute('data-action', 'pull');
+  await action.click();
+  await expect(page.locator('html')).toHaveAttribute('data-test-point', 'pull-landing');
+}
+
+/** 在实体页打开「+ 新增」对话框、填一个字段、不保存：这个标签页有未保存的输入。 */
+export async function unsavedForm(page: Page, value: string) {
+  await editor(page)
+    .getByRole('button', { name: t('+ 新增'), exact: true })
+    .click();
+  await fillField(page, '分类名', value);
+}

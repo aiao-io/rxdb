@@ -1,0 +1,144 @@
+import { I18nProvider } from '@aiao/rxdb-i18n-react';
+import type { EntityListProps } from '@aiao/rxdb-model-react';
+import { recordIdsFilter, recordListSearch, shellLocation } from '@rxdb-admin-template/collaboration/auth';
+import { act, cleanup, render } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createWorkbenchI18n } from '../i18n/workbench-i18n';
+import EntityListPage from './entity-list-page';
+
+/** 该实体不带条件的记录数（`useCount` 的替身）：`null` 是还没数完。 */
+const counting = vi.hoisted(() => ({ total: null as number | null, queries: [] as unknown[] }));
+vi.mock('@aiao/rxdb-react', () => ({
+  useRxDB: () => ({ config: { entities: [] } }),
+  useCount: (_entity: unknown, options: unknown) => {
+    counting.queries.push(options);
+    return { value: counting.total ?? 0, hasValue: counting.total !== null, isLoading: counting.total === null };
+  }
+}));
+vi.mock('../entities/entity-registry', () => ({ findWorkbenchEntity: () => ({}) }));
+/** 实体列表的替身：把收到的初始筛选与固定条件写出来。 */
+vi.mock('@aiao/rxdb-model-react', () => ({
+  EntityList: (props: EntityListProps) => (
+    <pre data-testid='entity-list-probe'>
+      {JSON.stringify({ initialFilter: props.initialFilter ?? null, fixedQuery: props.fixedQuery ?? null })}
+    </pre>
+  )
+}));
+
+const i18n = createWorkbenchI18n();
+
+/** 在数据路由里渲染实体页，返回视图与路由（读当前地址）。 */
+function page(path: string) {
+  const router = createMemoryRouter(
+    [
+      { path: '/s/:space/entities/:namespace/:name', element: <EntityListPage /> },
+      { path: '/entities/:namespace/:name', element: <EntityListPage /> }
+    ],
+    { initialEntries: [path] }
+  );
+  const view = render(
+    <I18nProvider value={i18n}>
+      <RouterProvider router={router} />
+    </I18nProvider>
+  );
+  return { view, router };
+}
+
+/** 实体列表收到的入参。 */
+function probe(view: ReturnType<typeof render>): { initialFilter: string | null; fixedQuery: unknown } {
+  return JSON.parse(view.getByTestId('entity-list-probe').textContent ?? '{}');
+}
+
+/** 400 个记录标识：编码后超过放进地址的阈值。 */
+const many = Array.from({ length: 400 }, (_, index) => `record-${index}`);
+
+describe('实体页的记录清单与筛选入参（ADMIN-US-238 AC#5、AC#10）', () => {
+  afterEach(() => cleanup());
+
+  it('地址的 filter 参数原样作为列表的初始筛选，没有固定条件与记录清单的说明', () => {
+    const search = recordListSearch(['a', 'missing']);
+    const { view } = page(`/s/a~app/entities/assets/Asset${search}`);
+    expect(probe(view)).toEqual({ initialFilter: JSON.stringify(recordIdsFilter(['a', 'missing'])), fixedQuery: null });
+    expect(view.queryByTestId('space-entity-record-list')).toBeNull();
+  });
+
+  it('经内核暂存的记录清单：只列出清单里的记录并写明条数；点「显示全部」去掉清单，列出全部记录', async () => {
+    const search = recordListSearch(many, () => 'spec-key');
+    const { view, router } = page(`/s/a~app/entities/assets/Asset${search}`);
+    expect(probe(view).fixedQuery).toEqual(recordIdsFilter(many));
+    const notice = view.getByTestId('space-entity-record-list');
+    expect(notice.getAttribute('role')).toBe('status');
+    expect(notice.textContent).toContain('400');
+    await act(async () => view.getByTestId('space-entity-show-all').click());
+    expect(router.state.location.search).toBe('');
+    expect(router.state.location.pathname).toBe('/s/a~app/entities/assets/Asset');
+    expect(view.queryByTestId('space-entity-record-list')).toBeNull();
+    expect(probe(view).fixedQuery).toBeNull();
+  });
+
+  it('刷新后（暂存里已没有这份清单）列出全部记录，并提示这份记录清单已失效', () => {
+    const { view } = page('/s/a~app/entities/assets/Asset?records=gone');
+    expect(probe(view).fixedQuery).toBeNull();
+    expect(view.getByTestId('space-entity-record-list-expired').textContent).toBe(i18n.t('space.recordListExpired'));
+    expect(view.queryByTestId('space-entity-show-all')).toBeNull();
+  });
+});
+
+describe('工作台实体页的空态（ADMIN-US-240 AC#2）', () => {
+  afterEach(() => {
+    cleanup();
+    shellLocation.set({ kind: 'local' });
+    counting.total = null;
+    counting.queries.length = 0;
+  });
+
+  /** 把位置信号设为工作台，授权用给定的角色与权限。 */
+  function enterWorkbench(role: 'viewer' | 'editor', permissions: readonly string[]) {
+    shellLocation.set({
+      kind: 'space',
+      teamId: 'team',
+      appId: 'assets',
+      name: '工作台',
+      role,
+      permissions,
+      loading: false
+    });
+  }
+
+  it('编辑者：一条记录都没有时列表上方写明还没有记录、可以用「+ 新增」录入，没有「从本机数据导入…」（D-28 已移除）；数的是不带条件的记录数', async () => {
+    enterWorkbench('editor', ['read', 'edit']);
+    counting.total = 0;
+    const { view } = page('/entities/assets/Asset');
+    const empty = view.getByTestId('space-empty-state');
+    expect(empty.getAttribute('role')).toBe('status');
+    expect(empty.textContent).toContain(i18n.t('space.emptyTitle'));
+    expect(empty.textContent).toContain(i18n.t('space.emptyAdd'));
+    expect(empty.textContent).not.toContain(i18n.t('space.emptyReadonly'));
+    expect(view.queryByTestId('space-empty-import')).toBeNull();
+    expect(empty.querySelector('button')).toBeNull();
+    expect(counting.queries.at(-1)).toEqual({ where: { combinator: 'and', rules: [] } });
+  });
+
+  it('只读成员：写明有编辑权的成员可以添加，没有动作', () => {
+    enterWorkbench('viewer', ['read']);
+    counting.total = 0;
+    const { view } = page('/entities/assets/Asset');
+    const empty = view.getByTestId('space-empty-state');
+    expect(empty.textContent).toContain(i18n.t('space.emptyReadonly'));
+    expect(empty.querySelector('button')).toBeNull();
+  });
+
+  it('有记录、还没数完与本机数据子树里都没有空态', () => {
+    enterWorkbench('editor', ['read', 'edit']);
+    counting.total = 2;
+    expect(page('/entities/assets/Asset').view.queryByTestId('space-empty-state')).toBeNull();
+    cleanup();
+    counting.total = null;
+    expect(page('/entities/assets/Asset').view.queryByTestId('space-empty-state')).toBeNull();
+    cleanup();
+    counting.total = 0;
+    shellLocation.set({ kind: 'local' });
+    expect(page('/entities/assets/Asset').view.queryByTestId('space-empty-state')).toBeNull();
+  });
+});

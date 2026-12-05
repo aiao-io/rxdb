@@ -1,0 +1,1203 @@
+import { expect, test, type Browser, type BrowserContext, type Page, type Request } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { diffRecords } from '../../src/changes.js';
+import type { Records } from '../../src/model.js';
+import { roleFixture, type RoleFixture } from '../fixtures.js';
+import {
+  accountContext,
+  act,
+  anotherDevice,
+  api,
+  bilingual,
+  branchChip,
+  cancelConflicts,
+  cancelUpdate,
+  chooseConflict,
+  closeBranchMenu,
+  confirmConflicts,
+  confirmUpdate,
+  conflictItem,
+  countCommands,
+  createPr,
+  createRecord,
+  createTask,
+  editor,
+  editRecord,
+  enterWorkbench,
+  entityTab,
+  exchangeCommit,
+  expectList,
+  expectUnpushed,
+  fillField,
+  freshOtp,
+  insertCategory,
+  login,
+  loseReceipts,
+  mergedElsewhere,
+  openBranch,
+  openBranchMenu,
+  openView,
+  pullBranch,
+  pushBranch,
+  recordValue,
+  renameCategory,
+  rows,
+  scope,
+  secondTab,
+  state,
+  syncAction,
+  syncGroup,
+  t,
+  unsavedInput,
+  updateBranch,
+  updateConfirm,
+  updateConfirmLines,
+  updateConflicts,
+  updateEntry,
+  updateResult,
+  whileOffline
+} from '../support/index.js';
+
+/**
+ * 更新分支（ADMIN-US-256 步骤二）的三端用例：三个 Playwright 项目跑同一份文件，入口、冲突处理、确认框、结果提示与 testid 三端相同。
+ * 三方推导、重放、接替登记与回退都在协作包内核里，三端没有各自的代码；内核单测见 `src/client/branch-update.spec.ts`、
+ * `src/client/team-tasks.spec.ts`「更新分支：本机重放与接替登记（ADMIN-US-256 步骤三、四）」与 `src/client/sync-workbench.spec.ts`
+ * 「更新分支（ADMIN-US-256 步骤二、三）」。
+ */
+
+const category = (name: string, description: string | null = null) => ({
+  entity: 'AssetCategory',
+  fields: { name, description }
+});
+/** 按原文匹配的正则（译文里的标点不当作正则语法）。 */
+const literal = (text: string) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+/** 分支下拉旁芯片上的落后数。 */
+const behindCount = (page: Page) => page.getByTestId('branch-chip-behind');
+
+/** 发往协作命令入口的请求（拦截用），与 support 里的同一地址。 */
+const commandEntry = '**/collaboration-api/workspaces/*/*/commands';
+/** 「我的修改」页与需要处理区块（条目 `attention-item`、动作 `attention-action`、结果 `attention-result`）。 */
+const myChanges = (page: Page) => page.getByTestId('my-changes');
+const attention = (page: Page) => myChanges(page).getByTestId('my-changes-attention');
+const itemOf = (page: Page, kind: string) =>
+  attention(page).locator(`[data-testid="attention-item"][data-kind="${kind}"]`);
+const actionOf = (page: Page, kind: string, action: string) =>
+  itemOf(page, kind).locator(`[data-testid="attention-action"][data-action="${action}"]`);
+/** 侧栏「我的修改」入口上的需要处理数。 */
+const attentionCount = (page: Page) => page.getByTestId('space-my-changes').first().getByTestId('sync-attention-count');
+/** 经侧栏打开「我的修改」，等清单载入完。 */
+async function openMyChanges(page: Page) {
+  await openView(page, '我的修改');
+  await expect(myChanges(page)).toBeVisible();
+  await expect(myChanges(page).locator('[data-loading]')).toHaveCount(0);
+}
+/** 某个元素经 `aria-describedby` 读出的原因。 */
+async function describedReason(page: Page, target: ReturnType<Page['getByTestId']>) {
+  const id = await target.getAttribute('aria-describedby');
+  return id ? page.locator(`[id="${id}"]`).textContent() : null;
+}
+/** 把修改搬过去的冲突处理对话框（`conflict-dialog`，场景 `move`）：目标一侧是主干（AC#7）或更新后的分支（AC#4）。 */
+const moveConflicts = (page: Page, target: 'main' | 'successor') =>
+  page.locator(`[data-testid="conflict-dialog"][data-scene="move"][data-target="${target}"]`);
+
+/**
+ * 记下页面发往云端的写请求与版本下发（命令入口的 POST、读取函数的 POST），离线用例断言一条都没有。会话层的联网探测（ADMIN-US-252
+ * 的重试）是 GET，不算。
+ */
+function cloudRequests(page: Page) {
+  const sent: string[] = [];
+  page.on('request', (request: Request) => {
+    const url = request.url();
+    if (request.method() === 'POST' && (url.includes('/commands') || url.includes('/rest/v1/rpc/'))) sent.push(url);
+  });
+  return sent;
+}
+
+/** 管理员的浏览器上下文（准备主干、让主干前进；无需审核的工作台里管理员有合并权）。 */
+async function adminSide(browser: Browser, baseURL: string | undefined, fixture: RoleFixture) {
+  const admin = await accountContext(browser, baseURL, fixture.accounts.admin);
+  return { ...admin, id: fixture.accounts.admin.id };
+}
+
+/** 以管理员的会话绕过界面把主干从 `before` 改成 `after`（一键合并，主干前进 1 个版本）。 */
+async function advanceMain(admin: { page: Page; id: string }, fixture: RoleFixture, before: Records, after: Records) {
+  await mergedElsewhere(
+    admin.page,
+    fixture,
+    admin.id,
+    `主干-${randomUUID().slice(0, 8)}`,
+    diffRecords(before, after, () => 'assets')
+  );
+}
+
+/** 等 ↓N 跟上再拉取，之后分支菜单与芯片写明落后 `behind`。 */
+async function pullBehind(page: Page, behind: number) {
+  await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveText(String(behind), { timeout: 30_000 });
+  await pullBranch(page);
+  await expect(behindCount(page)).toContainText(t('落后 {v0}', { v0: behind }));
+}
+
+/**
+ * 无需审核的工作台：管理员先把「办公」合进主干；编辑者建分支「调价」、推送 2 个版本，再新增 1 项不推送；管理员随后让主干前进
+ * `mainVersions` 个版本（每个新增一条分类，与分支不冲突），编辑者拉取，分支落后 `mainVersions`。
+ */
+async function pushedBehind(page: Page, browser: Browser, baseURL: string | undefined, mainVersions = 3) {
+  const fixture = await roleFixture(page.request, 0, 'none');
+  const admin = await adminSide(browser, baseURL, fixture);
+  const office = randomUUID();
+  await advanceMain(admin, fixture, {}, { [office]: category('办公', '旧说明') });
+  await login(page, fixture.accounts.editor);
+  await enterWorkbench(page);
+  await createTask(page, '调价');
+  await createRecord(page, '资产分类', { 分类名: '第一个版本' });
+  await pushBranch(page);
+  await createRecord(page, '资产分类', { 分类名: '第二个版本' });
+  await pushBranch(page);
+  await createRecord(page, '资产分类', { 分类名: '只在此设备' });
+  await expectUnpushed(page, 1);
+  for (let index = 1; index <= mainVersions; index++)
+    await advanceMain(admin, fixture, {}, { [randomUUID()]: category(`主干${index}`) });
+  await admin.context.close();
+  await pullBehind(page, mainVersions);
+  return { fixture, office };
+}
+
+test.describe('仅在此设备的分支（ADMIN-US-256 步骤二前半）', () => {
+  test('更新仅在此设备的分支（离线）：冲突处理恰好列出 2 处，取消零变化；按所选完成后不发云端请求、分支名与状态不变，↑N 等于仍与主干不同的记录数（AC#2）', async ({
+    page,
+    browser,
+    baseURL
+  }) => {
+    const fixture = await roleFixture(page.request, 0, 'none');
+    const admin = await adminSide(browser, baseURL, fixture);
+    const [a, b, c] = [randomUUID(), randomUUID(), randomUUID()];
+    const main0: Records = {
+      [a]: category('办公', '旧说明'),
+      [b]: category('仓储', '旧仓储'),
+      [c]: category('闲置', '没人动')
+    };
+    await advanceMain(admin, fixture, {}, main0);
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    await createTask(page, '调价');
+    // 4 项修改：办公与仓储的说明（主干也改了同一字段）、闲置的名称（主干改了它的说明）、新增一条
+    await editRecord(page, '资产分类', ['name', '办公'], { 说明: ['旧说明', '我的说明'] });
+    await editRecord(page, '资产分类', ['name', '仓储'], { 说明: ['旧仓储', '我的仓储'] });
+    await editRecord(page, '资产分类', ['name', '闲置'], { 分类名: ['闲置', '闲置二'] });
+    await createRecord(page, '资产分类', { 分类名: '新增的' });
+    await expectUnpushed(page, 4);
+    await advanceMain(admin, fixture, main0, {
+      [a]: category('办公', '主干A'),
+      [b]: category('仓储', '主干B'),
+      [c]: category('闲置', '主干C')
+    });
+    await admin.context.close();
+    await pullBehind(page, 1);
+    const sent = cloudRequests(page);
+    await whileOffline(page, async () => {
+      // 等页面认出离线再点：第一段在点击时按在线状态决定取不取回云端主干
+      await expect(page.getByTestId('sync-status')).toHaveText(t('离线'));
+      // 仅在此设备的分支离线照常可用
+      await updateBranch(page);
+      await expect(updateConflicts(page)).toBeVisible();
+      await expect(updateConflicts(page).getByTestId('conflict-item')).toHaveCount(2);
+      await expect(conflictItem(page, `${a}/description`)).toBeVisible();
+      await expect(conflictItem(page, `${b}/description`)).toBeVisible();
+      // 取消：列表、↑N、芯片都不变
+      await cancelConflicts(page);
+      await expectUnpushed(page, 4);
+      await expect(behindCount(page)).toContainText(t('落后 {v0}', { v0: 1 }));
+      await expectList(page, '资产分类', 'name', ['办公', '仓储', '闲置二', '新增的']);
+      // 重新进入：1 处用我的、1 处用主干的
+      await updateBranch(page);
+      await chooseConflict(page, `${a}/description`, 'source');
+      await chooseConflict(page, `${b}/description`, 'target');
+      await confirmConflicts(page);
+      await expect(updateConfirm(page)).toHaveAttribute('data-kind', 'local');
+      const lines = await updateConfirmLines(page);
+      expect(lines).toContain(t('主干的 {v0} 个新版本将并进分支「{v1}」', { v0: 1, v1: '调价' }));
+      expect(lines).toContain(t('不会推送，修改仍只存在于此设备'));
+      expect(lines).toContain(t('当前离线：只并入此设备已有的主干版本'));
+      const result = await confirmUpdate(page);
+      await expect(result).toHaveAttribute('data-outcome', 'done');
+      await expect(result).toHaveAttribute('data-kind', 'local');
+      await expect(result).toContainText(t('已并入主干的 {v0} 个版本', { v0: 1 }));
+      await expect(result).toContainText(t('修改仍只存在于此设备，没有推送'));
+      // 最新主干加我的修改：用我的那处是我的值，用主干的那处是主干的值，闲置两人改的不同字段都在
+      await expectList(page, '资产分类', 'name', ['办公', '仓储', '闲置二', '新增的']);
+      await expectList(page, '资产分类', 'description', ['我的说明', '主干B', '主干C', null]);
+      // 仍与主干不同的记录：办公、闲置、新增的（仓储已与主干相同）
+      await expectUnpushed(page, 3);
+      await expect(behindCount(page)).toHaveCount(0);
+      await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'local');
+      await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: '调价' }));
+      // 在离线期间断言：恢复联网之后的重读不算进这次更新
+      expect(sent).toEqual([]);
+    });
+  });
+
+  test('更新做不成时零变化：未保存输入定位到表单，本机写入被拒时写明撞了主干的哪条记录并能跳过去（AC#6）', async ({
+    page,
+    browser,
+    baseURL
+  }) => {
+    const fixture = await roleFixture(page.request, 0, 'none');
+    const admin = await adminSide(browser, baseURL, fixture);
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    await createTask(page, '调价');
+    await createRecord(page, '资产分类', { 分类名: '同名分类' });
+    // 同事把同名的分类合进主干（分类名唯一）
+    await advanceMain(admin, fixture, {}, { [randomUUID()]: category('同名分类') });
+    await admin.context.close();
+    await pullBehind(page, 1);
+    // 未保存的输入：被拦下，焦点回到表单，不打开冲突处理与确认框
+    await entityTab(page, '资产分类');
+    await editor(page)
+      .getByRole('button', { name: t('+ 新增'), exact: true })
+      .click();
+    await fillField(page, '分类名', '没保存的分类');
+    await expect(unsavedInput(page)).toBeVisible();
+    // 对话框是模态的：鼠标点不到顶栏，这里直接派发点击
+    await branchChip(page).dispatchEvent('click');
+    await page.getByTestId('branch-update').dispatchEvent('click');
+    await expect(page.getByText(t('先在编辑界面里保存或取消未保存的输入'), { exact: true }).first()).toBeVisible();
+    await expect(updateConfirm(page)).toHaveCount(0);
+    const input = page.getByRole('group', { name: new RegExp(`^${t('分类名')}( \\*)?$`) }).locator('input');
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue('没保存的分类');
+    await page.getByRole('button', { name: t('取消'), exact: true }).click();
+    await expect(unsavedInput(page)).toHaveCount(0);
+    // 本机写入被拒（定向检查撞了唯一键）：没有冲突，直接是确认框；确认后结果提示写明撞了主干上的哪条，分支与 ↑N 不变
+    await updateBranch(page);
+    const result = await confirmUpdate(page);
+    await expect(result).toHaveAttribute('data-outcome', 'refused');
+    await expect(result).toContainText(t('更新分支没有完成：合并之后有检查不通过，分支与修改都没有变'));
+    const problem = result.getByTestId('branch-update-problem');
+    await expect(problem).toHaveCount(1);
+    // 字段标签取应用传给协作界面的标签：分类的名称在协作界面里写「名称」（apps/*/collaboration-labels.ts），表单上的「分类名」不是它
+    await expect(problem).toContainText(
+      t('「{v0}」的「{v1}」与主干上的「{v2}」撞了：{v3}', {
+        v0: '同名分类',
+        v1: t('名称'),
+        v2: '同名分类',
+        v3: t('名称必须唯一')
+      })
+    );
+    await expect(result).toContainText(t('改掉其中一方后再更新分支'));
+    await expectUnpushed(page, 1);
+    await expect(behindCount(page)).toContainText(t('落后 {v0}', { v0: 1 }));
+    await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: '调价' }));
+    await problem.getByRole('button', { name: t('转到这条记录'), exact: true }).click();
+    await expect(page).toHaveURL(/\/entities\/assets\/AssetCategory\?filter=/);
+  });
+});
+
+test.describe('已推送的分支（ADMIN-US-256 步骤二后半）', () => {
+  test(
+    '更新已推送的分支：确认框写明并入 3 个主干版本、推送到哪条分支、谁能看到与 1 项只在此设备的修改，取消零变化；确认后不刷新即是最新主干加我的修改，芯片已推送且不落后，轮次不变，第二个标签页跟随（AC#1）',
+    bilingual,
+    async ({ page, browser, baseURL }) => {
+      const { fixture } = await pushedBehind(page, browser, baseURL);
+      const before = await state(page, fixture, fixture.workbench);
+      const original = before.tasks.find(task => task.name === '调价')!;
+      const round = await syncGroup(page).getAttribute('data-sync-round');
+      const other = await secondTab(page);
+      // 等第二个标签页进入完、停在同一条分支上：它进入时占着独占段，这时点更新会以「另一个标签页正在进入工作台」被拒
+      await expect(branchChip(other)).toHaveAttribute('data-branch-state', 'pushed', { timeout: 30_000 });
+      await expect(behindCount(other)).toContainText(t('落后 {v0}', { v0: 3 }));
+      await updateBranch(page);
+      await expect(updateConfirm(page)).toHaveAttribute('data-kind', 'pushed');
+      expect(await updateConfirmLines(page)).toEqual([
+        t('会把主干的 {v0} 个版本并进分支并一并推送', { v0: 3 }),
+        t('推送到「{v0}」', { v0: '调价' }),
+        t('本工作台有查看权的成员都能看到'),
+        t('其中 {v0} 项是未推送、只存在于此设备的修改', { v0: 1 }),
+        t('原来的 {v0} 个版本收进「更新前的历史」，更新后的分支从 1 个版本开始', { v0: 2 })
+      ]);
+      // 取消：零变化
+      await cancelUpdate(page);
+      await expectUnpushed(page, 1);
+      await expect(behindCount(page)).toContainText(t('落后 {v0}', { v0: 3 }));
+      expect((await state(page, fixture, fixture.workbench)).tasks).toEqual(before.tasks);
+      // 确认
+      await updateBranch(page);
+      const result = await confirmUpdate(page);
+      await expect(result).toHaveAttribute('data-outcome', 'done');
+      await expect(result).toHaveAttribute('data-kind', 'pushed');
+      await expect(result).toContainText(t('已并入主干的 {v0} 个版本', { v0: 3 }));
+      await expect(result).toContainText(t('已推送到「{v0}」', { v0: '调价' }));
+      await expect(syncGroup(page)).toHaveAttribute('data-sync-round', round!);
+      await expectList(page, '资产分类', 'name', [
+        '办公',
+        '第一个版本',
+        '第二个版本',
+        '只在此设备',
+        '主干1',
+        '主干2',
+        '主干3'
+      ]);
+      await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'pushed');
+      await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: '调价' }));
+      await expectUnpushed(page, 0);
+      await expect(behindCount(page)).toHaveCount(0);
+      // 云端：原分支已被接替，接替分支以最新主干为起点、只有 1 个版本，作者是我，说明写明并入了几个主干版本；主干不变
+      const after = await state(page, fixture, fixture.workbench);
+      expect(after.head).toBe(before.head);
+      const [successor] = await rows<{ id: string; base: string; head: string; succeeded_from: string }>(
+        page,
+        fixture,
+        `admin_tasks?${scope(fixture.workbench)}&succeeded_from=eq.${original.id}&select=id,base,head,succeeded_from`
+      );
+      expect(successor.base).toBe(before.head);
+      const [version] = await rows<{ parent_ids: string[]; author_id: string; message: string }>(
+        page,
+        fixture,
+        `admin_commits?${scope(fixture.workbench)}&id=eq.${encodeURIComponent(successor.head)}&select=parent_ids,author_id,message`
+      );
+      expect(version).toEqual({
+        parent_ids: [before.head],
+        author_id: fixture.accounts.editor.id,
+        // 版本说明按更新时的界面语言写下（successionMessage 经 tx）：英文项目里是英文
+        message: t('更新分支：并入主干的 {v0} 个版本', { v0: 3 })
+      });
+      const [replaced] = await rows<{ succeeded_by: string | null }>(
+        page,
+        fixture,
+        `admin_tasks?${scope(fixture.workbench)}&id=eq.${original.id}&select=succeeded_by`
+      );
+      expect(replaced.succeeded_by).toBe(successor.id);
+      // 第二个标签页不刷新即跟随：同样的数据与芯片
+      await expect(branchChip(other)).toHaveAttribute('data-branch-state', 'pushed', { timeout: 30_000 });
+      await expect(behindCount(other)).toHaveCount(0);
+      await expectList(other, '资产分类', 'name', [
+        '办公',
+        '第一个版本',
+        '第二个版本',
+        '只在此设备',
+        '主干1',
+        '主干2',
+        '主干3'
+      ]);
+      await other.close();
+    }
+  );
+
+  test('更新已推送的分支：主干已含分支的全部修改时照常接替，确认框写明更新后没有修改，云端接替分支以最新主干为起点、没有版本（AC#1）', async ({
+    page,
+    browser,
+    baseURL
+  }) => {
+    const fixture = await roleFixture(page.request, 0, 'none');
+    const admin = await adminSide(browser, baseURL, fixture);
+    const office = randomUUID();
+    const main0: Records = { [office]: category('办公', '旧说明') };
+    await advanceMain(admin, fixture, {}, main0);
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    await createTask(page, '调价');
+    await editRecord(page, '资产分类', ['name', '办公'], { 说明: ['旧说明', '同一个说明'] });
+    await pushBranch(page);
+    // 主干的新版本里已有同样的取值
+    await advanceMain(admin, fixture, main0, { [office]: category('办公', '同一个说明') });
+    await admin.context.close();
+    await pullBehind(page, 1);
+    const before = await state(page, fixture, fixture.workbench);
+    const original = before.tasks.find(task => task.name === '调价')!;
+    await updateBranch(page);
+    expect(await updateConfirmLines(page)).toContain(t('更新后这条分支没有修改'));
+    const result = await confirmUpdate(page);
+    await expect(result).toHaveAttribute('data-outcome', 'done');
+    await expect(result).toContainText(t('更新后这条分支没有修改'));
+    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'pushed');
+    await expectUnpushed(page, 0);
+    const [successor] = await rows<{ base: string; head: string }>(
+      page,
+      fixture,
+      `admin_tasks?${scope(fixture.workbench)}&succeeded_from=eq.${original.id}&select=base,head`
+    );
+    expect(successor).toEqual({ base: before.head, head: before.head });
+  });
+
+  test(
+    '更新已推送的分支：冲突按所选完成后云端只有 1 个版本、↑N 为 0，送审生成的合并预览没有冲突（AC#2）',
+    bilingual,
+    async ({ page, browser, baseURL }) => {
+      const fixture = await roleFixture(page.request, 0, 'none');
+      const admin = await adminSide(browser, baseURL, fixture);
+      const [a, b] = [randomUUID(), randomUUID()];
+      const main0: Records = { [a]: category('办公', '旧说明'), [b]: category('仓储', '旧仓储') };
+      await advanceMain(admin, fixture, {}, main0);
+      await login(page, fixture.accounts.editor);
+      await enterWorkbench(page);
+      await createTask(page, '调价');
+      await editRecord(page, '资产分类', ['name', '办公'], { 说明: ['旧说明', '我的说明'] });
+      await editRecord(page, '资产分类', ['name', '仓储'], { 说明: ['旧仓储', '我的仓储'] });
+      await pushBranch(page);
+      await advanceMain(admin, fixture, main0, { [a]: category('办公', '主干A'), [b]: category('仓储', '主干B') });
+      await admin.context.close();
+      await pullBehind(page, 1);
+      await updateBranch(page);
+      await expect(updateConflicts(page).getByTestId('conflict-item')).toHaveCount(2);
+      await chooseConflict(page, `${a}/description`, 'source');
+      await chooseConflict(page, `${b}/description`, 'target');
+      await confirmConflicts(page);
+      await expect(updateConfirm(page)).toHaveAttribute('data-kind', 'pushed');
+      const result = await confirmUpdate(page);
+      await expect(result).toHaveAttribute('data-outcome', 'done');
+      await expectList(page, '资产分类', 'description', ['我的说明', '主干B']);
+      await expectUnpushed(page, 0);
+      // 云端：同名的接替分支以最新主干为起点、只有 1 个版本
+      const current = await state(page, fixture, fixture.workbench);
+      const [successor] = await rows<{ id: string; name: string; base: string; head: string }>(
+        page,
+        fixture,
+        `admin_tasks?${scope(fixture.workbench)}&succeeded_from=not.is.null&select=id,name,base,head`
+      );
+      expect(successor.name).toBe('调价');
+      expect(successor.base).toBe(current.head);
+      const [version] = await rows<{ parent_ids: string[] }>(
+        page,
+        fixture,
+        `admin_commits?${scope(fixture.workbench)}&id=eq.${encodeURIComponent(successor.head)}&select=parent_ids`
+      );
+      expect(version.parent_ids).toEqual([current.head]);
+      // 接替分支送审：合并预览没有冲突
+      const submitted = await act(page, fixture.workbench, {
+        type: 'submit',
+        id: randomUUID(),
+        taskId: successor.id,
+        title: '调价',
+        description: '',
+        expectedSource: successor.head
+      });
+      expect(Number(submitted['conflictCount'])).toBe(0);
+    }
+  );
+
+  test('更新入口停用并读出原因：已推送而离线、有进行中的变更请求；失去编辑权后入口不出现（AC#6、AC#8）', async ({
+    page,
+    browser,
+    baseURL
+  }) => {
+    const { fixture } = await pushedBehind(page, browser, baseURL, 1);
+    // 已推送而离线：入口保留、可聚焦，读出离线的出路
+    await whileOffline(page, async () => {
+      const entry = await updateEntry(page);
+      await expect(entry).toHaveAttribute('aria-disabled', 'true');
+      await expect(entry).toHaveAttribute('data-disabled-reason', 'offline');
+      await expect(entry).toHaveAttribute('aria-description', literal(t('联网后再试：更新已推送的分支要一并推送')));
+      // 停用的入口 Playwright 不点（aria-disabled）：直接派发点击，走真实的点击处理，证明它不打开确认框
+      await entry.dispatchEvent('click');
+      await expect(updateConfirm(page)).toHaveCount(0);
+      await closeBranchMenu(page);
+    });
+    // 有进行中的变更请求（审核中）：change-request-open，点击不发请求
+    const current = await state(page, fixture, fixture.workbench);
+    const branch = current.tasks.find(task => task.name === '调价')!;
+    await act(page, fixture.workbench, {
+      type: 'submit',
+      id: randomUUID(),
+      taskId: branch.id,
+      title: '调价',
+      description: '',
+      expectedSource: branch.head
+    });
+    await expect(async () => {
+      const entry = await updateEntry(page);
+      await expect(entry).toHaveAttribute('data-disabled-reason', 'change-request-open', { timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
+    await expect(await updateEntry(page)).toHaveAttribute(
+      'aria-description',
+      literal(t('在变更请求里处理冲突，或先撤回变更请求后再更新'))
+    );
+    await closeBranchMenu(page);
+    // 绕过界面以有效会话直接调用接替登记：服务端以 state 拒绝，云端没有新分支，变更请求仍指向原分支
+    const head = (await state(page, fixture, fixture.workbench)).head;
+    const refused = await api(page, fixture.workbench, {
+      type: 'succeed',
+      id: randomUUID(),
+      taskId: branch.id,
+      expectedHead: branch.head,
+      base: head,
+      commits: []
+    });
+    expect(refused.status, JSON.stringify(refused.body)).toBe(409);
+    expect(refused.body['error']).toBe('state');
+    const afterRefusal = await state(page, fixture, fixture.workbench);
+    expect(afterRefusal.tasks.map(task => task.id)).toEqual(current.tasks.map(task => task.id));
+    expect(afterRefusal.prs.at(-1)?.taskId).toBe(branch.id);
+    // 失去编辑权：管理员把编辑者降为只读成员，入口不出现（管理员在准备主干时已登录过一次，验证码用过即失效，再登录要新的）
+    const admin = await accountContext(browser, baseURL, await freshOtp(page.request, fixture.accounts.admin));
+    const [member] = await rows<{ generation: number }>(
+      admin.page,
+      fixture,
+      `admin_members?${scope(fixture.workbench)}&user_id=eq.${fixture.accounts.editor.id}&select=generation`
+    );
+    await act(admin.page, fixture.workbench, {
+      type: 'member',
+      userId: fixture.accounts.editor.id,
+      permissions: fixture.permissions.viewer,
+      active: true,
+      expectedGeneration: member.generation
+    });
+    await admin.context.close();
+    await expect(async () => {
+      await expect(await updateEntry(page)).toHaveCount(0, { timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
+    await closeBranchMenu(page);
+    await expectUnpushed(page, 1);
+  });
+});
+
+// 按 AC#8 的情形走一遍，只是结构性的：这两种角色名下不会有分支，停在「主干」位置上，入口在判定权限之前就因位置不出现。功能权限表
+// 藏起入口的那道门由上面「失去编辑权后入口不出现」的降权一步与 role-bypass 的 `update-branch › succeed` 探针断言
+test('只读成员与审核者打开分支菜单没有「更新分支」（AC#8）', bilingual, async ({ page, browser, baseURL }) => {
+  const fixture = await roleFixture(page.request);
+  for (const role of ['viewer', 'reviewer'] as const) {
+    const side = await accountContext(browser, baseURL, fixture.accounts[role]);
+    await enterWorkbench(side.page);
+    const menu = await openBranchMenu(side.page);
+    await expect(menu.getByTestId('branch-menu-item').first()).toBeVisible();
+    await expect(menu.getByTestId('branch-update')).toHaveCount(0);
+    await closeBranchMenu(side.page);
+    await side.context.close();
+  }
+});
+
+test.describe('更新前的历史与另一名成员（ADMIN-US-256 步骤三，AC#3）', () => {
+  test(
+    '更新前的历史：只读列出原来 2 个版本的说明、作者与时间并可展开改动；另一名成员经读取接口读到接替分支与已被接替的原分支，向原分支上传与送审被拒（AC#3）',
+    bilingual,
+    async ({ page, browser, baseURL }) => {
+      const fixture = await roleFixture(page.request, 0, 'none');
+      const admin = await adminSide(browser, baseURL, fixture);
+      const office = randomUUID();
+      const main0: Records = { [office]: category('办公', '旧说明') };
+      await advanceMain(admin, fixture, {}, main0);
+      await login(page, fixture.accounts.editor);
+      await enterWorkbench(page);
+      await createTask(page, '调价');
+      // 更新前推送 2 个版本，说明逐一手写，便于在「更新前的历史」里按说明认出
+      await createRecord(page, '资产分类', { 分类名: '第一个版本' });
+      await pushBranch(page, '第一个版本');
+      await createRecord(page, '资产分类', { 分类名: '第二个版本' });
+      await pushBranch(page, '第二个版本');
+      await advanceMain(admin, fixture, main0, { ...main0, [randomUUID()]: category('主干1') });
+      await admin.context.close();
+      await pullBehind(page, 1);
+      const before = await state(page, fixture, fixture.workbench);
+      const original = before.tasks.find(task => task.name === '调价')!;
+      await updateBranch(page);
+      await expect(await confirmUpdate(page)).toHaveAttribute('data-outcome', 'done');
+      // 从分支芯片下拉打开「更新前的历史」
+      const menu = await openBranchMenu(page);
+      await expect(menu.getByTestId('branch-prior-history')).toBeVisible();
+      await menu.getByTestId('branch-prior-history').click();
+      const dialog = page.getByTestId('prior-history-dialog');
+      await expect(dialog).toBeVisible();
+      await expect(dialog).toHaveAttribute('data-task-id', original.id);
+      await expect(dialog).toContainText(t('分支「{v0}」更新之前的版本', { v0: '调价' }));
+      // 只读列出原来 2 个版本的说明、作者与时间，可展开各自的改动
+      const versions = dialog.getByTestId('prior-history-list');
+      await expect(versions.getByTestId('history-row')).toHaveCount(2);
+      await expect(dialog).toContainText('第一个版本');
+      await expect(dialog).toContainText('第二个版本');
+      for (const row of await versions.getByTestId('history-row').all()) {
+        await expect(row).toContainText(fixture.accounts.editor.email);
+        await expect(row.locator('time')).toHaveAttribute('datetime', /T/);
+        await expect(row.getByTestId('history-records')).toContainText(t('改了 {v0} 条记录', { v0: 1 }));
+      }
+      // 没有任何编辑入口：勾选、对比、恢复与拉取都不给，唯一的按钮是「关闭」
+      for (const testid of [
+        'history-select',
+        'history-compare-bar',
+        'history-compare',
+        'history-restore',
+        'history-pull'
+      ])
+        await expect(dialog.getByTestId(testid)).toHaveCount(0);
+      const firstRow = versions.getByTestId('history-row').first();
+      await firstRow.locator('summary').click();
+      await expect(firstRow.locator('details')).toHaveAttribute('open', '');
+      await dialog.getByTestId('prior-history-close').click();
+      await expect(dialog).toHaveCount(0);
+      // 另一名成员经读取接口读到接替分支与已被接替的原分支：分支名称不变，版本从更新后的那一个开始（说明写明并入了几个主干版本、作者是我）；
+      // 原分支的全部版本仍读得到，状态为已被接替
+      const other = await accountContext(browser, baseURL, fixture.accounts.reviewer);
+      const [successor] = await rows<{ id: string; name: string; base: string; head: string }>(
+        other.page,
+        fixture,
+        `admin_tasks?${scope(fixture.workbench)}&succeeded_from=eq.${original.id}&select=id,name,base,head`
+      );
+      expect(successor.name).toBe('调价');
+      const [version] = await rows<{ parent_ids: string[]; author_id: string; message: string }>(
+        other.page,
+        fixture,
+        `admin_commits?${scope(fixture.workbench)}&id=eq.${encodeURIComponent(successor.head)}&select=parent_ids,author_id,message`
+      );
+      expect(version).toEqual({
+        parent_ids: [successor.base],
+        author_id: fixture.accounts.editor.id,
+        // 版本说明按更新时的界面语言写下（successionMessage 经 tx）：英文项目里是英文
+        message: t('更新分支：并入主干的 {v0} 个版本', { v0: 1 })
+      });
+      const [replaced] = await rows<{ head: string; succeeded_by: string | null }>(
+        other.page,
+        fixture,
+        `admin_tasks?${scope(fixture.workbench)}&id=eq.${original.id}&select=head,succeeded_by`
+      );
+      expect(replaced.succeeded_by).toBe(successor.id);
+      expect(replaced.head).toBe(original.head);
+      const [oldVersion] = await rows<{ id: string }>(
+        other.page,
+        fixture,
+        `admin_commits?${scope(fixture.workbench)}&id=eq.${encodeURIComponent(original.head)}&select=id`
+      );
+      expect(oldVersion.id).toBe(original.head);
+      await other.context.close();
+      // 我绕过界面向原分支上传一个版本、为原分支新建变更请求：都被服务端拒绝并写明分支已被接替，原分支不变
+      const beforeRefusal = await state(page, fixture, fixture.workbench);
+      const upload = await api(page, fixture.workbench, {
+        type: 'upload',
+        register: null,
+        taskId: original.id,
+        expectedHead: original.head,
+        commits: [
+          exchangeCommit(
+            randomUUID(),
+            original.head,
+            fixture.accounts.editor.id,
+            '绕过界面',
+            insertCategory('绕过界面')
+          )
+        ]
+      });
+      expect(upload.status, JSON.stringify(upload.body)).toBe(409);
+      expect(upload.body['error']).toBe('state');
+      const submit = await api(page, fixture.workbench, {
+        type: 'submit',
+        id: randomUUID(),
+        taskId: original.id,
+        title: '调价',
+        description: '',
+        expectedSource: original.head
+      });
+      expect(submit.status, JSON.stringify(submit.body)).toBe(409);
+      expect(submit.body['error']).toBe('state');
+      const afterRefusal = await state(page, fixture, fixture.workbench);
+      expect(afterRefusal.tasks.map(task => ({ id: task.id, head: task.head }))).toEqual(
+        beforeRefusal.tasks.map(task => ({ id: task.id, head: task.head }))
+      );
+      expect(afterRefusal.prs.map(pr => pr.id)).toEqual(beforeRefusal.prs.map(pr => pr.id));
+    }
+  );
+});
+
+test.describe('另一台设备（ADMIN-US-256 步骤三，AC#4）', () => {
+  /**
+   * 两台设备的共同起点：管理员先把「办公」合进主干；编辑者（设备一）建分支「调价」、推送 2 个版本；同一账号的设备二（新浏览器上下文，
+   * 不带本机记录）打开这条分支。之后设备一更新分支，设备二不刷新先观察——芯片变为「已被接替」、↓N 增加。
+   */
+  async function twoDevices(page: Page, browser: Browser, baseURL: string | undefined) {
+    const fixture = await roleFixture(page.request, 0, 'none');
+    const admin = await adminSide(browser, baseURL, fixture);
+    const office = randomUUID();
+    await advanceMain(admin, fixture, {}, { [office]: category('办公', '旧说明') });
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    await createTask(page, '调价');
+    await createRecord(page, '资产分类', { 分类名: '第一个版本' });
+    await pushBranch(page);
+    await createRecord(page, '资产分类', { 分类名: '第二个版本' });
+    await pushBranch(page);
+    const other = await anotherDevice(browser, page, baseURL);
+    const device = await other.newPage();
+    await device.goto('/');
+    await enterWorkbench(device);
+    await openBranch(device, '调价');
+    return { fixture, admin, office, other, device };
+  }
+
+  /** 设备一：新增 1 项不推送（此前可能已有修改），主干前进 1 个版本后拉取并更新分支（不冲突，直接完成）。 */
+  async function updateOnDeviceOne(
+    page: Page,
+    fixture: RoleFixture,
+    admin: { page: Page; id: string; context: BrowserContext },
+    office: string,
+    unpushed: number
+  ) {
+    await createRecord(page, '资产分类', { 分类名: '只在此设备' });
+    await expectUnpushed(page, unpushed);
+    const main0 = { [office]: category('办公', '旧说明') };
+    await advanceMain(admin, fixture, main0, { ...main0, [randomUUID()]: category('主干1') });
+    await admin.context.close();
+    await pullBehind(page, 1);
+    await updateBranch(page);
+    await expect(await confirmUpdate(page)).toHaveAttribute('data-outcome', 'done');
+  }
+
+  test(
+    '另一台设备：没有未推送修改时芯片先显示已被接替、↓N 增加，拉取后跟到更新后的分支且不产生条目（AC#4）',
+    bilingual,
+    async ({ page, browser, baseURL }) => {
+      const { fixture, admin, office, other, device } = await twoDevices(page, browser, baseURL);
+      await updateOnDeviceOne(page, fixture, admin, office, 1);
+      // 设备二不刷新先观察：芯片状态为已被接替，↓N 增加（主干 1 个 + 接替分支自己的 1 个），列表数据不变
+      await expect(branchChip(device)).toHaveAttribute('data-branch-state', 'succeeded', { timeout: 30_000 });
+      await expect(branchChip(device)).toContainText(t('已被接替'));
+      await expect(syncGroup(device).getByTestId('sync-pullable-count')).toHaveText('2', { timeout: 30_000 });
+      await expectList(device, '资产分类', 'name', ['办公', '第一个版本', '第二个版本']);
+      // 拉取后跟到更新后的分支：名称不变、数据是最新的，不产生条目
+      await pullBranch(device);
+      await expect(branchChip(device)).toHaveAttribute('data-branch-state', 'pushed', { timeout: 30_000 });
+      await expect(branchChip(device)).toContainText(t('分支：{v0}', { v0: '调价' }));
+      await expectList(device, '资产分类', 'name', ['办公', '第一个版本', '第二个版本', '只在此设备', '主干1']);
+      await expectUnpushed(device, 0);
+      await expect(syncGroup(device).getByTestId('sync-pullable-count')).toHaveCount(0);
+      await openMyChanges(device);
+      await expect(attentionCount(device)).toHaveCount(0);
+      await expect(itemOf(device, 'succeeded')).toHaveCount(0);
+      await other.close();
+    }
+  );
+
+  test(
+    '另一台设备：有 2 项未推送修改时推送停用并有一条需要处理，搬到更新后的分支时取值不同的 1 项进入冲突处理，完成后 2 项修改在更新后的分支上未推送（AC#4）',
+    bilingual,
+    async ({ page, browser, baseURL }) => {
+      const { fixture, admin, office, other, device } = await twoDevices(page, browser, baseURL);
+      // 设备二改 2 项：办公的说明（设备一更新时也会改同一字段）与一条新增
+      await editRecord(device, '资产分类', ['name', '办公'], { 说明: ['旧说明', '设备二的说明'] });
+      await createRecord(device, '资产分类', { 分类名: '设备二的' });
+      await expectUnpushed(device, 2);
+      // 设备一：同样改办公的说明、新增 1 项不推送，然后更新分支
+      await editRecord(page, '资产分类', ['name', '办公'], { 说明: ['旧说明', '我的说明'] });
+      await updateOnDeviceOne(page, fixture, admin, office, 2);
+      // 设备二不刷新先观察：芯片已被接替、↓N 增加、2 项修改还在；分支菜单写明推送停用的两条出路
+      await expect(branchChip(device)).toHaveAttribute('data-branch-state', 'succeeded', { timeout: 30_000 });
+      await expect(branchChip(device)).toContainText(t('已被接替'));
+      await expect(syncGroup(device).getByTestId('sync-pullable-count')).toHaveText('2', { timeout: 30_000 });
+      await expectUnpushed(device, 2);
+      const menu = await openBranchMenu(device);
+      await expect(menu.getByTestId('branch-context')).toHaveAttribute('data-branch-state', 'succeeded');
+      await expect(menu.getByTestId('branch-context')).toContainText(
+        t('此分支已在另一台设备更新，不能再推送；在「我的修改」页的需要处理里把修改搬到更新后的分支，或另存为新分支')
+      );
+      await closeBranchMenu(device);
+      // 拉取：修改原样保留，需要处理里有一条写明 2 项修改与两条出路
+      await pullBranch(device);
+      await expectUnpushed(device, 2);
+      await openMyChanges(device);
+      const item = itemOf(device, 'succeeded');
+      await expect(item).toBeVisible();
+      await expect(item.getByTestId('attention-branch')).toContainText('调价');
+      await expect(item).toContainText(
+        t('这条分支已在另一台设备更新，此设备还有 {v0} 项未推送的修改：可以搬到更新后的分支，或另存为新分支', { v0: 2 })
+      );
+      expect(
+        await item
+          .getByTestId('attention-action')
+          .evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['action']))
+      ).toEqual(['move-successor', 'fork']);
+      await expect(attentionCount(device)).toHaveAttribute('data-count', '1');
+      // 搬到更新后的分支：取值不同的那 1 项进入冲突处理，选「用我的」
+      await actionOf(device, 'succeeded', 'move-successor').click();
+      const conflicts = moveConflicts(device, 'successor');
+      await expect(conflicts).toBeVisible();
+      await expect(conflicts.getByTestId('conflict-item')).toHaveCount(1);
+      await expect(conflicts.getByTestId('conflict-item').first()).toHaveAttribute(
+        'data-conflict-key',
+        `${office}/description`
+      );
+      await conflicts.getByTestId('conflict-item').first().getByTestId('conflict-use-source').check();
+      await expect(conflicts.getByTestId('conflict-confirm-reason')).toHaveCount(0);
+      await conflicts.getByTestId('conflict-confirm').click();
+      await expect(conflicts).toHaveCount(0);
+      // 完成后 2 项修改在更新后的分支上、未推送，条目消失
+      const result = myChanges(device).getByTestId('attention-result');
+      await expect(result).toHaveAttribute('data-kind', 'success', { timeout: 30_000 });
+      await expect(result).toHaveText(t('已把 {v0} 项修改搬到更新后的分支「{v1}」，还没有推送', { v0: 2, v1: '调价' }));
+      await expect(itemOf(device, 'succeeded')).toHaveCount(0);
+      await expect(attentionCount(device)).toHaveCount(0);
+      await expect(branchChip(device)).toHaveAttribute('data-branch-state', 'pushed', { timeout: 30_000 });
+      await expect(branchChip(device)).toContainText(t('分支：{v0}', { v0: '调价' }));
+      await expectUnpushed(device, 2);
+      await expectList(device, '资产分类', 'name', [
+        '办公',
+        '第一个版本',
+        '第二个版本',
+        '设备二的',
+        '只在此设备',
+        '主干1'
+      ]);
+      await expect(await recordValue(device, '资产分类', ['name', '办公'], '说明')).toBe('设备二的说明');
+      await other.close();
+    }
+  );
+
+  test(
+    '另一台设备：有 2 项未推送修改时另存为新分支，更新后的分支不受影响、条目消失（AC#4）',
+    bilingual,
+    async ({ page, browser, baseURL }) => {
+      const { fixture, admin, office, other, device } = await twoDevices(page, browser, baseURL);
+      await editRecord(device, '资产分类', ['name', '办公'], { 说明: ['旧说明', '设备二的说明'] });
+      await createRecord(device, '资产分类', { 分类名: '设备二的' });
+      await expectUnpushed(device, 2);
+      await editRecord(page, '资产分类', ['name', '办公'], { 说明: ['旧说明', '我的说明'] });
+      await updateOnDeviceOne(page, fixture, admin, office, 2);
+      await expect(branchChip(device)).toHaveAttribute('data-branch-state', 'succeeded', { timeout: 30_000 });
+      await pullBranch(device);
+      await openMyChanges(device);
+      const item = itemOf(device, 'succeeded');
+      await expect(item).toBeVisible();
+      // 记下更新后的分支在云端的状态（头），供另存之后对照
+      const [successorBefore] = await rows<{ id: string; name: string; head: string; succeeded_from: string }>(
+        device,
+        fixture,
+        `admin_tasks?${scope(fixture.workbench)}&succeeded_from=not.is.null&select=id,name,head,succeeded_from`
+      );
+      // 另存为新分支：沿用通用的另存确认框，默认名「调价（分叉）」；服务端不拒绝对已被接替分支的另存
+      await actionOf(device, 'succeeded', 'fork').click();
+      const dialog = device.getByTestId('attention-fork-dialog');
+      await expect(dialog).toContainText(
+        t(
+          '将把这条分支上 {v0} 项未推送的修改上传成一条新分支，并切到新分支；新分支一经上传，工作台里有查看权的成员都能看到。原分支随后跟上云端，原变更请求仍对应原分支。',
+          { v0: 2 }
+        )
+      );
+      await expect(dialog.getByTestId('attention-fork-name')).toHaveValue(t('{v0}（分叉）', { v0: '调价' }));
+      await dialog.getByTestId('attention-fork-confirm').click();
+      const result = myChanges(device).getByTestId('attention-result');
+      await expect(result).toHaveAttribute('data-kind', 'success', { timeout: 30_000 });
+      await expect(result).toHaveText(
+        t('已另存为新分支「{v0}」，原分支已跟上云端，原变更请求仍对应原分支。下一步：为新分支创建变更请求', {
+          v0: t('{v0}（分叉）', { v0: '调价' })
+        })
+      );
+      // 条目消失；2 项修改随另存一并上传到新分支
+      await expect(itemOf(device, 'succeeded')).toHaveCount(0);
+      await expect(attentionCount(device)).toHaveCount(0);
+      await expect(branchChip(device)).toContainText(t('{v0}（分叉）', { v0: '调价' }));
+      await expect(branchChip(device)).toHaveAttribute('data-branch-state', 'pushed');
+      await expectUnpushed(device, 0);
+      // 更新后的分支不受影响：云端仍只有这一条接替分支、头不变；另存出的新分支另起登记、不继承接替关系
+      const [successorAfter] = await rows<{ id: string; head: string }>(
+        device,
+        fixture,
+        `admin_tasks?${scope(fixture.workbench)}&succeeded_from=eq.${successorBefore.succeeded_from}&select=id,head`
+      );
+      expect(successorAfter).toEqual({ id: successorBefore.id, head: successorBefore.head });
+      expect(
+        await rows<{ id: string }>(
+          device,
+          fixture,
+          `admin_tasks?${scope(fixture.workbench)}&succeeded_from=not.is.null&select=id`
+        )
+      ).toHaveLength(1);
+      const forked = await rows<{ name: string; origin_task_id: string | null; succeeded_from: string | null }>(
+        device,
+        fixture,
+        `admin_tasks?${scope(fixture.workbench)}&name=eq.${encodeURIComponent(t('{v0}（分叉）', { v0: '调价' }))}&select=name,origin_task_id,succeeded_from`
+      );
+      expect(forked).toHaveLength(1);
+      expect(forked[0].origin_task_id).toBe(successorBefore.succeeded_from);
+      expect(forked[0].succeeded_from).toBeNull();
+      await other.close();
+    }
+  );
+});
+
+test.describe('结果不确定：请求没到服务端、回应丢失（ADMIN-US-256 步骤三，AC#5）', () => {
+  /**
+   * 更新已推送的分支，在确认之后注入（`inject` 在确认之前挂上命令入口的拦截）：自动重发按 0.5、1、2 秒退避共 4 次，全部失败之后命令队列
+   * 记下待确认记录。返回时不显示成功、停在原分支上、修改一项不少，需要处理里有一条结果未确认的条目（动作「确认结果」「重试」），
+   * 这条分支的推送与再次更新停用并指向这一条。
+   */
+  async function updateWithInjection(
+    page: Page,
+    browser: Browser,
+    baseURL: string | undefined,
+    inject: (context: BrowserContext) => void
+  ) {
+    const { fixture } = await pushedBehind(page, browser, baseURL, 1);
+    const before = await state(page, fixture, fixture.workbench);
+    const original = before.tasks.find(task => task.name === '调价')!;
+    inject(page.context());
+    await updateBranch(page);
+    await expect(updateConfirm(page)).toHaveAttribute('data-kind', 'pushed');
+    await updateConfirm(page).getByTestId('branch-update-accept').click();
+    await expect(updateConfirm(page)).toHaveCount(0);
+    // 4 次发送之间按 0.5、1、2 秒退避，整轮负载下会超过默认的 5 秒：等需要处理里出现结果不确定的条目
+    await openMyChanges(page);
+    const uncertain = itemOf(page, 'uncertain');
+    await expect(uncertain).toBeVisible({ timeout: 30_000 });
+    await expect(uncertain.getByTestId('attention-branch')).toContainText('调价');
+    await expect(uncertain).toContainText(
+      t('{v0}还没收到结果：可能已生效，也可能没有送到。确认结果，或按原请求重试', { v0: t('更新分支') })
+    );
+    expect(
+      await uncertain
+        .getByTestId('attention-action')
+        .evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['action']))
+    ).toEqual(['confirm', 'retry']);
+    // 不显示成功：停在原分支上，本机修改一项不少
+    await expect(updateResult(page)).toHaveCount(0);
+    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'pushed');
+    await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: '调价' }));
+    await expectUnpushed(page, 1);
+    await expect(behindCount(page)).toContainText(t('落后 {v0}', { v0: 1 }));
+    // 这条分支的推送与再次更新停用并指向这一条
+    await expect(syncGroup(page).getByTestId('sync-attention-link')).toHaveAttribute('data-code', 'pending-request');
+    await expect(syncAction(page)).toHaveAttribute('aria-disabled', 'true');
+    expect(await describedReason(page, syncAction(page))).toContain(t('这条分支上一次发往云端的操作还没收到结果'));
+    await expect(await updateEntry(page)).toHaveAttribute('data-disabled-reason', 'pending-request');
+    await closeBranchMenu(page);
+    return { fixture, original };
+  }
+
+  test(
+    '更新已推送的分支，确认之后请求发出时网络中断、服务端没有收到：查看结果；关闭标签页后重开；前者恢复联网后先观察，再点『重试』（AC#5）',
+    bilingual,
+    async ({ page, browser, baseURL }) => {
+      // 注入点：确认之后、接替登记发出时网络中断——命令入口的请求在发出即断（服务端收不到），自动重发 4 次全部断在发出时
+      const { fixture, original } = await updateWithInjection(
+        page,
+        browser,
+        baseURL,
+        context => void context.route(commandEntry, route => route.abort('internetdisconnected'))
+      );
+      // 服务端确实没有收到：云端没有新分支
+      expect(
+        await rows<{ id: string }>(
+          page,
+          fixture,
+          `admin_tasks?${scope(fixture.workbench)}&succeeded_from=not.is.null&select=id`
+        )
+      ).toEqual([]);
+      // 另一个标签页同样显示
+      const other = await secondTab(page);
+      await openMyChanges(other);
+      await expect(itemOf(other, 'uncertain')).toBeVisible();
+      await other.close();
+      // 关闭标签页后重开：条目仍在
+      await page.close();
+      const reopened = await page.context().newPage();
+      await reopened.goto('/');
+      await enterWorkbench(reopened);
+      await openMyChanges(reopened);
+      const uncertain = itemOf(reopened, 'uncertain');
+      await expect(uncertain).toBeVisible();
+      // 恢复联网（撤下注入）：条目自动查询一次回执，写明服务端没有收到；不自动重发
+      await reopened.context().unroute(commandEntry);
+      const commands = countCommands(reopened.context());
+      await reopened.context().setOffline(true);
+      await expect(reopened.getByTestId('sync-status')).toHaveText(t('离线'));
+      await reopened.context().setOffline(false);
+      await expect(uncertain).toContainText(t('服务端没有收到这次{v0}：可以按原请求重试', { v0: t('更新分支') }), {
+        timeout: 30_000
+      });
+      expect(commands()).toBe(0);
+      // 点「重试」：按原幂等键从本机库重新导出同一个版本发出，完成后与 AC#1 相同
+      await actionOf(reopened, 'uncertain', 'retry').click();
+      const result = myChanges(reopened).getByTestId('attention-result');
+      await expect(result).toHaveAttribute('data-kind', 'success', { timeout: 30_000 });
+      await expect(result).toHaveText(t('{v0}已完成', { v0: t('更新分支') }));
+      await expect(uncertain).toHaveCount(0);
+      expect(commands()).toBe(1);
+      await expect(branchChip(reopened)).toHaveAttribute('data-branch-state', 'pushed', { timeout: 30_000 });
+      await expect(branchChip(reopened)).toContainText(t('分支：{v0}', { v0: '调价' }));
+      await expectUnpushed(reopened, 0);
+      await expect(behindCount(reopened)).toHaveCount(0);
+      // 云端：这个名称下只有一条未被接替的分支、更新后的版本只有 1 个，原分支只被接替一次
+      const after = await state(reopened, fixture, fixture.workbench);
+      const [successor] = await rows<{ id: string; base: string; head: string }>(
+        reopened,
+        fixture,
+        `admin_tasks?${scope(fixture.workbench)}&succeeded_from=eq.${original.id}&select=id,base,head`
+      );
+      expect(successor.base).toBe(after.head);
+      const [version] = await rows<{ parent_ids: string[] }>(
+        reopened,
+        fixture,
+        `admin_commits?${scope(fixture.workbench)}&id=eq.${encodeURIComponent(successor.head)}&select=parent_ids`
+      );
+      expect(version.parent_ids).toEqual([after.head]);
+      const [replaced] = await rows<{ succeeded_by: string | null }>(
+        reopened,
+        fixture,
+        `admin_tasks?${scope(fixture.workbench)}&id=eq.${original.id}&select=succeeded_by`
+      );
+      expect(replaced.succeeded_by).toBe(successor.id);
+    }
+  );
+
+  test(
+    '更新已推送的分支，确认之后请求已被服务端接受但回应丢失：查看结果；点『确认结果』（AC#5）',
+    bilingual,
+    async ({ page, browser, baseURL }) => {
+      // 注入点：确认之后、接替登记发出时回应丢失——请求照常转发、服务端接受并生效，浏览器却收不到回执（连接被重置），
+      // 自动重发 4 次全部如此，之后记下待确认记录
+      const { fixture, original } = await updateWithInjection(
+        page,
+        browser,
+        baseURL,
+        context => void loseReceipts(context, 4)
+      );
+      // 服务端已接受：云端已有接替分支（以最新主干为起点、只有 1 个版本），原分支已被接替
+      const [successor] = await rows<{ id: string; base: string; head: string }>(
+        page,
+        fixture,
+        `admin_tasks?${scope(fixture.workbench)}&succeeded_from=eq.${original.id}&select=id,base,head`
+      );
+      const [version] = await rows<{ parent_ids: string[] }>(
+        page,
+        fixture,
+        `admin_commits?${scope(fixture.workbench)}&id=eq.${encodeURIComponent(successor.head)}&select=parent_ids`
+      );
+      expect(version.parent_ids).toEqual([successor.base]);
+      const [replaced] = await rows<{ succeeded_by: string | null }>(
+        page,
+        fixture,
+        `admin_tasks?${scope(fixture.workbench)}&id=eq.${original.id}&select=succeeded_by`
+      );
+      expect(replaced.succeeded_by).toBe(successor.id);
+      // 点「确认结果」：按原幂等键查到回执，按接替标记改指，结果与 AC#1 相同；条目消失
+      await actionOf(page, 'uncertain', 'confirm').click();
+      const result = myChanges(page).getByTestId('attention-result');
+      await expect(result).toHaveAttribute('data-kind', 'success', { timeout: 30_000 });
+      await expect(result).toHaveText(t('{v0}已完成', { v0: t('更新分支') }));
+      await expect(itemOf(page, 'uncertain')).toHaveCount(0);
+      await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'pushed', { timeout: 30_000 });
+      await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: '调价' }));
+      await expectUnpushed(page, 0);
+      await expect(behindCount(page)).toHaveCount(0);
+      // 云端这个名称下始终只有一条未被接替的分支，原分支只被接替一次
+      expect(
+        await rows<{ id: string }>(
+          page,
+          fixture,
+          `admin_tasks?${scope(fixture.workbench)}&succeeded_from=not.is.null&select=id`
+        )
+      ).toHaveLength(1);
+    }
+  );
+});
+
+test.describe('已合并分支上搬不动的修改（ADMIN-US-256 步骤三，AC#7）', () => {
+  /**
+   * 合并人绕过界面合并这条分支的变更请求（同 merge-landing.spec.ts 的助手）：先按此刻的主干重新生成合并预览（之间主干可能已前进），再合并。
+   */
+  async function mergeRequest(
+    page: Page,
+    browser: Browser,
+    baseURL: string | undefined,
+    fixture: RoleFixture,
+    title: string
+  ) {
+    const space = fixture.workbench;
+    const before = await state(page, fixture, space);
+    const pr = before.prs.find(item => item.title === title)!;
+    const mergerSide = await accountContext(browser, baseURL, fixture.accounts.merger);
+    const candidate = await act(mergerSide.page, space, {
+      type: 'candidate',
+      prId: pr.id,
+      expectedRevision: pr.revision,
+      resolutions: []
+    });
+    await act(mergerSide.page, space, {
+      type: 'merge',
+      prId: pr.id,
+      candidateId: candidate['candidateId'],
+      expectedSource: before.tasks.find(item => item.id === pr.taskId)!.head,
+      expectedTarget: before.head
+    });
+    await mergerSide.context.close();
+  }
+
+  test('已合并分支上搬不动的修改：逐项选择后搬到新分支（AC#7）', bilingual, async ({ page, browser, baseURL }) => {
+    const fixture = await roleFixture(page.request, 0, 'none');
+    const { editor, admin } = fixture.accounts;
+    const shared = randomUUID();
+    const adminContext = await accountContext(browser, baseURL, admin);
+    await mergedElsewhere(adminContext.page, fixture, admin.id, '办公用品', insertCategory('办公用品', shared));
+    await login(page, editor);
+    await enterWorkbench(page);
+    await pullBranch(page);
+    await createTask(page, '调价');
+    await createRecord(page, '资产分类', { 分类名: '已推送的' });
+    await pushBranch(page);
+    await createPr(page);
+    // 我在分支上改「办公用品」的名称、另加一条，都不推送；管理员在主干上把同一字段改成了别的
+    await editRecord(page, '资产分类', ['name', '办公用品'], { 分类名: ['办公用品', '编辑者改的'] });
+    await createRecord(page, '资产分类', { 分类名: '未推送的' });
+    await expectUnpushed(page, 2);
+    await mergedElsewhere(
+      adminContext.page,
+      fixture,
+      admin.id,
+      '改名',
+      renameCategory(shared, '办公用品', '管理员改的')
+    );
+    await adminContext.context.close();
+    await mergeRequest(page, browser, baseURL, fixture, '调价');
+    const gate = page.getByTestId('space-gate');
+    await expect(gate).toHaveAttribute('data-reason', 'merged', { timeout: 30_000 });
+    await gate.getByTestId('merged-gate-pull').click();
+    await expect(gate).toHaveCount(0);
+    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged', { timeout: 30_000 });
+    await expectUnpushed(page, 2);
+    await openMyChanges(page);
+    const item = itemOf(page, 'merged');
+    await expect(item).toHaveAttribute('data-subkind', 'blocked', { timeout: 30_000 });
+    const before = await state(page, fixture, fixture.workbench);
+    // 搬不动的条目多一条出路「逐项选择后搬到新分支」，排在导出与放弃之前
+    const actions = item.locator('[data-testid="attention-action"]');
+    await expect(actions).toHaveCount(3);
+    await expect(actions.nth(0)).toHaveAttribute('data-action', 'move-resolve');
+    await expect(actions.nth(1)).toHaveAttribute('data-action', 'export');
+    await expect(actions.nth(2)).toHaveAttribute('data-action', 'discard');
+    // 先取消一次：零变化，条目与三条出路都在
+    await actions.nth(0).click();
+    const conflicts = moveConflicts(page, 'main');
+    await expect(conflicts).toBeVisible();
+    await expect(conflicts.getByTestId('conflict-item')).toHaveCount(1);
+    await expect(conflicts.getByTestId('conflict-item').first()).toHaveAttribute('data-conflict-key', `${shared}/name`);
+    await conflicts.getByTestId('conflict-cancel').click();
+    await expect(conflicts).toHaveCount(0);
+    await expect(item).toBeVisible();
+    await expectUnpushed(page, 2);
+    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged');
+    // 再进入，选「用我的」并确认
+    await actions.nth(0).click();
+    await expect(conflicts.getByTestId('conflict-item')).toHaveCount(1);
+    await conflicts.getByTestId('conflict-item').first().getByTestId('conflict-use-source').check();
+    await expect(conflicts.getByTestId('conflict-confirm-reason')).toHaveCount(0);
+    await conflicts.getByTestId('conflict-confirm').click();
+    await expect(conflicts).toHaveCount(0);
+    const moved = t('{v0}（合并后的修改）', { v0: '调价' });
+    const result = myChanges(page).getByTestId('attention-result');
+    await expect(result).toHaveAttribute('data-kind', 'success', { timeout: 30_000 });
+    await expect(result).toHaveText(t('已把 {v0} 项修改搬到分支「{v1}」', { v0: 2, v1: moved }));
+    // 条目消失；2 项修改出现在一条以最新主干为起点、仅在此设备的新分支上，列表是最新主干加这 2 项修改
+    await expect(item).toHaveCount(0, { timeout: 30_000 });
+    await expect(attentionCount(page)).toHaveCount(0);
+    await expect(branchChip(page)).toContainText(moved);
+    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'local');
+    await expectUnpushed(page, 2);
+    await expectList(page, '资产分类', 'name', ['编辑者改的', '已推送的', '未推送的']);
+    // 已合并的分支与它的变更请求不变，云端没有登记任何接替
+    const after = await state(page, fixture, fixture.workbench);
+    expect(after.tasks.map(task => ({ id: task.id, head: task.head }))).toEqual(
+      before.tasks.map(task => ({ id: task.id, head: task.head }))
+    );
+    expect(after.prs.filter(pr => pr.title === '调价')).toHaveLength(1);
+    expect(
+      await rows<{ id: string }>(
+        page,
+        fixture,
+        `admin_tasks?${scope(fixture.workbench)}&succeeded_from=not.is.null&select=id`
+      )
+    ).toEqual([]);
+  });
+});

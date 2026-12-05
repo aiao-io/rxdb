@@ -166,8 +166,11 @@ export async function dispatch_switch_events(
     const entityType = getEntityType(insertAction.metadata);
     // forcedUpdate=true：恢复 INSERT 常常命中缓存里那个刚被标成 removed、字段停在删除前
     // 快照的旧引用。此刻数据库是权威，必须连同 origin 一起全量 hydrate（与下面 UPDATE
-    // 路径一致），否则 UI 继续显示旧数据，且下一次 patch 会把"恢复"误算成本地未保存修改（SQLC-019）
-    const result = await transaction_sqlite_result(adapter, entityType, insertAction.successResults, true);
+    // 路径一致），否则 UI 继续显示旧数据，且下一次 patch 会把"恢复"误算成本地未保存修改（SQLC-019）。
+    // mergeExternalChanges=true：缓存实体上还有未保存的修改时（例如一次已经发起、排在切换事务之后的保存）
+    // 基线前移到新分支的值、逐字段保留那些修改，不整行覆盖——整行覆盖会把修改写进基线、patch 清空，
+    // 那次保存随之成了空操作，平台报成功而修改不见了（Admin 阶段 0 验证 V4）。没有未保存修改的实体照旧整行覆盖。
+    const result = await transaction_sqlite_result(adapter, entityType, insertAction.successResults, true, false, true);
     const metadata = insertAction.metadata;
 
     const events: RxDBEntityLocalCreatedEventData[] = result.map(entity => {
@@ -190,7 +193,8 @@ export async function dispatch_switch_events(
   for (const updateAction of switchAction.updates) {
     if (!updateAction.successResults) continue;
     const entityType = getEntityType(updateAction.metadata);
-    const result = await transaction_sqlite_result(adapter, entityType, updateAction.successResults, true);
+    // 与上面 INSERT 同口径：有未保存修改的缓存实体逐字段避让，其余整行覆盖
+    const result = await transaction_sqlite_result(adapter, entityType, updateAction.successResults, true, false, true);
     const metadata = updateAction.metadata;
 
     const events: RxDBEntityLocalUpdatedEventData[] = result.map(entity => {

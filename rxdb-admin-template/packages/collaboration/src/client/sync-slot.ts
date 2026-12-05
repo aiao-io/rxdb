@@ -1,0 +1,124 @@
+/**
+ * 同步部件的宿主槽位（ADMIN-US-227、ADMIN-US-249 候选阶段 D），在轻量入口里：只订阅外壳的位置信号，在工作台且首次载入已完成时才
+ * 动态导入协作包主入口、挂上部件；位置变回本机数据或变为载入中时卸载。三端的薄宿主都调它，内核、芯片与同步组的代码因此不进首屏。
+ *
+ * @remarks
+ * 三个槽位各挂一处（D-26：顶栏只留全局入口，分支与状态进底部状态栏）：
+ * - {@link mountSyncSlot}：顶栏 `headerEnd`、账号菜单之前，挂同步组（唯一的同步按钮与下拉）；
+ * - {@link mountBranchSlot}：底部状态栏左侧扩展位，挂分支芯片（ADMIN-US-249）；
+ * - {@link mountStatusSlot}：底部状态栏右侧扩展位，挂状态标识与上次检查时间。
+ */
+import { shellLocation, showsSyncGroup, type ShellLocationSignal } from './shell-location.js';
+import type { MobileSignal } from './sync-group.js';
+import type { Translate } from './translate.js';
+
+/** 动态导入后用到的主入口成员。 */
+export interface SyncSlotModule {
+  mountSyncGroup: typeof import('./sync-group.js').mountSyncGroup;
+  mountBranchChip: typeof import('./branch-chip.js').mountBranchChip;
+  mountSyncStatus: typeof import('./sync-status.js').mountSyncStatus;
+  defaultSyncWorkbench: typeof import('./sync-workbench.js').defaultSyncWorkbench;
+}
+
+/** 挂载槽位的选项。 */
+export interface SyncSlotOptions {
+  readonly translate?: Translate;
+  readonly subscribeLanguage?: (listener: () => void) => () => void;
+  /** 外壳的移动端判定（`workbenchShell.isMobile`）；同步组在移动端只显示图标与徽标 */
+  readonly mobile?: MobileSignal;
+  /** 应用的路由导航（拉取结果的「查看本次更新」、分支菜单里的主动作）；不给时不显示这些入口 */
+  readonly navigate?: (path: string) => void;
+  /** 位置信号；缺省全应用共用的那一个 */
+  readonly signal?: ShellLocationSignal;
+  /** 导入主入口；缺省 `import('../index.js')`（单测替身） */
+  readonly load?: () => Promise<SyncSlotModule>;
+}
+
+/** 在导入回来的主入口上挂一个部件，返回它的卸载函数。 */
+type MountPart = (module: SyncSlotModule, host: HTMLElement, options: SyncSlotOptions) => () => void;
+
+/**
+ * 挂载顶栏的同步组槽位。
+ *
+ * @param host - 容器元素（外壳顶栏 `headerEnd`，账号菜单之前）
+ * @param options - 翻译、语言订阅、移动端判定与导航
+ * @returns 卸载函数
+ */
+export function mountSyncSlot(host: HTMLElement, options: SyncSlotOptions = {}): () => void {
+  return lazySlot(host, options, (module, target, { translate, subscribeLanguage, mobile, navigate }) =>
+    module.mountSyncGroup(target, {
+      workbench: module.defaultSyncWorkbench(),
+      translate,
+      subscribeLanguage,
+      mobile,
+      navigate
+    })
+  );
+}
+
+/**
+ * 挂载底部状态栏左侧的分支芯片槽位（ADMIN-US-249 候选阶段 D）。
+ *
+ * @param host - 容器元素（外壳状态栏左侧扩展位）
+ * @param options - 翻译、语言订阅与导航（分支菜单里的主动作打开变更请求页，ADMIN-US-262）
+ * @returns 卸载函数
+ */
+export function mountBranchSlot(host: HTMLElement, options: SyncSlotOptions = {}): () => void {
+  return lazySlot(host, options, (module, target, { translate, subscribeLanguage, navigate }) =>
+    module.mountBranchChip(target, { workbench: module.defaultSyncWorkbench(), translate, subscribeLanguage, navigate })
+  );
+}
+
+/**
+ * 挂载底部状态栏右侧的状态槽位：状态标识与上次检查时间（ADMIN-US-227，随分支芯片同批改挂）。
+ *
+ * @param host - 容器元素（外壳状态栏右侧扩展位）
+ * @param options - 翻译与语言订阅
+ * @returns 卸载函数
+ */
+export function mountStatusSlot(host: HTMLElement, options: SyncSlotOptions = {}): () => void {
+  return lazySlot(host, options, (module, target, { translate, subscribeLanguage }) =>
+    module.mountSyncStatus(target, { workbench: module.defaultSyncWorkbench(), translate, subscribeLanguage })
+  );
+}
+
+/**
+ * 按位置信号懒挂一个部件：在工作台且首次载入已完成时导入主入口并挂上，变回本机数据或载入中时卸载；导入回来时位置已变就不挂。
+ */
+function lazySlot(host: HTMLElement, options: SyncSlotOptions, mountPart: MountPart): () => void {
+  const signal = options.signal ?? shellLocation;
+  const load = options.load ?? (() => import('../index.js'));
+  let unmount: (() => void) | undefined;
+  let attempt = 0;
+  let disposed = false;
+  const update = () => {
+    if (!showsSyncGroup(signal.value)) {
+      attempt++;
+      unmount?.();
+      unmount = undefined;
+      return;
+    }
+    if (unmount) return;
+    const current = ++attempt;
+    void load().then(module => {
+      if (disposed || current !== attempt || unmount || !showsSyncGroup(signal.value)) return;
+      // 部件放在一个不参与布局的容器里，卸载时连同容器一起清掉
+      const part = document.createElement('div');
+      part.className = 'contents';
+      host.replaceChildren(part);
+      const unmountPart = mountPart(module, part, options);
+      unmount = () => {
+        unmountPart();
+        host.replaceChildren();
+      };
+    });
+  };
+  const unsubscribe = signal.subscribe(update);
+  update();
+  return () => {
+    disposed = true;
+    unsubscribe();
+    unmount?.();
+    unmount = undefined;
+  };
+}

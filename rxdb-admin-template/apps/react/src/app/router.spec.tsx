@@ -1,0 +1,148 @@
+import { deliveredSpaceRoutes, spaceRoutes, workbenchPath } from '@rxdb-admin-template/collaboration/auth';
+import { act, cleanup, render } from '@testing-library/react';
+import { createMemoryRouter, Outlet, RouterProvider } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { routes } from './router';
+
+/**
+ * 路由表的结构与重定向（ADMIN-US-237，D-25：一个部署一个工作台，占用站点根下的业务路由）。页面都换成占位：路由表的结构与
+ * 重定向不依赖真实页面（它们各有各的用例）；登录门禁放行，不碰库。与 Vue 的 `router.spec.ts`、Angular 的路由单测同名同断言。
+ */
+vi.mock('./app', () => ({ default: () => <Outlet /> }));
+vi.mock('./pages/login-page', () => ({ default: () => null }));
+vi.mock('./shell/auth-gate', () => ({ requireLogin: async () => null }));
+vi.mock('./rxdb/setup_rxdb', () => ({
+  default: () => ({ config: { sync: {} }, connect: async () => undefined })
+}));
+vi.mock('./pages/space-page', () => ({ default: () => <Outlet /> }));
+vi.mock('./pages/local-layout', () => ({ default: () => <Outlet /> }));
+vi.mock('./pages/start-page', () => ({ default: () => null }));
+vi.mock('./pages/dashboard-page', () => ({ default: () => null }));
+vi.mock('./pages/entity-shell', () => ({ default: () => <Outlet /> }));
+vi.mock('./pages/entity-list-page', () => ({ default: () => null }));
+vi.mock('./pages/search-page', () => ({ default: () => null }));
+vi.mock('./pages/backup-page', () => ({ default: () => null }));
+
+afterEach(() => cleanup());
+
+/** 路由器当前的完整地址（路径 + 查询 + 片段）。 */
+const here = (router: ReturnType<typeof createMemoryRouter>) => {
+  const { pathname, search, hash } = router.state.location;
+  return `${pathname}${search}${hash}`;
+};
+
+/**
+ * 导航之后落在哪里：等懒加载的页面挂上、重定向组件的导航落定（地址连续两次相同且没有进行中的导航）。
+ */
+async function visit(address: string): Promise<string> {
+  const router = createMemoryRouter(routes, { initialEntries: [address] });
+  await act(async () => {
+    render(<RouterProvider router={router} />);
+  });
+  let previous = '';
+  for (let round = 0; round < 20; round++) {
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 10));
+    });
+    const current = here(router);
+    // 首次访问时懒加载的路由模块还没取到（`initialized` 为 false），导航状态同样是 idle：要等初始化完成，否则会在重定向之前就结束
+    if (router.state.initialized && current === previous && router.state.navigation.state === 'idle') break;
+    previous = current;
+  }
+  return here(router);
+}
+
+/** 路由表里站点根布局（登录门禁）下的子路由。 */
+const shell = routes.find(route => route.path === '/')!.children!;
+/** 工作台布局（无路径的父路由）下的子路由。 */
+const workbench = shell.find(route => route.path === undefined && !route.index)!.children!;
+
+/** 清单里的段补上示例参数，得到一个具体地址。 */
+const concretePath = (path: string): string =>
+  workbenchPath(path.replace(':namespace', 'assets').replace(':name', 'Asset').replace(':id', 'p1'));
+
+describe('工作台的路由（ADMIN-US-237，D-25：占用站点根下的业务路由）', () => {
+  it('只收录已交付的段：清单里登记了、页面还没交付的段不在路由表里，只有兜底', () => {
+    const paths = workbench.flatMap(route => (route.index ? [''] : [route.path!]));
+    expect(paths).toEqual([
+      '',
+      'entities',
+      ...deliveredSpaceRoutes.filter(route => route.section !== 'entities').map(route => route.path),
+      '*'
+    ]);
+    const undelivered = spaceRoutes.filter(route => !route.page);
+    expect(undelivered.length).toBeGreaterThan(0);
+    for (const route of undelivered) expect(paths).not.toContain(route.path);
+  });
+
+  it('已交付的段都打得开、不被重定向', async () => {
+    for (const route of deliveredSpaceRoutes) {
+      const address = concretePath(route.path);
+      expect(await visit(address), route.path).toBe(address);
+      cleanup();
+    }
+  });
+
+  it('清单里登记、页面还没交付的段与未知地址回到工作台的第一个页面，保留查询与片段', async () => {
+    for (const route of spaceRoutes.filter(item => !item.page)) {
+      expect(await visit(`/${route.path}?tab=1#frag`), route.path).toBe('/entities?tab=1#frag');
+      cleanup();
+    }
+    expect(await visit('/unknown/page')).toBe('/entities');
+  });
+
+  it('站点根重定向到 /entities（再由实体壳转到第一个实体），保留查询与片段：邀请链接 /#join=… 要带到「还不是成员」页', async () => {
+    expect(await visit('/?tab=1#join=abc')).toBe('/entities?tab=1#join=abc');
+  });
+});
+
+describe('本机数据（未同步）子树 /local（ADMIN-US-237 步骤二）', () => {
+  it('开始页是 /local 的索引页；概览、实体、搜索与备份都在 /local 下，不经过工作台布局', async () => {
+    const local = shell.find(route => route.path === 'local')!;
+    expect(local.children!.map(route => (route.index ? '' : route.path))).toEqual([
+      '',
+      'dashboard',
+      'entities',
+      'search',
+      'backup'
+    ]);
+    for (const address of ['/local', '/local/dashboard', '/local/entities/assets/Asset', '/local/backup']) {
+      expect(await visit(address)).toBe(address);
+      cleanup();
+    }
+  });
+});
+
+describe('过渡重定向：/dashboard、/search、/backup 到本机数据的同名页面（保留查询与片段）', () => {
+  it.each(['dashboard', 'search', 'backup'])('/%s 到本机数据的同名页面', async name => {
+    expect(await visit(`/${name}?tab=1#frag`)).toBe(`/local/${name}?tab=1#frag`);
+  });
+});
+
+describe('旧地址（ADMIN-US-237 AC#6）：到站点根下的同名页面，保留查询参数与邀请片段', () => {
+  it.each([
+    ['/s', '/entities'],
+    ['/s/', '/entities'],
+    ['/s/a~app', '/entities'],
+    ['/collaboration', '/entities'],
+    ['/s#join=token', '/entities#join=token'],
+    ['/collaboration#join=token', '/entities#join=token'],
+    ['/s/a~app/changes', '/changes'],
+    ['/s/a~app/changes/p1', '/changes/p1'],
+    ['/s/a~app/changes/p1?tab=files#diff', '/changes/p1?tab=files#diff'],
+    ['/s/a~app/history', '/history'],
+    ['/s/a~app/entities/assets/Asset?filter=x', '/entities/assets/Asset?filter=x']
+  ])('%s 到 %s', async (legacy, expected) => {
+    expect(await visit(legacy)).toBe(expected);
+  });
+
+  it('替换当前历史记录：重定向之后后退，回不到旧地址', async () => {
+    const router = createMemoryRouter(routes, { initialEntries: ['/history', '/s/a~app/changes/p1'], initialIndex: 1 });
+    await act(async () => {
+      render(<RouterProvider router={router} />);
+    });
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/changes/p1'));
+    await act(async () => router.navigate(-1));
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/history'));
+  });
+});

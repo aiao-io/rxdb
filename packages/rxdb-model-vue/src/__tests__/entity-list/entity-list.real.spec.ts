@@ -59,6 +59,18 @@ class ReadonlyFieldNote extends EntityBase {
   declare pinned: boolean;
 }
 
+/** 取库级作用域的实体（US-039）：库里每一行都属于实例的 `access.scope`，实体上没有作用域列 */
+@Entity({
+  name: 'TeamNote',
+  namespace: 'test',
+  access: { scope: 'database' },
+  permissions: { create: { requires: 'edit' }, update: { requires: 'edit' }, delete: { requires: 'edit' } },
+  properties: [{ name: 'title', type: PropertyType.string }]
+})
+class TeamNote extends EntityBase {
+  declare title: string;
+}
+
 type ListVM = InstanceType<typeof EntityList> & {
   rxdb: RxDB;
   confirmDelete: () => Promise<void>;
@@ -184,11 +196,21 @@ describe('EntityList（真实组件）', () => {
   }
 
   /** 挂载列表组件并等待首页加载完成。 */
-  async function renderList(inputs: Partial<{ namespace: string; name: string; mode: 'default' | 'select' }> = {}) {
+  async function renderList(
+    inputs: Partial<{
+      namespace: string;
+      name: string;
+      mode: 'default' | 'select';
+      actionsMaxWidth: number | string;
+      attachTo: HTMLElement;
+    }> = {}
+  ) {
     const { wrapper, child } = mountWithRxDB(EntityList, rxdb, {
+      attachTo: inputs.attachTo,
       props: {
         namespace: inputs.namespace ?? 'public',
         name: inputs.name ?? 'Todo',
+        actionsMaxWidth: inputs.actionsMaxWidth,
         ...(inputs.mode ? { mode: inputs.mode } : {})
       }
     });
@@ -210,58 +232,102 @@ describe('EntityList（真实组件）', () => {
     return child.findComponent(QueryTable).vm.tableInstance as unknown as FakeListTable;
   }
 
+  it('操作列按内容自动计算宽度，并响应最大宽度设置变化', async () => {
+    const { wrapper, child } = await renderList({ actionsMaxWidth: 180 });
+    const column = () => tableOf(child).columns.find(column => column['field'] === 'actions');
+    expect(column()).toMatchObject({ width: 'auto', maxWidth: 180 });
+    expect(column()?.['minWidth']).toBeUndefined();
+
+    await wrapper.setProps({ actionsMaxWidth: 120 });
+    await FLUSH();
+    expect(column()?.['maxWidth']).toBe(120);
+  });
+
   const repoOf = () => rxdb.entityManager.getRepository(Todo as unknown as EntityType);
 
   it('字段配置、查询排序与分组通过工具栏生效', async () => {
     await seedTodo('beta', false);
     await seedTodo('alpha', true);
-    const { wrapper, child } = await renderList();
+    const { wrapper, child } = await renderList({ attachTo: document.body });
     const originalFields = tableOf(child).columns.map(column => column['field']);
     const defaultIds = tableOf(child).records.map(record => record['id']);
     const title = String(tableOf(child).columns.find(column => column['field'] === 'title')?.['title']);
+    const button = (text: string) =>
+      [...document.querySelectorAll('button')].find(item => item.textContent?.trim() === text)!;
+    const control = (label: string) => document.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!;
+    const click = async (element: HTMLElement) => {
+      element.click();
+      await FLUSH();
+    };
+    const open = async (label: string) => {
+      const root = child.element as HTMLElement;
+      const trigger = [...root.querySelectorAll<HTMLButtonElement>('button[data-slot="popover-trigger"]')].find(item =>
+        item.textContent?.trim().startsWith(label)
+      )!;
+      if (trigger.getAttribute('aria-expanded') === 'true') return;
+      trigger.focus();
+      await click(trigger);
+    };
+    const pick = async (label: string, name: string) => {
+      await click(control(label));
+      const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+        item => item.textContent?.trim() === name
+      )!;
+      await click(option);
+    };
+    await open('字段配置');
     const queries = vi.spyOn(repoOf(), 'findByCursor');
-    await child.find(`[aria-label="显示${title}"]`).setValue(false);
+    await click(control(`显示${title}`));
     await FLUSH();
     expect(tableOf(child).columns.some(column => column['field'] === 'title')).toBe(false);
     expect(queries).not.toHaveBeenCalled();
     queries.mockRestore();
-    await child.find(`[aria-label="显示${title}"]`).setValue(true);
-    await child.find(`[aria-label="拖动${title}排序"]`).trigger('keydown', { key: 'ArrowUp' });
-    expect(tableOf(child).columns[0]['field']).toBe('title');
-    await child.find('[aria-label="添加排序字段"]').setValue('title');
+    await click(control(`显示${title}`));
+    control(`拖动${title}排序`).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    await FLUSH();
+    expect(tableOf(child).columns.findIndex(column => column['field'] === 'title')).toBe(
+      originalFields.indexOf('title') - 1
+    );
+    await open('排序');
+    await pick('添加排序字段', title);
     await FLUSH();
     expect(tableOf(child).records.map(record => record['title'])).toEqual(['alpha', 'beta']);
-    await child.find(`[aria-label="${title}排序方向"]`).setValue('desc');
+    await pick(`${title}排序方向`, '降序');
     await FLUSH();
     expect(tableOf(child).records.map(record => record['title'])).toEqual(['beta', 'alpha']);
     const completedTitle = String(tableOf(child).columns.find(column => column['field'] === 'completed')?.['title']);
-    await child.find('[aria-label="添加排序字段"]').setValue('completed');
-    await child.find(`[aria-label="${completedTitle}排序方向"]`).setValue('desc');
-    await child.find(`[aria-label="提高${completedTitle}排序优先级"]`).trigger('click');
+    await pick('添加排序字段', completedTitle);
+    await pick(`${completedTitle}排序方向`, '降序');
+    await click(control(`提高${completedTitle}排序优先级`));
     await FLUSH();
     expect(tableOf(child).records.map(record => record['title'])).toEqual(['alpha', 'beta']);
-    await child.find(`[aria-label="移除${completedTitle}排序"]`).trigger('click');
+    await click(control(`移除${completedTitle}排序`));
     await FLUSH();
     expect(tableOf(child).records.map(record => record['title'])).toEqual(['beta', 'alpha']);
-    await child.find('[aria-label="分组字段"]').setValue('completed');
+    await open('分组');
+    await pick('分组字段', completedTitle);
     await FLUSH();
     expect(tableOf(child).options['groupBy']).toEqual(['completed']);
     expect(tableOf(child).records).toHaveLength(2);
     expect(isRowDragEnabled(tableOf(child) as never)).toBe(false);
-    await child.find('[aria-label="分组字段"]').setValue('');
+    await pick('分组字段', '不分组');
     await FLUSH();
     expect(tableOf(child).options['groupBy']).toEqual([]);
-    const button = (text: string) => child.findAll('button').find(item => item.text() === text)!;
-    await button('清除排序').trigger('click');
+    await open('排序');
+    await click(button('清除排序'));
     await FLUSH();
     expect(tableOf(child).records.map(record => record['id'])).toEqual(defaultIds);
-    const fields = child.findAll('input[type="checkbox"]');
-    for (const field of fields.slice(1)) await field.setValue(false);
-    expect((fields[0].element as HTMLInputElement).disabled).toBe(true);
+    await open('字段配置');
+    const fields = [...document.querySelectorAll<HTMLButtonElement>('[role=switch]')];
+    for (const field of fields.slice(1)) {
+      if (field.getAttribute('aria-checked') === 'true') await click(field);
+    }
+    expect(fields[0].disabled).toBe(true);
     expect(tableOf(child).columns).toHaveLength(2);
-    await button('重置字段').trigger('click');
+    await click(button('重置字段'));
     expect(tableOf(child).columns.map(column => column['field'])).toEqual(originalFields);
-    await child.find('[aria-label="分组字段"]').setValue('completed');
+    await open('分组');
+    await pick('分组字段', completedTitle);
     await wrapper.setProps({ name: 'Task' });
     await FLUSH();
     expect(tableOf(child).options['groupBy']).toEqual([]);
@@ -451,8 +517,11 @@ describe('EntityList（真实组件）', () => {
       expect(component.tableRecords.map(record => record['title'])).toEqual(['匹配合同']);
     });
     component.openCreateDialog();
+    await vi.waitFor(() => expect(document.querySelector('button[data-rxdb-value]')).not.toBeNull());
+    document.querySelector<HTMLButtonElement>('button[data-rxdb-value]')!.click();
+    await wrapper.vm.$nextTick();
     await vi.waitFor(() => {
-      const options = [...document.querySelectorAll('select option')].map(option => option.textContent?.trim());
+      const options = [...document.querySelectorAll('[role=option]')].map(option => option.textContent?.trim());
       expect(options).toContain('候选账户');
     });
   });
@@ -496,18 +565,25 @@ describe('EntityList（真实组件）', () => {
     });
   });
 
-  it('筛选弹层的可聚焦控件必须留在无障碍树内', async () => {
-    const { wrapper, component } = await renderList();
-    await FLUSH();
+  it('筛选弹层的可聚焦控件留在无障碍树内，Escape 关闭后焦点回到触发器', async () => {
+    const { wrapper } = await renderList({ attachTo: document.body });
+    const trigger = wrapper.findAll('button').find(button => button.text() === '筛选')!;
+    expect(trigger.attributes('aria-expanded')).toBe('false');
+    trigger.element.focus();
+    await trigger.trigger('click');
 
-    component.toggleFilterPopover();
-    await wrapper.vm.$nextTick();
-
-    // backdrop 与面板是 Teleport 下的兄弟节点，可聚焦控件都在面板里
-    const panel = document.body.querySelector('.rxdb-filter-popover-panel') as HTMLElement;
-    const focusables = panel.querySelectorAll('button, input, select, textarea, [tabindex]');
-    expect(focusables.length).toBeGreaterThan(0);
+    expect(trigger.attributes('aria-expanded')).toBe('true');
+    const panel = document.querySelector<HTMLElement>('[role="dialog"][aria-label="筛选"]')!;
+    expect(panel.querySelectorAll('button, input, select, textarea, [tabindex]').length).toBeGreaterThan(0);
     expect(hiddenFocusablesIn(panel)).toEqual([]);
+
+    panel.focus();
+    panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await wrapper.vm.$nextTick();
+    await vi.waitFor(() => {
+      expect(trigger.attributes('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(trigger.element);
+    });
   });
 
   it('选择模式：勾选后 selectionConfirmed 输出真实实体实例', async () => {
@@ -1262,6 +1338,102 @@ describe('EntityList（真实组件）', () => {
         expect(wrapper.element.textContent).not.toContain('+ 新增');
       });
     });
+
+    describe('US-039 库级作用域：每一行都按本库的作用域判', () => {
+      type TeamRow = EntityBase & { title: string };
+      let team: RxDB;
+      let rows: TeamRow[];
+
+      const EDITOR = [{ scope: 'team:t1', permissions: ['read', 'edit'] }];
+      /** 本库只有 read；别的团队有 edit：不算数 */
+      const READER = [
+        { scope: 'team:t1', permissions: ['read'] },
+        { scope: 'team:t2', permissions: ['read', 'edit'] }
+      ];
+
+      beforeEach(async () => {
+        const [Note] = cloneEntityClasses([TeamNote as unknown as EntityType]) as unknown as [
+          new (data: Partial<TeamRow>) => TeamRow
+        ];
+        team = createInMemoryRxdb([Note as unknown as EntityType], undefined, { access: { scope: 'team:t1' } });
+        await team.connect(IN_MEMORY_ADAPTER_NAME);
+        const { firstValueFrom } = await import('rxjs');
+        const teamAdapter = await firstValueFrom(team.localAdapter$);
+        rows = [new Note({ title: 'first' }), new Note({ title: 'second' })];
+        // 系统写：经适配器落库不判定
+        await teamAdapter.mutations({
+          create: new Map<EntityType, Set<EntityBase>>([[Note as unknown as EntityType, new Set(rows)]]),
+          update: new Map(),
+          remove: new Map()
+        });
+      });
+
+      afterEach(async () => {
+        for (const wrapper of mounted.splice(0)) {
+          wrapper.unmount();
+        }
+        await team.disconnectAll();
+      });
+
+      /** 挂载 TeamNote 列表并等首页加载完成 */
+      async function renderTeam() {
+        const { wrapper, child } = mountWithRxDB(EntityList, team, {
+          props: { namespace: 'test', name: 'TeamNote' }
+        });
+        mounted.push(wrapper);
+        const component = child.vm as unknown as ListVM;
+        await FLUSH();
+        await FLUSH();
+        return { wrapper, child, component };
+      }
+
+      type Mounted = Awaited<ReturnType<typeof renderTeam>>;
+
+      const expectEditable = ({ wrapper, child, component }: Mounted): void => {
+        expect(component.isCreateBlocked).toBe(false);
+        expect(wrapper.element.textContent).toContain('+ 新增');
+        for (const row of rows) {
+          const index = rowOf(component, row.id);
+          expect(component.tableRecords[index - 1]['_readonly']).toBeUndefined();
+          expect(titleEditorOf(child, component, index)).toBeDefined();
+          expect(actionIconNames(child, component, index)).toEqual(['view-action', 'delete-action']);
+        }
+      };
+
+      const expectReadOnly = ({ wrapper, child, component }: Mounted): void => {
+        expect(wrapper.element.textContent).not.toContain('+ 新增');
+        for (const row of rows) {
+          const index = rowOf(component, row.id);
+          expect(component.tableRecords[index - 1]['_readonly']).toBe(true);
+          expect(titleEditorOf(child, component, index)).toBeUndefined();
+          expect(actionIconNames(child, component, index)).toEqual(['view-action']);
+        }
+      };
+
+      it('本库的作用域有 edit：新增放行，每一行都可编辑、可删', async () => {
+        await team.grants.set(EDITOR);
+        const mountedList = await renderTeam();
+
+        expect(mountedList.component.tableRecords).toHaveLength(2);
+        expectEditable(mountedList);
+      });
+
+      it('降为 read 再升回：不重新挂载，新增隐藏、所有行只读、删除入口消失，升回后恢复', async () => {
+        await team.grants.set(EDITOR);
+        const mountedList = await renderTeam();
+        expectEditable(mountedList);
+
+        await team.grants.set(READER);
+        await FLUSH();
+        await FLUSH();
+        expectReadOnly(mountedList);
+
+        await team.grants.set(EDITOR);
+        await FLUSH();
+        await FLUSH();
+        expectEditable(mountedList);
+      });
+    });
   });
 
   it('onQueryChange / onValidationChange 驱动筛选弹层状态与按钮可用性', async () => {
@@ -1828,5 +2000,117 @@ describe('EntityList（真实组件）', () => {
 
     expect(((child.emitted('viewEntity') as unknown as unknown[][]) ?? []).map(e => e[0])).toEqual([record]);
     expect(document.body.querySelector('.rxdb-dialog-pane')).toBeNull();
+  });
+
+  describe('dirty-change：新增 / 编辑表单的未保存输入交给宿主', () => {
+    const pane = (): HTMLElement | null => document.body.querySelector('.rxdb-dialog-pane');
+    /** 对话框表单里的 title 文本框（Todo 唯一的文本字段；Tab 是 radio，completed 是复选框）。 */
+    const titleInput = (): HTMLInputElement => pane()!.querySelector<HTMLInputElement>('form input[type="text"]')!;
+    /** 把 title 文本框改成 `value`：Vue 表单的文本框按 input 收值。 */
+    const typeTitle = (value: string): void => {
+      titleInput().value = value;
+      titleInput().dispatchEvent(new Event('input'));
+    };
+    const dialogButton = (text: string): HTMLButtonElement =>
+      [...pane()!.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent?.trim() === text)!;
+    /** 列表按顺序发出的 dirty-change。 */
+    const reportsOf = (child: ReturnType<typeof mountWithRxDB>['child']): boolean[] =>
+      ((child.emitted('dirtyChange') as unknown as boolean[][] | undefined) ?? []).map(event => event[0]!);
+    async function openCreate(component: ListVM): Promise<void> {
+      component.openCreateDialog();
+      await vi.waitFor(() => expect(pane()?.querySelector('form input[type="text"]')).toBeTruthy());
+    }
+    async function openEdit(component: ListVM, title: string): Promise<void> {
+      await vi.waitFor(() => expect(component.tableRecords).toHaveLength(1));
+      await component.onIconClicked({ name: 'view-action', record: component.tableRecords[0]! });
+      await vi.waitFor(() =>
+        expect(pane()?.querySelector<HTMLInputElement>('form input[type="text"]')?.value).toBe(title)
+      );
+    }
+
+    it('新增对话框随内容定高，最高不超过视口', async () => {
+      const { component } = await renderList();
+      await openCreate(component);
+      const overlay = pane()!;
+      expect(overlay.style.height).toBe('');
+      expect(overlay.style.minHeight).toBe('');
+      expect(overlay.style.maxHeight).toBe('calc(100dvh - 1rem)');
+    });
+
+    it('新增对话框：输入后发出 true，继续输入不重复发出，取消后回到 false', async () => {
+      const { child, component } = await renderList();
+      await openCreate(component);
+      expect(reportsOf(child)).toEqual([]);
+
+      typeTitle('甲');
+      typeTitle('甲乙');
+      expect(reportsOf(child)).toEqual([true]);
+
+      dialogButton('取消').click();
+      await vi.waitFor(() => expect(pane()).toBeNull());
+      expect(reportsOf(child)).toEqual([true, false]);
+    });
+
+    it('新增对话框：改回原值不算未保存；保存成功后回到 false，记录落库', async () => {
+      const { child, component } = await renderList();
+      await openCreate(component);
+
+      typeTitle('甲');
+      typeTitle('');
+      expect(reportsOf(child)).toEqual([true, false]);
+
+      typeTitle('dirty-then-saved');
+      dialogButton('保存').click();
+      await vi.waitFor(() => expect(pane()).toBeNull());
+      expect(reportsOf(child)).toEqual([true, false, true, false]);
+      await vi.waitFor(async () => expect(await findTitles()).toContain('dirty-then-saved'));
+    });
+
+    it('编辑对话框：修改后发出 true，点遮罩关闭回到 false，记录不变', async () => {
+      await seedTodo('edit-me');
+      const { child, component } = await renderList();
+      await openEdit(component, 'edit-me');
+
+      typeTitle('edited-but-closed');
+      expect(reportsOf(child)).toEqual([true]);
+
+      document.body
+        .querySelector<HTMLElement>('.rxdb-dialog-overlay')!
+        .dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
+      document.body
+        .querySelector<HTMLElement>('.rxdb-dialog-overlay')!
+        .dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerType: 'mouse' }));
+      await vi.waitFor(() => expect(pane()).toBeNull());
+      expect(reportsOf(child)).toEqual([true, false]);
+      expect(await findTitles()).toEqual(['edit-me']);
+    });
+
+    it('编辑对话框：保存成功回到 false', async () => {
+      await seedTodo('before-save');
+      const { child, component } = await renderList();
+      await openEdit(component, 'before-save');
+
+      typeTitle('after-save');
+      dialogButton('保存').click();
+      await vi.waitFor(() => expect(pane()).toBeNull());
+      expect(reportsOf(child)).toEqual([true, false]);
+      await vi.waitFor(async () => expect(await findTitles()).toEqual(['after-save']));
+    });
+
+    it('卸载时仍有未保存输入：补发一次 false，宿主不会停在 true', async () => {
+      // 卸载会清掉 test-utils 的 emitted() 记录：改用宿主的监听属性收事件
+      const reports: boolean[] = [];
+      const { wrapper, child } = mountWithRxDB(EntityList, rxdb, {
+        props: { namespace: 'public', name: 'Todo', onDirtyChange: (dirty: boolean) => reports.push(dirty) }
+      });
+      await FLUSH();
+      await openCreate(child.vm as unknown as ListVM);
+      typeTitle('没保存就离开');
+      expect(reports).toEqual([true]);
+
+      wrapper.unmount();
+      expect(reports).toEqual([true, false]);
+      await vi.waitFor(() => expect(pane()).toBeNull());
+    });
   });
 });

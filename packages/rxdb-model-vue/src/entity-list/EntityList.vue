@@ -32,6 +32,7 @@ import {
   buildListViewOrderBy,
   buildListViewRecords,
   buildListViewTableOptions,
+  createEntityDirtyTracker,
   createListViewState,
   getListViewFields,
   localizeEntityMetadata,
@@ -53,6 +54,7 @@ import {
   type FormFieldConfig,
   type ModelInfo,
   type RelatedEntityProvider,
+  type RelationFieldActionContext,
   type RowMoveEvent,
   type ValidationResult
 } from '@aiao/rxdb-model';
@@ -61,10 +63,19 @@ import { useInfiniteScroll, useRxDB, type InfiniteScrollResource } from '@aiao/r
 import { Funnel as FunnelIcon, Redo2 as Redo2Icon, Undo2 as Undo2Icon, X as XIcon } from '@lucide/vue';
 import type { ColumnsDefine, ListTableConstructorOptions } from '@visactor/vtable';
 import { of, type Observable, type ObservedValueOf } from 'rxjs';
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch, watchEffect } from 'vue';
+import { computed, onBeforeUnmount, ref, shallowRef, watch, watchEffect } from 'vue';
 import DialogPortal from '../entity-dialog/DialogPortal.vue';
 import EntityDialog from '../entity-dialog/EntityDialog.vue';
+import EntityCreateDialog from '../entity-detail/EntityCreateDialog.vue';
 import EntityDetail from '../entity-detail/EntityDetail.vue';
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle
+} from '@ui-sdk/vue/alert-dialog';
+import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/vue/popover';
 import type { EntityDetailDialogData } from '../entity-detail/entity-detail-types';
 import ListViewSettings from './ListViewSettings.vue';
 import QueryTable from '../entity-table/QueryTable.vue';
@@ -156,6 +167,8 @@ const props = withDefaults(
     namespace: string;
     /** 实体名 */
     name: string;
+    /** 操作列最大宽度；初始宽度随按钮内容自动计算。 */
+    actionsMaxWidth?: number | string;
     /** 固定查询条件，与用户筛选条件做 AND 合并（用于关系属性过滤，如 ownerId = currentId） */
     // eslint-disable-next-line vue/require-default-prop -- 对象类型 props 的 undefined 默认与 withDefaults 类型推断不兼容（语义与 Angular 的 input<T | undefined>() 一致）
     fixedQuery?: FilterQuery | undefined;
@@ -184,6 +197,7 @@ const props = withDefaults(
     alreadyLinkedIds?: Set<string>;
   }>(),
   {
+    actionsMaxWidth: undefined,
     initialFilter: undefined,
     parentRelationName: undefined,
     creationChain: () => [],
@@ -201,7 +215,22 @@ const emit = defineEmits<{
   selectionConfirmed: [entities: EntityInstance[]];
   /** 选择模式：取消选择时触发 */
   selectionCancelled: [];
+  /**
+   * 列表打开的新增 / 编辑表单是否有未保存输入，状态变化时触发（模板里写作 `@dirty-change`）。
+   *
+   * 未保存输入指对话框里还没点保存的表单取值（改回原值就不算），以及关系页签里嵌套列表的同类输入、
+   * 随父实体一起保存的本地草稿；判定在 `@aiao/rxdb-model` 的 `EntityDirtyTracker`，三端同一套规则。
+   * 只在状态真正变化时触发：保存成功、取消与关闭对话框都回到 `false`；卸载时仍是 `true` 就补发一次 `false`
+   * （在 `onBeforeUnmount` 里发出，宿主的监听那时还在），宿主不会停在 `true`。
+   * 宿主据此在离开页面前提示、在同步或切换前拦下，React / Angular 端对应 `onDirtyChange` 属性与 `dirtyChange` 输出。
+   */
+  dirtyChange: [dirty: boolean];
 }>();
+
+// ── 未保存输入（dirty-change）：判定在共享的 EntityDirtyTracker，对话框里的详情与本地草稿各报一个子来源，这里只接线 ──
+const dirtyTracker = createEntityDirtyTracker();
+const releaseDirty = dirtyTracker.subscribe(dirty => emit('dirtyChange', dirty));
+onBeforeUnmount(releaseDirty);
 
 const rxdb = useRxDB();
 
@@ -307,6 +336,11 @@ const instances = computed<EntityInstance[]>(() => {
 
 /** 级联新增模式下本地草稿子实体（未保存到 DB，由父实体级联保存） */
 const localDraftItems = ref<EntityInstance[]>([]);
+// 级联新增与多对多选择进本地草稿的记录随父实体一起保存，父实体保存之前同样是未保存内容
+watch(
+  () => localDraftItems.value.length > 0,
+  hasDrafts => dirtyTracker.setSource('drafts', hasDrafts)
+);
 
 const entityCls = computed(() => entityClsMap.get(entityKey.value));
 
@@ -316,8 +350,12 @@ watchEffect(onCleanup => {
   const subscription = rxdb.grants.snapshot$.subscribe(snapshot => (grants.value = snapshot));
   onCleanup(() => subscription.unsubscribe());
 });
-/** 能力派生的实例侧上下文：只读实例与授权快照 */
-const capabilityContext = computed(() => ({ readOnly: rxdb.readOnly, grants: grants.value }));
+/** 能力派生的实例侧上下文：只读实例、授权快照与本库的作用域键（库级作用域的实体按它判，US-039） */
+const capabilityContext = computed(() => ({
+  readOnly: rxdb.readOnly,
+  grants: grants.value,
+  databaseScope: rxdb.grants.databaseScope
+}));
 
 /** 当前实体的界面能力，由 `permissions` 与授权快照派生（US-027 / US-029）；未注册实体无元数据可派生，为 `undefined` */
 const capabilities = computed(() => {
@@ -390,9 +428,8 @@ const columnsCache = computed(() => {
         `${meta.namespace}:${meta.name}`,
         buildEditableColumns(meta, {
           i18n: modelI18n,
-          readOnly: capabilityContext.value.readOnly,
-          // 快照变了重建列：操作列的删除按行与快照派生（US-029）
-          grants: capabilityContext.value.grants,
+          ...capabilityContext.value,
+          actionsMaxWidth: props.actionsMaxWidth,
           relatedItemsProviderFactory: (_fkField, relatedEntityName) => {
             const relCls = [...entityClsMap.values()].find(c => {
               const m = getEntityMetadata(c);
@@ -548,6 +585,10 @@ const createFormFieldConfigs = computed<FormFieldConfig[]>(() => {
 // ── 对话框状态（CDK Dialog 的包内替代：DialogPortal 渲染 + v-if 开关） ──
 
 // shallowRef：对话框数据含 EntityMetadata（不可配置 Map 属性），深响应式会破坏核心契约
+defineSlots<{
+  relationFieldAction?(context: RelationFieldActionContext): unknown;
+}>();
+
 const createDialogData = shallowRef<EntityDetailDialogData | null>(null);
 const viewDialogData = shallowRef<EntityDetailDialogData | null>(null);
 const m2mDialogOpen = ref(false);
@@ -735,6 +776,7 @@ const openCreateDialog = (): void => {
 const onCreateFormSubmitted = (result: EntityFormData): void => {
   void handleCreateSubmit(result);
   createDialogData.value = null;
+  dirtyTracker.setSource('create', false);
 };
 
 const saveToast = ref(false);
@@ -747,7 +789,9 @@ const showSaveToast = (): void => {
   }, 2000);
 };
 
+/** 关闭（保存、取消、Escape、遮罩）即结束这次输入；详情卸载时也会补报 false。 */
 const onCreateDialogClosed = (result?: unknown): void => {
+  dirtyTracker.setSource('create', false);
   if (result === 'saved') {
     currentList.value?.refresh();
     showSaveToast();
@@ -859,6 +903,7 @@ const openViewDialog = (record: EntityTableRecord): void => {
 };
 
 const onViewDialogClosed = (result?: unknown): void => {
+  dirtyTracker.setSource('view', false);
   if (result === 'saved') {
     currentList.value?.refresh();
     showSaveToast();
@@ -998,54 +1043,6 @@ const flushPending = async (pending: [string, PendingEntityChange][]): Promise<v
   }
 };
 
-// ── 筛选弹层定位（CDK ConnectedOverlay 下方/上方右对齐的包内替代） ────
-
-const filterTrigger = ref<HTMLElement | null>(null);
-const filterPanel = ref<HTMLElement | null>(null);
-let popoverEscapeHandler: ((e: KeyboardEvent) => void) | null = null;
-
-const positionFilterPanel = (): void => {
-  const panel = filterPanel.value;
-  const trigger = filterTrigger.value;
-  if (!panel || !trigger) return;
-  const rect = trigger.getBoundingClientRect();
-  const gap = 4;
-  const panelWidth = panel.offsetWidth || 320;
-  const panelHeight = panel.offsetHeight || 200;
-  const left = Math.max(0, Math.min(rect.right - panelWidth, window.innerWidth - panelWidth));
-  panel.style.position = 'fixed';
-  panel.style.left = `${left}px`;
-  const spaceBelow = window.innerHeight - rect.bottom;
-  if (spaceBelow >= panelHeight + gap) {
-    panel.style.top = `${rect.bottom + gap}px`;
-    panel.style.bottom = 'unset';
-  } else {
-    panel.style.top = 'unset';
-    panel.style.bottom = `${window.innerHeight - rect.top + gap}px`;
-  }
-};
-
-watch(showFilterPopover, open => {
-  if (open) {
-    void nextTick(() => positionFilterPanel());
-    // CDK Overlay 带 backdrop 时 Escape 关闭（文档级监听，与焦点位置无关）
-    popoverEscapeHandler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeFilterPopover();
-    };
-    document.addEventListener('keydown', popoverEscapeHandler);
-  } else if (popoverEscapeHandler) {
-    document.removeEventListener('keydown', popoverEscapeHandler);
-    popoverEscapeHandler = null;
-  }
-});
-
-onBeforeUnmount(() => {
-  if (popoverEscapeHandler) {
-    document.removeEventListener('keydown', popoverEscapeHandler);
-    popoverEscapeHandler = null;
-  }
-});
-
 defineExpose({
   rxdb,
   entityKey,
@@ -1181,25 +1178,57 @@ defineExpose({
           :value="viewState"
           @change="onViewSettingsChange"
         />
-        <!-- 筛选 popover 触发器 -->
-        <button
-          ref="filterTrigger"
-          class="btn btn-ghost btn-sm gap-1"
-          :class="{ 'btn-active': isQueryActive }"
-          type="button"
-          @click="toggleFilterPopover"
+        <Popover
+          v-model:open="showFilterPopover"
+          :modal="true"
         >
-          <FunnelIcon
-            class="h-4 w-4"
-            :size="16"
-          />
-          {{ t('text.b5f15473fd') }}
-          <span
-            v-if="isQueryActive"
-            class="badge badge-primary badge-xs"
-            >{{ filterQuery.rules.length }}</span
+          <PopoverTrigger
+            class="btn btn-ghost btn-sm gap-1"
+            :class="{ 'btn-active': isQueryActive }"
           >
-        </button>
+            <FunnelIcon
+              class="h-4 w-4"
+              :size="16"
+            />
+            {{ t('text.b5f15473fd') }}
+            <span
+              v-if="isQueryActive"
+              class="badge badge-primary badge-xs"
+              >{{ filterQuery.rules.length }}</span
+            >
+          </PopoverTrigger>
+          <PopoverContent
+            class="border-base-300 bg-base-100 max-h-[70dvh] max-w-[calc(100vw-1rem)] overflow-auto rounded-lg border p-3 shadow-lg"
+            :aria-label="t('text.b5f15473fd')"
+            align="end"
+            :side-offset="4"
+          >
+            <QueryBuilder
+              v-if="queryBuilderFields.length > 0"
+              :fields="queryBuilderFields"
+              :initial-query="filterQuery as RxDBQueryOutput<Record<string, unknown>>"
+              @query-change="onQueryChange"
+              @validation-change="onValidationChange"
+            />
+            <div class="mt-3 flex justify-end gap-2">
+              <button
+                class="btn btn-ghost btn-sm"
+                type="button"
+                @click="resetFilter"
+              >
+                {{ t('text.cb5d682bac') }}
+              </button>
+              <button
+                class="btn btn-primary btn-sm"
+                :disabled="!pendingQueryValid"
+                type="button"
+                @click="applyFilter"
+              >
+                {{ t('text.fac2a67ad8') }}
+              </button>
+            </div>
+          </PopoverContent>
+        </Popover>
         <!-- 快捷清除筛选：有筛选时工具栏一键还原 -->
         <button
           v-if="isQueryActive && !isSelectMode"
@@ -1240,52 +1269,6 @@ defineExpose({
         </button>
       </div>
     </div>
-
-    <!-- 筛选 popover（CDK ConnectedOverlay + 透明 backdrop 的包内替代） -->
-    <Teleport to="body">
-      <template v-if="showFilterPopover">
-        <div
-          class="rxdb-filter-popover-backdrop"
-          @click="closeFilterPopover"
-        />
-        <!--
-          面板**不能**带 aria-hidden：里面全是可聚焦控件（字段树选择、操作符、值输入、
-          重置 / 确定），aria-hidden 会把它们整片从无障碍树里摘掉 —— 屏幕阅读器读不到、
-          axe 的 aria-hidden-focus 判违规，基于 role 的定位（含 e2e 的 getByRole）也全部落空。
-          backdrop 与面板是 Teleport 下的**兄弟节点**而非祖先，面板内的点击到不了 backdrop
-          的 @click，所以也不需要 .stop（只有 React 端面板套在 backdrop 里才需要）。
-        -->
-        <div
-          ref="filterPanel"
-          class="border-base-300 bg-base-100 rxdb-filter-popover-panel max-h-[70dvh] max-w-[calc(100vw-1rem)] overflow-auto rounded-lg border p-3 shadow-lg"
-        >
-          <QueryBuilder
-            v-if="queryBuilderFields.length > 0"
-            :fields="queryBuilderFields"
-            :initial-query="filterQuery as unknown as RxDBQueryOutput<Record<string, unknown>>"
-            @query-change="onQueryChange"
-            @validation-change="onValidationChange"
-          />
-          <div class="mt-3 flex justify-end gap-2">
-            <button
-              class="btn btn-ghost btn-sm"
-              type="button"
-              @click="resetFilter"
-            >
-              {{ t('text.cb5d682bac') }}
-            </button>
-            <button
-              class="btn btn-primary btn-sm"
-              :disabled="!pendingQueryValid"
-              type="button"
-              @click="applyFilter"
-            >
-              {{ t('text.fac2a67ad8') }}
-            </button>
-          </div>
-        </div>
-      </template>
-    </Teleport>
 
     <!-- 写入口全关的原因（US-029 AC#20）：只读实例，或授权快照还没取到 -->
     <div
@@ -1388,20 +1371,23 @@ defineExpose({
     </div>
 
     <!-- 新增（create）详情对话框 -->
-    <DialogPortal
+    <EntityCreateDialog
       v-if="createDialogData"
-      height="80vh"
-      min-height="300px"
-      min-width="min(400px, calc(100vw - 1rem))"
-      panel-class="entity-detail-dialog"
-      width="min(720px, calc(100vw - 1rem))"
+      :data="createDialogData"
       @closed="onCreateDialogClosed"
+      @dirty-change="(dirty: boolean) => dirtyTracker.setSource('create', dirty)"
+      @form-submitted="onCreateFormSubmitted"
     >
-      <EntityDetail
-        v-bind="createDialogData"
-        @form-submitted="onCreateFormSubmitted"
-      />
-    </DialogPortal>
+      <template
+        v-if="$slots.relationFieldAction"
+        #relationFieldAction="context"
+      >
+        <slot
+          name="relationFieldAction"
+          v-bind="context"
+        />
+      </template>
+    </EntityCreateDialog>
 
     <!-- 查看（edit）详情对话框 -->
     <DialogPortal
@@ -1413,39 +1399,45 @@ defineExpose({
       width="min(720px, calc(100vw - 1rem))"
       @closed="onViewDialogClosed"
     >
-      <EntityDetail v-bind="viewDialogData" />
+      <EntityDetail
+        v-bind="viewDialogData"
+        @dirty-change="(dirty: boolean) => dirtyTracker.setSource('view', dirty)"
+      />
     </DialogPortal>
 
-    <!-- 删除确认弹层 -->
-    <DialogPortal
-      v-if="deleteConfirmRecord"
-      panel-class="entity-delete-confirm-dialog"
-      width="min(420px, calc(100vw - 1rem))"
-      @closed="cancelDelete"
+    <AlertDialog
+      :open="deleteConfirmRecord !== null"
+      @open-change="
+        open => {
+          if (!open) cancelDelete();
+        }
+      "
     >
-      <EntityDialog
-        :title="t('text.fe43bc43c2')"
-        @close-requested="cancelDelete"
+      <AlertDialogBackdrop class="fixed inset-0 bg-black/40" />
+      <AlertDialogContent
+        initial-focus="[data-delete-cancel]"
+        class="entity-delete-confirm-dialog border-base-300 bg-base-100 rounded-box fixed top-1/2 left-1/2 w-[min(420px,calc(100vw-1rem))] -translate-x-1/2 -translate-y-1/2 border p-4 shadow-xl"
       >
-        <p class="text-sm">{{ t('text.2ec52fff03', { p0: displayName }) }}</p>
+        <AlertDialogTitle class="mb-2 font-semibold">{{ t('text.fe43bc43c2') }}</AlertDialogTitle>
+        <AlertDialogDescription class="text-sm">{{ t('text.2ec52fff03', { p0: displayName }) }}</AlertDialogDescription>
         <div class="flex justify-end gap-2 pt-3">
           <button
             class="btn btn-sm"
             type="button"
+            data-delete-cancel
             @click="cancelDelete"
             >{{ t('common.cancel') }}</button
           >
           <button
             class="btn btn-error btn-sm"
-            data-testid="delete-confirm-submit"
             type="button"
+            data-testid="delete-confirm-submit"
             @click="confirmDelete"
+            >{{ t('common.delete') }}</button
           >
-            {{ t('common.delete') }}
-          </button>
         </div>
-      </EntityDialog>
-    </DialogPortal>
+      </AlertDialogContent>
+    </AlertDialog>
 
     <!-- M2M Selection Dialog -->
     <DialogPortal
@@ -1473,16 +1465,3 @@ defineExpose({
     </DialogPortal>
   </div>
 </template>
-
-<style scoped>
-.rxdb-filter-popover-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  background: transparent;
-}
-
-.rxdb-filter-popover-panel {
-  z-index: 1000;
-}
-</style>

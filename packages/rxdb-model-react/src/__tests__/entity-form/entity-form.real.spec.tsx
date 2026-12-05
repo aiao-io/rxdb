@@ -13,6 +13,13 @@ import { describe, expect, it } from 'vitest';
 import { EntityForm } from '../../entity-form/entity-form';
 import { hideAndReveal } from '../testing/activity';
 
+function selectOptions(field: HTMLElement): HTMLElement[] {
+  fireEvent.click(field.querySelector('[role=combobox]')!);
+  const trigger = field.querySelector('[role=combobox]')!;
+  const list = document.getElementById(trigger.getAttribute('aria-controls') ?? '');
+  return [...(list?.querySelectorAll<HTMLElement>('[role=option]') ?? [])];
+}
+
 const FIELDS: FormFieldConfig[] = [
   { field: 'name', displayName: '名称', type: 'string', required: true },
   { field: 'active', displayName: '启用', type: 'boolean' },
@@ -100,7 +107,7 @@ describe('EntityForm（真实组件）', () => {
 
     expect(fieldset(container, '名称').querySelector('input[type=text]')).toBeTruthy();
     expect(fieldset(container, '启用').querySelector('input[type=checkbox]')).toBeTruthy();
-    expect(fieldset(container, '状态').querySelector('select')).toBeTruthy();
+    expect(fieldset(container, '状态').querySelector('[role=combobox]')).toBeTruthy();
     expect(fieldset(container, '截止时间').querySelector('input[type=datetime-local]')).toBeTruthy();
     expect(fieldset(container, '分数').querySelector('input[type=number]')).toBeTruthy();
     expect(fieldset(container, '数量').querySelector('input[type=number]')).toBeTruthy();
@@ -108,14 +115,14 @@ describe('EntityForm（真实组件）', () => {
     expect(fieldset(container, '权重').querySelector('input[type=text]')).toBeTruthy();
     expect(fieldset(container, '元数据').querySelector('textarea')).toBeTruthy();
     expect(fieldset(container, '属性').querySelector('textarea')).toBeTruthy();
-    expect(fieldset(container, '负责人').querySelector('select')).toBeTruthy();
-    expect(fieldset(container, '头像').querySelector('select')).toBeTruthy();
+    expect(fieldset(container, '负责人').querySelector('[role=combobox]')).toBeTruthy();
+    expect(fieldset(container, '头像').querySelector('[role=combobox]')).toBeTruthy();
     expect(fieldset(container, '备注').querySelector('input[type=text]')).toBeTruthy();
   });
 
   it('enum 渲染全部枚举值，nullable 时带 (空) 选项', () => {
     const { container } = renderForm();
-    const options = [...fieldset(container, '状态').querySelectorAll('option')].map(o => o.textContent?.trim());
+    const options = selectOptions(fieldset(container, '状态')).map(o => o.textContent?.trim());
 
     expect(options).toEqual(['(空)', 'new', 'doing', 'done']);
   });
@@ -138,10 +145,10 @@ describe('EntityForm（真实组件）', () => {
       />
     );
 
-    const ownerOptions = [...fieldset(container, '负责人').querySelectorAll('option')].map(o => o.textContent?.trim());
+    const ownerOptions = selectOptions(fieldset(container, '负责人')).map(o => o.textContent?.trim());
     expect(ownerOptions).toEqual(['(空)', '张三', '李四']);
 
-    const avatarOptions = [...fieldset(container, '头像').querySelectorAll('option')].map(o => o.textContent?.trim());
+    const avatarOptions = selectOptions(fieldset(container, '头像')).map(o => o.textContent?.trim());
     expect(avatarOptions).toEqual(['(空)', 'logo.png']);
   });
 
@@ -149,7 +156,7 @@ describe('EntityForm（真实组件）', () => {
     const { container } = renderForm({ mode: 'view' });
 
     expect(container.querySelector('input')).toBeNull();
-    expect(container.querySelector('select')).toBeNull();
+    expect(container.querySelector('[role=combobox]')).toBeNull();
     expect(container.querySelector('textarea')).toBeNull();
     expect(container.querySelectorAll('.input-ghost').length).toBe(FIELDS.length - 1);
   });
@@ -210,12 +217,10 @@ describe('EntityForm（真实组件）', () => {
 
   it('枚举变更写入解析后的字符串', () => {
     const { container } = renderForm();
-    const select = fieldset(container, '状态').querySelector('select') as HTMLSelectElement;
-
-    fireEvent.change(select, { target: { value: 'done' } });
-
-    const changed = container.querySelector('select') as HTMLSelectElement;
-    expect((changed.querySelector('option[value=done]') as HTMLOptionElement).selected).toBe(true);
+    const options = selectOptions(fieldset(container, '状态'));
+    const done = options.find(option => option.textContent?.trim() === 'done')!;
+    fireEvent.click(done);
+    expect(fieldset(container, '状态').querySelector('[role=combobox]')?.textContent).toBe('done');
   });
 
   it('必填缺失时 onSubmit 阻止提交并输出 validationErrors', () => {
@@ -240,12 +245,12 @@ describe('EntityForm（真实组件）', () => {
   });
 
   it('onCancel 重置为最近一次输入数据并输出 formCancelled', () => {
-    const { container, formCancelled } = renderForm();
+    const { container, formCancelled, getByRole } = renderForm();
 
     fireEvent.change(fieldset(container, '名称').querySelector('input')!, { target: { value: 'Changed' } });
     expect(fieldset(container, '名称').querySelector('input')!.value).toBe('Changed');
 
-    fireEvent.click(container.querySelector('button')!);
+    fireEvent.click(getByRole('button', { name: '取消' }));
 
     expect(fieldset(container, '名称').querySelector('input')!.value).toBe('Alice');
     expect(formCancelled).toHaveLength(1);
@@ -449,9 +454,9 @@ describe('EntityForm format 语义控件（真实组件）', () => {
 
   it('enum options 渲染 label 且 disabled 选项不可选', () => {
     const { container } = renderForm();
-    const options = [...fieldset(container, '状态二').querySelectorAll('option')];
+    const options = selectOptions(fieldset(container, '状态二'));
     expect(options.map(o => o.textContent?.trim())).toEqual(['叉', '勾']);
-    expect((options[1] as HTMLOptionElement).disabled).toBe(true);
+    expect(options[1].getAttribute('aria-disabled')).toBe('true');
   });
 
   it('dateTime display=time / datetime 映射对应输入类型', () => {

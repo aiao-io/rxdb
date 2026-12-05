@@ -1,0 +1,755 @@
+import { expect, test, type Page, type Request } from '@playwright/test';
+import { roleFixture, type RoleFixture } from '../fixtures.js';
+import {
+  act,
+  anotherDevice,
+  branchChip,
+  checkUpdates,
+  createRecord,
+  createTask,
+  deleteRecord,
+  editor,
+  editRecord,
+  enterWorkbench,
+  entityTab,
+  expectList,
+  failNextCommands,
+  fillField,
+  fillSettled,
+  listRecords,
+  login,
+  mergeToMain,
+  openBranch,
+  openView,
+  pullBranch,
+  pushBranch,
+  pushRound,
+  rows,
+  scope,
+  secondTab,
+  state,
+  syncAction,
+  syncGroup,
+  t
+} from '../support/index.js';
+
+/**
+ * 「我的修改」页（ADMIN-US-231）的三端用例：三个 Playwright 项目跑同一份文件（AC#9），页面结构、文案与 testid 相同；任一端缺侧栏
+ * 入口、页面、页签、页底按钮或侧栏徽标，同名用例即在那一端失败。侧栏链接一律按 testid 或 href 找：菜单项有未推送的修改时，
+ * 可访问名称后面跟着「未推送 N 条记录」。
+ */
+
+const page$ = (page: Page) => page.getByTestId('my-changes');
+/** 侧栏「我的修改」入口（路由清单里的菜单键）与它上面的未推送条数。 */
+const navLink = (page: Page) => page.getByTestId('space-my-changes').first();
+const navCount = (page: Page) => navLink(page).getByTestId('my-changes-nav-count');
+const rowsOf = (page: Page) => page$(page).getByTestId('my-changes-row');
+const detail = (page: Page) => page$(page).getByTestId('my-changes-detail');
+const action = (page: Page) => page$(page).getByTestId('my-changes-action');
+const tabOf = (page: Page, name: 'changes' | 'history') =>
+  page$(page).locator(`[data-testid="my-changes-tab"][data-tab="${name}"]`);
+const pushableBadge = (page: Page) => syncGroup(page).getByTestId('sync-pushable-count');
+const pullableBadge = (page: Page) => syncGroup(page).getByTestId('sync-pullable-count');
+const round = async (page: Page) => Number(await syncGroup(page).getAttribute('data-sync-round'));
+const addButton = (page: Page) => editor(page).getByRole('button', { name: t('+ 新增'), exact: true });
+
+/** 经侧栏打开「我的修改」，等清单载入完。 */
+async function openMyChanges(page: Page) {
+  await openView(page, '我的修改');
+  await expect(page$(page)).toBeVisible();
+  await expect(page$(page).locator('[data-loading]')).toHaveCount(0);
+}
+
+/** 某个元素经 `aria-describedby` 读出的原因。 */
+async function describedReason(page: Page, target: ReturnType<Page['getByTestId']>) {
+  const id = await target.getAttribute('aria-describedby');
+  return id ? page.locator(`[id="${id}"]`).textContent() : null;
+}
+
+/** 编辑者进入工作台（主干保护：无需审核），新建一条分支。 */
+async function editorOnBranch(page: Page, name: string) {
+  const fixture = await roleFixture(page.request, 0, 'none');
+  await login(page, fixture.accounts.editor);
+  await enterWorkbench(page);
+  await createTask(page, name);
+  return fixture;
+}
+
+/** AC#3 的现场：起点推送两条分类；之后新增 1 条资产，修改 1 条分类（先后保存两个字段），删除 1 条分类。 */
+async function threeChanges(page: Page) {
+  await createRecord(page, '资产分类', { 分类名: '办公' });
+  await createRecord(page, '资产分类', { 分类名: '旧分类' });
+  await pushBranch(page);
+  await createRecord(page, '资产', { 名称: '笔记本' }, { 分类: '办公' });
+  await editRecord(page, '资产分类', ['name', '办公'], { 分类名: ['办公', '办公设备'] });
+  await editRecord(page, '资产分类', ['name', '办公设备'], { 说明: ['', '常用'] });
+  await deleteRecord(page, '资产分类', ['name', '旧分类']);
+  await expect(pushableBadge(page)).toHaveText('3');
+}
+
+/**
+ * 合并者把自己的一条修改一键合并到主干（无需审核、有合并权，ADMIN-US-262 步骤四）：主干多 1 个版本；本机随即落地到这次合并、回到主干
+ * （ADMIN-US-235），下一条修改落在新的分支上。
+ */
+async function mergeIntoMain(merger: Page, name: string) {
+  await createRecord(merger, '资产分类', { 分类名: name });
+  await pushBranch(merger);
+  await mergeToMain(merger);
+  await expect(branchChip(merger)).toHaveAttribute('data-branch-state', 'trunk');
+}
+
+/** 合并者在自己的上下文里往主干合并 `names` 里的每一条（各成一个主干版本）。 */
+async function mainVersions(page: Page, fixture: RoleFixture, names: readonly string[], baseURL: string | undefined) {
+  const context = await page.context().browser()!.newContext({ baseURL });
+  const merger = await context.newPage();
+  await login(merger, fixture.accounts.merger);
+  await enterWorkbench(merger);
+  for (const name of names) await mergeIntoMain(merger, name);
+  await context.close();
+}
+
+/** 记下页面发出的云端请求（命令入口与只读投影）。 */
+function cloudRequests(page: Page) {
+  const sent: string[] = [];
+  page.on('request', (request: Request) => {
+    const url = request.url();
+    if (url.includes('/collaboration-api/') || url.includes('/rest/v1/') || url.includes('/functions/v1/'))
+      sent.push(url);
+  });
+  return sent;
+}
+
+/**
+ * 把下一次上传拦在发出之前（断网）：版本已在本机存成，发上传之前先查回执，这一步网络断开，上传命令没有发出、云端什么都没收到。
+ * 不拦上传命令本身：发出去的请求断在半路时客户端不知道服务端收没收到，按结果不确定处理（ADMIN-US-231 技术备注），不是这里要的情形。
+ * 返回放开拦截的函数。
+ */
+async function dropNextUpload(page: Page) {
+  const receipts = /\/rest\/v1\/admin_receipts\?/;
+  await page.route(receipts, route => route.abort('internetdisconnected'));
+  return () => page.unroute(receipts);
+}
+
+/** 云端这条分支沿第一父链回到主干之前的版本数；还没登记时为 0。 */
+async function branchVersionCount(page: Page, fixture: RoleFixture, name: string) {
+  const keys = { supabaseUrl: fixture.supabaseUrl, supabaseKey: fixture.supabaseKey };
+  const workspace = await state(page, keys, fixture.workbench);
+  const task = workspace.tasks.find(item => item.name === name);
+  if (!task) return 0;
+  const commits = await rows<{ id: string; parent_ids: string[] }>(
+    page,
+    keys,
+    `admin_commits?${scope(fixture.workbench)}&select=id,parent_ids`
+  );
+  const byId = new Map(commits.map(commit => [commit.id, commit]));
+  const stop = new Set([workspace.head, workspace.root]);
+  let count = 0;
+  for (let id: string | undefined = task.head; id && !stop.has(id) && byId.has(id); id = byId.get(id)!.parent_ids[0])
+    count++;
+  return count;
+}
+
+test('侧栏点「我的修改」进入 /my-changes：入口上的未推送条数为 2，页头写明分支、状态与上次检查时间，需要处理在页签之上，默认在「修改」页签、左列表右详情，页底是说明与按钮、「放弃修改」可用；没有勾选框与「提交」，顶栏没有同步中心开关（AC#1）', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await editorOnBranch(page, '核对修改');
+  await createRecord(page, '资产分类', { 分类名: '甲' });
+  await createRecord(page, '资产分类', { 分类名: '乙' });
+  await expect(navCount(page)).toHaveText('2');
+  await navLink(page).click();
+  await expect(page).toHaveURL(/\/my-changes$/);
+  await expect(page$(page)).toHaveAttribute('data-tab', 'changes');
+  await expect(page$(page).getByTestId('my-changes-branch')).toHaveText('核对修改');
+  await expect(page$(page).getByTestId('my-changes-branch')).toHaveAttribute(
+    'data-branch-state',
+    (await branchChip(page).getAttribute('data-branch-state'))!
+  );
+  await expect(page$(page).getByTestId('my-changes-checked-at')).toContainText('上次检查：');
+  // 需要处理在页签之上，数量等于条目数
+  const attention = page$(page).getByTestId('my-changes-attention');
+  await expect(attention).toBeVisible();
+  const items = await attention.getByTestId('attention-item').count();
+  await expect(attention.getByTestId('my-changes-attention-count')).toHaveText(String(items));
+  expect(
+    await page$(page).evaluate(root => {
+      const block = root.querySelector('[data-testid="my-changes-attention"]')!;
+      const tabs = root.querySelector('[role="tablist"]')!;
+      return !!(block.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING);
+    })
+  ).toBe(true);
+  await expect(tabOf(page, 'changes')).toHaveAttribute('aria-selected', 'true');
+  await expect(rowsOf(page)).toHaveCount(2);
+  await expect(detail(page)).toBeVisible();
+  await expect(page$(page).getByTestId('my-changes-message')).toBeVisible();
+  await expect(action(page)).toHaveAttribute('data-action', 'push');
+  await expect(page$(page).getByTestId('my-changes-discard')).toBeEnabled();
+  await expect(page$(page).locator('input[type="checkbox"]')).toHaveCount(0);
+  await expect(page$(page).getByRole('button', { name: /提交/ })).toHaveCount(0);
+  await expect(page.getByTestId('sync-center-toggle')).toHaveCount(0);
+  await expect(page.getByTestId('sync-center')).toHaveCount(0);
+});
+
+test('需要处理：本机有修改时云端这条分支在另一台设备上多了版本，拉取后登记一条分叉条目；它在页签之上，数量为 1，写明原因与出路（AC#1）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  const fixture = await editorOnBranch(page, '两台设备');
+  await createRecord(page, '资产分类', { 分类名: '起点' });
+  await pushBranch(page);
+  // 另一台设备上同一条分支推了 1 个版本
+  const other = await anotherDevice(browser, page, baseURL);
+  const device = await other.newPage();
+  await device.goto('/');
+  await enterWorkbench(device);
+  await openBranch(device, '两台设备');
+  await createRecord(device, '资产分类', { 分类名: '另一台设备的' });
+  await pushBranch(device);
+  await other.close();
+  // 主干也多 1 个版本，本机才有可拉取的；本机再保存 2 条，拉取时分支快进不了，登记分叉条目
+  await mainVersions(page, fixture, ['主干的新版本'], baseURL);
+  await createRecord(page, '资产分类', { 分类名: '本机甲' });
+  await createRecord(page, '资产分类', { 分类名: '本机乙' });
+  await pullBranch(page);
+  await openMyChanges(page);
+  const attention = page$(page).getByTestId('my-changes-attention');
+  await expect(attention.getByTestId('my-changes-attention-count')).toHaveText('1');
+  await expect(attention.getByTestId('attention-item')).toHaveAttribute('data-kind', 'diverged');
+  await expect(attention.getByTestId('attention-item')).toContainText('这条分支在另一台设备上推送了 1 个版本');
+  // 条目卡片带两条出路（ADMIN-US-232）
+  expect(
+    await attention
+      .getByTestId('attention-action')
+      .evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['action']))
+  ).toEqual(['fork', 'discard-follow']);
+});
+
+test('只用键盘：从侧栏进入、在两个页签间方向键切换；有待拉取的版本时页底与顶栏同为「拉取 ↓1」并显示 ↑2，回车拉取后轮次加一、两处都变为「推送 ↑2」；没有修改与待拉取时页底的推送保留、可聚焦并读出没有可推送的修改（AC#2）', async ({
+  page,
+  baseURL
+}) => {
+  await page.setViewportSize({ width: 1000, height: 800 });
+  const fixture = await editorOnBranch(page, '键盘');
+  await createRecord(page, '资产分类', { 分类名: '甲' });
+  await createRecord(page, '资产分类', { 分类名: '乙' });
+  await mainVersions(page, fixture, ['主干上的一个版本'], baseURL);
+  await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
+  await expect(syncAction(page)).toHaveAttribute('data-action', 'pull');
+  await navLink(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/my-changes$/);
+  await expect(page$(page).locator('[data-loading]')).toHaveCount(0);
+  // 页签：role="tab"，方向键切换
+  await expect(page$(page).getByRole('tablist')).toBeVisible();
+  await tabOf(page, 'changes').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tabOf(page, 'history')).toHaveAttribute('aria-selected', 'true');
+  await expect(tabOf(page, 'history')).toBeFocused();
+  await expect(page).toHaveURL(/[?&]tab=history/);
+  await page.keyboard.press('ArrowLeft');
+  await expect(tabOf(page, 'changes')).toHaveAttribute('aria-selected', 'true');
+  // 页底与顶栏同一个判定
+  await expect(action(page)).toHaveAttribute('data-action', 'pull');
+  await expect(page$(page).getByTestId('my-changes-pullable-count')).toHaveText('1');
+  await expect(page$(page).getByTestId('my-changes-pushable-count')).toHaveText('2');
+  await expect(pullableBadge(page)).toHaveText('1');
+  await expect(pushableBadge(page)).toHaveText('2');
+  const start = await round(page);
+  await action(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(start + 1), { timeout: 30_000 });
+  await expect(action(page)).toHaveAttribute('data-action', 'push');
+  await expect(syncAction(page)).toHaveAttribute('data-action', 'push');
+  await expect(page$(page).getByTestId('my-changes-pushable-count')).toHaveText('2');
+  // 另一次：没有修改，也没有待拉取的版本
+  await pushBranch(page);
+  await expect(syncAction(page)).toHaveAttribute('data-action', 'check');
+  await expect(action(page)).toHaveAttribute('data-action', 'push');
+  await expect(action(page)).toHaveAttribute('aria-disabled', 'true');
+  await action(page).focus();
+  await expect(action(page)).toBeFocused();
+  expect(await describedReason(page, action(page))).toBe('没有可推送的修改。保存修改后可推送');
+});
+
+test('修改页签按实体分组、一条记录一行，标新增、修改、删除；行数等于顶栏 ↑3、侧栏入口上的条数与各实体徽标之和（AC#3）', async ({
+  page
+}) => {
+  await editorOnBranch(page, '三条修改');
+  await threeChanges(page);
+  await openMyChanges(page);
+  await expect(rowsOf(page)).toHaveCount(3);
+  expect(
+    (
+      await rowsOf(page).evaluateAll(nodes =>
+        nodes.map(node => [(node as HTMLElement).dataset['entity'], (node as HTMLElement).dataset['operation']])
+      )
+    ).sort()
+  ).toEqual([
+    ['Asset', 'insert'],
+    ['AssetCategory', 'delete'],
+    ['AssetCategory', 'update']
+  ]);
+  await expect(rowsOf(page).filter({ hasText: '笔记本' })).toContainText('新增');
+  await expect(rowsOf(page).filter({ hasText: '办公设备' })).toContainText('修改');
+  await expect(rowsOf(page).filter({ hasText: '旧分类' })).toContainText('删除');
+  await expect(pushableBadge(page)).toHaveText('3');
+  await expect(navCount(page)).toHaveText('3');
+  const perEntity = await page
+    .getByTestId('menu-pushable-count')
+    .evaluateAll(nodes => nodes.map(node => Number(node.textContent)));
+  expect(perEntity.reduce((sum, value) => sum + value, 0)).toBe(3);
+  await expect(page.locator('[data-testid="menu-pushable-count"][data-entity="assets/Asset"]')).toHaveText('1');
+  await expect(page.locator('[data-testid="menu-pushable-count"][data-entity="assets/AssetCategory"]')).toHaveText('2');
+});
+
+test('上次未完成上传的版本：存成版本之后、发出上传之前断网，修改页签列出它的说明、存成时间与 2 条记录且仍计入 ↑N；重试成功后该区消失，云端只多这 1 个版本（AC#4）', async ({
+  page
+}) => {
+  const fixture = await editorOnBranch(page, '未完成上传');
+  await createRecord(page, '资产分类', { 分类名: '起点' });
+  await pushBranch(page);
+  const before = await branchVersionCount(page, fixture, '未完成上传');
+  await createRecord(page, '资产分类', { 分类名: '甲' });
+  await createRecord(page, '资产分类', { 分类名: '乙' });
+  const release = await dropNextUpload(page);
+  await expect(await pushRound(page, '断网前存成的版本')).toHaveAttribute('data-kind', 'failure');
+  // 恢复联网
+  await release();
+  await openMyChanges(page);
+  const unfinished = page$(page).getByTestId('my-changes-unfinished');
+  await expect(unfinished).toContainText('断网前存成的版本');
+  await expect(unfinished).toContainText('2 条记录');
+  await expect(rowsOf(page)).toHaveCount(2);
+  await expect(pushableBadge(page)).toHaveText('2');
+  const start = await round(page);
+  await unfinished.getByTestId('my-changes-retry').click();
+  await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(start + 1), { timeout: 30_000 });
+  await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success');
+  await expect(page$(page).getByTestId('my-changes-unfinished')).toHaveCount(0);
+  await expect(pushableBadge(page)).toHaveCount(0);
+  expect((await branchVersionCount(page, fixture, '未完成上传')) - before).toBe(1);
+});
+
+test('没有上次未完成上传的版本时该区不出现（AC#4）', async ({ page }) => {
+  await editorOnBranch(page, '没有未完成上传');
+  await createRecord(page, '资产分类', { 分类名: '甲' });
+  await openMyChanges(page);
+  await expect(rowsOf(page)).toHaveCount(1);
+  await expect(page$(page).getByTestId('my-changes-unfinished')).toHaveCount(0);
+});
+
+test('历史页签：待拉取分「主干」「当前分支」两组，主干版本写「合并：〈标题〉」并标合并人、分支版本标作者，点一行详情显示说明、人物与时间；拉取之前实体页不变，拉取后显示「已是最新」，最近活动最上面是这一轮（AC#5）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  const fixture = await editorOnBranch(page, '待拉取');
+  await createRecord(page, '资产分类', { 分类名: '起点' });
+  await pushBranch(page);
+  // 当前分支在另一台设备上多了 1 个版本
+  const other = await anotherDevice(browser, page, baseURL);
+  const device = await other.newPage();
+  await device.goto('/');
+  await enterWorkbench(device);
+  await openBranch(device, '待拉取');
+  await createRecord(device, '资产分类', { 分类名: '另一台设备的' });
+  await pushBranch(device, '另一台设备上的版本');
+  await other.close();
+  // 主干有 2 个新版本
+  await mainVersions(page, fixture, ['主干甲', '主干乙'], baseURL);
+  await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
+  await openMyChanges(page);
+  await tabOf(page, 'history').click();
+  const incoming = page$(page).getByTestId('my-changes-incoming');
+  const versions = incoming.getByTestId('my-changes-incoming-row');
+  await expect(versions).toHaveCount(3, { timeout: 30_000 });
+  await expect(incoming.locator('[data-testid="my-changes-incoming-row"][data-group="main"]')).toHaveCount(2);
+  await expect(incoming.locator('[data-testid="my-changes-incoming-row"][data-group="branch"]')).toHaveCount(1);
+  const merger = fixture.accounts.merger.email;
+  const main = incoming.locator('[data-testid="my-changes-incoming-row"][data-group="main"]').first();
+  await expect(main).toContainText('合并：');
+  await expect(main).toContainText(`合并人：${merger}`);
+  await expect(incoming).not.toContainText('Merge');
+  const branchVersion = incoming.locator('[data-testid="my-changes-incoming-row"][data-group="branch"]');
+  await expect(branchVersion).toContainText('另一台设备上的版本');
+  await expect(branchVersion).toContainText(`作者：${fixture.accounts.editor.email}`);
+  await expect(incoming.getByTestId('my-changes-incoming-checked-at')).toContainText('上次检查：');
+  await branchVersion.click();
+  await expect(detail(page)).toContainText('另一台设备上的版本');
+  await expect(detail(page)).toContainText('作者');
+  await expect(detail(page).locator('code')).toHaveAttribute(
+    'title',
+    (await branchVersion.getAttribute('data-version-id'))!
+  );
+  // 拉取之前实体页的数据不变
+  await expectList(page, '资产分类', 'name', ['起点']);
+  await openMyChanges(page);
+  await tabOf(page, 'history').click();
+  await pullBranch(page);
+  await expect(page$(page).getByTestId('my-changes-up-to-date')).toHaveText('已是最新', { timeout: 30_000 });
+  await expect(page$(page).getByTestId('my-changes-incoming-checked-at')).toContainText('上次检查：');
+  await expect(page$(page).getByTestId('my-changes-activity-row').first()).toHaveAttribute('data-command', 'pull');
+  await expect(page$(page).getByTestId('my-changes-activity-row').first()).toHaveAttribute('data-kind', 'success');
+});
+
+test('离线：页头写明离线与上次检查时间；修改与字段的改前→改后照常显示、「放弃修改」可用；历史页签是离线前检查到的待拉取并标明检查时间；页底按钮读出离线原因；整个过程不发云端请求（AC#6）', async ({
+  page,
+  baseURL
+}) => {
+  const fixture = await editorOnBranch(page, '离线核对');
+  await createRecord(page, '资产分类', { 分类名: '甲' });
+  await createRecord(page, '资产分类', { 分类名: '乙' });
+  await mainVersions(page, fixture, ['离线前甲', '离线前乙'], baseURL);
+  await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
+  await expect(pullableBadge(page)).toHaveText('2');
+  // 离线之前读过一次待拉取的版本
+  await openMyChanges(page);
+  await tabOf(page, 'history').click();
+  await expect(page$(page).getByTestId('my-changes-incoming-row')).toHaveCount(2, { timeout: 30_000 });
+  await tabOf(page, 'changes').click();
+  const sent = cloudRequests(page);
+  await page.context().setOffline(true);
+  await expect(page$(page).getByTestId('my-changes-offline')).toHaveText('离线');
+  await expect(page$(page).getByTestId('my-changes-checked-at')).toContainText('上次检查：');
+  await expect(rowsOf(page)).toHaveCount(2);
+  await rowsOf(page).first().click();
+  // 新增的记录列出全部字段（含空的说明）：只看名称这一项；分类名的显示名由应用的协作标签给成「名称」
+  await expect(detail(page).locator('[data-testid="my-changes-field"][data-field="name"]')).toContainText('名称');
+  await expect(page$(page).getByTestId('my-changes-discard')).toBeEnabled();
+  await tabOf(page, 'history').click();
+  await expect(page$(page).getByTestId('my-changes-incoming-row')).toHaveCount(2);
+  await expect(page$(page).getByTestId('my-changes-incoming')).toContainText('当前离线：显示的是离线前检查到的结果');
+  await expect(page$(page).getByTestId('my-changes-incoming-checked-at')).toContainText('上次检查：');
+  await action(page).focus();
+  await expect(action(page)).toBeFocused();
+  await expect(action(page)).toHaveAttribute('aria-disabled', 'true');
+  expect(await describedReason(page, action(page))).toContain('当前离线');
+  expect(sent).toEqual([]);
+  await page.context().setOffline(false);
+});
+
+test('最近活动：刷新之后仍在，只读列出最近 20 轮，最新的在前；每轮有日期与时间、方向、数量与单位、所在分支与结果，失败的那轮写明原因，最早的 1 轮不再出现（AC#7）', async ({
+  page
+}) => {
+  await editorOnBranch(page, '活动记录');
+  // 第 1 轮：检查更新（最早的一轮，之后会被挤掉）
+  await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
+  // 第 2 轮：推送失败
+  await createRecord(page, '资产分类', { 分类名: '推送失败的' });
+  await failNextCommands(page, { count: 4 });
+  await expect(await pushRound(page)).toHaveAttribute('data-kind', 'failure');
+  // 第 3～21 轮：检查更新
+  for (let index = 0; index < 19; index++)
+    await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
+  await page.reload();
+  await enterWorkbench(page);
+  await openMyChanges(page);
+  await tabOf(page, 'history').click();
+  const activity = page$(page).getByTestId('my-changes-activity-row');
+  await expect(activity).toHaveCount(20);
+  await expect(activity.first()).toHaveAttribute('data-command', 'check');
+  const failed = page$(page).locator('[data-testid="my-changes-activity-row"][data-kind="failure"]');
+  await expect(failed).toHaveCount(1);
+  await expect(failed).toHaveAttribute('data-command', 'push');
+  await expect(failed).toContainText('推送');
+  await expect(failed).toContainText('1 条记录');
+  await expect(failed).toContainText('分支：活动记录');
+  await expect(failed).toContainText('失败');
+  await expect(failed).toContainText('服务暂时不可用');
+  await expect(failed.locator('time')).toHaveAttribute('datetime', /T/);
+  // 失败的那一轮之前只剩 0 轮：最早的那次检查已不在列表里
+  await expect(activity.last()).toHaveAttribute('data-kind', 'failure');
+});
+
+test('放弃修改：确认框写明将丢失 3 条记录的修改并逐条列出，写明上次未完成上传的版本不受影响；取消后零变化，确认后 ↑ 从 5 变为 2，侧栏徽标随之变化，未完成上传的版本与芯片上的分支名不变，不发云端请求（AC#8）', async ({
+  page
+}) => {
+  await editorOnBranch(page, '放弃一部分');
+  await createRecord(page, '资产分类', { 分类名: '版本里甲' });
+  await createRecord(page, '资产分类', { 分类名: '版本里乙' });
+  const release = await dropNextUpload(page);
+  await expect(await pushRound(page, '没传完的版本')).toHaveAttribute('data-kind', 'failure');
+  await release();
+  await createRecord(page, '资产分类', { 分类名: '工作树甲' });
+  await createRecord(page, '资产分类', { 分类名: '工作树乙' });
+  await createRecord(page, '资产分类', { 分类名: '工作树丙' });
+  await expect(pushableBadge(page)).toHaveText('5');
+  await openMyChanges(page);
+  await expect(rowsOf(page)).toHaveCount(5);
+  const sent = cloudRequests(page);
+  await page$(page).getByTestId('my-changes-discard').click();
+  const dialog = page.getByTestId('my-changes-discard-dialog');
+  await expect(dialog).toContainText('将丢失 3 条记录的修改');
+  await expect(dialog.getByTestId('my-changes-discard-row')).toHaveCount(3);
+  for (const name of ['工作树甲', '工作树乙', '工作树丙']) await expect(dialog).toContainText(name);
+  await expect(dialog).toContainText('上次未完成上传的版本不受影响');
+  await dialog.getByTestId('my-changes-discard-cancel').click();
+  await expect(dialog).toHaveCount(0);
+  await expect(rowsOf(page)).toHaveCount(5);
+  await page$(page).getByTestId('my-changes-discard').click();
+  await page.getByTestId('my-changes-discard-dialog').getByTestId('my-changes-discard-confirm').click();
+  await expect(rowsOf(page)).toHaveCount(2);
+  await expect(pushableBadge(page)).toHaveText('2');
+  await expect(navCount(page)).toHaveText('2');
+  await expect(page$(page).getByTestId('my-changes-unfinished')).toContainText('没传完的版本');
+  await expect(branchChip(page)).toContainText('分支：放弃一部分');
+  expect(sent).toEqual([]);
+  await expectList(page, '资产分类', 'name', ['版本里甲', '版本里乙']);
+});
+
+test('只读成员：从未有过编辑权的修改页签是空态并写明只读成员不能修改数据、没有「放弃修改」；由编辑者降权而来的照常列出 2 行并写明恢复编辑权后可以推送；两人的页底推送都可聚焦并读出没有编辑权（AC#10）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const fixture = await roleFixture(page.request, 0, 'none');
+  // 甲：只读成员
+  const viewerContext = await browser.newContext({ baseURL });
+  const viewer = await viewerContext.newPage();
+  await login(viewer, fixture.accounts.viewer);
+  await enterWorkbench(viewer);
+  await openMyChanges(viewer);
+  await expect(page$(viewer).getByTestId('my-changes-empty')).toContainText('只读成员');
+  await expect(page$(viewer).getByTestId('my-changes-empty')).toContainText('不能修改数据');
+  await expect(page$(viewer).getByTestId('my-changes-discard')).toHaveCount(0);
+  await action(viewer).focus();
+  await expect(action(viewer)).toBeFocused();
+  expect(await describedReason(viewer, action(viewer))).toContain('没有编辑权');
+  await viewerContext.close();
+  // 乙：编辑者保存 2 条之后被降为只读成员
+  await login(page, fixture.accounts.editor);
+  await enterWorkbench(page);
+  await createTask(page, '降权之前');
+  await createRecord(page, '资产分类', { 分类名: '降权前甲' });
+  await createRecord(page, '资产分类', { 分类名: '降权前乙' });
+  const adminContext = await browser.newContext({ baseURL });
+  const admin = await adminContext.newPage();
+  await login(admin, fixture.accounts.admin);
+  await enterWorkbench(admin);
+  const stack = { supabaseUrl: fixture.supabaseUrl, supabaseKey: fixture.supabaseKey };
+  const [membership] = await rows<{ generation: number }>(
+    admin,
+    stack,
+    `admin_members?${scope(fixture.workbench)}&user_id=eq.${fixture.accounts.editor.id}&select=generation`
+  );
+  await act(admin, fixture.workbench, {
+    type: 'member',
+    userId: fixture.accounts.editor.id,
+    permissions: ['read'],
+    active: true,
+    expectedGeneration: membership!.generation
+  });
+  await adminContext.close();
+  await openMyChanges(page);
+  await expect(async () => {
+    expect(await describedReason(page, action(page))).toContain('没有编辑权');
+  }).toPass({ timeout: 30_000 });
+  await expect(rowsOf(page)).toHaveCount(2);
+  await expect(pushableBadge(page)).toHaveText('2');
+  await expect(page$(page).getByTestId('my-changes-readonly')).toContainText('恢复编辑权后可以推送');
+  await expect(page$(page).getByTestId('my-changes-discard')).toBeEnabled();
+  await action(page).focus();
+  await expect(action(page)).toBeFocused();
+});
+
+test('左列表右详情：点修改那一行，右侧列出两个字段的标签与改前→改后，页面不跳转、这一行标为选中；点删除那一行，详情列出删除前的值、显示名不是链接（AC#11）', async ({
+  page
+}) => {
+  await editorOnBranch(page, '看详情');
+  await threeChanges(page);
+  await openMyChanges(page);
+  const address = page.url();
+  const updated = page$(page).locator('[data-testid="my-changes-row"][data-operation="update"]');
+  await updated.click();
+  await expect(updated).toHaveAttribute('aria-selected', 'true');
+  expect(page.url()).toBe(address);
+  const fields = detail(page).getByTestId('my-changes-field');
+  await expect(fields).toHaveCount(2);
+  await expect(detail(page).locator('[data-testid="my-changes-field"][data-field="name"]')).toContainText('办公');
+  await expect(detail(page).locator('[data-testid="my-changes-field"][data-field="name"]')).toContainText('办公设备');
+  await expect(detail(page).locator('[data-testid="my-changes-field"][data-field="description"]')).toContainText(
+    '常用'
+  );
+  await expect(detail(page)).not.toContainText('updatedAt');
+  const deleted = page$(page).locator('[data-testid="my-changes-row"][data-operation="delete"]');
+  await deleted.click();
+  await expect(deleted).toHaveAttribute('aria-selected', 'true');
+  await expect(updated).toHaveAttribute('aria-selected', 'false');
+  await expect(detail(page)).toContainText('旧分类');
+  await expect(detail(page).getByTestId('my-changes-open')).toHaveCount(0);
+});
+
+test('详情里的记录显示名是链接：新增与修改的那两行各点一次，进入该记录所在的实体页并只筛出这一条，筛选可以清除；回到「我的修改」清单不变（AC#12）', async ({
+  page
+}) => {
+  await editorOnBranch(page, '跳到记录');
+  // 分类表里有 3 条：起点推送的两条（其中一条随后改名）与新增的一条，筛选前后看得出差别
+  await createRecord(page, '资产分类', { 分类名: '办公' });
+  await createRecord(page, '资产分类', { 分类名: '保留' });
+  await pushBranch(page);
+  // 推送的结果提示浮在同步组下方、保留到下一轮或被关闭，会盖住实体页工具栏上的「清除筛选」：先关掉
+  const notice = page.getByTestId('sync-result');
+  await notice.getByRole('button', { name: t('关闭'), exact: true }).click();
+  await expect(notice).toHaveCount(0);
+  await createRecord(page, '资产分类', { 分类名: '新分类' });
+  await editRecord(page, '资产分类', ['name', '办公'], { 分类名: ['办公', '办公设备'] });
+  for (const [operation, name] of [
+    ['insert', '新分类'],
+    ['update', '办公设备']
+  ] as const) {
+    await openMyChanges(page);
+    await page$(page).locator(`[data-testid="my-changes-row"][data-operation="${operation}"]`).click();
+    await detail(page).getByTestId('my-changes-open').click();
+    await expect(page).toHaveURL(/\/entities\/assets\/AssetCategory\?filter=/);
+    await expect(editor(page).locator('canvas').first()).toBeVisible();
+    await expect
+      .poll(async () => ((await listRecords(page, ['name'])) ?? []).map(record => record['name']))
+      .toEqual([name]);
+    const clear = editor(page).getByTestId('clear-filter');
+    await expect(clear).toBeVisible();
+    await clear.click();
+    await expect.poll(async () => ((await listRecords(page, ['name'])) ?? []).length).toBe(3);
+  }
+  await openMyChanges(page);
+  await expect(rowsOf(page)).toHaveCount(2);
+});
+
+test('另一个标签页再保存 1 条：两个标签页可以同时编辑时本页不刷新即为 4 行、↑4，侧栏徽标随之变化（AC#13）', async ({
+  page
+}) => {
+  await editorOnBranch(page, '两个标签页');
+  await threeChanges(page);
+  await openMyChanges(page);
+  await expect(rowsOf(page)).toHaveCount(3);
+  const tab = await secondTab(page, '/');
+  await enterWorkbench(tab);
+  await createRecord(tab, '资产分类', { 分类名: '另一页存的' });
+  await expect(rowsOf(page)).toHaveCount(4, { timeout: 30_000 });
+  await expect(pushableBadge(page)).toHaveText('4');
+  await expect(navCount(page)).toHaveText('4');
+  await tab.close();
+});
+
+test('实体页的表单里有未保存的输入：点侧栏「我的修改」被拦下、焦点回到表单，不进入、2 条修改与输入都不变；放弃输入后进入，清单仍是 2 行（AC#14）', async ({
+  page
+}) => {
+  await editorOnBranch(page, '未保存时进入');
+  await createRecord(page, '资产分类', { 分类名: '甲' });
+  await createRecord(page, '资产分类', { 分类名: '乙' });
+  await entityTab(page, '资产分类');
+  await addButton(page).click();
+  await fillField(page, '分类名', '还没保存');
+  const here = page.url();
+  // 对话框是模态的：鼠标点不到侧栏，这里直接派发点击
+  await navLink(page).dispatchEvent('click');
+  await expect(page.getByText('先在编辑界面里保存或取消未保存的输入', { exact: true }).first()).toBeVisible();
+  expect(page.url()).toBe(here);
+  expect(await page.evaluate(() => !!document.activeElement?.closest('dialog[open], [role="dialog"]'))).toBe(true);
+  await expect(page.getByTestId('my-changes-discard-dialog')).toHaveCount(0);
+  await expect(pushableBadge(page)).toHaveText('2');
+  await page.getByRole('button', { name: t('取消'), exact: true }).click();
+  await openMyChanges(page);
+  await expect(rowsOf(page)).toHaveCount(2);
+});
+
+test('放弃时同一条记录在未完成上传的版本与工作树里各有修改：确认框列出 2 条并写明记录甲另有修改、放弃后仍计入待推送；确认后 ↑ 从 2 变为 1，记录甲仍在清单里、详情只剩版本里的那个字段（AC#15）', async ({
+  page
+}) => {
+  await editorOnBranch(page, '同一条记录');
+  await createRecord(page, '资产分类', { 分类名: '记录甲' });
+  await pushBranch(page);
+  // 版本里改记录甲的字段 A（分类名），上传前断网
+  await editRecord(page, '资产分类', ['name', '记录甲'], { 分类名: ['记录甲', '记录甲改名'] });
+  const release = await dropNextUpload(page);
+  await expect(await pushRound(page, '改名的版本')).toHaveAttribute('data-kind', 'failure');
+  await release();
+  // 工作树里再改记录甲的字段 B（说明），另有 1 条只在工作树里的修改
+  await editRecord(page, '资产分类', ['name', '记录甲改名'], { 说明: ['', '工作树里的说明'] });
+  await createRecord(page, '资产分类', { 分类名: '只在工作树' });
+  await expect(pushableBadge(page)).toHaveText('2');
+  await openMyChanges(page);
+  await page$(page).getByTestId('my-changes-discard').click();
+  const dialog = page.getByTestId('my-changes-discard-dialog');
+  await expect(dialog.getByTestId('my-changes-discard-row')).toHaveCount(2);
+  await expect(dialog.getByTestId('my-changes-discard-row').filter({ hasText: '记录甲改名' })).toContainText(
+    '在上次未完成上传的版本里另有修改，放弃后仍计入待推送'
+  );
+  await dialog.getByTestId('my-changes-discard-confirm').click();
+  await expect(pushableBadge(page)).toHaveText('1');
+  await expect(rowsOf(page)).toHaveCount(1);
+  await rowsOf(page).first().click();
+  await expect(detail(page).getByTestId('my-changes-field')).toHaveCount(1);
+  await expect(detail(page).locator('[data-testid="my-changes-field"][data-field="name"]')).toContainText('记录甲改名');
+});
+
+test('窄屏（外壳的移动端判定）：列表与详情上下切换，点一行进入详情，返回列表后焦点回到那一行；只用键盘能到达页签、说明框与按钮；没有横向滚动；顶栏同步按钮是紧凑形态（AC#16）', async ({
+  page
+}) => {
+  await editorOnBranch(page, '窄屏');
+  await createRecord(page, '资产分类', { 分类名: '甲' });
+  await createRecord(page, '资产分类', { 分类名: '乙' });
+  await openMyChanges(page);
+  // 窄屏下侧栏收进抽屉：先在宽屏打开页面，再收窄到外壳的移动端判定
+  await page.setViewportSize({ width: 760, height: 900 });
+  await expect(detail(page)).toHaveCount(0);
+  await rowsOf(page).nth(1).click();
+  await expect(page$(page).getByTestId('my-changes-list')).toHaveCount(0);
+  await expect(detail(page)).toBeVisible();
+  const back = page$(page).getByTestId('my-changes-back');
+  await expect(back).toBeFocused();
+  await back.click();
+  await expect(rowsOf(page).nth(1)).toBeFocused();
+  // 只用键盘：回车打开详情、回车返回；Shift+Tab 回到页签，Tab 依次到「导出修改清单」（ADMIN-US-234）、「放弃修改」、说明框与页底按钮
+  await page.keyboard.press('Enter');
+  await expect(page$(page).getByTestId('my-changes-back')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(rowsOf(page).nth(1)).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(tabOf(page, 'changes')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(rowsOf(page).nth(1)).toBeFocused();
+  for (const testid of ['unpushed-export', 'my-changes-discard', 'my-changes-message', 'my-changes-action']) {
+    await page.keyboard.press('Tab');
+    await expect(page$(page).getByTestId(testid)).toBeFocused();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expect(syncAction(page)).not.toContainText('推送');
+  await expect(syncGroup(page).getByRole('button', { name: /合并到主干/ })).toHaveCount(0);
+});
+
+test('页底推送不弹确认条：写明推送到哪条分支与谁能看到，说明改为「调整报价」后推送，3 条修改存成 1 个版本，结果提示与顶栏推送相同、轮次加一；之后修改页签是空态，侧栏与顶栏的 ↑ 归零，页底推送停用并写明没有可推送的修改（AC#17）', async ({
+  page
+}) => {
+  const fixture = await editorOnBranch(page, '页底推送');
+  await threeChanges(page);
+  const before = await branchVersionCount(page, fixture, '页底推送');
+  await openMyChanges(page);
+  await expect(page$(page).getByTestId('my-changes-destination')).toHaveText(
+    '推送到分支「页底推送」，工作台里有查看权的成员都能看到；主干不变'
+  );
+  await fillSettled(page$(page).getByTestId('my-changes-message'), '调整报价');
+  const start = await round(page);
+  await action(page).click();
+  await expect(page.getByTestId('push-confirm')).toHaveCount(0);
+  await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(start + 1), { timeout: 30_000 });
+  const result = page.getByTestId('sync-result');
+  await expect(result).toHaveAttribute('data-kind', 'success');
+  await expect(result).toContainText('已推送 3 项到分支「页底推送」，主干未变');
+  expect((await branchVersionCount(page, fixture, '页底推送')) - before).toBe(1);
+  const keys = { supabaseUrl: fixture.supabaseUrl, supabaseKey: fixture.supabaseKey };
+  const head = (await state(page, keys, fixture.workbench)).tasks.find(task => task.name === '页底推送')!.head;
+  const [version] = await rows<{ message: string }>(
+    page,
+    keys,
+    `admin_commits?${scope(fixture.workbench)}&id=eq.${head}&select=message`
+  );
+  expect(version!.message).toBe('调整报价');
+  await expect(rowsOf(page)).toHaveCount(0);
+  await expect(page$(page).getByTestId('my-changes-empty')).toBeVisible();
+  await expect(navCount(page)).toHaveCount(0);
+  await expect(pushableBadge(page)).toHaveCount(0);
+  await expect(action(page)).toHaveAttribute('aria-disabled', 'true');
+  expect(await describedReason(page, action(page))).toBe('没有可推送的修改。保存修改后可推送');
+});

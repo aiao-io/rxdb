@@ -1,0 +1,81 @@
+export * from './auth.js';
+export type { CollaborationLabels } from './client/labels.js';
+export * from './client/mount.js';
+// 「我的修改」页（ADMIN-US-231）：协作界面按工作台路由 `/my-changes` 挂载；也可单独挂
+export type { SyncActivity } from './client/activity-log.js';
+export {
+  mountMyChanges,
+  myChangesPageSize,
+  myChangesPath,
+  myChangesTabOf,
+  type MyChangesController,
+  type MyChangesOptions,
+  type MyChangesTab,
+  type MyChangesWorkbench
+} from './client/my-changes.js';
+// 工作台路由（ADMIN-US-237）：三端工作台布局把地址交给协作界面
+export { SpaceRouteBridge } from './client/space-route.js';
+export {
+  TEAM_GRANTS_ADAPTER,
+  teamDatabaseName,
+  teamDatabaseOptions,
+  type TeamDatabaseFactory,
+  type TeamDatabaseOpenOptions,
+  type TeamScope
+} from './client/team-database.js';
+export * from './model.js';
+// 主干保护的三档（ADMIN-US-243）：档位由阶段配置推导，可信初始化、邀请的默认角色与一步送审都用这两个函数
+export { protectionOf, stagesFor, type ProtectionLevel } from './protection.js';
+// 同步工作台内核（ADMIN-US-227）：三端绑定与顶栏同步组从这里取状态与命令
+export type { AttentionItem } from './client/attention.js';
+// 顶栏分支芯片（ADMIN-US-249）：经同步组槽位挂载
+export { describe as describeBranch, mountBranchChip, type BranchChipOptions } from './client/branch-chip.js';
+export {
+  mountSyncGroup,
+  syncActionName,
+  syncActionReason,
+  type MobileSignal,
+  type SyncGroupOptions,
+  type SyncGroupSource
+} from './client/sync-group.js';
+export { mountSyncStatus, syncStatusText, type SyncStatusOptions } from './client/sync-status.js';
+// 路由的门（ADMIN-US-242）：三端的门组件在内容区挂无权访问页与「还没取到授权」的常驻说明
+export { mountSpaceGate, type SpaceGateOptions, type SpaceGateView } from './client/space-gate.js';
+export {
+  syncDisabledReason,
+  syncReasonCodes,
+  type SyncCommand,
+  type SyncDisabledReason,
+  type SyncReasonCommand
+} from './client/sync-reasons.js';
+// 主动作（ADMIN-US-262）：判定表与它的五种动作；入口的说法与执行，三端读 `useSyncWorkbench().mainAction`
+export type { BranchUpdateResult, UpdatePlan, UpdateProblem } from './client/branch-update.js';
+export { hintIds, type FirstPushNext, type HintId, type SyncHint } from './client/hints.js';
+export { mainActionLabels, mountMainAction, runMainAction, type MainActionOptions } from './client/main-action.js';
+export type { SubmitOutcome } from './client/submit-command.js';
+export {
+  SyncWorkbench,
+  defaultSyncWorkbench,
+  spaceAccessCommandKeys,
+  spaceAccessKeys,
+  spaceAccessOf,
+  syncActionOf,
+  syncWorkbench,
+  syncWorkbenchCommandKeys,
+  syncWorkbenchKeys,
+  type SpaceAccessState,
+  type SyncAction,
+  type SyncBranch,
+  type SyncLanding,
+  type SyncMainAction,
+  type SyncPullDetail,
+  type SyncPulledVersion,
+  type SyncPushOutcome,
+  type SyncPushRequest,
+  type SyncRoundResult,
+  type SyncSpace,
+  type SyncWorkbenchDependencies,
+  type SyncWorkbenchState
+} from './client/sync-workbench.js';
+export { roleIds, roleLabel, roleOf, rolePresets, type Role, type RoleId } from './roles.js';
+export { mainActionKinds, mainActionOf, type MainActionKind } from './submission.js';

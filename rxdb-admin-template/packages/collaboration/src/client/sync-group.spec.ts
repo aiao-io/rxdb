@@ -1,0 +1,719 @@
+import { Window } from 'happy-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { BranchUpdateResult } from './branch-update.js';
+import { versionLabel } from './format.js';
+import { mountSyncGroup, type SyncGroupSource } from './sync-group.js';
+import { assertSyncGroupContract, installSyncGroupFixture } from './sync-group.testing.js';
+import { syncDisabledReason, type SyncReasonState } from './sync-reasons.js';
+import type { SyncReconnect, SyncWorkbenchState } from './sync-workbench.js';
+import { defaultSyncWorkbench, resetSyncWorkbenches, syncActionOf } from './sync-workbench.js';
+
+let window: Window;
+beforeEach(() => {
+  window = new Window({ url: 'https://app.test/space' });
+  for (const name of ['document', 'HTMLElement', 'Node'] as const) vi.stubGlobal(name, window[name]);
+  vi.stubGlobal('window', window);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const reasonState: SyncReasonState = {
+  online: true,
+  sessionExpired: false,
+  databaseOpen: true,
+  grants: 'known',
+  canEdit: true,
+  role: 'editor',
+  schema: 'ok',
+  running: null,
+  pendingRequest: false,
+  diverged: false,
+  branchClosed: null,
+  pushable: 3,
+  pushed: true
+};
+
+/** 一个可变的内核替身：`set()` 改现场并通知；动作按 ↓N 与 ↑N 推导，与内核同一个函数。 */
+function source(initial: Partial<SyncReasonState> = {}) {
+  const listeners = new Set<() => void>();
+  const push = vi.fn(async () => undefined);
+  const pull = vi.fn(async () => undefined);
+  const check = vi.fn(async () => undefined);
+  const dismissHint = vi.fn();
+  let reasons = { ...reasonState, ...initial };
+  let extra: Partial<SyncWorkbenchState> = {};
+  const fake: SyncGroupSource & {
+    emit(): void;
+    set(next: Partial<SyncReasonState>, more?: Partial<SyncWorkbenchState>): void;
+  } = {
+    get state(): SyncWorkbenchState {
+      const pullable = extra.pullable ?? null;
+      return {
+        space: { teamId: 't', appId: 'a', name: '工作台' },
+        branch: null,
+        online: reasons.online,
+        session: 'active',
+        running: reasons.running,
+        round: 0,
+        pushable: reasons.pushable,
+        pushableByEntity: {},
+        pullable,
+        checkedAt: null,
+        lastResult: null,
+        landing: null,
+        hint: null,
+        branchUpdate: null,
+        attention: [],
+        action: syncActionOf(pullable, reasons.pushable, reasons.diverged),
+        pushDisabledReason: syncDisabledReason('push', reasons),
+        pullDisabledReason: syncDisabledReason('pull', reasons),
+        mainAction: null,
+        push,
+        pull,
+        check,
+        dismissHint,
+        ...extra
+      };
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    emit() {
+      for (const listener of listeners) listener();
+    },
+    set(next, more = {}) {
+      reasons = { ...reasons, ...next };
+      extra = { ...extra, ...more };
+      this.emit();
+    }
+  };
+  return { fake, push, pull, check, dismissHint };
+}
+
+function mount(
+  initial: Partial<SyncReasonState> = {},
+  options: { mobile?: boolean; navigate?: (path: string) => void } = {}
+) {
+  const host = document.createElement('div');
+  document.body.append(host);
+  const workbench = source(initial);
+  let mobile = options.mobile ?? false;
+  const mobileListeners = new Set<() => void>();
+  const dispose = mountSyncGroup(host, {
+    workbench: workbench.fake,
+    navigate: options.navigate,
+    mobile: {
+      get value() {
+        return mobile;
+      },
+      subscribe: listener => {
+        mobileListeners.add(listener);
+        return () => mobileListeners.delete(listener);
+      }
+    }
+  });
+  const q = (testid: string) => host.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
+  const setMobile = (value: boolean) => {
+    mobile = value;
+    for (const listener of mobileListeners) listener();
+  };
+  return { host, workbench, dispose, q, setMobile };
+}
+
+describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
+  it('组内是同步按钮与下拉开关（状态标识在底部状态栏）；两个按钮、同步中心开关与折叠级别都不在了', () => {
+    const { q } = mount();
+    const group = q('workbench-sync-group')!;
+    expect(group.getAttribute('role')).toBe('group');
+    expect(group.getAttribute('aria-label')).toBe('推送与拉取');
+    const order = [...group.querySelectorAll<HTMLElement>('[data-testid]')].map(node => node.dataset['testid']);
+    expect(order).toEqual(['sync-action', 'sync-pushable-count', 'sync-action-menu']);
+    for (const retired of ['sync-pull', 'sync-push', 'sync-center-toggle', 'sync-collapsed', 'sync-status'])
+      expect(q(retired)).toBeNull();
+    expect(group.hasAttribute('data-collapse')).toBe(false);
+  });
+
+  it('先拉取：只有待拉取是「拉取 ↓2」；同时有时仍是拉取并一并显示 ↑3；只有未推送是「推送 ↑3」；都没有是「已是最新」（AC#11）', () => {
+    const { q, workbench } = mount({ pushable: 0 });
+    workbench.fake.set({}, { pullable: 2 });
+    expect(q('sync-action')!.dataset['action']).toBe('pull');
+    expect(q('sync-action')!.textContent).toContain('拉取');
+    expect(q('sync-pullable-count')!.textContent).toBe('2');
+    expect(q('sync-pushable-count')).toBeNull();
+    q('sync-action')!.click();
+    expect(workbench.pull).toHaveBeenCalledOnce();
+
+    workbench.fake.set({ pushable: 3 });
+    expect(q('sync-action')!.dataset['action']).toBe('pull');
+    expect(q('sync-pullable-count')!.textContent).toBe('2');
+    expect(q('sync-pushable-count')!.textContent).toBe('3');
+    q('sync-action')!.click();
+    expect(workbench.pull).toHaveBeenCalledTimes(2);
+    expect(workbench.push).not.toHaveBeenCalled();
+
+    workbench.fake.set({}, { pullable: 0 });
+    expect(q('sync-action')!.dataset['action']).toBe('push');
+    expect(q('sync-action')!.textContent).toContain('推送');
+    q('sync-action')!.click();
+    expect(workbench.push).toHaveBeenCalledOnce();
+
+    const at = Date.now() - 120_000;
+    workbench.fake.set({ pushable: 0 }, { checkedAt: at });
+    const button = q('sync-action')!;
+    expect(button.dataset['action']).toBe('check');
+    expect(button.textContent).toContain('已是最新');
+    expect(button.getAttribute('aria-disabled')).toBeNull();
+    expect(button.getAttribute('aria-description')).toContain('上次检查：');
+    button.click();
+    expect(workbench.check).toHaveBeenCalledOnce();
+  });
+
+  it('↓N 尚未检查、没有未推送时也是「已是最新」，可访问名称写明待拉取尚未检查', () => {
+    const { q } = mount({ pushable: 0 });
+    expect(q('sync-action')!.dataset['action']).toBe('check');
+    expect(q('sync-action')!.getAttribute('aria-label')).toBe('已是最新：待推送 0 条记录，待拉取尚未检查');
+  });
+
+  it('不可用时保留在原位、可聚焦并关联原因；点击不调用命令（AC#4）', () => {
+    const { q, workbench } = mount({ online: false });
+    const button = q('sync-action')!;
+    expect(button.dataset['action']).toBe('push');
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect((button as HTMLButtonElement).disabled).toBe(false);
+    const reason = document.getElementById(button.getAttribute('aria-describedby')!)!;
+    expect(reason.textContent).toContain('当前离线');
+    button.click();
+    expect(workbench.push).not.toHaveBeenCalled();
+  });
+
+  it('进行中：按钮带 aria-busy、停用并写明进行中的动作', () => {
+    const { q, workbench } = mount();
+    workbench.fake.set({ running: 'push' });
+    const button = q('sync-action')!;
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(document.getElementById(button.getAttribute('aria-describedby')!)!.textContent).toContain('正在推送');
+    button.click();
+    expect(workbench.push).not.toHaveBeenCalled();
+  });
+
+  it('下拉里只有「检查更新」：点它执行检查并收起；Esc 收起并把焦点还给开关；拉取停用时它也停用并写明原因（AC#12）', () => {
+    const { q, workbench } = mount();
+    const toggle = q('sync-action-menu')!;
+    expect(toggle.getAttribute('aria-haspopup')).toBe('menu');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    toggle.click();
+    expect(q('sync-action-menu')!.getAttribute('aria-expanded')).toBe('true');
+    const items = [...document.querySelectorAll('[role="menuitem"]')];
+    expect(items.map(item => (item as HTMLElement).dataset['testid'])).toEqual(['sync-check']);
+    expect(document.activeElement).toBe(q('sync-check'));
+    q('sync-check')!.click();
+    expect(workbench.check).toHaveBeenCalledOnce();
+    expect(q('sync-check')).toBeNull();
+
+    q('sync-action-menu')!.click();
+    q('sync-check')!.dispatchEvent(
+      new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }) as unknown as Event
+    );
+    expect(q('sync-check')).toBeNull();
+    expect(document.activeElement).toBe(q('sync-action-menu'));
+
+    workbench.fake.set({ online: false });
+    q('sync-action-menu')!.click();
+    expect(q('sync-check')!.getAttribute('aria-disabled')).toBe('true');
+    q('sync-check')!.click();
+    expect(workbench.check).toHaveBeenCalledOnce();
+  });
+
+  it('点在下拉之外即收起', () => {
+    const { q } = mount();
+    q('sync-action-menu')!.click();
+    expect(q('sync-check')).not.toBeNull();
+    document.body.click();
+    expect(q('sync-check')).toBeNull();
+  });
+
+  it('紧凑形态（外壳判为移动端）：只显示图标与徽标，可访问名称带单位读出待推送与待拉取；判定变化时重绘（AC#3）', () => {
+    const { q, setMobile } = mount();
+    expect(q('sync-action')!.textContent).toContain('推送');
+    setMobile(true);
+    const button = q('sync-action')!;
+    expect(button.textContent).not.toContain('推送');
+    expect(q('sync-pushable-count')!.textContent).toBe('3');
+    expect(button.getAttribute('aria-label')).toBe('推送：待推送 3 条记录，待拉取尚未检查');
+    setMobile(false);
+    expect(q('sync-action')!.textContent).toContain('推送');
+  });
+
+  it('data-sync-round 跟随轮次；结果提示带轮次号与成败，保留到被关闭', () => {
+    const { q, workbench } = mount();
+    expect(q('workbench-sync-group')!.dataset['syncRound']).toBe('0');
+    workbench.fake.set(
+      {},
+      {
+        round: 1,
+        lastResult: {
+          round: 1,
+          command: 'pull',
+          kind: 'failure',
+          message: '拉取没有完成：服务端出错。可以再拉取一次',
+          branchHead: null
+        }
+      }
+    );
+    const result = q('sync-result')!;
+    expect(q('workbench-sync-group')!.dataset['syncRound']).toBe('1');
+    expect(result.dataset['source']).toBe('sync-round-1');
+    expect(result.dataset['kind']).toBe('failure');
+    expect(result.getAttribute('role')).toBe('alert');
+    workbench.fake.set(
+      {},
+      {
+        round: 2,
+        lastResult: { round: 2, command: 'push', kind: 'success', message: '已推送 3 条记录的修改', branchHead: null }
+      }
+    );
+    expect(q('sync-result')!.getAttribute('role')).toBe('status');
+    expect(q('sync-result')!.dataset['source']).toBe('sync-round-2');
+    q('sync-result')!.querySelector('button')!.click();
+    expect(q('sync-result')).toBeNull();
+  });
+
+  it('拉取结果：带落地后的主干头，写明增删改条数，逐个列出「合并：〈标题〉」、合并人与时间，标题是用户内容；超出上限写明其余数量；「查看本次更新」跳到实体页的记录清单（ADMIN-US-230 AC#2、AC#11）', () => {
+    const navigate = vi.fn();
+    const { q, host, workbench } = mount({}, { navigate });
+    const space = '/entities';
+    window.happyDOM.setURL(`https://app.test${space}/assets/Asset`);
+    const label = versionLabel({ kind: 'merge', message: 'Merge 调价', authorId: 'u2' }, [
+      { id: 'u2', email: 'merger@example.com' }
+    ]);
+    workbench.fake.set(
+      {},
+      {
+        round: 1,
+        lastResult: {
+          round: 1,
+          command: 'pull',
+          kind: 'success',
+          message: '已拉取 25 个主干版本',
+          branchHead: null,
+          mainHead: 'm25',
+          pull: {
+            versions: [{ id: 'm25', parentId: 'm24', authorId: 'u2', label, createdAt: Date.now() }],
+            more: 5,
+            added: 3,
+            modified: 1,
+            removed: 2,
+            updated: new Map([['assets/Asset', ['a1']]])
+          }
+        }
+      }
+    );
+    const result = q('sync-result')!;
+    expect(result.dataset['mainHead']).toBe('m25');
+    expect(result.textContent).toContain('新增 3 条、修改 1 条、删除 2 条记录');
+    expect(result.textContent).toContain('还有 5 个版本，可在历史里查看');
+    const row = q('pull-version')!;
+    expect(row.dataset).toMatchObject({ versionId: 'm25', authorId: 'u2', parentId: 'm24' });
+    expect(row.textContent).toContain('合并：调价');
+    expect(row.textContent).toContain('合并人：merger@example.com');
+    expect(row.textContent).not.toContain('Merge');
+    expect(row.querySelector('[data-user-content]')!.textContent).toBe('调价');
+    expect(row.querySelector('time')).not.toBeNull();
+    q('pull-show-updates')!.click();
+    expect(navigate).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^${space}/assets/Asset\\?filter=`)));
+    // 不给导航时没有入口
+    host.remove();
+    const bare = mount();
+    bare.workbench.fake.set({}, { round: 1, lastResult: workbench.fake.state.lastResult });
+    expect(bare.q('pull-version')).not.toBeNull();
+    expect(bare.q('pull-show-updates')).toBeNull();
+  });
+
+  it('离线停用时原因与上次检查时间都在，徽标保留上次的数值（ADMIN-US-230 AC#6）', () => {
+    const { q, workbench } = mount();
+    expect(q('sync-action')!.dataset['checkedAt']).toBeUndefined();
+    const at = Date.now() - 120_000;
+    workbench.fake.set({ online: false }, { pullable: 2, checkedAt: at });
+    const button = q('sync-action')!;
+    expect(button.dataset['action']).toBe('pull');
+    expect(button.dataset['checkedAt']).toBe(new Date(at).toISOString());
+    expect(button.title).toContain('离线');
+    expect(button.getAttribute('aria-description')).toContain('上次检查：');
+    expect(q('sync-pullable-count')!.textContent).toBe('2');
+  });
+
+  it('合并之后的本机落地（ADMIN-US-235 AC#1）：结果提示 merge-landing-result 带落地后的本机主干头与一并落地的版本，不改轮次；遮住上一轮的提示，关闭后两个都不再显示', () => {
+    const { q, workbench } = mount();
+    const label = versionLabel({ kind: 'merge', message: 'Merge 补货', authorId: 'u2' }, [
+      { id: 'u2', email: 'merger@example.com' }
+    ]);
+    workbench.fake.set(
+      {},
+      {
+        round: 1,
+        lastResult: { round: 1, command: 'pull', kind: 'success', message: '已是最新', branchHead: null },
+        landing: {
+          mainHead: 'm3',
+          message: '已合并到主干，本机已在这次合并上；一并落地了之前没拉取的 1 个主干版本',
+          pull: {
+            versions: [{ id: 'm2', parentId: 'm1', authorId: 'u2', label, createdAt: Date.now() }],
+            more: 0,
+            added: 2,
+            modified: 0,
+            removed: 0,
+            updated: new Map()
+          }
+        }
+      }
+    );
+    const notice = q('merge-landing-result')!;
+    expect(notice.dataset['mainHead']).toBe('m3');
+    expect(notice.getAttribute('role')).toBe('status');
+    expect(notice.textContent).toContain('一并落地了之前没拉取的 1 个主干版本');
+    expect(q('pull-version')!.dataset['versionId']).toBe('m2');
+    expect(q('pull-version')!.textContent).toContain('合并：补货');
+    expect(q('sync-result')).toBeNull();
+    expect(q('workbench-sync-group')!.dataset['syncRound']).toBe('1');
+    notice.querySelector<HTMLButtonElement>('button[aria-label="关闭"]')!.click();
+    expect(q('merge-landing-result')).toBeNull();
+    expect(q('sync-result')).toBeNull();
+  });
+
+  it('首次推送与首次拉取的说明（ADMIN-US-240 AC#4、AC#5、AC#7）：追加在结果提示里、同一个活动区域，「知道了」只关闭说明', () => {
+    const { q, workbench } = mount();
+    workbench.fake.set(
+      {},
+      {
+        round: 1,
+        lastResult: {
+          round: 1,
+          command: 'push',
+          kind: 'success',
+          message: '已推送 1 项到分支「调价」，主干未变。下一步：送审',
+          branchHead: 'h1',
+          hint: {
+            id: 'first-push',
+            message: '已推送到云端的同一条分支，工作台的成员现在可以看到；送审并合并进主干后才成为正式数据'
+          }
+        }
+      }
+    );
+    const notice = q('sync-result')!;
+    const hint = notice.querySelector<HTMLElement>('[data-testid="hint-first-push"]')!;
+    expect(hint.textContent).toContain('工作台的成员现在可以看到');
+    // 同一个活动区域：说明里不再有自己的 role
+    expect(hint.getAttribute('role')).toBeNull();
+    expect(notice.getAttribute('role')).toBe('status');
+    // 不抢焦点
+    expect(document.activeElement).not.toBe(hint.querySelector('button'));
+    hint.querySelector<HTMLButtonElement>('[data-testid="hint-dismiss"]')!.click();
+    expect(workbench.dismissHint).toHaveBeenCalledWith('first-push');
+    // 没有说明的结果提示里没有它
+    workbench.fake.set(
+      {},
+      { round: 2, lastResult: { round: 2, command: 'pull', kind: 'success', message: '已是最新', branchHead: null } }
+    );
+    expect(q('sync-result')!.querySelector('[data-testid^="hint-"]')).toBeNull();
+  });
+
+  it('下一轮开始时上一轮的结果提示消失', () => {
+    const { q, workbench } = mount();
+    workbench.fake.set(
+      {},
+      { round: 1, lastResult: { round: 1, command: 'push', kind: 'success', message: '已推送', branchHead: null } }
+    );
+    expect(q('sync-result')).not.toBeNull();
+    workbench.fake.set({ running: 'pull' });
+    expect(q('sync-result')).toBeNull();
+  });
+
+  it('重绘后焦点留在同名按钮上；卸载后清空容器、不再随内核重绘', () => {
+    const { q, host, workbench, dispose } = mount();
+    q('sync-action')!.focus();
+    workbench.fake.set({ pushable: 5 });
+    expect((document.activeElement as HTMLElement).dataset['testid']).toBe('sync-action');
+    dispose();
+    expect(host.childElementCount).toBe(0);
+    workbench.fake.set({ pushable: 6 });
+    expect(host.childElementCount).toBe(0);
+  });
+});
+
+describe('更新分支的结果提示（ADMIN-US-256）', () => {
+  const done: BranchUpdateResult = {
+    outcome: 'done',
+    kind: 'pushed',
+    branch: '调价',
+    versions: 3,
+    empty: false,
+    offline: false,
+    priorTaskId: 'task-1',
+    fetched: 0,
+    problems: []
+  };
+
+  it('完成：branch-update-result 写明并入了主干的几个版本与推送去向，不带轮次、不改 data-sync-round；遮住上一轮的结果提示，关闭后两个都不再显示（AC#1）', () => {
+    const { q, workbench } = mount();
+    workbench.fake.set(
+      {},
+      {
+        round: 1,
+        lastResult: { round: 1, command: 'pull', kind: 'success', message: '已是最新', branchHead: null },
+        branchUpdate: done
+      }
+    );
+    const result = q('branch-update-result')!;
+    expect(result.dataset).toMatchObject({ outcome: 'done', kind: 'pushed' });
+    expect(result.textContent).toContain('已并入主干的 3 个版本');
+    expect(result.textContent).toContain('已推送到「调价」');
+    expect(result.querySelector('[data-user-content]')!.textContent).toBe('调价');
+    const notice = result.closest<HTMLElement>('[role="status"]')!;
+    expect(notice).not.toBe(result);
+    expect(notice.querySelectorAll('[role]')).toHaveLength(0);
+    expect(q('sync-result')).toBeNull();
+    expect(q('workbench-sync-group')!.dataset['syncRound']).toBe('1');
+    notice.querySelector<HTMLButtonElement>('button[aria-label="关闭"]')!.click();
+    expect(q('branch-update-result')).toBeNull();
+    expect(q('sync-result')).toBeNull();
+  });
+
+  it('被定向检查拦下：以 alert 读出，逐项写明哪一项与主干的哪条记录撞了；「转到这条记录」经导航跳到那条记录所在实体页的记录清单，不给导航时没有这个按钮（AC#6）', () => {
+    const navigate = vi.fn();
+    const { q, host, workbench } = mount({}, { navigate });
+    window.happyDOM.setURL('https://app.test/entities/assets/Asset');
+    const refused: BranchUpdateResult = {
+      ...done,
+      outcome: 'refused',
+      priorTaskId: null,
+      problems: [
+        {
+          recordId: 'mine',
+          namespace: 'assets',
+          entity: 'AssetCategory',
+          name: '电脑',
+          field: 'name',
+          label: '分类名',
+          message: '名称必须唯一',
+          other: { recordId: 'theirs', name: '电脑' }
+        }
+      ]
+    };
+    workbench.fake.set({}, { branchUpdate: refused });
+    const result = q('branch-update-result')!;
+    expect(result.dataset['outcome']).toBe('refused');
+    expect(result.closest('[role="alert"]')).not.toBeNull();
+    const item = q('branch-update-problem')!;
+    expect(item.dataset['recordId']).toBe('mine');
+    expect(item.textContent).toContain('「电脑」的「分类名」与主干上的「电脑」撞了：名称必须唯一');
+    expect(result.textContent).toContain('改掉其中一方后再更新分支');
+    [...item.querySelectorAll('button')].find(node => node.textContent === '转到这条记录')!.click();
+    expect(navigate).toHaveBeenCalledWith(expect.stringMatching(/^\/entities\/assets\/AssetCategory\?filter=/));
+    host.remove();
+    const bare = mount();
+    bare.workbench.fake.set({}, { branchUpdate: refused });
+    expect(bare.q('branch-update-problem')!.querySelector('button')).toBeNull();
+  });
+});
+
+describe('更新分支的结果提示里的更新前的历史（ADMIN-US-256 步骤三，AC#3）', () => {
+  it('已推送的分支更新完成：结果提示里有「更新前的历史」，打开原分支的只读历史；内核不给打开动作、或仅在此设备的分支（没有原分支）时没有', () => {
+    const done: BranchUpdateResult = {
+      outcome: 'done',
+      kind: 'pushed',
+      branch: '调价',
+      versions: 3,
+      empty: false,
+      offline: false,
+      priorTaskId: 'task-1',
+      fetched: 0,
+      problems: []
+    };
+    const host = document.createElement('div');
+    document.body.append(host);
+    const workbench = source({});
+    const priorHistory = vi.fn();
+    mountSyncGroup(host, {
+      workbench: {
+        get state() {
+          return workbench.fake.state;
+        },
+        subscribe: listener => workbench.fake.subscribe(listener),
+        priorHistory
+      }
+    });
+    workbench.fake.set({}, { branchUpdate: done });
+    const q = (testid: string) => host.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
+    const entry = q('branch-update-result')!.querySelector<HTMLButtonElement>('[data-testid="branch-prior-history"]')!;
+    expect(entry.textContent).toBe('更新前的历史');
+    entry.click();
+    expect(priorHistory).toHaveBeenCalledWith('task-1');
+    workbench.fake.set({}, { branchUpdate: { ...done, kind: 'local', priorTaskId: null } });
+    expect(q('branch-update-result')!.querySelector('[data-testid="branch-prior-history"]')).toBeNull();
+    const bare = mount();
+    bare.workbench.fake.set({}, { branchUpdate: done });
+    expect(bare.q('branch-update-result')!.querySelector('[data-testid="branch-prior-history"]')).toBeNull();
+  });
+});
+
+describe('分叉与结果不确定时指向需要处理（ADMIN-US-232）', () => {
+  it('当前分支分叉：按钮停在推送态并按 diverged 停用（有待拉取也不越过它），读出原因；旁边给出前往「我的修改」页需要处理的入口（AC#1、AC#10）', () => {
+    const navigate = vi.fn();
+    const { q, workbench } = mount({ diverged: true }, { navigate });
+    workbench.fake.set({}, { pullable: 2 });
+    const action = q('sync-action')!;
+    expect(action.dataset['action']).toBe('push');
+    expect(action.getAttribute('aria-disabled')).toBe('true');
+    expect(q('sync-action')!.title).toContain('此分支已分叉');
+    const link = q('sync-attention-link')!;
+    expect(link.dataset['code']).toBe('diverged');
+    link.click();
+    expect(navigate).toHaveBeenCalledWith('/my-changes');
+    action.click();
+    expect(workbench.push).not.toHaveBeenCalled();
+  });
+
+  it('结果不确定的推送同样给出入口；离线等别的原因与没有导航时不给', () => {
+    expect(mount({ pendingRequest: true }, { navigate: vi.fn() }).q('sync-attention-link')?.dataset['code']).toBe(
+      'pending-request'
+    );
+    expect(mount({ diverged: true, online: false }, { navigate: vi.fn() }).q('sync-attention-link')).toBeNull();
+    expect(mount({ diverged: true }).q('sync-attention-link')).toBeNull();
+    expect(mount({}, { navigate: vi.fn() }).q('sync-attention-link')).toBeNull();
+  });
+});
+
+describe('内置同步组通过 testid 契约用例（ADMIN-US-227 AC#6）', () => {
+  afterEach(() => resetSyncWorkbenches());
+
+  it('六组断言：标识与属性、判定顺序、停用标记与原因、轮次、紧凑形态、键盘可达', async () => {
+    const fixture = installSyncGroupFixture();
+    const host = document.createElement('div');
+    document.body.append(host);
+    let mobile = false;
+    const mobileListeners = new Set<() => void>();
+    mountSyncGroup(host, {
+      workbench: defaultSyncWorkbench(),
+      mobile: {
+        get value() {
+          return mobile;
+        },
+        subscribe: listener => {
+          mobileListeners.add(listener);
+          return () => mobileListeners.delete(listener);
+        }
+      }
+    });
+    await assertSyncGroupContract({
+      host,
+      fixture,
+      settle: async () => undefined,
+      setCompact: compact => {
+        mobile = compact;
+        for (const listener of [...mobileListeners]) listener();
+      }
+    });
+  });
+});
+
+describe('联网提示（ADMIN-US-252）', () => {
+  /** 同步组带上联网提示：`notice` 为内核的 `reconnect`，关闭时清掉并通知。 */
+  function mountWithNotice(initial: Partial<SyncReasonState>, notice: SyncReconnect | null) {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const workbench = source(initial);
+    let current = notice;
+    const dismissReconnect = vi.fn(() => {
+      current = null;
+      workbench.fake.emit();
+    });
+    mountSyncGroup(host, {
+      workbench: {
+        get state() {
+          return workbench.fake.state;
+        },
+        subscribe: listener => workbench.fake.subscribe(listener),
+        get reconnect() {
+          return current;
+        },
+        dismissReconnect
+      }
+    });
+    const q = (testid: string) => host.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
+    return { q, workbench, dismissReconnect };
+  }
+
+  it('写明当前分支待推送的项数；主干有新版本时再写一句，「拉取」排在「推送」之前；点推送打开确认条（交给内核的推送），不计轮次（AC#3、AC#4）', () => {
+    const { q, workbench } = mountWithNotice(
+      { pushable: 2 },
+      { branch: '盘点', local: true, pushable: 2, pullable: 2 }
+    );
+    const notice = q('sync-reconnect')!;
+    expect(notice.getAttribute('role')).toBe('status');
+    expect(notice.dataset['pushable']).toBe('2');
+    expect(notice.dataset['pullable']).toBe('2');
+    expect(notice.textContent).toContain('已恢复联网，修改没有自动推送');
+    expect(notice.textContent).toContain('当前分支「盘点」有 2 项修改待推送');
+    expect(notice.textContent).toContain('主干有 2 个新版本待拉取');
+    expect(notice.querySelector('[data-user-content]')?.textContent).toBe('盘点');
+    const actions = [...notice.querySelectorAll<HTMLElement>('[data-testid^="sync-reconnect-"]')].map(
+      node => node.dataset['testid']
+    );
+    expect(actions).toEqual(['sync-reconnect-pull', 'sync-reconnect-push', 'sync-reconnect-dismiss']);
+    q('sync-reconnect-push')!.click();
+    expect(workbench.push).toHaveBeenCalledOnce();
+    q('sync-reconnect-pull')!.click();
+    expect(workbench.pull).toHaveBeenCalledOnce();
+    // 不是一轮：不占用 sync-result
+    expect(q('sync-result')).toBeNull();
+  });
+
+  it('没有待拉取的版本时只有推送；与上一轮的结果提示同时出现时排在它之后；一轮进行中不显示', () => {
+    const { q, workbench } = mountWithNotice(
+      { pushable: 1 },
+      { branch: '盘点', local: true, pushable: 1, pullable: 0 }
+    );
+    expect(q('sync-reconnect-pull')).toBeNull();
+    expect(q('sync-reconnect')!.textContent).not.toContain('待拉取');
+    workbench.fake.set(
+      {},
+      {
+        round: 1,
+        lastResult: { round: 1, command: 'pull', kind: 'success', message: '已拉取 2 个主干版本', branchHead: null }
+      }
+    );
+    const order = [...q('workbench-sync-group')!.parentElement!.querySelectorAll<HTMLElement>('[role="status"]')].map(
+      node => node.dataset['testid']
+    );
+    expect(order).toEqual(['sync-result', 'sync-reconnect']);
+    workbench.fake.set({ running: 'push' });
+    expect(q('sync-reconnect')).toBeNull();
+  });
+
+  it('动作按停用原因保留、可聚焦并读出原因，点击不执行（离线时，AC#9）', () => {
+    const { q, workbench } = mountWithNotice(
+      { pushable: 2, online: false },
+      { branch: '盘点', local: false, pushable: 2, pullable: 1 }
+    );
+    expect(q('sync-reconnect')!.textContent).toContain('有 1 个新版本待拉取');
+    for (const testid of ['sync-reconnect-pull', 'sync-reconnect-push']) {
+      const action = q(testid)!;
+      expect(action.getAttribute('aria-disabled')).toBe('true');
+      expect(action.hasAttribute('disabled')).toBe(false);
+      expect(action.getAttribute('aria-description')).toContain('当前离线');
+      action.click();
+    }
+    expect(workbench.push).not.toHaveBeenCalled();
+    expect(workbench.pull).not.toHaveBeenCalled();
+  });
+
+  it('关闭：交给内核记下，提示收起', () => {
+    const { q, dismissReconnect } = mountWithNotice(
+      { pushable: 2 },
+      { branch: '盘点', local: true, pushable: 2, pullable: 0 }
+    );
+    q('sync-reconnect-dismiss')!.click();
+    expect(dismissReconnect).toHaveBeenCalledOnce();
+    expect(q('sync-reconnect')).toBeNull();
+  });
+});

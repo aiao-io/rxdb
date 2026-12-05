@@ -158,7 +158,9 @@ export async function dispatch_switch_events(
   for (const insertAction of switchAction.inserts) {
     const entityType = getEntityType(insertAction.metadata) as SwitchEntityType;
     const pgliteResult = convertResultsToPGliteExecuteResult(requireResults(insertAction));
-    const result = await transaction_pglite_result(adapter, entityType, pgliteResult);
+    // 缓存实体上还有未保存的修改时逐字段避让、基线前移，不整行覆盖：整行覆盖会让一次已经发起、排在切换事务之后的
+    // 保存成为空操作（与 SQLite 端 dispatch_switch_events 同口径，Admin 阶段 0 验证 V4）
+    const result = await transaction_pglite_result(adapter, entityType, pgliteResult, true, true);
     const metadata = insertAction.metadata;
 
     const events: RxDBEntityLocalCreatedEventData<SwitchEntityType>[] = result.map(entity => {
@@ -180,7 +182,8 @@ export async function dispatch_switch_events(
   for (const updateAction of switchAction.updates) {
     const entityType = getEntityType(updateAction.metadata) as SwitchEntityType;
     const pgliteResult = convertResultsToPGliteExecuteResult(requireResults(updateAction));
-    const result = await transaction_pglite_result(adapter, entityType, pgliteResult, true);
+    // 与上面 INSERT 同口径
+    const result = await transaction_pglite_result(adapter, entityType, pgliteResult, true, true);
     const metadata = updateAction.metadata;
 
     const events: RxDBEntityLocalUpdatedEventData<SwitchEntityType>[] = result.map(entity => {

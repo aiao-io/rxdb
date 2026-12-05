@@ -62,6 +62,10 @@
         "kind": "both"
       },
       {
+        "name": "AdminStatusBarComponent",
+        "kind": "both"
+      },
+      {
         "name": "AdminTabbarComponent",
         "kind": "both"
       },

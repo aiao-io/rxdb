@@ -86,6 +86,10 @@
         "kind": "type"
       },
       {
+        "name": "StatusBar",
+        "kind": "value"
+      },
+      {
         "name": "Tabbar",
         "kind": "value"
       },

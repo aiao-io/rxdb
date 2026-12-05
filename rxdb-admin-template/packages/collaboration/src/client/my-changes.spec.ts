@@ -1,0 +1,1488 @@
+import type { CommitExchangeRecord } from '@aiao/rxdb-plugin-working-tree/exchange';
+import { Window } from 'happy-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { CommitSummary, Permission } from '../model.js';
+import { roleOf } from '../roles.js';
+import { assetLabels, assetSchema } from '../schema.testing.js';
+import { spaceFeatureState } from '../space-features.js';
+import type { SyncActivity } from './activity-log.js';
+import { attentionActions, type AttentionItem } from './attention.js';
+import { useLabels } from './labels.js';
+import { localCopyItem } from './local-copy-repair.js';
+import { mountMyChanges, myChangesPath, myChangesTabOf, type MyChangesController } from './my-changes.js';
+import type { PendingRequest } from './pending-requests.js';
+import { syncDisabledReason, type SyncReasonState } from './sync-reasons.js';
+import {
+  syncActionOf,
+  type SpaceAccessState,
+  type SyncAttentionOutcome,
+  type SyncBranch,
+  type SyncPushOutcome,
+  type SyncPushRequest,
+  type SyncWorkbenchState
+} from './sync-workbench.js';
+import { MemoryTeamDatabase } from './team.testing.js';
+import { useTranslation } from './translate.js';
+
+let window: Window;
+beforeEach(() => {
+  window = new Window({ url: 'https://app.test/my-changes' });
+  for (const name of ['document', 'HTMLElement', 'Node', 'KeyboardEvent'] as const) vi.stubGlobal(name, window[name]);
+  vi.stubGlobal('window', window);
+  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  useLabels(assetLabels);
+});
+afterEach(() => {
+  useTranslation(undefined);
+  useLabels(undefined);
+  vi.unstubAllGlobals();
+});
+
+type Unit = MemoryTeamDatabase['branches'] extends Map<string, { entries: (infer E)[] }> ? E : never;
+
+/** 工作树里的一个条目（资产清单的命名空间）。 */
+function entry(
+  entity: string,
+  entityId: string,
+  operation: 'insert' | 'update' | 'delete',
+  patch: object | null,
+  inversePatch: object | null
+): Unit {
+  return {
+    unitId: crypto.randomUUID(),
+    transactionId: null,
+    namespace: 'assets',
+    entity,
+    entityId,
+    operation,
+    origin: 'local',
+    patch: patch as Record<string, unknown> | null,
+    inversePatch: inversePatch as Record<string, unknown> | null
+  } as Unit;
+}
+
+/** 新增 1 条、修改 1 条（先后保存了两个字段，平台合成一个条目）、删除 1 条（AC#3 的现场）。 */
+const threeChanges = () => [
+  entry('Asset', 'a1', 'insert', { name: '笔记本', purchasePrice: 5000 }, null),
+  entry(
+    'Asset',
+    'a2',
+    'update',
+    { name: '显示器 27 寸', purchasePrice: 1800 },
+    { name: '显示器', purchasePrice: 1500 }
+  ),
+  entry('AssetCategory', 'c1', 'delete', null, { name: '旧分类', description: '不用了' })
+];
+
+/** 内核快照的现场：停用原因的输入加 ↓N、分支、需要处理等。 */
+interface Scene extends SyncReasonState {
+  pullable: number | null;
+  branch: SyncBranch | null;
+  checkedAt: number | null;
+  attention: readonly AttentionItem[];
+  round: number;
+  permissions: readonly Permission[];
+  /** 持久存储的申请结果（ADMIN-US-234 AC#10）；还没申请过为 null */
+  persisted: boolean | null;
+  /** 超过阈值还没推送的修改（ADMIN-US-234 AC#8） */
+  stale: { count: number; days: number; taskId: string } | null;
+}
+
+const baseScene: Scene = {
+  online: true,
+  sessionExpired: false,
+  databaseOpen: true,
+  grants: 'known',
+  canEdit: true,
+  role: 'editor',
+  schema: 'ok',
+  running: null,
+  pendingRequest: false,
+  diverged: false,
+  branchClosed: null,
+  pushable: 3,
+  pushed: true,
+  pullable: 0,
+  branch: { id: 'task-1', name: '调整报价', state: 'pushed', unpushed: 3, behind: 0 },
+  checkedAt: Date.UTC(2026, 11, 2, 8, 0),
+  attention: [],
+  round: 0,
+  permissions: ['read', 'edit'],
+  persisted: null,
+  stale: null
+};
+
+/** 内核替身：快照按现场算（动作与停用原因用内核同一组函数），页底推送与重试是可检查的替身。 */
+function fakeWorkbench(initial: Partial<Scene> = {}) {
+  let scene: Scene = { ...baseScene, ...initial };
+  const listeners = new Set<() => void>();
+  const commands = { push: vi.fn(async () => undefined), pull: vi.fn(async () => undefined), check: vi.fn() };
+  const activity: SyncActivity[] = [];
+  const state = (): SyncWorkbenchState =>
+    Object.freeze({
+      space: { teamId: 't1', appId: 'assets', name: '工作台' },
+      branch: scene.branch,
+      online: scene.online,
+      session: 'active',
+      running: scene.running,
+      round: scene.round,
+      pushable: scene.pushable,
+      pushableByEntity: {},
+      pullable: scene.pullable,
+      checkedAt: scene.checkedAt,
+      lastResult: null,
+      landing: null,
+      hint: null,
+      branchUpdate: null,
+      attention: scene.attention,
+      action: syncActionOf(scene.pullable, scene.pushable, scene.diverged, scene.localCopy?.pull),
+      pushDisabledReason: syncDisabledReason('push', scene),
+      pullDisabledReason: syncDisabledReason('pull', scene),
+      mainAction: null,
+      push: commands.push,
+      pull: commands.pull,
+      check: async () => undefined,
+      dismissHint: () => undefined
+    });
+  const access = (): SpaceAccessState => ({
+    space: null,
+    status: scene.grants,
+    permissions: scene.permissions,
+    role: roleOf(scene.permissions),
+    can: permission => scene.permissions.includes(permission as Permission),
+    // 按功能判定（ADMIN-US-242）：与内核同一个纯函数
+    feature: key => spaceFeatureState(key, { status: scene.grants, permissions: scene.permissions })
+  });
+  const workbench = {
+    get state() {
+      return state();
+    },
+    get access() {
+      return access();
+    },
+    get persisted() {
+      return scene.persisted;
+    },
+    get stale() {
+      return scene.stale;
+    },
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    pushWith: vi.fn<(request: SyncPushRequest) => Promise<SyncPushOutcome>>(async () => 'done'),
+    retryUpload: vi.fn(async () => undefined),
+    activity: () => activity,
+    attend: vi.fn<(item: AttentionItem, action: string, input?: { name?: string }) => Promise<SyncAttentionOutcome>>(
+      async () => ({ kind: 'success', message: '已完成' })
+    ),
+    /** 本机副本条目上动作的停用原因（ADMIN-US-236，已翻译）；缺省都可用 */
+    localCopyBlocked: vi.fn<(item: AttentionItem, action: string) => string | null>(() => null)
+  };
+  return {
+    workbench,
+    commands,
+    activity,
+    listeners,
+    set(next: Partial<Scene>) {
+      scene = { ...scene, ...next };
+      for (const listener of [...listeners]) listener();
+    }
+  };
+}
+
+/** 控制器替身：团队库是内存桩，读取接口按范围给出版本。 */
+class FakeController extends EventTarget {
+  online = true;
+  user = { id: 'u1', email: 'u1@example.com' };
+  workspace = { teamId: 't1', appId: 'assets', name: '工作台' };
+  database = new MemoryTeamDatabase({ userId: 'u1', teamId: 't1', appId: 'assets' });
+  task: {
+    context: { taskId: string };
+    remoteHead: string;
+    unpushed: number;
+    saved: number;
+    name?: string;
+    nameSource?: string;
+    registered?: boolean;
+  } | null = {
+    context: { taskId: 'task-1' },
+    remoteHead: 'remote-head',
+    unpushed: 0,
+    saved: 3
+  };
+  snapshot: {
+    head: string;
+    tasks: { id: string; head: string }[];
+    members: { id: string; email: string }[];
+  } | null = { head: 'main-head', tasks: [{ id: 'task-1', head: 'remote-head' }], members: [] };
+  mainHead = 'main-head';
+  readonly history = vi.fn(
+    async (_workspace: unknown, range: { head: string; until: string }, query: { before?: string; limit?: number }) =>
+      this.pages(range, query)
+  );
+  readonly reader = { history: this.history };
+  /** 各范围的版本（新的在前），按 `before` 与 `limit` 分页。 */
+  versions = new Map<string, CommitSummary[]>();
+  readonly discardDraft = vi.fn(async () => undefined);
+  readonly openTask = vi.fn<(id: string) => Promise<void>>(async () => undefined);
+  spaceLoading = false;
+  readonly ensureSaved = vi.fn();
+  readonly failure = vi.fn(async () => undefined);
+  expired = false;
+  /** 本机的待确认请求（ADMIN-US-232） */
+  requests: PendingRequest[] = [];
+  /** 历史页签的本分支与主干两组（ADMIN-US-258）：各位置已读到的版本历史，键是 `shared` 或 `task:<分支>`。 */
+  histories = new Map<string, { commits: CommitSummary[]; hasEarlier: boolean }>();
+  contents = new Map<string, unknown>();
+  pendingRequests() {
+    return this.requests;
+  }
+  commitHistory(branch: { branch: 'shared' } | { taskId: string } | { prId: string }) {
+    const key = 'taskId' in branch ? `task:${branch.taskId}` : 'shared';
+    return this.histories.get(key) ?? { commits: [], hasEarlier: false };
+  }
+  versionFacts(commits: CommitSummary[]) {
+    return new Map(commits.map(commit => [commit.id, { records: 1, origin: null }]));
+  }
+  commitContent(id: string) {
+    return this.contents.get(id);
+  }
+  loadedCommitContent(id: string) {
+    return this.contents.get(id);
+  }
+  schema() {
+    return assetSchema;
+  }
+  teamDatabase() {
+    return this.database;
+  }
+  localMainHead() {
+    return this.mainHead;
+  }
+  uploadExpired() {
+    return this.expired;
+  }
+  changed() {
+    this.dispatchEvent(new Event('change'));
+  }
+  private pages(range: { head: string; until: string }, query: { before?: string; limit?: number }) {
+    const all = this.versions.get(`${range.head}..${range.until}`) ?? [];
+    const start = query.before ? all.findIndex(item => item.id === query.before) + 1 : 0;
+    const commits = all.slice(start, start + (query.limit ?? 100));
+    const more = start + commits.length < all.length;
+    return { commits, nextBefore: more ? commits.at(-1)!.id : null };
+  }
+}
+
+const version = (id: string, kind: 'merge' | 'normal', message: string, authorId = 'u2'): CommitSummary => ({
+  id,
+  parentIds: [],
+  kind: kind as CommitSummary['kind'],
+  authorId,
+  message,
+  createdAt: new Date(Date.UTC(2026, 11, 1, 9, 0)).toISOString()
+});
+
+function setup(
+  options: {
+    scene?: Partial<Scene>;
+    entries?: Unit[];
+    mobile?: boolean;
+    tab?: 'changes' | 'history';
+    controller?: (controller: FakeController) => void;
+  } = {}
+) {
+  const fake = fakeWorkbench(options.scene);
+  const controller = new FakeController();
+  controller.database.branches.get('main')!.entries.push(...(options.entries ?? threeChanges()));
+  options.controller?.(controller);
+  const host = document.createElement('div');
+  document.body.append(host);
+  const navigate = vi.fn<(path: string) => void>();
+  const selectTab = vi.fn();
+  const perform = vi.fn(async (work: () => Promise<unknown>) => {
+    await work();
+  });
+  let compact = options.mobile ?? false;
+  const mobileListeners = new Set<() => void>();
+  const mobile = {
+    get value() {
+      return compact;
+    },
+    subscribe(listener: () => void) {
+      mobileListeners.add(listener);
+      return () => mobileListeners.delete(listener);
+    }
+  };
+  const dispose = mountMyChanges(host, {
+    workbench: fake.workbench,
+    controller: controller as unknown as MyChangesController,
+    perform,
+    navigate,
+    selectTab,
+    tab: options.tab,
+    mobile
+  });
+  const q = (testid: string) => host.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
+  const all = (testid: string) => [...host.querySelectorAll<HTMLElement>(`[data-testid="${testid}"]`)];
+  const settle = () => vi.waitFor(() => expect(host.querySelector('[data-loading]')).toBeNull());
+  const setCompact = (next: boolean) => {
+    compact = next;
+    for (const listener of [...mobileListeners]) listener();
+  };
+  return { ...fake, controller, host, q, all, navigate, selectTab, perform, dispose, settle, setCompact };
+}
+
+/** 当前分支的分叉条目（ADMIN-US-232 的形状）。 */
+function divergedItem(overrides: Partial<AttentionItem> = {}): AttentionItem {
+  return {
+    id: 'diverged:task-1',
+    kind: 'diverged',
+    branchId: 'task-1',
+    branchName: '调整报价',
+    createdAt: 1,
+    reason: '这条分支在另一台设备上推送了 {v0} 个版本，本机也有 {v1} 项云端没有的修改',
+    values: { v0: 1, v1: 3 },
+    remote: { author: 'u2@example.com', at: Date.UTC(2026, 11, 1, 9, 0) },
+    actions: [attentionActions.fork, attentionActions['discard-follow']],
+    details: [{ label: '错误码', value: 'diverged' }],
+    blocks: true,
+    relatesTo: null,
+    ...overrides
+  };
+}
+
+/** 一条结果不确定的条目与它的待确认记录。 */
+function uncertainOf(
+  type: string,
+  branchId: string | null,
+  expired = false
+): { item: AttentionItem; request: PendingRequest } {
+  const operationId = `${type}-op`;
+  const request: PendingRequest = {
+    operationId,
+    type,
+    branchId,
+    branchName: branchId ? '调整报价' : null,
+    createdAt: 1,
+    command: type === 'upload' ? null : { type, prId: 'pr-1', body: '看一下' },
+    range: type === 'upload' ? { expectedHead: 'remote-head', head: 'v1' } : null,
+    code: 'unavailable',
+    missing: false
+  };
+  const item: AttentionItem = {
+    id: `uncertain:${operationId}`,
+    kind: 'uncertain',
+    branchId,
+    branchName: request.branchName,
+    createdAt: 1,
+    reason: '{v0}还没收到结果：可能已生效，也可能没有送到。确认结果，或按原请求重试',
+    terms: { v0: type === 'upload' ? '推送' : '评论' },
+    actions:
+      expired ?
+        [attentionActions.resend, attentionActions.abandon]
+      : [attentionActions.confirm, attentionActions.retry],
+    details: [{ label: '幂等键', value: operationId }],
+    blocks: branchId !== null,
+    relatesTo: null
+  };
+  return { item, request };
+}
+
+const press = (target: HTMLElement, key: string) =>
+  target.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true }) as unknown as Event);
+
+describe('「我的修改」页的结构（ADMIN-US-231）', () => {
+  it('页头写明分支名与状态、上次检查时间；需要处理在页签之上；默认在「修改」页签，左列表右详情；页底是说明框与按钮；没有勾选框与「提交」（AC#1）', async () => {
+    const { q, all, host, settle } = setup({
+      scene: {
+        attention: [divergedItem()]
+      }
+    });
+    await settle();
+    const root = q('my-changes')!;
+    expect(root.dataset['tab']).toBe('changes');
+    expect(q('my-changes-branch')?.textContent).toBe('调整报价');
+    expect(q('my-changes-branch')?.dataset['branchState']).toBe('pushed');
+    expect(q('my-changes-header')?.textContent).toContain('已推送');
+    expect(q('my-changes-checked-at')?.textContent).toMatch(/^上次检查：/);
+    // 需要处理排在页签之上，数量等于条目数，逐条写明原因与出路
+    const order = [...root.querySelectorAll('[data-testid="my-changes-attention"], [role="tablist"]')];
+    expect(order.map(node => node.getAttribute('role') ?? 'attention')).toEqual(['attention', 'tablist']);
+    expect(q('my-changes-attention-count')?.textContent).toBe('1');
+    expect(q('attention-item')?.textContent).toContain('这条分支在另一台设备上推送了 1 个版本');
+    expect(all('attention-action').map(node => node.dataset['action'])).toEqual(['fork', 'discard-follow']);
+    expect(all('my-changes-tab').map(tab => [tab.dataset['tab'], tab.getAttribute('aria-selected')])).toEqual([
+      ['changes', 'true'],
+      ['history', 'false']
+    ]);
+    expect(all('my-changes-row')).toHaveLength(3);
+    expect(q('my-changes-detail')).not.toBeNull();
+    expect((q('my-changes-message') as HTMLTextAreaElement).value).toBe('资产：新增 1、修改 1；分类：删除 1');
+    expect(q('my-changes-action')?.dataset['action']).toBe('push');
+    expect(q('my-changes-discard')).not.toBeNull();
+    expect(host.querySelector('input[type="checkbox"]')).toBeNull();
+    expect([...host.querySelectorAll('button')].some(node => node.textContent?.includes('提交'))).toBe(false);
+  });
+
+  it('没有需要处理的条目时是空态，数量为 0（AC#1）', async () => {
+    const { q, settle } = setup();
+    await settle();
+    expect(q('my-changes-attention-count')?.textContent).toBe('0');
+    expect(q('my-changes-attention')?.textContent).toContain('没有需要处理的事项');
+    expect(q('my-changes-attention-list')).toBeNull();
+  });
+
+  it('修改页签按实体分组、一条记录一行，行上是记录显示名并标新增、修改或删除；组标题写明条数（AC#3）', async () => {
+    const { all, settle } = setup();
+    await settle();
+    const rows = all('my-changes-row');
+    expect(rows.map(row => [row.dataset['entity'], row.dataset['recordId'], row.dataset['operation']])).toEqual([
+      ['Asset', 'a1', 'insert'],
+      ['Asset', 'a2', 'update'],
+      ['AssetCategory', 'c1', 'delete']
+    ]);
+    expect(rows.map(row => row.textContent)).toEqual(['笔记本新增', '显示器 27 寸修改', '旧分类删除']);
+    const groups = [...document.querySelectorAll<HTMLElement>('[data-testid="my-changes-list"] [role="group"]')];
+    expect(groups.map(group => group.querySelector('[role="presentation"]')?.textContent)).toEqual([
+      '资产（2）',
+      '分类（1）'
+    ]);
+  });
+});
+
+describe('左列表右详情（AC#11、AC#12）', () => {
+  it('点修改那一行：右侧列出两个字段的标签与改前→改后，这一行标为选中，不跳转；点删除那一行：列出删除前的值，显示名不是链接（AC#11）', async () => {
+    const { q, all, navigate, settle } = setup();
+    await settle();
+    all('my-changes-row')[1].click();
+    const selected = all('my-changes-row').filter(row => row.getAttribute('aria-selected') === 'true');
+    expect(selected.map(row => row.dataset['recordId'])).toEqual(['a2']);
+    const fields = [...q('my-changes-detail')!.querySelectorAll<HTMLElement>('[data-testid="my-changes-field"]')];
+    expect(fields.map(row => [...row.children].map(cell => cell.textContent))).toEqual([
+      ['名称', '显示器', '显示器 27 寸'],
+      ['购入价', '1500', '1800']
+    ]);
+    expect(q('my-changes-detail')?.querySelector('thead')?.textContent).toBe('字段改前改后');
+    expect(navigate).not.toHaveBeenCalled();
+    all('my-changes-row')[2].click();
+    expect(q('my-changes-open')).toBeNull();
+    expect(q('my-changes-detail')?.textContent).toContain('旧分类');
+    const deleted = [...q('my-changes-detail')!.querySelectorAll('[data-testid="my-changes-field"]')];
+    expect(deleted.map(row => [...row.children].map(cell => cell.textContent))).toEqual([
+      ['说明', '不用了', '—'],
+      ['名称', '旧分类', '—']
+    ]);
+  });
+
+  it('新增与修改的记录显示名是链接：点它进入记录所在的实体页并只筛出这一条（AC#12）', async () => {
+    const { q, all, navigate, settle } = setup();
+    await settle();
+    for (const [index, id] of [
+      [0, 'a1'],
+      [1, 'a2']
+    ] as const) {
+      all('my-changes-row')[index].click();
+      const link = q('my-changes-open') as HTMLAnchorElement;
+      expect(link.getAttribute('href')).toMatch(/^\/entities\/assets\/Asset\?filter=/);
+      link.click();
+      const path = navigate.mock.lastCall![0];
+      const filter = JSON.parse(new URLSearchParams(path.split('?')[1]).get('filter')!);
+      expect(filter.rules[0]).toEqual({ field: 'id', operator: 'in', value: [id] });
+    }
+    // 回到页面后清单不变
+    expect(all('my-changes-row')).toHaveLength(3);
+  });
+
+  it('列表行可用方向键移动并选中，回车打开；只有一行在 Tab 序列里（AC#2、AC#16）', async () => {
+    const { all, settle } = setup();
+    await settle();
+    expect(all('my-changes-row').map(row => row.tabIndex)).toEqual([0, -1, -1]);
+    all('my-changes-row')[0].focus();
+    press(all('my-changes-row')[0], 'ArrowDown');
+    expect(document.activeElement?.getAttribute('data-record-id')).toBe('a2');
+    expect(all('my-changes-row')[1].getAttribute('aria-selected')).toBe('true');
+    press(all('my-changes-row')[1], 'End');
+    expect(document.activeElement?.getAttribute('data-record-id')).toBe('c1');
+    expect(all('my-changes-row').map(row => row.tabIndex)).toEqual([-1, -1, 0]);
+  });
+});
+
+describe('页底的推送与拉取（ADMIN-US-229 落在本页；AC#2、AC#17）', () => {
+  it('与顶栏同一个判定：有待拉取时是「拉取」并显示 ↓M 与 ↑N，点它执行拉取；拉取完成后变为推送（AC#2）', async () => {
+    const { q, commands, set, settle } = setup({ scene: { pullable: 1, pushable: 2 } });
+    await settle();
+    const action = q('my-changes-action')!;
+    expect(action.dataset['action']).toBe('pull');
+    expect(q('my-changes-pullable-count')?.textContent).toBe('1');
+    expect(q('my-changes-pushable-count')?.textContent).toBe('2');
+    expect(action.getAttribute('aria-label')).toBe('拉取：待推送 2 条记录，待拉取 1 个版本');
+    action.click();
+    await vi.waitFor(() => expect(commands.pull).toHaveBeenCalledOnce());
+    set({ pullable: 0, round: 1 });
+    expect(q('my-changes-action')?.dataset['action']).toBe('push');
+    expect(q('my-changes-action')?.textContent).toContain('推送');
+  });
+
+  it('没有修改、也没有待拉取的版本：推送保留、可聚焦，经 aria-describedby 读出没有可推送的修改（与原因表同一条）（AC#2、AC#17）', async () => {
+    const { q, workbench, settle } = setup({ scene: { pullable: 0, pushable: 0 }, entries: [] });
+    await settle();
+    const action = q('my-changes-action') as HTMLButtonElement;
+    expect(action.dataset['action']).toBe('push');
+    expect(action.getAttribute('aria-disabled')).toBe('true');
+    expect(action.disabled).toBe(false);
+    action.focus();
+    expect(document.activeElement).toBe(action);
+    const reason = document.getElementById(action.getAttribute('aria-describedby')!);
+    expect(reason?.textContent).toBe('没有可推送的修改。保存修改后可推送');
+    expect(reason?.dataset['code']).toBe('nothing-to-push');
+    action.click();
+    expect(workbench.pushWith).not.toHaveBeenCalled();
+    expect(q('my-changes-empty')?.textContent).toContain('没有未推送的修改');
+    expect(q('my-changes-discard')).toBeNull();
+  });
+
+  it('不弹确认条：用说明框里的说明与渲染清单时的捕获位推送；页底写明推送到哪条分支、谁能看到（AC#17）', async () => {
+    const { q, workbench, settle } = setup();
+    await settle();
+    expect(q('my-changes-destination')?.textContent).toBe(
+      '推送到分支「调整报价」，工作台里有查看权的成员都能看到；主干不变'
+    );
+    const message = q('my-changes-message') as HTMLTextAreaElement;
+    message.value = '调整报价';
+    message.dispatchEvent(new window.Event('input') as unknown as Event);
+    q('my-changes-action')!.click();
+    await vi.waitFor(() => expect(workbench.pushWith).toHaveBeenCalledOnce());
+    const request = workbench.pushWith.mock.calls[0][0];
+    expect(request.message).toBe('调整报价');
+    expect(request.captured).toMatchObject({ entryCount: 3 });
+    expect(document.querySelector('[data-testid="push-confirm"]')).toBeNull();
+  });
+
+  it('清单在核对之后有变化（捕获位过期）：这一轮不算，重读清单并提示再点一次（AC#17）', async () => {
+    const { q, all, workbench, controller, settle } = setup();
+    await settle();
+    workbench.pushWith.mockImplementationOnce(async () => {
+      controller.database.branches.get('main')!.entries.push(entry('Asset', 'a3', 'insert', { name: '键盘' }, null));
+      return 'stale';
+    });
+    q('my-changes-action')!.click();
+    await vi.waitFor(() => expect(q('my-changes-stale')).not.toBeNull());
+    expect(q('my-changes-stale')?.textContent).toContain('核对后再点一次推送');
+    await vi.waitFor(() => expect(all('my-changes-row')).toHaveLength(4));
+    // 说明没改过：跟着清单换成新的自动摘要
+    expect((q('my-changes-message') as HTMLTextAreaElement).value).toBe('资产：新增 2、修改 1；分类：删除 1');
+  });
+
+  it('推送成功、修改清空之后：修改页签是空态，页底推送停用并写明没有可推送的修改（AC#17）', async () => {
+    const { q, all, workbench, controller, set, settle } = setup();
+    await settle();
+    workbench.pushWith.mockImplementationOnce(async () => {
+      controller.database.branches.get('main')!.entries.length = 0;
+      return 'done';
+    });
+    q('my-changes-action')!.click();
+    await vi.waitFor(() => expect(workbench.pushWith).toHaveBeenCalledOnce());
+    set({ pushable: 0, round: 1 });
+    await vi.waitFor(() => expect(all('my-changes-row')).toHaveLength(0));
+    expect(q('my-changes-empty')).not.toBeNull();
+    expect(q('my-changes-action')?.getAttribute('aria-disabled')).toBe('true');
+    expect(q('my-changes-action-reason')?.dataset['code']).toBe('nothing-to-push');
+    expect((q('my-changes-message') as HTMLTextAreaElement).value).toBe('');
+  });
+});
+
+describe('页签（AC#2）', () => {
+  it('role="tablist"，左右方向键切换；当前页签交给地址（查询参数 tab），按地址打开历史页签', async () => {
+    const { q, all, selectTab, settle } = setup();
+    await settle();
+    const changes = all('my-changes-tab')[0];
+    changes.focus();
+    press(changes, 'ArrowRight');
+    expect(selectTab).toHaveBeenCalledWith('history');
+    expect(q('my-changes')?.dataset['tab']).toBe('history');
+    expect(document.activeElement?.getAttribute('data-tab')).toBe('history');
+    expect(q('my-changes-incoming')).not.toBeNull();
+    expect(myChangesPath('history')).toBe('/my-changes?tab=history');
+    expect(myChangesPath('changes')).toBe('/my-changes');
+    expect(myChangesTabOf('?tab=history')).toBe('history');
+    expect(myChangesTabOf('')).toBe('changes');
+    window.history.replaceState(null, '', '/my-changes?tab=history');
+    const reopened = setup();
+    expect(reopened.q('my-changes')?.dataset['tab']).toBe('history');
+  });
+});
+
+describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
+  it('待拉取分主干与当前分支两组：主干写「合并：〈标题〉」并标合并人，没有英文前缀；分支版本标作者；点一行详情显示说明、人物与时间（AC#5）', async () => {
+    const { q, all, settle } = setup({
+      tab: 'history',
+      scene: { pullable: 3, pushable: 0 },
+      entries: [],
+      controller: controller => {
+        controller.mainHead = 'local-main';
+        controller.snapshot = {
+          head: 'main-head',
+          tasks: [{ id: 'task-1', head: 'remote-new' }],
+          members: [
+            { id: 'u2', email: 'merger@example.com' },
+            { id: 'u1', email: 'u1@example.com' }
+          ]
+        };
+        controller.versions.set('main-head..local-main', [
+          version('m2', 'merge', 'Merge 调整报价'),
+          version('m1', 'merge', 'Merge 新增分类')
+        ]);
+        controller.versions.set('remote-new..remote-head', [version('b1', 'normal', '另一台设备上的修改', 'u1')]);
+      }
+    });
+    await vi.waitFor(() => expect(all('my-changes-incoming-row')).toHaveLength(3));
+    await settle();
+    const rows = all('my-changes-incoming-row');
+    expect(rows.map(row => [row.dataset['group'], row.dataset['versionId']])).toEqual([
+      ['main', 'm2'],
+      ['main', 'm1'],
+      ['branch', 'b1']
+    ]);
+    expect(rows[0].textContent).toContain('合并：调整报价');
+    expect(rows[0].textContent).toContain('合并人：merger@example.com');
+    expect(rows[0].textContent).not.toContain('Merge');
+    expect(rows[2].textContent).toContain('作者：u1@example.com');
+    expect(q('my-changes-incoming-count')?.textContent).toBe('3');
+    expect(q('my-changes-incoming-checked-at')?.textContent).toMatch(/^上次检查：/);
+    rows[2].click();
+    const detail = q('my-changes-detail')!;
+    expect(detail.textContent).toContain('另一台设备上的修改');
+    expect(detail.textContent).toContain('作者');
+    expect(detail.textContent).toContain('u1@example.com');
+    expect(detail.querySelector('code')?.title).toBe('b1');
+  });
+
+  it('本分支与主干两组（ADMIN-US-258 AC#12）：只列此设备上已有的版本，行与历史页同一个写法；待拉取的行标明尚未拉取；展开后「在历史页查看」带版本标识打开历史页', async () => {
+    const { q, all, settle, navigate } = setup({
+      tab: 'history',
+      scene: { pullable: 3, pushable: 1 },
+      entries: [],
+      controller: controller => {
+        controller.mainHead = 'm1';
+        controller.task = {
+          context: { taskId: 'task-1' },
+          remoteHead: 'b2',
+          unpushed: 0,
+          saved: 1,
+          name: '调价',
+          nameSource: 'user',
+          registered: true
+        };
+        controller.snapshot = {
+          head: 'm3',
+          tasks: [{ id: 'task-1', head: 'b3' }],
+          members: [{ id: 'u2', email: 'merger@example.com' }]
+        };
+        controller.versions.set('m3..m1', [version('m3', 'merge', 'Merge 甲'), version('m2', 'merge', 'Merge 乙')]);
+        controller.versions.set('b3..b2', [version('b3', 'normal', '另一台设备上的版本')]);
+        controller.histories.set('shared', {
+          commits: [
+            { ...version('m3', 'merge', 'Merge 甲'), candidateId: 'k3' },
+            { ...version('m2', 'merge', 'Merge 乙'), candidateId: 'k2' },
+            { ...version('m1', 'merge', 'Merge 丙'), candidateId: 'k1' }
+          ],
+          hasEarlier: false
+        });
+        controller.histories.set('task:task-1', {
+          commits: [
+            version('b3', 'normal', '另一台设备上的版本'),
+            version('b2', 'normal', '第二版'),
+            version('b1', 'normal', '第一版')
+          ],
+          hasEarlier: false
+        });
+      }
+    });
+    await vi.waitFor(() => expect(all('my-changes-incoming-row')).toHaveLength(3));
+    await settle();
+    expect(all('my-changes-incoming-pending').map(node => node.textContent)).toEqual([
+      '尚未拉取',
+      '尚未拉取',
+      '尚未拉取'
+    ]);
+    const groups = all('my-changes-history-group');
+    expect(groups.map(group => group.dataset['group'])).toEqual(['branch', 'main']);
+    const ids = (group: HTMLElement) =>
+      [...group.querySelectorAll<HTMLElement>('[data-testid="history-row"]')].map(row => row.dataset['versionId']);
+    expect(ids(groups[0])).toEqual(['b2', 'b1']);
+    expect(ids(groups[1])).toEqual(['m1']);
+    expect(groups[0].querySelector('summary')?.textContent).toContain('作者：');
+    const main = groups[1].querySelector('summary')?.textContent ?? '';
+    expect(main).toContain('合并：丙');
+    expect(main).not.toContain('Merge');
+    // 页签只读：没有对比与恢复入口
+    expect(
+      q('my-changes-history')?.querySelector('[data-testid="history-select"], [data-testid="history-restore"]')
+    ).toBeNull();
+    const details = groups[1].querySelector('details')!;
+    details.open = true;
+    details.dispatchEvent(new window.Event('toggle') as unknown as Event);
+    await vi.waitFor(() => expect(all('my-changes-history-open').length).toBeGreaterThan(0));
+    all('my-changes-history-open')
+      .find(node => node.closest('[data-group="main"]'))!
+      .click();
+    expect(navigate).toHaveBeenLastCalledWith('/history?version=m1');
+  });
+
+  it('在「主干」位置只有待拉取与主干两组；分支仅在此设备时本分支一组写明推送后才有（ADMIN-US-258 AC#12）', async () => {
+    const trunk = setup({
+      tab: 'history',
+      scene: { pullable: 0 },
+      controller: controller => {
+        controller.task = {
+          context: { taskId: 'task-1' },
+          remoteHead: 'x',
+          unpushed: 0,
+          saved: 0,
+          nameSource: 'unnamed'
+        };
+      }
+    });
+    await trunk.settle();
+    expect(trunk.all('my-changes-history-group').map(group => group.dataset['group'])).toEqual(['main']);
+    trunk.dispose();
+    const local = setup({
+      tab: 'history',
+      scene: { pullable: 0 },
+      controller: controller => {
+        controller.task = {
+          context: { taskId: 'task-1' },
+          remoteHead: 'x',
+          unpushed: 0,
+          saved: 1,
+          name: '调价',
+          nameSource: 'user',
+          registered: false
+        };
+      }
+    });
+    await local.settle();
+    expect(local.q('my-changes-history-local')?.textContent).toBe('这条分支仅在此设备：推送后才有云端版本');
+  });
+
+  it('没有待拉取的版本：写「已是最新」与检查时间（AC#5）', async () => {
+    const { q, settle } = setup({ tab: 'history', scene: { pullable: 0 } });
+    await settle();
+    await vi.waitFor(() => expect(q('my-changes-up-to-date')?.textContent).toBe('已是最新'));
+  });
+
+  it('最近活动：只读列出内核记下的轮次，最新的在前；日期与时间、方向、数量与单位、分支与结果，失败写明原因（AC#7）', async () => {
+    const { all, activity, set, settle } = setup({ tab: 'history' });
+    activity.push(
+      {
+        at: Date.UTC(2026, 11, 2, 9, 5),
+        command: 'push',
+        kind: 'failure',
+        count: 3,
+        branch: '调整报价',
+        message: '推送没有完成：服务暂时不可用。修改仍保留在此设备，可以再推送一次'
+      },
+      {
+        at: Date.UTC(2026, 11, 2, 9, 0),
+        command: 'pull',
+        kind: 'success',
+        count: 2,
+        branch: '',
+        message: '已拉取 2 个主干版本'
+      },
+      { at: Date.UTC(2026, 11, 2, 8, 55), command: 'check', kind: 'success', count: 0, branch: '', message: '已是最新' }
+    );
+    set({ round: 3 });
+    await settle();
+    const rows = all('my-changes-activity-row');
+    expect(rows.map(row => [row.dataset['command'], row.dataset['kind']])).toEqual([
+      ['push', 'failure'],
+      ['pull', 'success'],
+      ['check', 'success']
+    ]);
+    expect(rows[0].textContent).toContain('推送');
+    expect(rows[0].textContent).toContain('3 条记录');
+    expect(rows[0].textContent).toContain('分支：调整报价');
+    expect(rows[0].textContent).toContain('失败');
+    expect(rows[0].textContent).toContain('服务暂时不可用');
+    expect(rows[1].textContent).toContain('2 个版本');
+    expect(rows[1].textContent).toContain('主干');
+    expect(rows[1].querySelector('time')?.dateTime).toBe(new Date(Date.UTC(2026, 11, 2, 9, 0)).toISOString());
+    expect(rows[2].textContent).toContain('检查更新');
+  });
+});
+
+describe('分批载入（AC#7）', () => {
+  it('同一实体 150 条修改：首批 100 行，继续载入后 150 行；组标题始终是 150', async () => {
+    const entries = Array.from({ length: 150 }, (_, index) =>
+      entry('Asset', `a${String(index).padStart(3, '0')}`, 'insert', { name: `资产 ${index}` }, null)
+    );
+    const { q, all, settle } = setup({ entries, scene: { pushable: 150 } });
+    await settle();
+    expect(all('my-changes-row')).toHaveLength(100);
+    expect(document.querySelector('[data-testid="my-changes-list"] [role="presentation"]')?.textContent).toBe(
+      '资产（150）'
+    );
+    const more = q('my-changes-load-more')!;
+    expect(more.dataset['list']).toBe('pending');
+    more.click();
+    await vi.waitFor(() => expect(all('my-changes-row')).toHaveLength(150));
+    expect(q('my-changes-load-more')).toBeNull();
+  });
+
+  it('待拉取 120 个：首批 100 行并写明另有 20 个更早的版本，继续载入往前读，之后 120 行', async () => {
+    const versions = Array.from({ length: 120 }, (_, index) => version(`m${index}`, 'merge', `Merge 标题 ${index}`));
+    const { q, all, controller, settle } = setup({
+      tab: 'history',
+      scene: { pullable: 120, pushable: 0 },
+      entries: [],
+      controller: fake => {
+        fake.mainHead = 'local-main';
+        fake.versions.set('main-head..local-main', versions);
+      }
+    });
+    await vi.waitFor(() => expect(all('my-changes-incoming-row')).toHaveLength(100));
+    await settle();
+    expect(q('my-changes-incoming')?.textContent).toContain('另有 20 个更早的版本');
+    const more = q('my-changes-load-more')!;
+    expect(more.dataset['list']).toBe('incoming');
+    more.click();
+    await vi.waitFor(() => expect(all('my-changes-incoming-row')).toHaveLength(120));
+    expect(controller.history.mock.lastCall?.[2]).toEqual({ before: 'm99', limit: 100 });
+    expect(q('my-changes-load-more')).toBeNull();
+  });
+});
+
+describe('离线（AC#6）', () => {
+  it('页头写明离线与上次检查时间；修改照常显示、放弃可用；历史页签是离线前读到的待拉取，不再发请求；页底按钮读出离线原因', async () => {
+    const { q, all, controller, set, settle } = setup({
+      scene: { pullable: 2 },
+      controller: fake => {
+        fake.mainHead = 'local-main';
+        fake.versions.set('main-head..local-main', [
+          version('m2', 'merge', 'Merge 二'),
+          version('m1', 'merge', 'Merge 一')
+        ]);
+      }
+    });
+    await settle();
+    await vi.waitFor(() => expect(controller.history).toHaveBeenCalled());
+    const requests = controller.history.mock.calls.length;
+    controller.online = false;
+    set({ online: false });
+    await settle();
+    expect(q('my-changes-offline')?.textContent).toBe('离线');
+    expect(q('my-changes-checked-at')).not.toBeNull();
+    all('my-changes-row')[1].click();
+    expect(q('my-changes-detail')?.textContent).toContain('购入价');
+    expect(q('my-changes-discard')).not.toBeNull();
+    const action = q('my-changes-action')!;
+    expect(action.getAttribute('aria-disabled')).toBe('true');
+    expect(document.getElementById(action.getAttribute('aria-describedby')!)?.textContent).toContain('当前离线');
+    all('my-changes-tab')[1].click();
+    await vi.waitFor(() => expect(all('my-changes-incoming-row')).toHaveLength(2));
+    expect(q('my-changes-incoming')?.textContent).toContain('当前离线：显示的是离线前检查到的结果');
+    expect(q('my-changes-load-more')).toBeNull();
+    expect(controller.history.mock.calls.length).toBe(requests);
+  });
+});
+
+describe('上次未完成上传的版本（AC#4）', () => {
+  it('只在存在时出现：列出说明、存成时间与所含记录数；这些记录仍在清单里；「重试」调用内核的重试', async () => {
+    const commit = {
+      commitId: 'v-unsent',
+      parentIds: ['remote-head'],
+      kind: 'normal',
+      message: '调整报价',
+      authorId: 'u1',
+      createdAt: new Date(Date.UTC(2026, 11, 2, 7, 30)),
+      units: [
+        { ...entry('Asset', 'a8', 'update', { name: '新名' }, { name: '旧名' }) },
+        { ...entry('Asset', 'a9', 'insert', { name: '新增的' }, null) }
+      ]
+    } as unknown as CommitExchangeRecord;
+    const { q, all, workbench, settle } = setup({
+      entries: [],
+      scene: { pushable: 2 },
+      controller: fake => {
+        fake.task = { ...fake.task!, unpushed: 1, saved: 0 };
+        vi.spyOn(fake.database.tree, 'exportCommits').mockResolvedValue({
+          headCommitId: 'v-unsent',
+          commits: [commit]
+        });
+      }
+    });
+    await settle();
+    const section = q('my-changes-unfinished')!;
+    expect(section.textContent).toContain('上次未完成上传的版本');
+    expect(section.textContent).toContain('调整报价');
+    expect(section.textContent).toContain('2 条记录');
+    expect(all('my-changes-row').map(row => row.dataset['recordId'])).toEqual(['a8', 'a9']);
+    // 工作树里没有修改：没有放弃入口，说明随上次存成的版本固定
+    expect(q('my-changes-discard')).toBeNull();
+    expect((q('my-changes-message') as HTMLTextAreaElement).readOnly).toBe(true);
+    q('my-changes-retry')!.click();
+    await vi.waitFor(() => expect(workbench.retryUpload).toHaveBeenCalledOnce());
+  });
+
+  it('没有这类版本时该区不出现', async () => {
+    const { q, settle } = setup();
+    await settle();
+    expect(q('my-changes-unfinished')).toBeNull();
+  });
+});
+
+describe('放弃修改（AC#8、AC#14、AC#15）', () => {
+  it('确认框写明将丢失几条记录的修改并逐条列出显示名，写明未完成上传的版本不受影响；在版本里也改过的写明仍计入待推送；取消零变化，确认才放弃（AC#8、AC#15）', async () => {
+    const commit = {
+      commitId: 'v-unsent',
+      parentIds: ['remote-head'],
+      kind: 'normal',
+      message: '上一版',
+      authorId: 'u1',
+      createdAt: new Date(Date.UTC(2026, 11, 2, 7, 30)),
+      units: [entry('Asset', 'a2', 'update', { purchasePrice: 1700 }, { purchasePrice: 1500 })]
+    } as unknown as CommitExchangeRecord;
+    const { q, all, controller, perform, settle } = setup({
+      controller: fake => {
+        fake.task = { ...fake.task!, unpushed: 1 };
+        vi.spyOn(fake.database.tree, 'exportCommits').mockResolvedValue({
+          headCommitId: 'v-unsent',
+          commits: [commit]
+        });
+      }
+    });
+    await settle();
+    q('my-changes-discard')!.click();
+    const dialog = document.querySelector<HTMLElement>('[data-testid="my-changes-discard-dialog"]')!;
+    expect(dialog.textContent).toContain('将丢失 3 条记录的修改');
+    const listed = [...dialog.querySelectorAll<HTMLElement>('[data-testid="my-changes-discard-row"]')];
+    expect(listed.map(item => item.dataset['recordId'])).toEqual(['a1', 'a2', 'c1']);
+    expect(listed[1].textContent).toContain('显示器 27 寸');
+    expect(listed[1].textContent).toContain('在上次未完成上传的版本里另有修改，放弃后仍计入待推送');
+    expect(listed[0].textContent).not.toContain('另有修改');
+    expect(dialog.textContent).toContain('上次未完成上传的版本不受影响');
+    expect(dialog.textContent).toContain('放弃后不能恢复');
+    dialog.querySelector<HTMLElement>('[data-testid="my-changes-discard-cancel"]')!.click();
+    expect(document.querySelector('[data-testid="my-changes-discard-dialog"]')).toBeNull();
+    expect(controller.discardDraft).not.toHaveBeenCalled();
+    expect(all('my-changes-row')).toHaveLength(3);
+    // 按钮在动作进行期间短暂不可用（`button()` 的写法）：等它恢复再点第二次
+    await vi.waitFor(() => expect((q('my-changes-discard') as HTMLButtonElement).disabled).toBe(false));
+    q('my-changes-discard')!.click();
+    document.querySelector<HTMLElement>('[data-testid="my-changes-discard-confirm"]')!.click();
+    await vi.waitFor(() => expect(controller.discardDraft).toHaveBeenCalledOnce());
+    expect(perform).toHaveBeenCalledOnce();
+  });
+
+  it('工作树只改了说明、名称在未完成上传的版本里：确认框照样写记录显示名，不写记录标识（AC#8、AC#15）', async () => {
+    const commit = {
+      commitId: 'v-unsent',
+      parentIds: ['remote-head'],
+      kind: 'normal',
+      message: '上一版',
+      authorId: 'u1',
+      createdAt: new Date(Date.UTC(2026, 11, 2, 7, 30)),
+      units: [entry('AssetCategory', 'n1', 'insert', { name: '记录甲改名', description: null }, null)]
+    } as unknown as CommitExchangeRecord;
+    const { q, settle } = setup({
+      entries: [entry('AssetCategory', 'n1', 'update', { description: '工作树里的说明' }, { description: null })],
+      controller: fake => {
+        fake.task = { ...fake.task!, unpushed: 1 };
+        vi.spyOn(fake.database.tree, 'exportCommits').mockResolvedValue({
+          headCommitId: 'v-unsent',
+          commits: [commit]
+        });
+      }
+    });
+    await settle();
+    q('my-changes-discard')!.click();
+    const dialog = document.querySelector<HTMLElement>('[data-testid="my-changes-discard-dialog"]')!;
+    const [row] = [...dialog.querySelectorAll<HTMLElement>('[data-testid="my-changes-discard-row"]')];
+    expect(row.textContent).toContain('记录甲改名');
+    expect(row.textContent).not.toContain('n1');
+    expect(row.textContent).toContain('在上次未完成上传的版本里另有修改，放弃后仍计入待推送');
+  });
+
+  it('有未保存的输入时点「放弃修改」：不弹确认框，交给控制器提示（AC#14）', async () => {
+    const { q, controller, settle } = setup();
+    await settle();
+    controller.ensureSaved.mockImplementation(() => {
+      throw new Error('先在编辑界面里保存或取消未保存的输入');
+    });
+    q('my-changes-discard')!.click();
+    expect(document.querySelector('[data-testid="my-changes-discard-dialog"]')).toBeNull();
+    expect(controller.failure).toHaveBeenCalledOnce();
+  });
+});
+
+describe('只读成员（AC#10）', () => {
+  it('从未有过编辑权、没有修改：空态写明只读成员不能修改数据，没有放弃；页底推送读出没有编辑权', async () => {
+    const { q, settle } = setup({
+      entries: [],
+      scene: { pushable: 0, canEdit: false, role: 'viewer', permissions: ['read'] }
+    });
+    await settle();
+    expect(q('my-changes-empty')?.textContent).toContain('你在工作台是只读成员，不能修改数据');
+    expect(q('my-changes-discard')).toBeNull();
+    const action = q('my-changes-action')!;
+    expect(action.getAttribute('aria-disabled')).toBe('true');
+    // 保留、可聚焦但不可用，读屏读出没有编辑权；入口带原因码（ADMIN-US-242 AC#1）
+    expect(action.dataset['disabledReason']).toBe('no-edit');
+    expect(action.getAttribute('aria-describedby')).toBe(q('my-changes-action-reason')?.id);
+    expect(q('my-changes-action-reason')?.dataset['code']).toBe('no-edit');
+    expect(q('my-changes-action-reason')?.textContent).toContain('没有编辑权');
+  });
+
+  it('有未推送修改时写明「未推送 n 项，只存在于此设备」；浏览器没有准许持久存储时紧接着写明可能被自动清理，获准或还没申请时不写（ADMIN-US-234 AC#3、AC#10）', async () => {
+    const { q, settle, set } = setup({ scene: { pushable: 3, persisted: false } });
+    await settle();
+    const note = q('unpushed-device-only')!;
+    expect(note.dataset['unpushed']).toBe('3');
+    const risk = q('storage-persistence')!;
+    expect(risk.dataset['persisted']).toBe('false');
+    expect(risk.textContent).toBe('浏览器可能在存储紧张或长期未使用时自动清理此设备的数据');
+    // 风险说明在那一句之后
+    expect(note.compareDocumentPosition(risk) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    set({ persisted: true });
+    await settle();
+    expect(q('unpushed-device-only')).not.toBeNull();
+    expect(q('storage-persistence')).toBeNull();
+    set({ persisted: null });
+    await settle();
+    expect(q('storage-persistence')).toBeNull();
+    set({ persisted: false, pushable: 0 });
+    await settle();
+    expect(q('unpushed-device-only')).toBeNull();
+    expect(q('storage-persistence')).toBeNull();
+  });
+
+  it('有修改长期未推送：常驻一条提醒，写明项数与停留天数，可导出；推送或放弃之后（内核不再给出）消失（ADMIN-US-234 AC#8）', async () => {
+    const { q, settle, set } = setup({ scene: { stale: { count: 3, days: 9, taskId: 'task-1' } } });
+    await settle();
+    const reminder = q('stale-reminder')!;
+    expect(reminder.textContent).toContain('有 3 项修改已在此设备上停留 9 天未推送');
+    expect(reminder.querySelector('[data-testid="unpushed-export"]')).not.toBeNull();
+    expect(reminder.querySelector('[data-testid="stale-reminder-later"]')).toBeNull();
+    set({ stale: null, pushable: 0 });
+    await settle();
+    expect(q('stale-reminder')).toBeNull();
+  });
+
+  it('降权之前保存的修改照常列出，写明恢复编辑权后可以推送，放弃可用', async () => {
+    const { q, all, settle } = setup({
+      scene: { pushable: 3, canEdit: false, role: 'viewer', permissions: ['read'] }
+    });
+    await settle();
+    expect(all('my-changes-row')).toHaveLength(3);
+    expect(q('my-changes-readonly')?.textContent).toContain('恢复编辑权后可以推送');
+    expect(q('my-changes-discard')).not.toBeNull();
+    expect(q('my-changes-action-reason')?.dataset['code']).toBe('no-edit');
+  });
+});
+
+describe('窄屏与跨标签页（AC#13、AC#16）', () => {
+  it('外壳判为移动端：先列表，点一行进入详情，详情上有返回列表，返回后焦点回到那一行（AC#16）', async () => {
+    const { q, all, settle, setCompact } = setup({ mobile: true });
+    await settle();
+    expect(q('my-changes-detail')).toBeNull();
+    all('my-changes-row')[1].click();
+    expect(q('my-changes-list')).toBeNull();
+    expect(q('my-changes-detail')?.textContent).toContain('购入价');
+    expect(document.activeElement).toBe(q('my-changes-back'));
+    q('my-changes-back')!.click();
+    expect(q('my-changes-detail')).toBeNull();
+    expect(document.activeElement?.getAttribute('data-record-id')).toBe('a2');
+    // 回到宽屏：左右两栏
+    setCompact(false);
+    expect(q('my-changes-list')).not.toBeNull();
+    expect(q('my-changes-detail')).not.toBeNull();
+    expect(q('my-changes-back')).toBeNull();
+  });
+
+  it('另一个标签页保存了 1 条：内核的 ↑N 变化时不刷新即重读清单，多出一行（AC#13）', async () => {
+    const { all, controller, set, settle } = setup();
+    await settle();
+    controller.database.branches
+      .get('main')!
+      .entries.push(entry('Asset', 'a4', 'insert', { name: '另一页存的' }, null));
+    set({ pushable: 4 });
+    await vi.waitFor(() => expect(all('my-changes-row')).toHaveLength(4));
+  });
+
+  it('卸载：清空容器，不再跟随内核', async () => {
+    const { host, listeners, dispose, settle } = setup();
+    await settle();
+    dispose();
+    expect(host.children).toHaveLength(0);
+    expect(listeners.size).toBe(0);
+  });
+});
+
+describe('需要处理的条目卡片与动作（ADMIN-US-232）', () => {
+  const action = (host: HTMLElement, id: string) =>
+    host.querySelector<HTMLButtonElement>(`[data-testid="attention-action"][data-action="${id}"]`)!;
+
+  it('分叉条目挂在需要处理区块里：写明原因、分支名与云端新版本的作者，两条出路；数量等于条目数（AC#1）', async () => {
+    const { q, all, settle } = setup({ scene: { attention: [divergedItem()], diverged: true } });
+    await settle();
+    expect(q('my-changes-attention-count')?.textContent).toBe('1');
+    const card = q('attention-item')!;
+    expect(card.dataset['kind']).toBe('diverged');
+    expect(card.dataset['branchId']).toBe('task-1');
+    expect(card.textContent).toContain('分支：调整报价');
+    expect(card.textContent).toContain('云端新版本：u2@example.com');
+    expect(all('attention-action').map(node => node.textContent)).toEqual(['另存为新分支', '放弃本机修改并跟上']);
+    expect(q('attention-details')).not.toBeNull();
+  });
+
+  it('另存为新分支：确认框写明会上传的修改项数与谁能看到，名称默认「原分支名（分叉）」；取消不执行，确认后交给内核并写出结果（AC#2）', async () => {
+    const { host, q, workbench, settle } = setup({
+      scene: { attention: [divergedItem()], diverged: true, pushable: 3 }
+    });
+    await settle();
+    action(host, 'fork').click();
+    const dialog = document.querySelector<HTMLElement>('[data-testid="attention-fork-dialog"]')!;
+    expect(dialog.textContent).toContain('将把这条分支上 3 项未推送的修改上传成一条新分支');
+    expect(dialog.textContent).toContain('工作台里有查看权的成员都能看到');
+    const name = dialog.querySelector<HTMLInputElement>('[data-testid="attention-fork-name"]')!;
+    expect(name.value).toBe('调整报价（分叉）');
+    dialog.querySelector<HTMLButtonElement>('[data-testid="attention-fork-cancel"]')!.click();
+    expect(workbench.attend).not.toHaveBeenCalled();
+    action(host, 'fork').click();
+    const again = document.querySelector<HTMLElement>('[data-testid="attention-fork-dialog"]')!;
+    again.querySelector<HTMLInputElement>('[data-testid="attention-fork-name"]')!.value = '保留本机';
+    again.querySelector<HTMLButtonElement>('[data-testid="attention-fork-confirm"]')!.click();
+    await vi.waitFor(() =>
+      expect(workbench.attend).toHaveBeenCalledWith(expect.objectContaining({ id: 'diverged:task-1' }), 'fork', {
+        name: '保留本机'
+      })
+    );
+    await vi.waitFor(() => expect(q('attention-result')?.textContent).toBe('已完成'));
+    expect(q('attention-result')?.getAttribute('role')).toBe('status');
+  });
+
+  it('放弃按钮等待修改清单就绪，确认框只展示读到的记录', async () => {
+    const reading = Promise.withResolvers<void>();
+    const { host, settle } = setup({
+      scene: { attention: [divergedItem()], diverged: true },
+      controller(controller) {
+        const tree = controller.database.tree;
+        const status = tree.status.bind(tree);
+        vi.spyOn(tree, 'status').mockImplementationOnce(async () => {
+          await reading.promise;
+          return status();
+        });
+      }
+    });
+    const current = () => action(host, 'discard-follow');
+    expect(current().getAttribute('aria-disabled')).toBe('true');
+    current().click();
+    expect(document.querySelector('[data-testid="attention-discard-dialog"]')).toBeNull();
+    reading.resolve();
+    await settle();
+    expect(current().getAttribute('aria-disabled')).toBeNull();
+    current().click();
+    expect(document.querySelectorAll('[data-testid="attention-discard-row"]')).toHaveLength(3);
+  });
+
+  it('放弃本机修改并跟上：确认框逐条列出将丢失的记录与字段的改前→改后，写明云端的版本保留；取消零变化（AC#3）', async () => {
+    const { host, workbench, settle } = setup({ scene: { attention: [divergedItem()], diverged: true } });
+    await settle();
+    action(host, 'discard-follow').click();
+    const dialog = document.querySelector<HTMLElement>('[data-testid="attention-discard-dialog"]')!;
+    expect(dialog.textContent).toContain('云端这条分支上的版本保留');
+    const rows = [...dialog.querySelectorAll<HTMLElement>('[data-testid="attention-discard-row"]')];
+    expect(rows).toHaveLength(3);
+    expect(dialog.textContent).toContain('将丢失 3 条记录的修改');
+    // 字段的改前→改后：与详情区同一张表（字段、改前、改后）
+    const updated = rows.find(row => row.dataset['recordId'] === 'a2')!;
+    expect(
+      [...updated.querySelectorAll('tr')].map(row => [...row.children].map(cell => cell.textContent))
+    ).toContainEqual(['名称', '显示器', '显示器 27 寸']);
+    dialog.querySelector<HTMLButtonElement>('[data-testid="attention-discard-cancel"]')!.click();
+    expect(workbench.attend).not.toHaveBeenCalled();
+    action(host, 'discard-follow').click();
+    document.querySelector<HTMLButtonElement>('[data-testid="attention-discard-confirm"]')!.click();
+    await vi.waitFor(() =>
+      expect(workbench.attend).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'diverged:task-1' }),
+        'discard-follow',
+        {}
+      )
+    );
+  });
+
+  it('有未保存的输入时两个出路都被拦下、不弹确认框，焦点回到表单（AC#11）', async () => {
+    const { host, controller, settle } = setup({ scene: { attention: [divergedItem()], diverged: true } });
+    await settle();
+    controller.ensureSaved.mockImplementation(() => {
+      throw new Error('unsaved');
+    });
+    action(host, 'fork').click();
+    action(host, 'discard-follow').click();
+    await vi.waitFor(() => expect(controller.failure).toHaveBeenCalledTimes(2));
+    expect(document.querySelector('[data-testid="attention-fork-dialog"]')).toBeNull();
+    expect(document.querySelector('[data-testid="attention-discard-dialog"]')).toBeNull();
+  });
+
+  it('同一条分支有结果不确定的请求时两个出路停用并读出原因；不在这条分支上时写明先切过去（AC#2）', async () => {
+    const pending = uncertainOf('fork', 'task-1');
+    const { host, settle, set } = setup({ scene: { attention: [divergedItem(), pending.item], diverged: true } });
+    await settle();
+    expect(action(host, 'fork').getAttribute('aria-disabled')).toBe('true');
+    expect(host.textContent).toContain('这条分支上一次发往云端的操作还没收到结果：先确认结果或重试那一条');
+    set({ attention: [divergedItem({ branchId: 'task-2', branchName: '另一条' })] });
+    expect(action(host, 'fork').getAttribute('aria-disabled')).toBe('true');
+    expect(action(host, 'fork').title).toBe('先在分支菜单里切到分支「另一条」，再在这里处理');
+  });
+
+  it('已被接替的分支（ADMIN-US-256 AC#4）：两条出路是搬到更新后的分支与另存；都要在这条分支上做，同分支有结果不确定的请求时停用；有未保存的输入时拦下；搬过去直接交给内核（有冲突时由内核开冲突处理）', async () => {
+    const succeeded = divergedItem({
+      id: 'succeeded:task-1',
+      kind: 'succeeded',
+      reason: '这条分支已在另一台设备更新，此设备还有 {v0} 项未推送的修改：可以搬到更新后的分支，或另存为新分支',
+      values: { v0: 2 },
+      remote: undefined,
+      actions: [attentionActions['move-successor'], attentionActions.fork],
+      details: [{ label: '更新后的分支', value: 's1' }],
+      blocks: false
+    });
+    const { host, all, controller, workbench, settle, set } = setup({ scene: { attention: [succeeded] } });
+    await settle();
+    expect(all('attention-action').map(node => node.dataset['action'])).toEqual(['move-successor', 'fork']);
+    expect(action(host, 'move-successor').textContent).toContain('把修改搬到更新后的分支');
+    action(host, 'move-successor').click();
+    await vi.waitFor(() => expect(workbench.attend).toHaveBeenCalledWith(succeeded, 'move-successor', {}));
+    expect(document.querySelector('[data-testid="attention-discard-dialog"]')).toBeNull();
+    set({ attention: [{ ...succeeded, branchId: 'task-2', branchName: '另一条' }] });
+    expect(action(host, 'move-successor').getAttribute('aria-disabled')).toBe('true');
+    expect(action(host, 'move-successor').title).toBe('先在分支菜单里切到分支「另一条」，再在这里处理');
+    set({ attention: [succeeded, uncertainOf('upload', 'task-1').item] });
+    expect(action(host, 'move-successor').getAttribute('aria-disabled')).toBe('true');
+    expect(action(host, 'move-successor').title).toBe(
+      '这条分支上一次发往云端的操作还没收到结果：先确认结果或重试那一条'
+    );
+    set({ attention: [succeeded] });
+    workbench.attend.mockClear();
+    controller.ensureSaved.mockImplementation(() => {
+      throw new Error('unsaved');
+    });
+    action(host, 'move-successor').click();
+    await vi.waitFor(() => expect(controller.failure).toHaveBeenCalled());
+    expect(workbench.attend).not.toHaveBeenCalled();
+  });
+
+  it('已合并分支上搬不动的修改（ADMIN-US-256 AC#7）：逐项选择后搬到新分支排在导出与放弃之前；不必先切到这条分支；有未保存的输入时拦下；点了直接交给内核（有冲突时由内核开冲突处理），不弹放弃的确认框；离线时停用并读出原因', async () => {
+    const blocked = divergedItem({
+      id: 'merged:task-2',
+      kind: 'merged',
+      subkind: 'blocked',
+      branchId: 'task-2',
+      branchName: '另一条',
+      reason:
+        '这条分支已合并，修改与主干新版本不一致，没有搬：{v0}。可以逐项选择后搬到新分支；或先导出清单，回到主干后重新录入需要保留的修改，再放弃这些修改',
+      values: { v0: '「办公」的「说明」与本机主干不一致' },
+      remote: undefined,
+      actions: [attentionActions['move-resolve'], attentionActions.export, attentionActions.discard],
+      details: [{ label: '变更请求', value: 'pr-1' }],
+      blocks: false,
+      relatesTo: 'pr-1'
+    });
+    const { host, all, controller, workbench, settle, set } = setup({ scene: { attention: [blocked] } });
+    await settle();
+    expect(all('attention-action').map(node => node.dataset['action'])).toEqual(['move-resolve', 'export', 'discard']);
+    expect(action(host, 'move-resolve').textContent).toContain('逐项选择后搬到新分支');
+    // 当前分支是 task-1：这条已合并的分支不是当前分支也可以做
+    expect(action(host, 'move-resolve').getAttribute('aria-disabled')).not.toBe('true');
+    action(host, 'move-resolve').click();
+    await vi.waitFor(() => expect(workbench.attend).toHaveBeenCalledWith(blocked, 'move-resolve', {}));
+    expect(document.querySelector('[data-testid="attention-discard-dialog"]')).toBeNull();
+    workbench.attend.mockClear();
+    controller.ensureSaved.mockImplementation(() => {
+      throw new Error('unsaved');
+    });
+    action(host, 'move-resolve').click();
+    await vi.waitFor(() => expect(controller.failure).toHaveBeenCalled());
+    expect(workbench.attend).not.toHaveBeenCalled();
+    controller.ensureSaved.mockReset();
+    set({ attention: [blocked], online: false });
+    expect(action(host, 'move-resolve').getAttribute('aria-disabled')).toBe('true');
+    expect(action(host, 'move-resolve').title).toBe('当前离线。联网后可用；离线时不会发出请求');
+    action(host, 'move-resolve').click();
+    expect(workbench.attend).not.toHaveBeenCalled();
+  });
+
+  it('离线时条目与计数照常，需要联网的动作保留、可聚焦并读出离线原因，点击不执行（AC#7）', async () => {
+    const upload = uncertainOf('upload', 'task-1');
+    const { host, q, workbench, settle } = setup({
+      scene: { attention: [divergedItem(), upload.item], diverged: true, online: false, pendingRequest: true }
+    });
+    await settle();
+    expect(q('my-changes-attention-count')?.textContent).toBe('2');
+    for (const id of ['fork', 'discard-follow', 'confirm', 'retry']) {
+      const node = action(host, id);
+      expect(node.getAttribute('aria-disabled'), id).toBe('true');
+      expect(node.title, id).toBe('当前离线。联网后可用；离线时不会发出请求');
+      node.click();
+    }
+    expect(workbench.attend).not.toHaveBeenCalled();
+  });
+
+  it('确认结果、重试与放弃直接交给内核；推送超过期限后的重新发送不再确认（送出的是同一个版本）（AC#5、AC#12、AC#13）', async () => {
+    const upload = uncertainOf('upload', 'task-1', true);
+    const fresh = uncertainOf('upload', 'task-1');
+    const { host, workbench, controller, settle, set } = setup({ scene: { attention: [fresh.item] } });
+    controller.requests = [upload.request];
+    await settle();
+    action(host, 'confirm').click();
+    await vi.waitFor(() => expect(workbench.attend).toHaveBeenCalledWith(fresh.item, 'confirm', {}));
+    action(host, 'retry').click();
+    await vi.waitFor(() => expect(workbench.attend).toHaveBeenCalledWith(fresh.item, 'retry', {}));
+    set({ attention: [upload.item] });
+    action(host, 'resend').click();
+    await vi.waitFor(() => expect(workbench.attend).toHaveBeenCalledWith(upload.item, 'resend', {}));
+    expect(document.querySelector('[data-testid="attention-resend-dialog"]')).toBeNull();
+    action(host, 'abandon').click();
+    await vi.waitFor(() => expect(workbench.attend).toHaveBeenCalledWith(upload.item, 'abandon', {}));
+  });
+
+  it('不带版本的请求重新发送先确认：写明可能重复发表，给出查看该讨论的入口；取消零变化，确认后才发出（AC#13）', async () => {
+    const comment = uncertainOf('thread', null, true);
+    const { host, workbench, controller, navigate, settle } = setup({ scene: { attention: [comment.item] } });
+    controller.requests = [comment.request];
+    await settle();
+    action(host, 'resend').click();
+    const dialog = document.querySelector<HTMLElement>('[data-testid="attention-resend-dialog"]')!;
+    expect(dialog.textContent).toContain('重新发送可能让它重复生效（例如重复发表同一条评论）');
+    dialog.querySelector<HTMLButtonElement>('[data-testid="attention-resend-cancel"]')!.click();
+    expect(workbench.attend).not.toHaveBeenCalled();
+    action(host, 'resend').click();
+    document.querySelector<HTMLButtonElement>('[data-testid="attention-resend-view"]')!.click();
+    expect(navigate).toHaveBeenCalledWith('/changes/pr-1');
+    action(host, 'resend').click();
+    document.querySelector<HTMLButtonElement>('[data-testid="attention-resend-confirm"]')!.click();
+    await vi.waitFor(() => expect(workbench.attend).toHaveBeenCalledWith(comment.item, 'resend', {}));
+  });
+});
+
+describe('本机副本需要修复的条目（ADMIN-US-236）', () => {
+  const action = (host: HTMLElement, id: string) =>
+    host.querySelector<HTMLButtonElement>(`[data-testid="attention-action"][data-action="${id}"]`)!;
+  const dialogOf = () => document.querySelector<HTMLElement>('[data-testid="attention-move-mirror-dialog"]');
+  const mirrorItem = localCopyItem({ subkind: 'mirror', cause: 'mirror-write', at: 1, count: 2 });
+  const reloadItem = localCopyItem({
+    subkind: 'reload',
+    cause: 'precondition_mismatch',
+    at: 2,
+    unpushed: 3,
+    branches: ['调整报价'],
+    current: null,
+    branchId: null,
+    commitId: null
+  });
+
+  it('「搬到新分支」先开确认框：写明搬几条、新分支名是「找回」加日期时间、搬完回到原来的位置；返回不执行；确认后带着确认框里的名称交给内核并写出结果', async () => {
+    const { host, q, workbench, settle } = setup({ scene: { attention: [mirrorItem] } });
+    await settle();
+    const card = q('attention-item')!;
+    expect(card.dataset['kind']).toBe('local-copy');
+    expect(card.dataset['subkind']).toBe('mirror');
+    expect(card.textContent).toContain('有 2 条修改存到了不该存的位置，修改没有丢');
+    action(host, 'move-mirror').click();
+    const dialog = dialogOf()!;
+    const name = dialog.querySelector('[data-testid="mirror-move-confirm"] [data-user-content]')!.textContent!;
+    expect(name).toMatch(/^找回 \S/);
+    expect(dialog.querySelector('[data-testid="mirror-move-confirm"]')?.textContent).toBe(
+      `把这 2 条修改搬到新分支「${name}」？搬完回到原来的位置；全程在此设备上完成，不需要联网`
+    );
+    expect(dialog.querySelector('[data-testid="mirror-move-unsaved"]')).toBeNull();
+    dialog.querySelector<HTMLButtonElement>('[data-testid="mirror-move-cancel"]')!.click();
+    await vi.waitFor(() => expect(dialogOf()).toBeNull());
+    expect(workbench.attend).not.toHaveBeenCalled();
+    action(host, 'move-mirror').click();
+    const again = dialogOf()!;
+    const shown = again.querySelector('[data-testid="mirror-move-confirm"] [data-user-content]')!.textContent;
+    again.querySelector<HTMLButtonElement>('[data-testid="mirror-move-accept"]')!.click();
+    await vi.waitFor(() => expect(workbench.attend).toHaveBeenCalledWith(mirrorItem, 'move-mirror', { name: shown }));
+    await vi.waitFor(() => expect(q('attention-result')?.textContent).toBe('已完成'));
+    expect(dialogOf()).toBeNull();
+  });
+
+  it('有未保存的输入时「搬到新分支」被拦下、不开确认框，交给控制器提示', async () => {
+    const { host, controller, workbench, settle } = setup({ scene: { attention: [mirrorItem] } });
+    await settle();
+    controller.ensureSaved.mockImplementation(() => {
+      throw new Error('unsaved');
+    });
+    action(host, 'move-mirror').click();
+    await vi.waitFor(() => expect(controller.failure).toHaveBeenCalledOnce());
+    expect(dialogOf()).toBeNull();
+    expect(workbench.attend).not.toHaveBeenCalled();
+  });
+
+  it('动作的停用原因读内核给的：搬到新分支没有编辑权时停用并读出原因，重新载入写明尚未提供，点了都不执行；离线时内核的原因仍先读出、不写联网后可用，内核放行时重新载入写离线，搬到新分支不需要联网', async () => {
+    const { host, workbench, settle, set } = setup({ scene: { attention: [mirrorItem, reloadItem] } });
+    workbench.localCopyBlocked.mockImplementation((_item, id) =>
+      id === 'move-mirror' ?
+        '没有编辑权，修改放不回分支：重新载入本机副本时可以先导出再放弃'
+      : '重新载入本机副本尚未提供'
+    );
+    set({});
+    await settle();
+    expect(workbench.localCopyBlocked).toHaveBeenCalledWith(mirrorItem, 'move-mirror');
+    expect(action(host, 'move-mirror').getAttribute('aria-disabled')).toBe('true');
+    expect(action(host, 'move-mirror').title).toBe('没有编辑权，修改放不回分支：重新载入本机副本时可以先导出再放弃');
+    expect(action(host, 'reload').getAttribute('aria-disabled')).toBe('true');
+    expect(action(host, 'reload').title).toBe('重新载入本机副本尚未提供');
+    action(host, 'move-mirror').click();
+    action(host, 'reload').click();
+    expect(dialogOf()).toBeNull();
+    expect(workbench.attend).not.toHaveBeenCalled();
+    // 离线：内核的原因联网之后照旧成立，仍先读出它，不写「联网后可用」
+    set({ online: false });
+    expect(action(host, 'reload').title).toBe('重新载入本机副本尚未提供');
+    expect(action(host, 'reload').title).not.toContain('联网后可用');
+    // 内核放行时（重修复交付之后）需要联网的重新载入离线写离线；搬到新分支不需要联网
+    workbench.localCopyBlocked.mockReturnValue(null);
+    set({ online: false });
+    expect(action(host, 'reload').title).toBe('当前离线。联网后可用；离线时不会发出请求');
+    expect(action(host, 'move-mirror').getAttribute('aria-disabled')).toBeNull();
+  });
+});
+
+describe('退出确认里「先去推送」落在本页（ADMIN-US-234 AC#1）', () => {
+  const key = 'admin-collaboration-goto-push:u1';
+
+  it('已在工作台里时，页面挂载就切到记下的那条分支，读一次即清；已在那条分支上时不切', () => {
+    window.sessionStorage.setItem(key, 'task-2');
+    const first = setup();
+    expect(first.controller.openTask).toHaveBeenCalledExactlyOnceWith('task-2');
+    expect(window.sessionStorage.getItem(key)).toBeNull();
+    first.dispose();
+    window.sessionStorage.setItem(key, 'task-1');
+    const second = setup();
+    expect(second.controller.openTask).not.toHaveBeenCalled();
+    expect(window.sessionStorage.getItem(key)).toBeNull();
+  });
+
+  it('工作台还在首次载入时不取，留给内核进入工作台之后读', () => {
+    window.sessionStorage.setItem(key, 'task-2');
+    const { controller } = setup({
+      controller: loading => {
+        loading.spaceLoading = true;
+      }
+    });
+    expect(controller.openTask).not.toHaveBeenCalled();
+    expect(window.sessionStorage.getItem(key)).toBe('task-2');
+  });
+
+  it('没有记下分支时什么都不做', () => {
+    const { controller } = setup();
+    expect(controller.openTask).not.toHaveBeenCalled();
+  });
+});

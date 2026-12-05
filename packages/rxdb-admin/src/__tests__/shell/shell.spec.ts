@@ -153,6 +153,16 @@ describe('createAdminShell', () => {
       expect(shell.tabs.value.tabs[0].title).toBe('Search');
       expect(shell.menu.value).toHaveLength(1);
     });
+
+    it('命令面板开着时 setMenu：页面组跟着新菜单更新（菜单晚于面板打开才到，或换了语言）', () => {
+      const { shell } = create({ menu: [] });
+      shell.palette.open();
+      expect(shell.palette.value.groups.map(group => group.id)).not.toContain('menu');
+      shell.setMenu([{ id: 'search', label: '搜索', route: '/search' }]);
+      expect(shell.palette.value.groups[0]?.entries.map(entry => entry.item.label)).toEqual(['搜索']);
+      shell.setMenu([{ id: 'search', label: 'Search', route: '/search' }]);
+      expect(shell.palette.value.groups[0]?.entries.map(entry => entry.item.label)).toEqual(['Search']);
+    });
   });
 
   describe('快捷键', () => {
@@ -440,6 +450,17 @@ describe('createAdminShell', () => {
       const { shell } = create();
       shell.ui.toggleMaximize();
       expect(shell.layout.value.showHeader).toBe(false);
+    });
+
+    it('状态栏随应用是否提供内容显示，不受最大化与页脚影响', () => {
+      const { shell } = create({ defaults: { footer: { enable: true } } });
+      expect(shell.layout.value.showStatusBar).toBe(false);
+      shell.ui.setHasStatusBar(true);
+      expect(shell.layout.value.showStatusBar).toBe(true);
+      shell.ui.toggleMaximize();
+      expect(shell.layout.value).toMatchObject({ showFooter: false, showStatusBar: true });
+      shell.ui.setHasStatusBar(false);
+      expect(shell.layout.value.showStatusBar).toBe(false);
     });
 
     it('面包屑可带首页项', () => {

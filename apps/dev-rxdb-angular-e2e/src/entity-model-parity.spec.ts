@@ -199,7 +199,7 @@ async function readFilterRaw(page: Page): Promise<ParityFilterRaw> {
     .toLowerCase() as ParityFilterRaw['combinator'];
   const rules = await group.locator('.rxdb-query-rule').evaluateAll(ruleEls =>
     ruleEls.map(rule => {
-      const buttons = rule.querySelectorAll('button[popovertarget]');
+      const buttons = rule.querySelectorAll('button[data-rxdb-query-picker]');
       const field = (buttons[0]?.textContent ?? '').trim();
       const operator = (buttons[1]?.textContent ?? '').trim();
       const valueInput = rule.querySelector('input[placeholder="输入值"]');
@@ -274,10 +274,10 @@ test.describe('Entity Model Cross-Framework Parity', () => {
     await page.getByRole('button', { name: /^筛选/ }).click();
     await page.getByRole('button', { name: '添加第一个条件' }).click();
     const rule = page.locator('.rxdb-query-rule').first();
-    await rule.locator('button[popovertarget]').first().click();
-    await page.locator('[role="treeitem"][id$="-item-title"]').click();
-    await rule.locator('button[popovertarget]').nth(1).click();
-    await page.locator('[role="option"][id$="-opt-contains"]').click();
+    await rule.locator('button[data-rxdb-query-picker]').first().click();
+    await page.locator('[role="treeitem"][data-rxdb-field="title"]').click();
+    await rule.locator('button[data-rxdb-query-picker]').nth(1).click();
+    await page.locator('[role="option"][data-rxdb-option="contains"]').click();
     await rule.locator('input[placeholder="输入值"]').fill(FILTER_VALUE);
     const filter = await readFilterRaw(page);
 

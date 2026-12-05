@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "implicitDependencies": ["rxdb-admin-template-react"],
+  "name": "rxdb-admin-template-react-e2e",
+  "projectType": "application",
+  "sourceRoot": "rxdb-admin-template/apps/react-e2e/src",
+  "tags": ["product:admin-template", "scope:admin-template", "type:e2e"],
+  "targets": {
+    "e2e": {
+      "dependsOn": ["rxdb-admin-template-react:build"]
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "rxdb-admin-template/apps/react-e2e",
+        "command": "eslint . --max-warnings=0"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "dependsOn": [],
+      "inputs": ["{projectRoot}/auth/**/*"],
+      "options": {
+        "cwd": "rxdb-admin-template/apps/react-e2e",
+        "command": "node --test auth/e2e-auth-server.spec.mjs"
+      }
+    }
+  }
+}

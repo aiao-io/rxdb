@@ -1,0 +1,498 @@
+/**
+ * 工作台目录（ADMIN-US-237，D-25 改写）：工作台路由清单、旧地址的重定向、页签清理与本机数据子树。
+ *
+ * @remarks
+ * 一个部署一个工作台（契约 C12「一个工作台」）：工作台占用站点根下的业务路由，工作台标识不进地址。三端的路由表与侧栏都从
+ * {@link spaceRoutes} 生成，清单一次登记信息架构里的全部段，页面与侧栏入口随各自的故事交付（`page`）。旧地址 `/s`、
+ * `/s/:空间/<段>` 与 `/collaboration` 重定向到工作台的同名页面（{@link legacyWorkbenchPath}）。分支不进地址（C08）：恢复的是
+ * 工作台库里当前激活的分支。本机数据（未同步）在 `/local/…` 子树（{@link localDataPath}），本机工作台库下线时连同子树删去。
+ * 服务端的工作区维度保留：工作台仍是「团队标识 × 应用标识」一行，{@link SpaceKey} 是它的稳定键；工作区标识的编码只为旧地址与
+ * 存储键保留。
+ */
+
+import {
+  spaceFeatureState,
+  spaceGate,
+  type SpaceAccessDeclarations,
+  type SpaceFeatureKey,
+  type SpaceGate,
+  type SpaceGateAccess,
+  type SpaceGrants
+} from '../space-features.js';
+
+/** 一个工作区（工作台）的稳定键。 */
+export interface SpaceKey {
+  readonly teamId: string;
+  readonly appId: string;
+}
+
+/** 空间标识里两项之间的分隔符。 */
+const separator = '~';
+/** 原样保留的字符；其余（含 `_` 与分隔符）写成 `_` 加 4 位十六进制的 UTF-16 码元。全是 URI 非保留字符，路由器解码前后不变。 */
+const plain = /[^A-Za-z0-9.-]/g;
+// 每一步要么吃一个纯字符、要么吃一个 `_xxxx` 转义；`_` 不在纯字符集里，两支首字符不相交，
+// 没有两种切分方式，回溯是线性的（纯字符写成 `+` 再与外层量词叠加会被 CodeQL 判为多项式正则）。
+const escapedPart = /^(?:[A-Za-z0-9.-]|_[0-9a-f]{4})+$/;
+
+const escapePart = (value: string) =>
+  value.replace(plain, char => `_${char.charCodeAt(0).toString(16).padStart(4, '0')}`);
+const unescapePart = (value: string) =>
+  value.replace(/_([0-9a-f]{4})/g, (_, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)));
+
+/**
+ * 编码成地址里的一个路径段：`团队标识~应用标识`。UUID 与常见的应用标识原样可读；其他字符转义成只含 URI 非保留字符的写法，
+ * 所以三端路由器交回的参数（解码过与否）都一样。
+ *
+ * @param space - 空间
+ * @returns 路径段
+ */
+export function encodeSpaceId(space: SpaceKey): string {
+  return `${escapePart(space.teamId)}${separator}${escapePart(space.appId)}`;
+}
+
+/**
+ * 解析地址里的空间标识。
+ *
+ * @param segment - 路径段（路由参数）
+ * @returns 空间；形状不对时为 null（守卫按「无权访问或空间不存在」处理）
+ */
+export function decodeSpaceId(segment: string): SpaceKey | null {
+  const parts = segment.split(separator);
+  if (parts.length !== 2 || parts.some(part => !escapedPart.test(part))) return null;
+  const [teamId, appId] = parts.map(unescapePart);
+  return { teamId, appId };
+}
+
+/** 工作台路由清单里一段对应的协作分区；`page` 是登记进工作台的自定义页面（ADMIN-US-242 AC#6）。 */
+export type SpaceSection =
+  | 'page'
+  | 'entities'
+  | 'my-changes'
+  | 'changes'
+  | 'branches'
+  | 'history'
+  | 'audit'
+  | 'notifications'
+  | 'members'
+  | 'invite'
+  | 'invitations'
+  | 'protection';
+
+/** 侧栏里的分组（改动清单「信息架构」）：顶层（我的修改）、协作、设置。 */
+export type SpaceMenuGroup = 'top' | 'collaboration' | 'settings';
+
+/** 侧栏分组的标题（中文原文，经词条表翻译）；顶层的项不进分组。 */
+export const spaceMenuGroupLabels: Readonly<Record<Exclude<SpaceMenuGroup, 'top'>, string>> = Object.freeze({
+  collaboration: '协作',
+  settings: '设置'
+});
+
+/** 工作台路由清单的一项。 */
+export interface SpaceRoute {
+  /** 地址段（相对站点根，不带前导斜杠）；带参数的段写成 `changes/:id` */
+  readonly path: string;
+  /** 挂载的分区 */
+  readonly section: SpaceSection;
+  /** 侧栏菜单项；带参数的段没有菜单项 */
+  readonly menu: {
+    readonly key: string;
+    readonly label: string;
+    readonly icon: string;
+    readonly group: SpaceMenuGroup;
+  } | null;
+  /**
+   * 功能权限表里的功能键（ADMIN-US-242）：侧栏按它过滤、路由的门按它设门。「设置」组四页各对应一行（都要 manage），其余是浏览
+   */
+  readonly feature: SpaceFeatureKey;
+  /**
+   * 页面已交付：三端路由表与侧栏只收录已交付的段。未交付的段登记在清单里（改动清单「信息架构」），页面随各自的故事交付，
+   * 打开它的地址时回到工作台的第一个页面。
+   */
+  readonly page: boolean;
+}
+
+/** 工作台路由清单，按侧栏顺序；`/` 不是清单里的段（ADMIN-US-247 交付前落到第一个实体页）。 */
+export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
+  // 实体页（ADMIN-US-238）：菜单项由应用按工作台库里的实体生成（侧栏的「数据」组），这里不带菜单项
+  { path: 'entities', section: 'entities', menu: null, feature: 'browse', page: true },
+  { path: 'entities/:namespace/:name', section: 'entities', menu: null, feature: 'browse', page: true },
+  {
+    path: 'my-changes',
+    section: 'my-changes',
+    menu: { key: 'space-my-changes', label: '我的修改', icon: 'file-diff', group: 'top' },
+    feature: 'browse',
+    // ADMIN-US-231：页面已交付
+    page: true
+  },
+  {
+    path: 'changes',
+    section: 'changes',
+    menu: { key: 'space-changes', label: '变更请求', icon: 'git-pull-request', group: 'collaboration' },
+    feature: 'browse-changes',
+    page: true
+  },
+  { path: 'changes/:id', section: 'changes', menu: null, feature: 'browse-changes', page: true },
+  {
+    path: 'branches',
+    section: 'branches',
+    menu: { key: 'space-branches', label: '分支', icon: 'git-branch', group: 'collaboration' },
+    feature: 'browse',
+    page: false
+  },
+  {
+    path: 'history',
+    section: 'history',
+    // 历史页只剩版本历史（ADMIN-US-258）；审计是单独一页（ADMIN-US-259）
+    menu: { key: 'space-history', label: '历史', icon: 'history', group: 'collaboration' },
+    feature: 'browse',
+    page: true
+  },
+  {
+    path: 'audit',
+    section: 'audit',
+    menu: { key: 'space-audit', label: '审计', icon: 'scroll-text', group: 'collaboration' },
+    feature: 'browse',
+    // ADMIN-US-259：页面已交付
+    page: true
+  },
+  {
+    path: 'notifications',
+    section: 'notifications',
+    menu: { key: 'space-notifications', label: '通知', icon: 'bell', group: 'collaboration' },
+    feature: 'browse',
+    page: true
+  },
+  {
+    path: 'members',
+    section: 'members',
+    menu: { key: 'space-members', label: '成员与权限', icon: 'users', group: 'settings' },
+    feature: 'members',
+    page: true
+  },
+  {
+    path: 'invite',
+    section: 'invite',
+    menu: { key: 'space-invite', label: '邀请成员', icon: 'user-plus', group: 'settings' },
+    feature: 'invite',
+    page: true
+  },
+  {
+    path: 'invitations',
+    section: 'invitations',
+    menu: { key: 'space-invitations', label: '邀请记录', icon: 'mail', group: 'settings' },
+    feature: 'invitations',
+    page: true
+  },
+  {
+    path: 'protection',
+    section: 'protection',
+    menu: { key: 'space-protection', label: '主干保护', icon: 'shield', group: 'settings' },
+    feature: 'protection',
+    page: true
+  }
+] satisfies SpaceRoute[]);
+
+/** 已交付页面的段（三端路由表与侧栏的来源）。 */
+export const deliveredSpaceRoutes: readonly SpaceRoute[] = Object.freeze(spaceRoutes.filter(route => route.page));
+
+/**
+ * 工作台里某一段的地址。
+ *
+ * @param path - 段（不带前导斜杠）；缺省为第一段
+ * @returns 站内地址，如 `/changes`
+ */
+export function workbenchPath(path: string = spaceRoutes[0].path): string {
+  return `/${path}`;
+}
+
+/** 本机数据（未同步）子树的前缀。 */
+export const localDataRoot = '/local';
+
+/**
+ * 本机数据子树里的地址（ADMIN-US-237 步骤二）。
+ *
+ * @param path - 子树里的段（不带前导斜杠）；缺省为开始页
+ * @returns 站内地址，如 `/local/entities`
+ */
+export function localDataPath(path = ''): string {
+  return path ? `${localDataRoot}/${path}` : localDataRoot;
+}
+
+/**
+ * 地址是否在本机数据子树里。
+ *
+ * @param pathname - 站内地址（不带查询与片段）
+ * @returns 是 `/local` 或 `/local/…`
+ */
+export function isLocalDataPath(pathname: string): boolean {
+  return pathname === localDataRoot || pathname.startsWith(`${localDataRoot}/`);
+}
+
+/**
+ * 进入这个地址时外壳是否替页面把本机数据的库连上（用于准备离线外壳，ADMIN-US-237 AC#10）。
+ *
+ * @remarks
+ * 本机数据子树里的页面几乎都要库，由外壳在进入时统一连上；本机数据首页与备份页除外——它们提供「从备份恢复」，
+ * 恢复只支持还没连接的空库（`BackupController.restore()` 看到已连接就拒绝），外壳抢先连上会让每次恢复都被拒。
+ * 这两页自己在恢复完成后连库，进入别的页面时外壳再连。
+ *
+ * @param pathname - 站内地址（不带查询与片段）
+ * @returns 在本机数据子树里，且不是首页与备份页
+ */
+export function opensLocalLibraryOnEntry(pathname: string): boolean {
+  if (!isLocalDataPath(pathname)) return false;
+  // 末尾的斜杠不改变页面：不用正则去除，免得长串斜杠触发回溯（js/polynomial-redos）
+  let end = pathname.length;
+  while (end > 0 && pathname[end - 1] === '/') end -= 1;
+  const path = pathname.slice(0, end);
+  return path !== localDataRoot && path !== `${localDataRoot}/backup`;
+}
+
+/** 清单里各段的第一级（含未交付的段）。 */
+const workbenchSegments = new Set(spaceRoutes.map(route => route.path.split('/')[0]));
+
+/**
+ * 地址是否属于工作台：站点根，或第一级是清单里的段（含未交付的段）。本机数据、登录页与旧地址不属于工作台。
+ *
+ * @param pathname - 站内地址（不带查询与片段）
+ * @returns 是否工作台地址
+ */
+export function isWorkbenchPath(pathname: string): boolean {
+  if (pathname === '/' || pathname === '') return true;
+  return workbenchSegments.has(pathname.replace(/^\/+/, '').split('/')[0]);
+}
+
+/**
+ * 段的形状对得上清单里的哪一项（带参数的段按形状匹配）。
+ *
+ * @param path - 相对站点根的段
+ * @returns 清单项；对不上时为 undefined
+ */
+function routeOf(path: string): SpaceRoute | undefined {
+  const parts = path.split('/');
+  return spaceRoutes.find(route => {
+    const pattern = route.path.split('/');
+    return (
+      pattern.length === parts.length && pattern.every((part, index) => part.startsWith(':') || part === parts[index])
+    );
+  });
+}
+
+/**
+ * 旧地址的去向（ADMIN-US-237 AC#6）：`/collaboration`、`/s` 与 `/s/:空间` 到站点根，`/s/:空间/<段>` 到工作台的同名段
+ * （空间标识不再解析）。调用方保留查询参数与邀请片段。
+ *
+ * @param pathname - 站内地址（不带查询与片段）
+ * @returns 新地址；不是旧地址时为 null
+ */
+export function legacyWorkbenchPath(pathname: string): string | null {
+  if (pathname === '/collaboration' || pathname === '/collaboration/') return '/';
+  if (pathname !== '/s' && !pathname.startsWith('/s/')) return null;
+  // 去掉 `/s` 与空间标识两段，剩下的就是工作台里的段
+  const rest = pathname.split('/').filter(Boolean).slice(2).join('/');
+  return rest ? `/${rest}` : '/';
+}
+
+/** 地址解析出的协作位置：分区与 `changes/:id` 里的变更请求。 */
+export interface SpaceRouteLocation {
+  readonly section: SpaceSection;
+  readonly changeId: string | null;
+}
+
+/**
+ * 三端共用的地址解析：工作台里的段不在清单里、或页面尚未交付时给出改去的地址（第一段），三端路由按它替换当前地址。
+ * 登记进工作台的自定义页面（ADMIN-US-242 AC#6）占站点根下的 `/<段名>`，位置是 `page`。
+ *
+ * @param pathname - 站内地址（工作台地址；站点根按第一段）
+ * @param pages - 登记进工作台的自定义页面（三端的 `app/space-pages.ts`）
+ * @returns 位置，以及要替换成的地址（不需要时为 null）
+ */
+export function spaceRouteOf(
+  pathname: string,
+  pages: readonly WorkbenchPageEntry[] = []
+): { location: SpaceRouteLocation; redirect: string | null } {
+  const path = pathname.split('/').filter(Boolean).join('/');
+  const first: SpaceRouteLocation = { section: spaceRoutes[0].section, changeId: null };
+  if (!path) return { location: first, redirect: null };
+  if (pageOf(path, pages)) return { location: { section: 'page', changeId: null }, redirect: null };
+  const route = routeOf(path);
+  if (!route?.page) return { location: first, redirect: workbenchPath() };
+  const id = path.split('/')[1];
+  const changeId = route.section === 'changes' ? (id ?? null) : null;
+  return { location: { section: route.section, changeId }, redirect: null };
+}
+
+/** 外壳页签栏里关页签要用到的部分（平台 `TabsStore`）。 */
+export interface SpaceTabs {
+  readonly value: {
+    readonly tabs: readonly { readonly key: string; readonly url: string; readonly pinned: boolean }[];
+  };
+  close(key: string): unknown;
+  togglePin(key: string): void;
+}
+
+/**
+ * 关掉页签栏里全部工作台地址（站点根、清单里的段与旧地址）的页签，本机数据的页签不动（ADMIN-US-237 AC#9）：页签栏按设备共用，
+ * 工作台地址里有变更请求标识与记录筛选，退出账号或换成另一个账号时不能留给下一个人。固定的页签先取消固定再关。
+ *
+ * @param tabs - 外壳的页签栏
+ */
+export function closeSpaceTabs(tabs: SpaceTabs): void {
+  const workbench = (url: string) => {
+    const pathname = new URL(url, 'https://tabs.invalid').pathname;
+    return isWorkbenchPath(pathname) || legacyWorkbenchPath(pathname) !== null;
+  };
+  for (const tab of tabs.value.tabs.filter(item => workbench(item.url))) {
+    if (tab.pinned) tabs.togglePin(tab.key);
+    tabs.close(tab.key);
+  }
+}
+
+/**
+ * 两个工作区键是否相同。
+ *
+ * @param a - 工作区
+ * @param b - 工作区
+ * @returns 团队与应用都相同
+ */
+export function sameSpace(a: SpaceKey, b: SpaceKey): boolean {
+  return a.teamId === b.teamId && a.appId === b.appId;
+}
+
+/**
+ * 部署里唯一的工作区（C12「一个工作台」）：账号可见的工作区里取一个。部署里固定一个工作区，可见的只有它；读到多个时
+ * （部署配置错误）按团队标识与应用标识的顺序取第一个，结果稳定。
+ *
+ * @param workspaces - 账号可见的工作区
+ * @returns 工作台；一个都没有时为 null（不是成员）
+ */
+export function pickWorkbench<T extends SpaceKey>(workspaces: readonly T[]): T | null {
+  const sorted = [...workspaces].sort((a, b) => a.teamId.localeCompare(b.teamId) || a.appId.localeCompare(b.appId));
+  return sorted[0] ?? null;
+}
+
+/**
+ * 登记进工作台的自定义页面（ADMIN-US-242 AC#6）的描述：站点根下的段名与侧栏菜单项。三端应用把要在工作台里出现的自定义页面写在
+ * `app/space-pages.ts`（不依赖路由表与框架组件，页面以懒加载函数给出），路由、侧栏、门与启动期校验都从它取；没有登记的自定义页面在
+ * 本机工作台库下线之前只在本机数据子树（`/local/…`）里出现。
+ */
+export interface WorkbenchPageEntry {
+  /** 地址段：站点根下的 `/<段名>`，不能与路由清单里的段重名 */
+  readonly segment: string;
+  /** 侧栏菜单项：标识（也是所需权限声明的键）、显示名（中文原文，经应用的词条表翻译）与所在分组 */
+  readonly menu: { readonly key: string; readonly label: string; readonly group: Exclude<SpaceMenuGroup, 'top'> };
+}
+
+/** 工作台侧栏「数据」组里实体菜单项标识的前缀（ADMIN-US-238）：其后是 `<命名空间>/<实体名>`，即所需权限声明的键。 */
+export const spaceEntityMenuPrefix = 'space-entity:';
+
+/** 菜单树的结构部分：三端的 `MenuNode` 都满足它。 */
+export interface SpaceMenuNode<T> {
+  readonly id: string;
+  readonly children?: readonly T[];
+}
+
+/** 菜单项对应的声明键：实体菜单项去掉前缀，其余（登记进工作台的自定义页面）就是菜单标识。 */
+const declarationKey = (id: string): string =>
+  id.startsWith(spaceEntityMenuPrefix) ? id.slice(spaceEntityMenuPrefix.length) : id;
+
+/**
+ * 工作台侧栏里的一项该不该出现（ADMIN-US-242）：路由清单里的项按它的功能键查功能权限表，判为可用才出现（「设置」组四项都要 manage；
+ * 浏览类的项授权未知时照常出现）；实体菜单与登记进工作台的自定义页面另按所需权限的声明判定（AC#6），与路由的门同一个函数。
+ *
+ * @param id - 菜单项标识
+ * @param grants - 授权状态与权限集合
+ * @param declarations - 所需权限的声明
+ * @returns 是否出现
+ */
+export function spaceMenuVisible(id: string, grants: SpaceGrants, declarations: SpaceAccessDeclarations): boolean {
+  const route = spaceRoutes.find(item => item.menu?.key === id);
+  if (route && spaceFeatureState(route.feature, grants).state !== 'available') return false;
+  const declared = Object.hasOwn(declarations, declarationKey(id)) ? declarations[declarationKey(id)] : undefined;
+  if (!declared) return true;
+  return spaceGate(
+    { feature: 'browse', notice: false, declared: declared.requires },
+    { ...grants, role: null, ready: true }
+  ).open;
+}
+
+/**
+ * 三端在把工作台菜单交给外壳之前调用的同一个过滤函数（ADMIN-US-242）：去掉判为不出现的项，空分组一并去掉——没有 manage 的成员
+ * 「设置」组整组不出现。命令面板的菜单来源读的就是交给外壳的这份菜单，过滤后自动一致；平台 `MenuNode` 不加字段。
+ *
+ * @param menu - 菜单树（各端的 `MenuNode`，图标类型不同）
+ * @param grants - 授权状态与权限集合
+ * @param declarations - 所需权限的声明
+ * @returns 过滤后的菜单树
+ */
+export function filterSpaceMenu<T extends SpaceMenuNode<T>>(
+  menu: readonly T[],
+  grants: SpaceGrants,
+  declarations: SpaceAccessDeclarations
+): T[] {
+  return menu.flatMap(node => {
+    if (!node.children) return spaceMenuVisible(node.id, grants, declarations) ? [node] : [];
+    const children = filterSpaceMenu(node.children, grants, declarations);
+    return children.length ? [{ ...node, children }] : [];
+  });
+}
+
+/**
+ * 工作台地址要过的门（ADMIN-US-242，三端的门组件与协作界面共用）：按路由清单里该项的功能键与地址的所需权限声明，经功能权限表判定。
+ * 不满足时门在内容区显示无权访问页，地址不变；直达、刷新、从页签进入与角色中途变化走同一段代码。门只决定呈现，不拦读取。
+ *
+ * @param pathname - 站内地址（工作台地址；站点根按第一段）
+ * @param access - 授权状态、权限集合与我当前的角色（`useSpaceAccess()`），以及工作台本机库是否已打开
+ * @param declarations - 所需权限的声明
+ * @param pages - 登记进工作台的自定义页面
+ * @returns 门
+ */
+export function spaceRouteGate(
+  pathname: string,
+  access: SpaceGateAccess,
+  declarations: SpaceAccessDeclarations,
+  pages: readonly WorkbenchPageEntry[] = []
+): SpaceGate {
+  const path = pathname.split('/').filter(Boolean).join('/');
+  const page = pageOf(path, pages);
+  // 登记进工作台的自定义页面：浏览类的页面，按它的菜单标识找所需权限的声明
+  if (page) {
+    const declared = Object.hasOwn(declarations, page.menu.key) ? declarations[page.menu.key].requires : null;
+    return spaceGate({ feature: 'browse', notice: true, declared }, access);
+  }
+  const route = (path && routeOf(path)) || spaceRoutes[0];
+  const entity =
+    route.section === 'entities' && path.split('/').length === 3 ? path.split('/').slice(1).join('/') : null;
+  const declared = entity && Object.hasOwn(declarations, entity) ? declarations[entity].requires : null;
+  // 实体页的「还没取到授权」由三端 EntityList 的提示条负责（`deriveWriteBlockedReason()`），门不重复
+  return spaceGate({ feature: route.feature, notice: route.section !== 'entities', declared }, access);
+}
+
+/** 地址落在哪个登记进工作台的自定义页面上（第一段是它的段名）。 */
+function pageOf(path: string, pages: readonly WorkbenchPageEntry[]): WorkbenchPageEntry | undefined {
+  const segment = path.split('/')[0];
+  return pages.find(page => page.segment === segment);
+}
+
+/** 工作台之外已被占用的第一段：本机数据子树、登录页、旧地址与过渡重定向。 */
+const reservedSegments = ['local', 'login', 's', 'collaboration', 'dashboard', 'search', 'backup'];
+
+/**
+ * 启动期校验登记进工作台的自定义页面（ADMIN-US-242 AC#6）：段名是一个路径段、不与工作台路由清单和站点里已占用的段重名，菜单标识
+ * 不与路由清单和别的页面重复。三端在派生工作台实体清单处（任何库建库之前）调用，违反时应用启动即报错并指出是哪一项。
+ *
+ * @param pages - 登记进工作台的自定义页面
+ * @throws Error 有误，消息以 `workbench page "<段名>"` 开头
+ */
+export function validateWorkbenchPages(pages: readonly WorkbenchPageEntry[]): void {
+  const keys = new Set(spaceRoutes.flatMap(route => (route.menu ? [route.menu.key] : [])));
+  for (const page of pages) {
+    const where = `workbench page ${JSON.stringify(page.segment)}`;
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(page.segment))
+      throw new Error(`${where}: segment must be a single path segment`);
+    if (workbenchSegments.has(page.segment) || reservedSegments.includes(page.segment))
+      throw new Error(`${where}: segment is already used by the workbench`);
+    if (keys.has(page.menu.key)) throw new Error(`${where}: menu key ${JSON.stringify(page.menu.key)} is already used`);
+    keys.add(page.menu.key);
+  }
+}

@@ -1,0 +1,1552 @@
+import { createClient } from '@supabase/supabase-js';
+import { describe, expect, it, vi } from 'vitest';
+import { readPageSize, supabaseReadSource, type Filter, type ReadSource, type RowQuery } from './read-source.js';
+import { CollaborationReader } from './reader.js';
+
+type Row = Record<string, unknown>;
+const matches = (row: Row, where: Readonly<Record<string, Filter>>) =>
+  Object.entries(where).every(([column, filter]) =>
+    'eq' in filter ? row[column] === filter.eq
+    : 'in' in filter ? filter.in.includes(String(row[column]))
+    : Number(row[column]) < filter.lt
+  );
+/**
+ * 内存里的只读投影：按与 PostgREST 相同的语义执行筛选、排序、偏移与条数上限（上限取 {@link readPageSize}），
+ * 并记下每次查询，用来断言读取的顺序、范围与分页。读取函数按名字给出固定结果。
+ */
+function memorySource(tables: Record<string, Row[]>, functions: Record<string, (args: Row) => unknown> = {}) {
+  const queries: { view: string; query: RowQuery | { count: Readonly<Record<string, Filter>> } }[] = [];
+  const source: ReadSource = {
+    async rows<T extends object>(view: string, query: RowQuery) {
+      queries.push({ view, query });
+      let rows = (tables[view] ?? []).filter(row => matches(row, query.where));
+      for (const [column, direction] of [...(query.order ?? [])].reverse())
+        rows = [...rows].sort((a, b) => {
+          const order = String(a[column]).localeCompare(String(b[column]), 'en', { numeric: true });
+          return direction === 'asc' ? order : -order;
+        });
+      const offset = query.offset ?? 0;
+      const limit = Math.min(query.limit ?? readPageSize, readPageSize);
+      return rows
+        .slice(offset, offset + limit)
+        .map(row => Object.fromEntries(query.columns.map(c => [c, row[c]]))) as T[];
+    },
+    async count(view, where) {
+      queries.push({ view, query: { count: where } });
+      return (tables[view] ?? []).filter(row => matches(row, where)).length;
+    },
+    async call<T>(fn: string, args: Readonly<Record<string, unknown>>) {
+      queries.push({ view: fn, query: { columns: [], where: {} } });
+      return (functions[fn]?.({ ...args }) ?? null) as T | null;
+    }
+  };
+  return { source, queries };
+}
+const scope = { team_id: 'team', app_id: 'assets' };
+const workspace = { teamId: 'team', appId: 'assets', name: 'Team' };
+const workspaceRow = {
+  ...scope,
+  name: 'Team',
+  schema_version: 1,
+  policy_version: 2,
+  policy_stages: [{ id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] }],
+  head: 'merge-1',
+  revision: '12',
+  audit_count: '40'
+};
+const member = (user: string, seq: number, permissions = ['read', 'review']) => ({
+  ...scope,
+  user_id: user,
+  email: `${user}@example.test`,
+  permissions,
+  generation: 1,
+  seq
+});
+const pr = (id: string, seq: number, task: string) => ({
+  ...scope,
+  id,
+  task_id: task,
+  author_id: 'alice',
+  title: id,
+  description: '',
+  target: 'shared',
+  status: 'review',
+  revision: 1,
+  candidate_id: null,
+  subscribers: ['alice'],
+  seq
+});
+const task = (id: string, seq: number, owner = 'alice') => ({
+  ...scope,
+  id,
+  name: id,
+  owner_id: owner,
+  base: null,
+  origin_task_id: null,
+  head: `${id}-head`,
+  seq,
+  succeeded_from: null,
+  origin_base: null,
+  succeeded_by: null,
+  archived_at: null,
+  deleted_at: null,
+  state_revision: 0,
+  state_changed_at: null,
+  state_changed_by: null
+});
+
+describe('团队页只读取团队页需要的元数据，窗口外的不读', () => {
+  it('先读工作区行，再并行读成员、邀请、最近的 PR、本人最近的任务与通知，最后按标识补读 PR 的来源任务', async () => {
+    const { source, queries } = memorySource({
+      admin_workspaces: [workspaceRow],
+      admin_members: [member('bob', 2), member('alice', 1, ['read', 'manage'])],
+      admin_invitations: [],
+      admin_prs: [pr('pr-1', 1, 'task-b'), pr('pr-2', 2, 'task-a'), pr('pr-3', 3, 'task-c')],
+      admin_tasks: [task('task-a', 1), task('task-b', 2, 'bob'), task('task-c', 3, 'carol'), task('task-d', 4)],
+      admin_notifications: [
+        {
+          ...scope,
+          id: 'n1',
+          user_id: 'alice',
+          pr_id: 'pr-1',
+          thread_id: null,
+          candidate_id: null,
+          read: true,
+          at: 1,
+          seq: 1
+        },
+        {
+          ...scope,
+          id: 'n2',
+          user_id: 'alice',
+          pr_id: 'pr-1',
+          thread_id: null,
+          candidate_id: null,
+          read: false,
+          at: 2,
+          seq: 2
+        },
+        {
+          ...scope,
+          id: 'n3',
+          user_id: 'alice',
+          pr_id: 'pr-2',
+          thread_id: null,
+          candidate_id: null,
+          read: false,
+          at: 3,
+          seq: 3
+        }
+      ]
+    });
+    const reader = new CollaborationReader(() => source);
+    const team = await reader.team(workspace, 'alice', {
+      prs: 2,
+      tasks: 1,
+      notices: 2,
+      taskIds: ['task-a'],
+      prIds: []
+    });
+    expect(queries[0]).toMatchObject({ view: 'admin_workspaces', query: { where: { team_id: { eq: 'team' } } } });
+    expect(team).toMatchObject({
+      revision: 12,
+      head: 'merge-1',
+      schemaVersion: 1,
+      auditCount: 40,
+      policy: { version: 2, stages: [{ id: 'review' }] },
+      earlier: { prs: true, tasks: true }
+    });
+    expect(team.members.map(m => m.id)).toEqual(['alice', 'bob']);
+    expect(team.members.every(m => m.active)).toBe(true);
+    expect(team.prs.map(p => p.id)).toEqual(['pr-2', 'pr-3']);
+    // 本人最近一个任务 task-d，加上窗口里 PR 的来源任务与必须带上的 task-a；更早的本人任务与无关的任务不读
+    expect(team.tasks.map(t => t.id)).toEqual(['task-a', 'task-c', 'task-d']);
+    expect(team.notices).toEqual({
+      notices: [expect.objectContaining({ id: 'n2' }), expect.objectContaining({ id: 'n3' })],
+      earlier: true,
+      unread: 2
+    });
+    const tasks = queries.filter(entry => entry.view === 'admin_tasks').map(entry => entry.query as RowQuery);
+    expect(tasks[0].where).toMatchObject({ owner_id: { eq: 'alice' } });
+    expect(tasks[1].where).toMatchObject({ id: { in: ['task-a', 'task-c'] } });
+  });
+  it('工作区行读不到（不是成员、被撤权或工作区不存在）即按无权访问处理', async () => {
+    const reader = new CollaborationReader(() => memorySource({ admin_workspaces: [] }).source);
+    await expect(
+      reader.team(workspace, 'alice', { prs: 50, tasks: 50, notices: 50, taskIds: [], prIds: [] })
+    ).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(reader.version(workspace)).rejects.toMatchObject({ code: 'forbidden' });
+  });
+  it('全量读取按写入顺序的游标一页页接着读，直到不足一页，结果按写入顺序', async () => {
+    const members = Array.from({ length: readPageSize + 3 }, (_, index) => member(`user-${index}`, index));
+    const { source, queries } = memorySource({ admin_workspaces: [workspaceRow], admin_members: members });
+    const reader = new CollaborationReader(() => source);
+    const team = await reader.team(workspace, 'alice', { prs: 1, tasks: 1, notices: 1, taskIds: [], prIds: [] });
+    expect(team.members.map(item => item.id)).toEqual(members.map(item => item.user_id));
+    const pages = queries.filter(entry => entry.view === 'admin_members').map(entry => entry.query as RowQuery);
+    expect(pages.map(query => [query.where['seq'], query.offset, query.limit])).toEqual([
+      [undefined, undefined, readPageSize],
+      [{ lt: 3 }, undefined, readPageSize]
+    ]);
+  });
+  it('翻页期间有已读到的成员被移除（从成员投影里消失）时，其余成员一个不缺、一个不重', async () => {
+    const members = Array.from({ length: readPageSize + 3 }, (_, index) => member(`user-${index}`, index));
+    const tables = { admin_workspaces: [workspaceRow], admin_members: [...members] };
+    const { source } = memorySource(tables);
+    const rows = source.rows.bind(source);
+    let removed: string | undefined;
+    source.rows = async <T extends object>(view: string, query: RowQuery) => {
+      const page = await rows<T>(view, query);
+      if (view === 'admin_members' && removed === undefined)
+        removed = String(tables.admin_members.splice(10, 1)[0].user_id);
+      return page;
+    };
+    const team = await new CollaborationReader(() => source).team(workspace, 'alice', {
+      prs: 1,
+      tasks: 1,
+      notices: 1,
+      taskIds: [],
+      prIds: []
+    });
+    const ids = team.members.map(item => item.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.filter(id => id !== removed)).toEqual(members.map(item => item.user_id).filter(id => id !== removed));
+  });
+  it('窗口超过一页时按写入顺序的游标往前接着读，窗口外还有更早的行才标记 earlier', async () => {
+    const prs = Array.from({ length: readPageSize + 5 }, (_, index) => pr(`pr-${index}`, index, 'task-a'));
+    for (const [window, earlier] of [
+      [readPageSize + 2, true],
+      [readPageSize + 5, false],
+      [readPageSize + 50, false]
+    ] as const) {
+      const { source, queries } = memorySource({
+        admin_workspaces: [workspaceRow],
+        admin_members: [],
+        admin_invitations: [],
+        admin_prs: prs,
+        admin_tasks: [task('task-a', 1)],
+        admin_notifications: []
+      });
+      const team = await new CollaborationReader(() => source).team(workspace, 'alice', {
+        prs: window,
+        tasks: 1,
+        notices: 1,
+        taskIds: [],
+        prIds: []
+      });
+      const expected = prs.slice(-Math.min(window, prs.length)).map(item => item.id);
+      expect(
+        team.prs.map(item => item.id),
+        String(window)
+      ).toEqual(expected);
+      expect(team.earlier.prs, String(window)).toBe(earlier);
+      const pages = queries.filter(entry => entry.view === 'admin_prs').map(entry => entry.query as RowQuery);
+      expect(
+        pages.map(query => [query.where['seq'], query.limit]),
+        String(window)
+      ).toEqual([
+        [undefined, readPageSize],
+        [{ lt: 5 }, Math.min(readPageSize, window + 1 - readPageSize)]
+      ]);
+    }
+  });
+  it('窗口之外也要带上的 PR 按标识补读、按写入顺序并入，来源任务一并补读；已在窗口里的与重复的标识不再读，读不到的标识不报错', async () => {
+    const { source, queries } = memorySource({
+      admin_workspaces: [workspaceRow],
+      admin_members: [member('alice', 1)],
+      admin_invitations: [],
+      admin_prs: [pr('pr-1', 1, 'task-a'), pr('pr-2', 2, 'task-b'), pr('pr-3', 3, 'task-c'), pr('pr-4', 4, 'task-c')],
+      admin_tasks: [task('task-a', 1, 'bob'), task('task-b', 2, 'bob'), task('task-c', 3, 'bob')],
+      admin_notifications: []
+    });
+    const reader = new CollaborationReader(() => source);
+    const byId = () =>
+      queries
+        .filter(entry => entry.view === 'admin_prs')
+        .map(entry => (entry.query as RowQuery).where['id'])
+        .filter(filter => filter !== undefined);
+    // 「gone」已删除或无权访问：只读投影里读不到，结果里没有它
+    const team = await reader.team(workspace, 'alice', {
+      prs: 2,
+      tasks: 1,
+      notices: 1,
+      taskIds: [],
+      prIds: ['pr-1', 'pr-4', 'gone', 'pr-1']
+    });
+    expect(team.prs.map(item => item.id)).toEqual(['pr-1', 'pr-3', 'pr-4']);
+    expect(team.earlier.prs).toBe(true);
+    expect(team.tasks.map(item => item.id)).toEqual(['task-a', 'task-c']);
+    expect(byId()).toEqual([{ in: ['pr-1', 'gone'] }]);
+    queries.length = 0;
+    const inWindow = await reader.team(workspace, 'alice', {
+      prs: 2,
+      tasks: 1,
+      notices: 1,
+      taskIds: [],
+      prIds: ['pr-3']
+    });
+    expect(inWindow.prs.map(item => item.id)).toEqual(['pr-3', 'pr-4']);
+    expect(byId()).toEqual([]);
+  });
+});
+
+describe('列表上的「预览待刷新」（ADMIN-US-262 步骤三）', () => {
+  it('团队页在同一窗里按标识补读审核中变更请求当前预览的五列摘要（标识、分支版本、主干版本、策略修订、数据模式版本），不读变更内容；没有预览的与不在审核中的不读', async () => {
+    const candidate = (id: string, prId: string) => ({
+      ...scope,
+      id,
+      pr_id: prId,
+      base: 'base',
+      source: `${prId}-source`,
+      target: 'merge-1',
+      schema_version: 1,
+      policy_version: 2,
+      resolutions: [],
+      conflicts: [],
+      checks: [],
+      actor_id: 'alice',
+      at: 1,
+      changes: [{ huge: true }]
+    });
+    const { source, queries } = memorySource({
+      admin_workspaces: [workspaceRow],
+      admin_members: [member('alice', 1)],
+      admin_invitations: [],
+      admin_prs: [
+        { ...pr('reviewing', 1, 'task-a'), candidate_id: 'cand-1' },
+        { ...pr('draft', 2, 'task-a'), status: 'draft', candidate_id: 'cand-2' },
+        { ...pr('no-preview', 3, 'task-a') }
+      ],
+      admin_tasks: [task('task-a', 1)],
+      admin_notifications: [],
+      admin_candidates: [candidate('cand-1', 'reviewing'), candidate('cand-2', 'draft')]
+    });
+    const team = await new CollaborationReader(() => source).team(workspace, 'alice', {
+      prs: 10,
+      tasks: 10,
+      notices: 10,
+      taskIds: [],
+      prIds: []
+    });
+    expect(team.previews).toEqual({
+      'cand-1': { id: 'cand-1', source: 'reviewing-source', target: 'merge-1', policyVersion: 2, schemaVersion: 1 }
+    });
+    const reads = queries.filter(entry => entry.view === 'admin_candidates').map(entry => entry.query as RowQuery);
+    expect(reads).toEqual([
+      expect.objectContaining({
+        columns: ['id', 'source', 'target', 'policy_version', 'schema_version'],
+        where: { ...{ team_id: { eq: 'team' }, app_id: { eq: 'assets' } }, id: { in: ['cand-1'] } }
+      })
+    ]);
+  });
+});
+
+describe('PR 详情与内容推导', () => {
+  it('读取一个 PR 的候选、审核与讨论，按审批规则推导阻塞意见与阶段进度', async () => {
+    const candidate = {
+      ...scope,
+      id: 'cand',
+      pr_id: 'pr',
+      base: null,
+      source: 's',
+      target: 'merge-1',
+      schema_version: 1,
+      policy_version: 2,
+      resolutions: [],
+      conflicts: [],
+      checks: [],
+      actor_id: 'alice',
+      at: 5,
+      seq: 1
+    };
+    const review = (id: string, reviewer: string, decision: string, seq: number) => ({
+      ...scope,
+      id,
+      pr_id: 'pr',
+      reviewer_id: reviewer,
+      source: 's',
+      candidate_id: 'cand',
+      stage_id: 'review',
+      decision,
+      generation: 1,
+      revision: seq,
+      reason: '',
+      at: seq,
+      dismissed_reviewer_id: null,
+      seq
+    });
+    const { source } = memorySource({
+      admin_tasks: [task('task', 1)],
+      admin_candidates: [candidate],
+      admin_reviews: [
+        review('r1', 'bob', 'approve', 1),
+        review('r2', 'carol', 'request_changes', 2),
+        // 已被移除的成员（不在团队页的成员里）的要求修改不再阻塞
+        review('r3', 'dave', 'request_changes', 3)
+      ],
+      admin_threads: [
+        {
+          ...scope,
+          id: 't',
+          pr_id: 'pr',
+          candidate_id: 'cand',
+          record_id: null,
+          field: null,
+          required: true,
+          resolved: false,
+          resolved_candidate_id: null,
+          revision: 1,
+          seq: 1
+        }
+      ],
+      admin_comments: [
+        {
+          ...scope,
+          id: 'c2',
+          thread_id: 't',
+          pr_id: 'pr',
+          author_id: 'bob',
+          body: 'Second',
+          deleted: false,
+          revision: 0,
+          at: 2,
+          seq: 2
+        },
+        {
+          ...scope,
+          id: 'c1',
+          thread_id: 't',
+          pr_id: 'pr',
+          author_id: 'alice',
+          body: 'First',
+          deleted: false,
+          revision: 0,
+          at: 1,
+          seq: 1
+        }
+      ]
+    });
+    const reader = new CollaborationReader(() => source);
+    const members = [
+      { id: 'alice', email: 'a', permissions: ['read', 'edit'] as const, generation: 1, active: true },
+      { id: 'bob', email: 'b', permissions: ['read', 'review'] as const, generation: 1, active: true },
+      { id: 'carol', email: 'c', permissions: ['read', 'review'] as const, generation: 1, active: true }
+    ].map(item => ({ ...item, permissions: [...item.permissions] }));
+    const detail = await reader.prDetail(
+      workspace,
+      {
+        ...{ id: 'pr', taskId: 'task', authorId: 'alice', title: 'PR', description: '', target: 'shared' as const },
+        status: 'review',
+        revision: 2,
+        candidateId: 'cand',
+        subscribers: []
+      },
+      {
+        members,
+        policy: { version: 2, stages: [{ id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] }] }
+      }
+    );
+    expect(Object.keys(detail.candidates)).toEqual(['cand']);
+    expect(detail.candidates['cand']).not.toHaveProperty('changes');
+    expect(detail.threads[0].comments.map(c => c.body)).toEqual(['First', 'Second']);
+    expect(detail.governance).toEqual({
+      prId: 'pr',
+      blockers: [expect.objectContaining({ id: 'r2', reviewerId: 'carol' })],
+      // 未解决的必须处理讨论按分支列出（ADMIN-US-262 AC#13）；都在这一条上，没有别的变更请求要写明
+      threads: [{ id: 't', prId: 'pr' }],
+      requests: [],
+      // 计入各阶段的人由服务端按归入规则推导（ADMIN-US-263 AC#4）
+      stages: [{ id: 'review', name: '审核', minimum: 1, approved: 1, complete: true, approverIds: ['bob'] }]
+    });
+  });
+  it('拦截项按分支推导（ADMIN-US-262 步骤五，AC#13）：另读同一条分支上其余未合并的变更请求的审核记录与未解决的必须处理讨论，与这一条的按写入顺序合在一起判定，写明拦在哪一条上；已合并的与别的分支上的不读', async () => {
+    const review = (id: string, prId: string, reviewer: string, decision: string, seq: number) => ({
+      ...scope,
+      id,
+      pr_id: prId,
+      reviewer_id: reviewer,
+      source: 's',
+      candidate_id: null,
+      stage_id: 'review',
+      decision,
+      generation: 1,
+      revision: 1,
+      reason: '价格要再核对',
+      at: seq,
+      dismissed_reviewer_id: null,
+      seq
+    });
+    const thread = (id: string, prId: string, required: boolean, resolved: boolean, seq: number) => ({
+      ...scope,
+      id,
+      pr_id: prId,
+      candidate_id: null,
+      record_id: null,
+      field: null,
+      required,
+      resolved,
+      resolved_candidate_id: null,
+      revision: 0,
+      seq
+    });
+    const { source, queries } = memorySource({
+      admin_tasks: [{ ...task('task', 1), name: '调价' }, task('other', 2)],
+      admin_prs: [
+        { ...pr('old', 1, 'task'), status: 'merged' },
+        { ...pr('a', 2, 'task'), title: '调价 A', status: 'closed' },
+        { ...pr('b', 3, 'task'), title: '调价 B' },
+        { ...pr('x', 4, 'other'), status: 'closed' }
+      ],
+      admin_reviews: [
+        // 卡罗尔在 A 上退回修改、之后在 B 上批准：解除；鲍勃在 A 上退回修改：仍拦着，记在 A 上
+        review('r1', 'a', 'carol', 'request_changes', 1),
+        review('r2', 'a', 'bob', 'request_changes', 2),
+        review('r3', 'b', 'carol', 'approve', 3),
+        review('r4', 'old', 'carol', 'request_changes', 4),
+        review('r5', 'x', 'carol', 'request_changes', 5)
+      ],
+      admin_threads: [
+        thread('t-a', 'a', true, false, 1),
+        thread('t-a-done', 'a', true, true, 2),
+        thread('t-old', 'old', true, false, 3),
+        thread('t-x', 'x', true, false, 4),
+        thread('t-b', 'b', false, false, 5)
+      ]
+    });
+    const reader = new CollaborationReader(() => source);
+    const members = ['alice', 'bob', 'carol'].map(id => ({
+      id,
+      email: id,
+      permissions: ['read', 'review'] as ('read' | 'review')[],
+      generation: 1,
+      active: true
+    }));
+    const detail = await reader.prDetail(
+      workspace,
+      {
+        ...{ id: 'b', taskId: 'task', authorId: 'alice', title: '调价 B', description: '', target: 'shared' as const },
+        status: 'review',
+        revision: 1,
+        candidateId: null,
+        subscribers: []
+      },
+      { members, policy: { version: 2, stages: [] } }
+    );
+    expect(detail.governance).toEqual({
+      prId: 'b',
+      blockers: [expect.objectContaining({ id: 'r2', prId: 'a', reviewerId: 'bob' })],
+      threads: [{ id: 't-a', prId: 'a' }],
+      requests: [{ id: 'a', title: '调价 A', status: 'closed', taskId: 'task', branch: '调价' }],
+      stages: []
+    });
+    // 这一条自己的审核记录与讨论照旧只有它的
+    expect(detail.reviews.map(item => item.id)).toEqual(['r3']);
+    expect(detail.threads.map(item => item.id)).toEqual(['t-b']);
+    const where = (view: string) =>
+      queries.filter(entry => entry.view === view).map(entry => (entry.query as RowQuery).where);
+    expect(where('admin_prs')).toEqual([expect.objectContaining({ task_id: { eq: 'task' } })]);
+    expect(where('admin_reviews')).toContainEqual(expect.objectContaining({ pr_id: { in: ['a'] } }));
+    expect(where('admin_threads')).toContainEqual(
+      expect.objectContaining({ pr_id: { in: ['a'] }, required: { eq: true }, resolved: { eq: false } })
+    );
+  });
+  it('另存出的分支沿来源链推导（ADMIN-US-262 AC#14）：沿 origin_task_id 逐条读来源分支，另读来源分支名下的变更请求与其中未合并分支上各条的审核记录与未解决的必须处理讨论；拦截项写明在哪条分支的哪一条上；来源链上已合并的分支不参与、不读它的审核记录', async () => {
+    const review = (id: string, prId: string, reviewer: string, seq: number) => ({
+      ...scope,
+      id,
+      pr_id: prId,
+      reviewer_id: reviewer,
+      source: 's',
+      candidate_id: null,
+      stage_id: 'review',
+      decision: 'request_changes',
+      generation: 1,
+      revision: 1,
+      reason: '价格要再核对',
+      at: seq,
+      dismissed_reviewer_id: null,
+      seq
+    });
+    const { source, queries } = memorySource({
+      // 「调价三」另存自「调价二」，「调价二」另存自「调价」；「调价二」已合并
+      admin_tasks: [
+        { ...task('task', 1), name: '调价' },
+        { ...task('copy', 2), name: '调价二', origin_task_id: 'task' },
+        { ...task('third', 3), name: '调价三', origin_task_id: 'copy' }
+      ],
+      admin_prs: [
+        { ...pr('a', 1, 'task'), title: '调价 A' },
+        { ...pr('m', 2, 'copy'), title: '调价二 M', status: 'merged' },
+        { ...pr('c', 3, 'third'), title: '调价三 C' }
+      ],
+      admin_reviews: [review('r1', 'a', 'bob', 1), review('r2', 'm', 'carol', 2)],
+      admin_threads: [
+        {
+          ...scope,
+          id: 't-a',
+          pr_id: 'a',
+          candidate_id: null,
+          record_id: null,
+          field: null,
+          required: true,
+          resolved: false,
+          resolved_candidate_id: null,
+          revision: 0,
+          seq: 1
+        }
+      ]
+    });
+    const reader = new CollaborationReader(() => source);
+    const members = ['alice', 'bob', 'carol'].map(id => ({
+      id,
+      email: id,
+      permissions: ['read', 'review'] as ('read' | 'review')[],
+      generation: 1,
+      active: true
+    }));
+    const detail = await reader.prDetail(
+      workspace,
+      {
+        ...{
+          id: 'c',
+          taskId: 'third',
+          authorId: 'alice',
+          title: '调价三 C',
+          description: '',
+          target: 'shared' as const
+        },
+        status: 'review',
+        revision: 1,
+        candidateId: null,
+        subscribers: []
+      },
+      { members, policy: { version: 2, stages: [] } }
+    );
+    expect(detail.governance).toEqual({
+      prId: 'c',
+      blockers: [expect.objectContaining({ id: 'r1', prId: 'a', reviewerId: 'bob' })],
+      threads: [{ id: 't-a', prId: 'a' }],
+      requests: [{ id: 'a', title: '调价 A', status: 'review', taskId: 'task', branch: '调价' }],
+      stages: []
+    });
+    const where = (view: string) =>
+      queries.filter(entry => entry.view === view).map(entry => (entry.query as RowQuery).where);
+    expect(where('admin_tasks').map(filter => filter['id'])).toEqual([{ eq: 'third' }, { eq: 'copy' }, { eq: 'task' }]);
+    expect(where('admin_prs')).toEqual([
+      expect.objectContaining({ task_id: { eq: 'third' } }),
+      expect.objectContaining({ task_id: { in: ['copy', 'task'] } })
+    ]);
+    expect(where('admin_reviews')).toContainEqual(expect.objectContaining({ pr_id: { in: ['a'] } }));
+    expect(where('admin_reviews')).not.toContainEqual(expect.objectContaining({ pr_id: { in: ['m', 'a'] } }));
+  });
+  it('接替分支沿 succeeded_from 推导（ADMIN-US-256，默认做法，待产品确认）：撤回之后更新分支，被接替分支名下已关闭的变更请求上仍生效的退回修改照样拦着接替分支上的变更请求，写明拦在哪条分支的哪一条上', async () => {
+    const { source, queries } = memorySource({
+      admin_tasks: [
+        { ...task('task', 1), name: '调价', succeeded_by: 'next' },
+        { ...task('next', 2), name: '调价', succeeded_from: 'task', origin_base: 'root' }
+      ],
+      admin_prs: [
+        { ...pr('a', 1, 'task'), title: '调价 A', status: 'closed' },
+        { ...pr('n', 2, 'next'), title: '调价 N' }
+      ],
+      admin_reviews: [
+        {
+          ...scope,
+          id: 'r1',
+          pr_id: 'a',
+          reviewer_id: 'bob',
+          source: 's',
+          candidate_id: null,
+          stage_id: 'review',
+          decision: 'request_changes',
+          generation: 1,
+          revision: 1,
+          reason: '价格要再核对',
+          at: 1,
+          dismissed_reviewer_id: null,
+          seq: 1
+        }
+      ]
+    });
+    const members = ['alice', 'bob'].map(id => ({
+      id,
+      email: id,
+      permissions: ['read', 'review'] as ('read' | 'review')[],
+      generation: 1,
+      active: true
+    }));
+    const detail = await new CollaborationReader(() => source).prDetail(
+      workspace,
+      {
+        ...{ id: 'n', taskId: 'next', authorId: 'alice', title: '调价 N', description: '' },
+        target: 'shared',
+        status: 'review',
+        revision: 1,
+        candidateId: null,
+        subscribers: []
+      },
+      { members, policy: { version: 2, stages: [] } }
+    );
+    expect(detail.governance).toMatchObject({
+      blockers: [expect.objectContaining({ id: 'r1', prId: 'a', reviewerId: 'bob' })],
+      requests: [{ id: 'a', title: '调价 A', status: 'closed', taskId: 'task', branch: '调价' }]
+    });
+    const where = (view: string) =>
+      queries.filter(entry => entry.view === view).map(entry => (entry.query as RowQuery).where);
+    expect(where('admin_tasks').map(filter => filter['id'])).toEqual([{ eq: 'next' }, { eq: 'task' }]);
+  });
+  it('分支行带出接替三列（ADMIN-US-256）：接替自、原起点与只读投影现算的被谁接替，团队页与全部分支的列表里都有', async () => {
+    const rows = [
+      { ...task('task-a', 1), succeeded_by: 'task-b' },
+      { ...task('task-b', 2), succeeded_from: 'task-a', origin_base: 'root' }
+    ];
+    const { source, queries } = memorySource({ admin_workspaces: [workspaceRow], admin_tasks: rows });
+    const reader = new CollaborationReader(() => source);
+    const team = await reader.team(workspace, 'alice', { prs: 1, tasks: 2, notices: 1, taskIds: [], prIds: [] });
+    expect(team.tasks).toEqual([
+      expect.objectContaining({ id: 'task-a', succeededFrom: null, originBase: null, succeededBy: 'task-b' }),
+      expect.objectContaining({ id: 'task-b', succeededFrom: 'task-a', originBase: 'root', succeededBy: null })
+    ]);
+    const branches = await reader.branches(workspace, { limit: 2, ids: [] });
+    expect(branches.tasks.map(item => [item.id, item.succeededFrom, item.succeededBy])).toEqual([
+      ['task-a', null, 'task-b'],
+      ['task-b', 'task-a', null]
+    ]);
+    const columns = queries
+      .filter(entry => entry.view === 'admin_tasks')
+      .map(entry => (entry.query as RowQuery).columns);
+    for (const list of columns)
+      expect(list).toEqual(expect.arrayContaining(['succeeded_from', 'origin_base', 'succeeded_by']));
+  });
+  it('来源链深度上限 100 层（RV-01a239c809df74599b501219fa5b274d）：超过时读到第 100 条来源分支就停、不再逐级读下去，governance 写明来源链过长；正好 100 层照常读完、读到第 100 层上的拦截项；来源分支名下的变更请求按每次 50 个标识分批读', async () => {
+    const members = ['alice', 'bob'].map(id => ({
+      id,
+      email: id,
+      permissions: ['read', 'review'] as ('read' | 'review')[],
+      generation: 1,
+      active: true
+    }));
+    /** `level-0` 没有来源、名下是 A（有乙的退回修改），`level-i` 另存自 `level-(i-1)`；读最深那一层上 D 的详情。 */
+    const deepest = async (depth: number) => {
+      const { source, queries } = memorySource({
+        admin_tasks: Array.from({ length: depth + 1 }, (_, level) => ({
+          ...task(`level-${level}`, level + 1),
+          origin_task_id: level ? `level-${level - 1}` : null
+        })),
+        admin_prs: [
+          { ...pr('a', 1, 'level-0'), title: '调价 A' },
+          { ...pr('d', 2, `level-${depth}`), title: '最深 D' }
+        ],
+        admin_reviews: [
+          {
+            ...scope,
+            id: 'r1',
+            pr_id: 'a',
+            reviewer_id: 'bob',
+            source: 's',
+            candidate_id: null,
+            stage_id: 'review',
+            decision: 'request_changes',
+            generation: 1,
+            revision: 1,
+            reason: '价格要再核对',
+            at: 1,
+            dismissed_reviewer_id: null,
+            seq: 1
+          }
+        ]
+      });
+      const detail = await new CollaborationReader(() => source).prDetail(
+        workspace,
+        {
+          ...{ id: 'd', taskId: `level-${depth}`, authorId: 'alice', title: '最深 D', description: '' },
+          target: 'shared',
+          status: 'review',
+          revision: 1,
+          candidateId: null,
+          subscribers: []
+        },
+        { members, policy: { version: 2, stages: [] } }
+      );
+      const where = (view: string) =>
+        queries.filter(entry => entry.view === view).map(entry => (entry.query as RowQuery).where);
+      return { governance: detail.governance, where };
+    };
+    const atLimit = await deepest(100);
+    expect(atLimit.governance).not.toHaveProperty('lineageTooLong');
+    expect(atLimit.governance.requests).toEqual([
+      { id: 'a', title: '调价 A', status: 'review', taskId: 'level-0', branch: 'level-0' }
+    ]);
+    expect(atLimit.governance.blockers).toEqual([expect.objectContaining({ id: 'r1', prId: 'a' })]);
+    expect(atLimit.where('admin_tasks')).toHaveLength(101);
+    const originBatches = atLimit
+      .where('admin_prs')
+      .slice(1)
+      .map(filter => (filter['task_id'] as { in: string[] }).in.length);
+    expect(originBatches).toEqual([50, 50]);
+    const over = await deepest(101);
+    expect(over.governance).toMatchObject({ lineageTooLong: true, blockers: [], threads: [], requests: [] });
+    expect(over.where('admin_tasks')).toHaveLength(101);
+    expect(over.where('admin_tasks').map(filter => filter['id'])).not.toContainEqual({ eq: 'level-0' });
+  });
+  it('推导内容时核对共享头：服务端的共享头已不是手里的版本就按版本已变化拒绝，读取函数返回 NULL 即无权访问', async () => {
+    const shared = vi.fn((args: Row) => ({
+      head: 'merge-2',
+      records: args['p_record_ids'] === null ? [{ record_id: 'a', entity: 'AssetCategory', fields: { name: 'A' } }] : []
+    }));
+    const reader = new CollaborationReader(() => memorySource({}, { admin_shared_records: shared }).source);
+    await expect(reader.records(workspace, 'merge-1')).rejects.toMatchObject({ code: 'stale' });
+    await expect(reader.records(workspace, 'merge-2')).resolves.toEqual({
+      head: 'merge-2',
+      records: { a: { entity: 'AssetCategory', fields: { name: 'A' } } }
+    });
+    const denied = new CollaborationReader(() => memorySource({}).source);
+    await expect(denied.records(workspace, 'merge-1')).rejects.toMatchObject({ code: 'forbidden' });
+  });
+  it('提交内容由提交图推导：合并提交取共享头反向应用其后的合并，任务提交在锚点上正向应用任务变更', async () => {
+    // 共享分支：根 r → 合并 m1（第二父 s1）→ 合并 m2（第二父 s2）；任务提交 t1 从 m1 起步
+    const commit = (id: string, parents: string[], kind: string, author: string | null, candidate: string | null) => ({
+      ...scope,
+      id,
+      parent_ids: parents,
+      kind,
+      author_id: author,
+      message: id,
+      candidate_id: candidate,
+      created_at: '2026-11-18T00:00:00.000Z'
+    });
+    const commits = [
+      commit('r', [], 'baseline', null, null),
+      commit('m1', ['r', 's1'], 'merge', 'alice', 'k1'),
+      commit('m2', ['m1', 's2'], 'merge', 'alice', 'k2'),
+      commit('t1', ['m1'], 'normal', 'bob', null)
+    ];
+    // 读取函数的行带出合并预览标识（迁移 202612020275），与提交元数据同一列
+    const links: Record<string, { id: string; parent_id: string | null; kind: string; candidate_id: string | null }> = {
+      r: { id: 'r', parent_id: null, kind: 'baseline', candidate_id: null },
+      m1: { id: 'm1', parent_id: 'r', kind: 'merge', candidate_id: 'k1' },
+      m2: { id: 'm2', parent_id: 'm1', kind: 'merge', candidate_id: 'k2' },
+      t1: { id: 't1', parent_id: 'm1', kind: 'normal', candidate_id: null }
+    };
+    const walk = (from: string, until: string | null) => {
+      const rows = [];
+      for (let cursor: string | null = from; cursor && cursor !== until; cursor = links[cursor].parent_id)
+        rows.push(links[cursor]);
+      return rows;
+    };
+    const unit = { unit_id: 'u', transaction_id: null, origin: 'local', sequence: 0 };
+    const changes = [
+      {
+        ...unit,
+        commit_id: 'm2',
+        namespace: 'assets',
+        entity: 'AssetCategory',
+        entity_id: 'a',
+        operation: 'update',
+        patch: { name: 'A2' },
+        inverse_patch: { name: 'A1' }
+      },
+      {
+        ...unit,
+        commit_id: 't1',
+        namespace: 'assets',
+        entity: 'AssetCategory',
+        entity_id: 'b',
+        operation: 'insert',
+        patch: { name: 'B' },
+        inverse_patch: null
+      }
+    ];
+    const { source } = memorySource(
+      { admin_commits: commits },
+      {
+        admin_shared_records: () => ({
+          head: 'm2',
+          records: [{ record_id: 'a', entity: 'AssetCategory', fields: { name: 'A2' } }]
+        }),
+        admin_commit_path: args => walk(String(args['p_from']), (args['p_until'] as string | null) ?? null),
+        admin_commit_lineage: args => [links[String(args['p_id'])], links['m1']],
+        admin_commit_changes: args =>
+          changes.filter(change => (args['p_commit_ids'] as string[]).includes(change.commit_id))
+      }
+    );
+    const reader = new CollaborationReader(() => source);
+    const shared = { head: 'm2', root: 'r' };
+    await expect(reader.commit(workspace, shared, 'm1')).resolves.toMatchObject({
+      id: 'm1',
+      parentIds: ['r', 's1'],
+      kind: 'merge',
+      candidateId: 'k1',
+      changes: [],
+      records: { a: { entity: 'AssetCategory', fields: { name: 'A1' } } }
+    });
+    await expect(reader.commit(workspace, shared, 't1')).resolves.toMatchObject({
+      id: 't1',
+      authorId: 'bob',
+      records: {
+        a: { entity: 'AssetCategory', fields: { name: 'A1' } },
+        b: { entity: 'AssetCategory', fields: { name: 'B' } }
+      }
+    });
+    // 根的内容是空记录，不沿共享分支回退
+    await expect(reader.commit(workspace, shared, 'r')).resolves.toMatchObject({ kind: 'baseline', records: {} });
+    await expect(reader.commit(workspace, shared, 'missing')).rejects.toMatchObject({ code: 'not_found' });
+  });
+  it('压缩合并版本（单父 normal、带合并预览）按主干版本推导；分支血缘截断在它上面，读取函数不必交回更早的行（ADMIN-US-275）', async () => {
+    // 主干：根 r → 升级前的合并 m1（第二父 s1）→ 压缩合并 q2（唯一的父 m1）；任务提交 t1 从 q2 起步
+    const row = (id: string, parents: string[], kind: string, author: string | null, candidate: string | null) => ({
+      ...scope,
+      id,
+      parent_ids: parents,
+      kind,
+      author_id: author,
+      message: id,
+      candidate_id: candidate,
+      created_at: '2026-11-18T00:00:00.000Z'
+    });
+    const commits = [
+      row('r', [], 'baseline', null, null),
+      row('m1', ['r', 's1'], 'merge', 'alice', 'k1'),
+      row('q2', ['m1'], 'normal', 'alice', 'k2'),
+      row('t1', ['q2'], 'normal', 'bob', null)
+    ];
+    const links = Object.fromEntries(
+      commits.map(commit => [
+        commit.id,
+        { id: commit.id, parent_id: commit.parent_ids[0] ?? null, kind: commit.kind, candidate_id: commit.candidate_id }
+      ])
+    );
+    const walk = (from: string, until: string | null) => {
+      const rows = [];
+      for (let cursor: string | null = from; cursor && cursor !== until; cursor = links[cursor].parent_id)
+        rows.push(links[cursor]);
+      return rows;
+    };
+    /** 与迁移里的 admin_commit_lineage() 一样：只穿过不带合并预览标识的 normal，含停下的那一个。 */
+    const lineage = (id: string) => {
+      const rows = [links[id]];
+      while (rows.at(-1)!.kind === 'normal' && rows.at(-1)!.candidate_id === null)
+        rows.push(links[rows.at(-1)!.parent_id!]);
+      return rows;
+    };
+    const unit = { unit_id: 'u', transaction_id: null, origin: 'local', sequence: 0 };
+    const changes = [
+      {
+        ...unit,
+        commit_id: 'q2',
+        namespace: 'assets',
+        entity: 'AssetCategory',
+        entity_id: 'a',
+        operation: 'update',
+        patch: { name: 'A2' },
+        inverse_patch: { name: 'A1' }
+      },
+      {
+        ...unit,
+        commit_id: 't1',
+        namespace: 'assets',
+        entity: 'AssetCategory',
+        entity_id: 'b',
+        operation: 'insert',
+        patch: { name: 'B' },
+        inverse_patch: null
+      }
+    ];
+    const calls: string[] = [];
+    const { source } = memorySource(
+      { admin_commits: commits, admin_candidates: [{ ...scope, id: 'k2', pr_id: 'pr-2' }] },
+      {
+        admin_shared_records: () => ({
+          head: 'q2',
+          records: [{ record_id: 'a', entity: 'AssetCategory', fields: { name: 'A2' } }]
+        }),
+        admin_commit_path: args => walk(String(args['p_from']), (args['p_until'] as string | null) ?? null),
+        admin_commit_lineage: args => {
+          calls.push(String(args['p_id']));
+          return lineage(String(args['p_id']));
+        },
+        admin_commit_changes: args =>
+          changes.filter(change => (args['p_commit_ids'] as string[]).includes(change.commit_id))
+      }
+    );
+    const reader = new CollaborationReader(() => source);
+    const shared = { head: 'q2', root: 'r' };
+    await expect(reader.commit(workspace, shared, 'q2')).resolves.toMatchObject({
+      id: 'q2',
+      parentIds: ['m1'],
+      kind: 'normal',
+      candidateId: 'k2',
+      records: { a: { entity: 'AssetCategory', fields: { name: 'A2' } } }
+    });
+    await expect(reader.commit(workspace, shared, 'm1')).resolves.toMatchObject({
+      kind: 'merge',
+      records: { a: { entity: 'AssetCategory', fields: { name: 'A1' } } }
+    });
+    // 主干版本不走血缘；分支版本的血缘只有 t1 与锚点 q2
+    expect(calls).toEqual([]);
+    await expect(reader.commit(workspace, shared, 't1')).resolves.toMatchObject({
+      records: {
+        a: { entity: 'AssetCategory', fields: { name: 'A2' } },
+        b: { entity: 'AssetCategory', fields: { name: 'B' } }
+      }
+    });
+    expect(calls).toEqual(['t1']);
+    expect(lineage('t1').map(link => link.id)).toEqual(['t1', 'q2']);
+    // 经合并预览找回变更请求
+    await expect(reader.candidatePr(workspace, 'k2')).resolves.toBe('pr-2');
+    await expect(reader.candidatePr(workspace, 'missing')).rejects.toMatchObject({ code: 'not_found' });
+  });
+});
+
+describe('审计、回执与数据模式', () => {
+  it('审计按写入顺序从新到旧分页，游标不存在返回 not_found；回执只区分读得到与读不到', async () => {
+    const events = Array.from({ length: 5 }, (_, index) => ({
+      ...scope,
+      id: `e${index}`,
+      seq: index + 1,
+      pr_id: index % 2 ? 'pr' : null,
+      thread_id: null,
+      details: { id: `e${index}`, actorId: 'alice', action: 'reply', operationId: `o${index}`, at: index, details: {} }
+    }));
+    // 审计含归档的事件：游标按投影 admin_audit_events 查（事件 ID → 写入顺序），各页经读取函数 admin_audit_page 读
+    // （热表与归档表各自带上限地取再合并，每页读的行数只与页大小有关）；只读热表 admin_audit 会漏掉归档的事件
+    const calls: Record<string, unknown>[] = [];
+    const page = (args: Record<string, unknown>) => {
+      calls.push(args);
+      return events
+        .filter(event => args['p_before'] === null || event.seq < Number(args['p_before']))
+        .filter(event => args['p_pr_id'] === null || event.pr_id === args['p_pr_id'])
+        .filter(event => args['p_thread_id'] === null || event.thread_id === args['p_thread_id'])
+        .sort((a, b) => b.seq - a.seq)
+        .slice(0, Number(args['p_limit']))
+        .map(event => ({ id: event.id, seq: event.seq, details: event.details }));
+    };
+    const { source, queries } = memorySource(
+      {
+        admin_audit_events: events,
+        admin_audit: events.slice(3),
+        admin_receipts: [{ ...scope, operation_id: 'mine', result: { head: 'h' } }]
+      },
+      { admin_audit_page: page }
+    );
+    const reader = new CollaborationReader(() => source);
+    expect((await reader.recentAudit(workspace)).map(event => event.id)).toEqual(['e0', 'e1', 'e2', 'e3', 'e4']);
+    const first = await reader.audit(workspace, { limit: 2 });
+    expect(first.events.map(event => event.id)).toEqual(['e4', 'e3']);
+    const second = await reader.audit(workspace, { limit: 2, before: first.nextBefore! });
+    expect(second.events.map(event => event.id)).toEqual(['e2', 'e1']);
+    expect((await reader.audit(workspace, { prId: 'pr' })).events.map(event => event.id)).toEqual(['e3', 'e1']);
+    await expect(reader.audit(workspace, { before: 'missing' })).rejects.toMatchObject({ code: 'not_found' });
+    await expect(reader.audit(workspace, { limit: 101 })).rejects.toMatchObject({ code: 'invalid' });
+    expect(new Set(queries.filter(query => query.view.startsWith('admin_audit')).map(query => query.view))).toEqual(
+      new Set(['admin_audit_events', 'admin_audit_page'])
+    );
+    // 多取一条判断还有没有更早的；游标换成它的写入顺序交给读取函数
+    // 动作与操作者两个筛选（ADMIN-US-259）总是带上，没有时为 null：读取函数只剩一个签名，按参数名调用
+    const unfiltered = { p_pr_id: null, p_thread_id: null, p_actions: null, p_actor_id: null };
+    expect(calls.slice(0, 3)).toEqual([
+      { p_team_id: 'team', p_app_id: 'assets', p_before: null, p_limit: 50, ...unfiltered },
+      { p_team_id: 'team', p_app_id: 'assets', p_before: null, p_limit: 3, ...unfiltered },
+      { p_team_id: 'team', p_app_id: 'assets', p_before: 4, p_limit: 3, ...unfiltered }
+    ]);
+    // 读取函数对不可读的工作区返回 null：与经投影读取时一样，没有任何可见的事件
+    const hidden = new CollaborationReader(() => memorySource({}, { admin_audit_page: () => null }).source);
+    await expect(hidden.audit(workspace, { limit: 2 })).resolves.toEqual({ events: [], nextBefore: null });
+    await expect(hidden.recentAudit(workspace)).resolves.toEqual([]);
+    await expect(reader.receipt(workspace, 'mine')).resolves.toEqual({ status: 'accepted', value: { head: 'h' } });
+    await expect(reader.receipt(workspace, 'theirs')).resolves.toEqual({ status: 'unknown' });
+    await expect(reader.schema(workspace, 1)).rejects.toMatchObject({ code: 'not_found' });
+  });
+
+  it('审计按动作与操作者筛选（ADMIN-US-259 AC#4）：两项交给读取函数在服务端筛，游标照常；动作 1～32 个、标识格式不对或与变更请求、讨论的筛选同用即 invalid，不发请求', async () => {
+    const actors = ['alice', 'bob'];
+    const actions = ['task', 'invite', 'reply'];
+    const events = Array.from({ length: 12 }, (_, index) => ({
+      ...scope,
+      id: `e${index}`,
+      seq: index + 1,
+      actor_id: actors[index % 2],
+      action: actions[index % 3],
+      details: {
+        id: `e${index}`,
+        actorId: actors[index % 2],
+        action: actions[index % 3],
+        operationId: `o${index}`,
+        at: index,
+        details: {}
+      }
+    }));
+    const calls: Record<string, unknown>[] = [];
+    const page = (args: Record<string, unknown>) => {
+      calls.push(args);
+      const wanted = args['p_actions'] as string[] | null;
+      return events
+        .filter(event => args['p_before'] === null || event.seq < Number(args['p_before']))
+        .filter(event => wanted === null || wanted.includes(event.action))
+        .filter(event => args['p_actor_id'] === null || event.actor_id === args['p_actor_id'])
+        .sort((a, b) => b.seq - a.seq)
+        .slice(0, Number(args['p_limit']))
+        .map(event => ({ id: event.id, seq: event.seq, details: event.details }));
+    };
+    const { source, queries } = memorySource({ admin_audit_events: events }, { admin_audit_page: page });
+    const reader = new CollaborationReader(() => source);
+    const first = await reader.audit(workspace, { actions: ['task', 'invite'], actorId: 'alice', limit: 2 });
+    // alice 写的是偶数号；task 是 3 的倍数号、invite 是除 3 余 1 的号：e10、e6、e4、e0
+    expect(first.events.map(event => event.id)).toEqual(['e10', 'e6']);
+    expect(calls.at(-1)).toEqual({
+      p_team_id: 'team',
+      p_app_id: 'assets',
+      p_before: null,
+      p_limit: 3,
+      p_pr_id: null,
+      p_thread_id: null,
+      p_actions: ['task', 'invite'],
+      p_actor_id: 'alice'
+    });
+    const second = await reader.audit(workspace, {
+      actions: ['task', 'invite'],
+      actorId: 'alice',
+      limit: 2,
+      before: first.nextBefore!
+    });
+    expect(second).toEqual({ events: [events[4].details, events[0].details], nextBefore: null });
+    expect(calls.at(-1)).toMatchObject({ p_before: 7, p_actions: ['task', 'invite'], p_actor_id: 'alice' });
+    expect((await reader.audit(workspace, { actorId: 'bob' })).events.map(event => event.id)).toEqual([
+      'e11',
+      'e9',
+      'e7',
+      'e5',
+      'e3',
+      'e1'
+    ]);
+    expect(calls.at(-1)).toMatchObject({ p_actions: null, p_actor_id: 'bob' });
+    const sent = calls.length;
+    const sentQueries = queries.length;
+    for (const query of [
+      { actions: [] },
+      { actions: Array.from({ length: 33 }, (_, index) => `action_${index}`) },
+      { actions: ['task', 'has space'] },
+      { actions: ['__proto__'] },
+      { actorId: '' },
+      { actorId: 'x'.repeat(129) },
+      { actions: ['task'], prId: 'pr' },
+      { actorId: 'alice', threadId: 'thread' }
+    ])
+      await expect(reader.audit(workspace, query), JSON.stringify(query)).rejects.toMatchObject({ code: 'invalid' });
+    expect(calls).toHaveLength(sent);
+    expect(queries).toHaveLength(sentQueries);
+    // 32 个动作与部署身份的操作者（ADMIN-US-248：deploy: 加运行标识）照常放行
+    const many = Array.from({ length: 32 }, (_, index) => `action_${index}`);
+    await expect(reader.audit(workspace, { actions: many, actorId: 'deploy:run-42' })).resolves.toEqual({
+      events: [],
+      nextBefore: null
+    });
+  });
+});
+
+describe('PostgREST 读取来源', () => {
+  /** 真的 supabase-js 客户端，拦下它发出的请求：断言查询怎样落到 PostgREST 的 URL 上。 */
+  function postgrest(response: (request: Request) => Response) {
+    const requests: Request[] = [];
+    // 关掉 supabase-js 对暂时性失败（503 等）的自动退避重试，失败用例才不必等几秒；生产客户端保留重试
+    const client = createClient('https://project.supabase.test', 'public-key', {
+      auth: { persistSession: false, autoRefreshToken: false },
+      db: { retry: false },
+      global: {
+        fetch: async (input, init) => {
+          const request = new Request(input, init);
+          requests.push(request);
+          return response(request);
+        }
+      }
+    });
+    return { source: supabaseReadSource(client), requests };
+  }
+  it('把筛选、排序、偏移、条数、计数与读取函数映射成 PostgREST 请求', async () => {
+    const { source, requests } = postgrest(request =>
+      request.method === 'HEAD' ?
+        new Response(null, { status: 200, headers: { 'content-range': '0-0/7' } })
+      : Response.json(request.url.includes('/rpc/') ? { head: null, records: [] } : [])
+    );
+    await source.rows('admin_prs', {
+      columns: ['id', 'seq'],
+      where: { team_id: { eq: 'team' }, id: { in: ['a', 'b'] }, seq: { lt: 9 } },
+      order: [['seq', 'desc']],
+      limit: 51
+    });
+    await source.rows('admin_members', {
+      columns: ['user_id'],
+      where: {},
+      order: [['seq', 'asc']],
+      offset: 500,
+      limit: 500
+    });
+    await expect(source.count('admin_notifications', { read: { eq: false } })).resolves.toBe(7);
+    await source.call('admin_shared_records', { p_team_id: 'team', p_app_id: 'assets', p_record_ids: null });
+    const [rows, paged, count, call] = requests;
+    expect(decodeURIComponent(new URL(rows.url).search)).toBe(
+      '?select=id,seq&team_id=eq.team&id=in.(a,b)&seq=lt.9&order=seq.desc&limit=51'
+    );
+    expect(decodeURIComponent(new URL(paged.url).search)).toBe('?select=user_id&order=seq.asc&offset=500&limit=500');
+    expect(count.method).toBe('HEAD');
+    expect(count.headers.get('prefer')).toContain('count=exact');
+    expect(new URL(call.url).pathname).toBe('/rest/v1/rpc/admin_shared_records');
+    expect(await call.json()).toEqual({ p_team_id: 'team', p_app_id: 'assets', p_record_ids: null });
+  });
+  it('会话失效（401 或 JWT 错误）报 unauthenticated，其余失败报 unavailable，都不当作空结果', async () => {
+    const statuses = [401, 400, 503];
+    let index = 0;
+    const { source } = postgrest(() => {
+      const status = statuses[index++];
+      return Response.json(
+        { code: status === 400 ? 'PGRST303' : 'XX000', message: 'detail', details: null, hint: null },
+        { status }
+      );
+    });
+    const query = { columns: ['id'], where: {} };
+    await expect(source.rows('admin_prs', query)).rejects.toMatchObject({ code: 'unauthenticated' });
+    await expect(source.rows('admin_prs', query)).rejects.toMatchObject({ code: 'unauthenticated' });
+    await expect(source.rows('admin_prs', query)).rejects.toMatchObject({ code: 'unavailable' });
+  });
+});
+
+describe('本人在各空间的成员行（ADMIN-US-237）', () => {
+  it('只按本人的用户标识读、不按空间过滤，超过一页时翻页读完', async () => {
+    const rows = Array.from({ length: readPageSize + 2 }, (_, index) => ({
+      team_id: `team-${String(index).padStart(4, '0')}`,
+      app_id: 'assets',
+      user_id: 'alice',
+      permissions: ['read']
+    }));
+    const { source, queries } = memorySource({
+      admin_members: [...rows, { team_id: 'team-x', app_id: 'assets', user_id: 'bob', permissions: ['read', 'edit'] }]
+    });
+    const mine = await new CollaborationReader(() => source).memberships('alice');
+    expect(mine).toHaveLength(readPageSize + 2);
+    expect(mine[0]).toEqual({ teamId: 'team-0000', appId: 'assets', permissions: ['read'] });
+    expect(queries.map(item => item.query)).toEqual([
+      expect.objectContaining({ where: { user_id: { eq: 'alice' } }, offset: 0 }),
+      expect.objectContaining({ where: { user_id: { eq: 'alice' } }, offset: readPageSize })
+    ]);
+  });
+});
+
+describe('成员名下进行中的分支与变更请求（ADMIN-US-241 移除成员的确认框）', () => {
+  const owned = (id: string, seq: number, owner = 'dave', extra: Row = {}) => ({ ...task(id, seq, owner), ...extra });
+  const request = (id: string, seq: number, taskId: string, status: string, author = 'dave', extra: Row = {}) => ({
+    ...pr(id, seq, taskId),
+    author_id: author,
+    status,
+    ...extra
+  });
+
+  it('名下进行中的分支是没有已合并变更请求的分支，进行中的变更请求是作者名下未送审或审核中的：已合并的分支不计入', async () => {
+    const { source } = memorySource({
+      admin_tasks: [
+        owned('t1', 1),
+        owned('t2', 2),
+        owned('t3', 3),
+        owned('t4', 4, 'erin'),
+        owned('t5', 5, 'dave', { team_id: 'other-team' })
+      ],
+      admin_prs: [
+        request('p1', 1, 't1', 'review'),
+        request('p3', 2, 't3', 'merged'),
+        request('p4', 3, 't4', 'review', 'erin'),
+        request('p5', 4, 't5', 'review', 'dave', { team_id: 'other-team' })
+      ]
+    });
+    expect(await new CollaborationReader(() => source).ownedWork(workspace, 'dave')).toEqual({
+      branches: 2,
+      requests: 1
+    });
+  });
+
+  it('被关闭的变更请求不计入进行中，但它的分支没有合并就仍是进行中的分支；未送审的算进行中', async () => {
+    const { source } = memorySource({
+      admin_tasks: [owned('t1', 1), owned('t2', 2), owned('t3', 3)],
+      admin_prs: [request('p1', 1, 't1', 'closed'), request('p2', 2, 't2', 'draft'), request('p3', 3, 't3', 'merged')]
+    });
+    expect(await new CollaborationReader(() => source).ownedWork(workspace, 'dave')).toEqual({
+      branches: 2,
+      requests: 1
+    });
+  });
+
+  it('已被接替的分支不计入进行中（ADMIN-US-256，同已合并是终态）：更新过两次只算接替到最后的一条，已被接替的不再按标识核对是否合并', async () => {
+    const { source, queries } = memorySource({
+      admin_tasks: [
+        owned('t1', 1, 'dave', { succeeded_by: 't2' }),
+        owned('t2', 2, 'dave', { succeeded_from: 't1', succeeded_by: 't3' }),
+        owned('t3', 3, 'dave', { succeeded_from: 't2' }),
+        owned('u1', 4, 'dave', { succeeded_by: 'u2' }),
+        owned('u2', 5, 'dave', { succeeded_from: 'u1' })
+      ],
+      admin_prs: [request('p1', 1, 't1', 'closed'), request('p2', 2, 'u2', 'merged')]
+    });
+    expect(await new CollaborationReader(() => source).ownedWork(workspace, 'dave')).toEqual({
+      branches: 1,
+      requests: 0
+    });
+    const owners = queries.find(item => item.view === 'admin_tasks' && 'columns' in item.query);
+    expect(owners?.query).toMatchObject({ columns: expect.arrayContaining(['id', 'seq', 'succeeded_by']) });
+    const lookups = queries.filter(item => item.view === 'admin_prs' && 'columns' in item.query);
+    expect(lookups.map(({ query }) => ('columns' in query ? query.where['task_id'] : undefined))).toEqual([
+      { in: ['t3', 'u2'] }
+    ]);
+  });
+
+  it('没有分支也没有变更请求时两个数都是 0，不发多余的变更请求查询', async () => {
+    const { source, queries } = memorySource({ admin_tasks: [], admin_prs: [] });
+    expect(await new CollaborationReader(() => source).ownedWork(workspace, 'dave')).toEqual({
+      branches: 0,
+      requests: 0
+    });
+    expect(queries.filter(item => item.view === 'admin_prs' && 'columns' in item.query)).toEqual([]);
+  });
+
+  it('名下的分支超过一页时翻页读完，已合并的分支按每批 50 个标识分批核对，分批读的结果合并计数', async () => {
+    const total = readPageSize + 70;
+    const tasks = Array.from({ length: total }, (_, index) => owned(`t${index}`, index + 1));
+    const merged = [3, 60, 120, total - 1].map(index => request(`p${index}`, index + 1, `t${index}`, 'merged'));
+    const { source, queries } = memorySource({ admin_tasks: tasks, admin_prs: merged });
+    expect(await new CollaborationReader(() => source).ownedWork(workspace, 'dave')).toEqual({
+      branches: total - merged.length,
+      requests: 0
+    });
+    const lookups = queries.filter(item => item.view === 'admin_prs' && 'columns' in item.query);
+    expect(lookups).toHaveLength(Math.ceil(total / 50));
+    for (const { query } of lookups)
+      expect(query).toMatchObject({
+        columns: ['task_id'],
+        where: { team_id: { eq: 'team' }, app_id: { eq: 'assets' }, status: { eq: 'merged' } }
+      });
+    const sizes = lookups.map(({ query }) =>
+      'columns' in query ? (query.where['task_id'] as { in: string[] }).in.length : 0
+    );
+    expect(sizes.slice(0, -1).every(size => size === 50)).toBe(true);
+    expect(sizes.reduce((sum, size) => sum + size, 0)).toBe(total);
+  });
+
+  it('已归档与已删除的分支不计入进行中（ADMIN-US-253，与服务端退出时的口径相同）', async () => {
+    const { source } = memorySource({
+      admin_tasks: [
+        owned('t1', 1),
+        owned('t2', 2, 'dave', { archived_at: 1700000000000 }),
+        owned('t3', 3, 'dave', { deleted_at: '1700000000000' }),
+        owned('t4', 4, 'dave', { archived_at: 1700000000000, deleted_at: 1700000000001 })
+      ],
+      admin_prs: []
+    });
+    expect(await new CollaborationReader(() => source).ownedWork(workspace, 'dave')).toEqual({
+      branches: 1,
+      requests: 0
+    });
+  });
+
+  it('变更请求的计数按作者与状态在工作台范围内读，只读计数不读行', async () => {
+    const { source, queries } = memorySource({ admin_tasks: [], admin_prs: [request('p1', 1, 't1', 'review')] });
+    await new CollaborationReader(() => source).ownedWork(workspace, 'dave');
+    expect(queries.find(item => 'count' in item.query)).toEqual({
+      view: 'admin_prs',
+      query: {
+        count: {
+          team_id: { eq: 'team' },
+          app_id: { eq: 'assets' },
+          author_id: { eq: 'dave' },
+          status: { in: ['draft', 'review'] }
+        }
+      }
+    });
+  });
+});
+
+describe('邀请预览（ADMIN-US-245）', () => {
+  it('以令牌摘要调读取函数：入参只有工作区、邀请标识与摘要，原样返回函数的结果；身份不满足时为 null', async () => {
+    const joinable = {
+      status: 'joinable',
+      workbench: '资产工作台',
+      inviter: 'admin@example.test',
+      permissions: ['read', 'edit', 'comment'],
+      expiresAt: 5000
+    };
+    const { source, queries } = memorySource(
+      {},
+      { admin_invitation_preview: args => (args['p_token_hash'] === 'digest' ? joinable : null) }
+    );
+    const reader = new CollaborationReader(() => source);
+    expect(await reader.invitationPreview(workspace, 'invite', 'digest')).toEqual(joinable);
+    expect(await reader.invitationPreview(workspace, 'invite', 'other')).toBeNull();
+    expect(queries.map(item => item.view)).toEqual(['admin_invitation_preview', 'admin_invitation_preview']);
+  });
+
+  it('经 PostgREST 走 POST 的函数调用：参数在请求体里，不在请求地址里', async () => {
+    const requests: { url: string; method: string; body: string }[] = [];
+    const client = createClient('https://project.supabase.test', 'public-key', {
+      global: {
+        fetch: async (input, init) => {
+          requests.push({ url: String(input), method: init?.method ?? 'GET', body: String(init?.body ?? '') });
+          return new Response('{"status":"voided"}', { headers: { 'content-type': 'application/json' } });
+        }
+      }
+    });
+    const reader = new CollaborationReader(() => supabaseReadSource(client));
+    expect(await reader.invitationPreview(workspace, 'invite', 'a'.repeat(64))).toEqual({ status: 'voided' });
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toMatchObject({ method: 'POST' });
+    expect(requests[0].url).toBe('https://project.supabase.test/rest/v1/rpc/admin_invitation_preview');
+    expect(JSON.parse(requests[0].body)).toEqual({
+      p_team_id: 'team',
+      p_app_id: 'assets',
+      p_invitation_id: 'invite',
+      p_token_hash: 'a'.repeat(64)
+    });
+  });
+});
+
+describe('版本历史的读取（ADMIN-US-258）', () => {
+  it('每个版本改了几条记录：按每批 50 个标识调读取函数并合并，没有改动的版本不在结果里；读取函数返回 NULL 即无权访问', async () => {
+    const calls: string[][] = [];
+    const ids = Array.from({ length: 120 }, (_, index) => `c${index}`);
+    const { source } = memorySource(
+      {},
+      {
+        admin_commit_change_counts: args => {
+          const batch = args['p_commit_ids'] as string[];
+          calls.push(batch);
+          return Object.fromEntries(batch.filter(id => id !== 'c7').map(id => [id, Number(id.slice(1)) % 3]));
+        }
+      }
+    );
+    const counts = await new CollaborationReader(() => source).changeCounts(workspace, [...ids, 'c1']);
+    expect(calls.map(batch => batch.length)).toEqual([50, 50, 20]);
+    expect(counts.get('c5')).toBe(2);
+    expect(counts.has('c7')).toBe(false);
+    expect(counts.size).toBe(119);
+    await expect(new CollaborationReader(() => source).changeCounts(workspace, [])).resolves.toEqual(new Map());
+    const denied = new CollaborationReader(() => memorySource({}).source);
+    await expect(denied.changeCounts(workspace, ['c1'])).rejects.toMatchObject({ code: 'forbidden' });
+  });
+  it('版本来自哪条分支：按合并预览标识读变更请求，再读变更请求的分支名称；读不到的不在结果里', async () => {
+    const { source, queries } = memorySource({
+      admin_candidates: [
+        { ...scope, id: 'k1', pr_id: 'pr-1' },
+        { ...scope, id: 'k2', pr_id: 'pr-2' },
+        { ...scope, id: 'k3', pr_id: 'pr-gone' }
+      ],
+      admin_prs: [
+        { ...pr('pr-1', 1, 'task-a'), title: '调价' },
+        { ...pr('pr-2', 2, 'task-b'), title: '新增分类' }
+      ],
+      admin_tasks: [{ ...task('task-a', 1, 'bob'), name: '乙的调价' }]
+    });
+    const origins = await new CollaborationReader(() => source).versionOrigins(workspace, ['k1', 'k2', 'k3', 'k1']);
+    expect(Object.fromEntries(origins)).toEqual({
+      k1: { candidateId: 'k1', prId: 'pr-1', title: '调价', taskId: 'task-a', branch: '乙的调价' },
+      k2: { candidateId: 'k2', prId: 'pr-2', title: '新增分类', taskId: 'task-b', branch: null }
+    });
+    expect(queries.map(query => query.view)).toEqual(['admin_candidates', 'admin_prs', 'admin_tasks']);
+  });
+  it('全部已登记的分支：按写入顺序读最近一窗、不按所有者过滤，窗口外的按标识补读', async () => {
+    const { source, queries } = memorySource({
+      admin_tasks: [task('a', 1, 'alice'), task('b', 2, 'bob'), task('c', 3, 'carol'), task('d', 4, 'alice')]
+    });
+    const branches = await new CollaborationReader(() => source).branches(workspace, { limit: 2, ids: ['a', 'd'] });
+    expect(branches.tasks.map(item => [item.id, item.ownerId])).toEqual([
+      ['a', 'alice'],
+      ['c', 'carol'],
+      ['d', 'alice']
+    ]);
+    expect(branches.earlier).toBe(true);
+    expect(queries.some(query => 'where' in query.query && 'owner_id' in query.query.where)).toBe(false);
+  });
+});
+
+describe('分支管理的读取（ADMIN-US-253）', () => {
+  it('分支投影带出归档时间、删除时间、状态修订号与最后变更：毫秒数，驱动读出的字符串同样换成数字；从未变化为 null', async () => {
+    const { source, queries } = memorySource({
+      admin_tasks: [
+        {
+          ...task('a', 1),
+          archived_at: '1700000000000',
+          deleted_at: 1700000000500,
+          state_revision: 3,
+          state_changed_at: '1700000000500',
+          state_changed_by: 'alice'
+        },
+        task('b', 2)
+      ]
+    });
+    const branches = await new CollaborationReader(() => source).branches(workspace, { limit: 10, ids: [] });
+    expect(branches.tasks[0]).toMatchObject({
+      id: 'a',
+      archivedAt: 1700000000000,
+      deletedAt: 1700000000500,
+      stateRevision: 3,
+      stateChangedAt: 1700000000500,
+      stateChangedBy: 'alice'
+    });
+    expect(branches.tasks[1]).toMatchObject({
+      id: 'b',
+      archivedAt: null,
+      deletedAt: null,
+      stateRevision: 0,
+      stateChangedAt: null,
+      stateChangedBy: null
+    });
+    const read = queries.find(item => item.view === 'admin_tasks');
+    expect(read?.query).toMatchObject({
+      columns: expect.arrayContaining([
+        'archived_at',
+        'deleted_at',
+        'state_revision',
+        'state_changed_at',
+        'state_changed_by'
+      ])
+    });
+  });
+
+  it('分支概览：按每批 50 个标识调读取函数 admin_branch_overview 并合并（同一标识只问一次）；不认识的标识不在结果里；读取函数返回 NULL 即无权访问', async () => {
+    const calls: Record<string, unknown>[] = [];
+    const ids = Array.from({ length: 120 }, (_, index) => `t${index}`);
+    const { source } = memorySource(
+      {},
+      {
+        admin_branch_overview: args => {
+          calls.push(args);
+          const batch = args['p_task_ids'] as string[];
+          return Object.fromEntries(
+            batch
+              .filter(id => id !== 't7')
+              .map(id => [
+                id,
+                {
+                  ahead: Number(id.slice(1)) % 3,
+                  behind: id === 't5' ? 101 : 0,
+                  pushedAt: id === 't0' ? null : '2026-12-04T10:00:00.000Z',
+                  request: id === 't1' ? { id: 'pr-1', title: '调价', status: 'review' } : null
+                }
+              ])
+          );
+        }
+      }
+    );
+    const overview = await new CollaborationReader(() => source).branchOverview(workspace, [...ids, 't1']);
+    expect(calls.map(args => (args['p_task_ids'] as string[]).length)).toEqual([50, 50, 20]);
+    expect(calls.every(args => args['p_team_id'] === 'team' && args['p_app_id'] === 'assets')).toBe(true);
+    expect(overview.size).toBe(119);
+    expect(overview.has('t7')).toBe(false);
+    expect(overview.get('t1')).toEqual({
+      ahead: 1,
+      behind: 0,
+      pushedAt: '2026-12-04T10:00:00.000Z',
+      request: { id: 'pr-1', title: '调价', status: 'review' }
+    });
+    expect(overview.get('t5')).toMatchObject({ behind: 101 });
+    expect(overview.get('t0')).toMatchObject({ ahead: 0, pushedAt: null, request: null });
+    await expect(new CollaborationReader(() => source).branchOverview(workspace, [])).resolves.toEqual(new Map());
+    expect(calls).toHaveLength(3);
+    const denied = new CollaborationReader(() => memorySource({}).source);
+    await expect(denied.branchOverview(workspace, ['t1'])).rejects.toMatchObject({ code: 'forbidden' });
+  });
+});

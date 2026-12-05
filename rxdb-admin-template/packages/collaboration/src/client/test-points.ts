@@ -1,0 +1,85 @@
+import type { Value } from '../model.js';
+
+/**
+ * 内核的测试注入点：浏览器用例在页面加载之前（`page.addInitScript`）往 `globalThis` 的 {@link testPointsKey} 上挂一组函数，
+ * 内核走到同名的步骤时调用它并等它结束。用例可以让它返回一个不会结束的 Promise，在这一步停住再关掉页面，模拟中途被打断；
+ * 生产页面不挂这些函数，走到注入点即刻继续。
+ */
+export const testPointsKey = '__adminCollaborationTestPoints';
+
+/**
+ * 内核里可注入的步骤：
+ * - `carry-written`：把已推送分支上的修改带到新分支（ADMIN-US-273）时，新分支已写入、原分支尚未放弃这些修改。
+ * - `pull-landing`：拉取已切到主干镜像、尚未导入任何版本（ADMIN-US-250 AC#3、AC#4：延长落地或在落地途中关页面）。
+ * - `first-load-page`：首次载入读到一页版本之后、导入之前（ADMIN-US-239：停住以观察进度，或抛出存储空间不足以注入本机写入失败）。
+ * - `restore-switched`：恢复到主干上的某个版本（ADMIN-US-258）时，新分支已在本机主干头建好并切过去、尚未恢复也尚未登记进本机记录
+ *   （AC#10：停住再关页面，模拟中途被打断；AC#6：抛错以注入恢复写入本机时失败）。
+ * - `save-written`：保存即得名（ADMIN-US-249 AC#8）时，保存已写入、名称还没写进本机记录：停住再关页面，模拟写入与得名之间页面被关掉（下次进入补上名称）。
+ * - `update-written`：更新分支（ADMIN-US-256）的第二段里，重放已写到新分支并核对过条数、本机记录尚未改指（已推送的分支也还没存成
+ *   版本、没发接替登记）：停住再关页面，模拟中途被打断（下次进入撤回）；抛错以注入写入之后的失败（回退、零变化）。
+ * - `switch-branch`：切到此设备已有的分支（ADMIN-US-249 AC#15）时，调平台切换分支之前：抛错以注入平台拒绝切换（位置与本机记录都不变）。
+ */
+export type TestPoint =
+  | 'carry-written'
+  | 'pull-landing'
+  | 'first-load-page'
+  | 'restore-switched'
+  | 'save-written'
+  | 'switch-branch'
+  | 'update-written';
+
+/**
+ * 内核里可由用例调小的时限与上限：页面加载之前在 {@link testPointsKey} 的对象上以同名的键挂一个正数。
+ * - `pull-stall-ms`：拉取时一页版本下载多久没有进展就按中途失败结束（ADMIN-US-250 AC#13）。
+ */
+export type TestLimit = 'pull-stall-ms';
+
+/**
+ * 走到一个测试注入点：页面上挂了同名的函数时调用它并等它结束，没有挂就立即结束。
+ *
+ * @param point - 步骤
+ */
+export async function reachTestPoint(point: TestPoint): Promise<void> {
+  const points: unknown = Reflect.get(globalThis, testPointsKey);
+  if (typeof points !== 'object' || points === null) return;
+  const hook: unknown = Reflect.get(points, point);
+  if (typeof hook === 'function') await (hook as () => unknown)();
+}
+
+/**
+ * 读一个可由用例调小的时限：页面上以同名的键挂了正的有限数时取它，否则取生产里的值。
+ *
+ * @param limit - 时限的名字
+ * @param fallback - 生产里的值（毫秒）
+ */
+export function testLimit(limit: TestLimit, fallback: number): number {
+  const points: unknown = Reflect.get(globalThis, testPointsKey);
+  if (typeof points !== 'object' || points === null) return fallback;
+  const value: unknown = Reflect.get(points, limit);
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+/** 一次直接写入的结果（{@link offerTestWrite}）：写进去的记录标识，以及写入前后本页记住的分支与库里的真实位置。 */
+export interface TestWriteResult {
+  readonly ids: readonly string[];
+  /** 写入前本页记住的平台分支；没有打开分支时为 null */
+  readonly before: string | null;
+  /** 写入之后本页记住的平台分支（写入途中可能已经跟随到别处） */
+  readonly after: string | null;
+  /** 写入之后库里的真实位置 */
+  readonly landed: string;
+}
+
+/**
+ * 把「直接写入」交给用例：页面加载之前挂了 {@link testPointsKey} 的对象时，在它的 `write` 键上放一个函数，用例（`page.evaluate`）调它按实体名与
+ * 字段值各写一条记录，不经界面、不经遮罩的任何拦截（ADMIN-US-250 AC#7、AC#9：模拟绕过界面的写入与停在主干镜像上的本机修改）。
+ * 生产页面没有挂那个对象，什么都不放。
+ *
+ * @param write - 按实体名与各条记录的字段值写入的函数
+ */
+export function offerTestWrite(
+  write: (entity: string, records: readonly Readonly<Record<string, Value>>[]) => Promise<TestWriteResult>
+): void {
+  const points: unknown = Reflect.get(globalThis, testPointsKey);
+  if (typeof points === 'object' && points !== null) Reflect.set(points, 'write', write);
+}

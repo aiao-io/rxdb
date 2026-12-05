@@ -1,0 +1,968 @@
+import { expect, test, type Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { auditActionsOf, auditCategories } from '../../src/client/audit-text.js';
+import { workbenchPath } from '../../src/client/space-directory.js';
+import { rolePresets } from '../../src/roles.js';
+import { roleFixture, type RoleFixture } from '../fixtures.js';
+import {
+  auditEntries,
+  auditEventIds,
+  auditFilters,
+  auditRows,
+  entryOf,
+  filteredAuditIds,
+  injectUnregisteredEvent,
+  maskedEmail,
+  reopenOffline,
+  restWrite,
+  shortIdOf,
+  traceOf,
+  traceRow
+} from '../support/audit.js';
+import {
+  accountContext,
+  act,
+  api,
+  bilingual,
+  editor,
+  enterWorkbench,
+  firstOpenOnNewDevice,
+  insertCategory,
+  issueInvitation,
+  login,
+  mergedElsewhere,
+  openView,
+  prepareConflict,
+  pushedElsewhere,
+  rest,
+  rows,
+  rpc,
+  scope,
+  secondTab,
+  state,
+  syncGroup,
+  t,
+  uiLanguage
+} from '../support/index.js';
+import { expectNoRetiredTerms } from '../support/terms.js';
+
+/** 审计页的地址（与 `audit-view.ts` 的 `auditPath()` 同一拼法；不导入视图模块，免得整套用例加载时拉进画布表格依赖）。 */
+function auditPath(filter: { category?: string | null; actor?: string | null }): string {
+  const query = new URLSearchParams();
+  if (filter.category) query.set('category', filter.category);
+  if (filter.actor) query.set('actor', filter.actor);
+  const search = query.toString();
+  return search ? `${workbenchPath('audit')}?${search}` : workbenchPath('audit');
+}
+
+/**
+ * 审计页（ADMIN-US-259 步骤一：页面与事件文案登记表；步骤二：服务端按类别与操作者筛选、筛选条件进地址、实时按当前筛选重读）的三端用例：
+ * 三个 Playwright 项目跑同一份文件，带 `@bilingual` 标签的用例在英文项目里再跑一遍（AC#10）。
+ *
+ * 入口是侧栏「协作」组的「审计」（`space-audit`），地址 `/audit`。页面 `audit-page`；条目 `audit-entry` 带 `data-action`、`data-category`、
+ * `data-registered` 与 `data-event-id`，操作者 `audit-entry-actor` 带 `data-state`，改前与改后 `audit-entry-change`，技术详情
+ * `audit-entry-details`（默认收起）；末尾 `audit-load-more` 或 `audit-end`；离线说明 `audit-offline`（`data-reason` 为 `offline` 或
+ * `never-loaded`）；筛选条 `audit-filter-category`、`audit-filter-actor`（离线时停用，原因 `audit-filter-reason`），地址里认不出的筛选
+ * `audit-filter-unknown` 带清除链接 `audit-filter-reset`。步骤三（审计详情的白名单、写入时的对象名称与脱敏邮箱、合并追溯）：已离开的
+ * 操作者显示写入时记下的脱敏邮箱（`data-state="departed"`）并带「已离开」；合并与一键合并的条目带收起的 `audit-entry-trace`，展开后
+ * 各项是 `audit-trace-*`（`data-state` 为 `pending` 或 `loaded`）。
+ */
+
+/** 一名成员此刻的授权代次（改权限命令要带它）。 */
+async function generationOf(page: Page, fixture: RoleFixture, userId: string) {
+  const [row] = await rows<{ generation: number }>(
+    page,
+    fixture,
+    `admin_members?${scope(fixture.workbench)}&user_id=eq.${userId}&select=generation`
+  );
+  expect(row, `成员 ${userId}`).toBeDefined();
+  return row!.generation;
+}
+
+/** 打开审计页，等第一页读到（末尾出现「加载更早」或「没有更早的事件」）。 */
+async function openAudit(page: Page) {
+  await enterWorkbench(page);
+  await openView(page, '审计');
+  await expect(page.getByTestId('audit-page')).toBeVisible();
+  await expect(page.getByTestId('audit-load-more').or(page.getByTestId('audit-end'))).toBeVisible();
+}
+
+/** 以页面里的会话绕过界面登记 `count` 条分支（每条一个 `task` 审计事件），十条一批并发。 */
+async function manyBranches(page: Page, fixture: RoleFixture, count: number) {
+  const { head } = await state(page, fixture, fixture.workbench);
+  for (let start = 0; start < count; start += 10)
+    await Promise.all(
+      Array.from({ length: Math.min(10, count - start) }, (_, index) =>
+        act(page, fixture.workbench, {
+          type: 'task',
+          id: randomUUID(),
+          name: `审计用分支 ${start + index + 1}`,
+          expectedHead: head
+        })
+      )
+    );
+}
+
+test(
+  '可读条目（AC#1 步骤一）：只读成员与管理员各自从侧栏进入审计页，看到同一批条目、新的在上；角色调整写明由编辑者改为只读成员，分支改名写明改前与改后，一键合并写明分支，时间可查看完整时间；默认没有 JSON 与内部标识，展开技术详情才列出标识；已退出的操作者显示写入时记下的脱敏邮箱并标为已离开',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request, 0, 'none');
+    const { admin, merger, editor: member, viewer } = fixture.accounts;
+    // 合并者一键合并一条分支后退出工作台；管理员把编辑者改为只读成员
+    const mergerSide = await accountContext(browser, baseURL, merger);
+    await enterWorkbench(mergerSide.page);
+    await mergedElsewhere(mergerSide.page, fixture, merger.id, '报价调整', insertCategory('报价'));
+    const left = await api(mergerSide.page, fixture.workbench, { type: 'leave' });
+    expect(left.status, JSON.stringify(left.body)).toBe(200);
+    await mergerSide.context.close();
+    await login(page, admin);
+    await enterWorkbench(page);
+    // 管理员推送一条分支后改名（ADMIN-US-253 的改名命令，结果带改前与改后的名称）
+    const { taskId } = await pushedElsewhere(page, fixture, admin.id, '报价调整（二）', insertCategory('二季度'));
+    await act(page, fixture.workbench, { type: 'rename_task', taskId, name: '三季度报价', expectedRevision: 0 });
+    await act(page, fixture.workbench, {
+      type: 'member',
+      userId: member.id,
+      permissions: [...rolePresets.viewer],
+      active: true,
+      expectedGeneration: await generationOf(page, fixture, member.id)
+    });
+    await openAudit(page);
+    const viewerSide = await accountContext(browser, baseURL, viewer);
+    await openAudit(viewerSide.page);
+    // 两人看到同一批条目，新的在上：最新的一条是角色调整
+    const ids = await auditEventIds(page);
+    expect(await auditEventIds(viewerSide.page)).toEqual(ids);
+    for (const side of [page, viewerSide.page]) {
+      await expect(auditEntries(side).first()).toHaveAttribute('data-action', 'member');
+      const role = entryOf(side, 'member').first();
+      await expect(role).toHaveAttribute('data-category', 'members');
+      await expect(role).toContainText(t('调整了 {v0} 的角色', { v0: member.email }));
+      await expect(role.getByTestId('audit-entry-change')).toHaveText(`${t('编辑者')} → ${t('只读成员')}`);
+      await expect(role.getByTestId('audit-entry-actor')).toHaveAttribute('data-state', 'member');
+      const merged = entryOf(side, 'merge_branch');
+      await expect(merged).toHaveAttribute('data-category', 'main');
+      await expect(merged).toContainText(t('一键把分支 {v0} 合并到主干', { v0: '报价调整' }));
+      // 合并者已退出：显示写入时记下的脱敏邮箱并标为已离开（步骤三）；他的退出条目也一样，完整邮箱不出现
+      for (const departed of [merged, entryOf(side, 'leave')]) {
+        await expect(departed.getByTestId('audit-entry-actor')).toHaveAttribute('data-state', 'departed');
+        await expect(departed.getByTestId('audit-entry-actor')).toHaveText(maskedEmail(merger.email));
+        await expect(departed).toContainText(t('已离开'));
+      }
+      // 两条首次推送，新的在上：管理员的「报价调整（二）」，然后是合并者的「报价调整」
+      await expect(entryOf(side, 'upload')).toHaveCount(2);
+      await expect(entryOf(side, 'upload')).toContainText([
+        t('首次推送了分支 {v0}', { v0: '报价调整（二）' }),
+        t('首次推送了分支 {v0}', { v0: '报价调整' })
+      ]);
+      await expect(entryOf(side, 'leave')).toContainText(t('退出了工作台'));
+      const renamed = entryOf(side, 'rename_task');
+      await expect(renamed).toHaveAttribute('data-category', 'branches');
+      await expect(renamed).toContainText(t('给分支改了名'));
+      await expect(renamed.getByTestId('audit-entry-change')).toHaveText('报价调整（二） → 三季度报价');
+      await expect(entryOf(side, 'bootstrap')).toHaveAttribute('data-category', 'workbench');
+      // 时间：相对时间，悬停给出完整时间
+      await expect(role.locator('time')).toHaveAttribute('title', /\d/);
+      // 默认没有 JSON 与内部标识；技术详情收起
+      const visible = (await auditEntries(side).allInnerTexts()).join('\n');
+      expect(visible).not.toMatch(/[{}"]/);
+      for (const id of ids) expect(visible).not.toContain(id);
+      expect(visible).not.toContain(merger.id);
+      expect(visible).not.toContain(merger.email);
+      await expect(role.getByTestId('audit-entry-details')).not.toHaveAttribute('open', '');
+      await expect(role.getByTestId('audit-entry-details').locator('dl')).toHaveCount(0);
+    }
+    // 一键合并的合并追溯：合并人、主干版本的合并人与他在分支上的版本同样写写入时记下的脱敏邮箱并标「已离开」，不写短标识
+    const landed = entryOf(page, 'merge_branch');
+    await traceOf(landed).locator('summary').click();
+    for (const part of ['merger', 'version', 'branch-versions'])
+      await expect(traceRow(landed, part), part).toHaveAttribute('data-state', 'loaded', { timeout: 20_000 });
+    for (const part of ['merger', 'version']) {
+      await expect(traceRow(landed, part), part).toContainText(maskedEmail(merger.email));
+      await expect(traceRow(landed, part), part).toContainText(t('已离开'));
+    }
+    await expect(traceRow(landed, 'version')).toContainText(`${t('合并人')} ${maskedEmail(merger.email)}`);
+    await expect(traceRow(landed, 'branch-versions')).toContainText(`${t('作者')} ${maskedEmail(merger.email)}`);
+    const traced = await traceOf(landed).innerText();
+    expect(traced).not.toContain(merger.email);
+    expect(traced).not.toContain(shortIdOf(merger.id));
+    // 展开技术详情才列出事件标识、操作标识与对象标识
+    const details = entryOf(page, 'member').first().getByTestId('audit-entry-details');
+    await details.locator('summary').click();
+    await expect(details.locator('dt')).toContainText([t('事件标识'), t('操作标识'), t('操作者标识'), t('对象标识')]);
+    await expect(details).toContainText(ids[0]);
+    await expect(details).toContainText(member.id);
+    expect(await details.innerText()).not.toMatch(/[{}"]/);
+    await viewerSide.context.close();
+  }
+);
+
+test(
+  '未登记的事件（AC#3）：审计页读到一条登记表里没有的事件，显示为未登记的事件并带上动作名，可以展开技术详情；其余条目不受影响、不丢条目',
+  bilingual,
+  async ({ page }) => {
+    const fixture = await roleFixture(page.request);
+    await login(page, fixture.accounts.admin);
+    await enterWorkbench(page);
+    const stored = (await auditRows(page, fixture, fixture.workbench)).body as unknown[];
+    const injected = await injectUnregisteredEvent(page, 'transfer_branch');
+    await openAudit(page);
+    await expect(auditEntries(page)).toHaveCount(stored.length + 1);
+    const unknown = page.locator(`[data-testid="audit-entry"][data-event-id="${injected.id}"]`);
+    await expect(unknown).toHaveAttribute('data-registered', 'false');
+    await expect(unknown).not.toHaveAttribute('data-category', /.*/);
+    await expect(unknown).toContainText(t('未登记的事件'));
+    await expect(unknown.locator('code')).toHaveText('transfer_branch');
+    const details = unknown.getByTestId('audit-entry-details');
+    await details.locator('summary').click();
+    await expect(details).toContainText(injected.id);
+    await expect(details).toContainText(injected.operationId);
+    // 其余条目照常可读：都已登记，初始化与邀请各有句子
+    await expect(page.locator('[data-testid="audit-entry"][data-registered="false"]')).toHaveCount(1);
+    await expect(entryOf(page, 'bootstrap')).toContainText(t('初始化了工作台'));
+    await expect(entryOf(page, 'invite').first()).toHaveAttribute('data-registered', 'true');
+    await expectNoRetiredTerms(page, uiLanguage());
+  }
+);
+
+test(
+  '离线（AC#7 第一个场景，AC#10 的键盘）：已加载两页审计后断网，已加载的条目保留，页面写明离线与读取时间，加载更早与筛选停用并写明需要联网、点了不发请求；联网后恢复，条目不重复。只用键盘加载更早与展开技术详情',
+  bilingual,
+  async ({ page }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request);
+    await login(page, fixture.accounts.admin);
+    await enterWorkbench(page);
+    // 夹具已写下初始化与邀请、接受；再登记 100 条分支，审计超过两页
+    await manyBranches(page, fixture, 100);
+    const total = ((await auditRows(page, fixture, fixture.workbench)).body as unknown[]).length;
+    expect(total).toBeGreaterThan(100);
+    await openAudit(page);
+    await expect(auditEntries(page)).toHaveCount(50);
+    // 只用键盘：聚焦「加载更早的事件」按 Enter，读下一页
+    const more = page.getByTestId('audit-load-more');
+    await more.focus();
+    await page.keyboard.press('Enter');
+    await expect(auditEntries(page)).toHaveCount(100, { timeout: 15_000 });
+    await expect(more).toBeVisible();
+    // 只用键盘展开技术详情：聚焦摘要按 Enter
+    const summary = auditEntries(page).first().getByTestId('audit-entry-details').locator('summary');
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    await expect(auditEntries(page).first().getByTestId('audit-entry-details').locator('dt').first()).toHaveText(
+      t('事件标识')
+    );
+    const loaded = await auditEventIds(page);
+    await page.context().setOffline(true);
+    const cloud: string[] = [];
+    page.on('request', request => {
+      if (/\/rest\/v1\//.test(request.url())) cloud.push(request.url());
+    });
+    const note = page.getByTestId('audit-offline');
+    await expect(note).toHaveAttribute('data-reason', 'offline');
+    await expect(note).toContainText(
+      t('当前离线：显示的是 {v0} 读到的条目；加载更早的事件与切换筛选需要联网').split('{v0}')[0]!
+    );
+    expect(await auditEventIds(page)).toEqual(loaded);
+    await expect(more).toHaveAttribute('aria-disabled', 'true');
+    await expect(more).toHaveAttribute('data-disabled-reason', 'offline');
+    await expect(page.getByTestId('audit-load-more-reason')).toHaveText(t('需要联网'));
+    // 筛选同样停用并写明需要联网
+    for (const filter of Object.values(auditFilters(page))) {
+      await expect(filter).toBeDisabled();
+      await expect(filter).toHaveAttribute('data-disabled-reason', 'offline');
+    }
+    await expect(page.getByTestId('audit-filter-reason')).toHaveText(t('需要联网'));
+    // 停用的按钮带 aria-disabled，Playwright 不认为它可点：强制点一下，确认什么也不发生
+    await more.click({ force: true });
+    await expect(auditEntries(page)).toHaveCount(100);
+    expect(cloud).toEqual([]);
+    await page.context().setOffline(false);
+    await expect(note).toHaveCount(0, { timeout: 20_000 });
+    await expect(more).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(auditFilters(page).category).toBeEnabled();
+    await more.click();
+    await expect(page.getByTestId('audit-end')).toHaveText(t('没有更早的事件'), { timeout: 15_000 });
+    const all = await auditEventIds(page);
+    expect(new Set(all).size).toBe(all.length);
+    expect(all).toHaveLength(total);
+    expect(all.slice(0, 100)).toEqual(loaded);
+  }
+);
+
+test(
+  '离线冷启动（AC#7 第二个场景）：此设备进入过工作台、离线关掉全部标签页后直接打开审计地址，页面写明查看审计需要联网，不显示空列表，不发云端请求',
+  bilingual,
+  async ({ page }) => {
+    const fixture = await roleFixture(page.request);
+    await login(page, fixture.accounts.editor, '/my-changes');
+    await expect(syncGroup(page)).toBeVisible(firstOpenOnNewDevice);
+    await expect(page.locator('.collaboration')).toHaveAttribute('data-offline-ready', 'true', { timeout: 30_000 });
+    await expect(editor(page)).toHaveCount(0);
+    const { page: offline, cloud } = await reopenOffline(page.context(), '/audit');
+    const note = offline.getByTestId('audit-offline');
+    await expect(note).toHaveAttribute('data-reason', 'never-loaded', { timeout: 20_000 });
+    await expect(note).toContainText(t('查看审计需要联网：恢复联网后即可查看'));
+    await expect(offline.getByTestId('audit-page')).toBeVisible();
+    await expect(auditEntries(offline)).toHaveCount(0);
+    await expect(offline.getByTestId('audit-end')).toHaveCount(0);
+    expect(cloud).toEqual([]);
+    await offline.context().setOffline(false);
+  }
+);
+
+test(
+  '隔离与只读（AC#8）：非成员看到「还不是成员」页、刚被移出的成员看到无权访问页，都没有审计条目；两人以有效会话直接读审计分页为空、审计投影为零行；管理员对审计表的插入、修改与删除全部被拒，审计的条数与内容不变；条目与技术详情里没有邀请令牌、令牌摘要与受邀邮箱',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request, 1);
+    const { admin, editor: member } = fixture.accounts;
+    const [outsider] = fixture.extra;
+    const space = fixture.workbench;
+    // 编辑者先进入过工作台（此设备留有副本），随后被管理员移出
+    const memberSide = await accountContext(browser, baseURL, member);
+    await enterWorkbench(memberSide.page);
+    await login(page, admin);
+    await enterWorkbench(page);
+    // 管理员邀请一个邮箱：令牌摘要与受邀邮箱都不能出现在审计页上
+    const invitee = `audit-${randomUUID().slice(0, 8)}@example.test`;
+    const tokenHash = `audit-token-${randomUUID()}`;
+    await act(page, space, {
+      type: 'invite',
+      id: randomUUID(),
+      email: invitee,
+      permissions: [...rolePresets.editor],
+      tokenHash,
+      expiresAt: Date.now() + 3_600_000,
+      expectedVersion: 0
+    });
+    await act(page, space, {
+      type: 'member',
+      userId: member.id,
+      permissions: [],
+      active: false,
+      expectedGeneration: await generationOf(page, fixture, member.id)
+    });
+    const args = { p_team_id: space.teamId, p_app_id: space.appId, p_before: null, p_limit: 10 };
+    // 刚被移出的成员：无权访问页，没有审计条目；直接读为空
+    await memberSide.page.goto('/audit');
+    await expect(memberSide.page.getByTestId('space-unavailable')).toHaveAttribute(
+      'data-reason',
+      'no-access',
+      firstOpenOnNewDevice
+    );
+    await expect(auditEntries(memberSide.page)).toHaveCount(0);
+    await expect(memberSide.page.locator('body')).not.toContainText(space.name);
+    expect(await rpc(memberSide.page, fixture, 'admin_audit_page', args)).toEqual({ status: 200, body: null });
+    expect(await auditRows(memberSide.page, fixture, space)).toEqual({ status: 200, body: [] });
+    await memberSide.context.close();
+    // 非成员：「还不是成员」页，没有审计条目；直接读为空
+    const outsiderSide = await accountContext(browser, baseURL, outsider, '/audit');
+    await expect(outsiderSide.page.getByTestId('space-unavailable')).toHaveAttribute(
+      'data-reason',
+      'not-member',
+      firstOpenOnNewDevice
+    );
+    await expect(auditEntries(outsiderSide.page)).toHaveCount(0);
+    expect(await rpc(outsiderSide.page, fixture, 'admin_audit_page', args)).toEqual({ status: 200, body: null });
+    expect(await auditRows(outsiderSide.page, fixture, space)).toEqual({ status: 200, body: [] });
+    await outsiderSide.context.close();
+    // 管理员对审计表的三种写请求全部被拒，审计不变
+    const before = await auditRows(page, fixture, space);
+    expect(before.status).toBe(200);
+    const [first] = before.body as { id: string; details: Record<string, unknown> }[];
+    const writes = [
+      restWrite(page, fixture, 'POST', 'admin_audit', {
+        team_id: space.teamId,
+        app_id: space.appId,
+        id: randomUUID(),
+        actor_id: admin.id,
+        action: 'bootstrap',
+        details: {}
+      }),
+      restWrite(page, fixture, 'PATCH', `admin_audit?${scope(space)}&id=eq.${first!.id}`, { action: 'tampered' }),
+      restWrite(page, fixture, 'DELETE', `admin_audit?${scope(space)}`)
+    ];
+    for (const response of await Promise.all(writes)) {
+      expect(response.status, response.text).not.toBeLessThan(400);
+      expect(response.status, response.text).toBeLessThan(500);
+    }
+    expect(await auditRows(page, fixture, space)).toEqual(before);
+    // 条目与技术详情里没有邀请令牌、令牌摘要与受邀邮箱
+    await openAudit(page);
+    const invited = entryOf(page, 'invite').first();
+    // 步骤三起邀请条目写明受邀人的脱敏邮箱与角色；完整邮箱仍不出现
+    await expect(invited).toContainText(t('邀请了 {v0}，角色为 {v1}', { v0: maskedEmail(invitee), v1: t('编辑者') }));
+    for (const entry of await auditEntries(page).all())
+      await entry.getByTestId('audit-entry-details').locator('summary').click();
+    await expect(auditEntries(page).first().getByTestId('audit-entry-details').locator('dl')).toBeVisible();
+    const text = await page.getByTestId('audit-page').innerText();
+    expect(text).not.toContain(invitee);
+    expect(text).not.toContain(tokenHash);
+  }
+);
+
+test(
+  '筛选（AC#4，AC#10 的键盘）：选类别「成员与邀请」、操作者选管理员，连续加载更早到末尾——只出现符合条件的条目、不漏不重、每次加载 50 条，到末尾写明没有更早的事件；筛选写在地址里，刷新后保持，另一名成员打开同一地址看到相同的结果',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request);
+    const { admin, editor: member, viewer } = fixture.accounts;
+    const space = fixture.workbench;
+    await login(page, admin);
+    await enterWorkbench(page);
+    // 多个类别、多名操作者：管理员邀请又撤销 55 次（成员与邀请，110 条），每三轮穿插登记两条分支（管理员与编辑者轮流）
+    const memberSide = await accountContext(browser, baseURL, member);
+    await enterWorkbench(memberSide.page);
+    for (let round = 0; round < 55; round++) {
+      const id = randomUUID();
+      await act(page, space, {
+        type: 'invite',
+        id,
+        email: `audit-filter-${randomUUID().slice(0, 8)}@example.test`,
+        permissions: [...rolePresets.viewer],
+        tokenHash: `audit-filter-${randomUUID()}`,
+        expiresAt: Date.now() + 3_600_000,
+        expectedVersion: 0
+      });
+      await act(page, space, { type: 'revoke_invite', id, expectedVersion: 1 });
+      if (round % 3 === 0) await manyBranches(round % 2 ? page : memberSide.page, fixture, 2);
+    }
+    await memberSide.context.close();
+    const filter = { category: 'members', actor: admin.id } as const;
+    const expected = await filteredAuditIds(page, fixture, space, {
+      actions: auditActionsOf('members'),
+      actorId: admin.id
+    });
+    expect(expected.length).toBeGreaterThan(100);
+    expect(((await auditRows(page, fixture, space)).body as unknown[]).length).toBeGreaterThan(120);
+    // 升级前写下的订阅与标记通知已读在默认视图与筛选里都不出现：夹具造不出旧行，由集成测试「升级前写下的订阅与标记通知已读不出现」覆盖
+    await openAudit(page);
+    // 筛选是原生下拉：在获得焦点的下拉上选取（各平台按方向键的行为不同，取值用 selectOption）；换了条件按新地址重绘之后焦点仍在
+    // 同一个下拉上，不再用脚本把焦点放回去，类别之后直接按 Tab 到操作者
+    const { category, actor } = auditFilters(page);
+    await category.focus();
+    await category.selectOption(filter.category);
+    await expect(page).toHaveURL(/[?&]category=members/);
+    await expect(category).toHaveValue(filter.category);
+    await expect(category).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(actor).toBeFocused();
+    await actor.selectOption(filter.actor);
+    await expect(page).toHaveURL(new RegExp(`${auditPath(filter).replace('?', '\\?')}$`));
+    // 焦点留在操作者下拉上时第一页照常显示（重绘不因焦点在下拉上推迟），之后焦点仍在那里
+    await expect(auditEntries(page)).toHaveCount(50, { timeout: 15_000 });
+    await expect(actor).toBeFocused();
+    // 逐页加载到末尾：每次 50 条，全部符合条件，不重复
+    const more = page.getByTestId('audit-load-more');
+    for (let shown = 50; shown < expected.length; shown += 50) {
+      await more.focus();
+      await page.keyboard.press('Enter');
+      await expect(auditEntries(page)).toHaveCount(Math.min(shown + 50, expected.length), { timeout: 15_000 });
+    }
+    await expect(page.getByTestId('audit-end')).toHaveText(t('没有更早的事件'));
+    expect(await auditEventIds(page)).toEqual(expected);
+    for (const entry of await auditEntries(page).all()) {
+      await expect(entry).toHaveAttribute('data-category', 'members');
+      await expect(entry.getByTestId('audit-entry-actor')).toHaveText(admin.email);
+    }
+    // 刷新后保持
+    await page.reload();
+    await expect(auditEntries(page)).toHaveCount(50, { timeout: 20_000 });
+    await expect(category).toHaveValue(filter.category);
+    await expect(actor).toHaveValue(filter.actor);
+    expect(await auditEventIds(page)).toEqual(expected.slice(0, 50));
+    // 另一名成员（只读成员）打开同一地址：同样的筛选结果
+    const viewerSide = await accountContext(browser, baseURL, viewer, auditPath(filter));
+    await expect(auditEntries(viewerSide.page)).toHaveCount(50, { timeout: 30_000 });
+    await expect(auditFilters(viewerSide.page).category).toHaveValue(filter.category);
+    expect(await auditEventIds(viewerSide.page)).toEqual(expected.slice(0, 50));
+    await viewerSide.context.close();
+  }
+);
+
+test(
+  '地址里认不出的筛选（AC#4）：类别写错时写明认不出的条件、不显示列表，点「清除筛选」回到全部事件',
+  bilingual,
+  async ({ page }) => {
+    const fixture = await roleFixture(page.request);
+    await login(page, fixture.accounts.admin, '/audit?category=transfers');
+    await enterWorkbench(page);
+    const unknown = page.getByTestId('audit-filter-unknown');
+    await expect(unknown).toContainText('category=transfers', { timeout: 20_000 });
+    await expect(auditEntries(page)).toHaveCount(0);
+    await page.getByTestId('audit-filter-reset').click();
+    await expect(page).toHaveURL(/\/audit$/);
+    await expect(unknown).toHaveCount(0);
+    await expect(entryOf(page, 'bootstrap')).toHaveCount(1, { timeout: 15_000 });
+    await expectNoRetiredTerms(page, uiLanguage());
+  }
+);
+
+test(
+  '实时（AC#6）：甲开着两个审计页，一个默认视图、一个筛选为「分支」；乙给分支改名、丙发表一条评论，甲不刷新——默认视图里两条都出现在顶部、各一次，「分支」只出现改名这一条',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request);
+    const { admin, editor: member, reviewer } = fixture.accounts;
+    const space = fixture.workbench;
+    // 乙（编辑者）推送一条分支并为它建变更请求，丙（审核者）稍后在上面发表评论
+    const memberSide = await accountContext(browser, baseURL, member);
+    await enterWorkbench(memberSide.page);
+    const { taskId } = await pushedElsewhere(memberSide.page, fixture, member.id, '报价调整', insertCategory('报价'));
+    const prId = randomUUID();
+    await act(memberSide.page, space, {
+      type: 'pr',
+      id: prId,
+      taskId,
+      title: '报价调整',
+      description: '',
+      target: 'shared'
+    });
+    const reviewerSide = await accountContext(browser, baseURL, reviewer);
+    await enterWorkbench(reviewerSide.page);
+    // 甲（管理员）开着两个审计页
+    await login(page, admin);
+    await openAudit(page);
+    const branchesPage = await secondTab(page, auditPath({ category: 'branches', actor: null }));
+    await expect(auditFilters(branchesPage).category).toHaveValue('branches', { timeout: 30_000 });
+    await expect(branchesPage.getByTestId('audit-load-more').or(branchesPage.getByTestId('audit-end'))).toBeVisible();
+    const defaultBefore = await auditEventIds(page);
+    const branchesBefore = await auditEventIds(branchesPage);
+    // 乙改名、丙评论
+    await act(memberSide.page, space, { type: 'rename_task', taskId, name: '三季度报价', expectedRevision: 0 });
+    await act(reviewerSide.page, space, {
+      type: 'thread',
+      id: randomUUID(),
+      prId,
+      candidateId: null,
+      recordId: null,
+      field: null,
+      body: '请再核对一下报价',
+      required: false,
+      mentions: []
+    });
+    // 默认视图：顶部是评论与改名，各一次，此前的条目原样接在后面
+    await expect(auditEntries(page).first()).toHaveAttribute('data-action', 'thread', { timeout: 20_000 });
+    await expect(auditEntries(page).nth(1)).toHaveAttribute('data-action', 'rename_task');
+    const defaultAfter = await auditEventIds(page);
+    expect(new Set(defaultAfter).size).toBe(defaultAfter.length);
+    expect(defaultAfter.slice(2, 2 + defaultBefore.length)).toEqual(defaultBefore.slice(0, defaultAfter.length - 2));
+    await expect(entryOf(page, 'rename_task')).toHaveCount(1);
+    await expect(entryOf(page, 'thread')).toHaveCount(1);
+    // 「分支」：只多了改名这一条，没有评论
+    await expect(auditEntries(branchesPage).first()).toHaveAttribute('data-action', 'rename_task', { timeout: 20_000 });
+    const branchesAfter = await auditEventIds(branchesPage);
+    expect(branchesAfter.slice(1)).toEqual(branchesBefore.slice(0, branchesAfter.length - 1));
+    await expect(entryOf(branchesPage, 'thread')).toHaveCount(0);
+    for (const entry of await auditEntries(branchesPage).all())
+      await expect(entry).toHaveAttribute('data-category', 'branches');
+    await branchesPage.close();
+    await memberSide.context.close();
+    await reviewerSide.context.close();
+  }
+);
+
+test(
+  '停用词走查（AC#10）：审计页上初始化、邀请、角色调整、分支与合并的条目，中文与英文都没有停用说法',
+  bilingual,
+  async ({ page }) => {
+    const fixture = await roleFixture(page.request, 0, 'none');
+    const { admin, editor: member } = fixture.accounts;
+    await login(page, admin);
+    await enterWorkbench(page);
+    await mergedElsewhere(page, fixture, admin.id, '走查的分支', insertCategory('走查'));
+    await act(page, fixture.workbench, {
+      type: 'member',
+      userId: member.id,
+      permissions: [...rolePresets.reviewer],
+      active: true,
+      expectedGeneration: await generationOf(page, fixture, member.id)
+    });
+    await openAudit(page);
+    await expect(entryOf(page, 'merge_branch')).toBeVisible();
+    await expectNoRetiredTerms(page, uiLanguage());
+    const details = entryOf(page, 'merge_branch').getByTestId('audit-entry-details');
+    await details.locator('summary').click();
+    await expect(details.locator('dl')).toBeVisible();
+    await expectNoRetiredTerms(page, uiLanguage());
+  }
+);
+
+/** 某名审核者在一条变更请求上的审核修订号（他自己的结论与撤销他的阻塞意见都算），下一次结论要带它。 */
+async function reviewRevisionOf(page: Page, fixture: RoleFixture, prId: string, reviewerId: string) {
+  const reviews = await rows<{
+    reviewer_id: string;
+    decision: string;
+    dismissed_reviewer_id: string | null;
+    revision: number;
+  }>(
+    page,
+    fixture,
+    `admin_reviews?${scope(fixture.workbench)}&pr_id=eq.${prId}&select=reviewer_id,decision,dismissed_reviewer_id,revision`
+  );
+  return reviews
+    .filter(review =>
+      review.decision === 'dismiss' ? review.dismissed_reviewer_id === reviewerId : review.reviewer_id === reviewerId
+    )
+    .reduce((revision, review) => Math.max(revision, review.revision), 0);
+}
+
+test(
+  '成员与邀请（AC#2 步骤三）：邀请的创建、撤销与拒绝写明受邀人的脱敏邮箱与角色，接受写明以什么角色加入，退出与移出写明是谁离开（移出另写明操作者）；只读成员与管理员看到的一样，完整邮箱不出现；逐个类别筛选，每条都归在所选类别下，没有只显示内部动作名的条目',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request, 2);
+    const { admin, editor: member, merger, viewer } = fixture.accounts;
+    const [declining, revoked] = fixture.extra;
+    const space = fixture.workbench;
+    await login(page, admin);
+    await enterWorkbench(page);
+    // 管理员邀请一人为审核者后撤销；邀请另一人为只读成员，由他本人拒绝
+    const revokedInvite = await issueInvitation(page, space, revoked.email, { role: 'reviewer' });
+    await act(page, space, { type: 'revoke_invite', id: revokedInvite.id, expectedVersion: 1 });
+    const declinedInvite = await issueInvitation(page, space, declining.email, { role: 'viewer' });
+    const guest = await accountContext(browser, baseURL, declining);
+    await act(guest.page, space, { type: 'decline_invite', id: declinedInvite.id, tokenHash: declinedInvite.token });
+    await guest.context.close();
+    // 编辑者自己退出，管理员把合并者移出
+    const memberSide = await accountContext(browser, baseURL, member);
+    await enterWorkbench(memberSide.page);
+    await act(memberSide.page, space, { type: 'leave' });
+    await memberSide.context.close();
+    await act(page, space, {
+      type: 'member',
+      userId: merger.id,
+      permissions: [],
+      active: false,
+      expectedGeneration: await generationOf(page, fixture, merger.id)
+    });
+    await openAudit(page);
+    const viewerSide = await accountContext(browser, baseURL, viewer);
+    await openAudit(viewerSide.page);
+    expect(await auditEventIds(viewerSide.page)).toEqual(await auditEventIds(page));
+    for (const side of [page, viewerSide.page]) {
+      // 邀请的创建（新的在上）：受邀人的脱敏邮箱与角色
+      await expect(entryOf(side, 'invite')).toContainText([
+        t('邀请了 {v0}，角色为 {v1}', { v0: maskedEmail(declining.email), v1: t('只读成员') }),
+        t('邀请了 {v0}，角色为 {v1}', { v0: maskedEmail(revoked.email), v1: t('审核者') })
+      ]);
+      await expect(entryOf(side, 'revoke_invite')).toContainText(
+        t('撤销了对 {v0} 的邀请，角色为 {v1}', { v0: maskedEmail(revoked.email), v1: t('审核者') })
+      );
+      // 拒绝的人从来不是成员：操作者处是受邀人写入时的脱敏邮箱
+      const declined = entryOf(side, 'decline_invite');
+      await expect(declined.getByTestId('audit-entry-actor')).toHaveAttribute('data-state', 'invitee');
+      await expect(declined.getByTestId('audit-entry-actor')).toHaveText(maskedEmail(declining.email));
+      await expect(declined).toContainText(t('拒绝了邀请，角色为 {v0}', { v0: t('只读成员') }));
+      // 接受：夹具里只读成员接受了邀请，写明以什么角色加入
+      await expect(
+        entryOf(side, 'accept_invite').filter({
+          has: side.getByTestId('audit-entry-actor').getByText(viewer.email, { exact: true })
+        })
+      ).toContainText(t('接受邀请，以 {v0} 加入了工作台', { v0: t('只读成员') }));
+      // 退出：操作者就是离开的人（已离开，显示脱敏邮箱）
+      const left = entryOf(side, 'leave');
+      await expect(left.getByTestId('audit-entry-actor')).toHaveAttribute('data-state', 'departed');
+      await expect(left.getByTestId('audit-entry-actor')).toHaveText(maskedEmail(member.email));
+      await expect(left).toContainText(t('退出了工作台'));
+      // 移出：操作者是管理员，句子里是被移出者写入时的脱敏邮箱
+      const removed = entryOf(side, 'member').first();
+      await expect(removed.getByTestId('audit-entry-actor')).toHaveText(admin.email);
+      await expect(removed).toContainText(t('把 {v0} 移出了工作台', { v0: maskedEmail(merger.email) }));
+      const text = await side.getByTestId('audit-page').innerText();
+      for (const email of [declining.email, revoked.email, member.email, merger.email])
+        expect(text).not.toContain(email.toLowerCase());
+    }
+    await viewerSide.context.close();
+    // 逐个类别筛选：每条都归在所选类别下、都已登记（没有只显示内部动作名的条目）
+    const { category } = auditFilters(page);
+    for (const key of auditCategories) {
+      await category.selectOption(key);
+      await expect(page).toHaveURL(new RegExp(`[?&]category=${key}`));
+      await expect(page.getByTestId('audit-load-more').or(page.getByTestId('audit-end'))).toBeVisible({
+        timeout: 15_000
+      });
+      // 换了条件之后旧列表会先留一会儿：按「没有别的类别的条目」等到新结果
+      await expect(page.locator(`[data-testid="audit-entry"]:not([data-category="${key}"])`)).toHaveCount(0, {
+        timeout: 15_000
+      });
+      await expect(page.locator('[data-testid="audit-entry"][data-registered="false"]')).toHaveCount(0);
+      if (key === 'workbench' || key === 'members') await expect(auditEntries(page)).not.toHaveCount(0);
+    }
+    await expectNoRetiredTerms(page, uiLanguage());
+  }
+);
+
+test(
+  '合并追溯（AC#5）：一条变更请求经冲突选择、一次退回修改被撤销、两人批准后合并；审计里「合并到主干」的条目带收起的合并追溯，展开后列出变更请求、合并预览、逐项的冲突选择（记录显示名，不写取值）、批准人、被撤销的阻塞意见及理由、主干保护修订与档、合并人，主干版本写作「合并：〈标题〉」只标合并人并可跳到历史页的那个版本，来源分支上的版本标作者；没有直接推送的写法',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request);
+    const space = fixture.workbench;
+    const { admin, editor: author, merger, reviewer } = fixture.accounts;
+    await login(page, admin);
+    await enterWorkbench(page);
+    const authorSide = await accountContext(browser, baseURL, author);
+    const mergerSide = await accountContext(browser, baseURL, merger);
+    const reviewerSide = await accountContext(browser, baseURL, reviewer);
+    // 冲突基线：作者的变更请求停在待审核，与主干在「状态」上有一处冲突
+    const baseline = await prepareConflict(
+      {
+        editor: { page: authorSide.page, id: author.id },
+        merger: { page: mergerSide.page, id: merger.id },
+        reviewer: { page: reviewerSide.page, id: reviewer.id }
+      },
+      fixture,
+      space,
+      randomUUID()
+    );
+    const prId = baseline.pr.id;
+    const pr = (await state(page, fixture, space)).prs.find(item => item.id === prId)!;
+    // 合并者按分支的取值处理冲突，生成合并预览
+    const candidate = await act(mergerSide.page, space, {
+      type: 'candidate',
+      prId,
+      expectedRevision: pr.revision,
+      resolutions: [{ key: `${baseline.recordId}/status`, choice: 'source' }]
+    });
+    const candidateId = String(candidate['candidateId']);
+    const verdict = (decision: 'approve' | 'request_changes', reason: string, expectedRevision: number) => ({
+      type: 'review',
+      prId,
+      candidateId,
+      expectedSource: baseline.pr.source,
+      decision,
+      reason,
+      expectedRevision
+    });
+    // 审核者先批准、随后退回修改，管理员撤销这条阻塞意见并写明理由（审核者没有再批准，他那条批准不算）；之后管理员与合并者各自批准
+    await act(reviewerSide.page, space, verdict('approve', '', 0));
+    await act(
+      reviewerSide.page,
+      space,
+      verdict('request_changes', '价格要再核对', await reviewRevisionOf(page, fixture, prId, reviewer.id))
+    );
+    await act(page, space, {
+      type: 'dismiss',
+      prId,
+      reviewerId: reviewer.id,
+      reason: '已与作者核对',
+      expectedRevision: await reviewRevisionOf(page, fixture, prId, reviewer.id)
+    });
+    await act(page, space, verdict('approve', '', await reviewRevisionOf(page, fixture, prId, admin.id)));
+    await act(mergerSide.page, space, verdict('approve', '', await reviewRevisionOf(page, fixture, prId, merger.id)));
+    const before = await state(page, fixture, space);
+    await act(mergerSide.page, space, {
+      type: 'merge',
+      prId,
+      candidateId,
+      expectedSource: baseline.pr.source,
+      expectedTarget: before.head
+    });
+    const after = await state(page, fixture, space);
+    for (const side of [authorSide, mergerSide, reviewerSide]) await side.context.close();
+
+    await openAudit(page);
+    const merged = entryOf(page, 'merge').filter({ hasText: baseline.pr.title });
+    await expect(merged).toHaveCount(1);
+    await expect(merged).toContainText(t('把变更请求 {v0} 合并到主干', { v0: baseline.pr.title }));
+    // 默认收起、什么都不读；别的条目没有合并追溯
+    const trace = traceOf(merged);
+    await expect(trace).not.toHaveAttribute('open', '');
+    await expect(trace.locator('dl')).toHaveCount(0);
+    await expect(entryOf(page, 'review').first().getByTestId('audit-entry-trace')).toHaveCount(0);
+    await expect(entryOf(page, 'dismiss').getByTestId('audit-entry-trace')).toHaveCount(0);
+    // 只用键盘展开
+    await trace.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    const live = { timeout: 20_000 };
+    for (const part of [
+      'request',
+      'preview',
+      'resolutions',
+      'approvers',
+      'dismissed',
+      'policy',
+      'merger',
+      'version',
+      'branch-versions'
+    ])
+      await expect(traceRow(merged, part), part).toHaveAttribute('data-state', 'loaded', live);
+    // 变更请求：标题链到变更请求页
+    const request = traceRow(merged, 'request').getByRole('link');
+    await expect(request).toHaveText(baseline.pr.title);
+    await expect(request).toHaveAttribute('href', `/changes/${prId}`);
+    // 合并预览：由合并者生成
+    await expect(traceRow(merged, 'preview')).toContainText(merger.email);
+    // 冲突选择：记录用显示名，写明用了分支的取值，不写取值本身
+    const resolutions = traceRow(merged, 'resolutions');
+    await expect(resolutions.locator('li')).toHaveCount(1);
+    await expect(resolutions).toContainText(String(baseline.values.merger.fields['name']));
+    await expect(resolutions).toContainText(t('用分支的'));
+    for (const value of [baseline.values.editor.fields['status'], baseline.values.merger.fields['status']])
+      await expect(resolutions).not.toContainText(String(value));
+    // 批准人：合并时计入的管理员与合并者；先批准后退回修改（阻塞意见被撤销）的审核者不算，作者不能批准
+    const approvers = traceRow(merged, 'approvers');
+    await expect(approvers).toContainText(admin.email);
+    await expect(approvers).toContainText(merger.email);
+    await expect(approvers).not.toContainText(reviewer.email);
+    await expect(approvers).not.toContainText(author.email);
+    // 被撤销的阻塞意见：谁撤销了谁的、理由
+    await expect(traceRow(merged, 'dismissed')).toContainText(
+      t('{v0} 撤销了 {v1} 的阻塞意见，理由：{v2}', { v0: admin.email, v1: reviewer.email, v2: '已与作者核对' })
+    );
+    // 主干保护：合并时的修订号与档
+    await expect(traceRow(merged, 'policy')).toHaveText(
+      t('修订 {v0}，{v1}', { v0: after.policy.version, v1: t('需要审核') })
+    );
+    await expect(traceRow(merged, 'merger')).toHaveText(merger.email);
+    // 主干版本：「合并：〈标题〉」只标合并人；来源分支上的版本标作者，两者分开
+    const version = traceRow(merged, 'version');
+    await expect(version).toContainText(t('合并：{v0}', { v0: baseline.pr.title }));
+    await expect(version).toContainText(`${t('合并人')} ${merger.email}`);
+    await expect(version).not.toContainText(t('作者'));
+    await expect(version).not.toContainText(author.email);
+    const branchVersions = traceRow(merged, 'branch-versions');
+    await expect(branchVersions).toContainText(`${baseline.pr.title} · ${t('作者')} ${author.email}`);
+    await expect(branchVersions).not.toContainText(t('合并人'));
+    // 没有直接推送的条目与写法
+    expect(await page.getByTestId('audit-page').innerText()).not.toMatch(/直接推送|direct push/i);
+    await expectNoRetiredTerms(page, uiLanguage());
+    // 跳到历史页的那个主干版本：定位到那一行并展开，看得到最终的字段差异
+    await version.getByRole('link').click();
+    await expect(page).toHaveURL(new RegExp(`/history\\?version=${after.head}$`));
+    const row = page.locator(`[data-testid="history-row"][data-version-id="${after.head}"]`);
+    await expect(row).toHaveAttribute('data-located', 'true', live);
+    await expect(row.locator(':scope > details')).toHaveAttribute('open', '');
+    await expect(row.getByTestId('diff-table')).toBeVisible(live);
+  }
+);
+
+test(
+  '评论正文与脱敏邮箱（AC#9）：编辑者发表一条评论、另发表一条后删除，订阅变更请求并把一条通知标为已读；管理员邀请 jane 后撤销——只读成员与管理员看到评论类条目写明谁在哪条变更请求里发表或删除了评论，条目、技术详情与读取函数、投影、热表三处都没有正文；订阅与标记通知已读没有条目；邀请条目对两人都显示 j***@example.test，读取结果里没有完整邮箱与令牌；管理员在「邀请记录」页看得到完整邮箱',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request);
+    const { admin, editor: member, reviewer, viewer } = fixture.accounts;
+    const space = fixture.workbench;
+    const memberSide = await accountContext(browser, baseURL, member);
+    await enterWorkbench(memberSide.page);
+    const title = '审计里的讨论';
+    const { taskId } = await pushedElsewhere(memberSide.page, fixture, member.id, title, insertCategory('讨论'));
+    const prId = randomUUID();
+    await act(memberSide.page, space, { type: 'pr', id: prId, taskId, title, description: '', target: 'shared' });
+    // 编辑者发表一条评论，另回复一条后删除
+    const kept = `保留的评论-${randomUUID().slice(0, 8)}`;
+    const removed = `删掉的评论-${randomUUID().slice(0, 8)}`;
+    const threadId = randomUUID();
+    await act(memberSide.page, space, {
+      type: 'thread',
+      id: threadId,
+      prId,
+      candidateId: null,
+      recordId: null,
+      field: null,
+      body: kept,
+      required: false,
+      mentions: []
+    });
+    const reply = await act(memberSide.page, space, { type: 'reply', threadId, body: removed, mentions: [] });
+    await act(memberSide.page, space, {
+      type: 'edit_comment',
+      threadId,
+      commentId: reply['commentId'],
+      body: '',
+      deleted: true,
+      expectedRevision: 0
+    });
+    // 审核者在同一条讨论里提及编辑者；编辑者把这条通知标为已读，并订阅这条变更请求
+    const mentioned = `提及的评论-${randomUUID().slice(0, 8)}`;
+    const reviewerSide = await accountContext(browser, baseURL, reviewer);
+    await enterWorkbench(reviewerSide.page);
+    await act(reviewerSide.page, space, { type: 'reply', threadId, body: mentioned, mentions: [member.id] });
+    await reviewerSide.context.close();
+    const [notice] = await rows<{ id: string }>(
+      memberSide.page,
+      fixture,
+      `admin_notifications?${scope(space)}&kind=eq.mentioned&thread_id=eq.${threadId}&select=id`
+    );
+    expect(notice, '被提及的通知').toBeDefined();
+    await act(memberSide.page, space, { type: 'read_notice', id: notice!.id });
+    await act(memberSide.page, space, { type: 'subscribe', prId, subscribed: true });
+    await memberSide.context.close();
+    // 管理员邀请 jane 为只读成员后撤销
+    await login(page, admin);
+    await enterWorkbench(page);
+    const jane = `jane-${randomUUID().slice(0, 8)}@example.test`;
+    const invitation = await issueInvitation(page, space, jane, { role: 'viewer' });
+    await act(page, space, { type: 'revoke_invite', id: invitation.id, expectedVersion: 1 });
+    const secrets = [kept, removed, mentioned, jane, invitation.token];
+
+    await openAudit(page);
+    const viewerSide = await accountContext(browser, baseURL, viewer);
+    await openAudit(viewerSide.page);
+    for (const side of [page, viewerSide.page]) {
+      // 评论类条目：谁在哪条变更请求里发表了评论、回复、删除了评论
+      const thread = entryOf(side, 'thread');
+      await expect(thread).toHaveCount(1);
+      await expect(thread.getByTestId('audit-entry-actor')).toHaveText(member.email);
+      await expect(thread).toContainText(t('在变更请求 {v0} 里发表了评论', { v0: title }));
+      const replies = entryOf(side, 'reply');
+      await expect(replies).toHaveCount(2);
+      await expect(replies.filter({ hasText: t('在变更请求 {v0} 里回复了一条讨论', { v0: title }) })).toHaveCount(2);
+      const deleted = entryOf(side, 'edit_comment');
+      await expect(deleted.getByTestId('audit-entry-actor')).toHaveText(member.email);
+      await expect(deleted).toContainText(t('在变更请求 {v0} 里删除了一条评论', { v0: title }));
+      // 订阅与标记通知已读没有条目
+      await expect(entryOf(side, 'subscribe')).toHaveCount(0);
+      await expect(entryOf(side, 'read_notice')).toHaveCount(0);
+      // 邀请与撤销：对两人都只显示脱敏邮箱
+      await expect(entryOf(side, 'invite').first()).toContainText(
+        t('邀请了 {v0}，角色为 {v1}', { v0: 'j***@example.test', v1: t('只读成员') })
+      );
+      await expect(entryOf(side, 'revoke_invite')).toContainText(
+        t('撤销了对 {v0} 的邀请，角色为 {v1}', { v0: 'j***@example.test', v1: t('只读成员') })
+      );
+      // 展开全部技术详情：条目与技术详情里都没有正文、完整邮箱与令牌
+      for (const entry of await auditEntries(side).all())
+        await entry.getByTestId('audit-entry-details').locator('summary').click();
+      await expect(entryOf(side, 'thread').getByTestId('audit-entry-details').locator('dl')).toBeVisible();
+      const text = await side.getByTestId('audit-page').innerText();
+      for (const secret of secrets) expect(text).not.toContain(secret);
+    }
+    // 只读成员以有效会话绕过界面：读取函数、投影与热表三处都没有正文、完整邮箱与令牌，也没有订阅与标记通知已读
+    const page1 = await rpc(viewerSide.page, fixture, 'admin_audit_page', {
+      p_team_id: space.teamId,
+      p_app_id: space.appId,
+      p_before: null,
+      p_limit: 100
+    });
+    const projection = await auditRows(viewerSide.page, fixture, space);
+    const hot = await rest(viewerSide.page, fixture, `admin_audit?${scope(space)}&select=action,details&order=seq`);
+    for (const [name, read] of [
+      ['admin_audit_page', page1],
+      ['admin_audit_events', projection],
+      ['admin_audit', hot]
+    ] as const) {
+      expect(read.status, name).toBe(200);
+      const raw = JSON.stringify(read.body);
+      for (const secret of secrets) expect(raw, name).not.toContain(secret);
+      expect(raw, name).toContain('j***@example.test');
+      expect(raw, name).toContain(threadId);
+      expect(raw, name).not.toMatch(/"action":\s*"(subscribe|read_notice)"/);
+    }
+    await viewerSide.context.close();
+    // 管理员在「邀请记录」页看得到完整邮箱
+    await openView(page, '邀请记录');
+    await expect(page.locator(`tr[data-invitation-id="${invitation.id}"]`)).toContainText(jane, { timeout: 20_000 });
+  }
+);

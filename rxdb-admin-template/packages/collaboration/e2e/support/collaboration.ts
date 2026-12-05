@@ -1,0 +1,301 @@
+import { expect, type Page } from '@playwright/test';
+import { fillSettled } from './editor.js';
+import { t } from './i18n.js';
+import { firstOpenOnNewDevice } from './session.js';
+import type { Fixture } from './types.js';
+
+/** 顶栏分支芯片（ADMIN-US-249）：当前位置与状态。 */
+export const branchChip = (page: Page) => page.getByTestId('branch-chip');
+/** 芯片上的未推送数（与 ↑N 同口径，为 0 时不渲染）。 */
+export const unpushedCount = (page: Page) => page.getByTestId('branch-chip-unpushed');
+/** 断言芯片上的未推送数：`count` 为 0 时没有这个数，省略时只要求有。 */
+export async function expectUnpushed(page: Page, count?: number) {
+  if (count === 0) await expect(unpushedCount(page)).toHaveCount(0);
+  else if (count === undefined) await expect(unpushedCount(page)).toBeVisible();
+  else await expect(unpushedCount(page)).toHaveText(` · ${t('未推送 {v0}', { v0: count })}`);
+}
+/** 芯片下拉里「我的分支」的名称（打开下拉读出后收起）。 */
+export async function branchMenuNames(page: Page): Promise<string[]> {
+  await branchChip(page).click();
+  const items = page.getByTestId('branch-menu').getByTestId('branch-menu-item');
+  await expect(items.first()).toBeVisible();
+  const texts = await items.allTextContents();
+  await page.keyboard.press('Escape');
+  return texts.slice(1).map(text => text.split(' · ')[0] ?? '');
+}
+/** 经芯片下拉切到一条分支（此设备没有的先取回），等芯片显示它。 */
+export async function openBranch(page: Page, name: string) {
+  await branchChip(page).click();
+  await page
+    .getByTestId('branch-menu')
+    .getByTestId('branch-menu-item')
+    .filter({ hasText: new RegExp(`^${escapeRegExp(name)} · `) })
+    .click();
+  await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: name }), firstOpenOnNewDevice);
+}
+
+/**
+ * 只用键盘经芯片下拉切到一个位置（ADMIN-US-249 AC#13、AC#26）：焦点放到芯片、回车展开，下拉里焦点落在第一个可用的菜单项，
+ * 方向键向下移到目标（下拉里的方向键会循环），回车选定。
+ * @param name - 分支名；`null` 表示「主干」
+ */
+export async function switchByKeyboard(page: Page, name: string | null) {
+  const menu = page.getByTestId('branch-menu');
+  const focused = menu.locator('[role="menuitem"]:focus');
+  // 下拉随内核状态重绘，偶尔会在按键之间收起或丢掉焦点：每一轮先收起、重开，选中目标项之后才回车；回车是最后一步，成功后不会再重试
+  await expect(async () => {
+    await closeBranchMenu(page);
+    await branchChip(page).focus();
+    await page.keyboard.press('Enter');
+    await expect(menu).toBeVisible({ timeout: 2000 });
+    await expect(focused).toHaveCount(1, { timeout: 2000 });
+    const steps = await menu.evaluate((list, target) => {
+      const items = [...list.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+      const wanted = items.findIndex(item =>
+        target === null ? item.dataset['branchId'] === 'trunk' : (item.textContent ?? '').startsWith(`${target} · `)
+      );
+      const from = items.indexOf(document.activeElement as HTMLElement);
+      return (wanted - from + items.length) % items.length;
+    }, name);
+    for (let step = 0; step < steps; step++) await page.keyboard.press('ArrowDown');
+    if (name === null) await expect(focused).toHaveAttribute('data-branch-id', 'trunk', { timeout: 2000 });
+    else await expect(focused).toContainText(`${name} · `, { timeout: 2000 });
+  }).toPass({ timeout: 15_000 });
+  await page.keyboard.press('Enter');
+}
+/** 任务视图里「有未保存的输入」那一行：编辑界面的对话框里有还没保存的表单输入时才出现（ADMIN-US-205 AC#5）。 */
+export const unsavedInput = (page: Page) => page.locator('.collaboration [data-unsaved-input]');
+/**
+ * 打开顶栏分支芯片的下拉（已打开时不动）并返回它。D-28 撤下实体页上方的旧「工作台」面板之后，上下文条（`branch-context`）与落后说明
+ * （`branch-behind`）在这里；用完调 {@link closeBranchMenu}。
+ */
+export async function openBranchMenu(page: Page) {
+  const menu = page.getByTestId('branch-menu');
+  if (!(await menu.isVisible())) await page.getByTestId('branch-chip').click();
+  await expect(menu).toBeVisible();
+  return menu;
+}
+/** 收起分支芯片的下拉（没打开时不动）：焦点在下拉里时按 Esc。 */
+export async function closeBranchMenu(page: Page) {
+  const menu = page.getByTestId('branch-menu');
+  if (await menu.isVisible()) {
+    await menu.locator('[role="menuitem"]').first().focus();
+    await page.keyboard.press('Escape');
+  }
+  await expect(menu).toHaveCount(0);
+}
+/** 顶栏同步组（ADMIN-US-227）。 */
+export const syncGroup = (page: Page) => page.getByTestId('workbench-sync-group');
+/** 同步组里唯一的同步按钮（ADMIN-US-227，D-26）：`data-action` 为 `pull`、`push` 或 `check`。 */
+export const syncAction = (page: Page) => syncGroup(page).getByTestId('sync-action');
+/**
+ * 经同步按钮旁的下拉「检查更新」一轮（ADMIN-US-227 AC#12）：只重读元数据与 ↓N，等轮次号加一。走键盘：同步组随内核状态整组重绘，
+ * 两次点击之间的重绘会让点击落空（按下与抬起落在新旧两个节点上，下拉没有展开）；重绘按标识把焦点还给同一个控件，回车总落在
+ * 聚焦的那一个上。
+ * @returns 这一轮的结果提示
+ */
+export async function checkUpdates(page: Page) {
+  const group = syncGroup(page);
+  const round = Number(await group.getAttribute('data-sync-round'));
+  await group.getByTestId('sync-action-menu').press('Enter');
+  const check = group.getByTestId('sync-check');
+  await expect(check).toBeFocused();
+  // 拉取停用时（一轮进行中、本机副本、离线）「检查更新」带 aria-disabled，回车只收起下拉、不开新一轮：等它可用再按（与点击的
+  // 操作超时同为 10 秒）。等待中的重绘保持下拉展开，并把焦点还给同一个 sync-check
+  await expect(check).not.toHaveAttribute('aria-disabled', 'true', { timeout: 10_000 });
+  await check.press('Enter');
+  await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
+  return page.getByTestId('sync-result');
+}
+/**
+ * 经顶栏推送一轮（ADMIN-US-229）：等同步按钮变成可用的「推送」（有待拉取的版本时按钮先是拉取，调用方先拉取），点它，在确认条里
+ * 可改说明再确认，等轮次号加一。
+ * @returns 这一轮的结果提示（`sync-result`，成功或失败由调用方断言）
+ */
+export async function pushRound(page: Page, message?: string) {
+  const group = syncGroup(page);
+  const push = syncAction(page);
+  await expect(push).toHaveAttribute('data-action', 'push');
+  await expect(push).not.toHaveAttribute('aria-disabled', 'true');
+  const round = Number(await group.getAttribute('data-sync-round'));
+  await push.click();
+  const sheet = page.getByTestId('push-confirm');
+  await expect(sheet).toBeVisible();
+  if (message !== undefined) await fillSettled(sheet.getByTestId('push-confirm-message'), message);
+  await sheet.getByTestId('push-confirm-submit').click();
+  // 一轮推送是一串命令（Edge 模式下还可能碰上函数冷启动）：整轮负载下会超过默认的 5 秒，只放宽等它结束的时间
+  await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
+  return page.getByTestId('sync-result');
+}
+/**
+ * 经顶栏推送并等它成功：结果提示为成功，任务状态变成已同步（本机没有已保存未提交的改动，也没有远端头之后的本机提交）。
+ * @returns 云端确认后的分支头（结果提示的 `data-branch-head`）
+ */
+export async function pushBranch(page: Page, message?: string): Promise<string> {
+  const result = await pushRound(page, message);
+  await expect(result).toHaveAttribute('data-kind', 'success');
+  await expectUnpushed(page, 0);
+  return (await result.getAttribute('data-branch-head'))!;
+}
+/**
+ * 经顶栏拉取一轮并等它成功（拉取可用之后才点）：同步按钮不是「拉取」时（↓N 还没跟上）先「检查更新」一次，之后是「拉取」才点；
+ * 检查之后仍没有待拉取的版本时不再拉取。
+ */
+export async function pullBranch(page: Page) {
+  const group = syncGroup(page);
+  const action = syncAction(page);
+  // 进入工作台、确定位置还在进行时同步按钮按「正在进入工作台」停用：等它可用再点
+  await expect(action).not.toHaveAttribute('aria-disabled', 'true', firstOpenOnNewDevice);
+  if ((await action.getAttribute('data-action')) !== 'pull') {
+    await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
+    if ((await action.getAttribute('data-action')) !== 'pull') return;
+  }
+  const round = Number(await group.getAttribute('data-sync-round'));
+  await action.click();
+  await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
+  await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success');
+}
+/** 地址是否在工作台里（站点根下的业务路由，不是本机数据子树与登录页）。 */
+const inWorkbench = (url: string) => {
+  const { pathname } = new URL(url);
+  return !/^\/(local|login)(\/|$)/.test(pathname) && !/^\/(s|collaboration)(\/|$)/.test(pathname);
+};
+/**
+ * 进入工作台（ADMIN-US-237，D-25：一个部署一个工作台，登录后直接进入，没有空间切换器）：不在工作台的地址上（本机数据、登录页）
+ * 时打开站点根；已经在工作台里时留在原页面。等进入完成：首次载入与开库结束之后顶栏才出现同步组（ADMIN-US-237 AC#2），
+ * 位置确定之后才有分支芯片（ADMIN-US-249）；之前就开始填表会被随后的重绘清空。
+ */
+export async function enterWorkbench(page: Page) {
+  if (!inWorkbench(page.url())) await page.goto('/');
+  await expect(syncGroup(page)).toBeVisible(firstOpenOnNewDevice);
+  await expect(page.getByTestId('branch-chip')).toBeVisible(firstOpenOnNewDevice);
+}
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** 工作台分区与侧栏菜单项、地址段的对应（ADMIN-US-237 的路由清单）。 */
+const sections = {
+  // 分支面板在实体页上方（ADMIN-US-238）：打开「数据」组里的第一个实体页
+  分支: { testid: 'space-entity-nav-link', segment: 'entities' },
+  // 「我的修改」页（ADMIN-US-231）：侧栏顶层的入口
+  我的修改: { testid: 'space-my-changes', segment: 'my-changes' },
+  变更请求: { testid: 'space-changes', segment: 'changes' },
+  // 历史页只剩版本历史（ADMIN-US-258）；审计是单独一页（ADMIN-US-259）
+  历史: { testid: 'space-history', segment: 'history' },
+  审计: { testid: 'space-audit', segment: 'audit' },
+  通知: { testid: 'space-notifications', segment: 'notifications' },
+  // 侧栏「设置」组的四页（只对持有 manage 的成员显示）
+  成员与权限: { testid: 'space-members', segment: 'members' },
+  邀请成员: { testid: 'space-invite', segment: 'invite' },
+  邀请记录: { testid: 'space-invitations', segment: 'invitations' },
+  主干保护: { testid: 'space-protection', segment: 'protection' }
+} as const;
+/** 经侧栏的工作台菜单切到一个分区，等地址换过去。 */
+export async function openView(page: Page, name: keyof typeof sections) {
+  const { testid, segment } = sections[name];
+  await page.getByTestId(testid).first().click();
+  await expect(page).toHaveURL(new RegExp(`/${segment}(/|$)`));
+}
+/**
+ * 经顶栏分支芯片的「新建分支…」在本机主干头新建一条分支（只在本机，ADMIN-US-249）：当前有未推送的修改时选「留在原分支」，
+ * 等芯片显示它。先回到实体页：上下文区在实体页上方。
+ */
+export async function createTask(page: Page, name: string) {
+  await openView(page, '分支');
+  await branchChip(page).click();
+  await page.getByTestId('branch-new').click();
+  const dialog = page.getByTestId('branch-dialog');
+  await fillSettled(dialog.getByLabel(t('分支名称'), { exact: true }), name);
+  const stay = dialog.getByTestId('branch-carry-stay');
+  if (await stay.count()) await stay.check();
+  await dialog.getByRole('button', { name: t('新建分支'), exact: true }).click();
+  // 账号在这台设备上第一次建分支要先打开团队库，与新设备首次打开同一个等待上限
+  await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: name }), firstOpenOnNewDevice);
+}
+/** 在数据 PR 分区里打开一个 PR：列表项的名称是「标题 · 状态」。 */
+export async function openPr(page: Page, name: string | RegExp) {
+  // 刚接受邀请或刚登录时首次载入还在进行，列表随进度重绘、点不到：先等进入工作台完成
+  await enterWorkbench(page);
+  await openView(page, '变更请求');
+  await page.getByRole('button', { name, exact: true }).click();
+}
+/**
+ * 送审当前分支（ADMIN-US-262，一步完成）：经分支菜单里的主动作打开送审对话框（标题预填分支名），可选地填说明，确认后变更请求直接进入
+ * 审核中、带合并预览，页面切到这条变更请求。主干保护为无需审核时同一个主动作写作「请求合并」，是同一条命令。调用前分支已推送、
+ * 没有未推送的修改。
+ */
+export async function createPr(page: Page, description?: string) {
+  await branchChip(page).click();
+  const main = page.getByTestId('branch-main-action');
+  await expect(main).toHaveAttribute('data-action', /^(submit|request-merge)$/);
+  await main.click();
+  const dialog = page.getByTestId('submit-dialog');
+  if (description !== undefined) await fillSettled(dialog.getByTestId('submit-dialog-description'), description);
+  await dialog.getByTestId('submit-dialog-confirm').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // 对话框确认即关闭，送审命令随后发出：服务端在同一事务里生成合并预览，整轮负载下会超过默认的 5 秒
+  await expect(page).toHaveURL(/\/changes\/[^/]+$/, { timeout: 80_000 });
+}
+/**
+ * 一键合并当前分支到主干（ADMIN-US-262 步骤四；主干保护为无需审核、调用者有合并权时主动作是它，取代送审加合并）：经分支菜单里的主动作
+ * 打开合并模式的对话框（标题预填分支名），确认后一条命令建变更请求、生成合并预览并合并，等芯片变为已合并。页面停在原地，本机主干
+ * 不快进（本机落地随 ADMIN-US-235），要看合并带来的数据先拉取。调用前分支已推送、没有未推送的修改。
+ */
+export async function mergeToMain(page: Page) {
+  await branchChip(page).click();
+  const main = page.getByTestId('branch-main-action');
+  await expect(main).toHaveAttribute('data-action', 'merge-to-main');
+  await main.click();
+  const dialog = page.getByTestId('submit-dialog');
+  await expect(dialog).toHaveAttribute('data-mode', 'merge-to-main');
+  await dialog.getByTestId('submit-dialog-confirm').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // 一条命令里生成合并预览并合并，本机随即落地到这次合并（ADMIN-US-235）：等同步组下方的落地结果；整轮负载下同样放宽到与送审相同的时间
+  await expect(page.getByTestId('merge-landing-result')).toBeVisible({ timeout: 80_000 });
+}
+/** 顶栏「在线成员」下拉里的列表（Realtime Presence）；下拉收起时内容仍在文档里。 */
+export const presence = (page: Page) => page.getByTestId('presence');
+/** 在线成员列表里某个成员的那一项（含他正在查看的位置）。 */
+export const presenceOf = (page: Page, userId: string) => presence(page).locator(`li[data-user-id="${userId}"]`);
+/**
+ * 邀请令牌只放在 URL fragment（`#join=<转义后的 JSON>`），不进查询参数，避免落入代理日志与 Referer。新邀请链接是站点根加
+ * 邀请片段（ADMIN-US-237 AC#6）；`path` 可换成旧地址（`/collaboration`、`/s`），验证旧链接重定向时保留片段。
+ */
+export function invitationLink(
+  baseURL: string | undefined,
+  fixture: Fixture,
+  id = fixture.invitation,
+  token = fixture.token,
+  path = '/'
+) {
+  const link = new URL(path, baseURL);
+  const ticket = { teamId: fixture.teamId, appId: fixture.appId, id, token };
+  link.hash = `join=${encodeURIComponent(JSON.stringify(ticket))}`;
+  return link.toString();
+}
+/**
+ * 受邀人在「还不是成员」页上经落地卡片加入（ADMIN-US-245）：在粘贴框里粘贴邀请链接，卡片显示可加入之后点「加入」，等
+ * 「邀请已接受」的提示与进入工作台完成。
+ */
+export async function accept(
+  page: Page,
+  fixture: Fixture,
+  baseURL: string | undefined,
+  id = fixture.invitation,
+  token = fixture.token
+) {
+  // 不是成员：守卫带到「还不是成员」页（ADMIN-US-237）；等它出现再粘贴，免得粘在随即被替换的页面上（Angular 的路由会重建页面）。
+  // 登录之后页面可能还会重绘或因确认身份整页重载一次，粘贴的链接随之清空：粘到卡片出现为止再点「加入」
+  await expect(page.getByTestId('space-unavailable')).toHaveAttribute(
+    'data-reason',
+    'not-member',
+    firstOpenOnNewDevice
+  );
+  await expect(async () => {
+    await page.getByTestId('invite-paste').fill(invitationLink(baseURL, fixture, id, token));
+    await expect(page.getByTestId('invite-card')).toHaveAttribute('data-state', 'joinable', { timeout: 3000 });
+  }).toPass({ timeout: 20_000 });
+  await page.getByTestId('invite-join').click();
+  // 提示出现时服务端已建立成员关系，后续授权与审批策略才能引用该成员；再等进入工作台完成（首次载入与开库结束之后才有同步按钮）。
+  // 加入之后紧接着是此设备第一次进入工作台：提示在首次载入期间才画出来，按首次打开放宽
+  await expect(page.getByText(t('邀请已接受'), { exact: true })).toBeVisible(firstOpenOnNewDevice);
+  await enterWorkbench(page);
+}

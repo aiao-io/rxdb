@@ -62,6 +62,10 @@
         "kind": "value"
       },
       {
+        "name": "assertRxDBRestoreIdentity",
+        "kind": "value"
+      },
+      {
         "name": "assertSingleActiveBranch",
         "kind": "value"
       },
@@ -486,6 +490,10 @@
         "kind": "type"
       },
       {
+        "name": "EntityDatabaseAccessScope",
+        "kind": "type"
+      },
+      {
         "name": "entityDefaultNow",
         "kind": "value"
       },
@@ -582,6 +590,10 @@
         "kind": "type"
       },
       {
+        "name": "EntityMetadataValidationInstance",
+        "kind": "type"
+      },
+      {
         "name": "EntityMutationsOptions",
         "kind": "type"
       },
@@ -599,6 +611,10 @@
       },
       {
         "name": "EntityPermissionOptions",
+        "kind": "type"
+      },
+      {
+        "name": "EntityPropertyAccessScope",
         "kind": "type"
       },
       {
@@ -1954,6 +1970,10 @@
         "kind": "value"
       },
       {
+        "name": "RxDBAccessOptions",
+        "kind": "type"
+      },
+      {
         "name": "RxDBAdapterBase",
         "kind": "both"
       },
@@ -2388,6 +2408,10 @@
       {
         "name": "RxDBSystemVersionState",
         "kind": "type"
+      },
+      {
+        "name": "RxDBUniqueViolationError",
+        "kind": "both"
       },
       {
         "name": "SchemaManager",

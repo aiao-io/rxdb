@@ -1,0 +1,336 @@
+import type { Notice, PrNoticeKind } from '../model.js';
+import { roleLabel } from '../roles.js';
+import type { CollaborationController } from './controller.js';
+import {
+  badge,
+  button,
+  element,
+  emptyState,
+  section,
+  statusDot,
+  userElement,
+  withUserContent,
+  type Perform
+} from './elements.js';
+import { personName, shortId, timeElement } from './format.js';
+import { icon, type IconName } from './icons.js';
+import { prStatus } from './pr-view.js';
+import { protectionLevelDescriptions, protectionLevelNames } from './protection-view.js';
+import { tx } from './translate.js';
+
+/** 变更请求类的通知（带变更请求标识）：订阅的变更请求有新动态、被提及，以及一步送审的三类。 */
+type RequestNotice = Extract<Notice, { prId: string }>;
+
+/**
+ * 按类别写的变更请求通知在一行上的说法与图标（契约 C07）：一步送审的三类（ADMIN-US-262 步骤三）——被请求审核、被请求合并、我批准或
+ * 退回修改过的变更请求有了新版本；后续阶段可以审核了（ADMIN-US-263 AC#4：前置审批阶段已完成，现在可以批准）。中文原文，经词条表翻译。
+ */
+const requestNoticeTexts: Readonly<Record<PrNoticeKind, { text: string; icon: IconName }>> = {
+  'review-requested': { text: '请你审核这条变更请求', icon: 'eye' },
+  'merge-requested': { text: '请你合并这条变更请求', icon: 'git-merge' },
+  'new-version': { text: '你批准或退回修改过的变更请求有了新版本', icon: 'git-commit-horizontal' },
+  'stage-ready': { text: '前置审批阶段已完成，现在可以审核这条变更请求', icon: 'list-checks' }
+};
+/** 写明操作者的三类变更请求通知（ADMIN-US-263 AC#8）。 */
+type ActorNotice = Extract<RequestNotice, { kind: 'mentioned' | 'returned' | 'merged' }>;
+/**
+ * 写明操作者的三类在一行上的说法与图标（ADMIN-US-263 AC#8，契约 C07）：被提及写谁在讨论里提及了你，被退回修改写退回人，已合并写合并人——
+ * 只称合并人，不称主干版本的「作者」（ADMIN-US-230 的 `versionLabel()` 口径）。`{v0}` 是操作者的邮箱（用户内容，原样显示）。
+ */
+const actorNoticeTexts: Readonly<Record<ActorNotice['kind'], { text: string; icon: IconName }>> = {
+  mentioned: { text: '{v0} 在讨论里提及了你', icon: 'at-sign' },
+  returned: { text: '{v0} 退回了修改', icon: 'circle-alert' },
+  merged: { text: '{v0} 合并了这条变更请求', icon: 'git-merge' }
+};
+
+/**
+ * 「通知」分区：本人的站内通知（订阅的 PR 有新动态、或在讨论里被提及；管理员另有受邀人拒绝了邀请），新的在上；未读的带圆点与加粗。
+ * 点一条通知即标为已读并打开对应的 PR——有讨论线程时打开讨论并定位到它，否则打开检查；邀请被拒绝的通知打开「邀请记录」。
+ * 通知与 PR 分开分页：通知指向已加载窗口之外的 PR 时，标题显示「较早的数据 PR」加短标识；点开时按标识把它读进团队页
+ * （{@link CollaborationController.loadPr}，不放大 PR 窗口），之后重绘显示它的真实标题与状态。读不到（已删除或无权访问）时照常打开。
+ * @param open 打开通知对应的 PR（挂载方切到 PR 分区并选中它）。
+ */
+export function notificationsView(
+  controller: CollaborationController,
+  perform: Perform,
+  open: (notice: Notice) => void
+): HTMLElement {
+  const data = controller.snapshot!;
+  // 需要处理条目承接的通知（ADMIN-US-233 AC#1，同一事件只进一个入口）：本机不列出、不计未读，条目消失时由内核标为已读
+  const held = controller.heldNotices;
+  const shown = data.notifications.filter(notice => !held.has(notice.id));
+  const unread = data.unread - data.notifications.filter(notice => held.has(notice.id) && !notice.read).length;
+  const view = section(tx('通知（{v0} 条未读）', { v0: unread }), {
+    icon: 'bell',
+    description:
+      '有人请你审核或合并、你审核过的变更请求有了新版本、订阅的变更请求有新动态，或有人在讨论里提及你时收到通知'
+  });
+  if (!shown.length) {
+    view.append(emptyState('inbox', '暂无通知', '订阅一条变更请求，或等其他成员在讨论里提及你'));
+    return view;
+  }
+  const list = element('ul', '', 'divide-y divide-base-300 rounded-box border border-base-300');
+  for (const notice of [...shown].reverse()) {
+    const item = element('li');
+    item.append(rowOf(controller, perform, open, notice));
+    list.append(item);
+  }
+  view.append(list);
+  if (data.earlier.notices)
+    view.append(
+      button('加载更早的通知', () => perform(() => controller.loadEarlierNotices()), false, {
+        tone: 'ghost',
+        size: 'xs'
+      })
+    );
+  return view;
+}
+
+/** 按类别取一行通知。 */
+function rowOf(
+  controller: CollaborationController,
+  perform: Perform,
+  open: (notice: Notice) => void,
+  notice: Notice
+): HTMLButtonElement {
+  if (notice.kind === 'invite-declined') return declinedRow(controller, perform, open, notice);
+  if (notice.kind === 'protection') return protectionRow(controller, perform, open, notice);
+  if (notice.kind === 'role-changed') return roleRow(controller, perform, open, notice);
+  if (notice.kind === 'member-left') return memberLeftRow(controller, perform, open, notice);
+  return requestRow(controller, perform, open, notice);
+}
+
+/**
+ * 成员离开后的遗留的一行（ADMIN-US-272 AC#3）：写明谁退出了工作台（当时的邮箱）、名下进行中的分支数与变更请求数，以及现在做得到的：
+ * 变更请求可以在变更请求页关闭，分支保持原状、分支移交随后提供（ADMIN-US-254 交付时改写并加上移交与关闭的动作）。点开即标为已读，留在通知页。
+ */
+function memberLeftRow(
+  controller: CollaborationController,
+  perform: Perform,
+  open: (notice: Notice) => void,
+  notice: Extract<Notice, { kind: 'member-left' }>
+): HTMLButtonElement {
+  const { email, branches, requests } = notice.details;
+  const text = element('span', '', 'min-w-0 flex-1 space-y-0.5');
+  text.append(
+    withUserContent(
+      '{v0} 已退出工作台',
+      { v0: email },
+      'v0',
+      notice.read ? 'block break-words' : 'block break-words font-semibold'
+    ),
+    element(
+      'span',
+      tx(
+        '名下有 {v0} 条进行中的分支、{v1} 条进行中的变更请求：变更请求可以在变更请求页关闭；分支保持原状、内容不丢，分支移交随后提供',
+        { v0: branches, v1: requests }
+      ),
+      'block text-sm',
+      true
+    )
+  );
+  const meta = element('span', '', 'flex flex-wrap items-center gap-x-2 text-xs text-base-content/70');
+  meta.append(timeElement(notice.at));
+  text.append(meta);
+  const node = row(controller, perform, notice, { icon: 'log-out', text }, async () => open(notice));
+  node.dataset['noticeKind'] = 'member-left';
+  node.dataset['branches'] = String(branches);
+  node.dataset['requests'] = String(requests);
+  return node;
+}
+
+/**
+ * 我的角色被调整的一行（ADMIN-US-233 AC#2）：写明调整人、原角色与新角色；点开即标为已读，留在通知页。
+ */
+function roleRow(
+  controller: CollaborationController,
+  perform: Perform,
+  open: (notice: Notice) => void,
+  notice: Extract<Notice, { kind: 'role-changed' }>
+): HTMLButtonElement {
+  const { actorId, from, to } = notice.details;
+  const text = element('span', '', 'min-w-0 flex-1 space-y-0.5');
+  const title = element('span', '', 'flex flex-wrap items-center gap-2');
+  title.append(
+    element('span', '你的角色已调整', notice.read ? 'break-words' : 'break-words font-semibold'),
+    badge(roleLabel(to), 'info')
+  );
+  const change = withUserContent(
+    '{v0} 把你的角色由「{v1}」改为「{v2}」',
+    {
+      v0: personName(controller.snapshot!.members, actorId, controller.user),
+      v1: tx(roleLabel(from)),
+      v2: tx(roleLabel(to))
+    },
+    'v0',
+    'block text-sm'
+  );
+  const meta = element('span', '', 'flex flex-wrap items-center gap-x-2 text-xs text-base-content/70');
+  meta.append(timeElement(notice.at));
+  text.append(title, change, meta);
+  const node = row(controller, perform, notice, { icon: 'users', text }, async () => open(notice));
+  node.dataset['noticeKind'] = 'role-changed';
+  return node;
+}
+
+/**
+ * 主干保护变更的一行（ADMIN-US-243）：写明调整人、原档与新档（含新修订号），以及新档的说明；点开即标为已读
+ * （管理员进入「主干保护」页，其他成员留在通知页）。
+ */
+function protectionRow(
+  controller: CollaborationController,
+  perform: Perform,
+  open: (notice: Notice) => void,
+  notice: Extract<Notice, { kind: 'protection' }>
+): HTMLButtonElement {
+  const { actorId, from, to, policyVersion } = notice.details;
+  const text = element('span', '', 'min-w-0 flex-1 space-y-0.5');
+  const title = element('span', '', 'flex flex-wrap items-center gap-2');
+  title.append(
+    element('span', '主干保护已调整', notice.read ? 'break-words' : 'break-words font-semibold'),
+    badge(protectionLevelNames[to], 'info')
+  );
+  const change = withUserContent(
+    '{v0} 把主干保护由「{v1}」改为「{v2}」（修订 {v3}）',
+    {
+      v0: personName(controller.snapshot!.members, actorId, controller.user),
+      v1: tx(protectionLevelNames[from]),
+      v2: tx(protectionLevelNames[to]),
+      v3: policyVersion
+    },
+    'v0',
+    'block text-sm'
+  );
+  const meta = element('span', '', 'flex flex-wrap items-center gap-x-2 text-xs text-base-content/70');
+  meta.append(element('span', protectionLevelDescriptions[to]), element('span', '·', '', true), timeElement(notice.at));
+  text.append(title, change, meta);
+  const node = row(controller, perform, notice, { icon: 'shield-check', text }, async () => open(notice));
+  node.dataset['noticeKind'] = 'protection';
+  return node;
+}
+
+/** 一行通知的按钮外壳：未读加圆点，点击先标为已读再做 `follow`。 */
+function row(
+  controller: CollaborationController,
+  perform: Perform,
+  notice: Notice,
+  content: { icon: IconName; text: HTMLElement },
+  follow: () => Promise<void>
+): HTMLButtonElement {
+  const node = element(
+    'button',
+    '',
+    'flex w-full items-start gap-3 px-4 py-3 text-start transition hover:bg-base-200/60 focus-visible:outline-2 focus-visible:outline-primary'
+  );
+  node.type = 'button';
+  node.dataset['noticeId'] = notice.id;
+  node.append(
+    icon(content.icon, 'mt-0.5 size-4 text-base-content/70'),
+    content.text,
+    element('span', notice.read ? '已读' : '未读', notice.read ? 'text-xs text-base-content/70' : 'sr-only')
+  );
+  if (!notice.read) node.append(statusDot('info'));
+  node.addEventListener(
+    'click',
+    () =>
+      void perform(async () => {
+        await controller.run({ type: 'read_notice', id: notice.id });
+        await follow();
+      })
+  );
+  return node;
+}
+
+/**
+ * 变更请求类的一行：变更请求的标题与状态，下面一句写明为什么收到（讨论里有新意见、订阅的变更请求有新动态，或按类别写的七类：
+ * 被请求审核、被请求合并、有新版本、后续阶段可以审核了、被提及、被退回修改、已合并，这七类的行上带 `data-notice-kind`）；点开打开对应的
+ * 变更请求（被提及的由挂载方定位到那条讨论）。
+ */
+function requestRow(
+  controller: CollaborationController,
+  perform: Perform,
+  open: (notice: Notice) => void,
+  notice: RequestNotice
+): HTMLButtonElement {
+  const data = controller.snapshot!;
+  const pr = data.prs.find(item => item.id === notice.prId);
+  const text = element('span', '', 'min-w-0 flex-1 space-y-0.5');
+  const title = element('span', '', 'flex flex-wrap items-center gap-2');
+  title.append(
+    pr ?
+      userElement('span', pr.title, notice.read ? 'break-words' : 'break-words font-semibold')
+    : element(
+        'span',
+        tx('较早的变更请求 {v0}', { v0: shortId(notice.prId) }),
+        notice.read ? 'break-words' : 'break-words font-semibold',
+        true
+      ),
+    ...(pr ? [badge(prStatus[pr.status].label, prStatus[pr.status].tone)] : [])
+  );
+  const reason = requestReason(controller, notice);
+  const meta = element('span', '', 'flex flex-wrap items-center gap-x-2 text-xs text-base-content/70');
+  meta.append(reason.node, element('span', '·', '', true), timeElement(notice.at));
+  text.append(title, meta);
+  const node = row(controller, perform, notice, { icon: reason.icon, text }, async () => {
+    await controller.loadPr(notice.prId);
+    open(notice);
+  });
+  if (notice.kind !== 'change-request') node.dataset['noticeKind'] = notice.kind;
+  return node;
+}
+
+/**
+ * 变更请求类通知为什么收到：写明操作者的三类（{@link actorReason}）与按类别写的四类各有一句，通用的那类按有没有讨论线程区分。被提及另有
+ * 一类（ADMIN-US-263 AC#8），带讨论线程的通用通知只发给没被提及的订阅者，所以那一句只说讨论里有新的意见。
+ */
+function requestReason(
+  controller: CollaborationController,
+  notice: RequestNotice
+): { node: HTMLElement; icon: IconName } {
+  if (notice.kind === 'mentioned' || notice.kind === 'returned' || notice.kind === 'merged')
+    return actorReason(controller, notice);
+  const { text, icon } =
+    notice.kind !== 'change-request' ? requestNoticeTexts[notice.kind]
+    : notice.threadId ? { text: '讨论里有新的意见', icon: 'message-square' as const }
+    : { text: '你订阅的变更请求有新动态', icon: 'git-pull-request' as const };
+  return { node: element('span', text), icon };
+}
+/** 写明操作者的一句（{@link actorNoticeTexts}）：被提及、被退回修改写操作者，已合并写合并人。 */
+function actorReason(controller: CollaborationController, notice: ActorNotice): { node: HTMLElement; icon: IconName } {
+  const { text, icon } = actorNoticeTexts[notice.kind];
+  const actorId = notice.kind === 'merged' ? notice.details.mergedBy : notice.details.actorId;
+  const name = personName(controller.snapshot!.members, actorId, controller.user);
+  return { node: withUserContent(text, { v0: name }, 'v0'), icon };
+}
+
+/**
+ * 邀请被拒绝的一行（ADMIN-US-245）：写明哪份邀请——通知详情里只有邀请标识，管理员在邀请记录里读得到的邮箱从团队页的邀请里按标识取；
+ * 点开进入「邀请记录」。
+ */
+function declinedRow(
+  controller: CollaborationController,
+  perform: Perform,
+  open: (notice: Notice) => void,
+  notice: Notice
+): HTMLButtonElement {
+  const id = String(notice.details['invitationId']);
+  const invitation = controller.snapshot!.invitations.find(item => item.id === id);
+  const text = element('span', '', 'min-w-0 flex-1 space-y-0.5');
+  const title = element('span', '', 'flex flex-wrap items-center gap-2');
+  title.append(
+    element('span', '邀请被拒绝', notice.read ? 'break-words' : 'break-words font-semibold'),
+    invitation ?
+      userElement('span', invitation.email, 'break-all')
+    : element('span', shortId(id), 'font-mono text-xs', true)
+  );
+  const meta = element('span', '', 'flex flex-wrap items-center gap-x-2 text-xs text-base-content/70');
+  meta.append(
+    element('span', '受邀人拒绝了这份邀请，可以在「邀请记录」里重发'),
+    element('span', '·', '', true),
+    timeElement(notice.at)
+  );
+  text.append(title, meta);
+  const node = row(controller, perform, notice, { icon: 'user-plus', text }, async () => open(notice));
+  node.dataset['noticeKind'] = 'invite-declined';
+  return node;
+}

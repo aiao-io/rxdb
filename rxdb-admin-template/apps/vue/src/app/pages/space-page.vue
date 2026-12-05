@@ -1,0 +1,108 @@
+<script setup lang="ts">
+/**
+ * 工作台布局（ADMIN-US-237，D-25 改写）：站点根下的工作台路由共用一个宿主挂协作界面，分区与变更请求来自地址（经协作包的
+ * 路由桥）；段不在路由清单里或页面尚未交付时替换成第一段。挂载即进入部署里唯一的工作台。
+ *
+ * 实体页（ADMIN-US-238）：协作界面只渲染上方的上下文区，下面的路由出口在 `space-database.vue` 里，它提供工作台库，
+ * 本机数据同一套实体壳与列表页读写工作台库。
+ */
+import { workbenchShell } from '../shell/workbench-shell';
+
+import type { RxDB } from '@aiao/rxdb';
+import { defaultSyncWorkbench, mountCollaboration, SpaceRouteBridge } from '@rxdb-admin-template/collaboration';
+import { authSession, spaceRouteOf } from '@rxdb-admin-template/collaboration/auth';
+import { computed, onMounted, onUnmounted, shallowRef, useTemplateRef, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { loginUrl } from '../shell/auth-gate';
+import SpaceAccessGate from '../shell/space-access-gate.vue';
+import { SPACE_PAGES } from '../space-pages';
+import { collaborationLabels } from '../entities/collaboration-labels';
+import { createTeamDatabase } from '../rxdb/team-database';
+import SpaceDatabase from './space-database.vue';
+const host = useTemplateRef<HTMLDivElement>('host');
+const route = useRoute();
+const router = useRouter();
+// 路由桥收到的地址带上查询：历史页的位置写在查询里（ADMIN-US-258），只换查询也要重绘
+const bridge = new SpaceRouteBridge(
+  route.fullPath,
+  (path, replace) => {
+    void (replace ? router.replace(path) : router.push(path));
+  },
+  SPACE_PAGES
+);
+watch(
+  () => route.fullPath,
+  address => bridge.follow(address),
+  { immediate: true }
+);
+const workbench = defaultSyncWorkbench();
+const database = shallowRef<RxDB | undefined>(workbench.spaceDatabase);
+const blocked = shallowRef(false);
+const follow = () => {
+  database.value = workbench.spaceDatabase;
+  // 写数据查功能权限表（ADMIN-US-242）：有写权限但还没打开分支时出口停用
+  blocked.value = workbench.access.feature('write').state === 'available' && !workbench.branchOpen;
+};
+const unsubscribe = workbench.subscribe(follow);
+/** 库实例的页面键：重新打开工作台库之后，实体页整体重建（ADMIN-US-237）。 */
+const keys = new WeakMap<RxDB, number>();
+let nextKey = 0;
+const keyOf = (value: RxDB) => {
+  let key = keys.get(value);
+  if (key === undefined) {
+    key = ++nextKey;
+    keys.set(value, key);
+  }
+  return key;
+};
+// 实体页与登记进工作台的自定义页面（ADMIN-US-242 AC#6）都渲染在工作台库的出口里
+const entities = computed(() => ['entities', 'page'].includes(spaceRouteOf(route.path, SPACE_PAGES).location.section));
+let dispose: (() => void) | undefined;
+onMounted(() => {
+  if (host.value)
+    dispose = mountCollaboration(host.value, {
+      session: authSession(),
+      signIn: () => workbenchShell.navigate(loginUrl(window.location.pathname)),
+      translate: (key, values) => workbenchShell.i18n.t(key, values),
+      subscribeLanguage: listener => {
+        const sub = workbenchShell.i18n.changes$.subscribe(listener);
+        return () => sub.unsubscribe();
+      },
+      labels: collaborationLabels,
+      createTeamDatabase,
+      route: bridge,
+      // 「我的修改」页按外壳的移动端判定把左列表右详情改为上下切换（ADMIN-US-231）
+      mobile: workbenchShell.isMobile,
+      // 首次载入完成后预取工作台路由的懒加载页面（与路由表的工作台子树同一组导入），联网时没打开过的页面离线也打得开（ADMIN-US-239）；
+      // 账号菜单「此设备上的数据」按需加载的工作台库与本机库模块（与 account-menu 同一组导入）一并预取，离线时照样能移除副本
+      // （ADMIN-US-234 AC#6）
+      prefetch: () =>
+        Promise.all([
+          import('./entity-shell.vue'),
+          import('./entity-list-page.vue'),
+          ...SPACE_PAGES.map(page => page.load()),
+          import('../rxdb/team-database'),
+          import('../rxdb/setup_rxdb')
+        ])
+    });
+  follow();
+});
+onUnmounted(() => {
+  unsubscribe();
+  dispose?.();
+});
+</script>
+<template>
+  <!-- 路由的门（ADMIN-US-242）：包住协作界面与实体页出口；不放行时内容区是无权访问页，地址不变 -->
+  <div
+    class="flex min-h-0 flex-1 flex-col"
+    data-testid="space-page"
+    ><SpaceAccessGate :ready="!!database"
+      ><div ref="host"></div
+      ><SpaceDatabase
+        v-if="entities && database"
+        :key="keyOf(database)"
+        :database="database"
+        :blocked="blocked" /></SpaceAccessGate
+  ></div>
+</template>

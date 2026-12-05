@@ -12,7 +12,7 @@ import { cleanup, mount, renderWithShell } from './test-utils.js';
 
 afterEach(cleanup);
 
-/** React 版用属性传入的扩展点（`brandIcon` / `renderMenuExtra` / `headerStart` / `headerEnd`），Vue 版是插槽；React 的用例没有覆盖它们，这里补上。 */
+/** React 版用属性传入的扩展点（`brandIcon` / `renderMenuExtra` / `headerStart` / `headerEnd`），Vue 版是插槽；React 的用例没有覆盖它们，这里补上。状态栏的扩展位见 layout.spec.ts，与 React 同名用例一一对应。 */
 describe('插槽', () => {
   const brandIcon = { 'brand-icon': () => h('u', { 'data-testid': 'brand-icon' }) };
 
@@ -44,6 +44,11 @@ describe('插槽', () => {
     const [start, widgets, end] = ['slot-start', 'admin-widgets', 'slot-end'].map(id => screen.getByTestId(id));
     expect(start.compareDocumentPosition(widgets) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(widgets.compareDocumentPosition(end) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('status-bar-start / status-bar-end 值为 undefined 等同于没有提供：不渲染状态栏', () => {
+    mount({}, { slots: { 'status-bar-start': undefined, 'status-bar-end': undefined } });
+    expect(screen.queryByTestId('admin-status-bar')).toBeNull();
   });
 
   it('menu-extra：分组里的叶子与图标轨里都渲染，参数是菜单节点', () => {

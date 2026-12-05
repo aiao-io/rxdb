@@ -1,0 +1,126 @@
+# RxDB Admin Template 产品
+
+`rxdb-admin-template` 是由 React、Angular、Vue 三个 Nx 应用共同组成的 Admin 产品模板。三个应用提供等价的用户能力和浏览器验收入口，产品需求、状态、路线图和验收记录集中在本目录的 [requirements](requirements/README.md)。
+
+| 产品组成           | Nx 项目                                                 |
+| ------------------ | ------------------------------------------------------- |
+| React 应用         | [`rxdb-admin-template-react`](apps/react/README.md)     |
+| Angular 应用       | [`rxdb-admin-template-angular`](apps/angular/README.md) |
+| Vue 应用           | [`rxdb-admin-template-vue`](apps/vue/README.md)         |
+| React 浏览器验收   | `rxdb-admin-template-react-e2e`                         |
+| Angular 浏览器验收 | `rxdb-admin-template-angular-e2e`                       |
+| Vue 浏览器验收     | `rxdb-admin-template-vue-e2e`                           |
+
+## 产品目录
+
+```text
+rxdb-admin-template/
+├── AGENTS.md
+├── README.md
+├── project.json
+├── requirements/          # 产品级需求唯一真相源，统一 ADMIN-* 编号
+├── scripts/               # 产品需求校验
+├── packages/collaboration/ # 三端共享的工作台与协作实现
+├── supabase/migrations/    # 服务端数据边界与 RLS
+└── apps/
+    ├── angular/
+    ├── react/
+    ├── vue/
+    ├── angular-e2e/
+    ├── react-e2e/
+    └── vue-e2e/
+```
+
+本产品目录位于仓库根，与根 `apps/`、`packages/`、`requirements/` 同级。本产品使用仓库现有的唯一 Nx workspace；产品内不另建 `nx.json` 或包管理器锁文件。三端协作功能共用私有包 `@rxdb-admin-template/collaboration`，位于产品 `packages/` 并设为 `private: true`；仓库根 `packages/` 继续承载 `@aiao/*` 平台公共能力。
+
+## 本地整套开发环境
+
+在仓库根目录执行，需要 Node.js 26+、pnpm 和已启动的 Docker：
+
+```bash
+pnpm nx dev rxdb-admin-template
+```
+
+一条命令依次完成：检查固定端口 → 起本地 Supabase 栈（与[发布预演](deploy/README.md)共用，含 Studio 与本地收件服务）→ 执行迁移、设协作专用角色口令、按稳定键初始化一个工作台（主干保护为需要审核）并预置测试账号 → 起协作命令服务与三端开发服务器 → 全部就绪后自动打开[开发导航](http://127.0.0.1:4209/)。每一步都幂等，再次启动保留已有数据。
+
+开发导航集中展示各服务的入口与运行状态、测试账号与每个账号收到的最新验证码、数据库连接信息、常用命令与文档入口，只监听 `127.0.0.1`，不进入任何构建产物。登录是邮箱验证码，没有密码；验证码邮件发到本地收件服务，不会发出真实邮件：
+
+| 测试账号 | 邮箱                            | 权限                                                             |
+| -------- | ------------------------------- | ---------------------------------------------------------------- |
+| 管理员   | `owner@admin-template.local`    | 全部（成员、邀请与主干保护；合并变更请求）                       |
+| 合并者   | `merger@admin-template.local`   | `read`、`edit`、`comment`、`review`、`merge`（审核并合并到主干） |
+| 编辑者   | `editor@admin-template.local`   | `read`、`edit`、`comment`（在分支上修改并推送、送审）            |
+| 审核者   | `reviewer@admin-template.local` | `read`、`comment`、`review`（批准）                              |
+| 只读成员 | `viewer@admin-template.local`   | `read`                                                           |
+
+| 服务                   | 地址                                                                      |
+| ---------------------- | ------------------------------------------------------------------------- |
+| React / Angular / Vue  | <http://127.0.0.1:4206>、<http://127.0.0.1:4207>、<http://127.0.0.1:4208> |
+| 开发导航               | <http://127.0.0.1:4209/>                                                  |
+| 协作命令服务（Node）   | <http://127.0.0.1:8088/health>                                            |
+| Supabase 网关          | <http://127.0.0.1:4500>                                                   |
+| Supabase Studio        | <http://127.0.0.1:4503>                                                   |
+| 本地收件服务           | <http://127.0.0.1:4502>                                                   |
+| PostgreSQL / PgBouncer | `127.0.0.1:4501` / `127.0.0.1:4504`                                       |
+
+在开发导航点击「重置数据」并确认，会清空本地数据库、认证账号和测试邮件。导航会重新执行迁移，初始化默认工作台和测试账号。完成后请重新登录工作台。
+
+端口固定，被占用时直接报错、不换号，登记在 [scripts/dev/services.mjs](scripts/dev/services.mjs)，测试账号定义在 [scripts/dev/accounts.mjs](scripts/dev/accounts.mjs)。Ctrl-C 停止三端、协作命令服务与开发导航，Docker 容器继续运行并保留数据；停栈用 `pnpm nx run rxdb-admin-template:local-down`，加 `-- --volumes` 连数据一起清空。`AIAO_DEV_OPEN=false` 不自动打开浏览器，`--tui=false` 输出普通日志。改了协作包的服务端代码（`packages/collaboration/src/server`）要重启。
+
+## 启动与验证
+
+全站都要先登录（见 [D-10](requirements/decisions.md#d-10全站登录与全局会话)）：未登录访问任何页面都进入全局登录页 `/login`，登录需要协作命令入口与 Supabase Auth，所以日常开发用上面的 `pnpm nx dev rxdb-admin-template`。只起前端时页面能打开，但登录页会提示认证服务不可用；端口、存储标识和框架配置见各应用 README：
+
+```bash
+pnpm nx serve rxdb-admin-template-react
+pnpm nx serve rxdb-admin-template-angular
+pnpm nx serve rxdb-admin-template-vue
+```
+
+产品需求门禁：
+
+```bash
+pnpm nx run rxdb-admin-template:requirements-check
+pnpm nx run rxdb-admin-template:requirements-test
+```
+
+三个应用也保留兼容入口；它们调用同一份产品级脚本：
+
+```bash
+pnpm nx run rxdb-admin-template-react:requirements-check
+pnpm nx run rxdb-admin-template-angular:requirements-check
+pnpm nx run rxdb-admin-template-vue:requirements-check
+```
+
+产品需求不把底层公共包的完成状态当作三端产品能力已经完成。产品级故事在 [requirements/stories](requirements/stories/) 中描述用户行为、三端验收和实现归属；公共能力仍由仓库根 [requirements](../requirements/README.md) 管理。
+
+## 接入一组新业务
+
+资产样例（分类 → 资产 → 维护记录，命名空间 `assets`）之外的业务按下面这条路径接入，三端各改一份、内容相同。第二组业务 planning 夹具（项目 → 里程碑，命名空间 `planning`，[ADMIN-US-101](requirements/stories/domain/ADMIN-US-101-replace-sample-domain.md)）就是照这条路径接的，可以对照着看：
+
+1. **实体**：在 `apps/<端>/src/app/entities/` 新建实体文件（如 `planning-entities.ts`），用新的命名空间，声明关联、默认显示名与可搜索字段（`searchable: true`，搜索页与命令面板只检索它们）。被引用的实体用 `name`（或 `displayName`）作显示字段：关联下拉与关联字段按它显示记录，没有时显示记录 id。
+2. **注册**：并进 `entities/workbench-entities.ts` 的 `ENTITIES`。注册清单就是工作台实体的唯一声明：注册即进工作台，没有「仅本机」的实体；导航、实体页、工作台侧栏、工作台副本、数据模式清单、搜索、命令面板与备份恢复都从它与实体元数据派生，不另建配置表。工作台的版本本轮只承载得了文本、枚举、UUID、数字、整数、布尔与日期字段：注册的实体含 JSON、数组、键值、大整数或二进制字段、含加密字段，或单值关联指向不在注册清单里的实体时，应用启动即报配置错误并写明实体、字段与原因（`validateWorkbenchDeclarations()`，建任何库之前），这类实体本轮不能注册（[ADMIN-US-246](requirements/stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md)）。
+3. **可见**：命名空间加进 `apps/<端>/app.config.json` 的 `visibleNamespaces`，导航与实体路由才认它（`entity-registry.ts`）。
+4. **显示名**：`i18n/domain-messages.ts` 的 `domainModelZhMessages` / `domainModelEnMessages` 补实体、属性与关系（`entity.<命名空间>.<实体>.displayName`、`.property.<字段>`、`.relation.<关系>`）；`entity-labels.spec.ts` 核对每个可见实体的中英文都齐。
+5. **图标**：`shell/workbench-menu.*` 的 `ENTITY_ICONS` 按实体名补图标（React `lucide-react`、Angular `@lucide/angular` 的 `Lucide*`、Vue `@lucide/vue`），没补的用通用盒子图标。
+6. **Dashboard**：`pages/dashboard-model.ts` 的 `DASHBOARD_METRICS` 补统计卡（命名空间、实体名、标题键、路由），`i18n/page-messages.ts` 补标题，三端 Dashboard 页面各补一条计数（`useCount`）。最近活动按统计卡里的（命名空间, 实体）对读日志，查询不用另改。
+7. **工作台的数据模式**（必做）：三端 `entities/workbench-entities.ts` 的 `WORKBENCH_SCHEMA_VERSION` 加一，运行 `pnpm nx run rxdb-admin-template:schema-manifest` 重新生成 `schema/collaboration-schema.json`（注册清单逐个实体的 `describeEntityFields()` 输出，三端生成的结果必须逐字相同）并在指纹表 `schema/collaboration-schema.lock.json` 追加一行；`schema-manifest-check` 门禁与三端 `schema-manifest.spec.ts` 核对清单、编号与指纹表。本轮支持的数据模式变更只有新增实体与收紧已有字段的约束：删实体或字段（含移出注册清单、换命名空间）、给已有实体加字段、改字段的取值类型，以及内容变了而编号没提高，生成命令都拒绝并写明原因，不写出清单。`entities/collaboration-labels.ts` 补协作界面的实体标签（`schema-manifest.spec.ts` 核对每个注册的实体都有）。已有的工作台要登记新的数据模式才收得下新实体的修改：部署登记（演练与登记两步）随 ADMIN-US-246 步骤三交付，在那之前沿用成员管理者的 `schema` 命令，登记前主干数据要能通过新清单的检查。planning 夹具就是这样接入工作台的（数据模式编号 2）。
+8. **验收**：浏览器用例写进 `apps/react-e2e/src/`（三端共用同一份用例），覆盖导航、增删改、关联筛选、搜索与命令面板、Dashboard、刷新重开与备份恢复（planning 的用例是 `planning-domain.spec.ts`）；资产样例的用例照常要过。
+
+## 产品需求边界
+
+`requirements/` 集中维护所有 `ADMIN-*` 故事、Epic、状态总览、路线图、决策、计划和验收记录。三个应用及其 E2E 的源码统一放在本产品 `apps/` 下，保留现有 Nx 项目名，通过 `scope:admin-template` 标记和项目依赖声明产品边界。
+
+子应用的需求门禁目标依赖产品级目标；一次执行三端门禁时，实际文档校验和回归测试各执行一次。三端 `test` 都先运行这些共享门禁。子应用显式依赖 `rxdb-admin-template`，因此产品需求变更能进入三端及其 E2E 的 affected 范围。
+
+禁止在子应用重新建立 `requirements/` 副本；产品门禁会拒绝这种分散结构。代码评审仍按实际 Nx 项目名归档到仓库根 `requirements/reviews/<projectKey>/`，共用产品故事编号关联问题。
+
+## 共享工作台
+
+一个部署一个共享工作台（[D-25](requirements/decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干)）：登录后直接进入，工作台占用站点根下的业务路由——实体页 `/entities/:namespace/:name`、变更请求 `/changes` 与 `/changes/:id`、历史与审计 `/history`、通知 `/notifications`、成员 `/members`，段名来自协作包的路由清单（`client/space-directory.ts`），三端同一份；站点根在概览交付之前落到第一个实体页。旧地址 `/s`、`/s/:空间/<段>` 与 `/collaboration` 重定向到同名页面，保留查询参数与邀请片段。不是成员的账号登录后只看到「还不是成员」页，可以从邀请链接加入；管理员生成的邀请链接是站点根加邀请片段。工作台由部署方经可信初始化建立（[协作包运行说明](packages/collaboration/README.md)），本地开发环境里就是开发导航列出的那一个。
+
+三个应用的工作台页面使用同一个产品私有包，支持按角色邀请、在分支上修改、双设备分叉恢复、变更请求、字段讨论、合并预览审批和原子合并。登录是全局的：全局登录页、路由守卫与外壳顶栏的账号菜单（只显示头像）共用协作包的全局会话（`@rxdb-admin-template/collaboration/auth`），工作台只跟随它的身份。
+
+本机数据（未同步）在 `/local/…` 子树：`/local`、`/local/dashboard`、`/local/entities/…`、`/local/search`、`/local/backup`，入口在账号菜单，页面顶部常驻横幅写明它不进入工作台；`/dashboard`、`/search`、`/backup` 在工作台的概览、搜索与备份交付之前重定向到这里。每个账号打开自己的本机库，换了账号就是另一个库，别的账号导出的备份也恢复不进来（ADMIN-US-222）。本机工作台库在工作台具备它的全部功能之后下线（ADMIN-US-267）。
+
+协作 API 需要 Supabase Auth 与 PostgreSQL。服务配置、迁移、可信初始化、测试入口和当前容量边界见 [协作包运行说明](packages/collaboration/README.md)，首版实现与验收的历史记录见 [协作记录](requirements/plans/collaboration-implementation.md)，现行边界以协作包运行说明为准。

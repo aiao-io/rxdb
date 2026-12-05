@@ -230,6 +230,7 @@ export const adminEnMessages: Record<AdminMessageKey, string> = {
   'layout.loading': 'Loading',
   'layout.skipToContent': 'Skip to main content',
   'layout.copyright': '© {year} {company}',
+  'layout.statusBar': 'Status bar',
   'timezone.title': 'Time zone',
   'timezone.region.utc': 'UTC',
   'timezone.region.americas': 'Americas',
