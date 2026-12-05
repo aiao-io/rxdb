@@ -62,7 +62,7 @@ capabilities: []
 
 `sidebarPanes.resizeAndScroll` 逐一验证内置应用的毛玻璃边栏，覆盖分隔线拖动、键盘调宽、滚轮滚动和透明滚动条轨道。`a11y.voice.sidebarKeyboard` 另验证语音备忘录分隔线的 Tab 路径和键盘宽度边界。[边栏冒烟](../../../apps/e2e/src/groups/sidebar-panes.mjs) · [无障碍冒烟](../../../apps/e2e/src/groups/a11y.mjs)
 
-`scrollingHeaders.finder` 和 `scrollingHeaders.settings` 验证 Finder 和系统设置的内容向上滚动时经过毛玻璃标题栏下方，标题栏保持可见并可操作。[滚动冒烟](../../../apps/e2e/src/groups/scrolling-headers.mjs)
+`scrollingHeaders.finder` 和 `scrollingHeaders.settings` 验证 Finder 和系统设置的内容向上滚动时经过毛玻璃标题栏下方，标题栏保持可见并可操作。Finder 列表的列标题在进入列表和滚动后都紧贴工具栏底边，仍可点击排序。[滚动冒烟](../../../apps/e2e/src/groups/scrolling-headers.mjs)
 
 `mediaShelves.books` 验证图书馆加载真实封面、按作者筛选、阅读公版正文、跳转目录、刷新后继续阅读，以及打开与关闭本机文本。`a11y.books` 验证图书馆与阅读器的键盘焦点和无障碍扫描。[图书冒烟](../../../apps/e2e/src/groups/media-shelves.mjs) · [无障碍冒烟](../../../apps/e2e/src/groups/a11y.mjs)
 

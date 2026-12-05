@@ -1038,6 +1038,7 @@ export const DESKTOP_MESSAGES_ZH: Readonly<Record<string, string>> = {
   'apps.music.artistsCount': '{count} 位艺人',
   'apps.music.back': '返回',
   'apps.music.controls': '控制',
+  'apps.music.filePlaybackFailed': '无法播放此音频文件。按播放键重试。',
   'apps.music.forward': '前进',
   'apps.music.home': '主页',
   'apps.music.library': '资料库',

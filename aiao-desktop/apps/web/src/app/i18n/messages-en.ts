@@ -1055,6 +1055,7 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'apps.music.artistsCount': '{count} artists',
   'apps.music.back': 'Back',
   'apps.music.controls': 'Controls',
+  'apps.music.filePlaybackFailed': 'Could not play this audio file. Press Play to try again.',
   'apps.music.forward': 'Forward',
   'apps.music.home': 'Home',
   'apps.music.library': 'Library',
