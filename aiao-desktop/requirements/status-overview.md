@@ -1,6 +1,6 @@
 # Aiao Desktop 状态总览
 
-2026-12-05 更新。当前 54 条 Done、7 条 In Progress、1 条 In Review、0 条 Backlog。故事 YAML 记录状态，验收台账记录验证结果。浏览器范围沿用桌面 Chrome，安装版按对应平台故事验收。[浏览器范围](decisions.md#d-19只验收桌面-chrome) · [验收台账](verification-report.md)
+2026-12-05 更新。当前 55 条 Done、7 条 In Progress、1 条 In Review、0 条 Backlog。故事 YAML 记录状态，验收台账记录验证结果。浏览器范围沿用桌面 Chrome，安装版按对应平台故事验收。[浏览器范围](decisions.md#d-19只验收桌面-chrome) · [验收台账](verification-report.md)
 
 2026-11-16 新增 PWA 安装、离线桌面与版本更新的本地正式构建验收已完成（US-009），[证据](evidence/2026-11-16/pwa.md)与既有线上发布分开记录；本次没有生产发布。
 
@@ -8,12 +8,12 @@
 
 | 状态           | 数量 |
 | -------------- | ---- |
-| ✅ Done        | 54   |
+| ✅ Done        | 55   |
 | 🚧 In Progress | 7    |
 | 👀 In Review   | 1    |
 | 📝 Backlog     | 0    |
 | 🚫 Blocked     | 0    |
-| **合计**       | 62   |
+| **合计**       | 63   |
 
 ## 自动完成计划
 
@@ -23,18 +23,20 @@ A07 已完成三框架、消费者回归与堆测量。首次工作区通过跨�
 
 将普通种子文件也改为每四个共用一次事务的两次试验中，冷启动中位数分别从 5886 ms 升至 6235 ms、从 6012 ms 升至 6280 ms，已撤回该试验。[初始卷样本](evidence/2026-12-03/initial-volume-file-batch-trial.json)
 
+2026-12-05 在 macOS arm64 上复验当前隔离候选：只读磁盘映像复制安装、宿主进程禁网下首次初始化、首启中断后重试与重开均通过；本机 Chromium 网关回归 10/10（含真实 Docker PTY）。不替代整机断网、正式签名包、Windows 或双机验收。见[本机复验](evidence/2026-12-05/README.md)。
+
 ## 进行中（7 条）
 
 - [ADESK-US-210 远程目标登记、能力声明与连接会话](stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md)：登记授权目标、能力声明与连接会话，供远程应用共用。
 - [ADESK-US-213 远程编码客户端](stories/application/ADESK-US-213-remote-coding-client.md)已通过本机阶段 A。跨机连接和断线追赶继续验收。[阶段 A 回归](evidence/2026-12-02/coding-stage-a.txt)
 
-- [ADESK-US-214 工作区未提交变更回显与提交清理](stories/application/ADESK-US-214-working-tree-overlay-sync.md)已验证工作树配对、实时增量刷新、本地 RxDB 持久化、内容校验和备份隔离。已用真实 Git 裸库验证双向提交清理，并验证未推送提交会更新登记基线、保留待交接变更。最近一组本机 30 次 P95 上界为 130 ms。真实网关宿主页端到端验收已通过（AC#9 回显进 Aiao Code 文件树与编辑器、watch 增量、AC#10 超 512 KiB 拒收并提示、AC#6 两端各改的冲突裁决界面保留双方），局域网采样与跨机回显待按 [LAN 验收套件](plans/lan-acceptance-kit.md) 执行（本机生产拓扑冒烟已通过，含延迟采样 overlay 段 P95 74.48 ms）。[配对实测](evidence/2026-12-02/overlay-pairing.txt) · [宿主页端到端](../gateway/browser/overlay-host/echo.spec.mjs)
+- [ADESK-US-214 工作区未提交变更回显与提交清理](stories/application/ADESK-US-214-working-tree-overlay-sync.md)已验证工作树配对、实时增量刷新、本地 RxDB 持久化、内容校验和备份隔离。已用真实 Git 裸库验证双向提交清理，并验证未推送提交会更新登记基线、保留待交接变更。最近一组本机 30 次 P95 上界为 130 ms。真实网关宿主页端到端验收已通过（AC#9 回显进 Aiao Code 文件树与编辑器、watch 增量、AC#10 超 512 KiB 拒收并提示、AC#6 两端各改的冲突裁决界面保留双方），局域网采样与跨机回显待按 [LAN 验收套件](plans/lan-acceptance-kit.md) 执行（本机生产拓扑冒烟已通过，含延迟采样 overlay 段 P95 74.48 ms）。[配对实测](evidence/2026-12-02/overlay-pairing.txt) · [宿主页端到端](../gateway/browser/overlay-host/echo.spec.mjs) · [手动 Pull 后清理、克隆与未推送范围（AC#14、AC#17）](evidence/2026-12-05/overlay-commit-cleanup-dual-build.json)
 
-- [ADESK-US-010 Tauri 安装版与首次启动](stories/platform/ADESK-US-010-tauri-install-and-launch.md)已验证 macOS arm64 候选磁盘映像安装、空工作区启动、退出、安装清单及首次启动中断恢复。主进程禁网时空卷也能完成初始化。整机断网下的桌面操作、安装文件替换中断、正式发布与 Windows 实机继续验收。[候选映像实测](evidence/2026-12-03/native-manual-update.json) · [启动中断重试](evidence/2026-12-03/native-first-start-interrupted.json) · [禁网初始化实测](evidence/2026-12-03/native-network-denied-init.json)
+- [ADESK-US-010 Tauri 安装版与首次启动](stories/platform/ADESK-US-010-tauri-install-and-launch.md)已验证 macOS arm64 候选磁盘映像安装、空工作区启动、退出、安装清单及首次启动中断恢复。主进程禁网时空卷也能完成初始化；本地 Shell 缺少共享内存及远程终端无目标均有可操作提示。[运行时边界](evidence/2026-12-05/macos-native-host-boundary.json) · 在系统 Finder 同名确认框停止后，旧版仍能重开。Finder 向空目录安装已在实际写入后中断并重试成功；整机断网、正式发布与 Windows 实机继续验收。覆盖开始后中断已实测，但 Finder 未保留旧版，见 US-012。[新装中断与重试](evidence/2026-12-05/macos-finder-fresh-copy-interrupted.json) · [当前 Windows 双版本候选](evidence/2026-12-05/windows-native-integrated-candidate-pair.json) · [Finder 取消](evidence/2026-12-05/macos-finder-replacement-cancel.json) · [候选映像实测](evidence/2026-12-03/native-manual-update.json) · [启动中断重试](evidence/2026-12-03/native-first-start-interrupted.json) · [禁网初始化实测](evidence/2026-12-03/native-network-denied-init.json)
 
-- [ADESK-US-011 Tauri 本地工作区与显式迁移](stories/platform/ADESK-US-011-tauri-local-workspace-migration.md)：macOS 隔离候选通过系统 Open 面板导入 Chromium 备份并在退出重开后读回；另有独立探针验证系统 Save 面板导出与浏览器回读。签名安装版、Windows 和完整失败矩阵仍待验收。[Open 面板实测](evidence/2026-12-02/native-workspace-open-panel.json)
+- [ADESK-US-011 Tauri 本地工作区与显式迁移](stories/platform/ADESK-US-011-tauri-local-workspace-migration.md)：macOS 隔离候选通过系统 Open 面板导入 Chromium 备份并在退出重开后读回；同一代候选也已通过系统 Save 面板导出、取消与 Chromium 回读。[原生导出验证](evidence/2026-12-05/macos-native-backup-export-return.json)已在该候选复验低空间、写权限拒绝和导入途中强杀：原工作区保留，修复或重开后可重试并读回。另由系统文件面板实测四种异常备份均在确认前被拒绝，原数据重开后不变。同机 Chromium 与安装版各自写入后重开，文件和偏好仅在各自工作区保留。正式签名包和 Windows 实机仍待验收。[双向隔离](evidence/2026-12-05/macos-browser-workspace-isolation.json) · [坏备份验证](evidence/2026-12-05/macos-invalid-backup-native-panel.json) · [Open 面板实测](evidence/2026-12-02/native-workspace-open-panel.json) · [低空间](evidence/2026-12-05/macos-workspace-import-retry.json) · [写权限](evidence/2026-12-05/macos-workspace-import-permission.json) · [强杀与清理](evidence/2026-12-05/macos-workspace-import-interrupted.json)
 
-- [ADESK-US-012 Tauri 升级、卸载与故障恢复](stories/platform/ADESK-US-012-tauri-update-and-uninstall.md)已在 macOS 隔离候选验证原生退出、迁移失败与实际杀进程后的恢复、保留工作区重装。磁盘工具提供手动更新与卸载准备，已实测存储协商、保留数据重装和显式恢复，以及明确删除后重装为全新工作区。继续验证发布签名安装器和 Windows 实机。[迁移中断](evidence/2026-12-03/native-workspace-upgrade-interrupted.json) · [保留数据重装](evidence/2026-12-03/native-uninstall-reinstall.json) · [卸载选项](evidence/2026-12-03/native-uninstall-choice.json) · [显式恢复](evidence/2026-12-03/native-retained-workspace-recovery.json) · [删除后重装](evidence/2026-12-03/native-installed-erase-reinstall.json)
+- [ADESK-US-012 Tauri 升级、卸载与故障恢复](stories/platform/ADESK-US-012-tauri-update-and-uninstall.md)已在 macOS 隔离候选验证原生退出、迁移失败与实际杀进程后的恢复、保留工作区重装。磁盘工具提供手动更新与卸载准备，已实测存储协商、保留数据重装和显式恢复，以及明确删除后重装为全新工作区。保留工作区恢复失败时原数据不变，解除登记库故障后可在同一窗口重试并读回。[恢复失败与重试](evidence/2026-12-05/macos-retained-workspace-retry.json) · [回环坏包拒绝、正确包重试和更新退出协商](evidence/2026-12-05/macos-update-rejection-and-exit.json)已验证。回环 HTTPS 演练已从 `0.1.0` 实际下载、验签并手动替换到 `0.1.1`，原文稿及深色设置可读回；系统 Finder 同名确认框取消不会改变旧版和工作区。分开验证了暂存复制已写入后的强杀：旧版可重开，清理残件重试后新版可读同一原稿。[暂存中断与重试](evidence/2026-12-05/macos-staged-replacement-interrupted.json) · [回环升级演练](evidence/2026-12-05/macos-update-rehearsal.json) · [系统取消与偏好复验](evidence/2026-12-05/macos-finder-replacement-cancel.json)。[Finder 覆盖开始后中断](evidence/2026-12-05/macos-finder-replacement-interrupted.json)时原安装目录未保留旧版，从同一 DMG 经手工重装 `0.1.1` 可读回原工作区。另用 [Finder 暂存复制故障对照](evidence/2026-12-05/macos-finder-staged-copy-retry.json)验证旧版保留及原工作区读回；待用正式签名安装器复验，并验收官方更新源及 Windows 实机。[迁移中断](evidence/2026-12-03/native-workspace-upgrade-interrupted.json) · [保留数据重装](evidence/2026-12-03/native-uninstall-reinstall.json) · [卸载选项](evidence/2026-12-03/native-uninstall-choice.json) · [显式恢复](evidence/2026-12-03/native-retained-workspace-recovery.json) · [删除后重装](evidence/2026-12-03/native-installed-erase-reinstall.json)
 
 - 正式 Chromium 桌面通过本机 Docker 隔离 PTY 验证了目标区分、输入输出、缩放、中断、断线追赶和网关重启。网关进程退出后旧 PTY 被回收，桌面可在原地址重新配对。本机各采样 30 次，按键回显与命令输出 P95 均低于 200 ms。异机连接与局域网延迟继续验收。[ADESK-US-215 远程终端](stories/application/ADESK-US-215-remote-terminal.md) · [实测](plans/ADESK-US-215-evidence.md)
 
@@ -56,6 +58,7 @@ A07 已完成三框架、消费者回归与堆测量。首次工作区通过跨�
 - ✅ [ADESK-US-008 冒烟套件化](stories/platform/ADESK-US-008-smoke-suite.md)
 
 - ✅ [ADESK-US-009 PWA 安装与离线桌面](stories/platform/ADESK-US-009-pwa.md)
+- ✅ [ADESK-US-013 首屏与开机连库字节门禁](stories/platform/ADESK-US-013-first-load-byte-gate.md)
 
 ### ADESK-EPIC-002 macOS 风格桌面
 

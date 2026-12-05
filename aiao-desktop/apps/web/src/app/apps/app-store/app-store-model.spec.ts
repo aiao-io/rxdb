@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { DESKTOP_MESSAGES_EN } from '../../i18n/messages-en';
-import { DESKTOP_MESSAGES_ZH } from '../../i18n/messages-zh';
 import { testApps } from '../../testing/desktop-apps';
+import { APP_STORE_EN, APP_STORE_ZH } from './app-store-i18n';
 import { STORE_LISTINGS } from './app-store-listings';
 import { filterCatalog, installedStoreApps } from './app-store-model';
 
@@ -49,7 +48,8 @@ describe('商店应用', () => {
       ...['summary', 'description', 'preview', 'data'].map(field => `apps.appstore.listing.${id}.${field}`),
       ...credits.map(credit => `apps.appstore.credit.${credit.key}`)
     ]);
-    for (const messages of [DESKTOP_MESSAGES_EN, DESKTOP_MESSAGES_ZH]) {
+    const catalogs: readonly Readonly<Record<string, string>>[] = [APP_STORE_EN, APP_STORE_ZH];
+    for (const messages of catalogs) {
       expect(keys.filter(key => !messages[key])).toEqual([]);
     }
   });

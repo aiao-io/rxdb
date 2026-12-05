@@ -9,31 +9,38 @@ mod workspace;
 use aiao_rxdb_tauri::commands::{self, DesktopHost};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
-use tauri::{Manager, State};
+use std::sync::{Arc, Mutex};
+use tauri::Manager;
 use workspace::Workspace;
 
 const MAIN_WINDOW: &str = "main";
 
-struct WorkspaceState(Result<Workspace, String>);
+#[derive(Default)]
+struct WorkspaceState(Mutex<Option<Arc<Workspace>>>);
 
 impl WorkspaceState {
-    fn open(app: &tauri::App) -> Self {
-        let workspace = app
-            .path()
-            .app_local_data_dir()
-            .map_err(|error| error.to_string())
-            .and_then(|path| Workspace::open(path).map_err(|error| error.to_string()));
-        Self(workspace)
-    }
-
-    fn get(&self) -> Result<&Workspace, String> {
-        self.0.as_ref().map_err(Clone::clone)
+    fn open(
+        &self,
+        initialize: impl FnOnce() -> Result<Workspace, String>,
+    ) -> Result<Arc<Workspace>, String> {
+        let mut opened = self.0.lock().unwrap();
+        match opened.as_ref() {
+            Some(workspace) => Ok(Arc::clone(workspace)),
+            None => {
+                let workspace = Arc::new(initialize()?);
+                *opened = Some(Arc::clone(&workspace));
+                Ok(workspace)
+            }
+        }
     }
 }
 
 #[tauri::command]
-fn desktop_workspace_path(state: State<'_, WorkspaceState>) -> Result<String, String> {
-    Ok(state.get()?.root.to_string_lossy().into_owned())
+async fn desktop_workspace_path(app: tauri::AppHandle) -> Result<String, String> {
+    workspace_io(app, |workspace, _| {
+        Ok(workspace.root.to_string_lossy().into_owned())
+    })
+    .await
 }
 
 async fn workspace_io<T: Send + 'static>(
@@ -42,7 +49,20 @@ async fn workspace_io<T: Send + 'static>(
 ) -> Result<T, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<WorkspaceState>();
-        work(state.get()?, &app).map_err(|error| error.to_string())
+        let workspace = state.open(|| {
+            let path = app
+                .path()
+                .app_local_data_dir()
+                .map_err(|error| error.to_string())?;
+            let workspace = Workspace::open(path).map_err(|error| error.to_string())?;
+            app.manage(DesktopHost::new(
+                &app,
+                workspace.root.clone(),
+                &[MAIN_WINDOW],
+            ));
+            Ok(workspace)
+        })?;
+        work(&workspace, &app).map_err(|error| error.to_string())
     })
     .await
     .map_err(|error| error.to_string())?
@@ -150,6 +170,7 @@ async fn desktop_save_backup(window: tauri::WebviewWindow) -> Result<bool, Strin
 fn main() {
     let context = tauri::generate_context!();
     let builder = tauri::Builder::default()
+        .manage(WorkspaceState::default())
         .manage(exit::ExitGate::default())
         .manage(updater::UpdateOffers::default());
     let builder = if context.config().plugins.0.contains_key("updater") {
@@ -164,18 +185,6 @@ fn main() {
         }
     });
     builder
-        .setup(|app| {
-            let state = WorkspaceState::open(app);
-            if let Ok(workspace) = state.get() {
-                app.manage(DesktopHost::new(
-                    app.handle(),
-                    workspace.root.clone(),
-                    &[MAIN_WINDOW],
-                ));
-            }
-            app.manage(state);
-            Ok(())
-        })
         .invoke_handler(tauri::generate_handler![
             commands::rxdb_desktop_request,
             desktop_workspace_path,
@@ -218,4 +227,35 @@ fn main() {
             }
             _ => {}
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn retries_workspace_open_after_contention_and_keeps_one_lease() {
+        let data = tempfile::tempdir().unwrap();
+        let blocker = Workspace::open(data.path().into()).unwrap();
+        let original_root = blocker.root.clone();
+        let original_body = original_root.join("rxdb-files/keep");
+        std::fs::write(&original_body, b"keep").unwrap();
+        let state = WorkspaceState::default();
+        let open = || Workspace::open(data.path().into()).map_err(|error| error.to_string());
+        assert!(
+            matches!(state.open(open), Err(message) if message.contains("using this workspace"))
+        );
+
+        drop(blocker);
+        let recovered = state.open(open).unwrap();
+        let reused = state
+            .open(|| panic!("opened workspace must not be initialized again"))
+            .unwrap();
+        assert!(Arc::ptr_eq(&recovered, &reused));
+        assert_eq!(recovered.root, original_root);
+        assert_eq!(std::fs::read(original_body).unwrap(), b"keep");
+        assert!(
+            matches!(Workspace::open(data.path().into()), Err(error) if error.kind() == std::io::ErrorKind::WouldBlock)
+        );
+    }
 }

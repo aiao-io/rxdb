@@ -15,6 +15,7 @@ export const stocksWorkflow = {
     'stocksWorkflow.clearsSearch',
     'stocksWorkflow.detailFollowsSelection',
     'stocksWorkflow.demoFieldLabels',
+    'stocksWorkflow.quoteScope',
     'stocksWorkflow.widgetWatchlist'
   ],
   async run(session) {
@@ -54,6 +55,7 @@ export const stocksWorkflow = {
     await search.fill('does-not-exist');
     await expect(rows()).toHaveCount(0);
     await expect(window.locator('[data-stock-empty]')).toHaveText('No matching stocks');
+    await expect(body.getByText('Demo quote · Not live', { exact: true })).toBeHidden();
     result.emptySearch = true;
 
     await search.fill('');
@@ -70,6 +72,8 @@ export const stocksWorkflow = {
       await expect(body).toContainText(label);
     }
     result.demoFieldLabels = true;
+    await expect(body.getByText('Demo quote · Not live', { exact: true })).toBeVisible();
+    result.quoteScope = true;
 
     await helpers.closeAll();
     return { stocksWorkflow: result };

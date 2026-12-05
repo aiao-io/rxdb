@@ -1,8 +1,8 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, inject, input } from '@angular/core';
 
 import { PopoverService } from '../../services/popover';
 import { Icon } from '../../shared/icon';
+import { useSafariI18n } from './safari-i18n';
 
 /** 标签概览里的一格：标题、色块（没有色块就用站点图标）。 */
 export interface SafariOverviewTab {
@@ -50,7 +50,7 @@ export interface SafariOverviewTab {
 })
 export class SafariOverview {
   private readonly popover = inject(PopoverService);
-  protected readonly i18n = useI18n();
+  protected readonly i18n = useSafariI18n();
 
   /** 浮层宽度的上限：窗口宽度减去两侧留白。 */
   readonly width = input.required<number>();

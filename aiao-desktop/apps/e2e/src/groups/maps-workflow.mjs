@@ -137,7 +137,9 @@ export const mapsWorkflow = {
     const favourites = maps.getByRole('region', { name: 'Favourites' });
     const saved = favourites.getByRole('button', { name: /Golden Gate Bridge/ });
     const recent = maps.getByRole('region', { name: 'Recent' });
-    await card.getByRole('button', { name: 'Save to Favourites' }).click();
+    const saveAction = card.getByRole('button', { name: 'Save', exact: true });
+    await expect(saveAction).toHaveAccessibleDescription('Save to Favourites');
+    await saveAction.click();
     await expect(saved).toBeVisible();
     await page.reload();
     await helpers.restored();
@@ -145,7 +147,9 @@ export const mapsWorkflow = {
     await expect(recent.getByRole('button', { name: /Golden Gate Bridge/ })).toBeVisible();
     await saved.click();
     await expect(card.getByRole('heading')).toHaveText('Golden Gate Bridge');
-    await card.getByRole('button', { name: 'Remove from Favourites' }).click();
+    const removeAction = card.getByRole('button', { name: 'Saved', exact: true });
+    await expect(removeAction).toHaveAccessibleDescription('Remove from Favourites');
+    await removeAction.click();
     await expect(saved).toHaveCount(0);
     await recent.getByRole('button', { name: 'Clear Recents' }).click();
     await expect(recent).toContainText('No recent places');

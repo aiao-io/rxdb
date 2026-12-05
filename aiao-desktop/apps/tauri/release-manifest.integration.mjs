@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+
+const exec = promisify(execFile);
+const script = fileURLToPath(new URL('./release-manifest.mjs', import.meta.url));
+const updaterFixtures = new URL('./src-tauri/src/updater/fixtures/', import.meta.url);
+const signature = (await readFile(new URL('fixture.sig', updaterFixtures), 'utf8')).trim();
+const publicKey = (await readFile(new URL('updater.pub', updaterFixtures), 'utf8')).trim();
+const installer = 'ADESK manual update signature fixture\n';
+
+async function fixture(t) {
+  const root = await mkdtemp(join(tmpdir(), 'adesk-release-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const file = join(root, 'Aiao-Desktop_0.2.0_arm64.dmg');
+  const source = 'https://download.example.test/desktop';
+  const url = `${source}/${basename(file)}`;
+  await writeFile(file, installer);
+  await writeFile(`${file}.sig`, ` ${signature}\n`);
+  const input = { version: '0.2.0', source, platforms: { 'darwin-aarch64': { file: basename(file), url } } };
+  const inputPath = join(root, 'release-input.json');
+  const output = join(root, 'out');
+  return {
+    input,
+    file,
+    output,
+    async generate(key = publicKey) {
+      await writeFile(inputPath, JSON.stringify(input));
+      await exec(process.execPath, [script, inputPath, output], {
+        env: { ...process.env, AIAO_DESKTOP_UPDATE_PUBLIC_KEY: key }
+      });
+    }
+  };
+}
+
+async function rejectRelease(release, expected, key) {
+  await assert.rejects(release.generate(key), expected);
+  await assert.rejects(access(release.output), { code: 'ENOENT' });
+}
+
+function differentPublicKey() {
+  const [comment, encoded] = Buffer.from(publicKey, 'base64').toString('utf8').split('\n');
+  const record = Buffer.from(encoded, 'base64');
+  record[record.length - 1] ^= 1;
+  return Buffer.from(`${comment}\n${record.toString('base64')}\n`).toString('base64');
+}
+
+test('验签成功后为同一安装器生成更新清单和公开完整性信息，不泄露本地路径', async t => {
+  const release = await fixture(t);
+  await release.generate();
+  const { url } = release.input.platforms['darwin-aarch64'];
+  const update = JSON.parse(await readFile(join(release.output, 'latest.json'), 'utf8'));
+  const installers = JSON.parse(await readFile(join(release.output, 'installers.json'), 'utf8'));
+  assert.deepEqual(update, { version: '0.2.0', platforms: { 'darwin-aarch64': { url, signature } } });
+  assert.deepEqual(installers, {
+    version: '0.2.0',
+    source: release.input.source,
+    platforms: {
+      'darwin-aarch64': { url, sha256: '8f656532054be444809b855027a4c0bd6f58df5e07ec0877d9796ff41cf96018', bytes: 38 }
+    }
+  });
+});
+
+test('任一平台安装包被改动时不写出任何清单', async t => {
+  const release = await fixture(t);
+  const windows = 'Aiao-Desktop_0.2.0_x64.exe';
+  const file = join(dirname(release.file), windows);
+  release.input.platforms['windows-x86_64'] = { file: windows, url: `${release.input.source}/${windows}` };
+  await writeFile(file, installer.replace('ADESK', 'aDESK'));
+  await writeFile(`${file}.sig`, signature);
+  await rejectRelease(release, /windows-x86_64.*signature/iu);
+});
+
+test('受签名保护的注释被改动时拒绝生成清单，即使版本字段未变', async t => {
+  const release = await fixture(t);
+  const altered = Buffer.from(signature, 'base64').toString('utf8').replace('file:fixture.dmg', 'file:tampered.dmg');
+  await writeFile(`${release.file}.sig`, Buffer.from(altered).toString('base64'));
+  await rejectRelease(release, /darwin-aarch64.*signature/iu);
+});
+
+test('拒绝安装包签名绑定的版本与发布版本不同', async t => {
+  const release = await fixture(t);
+  release.input.version = '0.3.0';
+  await rejectRelease(release, /signature.*0\.3\.0/iu);
+});
+
+test('未配置更新公钥时拒绝生成清单', async t => {
+  await rejectRelease(await fixture(t), /AIAO_DESKTOP_UPDATE_PUBLIC_KEY/u, '');
+});
+
+test('公钥编号相同但公钥字节不匹配时拒绝生成清单', async t => {
+  await rejectRelease(await fixture(t), /darwin-aarch64.*signature/iu, differentPublicKey());
+});
+
+test('拒绝缺签名、平台格式不匹配和非 HTTPS 安装器', async t => {
+  const release = await fixture(t);
+  const asset = release.input.platforms['darwin-aarch64'];
+  release.input.platforms = { 'windows-x86_64': asset };
+  await rejectRelease(release, /\.exe/u);
+  release.input.platforms = { 'darwin-aarch64': { ...asset, url: asset.url.replace('https:', 'http:') } };
+  await rejectRelease(release, /HTTPS/u);
+  release.input.platforms = { 'darwin-aarch64': asset };
+  await rm(`${release.file}.sig`);
+  await rejectRelease(release, /\.sig/u);
+});
+
+test('拒绝带空片段的发布页与安装器 URL，不写出清单', async t => {
+  const release = await fixture(t);
+  const { source } = release.input;
+  const asset = release.input.platforms['darwin-aarch64'];
+  await t.test('发布页', async () => {
+    release.input.source = `${source}#`;
+    await rejectRelease(release, /fragment/u);
+  });
+  release.input.source = source;
+  await t.test('安装器', async () => {
+    asset.url += '#';
+    await rejectRelease(release, /fragment/u);
+  });
+});

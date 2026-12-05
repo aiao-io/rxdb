@@ -1,51 +1,10 @@
 import assert from 'node:assert/strict';
-import { existsSync, statSync } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
-import { extname, join, normalize, resolve } from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { expect } from 'playwright/test';
 import { pairedOverlay } from '../paired-overlay.mjs';
-
-const VSCODE = 'https://vscode.aiao.io';
-const vscodeDist = resolve(import.meta.dirname, '../../../../apps/aiao-vscode/dist/browser');
-
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
-  '.json': 'application/json',
-  '.webmanifest': 'application/manifest+json',
-  '.css': 'text/css; charset=utf-8',
-  '.wasm': 'application/wasm',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.ico': 'image/x-icon',
-  '.ttf': 'font/ttf',
-  '.woff': 'font/woff',
-  '.woff2': 'font/woff2'
-};
-
-/** 本地构建产物顶替 vscode.aiao.io；响应头与 Pages 的 _headers 一致（跨源隔离 + CORP）。 */
-function serveLocalVscode(route) {
-  const request = route.request();
-  const pathname = decodeURIComponent(new URL(request.url()).pathname);
-  const candidate = normalize(join(vscodeDist, pathname.endsWith('/') ? `${pathname}index.html` : pathname));
-  const found = candidate.startsWith(`${vscodeDist}/`) && existsSync(candidate) && statSync(candidate).isFile();
-  if (!found && request.resourceType() !== 'document') return route.fulfill({ status: 404 });
-  const file = found ? candidate : join(vscodeDist, 'index.html');
-  const shared = /^\/(browser-workbench-assets|sqlite-wasm)\//.test(pathname);
-  return route.fulfill({
-    path: file,
-    headers: {
-      'Content-Type': MIME[extname(file)] ?? 'application/octet-stream',
-      'Cache-Control': 'no-store',
-      'Cross-Origin-Opener-Policy': 'same-origin',
-      'Cross-Origin-Embedder-Policy': 'require-corp',
-      'Cross-Origin-Resource-Policy': 'cross-origin',
-      ...(shared ? { 'Access-Control-Allow-Origin': '*' } : {})
-    }
-  });
-}
+import { serveLocalVscode, VSCODE } from './workbench-artifact.mjs';
 
 test('US-214 AC#9：远程未提交变更经宿主页回显进 Aiao Code 文件树与编辑器', async t => {
   /* 公共 https 工作台嵌回环宿主页受 Chrome 本地网络访问（LNA）检查约束：真实用户会看到一次
@@ -195,9 +154,11 @@ test('US-214 AC#6：两端各改同一文件进入冲突态，裁决界面保留
   });
   await page.route(`${VSCODE}/**`, serveLocalVscode);
   await coding.getByRole('checkbox', { name: 'Live updates' }).check();
-  await writeFile(join(root, 'edit.txt'), 'remote draft');
+  const remoteFile = join(root, 'edit.txt');
+  await writeFile(remoteFile, 'remote draft');
   const row = coding.locator('[data-overlay-path="edit.txt"]');
   await expect(row).toContainText('Modified', { timeout: 20_000 });
+  const initialOid = await row.locator('code').innerText();
 
   await launch('GitHub Desktop');
   await win('github').getByRole('button', { name: 'Open in Aiao Code' }).click();
@@ -213,21 +174,22 @@ test('US-214 AC#6：两端各改同一文件进入冲突态，裁决界面保留
     const tree = workbench.locator('[data-tree-path="edit.txt"]');
     await expect(tree).toBeVisible({ timeout: 30_000 });
     await tree.click();
-    await expect(workbench.locator('.cm-content').filter({ hasText: 'remote draft' })).toBeVisible({
-      timeout: 30_000
-    });
 
     /* 本地编辑同路径（未保存缓冲也算本地改动），模拟同一文件两端各改。 */
-    await workbench.locator('.cm-content').filter({ hasText: 'remote draft' }).click();
-    await page.keyboard.press('Meta+a');
+    const editor = workbench.locator('.cm-content').filter({ hasText: /^remote draft$/u });
+    await expect(editor).toBeVisible({ timeout: 30_000 });
+    await editor.press('ControlOrMeta+a');
     await page.keyboard.type('local draft');
+    const localDraft = workbench.locator('.cm-content').filter({ hasText: /^local draft$/u });
+    await expect(localDraft).toBeVisible();
+    await expect(workbench.getByRole('tab', { selected: true, name: 'edit.txt •' })).toBeVisible();
 
     /* 远程端再改：watch 增量到达后进入冲突态，不静默覆盖本地缓冲。 */
-    await writeFile(join(root, 'edit.txt'), 'remote draft v2');
+    await writeFile(remoteFile, 'remote draft v2');
     const conflicts = workbench.locator('[data-action="remote-conflicts"]');
     await expect(conflicts).toBeVisible({ timeout: 30_000 });
     await expect(conflicts).toHaveText('远程冲突 (1)');
-    await expect(workbench.locator('.cm-content').filter({ hasText: 'local draft' })).toBeVisible();
+    await expect(localDraft).toBeVisible();
 
     /* 裁决界面同时展示双方内容，采纳远程后本地缓冲换成远程版本。 */
     await conflicts.click();
@@ -241,7 +203,14 @@ test('US-214 AC#6：两端各改同一文件进入冲突态，裁决界面保留
       timeout: 30_000
     });
     await expect(conflicts).toBeHidden();
+    assert.equal(await readFile(remoteFile, 'utf8'), 'remote draft v2');
   } catch (error) {
+    console.error('桌面所见远程文件（含 Git OID）:', { initialOid, current: await row.allTextContents() });
+    console.error('工作台编辑器:', await workbench.locator('.cm-content').allTextContents());
+    console.error(
+      '工作台问题面板:',
+      await workbench.locator('[data-log="problems"] .wb-panel-content').allTextContents()
+    );
     console.error('工作台树快照:\n' + (await workbench.locator('body').ariaSnapshot()).slice(0, 3000));
     throw error;
   }

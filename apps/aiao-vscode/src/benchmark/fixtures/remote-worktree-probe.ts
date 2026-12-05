@@ -1,8 +1,11 @@
 import { EditorState, Transaction } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
-import { createProjectCatalog } from '../../workbench/catalog.js';
+import { createProjectCatalog, githubProjectInfo } from '../../workbench/catalog.js';
 import type { WorkbenchEditorMount } from '../../workbench/editor.js';
 import { createGitBackend } from '../../workbench/git-backend.js';
+import { createRouterBackend } from '../../workbench/git/git-router-backend.js';
+import { createGitHubApi } from '../../workbench/git/github/github-api.js';
+import { createGitHubBackend } from '../../workbench/git/github/github-backend.js';
 import { mountWorkbench } from '../../workbench/mount.js';
 import type {
   WorkbenchRemoteBatch,
@@ -11,38 +14,90 @@ import type {
 } from '../../workbench/remote-worktree.js';
 
 const projectId = 'remote-probe';
+const secondId = 'remote-probe-other';
+const virtualProject = githubProjectInfo('fixture', 'virtual', 'main');
 const entry = 'src/main.ts';
 const assetBaseURL = '/browser-workbench-assets/';
 const snapshotKey = 'remote-worktree-probe';
-const backend = createGitBackend(assetBaseURL);
+const local = createGitBackend(assetBaseURL);
+const githubApi = createGitHubApi({ apiBase: `${location.origin}/github-fixture`, getToken: async () => null });
+const backend = createRouterBackend({ local, github: createGitHubBackend({ api: githubApi }) });
 const catalog = createProjectCatalog();
-if (!(await catalog.list()).some(project => project.id === projectId)) {
-  await backend.create(projectId, { [entry]: 'initial local' });
-  await backend.stage(projectId, [entry]);
-  await backend.commit(projectId, 'Seed browser fixture');
-  await catalog.put({ id: projectId, name: 'Remote fixture', template: 'vanilla', entry, updatedAt: Date.now() });
+async function seed(id: string, name: string): Promise<void> {
+  await backend.create(id, { [entry]: 'initial local' });
+  await backend.stage(id, [entry]);
+  await backend.commit(id, 'Seed browser fixture');
+  await catalog.put({ id, name, template: 'vanilla', entry, updatedAt: Date.now() });
 }
+const existing = new Set((await catalog.list()).map(project => project.id));
+if (!existing.has(projectId)) await seed(projectId, 'Remote fixture');
+if (!existing.has(secondId)) await seed(secondId, 'Other remote fixture');
+if (!existing.has(virtualProject.id)) await catalog.put(virtualProject);
 
-const channel = new MessageChannel();
+const channels = new Map<string, MessageChannel>();
 const slot = document.documentElement.dataset;
+type ProbeResult = { elapsed: number | null; editor: string | undefined };
+let editorChange: { value: string; at: number } | undefined;
 const firstBatch = {
   sourceId: 'paired-remote-probe',
   cursor: 'snapshot-1',
   files: { [entry]: 'initial remote', 'src/from-remote.ts': 'added remotely' },
   removedPaths: []
 };
+const secondBatch = {
+  sourceId: 'paired-other-probe',
+  cursor: 'snapshot-other',
+  files: { [entry]: 'other remote project', 'src/other-only.ts': 'only in other project' },
+  removedPaths: []
+};
+function originalSnapshot(): WorkbenchRemoteSnapshot {
+  const saved = sessionStorage.getItem(snapshotKey);
+  return saved ? (JSON.parse(saved) as WorkbenchRemoteSnapshot) : firstBatch;
+}
 const source: WorkbenchRemoteSource = {
-  async snapshot() {
-    const saved = sessionStorage.getItem(snapshotKey);
-    return saved ? (JSON.parse(saved) as WorkbenchRemoteSnapshot) : firstBatch;
+  async snapshot(id) {
+    slot['requestedSnapshot'] = id;
+    if (id === virtualProject.id) {
+      return {
+        sourceId: 'virtual-must-not-subscribe',
+        cursor: 'forbidden-snapshot',
+        files: { [entry]: 'unexpected overlay', 'src/forbidden.ts': 'must not enter GitHub' },
+        removedPaths: []
+      };
+    }
+    if (id === secondId) return secondBatch;
+    if (id !== projectId) return null;
+    return originalSnapshot();
   },
-  watch(_project, cursor, deliver, signal) {
+  watch(id, cursor, deliver, signal) {
     slot['watchCursor'] = cursor;
-    signal.addEventListener('abort', () => channel.port1.close(), { once: true });
+    slot['watchProject'] = id;
+    slot['editorAtWatch'] = slot['editorText'];
+    const channel = new MessageChannel();
+    channels.set(id, channel);
+    signal.addEventListener(
+      'abort',
+      () => {
+        channels.delete(id);
+        channel.port1.close();
+        channel.port2.close();
+        slot['stoppedProject'] = id;
+      },
+      { once: true }
+    );
     channel.port1.onmessage = async ({ data }: MessageEvent<WorkbenchRemoteBatch>) => {
       const started = performance.now();
+      const previous = editorChange;
       await deliver(data);
-      channel.port1.postMessage({ elapsed: performance.now() - started, editor: slot['editorText'] });
+      const renderedAt =
+        editorChange && editorChange !== previous && editorChange.value === data.files[entry] ?
+          editorChange.at
+        : undefined;
+      const result: ProbeResult = {
+        elapsed: renderedAt === undefined ? null : renderedAt - started,
+        editor: slot['editorText']
+      };
+      channel.port1.postMessage(result);
     };
   }
 };
@@ -56,6 +111,7 @@ const mountEditor: WorkbenchEditorMount = (host, options) => {
         EditorView.updateListener.of(update => {
           if (!update.docChanged) return;
           const value = update.state.doc.toString();
+          editorChange = { value, at: performance.now() };
           slot['editorText'] = value;
           if (update.transactions.some(change => !change.annotation(Transaction.remote))) options.onChange(value);
         })
@@ -78,25 +134,13 @@ const mountEditor: WorkbenchEditorMount = (host, options) => {
     dispose: () => view.destroy()
   };
 };
-function setDisconnectedChange(content: string, cursor: string): void {
-  sessionStorage.setItem(
-    snapshotKey,
-    JSON.stringify({ ...firstBatch, cursor, files: { ...firstBatch.files, [entry]: content } })
-  );
+function recordForReplay(event: WorkbenchRemoteBatch): void {
+  const previous = originalSnapshot();
+  const files = { ...previous.files, ...event.files };
+  for (const path of event.removedPaths) delete files[path];
+  sessionStorage.setItem(snapshotKey, JSON.stringify({ ...previous, cursor: event.cursor, files }));
 }
-const probe = {
-  setDisconnectedChange,
-  change(content: string, cursor: string): Promise<{ elapsed: number; editor: string }> {
-    const event = { cursor, files: { [entry]: content }, removedPaths: [] };
-    setDisconnectedChange(content, cursor);
-    const result = Promise.withResolvers<{ elapsed: number; editor: string }>();
-    channel.port2.onmessage = ({ data }: MessageEvent<{ elapsed: number; editor: string }>) => result.resolve(data);
-    channel.port2.postMessage(event);
-    return result.promise;
-  }
-};
-Object.assign(globalThis, { remoteWorktreeProbe: probe });
-mountWorkbench(
+const workbench = mountWorkbench(
   document.body,
   {
     assetBaseURL,
@@ -108,3 +152,23 @@ mountWorkbench(
   },
   mountEditor
 );
+
+const probe = {
+  async mergeText(value: string): Promise<string | Uint8Array | undefined> {
+    await workbench.session.applyExternalFiles({ [entry]: value }, []);
+    return workbench.session.getSavedSnapshot().files[entry];
+  },
+  setDisconnectedChange(content: string, cursor: string): void {
+    recordForReplay({ cursor, files: { [entry]: content }, removedPaths: [] });
+  },
+  change(event: WorkbenchRemoteBatch): Promise<ProbeResult> {
+    const channel = channels.get(projectId);
+    if (!channel) throw new Error('原项目尚未订阅远程变更');
+    recordForReplay(event);
+    const result = Promise.withResolvers<ProbeResult>();
+    channel.port2.onmessage = ({ data }: MessageEvent<ProbeResult>) => result.resolve(data);
+    channel.port2.postMessage(event);
+    return result.promise;
+  }
+};
+Object.assign(globalThis, { remoteWorktreeProbe: probe });

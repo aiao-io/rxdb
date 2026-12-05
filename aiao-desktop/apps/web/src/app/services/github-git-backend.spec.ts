@@ -60,6 +60,33 @@ describe('GitHub Git Worker backend', () => {
     });
   });
 
+  it('requests one repository inspection and validates all four parts of the reply', async () => {
+    const current = new FakeWorker();
+    const backend = new GithubGitBackend(() => worker(current));
+    const inspection = {
+      snapshot,
+      status: { head: 'abc', branch: 'main', raw: '', entries: [] },
+      branches: [{ name: 'main', oid: 'abc', current: true }],
+      history: [{ oid: 'abc', message: 'Initial', description: '', author: 'Fixture', authoredAt: 0 }]
+    };
+    const pending = backend.inspect('project');
+    expect(current.messages).toEqual([{ id: 1, action: 'inspect', payload: { projectId: 'project' } }]);
+    current.reply(1, inspection);
+    await expect(pending).resolves.toEqual({
+      ...inspection,
+      snapshot: { ...snapshot, files: [{ path: 'README.md', bytes: new Uint8Array([35, 32, 65, 10]) }] }
+    });
+
+    for (const [index, part] of Object.keys(inspection).entries()) {
+      const invalid = backend.inspect('project');
+      current.reply(2 + index, { ...inspection, [part]: null });
+      await expect(invalid).rejects.toMatchObject({
+        code: 'storage_failed',
+        message: expect.stringContaining(part)
+      });
+    }
+  });
+
   it('maps coded worker errors and unknown codes to storage failure', async () => {
     const current = new FakeWorker();
     const backend = new GithubGitBackend(() => worker(current));

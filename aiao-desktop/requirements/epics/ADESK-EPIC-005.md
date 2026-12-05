@@ -22,6 +22,32 @@ owner: jimmy
 - [ ] 用户可以把已有浏览器工作区显式迁移到安装版，并在安装版中继续处理本地文件和应用数据（[ADESK-US-011](../stories/platform/ADESK-US-011-tauri-local-workspace-migration.md)）
 - [ ] 用户升级或卸载安装版时不会因版本失败或默认操作丢失本地数据（[ADESK-US-012](../stories/platform/ADESK-US-012-tauri-update-and-uninstall.md)）
 
+## 验收进度（2026-12-05）
+
+| 故事                                                         | macOS arm64 隔离候选已实测                                                                                                                                                                                                                                                                                                                                                                                                                                          | 仍需取证                                                                             |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [US-010 安装与首次启动](../plans/ADESK-US-010-evidence.md)   | Finder 新装、复制中断后重试、空工作区启动、退出重开。宿主禁网仍能初始化；本地 Shell 缺少共享内存时提示改用 Chrome。                                                                                                                                                                                                                                                                                                                                                 | macOS 整机断网首启；正式发行物、签名与公证；Windows 安装、离线启动、重开和中断重试。 |
+| [US-011 本地工作区与迁移](../plans/ADESK-US-011-evidence.md) | 浏览器与原生工作区双向隔离、系统选包迁移、退出重开；坏包、低空间、权限拒绝、导入途中强杀均未改动原工作区。[保持低空间或写权限故障时重开](../evidence/2026-12-05/macos-workspace-import-fault-reopen.json)仍可读原稿，修复后重试导入可读备份。                                                                                                                                                                                                                       | Windows 原生迁移、持久化和故障恢复；正式安装包复验。                                 |
+| [US-012 升级、卸载与恢复](../plans/ADESK-US-012-evidence.md) | 回环 HTTPS 下载验签、拒收损坏包、升级及[当前候选的原生迁移失败重试](../evidence/2026-12-05/macos-native-legacy-migration-rehearsal.json)；退出前保护草稿；卸载保留或删除工作区、重装和恢复失败后重试；同一工作区只允许一个版本运行。[Finder 暂存中断](../evidence/2026-12-05/macos-finder-staged-copy-retry.json)保留旧版，重试后新旧版都读回原稿；[原地覆盖中断](../evidence/2026-12-05/macos-finder-replacement-interrupted.json)则移除了旧版，只能手工重装恢复。 | 正式安装包复验、官方更新源及 Windows 升级、卸载和恢复。                              |
+
+发布前验签门禁已通过：必须校验安装器字节与签名绑定的版本，验签失败不生成新清单；发布页、更新源和安装包地址也与原生端一致，拒绝 URL 片段（包括空 `#`）。[发行地址正反例](../evidence/2026-12-05/native-release-url-contract.json) · [发行前验签证据](../evidence/2026-12-05/native-release-manifest-verification.json)。发布构建缺少 HTTPS 更新源或更新公钥时会在打包前停止；隔离候选仍不启用更新源。[发布配置门禁](../evidence/2026-12-05/native-release-updater-config-gate.json)。格式不合法的更新公钥也会在打包前被拒绝；[双平台参数回归及 macOS 打包反例](../evidence/2026-12-05/native-release-invalid-updater-key.json)已通过。
+
+同一个 Web 发布候选重新打包的 [macOS `0.1.2` 原生回归](../evidence/2026-12-05/macos-current-native-candidate-reopen.json)已通过包内启动、内置计算器、退出与重开；两次 SQLite 快检通过，文件记录与文件体不变。该轮设备仍联网，不抵扣整机离线验收。此后修复了本地候选缺少资源签名的问题：[新版 ad-hoc 候选](../evidence/2026-12-05/macos-candidate-adhoc-integrity.json)完整包校验通过，篡改图标会被拒绝，同一包启动与重开均通过；仍不是正式签名或已公证的发行物。
+
+同一台 Mac 足够验证 macOS 候选，不需要第二台 Mac。[整机断网与安全替换的验证步骤](../plans/macos-native-acceptance-kit.md)可在这台机器执行；断网取证工具已入库；[合并版 `0.1.2` 候选](../evidence/2026-12-05/macos-offline-kit-merged-candidate.json)通过严格包完整性检查，包内有麦克风用途声明和签名授权；联网负例未启动应用，暂存的 HOME 仍为空。此前的 Windows x64 `0.1.1` → `0.1.2` NSIS 候选使用合并前的 Web 产物，解包核对了版本、x64 应用及卸载保护；工作区仍须通过磁盘工具确认删除。[交叉构建与解包检查](../evidence/2026-12-05/windows-native-current-candidate-pair.json)不能代替 [Windows 实机验收](../plans/windows-native-acceptance-kit.md)。
+
+上一轮 [macOS `0.1.2` 离线验收候选](../evidence/2026-12-05/macos-offline-kit-responsive-merge-candidate.json) 使用 `main-63QY7E5C.js`，其包内 JS、CSS 与当前 Web 候选一致。严查整包完整性、原生测试及发行验签均通过；联网负例在启动前拒绝，预留的测试 HOME 仍为空。取另一份独立副本的[原生联网回归](../evidence/2026-12-05/macos-responsive-merge-runtime-reopen.json)已验证存稿、正常退出与重开读回；不抵扣整机断网。此前 [Windows `0.1.1` → `0.1.2` 双版本候选](../evidence/2026-12-05/windows-native-integrated-candidate-pair.json) 使用上一版 `main-GLYI3CWG.js`，只核对了 PE、嵌入字节和卸载保护，未在 Windows 实机运行。
+
+合入 Web 手势修订后，`da1932dd9` 用同一 Web 产物 `main-QRB4QM4E.js` 重新打包。[macOS arm64 `0.1.2`](../evidence/2026-12-05/macos-offline-kit-remote-wheel-candidate.json) 验证了包内 Web 字节和 ad-hoc 签名；联网负例在实际启动前拒绝，暂存 HOME 仍为空。[Windows x64 NSIS `0.1.1` → `0.1.2`](../evidence/2026-12-05/windows-native-remote-wheel-candidate-pair.json) 验证了安装器摘要、双版本应用的 PE 与嵌入字节，以及卸载数据保护的执行顺序。两者都只为该摘要取证，不代表断网、Windows 实机或正式分发验收。
+
+最新合并版 `main-ASH45J62.js` 已重打 [macOS arm64 `0.1.2`](../evidence/2026-12-05/macos-offline-kit-notes-merge-candidate.json)：通过整包 ad-hoc 签名与嵌入 Web 字节核验，取证工具联网时拒绝启动，预留 HOME 未使用。配对的 [Windows x64 `0.1.1` → `0.1.2` 候选](../evidence/2026-12-05/windows-native-notes-merge-candidate-pair.json)核对了同一 Web 摘要、x64 PE、卸载保护及传输摘要。尚未执行整机断网首启和 Windows 实机验收。
+
+## 剩余验收顺序
+
+1. **当前 Mac**：用已暂存的 arm64 `0.1.2` 候选，在整机断网下从空工作区首启、保存文稿、正常退出，再断网重开并读回。同机即可，不要求第二台 Mac。Web 回环和主进程禁网是另外两项证据，不能替代这里的整机断网。
+2. **Windows x64**：用已核验摘要的 `0.1.1` → `0.1.2` 候选，在 [Windows 实机清单](../plans/windows-native-acceptance-kit.md)中逐项登记安装、WebView2、离线、迁移、升级及卸载。下载路径或交叉构建不抵扣任何实机验收。
+3. **正式分发**：确认[支持矩阵、签名渠道与实机证据口径（Q6～Q8）](../plans/2026-12-01-unfinished-stories-review.md)，再使用正式签名（macOS 还须公证）和官方 HTTPS 更新源进行发行包复验。已暂存的两个平台候选均不是正式发行物。
+
 ## 故事
 
 > 本清单只列范围，不带状态。状态见 [status-overview.md](../status-overview.md)。

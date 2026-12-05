@@ -4,6 +4,7 @@
   "prefix": "app",
   "projectType": "application",
   "sourceRoot": "aiao-desktop/apps/web/src",
+  "implicitDependencies": ["orbit"],
   "tags": ["scope:aiao-desktop", "type:app", "layer:ui", "angular-app"],
   "targets": {
     "build": {
@@ -54,6 +55,11 @@
           {
             "input": "aiao-desktop/apps/web/src/app/apps/github/github.scss",
             "bundleName": "github",
+            "inject": false
+          },
+          {
+            "input": "node_modules/@xterm/xterm/css/xterm.css",
+            "bundleName": "terminal",
             "inject": false
           },
           {

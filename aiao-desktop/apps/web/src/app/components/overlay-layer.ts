@@ -16,7 +16,7 @@ import { UpdateBanner } from './overlays/update-banner';
 /**
  * 浮层：启动台、聚焦搜索、通知中心、Mission Control、菜单弹出层、通知横幅栈，以及屏幕亮度遮罩。
  * 三个全屏浮层与 Mission Control 各挂一个焦点陷阱（{@link FocusTrap}）：Tab 只在浮层里循环，关闭时焦点回到打开它之前的元素；
- * 空闲时预先加载通知横幅，收到通知时也可触发加载；亮度遮罩常驻，对读屏隐藏。
+ * 收到通知时才加载横幅；亮度遮罩常驻，对读屏隐藏。
  */
 @Component({
   selector: 'app-overlay-layer',

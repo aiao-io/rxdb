@@ -4,7 +4,6 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
-  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -30,6 +29,7 @@ import { MESSAGES_MODEL, MessagesAssistant } from './messages-assistant';
 import { MessagesDetails } from './messages-details';
 import { Chat, LOCAL_ASSISTANT, unreadThreadIds } from './messages-model';
 import { MessagesStore } from './messages-store';
+import { MessagesTranscript } from './messages-transcript';
 
 const SIDEBAR_COMPACT_WIDTH = 74;
 const SIDEBAR_MIN_WIDTH = 180;
@@ -42,7 +42,7 @@ const SIDEBAR_KEY_STEP = 16;
 /** 信息保存在本地库，Aiao 会话的回复由设备上的模型生成。 */
 @Component({
   selector: 'app-messages',
-  imports: [FocusTrap, Icon, TrafficLights],
+  imports: [FocusTrap, Icon, MessagesTranscript, TrafficLights],
   providers: [MessagesStore],
   host: { style: 'display: contents' },
   templateUrl: './messages.html',
@@ -59,7 +59,6 @@ export class MessagesApp {
   );
   private readonly replyWrite = signal<Promise<void> | null>(null);
   private readonly layout = viewChild.required<ElementRef<HTMLElement>>('layout');
-  private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
   private readonly searchField = viewChild.required<ElementRef<HTMLInputElement>>('search');
   private readonly selectedId = signal<string | null>(null);
@@ -160,15 +159,6 @@ export class MessagesApp {
           chat.messages.some(message => message.text.toLowerCase().includes(query))
       );
   });
-  protected readonly thread = computed(() => {
-    const messages = this.chat()?.messages ?? [];
-    return messages.map((message, i) => ({
-      me: message.from === 'me',
-      tail: i === messages.length - 1 || messages[i + 1].from !== message.from,
-      text: message.text
-    }));
-  });
-
   constructor() {
     const menus = inject(DesktopMenus);
     this.layoutWidth.set(this.win.box().width);
@@ -193,11 +183,6 @@ export class MessagesApp {
     });
     const pendingWrite = computed(() => this.drafts.pending() || this.creating() || this.replyWrite() !== null);
     effect(() => this.win.hasUnsavedChanges.set(pendingWrite()));
-    afterRenderEffect(() => {
-      this.thread();
-      const body = this.body().nativeElement;
-      body.scrollTop = body.scrollHeight;
-    });
     afterNextRender({
       read: () => {
         const layout = this.layout().nativeElement;

@@ -7,6 +7,8 @@ const REPO = { origin: 'https://github.com/fixture/demo', branch: 'main', baseCo
 
 function fixture({ ticketOrigin = 'https://vscode.aiao.io', parentOrigin = ticketOrigin } = {}) {
   const requests = [];
+  let onRead;
+  let ackAccepted = true;
   const wire = {
     ready: { workbenchOrigin: ticketOrigin, repository: REPO },
     request(frame) {
@@ -16,10 +18,13 @@ function fixture({ ticketOrigin = 'https://vscode.aiao.io', parentOrigin = ticke
           kind: 'overlay_changes',
           identity: REPO,
           rows,
-          removed: [],
+          removed,
           cursor: `cursor-${++version}`,
           full: false
         });
+      if (frame.kind === 'overlay_ack') return Promise.resolve({ kind: 'overlay_ack', accepted: ackAccepted });
+      const interrupted = onRead?.(frame);
+      if (interrupted) return Promise.resolve(interrupted);
       return Promise.resolve({
         kind: 'overlay_content',
         path: frame.path,
@@ -38,6 +43,7 @@ function fixture({ ticketOrigin = 'https://vscode.aiao.io', parentOrigin = ticke
     return Buffer.from(Array.from({ length }, (_, i) => source[(offset + i) % source.length]));
   };
   let version = 1;
+  let removed = [];
   let rows = [
     {
       path: 'a.txt',
@@ -68,8 +74,7 @@ function fixture({ ticketOrigin = 'https://vscode.aiao.io', parentOrigin = ticke
   const host = serveOverlayHostPort({
     port,
     parentOrigin,
-    connect: async () => wire,
-    now: Date.now
+    connect: async () => wire
   });
   return {
     host,
@@ -77,6 +82,15 @@ function fixture({ ticketOrigin = 'https://vscode.aiao.io', parentOrigin = ticke
     requests,
     setRows(next) {
       rows = next;
+    },
+    acceptAck(value) {
+      ackAccepted = value;
+    },
+    onRead(next) {
+      onRead = next;
+    },
+    setDisappeared(next) {
+      removed = next;
     },
     async auth() {
       port.onmessage({ data: { type: 'auth', ticket: 'ticket' } });
@@ -142,9 +156,15 @@ test('snapshot 拉全量并组装字节，超限行拒收并注明原因，删�
       baseCommit: REPO.baseCommit
     }
   ]);
+  f.setDisappeared(['committed.txt']);
   const result = await f.call('snapshot');
   assert.equal(result.type, 'result');
   assert.match(result.batch.cursor, /^cursor-/);
+  assert.deepEqual(
+    f.requests.map(frame => frame.kind),
+    ['overlay_pull', 'overlay_read', 'overlay_ack']
+  );
+  assert.equal(f.requests.at(-1).cursor, result.batch.cursor);
   assert.deepEqual([...result.batch.files['a.txt']], [...Buffer.from('a.txt')]);
   assert.deepEqual(result.batch.removedPaths, ['gone.txt']);
   assert.deepEqual(result.batch.rejected, [{ path: 'big.bin', reason: 'too_large' }]);
@@ -190,8 +210,7 @@ test('认证等到连接就绪的 promise 兑现，再校验来源与回送身�
   const host = serveOverlayHostPort({
     port,
     parentOrigin: 'https://vscode.aiao.io',
-    connect: async () => wire,
-    now: Date.now
+    connect: async () => wire
   });
   port.onmessage({ data: { type: 'auth', ticket: 'ticket' } });
   await Promise.resolve();
@@ -234,25 +253,150 @@ test('pull 只读变更路径的字节，逐路径分块还原', async () => {
   assert.equal(reads.length, 2);
 });
 
-test('watch 轮询到变化时交付批次并推进游标，连接失败转为 fault', async () => {
+test('watch 推进已确认的空增量游标，但不向工作台发空变更', async () => {
   mock.timers.enable({ apis: ['setInterval'] });
   try {
     const f = fixture();
     await f.auth();
     f.deliver({ type: 'watch', id: 7, cursor: 'cursor-1' });
     mock.timers.tick(250);
-    await Promise.resolve();
-    await Promise.resolve();
     const change = await f.next();
+    await new Promise(resolve => setImmediate(resolve));
     assert.equal(change.type, 'change');
     assert.equal(change.id, 7);
     assert.deepEqual([...change.batch.files['a.txt']], [...Buffer.from('a.txt')]);
-    const pulls = f.requests.filter(frame => frame.kind === 'overlay_pull');
-    assert.equal(pulls.at(-1).cursor, 'cursor-1');
+    assert.equal(f.requests[0].cursor, 'cursor-1');
     f.setRows([]);
     mock.timers.tick(250);
-    await Promise.resolve();
+    await new Promise(resolve => setImmediate(resolve));
     assert.equal(f.pendingCount(), 0);
+    const emptyAck = f.requests.at(-1);
+    assert.equal(emptyAck.kind, 'overlay_ack');
+    mock.timers.tick(250);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(f.pendingCount(), 0);
+    assert.equal(f.requests.filter(frame => frame.kind === 'overlay_pull').at(-1).cursor, emptyAck.cursor);
+    f.host.dispose();
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test('快照拉取后文件被提交，旧版本读取失效时重新拉取，不交付部分批次', async () => {
+  const f = fixture();
+  await f.auth();
+  f.onRead(() => {
+    f.setRows([]);
+    return { kind: 'overlay_error', error: 'stale_version' };
+  });
+  const reply = await f.call('snapshot');
+  assert.equal(reply.type, 'result');
+  assert.deepEqual(reply.batch.files, {});
+  assert.deepEqual(reply.batch.removedPaths, []);
+  assert.deepEqual(
+    f.requests.map(frame => frame.kind),
+    ['overlay_pull', 'overlay_read', 'overlay_pull', 'overlay_ack']
+  );
+  assert.equal(f.wire.closed, false);
+  f.host.dispose();
+});
+
+test('预览版本连续失效不关闭观察连接，下次稳定时交付完整更新', async () => {
+  mock.timers.enable({ apis: ['setInterval'] });
+  try {
+    const f = fixture();
+    await f.auth();
+    f.onRead(() => ({ kind: 'overlay_error', error: 'stale_version' }));
+    f.deliver({ type: 'watch', id: 7, cursor: 'previously-delivered' });
+    mock.timers.tick(250);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(f.pendingCount(), 0);
+    assert.equal(f.wire.closed, false);
+    f.onRead(undefined);
+    mock.timers.tick(250);
+    const update = await f.next();
+    assert.equal(update.type, 'change');
+    assert.equal(update.id, 7);
+    assert.deepEqual([...update.batch.files['a.txt']], [...Buffer.from('a.txt')]);
+    assert.deepEqual(
+      f.requests.filter(frame => frame.kind === 'overlay_pull').map(frame => frame.cursor),
+      ['previously-delivered', 'previously-delivered', 'previously-delivered']
+    );
+    f.host.dispose();
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test('手动快照等正在读取的 watch 完成回执，已经取消的 watch 不再交付', async () => {
+  mock.timers.enable({ apis: ['setInterval'] });
+  const entered = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  try {
+    const f = fixture();
+    await f.auth();
+    let reading = false;
+    f.onRead(frame => {
+      if (reading) return;
+      reading = true;
+      entered.resolve();
+      return release.promise.then(() => ({
+        kind: 'overlay_content',
+        path: frame.path,
+        version: frame.version,
+        offset: frame.offset,
+        data: Buffer.from('a.txt').toString('base64')
+      }));
+    });
+    f.deliver({ type: 'watch', id: 7, cursor: 'before-watch' });
+    mock.timers.tick(250);
+    await entered.promise;
+    f.deliver({ type: 'unwatch', id: 7 });
+    f.deliver({ type: 'call', id: 13, method: 'snapshot' });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(
+      f.requests.map(frame => frame.kind),
+      ['overlay_pull', 'overlay_read']
+    );
+    release.resolve();
+    const reply = await f.next();
+    assert.equal(reply.type, 'result');
+    assert.equal(reply.id, 13);
+    assert.deepEqual(
+      f.requests.map(frame => frame.kind),
+      ['overlay_pull', 'overlay_read', 'overlay_ack', 'overlay_pull', 'overlay_read', 'overlay_ack']
+    );
+    assert.equal(f.pendingCount(), 0);
+    f.host.dispose();
+  } finally {
+    release.resolve();
+    mock.timers.reset();
+  }
+});
+
+test('拒绝回执不把组装的快照交付为成功', async () => {
+  const f = fixture();
+  await f.auth();
+  f.acceptAck(false);
+  assert.equal((await f.call('snapshot')).type, 'error');
+  assert.equal(f.requests.at(-1).kind, 'overlay_ack');
+  f.host.dispose();
+});
+
+test('非版本过期的读取失败会关闭观察连接，不重试', async () => {
+  mock.timers.enable({ apis: ['setInterval'] });
+  try {
+    const f = fixture();
+    await f.auth();
+    f.onRead(() => ({ kind: 'overlay_error', error: 'unavailable' }));
+    f.deliver({ type: 'watch', id: 7, cursor: 'previously-delivered' });
+    mock.timers.tick(250);
+    assert.deepEqual(await f.next(), { type: 'fault', message: 'Overlay connection lost' });
+    assert.equal(f.wire.closed, true);
+    assert.deepEqual(
+      f.requests.map(frame => frame.kind),
+      ['overlay_pull', 'overlay_read']
+    );
   } finally {
     mock.timers.reset();
   }

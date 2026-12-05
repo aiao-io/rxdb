@@ -26,6 +26,7 @@ export const OPENED_APPS = [
   'clock',
   'terminal',
   'coding',
+  'local-chat',
   'activity',
   'diskutil',
   'fontbook',

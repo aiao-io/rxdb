@@ -9,7 +9,8 @@ export const CODING_EN = {
   'apps.coding.added': 'Added',
   'apps.coding.modified': 'Modified',
   'apps.coding.deleted': 'Deleted',
-  'apps.coding.checkLocalHead': 'Gone from the remote working tree. Check the local branch before clearing.',
+  'apps.coding.checkLocalHead':
+    'Gone from the remote working tree. After the commit is pushed, use Fetch origin and Pull in GitHub Desktop.',
   'apps.coding.inspectRepository': 'Check repository pairing',
   'apps.coding.noLocalRepository': 'No matching local checkout.',
   'apps.coding.savedCheckouts': 'Saved remote checkouts',
@@ -89,7 +90,7 @@ export const CODING_ZH = {
   'apps.coding.added': '新增',
   'apps.coding.modified': '修改',
   'apps.coding.deleted': '删除',
-  'apps.coding.checkLocalHead': '远程工作树中已消失，清理前请核对本地分支。',
+  'apps.coding.checkLocalHead': '远程工作树中已消失。提交推送后，请在 GitHub Desktop 获取并拉取当前分支。',
   'apps.coding.inspectRepository': '检查仓库配对',
   'apps.coding.noLocalRepository': '没有匹配的本地工作树。',
   'apps.coding.savedCheckouts': '已登记的远程工作树',

@@ -22,6 +22,7 @@ import { RemoteTargets } from '../../services/remote-targets';
 
 import { OPEN_OSC } from '../../vm/coreutils';
 import { VirtualMachine } from '../../vm/virtual-machine';
+import { installRemoteCursorReport } from './remote-terminal-cursor';
 import { RemoteTerminalSession, type PtySize } from './remote-terminal-session';
 
 const describe = (error: unknown): string => (error instanceof Error ? error.message : String(error));
@@ -172,9 +173,15 @@ export class TerminalTab implements OnDestroy {
     const panel = this.panel().nativeElement;
     if (this.remote()) {
       this.terminal.options.convertEol = false;
+      installRemoteCursorReport(this.terminal, data => this.session.input(data));
       const observer = new ResizeObserver(() => this.fit());
       observer.observe(panel);
-      this.destroyRef.onDestroy(() => observer.disconnect());
+      // 只通知当前终端面板渲染完成，不暴露缓冲区或远程会话。
+      const rendered = this.terminal.onRender(() => panel.dispatchEvent(new Event('aiao-terminal-rendered')));
+      this.destroyRef.onDestroy(() => {
+        rendered.dispose();
+        observer.disconnect();
+      });
     } else {
       this.terminal.parser.registerOscHandler(OPEN_OSC, async data => {
         await this.virtualMachine().open(data);

@@ -1,4 +1,3 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
 import {
   Component,
   DestroyRef,
@@ -44,6 +43,7 @@ import { HOME_SPOT, MAP_LANDMARKS, PlaceSpot, mapLinks, samePlace } from './maps
 import { isPlaceSpotList, recordRecent, suggestRecent } from './maps-suggest';
 import { MapPlace } from './maps.entities';
 
+import { useMapsI18n } from './maps-i18n';
 import { Place, searchPlaces } from './maps-search';
 
 /** 搜索结果面板的几种状态。 */
@@ -130,7 +130,7 @@ export class MapsApp {
   private closed = false;
   private drag: Drag | null = null;
   private lastSearchRequest = -SEARCH_INTERVAL;
-  protected readonly i18n = useI18n();
+  protected readonly i18n = useMapsI18n();
   protected readonly windowId = this.win.id;
 
   protected readonly sidebarOpen = signal(true);

@@ -12,8 +12,10 @@ export interface RouterBackendOptions {
  * 工作台会话与 UI 不感知后端差异，GitHub 项目与本地项目在同一个会话里切换。
  */
 export function createRouterBackend(options: RouterBackendOptions): WorkbenchBackend {
+  const { desktop } = options;
+  const readHead = desktop?.backend.readHead?.bind(desktop.backend);
   const backend = (projectId: string): WorkbenchBackend =>
-    options.desktop?.id === projectId ? options.desktop.backend
+    desktop?.id === projectId ? desktop.backend
     : projectId.startsWith('github:') ? options.github
     : options.local;
 
@@ -30,6 +32,10 @@ export function createRouterBackend(options: RouterBackendOptions): WorkbenchBac
       backend(projectId).rename(projectId, from, to),
     move: (projectId: string, from: string, to: string): Promise<void> => backend(projectId).move(projectId, from, to),
     status: (projectId: string) => backend(projectId).status(projectId),
+    ...(readHead && {
+      readHead: async (projectId: string, paths: readonly string[]) =>
+        desktop?.id === projectId ? readHead(projectId, paths) : null
+    }),
     stage: (projectId: string, paths: readonly string[]): Promise<void> => backend(projectId).stage(projectId, paths),
     unstage: (projectId: string, paths: readonly string[]): Promise<void> =>
       backend(projectId).unstage(projectId, paths),

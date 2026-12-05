@@ -3939,6 +3939,14 @@ button.sw {
   background: var(--card);
   overflow-wrap: anywhere;
 }
+.nt-save-status {
+  font-size: 12px;
+}
+.nt-recovery {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
 .nt-doc {
   flex: 1;
   min-height: 0;

@@ -75,9 +75,12 @@ async function checkMailHeader({ page, helpers }) {
     const headerHeight = await expectHeaderRow(mail);
     await searchButton.click();
     await expect(search).toBeFocused();
-    expect(await expectHeaderRow(mail)).toBeGreaterThan(headerHeight);
+    const layoutWidth = await mail.locator('.mail-layout').evaluate(layout => layout.clientWidth);
+    expect(await expectHeaderRow(mail), `Mail 搜索应在 ${layoutWidth}px 窗口换行`).toBeGreaterThan(headerHeight);
     const searchBox = await mail.locator('.mail-search').boundingBox();
+    const controlsBox = await mail.locator('.mail-window-controls').boundingBox();
     const listBox = await mail.locator('[data-mlist]').boundingBox();
+    expect(searchBox.y).toBeGreaterThanOrEqual(controlsBox.y + controlsBox.height);
     expect(searchBox.y + searchBox.height).toBeLessThanOrEqual(listBox.y);
     await search.fill('no matching local mail');
     await expect(mail.getByText('0 messages', { exact: true })).toBeVisible();
@@ -410,9 +413,12 @@ export const localMail = {
       photoId
     ]);
     await photo.dblclick();
-    await expect(photos.locator('.stage img')).toBeVisible();
+    const image = photos.locator('.stage img');
+    await expect(image).toBeVisible();
+    await expect(image).toHaveAttribute('src', '/assets/photos/sydney-fur-seals.webp');
     await choose(photos, '[data-pshare]', 'Mail Draft');
     await expect(field('Subject')).toHaveValue(photoTitle);
+    expect(new URL(photoAddress).origin).toBe('https://upload.wikimedia.org');
     await expect(field('Message')).toHaveValue(photoAddress);
     await panel().getByRole('button', { name: 'Discard Changes', exact: true }).click();
 

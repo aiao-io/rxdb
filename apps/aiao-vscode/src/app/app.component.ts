@@ -1,6 +1,5 @@
 import { computeMinimalDocumentChange } from '@aiao/code-editor';
 import { CodeEditor } from '@aiao/code-editor-angular';
-import type { DesktopOverlayBinding } from '@aiao/orbit/desktop';
 import { DESKTOP_WORKSPACE_PROJECT_ID_PROP, getDesktop } from '@aiao/orbit/desktop';
 import { getCurrentWindow } from '@aiao/orbit/window';
 import { RxDB } from '@aiao/rxdb';
@@ -28,6 +27,7 @@ import { createDesktopFiles } from '../workbench/desktop-files.js';
 import { desktopWorkspaceBackend } from '../workbench/desktop-workspace.js';
 import { mountSwitchableEditor } from '../workbench/editor-switcher.js';
 import type { WorkbenchEditorMount } from '../workbench/editor.js';
+import { createGatewayOverlayLease } from '../workbench/gateway-overlay-lease.js';
 import { openGatewayOverlaySource } from '../workbench/gateway-overlay-source.js';
 import { createGitBackend } from '../workbench/git-backend.js';
 import { createRouterBackend } from '../workbench/git/git-router-backend.js';
@@ -95,10 +95,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   /** 透明窗口下停止上报拖动区（US-411）。 */
   private stopDragRegions?: () => void;
   private stopOverlayBindings?: () => void;
-  private overlaySource?: { dispose(): void };
-  private pendingBinding?: DesktopOverlayBinding;
-  private appliedBinding?: DesktopOverlayBinding;
-  private applyingBinding = false;
+  private overlayLease?: ReturnType<typeof createGatewayOverlayLease>;
   private destroyed = false;
   readonly ready = signal(false);
   readonly error = signal<string | null>(null);
@@ -112,47 +109,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.destroyed = true;
     this.stopDragRegions?.();
     this.stopOverlayBindings?.();
-    this.overlaySource?.dispose();
+    this.overlayLease?.dispose();
     this.workbench?.dispose();
-  }
-
-  /** 桌面推送（或更新）overlay 绑定：替换回显源，等待期间的迟到结果一律丢弃。 */
-  private applyOverlayBinding(binding: DesktopOverlayBinding): void {
-    this.pendingBinding = binding;
-    void this.mountOverlaySource();
-  }
-
-  private async mountOverlaySource(): Promise<void> {
-    if (this.applyingBinding || this.destroyed || !this.workbench) return;
-    const binding = this.pendingBinding;
-    if (binding === this.appliedBinding) return;
-    this.applyingBinding = true;
-    try {
-      this.appliedBinding = undefined;
-      this.overlaySource?.dispose();
-      this.overlaySource = undefined;
-      this.workbench.setRemoteWorktree(undefined);
-      if (!binding) return;
-      const source = await openGatewayOverlaySource(document, {
-        hostPageUrl: binding.hostPageUrl,
-        ticket: binding.ticket,
-        ticketOrigin: binding.ticketOrigin,
-        projectId: binding.projectId
-      });
-      if (this.pendingBinding !== binding || this.destroyed) {
-        source.dispose();
-        return;
-      }
-      this.appliedBinding = binding;
-      this.overlaySource = source;
-      this.workbench.setRemoteWorktree(source);
-    } catch {
-      /* 宿主未响应或票据被拒：这张绑定作废，保持无源状态，等桌面推下一张绑定（新票据）。 */
-      this.appliedBinding = binding;
-    } finally {
-      this.applyingBinding = false;
-      if (!this.destroyed && this.pendingBinding !== this.appliedBinding) void this.mountOverlaySource();
-    }
   }
 
   private readonly mountCodeMirror: WorkbenchEditorMount = (element, initial) => {
@@ -329,8 +287,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
         { id: projectId, backend: desktopWorkspaceBackend(desktop.workspace) }
       : undefined;
     const hostWindow = appWindow?.state.frame === 'transparent' ? appWindow : undefined;
-    const stopOverlayBindings = desktop?.onOverlayBinding(binding => this.applyOverlayBinding(binding));
-    this.stopOverlayBindings = stopOverlayBindings;
     this.workbench = mountWorkbench(
       this.host.nativeElement,
       {
@@ -370,6 +326,14 @@ export class AppComponent implements AfterViewInit, OnDestroy {
           return loadMonacoEditor();
         })
     );
+    if (desktop) {
+      const lease = createGatewayOverlayLease(
+        binding => openGatewayOverlaySource(document, binding),
+        source => this.workbench?.setRemoteWorktree(source)
+      );
+      this.overlayLease = lease;
+      this.stopOverlayBindings = desktop.onOverlayBinding(lease.bind);
+    }
     if (shared) {
       await this.workbench.ready;
       if (this.destroyed) return;

@@ -1,9 +1,11 @@
 import { channel } from 'node:diagnostics_channel';
+import { once } from 'node:events';
 import { writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { Transform } from 'node:stream';
+import { OVERLAY_HOST_SEND_CHANNEL } from '../chat-socket.mjs';
 import { connectDockerShell } from '../docker-shell-runtime.mjs';
 import { startGateway } from '../loopback.mjs';
 import { operatorWorkspace } from '../operator-workspace.mjs';
@@ -16,7 +18,7 @@ import { tlsListenerOptions } from '../tls-listener.mjs';
  * 另开一个时间戳 SSE 端点与 overlay 编辑驱动，供 A 机的 lan-latency.mjs 采样。
  *
  * 额外环境变量：
- *   LAN_TS_PORT    时间戳端点端口（默认 4601，监听 0.0.0.0，仅内网验收使用）
+ *   LAN_TS_PORT    时间戳端点端口（默认 4601，随网关监听 B 机指定接口，仅内网验收使用）
  *   LAN_EDIT_FILE  编辑驱动写入的工作树文件名（默认 edit.txt）
  * 端点：
  *   GET  /events    SSE，每行一个 JSON 事件（B 机时间戳）
@@ -24,6 +26,7 @@ import { tlsListenerOptions } from '../tls-listener.mjs';
  */
 
 const now = () => Date.now();
+const EDITOR_SEND_EVENT = 'overlay-host-change-sent';
 
 /** 事件集线器：网关进程内的诊断通道与插桩时间戳统一从 /events 流出。 */
 function eventHub() {
@@ -39,6 +42,7 @@ function eventHub() {
         'Cache-Control': 'no-store',
         'Access-Control-Allow-Origin': '*'
       });
+      response.flushHeaders();
       clients.add(response);
       response.on('close', () => clients.delete(response));
     }
@@ -54,7 +58,13 @@ function instrumentCapture(capture, publish) {
       for (const row of snapshot.rows) {
         if (seen.get(row.path) !== row.version) {
           seen.set(row.path, row.version);
-          publish({ kind: 'overlay-captured', path: row.path, version: row.version, at: now() });
+          publish({
+            kind: 'overlay-captured',
+            path: row.path,
+            version: row.version,
+            capturedAt: row.capturedAt,
+            at: now()
+          });
         }
       }
       return snapshot;
@@ -63,7 +73,7 @@ function instrumentCapture(capture, publish) {
   };
 }
 
-/** 终端运行时插桩：单键写入与 LATENCY-OUT-xx 输出行打 B 机时间戳（US-215 AC#6 的起算点）。 */
+/** 终端运行时插桩：单键写入与 LATENCY-OUT-xx 输出行打 B 机时间戳（US-215 AC#7 的起算点）。 */
 function instrumentShell(runtime, publish) {
   const keys = 'abcdefghijklmnopqrstuvwxyz0123';
   return {
@@ -71,12 +81,18 @@ function instrumentShell(runtime, publish) {
     async open(size) {
       const shell = await runtime.open(size);
       let tail = '';
+      let recordKeys = false;
       const output = shell.output.pipe(
         new Transform({
           transform(bytes, _encoding, callback) {
             const text = tail + bytes.toString('ascii');
-            for (const [, index] of text.matchAll(/LATENCY-OUT-(\d{2})(?=\r?\n)/gu))
-              publish({ kind: 'pty-output', id: index, at: now() });
+            const phase = /LATENCY-(KEY:|READY)/gu;
+            for (const match of text.matchAll(phase)) {
+              if (match.index + match[0].length > tail.length) recordKeys = match[1] === 'KEY:';
+            }
+            for (const match of text.matchAll(/LATENCY-OUT-(\d{2})\r?\n/gu)) {
+              if (match.index + match[0].length > tail.length) publish({ kind: 'pty-output', id: match[1], at: now() });
+            }
             tail = text.slice(-24);
             callback(null, bytes);
           }
@@ -86,7 +102,8 @@ function instrumentShell(runtime, publish) {
         ...shell,
         output,
         write(data) {
-          if (data.length === 1 && keys.includes(data)) publish({ kind: 'pty-input', key: data, at: now() });
+          if (recordKeys && data.length === 1 && keys.includes(data))
+            publish({ kind: 'pty-input', key: data, at: now() });
           return shell.write(data);
         }
       };
@@ -95,7 +112,7 @@ function instrumentShell(runtime, publish) {
 }
 
 /** 只信任私有接口与内网验收场景；时间戳不携带凭据与文件内容。 */
-function startTimestampServer(hub, { overlayRoot, editFile }) {
+async function startTimestampServer(hub, { overlayRoot, editFile, host }) {
   const server = createServer((req, res) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -122,7 +139,8 @@ function startTimestampServer(hub, { overlayRoot, editFile }) {
     }
     return res.writeHead(404).end();
   });
-  server.listen(Number(process.env.LAN_TS_PORT ?? 4601), '0.0.0.0');
+  server.listen(Number(process.env.LAN_TS_PORT ?? 4601), host);
+  await once(server, 'listening');
   return server;
 }
 
@@ -140,6 +158,12 @@ async function main() {
   if (!apiKey && !shell) throw new Error('Set ANTHROPIC_API_KEY in the operator terminal.');
 
   const hub = eventHub();
+  const editFile = process.env.LAN_EDIT_FILE ?? 'edit.txt';
+  channel(OVERLAY_HOST_SEND_CHANNEL).subscribe(({ at, rows }) => {
+    for (const { path, oid } of rows) {
+      if (path === editFile && oid) hub.publish({ kind: EDITOR_SEND_EVENT, oid, at });
+    }
+  });
   channel('aiao.desktop.gateway.text-delta').subscribe(event => hub.publish({ kind: 'text-delta', at: now(), event }));
   channel('aiao.desktop.gateway.file-permission').subscribe(event =>
     hub.publish({ kind: 'file-permission', at: now(), event })
@@ -181,7 +205,8 @@ async function main() {
   if (!overlayRoot) throw new Error('Set AIAO_OVERLAY_WORKTREE for the LAN acceptance kit.');
   const timestamps = await startTimestampServer(hub, {
     overlayRoot,
-    editFile: process.env.LAN_EDIT_FILE ?? 'edit.txt'
+    editFile,
+    host: tls?.host ?? '127.0.0.1'
   });
 
   const address = tls ? `Gateway address: ${gateway.url}` : `Gateway port: ${new URL(gateway.url).port}`;
@@ -189,7 +214,7 @@ async function main() {
   const quit = () => terminal.close();
   try {
     output.write(
-      `Desktop origin: ${origin}\n${address}\nTimestamps: http://<LAN_IP>:${Number(process.env.LAN_TS_PORT ?? 4601)}/events\n` +
+      `Desktop origin: ${origin}\n${address}\nTimestamps: http://${timestamps.address().address}:${timestamps.address().port}/events\n` +
         'Enter = replace code; revoke = disconnect; quit = stop.\n'
     );
     if (historyRoot && gateway.directory) output.write(`Session history: ${gateway.directory} (retained after quit)\n`);

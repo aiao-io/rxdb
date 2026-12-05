@@ -54,7 +54,7 @@ capabilities: []
 
 `shell.wheelZoomBlocked`、`shell.pinchZoomBlocked` 和 `shell.wheelScrollAllowed` 验证网页桌面拦截 Ctrl 滚轮的默认操作、配置触屏手势仅允许平移，并保留普通滚轮的默认操作。[外壳冒烟](../../../apps/e2e/src/groups/shell.mjs)
 
-`calculatorInput.displayFit` 验证长结果完整显示为单行并右对齐，窗口变窄后继续适配，清零后恢复原字号。[计算器冒烟](../../../apps/e2e/src/groups/calculator-input.mjs)
+`calculatorInput.displayFit` 验证长结果完整显示为单行并右对齐，窗口变窄后继续适配，清零后恢复当前窗宽下未缩放的字号。[计算器冒烟](../../../apps/e2e/src/groups/calculator-input.mjs)
 
 预览将 PDF 页码放在标题下方，工具栏提供缩放、旋转、分享与 PDF 查找。`contentActions.previewDocumentLayout` 验证从预览选文件打开、按窗口适配、实际大小与旋转。`a11y.preview.keyboardControls` 验证用键盘切换缩略图、调整边栏宽度、查找高亮及焦点回归。[预览冒烟](../../../apps/e2e/src/groups/content-actions.mjs) · [无障碍冒烟](../../../apps/e2e/src/groups/a11y.mjs)
 

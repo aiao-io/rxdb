@@ -137,11 +137,7 @@
         <svg appIcon="g-info"></svg>
       </button>
     </div>
-    <div class="msg-body scroll" #body [attr.aria-label]="i18n.t('apps.messages.transcript')" data-cbody role="log">
-      @for (bubble of thread(); track $index) {
-        <div class="bub" [class.me]="bubble.me" [class.tail]="bubble.tail">{{ bubble.text }}</div>
-      }
-    </div>
+    <app-messages-transcript [attr.aria-label]="i18n.t('apps.messages.transcript')" [lines]="chat()?.messages ?? []" />
     <div class="msg-note msg-notices">
       @if (assistantSelected()) {
         @if (downloadProgress(); as progress) {

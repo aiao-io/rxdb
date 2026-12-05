@@ -129,6 +129,11 @@ export class NotesApp {
   );
   protected readonly actionError = signal('');
   protected readonly failure = computed(() => this.actionError() || this.editor.error());
+  protected readonly saveStatus = computed(() => {
+    if (this.busy() || this.editor.saving()) return this.i18n.t('apps.notes.saving');
+    return this.editor.dirty() ? this.i18n.t('apps.notes.unsavedChanges') : '';
+  });
+  protected readonly recoveryDisabled = computed(() => this.busy() || this.editor.saving() || this.win.closePending());
   protected readonly folders = computed(() => [
     ...FOLDERS.map(folder => ({ ...folder, count: folderCount(this.notes(), folder.name) })),
     ...this.noteFolders().map(folder => ({
@@ -173,6 +178,13 @@ export class NotesApp {
           {
             [file]: [
               { id: 'n', label: this.i18n.t('apps.notes.newNote'), key: '⌘N', run: () => this.create() },
+              {
+                id: 's',
+                label: this.i18n.t('apps.notes.saveNote'),
+                key: '⌘S',
+                disabled: !this.editable(),
+                run: () => this.retry()
+              },
               {
                 id: 'p',
                 label: this.i18n.t(this.current()?.pinned ? 'apps.notes.unpinNote' : 'apps.notes.pinNote'),
@@ -508,24 +520,25 @@ export class NotesApp {
     });
   }
 
-  private insertTable(): void {
-    if (this.editable()) this.surface?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+  protected retry(): Promise<boolean> {
+    return this.operate(() => undefined);
   }
 
-  private tableActions(): MenuEntry[] {
-    const surface = this.surface;
-    const can = surface?.can();
-    return TABLE_EDITS.map(({ command, title }) => ({
-      id: command,
-      label: this.i18n.t(title),
-      disabled: !can?.[command](),
-      run: () => {
-        if (surface === this.surface && this.editable()) surface?.chain().focus()[command]().run();
-      }
-    }));
+  protected discardChanges(): Promise<boolean> {
+    return this.operate(async () => {
+      const draft = this.editor.value();
+      if (!draft) return;
+      const repository = await this.data.repository(Note);
+      const [latest] = await repository.find({ where: this.whereId(draft.id), limit: 1 });
+      this.editor.discard(latest ?? null);
+      this.duplicateId = null;
+      this.loaded = latest?.id ?? null;
+      this.selected.set(this.loaded);
+      this.mountEditor(latest ?? null, false);
+    }, false);
   }
 
-  private duplicate(): Promise<boolean> {
+  protected duplicate(): Promise<boolean> {
     return this.operate(async () => {
       const value = this.editor.value();
       if (!value) return;
@@ -552,6 +565,23 @@ export class NotesApp {
       this.folder.set(NOTES_FOLDER);
       this.query.set('');
     }, false);
+  }
+
+  private insertTable(): void {
+    if (this.editable()) this.surface?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+  }
+
+  private tableActions(): MenuEntry[] {
+    const surface = this.surface;
+    const can = surface?.can();
+    return TABLE_EDITS.map(({ command, title }) => ({
+      id: command,
+      label: this.i18n.t(title),
+      disabled: !can?.[command](),
+      run: () => {
+        if (surface === this.surface && this.editable()) surface?.chain().focus()[command]().run();
+      }
+    }));
   }
 
   private editorMenuItem(item: MenuEntry): MenuEntry {

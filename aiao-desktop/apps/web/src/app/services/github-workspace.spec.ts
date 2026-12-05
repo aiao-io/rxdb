@@ -133,6 +133,42 @@ describe('桌面共享 Git 仓库', () => {
     expect(remote.fetchHead).not.toHaveBeenCalled();
   });
 
+  it('只返回当前 HEAD 的指定路径摘要，显式区分空文件、工作树和缺失文件', async () => {
+    git.checkoutRevision.mockResolvedValue({
+      origin: 'https://github.com/Example/Repo.git',
+      head: 'old',
+      branch: 'main',
+      revision: 3
+    });
+    git.committed.mockResolvedValue({
+      ...snapshot,
+      files: [githubFile('empty', ''), githubFile('repo-only', 'secret')]
+    });
+    const request = { projectId: id, operation: 'readHead', paths: ['empty', 'a'] } as const;
+    const result = await workspace.call(request);
+    expect(result).toEqual({
+      origin: 'https://github.com/example/repo',
+      branch: 'main',
+      head: 'old',
+      revision: 3,
+      blobs: [
+        { path: 'empty', sha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
+        { path: 'a', sha256: null }
+      ]
+    });
+    expect(await workspace.call(request)).toEqual(result);
+    expect(git.committed).toHaveBeenCalledTimes(1);
+    expect(git.snapshot).not.toHaveBeenCalled();
+    expect(git.save).not.toHaveBeenCalled();
+    git.checkoutRevision.mockResolvedValue({
+      origin: 'https://github.com/Example/Repo.git',
+      head: null,
+      branch: 'main',
+      revision: 3
+    });
+    await expect(workspace.call(request)).resolves.toBeNull();
+  });
+
   it('按最深目录查找仓库，打开已有目录不创建仓库，同名导入会先拒绝', async () => {
     const nested = { ...initial, projectId: 'nested', rootPath: [...root, 'nested'] };
     rows.set('nested', nested);
@@ -370,6 +406,45 @@ describe('桌面共享 Git 仓库', () => {
     });
   });
 
+  it.each([
+    { scenario: '已回显的上游提交', index: ' ', head: 'abc', extra: false, advances: true },
+    { scenario: '已有暂存', index: 'M', head: 'abc', extra: false, advances: false },
+    { scenario: '本地 HEAD 分叉', index: ' ', head: 'local-commit', extra: false, advances: false },
+    { scenario: '包含无关本地文件', index: ' ', head: 'abc', extra: true, advances: false }
+  ])('拉取上游时仅提交与上游树完全相同的未暂存回显：$scenario', async ({ index, head, extra, advances }) => {
+    const old = { ...initial, owner: 'octo', repo: 'repo', remoteHead: 'r1', remoteTree: 't1', localHead: 'abc' };
+    rows.set(id, old);
+    const incoming = [githubFile('a', 'remote')];
+    const files = extra ? [...incoming, githubFile('local.txt', 'local change')] : incoming;
+    const working = { ...snapshot, revision: 2, files };
+    const record = { ...old, remoteHead: 'r2', remoteTree: 't2' };
+    git.status.mockResolvedValue({
+      head,
+      branch: 'main',
+      entries: [
+        { path: 'a', index, worktree: 'M' },
+        { path: 'deleted.txt', index: ' ', worktree: 'D' }
+      ]
+    });
+    git.committed.mockResolvedValue({ ...snapshot, files: [original, githubFile('deleted.txt', 'tracked')] });
+    git.snapshot.mockResolvedValue(working);
+    git.save.mockResolvedValue(working);
+    git.commit.mockResolvedValue('pull-commit');
+    remote.open.mockResolvedValue({ record, files: incoming });
+    remote.pull.mockResolvedValue({ record, files });
+    for (const file of files) await disk.write([...root, file.path], file.bytes);
+
+    await expect(workspace.pull(id)).resolves.toEqual(working);
+    if (advances) {
+      expect(git.stage).toHaveBeenCalledWith(id, ['deleted.txt', 'a']);
+      expect(git.commit).toHaveBeenCalledWith(id, 'Pull repo@main');
+      expect(rows.get(id)).toMatchObject({ localHead: 'pull-commit', remoteHead: 'r2' });
+    } else {
+      expect(git.stage).not.toHaveBeenCalled();
+      expect(git.commit).not.toHaveBeenCalled();
+    }
+  });
+
   it('读取实际 origin，拒绝过期草稿，不改动相同地址或在配置写入失败时留下新远端', async () => {
     const url = 'https://github.com/octo/one.git';
     const existing = { ...initial, owner: 'octo', repo: 'one', remoteHead: 'one-head' };
@@ -423,6 +498,29 @@ describe('桌面共享 Git 仓库', () => {
       remoteHead: null,
       remoteTree: null
     });
+  });
+
+  it('先对齐卷内改动，再通过一次 Worker 读取得到工作区、状态、分支和历史', async () => {
+    const edited = githubFile('a', 'edited on disk');
+    await disk.write([...root, 'a'], edited.bytes);
+    const inspection = {
+      snapshot: { ...snapshot, revision: 2, files: [edited] },
+      status: { head: 'abc', branch: 'main', raw: ' M a', entries: [{ path: 'a', index: ' ', worktree: 'M' }] },
+      branches: [{ name: 'main', current: true, oid: 'abc' }],
+      history: [{ oid: 'abc', message: 'Initial', description: '', author: 'Fixture', authoredAt: null }]
+    };
+    git.save.mockResolvedValue(inspection.snapshot);
+    git.inspect.mockResolvedValue(inspection);
+
+    const result = await workspace.inspect(id);
+    expect(git.snapshot).toHaveBeenCalledExactlyOnceWith(id);
+    expect(git.save).toHaveBeenCalledExactlyOnceWith(id, [edited], 1, []);
+    expect(git.inspect).toHaveBeenCalledExactlyOnceWith(id);
+    expect(git.save.mock.invocationCallOrder[0]).toBeLessThan(git.inspect.mock.invocationCallOrder[0]);
+    expect(git.status).not.toHaveBeenCalled();
+    expect(git.branches).not.toHaveBeenCalled();
+    expect(git.history).not.toHaveBeenCalled();
+    expect(result).toEqual(inspection);
   });
 
   it('只发布本次改动，并把卷内编辑和恢复后的工作目录带入 Git 操作', async () => {

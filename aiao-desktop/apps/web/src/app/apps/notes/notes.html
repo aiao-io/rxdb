@@ -221,8 +221,29 @@
           </button>
         </div>
       }
+      @if (saveStatus(); as status) {
+        <p class="nt-notice nt-save-status" role="status">{{ status }}</p>
+      }
       @if (failure(); as problem) {
         <p class="nt-notice" role="alert">{{ problem }}</p>
+      }
+      @if (editor.dirty() || failure()) {
+        <div class="nt-notice nt-recovery">
+          <button class="btn" [disabled]="recoveryDisabled() || !editor.value()" (click)="retry()" type="button">
+            {{ i18n.t('apps.notes.retrySave') }}
+          </button>
+          <button class="btn" [disabled]="recoveryDisabled() || !editor.value()" (click)="duplicate()" type="button">
+            {{ i18n.t('apps.notes.saveACopy') }}
+          </button>
+          <button
+            class="btn"
+            [disabled]="recoveryDisabled() || !editor.dirty()"
+            (click)="discardChanges()"
+            type="button"
+          >
+            {{ i18n.t('apps.notes.discardChanges') }}
+          </button>
+        </div>
       }
       <div class="nt-doc" #doc></div>
     </div>

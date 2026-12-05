@@ -113,6 +113,7 @@ it('认证后快照：匹配项目返回带 sourceId 的批次，不匹配项目
   harness.reply(1, batch('c1', { 'a.txt': Uint8Array.of(1) }, []));
   await expect(snapshot).resolves.toEqual({
     sourceId: 'src-1',
+    repository: ready.repository,
     cursor: 'c1',
     files: { 'a.txt': Uint8Array.of(1) },
     removedPaths: [],
@@ -133,6 +134,7 @@ it('快照携带超限拒收行，理由原样透传', async () => {
   harness.reply(1, batch('c1', {}, [], [{ path: 'big.bin', reason: 'too_large' }]));
   await expect(snapshot).resolves.toEqual({
     sourceId: 'src-1',
+    repository: ready.repository,
     cursor: 'c1',
     files: {},
     removedPaths: [],
@@ -195,4 +197,19 @@ it('dispose 发 teardown 并关闭端口', async () => {
   source.dispose();
   expect(harness.sent('teardown')).toHaveLength(1);
   expect(harness.isClosed()).toBe(true);
+});
+
+it('连接中断会通知持有者，不必等下一次文件更新', async () => {
+  const harness = fakePort();
+  const opening = createGatewayOverlaySource(harness.port, binding, ORIGIN);
+  harness.emit(ready);
+  const active = await opening;
+  const lost = vi.fn();
+  void active.closed.then(lost);
+  await Promise.resolve();
+  expect(lost).not.toHaveBeenCalled();
+  harness.emit({ type: 'fault', message: '连接中断' });
+  await expect(active.closed).resolves.toBeUndefined();
+  expect(lost).toHaveBeenCalledTimes(1);
+  active.dispose();
 });

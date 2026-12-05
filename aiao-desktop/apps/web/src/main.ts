@@ -2,6 +2,7 @@ import { CSP_NONCE } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { App } from './app/app';
 import { desktopAppConfig } from './app/app.config';
+import { loadFinderApp } from './app/apps/registry';
 import { prepareBrowserSqlite } from './app/data/desktop-database';
 import { isNativeDesktop } from './app/data/desktop-runtime';
 import { prepareBrowserInitialWorkspace } from './app/data/desktop-starter-browser';
@@ -14,6 +15,8 @@ import { NATIVE_UPDATE_HOST } from './app/services/native-update';
 import { startNgswPrefetch } from './app/services/ngsw-prefetch';
 
 const native = isNativeDesktop(location.href);
+// Finder 与连库并行预热，加载失败交由窗口自己的装载流程报告。
+void loadFinderApp().catch(() => undefined);
 if (!native) {
   document.documentElement.style.touchAction = 'pan-x pan-y';
   window.addEventListener(

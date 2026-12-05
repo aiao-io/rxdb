@@ -1,4 +1,3 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
@@ -44,6 +43,7 @@ import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { markMatches } from '../preview/preview-find';
 import { SafariBrowsers } from './safari-browsers';
+import { useSafariI18n } from './safari-i18n';
 import { WikiHit, fetchWikiArticle, fetchWikiSearch } from './safari-network';
 import { SafariOverview } from './safari-overview';
 import { SafariHit, SafariPage, SafariProgress, SafariTile } from './safari-page';
@@ -165,7 +165,7 @@ export class SafariApp {
   /** 本窗口查找条是否已经提示过「只支持起始页与本地页」。 */
   private findHint = false;
   protected readonly actions = inject(ContentActions);
-  protected readonly i18n = useI18n();
+  protected readonly i18n = useSafariI18n();
 
   protected readonly system = inject(SystemState);
   protected readonly favourites = this.browsers.favourites;

@@ -106,6 +106,7 @@
             {{ quote.up ? '▲' : '▼' }} {{ view.change }}%
           </span>
         </div>
+        <div style="font-size: 11px; color: var(--txt-2)">{{ i18n.t('apps.stocks.quoteScope') }}</div>
         <div style="display: flex; gap: 4px; margin: 16px 0 10px">
           @for (item of ranges; track item[0]) {
             <button

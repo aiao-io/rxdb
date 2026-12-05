@@ -13,6 +13,12 @@ export interface GatewayOverlayBinding {
   readonly projectId: string;
 }
 
+/** 已通过一次性票据认证，直到宿主页通知连接中断或主动关闭。 */
+export interface GatewayOverlaySource extends WorkbenchRemoteSource {
+  readonly closed: Promise<void>;
+  dispose(): void;
+}
+
 type PortFrame = Record<string, unknown>;
 
 /** 宿主页私有端口的工作台侧接口；测试直接注入替身，真实实现走 iframe 握手。 */
@@ -62,23 +68,34 @@ export function createGatewayOverlaySource(
   port: OverlayHostPort,
   binding: GatewayOverlayBinding,
   workbenchOrigin: string
-): Promise<WorkbenchRemoteSource & { dispose(): void }> {
+): Promise<GatewayOverlaySource> {
   if (binding.ticketOrigin !== workbenchOrigin) return Promise.reject(new Error('票据来源与工作台不符'));
-  const authenticating = new Promise<{ sourceId: string }>((resolveAuth, rejectAuth) => {
-    const offReady = port.on('ready', ready => {
-      if (!isRecord(ready['repository']) || typeof ready['sourceId'] !== 'string') return;
-      offReady();
-      offFault();
-      resolveAuth({ sourceId: ready['sourceId'] });
-    });
-    const offFault = port.on('fault', fault => {
-      offReady();
-      offFault();
-      rejectAuth(new Error(String(fault['message'] ?? 'overlay 宿主拒绝票据')));
-    });
-  });
+  const authenticating = new Promise<Pick<WorkbenchRemoteSnapshot, 'sourceId' | 'repository'>>(
+    (resolveAuth, rejectAuth) => {
+      const offReady = port.on('ready', ready => {
+        const { repository, sourceId } = ready;
+        if (
+          !isRecord(repository) ||
+          typeof repository['origin'] !== 'string' ||
+          typeof repository['branch'] !== 'string' ||
+          typeof sourceId !== 'string'
+        )
+          return;
+        offReady();
+        offFault();
+        resolveAuth({ sourceId, repository: { origin: repository['origin'], branch: repository['branch'] } });
+      });
+      const offFault = port.on('fault', fault => {
+        offReady();
+        offFault();
+        rejectAuth(new Error(String(fault['message'] ?? 'overlay 宿主拒绝票据')));
+      });
+    }
+  );
   port.post({ type: 'auth', ticket: binding.ticket });
-  return authenticating.then(async ({ sourceId }) => {
+  return authenticating.then(async identity => {
+    const closed = Promise.withResolvers<void>();
+    const offClosed = port.on('fault', () => closed.resolve());
     let sequence = 1;
     const call = async (method: 'snapshot' | 'pull', cursor?: string): Promise<HostBatch> => {
       const id = sequence++;
@@ -92,11 +109,12 @@ export function createGatewayOverlaySource(
       rejected: batch.rejected
     });
     return {
+      closed: closed.promise,
       async snapshot(projectId, signal): Promise<WorkbenchRemoteSnapshot | null> {
         if (projectId !== binding.projectId) return null;
         const batch = await call('snapshot');
         if (signal.aborted) return null;
-        return { sourceId, ...batchOf(batch) };
+        return { ...identity, ...batchOf(batch) };
       },
       watch(projectId, cursor, deliver, signal): Promise<void> {
         if (projectId !== binding.projectId || signal.aborted) return Promise.resolve();
@@ -129,6 +147,8 @@ export function createGatewayOverlaySource(
         });
       },
       dispose() {
+        offClosed();
+        closed.resolve();
         port.post({ type: 'teardown' });
         port.close();
       }
@@ -201,6 +221,9 @@ function openHostPort(document: Document, hostPageUrl: string): Promise<OverlayH
         close() {
           port.close();
           frame.remove();
+          for (const entry of pending.values()) entry.reject(new Error('overlay 宿主页已关闭'));
+          pending.clear();
+          listeners.clear();
         }
       });
     }
@@ -216,10 +239,13 @@ function openHostPort(document: Document, hostPageUrl: string): Promise<OverlayH
 export function openGatewayOverlaySource(
   document: Document,
   binding: GatewayOverlayBinding
-): Promise<WorkbenchRemoteSource & { dispose(): void }> {
+): Promise<GatewayOverlaySource> {
   const view = document.defaultView;
   if (!view) return Promise.reject(new Error('工作台文档没有窗口，无法加载 overlay 宿主页'));
   return openHostPort(document, binding.hostPageUrl).then(port =>
-    createGatewayOverlaySource(port, binding, view.location.origin)
+    createGatewayOverlaySource(port, binding, view.location.origin).catch(error => {
+      port.close();
+      throw error;
+    })
   );
 }

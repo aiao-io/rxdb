@@ -1,8 +1,8 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 
 import { BUNDLED_APP_VERSION } from '../../services/desktop-apps';
+import { useAppStoreI18n } from './app-store-i18n';
 import type { StoreApp } from './app-store-model';
 
 @Component({
@@ -12,7 +12,7 @@ import type { StoreApp } from './app-store-model';
   styleUrl: './app-store-detail.scss'
 })
 export class AppStoreDetail {
-  protected readonly i18n = useI18n();
+  protected readonly i18n = useAppStoreI18n();
   protected readonly version = computed(() => {
     const app = this.listing().app;
     const version = app.kind === 'web' ? app.web.version : BUNDLED_APP_VERSION;

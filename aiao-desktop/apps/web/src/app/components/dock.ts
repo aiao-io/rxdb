@@ -144,7 +144,7 @@ export class Dock implements DockView, DockDropTarget {
   private looping = false;
   private pressed: HTMLElement | null = null;
   /** 键盘操作改变了格子（固定、取消固定）之后，渲染完把焦点还给这个图标。 */
-  private refocus: string | null = null;
+  private refocus: { key: string; owner: Element | null } | null = null;
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
   private edgeListener: ((event: PointerEvent) => void) | null = null;
   protected readonly i18n = useI18n();
@@ -234,7 +234,7 @@ export class Dock implements DockView, DockDropTarget {
     if (key === null) return;
     const node = this.nodeFor(key);
     if (stays && node) node.focus();
-    else this.refocus = key;
+    else this.queueFocus(key);
   }
 
   rectFor(appId: string): DockRect {
@@ -639,7 +639,11 @@ export class Dock implements DockView, DockDropTarget {
   /** 键盘改动 Dock 之后，焦点留在这个图标上；取消固定后图标不复存在（没在运行）就交给相邻的图标。 */
   private markRefocus(appId: DesktopAppId): void {
     const stays = !this.layout.pinned(appId) || this.wm.runningApps().has(appId);
-    this.refocus = stays ? appId : this.neighborOf(appId);
+    this.queueFocus(stays ? appId : this.neighborOf(appId));
+  }
+
+  private queueFocus(key: string | null): void {
+    this.refocus = key === null ? null : { key, owner: this.document.activeElement };
   }
 
   /** 图标消失后键盘焦点该去的地方：右边的图标，没有就左边的。 */
@@ -670,9 +674,14 @@ export class Dock implements DockView, DockDropTarget {
   }
 
   private restoreFocus(): void {
-    const key = this.refocus;
-    if (key === null) return;
-    const node = this.nodeFor(key);
+    const request = this.refocus;
+    if (!request) return;
+    const active = this.document.activeElement;
+    if (active && active !== request.owner && active !== this.document.body) {
+      this.refocus = null;
+      return;
+    }
+    const node = this.nodeFor(request.key);
     if (!node) return;
     this.refocus = null;
     node.focus();

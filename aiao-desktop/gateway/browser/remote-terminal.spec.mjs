@@ -120,6 +120,9 @@ test('远程标签选择已有的终端目标，配对失败后重试，渲染�
   output.write(text.subarray(0, 2));
   output.write(text.subarray(2));
   await expect(rows).toContainText('序列甲乙');
+  output.write('\x1b[1;5H\x1b[6n');
+  await expect.poll(() => captured.includes('\x1b[01;5R')).toBe(true);
+  assert(!captured.includes('\x1b[1;5R'));
   await expect(input).toBeFocused();
   await input.press('Control+c');
   await expect.poll(() => captured.includes('\x03')).toBe(true);
@@ -170,7 +173,7 @@ test(
     await input.press('Control+c');
     await run('printf "\\nINTERRUPT_STATUS=%s\\n" "$?"');
     await expect(rows).toContainText('INTERRUPT_STATUS=130');
-    const timing = await latency.sample({ page, rows, input, run });
+    const timing = await latency.sample({ page, panel, rows, run });
     gateway.revoke();
     await expect(status).toHaveText('This session is unavailable. Use a new pairing code to start a shell.');
     await expect(panel.getByLabel('Pairing code')).toBeVisible();

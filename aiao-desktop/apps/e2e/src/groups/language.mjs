@@ -174,7 +174,8 @@ export const language = {
     const facetimeWin = helpers.win('facetime');
     await expect(facetimeWin).toBeVisible();
     await expect(facetimeWin).toContainText('今天');
-    await expect(facetimeWin).toContainText('不会使用麦克风或摄像头');
+    await expect(facetimeWin.getByRole('button', { name: '新建模拟通话', exact: true })).toBeVisible();
+    await expect(facetimeWin.getByRole('button', { name: '开始模拟通话', exact: true })).toBeVisible();
     await page.getByRole('menubar').getByRole('menuitem', { name: '帮助', exact: true }).click();
     await page.getByRole('menuitem', { name: '桌面帮助', exact: true }).click();
     const help = page.getByRole('dialog', { name: '桌面帮助' });

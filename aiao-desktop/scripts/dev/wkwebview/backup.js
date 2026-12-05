@@ -1,5 +1,10 @@
 (() => {
-  const report = details => window.webkit.messageHandlers.probe.postMessage({ origin: location.origin, ...details });
+  const report = details =>
+    window.webkit.messageHandlers.probe.postMessage({
+      origin: location.origin,
+      language: document.documentElement.lang,
+      ...details
+    });
   const deadline = performance.now() + 20000;
   const zh = navigator.language.startsWith('zh');
   const params = new URL(location.href).searchParams;

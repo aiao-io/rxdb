@@ -3,8 +3,10 @@ import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import { showsIconAsset } from '../harness/apps.mjs';
+import { componentScripts } from '../harness/chunks.mjs';
 import { readUserData, userDataIntact, writeUserData } from '../harness/user-data.mjs';
 
 async function updatedBuild(distRoot) {
@@ -38,6 +40,29 @@ async function cachedPaths(page) {
     const requests = await Promise.all(names.map(async name => (await caches.open(name)).keys()));
     return requests.flat().map(request => new URL(request.url).pathname);
   });
+}
+
+async function waitForInstalledCache(page, urls) {
+  const deadline = performance.now() + 20_000;
+  for (;;) {
+    const paths = new Set(await cachedPaths(page));
+    const missing = urls.filter(url => !paths.has(url));
+    if (missing.length === 0) return paths;
+    if (performance.now() >= deadline) {
+      throw new Error(`安装信号未让产品缓存桌面离线资源：缺 ${missing.length} 项（${missing.slice(0, 5).join(', ')}）`);
+    }
+    await delay(250);
+  }
+}
+
+function calculatorPath(distRoot) {
+  const modules = [...componentScripts(distRoot)].filter(([, names]) => names.includes('app-calculator'));
+  assert.equal(modules.length, 1, '正式产物应只有一个计算器组件脚本');
+  return `/${modules[0][0]}`;
+}
+
+function hasLargeResource(paths) {
+  return paths.some(path => path.startsWith('/vendor/') || path.startsWith('/assets/'));
 }
 
 async function assertRestartContrast(restart, appearance) {
@@ -82,6 +107,8 @@ export const pwa = {
     'pwa.installable',
     'pwa.workerControlsDesktop',
     'pwa.desktopPrecached',
+    'pwa.browserKeepsAppsLazy',
+    'pwa.installedDesktopPrecached',
     'pwa.wallpapersLazy',
     'pwa.wallpapersOffline',
     'pwa.noWallpaperNetwork',
@@ -101,16 +128,24 @@ export const pwa = {
   ],
   async run(session, server) {
     const { page, context, origin, distRoot, helpers } = session;
+    const defaultWallpaperPath = '/wallpapers/tahoe-medium.webp';
     const response = await context.request.get(`${origin}/manifest.webmanifest`);
     assert.equal(response.status(), 200, '正式构建缺少 PWA manifest');
     assert.match(response.headers()['content-type'], /application\/manifest\+json/);
     const manifest = await response.json();
+    const calcPath = calculatorPath(distRoot);
+    const calculatorRequestTypes = [];
     const requests = [];
     const remoteWallpapers = [];
     context.on('request', request => {
       if (new URL(request.url()).hostname === 'images.unsplash.com') remoteWallpapers.push(request.url());
     });
-    context.on('request', request => requests.push(new URL(request.url()).pathname));
+    context.on('request', request => {
+      const url = new URL(request.url());
+      if (url.origin !== origin) return;
+      requests.push(url.pathname);
+      if (url.pathname === calcPath) calculatorRequestTypes.push(request.resourceType());
+    });
     await session.openDesktop();
     const linkedManifest = await page.locator('link[rel="manifest"]').getAttribute('href');
     const icons = await page.evaluate(
@@ -146,8 +181,7 @@ export const pwa = {
     assert.deepEqual(installabilityErrors, [], '浏览器判定 PWA 不可安装');
     const config = JSON.parse(await readFile(join(distRoot, 'ngsw.json'), 'utf8'));
     const paths = await cachedPaths(page);
-    /* 安装后只预取 shell 骨架（入口、manifest、图标、头像），JS/CSS/wasm 等大资源懒加载（D-24：
-       普通网页加载最小值，standalone 打开后才全量预取），但 wasm 仍在大资源组里保持可缓存。 */
+    /* Worker 安装只预取 shell。JS、CSS、图标和 SQLite WASM 属于可按需缓存的 desktop 组。 */
     const shell = config.assetGroups.find(group => group.name === 'shell');
     const desktop = config.assetGroups.find(group => group.name === 'desktop');
     result.desktopPrecached =
@@ -161,7 +195,11 @@ export const pwa = {
       wallpapers.installMode === 'lazy' &&
       wallpapers.updateMode === 'lazy' &&
       wallpapers.urls.length === 14 &&
-      wallpapers.urls.includes('/wallpapers/tahoe-medium.webp');
+      wallpapers.urls.includes(defaultWallpaperPath) &&
+      ![...paths, ...requests].some(
+        path =>
+          path.startsWith('/wallpapers/') && path !== defaultWallpaperPath && path !== '/wallpapers/tahoe-thumb.webp'
+      );
     /* 壁纸按需缓存（D-24，2026-12-01 用户拍板：离线不是关键功能、不主动预加载）：在线走一遍真实 UI 的
        壁纸切换验证 webp 渲染，离线只验证已用过的当前壁纸还能显示（cache-first），不要求离线首开面板可用。 */
     await helpers.launch('System Settings');
@@ -229,32 +267,28 @@ export const pwa = {
       '在线切换后壁纸缩略图应完整解码'
     );
     await helpers.closeAll();
-    result.largeResourcesLazy = ![...paths, ...requests].some(
-      path => path.startsWith('/vendor/') || path.startsWith('/assets/')
-    );
+    await writeUserData(page, helpers);
+    await helpers.closeAll();
+    assert.ok(desktop.urls.includes(calcPath), '计算器组件应属于 desktop 缓存组');
+    const ordinaryPaths = await cachedPaths(page);
+    result.browserKeepsAppsLazy =
+      !(await page.evaluate(() => matchMedia('(display-mode: standalone)').matches)) &&
+      ![...requests, ...ordinaryPaths].includes(calcPath);
+    assert.ok(result.browserKeepsAppsLazy, '普通标签页不应在线请求或缓存尚未打开的计算器');
+
+    /* 仅注入浏览器安装信号；应用自行抓取资源，Worker 和 Cache Storage 不替换，不在线打开计算器。 */
+    await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+    const installedPaths = await waitForInstalledCache(page, [...desktop.urls, defaultWallpaperPath]);
+    result.installedDesktopPrecached =
+      calculatorRequestTypes.includes('fetch') && !calculatorRequestTypes.includes('script');
+    assert.ok(result.installedDesktopPrecached, '安装暖缓存应 fetch 计算器脚本，而不是提前执行它');
+    result.largeResourcesLazy = !hasLargeResource([...requests, ...ordinaryPaths, ...installedPaths]);
+
     const lazyResource = config.assetGroups
       .find(group => group.name === 'on-demand')
       .urls.find(url => url.startsWith('/assets/') && url.endsWith('.js'));
     assert.ok(lazyResource, '缺少可验证的按需资源');
     const onlineAsset = await page.evaluate(async url => (await fetch(url)).text(), lazyResource);
-
-    await writeUserData(page, helpers);
-    /* desktop 组是懒加载组（D-24：普通网页只取最小集，装成应用才全量预取），资源只在 SW 接管后的
-       请求里进缓存，首次访问直连服务器、不经 SW。断网前先在线重载一次（首屏 JS 经 SW 缓存），
-       并把离线段要用的计算器打开一次（其 chunk 经 SW 缓存），再断网验证 cache-first。 */
-    await page.reload({ waitUntil: 'load' });
-    await helpers.restored();
-    await page.locator('#dock .di[data-app="calculator"]').click();
-    await helpers.appears(helpers.win('calculator'), 5_000);
-    await helpers.closeAll();
-    /* 图标与 JS 同属懒加载组：离线阶段会渲染默认窗格的图标（如声音面板的勾），这些图标在线阶段
-       未必被请求过，提前经 SW 缓存一遍（都是小 SVG），消除离线渲染落空。 */
-    const iconUrls = config.assetGroups
-      .find(group => group.name === 'desktop')
-      .urls.filter(url => url.startsWith('/icons/'));
-    await page.evaluate(async urls => {
-      for (const url of urls) await fetch(url);
-    }, iconUrls);
     await context.setOffline(true);
     result.lazyResourceOffline = await page.evaluate(
       async ({ url, expected }) => (await (await fetch(url)).text()) === expected,
@@ -280,13 +314,16 @@ export const pwa = {
       (await showsIconAsset(page.locator('#menubar .mb-item.apple svg'), 'g-apple.svg'));
     result.offlineIsolation = await page.evaluate(() => crossOriginIsolated && typeof SharedArrayBuffer === 'function');
     await helpers.closeAll();
-    await page.locator('#dock .di[data-app="calculator"]').click();
+    const [calculatorResponse] = await Promise.all([
+      page.waitForResponse(response => response.url() === `${origin}${calcPath}`),
+      page.locator('#dock .di[data-app="calculator"]').click()
+    ]);
     const calculator = helpers.win('calculator');
     for (const key of ['ac', 'n1', 'add', 'n2', 'eq']) await calculator.locator(`.ck[data-k="${key}"]`).click();
-    result.offlineFirstAppLaunch = await helpers.appears(
-      calculator.locator('.calc-out').filter({ hasText: /^\s*3\s*$/ }),
-      5_000
-    );
+    result.offlineFirstAppLaunch =
+      calculatorResponse.fromServiceWorker() &&
+      calculatorResponse.request().resourceType() === 'script' &&
+      (await helpers.appears(calculator.locator('.calc-out').filter({ hasText: /^\s*3\s*$/ }), 5_000));
     result.offlineDataIntact = userDataIntact(await readUserData(page, helpers));
     await helpers.launch('System Settings');
     result.accountAvatarOffline = await settings

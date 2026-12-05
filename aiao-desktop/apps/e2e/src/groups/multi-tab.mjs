@@ -501,7 +501,7 @@ export const multiTab = {
     await hA.launch('Disk Utility');
     await hA.win('diskutil').waitFor();
     await hA.win('diskutil').locator('[data-duerase]').click();
-    await A.locator('.pop [data-e]').click();
+    await A.locator('app-erase-panel').getByRole('button', { name: 'Erase', exact: true }).click();
     await logInAfterRestart(A);
     await iconGone(A, 'gone-erase.txt', 30_000);
     await iconIn(A, 'prasenx.txt', 30_000);

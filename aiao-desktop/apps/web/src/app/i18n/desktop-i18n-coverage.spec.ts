@@ -5,11 +5,17 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { DESKTOP_APP_MANIFESTS } from '../apps/app-manifests';
+import { APP_STORE_EN, APP_STORE_ZH } from '../apps/app-store/app-store-i18n';
 import { BOOKS_EN, BOOKS_ZH } from '../apps/books/books-i18n';
 import { LOCAL_CHAT_EN, LOCAL_CHAT_ZH } from '../apps/local-chat/local-chat-catalog';
+import { MAPS_EN, MAPS_ZH } from '../apps/maps/maps-i18n';
+import { PREVIEW_EN, PREVIEW_ZH } from '../apps/preview/preview-i18n';
+import { SAFARI_EN, SAFARI_ZH } from '../apps/safari/safari-i18n';
+import { TEXTEDIT_EN, TEXTEDIT_ZH } from '../apps/textedit/textedit-i18n';
 import { ABOUT_EN, ABOUT_ZH } from './about-catalog';
 import { CALCULATOR_EN, CALCULATOR_ZH } from './calculator-catalog';
 import { CODING_EN, CODING_ZH } from './coding-catalog';
+import { DISK_UTILITY_EN, DISK_UTILITY_ZH } from './disk-utility-catalog';
 import { EXTERNAL_CONTENT_EN, EXTERNAL_CONTENT_ZH } from './external-content-catalog';
 import { HELP_EN, HELP_ZH } from './help-catalog';
 import { DESKTOP_MESSAGES_EN } from './messages-en';
@@ -68,12 +74,18 @@ describe('desktop 目录覆盖门禁', () => {
       ...Object.keys(BOOKS_EN),
       ...Object.keys(CALCULATOR_EN),
       ...Object.keys(CODING_EN),
+      ...Object.keys(DISK_UTILITY_EN),
       ...Object.keys(LOCAL_CHAT_EN),
       ...Object.keys(PHOTOS_EN),
       ...Object.keys(PODCASTS_EN),
       ...Object.keys(REMOTE_TERMINAL_EN),
       ...Object.keys(SETTINGS_EN),
       ...Object.keys(SHELF_EN),
+      ...Object.keys(APP_STORE_EN),
+      ...Object.keys(MAPS_EN),
+      ...Object.keys(PREVIEW_EN),
+      ...Object.keys(SAFARI_EN),
+      ...Object.keys(TEXTEDIT_EN),
       ...Object.keys(TARGETS_EN),
       ...Object.keys(VOICE_EN)
     ]);
@@ -85,12 +97,18 @@ describe('desktop 目录覆盖门禁', () => {
       ...Object.keys(BOOKS_ZH),
       ...Object.keys(CALCULATOR_ZH),
       ...Object.keys(CODING_ZH),
+      ...Object.keys(DISK_UTILITY_ZH),
       ...Object.keys(LOCAL_CHAT_ZH),
       ...Object.keys(PHOTOS_ZH),
       ...Object.keys(PODCASTS_ZH),
       ...Object.keys(REMOTE_TERMINAL_ZH),
       ...Object.keys(SETTINGS_ZH),
       ...Object.keys(SHELF_ZH),
+      ...Object.keys(APP_STORE_ZH),
+      ...Object.keys(MAPS_ZH),
+      ...Object.keys(PREVIEW_ZH),
+      ...Object.keys(SAFARI_ZH),
+      ...Object.keys(TEXTEDIT_ZH),
       ...Object.keys(TARGETS_ZH),
       ...Object.keys(VOICE_ZH)
     ]);
@@ -105,6 +123,15 @@ describe('desktop 目录覆盖门禁', () => {
         'apps.about.name'
       ]);
       expect(Object.keys(catalog).filter(key => key.startsWith('apps.calculator.'))).toEqual(['apps.calculator.name']);
+    }
+  });
+
+  it('备份面板专用的恢复提示不进入开机目录', () => {
+    for (const catalog of [DESKTOP_MESSAGES_EN, DESKTOP_MESSAGES_ZH]) {
+      expect(catalog['error.backup.incompatibleVersion']).toBeUndefined();
+      expect(catalog['error.backup.invalidArchive']).toBeUndefined();
+      expect(catalog['error.backup.nativeWriteDenied']).toBeUndefined();
+      expect(catalog['error.backup.storageFull']).toBeUndefined();
     }
   });
 

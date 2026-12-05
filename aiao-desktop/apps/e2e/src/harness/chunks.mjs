@@ -10,7 +10,7 @@ export function staticImports(source) {
   return [...names];
 }
 
-function scriptClosure(distRoot, entries) {
+export function scriptClosure(distRoot, entries, imports = staticImports) {
   const queue = [...entries];
   const seen = new Set();
   while (queue.length) {
@@ -18,7 +18,7 @@ function scriptClosure(distRoot, entries) {
     // 产物里的字符串（示例代码、文档）也可能长得像 import，只认确实存在的 chunk 文件
     if (seen.has(name) || !existsSync(join(distRoot, name))) continue;
     seen.add(name);
-    queue.push(...staticImports(readFileSync(join(distRoot, name), 'utf8')));
+    queue.push(...imports(readFileSync(join(distRoot, name), 'utf8')));
   }
   return seen;
 }
@@ -105,23 +105,28 @@ export function diskImageSeedScripts(distRoot) {
  */
 export function sqliteAdapterScripts(distRoot) {
   const boundary = declarations(distRoot, /\bexport\s*\{[^{}]*\bas\s+(DesktopSqliteAdapter)\b[^{}]*\}/g);
-  return scriptClosure(distRoot, boundary.keys());
-}
-
-/**
- * 开机连库链的工作线程脚本（上限估计）：产物根目录下所有以 `worker-` 开头的脚本（含 `worker-chunk-*.js`）
- * 及其静态 import 闭包。PWA 的 `ngsw-worker.js` / `safety-worker.js` 不以 `worker-` 开头，不计入。
- * 当前构建里除 sqlite 链外还含终端的 `worker-basic.min.js` 等非开机链 worker，未来依赖升级改变其字节
- * 也会触动 boot 门禁；精确收窄（只跟 sqlite 适配器闭包的 worker 引用）留到 P2-2 调研。
- *
- * @param {string} distRoot web 的构建产物目录
- * @returns {Set<string>} 文件名集合
- */
-export function workerScripts(distRoot) {
   return scriptClosure(
     distRoot,
-    readdirSync(distRoot).filter(name => name.endsWith('.js') && name.startsWith('worker-'))
+    [...boundary.keys()].filter(name => !name.startsWith('worker-'))
   );
+}
+
+const SQLITE_WORKER =
+  /\bnew\s+Worker\(\s*new\s+URL\(\s*[`"'](?:\.\/)?([\w.-]+\.js)[`"']\s*,\s*import\.meta\.url\s*\)\s*,\s*\{[^{}]*\bname\s*:\s*[`"']aiao-desktop-sqlite[`"'][^{}]*\}/g;
+const DYNAMIC_SCRIPT = /\bimport\(\s*[`"']\.\/([\w.-]+\.js)[`"']\s*\)/g;
+
+/**
+ * 从首屏静态脚本里的 SQLite Worker 创建点定位入口，计入其静态依赖和按需 VFS 加载器。
+ * 这仍是该 worker 的上限，不含备份恢复 worker 的适配器副本或 PWA 后台缓存。
+ */
+export function sqliteWorkerScripts(distRoot) {
+  const entries = [...initialScripts(distRoot)].flatMap(name =>
+    [...readFileSync(join(distRoot, name), 'utf8').matchAll(SQLITE_WORKER)].map(match => match[1])
+  );
+  return scriptClosure(distRoot, entries, source => [
+    ...staticImports(source),
+    ...[...source.matchAll(DYNAMIC_SCRIPT)].map(match => match[1])
+  ]);
 }
 
 /**
@@ -165,7 +170,7 @@ export function initialFootprint(distRoot) {
  * 开机连库链的体积（整体上限）：sqlite 适配器闭包、工作线程闭包、中文文案目录 chunk 与 `sqlite-wasm/` 下的 wasm。
  * official initialFootprint 口径不含动态模块与工作线程，这部分单独门禁；与 initialFootprint 允许重叠
  * （当前构建约有 6 个脚本同时在两个集合里，initial 闭包膨胀会同时触动两条 check）。
- * 当前构建约 3.9MB raw / 1.5MB gzip，其中两个 wasm 约占 2.5MB raw。
+ * 两个 wasm 分别覆盖 OPFS 与 IndexedDB 路径，不代表同一次开机会下载两份。
  * wasm 的文件名带 `sqlite-wasm/` 子目录前缀，与产物根目录下的脚本区分；旧基线产物没有该目录时跳过 wasm。
  *
  * @param {string} distRoot web 的构建产物目录
@@ -174,7 +179,7 @@ export function initialFootprint(distRoot) {
 export function bootFootprint(distRoot) {
   const scripts = new Set([
     ...sqliteAdapterScripts(distRoot),
-    ...workerScripts(distRoot),
+    ...sqliteWorkerScripts(distRoot),
     ...zhCatalogScripts(distRoot)
   ]);
   const wasmDir = join(distRoot, 'sqlite-wasm');

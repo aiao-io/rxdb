@@ -70,7 +70,7 @@ async function desktopProbe(run) {
         assert.equal(result.isolated, true);
         assert.equal(result.sharedArrayBuffer, 'function');
       }
-      assert.ok(result.sqlite);
+      assert.ok(result.sqlite, JSON.stringify(result));
       assert.equal(result.filesDirectory, true);
       assert.deepEqual(result.errors, []);
       reports.push(result);
@@ -142,7 +142,11 @@ async function backupProbe(run, temp) {
     assert.equal(rejected.step, 'confirm');
     assert.equal(rejected.chooserCalls, 1);
     assert.equal(rejected.confirmationVisible, false);
-    assert.equal(rejected.error, 'The backup manifest checksum does not match.');
+    const corruptMessage =
+      rejected.language.startsWith('zh') ?
+        '备份无效或已损坏。请重新导出备份后再试。'
+      : 'The backup is invalid or damaged. Export a new backup and try again.';
+    assert.equal(rejected.error, corruptMessage);
     const preserved = await run(
       desktopUrl(destination.origin, { nativeProbe: 'read', folder: absent, absent: folder }),
       desktopScript,

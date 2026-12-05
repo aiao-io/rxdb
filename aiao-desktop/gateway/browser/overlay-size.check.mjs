@@ -23,7 +23,9 @@ test('工作树预览完整重组 512 KiB 的文本，超出一字节时提示�
   const gitOid = async name => (await git('hash-object', '--no-filters', name)).stdout.trim();
   await expect(boundary.locator('code')).toHaveText(await gitOid('range.txt'));
   await expect(oversize.locator('code')).toHaveText(await gitOid('oversize.txt'));
-  await expect(oversize).toContainText('Text preview supports files up to 512 KiB.');
+  await expect(oversize).toContainText(
+    'This file exceeds the 512 KiB overlay limit. Its contents were not synchronized; the metadata stays visible.'
+  );
   await expect(oversize.getByRole('button', { name: 'Preview text' })).toHaveCount(0);
   const preview = coding.locator('[data-overlay-preview]');
   await expect(preview).toHaveCount(0);

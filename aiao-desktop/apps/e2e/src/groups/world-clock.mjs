@@ -103,7 +103,13 @@ export const worldClock = {
     await win.getByRole('button', { name: 'Resume', exact: true }).click();
     await win.locator('[data-ctab="world"]').click();
     await page.clock.runFor(3000);
-    await expect(page.locator('[data-nb-title]', { hasText: 'Timer finished' })).toBeVisible();
+    const banner = page.locator('[data-nb-title]', { hasText: 'Timer finished' });
+    await expect
+      .poll(async () => {
+        await render();
+        return banner.isVisible();
+      })
+      .toBe(true);
     await win.locator('[data-ctab="timer"]').click();
     await render();
     await expect(readout).toHaveText('0:00');
@@ -119,13 +125,15 @@ export const worldClock = {
     await helpers.closeAll();
     await page.setViewportSize({ width: 390, height: 680 });
     await helpers.launch('Clock');
-    await expect(worldTab).toBeInViewport({ ratio: 1 });
-    const tabs = win.getByRole('tab');
-    await expect(tabs).toHaveCount(4);
-    for (const tab of await tabs.all()) {
-      await expect(tab).toBeInViewport({ ratio: 1 });
-      expect(await tab.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
-    }
+    const view = win.getByRole('combobox', { name: 'Clock', exact: true });
+    await expect(view).toBeInViewport({ ratio: 1 });
+    await expect(view.getByRole('option')).toHaveText(['World Clock', 'Alarm', 'Stopwatch', 'Timer']);
+    await expect(view).toHaveValue('world');
+    await expect(win.getByRole('tab')).toHaveCount(0);
+    await view.selectOption('timer');
+    await expect(win.locator('[data-timer-input]')).toBeVisible();
+    await view.selectOption('world');
+    await expect(face(-4.5)).toBeVisible();
     return { worldClock: { winter: true, summer: true, cityRetry: true, stopwatch: true, countdown: true } };
   }
 };

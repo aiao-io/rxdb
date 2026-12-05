@@ -10,6 +10,7 @@ import type {
   WorkbenchBackend,
   WorkbenchCommit,
   WorkbenchDiff,
+  WorkbenchHeadProof,
   WorkbenchSnapshot,
   WorkbenchStatus
 } from './session.js';
@@ -40,6 +41,35 @@ function snapshot(value: OrbitValue): WorkbenchSnapshot {
   return { projectId: value['projectId'], revision: String(value['revision']), files };
 }
 
+function headProof(value: OrbitValue, paths: readonly string[]): WorkbenchHeadProof | null {
+  if (value === null) return null;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('桌面提交摘要无效');
+  const { origin, branch, head, revision, blobs } = value;
+  if (
+    typeof origin !== 'string' ||
+    typeof branch !== 'string' ||
+    typeof head !== 'string' ||
+    !/^[a-f0-9]{40}$/u.test(head) ||
+    !Number.isSafeInteger(revision) ||
+    !Array.isArray(blobs)
+  )
+    throw new Error('桌面提交摘要无效');
+  const remaining = new Set(paths);
+  const entries = blobs.map(item => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('桌面提交文件摘要无效');
+    const { path, sha256 } = item;
+    if (
+      typeof path !== 'string' ||
+      !remaining.delete(path) ||
+      (sha256 !== null && (typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/u.test(sha256)))
+    )
+      throw new Error('桌面提交文件摘要无效');
+    return [path, sha256] as const;
+  });
+  if (remaining.size) throw new Error('桌面提交文件摘要不完整');
+  return { origin, branch, head, revision: String(revision), blobs: Object.fromEntries(entries) };
+}
+
 /** 编辑已绑定的桌面仓库。归档与创建仓库由用户在 GitHub Desktop 中执行。 */
 export function desktopWorkspaceBackend(client: DesktopWorkspaceClient): WorkbenchBackend {
   const call = (request: DesktopWorkspaceRequest) => client.call(request);
@@ -64,6 +94,8 @@ export function desktopWorkspaceBackend(client: DesktopWorkspaceClient): Workben
     move: async (id, path, destination) => {
       await call({ projectId: id, operation: 'move', path, destination });
     },
+    readHead: (id, paths) =>
+      call({ projectId: id, operation: 'readHead', paths }).then(value => headProof(value, paths)),
     status: async id => (await call({ projectId: id, operation: 'status' })) as unknown as WorkbenchStatus,
     stage: async (id, paths) => {
       await call({ projectId: id, operation: 'stage', paths });

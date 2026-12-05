@@ -125,6 +125,8 @@ async function run({ action, payload }: WorkerRequest): Promise<unknown> {
       return git.committed(projectId);
     case 'snapshot':
       return git.snapshot(projectId);
+    case 'inspect':
+      return git.inspect(projectId);
     case 'remove':
       return git.remove(projectId, payload.path ?? '');
     case 'rename':

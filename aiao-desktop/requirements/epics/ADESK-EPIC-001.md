@@ -26,6 +26,7 @@ Aiao Desktop 作为一个多应用产品管理：Angular 桌面与浏览器冒�
 本 Epic 的故事与硬依赖已关闭；PWA 增量按 ADESK-US-009 完成本地正式构建验收，本次没有生产发布。
 
 - [x] 支持 PWA 安装、离线桌面与保留本地数据的后台更新（[ADESK-US-009](../stories/platform/ADESK-US-009-pwa.md)）。
+- [x] 固定基线对比首屏与开机连库字节，分别拒绝两种体积回退（[ADESK-US-013](../stories/platform/ADESK-US-013-first-load-byte-gate.md)）。
 
 ## 故事
 
@@ -41,6 +42,7 @@ Aiao Desktop 作为一个多应用产品管理：Angular 桌面与浏览器冒�
 - [ADESK-US-008 冒烟套件化](../stories/platform/ADESK-US-008-smoke-suite.md) (High)
 
 - [ADESK-US-009 PWA 安装与离线桌面](../stories/platform/ADESK-US-009-pwa.md) (High)
+- [ADESK-US-013 首屏与开机连库字节门禁](../stories/platform/ADESK-US-013-first-load-byte-gate.md) (Medium)
 
 ## 非目标
 

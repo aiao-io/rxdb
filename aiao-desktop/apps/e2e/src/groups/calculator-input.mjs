@@ -38,11 +38,14 @@ async function checkDisplayFit(page, win, out) {
   await page.mouse.up();
   await expect.poll(async () => (await measureOutput(out)).availableWidth).toBeLessThan(long.availableWidth - 10);
   await expect.poll(() => measureOutput(out)).toMatchObject({ fits: true });
-  expect((await measureOutput(out)).textHeight).toBeLessThan(long.textHeight);
+  const narrow = await measureOutput(out);
+  expect(narrow.textHeight).toBeLessThan(long.textHeight);
 
   await page.keyboard.press('Escape');
   await expect(out).toHaveText('0');
-  await expect.poll(async () => (await measureOutput(out)).textHeight).toBeCloseTo(initial.textHeight, 0);
+  await expect(out.locator('.calc-value')).toHaveCSS('scale', '1');
+  await expect.poll(() => measureOutput(out)).toMatchObject({ fits: true });
+  expect((await measureOutput(out)).textHeight).toBeGreaterThan(narrow.textHeight);
 }
 
 export const calculatorInput = {

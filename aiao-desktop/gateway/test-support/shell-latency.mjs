@@ -37,26 +37,37 @@ export function measurePty(runtime) {
         };
       }
     },
-    async sample({ page, rows, input, run }) {
-      await rows.evaluate((element, alphabet) => {
+    async sample({ page, panel, rows, run }) {
+      await panel.locator('.terminal-remote-screen').evaluate((screen, alphabet) => {
+        const browserKeyAt = new Map();
         const keyAt = new Map();
         const commandAt = new Map();
-        const observer = new MutationObserver(() => {
-          const text = element.textContent ?? '';
+        const clock = () => performance.timeOrigin + performance.now();
+        screen.addEventListener(
+          'keydown',
+          event => {
+            if (event.key.length === 1 && alphabet.includes(event.key) && !browserKeyAt.has(event.key)) {
+              browserKeyAt.set(event.key, clock());
+            }
+          },
+          true
+        );
+        screen.addEventListener('aiao-terminal-rendered', () => {
+          const at = clock();
+          const text = screen.querySelector('.xterm-rows')?.textContent ?? '';
           const matched = /LATENCY-KEY:([\da-z]*)/u.exec(text)?.[1] ?? '';
-          const prefix = alphabet.slice(0, matched.length);
-          const outputs = Array.from(text.matchAll(/LATENCY-OUT-(\d{2})/gu), match => match[1]);
-          requestAnimationFrame(() => {
-            const at = performance.timeOrigin + performance.now();
-            if (matched === prefix) for (const key of matched) if (!keyAt.has(key)) keyAt.set(key, at);
-            for (const index of outputs) if (!commandAt.has(index)) commandAt.set(index, at);
-          });
+          if (alphabet.startsWith(matched)) for (const key of matched) if (!keyAt.has(key)) keyAt.set(key, at);
+          for (const [, id] of text.matchAll(/LATENCY-OUT-(\d{2})/gu)) if (!commandAt.has(id)) commandAt.set(id, at);
         });
-        observer.observe(element, { subtree: true, childList: true, characterData: true });
-        window.shellLatency = () => ({ keys: [...keyAt], output: [...commandAt] });
+        window.shellLatency = () => ({ keys: [...keyAt], output: [...commandAt], keydown: [...browserKeyAt] });
+        window.startShellKeyLatency = () => browserKeyAt.clear();
       }, keys);
-      await run('stty -icanon echo; printf "\\nLATENCY-KEY:"; cat > /dev/null');
+      await run(
+        'stty -icanon echo; printf "\\nLATENCY-KEY:"; dd bs=1 count=30 of=/dev/null 2>/dev/null; ' +
+          'stty icanon -echo; i=0; while [ "$i" -lt 30 ]; do printf "LATENCY-OUT-%02d\\n" "$i"; i=$((i+1)); sleep 0.04; done'
+      );
       await expect(rows).toContainText('LATENCY-KEY:');
+      await page.evaluate(() => window.startShellKeyLatency());
       recordKeys = true;
       let prefix = '';
       for (const key of keys) {
@@ -65,9 +76,6 @@ export function measurePty(runtime) {
         await expect(rows).toContainText(`LATENCY-KEY:${prefix}`);
       }
       recordKeys = false;
-      await input.press('Control+c');
-      await run('stty icanon -echo');
-      await run('i=0; while [ "$i" -lt 30 ]; do printf "LATENCY-OUT-%02d\\n" "$i"; i=$((i+1)); sleep 0.04; done');
       await expect(rows).toContainText('LATENCY-OUT-29');
       await expect
         .poll(async () => {
@@ -81,13 +89,16 @@ export function measurePty(runtime) {
           assert(started.has(id));
           return Math.round((renderedAt - started.get(id)) * 100) / 100;
         });
-      const keyMs = durations(inputAt, rendered.keys);
+      const keyMs = durations(new Map(rendered.keydown), rendered.keys);
+      const gatewayKeyMs = durations(inputAt, rendered.keys);
       const outputMs = durations(outputAt, rendered.output);
       const p95 = values => values.toSorted((a, b) => a - b)[28];
-      const result = { keyMs, outputMs, p95Ms: { key: p95(keyMs), output: p95(outputMs) } };
-      assert(keyMs.every(ms => ms >= 0));
-      assert(outputMs.every(ms => ms >= 0));
-      assert(result.p95Ms.key <= 200 && result.p95Ms.output <= 200, JSON.stringify(result));
+      const result = { keyMs, gatewayKeyMs, outputMs, p95Ms: { key: p95(keyMs), output: p95(outputMs) } };
+      assert([...keyMs, ...gatewayKeyMs, ...outputMs].every(ms => ms >= 0));
+      assert(
+        Object.values(result.p95Ms).every(ms => ms <= 200),
+        JSON.stringify(result)
+      );
       return result;
     }
   };

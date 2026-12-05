@@ -440,6 +440,7 @@ export const DESKTOP_WORKSPACE_OPERATIONS = [
   'stage',
   'unstage',
   'readDiff',
+  'readHead',
   'discardWorking',
   'commit',
   'pull',
@@ -447,7 +448,7 @@ export const DESKTOP_WORKSPACE_OPERATIONS = [
   'restore'
 ] as const;
 
-/** 工作区请求的操作名；`open`、`status`、`history`、`readDiff` 只读，其余都会改变工作区或仓库。 */
+/** 工作区请求的操作名；`open`、`status`、`history`、`readDiff`、`readHead` 只读，其余都会改变工作区或仓库。 */
 export type DesktopWorkspaceOperation = (typeof DESKTOP_WORKSPACE_OPERATIONS)[number];
 
 /** 已编码的文件内容和仓库内的相对路径。 */
@@ -467,7 +468,7 @@ export type DesktopWorkspaceRequest = { readonly projectId: string } & (
     }
   | { readonly operation: 'remove' | 'discardWorking'; readonly path: string }
   | { readonly operation: 'rename' | 'move'; readonly path: string; readonly destination: string }
-  | { readonly operation: 'stage' | 'unstage'; readonly paths: readonly string[] }
+  | { readonly operation: 'stage' | 'unstage' | 'readHead'; readonly paths: readonly string[] }
   | { readonly operation: 'readDiff'; readonly path: string; readonly kind: 'working' | 'staged' }
   | { readonly operation: 'commit'; readonly message: string }
   | { readonly operation: 'restore'; readonly oid: string }
@@ -1094,6 +1095,7 @@ function readWorkspaceRequest(value: unknown): DesktopWorkspaceRequest {
       };
     case 'stage':
     case 'unstage':
+    case 'readHead':
       keys('paths');
       return { projectId, operation, paths: workspacePaths(value['paths']) };
     case 'readDiff':
@@ -1584,7 +1586,8 @@ const WORKSPACE_READS = [
   'open',
   'status',
   'history',
-  'readDiff'
+  'readDiff',
+  'readHead'
 ] as const satisfies readonly DesktopWorkspaceOperation[];
 
 /** 工作区操作会不会改变工作区或仓库。请求里不认识的操作名保守地当作会：宿主随后会拒绝它，这里只决定出错时怎么报。 */

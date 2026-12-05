@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { test } from 'node:test';
+import { assertDisconnected, readOfflineWorkspace } from './offline-acceptance.mjs';
+
+const marker = 'Aiao Desktop native offline persistence probe.';
+const dataPath = 'rxdb-data/aiao-desktop.sqlite';
+const registryPath = 'workspace-state.sqlite';
+const bodiesPath = 'rxdb-files/aiao-desktop-files';
+
+function fixture(t, { body = marker, markerPath = 'probe.txt', duplicate = false, migrated = false } = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'adesk-offline-test-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'rxdb-data'));
+  mkdirSync(join(root, bodiesPath), { recursive: true });
+  writeFileSync(join(root, bodiesPath, 'probe.txt'), body);
+  const registry = new DatabaseSync(join(root, registryPath));
+  registry.exec('CREATE TABLE workspace_metadata (key TEXT, value TEXT)');
+  if (migrated) registry.exec("INSERT INTO workspace_metadata VALUES ('active-workspace', 'another-workspace')");
+  registry.close();
+  const data = new DatabaseSync(join(root, dataPath));
+  data.exec(`CREATE TABLE "desktop$system_preference" (key TEXT, value TEXT);
+    INSERT INTO "desktop$system_preference" VALUES ('seed:disk', '{"version":1,"seededAt":1}');
+    CREATE TABLE "desktop$desktop_file" (id TEXT, name TEXT, content_id TEXT);
+    INSERT INTO "desktop$desktop_file" VALUES ('marker', 'Native-Offline-Probe.txt', 'body');
+    CREATE TABLE "storage$storage_file_meta" (id TEXT, opfs_path TEXT);`);
+  data.prepare('INSERT INTO "storage$storage_file_meta" VALUES (?, ?)').run('body', markerPath);
+  if (duplicate) data.exec(`INSERT INTO "desktop$desktop_file" VALUES ('clone', 'Native-Offline-Probe.txt', 'body')`);
+  data.close();
+  return root;
+}
+
+test('没有 IPv4、IPv6 默认路由或活跃接口才允许记录断网状态', () => {
+  assert.doesNotThrow(() => assertDisconnected([1, 1], 'Network interfaces:\n'));
+  assert.doesNotThrow(() => assertDisconnected([1, 1], 'No network information\n'));
+  for (const statuses of [
+    [0, 1],
+    [1, 0],
+    [1, null],
+    [1, 2]
+  ]) {
+    assert.throws(() => assertDisconnected(statuses, 'Network interfaces:\n'), /route/);
+  }
+  assert.throws(() => assertDisconnected([1, 1], 'Network interfaces: en0 utun3\n'), /interfaces/);
+  assert.throws(() => assertDisconnected([1, 1], ''), /interfaces/);
+});
+
+test('两库可只读快检，从精确标记正文和文件索引生成可重复快照', t => {
+  const root = fixture(t);
+  const state = readOfflineWorkspace(root);
+  assert.deepEqual(state.sqliteQuickCheck, { database: 'ok', registry: 'ok' });
+  assert.deepEqual(state.diskSeed, { version: 1, seededAt: 1 });
+  assert.equal(state.offlineMarker.sha256, createHash('sha256').update(marker).digest('hex'));
+  assert.deepEqual(readOfflineWorkspace(root), state);
+  assert.equal(state.fileRows, 1);
+  assert.equal(state.bodies, 1);
+});
+
+test('不接受未退出、路径越界、重复或正文不符的标记，也不接受迁移工作区', t => {
+  const cases = [
+    [{ body: `${marker} extra` }, /exact/],
+    [{ markerPath: '../../outside' }, /outside/],
+    [{ duplicate: true }, /unique/],
+    [{ migrated: true }, /untouched/]
+  ];
+  for (const [options, pattern] of cases) assert.throws(() => readOfflineWorkspace(fixture(t, options)), pattern);
+  for (const path of [dataPath, registryPath]) {
+    const open = fixture(t);
+    writeFileSync(join(open, `${path}-wal`), 'pending');
+    assert.throws(() => readOfflineWorkspace(open), /Quit/);
+  }
+});

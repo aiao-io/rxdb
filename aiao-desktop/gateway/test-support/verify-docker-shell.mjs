@@ -49,7 +49,7 @@ try {
   assert.equal(started.kind, 'shell_started');
   const { sessionId } = started;
   const input = data => send({ kind: 'shell_input', sessionId, data });
-  input('stty -echo; printf "\\nREADY\\n"; stty size\n');
+  input('PS1="ADESK_PROBE> "; stty -echo; printf "\\nREADY\\n"; stty size\n');
   await until(() => /^24 80$/mu.test(output));
   send({ kind: 'shell_resize', sessionId, rows: 31, columns: 97 });
   await until(frame => frame.kind === 'shell_resized' && frame.sessionId === sessionId);
@@ -69,7 +69,7 @@ try {
   input(`${commands.join('; ')}\n`);
   await until(() => /^INTERRUPT_READY$/mu.test(output));
   input('\x03');
-  await until(() => /INTERRUPT_READY\n\n\$ $/u.test(output));
+  await until(() => /INTERRUPT_READY\n[\s\S]*\nADESK_PROBE> $/u.test(output));
   input('printf "\\nINT_STATUS=%s\\n" "$?"; exit 3\n');
   const outcome = await until(frame => frame.kind === 'shell_closed');
   assert.deepEqual(outcome, { kind: 'shell_closed', sessionId, exitCode: 3 });
@@ -105,6 +105,11 @@ try {
       null,
       2
     )
+  );
+} catch (error) {
+  throw new Error(
+    `Docker PTY probe failed after ${sequence} output frames; tail: ${JSON.stringify(output.slice(-800))}`,
+    { cause: error }
   );
 } finally {
   await events.return();

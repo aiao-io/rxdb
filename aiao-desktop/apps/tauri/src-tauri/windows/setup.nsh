@@ -32,3 +32,12 @@
     Pop $0
   ${EndIf}
 !macroend
+
+!macro NSIS_HOOK_PREUNINSTALL
+  ${If} $DeleteAppDataCheckboxState = 1
+    IfSilent +2
+    MessageBox MB_ICONEXCLAMATION|MB_OK "Uninstallation stopped. To delete the Aiao Desktop workspace, open Disk Utility > Prepare to Uninstall in Aiao Desktop. To keep the data, run the uninstaller again without selecting Delete app data."
+    SetErrorLevel 1603
+    Abort
+  ${EndIf}
+!macroend

@@ -6,6 +6,7 @@ import {
   desktopAssetUrls,
   documentEntryUrls,
   isStandaloneLaunch,
+  loadedWallpaperUrls,
   prefetchAssets,
   runNgswPrefetch,
   startNgswPrefetch,
@@ -52,6 +53,7 @@ function createHost(overrides: Partial<NgswPrefetchHost> = {}): { host: NgswPref
       waitForControl: async () => true,
       onAppInstalled: () => undefined,
       entryUrls: () => [],
+      wallpaperUrls: () => [],
       ...overrides
     },
     fetchImpl
@@ -89,6 +91,30 @@ describe('documentEntryUrls', () => {
         : []
     } as unknown as Document;
     expect(documentEntryUrls(doc)).toEqual(['/main-abc.js', '/styles-xyz.css']);
+  });
+});
+
+describe('loadedWallpaperUrls', () => {
+  it('只选同源且在 SW 接管前已取回字节的壁纸，重复请求只补一次', () => {
+    const wallpaper = {
+      name: 'https://desktop.example/wallpapers/tahoe-medium.webp',
+      initiatorType: 'fetch',
+      workerStart: 0,
+      responseStatus: 200,
+      decodedBodySize: 300_000
+    };
+    expect(
+      loadedWallpaperUrls('https://desktop.example/', [
+        wallpaper,
+        wallpaper,
+        { ...wallpaper, name: 'https://other.example/wallpapers/tahoe.webp' },
+        { ...wallpaper, name: 'https://desktop.example/assets/other.webp' },
+        { ...wallpaper, name: 'https://desktop.example/wallpapers/thumb.webp', initiatorType: 'css' },
+        { ...wallpaper, name: 'https://desktop.example/wallpapers/night.webp', workerStart: 1 },
+        { ...wallpaper, name: 'https://desktop.example/wallpapers/valley.webp', responseStatus: 404 },
+        { ...wallpaper, name: 'https://desktop.example/wallpapers/summit.webp', decodedBodySize: 0 }
+      ])
+    ).toEqual([wallpaper.name]);
   });
 });
 
@@ -207,13 +233,19 @@ describe('runNgswPrefetch', () => {
   });
 
   it('普通网页只暖缓存已加载的入口资源', async () => {
-    const { host, fetchImpl } = createHost({ entryUrls: () => ['/main-a.js', '/styles-x.css'] });
+    const { host, fetchImpl } = createHost({
+      entryUrls: () => ['/main-a.js', '/styles-x.css'],
+      wallpaperUrls: () => ['/wallpapers/tahoe-medium.webp']
+    });
     await runNgswPrefetch(host, { full: false });
     expect(fetchImpl.mock.calls.map(call => call[0])).toEqual(['/main-a.js', '/styles-x.css']);
   });
 
-  it('安装版暖缓存之后按 ngsw.json 全量预取桌面组', async () => {
-    const { host, fetchImpl } = createHost({ entryUrls: () => ['/main-a.js'] });
+  it('安装版按 ngsw.json 全量预取桌面组，也补上已加载的壁纸', async () => {
+    const { host, fetchImpl } = createHost({
+      entryUrls: () => ['/main-a.js'],
+      wallpaperUrls: () => ['/wallpapers/tahoe-medium.webp']
+    });
     fetchImpl.mockImplementation(async (input: string) =>
       input === 'ngsw.json' ?
         { json: async () => ({ assetGroups: [{ name: DESKTOP_ASSET_GROUP, urls: ['/chunk-1.js', '/chunk-2.js'] }] }) }
@@ -223,6 +255,7 @@ describe('runNgswPrefetch', () => {
     expect(fetchImpl.mock.calls.map(call => call[0])).toEqual([
       '/main-a.js',
       'ngsw.json',
+      '/wallpapers/tahoe-medium.webp',
       '/chunk-1.js',
       '/chunk-2.js'
     ]);

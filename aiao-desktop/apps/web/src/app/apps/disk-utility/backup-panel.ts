@@ -1,5 +1,4 @@
 import { isRxDBBackupError } from '@aiao/rxdb';
-import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { StorageBackendError } from '@aiao/rxdb-plugin-storage';
 import { Component, inject, signal } from '@angular/core';
 
@@ -10,6 +9,7 @@ import {
   type DesktopBackupManifest
 } from '../../data/desktop-backup-archive';
 import { isNativeDesktop } from '../../data/desktop-runtime';
+import { useDiskUtilityI18n } from '../../i18n/disk-utility-catalog';
 import { DesktopBackup } from '../../services/desktop-backup';
 import { DesktopWindow } from '../../services/desktop-window';
 import { describeDiskError } from '../../services/file-system';
@@ -90,7 +90,7 @@ export class BackupPanel {
   private readonly windows = inject(WindowManager);
   private readonly win = inject(DesktopWindow);
   private archive: Blob | null = null;
-  protected readonly i18n = useI18n();
+  protected readonly i18n = useDiskUtilityI18n();
   protected readonly native = this.backup.storageKind === 'tauri';
   protected readonly busy = signal(false);
   protected readonly status = signal('');
@@ -174,6 +174,8 @@ export class BackupPanel {
       (error instanceof StorageBackendError && error.code === 'disk_full')
     )
       return this.i18n.t('error.backup.storageFull');
+    if (this.native && error instanceof StorageBackendError && error.code === 'permission_denied')
+      return this.i18n.t('error.backup.nativeWriteDenied');
     return describeDiskError(error);
   }
 }

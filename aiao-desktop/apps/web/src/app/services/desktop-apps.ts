@@ -174,7 +174,7 @@ export type DesktopAppManifests = Readonly<Record<DesktopAppId, DesktopAppManife
 
 /**
  * 应用组件的装载函数（D-18）：窗口真正打开时才调用，所以每个应用的实现都能拆成独立的 chunk，
- * 桌面启动只下载壳层。Finder 随壳层静态装载，其余应用都是动态导入。
+ * 桌面启动只下载壳层。Finder 在壳层启动时并行预热，其余应用打开时才加载。
  */
 export type AppLoader = () => Promise<Type<unknown>>;
 

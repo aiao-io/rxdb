@@ -29,12 +29,12 @@ const baselineBoot = bootFootprint(baselineRoot);
 const currentBoot = bootFootprint(currentRoot);
 const report = {
   format: 'aiao-desktop.compare-initial',
-  version: 2,
+  version: 3,
   measuredAt: new Date().toISOString(),
   environment: { os: platform(), release: release(), arch: arch(), cpu: cpus()[0].model, node: process.version },
   buildCommand: 'pnpm nx run aiao-desktop-web:build --configuration=production',
   scope:
-    'index.html 的脚本静态依赖闭包与样式，以及 boot 连库链（sqlite 适配器闭包、工作线程闭包、sqlite wasm、中文文案目录 chunk）；逐文件 gzip level 9；不含 HTML、字体、图片、动态模块与 HTTP 头',
+    'index.html 的脚本静态依赖闭包与样式，以及 boot 连库链（sqlite 主线程适配器闭包、专用 SQLite worker 闭包、两条存储路径的 sqlite wasm、中文文案目录 chunk）；逐文件 gzip level 9；不含 HTML、字体、图片、动态模块与 HTTP 头',
   baseline: { sha: values['baseline-sha'], ...baseline, boot: baselineBoot },
   current: { sha: values['current-sha'], ...current, boot: currentBoot },
   checks: {

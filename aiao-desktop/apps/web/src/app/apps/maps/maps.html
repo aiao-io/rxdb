@@ -226,7 +226,6 @@
         </a>
         <button
           class="btn"
-          [attr.aria-label]="i18n.t(isFavourite() ? 'apps.maps.removeFavourite' : 'apps.maps.saveToFavourites')"
           [disabled]="saving()"
           [title]="i18n.t(isFavourite() ? 'apps.maps.removeFavourite' : 'apps.maps.saveToFavourites')"
           (click)="toggleFavourite()"
