@@ -46,6 +46,8 @@ Get-FileHash -LiteralPath '.\Aiao Desktop Workspace Test_0.1.1_x64-setup.exe', '
 
 用同一 Web 产物打包的两份候选虽然应用版本不同，但数据库 schema 相同，直接互相安装不会触发迁移。`main-VEPZNKIZ.js` 的实际 schema 是 `2026120502`；后续套件按各自冻结 Web 提交的 `schema-fingerprint.snapshot.json` 核对版本，不沿用旧包值。下述**合成旧库**补测 US-012 #3 的失败、保留和重试，不代替真实旧版安装器到新版的升级。相同夹具的 [macOS 原生演练](../evidence/2026-12-05/macos-native-legacy-migration-rehearsal.json)已验证：失败时活动指针未切换；解除故障后实际执行主目录迁移，原文稿字节不变。
 
+被测候选的 schema 为 `2026120502` 时，可直接使用本地 `dist/aiao-desktop/windows-migration-fault-fixture-2026120502/windows-migration-fault-fixture-2026120502.zip`，不用在 Windows 安装 Node 或重造夹具。用 `Get-FileHash -Algorithm SHA256` 核对[归档摘要](../evidence/2026-12-06/windows-migration-fault-fixture-handoff.json)，解压到隔离目录并核对 `fixture.json` 的摘要，再从第 3 步开始。它与上节的安装器是两个独立交付物；只在 Windows 实测后才登记这条路径通过。
+
 1. 用隔离候选创建测试工作区，在应用内保存一份合成的 `Native-Only.txt`，正常退出。不要使用正式标识、已有代际的工作区或真实用户文稿。可以在另一台机器用已正常退出的隔离候选制作这组数据，再把夹具传到 Windows 测试机；在 Windows 的验收步骤不能省略。
 2. 从磁盘工具确认隔离候选的 `io.aiao.desktop.workspace-test/workspace`，在仓库根目录用下列任务制作两份夹具。输出目录必须不存在且在源工作区之外。工具检查两库、登记状态、旧主目录迁移前置条件和测试文稿，把 `blocked`、`retry` 与 `fixture.json` 写入输出目录，不写源工作区。若输出没有 `fixture.json`，或 `fromVersion` 与被测候选的 schema 版本不同，整套夹具不可用。
 
