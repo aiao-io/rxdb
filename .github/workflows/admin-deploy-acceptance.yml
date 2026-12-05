@@ -3,7 +3,7 @@ name: Admin deploy acceptance
 # 临时工作流（ADMIN-US-269 AC#3 收口用）：部署层与演练类入口会替换预演栈上在线的发布、清空数据卷，不在开发机上跑，交给 CI 的全新环境。
 # 顺序照 rxdb-admin-template/deploy/README.md 的验收表（migration-check 必须在干净栈上第一个跑）。每一步都在前面失败时照跑，
 # 一次看全结果。只在本文件自己变动时触发；要重跑把下面 rerun 的数字加一。收口之后删除本文件。
-# rerun: 3
+# rerun: 4
 on:
   push:
     branches: [admin-template]

@@ -3,48 +3,71 @@
  * 证明应用回到上一版本、共享数据不丢失、旧版本照常读写。
  *
  * 1. 前提：已有一个在线的发布 A（`deploy-local` 成功过）；
- * 2. 在 A 上建一个演练团队（管理员是初始管理员，审批策略设为免审批），合并第一条记录「回滚前的分类」；
+ * 2. 在 A 上为临时管理员建一个演练团队（审批策略设为免审批），合并第一条记录「回滚前的分类」；
  * 3. 发布新版 B（完整跑一遍发布流水线）；在 B 上合并第二条记录「新版本期间的分类」，记下共享头、修订号、审计总数与共享记录；
  * 4. 按回滚预案回滚到 A（`rollback-local.mjs --to A`）；
  * 5. 断言：函数与三端都回到 A；共享头、修订号、审计总数与共享记录与回滚前完全相同（两条记录都在）；在 A 上再合并第三条记录
  *    「回滚之后的分类」照常成功；
  * 6. e2e 冒烟：对三端各跑 `deployed-smoke.spec.ts`，在浏览器里登录、打开演练团队，三条记录都在共享数据里。
- * 结果写到 `.state/acceptance/rollback-drill-<时刻>.json`；结束时删除演练团队（`--keep` 保留）。
+ * 结果写到 `.state/acceptance/rollback-drill-<时刻>.json`；结束时删除演练团队和临时账号（`--keep` 保留）。
  */
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import pg from 'pg';
 import { workspaceTables } from '../../packages/collaboration/scripts/e2e-fixtures.mjs';
-import { command, readerFor, signIn, taskCommit } from './lib/clients.mjs';
+import { adminClient, command, readerFor, signIn, taskCommit } from './lib/clients.mjs';
 import { loadEnv, ownerDatabaseUrl } from './lib/env.mjs';
-import { deploymentsFile, ownerEmail, productRoot, schemaFile, siteRoot, stackFile, stateRoot } from './lib/paths.mjs';
+import { deploymentsFile, productRoot, schemaFile, siteRoot, stateRoot } from './lib/paths.mjs';
 import { run } from './lib/process.mjs';
 import { linkedRelease, readRecords } from './lib/releases.mjs';
 
 const names = ['回滚前的分类', '新版本期间的分类', '回滚之后的分类'];
+
+async function removeFixture(owner, auth, teamId, accountId) {
+  const client = await owner.connect();
+  try {
+    await client.query('BEGIN');
+    for (const table of workspaceTables) await client.query(`DELETE FROM ${table} WHERE team_id = $1`, [teamId]);
+    await client.query("DELETE FROM realtime.messages WHERE topic = 'collab:' || $1 || ':assets'", [teamId]);
+    await client.query('COMMIT');
+  } finally {
+    client.release();
+  }
+  const { error } = await auth.deleteUser(accountId);
+  if (error) throw error;
+}
 
 async function main() {
   const keep = process.argv.includes('--keep');
   const secrets = await loadEnv();
   const releaseA = await linkedRelease(siteRoot, 'current');
   if (!releaseA) throw new Error('还没有在线的发布：先 deploy-local');
-  const stack = JSON.parse(await readFile(stackFile, 'utf8'));
   const owner = new pg.Pool({ connectionString: ownerDatabaseUrl(secrets), max: 2 });
   const workspace = { teamId: `rollback-${Date.now()}`, appId: 'assets', name: `回滚演练-${randomUUID().slice(0, 6)}` };
+  const email = `rollback-${randomUUID()}@example.test`;
+  const auth = adminClient(secrets).auth.admin;
   const { CollaborationRepository } = await import('../../packages/collaboration/dist/server/server/repository.js');
   const { parseSchemaManifest } = await import('../../packages/collaboration/dist/server/schema.js');
   const schema = parseSchemaManifest(JSON.parse(await readFile(schemaFile, 'utf8')));
   const result = { kind: 'rollback-drill', at: new Date().toISOString(), releaseA, workspace: workspace.teamId };
+  let accountId;
   try {
+    const account = await auth.createUser({ email, email_confirm: true });
+    if (account.error) throw account.error;
+    accountId = account.data.user.id;
     await new CollaborationRepository(owner).initialize({
       ...workspace,
       bootstrapKey: randomUUID(),
-      admin: { id: stack.ownerId, email: ownerEmail, verified: true },
+      admin: { id: accountId, email, verified: true },
       schema
     });
-    const { token, userId } = await signIn(secrets, ownerEmail);
+    const { token, userId } = await signIn(secrets, email);
     const reader = readerFor(secrets, token);
+    const visible = await reader.workspaces();
+    if (visible.length !== 1 || visible[0].teamId !== workspace.teamId || visible[0].appId !== workspace.appId) {
+      throw new Error('演练账号应当只看到演练工作台');
+    }
     const act = async body => {
       const response = await command(token, workspace, { operationId: randomUUID(), ...body });
       if (response.status !== 200)
@@ -129,7 +152,7 @@ async function main() {
         env: {
           ...process.env,
           ADMIN_E2E_SMOKE_TEAM: workspace.name,
-          ADMIN_E2E_SMOKE_EMAIL: ownerEmail,
+          ADMIN_E2E_SMOKE_EMAIL: email,
           ADMIN_E2E_SMOKE_EXPECT: names.join(',')
         }
       }
@@ -149,21 +172,11 @@ async function main() {
       e2eSmokePassed: result.smoke === 'passed'
     };
   } finally {
-    if (!keep) {
-      const client = await owner.connect();
-      try {
-        await client.query('BEGIN');
-        for (const table of workspaceTables)
-          await client.query(`DELETE FROM ${table} WHERE team_id = $1`, [workspace.teamId]);
-        await client.query("DELETE FROM realtime.messages WHERE topic = 'collab:' || $1 || ':assets'", [
-          workspace.teamId
-        ]);
-        await client.query('COMMIT');
-      } finally {
-        client.release();
-      }
+    try {
+      if (!keep && accountId) await removeFixture(owner, auth, workspace.teamId, accountId);
+    } finally {
+      await owner.end();
     }
-    await owner.end();
   }
   await mkdir(path.join(stateRoot, 'acceptance'), { recursive: true });
   const file = path.join(
