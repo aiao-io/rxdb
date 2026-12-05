@@ -283,9 +283,10 @@ function macCrossSchemaFixture(t) {
         ('music','Music','folder','home',NULL),
         ('factory','lofi-loop.mp3','file','music','sample'),
         ('probe1','Native Isolation 20261205.txt','file','desktop','body1'),
-        ('probe2','Update Rehearsal.txt','file','documents','body2');
+        ('probe2','Update Rehearsal.txt','file','documents','body2'),
+        ('unrelated','Other.txt','file','documents','extra');
       INSERT INTO "storage$storage_file_meta" VALUES ('body1','desktop.txt'), ('body2','documents.txt'),
-        ('sample','factory.mp3');`);
+        ('sample','factory.mp3'), ('extra','unrelated.txt');`);
   }
   rmSync(join(source, bodies, 'fixture.bin'));
   for (const [name, text] of bodyFiles) writeFileSync(join(source, bodies, name), text);
@@ -409,4 +410,23 @@ test('Mac 跨版本取证拒绝错误的出厂样例字节或将样例放错目�
     data.exec(`UPDATE "desktop$desktop_file" SET parentId='documents' WHERE id='factory'`);
   }
   assert.throws(() => verifyMacCrossSchema(source, pin, 'first'), /lofi-loop.mp3 type or directory/u);
+});
+
+test('Mac 旧文件体都在时仍拒绝改名、错误内容引用或丢失的非探针目录项', t => {
+  const { source, pin } = macCrossSchemaFixture(t);
+  activateMac(source);
+  assert.equal(verifyMacCrossSchema(source, pin, 'first').preservedDesktopFileRows, 9);
+  const edit = sql => {
+    using data = new DatabaseSync(join(source, activeDb));
+    data.exec(sql);
+  };
+  edit(`UPDATE "desktop$desktop_file" SET name='Renamed.txt' WHERE id='unrelated'`);
+  assert.throws(() => verifyMacCrossSchema(source, pin, 'first'), /original desktop entry/u);
+  edit(`UPDATE "desktop$desktop_file" SET name='Other.txt', content_id='body2' WHERE id='unrelated'`);
+  assert.throws(() => verifyMacCrossSchema(source, pin, 'first'), /original desktop entry/u);
+  edit(`UPDATE "desktop$desktop_file" SET content_id='extra' WHERE id='unrelated';
+    UPDATE "storage$storage_file_meta" SET opfs_path='documents.txt' WHERE id='extra'`);
+  assert.throws(() => verifyMacCrossSchema(source, pin, 'first'), /original desktop entry/u);
+  edit(`DELETE FROM "desktop$desktop_file" WHERE id='unrelated'`);
+  assert.throws(() => verifyMacCrossSchema(source, pin, 'first'), /original desktop entry/u);
 });

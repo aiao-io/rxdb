@@ -4,6 +4,7 @@ import { cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, 
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import schemaSnapshot from '../web/src/app/data/schema-fingerprint.snapshot.json' with { type: 'json' };
 
 const candidateId = 'io.aiao.desktop.workspace-test';
@@ -379,7 +380,7 @@ function hashBodies(root, prefix = '') {
 }
 
 function macDocumentQuery(data) {
-  return data.prepare(`SELECT d.type, p.name AS parent, s.opfs_path AS body FROM "desktop$desktop_file" d
+  return data.prepare(`SELECT d.id, d.type, p.name AS parent, s.opfs_path AS body FROM "desktop$desktop_file" d
     LEFT JOIN "storage$storage_file_meta" s ON s.id=d.content_id
     LEFT JOIN "desktop$desktop_file" p ON p.id=d.parentId AND p.type='folder'
     LEFT JOIN "desktop$desktop_file" h ON h.id=p.parentId AND h.type='folder' AND h.name='stevejobs'
@@ -390,10 +391,20 @@ function macDocumentQuery(data) {
 function macDocumentBody(query, bodyMap, name, folder) {
   const rows = query.all(name);
   assert.equal(rows.length, 1, `Expected a unique probe ${name} in the seeded home directory.`);
-  const [{ type, parent, body }] = rows;
+  const [{ id, type, parent, body }] = rows;
   assert(type === 'file' && parent === folder, `Unexpected probe ${name} type or directory.`);
   assert(bodyMap.has(body), `Missing regular body for probe ${name}.`);
-  return { path: body, sha256: bodyMap.get(body) };
+  return { id, path: body, sha256: bodyMap.get(body) };
+}
+
+function macDesktopEntries(data) {
+  const rows = data
+    .prepare(
+      `SELECT d.id, d.name, d.type, d.parentId, d.content_id AS contentId, s.opfs_path AS body
+    FROM "desktop$desktop_file" d LEFT JOIN "storage$storage_file_meta" s ON s.id=d.content_id`
+    )
+    .all();
+  return new Map(rows.map(({ id, ...entry }) => [id, entry]));
 }
 
 function inspectMacGeneration(workspace, generation) {
@@ -418,7 +429,12 @@ function inspectMacGeneration(workspace, generation) {
       sha256: macDocumentBody(query, bodyMap, name, parent).sha256
     }))
   };
-  return { state, bodyMap, sample: macDocumentBody(query, bodyMap, 'lofi-loop.mp3', 'Music') };
+  return {
+    state,
+    bodyMap,
+    entries: macDesktopEntries(data),
+    sample: macDocumentBody(query, bodyMap, 'lofi-loop.mp3', 'Music')
+  };
 }
 
 function readMacHistoricalPin(bytes) {
@@ -461,6 +477,20 @@ function verifyMacBodyPreservation(old, migrated, sample) {
   }
 }
 
+function verifyMacDesktopEntries(old, migrated) {
+  assert.equal(migrated.sample.id, old.sample.id, 'The original desktop entry for the factory sample was replaced.');
+  for (const [id, entry] of old.entries) {
+    const expected =
+      id === old.sample.id ?
+        { ...entry, contentId: migrated.entries.get(id).contentId, body: migrated.sample.path }
+      : entry;
+    assert(
+      isDeepStrictEqual(migrated.entries.get(id), expected),
+      'An original desktop entry is missing or changed after migration.'
+    );
+  }
+}
+
 function checkMacReopen(active, first, stable) {
   assert(
     first?.phase === 'first' &&
@@ -499,8 +529,16 @@ export function verifyMacCrossSchema(path, evidence, phase, first) {
   assert.equal(active.appearance, base.appearance, 'Migrated appearance differs from the prior workspace.');
   assert.deepEqual(active.probes, base.probes, 'Migrated probe contents differ from the prior workspace.');
   verifyMacBodyPreservation(original, migrated, sample);
+  verifyMacDesktopEntries(original, migrated);
   if (phase === 'reopen') checkMacReopen(active, first, stable);
-  return { phase, ...stable, active, registryQuickCheck: 'ok', runtime: 'not-verified' };
+  return {
+    phase,
+    ...stable,
+    active,
+    preservedDesktopFileRows: original.entries.size,
+    registryQuickCheck: 'ok',
+    runtime: 'not-verified'
+  };
 }
 
 function main([source, output, ...rest]) {
