@@ -402,7 +402,7 @@ describe('文件句柄与只读约束', () => {
 
     expect(await vfs.xSync(128, 0)).toBe(SQLITE_FULL);
     const syncError = handle.lastError;
-    expect(syncError?.message).toContain(`${ROOT}/rx-quota.sqlite`);
+    expect(syncError?.message).toContain(`${ROOT}/rxdb-quota.sqlite`);
     expect(syncError?.message).toContain('limit');
     expect(syncError?.cause).toBe(thrown);
 

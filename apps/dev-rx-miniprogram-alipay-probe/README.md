@@ -121,7 +121,7 @@ iOS 真机调试 v3（2026-10-03，iPhone18,2 / iOS 26.6.2 / 支付宝 12.12.30.
 iOS 真机调试 v4（同日、同一台设备，约 125 秒一轮）：**adapter 在 iOS 真机调试里跑通了**。
 
 - **wasm 按指纹选源**：代码包二进制读与构建指纹逐字节一致（`wasm.codePackageBinary.bytesMatch: true`，727646 字节），两个 wasm 的 `sources` 都是 `binary`，adapter 经逻辑层标准 `WebAssembly` 实例化 wa-sqlite
-- **持久化**：建库、写入、关闭重开后 3 行逐字一致，`integrity_check` ok；库文件 `/rxdb-persistence.sqlite.0` 8192 字节、`.rx-reserve` 131072 字节（逻辑字节）
+- **持久化**：建库、写入、关闭重开后 3 行逐字一致，`integrity_check` ok；库文件 `/rxdb-persistence.sqlite.0` 8192 字节、`.rxdb-reserve` 131072 字节（逻辑字节）
 - **配额仍没撞上**：经 SQLite 写满 120 × 512 KiB，裸文件单文件 12 MiB、文件夹 8 × 9 MiB 都成功，用户目录还是 unknown
 - findings：WASM / 随机源 / 持久化 pass，用户目录 unknown；同步 FS 判 fail 只因超限写入那条（实写 11 MiB 成功，v4 还按文档期望抛错），其余 8 条探测都符合 VFS 预期。v5 改了这条的判法
 

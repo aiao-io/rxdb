@@ -42,7 +42,7 @@ const SAFE_FILENAME_CHARACTER_PATTERN = /^[a-zA-Z0-9._-]$/;
 const ACTIVE_DATABASES = new Set<string>();
 const SINGLE_FILE_LAYOUT: MiniProgramFileLayout = { kind: 'single' };
 /** 回滚余量文件的后缀，接在主库路径后面；不以 `.数字` 结尾，不会与任何块重名。 */
-const RESERVE_SUFFIX = '.rx-reserve';
+const RESERVE_SUFFIX = '.rxdb-reserve';
 
 /** 从宿主全局对象上已引导的 `crypto.getRandomValues` 填充安全随机数。 */
 function fillSecureRandomValues(host: MiniProgramHost, target: Uint8Array<ArrayBuffer>): void {
