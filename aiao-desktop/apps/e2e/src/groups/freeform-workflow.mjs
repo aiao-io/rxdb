@@ -129,8 +129,23 @@ export const freeformWorkflow = {
     const blue = page.getByRole('menuitemcheckbox', { name: 'Blue', exact: true });
     await blue.click();
     await expect(window.locator('.ff-ink-swatch')).toHaveCSS('background-color', 'rgb(10, 132, 255)');
+    const newBoard = window.getByRole('button', { name: 'New Board', exact: true });
+    await expect(newBoard).toBeEnabled();
+    const disabledDuringStroke = await newBoard.evaluateHandle(button => {
+      let disabled = false;
+      const observer = new MutationObserver(records => {
+        disabled ||= button.hasAttribute('disabled') || records.some(record => record.oldValue !== null);
+      });
+      observer.observe(button, { attributes: true, attributeFilter: ['disabled'], attributeOldValue: true });
+      return () => {
+        observer.disconnect();
+        return disabled;
+      };
+    });
     await drag(page, canvas, [130, 80], [240, 110]);
     await waitForCount(2);
+    expect(await disabledDuringStroke.evaluate(result => result())).toBe(false);
+    await disabledDuringStroke.dispose();
     expect((await elements())[1]).toMatchObject({ type: 'freehand', shape: 'feltTipPen', strokeColor: '#0a84ff' });
     await page.keyboard.press('Meta+z');
     await waitForCount(1);
@@ -170,6 +185,8 @@ export const freeformWorkflow = {
 
     await window.getByRole('button', { name: 'Insert Shape' }).click();
     const rectangle = page.getByRole('menuitem', { name: 'Rectangle', exact: true });
+    await expect(rectangle).toHaveAttribute('aria-keyshortcuts', 'R');
+    await expect(page.getByRole('menuitem', { name: 'Ellipse', exact: true })).toHaveAttribute('aria-keyshortcuts', 'O');
     await rectangle.click();
     await expect(canvas.locator('..')).toHaveClass(/pointer-rectangle/);
     await drag(page, canvas, [70, 170], [210, 260]);
@@ -203,9 +220,9 @@ export const freeformWorkflow = {
     await page.keyboard.press('Backspace');
     await waitForCount(2);
     await expect(uploaded).toHaveCount(0);
-    await expect(canvas).toBeFocused();
+    await expect.poll(() => drawn.last().evaluate(node => node.contains(document.activeElement))).toBe(true);
     await expect(canvas).toHaveCSS('outline-style', 'none');
-    await expect(window.locator('.ff-actions')).toHaveCSS('outline-style', 'solid');
+    await expect(window.locator('.ff-actions')).toHaveCSS('outline-style', 'none');
     const editTools = window.getByRole('group', { name: 'Edit Canvas' });
     const undo = editTools.getByRole('button', { name: 'Undo', exact: true });
     const redo = editTools.getByRole('button', { name: 'Redo', exact: true });
@@ -255,9 +272,10 @@ export const freeformWorkflow = {
     await waitForCount(3);
     await canvas.focus();
     await page.keyboard.press('Control+a');
-    await expect(deleteSelection).toBeEnabled();
+    await expect(overlay.locator('.selection-rectangle-bounding')).toBeVisible();
     await page.keyboard.press('Delete');
     await waitForCount(0);
+    await expect(canvas).toBeFocused();
     await page.keyboard.press('Control+z');
     await waitForCount(3);
     const imageBox = await uploaded.boundingBox();
@@ -412,9 +430,14 @@ export const freeformWorkflow = {
     await expect(divider).toHaveAttribute('aria-valuenow', '180');
     await expect(sidebar).toBeVisible();
     result.sidebarResizesAndCollapses = true;
-    await window.getByRole('button', { name: 'New Board' }).click();
+    await expect(window.getByRole('button', { name: 'New Board' })).toHaveAttribute('title', 'New Board (⌘N / Ctrl+N)');
+    await page.keyboard.press('Control+n');
     await expect(drawn).toHaveCount(0);
     const title = window.getByRole('textbox', { name: 'Board Name' });
+    await title.click();
+    await expect(title).toHaveCSS('margin-right', '8px');
+    await expect(title).toHaveCSS('border-right-width', '1px');
+    await expect(title).toHaveCSS('border-right-color', 'rgb(100, 100, 106)');
     await title.fill('Sketches');
     await title.press('Tab');
     await window.getByRole('button', { name: 'Back to Boards' }).click();
@@ -422,6 +445,40 @@ export const freeformWorkflow = {
     await window.getByRole('button', { name: 'Untitled Board', exact: true }).click();
     await expect(drawn).toHaveCount(4);
     result.workspaceControls = true;
+
+    const hand = window.getByRole('button', { name: 'Pan Canvas', exact: true });
+    await expect(hand).toHaveAttribute('title', 'Pan Canvas (H)');
+    await hand.click();
+    await expect(hand).toHaveAttribute('aria-pressed', 'true');
+    await expect(canvas.locator('.board-host-svg')).toHaveCSS('cursor', 'grab');
+    const previousElements = await elements();
+    const previousImageBox = await uploaded.boundingBox();
+    await drag(page, canvas, [140, 180], [190, 216]);
+    await expect
+      .poll(async () => {
+        const { x, y } = await uploaded.boundingBox();
+        return Math.hypot(x - previousImageBox.x - 50, y - previousImageBox.y - 36);
+      })
+      .toBeLessThanOrEqual(2);
+    expect(await elements()).toEqual(previousElements);
+    await page.keyboard.press('v');
+    await expect(window.getByRole('button', { name: 'Select', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('h');
+    await expect(hand).toHaveAttribute('aria-pressed', 'true');
+
+    const shortcutsButton = window.getByRole('button', { name: 'Keyboard Shortcuts', exact: true });
+    await expect(undo).toHaveAttribute('title', 'Undo (⌘Z / Ctrl+Z)');
+    await shortcutsButton.press('Enter');
+    const shortcuts = page.getByRole('dialog', { name: 'Keyboard Shortcuts' });
+    const closeShortcuts = shortcuts.getByRole('button', { name: 'Close', exact: true });
+    await expect(shortcuts.locator('dt:text-is("Pan Canvas") + dd')).toHaveText('H');
+    await expect(shortcuts.locator('dt:text-is("Delete Selection") + dd')).toHaveText('Delete / Backspace');
+    await expect(closeShortcuts).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(closeShortcuts).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(shortcuts).toHaveCount(0);
+    await expect(shortcutsButton).toBeFocused();
 
     await helpers.launch('Settings');
     const settings = helpers.win('settings');
@@ -432,6 +489,12 @@ export const freeformWorkflow = {
     await settings.locator('[data-w="close"]').click();
     await expect(window.getByRole('group', { name: '编辑画布' })).toBeVisible();
     await expect(canvas).toHaveAttribute('aria-label', '无边记画布');
+    await expect(window.getByRole('button', { name: '平移画布' })).toHaveAttribute('title', '平移画布 (H)');
+    await window.getByRole('button', { name: '键盘快捷键' }).click();
+    const localizedShortcuts = page.getByRole('dialog', { name: '键盘快捷键' });
+    await expect(localizedShortcuts.locator('dt:text-is("平移画布") + dd')).toHaveText('H');
+    await localizedShortcuts.getByRole('button', { name: '关闭', exact: true }).click();
+    await expect(localizedShortcuts).toHaveCount(0);
     await window.getByRole('button', { name: '插入思维导图' }).click();
     await canvas.click({ position: { x: 495, y: 110 } });
     await expect(canvas.getByText('中心主题', { exact: true })).toBeVisible();

@@ -544,7 +544,14 @@ export class WindowManager {
     if (pending && windows.every(win => pending.windows.includes(win))) return pending.result;
     if (pending) return pending.result.then(() => this.closeWindows(windows));
     const selected = windows.filter(win => this.get(win.id) === win && !win.closing());
-    const close = () => selected.forEach(win => this.closeApproved(win));
+    const close = () => {
+      const previous = this.focusedState();
+      const hadFocus = previous?.frame?.holdsFocus() ?? false;
+      selected.forEach(win => this.closeApproved(win));
+      const next = this.focusedState();
+      if (next && next !== previous && next.app.kind !== 'system' && next.app.restore === 'foreground')
+        this.runtime.activate(next, { quiet: !hadFocus });
+    };
     if (!selected.some(win => win.confirmClose)) {
       close();
       return true;

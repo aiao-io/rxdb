@@ -72,7 +72,7 @@ app-freeform.freeform-window {
 
   .ff-toolbar {
     display: grid;
-    grid-template-columns: minmax(76px, 1fr) auto minmax(76px, 1fr);
+    grid-template-columns: minmax(64px, 1fr) auto minmax(70px, 1fr);
     align-items: center;
     min-width: 0;
     padding: 0 9px 0 5px;
@@ -110,8 +110,18 @@ app-freeform.freeform-window {
     white-space: nowrap;
   }
 
+  input.ff-title {
+    margin-inline-end: 8px;
+    border: 1px solid transparent;
+    padding: 3px 6px;
+  }
+
   input.ff-title:hover {
-    background: var(--ff-hover);
+    border-color: var(--ff-line);
+  }
+
+  input.ff-title:focus {
+    border-color: var(--ff-muted);
   }
 
   .ff-icon,
@@ -179,7 +189,7 @@ app-freeform.freeform-window {
     outline-offset: 2px;
   }
 
-  :where(.ff-icon, .ff-zoom-level, .ff-card, .ff-title):focus-visible {
+  :where(.ff-icon, .ff-zoom-level, .ff-card):focus-visible {
     outline: 2px solid var(--ff-accent);
     outline-offset: -2px;
   }
@@ -384,6 +394,16 @@ app-freeform.freeform-window {
     }
     .ff-actions .ff-palette {
       width: 12px;
+    }
+    .ff-leading-controls {
+      left: 8px;
+    }
+    .ff-view,
+    .ff-mind-controls {
+      right: 8px;
+    }
+    .ff-view .ff-icon {
+      width: 27px;
     }
   }
 }

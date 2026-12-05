@@ -40,6 +40,37 @@ async function cachedPaths(page) {
   });
 }
 
+async function assertRestartContrast(restart, appearance) {
+  const { color, backgroundColor, opaque, ratio } = await restart.evaluate(button => {
+    const { color, backgroundColor } = getComputedStyle(button);
+    const context = new OffscreenCanvas(2, 1).getContext('2d');
+    context.fillStyle = color;
+    context.fillRect(0, 0, 1, 1);
+    context.fillStyle = backgroundColor;
+    context.fillRect(1, 0, 1, 1);
+    const ink = context.getImageData(0, 0, 1, 1).data;
+    const fill = context.getImageData(1, 0, 1, 1).data;
+    const linearize = channel => {
+      const value = channel / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    };
+    const luminance = ([red, green, blue]) =>
+      linearize(red) * 0.2126 + linearize(green) * 0.7152 + linearize(blue) * 0.0722;
+    const inkLight = luminance(ink);
+    const fillLight = luminance(fill);
+    return {
+      color,
+      backgroundColor,
+      opaque: ink[3] === 255 && fill[3] === 255,
+      ratio: (Math.max(inkLight, fillLight) + 0.05) / (Math.min(inkLight, fillLight) + 0.05)
+    };
+  });
+  assert.ok(
+    opaque && ratio >= 4.5,
+    `${appearance}下重启按钮的文字 ${color} 与底色 ${backgroundColor} 须不透明且对比度至少为 4.5:1`
+  );
+}
+
 /** 正式构建上的 PWA 验收（ADESK-US-009）：真实 Service Worker、断网与同源版本切换。 */
 export const pwa = {
   name: 'pwa',
@@ -63,6 +94,7 @@ export const pwa = {
     'pwa.offlineDataIntact',
     'pwa.offlineIsolation',
     'pwa.onlineRecovery',
+    'pwa.updateRestartReadable',
     'pwa.updateWaitsForReload',
     'pwa.updatedAfterReload',
     'pwa.dataSurvivesUpdate'
@@ -288,7 +320,21 @@ export const pwa = {
       result.updateWaitsForReload = await page.evaluate(
         () => window.pwaPageIdentity === 'original' && !document.querySelector('meta[name="pwa-test-version"]')
       );
-      await page.reload({ waitUntil: 'load' });
+      const restart = page.getByRole('button', { name: 'Restart', exact: true });
+      await restart.waitFor();
+      await settings.locator('[data-sec="appearance"]').click();
+      await settings.locator('[data-appear="light"]').click();
+      await assertRestartContrast(restart, '浅色外观');
+      await settings.locator('[data-hilite="yellow"]').click();
+      await assertRestartContrast(restart, '浅色外观、黄色高亮');
+      await settings.locator('[data-hilite="accent"]').click();
+      await settings.locator('[data-appear="dark"]').click();
+      await assertRestartContrast(restart, '深色外观');
+      result.updateRestartReadable = true;
+      // 等防抖写回恢复的深色外观，再用横幅按钮重启。
+      await page.waitForTimeout(1_000);
+      await restart.click();
+      await page.locator('meta[name="pwa-test-version"]').waitFor({ state: 'attached' });
       await helpers.restored();
       result.updatedAfterReload =
         (await page.locator('meta[name="pwa-test-version"]').getAttribute('content')) === 'updated';

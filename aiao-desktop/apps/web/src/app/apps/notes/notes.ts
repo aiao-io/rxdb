@@ -67,7 +67,13 @@ const TEXT_FORMATS = [
 ] as const;
 
 type TextFormat = (typeof TEXT_FORMATS)[number]['command'];
-const STATE_COMMANDS = [...TEXT_FORMATS.map(format => format.command), 'bulletList', 'taskList'] as const;
+const STATE_COMMANDS = [...TEXT_FORMATS.map(format => format.command), 'bulletList', 'taskList', 'table'] as const;
+const TABLE_EDITS = [
+  { command: 'addRowBefore', title: 'apps.notes.addRowAbove' },
+  { command: 'addRowAfter', title: 'apps.notes.addRowBelow' },
+  { command: 'addColumnBefore', title: 'apps.notes.addColumnLeft' },
+  { command: 'addColumnAfter', title: 'apps.notes.addColumnRight' }
+] as const;
 
 const sameList = (a: readonly string[], b: readonly string[]): boolean =>
   a.length === b.length && a.every((item, i) => item === b[i]);
@@ -138,6 +144,7 @@ export class NotesApp {
   /** 列表排序：默认编辑日期（新到旧）。 */
   protected readonly sort = signal<NoteSort>('edited');
   protected readonly active = signal<readonly string[]>([], { equal: sameList });
+  protected readonly inTable = computed(() => this.active().includes('table'));
   protected readonly rows = computed(() => {
     const now = new Date();
     return this.list().map(note => ({
@@ -184,7 +191,13 @@ export class NotesApp {
               },
               '-',
               { id: 'c', label: this.i18n.t('apps.notes.checklist'), key: '⇧⌘L', run: () => this.checklist() },
-              { id: 't', label: this.i18n.t('apps.notes.table'), run: () => this.table() }
+              {
+                id: 't',
+                label: this.i18n.t('apps.notes.table'),
+                disabled: !this.editable(),
+                submenu: this.inTable() ? this.tableActions() : undefined,
+                run: () => this.insertTable()
+              }
             ],
             [view]: [
               {
@@ -477,8 +490,32 @@ export class NotesApp {
     if (this.editable()) this.surface?.chain().focus().toggleTaskList().run();
   }
 
-  protected table(): void {
+  protected table(event: MouseEvent): void {
+    if (!this.inTable()) {
+      this.insertTable();
+      return;
+    }
+    this.popover.menuUnder(event.currentTarget as HTMLElement, this.tableActions(), {
+      keyboard: event.detail === 0,
+      label: this.i18n.t('apps.notes.table')
+    });
+  }
+
+  private insertTable(): void {
     if (this.editable()) this.surface?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+  }
+
+  private tableActions(): MenuEntry[] {
+    const surface = this.surface;
+    const can = surface?.can();
+    return TABLE_EDITS.map(({ command, title }) => ({
+      id: command,
+      label: this.i18n.t(title),
+      disabled: !can?.[command](),
+      run: () => {
+        if (surface === this.surface && this.editable()) surface?.chain().focus()[command]().run();
+      }
+    }));
   }
 
   private duplicate(): Promise<boolean> {

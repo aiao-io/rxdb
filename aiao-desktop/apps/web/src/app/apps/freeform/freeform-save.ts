@@ -9,6 +9,7 @@ interface BoardChange {
 /** 顺序写入快照。写入中合并后续编辑，失败时留住最新快照。 */
 export class FreeformSave {
   private pending: BoardChange | null = null;
+  private inFlight = Promise.resolve();
 
   readonly saving = signal(false);
   readonly failure = signal<unknown>(null);
@@ -25,8 +26,18 @@ export class FreeformSave {
     return this.retry();
   }
 
-  async retry(): Promise<void> {
-    if (this.saving() || !this.pending) return;
+  retry(): Promise<void> {
+    if (!this.saving() && this.pending) this.inFlight = this.flush();
+    return this.inFlight;
+  }
+
+  /** 等待正在进行的保存和排队的编辑，返回是否写入成功。 */
+  async whenSaved(): Promise<boolean> {
+    await this.inFlight;
+    return this.failure() === null;
+  }
+
+  private async flush(): Promise<void> {
     this.saving.set(true);
     this.failure.set(null);
     try {

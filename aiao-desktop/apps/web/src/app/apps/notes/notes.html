@@ -180,10 +180,12 @@
         </button>
         <button
           class="tbtn"
+          [attr.aria-haspopup]="inTable() ? 'menu' : null"
           [attr.aria-label]="i18n.t('apps.notes.table')"
+          [class.on]="inTable()"
           [disabled]="!editable()"
           [title]="i18n.t('apps.notes.table')"
-          (click)="table()"
+          (click)="table($event)"
           data-nodrag
           data-table
           tabindex="0"

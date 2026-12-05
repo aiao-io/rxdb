@@ -130,6 +130,7 @@ const KEYS = [
   'a11y.fileOperations.keyboardImport',
   'a11y.fileOperations.namedDialogs',
   'a11y.textedit.keyboardSheet',
+  'a11y.notes.tableMenu',
   'a11y.fileOperations.keyboardAndFocus',
   'a11y.fileOperations.noViolations',
   'a11y.appStore.keyboardControls',
@@ -1760,6 +1761,41 @@ export const a11y = {
       fileOperations.noViolations = violations;
     });
 
+    const notes = {};
+    await guarded('notes', notes, async () => {
+      await session.helpers.closeAll();
+      await session.helpers.launch('Notes');
+      const window = win('notes').last();
+      const body = window.getByRole('textbox', { name: 'Note content' });
+      const button = window.getByRole('button', { name: 'Table', exact: true });
+      await window.locator('[data-items] [data-id]').filter({ hasText: 'Window shadow recipe' }).click();
+      await body.getByRole('columnheader', { name: 'Layer', exact: true }).click();
+      expect((await tabTo(info => info.app === 'notes' && info.name === 'Table', 'Shift+Tab')).found).toBe(true);
+      await expect(button).toHaveAttribute('aria-haspopup', 'menu');
+      await press('Space');
+      const menu = page.getByRole('menu', { name: 'Table', exact: true });
+      expect(
+        missingInOrder(await menu.ariaSnapshot(), [
+          '- menu "Table"',
+          '- menuitem "Add Row Above"',
+          '- menuitem "Add Row Below"',
+          '- menuitem "Add Column to the Left"',
+          '- menuitem "Add Column to the Right"'
+        ])
+      ).toEqual([]);
+      await expect(menu.getByRole('menuitem', { name: 'Add Row Above' })).toBeFocused();
+      await press('Escape');
+      await expect(button).toBeFocused();
+      await expect(menu).toHaveCount(0);
+      await press('Enter');
+      await expect(menu.getByRole('menuitem', { name: 'Add Row Above' })).toBeFocused();
+      await press('ArrowDown');
+      await press('Enter');
+      await expect(body).toBeFocused();
+      await expect(body.getByRole('row')).toHaveCount(6);
+      notes.tableMenu = [];
+    });
+
     const textedit = {};
     await guarded('textedit', textedit, async () => {
       await session.helpers.closeAll();
@@ -2140,6 +2176,7 @@ export const a11y = {
         safari,
         fileOperations,
         textedit,
+        notes,
         appStore,
         books,
         podcasts,

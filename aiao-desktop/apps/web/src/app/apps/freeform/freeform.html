@@ -53,12 +53,26 @@
             [attr.aria-label]="i18n.t('apps.freeform.select')"
             [attr.aria-pressed]="surface()?.pointer() === 'selection'"
             [disabled]="!ready()"
-            [title]="i18n.t('apps.freeform.select')"
+            [title]="toolHint('v')"
             (click)="surface()?.select()"
+            aria-keyshortcuts="V"
             tabindex="0"
             type="button"
           >
             <svg lucideMousePointer2></svg>
+          </button>
+          <button
+            class="ff-icon"
+            [attr.aria-label]="i18n.t('apps.freeform.hand')"
+            [attr.aria-pressed]="surface()?.pointer() === 'hand'"
+            [disabled]="!ready()"
+            [title]="toolHint('h')"
+            (click)="surface()?.hand()"
+            aria-keyshortcuts="H"
+            tabindex="0"
+            type="button"
+          >
+            <svg appIcon="g-hand"></svg>
           </button>
           <span class="ff-pen">
             <button
@@ -66,8 +80,9 @@
               [attr.aria-label]="i18n.t('apps.freeform.draw')"
               [attr.aria-pressed]="surface()?.pointer() === 'feltTipPen'"
               [disabled]="!ready()"
-              [title]="i18n.t('apps.freeform.draw')"
+              [title]="toolHint('p')"
               (click)="surface()?.pen()"
+              aria-keyshortcuts="P"
               data-ff-pen
               tabindex="0"
               type="button"
@@ -117,8 +132,9 @@
             class="ff-icon"
             [attr.aria-label]="i18n.t('apps.freeform.insertText')"
             [disabled]="!ready()"
-            [title]="i18n.t('apps.freeform.insertText')"
+            [title]="toolHint('t')"
             (click)="surface()?.text()"
+            aria-keyshortcuts="T"
             tabindex="0"
             type="button"
           >
@@ -129,8 +145,9 @@
             [attr.aria-label]="i18n.t('apps.freeform.insertMindMap')"
             [attr.aria-pressed]="surface()?.pointer() === 'mind'"
             [disabled]="!ready()"
-            [title]="i18n.t('apps.freeform.insertMindMap')"
+            [title]="toolHint('m')"
             (click)="surface()?.mind()"
+            aria-keyshortcuts="M"
             tabindex="0"
             type="button"
           >
@@ -174,9 +191,10 @@
         <button
           class="ff-icon"
           [attr.aria-label]="i18n.t('apps.freeform.newBoard')"
-          [disabled]="busy() || writing() || !!failure()"
-          [title]="i18n.t('apps.freeform.newBoard')"
+          [disabled]="!canCreateBoard()"
+          [title]="editHint('newBoard')"
           (click)="create()"
+          aria-keyshortcuts="Meta+N Control+N"
           tabindex="0"
           type="button"
         >
@@ -238,10 +256,10 @@
       <section class="ff-stage" [attr.aria-label]="i18n.t('apps.freeform.canvas')" [class.dotted]="dotted()">
         @for (session of [open]; track session.save) {
           <app-freeform-surface
-            [attr.inert]="clearing() ? '' : null"
             [dark]="dark()"
             [elements]="session.initialElements"
             [label]="i18n.t('apps.freeform.canvas')"
+            [locked]="canvasLocked()"
             (changed)="capture(session, $event)"
           />
         }
@@ -313,7 +331,7 @@
               class="ff-icon"
               [attr.aria-label]="i18n.t('shell.menu.undo')"
               [disabled]="!ready() || !surface()?.history()?.undo"
-              [title]="i18n.t('shell.menu.undo')"
+              [title]="editHint('undo')"
               (click)="surface()?.edit('undo')"
               aria-keyshortcuts="Meta+Z Control+Z"
               tabindex="0"
@@ -325,7 +343,7 @@
               class="ff-icon"
               [attr.aria-label]="i18n.t('shell.menu.redo')"
               [disabled]="!ready() || !surface()?.history()?.redo"
-              [title]="i18n.t('shell.menu.redo')"
+              [title]="editHint('redo')"
               (click)="surface()?.edit('redo')"
               aria-keyshortcuts="Meta+Shift+Z Control+Shift+Z Control+Y"
               tabindex="0"
@@ -337,7 +355,7 @@
               class="ff-icon"
               [attr.aria-label]="i18n.t('apps.freeform.deleteSelection')"
               [disabled]="!ready() || !surface()?.selectionCount()"
-              [title]="i18n.t('apps.freeform.deleteSelection')"
+              [title]="editHint('delete')"
               (click)="surface()?.deleteSelection()"
               aria-keyshortcuts="Delete Backspace"
               tabindex="0"
@@ -350,10 +368,23 @@
         <div class="ff-view" [attr.aria-label]="i18n.t('apps.freeform.viewTools')" role="group">
           <button
             class="ff-icon"
+            #shortcutsTrigger
+            [attr.aria-label]="i18n.t('shell.menu.keyboardShortcuts')"
+            [title]="i18n.t('shell.menu.keyboardShortcuts')"
+            (click)="showShortcuts(shortcutsTrigger)"
+            aria-haspopup="dialog"
+            tabindex="0"
+            type="button"
+          >
+            <svg lucideKeyboard></svg>
+          </button>
+          <button
+            class="ff-icon"
             [attr.aria-label]="i18n.t('apps.freeform.connectors')"
             [disabled]="!ready()"
-            [title]="i18n.t('apps.freeform.connectors')"
+            [title]="toolHint('a')"
             (click)="surface()?.connector()"
+            aria-keyshortcuts="A"
             tabindex="0"
             type="button"
           >
