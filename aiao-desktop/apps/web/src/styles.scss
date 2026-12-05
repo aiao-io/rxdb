@@ -3895,7 +3895,9 @@ button.sw {
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  box-shadow: 0 0 0 0.5px var(--line-2), 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow:
+    0 0 0 0.5px var(--line-2),
+    0 2px 4px rgba(0, 0, 0, 0.1);
 }
 .sf-suggest-tile .sf-suggest-icon svg {
   width: 21px;

@@ -877,7 +877,8 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'apps.messages.apps': 'Apps',
   'apps.messages.assistantDetails': 'Aiao generates replies on this device. The conversation is saved in this browser.',
   'apps.messages.assistantGpu': 'Aiao needs WebGPU with shader-f16. Use Chrome with graphics acceleration enabled.',
-  'apps.messages.assistantLoadError': 'The model could not load. Check your connection and available memory, then retry.',
+  'apps.messages.assistantLoadError':
+    'The model could not load. Check your connection and available memory, then retry.',
   'apps.messages.assistantLoading': 'Loading model… {percent}% · About {mb} MB',
   'apps.messages.assistantProgress': 'Loading {model}, about {mb} MB',
   'apps.messages.assistantReplyError': 'Aiao could not generate a reply. Retry or send a shorter message.',

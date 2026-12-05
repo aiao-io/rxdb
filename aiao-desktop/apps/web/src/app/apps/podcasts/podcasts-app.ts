@@ -1,5 +1,17 @@
 import { NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
-import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, signal, untracked, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  untracked,
+  viewChild
+} from '@angular/core';
 import { extensionOf } from '../../disk/disk-kinds';
 import { usePodcastsI18n } from '../../i18n/podcasts-catalog';
 import { useShelfI18n } from '../../i18n/shelf-catalog';
@@ -46,7 +58,7 @@ export class PodcastsApp {
   protected readonly show = signal<PodcastShow | null>(null);
   protected readonly results = computed(() => searchPodcasts(this.query()));
   protected readonly searching = computed(() => !!this.query().trim());
-  protected readonly activePage = computed(() => this.searching() ? null : this.page());
+  protected readonly activePage = computed(() => (this.searching() ? null : this.page()));
   protected readonly featured = FEATURED_EPISODE;
   protected readonly shows = PODCASTS;
   protected readonly showEpisodes = computed(() => {
@@ -95,12 +107,20 @@ export class PodcastsApp {
   }
 
   protected playLabel(entry: PodcastEntry): string {
-    const action = this.player.running() && this.player.online()?.episode.id === entry.episode.id ? 'podcasts.pause' : 'podcasts.play';
+    const action =
+      this.player.running() && this.player.online()?.episode.id === entry.episode.id ?
+        'podcasts.pause'
+      : 'podcasts.play';
     return `${this.i18n.t(action)} ${entry.episode.title}`;
   }
 
   protected date(published: string): string {
-    return this.i18n.formatDate(new Date(published), { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+    return this.i18n.formatDate(new Date(published), {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC'
+    });
   }
 
   protected openLocal(input: HTMLInputElement): void {

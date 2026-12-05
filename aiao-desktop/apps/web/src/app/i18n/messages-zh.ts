@@ -1272,7 +1272,8 @@ export const DESKTOP_MESSAGES_ZH: Readonly<Record<string, string>> = {
   'error.maps.recentFailed': '无法更新最近使用的地点，请重试。',
   'error.messages.conversationUnavailable': '该会话已不可用。草稿仍在这里。',
   'error.messages.savedMessageConflict': '已存储的信息内容不同。草稿仍在这里。',
-  'error.notes.changedInAnotherWindow': '此备忘录已在另一个窗口中更改。你的编辑内容还在。可在该备忘录的右键菜单中选择「创建副本」。',
+  'error.notes.changedInAnotherWindow':
+    '此备忘录已在另一个窗口中更改。你的编辑内容还在。可在该备忘录的右键菜单中选择「创建副本」。',
   'error.notes.enterFolderName': '输入文件夹名称。',
   'error.notes.folderNameExists': '已存在同名文件夹。',
   'error.notes.folderNameTooLong': '文件夹名称最多 {count} 个字符。',

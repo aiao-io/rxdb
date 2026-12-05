@@ -125,11 +125,12 @@ export class MessagesApp {
   });
   protected readonly currentDraft = computed(() => this.drafts.get(this.chat()?.id ?? ''));
   protected readonly assistantSelected = computed(() => this.chat()?.id === LOCAL_ASSISTANT.id);
-  protected readonly awaitingReply = computed(() =>
-    this.assistantSelected() &&
-    !this.replying() &&
-    !this.currentDraft()?.saving &&
-    this.chat()?.messages.at(-1)?.from === 'me'
+  protected readonly awaitingReply = computed(
+    () =>
+      this.assistantSelected() &&
+      !this.replying() &&
+      !this.currentDraft()?.saving &&
+      this.chat()?.messages.at(-1)?.from === 'me'
   );
   protected readonly downloadProgress = computed(() => {
     const state = this.assistant.state();
@@ -139,7 +140,9 @@ export class MessagesApp {
     const state = this.assistant.state();
     if (state.kind !== 'error') return '';
     if (state.reason === 'webgpu' || state.reason === 'shader-f16') return this.i18n.t('apps.messages.assistantGpu');
-    return this.i18n.t(state.reason === 'load' ? 'apps.messages.assistantLoadError' : 'apps.messages.assistantReplyError');
+    return this.i18n.t(
+      state.reason === 'load' ? 'apps.messages.assistantLoadError' : 'apps.messages.assistantReplyError'
+    );
   });
   protected readonly rows = computed(() => {
     const query = this.query().toLowerCase();
@@ -325,7 +328,8 @@ export class MessagesApp {
         {
           id: 'd',
           label: this.i18n.t('apps.messages.deleteConversation'),
-          disabled: this.drafts.get(id)?.saving ||
+          disabled:
+            this.drafts.get(id)?.saving ||
             (id === LOCAL_ASSISTANT.id && (this.replying() || !conversation.messages.length)),
           run: () => this.confirmDelete.set(conversation)
         }
@@ -383,7 +387,13 @@ export class MessagesApp {
     this.replyWriteError.set('');
     try {
       const history = await this.store.assistantHistory();
-      if (!history || (promptId && history.promptId !== promptId) || this.win.closePending() || this.destroyRef.destroyed) return;
+      if (
+        !history ||
+        (promptId && history.promptId !== promptId) ||
+        this.win.closePending() ||
+        this.destroyRef.destroyed
+      )
+        return;
       const text = await this.assistant.reply(history.lines);
       if (!text || this.win.closePending() || this.destroyRef.destroyed) return;
       const write = this.store.appendReply(history.promptId, text);

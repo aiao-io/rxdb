@@ -5,7 +5,12 @@
       @if (item.id === 'local') {
         <div class="nav-section">{{ i18n.t('podcasts.library') }}</div>
       }
-      <button type="button" tabindex="0" (click)="navigate(item.id)" [attr.aria-current]="activePage() === item.id ? 'page' : null">
+      <button
+        [attr.aria-current]="activePage() === item.id ? 'page' : null"
+        (click)="navigate(item.id)"
+        tabindex="0"
+        type="button"
+      >
         <svg [appIcon]="item.icon"></svg>
         <span>{{ i18n.t(item.label) }}</span>
       </button>
@@ -16,20 +21,27 @@
 <div class="main-pane">
   <div class="toolbar" data-drag>
     @if (show() && !searching()) {
-      <button data-nodrag class="quiet-button" type="button" tabindex="0" (click)="closeShow()">
+      <button class="quiet-button" (click)="closeShow()" data-nodrag tabindex="0" type="button">
         <svg appIcon="g-chev-l"></svg>
         {{ i18n.t('podcasts.back') }}
       </button>
     }
     <label class="search" data-nodrag>
       <svg appIcon="g-search"></svg>
-      <input #searchBox type="search" [attr.aria-label]="i18n.t('podcasts.search')" [placeholder]="i18n.t('podcasts.search')" [value]="query()" (input)="search(searchBox.value)" />
+      <input
+        #searchBox
+        [attr.aria-label]="i18n.t('podcasts.search')"
+        [placeholder]="i18n.t('podcasts.search')"
+        [value]="query()"
+        (input)="search(searchBox.value)"
+        type="search"
+      />
     </label>
   </div>
 
   <div class="content scroll" #content>
-    <h2 #heading tabindex="-1" class="page-title">
-      {{ searching() ? i18n.t('podcasts.searchResults') : show()?.title ?? i18n.t(pageTitle()) }}
+    <h2 class="page-title" #heading tabindex="-1">
+      {{ searching() ? i18n.t('podcasts.searchResults') : (show()?.title ?? i18n.t(pageTitle())) }}
     </h2>
     @if (searching()) {
       @if (results().length) {
@@ -38,9 +50,10 @@
         <p class="muted" role="status">{{ i18n.t('podcasts.noResults') }}</p>
       }
     } @else if (page() === 'local') {
-      <input #file type="file" [accept]="audioAccept" (change)="openLocal(file)" hidden />
-      <button #openButton class="accent-button" type="button" tabindex="0" (click)="file.click()">
-        <svg appIcon="g-folder-open"></svg>{{ i18n.t('podcasts.openAudio') }}
+      <input #file [accept]="audioAccept" (change)="openLocal(file)" hidden type="file" />
+      <button class="accent-button" #openButton (click)="file.click()" tabindex="0" type="button">
+        <svg appIcon="g-folder-open"></svg>
+        {{ i18n.t('podcasts.openAudio') }}
       </button>
       @if (invalidFile()) {
         <p role="alert">{{ shelfI18n.t('shelf.format') }}</p>
@@ -48,14 +61,16 @@
     } @else if (show(); as selected) {
       <section class="show-detail" [attr.aria-label]="selected.title">
         <div class="artwork detail-cover">
-          <img [ngSrc]="selected.artwork" crossorigin="anonymous" fill alt="" />
+          <img [ngSrc]="selected.artwork" alt="" crossorigin="anonymous" fill />
         </div>
         <div class="show-description">
           <div class="category">{{ i18n.t(selected.category) }}</div>
           <strong>{{ selected.publisher }}</strong>
           <div class="show-links">
-            <a [href]="selected.site" target="_blank" rel="noopener noreferrer" tabindex="0">{{ i18n.t('podcasts.showWebsite') }}</a>
-            <a [href]="selected.feed" target="_blank" rel="noopener noreferrer" tabindex="0">RSS</a>
+            <a [href]="selected.site" rel="noopener noreferrer" tabindex="0" target="_blank">
+              {{ i18n.t('podcasts.showWebsite') }}
+            </a>
+            <a [href]="selected.feed" rel="noopener noreferrer" tabindex="0" target="_blank">RSS</a>
           </div>
         </div>
       </section>
@@ -68,22 +83,29 @@
             <div class="category">{{ i18n.t('podcasts.featured') }} · {{ featured.show.title }}</div>
             <h3>{{ featured.episode.title }}</h3>
             <p class="muted">{{ date(featured.episode.published) }} · {{ time(featured.episode.seconds) }}</p>
-            <button class="accent-button" type="button" tabindex="0" (click)="play(featured, featured.episode.audio)" [attr.aria-label]="playLabel(featured)">
+            <button
+              class="accent-button"
+              [attr.aria-label]="playLabel(featured)"
+              (click)="play(featured, featured.episode.audio)"
+              tabindex="0"
+              type="button"
+            >
               @let playing = player.running() && player.online()?.episode.id === featured.episode.id;
-              <svg [appIcon]="playing ? 'g-pause' : 'g-play'"></svg>{{ i18n.t(playing ? 'podcasts.pause' : 'podcasts.play') }}
+              <svg [appIcon]="playing ? 'g-pause' : 'g-play'"></svg>
+              {{ i18n.t(playing ? 'podcasts.pause' : 'podcasts.play') }}
             </button>
           </div>
           <div class="artwork feature-cover">
-            <img [ngSrc]="featured.show.artwork" crossorigin="anonymous" fill alt="" />
+            <img [ngSrc]="featured.show.artwork" alt="" crossorigin="anonymous" fill />
           </div>
         </section>
         <h3 class="section-title">{{ i18n.t('podcasts.shows') }}</h3>
       }
       <div class="show-grid">
         @for (item of shows; track item.id) {
-          <button class="show-card" type="button" tabindex="0" (click)="openShow(item)">
+          <button class="show-card" (click)="openShow(item)" tabindex="0" type="button">
             <div class="artwork square">
-              <img [ngSrc]="item.artwork" crossorigin="anonymous" fill alt="" />
+              <img [ngSrc]="item.artwork" alt="" crossorigin="anonymous" fill />
             </div>
             <strong>{{ item.title }}</strong>
             <span class="muted">{{ item.publisher }}</span>
@@ -105,31 +127,37 @@
     @for (entry of entries; track entry.episode.id) {
       <li class="episode-row">
         <div class="artwork episode-cover">
-          <img [ngSrc]="entry.show.artwork" crossorigin="anonymous" fill alt="" />
+          <img [ngSrc]="entry.show.artwork" alt="" crossorigin="anonymous" fill />
         </div>
         <div class="episode-info">
-          <div class="muted episode-meta">{{ entry.show.title }} · {{ date(entry.episode.published) }} · {{ time(entry.episode.seconds) }}</div>
+          <div class="muted episode-meta">
+            {{ entry.show.title }} · {{ date(entry.episode.published) }} · {{ time(entry.episode.seconds) }}
+          </div>
           <strong>{{ entry.episode.title }}</strong>
         </div>
         @if (entry.episode.audio; as url) {
           <button
             class="episode-play"
-            type="button"
-            tabindex="0"
-            (click)="play(entry, url)"
             [attr.aria-label]="playLabel(entry)"
+            (click)="play(entry, url)"
+            tabindex="0"
+            type="button"
           >
-            <svg [appIcon]="player.running() && player.online()?.episode.id === entry.episode.id ? 'g-pause' : 'g-play'"></svg>
+            <svg
+              [appIcon]="player.running() && player.online()?.episode.id === entry.episode.id ? 'g-pause' : 'g-play'"
+            ></svg>
           </button>
         } @else {
           <a
             class="episode-site"
-            [href]="entry.episode.site"
             [attr.aria-label]="i18n.t('podcasts.playOnWebsite') + ' ' + entry.episode.title"
-            target="_blank"
+            [href]="entry.episode.site"
             rel="noopener noreferrer"
             tabindex="0"
-          >{{ i18n.t('podcasts.playOnWebsite') }}</a>
+            target="_blank"
+          >
+            {{ i18n.t('podcasts.playOnWebsite') }}
+          </a>
         }
       </li>
     }

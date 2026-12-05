@@ -44,7 +44,9 @@
   min-height: 144px;
   padding: 11px 12px;
   border-radius: inherit;
-  box-shadow: 0 0 0 0.5px #0002, 0 1px 3px #0003;
+  box-shadow:
+    0 0 0 0.5px #0002,
+    0 1px 3px #0003;
   overflow: hidden;
   pointer-events: none;
 }

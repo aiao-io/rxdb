@@ -16,9 +16,12 @@
       }
       @case ('weather') {
         <span class="wg-weather-head">
-          <span><b>{{ i18n.t('shell.widgets.weatherCity') }}</b><span class="wg-deg">64°</span></span>
+          <span>
+            <b>{{ i18n.t('shell.widgets.weatherCity') }}</b>
+            <span class="wg-deg">64°</span>
+          </span>
           <span class="wg-condition">
-            <svg data-icon="g-cloud" [style.--desktop-icon-image]="imageOf('g-cloud')"></svg>
+            <svg [style.--desktop-icon-image]="imageOf('g-cloud')" data-icon="g-cloud"></svg>
             <b>{{ i18n.t('apps.weather.cloudy') }}</b>
             <span>H:68° L:54°</span>
           </span>
@@ -35,7 +38,8 @@
       }
       @case ('stocks') {
         <span class="wg-stock-head">
-          <b>{{ i18n.t('shell.widgets.stockIndex') }}</b><b class="wg-stock-change">−1.93%</b>
+          <b>{{ i18n.t('shell.widgets.stockIndex') }}</b>
+          <b class="wg-stock-change">−1.93%</b>
         </span>
         <span class="wg-chart"><app-sparkline [height]="48" [seed]="2" [steps]="31" [up]="false" /></span>
         <span class="wg-stock-value">48,147</span>
@@ -44,17 +48,20 @@
   </div>
   <button
     class="wg-card"
-    type="button"
-    tabindex="0"
-    [attr.data-widget]="id"
-    [attr.aria-label]="i18n.t(added() ? 'shell.widgets.addedAria' : 'shell.widgets.addAria', { name })"
     [attr.aria-disabled]="added() ? 'true' : null"
+    [attr.aria-label]="i18n.t(added() ? 'shell.widgets.addedAria' : 'shell.widgets.addAria', { name })"
+    [attr.data-widget]="id"
     [draggable]="!added()"
     (click)="add()"
     (dragstart)="drag($event, tile)"
+    tabindex="0"
+    type="button"
   >
     <span class="wg-badge" aria-hidden="true">
-      <svg [attr.data-icon]="added() ? 'g-check' : 'g-plus'" [style.--desktop-icon-image]="imageOf(added() ? 'g-check' : 'g-plus')"></svg>
+      <svg
+        [attr.data-icon]="added() ? 'g-check' : 'g-plus'"
+        [style.--desktop-icon-image]="imageOf(added() ? 'g-check' : 'g-plus')"
+      ></svg>
     </span>
   </button>
 </div>

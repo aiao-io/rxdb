@@ -4,10 +4,10 @@
   #surface
   [appFileDrop]="desktopPath"
   (contextmenu)="surfaceMenu($event)"
-  (pointerdown)="pressSurface($event)"
-  (keydown)="widgetEditKey($event)"
   (dragover)="overWidget($event)"
   (drop)="dropWidget($event)"
+  (keydown)="widgetEditKey($event)"
+  (pointerdown)="pressSurface($event)"
   aria-label="Desktop"
   role="group"
   tabindex="-1"
@@ -16,15 +16,15 @@
     @for (def of widgets.list(); track def.id) {
       <div
         class="wgt-slot"
-        [attr.data-widget]="def.id"
-        [class.editing]="widgets.editing()"
-        [class.dragging]="widgetDrag()?.id === def.id"
-        [style.transform]="widgetDragFollow(def.id)"
-        [attr.tabindex]="widgets.editing() ? 0 : null"
-        role="group"
         [attr.aria-label]="i18n.t(def.labelKey)"
+        [attr.data-widget]="def.id"
+        [attr.tabindex]="widgets.editing() ? 0 : null"
+        [class.dragging]="widgetDrag()?.id === def.id"
+        [class.editing]="widgets.editing()"
+        [style.transform]="widgetDragFollow(def.id)"
         (contextmenu)="widgetMenu($event, def)"
         (keydown)="widgetSlotKey($event, def)"
+        role="group"
       >
         @switch (def.id) {
           @case ('calendar') {
@@ -40,12 +40,12 @@
         @if (widgets.editing()) {
           <button
             class="wgt-remove"
-            type="button"
-            tabindex="0"
             [attr.aria-label]="i18n.t('shell.widgets.removeAria', { name: i18n.t(def.labelKey) })"
             (click)="widgets.remove(def.id)"
+            tabindex="0"
+            type="button"
           ></button>
-          <div class="wgt-veil" aria-hidden="true" (pointerdown)="grabWidget($event, def.id)"></div>
+          <div class="wgt-veil" (pointerdown)="grabWidget($event, def.id)" aria-hidden="true"></div>
         }
       </div>
     }

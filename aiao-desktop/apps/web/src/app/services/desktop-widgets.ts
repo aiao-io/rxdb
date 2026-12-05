@@ -30,10 +30,7 @@ export const isWidgetIds = (value: unknown): value is readonly string[] =>
  * 拖拽落点：数「中心 y 在指针上方」的槽位数（`rects` 不含被拖项）。
  * 中点规则让 14px 的 flex 间隙天然归入相邻槽位，返回 0..rects.length。
  */
-export function widgetInsertionIndex(
-  y: number,
-  rects: readonly { top: number; bottom: number }[]
-): number {
+export function widgetInsertionIndex(y: number, rects: readonly { top: number; bottom: number }[]): number {
   return rects.filter(rect => (rect.top + rect.bottom) / 2 < y).length;
 }
 
@@ -110,8 +107,8 @@ export class DesktopWidgets {
   private restore(): void {
     const saved = this.preferences.get(WIDGETS_KEY, isWidgetIds);
     if (!saved) return;
-    this.ids.set(
-      [...new Set(saved.filter(id => DESKTOP_WIDGET_DEFS.some(def => def.id === id)))] as readonly DesktopWidgetId[]
-    );
+    this.ids.set([
+      ...new Set(saved.filter(id => DESKTOP_WIDGET_DEFS.some(def => def.id === id)))
+    ] as readonly DesktopWidgetId[]);
   }
 }

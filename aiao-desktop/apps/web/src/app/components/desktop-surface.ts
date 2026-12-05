@@ -31,7 +31,13 @@ import {
   gridMetrics,
   rangeSelectIds
 } from '../services/desktop-items';
-import { DESKTOP_WIDGET_DEFS, DesktopWidgetDef, DesktopWidgetId, DesktopWidgets, widgetInsertionIndex } from '../services/desktop-widgets';
+import {
+  DESKTOP_WIDGET_DEFS,
+  DesktopWidgetDef,
+  DesktopWidgetId,
+  DesktopWidgets,
+  widgetInsertionIndex
+} from '../services/desktop-widgets';
 import { DockState } from '../services/dock-state';
 import { FileOpener } from '../services/file-opener';
 import { FileSystem, describeDiskError } from '../services/file-system';
@@ -80,7 +86,16 @@ interface WidgetRect {
  */
 @Component({
   selector: 'app-desktop-surface',
-  imports: [Icon, FileThumbnail, CalendarWidget, WeatherWidget, StocksWidget, FileDrop, FileOperationDialog, WidgetGallery],
+  imports: [
+    Icon,
+    FileThumbnail,
+    CalendarWidget,
+    WeatherWidget,
+    StocksWidget,
+    FileDrop,
+    FileOperationDialog,
+    WidgetGallery
+  ],
   templateUrl: './desktop-surface.html',
   styleUrl: './desktop-surface.scss',
   encapsulation: ViewEncapsulation.None,
@@ -133,9 +148,11 @@ export class DesktopSurface {
   protected readonly settling = signal<string | null>(null);
   protected readonly movingToDirectory = signal<ReadonlySet<string>>(new Set());
   protected readonly folderHover = signal<string | null>(null);
-  protected readonly widgetDrag = signal<{ readonly id: DesktopWidgetId; readonly startTop: number; readonly dy: number } | null>(
-    null
-  );
+  protected readonly widgetDrag = signal<{
+    readonly id: DesktopWidgetId;
+    readonly startTop: number;
+    readonly dy: number;
+  } | null>(null);
 
   constructor() {
     this.destroyRef.onDestroy(() => this.clearDropTargets());
@@ -456,7 +473,8 @@ export class DesktopSurface {
   /** 空白处按下：取消选择并开始框选；Shift+按下保留现有选择，框到的做并集。编辑小组件时不框选，左键点空白退出。 */
   protected pressSurface(event: PointerEvent): void {
     if (this.widgets.editing()) {
-      if (event.button === 0 && !(event.target as Element).closest('.wg-gallery, .wgt-slot')) this.widgets.stopEditing();
+      if (event.button === 0 && !(event.target as Element).closest('.wg-gallery, .wgt-slot'))
+        this.widgets.stopEditing();
       return;
     }
     if ((event.target as Element).closest('.dicon, .wgt, .wgt-slot, input') || event.button !== 0) return;
@@ -497,9 +515,10 @@ export class DesktopSurface {
       },
       {
         id: 'ew',
-        label: this.widgets.editing() ?
-          this.i18n.t('shell.desktop.editWidgetsDone')
-        : this.i18n.t('shell.desktop.editWidgets'),
+        label:
+          this.widgets.editing() ?
+            this.i18n.t('shell.desktop.editWidgetsDone')
+          : this.i18n.t('shell.desktop.editWidgets'),
         run: () => this.widgets.toggleEditing()
       },
       '-',
@@ -553,7 +572,10 @@ export class DesktopSurface {
 
   /** 编辑模式下 Tab 到小组件后按 ↑/↓ 换位（拖拽的键盘等效）。 */
   protected widgetSlotKey(event: KeyboardEvent, def: DesktopWidgetDef): void {
-    const delta = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+    const delta =
+      event.key === 'ArrowDown' ? 1
+      : event.key === 'ArrowUp' ? -1
+      : 0;
     if (!delta) return;
     event.preventDefault();
     const index = this.widgets.ids().indexOf(def.id);
@@ -569,7 +591,12 @@ export class DesktopSurface {
     const slots = [...this.surface().nativeElement.querySelectorAll<HTMLElement>('.wgt-slot')];
     const rects: WidgetRect[] = slots.map(slot => {
       const rect = slot.getBoundingClientRect();
-      return { id: slot.dataset['widget'] as DesktopWidgetId, height: rect.bottom - rect.top, top: rect.top, bottom: rect.bottom };
+      return {
+        id: slot.dataset['widget'] as DesktopWidgetId,
+        height: rect.bottom - rect.top,
+        top: rect.top,
+        bottom: rect.bottom
+      };
     });
     const baseTop = rects[0]?.top ?? 0;
     const gap = rects.length > 1 ? rects[1].top - rects[0].bottom : 14;

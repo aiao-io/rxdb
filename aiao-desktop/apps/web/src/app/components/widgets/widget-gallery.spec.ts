@@ -63,7 +63,8 @@ const button = (root: HTMLElement, text: string): HTMLButtonElement =>
   [...root.querySelectorAll('button')].find(node => node.textContent?.trim() === text)!;
 const previews = (root: ParentNode) =>
   [...root.querySelectorAll('app-widget-preview')].map(node => node.getAttribute('data-widget'));
-const categories = (root: HTMLElement) => [...root.querySelectorAll('.wg-category')].map(node => node.textContent?.trim());
+const categories = (root: HTMLElement) =>
+  [...root.querySelectorAll('.wg-category')].map(node => node.textContent?.trim());
 
 describe('WidgetGallery 小组件库', () => {
   it('打开时选中所有小组件，显示搜索框、应用分类及建议预览', () => {

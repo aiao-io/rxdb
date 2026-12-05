@@ -30,12 +30,17 @@ const options = { temperature: 0.6, topP: 0.95, maxTokens: 768 };
 
 async function worker(features: string[] | null) {
   const postMessage = vi.fn();
-  const self: { postMessage: typeof postMessage; onmessage: ((event: MessageEvent<ChatWorkerRequest>) => void) | null } = {
+  const self: {
+    postMessage: typeof postMessage;
+    onmessage: ((event: MessageEvent<ChatWorkerRequest>) => void) | null;
+  } = {
     postMessage,
     onmessage: null
   };
   vi.stubGlobal('self', self);
-  vi.stubGlobal('navigator', { gpu: { requestAdapter: async () => (features ? { features: new Set(features) } : null) } });
+  vi.stubGlobal('navigator', {
+    gpu: { requestAdapter: async () => (features ? { features: new Set(features) } : null) }
+  });
   await import('./local-chat.worker');
   return {
     events: self.postMessage,
@@ -76,7 +81,9 @@ describe('本地推理 Worker', () => {
 
   it('启用模型缓存，传回进度、生成片段和就绪状态', async () => {
     const { request, events } = await worker(['shader-f16']);
-    expect(configure).toHaveBeenCalledWith(expect.objectContaining({ appConfig: expect.objectContaining({ cacheBackend: 'cache' }) }));
+    expect(configure).toHaveBeenCalledWith(
+      expect.objectContaining({ appConfig: expect.objectContaining({ cacheBackend: 'cache' }) })
+    );
     const [config] = configure.mock.calls[0];
     config.initProgressCallback({ progress: 0.42 });
     request({ type: 'load', model });
@@ -93,7 +100,13 @@ describe('本地推理 Worker', () => {
     const messages = [{ role: 'user', content: '你好' }] as const;
     request({ type: 'generate', messages: [...messages], options });
     await vi.waitFor(() => expect(events).toHaveBeenLastCalledWith({ type: 'ready' }));
-    expect(mockEngine.chat.completions.create).toHaveBeenCalledWith({ messages, stream: true, temperature: 0.6, top_p: 0.95, max_tokens: 768 });
+    expect(mockEngine.chat.completions.create).toHaveBeenCalledWith({
+      messages,
+      stream: true,
+      temperature: 0.6,
+      top_p: 0.95,
+      max_tokens: 768
+    });
     expect(events.mock.calls.map(([event]) => event)).toEqual([
       { type: 'delta', content: '流式' },
       { type: 'delta', content: '回答' },
@@ -106,9 +119,11 @@ describe('本地推理 Worker', () => {
     mockEngine.chat.completions.create.mockResolvedValue([]);
     request({ type: 'generate', messages: [{ role: 'user', content: '计算' }], options: { ...options, thinking } });
     await vi.waitFor(() => expect(events).toHaveBeenLastCalledWith({ type: 'ready' }));
-    expect(mockEngine.chat.completions.create).toHaveBeenCalledWith(expect.objectContaining({
-      extra_body: { enable_thinking: thinking }
-    }));
+    expect(mockEngine.chat.completions.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        extra_body: { enable_thinking: thinking }
+      })
+    );
   });
 
   it('停止后结束流，报告加载或生成异常', async () => {

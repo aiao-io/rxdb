@@ -53,7 +53,9 @@ export const voiceRecording = {
     await expect(btn('Stop recording')).toBeVisible();
     await expect.poll(() => win.locator('[data-record-elapsed]').textContent()).not.toBe('0:00');
     await expect
-      .poll(() => win.locator('.waveform.live span').evaluateAll(bars => bars.some(bar => parseFloat(bar.style.height) > 0)))
+      .poll(() =>
+        win.locator('.waveform.live span').evaluateAll(bars => bars.some(bar => parseFloat(bar.style.height) > 0))
+      )
       .toBe(true);
     await win.locator('.tl .m').click();
     await expect.poll(() => page.evaluate(() => window.__memoMic.tracks.at(-1)?.readyState)).toBe('ended');

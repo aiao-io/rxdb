@@ -94,10 +94,12 @@ export function readLocalChatReply(model: LocalChatModelId, reply: string): { an
   if (model !== THINKING_LOCAL_CHAT_MODEL || !text.startsWith('<think>')) return { answer: reply, thought: '' };
   const body = text.slice('<think>'.length);
   const end = body.indexOf('</think>');
-  return end < 0 ? { answer: '', thought: body.trim() } : {
-    answer: body.slice(end + '</think>'.length).trimStart(),
-    thought: body.slice(0, end).trim()
-  };
+  return end < 0 ?
+      { answer: '', thought: body.trim() }
+    : {
+        answer: body.slice(end + '</think>'.length).trimStart(),
+        thought: body.slice(0, end).trim()
+      };
 }
 
 function recentMessages(turns: readonly ChatTurn[], prompt: string): ChatMessage[] {

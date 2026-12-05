@@ -5,13 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Preferences } from '../data/preferences';
 import { configureServices } from '../testing/angular';
-import {
-  DESKTOP_WIDGET_DEFS,
-  DesktopWidgets,
-  WIDGETS_KEY,
-  isWidgetIds,
-  widgetInsertionIndex
-} from './desktop-widgets';
+import { DESKTOP_WIDGET_DEFS, DesktopWidgets, WIDGETS_KEY, isWidgetIds, widgetInsertionIndex } from './desktop-widgets';
 
 interface Options {
   readonly saved?: unknown;

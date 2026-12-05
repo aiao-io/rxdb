@@ -112,7 +112,12 @@ export async function checkLocalChatAccessibility(session) {
   await expect(status).toHaveText('Ready to chat');
   const axe = await new AxeBuilder({ page: session.page }).include('app-local-chat').analyze();
   await session.helpers.closeAll();
-  return { keyboardControls: [], noViolations: [...axe.violations, ...selectionAxe.violations, ...settingsAxe.violations].map(violation => violation.id) };
+  return {
+    keyboardControls: [],
+    noViolations: [...axe.violations, ...selectionAxe.violations, ...settingsAxe.violations].map(
+      violation => violation.id
+    )
+  };
 }
 
 export const localChat = {
@@ -139,7 +144,9 @@ export const localChat = {
     const choices = session.page.getByRole('listbox', { name: 'Model', exact: true });
     await expect(choices.getByRole('option')).toHaveCount(MODELS.length);
     for (const { name, downloadMB } of MODELS) {
-      await expect(choices.getByRole('option', { name: new RegExp(name) })).toContainText(`≈ ${downloadMB} MB download`);
+      await expect(choices.getByRole('option', { name: new RegExp(name) })).toContainText(
+        `≈ ${downloadMB} MB download`
+      );
     }
     await expect(choices.getByRole('option', { name: /SmolLM2 135M/ })).toHaveAttribute('aria-selected', 'true');
     await session.page.keyboard.press('Escape');

@@ -45,7 +45,8 @@ export const MAPS_EN = {
   'apps.maps.searchResults': 'Search Results',
   'apps.maps.searchUnavailable': 'Search is unavailable. Try again.',
   'apps.maps.sectionFavourites': 'Favourites',
-  'apps.maps.tileAccessFailed': 'CARTO tiles could not be loaded. Check your API key and its allowed domains, or retry.',
+  'apps.maps.tileAccessFailed':
+    'CARTO tiles could not be loaded. Check your API key and its allowed domains, or retry.',
   'apps.maps.tilesFailed':
     'Some map tiles could not be loaded. Maps requires a network connection and an available map service.',
   'apps.maps.zoomIn': 'Zoom In',

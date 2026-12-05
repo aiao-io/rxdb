@@ -36,7 +36,7 @@ export const LOCAL_CHAT_EN = {
   'localChat.noReply': 'No reply generated.',
   'localChat.prompt': 'Type a message',
   'localChat.stop': 'Stop',
-  'localChat.send': 'Send',
+  'localChat.send': 'Send'
 };
 
 export const LOCAL_CHAT_ZH = {
@@ -75,7 +75,7 @@ export const LOCAL_CHAT_ZH = {
   'localChat.noReply': '未生成回复。',
   'localChat.prompt': '输入消息',
   'localChat.stop': '停止',
-  'localChat.send': '发送',
+  'localChat.send': '发送'
 } satisfies Record<keyof typeof LOCAL_CHAT_EN, string>;
 
 export const useLocalChatI18n = featureCatalog(LOCAL_CHAT_EN, LOCAL_CHAT_ZH);
