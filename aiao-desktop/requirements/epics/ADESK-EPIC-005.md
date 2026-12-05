@@ -54,6 +54,8 @@ owner: jimmy
 
 远端 `8581de76d` 又修改了地图运行代码；`6ecd2ebc3` 重建为 `main-RPPY4NCI.js`。[新 Mac arm64 `0.1.2` 候选](../evidence/2026-12-06/macos-offline-kit-maps-streamline-candidate.json)通过严格 ad-hoc 签名和内嵌字节核对，联网对照在启动前被拒，预留 HOME 仍为空。`main-5ZMY33EJ.js` 的回执只代表该历史摘要。[同摘要 Windows 双版本](../evidence/2026-12-06/windows-native-maps-streamline-candidate-pair.json)和[真实跨 schema 安装器对](../evidence/2026-12-06/windows-cross-schema-maps-streamline-handoff.json)已复核解包 EXE 与传输摘要，分别用于同 schema 安装生命周期和真实旧版迁移；故障夹具独立。Mac 整机断网、Windows 实机及正式发行仍未执行。
 
+macOS 发行构建已隔离每次运行的 Cargo 缓存，并在编译与打包阶段统一使用 `umask 022`。[本机真实演练](../evidence/2026-12-06/macos-release-build-isolated-umask.json)从 `umask 077` 和旧 `0700` 产物下打出可读 DMG，包内主程序为 `0755`，原缓存与离线候选未改；没有 Developer ID 签名的 DMG 仍被分发门禁拒绝，不算正式发行验收。
+
 ## 剩余验收顺序
 
 1. **当前 Mac**：用已暂存的 arm64 `0.1.2` 候选，在整机断网下从空工作区首启、保存文稿、正常退出，再断网重开并读回。同机即可，不要求第二台 Mac。Web 回环和主进程禁网是另外两项证据，不能替代这里的整机断网。

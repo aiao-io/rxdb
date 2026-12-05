@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 macOS 发行构建权限复验
+
+macOS 发行构建改为每次创建私有 Cargo 目标目录，编译和打包统一用 `umask 022`。以 `umask 077`、指向旧 `0700` 产物的三项 Cargo 环境变量运行真实 `tauri-package`，旧文件及权限不变，新主程序、`.app` 和只读挂载的 DMG 中应用及主程序分别为 `0755`；包内 Web 入口与样式字节复核通过，DMG 在 Developer ID 检查处按预期拒绝。缺更新配置时退出 1，未创建运行目录。合并后 Tauri 工具 **60/60**、发行集成 **17/17**、lint 通过。未替换离线候选、未安装、未启动、未公证或发行。[取证](evidence/2026-12-06/macos-release-build-isolated-umask.json)。
+
 ## 2026-12-06 Web 生产入口上传前门禁
 
 生产已有部署时，上传命令需传入上一版独立留存的入口 SHA-256；验证上一版独立地址、Pages 生产别名、全部自定义域名的普通与 Chromium 导航请求头响应。对冻结部署记录 `fc005f99` 发出 6 次真实 HTTPS GET，5 次字节匹配，`desktop.aiao.io` 的 Chromium 请求返回 3453 字节而非 3086，预检退出 1、上传调用为零。Pages 查询在此轮用的是冻结记录，未重查列表；并非真实浏览器验收或正式生产发布。发布工具单测 104/104，lint 及已有冻结产物 dry-run 通过。[门禁回执](evidence/2026-12-06/web-production-preupload-entry-gate.json)
