@@ -69,6 +69,17 @@ pnpm nx run aiao-desktop-tauri:release-manifest -- ./release-input.json ./dist/a
 
 `installers.json` 公布实际提供的系统、架构、版本、字节数、发布来源与 SHA-256。`latest.json` 提供安装版检查更新需要的地址和版本绑定签名。安装包上传完成后再发布清单。对没有列出的系统或架构按发布页的实际支持范围处理。
 
+### macOS 正式安装包分发门禁
+
+拿到批准发行的最终 `.dmg` 后，使用发布者事先锁定的 SHA-256、Developer Team ID、版本与架构检查**实际交付文件**。先为 `.app`、外层 `.dmg` 完成 Developer ID 签名，再公证并把票据附在外层 `.dmg`；不要把需要单独分发的 `.app` 与包内应用混为一谈。对最终字节执行以下检查，再执行 Tauri 更新签名并生成清单：
+
+```bash
+pnpm nx run aiao-desktop-tauri:verify-macos-distribution -- \
+  /path/to/AiaoDesktop_0.2.0_aarch64.dmg "$FINAL_DMG_SHA256" "$APPLE_TEAM_ID" 0.2.0 arm64
+```
+
+脚本在私有副本上校验外层 DMG 的签名团队、公证票据与系统评估，再只读挂载、核对其中的 `io.aiao.desktop` 应用的签名、版本和架构。检查结束卸载并删掉副本；输入包字节变化或任一检查失败都不出通过回执。通用包传 `universal`，Intel 包传 `x86_64`。这是对签名产物的门禁，不替代从官方 HTTPS 下载、Finder 安装、Gatekeeper 正常启动或真实离线验收。
+
 ### 正式更新源只读对账
 
 经批准发布后，用上一步本地验签生成并保留的两份清单作基准（不能从正在验收的站点重新下载基准）。设置与发行包构建时相同的 `AIAO_DESKTOP_UPDATE_ENDPOINT`，并传入公开完整性清单的正式地址：
