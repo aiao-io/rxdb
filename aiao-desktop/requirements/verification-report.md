@@ -2,7 +2,7 @@
 
 ## 2026-12-06 地图合并后的正式构建与定向检查
 
-`941491200` 重建 `main-5ZMY33EJ.js`；`index.html` SHA-256 为 `9516caba519f7f3907948f08a7f1dc177d966bdbcc6c148683461e1ebe153637`。[地图 Chromium 冒烟](evidence/2026-12-06/maps-default-key-workflow.json)零重试通过，覆盖替身的默认 key 授权失败、自定义与恢复默认、本地地点和持久化；不代表真实地图服务、双域或生产发布通过。需求和格式门禁通过，构建的 382 个文本文件未命中敏感密钥扫描。[Mac 候选](evidence/2026-12-06/macos-offline-kit-maps-opfs-candidate.json)已核对同摘要内嵌资源及严格 ad-hoc 签名，整机断网尚未执行。
+`941491200` 重建 `main-5ZMY33EJ.js`；`index.html` SHA-256 为 `9516caba519f7f3907948f08a7f1dc177d966bdbcc6c148683461e1ebe153637`。[地图 Chromium 冒烟](evidence/2026-12-06/maps-default-key-workflow.json)零重试通过，覆盖替身的默认 key 授权失败、自定义与恢复默认、本地地点和持久化；不代表真实地图服务、双域或生产发布通过。需求和格式门禁通过，构建的 382 个文本文件未命中敏感密钥扫描。[Mac 候选](evidence/2026-12-06/macos-offline-kit-maps-opfs-candidate.json)已核对同摘要内嵌资源及严格 ad-hoc 签名，整机断网尚未执行。[Windows 同摘要双版本](evidence/2026-12-06/windows-native-maps-opfs-candidate-pair.json)已核验两份 NSIS 安装器的 SHA-256、x64 PE、卸载保护、内嵌资源和同 schema；未在 Windows 安装或运行。
 
 ## 2026-12-06 Mac 离线取证核对文稿目录和快照位置
 
