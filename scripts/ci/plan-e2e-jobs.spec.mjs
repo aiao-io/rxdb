@@ -103,7 +103,10 @@ test('Electron e2e 永远独占一个 job —— 它的 SUID 沙箱步骤只认�
     groups: [{ key: 'bad', target: 'e2e', projects: [DESKTOP_E2E_PROJECT, 'solo-e2e'] }]
   });
 
-  assert.ok(result.include.some(job => job.projects === DESKTOP_E2E_PROJECT));
+  const withElectron = result.include.filter(job => job.projects.split(',').includes(DESKTOP_E2E_PROJECT));
+
+  assert.equal(withElectron.length, 1);
+  assert.equal(withElectron[0].projects, DESKTOP_E2E_PROJECT);
 });
 
 test('同样的输入产出同样的结果，输入顺序不影响矩阵', () => {
@@ -126,11 +129,32 @@ test('真实分组表：一个 (项目, target) 不会同时登记在两个组�
   assert.ok(E2E_GROUPS.every(group => !group.projects.includes(DESKTOP_E2E_PROJECT)));
 });
 
-test('CLI 输出可直接喂给 strategy.matrix 的 JSON', () => {
-  const result = runCli('--local=dev-rxdb-angular-e2e,dev-rxdb-board-e2e', '--remote=', '--desktop=false');
+test('CLI 输出可直接喂给 strategy.matrix 的 JSON，e2e-remote 带上 supabase 标记', () => {
+  const result = runCli(
+    '--local=dev-rxdb-angular-e2e,dev-rxdb-electron-e2e',
+    '--remote=dev-rxdb-supabase-e2e,dev-rxdb-p2p-e2e',
+    '--desktop=false'
+  );
 
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(scheduled(JSON.parse(result.stdout)).sort(), ['dev-rxdb-angular-e2e:e2e', 'dev-rxdb-board-e2e:e2e']);
+  assert.deepEqual(JSON.parse(result.stdout), {
+    include: [
+      {
+        key: 'dev-rxdb-angular-e2e-e2e',
+        label: 'angular',
+        projects: 'dev-rxdb-angular-e2e',
+        target: 'e2e',
+        supabase: false
+      },
+      {
+        key: 'remote',
+        label: 'remote: p2p, supabase',
+        projects: 'dev-rxdb-p2p-e2e,dev-rxdb-supabase-e2e',
+        target: 'e2e-remote',
+        supabase: true
+      }
+    ]
+  });
 });
 
 test('CLI 拒绝不是 true/false 的 --desktop —— 打错字不能静默跳过 Electron', () => {
