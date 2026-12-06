@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { testPointsKey } from '../src/client/test-points.js';
 import { fixtures } from './fixtures.js';
 import { enterWorkbench } from './support/index.js';
 
@@ -20,6 +21,18 @@ test('回滚之后：登录、进入空间，实体页里主干上回滚前后�
   const { otp } = (await (await request.get(`${fixtures}/__otp?email=${encodeURIComponent(email!)}`)).json()) as {
     otp: string;
   };
+  const logs: string[] = [];
+  page.on('console', message => logs.push(`[${message.type()}] ${message.text()}`.slice(0, 400)));
+  page.on('pageerror', error => logs.push(`[pageerror] ${error.message}`));
+  await page.context().addInitScript(key => {
+    if (!Reflect.get(globalThis, key)) Reflect.set(globalThis, key, {});
+  }, testPointsKey);
+  const where = () =>
+    page.evaluate(async key => {
+      const points = Reflect.get(globalThis, key) as { expected?: () => Promise<unknown> };
+      return JSON.stringify(points.expected ? await points.expected() : 'no-hook');
+    }, testPointsKey);
+  test.info().annotations.push({ type: 'diag', description: 'start' });
   await page.goto(`/login?redirect=${encodeURIComponent('/')}`);
   await page.getByLabel('邮箱', { exact: true }).fill(email!);
   await page.getByLabel('验证码', { exact: true }).fill(otp);
@@ -31,6 +44,31 @@ test('回滚之后：登录、进入空间，实体页里主干上回滚前后�
   await expect(page.getByTestId('space-entities')).toBeVisible({ timeout: 30_000 });
   // 首次进入时主干的记录是载入完成之后才灌进列表的：列表先以空数组出现，逐个实体读一遍，读不全就整轮重读
   const links = page.getByTestId('space-entity-nav-link');
+  const read = async () => {
+    const seen: string[] = [];
+    for (let index = 0; index < (await links.count()); index++) {
+      await links.nth(index).click();
+      const canvas = page.getByTestId('space-entities').locator('canvas').first();
+      await expect(canvas).toBeVisible();
+      await page.waitForTimeout(1000);
+      seen.push(
+        await canvas.evaluate(node =>
+          JSON.stringify((node as HTMLCanvasElement & { __vtable__?: { records?: unknown[] } }).__vtable__?.records ?? null)
+        )
+      );
+    }
+    return seen.join(' | ');
+  };
+  console.info('DIAG where-after-enter', await where());
+  console.info('DIAG read-1', await read());
+  console.info('DIAG where-after-read', await where());
+  await page.reload();
+  await enterWorkbench(page);
+  await page.getByTestId('space-entity-nav-link').first().click();
+  await page.waitForTimeout(3000);
+  console.info('DIAG where-after-reload', await where());
+  console.info('DIAG read-after-reload', await read());
+  console.info('DIAG logs\n' + logs.join('\n'));
   await expect(async () => {
     const seen: string[] = [];
     for (let index = 0; index < (await links.count()); index++) {
