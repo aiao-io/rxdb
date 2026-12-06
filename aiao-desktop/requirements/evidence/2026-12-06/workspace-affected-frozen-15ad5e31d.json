@@ -64,5 +64,23 @@
     ]
   },
   "logSha256": "28568b00f0805e8a21d3b1cfaa73f567994dc90fba3e6885e3d7a05fca9a97e4",
-  "limits": "串行仅指 Nx 调度；Vitest 仍有内部 worker。超时原因待定，未放宽阈值；原任务退出 1，不把独立复跑视为聚合通过。"
+  "limits": "串行仅指 Nx 调度；Vitest 仍有内部 worker。超时原因待定，未放宽阈值；原任务退出 1，不把独立复跑视为聚合通过。",
+  "standaloneReplayRecheck": {
+    "source": "15ad5e31d4b35f321528d4e44a01f1bfb5544686",
+    "target": "rxdb-plugin-replay:coverage",
+    "exit": 0,
+    "cases": {
+      "passed": 149,
+      "failed": 0,
+      "skipped": 1
+    },
+    "coveragePercent": {
+      "statements": 96.26,
+      "branches": 90.09,
+      "functions": 96.98,
+      "lines": 98.43
+    },
+    "logSha256": "c94d7bdfeced9af029d6e52cd3fa7efd7ecf0faec9c2595b0aa82d44b53994cb",
+    "limits": "同一隔离源码与原超时配置独立复跑；原两处超时未复现，根因不明。保持原 affected 失败与未运行目标计数。"
+  }
 }
