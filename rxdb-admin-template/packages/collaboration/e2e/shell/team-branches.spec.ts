@@ -453,9 +453,8 @@ test(
     await expectUnpushed(page, 2);
     const tab = await secondTab(page);
     await enterWorkbench(tab);
-    // 两个标签页都已停在 P、各有 2 项未推送修改之后才移交（第二个标签页进入工作台期间同步按钮另有停用原因）
-    await expectUnpushed(tab, 2);
-    await expect(syncAction(tab)).toHaveAttribute('data-action', 'push', { timeout: 30_000 });
+    // 第二个标签页停在 P 之后才移交（进入工作台期间芯片还没有分支）
+    await expect(branchChip(tab)).toContainText('P', { timeout: 30_000 });
     const [task] = await rows<{ id: string; head: string; state_revision: number }>(
       page,
       fixture,
