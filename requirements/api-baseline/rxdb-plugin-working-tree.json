@@ -594,7 +594,15 @@
         "kind": "type"
       },
       {
+        "name": "WorkingTreeCommitBatch",
+        "kind": "type"
+      },
+      {
         "name": "WorkingTreeCommitEvent",
+        "kind": "type"
+      },
+      {
+        "name": "WorkingTreeCommitLimit",
         "kind": "type"
       },
       {
@@ -1059,6 +1067,10 @@
       },
       {
         "name": "workingTreeCaptureConformanceSuite",
+        "kind": "value"
+      },
+      {
+        "name": "workingTreeCommitBatchesConformanceSuite",
         "kind": "value"
       },
       {

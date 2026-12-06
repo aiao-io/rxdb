@@ -124,6 +124,19 @@ describe('useWorkingTree：loading 可观测（§4）', () => {
     expect(tree.commitState().phase).toBe('success');
   });
 
+  it('按上限拆分提交（US-324）：commit 原样带上 limit，结果里的 batches 原样交回', async () => {
+    const { workingTree, tree } = createFixture();
+    const batches: CommitResult = { ok: true, commitId: 'commit-2', changeSetCount: 5, headRevision: 4, batches: [{ commitId: 'commit-1', changeSetCount: 3 }, { commitId: 'commit-2', changeSetCount: 2 }] };
+    workingTree.commit.mockResolvedValue(batches);
+    const options = { ...CREDENTIALS, authorId: 'alice', operationId: 'op-batches', limit: { maxEntries: 3 } };
+
+    const result = await tree.commit('分批提交', options);
+
+    expect(workingTree.commit).toHaveBeenCalledWith('分批提交', options);
+    expect(result).toEqual(batches);
+    expect(tree.commitState()).toEqual({ phase: 'success', value: batches });
+  });
+
   // 恢复是这十项里最慢的一个：整个 commit 的单元要一条条物化写回工作树。这一格在结果回来之前
   // 不出声的话，用户看到的是一个按下去毫无反应、几百毫秒后突然变脏的面板。
   it('恢复期间不静默：restoreState 先进 loading', async () => {

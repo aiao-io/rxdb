@@ -49,6 +49,8 @@ export interface WorkingTreeCommitTransition {
   readonly baseHeadCommitId: string;
   /** 推进后的工作树 revision */
   readonly workingTreeRevision: number;
+  /** 提交之后仍在工作树里的条目数；整棵提交时为 0，拆分提交（US-324）的中间段为剩余条数 */
+  readonly entryCount: number;
 }
 
 /** 一次丢弃要写进状态行的两个值。 */
@@ -60,7 +62,7 @@ export interface WorkingTreeDiscardTransition {
 }
 
 /**
- * 提交收尾：基线前移到新 HEAD、revision 前进一格、条目数归零。
+ * 提交收尾：基线前移到新 HEAD、revision 前进一格、条目数改成剩余条数（整棵提交时归零）。
  *
  * @param tableRef - 状态表的带库前缀引用，取自 `executor.tableRef()`
  * @param transition - 见 {@link WorkingTreeCommitTransition}
@@ -76,7 +78,7 @@ export const buildWorkingTreeCommitTransitionSql = (
     [
       `${columnOf(metadata, 'baseHeadCommitId')} = ${sqlStringLiteral(transition.baseHeadCommitId)}`,
       `${columnOf(metadata, 'workingTreeRevision')} = ${sqlIntegerLiteral(transition.workingTreeRevision)}`,
-      `${columnOf(metadata, 'entryCount')} = ${sqlIntegerLiteral(0)}`
+      `${columnOf(metadata, 'entryCount')} = ${sqlIntegerLiteral(transition.entryCount)}`
     ],
     [branchPredicate(metadata, transition.branchId)]
   );

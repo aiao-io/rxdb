@@ -1,4 +1,5 @@
 export { workingTreeCaptureConformanceSuite } from './capture.suite.js';
+export { workingTreeCommitBatchesConformanceSuite } from './commit-batches.suite.js';
 export { workingTreeCommitConformanceSuite } from './commit.suite.js';
 export {
   ConformanceCache,

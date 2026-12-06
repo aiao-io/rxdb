@@ -48,7 +48,13 @@ import {
 } from './branch-from-commit.js';
 import { installWorkingTreeCapture } from './capture-install.js';
 import { readActiveBranchToken } from './capture-runtime.js';
-import { runCommitWorkingTree, type CommitOptions, type CommitResult } from './commit-command.js';
+import { assertCommitLimit, type WorkingTreeCommitBatch, type WorkingTreeCommitLimit } from './commit-batches.js';
+import {
+  runCommitWorkingTree,
+  runCommitWorkingTreeBatch,
+  type CommitOptions,
+  type CommitResult
+} from './commit-command.js';
 import { buildDatabaseVersionedDomain, businessEntitiesOf } from './database-versioned-domain.js';
 import { readWorkingTreeDiff, type WorkingTreeDiff, type WorkingTreeDiffOptions } from './diff.js';
 import {
@@ -368,8 +374,14 @@ export class WorkingTreeManager {
    * {@link runEnabled} 开——命令体自己不开事务，否则门禁读到的启用态与写入就分属两笔。
    *
    * 写入了新 commit 时，在返回之前经 {@link WorkingTreeManager.commits$ | commits$} 发一次。
+   *
+   * 给了 `options.limit`（US-324）就把整棵工作树按依赖排好、按上限拆成若干连续提交，每一段一个事务，
+   * 每写入一段经 `commits$` 发一次；结果的 `batches` 列出全部段。
    */
   async commit(message: string, options: CommitOptions): Promise<CommitResult> {
+    // 可选链不是多余：零参调用要先撞上 runEnabled 的启用门禁，而不是在这里读 undefined 的属性
+    const limit = (options as CommitOptions | undefined)?.limit;
+    if (limit) return this.#commitInBatches(message, { ...options, limit });
     const run = await this.runEnabled((executor, adapter) =>
       runCommitWorkingTree(executor, createCommitWriteContext(adapter), message, options)
     );
@@ -711,6 +723,43 @@ export class WorkingTreeManager {
   #healCapture(adapter: LocalRxDBAdapter): void {
     if (adapter.workingTreeCaptureHook) return;
     installWorkingTreeCapture(this.#rxdb, adapter);
+  }
+
+  /**
+   * 按上限拆分提交（US-324）：一段一个事务，直到工作树为空
+   *
+   * @remarks
+   * 第一段的凭据是调用方给的；之后每一段的期望值取上一段亲手写下的 HEAD 与工作树 revision，不另读库——
+   * 两段之间别处的写入会推进工作树 revision，下一段就以冲突交回，已落库的段保留，不把调用方没看过的变更带进来。
+   */
+  async #commitInBatches(
+    message: string,
+    options: CommitOptions & { readonly limit: WorkingTreeCommitLimit }
+  ): Promise<CommitResult> {
+    assertCommitLimit(options.limit);
+    const metadataOf = (namespace: string, entity: string) =>
+      this.#rxdb.schemaManager.getEntityMetadata(entity, namespace);
+    const batches: WorkingTreeCommitBatch[] = [];
+    let credentials: CommitOptions & { readonly limit: WorkingTreeCommitLimit } = options;
+    for (;;) {
+      const current = credentials;
+      const run = await this.runEnabled((executor, adapter) =>
+        runCommitWorkingTreeBatch(executor, createCommitWriteContext(adapter), message, current, metadataOf)
+      );
+      if (!run.result.ok) return { ...run.result, batches };
+      if (!run.written) throw new RxDBError('拆分提交没有写入新的提交：这一段的操作 id 已被占用，拆分无法前进');
+      this.#commits.next(run.written);
+      batches.push({ commitId: run.result.commitId, changeSetCount: run.result.changeSetCount });
+      if (run.remaining === 0) {
+        const changeSetCount = batches.reduce((sum, batch) => sum + batch.changeSetCount, 0);
+        return { ...run.result, changeSetCount, batches };
+      }
+      credentials = {
+        ...credentials,
+        expectedHeadRevision: run.result.headRevision,
+        expectedWorkingTreeRevision: run.workingTreeRevision
+      };
+    }
   }
 
   /**

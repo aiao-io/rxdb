@@ -1,11 +1,11 @@
 ---
 id: US-324
 title: 超限拆分：工作树的净变更超过单个提交的上限时，整棵工作树按序拆成几个提交
-status: Backlog
+status: In Review
 priority: Medium
 epic: epic-006-working-tree-commits
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-06
 tags: [collaboration, working-tree, commit, admin]
 ---
 
@@ -55,22 +55,33 @@ tags: [collaboration, working-tree, commit, admin]
 
 | #   | 前置条件                                   | 操作                             | 预期结果                                                                              | 状态 |
 | --- | ------------------------------------------ | -------------------------------- | ------------------------------------------------------------------------------------- | ---- |
-| 1   | 工作树有超过上限的未提交条目               | 按上限拆分提交                   | 得到若干连续提交，各自不超过上限，合起来等于原工作树；之后工作树为空，HEAD 是最后一个 | ⬜   |
-| 2   | 工作树含互相引用的新建记录、删除与修改交叉 | 按上限拆分提交，逐个检出中间提交 | 每个中间提交的数据都不违反唯一键与引用                                                | ⬜   |
-| 3   | 拆到一半时中断（进程退出或事务失败）       | 重开后再次拆分提交               | 已完成的提交保留，剩余条目仍在工作树里并接着拆完；没有条目丢失或重复                  | ⬜   |
-| 4   | 调用方                                     | 查看拆分入口的签名               | 只接受上限，不接受条目过滤；与 epic-006「无选择性提交」的裁决一致                     | ⬜   |
-| 5   | 六个 SQLite 系后端与 PGlite                | 跑 AC#1～AC#3 同一组用例         | 结论一致                                                                              | ⬜   |
-| 6   | Angular / React / Vue                      | 经三端绑定按上限拆分提交         | 三端 API 对称，状态与错误语义一致                                                     | ⬜   |
+| 1   | 工作树有超过上限的未提交条目               | 按上限拆分提交                   | 得到若干连续提交，各自不超过上限，合起来等于原工作树；之后工作树为空，HEAD 是最后一个 | ✅ |
+| 2   | 工作树含互相引用的新建记录、删除与修改交叉 | 按上限拆分提交，逐个检出中间提交 | 每个中间提交的数据都不违反唯一键与引用                                                | ⚠️ 引用已验：逐个检出中间提交，中间表的每一行都指向存在的任务与标签（含折叠后捕获顺序与依赖顺序相反的用例）；唯一键交换（删一行、新建一行占用同一个唯一值）跨段时不保证单独成立，一致性套件也没有带唯一键的实体 |
+| 3   | 拆到一半时中断（进程退出或事务失败）       | 重开后再次拆分提交               | 已完成的提交保留，剩余条目仍在工作树里并接着拆完；没有条目丢失或重复                  | ✅ |
+| 4   | 调用方                                     | 查看拆分入口的签名               | 只接受上限，不接受条目过滤；与 epic-006「无选择性提交」的裁决一致                     | ✅ |
+| 5   | 六个 SQLite 系后端与 PGlite                | 跑 AC#1～AC#3 同一组用例         | 结论一致                                                                              | ✅ |
+| 6   | Angular / React / Vue                      | 经三端绑定按上限拆分提交         | 三端 API 对称，状态与错误语义一致                                                     | ✅ |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：待实现。
+验收证据：
+
+- AC#1～AC#3：[`workingTreeCommitBatchesConformanceSuite`](../../../packages/rxdb-plugin-working-tree/src/working-tree/testing/commit-batches.suite.ts)，六个后端的 `worktree-conformance.spec.ts` 同库调用（任务与标签多对多，检出中间提交用提交视图）。AC#3 的事务失败由替换第 2 段的受管事务注入；两段之间别处写入时下一段以冲突交回、已落库的段保留。复验：`pnpm nx test rxdb-adapter-<sqlite|sqlite-wasm|wa-sqlite|sqliteai|electron|pglite> src/__tests__/worktree-conformance.spec.ts`
+- 排序与切段的判据（新建被引用者在前、删除引用者在前、指向自己的树、成环不丢条目、条数与字节两条上限、单条超字节拒绝）与 AC#4 的签名类型断言：[`commit-batches.spec.ts`](../../../packages/rxdb-plugin-working-tree/src/__tests__/working-tree/commit-batches.spec.ts)，`pnpm nx test rxdb-plugin-working-tree`
+- AC#6：三端 `useWorkingTree().commit()` 原样带上 `limit`、原样交回 `batches`：`rxdb-plugin-working-tree-{react,angular,vue}/src/__tests__/use-working-tree.spec.*`
 
 ## 技术笔记
 
 - 拆分顺序的判据与选择性提交相同（外键闭包），但不把「挑哪些」交给调用方：平台按依赖排好整棵工作树，再按上限切段。
 - 条数上限好算；字节上限依赖使用方的编码，只能给估算，先只承诺条数，字节估算作可选项。
 - 中间提交与普通提交同形，导出与导入不需要区分。
+
+## 公开面
+
+- `CommitOptions.limit?: WorkingTreeCommitLimit`（`{ maxEntries: number; maxBytes?: number }`）：给了就由 `workingTree.commit(message, options)` 把整棵工作树按依赖排好、按上限拆成连续提交，每一段一个事务，每写入一段经 `commits$` 发一次。不给即今天的一次提交。
+- `CommitResult` 两个变体各多一个只在给了 `limit` 时出现的 `batches?: WorkingTreeCommitBatch[]`（`{ commitId, changeSetCount }`）：成功时列出全部段（`commitId` 是最后一段、`changeSetCount` 是总和）；冲突时列出冲突之前已落库的段。
+- 每一段的操作 id 是调用方操作 id 加本段第一条条目的 id；中断后重读状态、带新凭据再调一次即接着拆。
+- 三端绑定的 `commit` 不另加方法：同一个 `commit(message, options)` 原样带 `limit`。
 
 ## 实现文件
 
