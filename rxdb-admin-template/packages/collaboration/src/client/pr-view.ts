@@ -43,6 +43,7 @@ import { mergeRecords, rowAt } from '../records.js';
 import { schemaModel, systemFieldOf } from '../schema.js';
 import type { SpaceFeatureKey } from '../space-features.js';
 import { auditSentence, describeAudit } from './audit-text.js';
+import { priorHistoryDialog } from './branch-update-view.js';
 import { draftKey, type DraftScope } from './conflict-plan.js';
 import { openConflictDialog, type ConflictDialog, type ConflictPanelInput } from './conflict-view.js';
 import type { CollaborationController } from './controller.js';
@@ -733,10 +734,26 @@ export class PullRequestView {
     }
     return details;
   }
-  /** 版本历史：按 PR 分页读取来源任务在起点之后的提交，从新到旧列出，末尾可加载更早的提交；之后是历史候选。 */
+  /**
+   * 版本历史：按 PR 分页读取来源任务在起点之后的提交，从新到旧列出，末尾可加载更早的提交；之后是历史候选。来源分支是更新出来的（接替自另一条，
+   * ADMIN-US-257 AC#3）时，标题旁有「更新前的历史」（`pr-prior-history`）：打开 ADMIN-US-256 的同一个只读对话框，从被接替的那条起，经「更早」
+   * 逐级回看每一次更新之前的版本。
+   */
   private commits(pr: PullRequest, detail: PullRequestDetail) {
     const view = element('div', '', 'space-y-3');
-    view.append(element('h4', '版本历史', 'text-sm font-semibold'));
+    const title = element('div', '', 'flex flex-wrap items-center gap-2');
+    title.append(element('h4', '版本历史', 'text-sm font-semibold'));
+    const prior = this.controller.snapshot?.tasks.find(task => task.id === pr.taskId)?.succeededFrom ?? null;
+    if (prior !== null)
+      title.append(
+        button('更新前的历史', () => priorHistoryDialog(this.controller, prior), false, {
+          tone: 'ghost',
+          size: 'xs',
+          icon: 'history',
+          testid: 'pr-prior-history'
+        })
+      );
+    view.append(title);
     const branch = { prId: pr.id };
     const history = this.controller.commitHistory(branch);
     if (!history) view.append(loading());

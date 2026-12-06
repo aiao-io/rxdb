@@ -2168,9 +2168,14 @@ export const collaborationEnglish: Record<string, string> = {
   '设置了工作台的配额：版本数 {v0} → {v1}，存储配额 {v2} → {v3}':
     'Set the workbench quota: versions {v0} → {v1}, storage {v2} → {v3}',
   部署默认值: 'deployment default',
+  正在读取数据模式: 'Loading the data schema',
+  这条分支还没有版本: 'This branch has no versions yet',
+  '分支「{v0}」，所有者 {v1}': 'Branch “{v0}”, owned by {v1}',
+  正在读取这条分支的改动: 'Loading the changes on this branch',
   '更新了分支 {v0}，变更请求 {v1} 随之改指到更新后的这条分支':
     'Updated branch {v0}; change request {v1} now points to the updated branch',
-  '覆盖了主干的更新 {v0} 处：': 'Overrides of main updates ({v0}):',
+  '覆盖了主干的更新 {v0} 处，与更新前不一致 {v1} 处':
+    'Overrides of main updates: {v0}; differences from before the update: {v1}',
   '另有 {v0} 处未逐一列出': '{v0} more not listed',
   超过工作台的配额: 'Workbench quota exceeded',
   配额必须是正整数: 'Quotas must be positive integers',

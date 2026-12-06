@@ -1763,3 +1763,107 @@ describe('分支管理的读取（ADMIN-US-253）', () => {
     await expect(denied.branchOverview(workspace, ['t1'])).rejects.toMatchObject({ code: 'forbidden' });
   });
 });
+
+describe('团队分支的查看改动（ADMIN-US-254 AC#1）', () => {
+  /** 主干 r → m1（分类 a）；分支从 m1 起步，t1 新增分类 b，t2…t205 逐个改它的名称，t205 另改 a 的名称。 */
+  function branchFixture() {
+    const link = (id: string, parent: string | null, kind = 'normal') => ({
+      id,
+      parent_id: parent,
+      kind,
+      candidate_id: null
+    });
+    const links: Record<string, ReturnType<typeof link>> = {
+      r: link('r', null, 'baseline'),
+      m1: link('m1', 'r', 'merge')
+    };
+    const tasks = Array.from({ length: 205 }, (_, index) => `t${index + 1}`);
+    tasks.forEach((id, index) => (links[id] = link(id, index ? tasks[index - 1] : 'm1')));
+    const unit = { unit_id: 'u', transaction_id: null, origin: 'local', sequence: 0, namespace: 'assets' };
+    const changes = tasks.map((id, index) => ({
+      ...unit,
+      commit_id: id,
+      entity: 'AssetCategory',
+      entity_id: 'b',
+      operation: index ? 'update' : 'insert',
+      patch: { name: `B${index + 1}` },
+      inverse_patch: index ? { name: `B${index}` } : null
+    }));
+    changes.push({
+      ...unit,
+      commit_id: 't205',
+      sequence: 1,
+      entity: 'AssetCategory',
+      entity_id: 'a',
+      operation: 'update',
+      patch: { name: 'A2' },
+      inverse_patch: { name: 'A1' }
+    });
+    const pages: Row[] = [];
+    const { source, queries } = memorySource(
+      {},
+      {
+        admin_shared_records: () => ({
+          head: 'm1',
+          records: [{ record_id: 'a', entity: 'AssetCategory', fields: { name: 'A1' } }]
+        }),
+        // 按页读：从 p_from 沿第一父走到 p_until（不含）或满 p_limit 个
+        admin_commit_path_page: args => {
+          pages.push(args);
+          const rows = [];
+          const until = (args['p_until'] as string | null) ?? null;
+          for (let cursor: string | null = String(args['p_from']); cursor && cursor !== until;) {
+            if (rows.length === Number(args['p_limit'])) break;
+            rows.push(links[cursor]);
+            cursor = links[cursor].parent_id;
+          }
+          return rows;
+        },
+        admin_commit_changes: args =>
+          changes.filter(change => (args['p_commit_ids'] as string[]).includes(change.commit_id))
+      }
+    );
+    return { source, queries, pages };
+  }
+
+  it('分支自己的版本链按页读（每页至多 100 个版本），给出起点到分支头的净改动；不调用不限长度的 admin_commit_path', async () => {
+    const { source, queries, pages } = branchFixture();
+    const reader = new CollaborationReader(() => source);
+    const diff = await reader.branchChanges(workspace, { head: 'm1', root: 'r' }, { base: 'm1', head: 't205' });
+    expect(diff).toEqual({
+      before: { a: { entity: 'AssetCategory', fields: { name: 'A1' } } },
+      after: {
+        a: { entity: 'AssetCategory', fields: { name: 'A2' } },
+        b: { entity: 'AssetCategory', fields: { name: 'B205' } }
+      },
+      changed: 2
+    });
+    expect(pages.every(page => page['p_limit'] === 100)).toBe(true);
+    // 净改动与分支头的内容各沿分支读一遍：205 个版本各读三页
+    expect(pages.filter(page => page['p_until'] === 'm1').map(page => page['p_from'])).toEqual([
+      't205',
+      't105',
+      't5',
+      't205',
+      't105',
+      't5'
+    ]);
+    expect(queries.some(query => query.view === 'admin_commit_path')).toBe(false);
+  });
+
+  it('分支在起点之后还没有版本时不发请求；读取函数返回 NULL 即无权访问', async () => {
+    const { source, queries } = branchFixture();
+    await expect(
+      new CollaborationReader(() => source).branchChanges(
+        workspace,
+        { head: 'm1', root: 'r' },
+        { base: 'm1', head: 'm1' }
+      )
+    ).resolves.toEqual({ before: {}, after: {}, changed: 0 });
+    expect(queries).toEqual([]);
+    const denied = new CollaborationReader(() => memorySource({}).source);
+    await expect(
+      denied.branchChanges(workspace, { head: 'm1', root: 'r' }, { base: 'm1', head: 't1' })
+    ).rejects.toMatchObject({ code: 'forbidden' });
+  });
+});

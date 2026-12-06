@@ -902,11 +902,12 @@ describe('接替条目逐处列出覆盖了主干的更新（ADMIN-US-259 AC#2�
     useLabels(assetLabels);
     try {
       const { controller, draw, part } = setup({
-        events: [succession({ taskId: 'task-2', prId: null, overrides: 3, overridden })]
+        events: [succession({ taskId: 'task-2', prId: null, overrides: 3, mismatches: 1, overridden })]
       });
       withSchema(controller, assetSchema);
       const node = part(draw(), 'audit-entry-overrides')!;
-      expect(node.textContent).toContain('覆盖了主干的更新 3 处：');
+      expect(node.textContent).toContain('覆盖了主干的更新 3 处，与更新前不一致 1 处');
+      expect(node.dataset).toMatchObject({ overrides: '3', mismatches: '1' });
       const items = [...node.querySelectorAll<HTMLElement>('[data-testid="audit-entry-override"]')];
       expect(items.map(item => item.textContent)).toEqual(['办公 · 名称', '资产 笔记本 · 整条记录']);
       expect(items.map(item => item.dataset['recordId'])).toEqual(['r-1', 'r-2']);
@@ -918,10 +919,15 @@ describe('接替条目逐处列出覆盖了主干的更新（ADMIN-US-259 AC#2�
     }
   });
 
-  it('没有覆盖、或升级前只有处数的接替条目没有逐处列表', () => {
-    const { draw, part } = setup({ events: [succession({ taskId: 'task-2', overrides: 0, overridden: [] })] });
-    expect(part(draw(), 'audit-entry-overrides')).toBeNull();
-    const legacy = setup({ events: [succession({ taskId: 'task-2', overrides: 2 })] });
+  it('没有覆盖时只写两个处数；只有处数的接替条目写明另有几处；步骤三之前没有处数的接替条目没有留痕', () => {
+    const none = setup({ events: [succession({ taskId: 'task-2', overrides: 0, mismatches: 0, overridden: [] })] });
+    withSchema(none.controller, undefined);
+    const node = none.part(none.draw(), 'audit-entry-overrides')!;
+    expect(node.textContent).toBe('覆盖了主干的更新 0 处，与更新前不一致 0 处');
+    const counted = setup({ events: [succession({ taskId: 'task-2', overrides: 2, mismatches: 0 })] });
+    withSchema(counted.controller, undefined);
+    expect(counted.part(counted.draw(), 'audit-entry-overrides')!.textContent).toContain('另有 2 处未逐一列出');
+    const legacy = setup({ events: [succession({ taskId: 'task-2' })] });
     expect(legacy.part(legacy.draw(), 'audit-entry-overrides')).toBeNull();
   });
 });

@@ -190,6 +190,8 @@ const projections = [
 const functions: [name: string, args: (head: string) => string][] = [
   ['admin_shared_records', () => 'NULL'],
   ['admin_commit_path', head => `'${head}', NULL`],
+  // 按页读的版本链（迁移 202612090254，ADMIN-US-254 AC#1 的查看改动）
+  ['admin_commit_path_page', head => `'${head}', NULL, 10`],
   ['admin_commit_lineage', () => `'commit-2'`],
   ['admin_commit_history', head => `'${head}', NULL, 10`],
   ['admin_commit_changes', () => `ARRAY['commit-1', 'commit-2']`],
@@ -1121,6 +1123,89 @@ describe('ADMIN-US-258 version history reads: records per version, origin branch
     });
     await expect(
       reader(outsider).compare(entry, { head: sharedHead, root }, { older: base, newer: 'commit-counts', base })
+    ).rejects.toMatchObject({ code: 'forbidden' });
+  });
+
+  it('ADMIN-US-254 AC#1：查看改动按页读分支自己的版本链（admin_commit_path_page，每页 1～100 个），只读成员给出与整段读取相同的净改动', async () => {
+    // 一条三个版本的分支：新增一个分类、改它的名称、再把主干上的分类改名
+    const base = sharedHead;
+    const start: Records = (await reader(admin).records(entry, sharedHead)).records;
+    const states: Records[] = [
+      { ...start, paged: { entity: 'AssetCategory', fields: { name: 'Paged 1' } } },
+      { ...start, paged: { entity: 'AssetCategory', fields: { name: 'Paged 2' } } }
+    ];
+    states.push({ ...states[1], category: { entity: 'AssetCategory', fields: { name: 'Paged main' } } });
+    await op(admin, { type: 'task', id: 'paged-branch', name: 'Paged', expectedHead: base });
+    const commits = states.map((next, index) =>
+      taskCommit({
+        id: `paged-${index + 1}`,
+        parent: index ? `paged-${index}` : base,
+        authorId: admin.id,
+        message: `Paged ${index + 1}`,
+        changes: diffAssets(index ? states[index - 1] : start, next)
+      })
+    );
+    await op(admin, { type: 'upload', register: null, taskId: 'paged-branch', expectedHead: base, commits });
+    const head = 'paged-3';
+    const pageOf = (who: Identity, from: string, limit: number) =>
+      as(
+        who,
+        async client =>
+          (
+            await client.query<{ value: { id: string; parent_id: string }[] | null }>(
+              'SELECT public.admin_commit_path_page($1, $2, $3, $4, $5) AS value',
+              [teamId, 'assets', from, base, limit]
+            )
+          ).rows[0].value
+      );
+    const whole = (
+      await as(
+        reviewer,
+        async client =>
+          (
+            await client.query<{ value: { id: string }[] }>(
+              'SELECT public.admin_commit_path($1, $2, $3, $4) AS value',
+              [teamId, 'assets', head, base]
+            )
+          ).rows[0].value
+      )
+    ).map(link => link.id);
+    expect(whole).toEqual(['paged-3', 'paged-2', 'paged-1']);
+    // 每页一个：逐页接着读与整段读取得到同样的链，按远近排序
+    const paged: string[] = [];
+    for (let cursor: string | null = head; cursor && cursor !== base;) {
+      const page: { id: string; parent_id: string }[] = (await pageOf(reviewer, cursor, 1))!;
+      expect(page).toHaveLength(1);
+      paged.push(page[0].id);
+      cursor = page[0].parent_id;
+    }
+    expect(paged).toEqual(whole);
+    expect((await pageOf(reviewer, head, 100))!.map(link => link.id)).toEqual(whole);
+    expect((await pageOf(reviewer, head, 2))!.map(link => link.id)).toEqual(['paged-3', 'paged-2']);
+    for (const limit of [0, 101])
+      expect(
+        await attempt(
+          reviewer,
+          `SELECT public.admin_commit_path_page('${teamId}', 'assets', '${head}', NULL, ${limit})`
+        ),
+        `limit ${limit}`
+      ).toMatch(/1 to 100 versions per page/);
+    expect(await pageOf(outsider, head, 10)).toBeNull();
+    const expected = await reader(reviewer).compare(
+      entry,
+      { head: sharedHead, root },
+      { older: base, newer: head, base }
+    );
+    expect(expected).toEqual({
+      before: { category: start['category'] },
+      after: { category: states[2]['category'], paged: states[2]['paged'] },
+      changed: 2
+    });
+    await expect(reader(reviewer).branchChanges(entry, { head: sharedHead, root }, { base, head })).resolves.toEqual(
+      expected
+    );
+    await expect(
+      reader(outsider).branchChanges(entry, { head: sharedHead, root }, { base, head })
     ).rejects.toMatchObject({ code: 'forbidden' });
   });
 });

@@ -225,6 +225,15 @@
       "dataImpact": "不改数据：只新增读取函数、授权与部分索引；建索引在迁移事务里短暂锁住分支状态表的写入",
       "rollback": "通常不回滚。必须撤销时：DROP FUNCTION public.admin_pr_page(text, text, bigint, integer)、public.admin_task_page(text, text, text, bigint, integer)、public.admin_notice_page(text, text, bigint, integer)，DROP INDEX admin_private.task_states_moved；撤销后新前端的团队页读取失败，须同时回退到经投影读窗口的前端",
       "forwardFix": "函数 CREATE OR REPLACE、索引 IF NOT EXISTS，修正后重跑迁移即可；行的紧凑约定要改时与 src/rows.ts 的 prRowOf()、taskRowOf()、noticeRowOf() 一起改，参数表要改时先删旧签名再建，并与 src/reader.ts 的 team()、notices() 一起改"
+    },
+    {
+      "name": "202612090254_branch_changes_page.sql",
+      "summary": "团队分支的查看改动（ADMIN-US-254 AC#1）：新增只读读取函数 public.admin_commit_path_page(p_team_id, p_app_id, p_from, p_until, p_limit)，从 p_from 沿第一父往回取到 p_until（不含）或满 p_limit 个版本为止（每页 1～100，超出报 22023），返回与 admin_commit_path() 同形状的版本链、按远近排序；只对可读成员返回、只授权给 authenticated。浏览器的查看改动按页读分支自己的版本链，单次响应只与页大小有关",
+      "reversible": true,
+      "previousRelease": "兼容：上一版前端与服务端不调用这个函数",
+      "dataImpact": "不改数据：只新增读取函数与授权",
+      "rollback": "通常不回滚。必须撤销时：DROP FUNCTION public.admin_commit_path_page(text, text, text, text, integer)；撤销后分支页的查看改动面板读取失败",
+      "forwardFix": "函数 CREATE OR REPLACE，修正后重跑迁移即可；参数表要改时先删旧签名再建，并与 src/reader.ts 的 branchChanges() 一起改"
     }
   ]
 }

@@ -447,6 +447,7 @@ describe('各事件的句子（ADMIN-US-259 AC#1、AC#2）', () => {
       ...(samples['succeed']['result'] as Record<string, unknown>),
       prId: 'pr-1',
       overrides: 2,
+      mismatches: 0,
       overridden: [
         { recordId: 'r-1', entity: 'AssetCategory', field: 'name', title: '办公', value: null },
         { recordId: 'r-2', entity: 'Asset', field: null, title: null, value: '笔记本' }
@@ -454,14 +455,22 @@ describe('各事件的句子（ADMIN-US-259 AC#1、AC#2）', () => {
     };
     const details = { ...samples['succeed'], result, snapshot: { branch: '调价', request: '三季度调价' } };
     expect(textOf('succeed', details)).toBe('更新了分支 调价，变更请求 三季度调价 随之改指到更新后的这条分支');
-    expect(auditOverrides(event('succeed', details))).toEqual({ places: result.overridden, total: 2 });
-    // 没有覆盖、升级前只有处数、不是接替：都没有逐处列表
+    expect(auditOverrides(event('succeed', details))).toEqual({ places: result.overridden, total: 2, mismatches: 0 });
+    // 步骤三之前写下的接替没有处数、不是接替：都没有留痕；只有处数（本故事收尾之前写下的）时没有逐处位置
     expect(auditOverrides(event('succeed'))).toBeNull();
-    expect(auditOverrides(event('succeed', { ...details, result: { ...result, overridden: undefined } }))).toBeNull();
     expect(auditOverrides(event('upload', details))).toBeNull();
+    expect(auditOverrides(event('succeed', { ...details, result: { ...result, overridden: undefined } }))).toEqual({
+      places: [],
+      total: 2,
+      mismatches: 0
+    });
     // 形状不对的一处跳过，其余照列
     const broken = { ...details, result: { ...result, overridden: [{ recordId: 7 }, result.overridden[0]] } };
-    expect(auditOverrides(event('succeed', broken))).toEqual({ places: [result.overridden[0]], total: 2 });
+    expect(auditOverrides(event('succeed', broken))).toEqual({
+      places: [result.overridden[0]],
+      total: 2,
+      mismatches: 0
+    });
   });
 
   it('对象名称：先取事件里记下的名称，其次是当前已读到的名称，都没有时显示短标识', () => {

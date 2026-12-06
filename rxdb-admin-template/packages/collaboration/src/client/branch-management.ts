@@ -11,6 +11,7 @@ import { CollaborationError, demand, type Member, type Task } from '../model.js'
 import type { BranchOverview } from '../reader.js';
 import { transferRecipients } from '../transfer.js';
 import { attentionActions, type AttentionItem } from './attention.js';
+import type { BranchChangesSource } from './branch-changes.js';
 import {
   branchRows,
   type BranchListFacts,
@@ -39,8 +40,10 @@ export interface BranchesSource {
   restore(row: BranchRow): Promise<void>;
   remove(row: BranchRow): Promise<void>;
   switchTo(row: BranchRow): Promise<void>;
-  /** 查看改动：历史页里这条分支的版本与逐字段改动 */
+  /** 查看改动：历史页里这条分支的版本与逐字段改动（我的分支，ADMIN-US-253） */
   changesPath(row: BranchRow): string;
+  /** 团队分支的查看改动面板（ADMIN-US-254 AC#1）：同事分支的净改动与版本，只读云端；行不在团队分支里时抛出 */
+  changes(row: BranchRow): BranchChangesSource;
   /** 关联的变更请求页 */
   requestPath(row: BranchRow): string | null;
   /**
@@ -231,6 +234,36 @@ export class BranchManagement implements BranchesSource {
 
   changesPath(row: BranchRow): string {
     return historyPath({ branch: row.id });
+  }
+
+  changes(row: BranchRow): BranchChangesSource {
+    const controller = this.#controller;
+    const task = this.#team?.find(item => item.id === row.id);
+    demand(task, 'stale', '版本已变化，请刷新后重试');
+    // 读取都在打开面板之后发出：离线时拒绝（需要联网），读的是此刻的工作台与主干头
+    const reading = () => {
+      const workspace = controller.workspace;
+      const snapshot = controller.snapshot;
+      demand(controller.online, 'offline', '当前离线：联网后再试，离线时不会发出请求');
+      demand(workspace && snapshot, 'stale', '版本已变化，请刷新后重试');
+      return { workspace, snapshot };
+    };
+    return {
+      id: task.id,
+      name: task.name,
+      owner: this.personName(task.ownerId),
+      members: controller.snapshot?.members ?? [],
+      user: controller.user,
+      schema: () => controller.schema(),
+      loadChanges: () => {
+        const { workspace, snapshot } = reading();
+        return controller.reader.branchChanges(workspace, { head: snapshot.head, root: snapshot.root }, task);
+      },
+      loadVersions: before => {
+        const { workspace } = reading();
+        return controller.reader.history(workspace, { head: task.head, until: task.base }, before ? { before } : {});
+      }
+    };
   }
 
   requestPath(row: BranchRow): string | null {

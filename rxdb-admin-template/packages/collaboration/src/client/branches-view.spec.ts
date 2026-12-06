@@ -59,6 +59,16 @@ function stub(
     remove: vi.fn(async (target: BranchRow) => void calls.push(`remove:${target.id}`)),
     switchTo: vi.fn(async (target: BranchRow) => void calls.push(`switch:${target.id}`)),
     changesPath: target => `/history?branch=${target.id}`,
+    changes: vi.fn((target: BranchRow) => ({
+      id: target.id,
+      name: target.name,
+      owner: `${target.ownerId}@example.test`,
+      members: [],
+      user: null,
+      schema: () => undefined,
+      loadChanges: vi.fn(async () => ({ before: {}, after: {}, changed: 0 })),
+      loadVersions: vi.fn(async () => ({ commits: [], nextBefore: null }))
+    })),
     requestPath: target => (target.request ? `/changes/${target.request.id}` : null),
     teamReadAt: () => (online ? null : Date.UTC(2026, 11, 6, 2, 0)),
     online: () => online,
@@ -377,6 +387,26 @@ describe('分支页（ADMIN-US-253）', () => {
     document.querySelector<HTMLButtonElement>('[data-testid="branch-delete-confirm"] [data-action="delete"]')!.click();
     await settle();
     expect(calls).toEqual(['remove:b']);
+  });
+
+  it('团队分支的查看改动打开只读面板（ADMIN-US-254 AC#1），不经站内导航；我的分支仍去历史页', async () => {
+    const changes = { action: 'changes' as const, blocked: null };
+    const { source } = stub({
+      mine: [row({ id: 'mine', registered: true, state: 'pushed', actions: [changes] })],
+      archived: [],
+      team: [row({ id: 'peer', name: '甲的调价', partition: 'team', ownerId: 'jia', actions: [changes] })]
+    });
+    const visited: string[] = [];
+    const node = host();
+    document.body.append(node);
+    mountBranches(node, { source, navigate: path => void visited.push(path) });
+    action(node, 'peer', 'changes').click();
+    const panel = await vi.waitFor(() => document.querySelector<HTMLElement>('[data-testid="branch-changes-panel"]')!);
+    expect(panel.dataset['branchId']).toBe('peer');
+    expect(source.changes).toHaveBeenCalledWith(expect.objectContaining({ id: 'peer' }));
+    action(node, 'mine', 'changes').click();
+    expect(visited).toEqual(['/history?branch=mine']);
+    panel.remove();
   });
 
   it('查看改动与变更请求经站内导航打开；挂载时读一次概览；卸载后不再跟随', () => {

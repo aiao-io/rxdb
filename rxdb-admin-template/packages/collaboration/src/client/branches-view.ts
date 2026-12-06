@@ -14,6 +14,7 @@
  * （`outgoing` 我发起、`incoming` 待我接收）。移交对话框见 `branch-transfer.ts`。
  */
 import { CollaborationError } from '../model.js';
+import { branchChangesPanel } from './branch-changes.js';
 import {
   aheadLabel,
   behindLabel,
@@ -217,6 +218,9 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
   function run(row: BranchRow, action: BranchRowAction): Promise<void> | void {
     if (action === 'rename') return renameDialog(row);
     if (action === 'delete') return deleteDialog(row);
+    // 查看改动：同事的分支在面板里只读查看（ADMIN-US-254 AC#1），我的分支去历史页（ADMIN-US-253）
+    if (action === 'changes' && (row.partition === 'team' || row.partition === 'team-archived'))
+      return perform(async () => branchChangesPanel(source.changes(row)));
     if (action === 'changes') return options.navigate(source.changesPath(row));
     if (action === 'transfer')
       return transferDialog({

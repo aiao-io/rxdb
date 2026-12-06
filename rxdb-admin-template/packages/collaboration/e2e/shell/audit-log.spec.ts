@@ -1474,7 +1474,7 @@ test(
       t('更新了分支 {v0}，变更请求 {v1} 随之改指到更新后的这条分支', { v0: title, v1: title })
     );
     const overrides = succeeded.getByTestId('audit-entry-overrides');
-    await expect(overrides).toContainText(t('覆盖了主干的更新 {v0} 处：', { v0: 1 }));
+    await expect(overrides).toContainText(t('覆盖了主干的更新 {v0} 处，与更新前不一致 {v1} 处', { v0: 1, v1: 0 }));
     await expect(overrides.getByTestId('audit-entry-override')).toHaveText([`我的取值 · ${t('名称')}`]);
     await expect(overrides).not.toContainText('主干的取值');
     for (const action of ['transfer_task', 'answer_transfer', 'cancel_transfer', 'succeed'])

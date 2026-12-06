@@ -411,6 +411,9 @@ function branchGovernance(
   };
 }
 
+/** 按页读版本链（`admin_commit_path_page`）时每页的版本数：读取函数允许的上限。 */
+export const pathPageSize = 100;
+
 /**
  * 协作数据的只读访问：浏览器经 Supabase 的只读投影读取团队页、PR 详情、通知、审计、回执与数据模式，提交与候选的内容
  * 由提交图在客户端推导（与服务端同一份 `derive.ts`）。全部不加锁、不写库，可见范围由投影的成员资格条件裁决：
@@ -957,6 +960,26 @@ export class CollaborationReader {
     return versionDiff(this.content(workspace, shared.head), shared, pair, limit);
   }
   /**
+   * 一条分支从起点到云端分支头的净改动（ADMIN-US-254 AC#1，团队分支的「查看改动」）：同 {@link compare}，只是分支自己的版本链经
+   * `admin_commit_path_page` 按页读（每页至多 {@link pathPageSize} 个版本），长期推送的分支单次响应也只与页大小有关。只读云端，不导入本机。
+   *
+   * @param workspace - 工作台
+   * @param shared - 当前共享头与根
+   * @param task - 分支的起点与云端分支头
+   * @param limit - 内容不同的记录数上限（缺省为单个版本的上限）
+   * @returns 净差异；分支在起点之后还没有版本时为空
+   */
+  branchChanges(
+    workspace: WorkspaceEntry,
+    shared: SharedBranch,
+    task: Pick<Task, 'base' | 'head'>,
+    limit?: number
+  ): Promise<VersionDiff> {
+    if (task.head === task.base) return Promise.resolve({ before: {}, after: {}, changed: 0 });
+    const pair = { older: task.base, newer: task.head, base: task.base };
+    return versionDiff(this.content(workspace, shared.head, 'paged'), shared, pair, limit);
+  }
+  /**
    * 下发接口（只读函数 `admin_commit_exchange`）：`known` 是客户端已有的提交（连同它们的全部祖先都不再下发），返回其后到分支头
    * 为止要导入的交换记录，按平台 `importCommits()` 收的批次排好——父先于子，最后一个是这一页的头，合并提交带进来的侧枝提交排在它前面；
    * 每条都经平台的 `parseCommitExchangeRecord()` 严格解析（`createdAt` 还原成 `Date`），可以原样交给 `importCommits()`。
@@ -1170,12 +1193,32 @@ export class CollaborationReader {
     return found;
   }
   /** 推导提交与候选内容用的读取：`expected` 是调用方手里的共享头，读到的共享记录必须正是这个版本。 */
-  private content(workspace: WorkspaceEntry, expected: string): ContentSource {
+  private content(workspace: WorkspaceEntry, expected: string, path: 'whole' | 'paged' = 'whole'): ContentSource {
     const source = this.source();
     const args = { p_team_id: workspace.teamId, p_app_id: workspace.appId };
     const readable = <T>(value: T | null): T => {
       demand(value !== null, 'forbidden', '当前用户没有操作权限');
       return value;
+    };
+    /** 按页读一段版本链：以每页最后一个版本的第一父接着读，走到终点、链断开或回到读过的版本（环交给 pathOf 拒绝）为止。 */
+    const pagedPath = async (from: string, until: string | null) => {
+      const rows: LinkRow[] = [];
+      const seen = new Set<string>();
+      let cursor: string | null = from;
+      while (cursor !== null && cursor !== until && !seen.has(cursor)) {
+        const page: LinkRow[] = readable(
+          await source.call<LinkRow[]>('admin_commit_path_page', {
+            ...args,
+            p_from: cursor,
+            p_until: until,
+            p_limit: pathPageSize
+          })
+        );
+        for (const row of page) seen.add(row.id);
+        rows.push(...page);
+        cursor = page.length === pathPageSize ? page[page.length - 1].parent_id : null;
+      }
+      return pathOf(rows, from, until);
     };
     return {
       commits: async ids => {
@@ -1184,6 +1227,7 @@ export class CollaborationReader {
       },
       path: async (from, until) => {
         if (from === until) return { links: [], reached: true };
+        if (path === 'paged') return pagedPath(from, until);
         const rows = readable(
           await source.call<LinkRow[]>('admin_commit_path', { ...args, p_from: from, p_until: until })
         );

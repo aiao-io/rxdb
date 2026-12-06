@@ -125,6 +125,10 @@ const levelNames: Readonly<Record<ProtectionLevel, string>> = Object.freeze({
 const objectKeys = [
   'id',
   'taskId',
+  // 接替的被接替分支与新旧起点（ADMIN-US-257 AC#3：审计写明原分支与接替分支、原起点与新起点，标识只进技术详情）
+  'succeededFrom',
+  'previousBase',
+  'base',
   'prId',
   'threadId',
   'commentId',
@@ -396,12 +400,14 @@ function succeedSentence(event: Audit, context: AuditContext): AuditRendered {
   });
 }
 
-/** 接替条目里逐处的覆盖位置与总处数（{@link auditOverrides}）。 */
+/** 接替条目的留痕（{@link auditOverrides}）：两个处数与逐处的覆盖位置。 */
 export interface AuditOverrides {
-  /** 写入时记下的位置（至多 `auditOverrideLimit` 处） */
+  /** 写入时记下的覆盖位置（至多 `auditOverrideLimit` 处；ADMIN-US-259 收尾之前写下的接替没有，为空） */
   readonly places: readonly OverridePlace[];
-  /** 覆盖的总处数（结果的 `overrides`） */
+  /** 覆盖了主干的更新的总处数（结果的 `overrides`） */
   readonly total: number;
+  /** 与更新前不一致的处数（结果的 `mismatches`） */
+  readonly mismatches: number;
 }
 
 /** 一处覆盖位置；形状不对（升级前或损坏的详情）时为 null。 */
@@ -415,20 +421,22 @@ function placeOf(value: unknown): OverridePlace | null {
 }
 
 /**
- * 接替条目里的「覆盖了主干的更新」（ADMIN-US-259 AC#2）：结果里逐处记下的记录与字段（写入时的记录名称两部分）与总处数。不是接替、
- * 没有覆盖或详情里没有逐处的记录（ADMIN-US-259 收尾之前写下的接替只有处数）时为 null。
+ * 接替条目的留痕（ADMIN-US-257 AC#3、ADMIN-US-259 AC#2）：覆盖了主干的更新与与更新前不一致的处数，以及结果里逐处记下的覆盖位置（写入时的
+ * 记录名称两部分）。不是接替、或结果里没有两个处数（ADMIN-US-257 步骤三之前写下的接替）时为 null；只有处数、没有逐处位置（ADMIN-US-259
+ * 收尾之前写下的）时位置为空。
  *
  * @param event - 审计事件
- * @returns 位置与总处数，或 null
+ * @returns 两个处数与覆盖位置，或 null
  */
 export function auditOverrides(event: Audit): AuditOverrides | null {
   if (event.action !== 'succeed') return null;
   const result = resultOf(event);
   const total = result?.['overrides'];
+  const mismatches = result?.['mismatches'];
+  if (typeof total !== 'number' || typeof mismatches !== 'number') return null;
   const listed = result?.['overridden'];
-  if (typeof total !== 'number' || total < 1 || !Array.isArray(listed)) return null;
-  const places = listed.map(placeOf).filter(place => place !== null);
-  return { places, total };
+  const places = Array.isArray(listed) ? listed.map(placeOf).filter(place => place !== null) : [];
+  return { places, total, mismatches };
 }
 
 /**

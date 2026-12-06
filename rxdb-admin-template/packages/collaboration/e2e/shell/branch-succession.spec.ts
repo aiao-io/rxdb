@@ -226,3 +226,135 @@ test(
     await admin.context.close();
   }
 );
+
+test(
+  '连续两次更新：变更请求指向最新的分支，第一次保留的值在新的合并预览里仍标「覆盖了主干的更新」；审核者从变更请求打开「更新前的历史」逐级回看两次更新之前的版本；审计有两条接替记录，各写明改指、两个处数，技术详情带原分支与新旧起点（AC#3，按 D-30 只在 React 上验收）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.setTimeout(300_000);
+    const fixture = await roleFixture(page.request);
+    const space = fixture.workbench;
+    const { admin: adminAccount, editor, reviewer } = fixture.accounts;
+    const suffix = randomUUID().slice(0, 6);
+    const owner = await accountContext(browser, baseURL, editor);
+    const admin = await accountContext(browser, baseURL, adminAccount);
+    /** 管理员把主干保护改成无需审核、一键合并一条分支、再改回需要审核。 */
+    const advanceMain = async (title: string, changes: Parameters<typeof mergedElsewhere>[4]) => {
+      const { policy } = await state(admin.page, fixture, space);
+      await act(admin.page, space, { type: 'policy', stages: [], expectedVersion: policy.version });
+      await mergedElsewhere(admin.page, fixture, adminAccount.id, title, changes);
+      await act(admin.page, space, {
+        type: 'policy',
+        stages: [{ id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] }],
+        expectedVersion: policy.version + 1
+      });
+    };
+    const catId = randomUUID();
+    const seed = `两次更新原名-${suffix}`;
+    await advanceMain(`两次更新种子-${suffix}`, insertCategory(seed, catId));
+    const title = `两次更新分支-${suffix}`;
+    const branch = await pushedElsewhere(owner.page, fixture, editor.id, title, [
+      ...renameCategory(catId, seed, '我的取值')
+    ]);
+    await advanceMain(`两次更新主干改名-${suffix}`, renameCategory(catId, seed, '主干的取值'));
+    const prId = randomUUID();
+    await act(owner.page, space, {
+      type: 'submit',
+      id: prId,
+      taskId: branch.taskId,
+      title,
+      description: '',
+      expectedSource: branch.source
+    });
+    // 第一次更新：保留自己的值
+    const firstBase = (await state(owner.page, fixture, space)).head;
+    const firstReplay = exchangeCommit(randomUUID(), firstBase, editor.id, '第一次更新', [
+      ...renameCategory(catId, '主干的取值', '我的取值')
+    ]);
+    const first = { id: randomUUID(), base: firstBase, head: firstReplay.commitId };
+    expect(
+      await act(owner.page, space, {
+        type: 'succeed',
+        id: first.id,
+        taskId: branch.taskId,
+        expectedHead: branch.source,
+        base: firstBase,
+        commits: [firstReplay]
+      })
+    ).toMatchObject({ prId, overrides: 1, mismatches: 0 });
+    // 主干又前进（与这条分支不冲突），第二次更新
+    await advanceMain(`两次更新无关的分类-${suffix}`, insertCategory(`无关的分类-${suffix}`));
+    const secondBase = (await state(owner.page, fixture, space)).head;
+    const secondReplay = exchangeCommit(randomUUID(), secondBase, editor.id, '第二次更新', [
+      ...renameCategory(catId, '主干的取值', '我的取值')
+    ]);
+    const second = randomUUID();
+    expect(
+      await act(owner.page, space, {
+        type: 'succeed',
+        id: second,
+        taskId: first.id,
+        expectedHead: first.head,
+        base: secondBase,
+        commits: [secondReplay]
+      })
+    ).toMatchObject({ prId, overrides: 1, mismatches: 0, previousBase: firstBase });
+    const [pr] = await rows<{ task_id: string; revision: number }>(
+      owner.page,
+      fixture,
+      `admin_prs?${scope(space)}&id=eq.${prId}&select=task_id,revision`
+    );
+    expect(pr.task_id).toBe(second);
+    await act(owner.page, space, { type: 'candidate', prId, expectedRevision: pr.revision, resolutions: [] });
+
+    await login(page, reviewer);
+    await openPr(page, `${title} · ${t('待审核')}`);
+    // 第一次更新时保留的那处，在新的合并预览里仍标覆盖了主干的更新
+    const override = page.getByTestId('pr-changes').locator('[data-testid="diff-flag"][data-flag="overrides-main"]');
+    await expect(override).toHaveCount(1, { timeout: 30_000 });
+    await expect(override).toContainText('主干的取值');
+    // 从变更请求打开「更新前的历史」：先是第一次更新出来的分支，「更早」翻到最初的分支
+    await page.getByTestId('pr-history').locator('summary').first().click();
+    await page.getByTestId('pr-prior-history').click();
+    const dialog = page.getByTestId('prior-history-dialog');
+    await expect(dialog).toHaveAttribute('data-task-id', first.id);
+    const versions = dialog.getByTestId('prior-history-list').getByTestId('history-row');
+    await expect(versions).toHaveCount(1, { timeout: 30_000 });
+    await expect(versions.first()).toContainText('第一次更新');
+    await expect(versions.first()).toContainText(editor.email);
+    await expect(versions.first().locator('time')).toHaveAttribute('datetime', /T/);
+    await dialog.getByTestId('prior-history-earlier').click();
+    await expect(dialog).toHaveAttribute('data-task-id', branch.taskId);
+    await expect(versions).toHaveCount(1, { timeout: 30_000 });
+    await expect(versions.first()).toContainText(title);
+    await expect(dialog.getByTestId('prior-history-earlier')).toHaveCount(0);
+    for (const testid of ['history-select', 'history-compare', 'history-restore'])
+      await expect(dialog.getByTestId(testid)).toHaveCount(0);
+    await dialog.getByTestId('prior-history-close').click();
+
+    // 管理员看审计：两条接替记录，各写明变更请求改指与两个处数；技术详情带原分支与新旧起点
+    await admin.page.goto('/audit?category=branches');
+    await expect(admin.page.getByTestId('audit-load-more').or(admin.page.getByTestId('audit-end'))).toBeVisible();
+    const succeeded = admin.page
+      .locator('[data-testid="audit-entry"][data-action="succeed"]')
+      .filter({ hasText: title });
+    await expect(succeeded).toHaveCount(2);
+    for (const index of [0, 1]) {
+      const entry = succeeded.nth(index);
+      await expect(entry).toContainText(
+        t('更新了分支 {v0}，变更请求 {v1} 随之改指到更新后的这条分支', { v0: title, v1: title })
+      );
+      await expect(entry.getByTestId('audit-entry-actor')).toHaveText(editor.email);
+      await expect(entry.getByTestId('audit-entry-overrides')).toContainText(
+        t('覆盖了主干的更新 {v0} 处，与更新前不一致 {v1} 处', { v0: 1, v1: 0 })
+      );
+      await entry.getByTestId('audit-entry-details').locator('summary').click();
+    }
+    // 新的在上：第二次更新的原分支是第一次更新出来的那条，起点从第一次的新起点换到第二次的
+    const details = (index: number) => succeeded.nth(index).getByTestId('audit-entry-details');
+    for (const id of [second, first.id, firstBase, secondBase]) await expect(details(0)).toContainText(id);
+    for (const id of [first.id, branch.taskId, firstBase]) await expect(details(1)).toContainText(id);
+    await owner.context.close();
+    await admin.context.close();
+  }
+);

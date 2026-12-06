@@ -1958,6 +1958,40 @@ describe('审核一屏完成：一屏布局、合并条件清单、离线、改�
     expect(root.querySelector('[data-disclosure-key="candidate-history:pr"]')).not.toBeNull();
   });
 
+  it('来源分支是更新出来的：版本历史旁有「更新前的历史」，打开只读对话框列出被接替的那条（ADMIN-US-257 AC#3）；没有更新过时没有', () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
+    value.loadAll();
+    value.open.add('pr-history:pr');
+    expect(testid(value.draw(), 'pr-prior-history')).toBeNull();
+    const snapshot = (value.view as unknown as { controller: CollaborationController }).controller.snapshot!;
+    const source = snapshot.tasks[0];
+    snapshot.tasks.splice(
+      0,
+      1,
+      { ...source, succeededFrom: 'old' },
+      {
+        ...source,
+        id: 'old',
+        head: 'old-head',
+        succeededFrom: null
+      }
+    );
+    Object.assign((value.view as unknown as { controller: object }).controller, {
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      versionFacts: () => new Map(),
+      historyBranches: () => undefined
+    });
+    const root = value.draw();
+    document.body.append(root);
+    testid(root, 'pr-prior-history')!.click();
+    const dialog = document.querySelector<HTMLElement>('[data-testid="prior-history-dialog"]')!;
+    expect(dialog.dataset['taskId']).toBe('old');
+    expect(value.branches).toContainEqual({ taskId: 'old' });
+    dialog.remove();
+    root.remove();
+  });
+
   it('从历史页打开变更请求（show 带 history）：版本与历史合并预览这一次展开显示', async () => {
     const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
     value.loadAll();

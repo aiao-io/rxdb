@@ -344,26 +344,35 @@ function entry(event: Audit, view: EntryView): HTMLElement {
 }
 
 /**
- * 接替条目里逐处的「覆盖了主干的更新」（`audit-entry-overrides`，ADMIN-US-259 AC#2）：记录用写入时记下的显示名，字段用数据模式里的标签
- * （数据模式还没读到时写字段名），整条记录的情形写「整条记录」；逐处记下的位置少于总处数时写明另有几处。
+ * 接替条目的留痕（`audit-entry-overrides`，ADMIN-US-257 AC#3、ADMIN-US-259 AC#2）：先写两个处数——覆盖了主干的更新与与更新前不一致的，
+ * 再逐处列出覆盖所在的记录与字段（`audit-entry-override`）：记录用写入时记下的显示名，字段用数据模式里的标签（数据模式还没读到时写字段名），
+ * 整条记录的情形写「整条记录」；逐处记下的位置少于总处数时写明另有几处。
  */
 function overridesNode(overrides: AuditOverrides, schema: SchemaManifest | undefined): HTMLElement {
   const node = element('div', '', 'text-sm');
   node.dataset['testid'] = 'audit-entry-overrides';
-  node.append(element('p', tx('覆盖了主干的更新 {v0} 处：', { v0: overrides.total }), 'font-medium', true));
-  const list = element('ul', '', 'list-disc pl-5');
-  for (const place of overrides.places) {
-    const label =
-      place.field === null ? tx('整条记录')
-      : schema ? tx(fieldText(schema, place.entity, place.field))
-      : place.field;
-    const item = element('li', '', '', true);
-    item.dataset['testid'] = 'audit-entry-override';
-    item.dataset['recordId'] = place.recordId;
-    item.append(withUserContent('{v0} · {v1}', { v0: nameText(place.entity, place), v1: label }, 'v0'));
-    list.append(item);
+  node.dataset['overrides'] = String(overrides.total);
+  node.dataset['mismatches'] = String(overrides.mismatches);
+  const counts = tx('覆盖了主干的更新 {v0} 处，与更新前不一致 {v1} 处', {
+    v0: overrides.total,
+    v1: overrides.mismatches
+  });
+  node.append(element('p', counts, 'font-medium', true));
+  if (overrides.places.length) {
+    const list = element('ul', '', 'list-disc pl-5');
+    for (const place of overrides.places) {
+      const label =
+        place.field === null ? tx('整条记录')
+        : schema ? tx(fieldText(schema, place.entity, place.field))
+        : place.field;
+      const item = element('li', '', '', true);
+      item.dataset['testid'] = 'audit-entry-override';
+      item.dataset['recordId'] = place.recordId;
+      item.append(withUserContent('{v0} · {v1}', { v0: nameText(place.entity, place), v1: label }, 'v0'));
+      list.append(item);
+    }
+    node.append(list);
   }
-  node.append(list);
   const rest = overrides.total - overrides.places.length;
   if (rest > 0) node.append(element('p', tx('另有 {v0} 处未逐一列出', { v0: rest }), 'text-base-content/70', true));
   return node;
