@@ -1,0 +1,393 @@
+{
+  "dateLocal": "2026-12-06",
+  "testedSource": "b24e9f23d7b74e5668018a6fdfbbe6c6b510f96a",
+  "scope": "Read-only observation of the existing production deployment and isolated Chromium profiles. The local frozen build pre-dates this observation and is not the original upload inventory. No upload, edge change, or latest-branch release.",
+  "deployment": {
+    "id": "75112ae0-2504-4e08-8ba2-953c65e5f111",
+    "branchReportedByPages": "main",
+    "sourceReportedByPages": "e7e2450",
+    "independentUrl": "https://75112ae0.aiao-desktop.pages.dev"
+  },
+  "baseline": {
+    "source": "57350d706979c772cacb5c27ce641a83aac29b6b",
+    "priorEvidence": "post-f84bcf24a-targeted-verification.json",
+    "artifact": {
+      "files": 645,
+      "inventorySha256": "7c4b58f3448de2330013f01cc5f9eae61bab4f16553915c7ede89f54f2614837",
+      "index": {
+        "path": "index.html",
+        "size": 5544,
+        "sha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4"
+      },
+      "entries": [
+        {
+          "path": "main-PTWH67XJ.js",
+          "size": 4957,
+          "sha256": "ba1005c7b3bf81b97666b2dfa68971424e272d18e48f02a870604e81d25761a4"
+        }
+      ]
+    }
+  },
+  "previousDeploymentNegativeControl": {
+    "previousDeploymentPrefix": "fc005f99",
+    "previousPin": "c2c1c3fa370f6bb4a540afba1c3089426042d3d6ae4245e560a370a244e68ef3",
+    "observedPin": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+    "mismatchedResponses": 6,
+    "exit": 1,
+    "logSha256": "4edbe3c6ad866a6e637261e3946d8e91b3735b2d68bf7a0e13d26a23919944b3"
+  },
+  "productionPreflight": {
+    "before": {
+      "startedAtLocal": "2026-12-06T14:45:29+0800",
+      "endedAtLocal": "2026-12-06T14:45:44+0800",
+      "exit": 0,
+      "addresses": 3,
+      "headerVariantsPerAddress": 2,
+      "logSha256": "3f4602eec0430c7f11ff11c1bd8dc323cbfaa9c6b43352baccd22e02ec612875"
+    },
+    "after": {
+      "startedAtLocal": "2026-12-06T14:57:33+08:00",
+      "endedAtLocal": "2026-12-06T14:57:47+08:00",
+      "exit": 0,
+      "addresses": 3,
+      "headerVariantsPerAddress": 2,
+      "logSha256": "8d0d7496afdcdaa544c13c880fbf951bff6c683aa2d63cea791bfdbf39006688"
+    }
+  },
+  "aliasHttpInspection": {
+    "format": "aiao-desktop.inspect-live",
+    "version": 2,
+    "measuredAt": "2026-12-06T06:45:51.264Z",
+    "source": {
+      "sha": "b24e9f23d7b74e5668018a6fdfbbe6c6b510f96a",
+      "changes": ""
+    },
+    "environment": {
+      "os": "darwin",
+      "release": "27.2.0",
+      "node": "v26.12.0"
+    },
+    "command": "pnpm nx run aiao-desktop:inspect-live -- --expected-index-sha256=<摘要> --output=<文件>",
+    "entries": [
+      {
+        "url": "https://aiao-desktop.pages.dev/",
+        "status": 200,
+        "location": null,
+        "headers": {
+          "Cross-Origin-Opener-Policy": "same-origin",
+          "Cross-Origin-Embedder-Policy": "require-corp",
+          "X-Frame-Options": "SAMEORIGIN"
+        },
+        "bytes": 5544,
+        "sha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+        "problems": []
+      },
+      {
+        "url": "https://desktop.aiao.io/",
+        "status": 200,
+        "location": null,
+        "headers": {
+          "Cross-Origin-Opener-Policy": "same-origin",
+          "Cross-Origin-Embedder-Policy": "require-corp",
+          "X-Frame-Options": "SAMEORIGIN"
+        },
+        "bytes": 5544,
+        "sha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+        "problems": []
+      }
+    ],
+    "sameEntrypoint": true,
+    "chromiumHeaders": {
+      "entries": [
+        {
+          "url": "https://aiao-desktop.pages.dev/",
+          "status": 200,
+          "location": null,
+          "headers": {
+            "Cross-Origin-Opener-Policy": "same-origin",
+            "Cross-Origin-Embedder-Policy": "require-corp",
+            "X-Frame-Options": "SAMEORIGIN"
+          },
+          "bytes": 5544,
+          "sha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+          "problems": []
+        },
+        {
+          "url": "https://desktop.aiao.io/",
+          "status": 200,
+          "location": null,
+          "headers": {
+            "Cross-Origin-Opener-Policy": "same-origin",
+            "Cross-Origin-Embedder-Policy": "require-corp",
+            "X-Frame-Options": "SAMEORIGIN"
+          },
+          "bytes": 5544,
+          "sha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+          "problems": []
+        }
+      ],
+      "sameEntrypoint": true,
+      "matchesPlain": true
+    },
+    "expectedIndexSha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+    "passed": true,
+    "exit": 0
+  },
+  "chromiumDomains": {
+    "format": "aiao-desktop.verify-domains",
+    "version": 2,
+    "measuredAt": "2026-12-06T06:47:06.032Z",
+    "source": "b24e9f23d+workspace",
+    "environment": {
+      "os": "darwin",
+      "release": "27.2.0",
+      "node": "v26.12.0",
+      "headless": true,
+      "chromium": "159.0.8154.6"
+    },
+    "mode": "live",
+    "expectedIndexSha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+    "entries": [
+      {
+        "requestedOrigin": "https://aiao-desktop.pages.dev",
+        "actualOrigin": "https://aiao-desktop.pages.dev",
+        "redirected": false,
+        "status": 200,
+        "indexSha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+        "problems": []
+      },
+      {
+        "requestedOrigin": "https://aiao-desktop.pages.dev",
+        "actualOrigin": "https://aiao-desktop.pages.dev",
+        "redirected": false,
+        "status": 200,
+        "indexSha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+        "problems": []
+      },
+      {
+        "requestedOrigin": "https://desktop.aiao.io",
+        "actualOrigin": "https://desktop.aiao.io",
+        "redirected": false,
+        "status": 200,
+        "indexSha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+        "problems": []
+      },
+      {
+        "requestedOrigin": "https://desktop.aiao.io",
+        "actualOrigin": "https://desktop.aiao.io",
+        "redirected": false,
+        "status": 200,
+        "indexSha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+        "problems": []
+      },
+      {
+        "requestedOrigin": "https://aiao-desktop.pages.dev",
+        "actualOrigin": "https://aiao-desktop.pages.dev",
+        "redirected": false,
+        "status": 200,
+        "indexSha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+        "problems": []
+      },
+      {
+        "requestedOrigin": "https://desktop.aiao.io",
+        "actualOrigin": "https://desktop.aiao.io",
+        "redirected": false,
+        "status": 200,
+        "indexSha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+        "problems": []
+      }
+    ],
+    "storage": {
+      "legacy": {
+        "fileSha256": "0c62cf47b609aab773f0ade5f3e28eb5e82e34d75bf0110d65a337829acf7a46",
+        "accent": "green",
+        "checks": {
+          "ownsFolder": true,
+          "ownsFileBody": true,
+          "ownsNote": true,
+          "ownsPreference": true,
+          "excludesOtherFolder": true,
+          "excludesOtherFile": true,
+          "excludesOtherNote": true
+        }
+      },
+      "custom": {
+        "fileSha256": "6e1711dfc3bec2c186c0374e5a674f4ddb4104bfd4c8ce1640d059bd86ae1ea9",
+        "accent": "purple",
+        "checks": {
+          "ownsFolder": true,
+          "ownsFileBody": true,
+          "ownsNote": true,
+          "ownsPreference": true,
+          "excludesOtherFolder": true,
+          "excludesOtherFile": true,
+          "excludesOtherNote": true
+        }
+      }
+    },
+    "pageErrors": [],
+    "passed": true,
+    "serviceWorkersBlocked": true,
+    "exit": 0
+  },
+  "chromiumAiaoCode": {
+    "format": "aiao-desktop.verify-aiao-code",
+    "version": 1,
+    "measuredAt": "2026-12-06T06:47:50.592Z",
+    "source": {
+      "sha": "b24e9f23d7b74e5668018a6fdfbbe6c6b510f96a",
+      "changes": ""
+    },
+    "environment": {
+      "os": "darwin",
+      "release": "27.2.0",
+      "arch": "arm64",
+      "cpu": "Apple M1 Max",
+      "node": "v26.12.0",
+      "headless": true,
+      "browser": "159.0.8154.6"
+    },
+    "target": "https://vscode.aiao.io",
+    "desktop": "https://desktop.aiao.io",
+    "expectedIndexSha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+    "checks": {
+      "workbenchReady": true,
+      "crossOriginIsolated": true,
+      "terminalRuns": true,
+      "ownTitleBar": true,
+      "titleBarDragsWindow": true,
+      "maximizeButtonZooms": true,
+      "restoreKeepsWorkbench": true,
+      "reopenKeepsProject": true,
+      "noDesktopErrors": true
+    },
+    "timings": {
+      "firstReadyMs": 2868,
+      "terminalRunningMs": 3942,
+      "reopenReadyMs": 1550
+    },
+    "desktopErrors": [],
+    "appConsoleErrors": [],
+    "appPageErrors": [],
+    "artifact": {
+      "entryUrl": "https://desktop.aiao.io/?boot=0",
+      "requestedOrigin": "https://desktop.aiao.io",
+      "actualOrigin": "https://desktop.aiao.io",
+      "redirected": false,
+      "status": 200,
+      "indexSha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+      "problems": []
+    },
+    "status": "passed",
+    "exit": 0
+  },
+  "chromiumPwa": {
+    "startedAt": "2026-12-06T06:48:50.169Z",
+    "chromium": "159.0.8154.6",
+    "expectedIndexSha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+    "observations": [
+      {
+        "origin": "https://aiao-desktop.pages.dev",
+        "pageErrors": [],
+        "first": {
+          "requestedOrigin": "https://aiao-desktop.pages.dev",
+          "actualOrigin": "https://aiao-desktop.pages.dev",
+          "redirected": false,
+          "status": 200,
+          "indexSha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+          "problems": []
+        },
+        "registration": {
+          "scope": "https://aiao-desktop.pages.dev/",
+          "scriptURL": "https://aiao-desktop.pages.dev/ngsw-worker.js"
+        },
+        "installabilityErrors": [],
+        "controlled": {
+          "requestedOrigin": "https://aiao-desktop.pages.dev",
+          "actualOrigin": "https://aiao-desktop.pages.dev",
+          "redirected": false,
+          "status": 200,
+          "indexSha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+          "problems": []
+        },
+        "offline": {
+          "requestedOrigin": "https://aiao-desktop.pages.dev",
+          "actualOrigin": "https://aiao-desktop.pages.dev",
+          "redirected": false,
+          "status": 200,
+          "indexSha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+          "problems": [],
+          "fromServiceWorker": true
+        },
+        "crossOriginIsolated": true,
+        "syntheticData": {
+          "folder": true,
+          "dark": true,
+          "note": true
+        },
+        "passed": true
+      },
+      {
+        "origin": "https://desktop.aiao.io",
+        "pageErrors": [],
+        "first": {
+          "requestedOrigin": "https://desktop.aiao.io",
+          "actualOrigin": "https://desktop.aiao.io",
+          "redirected": false,
+          "status": 200,
+          "indexSha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+          "problems": []
+        },
+        "registration": {
+          "scope": "https://desktop.aiao.io/",
+          "scriptURL": "https://desktop.aiao.io/ngsw-worker.js"
+        },
+        "installabilityErrors": [],
+        "controlled": {
+          "requestedOrigin": "https://desktop.aiao.io",
+          "actualOrigin": "https://desktop.aiao.io",
+          "redirected": false,
+          "status": 200,
+          "indexSha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+          "problems": []
+        },
+        "offline": {
+          "requestedOrigin": "https://desktop.aiao.io",
+          "actualOrigin": "https://desktop.aiao.io",
+          "redirected": false,
+          "status": 200,
+          "indexSha256": "2e0bb5165191a0ace363c56992bec4194f1d3249982cdca27cadb27ba61c9cc4",
+          "problems": [],
+          "fromServiceWorker": true
+        },
+        "crossOriginIsolated": true,
+        "syntheticData": {
+          "folder": true,
+          "dark": true,
+          "note": true
+        },
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "endedAt": "2026-12-06T06:49:15.590Z",
+    "scope": "Actual worker control, Chromium installability eligibility (not a physical install), per-context offline reload and synthetic data persistence. Not install UI or a cross-version PWA update.",
+    "exit": 0,
+    "procedure": [
+      "Create a fresh Chromium context with Service Workers allowed for each HTTPS alias.",
+      "Navigate to /?boot=0 and bind the first navigation body to the independent index SHA-256; wait for Dock and the /ngsw-worker.js controller on that origin.",
+      "Use Chromium Page.getInstallabilityErrors; require none. Reload, verify the same index, then create a synthetic Finder folder and note and select Dark Mode.",
+      "Set only the browser context offline and reload. Require a same-digest response from the Service Worker, a visible Dock, cross-origin isolation and the same folder, note and dark setting. Destroy the context without touching a normal browser profile."
+    ]
+  },
+  "frozenCandidateByteReadback": {
+    "statusAtBrowserCheckpoint": "in-progress",
+    "strictAcceptanceProven": false
+  },
+  "limits": {
+    "originalUploadInventoryProven": false,
+    "newCandidatePublished": false,
+    "edgeConfigurationChanged": false,
+    "nativeOrLanAcceptance": false
+  }
+}
