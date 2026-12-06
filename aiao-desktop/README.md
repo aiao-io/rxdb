@@ -155,8 +155,16 @@ pnpm nx run aiao-desktop:deploy --preview   # 发布到 Preview 分支（https:/
 
 `preflight-production` 与上传前共用 Pages 核对流程。只读命令要求项目已有生产部署，并核对回滚点和域名绑定。`deploy` 和 `preflight-production` 都可附加 `--previous-index-sha256=<独立留存的旧版入口摘要>`，再核对旧版入口字节。
 
+要发布已经通过门禁的候选，先从独立验收记录取得完整产物摘要，再对冻结候选执行：
+
+```bash
+pnpm nx run aiao-desktop:deploy --excludeTaskDependencies -- --dry-run "--expected-artifact-sha256=$VERIFIED_ARTIFACT_SHA256"
+```
+
+这一用法只适用于已完成正式构建、密钥扫描和产品门禁，且把原字节放在 `dist/aiao-desktop/apps/web/browser` 的隔离工作树。`--excludeTaskDependencies` 防止再次构建，即使仅 `ngsw.json` 时间戳变了也会被拒绝。不要从这次 dry-run 的输出反抄事前摘要。获得发布授权以后，保留摘要参数、移除 `--dry-run` 才会发布。
+
 1. Nx 先完成 web 的正式构建与 `audit-secrets`。
-2. 检查产物：有 `index.html`、`ngsw.json`、`ngsw-worker.js` 与 `_headers`。PWA 版本清单必须覆盖入口，每个缓存分组列出的相对站点路径都须存在于产物，缓存摘要与其实际字节一致。此检查不改写清单或时间戳。`_headers` 的 `/*` 规则里 COOP / COEP / X-Frame-Options 各恰好一次。实际发布前，把清单内文件复制到私有临时目录，核对全部字节数与 SHA-256，并重新扫描副本的密钥；有差异则不查询项目、不上传。文件摘要只在本次发布期间保存在内存中，用于上传后的线上对账。dry-run 到产物检查为止。
+2. 检查产物：有 `index.html`、`ngsw.json`、`ngsw-worker.js` 与 `_headers`。PWA 版本清单必须覆盖入口，每个缓存分组列出的相对站点路径都须存在于产物，缓存摘要与其实际字节一致。此检查不改写清单或时间戳。`_headers` 的 `/*` 规则里 COOP / COEP / X-Frame-Options 各恰好一次。完整产物 SHA-256 以相对路径排序的 `[{path,size,sha256}, …]` 的紧凑 JSON（UTF-8）计算；指定 `--expected-artifact-sha256` 时先比对，不符就不复制、不访问 Pages。实际发布还会把清单内文件复制到私有临时目录，核对全部字节数与 SHA-256，并重新扫描副本的密钥。逐文件指纹保存在内存中，用于上传后的线上对账。dry-run 到产物及摘要检查为止。
 3. 首次生产发布可新建 Pages 项目。已有生产部署时，核对其编号、独立地址、所属项目、生产分支和自定义域名绑定，并记录回滚点。提供旧版入口摘要时，普通及 Chromium 请求头下的旧版入口都必须匹配该摘要，依此核对独立地址、生产别名和所有绑定域。Preview 独立发布。
 4. `wrangler pages deploy` 只上传上述副本，结束后清理；结构化输出的部署 UUID 必须与独立地址对应，不能指回上一版回滚点。返回身份不符时先查 Pages 面板，不核对错误地址或直接重试。验证后日志打印本次上传的入口 SHA-256。分支显式给 `main`，在功能分支上执行也不会误发到 Preview。wrangler 子进程有时限（查询 5 分钟，含首次下载；上传 10 分钟），网络停滞时终止整个进程组并失败，信息提醒到 Pages 面板核对是否已产生部署。
 5. 线上对账：部署地址的每个文件与实际上传副本的字节数、SHA-256 一致且都带上述响应头，要求立即一致；生产 Pages 别名、已绑定的自定义域名与 Preview 别名（仅在对应环境检查）核对入口 `index.html`、PWA 清单 `ngsw.json` 和 Service Worker `ngsw-worker.js`。三个文件必须在同一轮匹配上传指纹和响应头，入口用普通及 Chromium 导航请求头各核对一次；这不代替真实浏览器验收。别名返回 200 但内容或响应头不符时，在 2 分钟的传播窗口内间隔 5 秒重查整组文件，请求另有超时；404、重定向及请求重试后仍失败不再等传播。新项目的子域名证书要几分钟才签发，命令会等它就绪。

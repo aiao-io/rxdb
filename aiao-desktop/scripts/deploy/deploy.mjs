@@ -2,6 +2,7 @@
 //   pnpm nx run aiao-desktop:deploy
 // Nx 先完成正式构建与密钥扫描；本脚本再检查产物、必要时新建 Pages 项目、上传，并把线上文件与实际交给上传工具的产物逐个对账。
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { setDefaultResultOrder } from 'node:dns';
 import { copyFile, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
@@ -17,15 +18,34 @@ import { runProcess } from './run-process.mjs';
 import { deploymentOrigin, projectDomain, releaseAliasTargets } from './upload-inventory.mjs';
 
 const USAGE =
-  'pnpm nx run aiao-desktop:deploy -- [--dry-run] [--preview] [--previous-index-sha256=<摘要>]；只读预检用 aiao-desktop:preflight-production';
+  'pnpm nx run aiao-desktop:deploy -- [--dry-run] [--preview] [--previous-index-sha256=<摘要>] [--expected-artifact-sha256=<摘要>]；只读预检用 aiao-desktop:preflight-production';
 const previousPinFlag = '--previous-index-sha256';
+const artifactPinFlag = '--expected-artifact-sha256';
+const digestFlags = [
+  [previousPinFlag, 'previousIndexSha256'],
+  [artifactPinFlag, 'expectedArtifactSha256']
+];
 const isDigest = value => typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value);
 
-function checkOptions({ previousIndexSha256, preview, dryRun, preflightProduction }) {
+function checkOptions(options) {
+  const { previousIndexSha256, expectedArtifactSha256, preview, dryRun, preflightProduction } = options;
   if (preflightProduction && (preview || dryRun)) throw new Error('生产只读预检不能与 Preview 或 --dry-run 并用。');
-  if (previousIndexSha256 === undefined) return;
-  if (preview) throw new Error(`${previousPinFlag} 只用于生产发布，不能与 Preview 并用。`);
-  if (!isDigest(previousIndexSha256)) throw new Error(`${previousPinFlag} 必须是 64 位小写十六进制 SHA-256。`);
+  if (preflightProduction && expectedArtifactSha256 !== undefined)
+    throw new Error(`${artifactPinFlag} 核对的是待发布产物，不能与生产只读预检并用。`);
+  if (preview && previousIndexSha256 !== undefined)
+    throw new Error(`${previousPinFlag} 只用于生产发布，不能与 Preview 并用。`);
+  for (const [flag, key] of digestFlags) {
+    if (options[key] !== undefined && !isDigest(options[key]))
+      throw new Error(`${flag} 必须是 64 位小写十六进制 SHA-256。`);
+  }
+}
+
+function parseDigestArg(argument, options) {
+  const match = digestFlags.find(([flag]) => argument.startsWith(`${flag}=`));
+  if (!match) throw new Error(`未知参数 ${argument}。用法：${USAGE}`);
+  const [flag, key] = match;
+  if (Object.hasOwn(options, key)) throw new Error(`${flag} 不能重复指定。`);
+  options[key] = argument.slice(flag.length + 1);
 }
 
 /**
@@ -39,10 +59,7 @@ export function parseArgs(argv) {
     if (argument === '--dry-run') options.dryRun = true;
     else if (argument === '--preview') options.preview = true;
     else if (argument === '--preflight-production') options.preflightProduction = true;
-    else if (argument.startsWith(`${previousPinFlag}=`)) {
-      if (Object.hasOwn(options, 'previousIndexSha256')) throw new Error(`${previousPinFlag} 不能重复指定。`);
-      options.previousIndexSha256 = argument.slice(previousPinFlag.length + 1);
-    } else throw new Error(`未知参数 ${argument}。用法：${USAGE}`);
+    else parseDigestArg(argument, options);
   }
   checkOptions(options);
   return options;
@@ -412,8 +429,16 @@ export async function runDeploy(options, deps) {
     for (const problem of problems) log(`❌ ${problem}`);
     return { ok: false };
   }
+  const artifactSha256 = createHash('sha256').update(JSON.stringify(files)).digest('hex');
+  if (options.expectedArtifactSha256 !== undefined && artifactSha256 !== options.expectedArtifactSha256) {
+    log(
+      `❌ 已验产物摘要不一致：期望 ${options.expectedArtifactSha256}，实际 ${artifactSha256}。不查询 Pages、不上传。`
+    );
+    return { ok: false };
+  }
   const total = files.reduce((sum, file) => sum + file.size, 0);
   log(`✅ 产物检查：${files.length} 个文件，${formatBytes(total)}，托管响应头（跨源隔离、防嵌入）齐全`);
+  log(`   候选完整产物 SHA-256：${artifactSha256}`);
 
   const versionFiles = releaseVersionFiles(files);
   const entrySha256 = versionFiles.find(file => file.path === 'index.html').sha256;
