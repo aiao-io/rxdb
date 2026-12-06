@@ -135,6 +135,65 @@ test('parseArgs：默认发布到生产；识别 --dry-run 与 --preview；未�
   );
 });
 
+const candidateInventorySha256 = createHash('sha256').update(JSON.stringify(FILES)).digest('hex');
+const candidateInventoryArg = `--expected-artifact-sha256=${candidateInventorySha256}`;
+
+test('已验产物摘要允许 dry-run 或发布，但拒绝重复、非法或生产只读预检中的候选摘要', () => {
+  assert.deepEqual(parseArgs(['--dry-run', candidateInventoryArg]), {
+    dryRun: true,
+    preview: false,
+    expectedArtifactSha256: candidateInventorySha256
+  });
+  assert.throws(() => parseArgs([candidateInventoryArg, candidateInventoryArg]), /重复/u);
+  assert.throws(() => parseArgs(['--expected-artifact-sha256=bad']), /SHA-256/u);
+  assert.throws(() => parseArgs(['--preflight-production', candidateInventoryArg]), /只读预检/u);
+});
+
+test('匹配完整产物摘要时 dry-run 打印摘要，不查询 Pages 或上传', async () => {
+  const { deps, calls } = fakeDeps();
+  assert.deepEqual(await runDeploy(parseArgs(['--dry-run', candidateInventoryArg]), deps), { ok: true, dryRun: true });
+  assert.ok(calls.log.some(line => line.includes(candidateInventorySha256)));
+  assert.deepEqual(calls.wrangler, []);
+  assert.deepEqual(calls.deploy, []);
+});
+
+test('首页字节相同但 ngsw.json 变动时，在复制和查询 Pages 前拒绝发布', async () => {
+  const { deps, calls } = fakeDeps();
+  deps.checkDist = async () => ({
+    files: FILES.map(file => (file.path === 'ngsw.json' ? { ...file, sha256: 'f'.repeat(64) } : file)),
+    problems: []
+  });
+  deps.withUploadSnapshot = () => assert.fail('不能复制未经门禁确认的产物');
+  const result = await runDeploy(parseArgs([candidateInventoryArg]), deps);
+  assert.equal(result.ok, false);
+  assert.deepEqual(calls.wrangler, []);
+  assert.deepEqual(calls.deploy, []);
+  assert.ok(calls.log.some(line => line.includes('已验产物摘要不一致')));
+});
+
+test('完整产物摘要匹配时仍需检查私有上传副本，线上继续使用原完整指纹', async () => {
+  const { deps, calls } = fakeDeps();
+  const checked = [];
+  const check = deps.checkDist;
+  const verify = deps.checkLive;
+  deps.checkDist = path => {
+    checked.push(path);
+    return check(path);
+  };
+  deps.checkLive = options => {
+    if (options.baseUrl === 'https://abc12345.aiao-desktop.pages.dev') assert.deepEqual(options.files, FILES);
+    return verify(options);
+  };
+  deps.withUploadSnapshot = (_source, _files, upload) => upload('/private/dist-snapshot');
+  const result = await runDeploy(parseArgs([candidateInventoryArg]), deps);
+  assert.equal(result.ok, true);
+  assert.deepEqual(checked, [CONFIG.distDir, '/private/dist-snapshot']);
+  assert.deepEqual(
+    calls.live[0].files,
+    FILES.map(file => file.path)
+  );
+});
+
 test('wranglerEnv：补上 IPv6 优先的 DNS 顺序，已有设置时保持原样', () => {
   assert.equal(wranglerEnv({}).NODE_OPTIONS, '--dns-result-order=ipv6first');
   assert.equal(

@@ -54,6 +54,14 @@ pnpm nx run aiao-desktop:verify
 
 它会跑需求门禁及其测试、密钥扫描及其测试、web 的 lint / typecheck / build / 逐文件覆盖率，以及 e2e 的 lint / 脚本测试 / 夹具自检 / Chromium 冒烟。单独跑冒烟用 `pnpm nx run aiao-desktop-e2e:e2e`，首次运行前要装好 Playwright 的 Chromium。冒烟覆盖的行为见 [ADESK-US-101](requirements/stories/desktop/ADESK-US-101-desktop-shell-baseline.md)。
 
+如果测试机无法驱动实际音频设备，可用 `--virtual-audio-output` 对照无头 Chromium 的软件路径，例如：
+
+```bash
+pnpm nx run aiao-desktop-e2e:e2e -- --channel=chromium --virtual-audio-output --group=music-playback,media-shelves,voice-recording --retries=0
+```
+
+这个选项只替换浏览器的音频输出设备，仍运行原有的播放进度、波形、录音编码和工作区读回断言。不验证扬声器发声或物理麦克风，默认自动门禁不变。
+
 已立项需求的验收结果见[状态总览](requirements/status-overview.md)和[原始证据](requirements/evidence/2026-11-14/README.md)。本轮按用户要求[只验收桌面 Chrome](requirements/decisions.md#d-19只验收桌面-chrome)；默认自动回归使用 Chromium，真实 Chrome 的高依赖能力记录单独归档。当前源码已包含应用目录与Dock管理、运行时懒加载、跨标签页同步、升级保护和布局恢复；真实物理键盘、VoiceOver、历史基线流程及正式发布仍按故事保留。Safari、Firefox与WebKit的已有结果保留为历史或可选诊断。
 
 本机专项验收入口，都按需在本机跑，不进 CI：
@@ -155,8 +163,16 @@ pnpm nx run aiao-desktop:deploy --preview   # 发布到 Preview 分支（https:/
 
 `preflight-production` 与上传前共用 Pages 核对流程。只读命令要求项目已有生产部署，并核对回滚点和域名绑定。`deploy` 和 `preflight-production` 都可附加 `--previous-index-sha256=<独立留存的旧版入口摘要>`，再核对旧版入口字节。
 
+要发布已经通过门禁的候选，先从独立验收记录取得完整产物摘要，再对冻结候选执行：
+
+```bash
+pnpm nx run aiao-desktop:deploy --excludeTaskDependencies -- --dry-run "--expected-artifact-sha256=$VERIFIED_ARTIFACT_SHA256"
+```
+
+这一用法只适用于已完成正式构建、密钥扫描和产品门禁，且把原字节放在 `dist/aiao-desktop/apps/web/browser` 的隔离工作树。`--excludeTaskDependencies` 防止再次构建，即使仅 `ngsw.json` 时间戳变了也会被拒绝。不要从这次 dry-run 的输出反抄事前摘要。获得发布授权以后，保留摘要参数、移除 `--dry-run` 才会发布。
+
 1. Nx 先完成 web 的正式构建与 `audit-secrets`。
-2. 检查产物：有 `index.html`、`ngsw.json`、`ngsw-worker.js` 与 `_headers`。PWA 版本清单必须覆盖入口，每个缓存分组列出的相对站点路径都须存在于产物，缓存摘要与其实际字节一致。此检查不改写清单或时间戳。`_headers` 的 `/*` 规则里 COOP / COEP / X-Frame-Options 各恰好一次。实际发布前，把清单内文件复制到私有临时目录，核对全部字节数与 SHA-256，并重新扫描副本的密钥；有差异则不查询项目、不上传。文件摘要只在本次发布期间保存在内存中，用于上传后的线上对账。dry-run 到产物检查为止。
+2. 检查产物：有 `index.html`、`ngsw.json`、`ngsw-worker.js` 与 `_headers`。PWA 版本清单必须覆盖入口，每个缓存分组列出的相对站点路径都须存在于产物，缓存摘要与其实际字节一致。此检查不改写清单或时间戳。`_headers` 的 `/*` 规则里 COOP / COEP / X-Frame-Options 各恰好一次。完整产物 SHA-256 以相对路径排序的 `[{path,size,sha256}, …]` 的紧凑 JSON（UTF-8）计算；指定 `--expected-artifact-sha256` 时先比对，不符就不复制、不访问 Pages。实际发布还会把清单内文件复制到私有临时目录，核对全部字节数与 SHA-256，并重新扫描副本的密钥。逐文件指纹保存在内存中，用于上传后的线上对账。dry-run 到产物及摘要检查为止。
 3. 首次生产发布可新建 Pages 项目。已有生产部署时，核对其编号、独立地址、所属项目、生产分支和自定义域名绑定，并记录回滚点。提供旧版入口摘要时，普通及 Chromium 请求头下的旧版入口都必须匹配该摘要，依此核对独立地址、生产别名和所有绑定域。Preview 独立发布。
 4. `wrangler pages deploy` 只上传上述副本，结束后清理；结构化输出的部署 UUID 必须与独立地址对应，不能指回上一版回滚点。返回身份不符时先查 Pages 面板，不核对错误地址或直接重试。验证后日志打印本次上传的入口 SHA-256。分支显式给 `main`，在功能分支上执行也不会误发到 Preview。wrangler 子进程有时限（查询 5 分钟，含首次下载；上传 10 分钟），网络停滞时终止整个进程组并失败，信息提醒到 Pages 面板核对是否已产生部署。
 5. 线上对账：部署地址的每个文件与实际上传副本的字节数、SHA-256 一致且都带上述响应头，要求立即一致；生产 Pages 别名、已绑定的自定义域名与 Preview 别名（仅在对应环境检查）核对入口 `index.html`、PWA 清单 `ngsw.json` 和 Service Worker `ngsw-worker.js`。三个文件必须在同一轮匹配上传指纹和响应头，入口用普通及 Chromium 导航请求头各核对一次；这不代替真实浏览器验收。别名返回 200 但内容或响应头不符时，在 2 分钟的传播窗口内间隔 5 秒重查整组文件，请求另有超时；404、重定向及请求重试后仍失败不再等传播。新项目的子域名证书要几分钟才签发，命令会等它就绪。
@@ -186,6 +202,6 @@ pnpm nx run aiao-desktop-e2e:verify-aiao-code --excludeTaskDependencies -- --des
 
 - **回滚**：在 Cloudflare 面板 Workers & Pages → aiao-desktop → Deployments 里选命令结尾打印的回滚点，Rollback to this deployment。回滚只换静态产物，不回滚浏览器里已升级的数据：数据升级过之后，先对照 [ADESK-US-106](requirements/stories/desktop/ADESK-US-106-database-upgrade-path.md) 的「回滚目标」表，早于降级保护的部署不能再作为回滚目标（[D-16](requirements/decisions.md#d-16发布到-cloudflare-pages一键发布命令)）。
 - **自定义域名**：在同一个项目的 Custom domains 里添加（Pages 没有对应的 CLI），绑定后下一次发布会自动核对它的入口页（`inspect-live` 的只读核对读 [config.mjs](scripts/deploy/config.mjs) 的 `customDomains`，绑了新域名要同步登记）。`desktop.aiao.io` 已绑定；2026-11-14在真实Chrome配置中核对了同站项目与已有GitHub登录状态，记录见验收台账。换域名也换了桌面自己的 Origin：本地库、文件体与设置不会自动出现在新地址，旧地址上的数据原样留在旧地址（[ADESK-US-004](requirements/stories/platform/ADESK-US-004-custom-domain.md)）。
-- **发布前**：命令不重跑浏览器冒烟，完整门禁用 `pnpm nx run aiao-desktop:verify`。 用 `pnpm nx run aiao-desktop-e2e:measure-launch-latency --parallel=1 -- --brotli --enforce-budget` 单独检查同一候选的 30 次冷启动；P95 高于 3000 ms 时保留原始样本并退出非零。
+- **发布前**：命令不重跑浏览器冒烟，完整门禁用 `pnpm nx run aiao-desktop:verify`。 用 `pnpm nx run aiao-desktop-e2e:measure-launch-latency --parallel=1 -- --brotli --enforce-budget` 单独检查同一候选的 30 次冷启动；P95 高于 3000 ms 时保留原始样本并退出非零。冷启动与 `e2e -- --report=…` 均在隔离产物副本上运行；核对报告的 `artifact.inventorySha256` 和文件数，完整摘要须与发布前 `--expected-artifact-sha256` 的值一致，首页相同不代表是同一份 PWA。
 
 本次生产部署 `b093f8b2` 已上传并完成线上复验，入口为 `desktop.aiao.io` 与 `aiao-desktop.pages.dev`；原始发布下载超时及后续95文件完整核对见[发布收尾记录](requirements/evidence/2026-11-14/release-closeout.json)。当前20/22个已立项故事Done，剩余物理键盘与VoiceOver实际验收。

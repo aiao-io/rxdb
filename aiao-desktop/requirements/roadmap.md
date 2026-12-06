@@ -53,7 +53,7 @@
 - [ADESK-US-011 Tauri 本地工作区与显式迁移](stories/platform/ADESK-US-011-tauri-local-workspace-migration.md) 负责应用数据目录、备份迁移、原子恢复和浏览器工作区隔离。
 - [ADESK-US-012 Tauri 升级、卸载与故障恢复](stories/platform/ADESK-US-012-tauri-update-and-uninstall.md) 负责手动升级、迁移失败、卸载保留和重装恢复。
 
-浏览器版与 PWA 继续按现有故事验收。Tauri 真实设备安装、数据目录和生命周期证据不能由浏览器冒烟替代。macOS 隔离候选已覆盖核心工作区和生命周期；Windows x64 已生成补上卸载数据保护的双版本候选，尚未实机验收。剩余缺口见 [EPIC-005 验收进度](epics/ADESK-EPIC-005.md#验收进度2026-12-05)。
+浏览器版与 PWA 继续按现有故事验收。Tauri 真实设备安装、数据目录和生命周期证据不能由浏览器冒烟替代。macOS 隔离候选已覆盖核心工作区和生命周期；Windows x64 已生成补上卸载数据保护的双版本候选，尚未实机验收。剩余缺口见 [EPIC-005 当前验收结论](epics/ADESK-EPIC-005.md#当前验收结论2026-12-06)。
 
 ## 浏览器会话连续性（2026-11-21）
 

@@ -149,7 +149,8 @@ Aiao Code 为接入补了 `Cross-Origin-Resource-Policy: cross-origin`，带 COE
 4. **先等地址连得上**：新建项目的 `*.<项目>.pages.dev` 证书要几分钟才签发，这段时间部署地址与分支别名都是 TLS 握手失败（首次发布实测），生产地址 `<项目>.pages.dev` 不受影响。命令会提示并等待，超时才算失败。
 5. **不重复跑冒烟**：发布前的完整门禁是 `aiao-desktop:verify`（与 CI 同款），发布命令只守住托管相关的失败（响应头、文件内容、域名）。发布后用本次上传产物的 `index.html` SHA-256 约束 `aiao-desktop-e2e:verify-domains` 和 `aiao-desktop-e2e:verify-aiao-code --desktop-url=<线上地址>`，不把浏览器命中旧部署或边缘改写算作本次验收。验证双域名数据隔离，以及线上桌面加线上 Aiao Code 的真实组合；集成应用有页面错误或控制台错误即判失败。
 6. **从 Pages 确定生产回滚点**：已有生产部署时，核对其编号、独立地址、项目域名、生产分支与自定义域名绑定。可选的 `--previous-index-sha256` 使用独立留存的旧入口摘要，追加旧版独立地址、生产 Pages 别名与全部绑定域名的普通及 Chromium 入口核对。`aiao-desktop:preflight-production` 可在上传前单独查询现有项目与生产部署。主页通过 `Cache-Control: no-transform` 保持上传后的入口字节，发布后仍按实际产物验收页面和离线版本。
-7. **wrangler 子进程有时限**：查询与新建项目 5 分钟（首次含 `pnpm dlx` 下载），上传 10 分钟，超时终止整个进程组（`pnpm dlx` 之下还有 node 与 wrangler，只结束最外层会留下继续上传的孤儿）并失败；上传超时的信息提醒到 Pages 面板核对是否已产生部署。时限、传播等待与自定义域名都登记在 `scripts/deploy/config.mjs`。
+7. **发布可绑定独立验收的完整产物**：`--expected-artifact-sha256` 使用事前留存的摘要，计算基准为按相对路径排序的 `{path,size,sha256}` 数组的紧凑 JSON（UTF-8），包含 Pages 配置与 PWA 文件。在复制上传副本或访问 Pages 前比较，不符立即拒绝；dry-run 可做同样的本机核对。它不等于旧版入口摘要，也不替代副本复核、密钥扫描、线上逐文件对账或浏览器验收。验收后应使用原产物，而非重新构建（哪怕首页相同且只变了 `ngsw.json` 时间戳）。见[冻结候选 dry-run 复验](evidence/2026-12-06/web-release-verified-artifact-dry-run.json)。
+8. **wrangler 子进程有时限**：查询与新建项目 5 分钟（首次含 `pnpm dlx` 下载），上传 10 分钟，超时终止整个进程组（`pnpm dlx` 之下还有 node 与 wrangler，只结束最外层会留下继续上传的孤儿）并失败；上传超时的信息提醒到 Pages 面板核对是否已产生部署。时限、传播等待与自定义域名都登记在 `scripts/deploy/config.mjs`。
 
 回滚：命令在发布前读出当前的生产部署并在结尾打印，在 Pages 面板的部署页回滚到它。回滚只换静态产物，浏览器里已升级的数据不会跟着回滚：回滚目标早于具备降级保护的构建时，旧构建会直接打开新结构的库，所以数据升级过之后，回滚目标要先对照 [ADESK-US-106](stories/desktop/ADESK-US-106-database-upgrade-path.md) 的「回滚目标」表。
 

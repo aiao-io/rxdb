@@ -1,3 +1,4 @@
+import { observeGameBoot } from '../harness/game-boot.mjs';
 import { checkGameLifecycle } from '../harness/game-lifecycle.mjs';
 import { traced } from '../harness/host-calls.mjs';
 
@@ -133,46 +134,9 @@ export const game = {
     /* 真游戏：随桌面发布的入口在桌面的跨源隔离下启动到标题画面，没有启动错误。 */
     gameControl.enabled = false;
     await launch('几猫3A大作');
-    const bootSettled = await page
-      .waitForFunction(
-        () => {
-          const view = document.querySelector('[data-saltline-frame]')?.contentWindow;
-          return view?.__ready === true || Boolean(view?.__fatal);
-        },
-        undefined,
-        { timeout: 120_000, polling: 1_000 }
-      )
-      .then(
-        () => true,
-        () => false
-      );
-    const realGame = await gameElement.evaluate(
-      frame => {
-        const view = frame.contentWindow;
-        return {
-          ready: view?.__ready === true,
-          fatal: view?.__fatal ?? null,
-          errors: view?.__errors?.slice(0, 3) ?? null,
-          isolated: view?.crossOriginIsolated === true,
-          screen: frame.contentDocument?.querySelector('.menu')?.dataset.screen ?? null,
-          frames: view?.__frames ?? null,
-          lifecycle: view?.saltlineDesktop?.state ?? null,
-          lifecycleError: view?.saltlineDesktop?.error ?? null,
-          stage: frame.contentDocument?.querySelector('#boot-msg')?.textContent ?? null
-        };
-      },
-      undefined,
-      { timeout: 10_000 }
-    );
     const boot = traced('game-boot');
-    boot.snapshot = { bootSettled, ...realGame };
-    game.realGameBoots =
-      bootSettled &&
-      realGame.ready &&
-      realGame.fatal === null &&
-      realGame.errors?.length === 0 &&
-      realGame.isolated &&
-      realGame.screen === 'title';
+    boot.observation = await observeGameBoot(page, gameUrl);
+    game.realGameBoots = boot.observation.passed;
     if (!game.realGameBoots) return { game };
     /* CI 始终启动真游戏；之后用替身观察宿主信号，不把替身计时器计作真帧证据。 */
     if (process.env.E2E_GAME_STANDIN === '1') {

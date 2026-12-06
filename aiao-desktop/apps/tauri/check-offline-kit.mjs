@@ -16,7 +16,7 @@ function requireDirectory(directory) {
   assert(lstatSync(directory, { throwIfNoEntry: false })?.isDirectory(), `Expected a real directory: ${directory}`);
 }
 
-function requireLaunchableExecutable(app) {
+export function requireLaunchableExecutable(app) {
   const contents = join(app, 'Contents');
   const macos = join(contents, 'MacOS');
   requireDirectory(contents);
@@ -28,6 +28,7 @@ function requireLaunchableExecutable(app) {
   } catch {
     throw new Error('The main executable is not executable by the current user. Restage the verified candidate.');
   }
+  return file;
 }
 
 /** 只读核对未使用的离线套件，不运行应用或取证脚本，也不判断断网状态。 */

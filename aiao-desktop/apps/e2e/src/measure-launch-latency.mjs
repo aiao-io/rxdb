@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { arch, cpus, platform, release } from 'node:os';
-import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { outputRoot, startDesktopServer } from './desktop-server.mjs';
+import { snapshotDesktopArtifact } from './fixtures/desktop-artifact.mjs';
 import { createSession } from './harness/session.mjs';
 import { network, sampleColdStartup } from './harness/startup-timing.mjs';
 
@@ -65,13 +63,13 @@ async function traceStartup(browser, server, contentEncoding) {
   );
 }
 
-async function measureStartup(browser, server, contentEncoding) {
+async function measureStartup(browser, server, contentEncoding, artifact) {
   const coldMs = [];
   for (let round = 0; round < SAMPLE_COUNT; round++) coldMs.push(await sampleColdStartup(browser, server.origin));
   const session = await createSession({
     browser,
     origin: server.origin,
-    distRoot: outputRoot,
+    distRoot: artifact.root,
     label: 'launch-latency'
   });
   try {
@@ -81,9 +79,8 @@ async function measureStartup(browser, server, contentEncoding) {
       date: new Date().toISOString(),
       browser: browser.version(),
       os: [platform(), release(), arch(), cpus()[0]?.model],
-      indexSha256: createHash('sha256')
-        .update(await readFile(join(outputRoot, 'index.html')))
-        .digest('hex'),
+      indexSha256: artifact.identity.indexSha256,
+      artifact: artifact.identity,
       contentEncoding,
       coldNetwork: network,
       method:
@@ -104,12 +101,13 @@ async function main(args) {
   const enforce = enabled('enforce-budget');
   if (enforce && (!brotli || trace)) throw new Error('--enforce-budget requires a full Brotli sampling run');
   const contentEncoding = brotli ? 'br' : 'identity';
-  const server = await startDesktopServer({ brotli });
+  await using artifact = await snapshotDesktopArtifact(outputRoot);
+  const server = await startDesktopServer({ root: artifact.root, brotli });
   let browser;
   try {
     browser = await chromium.launch({ args: ['--disable-gpu'] });
     if (trace) return await traceStartup(browser, server, contentEncoding);
-    const report = await measureStartup(browser, server, contentEncoding);
+    const report = await measureStartup(browser, server, contentEncoding, artifact);
     console.log(JSON.stringify(report));
     if (enforce && !report.coldBudgetPassed) {
       console.error(`Cold startup P95 ${report.p95Ms.cold} ms exceeds ${report.coldBudgetMs} ms`);

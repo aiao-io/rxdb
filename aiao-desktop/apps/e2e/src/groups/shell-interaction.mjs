@@ -1,3 +1,5 @@
+import { verifyHiddenWindows } from '../harness/hidden-windows.mjs';
+
 /** 近似相等：像素取整与动画收尾会差一两个像素。 */
 const near = (a, b, tolerance = 3) => Math.abs(a - b) <= tolerance;
 const DEFAULT_LOGIN_WALLPAPER = 'wallpapers/ridges-thumb.webp';
@@ -522,16 +524,14 @@ export const shellInteraction = {
     await win('finder').waitFor();
     await page.waitForTimeout(350);
     await page.keyboard.press('Meta+N');
-    await page.waitForTimeout(450);
-    const finders = page.locator('.win[data-app="finder"]:not(.closing)');
-    const finderCount = await finders.count();
-    await page.locator('#menubar .mb-item.app').click();
-    await page.locator('.pop .mi', { hasText: 'Hide Finder' }).click();
-    await page.waitForTimeout(900);
-    const allFinderWindowsHidden = await finders.evaluateAll(nodes =>
-      nodes.every(node => node.classList.contains('mini') && getComputedStyle(node).visibility === 'hidden')
+    shortcutRouting.hideMenuHidesAllWindows = await verifyHiddenWindows(
+      page,
+      '.win[data-app="finder"]:not(.closing)',
+      async () => {
+        await page.locator('#menubar .mb-item.app').click();
+        await page.locator('.pop .mi', { hasText: 'Hide Finder' }).click();
+      }
     );
-    shortcutRouting.hideMenuHidesAllWindows = finderCount === 2 && allFinderWindowsHidden;
 
     await page.locator('#dock .di[data-app="safari"]').click();
     await win('safari').waitFor();

@@ -12,12 +12,17 @@
 
 ```bash
 PIN=aiao-desktop/requirements/evidence/2026-12-06/macos-native-drag-candidate.json
-APP=$(node -p 'require("./" + process.argv[1]).localCandidate' "$PIN")
-TEST_HOME=$(node -p 'require("./" + process.argv[1]).isolatedHome' "$PIN")
-codesign --verify --deep --strict "$APP" && \
-  shasum -a 256 "$APP/Contents/MacOS/aiao-desktop" "$APP/Contents/_CodeSignature/CodeResources"
-# 与上方独立记录的 bundle 摘要分别核对；匹配才运行。
-env -i HOME="$TEST_HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin "$APP/Contents/MacOS/aiao-desktop"
+pnpm nx run aiao-desktop-tauri:macos-drag-acceptance -- check "$PIN"
+# 预检通过且准备好并排的系统 Finder 窗口后，在未锁屏的本机控制台执行：
+pnpm nx run aiao-desktop-tauri:macos-drag-acceptance -- run "$PIN"
+```
+
+`check` 只读验签、核对摘要与空 HOME，不打开应用。`run` 再次做同样的检查，并拒绝锁屏、非本机控制台或已有 Aiao Desktop 进程；从空 HOME 启动候选。正常退出后依然显示 `manualAcceptance: not-verified`，须按下表观察实际的系统副本和取消结果。
+
+Windows 使用同一 Web 构建的[独立 x64 NSIS 候选](../evidence/2026-12-06/windows-native-drag-candidate.json)。安装器、解包应用和包内拖出模块已核对，未在 Windows 执行，候选不带 Authenticode。把本地 `dist/aiao-desktop/windows-native-drag-15ad5e31d/` 中的安装器复制到已获准的 Windows x64 测试机。在独立测试账户的 PowerShell 对照仓库回执中的 `installer.sha256`，一致才进入安装和系统拖放验收；不要用它替换旧的生命周期 ZIP，不改系统签名或执行策略。
+
+```powershell
+Get-FileHash -LiteralPath '.\Aiao Desktop Workspace Test_0.1.2_x64-setup.exe' -Algorithm SHA256
 ```
 
 ## 操作和预期

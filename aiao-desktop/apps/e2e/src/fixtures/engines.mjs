@@ -12,11 +12,11 @@ export function engineOf(name = DEFAULT_ENGINE) {
 }
 
 /**
- * 启动指定引擎的浏览器。`channel` 只对 chromium 有意义（例如 `chrome` 用本机安装的 Chrome，有 GPU 加速）。
+ * 启动指定引擎的浏览器。`channel` 只对 Chromium 有意义：`chromium` 使用 Playwright 完整浏览器，`chrome` 使用本机安装版。
  *
  * @param {string} name
- * @param {{ headless?: boolean, channel?: string }} [options]
+ * @param {{ headless?: boolean, channel?: string, args?: string[] }} [options]
  */
-export function launchEngine(name, { headless = true, channel } = {}) {
-  return engineOf(name).launch({ headless, ...(channel ? { channel } : {}) });
+export function launchEngine(name, { headless = true, ...options } = {}) {
+  return engineOf(name).launch({ headless, ...options });
 }

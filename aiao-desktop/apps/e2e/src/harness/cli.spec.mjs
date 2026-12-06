@@ -12,9 +12,11 @@ test('默认参数：全部默认检查组、chromium、并行 3、重试 2', ()
     help: false,
     groups: null,
     engine: 'chromium',
+    channel: undefined,
     parallel: 3,
     retries: 2,
     dist: undefined,
+    virtualAudioOutput: false,
     headed: false,
     report: undefined
   });
@@ -73,4 +75,26 @@ test('按引擎筛选专用检查组；显式选择不支持的组时说明原�
     );
     assert.throws(() => selectGroups(scoped, ['pwa'], engine), /不支持.*pwa/);
   }
+});
+
+test('可明确选择本机 Chrome 复验，不能给其他浏览器套同一通道', () => {
+  assert.equal(parseArguments(['--engine=chromium', '--channel=chrome']).channel, 'chrome');
+  assert.throws(() => parseArguments(['--engine=webkit', '--channel=chrome']), /--channel.*chromium/);
+  assert.throws(() => parseArguments(['--channel=msedge']), /--channel.*chrome/);
+});
+
+test('可明确选择 Playwright 自带的完整 Chromium，无通道仍保持默认行为', () => {
+  assert.equal(parseArguments(['--channel=chromium']).channel, 'chromium');
+  assert.equal(parseArguments(['--channel=chromium', '--headed']).headed, true);
+  assert.equal(parseArguments([]).channel, undefined);
+  for (const engine of ['webkit', 'firefox']) {
+    assert.throws(() => parseArguments([`--engine=${engine}`, '--channel=chromium']), /--channel.*chromium/);
+  }
+});
+
+test('只允许无头 Chromium 冒烟显式使用虚拟音频输出', () => {
+  assert.equal(parseArguments(['--virtual-audio-output']).virtualAudioOutput, true);
+  assert.equal(parseArguments(['--virtual-audio-output', '--channel=chromium']).virtualAudioOutput, true);
+  assert.throws(() => parseArguments(['--virtual-audio-output', '--headed']), /仅支持无头 Chromium/);
+  assert.throws(() => parseArguments(['--virtual-audio-output', '--engine=webkit']), /仅支持无头 Chromium/);
 });

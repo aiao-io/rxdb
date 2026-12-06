@@ -6,6 +6,7 @@
  *   node src/smoke.mjs --list               列出全部检查组名
  *   node src/smoke.mjs --group=shell,game   只跑指定的检查组（--group=fixtures 跑夹具自检）
  *   node src/smoke.mjs --engine=webkit      换浏览器引擎（chromium 默认；其他引擎只提供入口）
+ *   node src/smoke.mjs --channel=chromium   使用 Playwright 完整浏览器进行对照（默认无头使用 Headless Shell）
  *   node src/smoke.mjs --parallel=1         串行跑（默认同时跑 3 个检查组，独占的真游戏组除外）
  *   node src/smoke.mjs --retries=0          关闭整组失败重试（默认 2 次，共 3 次尝试）
  *   node src/smoke.mjs --dist=<目录>        托管另一份产物
@@ -13,7 +14,6 @@
  * 输出：stdout 一行 JSON（全部检查项，键集合见 baseline/smoke-keys-*.json），stderr 是每组的耗时与问题。
  */
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { arch, cpus, platform, release } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -46,7 +46,11 @@ const devtoolsBundled = productionScripts.filter(file =>
 );
 if (devtoolsBundled.length > 0) throw new Error(`生产构建包含 RxDB DevTools：${devtoolsBundled.join(', ')}`);
 
-const browser = await launchEngine(options.engine, { headless: !options.headed });
+const browser = await launchEngine(options.engine, {
+  headless: !options.headed,
+  channel: options.channel,
+  ...(options.virtualAudioOutput ? { args: ['--disable-audio-output'] } : {})
+});
 const startedAt = performance.now();
 try {
   const { outcomes, checks } = await runGroups({
@@ -92,14 +96,11 @@ try {
         node: process.version,
         browser: browser.version(),
         engine: options.engine,
-        headless: !options.headed
+        channel: options.channel ?? null,
+        headless: !options.headed,
+        virtualAudioOutput: options.virtualAudioOutput
       },
-      artifact: {
-        root: sourceRoot,
-        indexSha256: createHash('sha256')
-          .update(readFileSync(join(root, 'index.html')))
-          .digest('hex')
-      },
+      artifact: { root: sourceRoot, ...artifact.identity },
       method: {
         previousBuild: process.env.AIAO_DESKTOP_PREVIOUS_URL ?? process.env.AIAO_DESKTOP_PREVIOUS_DIST ?? null,
         parallel: options.parallel,
