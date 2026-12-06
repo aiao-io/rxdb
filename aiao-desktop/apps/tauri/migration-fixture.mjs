@@ -10,6 +10,7 @@ import schemaSnapshot from '../web/src/app/data/schema-fingerprint.snapshot.json
 const candidateId = 'io.aiao.desktop.workspace-test';
 const databaseDir = 'rxdb-data';
 const filesDir = 'rxdb-files';
+const backupExportDir = 'aiao-desktop-backup-export';
 const dbName = generation => `aiao-desktop${generation ? `-${generation}` : ''}.sqlite`;
 const bodiesName = generation => `aiao-desktop-files${generation ? `-${generation}` : ''}`;
 const databasePath = join(databaseDir, dbName());
@@ -192,7 +193,7 @@ function activeGeneration(rows, phase) {
   return location.active;
 }
 
-function assertGenerations(workspace, generation, standaloneCollections = []) {
+function assertGenerations(workspace, generation) {
   const dataNames = [dbName()];
   const bodyNames = [bodiesName()];
   if (generation) {
@@ -205,7 +206,17 @@ function assertGenerations(workspace, generation, standaloneCollections = []) {
     dataEntries.every(name => accepted.includes(name)),
     'Unexpected database generation or sidecar.'
   );
-  const bodyEntries = readdirSync(join(workspace, filesDir)).filter(name => !standaloneCollections.includes(name));
+  const bodyRoot = join(workspace, filesDir);
+  const bodyEntries = readdirSync(bodyRoot);
+  const exportIndex = bodyEntries.indexOf(backupExportDir);
+  if (exportIndex !== -1) {
+    const staging = join(bodyRoot, backupExportDir);
+    assert(
+      lstatSync(staging).isDirectory() && readdirSync(staging).length === 0,
+      'Expected an empty backup export staging directory.'
+    );
+    bodyEntries.splice(exportIndex, 1);
+  }
   assert.deepEqual(bodyEntries.sort(), bodyNames.sort(), 'Unexpected file body generation.');
 }
 
@@ -516,7 +527,7 @@ export function verifyMacCrossSchema(path, evidence, phase, first) {
   const { workspace, rows } = readCrossSchemaWorkspace(path);
   if (phase === 'before') assert.equal(rows.length, 0, 'Expected the prior workspace registry to be empty.');
   const generation = phase === 'before' ? null : activeGeneration(rows, phase);
-  assertGenerations(workspace, generation, ['aiao-desktop-backup-export']);
+  assertGenerations(workspace, generation);
   const original = inspectMacGeneration(workspace, null);
   const base = original.state;
   assert.deepEqual(base, baseline, 'Old workspace differs from the historical baseline.');

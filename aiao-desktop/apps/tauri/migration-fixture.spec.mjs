@@ -229,6 +229,31 @@ test('真实跨库验收按旧版关机时基线取证，再核对新版的独�
   assert.throws(() => captureCrossSchemaSource(source, pin), /registry/u);
 });
 
+test('跨库验收允许已清空的备份暂存目录，拒绝残留归档、额外集合和链接', t => {
+  const { source, pin } = crossSchemaFixture(t);
+  const stage = join(source, 'rxdb-files', 'aiao-desktop-backup-export');
+  mkdirSync(stage);
+  const baseline = captureCrossSchemaSource(source, pin);
+  const archive = join(stage, 'archive');
+  writeFileSync(archive, 'Uncleared staged backup');
+  assert.throws(() => captureCrossSchemaSource(source, pin), /backup export staging directory/u);
+  rmSync(archive);
+  activate(source, 2026120502);
+  assert.equal(verifyCrossSchemaUpgrade(source, pin, baseline).generation, generation);
+  writeFileSync(archive, 'Uncleared staged backup');
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /backup export staging directory/u);
+  rmSync(stage, { recursive: true });
+  writeFileSync(stage, 'Not a directory');
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /backup export staging directory/u);
+  rmSync(stage);
+  const stray = join(source, 'rxdb-files', 'unexpected-collection');
+  mkdirSync(stray);
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /Unexpected file body generation/u);
+  rmSync(stray, { recursive: true });
+  symlinkSync(join(source, bodies), stage, 'junction');
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /regular files and directories/u);
+});
+
 test('真实跨库验收拒绝同 schema 套件、另一个安装器指纹、旧库变化、损坏正文和外观重置', t => {
   const { source, pin } = crossSchemaFixture(t);
   const baseline = captureCrossSchemaSource(source, pin);
