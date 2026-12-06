@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CollaborationError, type PullRequest, type Task } from '../model.js';
 import type { BranchOverview } from '../reader.js';
-import { BranchManagement, deletedItems } from './branch-management.js';
+import { BranchManagement, deletedItems, transferredItems } from './branch-management.js';
 import type { CollaborationController } from './controller.js';
 import { TaskLedger, type TaskEntry } from './task-ledger.js';
 import { memoryStorage } from './team.testing.js';
@@ -293,6 +293,32 @@ describe('分支管理的数据来源（ADMIN-US-253）', () => {
         kind: 'branch-deleted',
         branchName: 'B',
         values: { v0: 'B', v1: 7 },
+        actions: [expect.objectContaining({ id: 'fork' }), expect.objectContaining({ id: 'discard' })]
+      })
+    ]);
+  });
+
+  it('ADMIN-US-254 AC#9：本机已登记、团队页里所有者已不是我的分支算已移交，带新所有者；此设备还有未推送修改的一条进需要处理，写明分支名、新所有者与项数，出路是另存与放弃', () => {
+    const { management } = controllerWith({
+      entries: [
+        entry('p', { registered: true, name: 'P' }),
+        entry('q', { registered: true }),
+        entry('mine', { registered: true })
+      ],
+      tasks: [task('p', { ownerId: 'yi' }), task('q', { ownerId: 'yi' }), task('mine')],
+      current: 'p'
+    });
+    const moved = management.transferredBranches();
+    expect(moved.map(item => [item.entry.context.taskId, item.unpushed, item.ownerId])).toEqual([
+      ['p', 7, 'yi'],
+      ['q', 0, 'yi']
+    ]);
+    expect(transferredItems(moved, id => `${id}@example.test`)).toEqual([
+      expect.objectContaining({
+        id: 'branch-transferred:p',
+        kind: 'branch-transferred',
+        branchName: 'P',
+        values: { v0: 'P', v1: 'yi@example.test', v2: 7 },
         actions: [expect.objectContaining({ id: 'fork' }), expect.objectContaining({ id: 'discard' })]
       })
     ]);

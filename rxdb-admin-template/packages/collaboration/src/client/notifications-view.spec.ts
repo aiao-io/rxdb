@@ -89,7 +89,7 @@ function setup(
     loadPr: vi.fn(async (prId: string) => {
       calls.push(`load_pr:${prId}`);
     }),
-    permits: vi.fn(() => false),
+    feature: vi.fn(() => ({ state: 'hidden' })),
     ...extra
   };
   const perform: Perform = async work => {
@@ -223,7 +223,6 @@ describe('通知', () => {
       prs: [{ id: 'p9', title: '调价送审', revision: 3 }]
     }));
     const { view, controller } = setup([removed], false, undefined, [], {
-      permits: vi.fn(() => true),
       feature: vi.fn(() => ({ state: 'available' })),
       online: true,
       workspace: { teamId: 'team', appId: 'assets' },
@@ -236,7 +235,12 @@ describe('通知', () => {
     expect(view.querySelector('[data-testid="notice-leftover-transfer"]')).not.toBeNull();
     view.querySelector<HTMLButtonElement>('[data-testid="notice-leftover-close"]')!.click();
     await vi.waitFor(() => expect(leftover).toHaveBeenCalledTimes(2));
-    expect(controller.run).toHaveBeenCalledWith({ type: 'pr_state', prId: 'p9', status: 'closed', expectedRevision: 3 });
+    expect(controller.run).toHaveBeenCalledWith({
+      type: 'pr_state',
+      prId: 'p9',
+      status: 'closed',
+      expectedRevision: 3
+    });
   });
   it('不是管理员时遗留通知没有「逐条处置」', () => {
     const left: Notice = {

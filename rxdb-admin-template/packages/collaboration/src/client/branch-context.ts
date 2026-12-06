@@ -14,7 +14,13 @@ import { tx } from './translate.js';
 export function branchContext(branch: SyncBranch | null): HTMLElement | null {
   if (!branch || branch.state === 'trunk') return null;
   const node = element('p', '', 'rounded-box border border-base-300 bg-base-200 px-3 py-2 text-sm');
-  node.append(element('span', text(branch), '', true));
+  // 已移交给他人（ADMIN-US-254 AC#9）：写明新所有者与此后的修改不能推送到它，停在原位、修改都在
+  const said =
+    branch.transferredTo === undefined ?
+      text(branch)
+    : tx('分支已移交给 {v0}，此后的修改不能推送到它', { v0: branch.transferredTo });
+  node.append(element('span', said, '', true));
+  if (branch.transferredTo !== undefined) node.dataset['transferred'] = 'true';
   // 未推送的修改只存在于此设备（ADMIN-US-234 AC#3）：与分支状态「仅在此设备」不是同一个标识，两者可以同时出现
   if (branch.unpushed) node.append(document.createTextNode(tx('；')), unpushedDeviceOnly(branch.unpushed));
   node.dataset['testid'] = 'branch-context';

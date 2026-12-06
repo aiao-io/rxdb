@@ -36,7 +36,7 @@ import {
   type AttentionSource,
   type AttentionStorage
 } from './attention.js';
-import { BranchManagement, deletedItems } from './branch-management.js';
+import { BranchManagement, deletedItems, transferredItems } from './branch-management.js';
 import { priorHistoryDialog } from './branch-update-view.js';
 import {
   confirmBranchUpdate,
@@ -170,6 +170,8 @@ export interface SyncBranch {
    * 只能另存为新分支；芯片的说明与推送的停用原因据它改写。没有合并、或不是已被接替时没有这个键
    */
   readonly successorMerged?: true;
+  /** 已移交给他人（ADMIN-US-254 AC#9）：新所有者的显示名；分支菜单的上下文条据它写明此后的修改不能推送到它。没有移交走时没有这个键 */
+  readonly transferredTo?: string;
   /**
    * 「更新分支」入口（ADMIN-US-256，分支菜单里的 `branch-update`）：有编辑权（功能权限表，分支本来就是我的）、分支仅在此设备、已推送或
    * 审核中、而且落后主干时才有；停用时带原因（停用原因表，审核中与带未送审变更请求的已推送为 `change-request-open`）。不出现时没有这个键
@@ -989,7 +991,8 @@ export class SyncWorkbench {
     input: { readonly name?: string }
   ): Promise<string> {
     if (item.kind === 'local-copy') return this.#attendLocalCopy(controller, item, action, input);
-    if (item.kind === 'branch-deleted') return this.#attendDeleted(controller, item, action, input);
+    if (item.kind === 'branch-deleted' || item.kind === 'branch-transferred')
+      return this.#attendDeleted(controller, item, action, input);
     if (action === 'fork') {
       const name = input.name?.trim() ?? '';
       if (!name) throw new CollaborationError('invalid', '名称不能为空');
@@ -2127,6 +2130,8 @@ export class SyncWorkbench {
       // 分支已合并：推送停用并写明出路（ADMIN-US-249 AC#17）；已被接替同样停用（ADMIN-US-256 AC#4）；已归档与已删除（ADMIN-US-253）
       branchClosed: closedOf(controller, branch),
       successorMerged: !!branch?.successorMerged,
+      // 当前分支已移交给他人（ADMIN-US-254 AC#9）：推送按 `branch-transferred` 停用
+      ...transferredOf(controller, branch),
       pushable: this.#pushable,
       // 云端分支头不是起点：有已推送的版本（ADMIN-US-262 的「没有可送审的修改」）
       pushed: !!controller?.task && controller.task.remoteHead !== controller.task.base,
@@ -2364,6 +2369,13 @@ export class SyncWorkbench {
     );
     // 分支已在另一台设备删除、此设备还有未推送修改（ADMIN-US-253 AC#16）：本机记录与团队页现算
     const deleted = controller ? deletedItems(this.branchManagement(controller).deletedBranches()) : [];
+    // 分支已移交给他人、此设备还有未推送修改（ADMIN-US-254 AC#9）：同上，新所有者按团队页的成员显示
+    const transferred =
+      controller ?
+        transferredItems(this.branchManagement(controller).transferredBranches(), id =>
+          personName(controller.snapshot?.members ?? [], id, controller.user)
+        )
+      : [];
     const derived = [...this.#sources].map(source => source.list());
     return mergeAttention(
       this.#attention?.store.list() ?? [],
@@ -2372,6 +2384,7 @@ export class SyncWorkbench {
       merged,
       succeeded,
       deleted,
+      transferred,
       ...derived
     );
   }
@@ -2748,7 +2761,7 @@ function branchOf(
     : archivedHere(controller, id) ? 'archived'
     : 'pushed';
   const behind = task.registered && cloud?.taskId === id ? cloud.behind : task.behind;
-  const branch = { id, name: task.name, state, unpushed: pushable, behind };
+  const branch = { id, name: task.name, state, unpushed: pushable, behind, ...transferredOf(controller, { id }) };
   return state === 'succeeded' && successorMerged(controller, id) ? { ...branch, successorMerged: true } : branch;
 }
 
@@ -2760,6 +2773,17 @@ function archivedHere(controller: CollaborationController, id: string): boolean 
 /** 团队页里这条分支已删除（ADMIN-US-253 AC#16）：推送按 `branch-deleted` 停用，修改的出路在需要处理里。 */
 function deletedHere(controller: CollaborationController | undefined, id: string | null): boolean {
   return !!id && !!controller?.snapshot?.tasks.find(item => item.id === id)?.deletedAt;
+}
+
+/** 当前分支已移交给他人（ADMIN-US-254 AC#9）：团队页里它此刻的所有者不是我时给出新所有者的显示名。 */
+function transferredOf(
+  controller: CollaborationController | undefined,
+  branch: Pick<SyncBranch, 'id'> | null
+): Pick<SyncReasonState, 'transferredTo'> {
+  const user = controller?.user;
+  const task = branch && controller?.snapshot?.tasks.find(item => item.id === branch.id);
+  if (!user || !task || task.ownerId === user.id || task.deletedAt) return {};
+  return { transferredTo: personName(controller.snapshot!.members, task.ownerId, user) };
 }
 
 /** 推送停用原因里的分支状态：已合并、已被接替、已归档沿用芯片的状态，已删除另判（ADMIN-US-253）。 */

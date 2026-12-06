@@ -1309,6 +1309,22 @@ export const collaborationEnglish: Record<string, string> = {
   '变更请求「{v0}」': 'Change request “{v0}”',
   关闭变更请求需要合并权: 'Closing a change request needs merge permission',
   关闭变更请求: 'Close change request',
+  '分支已移交给 {v0}，此后的修改不能推送到它':
+    'The branch was handed over to {v0}; later changes cannot be pushed to it',
+  '分支「{v0}」已移交给 {v1}，此设备上还有 {v2} 项未推送的修改：另存为新分支，或放弃这些修改':
+    'Branch “{v0}” was handed over to {v1}, and this device still has {v2} unpushed changes: save them as a new branch, or discard them',
+  '覆盖了主干的更新：主干值「{v0}」，{v1}，{v2} {v3}': 'Overrides a main update: main value “{v0}”, {v1}, {v2} {v3}',
+  '覆盖了主干的更新：主干值「{v0}」': 'Overrides a main update: main value “{v0}”',
+  更新时新增: 'Added during update',
+  '取值与更新前不同：更新前「{v0}」': 'Differs from before the update: before “{v0}”',
+  只看带标注的: 'Only flagged changes',
+  '这条分支在首次推送前更新过，没有可供比对的云端版本':
+    'This branch was updated before its first push, so there is no cloud version to compare with',
+  与更新前的修改一致: 'Same changes as before the update',
+  '与更新前相比：更新时新增 {v0} 处、消失 {v1} 处、取值不同 {v2} 处':
+    'Compared with before the update: {v0} added during update, {v1} gone, {v2} with a different value',
+  '{v0}：更新前「{v1}」': '{v0}: before “{v1}”',
+  '{v0} 的「{v1}」': '“{v1}” of {v0}',
   '你已退出工作台，账号仍保持登录。': 'You left the workbench and are still signed in.',
   '工作台里只剩你一名成员，不能退出：先邀请一名成员并让他接任管理员':
     'You are the only member left in the workbench and cannot leave: invite a member first and make them the admin',

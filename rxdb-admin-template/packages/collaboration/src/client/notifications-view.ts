@@ -235,7 +235,7 @@ function memberLeftRow(
   node.dataset['noticeKind'] = 'member-left';
   node.dataset['branches'] = String(branches);
   node.dataset['requests'] = String(requests);
-  if (!controller.permits('manage')) return node;
+  if (controller.feature('members').state !== 'available') return node;
   const wrapper = element('div', '', 'flex flex-col');
   const list = element('div', '', 'px-4 pb-3 ps-11');
   const load = () =>
@@ -245,7 +245,13 @@ function memberLeftRow(
       const found = await controller.reader.leftover(workspace, notice.details.userId);
       list.replaceChildren(leftoverList(controller, perform, found, load));
     });
-  list.append(button('逐条处置', () => void load(), !controller.online, { tone: 'ghost', size: 'xs', testid: 'notice-leftover-open' }));
+  list.append(
+    button('逐条处置', () => void load(), !controller.online, {
+      tone: 'ghost',
+      size: 'xs',
+      testid: 'notice-leftover-open'
+    })
+  );
   wrapper.append(node, list);
   return wrapper;
 }
@@ -278,7 +284,12 @@ function leftoverList(
               recipients: transferRecipients(members, task.ownerId),
               confirm: toId =>
                 perform(async () => {
-                  await controller.run({ type: 'transfer_task', taskId: task.id, toId, expectedRevision: task.stateRevision });
+                  await controller.run({
+                    type: 'transfer_task',
+                    taskId: task.id,
+                    toId,
+                    expectedRevision: task.stateRevision
+                  });
                   await reload();
                 })
             }),
@@ -292,6 +303,7 @@ function leftoverList(
     const item = element('li', '', 'flex flex-wrap items-center gap-2');
     item.dataset['prId'] = pr.id;
     item.append(withUserContent('变更请求「{v0}」', { v0: pr.title }, 'v0', 'min-w-0 break-words'));
+    const canClose = controller.feature('merge').state === 'available';
     const close = button(
       '关闭变更请求',
       () =>
@@ -299,10 +311,10 @@ function leftoverList(
           await controller.run({ type: 'pr_state', prId: pr.id, status: 'closed', expectedRevision: pr.revision });
           await reload();
         }),
-      !controller.permits('merge'),
+      !canClose,
       { tone: 'ghost', size: 'xs', testid: 'notice-leftover-close' }
     );
-    if (!controller.permits('merge')) close.title = tx('关闭变更请求需要合并权');
+    if (!canClose) close.title = tx('关闭变更请求需要合并权');
     item.append(close);
     list.append(item);
   }

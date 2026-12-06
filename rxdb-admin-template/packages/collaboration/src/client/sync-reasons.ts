@@ -12,6 +12,7 @@
  * 没推送完的一批版本借 `push-first` 写明先推送），并让 `branch-closed` 写明已被接替的分支；它在分叉之后登记的 `change-request-open`（分支有进行中的
  * 变更请求）随 ADMIN-US-257 删除：审核中的分支也能更新，变更请求跟到接替分支。
  * ADMIN-US-253 在 `branch-closed` 之前登记 `branch-deleted`（分支已在另一台设备删除），`branch-closed` 的「已归档」一条由它接入。
+ * ADMIN-US-254 在 `branch-deleted` 之前登记 `branch-transferred`（分支已移交给他人）。
  */
 import { demand } from '../model.js';
 import { roleLabel, type Role } from '../roles.js';
@@ -57,6 +58,10 @@ export interface SyncReasonState {
    * 另存为新分支。只在 `branchClosed` 为 `succeeded` 时有意义；内核接入之前不给，不给即那条没有合并
    */
   readonly successorMerged?: boolean;
+  /**
+   * 当前分支已移交给他人（ADMIN-US-254 AC#9）：新所有者的显示名；云端所有者仍是我时不给。内核按团队页里这条分支此刻的所有者算出
+   */
+  readonly transferredTo?: string;
   /** ↑N：当前分支尚未推送的修改涉及的记录数 */
   readonly pushable: number;
   /** 当前分支有已推送的版本（云端分支头不是起点，ADMIN-US-262）：没有时送审与合并到主干都无事可做 */
@@ -196,8 +201,18 @@ const table = [
     })
   },
   {
+    // 分支已移交给他人（ADMIN-US-254 AC#9）：位置在 `branch-deleted` 之前；修改留在此设备、不被切走，出路是需要处理里 `branch-transferred`
+    // 条目的另存与放弃
+    code: 'branch-transferred',
+    applies: (command, state) => pushOnly(command) && state.transferredTo !== undefined,
+    text: (_command, state) => ({
+      reason: tx('分支已移交给 {v0}，此后的修改不能推送到它', { v0: state.transferredTo ?? '' }),
+      next: tx('在「我的修改」页的需要处理里另存为新分支或放弃修改')
+    })
+  },
+  {
     // 分支已在另一台设备删除（ADMIN-US-253 AC#16）：修改留在此设备，出路是需要处理里 `branch-deleted` 条目的另存与放弃。位置在 ADMIN-US-254
-    // 的 `branch-transferred` 之后（它登记时插到这一行之前）
+    // 的 `branch-transferred` 之后
     code: 'branch-deleted',
     applies: (command, state) => pushOnly(command) && state.branchClosed === 'deleted',
     text: () => ({

@@ -6,14 +6,21 @@ import {
   act,
   api,
   bilingual,
+  branchChip,
+  createRecord,
+  createTask,
   enterWorkbench,
   exchangeCommit,
+  expectUnpushed,
   insertCategory,
   login,
   openView,
+  pushBranch,
   pushedElsewhere,
   rows,
   scope,
+  secondTab,
+  syncAction,
   t,
   whileOffline
 } from '../support/index.js';
@@ -73,10 +80,26 @@ test(
     test.setTimeout(240_000);
     const fixture = await roleFixture(page.request);
     const peer = await accountContext(browser, baseURL, fixture.accounts.editor);
-    const p = await pushedElsewhere(peer.page, fixture, fixture.accounts.editor.id, '甲的调价', insertCategory('甲的分类'));
-    const s = await pushedElsewhere(peer.page, fixture, fixture.accounts.editor.id, '甲的旧分支', insertCategory('甲的旧分类'));
+    const p = await pushedElsewhere(
+      peer.page,
+      fixture,
+      fixture.accounts.editor.id,
+      '甲的调价',
+      insertCategory('甲的分类')
+    );
+    const s = await pushedElsewhere(
+      peer.page,
+      fixture,
+      fixture.accounts.editor.id,
+      '甲的旧分支',
+      insertCategory('甲的旧分类')
+    );
     const { state_revision } = await branchOf(peer.page, fixture, s.taskId);
-    await act(peer.page, fixture.workbench, { type: 'archive_task', taskId: s.taskId, expectedRevision: state_revision });
+    await act(peer.page, fixture.workbench, {
+      type: 'archive_task',
+      taskId: s.taskId,
+      expectedRevision: state_revision
+    });
 
     await login(page, fixture.accounts.viewer);
     await enterWorkbench(page);
@@ -91,7 +114,9 @@ test(
     await expect(actionOf(row, 'switch')).toHaveCount(0);
     await expect(archivedRows(page)).toHaveCount(0);
     await page.getByTestId('branches-archived-filter').locator('[data-filter="all"]').click();
-    await expect(archivedRows(page).filter({ has: page.locator('[data-user-content]', { hasText: '甲的旧分支' }) })).toHaveCount(1);
+    await expect(
+      archivedRows(page).filter({ has: page.locator('[data-user-content]', { hasText: '甲的旧分支' }) })
+    ).toHaveCount(1);
     await peer.context.close();
   }
 );
@@ -114,9 +139,10 @@ test(
     await expect(dialog.getByTestId('branch-transfer-consequence')).toHaveText(
       t('接收方接收之后才生效。对方会看到：接收后你不能审核这条分支的变更请求')
     );
-    const choices = await dialog.getByTestId('branch-transfer-recipient').locator('option').evaluateAll(options =>
-      options.map(option => (option as HTMLOptionElement).value)
-    );
+    const choices = await dialog
+      .getByTestId('branch-transfer-recipient')
+      .locator('option')
+      .evaluateAll(options => options.map(option => (option as HTMLOptionElement).value));
     expect(choices).toContain(yi.id);
     expect(choices).not.toContain(fixture.accounts.viewer.id);
     expect(choices).not.toContain(fixture.accounts.reviewer.id);
@@ -152,14 +178,18 @@ test(
     });
 
     // 甲那边不刷新：分支移到「团队分支」，不再有移交入口
-    await expect(team(page).filter({ has: page.locator('[data-user-content]', { hasText: '交接的调价' }) })).toHaveCount(1, {
+    await expect(
+      team(page).filter({ has: page.locator('[data-user-content]', { hasText: '交接的调价' }) })
+    ).toHaveCount(1, {
       timeout: 30_000
     });
-    const { head } = (await rows<{ head: string }>(
-      page,
-      fixture,
-      `admin_tasks?${scope(fixture.workbench)}&id=eq.${p.taskId}&select=head`
-    ))[0];
+    const { head } = (
+      await rows<{ head: string }>(
+        page,
+        fixture,
+        `admin_tasks?${scope(fixture.workbench)}&id=eq.${p.taskId}&select=head`
+      )
+    )[0];
     const upload = await api(page, fixture.workbench, {
       type: 'upload',
       taskId: p.taskId,
@@ -218,53 +248,59 @@ test(
   }
 );
 
-test(
-  '移交之后的审核资格：乙接收审核中的分支之后，作者甲不能再撤回，乙作为当前所有者不能批准；与分支无关的审核者照常（AC#10、AC#11，服务端拒绝在真栈上断言，按 D-30 只在 React 上验收）',
-  async ({ page, browser, baseURL }) => {
-    test.setTimeout(240_000);
-    const fixture = await roleFixture(page.request);
-    const jia = fixture.accounts.editor;
-    const yi = fixture.accounts.merger;
-    await login(page, jia);
-    await enterWorkbench(page);
-    const q = await pushedElsewhere(page, fixture, jia.id, '审核中的分支', insertCategory('审核中的分类'));
-    const prId = crypto.randomUUID();
-    await act(page, fixture.workbench, {
-      type: 'submit',
-      id: prId,
-      taskId: q.taskId,
-      title: '审核中的分支',
-      description: '',
-      expectedSource: q.source
-    });
-    await act(page, fixture.workbench, { type: 'transfer_task', taskId: q.taskId, toId: yi.id, expectedRevision: 0 });
-    const other = await accountContext(browser, baseURL, yi);
-    await act(other.page, fixture.workbench, { type: 'answer_transfer', taskId: q.taskId, accept: true, expectedRevision: 1 });
-    const [pr] = await rows<{ revision: number; candidate_id: string | null }>(
-      page,
-      fixture,
-      `admin_prs?${scope(fixture.workbench)}&id=eq.${prId}&select=revision,candidate_id`
-    );
-    const withdraw = await api(page, fixture.workbench, {
-      type: 'pr_state',
-      prId,
-      status: 'closed',
-      expectedRevision: pr.revision
-    });
-    expect(withdraw.status).toBe(403);
-    const approve = await api(other.page, fixture.workbench, {
-      type: 'review',
-      prId,
-      candidateId: pr.candidate_id,
-      expectedSource: q.source,
-      decision: 'approve',
-      reason: '',
-      expectedRevision: 0
-    });
-    expect(approve.status).toBe(403);
-    await other.context.close();
-  }
-);
+test('移交之后的审核资格：乙接收审核中的分支之后，作者甲不能再撤回，乙作为当前所有者不能批准；与分支无关的审核者照常（AC#10、AC#11，服务端拒绝在真栈上断言，按 D-30 只在 React 上验收）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  test.setTimeout(240_000);
+  const fixture = await roleFixture(page.request);
+  const jia = fixture.accounts.editor;
+  const yi = fixture.accounts.merger;
+  await login(page, jia);
+  await enterWorkbench(page);
+  const q = await pushedElsewhere(page, fixture, jia.id, '审核中的分支', insertCategory('审核中的分类'));
+  const prId = crypto.randomUUID();
+  await act(page, fixture.workbench, {
+    type: 'submit',
+    id: prId,
+    taskId: q.taskId,
+    title: '审核中的分支',
+    description: '',
+    expectedSource: q.source
+  });
+  await act(page, fixture.workbench, { type: 'transfer_task', taskId: q.taskId, toId: yi.id, expectedRevision: 0 });
+  const other = await accountContext(browser, baseURL, yi);
+  await act(other.page, fixture.workbench, {
+    type: 'answer_transfer',
+    taskId: q.taskId,
+    accept: true,
+    expectedRevision: 1
+  });
+  const [pr] = await rows<{ revision: number; candidate_id: string | null }>(
+    page,
+    fixture,
+    `admin_prs?${scope(fixture.workbench)}&id=eq.${prId}&select=revision,candidate_id`
+  );
+  const withdraw = await api(page, fixture.workbench, {
+    type: 'pr_state',
+    prId,
+    status: 'closed',
+    expectedRevision: pr.revision
+  });
+  expect(withdraw.status).toBe(403);
+  const approve = await api(other.page, fixture.workbench, {
+    type: 'review',
+    prId,
+    candidateId: pr.candidate_id,
+    expectedSource: q.source,
+    decision: 'approve',
+    reason: '',
+    expectedRevision: 0
+  });
+  expect(approve.status).toBe(403);
+  await other.context.close();
+});
 
 test(
   '离线时团队分支写明需要联网才能刷新，离线前读到的行保留；移交入口保留、停用并读出原因，不发云端请求（AC#3，按 D-30 只在 React 上验收）',
@@ -273,7 +309,13 @@ test(
     test.setTimeout(240_000);
     const fixture = await roleFixture(page.request);
     const peer = await accountContext(browser, baseURL, fixture.accounts.editor);
-    await pushedElsewhere(peer.page, fixture, fixture.accounts.editor.id, '离线前的分支', insertCategory('离线前的分类'));
+    await pushedElsewhere(
+      peer.page,
+      fixture,
+      fixture.accounts.editor.id,
+      '离线前的分支',
+      insertCategory('离线前的分类')
+    );
     await login(page, fixture.accounts.admin);
     await enterWorkbench(page);
     await openBranches(page);
@@ -338,8 +380,13 @@ test(
     // 处置之前分支与变更请求保持原状
     expect(await branchOf(page, fixture, kept.taskId)).toMatchObject({ owner_id: ji.id, transfer_to: null });
     const prStatus = async () =>
-      (await rows<{ status: string }>(page, fixture, `admin_prs?${scope(fixture.workbench)}&id=eq.${prId}&select=status`))[0]
-        .status;
+      (
+        await rows<{ status: string }>(
+          page,
+          fixture,
+          `admin_prs?${scope(fixture.workbench)}&id=eq.${prId}&select=status`
+        )
+      )[0].status;
     expect(await prStatus()).toBe('review');
 
     await page.getByTestId('notice-leftover-open').click();
@@ -369,9 +416,91 @@ test(
         .filter({ has: heir.page.locator('[data-user-content]', { hasText: `遗留一-${suffix}` }) })
     ).toHaveCount(1, { timeout: 30_000 });
 
-    await page.getByTestId('notice-leftover').locator(`[data-pr-id="${prId}"]`).getByTestId('notice-leftover-close').click();
+    await page
+      .getByTestId('notice-leftover')
+      .locator(`[data-pr-id="${prId}"]`)
+      .getByTestId('notice-leftover-close')
+      .click();
     await expect.poll(prStatus).toBe('closed');
     await expect(page.getByTestId('notice-leftover').locator('[data-pr-id]')).toHaveCount(0);
+    await heir.context.close();
+  }
+);
+
+test(
+  '原所有者的设备在移交之后：停在原分支、2 项修改都在，两个标签页的推送都停用并读出「已移交给乙」，分支菜单的上下文条写明；需要处理多一条 branch-transferred 条目，另存为新分支之后条目消失，原分支的所有者与版本不变（AC#9 在线的场景，按 D-30 只在 React 上验收）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.setTimeout(300_000);
+    const fixture = await roleFixture(page.request);
+    const { editor: jia, merger: yi, admin } = fixture.accounts;
+    await login(page, jia);
+    await enterWorkbench(page);
+    await createTask(page, 'P');
+    await createRecord(page, '资产分类', { 分类名: 'P 已推送' });
+    await pushBranch(page);
+    await createRecord(page, '资产分类', { 分类名: 'P 一' });
+    await createRecord(page, '资产分类', { 分类名: 'P 二' });
+    await expectUnpushed(page, 2);
+    const tab = await secondTab(page);
+    await enterWorkbench(tab);
+    const [task] = await rows<{ id: string; head: string; state_revision: number }>(
+      page,
+      fixture,
+      `admin_tasks?${scope(fixture.workbench)}&owner_id=eq.${jia.id}&name=eq.P&select=id,head,state_revision`
+    );
+    // 管理员把 P 移交给乙，乙接收
+    const host = await accountContext(browser, baseURL, admin);
+    await act(host.page, fixture.workbench, {
+      type: 'transfer_task',
+      taskId: task.id,
+      toId: yi.id,
+      expectedRevision: task.state_revision
+    });
+    const heir = await accountContext(browser, baseURL, yi);
+    await act(heir.page, fixture.workbench, {
+      type: 'answer_transfer',
+      taskId: task.id,
+      accept: true,
+      expectedRevision: task.state_revision + 1
+    });
+    for (const view of [page, tab]) {
+      await expect(syncAction(view)).toHaveAttribute('aria-disabled', 'true', { timeout: 30_000 });
+      await expect(syncAction(view)).toHaveAttribute(
+        'title',
+        new RegExp(
+          t('分支已移交给 {v0}，此后的修改不能推送到它', { v0: yi.email }).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        )
+      );
+      await expectUnpushed(view, 2);
+      await expect(branchChip(view)).toContainText('P');
+    }
+    await branchChip(page).click();
+    await expect(page.getByTestId('branch-context')).toHaveAttribute('data-transferred', 'true');
+    await page.keyboard.press('Escape');
+    for (const view of [page, tab]) {
+      await openView(view, '我的修改');
+      const item = view.locator('[data-testid="attention-item"][data-kind="branch-transferred"]');
+      await expect(item).toHaveAttribute('data-branch-id', task.id);
+      await expect(item).toContainText(yi.email);
+      await expect(item.getByTestId('attention-action')).toHaveCount(2);
+    }
+    const item = page.locator('[data-testid="attention-item"][data-kind="branch-transferred"]');
+    await item.locator('[data-testid="attention-action"][data-action="fork"]').click();
+    const dialog = page.getByTestId('attention-fork-dialog');
+    await dialog.getByTestId('attention-fork-name').fill('移交后另存');
+    await dialog.getByTestId('attention-fork-confirm').click();
+    await expect(page.locator('[data-testid="attention-item"][data-kind="branch-transferred"]')).toHaveCount(0, {
+      timeout: 30_000
+    });
+    expect(await branchOf(page, fixture, task.id)).toMatchObject({ owner_id: yi.id });
+    const [after] = await rows<{ head: string }>(
+      page,
+      fixture,
+      `admin_tasks?${scope(fixture.workbench)}&id=eq.${task.id}&select=head`
+    );
+    expect(after.head).toBe(task.head);
+    await host.context.close();
     await heir.context.close();
   }
 );
