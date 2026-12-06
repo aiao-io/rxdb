@@ -46,6 +46,8 @@ pnpm nx run aiao-desktop-tauri:verify-offline-evidence -- \
 
 ## 真实旧库升级后从界面读回（US-012 #1）
 
+当前 Mac 的联网隔离候选已完成这个场景，[实际界面和正常退出回执](../evidence/2026-12-06/macos-real-cross-schema-gui-and-clean-exit.json)已归档。下列步骤供独立复验；不要重用已迁移的暂存 HOME 做首轮。
+
 已有 [真实 `0.1.0` 旧库升级至 `0.1.2` 的落盘证据](../evidence/2026-12-06/macos-native-real-prior-schema-upgrade.json)，但当时以 SIGTERM 结束，不能证明界面读回或 `⌘Q` 正常退出。本路径用**另一份未迁移的旧工作区**，不要占用整机断网测试的空 HOME。先在仓库根执行只读预检（锁屏时也可运行）；`KIT` 是当前测试机的暂存路径，并非安装目录：
 
 ```bash
