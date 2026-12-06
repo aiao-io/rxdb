@@ -106,7 +106,10 @@ function mount(controller: CollaborationController) {
   const navigate = vi.fn();
   const listeners = new Set<() => void>();
   const unmount = mountNotifications(host, {
-    workbench: { controller: () => controller, subscribe: listener => (listeners.add(listener), () => listeners.delete(listener)) },
+    workbench: {
+      controller: () => controller,
+      subscribe: listener => (listeners.add(listener), () => listeners.delete(listener))
+    },
     navigate
   });
   const q = <T extends HTMLElement = HTMLElement>(selector: string) => host.querySelector<T>(selector);

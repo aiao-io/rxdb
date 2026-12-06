@@ -3611,7 +3611,9 @@ describe('Realtime Presence 与撤权（ADMIN-US-219 AC#3、AC#4）', () => {
       s1: [{ userId: 'alice', prId: 'pr', recordId: null, branchId: null }],
       s2: [{ userId: 'stranger', prId: null, recordId: null, branchId: null }]
     });
-    expect(controller.snapshot!.presence).toEqual([{ userId: 'alice', sessionId: 's1', prId: 'pr', recordId: null, branchId: null }]);
+    expect(controller.snapshot!.presence).toEqual([
+      { userId: 'alice', sessionId: 's1', prId: 'pr', recordId: null, branchId: null }
+    ]);
   });
   it('在线成员所在的分支不在团队页里时按标识补读一次（ADMIN-US-254 AC#2）：之后的团队页带上它，同一标识不再重读；打开着的已登记分支随位置上报', async () => {
     const { controller, presence, status, channel, team } = await joined();
@@ -3666,7 +3668,9 @@ describe('Realtime Presence 与撤权（ADMIN-US-219 AC#3、AC#4）', () => {
     expect(redraws).toHaveBeenCalledTimes(1);
     presence({ s1: [{ userId: 'alice', prId: 'pr', recordId: 'r1', branchId: null }] });
     expect(redraws).toHaveBeenCalledTimes(2);
-    expect(controller.snapshot!.presence).toEqual([{ userId: 'alice', sessionId: 's1', prId: 'pr', recordId: 'r1', branchId: null }]);
+    expect(controller.snapshot!.presence).toEqual([
+      { userId: 'alice', sessionId: 's1', prId: 'pr', recordId: 'r1', branchId: null }
+    ]);
   });
   it('他人被撤权时立即移出在线列表；自己被撤权时立即锁定团队并离开频道，账号保持登录（不退出全局会话）', async () => {
     const { controller, presence, revoke, auth } = await joined();

@@ -232,10 +232,7 @@ test(
     await header.locator('summary').click();
     await expect(presenceOf(page, editor.id)).toHaveAttribute('data-branch-id', p.taskId, live);
     await expect(presenceOf(page, editor.id)).toContainText(t('在分支「{v0}」上', { v0: '在线的分支P' }));
-    await expect(presenceOf(page, reviewer.id)).toContainText(
-      t('正在查看变更请求：{v0}', { v0: request.title }),
-      live
-    );
+    await expect(presenceOf(page, reviewer.id)).toContainText(t('正在查看变更请求：{v0}', { v0: request.title }), live);
     await expect(presenceOf(page, admin.id)).toContainText(t('（你）').trim());
     // 我自己排第一
     await expect(presence(page).locator('li[data-user-id]').first()).toHaveAttribute('data-user-id', admin.id);

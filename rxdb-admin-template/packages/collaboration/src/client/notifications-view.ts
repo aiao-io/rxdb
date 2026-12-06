@@ -3,15 +3,7 @@ import { roleLabel } from '../roles.js';
 import { transferRecipients, transferState } from '../transfer.js';
 import { transferDialog } from './branch-transfer.js';
 import type { CollaborationController } from './controller.js';
-import {
-  badge,
-  button,
-  element,
-  statusDot,
-  userElement,
-  withUserContent,
-  type Perform
-} from './elements.js';
+import { badge, button, element, statusDot, userElement, withUserContent, type Perform } from './elements.js';
 import { personName, shortId, timeElement } from './format.js';
 import { icon, type IconName } from './icons.js';
 import { prStatus } from './pr-view.js';

@@ -1,7 +1,13 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ShellLocationSignal } from './shell-location.js';
-import { mountBranchSlot, mountNotificationsSlot, mountStatusSlot, mountSyncSlot, type SyncSlotModule } from './sync-slot.js';
+import {
+  mountBranchSlot,
+  mountNotificationsSlot,
+  mountStatusSlot,
+  mountSyncSlot,
+  type SyncSlotModule
+} from './sync-slot.js';
 
 const space = {
   kind: 'space' as const,

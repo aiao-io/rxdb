@@ -116,7 +116,7 @@ export class EntityCount {
           <app-sync-slot part="status" statusBarEnd />
         }
         <!-- 通知铃铛（ADMIN-US-265）：槽位按位置信号只在工作台的页面上挂 -->
-        <app-sync-slot part="bell" headerEnd />
+        <app-sync-slot headerEnd part="bell" />
         <app-account-menu headerEnd />
         <router-outlet *rxdbAdminPage />
       </rxdb-admin-layout>

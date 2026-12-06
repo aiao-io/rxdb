@@ -1,6 +1,6 @@
 # 产品协作包
 
-`@rxdb-admin-template/collaboration` 是三个应用复用的产品私有包，不发布到 npm。一个部署一个共享工作台（D-25）：React、Angular、Vue 在站点根下的工作台路由（实体页、`/changes`、`/history`、`/notifications`、`/members`，清单在 `src/client/space-directory.ts`）懒加载同一套分支、讨论与审核交互，旧地址 `/s`、`/s/:空间/<段>` 与 `/collaboration` 重定向到同名页面；本机数据（未同步，每个账号一个本机库，ADMIN-US-222）在 `/local/…` 子树，入口在账号菜单，页面顶部常驻横幅（`mountLocalDataBanner`）。
+`@rxdb-admin-template/collaboration` 是三个应用复用的产品私有包，不发布到 npm。一个部署一个共享工作台（D-25）：React、Angular、Vue 在站点根下的工作台路由（实体页、`/changes`、`/history`、`/members`，清单在 `src/client/space-directory.ts`；通知在顶栏铃铛里，旧地址 `/notifications` 转到 `/changes`，ADMIN-US-265）懒加载同一套分支、讨论与审核交互，旧地址 `/s`、`/s/:空间/<段>` 与 `/collaboration` 重定向到同名页面；本机数据（未同步，每个账号一个本机库，ADMIN-US-222）在 `/local/…` 子树，入口在账号菜单，页面顶部常驻横幅（`mountLocalDataBanner`）。
 
 ## 运行方式
 
@@ -121,7 +121,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 - **失效通知**（事件 `changed`）：每条改变状态的命令在事务最后一条语句里把修订号行加一，并以新修订号调用 `realtime.send(payload, 'changed', 'collab:<团队>:<应用>', true)`。载荷只有 `revision`、`kinds`（`members` / `policy` / `schema` / `tasks` / `prs` / `details` / `shared` / `notices` / `audit`）、`prIds` 与 `noticeUserIds`（另有 Realtime 自动加的消息 `id`），由写回的行推导（`server/signal.ts`），不含任何业务内容。广播是事务里的一次插入，事务落地后 Realtime 才从 WAL 读到，回滚则不发。客户端据此只重读变化的部分：工作台页的类别有变化才重读工作台页，否则只读工作台行；点到的变更请求详情标为过期（显示中的照常显示、后台重读）；被点名的成员才重读通知窗口。
 - **撤权事件**（事件 `revoked`，载荷 `revision` 与 `userIds`）：成员失去读权限的同一事务里与失效通知一起写入。其他成员把他移出在线列表，他自己的页面立即锁定（与 ADMIN-US-201 AC#7 相同的锁定路径），时限是一次广播的延迟。
-- **在线状态**：同一频道的 Realtime Presence，键是页面会话，载荷是 `userId` 与当前查看的 `prId`、`recordId`；只在查看位置变化时上报，订阅成功（含断线重连）后重新上报，不写数据库、不调用命令接口，也不授予任何权限。离开（关闭页面、退出、被撤权锁定）即从其他成员的列表消失；网络中断（连接不再收发、也没有关闭握手）时由 Realtime 在连接空闲超时后移除，本机隔离栈实测约 60 秒（原先按 45 秒心跳过期），断网一方的页面约 50 秒后因心跳无应答显示「实时连接暂不可用」并转入重连。可见的在线列表没有变化（Presence 重复下发全量状态、非成员会话进出）时页面不重绘。显示时只保留当前有效成员；在线载荷是成员自己上报的，只作协作提示（取值经标识格式校验后以文本显示）。
+- **在线状态**：同一频道的 Realtime Presence，键是页面会话，载荷是 `userId` 与当前查看的 `prId`、`recordId`，以及所在的已登记分支 `branchId`（ADMIN-US-254 AC#2：仅在此设备的分支与主干位置为 null，名称不进载荷）；只在查看位置变化时上报，订阅成功（含断线重连）后重新上报，不写数据库、不调用命令接口，也不授予任何权限。离开（关闭页面、退出、被撤权锁定）即从其他成员的列表消失；网络中断（连接不再收发、也没有关闭握手）时由 Realtime 在连接空闲超时后移除，本机隔离栈实测约 60 秒（原先按 45 秒心跳过期），断网一方的页面约 50 秒后因心跳无应答显示「实时连接暂不可用」并转入重连。可见的在线列表没有变化（Presence 重复下发全量状态、非成员会话进出）时页面不重绘。显示时只保留当前有效成员；在线载荷是成员自己上报的，只作协作提示（取值经标识格式校验后以文本显示）。
 - **修订号行保留**：`admin_workspace_versions.revision` 仍是同一工作台写事务的落地顺序。Broadcast 不保证送达，断线期间的消息会丢；客户端靠修订号连续性发现漏收（跳号即整页重读），重连成功或掉线时读一次工作台行，修订号比手里的新就整页重读（补齐），恢复之前不显示「已是最新」之类的结论。广播与修订号行加一在同一条语句里（`UPDATE … RETURNING` 之后直接 `realtime.send`），不多一次往返，写事务在修订号行上的排队时间与改造前相同，只多一次分区表插入。
 
 ## 版本协议与存储
@@ -247,6 +247,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 | `admin_notifications` / `admin_receipts`                                                                                      | 本人的通知；本人的、保留期内的幂等回执（只有操作 ID 与结果）                                                                                                                                                                        |
 | `admin_commits` / `admin_schemas`                                                                                             | 版本元数据（交换记录去掉单元与内容指纹：父、种类、作者、消息、时间，合并版本另带合并预览）；登记过的数据模式清单                                                                                                                    |
 | `admin_audit_events`、`admin_audit_page()`                                                                                    | 审计事件：投影把热表 `admin_audit` 与归档表合在一起（两支各按成员资格判定），审计游标按它查；分页与最近一窗经读取函数 `admin_audit_page()`（两张表各自带上限地按 `seq` 倒序取再合并，每页读的行数只与页大小有关），归档前后结果相同 |
+| `admin_review_inbox()`                                                                                                        | 待我审核（ADMIN-US-265）：调用者在工作台里待审核的变更请求标识；有审批阶段时按审核资格、排除名单与最近一次结论，无需审核时为持有合并权的成员列出待合并的；变更请求页的分组、铃铛的筛选与概览的数量读同一份                          |
 | `shared_records`、`admin_shared`、`admin_audit`、`admin_changes`、`admin_workspace_versions`                                  | 此前已有的 RLS 公开表（`admin_audit` 只有热表里的审计，归档之后的完整审计读 `admin_audit_events`）                                                                                                                                  |
 | `admin_shared_records()`、`admin_commit_path()`、`admin_commit_lineage()`、`admin_commit_history()`、`admin_commit_changes()` | 读取函数：同一条语句读出主干头与主干记录、沿第一父走版本图、按版本读单元；返回 JSON，不受行数上限截断，不可读时返回 NULL                                                                                                            |
 | `admin_commit_exchange()`                                                                                                     | 下发接口：已知版本之后到分支头的交换记录（见下），可见范围与其余读取函数相同                                                                                                                                                        |

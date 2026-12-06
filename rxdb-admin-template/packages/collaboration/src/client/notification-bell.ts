@@ -28,16 +28,17 @@ const filterLabels: Readonly<Record<NotificationFilter, string>> = {
  * 展开详情、不跳转；`stay` 是行内带动作的类别（分支移交，接收与拒绝在行上），点开只标为已读。
  */
 export type NoticeDestination =
-  | { readonly kind: 'navigate'; readonly path: string }
-  | { readonly kind: 'detail' }
-  | { readonly kind: 'stay' };
+  { readonly kind: 'navigate'; readonly path: string } | { readonly kind: 'detail' } | { readonly kind: 'stay' };
 
 /**
  * 没有变更请求的类别的去向：要求的功能（功能权限表，ADMIN-US-242）可用时进入它的页面，否则展开详情；`null` 是一律展开详情（收件人通常
  * 没有对应页面的权限，例如角色变更），分支移交的三类留在行内。
  */
 const pageDestinations: Readonly<
-  Record<Exclude<NoticeKind, Extract<Notice, { prId: string }>['kind']>, { feature: SpaceFeatureKey; path: string } | null | 'stay'>
+  Record<
+    Exclude<NoticeKind, Extract<Notice, { prId: string }>['kind']>,
+    { feature: SpaceFeatureKey; path: string } | null | 'stay'
+  >
 > = {
   'invite-declined': { feature: 'invitations', path: '/invitations' },
   protection: { feature: 'protection', path: '/protection' },
@@ -247,10 +248,7 @@ export function mountNotifications(host: HTMLElement, options: NotificationBellO
     });
     return node;
   };
-  const panel = (
-    current: CollaborationController,
-    shown: ReturnType<typeof shownNotices>
-  ): HTMLElement => {
+  const panel = (current: CollaborationController, shown: ReturnType<typeof shownNotices>): HTMLElement => {
     const box = element(
       'div',
       '',
@@ -320,8 +318,7 @@ export function mountNotifications(host: HTMLElement, options: NotificationBellO
       list.append(item);
     }
     box.append(list);
-    if (current.snapshot?.earlier.notices)
-      box.append(earlierButton(current));
+    if (current.snapshot?.earlier.notices) box.append(earlierButton(current));
     return box;
   };
   /**
@@ -330,7 +327,8 @@ export function mountNotifications(host: HTMLElement, options: NotificationBellO
    */
   const reviewRows = (current: CollaborationController): HTMLElement[] => {
     const inbox = current.reviewInbox;
-    if (!inbox) return [element('p', '正在读取待我审核的变更请求…', 'px-4 py-6 text-center text-sm text-base-content/70')];
+    if (!inbox)
+      return [element('p', '正在读取待我审核的变更请求…', 'px-4 py-6 text-center text-sm text-base-content/70')];
     const nodes: HTMLElement[] = [];
     if (!current.online)
       nodes.push(

@@ -23,7 +23,13 @@ const session = (userId: string, overrides: Partial<Presence> = {}): Presence =>
   branchId: null,
   ...overrides
 });
-const member = (id: string) => ({ id, email: `${id}@example.test`, permissions: ['read'], generation: 1, active: true });
+const member = (id: string) => ({
+  id,
+  email: `${id}@example.test`,
+  permissions: ['read'],
+  generation: 1,
+  active: true
+});
 function controllerOf(presence: Presence[], overrides: Partial<CollaborationController> = {}): CollaborationController {
   const ids = [...new Set(['me', ...presence.map(item => item.userId)])];
   const snapshot = {
@@ -34,7 +40,9 @@ function controllerOf(presence: Presence[], overrides: Partial<CollaborationCont
   } as unknown as WorkspaceSummary;
   return { user: me, online: true, feedLive: true, snapshot, ...overrides } as unknown as CollaborationController;
 }
-const rows = (node: HTMLElement) => [...node.querySelectorAll<HTMLElement>('[data-testid="presence"] li[data-user-id]')];
+const rows = (node: HTMLElement) => [
+  ...node.querySelectorAll<HTMLElement>('[data-testid="presence"] li[data-user-id]')
+];
 
 describe('变更请求页页眉的在线成员（ADMIN-US-265 AC#5）', () => {
   it('同一成员开多页只计一次，取位置最具体的会话；我自己排第一，其余按名称排序', () => {

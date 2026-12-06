@@ -160,7 +160,7 @@ export const caseMigrations: Readonly<Record<string, CaseFate>> = {
 /** testid 与 data 属性的迁移清单：键是阶段 1 之前用例里用到的标识（data 属性写成 `data-*`）。 */
 export const testIdMigrations: Readonly<Record<string, TestIdFate>> = {
   'account-menu': { fate: 'keep', where: '外壳顶栏的账号菜单', by: 'ADMIN-US-228' },
-  presence: { fate: 'keep', where: '变更请求页页眉（ADMIN-US-265 之前）', by: 'ADMIN-US-228' },
+  presence: { fate: 'keep', where: '变更请求页页眉（ADMIN-US-265 起带人数、头像与所在分支）', by: 'ADMIN-US-228' },
   'entity-write-blocked': { fate: 'keep', where: '实体页上方', by: 'ADMIN-US-228' },
   'data-commit-id': { fate: 'keep', where: '历史分区与变更请求的版本页签', by: 'ADMIN-US-228' },
   'data-author-id': { fate: 'keep', where: '讨论评论；拉取结果的 pull-version 行', by: 'ADMIN-US-228' },

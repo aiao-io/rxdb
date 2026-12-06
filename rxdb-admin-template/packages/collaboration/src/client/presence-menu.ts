@@ -8,7 +8,10 @@ import { tx } from './translate.js';
 export const presenceAvatarLimit = 5;
 
 /** 一个会话上报的位置有多具体：变更请求或记录 > 所在分支 > 只是在线。同一成员开了多个页面时取最具体的那个。 */
-const detail = (session: Presence): number => (session.prId || session.recordId ? 2 : session.branchId ? 1 : 0);
+const detail = (session: Presence): number =>
+  session.prId || session.recordId ? 2
+  : session.branchId ? 1
+  : 0;
 
 /**
  * 在线成员，每人一项（ADMIN-US-265 AC#5）：同一成员开了多个页面只计一次，取位置最具体的那个会话；我自己排第一，其余按显示名称排序。
@@ -99,11 +102,7 @@ export function presenceMenu(controller: CollaborationController): HTMLElement {
 }
 
 /** 名单里的一行：头像、名称（我自己带文字标记）与位置；显示出所在分支时带 `data-branch-id`（ADMIN-US-254 的 testid 约定）。 */
-function memberRow(
-  controller: CollaborationController,
-  person: Presence,
-  nameOf: (id: string) => string
-): HTMLElement {
+function memberRow(controller: CollaborationController, person: Presence, nameOf: (id: string) => string): HTMLElement {
   const item = element('li', '', 'flex items-center gap-2 rounded-field px-1 py-1');
   item.dataset['userId'] = person.userId;
   const where = location(controller, person);

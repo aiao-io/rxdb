@@ -103,9 +103,7 @@ onUnmounted(() => session.removeEventListener('identity', follow));
         :usage="pushableBadgeOf(node.id)!.usage"
     /></template>
     <!-- 本机数据（未同步）的页面上没有同步组（ADMIN-US-237 AC#3、AC#12）；内核仍留在工作台，回执与通知照收 -->
-    <template #header-end
-      ><SyncSlot v-if="!local" /><SyncSlot part="bell" /><AccountMenu
-    /></template>
+    <template #header-end><SyncSlot v-if="!local" /><SyncSlot part="bell" /><AccountMenu /></template>
     <!-- 底部状态栏（ADMIN-US-249 候选阶段 D）：左侧分支芯片，右侧状态标识与上次检查时间；本机数据子树里没有 -->
     <template
       v-if="!local"
