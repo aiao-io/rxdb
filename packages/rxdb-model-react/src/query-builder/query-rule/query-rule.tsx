@@ -1,3 +1,4 @@
+import { Button } from '@ui-sdk/react/button';
 import { useModelI18n } from '../../i18n.js';
 /**
  * @fileoverview 单条查询规则组件（Angular `QueryRuleComponent` 的 React 移植）。
@@ -155,14 +156,14 @@ export function QueryRule({ rule, fields, errors = [], onUpdate, onRemove }: Que
         />
         {isExistsOperator ?
           !subqueryVisible && (
-            <button
+            <Button
               className='btn btn-ghost btn-xs'
               onClick={onAddSubcondition}
               title={t('text.d7efba02db')}
               type='button'
             >
               {t('text.cfd02b3e86')}
-            </button>
+            </Button>
           )
         : !isNoValueOperator && (
             <ThemeValueInput
@@ -178,14 +179,14 @@ export function QueryRule({ rule, fields, errors = [], onUpdate, onRemove }: Que
             />
           )
         }
-        <button
+        <Button
           className='btn btn-ghost btn-xs btn-square text-base-content/30 hover:text-error ml-auto'
           onClick={onRemove}
           title={t('text.96d7b159d2')}
           type='button'
         >
           ✕
-        </button>
+        </Button>
       </div>
       {isExistsOperator && subqueryVisible && (
         <ThemeValueInput

@@ -1,3 +1,4 @@
+import { openSearch } from '../support/collaboration.js';
 import { createRecord, createTask, enterWorkbench } from '../support/index.js';
 import {
   expect,
@@ -24,12 +25,27 @@ import {
  * 按 AC#9 删去的断言：品牌回到首页之后「首页没有页签、关闭快捷键之后仍停在首页」（首页下线，站点根落到概览，概览有自己的页签）。
  */
 test.describe('后台外壳：偏好抽屉', () => {
-  test('齿轮打开抽屉，五个页签；Esc 关闭', async ({ page, workbench }) => {
+  test('从设置打开偏好抽屉，五个页签，Esc 关闭', async ({ page, workbench }) => {
     await openApp(page, workbench, '/search');
-    const drawer = await openPreferences(page);
+    const react = test.info().project.name.startsWith('react');
+    if (react) {
+      const sidebar = page.getByTestId('admin-sidebar');
+      await expect(sidebar.getByTestId('space-search')).toHaveCount(0);
+      await expect(sidebar.getByTestId('account-menu')).toBeVisible();
+      await expect(page.getByTestId('admin-widget-search')).toHaveCount(1);
+      await sidebar.getByTestId('workbench-settings').click();
+      await expect(sidebar.getByTestId('space-dashboard')).toHaveCount(0);
+      await sidebar.getByTestId('workbench-preferences').click();
+    }
+    const drawer = react ? page.getByTestId('admin-preferences') : await openPreferences(page);
+    await expect(drawer).toBeVisible();
     await expect(drawer.getByRole('tab')).toHaveText(['外观', '布局', '快捷键', '通用', '拓展']);
     await page.keyboard.press('Escape');
     await expect(drawer).toBeHidden();
+    if (react) {
+      await page.getByTestId('workbench-settings-back').click();
+      await expect(page.getByTestId('space-dashboard')).toBeVisible();
+    }
   });
 
   test('快捷键 Mod+, 打开抽屉', async ({ page, workbench }) => {
@@ -103,7 +119,11 @@ test.describe('后台外壳：偏好抽屉', () => {
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.getByTestId('admin-menu-toggle').click();
     await expect(page.locator('.admin-sidebar')).toHaveAttribute('data-open', 'true');
-    await expect(page.getByTestId('space-search')).toBeVisible();
+    if (test.info().project.name.startsWith('react')) {
+      await expect(page.getByTestId('admin-widget-search')).toBeVisible();
+    } else {
+      await expect(page.getByTestId('space-search')).toBeVisible();
+    }
   });
 
   test('顶栏主题按钮在 系统 / 亮 / 暗 / 各主题 间循环', async ({ page, workbench }) => {
@@ -215,7 +235,9 @@ test.describe('后台外壳：偏好抽屉', () => {
     const expanded = (await sidebar.boundingBox())?.width ?? 0;
     expect(expanded).toBeGreaterThan(200);
 
-    await page.getByTestId('admin-sidebar-toggle').click();
+    await page
+      .getByTestId(test.info().project.name.startsWith('react') ? 'admin-menu-toggle' : 'admin-sidebar-toggle')
+      .click();
     await expect(sidebar).toHaveAttribute('data-collapsed', 'true');
     await expect.poll(async () => (await sidebar.boundingBox())?.width ?? expanded).toBeLessThan(80);
 
@@ -302,7 +324,7 @@ test.describe('后台外壳：偏好抽屉', () => {
     await expectStoredPreferences(page, { extension: { searchPageSize: 5 } });
     await page.keyboard.press('Escape');
 
-    await page.getByTestId('space-search').first().click();
+    await openSearch(page);
     await page.getByTestId('search-input').fill('扩展分页');
     const results = page.getByTestId('search-result');
     await expect(results).toHaveCount(5);
@@ -563,7 +585,9 @@ test.describe('后台外壳：侧栏宽度', () => {
   test('折叠为图标轨：每个图标在轨道里水平居中，菜单项不被侧栏裁掉', async ({ page, workbench }) => {
     await openApp(page, workbench, '/search');
     const sidebar = page.getByTestId('admin-sidebar');
-    await page.getByTestId('admin-sidebar-toggle').click();
+    await page
+      .getByTestId(test.info().project.name.startsWith('react') ? 'admin-menu-toggle' : 'admin-sidebar-toggle')
+      .click();
     await expect(sidebar).toHaveAttribute('data-collapsed', 'true');
     await page.mouse.move(800, 400);
     await expect.poll(async () => (await sidebar.boundingBox())?.width ?? 999).toBeLessThan(80);
@@ -876,7 +900,7 @@ test.describe('后台外壳：多语言', () => {
     await page.keyboard.press('Escape');
 
     await page.reload();
-    await page.getByTestId('admin-widget-preferences').click();
+    await openPreferences(page);
     await expect(page.getByTestId('admin-preferences').getByRole('heading', { name: 'Preferences' })).toBeVisible();
   });
 });

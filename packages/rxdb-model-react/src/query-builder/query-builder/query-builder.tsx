@@ -1,3 +1,4 @@
+import { Button } from '@ui-sdk/react/button';
 import { useModelI18n } from '../../i18n.js';
 /**
  * @fileoverview Query Builder 主组件（Angular `QueryBuilderComponent` 的 React 移植）。
@@ -247,7 +248,7 @@ export function QueryBuilder<T extends object = Record<string, unknown>>({
           </h3>
           <div className='flex gap-2' aria-label={t('text.7ed37bf1ef')} role='toolbar'>
             {hasRules && (
-              <button
+              <Button
                 className='btn btn-ghost btn-sm'
                 onClick={clearAll}
                 onKeyDown={event => {
@@ -258,7 +259,7 @@ export function QueryBuilder<T extends object = Record<string, unknown>>({
                 type='button'
               >
                 {t('text.1ef3de06b3')}
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -280,9 +281,9 @@ export function QueryBuilder<T extends object = Record<string, unknown>>({
               </svg>
             </div>
             <p className='mb-4'>{t('text.d9f64a68c4')}</p>
-            <button className='btn btn-sm' onClick={addFirstRule} aria-label={t('text.25ed2ab519')} type='button'>
+            <Button className='btn btn-sm' onClick={addFirstRule} aria-label={t('text.25ed2ab519')} type='button'>
               {t('text.25ed2ab519')}
-            </button>
+            </Button>
           </div>
         : <QueryGroup
             allowCollapse={enableCollapse}

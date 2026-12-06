@@ -153,13 +153,20 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
   const actionButton = (state: SyncWorkbenchState): HTMLButtonElement => {
     const compact = !!mobile?.value;
     const face = actionFaces[state.action];
-    const node = button(face.label, run, false, { tone: 'ghost', icon: face.icon, iconOnly: compact });
+    const node = button(face.label, run, false, {
+      tone: 'ghost',
+      icon: face.icon,
+      iconOnly: compact,
+      className: '[&>.loading-xs]:hidden'
+    });
     node.dataset['testid'] = 'sync-action';
     node.dataset['action'] = state.action;
     node.setAttribute('aria-label', syncActionName(state));
     if (state.running) {
       node.setAttribute('aria-busy', 'true');
-      node.append(element('span', '', 'loading loading-spinner loading-xs'));
+      const spinner = element('span', '', 'loading loading-spinner size-4');
+      spinner.setAttribute('aria-hidden', 'true');
+      node.firstElementChild?.replaceWith(spinner);
     }
     // 分批推送（ADMIN-US-229 AC#7）：正在传第几批、共几批
     if (state.uploadProgress) {
@@ -197,8 +204,14 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
    * 会让可见文字超出可访问名称（axe label-content-name-mismatch）。
    */
   const checkedTime = (state: SyncWorkbenchState): HTMLElement[] => {
-    if (state.action !== 'check' || state.checkedAt === null || mobile?.value) return [];
-    const time = element('span', relativeTime(state.checkedAt), 'self-center text-xs text-base-content/70', true);
+    if (state.action !== 'check' || mobile?.value) return [];
+    const time = element(
+      'span',
+      state.checkedAt === null ? '' : relativeTime(state.checkedAt),
+      'w-[12ch] shrink-0 truncate text-xs text-base-content/70',
+      true
+    );
+    if (state.checkedAt !== null) time.title = time.textContent ?? '';
     time.setAttribute('aria-hidden', 'true');
     time.dataset['testid'] = 'sync-checked-time';
     return [time];

@@ -1,3 +1,4 @@
+import { Button } from '@ui-sdk/react/button';
 import { useModelI18n } from '../i18n.js';
 /**
  * @fileoverview 实体列表组件（Angular `EntityListComponent` 的 React 移植）。
@@ -1123,7 +1124,7 @@ export function EntityList({
           {!isSelectMode && (
             <>
               {/* Undo / Redo */}
-              <button
+              <Button
                 className='btn btn-xs btn-ghost'
                 disabled={!canUndo}
                 title={undoHint ?? undefined}
@@ -1135,8 +1136,8 @@ export function EntityList({
                 <span className='badge badge-xs' aria-hidden='true'>
                   {undoCount}
                 </span>
-              </button>
-              <button
+              </Button>
+              <Button
                 className='btn btn-xs btn-ghost'
                 disabled={!canRedo}
                 title={redoHint ?? undefined}
@@ -1148,7 +1149,7 @@ export function EntityList({
                 <span className='badge badge-xs' aria-hidden='true'>
                   {redoCount}
                 </span>
-              </button>
+              </Button>
               <div className='divider divider-horizontal mx-0.5 h-5 self-center' />
             </>
           )}
@@ -1169,7 +1170,7 @@ export function EntityList({
           />
           {/* 快捷清除筛选：有筛选时工具栏一键还原 */}
           {isQueryActive && !isSelectMode && (
-            <button
+            <Button
               className='btn btn-ghost btn-sm gap-1'
               onClick={resetFilter}
               data-testid='clear-filter'
@@ -1177,20 +1178,20 @@ export function EntityList({
             >
               <X className='h-3.5 w-3.5' size={14} />
               {t('text.657d9cbf45')}
-            </button>
+            </Button>
           )}
           {!isCreateBlocked &&
             (isSelectMode ?
-              <button className='btn btn-sm btn-outline' onClick={openCreateDialog} type='button'>
+              <Button className='btn btn-sm btn-outline' onClick={openCreateDialog} type='button'>
                 {t('text.e514cb19f5')}
-              </button>
+              </Button>
             : isM2m ?
-              <button className='btn btn-primary btn-sm' onClick={openM2mSelectDialog} type='button'>
+              <Button className='btn btn-primary btn-sm' onClick={openM2mSelectDialog} type='button'>
                 {t('text.42bb5c118d')}
-              </button>
-            : <button className='btn btn-primary btn-sm' onClick={openCreateDialog} type='button'>
+              </Button>
+            : <Button className='btn btn-primary btn-sm' onClick={openCreateDialog} type='button'>
                 {t('text.a91e87b292')}
-              </button>)}
+              </Button>)}
         </div>
       </div>
 
@@ -1265,17 +1266,17 @@ export function EntityList({
             <span className='text-base-content/70 text-sm'>{t('text.dfd3db5fee', { p0: selectedCount })}</span>
           : <span className='text-base-content/40 text-sm'>{t('text.f2baa39ff0', { p0: displayName })}</span>}
           <div className='flex gap-2'>
-            <button className='btn btn-sm' onClick={cancelSelection} type='button'>
+            <Button className='btn btn-sm' onClick={cancelSelection} type='button'>
               {t('common.cancel')}
-            </button>
-            <button
+            </Button>
+            <Button
               className='btn btn-primary btn-sm'
               disabled={selectedCount === 0}
               onClick={confirmSelection}
               type='button'
             >
               {t('text.72dde8dfef')}
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -1348,17 +1349,17 @@ export function EntityList({
             {t('text.7de9eb2080')}
           </AlertDialogDescription>
           <div className='flex justify-end gap-2 pt-3'>
-            <button className='btn btn-sm' data-delete-cancel onClick={cancelDelete} type='button'>
+            <Button className='btn btn-sm' data-delete-cancel onClick={cancelDelete} type='button'>
               {t('common.cancel')}
-            </button>
-            <button
+            </Button>
+            <Button
               className='btn btn-error btn-sm'
               data-testid='delete-confirm-submit'
               onClick={() => void confirmDelete()}
               type='button'
             >
               {t('common.delete')}
-            </button>
+            </Button>
           </div>
         </AlertDialogContent>
       </AlertDialog>
@@ -1442,7 +1443,7 @@ function FilterPopover({
       </PopoverTrigger>
       {fields.length > 0 && (
         <PopoverContent
-          className='border-base-300 bg-base-100 max-h-[70dvh] max-w-[calc(100vw-1rem)] overflow-auto rounded-lg border p-3 shadow-lg'
+          className='border-base-300 bg-base-100 max-h-[70dvh] max-w-[calc(100vw-1rem)] overflow-auto overscroll-contain rounded-xl border p-3 shadow-xl'
           aria-label={t('text.b5f15473fd')}
           align='end'
           sideOffset={4}
@@ -1453,13 +1454,13 @@ function FilterPopover({
             onQueryChange={onQueryChange}
             onValidationChange={onValidationChange}
           />
-          <div className='mt-3 flex justify-end gap-2'>
-            <button className='btn btn-ghost btn-sm' onClick={onReset} type='button'>
+          <div className='border-base-300 mt-3 flex justify-end gap-2 border-t pt-3'>
+            <Button className='btn btn-ghost btn-sm' onClick={onReset} type='button'>
               {t('text.cb5d682bac')}
-            </button>
-            <button className='btn btn-primary btn-sm' disabled={!pendingQueryValid} onClick={onApply} type='button'>
+            </Button>
+            <Button className='btn btn-primary btn-sm' disabled={!pendingQueryValid} onClick={onApply} type='button'>
               {t('text.fac2a67ad8')}
-            </button>
+            </Button>
           </div>
         </PopoverContent>
       )}

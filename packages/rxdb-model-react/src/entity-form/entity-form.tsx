@@ -1,3 +1,6 @@
+import { Button } from '@ui-sdk/react/button';
+import { Input } from '@ui-sdk/react/input';
+import { Textarea } from '@ui-sdk/react/textarea';
 import { useModelI18n } from '../i18n.js';
 /**
  * @fileoverview 元数据驱动表单组件（Angular `EntityFormComponent` 的 React 移植）。
@@ -331,7 +334,7 @@ export function EntityForm({
         );
       case 'date':
         return (
-          <input
+          <Input
             {...errorAttributes}
             className='input'
             type={dateInputType(field)}
@@ -344,14 +347,14 @@ export function EntityForm({
         const bounds = numericBounds(field);
         return (
           <div className='flex items-center gap-2'>
-            <input
+            <Input
               {...errorAttributes}
               className='input flex-1'
               {...(bounds.max === undefined ? {} : { max: bounds.max })}
               {...(bounds.min === undefined ? {} : { min: bounds.min })}
               placeholder={field.placeholder ?? ''}
               step={bounds.step ?? (field.type === 'integer' ? '1' : 'any')}
-              value={(formData[field.field] as string | number) ?? ''}
+              value={String(formData[field.field] ?? '')}
               onChange={event => onFieldChange(field, event.target.value)}
               type='number'
             />
@@ -361,7 +364,7 @@ export function EntityForm({
       }
       case 'bigint':
         return (
-          <input
+          <Input
             {...errorAttributes}
             className='input'
             placeholder={field.placeholder ?? ''}
@@ -373,7 +376,7 @@ export function EntityForm({
         );
       case 'binary':
         return (
-          <textarea
+          <Textarea
             {...errorAttributes}
             className='textarea min-h-16 font-mono'
             placeholder={field.placeholder ?? t('text.0f4507b76e')}
@@ -408,7 +411,7 @@ export function EntityForm({
           );
         }
         return (
-          <input
+          <Input
             {...errorAttributes}
             className='input'
             placeholder={field.placeholder ?? t('text.07a7f1dd37')}
@@ -419,7 +422,7 @@ export function EntityForm({
         );
       case 'numberArray':
         return (
-          <input
+          <Input
             {...errorAttributes}
             className='input'
             placeholder={field.placeholder ?? t('text.65c1f50349')}
@@ -432,7 +435,7 @@ export function EntityForm({
       case 'keyValue': {
         const raw = formData[field.field];
         return (
-          <textarea
+          <Textarea
             {...errorAttributes}
             className='textarea min-h-24'
             placeholder={field.placeholder ?? 'JSON'}
@@ -477,7 +480,7 @@ export function EntityForm({
                 onChange={event => onFieldChange(field, event.target.value)}
                 type='color'
               />
-              <input
+              <Input
                 {...errorAttributes}
                 className='input flex-1'
                 placeholder={field.placeholder ?? '#rrggbb'}
@@ -490,7 +493,7 @@ export function EntityForm({
         }
         if (isTextareaFormat(field)) {
           return (
-            <textarea
+            <Textarea
               {...errorAttributes}
               className='textarea min-h-16'
               placeholder={field.placeholder ?? ''}
@@ -500,12 +503,12 @@ export function EntityForm({
           );
         }
         return (
-          <input
+          <Input
             {...errorAttributes}
             className='input'
             placeholder={field.placeholder ?? ''}
             type={textInputType(field)}
-            value={(formData[field.field] as string | number) ?? ''}
+            value={String(formData[field.field] ?? '')}
             onChange={event => onFieldChange(field, event.target.value)}
           />
         );
@@ -554,12 +557,12 @@ export function EntityForm({
       })}
       {!isReadonly && showActions && (
         <div className='flex justify-end gap-2 pt-2 md:col-span-2'>
-          <button className='btn' onClick={onCancel} type='button'>
+          <Button className='btn' onClick={onCancel} type='button'>
             {t('common.cancel')}
-          </button>
-          <button className='btn btn-primary' disabled={submitDisabled} type='submit'>
+          </Button>
+          <Button className='btn btn-primary' disabled={submitDisabled} type='submit'>
             {t('common.save')}
-          </button>
+          </Button>
         </div>
       )}
     </form>

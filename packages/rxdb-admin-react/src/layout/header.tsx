@@ -1,4 +1,4 @@
-import { findMenuPath, type MenuNode } from '@aiao/rxdb-admin';
+import { findMenuPath, type MenuNode, type WidgetKey } from '@aiao/rxdb-admin';
 import { ChevronDown, Menu } from 'lucide-react';
 import type { ReactElement, ReactNode } from 'react';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';
@@ -131,6 +131,8 @@ export function Breadcrumb(): ReactElement | null {
 export interface HeaderProps {
   /** 只要显示侧栏，就在顶栏保留开关。 */
   readonly alwaysToggleSidebar?: boolean;
+  /** 已移到其他区域的部件。 */
+  readonly hiddenWidgets?: readonly WidgetKey[];
   /** 菜单树（顶部导航模式渲染为水平菜单）。 */
   readonly menu: readonly Node[];
   /** 品牌图标。 */
@@ -146,7 +148,14 @@ export interface HeaderProps {
  * @param props - 菜单与扩展槽。
  * @returns 顶栏元素；内容最大化时为空。
  */
-export function Header({ menu, brandIcon, start, end, alwaysToggleSidebar }: HeaderProps): ReactElement | null {
+export function Header({
+  menu,
+  brandIcon,
+  start,
+  end,
+  alwaysToggleSidebar,
+  hiddenWidgets
+}: HeaderProps): ReactElement | null {
   const shell = useAdminShell();
   const t = useAdminText();
   const layout = useAdminStore(shell.layout);
@@ -182,7 +191,7 @@ export function Header({ menu, brandIcon, start, end, alwaysToggleSidebar }: Hea
       {layout.showBreadcrumb && <Breadcrumb />}
       <div className='admin-header-spacer' />
       {start}
-      <HeaderWidgets />
+      <HeaderWidgets {...(hiddenWidgets ? { hidden: hiddenWidgets } : {})} />
       {end}
     </header>
   );

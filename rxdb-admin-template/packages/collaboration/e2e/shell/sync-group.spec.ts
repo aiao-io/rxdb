@@ -94,7 +94,9 @@ test(
     const { fixture } = await editorWithOneEdit(page);
     for (const widget of hiddenWidgets) await expect(page.getByTestId(`admin-widget-${widget}`)).toHaveCount(0);
     await expect(page.getByTestId('admin-widget-search')).toBeVisible();
-    await expect(page.getByTestId('admin-widget-preferences')).toBeVisible();
+    await expect(
+      page.getByTestId(test.info().project.name.startsWith('react') ? 'workbench-settings' : 'admin-widget-preferences')
+    ).toBeVisible();
     // 账号部件只显示头像：可见文字只有首字母，可访问名称带邮箱
     const account = page.getByTestId('account-menu').locator('summary');
     await expect(account).toHaveAccessibleName(
@@ -394,7 +396,12 @@ test(
     await login(page, fixture.accounts.editor);
     await enterWorkbench(page);
     const header = page.getByRole('banner');
-    const ends = ['admin-widget-search', 'admin-widget-preferences', 'workbench-sync-group', 'account-menu'];
+    const sidebarAccount = test.info().project.name.startsWith('react');
+    const ends =
+      sidebarAccount ?
+        ['admin-widget-search', 'workbench-sync-group']
+      : ['admin-widget-search', 'admin-widget-preferences', 'workbench-sync-group', 'account-menu'];
+    if (sidebarAccount) await expect(page.getByTestId('admin-sidebar').getByTestId('account-menu')).toBeVisible();
     for (const view of ['分支', '我的修改', '历史', '变更请求'] as const) {
       await openView(page, view);
       for (const testid of ends) await expect(header.getByTestId(testid)).toBeVisible();
@@ -413,7 +420,8 @@ test(
 
     // 语言部件默认收起，在偏好「布局」页签的部件列表里打开后出现在顶栏，同步组仍排在账号之前
     await expect(header.getByTestId('admin-widget-language')).toHaveCount(0);
-    await page.getByTestId('admin-widget-preferences').click();
+    if (sidebarAccount) await page.keyboard.press('ControlOrMeta+,');
+    else await page.getByTestId('admin-widget-preferences').click();
     const drawer = page.getByTestId('admin-preferences');
     await expect(drawer).toBeVisible();
     await drawer.getByRole('tab').nth(1).click();
@@ -426,7 +434,7 @@ test(
     const order = await header
       .locator([...ends, 'admin-widget-language'].map(testid => `[data-testid="${testid}"]`).join(','))
       .evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['testid']));
-    expect(order.indexOf('workbench-sync-group')).toBeLessThan(order.indexOf('account-menu'));
+    if (!sidebarAccount) expect(order.indexOf('workbench-sync-group')).toBeLessThan(order.indexOf('account-menu'));
   }
 );
 
@@ -631,11 +639,13 @@ test(
     await expect(action(page)).toHaveAttribute('data-checked-at', /T/);
     await expect(part(page, 'sync-pullable-count')).toHaveCount(0);
     await expect(part(page, 'sync-pushable-count')).toHaveCount(0);
+    const beforeCheck = await action(page).boundingBox();
     round = await roundNow();
     await action(page).click();
     await expect(group(page)).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
     await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success');
     await oneAction('check');
+    expect(await action(page).boundingBox()).toEqual(beforeCheck);
 
     // 只有未推送：「推送 ↑3」，点击打开推送确认条（取消，不发请求）
     await createTask(page, '四种状态');

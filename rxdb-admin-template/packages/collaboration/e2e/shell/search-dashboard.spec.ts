@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { testPointsKey } from '../../src/client/test-points.js';
 import type { ChangeSet } from '../../src/model.js';
 import { roleFixture } from '../fixtures.js';
+import { openSearch } from '../support/collaboration.js';
 import {
   accountContext,
   bilingual,
@@ -86,7 +87,7 @@ const metricCard = (page: Page, entity: string) =>
 
 /** 经侧栏打开工作台的搜索页并输入关键词。 */
 async function search(page: Page, keyword: string) {
-  await page.getByTestId('space-search').first().click();
+  await openSearch(page);
   await expect(page).toHaveURL(/\/search$/);
   await expect(page.getByTestId('search-page')).toBeVisible();
   await searchInput(page).fill(keyword);
@@ -136,7 +137,11 @@ test(
       await enterWorkbench(page);
       await expect(page).toHaveURL(new RegExp(`${address}$`));
       await expect(page.getByTestId(root)).toBeVisible();
-      await expect(page.getByTestId(menu).first()).toHaveAttribute('aria-current', 'page');
+      if (test.info().project.name.startsWith('react') && menu === 'space-search') {
+        await expect(page.getByTestId('space-search')).toHaveCount(0);
+      } else {
+        await expect(page.getByTestId(menu).first()).toHaveAttribute('aria-current', 'page');
+      }
     }
     await page.getByTestId('space-dashboard').first().click();
     await expect(page).toHaveURL(/\/dashboard$/);
@@ -184,13 +189,13 @@ test(
     await expectResults(other, ['跟随词主干', '跟随词一']);
     // 在实体页保存一条含关键词的修改，回到搜索页：关键词还在，结果按当前数据重查
     await createRecord(page, '资产分类', { 分类名: '跟随词二' });
-    await page.getByTestId('space-search').first().click();
+    await openSearch(page);
     await expect(searchInput(page)).toHaveValue('跟随词');
     await expectResults(page, ['跟随词主干', '跟随词一', '跟随词二']);
     await expectResults(other, ['跟随词主干', '跟随词一', '跟随词二']);
     // 放弃这条修改：不再命中
     await discardChanges(page);
-    await page.getByTestId('space-search').first().click();
+    await openSearch(page);
     await expect(searchInput(page)).toHaveValue('跟随词');
     await expectResults(page, ['跟随词主干', '跟随词一']);
     await expectResults(other, ['跟随词主干', '跟随词一']);
@@ -409,11 +414,11 @@ test(
     await createRecord(page, '资产分类', { 分类名: '中止词乙' });
     await openBranch(page, '中止甲');
     // 搜索页：输入之后（防抖 300 毫秒之内，查询尚未返回）立即切到乙
-    await page.getByTestId('space-search').first().click();
+    await openSearch(page);
     await expect(page.getByTestId('search-page')).toBeVisible();
     await searchInput(page).fill('中止词');
     await openBranch(page, '中止乙');
-    await page.getByTestId('space-search').first().click();
+    await openSearch(page);
     await expect(searchInput(page)).toHaveValue('中止词');
     await expectResults(page, ['中止词乙']);
     // 命令面板：输入之后立即关上面板、切回甲；甲的面板只给甲的记录
@@ -479,7 +484,7 @@ test(
     await expectList(page, '资产分类', 'name', ['索引词一', '索引词二']);
     await pushBranch(page);
     // 重试：重新载入页面、带搜索插件重开（注入点这次放行），可搜到既有记录
-    await page.getByTestId('space-search').first().click();
+    await openSearch(page);
     await page.getByTestId('search-retry').click();
     await enterWorkbench(page);
     await expect(page.getByTestId('search-unavailable')).toHaveCount(0);

@@ -34,12 +34,21 @@ export async function freshOtp<T extends Account>(request: APIRequestContext, ac
   const { otp } = (await response.json()) as { otp: string };
   return { ...account, otp };
 }
+/** 经当前模板的偏好入口打开抽屉。 */
+export async function showPreferences(page: Page): Promise<void> {
+  if (test.info().project.name.startsWith('react')) {
+    await page.keyboard.press('ControlOrMeta+,');
+    return;
+  }
+  await page.getByTestId('admin-widget-preferences').click();
+}
+
 /**
  * 经偏好抽屉「通用」页签的语言选择切换界面语言（D-26：语言部件默认不在顶栏，ADMIN-US-227），等 `<html lang>` 跟上、抽屉关上。
  * 页签按位置取（第四个是「通用」），中英文界面下都能用；与 `e2e/app/app-support.ts` 的同名助手一致。
  */
 export async function chooseLocale(page: Page, locale: 'zh-Hans' | 'en') {
-  await page.getByTestId('admin-widget-preferences').click();
+  await showPreferences(page);
   const drawer = page.getByTestId('admin-preferences');
   await expect(drawer).toBeVisible();
   await drawer.getByRole('tab').nth(3).click();

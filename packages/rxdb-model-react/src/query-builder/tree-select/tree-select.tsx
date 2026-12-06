@@ -6,6 +6,7 @@ import {
   type FieldTreeNode,
   type FieldTreeViewItem
 } from '@aiao/rxdb-model';
+import { Input } from '@ui-sdk/react/input';
 import { createPopoverController, Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover';
 import { createTreeController, Tree, TreeGroup, TreeItem, TreeItemLabel } from '@ui-sdk/react/tree';
 import {
@@ -174,7 +175,7 @@ export function TreeSelect({
         style={{ minWidth }}
       >
         <div className='mb-1 p-1'>
-          <input
+          <Input
             type='search'
             aria-label={searchLabel}
             placeholder={searchLabel}

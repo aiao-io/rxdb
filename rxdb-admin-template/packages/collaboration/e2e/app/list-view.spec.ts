@@ -106,8 +106,11 @@ test('字段配置、排序和空值分组在真实表格中可操作，分组�
   await expect(placeholder).toHaveCSS('height', '40px');
   await expect(page.locator('[data-rxdb-drag-preview]')).toHaveText(/分类名/);
   await expect(page.locator('[data-list-view-field]').first()).toBeVisible();
+  await expect(page.locator('[data-rxdb-drag-preview]')).toHaveText(/分类名/);
+  await expect(page.locator('[data-list-view-field]').first()).toBeVisible();
   await page.mouse.up();
   await expect(placeholder).toHaveCount(0);
+  await expect(page.locator('[data-rxdb-drag-preview]')).toHaveCount(0);
   await expect(page.locator('[data-rxdb-drag-preview]')).toHaveCount(0);
   await expectSnapshot(page, value => expect(value.fields[1]).toBe('name'));
 
@@ -147,7 +150,9 @@ test('字段配置、排序和空值分组在真实表格中可操作，分组�
   await expectSnapshot(page, value => expect(value.groups).toEqual([]));
   await page.getByText('分组', { exact: true }).click();
 
-  await page.getByTestId('admin-sidebar-toggle').click();
+  await page
+    .getByTestId(test.info().project.name.startsWith('react') ? 'admin-menu-toggle' : 'admin-sidebar-toggle')
+    .click();
   await page.setViewportSize({ width: 375, height: 812 });
   await page.getByText('字段配置', { exact: true }).click();
   const checkbox = page.getByLabel('显示说明', { exact: true });
@@ -159,7 +164,9 @@ test('字段配置、排序和空值分组在真实表格中可操作，分组�
 test('字段开关和排序分组弹层在桌面及窄屏完整可见，支持 Escape 关闭', async ({ page, workbench }) => {
   await openApp(page, workbench, '/entities/assets/AssetCategory');
   await createCategory(page, '弹层定位');
-  await page.getByTestId('admin-sidebar-toggle').click();
+  await page
+    .getByTestId(test.info().project.name.startsWith('react') ? 'admin-menu-toggle' : 'admin-sidebar-toggle')
+    .click();
   await page.getByRole('button', { name: '字段配置', exact: true }).click();
   await expect(page.getByRole('switch', { name: '显示分类名', exact: true })).toBeChecked();
   await page.keyboard.press('Escape');

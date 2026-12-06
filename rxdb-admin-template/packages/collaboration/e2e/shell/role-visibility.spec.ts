@@ -29,6 +29,7 @@ import {
   rows,
   scope,
   secondTab,
+  showSettings,
   syncAction,
   t,
   type Account,
@@ -107,6 +108,7 @@ async function openChangeRequest(page: Page, prId: string) {
 /** 断言一个账号在侧栏、分支菜单与变更请求页上的入口与功能权限表逐项相符（变更请求由别人发起）。 */
 async function expectEntries(page: Page, held: readonly Permission[], prId: string) {
   await enterWorkbench(page);
+  await showSettings(page);
   for (const key of settingsMenu) await expect(page.getByTestId(key), key).toHaveCount(allows(held, 'members') ? 1 : 0);
   await branchChip(page).click();
   await expect(page.getByTestId('branch-new')).toHaveCount(allows(held, 'create-branch') ? 1 : 0);
@@ -446,6 +448,7 @@ test(
     await context.setOffline(true);
     await context.setOffline(false);
     await expect(page.getByTestId('grants-unknown-notice')).toHaveCount(0, { timeout: 30_000 });
+    await showSettings(page);
     for (const key of settingsMenu) await expect(page.getByTestId(key), key).toHaveCount(1);
     await openView(page, '成员与权限');
     await expect(deniedPage(page)).toHaveCount(0);
@@ -480,6 +483,7 @@ test(
     const fixture = await roleFixture(request);
     await login(page, fixture.accounts.admin);
     await enterWorkbench(page);
+    await showSettings(page);
     for (const key of settingsMenu) await expect(page.getByTestId(key), key).toHaveCount(1);
     for (const [key, label] of [
       ['space-members', '成员与权限'],

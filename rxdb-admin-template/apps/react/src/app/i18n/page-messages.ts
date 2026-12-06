@@ -13,6 +13,7 @@ export const pageZhMessages = {
   'shell.settings': '设置',
   'shell.backToMenu': '返回主菜单',
   'space.emptyTitle': '这个实体还没有记录',
+  'space.emptyAdd': '可以用列表的「+ 新增」录入第一条',
   'space.emptyReadonly': '有编辑权的成员可以添加记录'
 } satisfies Record<string, string>;
 
@@ -33,5 +34,6 @@ export const pageEnMessages: Record<keyof typeof pageZhMessages, string> = {
   'shell.settings': 'Settings',
   'shell.backToMenu': 'Back to main menu',
   'space.emptyTitle': 'This entity has no records yet',
+  'space.emptyAdd': 'Use “+ New” in the list to add the first one',
   'space.emptyReadonly': 'Members with edit permission can add records'
 };

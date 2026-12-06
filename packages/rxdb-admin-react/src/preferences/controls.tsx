@@ -1,4 +1,7 @@
 import { getPath, type DrawerRow, type ResolvedControl } from '@aiao/rxdb-admin';
+import { Button } from '@ui-sdk/react/button';
+import { Input } from '@ui-sdk/react/input';
+import { Switch, SwitchThumb } from '@ui-sdk/react/switch';
 import { useState, type ReactElement, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useAdminShell, useAdminText } from '../context.js';
 import { ShortcutList } from './shortcut-list.js';
@@ -42,7 +45,7 @@ function NumberControl({
 
   return (
     <span className='flex items-center gap-1'>
-      <input
+      <Input
         id={`prefs-${row.id}`}
         type='number'
         className='input input-sm w-28'
@@ -70,7 +73,7 @@ function TextControl({ row, placeholder }: { row: DrawerRow; placeholder: string
     setDraft(value);
   }
   return (
-    <input
+    <Input
       id={`prefs-${row.id}`}
       type='text'
       className='input input-sm w-56'
@@ -91,7 +94,7 @@ function ColorControl({ row, presets }: { row: DrawerRow; presets: readonly stri
   return (
     <span className='flex flex-wrap items-center gap-2' role='group' aria-label={row.label}>
       {presets.map(color => (
-        <button
+        <Button
           key={color}
           type='button'
           className='admin-color-dot'
@@ -111,14 +114,14 @@ function ColorControl({ row, presets }: { row: DrawerRow; presets: readonly stri
         onChange={event => row.set(event.target.value)}
       />
       {value !== '' && (
-        <button
+        <Button
           type='button'
           className='btn btn-ghost btn-xs'
           data-testid='pref-color-reset'
           onClick={() => row.set('')}
         >
           {t('prefs.reset')}
-        </button>
+        </Button>
       )}
     </span>
   );
@@ -128,7 +131,7 @@ function CardsControl({ row, options, preview }: { row: DrawerRow; options: Opti
   return (
     <div className='admin-cards' role='group' aria-label={row.label}>
       {options.map(option => (
-        <button
+        <Button
           key={option.value}
           type='button'
           className='admin-card'
@@ -143,7 +146,7 @@ function CardsControl({ row, options, preview }: { row: DrawerRow; options: Opti
             <i />
           </span>
           {option.label}
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -159,15 +162,16 @@ export function RowControl({ row }: { row: DrawerRow }): ReactElement {
   switch (control.kind) {
     case 'switch':
       return (
-        <input
+        <Switch
           id={`prefs-${row.id}`}
-          type='checkbox'
-          className='toggle toggle-sm'
+          className='bg-base-300 aria-checked:bg-primary focus-visible:outline-primary flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50'
           checked={row.value === true}
           disabled={!row.enabled}
           data-testid={`pref-${row.path}`}
-          onChange={event => row.set(event.target.checked)}
-        />
+          onCheckedChange={checked => row.set(checked)}
+        >
+          <SwitchThumb className='bg-base-100 size-4 rounded-full shadow-sm data-[checked]:translate-x-4 motion-safe:transition-transform' />
+        </Switch>
       );
     case 'select':
       return (
@@ -190,7 +194,7 @@ export function RowControl({ row }: { row: DrawerRow }): ReactElement {
       return (
         <span className='join' role='group' aria-label={row.label}>
           {control.options.map(option => (
-            <button
+            <Button
               key={option.value}
               type='button'
               className={row.value === option.value ? 'btn btn-xs join-item btn-primary' : 'btn btn-xs join-item'}
@@ -200,7 +204,7 @@ export function RowControl({ row }: { row: DrawerRow }): ReactElement {
               onClick={() => row.set(option.value)}
             >
               {option.label}
-            </button>
+            </Button>
           ))}
         </span>
       );

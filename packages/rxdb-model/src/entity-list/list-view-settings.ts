@@ -14,7 +14,13 @@ export interface ListViewSettingsControllerOptions {
 
 const FIELD_ROW_HEIGHT = 40;
 
-type FieldDragPreview = { list: HTMLElement; position: string; element: HTMLDivElement };
+type FieldDragPreview = {
+  list: HTMLElement;
+  position: string;
+  placeholder: HTMLDivElement;
+  row: HTMLElement;
+  grabOffset: number;
+};
 
 /** 三框架共用的列表配置弹层定位、指针拖拽与键盘重排。 */
 export class ListViewSettingsController {
@@ -23,6 +29,7 @@ export class ListViewSettingsController {
   readonly #drag: FixedRowDrag<string>;
   #popover: HTMLElement | null = null;
   #preview: FieldDragPreview | undefined;
+  #pointerY = 0;
 
   constructor(root: HTMLElement, options: ListViewSettingsControllerOptions) {
     this.#root = root;
@@ -91,7 +98,8 @@ export class ListViewSettingsController {
 
   readonly #onPointerDown = (event: PointerEvent): void => {
     const handle = (event.target as HTMLElement).closest<HTMLElement>('[data-list-view-drag]');
-    if (!handle) return;
+    if (!handle || event.button !== 0 || this.#drag.dragging) return;
+    this.#pointerY = event.clientY;
     const index = this.#options.fields().indexOf(handle.dataset['listViewDrag']!);
     this.#drag.start(event, index);
   };
@@ -114,8 +122,8 @@ export class ListViewSettingsController {
       this.#clearPreview();
       return;
     }
-    const preview = (this.#preview ??= this.#mountPreview());
-    preview.element.style.top = `${state.overIndex * FIELD_ROW_HEIGHT}px`;
+    const preview = (this.#preview ??= this.#mountPreview(state.fromIndex));
+    preview.placeholder.style.top = `${state.overIndex * FIELD_ROW_HEIGHT}px`;
     const { fromIndex, overIndex } = state;
     const direction = Math.sign(overIndex - fromIndex);
     const first = Math.min(fromIndex, overIndex);
@@ -127,9 +135,41 @@ export class ListViewSettingsController {
     });
   }
 
-  #mountPreview(): FieldDragPreview {
+  readonly #onMovePreview = (event: PointerEvent): void => {
+    this.#pointerY = event.clientY;
+    this.#positionPreview();
+  };
+
+  readonly #positionPreview = (): void => {
+    if (!this.#preview) return;
+    const { list, row, grabOffset } = this.#preview;
+    row.style.top = `${this.#pointerY - list.getBoundingClientRect().top - grabOffset}px`;
+  };
+
+  #mountPreview(fromIndex: number): FieldDragPreview {
     const list = this.#list();
     const position = list.style.position;
+    const source = list.querySelectorAll<HTMLElement>('[data-list-view-field]')[fromIndex];
+    const grabOffset = this.#pointerY - source.getBoundingClientRect().top;
+    const row = source.cloneNode(true) as HTMLElement;
+    row.removeAttribute('data-list-view-field');
+    row.setAttribute('data-rxdb-drag-preview', '');
+    row.setAttribute('aria-hidden', 'true');
+    row.inert = true;
+    row.querySelectorAll('[id], [data-list-view-drag]').forEach(node => {
+      node.removeAttribute('id');
+      node.removeAttribute('data-list-view-drag');
+    });
+    Object.assign(row.style, {
+      position: 'absolute',
+      insetInline: '0',
+      top: `${source.getBoundingClientRect().top - list.getBoundingClientRect().top}px`,
+      pointerEvents: 'none',
+      zIndex: '1',
+      borderRadius: '6px',
+      background: 'var(--color-base-100, Canvas)',
+      boxShadow: '0 2px 10px rgb(0 0 0 / 0.18)'
+    });
     const element = list.ownerDocument.createElement('div');
     element.setAttribute('data-rxdb-drop-placeholder', '');
     element.setAttribute('aria-hidden', 'true');
@@ -144,15 +184,20 @@ export class ListViewSettingsController {
       background: 'color-mix(in srgb, var(--color-primary, Highlight) 12%, var(--color-base-100, Canvas))'
     });
     list.style.position = 'relative';
-    list.append(element);
-    return { list, position, element };
+    list.append(element, row);
+    window.addEventListener('pointermove', this.#onMovePreview);
+    window.addEventListener('scroll', this.#positionPreview, true);
+    return { list, position, placeholder: element, row, grabOffset };
   }
 
   #clearPreview(): void {
     if (!this.#preview) return;
-    const { list, position, element } = this.#preview;
+    const { list, position, placeholder, row } = this.#preview;
     this.#preview = undefined;
-    element.remove();
+    window.removeEventListener('pointermove', this.#onMovePreview);
+    window.removeEventListener('scroll', this.#positionPreview, true);
+    placeholder.remove();
+    row.remove();
     list.style.position = position;
     list.querySelectorAll<HTMLElement>('[data-list-view-field]').forEach(row => {
       row.removeAttribute('data-dragging');

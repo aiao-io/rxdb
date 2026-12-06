@@ -90,7 +90,7 @@ const group = (field: string) => change({ groupBy: field || null });
           <div
             v-for="field in fields"
             :key="field.field"
-            class="flex h-10 items-center gap-2 data-[dragging]:invisible"
+            class="flex h-10 items-center gap-2 data-[dragging]:invisible motion-safe:transition-[translate] motion-safe:duration-150"
             data-list-view-field
           >
             <button

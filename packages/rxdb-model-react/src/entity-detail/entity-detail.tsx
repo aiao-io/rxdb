@@ -1,3 +1,4 @@
+import { Button } from '@ui-sdk/react/button';
 import { useModelI18n } from '../i18n.js';
 /**
  * @fileoverview Tab 式实体详情组件（Angular `EntityDetailComponent` 的 React 移植）。
@@ -48,8 +49,8 @@ import { Dialog, DialogContext } from '../dialog/dialog';
 import { EntityDialog } from '../entity-dialog/entity-dialog';
 import { EntityForm, type EntityFormProps } from '../entity-form/entity-form';
 import { EntityList, type EntityInstance } from '../entity-list/entity-list';
-import { EntityWriteConflict } from './entity-write-conflict';
 import './entity-detail.css';
+import { EntityWriteConflict } from './entity-write-conflict';
 
 /** 编辑目标：数据库、实体类、id、表单模式任一变化都是新目标。 */
 interface EditTarget {
@@ -745,11 +746,11 @@ export function EntityDetail({
         {/* 保存/取消按钮在 tabs 下方：create 模式两者都有；编辑实体未就绪（加载中或失败）时只留取消 */}
         {(isCreateMode || isEditPending) && (
           <div className='border-base-300 flex shrink-0 justify-end gap-2 border-t px-4 py-3'>
-            <button className='btn' data-detail-cancel='true' onClick={handleCancel} type='button'>
+            <Button className='btn btn-ghost' data-detail-cancel='true' onClick={handleCancel} type='button'>
               {t('common.cancel')}
-            </button>
+            </Button>
             {isCreateMode && (
-              <button
+              <Button
                 className='btn btn-primary'
                 data-detail-save='true'
                 disabled={isCreatePending || conflictPending}
@@ -757,7 +758,7 @@ export function EntityDetail({
                 type='button'
               >
                 {t('common.save')}
-              </button>
+              </Button>
             )}
           </div>
         )}

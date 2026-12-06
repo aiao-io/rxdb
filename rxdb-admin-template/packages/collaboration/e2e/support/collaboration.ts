@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { fillSettled } from './editor.js';
 import { t } from './i18n.js';
 import { firstOpenOnNewDevice } from './session.js';
@@ -201,15 +201,44 @@ export const notificationPanel = (page: Page) => page.getByTestId('notification-
  * （没有选中的变更请求，之后打开一条照常算「打开」），再展开铃铛；面板已展开时不再点（再点会收起）。
  */
 export async function openNotifications(page: Page) {
-  await page.getByTestId('space-changes').first().click();
-  await expect(page).toHaveURL(/\/changes$/);
+  await openView(page, '变更请求');
   if (!(await notificationPanel(page).isVisible())) await notificationBell(page).click();
   await expect(notificationPanel(page)).toBeVisible();
 }
+/** React 模板从侧栏底部切换到设置导航。 */
+export async function showSettings(page: Page): Promise<void> {
+  if (!test.info().project.name.startsWith('react')) return;
+  const trigger = page.getByTestId('workbench-settings');
+  if (await trigger.count()) await trigger.click();
+}
+
+/** 经模板的搜索入口打开完整搜索页。 */
+export async function openSearch(page: Page, label = t('搜索')): Promise<void> {
+  const searchMenu = page.getByTestId('space-search').first();
+  if (!test.info().project.name.startsWith('react')) {
+    await searchMenu.click();
+    return;
+  }
+  const toggle = page.getByTestId('admin-menu-toggle');
+  const sidebar = page.getByTestId('admin-sidebar');
+  if ((await sidebar.getAttribute('data-open')) === 'true') await toggle.click();
+  await page.getByTestId('admin-widget-search').click();
+  await page.getByTestId('admin-palette-input').fill(label);
+  await page
+    .getByRole('option')
+    .filter({ hasText: new RegExp(`^${escapeRegExp(label)}$`) })
+    .click();
+}
+
 /** 经侧栏的工作台菜单切到一个分区，等地址换过去；`通知` 是顶栏的通知面板（{@link openNotifications}）。 */
 export async function openView(page: Page, name: keyof typeof sections | '通知') {
   if (name === '通知') return openNotifications(page);
   const { testid, segment } = sections[name];
+  if (['members', 'invite', 'invitations', 'protection'].includes(segment)) await showSettings(page);
+  else {
+    const back = page.getByTestId('workbench-settings-back');
+    if (await back.count()) await back.click();
+  }
   await page.getByTestId(testid).first().click();
   await expect(page).toHaveURL(new RegExp(`/${segment}(/|$)`));
 }

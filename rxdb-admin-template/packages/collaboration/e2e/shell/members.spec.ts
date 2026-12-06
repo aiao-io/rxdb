@@ -18,6 +18,7 @@ import {
   rest,
   rows,
   scope,
+  showSettings,
   state,
   t,
   whileOffline,
@@ -659,6 +660,7 @@ test(
     const fixture = await roleFixture(request);
     await login(page, fixture.accounts.admin);
     await enterWorkbench(page);
+    await showSettings(page);
     await expect(page.getByTestId('space-members').first()).toContainText(t('成员与权限'));
     await openView(page, '成员与权限');
     await expect(

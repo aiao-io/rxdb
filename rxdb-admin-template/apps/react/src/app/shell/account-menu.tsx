@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { appConfig } from '../app-config';
 import { workbenchShell } from './workbench-shell';
 
-/** 全局账号菜单：顶栏只显示头像，侧栏显示账号；菜单提供「此设备上的数据」和退出账号。 */
+/** 当前账号与设备数据入口，优先显示在侧栏。 */
 export function AccountMenu({ sidebar = false }: { readonly sidebar?: boolean }) {
   const host = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -15,8 +15,8 @@ export function AccountMenu({ sidebar = false }: { readonly sidebar?: boolean })
         return () => sub.unsubscribe();
       },
       navigate: url => workbenchShell.navigate(url),
-      currentUrl: () => `${window.location.pathname}${window.location.search}${window.location.hash}`,
       placement: sidebar ? 'sidebar' : 'header',
+      currentUrl: () => `${window.location.pathname}${window.location.search}${window.location.hash}`,
       // 长期未推送提醒的阈值天数（ADMIN-US-234 AC#8）
       staleDays: appConfig.staleUnpushedDays,
       // 「此设备上的数据」（ADMIN-US-234）：工作台库的移除入口按需加载，不进首屏

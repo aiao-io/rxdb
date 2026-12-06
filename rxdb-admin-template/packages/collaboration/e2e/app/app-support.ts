@@ -1,6 +1,6 @@
 import { test as base, expect, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
-import { enterWorkbench, freshOtp, login, preferencesKey } from '../support/index.js';
+import { enterWorkbench, freshOtp, login, preferencesKey, showPreferences } from '../support/index.js';
 
 /**
  * 三端应用的既有用例（原 `apps/react-e2e/src/`，ADMIN-US-267 步骤一）改跑全栈基座的共享助手：每个 worker 向夹具服务要一组角色夹具
@@ -228,7 +228,7 @@ export async function showAllHeaderWidgets(page: Page): Promise<void> {
 
 /** 经顶栏齿轮打开偏好抽屉（不依赖平台修饰键）并等它出现。 */
 export async function openPreferences(page: Page): Promise<Locator> {
-  await page.getByTestId('admin-widget-preferences').click();
+  await showPreferences(page);
   const drawer = page.getByTestId('admin-preferences');
   await expect(drawer).toBeVisible();
   return drawer;

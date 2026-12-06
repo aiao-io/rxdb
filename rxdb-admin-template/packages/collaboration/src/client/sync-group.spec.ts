@@ -169,6 +169,18 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     expect(workbench.check).toHaveBeenCalledOnce();
   });
 
+  it('检查前后保留时间槽，进行中用同尺寸图标显示进度', () => {
+    const { q, workbench } = mount({ pushable: 0 });
+    expect(q('sync-checked-time')?.textContent).toBe('');
+    expect(q('sync-action')?.childElementCount).toBe(1);
+    workbench.fake.set({ running: 'check' });
+    expect(q('sync-action')?.firstElementChild?.classList.contains('size-4')).toBe(true);
+    expect(q('sync-action')?.childElementCount).toBe(1);
+    workbench.fake.set({ running: null }, { checkedAt: Date.now() });
+    expect(q('sync-checked-time')?.textContent).not.toBe('');
+    expect(q('sync-action')?.childElementCount).toBe(1);
+  });
+
   it('↓N 尚未检查、没有未推送时也是「已是最新」，可访问名称写明待拉取尚未检查', () => {
     const { q } = mount({ pushable: 0 });
     expect(q('sync-action')!.dataset['action']).toBe('check');

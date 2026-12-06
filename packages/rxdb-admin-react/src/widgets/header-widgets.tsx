@@ -186,18 +186,21 @@ function PreferencesWidget(): ReactElement {
 
 /**
  * 顶栏部件区：按偏好的顺序与显隐渲染。
+ * @param props - 已移到其他区域的部件。
  * @returns 部件容器。
  */
-export function HeaderWidgets(): ReactElement {
+export function HeaderWidgets({ hidden }: { readonly hidden?: readonly WidgetKey[] } = {}): ReactElement {
   const shell = useAdminShell();
   const keys = useAdminStore(shell.widgets);
   return (
     <div className='admin-widgets' data-testid='admin-widgets'>
-      {keys.map(key => (
-        <span key={key} className='admin-widget' data-widget={key}>
-          {renderWidget(key)}
-        </span>
-      ))}
+      {keys
+        .filter(key => !hidden?.includes(key))
+        .map(key => (
+          <span key={key} className='admin-widget' data-widget={key}>
+            {renderWidget(key)}
+          </span>
+        ))}
     </div>
   );
 }

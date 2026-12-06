@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { openSearch } from '../support/collaboration.js';
 import { enterWorkbench, secondTab } from '../support/index.js';
 import {
   chooseLocale,
@@ -171,7 +172,7 @@ test.describe('工作台完整国际化', () => {
     await expect(page.getByRole('dialog', { name: 'Filter', exact: true })).toBeHidden();
 
     // 工作台的搜索结果与命令面板写的是协作界面的实体与字段标签（分类 · 名称，ADMIN-US-247）
-    await page.getByTestId('space-search').first().click();
+    await openSearch(page);
     await page.getByTestId('search-input').fill('办公设备');
     await expect(page.getByTestId('search-result')).toHaveCount(1);
     await expect(page.getByTestId('search-result')).toContainText('Category · Name');
@@ -208,7 +209,7 @@ test.describe('工作台完整国际化', () => {
       page.getByTestId('workbench-backup').getByRole('heading', { name: 'Backup', exact: true })
     ).toBeVisible();
 
-    await page.getByTestId('space-search').first().click();
+    await openSearch(page);
     await expect(page.getByTestId('search-input')).toHaveAttribute('placeholder', 'Type a keyword to search records');
     await page.getByTestId('search-input').fill('no-such-workbench-record');
     // 工作台搜索页的无结果说明在状态行（search-state），不在结果列表里

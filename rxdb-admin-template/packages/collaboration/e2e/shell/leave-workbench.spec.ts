@@ -24,6 +24,7 @@ import {
   rows,
   scope,
   secondTab,
+  showSettings,
   state,
   syncGroup,
   t,
@@ -511,6 +512,7 @@ test(
     await submitOf(page).click();
     await expectLeft(page, 0);
     // 乙不刷新即出现「设置」组
+    await showSettings(heir.page);
     for (const key of settingsMenu)
       await expect(heir.page.getByTestId(key).first(), key).toBeVisible({ timeout: 30_000 });
     const after = await state(heir.page, fixture, fixture.workbench);

@@ -22,6 +22,7 @@ import {
   rows,
   scope,
   secondTab,
+  showSettings,
   spaceSnapshot,
   state,
   syncAction,
@@ -51,6 +52,7 @@ test(
     const space = fixture.workbench;
     await login(page, fixture.accounts.admin);
     await enterWorkbench(page);
+    await showSettings(page);
     await expect(page.getByTestId('space-usage')).toContainText(t('用量与配额'), live);
     await page.getByTestId('space-usage').click();
     await expect(page.getByTestId('usage-page')).toBeVisible(live);
@@ -280,6 +282,7 @@ test(
     await expect.poll(() => nearLimitNotices(yi.page, fixture), live).toEqual([notice]);
     expect(await nearLimitNotices(bing.page, fixture)).toEqual([]);
     // 甲：侧栏标记不刷新就出现；通知行点开进入用量区，那一项标明接近上限
+    await showSettings(page);
     const marker = page.getByTestId('space-usage').getByTestId('menu-settings-near-limit');
     await expect(marker).toHaveText(t('接近上限'), live);
     await expect(marker).toHaveAttribute('data-items', 'versions');
@@ -290,11 +293,13 @@ test(
     await expect(versions).toHaveAttribute('data-near-limit', 'true', live);
     await expect(versions).toContainText(t('接近上限'));
     // 乙：读到一次，断网后再打开用量区显示上次读到的值与时间
+    await showSettings(yi.page);
     await yi.page.getByTestId('space-usage').click();
     const yiVersions = yi.page.locator('[data-testid="settings-usage-item"][data-item="versions"]');
     await expect(yiVersions).toHaveAttribute('data-near-limit', 'true', live);
     await yi.context.setOffline(true);
     await openView(yi.page, '通知');
+    await showSettings(yi.page);
     await yi.page.getByTestId('space-usage').click();
     await expect(yi.page.getByTestId('settings-usage-read-at')).toHaveText(
       tPattern('当前离线，显示的是上次读到的值（{v0}）', { v0: '.+' }),
@@ -386,6 +391,7 @@ test(
     await act(page, space, merge(pending));
     await pullBranch(bing.page);
     await expect.poll(async () => (await usageRow(page, fixture)).versions).toBe(used + 1);
+    await showSettings(page);
     await page.getByTestId('space-usage').click();
     await expect(page.locator('[data-testid="settings-usage-item"][data-item="versions"]')).toContainText(
       t('主干版本数：{v0} / {v1} 个版本（{v2}%）', {

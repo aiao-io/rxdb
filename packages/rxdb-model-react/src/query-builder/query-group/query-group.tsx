@@ -1,3 +1,4 @@
+import { Button } from '@ui-sdk/react/button';
 import { useModelI18n } from '../../i18n.js';
 /**
  * @fileoverview 查询规则组组件（Angular `QueryGroupComponent` 的 React 移植）。
@@ -402,7 +403,7 @@ export function QueryGroup({
     >
       <div className={cn('flex items-center gap-2', !collapsed && 'mb-2')}>
         <div className='join'>
-          <button
+          <Button
             className={cn('btn btn-xs join-item', group.combinator === 'and' ? 'btn-primary' : 'btn-ghost')}
             onClick={() => {
               if (group.combinator !== 'and') onUpdateCombinator?.({ id: group.id, combinator: 'and' });
@@ -410,8 +411,8 @@ export function QueryGroup({
             type='button'
           >
             AND
-          </button>
-          <button
+          </Button>
+          <Button
             className={cn('btn btn-xs join-item', group.combinator === 'or' ? 'btn-primary' : 'btn-ghost')}
             onClick={() => {
               if (group.combinator !== 'or') onUpdateCombinator?.({ id: group.id, combinator: 'or' });
@@ -419,11 +420,11 @@ export function QueryGroup({
             type='button'
           >
             OR
-          </button>
+          </Button>
         </div>
 
         {allowCollapse && (
-          <button
+          <Button
             className='btn btn-ghost btn-xs btn-square'
             title={collapsed ? t('text.00bd3960fe') : t('text.afd4b78353')}
             type='button'
@@ -440,18 +441,18 @@ export function QueryGroup({
             >
               <polyline points='6 9 12 15 18 9' />
             </svg>
-          </button>
+          </Button>
         )}
 
         <div className='flex-1' />
 
         {!collapsed && (
           <>
-            <button className='btn btn-ghost btn-xs' onClick={handleAddRule} type='button'>
+            <Button className='btn btn-ghost btn-xs' onClick={handleAddRule} type='button'>
               {t('text.85bdca3be7')}
-            </button>
+            </Button>
 
-            <button
+            <Button
               className='btn btn-ghost btn-xs'
               aria-disabled={!canAddGroup}
               title={canAddGroup ? undefined : nestingLimitHint}
@@ -460,7 +461,7 @@ export function QueryGroup({
               type='button'
             >
               {t('text.4431aae209')}
-            </button>
+            </Button>
             {!canAddGroup && (
               <span className='text-base-content/50 text-xs' role='status'>
                 {nestingLimitHint}
@@ -468,14 +469,14 @@ export function QueryGroup({
             )}
 
             {depth > 0 && (
-              <button
+              <Button
                 className='btn btn-ghost btn-xs btn-square text-base-content/40 hover:text-error'
                 onClick={() => onRemoveItem?.(group.id)}
                 title={t('text.b85068a840')}
                 type='button'
               >
                 ✕
-              </button>
+              </Button>
             )}
           </>
         )}

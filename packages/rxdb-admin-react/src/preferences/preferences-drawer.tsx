@@ -1,4 +1,6 @@
 import type { DrawerRow, PreferenceTab } from '@aiao/rxdb-admin';
+import { Button } from '@ui-sdk/react/button';
+import { Textarea } from '@ui-sdk/react/textarea';
 import { X } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';
@@ -30,7 +32,7 @@ function ImportPanel({ onDone }: { onDone: () => void }): ReactElement {
   const [error, setError] = useState(false);
   return (
     <div className='flex flex-col gap-2' data-testid='pref-import-panel'>
-      <textarea
+      <Textarea
         className='textarea textarea-sm h-28 w-full font-mono'
         value={text}
         placeholder={t('prefs.import.placeholder')}
@@ -47,17 +49,17 @@ function ImportPanel({ onDone }: { onDone: () => void }): ReactElement {
         </p>
       )}
       <div className='flex justify-end gap-2'>
-        <button type='button' className='btn btn-ghost btn-sm' onClick={onDone}>
+        <Button type='button' className='btn btn-ghost btn-sm' onClick={onDone}>
           {t('prefs.import.cancel')}
-        </button>
-        <button
+        </Button>
+        <Button
           type='button'
           className='btn btn-primary btn-sm'
           data-testid='pref-import-apply'
           onClick={() => (shell.preferences.importJson(text).ok ? onDone() : setError(true))}
         >
           {t('prefs.import.apply')}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -105,7 +107,7 @@ export function PreferencesDrawer(): ReactElement {
             <h2 id='admin-prefs-title' className='text-lg font-semibold'>
               {t('prefs.title')}
             </h2>
-            <button
+            <Button
               type='button'
               className='btn btn-ghost btn-sm btn-square'
               aria-label={t('prefs.close')}
@@ -113,11 +115,11 @@ export function PreferencesDrawer(): ReactElement {
               onClick={close}
             >
               <X size={16} />
-            </button>
+            </Button>
           </header>
           <div role='tablist' className='tabs tabs-border admin-drawer-tabs px-5'>
             {tabs.map(tab => (
-              <button
+              <Button
                 key={tab.id}
                 type='button'
                 role='tab'
@@ -129,7 +131,7 @@ export function PreferencesDrawer(): ReactElement {
                 onClick={() => setActive(tab.id)}
               >
                 {tab.label}
-              </button>
+              </Button>
             ))}
           </div>
           <div
@@ -154,7 +156,7 @@ export function PreferencesDrawer(): ReactElement {
             {importing ?
               <ImportPanel onDone={() => setImporting(false)} />
             : <>
-                <button
+                <Button
                   type='button'
                   className='btn btn-ghost btn-sm'
                   data-testid='pref-reset'
@@ -162,24 +164,24 @@ export function PreferencesDrawer(): ReactElement {
                 >
                   {t('prefs.reset')}
                   {hasDiff && <span className='admin-reset-dot' aria-hidden='true' data-testid='pref-reset-dot' />}
-                </button>
+                </Button>
                 <span className='flex gap-1'>
-                  <button
+                  <Button
                     type='button'
                     className='btn btn-ghost btn-sm'
                     data-testid='pref-import'
                     onClick={() => setImporting(true)}
                   >
                     {t('prefs.import')}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type='button'
                     className='btn btn-ghost btn-sm'
                     data-testid='pref-copy'
                     onClick={() => void copy()}
                   >
                     {t(`prefs.${copyState}`)}
-                  </button>
+                  </Button>
                 </span>
               </>
             }

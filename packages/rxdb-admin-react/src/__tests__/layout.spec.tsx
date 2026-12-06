@@ -27,6 +27,25 @@ describe('AdminLayout', () => {
       ).toBeNull();
     });
 
+    it('侧栏自定义导航隐藏搜索页入口，顶栏保留搜索且页签仍有搜索页标题', () => {
+      const { shell, rerender } = mount(
+        {},
+        {
+          navigationMenu: menu.slice(0, 1),
+          hiddenHeaderWidgets: ['preferences'],
+          sidebarEnd: <button type='button'>设置</button>
+        }
+      );
+      expect(screen.queryByTestId('nav-search')).toBeNull();
+      expect(screen.getByTestId('admin-widget-search')).toBeTruthy();
+      expect(screen.queryByTestId('admin-widget-preferences')).toBeNull();
+      expect(screen.queryByTestId('admin-sidebar-toggle')).toBeNull();
+      expect(screen.getByTestId('admin-menu-toggle')).toBeTruthy();
+      expect(within(screen.getByTestId('admin-sidebar')).getByRole('button', { name: '设置' })).toBeTruthy();
+      rerender({ url: '/search' });
+      expect(shell.tabs.value.tabs.at(-1)?.title).toBe('搜索');
+    });
+
     it('菜单项的 testId 与分组按菜单声明展开', () => {
       mount();
       expect(screen.getByTestId('nav-category')).toBeTruthy();

@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { openSearch } from '../support/collaboration.js';
 import { enterWorkbench } from '../support/index.js';
 import {
   expect,
@@ -97,7 +98,7 @@ test.describe('第二组业务：planning 夹具（ADMIN-US-101）', () => {
     await openApp(page, workbench, '/entities/planning/Project');
     await seedPlanning(page);
 
-    await page.getByTestId('space-search').first().click();
+    await openSearch(page);
     const results = page.getByTestId('search-result');
     await page.getByTestId('search-input').fill('星河改版');
     await expect(results).toHaveCount(1);

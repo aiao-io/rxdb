@@ -75,7 +75,8 @@ test(
     await enterWorkbench(page);
     // 新工作台的实体页是空态
     await openView(page, '分支');
-    await expect(page.getByTestId('space-empty-state').first()).toBeVisible({ timeout: 20_000 });
+    const emptyId = test.info().project.name.startsWith('react') ? 'entity-empty-state' : 'space-empty-state';
+    await expect(page.getByTestId(emptyId).first()).toBeVisible({ timeout: 20_000 });
     await expectNoRetiredTerms(page);
     await createTask(page, '走查');
     await createRecord(page, '资产分类', { 分类名: '走查的记录' });

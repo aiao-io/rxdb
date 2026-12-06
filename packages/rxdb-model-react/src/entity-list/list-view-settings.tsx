@@ -1,6 +1,8 @@
 import { ListViewSettingsController, moveListViewItem, type ListViewField, type ListViewState } from '@aiao/rxdb-model';
+import { Button } from '@ui-sdk/react/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover';
 import { Switch, SwitchThumb } from '@ui-sdk/react/switch';
+import { ArrowDown, ArrowDownUp, ArrowUp, Columns3, Layers, X } from 'lucide-react';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { FormSelect } from '../entity-form/form-select.js';
 import { useModelI18n } from '../i18n.js';
@@ -12,7 +14,7 @@ interface Props {
 }
 
 const PANEL =
-  'border-base-300 bg-base-100 m-0 w-80 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-lg border p-3 shadow-xl';
+  'border-base-300 bg-base-100 m-0 w-88 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-lg border p-3 shadow-xl';
 
 export function ListViewSettings({ fields, value, onChange }: Props) {
   const { t } = useModelI18n();
@@ -52,6 +54,7 @@ export function ListViewSettings({ fields, value, onChange }: Props) {
         }}
       >
         <PopoverTrigger type='button' className='btn btn-ghost btn-sm'>
+          <Columns3 size={15} aria-hidden='true' />
           {t('text.1d83b16aa6')}
         </PopoverTrigger>
         <PopoverContent
@@ -65,11 +68,11 @@ export function ListViewSettings({ fields, value, onChange }: Props) {
           <div data-list-view-fields>
             {fields.map(field => (
               <div
-                className='flex h-10 items-center gap-2 data-[dragging]:invisible'
+                className='flex h-10 items-center gap-2 data-[dragging]:invisible motion-safe:transition-[translate] motion-safe:duration-150'
                 data-list-view-field
                 key={field.field}
               >
-                <button
+                <Button
                   type='button'
                   className='btn btn-ghost btn-xs cursor-grab touch-none active:cursor-grabbing'
                   data-list-view-drag={field.field}
@@ -77,7 +80,7 @@ export function ListViewSettings({ fields, value, onChange }: Props) {
                   title={t('text.ed04121b89')}
                 >
                   <span aria-hidden='true'>⠿</span>
-                </button>
+                </Button>
                 <label className='flex min-w-0 flex-1 items-center justify-between gap-3 text-sm'>
                   <span className='truncate'>{field.title}</span>
                   <Switch
@@ -100,17 +103,18 @@ export function ListViewSettings({ fields, value, onChange }: Props) {
               </div>
             ))}
           </div>
-          <button
+          <Button
             type='button'
             className='btn btn-ghost btn-sm mt-2'
             onClick={() => change({ fieldOrder: [], hiddenFields: [] })}
           >
             {t('text.7879eb052a')}
-          </button>
+          </Button>
         </PopoverContent>
       </Popover>
       <Popover>
         <PopoverTrigger type='button' className={`btn btn-ghost btn-sm ${value.sorts.length ? 'btn-active' : ''}`}>
+          <ArrowDownUp size={15} aria-hidden='true' />
           {t('text.a96c9a8541')}
           {value.sorts.length ? ` ${value.sorts.length}` : ''}
         </PopoverTrigger>
@@ -119,7 +123,10 @@ export function ListViewSettings({ fields, value, onChange }: Props) {
           {value.sorts.map((sort, index) => {
             const title = fields.find(field => field.field === sort.field)?.title ?? sort.field;
             return (
-              <div className='mb-2 flex items-center gap-1' key={sort.field}>
+              <div
+                className='border-base-300 bg-base-200/45 mb-2 flex items-center gap-1 rounded-lg border p-1.5 ps-2.5'
+                key={sort.field}
+              >
                 <span className='min-w-0 flex-1 truncate text-sm'>
                   {index + 1}. {title}
                 </span>
@@ -127,7 +134,7 @@ export function ListViewSettings({ fields, value, onChange }: Props) {
                   label={t('text.826e3ac40e', { p0: title })}
                   options={directions}
                   placeholder={t('text.ca715c0d8d')}
-                  triggerClass='select select-xs w-20 shrink-0 text-start'
+                  triggerClass='select select-sm w-24 shrink-0 text-start'
                   value={sort.sort}
                   onChange={direction =>
                     change({
@@ -137,32 +144,32 @@ export function ListViewSettings({ fields, value, onChange }: Props) {
                     })
                   }
                 />
-                <button
+                <Button
                   type='button'
-                  className='btn btn-ghost btn-xs'
+                  className='btn btn-ghost btn-xs btn-square'
                   aria-label={t('text.64105f43ad', { p0: title })}
                   disabled={index === 0}
                   onClick={() => change({ sorts: moveListViewItem(value.sorts, index, -1) })}
                 >
-                  ↑
-                </button>
-                <button
+                  <ArrowUp size={14} aria-hidden='true' />
+                </Button>
+                <Button
                   type='button'
-                  className='btn btn-ghost btn-xs'
+                  className='btn btn-ghost btn-xs btn-square'
                   aria-label={t('text.30fdff6ce3', { p0: title })}
                   disabled={index === value.sorts.length - 1}
                   onClick={() => change({ sorts: moveListViewItem(value.sorts, index, 1) })}
                 >
-                  ↓
-                </button>
-                <button
+                  <ArrowDown size={14} aria-hidden='true' />
+                </Button>
+                <Button
                   type='button'
-                  className='btn btn-ghost btn-xs'
+                  className='btn btn-ghost btn-xs btn-square'
                   aria-label={t('text.400dd902e6', { p0: title })}
                   onClick={() => change({ sorts: value.sorts.filter(item => item.field !== sort.field) })}
                 >
-                  ×
-                </button>
+                  <X size={14} aria-hidden='true' />
+                </Button>
               </div>
             );
           })}
@@ -175,23 +182,24 @@ export function ListViewSettings({ fields, value, onChange }: Props) {
             value=''
             onChange={field => change({ sorts: [...value.sorts, { field, sort: 'asc' }] })}
           />
-          <button
+          <Button
             type='button'
             className='btn btn-ghost btn-sm mt-2'
             disabled={!value.sorts.length}
             onClick={() => change({ sorts: [] })}
           >
             {t('text.cdf8bcd4bf')}
-          </button>
+          </Button>
         </PopoverContent>
       </Popover>
       <Popover>
         <PopoverTrigger type='button' className={`btn btn-ghost btn-sm ${value.groupBy ? 'btn-active' : ''}`}>
+          <Layers size={15} aria-hidden='true' />
           {t('text.399ee69347')}
           {value.groupBy ? ' 1' : ''}
         </PopoverTrigger>
         <PopoverContent className={PANEL} sideOffset={4} data-list-view-popover aria-label={t('text.0dbd9be387')}>
-          <div className='mb-2 text-sm'>
+          <div className='border-base-300 bg-base-200/45 mb-2 rounded-lg border p-2.5 text-sm font-medium'>
             {t('text.d9c96ad4bd')}
             <FormSelect
               allowEmpty

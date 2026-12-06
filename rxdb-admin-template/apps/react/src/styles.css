@@ -31,6 +31,7 @@ body,
 
 .workbench-sidebar-account {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;
   width: 100%;
   min-width: 0;
@@ -45,7 +46,8 @@ body,
   margin: 0.5rem;
 }
 
-.admin-sidebar[data-collapsed='true']:not([data-hover-expanded='true']) :is(.workbench-sidebar-action, .workbench-account-trigger summary) {
+.admin-sidebar[data-collapsed='true']:not([data-hover-expanded='true'])
+  :is(.workbench-sidebar-action, .workbench-account-trigger summary) {
   justify-content: center;
   padding-inline: 0;
 }
@@ -56,4 +58,8 @@ body,
   height: 1px;
   padding: 0;
   clip-path: inset(50%);
+}
+
+.admin-sidebar:has(.workbench-sidebar-account) {
+  overflow: visible;
 }

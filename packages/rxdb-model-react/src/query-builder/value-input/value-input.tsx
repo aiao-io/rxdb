@@ -1,3 +1,4 @@
+import { Input } from '@ui-sdk/react/input';
 import { useModelI18n } from '../../i18n.js';
 /**
  * @fileoverview 值输入组件（Angular `ValueInputComponent` 的 React 移植）。
@@ -264,7 +265,7 @@ export function ValueInput({
           data-tip={uuidError || errorMessage || null}
           className={cn((uuidError || hasError) && 'tooltip tooltip-top')}
         >
-          <input
+          <Input
             className={cn('input input-sm font-mono', (hasError || !!uuidError) && 'input-error')}
             value={String(currentValue)}
             onChange={event => {
@@ -337,7 +338,7 @@ export function ValueInput({
       if (fieldType === 'date') {
         return (
           <div className='flex items-center gap-2' data-tip={errorMessage || null}>
-            <input
+            <Input
               className={cn('input input-sm', hasError && 'input-error')}
               value={dateRangeStart}
               onChange={event => {
@@ -348,7 +349,7 @@ export function ValueInput({
               type='date'
             />
             <span className='text-base-content/50'>{t('text.65edbf9f1c')}</span>
-            <input
+            <Input
               className={cn('input input-sm', hasError && 'input-error')}
               value={dateRangeEnd}
               onChange={event => {
@@ -363,7 +364,7 @@ export function ValueInput({
       }
       return (
         <div className='flex items-center gap-2' data-tip={errorMessage || null}>
-          <input
+          <Input
             className={cn('input input-sm', hasError && 'input-error')}
             value={String(rangeMin ?? '')}
             onChange={event => {
@@ -376,7 +377,7 @@ export function ValueInput({
             type='number'
           />
           <span className='text-base-content/50'>{t('text.65edbf9f1c')}</span>
-          <input
+          <Input
             className={cn('input input-sm', hasError && 'input-error')}
             value={String(rangeMax ?? '')}
             onChange={event => {
@@ -393,7 +394,7 @@ export function ValueInput({
     case 'number':
       return (
         <div data-tip={errorMessage || null} className={hasError ? 'tooltip tooltip-top' : ''}>
-          <input
+          <Input
             className={cn('input input-sm', hasError && 'input-error')}
             value={String(currentValue ?? '')}
             onChange={event => onNumberInputChange(event.target.value)}
@@ -405,7 +406,7 @@ export function ValueInput({
     case 'date':
       return (
         <div data-tip={errorMessage || null} className={hasError ? 'tooltip tooltip-top' : ''}>
-          <input
+          <Input
             className={cn('input input-sm', hasError && 'input-error')}
             value={currentDateStr}
             onChange={event => onNativeDateChange(event.target.value)}
@@ -417,7 +418,7 @@ export function ValueInput({
     case 'array':
       return (
         <div data-tip={errorMessage || null} className={hasError ? 'tooltip tooltip-top' : ''}>
-          <input
+          <Input
             className={cn('input input-sm', hasError && 'input-error')}
             value={arrayInputValue}
             onChange={event => onArrayInputChange(event.target.value)}
@@ -430,7 +431,7 @@ export function ValueInput({
     default:
       return (
         <div data-tip={errorMessage || null} className={hasError ? 'tooltip tooltip-top' : ''}>
-          <input
+          <Input
             className={cn('input input-sm', hasError && 'input-error')}
             value={String(currentValue ?? '')}
             onChange={event => onValueChangeHandler(event.target.value)}

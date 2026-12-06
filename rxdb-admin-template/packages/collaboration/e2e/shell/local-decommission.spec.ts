@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { roleFixture } from '../fixtures.js';
+import { openSearch } from '../support/collaboration.js';
 import {
   accountMenu,
   bilingual,
@@ -153,7 +154,7 @@ test(
     expect(await page.getByTestId('admin-palette-option').filter({ hasText: '/local' }).count()).toBe(0);
     await page.keyboard.press('Escape');
     // 搜索页同样只有工作台的那条
-    await page.getByTestId('space-search').first().click();
+    await openSearch(page);
     await page.getByTestId('search-input').fill('下线检索词');
     await expect(page.getByTestId('search-result')).toHaveCount(1, { timeout: 30_000 });
     // 侧栏实体菜单的徽标是工作台当前分支的数字（未推送 1 条）

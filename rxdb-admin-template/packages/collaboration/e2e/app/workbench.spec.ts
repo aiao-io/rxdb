@@ -1,3 +1,4 @@
+import { openSearch } from '../support/collaboration.js';
 import { enterWorkbench } from '../support/index.js';
 import {
   createAsset,
@@ -48,7 +49,7 @@ test.describe('模型驱动数据工作台', () => {
 
     await page.reload();
     await menuToggle.click();
-    await page.getByTestId('space-search').first().click();
+    await openSearch(page);
     await expect(page.getByTestId('search-input')).toBeVisible();
   });
 
@@ -69,7 +70,7 @@ test.describe('模型驱动数据工作台', () => {
       await createCategory(page, `分页分类 ${i}`);
     }
     await createCategory(page, '唯一检索样本');
-    await page.getByTestId('space-search').first().click();
+    await openSearch(page);
     const input = page.getByTestId('search-input');
     const results = page.getByTestId('search-result');
     const loadMore = page.getByRole('button', { name: '加载更多', exact: true });

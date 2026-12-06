@@ -176,10 +176,16 @@ describe('Tabbar', () => {
       const { shell } = mount();
       open(shell, '/search', '/entities/assets/AssetCategory');
       const dataTransfer = { setData: vi.fn() };
+      tabs().forEach((tab, index) => {
+        vi.spyOn(tab, 'getBoundingClientRect').mockReturnValue(new DOMRect(index * 110, 0, 100, 32));
+      });
       fireEvent.dragStart(tabs()[2], { dataTransfer });
       expect(tabs()[2].getAttribute('data-dragging')).toBe('true');
-      fireEvent.dragOver(tabs()[0]);
-      expect(tabs()[0].getAttribute('data-drop-target')).toBe('true');
+      fireEvent(tabs()[0], new MouseEvent('dragover', { bubbles: true, clientX: 20 }));
+      expect(tabs()[2].hasAttribute('data-reorder-placeholder')).toBe(true);
+      expect(tabs()[2].style.translate).toBe('-220px');
+      expect(tabs()[0].style.translate).toBe('100px');
+      expect(titles()).toEqual(['资产', '搜索', '资产分类']);
       fireEvent.drop(tabs()[0]);
       expect(titles()).toEqual(['资产分类', '资产', '搜索']);
       fireEvent.dragStart(tabs()[0], { dataTransfer });
@@ -189,7 +195,7 @@ describe('Tabbar', () => {
       fireEvent.dragEnd(tabs()[0]);
       expect(tabs()[0].getAttribute('data-dragging')).toBe('false');
       fireEvent.dragOver(tabs()[1]);
-      expect(tabs()[1].getAttribute('data-drop-target')).toBe('false');
+      expect(tabs()[1].style.translate).toBe('');
     });
   });
 
@@ -210,6 +216,7 @@ describe('Tabbar', () => {
     const { shell, navigated } = mount();
     open(shell, '/search', '/entities/assets/Asset');
     const history = screen.getByTestId('admin-tab-history').parentElement as HTMLElement;
+    expect(screen.getByTestId('admin-tabbar').lastElementChild).toBe(history);
     const items = within(history).getAllByRole('link');
     expect(items.map(item => item.textContent)).toEqual(['资产', '搜索']);
     fireEvent.click(items[1]);

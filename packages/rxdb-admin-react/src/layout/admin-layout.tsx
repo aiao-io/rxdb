@@ -1,4 +1,4 @@
-import { menuTitleOf, type MenuNode } from '@aiao/rxdb-admin';
+import { menuTitleOf, type MenuNode, type WidgetKey } from '@aiao/rxdb-admin';
 import { useEffect, useLayoutEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';
 import { LockScreen } from '../lock/lock-screen.js';
@@ -32,6 +32,8 @@ export interface AdminLayoutProps {
   readonly brandIcon?: ReactNode;
   /** 菜单项右侧附加内容，如数量徽标。 */
   readonly renderMenuExtra?: RenderMenuExtra;
+  /** 已移到其他区域的顶栏部件。 */
+  readonly hiddenHeaderWidgets?: readonly WidgetKey[];
   /** 顶栏部件区之前的扩展内容。 */
   readonly headerStart?: ReactNode;
   /** 顶栏部件区之后的扩展内容。 */
@@ -64,6 +66,7 @@ export function AdminLayout({
   navigating = false,
   brandIcon,
   renderMenuExtra,
+  hiddenHeaderWidgets,
   headerStart,
   headerEnd,
   statusBarStart,
@@ -112,6 +115,7 @@ export function AdminLayout({
         <Header
           menu={navigationMenu}
           alwaysToggleSidebar={sidebarEnd != null}
+          {...(hiddenHeaderWidgets ? { hiddenWidgets: hiddenHeaderWidgets } : {})}
           {...(brandIcon ? { brandIcon } : {})}
           {...(headerStart ? { start: headerStart } : {})}
           {...(headerEnd ? { end: headerEnd } : {})}

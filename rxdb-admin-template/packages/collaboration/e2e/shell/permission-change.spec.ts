@@ -36,6 +36,7 @@ import {
   rpc,
   scope,
   secondTab,
+  showSettings,
   spaceSnapshot,
   state,
   syncAction,
@@ -177,6 +178,7 @@ async function changeRequestByEditor(browser: Browser, baseURL: string | undefin
 async function expectRoleEntries(page: Page, fixture: RoleFixture, role: Exclude<Role, 'admin'>, prId: string) {
   const held = fixture.permissions[role];
   await expect(page.getByTestId('account-role')).toHaveAttribute('data-role', role, { timeout: 30_000 });
+  await showSettings(page);
   for (const key of settingsMenu) await expect(page.getByTestId(key), key).toHaveCount(allows(held, 'members') ? 1 : 0);
   const menu = await openBranchMenu(page);
   await expect(menu.getByTestId('branch-new')).toHaveCount(allows(held, 'create-branch') ? 1 : 0);

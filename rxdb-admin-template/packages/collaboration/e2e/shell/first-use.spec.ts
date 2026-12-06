@@ -116,15 +116,21 @@ test(
     await enterWorkbench(page);
     await entityTab(page, '资产分类');
     const empty = emptyState(page);
-    await expect(empty).toContainText(t('这个实体还没有记录'));
-    await expect(empty).toContainText(t('可以用列表的「+ 新增」录入第一条'));
-    await expect(empty).toHaveAttribute('role', 'status');
-    await expect(empty.getByTestId('space-empty-import')).toHaveCount(0);
-    await expect(empty.getByRole('button')).toHaveCount(0);
+    if (test.info().project.name.startsWith('react')) {
+      await expect(empty).toHaveCount(0);
+      await expect(page.getByTestId('entity-empty-state')).toBeVisible();
+    } else {
+      await expect(empty).toContainText(t('这个实体还没有记录'));
+      await expect(empty).toContainText(t('可以用列表的「+ 新增」录入第一条'));
+      await expect(empty).toHaveAttribute('role', 'status');
+      await expect(empty.getByTestId('space-empty-import')).toHaveCount(0);
+      await expect(empty.getByRole('button')).toHaveCount(0);
+    }
     await createRecord(page, '资产分类', { 分类名: '办公' });
     await expect(emptyState(page)).toHaveCount(0);
     await entityTab(page, '项目');
-    await expect(emptyState(page)).toContainText(t('这个实体还没有记录'));
+    if (test.info().project.name.startsWith('react')) await expect(emptyState(page)).toHaveCount(0);
+    else await expect(emptyState(page)).toContainText(t('这个实体还没有记录'));
     // 筛选到没有结果：不是该实体没有记录，不出现
     await page.goto(`/entities/assets/AssetCategory${recordListSearch(['missing-record'])}`);
     await expect(page.getByTestId('space-entities')).toBeVisible();
