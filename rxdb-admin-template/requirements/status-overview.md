@@ -38,7 +38,7 @@
 
 ## 待评审（12 条）
 
-- [ADMIN-US-248 工作台规模、配额与保留](stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)：九条 AC 都已有证据：配额、份额与用量、「用量与配额」页与通知、推送确认条提示、主干位置序号与按序号增量下发（浏览器用例按 D-30 在 React 上通过）；目标规模复测（AC#1）在 GitHub Actions「Admin scale benchmark」运行 47668393572 上做完，门槛项里团队页体积约 58 KB 超出 50 KB，处置待产品负责人确认（见 workbench-scale-verification.md）；停在待评审是因为硬依赖 ADMIN-US-229、230、232、233、239、243 尚未 Done（✅ 9 / ⚠️ 0 / ⬜ 0）
+- [ADMIN-US-248 工作台规模、配额与保留](stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)：九条 AC 都已有证据：配额、份额与用量、「用量与配额」页与通知、推送确认条提示、主干位置序号与按序号增量下发（浏览器用例按 D-30 在 React 上通过）；目标规模复测（AC#1）在 GitHub Actions「Admin scale benchmark」运行 47676757675 上复测：团队页改经读取函数之后响应体 39170 B（门槛 50 KB）、读取耗时不再随历史增长；起点落后 100 个版本的合并服务端 p95 这一次超标，原因未查明，登记为待处置项（见 workbench-scale-verification.md）；停在待评审是因为硬依赖 ADMIN-US-229、230、232、233、239、243 尚未 Done（✅ 9 / ⚠️ 0 / ⬜ 0）
 - [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)：十八条 AC 都已有浏览器层证据（e2e/shell/branches.spec.ts 在 react 与 react-en 上通过，按 D-30 只在 React 上验收）；跑通时修正了用例并修了仅在此设备的分支改名、归档不通知其他标签页的缺陷；等硬依赖 ADMIN-US-229、230、232、235、242、256 Done（✅ 18 / ⚠️ 0 / ⬜ 0）
 - [ADMIN-US-256 更新分支：把主干新版本并进仅在此设备或未送审的分支](stories/collaboration/ADMIN-US-256-update-branch-local-or-unreviewed.md)：九条 AC 都已有证据（浏览器层按 D-30 只在 React 上验收）：步骤三补上超限分批、D-29 的发出前核对之后再更新、分叉时入口停用与只用键盘走完；等硬依赖 ADMIN-US-230、232、235、242 Done（✅ 9 / ⚠️ 0 / ⬜ 0）
 - [ADMIN-US-272 退出工作台与接任](stories/collaboration/ADMIN-US-272-leave-space-succession.md)：账号菜单里的「退出工作台」已合入，退出、跨标签页拦截、待确认请求的核对、接任、只剩一人、各角色入口、离线与响应丢失的用例 `e2e/shell/leave-workbench.spec.ts` 按 D-30 在 React 中英文项目通过；修掉成员退出后停着的变更请求页仍计入他此前批准的缺陷；停在待评审是因为硬依赖 ADMIN-US-233、234 尚未 Done（✅ 9 / ⚠️ 0 / ⬜ 0）
