@@ -7,13 +7,13 @@
 | 状态           | 数量 |
 | -------------- | ---: |
 | ✅ Done        |   40 |
-| 🚧 In Progress |   25 |
-| 👀 In Review   |    4 |
+| 🚧 In Progress |   23 |
+| 👀 In Review   |    6 |
 | 📝 Backlog     |    7 |
 | 🚫 Blocked     |    5 |
 | **合计**       |   81 |
 
-## 进行中（25 条）
+## 进行中（23 条）
 
 每条末尾括号里是当前承诺 AC 的计数（候选不计），由产品门禁按故事核对；摘要只写还缺的证据与阻塞项。
 
@@ -27,7 +27,6 @@
 - [ADMIN-US-252 离线开工](stories/collaboration/ADMIN-US-252-offline-start.md)：离线保存即有分支、离线新建与切换分支、以云端确认为准的恢复联网与重试、联网提示 `sync-reconnect` 已实现并有单测，三端浏览器用例已运行通过；AC#4 推送后芯片上的落后数要等已登记分支的落后读取（ADMIN-US-230），保持 ⚠️（✅ 10 / ⚠️ 0 / ⬜ 0）
 - [ADMIN-US-262 一步送审与请求合并](stories/collaboration/ADMIN-US-262-one-step-submit-request-merge.md)：步骤一至五已实现（送审与同一事务重算、主动作与送审对话框、打开即重算与三类通知、一键合并到主干、按分支延续的拦截），独立安全评审五条发现均已修复并复核为 Resolved。Edge 三档里送审与带审核中变更请求的上传在门槛内，一键合并一万条档三次里有一次 1645 毫秒、超过 1.5 秒门槛，待空闲机器复测，上限暂不动；D-29 后回执未明时再推送、再送审与拉取都不停用、先按原幂等键核对，AC#2 退回、AC#12 照此改写（随 ADMIN-US-232）；AC#1 的两个标签页同时送审撞锁随 ADMIN-US-250，AC#10 的本机落地随 ADMIN-US-235（✅ 12 / ⚠️ 2 / ⬜ 0）
 - [ADMIN-US-235 合并之后的本机落地](stories/collaboration/ADMIN-US-235-after-merge-local-landing.md)：步骤一（合并人一侧的本机快进、跨标签页只落地一次、被打断与结果不确定时退回 ↓N）已实现，三端用例通过；D-29 后结果不确定时点拉取先按原幂等键核对、只落地一次，AC#6 退回待补用例；按评审拆开与 ADMIN-US-249 的互等，已合并分支上推送停用的原因与出路（AC#8）、拉取后的搬迁与去向（AC#3、AC#4）由本故事验收；步骤二（作者一侧的检测与回到主干）与步骤三（搬迁）进行中（✅ 3 / ⚠️ 4 / ⬜ 3）
-- [ADMIN-US-256 更新分支：把主干新版本并进仅在此设备或未送审的分支](stories/collaboration/ADMIN-US-256-update-branch-local-or-unreviewed.md)：步骤一（服务端接替登记与投影）已合入，客户端更新（步骤二至四）已实现，三端用例通过；D-29 后结果待确认时不再停用更新分支、先按原幂等键核对，AC#5、AC#6 退回待补用例；AC#9（只用键盘走完）与步骤三的超限分批未开始（✅ 6 / ⚠️ 2 / ⬜ 1）
 - [ADMIN-US-258 版本历史、对比与恢复](stories/collaboration/ADMIN-US-258-version-history-compare-restore.md)：三步都已实现（历史页的合并人、来源分支与记录数，两个版本的净差异对比，纯本机恢复，「我的修改」页的历史页签），单测、真库集成测试与三端用例通过；AC#12 有已拍板的偏差（保持现状，见故事证据）；旧用例 `collaboration.spec.ts` 的两条恢复用例待改到新入口（✅ 11 / ⚠️ 1 / ⬜ 0）
 - [ADMIN-US-263 审核一屏完成：合并条件清单、批准并合并与自动合并](stories/collaboration/ADMIN-US-263-single-screen-review-merge-checklist.md)：步骤一与步骤二已实现（服务端与客户端共用一份合并条件规则，批准由服务端归入阶段，一屏布局、合并条件清单与结论动作，三类通知），真栈三端用例通过；第 3 步（批准并合并与自动合并）已在服务端、PostgreSQL 集成层与浏览器单测层交付，浏览器用例在 React 上通过（按 D-30 只在 React 上验收），AC#9 转通过；AC#5 的响应丢失、AC#6 的场景四与他人关闭、AC#7 的第四类与管理员作者没有浏览器用例；AC#3 场景一等 ADMIN-US-254（✅ 5 / ⚠️ 4 / ⬜ 0）
 - [ADMIN-US-248 工作台规模、配额与保留](stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)：配额、份额与用量的服务端判定与条件累加写回、部署配置校验、部署命令设置配额、「用量与配额」页与「用量接近上限」通知已实现，单测与 PostgreSQL 集成层通过，浏览器用例在 React 上通过（按 D-30 只在 React 上验收），AC#8 通过；目标规模复测（AC#1）、主干位置序号与增量下发（AC#2、AC#3）、推送确认条提示、超限的结果提示与「需要处理」条目、侧栏标记未做（✅ 1 / ⚠️ 5 / ⬜ 3）
@@ -36,15 +35,16 @@
 - [ADMIN-US-234 只在此设备的内容：退出拦截、导出与移除](stories/collaboration/ADMIN-US-234-device-only-content-protection.md)：设备数据的导出与移除用例通过；退出拦截里先去推送的用例与 React 的持久存储申请次数、「我的修改」页详情字段数仍有失败；移除确认里「可先导出」已写明，D-29 后它是找回未推送修改的唯一出路（✅ 8 / ⚠️ 2 / ⬜ 0）
 - [ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](stories/collaboration/ADMIN-US-242-role-based-visibility.md)：按角色显隐的三端用例通过；AC#2、AC#8 的「我的修改」入口只核对了只读成员，AC#6 只有单测层证据（✅ 6 / ⚠️ 3 / ⬜ 0）
 - [ADMIN-US-243 主干保护：三档与审批阶段配置](stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md)：主干保护三档与审批阶段的三端用例通过；AC#3 已按 ADMIN-US-262 的打开即重算改写，还差变更请求页上批准与合并同时停用并写明原因的断言；AC#12 缺真实库并发验证（✅ 12 / ⚠️ 2 / ⬜ 0）
-- [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)：服务端与客户端（分支页、行内动作、功能权限表四行、跨设备的归档与删除）都已交付并有单测，三端浏览器用例已写、尚未运行（✅ 0 / ⚠️ 18 / ⬜ 0）
 - [ADMIN-US-254 团队分支：看见同事在改什么，并能移交](stories/collaboration/ADMIN-US-254-team-branches-transfer.md)：步骤二的服务端（迁移、三条移交命令、审核资格的前三类）与分支页的团队分区、移交对话框、移交通知已实现，有单测；接收与上传的并发裁决在真实 PostgreSQL 上通过；在线位置带分支、原所有者设备上的未推送修改与成员被移出后的遗留未实现；按 D-30 只在 React 上验收的浏览器用例在 CI 上通过，但只覆盖各 AC 的一部分（✅ 1 / ⚠️ 13 / ⬜ 3）
 - [ADMIN-US-257 接替已送审的分支并留痕](stories/collaboration/ADMIN-US-257-succeed-reviewed-branch-with-trace.md)：步骤一（接替时并入审核资格名单）与步骤二（审核中的分支可以更新，变更请求改指接替分支、预览清空、通知与审计归属，确认框写明）已实现，有单测与集成测试；步骤三的覆盖标注与「与更新前相比」未开始；按 D-30 只在 React 上验收的浏览器用例在 CI 上通过，但只覆盖各 AC 的一部分（✅ 0 / ⚠️ 3 / ⬜ 6）
 - [ADMIN-US-259 审计日志](stories/collaboration/ADMIN-US-259-space-audit-log.md)：审计日志三端中英文用例通过；升级前旧行类前置只有单测层证据，合并追溯、实时、离线、隔离等 AC 已通过（✅ 7 / ⚠️ 3 / ⬜ 0）
 - [ADMIN-US-268 工作台的导出与云端重建](stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)：步骤一：备份页 /backup（说明、导出修改清单、云端重建的步骤）、侧栏「备份」、功能权限表一行与移除确认补写的那句话，只有单测；React 浏览器用例已写、未运行；人工补回、重建中断、请求记录与既有备份用例的去向未开工（✅ 0 / ⚠️ 4 / ⬜ 5）
 - [ADMIN-US-247 工作台的搜索、概览与命令面板](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)：概览与搜索页（协作包原生 DOM，站点根落到概览）、工作台副本装搜索与安装失败后不带搜索重开、命令面板的数据记录来源已在协作包与 React 宿主实现，单测通过；React 中英文浏览器用例在 CI 通过，AC#10 已 ✅，其余 AC 的用例只覆盖一部分；待我审核暂由变更请求清单推导（ADMIN-US-265 未交付）；AC#2 后三步、AC#5、AC#6 的浏览器用例未写（✅ 1 / ⚠️ 9 / ⬜ 0）
 
-## 待评审（4 条）
+## 待评审（6 条）
 
+- [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)：十八条 AC 都已有浏览器层证据（e2e/shell/branches.spec.ts 在 react 与 react-en 上通过，按 D-30 只在 React 上验收）；跑通时修正了用例并修了仅在此设备的分支改名、归档不通知其他标签页的缺陷；等硬依赖 ADMIN-US-229、230、232、235、242、256 Done（✅ 18 / ⚠️ 0 / ⬜ 0）
+- [ADMIN-US-256 更新分支：把主干新版本并进仅在此设备或未送审的分支](stories/collaboration/ADMIN-US-256-update-branch-local-or-unreviewed.md)：九条 AC 都已有证据（浏览器层按 D-30 只在 React 上验收）：步骤三补上超限分批、D-29 的发出前核对之后再更新、分叉时入口停用与只用键盘走完；等硬依赖 ADMIN-US-230、232、235、242 Done（✅ 9 / ⚠️ 0 / ⬜ 0）
 - [ADMIN-US-273 新建分支时带走已推送分支上的未推送修改](stories/collaboration/ADMIN-US-273-carry-pushed-branch-changes-to-new-branch.md)：三端全栈用例通过（2026-12-04）；停在待评审是因为硬依赖 ADMIN-US-229、230、249 尚未 Done（✅ 7 / ⚠️ 0 / ⬜ 0）
 - [ADMIN-US-239 首次载入、离线浏览与从本机数据导入](stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md)：三步都已实现：首次载入的进度页、续传与存储写不下；离线浏览（预取懒加载路由、按应用版本分代的离线缓存与就绪标记、清单落盘、需要联网的说明）；D-28 移除「从本机数据导入…」，导入验收（AC#5～AC#8）改为三端共用的移除回归 `local-import-removed.spec.ts`；AC#9、AC#10 有单测与集成证据，其余三端用例已在全栈入口运行通过；停在待评审是因为有硬依赖尚未 Done（✅ 13 / ⚠️ 0 / ⬜ 0）
 - [ADMIN-US-240 首次使用引导与空态](stories/collaboration/ADMIN-US-240-first-use-guidance-empty-states.md)：「还不是成员」页的说明、工作台实体页的空态（D-28 后没有导入入口）与首次保存、首次推送、首次拉取三条说明已实现，三端浏览器用例 `e2e/shell/first-use.spec.ts` 已运行通过；停在待评审是因为有硬依赖尚未 Done（✅ 8 / ⚠️ 0 / ⬜ 0）
@@ -138,10 +138,10 @@
 - 🚧 [ADMIN-US-250 本机一致性保护：多标签页、切换与拉取期间不写错分支、撤销边界](stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)
 - 👀 [ADMIN-US-251 升级后存量分支与变更请求照常可用](stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)
 - 🚧 [ADMIN-US-252 离线开工](stories/collaboration/ADMIN-US-252-offline-start.md)
-- 🚧 [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)
+- 👀 [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)
 - 🚧 [ADMIN-US-254 团队分支：看见同事在改什么，并能移交](stories/collaboration/ADMIN-US-254-team-branches-transfer.md)
 - ✅ [ADMIN-US-255 看得懂的差异与冲突处理](stories/collaboration/ADMIN-US-255-readable-diff-conflict-resolution.md)
-- 🚧 [ADMIN-US-256 更新分支：把主干新版本并进仅在此设备或未送审的分支](stories/collaboration/ADMIN-US-256-update-branch-local-or-unreviewed.md)
+- 👀 [ADMIN-US-256 更新分支：把主干新版本并进仅在此设备或未送审的分支](stories/collaboration/ADMIN-US-256-update-branch-local-or-unreviewed.md)
 - 🚧 [ADMIN-US-257 接替已送审的分支并留痕](stories/collaboration/ADMIN-US-257-succeed-reviewed-branch-with-trace.md)
 - 🚧 [ADMIN-US-258 版本历史、对比与恢复](stories/collaboration/ADMIN-US-258-version-history-compare-restore.md)
 - 🚫 [ADMIN-US-260 工作树：为另一条分支开独立编辑位并集中管理](stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)（Blocked：ADMIN-US-226 V10 不通过，产品负责人已确认本轮不交付）
