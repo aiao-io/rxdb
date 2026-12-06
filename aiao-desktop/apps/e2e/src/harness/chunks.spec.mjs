@@ -13,6 +13,7 @@ import {
   initialFootprint,
   initialScripts,
   lazyScripts,
+  pwaPrefetchScripts,
   scriptNameOf,
   scriptsDeclaring,
   seedScripts,
@@ -87,6 +88,21 @@ test('终端运行时按 SDK 错误名称定位，普通 UI 的文字不算运�
     );
     await writeFile(join(root, 'ui.js'), 'const label="VivariError";');
     assert.deepEqual(terminalRuntimeScripts(root), ['runtime.js']);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('PWA 启动模块按导出及静态依赖归因，不放行仅含同名文字或动态导入的脚本', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'pwa-prefetch-chunks-spec-'));
+  try {
+    await writeFile(
+      join(root, 'prefetch.js'),
+      'import{a}from"./shared.js";const load=()=>import("./app.js");export{p as startNgswPrefetch};'
+    );
+    await writeFile(join(root, 'shared.js'), 'export const a=1;');
+    await writeFile(join(root, 'app.js'), 'export const text="startNgswPrefetch";');
+    assert.deepEqual([...pwaPrefetchScripts(root)].sort(), ['prefetch.js', 'shared.js']);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

@@ -4,6 +4,7 @@ import {
   componentScripts,
   diskImageSeedScripts,
   lazyScripts,
+  pwaPrefetchScripts,
   scriptClosure,
   scriptNameOf,
   scriptsDeclaring,
@@ -165,6 +166,7 @@ export const lazyLoading = {
       ...diskImageChunks,
       ...sqliteChunks,
       ...shellChunks,
+      ...pwaPrefetchScripts(distRoot),
       ...zhCatalogChunks(distRoot)
     ]);
     const terminalRuntime = terminalRuntimeScripts(distRoot);

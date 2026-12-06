@@ -142,6 +142,12 @@ export function zhCatalogScripts(distRoot) {
   return scriptClosure(distRoot, catalog.keys());
 }
 
+/** 网页启动后加载的 PWA 暖缓存入口与静态依赖；它不属于开机连库字节。 */
+export function pwaPrefetchScripts(distRoot) {
+  const entry = declarations(distRoot, /\bexport\s*\{[^{}]*\bas\s+(startNgswPrefetch)\b[^{}]*\}/g);
+  return scriptClosure(distRoot, entry.keys());
+}
+
 /** 声明表里声明了 `name` 的脚本。 */
 export const scriptsDeclaring = (table, name) =>
   [...table].filter(([, names]) => names.includes(name)).map(([script]) => script);
