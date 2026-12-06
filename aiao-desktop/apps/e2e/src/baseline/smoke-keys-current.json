@@ -310,6 +310,7 @@
     "dock.runningShowsTemporaryIcon",
     "dock.systemItemsRefuseRemoval",
     "dock.unreadableLayoutGetsDefault",
+    "dockKeepsHeightWhenMinimized",
     "documentWorkflow.beforeUnloadProtectsDraft",
     "documentWorkflow.cancelCloseKeepsDraft",
     "documentWorkflow.cancelSaveKeepsDraft",
