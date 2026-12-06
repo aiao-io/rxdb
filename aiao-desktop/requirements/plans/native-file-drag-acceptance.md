@@ -8,7 +8,7 @@
 - 在可见且未锁屏的本机桌面，将安装版和系统文件窗口并排。为 Finder 拖出、桌面图标拖出和取消各准备一个空的系统测试目录，不向真实用户目录拖放。
 - 在系统测试目录另建合成源文件 `Native-Drag-Probe.txt`，先记录完整文件名、字节数和 SHA-256。在安装版内置 Finder 的 `Documents` 打开「更多 → 导入文件…」，选取该文件；用内置文本编辑读回，不重新保存。后续以导入前的源摘要比对，不从待验的拖出副本生成预期值。
 
-当前 Mac 已准备[独立 arm64 候选和空 HOME](../evidence/2026-12-06/macos-native-drag-candidate.json)。该包已通过严格 ad-hoc 验签及内嵌拖出模块核对，尚未启动。解锁后在仓库根、用本机 Terminal 执行下列命令；不双击应用，不与其他 Aiao Desktop 原生进程同时运行。这里只测拖出，不要求整机断网。
+当前 Mac 已准备[独立 arm64 候选和空 HOME](../evidence/2026-12-06/macos-native-drag-candidate.json)。该包已通过严格 ad-hoc 验签及内嵌拖出模块核对。[另一份空 HOME 上的界面复验](../evidence/2026-12-06/macos-native-drag-ui-attempt.json)已确认正常启动、导入、读回与退出；坐标手势没有产生外拖副本，窗口内拖动对照也未发生，需用实际鼠标复验。下列命令仍使用预留空 HOME。解锁后在仓库根、用本机 Terminal 执行下列命令；不双击应用，不与其他 Aiao Desktop 原生进程同时运行。这里只测拖出，不要求整机断网。
 
 ```bash
 PIN=aiao-desktop/requirements/evidence/2026-12-06/macos-native-drag-candidate.json

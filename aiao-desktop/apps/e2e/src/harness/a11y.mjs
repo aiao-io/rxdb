@@ -95,18 +95,20 @@ export async function pressUntil(page, predicate, { key = 'Tab', max = 140 } = {
 }
 
 /**
- * 从当前位置一路按 Tab，记录每个停靠点，直到焦点离开文档（`body`）、绕回第一个停靠点，或达到 `max`。
+ * 从当前位置一路按 Tab，记录每个停靠点，直到焦点离开文档（`body`）、绕回起点，或达到 `max`。
+ * 起步时未聚焦控件，则用首次按键到达的控件作为起点，绕回后不重复记录。
  * `ended` 说明为什么停：`left`（焦点离开了文档）、`wrapped`（绕回了起点）、`max`。
  */
 export async function tabWalk(page, { key = 'Tab', max = 160 } = {}) {
   const stops = [];
+  let start = await focusInfo(page);
   for (let step = 0; step < max; step++) {
     await page.keyboard.press(key);
     const info = await focusInfo(page);
     if (info === null) return { stops, ended: 'left' };
-    const first = stops[0];
-    if (first && info.region === first.region && info.name === first.name && info.x === first.x && info.y === first.y)
+    if (start && info.region === start.region && info.name === start.name && info.x === start.x && info.y === start.y)
       return { stops, ended: 'wrapped' };
+    start ??= info;
     stops.push(info);
   }
   return { stops, ended: 'max' };

@@ -12,6 +12,16 @@
 
 对 PWA 冒烟和发布 dry-run 使用的同一 652 个文件，隔离副本报告确认完整摘要一致；原产物前后不变。冷启动与计算器热打开各 30 次，P95 分别为 **3645 ms** 和 **123 ms**。冷启动超过 3000 ms，目标退出 1；不沿用上一版的通过证据，不改门槛。[完整样本](evidence/2026-12-06/frozen-web-cold-start-budget.json)。
 
+## 2026-12-06 同产物完整 Chromium 冒烟与 Replay 定向复验
+
+同一冻结 Web 清单上，完整 Chromium、虚拟音频输出、真实游戏、每组一次：**76/80**，退出 **1**。游戏和原三组音频均通过；PWA 被隐身模式拒绝安装，批准应用目录卸载后没有读到测试文稿，Safari 嵌入表单未观测到提交请求，无障碍组出现 `ERR_NETWORK_CHANGED` 后超时。运行中主工作树被外部快进，起止提交只差四份证据或文档，冻结产物清单不变；严格 HEAD 校验未通过。[逐组失败回执](evidence/2026-12-06/frozen-web-complete-chromium-smoke.json)。
+
+`dda4ff03e` 修复 PWA 夹具：用与主冒烟相同通道的临时普通用户目录，而不放宽浏览器安装条件。对同一 652 文件，完整 Chromium 和默认 Chromium Headless Shell 各 **22/22**、零重试、零页面错误，退出后两个浏览器的临时目录均清理；E2E 工具测试 **130/130**，lint 通过。只证明 PWA 定向恢复，不改原 80 组结果。[双通道回执](evidence/2026-12-06/frozen-web-pwa-persistent-profile.json)。
+
+其余三组用同候选、通道与断言定向复跑：批准应用目录和 Safari 外部内容未复现；无障碍无页面错误，但反向 Tab 多记录了浏览器绕回的起始图标，仍失败。`6412ee486` 修复走查终点，不跳过中途真正多出的停靠点；红测 2 条，修后工具测试 **133/133**、lint 通过，真实浏览器仍须复验。[定向失败与对照](evidence/2026-12-06/frozen-web-chromium-failure-recheck.json)。
+
+冻结 `15ad5e31d` 的 `rxdb-plugin-replay:coverage` 独立复验 **149 通过、1 跳过**，行覆盖率 **98.43%**；原两处超时未复现，仍不记原全仓通过。[原 affected 与定向回执](evidence/2026-12-06/workspace-affected-frozen-15ad5e31d.json)。
+
 ## 2026-12-06 同产物 Pull 回显复验
 
 用原聚合的同一份 Web 和逐文件核对的 Aiao Code 副本，未改断言，串行独立复跑：回显恢复 **4/4**、工作台宿主页 **5/5**。仅 Fetch 保留原 HEAD 和回显；手动 Pull 后实际提交进入本地，桌面回显和编辑器注入归属清空，无关未保存草稿保留。原来的两处失败未复现，根因未定，不改原聚合结果或 P95 结论。[双产物及复验回执](evidence/2026-12-06/frozen-gateway-pull-recheck.json)。
