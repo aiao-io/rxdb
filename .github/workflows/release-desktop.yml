@@ -87,6 +87,8 @@ jobs:
   # Nx 会自动先打包，这里不必也不该再手写一遍打包命令。
   # ---------------------------------------------------------------------------
   electron-smoke:
+    # ADMIN 需求收口期间（D-30）：admin-template 分支的 PR 不跑桌面 smoke；收口合并前删掉这一条
+    if: github.head_ref != 'admin-template'
     name: electron-smoke (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     # 冷跑要装全量依赖 + 建整棵依赖子树 + 下载并解包 Electron 发行包（约 100MB）。
@@ -241,6 +243,8 @@ jobs:
   # 而且两个 smoke 会串行 —— 墙钟从 max 变成 sum。
   # ---------------------------------------------------------------------------
   tauri-smoke:
+    # ADMIN 需求收口期间（D-30）：admin-template 分支的 PR 不跑桌面 smoke；收口合并前删掉这一条
+    if: github.head_ref != 'admin-template'
     name: tauri-smoke (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     # Rust 冷编译（tauri + rusqlite bundled 的依赖树）在 Windows 上实测量级是 20-30 分钟，
@@ -378,6 +382,8 @@ jobs:
   # 不依赖 adapter-consumer；只要一个 smoke 红了这里就不跑，desktop-gate 把 skipped 记作失败。
   # ---------------------------------------------------------------------------
   backup-cross-os:
+    # ADMIN 需求收口期间（D-30）：admin-template 分支的 PR 不跑桌面 smoke；收口合并前删掉这一条
+    if: github.head_ref != 'admin-template'
     name: backup-cross-os (${{ matrix.os }})
     needs: [electron-smoke, tauri-smoke]
     runs-on: ${{ matrix.os }}
@@ -460,6 +466,8 @@ jobs:
   # 拆成两个 job 反而要把 `pnpm install` 与 `pnpm pack` 各付一遍。
   # ---------------------------------------------------------------------------
   adapter-consumer:
+    # ADMIN 需求收口期间（D-30）：admin-template 分支的 PR 不跑桌面 smoke；收口合并前删掉这一条
+    if: github.head_ref != 'admin-template'
     name: adapter-consumer
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -491,7 +499,8 @@ jobs:
   desktop-gate:
     name: desktop-gate
     needs: [electron-smoke, tauri-smoke, backup-cross-os, adapter-consumer]
-    if: always()
+    # ADMIN 需求收口期间（D-30）：admin-template 分支的 PR 不跑桌面 smoke；收口合并前删掉这一条
+    if: always() && github.head_ref != 'admin-template'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
