@@ -3,7 +3,6 @@
   [class.dock-left]="system.dockPosition() === 'left'"
   [class.dock-right]="system.dockPosition() === 'right'"
   [class.dragging]="drag.active()"
-  [class.has-minis]="hasMinis()"
   [class.no-indicators]="!system.dockShowIndicators()"
 >
   <div
@@ -38,7 +37,6 @@
           [class.lifted]="drag.lifted() === app.id"
           [class.run]="running().has(app.id)"
           [class.temp]="slot.temporary"
-          [class.win]="slot.windowId !== undefined"
           (click)="activateSlot(slot)"
           (contextmenu)="iconMenu($event, app.id)"
           (dragleave)="fileLeave($event)"
@@ -57,9 +55,6 @@
               <span class="calendar-date" [attr.data-date]="calendarDate()" aria-hidden="true"></span>
             }
           </div>
-          @if (slot.windowId !== undefined) {
-            <span class="win-title">{{ slot.title }}</span>
-          }
           <span class="dot" aria-hidden="true"></span>
           <span class="hit" aria-hidden="true"></span>
         </div>

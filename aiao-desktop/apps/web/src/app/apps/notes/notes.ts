@@ -129,10 +129,6 @@ export class NotesApp {
   );
   protected readonly actionError = signal('');
   protected readonly failure = computed(() => this.actionError() || this.editor.error());
-  protected readonly saveStatus = computed(() => {
-    if (this.busy() || this.editor.saving()) return this.i18n.t('apps.notes.saving');
-    return this.editor.dirty() ? this.i18n.t('apps.notes.unsavedChanges') : '';
-  });
   protected readonly recoveryDisabled = computed(() => this.busy() || this.editor.saving() || this.win.closePending());
   protected readonly folders = computed(() => [
     ...FOLDERS.map(folder => ({ ...folder, count: folderCount(this.notes(), folder.name) })),

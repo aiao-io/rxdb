@@ -181,8 +181,6 @@ export class Dock implements DockView, DockDropTarget {
     const base = dockSlots(layout, temporary);
     return insertMinimizedTiles(base, this.minimizedWindows()).map(item => this.toSlot(item));
   });
-  /** 有最小化窗口 tile 时 Dock 面板加高，给标题腾出位置。 */
-  protected readonly hasMinis = computed(() => this.slots().some(slot => slot.windowId !== undefined));
 
   constructor() {
     this.dockState.attach(this);
@@ -805,9 +803,9 @@ export class Dock implements DockView, DockDropTarget {
     this.applyDockTransform();
   }
 
-  /** 未旋转面板的厚度：玻璃高 = 图标尺寸 + 14（有最小化 tile 时 +36），与全局样式一致；不读 offsetHeight，避开高度过渡动画的中间值。 */
+  /** 未旋转面板的厚度与 #dock 的 CSS 高度一致。 */
   private panelThickness(): number {
-    return this.size + (this.hasMinis() ? 36 : 14);
+    return this.size + 14;
   }
 
   private showTip(slot: DockSlot): void {
@@ -833,7 +831,7 @@ export class Dock implements DockView, DockDropTarget {
   }
 
   /**
-   * 位置与自动隐藏合成面板的内联 transform：左/右转 ±90°（以贴屏边为旋转轴，玻璃加高时只向屏幕内长），
+   * 位置与自动隐藏合成面板的内联 transform：左/右转 ±90°（以贴屏边为旋转轴），
    * 隐藏时沿面板自身厚度方向滑出屏幕。保持在内联样式里（不放进类），measureDockRect 才能取下它量出静止几何。
    */
   private applyDockTransform(): void {

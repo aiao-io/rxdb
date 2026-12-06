@@ -21,6 +21,7 @@ export const shell = {
     'appleMenu',
     'appMenu',
     'minimized',
+    'dockKeepsHeightWhenMinimized',
     'restored',
     'launchpadOpens',
     'launchpadCloses',
@@ -90,6 +91,10 @@ export const shell = {
     const appMenu = (await page.locator('#menubar .mb-item.app').textContent())?.trim() === 'Calculator';
 
     /* 最小化进 Dock，再从 Dock 还原（等动画结束的状态，不靠固定延时：慢引擎上动画更久）。 */
+    const readDockPadding = () =>
+      page.locator('#dock').evaluate(node => node.clientHeight - node.querySelector('.di').clientHeight);
+    const dockPadding = await readDockPadding();
+    const windowId = await win('calculator').getAttribute('id');
     await win('calculator').locator('.tl .m').click();
     const minimized = await passes(
       page.waitForFunction(
@@ -98,7 +103,8 @@ export const shell = {
         { timeout: 5_000 }
       )
     );
-    await page.locator('#dock .di[data-app="calculator"]').click();
+    const dockKeepsHeightWhenMinimized = minimized && (await readDockPadding()) === dockPadding;
+    await page.locator(`#dock .di[data-win="${windowId}"]`).click();
     const restored = await passes(
       page.waitForFunction(
         () => {
@@ -142,6 +148,7 @@ export const shell = {
       appleMenu,
       appMenu,
       minimized,
+      dockKeepsHeightWhenMinimized,
       restored,
       launchpadOpens,
       launchpadCloses,

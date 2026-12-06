@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADESK-EPIC-002
 created: 2026-11-17
-updated: 2026-12-05
+updated: 2026-12-06
 tags: [desktop, notes, data]
 dependsOn: [ADESK-US-102, ADESK-US-109]
 capabilities: []
@@ -24,7 +24,7 @@ capabilities: []
 - 关闭/退出/重启等待写入；刷新前对未保存或在途写入提供提示。
 - 事务内核对原正文和标题，拒绝覆盖已变化或已删除的笔记。笔记仍在列表时可在右键菜单创建副本。
 - 编辑器采用 Tiptap，沿用 RxDB 本地库的 HTML 正文字段。打开旧笔记时解析日期、清单和表格，发生编辑后才写回。
-- 自动存储成功时编辑区保持安静，错误通过可访问的提示告知。正文用光标呈现焦点，工具栏支持 Tab。
+- 编辑和自动存储期间，正文位置保持稳定。存储失败时通过可访问的提示告知原因，并显示恢复操作。正文用光标呈现焦点，工具栏支持 Tab。
 
 ### Out of Scope
 
@@ -51,7 +51,7 @@ capabilities: []
 
 - AC#1：`noteDrafts.retryAndPersistence` 以实际富文本输入、真实 SQLite 内容及刷新重开校验标题和格式。
 - AC#2：`failedWriteKeepsContent`、`failedNavigationAndClose` 使用真实 UPDATE 触发器拒绝保存；切笔记、文件夹、搜索、新建、关闭与重启均不丢原文。
-- AC#3：`pendingWriteSavesNewestBeforeClose` 持有真实写锁，写入等待时继续输入，再关闭；释放后保存最新文本才关窗。模型单测覆盖合并在途保存、后续失败与基线推进。
+- AC#3 由 `noteDrafts.pendingWriteSavesNewestBeforeClose` 验证。测试持有真实写锁，检查首次输入与等待写入时的正文位置。继续输入后请求关闭，释放写锁后保存最新文本才关窗。模型单测覆盖合并在途保存、后续失败与基线推进。
 - AC#4：`crossWindowConflict` 用两个实际页面编辑同一条，拒绝覆盖远端已保存内容；`copyFailureAndRecovery` 恢复后生成一份新记录；`deletedNoteAndDiscard` 在原记录删除后保留草稿，明确放弃才清除。
 - AC#5：`createFailureAndRecovery`、`deleteFailureAndRecovery`、`copyFailureAndRecovery` 对真实 INSERT/UPDATE 失败和恢复校验数据库状态与选择。
 - AC#6：`keyboardRecovery`、`noViolations` 和 `beforeUnloadGuard`；六组相关正式构建回归通过，含既有五轮跨页文档冲突。自动键盘、合成卸载事件和 axe 不替代物理输入或读屏。
