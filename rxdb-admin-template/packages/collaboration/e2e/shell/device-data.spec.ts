@@ -22,7 +22,7 @@ import {
 /**
  * 「此设备上的数据」与跨标签页的退出拦截（ADMIN-US-234 AC#2、AC#5～AC#7）的三端用例：三个 Playwright 项目跑同一份文件（AC#9），
  * 文案与 testid 相同。对话框 `device-data`，行 `device-data-row`（`data-row-kind`、`data-state`），移除后开着工作台的标签页停在
- * `space-unavailable`（`data-reason="removed"`）。
+ * `space-unavailable`（`data-reason="removed"`）。本机工作台库下线之后（ADMIN-US-267 AC#2、AC#4）只列工作台副本，没有 `local` 行。
  */
 
 const pushableBadge = (page: Page) => syncGroup(page).getByTestId('sync-pushable-count');
@@ -80,29 +80,6 @@ async function csvBody(download: { path(): Promise<string | null> }) {
     .map(line => line.split(','));
 }
 
-/** 本机数据（`/local`）分类页列表里的名称；表格还没出来时为 null。 */
-const localNames = (page: Page) =>
-  page
-    .getByTestId('entity-shell')
-    .locator('canvas')
-    .first()
-    .evaluate(canvas => {
-      const table = (canvas as HTMLCanvasElement & { __vtable__?: { records?: { name?: string }[] } }).__vtable__;
-      return table?.records?.map(record => record.name) ?? null;
-    });
-
-/** 在本机数据（`/local`）的分类页存一条本机记录。 */
-async function localCategory(page: Page, name: string) {
-  await page.goto('/local/entities/assets/AssetCategory');
-  await page.getByRole('button', { name: t('+ 新增'), exact: true }).click();
-  await page
-    .getByRole('group', { name: t('分类名') })
-    .getByRole('textbox')
-    .fill(name);
-  await page.getByRole('button', { name: t('保存'), exact: true }).click();
-  await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toHaveCount(0);
-}
-
 /** 本机存储里属于此账号的协作包键，按键名前缀（冒号之前）归类。 */
 const storedKinds = (page: Page, userId: string) =>
   page.evaluate(id => {
@@ -127,12 +104,12 @@ async function holdWorkbenchOpen(page: Page, fixture: Awaited<ReturnType<typeof 
   return () => page.evaluate(() => (window as unknown as { __releaseHeld: () => void }).__releaseHeld());
 }
 
-test('打开「此设备上的数据」：只列当前账号的工作台副本（未推送 3 项、正常、上次打开时间）与标「未同步」的本机数据，顶部是站点占用的估算；移除工作台副本前确认框写明将永久丢失 3 项，移除后那一行消失、本机数据不变，当前页停在说明页不自动重新载入；点「重新载入」后重新载入云端数据，↑N 为 0（AC#5）', async ({
+test('打开「此设备上的数据」：只列当前账号的工作台副本（未推送 3 项、正常、上次打开时间），没有本机数据那一行，顶部是站点占用的估算；移除工作台副本前确认框写明将永久丢失 3 项，移除后那一行消失，当前页停在说明页不自动重新载入；点「重新载入」后重新载入云端数据，↑N 为 0（AC#5）', async ({
   page
 }) => {
   await unpushed(page, '移除副本', 3);
   await openDeviceData(page);
-  await expect(row(page, 'local')).toContainText(t('未同步'));
+  await expect(row(page, 'local')).toHaveCount(0);
   await expect(row(page, 'workbench')).toHaveAttribute('data-state', 'normal');
   await expect(row(page, 'workbench')).toHaveAttribute('data-unpushed', '3');
   await expect(row(page, 'workbench')).toContainText(t('上次打开：{v0}', { v0: '' }).trim());
@@ -143,7 +120,7 @@ test('打开「此设备上的数据」：只列当前账号的工作台副本�
   await confirm.getByTestId('device-data-confirm').click();
   await expect(dialog(page).getByTestId('device-data-removed')).toBeVisible({ timeout: 20_000 });
   await expect(row(page, 'workbench')).toHaveCount(0);
-  await expect(row(page, 'local')).toHaveCount(1);
+  await expect(row(page, 'local')).toHaveCount(0);
   await dialog(page).getByTestId('device-data-close').click();
   await expect(removedPage(page)).toBeVisible();
   // 不自动重新载入：等一会儿仍停在说明页
@@ -154,14 +131,13 @@ test('打开「此设备上的数据」：只列当前账号的工作台副本�
   await expect(pushableBadge(page)).toHaveCount(0);
 });
 
-test('移除工作台副本前可先导出修改清单，顶部写明站点占用是整个站点的估算；移除后工作台的本机分支记录、需要处理条目、最近活动与未推送提醒一并清除，本机数据不变（AC#5）', async ({
+test('移除工作台副本前可先导出修改清单，顶部写明站点占用是整个站点的估算；移除后工作台的本机分支记录、需要处理条目、最近活动与未推送提醒一并清除（AC#5）', async ({
   page
 }) => {
   const fixture = await roleFixture(page.request, 0, 'none');
   const { id: userId } = fixture.accounts.editor;
   const { teamId, appId } = fixture.workbench;
-  await login(page, fixture.accounts.editor, '/local/entities/assets/AssetCategory');
-  await localCategory(page, '只在本机的分类');
+  await login(page, fixture.accounts.editor);
   await enterWorkbench(page);
   await createTask(page, '清除核对');
   await createRecord(page, '资产分类', { 分类名: '已推送' });
@@ -227,24 +203,6 @@ test('移除工作台副本前可先导出修改清单，顶部写明站点占�
   await expect(pushableBadge(page)).toHaveCount(0);
   await expect(page.getByTestId('stale-reminder')).toHaveCount(0);
   await expect(page.getByTestId('unpushed-device-only')).toHaveCount(0);
-  // 本机数据不变
-  await page.goto('/local/entities/assets/AssetCategory');
-  await expect.poll(() => localNames(page)).toContain('只在本机的分类');
-});
-
-test('工作台副本已锁定（退出账号后重新登录、还没进工作台）：「此设备上的数据」把副本标为已锁定，仍写明未推送项数（AC#5）', async ({
-  page
-}) => {
-  const fixture = await unpushed(page, '锁定的副本', 2);
-  await openSignOutConfirm(page);
-  await page.getByTestId('sign-out-confirm').getByTestId('sign-out-anyway').click();
-  await expect(page).toHaveURL(/\/login\?redirect=/, { timeout: 30_000 });
-  // 重新登录到本机数据页：不加载工作台，退出时记下的锁定还在
-  await login(page, await freshOtp(page.request, fixture.accounts.editor), '/local/entities/assets/AssetCategory');
-  await openDeviceData(page);
-  await expect(row(page, 'workbench')).toHaveAttribute('data-state', 'locked');
-  await expect(row(page, 'workbench')).toHaveAttribute('data-unpushed', '2');
-  await expect(row(page, 'workbench')).toContainText(t('已锁定'));
 });
 
 test('退出确认里的「此设备上的数据」入口：点它收起确认框并打开此设备上的数据，账号未退出，列表里工作台副本仍带着 2 项未推送修改，可从那里「全部移除并退出」（AC#1）', async ({
@@ -332,7 +290,7 @@ test('离线时也可以移除工作台副本：确认框另写明再次进入�
   await page.context().setOffline(false);
 });
 
-test('全部移除并退出：二次确认逐项列出工作台副本（3 项）与本机数据、写明设备共用本机库不在范围；确认后回到登录页，同一账号重新登录后工作台需重新载入、↑N 为 0（AC#7）', async ({
+test('全部移除并退出：二次确认只列工作台副本（3 项），没有本机数据那一项、不提旧本机库；确认后回到登录页，同一账号重新登录后工作台需重新载入、↑N 为 0（AC#7）', async ({
   page
 }) => {
   const fixture = await unpushed(page, '全部移除', 3);
@@ -340,10 +298,10 @@ test('全部移除并退出：二次确认逐项列出工作台副本（3 项）
   await dialog(page).getByTestId('device-data-remove-all').click();
   const confirm = page.getByTestId('device-data-remove-all-confirm');
   const items = confirm.getByTestId('device-data-remove-all-item');
-  await expect(items).toHaveCount(2);
+  await expect(items).toHaveCount(1);
+  await expect(items.nth(0)).toHaveAttribute('data-row-kind', 'workbench');
   await expect(items.nth(0)).toHaveAttribute('data-unpushed', '3');
-  await expect(items.nth(1)).toHaveAttribute('data-row-kind', 'local');
-  await expect(confirm).toContainText(t('此前版本留下的设备共用本机库不在移除范围'));
+  await expect(confirm).not.toContainText(t('此前版本留下的设备共用本机库不在移除范围'));
   await confirm.getByTestId('device-data-confirm').click();
   await expect(page).toHaveURL(/\/login\?redirect=/, { timeout: 30_000 });
   await login(page, await freshOtp(page.request, fixture.accounts.editor));
@@ -351,39 +309,24 @@ test('全部移除并退出：二次确认逐项列出工作台副本（3 项）
   await expect(pushableBadge(page)).toHaveCount(0);
 });
 
-test('全部移除并退出的二次确认：给出先去备份与导出的入口、写明本机数据未同步且移除后无法恢复；先去备份离开到本机数据且什么都没移除；确认后回到登录页，同一账号重新登录后本机数据为空、工作台需重新载入（AC#7）', async ({
+test('全部移除并退出的二次确认：给出导出的入口，没有「先去备份」、没有本机数据那一项；导出不移除任何东西；确认后回到登录页、此账号的本机记录清空，同一账号重新登录后工作台需重新载入（AC#7）', async ({
   page
 }) => {
-  const fixture = await roleFixture(page.request, 0, 'none');
-  await login(page, fixture.accounts.editor, '/local/entities/assets/AssetCategory');
-  await localCategory(page, '只在本机的分类');
-  await expect.poll(() => localNames(page)).toContain('只在本机的分类');
-  await enterWorkbench(page);
-  await createTask(page, '全部移除备份');
-  for (const name of ['备份一', '备份二', '备份三']) await createRecord(page, '资产分类', { 分类名: name });
-  await expect(pushableBadge(page)).toHaveText('3');
+  const fixture = await unpushed(page, '全部移除备份', 3);
   await openDeviceData(page);
   await dialog(page).getByTestId('device-data-remove-all').click();
   const confirm = page.getByTestId('device-data-remove-all-confirm');
-  await expect(confirm.locator('[data-testid="device-data-remove-all-item"][data-row-kind="local"]')).toContainText(
-    t('本机数据：未同步，移除后无法恢复')
-  );
-  // 先导出：一个文件、3 条未推送记录
+  await expect(confirm.locator('[data-testid="device-data-remove-all-item"][data-row-kind="local"]')).toHaveCount(0);
+  await expect(confirm.getByTestId('device-data-backup')).toHaveCount(0);
+  // 先导出：一个文件、3 条未推送记录，导出不移除任何东西
   const [download] = await Promise.all([page.waitForEvent('download'), confirm.getByTestId('unpushed-export').click()]);
-  expect(new Set((await csvBody(download)).map(cells => cells[2]))).toEqual(new Set(['备份一', '备份二', '备份三']));
+  expect(new Set((await csvBody(download)).map(cells => cells[2]))).toEqual(
+    new Set(['全部移除备份0', '全部移除备份1', '全部移除备份2'])
+  );
   await expect(confirm).toBeVisible();
-  // 先去备份：确认框收起、到本机数据，什么都没移除
-  await confirm.getByTestId('device-data-backup').click();
-  await expect(confirm).toHaveCount(0);
-  await expect(page).toHaveURL(/\/local(\/|\?|$)/);
-  await page.goto('/local/entities/assets/AssetCategory');
-  await expect.poll(() => localNames(page)).toContain('只在本机的分类');
-  await openDeviceData(page);
   await expect(row(page, 'workbench')).toHaveAttribute('data-unpushed', '3');
-  await expect(row(page, 'local')).toHaveCount(1);
   // 确认后全部移除并退出
-  await dialog(page).getByTestId('device-data-remove-all').click();
-  await page.getByTestId('device-data-remove-all-confirm').getByTestId('device-data-confirm').click();
+  await confirm.getByTestId('device-data-confirm').click();
   await expect(page).toHaveURL(/\/login\?redirect=/, { timeout: 30_000 });
   // 此账号在此设备上的本机记录与偏好都清掉了
   const leftover = (await storedKinds(page, fixture.accounts.editor.id)).filter(kind =>
@@ -396,10 +339,8 @@ test('全部移除并退出的二次确认：给出先去备份与导出的入�
     ].includes(kind)
   );
   expect(leftover).toEqual([]);
-  // 同一账号重新登录：本机数据为空，工作台重新载入、↑N 为 0
-  await login(page, await freshOtp(page.request, fixture.accounts.editor), '/local/entities/assets/AssetCategory');
-  await expect(page.getByTestId('entity-shell').locator('canvas').first()).toBeVisible();
-  await expect.poll(() => localNames(page)).toEqual([]);
+  // 同一账号重新登录：工作台重新载入、↑N 为 0
+  await login(page, await freshOtp(page.request, fixture.accounts.editor));
   await enterWorkbench(page);
   await expect(pushableBadge(page)).toHaveCount(0);
 });
@@ -417,8 +358,8 @@ test('全部移除时工作台副本移除失败（仍有页面开着它的库�
   await expect(step('workbench')).toHaveAttribute('data-state', 'failed', { timeout: 20_000 });
   await expect(step('workbench')).toContainText(t('工作台仍在其他标签页里开着：关闭那些标签页后重试'));
   // 逐项显示：失败的那一项之后的几步还没做，账号未退出
-  await expect(steps).toHaveCount(4);
-  for (const name of ['local', 'records', 'logout']) await expect(step(name)).toHaveAttribute('data-state', 'pending');
+  await expect(steps).toHaveCount(3);
+  for (const name of ['records', 'logout']) await expect(step(name)).toHaveAttribute('data-state', 'pending');
   await expect(page).not.toHaveURL(/\/login/);
   await expect(accountMenu(page)).toBeVisible();
   // 副本原样保留：修改仍在

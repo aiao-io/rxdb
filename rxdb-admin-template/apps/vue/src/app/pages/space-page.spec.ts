@@ -10,7 +10,6 @@ import { createWorkbenchI18n } from '../i18n/workbench-i18n';
 import SpacePage from './space-page.vue';
 
 const mocks = vi.hoisted(() => ({
-  database: { name: 'workbench-database' },
   shell: { i18n: undefined as unknown as I18n },
   dispose: vi.fn<() => void>(),
   mount: vi.fn<typeof mountCollaboration>(),
@@ -33,7 +32,6 @@ vi.mock('@rxdb-admin-template/collaboration', async importOriginal => {
     })
   };
 });
-vi.mock('../rxdb/setup_rxdb', () => ({ default: () => mocks.database }));
 vi.mock('../rxdb/team-database', () => ({ createTeamDatabase: mocks.createTeamDatabase }));
 vi.mock('../shell/workbench-shell', () => ({ workbenchShell: mocks.shell }));
 // 预取只 import()、不渲染：实体壳与列表页换成空模块，单测不拉进实体页的依赖
@@ -207,7 +205,7 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(lastMount().options.schemaVersion).toBe(WORKBENCH_SCHEMA_VERSION);
   });
 
-  it('预取（ADMIN-US-239）也取账号菜单按需加载的工作台库与本机库模块：离线时「此设备上的数据」照样能移除副本（ADMIN-US-234 AC#6）', async () => {
+  it('预取（ADMIN-US-239）也取账号菜单按需加载的工作台库模块：离线时「此设备上的数据」照样能移除副本（ADMIN-US-234 AC#6）；/local/… 旧地址的重定向写在路由表里，随入口加载，离线同样落到工作台（ADMIN-US-267 AC#3）', async () => {
     mountPage();
     const { prefetch } = lastMount().options;
     if (!prefetch) throw new Error('缺少预取接线');
@@ -215,7 +213,6 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(modules).toContain(await import('./entity-shell.vue'));
     expect(modules).toContain(await import('./entity-list-page.vue'));
     expect(modules).toContain(await import('../rxdb/team-database'));
-    expect(modules).toContain(await import('../rxdb/setup_rxdb'));
   });
 
   it('卸载时释放协作界面，且只释放一次', () => {

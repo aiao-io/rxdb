@@ -2,7 +2,7 @@
 /**
  * 实体列表页：路由参数命名的实体经 rxdb-model 的 `EntityList` 渲染，未注册或不可见的实体给出失败态。
  *
- * 工作台路由里（ADMIN-US-238）同一个页面读写工作台库：未保存状态报给协作界面（拦下推送、切换与离开空间，离开页面前提示），
+ * 页面读写工作台库（ADMIN-US-238；本机工作台库已下线，ADMIN-US-267）：未保存状态报给协作界面（拦下推送、切换与离开空间，离开页面前提示），
  * 根元素带 `data-unsaved-input`；授权已知且没有编辑权时，列表上方常驻一句只读说明。
  * 地址的 `filter` 参数原样作为初始筛选（用户可以清除）；`records` 参数是暂存的记录清单的键，只列出清单里的记录、写明并给出「显示全部」，
  * 清单已失效（刷新过）时列出全部并提示。该实体一条记录都没有时列表上方有产品空态（ADMIN-US-240）。
@@ -11,7 +11,6 @@ import { useI18n } from '@aiao/rxdb-i18n-vue';
 import { EntityList } from '@aiao/rxdb-model-vue';
 import { useRxDB } from '@aiao/rxdb-vue';
 import {
-  isLocalDataPath,
   locationGrants,
   recordFilterParam,
   recordListOf,
@@ -33,8 +32,7 @@ const router = useRouter();
 const namespace = computed(() => String(route.params['namespace'] ?? ''));
 const name = computed(() => String(route.params['name'] ?? ''));
 const found = computed(() => findWorkbenchEntity(db.config.entities, namespace.value, name.value));
-// 工作台路由里（不在本机数据子树里）：未保存状态报给协作界面，只读说明按工作台的授权快照
-const inSpace = computed(() => !isLocalDataPath(route.path));
+// 未保存状态报给协作界面，只读说明按工作台的授权快照
 const here = shallowRef(shellLocation.value);
 const stopHere = shellLocation.subscribe(() => {
   here.value = shellLocation.value;
@@ -57,30 +55,30 @@ const showAll = () => void router.push({ query: { ...route.query, [recordListPar
  */
 const readonly = computed(() => {
   const current = here.value;
-  if (!inSpace.value || current.kind !== 'space') return null;
+  if (current.kind !== 'space') return null;
   const write = spaceFeatureState('write', locationGrants(current));
   return write.state !== 'available' && write.reason === 'missing-permission' ? current.role : null;
 });
-/** 工作台里的位置（ADMIN-US-240 的空态按它判定有没有编辑权）；本机数据子树里与不在工作台时为 null。 */
+/** 工作台里的位置（ADMIN-US-240 的空态按它判定有没有编辑权）；不在工作台时为 null。 */
 const space = computed(() => {
   const current = here.value;
-  return inSpace.value && current.kind === 'space' ? current : null;
+  return current.kind === 'space' ? current : null;
 });
 const report = (value: boolean) => {
   dirty.value = value;
-  if (inSpace.value) reportSpaceUnsaved(value);
+  reportSpaceUnsaved(value);
 };
 onUnmounted(() => {
   stopHere();
   // 离开这个页面：未保存的输入随页面一起作废
-  if (inSpace.value) reportSpaceUnsaved(false);
+  reportSpaceUnsaved(false);
 });
 </script>
 <template>
   <div
     v-if="found"
     class="page-host"
-    :data-unsaved-input="inSpace && dirty ? 'true' : undefined"
+    :data-unsaved-input="dirty ? 'true' : undefined"
     ><p
       v-if="records.kind === 'list'"
       class="alert alert-info alert-soft text-base-content mx-4 mt-2 text-sm"

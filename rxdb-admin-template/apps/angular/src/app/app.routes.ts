@@ -1,12 +1,5 @@
-import { inject, type Type } from '@angular/core';
-import {
-  Router,
-  type DefaultExport,
-  type RedirectFunction,
-  type Route,
-  type Routes,
-  type UrlMatcher
-} from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, type RedirectFunction, type Route, type Routes, type UrlMatcher } from '@angular/router';
 import { deliveredSpaceRoutes, retiredSpaceRoutes, workbenchHome } from '@rxdb-admin-template/collaboration/auth';
 import LoginPage from './pages/login-page';
 import { requireLogin, requireSpaceLeave } from './shell/auth-gate';
@@ -23,20 +16,19 @@ export const workbenchIndex: RedirectFunction = ({ queryParams, fragment }) =>
 /** 旧地址 `/s` 与 `/s/:空间/<段>`（任意深度）：第一段是 `s` 就整条消费，交给旧地址重定向页。 */
 export const legacySpaceMatcher: UrlMatcher = segments => (segments[0]?.path === 's' ? { consumed: segments } : null);
 
-/** 页面模块的动态导入。 */
-type PageImport = () => Promise<DefaultExport<Type<unknown>>>;
-
-/** 不改动的导入（本机数据子树）。 */
-const asIs = (load: PageImport): PageImport => load;
+/**
+ * 已下线的本机数据子树 `/local` 与 `/local/<段>`（任意深度，ADMIN-US-267 AC#3）：第一段是 `local` 就整条消费，交给旧地址重定向页。
+ */
+export const legacyLocalMatcher: UrlMatcher = segments =>
+  segments[0]?.path === 'local' ? { consumed: segments } : null;
 
 /**
- * 实体壳与实体列表页（工作台与本机数据同一套页面，库由所在布局提供，ADMIN-US-238）。
- * @param wrap - 包一层页面导入：工作台里取不到分包时换成说明页（{@link orUnreachable}）
+ * 实体壳与实体列表页（库由工作台布局的出口组件提供，ADMIN-US-238）：取不到分包时换成说明页（{@link orUnreachable}）。
  */
-const entityRoutes = (wrap = asIs): Route => ({
+const entityRoutes = (): Route => ({
   path: 'entities',
-  loadComponent: wrap(() => import('./pages/entity-shell')),
-  children: [{ path: ':namespace/:name', loadComponent: wrap(() => import('./pages/entity-list-page')) }]
+  loadComponent: orUnreachable(() => import('./pages/entity-shell')),
+  children: [{ path: ':namespace/:name', loadComponent: orUnreachable(() => import('./pages/entity-list-page')) }]
 });
 
 export const routes: Routes = [
@@ -57,8 +49,8 @@ export const routes: Routes = [
         children: [
           // 站点根落到概览（ADMIN-US-247 AC#10）；保留查询与片段（邀请链接 `/#join=…` 要带到「还不是成员」页）
           { path: '', pathMatch: 'full', redirectTo: workbenchIndex },
-          // 实体页（ADMIN-US-238）：与本机数据同一套实体壳与列表页，库由工作台布局的出口组件重新提供（工作台库）
-          entityRoutes(orUnreachable),
+          // 实体页（ADMIN-US-238）：库由工作台布局的出口组件重新提供（工作台库）
+          entityRoutes(),
           ...deliveredSpaceRoutes
             .filter(route => route.section !== 'entities')
             .map(route => ({ path: route.path, children: [] })),
@@ -68,24 +60,12 @@ export const routes: Routes = [
           ...SPACE_PAGES.map(page => ({ path: page.segment, loadComponent: orUnreachable(page.load) }))
         ]
       },
-      // 本机数据（未同步）子树（ADMIN-US-237 步骤二）：入口在账号菜单，页面顶部常驻横幅；库是外壳根上的本机数据库，
-      // 不经过工作台布局。搜索页自己等本地适配器连上再渲染
-      {
-        path: 'local',
-        loadComponent: () => import('./pages/local-layout'),
-        children: [
-          { path: '', pathMatch: 'full', loadComponent: () => import('./pages/start-page') },
-          { path: 'dashboard', loadComponent: () => import('./pages/dashboard-page') },
-          entityRoutes(),
-          { path: 'search', loadComponent: () => import('./pages/search-page') },
-          { path: 'backup', loadComponent: () => import('./pages/backup-page') }
-        ]
-      },
-      // 概览、搜索（ADMIN-US-247）与备份（ADMIN-US-268）都已是工作台的页面，不再有到本机数据的过渡重定向
-      // 旧地址（ADMIN-US-237 AC#6）：/s、/s/:空间/<段> 与 /collaboration 到工作台的同名页面，保留查询参数与邀请片段
+      // 旧地址：/s、/s/:空间/<段> 与 /collaboration 到工作台的同名页面（ADMIN-US-237 AC#6）；本机工作台库已下线，/local 到站点根、
+      // /local/<段> 到工作台的同名页面（ADMIN-US-267 AC#3）。保留查询参数与邀请片段
       { matcher: legacySpaceMatcher, loadComponent: () => import('./pages/legacy-redirect') },
       { path: 'collaboration', loadComponent: () => import('./pages/legacy-redirect') },
-      // 工作台的兜底，必须排在最后（不吞掉上面的 /local 子树、过渡重定向与旧地址）：路由清单里登记、页面尚未交付的段
+      { matcher: legacyLocalMatcher, loadComponent: () => import('./pages/legacy-redirect') },
+      // 工作台的兜底，必须排在最后（不吞掉上面的旧地址）：路由清单里登记、页面尚未交付的段
       // （/protection、/my-changes 等）与其他未知地址回到工作台的第一个页面，保留查询与片段
       { path: '**', redirectTo: workbenchIndex }
     ]

@@ -78,7 +78,7 @@ owner 于 2026-11-06 批准，是 [US-530](US-530-admin-shell-preferences-appear
 - 核心单测：[布局推导](../../../packages/rxdb-admin/src/__tests__/layout/layout-state.spec.ts)、[页签](../../../packages/rxdb-admin/src/__tests__/tabs/tabs-store.spec.ts)。
 - 三端组件单测：[React 布局](../../../packages/rxdb-admin-react/src/__tests__/layout.spec.tsx)与[页签栏](../../../packages/rxdb-admin-react/src/__tests__/tabbar.spec.tsx)，
   [Vue](../../../packages/rxdb-admin-vue/src/__tests__/layout.spec.ts)，[Angular](../../../packages/rxdb-admin-angular/src/__tests__/layout.spec.ts)，用例标题一一对应。
-- 真实工作台：[外壳验收](../../../rxdb-admin-template/apps/react-e2e/src/admin-shell.spec.ts)（布局切换、图标轨、页签）、[移动端抽屉](../../../rxdb-admin-template/apps/react-e2e/src/workbench.spec.ts)与 [a11y 走查](../../../rxdb-admin-template/apps/react-e2e/src/admin-shell.a11y.spec.ts)。
+- 真实工作台：[外壳验收](../../../rxdb-admin-template/packages/collaboration/e2e/app/admin-shell.spec.ts)（布局切换、图标轨、页签）、[移动端抽屉](../../../rxdb-admin-template/packages/collaboration/e2e/app/workbench.spec.ts)与 [a11y 走查](../../../rxdb-admin-template/packages/collaboration/e2e/app/admin-shell.a11y.spec.ts)。
 
 ## References
 

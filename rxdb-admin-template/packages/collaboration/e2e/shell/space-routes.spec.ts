@@ -15,7 +15,6 @@ import {
   expectList,
   expectUnpushed,
   firstOpenOnNewDevice,
-  localCategoryNames,
   login,
   openView,
   pushBranch,
@@ -282,78 +281,41 @@ test(
 );
 
 test(
-  '本机数据（未同步）：从账号菜单进入 /local，各页都在 /local 下、顶部常驻横幅、没有同步组；只用键盘走到横幅「回到工作台」到首页（AC#12、AC#10 的在线部分）',
+  '本机数据已下线（ADMIN-US-267）：账号菜单没有「本机数据（未同步）」，侧栏没有指向 /local 的链接；/local 与 /local 下的概览、实体页、搜索、备份落到工作台的同名页面，地址变为工作台地址，有同步组、没有本机数据横幅；/dashboard、/search、/backup 不再转到 /local（原 AC#12、AC#10 的在线部分）',
   bilingual,
   async ({ page }) => {
     const fixture = await roleFixture(page.request);
     await login(page, fixture.accounts.editor);
     await enterWorkbench(page);
     await accountMenu(page).click();
-    await expect(page.getByTestId('account-local-data')).toContainText(t('本机数据（未同步）'));
-    await page.getByTestId('account-local-data').click();
-    await expect(page).toHaveURL(/\/local$/);
-    await expect(page.getByTestId('workbench-sync-group')).toHaveCount(0);
-    const banner = page.getByTestId('local-data-banner');
-    await expect(banner).toBeVisible();
-    await expect(banner).toContainText(t('本机数据（未同步）'));
-    await expect(banner).toContainText(t('这些数据只在此设备上，不会进入工作台，其他成员也看不到。'));
-    await expect(page.getByRole('region', { name: t('本机数据（未同步）') })).toBeVisible();
-    // 侧栏是本机数据的菜单：菜单项的链接都在 /local 下（品牌链接回到工作台的首页，不算菜单项）
-    const hrefs = await page
-      .locator('aside li a[href]')
-      .evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
-    expect(hrefs.length).toBeGreaterThan(0);
-    expect(hrefs.every(href => href?.startsWith('/local/'))).toBe(true);
-    for (const path of ['/local/dashboard', '/local/entities/assets/Asset', '/local/search', '/local/backup']) {
-      await page.goto(path);
-      await expect(page.getByTestId('local-data-banner')).toBeVisible();
-      await expect(page.getByTestId('workbench-sync-group')).toHaveCount(0);
+    await expect(page.getByTestId('account-device-data')).toBeVisible();
+    await expect(page.getByTestId('account-local-data')).toHaveCount(0);
+    await expect(page.getByTestId('account-menu')).not.toContainText(t('本机数据（未同步）'));
+    await page.keyboard.press('Escape');
+    await expect(page.locator('aside a[href^="/local"]')).toHaveCount(0);
+    const landings: [string, string][] = [
+      ['/local', workbenchHome],
+      ['/local/dashboard', '/dashboard'],
+      ['/local/entities/assets/Asset', '/entities/assets/Asset'],
+      ['/local/search', '/search'],
+      ['/local/backup', '/backup']
+    ];
+    for (const [retired, landing] of landings) {
+      await page.goto(`${retired}?q=1`);
+      await expect(page).toHaveURL(new RegExp(`${landing}\\?q=1$`));
+      await enterWorkbench(page);
+      await expect(page.getByTestId('local-data-banner')).toHaveCount(0);
     }
-    // 只用键盘走到「回到工作台」
-    const back = page.getByTestId('local-data-back');
-    for (let step = 0; step < 80 && !(await back.evaluate(node => node === document.activeElement)); step++)
-      await page.keyboard.press('Tab');
-    await expect(back).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(homePage);
-    await enterWorkbench(page);
-  }
-);
-
-test(
-  '首次进入载入完成后经账号菜单去本机数据、再点横幅回到工作台：不再载入，也不下载主干版本；管理员与只读成员各一次（AC#2）',
-  bilingual,
-  async ({ browser, page }) => {
-    const fixture = await roleFixture(page.request);
-    for (const account of [fixture.accounts.admin, fixture.accounts.viewer]) {
-      const context = await browser.newContext();
-      const tab = await context.newPage();
-      const downloads: string[] = [];
-      tab.on('request', request => {
-        if (request.url().includes('/rpc/admin_commit_exchange')) downloads.push(request.url());
-      });
-      await login(tab, account);
-      await enterWorkbench(tab);
-      // 此设备第一次进入：载入时下载过主干版本
-      const loaded = downloads.length;
-      expect(loaded).toBeGreaterThan(0);
-      await accountMenu(tab).click();
-      await tab.getByTestId('account-local-data').click();
-      await expect(tab).toHaveURL(/\/local$/);
-      await expect(tab.getByTestId('local-data-banner')).toBeVisible();
-      await tab.getByTestId('local-data-back').click();
-      await expect(tab).toHaveURL(homePage);
-      await enterWorkbench(tab);
-      await expect(tab.getByTestId('space-loading')).toHaveCount(0);
-      await expect(tab.getByTestId('space-unavailable')).toHaveCount(0);
-      expect(downloads.length).toBe(loaded);
-      await context.close();
+    // 原来的过渡重定向已撤：工作台的概览、搜索与备份就在原地址
+    for (const path of ['/dashboard', '/search', '/backup']) {
+      await page.goto(`${path}?q=1`);
+      await expect(page).toHaveURL(new RegExp(`${path}\\?q=1$`));
     }
   }
 );
 
 test(
-  '工作台与本机数据之间往返：本机数据的地址、侧栏与数据都是本机的、没有同步组；期间请求的回执与新通知到达，本机数据不变；回到工作台，2 条未推送的修改都在，那条请求按原请求确认结果、不重复生效，新通知可见；另一个标签页始终停在工作台（AC#3）',
+  '推送在途时继续留在工作台（本机数据已下线，ADMIN-US-267 删去往返本机数据）：账号菜单没有本机数据入口；期间请求的回执与新通知到达，2 条未推送的修改都在，那条请求按原请求确认结果、不重复生效，新通知可见；另一个标签页始终停在工作台（AC#3）',
   bilingual,
   async ({ page, browser }) => {
     const fixture = await roleFixture(page.request);
@@ -392,16 +354,10 @@ test(
     await expect(syncAction(page)).toHaveAttribute('aria-busy', 'true');
     await createRecord(page, '资产分类', { 分类名: '工作台里的甲' });
     await createRecord(page, '资产分类', { 分类名: '工作台里的乙' });
-    // 经账号菜单进入本机数据：地址、侧栏与数据都是本机数据的，页面上没有同步组与 ↑N
+    // 本机数据已下线：账号菜单里没有离开工作台去本机数据的入口，留在工作台
     await accountMenu(page).click();
-    await page.getByTestId('account-local-data').click();
-    await expect(page).toHaveURL(/\/local$/);
-    await expect(page.getByTestId('local-data-banner')).toBeVisible();
-    await page.locator('aside a[href="/local/entities/assets/AssetCategory"]').first().click();
-    await expect(page).toHaveURL(/\/local\/entities\/assets\/AssetCategory$/);
-    await expect.poll(() => localCategoryNames(page), firstOpenOnNewDevice).toEqual([]);
-    await expect(syncGroup(page)).toHaveCount(0);
-    await expect(branchChip(page)).toHaveCount(0);
+    await expect(page.getByTestId('account-local-data')).toHaveCount(0);
+    await page.keyboard.press('Escape');
     // 期间：那条请求的回执到达，另一名成员在我的变更请求里留言，我收到通知
     const landed = page.waitForResponse(
       response =>
@@ -427,13 +383,7 @@ test(
       mentions: []
     });
     await reviewerContext.close();
-    // 本机数据的页面与记录不变
-    await expect(page.getByTestId('local-data-banner')).toBeVisible();
-    await expect(syncGroup(page)).toHaveCount(0);
-    expect(await localCategoryNames(page)).toEqual([]);
-    // 回到工作台：分支还是这一条，推送在途时存的 2 条都在；那条请求按原请求确认结果
-    await page.getByTestId('local-data-back').click();
-    await enterWorkbench(page);
+    // 分支还是这一条，推送在途时存的 2 条都在；那条请求按原请求确认结果
     await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: '往返的分支' }));
     // 那条请求的结果按原请求确认：推送成功，没有留下结果不确定的待确认请求
     await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success', firstOpenOnNewDevice);

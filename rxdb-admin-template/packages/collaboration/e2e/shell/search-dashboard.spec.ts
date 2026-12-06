@@ -1,33 +1,82 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Request } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { testPointsKey } from '../../src/client/test-points.js';
+import type { ChangeSet } from '../../src/model.js';
 import { roleFixture } from '../fixtures.js';
 import {
   accountContext,
   bilingual,
+  checkUpdates,
+  confirmUpdate,
   createPr,
   createRecord,
   createTask,
   enterWorkbench,
   entityTab,
+  expectList,
   expectUnpushed,
   insertCategory,
   listRecords,
   login,
   mergedElsewhere,
   openBranch,
+  openView,
+  pullBranch,
   pushBranch,
   rest,
   rpc,
   scope,
   secondTab,
+  syncGroup,
   t,
+  updateBranch,
   whileOffline
 } from '../support/index.js';
 
+/** 本机数据、本机库的说法（中英文界面）：下线之后不该再出现。 */
+const localDataText = /本机数据|本机库|设备共用|local data|local library/i;
 /**
  * 工作台的搜索、概览与命令面板（ADMIN-US-247）：搜索与统计的范围是工作台当前分支此设备上的数据（含未推送的修改），不含另一条分支与
  * 本机库；站点根落到概览；离线照常只读本机；只读成员可用，被隐藏的实体不出现，非成员绕过界面读不到。按 D-30 只在 React 的中英文两个
- * 项目上验收；同一份文件也在 Angular 与 Vue 的项目里跑，作参考。
+ * 项目上验收；同一份文件也在 Angular 与 Vue 的项目里跑，作参考。本机工作台库已随 ADMIN-US-267 下线：AC#1、AC#4、AC#5、AC#10 里
+ * 「本机库子树（下线之前）」的部分改为断言 `/local/…` 落到工作台的同名页面，旧库不被打开由 `local-decommission.spec.ts` 断言。
  */
+
+/** 删除一条分类的单元（主干上的版本删掉它）。 */
+const deleteCategory = (id: string, name: string): ChangeSet[] => [
+  {
+    namespace: 'assets',
+    entity: 'AssetCategory',
+    entityId: id,
+    operation: 'delete',
+    patch: null,
+    inversePatch: { name }
+  }
+];
+
+/** 经「我的修改」页放弃当前分支上全部未推送的修改。 */
+async function discardChanges(page: Page) {
+  await openView(page, '我的修改');
+  const changes = page.getByTestId('my-changes');
+  await expect(changes).toBeVisible();
+  await expect(changes.locator('[data-loading]')).toHaveCount(0);
+  await changes.getByTestId('my-changes-discard').click();
+  const dialog = page.getByTestId('my-changes-discard-dialog');
+  await dialog.getByTestId('my-changes-discard-confirm').click();
+  await expect(dialog).toHaveCount(0);
+}
+
+/** 发往云端的请求（Supabase 的 REST、认证、实时与命令入口），同源的页面资源不算。 */
+const cloudRequest = (item: Request) => {
+  const url = new URL(item.url());
+  return (
+    url.pathname.startsWith('/collaboration-api') ||
+    url.pathname.startsWith('/rest/') ||
+    url.pathname.startsWith('/auth/') ||
+    url.pathname.startsWith('/realtime/') ||
+    url.pathname.startsWith('/functions/')
+  );
+};
 
 const searchInput = (page: Page) => page.getByTestId('search-input');
 const results = (page: Page) => page.getByTestId('search-result');
@@ -54,7 +103,7 @@ async function expectResults(page: Page, expected: string[]) {
 }
 
 test(
-  'AC#1、AC#10：站点根落到工作台的概览；搜索页的结果是当前分支的主干记录与未推送的新建，写明实体与命中字段，不含另一条分支与本机库',
+  'AC#1、AC#10：站点根落到工作台的概览；搜索页的结果是当前分支的主干记录与未推送的新建，写明实体与命中字段，不含另一条分支；原本机库子树的地址落到工作台的同名页面',
   bilingual,
   async ({ page, browser, baseURL, request }) => {
     const fixture = await roleFixture(request, 0, 'none');
@@ -92,25 +141,33 @@ test(
     await page.getByTestId('space-dashboard').first().click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByTestId('dashboard-sync-status')).toBeVisible();
-    // 本机库子树的同名页面仍是本机库的：工作台的记录不在那里
+    // 本机工作台库已下线（ADMIN-US-267 AC#3）：原本机库子树的同名页面落到工作台的这两页，结果仍只有工作台当前分支的两条
     await page.goto('/local/search');
-    await expect(page).toHaveURL(/\/local\/search$/);
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/search');
+    await enterWorkbench(page);
     await searchInput(page).fill('检索词');
-    await expect(page.getByTestId('search-results')).toBeVisible();
-    await expect(results(page)).toHaveCount(0);
+    await expectResults(page, ['检索词主干', '检索词甲']);
     await page.goto('/local/dashboard');
-    await expect(page).toHaveURL(/\/local\/dashboard$/);
-    // 本机库的概览：没有工作台的分支状态区
-    await expect(page.getByTestId('dashboard-metrics')).toBeVisible();
-    await expect(page.getByTestId('dashboard-sync-status')).toHaveCount(0);
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/dashboard');
+    await enterWorkbench(page);
+    await expect(page.getByTestId('dashboard-sync-status')).toBeVisible();
   }
 );
 
 test(
-  'AC#2：不重新输入，保存后的修改出现在结果里；切到另一条分支后不残留原分支的记录；同一浏览器的另一个标签页不刷新得到同样的结果',
+  'AC#2：不重新输入，保存后的修改出现在结果里、放弃后不再命中；拉取后分支未并入主干新版本、结果不变；更新分支后主干删掉的不再出现、新增的出现；切到另一条分支后不残留原分支的记录；同一浏览器的另一个标签页不刷新得到同样的结果',
   bilingual,
-  async ({ page, request }) => {
+  async ({ page, browser, baseURL, request }) => {
     const fixture = await roleFixture(request, 0, 'none');
+    const merger = await accountContext(browser, baseURL, fixture.accounts.merger);
+    const mainId = randomUUID();
+    await mergedElsewhere(
+      merger.page,
+      fixture,
+      fixture.accounts.merger.id,
+      '起点',
+      insertCategory('跟随词主干', mainId)
+    );
     await login(page, fixture.accounts.editor);
     await enterWorkbench(page);
     await createTask(page, '跟随甲');
@@ -120,20 +177,40 @@ test(
     await createRecord(page, '资产分类', { 分类名: '跟随词乙' });
     await openBranch(page, '跟随甲');
     await search(page, '跟随词');
-    await expectResults(page, ['跟随词一']);
+    await expectResults(page, ['跟随词主干', '跟随词一']);
     const other = await secondTab(page, '/search');
     await enterWorkbench(other);
     await searchInput(other).fill('跟随词');
-    await expectResults(other, ['跟随词一']);
+    await expectResults(other, ['跟随词主干', '跟随词一']);
     // 在实体页保存一条含关键词的修改，回到搜索页：关键词还在，结果按当前数据重查
     await createRecord(page, '资产分类', { 分类名: '跟随词二' });
     await page.getByTestId('space-search').first().click();
     await expect(searchInput(page)).toHaveValue('跟随词');
-    await expectResults(page, ['跟随词一', '跟随词二']);
-    await expectResults(other, ['跟随词一', '跟随词二']);
+    await expectResults(page, ['跟随词主干', '跟随词一', '跟随词二']);
+    await expectResults(other, ['跟随词主干', '跟随词一', '跟随词二']);
+    // 放弃这条修改：不再命中
+    await discardChanges(page);
+    await page.getByTestId('space-search').first().click();
+    await expect(searchInput(page)).toHaveValue('跟随词');
+    await expectResults(page, ['跟随词主干', '跟随词一']);
+    await expectResults(other, ['跟随词主干', '跟随词一']);
+    // 拉取：主干新版本删掉了一条命中记录、新增了一条；分支还没并入主干新版本，结果与实体页一样不变
+    await mergedElsewhere(merger.page, fixture, fixture.accounts.merger.id, '主干变化', [
+      ...deleteCategory(mainId, '跟随词主干'),
+      ...insertCategory('跟随词新增')
+    ]);
+    await merger.context.close();
+    await pullBranch(page);
+    await expectResults(page, ['跟随词主干', '跟随词一']);
+    // 更新分支：已删除的不再出现、新增的出现
+    await updateBranch(page);
+    await expect(await confirmUpdate(page)).toHaveAttribute('data-outcome', 'done');
+    await expectResults(page, ['跟随词新增', '跟随词一']);
+    await expectResults(other, ['跟随词新增', '跟随词一']);
     // 切到另一条分支：不残留原分支的记录
     await openBranch(page, '跟随乙');
-    await expectResults(page, ['跟随词乙']);
+    // 跟随乙在拉取之前从本机主干建出、没有更新：是旧主干的那条加上它自己的
+    await expectResults(page, ['跟随词主干', '跟随词乙']);
     await other.close();
   }
 );
@@ -180,7 +257,31 @@ test(
 );
 
 test(
-  'AC#4：命令面板在工作台里给当前分支的记录，选中进入该实体在站点根下的页面；本机库子树里的命令面板不给工作台的记录',
+  'AC#3：云端有 3 个待拉取的版本时，概览的待拉取是 3 个版本、等于同步按钮上的 ↓N，并附上次检查时间；点开进入「我的修改」页的历史页签',
+  bilingual,
+  async ({ page, browser, baseURL, request }) => {
+    const fixture = await roleFixture(request, 0, 'none');
+    await login(page, fixture.accounts.editor, '/dashboard');
+    await enterWorkbench(page);
+    await createRecord(page, '资产分类', { 分类名: '未推送一' });
+    await createRecord(page, '资产分类', { 分类名: '未推送二' });
+    const merger = await accountContext(browser, baseURL, fixture.accounts.merger);
+    for (const name of ['待拉一', '待拉二', '待拉三'])
+      await mergedElsewhere(merger.page, fixture, fixture.accounts.merger.id, name, insertCategory(name));
+    await merger.context.close();
+    await checkUpdates(page);
+    await page.getByTestId('space-dashboard').first().click();
+    await expect(syncItem(page, 'pullable')).toHaveAttribute('data-value', '3', { timeout: 30_000 });
+    await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveText('3');
+    await expect(syncItem(page, 'pullable')).toContainText(t('上次检查：{v0}', { v0: '' }).trim());
+    await expect(syncItem(page, 'pushable')).toHaveAttribute('data-value', '2');
+    await syncItem(page, 'pullable').click();
+    await expect(page).toHaveURL(/\/my-changes\?tab=history$/);
+  }
+);
+
+test(
+  'AC#4：命令面板在工作台里：菜单分组只有工作台侧栏的条目（选中进入站点根下的页面），数据记录分组只给当前分支的记录，选中进入该实体在站点根下的页面；原本机库子树的地址落到工作台',
   bilingual,
   async ({ page, request }) => {
     const fixture = await roleFixture(request, 0, 'none');
@@ -195,11 +296,23 @@ test(
     await expect(option).toHaveCount(1, { timeout: 30_000 });
     await option.click();
     await expect(page).toHaveURL(/^[^?#]*\/entities\/assets\/AssetCategory$/);
+    // 菜单分组：读外壳当前的工作台侧栏，没有本机数据的条目；选中「搜索」进入站点根下的搜索页（侧栏同名项的地址）
+    await page.getByTestId('admin-widget-search').click();
+    await page.getByTestId('admin-palette-input').fill(t('搜索'));
+    const menuOption = page.getByTestId('admin-palette-option').filter({ hasText: new RegExp(`^${t('搜索')}`) });
+    await expect(menuOption.first()).toBeVisible();
+    await expect(page.getByTestId('admin-palette')).not.toContainText(localDataText);
+    await menuOption.first().click();
+    await expect(page).toHaveURL(/^[^?#]*\/search$/);
+    // 原本机库子树（ADMIN-US-267 下线）：地址落到工作台的同名页面，命令面板仍是工作台的
     await page.goto('/local/search');
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/search');
+    await enterWorkbench(page);
     await page.getByTestId('admin-widget-search').click();
     await page.getByTestId('admin-palette-input').fill('面板检索词');
-    await expect(page.getByTestId('admin-palette')).toBeVisible();
-    await expect(page.getByTestId('admin-palette-option').filter({ hasText: '面板检索词' })).toHaveCount(0);
+    await expect(page.getByTestId('admin-palette-option').filter({ hasText: '面板检索词' })).toHaveCount(1, {
+      timeout: 30_000
+    });
   }
 );
 
@@ -214,7 +327,13 @@ test(
     await createRecord(page, '资产分类', { 分类名: '离线检索词' });
     await page.getByTestId('space-dashboard').first().click();
     await expect(syncItem(page, 'pushable')).toHaveAttribute('data-value', '1');
+    // 全程不发云端请求：断网期间逐个记下页面发出的请求，云端的一个都不该有（断网时请求照样会发起，只是失败）
+    const cloud: string[] = [];
+    const record = (item: Request) => {
+      if (cloudRequest(item)) cloud.push(item.url());
+    };
     await whileOffline(page, async () => {
+      page.on('request', record);
       await search(page, '离线检索词');
       await expectResults(page, ['离线检索词']);
       await page.getByTestId('space-dashboard').first().click();
@@ -228,12 +347,14 @@ test(
       await expect(option).toHaveCount(1, { timeout: 30_000 });
       await option.click();
       await expect(page).toHaveURL(/\/entities\/assets\/AssetCategory$/);
+      page.off('request', record);
     });
+    expect(cloud).toEqual([]);
   }
 );
 
 test(
-  'AC#8：只读成员可以搜索、看概览、经命令面板跳转；非成员绕过界面直接调用概览所读的待拉取与变更请求读取，读不到任何版本、数字或分支头',
+  'AC#8：只读成员可以搜索、看概览、经命令面板跳转，跳转后的实体页只读并写明原因；非成员绕过界面直接调用概览所读的待拉取与变更请求读取，读不到任何版本、数字或分支头',
   bilingual,
   async ({ page, browser, baseURL, request }) => {
     const fixture = await roleFixture(request, 1, 'none');
@@ -252,6 +373,8 @@ test(
     await expect(option).toHaveCount(1, { timeout: 30_000 });
     await option.click();
     await expect(page).toHaveURL(/\/entities\/assets\/AssetCategory$/);
+    // 跳转后的实体页只读并写明原因（我的角色是只读成员）
+    await expect(page.getByTestId('space-entity-readonly')).toContainText(t('只读成员'));
     const outsider = await accountContext(browser, baseURL, fixture.extra[0]!);
     const space = fixture.workbench;
     const args = { p_team_id: space.teamId, p_app_id: space.appId };
@@ -268,5 +391,155 @@ test(
     const heads = await rest(outsider.page, fixture, `admin_workspaces?${scope(space)}&select=head`);
     expect(heads).toEqual({ status: 200, body: [] });
     await outsider.context.close();
+  }
+);
+
+test(
+  'AC#5：搜索页与命令面板里输入关键词、结果尚未返回时立即切到另一条分支：那条分支的搜索页与命令面板不出现原先那次查询的任何结果，页面不报错',
+  bilingual,
+  async ({ page, request }) => {
+    const fixture = await roleFixture(request, 0, 'none');
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    await createTask(page, '中止甲');
+    await createRecord(page, '资产分类', { 分类名: '中止词甲' });
+    await createTask(page, '中止乙');
+    await createRecord(page, '资产分类', { 分类名: '中止词乙' });
+    await openBranch(page, '中止甲');
+    // 搜索页：输入之后（防抖 300 毫秒之内，查询尚未返回）立即切到乙
+    await page.getByTestId('space-search').first().click();
+    await expect(page.getByTestId('search-page')).toBeVisible();
+    await searchInput(page).fill('中止词');
+    await openBranch(page, '中止乙');
+    await page.getByTestId('space-search').first().click();
+    await expect(searchInput(page)).toHaveValue('中止词');
+    await expectResults(page, ['中止词乙']);
+    // 命令面板：输入之后立即关上面板、切回甲；甲的面板只给甲的记录
+    await page.getByTestId('admin-widget-search').click();
+    await page.getByTestId('admin-palette-input').fill('中止词');
+    await page.keyboard.press('Escape');
+    await openBranch(page, '中止甲');
+    await page.getByTestId('admin-widget-search').click();
+    await page.getByTestId('admin-palette-input').fill('中止词');
+    const options = page.getByTestId('admin-palette-option').filter({ hasText: '中止词' });
+    await expect(options).toHaveCount(1, { timeout: 30_000 });
+    await expect(options).toContainText('中止词甲');
+    expect(errors).toEqual([]);
+  }
+);
+
+/** 页面加载之前挂上搜索安装的注入点：按 sessionStorage 里的一次性指令停住几秒或抛错（`src/client/test-points.ts` 的 `search-install`）。 */
+async function searchInstallHook(page: Page) {
+  await page.addInitScript(key => {
+    Reflect.set(globalThis, key, {
+      'search-install': () => {
+        const mode = sessionStorage.getItem('__searchInstall');
+        sessionStorage.removeItem('__searchInstall');
+        if (mode === 'fail') throw new Error('injected index failure');
+        if (mode === 'stall') return new Promise(resolve => setTimeout(resolve, 4000));
+        return undefined;
+      }
+    });
+  }, testPointsKey);
+}
+
+test(
+  'AC#6：为搜索建立索引期间写明正在建立索引、不出现空白页，完成后可搜到既有记录；建立失败时实体页、概览、推送照常、2 条修改仍在，搜索页写明暂不可用的原因并给出重试，重试成功后可搜到',
+  bilingual,
+  async ({ page, request }) => {
+    const fixture = await roleFixture(request, 0, 'none');
+    await searchInstallHook(page);
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    await createRecord(page, '资产分类', { 分类名: '索引词一' });
+    await createRecord(page, '资产分类', { 分类名: '索引词二' });
+    await expectUnpushed(page, 2);
+    // 建立索引期间（带搜索插件的连接停住几秒）：概览写明正在为搜索建立索引
+    await page.evaluate(() => sessionStorage.setItem('__searchInstall', 'stall'));
+    await page.goto('/dashboard');
+    await expect(page.getByTestId('search-indexing')).toBeVisible();
+    await expect(page.getByTestId('dashboard-page')).toBeVisible();
+    await enterWorkbench(page);
+    await search(page, '索引词');
+    await expectResults(page, ['索引词一', '索引词二']);
+    // 建立失败：不带搜索重开，实体页、概览与推送照常，2 条修改仍在
+    await page.evaluate(() => sessionStorage.setItem('__searchInstall', 'fail'));
+    await page.goto('/search');
+    await enterWorkbench(page);
+    const unavailable = page.getByTestId('search-unavailable');
+    await expect(unavailable).toBeVisible();
+    await expect(unavailable).toContainText('injected index failure');
+    await expect(searchInput(page)).toBeDisabled();
+    await expectUnpushed(page, 2);
+    await page.getByTestId('space-dashboard').first().click();
+    await expect(syncItem(page, 'pushable')).toHaveAttribute('data-value', '2');
+    await expect(metricCard(page, 'assets/AssetCategory')).toHaveAttribute('data-count', '2');
+    await expectList(page, '资产分类', 'name', ['索引词一', '索引词二']);
+    await pushBranch(page);
+    // 重试：重新载入页面、带搜索插件重开（注入点这次放行），可搜到既有记录
+    await page.getByTestId('space-search').first().click();
+    await page.getByTestId('search-retry').click();
+    await enterWorkbench(page);
+    await expect(page.getByTestId('search-unavailable')).toHaveCount(0);
+    await searchInput(page).fill('索引词');
+    await expectResults(page, ['索引词一', '索引词二']);
+  }
+);
+
+/** 夹具开关（`apps/react/src/e2e-fixture/`，用例构建才有）：为实体菜单「里程碑」声明 `requires: ["merge"]`。 */
+const spaceAccessFixtureKey = 'admin-e2e.space-access-fixture';
+
+test(
+  'AC#8：实体菜单「里程碑」声明了只读成员没有的合并权：它的记录与统计卡不出现在只读成员的搜索结果、命令面板与概览里，其余实体照常',
+  bilingual,
+  async ({ page, browser, baseURL, request }) => {
+    const fixture = await roleFixture(request, 0, 'none');
+    const merger = await accountContext(browser, baseURL, fixture.accounts.merger);
+    const projectId = randomUUID();
+    await mergedElsewhere(merger.page, fixture, fixture.accounts.merger.id, '起点', [
+      {
+        namespace: 'planning',
+        entity: 'Project',
+        entityId: projectId,
+        operation: 'insert',
+        patch: { name: '可见项目检索词' },
+        inversePatch: null
+      },
+      {
+        namespace: 'planning',
+        entity: 'Milestone',
+        entityId: randomUUID(),
+        operation: 'insert',
+        patch: { name: '隐藏里程碑检索词', projectId },
+        inversePatch: null
+      }
+    ]);
+    await merger.context.close();
+    await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [spaceAccessFixtureKey, 'declared']);
+    await login(page, fixture.accounts.viewer);
+    await enterWorkbench(page);
+    // 搜索：可见实体的记录照常命中，被隐藏实体的记录不出现
+    await search(page, '可见项目检索词');
+    await expectResults(page, ['可见项目检索词']);
+    await searchInput(page).fill('隐藏里程碑检索词');
+    // 命中只有被隐藏实体的记录：页面不列出（状态行不写「没有找到」，因为搜索本身有命中，只是不在可见范围里）
+    await expect(results(page)).toHaveCount(0, { timeout: 30_000 });
+    await expect(page.getByTestId('search-state')).not.toContainText(t('正在搜索…'));
+    await expect(results(page)).toHaveCount(0);
+    // 概览：没有「里程碑」的统计卡，「项目」照常
+    await page.getByTestId('space-dashboard').first().click();
+    await expect(metricCard(page, 'planning/Project')).toHaveAttribute('data-count', '1');
+    await expect(metricCard(page, 'planning/Milestone')).toHaveCount(0);
+    // 命令面板：数据记录分组里没有被隐藏实体的记录
+    await page.getByTestId('admin-widget-search').click();
+    await page.getByTestId('admin-palette-input').fill('可见项目检索词');
+    await expect(page.getByTestId('admin-palette-option').filter({ hasText: '可见项目检索词' })).toHaveCount(1, {
+      timeout: 30_000
+    });
+    await page.getByTestId('admin-palette-input').fill('隐藏里程碑检索词');
+    await expect(page.getByTestId('admin-palette')).toBeVisible();
+    await expect(page.getByTestId('admin-palette-option').filter({ hasText: '隐藏里程碑检索词' })).toHaveCount(0);
   }
 );

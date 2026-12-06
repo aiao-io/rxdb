@@ -351,7 +351,7 @@ test('↓25（主干的 25 个版本由两位同事分别合并），位置是�
   await expect(pullable(page)).toHaveCount(0);
 });
 
-test('从账号菜单进入本机库页面：那里没有同步按钮、不显示 ↓N；其间主干又前进 1 个版本，回到工作台后同步按钮重算为「拉取 ↓3」，没有版本自动落到本机（AC#12）', async ({
+test('本机库已下线（ADMIN-US-267）：账号菜单没有进入本机库页面的入口；停在工作台时主干又前进 1 个版本，同步按钮重算为「拉取 ↓3」，没有版本自动落到本机（AC#12）', async ({
   page,
   browser,
   baseURL
@@ -364,14 +364,11 @@ test('从账号菜单进入本机库页面：那里没有同步按钮、不显�
     await mergedElsewhere(merger.page, fixture, fixture.accounts.merger.id, name, insertCategory(name));
   await expect(pullable(page)).toHaveText('2', { timeout: 30_000 });
   await accountMenu(page).click();
-  await page.getByTestId('account-local-data').click();
-  await expect(page).toHaveURL(/\/local$/);
-  await expect(page.getByTestId('workbench-sync-group')).toHaveCount(0);
-  await expect(page.getByTestId('sync-pullable-count')).toHaveCount(0);
+  await expect(page.getByTestId('account-device-data')).toBeVisible();
+  await expect(page.getByTestId('account-local-data')).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await mergedElsewhere(merger.page, fixture, fixture.accounts.merger.id, '其间', insertCategory('其间'));
   await merger.context.close();
-  await page.getByTestId('local-data-back').click();
-  await enterWorkbench(page);
   await expect(pullable(page)).toHaveText('3', { timeout: 30_000 });
   await expectList(page, '资产分类', 'name', []);
 });

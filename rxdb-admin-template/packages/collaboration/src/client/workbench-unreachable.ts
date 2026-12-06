@@ -5,7 +5,7 @@
  * 离线外壳只缓存此设备打开过的页面代码。此设备从没打开过工作台（例如登录后只去过本机数据）时离线打开工作台地址，工作台布局的
  * 分包取不到：这时与「首次载入没有完成」同属 `offline-first-entry`，写明首次进入需要联网。联网时取不到（多半是部署换了版本）是
  * `load-failed`，「重试」整页重新载入。联网状态变化时随之切换，不需刷新。
- * 约定同 `mountLocalDataBanner()`：轻量入口导出的一份原生 DOM，三端各一个薄宿主；不导入同步工作台内核。
+ * 约定同 `mountAccount()`：轻量入口导出的一份原生 DOM，三端各一个薄宿主；不导入同步工作台内核。
  */
 import { mountSpaceUnavailable } from './space-unavailable.js';
 import { useTranslation, type Translate } from './translate.js';

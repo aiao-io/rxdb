@@ -9,6 +9,7 @@ import { WORKBENCH_SCHEMA_VERSION } from '../entities/workbench-entities';
 import { createTeamDatabase } from '../rxdb/team-database';
 import { loginUrl } from '../shell/auth-gate';
 import { SpaceAccessGate } from '../shell/space-access-gate';
+import { workbenchPageSettings } from '../shell/workbench-page-settings';
 import { workbenchShell } from '../shell/workbench-shell';
 import { SPACE_PAGES } from '../space-pages';
 import { SpaceDatabase } from './space-database';
@@ -33,8 +34,8 @@ function keyOf(database: RxDB): number {
  * 路由桥）；段不在路由清单里或页面尚未交付时替换成第一段。挂载即进入部署里唯一的工作台。
  *
  * @remarks
- * 实体页（ADMIN-US-238）：协作界面只渲染上方的上下文区，下面的路由出口在 {@link SpaceDatabase} 里，它重新提供工作台库，
- * 本机数据同一套实体壳与列表页读写工作台库。
+ * 实体页（ADMIN-US-238）：协作界面只渲染上方的上下文区，下面的路由出口在 {@link SpaceDatabase} 里，它提供工作台库，
+ * 实体壳与列表页读写工作台库（本机工作台库已下线，ADMIN-US-267）。
  */
 @Component({
   selector: 'app-space-page',
@@ -108,16 +109,19 @@ export default class SpacePage {
         route: bridge,
         // 「我的修改」页按外壳的移动端判定把左列表右详情改为上下切换（ADMIN-US-231）
         mobile: workbenchShell.isMobile,
+        // 概览与搜索页的宿主设置（ADMIN-US-247、ADMIN-US-267）：搜索每页条数偏好与概览快捷操作里本应用的入口
+        pageSettings: workbenchPageSettings(),
         // 首次载入完成后预取工作台路由的懒加载页面（与路由表的工作台子树同一组导入），联网时没打开过的页面离线也打得开（ADMIN-US-239）；
-        // 账号菜单「此设备上的数据」按需加载的工作台库与本机库模块（与 account-menu 同一组导入）一并预取，离线时照样能移除副本
-        // （ADMIN-US-234 AC#6）。Angular 的构建为每个 import() 的目标单独产出入口分包，模块已随别的分包载入也要再取这一个
+        // 账号菜单「此设备上的数据」按需加载的工作台库模块（与 account-menu 同一组导入）一并预取，离线时照样能移除副本
+        // （ADMIN-US-234 AC#6）；旧地址的重定向页一并预取，离线打开 /local/… 等旧地址同样落到工作台（ADMIN-US-267 AC#3）。
+        // Angular 的构建为每个 import() 的目标单独产出入口分包，模块已随别的分包载入也要再取这一个
         prefetch: () =>
           Promise.all([
             import('./entity-shell'),
             import('./entity-list-page'),
             ...SPACE_PAGES.map(page => page.load()),
             import('../rxdb/team-database'),
-            import('../rxdb/setup_rxdb')
+            import('./legacy-redirect')
           ])
       });
       follow();

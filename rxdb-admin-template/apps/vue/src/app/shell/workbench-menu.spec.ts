@@ -4,7 +4,6 @@ import type { Permission } from '@rxdb-admin-template/collaboration';
 import { deliveredSpaceRoutes, workbenchPath } from '@rxdb-admin-template/collaboration/auth';
 import { assertSpaceMenuContract } from '@rxdb-admin-template/collaboration/testing';
 import { describe, expect, it } from 'vitest';
-import { ENTITIES } from '../entities/workbench-entities';
 import {
   domainEnMessages,
   domainModelEnMessages,
@@ -12,13 +11,13 @@ import {
   domainZhMessages
 } from '../i18n/domain-messages';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';
-import { buildLocalMenu, buildSpaceMenu, pushableBadgeOf } from './workbench-menu';
+import { buildSpaceMenu, pushableBadgeOf } from './workbench-menu';
 
 /** 已知授权：查看权加给出的权限（ADMIN-US-242：菜单按授权快照查功能权限表）。 */
 const grants = (...held: Permission[]) => ({ status: 'known' as const, permissions: ['read', ...held] });
 
-describe('本机数据的导航（ADMIN-US-237：/local 子树）', () => {
-  it('中英文切换只改变显示名，保持菜单身份、实体与路由；链接都在 /local 下', async () => {
+describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没有本机数据的菜单，ADMIN-US-267）', () => {
+  it('「数据」组的实体中英文切换只改变显示名，保持菜单身份与路由；每个实体都带图标，planning 夹具有自己的图标', async () => {
     const runtime = new I18n({
       locale: 'en',
       catalogs: [
@@ -29,38 +28,28 @@ describe('本机数据的导航（ADMIN-US-237：/local 子树）', () => {
       ],
       namespace: 'workbench'
     });
-    const english = buildLocalMenu(ENTITIES, runtime.t);
-    expect(english.map(group => group.label)).toEqual(['Overview', 'Entities', 'Data']);
-    expect(english[0]?.children?.map(entry => ({ id: entry.id, route: entry.route }))).toEqual([
-      { id: 'dashboard', route: '/local/dashboard' }
-    ]);
-    expect(english.flatMap(group => group.children ?? []).every(entry => entry.route?.startsWith('/local/'))).toBe(
-      true
-    );
-    expect(english[1]?.children?.map(entry => entry.label)).toEqual([
+    const data = (translate?: I18n['t']) =>
+      buildSpaceMenu(grants(), translate).find(group => group.id === 'space-data');
+    const english = data(runtime.t)!;
+    expect(english.children?.map(entry => entry.label)).toEqual([
       'Assets',
       'Asset categories',
       'Maintenance records',
       'Milestones',
       'Projects'
     ]);
-    expect(english[2]?.children?.map(entry => entry.label)).toEqual(['Search', 'Backup / Restore']);
     await runtime.setLocale('zh-Hans');
-    const chinese = buildLocalMenu(ENTITIES, runtime.t);
-    expect(chinese[1]?.children?.map(entry => entry.label)).toEqual(['资产', '资产分类', '维护记录', '里程碑', '项目']);
-    expect(chinese.map(group => group.children?.map(({ id, route }) => ({ id, route })))).toEqual(
-      english.map(group => group.children?.map(({ id, route }) => ({ id, route })))
+    const chinese = data(runtime.t)!;
+    expect(chinese.children?.map(entry => entry.label)).toEqual(['资产', '资产分类', '维护记录', '里程碑', '项目']);
+    expect(chinese.children?.map(({ id, route }) => ({ id, route }))).toEqual(
+      english.children?.map(({ id, route }) => ({ id, route }))
     );
-    runtime.destroy();
-  });
-
-  it('每个导航项都带图标；侧栏里不再有「团队协作」入口（ADMIN-US-237）', () => {
-    const items = buildLocalMenu(ENTITIES).flatMap(group => group.children ?? []);
+    const items = english.children ?? [];
+    expect(items.every(item => item.route?.startsWith('/entities/'))).toBe(true);
     expect(items.filter(item => item.icon === undefined).map(item => item.id)).toEqual([]);
-    expect(items.find(item => item.id === 'collaboration')).toBeUndefined();
-    // planning 夹具（ADMIN-US-101）有自己的图标，不落到通用盒子图标
-    expect(items.find(item => item.id === 'entity:planning/Project')?.icon).toBe(FolderKanban);
-    expect(items.find(item => item.id === 'entity:planning/Milestone')?.icon).toBe(Flag);
+    expect(items.find(item => item.id === 'space-entity:planning/Project')?.icon).toBe(FolderKanban);
+    expect(items.find(item => item.id === 'space-entity:planning/Milestone')?.icon).toBe(Flag);
+    runtime.destroy();
   });
 
   it('工作台菜单：「数据」组是工作台库里的实体，其后按路由清单的已交付段生成、标识与顺序和清单相同，分「协作」「设置」两组；设置组只对持有 manage 的成员出现（ADMIN-US-237、ADMIN-US-238）', () => {

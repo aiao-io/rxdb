@@ -8,11 +8,8 @@ import {
   deliveredSpaceRoutes,
   encodeSpaceId,
   filterSpaceMenu,
-  isLocalDataPath,
   isWorkbenchPath,
   legacyWorkbenchPath,
-  localDataPath,
-  opensLocalLibraryOnEntry,
   pickWorkbench,
   retiredSpaceRoutes,
   spaceEntityMenuPrefix,
@@ -151,26 +148,9 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       expect(spaceFeature(route.feature).requires, route.path).toEqual([['read', 'manage']]);
   });
 
-  it('工作台地址在站点根下；本机数据在 /local 子树', () => {
+  it('工作台地址在站点根下', () => {
     expect(workbenchPath()).toBe('/entities');
     expect(workbenchPath('changes/pr-1')).toBe('/changes/pr-1');
-    expect(localDataPath()).toBe('/local');
-    expect(localDataPath('entities/assets/Asset')).toBe('/local/entities/assets/Asset');
-    expect(isLocalDataPath('/local')).toBe(true);
-    expect(isLocalDataPath('/local/search')).toBe(true);
-    expect(isLocalDataPath('/locale')).toBe(false);
-    expect(isLocalDataPath('/entities/assets/Asset')).toBe(false);
-  });
-
-  it('进入本机数据子树就连库只限不要求空库的页面：首页与备份页提供恢复，恢复只支持未连接的空库，不能被外壳抢先连上', () => {
-    expect(opensLocalLibraryOnEntry('/local')).toBe(false);
-    expect(opensLocalLibraryOnEntry('/local/')).toBe(false);
-    expect(opensLocalLibraryOnEntry('/local/backup')).toBe(false);
-    expect(opensLocalLibraryOnEntry('/local/backup/')).toBe(false);
-    expect(opensLocalLibraryOnEntry('/local/entities/assets/Asset')).toBe(true);
-    expect(opensLocalLibraryOnEntry('/local/dashboard')).toBe(true);
-    expect(opensLocalLibraryOnEntry('/local/backups')).toBe(true);
-    expect(opensLocalLibraryOnEntry('/entities/assets/Asset')).toBe(false);
   });
 
   it('工作台地址：站点根与清单里的段（含未交付的段）；本机数据、登录页与旧地址不是', () => {
@@ -204,8 +184,17 @@ describe('旧地址的重定向（ADMIN-US-237 AC#6）', () => {
     expect(legacyWorkbenchPath('/s/not-a-space/history')).toBe('/history');
   });
 
+  it('已下线的本机数据子树（ADMIN-US-267 AC#3）：/local 到站点根，/local/<段> 到工作台的同名页面', () => {
+    expect(legacyWorkbenchPath('/local')).toBe('/');
+    expect(legacyWorkbenchPath('/local/')).toBe('/');
+    expect(legacyWorkbenchPath('/local/dashboard')).toBe('/dashboard');
+    expect(legacyWorkbenchPath('/local/entities/assets/Asset')).toBe('/entities/assets/Asset');
+    expect(legacyWorkbenchPath('/local/search')).toBe('/search');
+    expect(legacyWorkbenchPath('/local/backup')).toBe('/backup');
+  });
+
   it('不是旧地址时为 null', () => {
-    for (const path of ['/', '/changes', '/local', '/search', '/session', '/collaboration-api/config'])
+    for (const path of ['/', '/changes', '/locale', '/localhost', '/search', '/session', '/collaboration-api/config'])
       expect(legacyWorkbenchPath(path)).toBeNull();
   });
 });
@@ -247,7 +236,7 @@ describe('部署里唯一的工作区', () => {
 });
 
 describe('换账号时关掉工作台页签（ADMIN-US-237 AC#9）', () => {
-  it('关掉站点根、清单里的段与旧地址的页签（固定的先取消固定），本机数据与登录页的页签不动', () => {
+  it('关掉站点根、清单里的段与旧地址的页签（固定的先取消固定；已下线的本机数据子树也是旧地址，ADMIN-US-267），登录页的页签不动', () => {
     const state = {
       tabs: [
         { key: 'a', url: '/changes/p1?tab=checks', pinned: false },
@@ -262,7 +251,7 @@ describe('换账号时关掉工作台页签（ADMIN-US-237 AC#9）', () => {
     const closed: string[] = [];
     const unpinned: string[] = [];
     closeSpaceTabs({ value: state, close: key => closed.push(key), togglePin: key => unpinned.push(key) });
-    expect(closed).toEqual(['a', 'c', 'd', 'e']);
+    expect(closed).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
     expect(unpinned).toEqual(['c']);
   });
 });

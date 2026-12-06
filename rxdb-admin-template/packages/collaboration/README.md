@@ -310,6 +310,14 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 之后的故事交付时在这张表里登记各自的标识与属性（登记清单见 ADMIN-US-227 技术笔记「testid 契约」），契约用例随之扩展。
 
+### 概览与搜索页的标识（ADMIN-US-247）
+
+概览 `/dashboard` 与搜索页 `/search` 是协作包的原生 DOM（`client/workbench-dashboard.ts`、`client/workbench-search.ts`），三端同一份：
+
+- 概览 `dashboard-page`：标题旁的连接状态 `dashboard-connection-status`；统计卡区 `dashboard-metrics`，「当前分支」说明 `dashboard-metrics-scope`，每张卡 `dashboard-metric-card`（`data-entity` 为 `<命名空间>/<实体名>`，读到计数后带 `data-count`），计数到齐后的记录总数 `dashboard-total` 与全为 0 时的空态 `dashboard-empty`；副本还没打开时 `dashboard-opening`（带搜索打开期间另有 `search-indexing`）；分支状态区 `dashboard-sync-status`，四项 `dashboard-sync-item`（`data-item` 取 `branch`、`pushable`、`pullable`、`pending-review`，有值时带 `data-value`），离线标记 `dashboard-offline`；快捷操作 `dashboard-quick-actions`（宿主的入口、「搜索记录」与有备份权限时的「备份」，都是站点根下的链接）。
+- 搜索页 `search-page`：范围说明 `search-scope`、输入框 `search-input`、状态行 `search-state`、结果列表 `search-results`，每条 `search-result`（`data-entity`、`data-record-id`），下一页 `search-load-more`；副本还没打开 `search-opening`，建立索引期间 `search-indexing`，暂不可用 `search-unavailable`（带原因）与重试 `search-retry`。
+- 浏览器用例的注入点 `search-install`（`src/client/test-points.ts`）：停住以观察建立索引，抛错以注入索引建立失败。
+
 ### 主动作、送审对话框与变更请求页的标识（ADMIN-US-262）
 
 主动作的判定是 `src/submission.ts` 的纯函数 `mainActionOf()`（服务端的送审命令用同一张表裁决），内核快照的 `mainAction` 在它之上叠加停用原因表

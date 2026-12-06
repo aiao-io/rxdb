@@ -49,12 +49,13 @@ import { firstValueFrom, map } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ENTITIES } from '../entities/workbench-entities';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';
-import { ANONYMOUS_LOCAL_USER_ID } from '../rxdb/setup_rxdb';
 import { getListTablesIn } from './fake-vtable';
 
 vi.mock('@visactor/vtable', () => import('./fake-vtable'));
 vi.mock('@visactor/vtable-editors', () => import('./fake-vtable-editors'));
 
+/** 本机库的审计用户标识（V1 验证时本机工作台库用的取值；本机库已随 ADMIN-US-267 下线，这里原样保留验证条件）。 */
+const ANONYMOUS_LOCAL_USER_ID = 'userId';
 /** 往返切换的次数（V1 的通过口径）。 */
 const ROUNDS = 20;
 const USER = 'v1-user';

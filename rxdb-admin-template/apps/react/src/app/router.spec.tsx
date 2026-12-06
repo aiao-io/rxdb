@@ -17,17 +17,9 @@ import { routes } from './router';
 vi.mock('./app', () => ({ default: () => <Outlet /> }));
 vi.mock('./pages/login-page', () => ({ default: () => null }));
 vi.mock('./shell/auth-gate', () => ({ requireLogin: async () => null }));
-vi.mock('./rxdb/setup_rxdb', () => ({
-  default: () => ({ config: { sync: {} }, connect: async () => undefined })
-}));
 vi.mock('./pages/space-page', () => ({ default: () => <Outlet /> }));
-vi.mock('./pages/local-layout', () => ({ default: () => <Outlet /> }));
-vi.mock('./pages/start-page', () => ({ default: () => null }));
-vi.mock('./pages/dashboard-page', () => ({ default: () => null }));
 vi.mock('./pages/entity-shell', () => ({ default: () => <Outlet /> }));
 vi.mock('./pages/entity-list-page', () => ({ default: () => null }));
-vi.mock('./pages/search-page', () => ({ default: () => null }));
-vi.mock('./pages/backup-page', () => ({ default: () => null }));
 
 afterEach(() => cleanup());
 
@@ -114,20 +106,22 @@ describe('工作台的路由（ADMIN-US-237，D-25：占用站点根下的业务
   });
 });
 
-describe('本机数据（未同步）子树 /local（ADMIN-US-237 步骤二）', () => {
-  it('开始页是 /local 的索引页；概览、实体、搜索与备份都在 /local 下，不经过工作台布局', async () => {
-    const local = shell.find(route => route.path === 'local')!;
-    expect(local.children!.map(route => (route.index ? '' : route.path))).toEqual([
-      '',
-      'dashboard',
-      'entities',
-      'search',
-      'backup'
-    ]);
-    for (const address of ['/local', '/local/dashboard', '/local/entities/assets/Asset', '/local/backup']) {
-      expect(await visit(address)).toBe(address);
-      cleanup();
-    }
+describe('本机工作台库下线（ADMIN-US-267 AC#3）：/local 子树删去，旧地址落到工作台的同名页面，保留查询与片段', () => {
+  it('路由表里没有本机数据子树：/local 与 /local/… 只剩重定向，不经过工作台布局之外的任何页面', () => {
+    const local = shell.filter(route => route.path === 'local' || route.path === 'local/*');
+    expect(local).toHaveLength(2);
+    expect(local.every(route => !route.children)).toBe(true);
+  });
+
+  it.each([
+    ['/local', '/dashboard'],
+    ['/local/', '/dashboard'],
+    ['/local/dashboard', '/dashboard'],
+    ['/local/entities/assets/Asset', '/entities/assets/Asset'],
+    ['/local/search?q=1', '/search?q=1'],
+    ['/local/backup#top', '/backup#top']
+  ])('%s 到 %s', async (legacy, expected) => {
+    expect(await visit(legacy)).toBe(expected);
   });
 });
 

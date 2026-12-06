@@ -9,7 +9,7 @@ describe('工作台共享国际化运行时', () => {
       await runtime.setLocale('en');
       expect(runtime.t('app.title')).toBe('设备管理');
       expect(runtime.t('app.brandTitle')).toBe('设备');
-      expect(runtime.t('backup.title')).toBe('Backup');
+      expect(runtime.t('entity.none')).toBe('No visible entities');
       expect(runtime.resolve('entity.assets.Asset.property.name', 'rxdb-model').value).toBe('Name');
     } finally {
       runtime.destroy();
@@ -38,7 +38,7 @@ describe('工作台共享国际化运行时', () => {
     const runtime = createWorkbenchI18n(appConfig, 'en-US');
     try {
       expect(runtime.locale).toBe('en');
-      expect(runtime.t('backup.title')).toBe('Backup');
+      expect(runtime.t('entity.none')).toBe('No visible entities');
     } finally {
       runtime.destroy();
     }

@@ -11,7 +11,7 @@ import { element } from './elements.js';
 import type { SyncWorkbench } from './sync-workbench.js';
 import { teamSearchIndexing } from './team-database.js';
 import type { Translate } from './translate.js';
-import { mountWorkbenchDashboard, type WorkbenchDashboardData } from './workbench-dashboard.js';
+import { mountWorkbenchDashboard, type DashboardLink, type WorkbenchDashboardData } from './workbench-dashboard.js';
 import {
   pendingReviewCount,
   visibleWorkbenchEntities,
@@ -20,6 +20,19 @@ import {
 } from './workbench-overview.js';
 import { workbenchSearchEngine } from './workbench-palette.js';
 import { mountWorkbenchSearch, type WorkbenchSearchAvailability } from './workbench-search.js';
+
+/**
+ * 宿主交给概览与搜索页的设置（ADMIN-US-247、ADMIN-US-267）：搜索每页条数取外壳偏好，概览的快捷操作带上宿主自己的入口；变化经
+ * `subscribe` 通知，两页随之重绘或重查。
+ */
+export interface WorkbenchPageSettings {
+  /** 搜索每页条数（外壳偏好「搜索每页条数」，已归一到允许的范围） */
+  readonly searchPageSize: () => number;
+  /** 概览快捷操作里宿主的入口（文案已按当前语言翻译） */
+  readonly dashboardLinks: () => readonly DashboardLink[];
+  /** 订阅设置的变化 */
+  readonly subscribe: (listener: () => void) => () => void;
+}
 
 /** 接线要用到的东西。 */
 export interface WorkbenchPagesInput {
@@ -30,6 +43,8 @@ export interface WorkbenchPagesInput {
   readonly visibility?: WorkbenchEntityVisibility;
   /** 搜索暂不可用时的重试：带搜索插件重开工作台副本 */
   readonly retrySearch: () => void;
+  /** 宿主的设置；不给时每页 20 条、快捷操作没有宿主的入口 */
+  readonly settings?: WorkbenchPageSettings;
   readonly translate?: Translate;
   readonly subscribeLanguage?: (listener: () => void) => () => void;
 }
@@ -85,7 +100,11 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
     return JSON.stringify([branch?.id ?? null, round, pushable, controller.teamDatabase()?.rxdb.config.dbName ?? null]);
   };
   const subscribe = (listener: () => void): (() => void) => {
-    const unsubscribers = [workbench.subscribe(listener), teamSearchIndexing.subscribe(listener)];
+    const unsubscribers = [
+      workbench.subscribe(listener),
+      teamSearchIndexing.subscribe(listener),
+      ...(input.settings ? [input.settings.subscribe(listener)] : [])
+    ];
     controller.addEventListener('change', listener);
     return () => {
       unsubscribers.forEach(unsubscribe => unsubscribe());
@@ -114,6 +133,7 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
       checkedAt: state.checkedAt,
       pendingReview: user && snapshot ? pendingReviewCount(controller.reviewInbox) : null,
       reviewVisible: allows('browse-changes'),
+      backupVisible: allows('backup'),
       online: state.online
     };
   };
@@ -129,7 +149,13 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
     const shared = { subscribe, position, translate: input.translate, subscribeLanguage: input.subscribeLanguage };
     const dispose =
       name === 'dashboard' ?
-        mountWorkbenchDashboard(node, { ...shared, data, count, navigate: input.navigate })
+        mountWorkbenchDashboard(node, {
+          ...shared,
+          data,
+          count,
+          navigate: input.navigate,
+          links: input.settings?.dashboardLinks
+        })
       : mountWorkbenchSearch(node, {
           ...shared,
           availability,
@@ -137,7 +163,8 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
           remember: next => {
             query = next;
           },
-          retry: input.retrySearch
+          retry: input.retrySearch,
+          pageSize: input.settings?.searchPageSize
         });
     mounted.set(name, { node, dispose });
     return node;

@@ -74,9 +74,9 @@ owner 于 2026-11-06 批准，是 [US-530](US-530-admin-shell-preferences-appear
 ## 验收证据
 
 - 核心单测：[快捷键](../../../packages/rxdb-admin/src/__tests__/shortcuts/registry.spec.ts)、[命令面板](../../../packages/rxdb-admin/src/__tests__/palette/controller.spec.ts)、[模糊匹配](../../../packages/rxdb-admin/src/__tests__/palette/fuzzy.spec.ts)。
-- 应用单测：[全文搜索来源](../../../rxdb-admin-template/apps/react/src/app/shell/record-search.spec.ts)（状态与结果到达顺序、未连接、失败、取消）。
+- 应用单测：`全文搜索来源`（随 ADMIN-US-267 删除）（状态与结果到达顺序、未连接、失败、取消）。
 - 三端组件单测：[React](../../../packages/rxdb-admin-react/src/__tests__/palette-lock.spec.tsx)、[Vue](../../../packages/rxdb-admin-vue/src/__tests__/palette-lock.spec.ts)、[Angular](../../../packages/rxdb-admin-angular/src/__tests__/palette-lock.spec.ts)。
-- 真实工作台：[外壳验收](../../../rxdb-admin-template/apps/react-e2e/src/admin-shell.spec.ts)（面板、数据记录来源、快捷键启停、扩展驱动分页）与 [a11y 走查](../../../rxdb-admin-template/apps/react-e2e/src/admin-shell.a11y.spec.ts)。
+- 真实工作台：[外壳验收](../../../rxdb-admin-template/packages/collaboration/e2e/app/admin-shell.spec.ts)（面板、数据记录来源、快捷键启停、扩展驱动分页）与 [a11y 走查](../../../rxdb-admin-template/packages/collaboration/e2e/app/admin-shell.a11y.spec.ts)。
 
 ## References
 

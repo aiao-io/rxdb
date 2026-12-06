@@ -2,12 +2,12 @@ import { useRxDB } from '@aiao/rxdb-angular';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, DestroyRef, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { isLocalDataPath, localDataPath, workbenchPath } from '@rxdb-admin-template/collaboration/auth';
+import { workbenchPath } from '@rxdb-admin-template/collaboration/auth';
 import { filter } from 'rxjs';
 import { visibleEntityEntries } from '../entities/entity-registry';
 
 /**
- * 实体壳页（工作台的 /entities 与本机数据的 /local/entities）：右侧由 `:namespace/:name` 子路由渲染实体列表，
+ * 实体壳页（工作台的 /entities）：右侧由 `:namespace/:name` 子路由渲染实体列表，
  * 无子路由时自动重定向到首个可见实体。导航入口在外壳的左侧栏，本页只负责重定向与列表出口
  * （US-526 AC#1 / #2 的导航闭环；工作台的实体来自工作台库，ADMIN-US-238）。
  *
@@ -36,7 +36,7 @@ export default class EntityShell {
     if (!first) return;
     const redirect = () => {
       const path = router.url.split(/[?#]/, 1)[0];
-      const base = entityBase(path);
+      const base = workbenchPath('entities');
       // 保留查询与片段：邀请链接的 `#join=…` 要一路带到「还不是成员」页（ADMIN-US-237 AC#6）
       if (path === base)
         void router.navigate([base, first.namespace, first.name], {
@@ -49,13 +49,4 @@ export default class EntityShell {
     inject(DestroyRef).onDestroy(() => sub.unsubscribe());
     redirect();
   }
-}
-
-/**
- * 实体页的基地址（ADMIN-US-238）：工作台是 `/entities`，本机数据子树里是 `/local/entities`（ADMIN-US-237）。
- * @param pathname - 当前地址
- * @returns 基地址（不带结尾斜杠）
- */
-export function entityBase(pathname: string): string {
-  return isLocalDataPath(pathname) ? localDataPath('entities') : workbenchPath('entities');
 }

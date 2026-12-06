@@ -295,7 +295,7 @@ test(
 );
 
 test(
-  '本机库停在主干镜像上、镜像上有 1 条本机修改（注入）：进入工作台，实体页与顶栏保持遮罩，遮罩写明本机副本需要修复、修改没有丢，拉取与推送都点不到，那 1 条修改没有被丢弃也没有被推送；遮罩上没有「离开此空间」，出路是本机数据，账号保持登录（AC#7）',
+  '本机库停在主干镜像上、镜像上有 1 条本机修改（注入）：进入工作台，实体页与顶栏保持遮罩，遮罩写明本机副本需要修复、修改没有丢，拉取与推送都点不到，那 1 条修改没有被丢弃也没有被推送；遮罩上没有「离开此空间」也没有本机数据的出路（ADMIN-US-267 已下线本机数据），唯一的出路是搬到新分支，账号保持登录（AC#7）',
   bilingual,
   async ({ page, browser, baseURL }) => {
     await holdPullLanding(page, false);
@@ -319,9 +319,9 @@ test(
     await blocked(syncAction(again));
     await blocked(branchChip(again));
     await blocked(accountMenu(again));
-    // 出路只有本机数据与搬到新分支，没有「离开此空间」
-    await expect(gate(again).getByTestId('space-gate-action')).toHaveCount(1);
-    await expect(gate(again).getByTestId('space-gate-action')).toHaveAttribute('data-action', 'local-data');
+    // 出路只有搬到新分支：没有本机数据（已下线），也没有「离开此空间」
+    await expect(gate(again).getByTestId('space-gate-action')).toHaveCount(0);
+    await expect(gate(again).locator('[data-action="local-data"]')).toHaveCount(0);
     await expect(gate(again).getByTestId('mirror-gate-move')).toHaveCount(1);
     await expect(gate(again).locator('[data-action="leave"]')).toHaveCount(0);
     expect(commands()).toBe(0);
@@ -329,9 +329,8 @@ test(
     await again.reload();
     await expect(gate(again)).toHaveAttribute('data-reason', 'mirror-dirty', firstOpenOnNewDevice);
     await expect(gate(again).getByTestId('mirror-gate-record')).toHaveText(['镜像上的修改']);
-    // 经遮罩上的本机数据进入本机数据页，账号保持登录
-    await gate(again).locator('[data-action="local-data"]').click();
-    await expect(again).toHaveURL(/\/local(\/|$)/);
+    // 账号保持登录：停在原地址、没有被送去登录页
+    await expect(again).toHaveURL(url);
     await expect(accountMenu(again)).toContainText(fixture.accounts.editor.email);
     expect(commands()).toBe(0);
   }
