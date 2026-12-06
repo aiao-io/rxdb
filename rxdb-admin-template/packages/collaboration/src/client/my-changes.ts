@@ -108,6 +108,7 @@ export type MyChangesController = MyChangesSource &
     | 'uploadExpired'
     | 'pendingRequests'
     | 'reloadCopy'
+    | 'branchRows'
     | 'addEventListener'
     | 'removeEventListener'
   >;
@@ -383,8 +384,8 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
       if (action.id === 'fork') forkDialog(item, opener);
       else if (action.id === 'move-mirror') moveMirrorDialog(item, action, opener);
       // 已合并分支上的放弃（ADMIN-US-235 AC#4）：不是平台的放弃，原分支是终态，说法另写
-      else if (item.kind === 'merged') discardDialog(item, opener, mergedDiscard);
-      else discardDialog(item, opener, discardVariants[action.id]);
+      else if (item.kind === 'merged') discardDialog(item, opener, mergedDiscard, await mergedRows(item));
+      else discardDialog(item, opener, discardVariants[action.id], view.changes?.rows);
       return;
     }
     if (action.id === 'reload' || action.id === 'resume') {
@@ -499,10 +500,14 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
    * 丢掉这条分支全部未推送修改的确认框：分叉条目的「放弃本机修改并跟上」（ADMIN-US-232 AC#3）与权限变化条目的「放弃修改」
    * （ADMIN-US-233 AC#3）。逐条列出将丢失的记录与字段的改前→改后（含上次未完成上传的版本里的），项数即 ↑N；取消零变化。
    */
-  const discardDialog = (item: AttentionItem, opener: HTMLElement, variant: DiscardVariant) => {
+  const discardDialog = (
+    item: AttentionItem,
+    opener: HTMLElement,
+    variant: DiscardVariant,
+    rows: readonly PendingRow[] | undefined
+  ) => {
     const schema = controller.schema();
-    if (!view.changes) return;
-    const { rows } = view.changes;
+    if (!rows) return;
     const { dialog, box, close } = modal(variant.title, { icon: 'undo-2', description: variant.description });
     dialog.dataset['testid'] = 'attention-discard-dialog';
     box.append(element('p', tx('将丢失 {v0} 条记录的修改：', { v0: rows.length }), 'text-sm font-medium', true));
@@ -545,6 +550,13 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     dialog.addEventListener('cancel', () => opener.focus());
     dialog.showModal();
   };
+  /**
+   * 已合并分支条目要丢掉的修改（ADMIN-US-235 AC#4）：就是当前分支时取本页的清单；停在别处（例如在分支菜单里选了「主干」）时读那条分支的。
+   */
+  const mergedRows = async (item: AttentionItem): Promise<readonly PendingRow[] | undefined> =>
+    item.branchId && item.branchId !== controller.task?.context.taskId ?
+      controller.branchRows(item.branchId)
+    : view.changes?.rows;
   /**
    * 不带版本的请求超过期限后的重新发送（AC#13）：先确认，写明可能重复生效，并给出查看云端现状的入口（对应的变更请求或讨论）。
    */

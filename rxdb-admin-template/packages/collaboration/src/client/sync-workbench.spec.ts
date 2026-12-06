@@ -2563,6 +2563,31 @@ describe('本机副本需要修复（ADMIN-US-236）', () => {
     expect(controller.pushConfirmed).toHaveBeenCalledOnce();
   });
 
+  it('拉取时本机拒绝导入（ADMIN-US-230 AC#7）：结果写明本机副本与云端对不上、拉取已停止、修改仍可继续编辑与推送，不写「再拉取一次」；其他失败照旧', async () => {
+    const { workbench, controller } = await entered(['a'], 1);
+    await vi.waitFor(() => expect(workbench.state.action).toBe('pull'));
+    controller.pullMain.mockRejectedValueOnce(
+      new CollaborationError('local-copy', '本机副本与云端对不上，需要重新载入', {
+        subkind: 'reload',
+        cause: 'precondition_mismatch'
+      })
+    );
+    await workbench.state.pull();
+    expect(workbench.state.lastResult).toMatchObject({
+      kind: 'failure',
+      message:
+        '拉取已停止：本机副本与云端对不上，需要重新载入。修改都在此设备，仍可继续编辑与推送；在「我的修改」页的需要处理里修复本机副本'
+    });
+    // 误写（主干镜像被写入）不是这一句：它另有遮罩，修改不能照常推送
+    controller.pullMain.mockRejectedValueOnce(
+      new CollaborationError('local-copy', '本机副本与云端对不上，需要重新载入', { subkind: 'mirror' })
+    );
+    await workbench.state.pull();
+    expect(workbench.state.lastResult?.message).toBe(
+      '拉取没有完成：本机副本与云端对不上，需要重新载入。可以再拉取一次'
+    );
+  });
+
   it('版本图损坏的就是当前分支：推送也停用并读出同一条原因，点了不推送；之后一次不拦分支的登记合并进来仍拦；切到别的分支推送不受它拦（AC#3 第三种）', async () => {
     const { workbench, controller, confirmPush } = await entered(['a'], 0);
     report(controller, { type: 'found', item: reload({ taskId: 'task-1', name: '调价' }) });

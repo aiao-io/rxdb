@@ -5,6 +5,7 @@ import { roleFixture, type RoleFixture } from '../fixtures.js';
 import {
   accountContext,
   act,
+  anotherDevice,
   api,
   bilingual,
   branchChip,
@@ -22,15 +23,18 @@ import {
   field,
   fillField,
   insertCategory,
+  listRecords,
   login,
   mergedElsewhere,
   mergeToMain,
+  openBranch,
   openBranchMenu,
   openPr,
   openView,
   pullBranch,
   pushBranch,
   pushedElsewhere,
+  pushRound,
   renameCategory,
   secondTab,
   state,
@@ -239,43 +243,46 @@ test(
 );
 
 test(
-  '作者停在已被别人合并的分支上、没有未推送修改：不刷新即起一次遮罩写明已合并、拉取后回到主干，芯片标为已合并、↓N 加一；点遮罩上的「拉取」回到主干、看到合并后的数据，分支在「已合并」分组里只读列出；刷新之后不再起遮罩（AC#2）',
+  '作者停在已被别人合并的分支上、没有未推送修改：不刷新即起一次遮罩写明已合并、拉取后回到主干，遮罩下列表数据不变，芯片标为已合并、↓N 加一；点遮罩上的「拉取」回到主干、看到合并后的数据（含合并时选定的冲突结果），分支在「已合并」分组里只读列出；刷新之后不再起遮罩（AC#2）',
   bilingual,
   async ({ page, browser, baseURL }) => {
     const fixture = await roleFixture(page.request, 0, 'none');
-    const space = fixture.workbench;
-    const { editor, merger } = fixture.accounts;
+    const { editor, admin } = fixture.accounts;
+    // 主干上有一条「办公用品」；我在分支上把它改名，管理员随后在主干上把同一字段改成别的，合并人合并时选我的取值
+    const shared = randomUUID();
+    const adminSide = await accountContext(browser, baseURL, admin);
+    await mergedElsewhere(adminSide.page, fixture, admin.id, '办公用品', insertCategory('办公用品', shared));
     await login(page, editor);
     await enterWorkbench(page);
+    await pullBranch(page);
     await createTask(page, '调价');
     await createRecord(page, '资产分类', { 分类名: '调价的修改' });
+    await editRecord(page, '资产分类', ['name', '办公用品'], { 分类名: ['办公用品', '编辑者改的'] });
     await pushBranch(page);
     await createPr(page);
-    await expectList(page, '资产分类', 'name', ['调价的修改']);
-    // 合并人在另一台设备上合并它（绕过界面，同合并按钮的命令）
-    const before = await state(page, fixture, space);
-    const pr = before.prs.find(item => item.title === '调价')!;
-    const mergerSide = await accountContext(browser, baseURL, merger);
-    await act(mergerSide.page, space, {
-      type: 'merge',
-      prId: pr.id,
-      candidateId: pr.candidateId,
-      expectedSource: before.tasks.find(item => item.id === pr.taskId)!.head,
-      expectedTarget: before.head
-    });
-    await mergerSide.context.close();
+    await mergedElsewhere(adminSide.page, fixture, admin.id, '改名', renameCategory(shared, '办公用品', '管理员改的'));
+    await adminSide.context.close();
+    await expect(pullable(page)).toHaveText('1', { timeout: 30_000 });
+    await expectList(page, '资产分类', 'name', ['编辑者改的', '调价的修改']);
+    // 合并人在另一台设备上合并它（绕过界面，同合并按钮的命令），同字段的冲突选来源一侧（我的取值）
+    await mergeRequest(page, browser, baseURL, fixture, '调价', [{ key: `${shared}/name`, choice: 'source' }]);
     const gate = page.getByTestId('space-gate');
     await expect(gate).toHaveAttribute('data-reason', 'merged', { timeout: 30_000 });
     await expect(gate).toContainText(t('分支「{v0}」已合并', { v0: '调价' }));
     await expect(gate).toContainText(t('拉取后回到主干，看到合并后的数据'));
     await expect(gate.getByTestId('merged-gate-continue')).toHaveText(t('继续编辑'));
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged');
-    await expect(pullable(page)).toHaveText('1', { timeout: 30_000 });
+    await expect(pullable(page)).toHaveText('2', { timeout: 30_000 });
+    // 遮罩下列表数据不变
+    await expect
+      .poll(async () => ((await listRecords(page, ['name'])) ?? []).map(record => record['name']).sort())
+      .toEqual(['编辑者改的', '调价的修改'].sort());
     await gate.getByTestId('merged-gate-pull').click();
     await expect(gate).toHaveCount(0);
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk', { timeout: 30_000 });
     await expect(pullable(page)).toHaveCount(0);
-    await expectList(page, '资产分类', 'name', ['调价的修改']);
+    // 合并后的数据：同字段的冲突是合并时选定的我的取值
+    await expectList(page, '资产分类', 'name', ['编辑者改的', '调价的修改']);
     await expectMergedArchived(page, '调价');
     await page.reload();
     await enterWorkbench(page);
@@ -292,7 +299,8 @@ async function mergeRequest(
   browser: Browser,
   baseURL: string | undefined,
   fixture: RoleFixture,
-  title: string
+  title: string,
+  resolutions: readonly { key: string; choice: 'source' | 'target' }[] = []
 ) {
   const space = fixture.workbench;
   const before = await state(page, fixture, space);
@@ -302,7 +310,7 @@ async function mergeRequest(
     type: 'candidate',
     prId: pr.id,
     expectedRevision: pr.revision,
-    resolutions: []
+    resolutions
   });
   await act(mergerSide.page, space, {
     type: 'merge',
@@ -385,7 +393,8 @@ test(
     await createPr(page);
     // 我在分支上改了「办公用品」的分类名（未推送）；管理员在主干上把同一字段改成了别的
     await editRecord(page, '资产分类', ['name', '办公用品'], { 分类名: ['办公用品', '编辑者改的'] });
-    await expectUnpushed(page, 1);
+    await createRecord(page, '资产分类', { 分类名: '另一项修改' });
+    await expectUnpushed(page, 2);
     await mergedElsewhere(adminSide.page, fixture, admin.id, '改名', renameCategory(shared, '办公用品', '管理员改的'));
     await adminSide.context.close();
     await mergeRequest(page, browser, baseURL, fixture, '调价');
@@ -393,8 +402,26 @@ test(
     await expect(gate).toHaveAttribute('data-reason', 'merged', { timeout: 30_000 });
     await gate.getByTestId('merged-gate-pull').click();
     await expect(gate).toHaveCount(0);
+    // 主干照常落地；2 项修改都不搬、不被覆盖，仍在原分支上
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged', { timeout: 30_000 });
-    await expectUnpushed(page, 1);
+    await expectUnpushed(page, 2);
+    await expect(pullable(page)).toHaveCount(0);
+    await expectList(page, '资产分类', 'name', ['编辑者改的', '已推送的', '另一项修改']);
+    // 推送入口保留但停用，读屏读出此分支已合并（AC#8）
+    const push = syncGroup(page).getByTestId('sync-action');
+    await expect(push).toHaveAttribute('data-action', 'push');
+    await expect(push).toHaveAttribute('aria-disabled', 'true');
+    await expect(push).toHaveAccessibleDescription(new RegExp(t('此分支已合并，不能再推送')));
+    // 分支菜单里常驻写明正在显示已合并的分支与我的修改；选「主干」后列表是合并后的数据，修改仍在原分支上
+    const behind = (await openBranchMenu(page)).getByTestId('branch-behind');
+    await expect(behind).toContainText(
+      t(
+        '这条分支已合并，未推送的修改与主干新版本不一致、没有搬；选「主干」看合并后的数据，在需要处理里导出或放弃这些修改'
+      )
+    );
+    await (await openBranchMenu(page)).locator('[data-testid="branch-menu-item"][data-branch-state="trunk"]').click();
+    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');
+    await expectList(page, '资产分类', 'name', ['管理员改的', '已推送的']);
     await openView(page, '我的修改');
     await expect(mergedItem(page)).toHaveAttribute('data-subkind', 'blocked', { timeout: 30_000 });
     // 不一致的那一项夹在条目说明的句子中间（不锚定首尾）；字段标签是协作界面的标签：分类的名称由应用的协作标签给成「名称」
@@ -408,9 +435,9 @@ test(
     await expect(actions.nth(1)).toHaveAttribute('data-action', 'export');
     await actions.nth(2).click();
     const dialog = page.getByTestId('attention-discard-dialog');
-    await expect(dialog.getByTestId('attention-discard-row')).toHaveCount(1);
+    await expect(dialog.getByTestId('attention-discard-row')).toHaveCount(2);
     await dialog.getByTestId('attention-discard-cancel').click();
-    await expectUnpushed(page, 1);
+    await expect(mergedItem(page)).toHaveAttribute('data-subkind', 'blocked');
     await actions.nth(2).click();
     await dialog.getByTestId('attention-discard-confirm').click();
     await expect(mergedItem(page)).toHaveCount(0, { timeout: 30_000 });
@@ -475,22 +502,27 @@ test(
     const before = await state(page, fixture, space);
     const pr = before.prs.find(item => item.title === '调价')!;
     const branch = before.tasks.find(item => item.id === pr.taskId)!;
+    // 拉取之前推送入口被拉取占着（D-26 先拉取；↓N 含这次合并），拉取之后修改搬走；搬不动时的停用见 AC#4 那条
+    await expect(syncGroup(page).getByTestId('sync-action')).toHaveAttribute('data-action', 'pull');
     const upload = await api(page, space, {
       type: 'upload',
+      register: null,
       taskId: branch.id,
       expectedHead: branch.head,
       commits: [
         exchangeCommit(randomUUID(), branch.head, fixture.accounts.editor.id, '绕过界面', insertCategory('绕过界面'))
       ]
     });
-    expect(upload.status).toBeGreaterThanOrEqual(400);
+    expect(upload.status, JSON.stringify(upload.body)).toBe(409);
+    expect(upload.body['error']).toBe('state');
     const reopen = await api(page, space, {
       type: 'pr_state',
       prId: pr.id,
       status: 'review',
       expectedRevision: pr.revision
     });
-    expect(reopen.status).toBeGreaterThanOrEqual(400);
+    expect(reopen.status, JSON.stringify(reopen.body)).toBe(409);
+    expect(reopen.body['error']).toBe('state');
     const after = await state(page, fixture, space);
     expect(after.head).toBe(before.head);
     expect(after.tasks.find(item => item.id === branch.id)?.head).toBe(branch.head);
@@ -557,6 +589,14 @@ test(
     await createRecord(page, '资产分类', { 分类名: '已推送的' });
     await pushBranch(page);
     await createPr(page);
+    // 我的另一台设备取回这条分支，也保存了 1 项修改（未推送）
+    const other = await anotherDevice(browser, page, baseURL);
+    const device = await other.newPage();
+    await device.goto('/');
+    await enterWorkbench(device);
+    await openBranch(device, '调价');
+    await createRecord(device, '资产分类', { 分类名: '另一台设备的' });
+    await expectUnpushed(device, 1);
     await openView(page, '分支');
     await entityTab(page, '资产分类');
     await page.context().setOffline(true);
@@ -575,6 +615,12 @@ test(
     await gate.getByTestId('merged-gate-continue').click();
     await expect(gate).toHaveCount(0);
     await expect(pullable(page)).toHaveText('1', { timeout: 30_000 });
+    // 联网后重新打开应用：仍不自动拉取，分支标为已合并、↓N 重算，修改都在
+    await page.reload();
+    await enterWorkbench(page);
+    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged', { timeout: 30_000 });
+    await expect(pullable(page)).toHaveText('1', { timeout: 30_000 });
+    await expectUnpushed(page, 1);
     await expectList(page, '资产分类', 'name', ['已推送的', '离线时保存的']);
     await openView(page, '我的修改');
     await expect(mergedItem(page)).toContainText(
@@ -585,5 +631,125 @@ test(
     await expect(branchChip(page)).toContainText(moved, { timeout: 30_000 });
     await expectUnpushed(page, 1);
     await expectList(page, '资产分类', 'name', ['已推送的', '离线时保存的']);
+    // 另一台设备上的未推送修改：由那台设备在它下一次拉取时同样搬到一条新分支，不丢
+    const otherGate = device.getByTestId('space-gate');
+    await expect(otherGate).toHaveAttribute('data-reason', 'merged', { timeout: 30_000 });
+    await otherGate.getByTestId('merged-gate-pull').click();
+    await expect(branchChip(device)).toContainText(moved, { timeout: 30_000 });
+    await expect(branchChip(device)).toHaveAttribute('data-branch-state', 'local');
+    await expectUnpushed(device, 1);
+    await expectList(device, '资产分类', 'name', ['已推送的', '另一台设备的']);
+    await other.close();
   }
 );
+
+/** 通知面板标题里的未读数（ADMIN-US-265）。 */
+const unreadHeading = (page: Page, count: number) =>
+  page.getByRole('heading', { name: t('通知（{v0} 条未读）', { v0: count }) });
+
+test('已合并的分支上有 2 项未推送修改（1 项已保存，1 项在上次未完成上传的版本里）：拉取前需要处理写明 2 项将搬走，通知未读数不含这次合并；拉取后 2 项出现在以最新主干为起点的新分支上（仅在此设备、↑2），「我的修改」页不再列出原分支未完成上传的版本、也没有它的结果不确定条目；关闭条目后未读数仍不含这次合并（AC#3）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  const fixture = await roleFixture(page.request, 0, 'none');
+  await login(page, fixture.accounts.editor);
+  await enterWorkbench(page);
+  await createTask(page, '调价');
+  await createRecord(page, '资产分类', { 分类名: '已推送的' });
+  await pushBranch(page);
+  await createPr(page);
+  // 上次未完成上传的版本：存成了版本，上传没送到服务端
+  await createRecord(page, '资产分类', { 分类名: '上传没完成的' });
+  const commands = '**/collaboration-api/workspaces/*/*/commands';
+  await page.route(commands, async route => {
+    const body = route.request().postDataJSON() as { type?: string } | null;
+    if (body?.type === 'upload') return route.abort('internetdisconnected');
+    return route.fallback();
+  });
+  await expect(await pushRound(page)).toHaveAttribute('data-kind', 'failure');
+  await page.unroute(commands);
+  await createRecord(page, '资产分类', { 分类名: '已保存的' });
+  await expectUnpushed(page, 2);
+  await openView(page, '我的修改');
+  await expect(page.getByTestId('my-changes-unfinished')).toBeVisible();
+  await mergeRequest(page, browser, baseURL, fixture, '调价');
+  const gate = page.getByTestId('space-gate');
+  await expect(gate).toHaveAttribute('data-reason', 'merged', { timeout: 30_000 });
+  await expect(gate).toContainText(t('未推送的修改将在拉取时搬到一条以最新主干为起点的新分支'));
+  await gate.getByTestId('merged-gate-continue').click();
+  await expect(gate).toHaveCount(0);
+  await expect(mergedItem(page)).toHaveAttribute('data-subkind', 'pending');
+  await expect(mergedItem(page)).toContainText(
+    t('这条分支已合并，{v0} 项修改将在拉取时搬到一条以最新主干为起点的新分支', { v0: 2 })
+  );
+  // 同一事件只进一个入口：这次合并不计入通知的未读数
+  await openView(page, '通知');
+  await expect(unreadHeading(page, 0)).toBeVisible();
+  await openView(page, '我的修改');
+  await pullBranch(page);
+  const moved = t('{v0}（合并后的修改）', { v0: '调价' });
+  await expect(branchChip(page)).toContainText(moved, { timeout: 30_000 });
+  await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'local');
+  await expectUnpushed(page, 2);
+  await expectList(page, '资产分类', 'name', ['已推送的', '上传没完成的', '已保存的']);
+  await openView(page, '我的修改');
+  await expect(page.getByTestId('my-changes-unfinished')).toHaveCount(0);
+  await expect(page.locator('[data-testid="attention-item"][data-kind="uncertain"]')).toHaveCount(0);
+  await expect(mergedItem(page)).toHaveAttribute('data-subkind', 'moved');
+  await expect(mergedItem(page)).toContainText(
+    t('这条分支已合并，{v0} 项修改已搬到分支「{v1}」', { v0: 2, v1: moved })
+  );
+  await mergedItem(page).locator('[data-testid="attention-action"][data-action="dismiss"]').click();
+  await expect(mergedItem(page)).toHaveCount(0);
+  // 关闭之后这次合并的通知计为已读：未读数仍不含它
+  await openView(page, '通知');
+  await expect(unreadHeading(page, 0)).toBeVisible();
+});
+
+test('已合并的分支不是当前分支：拉取不切换分支，条目给出「搬到新分支」；执行后位置不变，2 项修改出现在以最新主干为起点的新分支上，条目写明去向并可查看（AC#3 另一场景）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  const fixture = await roleFixture(page.request, 0, 'none');
+  await login(page, fixture.accounts.editor);
+  await enterWorkbench(page);
+  await createTask(page, '调价');
+  await createRecord(page, '资产分类', { 分类名: '已推送的' });
+  await pushBranch(page);
+  await createPr(page);
+  await createRecord(page, '资产分类', { 分类名: '未推送一' });
+  await createRecord(page, '资产分类', { 分类名: '未推送二' });
+  await expectUnpushed(page, 2);
+  // 回到「主干」，原分支与修改原样保留
+  await (await openBranchMenu(page)).locator('[data-testid="branch-menu-item"][data-branch-state="trunk"]').click();
+  await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');
+  await mergeRequest(page, browser, baseURL, fixture, '调价');
+  await expect(pullable(page)).toHaveText('1', { timeout: 30_000 });
+  await openView(page, '我的修改');
+  await expect(mergedItem(page)).toContainText(
+    t('这条分支已合并，{v0} 项修改将在拉取时搬到一条以最新主干为起点的新分支', { v0: 2 })
+  );
+  await pullBranch(page);
+  // 拉取不切换分支：仍在「主干」，看到合并后的数据；条目仍给出「搬到新分支」
+  await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');
+  await expectList(page, '资产分类', 'name', ['已推送的']);
+  await openView(page, '我的修改');
+  const move = mergedItem(page).locator('[data-testid="attention-action"][data-action="move"]');
+  await expect(move).toBeVisible();
+  await move.click();
+  const moved = t('{v0}（合并后的修改）', { v0: '调价' });
+  await expect(mergedItem(page)).toHaveAttribute('data-subkind', 'moved', { timeout: 30_000 });
+  await expect(mergedItem(page)).toContainText(
+    t('这条分支已合并，{v0} 项修改已搬到分支「{v1}」', { v0: 2, v1: moved })
+  );
+  // 执行后位置不变
+  await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');
+  // 可查看：切到搬到的分支，2 项修改都在，仅在此设备
+  await mergedItem(page).locator('[data-testid="attention-action"][data-action="open-branch"]').click();
+  await expect(branchChip(page)).toContainText(moved, { timeout: 30_000 });
+  await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'local');
+  await expectUnpushed(page, 2);
+  await expectList(page, '资产分类', 'name', ['已推送的', '未推送一', '未推送二']);
+});

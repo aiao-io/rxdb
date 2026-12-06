@@ -43,6 +43,7 @@ import { mergeRecords, rowAt } from '../records.js';
 import { schemaModel, systemFieldOf } from '../schema.js';
 import type { SpaceFeatureKey } from '../space-features.js';
 import { auditSentence, describeAudit } from './audit-text.js';
+import { priorHistoryDialog } from './branch-update-view.js';
 import { draftKey, type DraftScope } from './conflict-plan.js';
 import { openConflictDialog, type ConflictDialog, type ConflictPanelInput } from './conflict-view.js';
 import type { CollaborationController } from './controller.js';
@@ -72,7 +73,7 @@ import {
 import { personName, shortId, timeElement } from './format.js';
 import { icon, type IconName } from './icons.js';
 import { fieldText } from './labels.js';
-import { readOnlyRecords, titleOf } from './records-view.js';
+import { cellText, readOnlyRecords, titleOf } from './records-view.js';
 import { workbenchPath } from './space-directory.js';
 import { sendSubmit, submitStopped, type SubmitAgain, type SubmitOutcome } from './submit-command.js';
 import { confirmSubmit } from './submit-dialog.js';
@@ -89,6 +90,12 @@ const changeRequestGroupLabels: Readonly<Record<ChangeRequestGroup, string>> = {
   review: '待我审核',
   mine: '我发起的',
   all: '全部'
+};
+/** 分组还没读到时的说明。 */
+const changeRequestGroupLoading: Readonly<Record<ChangeRequestGroup, string>> = {
+  review: '正在读取待我审核的变更请求…',
+  mine: '正在读取变更请求…',
+  all: '正在读取变更请求…'
 };
 /** 分组为空时的说明。 */
 const changeRequestGroupEmpty: Readonly<Record<ChangeRequestGroup, string>> = {
@@ -253,6 +260,10 @@ export class PullRequestView {
     private readonly navigate: (path: string) => void,
     private readonly localBranch: () => Pick<SyncBranch, 'id' | 'unpushed'> | null = () => null
   ) {}
+  /**
+   * 选中记录变了（ADMIN-US-265 AC#5）：协作界面挂载时换成上报在线位置。在线位置只在路由与选中记录变化时上报，不随每次重绘。
+   */
+  viewingChanged: () => void = () => undefined;
   view() {
     const layout = element('div', '', 'grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]');
     const pr = this.controller.snapshot!.prs.find(item => item.id === this.selected);
@@ -285,8 +296,10 @@ export class PullRequestView {
   }
   /**
    * 列表（ADMIN-US-265）：分三组——待我审核（服务端读取函数的结果，与铃铛的筛选、概览的数量同一份）、我发起的、全部，分组按钮上写各组的
-   * 条数（`change-request-group`，`data-group`、`data-count`、`aria-pressed`）。「全部」按时间倒序；无需审核档一键合并产生的变更请求照常列在
-   * 「我发起的」「全部」里。待我审核还没读到时写明正在读取，离线时显示上次读到的结果。
+   * 条数（`change-request-group`，`data-group`、`data-count`、`aria-pressed`）。「我发起的」「全部」经读取函数按作者（「全部」不筛）、按写入
+   * 顺序分页读取（{@link CollaborationController.changeRequestList}），不在团队页窗口里筛：新的在上，窗口之外的照常列出，还有更早的时给
+   * 「加载更早的变更请求」多读这一组的一页；无需审核档一键合并产生的变更请求照常列在这两组里。某组还没读到时写明正在读取，离线时显示上次
+   * 读到的结果。
    */
   private list(): HTMLElement {
     const data = this.controller.snapshot!;
@@ -302,32 +315,37 @@ export class PullRequestView {
     for (const key of changeRequestGroups) tabs.append(this.groupButton(key, groups[key]));
     view.append(tabs);
     const shown = groups[this.group];
-    if (shown === null) view.append(element('p', '正在读取待我审核的变更请求…', 'text-sm text-base-content/70'));
+    if (shown === null) view.append(element('p', changeRequestGroupLoading[this.group], 'text-sm text-base-content/70'));
     else if (!shown.length && data.prs.length)
       view.append(element('p', changeRequestGroupEmpty[this.group], 'text-sm text-base-content/70'));
     const list = element('ul', '', 'menu w-full gap-1 p-0');
     list.dataset['group'] = this.group;
     for (const pr of shown ?? []) list.append(this.listItem(pr));
     view.append(list);
-    if (data.earlier.prs && this.group !== 'review')
+    const group = this.group;
+    if (group !== 'review' && this.controller.changeRequestList(group)?.earlier)
       view.append(
-        button('加载更早的变更请求', () => this.perform(() => this.controller.loadEarlierPrs()), false, {
-          tone: 'ghost',
-          size: 'xs'
-        })
+        button(
+          '加载更早的变更请求',
+          () => this.perform(() => this.controller.loadEarlierChangeRequests(group)),
+          false,
+          { tone: 'ghost', size: 'xs' }
+        )
       );
     return view;
   }
-  /** 三组各自的变更请求（新的在上）；待我审核还没读到时为 null。 */
-  private groups(): Record<ChangeRequestGroup, PullRequest[] | null> {
-    const data = this.controller.snapshot!;
-    const all = [...data.prs].reverse();
+  /**
+   * 三组各自的变更请求（新的在上）；某组还没读到时为 null。待我审核按收件箱的标识取团队页里的行（窗口之外的已由控制器按标识带进团队页）；
+   * 「我发起的」「全部」取服务端分页读到的行。
+   */
+  private groups(): Record<ChangeRequestGroup, readonly PullRequest[] | null> {
+    const all = [...this.controller.snapshot!.prs].reverse();
     const inbox = this.controller.reviewInbox;
     const pending = inbox ? new Set(inbox.ids) : null;
     return {
       review: pending ? all.filter(pr => pending.has(pr.id)) : null,
-      mine: all.filter(pr => pr.authorId === this.controller.user?.id),
-      all
+      mine: this.controller.changeRequestList('mine')?.prs ?? null,
+      all: this.controller.changeRequestList('all')?.prs ?? null
     };
   }
   private groupButton(key: ChangeRequestGroup, items: readonly PullRequest[] | null): HTMLButtonElement {
@@ -358,11 +376,15 @@ export class PullRequestView {
       element('span', ' · ', 'sr-only', true),
       badge(status.label, status.tone)
     );
-    node.addEventListener('click', () => {
-      this.selected = pr.id;
-      this.selectedRecord = null;
-      this.render();
-    });
+    // 分页读到的变更请求可能在团队页窗口之外：先按标识读进团队页（详情、合并条件与讨论都从团队页里取），再选中
+    node.addEventListener('click', () =>
+      this.perform(async () => {
+        if (!this.controller.snapshot!.prs.some(item => item.id === pr.id)) await this.controller.loadPr(pr.id);
+        this.selected = pr.id;
+        this.selectedRecord = null;
+        this.render();
+      })
+    );
     const item = element('li');
     item.append(node);
     // 预览待刷新（ADMIN-US-262）：标记放在列表项按钮之外，名称仍是「标题 · 状态」，读屏经 aria-describedby 读出
@@ -733,10 +755,26 @@ export class PullRequestView {
     }
     return details;
   }
-  /** 版本历史：按 PR 分页读取来源任务在起点之后的提交，从新到旧列出，末尾可加载更早的提交；之后是历史候选。 */
+  /**
+   * 版本历史：按 PR 分页读取来源任务在起点之后的提交，从新到旧列出，末尾可加载更早的提交；之后是历史候选。来源分支是更新出来的（接替自另一条，
+   * ADMIN-US-257 AC#3）时，标题旁有「更新前的历史」（`pr-prior-history`）：打开 ADMIN-US-256 的同一个只读对话框，从被接替的那条起，经「更早」
+   * 逐级回看每一次更新之前的版本。
+   */
   private commits(pr: PullRequest, detail: PullRequestDetail) {
     const view = element('div', '', 'space-y-3');
-    view.append(element('h4', '版本历史', 'text-sm font-semibold'));
+    const title = element('div', '', 'flex flex-wrap items-center gap-2');
+    title.append(element('h4', '版本历史', 'text-sm font-semibold'));
+    const prior = this.controller.snapshot?.tasks.find(task => task.id === pr.taskId)?.succeededFrom ?? null;
+    if (prior !== null)
+      title.append(
+        button('更新前的历史', () => void priorHistoryDialog(this.controller, prior), false, {
+          tone: 'ghost',
+          size: 'xs',
+          icon: 'history',
+          testid: 'pr-prior-history'
+        })
+      );
+    view.append(title);
     const branch = { prId: pr.id };
     const history = this.controller.commitHistory(branch);
     if (!history) view.append(loading());
@@ -1282,6 +1320,7 @@ export class PullRequestView {
     picker.control.dataset['formKey'] = `record:${pr.id}`;
     picker.control.onchange = () => {
       this.selectedRecord = picker.control.value || null;
+      this.viewingChanged();
       this.render();
     };
     const box = element('div', '', 'grid gap-2 sm:max-w-md');
@@ -2023,7 +2062,10 @@ export class PullRequestView {
     }
     return hints;
   }
-  /** 评论锚定的候选版本：展开时才读取候选内容并渲染该记录。 */
+  /**
+   * 评论锚定的候选版本：展开时才读取候选内容并渲染该记录。锚在字段上时先写那份合并预览里这个字段的值（`thread-anchored-value`，与差异表
+   * 同一套单元格写法，ADMIN-US-255）——讨论锚在更新前的预览上（历史位置，ADMIN-US-257 AC#6）时就是更新前那份预览里的值。
+   */
   private anchoredVersion(thread: Thread, candidateId: string, recordId: string) {
     const { details, open } = lazyDetails(`thread-version:${thread.id}`, this.disclosures);
     details.append(element('summary', '查看评论锚定版本', 'cursor-pointer text-xs font-medium text-base-content/70'));
@@ -2034,12 +2076,15 @@ export class PullRequestView {
       details.append(loading());
       return details;
     }
-    const record = candidate.records[recordId];
+    const record = rowAt(candidate.records, recordId);
     const body = element('div', '', 'mt-2 space-y-2');
-    body.append(
-      userElement('p', valueText(thread.field ? record?.fields[thread.field] : record), 'text-sm font-mono break-all'),
-      readOnlyRecords(record ? { [recordId]: record } : {}, schema)
-    );
+    const value =
+      thread.field && record ?
+        cellText(schema, candidate.records, record.entity, thread.field, record.fields[thread.field])
+      : valueText(record);
+    const shown = userElement('p', value, 'text-sm break-all');
+    shown.dataset['testid'] = 'thread-anchored-value';
+    body.append(shown, readOnlyRecords(record ? { [recordId]: record } : {}, schema));
     details.append(body);
     return details;
   }
@@ -2150,6 +2195,9 @@ export class PullRequestView {
     );
     box.id = `thread-${thread.id}`;
     box.tabIndex = -1;
+    // 当前版本还是历史位置（锚在更早的一份合并预览上，例如更新分支之前的，ADMIN-US-257 AC#6）、是否已解决，供用例按属性断言
+    box.dataset['position'] = thread.candidateId === pr.candidateId ? 'current' : 'history';
+    box.dataset['resolved'] = String(thread.resolved);
     const flags = element('div', '', 'flex flex-wrap items-center gap-2');
     if (thread.required) flags.append(badge('必须处理', 'error'));
     flags.append(

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CollaborationError, type PullRequest, type Task } from '../model.js';
+import { CollaborationError, type Notice, type PullRequest, type Task } from '../model.js';
 import type { BranchOverview } from '../reader.js';
-import { BranchManagement, deletedItems, transferredItems } from './branch-management.js';
+import { BranchManagement, deletedItems, transferredItems, transferredNotices } from './branch-management.js';
 import type { CollaborationController } from './controller.js';
 import { TaskLedger, type TaskEntry } from './task-ledger.js';
 import { memoryStorage } from './team.testing.js';
@@ -322,6 +322,35 @@ describe('分支管理的数据来源（ADMIN-US-253）', () => {
         actions: [expect.objectContaining({ id: 'fork' }), expect.objectContaining({ id: 'discard' })]
       })
     ]);
+  });
+
+  it('ADMIN-US-254 AC#9：「分支已移交」条目在的期间，这次移交给我的「已被接收」通知（同一条分支、原所有者是我、未读）由条目承接，不计未读', () => {
+    const notice = (id: string, patch: Partial<Record<string, unknown>> = {}, details: Record<string, unknown> = {}) =>
+      ({
+        id,
+        userId: 'me',
+        kind: 'branch-transferred',
+        prId: null,
+        threadId: null,
+        candidateId: null,
+        read: false,
+        at: 1,
+        details: { taskId: 'p', fromId: 'me', toId: 'yi', byId: 'admin', offeredAt: 1, ...details },
+        ...patch
+      }) as unknown as Notice;
+    const item = transferredItems(
+      [{ entry: entry('p', { registered: true, name: 'P' }), unpushed: 2, ownerId: 'yi' }],
+      id => id
+    );
+    const notices = [
+      notice('held'),
+      notice('read', { read: true }),
+      notice('other-branch', {}, { taskId: 'q' }),
+      notice('not-mine', {}, { fromId: 'bing' }),
+      notice('offered', { kind: 'branch-transfer-offered' })
+    ];
+    expect(transferredNotices(item, notices, 'me')).toEqual(['held']);
+    expect(transferredNotices([], notices, 'me')).toEqual([]);
   });
 
   it('AC#16：条目上的「另存为新分支」先停到这条分支再另存；「放弃修改」是当前分支时先放弃修改、回到主干，再清掉本机副本', async () => {

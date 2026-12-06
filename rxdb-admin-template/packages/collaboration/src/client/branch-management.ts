@@ -7,10 +7,11 @@
  * 只用控制器的公开入口，不改控制器的状态机：命令走 `run()`（串行队列、先查回执、幂等键），本机记录走 `tasks`，状态变化之后 `changed()`
  * 通知重绘。「不与我已有的分支重名」由本机判定（服务端看不到仅在此设备的分支）。
  */
-import { CollaborationError, demand, type Member, type Task } from '../model.js';
+import { CollaborationError, demand, type Member, type Notice, type Task } from '../model.js';
 import type { BranchOverview } from '../reader.js';
-import { transferRecipients } from '../transfer.js';
+import { isTransferNotice, transferRecipients } from '../transfer.js';
 import { attentionActions, type AttentionItem } from './attention.js';
+import type { BranchChangesSource } from './branch-changes.js';
 import {
   branchRows,
   type BranchListFacts,
@@ -39,8 +40,10 @@ export interface BranchesSource {
   restore(row: BranchRow): Promise<void>;
   remove(row: BranchRow): Promise<void>;
   switchTo(row: BranchRow): Promise<void>;
-  /** 查看改动：历史页里这条分支的版本与逐字段改动 */
+  /** 查看改动：历史页里这条分支的版本与逐字段改动（我的分支，ADMIN-US-253） */
   changesPath(row: BranchRow): string;
+  /** 团队分支的查看改动面板（ADMIN-US-254 AC#1）：同事分支的净改动与版本，只读云端；行不在团队分支里时抛出 */
+  changes(row: BranchRow): BranchChangesSource;
   /** 关联的变更请求页 */
   requestPath(row: BranchRow): string | null;
   /**
@@ -231,6 +234,36 @@ export class BranchManagement implements BranchesSource {
 
   changesPath(row: BranchRow): string {
     return historyPath({ branch: row.id });
+  }
+
+  changes(row: BranchRow): BranchChangesSource {
+    const controller = this.#controller;
+    const task = this.#team?.find(item => item.id === row.id);
+    demand(task, 'stale', '版本已变化，请刷新后重试');
+    // 读取都在打开面板之后发出：离线时拒绝（需要联网），读的是此刻的工作台与主干头
+    const reading = () => {
+      const workspace = controller.workspace;
+      const snapshot = controller.snapshot;
+      demand(controller.online, 'offline', '当前离线：联网后再试，离线时不会发出请求');
+      demand(workspace && snapshot, 'stale', '版本已变化，请刷新后重试');
+      return { workspace, snapshot };
+    };
+    return {
+      id: task.id,
+      name: task.name,
+      owner: this.personName(task.ownerId),
+      members: controller.snapshot?.members ?? [],
+      user: controller.user,
+      schema: () => controller.schema(),
+      loadChanges: () => {
+        const { workspace, snapshot } = reading();
+        return controller.reader.branchChanges(workspace, { head: snapshot.head, root: snapshot.root }, task);
+      },
+      loadVersions: before => {
+        const { workspace } = reading();
+        return controller.reader.history(workspace, { head: task.head, until: task.base }, before ? { before } : {});
+      }
+    };
   }
 
   requestPath(row: BranchRow): string | null {
@@ -465,6 +498,33 @@ export function transferredItems(
       blocks: false,
       relatesTo: null
     }));
+}
+
+/**
+ * 「分支已移交」条目承接的通知（ADMIN-US-254 AC#9，契约 C07 同一事件只进一个入口）：条目在的期间，此设备上原所有者收到的、未读的「已被接收」
+ * 通知（`branch-transferred`，同一条分支、原所有者是我）不列出、不计未读；条目随另存或放弃消失时由调用方把它们记进待补发的已读。
+ *
+ * @param items - 此刻的需要处理条目
+ * @param notices - 通知窗口
+ * @param userId - 当前用户
+ * @returns 承接的通知标识
+ */
+export function transferredNotices(
+  items: readonly AttentionItem[],
+  notices: readonly Notice[],
+  userId: string
+): string[] {
+  const branches = new Set(items.filter(item => item.kind === 'branch-transferred').map(item => item.branchId));
+  return notices
+    .filter(
+      notice =>
+        !notice.read &&
+        notice.kind === 'branch-transferred' &&
+        isTransferNotice(notice) &&
+        branches.has(notice.details.taskId) &&
+        notice.details.fromId === userId
+    )
+    .map(notice => notice.id);
 }
 
 /**

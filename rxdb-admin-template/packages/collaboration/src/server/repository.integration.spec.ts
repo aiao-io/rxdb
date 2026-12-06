@@ -20,6 +20,7 @@ import { assetSchema, diffAssets } from '../schema.testing.js';
 import { rootMessage } from './engine.js';
 import { historyAdmin, replayHistory, type HistoryDriver } from './history.testing.js';
 import { applyMigrations, readMigrations } from './migrate.js';
+import { PgCommitStore } from './pg-store.js';
 import { advance, emptyState, PgWorkspaceWriter, receiptSweepLimit } from './pg-workspace.js';
 import { noEffects } from './plan.js';
 import { pgReads } from './reads.testing.js';
@@ -2340,7 +2341,8 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       expect(await branchOf(seed, 'first')).toEqual({ head: first, successors: [] });
       expect(await transferOf(seed, 'first')).toMatchObject({
         owner_id: yi.id,
-        past_owners: [admin.id, yi.id].sort(),
+        // 历任所有者按先后保留顺序（分支菜单的「移交自」取我之前的那一位），不按标识排序
+        past_owners: [admin.id, yi.id],
         transfer_to: null,
         revision: 2
       });
@@ -2687,6 +2689,77 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       await removeWorkspace(seed);
     }
   });
+  it('reads the units of a batch of versions through the primary key even when statistics claim thousands of units per version', async () => {
+    // 历史里有许多大合并（每个上千个单元）时，commit_changes 上「每个版本有几个单元」的估计被它们拉高：按 `commit_id = ANY(...)` 读
+    // 100 个版本，规划器估出几十万行，改走整表的并行顺序扫描（ADMIN-US-248 AC#1 规模复测：起点落后 100 个版本的合并因此慢的一簇）。
+    // 这里在一个回滚的事务里造出同样的形状：300 个大版本各 1000 个单元、100 个小版本各 5 个单元，把 commit_id 的不同值个数定成 50
+    // 再收集统计，核对仓储读那 100 个小版本时实际发出的语句仍按主键逐个版本读。
+    const { seed } = await freshWorkspace('skewed-units');
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const root = (
+        await client.query<{ id: string }>(
+          "SELECT id FROM admin_private.commits WHERE team_id = $1 AND app_id = $2 AND kind = 'baseline'",
+          [seed.teamId, seed.appId]
+        )
+      ).rows[0].id;
+      await client.query(
+        `INSERT INTO admin_private.commits(team_id, app_id, id, parent_ids, kind, author_id, message, created_at, content_fingerprint)
+         SELECT $1, $2, size || '-' || i, ARRAY[$3], 'normal', $4, size || ' ' || i,
+           timestamptz '2026-12-01T00:00:00Z' + i * interval '1 second', encode(sha256(convert_to(size || '-' || i, 'UTF8')), 'hex')
+         FROM generate_series(1, 300) AS i CROSS JOIN unnest(ARRAY['big', 'skew']) AS size
+         WHERE size = 'big' OR i <= 100`,
+        [seed.teamId, seed.appId, root, admin.id]
+      );
+      await client.query(
+        `INSERT INTO admin_private.commit_changes(team_id, app_id, commit_id, sequence, unit_id, transaction_id, namespace,
+           entity, entity_id, operation, patch, inverse_patch, origin)
+         SELECT $1, $2, c.id, u, c.id || '-' || u, NULL, 'assets', 'AssetCategory', 'record-' || u, 'update',
+           jsonb_build_object('name', 'after ' || c.id), jsonb_build_object('name', 'before ' || c.id), 'local'
+         FROM admin_private.commits c
+         CROSS JOIN LATERAL generate_series(0, CASE WHEN c.id LIKE 'big-%' THEN 999 ELSE 9 END) AS u
+         WHERE c.team_id = $1 AND c.app_id = $2 AND c.kind = 'normal'
+         ORDER BY md5(c.id || '-' || u)`,
+        [seed.teamId, seed.appId]
+      );
+      await client.query('ALTER TABLE admin_private.commit_changes ALTER COLUMN commit_id SET (n_distinct = 50)');
+      await client.query('ANALYZE admin_private.commit_changes');
+      // 规模复测里这张表远大于 effective_cache_size（镜像默认 128 MB）：按缓存放不下整张表来估随机读的代价
+      await client.query("SET LOCAL effective_cache_size = '4MB'");
+      const statements: { sql: string; params: unknown[] }[] = [];
+      const recording = {
+        query: (sql: string, params: unknown[]) => {
+          statements.push({ sql, params });
+          return client.query(sql, params);
+        }
+      } as unknown as Pick<pg.PoolClient, 'query'>;
+      const ids = Array.from({ length: 100 }, (_, i) => `skew-${i + 1}`);
+      const store = new PgCommitStore(recording, seed.teamId, seed.appId);
+      const all = await store.changes(ids);
+      expect(all.size).toBe(100);
+      expect(all.get('skew-7')?.map(unit => unit.unitId).slice(0, 3)).toEqual(['skew-7-0', 'skew-7-1', 'skew-7-2']);
+      const some = await store.changes(['skew-3', 'skew-3', 'missing'], ['record-5', 'record-9']);
+      expect([...some.keys()]).toEqual(['skew-3']);
+      expect(some.get('skew-3')?.map(unit => unit.unitId)).toEqual(['skew-3-5', 'skew-3-9']);
+      expect(statements).toHaveLength(2);
+      for (const statement of statements) {
+        const result = await client.query<{ 'QUERY PLAN': { Plan: PlanNode }[] }>(
+          `EXPLAIN (FORMAT JSON) ${statement.sql}`,
+          statement.params
+        );
+        const plan = flatten(result.rows[0]['QUERY PLAN'][0].Plan);
+        expect(plan.filter(node => node['Relation Name'] === 'commit_changes').map(node => node['Node Type'])).toEqual([
+          'Index Scan'
+        ]);
+        expect(plan.map(node => node['Index Name'])).toContain('commit_changes_pkey');
+      }
+    } finally {
+      await client.query('ROLLBACK');
+      client.release();
+      await removeWorkspace(seed);
+    }
+  }, 60000);
   /** 非资产清单（项目 / 里程碑 / 标签）的工作区，免审批策略。 */
   async function planningWorkspace(appId: string) {
     const seed = { ...input, teamId: randomUUID(), appId, bootstrapKey: randomUUID(), schema: planningSchema };

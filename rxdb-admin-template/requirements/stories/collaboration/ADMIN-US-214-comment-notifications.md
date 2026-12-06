@@ -43,6 +43,8 @@ capabilities: []
 | 4   | 用户无权访问原 PR 或团队             | 通过通知链接打开     | 服务端拒绝读取并不泄露标题、记录值或评论内容                   | ✅   |
 | 5   | Angular、React、Vue 使用同一通知数据 | 查看通知和跳转       | 未读计数、上下文和跳转语义一致                                 | ✅   |
 
+接替注记（D-23，去向与证据入口以[旧 AC 连续性对照表](../../ac-continuity.md#admin-us-214-评论通知与增强讨论协作)为准）：AC#1 的入口位置与各类通知的呈现由 [ADMIN-US-265](ADMIN-US-265-review-inbox-notifications-presence-in-shell.md) 接替——顶栏通知铃铛（265 AC#1、AC#3），侧栏「通知」项与通知分区下线，旧地址 `/notifications` 转到变更请求页；新的通知类别由产生它的故事写入。「生成工作台范围内的未读通知并跳到正确的变更请求、讨论与字段」保留。AC#2～AC#5 不变。
+
 验收证据：engine 验证提及/订阅通知、当前用户已读状态与权限；三端主流程验证通知跳转、必须处理/未处理/我参与/当前版本筛选，处理后未解决筛选不再显示该线程且历史仍保留；双团队场景验证通知与数据授权边界。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`。
 
 ## 技术笔记

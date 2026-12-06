@@ -99,6 +99,14 @@ describe('页面顶栏', () => {
     expect(items[0].textContent).toContain('在线');
     expect(items[1].textContent).toContain('正在查看变更请求：Rename');
   });
+  it('外壳移动端判定下页头的在线成员只写人数（ADMIN-US-265 AC#5）', () => {
+    const presence = [{ userId: 'alice', sessionId: 's1', prId: null, recordId: null, branchId: null }];
+    const controller = { user: alice, online: true, feedLive: true, snapshot: snapshot({ presence }) };
+    const header = pageHeader(controller as unknown as CollaborationController, true);
+    const menu = header.querySelector<HTMLElement>('details[data-disclosure-key="presence"]')!;
+    expect(menu.dataset['compact']).toBe('true');
+    expect(menu.querySelector('summary')!.textContent).toBe('1 人在线');
+  });
   it('页头不再有「刷新团队状态」按钮：重读元数据走同步按钮旁的「检查更新」（ADMIN-US-230 AC#9）', () => {
     const workspace = { teamId: 'team', appId: 'assets', name: '团队甲' };
     const { header } = setup({ user: alice, snapshot: snapshot(), workspace, workspaces: [workspace] });

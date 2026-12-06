@@ -127,6 +127,12 @@ describe('接替留痕（ADMIN-US-257 步骤三）', () => {
     });
     expect(state.audit.at(-1)).toMatchObject({ action: 'succeed' });
     expect(JSON.stringify(state.audit.at(-1))).toContain('"overrides":1');
+    // 审计逐处写明覆盖的位置与写入时的记录名称（ADMIN-US-259 AC#2），不含被覆盖的取值
+    const audited = state.audit.at(-1)!.details['result'] as Record<string, unknown>;
+    expect(audited['overridden']).toEqual([
+      { recordId: 'cat', entity: 'AssetCategory', field: 'name', title: '我的', value: null }
+    ]);
+    expect(JSON.stringify(audited)).not.toContain('主干的');
 
     await act({
       type: 'submit',
@@ -173,6 +179,75 @@ describe('接替留痕（ADMIN-US-257 步骤三）', () => {
       ['added', 'extra', null],
       ['missing', 'only', null]
     ]);
+  });
+
+  it('更新前合并预览上的讨论（AC#6）：评论仍锚定原预览、能读回当时的值；已解决的必须处理讨论因结果变了在新预览上重新打开；新评论锚定新预览', async () => {
+    const bench = await create();
+    const { state, act, version, advance, workspace } = bench;
+    await advance('seed', before => ({ ...before, ...named('cat', '办公') }));
+    const start = state.head;
+    await act({ type: 'task', id: 'tiaojia', name: '调价', expectedHead: start });
+    const mine = await version('tiaojia-1', start, before => ({
+      ...before,
+      ...named('cat', '我的'),
+      ...named('only', '仅分支')
+    }));
+    await act({ type: 'upload', register: null, taskId: 'tiaojia', expectedHead: start, commits: [mine] });
+    await act({
+      type: 'submit',
+      id: 'pr',
+      taskId: 'tiaojia',
+      title: '调价',
+      description: '',
+      expectedSource: mine.commitId
+    });
+    const before = state.prs['pr'].candidateId!;
+    const thread = (id: string, candidateId: string, required: boolean) =>
+      act(
+        {
+          type: 'thread',
+          id,
+          prId: 'pr',
+          candidateId,
+          recordId: 'cat',
+          field: 'name',
+          body: id,
+          required,
+          mentions: []
+        },
+        admin
+      );
+    await thread('comment', before, false);
+    await thread('required', before, true);
+    await act({ type: 'resolve_thread', threadId: 'required', resolved: true, expectedRevision: 0 }, admin);
+    // 主干把同一字段改成别的值；作者更新时选主干的，接替分支不再改这个字段
+    const renamed = await advance('rename', current => ({ ...current, ...named('cat', '主干的') }));
+    const replay = await version('next-1', renamed, current => ({ ...current, ...named('only', '仅分支') }));
+    await act({
+      type: 'succeed',
+      id: 'next',
+      taskId: 'tiaojia',
+      expectedHead: mine.commitId,
+      base: renamed,
+      commits: [replay]
+    });
+    const regenerated = await act({
+      type: 'candidate',
+      prId: 'pr',
+      expectedRevision: state.prs['pr'].revision,
+      resolutions: []
+    });
+    const after = state.prs['pr'].candidateId!;
+    expect(after).not.toBe(before);
+    expect(regenerated).toMatchObject({ reopenedThreads: ['required'] });
+    expect(state.threads['required']).toMatchObject({ resolved: false, candidateId: before });
+    // 两条讨论仍锚定更新前的预览，读得回当时的值
+    expect(state.threads['comment']).toMatchObject({ candidateId: before, recordId: 'cat', field: 'name' });
+    const anchored = await workspace.candidate(admin, before);
+    expect(anchored.records['cat'].fields['name']).toBe('我的');
+    expect((await workspace.candidate(admin, after)).records['cat'].fields['name']).toBe('主干的');
+    await thread('fresh', after, false);
+    expect(state.threads['fresh']).toMatchObject({ candidateId: after });
   });
 
   it('从未更新过的分支送审：合并预览没有覆盖标注，也不读主干那一段', async () => {

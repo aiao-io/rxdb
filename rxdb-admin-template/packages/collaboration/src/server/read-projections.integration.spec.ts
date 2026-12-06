@@ -190,6 +190,8 @@ const projections = [
 const functions: [name: string, args: (head: string) => string][] = [
   ['admin_shared_records', () => 'NULL'],
   ['admin_commit_path', head => `'${head}', NULL`],
+  // 按页读的版本链（迁移 202612090254，ADMIN-US-254 AC#1 的查看改动）
+  ['admin_commit_path_page', head => `'${head}', NULL, 10`],
   ['admin_commit_lineage', () => `'commit-2'`],
   ['admin_commit_history', head => `'${head}', NULL, 10`],
   ['admin_commit_changes', () => `ARRAY['commit-1', 'commit-2']`],
@@ -1123,6 +1125,89 @@ describe('ADMIN-US-258 version history reads: records per version, origin branch
       reader(outsider).compare(entry, { head: sharedHead, root }, { older: base, newer: 'commit-counts', base })
     ).rejects.toMatchObject({ code: 'forbidden' });
   });
+
+  it('ADMIN-US-254 AC#1：查看改动按页读分支自己的版本链（admin_commit_path_page，每页 1～100 个），只读成员给出与整段读取相同的净改动', async () => {
+    // 一条三个版本的分支：新增一个分类、改它的名称、再把主干上的分类改名
+    const base = sharedHead;
+    const start: Records = (await reader(admin).records(entry, sharedHead)).records;
+    const states: Records[] = [
+      { ...start, paged: { entity: 'AssetCategory', fields: { name: 'Paged 1' } } },
+      { ...start, paged: { entity: 'AssetCategory', fields: { name: 'Paged 2' } } }
+    ];
+    states.push({ ...states[1], category: { entity: 'AssetCategory', fields: { name: 'Paged main' } } });
+    await op(admin, { type: 'task', id: 'paged-branch', name: 'Paged', expectedHead: base });
+    const commits = states.map((next, index) =>
+      taskCommit({
+        id: `paged-${index + 1}`,
+        parent: index ? `paged-${index}` : base,
+        authorId: admin.id,
+        message: `Paged ${index + 1}`,
+        changes: diffAssets(index ? states[index - 1] : start, next)
+      })
+    );
+    await op(admin, { type: 'upload', register: null, taskId: 'paged-branch', expectedHead: base, commits });
+    const head = 'paged-3';
+    const pageOf = (who: Identity, from: string, limit: number) =>
+      as(
+        who,
+        async client =>
+          (
+            await client.query<{ value: { id: string; parent_id: string }[] | null }>(
+              'SELECT public.admin_commit_path_page($1, $2, $3, $4, $5) AS value',
+              [teamId, 'assets', from, base, limit]
+            )
+          ).rows[0].value
+      );
+    const whole = (
+      await as(
+        reviewer,
+        async client =>
+          (
+            await client.query<{ value: { id: string }[] }>(
+              'SELECT public.admin_commit_path($1, $2, $3, $4) AS value',
+              [teamId, 'assets', head, base]
+            )
+          ).rows[0].value
+      )
+    ).map(link => link.id);
+    expect(whole).toEqual(['paged-3', 'paged-2', 'paged-1']);
+    // 每页一个：逐页接着读与整段读取得到同样的链，按远近排序
+    const paged: string[] = [];
+    for (let cursor: string | null = head; cursor && cursor !== base;) {
+      const page: { id: string; parent_id: string }[] = (await pageOf(reviewer, cursor, 1))!;
+      expect(page).toHaveLength(1);
+      paged.push(page[0].id);
+      cursor = page[0].parent_id;
+    }
+    expect(paged).toEqual(whole);
+    expect((await pageOf(reviewer, head, 100))!.map(link => link.id)).toEqual(whole);
+    expect((await pageOf(reviewer, head, 2))!.map(link => link.id)).toEqual(['paged-3', 'paged-2']);
+    for (const limit of [0, 101])
+      expect(
+        await attempt(
+          reviewer,
+          `SELECT public.admin_commit_path_page('${teamId}', 'assets', '${head}', NULL, ${limit})`
+        ),
+        `limit ${limit}`
+      ).toMatch(/1 to 100 versions per page/);
+    expect(await pageOf(outsider, head, 10)).toBeNull();
+    const expected = await reader(reviewer).compare(
+      entry,
+      { head: sharedHead, root },
+      { older: base, newer: head, base }
+    );
+    expect(expected).toEqual({
+      before: { category: start['category'] },
+      after: { category: states[2]['category'], paged: states[2]['paged'] },
+      changed: 2
+    });
+    await expect(reader(reviewer).branchChanges(entry, { head: sharedHead, root }, { base, head })).resolves.toEqual(
+      expected
+    );
+    await expect(
+      reader(outsider).branchChanges(entry, { head: sharedHead, root }, { base, head })
+    ).rejects.toMatchObject({ code: 'forbidden' });
+  });
 });
 
 describe('ADMIN-US-256 branch succession on the branch projection', () => {
@@ -1208,6 +1293,54 @@ describe('ADMIN-US-256 branch succession on the branch projection', () => {
       { id: 'side-new', succeeded_from: 'succession-old', origin_base: sideRoot, succeeded_by: null },
       { id: 'succession-old', succeeded_from: null, origin_base: null, succeeded_by: 'side-new' }
     ]);
+  });
+
+  it('admin_task_comparisons（ADMIN-US-257 步骤三）：接替比对行对成员与只读成员可见、带全部列，被移出成员与其他工作台读不到，匿名角色读不了，任何人都写不了', async () => {
+    /** 某个身份经投影读到的、这个工作区里这几条接替分支的比对行。 */
+    const comparisons = (who: Identity, workspace: { teamId: string; appId: string }, ids: string[]) =>
+      as(
+        who,
+        async client =>
+          (
+            await client.query(
+              `SELECT task_id, from_id, pr_id, previous_base, base, overrides, counts, marks, actor_id
+               FROM public.admin_task_comparisons
+               WHERE team_id = $1 AND app_id = $2 AND task_id = ANY($3::text[]) ORDER BY task_id`,
+              [workspace.teamId, workspace.appId, ids]
+            )
+          ).rows
+      );
+    // 上一条用例在两个工作区各登记了一次接替（版本链为空、与更新前一致）
+    const expected = [
+      {
+        task_id: 'succession-new',
+        from_id: 'succession-old',
+        pr_id: null,
+        previous_base: sharedHead,
+        base: sharedHead,
+        overrides: 0,
+        counts: { added: 0, missing: 0, changed: 0 },
+        marks: [],
+        actor_id: admin.id
+      }
+    ];
+    for (const who of [admin, reviewer])
+      expect(await comparisons(who, own, ['succession-new', 'side-new']), who.email).toEqual(expected);
+    for (const who of [revoked, outsider, sideApp])
+      expect(await comparisons(who, own, ['succession-new']), who.email).toEqual([]);
+    expect(await comparisons(sideApp, otherApp, ['succession-new', 'side-new'])).toEqual([
+      expect.objectContaining({ task_id: 'side-new', from_id: 'succession-old', actor_id: sideApp.id })
+    ]);
+    expect(await attempt('anon', 'SELECT task_id FROM public.admin_task_comparisons')).toMatch(/permission denied/);
+    // 投影只读：管理员对它的插入、修改与删除都被拒，比对行不变
+    for (const statement of [
+      `INSERT INTO public.admin_task_comparisons (team_id, app_id, task_id, from_id, previous_base, base, overrides, counts, marks, actor_id, at)
+       VALUES ('${own.teamId}', '${own.appId}', 'forged', 'x', 'x', 'x', 0, '{}', '[]', '${admin.id}', 0)`,
+      `UPDATE public.admin_task_comparisons SET overrides = 9 WHERE task_id = 'succession-new'`,
+      `DELETE FROM public.admin_task_comparisons WHERE task_id = 'succession-new'`
+    ])
+      expect(await attempt(admin, statement), statement).toMatch(/permission denied|cannot (insert|update|delete)/);
+    expect(await comparisons(admin, own, ['succession-new', 'forged'])).toEqual(expected);
   });
 });
 
@@ -1686,6 +1819,43 @@ describe('ADMIN-US-265 待我审核的读取函数（admin_review_inbox）与 ap
     } finally {
       await act(people.admin, { type: 'policy', stages: [stage], expectedVersion: 3 });
     }
+  }, 60000);
+
+  it('变更请求分页（admin_pr_page，「我发起的」「全部」）：按作者或不筛、从新到旧逐页读完，与表里的顺序一致、不漏不重，已合并的照常列出；只读成员读得到，非成员报 forbidden，匿名被拒，条数越界报 22023', async () => {
+    const ordered = async (author: Identity | null) =>
+      (
+        await pool.query<{ id: string }>(
+          `SELECT id FROM admin_private.prs WHERE team_id = $1 AND app_id = $2 AND ($3::text IS NULL OR author_id = $3)
+           ORDER BY seq DESC`,
+          [...scoped, author?.id ?? null]
+        )
+      ).rows.map(row => row.id);
+    const walk = async (who: Identity, author: Identity | null) => {
+      const ids: string[] = [];
+      let before: number | null = null;
+      do {
+        const page = await reader(who).prPage(entry, { authorId: author?.id ?? null, before, limit: 4 });
+        ids.push(...page.prs.map(pr => pr.id));
+        before = page.nextBefore;
+      } while (before !== null);
+      return ids;
+    };
+    const editors = await walk(people.reviewer, people.editor);
+    expect(editors).toEqual(await ordered(people.editor));
+    expect(editors).toContain('merged');
+    expect(editors).not.toContain('by-admin');
+    expect(await walk(people.viewer, null)).toEqual(await ordered(null));
+    expect(await walk(people.admin, people.admin)).toEqual(['by-admin']);
+    const first = await reader(people.editor).prPage(entry, { authorId: people.editor.id, before: null, limit: 1 });
+    expect(first.prs[0]).toMatchObject({ authorId: people.editor.id, status: expect.any(String) });
+    await expect(
+      reader(people.stranger).prPage(entry, { authorId: null, before: null, limit: 10 })
+    ).rejects.toMatchObject({ code: 'forbidden' });
+    const call = 'SELECT public.admin_pr_page($1, $2, NULL, $3, NULL) AS value';
+    expect(await attempt('anon', call, [...scoped, 10])).toMatch(/permission denied/);
+    await expect(
+      as(people.reviewer, client => client.query(call, [...scoped, 501]))
+    ).rejects.toMatchObject({ code: '22023' });
   }, 60000);
 
   it('非成员与被移出的成员读到 NULL（读取层按空处理），匿名被拒（AC#6）', async () => {

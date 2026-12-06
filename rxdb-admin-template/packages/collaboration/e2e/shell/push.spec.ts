@@ -1,9 +1,12 @@
 import { expect, test, type Page, type Request } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 import { testPointsKey } from '../../src/client/test-points.js';
 import { roleFixture, type RoleFixture, type RoleSpace } from '../fixtures.js';
 import {
   accountContext,
+  act,
   anotherDevice,
+  api,
   branchChip,
   checkUpdates,
   createRecord,
@@ -11,6 +14,9 @@ import {
   deleteRecord,
   editRecord,
   enterWorkbench,
+  entityTab,
+  exchangeCommit,
+  expectForbidden,
   expectList,
   fillSettled,
   holdRealtime,
@@ -23,11 +29,13 @@ import {
   pushRound,
   rows,
   scope,
+  spaceSnapshot,
   state,
   syncAction,
   syncGroup,
   t,
-  tPattern
+  tPattern,
+  unsavedForm
 } from '../support/index.js';
 
 /**
@@ -143,6 +151,7 @@ test('确认条按实体分组列出每条记录与字段的改前改后，取�
   // 下一步指向主动作（ADMIN-US-262）：需要审核时是送审
   await expect(result).toHaveText(/已推送 3 项到分支「调整报价」，主干未变。下一步：送审/);
   await expect(badge(page)).toHaveCount(0);
+  await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'pushed');
   expect(await round(page)).toBe(start + 1);
   const after = await branchVersions(page, fixture, space, taskId);
   expect(after.head).toBe(head);
@@ -407,17 +416,27 @@ test('修改超过单个版本的上限（用例把上限调小，使修改需�
   await pushButton(page).click();
   await expect(sheet(page)).toBeVisible();
   await expect(sheet(page).getByTestId('push-confirm-batches')).toHaveAttribute('data-batches', '3');
-  // 第二批的上传断网：第一批照常上传
+  // 第二批的上传断网：第一批照常上传，先拖住它，看同步按钮上的进度
   let uploadsSeen = 0;
+  let releaseFirst: () => void = () => undefined;
+  const firstHeld = new Promise<void>(resolve => (releaseFirst = resolve));
   await page.route('**/collaboration-api/workspaces/*/*/commands', async route => {
     const body = route.request().postDataJSON() as { type?: string } | null;
     if (body?.type !== 'upload') return route.fallback();
     uploadsSeen += 1;
     if (uploadsSeen >= 2) return route.abort('internetdisconnected');
+    await firstHeld;
     return route.fallback();
   });
   const start = await round(page);
   await sheet(page).getByTestId('push-confirm-submit').click();
+  // 本机先拆成 3 个版本（平台一次存成，业务表不改写，列表不变），再逐批上传：同步按钮写明第几批、共几批
+  await expect(syncGroup(page).getByTestId('sync-upload-progress')).toHaveText(
+    t('第 {v0} 批，共 {v1} 批', { v0: 1, v1: 3 }),
+    { timeout: 30_000 }
+  );
+  await expectList(page, '资产分类', 'name', ['办公', '旧分类', '批一', '批二', '批三', '批四', '批五']);
+  releaseFirst();
   await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(start + 1), { timeout: 60_000 });
   const result = page.getByTestId('sync-result');
   await expect(result).toHaveAttribute('data-kind', 'failure');
@@ -444,4 +463,179 @@ test('修改超过单个版本的上限（用例把上限调小，使修改需�
   ).toEqual([]);
   await expect(badge(page)).toHaveCount(0);
   await expectList(page, '资产分类', 'name', ['办公', '旧分类', '批一', '批二', '批三', '批四', '批五']);
+});
+
+test('有未保存的输入时点推送：确认条不打开，焦点移到该表单并提示先保存或取消，保存之后才能推送；离线时推送入口停用并写明原因，不存版本、不发请求，联网后 ↑N 不变、也不自动推送（ADMIN-US-229 AC#5）', async ({
+  page
+}) => {
+  const sent = uploads(page);
+  const { fixture, space, taskId } = await editorOnBranch(page, '未保存时推送');
+  const before = await branchVersions(page, fixture, space, taskId);
+  await createRecord(page, '资产分类', { 分类名: '已保存的' });
+  await expect(badge(page)).toHaveText('1');
+  await entityTab(page, '资产分类');
+  await unsavedForm(page, '还没保存的');
+  // 焦点先离开表单，才看得出是推送把它移回去的
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  const uploadsBefore = sent.length;
+  // 表单是模态对话框，鼠标点不到顶栏：直接派发点击，走真实的点击处理
+  await pushButton(page).dispatchEvent('click');
+  await expect(page.getByText('先在编辑界面里保存或取消未保存的输入', { exact: true })).toBeVisible();
+  await expect(sheet(page)).toHaveCount(0);
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const focused = document.activeElement;
+        return !!focused?.matches('input, textarea, select') && !!focused.closest('[role="dialog"], dialog');
+      })
+    )
+    .toBe(true);
+  expect(sent.length).toBe(uploadsBefore);
+  await expect(badge(page)).toHaveText('1');
+  // 保存之后才能推送
+  await page.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(badge(page)).toHaveText('2');
+  await expect(await pushRound(page)).toHaveAttribute('data-kind', 'success');
+  expect((await branchVersions(page, fixture, space, taskId)).versions).toHaveLength(before.versions.length + 1);
+  // 离线：入口停用并写明原因，回车不打开确认条、不存版本、不发请求
+  await createRecord(page, '资产分类', { 分类名: '离线前保存的' });
+  await expect(badge(page)).toHaveText('1');
+  const start = await round(page);
+  const offlineBefore = sent.length;
+  await page.context().setOffline(true);
+  await expect(pushButton(page)).toHaveAttribute('aria-disabled', 'true');
+  await expect(pushButton(page)).toHaveAccessibleDescription(/当前离线/);
+  await pushButton(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(sheet(page)).toHaveCount(0);
+  expect(await round(page)).toBe(start);
+  // 联网后 ↑N 不变，也不自动推送：没有上传、轮次不变、云端版本数不变
+  await page.context().setOffline(false);
+  await expect(pushButton(page)).not.toHaveAttribute('aria-disabled', 'true', { timeout: 30_000 });
+  await expect(pushButton(page)).toHaveAttribute('data-action', 'push');
+  await expect(badge(page)).toHaveText('1');
+  expect(sent.length).toBe(offlineBefore);
+  expect(await round(page)).toBe(start);
+  expect((await branchVersions(page, fixture, space, taskId)).versions).toHaveLength(before.versions.length + 1);
+});
+
+/** 绕过界面发一条命令，断言服务端以 `status` 与错误码 `code` 拒绝，且前后空间的分支、版本、主干头与变更请求都没有变化。 */
+async function expectRejected(
+  page: Page,
+  fixture: RoleFixture,
+  command: Record<string, unknown>,
+  status: number,
+  code: string
+) {
+  const before = await spaceSnapshot(page, fixture, fixture.workbench);
+  const response = await api(page, fixture.workbench, command);
+  expect(response.status, JSON.stringify(response.body)).toBe(status);
+  expect(response.body['error']).toBe(code);
+  expect(await spaceSnapshot(page, fixture, fixture.workbench)).toEqual(before);
+}
+
+test('没有编辑权的审核者与只读成员：同步按钮不出现推送态，绕过界面发带登记信息的上传被以 forbidden 拒绝；编辑者绕过界面向他人的分支上传（带与不带登记信息）、以不在主干历史上的版本为起点登记、上传作者写成他人的版本、用已上传过的版本标识配不同内容再上传，各被拒并返回各自的原因，云端零变化（ADMIN-US-229 AC#8）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  const fixture = await roleFixture(page.request);
+  const space = fixture.workbench;
+  const { editor, merger, reviewer, viewer } = fixture.accounts;
+  // 另一名成员（合并者）的一条已推送分支
+  const mergerSide = await accountContext(browser, baseURL, merger);
+  await enterWorkbench(mergerSide.page);
+  const main = (await state(mergerSide.page, fixture, space)).head;
+  const othersBranch = `others-${randomUUID()}`;
+  await act(mergerSide.page, space, { type: 'task', id: othersBranch, name: '合并者的分支', expectedHead: main });
+  const othersHead = `commit-${othersBranch}`;
+  await act(mergerSide.page, space, {
+    type: 'upload',
+    register: null,
+    taskId: othersBranch,
+    expectedHead: main,
+    commits: [exchangeCommit(othersHead, main, merger.id, '合并者的版本', insertCategory('合并者的分类'))]
+  });
+  await mergerSide.context.close();
+  // 没有编辑权的两个账号：同步按钮不出现推送态；带登记信息的上传被以 forbidden 拒绝
+  for (const account of [reviewer, viewer]) {
+    const side = await accountContext(browser, baseURL, account);
+    await enterWorkbench(side.page);
+    await expect(syncAction(side.page)).not.toHaveAttribute('data-action', 'push');
+    await expect(syncGroup(side.page).getByTestId('sync-pushable-count')).toHaveCount(0);
+    const id = `no-edit-${randomUUID()}`;
+    await expectForbidden(side.page, fixture, space, {
+      type: 'upload',
+      taskId: id,
+      register: { name: id, base: main },
+      expectedHead: main,
+      commits: [exchangeCommit(`commit-${id}`, main, account.id, '越权的版本', insertCategory(`越权-${id}`))]
+    });
+    await side.context.close();
+  }
+  // 编辑者：先有一条自己的已推送分支（它的版本标识用来做「同标识不同内容」）
+  await login(page, editor);
+  await enterWorkbench(page);
+  const own = `own-${randomUUID()}`;
+  await act(page, space, { type: 'task', id: own, name: '编辑者的分支', expectedHead: main });
+  const ownCommit = `commit-${own}`;
+  await act(page, space, {
+    type: 'upload',
+    register: null,
+    taskId: own,
+    expectedHead: main,
+    commits: [exchangeCommit(ownCommit, main, editor.id, '编辑者的版本', insertCategory('编辑者的分类'))]
+  });
+  // 向其他成员的分支上传：带与不带登记信息都以 forbidden 拒绝
+  for (const register of [null, { name: '合并者的分支', base: main }])
+    await expectForbidden(page, fixture, space, {
+      type: 'upload',
+      taskId: othersBranch,
+      register,
+      expectedHead: othersHead,
+      commits: [exchangeCommit(randomUUID(), othersHead, editor.id, '越界', insertCategory(`越界-${randomUUID()}`))]
+    });
+  // 以不在主干历史上的版本（其他成员分支上的版本）为起点登记分支：ancestry
+  const offMain = `off-main-${randomUUID()}`;
+  await expectRejected(
+    page,
+    fixture,
+    {
+      type: 'upload',
+      taskId: offMain,
+      register: { name: offMain, base: othersHead },
+      expectedHead: othersHead,
+      commits: [exchangeCommit(`commit-${offMain}`, othersHead, editor.id, '游离起点', insertCategory(offMain))]
+    },
+    409,
+    'ancestry'
+  );
+  // 上传作者写成其他成员的版本：forbidden
+  const forged = `forged-${randomUUID()}`;
+  await expectForbidden(page, fixture, space, {
+    type: 'upload',
+    taskId: forged,
+    register: { name: forged, base: main },
+    expectedHead: main,
+    commits: [exchangeCommit(`commit-${forged}`, main, merger.id, '冒名的版本', insertCategory(forged))]
+  });
+  // 用已上传过的版本标识配不同内容再上传：idempotency
+  const reused = `reused-${randomUUID()}`;
+  await expectRejected(
+    page,
+    fixture,
+    {
+      type: 'upload',
+      taskId: reused,
+      register: { name: reused, base: main },
+      expectedHead: main,
+      commits: [exchangeCommit(ownCommit, main, editor.id, '不同的内容', insertCategory('不同的内容'))]
+    },
+    409,
+    'idempotency'
+  );
+  // 主干与其他成员的分支不变
+  const after = await state(page, fixture, space);
+  expect(after.head).toBe(main);
+  expect(after.tasks.find(task => task.id === othersBranch)?.head).toBe(othersHead);
 });

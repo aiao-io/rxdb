@@ -19,6 +19,8 @@ import {
   type InvitationPreview,
   type Permission,
   type Presence,
+  prPageSize,
+  type PullRequest,
   type PullRequestDetail,
   type QuotaSettings,
   type Records,
@@ -83,6 +85,7 @@ import {
   recordsPending,
   type PendingRequest
 } from './pending-requests.js';
+import type { PendingRow } from './pending-rows.js';
 import type { PullSummary } from './pull-summary.js';
 import { mirrorMoveName } from './repair-dialog.js';
 import { indexedDbRepairStore, type RepairStore } from './repair-store.js';
@@ -127,6 +130,14 @@ import { WorkspaceFeed, type FeedStatus } from './workspace-feed.js';
 /** 待我审核（ADMIN-US-265）：变更请求标识（按写入顺序）与读取时间。 */
 export interface ReviewInbox {
   readonly ids: readonly string[];
+  readonly readAt: number;
+}
+/** 变更请求页里按服务端分页读取的两组（ADMIN-US-265）：我发起的（按作者）、全部（不筛）。 */
+export type ChangeRequestListKey = 'mine' | 'all';
+/** 一组变更请求的分页读取结果（ADMIN-US-265）：已读到的变更请求（新的在前）、还有没有更早的、读取时间。 */
+export interface ChangeRequestList {
+  readonly prs: readonly PullRequest[];
+  readonly earlier: boolean;
   readonly readAt: number;
 }
 export type { WorkspaceEntry } from '../reader.js';
@@ -395,6 +406,14 @@ export class CollaborationController extends EventTarget {
   private inbox: { readonly value: ReviewInbox; readonly generation: number } | undefined;
   /** 待我审核的读取序号：只认最后一次发出的读取。 */
   private inboxTicket = 0;
+  /**
+   * 「我发起的」「全部」两组（{@link CollaborationController.changeRequestList}）：每组读了几页、最近一次读取结果、读它时的代次与读取序号。
+   * 第一次要列表时建立，之后随修订号前进按同样的页数重读。
+   */
+  private readonly requestLists = new Map<
+    ChangeRequestListKey,
+    { pages: number; ticket: number; generation: number; value: ChangeRequestList | null }
+  >();
   /** 待处理的失效通知（按到达顺序）与正在处理它们的任务。 */
   private signals: WorkspaceSignal[] = [];
   private draining?: Promise<void>;
@@ -970,8 +989,33 @@ export class CollaborationController extends EventTarget {
       this.feed.start(workspace, { userId: this.user.id, sessionId: this.sessionId });
     this.startRevisionWatch();
     await this.refreshGrants(epoch);
-    this.assertDraftAccess();
     this.changed();
+  }
+  /**
+   * 变更请求页「我发起的」「全部」两组（ADMIN-US-265）：经读取函数 `admin_pr_page` 按作者（「全部」不筛）、按写入顺序分页读取，不在团队页
+   * 窗口的最近 {@link teamWindowSize} 条里筛选。同 {@link CollaborationController.prDetail}：同步返回最近一次读到的结果，还没读过（或换了账号与
+   * 工作台之后）时返回 null 并在后台读第一页。之后每份修订号前进的团队页按已读的页数重读；离线时不读，保留上次的结果与读取时间。
+   *
+   * @param key - 哪一组
+   * @returns 已读到的变更请求（新的在前）、还有没有更早的与读取时间；还没读到时为 null
+   */
+  changeRequestList(key: ChangeRequestListKey): ChangeRequestList | null {
+    const known = this.requestLists.get(key);
+    if (known?.generation === this.generation) return known.value;
+    this.requestLists.set(key, { pages: 1, ticket: 0, generation: this.generation, value: null });
+    void this.readChangeRequests(key);
+    return null;
+  }
+  /**
+   * 「我发起的」「全部」多读一页更早的（ADMIN-US-265）：页数加一，从头按页数重读（翻页之间有新的变更请求时不漏不重）。
+   *
+   * @param key - 哪一组
+   */
+  async loadEarlierChangeRequests(key: ChangeRequestListKey): Promise<void> {
+    const known = this.requestLists.get(key);
+    if (known?.generation !== this.generation) return;
+    known.pages++;
+    await this.readChangeRequests(key);
   }
   /** 多读一窗更早的 PR。 */
   async loadEarlierPrs(): Promise<void> {
@@ -1018,6 +1062,16 @@ export class CollaborationController extends EventTarget {
   trackPresence(prId: string | null, recordId: string | null): void {
     this.viewing = { prId, recordId };
     this.reportPresence();
+  }
+  /**
+   * 一条本机分支的未推送清单（ADMIN-US-235 AC#4：停在「主干」时放弃已合并分支上的修改），见 {@link TeamTasks.branchRows}。
+   * @param taskId - 分支
+   * @returns 一条记录一行
+   */
+  branchRows(taskId: string): Promise<PendingRow[]> {
+    const scope = this.pendingScope();
+    demand(scope, 'locked', '先进入工作台');
+    return this.tasks.branchRows({ ...scope, taskId });
   }
   /** 当前工作台的待确认请求（ADMIN-US-232），按首次发出时间排列；没登录或没进入工作台时为空。 */
   pendingRequests(): PendingRequest[] {
@@ -1303,15 +1357,16 @@ export class CollaborationController extends EventTarget {
    * 名称；当前有修改时按用户的选择——`carry` 把这些修改带到新分支（仅在此设备的分支只改记录；已推送的分支经三方判定整组搬过去，
    * ADMIN-US-273），`stay` 修改留在原分支、在本机主干头新建。
    * @param leaving 当前分支此刻的 ↑N（留在原分支时记进它的本机记录）。
+   * @param merged 原分支已合并（ADMIN-US-235 的搬到新分支）：没被云端接受的版本一并带走，见 {@link TeamTasks.carryPushed}。
    */
-  async createBranch(name: string, mode: 'carry' | 'stay', leaving = 0): Promise<void> {
+  async createBranch(name: string, mode: 'carry' | 'stay', leaving = 0, merged = false): Promise<void> {
     this.assertSaved();
     demand(this.task && this.user && this.workspace, 'missing', '先打开分支');
     const open = this.task;
     const others = this.ownBranchNames();
     const label = name.trim();
     demand(label, 'invalid', '名称不能为空');
-    if (mode === 'carry' && open.registered) return this.carryPushed(open, label, others);
+    if (mode === 'carry' && open.registered) return this.carryPushed(open, label, others, merged);
     if (open.nameSource === 'unnamed' || mode === 'carry') {
       const view = await this.current(
         open.nameSource === 'unnamed' ?
@@ -1359,7 +1414,7 @@ export class CollaborationController extends EventTarget {
       demand(open?.context.taskId === branchId, 'missing', '分支不存在');
       const count = this.tasks.ledger.read(open.context)?.unpushed ?? 0;
       const name = this.freeName(tx('{v0}（合并后的修改）', { v0: open.name }));
-      const outcome = await this.createBranch(name, 'carry').then(
+      const outcome = await this.createBranch(name, 'carry', 0, true).then(
         (): MergedMove => ({ state: 'moved', taskId: this.task!.context.taskId, name, count }),
         (error: unknown): MergedMove => {
           if (error instanceof CollaborationError && error.code === 'carry')
@@ -1368,6 +1423,7 @@ export class CollaborationController extends EventTarget {
         }
       );
       this.tasks.ledger.write(open.context, current => ({ ...current!, mergedMove: outcome }));
+      if (outcome.state === 'moved') this.dropUploadRequests(branchId);
       return outcome;
     } finally {
       if (away) await this.switchBranch(origin && origin.nameSource !== 'unnamed' ? origin.context.taskId : null);
@@ -2650,8 +2706,10 @@ export class CollaborationController extends EventTarget {
     this.forgetRejoined(data);
     this.snapshot = { ...data, presence: this.visibleSessions(data) };
     this.readAt = Date.now();
-    // 待我审核随团队页重读（ADMIN-US-265）：修订号变了或还没读过时
+    // 待我审核随团队页重读（ADMIN-US-265）：修订号变了或还没读过时；「我发起的」「全部」读过的组在修订号变了时按已读的页数重读
     if (previous?.revision !== data.revision || !this.reviewInbox) void this.readReviewInbox();
+    if (previous && previous.revision !== data.revision)
+      for (const key of this.requestLists.keys()) void this.readChangeRequests(key);
     // 主干保护进此设备的缓存（ADMIN-US-243）：离线时「主干保护」页只读显示上次读到的配置与读取时间
     if (this.user) {
       const scope = { userId: this.user.id, teamId: data.teamId, appId: data.appId };
@@ -2703,16 +2761,6 @@ export class CollaborationController extends EventTarget {
       (error: unknown) => !(error instanceof CollaborationError && lockingCodes.includes(error.code))
     );
     if (!readable) await this.lockTeam();
-  }
-  /**
-   * 已打开的分支必须仍属于本人，否则锁定（移交之后，ADMIN-US-254 接手）。降权不在这里处理：没有编辑权的成员留在工作台与
-   * 当前分支，写入口与推送随授权快照停用，未推送的修改照常显示（ADMIN-US-233 AC#1）。
-   */
-  private assertDraftAccess(): void {
-    // 「主干」位置（未命名的工作分支，ADMIN-US-249）不是谁的分支，只读成员也停在这里
-    if (!this.task?.registered || !this.snapshot || this.task.nameSource === 'unnamed') return;
-    const task = this.snapshot.tasks.find(t => t.id === this.task?.context.taskId);
-    demand(task?.ownerId === this.user?.id, 'forbidden', '分支编辑权限已撤销');
   }
   /** 失效通知到达：排队，按到达顺序合并处理，处理期间到达的通知合进下一批。 */
   private onSignal(signal: WorkspaceSignal): void {
@@ -2789,7 +2837,6 @@ export class CollaborationController extends EventTarget {
         })
       });
     if (kinds.has('members')) await this.refreshGrants(epoch);
-    this.assertDraftAccess();
     this.changed();
   }
   /** 撤权事件：自己被撤权立即锁定（停止接收频道消息、锁定团队上下文）；他人被撤权立即从在线列表移除。 */
@@ -2843,6 +2890,33 @@ export class CollaborationController extends EventTarget {
       this.changed();
     } catch (error) {
       if (ticket === this.inboxTicket && generation === this.generation) this.contentFailed(error);
+    }
+  }
+  /**
+   * 按已读的页数读一组变更请求（{@link CollaborationController.changeRequestList}）：离线、没有工作台或这一组不属于当前代次时不读；只认最后一次
+   * 发出的读取，换了账号与工作台之后读到的作废。
+   */
+  private async readChangeRequests(key: ChangeRequestListKey): Promise<void> {
+    const workspace = this.workspace;
+    const known = this.requestLists.get(key);
+    if (!workspace || !this.online || known?.generation !== this.generation) return;
+    const ticket = ++known.ticket;
+    const authorId = key === 'mine' ? (this.user?.id ?? null) : null;
+    if (key === 'mine' && authorId === null) return;
+    try {
+      const prs: PullRequest[] = [];
+      let before: number | null = null;
+      for (let page = 0; page < known.pages; page++) {
+        const read = await this.reader.prPage(workspace, { authorId, before, limit: prPageSize.default });
+        prs.push(...read.prs);
+        before = read.nextBefore;
+        if (before === null) break;
+      }
+      if (ticket !== known.ticket || known.generation !== this.generation) return;
+      known.value = { prs, earlier: before !== null, readAt: Date.now() };
+      this.changed();
+    } catch (error) {
+      if (ticket === known.ticket && known.generation === this.generation) this.contentFailed(error);
     }
   }
   /** 按本页面的查看位置与所在分支上报在线状态（{@link CollaborationController.trackPresence}）。 */
@@ -3390,6 +3464,17 @@ export class CollaborationController extends EventTarget {
   private skipLanding(skip: MergeLandingSkip): void {
     this.landingSkip = skip;
     console.warn('[merge-landing] skipped', skip);
+  }
+  /**
+   * 撤下一条已合并分支上的待确认上传（ADMIN-US-235 AC#3）：没被接受的版本已随搬到新分支带走（服务端没有收到，已合并的分支也不再收），
+   * 它们的结果不确定条目随之消失。
+   */
+  private dropUploadRequests(branchId: string): void {
+    const scope = this.pendingScope();
+    if (!scope) return;
+    for (const request of this.pendingRequests())
+      if (request.type === 'upload' && request.branchId === branchId)
+        this.tasks.ledger.removePending(scope, request.operationId);
   }
   /**
    * 拉取落地之后停在已合并的分支上（ADMIN-US-235）：没有未推送的修改就回到「主干」（AC#2）；有、还没处理过时搬到新分支（AC#3、AC#4）。
@@ -4080,6 +4165,8 @@ export class CollaborationController extends EventTarget {
     // 逐批上传的进度（ADMIN-US-229 AC#7）：这一轮开始时还没传上去的版本数，每传完一批加上这批的版本数
     const pending = await this.tasks.database?.tree.exportCommits({ afterCommitId: this.task.remoteHead });
     this.uploadProgress = { done: 0, total: pending?.commits.length ?? 0 };
+    // 第一批上传之前就写明「第 1 批，共 n 批」
+    this.changed();
     for (;;) {
       this.tasks.assert(context, epoch);
       const next = await this.current(this.tasks.nextUpload(context), viewEpoch);
@@ -4121,13 +4208,13 @@ export class CollaborationController extends EventTarget {
    * 整组带走之后停到新分支上；带不走（`carry`）、有未确认的推送（`pending`）或中途失败时内核已回到原分支，这里重挂原分支，
    * 再把原因交给调用方（新建分支对话框写明、对话框保留）。
    */
-  private async carryPushed(open: TaskView, label: string, others: readonly string[]): Promise<void> {
+  private async carryPushed(open: TaskView, label: string, others: readonly string[], merged: boolean): Promise<void> {
     const schema = await this.current(this.loadSchema());
     this.closeTask();
     this.changed();
     const epoch = ++this.generation;
     try {
-      this.showTask(await this.current(this.tasks.carryPushed(open.context, label, others, schema), epoch));
+      this.showTask(await this.current(this.tasks.carryPushed(open.context, label, others, schema, { merged }), epoch));
     } catch (error) {
       this.showTask(await this.current(this.tasks.view(open.context), epoch));
       throw error;

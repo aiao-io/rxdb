@@ -148,7 +148,19 @@ export const auditFields: { readonly [T in AuditedCommand]: AuditFieldSpec<T> } 
   fork: { command: ['id', 'name', 'taskId', 'expectedHead'], result: ['taskId', 'head'], counts: commitCount },
   succeed: {
     command: ['id', 'taskId', 'expectedHead', 'base'],
-    result: ['taskId', 'head', 'succeededFrom', 'base', 'previousBase', 'originBase', 'prId', 'overrides', 'mismatches']
+    result: [
+      'taskId',
+      'head',
+      'succeededFrom',
+      'base',
+      'previousBase',
+      'originBase',
+      'prId',
+      'overrides',
+      'mismatches',
+      // 逐处的覆盖位置（ADMIN-US-259 AC#2）：记录、字段与写入时的记录名称，不含取值
+      ['overridden', ['recordId', 'entity', 'field', 'title', 'value']]
+    ]
   },
   rename_task: { command: ['taskId', 'name', 'expectedRevision'], result: branchStateResult },
   archive_task: { command: ['taskId', 'expectedRevision'], result: branchStateResult },

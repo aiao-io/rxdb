@@ -1,4 +1,12 @@
-import type { Audit, CandidateSummary, Member, PullRequestDetail, Resolution, Stage } from '../model.js';
+import type {
+  Audit,
+  CandidateSummary,
+  Member,
+  PullRequestDetail,
+  Resolution,
+  SchemaManifest,
+  Stage
+} from '../model.js';
 import { schemaModel } from '../schema.js';
 import {
   auditActionsOf,
@@ -6,6 +14,7 @@ import {
   auditCategories,
   auditCategoryLabels,
   auditObjects,
+  auditOverrides,
   auditPerson,
   auditProtectionName,
   auditSentence,
@@ -13,6 +22,7 @@ import {
   type AuditActor,
   type AuditCategory,
   type AuditContext,
+  type AuditOverrides,
   type AuditPerson
 } from './audit-text.js';
 import type { AuditFeedFilter, AuditFeedView } from './audit-timeline.js';
@@ -33,7 +43,7 @@ import {
 } from './elements.js';
 import { dateTime, timeElement, trunkVersionLabel, versionLabel, versionTitle } from './format.js';
 import { historyPath } from './history-view.js';
-import { fieldText } from './labels.js';
+import { fieldText, nameText } from './labels.js';
 import { titleOf } from './records-view.js';
 import { workbenchPath } from './space-directory.js';
 import { tx } from './translate.js';
@@ -325,9 +335,47 @@ function entry(event: Audit, view: EntryView): HTMLElement {
   line.append(auditSentence(description));
   const meta = element('div', '', 'flex flex-wrap items-center gap-x-3 text-xs text-base-content/70');
   meta.append(timeElement(event.at), technicalDetails(event, actor.run, disclosures));
-  item.append(line, meta);
+  item.append(line);
+  const overrides = description.registered ? auditOverrides(event) : null;
+  if (overrides) item.append(overridesNode(overrides, view.controller.schema()));
+  item.append(meta);
   if (description.registered && mergeActions.includes(event.action)) item.append(mergeTrace(event, actor, view));
   return item;
+}
+
+/**
+ * 接替条目的留痕（`audit-entry-overrides`，ADMIN-US-257 AC#3、ADMIN-US-259 AC#2）：先写两个处数——覆盖了主干的更新与与更新前不一致的，
+ * 再逐处列出覆盖所在的记录与字段（`audit-entry-override`）：记录用写入时记下的显示名，字段用数据模式里的标签（数据模式还没读到时写字段名），
+ * 整条记录的情形写「整条记录」；逐处记下的位置少于总处数时写明另有几处。
+ */
+function overridesNode(overrides: AuditOverrides, schema: SchemaManifest | undefined): HTMLElement {
+  const node = element('div', '', 'text-sm');
+  node.dataset['testid'] = 'audit-entry-overrides';
+  node.dataset['overrides'] = String(overrides.total);
+  node.dataset['mismatches'] = String(overrides.mismatches);
+  const counts = tx('覆盖了主干的更新 {v0} 处，与更新前不一致 {v1} 处', {
+    v0: overrides.total,
+    v1: overrides.mismatches
+  });
+  node.append(element('p', counts, 'font-medium', true));
+  if (overrides.places.length) {
+    const list = element('ul', '', 'list-disc pl-5');
+    for (const place of overrides.places) {
+      const label =
+        place.field === null ? tx('整条记录')
+        : schema ? tx(fieldText(schema, place.entity, place.field))
+        : place.field;
+      const item = element('li', '', '', true);
+      item.dataset['testid'] = 'audit-entry-override';
+      item.dataset['recordId'] = place.recordId;
+      item.append(withUserContent('{v0} · {v1}', { v0: nameText(place.entity, place), v1: label }, 'v0'));
+      list.append(item);
+    }
+    node.append(list);
+  }
+  const rest = overrides.total - overrides.places.length;
+  if (rest > 0) node.append(element('p', tx('另有 {v0} 处未逐一列出', { v0: rest }), 'text-base-content/70', true));
+  return node;
 }
 
 /** 技术详情（`audit-entry-details`）：默认收起，展开才生成；列出标识与完整时间，不出现 JSON。 */

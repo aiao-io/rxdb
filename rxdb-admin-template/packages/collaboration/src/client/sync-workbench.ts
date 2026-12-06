@@ -36,7 +36,7 @@ import {
   type AttentionSource,
   type AttentionStorage
 } from './attention.js';
-import { BranchManagement, deletedItems, transferredItems } from './branch-management.js';
+import { BranchManagement, deletedItems, transferredItems, transferredNotices } from './branch-management.js';
 import { priorHistoryDialog } from './branch-update-view.js';
 import {
   confirmBranchUpdate,
@@ -570,6 +570,8 @@ export class SyncWorkbench {
   #permissionSince: number | null = null;
   /** 权限变化条目此刻覆盖的角色变更通知（{@link SyncWorkbench.#followNoticeReads}） */
   #covered: readonly string[] = [];
+  /** 「分支已移交」条目上一次承接的通知（ADMIN-US-254 AC#9）：条目消失时这些通知记进待补发的已读。 */
+  #transferHeld: readonly string[] = [];
   /** 正在补发已读 */
   #sendingReads = false;
   /** 按实体的未推送记录数（与 ↑N 同一次读取）。 */
@@ -1043,7 +1045,10 @@ export class SyncWorkbench {
     input: { readonly name?: string }
   ): Promise<string> {
     if (!item.branchId) throw new CollaborationError('invalid', '不支持的操作');
+    const read =
+      controller.user ? transferredNotices([item], controller.snapshot?.notifications ?? [], controller.user.id) : [];
     await this.branchManagement(controller).attend(item.branchId, action, input.name);
+    this.#markRead(controller, read);
     return action === attentionActions.fork.id ?
         forkedMessage(input.name?.trim() ?? '')
       : tx('已放弃这条分支上未推送的修改');
@@ -1148,7 +1153,10 @@ export class SyncWorkbench {
     const { user, workspace } = controller;
     if (!user || !workspace || !read.length) return;
     const scope = { userId: user.id, teamId: workspace.teamId, appId: workspace.appId };
-    writePendingReads(this.#deps.storage, scope, [...new Set([...pendingReads(this.#deps.storage, scope), ...read])]);
+    const pending = [...new Set([...pendingReads(this.#deps.storage, scope), ...read])];
+    writePendingReads(this.#deps.storage, scope, pending);
+    // 条目消失的那次重算可能早于这里记下已读（动作本身就触发了重算）：联网时立即补发，不等下一次变化
+    if (controller.online && !this.#sendingReads) void this.#sendReads(controller, scope, pending);
   }
 
   /**
@@ -2361,7 +2369,6 @@ export class SyncWorkbench {
       controller?.mergedBranches() ?? [],
       task ? { id: task.context.taskId, pushable: this.#pushable } : null
     );
-    this.#followNoticeReads(controller, !!permission, access.status, merged);
     // 已被接替分支上的未推送内容（ADMIN-US-256 AC#4）：本机记录与团队页现算，重复拉取、多个标签页同一条分支只有一条
     const succeeded = succeededItems(
       controller?.succeededBranches() ?? [],
@@ -2376,6 +2383,8 @@ export class SyncWorkbench {
           personName(controller.snapshot?.members ?? [], id, controller.user)
         )
       : [];
+    // 合并与移交两类条目承接各自的通知（同一事件只进一个入口）
+    this.#followNoticeReads(controller, !!permission, access.status, [...merged, ...transferred]);
     const derived = [...this.#sources].map(source => source.list());
     return mergeAttention(
       this.#attention?.store.list() ?? [],
@@ -2398,24 +2407,30 @@ export class SyncWorkbench {
     controller: CollaborationController | undefined,
     covering: boolean,
     grants: SpaceAccessState['status'],
-    merged: readonly AttentionItem[]
+    items: readonly AttentionItem[]
   ): void {
     const { user, workspace } = controller ?? {};
     if (!controller || !user || !workspace) {
       this.#covered = [];
+      this.#transferHeld = [];
       return;
     }
     const scope = { userId: user.id, teamId: workspace.teamId, appId: workspace.appId };
     const notices = controller.snapshot?.notifications ?? [];
     const read = new Set(notices.filter(notice => notice.read).map(notice => notice.id));
     const stored = pendingReads(this.#deps.storage, scope);
-    const released = !covering && grants === 'known' ? this.#covered : [];
+    // 「分支已移交」条目随另存或放弃消失：它承接过的通知不再由条目承接，记进待补发的已读
+    const transferHeld = transferredNotices(items, notices, user.id);
+    const transferReleased = this.#transferHeld.filter(id => !transferHeld.includes(id));
+    this.#transferHeld = transferHeld;
+    const released = [...(!covering && grants === 'known' ? this.#covered : []), ...transferReleased];
     const pending = [...new Set([...stored, ...released])].filter(id => !read.has(id));
     this.#covered = covering ? coveredNotices(notices) : [];
     if (pending.length !== stored.length || pending.some((id, index) => id !== stored[index]))
       writePendingReads(this.#deps.storage, scope, pending);
     // 已合并分支的条目在的期间，这次合并的通知同样不列出、不计未读（ADMIN-US-235 AC#3）；条目关闭或放弃时记进待补发的已读
-    controller.holdNotices([...this.#covered, ...pending, ...mergedNotices(merged, notices)]);
+    // 「分支已移交」条目在的期间，这次移交的「已被接收」通知同样不列出、不计未读（ADMIN-US-254 AC#9）；条目随另存或放弃消失时记进待补发的已读
+    controller.holdNotices([...this.#covered, ...pending, ...mergedNotices(items, notices), ...transferHeld]);
     if (pending.length && controller.online && !this.#sendingReads) void this.#sendReads(controller, scope, pending);
   }
 
@@ -2480,6 +2495,11 @@ function failureMessage(
       v1: progress.total - progress.done,
       v2: reason
     });
+  // 本机拒绝导入（ADMIN-US-230 AC#7，ADMIN-US-236）：拉取停用到修复为止，不写「再拉取一次」；修改与推送不受影响
+  if (command === 'pull' && reloadNeeded(error))
+    return tx('拉取已停止：{v0}。修改都在此设备，仍可继续编辑与推送；在「我的修改」页的需要处理里修复本机副本', {
+      v0: reason
+    });
   if (command === 'pull') return tx('拉取没有完成：{v0}。可以再拉取一次', { v0: reason });
   if (command === 'check') return tx('检查更新没有完成：{v0}。可以再检查一次', { v0: reason });
   if (code === 'limit') return reason;
@@ -2492,6 +2512,11 @@ function failureMessage(
   if (code === 'unauthenticated')
     return tx('推送没有完成：登录已失效。重新登录后回到这里，可以在「我的修改」页重试上次未完成上传的版本');
   return tx('推送没有完成：{v0}。修改仍保留在此设备，可以再推送一次', { v0: reason });
+}
+
+/** 是不是「本机副本与云端对不上，需要重新载入」（导入被拒、零写入，ADMIN-US-236 的 `reload`）。 */
+function reloadNeeded(error: unknown): boolean {
+  return error instanceof CollaborationError && error.code === 'local-copy' && error.details['subkind'] === 'reload';
 }
 
 /** 另存为新分支成功的说法：新分支名、原变更请求仍对应原分支、下一步（ADMIN-US-232 AC#2）。 */

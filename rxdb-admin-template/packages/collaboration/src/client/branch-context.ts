@@ -80,7 +80,18 @@ export function branchBehind(branch: SyncBranch | null, canEdit = true): HTMLEle
     ),
     element('p', behindNext(branch, canEdit), '', true)
   );
+  if (branch.state !== 'merged') node.append(element('p', behindElsewhere(branch, canEdit), '', true));
   return node;
+}
+
+/**
+ * 落后时的另外两条路（ADMIN-US-230 AC#3）：「更新分支」入口在（ADMIN-US-256：有编辑权、分支落后主干）时写明可以先用它把主干版本并进来；
+ * 一律写明在本菜单里选「主干」看最新主干（分支与修改原样保留）。已合并的分支由 {@link behindNext} 写明去向，不出现这一句。
+ */
+function behindElsewhere(branch: SyncBranch, canEdit: boolean): string {
+  return canEdit && branch.update ?
+      tx('也可以用本菜单里的「更新分支」先把这些主干版本并进来；选「主干」可看最新主干')
+    : tx('在本菜单里选「主干」可看最新主干');
 }
 
 /** 落后时的下一步：已合并的分支与没有编辑权时不再写「继续修改并推送」。 */

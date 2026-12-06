@@ -2,14 +2,14 @@ import { formatEntityFieldValue } from '@aiao/rxdb-model';
 import type { DataRow, Records, SchemaManifest, Value } from '../model.js';
 import {
   decodeBoolean,
-  isMissing,
+  recordNameParts,
   schemaModel,
   type EntityModel,
   type RecordField,
   type SchemaModel
 } from '../schema.js';
 import { badge, element, userElement } from './elements.js';
-import { datePart, entityText, fieldText, isDateOnly } from './labels.js';
+import { datePart, entityText, fieldText, isDateOnly, nameText } from './labels.js';
 import { tx } from './translate.js';
 
 /**
@@ -18,25 +18,12 @@ import { tx } from './translate.js';
  */
 export type RecordLookup = (id: string) => DataRow | undefined;
 
-/** 记录里第一个非空的业务字段（不含关联：关联的取值是对方的标识）；实体不在清单里时按记录里的字段顺序。 */
-function firstValue(entity: EntityModel | undefined, row: DataRow): Value | undefined {
-  const names =
-    entity ?
-      entity.fields.filter(field => field.target === undefined).map(field => field.name)
-    : Object.keys(row.fields);
-  return names.map(name => row.fields[name]).find(value => !isMissing(value) && value !== undefined);
-}
-
 /**
  * 记录在界面上的名称（ADMIN-US-255）：实体标题字段的取值；没有时取实体显示名加该记录第一个非空业务字段的值，
  * 什么都没有时只写实体显示名。不回退到记录标识：标识只进技术详情。
  */
 export function titleOf(entity: EntityModel | undefined, _id: string, row: DataRow): string {
-  const title = entity?.title === undefined ? undefined : row.fields[entity.title];
-  if (!isMissing(title ?? null)) return String(title);
-  const name = tx(entityText(row.entity));
-  const value = firstValue(entity, row);
-  return value === undefined ? name : `${name} ${String(value)}`;
+  return nameText(row.entity, recordNameParts(entity, row));
 }
 
 /** 关联字段的取值：对方的记录标题；给定的记录与查找函数里都没有时写「（已删除的记录）」。 */

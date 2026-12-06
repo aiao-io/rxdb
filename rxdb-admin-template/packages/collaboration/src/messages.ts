@@ -31,7 +31,6 @@ export const collaborationEnglish: Record<string, string> = {
   分支已有打开的变更请求: 'This branch already has an open change request',
   分支标识已存在: 'Branch ID already exists',
   分支没有已推送的版本: 'This branch has no pushed versions',
-  分支编辑权限已撤销: 'Branch editing permission has been revoked',
   '会话已失效，请重新登录': 'Your session is invalid. Sign in again',
   合并预览不属于此变更请求: 'The merge preview does not belong to this change request',
   合并预览与重新检查的结果不一致: 'The merge preview differs from the verified result',
@@ -302,6 +301,8 @@ export const collaborationEnglish: Record<string, string> = {
   '推送没有完成：{v0}。修改仍保留在此设备，可以再推送一次':
     'Push did not finish: {v0}. Your changes are still on this device; you can push again',
   '拉取没有完成：{v0}。可以再拉取一次': 'Pull did not finish: {v0}. You can pull again',
+  '拉取已停止：{v0}。修改都在此设备，仍可继续编辑与推送；在「我的修改」页的需要处理里修复本机副本':
+    'Pull stopped: {v0}. Your changes are safe on this device and you can keep editing and pushing; repair the local copy under Needs attention on the My changes page',
   推送与拉取: 'Push and pull',
   拉取: 'Pull',
   推送: 'Push',
@@ -644,6 +645,9 @@ export const collaborationEnglish: Record<string, string> = {
     'Showing an older Main plus your changes; {v0} Main versions are not merged in yet',
   '可以继续修改并推送；合并时这些主干版本一并并入，同一字段的冲突在合并预览里选择':
     'You can keep editing and pushing. These Main versions are merged in when the branch is merged; conflicts on the same field are chosen in the merge preview',
+  '也可以用本菜单里的「更新分支」先把这些主干版本并进来；选「主干」可看最新主干':
+    'You can also use “Update branch” in this menu to bring these Main versions in first; choose “Main” to see the latest Main',
+  '在本菜单里选「主干」可看最新主干': 'Choose “Main” in this menu to see the latest Main',
   正在进入工作台: 'Opening the workbench',
   浏览器不支持: 'Browser not supported',
   '这条分支建在更新的主干版本上：先点「拉取」拉取 {v0} 个主干版本，再打开它':
@@ -853,6 +857,7 @@ export const collaborationEnglish: Record<string, string> = {
   '离线：显示的是 {v0} 读到的通知': 'Offline: showing notifications read at {v0}',
   联网后显示通知: 'Notifications appear once you are online',
   '正在读取待我审核的变更请求…': 'Loading change requests awaiting your review…',
+  '正在读取变更请求…': 'Loading change requests…',
   '读取于 {v0}': 'Read at {v0}',
   没有待你审核的变更请求: 'No change requests are waiting for your review',
   变更请求分组: 'Change request groups',
@@ -1783,7 +1788,8 @@ export const collaborationEnglish: Record<string, string> = {
   '修改超过单个版本的上限：一个请求装得下的版本随更新发出，其余留在此设备、计入未推送，之后点推送续传':
     'Your changes exceed the limit of one version: the versions that fit in one request go out with the update, the rest stay on this device as unpushed until you push again',
   更新并推送: 'Update and push',
-  '上一次的更新分支已经生效：已停到更新后的分支上': 'Your last branch update already took effect: you are now on the updated branch',
+  '上一次的更新分支已经生效：已停到更新后的分支上':
+    'Your last branch update already took effect: you are now on the updated branch',
   上一次的更新分支已经生效: 'Your last branch update already took effect',
   '更新分支没有完成：合并之后有检查不通过，分支与修改都没有变':
     'The branch was not updated: some checks failed after merging. The branch and your changes are unchanged',
@@ -2164,6 +2170,18 @@ export const collaborationEnglish: Record<string, string> = {
   用量与配额: 'Usage and quota',
   用量接近上限: 'Usage near limit',
   设置了工作台的配额: 'Set the workbench quota',
+  '设置了工作台的配额：版本数 {v0} → {v1}，存储配额 {v2} → {v3}':
+    'Set the workbench quota: versions {v0} → {v1}, storage {v2} → {v3}',
+  部署默认值: 'deployment default',
+  正在读取数据模式: 'Loading the data schema',
+  这条分支还没有版本: 'This branch has no versions yet',
+  '分支「{v0}」，所有者 {v1}': 'Branch “{v0}”, owned by {v1}',
+  正在读取这条分支的改动: 'Loading the changes on this branch',
+  '更新了分支 {v0}，变更请求 {v1} 随之改指到更新后的这条分支':
+    'Updated branch {v0}; change request {v1} now points to the updated branch',
+  '覆盖了主干的更新 {v0} 处，与更新前不一致 {v1} 处':
+    'Overrides of main updates: {v0}; differences from before the update: {v1}',
+  '另有 {v0} 处未逐一列出': '{v0} more not listed',
   超过工作台的配额: 'Workbench quota exceeded',
   配额必须是正整数: 'Quotas must be positive integers',
   '配额由部署方设置；需要提高时联系部署方': 'Quotas are set by the deployer; contact the deployer to raise them',

@@ -382,7 +382,8 @@ describe('接替登记（ADMIN-US-256 步骤一）', () => {
       prId: null,
       // 留痕（ADMIN-US-257 步骤三）：版本链为空，原分支新增的分类在接替分支上消失，算一处与更新前不一致
       overrides: 0,
-      mismatches: 1
+      mismatches: 1,
+      overridden: []
     });
     expect(state.tasks['tiaojia-next']).toEqual({
       id: 'tiaojia-next',
@@ -643,7 +644,9 @@ describe('接替登记（ADMIN-US-256 步骤一）', () => {
         prId: null,
         // 留痕的两个处数（ADMIN-US-257 步骤三）：重放与原分支一致，没有覆盖
         overrides: 0,
-        mismatches: 0
+        mismatches: 0,
+        // 逐处的覆盖位置（ADMIN-US-259 AC#2）：没有覆盖时为空
+        overridden: []
       },
       snapshot: {
         actor: 'o***@example.test',

@@ -11,11 +11,12 @@ import type {
   Stage
 } from '../model.js';
 import { rolePresets } from '../roles.js';
-import { assetSchema } from '../schema.testing.js';
+import { assetLabels, assetSchema } from '../schema.testing.js';
 import type { AuditFeedFilter, AuditFeedView } from './audit-timeline.js';
 import { auditFilterOf, auditPath, auditQueryKeys, auditView, type AuditViewSource } from './audit-view.js';
 import type { Disclosures } from './disclosure.js';
 import type { Perform } from './elements.js';
+import { useLabels } from './labels.js';
 
 let window: Window;
 beforeEach(() => {
@@ -878,5 +879,55 @@ describe('合并追溯（ADMIN-US-259 AC#5）', () => {
     // 没有一处只写短标识或内部标识
     expect(trace.textContent).not.toMatch(/u-yi|u-bing|u-ding/);
     expect(trace.textContent!.replaceAll('已离开的成员 000000ff', '')).not.toContain('000000ff');
+  });
+});
+
+describe('接替条目逐处列出覆盖了主干的更新（ADMIN-US-259 AC#2）', () => {
+  const succession = (result: Record<string, unknown>): Audit => ({
+    id: 'e-succeed',
+    actorId: 'u-admin',
+    action: 'succeed',
+    operationId: 'op-succeed',
+    at: at + 5000,
+    details: { id: 'task-2', taskId: 'task-1', snapshot: { actor: 'a***@example.test', branch: '报价调整' }, result }
+  });
+  const overridden = [
+    { recordId: 'r-1', entity: 'AssetCategory', field: 'name', title: '办公', value: null },
+    { recordId: 'r-2', entity: 'Asset', field: null, title: null, value: '笔记本' }
+  ];
+  const withSchema = (controller: AuditViewSource, schema: typeof assetSchema | undefined) =>
+    Object.assign(controller, { schema: () => schema });
+
+  it('记录用写入时的显示名、字段用标签，整条记录写明；少于总处数时写明另有几处；数据模式没读到时写字段名', () => {
+    useLabels(assetLabels);
+    try {
+      const { controller, draw, part } = setup({
+        events: [succession({ taskId: 'task-2', prId: null, overrides: 3, mismatches: 1, overridden })]
+      });
+      withSchema(controller, assetSchema);
+      const node = part(draw(), 'audit-entry-overrides')!;
+      expect(node.textContent).toContain('覆盖了主干的更新 3 处，与更新前不一致 1 处');
+      expect(node.dataset).toMatchObject({ overrides: '3', mismatches: '1' });
+      const items = [...node.querySelectorAll<HTMLElement>('[data-testid="audit-entry-override"]')];
+      expect(items.map(item => item.textContent)).toEqual(['办公 · 名称', '资产 笔记本 · 整条记录']);
+      expect(items.map(item => item.dataset['recordId'])).toEqual(['r-1', 'r-2']);
+      expect(node.textContent).toContain('另有 1 处未逐一列出');
+      withSchema(controller, undefined);
+      expect(part(draw(), 'audit-entry-override')!.textContent).toBe('办公 · name');
+    } finally {
+      useLabels(undefined);
+    }
+  });
+
+  it('没有覆盖时只写两个处数；只有处数的接替条目写明另有几处；步骤三之前没有处数的接替条目没有留痕', () => {
+    const none = setup({ events: [succession({ taskId: 'task-2', overrides: 0, mismatches: 0, overridden: [] })] });
+    withSchema(none.controller, undefined);
+    const node = none.part(none.draw(), 'audit-entry-overrides')!;
+    expect(node.textContent).toBe('覆盖了主干的更新 0 处，与更新前不一致 0 处');
+    const counted = setup({ events: [succession({ taskId: 'task-2', overrides: 2, mismatches: 0 })] });
+    withSchema(counted.controller, undefined);
+    expect(counted.part(counted.draw(), 'audit-entry-overrides')!.textContent).toContain('另有 2 处未逐一列出');
+    const legacy = setup({ events: [succession({ taskId: 'task-2' })] });
+    expect(legacy.part(legacy.draw(), 'audit-entry-overrides')).toBeNull();
   });
 });

@@ -874,7 +874,9 @@ export class PgWorkspaceWriter {
     demand(updated.rowCount === rows.length, 'stale', '版本已变化，请刷新后重试');
   }
   /**
-   * 写回两份审核资格名单（ADMIN-US-254）：取库里现有名单与这次名单的并集，一条语句写完。名单只增不减，不按修订号比较交换：上传追加版本作者
+   * 写回两份审核资格名单（ADMIN-US-254）：取库里现有名单与这次名单的并集，一条语句写完。历任所有者按先后保留顺序（库里已有的在前，新
+   * 接手的追加在后，重复的留第一次出现的位置）：分支菜单的「移交自」取我之前的那一位（`controller.ts` 的 `previousOwner()`），按标识排序
+   * 会让它随标识的字典序时对时错；版本作者只当集合用，仍按标识排序。名单只增不减，不按修订号比较交换：上传追加版本作者
    * 时状态行的修订号不变，改名、归档用的修订号因此不受推送影响；并发的两次追加取并集都留下。新登记的分支由插入触发器先写初值，这里再补上。
    */
   private async taskLists(lists: WorkspaceChanges['lists']): Promise<void> {
@@ -886,7 +888,10 @@ export class PgWorkspaceWriter {
     if (!rows.length) return;
     const updated = await this.client.query(
       `UPDATE admin_private.task_states AS s
-       SET past_owners = ARRAY(SELECT DISTINCT unnest(s.past_owners || x.past_owners) ORDER BY 1),
+       SET past_owners = ARRAY(
+           SELECT u.owner FROM unnest(s.past_owners || x.past_owners) WITH ORDINALITY AS u(owner, position)
+           GROUP BY u.owner ORDER BY min(u.position)
+         ),
          version_authors = ARRAY(SELECT DISTINCT unnest(s.version_authors || x.version_authors) ORDER BY 1)
        FROM jsonb_to_recordset($3::jsonb) AS x(task_id text, past_owners text[], version_authors text[])
        WHERE s.team_id = $1 AND s.app_id = $2 AND s.task_id = x.task_id`,

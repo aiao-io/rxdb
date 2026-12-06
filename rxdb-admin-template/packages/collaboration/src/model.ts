@@ -750,12 +750,30 @@ export interface TaskComparison extends CompareSummary {
   readonly actorId: string;
   readonly at: number;
 }
+/**
+ * 接替审计里记下的一处「覆盖了主干的更新」的位置（ADMIN-US-259 AC#2）：记录、字段与写入时的记录名称两部分（`schema.ts` 的
+ * `recordNameParts()`），不含被覆盖的取值——取值明细随合并预览保存（{@link CandidateSummary} 的 `overrides`），审计只写在哪里。
+ */
+export interface OverridePlace {
+  readonly recordId: string;
+  readonly entity: string;
+  /** 字段；整条记录的情形为 null */
+  readonly field: string | null;
+  /** 记录标题字段的取值；没有时为 null */
+  readonly title: string | null;
+  /** 没有标题时第一个非空业务字段的取值；有标题或都没有时为 null */
+  readonly value: string | null;
+}
+/** 接替审计逐处列出的覆盖位置的上限；超出只记总数（结果的 `overrides`），审计页写明另有几处。 */
+export const auditOverrideLimit = 100;
 /** 摘要里内嵌的最近审计事件条数；更早的事件经审计分页接口读取。 */
 export const auditSummarySize = 50;
 /** 审计分页的每页条数：不传 `limit` 时取 `default`，超过 `maximum` 的请求被拒绝。 */
 export const auditPageSize = { default: 50, maximum: 100 } as const;
 /** 提交历史分页的每页条数：不传 `limit` 时取 `default`，超过 `maximum` 的请求被拒绝。 */
 export const historyPageSize = { default: 50, maximum: 100 } as const;
+/** 变更请求分页（ADMIN-US-265）的每页条数：变更请求页每次读 `default` 条，超过 `maximum` 的请求被拒绝（读取函数一次至多 101 行，含多取的一行）。 */
+export const prPageSize = { default: 50, maximum: 100 } as const;
 /**
  * 一个审批阶段的当前进度：计入这一阶段的有效批准人数与是否达到所需人数。批准由服务端归入阶段（ADMIN-US-263，C05 修订第 ② 项，
  * `approval.ts` 的 `stageAssignment()`）：每名审核者的最新有效批准至多计入一个阶段。
@@ -927,6 +945,14 @@ export interface AuditQuery {
 export interface AuditPage {
   events: Audit[];
   nextBefore: string | null;
+}
+/**
+ * 变更请求的一页（ADMIN-US-265「我发起的」「全部」，读取函数 `admin_pr_page`）：`prs` 按写入顺序从新到旧；`nextBefore` 是本页最旧一条的
+ * 写入顺序，继续往前读时作游标，没有更早的时为 null。
+ */
+export interface PrPage {
+  prs: PullRequest[];
+  nextBefore: number | null;
 }
 interface Operation {
   operationId: string;

@@ -46,6 +46,7 @@ import {
   mergedElsewhere,
   openBranch,
   openBranchMenu,
+  openPr,
   openView,
   pullBranch,
   pushBranch,
@@ -53,6 +54,7 @@ import {
   recordValue,
   renameCategory,
   rows,
+  rpc,
   scope,
   secondTab,
   state,
@@ -1405,4 +1407,146 @@ test.describe('只用键盘走完与没有未翻译的文字（ADMIN-US-256 AC#9
     await expect(behindCount(page)).toHaveCount(0);
     await expectList(page, '资产分类', 'description', ['我的说明']);
   });
+});
+
+test.describe('接替已送审的分支：经界面更新并逐项选择（ADMIN-US-257 AC#2、AC#4、AC#9，按 D-30 只在 React 上验收）', () => {
+  test(
+    '审核中的分支与主干在 3 个字段上冲突：作者在冲突处理里 1 处用我的、1 处用主干的、1 处手动填写，确认框写明变更请求跟到更新后的分支；重新生成合并预览后审核者看到用我的与手动填写的 2 处标「覆盖了主干的更新」（被覆盖的主干值、合并：标题），用主干的与没动的那处不在改动里，摘要写明与更新前的修改一致；审核者经界面批准、合并者经界面合并，变更请求自始至终是同一条，主干得到合并预览的结果，原分支已被接替',
+    bilingual,
+    async ({ page, browser, baseURL }) => {
+      test.setTimeout(300_000);
+      const fixture = await roleFixture(page.request, 0, 'none');
+      const space = fixture.workbench;
+      const admin = await adminSide(browser, baseURL, fixture);
+      const [a, b, c, d] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+      const main0: Records = {
+        [a]: category('甲类', '旧甲'),
+        [b]: category('乙类', '旧乙'),
+        [c]: category('丙类', '旧丙'),
+        [d]: category('丁类', '旧丁')
+      };
+      await advanceMain(admin, fixture, {}, main0);
+      /** 管理员切换主干保护：需要审核（一人）或无需审核（一键合并让主干前进时用）。 */
+      const protect = async (review: boolean) => {
+        const { policy } = await state(admin.page, fixture, space);
+        const stages = review ? [{ id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] }] : [];
+        await act(admin.page, space, { type: 'policy', stages, expectedVersion: policy.version });
+      };
+      await protect(true);
+      // 作者改三条分类的说明，推送并送审
+      await login(page, fixture.accounts.editor);
+      await enterWorkbench(page);
+      await createTask(page, '调价');
+      await editRecord(page, '资产分类', ['name', '甲类'], { 说明: ['旧甲', '我的甲'] });
+      await editRecord(page, '资产分类', ['name', '乙类'], { 说明: ['旧乙', '我的乙'] });
+      await editRecord(page, '资产分类', ['name', '丙类'], { 说明: ['旧丙', '我的丙'] });
+      await pushBranch(page);
+      const original = (await state(page, fixture, space)).tasks.find(task => task.name === '调价')!;
+      const prId = randomUUID();
+      await act(page, space, {
+        type: 'submit',
+        id: prId,
+        taskId: original.id,
+        title: '调价',
+        description: '',
+        expectedSource: original.head
+      });
+      // 主干改了同样三个字段，另改了丁类的说明（我没动）
+      const mainTitle = `主干改说明-${randomUUID().slice(0, 6)}`;
+      await protect(false);
+      await mergedElsewhere(
+        admin.page,
+        fixture,
+        admin.id,
+        mainTitle,
+        diffRecords(
+          main0,
+          {
+            [a]: category('甲类', '主干甲'),
+            [b]: category('乙类', '主干乙'),
+            [c]: category('丙类', '主干丙'),
+            [d]: category('丁类', '主干丁')
+          },
+          () => 'assets'
+        )
+      );
+      await protect(true);
+      await pullBehind(page, 1);
+
+      // 经界面更新：冲突处理恰好 3 处，逐项选择
+      await updateBranch(page);
+      await expect(updateConflicts(page)).toBeVisible();
+      await expect(updateConflicts(page).getByTestId('conflict-item')).toHaveCount(3);
+      await chooseConflict(page, `${a}/description`, 'source');
+      await chooseConflict(page, `${b}/description`, 'target');
+      await conflictItem(page, `${c}/description`).getByTestId('conflict-custom').check();
+      await conflictItem(page, `${c}/description`).getByTestId('conflict-custom-input').fill('手动的丙');
+      await confirmConflicts(page);
+      expect(await updateConfirmLines(page)).toContain(t('变更请求会跟到更新后的分支，已有的批准需要重新给出'));
+      await expect(await confirmUpdate(page)).toHaveAttribute('data-outcome', 'done');
+      const [moved] = await rows<{ task_id: string; revision: number }>(
+        page,
+        fixture,
+        `admin_prs?${scope(space)}&id=eq.${prId}&select=task_id,revision`
+      );
+      expect(moved.task_id).not.toBe(original.id);
+      await act(page, space, { type: 'candidate', prId, expectedRevision: moved.revision, resolutions: [] });
+
+      // 审核者看到 2 处覆盖标注与「与更新前的修改一致」，只用键盘切到只看带标注的
+      const reviewer = await accountContext(browser, baseURL, fixture.accounts.reviewer);
+      await openPr(reviewer.page, `调价 · ${t('待审核')}`);
+      const changes = reviewer.page.getByTestId('pr-changes');
+      const flags = changes.locator('[data-testid="diff-flag"][data-flag="overrides-main"]');
+      await expect(flags).toHaveCount(2, { timeout: 30_000 });
+      for (const value of ['主干甲', '主干丙']) await expect(flags.filter({ hasText: value })).toHaveCount(1);
+      await expect(flags.first()).toContainText(t('合并：{v0}', { v0: mainTitle }));
+      await expect(changes).not.toContainText('主干乙');
+      await expect(changes).not.toContainText('主干丁');
+      const summary = changes.getByTestId('update-compare-summary');
+      await expect(summary).toHaveAttribute('data-state', 'same');
+      await expect(summary).toContainText(t('与更新前的修改一致'));
+      await changes.getByTestId('diff-flag-filter').focus();
+      await reviewer.page.keyboard.press('Enter');
+      await expect(changes.getByTestId('diff-flag-filter')).toHaveAttribute('aria-pressed', 'true');
+      await expect(changes.getByTestId('diff-record')).toHaveCount(2);
+      // 标注不只靠颜色：每处都写明「覆盖了主干的更新」的文字
+      for (const flag of await flags.all())
+        await expect(flag).toContainText(t('覆盖了主干的更新：主干值「{v0}」', { v0: '' }).slice(0, 6));
+      // 审核者经界面批准，合并者经界面合并
+      const approve = reviewer.page.getByTestId('pr-approve');
+      await expect(approve).not.toHaveAttribute('aria-disabled', 'true', { timeout: 30_000 });
+      await approve.click();
+      const merger = await accountContext(browser, baseURL, fixture.accounts.merger);
+      await openPr(merger.page, `调价 · ${t('待审核')}`);
+      const merge = merger.page.getByTestId('pr-merge');
+      await expect(merge).not.toHaveAttribute('aria-disabled', 'true', { timeout: 30_000 });
+      await merge.click();
+      const statusOf = async () =>
+        (await rows<{ status: string }>(page, fixture, `admin_prs?${scope(space)}&id=eq.${prId}&select=status`))[0]
+          .status;
+      await expect.poll(statusOf, { timeout: 30_000 }).toBe('merged');
+      // 变更请求自始至终是同一条；原分支已被接替，接替分支已合并；主干得到合并预览的结果
+      const after = await state(page, fixture, space);
+      expect(after.prs.filter(pr => pr.title === '调价').map(pr => pr.id)).toEqual([prId]);
+      const [old] = await rows<{ succeeded_by: string | null }>(
+        page,
+        fixture,
+        `admin_tasks?${scope(space)}&id=eq.${original.id}&select=succeeded_by`
+      );
+      expect(old.succeeded_by).toBe(moved.task_id);
+      const shared = await rpc(page, fixture, 'admin_shared_records', {
+        p_team_id: space.teamId,
+        p_app_id: space.appId,
+        p_record_ids: [a, b, c, d]
+      });
+      const described = Object.fromEntries(
+        (shared.body as { records: { record_id: string; fields: { description: string } }[] }).records.map(row => [
+          row.record_id,
+          row.fields.description
+        ])
+      );
+      expect(described).toEqual({ [a]: '我的甲', [b]: '主干乙', [c]: '手动的丙', [d]: '主干丁' });
+      for (const side of [admin, reviewer, merger]) await side.context.close();
+    }
+  );
 });

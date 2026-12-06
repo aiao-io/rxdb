@@ -139,6 +139,8 @@ function setup(
     candidates: {} as Record<string, Candidate>,
     shared: undefined as Records | undefined,
     threads: {} as Record<string, Audit[]>,
+    /** 「我发起的」「全部」的分页读取结果（ADMIN-US-265）；缺省按团队页里的变更请求算（作者 u1 是我） */
+    lists: {} as Partial<Record<'mine' | 'all', { prs: PullRequest[]; earlier: boolean; readAt: number } | null>>,
     detail: {
       prId: 'pr',
       candidates: options.candidate ? { cand: { ...candidateSummary, base, target } } : {},
@@ -201,6 +203,14 @@ function setup(
     }),
     loadEarlierPrs: vi.fn(async () => {
       calls.push('earlier-prs');
+    }),
+    changeRequestList: (key: 'mine' | 'all') => {
+      if (store.lists[key] !== undefined) return store.lists[key];
+      const all = [...(controller.snapshot!.prs as PullRequest[])].reverse();
+      return { prs: key === 'mine' ? all.filter(item => item.authorId === 'u1') : all, earlier: false, readAt: 1 };
+    },
+    loadEarlierChangeRequests: vi.fn(async (key: string) => {
+      calls.push(`earlier-requests:${key}`);
     }),
     loadPr: vi.fn(async (prId: string) => {
       calls.push(`load-pr:${prId}`);
@@ -753,6 +763,10 @@ describe('最终候选与讨论的按需内容', () => {
     store.threads['thread'] = [event, { ...event, id: 'second', action: 'resolve_thread' }];
     root = draw();
     expect(details(root, 'thread-version:thread').textContent).toContain('Final');
+    // 锚在字段上：先写那份合并预览里这个字段的值（单元格写法，ADMIN-US-257 AC#6 的「当时的值」）
+    expect(
+      details(root, 'thread-version:thread').querySelector('[data-testid="thread-anchored-value"]')!.textContent
+    ).toBe('Final');
     const history = [...details(root, 'thread-history:thread').querySelectorAll('li')].map(node => node.textContent);
     expect(history).toHaveLength(2);
     // 操作者显示成员邮箱，做了什么取审计事件文案登记表的句子（ADMIN-US-259）
@@ -775,16 +789,20 @@ describe('PR 详情按 PR 读取（ADMIN-US-219）', () => {
     expect(requested.filter(entry => entry.startsWith('candidate:') || entry.startsWith('commit:'))).toEqual([]);
     expect(requested).toContain('detail:pr');
   });
-  it('团队页窗口之外还有更早的 PR 时提供加载入口', async () => {
-    const { draw, buttons, calls, view } = setup();
+  it('分页读到的这一组还有更早的变更请求时提供加载入口，多读的是这一组（ADMIN-US-265）', async () => {
+    const { draw, buttons, calls, store, view } = setup();
     expect(buttons(draw(), '加载更早的变更请求')).toHaveLength(0);
-    const snapshot = (view as unknown as { controller: { snapshot: { earlier: { prs: boolean } } } }).controller
-      .snapshot;
-    snapshot.earlier.prs = true;
+    store.lists.all = { prs: [], earlier: true, readAt: 1 };
     const [load] = buttons(draw(), '加载更早的变更请求');
     load.click();
     await flush();
-    expect(calls).toContain('earlier-prs');
+    expect(calls).toContain('earlier-requests:all');
+    view.group = 'mine';
+    store.lists.mine = { prs: [], earlier: true, readAt: 1 };
+    buttons(draw(), '加载更早的变更请求')[0].click();
+    await flush();
+    expect(calls).toContain('earlier-requests:mine');
+    expect(calls).not.toContain('earlier-prs');
   });
 });
 
@@ -1958,6 +1976,40 @@ describe('审核一屏完成：一屏布局、合并条件清单、离线、改�
     expect(root.querySelector('[data-disclosure-key="candidate-history:pr"]')).not.toBeNull();
   });
 
+  it('来源分支是更新出来的：版本历史旁有「更新前的历史」，打开只读对话框列出被接替的那条（ADMIN-US-257 AC#3）；没有更新过时没有', () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
+    value.loadAll();
+    value.open.add('pr-history:pr');
+    expect(testid(value.draw(), 'pr-prior-history')).toBeNull();
+    const snapshot = (value.view as unknown as { controller: CollaborationController }).controller.snapshot!;
+    const source = snapshot.tasks[0];
+    snapshot.tasks.splice(
+      0,
+      1,
+      { ...source, succeededFrom: 'old' },
+      {
+        ...source,
+        id: 'old',
+        head: 'old-head',
+        succeededFrom: null
+      }
+    );
+    Object.assign((value.view as unknown as { controller: object }).controller, {
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      versionFacts: () => new Map(),
+      historyBranches: () => undefined
+    });
+    const root = value.draw();
+    document.body.append(root);
+    testid(root, 'pr-prior-history')!.click();
+    const dialog = document.querySelector<HTMLElement>('[data-testid="prior-history-dialog"]')!;
+    expect(dialog.dataset['taskId']).toBe('old');
+    expect(value.branches).toContainEqual({ taskId: 'old' });
+    dialog.remove();
+    root.remove();
+  });
+
   it('从历史页打开变更请求（show 带 history）：版本与历史合并预览这一次展开显示', async () => {
     const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
     value.loadAll();
@@ -2548,6 +2600,33 @@ describe('变更请求列表分三组（ADMIN-US-265 AC#2）', () => {
     expect(listed(root)).toEqual(['b', 'a']);
     view.group = 'mine';
     expect(listed(draw())).toEqual(['merged-by-one-click', 'mine']);
+  });
+  it('「我发起的」「全部」取服务端分页读到的结果，不在团队页窗口里筛：窗口之外的照常列出，点开时先把它读进团队页（ADMIN-US-265 AC#2）', async () => {
+    const { draw, controller, store, view, calls } = setup();
+    store.lists.mine = { prs: [pr('far-mine', 'u1', 'merged')], earlier: false, readAt: 1 };
+    store.lists.all = {
+      prs: [pr('far-other', 'u2', 'review'), pr('far-mine', 'u1', 'merged')],
+      earlier: false,
+      readAt: 1
+    };
+    Object.assign(controller, { reviewInbox: { ids: [], readAt: 1 } });
+    const root = draw();
+    expect(groups(root)).toEqual({ review: '0', mine: '1', all: '2' });
+    expect(listed(root)).toEqual(['far-other', 'far-mine']);
+    view.group = 'mine';
+    const mine = draw();
+    expect(listed(mine)).toEqual(['far-mine']);
+    mine.querySelector<HTMLButtonElement>('ul[data-group] > li > button')!.click();
+    await flush();
+    expect(calls).toContain('load-pr:far-mine');
+    expect(view.selected).toBe('far-mine');
+  });
+  it('「我发起的」「全部」还没读到时不写数字、写明正在读取', () => {
+    const { draw, store } = setup();
+    store.lists.all = null;
+    const root = draw();
+    expect(root.querySelector<HTMLElement>('[data-group="all"]')!.dataset['count']).toBe('');
+    expect(root.textContent).toContain('正在读取变更请求…');
   });
   it('收件箱还没读到时「待我审核」不写数字、写明正在读取', () => {
     const { draw, view } = setup();

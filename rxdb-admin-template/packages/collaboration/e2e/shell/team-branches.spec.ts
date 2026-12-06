@@ -1,6 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
+import { rolePresets } from '../../src/roles.js';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
+import { shortIdOf } from '../support/audit.js';
 import {
   accountContext,
   act,
@@ -14,12 +16,15 @@ import {
   expectUnpushed,
   insertCategory,
   login,
+  notificationBell,
+  openNotifications,
   openView,
   pushBranch,
   pushedElsewhere,
   rows,
   scope,
   secondTab,
+  state,
   syncAction,
   t,
   whileOffline
@@ -56,6 +61,15 @@ async function openBranches(page: Page) {
   await page.getByTestId('space-branches').first().click();
   await expect(page).toHaveURL(/\/branches$/);
   await expect(branches$(page)).toBeVisible();
+}
+
+/** 展开铃铛里遗留通知的「逐条处置」：面板收起时重新展开；已读到过的遗留按通知记着，不用再点「逐条处置」。 */
+async function openLeftover(page: Page) {
+  await openNotifications(page);
+  const list = page.getByTestId('notice-leftover');
+  await expect(list.or(page.getByTestId('notice-leftover-open'))).toBeVisible({ timeout: 30_000 });
+  if (!(await list.isVisible())) await page.getByTestId('notice-leftover-open').click();
+  await expect(list).toBeVisible({ timeout: 30_000 });
 }
 
 /** 以 `page` 的会话读一条分支此刻的所有者、历任所有者、待接收的接收方与状态修订号。 */
@@ -118,6 +132,110 @@ test(
       archivedRows(page).filter({ has: page.locator('[data-user-content]', { hasText: '甲的旧分支' }) })
     ).toHaveCount(1);
     await peer.context.close();
+  }
+);
+
+test(
+  '查看改动面板：只读成员对同事的已推送分支点「查看改动」，面板按记录与字段列出改前与改后共 3 条记录（改两个字段、新增一条、删除一条），列出它 2 个版本的说明、作者与时间，只有关闭、没有编辑、切换、推送与移交入口（AC#1，按 D-30 只在 React 上验收）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.setTimeout(240_000);
+    // 无需审核的工作台：种子分类经一键合并进主干
+    const fixture = await roleFixture(page.request, 0, 'none');
+    const space = fixture.workbench;
+    const jia = fixture.accounts.editor;
+    const peer = await accountContext(browser, baseURL, jia);
+    const suffix = randomUUID().slice(0, 6);
+    const [edited, dropped] = [randomUUID(), randomUUID()];
+    const seed = { edited: `要改的分类-${suffix}`, dropped: `要删的分类-${suffix}` };
+    const insert = (id: string, name: string) => ({
+      namespace: 'assets',
+      entity: 'AssetCategory',
+      entityId: id,
+      operation: 'insert' as const,
+      patch: { name, description: '旧说明' },
+      inversePatch: null
+    });
+    // 一键合并要合并权：种子由管理员推送并合并
+    const admin = fixture.accounts.admin;
+    const adminSide = await accountContext(browser, baseURL, admin);
+    const seedTask = await pushedElsewhere(adminSide.page, fixture, admin.id, `种子-${suffix}`, [
+      insert(edited, seed.edited),
+      insert(dropped, seed.dropped)
+    ]);
+    await act(adminSide.page, space, {
+      type: 'merge_branch',
+      taskId: seedTask.taskId,
+      title: `种子-${suffix}`,
+      description: '',
+      expectedSource: seedTask.source
+    });
+    // P：第一个版本改同一条记录的两个字段，第二个版本新增一条、删除一条
+    const name = `甲的两版调价-${suffix}`;
+    const { head } = await state(peer.page, fixture, space);
+    const first = exchangeCommit(randomUUID(), head, jia.id, '改名并补说明', [
+      {
+        namespace: 'assets',
+        entity: 'AssetCategory',
+        entityId: edited,
+        operation: 'update',
+        patch: { name: `改后的分类-${suffix}`, description: '新说明' },
+        inversePatch: { name: seed.edited, description: '旧说明' }
+      }
+    ]);
+    const second = exchangeCommit(randomUUID(), first.commitId, jia.id, '新增并删除', [
+      insert(randomUUID(), `新增的分类-${suffix}`),
+      {
+        namespace: 'assets',
+        entity: 'AssetCategory',
+        entityId: dropped,
+        operation: 'delete',
+        patch: null,
+        inversePatch: { name: seed.dropped, description: '旧说明' }
+      }
+    ]);
+    const taskId = randomUUID();
+    await act(peer.page, space, {
+      type: 'upload',
+      register: { name, base: head },
+      taskId,
+      expectedHead: head,
+      commits: [first, second]
+    });
+    for (const side of [peer, adminSide]) await side.context.close();
+
+    await login(page, fixture.accounts.viewer);
+    await enterWorkbench(page);
+    await openBranches(page);
+    const row = team(page).filter({ has: page.locator('[data-user-content]', { hasText: new RegExp(`^${name}$`) }) });
+    await expect(row).toHaveAttribute('data-branch-id', taskId);
+    await actionOf(row, 'changes').click();
+    const panel = page.getByTestId('branch-changes-panel');
+    await expect(panel).toHaveAttribute('data-branch-id', taskId);
+    // 地址不变：面板就在分支页上，不经历史页
+    await expect(page).toHaveURL(/\/branches$/);
+    await expect(panel).toContainText(t('分支「{v0}」，所有者 {v1}', { v0: name, v1: jia.email }));
+    const diff = panel.getByTestId('branch-changes-diff');
+    await expect(diff).toHaveAttribute('data-state', 'loaded', { timeout: 30_000 });
+    await expect(diff.getByTestId('diff-record')).toHaveCount(3);
+    for (const text of [`改后的分类-${suffix}`, '新说明', '旧说明', `新增的分类-${suffix}`, seed.dropped])
+      await expect(diff).toContainText(text);
+    const versions = panel.getByTestId('branch-changes-version');
+    await expect(versions).toHaveCount(2);
+    await expect(versions.nth(0)).toHaveAttribute('data-version-id', second.commitId);
+    await expect(versions.nth(0)).toContainText('新增并删除');
+    await expect(versions.nth(1)).toContainText('改名并补说明');
+    for (const index of [0, 1]) {
+      await expect(versions.nth(index)).toContainText(`${t('作者')} ${jia.email}`);
+      await expect(versions.nth(index).locator('time')).toHaveCount(1);
+    }
+    // 只读：动作只有关闭；没有编辑、切换、推送与移交
+    await expect(panel.locator('[data-action]')).toHaveCount(1);
+    await expect(panel.locator('[data-action="close"]')).toBeVisible();
+    for (const testid of ['branch-row-switch', 'branch-row-transfer', 'branch-dialog', 'sync-action'])
+      await expect(panel.getByTestId(testid)).toHaveCount(0);
+    await panel.locator('[data-action="close"]').click();
+    await expect(panel).toHaveCount(0);
   }
 );
 
@@ -368,6 +486,20 @@ test(
 
     await login(page, admin);
     await enterWorkbench(page);
+    // 第二名管理员：审核者升为管理员（两名管理员各收到一条遗留通知）
+    const secondAdmin = fixture.accounts.reviewer;
+    const [promoted] = await rows<{ generation: number }>(
+      page,
+      fixture,
+      `admin_members?${scope(fixture.workbench)}&user_id=eq.${secondAdmin.id}&select=generation`
+    );
+    await act(page, fixture.workbench, {
+      type: 'member',
+      userId: secondAdmin.id,
+      permissions: rolePresets.admin,
+      active: true,
+      expectedGeneration: promoted.generation
+    });
     await openView(page, '成员与权限');
     await page.locator(`[data-testid="member-row"][data-member-id="${ji.id}"]`).getByTestId('member-remove').click();
     const confirmBox = page.getByTestId('member-confirm');
@@ -397,8 +529,32 @@ test(
         )
       )[0].status;
     expect(await prStatus()).toBe('review');
+    // 另一名管理员同样收到一条；所有者在团队分支里显示为已离开的成员
+    const other = await accountContext(browser, baseURL, secondAdmin);
+    await expect
+      .poll(
+        async () =>
+          (
+            await rows<{ details: { userId: string } }>(
+              other.page,
+              fixture,
+              `admin_notifications?${scope(fixture.workbench)}&kind=eq.member-left&select=details`
+            )
+          ).filter(row => row.details.userId === ji.id).length
+      )
+      .toBe(1);
+    await other.context.close();
+    await openBranches(page);
+    const leftRow = (name: string) =>
+      team(page).filter({ has: page.locator('[data-user-content]', { hasText: new RegExp(`^${name}$`) }) });
+    await expect(leftRow(`遗留二-${suffix}`).getByTestId('branch-row-owner')).toContainText(
+      t('已离开的成员 {v0}', { v0: shortIdOf(ji.id) }),
+      { timeout: 30_000 }
+    );
+    await expect(leftRow(`遗留三-${suffix}`)).toHaveAttribute('data-branch-state', 'in-review');
+    await openView(page, '通知');
 
-    await page.getByTestId('notice-leftover-open').click();
+    await openLeftover(page);
     const leftover = page.getByTestId('notice-leftover');
     await expect(leftover.locator('[data-branch-id]')).toHaveCount(3);
     await expect(leftover.locator('[data-pr-id]')).toHaveCount(1);
@@ -425,6 +581,8 @@ test(
         .filter({ has: heir.page.locator('[data-user-content]', { hasText: `遗留一-${suffix}` }) })
     ).toHaveCount(1, { timeout: 30_000 });
 
+    // 通知在顶栏铃铛里（ADMIN-US-265）：移交对话框与另一个账号的操作之后面板可能已收起，重新展开再处置
+    await openLeftover(page);
     await page
       .getByTestId('notice-leftover')
       .locator(`[data-pr-id="${prId}"]`)
@@ -432,6 +590,10 @@ test(
       .click();
     await expect.poll(prStatus).toBe('closed');
     await expect(page.getByTestId('notice-leftover').locator('[data-pr-id]')).toHaveCount(0);
+    // 变更请求关闭后，它所在的分支回到「已推送」，没有被删除、归档
+    await openBranches(page);
+    await expect(leftRow(`遗留三-${suffix}`)).toHaveAttribute('data-branch-state', 'pushed', { timeout: 30_000 });
+    await expect(leftRow(`遗留二-${suffix}`)).toHaveAttribute('data-branch-state', 'pushed');
     await heir.context.close();
   }
 );
@@ -497,6 +659,17 @@ test(
       await expect(item).toContainText(yi.email);
       await expect(item.getByTestId('attention-action')).toHaveCount(2);
     }
+    // 这次移交的「已被接收」通知在库里是未读的，但由「需要处理」条目承接：两个标签页的铃铛都不计它
+    const transferNotice = async () =>
+      (
+        await rows<{ read: boolean; details: { taskId: string } }>(
+          page,
+          fixture,
+          `admin_notifications?${scope(fixture.workbench)}&kind=eq.branch-transferred&select=read,details`
+        )
+      ).filter(notice => notice.details.taskId === task.id);
+    expect(await transferNotice()).toEqual([expect.objectContaining({ read: false })]);
+    for (const view of [page, tab]) await expect(notificationBell(view)).toHaveAttribute('data-unread', '0');
     const item = page.locator('[data-testid="attention-item"][data-kind="branch-transferred"]');
     await item.locator('[data-testid="attention-action"][data-action="fork"]').click();
     const dialog = page.getByTestId('attention-fork-dialog');
@@ -512,6 +685,72 @@ test(
       `admin_tasks?${scope(fixture.workbench)}&id=eq.${task.id}&select=head`
     );
     expect(after.head).toBe(task.head);
+    // 条目随另存消失：它承接的通知标为已读，不会重新计入未读
+    await expect
+      .poll(async () => (await transferNotice()).map(notice => notice.read), { timeout: 30_000 })
+      .toEqual([true]);
+    await expect(notificationBell(page)).toHaveAttribute('data-unread', '0');
+    await host.context.close();
+    await heir.context.close();
+  }
+);
+
+test(
+  '原所有者离线期间被移交，之后联网：结果与在线时相同——停在原分支、2 项修改都在，推送停用并读出「已移交给乙」，需要处理多一条 branch-transferred 条目，这次移交不计入未读（AC#9 离线后联网的场景，按 D-30 只在 React 上验收）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.setTimeout(300_000);
+    const fixture = await roleFixture(page.request);
+    const { editor: jia, merger: yi, admin } = fixture.accounts;
+    await login(page, jia);
+    await enterWorkbench(page);
+    await createTask(page, 'P');
+    await createRecord(page, '资产分类', { 分类名: 'P 已推送（离线）' });
+    await pushBranch(page);
+    await createRecord(page, '资产分类', { 分类名: 'P 离线一' });
+    await createRecord(page, '资产分类', { 分类名: 'P 离线二' });
+    await expectUnpushed(page, 2);
+    const [task] = await rows<{ id: string; state_revision: number }>(
+      page,
+      fixture,
+      `admin_tasks?${scope(fixture.workbench)}&owner_id=eq.${jia.id}&name=eq.P&select=id,state_revision`
+    );
+    const host = await accountContext(browser, baseURL, admin);
+    const heir = await accountContext(browser, baseURL, yi);
+    // 甲的设备离线期间：管理员把 P 移交给乙，乙接收
+    await whileOffline(page, async () => {
+      await act(host.page, fixture.workbench, {
+        type: 'transfer_task',
+        taskId: task.id,
+        toId: yi.id,
+        expectedRevision: task.state_revision
+      });
+      await act(heir.page, fixture.workbench, {
+        type: 'answer_transfer',
+        taskId: task.id,
+        accept: true,
+        expectedRevision: task.state_revision + 1
+      });
+      await expectUnpushed(page, 2);
+    });
+    // 联网之后不刷新：停在 P、修改都在，推送停用并读出原因
+    await expect(syncAction(page)).toHaveAttribute(
+      'title',
+      new RegExp(
+        t('分支已移交给 {v0}，此后的修改不能推送到它', { v0: yi.email }).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      ),
+      { timeout: 60_000 }
+    );
+    await expect(syncAction(page)).toHaveAttribute('aria-disabled', 'true');
+    await expectUnpushed(page, 2);
+    await expect(branchChip(page)).toContainText('P');
+    await openView(page, '我的修改');
+    const item = page.locator('[data-testid="attention-item"][data-kind="branch-transferred"]');
+    await expect(item).toHaveAttribute('data-branch-id', task.id, { timeout: 30_000 });
+    await expect(item).toContainText(yi.email);
+    await expect(item.getByTestId('attention-action')).toHaveCount(2);
+    await expect(notificationBell(page)).toHaveAttribute('data-unread', '0');
+    expect(await branchOf(page, fixture, task.id)).toMatchObject({ owner_id: yi.id });
     await host.context.close();
     await heir.context.close();
   }

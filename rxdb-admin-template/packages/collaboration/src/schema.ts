@@ -258,6 +258,33 @@ export function schemaModel(manifest: SchemaManifest): SchemaModel {
   return model;
 }
 
+/** 记录名称的两部分（{@link recordNameParts}）：标题字段的取值，以及没有标题时第一个非空业务字段的取值。 */
+export interface RecordNameParts {
+  /** 标题字段的取值；实体没有标题字段或取值缺失时为 null */
+  readonly title: string | null;
+  /** 第一个非空的业务字段（不含关联）的取值；有标题时为 null，什么都没有时也为 null */
+  readonly value: string | null;
+}
+
+/**
+ * 记录名称的两部分（ADMIN-US-255 的记录名称规则，界面与服务端共用）：标题字段的取值；没有时取第一个非空业务字段的值（不含关联：关联的取值是
+ * 对方的标识），由界面在前面接上实体的显示名。实体不在清单里时按记录里的字段顺序。不回退到记录标识：标识只进技术详情。
+ *
+ * @param entity - 记录所属实体的模型；不在清单里时为 undefined
+ * @param row - 记录
+ * @returns 标题与第一个非空业务字段的取值
+ */
+export function recordNameParts(entity: EntityModel | undefined, row: DataRow): RecordNameParts {
+  const title = entity?.title === undefined ? undefined : row.fields[entity.title];
+  if (!isMissing(title)) return { title: String(title), value: null };
+  const names =
+    entity ?
+      entity.fields.filter(field => field.target === undefined).map(field => field.name)
+    : Object.keys(row.fields);
+  const value = names.map(name => row.fields[name]).find(item => !isMissing(item));
+  return { title: null, value: value === undefined ? null : String(value) };
+}
+
 /** 实体名到命名空间：字段级变更的 `namespace` 由它填写与核对；实体不在清单里时抛出 `invalid`。 */
 export function namespaceOf(manifest: SchemaManifest): (entity: string) => string {
   const model = schemaModel(manifest);

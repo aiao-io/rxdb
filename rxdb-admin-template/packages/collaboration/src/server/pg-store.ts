@@ -116,15 +116,27 @@ export class PgCommitStore implements CommitStore {
     );
     return lineageOf(result.rows, id);
   }
+  /**
+   * 一批版本的单元，按版本、序号排好；给了 `records` 时只取改这些记录的单元。逐个版本按主键前缀 (team_id, app_id, commit_id) 读：
+   * 历史里有许多大合并（每个上千个单元）时，「每个版本有几个单元」的统计估计被它们拉高，写成 `commit_id = ANY(...)` 的话规划器会为
+   * 100 个版本估出几十万行、改走整表的并行顺序扫描（ADMIN-US-248 AC#1 规模复测里起点落后 100 个版本的合并因此慢的一簇）。
+   * 横向子查询带 ORDER BY，不会被提升成普通连接，每个版本各走一次主键，成本只与这批版本的单元数有关、不随统计信息漂移。
+   */
   async changes(ids: readonly string[], records?: readonly string[]): Promise<Map<string, ChangeUnit[]>> {
     if (!ids.length) return new Map();
     const result = await this.client.query<ChangeRow>(
-      `SELECT commit_id, sequence, unit_id, transaction_id, namespace, entity, entity_id, operation, patch,
-         inverse_patch, origin
-       FROM admin_private.commit_changes
-       WHERE team_id = $1 AND app_id = $2 AND commit_id = ANY($3::text[])
-         AND ($4::text[] IS NULL OR entity_id = ANY($4::text[]))
-       ORDER BY commit_id, sequence`,
+      `SELECT x.commit_id, x.sequence, x.unit_id, x.transaction_id, x.namespace, x.entity, x.entity_id, x.operation,
+         x.patch, x.inverse_patch, x.origin
+       FROM (SELECT DISTINCT id FROM unnest($3::text[]) AS wanted(id)) AS wanted
+       CROSS JOIN LATERAL (
+         SELECT c.commit_id, c.sequence, c.unit_id, c.transaction_id, c.namespace, c.entity, c.entity_id, c.operation,
+           c.patch, c.inverse_patch, c.origin
+         FROM admin_private.commit_changes c
+         WHERE c.team_id = $1 AND c.app_id = $2 AND c.commit_id = wanted.id
+           AND ($4::text[] IS NULL OR c.entity_id = ANY($4::text[]))
+         ORDER BY c.sequence
+       ) AS x
+       ORDER BY x.commit_id, x.sequence`,
       [this.teamId, this.appId, [...ids], records ? [...records] : null]
     );
     return changesOf(result.rows);
