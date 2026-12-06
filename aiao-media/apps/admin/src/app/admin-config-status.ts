@@ -1,5 +1,5 @@
-import type { MediaConfigCommitStatus } from '@aiao-media/domain';
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
+import type { RemoteConfigCommitStatus } from './product-client';
 
 /**
  * 配置页对当前账号管理权限的判定。
@@ -23,7 +23,7 @@ export interface AdminConfigCommitView {
   /** 全部父提交 ID，按提交图顺序。 */
   readonly parentIds: readonly string[];
   /** 领域投影状态。 */
-  readonly status: MediaConfigCommitStatus;
+  readonly status: RemoteConfigCommitStatus['status'];
   /** 创建时间；本机尚未记录时为 `null`。 */
   readonly createdAt: string | null;
   /** 服务端应用时间；未应用为 `null`。 */
@@ -37,12 +37,13 @@ export interface AdminConfigCommitView {
 }
 
 /** 提交状态的业务文案。 */
-export const ADMIN_CONFIG_COMMIT_STATUS_LABELS: Readonly<Record<MediaConfigCommitStatus, string>> = {
+export const ADMIN_CONFIG_COMMIT_STATUS_LABELS: Readonly<Record<RemoteConfigCommitStatus['status'], string>> = {
   prepared: '只在本机',
   synced: '已同步，待应用',
   validated: '已校验，待应用',
   applied: '已应用',
   released: '已发布',
+  rolled_back: '配置已回滚',
   rejected: '已拒绝'
 };
 

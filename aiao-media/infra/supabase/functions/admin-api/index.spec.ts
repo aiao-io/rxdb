@@ -21,6 +21,29 @@ function requestBody(call: ReturnType<typeof vi.fn>): Record<string, unknown> {
 afterEach(() => vi.restoreAllMocks());
 
 describe('admin-api privileged executor', () => {
+  it('按登录管理员和提交查询回滚回执，支持工作树的 UUIDv7', async () => {
+    const commitId = '10000000-0000-7000-8000-000000000002';
+    const fetchMock = vi.fn(async () => response([{ target_id: commitId }]));
+    vi.stubGlobal('fetch', fetchMock);
+    const query = (commitIds: string[]) =>
+      createAdminApiExecutor(env)({
+        actorId: userId,
+        requestId: operationId,
+        path: 'audit/config-rollbacks',
+        method: 'POST',
+        payload: { commitIds }
+      });
+    await expect(query([])).rejects.toMatchObject({ status: 400 });
+    await expect(query(Array(101).fill(commitId))).rejects.toMatchObject({ status: 400 });
+    await expect(query(['invalid'])).rejects.toMatchObject({ status: 400 });
+    expect(fetchMock).not.toHaveBeenCalled();
+    await expect(query([commitId])).resolves.toEqual([commitId]);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${env.SUPABASE_URL}/rest/v1/media_admin_audit?select=target_id&actor_id=eq.${userId}&action=eq.config-commit-rollback&target_id=in.(${commitId})`,
+      expect.anything()
+    );
+  });
+
   it('routes content save through the privileged RPC with an operation id', async () => {
     const fetchMock = vi.fn(async () => response({ id: 'template-one', revision: 2 }));
     vi.stubGlobal('fetch', fetchMock);

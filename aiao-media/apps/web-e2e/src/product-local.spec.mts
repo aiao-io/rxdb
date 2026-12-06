@@ -1465,6 +1465,13 @@ test('后台配置：提交后应用，状态与服务端修订号可见且不�
         ).data
     )
     .toEqual({ revision: 2, deleted: true });
+  await expect(detail).toContainText('配置已回滚');
+  await createTemplate(page, { key: key + '-next', title: '下一个模板', prompt: '保持待应用' });
+  await commitChanges(page, '保留待应用状态');
+  await page.reload();
+  await openTemplates(page);
+  await expect(detail).toContainText('保留待应用状态');
+  await expect(config.getByRole('button', { name: '发布「新增首页模板」' })).toHaveCount(0);
 });
 
 test('目录预览：取消保留两种模型和语音能力，确认后公开目录只剩选中的模型', async ({ page, request }) => {
@@ -1536,9 +1543,100 @@ test('目录预览：取消保留两种模型和语音能力，确认后公开�
   }
 });
 
+test('配置分支发布：草稿合并到 main 后显式发布，回滚配置保留访客已看到的版本', async ({ page, request }) => {
+  const user = await signInAdmin(page, 'templates');
+  const config = await openTemplates(page);
+  const key = 'branch-' + randomUUID().slice(0, 8);
+  const title = '分支海报 ' + key;
+  const publicTemplate = async () => {
+    const response = await request.get('/api/templates');
+    expect(response.ok()).toBe(true);
+    const { templates } = await response.json();
+    return templates.find((row: { template: { id: string } }) => row.template.id === key)?.template ?? null;
+  };
+  const latest = config.locator('app-admin-config-commit');
+  const { workspaceId } = await workspaceTemplates(user.id);
+  adminDrafts.add(key);
+  try {
+    await config.getByRole('textbox', { name: '新分支' }).fill(key);
+    await config.getByRole('button', { name: '创建并切换' }).click();
+    await expect(config.getByTestId('config-active-branch')).toContainText(key);
+    await createTemplate(page, { key, title, prompt: '绘制分支海报' }, true, {
+      image: '/prompt-art/coffee-launch.svg',
+      alt: '海报',
+      author: 'Aiao',
+      source: 'Aiao 原创',
+      rights: 'aiao-original-text-and-svg'
+    });
+    await commitChanges(page, '分支草稿');
+    await config.getByRole('combobox', { name: '切换配置分支' }).selectOption('main');
+    await expect(config.getByTestId('config-active-branch')).toContainText('main');
+    const projections = await admin.from('media_config_projection_commits').select('id').eq('workspaceId', workspaceId);
+    expect(projections.error).toBeNull();
+    expect(projections.data).toEqual([]);
+    expect(await publicTemplate()).toBeNull();
+
+    await config.getByRole('button', { name: `预览 ${key} → main` }).click();
+    await expect(config.getByTestId('config-merge-preview')).toContainText('可合并 1 项变更');
+    await config.getByRole('button', { name: '合并到当前分支' }).click();
+    await commitChanges(page, '合并分支海报');
+    await latest.getByRole('button', { name: '应用提交' }).click();
+    const publish = latest.getByRole('button', { name: '发布模板到灵感页' });
+    await expect(publish).toBeEnabled();
+    expect(await publicTemplate()).toBeNull();
+    await publish.click();
+    await expect(latest).toContainText('已发布');
+    expect(await publicTemplate()).toMatchObject({ id: key, title });
+
+    const rollbackIds: string[] = [];
+    await page.route('**/rest/v1/rpc/rollback_media_config_commit', async route => {
+      rollbackIds.push(route.request().postDataJSON().p_operation_id);
+      const reply = await route.fetch();
+      expect(reply.ok()).toBe(true);
+      if (rollbackIds.length === 1) await route.abort('failed');
+      else await route.fulfill({ response: reply });
+      await reply.dispose();
+    });
+    await latest.getByRole('button', { name: '执行安全回滚' }).click();
+    await expect(latest).toContainText('已发布的灵感目录保留当前版本');
+    await latest.getByRole('button', { name: '确认回滚' }).click();
+    await expect(latest.getByRole('button', { name: '执行安全回滚' })).toBeEnabled();
+    await latest.getByRole('button', { name: '执行安全回滚' }).click();
+    await latest.getByRole('button', { name: '确认回滚' }).click();
+    await expect(latest).toContainText('已回滚');
+    expect(rollbackIds).toHaveLength(2);
+    expect(rollbackIds[1]).toBe(rollbackIds[0]);
+    const audit = await admin
+      .from('media_admin_audit')
+      .select('id')
+      .eq('actor_id', user.id)
+      .eq('action', 'config-commit-rollback');
+    expect(audit.error).toBeNull();
+    expect(audit.data).toHaveLength(1);
+    await expect
+      .poll(async () => {
+        const records = await admin
+          .from('media_config_records')
+          .select('revision,deleted')
+          .eq('workspace_id', workspaceId);
+        expect(records.error).toBeNull();
+        return records.data;
+      })
+      .toEqual([{ revision: 2, deleted: true }]);
+    await page.reload();
+    await openTemplates(page);
+    await expect(latest).toContainText('已回滚');
+    await expect(latest.getByRole('button', { name: '执行安全回滚' })).toHaveCount(0);
+    expect(await publicTemplate()).toMatchObject({ id: key, title });
+  } finally {
+    expect((await admin.from('media_public_content').delete().eq('kind', 'template').eq('key', key)).error).toBeNull();
+  }
+});
+
 test('模板发布：后续提交保留待发布入口，发布旧版本保留署名，新模板使用编辑器填写的封面和来源', async ({
   page,
-  browser
+  browser,
+  baseURL
 }) => {
   const publisher = await signInAdmin(page, 'templates');
   const config = await openTemplates(page);
@@ -1573,7 +1671,7 @@ test('模板发布：后续提交保留待发布入口，发布旧版本保留�
   expect((await admin.from('media_content_drafts').insert(row)).error).toBeNull();
   adminDrafts.add(key);
   adminDrafts.add(key + '-b');
-  const visitor = await browser.newContext({ baseURL: 'http://127.0.0.1:4399' });
+  const visitor = await browser.newContext({ baseURL });
   try {
     expect((await admin.from('media_public_content').insert(row)).error).toBeNull();
     const feed = await visitor.newPage();

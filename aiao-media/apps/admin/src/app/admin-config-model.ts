@@ -3,8 +3,7 @@ import {
   MediaPlatformModel,
   MediaPromptTemplate,
   MediaProviderPolicy,
-  type MediaConfigCommitEnvelope,
-  type MediaConfigCommitStatus
+  type MediaConfigCommitEnvelope
 } from '@aiao-media/domain';
 import { RxDBBranch, type EntityType, type RxDB, type UUID } from '@aiao/rxdb';
 import { EntityListComponent } from '@aiao/rxdb-model-angular';
@@ -436,6 +435,7 @@ export class AdminConfigModelComponent {
   private projection: AdminConfigProjection | null = null;
   private readonly subscriptions: Subscription[] = [];
   private readonly localChanges = new Subject<void>();
+  private pendingRollback?: { commitId: string; operationId: string };
   readonly client = input.required<ProductClient>();
   readonly identity = input.required<string>();
   readonly name = input.required<ConfigName>();
@@ -541,11 +541,11 @@ export class AdminConfigModelComponent {
     });
   }
 
-  canApply(status: MediaConfigCommitStatus): boolean {
+  canApply(status: RemoteConfigCommitStatus['status']): boolean {
     return status === 'synced' || status === 'validated';
   }
 
-  canRollback(status: MediaConfigCommitStatus): boolean {
+  canRollback(status: RemoteConfigCommitStatus['status']): boolean {
     return status === 'applied' || status === 'released';
   }
 
@@ -713,8 +713,14 @@ export class AdminConfigModelComponent {
     const commit = this.commit();
     if (!commit || commit.id !== commitId || !this.canRollback(commit.status) || this.loading()) return;
     await this.runRemote(async client => {
-      const receipt = await client.rollbackConfigCommit(commit.id, crypto.randomUUID());
+      if (this.pendingRollback?.commitId !== commit.id) {
+        this.pendingRollback = { commitId: commit.id, operationId: crypto.randomUUID() };
+      }
+      const receipt = await client.rollbackConfigCommit(commit.id, this.pendingRollback.operationId);
       await this.writeBackRevisions(parseAppliedRevisions(receipt));
+      this.pendingRollback = undefined;
+      if (this.commit()?.id === commit.id) this.commit.set({ ...commit, status: 'rolled_back' });
+      this.pendingTemplates.update(items => items.filter(item => item.id !== commit.id));
     }, '安全回滚失败。');
   }
 
@@ -938,13 +944,14 @@ export class AdminConfigModelComponent {
   }
 
   private async refreshRemoteCommit(client: ProductClient, workspaceId: string, branchId: string): Promise<void> {
-    const [remote, pending] = await Promise.all([
-      client.latestConfigCommit(workspaceId, branchId),
-      this.name() === 'MediaPromptTemplate' && branchId === 'main' ? client.pendingTemplateCommits(workspaceId) : []
-    ]);
+    const { commit, pending } = await client.configCommitOverview(
+      workspaceId,
+      branchId,
+      this.name() === 'MediaPromptTemplate'
+    );
     if (this.activeBranchId() !== branchId || this.workspaceId() !== workspaceId) return;
     this.pendingTemplates.set(pending);
-    this.commit.set(remote);
+    this.commit.set(commit);
   }
 
   private async readEntity(

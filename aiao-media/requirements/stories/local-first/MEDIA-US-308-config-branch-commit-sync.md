@@ -2,11 +2,11 @@
 id: MEDIA-US-308
 product: aiao-media
 title: 配置分支提交与后台应用同步
-status: In Progress
+status: In Review
 priority: High
 epic: MEDIA-EPIC-004
 created: 2026-11-15
-updated: 2026-11-25
+updated: 2026-12-06
 dependsOn: [MEDIA-US-306, MEDIA-US-307]
 tags: [rxdb, branch, commit, sync, config, audit]
 ---
@@ -58,7 +58,7 @@ tags: [rxdb, branch, commit, sync, config, audit]
 
 ## 当前实现证据
 
-- 2026-11-21 九条 AC 均已完成本地验证；AC7 的本地分支、合并和发布边界证据见[配置同步交付记录](../../plans/config-sync-delivery-20261116.md)。公共目录发布链路仍未接通，因此故事继续保持 In Progress。
+- 2026-11-21 九条 AC 通过本地验证。2026-12-06 在隔离 Supabase 和真实浏览器中补验了从分支草稿到访客读取发布版的全流程，故事进入 In Review，等待评审合入。见[配置同步交付记录](../../plans/config-sync-delivery-20261116.md#2026-12-06-分支发布与回滚验收)。
 - 真实 RxDB 工作树集成：编辑被捕获，`commit()` 只发一次事件；进程在投影前退出后，补偿扫描补齐且不重复；父提交跳过系统基线（AC1、AC2）。
 - 投影写入 RxDB 形状的新表：客户端只能写 prepared，变更到齐才能标记 synced；后台节点经查询缓存读取完整 envelope 并复核指纹，变更未到齐或仍为 prepared 时等待补偿（AC3、AC4、AC9）。
 - 应用 RPC 在一个事务内写配置、审计与提交状态；同一 operationId 重放复用首次回执（AC5、AC6，真实本地 Supabase 集成与 SQL 包测试）。
@@ -66,6 +66,7 @@ tags: [rxdb, branch, commit, sync, config, audit]
 - AC7：配置页现在能读取本地分支、创建并切换 feature 分支、预览合并并列出同字段覆盖冲突；工作树有未提交修改、恢复中或冲突时禁止切换和合并，有冲突时合并按钮保持禁用。原始双方提交继续保留在各自历史中，服务端以 revision CAS 拒绝冲突应用。
 - 发布边界：只有 `main` 分支允许生成 commit projection 并执行应用，feature 分支提交只保留在本机；远端分支仍只开放 `main`。
 - 2026-11-25 提示词模板接入独立发布动作。应用提交后，普通用户继续看到旧版；点击「发布模板到灵感页」后，用户刷新可读取新标题。已通过本地 Supabase 与 Playwright 验证，生产部署待验。
+- 2026-12-06 修复回滚成功后刷新仍显示「已发布」的问题。后台从审计读取回滚结果，刷新后显示「配置已回滚」，已回滚的提交从待发布列表移除。首次成功应答丢失时，同一页面重试只写一条审计。访客仍可读取此前已发布的模板。
 
 ## 交付阶段
 

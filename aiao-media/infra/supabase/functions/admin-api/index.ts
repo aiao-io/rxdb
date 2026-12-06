@@ -426,6 +426,23 @@ async function execute(env: EdgeEnvironment, input: AdminApiRequest & { actorId:
     ]);
     return { drafts, published };
   }
+  if (route === 'audit/config-rollbacks' && input.method === 'POST') {
+    const { commitIds } = objectPayload(input.payload, 'invalid_rollback_query');
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (
+      !Array.isArray(commitIds) ||
+      !commitIds.length ||
+      commitIds.length > 100 ||
+      !commitIds.every(id => typeof id === 'string' && uuid.test(id))
+    )
+      throw new SupabaseCallError(400, 'invalid_rollback_query');
+    const rows = await call<{ target_id: string }[]>(
+      env,
+      `/rest/v1/media_admin_audit?select=target_id&actor_id=eq.${input.actorId}&action=eq.config-commit-rollback&target_id=in.(${commitIds.join(',')})`,
+      { token: validKey(env.SUPABASE_SERVICE_ROLE_KEY) }
+    );
+    return rows.map(row => row.target_id);
+  }
   if (route === 'audit' && input.method === 'GET') {
     return {
       entries: await call(

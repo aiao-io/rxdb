@@ -37,7 +37,7 @@ export interface RemoteConfigCommitStatus {
   authorId: string;
   message: string;
   operationId: string;
-  status: MediaConfigCommitStatus;
+  status: MediaConfigCommitStatus | 'rolled_back';
   createdAt: string;
   appliedAt: string | null;
   releasedAt: string | null;
@@ -267,6 +267,29 @@ export class ProductClient {
     if (!Array.isArray(rows) || rows.length > 1) throw new Error('配置提交状态不可读。');
     if (!rows.length) return null;
     return parseConfigCommitStatus(rows[0]);
+  }
+
+  /** 工作区配置和发布候选均以服务端回滚审计为准，保留提交原有的应用与发布时间。 */
+  async configCommitOverview(workspaceId: string, branchId: string, includeTemplates: boolean) {
+    const [commit, pending] = await Promise.all([
+      this.latestConfigCommit(workspaceId, branchId),
+      includeTemplates && branchId === 'main' ? this.pendingTemplateCommits(workspaceId) : []
+    ]);
+    const ids = new Set(pending.map(item => item.id));
+    if (commit?.status === 'applied' || commit?.status === 'released') ids.add(commit.id);
+    const candidates = [...ids];
+    const rolledBack = new Set<string>();
+    for (let start = 0; start < candidates.length; start += 100) {
+      const commitIds = candidates.slice(start, start + 100);
+      const rows = await this.admin('audit/config-rollbacks', 'POST', { commitIds });
+      if (!Array.isArray(rows) || !rows.every(id => typeof id === 'string' && commitIds.includes(id)))
+        throw new Error('配置回滚回执无效。');
+      for (const id of rows) rolledBack.add(id);
+    }
+    return {
+      commit: commit && rolledBack.has(commit.id) ? { ...commit, status: 'rolled_back' as const } : commit,
+      pending: pending.filter(item => !rolledBack.has(item.id))
+    };
   }
 
   async admin(path: string, method = 'GET', payload?: unknown): Promise<unknown> {

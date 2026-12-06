@@ -74,7 +74,10 @@ describe('product authorization and response boundaries', () => {
     respond({ revision: 2 });
     const requestId = crypto.randomUUID();
     await new ProductClient(async () => access).admin('platform-config', 'PUT', {
-      revision: 1, requestId, models: null, capabilities: []
+      revision: 1,
+      requestId,
+      models: null,
+      capabilities: []
     });
     expect(fetch).toHaveBeenCalledWith(
       'https://account.example/rest/v1/rpc/media_admin_platform_configuration_self_write',
@@ -443,6 +446,37 @@ it('分批读取当前工作区 main 已应用未发布的模板，后续策略�
   expect(urls[0].get('status')).toBe('eq.applied');
   expect(urls[0].get('releasedAt')).toBe('is.null');
   expect(urls[1].get('id')).toBe('lt.101');
+});
+
+it('回滚回执按唯一提交分页，旧提交从待发布列表移除，错误回执不能冒充回滚', async () => {
+  const client = new ProductClient(async () => access);
+  const pending = Array.from({ length: 101 }, (_, i) => ({ id: crypto.randomUUID(), message: '模板 ' + i }));
+  const first = pending[0];
+  const last = pending[100];
+  vi.spyOn(client, 'latestConfigCommit').mockResolvedValue({
+    ...first,
+    workspaceId: userId,
+    branchId: 'main',
+    parentIds: [],
+    authorId: userId,
+    operationId: crypto.randomUUID(),
+    status: 'applied',
+    createdAt: '2026-11-15T07:00:00Z',
+    appliedAt: '2026-11-15T07:01:00Z',
+    releasedAt: null,
+    rejectionCode: null
+  });
+  vi.spyOn(client, 'pendingTemplateCommits').mockResolvedValue(pending);
+  const audit = vi.spyOn(client, 'admin').mockResolvedValueOnce([first.id]).mockResolvedValueOnce([last.id]);
+  const result = await client.configCommitOverview(userId, 'main', true);
+  expect(audit).toHaveBeenNthCalledWith(1, 'audit/config-rollbacks', 'POST', {
+    commitIds: pending.slice(0, 100).map(item => item.id)
+  });
+  expect(audit).toHaveBeenNthCalledWith(2, 'audit/config-rollbacks', 'POST', { commitIds: [last.id] });
+  expect(result.commit?.status).toBe('rolled_back');
+  expect(result.pending).toEqual(pending.slice(1, 100));
+  audit.mockResolvedValueOnce([last.id]);
+  await expect(client.configCommitOverview(userId, 'main', true)).rejects.toThrow('配置回滚回执无效');
 });
 
 it('按当前配置分支读取最新提交，避免把其他分支状态显示到页面', async () => {

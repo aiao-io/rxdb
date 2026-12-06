@@ -32,7 +32,7 @@ Tauri 与平台同步继续实施；充值计费仍按 D-17 暂缓。Tauri 正�
 | Supabase 后台权限边界     | ⚠️ Admin Auth、普通业务 PostgREST/RPC、配置 projection 和特权 Edge Function 已实现；真实本地 Supabase/RLS、普通 JWT 边界与本地 Admin bundle secret scan 已通过；生产切换和旧入口退出待完成             | [MEDIA-US-208](stories/account/MEDIA-US-208-supabase-admin-boundary.md)       |
 | 后台服务 RxDB 同步        | ⚠️ Node 后台 RxDB 装配、普通 JWT、生命周期、workspace/RLS、Pull/Push、配置 projection、revision 冲突和删除传播已通过真实本地 Supabase 集成；正式 Playwright、Realtime 断线恢复、双区域和生产验收待完成 | [MEDIA-US-306](stories/local-first/MEDIA-US-306-backend-rxdb-sync.md)         |
 | `rxdb-model` 后台配置编辑 | ⚠️ Admin 已接入共享配置实体、repository、本地 working-tree projection 与 `rxdb-model-angular` EntityList；完整 DOM/Playwright、无障碍状态和冲突 UI 验收待完成                                          | [MEDIA-US-307](stories/local-first/MEDIA-US-307-admin-rxdb-model.md)          |
-| 配置分支与提交投影        | ⚠️ 配置实体与投影已接入 RxDB 同步，本地分支创建/切换、合并预览、冲突阻塞、提交详情、main 发布边界、应用与安全回滚已经真实本地验收；远端非 main 分支和公共目录发布链路待完成                            | [MEDIA-US-308](stories/local-first/MEDIA-US-308-config-branch-commit-sync.md) |
+| 配置分支与提交投影        | ✅ 9/9 条 AC 通过。本地分支合并到 main 后可应用、显式发布模板。隔离验收覆盖访客读取、回滚重试与刷新恢复，In Review                            | [MEDIA-US-308](stories/local-first/MEDIA-US-308-config-branch-commit-sync.md) |
 | PGMQ 生成任务队列         | ⚠️ 隔离 PoC 已通过真实本地入队授权、失败回滚、幂等/重试、provider 成功后崩溃恢复、重启/积压/死信/指标演练；生产任务仍由 Durable Object 承担                                                            | [MEDIA-US-110](stories/generation/MEDIA-US-110-pgmq-task-queue-poc.md)        |
 
 ## 产品扩展实施
