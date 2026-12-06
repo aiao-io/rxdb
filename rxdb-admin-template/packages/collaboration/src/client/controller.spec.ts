@@ -840,6 +840,46 @@ describe('client concurrency and recovery', () => {
     expect(controller.task).toMatchObject({ context: { taskId: forkId }, localHead: head, remoteHead: head });
     expect(Object.values(space.state.tasks).filter(task => task.originTaskId === 'task')).toHaveLength(1);
   });
+  it('另存落地时另一个标签页正跟随原分支跟上云端、重新进入工作台：切到新分支先等它那一段结束再切，不按「另一个标签页正在进入工作台」失败（ADMIN-US-232 AC#11）', async () => {
+    const { controller, space, database } = await setup();
+    database.edit('preserved');
+    const send = vi.spyOn(controller.api, 'command').mockImplementationOnce(async (_workspace, command) => {
+      const fork = command as unknown as { id: string; name: string; commits: { commitId: string }[] };
+      const head = fork.commits.at(-1)!.commitId;
+      space.state.tasks[fork.id] = {
+        id: fork.id,
+        name: fork.name,
+        ownerId: 'alice',
+        base: root,
+        head,
+        originTaskId: 'task',
+        succeededFrom: null,
+        originBase: null,
+        archivedAt: null,
+        deletedAt: null,
+        stateRevision: 0,
+        stateChangedAt: null,
+        stateChangedBy: null,
+        pastOwners: [],
+        versionAuthors: [],
+        transfer: null
+      };
+      return { taskId: fork.id, head };
+    });
+    vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
+    const open = controller.openTask.bind(controller);
+    const opened = vi
+      .spyOn(controller, 'openTask')
+      .mockRejectedValueOnce(new CollaborationError('running', '另一个标签页正在进入工作台', { operation: 'enter' }))
+      .mockImplementation(open);
+    const waited = vi.spyOn(controller.tasks, 'waitTurn').mockResolvedValue(undefined);
+    await controller.fork('Saved fork');
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(waited).toHaveBeenCalledTimes(1);
+    expect(opened).toHaveBeenCalledTimes(2);
+    expect(controller.task?.context.taskId).toBe(opened.mock.calls[1][0]);
+    expect(controller.task?.name).toBe('Saved fork');
+  });
   it('刷新页面之后待确认的另存仍在（本机记录在 localStorage）：进入工作台后确认结果，原分支先解锁再落地新分支（ADMIN-US-232 AC#5）', async () => {
     const { controller, storage, space, database, databases } = await setup();
     database.edit('preserved');

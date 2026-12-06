@@ -1032,12 +1032,22 @@ test('推送请求发出后服务端以会话失效拒绝：推送停止，两�
     });
   });
   await syncAction(page).click();
+  const uploads: number[] = [];
+  page.on('response', response => {
+    if (response.request().method() === 'POST' && response.url().includes('/commands')) uploads.push(response.status());
+  });
   await page.getByTestId('push-confirm').getByTestId('push-confirm-submit').click();
-  // 回到登录页；没回去时读出的是这一轮的结果提示，便于看出停在了哪里
+  // 回到登录页；没回去时读出停在了哪里（地址、轮次、结果提示、命令响应），便于定位
   await expect
     .poll(
-      async () =>
-        new URL(page.url()).pathname === '/login' ? 'login' : await page.getByTestId('sync-result').textContent(),
+      async () => {
+        if (new URL(page.url()).pathname === '/login') return 'login';
+        const result = page.getByTestId('sync-result');
+        const text = (await result.count()) ? await result.first().textContent() : 'none';
+        const round = await syncGroup(page).getAttribute('data-sync-round').catch(() => null);
+        const sheet = await page.getByTestId('push-confirm').count();
+        return `${page.url()} round=${round} sheet=${sheet} result=${text} commands=${uploads.join(',')}`;
+      },
       { timeout: 30_000 }
     )
     .toBe('login');

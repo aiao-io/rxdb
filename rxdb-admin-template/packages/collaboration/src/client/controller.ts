@@ -4276,9 +4276,24 @@ export class CollaborationController extends EventTarget {
     demand(this.workspace, 'locked', '先进入工作台');
     if (this.tasks.ledger.read(original)?.forkArchive)
       await this.current(this.tasks.follow(original, this.download(this.workspace)));
-    await this.openTask(forkId);
+    await this.openAfterFollowers(forkId);
     this.notify('已另存为新分支，原分支已跟上云端，原变更请求仍对应原分支；下一步是为新分支创建变更请求', 'success');
     this.changed();
+  }
+  /**
+   * 另存落地的第二段：切到新分支。原分支刚在独占段里跟上云端，共用主工作树的其他标签页随即跟随（关库重开、重新进入工作台，ADMIN-US-250），
+   * 它们的那一段可能正好挡住这次切换（`running`）：这是在跟上本页自己的上一段，不是别的动作，所以等它结束（{@link TeamTasks.waitTurn}）
+   * 再切一次（ADMIN-US-232 AC#11）。再被挡住时照常报出。
+   * @param forkId 新分支的标识
+   */
+  private async openAfterFollowers(forkId: string): Promise<void> {
+    try {
+      await this.openTask(forkId);
+    } catch (error) {
+      if (!(error instanceof CollaborationError) || error.code !== 'running') throw error;
+      await this.tasks.waitTurn();
+      await this.openTask(forkId);
+    }
   }
   /**
    * 服务端接受了另存分叉（含按原幂等键重放的那一次）之后在本机落地：新任务从原任务分支的头另起分支，原任务记下被带走的头。
