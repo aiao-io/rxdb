@@ -7,13 +7,13 @@
 | 状态           | 数量 |
 | -------------- | ---: |
 | ✅ Done        |   40 |
-| 🚧 In Progress |   18 |
-| 👀 In Review   |   13 |
+| 🚧 In Progress |   17 |
+| 👀 In Review   |   14 |
 | 📝 Backlog     |    5 |
 | 🚫 Blocked     |    5 |
 | **合计**       |   81 |
 
-## 进行中（18 条）
+## 进行中（17 条）
 
 每条末尾括号里是当前承诺 AC 的计数（候选不计），由产品门禁按故事核对；摘要只写还缺的证据与阻塞项。
 
@@ -31,13 +31,13 @@
 - [ADMIN-US-234 只在此设备的内容：退出拦截、导出与移除](stories/collaboration/ADMIN-US-234-device-only-content-protection.md)：设备数据的导出与移除用例通过；退出拦截里先去推送的用例与 React 的持久存储申请次数、「我的修改」页详情字段数仍有失败；移除确认里「可先导出」已写明，D-29 后它是找回未推送修改的唯一出路（✅ 8 / ⚠️ 2 / ⬜ 0）
 - [ADMIN-US-254 团队分支：看见同事在改什么，并能移交](stories/collaboration/ADMIN-US-254-team-branches-transfer.md)：步骤二的服务端（迁移、三条移交命令、审核资格的前三类）与分支页的团队分区、移交对话框、移交通知已实现，有单测；接收与上传的并发裁决在真实 PostgreSQL 上通过；在线位置带分支随 ADMIN-US-265 交付（⚠️）；原所有者设备上的未推送修改与成员被移出后的遗留未实现；按 D-30 只在 React 上验收的浏览器用例在 CI 上通过，但只覆盖各 AC 的一部分（✅ 1 / ⚠️ 16 / ⬜ 0）
 - [ADMIN-US-257 接替已送审的分支并留痕](stories/collaboration/ADMIN-US-257-succeed-reviewed-branch-with-trace.md)：三步都已实现：接替时并入审核资格名单；审核中的分支可以更新、变更请求改指接替分支；留痕（合并预览随存覆盖标注、接替比对表与「与更新前相比」、差异表标注与只看带标注的筛选），有单测与集成测试；React 两个项目的浏览器用例通过但只覆盖各 AC 的一部分（更新经命令入口，界面冲突处理与两次更新未在真栈上跑）；AC#6 历史评论与 AC#9 三端走查未做（✅ 0 / ⚠️ 7 / ⬜ 2）
-- [ADMIN-US-259 审计日志](stories/collaboration/ADMIN-US-259-space-audit-log.md)：审计日志用例按 D-30 在 React 中英文项目通过，AC#1（C07 用词走查）与 AC#4（真实 PostgreSQL 跨热表与归档表分页）已收口；AC#2 还差移交、设置配额与接替条目的逐处覆盖项的浏览器断言（ADMIN-US-254、248、257）（✅ 9 / ⚠️ 1 / ⬜ 0）
 - [ADMIN-US-268 工作台的导出与云端重建](stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)：步骤一：备份页 /backup（说明、导出修改清单、云端重建的步骤）、侧栏「备份」、功能权限表一行与移除确认补写的那句话，只有单测；React 浏览器用例已写、未运行；人工补回、重建中断、请求记录与既有备份用例的去向未开工（✅ 0 / ⚠️ 4 / ⬜ 5）
 - [ADMIN-US-247 工作台的搜索、概览与命令面板](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)：概览与搜索页（协作包原生 DOM，站点根落到概览）、工作台副本装搜索与安装失败后不带搜索重开、命令面板的数据记录来源已实现；放弃、拉取与更新分支后的重查、待拉取版本数、中止、建立索引与失败重试、离线不发云端请求、被隐藏实体的浏览器用例按 D-30 在 React 中英文项目通过；待我审核已改读 ADMIN-US-265 的收件箱，变更请求页的「待我审核」分组随 265 交付（✅ 8 / ⚠️ 2 / ⬜ 0）
 - [ADMIN-US-265 变更请求收件箱、通知与在线成员进入外壳](stories/collaboration/ADMIN-US-265-review-inbox-notifications-presence-in-shell.md)：顶栏铃铛（三个筛选、按类别的去向、无权时展开详情、离线与冷启动）、待我审核读取函数（真实 PostgreSQL 上与 approval.ts 对照）与变更请求列表三组、在线成员的人数头像与所在分支、通知分区下线已实现，单测与集成测试通过，React 中英文浏览器用例在 CI 通过；遗留通知的行内移交与关闭（随 ADMIN-US-254 AC#16）、「我发起的」按作者分页、窄屏只显示人数未做，各 AC 的用例只覆盖一部分（✅ 0 / ⚠️ 10 / ⬜ 0）
 
-## 待评审（13 条）
+## 待评审（14 条）
 
+- [ADMIN-US-259 审计日志](stories/collaboration/ADMIN-US-259-space-audit-log.md)：十条 AC 都已有证据，审计日志用例按 D-30 在 React 中英文项目通过；AC#2 收尾补上移交四种条目、设置配额的改前改后与接替条目的改指和逐处覆盖位置（运行 47678695751）；停在待评审是因为硬依赖 ADMIN-US-254、257 等尚未 Done（✅ 10 / ⚠️ 0 / ⬜ 0）
 - [ADMIN-US-267 本机工作台库下线](stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)：三端应用的既有用例搬进全栈基座、模拟认证服务退役；`/local/…` 子树、账号菜单与「此设备上的数据」里的本机数据入口删去，旧地址落到工作台，外壳不再打开本机库、旧库原样保留；下线用例 `e2e/shell/local-decommission.spec.ts` 与搬来的用例按 D-30 在 React 中英文项目通过；停在待评审是因为硬依赖 ADMIN-US-234、242、246、250、268 尚未 Done（✅ 9 / ⚠️ 0 / ⬜ 0）
 - [ADMIN-US-248 工作台规模、配额与保留](stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)：九条 AC 都已有证据：配额、份额与用量、「用量与配额」页与通知、推送确认条提示、主干位置序号与按序号增量下发（浏览器用例按 D-30 在 React 上通过）；目标规模复测（AC#1）在 GitHub Actions「Admin scale benchmark」运行 47676757675 上复测：团队页改经读取函数之后响应体 39170 B（门槛 50 KB）、读取耗时不再随历史增长；起点落后 100 个版本的合并服务端 p95 这一次超标，原因未查明，登记为待处置项（见 workbench-scale-verification.md）；停在待评审是因为硬依赖 ADMIN-US-229、230、232、233、239、243 尚未 Done（✅ 9 / ⚠️ 0 / ⬜ 0）
 - [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)：十八条 AC 都已有浏览器层证据（e2e/shell/branches.spec.ts 在 react 与 react-en 上通过，按 D-30 只在 React 上验收）；跑通时修正了用例并修了仅在此设备的分支改名、归档不通知其他标签页的缺陷；等硬依赖 ADMIN-US-229、230、232、235、242、256 Done（✅ 18 / ⚠️ 0 / ⬜ 0）
@@ -130,7 +130,7 @@
 - 🚧 [ADMIN-US-246 实体接入工作台：声明、启动期校验与数据模式升级](stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md)
 - 🚧 [ADMIN-US-247 工作台的搜索、概览与命令面板](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)
 - 👀 [ADMIN-US-248 工作台规模、配额与保留](stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)
-- 🚧 [ADMIN-US-259 审计日志](stories/collaboration/ADMIN-US-259-space-audit-log.md)
+- 👀 [ADMIN-US-259 审计日志](stories/collaboration/ADMIN-US-259-space-audit-log.md)
 - 🚫 [ADMIN-US-271 空间改名、归档与恢复](stories/collaboration/ADMIN-US-271-space-rename-archive-restore.md)（Blocked：D-25 不交付）
 - 👀 [ADMIN-US-272 退出工作台与接任](stories/collaboration/ADMIN-US-272-leave-space-succession.md)
 
