@@ -206,6 +206,23 @@ export interface MergeLanding {
   readonly summary: PullSummary;
 }
 
+/**
+ * 本页发出的合并之后没有落地的原因（ADMIN-US-235 AC#6，诊断用）：`origin` 这次合并不是本次页面载入发出的（换一个页面载入确认的结果
+ * 不确定的合并）或回执没有主干头；`closed` 没有打开着的分支或工作台；`unsaved` 有未保存的输入；`busy` 另一个标签页正占着独占段或推送段
+ * （例如它正在进入工作台或拉取）；`moved` 本机主干头已不是发出合并时的那个；`failed` 落地途中失败（导入被拒、断网等）。
+ */
+export type MergeLandingSkipReason = 'origin' | 'closed' | 'unsaved' | 'busy' | 'moved' | 'failed';
+
+/** 最近一次合并之后没有落地的记录（{@link MergeLandingSkipReason}）；`failed` 时带错误码。 */
+export interface MergeLandingSkip {
+  /** 那次合并命令的幂等键 */
+  readonly operationId: string;
+  /** 没有落地的原因 */
+  readonly reason: MergeLandingSkipReason;
+  /** `failed` 时的错误码 */
+  readonly code?: string;
+}
+
 /** 空间的遮罩（ADMIN-US-250）。 */
 export type SpaceGate =
   | {
@@ -269,6 +286,14 @@ const cloudIdOf = (branchId: string): string | undefined => /^task\/([^/]+)\//.e
 
 /** 分支上没有未推送的修改：工作树干净、没有云端未确认的版本，也没有未结束的上传。 */
 const settled = (view: TaskView): boolean => !view.saved && !view.unpushed && !view.uploads.length;
+/**
+ * 合并之后落地途中的失败归类（{@link MergeLandingSkipReason}）：另一个标签页占着独占段或推送段（`running`）为 `busy`，其余为 `failed`
+ * 并带错误码。
+ */
+const landingFailure = (operationId: string, error: unknown): MergeLandingSkip => {
+  const code = readableError(error).code;
+  return code === 'running' ? { operationId, reason: 'busy' } : { operationId, reason: 'failed', code };
+};
 /** 只取空间的两项标识（地址解析出的空间可能带着别的字段）。 */
 const pick = (space: SpaceKey): SpaceKey => ({ teamId: space.teamId, appId: space.appId });
 /** 成员显示名：今天只有邮箱，取 @ 之前的部分（ADMIN-US-249 默认分支名）。 */
@@ -507,6 +532,11 @@ export class CollaborationController extends EventTarget {
   heldNotices: ReadonlySet<string> = new Set();
   /** 本页最近一次合并之后的本机落地（ADMIN-US-235）；同步工作台内核据它给出结果提示，下一轮推送或拉取开始时不再显示。 */
   landing: MergeLanding | null = null;
+  /**
+   * 本页最近一次合并之后没有落地的原因（诊断用，ADMIN-US-235 AC#6）：合并照常成功、这次合并留给 ↓N，原因同时写进控制台；
+   * 落地成功时清掉。
+   */
+  landingSkip: MergeLandingSkip | null = null;
   /** 当前选中的团队与应用。 */
   workspace: WorkspaceEntry | null = null;
   /** 当前工作区的团队页；尚未选择团队或处于离线任务模式时为 null。 */
@@ -3209,7 +3239,7 @@ export class CollaborationController extends EventTarget {
    * 合并之后的本机落地（ADMIN-US-235 步骤一，契约 C07 显式边界的例外）：本页发出的合并成功后，本机主干快进到这次合并（之后别人的合并
    * 留给 ↓N），当前位置按拉取的规则跟上；来源分支正是当前分支、且它没有未推送的修改时回到「主干」（AC#10）。不计一轮、不进最近活动。
    * 有未保存的输入、本机主干头已不是发出时的那个、或落地没有完成（拿不到独占段、导入被拒、断网）时不落地：合并已在服务端生效，不回滚
-   * 也不重试，这次合并计入 ↓N，由用户拉取（AC#6）。
+   * 也不重试，这次合并计入 ↓N，由用户拉取（AC#6）。没有落地的原因记进 {@link CollaborationController.landingSkip} 并写进控制台。
    */
   private async landMerge(operationId: string, result: Record<string, unknown>): Promise<void> {
     const from = this.mergeOrigins.get(operationId);
@@ -3217,27 +3247,33 @@ export class CollaborationController extends EventTarget {
     const head = result['head'];
     const open = this.task;
     const workspace = this.workspace;
-    console.info('[diag-landing] start', JSON.stringify({ from, head, open: !!open, workspace: !!workspace, unsaved: this.unsavedInput, ledger: this.localMainHead(), gate: this.gate }));
-    if (!from || typeof head !== 'string' || !open || !workspace || this.unsavedInput) return;
+    if (!from || typeof head !== 'string') return this.skipLanding({ operationId, reason: 'origin' });
+    if (!open || !workspace) return this.skipLanding({ operationId, reason: 'closed' });
+    if (this.unsavedInput) return this.skipLanding({ operationId, reason: 'unsaved' });
     const epoch = this.generation;
     const landed = await this.tasks.landMerge(open.context, this.download(workspace), { head, from }).then(
-      value => value,
+      value => value ?? ({ operationId, reason: 'moved' } as const),
       // 本机副本问题照样登记（主干镜像上有本机修改时内核停在镜像上，要起遮罩），不提示：这次合并留给拉取
-      async (error: unknown) => {
-        console.info('[diag-landing] error', String(error), JSON.stringify((error as { details?: unknown }).details ?? null));
+      async (error: unknown): Promise<MergeLandingSkip> => {
         const fault = localCopyOf(error);
         if (fault) await this.noteLocalCopy(fault);
-        return null;
+        return landingFailure(operationId, error);
       }
     );
-    console.info('[diag-landing] result', !!landed, epoch === this.generation);
-    if (!landed || epoch !== this.generation) return;
+    if ('reason' in landed) return this.skipLanding(landed);
+    if (epoch !== this.generation) return;
     if (this.task?.context.taskId === open.context.taskId) this.task = landed.view;
+    this.landingSkip = null;
     this.landing = { head, summary: landed.summary };
     const view = landed.view;
     if (result['taskId'] === open.context.taskId && view.nameSource !== 'unnamed' && settled(view))
       await this.switchBranch(null).catch(error => this.failure(error));
     this.changed();
+  }
+  /** 合并之后没有落地：记下原因、写进控制台（诊断用），合并照常成功，这次合并留给 ↓N（ADMIN-US-235 AC#6）。 */
+  private skipLanding(skip: MergeLandingSkip): void {
+    this.landingSkip = skip;
+    console.warn('[merge-landing] skipped', skip);
   }
   /**
    * 拉取落地之后停在已合并的分支上（ADMIN-US-235）：没有未推送的修改就回到「主干」（AC#2）；有、还没处理过时搬到新分支（AC#3、AC#4）。
@@ -3826,7 +3862,6 @@ export class CollaborationController extends EventTarget {
       return;
     }
     const { message } = event;
-    console.info('[diag-space] remote', JSON.stringify(message));
     if (message.type === 'end' && message.push) return this.followPush(message.advanced);
     if (message.type === 'end' || message.type === 'changed') {
       this.changed();

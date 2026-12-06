@@ -115,6 +115,11 @@ test(
     const before = await state(page, fixture, space);
     const tab = await secondTab(page);
     await expect(pullable(tab)).toHaveText('2', { timeout: 30_000 });
+    // 另一个标签页要进完工作台（定完位置、芯片出现）、两页都没有遮罩之后才合并：↓N 在它定位置之前就显示了，它进入时的独占段若与
+    // 合并撞上，合并按钮在遮罩下点不到；与落地撞上，落地拿不到独占段、按 AC#6 留给 ↓N（不是这条用例要验的）
+    await expect(branchChip(tab)).toHaveAttribute('data-branch-state', 'trunk', { timeout: 30_000 });
+    await expect(tab.getByTestId('space-gate')).toHaveCount(0, settled);
+    await expect(page.getByTestId('space-gate')).toHaveCount(0, settled);
     await openView(page, '我的修改');
     const activity = await page.getByTestId('my-changes-activity-row').count();
     const rounds = await round(page);
