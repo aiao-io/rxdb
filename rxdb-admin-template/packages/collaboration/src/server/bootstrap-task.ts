@@ -1,7 +1,13 @@
 import type { ProtectionLevel } from '../protection.js';
 
-/** 部署命令行（`bootstrap.ts`）的任务：执行迁移、设置专用角色口令、归档审计，或初始化一个团队工作区。 */
-export type BootstrapTask = 'migrate' | 'service-password' | 'archive-audit' | 'initialize';
+/** 部署命令行（`bootstrap.ts`）的任务：执行迁移、设置专用角色口令、归档审计、数据模式的演练与登记（ADMIN-US-246），或初始化一个团队工作区。 */
+export type BootstrapTask =
+  | 'migrate'
+  | 'service-password'
+  | 'archive-audit'
+  | 'schema-dry-run'
+  | 'schema-register'
+  | 'initialize';
 
 /**
  * 解析初始化的初始主干保护（环境变量 `ADMIN_INITIAL_PROTECTION`，ADMIN-US-243 AC#14）：不给或给空串时为 undefined，由引擎取缺省的
@@ -20,7 +26,9 @@ export function initialProtection(value: string | undefined): Exclude<Protection
 const flags: Readonly<Record<string, Exclude<BootstrapTask, 'initialize'>>> = {
   '--migrate': 'migrate',
   '--service-password': 'service-password',
-  '--archive-audit': 'archive-audit'
+  '--archive-audit': 'archive-audit',
+  '--schema-dry-run': 'schema-dry-run',
+  '--schema-register': 'schema-register'
 };
 
 /**

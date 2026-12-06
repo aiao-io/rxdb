@@ -26,6 +26,11 @@ export interface Identity {
   id: string;
   email: string;
   verified: boolean;
+  /**
+   * 部署身份的发布标识（ADMIN-US-246 步骤三）：只由部署命令行（`bootstrap.ts` 的数据模式演练与登记）构造，命令入口从令牌建出的身份
+   * 永远没有它。数据模式只由带它的身份登记；`id` 记作 `deploy:<发布标识>`，审计的执行者因此是部署身份，不是任何成员。
+   */
+  deploy?: string;
 }
 /** 团队成员及其权限。`generation` 在每次授权变更后递增，用于乐观并发与废止旧审批；`active` 为 false 表示已被移除。 */
 export interface Member {

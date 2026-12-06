@@ -90,6 +90,67 @@ export class CollaborationRepository {
     });
   }
   /**
+   * 部署时登记数据模式（ADMIN-US-246 步骤三，AC#3、AC#4）：只由部署命令行调用，执行者是部署身份 `deploy:<发布标识>`，不是任何成员。
+   * - 工作台已是这个编号、清单相同：`current`，什么都不写；编号相同、内容不同：以 `idempotency` 拒绝并写明工作区。
+   * - 主干全部满足新清单：`upgraded`，同一事务里升到新编号并留一条审计；演练（`dryRun`）时同样核对，但整笔回滚、什么都不写。
+   * - 主干有不满足的记录：`rejected`，带前 100 条违规与总数，工作台保持原编号、不留审计。
+   * 幂等键由发布标识与编号派生：同一发布重跑时按回执返回，不再写审计。
+   */
+  async registerSchema(input: {
+    readonly teamId: string;
+    readonly appId: string;
+    readonly schema: Workspace['schema'];
+    readonly releaseId: string;
+    readonly dryRun: boolean;
+  }): Promise<SchemaRegistration> {
+    const deployer: Identity = { id: `deploy:${input.releaseId}`, email: '', verified: true, deploy: input.releaseId };
+    const where = `${input.teamId}/${input.appId}`;
+    const current = await this.pool.query<{ schema_version: number; manifest: unknown }>(
+      `SELECT w.schema_version, s.manifest FROM admin_private.workspaces w
+         JOIN admin_private.schemas s ON s.team_id = w.team_id AND s.app_id = w.app_id AND s.version = w.schema_version
+        WHERE w.team_id = $1 AND w.app_id = $2`,
+      [input.teamId, input.appId]
+    );
+    const row = current.rows[0];
+    demand(row, 'not_found', '工作台不存在', { workspace: where });
+    if (row.schema_version === input.schema.schemaVersion) {
+      demand(
+        canonical(row.manifest) === canonical(input.schema),
+        'idempotency',
+        '工作台已登记这个编号的数据模式，内容与这份清单不同',
+        { workspace: where, schemaVersion: row.schema_version }
+      );
+      return { status: 'current', schemaVersion: row.schema_version };
+    }
+    const command = {
+      type: 'schema',
+      schema: input.schema,
+      expectedVersion: row.schema_version,
+      operationId: `deploy-schema:${input.releaseId}:${input.schema.schemaVersion}`
+    } as Command;
+    try {
+      if (!input.dryRun) {
+        await this.operation(deployer, input.teamId, input.appId, command);
+        return { status: 'upgraded', schemaVersion: input.schema.schemaVersion };
+      }
+      await this.transaction(async client => {
+        await this.execute(client, deployer, input.teamId, input.appId, command);
+        throw new DryRunRollback();
+      });
+    } catch (error) {
+      if (error instanceof DryRunRollback) return { status: 'upgradable', schemaVersion: input.schema.schemaVersion };
+      if (error instanceof CollaborationError && error.code === 'checks')
+        return {
+          status: 'rejected',
+          schemaVersion: row.schema_version,
+          checks: (error.details['checks'] ?? []) as SchemaRegistrationCheck[],
+          total: Number(error.details['total'] ?? 0)
+        };
+      throw error;
+    }
+    throw new Error('unreachable');
+  }
+  /**
    * 执行一条命令：命令只锁它涉及的行；遇到需要重来的并发情形时整体回滚并重试（最多 {@link attempts} 次）。
    * 连接池耗尽、连接中断、数据库超时以及重试用尽的并发冲突以 `unavailable` 抛出（可重试的明确错误），事务已整体回滚，
    * 客户端用同一个操作 ID 重发时按回执裁决，不会重复执行。
@@ -187,3 +248,35 @@ export class CollaborationRepository {
     }
   }
 }
+
+/** 键按字典序排好的 JSON 文本：jsonb 读回来的对象不保留键的先后，比较清单内容时用它。 */
+function canonical(value: unknown): string {
+  return JSON.stringify(value, (_key, item: unknown) =>
+    item && typeof item === 'object' && !Array.isArray(item)
+      ? Object.fromEntries(Object.entries(item as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b)))
+      : item
+  );
+}
+
+/** 演练时整笔回滚用的哨兵：核对通过、什么都不写。 */
+class DryRunRollback extends Error {}
+
+/** 部署登记数据模式时一条不满足的记录（{@link CollaborationRepository.registerSchema}）。 */
+export interface SchemaRegistrationCheck {
+  readonly recordId: string;
+  readonly field: string;
+  readonly message: string;
+}
+
+/**
+ * 部署登记数据模式的结果：`upgraded` 已升级（演练时为 `upgradable`，会升级但没写）、`current` 已是最新、`rejected` 不能升级（带前 100 条
+ * 违规与总数）。`schemaVersion` 是登记之后（或保持不变时）工作台的编号。
+ */
+export type SchemaRegistration =
+  | { readonly status: 'upgraded' | 'upgradable' | 'current'; readonly schemaVersion: number }
+  | {
+      readonly status: 'rejected';
+      readonly schemaVersion: number;
+      readonly checks: readonly SchemaRegistrationCheck[];
+      readonly total: number;
+    };

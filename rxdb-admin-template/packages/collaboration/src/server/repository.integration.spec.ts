@@ -29,6 +29,8 @@ import { stateChanges } from './state-changes.js';
 const run = promisify(execFile);
 const container = `admin-collaboration-${randomUUID()}`;
 const admin: Identity = { id: randomUUID(), email: 'admin@example.test', verified: true };
+/** 部署身份（ADMIN-US-246）：数据模式只由它登记。 */
+const deployer: Identity = { id: 'deploy:release-1', email: '', verified: true, deploy: 'release-1' };
 let pool: pg.Pool;
 let repository: CollaborationRepository;
 /** 读取经浏览器同一条路径：public 下的只读投影与读取函数，以 authenticated 角色加 JWT 声明读取（见 reads.testing.ts）。 */
@@ -2706,7 +2708,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
     expect(small.candidate.length).toBeGreaterThan(2);
   }, 120000);
 
-  it('registers a new schema version only for managers and only when every shared record passes it; the key index is rebuilt', async () => {
+  it('registers a new schema version only from the deployment (ADMIN-US-246) and only when every shared record passes it; the key index is rebuilt', async () => {
     const { seed, op } = await planningWorkspace('planning-schema');
     try {
       await op({ type: 'policy', stages: [], expectedVersion: 1 });
@@ -2733,7 +2735,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         required.entities[0].fields.find(field => field.field === 'code')!,
         { required: true }
       );
-      expect(await errorOf(op({ type: 'schema', schema: required, expectedVersion: 1 }))).toMatchObject({
+      expect(await errorOf(op({ type: 'schema', schema: required, expectedVersion: 1 }, deployer))).toMatchObject({
         code: 'checks',
         details: {
           checks: [
@@ -2748,7 +2750,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         unique.entities[0].fields.find(field => field.field === 'stage')!,
         { unique: true }
       );
-      expect(await op({ type: 'schema', schema: unique, expectedVersion: 1 })).toEqual({ schemaVersion: 2 });
+      expect(await op({ type: 'schema', schema: unique, expectedVersion: 1 }, deployer)).toEqual({ schemaVersion: 2 });
       const versions = await pool.query(
         'SELECT version FROM admin_private.schemas WHERE team_id = $1 ORDER BY version',
         [seed.teamId]
@@ -2760,7 +2762,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         code: 'not_found'
       });
       expect(
-        await errorOf(op({ type: 'schema', schema: { ...unique, schemaVersion: 3 }, expectedVersion: 1 }))
+        await errorOf(op({ type: 'schema', schema: { ...unique, schemaVersion: 3 }, expectedVersion: 1 }, deployer))
       ).toMatchObject({
         code: 'stale'
       });
@@ -2768,4 +2770,56 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       await removeWorkspace(seed);
     }
   });
+
+  it('部署时演练与登记数据模式（ADMIN-US-246 AC#3、AC#4）：主干满足时演练不写、登记升到新编号并留一条执行者为部署身份的审计，重跑已是最新、不再写审计；编号相同而内容不同时写明工作台并拒绝', async () => {
+    const { seed, op } = await planningWorkspace('planning-deploy-schema');
+    const root = (await projected.read(admin, seed.teamId, seed.appId)).head;
+    try {
+      await op({ type: 'policy', stages: [], expectedVersion: 1 });
+      await op({ type: 'task', id: 'seed', name: 'Seed', expectedHead: root });
+      const auditCount = async () =>
+        Number(
+          (
+            await pool.query('SELECT count(*) AS n FROM public.admin_audit WHERE team_id = $1 AND app_id = $2', [
+              seed.teamId,
+              seed.appId
+            ])
+          ).rows[0]['n']
+        );
+      const base = { teamId: seed.teamId, appId: seed.appId, releaseId: 'release-7' };
+      // 编号相同、内容不同的清单：去掉项目实体
+      const narrowed = structuredClone({ ...planningSchema, schemaVersion: 2 });
+      narrowed.entities = narrowed.entities.filter(entity => entity.entity !== 'Project');
+      const before = await auditCount();
+      const unique = structuredClone({ ...planningSchema, schemaVersion: 2 });
+      expect(await repository.registerSchema({ ...base, schema: unique, dryRun: true })).toEqual({
+        status: 'upgradable',
+        schemaVersion: 2
+      });
+      expect((await projected.read(admin, seed.teamId, seed.appId)).schemaVersion).toBe(1);
+      expect(await auditCount()).toBe(before);
+      expect(await repository.registerSchema({ ...base, schema: unique, dryRun: false })).toEqual({
+        status: 'upgraded',
+        schemaVersion: 2
+      });
+      expect((await projected.read(admin, seed.teamId, seed.appId)).schemaVersion).toBe(2);
+      expect(await auditCount()).toBe(before + 1);
+      const last = await pool.query(
+        'SELECT actor_id FROM public.admin_audit WHERE team_id = $1 AND app_id = $2 ORDER BY seq DESC LIMIT 1',
+        [seed.teamId, seed.appId]
+      );
+      expect(last.rows[0]['actor_id']).toBe('deploy:release-7');
+      expect(await repository.registerSchema({ ...base, schema: unique, dryRun: false })).toEqual({
+        status: 'current',
+        schemaVersion: 2
+      });
+      expect(await auditCount()).toBe(before + 1);
+      expect(
+        await errorOf(repository.registerSchema({ ...base, schema: { ...narrowed, schemaVersion: 2 }, dryRun: false }))
+      ).toMatchObject({ code: 'idempotency', details: { workspace: `${seed.teamId}/${seed.appId}` } });
+      expect(narrowed.entities.length).toBeGreaterThan(0);
+    } finally {
+      await removeWorkspace(seed);
+    }
+  }, 120000);
 });

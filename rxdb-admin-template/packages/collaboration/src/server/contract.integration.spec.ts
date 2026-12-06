@@ -606,7 +606,7 @@ describe.each(entries)('命令契约：%s 入口', entry => {
     outcomes[entry]['clientRetry'] = { waits, result: Object.keys(result).sort(), facts: counted };
   }, 60_000);
 
-  it('专用角色能执行全部 28 种命令，每条改变状态的命令都经私有频道广播', async () => {
+  it('专用角色能执行全部 28 种命令（数据模式的登记在命令入口一律被拒，ADMIN-US-246），每条改变状态的命令都经私有频道广播', async () => {
     const space = await workspace();
     const reviewer = person('contract-all-reviewer');
     const pending = person('contract-all-pending');
@@ -653,11 +653,20 @@ describe.each(entries)('命令契约：%s 入口', entry => {
       stages: [{ id: 'review', name: '复核', minimum: 1, reviewers: [], after: [] }],
       expectedVersion: 1
     });
-    await step({
-      type: 'schema',
-      schema: { ...assetSchema, schemaVersion: assetSchema.schemaVersion + 1 },
-      expectedVersion: assetSchema.schemaVersion
-    });
+    // 数据模式只由部署登记（ADMIN-US-246 AC#5）：命令入口上即便是管理员也被拒，工作台不变
+    const refused = await send(
+      entry,
+      space,
+      command({
+        type: 'schema',
+        schema: { ...assetSchema, schemaVersion: assetSchema.schemaVersion + 1 },
+        expectedVersion: assetSchema.schemaVersion
+      }),
+      admin
+    );
+    expect(refused.status).toBe(403);
+    expect(refused.body['message']).toBe('数据模式只由部署登记');
+    steps.push(['schema', 403]);
     await step({ type: 'task', id: 'task', name: '任务', expectedHead: space.root });
     const source = commit('c1', space.root, {}, records('一'));
     await step({ type: 'upload', register: null, taskId: 'task', expectedHead: space.root, commits: [source] });

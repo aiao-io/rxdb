@@ -7,6 +7,9 @@ describe('部署命令行的任务分发', () => {
     expect(bootstrapTask(['--migrate'])).toBe('migrate');
     expect(bootstrapTask(['--service-password'])).toBe('service-password');
     expect(bootstrapTask(['--archive-audit'])).toBe('archive-audit');
+    expect(bootstrapTask(['--schema-dry-run'])).toBe('schema-dry-run');
+    expect(bootstrapTask(['--schema-register'])).toBe('schema-register');
+    expect(() => bootstrapTask(['--schema-dry-run', '--schema-register'])).toThrow('Choose one bootstrap task');
     expect(bootstrapTask(['--migrate', '--migrate'])).toBe('migrate');
   });
   it('拼错或未知的参数直接报错，不会静默落入会真实写库的初始化分支', () => {

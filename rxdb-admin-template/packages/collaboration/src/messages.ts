@@ -1166,6 +1166,10 @@ export const collaborationEnglish: Record<string, string> = {
   '推送没有完成：已推送 {v0} 批，还剩 {v1} 批（{v2}）。修改都在此设备，联网后再点推送从剩下的批次继续':
     'Push not finished: {v0} batches pushed, {v1} remaining ({v2}). Your changes are safe on this device; push again once online to continue with the remaining batches',
   '第 {v0} 批，共 {v1} 批': 'Batch {v0} of {v1}',
+  数据模式只由部署登记: 'The data schema is registered only by the deployment',
+  工作台不存在: 'Workbench not found',
+  '工作台已登记这个编号的数据模式，内容与这份清单不同':
+    'The workbench already has this data schema version registered with different content',
   '修改超过单个版本的上限，将分 {v0} 批推送：先在此设备上拆成 {v0} 个版本，再逐批上传':
     'Your changes exceed the limit of one version and will be pushed in {v0} batches: they are split into {v0} versions on this device first, then uploaded one batch at a time',
   '有一条修改超过单次推送的上限（约 {v0} KiB，最多 {v1} KiB），这次没有推送；修改都在此设备':

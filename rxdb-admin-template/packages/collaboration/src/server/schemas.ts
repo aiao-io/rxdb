@@ -1,7 +1,7 @@
 import { checkRecords } from '../checks.js';
 import { demand, type Check, type Command, type Identity, type Records, type Workspace } from '../model.js';
 import { parseSchemaManifest, recordKeys, schemaModel } from '../schema.js';
-import { authorize, expected } from './access.js';
+import { expected } from './access.js';
 import { preloaded, type Plan, type Run } from './plan.js';
 
 /** 拒绝登记时最多返回的违规明细条数：全部共享记录都不合格时明细会很大，响应只带前面这些与总数。 */
@@ -9,9 +9,12 @@ export const reportedViolations = 100;
 
 type SchemaCommand = Extract<Command, { type: 'schema' }>;
 
-/** 登记新版本前的授权与状态校验：要有成员管理权限、期望的当前版本一致、新清单合法且版本更高。返回解析后的新清单。 */
+/**
+ * 登记新版本前的授权与状态校验：数据模式只由部署登记（ADMIN-US-246 AC#5，成员的会话含管理员一律拒绝），期望的当前版本一致、新清单
+ * 合法且版本更高。返回解析后的新清单。
+ */
 function schemaGuards(state: Workspace, user: Identity, command: SchemaCommand) {
-  authorize(state, user, 'manage');
+  demand(user.deploy, 'forbidden', '数据模式只由部署登记');
   expected(state.schemaVersion, command.expectedVersion);
   const schema = parseSchemaManifest(command.schema);
   demand(schema.schemaVersion > state.schemaVersion, 'invalid', '数据模式版本必须递增', {
@@ -45,7 +48,7 @@ export function schemaPlan(state: Workspace, user: Identity, command: Command): 
 }
 
 /**
- * 登记新的数据模式版本（只追加）：只有成员管理者可以登记，版本号必须高于当前版本；新清单必须让共享分支当前的全部记录通过检查，
+ * 登记新的数据模式版本（只追加）：只有部署身份可以登记（ADMIN-US-246），版本号必须高于当前版本；新清单必须让共享分支当前的全部记录通过检查，
  * 否则以 `checks` 拒绝，`details.checks` 给出前 {@link reportedViolations} 条违规明细，`details.total` 是总数。
  * 登记成功后工作区切到新版本：已有候选随之过期（候选绑定数据模式版本），键索引按新清单重建。
  * 特殊业务检查只作用于合并的改动，不参与这里的全量校验。

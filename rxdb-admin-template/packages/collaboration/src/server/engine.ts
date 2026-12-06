@@ -129,7 +129,7 @@ export interface EngineOptions {
  */
 export function plan(state: Workspace, user: Identity, command: Command): Plan {
   demand(user.verified, 'forbidden', '需要已验证的用户身份');
-  if (!fromInvitee(command)) authorize(state, user, 'read');
+  if (!fromInvitee(command) && !byDeployment(user, command)) authorize(state, user, 'read');
   if (state.receipts[command.operationId]) return { type: 'none' };
   return (
     taskPlan(state, user, command) ??
@@ -155,7 +155,7 @@ export function execute(
   demand(user.verified, 'forbidden', '需要已验证的用户身份');
   const effects = noEffects();
   const run = { facts, effects, checks: options.checks };
-  if (!fromInvitee(command)) authorize(state, user, 'read');
+  if (!fromInvitee(command) && !byDeployment(user, command)) authorize(state, user, 'read');
   const previous = state.receipts[command.operationId];
   if (previous) return { result: receipt(state, user, command, previous), effects };
   const next = structuredClone(state);
@@ -205,10 +205,16 @@ function noticePr(command: Command): string | null {
   if (command.type === 'review' || command.type === 'merge' || command.type === 'pr_state') return command.prId;
   return command.type === 'submit' ? command.id : null;
 }
+/**
+ * 部署身份登记数据模式（ADMIN-US-246 步骤三）：部署身份不是成员，不按查看权核对；它只能发 `schema` 命令，别的命令照常要成员的查看权。
+ */
+function byDeployment(user: Identity, command: Command): boolean {
+  return !!user.deploy && command.type === 'schema';
+}
 function receipt(state: Workspace, user: Identity, command: Command, previous: Workspace['receipts'][string]) {
   // 拒绝邀请的人不是成员：重放只核对操作者与请求指纹，不要求查看权；其余命令的回执只给仍有查看权的成员。退出工作台（ADMIN-US-272）
   // 成功之后调用者已不是成员，同一幂等键重发在入口的查看权检查上就以 forbidden 拒绝：客户端对退出的结果不确定按成员投影判定，不读回执
-  if (command.type !== 'decline_invite') authorize(state, user, 'read');
+  if (command.type !== 'decline_invite' && !byDeployment(user, command)) authorize(state, user, 'read');
   demand(
     previous.actorId === user.id && previous.fingerprint === requestFingerprint(command),
     'idempotency',

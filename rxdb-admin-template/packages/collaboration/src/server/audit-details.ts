@@ -326,7 +326,8 @@ export function auditSnapshot(
   const task = own(state.tasks, branchOf(state, command, prId));
   const pr = own(state.prs, prId);
   return {
-    actor: maskEmail(actorEmail(state, user, command)),
+    // 部署身份登记数据模式（ADMIN-US-246）：不是成员、没有邮箱，快照里的执行者写部署身份与发布标识
+    actor: user.deploy && command.type === 'schema' ? user.id : maskEmail(actorEmail(state, user, command)),
     ...(task ? { branch: task.name } : {}),
     ...(pr ? { request: pr.title } : {}),
     ...peopleOf(state, command)

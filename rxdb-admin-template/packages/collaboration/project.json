@@ -176,6 +176,30 @@
           "ADMIN_E2E_TARGET": "deployed"
         }
       }
+    },
+    "schema-dry-run": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": ["build-server"],
+      "options": {
+        "cwd": "rxdb-admin-template/packages/collaboration",
+        "command": "node dist/server/server/bootstrap.js --schema-dry-run"
+      },
+      "metadata": {
+        "description": "ADMIN-US-246 步骤三：部署时演练（dry-run）或登记（register）数据模式，执行者是部署身份；需要 ADMIN_OWNER_DATABASE_URL、ADMIN_SCHEMA_FILE、ADMIN_TEAM_ID、ADMIN_APP_ID、ADMIN_RELEASE_ID"
+      }
+    },
+    "schema-register": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": ["build-server"],
+      "options": {
+        "cwd": "rxdb-admin-template/packages/collaboration",
+        "command": "node dist/server/server/bootstrap.js --schema-register"
+      },
+      "metadata": {
+        "description": "ADMIN-US-246 步骤三：部署时演练（dry-run）或登记（register）数据模式，执行者是部署身份；需要 ADMIN_OWNER_DATABASE_URL、ADMIN_SCHEMA_FILE、ADMIN_TEAM_ID、ADMIN_APP_ID、ADMIN_RELEASE_ID"
+      }
     }
   }
 }

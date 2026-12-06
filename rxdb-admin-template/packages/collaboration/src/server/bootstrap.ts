@@ -14,6 +14,9 @@ import { servicePasswordStatement } from './service-role.js';
  * 不在命令入口里运行：
  * - `--migrate`：按文件名顺序执行全部迁移；
  * - `--service-password`：设置协作专用数据库角色的口令并允许它登录（口令取自 `ADMIN_SERVICE_PASSWORD`，只以 SCRAM 校验值发给数据库）；
+ * - `--schema-dry-run` / `--schema-register`：部署时演练或登记数据模式（ADMIN-US-246 步骤三）：读 `ADMIN_SCHEMA_FILE` 的清单、
+ *   `ADMIN_TEAM_ID`、`ADMIN_APP_ID` 与发布标识 `ADMIN_RELEASE_ID`，执行者是部署身份。报告写到终端（会升级、已是最新或不能升级，不能升级时
+ *   列出前 100 条违规与总数）；不能升级、编号相同而内容不同时退出状态非零，流水线停在这一步；
  * - `--archive-audit`：按策略把审计热表里的旧事件分批移入归档表（`ADMIN_AUDIT_ARCHIVE_AFTER_DAYS` / `ADMIN_AUDIT_KEEP_LATEST`，
  *   至少给一个，`ADMIN_AUDIT_ARCHIVE_BATCH` 可选，见 `audit-archive.ts`），可定期执行，重跑幂等；
  * - 不带参数：初始化一个团队工作区（还需要 `SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY` 等，见协作包 README）；可选的
@@ -35,6 +38,17 @@ try {
   } else if (task === 'service-password') {
     await pool.query(await servicePasswordStatement(required('ADMIN_SERVICE_PASSWORD')));
     console.info('Collaboration service role can log in with the new password');
+  } else if (task === 'schema-dry-run' || task === 'schema-register') {
+    const schema = parseSchemaManifest(JSON.parse(await readFile(required('ADMIN_SCHEMA_FILE'), 'utf8')));
+    const report = await new CollaborationRepository(pool).registerSchema({
+      teamId: required('ADMIN_TEAM_ID'),
+      appId: required('ADMIN_APP_ID'),
+      schema,
+      releaseId: required('ADMIN_RELEASE_ID'),
+      dryRun: task === 'schema-dry-run'
+    });
+    console.info(JSON.stringify(report, null, 2));
+    if (report.status === 'rejected') process.exitCode = 1;
   } else if (task === 'archive-audit') {
     const policy = auditArchivePolicy(process.env);
     console.info(`Collaboration audit events archived: ${await archiveAudit(pool, policy)}`, policy);
