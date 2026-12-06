@@ -85,7 +85,7 @@ const categoryCount = allIds.filter(id => id.startsWith('c')).length;
 
 /**
  * 规模种子的标识：与客户端与服务端生成的标识一样是 36 个字符的 UUID 形状（团队页与下发的体积按真实的标识长度计），
- * 由 `scale-<种类>-<t>` 的 md5 得出，与 SQL 里的 `md5(...)::uuid::text` 相同。主干版本 `seedId('m', t)` 的主干序号是 `firstSeq + t`。
+ * 由 `scale-<种类>-<t>` 的 md5 得出，与 SQL 里的 `md5(...)::uuid::text` 相同。
  */
 const seedId = (kind, t) =>
   createHash('md5')
@@ -100,6 +100,8 @@ const mainId = t => seedId('m', t);
  * 第 t 个版本把资产 `(5t + k) mod 资产数`（k = 0～4）的价格各加一。最后更新这些资产的共享记录、把共享头移到最后一个版本。
  */
 async function extendMainline(owner, context, from, count) {
+  // 第一个新版本接在当前的主干头上（之前可能已有经命令的合并），序号随之顺延
+  const tip = await headSeq(owner);
   const client = await owner.connect();
   const params = {
     team: seed.teamId,
@@ -107,8 +109,8 @@ async function extendMainline(owner, context, from, count) {
     admin: admin.id,
     from,
     until: from + count,
-    seedHead: context.seedHead,
-    firstSeq: context.firstSeq,
+    parentHead: tip.id,
+    firstSeq: tip.seq + 1,
     assets: assetCount,
     categories: categoryCount,
     schemaVersion: context.schemaVersion,
@@ -127,7 +129,7 @@ async function extendMainline(owner, context, from, count) {
       names.map(name => params[name])
     );
   };
-  const parent = `CASE WHEN t = 0 THEN ${p.seedHead}::text ELSE md5('scale-m-' || (t - 1))::uuid::text END`;
+  const parent = `CASE WHEN t = ${p.from}::int THEN ${p.parentHead}::text ELSE md5('scale-m-' || (t - 1))::uuid::text END`;
   const series = `generate_series(${p.from}::int, ${p.until}::int - 1) AS t`;
   // 第 t 个版本第 k 项改的资产 j 与它在这之前被改过的次数 m（价格 = 1000 + j + 改过的次数）
   const units = `${series} CROSS JOIN generate_series(0, ${changedPerCommit - 1}) AS k
@@ -143,7 +145,7 @@ async function extendMainline(owner, context, from, count) {
          content_fingerprint, candidate_id, mainline_seq)
        SELECT ${p.team}::text, ${p.app}::text, md5('scale-m-' || t)::uuid::text, ARRAY[${parent}], 'normal', ${p.admin}::text,
          'Merge 规模分支 ' || t, ${at} + interval '1 second', md5('m1-' || t) || md5('m2-' || t), md5('scale-c-' || t)::uuid::text,
-         ${p.firstSeq}::bigint + t
+         ${p.firstSeq}::bigint + t - ${p.from}::int
        FROM ${series} ORDER BY t`
     );
     await query(
@@ -275,8 +277,9 @@ async function current(owner, ids) {
 }
 
 /**
- * 改这些记录的一个版本：`kind` 为 'text' 时改与主干历史不相交的文本字段（资产的状态、维护记录的摘要、分类的说明），
- * 否则改数值（资产价格、维护费用；分类改说明）。`marker` 让每次的新值都不同。返回从当前共享头起步的版本。
+ * 改这些记录的一个版本：`kind` 为 'text' 时改文本字段（资产的状态、维护记录的摘要、分类的说明），否则资产改状态、维护记录改费用、
+ * 分类改说明。都不改资产价格：规模种子（含第 8 项中间批量写下的主干版本）只改价格，按公式维护共享记录里的价格。
+ * `marker` 让每次的新值都不同。返回从当前共享头起步的版本。
  */
 async function editCommit(owner, head, ids, kind, marker) {
   const before = await current(owner, ids);
@@ -284,8 +287,8 @@ async function editCommit(owner, head, ids, kind, marker) {
   for (const id of ids) {
     const row = after[id];
     if (row.entity === 'AssetCategory') row.fields.description = `说明 ${marker}`;
-    else if (kind === 'text') row.fields[row.entity === 'Asset' ? 'status' : 'summary'] = `状态 ${marker}`;
-    else if (row.entity === 'Asset') row.fields.purchasePrice = Number(row.fields.purchasePrice) + 1;
+    else if (row.entity === 'Asset') row.fields.status = `状态 ${marker}`;
+    else if (kind === 'text') row.fields.summary = `摘要 ${marker}`;
     else row.fields.cost = Number(row.fields.cost) + 1;
   }
   return taskCommit(head, `规模复测 ${marker}`, diffRecords(before, after, namespaces));
@@ -449,35 +452,19 @@ async function main() {
       }))
     ]);
     const context = {
-      seedHead: seeded.head,
-      firstSeq: (await headSeq(owner)).seq + 1,
       schemaVersion: space.schema_version,
       policyVersion: space.policy_version,
       versionBytes: commitBytes(sample5)
     };
 
-    // 2. 批量写下历史：主干到第 versions - behind 个版本（含初始记录那一个）
-    const bulk = versions - behind - 1;
+    // 2. 批量写下历史：主干到第 versions 个版本（含初始记录那一个）。context.next 是下一个规模种子版本的序号 t
+    const bulk = versions - 1;
     const chunk = 5000;
     for (let from = 0; from < bulk; from += chunk) {
       await extendMainline(owner, context, from, Math.min(chunk, bulk - from));
       log(`seeded ${Math.min(from + chunk, bulk)} / ${bulk} mainline versions`);
     }
-    // 3. 起点落后的分支：最后 behind 个版本逐个写下，每写一个之前在当时的主干头上开一条分支、推送改 100 条的版本（经命令，不计时）。
-    //    第 k 条分支改窗口 k mod 100 的 100 条记录的文本字段：同时开着的分支之间、与它们起点之后的主干改动之间都不相交，合并没有冲突
-    const behindBranches = [];
-    const openBehind = async k => {
-      const head = (await headSeq(owner)).id;
-      const taskId = randomUUID();
-      const commit = await editCommit(owner, head, window((k % 100) * 100, 100), 'text', `G${k}`);
-      await as(admin, { type: 'task', id: taskId, name: '复测分支', expectedHead: head });
-      await as(admin, { type: 'upload', register: null, taskId, expectedHead: head, commits: [commit] });
-      behindBranches[k] = { taskId, source: commit.commitId };
-    };
-    for (let k = 0; k < behind; k++) {
-      await openBehind(k);
-      await extendMainline(owner, context, bulk + k, 1);
-    }
+    context.next = bulk;
     await seedRetention(owner);
     await owner.query('VACUUM ANALYZE');
     const start = await headSeq(owner);
@@ -501,7 +488,7 @@ async function main() {
     report.seedMs = Math.round(performance.now() - seeding);
     log('workspace', JSON.stringify(report.workspace));
 
-    // 4. 读取（造数刚结束、历史版本都是改 5 条的规模种子时）：拉取下发，本机落后 1 个与 100 个版本，各 samples 次；读取块数另记（同 AC#2 的口径）
+    // 3. 读取（造数刚结束、历史版本都是改 5 条的规模种子时）：拉取下发，本机落后 1 个与 100 个版本，各 samples 次；读取块数另记（同 AC#2 的口径）
     const source = pgReadSource(owner, admin.id);
     const exchange = (known, limit = 100) =>
       source.call('admin_commit_exchange', {
@@ -601,47 +588,7 @@ async function main() {
     for (let i = 0; i < 3; i++)
       await post(warm.url, admin, { type: 'subscribe', prId: seedId('p', 0), subscribed: true });
 
-    // 5. 起点落后 100 个版本的分支：生成合并预览并合并（merge_branch 一条命令），前一半在复用通道上测耗时、后一半在测量模式的通道上
-    //    测 Edge CPU 与内存。第 k 条合并之后在新的主干头上开第 k + 100 条，每条合并时都恰好落后 100 个版本
-    const behindTiming = [];
-    const behindResource = [];
-    const behindTotal = samples * 2;
-    for (let k = 0; k < behindTotal; k++) {
-      const branch = behindBranches[k];
-      const before = await headSeq(owner);
-      const base = (
-        await owner.query(
-          `SELECT c.mainline_seq::int AS seq FROM admin_private.tasks t JOIN admin_private.commits c
-             ON c.team_id = t.team_id AND c.app_id = t.app_id AND c.id = t.base WHERE t.team_id = $1 AND t.id = $2`,
-          [seed.teamId, branch.taskId]
-        )
-      ).rows[0].seq;
-      if (before.seq - base !== behind) throw new Error(`behind branch #${k} is ${before.seq - base} versions behind`);
-      const data = {
-        type: 'merge_branch',
-        taskId: branch.taskId,
-        title: '复测分支',
-        description: '',
-        expectedSource: branch.source
-      };
-      if (k < samples) behindTiming.push((await required(warm.url, admin, data)).serverMs);
-      else {
-        const sent = await fresh.send(admin, data);
-        if (sent.status !== 200) throw new Error(`behind merge failed: ${sent.status} ${JSON.stringify(sent.body)}`);
-        behindResource.push(sent);
-      }
-      if (k + behind < behindTotal) await openBehind(k + behind);
-      if ((k + 1) % 50 === 0) log(`behind ${k + 1} / ${behindTotal}`);
-    }
-    report.behind100 = {
-      serverMs: stats(behindTiming),
-      cpuMs: stats(behindResource.map(sample => sample.cpuMs)),
-      memoryMb: stats(behindResource.map(sample => sample.memoryMb)),
-      freshServerMs: stats(behindResource.map(sample => sample.serverMs))
-    };
-    log('behind100', JSON.stringify(report.behind100));
-
-    // 6. 普通命令：评论、审核（退回修改）、已读、成员变更，各 samples 次。审核要有审批阶段：临时换成默认的一个审核阶段，测完换回
+    // 4. 普通命令：评论、审核（退回修改）、已读、成员变更，各 samples 次。审核要有审批阶段：临时换成默认的一个审核阶段，测完换回
     const policy = (
       await owner.query('SELECT policy_version FROM admin_private.workspaces WHERE team_id = $1', [seed.teamId])
     ).rows[0].policy_version;
@@ -719,7 +666,7 @@ async function main() {
     report.ordinary = Object.fromEntries(Object.entries(ordinary).map(([type, values]) => [type, stats(values)]));
     log('ordinary', JSON.stringify(report.ordinary));
 
-    // 7. 推送上传与一键合并到主干，改 5 条与 100 条：每轮新分支从主干头起步（登记经命令，不计时），上传与 merge_branch 经 Edge 计时。
+    // 5. 推送上传与一键合并到主干，改 5 条与 100 条：每轮新分支从主干头起步（登记经命令，不计时），上传与 merge_branch 经 Edge 计时。
     //    改 5 条的各轮另记工作台存储用量（配额口径）与数据库体积的增量
     const usage = async () =>
       (
@@ -775,11 +722,11 @@ async function main() {
       log(`push ${size}`, JSON.stringify({ upload: report[`upload${size}`], oneClick: report[`oneClick${size}`] }));
     }
 
-    // 合并之后的团队页：最近一窗里是复测自己的分支与变更请求
+    // 6. 合并之后的团队页：最近一窗里是复测自己的分支与变更请求
     report.teamPage.after = await teamPage();
     log('teamPage after', JSON.stringify(report.teamPage.after));
 
-    // 8. 合并已推送的分支，合并总量一档：分支登记与上传经命令（不计入），merge_branch 在测量模式的通道上测 Edge CPU 与内存
+    // 7. 合并已推送的分支，合并总量一档：分支登记与上传经命令（不计入），merge_branch 在测量模式的通道上测 Edge CPU 与内存
     report.cap = {};
     for (const tier of capTiers) {
       const results = [];
@@ -810,6 +757,52 @@ async function main() {
       };
       log(`cap ${tier}`, JSON.stringify(report.cap[tier]));
     }
+    // 8. 起点落后 100 个版本的分支：生成合并预览并合并（merge_branch 一条命令）。每个样本在当时的主干头上开一条分支、推送改 100 条的
+    //    版本（经命令，不计时），再批量写下 100 个改 5 条的主干版本（与造数同一个写法），然后合并：起点恰好落后 100 个版本，中间的主干版本
+    //    与目标规模的历史同形。前一半在复用通道上测耗时、后一半在测量模式的通道上测 Edge CPU 与内存；规模种子只改资产价格，这里与前面
+    //    各项都不改价格，分支与中间的版本按字段合并、没有冲突。主干因此再长 samples × 2 × 100 个版本，这一项放在最后
+    const behindTiming = [];
+    const behindResource = [];
+    const behindTotal = samples * 2;
+    for (let k = 0; k < behindTotal; k++) {
+      const head = (await headSeq(owner)).id;
+      const taskId = randomUUID();
+      const commit = await editCommit(owner, head, window((k % 100) * 100, 100), 'text', `G${k}`);
+      await as(admin, { type: 'task', id: taskId, name: '复测分支', expectedHead: head });
+      await as(admin, { type: 'upload', register: null, taskId, expectedHead: head, commits: [commit] });
+      await extendMainline(owner, context, context.next, behind);
+      context.next += behind;
+      const base = (
+        await owner.query(
+          `SELECT c.mainline_seq::int AS seq FROM admin_private.tasks t JOIN admin_private.commits c
+             ON c.team_id = t.team_id AND c.app_id = t.app_id AND c.id = t.base WHERE t.team_id = $1 AND t.id = $2`,
+          [seed.teamId, taskId]
+        )
+      ).rows[0].seq;
+      const before = await headSeq(owner);
+      if (before.seq - base !== behind) throw new Error(`behind branch #${k} is ${before.seq - base} versions behind`);
+      const data = {
+        type: 'merge_branch',
+        taskId,
+        title: '复测分支',
+        description: '',
+        expectedSource: commit.commitId
+      };
+      if (k < samples) behindTiming.push((await required(warm.url, admin, data)).serverMs);
+      else {
+        const sent = await fresh.send(admin, data);
+        if (sent.status !== 200) throw new Error(`behind merge failed: ${sent.status} ${JSON.stringify(sent.body)}`);
+        behindResource.push(sent);
+      }
+      if ((k + 1) % 50 === 0) log(`behind ${k + 1} / ${behindTotal}`);
+    }
+    report.behind100 = {
+      serverMs: stats(behindTiming),
+      cpuMs: stats(behindResource.map(sample => sample.cpuMs)),
+      memoryMb: stats(behindResource.map(sample => sample.memoryMb)),
+      freshServerMs: stats(behindResource.map(sample => sample.serverMs))
+    };
+    log('behind100', JSON.stringify(report.behind100));
     report.finalHeadSeq = (await headSeq(owner)).seq;
     report.checks = checks(report);
   } finally {
