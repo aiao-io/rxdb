@@ -231,7 +231,7 @@ describe('通知', () => {
     });
     expect(view.textContent).toContain('editor@example.test 已被移出工作台');
     view.querySelector<HTMLButtonElement>('[data-testid="notice-leftover-open"]')!.click();
-    await vi.waitFor(() => expect(controller.changed).toHaveBeenCalled());
+    await vi.waitFor(() => expect((controller as Record<string, unknown>)['changed']).toHaveBeenCalled());
     expect(leftover).toHaveBeenCalledWith({ teamId: 'team', appId: 'assets' }, 'editor-1');
     // 整页重绘之后列表仍在（读到的遗留按通知记下）
     const again = render();
