@@ -120,6 +120,8 @@ export const pwa = {
   name: 'pwa',
   engines: ['chromium'],
   description: 'PWA：安装条件、离线启动与本地数据、按需缓存大资源、版本更新不打断当前桌面',
+  // 完整 Chromium 会拒绝在隐身上下文安装 PWA。
+  persistentContext: true,
   context: { serviceWorkers: 'allow' },
   keys: [
     'pwa.manifest',

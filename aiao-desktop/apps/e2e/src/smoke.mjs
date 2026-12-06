@@ -46,11 +46,12 @@ const devtoolsBundled = productionScripts.filter(file =>
 );
 if (devtoolsBundled.length > 0) throw new Error(`生产构建包含 RxDB DevTools：${devtoolsBundled.join(', ')}`);
 
-const browser = await launchEngine(options.engine, {
+const launchOptions = {
   headless: !options.headed,
   channel: options.channel,
   ...(options.virtualAudioOutput ? { args: ['--disable-audio-output'] } : {})
-});
+};
+const browser = await launchEngine(options.engine, launchOptions);
 const startedAt = performance.now();
 try {
   const { outcomes, checks } = await runGroups({
@@ -59,6 +60,7 @@ try {
     serve: () => startDesktopServer({ root }),
     distRoot: root,
     engine: options.engine,
+    launchOptions,
     parallel: options.parallel,
     retries: options.retries,
     onFinish: ({ group, problems, seconds, attempts }) => {

@@ -23,15 +23,15 @@ function describeError(error) {
  * 跑一个检查组：给它独立的浏览器上下文（独立的 OPFS 与站点数据），收集页面错误，核对它声明的检查项键。
  * 检查组抛错、缺检查项、多出未声明的检查项、检查项没通过、出现页面错误，都记为 `problems`。
  *
- * @param {object} group 检查组：`{ name, keys, run(session), standins?, context?, timeout? }`（`context` 是该组要求的浏览器上下文选项，例如窄屏视口与触屏）
+ * @param {object} group 检查组：`{ name, keys, run(session), standins?, context?, persistentContext?, timeout? }`（`context` 是该组要求的浏览器上下文选项，例如窄屏视口与触屏）
  * 每个检查组默认有自己的桌面服务器（`serve`，各自的端口 = 各自的来源）：浏览器按来源隔离站点数据，
  * 所以检查组之间互不可见。这对 WebKit 尤其要紧——Playwright 的 WebKit 持久上下文即使用不同的 `userDataDir`，
  * 同一来源的 OPFS 也是共享的（实测），共用一个来源时并行的检查组会同时打开同一个库，顺序执行的检查组会看到上一组留下的库。
  * 给定固定的 `origin` 时（夹具自检要让两次运行共享来源）不另起服务器。
  *
- * @param {{ browser: import('playwright').Browser, origin?: string, serve?: () => Promise<{ origin: string, close: () => void }>, distRoot?: string, engine?: string }} environment
+ * @param {{ browser: import('playwright').Browser, origin?: string, serve?: () => Promise<{ origin: string, close: () => void }>, distRoot?: string, engine?: string, launchOptions?: import('playwright').LaunchOptions }} environment
  */
-export async function runGroup(group, { browser, origin, serve, distRoot, engine = 'chromium' }) {
+export async function runGroup(group, { browser, origin, serve, distRoot, engine = 'chromium', launchOptions }) {
   const startedAt = performance.now();
   const server = serve ? await serve() : null;
   const outcome = {
@@ -51,9 +51,14 @@ export async function runGroup(group, { browser, origin, serve, distRoot, engine
     origin: server?.origin ?? origin,
     distRoot,
     engine,
+    launchOptions,
+    persistentContext: group.persistentContext,
     label: group.name,
     standins: group.standins,
     context: group.context
+  }).catch(error => {
+    server?.close();
+    throw error;
   });
   try {
     outcome.result = await withTimeout(
@@ -147,6 +152,7 @@ export async function runGroupWithRetry({ group, environment, retries = 0, onFin
  * @param {() => Promise<{ origin: string, close: () => void }>} [options.serve] 每个检查组各起一个桌面服务器
  * @param {string} [options.distRoot] 被测产物的目录
  * @param {string} [options.engine]
+ * @param {import('playwright').LaunchOptions} [options.launchOptions] 与共享浏览器相同的启动参数
  * @param {number} [options.parallel] 同时跑几个检查组，默认 1
  * @param {number} [options.retries] 每组失败后最多重试几次，默认 0（见 {@link runGroupWithRetry}）
  * @param {(outcome: object) => void} [options.onFinish] 每个检查组每次尝试结束时回调
@@ -158,6 +164,7 @@ export async function runGroups({
   serve,
   distRoot,
   engine,
+  launchOptions,
   parallel = 1,
   retries = 0,
   onFinish
@@ -170,7 +177,7 @@ export async function runGroups({
   const execute = async index => {
     outcomes[index] = await runGroupWithRetry({
       group: groups[index],
-      environment: { browser, origin, serve, distRoot, engine },
+      environment: { browser, origin, serve, distRoot, engine, launchOptions },
       retries,
       onFinish
     });

@@ -1,4 +1,4 @@
-import { createPersistentProfile } from '../fixtures/persistent-profile.mjs';
+import { engineOf } from '../fixtures/engines.mjs';
 import { installArtifactOrigin } from './artifact-origin.mjs';
 import { collectPageErrors } from './console-failures.mjs';
 import { createHelpers } from './helpers.mjs';
@@ -31,6 +31,8 @@ const EPHEMERAL_CONTEXT_HAS_OPFS = Object.freeze({ chromium: true, firefox: true
  * @param {string} options.label 检查组名，用于报错
  * @param {string} [options.distRoot] 被测产物的目录（需要读构建内容的检查组用，例如升级验收找 sqlite 工作线程）
  * @param {string} [options.engine] 浏览器引擎名，默认 chromium
+ * @param {import('playwright').LaunchOptions} [options.launchOptions] 与共享浏览器相同的启动参数
+ * @param {boolean} [options.persistentContext] 使用独立的普通浏览器用户目录，而非隐身上下文
  * @param {readonly ('aiao-code' | 'game')[]} [options.standins] 要安装的替身
  * @param {import('playwright').BrowserContextOptions} [options.context] 检查组要求的浏览器上下文选项（窄屏视口、触屏等）
  */
@@ -40,16 +42,27 @@ export async function createSession({
   label,
   distRoot,
   engine = 'chromium',
+  launchOptions,
+  persistentContext = false,
   standins = [],
   context: requestedContext = {}
 }) {
   // 默认钉 en-US：既有英文断言按此基线写（ADESK-US-132 接入界面语言后仍保持英文默认）。
   // 语言矩阵（zh-CN 设备首启等）由 language 组自建上下文覆盖；组级 context 选项可覆盖这里的默认值。
-  const contextOptions = { serviceWorkers: 'block', locale: 'en-US', ...requestedContext };
-  const viewport = contextOptions.viewport ?? VIEWPORT;
-  const profile =
-    EPHEMERAL_CONTEXT_HAS_OPFS[engine] ? null : await createPersistentProfile({ engine, viewport, contextOptions });
-  const context = profile ? await profile.open() : await browser.newContext({ viewport, ...contextOptions });
+  const contextOptions = { serviceWorkers: 'block', locale: 'en-US', viewport: VIEWPORT, ...requestedContext };
+  const context =
+    persistentContext || !EPHEMERAL_CONTEXT_HAS_OPFS[engine] ?
+      await engineOf(engine).launchPersistentContext('', { ...launchOptions, ...contextOptions })
+    : await browser.newContext(contextOptions);
+  try {
+    return await prepareSession({ browser, context, origin, label, distRoot, engine, standins });
+  } catch (error) {
+    await context.close().catch(() => undefined);
+    throw error;
+  }
+}
+
+async function prepareSession({ browser, context, origin, label, distRoot, engine, standins }) {
   const artifact =
     engine === 'firefox' && standins.includes('aiao-code') ?
       await installArtifactOrigin(context, origin, STANDIN_ORIGIN)
@@ -133,9 +146,6 @@ export async function createSession({
       await page.goto(`${origin}/${boot ? '' : '?boot=0'}`, { waitUntil: 'load' });
       await helpers.win('finder').waitFor();
     },
-    close: async () => {
-      await context.close();
-      await profile?.dispose();
-    }
+    close: () => context.close()
   };
 }
