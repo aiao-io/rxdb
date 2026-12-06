@@ -1865,6 +1865,8 @@ describe('团队分支的查看改动（ADMIN-US-254 AC#1）', () => {
     await expect(
       denied.branchChanges(workspace, { head: 'm1', root: 'r' }, { base: 'm1', head: 't1' })
     ).rejects.toMatchObject({ code: 'forbidden' });
+  });
+});
 
 describe('变更请求分页读取（ADMIN-US-265「我发起的」「全部」）', () => {
   /** 读取函数 admin_pr_page 的内存实现：按写入顺序倒序，游标之前、按作者筛选（为 null 时不筛）、取前 p_limit 条。 */
