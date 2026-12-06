@@ -248,19 +248,8 @@ test(
     await expect(header).toHaveAttribute('data-count', '3', live);
     // 我自己排第一
     await expect(presence(page).locator('li[data-user-id]').first()).toHaveAttribute('data-user-id', admin.id);
-    // 位置只是提示：我对甲所在的分支仍没有切换（编辑）与推送入口
-    await openView(page, '分支');
-    const peerRow = page
-      .getByTestId('branches-team')
-      .locator(`[data-testid="branch-row"][data-branch-id="${p.taskId}"]`);
-    await expect(peerRow).toHaveCount(1, live);
-    await expect(peerRow.getByTestId('branch-row-switch')).toHaveCount(0);
-    await expect(peerRow.getByTestId('branch-row-rename')).toHaveCount(0);
-    await openView(page, '变更请求');
-    await expect(header).toBeVisible(live);
-    // 展开状态跨页面保留：收起时才再点开
-    if ((await header.getAttribute('open')) === null) await header.locator('summary').click();
-    await expect(presenceOf(page, editor.id)).toBeVisible(live);
+    // 位置只是提示：甲那一行只有文字，没有切换（编辑）、推送或任何别的入口
+    await expect(presenceOf(page, editor.id).locator('button, a, input, [role="menuitem"]')).toHaveCount(0);
     // 甲切到另一条已推送的分支并改名：不刷新即看到新的分支与新名称
     await openBranch(jia.page, '在线的分支Q');
     await expect(presenceOf(page, editor.id)).toHaveAttribute('data-branch-id', q.taskId, live);

@@ -1151,7 +1151,10 @@ export class SyncWorkbench {
     const { user, workspace } = controller;
     if (!user || !workspace || !read.length) return;
     const scope = { userId: user.id, teamId: workspace.teamId, appId: workspace.appId };
-    writePendingReads(this.#deps.storage, scope, [...new Set([...pendingReads(this.#deps.storage, scope), ...read])]);
+    const pending = [...new Set([...pendingReads(this.#deps.storage, scope), ...read])];
+    writePendingReads(this.#deps.storage, scope, pending);
+    // 条目消失的那次重算可能早于这里记下已读（动作本身就触发了重算）：联网时立即补发，不等下一次变化
+    if (controller.online && !this.#sendingReads) void this.#sendReads(controller, scope, pending);
   }
 
   /**
