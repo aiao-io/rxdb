@@ -3625,6 +3625,29 @@ describe('更新分支（ADMIN-US-256 步骤二、三）', () => {
     return { ...context, controller, resolveConflicts, confirmUpdate };
   }
 
+  it('已推送的分支净变更超过单个版本的上限：确认框按这一轮的选择写明拆成几个版本；仅在此设备的分支不推送、不算批数（C02 修订第 ④ 项）', async () => {
+    const { workbench, controller, confirmUpdate } = await behindBranch({
+      deps: { limits: { changes: 1, bytes: 1024 * 1024 } }
+    });
+    const current: Records = { a: category('甲', ''), b: category('乙', ''), c: category('丙', '') };
+    const records = threeWayOf(assetSchema, { current, main: {}, branchUnits: diffAssets({}, current) });
+    const pushed: UpdatePlan = {
+      ...updatePlan({ kind: 'pushed' }),
+      records,
+      current,
+      touched: ['a', 'b', 'c'],
+      mine: ['a', 'b', 'c'],
+      conflicts: [],
+      empty: false
+    };
+    controller.prepareUpdate.mockResolvedValue(pushed);
+    await workbench.updateBranch();
+    expect(confirmUpdate).toHaveBeenLastCalledWith(expect.objectContaining({ kind: 'pushed', batches: 3 }));
+    controller.prepareUpdate.mockResolvedValue({ ...pushed, kind: 'local' });
+    await workbench.updateBranch();
+    expect(confirmUpdate).toHaveBeenLastCalledWith(expect.objectContaining({ kind: 'local', batches: 0 }));
+  });
+
   it('入口：有编辑权、落后主干的分支才有；仅在此设备的离线照常可用、已推送的离线停用；审核中与带未送审变更请求的已推送照常可用（ADMIN-US-257）；没有编辑权时不出现（AC#6、AC#8）', async () => {
     const { workbench, controller } = await behindBranch({ behind: 0 });
     expect(workbench.state.branch?.state).toBe('local');
@@ -3677,6 +3700,7 @@ describe('更新分支（ADMIN-US-256 步骤二、三）', () => {
       offline: false,
       unpushed: 1,
       pushedVersions: 0,
+      batches: 0,
       request: false
     });
     expect(controller.applyUpdate).toHaveBeenLastCalledWith(plan, [{ key: plan.conflicts[0].key, choice: 'target' }]);

@@ -1647,6 +1647,164 @@ describe('PostgreSQL transaction and RLS boundary', () => {
     }
   });
 
+  it('改档与合并、批准并发：按提交先后裁决，被拒的一方不留下只提交了一半的状态（ADMIN-US-243 AC#12）', async () => {
+    const { seed, op } = await freshWorkspace('policy-race');
+    const reviewer: Identity = { id: randomUUID(), email: 'policy-race-reviewer@example.test', verified: true };
+    const twoStages = [
+      { id: 'first', name: '初审', minimum: 1, reviewers: [], after: [] },
+      { id: 'second', name: '复核', minimum: 1, reviewers: [], after: ['first'] }
+    ];
+    try {
+      await op({
+        type: 'invite',
+        id: 'invite',
+        email: reviewer.email,
+        permissions: ['read', 'review', 'comment'],
+        tokenHash: 'token',
+        expiresAt: Date.now() + 60000,
+        expectedVersion: 0
+      });
+      await op({ type: 'accept_invite', id: 'invite', tokenHash: 'token' }, reviewer);
+      const policyVersion = async () => (await projected.read(admin, seed.teamId, seed.appId)).policy.version;
+      const headOf = async () => (await projected.read(admin, seed.teamId, seed.appId)).head;
+      const prStatus = async (prId: string) =>
+        (await projected.read(admin, seed.teamId, seed.appId)).prs.find(pr => pr.id === prId)?.status;
+      const actions = async () =>
+        (await projected.read(admin, seed.teamId, seed.appId)).audit.map(event => event.action);
+      /** 需要审核档下送审并生成合并预览的变更请求；`approved` 时审核者先批准。 */
+      const request = async (id: string, approved: boolean) => {
+        // 从当前主干起步（前面的场景可能已经合并过）：新增一条分类
+        const head = await headOf();
+        const { records: before } = await projected.readRecords(admin, seed.teamId, seed.appId);
+        await op({ type: 'task', id, name: id, expectedHead: head });
+        const commit = signed(`${id}-1`, head, before, {
+          ...before,
+          [id]: { entity: 'AssetCategory', fields: { name: id } }
+        });
+        await op({ type: 'upload', register: null, taskId: id, expectedHead: head, commits: [commit] });
+        const source = commit.commitId;
+        await op({ type: 'pr', id, taskId: id, title: id, description: '', target: 'shared' });
+        await op({ type: 'pr_state', prId: id, status: 'review', expectedRevision: 0 });
+        const { candidateId } = await op({ type: 'candidate', prId: id, expectedRevision: 1, resolutions: [] });
+        const approve = () =>
+          op(
+            {
+              type: 'review',
+              prId: id,
+              candidateId,
+              expectedSource: source,
+              decision: 'approve',
+              reason: '',
+              expectedRevision: 0
+            },
+            reviewer
+          );
+        if (approved) await approve();
+        return { source, candidateId: String(candidateId), approve };
+      };
+      const merge = async (prId: string, candidateId: string, source: string) =>
+        op({ type: 'merge', prId, candidateId, expectedSource: source, expectedTarget: await headOf() });
+      const changePolicy = async () =>
+        op({ type: 'policy', stages: twoStages, expectedVersion: await policyVersion() });
+
+      // 1. 改档先提交：合并等在治理行上，按新规则以 stale 被拒；变更请求仍在审核中，主干不变
+      const first = await request('first', true);
+      const headBefore = await headOf();
+      const pausedPolicy = await suspend('pause_policy_race', `NEW.action = 'policy'`);
+      try {
+        const changing = changePolicy();
+        await expect(outcomeWithin(changing, 300)).resolves.toBe('pending');
+        const merging = merge('first', first.candidateId, first.source);
+        await expect(outcomeWithin(merging, 300)).resolves.toBe('pending');
+        await pausedPolicy.release();
+        await expect(changing).resolves.toMatchObject({});
+        await expect(merging).rejects.toMatchObject({ code: 'stale' });
+      } finally {
+        await pausedPolicy.drop();
+      }
+      expect(await prStatus('first')).toBe('review');
+      expect(await headOf()).toBe(headBefore);
+      expect((await actions()).filter(action => action === 'merge')).toEqual([]);
+
+      // 2. 合并先提交：改档等它提交后成功，审计里合并在前、改档在后
+      await op({
+        type: 'policy',
+        stages: [{ id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] }],
+        expectedVersion: await policyVersion()
+      });
+      const second = await request('second', true);
+      const pausedMerge = await suspend('pause_merge_race', `NEW.action = 'merge'`);
+      try {
+        const merging = merge('second', second.candidateId, second.source);
+        await expect(outcomeWithin(merging, 300)).resolves.toBe('pending');
+        const changing = changePolicy();
+        await expect(outcomeWithin(changing, 300)).resolves.toBe('pending');
+        await pausedMerge.release();
+        await expect(merging).resolves.toMatchObject({});
+        await expect(changing).resolves.toMatchObject({});
+      } finally {
+        await pausedMerge.drop();
+      }
+      expect(await prStatus('second')).toBe('merged');
+      const ordered = await actions();
+      expect(ordered.lastIndexOf('merge')).toBeLessThan(ordered.lastIndexOf('policy'));
+
+      // 3. 改档先于批准提交：批准以 stale 被拒，不留下批准
+      await op({
+        type: 'policy',
+        stages: [{ id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] }],
+        expectedVersion: await policyVersion()
+      });
+      const third = await request('third', false);
+      const pausedPolicyAgain = await suspend('pause_policy_review', `NEW.action = 'policy'`);
+      try {
+        const changing = changePolicy();
+        await expect(outcomeWithin(changing, 300)).resolves.toBe('pending');
+        const approving = third.approve();
+        await expect(outcomeWithin(approving, 300)).resolves.toBe('pending');
+        await pausedPolicyAgain.release();
+        await expect(changing).resolves.toMatchObject({});
+        await expect(approving).rejects.toMatchObject({ code: 'stale' });
+      } finally {
+        await pausedPolicyAgain.drop();
+      }
+      expect((await actions()).filter(action => action === 'review')).toHaveLength(2);
+
+      // 4. 批准先提交：改档等它提交后成功，旧批准随改档过期，不计入重新生成的合并预览
+      await op({
+        type: 'policy',
+        stages: [{ id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] }],
+        expectedVersion: await policyVersion()
+      });
+      const fourth = await request('fourth', false);
+      const pausedReview = await suspend('pause_review_policy', `NEW.action = 'review'`);
+      try {
+        const approving = fourth.approve();
+        await expect(outcomeWithin(approving, 300)).resolves.toBe('pending');
+        const changing = changePolicy();
+        await expect(outcomeWithin(changing, 300)).resolves.toBe('pending');
+        await pausedReview.release();
+        await expect(approving).resolves.toMatchObject({ reviewId: expect.any(String) });
+        await expect(changing).resolves.toMatchObject({});
+      } finally {
+        await pausedReview.drop();
+      }
+      const revision = (await projected.read(admin, seed.teamId, seed.appId)).prs.find(
+        pr => pr.id === 'fourth'
+      )!.revision;
+      const { candidateId: fresh } = await op({
+        type: 'candidate',
+        prId: 'fourth',
+        expectedRevision: revision,
+        resolutions: []
+      });
+      await expect(merge('fourth', String(fresh), fourth.source)).rejects.toMatchObject({ code: 'approval' });
+      expect(await prStatus('fourth')).toBe('review');
+    } finally {
+      await removeWorkspace(seed);
+    }
+  });
+
   it('advances a ref only from the expected head, and reports a clear conflict when the compare-and-swap fails', async () => {
     const { seed, op } = await freshWorkspace('ref-cas');
     try {

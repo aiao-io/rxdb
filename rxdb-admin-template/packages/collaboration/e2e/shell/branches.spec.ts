@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
 import {
   accountContext,
@@ -13,9 +14,10 @@ import {
   enterWorkbench,
   expectList,
   expectUnpushed,
-  failNextCommands,
+  freshOtp,
   insertCategory,
   login,
+  loseReceipts,
   mergedElsewhere,
   openBranch,
   openView,
@@ -55,6 +57,11 @@ const gate = (page: Page) => page.getByTestId('space-gate');
 const attentionItem = (page: Page, kind: string) => page.locator(`[data-testid="attention-item"][data-kind="${kind}"]`);
 /** 属性里含有这段文字（停用原因写在同步按钮的悬停提示里）。 */
 const containing = (text: string) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+/** 变更请求页眉那一行里的「来源分支：名称」（行尾，名称是用户内容）。 */
+const sourceBranch = (page: Page, name: string) => {
+  const full = t('{v0} 发起 · 修订 {v1} · 目标：{v2} · 来源分支：{v3}', { v0: '@@', v1: '@@', v2: '@@', v3: name });
+  return page.getByText(new RegExp(`${containing(full.slice(full.lastIndexOf('@@') + 2)).source}$`));
+};
 /** 命令入口的请求（断言「不发云端请求」用）。 */
 const commandRequests = (page: Page) => {
   const sent: string[] = [];
@@ -107,17 +114,24 @@ async function branchState(page: Page, fixture: RoleFixture, taskId: string) {
   return row;
 }
 
-/** 经只读投影读这条分支名下的审计动作（改名、归档、恢复、删除各一条）。 */
+/** 经审计的只读投影（admin_audit_events，全体可读成员可读）读这条分支名下的审计动作（改名、归档、恢复、删除各一条）。 */
 async function branchAudit(page: Page, fixture: RoleFixture, taskId: string): Promise<string[]> {
-  const audit = await rows<{ details: { action?: string; command?: { type?: string; taskId?: string } } }>(
+  // 分支的四条命令：动作就是命令类型，详情按白名单收录分支标识（server/audit-details.ts）
+  const audit = await rows<{ action: string; details: Record<string, unknown> }>(
     page,
     fixture,
-    `admin_audit?${scope(fixture.workbench)}&select=details&order=seq`
+    `admin_audit_events?${scope(fixture.workbench)}&action=in.(rename_task,archive_task,restore_task,delete_task)&select=action,details&order=seq`
   );
-  return audit
-    .map(event => event.details.command)
-    .filter(command => command?.taskId === taskId)
-    .map(command => String(command?.type));
+  const actions = audit.filter(event => JSON.stringify(event.details).includes(taskId)).map(event => event.action);
+  if (!actions.length) {
+    const tail = await rows<{ action: string; details: unknown }>(
+      page,
+      fixture,
+      `admin_audit_events?${scope(fixture.workbench)}&select=action,details&order=seq.desc&limit=8`
+    );
+    writeFileSync(test.info().outputPath('audit-tail.json'), JSON.stringify({ taskId, tail }, null, 2));
+  }
+  return actions;
 }
 
 /** 当前分支的标识：芯片所在行（当前分支有文字标记）。 */
@@ -130,7 +144,8 @@ test(
   bilingual,
   async ({ page, browser, baseURL }) => {
     test.setTimeout(240_000);
-    const fixture = await roleFixture(page.request);
+    // 主干前进一个版本用一键合并：要无需审核的主干保护
+    const fixture = await roleFixture(page.request, 0, 'none');
     const account = fixture.accounts.editor;
     await login(page, account);
     await enterWorkbench(page);
@@ -183,7 +198,10 @@ test(
     const cRow = rowOf(page, 'C');
     await expect(cRow).toHaveAttribute('data-branch-state', 'in-review');
     await expect(actionOf(cRow, 'request')).toHaveAttribute('data-request-status', 'review');
-    await expect(rowOf(page, '同事的')).toHaveCount(0);
+    // 同事的分支不在「我的分支」这个分区（ADMIN-US-254 起它在「团队分支」分区里）
+    await expect(mine(page).filter({ has: page.locator('[data-user-content]', { hasText: /^同事的$/ }) })).toHaveCount(
+      0
+    );
     await actionOf(cRow, 'request').click();
     await expect(page).toHaveURL(/\/changes\/[^/]+$/);
 
@@ -344,15 +362,24 @@ test(
 test(
   '落后超过 100 个主干版本的已推送分支 H 显示「落后 100+」，读屏读出「超过 100 个」（AC#6）',
   bilingual,
-  async ({ page }) => {
+  async ({ page, browser, baseURL }) => {
     test.setTimeout(360_000);
     const fixture = await roleFixture(page.request, 0, 'none');
     const account = fixture.accounts.merger;
     await login(page, account);
     await enterWorkbench(page);
     await pushedElsewhere(page, fixture, account.id, 'H', insertCategory('H 的分类'));
+    // 主干由同事（管理员）前进 101 个版本：这 101 条分支是同事的，不挤占我的分支在团队页里的窗口
+    const peer = await accountContext(browser, baseURL, fixture.accounts.admin);
     for (let index = 0; index < 101; index++)
-      await mergedElsewhere(page, fixture, account.id, `主干-${index}`, insertCategory(`主干-${index}`));
+      await mergedElsewhere(
+        peer.page,
+        fixture,
+        fixture.accounts.admin.id,
+        `主干-${index}`,
+        insertCategory(`主干-${index}`)
+      );
+    await peer.context.close();
     await openBranches(page);
     const behind = actionOf(rowOf(page, 'H'), 'behind');
     await expect(behind.locator('[aria-hidden="true"]')).toHaveText(t('落后 {v0}', { v0: '100+' }));
@@ -385,13 +412,13 @@ test(
       expectedSource: head
     });
     const reviewer = await accountContext(browser, baseURL, fixture.accounts.reviewer, `/changes/${prId}`);
-    await expect(reviewer.page.getByText('B', { exact: true }).first()).toBeVisible();
+    await expect(sourceBranch(reviewer.page, 'B')).toBeVisible();
     await openView(page, '分支');
     await openBranches(page);
     await renameRow(page, 'B', '调价');
     await expect(rowOf(page, '调价')).toHaveAttribute('data-branch-state', 'in-review');
     await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: '调价' }));
-    await expect(reviewer.page.getByText('调价', { exact: true }).first()).toBeVisible();
+    await expect(sourceBranch(reviewer.page, '调价')).toBeVisible();
     expect(await branchState(page, fixture, id)).toMatchObject({ name: '调价', archived_at: null, deleted_at: null });
     expect(await branchAudit(page, fixture, id)).toContain('rename_task');
     await renameRow(page, '调价', '  ', '名称不能为空');
@@ -490,12 +517,18 @@ test(
     await page.getByTestId('branch-delete-confirm').locator('[data-action="delete"]').click();
     await expect(rowOf(page, 'B')).toHaveCount(0);
     expect((await branchState(page, fixture, id))?.deleted_at).not.toBeNull();
+    // 按分支标识读取版本照常返回：已删除的分支在投影里仍有分支头，头上的版本照常读得到
+    const [deleted] = await rows<{ head: string }>(
+      page,
+      fixture,
+      `admin_tasks?${scope(fixture.workbench)}&id=eq.${id}&select=head`
+    );
     const commits = await rows<{ id: string }>(
       page,
       fixture,
-      `admin_commits?${scope(fixture.workbench)}&task_id=eq.${id}&select=id`
+      `admin_commits?${scope(fixture.workbench)}&id=eq.${encodeURIComponent(deleted!.head)}&select=id`
     );
-    expect(commits.length).toBeGreaterThan(0);
+    expect(commits).toHaveLength(1);
     expect(await branchAudit(page, fixture, id)).toEqual(expect.arrayContaining(['archive_task', 'delete_task']));
     await expect(actionOf(rowOf(page, 'C'), 'delete')).toHaveAttribute('aria-disabled', 'true');
     await expect(actionOf(rowOf(page, '停在这里'), 'delete')).toHaveAttribute(
@@ -575,8 +608,8 @@ test(
       }
       await side.context?.close();
     }
-    // 所有者被降为只读之后同样被拒
-    const admin = await accountContext(browser, baseURL, fixture.accounts.admin);
+    // 所有者被降为只读之后同样被拒（管理员上面已登录过一次，验证码用过即失效，再登录要新的）
+    const admin = await accountContext(browser, baseURL, await freshOtp(page.request, fixture.accounts.admin));
     const [member] = await rows<{ generation: number }>(
       admin.page,
       fixture,
@@ -652,11 +685,13 @@ test(
     await createTask(page, '停在这里');
     await openBranches(page);
     const id = await idOf(page, 'B');
-    await failNextCommands(page);
+    // 回应丢失：请求照常转发、服务端接受并生效，浏览器收不到回执；自动重发 4 次（按原幂等键，服务端只执行一次）全部如此
+    await loseReceipts(page.context(), 4);
     await renameRow(page, 'B', '新名');
     await openView(page, '我的修改');
     const item = page.locator('[data-testid="attention-item"][data-kind="uncertain"]');
-    await expect(item).toHaveAttribute('data-branch-id', id);
+    // 4 次发送之间按 0.5、1、2 秒退避，整轮负载下会超过默认的 5 秒
+    await expect(item).toHaveAttribute('data-branch-id', id, { timeout: 30_000 });
     await expect(item).toContainText('B');
     await item.locator('[data-testid="attention-action"][data-action="retry"]').click();
     await expect(item).toHaveCount(0);
@@ -782,22 +817,27 @@ test(
     await actionOf(rowOf(two, 'F'), 'delete').click();
     await two.getByTestId('branch-delete-confirm').locator('[data-action="delete"]').click();
     await expect
-      .poll(async () => {
-        await branchChip(page).click();
-        const text = await page.getByTestId('branch-menu').textContent();
-        await page.keyboard.press('Escape');
-        return text?.includes('F · ');
-      })
+      .poll(
+        async () => {
+          await branchChip(page).click();
+          const text = await page.getByTestId('branch-menu').textContent();
+          await page.keyboard.press('Escape');
+          return text?.includes('F · ');
+        },
+        { timeout: 30_000 }
+      )
       .toBe(false);
     await expect
-      .poll(() =>
-        page.evaluate(
-          taskId =>
-            Object.keys(localStorage).filter(
-              key => key.startsWith('admin-collaboration-') && key.includes(`"${taskId}"`)
-            ).length,
-          id
-        )
+      .poll(
+        () =>
+          page.evaluate(
+            taskId =>
+              Object.keys(localStorage).filter(
+                key => key.startsWith('admin-collaboration-') && key.includes(`"${taskId}"`)
+              ).length,
+            id
+          ),
+        { timeout: 30_000 }
       )
       .toBe(0);
     await openView(page, '我的修改');

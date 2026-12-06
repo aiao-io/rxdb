@@ -18,6 +18,7 @@ import {
   fillField,
   login,
   loseReceipts,
+  openPr,
   openView,
   pushRound,
   rows,
@@ -184,8 +185,14 @@ async function expectLeft(page: Page, unpushed: number) {
   await expect(leftNotice(page)).toHaveAttribute('data-reason', 'left');
   await expect(leftNotice(page)).toHaveAttribute('data-unpushed', String(unpushed));
   await expect(leftNotice(page)).toContainText(t('你已退出工作台，账号仍保持登录。'));
+  if (unpushed)
+    await expect(leftNotice(page)).toContainText(
+      t('此设备保留并锁定了 {v0} 项未推送的修改。', { v0: String(unpushed) })
+    );
+  // 不显示任何工作台数据：没有分支芯片、同步组与实体表格（侧栏的导航入口是外壳的菜单，不是工作台数据）
   await expect(page.getByTestId('branch-chip')).toHaveCount(0);
   await expect(syncGroup(page)).toHaveCount(0);
+  await expect(editor(page)).toHaveCount(0);
   await expect(accountMenu(page)).toBeVisible();
 }
 
@@ -277,6 +284,11 @@ test(
         { v0: 1, v1: 1 }
       )
     );
+    // 第二名管理员同样在通知页上看到这一条
+    await enterWorkbench(second.page);
+    await openView(second.page, '通知');
+    await expect(memberLeftNotices(second.page)).toHaveCount(1, { timeout: 30_000 });
+    await expect(memberLeftNotices(second.page)).toContainText(t('{v0} 已退出工作台', { v0: leaver.email }));
     const received = await memberLeftRows(second.page, fixture);
     expect(received).toHaveLength(1);
     expect(received[0]!.details).toMatchObject({ userId: leaver.id, branches: 1, requests: 1 });
@@ -315,6 +327,56 @@ test('名下没有进行中的分支与变更请求的只读成员退出（AC#3�
   await expect(memberLeftNotices(host.page)).toHaveCount(0);
   expect(await memberLeftRows(host.page, fixture)).toEqual([]);
   await host.context.close();
+});
+
+test('审核者批准之后退出（AC#2）：停在变更请求页上的管理员不刷新即看到这份批准不再计数，阶段回到还差 1 人、合并停用并写明缺少有效批准', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  test.slow();
+  const fixture = await roleFixture(page.request);
+  const { admin, editor: author, reviewer } = fixture.accounts;
+  // 编辑者名下一条审核中的变更请求，带当前的合并预览；审核者批准它
+  const authorSide = await accountContext(browser, baseURL, author);
+  const id = await requestInReview(authorSide.page, author.id, fixture, `approved-${randomUUID().slice(0, 8)}`);
+  const preview = await act(authorSide.page, fixture.workbench, {
+    type: 'candidate',
+    prId: id,
+    expectedRevision: 1,
+    resolutions: []
+  });
+  await login(page, reviewer);
+  await enterWorkbench(page);
+  await act(page, fixture.workbench, {
+    type: 'review',
+    prId: id,
+    candidateId: preview['candidateId'],
+    expectedSource: `commit-${id}`,
+    decision: 'approve',
+    reason: '',
+    expectedRevision: 0
+  });
+  const host = await accountContext(browser, baseURL, admin);
+  await openPr(host.page, `${id} · ${t('待审核')}`);
+  await expect(
+    host.page.getByText(t('{v0}：已满足（已有 {v1} 人）', { v0: '审核', v1: 1 }), { exact: true })
+  ).toBeVisible({
+    timeout: 20_000
+  });
+  // 审核者退出
+  await chooseLeave(page);
+  await expect(confirmBox(page)).toBeVisible();
+  await submitOf(page).click();
+  await expectLeft(page, 0);
+  // 管理员不刷新：批准不再计数
+  await expect(
+    host.page.getByText(t('{v0}：已有 {v1} 人，还差 {v2} 人', { v0: '审核', v1: 0, v2: 1 }), { exact: true })
+  ).toBeVisible({ timeout: 30_000 });
+  await expect(host.page.getByTestId('pr-merge')).toHaveAttribute('aria-disabled', 'true');
+  await expect(host.page.getByTestId('pr-merge-reason')).toHaveText(t('缺少当前合并预览的有效批准'));
+  await host.context.close();
+  await authorSide.context.close();
 });
 
 test('每个角色的账号菜单里都有「退出工作台」（AC#7）：有效成员即可，排在「我的角色」之下、「退出账号」之上，联网时可用', async ({

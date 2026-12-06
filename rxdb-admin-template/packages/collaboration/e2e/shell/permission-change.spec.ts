@@ -1,10 +1,14 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { diffRecords } from '../../src/changes.js';
 import type { Permission } from '../../src/model.js';
-import { roleFixture, type RoleFixture } from '../fixtures.js';
+import { spaceFeatureState, type SpaceFeatureKey } from '../../src/space-features.js';
+import { roleFixture, type Role, type RoleFixture } from '../fixtures.js';
 import {
   accountContext,
   accountMenu,
   act,
+  actionIcon,
   api,
   branchChip,
   closeBranchMenu,
@@ -13,6 +17,7 @@ import {
   editor,
   enterWorkbench,
   entityTab,
+  exchangeCommit,
   expectInviteState,
   expectList,
   fillField,
@@ -22,6 +27,7 @@ import {
   login,
   mergeToMain,
   openBranchMenu,
+  openPr,
   openView,
   pullBranch,
   pushBranch,
@@ -110,12 +116,98 @@ async function threeUnpushed(page: Page, branch: string) {
   return fixture;
 }
 
-test('编辑者被改为只读成员：不刷新仍在同一条分支、3 项修改照常显示；写入口消失，推送保留但停用并读出现在是只读成员；需要处理出现一条，写明新角色、3 项仍保留与恢复编辑权后即可推送，动作是导出修改清单与放弃修改（AC#1）', async ({
+/** 实体页列表当前行的行内操作（行级键盘入口 US-546，与画布图标同一判定）：查看与删除。 */
+const rowAction = (page: Page, action: 'view' | 'delete') => editor(page).getByTestId(`entity-row-${action}`);
+
+/** 侧栏「设置」组的四个菜单项（功能权限表的四行）。 */
+const settingsMenu = ['space-members', 'space-invite', 'space-invitations', 'space-protection'] as const;
+/** 变更请求页里按角色显隐的入口与它们的功能键。 */
+const prEntries: readonly (readonly [string, SpaceFeatureKey])[] = [
+  ['pr-approve', 'review'],
+  ['pr-request-changes', 'review'],
+  ['pr-merge', 'merge']
+];
+/** 一组权限下某个功能可不可用（与界面同一个判定函数，ADMIN-US-242 的功能权限表）。 */
+const allows = (held: readonly string[], key: SpaceFeatureKey) =>
+  spaceFeatureState(key, { status: 'known', permissions: held }).state === 'available';
+
+/**
+ * 编辑者经命令建一条待审核、带当前合并预览的变更请求（与界面上推送、送审同一条写路径），用来观察变更请求页上的批准与合并入口。
+ * @returns 变更请求的标识（也是标题）
+ */
+async function changeRequestByEditor(browser: Browser, baseURL: string | undefined, fixture: RoleFixture) {
+  const author = await accountContext(browser, baseURL, fixture.accounts.editor);
+  await enterWorkbench(author.page);
+  const space = fixture.workbench;
+  const [workspace] = await rows<{ head: string }>(
+    author.page,
+    fixture,
+    `admin_workspaces?${scope(space)}&select=head`
+  );
+  const head = workspace!.head;
+  const id = `demote-${randomUUID().slice(0, 8)}`;
+  await act(author.page, space, { type: 'task', id, name: id, expectedHead: head });
+  await act(author.page, space, {
+    type: 'upload',
+    register: null,
+    taskId: id,
+    expectedHead: head,
+    commits: [
+      exchangeCommit(
+        `commit-${id}`,
+        head,
+        fixture.accounts.editor.id,
+        id,
+        diffRecords({}, { [`category-${id}`]: { entity: 'AssetCategory', fields: { name: id } } }, () => 'assets')
+      )
+    ]
+  });
+  await act(author.page, space, { type: 'pr', id, taskId: id, title: id, description: '', target: 'shared' });
+  await act(author.page, space, { type: 'pr_state', prId: id, status: 'review', expectedRevision: 0 });
+  await act(author.page, space, { type: 'candidate', prId: id, expectedRevision: 1, resolutions: [] });
+  await author.context.close();
+  return id;
+}
+
+/**
+ * 断言当前页面的菜单、外壳、页面入口与路由的门都按角色 `role` 重算（ADMIN-US-242 的功能权限表逐项算出，不在用例里另写口径）：
+ * 先不刷新地经侧栏与页面内导航核对外壳的「我的角色」、侧栏「设置」组、分支菜单的新建分支、变更请求页的批准与合并、实体页的新增；
+ * 最后直达 `/protection`（整页打开），门写明当前角色，经「回到工作台」回到实体页。
+ */
+async function expectRoleEntries(page: Page, fixture: RoleFixture, role: Exclude<Role, 'admin'>, prId: string) {
+  const held = fixture.permissions[role];
+  await expect(page.getByTestId('account-role')).toHaveAttribute('data-role', role, { timeout: 30_000 });
+  for (const key of settingsMenu) await expect(page.getByTestId(key), key).toHaveCount(allows(held, 'members') ? 1 : 0);
+  const menu = await openBranchMenu(page);
+  await expect(menu.getByTestId('branch-new')).toHaveCount(allows(held, 'create-branch') ? 1 : 0);
+  await closeBranchMenu(page);
+  await openPr(page, new RegExp(`^${prId}`));
+  await expect(page.getByTestId('merge-checklist')).toBeVisible({ timeout: 20_000 });
+  for (const [testid, key] of prEntries)
+    await expect(page.getByTestId(testid), testid).toHaveCount(allows(held, key) ? 1 : 0);
+  await entityTab(page, '资产分类');
+  await expect(addButton(page)).toHaveCount(allows(held, 'write') ? 1 : 0);
+  // 路由的门：直达主干保护，内容区是无权访问页并写明当前角色（四个非管理员角色都没有 manage）
+  await page.goto('/protection');
+  const gate = page.getByTestId('space-unavailable');
+  await expect(gate).toHaveAttribute('data-reason', 'missing-permission', { timeout: 20_000 });
+  await expect(gate).toHaveAttribute('data-current-role', role);
+  await expect(gate).toHaveAttribute('data-feature', 'protection');
+  await gate.getByTestId('space-unavailable-home').click();
+  await expect(page).toHaveURL(/\/entities(\/|$)/);
+}
+
+test('编辑者被改为只读成员：不刷新仍在同一条分支、3 项修改照常显示；新增、编辑、删除入口消失（详情以查看方式打开），实体页的只读说明写明只读成员，推送保留但停用并读出现在是只读成员；需要处理出现一条，写明新角色、3 项仍保留与恢复编辑权后即可推送，动作是导出修改清单与放弃修改（AC#1）', async ({
   page,
   browser,
   baseURL
 }) => {
   const fixture = await threeUnpushed(page, '降权');
+  // 降权前：实体页有新增，行内有删除，详情以编辑方式打开（有保存）
+  await entityTab(page, '资产分类');
+  await expect(addButton(page)).toBeVisible();
+  await expect(rowAction(page, 'delete')).toHaveCount(1);
+  await expect(page.getByTestId('space-entity-readonly')).toHaveCount(0);
   await setEditorPermissions(browser, baseURL, fixture, ['read']);
   await expect(async () => {
     expect(await describedReason(page, syncAction(page))).toContain(t('你在工作台是只读成员，没有编辑权'));
@@ -125,6 +217,20 @@ test('编辑者被改为只读成员：不刷新仍在同一条分支、3 项修
   await expect(syncAction(page)).toHaveAttribute('aria-disabled', 'true');
   await entityTab(page, '资产分类');
   await expect(addButton(page)).toHaveCount(0);
+  // 编辑、删除入口也消失：行内只剩查看，详情以查看方式打开、没有保存
+  await expect(rowAction(page, 'view')).toHaveCount(1);
+  await expect(rowAction(page, 'delete')).toHaveCount(0);
+  const view = await actionIcon(page, 'view-action', 1);
+  await page.mouse.click(view.x, view.y);
+  const detail = page.getByRole('dialog');
+  await expect(detail.getByRole('tab', { name: t('基本信息'), exact: true })).toBeVisible();
+  await expect(detail.getByRole('button', { name: t('保存'), exact: true })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toHaveCount(0);
+  // 实体页的只读说明（读屏可读）写明我现在是只读成员
+  const readonlyNote = page.getByTestId('space-entity-readonly');
+  await expect(readonlyNote).toHaveAttribute('role', 'status');
+  await expect(readonlyNote).toContainText(t('只读成员'));
   await openMyChanges(page);
   await expect(myChanges(page).getByTestId('my-changes-row')).toHaveCount(3);
   const item = permissionItem(page);
@@ -143,16 +249,24 @@ test('编辑者被改为只读成员：不刷新仍在同一条分支、3 项修
   await expect(roleNotices(page)).toHaveCount(0);
 });
 
-test('条目上点「放弃修改」：确认框列出将丢失的 3 项，确认后条目消失、↑N 归零，角色仍是只读成员（AC#3）', async ({
+test('条目上点「放弃修改」：确认框列出将丢失的 3 项，确认后条目消失、↑N 归零，角色仍是只读成员；另一台设备上那条降权通知随之显示已读（AC#3）', async ({
   page,
   browser,
   baseURL
 }) => {
   const fixture = await threeUnpushed(page, '放弃降权前的');
+  // 同一账号的另一台设备：没有未推送修改，停在通知页
+  const other = await accountContext(browser, baseURL, await freshOtp(page.request, fixture.accounts.editor));
+  await enterWorkbench(other.page);
+  await openView(other.page, '通知');
   await setEditorPermissions(browser, baseURL, fixture, ['read']);
   await openMyChanges(page);
   const item = permissionItem(page);
   await expect(item).toHaveCount(1, { timeout: 30_000 });
+  // 那台设备上降权通知照常显示、未读
+  const demoted = roleNotices(other.page).filter({ hasText: roleChange(fixture, '编辑者', '只读成员') });
+  await expect(demoted).toHaveCount(1, { timeout: 30_000 });
+  await expect(demoted).toContainText(t('未读'));
   await item.locator('[data-testid="attention-action"][data-action="discard"]').click();
   const dialog = page.getByTestId('attention-discard-dialog');
   await expect(dialog).toBeVisible();
@@ -169,6 +283,9 @@ test('条目上点「放弃修改」：确认框列出将丢失的 3 项，确�
   await expect(roleNotices(page)).toHaveCount(1);
   await expect(roleNotices(page)).toContainText(roleChange(fixture, '编辑者', '只读成员'));
   await expect(roleNotices(page)).toContainText(t('已读'));
+  // 另一台设备上那条降权通知随之显示已读（已读是账号级的，C07）
+  await expect(demoted).toContainText(t('已读'), { timeout: 30_000 });
+  await other.context.close();
 });
 
 test('管理员把我改回编辑者：不刷新，写入口与推送恢复，条目自动消失，3 项修改仍在且可推送（AC#3）', async ({
@@ -203,18 +320,23 @@ test('管理员把我改回编辑者：不刷新，写入口与推送恢复，�
   await other.context.close();
 });
 
-test('合并者、没有未推送修改：管理员把我改为审核者、再改回合并者；每次不刷新即按新角色重算写入口，各收到一条通知写明调整人、原角色与新角色，需要处理不出现条目（AC#2）', async ({
+test('合并者、没有未推送修改：管理员把我改为审核者、再改回合并者；每次不刷新即按新角色重算外壳的角色、侧栏菜单、分支菜单、变更请求页的批准与合并、写入口与路由的门（口径取功能权限表），各收到一条通知写明调整人、原角色与新角色，需要处理不出现条目（AC#2）', async ({
   page,
   browser,
   baseURL
 }) => {
   const fixture = await roleFixture(page.request, 0, 'review');
+  const prId = await changeRequestByEditor(browser, baseURL, fixture);
   await login(page, fixture.accounts.merger);
   await enterWorkbench(page);
   await entityTab(page, '资产分类');
   await expect(addButton(page)).toBeVisible();
+  await expectRoleEntries(page, fixture, 'merger', prId);
+  await entityTab(page, '资产分类');
   await setEditorPermissions(browser, baseURL, fixture, fixture.permissions.reviewer as Permission[], true, 'merger');
   await expect(addButton(page)).toHaveCount(0, { timeout: 30_000 });
+  // 合并者 → 审核者：写入口、新建分支与合并消失，批准仍在
+  await expectRoleEntries(page, fixture, 'reviewer', prId);
   await openView(page, '通知');
   await expect(roleNotices(page)).toHaveCount(1, { timeout: 30_000 });
   await expect(roleNotices(page).first()).toContainText(roleChange(fixture, '合并者', '审核者'));
@@ -225,20 +347,26 @@ test('合并者、没有未推送修改：管理员把我改为审核者、再�
   await expect(myChanges(page).locator('[data-testid="attention-item"]')).toHaveCount(0);
   await entityTab(page, '资产分类');
   await expect(addButton(page)).toBeVisible();
+  // 改回合并者：入口按合并者重算
+  await expectRoleEntries(page, fixture, 'merger', prId);
 });
 
-test('合并者在一条分支上有 2 项未推送修改：管理员把我改为编辑者；不刷新只收到一条通知，需要处理不出现条目，2 项修改不受影响、仍可推送（AC#2）', async ({
+test('合并者在一条分支上有 2 项未推送修改：管理员把我改为编辑者；不刷新即按编辑者重算外壳的角色、侧栏菜单、分支菜单、变更请求页的批准与合并、写入口与路由的门（口径取功能权限表），只收到一条通知，需要处理不出现条目，2 项修改不受影响、仍可推送（AC#2）', async ({
   page,
   browser,
   baseURL
 }) => {
   const fixture = await roleFixture(page.request, 0, 'review');
+  const prId = await changeRequestByEditor(browser, baseURL, fixture);
   await login(page, fixture.accounts.merger);
   await enterWorkbench(page);
   await createTask(page, '合并者降为编辑者');
   for (const name of ['合并者甲', '合并者乙']) await createRecord(page, '资产分类', { 分类名: name });
   await expect(pushableBadge(page)).toHaveText('2');
+  await expectRoleEntries(page, fixture, 'merger', prId);
   await setEditorPermissions(browser, baseURL, fixture, fixture.permissions.editor as Permission[], true, 'merger');
+  // 合并者 → 编辑者：写入口与新建分支仍在，批准、退回修改与合并消失
+  await expectRoleEntries(page, fixture, 'editor', prId);
   await openView(page, '通知');
   await expect(roleNotices(page)).toHaveCount(1, { timeout: 30_000 });
   await expect(roleNotices(page)).toContainText(roleChange(fixture, '合并者', '编辑者'));
@@ -313,7 +441,75 @@ test('实时连接中断期间被改为只读成员、又保存了 2 项（共 5
   realtime.unmute();
 });
 
-test('被改为只读成员、当前分支仅在此设备有 2 项未推送修改；主干有 1 个新版本（另一条记录）：点拉取主干照常落地，当前分支不自动带入、2 项原样留在原分支、↑2 不变；常驻提示写明还有 1 个主干版本未并入与恢复编辑权后可以推送，没有更新分支的入口，也没有写入被拒的错误（AC#11）', async ({
+test('离线期间被改为只读成员、又离线保存了 2 项（共 5 项）：恢复联网后不需任何点击，结果与在线降权相同——仍在同一条分支，写入口消失、推送停用并读出只读成员，需要处理出现一条并写明 5 项；不自动推送、不自动丢弃（AC#6）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  const fixture = await threeUnpushed(page, '离线降权');
+  // 断网：本页收不到成员变化，授权快照仍是编辑者的，照常能离线保存（离线时不处理实时信号、不重读，ADMIN-US-252）
+  await page.context().setOffline(true);
+  await setEditorPermissions(browser, baseURL, fixture, ['read']);
+  for (const name of ['离线甲', '离线乙']) await createRecord(page, '资产分类', { 分类名: name });
+  await expect(pushableBadge(page)).toHaveText('5');
+  // 恢复联网之后记下发出的推送命令（建分支 `task` 与上传 `upload`）：一条都不应自动发出
+  const pushes: string[] = [];
+  page.on('request', request => {
+    if (request.method() !== 'POST' || !request.url().includes('/commands')) return;
+    const body = request.postDataJSON() as { type?: string } | null;
+    if (body?.type === 'task' || body?.type === 'upload') pushes.push(body.type);
+  });
+  await page.context().setOffline(false);
+  await expect(async () => {
+    expect(await describedReason(page, syncAction(page))).toContain(t('你在工作台是只读成员，没有编辑权'));
+  }).toPass({ timeout: 30_000 });
+  await expect(branchChip(page)).toContainText(t('分支：离线降权'));
+  await expect(pushableBadge(page)).toHaveText('5');
+  await expect(syncAction(page)).toHaveAttribute('aria-disabled', 'true');
+  await entityTab(page, '资产分类');
+  await expect(addButton(page)).toHaveCount(0);
+  await expect(page.getByTestId('space-entity-readonly')).toContainText(t('只读成员'));
+  await openMyChanges(page);
+  await expect(myChanges(page).getByTestId('my-changes-row')).toHaveCount(5);
+  const item = permissionItem(page);
+  await expect(item).toHaveCount(1);
+  await expect(item).toContainText(t('只读成员'));
+  await expect(item).toContainText('5');
+  await expect(item).toContainText(t('恢复编辑权后即可推送'));
+  const actions = item.getByTestId('attention-action');
+  await expect(actions).toHaveCount(2);
+  await expect(actions.nth(0)).toHaveAttribute('data-action', 'export');
+  await expect(actions.nth(1)).toHaveAttribute('data-action', 'discard');
+  await expect(pushableBadge(page)).toHaveText('5');
+  expect(pushes).toEqual([]);
+});
+
+test('离线期间被移出工作台（页面上 3 项未推送修改）：恢复联网后不需任何点击，结果与在线被移出相同——无权访问页写明已不是成员、保留并锁定 3 项，没有空间切换器，账号仍登录（AC#6）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  const fixture = await threeUnpushed(page, '离线被移出');
+  await page.context().setOffline(true);
+  await setEditorPermissions(browser, baseURL, fixture, ['read', 'edit', 'comment'], false);
+  await page.context().setOffline(false);
+  const unavailable = page.locator('[data-testid="space-unavailable"][data-reason="no-access"]');
+  await expect(unavailable).toBeVisible({ timeout: 30_000 });
+  await expect(unavailable).toContainText(t('你已不是这个工作台的成员，此设备上的工作台副本已锁定。'));
+  const notice = page.getByTestId('space-left-notice');
+  await expect(notice).toHaveAttribute('data-reason', 'removed');
+  await expect(notice).toHaveAttribute('data-unpushed', '3');
+  await expect(notice).toContainText(t('此设备保留并锁定了 {v0} 项未推送的修改。', { v0: 3 }));
+  await expect(notice).toContainText(t('重新被邀请加入后，这些修改解锁、可以继续：从邀请链接加入即可。'));
+  await expect(notice.getByTestId('space-left-device-data')).toBeVisible();
+  await expect(page.getByTestId('space-switcher')).toHaveCount(0);
+  await expect(accountMenu(page)).toBeVisible();
+  await page.reload();
+  await expect(unavailable).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('space-left-notice')).toHaveAttribute('data-unpushed', '3');
+});
+
+test('被改为只读成员、当前分支仅在此设备有 2 项未推送修改；主干有 1 个新版本（另一条记录）：点拉取主干照常落地，当前分支不自动带入、2 项原样留在原分支、↑2 不变；分支芯片常驻落后 1，分支菜单里写明还有 1 个主干版本未并入与恢复编辑权后可以推送，没有更新分支的入口，也没有写入被拒的错误（AC#11）', async ({
   page,
   browser,
   baseURL
@@ -341,16 +537,21 @@ test('被改为只读成员、当前分支仅在此设备有 2 项未推送修�
   await expect(branchChip(page)).toContainText(t('分支：只读后拉取'));
   await expect(pushableBadge(page)).toHaveText('2');
   await expectList(page, '资产分类', 'name', ['只读后甲', '只读后乙']);
-  // 落后说明在分支菜单里（D-28）
-  const behind = (await openBranchMenu(page)).getByTestId('branch-behind');
+  // 常驻的落后数在顶栏分支芯片上（任何页面都在），写明还有几个主干版本未并入的说明在分支菜单里（D-28 撤下实体页上方的旧面板后移入）
+  await expect(page.getByTestId('branch-chip-behind')).toContainText(t('落后 {v0}', { v0: 1 }));
+  const menu = await openBranchMenu(page);
+  const behind = menu.getByTestId('branch-behind');
   await expect(behind).toHaveAttribute('data-behind', '1');
+  await expect(behind).toContainText(t('正在显示旧主干加你的修改，还有 {v0} 个主干版本未并入', { v0: 1 }));
   await expect(behind).toContainText(t('你现在没有编辑权：这些修改原样留在这条分支上，恢复编辑权后可以推送'));
+  // 功能权限表的「更新分支」一行（`branch-update`）没有编辑权时不出现
+  await expect(menu.getByTestId('branch-update')).toHaveCount(0);
   await closeBranchMenu(page);
   await expect(page.getByRole('button', { name: t('更新分支'), exact: true })).toHaveCount(0);
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
-test('被移出工作台（页面上 2 项未推送修改、一张表单有未保存输入）：不刷新即显示无权访问页，写明保留并锁定 2 项、未保存的输入没有保留，给出重新加入与到「此设备上的数据」移除两条出路；账号仍登录，那里的副本标为已锁定并显示 2 项；刷新后仍是这张页（AC#4）', async ({
+test('被移出工作台（页面上 2 项未推送修改、一张表单有未保存输入）：不刷新即显示无权访问页，写明已不是工作台的成员、保留并锁定 2 项、未保存的输入没有保留，给出重新加入与到「此设备上的数据」移除两条出路；账号仍登录、账号菜单照常可用，不回到空间列表、没有空间切换器；那里的副本标为已锁定并显示 2 项；刷新后仍是这张页（AC#4）', async ({
   page,
   browser,
   baseURL
@@ -367,11 +568,21 @@ test('被移出工作台（页面上 2 项未推送修改、一张表单有未�
   await setEditorPermissions(browser, baseURL, fixture, ['read', 'edit', 'comment'], false);
   const unavailable = page.locator('[data-testid="space-unavailable"][data-reason="no-access"]');
   await expect(unavailable).toBeVisible({ timeout: 30_000 });
+  await expect(unavailable).toContainText(t('你已不是这个工作台的成员，此设备上的工作台副本已锁定。'));
   const notice = page.getByTestId('space-left-notice');
+  await expect(notice).toHaveAttribute('data-reason', 'removed');
   await expect(notice).toHaveAttribute('data-unpushed', '2');
+  await expect(notice).toContainText(t('你已不是工作台的成员（被移出或被停用），账号仍保持登录。'));
+  await expect(notice).toContainText(t('此设备保留并锁定了 {v0} 项未推送的修改。', { v0: 2 }));
   await expect(notice).toContainText(t('当时表单里未保存的输入没有保留。'));
   await expect(notice).toContainText(t('重新被邀请加入后，这些修改解锁、可以继续：从邀请链接加入即可。'));
+  // 不回到空间列表、没有空间切换器与位置标识；账号菜单照常可用，里面没有工作台清单
+  await expect(page.getByTestId('space-switcher')).toHaveCount(0);
+  await expect(page.getByTestId('shell-location')).toHaveCount(0);
   await expect(accountMenu(page)).toBeVisible();
+  await accountMenu(page).click();
+  await expect(page.getByTestId('account-menu')).not.toContainText(fixture.workbench.name);
+  await page.keyboard.press('Escape');
   await notice.getByTestId('space-left-device-data').click();
   const copy = page.getByTestId('device-data').locator('[data-testid="device-data-row"][data-row-kind="workbench"]');
   await expect(copy).toHaveAttribute('data-state', 'locked');

@@ -2900,6 +2900,44 @@ describe('更新分支：本机重放与接替登记（ADMIN-US-256 步骤三、
     });
   });
 
+  it('净变更超过单个版本的上限：平台按上限拆成几个版本，一个请求装得下的随接替登记发出，其余留在接替分支上计入 ↑N，之后的普通推送续传（C02 修订第 ④ 项）', async () => {
+    const { space, act, tasks, branch } = await behindBranch({ pushed: true });
+    const plan = await tasks.prepareUpdate(branch, { download: null, schema: assetSchema });
+    const sent: number[] = [];
+    // 每个版本 1 项变更、单个请求只装得下一个版本：重放的 3 项（已推送的、办公的说明、新增的）拆成 3 个版本
+    Reflect.set(globalThis, testPointsKey, { 'push-max-changes': 1, 'push-max-bytes': 4096 + 1200 });
+    try {
+      const applied = await tasks.applyUpdate(branch, plan, {
+        schema: assetSchema,
+        resolutions: [{ key: plan.conflicts[0]!.key, choice: 'source' }],
+        send: async (command, operationId) => {
+          sent.push((command as { commits: unknown[] }).commits.length);
+          return sender(act)(command, operationId);
+        }
+      });
+      const successorId = applied.view.context.taskId;
+      expect(applied.view.commits).toHaveLength(3);
+      expect(applied.view.commits.every(commit => commit.parentId)).toBe(true);
+      expect(sent).toEqual([1]);
+      // 接替关系在第一批被接受时成立：云端接替分支的头是第一批的最后一个版本，其余 2 个计入 ↑N
+      const cloud = space.state.tasks[successorId]!;
+      expect(cloud).toMatchObject({ base: plan.newBase, succeededFrom: branch.taskId });
+      expect(applied.view).toMatchObject({ remoteHead: cloud.head, unpushed: 2, saved: 0 });
+      expect(applied.view.commits.at(-1)).toMatchObject({ id: cloud.head, parentId: plan.newBase, synced: true });
+      // 之后的普通推送逐批续传
+      for (let round = 0; round < 2; round++) {
+        const next = await tasks.nextUpload(applied.view.context);
+        expect(next!.commits).toHaveLength(1);
+        const accepted = await act(admin, { ...uploadCommand(successorId, next!.upload, next!.commits) });
+        await tasks.acknowledge(applied.view.context, next!.upload.operationId, String(accepted['head']), tasks.epoch);
+      }
+      expect(await tasks.nextUpload(applied.view.context)).toBeUndefined();
+      expect(await tasks.view(applied.view.context)).toMatchObject({ unpushed: 0, remoteHead: applied.view.localHead });
+    } finally {
+      Reflect.deleteProperty(globalThis, testPointsKey);
+    }
+  });
+
   it('重放为空：不存版本，接替登记的版本链为空，接替分支头等于新起点（AC#1）', async () => {
     // 已推送的版本把办公的说明改成「同一个值」，主干之后也改成同样的值：分支的修改主干上都已有
     const { space, act, download } = await workspace();

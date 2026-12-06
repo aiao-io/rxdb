@@ -3403,6 +3403,47 @@ describe('Realtime 失效通知按修订号推进，只重读变化的部分（A
     detail.mockResolvedValue(detailFor('pr', ['cand', 'newer']));
     await vi.waitFor(() => expect(controller.prDetail('pr')?.candidates).toHaveProperty('newer'));
   });
+  it('成员变化时，团队页重读期间按旧成员读到的详情在新团队页落地后再过期一次，审批进度按新成员重算（ADMIN-US-272 AC#2：退出者此前的批准不再计数）', async () => {
+    const { controller, signal, revision, team } = await joined();
+    const alice = controller.snapshot!.members[0];
+    controller.snapshot = {
+      ...controller.snapshot!,
+      prs: [openPr('pr')],
+      members: [alice, { ...alice, id: 'bob', email: 'bob@example.com' }]
+    };
+    const memberIds: string[][] = [];
+    vi.spyOn(controller.reader, 'prDetail').mockImplementation(async (_, pr, data) => {
+      memberIds.push(data.members.map(member => member.id));
+      return detailFor(pr.id);
+    });
+    controller.prDetail('pr');
+    await vi.waitFor(() => expect(memberIds).toHaveLength(1));
+    await vi.waitFor(() => expect(controller.prDetail('pr')).toBeDefined());
+    const leaver = 'bob';
+    // 团队页晚到：通知到达后、新团队页落地之前，界面重绘读到的详情仍按旧成员推导
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => (release = resolve));
+    team.mockImplementation(async () => {
+      await gate;
+      return teamPageOf({
+        ...controller.snapshot!,
+        revision: revision + 1,
+        members: controller.snapshot!.members.filter(member => member.id !== leaver)
+      });
+    });
+    signal({ revision: revision + 1, kinds: ['members', 'audit'] });
+    await vi.waitFor(() => expect(team).toHaveBeenCalled());
+    controller.prDetail('pr');
+    await vi.waitFor(() => expect(memberIds).toHaveLength(2));
+    expect(memberIds[1]).toContain(leaver);
+    release();
+    await vi.waitFor(() => expect(controller.snapshot!.revision).toBe(revision + 1));
+    // 新团队页落地之后：详情按新成员重读一次（界面重绘时读取）
+    await vi.waitFor(() => {
+      controller.prDetail('pr');
+      expect(memberIds.at(-1)).not.toContain(leaver);
+    });
+  });
   it('通知点到一条变更请求时，同一条分支上其余各条的详情一并过期、下次读取时在后台重读（ADMIN-US-262 AC#13：拦截项按分支判定）；别的分支上的不动', async () => {
     const { controller, signal, revision } = await joined();
     controller.snapshot = {
@@ -5350,6 +5391,33 @@ describe('更新分支的控制器入口（ADMIN-US-256 步骤二、四）', () 
     expect(controller.task).toBe(successor);
     expect(refresh).toHaveBeenCalledWith(true);
     expect(ledger.pendingRequests(scope)).toEqual([]);
+  });
+
+  it('结果不确定的接替登记不停用再次更新：发出之前按原幂等键核对，已被接受时改指到接替分支、条目消失并写明，这次不再更新原分支；没收到时条目消失、照常进入第一段（AC#5、AC#6，D-29）', async () => {
+    const { controller, ledger } = await setup();
+    const prepare = vi.spyOn(controller.tasks, 'prepareUpdate').mockResolvedValue(plan('pushed'));
+    const adopt = vi.spyOn(controller.tasks, 'adoptSuccession');
+    const drop = vi.spyOn(controller.tasks, 'dropSuccession').mockResolvedValue(undefined);
+    vi.spyOn(controller, 'refresh').mockResolvedValue(undefined);
+    const receipt = vi.mocked(controller.reader.receipt);
+    // 没收到：条目消失、写明服务端没有收到，新分支随接替标记一并删掉，照常进入第一段
+    ledger.writePending(scope, succeedRecord);
+    receipt.mockResolvedValueOnce({ status: 'unknown' });
+    await controller.prepareUpdate();
+    expect(drop).toHaveBeenCalledWith(aliceTask, 'op-succeed');
+    expect(ledger.pendingRequests(scope)).toEqual([]);
+    expect(controller.message).toBe('服务端没有收到上次的更新分支：修改仍在这条分支上，这次照常发出');
+    expect(prepare).toHaveBeenCalledTimes(1);
+    // 已被接受：改指到接替分支、条目消失并写明；原分支不再更新（不进第一段，cancelled 不出失败提示）
+    ledger.writePending(scope, succeedRecord);
+    const successor = { ...controller.task!, context: { ...aliceTask, taskId: 'successor' }, branchId: 'task/successor/1' };
+    adopt.mockResolvedValueOnce(successor);
+    receipt.mockResolvedValueOnce({ status: 'accepted', value: { taskId: 'successor', head: 'c1' } });
+    await expect(controller.prepareUpdate()).rejects.toMatchObject({ code: 'cancelled' });
+    expect(controller.task).toBe(successor);
+    expect(ledger.pendingRequests(scope)).toEqual([]);
+    expect(controller.message).toBe('上一次的更新分支已经生效：已停到更新后的分支上');
+    expect(prepare).toHaveBeenCalledTimes(1);
   });
 
   it('联网恢复后的自动确认同样按接替标记改指，不留下指向不存在条目的停用原因（AC#5）', async () => {
