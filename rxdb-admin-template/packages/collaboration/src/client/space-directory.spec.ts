@@ -99,6 +99,10 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
     expect(spaceRoutes.filter(route => route.path.includes(':')).every(route => route.menu === null)).toBe(true);
     // 通知分区并进顶栏铃铛（ADMIN-US-265）：侧栏少一项，旧地址由三端路由按下线清单转到变更请求页
     expect(retiredSpaceRoutes).toEqual([{ path: 'notifications', redirect: '/changes' }]);
+    expect(spaceRouteOf('/notifications')).toEqual({
+      location: { section: 'changes', changeId: null },
+      redirect: '/changes'
+    });
     // 信息架构的「协作：变更请求、分支、历史、审计」：历史页只剩版本历史，审计是单独一页（ADMIN-US-259）
     expect(spaceRoutes.find(route => route.path === 'history')?.menu?.label).toBe('历史');
     expect(spaceRoutes.find(route => route.path === 'audit')?.menu).toEqual({

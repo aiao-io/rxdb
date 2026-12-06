@@ -361,6 +361,9 @@ export function spaceRouteOf(
   const first: SpaceRouteLocation = { section: spaceRoutes[0].section, changeId: null };
   if (!path) return { location: first, redirect: null };
   if (pageOf(path, pages)) return { location: { section: 'page', changeId: null }, redirect: null };
+  // 下线的段（ADMIN-US-265）：按清单转到它的去处，协作界面与三端路由同一个落点
+  const retired = retiredSpaceRoutes.find(item => item.path === path);
+  if (retired) return { location: spaceRouteOf(retired.redirect, pages).location, redirect: retired.redirect };
   const route = routeOf(path);
   if (!route?.page) return { location: first, redirect: workbenchPath() };
   const id = path.split('/')[1];
