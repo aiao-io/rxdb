@@ -2,11 +2,11 @@
 id: MEDIA-US-109
 product: aiao-media
 title: 平台生图服务端任务与刷新续接
-status: In Progress
+status: In Review
 priority: High
 epic: MEDIA-EPIC-002
 created: 2026-11-03
-updated: 2026-11-21
+updated: 2026-12-03
 dependsOn: [MEDIA-US-004]
 tags: [relay, durable-object, r2, generation]
 ---
@@ -59,7 +59,7 @@ tags: [relay, durable-object, r2, generation]
 | 8   | 任务已完成                                     | 检查 DO 存储、R2 对象、接口响应与本机记录和备份 | 不含 API Key、提示词原文或任务令牌；R2 只有密文，错误令牌无法解密                    | ✅   |
 | 9   | 结果无人取回                                   | 超过 24 小时后查询并检查 R2                     | 任务与结果已删除，本机记录转为待核对并说明结果已过期；bucket 配有 1 天生命周期规则   | ✅   |
 | 10  | 同一工作区两个标签页                           | 生成中刷新其中一个，等待完成                    | 只保存一次、只删除一次服务端结果；任务未结清时不能发起新生成                         | ✅   |
-| 11  | 任务绑定缺失、桌面安装版                       | 分别生成                                        | 绑定缺失时在调用上游前拒绝并明确报错；桌面来源可完成任务流程                         | ⚠️   |
+| 11  | 任务绑定缺失、桌面安装版                       | 分别生成                                        | 绑定缺失时在调用上游前拒绝并明确报错；桌面来源可完成任务流程                         | ✅   |
 | 12  | 正式域名、真实平台账号与模型、R2 已开通        | 平台三画幅各一次，生成中刷新                    | 每次只调用一次上游，结果保存、刷新回读与下载字节一致                                 | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过。
@@ -107,6 +107,14 @@ tags: [relay, durable-object, r2, generation]
 - [relay-task-client.ts](../../../apps/web/src/app/relay-task-client.ts) 与 [local-provider.ts](../../../apps/web/src/app/local-provider.ts) — 平台任务客户端与原图解析；旧地址仅兼容已有设备任务。
 - [local-image-mvp.ts](../../../apps/web/src/app/local-image-mvp.ts) — 任务提交、刷新续接、放弃，以及结清后删除服务端结果。
 - [relay-task.test.mjs](../../../apps/api/scripts/relay-task.test.mjs)、[local-first.spec.ts](../../../apps/web-e2e/src/local-first.spec.ts) — 服务端状态机测试与浏览器续接套件。
+
+## 2026-12-03 安装版验收
+
+2026-12-03 在 Apple Silicon、macOS 27.2.1 执行 `pnpm nx run aiao-media-desktop:desktop-package`，从本次 ZIP 解出应用并通过 `codesign --verify --deep --strict`。ZIP 的 SHA-256 为 `1d69c2d70bf9b6a2f1db7194ccb8505fdb1d0710c25771b0076333c01352a8ea`。原生工作台从 `tauri://localhost/` 打开，专用验收账号已登录。正式服务对桌面来源的任务预检返回 204，公开模型目录返回 200，`platform-image` 每张 1 积分。在账号窗口刷新后，可用积分、余额、预占均为 0，无积分流水，生图按钮禁用。本轮正式提交 0 次，扣费 0 次。服务端 `aiao-media-api:relay-test` 37 项通过。AC11 的安装版任务结果待验。
+
+在验收账号增加积分后，旧安装包正式提交一次，服务端返回 HTTP 400，余额维持 10、预占 0。旧版平台模型目录只声明协议和单价。客户端改为按模型声明传参，使用像素尺寸时仅发送 `size`，省略旧目录未声明的画质。
+
+当晚用同一目标重新打包，发行 ZIP 的 SHA-256 为 `188ea817a51536da1ffad52f5f26b27aa1839761312cceb95dd8290b7830ffed`。解包并严格校验签名后，正式安装版提交 1 张方图。在界面显示平台正在生成时退出应用，重开后同一任务自动保存 PNG。原图为 1024 × 1024、1,338,567 字节，SHA-256 为 `56f0aa92bc7db0c2c92c8a9de26ed39c2875295a7f8aa3c64767a2474ae06040`。原图文件名中的任务标识与新增消费流水一致。本次提交前余额 9，结清后余额 8、预占 0，新增一笔 1 积分消费。结合 `relay-task.test.mjs` 中缺少 R2 绑定时返回 503 且上游调用 0 次的回归，AC11 通过。
 
 ## References
 

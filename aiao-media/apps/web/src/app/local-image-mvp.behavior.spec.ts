@@ -1573,6 +1573,25 @@ describe('relay tasks', () => {
     await vi.waitFor(() => expect(tickets(r)).toEqual({}));
   });
 
+  it('重开后的任务结清时恢复账号同步入口并刷新余额', async () => {
+    vi.stubGlobal('__AIAO_SUPABASE_CONFIG__', { url: 'https://account.example', anonKey: 'sb_publishable_fixture' });
+    vi.spyOn(SupabaseAuthClient.prototype, 'restore').mockResolvedValue(undefined);
+    vi.spyOn(SupabaseAuthClient.prototype, 'subscribe').mockImplementation(listener => {
+      listener({ status: 'signed-in', user: { id: profileId, email: 'fixture@example.test' }, message: '' });
+      return () => undefined;
+    });
+    const result = deferred<Blob>();
+    vi.spyOn(relayApi, 'runRelayTask').mockReturnValue(result.promise);
+    vi.spyOn(relayApi, 'deleteRelayTask').mockResolvedValue();
+    const r = await boot(pendingRelay);
+    await vi.waitFor(() => expect(r.component.sending()).toBe(true));
+    const refresh = vi.spyOn(r.component, 'refreshCredits');
+    result.resolve(new Blob(['png'], { type: 'image/png' }));
+    await vi.waitFor(() => expect(r.component.saved()).toBe(true));
+    await vi.waitFor(() => expect(r.component.syncReady()).toBe(true));
+    expect(refresh).toHaveBeenCalled();
+  });
+
   it('blocks a new generation while a relay task is unsettled and waits for the tab that holds it', async () => {
     const r = proxyRig();
     await authorizeProxy(r);

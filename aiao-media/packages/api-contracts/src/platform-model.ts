@@ -106,7 +106,7 @@ export function validatePlatformModels(value: unknown): PlatformModel[] {
       : []);
     const optionRatios = model.imageOptions ? unique(model.imageOptions.map(option => option.aspectRatio)) : [];
     const optionResolutions = model.imageOptions ? unique(model.imageOptions.map(option => option.resolution)) : [];
-    const qualities = model.qualities ?? (model.protocol === 'openai' ? ['low'] : []);
+    const qualities = model.qualities ?? [];
     const complexities = model.complexities ?? [];
     const thinkingLevels = model.thinkingLevels ?? [];
     const counts = model.counts ?? [1];

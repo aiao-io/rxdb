@@ -10,7 +10,7 @@ describe('平台公开模型目录', () => {
         sizes: ['1024x1024', '1536x1024', '1024x1536'],
         aspectRatios: ['1:1', '3:2', '2:3'],
         resolutions: [],
-        qualities: ['low'],
+        qualities: [],
         complexities: [],
         thinkingLevels: [],
         counts: [1],

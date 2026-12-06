@@ -3322,6 +3322,10 @@ export class LocalImageMvp implements OnInit, OnDestroy {
           this.sending.set(false);
           this.stopElapsed();
           if (this.resultUrl() || this.panelError()) this.revealResult();
+          if (!this.disposed && epoch === this.epoch) {
+            void this.refreshCredits();
+            void this.reconcileIdentity();
+          }
           this.releaseRelay();
         }
       })

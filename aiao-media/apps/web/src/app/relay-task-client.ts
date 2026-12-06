@@ -143,6 +143,10 @@ async function taskView(response: Response): Promise<RelayTaskView> {
   }
 }
 async function accept(run: RelayRun, dispatch: NonNullable<RelayRun['dispatch']>): Promise<RelayTaskView> {
+  const dimensions =
+    dispatch.size ? { size: dispatch.size } : {
+      aspectRatio: dispatch.aspectRatio ?? { square: '1:1', landscape: '3:2', portrait: '2:3' }[run.ratio]
+    };
   let unconfirmed = false;
   const response = await settled(async () => {
     try {
@@ -153,12 +157,7 @@ async function accept(run: RelayRun, dispatch: NonNullable<RelayRun['dispatch']>
           model: dispatch.modelId,
           prompt: dispatch.prompt,
           n: 1,
-          ...(dispatch.size ? { size: dispatch.size } : {}),
-          aspectRatio:
-            dispatch.aspectRatio ??
-            (run.ratio === 'landscape' ? '3:2'
-            : run.ratio === 'portrait' ? '2:3'
-            : '1:1'),
+          ...dimensions,
           ...(dispatch.resolution ? { resolution: dispatch.resolution } : {}),
           ...(dispatch.quality ? { quality: dispatch.quality } : {}),
           ...(dispatch.complexity ? { complexity: dispatch.complexity } : {}),

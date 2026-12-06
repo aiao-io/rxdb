@@ -91,8 +91,7 @@ describe('平台任务接单与确认', () => {
       model: 'standard',
       prompt: '测试图片',
       n: 1,
-      size: '1024x1024',
-      aspectRatio: '1:1'
+      size: '1024x1024'
     });
     for (const [, later] of vi.mocked(fetch).mock.calls.slice(1)) {
       expect(later?.headers).toEqual({ 'x-relay-task-token': t.ticket.token });
@@ -106,17 +105,14 @@ describe('平台任务接单与确认', () => {
   ] as const)('单张 %s 只使用平台参数', async (ratio, size) => {
     const t = rig({ ratio });
     t.run.dispatch!.size = size;
+    t.run.dispatch!.aspectRatio = ratio === 'landscape' ? '3:2' : ratio === 'portrait' ? '2:3' : '1:1';
     vi.mocked(fetch).mockResolvedValueOnce(Response.json({}, { status: 402 }));
     await expect(runRelayTask(t.run)).rejects.toMatchObject({ rejected: true });
     expect(JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body))).toEqual({
       model: 'standard',
       prompt: '测试图片',
       n: 1,
-      size,
-      aspectRatio:
-        ratio === 'landscape' ? '3:2'
-        : ratio === 'portrait' ? '2:3'
-        : '1:1'
+      size
     });
   });
   it('接单应答丢失后只用原标识重试，不生成新任务', async () => {

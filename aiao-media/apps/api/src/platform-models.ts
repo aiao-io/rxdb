@@ -110,7 +110,7 @@ function parsePlatformModels(env: WorkerEnv): PlatformImageModel[] {
             ...(value.aspectRatios !== undefined ? { aspectRatios: value.aspectRatios } : {}),
             ...(value.resolutions !== undefined ? { resolutions: value.resolutions } : {}),
             ...(value.imageOptions !== undefined ? { imageOptions: value.imageOptions } : {}),
-            ...(value.qualities !== undefined ? { qualities: value.qualities } : {}),
+            qualities: value.qualities ?? preset?.qualities ?? (protocol === 'openai' ? ['low'] : []),
             ...(value.complexities !== undefined ? { complexities: value.complexities } : {}),
             ...(value.thinkingLevels !== undefined ? { thinkingLevels: value.thinkingLevels } : {}),
             ...(value.counts !== undefined ? { counts: value.counts } : {}),
