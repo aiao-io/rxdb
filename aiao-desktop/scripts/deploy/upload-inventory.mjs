@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 import { setDefaultResultOrder } from 'node:dns';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import path from 'node:path';
+import { readFile } from 'node:fs/promises';
 import { deployConfig } from './config.mjs';
 import { checkLive, releaseVersionFiles } from './live-check.mjs';
 
@@ -60,23 +59,6 @@ export function releaseAliasTargets({ pagesDomain, branch, productionBranch, cus
     { label: '生产地址', url: `https://${pagesDomain}`, full: false },
     ...customDomains.map(domain => ({ label: '自定义域名', url: `https://${domain}`, full: false }))
   ];
-}
-
-/** 在实际上传前保存已校验的副本指纹，不覆盖任何旧基准。 */
-export async function writeUploadInventory(root, config, files, branch, source) {
-  const inventory = { format, version: 1, projectName: config.projectName, branch, source, files };
-  validateInventory(inventory, config);
-  await mkdir(root, { recursive: true, mode: 0o700 });
-  const directory = await mkdtemp(path.join(root, 'upload-'));
-  const file = path.join(directory, 'inventory.json');
-  try {
-    const bytes = `${JSON.stringify(inventory, null, 2)}\n`;
-    await writeFile(file, bytes, { mode: 0o600, flag: 'wx', flush: true });
-    return { path: file, sha256: sha256(bytes) };
-  } catch (error) {
-    await rm(directory, { recursive: true, force: true });
-    throw error;
-  }
 }
 
 /** 不把可能被截短、改写或拿错的清单当作上传前基准。 */

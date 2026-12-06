@@ -14,7 +14,7 @@ import { checkDist } from './dist-check.mjs';
 import { inspectEntrypoints } from './inspect-live.mjs';
 import { checkLive, releaseVersionFiles, waitUntilReachable } from './live-check.mjs';
 import { runProcess } from './run-process.mjs';
-import { deploymentOrigin, projectDomain, releaseAliasTargets, writeUploadInventory } from './upload-inventory.mjs';
+import { deploymentOrigin, projectDomain, releaseAliasTargets } from './upload-inventory.mjs';
 
 const USAGE =
   'pnpm nx run aiao-desktop:deploy -- [--dry-run] [--preview] [--previous-index-sha256=<摘要>]；只读预检用 aiao-desktop:preflight-production';
@@ -165,8 +165,6 @@ export function liveTargets({ deploymentUrl, customDomains, branch, productionBr
   return [...targets, ...releaseAliasTargets({ pagesDomain, branch, productionBranch, customDomains })];
 }
 
-const shellArgument = value => `'${value.replaceAll("'", "'\"'\"'")}'`;
-
 const formatBytes = bytes => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
 /** 先等地址连得上；一直连不上就记成该地址的一条失败（路径记为「(连接)」），不再逐文件请求。 */
@@ -217,17 +215,7 @@ async function verifyTargets(targets, { files, versionFiles }, deps) {
   return failures;
 }
 
-const verifyUploadCommand = (inventory, url) =>
-  `pnpm nx run aiao-desktop:verify-upload -- ${shellArgument(inventory.path)} ${inventory.sha256} ${shellArgument(url)}`;
-
-function aliasRecheck({ config, branch, deploymentUrl, inventory }) {
-  const command = `${verifyUploadCommand(inventory, deploymentUrl)} --aliases`;
-  if (branch === config.productionBranch)
-    return `   部署地址已逐文件核对通过；别名或自定义域名仍不一致，可能是传播或边缘改写。用 ${command} 复核已登记域名的入口与 PWA 文件，再决定是否回滚`;
-  return `   Preview 别名 https://${branch}.${projectDomain(deploymentUrl)} 仍不一致；用 ${command} 复核，不检查生产入口来替代`;
-}
-
-function summarize({ deps, deployed, branch, previous, source, failures, inventory }) {
+function summarize({ deps, deployed, branch, previous, source, failures }) {
   const { log, config } = deps;
   log('');
   log(failures.length === 0 ? '🎉 发布完成' : '❌ 已上传，但线上核对没有通过（上面列出了原因）');
@@ -235,7 +223,7 @@ function summarize({ deps, deployed, branch, previous, source, failures, invento
   if (branch === config.productionBranch) log(`   生产：https://${projectDomain(deployed.url)}`);
   log(`   源提交：${source.hash}${source.dirty ? '（含未提交改动）' : ''}`);
   if (failures.length > 0 && failures.every(failure => failure.url !== deployed.url)) {
-    log(aliasRecheck({ config, branch, deploymentUrl: deployed.url, inventory }));
+    log('   部署地址已逐文件核对通过。请在 Pages 核对失败域名的部署指向和边缘改写规则。');
   }
   if (previous) {
     log(
@@ -395,12 +383,10 @@ async function uploadSnapshot({ config, files, branch, production, previousIndex
     if (!filesScanned) throw new Error('上传副本里没有可扫描的文本文件。');
     if (findings.length > 0)
       throw new Error(`上传副本命中敏感密钥形状：${findings.map(({ file, kind }) => `${file}: ${kind}`).join('；')}`);
-    const inventory = await deps.recordUploadInventory(snapshot.files, branch, source);
-    deps.log(`   上传指纹（上传前保存）：${inventory.path}（SHA-256 ${inventory.sha256}）`);
     const { domains, previous } = await prepareProject({ config, production, previousIndexSha256, deps });
     const args = deployArgs({ ...config, distDir, branch, dirty: source.dirty });
     const deployed = verifyUploadedIdentity(parseDeployOutput(await deps.wranglerDeploy(args)), previous, config);
-    return { domains, previous, inventory, deployed };
+    return { domains, previous, deployed };
   });
 }
 
@@ -437,7 +423,7 @@ export async function runDeploy(options, deps) {
     return { ok: true, dryRun: true };
   }
 
-  const { domains, previous, inventory, deployed } = await uploadSnapshot({
+  const { domains, previous, deployed } = await uploadSnapshot({
     config,
     files,
     branch,
@@ -448,7 +434,6 @@ export async function runDeploy(options, deps) {
   });
   log(`✅ 已上传：${deployed.url}`);
   log(`   上传入口 index.html SHA-256：${entrySha256}`);
-  log(`   独立部署只读复验：${verifyUploadCommand(inventory, deployed.url)}`);
   const expected = production ? 'production' : 'preview';
   if (deployed.environment !== expected) {
     log(
@@ -464,7 +449,7 @@ export async function runDeploy(options, deps) {
     productionBranch: config.productionBranch
   });
   const failures = await verifyTargets(targets, { files, versionFiles }, deps);
-  summarize({ deps, deployed, branch, previous, source, failures, inventory });
+  summarize({ deps, deployed, branch, previous, source, failures });
   return {
     ok: failures.length === 0,
     deploymentId: deployed.deploymentId,
@@ -529,8 +514,6 @@ function createDeps(config) {
     checkDist: distDir => checkDist({ distDir, requiredHeaders: config.requiredHeaders }),
     withUploadSnapshot,
     scanBuild,
-    recordUploadInventory: (files, branch, source) =>
-      writeUploadInventory(config.inventoryDir, config, files, branch, source),
     wrangler: args => runWrangler(config, args, { capture: true }),
     wranglerDeploy: args => wranglerDeploy(config, args),
     inspectEntrypoints,

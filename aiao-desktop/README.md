@@ -156,7 +156,7 @@ pnpm nx run aiao-desktop:deploy --preview   # 发布到 Preview 分支（https:/
 `preflight-production` 与真正上传前共用旧版门禁：读取 Pages 项目及当前生产部署，确认部署编号、独立地址与项目域名、生产分支和绑定域名，再比较入口字节与响应头。它要求独立留存的旧版入口摘要，不构建、不扫产物、不新建项目、不上传；没有既有生产部署也不是通过。它不替代真实 Chromium 验收，运行 `deploy` 时还会重新预检，不复用旧结果。
 
 1. Nx 先完成 web 的正式构建与 `audit-secrets`。
-2. 检查产物：有 `index.html`、`ngsw.json`、`ngsw-worker.js` 与 `_headers`。PWA 版本清单必须覆盖入口，每个缓存分组列出的相对站点路径都须存在于产物，缓存摘要与其实际字节一致。此检查不改写清单或时间戳。`_headers` 的 `/*` 规则里 COOP / COEP / X-Frame-Options 各恰好一次。实际发布前，把清单内文件复制到私有临时目录，核对全部字节数与 SHA-256，并重新扫描副本的密钥；有差异则不查询项目、不上传。副本通过后，在 `dist/aiao-desktop/release-inventories/` 保存本次完整指纹并打印该文件的 SHA-256；写入失败不接触线上，后续上传超时也保留这份文件。dry-run 不创建副本或指纹。
+2. 检查产物：有 `index.html`、`ngsw.json`、`ngsw-worker.js` 与 `_headers`。PWA 版本清单必须覆盖入口，每个缓存分组列出的相对站点路径都须存在于产物，缓存摘要与其实际字节一致。此检查不改写清单或时间戳。`_headers` 的 `/*` 规则里 COOP / COEP / X-Frame-Options 各恰好一次。实际发布前，把清单内文件复制到私有临时目录，核对全部字节数与 SHA-256，并重新扫描副本的密钥；有差异则不查询项目、不上传。文件摘要只在本次发布期间保存在内存中，用于上传后的线上对账。dry-run 到产物检查为止。
 3. 项目不存在且没有上一版摘要时，允许首次创建和发布。对已有生产部署，必须传入独立留存的上一版 `index.html` SHA-256（不是本次候选的摘要），并确认登记的自定义域名仍已绑定。用该摘要核对旧版独立地址、生产别名和所有已绑定的自定义域名：普通和 Chromium 导航请求头都必须匹配入口字节及托管响应头。任一不符即停止，**不会上传**；通过后记录旧部署作为回滚点。Preview 不做生产预检。
 4. `wrangler pages deploy` 只上传上述副本，结束后清理；结构化输出的部署 UUID 必须与独立地址对应，不能指回上一版回滚点。返回身份不符时先查 Pages 面板，不核对错误地址或直接重试。验证后日志打印本次上传的入口 SHA-256。分支显式给 `main`，在功能分支上执行也不会误发到 Preview。wrangler 子进程有时限（查询 5 分钟，含首次下载；上传 10 分钟），网络停滞时终止整个进程组并失败，信息提醒到 Pages 面板核对是否已产生部署。
 5. 线上对账：部署地址的每个文件与实际上传副本的字节数、SHA-256 一致且都带上述响应头，要求立即一致；生产 Pages 别名、已绑定的自定义域名与 Preview 别名（仅在对应环境检查）核对入口 `index.html`、PWA 清单 `ngsw.json` 和 Service Worker `ngsw-worker.js`。三个文件必须在同一轮匹配上传指纹和响应头，入口用普通及 Chromium 导航请求头各核对一次；这不代替真实浏览器验收。别名返回 200 但内容或响应头不符时，在 2 分钟的传播窗口内间隔 5 秒重查整组文件，请求另有超时；404、重定向及请求重试后仍失败不再等传播。新项目的子域名证书要几分钟才签发，命令会等它就绪。
@@ -165,13 +165,13 @@ pnpm nx run aiao-desktop:deploy --preview   # 发布到 Preview 分支（https:/
 
 **已知发布风险：边缘改写入口。** 先用已发布产物事先记录的 SHA-256 运行 `verify-domains -- --expected-index-sha256="$PREVIOUS_ENTRY_SHA256"`。如果 Pages 域名匹配、仅 `desktop.aiao.io` 不匹配，而且差异是自动注入的 Web Analytics 脚本，先单独批准边缘配置变更，再按 [Cloudflare 网站和路径规则](https://developers.cloudflare.com/web-analytics/configuration-options/rules/) 只排除 `desktop.aiao.io` 的页面，不关闭整个域的统计。变更前记录原规则；变更后在两个域名以**同一个已发布摘要**复验，确认既有部署正常且不再改写，才进入新版本发布。不要从待验收站点重取摘要，也不要用本次候选摘要代替。上传命令还会使用 `--previous-index-sha256` 再做一次只读 HTTP 门禁；它不代替上述真实 Chromium 验收。若未通过，先核对规则作用范围和优先级，不上传新版本、不降低摘要门槛。[已发布入口的复测证据](requirements/evidence/2026-12-05/web-release-production-edge-recheck.json)
 
-若要复核一次上传（包括上传超时后已在 Pages 面板确认确有部署），保留上传前的 `inventory.json` 和当时打印的摘要，再使用该次**独立部署地址**：
+历史部署如果已留存 `inventory.json` 和当时打印的摘要，仍可在该次**独立部署地址**上复验：
 
 ```bash
 pnpm nx run aiao-desktop:verify-upload -- "$INVENTORY_FILE" "$INVENTORY_SHA256" "$DEPLOYMENT_URL"
 ```
 
-命令不重建、不上传，只读取并校验指纹文件，随后用 HTTPS 逐文件核对；不会把生产别名、Preview 别名或自定义域名当成该次部署。不从现有 `dist` 或线上响应重建指纹，`ngsw.json` 只差时间戳也失败。清理 `dist` 前应将指纹文件与命令日志一起另存。默认只核对独立部署。若独立部署逐文件通过但别名仍不一致，在同一命令末尾加 `--aliases`，用同一份上传指纹只读复验入口与两个 PWA 文件。生产清单核对 Pages 生产别名和仓库登记的自定义域名，Preview 清单只核对 Preview 别名；该命令不轮询传播，也不代替真实浏览器验收。
+命令不重建、不上传，只读取并校验指纹文件，随后用 HTTPS 逐文件核对；不会把生产别名、Preview 别名或自定义域名当成该次部署。不从现有 `dist` 或线上响应重建指纹，`ngsw.json` 只差时间戳也失败。默认只核对独立部署。若独立部署逐文件通过但别名仍不一致，在同一命令末尾加 `--aliases`，用同一份上传指纹只读复验入口与两个 PWA 文件。生产清单核对 Pages 生产别名和仓库登记的自定义域名，Preview 清单只核对 Preview 别名；该命令不轮询传播，也不代替真实浏览器验收。
 
 发布后，在仓库根目录使用 deploy 日志的「上传入口 index.html SHA-256」；不要从可能已重建的 `dist` 取值。 `inspect-live -- --expected-index-sha256="$PREVIOUS_ENTRY_SHA256"` 仍可用于发布前诊断旧版生产入口，不用于替代发布后的 PWA 文件核对。先验两个生产域名的数据双向隔离，再验真实线上 Aiao Code：
 
