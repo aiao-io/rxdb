@@ -65,16 +65,20 @@ describe('本机数据的导航（ADMIN-US-237：/local 子树）', () => {
 
   it('工作台菜单：「数据」组是工作台库里的实体，其后按路由清单的已交付段生成、标识与顺序和清单相同，分「协作」「设置」两组；设置组只对持有 manage 的成员出现（ADMIN-US-237、ADMIN-US-238）', () => {
     const menu = buildSpaceMenu(grants('edit', 'manage'));
-    // 顶层的「我的修改」（ADMIN-US-231）排在「数据」组之后、各分组之前
+    // 顶层的概览、搜索（ADMIN-US-247）与「我的修改」（ADMIN-US-231）排在「数据」组之后、各分组之前
     expect(menu.map(group => group.id)).toEqual([
       'space-data',
+      'space-dashboard',
+      'space-search',
       'space-my-changes',
       'space-collaboration',
       'space-settings'
     ]);
-    const [data, myChanges, collaboration, settings] = menu;
+    const [data, dashboard, search, myChanges, collaboration, settings] = menu;
+    expect(dashboard).toMatchObject({ route: '/dashboard', testId: 'space-dashboard' });
+    expect(search).toMatchObject({ route: '/search', testId: 'space-search' });
     expect(myChanges).toMatchObject({ route: workbenchPath('my-changes'), testId: 'space-my-changes' });
-    expect(myChanges?.icon).toBeDefined();
+    for (const item of [dashboard, search, myChanges]) expect(item?.icon).toBeDefined();
     // 「数据」组（ADMIN-US-238）：工作台库里的实体，各指向站点根下的实体页；就是注册清单（ADMIN-US-246，planning 也在）
     expect(data?.children?.map(item => item.route)).toEqual(
       ['assets/Asset', 'assets/AssetCategory', 'assets/AssetEvent', 'planning/Milestone', 'planning/Project'].map(
@@ -98,6 +102,8 @@ describe('本机数据的导航（ADMIN-US-237：/local 子树）', () => {
     // 没有 manage 的成员：设置组整组不出现
     expect(buildSpaceMenu(grants()).map(group => group.id)).toEqual([
       'space-data',
+      'space-dashboard',
+      'space-search',
       'space-my-changes',
       'space-collaboration'
     ]);
@@ -117,16 +123,23 @@ describe('本机数据的导航（ADMIN-US-237：/local 子树）', () => {
         route.menu?.group === group ? [runtime.t(`collaboration.${route.menu.label}`)] : []
       );
     const chinese = menu();
-    expect(chinese.map(group => group.label)).toEqual(['数据', '我的修改', '协作', '设置']);
-    expect(chinese[2]?.children?.map(item => item.label)).toEqual(names('collaboration'));
-    expect(chinese[3]?.children?.map(item => item.label)).toEqual(names('settings'));
+    expect(chinese.map(group => group.label)).toEqual(['数据', '概览', '搜索', '我的修改', '协作', '设置']);
+    expect(chinese[4]?.children?.map(item => item.label)).toEqual(names('collaboration'));
+    expect(chinese[5]?.children?.map(item => item.label)).toEqual(names('settings'));
     const chineseNames = chinese.flatMap(group => group.children?.map(item => item.label) ?? []);
 
     await runtime.setLocale('en');
     const english = menu();
-    expect(english.map(group => group.label)).toEqual(['Data', 'My changes', 'Collaboration', 'Settings']);
-    expect(english[2]?.children?.map(item => item.label)).toEqual(names('collaboration'));
-    expect(english[3]?.children?.map(item => item.label)).toEqual(names('settings'));
+    expect(english.map(group => group.label)).toEqual([
+      'Data',
+      'Overview',
+      'Search',
+      'My changes',
+      'Collaboration',
+      'Settings'
+    ]);
+    expect(english[4]?.children?.map(item => item.label)).toEqual(names('collaboration'));
+    expect(english[5]?.children?.map(item => item.label)).toEqual(names('settings'));
     expect(english.flatMap(group => group.children?.map(item => item.label) ?? [])).not.toEqual(chineseNames);
     expect(english.flatMap(group => group.children?.map(item => item.route) ?? [])).toEqual(
       chinese.flatMap(group => group.children?.map(item => item.route) ?? [])
@@ -141,6 +154,8 @@ describe('本机数据的导航（ADMIN-US-237：/local 子树）', () => {
   it('授权未知时可以浏览：「数据」组、我的修改与协作组照常，「设置」组不出现（ADMIN-US-242 AC#4）', () => {
     expect(buildSpaceMenu({ status: 'unknown', permissions: [] }).map(group => group.id)).toEqual([
       'space-data',
+      'space-dashboard',
+      'space-search',
       'space-my-changes',
       'space-collaboration'
     ]);

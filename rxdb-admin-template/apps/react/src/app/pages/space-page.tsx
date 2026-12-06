@@ -1,14 +1,25 @@
 import type { RxDB } from '@aiao/rxdb';
 import { useI18n } from '@aiao/rxdb-i18n-react';
 import { RxDBProvider } from '@aiao/rxdb-react';
-import { defaultSyncWorkbench, mountCollaboration, SpaceRouteBridge } from '@rxdb-admin-template/collaboration';
+import {
+  defaultSyncWorkbench,
+  mountCollaboration,
+  SpaceRouteBridge,
+  visibleWorkbenchEntities,
+  workbenchRecordSource,
+  workbenchSearchEngine,
+  type WorkbenchEntityVisibility
+} from '@rxdb-admin-template/collaboration';
 import { authSession, canLeaveSpace, spaceRouteOf } from '@rxdb-admin-template/collaboration/auth';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Outlet, useBlocker, useLocation, useNavigate } from 'react-router-dom';
+import { appConfig } from '../app-config';
 import { collaborationLabels } from '../entities/collaboration-labels';
+import { SPACE_ACCESS, WORKBENCH_SCHEMA_VERSION } from '../entities/workbench-entities';
 import { createTeamDatabase } from '../rxdb/team-database';
 import { loginUrl } from '../shell/auth-gate';
 import { SpaceAccessGate } from '../shell/space-access-gate';
+import { useSpaceAccess } from '../shell/sync-workbench';
 import { workbenchShell } from '../shell/workbench-shell';
 import { SPACE_PAGES } from '../space-pages';
 
@@ -24,6 +35,9 @@ function keyOf(database: RxDB): number {
   return key;
 }
 
+/** 概览、搜索与命令面板里实体的可见范围（ADMIN-US-247）：与侧栏同一口径（命名空间与所需权限的声明）。 */
+const ENTITY_VISIBILITY: WorkbenchEntityVisibility = { namespaces: appConfig.visibleNamespaces, access: SPACE_ACCESS };
+
 /**
  * 工作台布局（ADMIN-US-237，D-25 改写）：站点根下的工作台路由共用一个宿主挂协作界面，分区与变更请求来自地址（经协作包的
  * 路由桥）；段不在路由清单里或页面尚未交付时替换成第一段。挂载即进入部署里唯一的工作台。
@@ -33,7 +47,7 @@ function keyOf(database: RxDB): number {
  * 本机数据同一套实体壳与列表页读写工作台库。有编辑权但还没打开分支时（停在主干镜像上），出口整体停用并提示先新建或打开分支。
  */
 export default function SpacePage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const host = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -55,6 +69,26 @@ export default function SpacePage() {
     () => workbench.access.feature('write').state === 'available' && !workbench.branchOpen
   );
   useEffect(() => bridge.follow(location.pathname + location.search), [bridge, location.pathname, location.search]);
+  // 命令面板的数据记录来源（ADMIN-US-247 AC#4、AC#5）：工作台副本装上搜索之后在工作台布局里登记，只给当前分支的记录；切换分支后注销
+  // 再登记（注销中止进行中的查询），离开工作台（进入本机库子树）时随布局卸载注销。内核每次变化都交出新的授权快照对象，只按授权的
+  // 内容重新登记：重新登记会中止面板里进行中的查询，而面板不会自己再查一次
+  const access = useSpaceAccess();
+  const grantsKey = `${access.status}:${access.permissions.join(',')}`;
+  const branchId = useSyncExternalStore(subscribe, () => workbench.state.branch?.id ?? null);
+  useEffect(() => {
+    const engine = database && workbenchSearchEngine(database);
+    if (!database || !engine) return;
+    const [status, held] = grantsKey.split(':') as ['unknown' | 'known', string];
+    const grants = { status, permissions: held ? held.split(',') : [] };
+    const entities = visibleWorkbenchEntities(database.config.entities, ENTITY_VISIBILITY, grants);
+    const source = workbenchRecordSource({
+      engine,
+      entities,
+      navigate: path => void navigate(path),
+      groupLabelKey: 'palette.group.records'
+    });
+    return workbenchShell.palette.registerSource(source);
+  }, [database, branchId, grantsKey, navigate, locale]);
   // 离开工作台之前（去本机数据、后退）与工作台里换页：编辑界面还有未保存的输入就拦下，留在原地（ADMIN-US-237 AC#8）
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
@@ -75,7 +109,10 @@ export default function SpacePage() {
       },
       labels: collaborationLabels,
       createTeamDatabase,
+      // 应用内置的数据模式编号（ADMIN-US-246 步骤二）：与工作台登记的编号比对
+      schemaVersion: WORKBENCH_SCHEMA_VERSION,
       route: bridge,
+      entityVisibility: ENTITY_VISIBILITY,
       // 「我的修改」页按外壳的移动端判定把左列表右详情改为上下切换（ADMIN-US-231）
       mobile: workbenchShell.isMobile,
       // 首次载入完成后预取工作台路由的懒加载页面（与路由表的工作台子树同一组导入），联网时没打开过的页面离线也打得开（ADMIN-US-239）；

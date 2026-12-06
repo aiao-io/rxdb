@@ -165,6 +165,23 @@ pnpm nx run rxdb-admin-template:migration-check
 
 结果目录里的 `product-schema.sql` 只含产品对象（`public`、`admin_private` 与 `realtime.messages` 上的策略），可以拿真实项目的同一份导出与它比对，发现结构漂移。
 
+### 工作台的配额与份额（ADMIN-US-248）
+
+命令入口启动时读取并校验四个可选变量（\`server/config.ts\` 的 \`quotaSettings()\`），取值必须是十进制正整数，不合法时入口启动即报配置错误并指出变量名；
+没有给出（或为空串）时取下表的默认值：
+
+| 变量                               | 含义                                                                 | 默认值              |
+| ---------------------------------- | -------------------------------------------------------------------- | ------------------- |
+| \`ADMIN_QUOTA_MAIN_VERSIONS\`      | 主干版本数配额                                                       | 50000               |
+| \`ADMIN_QUOTA_STORAGE_BYTES\`      | 存储配额（字节）                                                     | 1073741824（1 GiB） |
+| \`ADMIN_QUOTA_MEMBER_SHARE\`       | 每名成员的分支用量份额，占两项配额的百分比（1～100）                 | 20                  |
+| \`ADMIN_FIRST_LOAD_HINT_VERSIONS\` | 主干版本数超过它时，「用量与配额」页提示新设备首次进入要下载全部历史 | 10000               |
+
+单个工作台的覆盖值由部署命令设置：\`ADMIN_QUOTA_MAIN_VERSIONS\`、\`ADMIN_QUOTA_STORAGE_BYTES\` 给出新值（空即回到默认值）后运行
+\`pnpm nx run admin-collaboration:set-quota\`（迁移所有者连接，需要 \`ADMIN_TEAM_ID\`、\`ADMIN_APP_ID\`，可选 \`ADMIN_RELEASE_ID\`），审计里执行者显示为「部署方」。
+配额到顶之后的出路只有部署者提高配额：管理员与成员都改不了，也不能删除版本。提高之前先在更大的规模上复跑规模基准；目标规模复测（AC#1）尚未完成，
+对外声明支持的规模以达标档为准。
+
 ## 6. 健康检查与监控
 
 **健康检查**：Node 入口与 Edge Function 都提供 `GET /health`（不要求令牌；经静态站点是 `/collaboration-api/health`）。并行探测数据库（以命令入口自己的连接池、专用角色读一行治理表：连通、认证与授权都在其中）与 Auth（带公开 key 访问 `<SUPABASE_URL>/auth/v1/health`），每项 3 秒时限：

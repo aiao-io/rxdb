@@ -66,11 +66,16 @@ DO $$ BEGIN
       WHERE admin_private.can_read(t.team_id, t.app_id);
   END IF;
 END $$;
-CREATE OR REPLACE VIEW public.admin_prs WITH (security_barrier = true) AS
-  SELECT p.team_id, p.app_id, p.id, p.task_id, p.author_id, p.title, p.description, p.target, p.status, p.revision,
-    p.candidate_id, p.subscribers, p.seq
-  FROM admin_private.prs p
-  WHERE admin_private.can_read(p.team_id, p.app_id);
+-- 202612060263 在末尾追加自动合并三列：这里只在投影不存在时创建，按名称顺序重跑时不删掉追加的列
+DO $$ BEGIN
+  IF to_regclass('public.admin_prs') IS NULL THEN
+    CREATE VIEW public.admin_prs WITH (security_barrier = true) AS
+      SELECT p.team_id, p.app_id, p.id, p.task_id, p.author_id, p.title, p.description, p.target, p.status, p.revision,
+        p.candidate_id, p.subscribers, p.seq
+      FROM admin_private.prs p
+      WHERE admin_private.can_read(p.team_id, p.app_id);
+  END IF;
+END $$;
 CREATE OR REPLACE VIEW public.admin_candidates WITH (security_barrier = true) AS
   SELECT c.team_id, c.app_id, c.id, c.pr_id, c.base, c.source, c.target, c.schema_version, c.policy_version,
     c.resolutions, c.conflicts, c.checks, c.actor_id, c.at, c.changes, c.seq

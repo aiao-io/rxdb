@@ -227,7 +227,8 @@ describe('送审命令：一条命令建出待审核的变更请求并生成合�
       target: 'shared',
       status: 'review',
       revision: 0,
-      subscribers: [jia.id]
+      subscribers: [jia.id],
+      autoMerge: null
     });
     expect(result).toEqual({
       prId: 'jia-cr',

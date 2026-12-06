@@ -5,6 +5,8 @@ import type {
   Commit,
   CommitMeta,
   DataRow,
+  QuotaLimits,
+  QuotaSettings,
   Records,
   Resolution,
   SchemaManifest,
@@ -180,14 +182,21 @@ export interface Effects {
    * 审计因此不随单次合并的改动量增长。
    */
   log: MergeLog | null;
+  /**
+   * 写入新版本的命令通过配额判定时的上限（ADMIN-US-248，`quota.ts` 的 `assertQuota()`）：PostgreSQL 写回按它做条件累加，并发写入同时越线
+   * 时只有先提交的成功；不写入新版本的命令（含合并）为 null，写回不设上限。
+   */
+  quota: QuotaLimits | null;
 }
 /** 没有任何效果的命令使用的空效果；每次执行都要新建一份，不能共用同一个对象。 */
-export const noEffects = (): Effects => ({ commits: [], shared: null, reindex: null, log: null });
+export const noEffects = (): Effects => ({ commits: [], shared: null, reindex: null, log: null, quota: null });
 /** 引擎执行一条命令时携带的预加载数据、效果收集器，以及部署注入的特殊业务检查（没有时为 undefined）。 */
 export interface Run {
   facts: Facts;
   effects: Effects;
   checks: RecordCheck | undefined;
+  /** 部署级的配额设置（ADMIN-US-248） */
+  quota: QuotaSettings;
 }
 
 /** 取出预加载的数据；仓储没有按声明预加载说明仓储与引擎不同步，按内部错误处理，不当作「没有数据」。 */

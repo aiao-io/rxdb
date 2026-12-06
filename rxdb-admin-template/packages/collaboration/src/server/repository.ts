@@ -1,8 +1,18 @@
 import type { Pool, PoolClient } from 'pg';
 import { uuidv7 } from '../commit.js';
-import { CollaborationError, demand, type Command, type Commit, type Identity, type Workspace } from '../model.js';
+import {
+  channelTopic,
+  CollaborationError,
+  demand,
+  type Command,
+  type Commit,
+  type Identity,
+  type QuotaOverride,
+  type Workspace
+} from '../model.js';
 import { unavailable, unavailableReason } from './availability.js';
 import { bootstrap, type EngineOptions } from './engine.js';
+import { setQuotaAction } from './input.js';
 import { PgCommitStore } from './pg-store.js';
 import { PgWorkspaceLoader, PgWorkspaceWriter, type Queryable } from './pg-workspace.js';
 import { RetryCommand } from './scope.js';
@@ -151,6 +161,68 @@ export class CollaborationRepository {
     throw new Error('unreachable');
   }
   /**
+   * 部署时设置工作台的配额覆盖值（ADMIN-US-248 AC#5、AC#6）：只由部署命令行以迁移所有者的连接调用（`bootstrap.ts --set-quota`），命令入口
+   * 没有这条命令，专用角色也改不了工作区行上的这两列。同一事务里：锁住工作区行、写两项覆盖值（null 表示取部署级默认值）、写一条审计
+   * （动作 `set_quota`，执行者是部署身份 `deploy:<运行标识>`，详情带改前与改后）、版本行修订号与审计条数各加一，并以新修订号广播
+   * `changed`（类别 `audit` 与 `workspace`），在线客户端随之重读工作区行，用量区与超过配额的出路不刷新即更新。
+   *
+   * @returns 改前与改后的覆盖值
+   */
+  async setQuota(input: {
+    readonly teamId: string;
+    readonly appId: string;
+    readonly quota: QuotaOverride;
+    readonly runId: string;
+  }): Promise<{ before: QuotaOverride; after: QuotaOverride }> {
+    for (const value of [input.quota.versions, input.quota.storage])
+      demand(value === null || (Number.isSafeInteger(value) && value > 0), 'invalid', '配额必须是正整数');
+    return this.transaction(async client => {
+      const scope = [input.teamId, input.appId];
+      const found = await client.query<{ quota_versions: string | null; quota_storage: string | null }>(
+        'SELECT quota_versions, quota_storage FROM admin_private.workspaces WHERE team_id = $1 AND app_id = $2 FOR UPDATE',
+        scope
+      );
+      const row = found.rows[0];
+      demand(row, 'not_found', '工作台不存在', { workspace: `${input.teamId}/${input.appId}` });
+      const count = (value: string | null) => (value === null ? null : Number(value));
+      const before = { versions: count(row.quota_versions), storage: count(row.quota_storage) };
+      const after = { versions: input.quota.versions, storage: input.quota.storage };
+      await client.query(
+        'UPDATE admin_private.workspaces SET quota_versions = $3, quota_storage = $4 WHERE team_id = $1 AND app_id = $2',
+        [...scope, after.versions, after.storage]
+      );
+      const id = uuidv7();
+      const now = Date.now();
+      const event = {
+        id,
+        actorId: `deploy:${input.runId}`,
+        action: setQuotaAction,
+        operationId: `deploy-quota:${input.runId}`,
+        at: now,
+        details: { before, after }
+      };
+      await client.query(
+        `INSERT INTO public.admin_audit(team_id, app_id, id, actor_id, action, details, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, to_timestamp($7 / 1000.0))`,
+        [...scope, id, event.actorId, event.action, event, now]
+      );
+      await client.query(
+        `WITH version AS (
+           UPDATE public.admin_workspace_versions SET revision = revision + 1, audit_count = audit_count + 1
+           WHERE team_id = $1 AND app_id = $2 RETURNING revision
+         )
+         SELECT admin_private.broadcast(jsonb_build_object('revision', version.revision) || $3::jsonb, 'changed', $4)
+         FROM version`,
+        [
+          ...scope,
+          JSON.stringify({ kinds: ['audit', 'workspace'], prIds: [], noticeUserIds: [] }),
+          channelTopic({ teamId: input.teamId, appId: input.appId })
+        ]
+      );
+      return { before, after };
+    });
+  }
+  /**
    * 执行一条命令：命令只锁它涉及的行；遇到需要重来的并发情形时整体回滚并重试（最多 {@link attempts} 次）。
    * 连接池耗尽、连接中断、数据库超时以及重试用尽的并发冲突以 `unavailable` 抛出（可重试的明确错误），事务已整体回滚，
    * 客户端用同一个操作 ID 重发时按回执裁决，不会重复执行。
@@ -252,9 +324,9 @@ export class CollaborationRepository {
 /** 键按字典序排好的 JSON 文本：jsonb 读回来的对象不保留键的先后，比较清单内容时用它。 */
 function canonical(value: unknown): string {
   return JSON.stringify(value, (_key, item: unknown) =>
-    item && typeof item === 'object' && !Array.isArray(item)
-      ? Object.fromEntries(Object.entries(item as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b)))
-      : item
+    item && typeof item === 'object' && !Array.isArray(item) ?
+      Object.fromEntries(Object.entries(item as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b)))
+    : item
   );
 }
 

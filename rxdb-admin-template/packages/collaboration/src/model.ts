@@ -168,6 +168,27 @@ export interface Task {
   stateChangedAt: number | null;
   /** 状态最后一次变化的操作者：从未变化为 null */
   stateChangedBy: string | null;
+  /**
+   * 历任所有者（ADMIN-US-254，契约 C05 修订第 ① 项第二类）：登记时是所有者本人，每次接收移交追加接收方，只增不减；接替时并入被接替分支
+   * 的名单（ADMIN-US-257）。名单上的人不能审核这条分支的变更请求
+   */
+  pastOwners: string[];
+  /**
+   * 版本作者（ADMIN-US-254，C05 修订第 ① 项第三类）：分支在起点之后的版本（含另存时带来的原分支版本）的作者，上传时追加调用者，另存与
+   * 接替时并入原分支的名单（ADMIN-US-257），只增不减
+   */
+  versionAuthors: string[];
+  /** 尚未答复的移交（ADMIN-US-254）：没有时为 null；接收、拒绝或撤回后回到 null，状态修订号随之加一 */
+  transfer: TaskTransfer | null;
+}
+/**
+ * 一条尚未答复的移交（ADMIN-US-254，契约 C09「移交」）：接收方、发起人与发起时间。接收之前所有者不变。接收方失去查看权或编辑权、被停用，
+ * 或分支被合并、删除、接替之后，移交作废（`transfer.ts` 的 `transferState()` 按此刻的状态判定，不另写一次变化）。
+ */
+export interface TaskTransfer {
+  toId: string;
+  byId: string;
+  at: number;
 }
 /** 审批阶段：所需批准人数、限定审核人（空表示所有审核者）与前置阶段（`after`，空表示可与其他阶段并行）。 */
 export interface Stage {
@@ -194,7 +215,31 @@ export interface PullRequest {
   revision: number;
   candidateId: string | null;
   subscribers: string[];
+  /** 通过后自动合并（ADMIN-US-263 AC#6，C05 修订第 ⑤ 项）：开启者、开启时他的授权代次与来源分支头；没有开启时为 null */
+  autoMerge: AutoMerge | null;
 }
+/**
+ * 变更请求上开启的「通过后自动合并」（ADMIN-US-263）：开启者、开启时他的授权代次与开启时的来源分支头。最后一个批准到位时服务端先复核
+ * 开启者仍是有效成员、持有合并权、授权代次未变，来源分支头未变，才以开启者的身份合并（`server/governance.ts`）。
+ */
+export interface AutoMerge {
+  by: string;
+  generation: number;
+  source: string;
+}
+/**
+ * 自动合并失效或被关闭的原因（ADMIN-US-263，「自动合并已失效」通知与审计）：`permission` 开启者在批准到位时已失去合并权（或授权代次变了、
+ * 不再是有效成员），`source-updated` 来源有新版本，`withdrawn` 被撤回，`closed` 被关闭，`disabled` 被他人关闭。
+ */
+export type AutoMergeLapse = 'permission' | 'source-updated' | 'withdrawn' | 'closed' | 'disabled';
+/** 自动合并失效的原因，见 {@link AutoMergeLapse}。 */
+export const autoMergeLapses: readonly AutoMergeLapse[] = Object.freeze([
+  'permission',
+  'source-updated',
+  'withdrawn',
+  'closed',
+  'disabled'
+]);
 /**
  * 对一个冲突的处理。`key` 是冲突位置（`记录/字段` 或 `记录/$record`）；
  * 选择自定义时必须带 `value`，其中 null 表示删除整条记录或清空字段。
@@ -325,7 +370,8 @@ export interface Invitation {
  * 写的同一类别沿用它）。`stage-ready` 是后续阶段可以审核了（ADMIN-US-263，一次批准使前置阶段完成时给后续阶段里还能批准的成员，带变更
  * 请求标识，详情见 {@link StageReadyNoticeDetails}）。审核与讨论另有三类（ADMIN-US-263 AC#8，契约 C07）：`mentioned` 被提及（发起讨论或
  * 回复时给被提及人，带讨论标识，详情见 {@link MentionedNoticeDetails}）、`returned` 被退回修改与 `merged` 已合并（给变更请求作者与来源分支的
- * 当前所有者，详情见 {@link ReturnedNoticeDetails}、{@link MergedNoticeDetails}），都带变更请求标识。
+ * 当前所有者，详情见 {@link ReturnedNoticeDetails}、{@link MergedNoticeDetails}），都带变更请求标识。`auto-merge-lapsed` 是自动合并已失效
+（ADMIN-US-263 AC#6：给开启者，批准时复核不过另给作者，详情见 {@link AutoMergeLapsedNoticeDetails}），带变更请求标识。
  */
 export const noticeKinds = [
   'change-request',
@@ -339,8 +385,33 @@ export const noticeKinds = [
   'stage-ready',
   'mentioned',
   'returned',
-  'merged'
+  'merged',
+  'auto-merge-lapsed',
+  'quota-near-limit',
+  'branch-transfer-offered',
+  'branch-transferred',
+  'branch-transfer-declined'
 ] as const;
+/**
+ * 移交的三类通知（ADMIN-US-254，契约 C07「需要处理与通知」）：`branch-transfer-offered` 有人要把分支移交给你（收件人是接收方，行内带接收与
+ * 拒绝；移交被撤回或作废后这一行写明已撤回或已失效）、`branch-transferred` 移交已被接收（收件人是发起人，发起人不是原所有者时原所有者也
+ * 收到；管理员移交给自己时只写给原所有者）、`branch-transfer-declined` 移交已被拒绝（收件人是发起人）。都不写给操作者自己。
+ */
+export type TransferNoticeKind = Extract<
+  NoticeKind,
+  'branch-transfer-offered' | 'branch-transferred' | 'branch-transfer-declined'
+>;
+/**
+ * 移交通知的详情：分支、原所有者、接收方、发起人与这次移交的发起时间（同一条分支可以先后有几次移交，按发起时间认出是哪一次）。只有标识，
+ * 不含分支名与记录内容。
+ */
+export type TransferNoticeDetails = {
+  readonly taskId: string;
+  readonly fromId: string;
+  readonly toId: string;
+  readonly byId: string;
+  readonly offeredAt: number;
+};
 /** 通知的类别，见 {@link noticeKinds}。 */
 export type NoticeKind = (typeof noticeKinds)[number];
 /**
@@ -378,6 +449,58 @@ export type ReturnedNoticeDetails = {
 export type MergedNoticeDetails = {
   readonly mergedBy: string;
 };
+/**
+ * 「自动合并已失效」的详情（ADMIN-US-263 AC#6，契约 C07）：原因码与引起它的操作者（批准人、推送者、撤回或关闭的人、关闭开关的人）。
+ * 不含标题与记录内容。
+ */
+export type AutoMergeLapsedNoticeDetails = {
+  readonly reason: AutoMergeLapse;
+  readonly actorId: string;
+};
+/**
+ * 工作台配额里的一项（ADMIN-US-248，契约 C10）：主干版本数、存储，以及写入者本人的分支用量份额（版本数、字节数）。
+ */
+export type QuotaItem = 'versions' | 'storage' | 'member-versions' | 'member-bytes';
+/**
+ * 「用量接近上限」的详情（ADMIN-US-248 AC#4，契约 C07）：越过 80% 的那一项、越线之后的用量与生效的配额。不含业务内容。
+ */
+export type QuotaNoticeDetails = {
+  readonly item: Extract<QuotaItem, 'versions' | 'storage'>;
+  readonly used: number;
+  readonly quota: number;
+};
+/**
+ * 部署级的配额设置（ADMIN-US-248，命令入口启动时从环境读取并校验，`server/config.ts` 的 `quotaSettings()`）：主干版本数与存储（字节）
+ * 两项默认配额、每名成员分支用量份额的百分比（1～100 的整数），以及首次载入提示的主干版本数阈值。
+ */
+export interface QuotaSettings {
+  readonly versions: number;
+  readonly storage: number;
+  readonly share: number;
+  readonly historyHint: number;
+}
+/** 工作台此刻生效的上限：两项配额与每名成员的分支用量份额（版本数、字节数）。 */
+export interface QuotaLimits {
+  readonly versions: number;
+  readonly storage: number;
+  readonly memberVersions: number;
+  readonly memberBytes: number;
+}
+/** 工作区行上的配额覆盖值（由部署命令设置，ADMIN-US-248）；没有覆盖时为 null，取部署级默认值。 */
+export interface QuotaOverride {
+  versions: number | null;
+  storage: number | null;
+}
+/** 工作台的用量（ADMIN-US-248）：主干版本数（只经合并增长）与已接受版本的修改单元字节数累计。用量只增不减。 */
+export interface WorkspaceUsage {
+  versions: number;
+  storage: number;
+}
+/** 一名成员写入的分支版本的个数与字节数（ADMIN-US-248，分支用量份额按它判定）。 */
+export interface MemberUsage {
+  versions: number;
+  bytes: number;
+}
 /** 各类通知共有的字段。 */
 interface NoticeBase {
   id: string;
@@ -443,10 +566,13 @@ export type Notice =
   | (NoticeBase & { kind: 'mentioned'; prId: string; threadId: string; details: MentionedNoticeDetails })
   | (NoticeBase & { kind: 'returned'; prId: string; details: ReturnedNoticeDetails })
   | (NoticeBase & { kind: 'merged'; prId: string; details: MergedNoticeDetails })
+  | (NoticeBase & { kind: 'auto-merge-lapsed'; prId: string; details: AutoMergeLapsedNoticeDetails })
+  | (NoticeBase & { kind: 'quota-near-limit'; prId: null; details: QuotaNoticeDetails })
   | (NoticeBase & { kind: 'invite-declined'; prId: null })
   | (NoticeBase & { kind: 'protection'; prId: null; details: ProtectionNoticeDetails })
   | (NoticeBase & { kind: 'role-changed'; prId: null; details: RoleNoticeDetails })
-  | (NoticeBase & { kind: 'member-left'; prId: null; details: MemberLeftNoticeDetails });
+  | (NoticeBase & { kind: 'member-left'; prId: null; details: MemberLeftNoticeDetails })
+  | (NoticeBase & { kind: TransferNoticeKind; prId: null; details: TransferNoticeDetails });
 /**
  * 邀请预览（`public.admin_invitation_preview()` 的返回，ADMIN-US-245）：受邀人还不是成员时看到的落地卡片内容。
  * 只有两种状态带内容——`joinable`（待接受、未过期、邀请人当下仍有权发出它）与 `member`（调用者已是有效成员）；
@@ -575,6 +701,12 @@ export interface Workspace {
   notifications: Notice[];
   receipts: Record<string, Receipt>;
   audit: Audit[];
+  /** 工作区行上的配额覆盖值（ADMIN-US-248） */
+  quota: QuotaOverride;
+  /** 工作台的用量（ADMIN-US-248） */
+  usage: WorkspaceUsage;
+  /** 各成员的分支用量，以成员标识为键（ADMIN-US-248）；没有写入过分支版本的成员没有这一项，按零计 */
+  memberUsage: Record<string, MemberUsage>;
   /**
    * 成员名下进行中的工作，以成员标识为键（ADMIN-US-272）：只在退出命令的局部状态里，由加载器按成员计数读出（`ownedWork()`，
    * 不把整批分支与变更请求载入状态）；完整状态与其余命令的局部状态里没有。
@@ -629,6 +761,11 @@ export interface Governance {
    */
   lineageTooLong?: true;
   stages: StageProgress[];
+  /**
+   * 来源分支的当前所有者与两份审核资格名单（ADMIN-US-254，C05 修订第 ① 项第二、三类）：读自同一条分支投影，浏览器按 `approval.ts` 的
+   * `reviewExclusion()` 判定批准入口，与服务端同一份数据
+   */
+  branch: Pick<Task, 'ownerId' | 'pastOwners' | 'versionAuthors'>;
 }
 /** 管理者可见的邀请视图：不含令牌摘要，受邀邮箱以小写保存。 */
 export type InvitationSummary = Omit<Invitation, 'tokenHash'>;
@@ -672,6 +809,10 @@ export interface WorkspaceSummary {
    * `prs` 里审核中变更请求的当前预览的五列摘要，以预览标识为键（ADMIN-US-262）：列表据此显示「预览待刷新」，不读变更内容。
    */
   previews: Record<string, PreviewStamp>;
+  /** 工作台的用量（ADMIN-US-248，用量区与接近上限的标记读它） */
+  usage: WorkspaceUsage;
+  /** 工作区行上的配额覆盖值（ADMIN-US-248）；生效的配额另需命令入口公开配置里的部署级默认值 */
+  quota: QuotaOverride;
 }
 /** 一个 PR 的详情：打开 PR 时读取，失效通知点到这个 PR 时重读。 */
 export interface PullRequestDetail {
@@ -699,7 +840,8 @@ export const signalKinds = [
   'details',
   'shared',
   'notices',
-  'audit'
+  'audit',
+  'workspace'
 ] as const;
 /** 单个失效类别，见 {@link signalKinds}。 */
 export type SignalKind = (typeof signalKinds)[number];
@@ -819,6 +961,16 @@ export type Command = Operation &
     | { type: 'archive_task'; taskId: string; expectedRevision: number }
     | { type: 'restore_task'; taskId: string; expectedRevision: number }
     | { type: 'delete_task'; taskId: string; expectedRevision: number }
+    /**
+     * 发起移交（ADMIN-US-254，契约 C09「移交」）：分支的当前所有者（有编辑权）或持有 manage 的成员把已登记、未删除、未合并、未被接替的
+     * 分支交给另一名同时有查看权与编辑权的有效成员；先进入待接收，所有者不变。接收方就是调用者本人（管理员移交给自己）时不进入待接收，
+     * 立即生效。`expectedRevision` 是分支的状态修订号
+     */
+    | { type: 'transfer_task'; taskId: string; toId: string; expectedRevision: number }
+    /** 答复移交（ADMIN-US-254）：只有待接收的接收方本人能答复，答复时仍须同时有查看权与编辑权；接收即换所有者并追加进历任所有者 */
+    | { type: 'answer_transfer'; taskId: string; accept: boolean; expectedRevision: number }
+    /** 撤回尚未答复的移交（ADMIN-US-254）：发起人、当前所有者或持有 manage 的成员 */
+    | { type: 'cancel_transfer'; taskId: string; expectedRevision: number }
     | { type: 'pr'; id: string; taskId: string; title: string; description: string; target: 'shared' }
     | {
         /**
@@ -887,6 +1039,25 @@ export type Command = Operation &
     | { type: 'subscribe'; prId: string; subscribed: boolean }
     | { type: 'read_notice'; id: string }
     | { type: 'merge'; prId: string; candidateId: string; expectedSource: string; expectedTarget: string }
+    | {
+        /**
+         * 批准并合并（ADMIN-US-263 AC#5，C05 修订第 ④ 项）：字段是批准与合并的并集，在同一份状态副本上先批准、再合并，任一步拒绝整条拒绝
+         */
+        type: 'approve_merge';
+        prId: string;
+        candidateId: string;
+        expectedSource: string;
+        expectedTarget: string;
+        reason: string;
+        expectedRevision: number;
+      }
+    | {
+        /** 开启或关闭「通过后自动合并」（ADMIN-US-263 AC#6，C05 修订第 ⑤ 项）：`expectedRevision` 是变更请求的修订号 */
+        type: 'auto_merge';
+        prId: string;
+        enabled: boolean;
+        expectedRevision: number;
+      }
   );
 /** 命令执行环境：当前时间与标识生成器，由调用方注入以便测试与保证同一事务内时间一致。 */
 export interface Environment {

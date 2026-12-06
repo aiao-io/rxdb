@@ -27,6 +27,18 @@ export function fieldText(schema: SchemaManifest, entity: string, field: string)
   return labels ? labels.field(entity, field, declared) : declared;
 }
 
+/**
+ * 字段的标签原文（未翻译，规则同 {@link entityText}）：显示名直接给出，不经数据模式清单（工作台的搜索结果按实体定义取，ADMIN-US-247）。
+ *
+ * @param entity - 实体名
+ * @param field - 字段名
+ * @param declared - 实体定义里的显示名
+ * @returns 标签原文
+ */
+export function declaredFieldText(entity: string, field: string, declared: string): string {
+  return labels ? labels.field(entity, field, declared) : declared;
+}
+
 /** 只显示日期的日期字段：清单里取值类型是日期、格式是 `dateTime` 且 `display: 'date'`（资产的购入日期、维护记录的日期）。 */
 export function isDateOnly(field: RecordField | undefined): boolean {
   if (!field || field.target !== undefined || field.descriptor.valueType !== 'date') return false;

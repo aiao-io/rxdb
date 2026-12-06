@@ -7,6 +7,11 @@
  * 状态、未推送项数、领先与落后、最近推送、关联的变更请求；数字的可访问名称带单位，超过 100 写「100+」。行内动作 `branch-row-<动作>`：停用的
  * 保留、可聚焦，`aria-disabled` 加读得出的原因与出路（`aria-description`）。改名与删除各有一个对话框：改名写明空白与重名的原因、名称不变；
  * 删除写明分支名、将丢失的未推送项数、已登记分支云端的版本会保留与删除后不能撤销，取消零变化。
+ *
+ * 团队分支（ADMIN-US-254）：第三个分区 `branches-team` 列出同事已推送、审核中的分支，行多一列所有者（`data-owner-id`），只读——查看改动，
+ * 待我接收时有接收与拒绝；离线时写明需要联网才能刷新，本次会话读到过的行保留并标明读取时间。「已归档」分区带「我的 / 全部成员」筛选
+ * （`branches-archived-filter`），切到全部成员时同事的已归档、已合并、已被接替的分支只读列出。待接收的移交在行上标 `data-transfer-pending`
+ * （`outgoing` 我发起、`incoming` 待我接收）。移交对话框见 `branch-transfer.ts`。
  */
 import { CollaborationError } from '../model.js';
 import {
@@ -19,6 +24,7 @@ import {
   type BranchRowState
 } from './branch-list.js';
 import type { BranchesSource } from './branch-management.js';
+import { transferDialog } from './branch-transfer.js';
 import { alert, button, element, input, modal, modalActions, userElement, withUserContent } from './elements.js';
 import { dateTime } from './format.js';
 import { tx, useTranslation, type Translate } from './translate.js';
@@ -52,7 +58,11 @@ const actionLabels: Readonly<Record<BranchRowAction, string>> = {
   archive: '归档',
   restore: '恢复',
   delete: '删除…',
-  changes: '查看改动'
+  changes: '查看改动',
+  transfer: '移交…',
+  'transfer-cancel': '撤回移交',
+  'transfer-accept': '接收',
+  'transfer-decline': '拒绝'
 };
 
 /** 行内动作的 testid（功能权限表登记的入口按字面量写出，`space-features.spec.ts` 的登记完整性扫描据此找到它们）。 */
@@ -62,8 +72,15 @@ const actionTestids: Readonly<Record<BranchRowAction, string>> = {
   archive: 'branch-row-archive',
   restore: 'branch-row-restore',
   delete: 'branch-row-delete',
-  changes: 'branch-row-changes'
+  changes: 'branch-row-changes',
+  transfer: 'branch-row-transfer',
+  'transfer-cancel': 'branch-row-transfer-cancel',
+  'transfer-accept': 'branch-row-transfer-accept',
+  'transfer-decline': 'branch-row-transfer-decline'
 };
+
+/** 已归档分区的筛选（ADMIN-US-254）：只看我的，或全部成员。 */
+type ArchivedFilter = 'mine' | 'all';
 
 /** 变更请求状态的说法。 */
 const requestLabels: Readonly<Record<'draft' | 'review' | 'closed' | 'merged', string>> = {
@@ -85,21 +102,30 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
   const { source } = options;
   const perform = options.perform ?? (async (work: () => Promise<unknown>) => void (await work()));
   let disposed = false;
+  let archivedFilter: ArchivedFilter = 'mine';
   const render = () => {
     if (disposed) return;
     const focused = focusKey(host);
     const rows = source.rows();
     const page = element('div', '', 'flex flex-col gap-6');
     page.dataset['testid'] = 'branches-page';
+    const archived = archivedFilter === 'all' ? [...rows.archived, ...rows.teamArchived] : rows.archived;
     page.append(
       element('h1', '分支', 'text-xl font-semibold'),
       partition('branches-mine', '我的分支', '还没有分支', rows.mine),
-      partition('branches-archived', '已归档', '没有已归档的分支', rows.archived)
+      partition('branches-team', '团队分支', '同事还没有已推送的分支', rows.team, teamNote()),
+      partition('branches-archived', '已归档', '没有已归档的分支', archived, archivedFilterNode())
     );
     host.replaceChildren(page);
     if (focused) host.querySelector<HTMLElement>(focused)?.focus();
   };
-  function partition(testid: string, title: string, empty: string, rows: readonly BranchRow[]): HTMLElement {
+  function partition(
+    testid: string,
+    title: string,
+    empty: string,
+    rows: readonly BranchRow[],
+    extra: HTMLElement | null = null
+  ): HTMLElement {
     const node = element('section', '', 'flex flex-col gap-2');
     node.dataset['testid'] = testid;
     const heading = element('h2', title, 'text-base font-semibold');
@@ -107,8 +133,55 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
     node.setAttribute('aria-labelledby', heading.id);
     const list = element('ul', '', 'flex flex-col divide-y divide-base-300 rounded-box border border-base-300');
     list.append(...rows.map(rowNode));
-    node.append(heading, rows.length ? list : element('p', empty, 'text-sm text-base-content/70'));
+    node.append(heading);
+    if (extra) node.append(extra);
+    node.append(rows.length ? list : element('p', empty, 'text-sm text-base-content/70'));
     return node;
+  }
+  /**
+   * 团队分支的离线说明（ADMIN-US-254 AC#3）：离线时写明需要联网才能刷新；本次会话读到过时另写读取时间，从未读到过只有这句说明。
+   */
+  function teamNote(): HTMLElement | null {
+    if (source.online()) return null;
+    const at = source.teamReadAt();
+    const note = element(
+      'p',
+      at === null ?
+        tx('需要联网才能刷新团队分支')
+      : tx('需要联网才能刷新团队分支；下面是 {v0} 读到的', { v0: dateTime(new Date(at).toISOString()) }),
+      'text-sm text-base-content/70',
+      true
+    );
+    note.dataset['testid'] = 'branches-team-offline';
+    note.setAttribute('role', 'note');
+    return note;
+  }
+  /** 已归档分区的筛选（ADMIN-US-254 AC#1）：我的 / 全部成员。 */
+  function archivedFilterNode(): HTMLElement {
+    const group = element('div', '', 'join');
+    group.dataset['testid'] = 'branches-archived-filter';
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', tx('已归档的筛选'));
+    const choices: [ArchivedFilter, string][] = [
+      ['mine', '我的'],
+      ['all', '全部成员']
+    ];
+    for (const [value, label] of choices) {
+      const choice = button(
+        label,
+        () => {
+          archivedFilter = value;
+          render();
+        },
+        false,
+        { tone: archivedFilter === value ? 'primary' : 'ghost', size: 'xs' }
+      );
+      choice.classList.add('join-item');
+      choice.dataset['filter'] = value;
+      choice.setAttribute('aria-pressed', String(archivedFilter === value));
+      group.append(choice);
+    }
+    return group;
   }
   function rowNode(row: BranchRow): HTMLElement {
     const node = element('li', '', 'flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3');
@@ -116,6 +189,8 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
     node.dataset['branchId'] = row.id;
     node.dataset['branchState'] = row.state;
     node.dataset['current'] = String(row.current);
+    node.dataset['ownerId'] = row.ownerId;
+    if (row.transferPending) node.dataset['transferPending'] = row.transferPending;
     node.append(nameCell(row), ...facts(row));
     const actions = element('div', '', 'ms-auto flex flex-wrap gap-1');
     actions.append(...row.actions.map(entry => actionButton(row, entry)));
@@ -143,12 +218,26 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
     if (action === 'rename') return renameDialog(row);
     if (action === 'delete') return deleteDialog(row);
     if (action === 'changes') return options.navigate(source.changesPath(row));
+    if (action === 'transfer')
+      return transferDialog({
+        row,
+        recipients: source.recipients(row),
+        confirm: toId => perform(() => source.transfer(row, toId))
+      });
     return perform(() => direct[action](row));
   }
-  const direct: Readonly<Record<'switch' | 'archive' | 'restore', (row: BranchRow) => Promise<void>>> = {
+  const direct: Readonly<
+    Record<
+      'switch' | 'archive' | 'restore' | 'transfer-cancel' | 'transfer-accept' | 'transfer-decline',
+      (row: BranchRow) => Promise<void>
+    >
+  > = {
     switch: row => source.switchTo(row),
     archive: row => source.archive(row),
-    restore: row => source.restore(row)
+    restore: row => source.restore(row),
+    'transfer-cancel': row => source.cancelTransfer(row),
+    'transfer-accept': row => source.answerTransfer(row, true),
+    'transfer-decline': row => source.answerTransfer(row, false)
   };
   function renameDialog(row: BranchRow): void {
     const { dialog, box, close } = modal('改名', { icon: 'git-branch' });
@@ -215,15 +304,41 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
     const state = element('span', branchStateLabels[row.state], 'text-xs text-base-content/70');
     state.dataset['testid'] = 'branch-row-state';
     cell.append(title, state);
+    const pending = pendingNote(row);
+    if (pending) cell.append(pending);
     return cell;
   }
+  /** 待接收的移交在行上的说明（ADMIN-US-254 AC#4）：我发起的写「待某人接收」，待我接收的写「待你接收」。 */
+  function pendingNote(row: BranchRow): HTMLElement | null {
+    if (!row.transferPending || !row.transferTo) return null;
+    const node =
+      row.transferPending === 'incoming' ?
+        element('span', '待你接收', 'text-xs font-medium')
+      : withUserContent('待 {v0} 接收', { v0: source.personName(row.transferTo) }, 'v0', 'text-xs font-medium');
+    node.dataset['testid'] = 'branch-row-transfer-state';
+    return node;
+  }
+  /** 同事分支的所有者一列（ADMIN-US-254 AC#1）：成员显示邮箱，已离开的成员写明。 */
+  function ownerCell(row: BranchRow): HTMLElement {
+    const node = withUserContent(
+      '所有者：{v0}',
+      { v0: source.personName(row.ownerId) },
+      'v0',
+      'text-sm whitespace-nowrap'
+    );
+    node.dataset['testid'] = 'branch-row-owner';
+    return node;
+  }
   function facts(row: BranchRow): HTMLElement[] {
+    const team = row.partition === 'team' || row.partition === 'team-archived';
     const cells = [
-      fact(
-        'branch-row-unpushed',
-        tx('未推送 {v0}', { v0: row.unpushed }),
-        tx('未推送 {v0} 条记录', { v0: row.unpushed })
-      )
+      team ?
+        ownerCell(row)
+      : fact(
+          'branch-row-unpushed',
+          tx('未推送 {v0}', { v0: row.unpushed }),
+          tx('未推送 {v0} 条记录', { v0: row.unpushed })
+        )
     ];
     if (row.ahead !== null)
       cells.push(fact('branch-row-ahead', tx('领先 {v0}', { v0: countText(row.ahead) }), aheadLabel(row.ahead)));

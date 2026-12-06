@@ -3,7 +3,7 @@ import {
   deliveredSpaceRoutes,
   legacyWorkbenchPath,
   localDataPath,
-  workbenchPath
+  workbenchHome
 } from '@rxdb-admin-template/collaboration/auth';
 import { ref, type Component } from 'vue';
 import {
@@ -56,8 +56,8 @@ export const routes: RouteRecordRaw[] = [
     path: '/',
     component: orUnreachable(() => import('./pages/space-page.vue')),
     children: [
-      // 站点根在概览（ADMIN-US-247）交付之前落到第一个实体页；保留查询与片段（邀请链接 `/#join=…` 要带到「还不是成员」页）
-      { path: '', redirect: redirectKeeping(() => workbenchPath('entities')) },
+      // 站点根落到概览（ADMIN-US-247 AC#10）；保留查询与片段（邀请链接 `/#join=…` 要带到「还不是成员」页）
+      { path: '', redirect: redirectKeeping(() => workbenchHome) },
       // 实体页（ADMIN-US-238）：与本机数据同一套实体壳与列表页，库由工作台布局的出口组件提供（工作台库）
       entityRoutes(orUnreachable),
       ...deliveredSpaceRoutes
@@ -79,18 +79,14 @@ export const routes: RouteRecordRaw[] = [
       { path: 'backup', component: () => import('./pages/backup-page.vue') }
     ]
   },
-  // 过渡重定向：工作台的概览与搜索（ADMIN-US-247）交付之前到本机数据的同名页面；/backup 已是工作台的备份页（ADMIN-US-268）
-  ...['dashboard', 'search'].map(path => ({
-    path: `/${path}`,
-    redirect: redirectKeeping(() => localDataPath(path))
-  })),
+  // 概览、搜索（ADMIN-US-247）与备份（ADMIN-US-268）都已是工作台的页面，不再有到本机数据的过渡重定向
   // 旧地址（ADMIN-US-237 AC#6）：/s、/s/:空间/<段> 与 /collaboration 到工作台的同名页面，保留查询参数与邀请片段
   ...['/s', '/s/:rest(.*)*', '/collaboration'].map(path => ({
     path,
     redirect: redirectKeeping(to => legacyWorkbenchPath(to.path) ?? '/')
   })),
-  // 路由清单里登记、页面尚未交付的段与其他未知地址：回到工作台的第一个页面（ADMIN-US-237）
-  { path: '/:rest(.*)*', redirect: redirectKeeping(() => workbenchPath('entities')) }
+  // 路由清单里登记、页面尚未交付的段与其他未知地址：回到工作台的首页（概览，ADMIN-US-247）
+  { path: '/:rest(.*)*', redirect: redirectKeeping(() => workbenchHome) }
 ];
 export const router = createRouter({ history: createWebHistory(import.meta.env.BASE_URL), routes });
 router.beforeEach(to => {

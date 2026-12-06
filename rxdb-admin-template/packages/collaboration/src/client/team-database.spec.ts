@@ -118,6 +118,18 @@ describe('工作台副本的打开选项（ADMIN-US-246）', () => {
     });
   });
 
+  it('打开工作台副本时把内核给的只读开关原样交给工厂；不给时交出空选项', async () => {
+    const create = vi.fn(pgliteTeamFactory(assetEntities));
+    const grants = grantsSession(scope);
+    const readOnly = await openTeamDatabase(create, scope, identity, grants.session, { readOnly: true });
+    opened.push(readOnly);
+    expect(create).toHaveBeenLastCalledWith(scope, identity, { readOnly: true });
+    await readOnly.close();
+    opened.pop();
+    opened.push(await openTeamDatabase(create, scope, identity, grants.session));
+    expect(create).toHaveBeenLastCalledWith(scope, identity, {});
+  });
+
   it('只读打开的副本：实体的写入口以 RxDBReadOnlyError 拒绝（应用的数据模式比工作台新时以只读打开）', async () => {
     const readOnlyFactory: TeamDatabaseFactory = (given, bound) =>
       new RxDB(

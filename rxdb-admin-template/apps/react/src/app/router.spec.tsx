@@ -1,4 +1,9 @@
-import { deliveredSpaceRoutes, spaceRoutes, workbenchPath } from '@rxdb-admin-template/collaboration/auth';
+import {
+  deliveredSpaceRoutes,
+  spaceRoutes,
+  workbenchHome,
+  workbenchPath
+} from '@rxdb-admin-template/collaboration/auth';
 import { act, cleanup, render } from '@testing-library/react';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -86,14 +91,23 @@ describe('工作台的路由（ADMIN-US-237，D-25：占用站点根下的业务
 
   it('清单里登记、页面还没交付的段与未知地址回到工作台的第一个页面，保留查询与片段', async () => {
     for (const route of spaceRoutes.filter(item => !item.page)) {
-      expect(await visit(`/${route.path}?tab=1#frag`), route.path).toBe('/entities?tab=1#frag');
+      expect(await visit(`/${route.path}?tab=1#frag`), route.path).toBe(`${workbenchHome}?tab=1#frag`);
       cleanup();
     }
-    expect(await visit('/unknown/page')).toBe('/entities');
+    expect(await visit('/unknown/page')).toBe(workbenchHome);
   });
 
-  it('站点根重定向到 /entities（再由实体壳转到第一个实体），保留查询与片段：邀请链接 /#join=… 要带到「还不是成员」页', async () => {
-    expect(await visit('/?tab=1#join=abc')).toBe('/entities?tab=1#join=abc');
+  it('AC#10 站点根落到工作台的概览 /dashboard（ADMIN-US-247），保留查询与片段：邀请链接 /#join=… 要带到「还不是成员」页', async () => {
+    expect(workbenchHome).toBe('/dashboard');
+    expect(await visit('/?tab=1#join=abc')).toBe('/dashboard?tab=1#join=abc');
+  });
+
+  it('AC#10 /dashboard、/search 是工作台的页面（挂在工作台布局下），不再重定向到 /local/…', async () => {
+    for (const address of ['/dashboard', '/search']) {
+      expect(await visit(address)).toBe(address);
+      cleanup();
+    }
+    expect(shell.some(route => route.path === 'dashboard' || route.path === 'search')).toBe(false);
   });
 });
 
@@ -114,10 +128,7 @@ describe('本机数据（未同步）子树 /local（ADMIN-US-237 步骤二）',
   });
 });
 
-describe('过渡重定向：/dashboard、/search 到本机数据的同名页面（保留查询与片段）', () => {
-  it.each(['dashboard', 'search'])('/%s 到本机数据的同名页面', async name => {
-    expect(await visit(`/${name}?tab=1#frag`)).toBe(`/local/${name}?tab=1#frag`);
-  });
+describe('过渡重定向已全部下线：概览、搜索（ADMIN-US-247）与备份（ADMIN-US-268）都是工作台的页面', () => {
   it('/backup 是工作台的备份页（ADMIN-US-268）：不再重定向到本机数据', async () => {
     expect(await visit('/backup')).toBe('/backup');
   });
@@ -125,12 +136,12 @@ describe('过渡重定向：/dashboard、/search 到本机数据的同名页面�
 
 describe('旧地址（ADMIN-US-237 AC#6）：到站点根下的同名页面，保留查询参数与邀请片段', () => {
   it.each([
-    ['/s', '/entities'],
-    ['/s/', '/entities'],
-    ['/s/a~app', '/entities'],
-    ['/collaboration', '/entities'],
-    ['/s#join=token', '/entities#join=token'],
-    ['/collaboration#join=token', '/entities#join=token'],
+    ['/s', '/dashboard'],
+    ['/s/', '/dashboard'],
+    ['/s/a~app', '/dashboard'],
+    ['/collaboration', '/dashboard'],
+    ['/s#join=token', '/dashboard#join=token'],
+    ['/collaboration#join=token', '/dashboard#join=token'],
     ['/s/a~app/changes', '/changes'],
     ['/s/a~app/changes/p1', '/changes/p1'],
     ['/s/a~app/changes/p1?tab=files#diff', '/changes/p1?tab=files#diff'],

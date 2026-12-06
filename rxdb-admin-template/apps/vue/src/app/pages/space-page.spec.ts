@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp, type App } from 'vue';
 import { createMemoryHistory, createRouter, type Router } from 'vue-router';
 import { collaborationLabels } from '../entities/collaboration-labels';
+import { WORKBENCH_SCHEMA_VERSION } from '../entities/workbench-entities';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';
 import SpacePage from './space-page.vue';
 
@@ -200,6 +201,10 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
   it('把本端的团队库工厂交给协作界面', () => {
     mountPage();
     expect(lastMount().options.createTeamDatabase).toBe(mocks.createTeamDatabase);
+  });
+  it('把应用内置的数据模式编号交给协作界面（ADMIN-US-246 步骤二，三端同名用例）', () => {
+    mountPage();
+    expect(lastMount().options.schemaVersion).toBe(WORKBENCH_SCHEMA_VERSION);
   });
 
   it('预取（ADMIN-US-239）也取账号菜单按需加载的工作台库与本机库模块：离线时「此设备上的数据」照样能移除副本（ADMIN-US-234 AC#6）', async () => {

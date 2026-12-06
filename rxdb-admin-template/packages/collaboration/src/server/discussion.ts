@@ -1,6 +1,8 @@
 import { approvableBy, approversNow, concludedReviewers, reviewExclusion, stageAssignment } from '../approval.js';
 import {
   demand,
+  type AutoMergeLapse,
+  type AutoMergeLapsedNoticeDetails,
   type CandidateSummary,
   type Command,
   type Environment,
@@ -70,7 +72,8 @@ export type PrNoticeContent =
       readonly threadId: string;
     }
   | { readonly kind: Extract<NoticeKind, 'returned'>; readonly details: ReturnedNoticeDetails }
-  | { readonly kind: Extract<NoticeKind, 'merged'>; readonly details: MergedNoticeDetails };
+  | { readonly kind: Extract<NoticeKind, 'merged'>; readonly details: MergedNoticeDetails }
+  | { readonly kind: Extract<NoticeKind, 'auto-merge-lapsed'>; readonly details: AutoMergeLapsedNoticeDetails };
 /**
  * 按类别给指定的成员写变更请求通知（ADMIN-US-262：被请求审核、被请求合并、有新版本；ADMIN-US-263：后续阶段可以审核了、被提及、被退回修改、
  * 已合并）：每人至多一条，带变更请求标识与它此刻的合并预览，详情见 {@link PrNoticeContent}（通知不含记录内容）；操作者本人、已不是有效
@@ -126,7 +129,7 @@ export function notifyStageReady(
   before: readonly StageProgress[],
   env: Environment
 ): void {
-  const excluded = reviewExclusion(pr, candidate);
+  const excluded = reviewExclusion(pr, candidate, taskFor(state, pr.taskId));
   const after = stageAssignment(state.policy, state.members, state.reviews, pr, candidate, excluded);
   const opened = (progress: readonly StageProgress[]) => {
     const complete = new Set(progress.filter(stage => stage.complete).map(stage => stage.id));
@@ -165,7 +168,14 @@ export function notifyRequested(
   env: Environment
 ): void {
   if (protectionOf(state.policy.stages) !== 'none') {
-    const approvers = approversNow(state.policy, state.members, state.reviews, pr, candidate);
+    const approvers = approversNow(
+      state.policy,
+      state.members,
+      state.reviews,
+      pr,
+      candidate,
+      taskFor(state, pr.taskId)
+    );
     notifyMembers(state, actorId, pr, { kind: 'review-requested', details: {} }, approvers, env);
     return;
   }
@@ -197,7 +207,9 @@ export function notifyNewVersion(state: Workspace, actorId: string, pr: PullRequ
  * 审核结论与合并的结果（ADMIN-US-263 AC#8，契约 C07「需要处理与通知」），由引擎在命令执行之后、写订阅者的通用通知之前调用：
  * - 审核（批准或退回修改）：审核者加进这条变更请求的订阅者（已在其中的不重复），此后收「有新动态」；退回修改另给变更请求作者与来源分支的
  *   当前所有者各写一条「被退回修改」，详情只有退回人。
- * - 合并：给同一组人各写一条「已合并」，详情只有合并人（命令结果的 `mergedBy`，合并人不一定是调用者——批准并合并与自动合并见步骤四）。
+ * - 合并、批准并合并，以及批准时触发的自动合并（结果的 `autoMerged`）：给同一组人各写一条「已合并」，详情只有合并人（命令结果的
+ *   `mergedBy`，自动合并的合并人是开启者）。批准并合并的调用者同样加进订阅者。
+ * - 自动合并失效、被清掉或被他人关闭：给开启者（批准时复核不过另给作者）写「自动合并已失效」（ADMIN-US-263 AC#6）。
  *
  * 收件人经 {@link notifyMembers} 过滤：操作者本人、已不是有效成员或没有查看权的不写；作者就是所有者时只写一条。引擎随后按「已收到
  * 具体类别的人不再收通用通知」写订阅者的「有新动态」，同一事件对同一人只写一条。其余命令什么都不做。作者与来源分支在审核与合并的加载里
@@ -216,18 +228,92 @@ export function notifyOutcome(
   result: Record<string, unknown>,
   env: Environment
 ): void {
-  if (command.type === 'review') {
+  notifyAutoMergeCleared(state, actorId, result, env);
+  if (command.type === 'review' || command.type === 'approve_merge') {
     const pr = prFor(state, command.prId);
     if (!pr.subscribers.includes(actorId)) pr.subscribers.push(actorId);
-    if (command.decision !== 'request_changes') return;
-    notifyMembers(state, actorId, pr, { kind: 'returned', details: { actorId } }, concerned(state, pr), env);
-    return;
+    if (command.type === 'review' && command.decision === 'request_changes')
+      notifyMembers(state, actorId, pr, { kind: 'returned', details: { actorId } }, concerned(state, pr), env);
   }
-  if (command.type !== 'merge') return;
-  const mergedBy = result['mergedBy'];
-  if (typeof mergedBy !== 'string') throw new Error('The merge result does not name the merger');
+  if (command.type === 'auto_merge' && !command.enabled) {
+    const pr = prFor(state, command.prId);
+    const content = lapsedNotice('disabled', actorId);
+    notifyMembers(state, actorId, pr, content, [String(result['by'])], env);
+  }
+  if (command.type !== 'review' && command.type !== 'merge' && command.type !== 'approve_merge') return;
+  const merged = command.type === 'review' ? result['autoMerged'] : result;
+  if (merged === undefined) return;
   const pr = prFor(state, command.prId);
-  notifyMembers(state, actorId, pr, { kind: 'merged', details: { mergedBy } }, concerned(state, pr), env);
+  notifyMembers(
+    state,
+    actorId,
+    pr,
+    { kind: 'merged', details: { mergedBy: mergerOf(merged) } },
+    concerned(state, pr),
+    env
+  );
+}
+/** 合并结果里的合并人（合并人不一定是调用者：自动合并的是开启者）；结果没写合并人说明引擎与通知不同步，按内部错误处理。 */
+function mergerOf(merged: unknown): string {
+  const mergedBy =
+    typeof merged === 'object' && merged !== null ? (merged as Record<string, unknown>)['mergedBy'] : null;
+  if (typeof mergedBy !== 'string') throw new Error('The merge result does not name the merger');
+  return mergedBy;
+}
+/** 「自动合并已失效」的类别与详情。 */
+const lapsedNotice = (reason: AutoMergeLapse, actorId: string): PrNoticeContent => ({
+  kind: 'auto-merge-lapsed',
+  details: { reason, actorId }
+});
+/**
+ * 自动合并失效与被清掉时的通知（ADMIN-US-263 AC#6）：批准时复核不过（结果的 `autoMergeLapsed`）写给开启者与作者；来源有新版本、被撤回或被
+ * 关闭（结果的 `autoMergeCleared`）写给开启者。详情是原因与引起它的操作者；操作者本人不收（{@link notifyMembers}）。
+ */
+function notifyAutoMergeCleared(
+  state: Workspace,
+  actorId: string,
+  result: Record<string, unknown>,
+  env: Environment
+): void {
+  const lapsed = autoMergeChange(result['autoMergeLapsed']);
+  if (lapsed !== null) {
+    const pr = prFor(state, lapsed.prId);
+    notifyMembers(state, actorId, pr, lapsedNotice(lapsed.reason, actorId), [lapsed.by, pr.authorId], env);
+  }
+  const cleared = autoMergeChange(result['autoMergeCleared']);
+  if (cleared !== null)
+    notifyMembers(state, actorId, prFor(state, cleared.prId), lapsedNotice(cleared.reason, actorId), [cleared.by], env);
+}
+/** 命令结果里的自动合并失效或清除：变更请求、开启者与原因；没有时为 null。 */
+function autoMergeChange(value: unknown): { prId: string; by: string; reason: AutoMergeLapse } | null {
+  if (typeof value !== 'object' || value === null) return null;
+  return value as { prId: string; by: string; reason: AutoMergeLapse };
+}
+/**
+ * 接替改指之后的通知（ADMIN-US-257 AC#1）：变更请求的订阅者与在这条变更请求上给过结论（批准或退回修改）的审核者各一条通用的变更请求通知，
+ * 操作者本人与已不是有效成员的人除外。不新增通知类别（ADMIN-US-262 的「有新版本」交付后由它改写入点）。
+ *
+ * @param state - 局部状态（含这条变更请求的审核记录）
+ * @param actorId - 执行更新的所有者
+ * @param pr - 改指之后的变更请求
+ * @param env - 当前时间与标识生成器
+ */
+export function notifySucceeded(state: Workspace, actorId: string, pr: PullRequest, env: Environment): void {
+  const recipients = new Set([...pr.subscribers, ...concludedReviewers(state.members, state.reviews, pr.id)]);
+  for (const id of recipients) {
+    if (!reachable(state, actorId, id)) continue;
+    state.notifications.push({
+      id: env.id(),
+      userId: id,
+      prId: pr.id,
+      threadId: null,
+      candidateId: null,
+      read: false,
+      at: env.now,
+      kind: 'change-request',
+      details: {}
+    });
+  }
 }
 /** 被退回修改与已合并的收件人：变更请求作者与来源分支的当前所有者（ADMIN-US-254 移交之后两者可能不同）。 */
 const concerned = (state: Workspace, pr: PullRequest) => [pr.authorId, taskFor(state, pr.taskId).ownerId];

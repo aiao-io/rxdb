@@ -387,12 +387,13 @@ describe('state changes written back', () => {
           deletedAt: null,
           stateRevision: 1,
           stateChangedAt: 2000,
-          stateChangedBy: 'admin'
+          stateChangedBy: 'admin',
+          transfer: null
         }
       }
     });
-    // 只改状态时分支头不动，不写引用
-    expect(changes).toMatchObject({ tasks: [], heads: {} });
+    // 只改状态时分支头不动，不写引用；名单没变，不写名单（ADMIN-US-254）
+    expect(changes).toMatchObject({ tasks: [], heads: {}, lists: {} });
     expect(broadcastOf(changes).changed.kinds).toContain('tasks');
     expect(stateChanges(before, structuredClone(before)).states).toEqual({});
   });

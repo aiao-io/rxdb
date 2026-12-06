@@ -13,6 +13,7 @@ import {
   conditionRefusals,
   detailConditions,
   firstUnmet,
+  onlyMyApproval,
   type BlockingPlace,
   type ConditionKey,
   type ConditionState,
@@ -87,9 +88,10 @@ export const prStatus: Record<PullRequest['status'], { label: string; tone: Badg
 /** 检查清单一项的状态：通过、需要处理、等待中。 */
 type CheckState = 'ok' | 'bad' | 'pending';
 /**
- * 有审核权但不合格的原因（ADMIN-US-242、ADMIN-US-263）：作者本人、不在任何审批阶段的名单内、在当前合并预览上手动填写过取值（只不能批准）。
+ * 有审核权但不合格的原因（ADMIN-US-242、ADMIN-US-263、ADMIN-US-254）：作者本人、来源分支的当前或历任所有者、写过来源分支上的版本、不在任何
+ * 审批阶段的名单内、在当前合并预览上手动填写过取值（只不能批准）。
  */
-type ReviewIneligible = 'author' | 'not-assigned' | 'manual-value';
+type ReviewIneligible = 'author' | 'owner' | 'version-author' | 'not-assigned' | 'manual-value';
 const checkIcons: Record<CheckState, { name: IconName; color: string }> = {
   ok: { name: 'circle-check', color: 'text-success' },
   bad: { name: 'circle-x', color: 'text-error' },
@@ -800,9 +802,13 @@ export class PullRequestView {
   private holds(permission: Permission): boolean {
     return this.controller.grants().permissions.includes(permission);
   }
-  /** 生成合并预览、撤回或关闭、重新打开（`managePr()`）：功能可用，且没有合并权时须是作者（对象级条件）。 */
+  /**
+   * 生成合并预览、撤回或关闭、重新打开（`managePr()`）：功能可用，且没有合并权时须是来源分支的当前所有者（对象级条件，ADMIN-US-254：移交
+   * 之后由新所有者管理）。
+   */
   private managesPr(pr: PullRequest): boolean {
-    return this.allows('manage-change-request') && (pr.authorId === this.controller.user!.id || this.holds('merge'));
+    const task = this.controller.snapshot!.tasks.find(item => item.id === pr.taskId);
+    return this.allows('manage-change-request') && (task?.ownerId === this.controller.user!.id || this.holds('merge'));
   }
   /** 送审未送审的那一条（送审命令的 `editTask()`）：功能可用，且是来源分支的所有者（对象级条件）。 */
   private submitsDraft(pr: PullRequest): boolean {
@@ -821,17 +827,23 @@ export class PullRequestView {
     return pr.status === 'draft' || pr.status === 'review' || (pr.status === 'closed' && !this.branchMerged(pr));
   }
   /**
-   * 有审核权但不合格的原因（C08、ADMIN-US-242）：作者本人不能审核自己的变更请求；有审批阶段时不在任何阶段的审核人名单里也不行；在当前
-   * 合并预览上手动填写过取值的人不能批准它（ADMIN-US-263，C05 修订第 ① 项第四类，`approval.ts` 的 `reviewExclusion()`），退回修改照常。
-   * 合格时为 null。
+   * 有审核权但不合格的原因（C08、ADMIN-US-242）：作者本人、来源分支的当前或历任所有者、写过来源分支上版本的人不能审核（ADMIN-US-254，
+   * C05 修订第 ① 项前三类）；有审批阶段时不在任何阶段的审核人名单里也不行；在当前合并预览上手动填写过取值的人不能批准它（ADMIN-US-263，
+   * 第四类），退回修改照常。判定与服务端同一个函数（`approval.ts` 的 `reviewExclusion()`），名单读自变更请求详情。合格时为 null。
    *
+   * @param detail - 变更请求详情（来源分支的两份名单）
    * @param candidate - 当前合并预览；还没有或还没读到时为 null
    */
-  private reviewIneligible(pr: PullRequest, candidate: CandidateSummary | null): ReviewIneligible | null {
+  private reviewIneligible(
+    pr: PullRequest,
+    detail: PullRequestDetail,
+    candidate: CandidateSummary | null
+  ): ReviewIneligible | null {
     const userId = this.controller.user!.id;
-    if (pr.authorId === userId) return 'author';
+    const excluded = reviewExclusion(pr, candidate, detail.governance.branch)(userId);
+    if (excluded !== null && excluded !== 'manual-value') return excluded;
     if (!listedInStages(this.controller.snapshot!.policy, userId)) return 'not-assigned';
-    return reviewExclusion(pr, candidate)(userId) === 'manual-value' ? 'manual-value' : null;
+    return excluded;
   }
   /** 候选是否仍是当前版本：来源、目标、策略与数据模式都没有变（与服务端同一份口径，`preview.ts`）。 */
   private isCurrent(candidate: CandidateSummary, task: Task): boolean {
@@ -1207,7 +1219,9 @@ export class PullRequestView {
     // 撤销阻塞意见：功能可用，这一条进行中、或已关闭而分支还没合并（ADMIN-US-262 AC#13），且我不在排除名单上——作者、在当前合并预览上
     // 手动填写过取值的人都没有这个入口（ADMIN-US-263，C05 修订第 ⑥ 项；服务端同样拒绝）
     const canDismiss =
-      this.allows('dismiss-blocker') && this.unblockable(pr) && reviewExclusion(pr, candidate)(userId) === null;
+      this.allows('dismiss-blocker') &&
+      this.unblockable(pr) &&
+      reviewExclusion(pr, candidate, detail.governance.branch)(userId) === null;
     const reason = input('审核或撤销理由', '', 'text', { placeholder: '写给作者与其他审核者' });
     const context: ChecklistContext = { pr, detail, candidate, conditions, reason: reason.control, canDismiss };
     const list = element('ul', '', 'space-y-2 text-sm');
@@ -1215,7 +1229,8 @@ export class PullRequestView {
     view.append(list);
     // 批准、退回修改：有审核权且合格（不是作者、在审批阶段的名单内）；有审核权但不合格时写明原因（ADMIN-US-242）。在当前合并预览上手动
     // 填写过取值的人只有退回修改（ADMIN-US-263 AC#7）
-    const ineligible = this.allows('review') && pr.status === 'review' ? this.reviewIneligible(pr, candidate) : null;
+    const ineligible =
+      this.allows('review') && pr.status === 'review' ? this.reviewIneligible(pr, detail, candidate) : null;
     const canReview =
       this.allows('review') && pr.status === 'review' && (ineligible === null || ineligible === 'manual-value');
     if (ineligible) view.append(ineligibleNote(ineligible));
@@ -1229,7 +1244,104 @@ export class PullRequestView {
     }
     if (candidate && this.allows('merge') && pr.status === 'review')
       view.append(...this.mergeButton(pr, candidate, conditions));
+    view.append(...this.autoMergeControls(pr, conditions));
     return view;
+  }
+  /**
+   * 「批准并合并」（ADMIN-US-263 AC#5，`pr-approve-merge`）：功能可用（同时持有审核与合并权），我此刻可以批准（批准没有停用的原因，`gate` 为
+   * null；作者、名单外与第四类在调用方就没有批准），而且只差我这一个批准（`merge-conditions.ts` 的 `onlyMyApproval()`）。否则不出现，只有
+   * 「批准」。一次请求：服务端在同一事务里先批准再合并，成功后本机按合并落地（ADMIN-US-235，控制器把它当作合并命令）。
+   */
+  private approveMergeButton(
+    pr: PullRequest,
+    detail: PullRequestDetail,
+    reason: HTMLInputElement,
+    candidate: CandidateSummary | null,
+    gate: GateCode | null
+  ): HTMLButtonElement[] {
+    const data = this.controller.snapshot!;
+    const userId = this.controller.user!.id;
+    const me = data.members.find(member => member.id === userId);
+    if (!candidate || gate !== null || !me || !this.allows('approve-and-merge')) return [];
+    const input = {
+      pr,
+      detail,
+      changeCount: this.changeCount(candidate),
+      now: this.now(this.taskOf(pr)),
+      policy: data.policy,
+      members: data.members
+    };
+    if (!onlyMyApproval(input, me, `pending:${userId}`)) return [];
+    const [node] = this.gated(
+      pr,
+      '批准并合并',
+      () =>
+        this.run({
+          type: 'approve_merge',
+          prId: pr.id,
+          candidateId: candidate.id,
+          expectedSource: candidate.source,
+          expectedTarget: candidate.target,
+          reason: reason.value,
+          expectedRevision: reviewRevision(detail.reviews, pr.id, userId)
+        }),
+      null,
+      { tone: 'primary', icon: 'git-merge', testid: 'pr-approve-merge' }
+    );
+    return [node];
+  }
+  /**
+   * 「通过后自动合并」（ADMIN-US-263 AC#6，`auto-merge`）：变更请求在审核中、主干保护有审批阶段时出现。人人看得到是否已开启与开启者
+   * （`auto-merge-status`）；持有合并权的成员另有开关（`auto-merge-toggle`，带 `data-enabled`）。已开启时：开启者已不在成员列表里、失去
+   * 合并权或授权代次变了，提前写明已失效（`auto-merge-lapsed`，下一次批准时服务端按同一条件清掉它）；条件已全部满足时写明自动合并只在批准
+   * 时触发、需由有合并权的成员手动合并（`auto-merge-manual`）。离线时开关保留、停用（AC#1）。
+   */
+  private autoMergeControls(pr: PullRequest, conditions: readonly MergeCondition[]): HTMLElement[] {
+    const data = this.controller.snapshot!;
+    if (pr.status !== 'review' || protectionOf(data.policy.stages) === 'none') return [];
+    const box = element('div', '', 'space-y-1 rounded-box bg-base-200/60 p-3 text-sm');
+    box.dataset['testid'] = 'auto-merge';
+    const flag = pr.autoMerge;
+    const status =
+      flag === null ?
+        element('p', '未开启通过后自动合并', 'break-words')
+      : element('p', tx('已开启通过后自动合并（{v0} 开启）', { v0: this.who(flag.by) }), 'break-words', true);
+    status.dataset['testid'] = 'auto-merge-status';
+    status.dataset['enabled'] = String(flag !== null);
+    box.append(status);
+    if (flag !== null) box.append(...this.autoMergeNotes(pr, flag, conditions));
+    if (!this.allows('auto-merge')) return [box];
+    const enabled = flag !== null;
+    const [toggle] = this.gated(
+      pr,
+      enabled ? '关闭自动合并' : '通过后自动合并',
+      () => this.run({ type: 'auto_merge', prId: pr.id, enabled: !enabled, expectedRevision: pr.revision }),
+      null,
+      { tone: 'ghost', icon: enabled ? 'x' : 'git-merge', size: 'sm', testid: 'auto-merge-toggle' }
+    );
+    toggle.dataset['enabled'] = String(enabled);
+    box.append(toggle);
+    return [box];
+  }
+  /** 已开启的自动合并的两种说明：提前看出的失效（{@link PullRequestView.autoMergeControls}），与条件已满足却不会自动触发。 */
+  private autoMergeNotes(
+    pr: PullRequest,
+    flag: NonNullable<PullRequest['autoMerge']>,
+    conditions: readonly MergeCondition[]
+  ): HTMLElement[] {
+    const muted = 'text-xs text-base-content/70 break-words';
+    const enabler = this.controller.snapshot!.members.find(member => member.id === flag.by);
+    const entitled = !!enabler && enabler.generation === flag.generation && enabler.permissions.includes('merge');
+    if (!entitled || this.taskOf(pr).head !== flag.source) {
+      const text = entitled ? '自动合并已失效：来源分支有了新版本' : '自动合并已失效：开启者已没有合并权，需重新开启';
+      const node = element('p', text, 'text-xs text-warning break-words');
+      node.dataset['testid'] = 'auto-merge-lapsed';
+      return [node];
+    }
+    if (!conditions.every(condition => condition.state === 'met')) return [];
+    const node = element('p', '条件已全部满足，但自动合并只在批准时触发：需由有合并权的成员手动合并', muted);
+    node.dataset['testid'] = 'auto-merge-manual';
+    return [node];
   }
   /**
    * 此刻的合并条件（`merge-conditions.ts` 的 `detailConditions()`，与服务端拒绝合并同一份规则与拼装）：「有改动」按读到的预览内容推导
@@ -1639,7 +1751,11 @@ export class PullRequestView {
       },
       () => focusCondition(gate?.key)
     );
-    actions.append(approve, back);
+    actions.append(
+      approve,
+      ...this.approveMergeButton(pr, detail, reason, current ? candidate : null, gate?.code ?? null),
+      back
+    );
     if (!why) return actions;
     const box = element('div', '', 'space-y-1');
     box.append(actions, why);
@@ -1702,7 +1818,7 @@ export class PullRequestView {
     if (!candidate || !this.controller.online) return null;
     const data = this.controller.snapshot!;
     const members = Object.fromEntries(data.members.map(member => [member.id, member]));
-    const excluded = reviewExclusion(pr, candidate);
+    const excluded = reviewExclusion(pr, candidate, detail.governance.branch);
     const assignment = stageAssignment(data.policy, members, detail.reviews, pr, candidate, excluded);
     return approvableBy(data.policy, members, assignment, excluded);
   }
@@ -1767,7 +1883,7 @@ export class PullRequestView {
     if (!candidate) return [];
     const data = this.controller.snapshot!;
     const members = Object.fromEntries(data.members.map(member => [member.id, member]));
-    const excluded = reviewExclusion(pr, candidate);
+    const excluded = reviewExclusion(pr, candidate, detail.governance.branch);
     const { uncounted } = stageAssignment(data.policy, members, detail.reviews, pr, candidate, excluded);
     const stages = detail.governance.stages;
     const hints: { stageId: string; node: HTMLElement }[] = [];
@@ -2416,6 +2532,8 @@ const reassignmentTexts: Readonly<Record<Reassignment | 'none', string>> = {
 /** 不合格原因的说明文案（中文原文）。 */
 const ineligibleTexts: Readonly<Record<ReviewIneligible, string>> = {
   author: '不能审核自己的变更请求',
+  owner: '你是这条分支的当前或历任所有者，不能审核它的变更请求',
+  'version-author': '你写过这条分支上的版本，不能审核它的变更请求',
   'not-assigned': '你不在任何审批阶段的审核人名单里',
   'manual-value': '你在当前合并预览上手动填写过取值，不能批准它'
 };

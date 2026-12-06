@@ -112,10 +112,14 @@ export function installSpaceAccessFixture(granted: readonly Permission[]): SyncW
     // 本机副本修复的登记（ADMIN-US-236）：夹具没有，内核每次变化取走的是空的
     takeLocalCopyReports: () => [],
     localMainHead: () => null,
+    // 数据模式比对（ADMIN-US-246）：夹具的应用与工作台一致
+    schemaDirection: () => 'ok' as const,
     pendingPull: async () => null,
     cloudBehind: async () => null,
     changed: () => controller.dispatchEvent(new Event('change')),
     teamDatabase: () => ({
+      // 可写打开的副本（ADMIN-US-246：与一致的数据模式比对相符，内核不重开）
+      rxdb: { readOnly: false },
       grantsStatus: () => 'known' as const,
       permits: (permission: Permission) => granted.includes(permission),
       onWrite: () => () => undefined

@@ -20,6 +20,7 @@ import {
   type Permission,
   type Presence,
   type PullRequestDetail,
+  type QuotaSettings,
   type Records,
   type Resolution,
   type RevocationSignal,
@@ -84,6 +85,7 @@ import {
 import type { PullSummary } from './pull-summary.js';
 import { mirrorMoveName } from './repair-dialog.js';
 import { indexedDbRepairStore, type RepairStore } from './repair-store.js';
+import { schemaDirection, type SchemaDirection } from './schema-gate.js';
 import { AuthSession, type MessageTone } from './session.js';
 import { pickWorkbench, sameSpace, type SpaceKey } from './space-directory.js';
 import { browserSpaceLock, spaceLocksSupported, type SpaceOperation } from './space-lock.js';
@@ -130,7 +132,7 @@ export type { PendingRequest } from './pending-requests.js';
 /** 团队页里 PR、本人任务与通知的窗口大小；「加载更早的…」每次再多读这么多。 */
 export const teamWindowSize = 50;
 /** 改动团队页内容的失效类别：收到它们时重读团队页，否则只读工作区行（修订号与审计总数）。 */
-const teamKinds: readonly SignalKind[] = ['members', 'policy', 'schema', 'tasks', 'prs', 'shared'];
+const teamKinds: readonly SignalKind[] = ['members', 'policy', 'schema', 'tasks', 'prs', 'shared', 'workspace'];
 /** 读工作台被拒、说明成员关系已没有的错误码（核对访问时据此锁定，ADMIN-US-233）。 */
 const lockingCodes: readonly string[] = ['forbidden', 'locked', 'revoked'];
 /** 改动全部 PR 详情推导依据的类别：成员与策略影响阶段进度，数据模式与共享头影响候选是否当前。 */
@@ -167,8 +169,11 @@ const offlineBlocked = '当前离线：联网后再试，离线时不会发出�
 export const updateFeature: SpaceFeatureKey = 'update-branch';
 /** 受邀人发出的命令：发起人还不是成员，读不到回执，也没有工作台要刷新。 */
 const inviteeCommands = ['accept_invite', 'decline_invite'];
-/** 本人的合并（合并到主干、一键合并到主干）：成功后本机主干快进到这次合并（ADMIN-US-235，契约 C07 显式边界的例外）。 */
-const mergeCommands = ['merge', 'merge_branch'];
+/**
+ * 本人的合并（合并到主干、一键合并到主干、批准并合并）：成功后本机主干快进到这次合并（ADMIN-US-235，契约 C07 显式边界的例外；批准并合并
+ * 见 ADMIN-US-263 AC#5）。批准时触发的自动合并不在此列：开启者与批准人的本机都不快进。
+ */
+const mergeCommands = ['merge', 'merge_branch', 'approve_merge'];
 const realtimeUnavailable = '实时连接暂不可用，可点「拉取」查看最新状态';
 const teamReadRetryPolicy = { attempts: 4, baseDelayMs: 500, maxDelayMs: 10_000 };
 /** 一组在线会话的比较键：与顺序无关，会话、成员或查看位置任一变化都会改变它。 */
@@ -307,6 +312,9 @@ export class CollaborationController extends EventTarget {
   };
   /** 正在跟随的全局身份变化（{@link CollaborationController.adoptIdentity}）：重连、登录之后等它落定。 */
   private identity: Promise<void> = Promise.resolve();
+  /** 部署级的配额设置（ADMIN-US-248，命令入口公开配置里的 `quota`），见 {@link CollaborationController.quotaSettings} */
+  private quotaConfig: QuotaSettings | null = null;
+  private quotaRead: Promise<void> | null = null;
   /** 会话是本控制器自己建的（没有传入全局会话）：释放控制器时一并释放。 */
   private readonly ownsSession: boolean;
   /** 取消订阅团队库的本地写入（打开着的任务）。 */
@@ -526,6 +534,8 @@ export class CollaborationController extends EventTarget {
   followed: string | null = null;
   /** 是否在线：随浏览器网络状态与最近一次云端请求更新。 */
   online = navigator.onLine;
+  /** 团队页上一次读到的时间（毫秒，ADMIN-US-248：「用量与配额」页写明上次读取时间，离线时显示的就是这一份） */
+  readAt = Date.now();
   /** 最近一条提示，通常是中文词条原文，由界面经词条表翻译后显示。 */
   message = '';
   /** 最近一条提示的语气：界面据此选提示条的图标与颜色。 */
@@ -539,6 +549,11 @@ export class CollaborationController extends EventTarget {
    * 会话失效引起的锁定不受它拦（安全优先），挂载方另外说明输入已随编辑界面丢弃。
    */
   unsavedInput = false;
+  /**
+   * 应用内置的数据模式编号（ADMIN-US-246 步骤二）：同步工作台内核在挂载时交进来（三端 `WORKBENCH_SCHEMA_VERSION`）；没交时为 null，
+   * 不比对。
+   */
+  appSchemaVersion: number | null = null;
   /** Supabase 认证客户端（全局会话的）；会话初始化完成后才存在。 */
   get auth(): SupabaseClient | undefined {
     return this.session.auth;
@@ -639,6 +654,23 @@ export class CollaborationController extends EventTarget {
    * @param key - 功能键
    * @returns 可用、停用及原因码或隐藏
    */
+  /**
+   * 部署级的配额设置（ADMIN-US-248，命令入口公开配置里的 `quota`）：用量区按它算没有覆盖时生效的配额。第一次要时读一次公开配置、读到后重绘，
+   * 之后用这一份（部署者改环境要重新部署，页面重新载入即读到新的）；还没读到或读不到（离线）时为 null。
+   */
+  quotaSettings(): QuotaSettings | null {
+    if (this.quotaRead === null && this.online)
+      this.quotaRead = this.api.config().then(
+        config => {
+          this.quotaConfig = config.quota;
+          this.changed();
+        },
+        () => {
+          this.quotaRead = null;
+        }
+      );
+    return this.quotaConfig;
+  }
   feature(key: SpaceFeatureKey): SpaceFeatureState {
     return spaceFeatureState(key, this.grants());
   }
@@ -2132,6 +2164,47 @@ export class CollaborationController extends EventTarget {
     return this.schemas.load(String(version));
   }
   /**
+   * 应用与工作台的数据模式比对（ADMIN-US-246 AC#6、AC#7）：应用内置的编号对工作台当前的编号（离线时是上次在线读到的）。任一边未知时为
+   * `ok`。
+   */
+  schemaDirection(): SchemaDirection {
+    return schemaDirection(this.appSchemaVersion, this.currentSchemaVersion());
+  }
+  /**
+   * 打开某个工作台副本时的比对（ADMIN-US-246 AC#6，内核的打开例程用）：离线进入时库打开在 {@link CollaborationController.workspace}
+   * 写入之前，所以按要打开的作用域取编号——团队页是这个工作台的取它，否则取此设备上次在线读到的。
+   * @param scope - 要打开的工作台副本
+   */
+  schemaDirectionFor(scope: SpaceScope): SchemaDirection {
+    const snapshot = this.snapshot;
+    const version =
+      snapshot && sameSpace(snapshot, scope) ? snapshot.schemaVersion : this.tasks.ledger.schemaVersion(scope);
+    return schemaDirection(this.appSchemaVersion, version);
+  }
+  /**
+   * 重开工作台副本（ADMIN-US-246 AC#6）：内核发现副本的只读与数据模式比对不符时调用——关掉打开着的分支与团队库，再按当前位置重新进入，
+   * 打开时内核按新的比对结果交出只读开关。本机副本已载入过，不重新下发；还没读到团队页（离线进入）时按离线进入的路径。
+   */
+  async reopenSpace(): Promise<void> {
+    demand(this.workspace && this.user, 'missing', '先进入工作台');
+    const workspace = this.workspace;
+    const user = this.user;
+    const epoch = this.generation;
+    const online = !!this.snapshot;
+    this.closeTask();
+    this.changed();
+    await this.tasks.detach();
+    if (online) await this.loadSpace(workspace, user, epoch);
+    else await this.enterSpaceOffline(pick(workspace));
+  }
+  /**
+   * 当前数据模式版本：有摘要时取摘要里的；离线进入（还没有摘要）时取上次在线读到的（ADMIN-US-239），此设备没读到过时为 null。
+   */
+  currentSchemaVersion(): number | null {
+    if (this.snapshot) return this.snapshot.schemaVersion;
+    return this.workspace ? this.tasks.ledger.schemaVersion(this.schemaScope()) : null;
+  }
+  /**
    * 读取讨论线程的处理历史（同步，时间正序）；工作区修订号变化后重新读取。还没有团队页（离线打开任务）时为 undefined，
    * 与其他只读入口一样不发请求。
    */
@@ -2446,7 +2519,9 @@ export class CollaborationController extends EventTarget {
       invitations: team.invitations,
       presence: [],
       auditCount: team.auditCount,
-      previews: team.previews
+      previews: team.previews,
+      usage: team.usage,
+      quota: team.quota
     };
   }
   /**
@@ -2475,6 +2550,7 @@ export class CollaborationController extends EventTarget {
       cache.retry();
     this.forgetRejoined(data);
     this.snapshot = { ...data, presence: this.visibleSessions(data) };
+    this.readAt = Date.now();
     // 主干保护进此设备的缓存（ADMIN-US-243）：离线时「主干保护」页只读显示上次读到的配置与读取时间
     if (this.user) {
       const scope = { userId: this.user.id, teamId: data.teamId, appId: data.appId };
@@ -2997,13 +3073,6 @@ export class CollaborationController extends EventTarget {
     };
     return next;
   }
-  /**
-   * 当前数据模式版本：有摘要时取摘要里的；离线进入（还没有摘要）时取上次在线读到的（ADMIN-US-239），此设备没读到过时为 null。
-   */
-  private currentSchemaVersion(): number | null {
-    if (this.snapshot) return this.snapshot.schemaVersion;
-    return this.workspace ? this.tasks.ledger.schemaVersion(this.schemaScope()) : null;
-  }
   /** 落盘清单所属的 用户 × 工作台。 */
   private schemaScope(): SpaceScope {
     demand(this.user, 'locked', '请联网验证身份后再打开工作台里的修改');
@@ -3303,10 +3372,14 @@ export class CollaborationController extends EventTarget {
         request.type === 'rename_task' ||
         request.type === 'archive_task' ||
         request.type === 'restore_task' ||
-        request.type === 'delete_task'
+        request.type === 'delete_task' ||
+        request.type === 'transfer_task' ||
+        request.type === 'answer_transfer' ||
+        request.type === 'cancel_transfer'
       ) ?
         request.taskId
-      : request.type === 'merge' ? (this.snapshot?.prs.find(pr => pr.id === request.prId)?.taskId ?? null)
+      : request.type === 'merge' || request.type === 'approve_merge' ?
+        (this.snapshot?.prs.find(pr => pr.id === request.prId)?.taskId ?? null)
       : null;
     if (!taskId) return { id: null, name: null };
     const name = this.snapshot?.tasks.find(task => task.id === taskId)?.name ?? this.task?.name ?? null;
@@ -3402,6 +3475,12 @@ export class CollaborationController extends EventTarget {
         }, 500)
       : undefined;
     try {
+      // 应用比工作台旧时首次载入同样停下，不导入部分版本（ADMIN-US-246 AC#7）：刷新载入新应用后重试
+      demand(
+        !this.spaceLoading || this.schemaDirection() !== 'app-older',
+        'schema-mismatch',
+        '应用有更新，刷新页面后可用'
+      );
       await this.current(this.tasks.enterSpace(scope, this.download(workspace), report, { resume }), epoch);
       this.spaceLoad = null;
     } catch (error) {

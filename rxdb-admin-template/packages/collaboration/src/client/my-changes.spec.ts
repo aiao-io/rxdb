@@ -133,6 +133,7 @@ function fakeWorkbench(initial: Partial<Scene> = {}) {
       checkedAt: scene.checkedAt,
       lastResult: null,
       landing: null,
+      uploadProgress: null,
       hint: null,
       branchUpdate: null,
       attention: scene.attention,

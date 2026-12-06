@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
 import { demand } from '../model.js';
@@ -49,6 +50,21 @@ try {
     });
     console.info(JSON.stringify(report, null, 2));
     if (report.status === 'rejected') process.exitCode = 1;
+  } else if (task === 'set-quota') {
+    // 设置工作台的配额覆盖值（ADMIN-US-248）：ADMIN_QUOTA_MAIN_VERSIONS、ADMIN_QUOTA_STORAGE_BYTES 给出新值，空串或不给表示取部署级默认值；
+    // 执行者是部署身份 deploy:<ADMIN_RELEASE_ID>，单独运行没有发布标识时生成一个并打印
+    const runId = process.env['ADMIN_RELEASE_ID'] || `manual-${randomUUID()}`;
+    const override = (name: string) => {
+      const raw = process.env[name];
+      return raw === undefined || raw === '' ? null : Number(raw);
+    };
+    const result = await new CollaborationRepository(pool).setQuota({
+      teamId: required('ADMIN_TEAM_ID'),
+      appId: required('ADMIN_APP_ID'),
+      quota: { versions: override('ADMIN_QUOTA_MAIN_VERSIONS'), storage: override('ADMIN_QUOTA_STORAGE_BYTES') },
+      runId
+    });
+    console.info(JSON.stringify({ runId, ...result }, null, 2));
   } else if (task === 'archive-audit') {
     const policy = auditArchivePolicy(process.env);
     console.info(`Collaboration audit events archived: ${await archiveAudit(pool, policy)}`, policy);

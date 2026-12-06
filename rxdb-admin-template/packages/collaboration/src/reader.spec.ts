@@ -74,6 +74,9 @@ const pr = (id: string, seq: number, task: string) => ({
   revision: 1,
   candidate_id: null,
   subscribers: ['alice'],
+  auto_merge_by: null,
+  auto_merge_generation: null,
+  auto_merge_source: null,
   seq
 });
 const task = (id: string, seq: number, owner = 'alice') => ({
@@ -92,8 +95,15 @@ const task = (id: string, seq: number, owner = 'alice') => ({
   deleted_at: null,
   state_revision: 0,
   state_changed_at: null,
-  state_changed_by: null
+  state_changed_by: null,
+  past_owners: [owner],
+  version_authors: [owner],
+  transfer_to: null,
+  transfer_by: null,
+  transfer_at: null
 });
+/** 详情里来源分支的两份审核资格名单（ADMIN-US-254）：缺省夹具里所有者 alice 也是唯一的版本作者。 */
+const aliceBranch = { ownerId: 'alice', pastOwners: ['alice'], versionAuthors: ['alice'] };
 
 describe('团队页只读取团队页需要的元数据，窗口外的不读', () => {
   it('先读工作区行，再并行读成员、邀请、最近的 PR、本人最近的任务与通知，最后按标识补读 PR 的来源任务', async () => {
@@ -439,7 +449,8 @@ describe('PR 详情与内容推导', () => {
         status: 'review',
         revision: 2,
         candidateId: 'cand',
-        subscribers: []
+        subscribers: [],
+        autoMerge: null
       },
       {
         members,
@@ -456,7 +467,9 @@ describe('PR 详情与内容推导', () => {
       threads: [{ id: 't', prId: 'pr' }],
       requests: [],
       // 计入各阶段的人由服务端按归入规则推导（ADMIN-US-263 AC#4）
-      stages: [{ id: 'review', name: '审核', minimum: 1, approved: 1, complete: true, approverIds: ['bob'] }]
+      stages: [{ id: 'review', name: '审核', minimum: 1, approved: 1, complete: true, approverIds: ['bob'] }],
+      // 来源分支的当前所有者与两份名单读自同一条分支投影（ADMIN-US-254）
+      branch: aliceBranch
     });
   });
   it('拦截项按分支推导（ADMIN-US-262 步骤五，AC#13）：另读同一条分支上其余未合并的变更请求的审核记录与未解决的必须处理讨论，与这一条的按写入顺序合在一起判定，写明拦在哪一条上；已合并的与别的分支上的不读', async () => {
@@ -528,7 +541,8 @@ describe('PR 详情与内容推导', () => {
         status: 'review',
         revision: 1,
         candidateId: null,
-        subscribers: []
+        subscribers: [],
+        autoMerge: null
       },
       { members, policy: { version: 2, stages: [] } }
     );
@@ -537,7 +551,8 @@ describe('PR 详情与内容推导', () => {
       blockers: [expect.objectContaining({ id: 'r2', prId: 'a', reviewerId: 'bob' })],
       threads: [{ id: 't-a', prId: 'a' }],
       requests: [{ id: 'a', title: '调价 A', status: 'closed', taskId: 'task', branch: '调价' }],
-      stages: []
+      stages: [],
+      branch: aliceBranch
     });
     // 这一条自己的审核记录与讨论照旧只有它的
     expect(detail.reviews.map(item => item.id)).toEqual(['r3']);
@@ -618,7 +633,8 @@ describe('PR 详情与内容推导', () => {
         status: 'review',
         revision: 1,
         candidateId: null,
-        subscribers: []
+        subscribers: [],
+        autoMerge: null
       },
       { members, policy: { version: 2, stages: [] } }
     );
@@ -627,7 +643,8 @@ describe('PR 详情与内容推导', () => {
       blockers: [expect.objectContaining({ id: 'r1', prId: 'a', reviewerId: 'bob' })],
       threads: [{ id: 't-a', prId: 'a' }],
       requests: [{ id: 'a', title: '调价 A', status: 'review', taskId: 'task', branch: '调价' }],
-      stages: []
+      stages: [],
+      branch: aliceBranch
     });
     const where = (view: string) =>
       queries.filter(entry => entry.view === view).map(entry => (entry.query as RowQuery).where);
@@ -683,7 +700,8 @@ describe('PR 详情与内容推导', () => {
         status: 'review',
         revision: 1,
         candidateId: null,
-        subscribers: []
+        subscribers: [],
+        autoMerge: null
       },
       { members, policy: { version: 2, stages: [] } }
     );
@@ -764,7 +782,8 @@ describe('PR 详情与内容推导', () => {
           status: 'review',
           revision: 1,
           candidateId: null,
-          subscribers: []
+          subscribers: [],
+          autoMerge: null
         },
         { members, policy: { version: 2, stages: [] } }
       );

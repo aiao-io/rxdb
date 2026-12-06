@@ -123,6 +123,10 @@ const shapes: Record<Command['type'], Record<string, Rule>> = {
   archive_task: { taskId: id, expectedRevision: integer },
   restore_task: { taskId: id, expectedRevision: integer },
   delete_task: { taskId: id, expectedRevision: integer },
+  // 分支移交（ADMIN-US-254）：分支标识、预期的状态修订号；发起另带接收方，答复另带接收或拒绝
+  transfer_task: { taskId: id, toId: id, expectedRevision: integer },
+  answer_transfer: { taskId: id, accept: boolean, expectedRevision: integer },
+  cancel_transfer: { taskId: id, expectedRevision: integer },
   pr: { id, taskId: id, title, description: text, target: oneOf('shared') },
   // 送审（ADMIN-US-262）：标题与说明的校验同 pr；变更请求的目标只有主干，请求里不接受目标（C12）
   submit: { id, taskId: id, title, description: text, expectedSource: id },
@@ -155,7 +159,18 @@ const shapes: Record<Command['type'], Record<string, Rule>> = {
   resolve_thread: { threadId: id, resolved: boolean, expectedRevision: integer },
   subscribe: { prId: id, subscribed: boolean },
   read_notice: { id },
-  merge: { prId: id, candidateId: id, expectedSource: id, expectedTarget: id }
+  merge: { prId: id, candidateId: id, expectedSource: id, expectedTarget: id },
+  // 批准并合并（ADMIN-US-263 AC#5）：批准与合并的并集；不选阶段，带阶段标识即是多余字段
+  approve_merge: {
+    prId: id,
+    candidateId: id,
+    expectedSource: id,
+    expectedTarget: id,
+    reason: text,
+    expectedRevision: integer
+  },
+  // 通过后自动合并的开关（ADMIN-US-263 AC#6）：变更请求与它的修订号
+  auto_merge: { prId: id, enabled: boolean, expectedRevision: integer }
 };
 /**
  * 解析器认得的全部命令类型（ADMIN-US-259）：审计事件文案登记表的完备性测试由它取全集，新增命令而不登记文案即失败。
@@ -169,7 +184,9 @@ export const unauditedCommands: readonly Command['type'][] = Object.freeze(['sub
  * 不经命令产生的审计动作（ADMIN-US-259）：可信初始化（`engine.ts` 的 `bootstrap()`）。之后不经命令产生的新动作由产生它的故事追加
  * （ADMIN-US-248 的设置配额）。
  */
-export const systemAuditActions: readonly string[] = Object.freeze(['bootstrap']);
+export const systemAuditActions: readonly string[] = Object.freeze(['bootstrap', 'set_quota']);
+/** 部署命令设置工作台配额的审计动作（ADMIN-US-248，不经命令产生，执行者是部署身份）。 */
+export const setQuotaAction = 'set_quota';
 /**
  * 对不可信 JSON 完整校验，拒绝客户端主体、任意表名和额外属性。登记信息里没有声明原起点的补成 null（ADMIN-US-256）：引擎与审计只见到
  * 一种写法。

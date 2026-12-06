@@ -91,9 +91,9 @@ describe('应用路由表（ADMIN-US-237：站点根是工作台，本机数据�
     expect(workbenchRoute().children).not.toContain(local);
   });
 
-  it('过渡重定向与旧地址：/dashboard、/search、/backup 到本机数据的同名页面；/s、/s/…、/collaboration 到旧地址重定向页；原来的空间子树与空间列表页没有了', async () => {
+  it('过渡重定向已全部下线（概览、搜索与备份都是工作台的页面，ADMIN-US-247、ADMIN-US-268）；/s、/s/…、/collaboration 到旧地址重定向页；原来的空间子树与空间列表页没有了', async () => {
     const children = shellRoute().children ?? [];
-    for (const path of ['dashboard', 'search']) expect(await componentName(childOf(path))).toBe('LocalRedirect');
+    expect(children.some(route => ['dashboard', 'search', 'backup'].includes(route.path ?? ''))).toBe(false);
     expect(await componentName(childOf('collaboration'))).toBe('LegacyRedirect');
     expect(await componentName(children.find(route => route.matcher === legacySpaceMatcher))).toBe('LegacyRedirect');
     expect(children.some(route => route.path === 's' || route.path?.startsWith('s/'))).toBe(false);
@@ -108,7 +108,7 @@ describe('应用路由表（ADMIN-US-237：站点根是工作台，本机数据�
   });
 });
 
-describe('站点根的重定向（ADMIN-US-237：概览交付之前落到第一个实体页）', () => {
+describe('站点根的重定向（ADMIN-US-247 AC#10：落到工作台的概览）', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   /** 站点根的重定向与实体页的占位，返回路由器。 */
@@ -118,23 +118,23 @@ describe('站点根的重定向（ADMIN-US-237：概览交付之前落到第一�
         provideZonelessChangeDetection(),
         provideRouter([
           { path: '', pathMatch: 'full', redirectTo: workbenchIndex },
-          { path: 'entities', component: RouteStub }
+          { path: 'dashboard', component: RouteStub }
         ])
       ]
     });
     return TestBed.inject(Router);
   }
 
-  it('站点根到 /entities', async () => {
+  it('站点根到 /dashboard', async () => {
     const router = indexRouter();
     await router.navigateByUrl('/');
-    expect(router.url).toBe('/entities');
+    expect(router.url).toBe('/dashboard');
   });
 
   it('保留查询参数与片段：邀请链接 /#join=… 要一路带到「还不是成员」页（AC#6）', async () => {
     const router = indexRouter();
     await router.navigateByUrl('/?view=x&tag=a&tag=b#join=abc');
-    expect(router.url).toBe('/entities?view=x&tag=a&tag=b#join=abc');
+    expect(router.url).toBe('/dashboard?view=x&tag=a&tag=b#join=abc');
   });
 });
 
@@ -157,8 +157,7 @@ describe('旧地址的匹配（ADMIN-US-237 AC#6）', () => {
 
 /** 外壳路由下的重定向页（过渡重定向与旧地址）：匹配时保持真实，别的页面换成占位。 */
 const isRedirectPage = (route: Route): boolean =>
-  route.matcher !== undefined ||
-  (!route.children && ['dashboard', 'search', 'collaboration'].includes(route.path ?? ''));
+  route.matcher !== undefined || (!route.children && ['collaboration'].includes(route.path ?? ''));
 
 /** 路由表里的页面换成带出口的占位（懒加载的重页面不进单测），子路由、重定向与匹配器保持原样。 */
 function stubPage(route: Route): Route {
@@ -207,23 +206,23 @@ describe('真实路由表的匹配（页面换成占位，重定向页保持真�
     ['/history', '/history', ['', '', 'history']],
     ['/notifications', '/notifications', ['', '', 'notifications']],
     ['/members', '/members', ['', '', 'members']],
-    // 站点根落到第一个实体页，保留查询与片段
-    ['/', '/entities', ['', '', 'entities']],
-    ['/?view=x#join=abc', '/entities?view=x#join=abc', ['', '', 'entities']],
+    // 站点根落到工作台的概览（ADMIN-US-247 AC#10），保留查询与片段；概览与搜索是工作台的页面
+    ['/', '/dashboard', ['', '', 'dashboard']],
+    ['/?view=x#join=abc', '/dashboard?view=x#join=abc', ['', '', 'dashboard']],
+    ['/dashboard?q=1#x', '/dashboard?q=1#x', ['', '', 'dashboard']],
+    ['/search', '/search', ['', '', 'search']],
     // 本机数据子树：不经过工作台布局
     ['/local', '/local', ['', 'local', '']],
     ['/local/dashboard', '/local/dashboard', ['', 'local', 'dashboard']],
     ['/local/entities/assets/Asset', '/local/entities/assets/Asset', ['', 'local', 'entities', ':namespace/:name']],
     ['/local/search?q=1', '/local/search?q=1', ['', 'local', 'search']],
     ['/local/backup', '/local/backup', ['', 'local', 'backup']],
-    // 过渡重定向：工作台的概览、搜索与备份交付之前到本机数据的同名页面，保留查询与片段
-    ['/dashboard?q=1#x', '/local/dashboard?q=1#x', ['', 'local', 'dashboard']],
-    ['/search', '/local/search', ['', 'local', 'search']],
+    // 概览、搜索（ADMIN-US-247）与备份（ADMIN-US-268）都是工作台的页面
     ['/backup', '/backup', ['', '', 'backup']],
     // 旧地址：到站点根或工作台的同名页面，保留查询与邀请片段
-    ['/s', '/entities', ['', '', 'entities']],
+    ['/s', '/dashboard', ['', '', 'dashboard']],
     ['/s/a~app/changes/p1?view=x#frag', '/changes/p1?view=x#frag', ['', '', 'changes/:id']],
-    ['/collaboration#join=abc', '/entities#join=abc', ['', '', 'entities']],
+    ['/collaboration#join=abc', '/dashboard#join=abc', ['', '', 'dashboard']],
     // 登录页在外壳之外，兜底不吞掉它
     ['/login', '/login', ['login']]
   ])('%s → %s', async (from, to, chain) => {
@@ -238,16 +237,16 @@ describe('真实路由表的匹配（页面换成占位，重定向页保持真�
     const ticket = { teamId: 'team~1', appId: 'assets', id: crypto.randomUUID(), token: crypto.randomUUID() };
     const fragment = new URLSearchParams({ join: JSON.stringify(ticket) }).toString();
     const { url } = await open(`/collaboration#${fragment}`);
-    expect(url).toMatch(/^\/entities#join=/);
+    expect(url).toMatch(/^\/dashboard#join=/);
     const link = new URL(url, 'https://app.invalid');
     expect(carriesInvitation(link.href)).toBe(true);
     expect(JSON.parse(new URLSearchParams(link.hash.slice(1)).get('join') ?? '{}')).toEqual(ticket);
   });
 
-  it.each(['/retired', '/a/b/c'])('未知地址 %s 回到工作台的第一个页面，保留查询与片段', async address => {
+  it.each(['/retired', '/a/b/c'])('未知地址 %s 回到工作台的首页（概览），保留查询与片段', async address => {
     expect(await open(`${address}?view=x#frag`)).toEqual({
-      url: '/entities?view=x#frag',
-      chain: ['', '', 'entities']
+      url: '/dashboard?view=x#frag',
+      chain: ['', '', 'dashboard']
     });
   });
 });

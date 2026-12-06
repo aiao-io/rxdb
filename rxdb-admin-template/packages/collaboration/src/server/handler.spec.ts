@@ -28,7 +28,11 @@ const setup = (
     repository: { operation: vi.fn(operation) },
     identities,
     origins: ['https://product.example'],
-    publicConfig: { supabaseUrl: 'https://project.supabase.test', supabaseKey: 'public-key' },
+    publicConfig: {
+      supabaseUrl: 'https://project.supabase.test',
+      supabaseKey: 'public-key',
+      quota: { versions: 100_000, storage: 1_000_000_000, share: 100, historyHint: 10_000 }
+    },
     ...options
   });
 const command = (url: string, body: unknown, headers: Record<string, string> = {}) =>
@@ -54,7 +58,11 @@ describe('fetch 风格的命令处理函数', () => {
     }
     expect(operation).toHaveBeenCalledTimes(3);
     const config = await handle(new Request('http://edge.test/admin-collaboration/config'));
-    expect(await config.json()).toEqual({ supabaseUrl: 'https://project.supabase.test', supabaseKey: 'public-key' });
+    expect(await config.json()).toEqual({
+      supabaseUrl: 'https://project.supabase.test',
+      supabaseKey: 'public-key',
+      quota: { versions: 100_000, storage: 1_000_000_000, share: 100, historyHint: 10_000 }
+    });
     // 只按整段匹配前缀：形似前缀的路径不会被截断成另一个接口
     const lookalike = await handle(
       command('http://edge.test/admin-collaborationx/workspaces/team/assets/commands', task)

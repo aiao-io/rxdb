@@ -120,6 +120,16 @@ const branchState =
       : { type, taskId: scene.branchId, expectedRevision: revision };
   };
 
+/** 编辑者那条已推送分支此刻的状态修订号（ADMIN-US-253 的状态行）。 */
+async function branchRevision(page: Page, scene: Scene): Promise<{ revision: number }> {
+  const [task] = await rows<{ state_revision: number }>(
+    page,
+    scene.fixture,
+    `admin_tasks?${scope(scene.fixture.workbench)}&id=eq.${scene.branchId}&select=state_revision`
+  );
+  return { revision: task.state_revision };
+}
+
 /** 功能权限表里每个功能的每条命令的探针，键是「功能键 › 命令」（同一条命令在不同的行里对象级条件可能不同）。 */
 const bypassProbes: Readonly<Record<string, Probe>> = {
   'write › upload': upload,
@@ -185,6 +195,25 @@ const bypassProbes: Readonly<Record<string, Probe>> = {
   'archive-branch › archive_task': branchState('archive_task'),
   'restore-branch › restore_task': branchState('restore_task'),
   'delete-branch › delete_task': branchState('delete_task'),
+  // 分支移交（ADMIN-US-254）：对编辑者那条已推送的分支，按它此刻的状态修订号。服务端先核对调用者的资格（发起与撤回：所有者有编辑权或
+  // 持有成员管理权；答复：有编辑权），在核对移交状态与接收方之前就以无权限拒绝
+  'transfer-branch › transfer_task': async (scene, side) => ({
+    type: 'transfer_task',
+    taskId: scene.branchId,
+    toId: scene.viewerId,
+    expectedRevision: (await branchRevision(side.page, scene)).revision
+  }),
+  'answer-transfer › answer_transfer': async (scene, side) => ({
+    type: 'answer_transfer',
+    taskId: scene.branchId,
+    accept: true,
+    expectedRevision: (await branchRevision(side.page, scene)).revision
+  }),
+  'cancel-transfer › cancel_transfer': async (scene, side) => ({
+    type: 'cancel_transfer',
+    taskId: scene.branchId,
+    expectedRevision: (await branchRevision(side.page, scene)).revision
+  }),
   'restore-version › task': branch,
   'comment › thread': thread(false),
   'comment › reply': async scene => ({ type: 'reply', threadId: scene.threadId, body: '绕过界面的回复', mentions: [] }),
@@ -233,6 +262,27 @@ const bypassProbes: Readonly<Record<string, Probe>> = {
       expectedTarget: current.head
     };
   },
+  // 批准并合并（ADMIN-US-263 AC#7）：缺审核权或合并权的角色都以无权限拒绝（合并权在触发时先核对，D-19）；编辑者是作者，同样被拒
+  'approve-and-merge › approve_merge': async (scene, side) => {
+    const { pr, current } = await prState(side.page, scene);
+    const candidate = current.candidates[pr.candidateId!];
+    return {
+      type: 'approve_merge',
+      prId: pr.id,
+      candidateId: candidate.id,
+      expectedSource: candidate.source,
+      expectedTarget: current.head,
+      reason: '',
+      expectedRevision: 0
+    };
+  },
+  // 通过后自动合并的开关（ADMIN-US-263 AC#7）：没有合并权的角色都以无权限拒绝
+  'auto-merge › auto_merge': async (scene, side) => ({
+    type: 'auto_merge',
+    prId: scene.prId,
+    enabled: true,
+    expectedRevision: (await prState(side.page, scene)).pr.revision
+  }),
   'members › member': async scene => ({
     type: 'member',
     userId: scene.viewerId,

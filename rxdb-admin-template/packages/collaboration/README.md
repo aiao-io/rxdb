@@ -346,6 +346,19 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 - 改动：检查未通过的标记 `diff-check-issue`（落在对应字段行上，不在改动字段里的落在记录行上），锚点 `id="diff:<key>:<record>[:<field>]"`。
 - 通知：被提及（`mentioned`，打开时定位到那条讨论）、被退回修改（`returned`）与已合并（`merged`）的通知行带对应的 `data-notice-kind`。
 
+### 批准并合并与通过后自动合并（ADMIN-US-263 步骤三）
+
+两条命令：`approve_merge`（批准与合并的并集：`prId`、`candidateId`、`expectedSource`、`expectedTarget`、`reason`、`expectedRevision`，服务端在同一
+事务里先批准再合并，审计写 `review` 与 `merge` 两条、带同一个操作标识，合并的结果带 `trigger: 'approve_merge'`）与 `auto_merge`（`prId`、
+`enabled`、`expectedRevision`，开启要合并权、变更请求在审核中、主干保护至少有一个审批阶段）。自动合并记在变更请求行的 `auto_merge_by`、
+`auto_merge_generation`、`auto_merge_source` 三列（迁移 `202612060263_auto_merge.sql`，投影 `admin_prs` 带出），批准到位时复核开启者与来源头后以开启者
+的身份合并（合并审计 `trigger: 'auto_merge'`、`mergedBy` 是开启者）；复核不过、来源有新版本、撤回或关闭时清掉，结果带 `autoMergeLapsed` 或
+`autoMergeCleared`，开启者（批准时复核不过另有作者）收到 `auto-merge-lapsed` 通知。
+
+- `pr-approve-merge`：「批准并合并」，只在同时持有审核与合并权、可以批准、且只差自己这一个批准（`merge-conditions.ts` 的 `onlyMyApproval()`）时出现；离线时保留停用。
+- `auto-merge`：变更请求在审核中、主干保护有审批阶段时的一块；`auto-merge-status`（带 `data-enabled`，写明开启者）、`auto-merge-toggle`（只对持有合并权的成员，带 `data-enabled`）、`auto-merge-lapsed`（开启者已失去合并权或来源已变，提前写明已失效）、`auto-merge-manual`（已开启且条件全部满足：只在批准时触发，需手动合并）。
+- 通知行 `data-notice-kind="auto-merge-lapsed"`，按原因（`permission`、`source-updated`、`withdrawn`、`closed`、`disabled`）各有一句。
+
 ### 邀请落地卡片与邀请页的标识（ADMIN-US-245）
 
 落地卡片（`src/client/invitation-card.ts`，三端同一份原生 DOM）出现在「还不是成员」页与无权访问页（曾是成员、此设备留有锁定副本）的说明上方，已是成员时出现在落地页面的内容区上方；
@@ -370,7 +383,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 ### 更新分支的标识（ADMIN-US-256）
 
-- 分支菜单里的「更新分支」`branch-update`（`role="menuitem"`，`data-position="branch"`）：当前位置是仅在此设备、已推送或审核中的我的分支并且落后主干、功能权限表判为可用（没有编辑权时不出现）时才有；做不了时保留、可聚焦，`aria-disabled` 并经 `aria-description` 读出原因，原因码在 `data-disabled-reason`（停用原因表，例如 `offline`、`change-request-open`）。
+- 分支菜单里的「更新分支」`branch-update`（`role="menuitem"`，`data-position="branch"`）：当前位置是仅在此设备、已推送或审核中的我的分支并且落后主干、功能权限表判为可用（没有编辑权时不出现）时才有；做不了时保留、可聚焦，`aria-disabled` 并经 `aria-description` 读出原因，原因码在 `data-disabled-reason`（停用原因表，例如 `offline`；ADMIN-US-257 起审核中的分支照常可用，不再有 `change-request-open`）。
 - 有冲突时先打开冲突处理对话框 `conflict-dialog`，带 `data-scene="update"`（变更请求里是 `change-request`），里面的标识同 ADMIN-US-255 的冲突面板（`conflict-item`、`conflict-use-source`、`conflict-use-target`、`conflict-confirm`、`conflict-cancel` 等），确认按钮写作「按所选更新分支」；取消与 Esc 零变化。
 - 确认框 `branch-update-confirm`（`data-kind`：`local` 仅在此设备、`pushed` 已推送）：`branch-update-lines` 里每行一个 `li`，逐行写明会发生什么；`branch-update-cancel` 与 `branch-update-accept`（已推送时写作「更新并推送」）。
 - 结果提示 `branch-update-result`（不是一轮、不带轮次，下一轮开始时清除）：`data-outcome` 取 `done`、`refused`，`data-kind` 同上；被定向检查拦下时每一项是 `branch-update-problem`（`data-record-id`）。接替状态与「更新前的历史」等其余标识随故事的后续步骤交付，登记见 ADMIN-US-227 的表。

@@ -57,13 +57,14 @@ describe('功能权限表（ADMIN-US-242 AC#7、AC#9）', () => {
     expect(spaceFeature('browse').requires).toEqual([['read']]);
   });
 
-  it('「设置」组在表里有四行：成员与权限、邀请成员、邀请记录、主干保护，所需权限都是 manage，菜单不出现、直达显示无权访问页（AC#9）', () => {
+  it('「设置」组在表里有五行：成员与权限、邀请成员、邀请记录、主干保护、用量与配额（ADMIN-US-248），所需权限都是 manage，菜单不出现、直达显示无权访问页（AC#9）', () => {
     const settings = spaceFeatures.filter(feature => feature.denied.kind === 'page');
     expect(settings.map(feature => [feature.key, feature.entries])).toEqual([
       ['members', ['space-members']],
       ['invite', ['space-invite']],
       ['invitations', ['space-invitations']],
-      ['protection', ['space-protection']]
+      ['protection', ['space-protection']],
+      ['usage', ['space-usage']]
     ]);
     for (const feature of settings) expect(feature.requires).toEqual([['read', 'manage']]);
     // 与对应的服务端命令及邀请投影一一对应
@@ -72,7 +73,8 @@ describe('功能权限表（ADMIN-US-242 AC#7、AC#9）', () => {
         members: ['member'],
         invite: ['invite'],
         invitations: ['invite', 'revoke_invite', 'admin_invitations'],
-        protection: ['policy']
+        protection: ['policy'],
+        usage: []
       }
     );
   });
@@ -132,6 +134,38 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
     expect(availableFor(preset('viewer'))).not.toContain('rename-branch');
   });
 
+  it('分支移交的三行（ADMIN-US-254，C09「移交」）：发起与撤回要编辑权或成员管理权（两组任一），接收与拒绝要编辑权；对象级条件由分支页与通知行按行判定，无权时隐藏', () => {
+    const rows = (['transfer-branch', 'answer-transfer', 'cancel-transfer'] as const).map(spaceFeature);
+    expect(rows.map(row => [row.key, row.requires, row.objects, row.denied, row.commands])).toEqual([
+      [
+        'transfer-branch',
+        [
+          ['read', 'edit'],
+          ['read', 'manage']
+        ],
+        ['owner-unless-manage'],
+        { kind: 'hidden' },
+        ['transfer_task']
+      ],
+      ['answer-transfer', [['read', 'edit']], ['transfer-recipient'], { kind: 'hidden' }, ['answer_transfer']],
+      [
+        'cancel-transfer',
+        [
+          ['read', 'edit'],
+          ['read', 'manage']
+        ],
+        ['transfer-party-unless-manage'],
+        { kind: 'hidden' },
+        ['cancel_transfer']
+      ]
+    ]);
+    expect(availableFor(preset('viewer'))).not.toContain('transfer-branch');
+    expect(availableFor(known('read', 'manage'))).toEqual(
+      expect.arrayContaining(['transfer-branch', 'cancel-transfer'])
+    );
+    expect(availableFor(known('read', 'manage'))).not.toContain('answer-transfer');
+  });
+
   it('五个预设与一名自定义成员（查看、评论、合并权）可用的功能逐项与表相符（AC#2）', () => {
     // 退出工作台（ADMIN-US-272）只要求是有效成员：每个角色都有
     expect(availableFor(preset('viewer'))).toEqual(['browse', 'browse-changes', 'leave-workbench', 'backup']);
@@ -158,6 +192,9 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
       'archive-branch',
       'restore-branch',
       'delete-branch',
+      'transfer-branch',
+      'answer-transfer',
+      'cancel-transfer',
       'refresh-preview',
       'manage-change-request',
       'restore-version',
@@ -170,7 +207,7 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
     expect(merger).toEqual(
       spaceFeatures
         .map(f => f.key)
-        .filter(key => !['dismiss-blocker', 'members', 'invite', 'invitations', 'protection'].includes(key))
+        .filter(key => !['dismiss-blocker', 'members', 'invite', 'invitations', 'protection', 'usage'].includes(key))
     );
     expect(availableFor(preset('admin'))).toEqual(spaceFeatures.map(feature => feature.key));
     // 自定义成员：有评论与合并到主干，没有写入口与批准（AC#2）

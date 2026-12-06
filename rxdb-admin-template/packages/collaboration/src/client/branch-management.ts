@@ -7,25 +7,29 @@
  * 只用控制器的公开入口，不改控制器的状态机：命令走 `run()`（串行队列、先查回执、幂等键），本机记录走 `tasks`，状态变化之后 `changed()`
  * 通知重绘。「不与我已有的分支重名」由本机判定（服务端看不到仅在此设备的分支）。
  */
-import { CollaborationError, demand, type Task } from '../model.js';
+import { CollaborationError, demand, type Member, type Task } from '../model.js';
 import type { BranchOverview } from '../reader.js';
+import { transferRecipients } from '../transfer.js';
 import { attentionActions, type AttentionItem } from './attention.js';
 import {
   branchRows,
   type BranchListFacts,
   type BranchManageAction,
   type BranchRow,
+  type BranchRows,
   type LocalBranchFact
 } from './branch-list.js';
 import type { CollaborationController } from './controller.js';
+import { personName, shortId } from './format.js';
 import { historyPath } from './history-view.js';
 import { sameSpace, workbenchPath } from './space-directory.js';
 import type { Context, TaskEntry } from './task-ledger.js';
+import { tx } from './translate.js';
 
 /** 分支页要的数据与动作；单测可以换一份桩。 */
 export interface BranchesSource {
-  /** 两个分区的行 */
-  rows(): { mine: BranchRow[]; archived: BranchRow[] };
+  /** 四组行：我的分支、我的已归档、团队分支与同事的已归档分支（ADMIN-US-254） */
+  rows(): BranchRows;
   /** 订阅变化；返回取消订阅 */
   subscribe(listener: () => void): () => void;
   /** 读一次已登记分支的概览（领先、落后、最近推送与变更请求）；离线时什么都不做 */
@@ -39,7 +43,33 @@ export interface BranchesSource {
   changesPath(row: BranchRow): string;
   /** 关联的变更请求页 */
   requestPath(row: BranchRow): string | null;
+  /**
+   * 团队分支（ADMIN-US-254 AC#3）：这一次会话里最近一次读到的时间（毫秒，不落盘）；从未读到过为 null。离线时分区据此写明读取时间
+   */
+  teamReadAt(): number | null;
+  /** 此刻是否在线（团队分支离线时只写需要联网的说明） */
+  online(): boolean;
+  /** 一个人的显示名：成员显示邮箱，已离开工作台的成员写「已离开的成员」加短标识（ADMIN-US-254） */
+  personName(userId: string): string;
+  /** 移交对话框里可选的接收方：有编辑权的其他有效成员（`transfer.ts` 的 `transferRecipients()`） */
+  recipients(row: BranchRow): Member[];
+  /** 发起移交（ADMIN-US-254） */
+  transfer(row: BranchRow, toId: string): Promise<void>;
+  /** 撤回尚未答复的移交 */
+  cancelTransfer(row: BranchRow): Promise<void>;
+  /** 接收或拒绝待我接收的移交 */
+  answerTransfer(row: BranchRow, accept: boolean): Promise<void>;
 }
+
+/** 团队分支一次读的最近分支条数（工作台里全部已登记的分支，按写入顺序；超过时只列最近的）。 */
+const teamWindow = 200;
+
+/** 移交动作与功能权限表的行（ADMIN-US-254）。 */
+const transferFeatures = {
+  transfer: 'transfer-branch',
+  'transfer-cancel': 'cancel-transfer',
+  'transfer-accept': 'answer-transfer'
+} as const;
 
 /** 管理动作与功能权限表的行。 */
 const manageFeatures = {
@@ -60,6 +90,9 @@ export class BranchManagement implements BranchesSource {
   #sweeping = false;
   /** 清理过（或试过）的分支：每条只试一次，失败不反复重试 */
   readonly #swept = new Set<string>();
+  /** 这一次会话读到的团队分支与读取时间（ADMIN-US-254 AC#3：离线前读到的行保留并标明读取时间，不落盘） */
+  #team: Task[] | null = null;
+  #teamAt: number | null = null;
 
   /**
    * @param controller - 协作控制器
@@ -70,9 +103,9 @@ export class BranchManagement implements BranchesSource {
     this.#pushable = pushable;
   }
 
-  rows(): { mine: BranchRow[]; archived: BranchRow[] } {
+  rows(): BranchRows {
     const facts = this.facts();
-    return facts ? branchRows(facts) : { mine: [], archived: [] };
+    return facts ? branchRows(facts) : { mine: [], archived: [], team: [], teamArchived: [] };
   }
 
   subscribe(listener: () => void): () => void {
@@ -97,6 +130,7 @@ export class BranchManagement implements BranchesSource {
       userId: user.id,
       local: entries.filter(entry => !entry.registered && entry.nameSource !== 'unnamed').map(localFact),
       tasks: controller.snapshot?.tasks ?? registered.map(entry => rememberedTask(entry, user.id)),
+      team: this.#team,
       prs: controller.snapshot?.prs ?? [],
       overview: this.#overview,
       unpushed: new Map(registered.map(entry => [entry.context.taskId, entry.unpushed])),
@@ -107,7 +141,14 @@ export class BranchManagement implements BranchesSource {
         (Object.keys(manageFeatures) as BranchManageAction[]).filter(
           action => controller.feature(manageFeatures[action]).state === 'available'
         )
-      )
+      ),
+      transfer: new Set(
+        (Object.keys(transferFeatures) as (keyof typeof transferFeatures)[]).filter(
+          action => controller.feature(transferFeatures[action]).state === 'available'
+        )
+      ),
+      manager: controller.grants().permissions.includes('manage'),
+      members: Object.fromEntries((controller.snapshot?.members ?? []).map(member => [member.id, member]))
     };
   }
 
@@ -116,7 +157,12 @@ export class BranchManagement implements BranchesSource {
     const workspace = controller.workspace;
     const user = controller.user;
     if (!workspace || !user || !controller.online || !controller.snapshot) return;
-    const owned = controller.snapshot.tasks.filter(task => task.ownerId === user.id && !task.deletedAt);
+    // 团队分支（ADMIN-US-254）：工作台里最近登记的分支（不按所有者过滤），同事名下的进「团队分支」与「全部成员」筛选
+    this.#team = (await controller.reader.branches(workspace, { limit: teamWindow, ids: [] })).tasks;
+    this.#teamAt = Date.now();
+    const owned = [...controller.snapshot.tasks, ...this.#team].filter(
+      (task, index, all) => !task.deletedAt && all.findIndex(other => other.id === task.id) === index
+    );
     // 分支头或主干头变了才重读：同一份团队页不重复发请求
     const key = [controller.snapshot.head, ...owned.map(task => `${task.id}:${task.head}`)].join('|');
     if (key === this.#overviewFor) return;
@@ -181,6 +227,41 @@ export class BranchManagement implements BranchesSource {
 
   requestPath(row: BranchRow): string | null {
     return row.request ? workbenchPath(`changes/${row.request.id}`) : null;
+  }
+
+  teamReadAt(): number | null {
+    return this.#teamAt;
+  }
+
+  online(): boolean {
+    return this.#controller.online;
+  }
+
+  personName(userId: string): string {
+    const controller = this.#controller;
+    const members = controller.snapshot?.members ?? [];
+    if (members.some(member => member.id === userId) || controller.user?.id === userId)
+      return personName(members, userId, controller.user);
+    return tx('已离开的成员 {v0}', { v0: shortId(userId) });
+  }
+
+  recipients(row: BranchRow): Member[] {
+    return transferRecipients(this.#controller.snapshot?.members ?? [], row.ownerId);
+  }
+
+  async transfer(row: BranchRow, toId: string): Promise<void> {
+    await this.#controller.run({ type: 'transfer_task', taskId: row.id, toId, expectedRevision: row.revision });
+    await this.#refreshTeam();
+  }
+
+  async cancelTransfer(row: BranchRow): Promise<void> {
+    await this.#controller.run({ type: 'cancel_transfer', taskId: row.id, expectedRevision: row.revision });
+    await this.#refreshTeam();
+  }
+
+  async answerTransfer(row: BranchRow, accept: boolean): Promise<void> {
+    await this.#controller.run({ type: 'answer_transfer', taskId: row.id, accept, expectedRevision: row.revision });
+    await this.#refreshTeam();
   }
 
   /**
@@ -252,6 +333,12 @@ export class BranchManagement implements BranchesSource {
     controller.changed();
   }
 
+  /** 移交之后重读团队分支（团队页由失效通知重读，团队分支是分支页自己读的）。 */
+  async #refreshTeam(): Promise<void> {
+    this.#overviewFor = '';
+    await this.refreshOverview();
+  }
+
   /** 我已有的分支名称（本机仅在此设备的与团队页里我名下的，都不含已删除的），除去 `except` 这一条。 */
   #names(except: string): string[] {
     const facts = this.facts();
@@ -308,7 +395,10 @@ function rememberedTask(entry: TaskEntry, userId: string): Task {
     deletedAt: null,
     stateRevision: 0,
     stateChangedAt: null,
-    stateChangedBy: null
+    stateChangedBy: null,
+    pastOwners: [userId],
+    versionAuthors: [userId],
+    transfer: null
   };
 }
 

@@ -59,7 +59,8 @@ const pullRequest = (id: string, title: string, status: PullRequest['status'] = 
   status,
   revision: 1,
   candidateId: null,
-  subscribers: ['alice']
+  subscribers: ['alice'],
+  autoMerge: null
 });
 function setup(
   notifications: Notice[],
@@ -291,5 +292,84 @@ describe('通知', () => {
     const { view, controller } = setup([notice('n1')], true);
     [...view.querySelectorAll('button')].find(node => node.textContent === '加载更早的通知')!.click();
     await vi.waitFor(() => expect(controller.loadEarlierNotices).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe('移交通知（ADMIN-US-254）', () => {
+  const offered = (id: string, at: number, read = false): Notice => ({
+    id,
+    userId: 'alice',
+    prId: null,
+    threadId: null,
+    candidateId: null,
+    read,
+    at: 1,
+    kind: 'branch-transfer-offered',
+    details: { taskId: 'p', fromId: 'jia', toId: 'alice', byId: 'jia', offeredAt: at }
+  });
+  const task = (transfer: { toId: string; byId: string; at: number } | null) => ({
+    id: 'p',
+    name: '调价',
+    ownerId: 'jia',
+    stateRevision: 1,
+    deletedAt: null,
+    succeededBy: null,
+    transfer
+  });
+  function draw(notifications: Notice[], transfer: { toId: string; byId: string; at: number } | null, edit = true) {
+    const snapshot = {
+      unread: notifications.filter(item => !item.read).length,
+      notifications,
+      prs: [],
+      tasks: [task(transfer)],
+      members: [
+        { id: 'alice', email: 'alice@example.test', permissions: edit ? ['read', 'edit'] : ['read'], active: true },
+        { id: 'jia', email: 'jia@example.test', permissions: ['read', 'edit'], active: true }
+      ],
+      invitations: [],
+      earlier: { prs: false, tasks: false, notices: false }
+    } as unknown as WorkspaceSummary;
+    const run = vi.fn(async (command: Record<string, unknown>) => command);
+    const controller = {
+      snapshot,
+      user: { id: 'alice', email: 'alice@example.test', verified: true },
+      heldNotices: new Set<string>(),
+      run,
+      feature: () => ({ state: edit ? 'available' : 'hidden' })
+    };
+    const perform: Perform = async work => void (await work());
+    return { view: notificationsView(controller as unknown as CollaborationController, perform, vi.fn()), run };
+  }
+
+  it('AC#4：待答复时写明谁要移交哪条分支与接收后的后果，行下有接收与拒绝，发答复命令（带状态修订号）并标为已读', async () => {
+    const { view, run } = draw([offered('n1', 5)], { toId: 'alice', byId: 'jia', at: 5 });
+    const item = view.querySelector<HTMLElement>('[data-notice-kind="branch-transfer-offered"]')!;
+    expect(item.textContent).toContain('jia@example.test 要把分支「调价」移交给你');
+    expect(item.textContent).toContain('接收后你不能审核这条分支的变更请求');
+    expect(view.querySelector('[data-testid="notice-transfer-decline"]')).not.toBeNull();
+    view.querySelector<HTMLElement>('[data-testid="notice-transfer-accept"]')!.click();
+    await vi.waitFor(() =>
+      expect(run.mock.calls.map(([command]) => command)).toEqual([
+        { type: 'answer_transfer', taskId: 'p', accept: true, expectedRevision: 1 },
+        { type: 'read_notice', id: 'n1' }
+      ])
+    );
+  });
+
+  it('AC#5、AC#8：撤回之后写明已撤回，接收方失去编辑权之后写明已失效，都不再有接收与拒绝', () => {
+    const withdrawn = draw([offered('n1', 5)], null).view;
+    const state = (view: HTMLElement) =>
+      view.querySelector<HTMLElement>('[data-testid="notice-transfer-state"]')!.dataset['state'];
+    expect(state(withdrawn)).toBe('withdrawn');
+    expect(withdrawn.querySelector('[data-testid="notice-transfer-accept"]')).toBeNull();
+    const expired = draw([offered('n1', 5)], { toId: 'alice', byId: 'jia', at: 5 }, false).view;
+    expect(state(expired)).toBe('expired');
+    expect(expired.querySelector('[data-testid="notice-transfer-accept"]')).toBeNull();
+  });
+
+  it('已被接收写明对方与分支', () => {
+    const accepted = { ...offered('n2', 5), kind: 'branch-transferred', userId: 'jia' } as Notice;
+    const view = draw([accepted], null).view;
+    expect(view.querySelector('[data-notice-kind="branch-transferred"]')!.textContent).toContain('接收了分支「调价」');
   });
 });

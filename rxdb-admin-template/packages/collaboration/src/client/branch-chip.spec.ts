@@ -742,17 +742,15 @@ describe('分支菜单里的更新分支（ADMIN-US-256）', () => {
     expect(host.querySelector('[data-testid="branch-menu"]')).toBeNull();
 
     const reason = {
-      code: 'change-request-open' as const,
-      reason: '这条分支有进行中的变更请求',
-      next: '在变更请求里处理冲突，或先撤回变更请求后再更新'
+      code: 'offline' as const,
+      reason: '当前离线',
+      next: '联网后再试：更新已推送的分支要一并推送'
     };
     const disabled = menuWith({ ...behind, state: 'in-review', update: { disabledReason: reason } });
     const gated = disabled.menu.querySelector<HTMLElement>('[data-testid="branch-update"]')!;
     expect(gated.getAttribute('aria-disabled')).toBe('true');
-    expect(gated.dataset['disabledReason']).toBe('change-request-open');
-    expect(gated.getAttribute('aria-description')).toBe(
-      '这条分支有进行中的变更请求。在变更请求里处理冲突，或先撤回变更请求后再更新'
-    );
+    expect(gated.dataset['disabledReason']).toBe('offline');
+    expect(gated.getAttribute('aria-description')).toBe('当前离线。联网后再试：更新已推送的分支要一并推送');
     gated.focus();
     expect(document.activeElement).toBe(gated);
     gated.click();

@@ -475,7 +475,11 @@ describe('已归档与已删除的分支不能再写入（ADMIN-US-253 步骤二
         deletedAt: null,
         stateRevision: 0,
         stateChangedAt: null,
-        stateChangedBy: null
+        stateChangedBy: null,
+        // 两份审核资格名单（ADMIN-US-254）：另存的人是唯一的历任所有者，版本作者并入原分支的
+        pastOwners: [owner.id],
+        versionAuthors: [owner.id],
+        transfer: null
       });
       expect(await act(state, rename(state, 'saved', '另存后改名'))).toMatchObject({ revision: 1 });
     }

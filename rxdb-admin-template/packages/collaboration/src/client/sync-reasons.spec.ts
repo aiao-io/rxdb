@@ -43,8 +43,6 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
       'local-copy',
       'running',
       'diverged',
-      // ADMIN-US-256：分支有进行中的变更请求时停「更新分支」，排在分叉之后（ADMIN-US-257 交付时删）
-      'change-request-open',
       // ADMIN-US-253：分支已在另一台设备删除，排在 ADMIN-US-254 的移交（尚未登记）之后、branch-closed 之前
       'branch-deleted',
       'branch-closed',
@@ -215,12 +213,12 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
 });
 
 describe('更新分支的停用原因（ADMIN-US-256 步骤二）', () => {
-  const pushed = { registered: true, changeRequestOpen: false, unfinishedUpload: false };
-  const local = { registered: false, changeRequestOpen: false, unfinishedUpload: false };
+  const pushed = { registered: true, unfinishedUpload: false };
+  const local = { registered: false, unfinishedUpload: false };
   const update = (facts: typeof pushed, change: Partial<SyncReasonState> = {}) =>
     syncDisabledReason('update', { ...ready, update: facts, ...change });
 
-  it('更新分支的停用原因按表中次序：已推送分支离线与会话过期才停，仅在此设备离线不停；进行中变更请求为 change-request-open 且排在 diverged 之后', () => {
+  it('更新分支的停用原因按表中次序：已推送分支离线与会话过期才停，仅在此设备离线不停；进行中的变更请求不再停用（ADMIN-US-257 删去 change-request-open）', () => {
     expect(update(pushed)).toBeNull();
     expect(update(local)).toBeNull();
     expect(update(pushed, { online: false })?.code).toBe('offline');
@@ -233,13 +231,6 @@ describe('更新分支的停用原因（ADMIN-US-256 步骤二）', () => {
     expect(update(pushed, { schema: 'app-older' })?.code).toBe('schema-mismatch');
     expect(update(pushed, { running: 'pull' })?.code).toBe('running');
     expect(update(pushed, { diverged: true })?.code).toBe('diverged');
-    const open = { ...pushed, changeRequestOpen: true };
-    expect(update(open)).toEqual({
-      code: 'change-request-open',
-      reason: '这条分支有进行中的变更请求',
-      next: '在变更请求里处理冲突，或先撤回变更请求后再更新'
-    });
-    expect(update(open, { diverged: true })?.code).toBe('diverged');
     // 没有编辑权不是停用原因（入口不出现），推送才用的几条也不停它
     expect(update(pushed, { canEdit: false, role: 'viewer' })).toBeNull();
     expect(update(pushed, { pushable: 0, pushed: false })).toBeNull();
