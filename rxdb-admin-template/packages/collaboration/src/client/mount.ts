@@ -310,6 +310,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   };
   /** 通知要定位的讨论线程属于哪个 PR：离开这个 PR 的讨论就不再定位。 */
   let focusPr: string | null = null;
+  /** 刚定位过的讨论（{@link keepLandedThread}）；用户动手或离开这条变更请求之后为 null。 */
+  let landedThread: string | null = null;
   /** 上一次重绘的账号 × 团队 × 应用：变了，PR 的选中状态就属于上一个上下文。 */
   let renderedContext = '';
   /** 正在加入工作台：控制器随之进入工作台，这期间清单还没重读，不能因此判为不是成员（见 {@link enterRoute}）。 */
@@ -667,6 +669,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   };
   document.addEventListener('click', closeMenus);
   host.addEventListener('keydown', escapeMenus);
+  for (const type of ['wheel', 'pointerdown', 'keydown'] as const) host.addEventListener(type, releaseLandedThread);
   window.addEventListener('hashchange', hashChanged);
   function renderPage() {
     stale = false;
@@ -716,6 +719,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     body.className =
       layout.aside.length ? 'grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]' : 'flex flex-col gap-4';
     if (prs.focusThread) focusThread(prs.focusThread);
+    else keepLandedThread();
     // 草稿键不含当前分支：评论、回复这些输入属于变更请求，不属于位置，另一个标签页换了位置之后未发送的文字与焦点照旧保留（ADMIN-US-250 AC#12）
     formDrafts.restore(
       JSON.stringify([controller.user?.id, controller.workspace?.teamId, controller.workspace?.appId, prs.selected]),
@@ -961,6 +965,26 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     thread.scrollIntoView({ block: 'center' });
     thread.focus({ preventScroll: true });
     prs.focusThread = null;
+    landedThread = threadId;
+  }
+  /**
+   * 定位之后、用户动手之前（滚轮、按键、按下指针）详情里还在陆续载入的区块（改动、合并预览）会把讨论挤出视口：每次重绘若它已不在视口里，
+   * 再滚回去一次，焦点不动（ADMIN-US-265：通知点开或刷新之后仍落在这条讨论上）。离开这条变更请求或用户动手之后不再管。
+   */
+  function keepLandedThread() {
+    if (!landedThread) return;
+    if (view !== 'prs' || prs.selected !== focusPr) {
+      landedThread = null;
+      return;
+    }
+    const thread = host.querySelector<HTMLElement>(`#thread-${CSS.escape(landedThread)}`);
+    const box = thread?.getBoundingClientRect();
+    if (!thread || !box?.height) return;
+    if (box.bottom < 0 || box.top > window.innerHeight) thread.scrollIntoView({ block: 'center' });
+  }
+  /** 用户动手之后不再把讨论滚回视口。 */
+  function releaseLandedThread() {
+    landedThread = null;
   }
   /**
    * 页头下方的提示：最近一条提示与待确认的请求。最近一条提示在未登录时也显示：
@@ -1377,6 +1401,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     controller.removeEventListener('change', sweepBranches);
     document.removeEventListener('click', closeMenus);
     host.removeEventListener('keydown', escapeMenus);
+    for (const type of ['wheel', 'pointerdown', 'keydown'] as const)
+      host.removeEventListener(type, releaseLandedThread);
     controller.removeEventListener('change', change);
     unsubscribeHint();
     host.removeEventListener('focusout', leaveInput);

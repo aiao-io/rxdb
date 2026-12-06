@@ -2855,7 +2855,9 @@ export class CollaborationController extends EventTarget {
    */
   private pinPresenceBranches(presence: readonly Presence[]): void {
     const known = new Set([...this.snapshot!.tasks.map(task => task.id), ...this.presenceTaskIds]);
-    const missing = [...new Set(presence.flatMap(session => session.branchId ?? []))].filter(id => !known.has(id));
+    // 自己所在的分支名称本机就有（刚首次推送登记时团队页可能还没带上它），不为它重读
+    const others = presence.filter(session => session.userId !== this.user?.id);
+    const missing = [...new Set(others.flatMap(session => session.branchId ?? []))].filter(id => !known.has(id));
     if (!missing.length) return;
     this.presenceTaskIds = [...this.presenceTaskIds, ...missing];
     void this.refresh().catch(error => this.failure(error));

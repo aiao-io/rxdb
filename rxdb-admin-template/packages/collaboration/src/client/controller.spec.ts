@@ -3624,11 +3624,23 @@ describe('Realtime Presence 与撤权（ADMIN-US-219 AC#3、AC#4）', () => {
     });
     status('SUBSCRIBED');
     expect(channel.track).toHaveBeenLastCalledWith({ userId: 'alice', prId: null, recordId: null, branchId: 'task' });
+    controller.snapshot = {
+      ...controller.snapshot!,
+      members: [
+        ...controller.snapshot!.members,
+        { id: 'bob', email: 'bob@example.test', permissions: ['read', 'edit'], generation: 1, active: true }
+      ]
+    };
     team.mockClear();
-    presence({ s1: [{ userId: 'alice', prId: null, recordId: null, branchId: 'task-colleague' }] });
+    // 自己所在的分支不为它重读（本机有名称）
+    presence({ s1: [{ userId: 'alice', prId: null, recordId: null, branchId: 'task-mine-new' }] });
+    await Promise.resolve();
+    expect(team).not.toHaveBeenCalled();
+    presence({ s2: [{ userId: 'bob', prId: null, recordId: null, branchId: 'task-colleague' }] });
     await vi.waitFor(() => expect(team).toHaveBeenCalledTimes(1));
     expect(team.mock.calls[0][2].taskIds).toContain('task-colleague');
-    presence({ s1: [{ userId: 'alice', prId: 'pr', recordId: null, branchId: 'task-colleague' }] });
+    expect(team.mock.calls[0][2].taskIds).not.toContain('task-mine-new');
+    presence({ s2: [{ userId: 'bob', prId: 'pr', recordId: null, branchId: 'task-colleague' }] });
     await Promise.resolve();
     expect(team).toHaveBeenCalledTimes(1);
   });
