@@ -1,5 +1,13 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 生产部署 `75112ae0` 只读复验
+
+核对工具来自 `b24e9f23d`；darwin arm64，Node 26.12.0，Chromium 159.0.8154.6。运行 `preflight-production`、`inspect-live`、`verify-domains` 与 `verify-aiao-code`。以[此前入库的 `main-PTWH67XJ.js` 冻结候选](evidence/2026-12-06/post-f84bcf24a-targeted-verification.json)绑定预期入口。Pages 在验收前后均报告同一部署（`main`，源 `e7e2450`）；新摘要在独立地址、两个生产别名以及两种请求头下 **6/6** 一致，旧摘要 **0/6**。单独复查别名的隔离与防嵌入响应头 **4/4**。
+
+真实 Chromium 双域入口 **6/6**、合成数据隔离 **14/14**、真实 Aiao Code **9/9**。两域分别由真实 Service Worker 处理浏览器断网重载，回读合成文件夹、备忘录与深色设置；浏览器判定可安装，但没有执行系统安装或 PWA 跨版本升级。
+
+逐文件严格对账不包含在此通过结论。没有上传、修改边缘或验收 `main-ACHPFC2I.js` 的生产发布，也不抵扣原生和异机验收。[完整回执与复验方法](evidence/2026-12-06/web-production-75112ae0-readback.json)。
+
 ## 2026-12-06 Finder 修复与托管配置合入后的产品门禁
 
 `b7bae3226` 的 `main-ACHPFC2I.js` 产品总门禁未通过（退出 **1**）；Chromium 主冒烟 **77/80**，7 次组内重试，真实 Docker 网关 **10/10**（0 跳过）。失败目标：`aiao-desktop-e2e:e2e`。前后冻结副本与实际构建一致。[逐组结果](evidence/2026-12-06/finder-and-release-sync-product-gate.json)。没有发布，不代替全仓、原生实机或异机验收。
@@ -90,7 +98,7 @@
 
 从干净提交 `9d0f97e43` 启动串行 `aiao-desktop:verify`，Nx 退出 **0**。冻结副本和本机 build 的 **638/638** 个文件与原候选一致（`main-6JRYQMC3.js`）；Aiao Code 构建另以 **755** 个文件的集合摘要对账。Chromium 主冒烟 **77/77**，原红项 `lazy-loading` 首次通过（18.8 s）。没有整组重试。真实本机 Docker 网关浏览器 **10/10、0 跳过**；Aiao Code 文件、夹具、初始工作区和 US-214 AC#14 通过。Nx 显示本机缓存 **54/78**，其中包含输出已匹配的任务；Web 单测结果为本机缓存的 **3071/3071**，不算本轮重跑。运行中快进到 `6883e267d` 的增量只涉及需求与 Mac 离线交接工具、目标配置；Web、E2E、网关、Aiao Code 和原生宿主运行源码未变，后执行的工具／需求目标可能读到增量。不代替全仓 affected、真实设备、异机 LAN 或生产发布。[门禁终态、逐组结果、缓存与产物指纹](evidence/2026-12-06/product-verify-current-corrected.json)。
 
-## 2026-12-06 10:34 最新生产入口只读复验
+## 2026-12-06 10:34 旧生产 `fc005f99` 入口只读复验
 
 Pages 部署列表仍报 `fc005f99`（`main`，源 `06f9bc3`）。用独立留存的旧入口摘要，普通 HTTP 的两个生产域及 Pages 域的 Chromium 请求头版本都匹配；只有 `desktop.aiao.io` 的 Chromium 请求头版本仍返回与此前相同的改写字节。`preflight-production` 和 `inspect-live` 均退出 **1**。本轮只有读取，没有改边缘或上传，也没有把请求头检查记为真实浏览器通过。[复验原始摘要](evidence/2026-12-06/web-production-entry-current-readonly.json)。
 
