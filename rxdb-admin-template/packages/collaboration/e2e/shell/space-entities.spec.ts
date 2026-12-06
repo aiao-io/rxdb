@@ -124,6 +124,11 @@ async function seedMain(browser: Browser, baseURL: string | undefined, fixture: 
 async function viewCategoryReadOnly(page: Page) {
   const view = await actionIcon(page, 'view-action', await rowOf(page, '资产分类', 'name', '甲分类'));
   await page.mouse.click(view.x, view.y);
+  await expectViewMode(page);
+}
+
+/** 打开着的详情是查看方式：字段只读、没有保存；Esc 关闭。 */
+async function expectViewMode(page: Page) {
   // 查看方式的字段是只读的：显示为文字或只读输入框，两种都不能编辑
   const name = field(page, '分类名');
   await expect(async () => {
@@ -400,7 +405,7 @@ test(
 );
 
 test(
-  '只读成员与审核者只用键盘走一遍：Tab 依次经过的控件里没有新增与删除；说明是读屏可读的状态；详情以查看方式打开（AC#3）',
+  '只读成员与审核者只用键盘走一遍：Tab 依次经过的控件里没有新增与删除；说明是读屏可读的状态；只用键盘定位到一行、回车以查看方式打开详情，关闭后焦点回到那一行（AC#3）',
   bilingual,
   async ({ page, browser, baseURL }) => {
     const fixture = await roleFixture(page.request, 0, 'none');
@@ -430,7 +435,22 @@ test(
       expect(stops).not.toContain(t('+ 新增'));
       expect(stops.filter(stop => stop.includes(t('删除')))).toEqual([]);
       await expect(addButton(page)).toHaveCount(0);
-      await viewCategoryReadOnly(page);
+      // 只用键盘打开详情（根 US-546 的行级键盘入口）：Tab 走到列表的行，方向键移到「甲分类」那一行，回车以查看方式打开；
+      // Esc 关闭后焦点回到那一行
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      const focusedRow = () =>
+        page.evaluate(() => {
+          const element = document.activeElement as HTMLElement | null;
+          return element?.dataset['testid'] === 'entity-row' ? (element.getAttribute('aria-label') ?? '') : null;
+        });
+      for (let step = 0; step < 40 && (await focusedRow()) === null; step++) await page.keyboard.press('Tab');
+      expect(await focusedRow()).not.toBeNull();
+      for (let step = 0; step < 3 && !(await focusedRow())?.includes('甲分类'); step++)
+        await page.keyboard.press('ArrowDown');
+      expect(await focusedRow()).toContain('甲分类');
+      await page.keyboard.press('Enter');
+      await expectViewMode(page);
+      expect(await focusedRow()).toContain('甲分类');
       await logout(page);
     }
   }

@@ -5775,3 +5775,28 @@ describe('已登记分支在云端的落后数（ADMIN-US-252 AC#4）', () => {
     expect(await controller.cloudBehind()).toBeNull();
   });
 });
+
+describe('推送时本机存版本失败（ADMIN-US-229 AC#6）', () => {
+  it('测试注入点 push-commit 在存成版本之前：它抛错时不存版本、不发上传，修改原样保留、↑N 不变；再推一次照常成功', async () => {
+    const { controller, database, ledger } = await setup();
+    database.edit('a');
+    const send = vi.spyOn(controller.api, 'command');
+    vi.stubGlobal(testPointsKey, {
+      'push-commit': () => {
+        throw new DOMException('存储空间不足', 'QuotaExceededError');
+      }
+    });
+    await expect(push(controller)).rejects.toMatchObject({ name: 'QuotaExceededError' });
+    expect(send).not.toHaveBeenCalled();
+    expect(ledger.read(aliceTask)?.uploads ?? []).toEqual([]);
+    expect((await controller.teamDatabase()!.tree.diff()).entries).toHaveLength(1);
+    vi.unstubAllGlobals();
+    send.mockImplementation(async (_workspace, command) => {
+      const sent = command as { commits?: { commitId: string }[] };
+      return { taskId: 'task', head: sent.commits!.at(-1)!.commitId };
+    });
+    await push(controller);
+    expect(send).toHaveBeenCalledOnce();
+    expect((await controller.teamDatabase()!.tree.diff()).entries).toHaveLength(0);
+  });
+});

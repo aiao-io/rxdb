@@ -22,6 +22,9 @@ import {
   pullBranch,
   pushBranch,
   pushRound,
+  rows,
+  scope,
+  secondTab,
   state,
   syncAction,
   syncGroup,
@@ -290,42 +293,47 @@ test('放弃本机修改并跟上：确认框逐条列出将丢失的 3 条记�
   );
 });
 
-test('结果不确定的推送不停用任何命令（D-29）：另一条分支照常推送，评论照常发表；这条分支的推送也不停用，发出之前先按原幂等键核对那一条；条目带「确认结果」与「重试」（AC#4）', async ({
+test('结果不确定的推送与评论都不停用任何命令（D-29）：再发表评论、另一条分支推送都照常；回到分支甲推送，发出之前先按原幂等键核对那次推送——服务端没有收到，条目消失并写明这一点，送出的仍是原来那个版本、云端只多出 1 个版本；需要处理只剩评论那一条，带「确认结果」与「重试」（AC#4）', async ({
   page
 }) => {
   const fixture = await roleFixture(page.request, 0, 'none');
-  // 编辑者（没有合并权）：无需审核时主动作是请求合并，分支甲有一条审核中的变更请求可以评论；合并者的主动作是一键合并到主干
-  // （ADMIN-US-262 步骤四），合并之后分支是终态，不能再推送
+  // 编辑者（没有合并权）：无需审核时主动作是请求合并，分支甲有一条审核中的变更请求可以评论
   await login(page, fixture.accounts.editor);
   await enterWorkbench(page);
   await createTask(page, '分支甲');
   await createRecord(page, '资产分类', { 分类名: '甲' });
   await pushBranch(page);
   await createPr(page);
-  // 分支甲再推一次，回执丢失
+  const before = await cloudVersions(page, fixture, '分支甲');
+  // 分支甲再推一次，请求没有送到服务端
   await openView(page, '分支');
   await createRecord(page, '资产分类', { 分类名: '甲二' });
-  await loseReceipts(page.context(), 4);
+  const sent: string[] = [];
+  page.on('request', request => {
+    if (request.method() !== 'POST' || !request.url().includes('/commands')) return;
+    const body = request.postDataJSON() as { type?: string; operationId?: string } | null;
+    if (body?.type === 'upload') sent.push(body.operationId ?? '');
+  });
+  await dropCommands(page);
   await pushRound(page);
-  await openMyChanges(page);
-  await expect(itemOf(page, 'uncertain')).toBeVisible();
-  expect(
-    await itemOf(page, 'uncertain')
-      .getByTestId('attention-action')
-      .evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['action']))
-  ).toEqual(['confirm', 'retry']);
-  // 分支甲的推送不停用，读屏里没有「先确认结果」（D-29）
-  await openView(page, '分支');
-  await createRecord(page, '资产分类', { 分类名: '甲三' });
-  await expect(syncAction(page)).not.toHaveAttribute('aria-disabled', 'true');
-  expect((await describedReason(page, syncAction(page))) ?? '').not.toMatch(/确认结果|confirm the result/i);
-  // 评论照常
+  await page.unroute('**/collaboration-api/workspaces/*/*/commands');
+  // 一条评论的回执丢失：结果不确定的评论，不带分支
   await openView(page, '变更请求');
   await page
     .getByRole('button', { name: /分支甲/ })
     .first()
     .click();
-  // 变更请求一屏（ADMIN-US-263）：评论框就在讨论区块里
+  await loseReceipts(page.context(), 4);
+  await page.getByLabel(t('新评论'), { exact: true }).fill('第一条');
+  await page.getByRole('button', { name: t('发表评论'), exact: true }).click();
+  await openMyChanges(page);
+  await expect(itemOf(page, 'uncertain')).toHaveCount(2, { timeout: 30_000 });
+  // 再发表一条评论照常
+  await openView(page, '变更请求');
+  await page
+    .getByRole('button', { name: /分支甲/ })
+    .first()
+    .click();
   await page.getByLabel(t('新评论'), { exact: true }).fill('看一下');
   await page.getByRole('button', { name: t('发表评论'), exact: true }).click();
   await expect(page.getByText('看一下', { exact: true }).first()).toBeVisible();
@@ -333,7 +341,28 @@ test('结果不确定的推送不停用任何命令（D-29）：另一条分支�
   await createTask(page, '分支乙');
   await createRecord(page, '资产分类', { 分类名: '乙' });
   await pushBranch(page);
-  await expect(attentionCount(page)).toHaveAttribute('data-count', '1');
+  // 回到分支甲：推送不停用，读屏里没有「先确认结果」；发出之前核对，服务端没有收到，写明这一点，照常推送
+  await openBranch(page, '分支甲');
+  await expect(syncAction(page)).not.toHaveAttribute('aria-disabled', 'true');
+  expect((await describedReason(page, syncAction(page))) ?? '').not.toMatch(/确认结果|confirm the result/i);
+  const first = sent[0];
+  await expect(await pushRound(page)).toHaveAttribute('data-kind', 'success');
+  await expect(
+    page.getByText(t('服务端没有收到上次的{v0}：修改仍在这条分支上，这次照常发出', { v0: t('推送') }))
+  ).toBeVisible();
+  expect((await cloudVersions(page, fixture, '分支甲')).count).toBe(before.count + 1);
+  // 送出的仍是原来那一批（同一个幂等键）
+  expect(first).toBeTruthy();
+  expect(sent.at(-1)).toBe(first);
+  // 需要处理只剩评论那一条
+  await openMyChanges(page);
+  await expect(itemOf(page, 'uncertain')).toHaveCount(1);
+  await expect(itemOf(page, 'uncertain')).not.toHaveAttribute('data-branch-id');
+  expect(
+    await itemOf(page, 'uncertain')
+      .getByTestId('attention-action')
+      .evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['action']))
+  ).toEqual(['confirm', 'retry']);
 });
 
 test('离线：需要处理的条目与计数照常，每个动作保留、可聚焦并读出离线原因，点击不发请求、不产生新的待确认记录；状态标识是「离线」。恢复联网后自动查一次回执，服务端没有收到的保留并写明这一点，不自动重发（AC#7）', async ({
@@ -461,4 +490,139 @@ test('同步按钮先拉取：本机已检查到云端这条分支的新版本�
   await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('2');
   expect(uploads).not.toContain('upload');
   await expect(attentionCount(page)).toHaveAttribute('data-count', '1');
+});
+
+/**
+ * 把此设备上一条分支的推送待确认记录与本机记录里那一批上传都改成 `days` 天前首次发出（自动重试期限与回执保留期都按首次发出算），
+ * 之后重新载入页面才生效。
+ */
+async function ageUpload(page: Page, branchId: string, days: number) {
+  await page.evaluate(
+    ({ branchId, days }) => {
+      const at = Date.now() - days * 86_400_000;
+      for (let index = 0; index < localStorage.length; index++) {
+        const key = localStorage.key(index)!;
+        const value = JSON.parse(localStorage.getItem(key) ?? 'null') as Record<string, unknown> | null;
+        if (key.startsWith('admin-collaboration-pending-v2:') && value?.['branchId'] === branchId)
+          localStorage.setItem(key, JSON.stringify({ ...value, createdAt: at }));
+        if (key.startsWith('admin-collaboration-branch-v1:') && key.includes(branchId) && value) {
+          const uploads = (value['uploads'] as Record<string, unknown>[] | undefined) ?? [];
+          localStorage.setItem(
+            key,
+            JSON.stringify({ ...value, uploads: uploads.map(item => ({ ...item, createdAt: at })) })
+          );
+        }
+      }
+    },
+    { branchId, days }
+  );
+}
+
+/** 让接下来 `count` 次命令请求都在发出时断网（服务端收不到）。 */
+async function dropCommands(page: Page, count = 4) {
+  await page.route('**/collaboration-api/workspaces/*/*/commands', route => route.abort('internetdisconnected'), {
+    times: count
+  });
+}
+
+/** 这条分支在云端的版本数（起点之后，沿第一父链）。 */
+async function cloudVersions(page: Page, fixture: RoleFixture, branchName: string) {
+  const space = fixture.workbench;
+  const workspace = await state(page, keys(fixture), space);
+  const task = workspace.tasks.find(item => item.name === branchName)!;
+  const [registered] = await rows<{ base: string }>(
+    page,
+    keys(fixture),
+    `admin_tasks?${scope(space)}&id=eq.${task.id}&select=base`
+  );
+  const commits = await rows<{ id: string; parent_ids: string[] }>(
+    page,
+    keys(fixture),
+    `admin_commits?${scope(space)}&select=id,parent_ids`
+  );
+  const byId = new Map(commits.map(commit => [commit.id, commit]));
+  let count = 0;
+  for (let id: string | undefined = task.head; id && id !== registered?.base; id = byId.get(id)?.parent_ids[0])
+    count += 1;
+  return { taskId: task.id, count };
+}
+
+test('三条结果不确定的推送（甲已被接受、乙没有送到、丙首次发出已满 29 天）：重开后三条都在，另一个标签页显示同样的三条；甲确认后按已推送处理、云端只有一份；乙确认后写明服务端没有收到、条目保留，重试送出原来那个版本、云端只多 1 个版本（AC#5、AC#12）', async ({
+  page
+}) => {
+  const fixture = await roleFixture(page.request, 0, 'none');
+  await login(page, fixture.accounts.editor);
+  await enterWorkbench(page);
+  for (const name of ['丙', '甲']) {
+    await createTask(page, name);
+    await createRecord(page, '资产分类', { 分类名: `${name}的修改` });
+    await loseReceipts(page.context(), 4);
+    await expect(await pushRound(page)).toHaveAttribute('data-kind', 'failure');
+  }
+  await createTask(page, '乙');
+  await createRecord(page, '资产分类', { 分类名: '乙的修改' });
+  await dropCommands(page);
+  await expect(await pushRound(page)).toHaveAttribute('data-kind', 'failure');
+  await page.unroute('**/collaboration-api/workspaces/*/*/commands');
+  const bing = await cloudVersions(page, fixture, '丙');
+  await ageUpload(page, bing.taskId, 29);
+  // 关闭标签页后重新打开：三条都在；另一个标签页同样三条
+  await page.reload();
+  await enterWorkbench(page);
+  await openMyChanges(page);
+  await expect(itemOf(page, 'uncertain')).toHaveCount(3);
+  await expect(attentionCount(page)).toHaveAttribute('data-count', '3');
+  const other = await secondTab(page);
+  await enterWorkbench(other);
+  await openMyChanges(other);
+  await expect(itemOf(other, 'uncertain')).toHaveCount(3);
+  await other.close();
+  const itemFor = (branch: string) => itemOf(page, 'uncertain').filter({ hasText: branch });
+  // 甲：确认结果，按已推送处理，云端这个版本只有一份
+  await itemFor('甲').locator('[data-testid="attention-action"][data-action="confirm"]').click();
+  await expect(itemFor('甲')).toHaveCount(0);
+  expect((await cloudVersions(page, fixture, '甲')).count).toBe(1);
+  // 乙：确认结果写明服务端没有收到、条目保留；重试送出原来那个版本，云端只多 1 个版本
+  await itemFor('乙').locator('[data-testid="attention-action"][data-action="confirm"]').click();
+  await expect(itemFor('乙')).toContainText(t('服务端没有收到这次{v0}：可以按原请求重试', { v0: t('推送') }));
+  await itemFor('乙').locator('[data-testid="attention-action"][data-action="retry"]').click();
+  await expect(itemFor('乙')).toHaveCount(0, { timeout: 30_000 });
+  expect((await cloudVersions(page, fixture, '乙')).count).toBe(1);
+});
+
+test('首次发出已满 29 天、服务端其实已接受的推送：条目写明已超过可自动确认的期限、动作是「重新发送」与「放弃」，不自动重发；放弃后那个版本仍计入 ↑N、列在「上次未完成上传的版本」，重试后按已推送处理、云端只有一份（AC#13）', async ({
+  page
+}) => {
+  const fixture = await roleFixture(page.request, 0, 'none');
+  await login(page, fixture.accounts.editor);
+  await enterWorkbench(page);
+  await createTask(page, '丙');
+  await createRecord(page, '资产分类', { 分类名: '丙的修改' });
+  await loseReceipts(page.context(), 4);
+  await expect(await pushRound(page)).toHaveAttribute('data-kind', 'failure');
+  const bing = await cloudVersions(page, fixture, '丙');
+  await ageUpload(page, bing.taskId, 29);
+  const sent = countCommands(page.context());
+  await page.reload();
+  await enterWorkbench(page);
+  await openMyChanges(page);
+  const item = itemOf(page, 'uncertain');
+  await expect(item).toContainText(
+    t('{v0}已超过可自动确认的期限，结果无法确认：核对云端后重新发送，或放弃（版本仍留在此设备）', { v0: t('推送') })
+  );
+  expect(
+    await item
+      .getByTestId('attention-action')
+      .evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['action']))
+  ).toEqual(['resend', 'abandon']);
+  expect(sent()).toBe(0);
+  await actionOf(page, 'uncertain', 'abandon').click();
+  await expect(item).toHaveCount(0);
+  await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('1');
+  const unfinished = myChanges(page).getByTestId('my-changes-unfinished');
+  await expect(unfinished).toBeVisible();
+  await unfinished.getByTestId('my-changes-retry').click();
+  await expect(unfinished).toHaveCount(0, { timeout: 30_000 });
+  await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveCount(0);
+  expect((await cloudVersions(page, fixture, '丙')).count).toBe(1);
 });

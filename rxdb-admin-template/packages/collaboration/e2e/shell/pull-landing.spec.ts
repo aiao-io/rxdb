@@ -27,7 +27,8 @@ import {
   renameCategory,
   syncAction,
   syncGroup,
-  t
+  t,
+  tPattern
 } from '../support/index.js';
 
 /**
@@ -310,9 +311,10 @@ test('拉取到一半断网（每页一个版本，↓2 跨两页）：停在拉
   await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
   const result = page.getByTestId('sync-result');
   await expect(result).toHaveAttribute('data-kind', 'failure');
-  await expect(result).toContainText(t('拉取没有完成'));
+  await expect(result).toHaveText(tPattern('拉取没有完成：{v0}。可以再拉取一次', { v0: '.+' }));
+  // 仍停在拉取前的位置（列表是拉取前的数据）；第一页已落到本机主干、不回退，↓ 只剩第二页
   await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');
-  await expectList(page, '资产分类', 'name', ['第一页']);
+  await expectList(page, '资产分类', 'name', []);
   await expect(pullable(page)).toHaveText('1', { timeout: 30_000 });
   await page.unroute('**/rest/v1/rpc/admin_commit_exchange');
   await pullBranch(page);

@@ -1,13 +1,22 @@
 import { expect, test, type Page, type Request } from '@playwright/test';
+import { testPointsKey } from '../../src/client/test-points.js';
 import { roleFixture, type RoleFixture, type RoleSpace } from '../fixtures.js';
 import {
+  accountContext,
+  anotherDevice,
+  branchChip,
+  checkUpdates,
   createRecord,
   createTask,
   deleteRecord,
   editRecord,
   enterWorkbench,
+  expectList,
   fillSettled,
+  holdRealtime,
+  insertCategory,
   login,
+  mergedElsewhere,
   openBranch,
   openView,
   pushBranch,
@@ -16,7 +25,9 @@ import {
   scope,
   state,
   syncAction,
-  syncGroup
+  syncGroup,
+  t,
+  tPattern
 } from '../support/index.js';
 
 /**
@@ -261,4 +272,119 @@ test('只用键盘：回车打开确认条，焦点在标题上；Esc 等同取�
   await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(start + 1));
   await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success');
   await expect(pushButton(page)).toBeFocused();
+});
+
+test('推送不改主干：另一账号的 ↓N 不因此增加；我在第二台设备取回这条分支，得到同一个版本，标识、作者与说明一致（ADMIN-US-229 AC#2）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  const { fixture, space, taskId } = await editorOnBranch(page, '两台设备');
+  const viewer = await accountContext(browser, baseURL, fixture.accounts.viewer);
+  await enterWorkbench(viewer.page);
+  await createRecord(page, '资产分类', { 分类名: '调整报价的' });
+  await pushBranch(page, '调整报价');
+  const pushed = await branchVersions(page, fixture, space, taskId);
+  const last = pushed.versions.at(-1)!;
+  expect(last).toMatchObject({ authorId: fixture.accounts.editor.id, message: '调整报价' });
+  // 另一账号：主干没有变，↓N 不增加
+  await expect(await checkUpdates(viewer.page)).toHaveAttribute('data-kind', 'success');
+  await expect(syncGroup(viewer.page).getByTestId('sync-pullable-count')).toHaveCount(0);
+  await viewer.context.close();
+  // 第二台设备：取回这条分支，云端头就是这个版本
+  const other = await anotherDevice(browser, page, baseURL);
+  const device = await other.newPage();
+  await device.goto('/');
+  await enterWorkbench(device);
+  await openBranch(device, '两台设备');
+  await expectList(device, '资产分类', 'name', ['办公', '旧分类', '调整报价的']);
+  const again = await branchVersions(device, fixture, space, taskId);
+  expect(again.head).toBe(last.id);
+  expect(again.versions.at(-1)).toEqual(last);
+  await other.close();
+});
+
+test('仅在此设备的分支、本机还没检查到主干新版本时直接推送：不因本机落后被拒，分支在云端登记、起点是建分支时的主干版本，芯片为「已推送 · 落后 2」；检查之后同步按钮为「拉取 ↓2」；回应丢失后再推送，云端仍只有这一条分支、1 个版本（ADMIN-US-229 AC#4）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  const fixture = await roleFixture(page.request, 0, 'none');
+  const space = fixture.workbench;
+  const realtime = await holdRealtime(page);
+  await login(page, fixture.accounts.editor);
+  await enterWorkbench(page);
+  const startedAt = (await state(page, fixture, space)).head;
+  await createTask(page, '落后时推送');
+  await createRecord(page, '资产分类', { 分类名: '落后时的修改' });
+  // 本机还没检查到：实时通知压住，合并者在另一处合并 2 个主干版本
+  realtime.mute({ pinWorkspaceRow: true });
+  const merger = await accountContext(browser, baseURL, fixture.accounts.merger);
+  for (const name of ['主干一', '主干二'])
+    await mergedElsewhere(merger.page, fixture, fixture.accounts.merger.id, name, insertCategory(name));
+  await merger.context.close();
+  await expect(pushButton(page)).toHaveAttribute('data-action', 'push');
+  // 第一次推送的回应丢失：请求送到了服务端，回应在路上断掉
+  const sent = uploads(page);
+  await page.route(
+    '**/collaboration-api/workspaces/*/*/commands',
+    async route => {
+      await route.fetch();
+      await route.abort('connectionreset');
+    },
+    { times: 4 }
+  );
+  await expect(await pushRound(page)).toHaveAttribute('data-kind', 'failure');
+  await page.unroute('**/collaboration-api/workspaces/*/*/commands');
+  await expect(await pushRound(page)).toHaveAttribute('data-kind', 'success');
+  realtime.unmute();
+  await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'pushed');
+  await expect(page.getByTestId('branch-chip-behind')).toContainText(t('落后 {v0}', { v0: 2 }), { timeout: 30_000 });
+  const cloud = await state(page, fixture, space);
+  const registered = cloud.tasks.filter(task => task.name === '落后时推送');
+  expect(registered).toHaveLength(1);
+  const [base] = await rows<{ base: string }>(
+    page,
+    fixture,
+    `admin_tasks?${scope(space)}&id=eq.${registered[0]!.id}&select=base`
+  );
+  expect(base?.base).toBe(startedAt);
+  const versions = await branchVersions(page, fixture, space, registered[0]!.id);
+  expect(versions.versions).toHaveLength(1);
+  expect(new Set(sent.map(item => item.operationId)).size).toBe(1);
+  await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
+  await expect(pushButton(page)).toHaveAttribute('data-action', 'pull');
+  await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveText('2');
+});
+
+test('推送时本机存版本失败（注入）：不存版本、不发上传，修改原样保留、↑N 不变，提示写明没有推送成功、修改都在、可以再推一次；再推一次照常成功（ADMIN-US-229 AC#6 本机写入失败）', async ({
+  page
+}) => {
+  await page.addInitScript(key => {
+    let failed = false;
+    Object.assign(globalThis, {
+      [key]: {
+        'push-commit': () => {
+          if (failed) return;
+          failed = true;
+          throw new DOMException('Quota exceeded', 'QuotaExceededError');
+        }
+      }
+    });
+  }, testPointsKey);
+  const sent = uploads(page);
+  const { fixture, space, taskId } = await editorOnBranch(page, '写入失败');
+  const before = await branchVersions(page, fixture, space, taskId);
+  const uploadsBefore = sent.length;
+  await createRecord(page, '资产分类', { 分类名: '写入失败时的' });
+  await expect(badge(page)).toHaveText('1');
+  const failed = await pushRound(page);
+  await expect(failed).toHaveAttribute('data-kind', 'failure');
+  await expect(failed).toHaveText(tPattern('推送没有完成：{v0}。修改仍保留在此设备，可以再推送一次', { v0: '.+' }));
+  await expect(badge(page)).toHaveText('1');
+  expect(sent.length).toBe(uploadsBefore);
+  expect((await branchVersions(page, fixture, space, taskId)).versions).toEqual(before.versions);
+  await expect(await pushRound(page)).toHaveAttribute('data-kind', 'success');
+  await expect(badge(page)).toHaveCount(0);
+  expect((await branchVersions(page, fixture, space, taskId)).versions).toHaveLength(before.versions.length + 1);
 });

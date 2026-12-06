@@ -2038,6 +2038,46 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     expect(workbench.state.pullDisabledReason).toBeNull();
   });
 
+  it('推送进行中 ↑N 一时归零又回升（存成版本、上传与确认之间的中间读数）不算「从 0 变为正数」，不重复申请持久存储；推送结束之后再保存才再申请一次（ADMIN-US-234 AC#10）', async () => {
+    const persisted = vi.fn(async () => false);
+    const persist = vi.fn(async () => false);
+    const { workbench, controllers } = setup({ persistence: { persisted, persist } });
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a']);
+    await vi.waitFor(() => expect(workbench.persisted).toBe(false));
+    const base = persist.mock.calls.length;
+    const main = controller.database!.branches.get('main')!;
+    let release!: () => void;
+    controller.uploadVersions.mockImplementation(
+      () =>
+        new Promise<undefined>(resolve => {
+          release = () => {
+            controller.task = { ...controller.task!, remoteHead: 'pushed-head', unpushed: 0 };
+            resolve(undefined);
+          };
+        })
+    );
+    const pushing = workbench.state.push();
+    await vi.waitFor(() => expect(workbench.state.running).toBe('push'));
+    main.entries.length = 0;
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(0));
+    main.entries.push(unit('a'));
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(1));
+    main.entries.length = 0;
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(0));
+    release();
+    await pushing;
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(persist).toHaveBeenCalledTimes(base);
+    main.entries.push(unit('b'));
+    controller.changed();
+    await vi.waitFor(() => expect(persist).toHaveBeenCalledTimes(base + 1));
+  });
+
   it('已获准持久存储时不再申请（ADMIN-US-234 AC#10）', async () => {
     const persisted = vi.fn(async () => true);
     const persist = vi.fn(async () => false);

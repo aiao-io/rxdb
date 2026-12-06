@@ -818,6 +818,7 @@ export class TeamTasks {
     return this.exclusive(async () => {
       const database = this.databaseOf(context);
       if (captured.entryCount === 0) return { kind: 'empty' as const };
+      await reachTestPoint('push-commit');
       const result = await database.tree.commit(message, {
         ...credentials(captured),
         authorId: context.userId,

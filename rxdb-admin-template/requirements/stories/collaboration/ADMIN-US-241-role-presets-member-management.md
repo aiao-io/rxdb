@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-241
 title: 角色预设与成员管理
-status: In Progress
+status: Done
 priority: High
 epic: ADMIN-EPIC-007
 created: 2026-11-29
@@ -82,7 +82,7 @@ capabilities: []
 - AC#8：单测 `rxdb-admin-template/packages/collaboration/src/role-consistency.spec.ts`，在 `packages/collaboration` 下运行 `npx vitest run src/role-consistency.spec.ts`，已实际跑过且通过。界面可否授予与服务端授予校验的一致性、初始管理员取自预设、种子预设与 `roles.ts` 逐项相同，这几项有证据，源码扫描与负例夹具也通过。
 - AC#8 ✅：五处都取自同一个导出——开发种子 `scripts/dev/accounts.mjs` 的 `allPermissions`、`rolePresets` 改为取自协作包服务端产物 `packages/collaboration/dist/server/model.js` 的 `permissions` 与 `dist/server/roles.js` 的 `rolePresets`，E2E 夹具 `packages/collaboration/scripts/e2e-fixtures.mjs` 里审核者的权限改为 `rolePresets.reviewer`，容量基准 `workspace-growth-benchmark.mjs` 的成员权限由 `rolePresets.reviewer` 得出；一致性测试的豁免清单删掉这三行（只剩技术验证页的授权桩，归 ADMIN-US-226）。构建次序：`rxdb-admin-template:dev-test` 与 `admin-collaboration:test` 都依赖 `admin-collaboration:build-server`，`dev-stack` 与三端全栈用例本来就依赖它。复验：在 `packages/collaboration` 下 `npx vitest run src/role-consistency.spec.ts`，在产品根下 `node --test scripts/dev/*.spec.mjs`，均通过。
 - 保留说明：AC#3 里「以原会话直接调用」用的是建分支命令（需要编辑权）代替推送；AC#5 第二场景「同时互相降级」在浏览器用例里是先后执行，后到的一条在授权处被拒（403）。两处结论都符合预期，但不是字面同一条命令或真并发。AC#5 的并发保证（两条里只有先到的成功，工作台始终留有一名六项俱全的管理员）不由浏览器用例证明，证据要用服务端可控事务交错的集成用例：`src/server/repository.integration.spec.ts` 的「两名全权管理员同时把对方降为编辑者……」，真实 PostgreSQL 上先到的降级停在事务末尾、后到的等在治理行上，按提交后的成员关系裁决而被拒；复验命令在协作包目录运行 `npx vitest run -c vitest.integration.config.mts src/server/repository.integration.spec.ts`（需要 docker）。
-- 故事状态：AC 全部 ✅；硬依赖 ADMIN-US-227、ADMIN-US-237 尚未 Done，故保持 In Progress，随依赖级联 Done。
+- 故事状态：AC 全部 ✅，硬依赖 ADMIN-US-227、ADMIN-US-237 都已 Done，故事 Done。
 
 ## 技术笔记
 

@@ -12,6 +12,7 @@ export const testPointsKey = '__adminCollaborationTestPoints';
  * - `carry-written`：把已推送分支上的修改带到新分支（ADMIN-US-273）时，新分支已写入、原分支尚未放弃这些修改。
  * - `pull-landing`：拉取已切到主干镜像、尚未导入任何版本（ADMIN-US-250 AC#3、AC#4：延长落地或在落地途中关页面）。
  * - `first-load-page`：首次载入读到一页版本之后、导入之前（ADMIN-US-239：停住以观察进度，或抛出存储空间不足以注入本机写入失败）。
+ * - `push-commit`：推送确认之后存成版本（ADMIN-US-229 AC#6）之前：抛错以注入本机写入失败（不存版本、不发上传，修改原样保留）。
  * - `restore-switched`：恢复到主干上的某个版本（ADMIN-US-258）时，新分支已在本机主干头建好并切过去、尚未恢复也尚未登记进本机记录
  *   （AC#10：停住再关页面，模拟中途被打断；AC#6：抛错以注入恢复写入本机时失败）。
  * - `save-written`：保存即得名（ADMIN-US-249 AC#8）时，保存已写入、名称还没写进本机记录：停住再关页面，模拟写入与得名之间页面被关掉（下次进入补上名称）。
@@ -23,6 +24,7 @@ export type TestPoint =
   | 'carry-written'
   | 'pull-landing'
   | 'first-load-page'
+  | 'push-commit'
   | 'restore-switched'
   | 'save-written'
   | 'switch-branch'

@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-237
 title: 进入共享工作台、路由与上下文恢复
-status: In Progress
+status: Done
 priority: High
 epic: ADMIN-EPIC-007
 created: 2026-11-29

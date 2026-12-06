@@ -1852,8 +1852,9 @@ export class SyncWorkbench {
     // 每条分支的未推送记录数记进本机记录：退出确认与「此设备上的数据」只读它，不打开团队库（ADMIN-US-234）；连同其中只在工作树里的
     // 条数，推送待确认时离开这条分支、回执之后查到已被接受也算得对（ADMIN-US-272 AC#4）
     controller?.recordUnpushed(pushable, counted.saved);
-    // ↑N 从 0 变为正数：此设备上开始有只在这里的修改，申请持久存储（ADMIN-US-234 AC#10）
-    if (!previous && pushable && controller) this.#askPersistence(controller);
+    // ↑N 从 0 变为正数：此设备上开始有只在这里的修改，申请持久存储（ADMIN-US-234 AC#10）。推送进行中的读数不算：存成版本、上传与确认
+    // 之间 ↑N 会一时归零又回升，那不是新的修改
+    if (!previous && pushable && controller && this.#running !== 'push') this.#askPersistence(controller);
     // 本页的写入让 ↑N 从 0 变为正数：首次保存的说明（ADMIN-US-240），关闭过就不再出现
     if (!previous && pushable && wrote && controller)
       this.#hint = this.#unseen(controller, firstSaveHint()) ?? this.#hint;

@@ -1,6 +1,6 @@
 # Admin 产品需求
 
-当前交付：[35/81 已交付]。部署与真实邮件相关的验收按 [D-12](decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 上完成，示例实体替换按 [D-13](decisions.md#d-13示例实体替换用-planning-夹具验收) 用 planning 夹具验收；协作首版（ADMIN-US-201～216）、部署与运维（ADMIN-US-217、ADMIN-US-220）、Supabase 接入标准化（ADMIN-US-222～224）与示例实体替换（ADMIN-US-101）都已 `Done`。状态真相源为 `stories/<domain>/ADMIN-US-*.md` 的 YAML `status`，其余视图由故事派生。
+当前交付：[40/81 已交付]。部署与真实邮件相关的验收按 [D-12](decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 上完成，示例实体替换按 [D-13](decisions.md#d-13示例实体替换用-planning-夹具验收) 用 planning 夹具验收；协作首版（ADMIN-US-201～216）、部署与运维（ADMIN-US-217、ADMIN-US-220）、Supabase 接入标准化（ADMIN-US-222～224）与示例实体替换（ADMIN-US-101）都已 `Done`。状态真相源为 `stories/<domain>/ADMIN-US-*.md` 的 YAML `status`，其余视图由故事派生。
 
 ## 当前范围
 

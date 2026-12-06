@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-249
 title: 工作分支：保存即有分支与顶栏分支芯片
-status: In Progress
+status: Done
 priority: High
 epic: ADMIN-EPIC-008
 created: 2026-11-29
