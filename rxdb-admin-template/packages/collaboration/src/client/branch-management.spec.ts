@@ -153,6 +153,7 @@ describe('分支管理的数据来源（ADMIN-US-253）', () => {
     expect(controller.tasks.announceChange).toHaveBeenCalledTimes(1);
     await management.rename(c!, '当前的新名');
     expect(controller.renameBranch).toHaveBeenCalledWith('当前的新名');
+    expect(controller.tasks.announceChange).toHaveBeenCalledTimes(2);
     await expect(management.rename(a!, '   ')).rejects.toMatchObject({ code: 'invalid' });
     await expect(management.rename(a!, '云端的')).rejects.toMatchObject({ code: 'conflict' });
     expect(controller.run).not.toHaveBeenCalled();

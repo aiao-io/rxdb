@@ -113,13 +113,13 @@ async function branchState(page: Page, fixture: RoleFixture, taskId: string) {
   return row;
 }
 
-/** 经只读投影读这条分支名下的审计动作（改名、归档、恢复、删除各一条）。 */
+/** 经审计的只读投影（admin_audit_events，全体可读成员可读）读这条分支名下的审计动作（改名、归档、恢复、删除各一条）。 */
 async function branchAudit(page: Page, fixture: RoleFixture, taskId: string): Promise<string[]> {
   // 详情按命令的白名单平铺：命令类型与分支标识都在顶层（server/audit-details.ts）
   const audit = await rows<{ details: { type?: string; taskId?: string } }>(
     page,
     fixture,
-    `admin_audit?${scope(fixture.workbench)}&select=details&order=seq`
+    `admin_audit_events?${scope(fixture.workbench)}&select=details&order=seq`
   );
   return audit.filter(event => event.details.taskId === taskId).map(event => String(event.details.type));
 }

@@ -135,11 +135,9 @@ export class BranchManagement implements BranchesSource {
     demand(!this.#names(row.id).includes(label), 'conflict', '与我已有的分支重名');
     if (!row.registered) {
       if (row.current) await controller.renameBranch(label);
-      else {
-        controller.tasks.renameLocal(this.#context(row.id), label, this.#names(row.id));
-        // 只写了本机记录、没进独占段：告诉同一浏览器里的其他标签页重绘（AC#2 第二个标签页不刷新即跟上）
-        controller.tasks.announceChange();
-      }
+      else controller.tasks.renameLocal(this.#context(row.id), label, this.#names(row.id));
+      // 两条路都只写本机记录、不经跨标签页的独占段：告诉同一浏览器里的其他标签页重绘（AC#2 第二个标签页不刷新即跟上）
+      controller.tasks.announceChange();
       controller.changed();
       return;
     }

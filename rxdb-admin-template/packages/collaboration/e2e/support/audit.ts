@@ -183,10 +183,10 @@ export async function reopenOffline(context: BrowserContext, path: string) {
  * 审计页上读得到的界面文字：可见文本节点（不含用户录入的内容 `data-user-content`、脚本与样式）、下拉的选项，以及
  * `aria-label`、`title`、`placeholder` 三种属性里的文字。
  */
-async function interfaceTexts(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
-    const root = document.querySelector('[data-testid="audit-page"]');
-    if (!root) throw new Error('Missing audit page');
+async function interfaceTexts(page: Page, selector: string): Promise<string[]> {
+  return page.evaluate(selector => {
+    const root = document.querySelector(selector);
+    if (!root) throw new Error(`Missing ${selector}`);
     const hidden = (element: Element) => {
       const style = getComputedStyle(element);
       return style.display === 'none' || style.visibility === 'hidden' || !!element.closest('[hidden], [inert]');
@@ -207,7 +207,7 @@ async function interfaceTexts(page: Page): Promise<string[]> {
           if (value) texts.push(value);
         }
     return texts;
-  });
+  }, selector);
 }
 
 /** 中文字符与全角标点（英文界面里出现即是没翻译）。 */
@@ -225,10 +225,15 @@ const englishPhrases = Object.entries(collaborationEnglish)
  *
  * @param page - 当前页
  * @param language - 界面语言
+ * @param options - 查哪一块（`root` 选择器，缺省审计页）与至少读到几段文字（`min`，缺省 10）
  */
-export async function expectNoUntranslatedText(page: Page, language: 'zh' | 'en'): Promise<void> {
-  const texts = await interfaceTexts(page);
-  expect(texts.length, '页面上读到了界面文字').toBeGreaterThan(10);
+export async function expectNoUntranslatedText(
+  page: Page,
+  language: 'zh' | 'en',
+  { root = '[data-testid="audit-page"]', min = 10 }: { root?: string; min?: number } = {}
+): Promise<void> {
+  const texts = await interfaceTexts(page, root);
+  expect(texts.length, '页面上读到了界面文字').toBeGreaterThan(min);
   const hits =
     language === 'en' ?
       texts.filter(text => untranslatedInEnglish.test(text))

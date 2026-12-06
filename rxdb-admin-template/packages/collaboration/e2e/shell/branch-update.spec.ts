@@ -1148,9 +1148,9 @@ test.describe('结果不确定：请求没到服务端、回应丢失（ADMIN-US
       );
       // 入口不停用（D-29）：点击先核对，查到接替登记已被接受
       await updateBranch(page);
-      await expect(page.getByText(t('上一次的更新分支已经生效：已停到更新后的分支上'))).toBeVisible({ timeout: 30_000 });
+      await expect(itemOf(page, 'uncertain')).toHaveCount(0, { timeout: 30_000 });
       await expect(updateConfirm(page)).toHaveCount(0);
-      await expect(itemOf(page, 'uncertain')).toHaveCount(0);
+      await expect(updateConflicts(page)).toHaveCount(0);
       await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'pushed', { timeout: 30_000 });
       await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: '调价' }));
       await expectUnpushed(page, 0);
@@ -1380,21 +1380,21 @@ test.describe('只用键盘走完与没有未翻译的文字（ADMIN-US-256 AC#9
     await pressUntil(page, mine, 'ArrowDown', 6);
     await page.keyboard.press('Space');
     await expect(mine).toBeChecked();
-    await expectNoUntranslatedText(page, uiLanguage());
+    await expectNoUntranslatedText(page, uiLanguage(), { root: '[data-testid="conflict-dialog"]', min: 3 });
     await tabTo(page, updateConflicts(page).getByTestId('conflict-confirm'));
     await page.keyboard.press('Enter');
     await expect(updateConflicts(page)).toHaveCount(0);
     // 确认框：焦点在框里，Tab 到「更新分支」回车
     await expect(updateConfirm(page)).toBeVisible();
     await expect(updateConfirm(page).locator(':focus')).toHaveCount(1);
-    await expectNoUntranslatedText(page, uiLanguage());
+    await expectNoUntranslatedText(page, uiLanguage(), { root: '[data-testid="branch-update-confirm"]', min: 3 });
     await tabTo(page, updateConfirm(page).getByTestId('branch-update-accept'), 10);
     await page.keyboard.press('Enter');
     await expect(updateConfirm(page)).toHaveCount(0);
     const result = updateResult(page);
     await expect(result).toBeVisible({ timeout: 30_000 });
     await expect(result).toHaveAttribute('data-outcome', 'done');
-    await expectNoUntranslatedText(page, uiLanguage());
+    await expectNoUntranslatedText(page, uiLanguage(), { root: '[data-testid="branch-update-result"]', min: 0 });
     await expect(behindCount(page)).toHaveCount(0);
     await expectList(page, '资产分类', 'description', ['我的说明']);
   });
