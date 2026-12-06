@@ -10,10 +10,11 @@ import {
   logout,
   offlineShellCached,
   pushBranch,
-  t,
   whileOffline
 } from '../support/index.js';
 
+/** 本机数据、本机库的说法（中英文界面）：下线之后不该再出现。 */
+const localDataText = /本机数据|本机库|设备共用|local data|local library/i;
 /**
  * 本机工作台库下线（ADMIN-US-267 步骤二）：外壳不再创建、打开或探测本机库，`/local/…` 子树删去、旧地址落到工作台的同名页面，账号菜单、
  * 「此设备上的数据」、侧栏与命令面板里都没有本机数据的入口，此设备上的旧库（按账号派生的本机库与 ADMIN-US-222 之前的设备共用库）
@@ -100,13 +101,18 @@ async function expectNoLocalLibrary(page: Page, accounts = 1) {
   expect([...opened].every(entry => /-[0-9a-f]{20}@0_1\.sqlite\.db$/.test(entry))).toBe(true);
 }
 
+/** 地址的路径变成 `path`（旧地址 `/local/…` 的正则会先匹配上旧地址本身，所以比对整段路径）。 */
+async function expectPath(page: Page, path: string) {
+  await expect.poll(() => new URL(page.url()).pathname).toBe(path);
+}
+
 /** 账号菜单与「此设备上的数据」都没有本机数据的入口与行。 */
 async function expectNoLocalEntries(page: Page) {
   await accountMenu(page).click();
   const menu = page.getByTestId('account-menu');
   await expect(menu.getByTestId('account-device-data')).toBeVisible();
   await expect(menu.getByTestId('account-local-data')).toHaveCount(0);
-  await expect(menu).not.toContainText(t('本机数据（未同步）'));
+  await expect(menu).not.toContainText(localDataText);
   await menu.getByTestId('account-device-data').click();
   const dialog = page.getByTestId('device-data');
   await expect(dialog).toBeVisible();
@@ -191,15 +197,15 @@ test(
     await login(page, fixture.accounts.editor);
     await enterWorkbench(page);
     const redirects = [
-      ['/local/dashboard', /\/dashboard$/, 'dashboard-page'],
-      ['/local/entities/assets/AssetCategory', /\/entities\/assets\/AssetCategory$/, 'entity-shell'],
-      ['/local/search', /\/search$/, 'search-page'],
-      ['/local/backup', /\/backup$/, 'workbench-backup'],
-      ['/local', /\/dashboard$/, 'dashboard-page']
+      ['/local/dashboard', '/dashboard', 'dashboard-page'],
+      ['/local/entities/assets/AssetCategory', '/entities/assets/AssetCategory', 'entity-shell'],
+      ['/local/search', '/search', 'search-page'],
+      ['/local/backup', '/backup', 'workbench-backup'],
+      ['/local', '/dashboard', 'dashboard-page']
     ] as const;
     for (const [address, landed, root] of redirects) {
       await page.goto(address);
-      await expect(page).toHaveURL(landed);
+      await expectPath(page, landed);
       await enterWorkbench(page);
       await expect(page.getByTestId(root)).toBeVisible();
     }
@@ -218,11 +224,11 @@ test(
     await offlineShellCached(page);
     await whileOffline(page, async () => {
       await page.goto('/local/entities/assets/AssetCategory');
-      await expect(page).toHaveURL(/\/entities\/assets\/AssetCategory$/);
+      await expectPath(page, '/entities/assets/AssetCategory');
       await enterWorkbench(page);
       await createRecord(page, '资产分类', { 分类名: '离线旧地址录入' });
       await page.goto('/local/search');
-      await expect(page).toHaveURL(/\/search$/);
+      await expectPath(page, '/search');
       await expect(page.getByTestId('search-page')).toBeVisible();
     });
     await expectNoLocalLibrary(page);
@@ -255,8 +261,7 @@ test(
     await dialog.locator('[data-row-kind="workbench"]').getByTestId('device-data-remove').click();
     const confirm = page.getByTestId('device-data-remove-confirm');
     await expect(confirm.getByTestId('device-data-remove-loss')).toHaveAttribute('data-unpushed', '2');
-    await expect(confirm).not.toContainText(t('本机数据'));
-    await expect(confirm).not.toContainText(t('设备共用'));
+    await expect(confirm).not.toContainText(localDataText);
     await confirm.getByTestId('device-data-confirm').click();
     await expect(dialog.getByTestId('device-data-removed')).toBeVisible({ timeout: 30_000 });
     await expectNoLocalLibrary(page);

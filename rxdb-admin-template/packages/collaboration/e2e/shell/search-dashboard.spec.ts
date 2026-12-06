@@ -32,6 +32,8 @@ import {
   whileOffline
 } from '../support/index.js';
 
+/** 本机数据、本机库的说法（中英文界面）：下线之后不该再出现。 */
+const localDataText = /本机数据|本机库|设备共用|local data|local library/i;
 /**
  * 工作台的搜索、概览与命令面板（ADMIN-US-247）：搜索与统计的范围是工作台当前分支此设备上的数据（含未推送的修改），不含另一条分支与
  * 本机库；站点根落到概览；离线照常只读本机；只读成员可用，被隐藏的实体不出现，非成员绕过界面读不到。按 D-30 只在 React 的中英文两个
@@ -140,12 +142,12 @@ test(
     await expect(page.getByTestId('dashboard-sync-status')).toBeVisible();
     // 本机工作台库已下线（ADMIN-US-267 AC#3）：原本机库子树的同名页面落到工作台的这两页，结果仍只有工作台当前分支的两条
     await page.goto('/local/search');
-    await expect(page).toHaveURL(/\/search$/);
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/search');
     await enterWorkbench(page);
     await searchInput(page).fill('检索词');
     await expectResults(page, ['检索词主干', '检索词甲']);
     await page.goto('/local/dashboard');
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/dashboard');
     await enterWorkbench(page);
     await expect(page.getByTestId('dashboard-sync-status')).toBeVisible();
   }
@@ -298,12 +300,12 @@ test(
     await page.getByTestId('admin-palette-input').fill(t('搜索'));
     const menuOption = page.getByTestId('admin-palette-option').filter({ hasText: new RegExp(`^${t('搜索')}`) });
     await expect(menuOption.first()).toBeVisible();
-    await expect(page.getByTestId('admin-palette')).not.toContainText(t('本机数据（未同步）'));
+    await expect(page.getByTestId('admin-palette')).not.toContainText(localDataText);
     await menuOption.first().click();
     await expect(page).toHaveURL(/^[^?#]*\/search$/);
     // 原本机库子树（ADMIN-US-267 下线）：地址落到工作台的同名页面，命令面板仍是工作台的
     await page.goto('/local/search');
-    await expect(page).toHaveURL(/\/search$/);
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/search');
     await enterWorkbench(page);
     await page.getByTestId('admin-widget-search').click();
     await page.getByTestId('admin-palette-input').fill('面板检索词');

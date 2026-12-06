@@ -116,7 +116,7 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', tx('推送与拉取'));
     group.dataset['syncRound'] = String(state.round);
-    group.append(actionButton(state), menuToggle(), ...reasons(state), ...attentionLink(state));
+    group.append(actionButton(state), ...checkedTime(state), menuToggle(), ...reasons(state), ...attentionLink(state));
     if (menuOpen) group.append(menu(state));
     const notices = [updateNotice(state) ?? landingNotice(state) ?? resultNotice(state), reconnectNotice(state)].filter(
       (node): node is HTMLElement => !!node
@@ -175,12 +175,6 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     }
     if (state.pullable) node.append(countBadge('↓', state.pullable, 'sync-pullable-count'));
     if (state.pushable) node.append(countBadge('↑', state.pushable, 'sync-pushable-count'));
-    if (state.action === 'check' && state.checkedAt !== null && !compact) {
-      // 看得见的上次检查时间只给视觉：读屏从 aria-description 读到同一句，不并进可访问名称（axe label-content-name-mismatch）
-      const time = element('span', relativeTime(state.checkedAt), 'text-xs font-normal text-base-content/70', true);
-      time.setAttribute('aria-hidden', 'true');
-      node.append(time);
-    }
     const checked = state.checkedAt === null ? null : tx('上次检查：{v0}', { v0: relativeTime(state.checkedAt) });
     if (state.checkedAt !== null && checked) {
       node.dataset['checkedAt'] = new Date(state.checkedAt).toISOString();
@@ -196,6 +190,18 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     const tips = [...(reason ? [reasonText(reason)] : []), ...(checked ? [checked] : [])];
     if (tips.length) node.title = tips.join(' ');
     return node;
+  };
+
+  /**
+   * 「已是最新」旁看得见的上次检查时间（紧凑形态下不显示）：放在按钮外、只给视觉，读屏从按钮的 aria-description 读到同一句；放进按钮里
+   * 会让可见文字超出可访问名称（axe label-content-name-mismatch）。
+   */
+  const checkedTime = (state: SyncWorkbenchState): HTMLElement[] => {
+    if (state.action !== 'check' || state.checkedAt === null || mobile?.value) return [];
+    const time = element('span', relativeTime(state.checkedAt), 'self-center text-xs text-base-content/70', true);
+    time.setAttribute('aria-hidden', 'true');
+    time.dataset['testid'] = 'sync-checked-time';
+    return [time];
   };
 
   /** 下拉开关：只有「检查更新」一项。 */
