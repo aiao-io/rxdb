@@ -86,7 +86,10 @@ test(
 
     // 只用键盘：乙 → 主干 → 甲
     await switchByKeyboard(page, '乙');
-    await expect(branchChip(page)).toHaveText(branchText('乙', t('已推送'), t('未推送 {v0}', { v0: 1 })));
+    // 丙合并之后云端主干前进了 1 个版本：已登记的乙按云端算落后 1（ADMIN-US-252 AC#4）
+    await expect(branchChip(page)).toHaveText(
+      branchText('乙', t('已推送'), t('未推送 {v0}', { v0: 1 }), t('落后 {v0}', { v0: 1 }))
+    );
     await expect(branchChip(page)).toBeFocused();
     await expectList(page, '资产分类', 'name', ['乙已推送', '乙未推送']);
     const pushed = (await openBranchMenu(page)).getByTestId('branch-context');
