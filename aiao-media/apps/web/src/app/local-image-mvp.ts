@@ -281,6 +281,7 @@ export class LocalImageMvp implements OnInit, OnDestroy {
   private product?: ProductWorkspaceController;
   /** 图片传输的作用域：同步目标、项目账号或本机工作区一变就中止，旧传输的迟到结果不进入新目标。 */
   private imageSyncScope = new AbortController();
+  private metadataScope = new AbortController();
   private readonly removedImageSources = new Set<string>();
   private imageQueueRun: { signal: AbortSignal; promise: Promise<void> } | null = null;
   private imageQueueRequested = false;
@@ -758,7 +759,7 @@ export class LocalImageMvp implements OnInit, OnDestroy {
     this.disposed = true;
     ++this.epoch;
     this.lifetime.abort();
-    this.resetImageSync();
+    this.resetSyncScope();
     this.stopElapsed();
     this.closeViewer();
     this.unsubscribeAuth?.();
@@ -910,7 +911,7 @@ export class LocalImageMvp implements OnInit, OnDestroy {
   }
   stopSync() {
     this.product?.pause();
-    this.resetImageSync();
+    this.resetSyncScope();
     this.imageSyncEnabled.set(false);
     this.imageSyncMessage.set('');
     this.syncPaused.set(true);
@@ -1693,7 +1694,7 @@ export class LocalImageMvp implements OnInit, OnDestroy {
     }
     if (event.key === this.syncPauseKey() && event.newValue === '1') {
       this.product?.pause();
-      this.resetImageSync();
+      this.resetSyncScope();
       this.imageSyncEnabled.set(false);
       this.syncPaused.set(true);
       return;
@@ -1705,7 +1706,8 @@ export class LocalImageMvp implements OnInit, OnDestroy {
   }
   async enableSync() {
     const product = this.product,
-      version = this.identityVersion;
+      version = this.identityVersion,
+      signal = this.metadataScope.signal;
     if (!product || !this.syncReady()) {
       this.authMessage.set('本机工作区尚未就绪，请稍后启用同步。');
       return;
@@ -1713,11 +1715,17 @@ export class LocalImageMvp implements OnInit, OnDestroy {
     this.authMessage.set('');
     try {
       await verifySyncTarget(await this.adminApi.authorization());
-      if (version !== this.identityVersion || product !== this.product || this.targetKind() !== 'platform') return;
+      if (
+        signal.aborted ||
+        version !== this.identityVersion ||
+        product !== this.product ||
+        this.targetKind() !== 'platform'
+      )
+        return;
       this.syncPaused.set(false);
       await product.requestEnable();
     } catch (error) {
-      this.authMessage.set(error instanceof Error ? error.message : '平台同步服务检查失败。');
+      if (!signal.aborted) this.authMessage.set(error instanceof Error ? error.message : '平台同步服务检查失败。');
     }
   }
   async confirmSync() {
@@ -2070,27 +2078,31 @@ export class LocalImageMvp implements OnInit, OnDestroy {
       await this.product?.reportTasks();
   }
   async inspectRemoteQuota() {
+    const signal = this.metadataScope.signal;
     try {
-      const data = (await this.adminApi.manageSync('status')) as {
+      const data = (await this.adminApi.manageSync('status', undefined, signal)) as {
         records: number;
         active: number;
         bytes: number;
         recordLimit: number;
         byteLimit: number;
       };
+      if (signal.aborted) return;
       this.remoteQuota.set(
         `远端当前记录 ${data.records}/${data.recordLimit}（有效 ${data.active}），正文 ${Math.ceil(data.bytes / 1024)} KiB / ${data.byteLimit / 1024 / 1024} MiB。历史、冲突和删除标记持续保留；此配额仅统计元数据，原图存储单独计算。`
       );
     } catch {
-      this.authMessage.set('平台同步配额暂不可读，请稍后重试或联系服务方。');
+      if (!signal.aborted) this.authMessage.set('平台同步配额暂不可读，请稍后重试或联系服务方。');
     }
   }
   async exportRemoteMetadata() {
+    const signal = this.metadataScope.signal;
     try {
-      const data = await this.adminApi.manageSync('export');
+      const data = await this.adminApi.manageSync('export', undefined, signal);
+      if (signal.aborted) return;
       await saveDownload(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'aiao-sync-metadata.json');
     } catch {
-      this.authMessage.set('远端导出未完成，本机数据保留。');
+      if (!signal.aborted) this.authMessage.set('远端导出未完成，本机数据保留。');
     }
   }
   async deleteRemoteMetadata() {
@@ -2102,11 +2114,13 @@ export class LocalImageMvp implements OnInit, OnDestroy {
     )
       return;
     this.stopSync();
+    const signal = this.metadataScope.signal;
     try {
-      await this.adminApi.manageSync('delete', crypto.randomUUID());
+      await this.adminApi.manageSync('delete', crypto.randomUUID(), signal);
+      if (signal.aborted) return;
       this.authMessage.set('远端当前记录已标记删除，此设备同步已停止；本机内容、远端历史与删除标记保留。');
     } catch {
-      this.authMessage.set('远端删除尚未确认；此设备已停止同步，本机内容保留。');
+      if (!signal.aborted) this.authMessage.set('远端删除尚未确认；此设备已停止同步，本机内容保留。');
     }
   }
   async deleteSyncedDraft() {
@@ -2362,6 +2376,12 @@ export class LocalImageMvp implements OnInit, OnDestroy {
     )
       throw new ImageTransferError(401, '请先登录平台账号并开启工作区同步。');
     return { store, access, workspaceId: profile.binding.remoteWorkspaceId };
+  }
+  private resetSyncScope() {
+    this.metadataScope.abort();
+    this.metadataScope = new AbortController();
+    this.remoteQuota.set('');
+    this.resetImageSync();
   }
   private resetImageSync() {
     this.cancelImageDelete();
@@ -2639,7 +2659,7 @@ export class LocalImageMvp implements OnInit, OnDestroy {
     this.auth?.dispose();
     this.auth = null;
     this.product?.pause();
-    this.resetImageSync();
+    this.resetSyncScope();
     ++this.identityVersion;
     this.identitySelection = null;
     ++this.creditVersion;
@@ -2657,7 +2677,7 @@ export class LocalImageMvp implements OnInit, OnDestroy {
     this.unsubscribeAuth = this.auth.subscribe(state => {
       // 令牌轮换会以同一账号重新发布 signed-in，不打断传输；退出或换账号才让旧传输失效。
       if (state.status !== 'signed-in' || state.user?.id !== this.authUser()?.id) {
-        this.resetImageSync();
+        this.resetSyncScope();
         this.imageSyncEnabled.set(false);
       }
       this.syncReady.set(false);
@@ -2882,7 +2902,7 @@ export class LocalImageMvp implements OnInit, OnDestroy {
     this.clearReferenceImage();
     const old = this.store;
     ++this.epoch;
-    this.resetImageSync();
+    this.resetSyncScope();
     this.workspaceSubscriptions.unsubscribe();
     this.workspaceSubscriptions = new Subscription();
     this.workMetadata = undefined;

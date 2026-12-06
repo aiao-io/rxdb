@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { localEnvironment } from '../../../scripts/supabase/supabase-local.mjs';
 import { importBackup, key, pngFixture, verifyImageDownload } from './local-first.helpers';
 import { productGenerationFixture } from './product-generation.fixture.mts';
@@ -273,6 +274,120 @@ async function enableReplica(page: Page, user: { email: string; password: string
   await page.getByRole('button', { name: '确认并启用同步' }).click();
   await expect(page.getByLabel('工作区同步').getByText('同步已确认', { exact: false })).toBeVisible({ timeout: 25000 });
   await expect(page.getByRole('button', { name: '立即同步', exact: true })).toBeEnabled();
+}
+
+test('同步管理：导出、配额与逻辑删除保留本机草稿、历史和停止状态', async ({ page }) => {
+  const user = await account();
+  const storageWrites: string[] = [];
+  page.on('request', request => {
+    if (new URL(request.url()).pathname.startsWith('/storage/v1/') && request.method() !== 'GET')
+      storageWrites.push(request.method());
+  });
+  const text = '仅同步元数据的本机草稿';
+  await page.goto('/images');
+  await editDraft(page, text);
+  await enableReplica(page, user);
+  await page.getByRole('button', { name: '检查远端配额' }).click();
+  await expect(page.getByText(/远端当前记录.*有效 [1-9]/)).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: '导出远端元数据' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('aiao-sync-metadata.json');
+  const json = JSON.parse(await readFile((await file.path())!, 'utf8')) as {
+    format: string;
+    records: { id: string; kind: string; payload: string; revision: number }[];
+  };
+  expect(json.format).toBe('aiao-sync-metadata');
+  const draft = json.records.find(record => record.kind === 'draft')!;
+  expect(draft.payload).toContain(text);
+  expect(JSON.stringify(json)).not.toMatch(/access_token|refresh_token|data:image/);
+  const history = () => admin.from('rxdb_change').select('id').eq('entityId', draft.id).order('id').throwOnError();
+  const before = (await history()).data!;
+  expect(before.length).toBeGreaterThan(0);
+
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: '删除远端当前元数据' }).click();
+  await expect(page.getByText(/远端当前记录已标记删除/)).toBeVisible();
+  const record = await admin.from('media_sync_records').select().eq('id', draft.id).single().throwOnError();
+  expect(record.data).toMatchObject({ deleted: true, revision: draft.revision + 1, payload: draft.payload });
+  const after = (await history()).data!;
+  expect(after.slice(0, -1)).toEqual(before);
+  await page.reload();
+  await expect(page.locator('[contenteditable=true]')).toContainText(text);
+  await page.getByRole('button', { name: '我的账号', exact: true }).click();
+  await expect(page.getByLabel('工作区同步').getByRole('button', { name: '立即同步' })).toBeVisible();
+  expect(
+    await page.evaluate(() =>
+      Object.keys(localStorage).some(
+        key => key.startsWith('aiao-media-sync-paused-v1:') && localStorage.getItem(key) === '1'
+      )
+    )
+  ).toBe(true);
+  await page.getByRole('button', { name: '检查远端配额' }).click();
+  await expect(page.getByText(/远端当前记录.*有效 0/)).toBeVisible();
+  expect(storageWrites).toEqual([]);
+});
+
+function deferredSignal() {
+  let resolve!: () => void;
+  let reject!: (reason: unknown) => void;
+  const promise = new Promise<void>((onResolve, onReject) => {
+    resolve = onResolve;
+    reject = onReject;
+  });
+  return { promise, resolve, reject };
+}
+
+for (const operation of ['导出远端元数据', '重新扫描远程记录']) {
+  test(`同步管理：${operation}在途时切换账号，旧响应不进入新工作区`, async ({ page }) => {
+    const first = await account();
+    const second = await account();
+    await page.goto('/images');
+    await editDraft(page, 'A 的同步管理草稿');
+    await enableReplica(page, first);
+    const downloads: string[] = [];
+    page.on('download', download => downloads.push(download.suggestedFilename()));
+    const arrived = deferredSignal();
+    const release = deferredSignal();
+    const finished = deferredSignal();
+    const rescan = operation === '重新扫描远程记录';
+    const pattern = rescan ? '**/rest/v1/rxdb_change?**' : '**/rest/v1/rpc/media_export_sync';
+    await page.route(pattern, async route => {
+      if (rescan && new URL(route.request().url()).searchParams.get('id') !== 'gt.0') return route.continue();
+      try {
+        const response = await route.fetch();
+        expect(response.ok()).toBe(true);
+        if (rescan) expect((await response.json()).length).toBeGreaterThan(0);
+        else expect(await response.text()).toContain('A 的同步管理草稿');
+        arrived.resolve();
+        await release.promise;
+        await route.fulfill({ response });
+      } catch (error) {
+        arrived.reject(error);
+        throw error;
+      } finally {
+        finished.resolve();
+      }
+    });
+    try {
+      if (rescan) page.once('dialog', dialog => dialog.accept());
+      await page.getByRole('button', { name: operation }).click();
+      await arrived.promise;
+      if (rescan) await page.getByRole('button', { name: '停止同步', exact: true }).click();
+      await page.getByRole('button', { name: '退出账号', exact: true }).click();
+      await page.getByRole('button', { name: '关闭账号窗口' }).click();
+      await signIn(page, second);
+    } finally {
+      release.resolve();
+    }
+    await finished.promise;
+    await expect(page.getByRole('button', { name: '启用同步', exact: true })).toBeEnabled();
+    await page.getByRole('button', { name: '检查远端配额' }).click();
+    await expect(page.getByText(/远端当前记录 0\//)).toBeVisible();
+    expect(downloads).toEqual([]);
+    await page.getByRole('button', { name: '关闭账号窗口' }).click();
+    await expect(page.locator('[contenteditable=true]')).toBeEmpty();
+  });
 }
 
 test('离线多次编辑与重开可推送，修改冲突和删除冲突保留双方，明确采用删除后不复活', async ({

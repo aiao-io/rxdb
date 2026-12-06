@@ -6,7 +6,7 @@ status: In Progress
 priority: High
 epic: MEDIA-EPIC-001
 created: 2026-10-30
-updated: 2026-11-14
+updated: 2026-12-06
 dependsOn: [MEDIA-US-301]
 tags: [product-completion]
 ---
@@ -58,3 +58,10 @@ tags: [product-completion]
 - [实施和证据](../../plans/product-completion-20261030.md)
 
 2026-11-14 后续实机选入 Web 实际导出的 ZIP 时复现同步确认框缺失，已将全部确认动作统一为平台异步接口，原生端使用关联主窗口的系统 OK/Cancel 对话框。重打包后实际取消保持工作区、确认后导入独立工作区、切回旧库再切回导入库、退出重开均通过。桌面保存回读 PNG 为 179 字节，SHA-256 与 Web 归档原图一致；两边工作区未合并。AC3/4 已通过，详见[原生确认与备份互通](../../plans/requirements-completion-20261114.md#原生确认与-web-备份互通)。
+
+
+## 2026-12-06 本地安装与重装
+
+在已有开发工具的 Apple Silicon Mac 上运行 `pnpm nx run aiao-media-desktop:desktop-local-install-test`。当前源码使用新应用标识和 ad-hoc 签名打包，首次启动创建工作区指针并打开两份原生 SQLite。只移除安装副本，再安装、启动，工作区指针及两份数据库文件名相同。验收包限制网络连接，使用独立数据目录。
+
+另用带作品的 QA 安装包进行 0.1.0 → 0.1.1 手动升级。损坏的候选包未通过严格签名检查，旧包仍能打开原库。升级后及移除应用、重新安装 0.1.1 后均实测启动，原生进程打开同一工作区 SQLite。四次核对的 PNG 均为 7,081,647 字节，SHA-256 为 `ae86c109a81bde3fa6881851f5bf6fee63da4aa46987e801b7a70b37911acf40`。AC1 仍缺干净 macOS；AC5 仍缺 Developer ID 签名、公证与正式发行包验收。

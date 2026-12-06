@@ -131,6 +131,15 @@
         "command": "cargo test --manifest-path src-tauri/Cargo.toml"
       }
     },
+    "desktop-local-install-test": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": ["build"],
+      "options": {
+        "cwd": "aiao-media/apps/desktop",
+        "command": "node scripts/test-local-install.mjs"
+      }
+    },
     "desktop-package": {
       "executor": "nx:run-commands",
       "cache": false,

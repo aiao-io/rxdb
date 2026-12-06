@@ -35,10 +35,21 @@ export interface PgmqGenerationConsumerOptions<TResult> {
 
 export type PgmqConsumeResult =
   | { state: 'idle' }
+  | { state: 'busy'; messageId: string }
   | { state: 'duplicate'; messageId: string }
   | { state: 'processed'; messageId: string; resultKey: string }
   | { state: 'retried'; messageId: string; errorCode: string }
   | { state: 'archived'; messageId: string; errorCode: string };
+
+/** 区分可重试和永久拒绝，记录固定错误码。 */
+export class PgmqProviderFailure extends Error {
+  readonly code: 'provider_retryable' | 'provider_rejected';
+
+  constructor(code: 'provider_retryable' | 'provider_rejected') {
+    super(code);
+    this.code = code;
+  }
+}
 
 /** PGMQ 生成任务 PoC 消费器；不接管 Durable Object 生产队列。 */
 export class PgmqGenerationConsumer<TResult> {
@@ -72,7 +83,9 @@ export class PgmqGenerationConsumer<TResult> {
 
     const leaseKey = generationLeaseKey(task);
     const resultKey = generationResultKey(task);
-    if (!(await this.#store.acquireTaskLease(task, leaseKey))) {
+    const lease = await this.#store.acquireTaskLease(task, leaseKey);
+    if (lease === 'busy') return { state: 'busy', messageId: message.msgId };
+    if (!lease) {
       await this.#queue.delete(this.#queueName, message.msgId);
       return { state: 'duplicate', messageId: message.msgId };
     }
@@ -82,20 +95,26 @@ export class PgmqGenerationConsumer<TResult> {
       const existing = await this.#store.findResult(resultKey);
       const result = existing ?? (await this.#provider.generate(task, resultKey));
       await this.#store.writeResult(resultKey, result);
-      await this.#store.advanceTask(task, resultKey);
-      await this.#store.settleCredits(resultKey);
+      if (!(await this.#store.advanceTask(task, resultKey))) {
+        await this.#store.releaseTaskLease(task, leaseKey);
+        return { state: 'retried', messageId: message.msgId, errorCode: 'revision_changed' };
+      }
       taskCommitted = true;
       await this.#queue.delete(this.#queueName, message.msgId);
       return { state: 'processed', messageId: message.msgId, resultKey };
     } catch (error) {
-      const errorCode = error instanceof Error && error.message ? error.message.slice(0, 120) : 'consumer_failure';
-      if (!taskCommitted) await this.#store.releaseTaskLease(task, leaseKey);
-      await this.#store.recordFailure(task, errorCode);
-      if (message.readCount >= this.#maxReadCount) {
-        await this.#queue.archive(this.#queueName, message.msgId);
-        return { state: 'archived', messageId: message.msgId, errorCode };
+      if (taskCommitted) return { state: 'retried', messageId: message.msgId, errorCode: 'ack_interrupted' };
+      const errorCode = error instanceof PgmqProviderFailure ? error.code : 'consumer_failure';
+      try {
+        await this.#store.recordFailure(task, errorCode);
+        if (message.readCount >= this.#maxReadCount || errorCode === 'provider_rejected') {
+          await this.#queue.archive(this.#queueName, message.msgId);
+          return { state: 'archived', messageId: message.msgId, errorCode };
+        }
+        return { state: 'retried', messageId: message.msgId, errorCode };
+      } finally {
+        await this.#store.releaseTaskLease(task, leaseKey);
       }
-      return { state: 'retried', messageId: message.msgId, errorCode };
     }
   }
 

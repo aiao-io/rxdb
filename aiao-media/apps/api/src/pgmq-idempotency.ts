@@ -2,8 +2,8 @@ import type { PgmqGenerationMessage } from './pgmq-message.ts';
 
 /** PGMQ 消费与任务、结果、积分账本之间的幂等边界。 */
 export interface PgmqGenerationIdempotencyStore<TResult = unknown> {
-  /** 获取任务租约；重复消息或旧修订返回 false。 */
-  acquireTaskLease(message: PgmqGenerationMessage, leaseKey: string): Promise<boolean>;
+  /** 已完成或过期修订返回 false；被另一消费者持有的任务保持可重投。 */
+  acquireTaskLease(message: PgmqGenerationMessage, leaseKey: string): Promise<boolean | 'busy'>;
   /** 处理失败后释放任务租约，让 visibility timeout 后的消息可以重试。 */
   releaseTaskLease(message: PgmqGenerationMessage, leaseKey: string): Promise<void>;
   /** 按结果唯一键读取已写入结果，供 ack 前崩溃后的恢复使用。 */
@@ -12,8 +12,6 @@ export interface PgmqGenerationIdempotencyStore<TResult = unknown> {
   writeResult(resultKey: string, result: TResult): Promise<'created' | 'existing'>;
   /** 任务状态必须带 revision CAS；返回是否实际推进。 */
   advanceTask(message: PgmqGenerationMessage, resultKey: string): Promise<boolean>;
-  /** 积分结算使用同一结果唯一键守卫，重复调用必须是幂等 no-op。 */
-  settleCredits(resultKey: string): Promise<'settled' | 'existing' | 'skipped'>;
   /** 消费失败时记录诊断信息，不得携带 prompt、密钥或原图。 */
   recordFailure(message: PgmqGenerationMessage, errorCode: string): Promise<void>;
 }

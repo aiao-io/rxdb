@@ -99,6 +99,22 @@
         "command": "node scripts/pgmq-poc-drill.mjs"
       }
     },
+    "pgmq-local-test": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "aiao-media/apps/api",
+        "command": "node test/pgmq-local/run.mjs"
+      }
+    },
+    "pgmq-edge-test": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "aiao-media/apps/api",
+        "command": "node test/pgmq-local/edge.mjs"
+      }
+    },
     "credits-test": {
       "executor": "nx:run-commands",
       "cache": false,

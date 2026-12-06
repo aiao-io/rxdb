@@ -193,7 +193,7 @@ async function downloadEvidence(page, panel, operation, manifest) {
   requireCheck(file, 'DOWNLOAD_FAILED');
   const bytes = await readFile(file);
   if (operation.id === 'asr') {
-    requireCheck(bytes.toString('utf8').trim() === manifest.text.trim(), 'TRANSCRIPT_DOWNLOAD_MISMATCH');
+    requireCheck(bytes.equals(Buffer.from(manifest.text + '\n')), 'TRANSCRIPT_DOWNLOAD_MISMATCH');
   } else {
     requireCheck(bytes.length === manifest.bytes, 'MEDIA_DOWNLOAD_SIZE_MISMATCH');
     requireCheck(sha256(bytes) === manifest.sha256, 'MEDIA_DOWNLOAD_DIGEST_MISMATCH');
@@ -201,7 +201,7 @@ async function downloadEvidence(page, panel, operation, manifest) {
   return { status: 'verified', bytes: bytes.length, sha256: sha256(bytes) };
 }
 
-async function libraryEvidence(page, operation, title) {
+async function libraryEvidence(page, operation, title, manifest) {
   await page.goto('/library');
   const library = page.locator('section[aria-label="已保存媒体"]');
   await expect(library).toBeVisible({ timeout: 30_000 });
@@ -212,10 +212,22 @@ async function libraryEvidence(page, operation, title) {
     : operation.id === 'video' ? '视频'
     : '音频';
   await expect(card.getByText(kind, { exact: true })).toBeVisible();
-  if (operation.id === 'tts') {
+  if (manifest.kind === 'transcript') {
+    await expect(card.getByText(manifest.text, { exact: true })).toBeVisible();
+  } else {
     await card.getByRole('button', { name: '加载预览' }).click();
-    const audio = card.getByLabel(`播放音频：${title}`, { exact: true });
-    await expect.poll(() => audio.evaluate(player => player.duration)).toBeGreaterThan(0);
+    const player = card.locator(manifest.kind === 'video' ? 'video' : 'audio');
+    await expect.poll(() => player.evaluate(element => element.duration)).toBeGreaterThan(0);
+    if (manifest.kind === 'video') {
+      await expect
+        .poll(() => player.evaluate(element => [element.videoWidth, element.videoHeight]))
+        .toEqual([manifest.width, manifest.height]);
+    }
+    await player.evaluate(async element => {
+      element.muted = true;
+      await element.play();
+    });
+    await expect.poll(() => player.evaluate(element => element.currentTime)).toBeGreaterThan(0);
   }
   return { status: 'verified', visible: true };
 }
@@ -318,7 +330,7 @@ async function runAttempt(browser, settings, directory, operation, previous, set
     record.stage = 'download';
     record.download = await downloadEvidence(page, panel, operation, record.manifest);
     record.stage = 'library-readback';
-    record.library = await libraryEvidence(page, operation, title);
+    record.library = await libraryEvidence(page, operation, title, record.manifest);
     record.phase = 'verified';
     record.stage = 'verified';
     record.finishedAt = new Date().toISOString();

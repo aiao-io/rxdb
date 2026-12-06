@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PgmqGenerationConsumer, type PgmqGenerationQueue, type PgmqGenerationQueueMessage } from './pgmq-consumer.ts';
-import type { PgmqGenerationIdempotencyStore } from './pgmq-idempotency.ts';
+import { generationLeaseKey, type PgmqGenerationIdempotencyStore } from './pgmq-idempotency.ts';
 import type { PgmqGenerationMessage } from './pgmq-message.ts';
 
 const message: PgmqGenerationMessage = {
@@ -17,11 +17,11 @@ function fixture() {
   const failures: string[] = [];
   const reads: Array<{ queue: string; visibilityTimeoutSeconds: number; limit: number }> = [];
   const advanced: string[] = [];
-  const settled: string[] = [];
   const released: string[] = [];
   const leaseEvents: string[] = [];
   const results = new Map<string, string>();
   const leases = new Set<string>();
+  const completed = new Set<string>();
   let failDelete = false;
   const queue: PgmqGenerationQueue = {
     read: async (queueName, visibilityTimeoutSeconds, limit) => {
@@ -40,7 +40,8 @@ function fixture() {
     acquireTaskLease: async (_message, key) => {
       const occupied = leases.has(key);
       leaseEvents.push(`acquire:${key}:${occupied}`);
-      if (occupied) return false;
+      if (completed.has(key)) return false;
+      if (occupied) return 'busy';
       leases.add(key);
       return true;
     },
@@ -55,13 +56,10 @@ function fixture() {
       results.set(key, result);
       return state;
     },
-    advanceTask: async (_message, resultKey) => {
+    advanceTask: async (message, resultKey) => {
+      completed.add(generationLeaseKey(message));
       advanced.push(resultKey);
       return true;
-    },
-    settleCredits: async resultKey => {
-      settled.push(resultKey);
-      return 'settled';
     },
     recordFailure: async (_message, code) => {
       failures.push(code);
@@ -76,7 +74,6 @@ function fixture() {
     failures,
     reads,
     advanced,
-    settled,
     released,
     leaseEvents,
     results,
@@ -101,6 +98,29 @@ test('consumer reads minimal message, writes an idempotent result and acknowledg
   assert.deepEqual(state.deleted, ['1']);
   assert.deepEqual(state.archived, []);
   assert.equal(state.results.size, 1);
+});
+
+test('a message read again during an active lease remains eligible for crash recovery', async () => {
+  const state = fixture();
+  const worker = new PgmqGenerationConsumer({
+    queue: state.queue,
+    store: { ...state.store, acquireTaskLease: async () => 'busy' as const },
+    provider: { generate: async () => assert.fail('occupied lease') }
+  });
+  assert.equal((await worker.runOnce()).state, 'busy');
+  assert.deepEqual(state.deleted, []);
+  assert.deepEqual(state.archived, []);
+});
+
+test('losing the revision CAS retains the delivery and never acknowledges or charges it', async () => {
+  const state = fixture();
+  const worker = new PgmqGenerationConsumer({
+    queue: state.queue,
+    store: { ...state.store, advanceTask: async () => false },
+    provider: { generate: async () => 'same-idempotent-result' }
+  });
+  assert.equal((await worker.runOnce()).state, 'retried');
+  assert.deepEqual(state.deleted, []);
 });
 
 test('provider success before ack can be replayed from the unique result', async () => {
@@ -133,7 +153,6 @@ test('consumer passes the visibility timeout and task revision through the CAS b
   await consumer.runOnce();
   assert.deepEqual(state.reads, [{ queue: 'media_generation_poc', visibilityTimeoutSeconds: 17, limit: 1 }]);
   assert.deepEqual(state.advanced, ['media-generation:10000000-0000-4000-8000-000000000001:3']);
-  assert.deepEqual(state.settled, ['media-generation:10000000-0000-4000-8000-000000000001:3']);
 });
 
 test('provider success followed by an ack interruption is recovered without a second provider call or credit settlement', async () => {
@@ -145,12 +164,11 @@ test('provider success followed by an ack interruption is recovered without a se
     store: state.store,
     provider: { generate: async () => `result-${++providerCalls}` }
   });
-  assert.deepEqual(await consumer.runOnce(), { state: 'retried', messageId: '1', errorCode: 'ack interrupted' });
+  assert.deepEqual(await consumer.runOnce(), { state: 'retried', messageId: '1', errorCode: 'ack_interrupted' });
   state.setFailDelete(false);
   state.rows.push({ msgId: '2', readCount: 2, message });
   assert.deepEqual(await consumer.runOnce(), { state: 'duplicate', messageId: '2' });
   assert.equal(providerCalls, 1);
-  assert.deepEqual(state.settled, ['media-generation:10000000-0000-4000-8000-000000000001:3']);
   assert.deepEqual(state.deleted, ['2']);
 });
 
@@ -173,7 +191,7 @@ test('transient provider failures release the lease and retry the same task', as
   assert.deepEqual(await consumer.runOnce(), {
     state: 'retried',
     messageId: '1',
-    errorCode: 'temporary provider failure'
+    errorCode: 'consumer_failure'
   });
   assert.deepEqual(state.released, ['10000000-0000-4000-8000-000000000001:3']);
   assert.deepEqual(state.leaseEvents, [
@@ -203,7 +221,7 @@ test('failed messages retry until the configured read count and then enter the a
     provider: { generate: async () => 'never-used' },
     maxReadCount: 2
   });
-  assert.deepEqual(await consumer.runOnce(), { state: 'retried', messageId: '1', errorCode: 'provider unavailable' });
+  assert.deepEqual(await consumer.runOnce(), { state: 'retried', messageId: '1', errorCode: 'consumer_failure' });
   state.rows.push({ msgId: '2', readCount: 2, message });
   const restarted = new PgmqGenerationConsumer({
     queue: state.queue,
@@ -217,7 +235,7 @@ test('failed messages retry until the configured read count and then enter the a
     provider: { generate: async () => 'never-used' },
     maxReadCount: 2
   });
-  assert.deepEqual(await restarted.runOnce(), { state: 'archived', messageId: '2', errorCode: 'provider unavailable' });
+  assert.deepEqual(await restarted.runOnce(), { state: 'archived', messageId: '2', errorCode: 'consumer_failure' });
   assert.deepEqual(state.archived, ['2']);
 });
 

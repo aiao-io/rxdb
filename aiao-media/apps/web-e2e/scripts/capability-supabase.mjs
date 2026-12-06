@@ -155,6 +155,7 @@ try {
   }
   await child('pnpm', ['exec', 'playwright', 'test', '-c', 'capability.config.ts'], {
     ...fixture,
+    AIAO_FIXTURE_SYNC_MANAGEMENT: process.argv.includes('--sync-management') ? '1' : '0',
     AIAO_FIXTURE_BACKEND_RXDB: backend ? '1' : '0'
   }).done;
 } finally {

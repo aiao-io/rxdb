@@ -43,13 +43,17 @@ export class ProductClient {
   }
 
   /** 同步管理只访问当前已验证项目，不通过其他目标转存。 */
-  async manageSync(operation: 'status' | 'export' | 'delete', requestId?: string): Promise<unknown> {
+  async manageSync(
+    operation: 'status' | 'export' | 'delete',
+    requestId?: string,
+    signal?: AbortSignal
+  ): Promise<unknown> {
     const access = await this.authorize();
     const path =
       operation === 'delete' ? 'media_delete_remote_metadata'
       : operation === 'export' ? 'media_export_sync'
       : 'media_sync_status';
-    return this.remote(access, `/rpc/${path}`, operation === 'delete' ? { p_request_id: requestId } : {});
+    return this.remote(access, `/rpc/${path}`, operation === 'delete' ? { p_request_id: requestId } : {}, signal);
   }
 
   /** 查询当前登录账号的同源积分账本。 */
@@ -83,9 +87,15 @@ export class ProductClient {
     };
   }
 
-  private remote(access: ProductAuthorization, path: string, payload?: unknown): Promise<unknown> {
+  private remote(
+    access: ProductAuthorization,
+    path: string,
+    payload?: unknown,
+    signal?: AbortSignal
+  ): Promise<unknown> {
     return this.request(`${access.config.url}/rest/v1${path}`, {
       method: payload === undefined ? 'GET' : 'POST',
+      signal,
       headers: {
         apikey: access.config.anonKey,
         authorization: `Bearer ${access.session.access_token}`,
@@ -102,7 +112,8 @@ export class ProductClient {
       credentials: 'omit',
       redirect: 'error',
       referrerPolicy: 'no-referrer',
-      signal: AbortSignal.timeout(15000)
+      signal:
+        options.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000)
     });
     if (!result.ok)
       throw new Error(

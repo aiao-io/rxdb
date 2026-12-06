@@ -33,18 +33,18 @@ Tauri 与平台同步继续实施；充值计费仍按 D-17 暂缓。Tauri 正�
 | 后台服务 RxDB 同步        | 👀 后台与 Web 双向同步、断线补拉、跨进程回执恢复、修订冲突、权限暂停与远端身份更换均已通过隔离验收。双区域正式验证待完成 | [MEDIA-US-306](stories/local-first/MEDIA-US-306-backend-rxdb-sync.md)         |
 | `rxdb-model` 后台配置编辑 | ⚠️ Admin 已接入共享配置实体、repository、本地 working-tree projection 与 `rxdb-model-angular` EntityList；完整 DOM/Playwright、无障碍状态和冲突 UI 验收待完成                                          | [MEDIA-US-307](stories/local-first/MEDIA-US-307-admin-rxdb-model.md)          |
 | 配置分支与提交投影        | ✅ 9/9 条 AC 通过。本地分支合并到 main 后可应用、显式发布模板。隔离验收覆盖访客读取、回滚重试与刷新恢复，In Review                            | [MEDIA-US-308](stories/local-first/MEDIA-US-308-config-branch-commit-sync.md) |
-| PGMQ 生成任务队列         | ⚠️ 隔离 PoC 已通过真实本地入队授权、失败回滚、幂等/重试、provider 成功后崩溃恢复、重启/积压/死信/指标演练；生产任务仍由 Durable Object 承担                                                            | [MEDIA-US-110](stories/generation/MEDIA-US-110-pgmq-task-queue-poc.md)        |
+| PGMQ 生成任务队列         | ⚠️ 7/10 条 AC 已通过。隔离队列、积分事务、私有 Storage、三个中断点、长任务续租与回收已验，双区域待验 | [MEDIA-US-110](stories/generation/MEDIA-US-110-pgmq-task-queue-poc.md)        |
 
 ## 产品扩展实施
 
 | 能力                   | 当前边界                                                                                                                                                                 | 故事                                                                    |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| Tauri 安装版           | ⚠️ macOS Apple Silicon 真实启动/保存/备份互通、原生确认、满盘失败与重试、重开及本地整包签名已验；干净系统、正式签名公证与升级/重装待验                                   | [MEDIA-US-005](stories/platform/MEDIA-US-005-tauri-desktop.md)          |
+| Tauri 安装版           | ⚠️ macOS Apple Silicon 真实启动/保存/备份互通、原生确认、满盘失败与重试、重开及本地整包签名已验；QA 包升级/重装已验，干净系统及正式签名公证待验                                   | [MEDIA-US-005](stories/platform/MEDIA-US-005-tauri-desktop.md)          |
 | 国内自建部署           | ⚠️ 公网 Caddy IP HTTPS、自建 Supabase/Storage、Node 任务与整机重启已通过 11-09 发布验收；公众 SMTP、站外备份、模型压力与桌面联验待完成                                   | [MEDIA-US-006](stories/platform/MEDIA-US-006-self-hosted-deployment.md) |
 | 首次安装与后台初始化   | ⚠️ self-hosted/Cloudflare 双形态安装向导、管理员账号与安装状态持久化已实现并通过本地与隔离真实 GoTrue 验证；国内已随 11-09 发布真实部署，Cloudflare 生产部署待合入后执行 | [MEDIA-US-007](stories/platform/MEDIA-US-007-installation.md)           |
 | 后台积分管理           | ✅ 真实本地与海外/国内发放、回收、幂等、权限及三画幅消费已验；全部 AC 通过，In Review                                                                                    | [MEDIA-US-206](stories/account/MEDIA-US-206-credit-admin.md)            |
 | 平台支付与运维         | ⬜ D-17 暂缓；积分由后台发放，充值、退款与价格体系待未来收费需求明确后重新评审                                                                                           | [MEDIA-US-205](stories/account/MEDIA-US-205-platform-billing.md)        |
-| 平台账号同步           | ⚠️ 按 D-16 统一平台；平台注册入口与正式云登录、元数据同步、第二设备草稿恢复已验，生产 Tauri 跨设备与配额管理待验                                                         | [MEDIA-US-303](stories/local-first/MEDIA-US-303-sync-targets.md)        |
+| 平台账号同步           | ⚠️ 4/6 条 AC 已通过。已验元数据停用、账号隔离、配额、导出和逻辑删除。独立物理设备及正式 Web/Tauri 管理待验 | [MEDIA-US-303](stories/local-first/MEDIA-US-303-sync-targets.md)        |
 | 平台 Supabase 原图同步 | ⚠️ 正式云 Web 原字节上传/下载已验；独立真实 Storage 的 7 MiB 续传、回执恢复与隔离已验，正式配额/删除竞态及 Web/Tauri 跨设备待验                                          | [MEDIA-US-305](stories/local-first/MEDIA-US-305-supabase-image-sync.md) |
 
 扩展实现的统一证据见[产品交付计划](plans/product-completion-20261030.md)。

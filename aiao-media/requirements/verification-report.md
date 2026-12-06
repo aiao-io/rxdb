@@ -1,5 +1,7 @@
 # 验收记录
 
+2026-12-06，303 的 6 项隔离浏览器用例全部通过，含扣住真实复制回包再换账号；110 的真实 PGMQ、私有 Storage 与积分账本通过中断恢复、并发、领取及过期清理；005 已验新资料启动、坏包回退、升级和移除后重装；111 的四类模拟供应商生成与作品回查通过。详见 [303](stories/local-first/MEDIA-US-303-sync-targets.md#2026-12-06-隔离验收)、[110](stories/generation/MEDIA-US-110-pgmq-task-queue-poc.md#2026-12-06-隔离队列验收)、[005](stories/platform/MEDIA-US-005-tauri-desktop.md#2026-12-06-本地安装与重装) 和 [111](stories/generation/MEDIA-US-111-multimodal-generation.md#当前验收证据)。
+
 2026-12-06，MEDIA-US-306 通过 8 条隔离功能验收，进入 In Review。Web 和后台在同一工作区交换草稿，写入前断进程和提交后丢回执均只产生一条远端日志。另验 Realtime 断线补拉、并发修订冲突、权限撤销与恢复、Edge 权限和远端身份更换。双区域正式验证待完成。见[后台同步隔离验收](stories/local-first/MEDIA-US-306-backend-rxdb-sync.md#2026-12-06-隔离验收)。
 
 2026-12-06，MEDIA-US-102 补齐 AC1、7、8、9。隔离任务服务实际发送 GPT Image 生成、multipart 编辑和 Gemini Interactions 请求，6 张原图的任务与积分流水逐笔对应。浏览器另验总预算不足、第二张失败和首张关页重开。9/9 条 AC 通过，等待评审。见[图片生成隔离验收](stories/generation/MEDIA-US-102-image-generation.md#2026-12-06-隔离验收)。

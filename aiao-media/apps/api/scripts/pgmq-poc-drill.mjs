@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { PgmqGenerationConsumer } from '../src/pgmq-consumer.ts';
+import { generationLeaseKey } from '../src/pgmq-idempotency.ts';
 
 const task = {
   taskId: '10000000-0000-4000-8000-000000000001',
@@ -28,7 +29,7 @@ class DrillQueue {
     return this.#readTotal;
   }
 
-  enqueue(msgId, readCount = 1, message = task) {
+  enqueue(msgId, readCount = 0, message = task) {
     this.#rows.push({ msgId, readCount, message, availableAt: this.#now });
   }
 
@@ -42,7 +43,7 @@ class DrillQueue {
     const row = this.#rows.find(candidate => candidate.availableAt <= this.#now);
     if (!row) return [];
     this.#readTotal += 1;
-    row.readCount += row.readCount === 1 ? 0 : 0;
+    row.readCount += 1;
     row.availableAt = this.#now + visibilityTimeoutSeconds * 1000;
     return [row];
   }
@@ -65,17 +66,13 @@ class DrillQueue {
 
 class DrillStore {
   #leases = new Set();
+  #completed = new Set();
   #results = new Map();
-  #settled = new Set();
   #failures = [];
   #now = 0;
 
   get resultCount() {
     return this.#results.size;
-  }
-
-  get settlementCount() {
-    return this.#settled.size;
   }
 
   get failureCount() {
@@ -87,7 +84,8 @@ class DrillStore {
   }
 
   async acquireTaskLease(_message, key) {
-    if (this.#leases.has(key)) return false;
+    if (this.#completed.has(key)) return false;
+    if (this.#leases.has(key)) return 'busy';
     this.#leases.add(key);
     return true;
   }
@@ -106,14 +104,9 @@ class DrillStore {
     return 'created';
   }
 
-  async advanceTask() {
+  async advanceTask(message) {
+    this.#completed.add(generationLeaseKey(message));
     return true;
-  }
-
-  async settleCredits(key) {
-    if (this.#settled.has(key)) return 'existing';
-    this.#settled.add(key);
-    return 'settled';
   }
 
   async recordFailure(_message, errorCode) {
@@ -144,7 +137,7 @@ async function main() {
     provider: { generate: async () => `result-${++providerCalls}` }
   });
 
-  assert.deepEqual(await consumer.runOnce(), { state: 'retried', messageId: '1', errorCode: 'ack interrupted' });
+  assert.deepEqual(await consumer.runOnce(), { state: 'retried', messageId: '1', errorCode: 'ack_interrupted' });
   queue.advance(1000);
   store.advance(1000);
   const restarted = new PgmqGenerationConsumer({
@@ -156,7 +149,6 @@ async function main() {
   });
   assert.deepEqual(await restarted.runOnce(), { state: 'duplicate', messageId: '1' });
   assert.equal(providerCalls, 1);
-  assert.equal(store.settlementCount, 1);
 
   queue.enqueue('2');
   const failing = new PgmqGenerationConsumer({
@@ -170,7 +162,7 @@ async function main() {
       }
     }
   });
-  assert.deepEqual(await failing.runOnce(), { state: 'archived', messageId: '2', errorCode: 'provider unavailable' });
+  assert.deepEqual(await failing.runOnce(), { state: 'archived', messageId: '2', errorCode: 'consumer_failure' });
   assert.deepEqual(queue.archived, ['2']);
 
   const backlogTasks = Array.from({ length: 5 }, (_, index) => ({
@@ -205,7 +197,6 @@ async function main() {
     JSON.stringify({
       providerCalls,
       backlogProviderCalls,
-      settlements: store.settlementCount + backlogStore.settlementCount,
       archived: queue.archived,
       failures: store.failureCount,
       queueReadTotal: queue.readTotal,

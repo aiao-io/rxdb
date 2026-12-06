@@ -184,6 +184,35 @@ function rig() {
 }
 
 describe('sync interaction boundaries', () => {
+  it('停止同步后丢弃迟到的远端配额并清除旧范围的统计', async () => {
+    const { component } = rig();
+    const response = deferred<unknown>();
+    vi.spyOn(component.adminApi, 'manageSync').mockReturnValue(response.promise);
+    component.remoteQuota.set('旧范围');
+    const pending = component.inspectRemoteQuota();
+    component.stopSync();
+    response.resolve({ records: 7, active: 7, bytes: 8, recordLimit: 20000, byteLimit: 67108864 });
+    await pending;
+    expect(component.remoteQuota()).toBe('');
+  });
+
+  it('其他标签页停止同步后，迟到的导出错误不覆盖新范围的状态', async () => {
+    const { component } = rig();
+    const response = deferred<unknown>();
+    vi.spyOn(component.adminApi, 'manageSync').mockReturnValue(response.promise);
+    const pending = component.exportRemoteMetadata();
+    component.onWorkspaceChanged(
+      new StorageEvent('storage', {
+        key: `aiao-media-sync-paused-v1:::${profileId}`,
+        newValue: '1'
+      })
+    );
+    component.authMessage.set('当前范围');
+    response.reject(new Error('旧范围的请求失败'));
+    await pending;
+    expect(component.authMessage()).toBe('当前范围');
+  });
+
   it('另一标签页停止图片同步时中止原图传输，元数据同步继续', () => {
     const r = rig();
     const scope = new AbortController();
