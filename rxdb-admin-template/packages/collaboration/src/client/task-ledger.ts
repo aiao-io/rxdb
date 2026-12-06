@@ -93,6 +93,19 @@ export interface TaskEntry {
   succession?: SuccessionMarker;
   /** 更新分支写入进行中的标记（{@link UpdateMarker}）：往新平台分支写入之前记下，改指或撤回之后清除 */
   updating?: UpdateMarker;
+  /**
+   * 本机归档时间（毫秒，ADMIN-US-253）：只对仅在此设备的分支，分支页上归档时记下、恢复时清除；已登记分支的归档在云端的状态行里
+   */
+  archivedAt?: number;
+  /**
+   * 本机已删除、平台分支还留着（ADMIN-US-253 AC#5）：这条分支曾被另存出新分支，平台拒绝删除有子分支的分支，只在这里标记、不再列出，
+   * 子分支照常可用
+   */
+  deleted?: true;
+  /**
+   * 当前分支在另一台设备被归档之后，这台设备的 `archived` 遮罩已起过（ADMIN-US-253 AC#15）：每台设备每条分支一次，恢复之后清除
+   */
+  archivedSeen?: true;
   locked: boolean;
   verifiedAt: number;
 }

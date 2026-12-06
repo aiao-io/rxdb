@@ -1939,7 +1939,47 @@ export const collaborationEnglish: Record<string, string> = {
   '修订 {v0}，{v1}': 'Revision {v0}, {v1}',
   没有记下: 'Not recorded',
   没有版本: 'No versions',
-  在历史页查看更早的版本: 'View earlier versions on the history page'
+  在历史页查看更早的版本: 'View earlier versions on the history page',
+  // 分支页（ADMIN-US-253）
+  已归档: 'Archived',
+  '管理分支…': 'Manage branches…',
+  '这是当前所在的分支：先切到别的分支': 'This is your current branch: switch to another branch first',
+  '这条分支有进行中的变更请求：先撤回变更请求':
+    'This branch has an open change request: withdraw the change request first',
+  '需要联网：恢复联网后可用': 'Requires a connection: available once you are back online',
+  '落后超过 100 个主干版本': 'Behind by more than 100 main versions',
+  '领先超过 100 个版本': 'Ahead by more than 100 versions',
+  '领先 {v0} 个版本': 'Ahead by {v0} versions',
+  '分支「{v0}」已在另一台设备删除，此设备上还有 {v1} 项未推送的修改：另存为新分支，或放弃这些修改':
+    'Branch “{v0}” was deleted on another device and this device still has {v1} unpushed changes: save them as a new branch, or discard them',
+  切换: 'Switch',
+  归档: 'Archive',
+  '删除…': 'Delete…',
+  查看改动: 'View changes',
+  已撤回: 'Withdrawn',
+  还没有分支: 'No branches yet',
+  没有已归档的分支: 'No archived branches',
+  删除分支: 'Delete branch',
+  '删除分支「{v0}」': 'Delete branch “{v0}”',
+  '将丢失 {v0} 项未推送的修改': '{v0} unpushed changes will be lost',
+  云端已有的版本会保留: 'Versions already in the cloud are kept',
+  删除后不能撤销: 'Deleting cannot be undone',
+  当前所在: 'Current',
+  '领先 {v0}': 'Ahead {v0}',
+  '最近推送 {v0}': 'Last pushed {v0}',
+  '变更请求：{v0}': 'Change request: {v0}',
+  去分支页恢复: 'Restore on the Branches page',
+  '分支「{v0}」已在另一台设备归档': 'Branch “{v0}” was archived on another device',
+  '在这里保存的修改只留在此设备，恢复分支后才能推送':
+    'Changes saved here stay on this device; restore the branch before you can push',
+  分支改名: 'branch rename',
+  归档分支: 'branch archive',
+  恢复分支: 'branch restore',
+  另一个标签页正在删除分支: 'Another tab is deleting a branch',
+  此分支已在另一台设备删除: 'This branch was deleted on another device',
+  '在「我的修改」页的需要处理里另存为新分支或放弃修改':
+    'Save as a new branch or discard the changes under Needs attention on the My changes page',
+  已推送的分支不能在这里归档: 'A pushed branch cannot be archived here'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(

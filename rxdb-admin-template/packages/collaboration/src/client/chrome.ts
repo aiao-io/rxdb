@@ -8,6 +8,7 @@ import { tx } from './translate.js';
 export type CollaborationView =
   | 'workspace'
   | 'my-changes'
+  | 'branches'
   | 'prs'
   | 'history'
   | 'audit'

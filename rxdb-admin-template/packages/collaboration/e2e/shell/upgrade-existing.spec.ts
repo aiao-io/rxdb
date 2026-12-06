@@ -257,7 +257,7 @@ test(
 );
 
 test(
-  '升级前停在已合并的丁或已推送的丙、此设备没有它们的未同步修改：两种情形下升级后都在「主干」，读到本机主干；丁在「已合并」分组里只读，丙标未取回（AC#3、AC#5）',
+  '升级前停在已合并的丁或已推送的丙、此设备没有它们的未同步修改：两种情形下升级后都在「主干」，读到本机主干；丁不在分支菜单里、在分支页的「已归档」分区（ADMIN-US-253 接替 AC#3 的这一句，契约 C09），丙标未取回（AC#3、AC#5）',
   bilingual,
   async ({ page }) => {
     test.setTimeout(240_000);
@@ -284,11 +284,16 @@ test(
       await expect(chip(page), flag).toHaveText(t('主干'));
       await expectList(page, '资产分类', 'name', ['丁的分类']);
       await chip(page).click();
-      await expect(menuItem(page, ding.id), flag).toHaveAttribute('data-branch-state', 'merged');
-      await expect(menuItem(page, ding.id), flag).toHaveAttribute('aria-disabled', 'true');
-      await expect(menu(page).locator('.menu-title', { hasText: t('已合并') }), flag).toBeVisible();
+      // 已合并的丁（ADMIN-US-253 接替 AC#3 的这一句）：分支菜单不再列出，在分支页的「已归档」分区
+      await expect(menuItem(page, ding.id), flag).toHaveCount(0);
       await expect(menuItem(page, bing.id), flag).toHaveText(itemText('丙', t('已推送'), t('未取回')));
       await page.keyboard.press('Escape');
+      await page.goto('/branches');
+      await expect(
+        page.locator(`[data-testid="branches-archived"] [data-testid="branch-row"][data-branch-id="${ding.id}"]`),
+        flag
+      ).toHaveAttribute('data-branch-state', 'merged');
+      await page.goBack();
     }
   }
 );

@@ -392,18 +392,10 @@ const probes: Readonly<Record<string, Probe>> = {
 };
 
 /**
- * 分支管理的四个入口（ADMIN-US-253 步骤二，C08：管理自己的分支需要 edit，「是不是所有者」是对象级条件）：服务端命令已交付，功能权限表里的
- * 四行（`rename-branch`、`archive-branch`、`restore-branch`、`delete-branch`，无权时隐藏）随分支页一起登记——行里的入口标识 `branch-row-*`
- * 与绕过界面的负例（`e2e/shell/role-bypass.spec.ts` 的探针表）到那时才有，提前登记会让 `space-features.spec.ts` 的登记完整性用例失败。
- * 登记之前按将要登记的所需权限比对 32 种权限组合；登记之后这几个探针由表里的行引用，这里改为直接取表里的行。
+ * 分支管理的四行（ADMIN-US-253，C08：管理自己的分支需要 edit，「是不是所有者」是对象级条件）：随分支页登记进功能权限表，入口是分支页行内的
+ * `branch-row-*`，绕过界面的负例在 `e2e/shell/role-bypass.spec.ts` 的探针表里。
  */
-const branchStateProbes = [
-  'rename-branch › rename_task',
-  'archive-branch › archive_task',
-  'restore-branch › restore_task',
-  'delete-branch › delete_task'
-] as const;
-const branchStateRequires: readonly (readonly Permission[])[] = [['read', 'edit']];
+const branchStateKeys = ['rename-branch', 'archive-branch', 'restore-branch', 'delete-branch'] as const;
 
 /** 读取投影的探针：受测成员读到行即放行（邀请投影只对持有 manage 的成员返回行）。 */
 const readProbes: Readonly<Record<string, (world: World) => Promise<boolean>>> = {
@@ -516,16 +508,15 @@ describe('功能权限表与引擎授权逐项一致（ADMIN-US-242 AC#7）', ()
   }, 120_000);
 
   it('分支的改名、归档、恢复与删除（ADMIN-US-253 步骤二，C08：需要 edit 且是分支所有者）：32 种权限组合里四条命令放行当且仅当持有编辑权，没有编辑权的以 forbidden 拒绝', async () => {
-    const mismatches: string[] = [];
-    for (const held of combinations) {
-      const probeWorld = await world(held);
-      const ui = satisfiesSpaceRequirement(branchStateRequires, held);
-      for (const key of branchStateProbes) {
-        const server = await allowed(probeWorld, probes[key]);
-        if (ui !== server) mismatches.push(`[${held.join(',')}] ${key}: 界面 ${ui}，服务端 ${server}`);
-      }
-    }
-    expect(mismatches).toEqual([]);
+    const rows = branchStateKeys.map(spaceFeature);
+    expect(rows.map(row => [row.requires, row.objects, row.commands])).toEqual([
+      [[['read', 'edit']], ['branch-owner'], ['rename_task']],
+      [[['read', 'edit']], ['branch-owner'], ['archive_task']],
+      [[['read', 'edit']], ['branch-owner'], ['restore_task']],
+      [[['read', 'edit']], ['branch-owner'], ['delete_task']]
+    ]);
+    expect(unprobed(rows)).toEqual([]);
+    expect(await matrix(rows, combinations, judgedByTable)).toEqual([]);
   }, 120_000);
 
   it('负例：入口比命令宽（把合并到主干放宽成只要评论权）时矩阵指出那一项与权限组合', async () => {

@@ -1,0 +1,340 @@
+/**
+ * 分支管理的数据来源与命令（ADMIN-US-253）：从控制器读本机记录、团队页与分支概览，合成分支页的行（`branch-list.ts`）；改名、归档、恢复与
+ * 删除按行分两路——仅在此设备的分支只写本机记录（删除删平台分支），已登记的分支经控制器的命令队列发服务端命令（结果不确定时按
+ * ADMIN-US-232 留待确认记录与「需要处理」条目，D-29 起不停用任何命令）。另交出「分支已在另一台设备删除」的需要处理条目与本机副本清理。
+ *
+ * @remarks
+ * 只用控制器的公开入口，不改控制器的状态机：命令走 `run()`（串行队列、先查回执、幂等键），本机记录走 `tasks`，状态变化之后 `changed()`
+ * 通知重绘。「不与我已有的分支重名」由本机判定（服务端看不到仅在此设备的分支）。
+ */
+import { CollaborationError, demand, type Task } from '../model.js';
+import type { BranchOverview } from '../reader.js';
+import { attentionActions, type AttentionItem } from './attention.js';
+import {
+  branchRows,
+  type BranchListFacts,
+  type BranchManageAction,
+  type BranchRow,
+  type LocalBranchFact
+} from './branch-list.js';
+import type { CollaborationController } from './controller.js';
+import { historyPath } from './history-view.js';
+import { sameSpace, workbenchPath } from './space-directory.js';
+import type { Context, TaskEntry } from './task-ledger.js';
+
+/** 分支页要的数据与动作；单测可以换一份桩。 */
+export interface BranchesSource {
+  /** 两个分区的行 */
+  rows(): { mine: BranchRow[]; archived: BranchRow[] };
+  /** 订阅变化；返回取消订阅 */
+  subscribe(listener: () => void): () => void;
+  /** 读一次已登记分支的概览（领先、落后、最近推送与变更请求）；离线时什么都不做 */
+  refreshOverview(): Promise<void>;
+  rename(row: BranchRow, name: string): Promise<void>;
+  archive(row: BranchRow): Promise<void>;
+  restore(row: BranchRow): Promise<void>;
+  remove(row: BranchRow): Promise<void>;
+  switchTo(row: BranchRow): Promise<void>;
+  /** 查看改动：历史页里这条分支的版本与逐字段改动 */
+  changesPath(row: BranchRow): string;
+  /** 关联的变更请求页 */
+  requestPath(row: BranchRow): string | null;
+}
+
+/** 管理动作与功能权限表的行。 */
+const manageFeatures = {
+  rename: 'rename-branch',
+  archive: 'archive-branch',
+  restore: 'restore-branch',
+  delete: 'delete-branch'
+} as const satisfies Record<BranchManageAction, string>;
+
+/**
+ * 分支管理：一个控制器一份。
+ */
+export class BranchManagement implements BranchesSource {
+  readonly #controller: CollaborationController;
+  readonly #pushable: () => number;
+  #overview = new Map<string, BranchOverview>();
+  #overviewFor = '';
+  #sweeping = false;
+  /** 清理过（或试过）的分支：每条只试一次，失败不反复重试 */
+  readonly #swept = new Set<string>();
+
+  /**
+   * @param controller - 协作控制器
+   * @param pushable - 当前分支此刻的 ↑N（内核现算）
+   */
+  constructor(controller: CollaborationController, pushable: () => number) {
+    this.#controller = controller;
+    this.#pushable = pushable;
+  }
+
+  rows(): { mine: BranchRow[]; archived: BranchRow[] } {
+    const facts = this.facts();
+    return facts ? branchRows(facts) : { mine: [], archived: [] };
+  }
+
+  subscribe(listener: () => void): () => void {
+    this.#controller.addEventListener('change', listener);
+    return () => this.#controller.removeEventListener('change', listener);
+  }
+
+  /**
+   * 合成行要的现场；没有进入工作台时为 null。团队页还没读到（离线冷启动）时已登记的分支取本机记录（名称与上次在线时的状态由芯片沿用，
+   * 这里只列名称），概览为空。
+   */
+  facts(): BranchListFacts | null {
+    const controller = this.#controller;
+    const user = controller.user;
+    const workspace = controller.workspace;
+    if (!user || !workspace) return null;
+    const entries = controller.tasks.ledger.list(user.id).filter(entry => sameSpace(entry.context, workspace));
+    const task = controller.task;
+    const current = task && task.nameSource !== 'unnamed' ? task.context.taskId : null;
+    const registered = entries.filter(entry => entry.registered);
+    return {
+      userId: user.id,
+      local: entries.filter(entry => !entry.registered && entry.nameSource !== 'unnamed').map(localFact),
+      tasks: controller.snapshot?.tasks ?? registered.map(entry => rememberedTask(entry, user.id)),
+      prs: controller.snapshot?.prs ?? [],
+      overview: this.#overview,
+      unpushed: new Map(registered.map(entry => [entry.context.taskId, entry.unpushed])),
+      current,
+      ...(current && { currentUnpushed: this.#pushable() }),
+      online: controller.online,
+      manage: new Set(
+        (Object.keys(manageFeatures) as BranchManageAction[]).filter(
+          action => controller.feature(manageFeatures[action]).state === 'available'
+        )
+      )
+    };
+  }
+
+  async refreshOverview(): Promise<void> {
+    const controller = this.#controller;
+    const workspace = controller.workspace;
+    const user = controller.user;
+    if (!workspace || !user || !controller.online || !controller.snapshot) return;
+    const owned = controller.snapshot.tasks.filter(task => task.ownerId === user.id && !task.deletedAt);
+    // 分支头或主干头变了才重读：同一份团队页不重复发请求
+    const key = [controller.snapshot.head, ...owned.map(task => `${task.id}:${task.head}`)].join('|');
+    if (key === this.#overviewFor) return;
+    this.#overviewFor = key;
+    this.#overview = await controller.reader.branchOverview(
+      workspace,
+      owned.map(task => task.id)
+    );
+    controller.changed();
+  }
+
+  async rename(row: BranchRow, name: string): Promise<void> {
+    const controller = this.#controller;
+    const label = name.trim();
+    demand(label && label.length <= 10_000, 'invalid', '名称不能为空');
+    demand(!this.#names(row.id).includes(label), 'conflict', '与我已有的分支重名');
+    if (!row.registered) {
+      if (row.current) await controller.renameBranch(label);
+      else controller.tasks.renameLocal(this.#context(row.id), label, this.#names(row.id));
+      controller.changed();
+      return;
+    }
+    await controller.run({ type: 'rename_task', taskId: row.id, name: label, expectedRevision: row.revision });
+    this.#writeEntry(row.id, entry => ({ ...entry, name: label }));
+    if (row.current) await controller.refreshTask();
+    controller.changed();
+  }
+
+  async archive(row: BranchRow): Promise<void> {
+    const controller = this.#controller;
+    demand(!row.current, 'state', '这是当前所在的分支：先切到别的分支');
+    if (row.registered) await controller.run({ type: 'archive_task', taskId: row.id, expectedRevision: row.revision });
+    else controller.tasks.archiveLocal(this.#context(row.id), true, null);
+    controller.changed();
+  }
+
+  async restore(row: BranchRow): Promise<void> {
+    const controller = this.#controller;
+    if (row.registered) {
+      await controller.run({ type: 'restore_task', taskId: row.id, expectedRevision: row.revision });
+      // 恢复之后清掉这台设备的 archived 遮罩记号：再次被归档时重新起一次（AC#15）
+      this.#writeEntry(row.id, entry => ({ ...entry, archivedSeen: undefined }));
+    } else controller.tasks.archiveLocal(this.#context(row.id), false, null);
+    controller.changed();
+  }
+
+  async remove(row: BranchRow): Promise<void> {
+    const controller = this.#controller;
+    demand(!row.current, 'state', '这是当前所在的分支：先切到别的分支');
+    if (row.registered) await controller.run({ type: 'delete_task', taskId: row.id, expectedRevision: row.revision });
+    if (this.#entry(row.id)) await controller.tasks.removeLocal(this.#context(row.id));
+    controller.changed();
+  }
+
+  async switchTo(row: BranchRow): Promise<void> {
+    await this.#controller.switchBranch(row.id, this.#pushable());
+  }
+
+  changesPath(row: BranchRow): string {
+    return historyPath({ branch: row.id });
+  }
+
+  requestPath(row: BranchRow): string | null {
+    return row.request ? workbenchPath(`changes/${row.request.id}`) : null;
+  }
+
+  /**
+   * 已在别处删除的分支：本机记录里已登记、团队页里已删除的，连同此设备上的未推送项数（当前分支取内核现算的数）。
+   *
+   * @returns 分支与项数
+   */
+  deletedBranches(): { readonly entry: TaskEntry; readonly unpushed: number }[] {
+    const controller = this.#controller;
+    const user = controller.user;
+    const workspace = controller.workspace;
+    // 团队页里没有已删除的分支时不读本机记录（多数时候如此）
+    const deleted = new Set(controller.snapshot?.tasks.filter(task => !!task.deletedAt).map(task => task.id));
+    if (!user || !workspace || !deleted.size) return [];
+    const current = controller.task?.context.taskId;
+    return controller.tasks.ledger
+      .list(user.id)
+      .filter(entry => entry.registered && sameSpace(entry.context, workspace))
+      .filter(entry => deleted.has(entry.context.taskId))
+      .map(entry => ({ entry, unpushed: entry.context.taskId === current ? this.#pushable() : entry.unpushed }));
+  }
+
+  /**
+   * 清掉已在别处删除、此设备没有未推送修改、也不是当前分支的本机副本（AC#17）：没有新增「需要处理」，分支菜单不再列出。同一时刻只清一轮。
+   */
+  async sweep(): Promise<void> {
+    const current = this.#controller.task?.context.taskId;
+    const stale = this.deletedBranches().filter(
+      ({ entry, unpushed }) =>
+        !unpushed && !entry.uploads.length && entry.context.taskId !== current && !this.#swept.has(entry.context.taskId)
+    );
+    if (this.#sweeping || !stale.length) return;
+    this.#sweeping = true;
+    try {
+      for (const { entry } of stale) {
+        this.#swept.add(entry.context.taskId);
+        await this.#controller.tasks.removeLocal(entry.context);
+      }
+    } finally {
+      this.#sweeping = false;
+    }
+    this.#controller.changed();
+  }
+
+  /**
+   * 「分支已在另一台设备删除」条目上的动作（AC#16）：另存为新分支（先停到这条分支上，再走现有的另存）；放弃修改（是当前分支时先放弃
+   * 未推送的修改、回到主干，再清掉本机副本）。
+   *
+   * @param branchId - 已删除的分支
+   * @param action - `fork` 或 `discard`
+   * @param name - 另存时的新分支名称
+   */
+  async attend(branchId: string, action: string, name = ''): Promise<void> {
+    const controller = this.#controller;
+    const open = controller.task?.context.taskId === branchId;
+    if (action === attentionActions.fork.id) {
+      const label = name.trim();
+      demand(label, 'invalid', '名称不能为空');
+      if (!open) await controller.switchBranch(branchId, this.#pushable());
+      await controller.fork(label);
+      return;
+    }
+    if (action !== attentionActions.discard.id) throw new CollaborationError('invalid', '不支持的操作');
+    if (open) {
+      await controller.discardUnpushed();
+      await controller.switchBranch(null);
+    }
+    await controller.tasks.removeLocal(this.#context(branchId));
+    controller.changed();
+  }
+
+  /** 我已有的分支名称（本机仅在此设备的与团队页里我名下的，都不含已删除的），除去 `except` 这一条。 */
+  #names(except: string): string[] {
+    const facts = this.facts();
+    if (!facts) return [];
+    const local = facts.local.filter(entry => !entry.deleted && entry.id !== except).map(entry => entry.name);
+    const remote = facts.tasks
+      .filter(task => task.ownerId === facts.userId && !task.deletedAt && task.id !== except)
+      .map(task => task.name);
+    return [...local, ...remote];
+  }
+
+  #context(taskId: string): Context {
+    const { user, workspace } = this.#controller;
+    demand(user && workspace, 'locked', '先进入工作台');
+    return { userId: user.id, teamId: workspace.teamId, appId: workspace.appId, taskId };
+  }
+
+  #entry(taskId: string): TaskEntry | undefined {
+    return this.#controller.tasks.ledger.read(this.#context(taskId));
+  }
+
+  /** 改写这条分支的本机记录（此设备有它时）。 */
+  #writeEntry(taskId: string, change: (entry: TaskEntry) => TaskEntry): void {
+    if (!this.#entry(taskId)) return;
+    this.#controller.tasks.ledger.write(this.#context(taskId), entry => change(entry!));
+  }
+}
+
+/** 本机记录里的一条仅在此设备的分支。 */
+function localFact(entry: TaskEntry): LocalBranchFact {
+  return {
+    id: entry.context.taskId,
+    name: entry.name,
+    createdAt: entry.createdAt,
+    unpushed: entry.unpushed,
+    behind: entry.behind,
+    archivedAt: entry.archivedAt ?? null,
+    ...(entry.deleted && { deleted: true })
+  };
+}
+
+/** 离线冷启动没有团队页时，已登记分支按本机记录列出（名称；状态按已推送，计数与变更请求要联网）。 */
+function rememberedTask(entry: TaskEntry, userId: string): Task {
+  return {
+    id: entry.context.taskId,
+    name: entry.name,
+    ownerId: userId,
+    base: entry.base,
+    head: entry.remoteHead,
+    originTaskId: null,
+    succeededFrom: entry.succeededFrom ?? null,
+    originBase: entry.originBase ?? null,
+    archivedAt: null,
+    deletedAt: null,
+    stateRevision: 0,
+    stateChangedAt: null,
+    stateChangedBy: null
+  };
+}
+
+/**
+ * 「分支已在另一台设备删除」的需要处理条目（AC#16，类型 `branch-deleted`）：此设备还有未推送修改时一条，写明分支名与修改项数，出路是
+ * 「另存为新分支」与「放弃修改」。没有未推送修改的由 {@link BranchManagement.sweep} 直接清掉本机副本，不进需要处理。
+ *
+ * @param branches - 已在别处删除的分支与此设备上的项数
+ * @returns 条目，每条分支至多一条
+ */
+export function deletedItems(
+  branches: readonly { readonly entry: TaskEntry; readonly unpushed: number }[]
+): AttentionItem[] {
+  return branches
+    .filter(branch => branch.unpushed > 0)
+    .map(({ entry, unpushed }) => ({
+      id: `branch-deleted:${entry.context.taskId}`,
+      kind: 'branch-deleted' as const,
+      branchId: entry.context.taskId,
+      branchName: entry.name,
+      createdAt: entry.createdAt,
+      reason: '分支「{v0}」已在另一台设备删除，此设备上还有 {v1} 项未推送的修改：另存为新分支，或放弃这些修改',
+      values: { v0: entry.name, v1: unpushed },
+      actions: [attentionActions.fork, attentionActions.discard],
+      details: [],
+      blocks: false,
+      relatesTo: null
+    }));
+}

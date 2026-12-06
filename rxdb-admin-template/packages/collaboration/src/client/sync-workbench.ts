@@ -35,6 +35,7 @@ import {
   type AttentionSource,
   type AttentionStorage
 } from './attention.js';
+import { BranchManagement, deletedItems } from './branch-management.js';
 import { priorHistoryDialog } from './branch-update-view.js';
 import {
   confirmBranchUpdate,
@@ -142,10 +143,10 @@ export interface SyncSpace {
 
 /** 当前分支（ADMIN-US-249 填充）。 */
 /**
- * 芯片上的位置状态（ADMIN-US-249）：主干、仅在此设备、已推送、审核中、已合并，以及已被接替（ADMIN-US-256 AC#4：同一账号在另一台设备上
- * 更新了这条分支）。
+ * 芯片上的位置状态（ADMIN-US-249）：主干、仅在此设备、已推送、审核中、已合并，已被接替（ADMIN-US-256 AC#4：同一账号在另一台设备上
+ * 更新了这条分支），以及已归档（ADMIN-US-253 AC#15：当前分支在另一台设备被归档）。
  */
-export type SyncBranchState = 'trunk' | 'local' | 'pushed' | 'in-review' | 'merged' | 'succeeded';
+export type SyncBranchState = 'trunk' | 'local' | 'pushed' | 'in-review' | 'merged' | 'succeeded' | 'archived';
 
 /**
  * 当前位置（ADMIN-US-249 填充）：分支的云端标识、名称（主干位置为空）、状态、未推送条数（与 ↑N 同口径）与落后的主干版本数。
@@ -517,6 +518,8 @@ export class SyncWorkbench {
   readonly #listeners = new Set<() => void>();
   #factory: TeamDatabaseFactory | undefined;
   #controller: CollaborationController | undefined;
+  /** 分支管理（ADMIN-US-253），随控制器换 */
+  #branches: { readonly controller: CollaborationController; readonly management: BranchManagement } | undefined;
   #detach: (() => void) | undefined;
   #state: SyncWorkbenchState;
   #access: SpaceAccessState;
@@ -679,6 +682,18 @@ export class SyncWorkbench {
     this.#detach = this.#attach(controller);
     void controller.initialize().catch(error => controller.failure(error));
     return controller;
+  }
+
+  /**
+   * 分支管理（ADMIN-US-253）：分支页的数据与命令、「分支已在另一台设备删除」的条目与本机副本清理；一个控制器一份。
+   *
+   * @param controller - 控制器；不给时取内核持有的
+   * @returns 分支管理
+   */
+  branchManagement(controller: CollaborationController = this.controller()): BranchManagement {
+    if (this.#branches?.controller !== controller)
+      this.#branches = { controller, management: new BranchManagement(controller, () => this.#pushable) };
+    return this.#branches.management;
   }
 
   /**
@@ -912,6 +927,7 @@ export class SyncWorkbench {
     input: { readonly name?: string }
   ): Promise<string> {
     if (item.kind === 'local-copy') return this.#attendLocalCopy(controller, item, action, input);
+    if (item.kind === 'branch-deleted') return this.#attendDeleted(controller, item, action, input);
     if (action === 'fork') {
       const name = input.name?.trim() ?? '';
       if (!name) throw new CollaborationError('invalid', '名称不能为空');
@@ -949,6 +965,23 @@ export class SyncWorkbench {
     // 另存被确认或重试成功：原分支已跟上云端，它的分叉条目随之撤下；结果写明新分支名与下一步（AC#2）
     this.#attention?.store.remove(`diverged:${request.branchId}`);
     return forkedMessage(String(request.command?.['name'] ?? ''));
+  }
+
+  /**
+   * 「分支已在另一台设备删除」条目上的动作（ADMIN-US-253 AC#16）：另存为新分支（带确认框里的名称）或放弃修改，交给分支管理；条目由本机记录
+   * 与团队页现算，处理之后随之消失。
+   */
+  async #attendDeleted(
+    controller: CollaborationController,
+    item: AttentionItem,
+    action: string,
+    input: { readonly name?: string }
+  ): Promise<string> {
+    if (!item.branchId) throw new CollaborationError('invalid', '不支持的操作');
+    await this.branchManagement(controller).attend(item.branchId, action, input.name);
+    return action === attentionActions.fork.id ?
+        forkedMessage(input.name?.trim() ?? '')
+      : tx('已放弃这条分支上未推送的修改');
   }
 
   /**
@@ -1937,8 +1970,8 @@ export class SyncWorkbench {
       schema: 'ok' as const,
       running: this.#running,
       diverged,
-      // 分支已合并：推送停用并写明出路（ADMIN-US-249 AC#17）；已被接替同样停用（ADMIN-US-256 AC#4）；已归档随 ADMIN-US-253 接入
-      branchClosed: branch?.state === 'merged' || branch?.state === 'succeeded' ? branch.state : null,
+      // 分支已合并：推送停用并写明出路（ADMIN-US-249 AC#17）；已被接替同样停用（ADMIN-US-256 AC#4）；已归档与已删除（ADMIN-US-253）
+      branchClosed: closedOf(controller, branch),
       successorMerged: !!branch?.successorMerged,
       pushable: this.#pushable,
       // 云端分支头不是起点：有已推送的版本（ADMIN-US-262 的「没有可送审的修改」）
@@ -2172,6 +2205,8 @@ export class SyncWorkbench {
       controller?.succeededBranches() ?? [],
       task ? { id: task.context.taskId, pushable: this.#pushable } : null
     );
+    // 分支已在另一台设备删除、此设备还有未推送修改（ADMIN-US-253 AC#16）：本机记录与团队页现算
+    const deleted = controller ? deletedItems(this.branchManagement(controller).deletedBranches()) : [];
     const derived = [...this.#sources].map(source => source.list());
     return mergeAttention(
       this.#attention?.store.list() ?? [],
@@ -2179,6 +2214,7 @@ export class SyncWorkbench {
       permission ? [permission] : [],
       merged,
       succeeded,
+      deleted,
       ...derived
     );
   }
@@ -2546,10 +2582,30 @@ function branchOf(
     : succeededHere(controller, id) ? 'succeeded'
     : latest?.status === 'review' ? 'in-review'
     : latest?.status === 'merged' ? 'merged'
+    : archivedHere(controller, id) ? 'archived'
     : 'pushed';
   const behind = task.registered && cloud?.taskId === id ? cloud.behind : task.behind;
   const branch = { id, name: task.name, state, unpushed: pushable, behind };
   return state === 'succeeded' && successorMerged(controller, id) ? { ...branch, successorMerged: true } : branch;
+}
+
+/** 团队页里这条分支已归档（ADMIN-US-253 AC#15）：在另一台设备归档的当前分支，芯片标明已归档、推送按 `branch-closed` 停用。 */
+function archivedHere(controller: CollaborationController, id: string): boolean {
+  return !!controller.snapshot?.tasks.find(item => item.id === id)?.archivedAt;
+}
+
+/** 团队页里这条分支已删除（ADMIN-US-253 AC#16）：推送按 `branch-deleted` 停用，修改的出路在需要处理里。 */
+function deletedHere(controller: CollaborationController | undefined, id: string | null): boolean {
+  return !!id && !!controller?.snapshot?.tasks.find(item => item.id === id)?.deletedAt;
+}
+
+/** 推送停用原因里的分支状态：已合并、已被接替、已归档沿用芯片的状态，已删除另判（ADMIN-US-253）。 */
+function closedOf(
+  controller: CollaborationController | undefined,
+  branch: SyncBranch | null
+): SyncReasonState['branchClosed'] {
+  if (branch?.state === 'merged' || branch?.state === 'succeeded' || branch?.state === 'archived') return branch.state;
+  return deletedHere(controller, branch?.id ?? null) ? 'deleted' : null;
 }
 
 /** 已被接替的当前分支沿接替关系走到头的那条已合并（ADMIN-US-256 AC#4）：与需要处理里 `succeeded` 条目同一个来源。 */
@@ -2703,7 +2759,7 @@ function mainActionState(
     protection: protectionOf(data.policy.stages),
     canEdit: access.feature('create-change-request').state === 'available',
     canMerge: access.feature('merge-to-main').state === 'available',
-    branch: { owner: true, pushed: reasons.pushed, closed: branch.state === 'merged' || branch.state === 'succeeded' },
+    branch: { owner: true, pushed: reasons.pushed, closed: reasons.branchClosed !== null },
     prs: branchPrs(controller, task.context.taskId, merging),
     unpushed: reasons.pushable
   });

@@ -35,7 +35,7 @@
 - [ADMIN-US-234 只在此设备的内容：退出拦截、导出与移除](stories/collaboration/ADMIN-US-234-device-only-content-protection.md)：设备数据的导出与移除用例通过；退出拦截里先去推送的用例与 React 的持久存储申请次数、「我的修改」页详情字段数仍有失败；移除确认里「可先导出」已写明，D-29 后它是找回未推送修改的唯一出路（✅ 8 / ⚠️ 2 / ⬜ 0）
 - [ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](stories/collaboration/ADMIN-US-242-role-based-visibility.md)：按角色显隐的三端用例通过；AC#2、AC#8 的「我的修改」入口只核对了只读成员，AC#6 只有单测层证据（✅ 6 / ⚠️ 3 / ⬜ 0）
 - [ADMIN-US-243 主干保护：三档与审批阶段配置](stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md)：主干保护三档与审批阶段的三端用例通过；AC#3 已按 ADMIN-US-262 的打开即重算改写，还差变更请求页上批准与合并同时停用并写明原因的断言；AC#12 缺真实库并发验证（✅ 12 / ⚠️ 2 / ⬜ 0）
-- [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)：只有合并后归档的几条证据，分支管理列表、改名、恢复与删除的 AC 未开始（✅ 0 / ⚠️ 9 / ⬜ 9）
+- [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)：服务端与客户端（分支页、行内动作、功能权限表四行、跨设备的归档与删除）都已交付并有单测，三端浏览器用例已写、尚未运行（✅ 0 / ⚠️ 18 / ⬜ 0）
 - [ADMIN-US-259 审计日志](stories/collaboration/ADMIN-US-259-space-audit-log.md)：审计日志三端中英文用例通过；升级前旧行类前置只有单测层证据，合并追溯、实时、离线、隔离等 AC 已通过（✅ 7 / ⚠️ 3 / ⬜ 0）
 
 ## 待评审（4 条）

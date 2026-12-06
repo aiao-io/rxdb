@@ -78,9 +78,9 @@ describe('应用路由表（ADMIN-US-237：站点根是工作台，本机数据�
     ]);
     expect(workbench.children?.[0]).toMatchObject({ pathMatch: 'full', redirectTo: workbenchIndex });
     expect(paths(childOf('entities', workbench).children)).toEqual([':namespace/:name']);
-    // 审计页已交付（ADMIN-US-259）进路由表；页面尚未交付的段（分支页）不进
+    // 审计页（ADMIN-US-259）与分支页（ADMIN-US-253）已交付，都进路由表
     expect(paths(workbench.children)).toContain('audit');
-    expect(paths(workbench.children)).not.toContain('branches');
+    expect(paths(workbench.children)).toContain('branches');
   });
 
   it('本机数据子树 /local：本机数据的布局（横幅）下是开始页、dashboard、实体页、search、backup，不经过工作台布局', async () => {
@@ -231,15 +231,9 @@ describe('真实路由表的匹配（页面换成占位，重定向页保持真�
     expect(await open(from)).toEqual({ url: to, chain });
   });
 
-  it.each(spaceRoutes.filter(route => !route.page).map(route => workbenchPath(route.path)))(
-    '路由清单里登记、页面尚未交付的段 %s 回到工作台的第一个页面，保留查询与片段',
-    async address => {
-      expect(await open(`${address}?view=x#frag`)).toEqual({
-        url: '/entities?view=x#frag',
-        chain: ['', '', 'entities']
-      });
-    }
-  );
+  it('路由清单里登记的段都已交付（分支页随 ADMIN-US-253 交付）：没有要回到第一个页面的未交付段', () => {
+    expect(spaceRoutes.filter(route => !route.page).map(route => workbenchPath(route.path))).toEqual([]);
+  });
 
   it('旧邀请链接 /collaboration#join=… 一路重定向后，片段里仍是同一份邀请（地址序列化会规范化编码，内容不变）', async () => {
     const ticket = { teamId: 'team~1', appId: 'assets', id: crypto.randomUUID(), token: crypto.randomUUID() };

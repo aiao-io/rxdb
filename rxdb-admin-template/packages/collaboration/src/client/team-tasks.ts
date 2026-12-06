@@ -609,15 +609,46 @@ export class TeamTasks {
   rename(context: Context, name: string, others: readonly string[] = []): Promise<TaskView> {
     this.assert(context);
     return this.exclusive(async () => {
-      const entry = this.entryOf(context);
-      const label = name.trim();
-      demand(label && label.length <= 10_000, 'invalid', '名称不能为空');
-      demand(!entry.registered, 'forbidden', '已推送的分支不能在这里改名');
-      demand(!entry.uploads.some(upload => upload.register), 'pending', '上次推送的结果尚未确认');
-      const mine = this.entriesOf(scopeOf(context)).filter(item => contextKey(item.context) !== contextKey(context));
-      demand(!mine.some(item => item.name === label) && !others.includes(label), 'conflict', '与我已有的分支重名');
-      this.ledger.write(context, current => ({ ...current!, name: label, nameSource: 'user' }));
+      this.renameEntry(context, name, others);
       return this.read(this.databaseOf(context), context);
+    });
+  }
+  /**
+   * 分支页上给一条仅在此设备的分支改名（ADMIN-US-253 AC#2）：规则同 {@link TeamTasks.rename}，但不要求它是当前分支，只写这条分支自己的
+   * 本机记录键，不改位置、不进独占段；其他标签页经 `storage` 事件跟随。
+   * @param others 云端登记的、我的分支名称。
+   */
+  renameLocal(context: Context, name: string, others: readonly string[] = []): void {
+    this.renameEntry(context, name, others);
+  }
+  /**
+   * 分支页上归档或恢复一条仅在此设备的分支（ADMIN-US-253 步骤一）：只写本机记录的归档时间，不改位置；恢复后回到「我的分支」。
+   * 当前所在的分支不能归档（`state`，出路是先切到别的分支）。
+   * @param archived 归档（true）或恢复（false）
+   * @param current 当前所在分支的云端标识；在主干上时为 null
+   */
+  archiveLocal(context: Context, archived: boolean, current: string | null): void {
+    const entry = this.entryOf(context);
+    demand(!entry.registered, 'forbidden', '已推送的分支不能在这里归档');
+    demand(!archived || context.taskId !== current, 'state', '这是当前所在的分支：先切到别的分支');
+    this.ledger.write(context, value => ({ ...value!, archivedAt: archived ? Date.now() : undefined }));
+  }
+  /**
+   * 删除这条分支在此设备上的副本（ADMIN-US-253 AC#4、AC#5、AC#17）：在独占段里删掉平台分支（连同它的工作树与变更，不可变的版本不删），
+   * 再删本机记录。当前所在的分支不能删（`state`）。这条分支曾被另存出新分支时平台拒绝删除（有子分支），只在本机记录里标为已删除、不再列出，
+   * 平台分支留到子分支消失之后，子分支照常可用。
+   * @returns 平台分支删掉了（`removed`），或因有子分支只标记（`hidden`）
+   */
+  removeLocal(context: Context): Promise<'removed' | 'hidden'> {
+    return this.guarded(scopeOf(context), 'remove', async () => {
+      const entry = this.entryOf(context);
+      const database = this.databaseOf(context);
+      demand((await database.currentBranch()) !== entry.branchId, 'state', '这是当前所在的分支：先切到别的分支');
+      const present = (await database.branchIds()).includes(entry.branchId);
+      const outcome = present ? await removePlatformBranch(database, entry.branchId) : 'removed';
+      if (outcome === 'removed') this.ledger.remove(context);
+      else this.ledger.write(context, value => ({ ...value!, deleted: true, unpushed: 0, unpushedSince: undefined }));
+      return outcome;
     });
   }
   /**
@@ -2357,6 +2388,19 @@ export class TeamTasks {
     for (const listener of [...this.spaceListeners]) listener(event);
   }
   /** 我在这个空间的本机分支记录。 */
+  /** 改名的校验与写入（{@link TeamTasks.rename} 与 {@link TeamTasks.renameLocal} 共用）。 */
+  private renameEntry(context: Context, name: string, others: readonly string[]): void {
+    const entry = this.entryOf(context);
+    const label = name.trim();
+    demand(label && label.length <= 10_000, 'invalid', '名称不能为空');
+    demand(!entry.registered, 'forbidden', '已推送的分支不能在这里改名');
+    demand(!entry.uploads.some(upload => upload.register), 'pending', '上次推送的结果尚未确认');
+    const mine = this.entriesOf(scopeOf(context)).filter(
+      item => contextKey(item.context) !== contextKey(context) && !item.deleted
+    );
+    demand(!mine.some(item => item.name === label) && !others.includes(label), 'conflict', '与我已有的分支重名');
+    this.ledger.write(context, current => ({ ...current!, name: label, nameSource: 'user' }));
+  }
   private entriesOf(scope: TeamScope): TaskEntry[] {
     return this.ledger.list(scope.userId).filter(entry => sameScope(scopeOf(entry.context), scope));
   }
@@ -2656,6 +2700,23 @@ export class TeamTasks {
       () => undefined
     );
     return next;
+  }
+}
+
+/** 平台拒绝删除有子分支的分支时的说法（`packages/rxdb-plugin-history/src/remove-branch.ts`）。 */
+const childBranchesRefusal = /because it has child branches/;
+
+/**
+ * 删掉一条平台分支（ADMIN-US-253）：有子分支时平台拒绝，按 `hidden` 交回（调用方只在本机记录里标记）；其余拒绝原样抛出。
+ * @returns 删掉了为 `removed`，有子分支为 `hidden`
+ */
+async function removePlatformBranch(database: TeamDatabase, branchId: string): Promise<'removed' | 'hidden'> {
+  try {
+    await database.removeBranch(branchId);
+    return 'removed';
+  } catch (error) {
+    if (error instanceof Error && childBranchesRefusal.test(error.message)) return 'hidden';
+    throw error;
   }
 }
 

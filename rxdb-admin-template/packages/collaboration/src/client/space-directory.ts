@@ -137,7 +137,8 @@ export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
     section: 'branches',
     menu: { key: 'space-branches', label: '分支', icon: 'git-branch', group: 'collaboration' },
     feature: 'browse',
-    page: false
+    // ADMIN-US-253：页面已交付
+    page: true
   },
   {
     path: 'history',

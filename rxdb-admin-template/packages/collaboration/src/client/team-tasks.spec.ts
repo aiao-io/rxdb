@@ -1111,6 +1111,57 @@ describe('位置模型：进入空间即停在一条工作分支上（ADMIN-US-2
     });
   });
 
+  it('分支页上管理仅在此设备的分支（ADMIN-US-253 AC#2、AC#4）：不是当前分支也能改名、归档、恢复与删除，只写那条分支的本机记录，当前分支的数据与位置不动；当前分支不能归档与删除', async () => {
+    const { tasks } = await entered();
+    const other = await tasks.createLocal(scope, '盘点', 'user');
+    await create(tasks, 'AssetCategory', { name: '留在盘点' });
+    const current = await tasks.createLocal(scope, '调价', 'user');
+    await create(tasks, 'AssetCategory', { name: '调价里的' });
+    tasks.renameLocal(other.context, '  年中盘点 ');
+    expect(tasks.ledger.read(other.context)).toMatchObject({ name: '年中盘点', nameSource: 'user' });
+    expect(() => tasks.renameLocal(other.context, '   ')).toThrow(expect.objectContaining({ code: 'invalid' }));
+    expect(() => tasks.renameLocal(other.context, '调价')).toThrow(
+      expect.objectContaining({ code: 'conflict', message: '与我已有的分支重名' })
+    );
+    expect(() => tasks.renameLocal(other.context, '云端的', ['云端的'])).toThrow(
+      expect.objectContaining({ code: 'conflict' })
+    );
+    tasks.archiveLocal(other.context, true, current.context.taskId);
+    expect(tasks.ledger.read(other.context)?.archivedAt).toEqual(expect.any(Number));
+    tasks.archiveLocal(other.context, false, current.context.taskId);
+    expect(tasks.ledger.read(other.context)?.archivedAt).toBeUndefined();
+    expect(() => tasks.archiveLocal(current.context, true, current.context.taskId)).toThrow(
+      expect.objectContaining({ code: 'state', message: '这是当前所在的分支：先切到别的分支' })
+    );
+    await expect(tasks.removeLocal(current.context)).rejects.toMatchObject({ code: 'state' });
+    expect(await tasks.removeLocal(other.context)).toBe('removed');
+    expect(tasks.ledger.read(other.context)).toBeUndefined();
+    expect(await tasks.database!.branchIds()).not.toContain(other.branchId);
+    expect(await rows(tasks, 'AssetCategory', ['name'])).toMatchObject([{ name: '调价里的' }]);
+    expect(tasks.ledger.read(current.context)?.name).toBe('调价');
+  });
+
+  it('删除曾被另存出新分支的仅在此设备的分支（ADMIN-US-253 AC#5）：平台以有子分支拒绝时只在本机记录里标为已删除、不再参与重名判定，平台分支留着；其余拒绝原样抛出', async () => {
+    const { tasks } = await entered();
+    const parent = await tasks.createLocal(scope, '原分支', 'user');
+    await tasks.createLocal(scope, '另存的', 'user');
+    const database = tasks.database!;
+    const remove = vi
+      .spyOn(database, 'removeBranch')
+      .mockRejectedValueOnce(new Error(`Cannot remove branch '${parent.branchId}' because it has child branches`));
+    expect(await tasks.removeLocal(parent.context)).toBe('hidden');
+    expect(tasks.ledger.read(parent.context)).toMatchObject({ deleted: true, unpushed: 0 });
+    expect(await database.branchIds()).toContain(parent.branchId);
+    // 已删除的不算重名
+    const again = await tasks.createLocal(scope, '临时', 'user');
+    tasks.renameLocal(again.context, '原分支');
+    remove.mockRejectedValueOnce(new Error('disk full'));
+    const third = await tasks.createLocal(scope, '第三', 'user');
+    await tasks.createLocal(scope, '第四', 'user');
+    await expect(tasks.removeLocal(third.context)).rejects.toThrow('disk full');
+    expect(tasks.ledger.read(third.context)?.deleted).toBeUndefined();
+  });
+
   it('回到「主干」位置：复用这个空间里未命名的工作分支并切过去，离开的分支记下未推送条数；没有就新建一条', async () => {
     const { tasks } = await entered();
     const trunk = await tasks.locate(scope);

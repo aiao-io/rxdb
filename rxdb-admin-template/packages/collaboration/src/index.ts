@@ -13,6 +13,9 @@ export {
   type MyChangesTab,
   type MyChangesWorkbench
 } from './client/my-changes.js';
+// 「分支」页（ADMIN-US-253）：协作界面按工作台路由 `/branches` 挂载；也可单独挂
+export { BranchManagement, type BranchesSource } from './client/branch-management.js';
+export { mountBranches, type BranchesViewOptions } from './client/branches-view.js';
 // 工作台路由（ADMIN-US-237）：三端工作台布局把地址交给协作界面
 export { SpaceRouteBridge } from './client/space-route.js';
 export {

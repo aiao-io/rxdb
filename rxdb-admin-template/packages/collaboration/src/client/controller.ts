@@ -212,6 +212,11 @@ export type SpaceGate =
   | { readonly reason: 'mirror-dirty'; readonly records: readonly MirrorRecord[] }
   /** 当前分支已被别人合并（ADMIN-US-235 AC#2）：写明去向，动作为拉取与继续编辑；每台设备每条分支只起一次 */
   | { readonly reason: 'merged'; readonly branchId: string; readonly branch: string; readonly unpushed: boolean }
+  /**
+   * 当前分支已在另一台设备归档（ADMIN-US-253 AC#15）：写明保存只留在此设备、恢复后才能推送，动作为「去分支页恢复」与「继续编辑」；每台设备
+   * 每条分支只起一次（本机记录的 `archivedSeen`），恢复之后清除
+   */
+  | { readonly reason: 'archived'; readonly branchId: string; readonly branch: string }
   | {
       readonly reason: 'misplaced';
       /** 落错的那次写入的实体与记录 */
@@ -570,6 +575,7 @@ export class CollaborationController extends EventTarget {
   /** 通知界面重绘（派发 `change` 事件）。 */
   changed() {
     this.followMerged();
+    this.followArchived();
     this.dispatchEvent(new Event('change'));
   }
   /** 设置提示与语气（不派发 `change`，调用方随后重绘）；传空串即清除提示。 */
@@ -1069,8 +1075,11 @@ export class CollaborationController extends EventTarget {
     const workspace = this.workspace;
     if (!user || !workspace) return [];
     const entries = this.tasks.ledger.list(user.id).filter(entry => sameSpace(entry.context, workspace));
+    const current = this.task?.context.taskId;
+    // 分支菜单只列进行中的分支（ADMIN-US-253）：已归档、本机已删除的只在分支页；当前所在的照列
     const local = entries
-      .filter(entry => !entry.registered && entry.nameSource !== 'unnamed')
+      .filter(entry => !entry.registered && entry.nameSource !== 'unnamed' && !entry.deleted)
+      .filter(entry => !entry.archivedAt || entry.context.taskId === current)
       .reverse()
       .map(entry => ({
         id: entry.context.taskId,
@@ -1080,15 +1089,18 @@ export class CollaborationController extends EventTarget {
         fetched: true,
         ...(!openableOffline(entry) && { locked: true })
       }));
-    const remote = this.remoteBranches(user.id, workspace).map(branch => {
-      const entry = entries.find(item => item.context.taskId === branch.id);
-      return {
-        ...branch,
-        unpushed: entry?.unpushed ?? 0,
-        fetched: !!entry,
-        ...(entry && !openableOffline(entry) && { locked: true })
-      };
-    });
+    const archived = new Set(this.snapshot?.tasks.filter(task => !!task.archivedAt).map(task => task.id));
+    const remote = this.remoteBranches(user.id, workspace)
+      .filter(branch => !archived.has(branch.id) || branch.id === current)
+      .map(branch => {
+        const entry = entries.find(item => item.context.taskId === branch.id);
+        return {
+          ...branch,
+          unpushed: entry?.unpushed ?? 0,
+          fetched: !!entry,
+          ...(entry && !openableOffline(entry) && { locked: true })
+        };
+      });
     return [...local, ...remote];
   }
   /**
@@ -1712,6 +1724,19 @@ export class CollaborationController extends EventTarget {
     this.gate = null;
     this.changed();
   }
+  /**
+   * `archived` 遮罩上的动作（ADMIN-US-253 AC#15）：记下这条分支在这台设备上已起过遮罩，撤遮罩；「去分支页恢复」由调用方随后导航。
+   */
+  acknowledgeArchivedGate(): void {
+    const gate = this.gate;
+    if (gate?.reason !== 'archived') return;
+    const scope = this.pendingScope();
+    const context = scope && { ...scope, taskId: gate.branchId };
+    if (context && this.tasks.ledger.read(context))
+      this.tasks.ledger.write(context, current => ({ ...current!, archivedSeen: true }));
+    this.gate = null;
+    this.changed();
+  }
   dismissFollowed(): void {
     this.followed = null;
     this.changed();
@@ -2186,8 +2211,9 @@ export class CollaborationController extends EventTarget {
     const successors = new Set(held.values());
     const kept = (task: Task) =>
       !task.succeededBy || held.has(task.id) || this.keepsContent({ userId, ...pick(space), taskId: task.id });
+    // 已删除的分支（ADMIN-US-253）不再是我的分支：分支菜单、重名判定都不算它
     return data.tasks
-      .filter(task => task.ownerId === userId && kept(task) && !successors.has(task.id))
+      .filter(task => task.ownerId === userId && !task.deletedAt && kept(task) && !successors.has(task.id))
       .reverse()
       .map(task => {
         const own = data.prs.filter(pr => pr.taskId === task.id && !(merging.has(task.id) && pr.status === 'merged'));
@@ -3164,7 +3190,24 @@ export class CollaborationController extends EventTarget {
     this.gate = { reason: 'merged', branchId: taskId, branch: task.name, unpushed: !settled(task) };
   }
   /**
-   * 命令所在的分支：推送、另存、送审与一键合并到主干（ADMIN-US-262）是它的任务，合并是变更请求的来源分支；其余不带分支。
+   * 当前分支在另一台设备被归档了（ADMIN-US-253 AC#15）：没有别的遮罩、首次载入已结束、这台设备还没为它起过时起 `archived` 遮罩（遮罩下的
+   * 数据与表单不动）；离开这条分支或它被恢复时撤下。
+   */
+  private followArchived(): void {
+    const task = this.task;
+    const archived = (id: string) => !!this.snapshot?.tasks.find(item => item.id === id)?.archivedAt;
+    if (
+      this.gate?.reason === 'archived' &&
+      (task?.context.taskId !== this.gate.branchId || !archived(this.gate.branchId))
+    )
+      this.gate = null;
+    if (this.gate || this.spaceLoading || !task?.registered || !archived(task.context.taskId)) return;
+    if (this.tasks.ledger.read(task.context)?.archivedSeen) return;
+    this.gate = { reason: 'archived', branchId: task.context.taskId, branch: task.name };
+  }
+  /**
+   * 命令所在的分支：推送、另存、送审、一键合并到主干（ADMIN-US-262）与分支的改名、归档、恢复、删除（ADMIN-US-253）是它的任务，合并是变更
+   * 请求的来源分支；其余不带分支。
    */
   private commandBranch(request: Command): { id: string | null; name: string | null } {
     const taskId =
@@ -3173,7 +3216,11 @@ export class CollaborationController extends EventTarget {
         request.type === 'fork' ||
         request.type === 'submit' ||
         request.type === 'merge_branch' ||
-        request.type === 'succeed'
+        request.type === 'succeed' ||
+        request.type === 'rename_task' ||
+        request.type === 'archive_task' ||
+        request.type === 'restore_task' ||
+        request.type === 'delete_task'
       ) ?
         request.taskId
       : request.type === 'merge' ? (this.snapshot?.prs.find(pr => pr.id === request.prId)?.taskId ?? null)

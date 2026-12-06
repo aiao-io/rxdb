@@ -55,7 +55,8 @@ describe('工作台的路由（ADMIN-US-237，D-25：占用站点根下的业务
       ...deliveredSpaceRoutes.filter(route => route.section !== 'entities').map(route => route.path)
     ]);
     const undelivered = spaceRoutes.filter(route => !route.page);
-    expect(undelivered.length).toBeGreaterThan(0);
+    // 分支页（ADMIN-US-253）交付之后，清单里登记的段都已交付
+    expect(undelivered).toEqual([]);
     for (const route of undelivered) expect(paths).not.toContain(route.path);
   });
 

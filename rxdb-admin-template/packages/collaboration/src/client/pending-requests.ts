@@ -45,7 +45,19 @@ const uncertainPrefix = 'uncertain:';
  * 带分支的写命令（推送、另存为新分支、合并该分支的变更请求、送审、一键合并到主干与接替登记 `succeed`）：结果不确定时，拉取与同一条分支的
  * 下一条云端命令发出之前先按原幂等键核对它（D-29，契约 C13）。本机动作（更新分支、放弃本机修改并跟上、搬到更新后的分支）不发命令，不在此列。
  */
-export const branchCommands: readonly string[] = ['upload', 'fork', 'merge', 'submit', 'merge_branch', 'succeed'];
+export const branchCommands: readonly string[] = [
+  'upload',
+  'fork',
+  'merge',
+  'submit',
+  'merge_branch',
+  'succeed',
+  // 分支的改名、归档、恢复与删除（ADMIN-US-253）：同一分支的下一条云端命令发出之前同样先按原幂等键核对
+  'rename_task',
+  'archive_task',
+  'restore_task',
+  'delete_task'
+];
 
 /** 带版本的命令：记录里不存版本内容。接替登记（ADMIN-US-256）的版本链同样从本机库重新导出。 */
 export const versionedCommands: readonly string[] = ['upload', 'fork', 'succeed'];
@@ -112,7 +124,11 @@ const commandNames: Readonly<Record<string, string>> = {
   pr_state: '变更请求的状态修改',
   candidate: '合并预览的生成',
   task: '登记分支',
-  succeed: '更新分支'
+  succeed: '更新分支',
+  rename_task: '分支改名',
+  archive_task: '归档分支',
+  restore_task: '恢复分支',
+  delete_task: '删除分支'
 };
 
 /**

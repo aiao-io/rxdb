@@ -26,6 +26,7 @@ const situations: Record<string, Partial<SyncReasonState>> = {
   'schema-mismatch': { schema: 'app-newer' },
   running: { running: 'pull' },
   diverged: { diverged: true },
+  'branch-deleted': { branchClosed: 'deleted' },
   'branch-closed': { branchClosed: 'merged' },
   'nothing-to-push': { pushable: 0 }
 };
@@ -44,6 +45,8 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
       'diverged',
       // ADMIN-US-256：分支有进行中的变更请求时停「更新分支」，排在分叉之后（ADMIN-US-257 交付时删）
       'change-request-open',
+      // ADMIN-US-253：分支已在另一台设备删除，排在 ADMIN-US-254 的移交（尚未登记）之后、branch-closed 之前
+      'branch-deleted',
       'branch-closed',
       'nothing-to-push',
       // ADMIN-US-262 登记的三条排在表末：前两条给步骤四的「合并到主干」，第三条给送审与请求合并
@@ -81,7 +84,7 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
     expect(syncDisabledReason('pull', ready)).toBeNull();
   });
 
-  it('九种情形各自让推送停用，原因码对应，文案写明原因与下一步、互不相同', () => {
+  it('十种情形（含 ADMIN-US-253 的分支已删除）各自让推送停用，原因码对应，文案写明原因与下一步、互不相同', () => {
     const texts = new Set<string>();
     for (const [code, change] of Object.entries(situations)) {
       const reason = syncDisabledReason('push', { ...ready, ...change });
@@ -90,7 +93,7 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
       expect(reason?.next, code).not.toBe('');
       texts.add(`${reason?.reason}${reason?.next}`);
     }
-    expect(texts.size).toBe(9);
+    expect(texts.size).toBe(10);
   });
 
   it('拉取只因会话过期、离线、应用较旧与进行中停用；没有可拉取的版本时照样可点', () => {
@@ -266,6 +269,21 @@ describe('更新分支的停用原因（ADMIN-US-256 步骤二）', () => {
 
   it('判定更新分支时没有交进分支是否登记与有无进行中的变更请求：按内部错误拒绝，不猜', () => {
     expect(() => syncDisabledReason('update', ready)).toThrow();
+  });
+
+  it('推送对已归档与已删除的分支停用（ADMIN-US-253 AC#15、AC#16）：归档沿用 branch-closed 的「已归档」一条，删除是新原因码 branch-deleted，出路是在需要处理里另存为新分支或放弃修改', () => {
+    expect(syncDisabledReason('push', { ...ready, branchClosed: 'archived' })).toEqual({
+      code: 'branch-closed',
+      reason: '此分支已归档',
+      next: '恢复分支后继续'
+    });
+    expect(syncDisabledReason('push', { ...ready, branchClosed: 'deleted' })).toEqual({
+      code: 'branch-deleted',
+      reason: '此分支已在另一台设备删除',
+      next: '在「我的修改」页的需要处理里另存为新分支或放弃修改'
+    });
+    // 只停推送：拉取照常
+    expect(syncDisabledReason('pull', { ...ready, branchClosed: 'deleted' })).toBeNull();
   });
 
   it('推送对已被接替的分支停用：沿用 branch-closed，写明已在另一台设备更新与两条出路（AC#4）', () => {

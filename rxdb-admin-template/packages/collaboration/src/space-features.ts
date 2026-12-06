@@ -28,6 +28,10 @@ export type SpaceFeatureKey =
   | 'push'
   | 'create-change-request'
   | 'update-branch'
+  | 'rename-branch'
+  | 'archive-branch'
+  | 'restore-branch'
+  | 'delete-branch'
   | 'merge-to-main'
   | 'refresh-preview'
   | 'manage-change-request'
@@ -174,7 +178,14 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     commands: [],
     reads: [],
     layers: ['menu', 'route', 'page'],
-    entries: ['space-my-changes', 'space-history', 'space-notifications', 'space-entity-nav-link', 'space-audit']
+    entries: [
+      'space-my-changes',
+      'space-history',
+      'space-notifications',
+      'space-entity-nav-link',
+      'space-audit',
+      'space-branches'
+    ]
   },
   {
     // 浏览变更请求：侧栏「变更请求」、变更请求页与其中的订阅
@@ -242,6 +253,51 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     reads: [],
     layers: ['header'],
     entries: ['branch-update']
+  },
+  {
+    // 分支管理（ADMIN-US-253，C08：管理自己的分支需要 edit）：分支页行内的改名；命令经 editTask() 核对编辑权与分支所有者，
+    // 「是不是所有者」由分支页按行判定（只列我的分支）
+    key: 'rename-branch',
+    requires: [r('edit')],
+    objects: ['branch-owner'],
+    denied: hidden,
+    commands: ['rename_task'],
+    reads: [],
+    layers: ['page'],
+    entries: ['branch-row-rename']
+  },
+  {
+    // 分支管理（ADMIN-US-253）：分支页行内的归档
+    key: 'archive-branch',
+    requires: [r('edit')],
+    objects: ['branch-owner'],
+    denied: hidden,
+    commands: ['archive_task'],
+    reads: [],
+    layers: ['page'],
+    entries: ['branch-row-archive']
+  },
+  {
+    // 分支管理（ADMIN-US-253）：分支页行内的恢复
+    key: 'restore-branch',
+    requires: [r('edit')],
+    objects: ['branch-owner'],
+    denied: hidden,
+    commands: ['restore_task'],
+    reads: [],
+    layers: ['page'],
+    entries: ['branch-row-restore']
+  },
+  {
+    // 分支管理（ADMIN-US-253）：分支页行内的删除
+    key: 'delete-branch',
+    requires: [r('edit')],
+    objects: ['branch-owner'],
+    denied: hidden,
+    commands: ['delete_task'],
+    reads: [],
+    layers: ['page'],
+    entries: ['branch-row-delete']
   },
   {
     // 合并到主干（ADMIN-US-262 步骤四，C12「主干保护与一键合并」）：主干保护为无需审核时，同时持有 edit 与 merge 的分支所有者对自己已推送的

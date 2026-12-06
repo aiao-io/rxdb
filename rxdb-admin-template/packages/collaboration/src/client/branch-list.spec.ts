@@ -1,0 +1,234 @@
+import { describe, expect, it } from 'vitest';
+import type { PullRequest, Task } from '../model.js';
+import type { BranchOverview } from '../reader.js';
+import {
+  behindLabel,
+  branchRows,
+  countText,
+  type BranchListFacts,
+  type BranchManageAction,
+  type BranchRow
+} from './branch-list.js';
+
+const me = 'user-me';
+const all: readonly BranchManageAction[] = ['rename', 'archive', 'restore', 'delete'];
+
+const task = (id: string, patch: Partial<Task> = {}): Task => ({
+  id,
+  name: id,
+  ownerId: me,
+  base: 'm0',
+  head: `${id}-head`,
+  originTaskId: null,
+  succeededFrom: null,
+  originBase: null,
+  succeededBy: null,
+  archivedAt: null,
+  deletedAt: null,
+  stateRevision: 0,
+  stateChangedAt: null,
+  stateChangedBy: null,
+  ...patch
+});
+
+const pr = (taskId: string, status: PullRequest['status']): Pick<PullRequest, 'id' | 'taskId' | 'status'> => ({
+  id: `pr-${taskId}`,
+  taskId,
+  status
+});
+
+const overview = (patch: Partial<BranchOverview> = {}): BranchOverview => ({
+  ahead: 0,
+  behind: 0,
+  pushedAt: null,
+  request: null,
+  ...patch
+});
+
+const facts = (patch: Partial<BranchListFacts> = {}): BranchListFacts => ({
+  userId: me,
+  local: [],
+  tasks: [],
+  prs: [],
+  overview: new Map(),
+  unpushed: new Map(),
+  current: null,
+  online: true,
+  manage: new Set(all),
+  ...patch
+});
+
+const ids = (rows: readonly BranchRow[]) => rows.map(row => row.id);
+const actionsOf = (row: BranchRow | undefined) =>
+  Object.fromEntries((row?.actions ?? []).map(entry => [entry.action, entry.blocked]));
+
+describe('分支页的行（ADMIN-US-253）', () => {
+  it('AC#1：「我的分支」先列仅在此设备的（新建的在上），再列已登记的（登记先后新的在上）；同事的分支与已删除的不列', () => {
+    const rows = branchRows(
+      facts({
+        local: [
+          { id: 'a-old', name: 'A0', createdAt: 1, unpushed: 0, behind: 0, archivedAt: null },
+          { id: 'a', name: 'A', createdAt: 5, unpushed: 3, behind: 1, archivedAt: null }
+        ],
+        tasks: [
+          task('b'),
+          task('peer', { ownerId: 'someone-else' }),
+          task('c'),
+          task('gone', { deletedAt: 9, stateRevision: 2 })
+        ],
+        prs: [pr('c', 'review')],
+        overview: new Map([
+          ['b', overview({ ahead: 2, behind: 1, pushedAt: '2026-01-01T00:00:00.000Z' })],
+          ['c', overview({ ahead: 1, request: { id: 'pr-c', title: 'C 送审', status: 'review' } })]
+        ]),
+        current: 'b'
+      })
+    );
+    expect(ids(rows.mine)).toEqual(['a', 'a-old', 'c', 'b']);
+    expect(rows.archived).toEqual([]);
+    const [a, , c, b] = rows.mine;
+    expect(a).toMatchObject({ state: 'local', registered: false, unpushed: 3, ahead: null, behind: 1, pushedAt: null });
+    expect(b).toMatchObject({ state: 'pushed', current: true, ahead: 2, behind: 1 });
+    expect(b?.pushedAt).toBe('2026-01-01T00:00:00.000Z');
+    expect(c).toMatchObject({ state: 'in-review', request: { id: 'pr-c', status: 'review' } });
+  });
+
+  it('已登记分支在此设备的未推送项数取本机记录；当前分支取内核现算的数', () => {
+    const rows = branchRows(
+      facts({
+        tasks: [task('b'), task('d')],
+        unpushed: new Map([
+          ['b', 2],
+          ['d', 4]
+        ]),
+        current: 'd',
+        currentUnpushed: 7
+      })
+    );
+    expect(rows.mine.map(row => [row.id, row.unpushed])).toEqual([
+      ['d', 7],
+      ['b', 2]
+    ]);
+  });
+
+  it('AC#3：已合并与已被接替的分支进「已归档」，状态写明；没有改名、归档、恢复、删除与切换，只能查看改动', () => {
+    const rows = branchRows(
+      facts({
+        tasks: [task('d'), task('c'), task('e', { succeededBy: 'e2' }), task('e2')],
+        prs: [pr('c', 'merged'), pr('d', 'merged')]
+      })
+    );
+    expect(ids(rows.mine)).toEqual(['e2']);
+    expect(rows.archived.map(row => [row.id, row.state])).toEqual([
+      ['e', 'succeeded'],
+      ['c', 'merged'],
+      ['d', 'merged']
+    ]);
+    for (const row of rows.archived) expect(actionsOf(row)).toEqual({ changes: null });
+  });
+
+  it('行内动作按状态（技术笔记的转换表）：仅在此设备能切换、改名、归档、删除；已推送另能查看改动；审核中的归档与删除停用并写明先撤回', () => {
+    const rows = branchRows(
+      facts({
+        local: [{ id: 'a', name: 'A', createdAt: 1, unpushed: 0, behind: 0, archivedAt: null }],
+        tasks: [task('b'), task('c')],
+        prs: [pr('c', 'review')]
+      })
+    );
+    const [a, c, b] = rows.mine;
+    expect(actionsOf(a)).toEqual({ switch: null, rename: null, archive: null, delete: null });
+    expect(actionsOf(b)).toEqual({ switch: null, rename: null, archive: null, delete: null, changes: null });
+    const withdraw = '这条分支有进行中的变更请求：先撤回变更请求';
+    expect(actionsOf(c)).toEqual({ switch: null, rename: null, archive: withdraw, delete: withdraw, changes: null });
+  });
+
+  it('升级前遗留、未送审的变更请求：状态仍是已推送，归档与删除同样停用', () => {
+    const [b] = branchRows(facts({ tasks: [task('b')], prs: [pr('b', 'draft')] })).mine;
+    expect(b?.state).toBe('pushed');
+    expect(actionsOf(b)['archive']).toBe('这条分支有进行中的变更请求：先撤回变更请求');
+    expect(actionsOf(b)['delete']).toBe('这条分支有进行中的变更请求：先撤回变更请求');
+  });
+
+  it('AC#8：当前所在的分支不能归档与删除，出路是先切到别的分支；没有「切换」', () => {
+    const [a] = branchRows(
+      facts({ local: [{ id: 'a', name: 'A', createdAt: 1, unpushed: 0, behind: 0, archivedAt: null }], current: 'a' })
+    ).mine;
+    expect(a?.current).toBe(true);
+    expect(actionsOf(a)).toEqual({
+      rename: null,
+      archive: '这是当前所在的分支：先切到别的分支',
+      delete: '这是当前所在的分支：先切到别的分支'
+    });
+  });
+
+  it('AC#8、AC#4：我归档的分支（已登记的与仅在此设备的）进「已归档」，状态为已归档，只能恢复、删除（已登记的另能查看改动）', () => {
+    const rows = branchRows(
+      facts({
+        local: [{ id: 'g', name: 'G', createdAt: 1, unpushed: 1, behind: 0, archivedAt: 5 }],
+        tasks: [task('b', { archivedAt: 3, stateRevision: 1 })]
+      })
+    );
+    expect(rows.mine).toEqual([]);
+    expect(rows.archived.map(row => [row.id, row.state, row.revision])).toEqual([
+      ['g', 'archived', 0],
+      ['b', 'archived', 1]
+    ]);
+    expect(actionsOf(rows.archived[0])).toEqual({ restore: null, delete: null });
+    expect(actionsOf(rows.archived[1])).toEqual({ restore: null, delete: null, changes: null });
+  });
+
+  it('AC#13：离线时仅在此设备的分支照常管理；已登记分支的四个入口保留、停用并写明需要联网', () => {
+    const rows = branchRows(
+      facts({
+        online: false,
+        local: [{ id: 'a', name: 'A', createdAt: 1, unpushed: 0, behind: 0, archivedAt: null }],
+        tasks: [task('b'), task('h', { archivedAt: 1 })]
+      })
+    );
+    const offline = '需要联网：恢复联网后可用';
+    expect(actionsOf(rows.mine[0])).toEqual({ switch: null, rename: null, archive: null, delete: null });
+    expect(actionsOf(rows.mine[1])).toEqual({
+      switch: null,
+      rename: offline,
+      archive: offline,
+      delete: offline,
+      changes: null
+    });
+    expect(actionsOf(rows.archived[0])).toEqual({ restore: offline, delete: offline, changes: null });
+  });
+
+  it('AC#12：没有编辑权（功能权限表的四行不可用）时管理入口一律不出现，只剩切换与查看改动', () => {
+    const rows = branchRows(
+      facts({
+        manage: new Set(),
+        local: [{ id: 'a', name: 'A', createdAt: 1, unpushed: 0, behind: 0, archivedAt: null }],
+        tasks: [task('b'), task('h', { archivedAt: 1 })]
+      })
+    );
+    expect(actionsOf(rows.mine[0])).toEqual({ switch: null });
+    expect(actionsOf(rows.mine[1])).toEqual({ switch: null, changes: null });
+    expect(actionsOf(rows.archived[0])).toEqual({ changes: null });
+  });
+
+  it('本机标为已删除的分支（有子分支、平台还删不掉）不列', () => {
+    const rows = branchRows(
+      facts({
+        local: [
+          { id: 'a', name: 'A', createdAt: 1, unpushed: 0, behind: 0, archivedAt: null, deleted: true },
+          { id: 'f', name: 'F', createdAt: 2, unpushed: 1, behind: 0, archivedAt: null }
+        ]
+      })
+    );
+    expect(ids(rows.mine)).toEqual(['f']);
+  });
+});
+
+describe('计数的写法（AC#6）', () => {
+  it('超过 100 时显示「100+」，读屏读出「超过 100 个」', () => {
+    expect(countText(0)).toBe('0');
+    expect(countText(100)).toBe('100');
+    expect(countText(101)).toBe('100+');
+    expect(behindLabel(1)).toBe('落后 1 个主干版本');
+    expect(behindLabel(101)).toBe('落后超过 100 个主干版本');
+  });
+});

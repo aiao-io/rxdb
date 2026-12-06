@@ -101,10 +101,11 @@ describe('本机数据的导航（ADMIN-US-237：/local 子树）', () => {
       'space-my-changes',
       'space-collaboration'
     ]);
-    // 审计页已交付（ADMIN-US-259）：在「协作」组里紧跟历史；页面尚未交付的段（分支页）不进侧栏
+    // 审计页已交付（ADMIN-US-259）：在「协作」组里紧跟历史；分支页（ADMIN-US-253）在变更请求之后、历史之前
     const ids = all.map(item => item.id);
     expect(ids.indexOf('space-audit')).toBe(ids.indexOf('space-history') + 1);
-    expect(ids).not.toContain('space-branches');
+    expect(ids.indexOf('space-branches')).toBe(ids.indexOf('space-changes') + 1);
+    expect(ids.indexOf('space-history')).toBe(ids.indexOf('space-branches') + 1);
   });
 
   it('工作台菜单的分组标题与菜单项名称来自协作包的词条（经 collaboration. 前缀翻译），随语言切换，链接不变', async () => {

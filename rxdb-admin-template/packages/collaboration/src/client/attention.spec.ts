@@ -139,7 +139,9 @@ describe('条目形状的扩展、类型表与合集（ADMIN-US-232）', () => {
       merged: { source: 'derived', blocks: false },
       'local-copy': { source: 'stored', blocks: false },
       // 已被接替的分支（ADMIN-US-256 步骤三）：由本机记录与团队页现算，不拦命令（推送本来就以 branch-closed 停用）
-      succeeded: { source: 'derived', blocks: false }
+      succeeded: { source: 'derived', blocks: false },
+      // ADMIN-US-253：分支已在另一台设备删除
+      'branch-deleted': { source: 'derived', blocks: false }
     });
   });
 

@@ -1,0 +1,282 @@
+import { describe, expect, it, vi } from 'vitest';
+import { CollaborationError, type PullRequest, type Task } from '../model.js';
+import type { BranchOverview } from '../reader.js';
+import { BranchManagement, deletedItems } from './branch-management.js';
+import type { CollaborationController } from './controller.js';
+import { TaskLedger, type TaskEntry } from './task-ledger.js';
+import { memoryStorage } from './team.testing.js';
+
+const user = { id: 'user-me', email: 'me@example.test', verified: true };
+const workspace = { teamId: 'team', appId: 'app' };
+const contextOf = (taskId: string) => ({ userId: user.id, ...workspace, taskId });
+
+const entry = (taskId: string, patch: Partial<TaskEntry> = {}): TaskEntry => ({
+  context: contextOf(taskId),
+  name: taskId,
+  nameSource: 'user',
+  base: 'm0',
+  branchId: `task/${taskId}/x`,
+  remoteHead: 'm0',
+  registered: false,
+  createdAt: 1,
+  unpushed: 0,
+  behind: 0,
+  uploads: [],
+  locked: false,
+  verifiedAt: 1,
+  ...patch
+});
+
+const task = (id: string, patch: Partial<Task> = {}): Task => ({
+  id,
+  name: id,
+  ownerId: user.id,
+  base: 'm0',
+  head: `${id}-head`,
+  originTaskId: null,
+  succeededFrom: null,
+  originBase: null,
+  succeededBy: null,
+  archivedAt: null,
+  deletedAt: null,
+  stateRevision: 0,
+  stateChangedAt: null,
+  stateChangedBy: null,
+  ...patch
+});
+
+/** 控制器替身：真的本机记录，其余只记下调用。 */
+function controllerWith(
+  options: {
+    entries?: TaskEntry[];
+    tasks?: Task[] | null;
+    prs?: Pick<PullRequest, 'id' | 'taskId' | 'status'>[];
+    current?: string | null;
+    online?: boolean;
+    granted?: boolean;
+    overview?: Map<string, BranchOverview>;
+  } = {}
+) {
+  const ledger = new TaskLedger(memoryStorage());
+  for (const item of options.entries ?? []) ledger.write(item.context, () => item);
+  const events = new EventTarget();
+  const run = vi.fn(async (command: Record<string, unknown>) => ({ ok: true, type: command['type'] }));
+  const changed = vi.fn(() => void events.dispatchEvent(new Event('change')));
+  const tasks = {
+    ledger,
+    renameLocal: vi.fn((context: { taskId: string }, name: string) =>
+      ledger.write(contextOf(context.taskId), value => ({ ...value!, name }))
+    ),
+    archiveLocal: vi.fn((context: { taskId: string }, archived: boolean) =>
+      ledger.write(contextOf(context.taskId), value => ({ ...value!, archivedAt: archived ? 5 : undefined }))
+    ),
+    removeLocal: vi.fn(async (context: { taskId: string }) => {
+      ledger.remove(contextOf(context.taskId));
+      return 'removed' as const;
+    })
+  };
+  const branchOverview = vi.fn(async () => options.overview ?? new Map<string, BranchOverview>());
+  const controller = {
+    user,
+    workspace,
+    online: options.online ?? true,
+    snapshot: options.tasks === null ? null : { head: 'm1', tasks: options.tasks ?? [], prs: options.prs ?? [] },
+    task: options.current ? { context: contextOf(options.current), nameSource: 'user', name: options.current } : null,
+    tasks,
+    reader: { branchOverview },
+    run,
+    changed,
+    feature: () => ({ state: options.granted === false ? 'hidden' : 'available' }),
+    renameBranch: vi.fn(async () => undefined),
+    refreshTask: vi.fn(async () => undefined),
+    switchBranch: vi.fn(async () => undefined),
+    fork: vi.fn(async () => undefined),
+    discardUnpushed: vi.fn(async () => undefined),
+    addEventListener: events.addEventListener.bind(events),
+    removeEventListener: events.removeEventListener.bind(events)
+  };
+  return { controller, management: new BranchManagement(controller as unknown as CollaborationController, () => 7) };
+}
+
+describe('分支管理的数据来源（ADMIN-US-253）', () => {
+  it('合成行：本机记录里仅在此设备的与团队页里我名下的分支；当前分支的未推送取内核现算的 ↑N；功能权限表不放行时没有管理入口', () => {
+    const { management } = controllerWith({
+      entries: [entry('a', { unpushed: 3, behind: 1 }), entry('b', { registered: true, unpushed: 2 })],
+      tasks: [task('b'), task('peer', { ownerId: 'other' })],
+      current: 'a'
+    });
+    const rows = management.rows();
+    expect(rows.mine.map(row => [row.id, row.state, row.unpushed])).toEqual([
+      ['a', 'local', 7],
+      ['b', 'pushed', 2]
+    ]);
+    const { management: viewer } = controllerWith({ entries: [entry('a')], granted: false });
+    expect(viewer.rows().mine[0]?.actions.map(item => item.action)).toEqual(['switch']);
+  });
+
+  it('离线冷启动没有团队页：已登记的分支按本机记录列出，管理入口写明需要联网', () => {
+    const { management } = controllerWith({
+      entries: [entry('b', { registered: true, name: '已推送的' })],
+      tasks: null,
+      online: false
+    });
+    const [b] = management.rows().mine;
+    expect(b).toMatchObject({ id: 'b', name: '已推送的', registered: true, state: 'pushed' });
+    expect(b?.actions.find(item => item.action === 'rename')?.blocked).toBe('需要联网：恢复联网后可用');
+  });
+
+  it('概览：只读我名下没删除的分支，分支头或主干头不变时不重读；读到后通知重绘', async () => {
+    const overview = new Map([['b', { ahead: 2, behind: 1, pushedAt: null, request: null }]]);
+    const { management, controller } = controllerWith({
+      tasks: [task('b'), task('peer', { ownerId: 'other' }), task('gone', { deletedAt: 1 })],
+      overview
+    });
+    await management.refreshOverview();
+    await management.refreshOverview();
+    expect(controller.reader.branchOverview).toHaveBeenCalledTimes(1);
+    expect(controller.reader.branchOverview).toHaveBeenCalledWith(workspace, ['b']);
+    expect(controller.changed).toHaveBeenCalled();
+    expect(management.rows().mine[0]).toMatchObject({ ahead: 2, behind: 1 });
+  });
+
+  it('AC#2：仅在此设备的分支改名只写本机记录、不发命令；当前分支经控制器改名；空白与和我已有的分支（含已登记的）重名都拒绝', async () => {
+    const { management, controller } = controllerWith({
+      entries: [entry('a'), entry('c')],
+      tasks: [task('b', { name: '云端的' })],
+      current: 'c'
+    });
+    const [a, c] = management.rows().mine;
+    await management.rename(a!, '  新名 ');
+    expect(controller.tasks.renameLocal).toHaveBeenCalledWith(contextOf('a'), '新名', ['c', '云端的']);
+    await management.rename(c!, '当前的新名');
+    expect(controller.renameBranch).toHaveBeenCalledWith('当前的新名');
+    await expect(management.rename(a!, '   ')).rejects.toMatchObject({ code: 'invalid' });
+    await expect(management.rename(a!, '云端的')).rejects.toMatchObject({ code: 'conflict' });
+    expect(controller.run).not.toHaveBeenCalled();
+  });
+
+  it('AC#7：已登记分支改名经命令队列发 rename_task（带状态修订号），成功后本机记录与当前分支的名称跟上；重名在本机拦下', async () => {
+    const { management, controller } = controllerWith({
+      entries: [entry('a'), entry('b', { registered: true })],
+      tasks: [task('b', { stateRevision: 3 })],
+      current: 'b'
+    });
+    const b = management.rows().mine.find(row => row.id === 'b')!;
+    await expect(management.rename(b, 'a')).rejects.toMatchObject({ code: 'conflict' });
+    await management.rename(b, ' 新名 ');
+    expect(controller.run).toHaveBeenCalledWith({
+      type: 'rename_task',
+      taskId: 'b',
+      name: '新名',
+      expectedRevision: 3
+    });
+    expect(controller.tasks.ledger.read(contextOf('b'))?.name).toBe('新名');
+    expect(controller.refreshTask).toHaveBeenCalled();
+  });
+
+  it('AC#14：命令结果不确定时原样抛出（待确认记录与需要处理条目由控制器的命令队列留下），本机记录的名称不变', async () => {
+    const { management, controller } = controllerWith({
+      entries: [entry('b', { registered: true })],
+      tasks: [task('b')]
+    });
+    controller.run.mockRejectedValueOnce(new CollaborationError('network', '网络中断'));
+    await expect(management.rename(management.rows().mine[0]!, '新名')).rejects.toMatchObject({ code: 'network' });
+    expect(controller.tasks.ledger.read(contextOf('b'))?.name).toBe('b');
+  });
+
+  it('AC#8、AC#9、AC#11：已登记分支的归档、恢复与删除各发一条命令；恢复清掉 archived 遮罩记号；删除之后清掉本机副本；当前分支不能归档与删除', async () => {
+    const { management, controller } = controllerWith({
+      entries: [entry('b', { registered: true, archivedSeen: true })],
+      tasks: [task('b', { stateRevision: 1 }), task('cur', { stateRevision: 0 })],
+      current: 'cur'
+    });
+    const b = management.rows().mine.find(row => row.id === 'b')!;
+    await management.archive(b);
+    await management.restore(b);
+    await management.remove(b);
+    expect(controller.run.mock.calls.map(([command]) => command)).toEqual([
+      { type: 'archive_task', taskId: 'b', expectedRevision: 1 },
+      { type: 'restore_task', taskId: 'b', expectedRevision: 1 },
+      { type: 'delete_task', taskId: 'b', expectedRevision: 1 }
+    ]);
+    expect(controller.tasks.removeLocal).toHaveBeenCalledWith(contextOf('b'));
+    expect(controller.tasks.ledger.read(contextOf('b'))).toBeUndefined();
+    const cur = management.rows().mine.find(row => row.id === 'cur')!;
+    await expect(management.archive(cur)).rejects.toMatchObject({ code: 'state' });
+    await expect(management.remove(cur)).rejects.toMatchObject({ code: 'state' });
+  });
+
+  it('AC#4、AC#13：仅在此设备的分支归档、恢复与删除只在本机，不发命令（离线照常）', async () => {
+    const { management, controller } = controllerWith({ entries: [entry('a')], online: false });
+    const a = management.rows().mine[0]!;
+    await management.archive(a);
+    expect(management.rows().archived.map(row => row.id)).toEqual(['a']);
+    await management.restore(management.rows().archived[0]!);
+    expect(management.rows().mine.map(row => row.id)).toEqual(['a']);
+    await management.remove(a);
+    expect(management.rows().mine).toEqual([]);
+    expect(controller.run).not.toHaveBeenCalled();
+  });
+
+  it('切换、查看改动与变更请求的去处', async () => {
+    const { management, controller } = controllerWith({
+      entries: [entry('b', { registered: true })],
+      tasks: [task('b')],
+      overview: new Map([
+        ['b', { ahead: 0, behind: 0, pushedAt: null, request: { id: 'pr-b', title: 'B', status: 'review' } }]
+      ])
+    });
+    await management.refreshOverview();
+    const b = management.rows().mine[0]!;
+    await management.switchTo(b);
+    expect(controller.switchBranch).toHaveBeenCalledWith('b', 7);
+    expect(management.changesPath(b)).toBe('/history?branch=b');
+    expect(management.requestPath(b)).toBe('/changes/pr-b');
+  });
+
+  it('AC#16、AC#17：在别处删除的分支——没有未推送修改、不是当前分支的本机副本被清掉，不进需要处理；有修改的派生一条 branch-deleted 条目', async () => {
+    const { management, controller } = controllerWith({
+      entries: [
+        entry('f', { registered: true }),
+        entry('b', { registered: true, name: 'B' }),
+        entry('alive', { registered: true })
+      ],
+      tasks: [task('f', { deletedAt: 1 }), task('b', { deletedAt: 1 }), task('alive')],
+      current: 'b'
+    });
+    expect(management.deletedBranches().map(item => [item.entry.context.taskId, item.unpushed])).toEqual([
+      ['b', 7],
+      ['f', 0]
+    ]);
+    await management.sweep();
+    expect(controller.tasks.removeLocal).toHaveBeenCalledTimes(1);
+    expect(controller.tasks.removeLocal).toHaveBeenCalledWith(contextOf('f'));
+    const items = deletedItems(management.deletedBranches());
+    expect(items).toEqual([
+      expect.objectContaining({
+        id: 'branch-deleted:b',
+        kind: 'branch-deleted',
+        branchName: 'B',
+        values: { v0: 'B', v1: 7 },
+        actions: [expect.objectContaining({ id: 'fork' }), expect.objectContaining({ id: 'discard' })]
+      })
+    ]);
+  });
+
+  it('AC#16：条目上的「另存为新分支」先停到这条分支再另存；「放弃修改」是当前分支时先放弃修改、回到主干，再清掉本机副本', async () => {
+    const { management, controller } = controllerWith({
+      entries: [entry('b', { registered: true }), entry('g', { registered: true })],
+      tasks: [task('b', { deletedAt: 1 }), task('g', { deletedAt: 1 })],
+      current: 'b'
+    });
+    await expect(management.attend('g', 'fork', '  ')).rejects.toMatchObject({ code: 'invalid' });
+    await management.attend('g', 'fork', '救回来');
+    expect(controller.switchBranch).toHaveBeenCalledWith('g', 7);
+    expect(controller.fork).toHaveBeenCalledWith('救回来');
+    await management.attend('b', 'discard');
+    expect(controller.discardUnpushed).toHaveBeenCalled();
+    expect(controller.switchBranch).toHaveBeenLastCalledWith(null);
+    expect(controller.tasks.removeLocal).toHaveBeenCalledWith(contextOf('b'));
+    await expect(management.attend('b', 'move')).rejects.toMatchObject({ code: 'invalid' });
+  });
+});

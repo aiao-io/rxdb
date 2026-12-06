@@ -9,7 +9,7 @@ import { CollaborationError } from '../model.js';
  * 独占段里的动作（遮罩写明是哪个动作在进行）；`repair` 是本机副本修复（ADMIN-US-236 的轻修复「搬到新分支」），`update` 是更新分支
  * （ADMIN-US-256 的两段与接替登记的确认、放弃）。
  */
-export type SpaceOperation = 'pull' | 'switch' | 'enter' | 'repair' | 'update';
+export type SpaceOperation = 'pull' | 'switch' | 'enter' | 'repair' | 'update' | 'remove';
 
 /** 通道消息：只传位置与信号，不传业务内容。 */
 export type SpaceMessage =
@@ -82,6 +82,8 @@ const busyMessages: Readonly<Record<SpaceOperation | 'push', string>> = {
   enter: '另一个标签页正在进入工作台',
   repair: '另一个标签页正在修复本机副本',
   update: '另一个标签页正在更新分支',
+  // 删除分支（ADMIN-US-253）：删平台分支不能与另一个标签页的切换交错
+  remove: '另一个标签页正在删除分支',
   push: '另一个标签页正在推送'
 };
 

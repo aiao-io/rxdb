@@ -94,7 +94,13 @@ describe('顶栏分支芯片（ADMIN-US-249）', () => {
 
 describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
   /** 带控制器的内核替身：下拉读分支清单，动作交给控制器。 */
-  function withController(branch: SyncBranch, running: string | null = null, canEdit = true, online = true) {
+  function withController(
+    branch: SyncBranch,
+    running: string | null = null,
+    canEdit = true,
+    online = true,
+    navigate?: (path: string) => void
+  ) {
     const controller = {
       snapshot: { earlier: { tasks: true } },
       branchMenu: vi.fn(() => [
@@ -127,7 +133,7 @@ describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
     };
     const host = document.createElement('div');
     document.body.append(host);
-    mountBranchChip(host, { workbench: workbench as never });
+    mountBranchChip(host, { workbench: workbench as never, ...(navigate && { navigate }) });
     const open = () => host.querySelector<HTMLElement>('[data-testid="branch-chip"]')!.click();
     return { host, controller, open };
   }
@@ -159,7 +165,7 @@ describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
     form.remove();
   });
 
-  it('下拉第一行是完整描述；列出主干、我的分支（状态、未推送数、未取回）、已合并分组、加载更早、新建与改名；当前位置有标记', () => {
+  it('下拉第一行是完整描述；列出主干、我的分支（状态、未推送数、未取回）、加载更早、新建与改名；已合并的分支不在下拉里（ADMIN-US-253 接替 ADMIN-US-249 的「已合并」分组，在分支页的「已归档」分区）；当前位置有标记', () => {
     const { host, open } = withController(local);
     open();
     expect(host.querySelector('[data-testid="branch-chip"]')?.getAttribute('aria-expanded')).toBe('true');
@@ -170,11 +176,10 @@ describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
     expect(items.map(item => item.textContent)).toEqual([
       '主干',
       '调价 · 仅在此设备 · 未推送 2',
-      '丁 · 已推送 · 未取回',
-      '丙 · 已合并'
+      '丁 · 已推送 · 未取回'
     ]);
     expect(items[1]!.getAttribute('aria-current')).toBe('true');
-    expect(items[3]!.getAttribute('aria-disabled')).toBe('true');
+    expect(menu.querySelector('.menu-title:not(:first-child)')).toBeNull();
     expect(menu.querySelector('[data-testid="branch-earlier"]')).not.toBeNull();
     expect(menu.querySelector('[data-testid="branch-new"]')).not.toBeNull();
     expect(menu.querySelector('[data-testid="branch-rename"]')).not.toBeNull();
@@ -185,6 +190,21 @@ describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
     menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(host.querySelector('[data-testid="branch-menu"]')).toBeNull();
     expect(document.activeElement).toBe(host.querySelector('[data-testid="branch-chip"]'));
+  });
+
+  it('「管理分支…」在下拉底部（ADMIN-US-253 AC#1）：点了收起下拉并打开分支页；没有站内导航时不出现', () => {
+    const navigate = vi.fn();
+    const { host, open } = withController(local, null, true, true, navigate);
+    open();
+    const items = [...host.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+    expect(items.at(-1)?.dataset['testid']).toBe('branch-manage');
+    expect(items.at(-1)?.textContent).toBe('管理分支…');
+    items.at(-1)!.click();
+    expect(navigate).toHaveBeenCalledWith('/branches');
+    expect(host.querySelector('[data-testid="branch-menu"]')).toBeNull();
+    const bare = withController(local);
+    bare.open();
+    expect(bare.host.querySelector('[data-testid="branch-manage"]')).toBeNull();
   });
 
   it('选一项就切换（离开的分支带上当前的未推送数）；推送进行中时切换、新建与改名停用、可聚焦并写明原因（AC#13、AC#18）', async () => {
@@ -533,13 +553,14 @@ describe('分支菜单里的主动作（ADMIN-US-262）', () => {
     return { host, workbench, navigate, item };
   }
 
-  it('与「我的修改」页同一个判定：写明动作与说法，排在下拉末尾；点了收起下拉并执行，送审之后打开变更请求', async () => {
+  it('与「我的修改」页同一个判定：写明动作与说法，排在下拉末尾（只在「管理分支…」之前）；点了收起下拉并执行，送审之后打开变更请求', async () => {
     const { host, workbench, navigate, item } = withMainAction({ action: 'submit', prId: null, disabledReason: null });
     expect(item()?.getAttribute('role')).toBe('menuitem');
     expect(item()?.dataset['action']).toBe('submit');
     expect(item()?.textContent).toBe('送审');
     const items = [...host.querySelectorAll('[role="menuitem"]')];
-    expect(items.at(-1)).toBe(item());
+    expect(items.at(-2)).toBe(item());
+    expect(items.at(-1)?.getAttribute('data-testid')).toBe('branch-manage');
     item()!.click();
     expect(host.querySelector('[data-testid="branch-menu"]')).toBeNull();
     await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/changes/cr-9'));

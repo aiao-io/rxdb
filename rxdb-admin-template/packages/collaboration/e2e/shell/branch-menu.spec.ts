@@ -47,7 +47,7 @@ const keys = (fixture: RoleFixture) => ({
 });
 
 test(
-  '四条分支：下拉列出「主干」与甲、乙、丁，写明状态与未推送项数、丁标「未取回」、当前位置有标记，丙在只读的「已合并」分组里；只用键盘依次切到乙、主干、甲，列表、芯片与上下文条随之变化、焦点回到芯片，切回甲修改都在（AC#12、AC#13）',
+  '四条分支：下拉列出「主干」与甲、乙、丁，写明状态与未推送项数、丁标「未取回」、当前位置有标记；已合并的丙不在下拉里，在分支页的「已归档」分区（ADMIN-US-253 接替 AC#12 的这一句，契约 C09）；只用键盘依次切到乙、主干、甲，列表、芯片与上下文条随之变化、焦点回到芯片，切回甲修改都在（AC#12、AC#13）',
   bilingual,
   async ({ page }) => {
     test.setTimeout(240_000);
@@ -72,17 +72,21 @@ test(
     await expectUnpushed(page, 2);
 
     await branchChip(page).click();
-    await expect(menuItems(page)).toHaveCount(5);
+    await expect(menuItems(page)).toHaveCount(4);
     await expect(itemOf(page, '甲')).toHaveText(itemText('甲', t('仅在此设备'), t('未推送 {v0}', { v0: 2 })));
     await expect(itemOf(page, '甲')).toHaveAttribute('aria-current', 'true');
     await expect(itemOf(page, '乙')).toHaveText(itemText('乙', t('已推送'), t('未推送 {v0}', { v0: 1 })));
     await expect(itemOf(page, '乙')).not.toHaveAttribute('aria-current', 'true');
     await expect(itemOf(page, '丁')).toHaveText(itemText('丁', t('已推送'), t('未取回')));
-    await expect(menu(page).locator('.menu-title', { hasText: t('已合并') })).toBeVisible();
-    await expect(itemOf(page, '丙')).toHaveAttribute('data-branch-state', 'merged');
-    await expect(itemOf(page, '丙')).toHaveAttribute('aria-disabled', 'true');
-    await expect(itemOf(page, '丙')).toHaveText(itemText('丙', t('已合并'), t('未取回')));
-    await closeBranchMenu(page);
+    // 已合并的丙（ADMIN-US-253 接替 AC#12 的这一句）：分支菜单不再列出，在分支页的「已归档」分区
+    await expect(itemOf(page, '丙')).toHaveCount(0);
+    await expect(menu(page).locator('.menu-title', { hasText: t('已合并') })).toHaveCount(0);
+    await page.getByTestId('branch-manage').click();
+    await expect(page).toHaveURL(/\/branches$/);
+    await expect(
+      page.getByTestId('branches-archived').getByTestId('branch-row').filter({ hasText: '丙' })
+    ).toHaveAttribute('data-branch-state', 'merged');
+    await page.goBack();
 
     // 只用键盘：乙 → 主干 → 甲
     await switchByKeyboard(page, '乙');

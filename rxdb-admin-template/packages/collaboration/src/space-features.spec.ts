@@ -86,6 +86,18 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
     });
   });
 
+  it('分支管理的四行（ADMIN-US-253，C08：需要 edit，对象级条件是分支所有者，无权时隐藏）：入口是分支页行内的四个动作，各对应一条服务端命令；分支页的菜单项随浏览一行', () => {
+    const rows = (['rename-branch', 'archive-branch', 'restore-branch', 'delete-branch'] as const).map(spaceFeature);
+    expect(rows.map(row => [row.key, row.requires, row.objects, row.denied, row.commands, row.layers, row.entries])).toEqual([
+      ['rename-branch', [['read', 'edit']], ['branch-owner'], { kind: 'hidden' }, ['rename_task'], ['page'], ['branch-row-rename']],
+      ['archive-branch', [['read', 'edit']], ['branch-owner'], { kind: 'hidden' }, ['archive_task'], ['page'], ['branch-row-archive']],
+      ['restore-branch', [['read', 'edit']], ['branch-owner'], { kind: 'hidden' }, ['restore_task'], ['page'], ['branch-row-restore']],
+      ['delete-branch', [['read', 'edit']], ['branch-owner'], { kind: 'hidden' }, ['delete_task'], ['page'], ['branch-row-delete']]
+    ]);
+    expect(spaceFeature('browse').entries).toContain('space-branches');
+    expect(availableFor(preset('viewer'))).not.toContain('rename-branch');
+  });
+
   it('五个预设与一名自定义成员（查看、评论、合并权）可用的功能逐项与表相符（AC#2）', () => {
     // 退出工作台（ADMIN-US-272）只要求是有效成员：每个角色都有
     expect(availableFor(preset('viewer'))).toEqual(['browse', 'browse-changes', 'leave-workbench']);
@@ -107,6 +119,10 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
       'push',
       'create-change-request',
       'update-branch',
+      'rename-branch',
+      'archive-branch',
+      'restore-branch',
+      'delete-branch',
       'refresh-preview',
       'manage-change-request',
       'restore-version',

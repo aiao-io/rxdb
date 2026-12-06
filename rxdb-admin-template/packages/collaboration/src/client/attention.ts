@@ -10,7 +10,8 @@
  */
 
 /** 条目类型；之后的故事在 {@link attentionKinds} 里追加（`permission`、`merged`、`local-copy` 等）。 */
-export type AttentionKind = 'diverged' | 'uncertain' | 'permission' | 'merged' | 'local-copy' | 'succeeded';
+export type AttentionKind =
+  'diverged' | 'uncertain' | 'permission' | 'merged' | 'local-copy' | 'succeeded' | 'branch-deleted';
 
 /** 条目上的一个动作（`attention-action` 的 `data-action`）。 */
 export interface AttentionAction {
@@ -77,7 +78,10 @@ export const attentionKinds: Readonly<Record<AttentionKind, AttentionKindEntry>>
   // `local-copy` 停用；损坏涉及当前分支时那一条自己带 `blocks`
   'local-copy': { source: 'stored', blocks: false },
   // 已被接替的分支上还有未推送的内容（ADMIN-US-256 AC#4）：由本机记录与团队页现算，不拦命令（已被接替的分支本来就不能推送）
-  succeeded: { source: 'derived', blocks: false }
+  succeeded: { source: 'derived', blocks: false },
+  // 分支已在另一台设备删除、此设备还有未推送修改（ADMIN-US-253 AC#16）：由本机记录与团队页现算，不拦命令（推送由停用原因
+  // `branch-deleted` 停用）；出路是另存为新分支与放弃修改
+  'branch-deleted': { source: 'derived', blocks: false }
 };
 
 /** 技术详情的一行：标签（中文原文，经 `tx()`）与原样显示的值（错误码、版本标识、幂等键）。 */

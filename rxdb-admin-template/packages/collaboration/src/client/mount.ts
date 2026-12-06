@@ -2,6 +2,7 @@ import { bindPersistentLayer } from '@ui-sdk/core';
 import { CollaborationError, type Notice } from '../model.js';
 import { noSpaceAccess } from '../space-features.js';
 import { auditView } from './audit-view.js';
+import { mountBranches } from './branches-view.js';
 import { pageHeader, type CollaborationView } from './chrome.js';
 import type { SpaceGate } from './controller.js';
 import type { Disclosures } from './disclosure.js';
@@ -113,6 +114,8 @@ const gateOperations: Readonly<Record<SpaceOperation | 'push', string>> = {
   repair: '本机副本修复',
   // 更新分支（ADMIN-US-256）：两段与接替登记的确认、放弃都占它
   update: '更新分支',
+  // 删除分支（ADMIN-US-253）：分支页删除仅在此设备的分支、清掉已删除分支的本机副本
+  remove: '删除分支',
   push: '推送'
 };
 
@@ -122,6 +125,8 @@ const sectionViews: Readonly<Partial<Record<SpaceSection, CollaborationView>>> =
   entities: 'workspace',
   'my-changes': 'my-changes',
   changes: 'prs',
+  // ADMIN-US-253：分支页
+  branches: 'branches',
   history: 'history',
   audit: 'audit',
   notifications: 'notifications',
@@ -512,6 +517,25 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     myChanges?.dispose();
     myChanges = undefined;
   };
+  /** 「分支」页（ADMIN-US-253）：同「我的修改」页，在重绘之间复用同一个元素，离开这个分区时卸载。 */
+  let branches: { node: HTMLElement; dispose: () => void } | undefined;
+  const branchesPage = (): HTMLElement => {
+    if (branches) return branches.node;
+    const node = element('div');
+    const dispose = mountBranches(node, {
+      source: workbench.branchManagement(controller),
+      perform,
+      navigate: path => options.route.navigate(path),
+      translate: options.translate,
+      subscribeLanguage: options.subscribeLanguage
+    });
+    branches = { node, dispose };
+    return node;
+  };
+  const dropBranches = () => {
+    branches?.dispose();
+    branches = undefined;
+  };
   /** 已交给离线外壳缓存过的工作台库：库打开之后才懒加载的资源（sqlite-wasm 等）也要缓存，离线冷启动才打得开。 */
   let offlinePrepared: unknown;
   const prepareOffline = () => {
@@ -578,6 +602,13 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     }
     render();
   });
+  // 已在另一台设备删除、此设备没有未推送修改的分支：清掉本机副本（ADMIN-US-253 AC#17），每条只试一次
+  const sweepBranches = () =>
+    void workbench
+      .branchManagement(controller)
+      .sweep()
+      .catch((error: unknown) => controller.failure(error));
+  controller.addEventListener('change', sweepBranches);
   host.addEventListener('focusout', leaveInput);
   host.addEventListener('pointerdown', press);
   document.addEventListener('pointerup', release);
@@ -640,6 +671,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     // 实体页上方没有要说明的事（D-28）：整块不占位
     frame.hidden = !!layout.context && !layout.main.length && !alerts.childElementCount && !hint;
     if (myChanges && !layout.main.includes(myChanges.node)) dropMyChanges();
+    if (branches && !layout.main.includes(branches.node)) dropBranches();
     aside.hidden = !layout.aside.length;
     body.className =
       layout.aside.length ? 'grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]' : 'flex flex-col gap-4';
@@ -714,6 +746,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     if (gated()) return { ...empty, top: [], main: [] };
     if (view === 'workspace') return entityContext();
     if (view === 'my-changes') return myChangesRegions();
+    if (view === 'branches') return branchesRegions();
     const content = {
       prs: () => prs.view(),
       history: () =>
@@ -739,7 +772,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
           search: route.search
         }),
       protection: () => protectionView(controller, perform, { navigate: path => options.route.navigate(path) })
-    }[view as Exclude<CollaborationView, 'workspace' | 'my-changes'>]();
+    }[view as Exclude<CollaborationView, 'workspace' | 'my-changes' | 'branches'>]();
     return { ...empty, top, main: [...landed(), content] };
   }
   /** 一个入口此刻可不可用：查功能权限表（ADMIN-US-242），读工作台本机库的授权快照。 */
@@ -769,6 +802,10 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   /** 「我的修改」页自带页头；在线成员不进本页（D-26，留在变更请求页），不挂工作台的页头。离线状态（ADMIN-US-239）在页头之上。 */
   function myChangesRegions(): Regions {
     return { aside: [], top: [], main: [offlineStatus(), ...landed(), myChangesPage()] };
+  }
+  /** 分支页（ADMIN-US-253）：自带标题，自己订阅、自己重绘；离线状态在它之上。 */
+  function branchesRegions(): Regions {
+    return { aside: [], top: [], main: [offlineStatus(), ...landed(), branchesPage()] };
   }
   /**
    * 离线时（ADMIN-US-237 AC#5）：此设备上这个身份载入过的工作台不联网进入；没载入过（或首次载入没有完成）时说明首次进入需要联网。
@@ -807,6 +844,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const entered = !!controller.workspace && sameSpace(controller.workspace, remembered);
     if (entered && view === 'workspace') return entityContext();
     if (entered && view === 'my-changes') return myChangesRegions();
+    // 分支页离线照常打开（AC#13）：仅在此设备的分支照常管理，云端入口写明需要联网
+    if (entered && view === 'branches') return branchesRegions();
     return { aside: [], top, main: [emptyState('refresh-cw', '正在进入工作台…')] };
   }
   /** 依赖云端的页面在离线时的说明（`space-online-required`，ADMIN-US-239）：这几个页面同一份，恢复联网后照常进入。 */
@@ -968,6 +1007,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       box.append(...mirrorGate(gate));
     } else if (gate.reason === 'merged') {
       box.append(...mergedGate(gate));
+    } else if (gate.reason === 'archived') {
+      box.append(...archivedGate(gate));
     } else if (gate.reason === 'misplaced') {
       // 事后核对发现刚才的保存落在了别的分支（ADMIN-US-250 AC#9）：保存不回退，「知道了」之后本页跟随到那条分支
       box.append(
@@ -1078,6 +1119,22 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const resume = gateAction(tx('继续编辑'), 'continue', async () => controller.acknowledgeMergedGate());
     resume.dataset['testid'] = 'merged-gate-continue';
     return [...parts, modalActions(pull, resume)];
+  }
+  /**
+   * `archived` 遮罩（ADMIN-US-253 AC#15）：当前分支已在另一台设备归档，写明保存只留在此设备、恢复后才能推送；「去分支页恢复」导航到分支页，
+   * 「继续编辑」撤遮罩、表单原样留着。两个动作都记下这台设备已为它起过遮罩。
+   */
+  function archivedGate(gate: Extract<SpaceGate, { reason: 'archived' }>): HTMLElement[] {
+    const restore = gateAction(tx('去分支页恢复'), 'restore', async () => {
+      controller.acknowledgeArchivedGate();
+      options.route.navigate(workbenchPath('branches'));
+    });
+    const resume = gateAction(tx('继续编辑'), 'continue', async () => controller.acknowledgeArchivedGate());
+    return [
+      element('p', tx('分支「{v0}」已在另一台设备归档', { v0: gate.branch }), 'font-medium', true),
+      element('p', '在这里保存的修改只留在此设备，恢复分支后才能推送', 'text-sm'),
+      modalActions(restore, resume)
+    ];
   }
   /**
    * `mirror-dirty` 遮罩（ADMIN-US-250 AC#7、ADMIN-US-236 AC#1、AC#2）：写明几条修改存到了不该存的位置、修改没有丢，列出记录的显示名
@@ -1225,6 +1282,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     unregisterLeave();
     dropUnavailable();
     dropMyChanges();
+    dropBranches();
+    controller.removeEventListener('change', sweepBranches);
     document.removeEventListener('click', closeMenus);
     host.removeEventListener('keydown', escapeMenus);
     controller.removeEventListener('change', change);

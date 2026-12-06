@@ -79,6 +79,8 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       'my-changes',
       'changes',
       'changes/:id',
+      // 分支页（ADMIN-US-253）已交付：清单里的段都已交付
+      'branches',
       'history',
       'audit',
       'notifications',
@@ -206,8 +208,8 @@ describe('三端共用的地址解析', () => {
     expect(spaceRouteOf('/')).toEqual({ location: { section: 'entities', changeId: null }, redirect: null });
     expect(spaceRouteOf('/retired').redirect).toBe('/entities');
     expect(spaceRouteOf('/changes/a/b').redirect).toBe('/entities');
-    // 已登记、页面尚未交付的段
-    expect(spaceRouteOf('/branches').redirect).toBe('/entities');
+    // 分支页已交付（ADMIN-US-253）：不再改去第一段
+    expect(spaceRouteOf('/branches')).toEqual({ location: { section: 'branches', changeId: null }, redirect: null });
     // 审计页已交付（ADMIN-US-259）：不再改去第一段
     expect(spaceRouteOf('/audit')).toEqual({ location: { section: 'audit', changeId: null }, redirect: null });
   });

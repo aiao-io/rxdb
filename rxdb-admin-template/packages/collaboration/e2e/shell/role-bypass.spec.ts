@@ -102,6 +102,24 @@ const invite: Probe = async () => ({
   expectedVersion: 0
 });
 
+/**
+ * 分支管理的四条命令（ADMIN-US-253 AC#12）：对编辑者那条已推送的分支，按它此刻的状态修订号。服务端先经 editTask() 核对编辑权与分支所有者，
+ * 非所有者在状态前置（名下有审核中的变更请求）之前就以无权限拒绝。
+ */
+const branchState =
+  (type: 'rename_task' | 'archive_task' | 'restore_task' | 'delete_task'): Probe =>
+  async (scene, side) => {
+    const [task] = await rows<{ state_revision: number }>(
+      side.page,
+      scene.fixture,
+      `admin_tasks?${scope(scene.fixture.workbench)}&id=eq.${scene.branchId}&select=state_revision`
+    );
+    const revision = task.state_revision;
+    return type === 'rename_task' ?
+        { type, taskId: scene.branchId, name: '绕过界面的改名', expectedRevision: revision }
+      : { type, taskId: scene.branchId, expectedRevision: revision };
+  };
+
 /** 功能权限表里每个功能的每条命令的探针，键是「功能键 › 命令」（同一条命令在不同的行里对象级条件可能不同）。 */
 const bypassProbes: Readonly<Record<string, Probe>> = {
   'write › upload': upload,
@@ -163,6 +181,10 @@ const bypassProbes: Readonly<Record<string, Probe>> = {
     status: 'closed',
     expectedRevision: (await prState(side.page, scene)).pr.revision
   }),
+  'rename-branch › rename_task': branchState('rename_task'),
+  'archive-branch › archive_task': branchState('archive_task'),
+  'restore-branch › restore_task': branchState('restore_task'),
+  'delete-branch › delete_task': branchState('delete_task'),
   'restore-version › task': branch,
   'comment › thread': thread(false),
   'comment › reply': async scene => ({ type: 'reply', threadId: scene.threadId, body: '绕过界面的回复', mentions: [] }),

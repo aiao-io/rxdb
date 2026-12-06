@@ -10,6 +10,7 @@
  * `nothing-to-merge` 与 `nothing-to-submit`，并让会话过期、离线、授权未知与进行中同样适用于它们。
  * ADMIN-US-256 加了「更新分支」（`update`）：沿用表中已有原因码的位置（会话过期与离线只对已登记的分支，本机副本需要修复同拉取，
  * 没推送完的一批版本借 `push-first` 写明先推送），在分叉之后登记 `change-request-open`，并让 `branch-closed` 写明已被接替的分支。
+ * ADMIN-US-253 在 `branch-closed` 之前登记 `branch-deleted`（分支已在另一台设备删除），`branch-closed` 的「已归档」一条由它接入。
  */
 import { demand } from '../model.js';
 import { roleLabel, type Role } from '../roles.js';
@@ -45,8 +46,11 @@ export interface SyncReasonState {
   readonly running: SyncCommand | null;
   /** 当前分支有分叉条目（ADMIN-US-232）：本机与云端各有对方没有的版本 */
   readonly diverged: boolean;
-  /** 分支已合并、已被接替（ADMIN-US-256：在另一台设备更新过）或已归档；状态由 ADMIN-US-249、ADMIN-US-256、ADMIN-US-253 接入 */
-  readonly branchClosed: 'merged' | 'succeeded' | 'archived' | null;
+  /**
+   * 分支已合并、已被接替（ADMIN-US-256：在另一台设备更新过）、已归档或已在另一台设备删除（ADMIN-US-253）；状态由 ADMIN-US-249、
+   * ADMIN-US-256、ADMIN-US-253 接入
+   */
+  readonly branchClosed: 'merged' | 'succeeded' | 'archived' | 'deleted' | null;
   /**
    * 已被接替的分支沿接替关系走到头的那条也已合并（ADMIN-US-256 AC#4，按 ADMIN-US-235 的已合并规则）：拉取回到主干，修改搬不过去、只能
    * 另存为新分支。只在 `branchClosed` 为 `succeeded` 时有意义；内核接入之前不给，不给即那条没有合并
@@ -198,6 +202,16 @@ const table = [
     text: () => ({
       reason: tx('这条分支有进行中的变更请求'),
       next: tx('在变更请求里处理冲突，或先撤回变更请求后再更新')
+    })
+  },
+  {
+    // 分支已在另一台设备删除（ADMIN-US-253 AC#16）：修改留在此设备，出路是需要处理里 `branch-deleted` 条目的另存与放弃。位置在 ADMIN-US-254
+    // 的 `branch-transferred` 之后（它登记时插到这一行之前）
+    code: 'branch-deleted',
+    applies: (command, state) => pushOnly(command) && state.branchClosed === 'deleted',
+    text: () => ({
+      reason: tx('此分支已在另一台设备删除'),
+      next: tx('在「我的修改」页的需要处理里另存为新分支或放弃修改')
     })
   },
   {

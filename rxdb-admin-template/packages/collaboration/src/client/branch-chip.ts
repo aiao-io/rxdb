@@ -16,6 +16,7 @@ import {
 import { forkDialog } from './fork-dialog.js';
 import { icon } from './icons.js';
 import { mainActionLabels, mainActionReasonText, runMainAction } from './main-action.js';
+import { workbenchPath } from './space-directory.js';
 import { focusOpenForm } from './space-leave.js';
 import type { SpaceAccessState, SyncBranch, SyncBranchState, SyncMainAction, SyncWorkbench } from './sync-workbench.js';
 import { tx, useTranslation, type Translate } from './translate.js';
@@ -51,7 +52,9 @@ const stateLabels: Readonly<Record<Exclude<SyncBranchState, 'trunk'>, string>> =
   'in-review': '审核中',
   merged: '已合并',
   // 已被接替（ADMIN-US-256 AC#4，C09 的词）：同一账号在另一台设备上更新了这条分支
-  succeeded: '已被接替'
+  succeeded: '已被接替',
+  // 已归档（ADMIN-US-253 AC#15）：当前分支在另一台设备被归档
+  archived: '已归档'
 };
 
 /**
@@ -225,23 +228,16 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
         act(c => c.switchBranch(null, branch.unpushed))
       )
     );
-    const branches = controller.branchMenu();
-    const active = branches.filter(entry => entry.state !== 'merged' || entry.unpushed || entry.id === branch.id);
-    const merged = branches.filter(entry => !active.includes(entry));
+    // 分支菜单只列进行中的分支（ADMIN-US-253）：已合并、已归档的在分支页的「已归档」分区；已合并而还留着未推送修改的、当前所在的照列
+    const active = controller
+      .branchMenu()
+      .filter(entry => entry.state !== 'merged' || entry.unpushed || entry.id === branch.id);
     for (const entry of active) {
       const blocked = (offline ? offlineBlock(entry) : '') || busy;
       list.append(
         item(label(entry), entry.id, entry.state, entry.id === branch.id, blocked, () =>
           act(c => c.switchBranch(entry.id, branch.unpushed))
         )
-      );
-    }
-    if (merged.length) {
-      const title = element('li', '已合并', 'menu-title');
-      title.setAttribute('role', 'none');
-      list.append(
-        title,
-        ...merged.map(entry => item(label(entry), entry.id, 'merged', false, tx('已合并的分支只读'), () => undefined))
       );
     }
     if (controller.snapshot?.earlier.tasks)
@@ -272,6 +268,23 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
       );
     const main = workbench.state.mainAction;
     if (main) list.append(...mainActionItem(main));
+    // 「管理分支…」（ADMIN-US-253）：菜单底部，通到分支页
+    const navigate = options.navigate;
+    if (navigate)
+      list.append(
+        item(
+          '管理分支…',
+          'manage',
+          '',
+          false,
+          '',
+          () => {
+            toggle(false);
+            navigate(workbenchPath('branches'));
+          },
+          'branch-manage'
+        )
+      );
     return list;
   }
   /** 推送行可用，或授权还不知道（不下没有编辑权的结论）：落后说明据此写下一步（ADMIN-US-233 AC#11）。 */

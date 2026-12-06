@@ -58,18 +58,16 @@ describe('地址与协作界面之间的桥（ADMIN-US-237）', () => {
     expect(bridge.current().search).toBe('');
   });
 
-  it('段不在路由清单里或页面尚未交付时替换成第一段，不通知', () => {
+  it('段不在路由清单里时替换成第一段，不通知；已交付的分支页（ADMIN-US-253）不替换', () => {
     const go = vi.fn();
     const bridge = new SpaceRouteBridge('/history', go);
     const listener = vi.fn();
     bridge.subscribe(listener);
     bridge.follow('/retired');
     expect(go).toHaveBeenLastCalledWith('/entities', true);
-    // 清单里登记了、页面尚未交付的段（分支页）
     bridge.follow('/branches');
-    expect(go).toHaveBeenLastCalledWith('/entities', true);
-    expect(go).toHaveBeenCalledTimes(2);
-    expect(listener).not.toHaveBeenCalled();
+    expect(go).toHaveBeenCalledTimes(1);
+    expect(bridge.current().section).toBe('branches');
   });
 
   it('登记进工作台的自定义页面（ADMIN-US-242 AC#6）：它的段不被替换成第一段，位置是自定义页面', () => {
