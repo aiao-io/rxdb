@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
-import { assertDisconnected, readOfflineWorkspace } from './offline-acceptance.mjs';
+import { assertDisconnected, readOfflineWorkspace, runOfflinePhase } from './offline-acceptance.mjs';
 
 const marker = 'Aiao Desktop native offline persistence probe.';
 const dataPath = 'rxdb-data/aiao-desktop.sqlite';
@@ -134,4 +134,113 @@ test('快照检测非标记文件移动，文件内容不变也不能报告工�
   const after = readOfflineWorkspace(root);
   assert.equal(after.bodyIndexSha256, before.bodyIndexSha256);
   assert.notEqual(after.fileRowsSha256, before.fileRowsSha256);
+});
+
+const normalExit = { code: 0, signal: null };
+
+function offlineRun(t) {
+  const root = mkdtempSync(join(tmpdir(), 'adesk-offline-phase-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const write = (name, value) => writeFileSync(join(root, `${name}.json`), JSON.stringify(value));
+  const read = name => JSON.parse(readFileSync(join(root, `${name}.json`), 'utf8'));
+  const calls = [];
+  const bundle = { binarySha256: 'a'.repeat(64), codeResourcesSha256: 'b'.repeat(64) };
+  let snapshot = { fileRows: 6, bodies: 1 };
+  let second = 0;
+  write('candidate', bundle);
+  const deps = {
+    assertReady: () => calls.push('ready'),
+    checkNetwork: () => {
+      calls.push('network');
+      return {
+        at: `2026-12-06T00:00:0${second++}.000Z`,
+        defaultIPv4: false,
+        defaultIPv6: false,
+        activeInterfacesReported: false
+      };
+    },
+    verifyBundle: () => bundle,
+    assertEmptyHome: () => calls.push('empty'),
+    launch: phase => {
+      calls.push(`launch:${phase}`);
+      return normalExit;
+    },
+    readWorkspace: () => {
+      calls.push('snapshot');
+      return snapshot;
+    }
+  };
+  return { root, read, write, deps, calls, changeWorkspace: () => (snapshot = { ...snapshot, fileRows: 7 }) };
+}
+
+test('锁屏或网络未断开时留空测试套件，不启动候选也不消耗首轮', t => {
+  const { root, deps, calls } = offlineRun(t);
+  assert.throws(() => runOfflinePhase(root, 'first', { ...deps, assertReady: () => assert.fail('Locked') }), /Locked/u);
+  assert.deepEqual(calls, []);
+  assert.throws(
+    () => runOfflinePhase(root, 'first', { ...deps, checkNetwork: () => assert.fail('Connected') }),
+    /Connected/u
+  );
+  assert.deepEqual(calls, ['ready', 'empty']);
+  assert.deepEqual(readdirSync(root), ['candidate.json']);
+});
+
+test('首轮异常退出保留证据但不取快照，重开不能启动候选', t => {
+  const { root, deps, calls, read } = offlineRun(t);
+  const failure = { code: null, signal: 'SIGTERM' };
+  assert.throws(() => runOfflinePhase(root, 'first', { ...deps, launch: () => failure }), /did not quit normally/u);
+  assert.deepEqual(read('first.exit'), failure);
+  assert.throws(() => read('first.workspace'), /ENOENT/u);
+  assert.throws(() => runOfflinePhase(root, 'reopen', deps), /did not quit normally/u);
+  assert(!calls.some(call => call.startsWith('launch:')));
+});
+
+test('重开前核对与首轮一致，退出后两轮使用同一份工作区', t => {
+  const { root, deps, calls, read } = offlineRun(t);
+  runOfflinePhase(root, 'first', deps);
+  runOfflinePhase(root, 'reopen', deps);
+  assert.deepEqual(read('first.workspace'), read('reopen.workspace'));
+  assert.deepEqual(read('reopen.exit'), normalExit);
+  assert.deepEqual(calls, [
+    'ready',
+    'empty',
+    'network',
+    'launch:first',
+    'network',
+    'snapshot',
+    'ready',
+    'snapshot',
+    'network',
+    'launch:reopen',
+    'network',
+    'snapshot'
+  ]);
+  assert.throws(() => runOfflinePhase(root, 'reopen', deps), /already exists/u);
+});
+
+test('首轮证据不完整，或工作区在两轮之间被修改，不允许重开', t => {
+  const changed = offlineRun(t);
+  runOfflinePhase(changed.root, 'first', changed.deps);
+  changed.changeWorkspace();
+  assert.throws(() => runOfflinePhase(changed.root, 'reopen', changed.deps), /changed before reopen/u);
+  assert(!changed.calls.includes('launch:reopen'));
+  const incomplete = offlineRun(t);
+  runOfflinePhase(incomplete.root, 'first', incomplete.deps);
+  rmSync(join(incomplete.root, 'first.end-network.json'));
+  assert.throws(
+    () => runOfflinePhase(incomplete.root, 'reopen', incomplete.deps),
+    /Missing regular first.end-network/u
+  );
+  assert(!incomplete.calls.includes('launch:reopen'));
+});
+
+test('重开前拒绝首轮联网取样和颠倒的采样顺序', t => {
+  const { root, deps, read, write, calls } = offlineRun(t);
+  runOfflinePhase(root, 'first', deps);
+  const end = read('first.end-network');
+  write('first.end-network', { ...end, activeInterfacesReported: true });
+  assert.throws(() => runOfflinePhase(root, 'reopen', deps), /missing or connected/u);
+  write('first.end-network', { ...end, at: read('first.start-network').at });
+  assert.throws(() => runOfflinePhase(root, 'reopen', deps), /checkpoint order/u);
+  assert(!calls.includes('launch:reopen'));
 });

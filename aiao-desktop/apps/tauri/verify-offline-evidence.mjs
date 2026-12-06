@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { networkTime } from './offline-acceptance.mjs';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const isDigest = value => typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value);
@@ -35,16 +36,6 @@ function validateCandidate(actual, expected) {
       isDigest(actual.codeResourcesSha256),
     'Invalid isolated macOS candidate fingerprint.'
   );
-}
-
-function networkTime(receipt) {
-  assert(
-    receipt?.defaultIPv4 === false && receipt.defaultIPv6 === false && receipt.activeInterfacesReported === false,
-    'A network checkpoint is missing or connected.'
-  );
-  const time = Date.parse(receipt.at);
-  assert(Number.isFinite(time) && new Date(time).toISOString() === receipt.at, 'Invalid network timestamp.');
-  return time;
 }
 
 function checkSnapshot(workspace, firstStart, firstEnd) {

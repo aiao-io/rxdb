@@ -3,7 +3,8 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { assertUnlockedConsole, runMacMigrationPhase } from './macos-migration-acceptance.mjs';
+import { runMacMigrationPhase } from './macos-migration-acceptance.mjs';
+import { assertUnlockedConsole } from './offline-acceptance.mjs';
 
 const openConsole =
   '"IOConsoleUsers" = ({"kCGSSessionOnConsoleKey"=Yes,"kCGSessionLoginDoneKey"=Yes,"kCGSSessionUserIDKey"=501})';

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import {
   closeSync,
   lstatSync,
@@ -12,7 +12,7 @@ import {
 } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { verifyMacCrossSchema } from './migration-fixture.mjs';
-import { bundleFingerprint } from './offline-acceptance.mjs';
+import { assertNativeConsoleReady, bundleFingerprint } from './offline-acceptance.mjs';
 
 const bundleName = 'Aiao Desktop Workspace Test.app';
 const bundleId = 'io.aiao.desktop.workspace-test';
@@ -26,25 +26,6 @@ function read(root, name) {
   const path = join(root, `${name}.json`);
   assert(exists(path)?.isFile(), `Missing regular ${name} receipt.`);
   return JSON.parse(readFileSync(path, 'utf8'));
-}
-
-export function assertUnlockedConsole(registry, uid, consoleUid) {
-  const users = /^\s*"IOConsoleUsers"\s*=\s*\(([^\n]*)\)\s*$/mu.exec(registry)?.[1] ?? '';
-  const rows = [...users.matchAll(/\{([^{}]*)\}/gu)].map(match => match[1]);
-  const active = rows.filter(row => /(?:^|,)"kCGSSessionOnConsoleKey"=Yes(?:,|$)/u.test(row));
-  const [session] = active;
-  const userId = session?.match(/(?:^|,)"kCGSSessionUserIDKey"=(\d+)(?:,|$)/u)?.[1];
-  const loggedIn = session?.match(/(?:^|,)"kCGSessionLoginDoneKey"=(Yes|No)(?:,|$)/u)?.[1];
-  const lock = session?.match(/(?:^|,)"CGSSessionScreenIsLocked"=([^,]+)/u)?.[1];
-  assert(
-    uid > 0 &&
-      uid === consoleUid &&
-      active.length === 1 &&
-      Number(userId) === uid &&
-      loggedIn === 'Yes' &&
-      (lock === undefined || lock === 'No'),
-    'Use the current logged-in, unlocked console. The candidate was not started.'
-  );
 }
 
 function normalExit(result) {
@@ -96,13 +77,6 @@ function launch(receipts, executable, home, phase) {
   }
 }
 
-function assertReady() {
-  const properties = execFileSync('/usr/sbin/ioreg', ['-n', 'Root', '-d1'], { encoding: 'utf8' });
-  assertUnlockedConsole(properties, process.getuid(), statSync('/dev/console').uid);
-  const running = spawnSync('/usr/bin/pgrep', ['-x', 'aiao-desktop'], { stdio: 'ignore' });
-  assert.equal(running.status, 1, 'Quit other Aiao Desktop processes before running this isolated candidate.');
-}
-
 function kitPaths(path) {
   const root = realpathSync(path);
   assert(
@@ -147,7 +121,7 @@ function main([phase, path, evidence, ...extra]) {
   return {
     receipts,
     ...runMacMigrationPhase(receipts, phase, {
-      assertReady,
+      assertReady: assertNativeConsoleReady,
       verifyBundle,
       verifyWorkspace,
       launch: step => launch(receipts, executable, home, step)

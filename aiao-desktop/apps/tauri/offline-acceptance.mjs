@@ -6,6 +6,7 @@ import {
   chmodSync,
   closeSync,
   copyFileSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   openSync,
@@ -32,7 +33,39 @@ const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const fileHash = path => sha256(readFileSync(path));
 const writeNew = (path, value) =>
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
-const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
+const entry = path => lstatSync(path, { throwIfNoEntry: false });
+
+function read(root, name) {
+  const path = join(root, `${name}.json`);
+  assert(entry(path)?.isFile(), `Missing regular ${name} receipt.`);
+  return JSON.parse(readFileSync(path, 'utf8'));
+}
+
+export function assertUnlockedConsole(registry, uid, consoleUid) {
+  const users = /^\s*"IOConsoleUsers"\s*=\s*\(([^\n]*)\)\s*$/mu.exec(registry)?.[1] ?? '';
+  const rows = [...users.matchAll(/\{([^{}]*)\}/gu)].map(match => match[1]);
+  const active = rows.filter(row => /(?:^|,)"kCGSSessionOnConsoleKey"=Yes(?:,|$)/u.test(row));
+  const [session] = active;
+  const userId = session?.match(/(?:^|,)"kCGSSessionUserIDKey"=(\d+)(?:,|$)/u)?.[1];
+  const loggedIn = session?.match(/(?:^|,)"kCGSessionLoginDoneKey"=(Yes|No)(?:,|$)/u)?.[1];
+  const lock = session?.match(/(?:^|,)"CGSSessionScreenIsLocked"=([^,]+)/u)?.[1];
+  assert(
+    uid > 0 &&
+      uid === consoleUid &&
+      active.length === 1 &&
+      Number(userId) === uid &&
+      loggedIn === 'Yes' &&
+      (lock === undefined || lock === 'No'),
+    'Use the current logged-in, unlocked console. The candidate was not started.'
+  );
+}
+
+export function assertNativeConsoleReady() {
+  const properties = execFileSync('/usr/sbin/ioreg', ['-n', 'Root', '-d1'], { encoding: 'utf8' });
+  assertUnlockedConsole(properties, process.getuid(), statSync('/dev/console').uid);
+  const running = spawnSync('/usr/bin/pgrep', ['-x', 'aiao-desktop'], { stdio: 'ignore' });
+  assert.equal(running.status, 1, 'Quit other Aiao Desktop processes before running this isolated candidate.');
+}
 
 export function assertDisconnected(routeStatuses, interfaces) {
   assert(
@@ -45,6 +78,16 @@ export function assertDisconnected(routeStatuses, interfaces) {
     emptyInterfaces || summary === 'No network information',
     'Active network interfaces reported or status unknown.'
   );
+}
+
+export function networkTime(receipt) {
+  assert(
+    receipt?.defaultIPv4 === false && receipt.defaultIPv6 === false && receipt.activeInterfacesReported === false,
+    'A network checkpoint is missing or connected.'
+  );
+  const time = Date.parse(receipt.at);
+  assert(Number.isFinite(time) && new Date(time).toISOString() === receipt.at, 'Invalid network timestamp.');
+  return time;
 }
 
 function checkNetwork() {
@@ -194,38 +237,72 @@ function launch(root, app, home, phase) {
       cwd: home,
       stdio: ['ignore', fd, fd]
     });
-    writeNew(join(root, `${phase}.exit.json`), { code: result.status, signal: result.signal });
-    assert(!result.error && result.status === 0, 'Candidate did not quit normally. Check the application log.');
+    return { code: result.status, signal: result.signal, ...(result.error ? { error: result.error.message } : {}) };
   } finally {
     closeSync(fd);
   }
 }
 
+function assertNormalExit(result) {
+  assert(result?.code === 0 && result.signal === null && !result.error, 'Candidate did not quit normally.');
+}
+
+function assertFreshPhase(root, phase) {
+  const files = ['start-network.json', 'end-network.json', 'exit.json', 'workspace.json', 'app.log'];
+  assert(!files.some(file => entry(join(root, `${phase}.${file}`))), 'A round receipt already exists. Preserve it.');
+}
+
+function priorWorkspace(root, current) {
+  assertNormalExit(read(root, 'first.exit'));
+  const start = networkTime(read(root, 'first.start-network'));
+  const end = networkTime(read(root, 'first.end-network'));
+  assert(start < end, 'Invalid first checkpoint order.');
+  const prior = read(root, 'first.workspace');
+  assert.deepEqual(current(), prior, 'Workspace changed before reopen.');
+  return prior;
+}
+
+/** 序列化落盘和断网采样；不将采样间网络或应用界面状态标为已验证。 */
+export function runOfflinePhase(root, phase, deps) {
+  assert(['first', 'reopen'].includes(phase), 'Expected first or reopen.');
+  deps.assertReady();
+  assertFreshPhase(root, phase);
+  if (phase === 'first') deps.assertEmptyHome();
+  assert.deepEqual(deps.verifyBundle(), read(root, 'candidate'), 'Candidate has changed since preparation.');
+  const prior = phase === 'reopen' ? priorWorkspace(root, deps.readWorkspace) : null;
+  writeNew(join(root, `${phase}.start-network.json`), deps.checkNetwork());
+  const result = deps.launch(phase);
+  writeNew(join(root, `${phase}.exit.json`), result);
+  assertNormalExit(result);
+  writeNew(join(root, `${phase}.end-network.json`), deps.checkNetwork());
+  const snapshot = deps.readWorkspace();
+  if (phase === 'reopen') assert.deepEqual(snapshot, prior, 'Workspace changed on restart.');
+  writeNew(join(root, `${phase}.workspace.json`), snapshot);
+}
+
 function capture(phase) {
   const root = realpathSync(dirname(script));
   assert(
-    root.startsWith(tempPrefix) && !root.slice(tempPrefix.length).includes('/'),
+    root.startsWith(tempPrefix) &&
+      !root.slice(tempPrefix.length).includes('/') &&
+      statSync(root).uid === process.getuid(),
     'Run the copy generated by prepare.'
   );
   const home = join(root, 'home');
-  assert.equal(realpathSync(home), home, 'Test HOME must not be redirected.');
-  const first = phase === 'first';
-  if (first) assert.equal(readdirSync(home).length, 0, 'First launch requires an empty test HOME.');
-  const prior = first ? null : readJson(join(root, 'first.workspace.json'));
   const app = join(root, bundleName);
-  assert.deepEqual(
-    bundleFingerprint(app),
-    readJson(join(root, 'candidate.json')),
-    'Candidate has changed since preparation.'
-  );
-  writeNew(join(root, `${phase}.start-network.json`), checkNetwork());
-  launch(root, app, home, phase);
-  writeNew(join(root, `${phase}.end-network.json`), checkNetwork());
-  const workspace = realpathSync(join(home, workspacePath));
-  assert(inside(home, workspace), 'Workspace is outside the test HOME.');
-  const snapshot = readOfflineWorkspace(workspace);
-  if (!first) assert.deepEqual(snapshot, prior, 'Workspace changed on restart.');
-  writeNew(join(root, `${phase}.workspace.json`), snapshot);
+  for (const folder of [home, app]) assert.equal(realpathSync(folder), folder, 'Kit paths must not be redirected.');
+  runOfflinePhase(root, phase, {
+    assertReady: assertNativeConsoleReady,
+    assertEmptyHome: () => assert.equal(readdirSync(home).length, 0, 'First launch requires an empty test HOME.'),
+    checkNetwork,
+    verifyBundle: () => bundleFingerprint(app),
+    launch: step => launch(root, app, home, step),
+    readWorkspace: () => {
+      const workspace = realpathSync(join(home, workspacePath));
+      assert(inside(home, workspace), 'Workspace is outside the test HOME.');
+      return readOfflineWorkspace(workspace);
+    }
+  });
   console.log(`${phase}: SQLite quick checks and probe verified.`);
 }
 
