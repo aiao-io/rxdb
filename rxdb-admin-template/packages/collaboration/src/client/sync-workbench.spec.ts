@@ -2228,6 +2228,54 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     await vi.waitFor(() => expect(persist).toHaveBeenCalledTimes(base + 1));
   });
 
+  it('推送期间开始的一次重算慢于之后的重算、在推送结束之后才读完：过时的读数不覆盖较新的、不算「从 0 变为正数」，不多申请持久存储（ADMIN-US-234 AC#10）', async () => {
+    const persisted = vi.fn(async () => false);
+    const persist = vi.fn(async () => false);
+    const { workbench, controllers } = setup({ persistence: { persisted, persist } });
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a']);
+    await vi.waitFor(() => expect(workbench.persisted).toBe(false));
+    const base = persist.mock.calls.length;
+    const main = controller.database!.branches.get('main')!;
+    const tree = controller.database!.tree;
+    const fastDiff = tree.diff.bind(tree);
+    let release!: () => void;
+    controller.uploadVersions.mockImplementation(
+      () =>
+        new Promise<undefined>(resolve => {
+          release = () => {
+            controller.task = { ...controller.task!, remoteHead: 'pushed-head', unpushed: 0 };
+            resolve(undefined);
+          };
+        })
+    );
+    const pushing = workbench.state.push();
+    await vi.waitFor(() => expect(workbench.state.running).toBe('push'));
+    // 推送期间的一次重算读到中间读数（1 项）却迟迟不读完
+    let finishSlow!: () => void;
+    const slow = new Promise<void>(resolve => (finishSlow = resolve));
+    tree.diff = vi.fn(async () => {
+      const entries = [unit('a')];
+      await slow;
+      return { entries };
+    });
+    controller.changed();
+    await vi.waitFor(() => expect(tree.diff).toHaveBeenCalled());
+    tree.diff = fastDiff;
+    main.entries.length = 0;
+    release();
+    await pushing;
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(0));
+    finishSlow();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(workbench.state.pushable).toBe(0);
+    expect(persist).toHaveBeenCalledTimes(base);
+    main.entries.push(unit('b'));
+    controller.changed();
+    await vi.waitFor(() => expect(persist).toHaveBeenCalledTimes(base + 1));
+  });
+
   it('已获准持久存储时不再申请（ADMIN-US-234 AC#10）', async () => {
     const persisted = vi.fn(async () => true);
     const persist = vi.fn(async () => false);
