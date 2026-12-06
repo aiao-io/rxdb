@@ -2495,6 +2495,11 @@ function failureMessage(
       v1: progress.total - progress.done,
       v2: reason
     });
+  // 本机拒绝导入（ADMIN-US-230 AC#7，ADMIN-US-236）：拉取停用到修复为止，不写「再拉取一次」；修改与推送不受影响
+  if (command === 'pull' && reloadNeeded(error))
+    return tx('拉取已停止：{v0}。修改都在此设备，仍可继续编辑与推送；在「我的修改」页的需要处理里修复本机副本', {
+      v0: reason
+    });
   if (command === 'pull') return tx('拉取没有完成：{v0}。可以再拉取一次', { v0: reason });
   if (command === 'check') return tx('检查更新没有完成：{v0}。可以再检查一次', { v0: reason });
   if (code === 'limit') return reason;
@@ -2507,6 +2512,11 @@ function failureMessage(
   if (code === 'unauthenticated')
     return tx('推送没有完成：登录已失效。重新登录后回到这里，可以在「我的修改」页重试上次未完成上传的版本');
   return tx('推送没有完成：{v0}。修改仍保留在此设备，可以再推送一次', { v0: reason });
+}
+
+/** 是不是「本机副本与云端对不上，需要重新载入」（导入被拒、零写入，ADMIN-US-236 的 `reload`）。 */
+function reloadNeeded(error: unknown): boolean {
+  return error instanceof CollaborationError && error.code === 'local-copy' && error.details['subkind'] === 'reload';
 }
 
 /** 另存为新分支成功的说法：新分支名、原变更请求仍对应原分支、下一步（ADMIN-US-232 AC#2）。 */

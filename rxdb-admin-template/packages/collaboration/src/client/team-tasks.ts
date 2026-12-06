@@ -84,7 +84,7 @@ import {
   type TaskLedger
 } from './task-ledger.js';
 import type { RecordChange, TeamDatabase, TeamScope, TreeLogEntry, TreeStatus } from './team-database.js';
-import { reachTestPoint, testLimit } from './test-points.js';
+import { injectedOutcome, reachTestPoint, testLimit } from './test-points.js';
 import { tx } from './translate.js';
 import { writeOrder } from './write-order.js';
 
@@ -3166,10 +3166,19 @@ async function importPage(
   target: ImportTarget
 ): Promise<void> {
   const status = await database.tree.status();
+  // 用例注入的本机拒绝导入（ADMIN-US-230 AC#7）：按平台的拒绝结果走同一条归类，零写入
+  const injected = target === 'mirror' ? injectedRejection(await injectedOutcome('mirror-import')) : null;
+  if (injected) throw rejectionError(injected, classifyImportRejection(injected, target, status), status);
   const result = await database.tree.importCommits(commits, credentials(status));
   if (result.ok) return;
   const now = result.reason === 'conflict' ? await database.tree.status() : status;
   throw rejectionError(result, classifyImportRejection(result, target, now), now);
+}
+/** 用例注入的结果是不是平台的导入拒绝（`ok: false` 且带成因）；不是时为 null。 */
+function injectedRejection(value: unknown): ImportRejection | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { ok, reason } = value as { ok?: unknown; reason?: unknown };
+  return ok === false && typeof reason === 'string' ? (value as ImportRejection) : null;
 }
 /** 归类之后的导入被拒换成协作错误：说法是词条原文，诊断只带成因与平台给出的标识。 */
 function rejectionError(

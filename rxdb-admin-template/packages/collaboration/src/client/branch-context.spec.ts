@@ -82,5 +82,20 @@ describe('分支菜单里的落后说明（ADMIN-US-230 AC#3、AC#4；D-28 从�
     const node = branchBehind({ ...branch('merged', 1), behind: 1 })!;
     expect(node.textContent).not.toContain('可以继续修改并推送');
     expect(node.textContent).toContain('这条分支已合并');
+    expect(node.textContent).not.toContain('可看最新主干');
+  });
+
+  it('另外两条路（AC#3）：「更新分支」入口在时写明可以先用它并进来；一律写明选「主干」看最新主干；没有编辑权时不提更新分支', () => {
+    const update = { disabledReason: null };
+    const withUpdate = branchBehind({ ...branch('local', 3), behind: 1, update })!;
+    expect(withUpdate.textContent).toContain(
+      '也可以用本菜单里的「更新分支」先把这些主干版本并进来；选「主干」可看最新主干'
+    );
+    const plain = branchBehind({ ...branch('pushed', 1), behind: 2 })!;
+    expect(plain.textContent).toContain('在本菜单里选「主干」可看最新主干');
+    expect(plain.textContent).not.toContain('更新分支');
+    const readonly = branchBehind({ ...branch('local', 3), behind: 1, update }, false)!;
+    expect(readonly.textContent).toContain('在本菜单里选「主干」可看最新主干');
+    expect(readonly.textContent).not.toContain('更新分支');
   });
 });

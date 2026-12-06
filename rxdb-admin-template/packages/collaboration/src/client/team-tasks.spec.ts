@@ -2500,6 +2500,28 @@ describe('团队库桩的注入：导入被拒与版本图损坏（ADMIN-US-236�
     expect(tasks.ledger.mainHead(scope)).toBe(record.commitId);
   });
 
+  it('浏览器用例的注入点 mirror-import（ADMIN-US-230 AC#7）：返回平台的拒绝结果时不调用导入，按同一条归类抛需要重新载入、零写入、回到原分支；返回 null 或不是拒绝结果时照常导入', async () => {
+    const { database, tasks, branch, root, record, remote } = await onBranch();
+    const imported = vi.spyOn(database.tree, 'importCommits');
+    let outcome: unknown = { ok: false, reason: 'precondition_mismatch', commitId: 'injected' };
+    Reflect.set(globalThis, testPointsKey, { 'mirror-import': () => outcome });
+    try {
+      await expect(tasks.pullMain(branch.context, remote)).rejects.toMatchObject({
+        code: 'local-copy',
+        details: { subkind: 'reload', cause: 'precondition_mismatch', commitId: 'injected' }
+      });
+      expect(imported).not.toHaveBeenCalled();
+      expect(database.branches.get(sharedBranchId)!.head).toBe(root);
+      expect(await database.currentBranch()).toBe(branch.branchId);
+      expect(await tasks.view(branch.context)).toMatchObject({ name: '调价', saved: 1 });
+      outcome = { ok: true };
+      await tasks.pullMain(branch.context, remote);
+      expect(database.branches.get(sharedBranchId)!.head).toBe(record.commitId);
+    } finally {
+      Reflect.deleteProperty(globalThis, testPointsKey);
+    }
+  });
+
   it('注入版本图损坏（corrupt）：损坏分支上存版本、放弃与导出都抛平台的 commit_graph_corrupted（带分支与版本），归需要重新载入；读状态与差异、切离照常，切回被拒', async () => {
     const { database, tasks, branch } = await onBranch();
     const head = database.branch().head;

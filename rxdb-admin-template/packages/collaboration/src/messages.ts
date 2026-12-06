@@ -301,6 +301,8 @@ export const collaborationEnglish: Record<string, string> = {
   '推送没有完成：{v0}。修改仍保留在此设备，可以再推送一次':
     'Push did not finish: {v0}. Your changes are still on this device; you can push again',
   '拉取没有完成：{v0}。可以再拉取一次': 'Pull did not finish: {v0}. You can pull again',
+  '拉取已停止：{v0}。修改都在此设备，仍可继续编辑与推送；在「我的修改」页的需要处理里修复本机副本':
+    'Pull stopped: {v0}. Your changes are safe on this device and you can keep editing and pushing; repair the local copy under Needs attention on the My changes page',
   推送与拉取: 'Push and pull',
   拉取: 'Pull',
   推送: 'Push',
@@ -643,6 +645,9 @@ export const collaborationEnglish: Record<string, string> = {
     'Showing an older Main plus your changes; {v0} Main versions are not merged in yet',
   '可以继续修改并推送；合并时这些主干版本一并并入，同一字段的冲突在合并预览里选择':
     'You can keep editing and pushing. These Main versions are merged in when the branch is merged; conflicts on the same field are chosen in the merge preview',
+  '也可以用本菜单里的「更新分支」先把这些主干版本并进来；选「主干」可看最新主干':
+    'You can also use “Update branch” in this menu to bring these Main versions in first; choose “Main” to see the latest Main',
+  '在本菜单里选「主干」可看最新主干': 'Choose “Main” in this menu to see the latest Main',
   正在进入工作台: 'Opening the workbench',
   浏览器不支持: 'Browser not supported',
   '这条分支建在更新的主干版本上：先点「拉取」拉取 {v0} 个主干版本，再打开它':

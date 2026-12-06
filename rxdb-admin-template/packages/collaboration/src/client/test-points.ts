@@ -65,6 +65,27 @@ export function testLimit(limit: TestLimit, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : fallback;
 }
 
+/**
+ * 内核里可由用例注入结果的平台调用：页面加载之前在 {@link testPointsKey} 的对象上以同名的键挂一个函数，它返回非 null 时内核把返回值当作
+ * 这次调用的结果，不再调用平台；返回 null 时照常调用。
+ * - `mirror-import`：拉取向主干镜像导入一页版本（ADMIN-US-230 AC#7）：返回平台 `importCommits()` 的拒绝结果（`{ ok: false, reason, … }`）
+ *   以注入本机拒绝导入（本机主干的数据与云端版本的改前值对不上），零写入。
+ */
+export type TestOutcome = 'mirror-import';
+
+/**
+ * 取一个注入的结果：页面上挂了同名的函数时调用它并交回它的返回值，没有挂时为 null。返回值的形状由调用方核对。
+ *
+ * @param point - 平台调用
+ * @returns 注入的结果；不注入时为 null
+ */
+export async function injectedOutcome(point: TestOutcome): Promise<unknown> {
+  const points: unknown = Reflect.get(globalThis, testPointsKey);
+  if (typeof points !== 'object' || points === null) return null;
+  const hook: unknown = Reflect.get(points, point);
+  return typeof hook === 'function' ? await (hook as () => unknown)() : null;
+}
+
 /** 一次直接写入的结果（{@link offerTestWrite}）：写进去的记录标识，以及写入前后本页记住的分支与库里的真实位置。 */
 export interface TestWriteResult {
   readonly ids: readonly string[];

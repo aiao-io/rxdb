@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
+import { testPointsKey } from '../../src/client/test-points.js';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
 import {
   accountContext,
@@ -371,4 +372,67 @@ test('本机库已下线（ADMIN-US-267）：账号菜单没有进入本机库�
   await merger.context.close();
   await expect(pullable(page)).toHaveText('3', { timeout: 30_000 });
   await expectList(page, '资产分类', 'name', []);
+});
+
+test('本机拒绝导入（注入：本机主干的数据与云端版本的改前值对不上）：不导入任何版本，回到拉取前的位置、修改都在；提示写明本机副本与云端对不上、拉取已停止、修改仍可继续编辑与推送；需要处理里一条重新载入条目；之后保存与推送照常（AC#7 本机拒绝导入）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  // 注入只在用例打开开关之后生效一次：首次载入同样向主干镜像导入，不能把注入消耗掉
+  await page.addInitScript(key => {
+    Object.assign(globalThis, {
+      __rejectMirrorImport: false,
+      [key]: {
+        'mirror-import': () => {
+          const flags = globalThis as unknown as { __rejectMirrorImport: boolean };
+          if (!flags.__rejectMirrorImport) return null;
+          flags.__rejectMirrorImport = false;
+          return { ok: false, reason: 'precondition_mismatch', commitId: 'injected' };
+        }
+      }
+    });
+  }, testPointsKey);
+  const fixture = await roleFixture(page.request, 0, 'none');
+  await login(page, fixture.accounts.editor);
+  await enterWorkbench(page);
+  await createTask(page, '调价');
+  await createRecord(page, '资产分类', { 分类名: '我的修改' });
+  await expectUnpushed(page, 1);
+  const merger = await mergerSide(fixture, browser, baseURL);
+  await mergedElsewhere(
+    merger.page,
+    fixture,
+    fixture.accounts.merger.id,
+    '主干的新版本',
+    insertCategory('主干的新版本')
+  );
+  await merger.context.close();
+  await expect(pullable(page)).toHaveText('1', { timeout: 30_000 });
+  await page.evaluate(() => Object.assign(globalThis, { __rejectMirrorImport: true }));
+  const group = syncGroup(page);
+  const round = Number(await group.getAttribute('data-sync-round'));
+  await expect(syncAction(page)).toHaveAttribute('data-action', 'pull');
+  await syncAction(page).click();
+  await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
+  const result = page.getByTestId('sync-result');
+  await expect(result).toHaveAttribute('data-kind', 'failure');
+  await expect(result).toContainText(
+    '拉取已停止：本机副本与云端对不上，需要重新载入。修改都在此设备，仍可继续编辑与推送；在「我的修改」页的需要处理里修复本机副本'
+  );
+  // 不导入任何版本：仍在拉取前的分支上，修改都在，↓1 不变
+  await expect(branchChip(page)).toContainText('分支：调价');
+  await expectList(page, '资产分类', 'name', ['我的修改']);
+  await expectUnpushed(page, 1);
+  await expect(pullable(page)).toHaveText('1');
+  await openView(page, '我的修改');
+  await expect(
+    page.locator('[data-testid="attention-item"][data-kind="local-copy"][data-subkind="reload"]')
+  ).toBeVisible();
+  // 修改仍可继续编辑与推送：同步按钮停在推送态（拉取停用到修复为止）
+  await openView(page, '分支');
+  await createRecord(page, '资产分类', { 分类名: '之后又保存的' });
+  await expectUnpushed(page, 2);
+  await expect(await pushRound(page)).toHaveAttribute('data-kind', 'success');
+  await expectUnpushed(page, 0);
 });
