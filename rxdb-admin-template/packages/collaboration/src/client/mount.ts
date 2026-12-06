@@ -1151,7 +1151,10 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   }
   /** 重绘前焦点所在的、取值只来自地址的控件的键（`data-route-control`）；焦点不在这样的控件上时为 undefined。 */
   function routeControlOf(active: Element | null): string | undefined {
-    return active instanceof HTMLElement && host.contains(active) ? active.dataset['routeControl'] : undefined;
+    // 在展开的原生下拉里回车选定时，change 事件发出的那一刻焦点在被选的 option 上：取它所在的下拉
+    return active instanceof HTMLElement && host.contains(active) ?
+        active.closest<HTMLElement>('[data-route-control]')?.dataset['routeControl']
+      : undefined;
   }
   /** 重绘换掉了取值只来自地址的控件：同一个键的新控件接回焦点（键盘用户换了筛选条件之后不掉到页面开头，ADMIN-US-259 AC#10）。 */
   function restoreRouteControl(key: string) {

@@ -1,5 +1,8 @@
-import { expect, type BrowserContext, type Locator, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type BrowserContext, type Locator, type Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { collaborationEnglish } from '../../src/messages.js';
 import type { Audit } from '../../src/model.js';
+import { fixtures } from '../fixtures.js';
 import type { StackKeys, WorkspaceKey } from './types.js';
 
 /**
@@ -174,4 +177,131 @@ export async function reopenOffline(context: BrowserContext, path: string) {
   const page = await context.newPage();
   await page.goto(path);
   return { page, cloud };
+}
+
+/**
+ * 审计页上读得到的界面文字：可见文本节点（不含用户录入的内容 `data-user-content`、脚本与样式）、下拉的选项，以及
+ * `aria-label`、`title`、`placeholder` 三种属性里的文字。
+ */
+async function interfaceTexts(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const root = document.querySelector('[data-testid="audit-page"]');
+    if (!root) throw new Error('Missing audit page');
+    const hidden = (element: Element) => {
+      const style = getComputedStyle(element);
+      return style.display === 'none' || style.visibility === 'hidden' || !!element.closest('[hidden], [inert]');
+    };
+    const texts: string[] = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement;
+      const text = node.textContent?.trim();
+      if (!text || !parent || parent.closest('[data-user-content], script, style, template') || hidden(parent))
+        continue;
+      texts.push(text);
+    }
+    for (const element of root.querySelectorAll('[aria-label], [title], [placeholder]'))
+      if (!element.closest('[data-user-content]') && !hidden(element))
+        for (const name of ['aria-label', 'title', 'placeholder']) {
+          const value = element.getAttribute(name);
+          if (value) texts.push(value);
+        }
+    return texts;
+  });
+}
+
+/** 中文字符与全角标点（英文界面里出现即是没翻译）。 */
+const untranslatedInEnglish = /\p{Script=Han}|[\u3000-\u303f\uff00-\uffef]/u;
+
+/** 协作词条的英文句子的固定开头（占位符之前的部分，至少 10 个字符）：中文界面里不应出现。 */
+const englishPhrases = Object.entries(collaborationEnglish)
+  .filter(([key]) => /\p{Script=Han}/u.test(key))
+  .map(([, english]) => english.split('{')[0]!.trim())
+  .filter(phrase => phrase.length >= 10);
+
+/**
+ * 整页没有未翻译的文字（ADMIN-US-259 AC#10）：英文界面里没有中文字符，中文界面里没有残留的占位符 `{v0}` 与协作词条的英文句子；
+ * 用户录入的内容（`data-user-content`）不查。
+ *
+ * @param page - 当前页
+ * @param language - 界面语言
+ */
+export async function expectNoUntranslatedText(page: Page, language: 'zh' | 'en'): Promise<void> {
+  const texts = await interfaceTexts(page);
+  expect(texts.length, '页面上读到了界面文字').toBeGreaterThan(10);
+  const hits =
+    language === 'en' ?
+      texts.filter(text => untranslatedInEnglish.test(text))
+    : texts.filter(text => /\{v\d+\}/.test(text) || englishPhrases.some(phrase => text.includes(phrase)));
+  expect(hits, '页面上有未翻译的文字').toEqual([]);
+}
+
+/**
+ * 只用键盘在原生下拉里选定一个取值：聚焦后按空格展开（各平台都一样；直接按方向键在 macOS 上展开、在 Windows 与 Linux 上直接换值），
+ * 方向键在展开的选项里一项一项走到目标，回车选定；然后等地址里的筛选参数 `param`、下拉的取值跟上，焦点仍在同一个下拉上
+ * （换了条件重绘之后焦点不掉到页面开头）。
+ *
+ * @param page - 当前页
+ * @param control - 下拉
+ * @param param - 这个下拉写进地址的查询参数名
+ * @param value - 目标取值（选项的 value，空串是「全部」）
+ */
+export async function chooseByKeys(page: Page, control: Locator, param: string, value: string): Promise<void> {
+  await control.focus();
+  const { values, current } = await control.evaluate(element => {
+    const select = element as HTMLSelectElement;
+    return { values: [...select.options].map(option => option.value), current: select.selectedIndex };
+  });
+  const target = values.indexOf(value);
+  expect(target, `下拉里有取值 ${value}`).toBeGreaterThanOrEqual(0);
+  await page.keyboard.press('Space');
+  for (let index = current; index !== target; index += Math.sign(target - current))
+    await page.keyboard.press(target > current ? 'ArrowDown' : 'ArrowUp');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => new URL(page.url()).searchParams.get(param) ?? '').toBe(value);
+  await expect(control).toHaveValue(value);
+  await expect(control).toBeFocused();
+}
+
+/** 一条升级前写下的审计事件（整条事件是热表 `details`；时间是毫秒）。 */
+export interface LegacyEvent {
+  id: string;
+  actorId: string;
+  action: string;
+  operationId: string;
+  at: number;
+  details: Record<string, unknown>;
+}
+
+/**
+ * 以服务端身份向工作台的热表写入升级前形状的审计行（夹具服务 `/__legacy-audit`，只有本机隔离栈提供），并按升级后的库清除存量评论正文：
+ * 命令入口只写新形状，全栈里造不出没有称呼快照的条目、升级前的订阅与标记通知已读、带评论正文的讨论事件（ADMIN-US-259 AC#1、AC#4、AC#9）。
+ *
+ * @param request - Playwright 的请求上下文
+ * @param workspace - 写入的工作台
+ * @param events - 事件，按给出的顺序写入（新的在后），排在夹具已写下的事件之上
+ */
+export async function insertLegacyEvents(
+  request: APIRequestContext,
+  workspace: WorkspaceKey,
+  events: readonly LegacyEvent[]
+): Promise<void> {
+  const query = new URLSearchParams({
+    teamId: workspace.teamId,
+    appId: workspace.appId,
+    events: JSON.stringify(events)
+  });
+  const response = await request.get(`${fixtures}/__legacy-audit?${query}`, { timeout: 60_000 });
+  if (!response.ok()) throw new Error(`Legacy audit insert failed: ${response.status()}`);
+}
+
+/** 造一条升级前形状的事件：没有快照字段，详情只有命令加结果。 */
+export function legacyEvent(
+  action: string,
+  actorId: string,
+  details: Record<string, unknown>,
+  offset: number
+): LegacyEvent {
+  const id = `legacy-${randomUUID()}`;
+  return { id, actorId, action, operationId: `legacy-operation-${id}`, at: Date.now() + offset, details };
 }

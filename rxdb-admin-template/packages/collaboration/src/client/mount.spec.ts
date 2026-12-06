@@ -286,6 +286,7 @@ vi.mock('./audit-view.js', () => ({
     filter.setAttribute('aria-label', '类别');
     filter.dataset['testid'] = 'audit-filter-category';
     filter.dataset['routeControl'] = 'audit-filter-category';
+    filter.append(document.createElement('option'));
     node.append(filter);
     return node;
   }
@@ -654,6 +655,19 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     page.controller.changed();
     expect(Number(audit().dataset['renders'])).toBeGreaterThan(renders);
     expect(filter()).not.toBe(shown);
+    expect(document.activeElement).toBe(filter());
+  });
+  it('取值只来自地址的下拉：在展开的下拉里回车选定时 change 发出那一刻焦点在被选的 option 上，重绘之后焦点同样接回新的下拉', async () => {
+    const page = setup(member, '/audit');
+    await settle();
+    const filter = () => page.host.querySelector<HTMLSelectElement>('[data-route-control="audit-filter-category"]')!;
+    const before = filter();
+    before.focus();
+    const active = vi.spyOn(document, 'activeElement', 'get').mockReturnValue(before.options[0]!);
+    h.auditNavigate?.('/audit?category=members');
+    await settle();
+    active.mockRestore();
+    expect(filter()).not.toBe(before);
     expect(document.activeElement).toBe(filter());
   });
   it('在分区里打开了另一条分支（如从历史恢复）：回到实体页', async () => {

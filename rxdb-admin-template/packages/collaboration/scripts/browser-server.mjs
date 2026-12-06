@@ -10,8 +10,9 @@ import { promisify } from 'node:util';
 import pg from 'pg';
 import { parseSchemaManifest } from '../dist/server/schema.js';
 import { containerNetwork, startEdgeFunction } from '../dist/server/server/edge-fixture.js';
+import { insertLegacyAudit, legacyAuditCleanup } from '../dist/server/server/legacy-audit-fixture.js';
 import { rewriteAsLegacyMerge } from '../dist/server/server/legacy-shape-fixture.js';
-import { applyMigrations } from '../dist/server/server/migrate.js';
+import { applyMigrations, readMigrations } from '../dist/server/server/migrate.js';
 import { CollaborationRepository } from '../dist/server/server/repository.js';
 import { servicePasswordStatement, serviceRole } from '../dist/server/server/service-role.js';
 import { collaborationService } from '../dist/server/server/start.js';
@@ -234,7 +235,12 @@ try {
     supabaseUrl,
     supabaseKey,
     accessToken: async account => accessToken(account),
-    legacyMerge: (workspace, commitId, source) => rewriteAsLegacyMerge(owner, workspace, commitId, source)
+    legacyMerge: (workspace, commitId, source) => rewriteAsLegacyMerge(owner, workspace, commitId, source),
+    legacyAudit: async (workspace, events) => {
+      const migration = (await readMigrations()).find(item => item.name === '202612060259_audit_log.sql');
+      if (!migration) throw new Error('Missing audit migration');
+      await insertLegacyAudit(owner, workspace, events, legacyAuditCleanup(migration.sql));
+    }
   });
   // 测试夹具：建账号与工作区、签发验证码；两种模式都由本进程提供，命令入口不在这里
   const fixtureServer = createServer((request, response) => fixtures.handle(request, response));

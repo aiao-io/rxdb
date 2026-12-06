@@ -9,9 +9,13 @@ import {
   auditEventIds,
   auditFilters,
   auditRows,
+  chooseByKeys,
   entryOf,
+  expectNoUntranslatedText,
   filteredAuditIds,
   injectUnregisteredEvent,
+  insertLegacyEvents,
+  legacyEvent,
   maskedEmail,
   reopenOffline,
   restWrite,
@@ -594,6 +598,79 @@ test(
   }
 );
 
+test(
+  '键盘与未翻译文字（AC#10）：审计页整页（含展开的技术详情与合并追溯、筛选后的列表）没有未翻译的文字；只用键盘在筛选下拉里（空格展开、方向键移动、回车选定）换类别与操作者、再换回全部，换了之后焦点仍在同一个下拉上，加载更早、展开技术详情与合并追溯也只用键盘',
+  bilingual,
+  async ({ page }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request, 0, 'none');
+    const { admin, editor: member } = fixture.accounts;
+    await login(page, admin);
+    await enterWorkbench(page);
+    // 先登记 50 条分支，使审计超过一页（加载更早有东西可读）；之后的合并、改名、角色调整与邀请都在第一页
+    await manyBranches(page, fixture, 50);
+    await mergedElsewhere(page, fixture, admin.id, '走查的分支', insertCategory('走查'));
+    const { taskId } = await pushedElsewhere(page, fixture, admin.id, '键盘用分支', insertCategory('键盘'));
+    await act(page, fixture.workbench, {
+      type: 'rename_task',
+      taskId,
+      name: '键盘用分支（改名）',
+      expectedRevision: 0
+    });
+    await act(page, fixture.workbench, {
+      type: 'member',
+      userId: member.id,
+      permissions: [...rolePresets.reviewer],
+      active: true,
+      expectedGeneration: await generationOf(page, fixture, member.id)
+    });
+    const invite = await issueInvitation(page, fixture.workbench, 'audit-keys@example.test', { role: 'viewer' });
+    await act(page, fixture.workbench, { type: 'revoke_invite', id: invite.id, expectedVersion: 1 });
+    await openAudit(page);
+    await expect(auditEntries(page)).toHaveCount(50);
+    await expectNoUntranslatedText(page, uiLanguage());
+    // 只用键盘：加载更早
+    await page.getByTestId('audit-load-more').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('audit-end')).toHaveText(t('没有更早的事件'), { timeout: 15_000 });
+    // 只用键盘展开每一条的技术详情与合并追溯
+    for (const entry of await auditEntries(page).all()) {
+      await entry.getByTestId('audit-entry-details').locator('summary').focus();
+      await page.keyboard.press('Enter');
+      await expect(entry.getByTestId('audit-entry-details').locator('dl')).toBeVisible();
+    }
+    const traced = entryOf(page, 'merge_branch').getByTestId('audit-entry-trace');
+    await traced.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    for (const part of ['merger', 'version', 'branch-versions'])
+      await expect(traceRow(entryOf(page, 'merge_branch'), part), part).toHaveAttribute('data-state', 'loaded', {
+        timeout: 20_000
+      });
+    await expectNoUntranslatedText(page, uiLanguage());
+    // 只用键盘换筛选：类别走到「分支」，Tab 到操作者走到管理员，再回到「全部」
+    const { category, actor } = auditFilters(page);
+    await chooseByKeys(page, category, 'category', 'branches');
+    await expect(page.locator('[data-testid="audit-entry"]:not([data-category="branches"])')).toHaveCount(0, {
+      timeout: 15_000
+    });
+    await expect(entryOf(page, 'rename_task')).toHaveCount(1);
+    await page.keyboard.press('Tab');
+    await expect(actor).toBeFocused();
+    await chooseByKeys(page, actor, 'actor', admin.id);
+    await expect(auditEntries(page).first()).toBeVisible();
+    for (const entry of await auditEntries(page).all()) {
+      await expect(entry).toHaveAttribute('data-category', 'branches');
+      await expect(entry.getByTestId('audit-entry-actor')).toHaveText(admin.email);
+    }
+    await expectNoUntranslatedText(page, uiLanguage());
+    await chooseByKeys(page, actor, 'actor', '');
+    await category.focus();
+    await chooseByKeys(page, category, 'category', '');
+    await expect(entryOf(page, 'bootstrap')).toHaveCount(1, { timeout: 15_000 });
+    await expectNoUntranslatedText(page, uiLanguage());
+  }
+);
+
 /** 某名审核者在一条变更请求上的审核修订号（他自己的结论与撤销他的阻塞意见都算），下一次结论要带它。 */
 async function reviewRevisionOf(page: Page, fixture: RoleFixture, prId: string, reviewerId: string) {
   const reviews = await rows<{
@@ -964,5 +1041,172 @@ test(
     // 管理员在「邀请记录」页看得到完整邮箱
     await openView(page, '邀请记录');
     await expect(page.locator(`tr[data-invitation-id="${invitation.id}"]`)).toContainText(jane, { timeout: 20_000 });
+  }
+);
+
+test(
+  '升级前写入的条目（AC#1）：服务端身份插入的旧形状条目（没有称呼记录）显示为「已离开的成员」加短标识，不写裸标识、不标「已离开」徽标，技术详情另列操作者标识',
+  bilingual,
+  async ({ page }) => {
+    const fixture = await roleFixture(page.request);
+    const ghost = randomUUID();
+    const old = legacyEvent(
+      'task',
+      ghost,
+      { type: 'task', id: randomUUID(), name: '旧版分支', expectedHead: 'old' },
+      0
+    );
+    await insertLegacyEvents(page.request, fixture.workbench, [old]);
+    await login(page, fixture.accounts.admin);
+    await openAudit(page);
+    const entry = page.locator(`[data-testid="audit-entry"][data-event-id="${old.id}"]`);
+    await expect(entry).toHaveAttribute('data-registered', 'true');
+    const actor = entry.getByTestId('audit-entry-actor');
+    await expect(actor).toHaveAttribute('data-state', 'departed-unknown');
+    await expect(actor).toHaveText(t('已离开的成员 {v0}', { v0: shortIdOf(ghost) }));
+    await expect(entry).toContainText(t('新建了分支 {v0}', { v0: '旧版分支' }));
+    await expect(entry.getByText(t('已离开'), { exact: true })).toHaveCount(0);
+    expect(await entry.innerText()).not.toContain(ghost);
+    const details = entry.getByTestId('audit-entry-details');
+    await details.locator('summary').click();
+    await expect(details).toContainText(ghost);
+    await expectNoRetiredTerms(page, uiLanguage());
+  }
+);
+
+test(
+  '升级前写下的订阅与标记通知已读（AC#4）：服务端身份插入的旧行在默认视图、按操作者筛选、读取函数（含点名要这两种动作）与投影里都没有，热表里确实有（用来证明插入成功）',
+  bilingual,
+  async ({ page }) => {
+    const fixture = await roleFixture(page.request);
+    const { admin, viewer } = fixture.accounts;
+    const space = fixture.workbench;
+    const stale = [
+      legacyEvent('subscribe', admin.id, { type: 'subscribe', prId: randomUUID(), subscribed: true }, 0),
+      legacyEvent('read_notice', viewer.id, { type: 'read_notice', id: randomUUID() }, 1),
+      legacyEvent('subscribe', admin.id, { type: 'subscribe', prId: randomUUID(), subscribed: false }, 2)
+    ];
+    await insertLegacyEvents(page.request, space, stale);
+    const ids = stale.map(item => item.id);
+    await login(page, admin);
+    await enterWorkbench(page);
+    // 热表里确实有这三行（升级前的存量，热表的行级策略仍放行，见故事「步骤三的威胁分析」第 5 条）
+    const hot = await rest(page, fixture, `admin_audit?${scope(space)}&id=in.(${ids.join(',')})&select=id,action`);
+    expect(hot.status).toBe(200);
+    expect((hot.body as { id: string }[]).map(row => row.id).sort()).toEqual([...ids].sort());
+    // 默认视图：没有这两类，其余条目与投影一致
+    await openAudit(page);
+    await expect(entryOf(page, 'subscribe')).toHaveCount(0);
+    await expect(entryOf(page, 'read_notice')).toHaveCount(0);
+    const shown = await auditEventIds(page);
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown.length).toBeLessThan(50);
+    expect(shown).toEqual(await filteredAuditIds(page, fixture, space, {}));
+    for (const id of ids) expect(shown).not.toContain(id);
+    // 按操作者筛选：管理员写下的订阅同样不出现
+    await auditFilters(page).actor.selectOption(admin.id);
+    await expect(page).toHaveURL(new RegExp(`[?&]actor=${admin.id}`));
+    const byActor = await filteredAuditIds(page, fixture, space, { actorId: admin.id });
+    expect(byActor.length).toBeGreaterThan(0);
+    await expect.poll(() => auditEventIds(page), { timeout: 15_000 }).toEqual(byActor);
+    for (const id of ids) expect(byActor).not.toContain(id);
+    // 读取函数：不带筛选、按操作者、点名要这两种动作，都读不到旧行；投影同样没有
+    for (const extra of [{}, { p_actor_id: admin.id }, { p_actions: ['subscribe', 'read_notice'] }]) {
+      const read = await rpc(page, fixture, 'admin_audit_page', {
+        p_team_id: space.teamId,
+        p_app_id: space.appId,
+        p_before: null,
+        p_limit: 100,
+        ...extra
+      });
+      expect(read.status, JSON.stringify(extra)).toBe(200);
+      const raw = JSON.stringify(read.body);
+      for (const id of ids) expect(raw, JSON.stringify(extra)).not.toContain(id);
+    }
+    const projection = JSON.stringify((await auditRows(page, fixture, space)).body);
+    for (const id of ids) expect(projection).not.toContain(id);
+    await expectNoRetiredTerms(page, uiLanguage());
+  }
+);
+
+test(
+  '升级前写下、带评论正文的讨论事件（AC#9）：服务端身份插入旧形状的发起讨论、回复与编辑评论后按迁移清除存量正文；只读成员与管理员看到条目、技术详情里都没有正文，只读成员经读取函数、投影与热表读到的也没有',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request);
+    const { admin, editor: member, viewer } = fixture.accounts;
+    const space = fixture.workbench;
+    const [first, second, third] = ['旧评论甲', '旧回复乙', '旧编辑丙'].map(
+      label => `${label}-${randomUUID().slice(0, 8)}`
+    );
+    const prId = randomUUID();
+    const threadId = randomUUID();
+    const old = [
+      legacyEvent(
+        'thread',
+        member.id,
+        {
+          type: 'thread',
+          id: threadId,
+          prId,
+          candidateId: null,
+          recordId: null,
+          field: null,
+          body: first,
+          required: false,
+          mentions: []
+        },
+        0
+      ),
+      legacyEvent('reply', member.id, { type: 'reply', threadId, body: second, mentions: [] }, 1),
+      legacyEvent(
+        'edit_comment',
+        member.id,
+        { type: 'edit_comment', threadId, commentId: randomUUID(), body: third, deleted: false, expectedRevision: 0 },
+        2
+      )
+    ];
+    await insertLegacyEvents(page.request, space, old);
+    const secrets = [first!, second!, third!];
+    await login(page, admin);
+    await openAudit(page);
+    const viewerSide = await accountContext(browser, baseURL, viewer);
+    await openAudit(viewerSide.page);
+    for (const side of [page, viewerSide.page]) {
+      for (const event of old) {
+        const entry = side.locator(`[data-testid="audit-entry"][data-event-id="${event.id}"]`);
+        await expect(entry).toHaveAttribute('data-registered', 'true');
+        await expect(entry).toHaveAttribute('data-category', 'discussion');
+        await expect(entry.getByTestId('audit-entry-actor')).toHaveText(member.email);
+        await entry.getByTestId('audit-entry-details').locator('summary').click();
+        await expect(entry.getByTestId('audit-entry-details').locator('dl')).toBeVisible();
+      }
+      // 升级前写下的回复与编辑没有快照、详情里也没有变更请求标识之外的名称：只写做了什么
+      await expect(side.locator(`[data-event-id="${old[1]!.id}"]`)).toContainText(t('回复了一条讨论'));
+      await expect(side.locator(`[data-event-id="${old[2]!.id}"]`)).toContainText(t('编辑了一条评论'));
+      const text = await side.getByTestId('audit-page').innerText();
+      for (const secret of secrets) expect(text).not.toContain(secret);
+    }
+    // 只读成员以有效会话绕过界面：读取函数、投影与热表三处都读不到正文，旧事件本身还在
+    const page1 = await rpc(viewerSide.page, fixture, 'admin_audit_page', {
+      p_team_id: space.teamId,
+      p_app_id: space.appId,
+      p_before: null,
+      p_limit: 100
+    });
+    const projection = await auditRows(viewerSide.page, fixture, space);
+    const hot = await rest(viewerSide.page, fixture, `admin_audit?${scope(space)}&select=id,action,details&order=seq`);
+    for (const [name, read] of [
+      ['admin_audit_page', page1],
+      ['admin_audit_events', projection],
+      ['admin_audit', hot]
+    ] as const) {
+      expect(read.status, name).toBe(200);
+      const raw = JSON.stringify(read.body);
+      for (const secret of secrets) expect(raw, name).not.toContain(secret);
+      for (const event of old) expect(raw, name).toContain(event.id);
+    }
+    await viewerSide.context.close();
   }
 );
