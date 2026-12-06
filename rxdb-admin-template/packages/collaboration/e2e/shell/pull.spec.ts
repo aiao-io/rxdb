@@ -13,6 +13,7 @@ import {
   expectList,
   expectUnpushed,
   insertCategory,
+  listRecords,
   login,
   mergedElsewhere,
   mergeToMain,
@@ -225,5 +226,8 @@ test('↓2（两位同事各合并一个版本，带来新增、修改与删除�
   // 「查看本次更新」：只显示本次新增或修改的记录
   await result.getByTestId('pull-show-updates').click();
   await expect(page).toHaveURL(/[?&]filter=/);
-  await expectList(page, '资产分类', 'name', ['改名后的', '新增的']);
+  // 直接读列表，不再点实体页签（点页签会换掉带筛选的地址）
+  await expect
+    .poll(async () => ((await listRecords(page, ['name'])) ?? []).map(record => record['name']).sort())
+    .toEqual(['改名后的', '新增的'].sort());
 });

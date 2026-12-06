@@ -11,6 +11,7 @@ import { useLabels } from './labels.js';
 import { localCopyItem } from './local-copy-item.js';
 import { mountMyChanges, myChangesPath, myChangesTabOf, type MyChangesController } from './my-changes.js';
 import type { PendingRequest } from './pending-requests.js';
+import type { PendingRow } from './pending-rows.js';
 import { syncDisabledReason, type SyncReasonState } from './sync-reasons.js';
 import {
   syncActionOf,
@@ -231,6 +232,7 @@ class FakeController extends EventTarget {
   readonly openTask = vi.fn<(id: string) => Promise<void>>(async () => undefined);
   spaceLoading = false;
   readonly ensureSaved = vi.fn();
+  readonly branchRows = vi.fn<(taskId: string) => Promise<PendingRow[]>>(async () => []);
   readonly reloadCopy = vi.fn(() => ({
     prepare: vi.fn(() => new Promise(() => undefined)),
     run: vi.fn(() => new Promise(() => undefined)),
@@ -1322,6 +1324,55 @@ describe('需要处理的条目卡片与动作（ADMIN-US-232）', () => {
     expect(action(host, 'move-resolve').title).toBe('当前离线。联网后可用；离线时不会发出请求');
     action(host, 'move-resolve').click();
     expect(workbench.attend).not.toHaveBeenCalled();
+  });
+
+  it('已合并分支不是当前分支时放弃修改（ADMIN-US-235 AC#4）：确认框逐条列出那条分支上将丢失的修改（读那条分支的清单），不是本页当前分支的', async () => {
+    const blocked = divergedItem({
+      id: 'merged:task-2',
+      kind: 'merged',
+      subkind: 'blocked',
+      branchId: 'task-2',
+      branchName: '另一条',
+      reason: '这条分支已合并，修改与主干新版本不一致，没有搬：{v0}。',
+      values: { v0: '「办公」的「说明」与本机主干不一致' },
+      remote: undefined,
+      actions: [attentionActions['move-resolve'], attentionActions.export, attentionActions.discard],
+      details: [{ label: '变更请求', value: 'pr-1' }],
+      blocks: false,
+      relatesTo: 'pr-1'
+    });
+    const { host, controller, settle } = setup({ scene: { attention: [blocked] } });
+    controller.branchRows.mockResolvedValue([
+      {
+        key: 'assets:AssetCategory:a',
+        entity: 'AssetCategory',
+        recordId: 'a',
+        operation: 'update',
+        before: { name: '办公' },
+        after: { name: '办公室' },
+        fields: ['name'],
+        unchanged: false
+      },
+      {
+        key: 'assets:AssetCategory:b',
+        entity: 'AssetCategory',
+        recordId: 'b',
+        operation: 'insert',
+        before: null,
+        after: { name: '新增的' },
+        fields: ['name'],
+        unchanged: false
+      }
+    ]);
+    await settle();
+    action(host, 'discard').click();
+    await vi.waitFor(() => expect(document.querySelectorAll('[data-testid="attention-discard-row"]').length).toBe(2));
+    expect(controller.branchRows).toHaveBeenCalledWith('task-2');
+    expect(
+      [...document.querySelectorAll<HTMLElement>('[data-testid="attention-discard-row"]')].map(
+        node => node.dataset['recordId']
+      )
+    ).toEqual(['a', 'b']);
   });
 
   it('离线时条目与计数照常，需要联网的动作保留、可聚焦并读出离线原因，点击不执行（AC#7）', async () => {

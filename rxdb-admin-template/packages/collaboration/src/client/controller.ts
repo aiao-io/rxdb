@@ -85,6 +85,7 @@ import {
   recordsPending,
   type PendingRequest
 } from './pending-requests.js';
+import type { PendingRow } from './pending-rows.js';
 import type { PullSummary } from './pull-summary.js';
 import { mirrorMoveName } from './repair-dialog.js';
 import { indexedDbRepairStore, type RepairStore } from './repair-store.js';
@@ -1062,6 +1063,16 @@ export class CollaborationController extends EventTarget {
     this.viewing = { prId, recordId };
     this.reportPresence();
   }
+  /**
+   * 一条本机分支的未推送清单（ADMIN-US-235 AC#4：停在「主干」时放弃已合并分支上的修改），见 {@link TeamTasks.branchRows}。
+   * @param taskId - 分支
+   * @returns 一条记录一行
+   */
+  branchRows(taskId: string): Promise<PendingRow[]> {
+    const scope = this.pendingScope();
+    demand(scope, 'locked', '先进入工作台');
+    return this.tasks.branchRows({ ...scope, taskId });
+  }
   /** 当前工作台的待确认请求（ADMIN-US-232），按首次发出时间排列；没登录或没进入工作台时为空。 */
   pendingRequests(): PendingRequest[] {
     const scope = this.pendingScope();
@@ -1346,15 +1357,16 @@ export class CollaborationController extends EventTarget {
    * 名称；当前有修改时按用户的选择——`carry` 把这些修改带到新分支（仅在此设备的分支只改记录；已推送的分支经三方判定整组搬过去，
    * ADMIN-US-273），`stay` 修改留在原分支、在本机主干头新建。
    * @param leaving 当前分支此刻的 ↑N（留在原分支时记进它的本机记录）。
+   * @param merged 原分支已合并（ADMIN-US-235 的搬到新分支）：没被云端接受的版本一并带走，见 {@link TeamTasks.carryPushed}。
    */
-  async createBranch(name: string, mode: 'carry' | 'stay', leaving = 0): Promise<void> {
+  async createBranch(name: string, mode: 'carry' | 'stay', leaving = 0, merged = false): Promise<void> {
     this.assertSaved();
     demand(this.task && this.user && this.workspace, 'missing', '先打开分支');
     const open = this.task;
     const others = this.ownBranchNames();
     const label = name.trim();
     demand(label, 'invalid', '名称不能为空');
-    if (mode === 'carry' && open.registered) return this.carryPushed(open, label, others);
+    if (mode === 'carry' && open.registered) return this.carryPushed(open, label, others, merged);
     if (open.nameSource === 'unnamed' || mode === 'carry') {
       const view = await this.current(
         open.nameSource === 'unnamed' ?
@@ -1402,7 +1414,7 @@ export class CollaborationController extends EventTarget {
       demand(open?.context.taskId === branchId, 'missing', '分支不存在');
       const count = this.tasks.ledger.read(open.context)?.unpushed ?? 0;
       const name = this.freeName(tx('{v0}（合并后的修改）', { v0: open.name }));
-      const outcome = await this.createBranch(name, 'carry').then(
+      const outcome = await this.createBranch(name, 'carry', 0, true).then(
         (): MergedMove => ({ state: 'moved', taskId: this.task!.context.taskId, name, count }),
         (error: unknown): MergedMove => {
           if (error instanceof CollaborationError && error.code === 'carry')
@@ -1411,6 +1423,7 @@ export class CollaborationController extends EventTarget {
         }
       );
       this.tasks.ledger.write(open.context, current => ({ ...current!, mergedMove: outcome }));
+      if (outcome.state === 'moved') this.dropUploadRequests(branchId);
       return outcome;
     } finally {
       if (away) await this.switchBranch(origin && origin.nameSource !== 'unnamed' ? origin.context.taskId : null);
@@ -3453,6 +3466,17 @@ export class CollaborationController extends EventTarget {
     console.warn('[merge-landing] skipped', skip);
   }
   /**
+   * 撤下一条已合并分支上的待确认上传（ADMIN-US-235 AC#3）：没被接受的版本已随搬到新分支带走（服务端没有收到，已合并的分支也不再收），
+   * 它们的结果不确定条目随之消失。
+   */
+  private dropUploadRequests(branchId: string): void {
+    const scope = this.pendingScope();
+    if (!scope) return;
+    for (const request of this.pendingRequests())
+      if (request.type === 'upload' && request.branchId === branchId)
+        this.tasks.ledger.removePending(scope, request.operationId);
+  }
+  /**
    * 拉取落地之后停在已合并的分支上（ADMIN-US-235）：没有未推送的修改就回到「主干」（AC#2）；有、还没处理过时搬到新分支（AC#3、AC#4）。
    * 有存成了却没确认上传的版本时不搬（`pending`），先由需要处理里结果不确定的那一条确认。
    */
@@ -4141,6 +4165,8 @@ export class CollaborationController extends EventTarget {
     // 逐批上传的进度（ADMIN-US-229 AC#7）：这一轮开始时还没传上去的版本数，每传完一批加上这批的版本数
     const pending = await this.tasks.database?.tree.exportCommits({ afterCommitId: this.task.remoteHead });
     this.uploadProgress = { done: 0, total: pending?.commits.length ?? 0 };
+    // 第一批上传之前就写明「第 1 批，共 n 批」
+    this.changed();
     for (;;) {
       this.tasks.assert(context, epoch);
       const next = await this.current(this.tasks.nextUpload(context), viewEpoch);
@@ -4182,13 +4208,13 @@ export class CollaborationController extends EventTarget {
    * 整组带走之后停到新分支上；带不走（`carry`）、有未确认的推送（`pending`）或中途失败时内核已回到原分支，这里重挂原分支，
    * 再把原因交给调用方（新建分支对话框写明、对话框保留）。
    */
-  private async carryPushed(open: TaskView, label: string, others: readonly string[]): Promise<void> {
+  private async carryPushed(open: TaskView, label: string, others: readonly string[], merged: boolean): Promise<void> {
     const schema = await this.current(this.loadSchema());
     this.closeTask();
     this.changed();
     const epoch = ++this.generation;
     try {
-      this.showTask(await this.current(this.tasks.carryPushed(open.context, label, others, schema), epoch));
+      this.showTask(await this.current(this.tasks.carryPushed(open.context, label, others, schema, { merged }), epoch));
     } catch (error) {
       this.showTask(await this.current(this.tasks.view(open.context), epoch));
       throw error;

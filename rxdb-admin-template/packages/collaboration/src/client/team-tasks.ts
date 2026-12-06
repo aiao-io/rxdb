@@ -700,8 +700,16 @@ export class TeamTasks {
    * 删掉新分支、回到原分支；中途被打断时下次进入工作台续做（{@link TeamTasks.locate}）。
    * @param others 云端登记的、我的分支名称（本机记录里没有的也算重名）。
    * @param schema 工作台的数据模式清单：记录字段、系统字段、标题字段与写入顺序。
+   * @param options.merged 原分支已合并（ADMIN-US-235 AC#3 的搬到新分支）：存成了却没被云端接受的版本再也传不上去（已合并的分支拒绝上传），
+   *   它们的内容与工作树条目折成一组一并带走，带走之后清掉这些版本的待上传记录；调用方先按原幂等键确认过结果。
    */
-  carryPushed(context: Context, name: string, others: readonly string[], schema: SchemaManifest): Promise<TaskView> {
+  carryPushed(
+    context: Context,
+    name: string,
+    others: readonly string[],
+    schema: SchemaManifest,
+    options: { readonly merged?: boolean } = {}
+  ): Promise<TaskView> {
     this.assert(context);
     return this.guarded(scopeOf(context), 'switch', async () => {
       const entry = this.entryOf(context);
@@ -711,15 +719,16 @@ export class TeamTasks {
       demand(!mine.some(item => item.name === label) && !others.includes(label), 'conflict', '与我已有的分支重名');
       const database = this.databaseOf(context);
       demand(
-        !carryBlocker(await this.read(database, context)),
+        options.merged || !carryBlocker(await this.read(database, context)),
         'pending',
         '上次推送的结果尚未确认，先重试或确认上次推送'
       );
-      const { entries } = await database.tree.diff();
+      const entries = options.merged ? await unconfirmedEntries(database, entry) : (await database.tree.diff()).entries;
       const current = await readCurrent(database, schema, entries);
       const added = await pushedInserts(database, entry.base);
       const plan = await this.judgeOnMain(database, entry, { schema, entries, current, added });
       const carried = await this.replay(database, entry, label, { ...plan, order: writeOrder(schema) });
+      if (options.merged) this.ledger.write(entry.context, current => ({ ...current!, uploads: [] }));
       return this.enter(database, carried);
     });
   }
@@ -1103,6 +1112,29 @@ export class TeamTasks {
         options.verified
       );
       return { view, count: written.changes.length, name: written.name };
+    });
+  }
+  /**
+   * 一条本机分支的未推送清单（ADMIN-US-235 AC#4：停在「主干」时放弃已合并分支上的修改，确认框照样逐条列出）：云端已确认头之后的本机版本里的
+   * 变更加工作树条目，与待推送清单同一个折叠函数。不是当前分支时切过去读、读完回到原位置；只读，不存版本、不写本机记录。
+   *
+   * @param context - 分支
+   * @returns 一条记录一行
+   */
+  branchRows(context: Context): Promise<PendingRow[]> {
+    this.assert(context);
+    return this.inspected(scopeOf(context), 'switch', async () => {
+      const entry = this.entryOf(context);
+      const database = this.databaseOf(context);
+      const position = await database.currentBranch();
+      try {
+        if (position !== entry.branchId) await database.switchBranch(entry.branchId);
+        const { commits } = await database.tree.exportCommits({ afterCommitId: entry.remoteHead });
+        const { entries } = await database.tree.diff();
+        return foldPending([...commits.flatMap(commit => commit.units), ...entries]);
+      } finally {
+        if ((await database.currentBranch()) !== position) await database.switchBranch(position);
+      }
     });
   }
   /**
@@ -3173,6 +3205,27 @@ async function importPage(
   if (result.ok) return;
   const now = result.reason === 'conflict' ? await database.tree.status() : status;
   throw rejectionError(result, classifyImportRejection(result, target, now), now);
+}
+/**
+ * 已合并分支上要搬走的修改（ADMIN-US-235 AC#3）：云端已确认的分支头之后的本机版本里的变更与工作树条目，按记录折成一条（同待推送清单的
+ * {@link foldPending}）；新增后又删除的不算。改前取最早的取值、改后取最新的，三方判定的分支头一侧因此是云端已确认的那一版。
+ */
+async function unconfirmedEntries(database: TeamDatabase, entry: TaskEntry): Promise<CarryEntry[]> {
+  const { commits } = await database.tree.exportCommits({ afterCommitId: entry.remoteHead });
+  const { entries } = await database.tree.diff();
+  return foldPending([...commits.flatMap(commit => commit.units), ...entries]).flatMap(row =>
+    row.operation === 'insert-delete' ?
+      []
+    : [
+        {
+          entity: row.entity,
+          entityId: row.recordId,
+          operation: row.operation,
+          patch: row.after,
+          inversePatch: row.before
+        }
+      ]
+  );
 }
 /** 用例注入的结果是不是平台的导入拒绝（`ok: false` 且带成因）；不是时为 null。 */
 function injectedRejection(value: unknown): ImportRejection | null {

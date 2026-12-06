@@ -1554,7 +1554,7 @@ describe('进入空间即开库（ADMIN-US-237）', () => {
     const refusal = carryRefusal([{ kind: 'depends', entity: 'AssetCategory', recordId: 'a', name: '乙的分类' }]);
     const carried = vi.spyOn(controller.tasks, 'carryPushed').mockRejectedValueOnce(refusal);
     await expect(controller.createBranch(' 调价 ', 'carry', 2)).rejects.toBe(refusal);
-    expect(carried).toHaveBeenCalledWith(original.context, '调价', ['Task'], assetSchema);
+    expect(carried).toHaveBeenCalledWith(original.context, '调价', ['Task'], assetSchema, { merged: false });
     expect(controller.task).toMatchObject({ context: { taskId: 'task' }, branchId: original.branchId });
     await controller.createBranch('调价', 'carry', 2);
     expect(controller.task).toMatchObject({ name: '调价', nameSource: 'user', registered: false });

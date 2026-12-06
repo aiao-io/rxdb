@@ -1534,6 +1534,30 @@ describe('把已推送分支上的未推送修改带到新分支（ADMIN-US-273�
     expect(space.state.tasks[carried.context.taskId]).toBeUndefined();
   });
 
+  it('已合并分支的搬到新分支（ADMIN-US-235 AC#3，merged）：没被云端接受的版本里的修改与工作树条目一并带走，带走之后清掉待上传记录；不带 merged 时照旧以 pending 拒绝', async () => {
+    const { tasks, branch, office } = await pushedBranch();
+    // 一项在存成了却没被接受的版本里（上传没送到），一项是工作树里已保存的修改
+    const unsent = await create(tasks, 'AssetCategory', { name: '上传没完成的' });
+    await tasks.commit(branch, '没传上去');
+    expect(await tasks.nextUpload(branch)).toBeDefined();
+    await update(tasks, 'AssetCategory', office, { description: '我的说明' });
+    await expect(tasks.carryPushed(branch, '调价', [], assetSchema)).rejects.toMatchObject({ code: 'pending' });
+    const carried = await tasks.carryPushed(branch, '调价（合并后的修改）', [], assetSchema, { merged: true });
+    expect(carried).toMatchObject({ registered: false, saved: 2 });
+    const landed = await rows(tasks, 'AssetCategory', ['name', 'description']);
+    expect(
+      pick(landed, [unsent, office])
+        .map(row => [row['name'], row['description']])
+        .sort()
+    ).toEqual(
+      [
+        ['上传没完成的', null],
+        ['办公', '我的说明']
+      ].sort()
+    );
+    expect(tasks.ledger.read(branch)?.uploads).toEqual([]);
+  });
+
   it('改的是本分支已推送的版本里才新增的那条：不建分支、零变化，用记录显示名写明依赖已推送的内容（AC#2）', async () => {
     const { tasks, branch, pushed } = await pushedBranch();
     await update(tasks, 'AssetCategory', pushed, { description: '改了说明' });
