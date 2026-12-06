@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { parseArguments, selectGroups } from './cli.mjs';
@@ -97,4 +98,44 @@ test('只允许无头 Chromium 冒烟显式使用虚拟音频输出', () => {
   assert.equal(parseArguments(['--virtual-audio-output', '--channel=chromium']).virtualAudioOutput, true);
   assert.throws(() => parseArguments(['--virtual-audio-output', '--headed']), /仅支持无头 Chromium/);
   assert.throws(() => parseArguments(['--virtual-audio-output', '--engine=webkit']), /仅支持无头 Chromium/);
+});
+
+const { targets } = JSON.parse(readFileSync(new URL('../../project.json', import.meta.url), 'utf8'));
+
+function parseSmokeCommand(command, extraArgs = []) {
+  const [bin, script, ...args] = command.split(' ');
+  assert.deepEqual([bin, script], ['node', 'src/smoke.mjs']);
+  return parseArguments([...args, ...extraArgs]);
+}
+
+test('聚合门禁串行跑全部默认组，使用完整无头 Chromium 与虚拟音频输出', () => {
+  const { engine, channel, headed, groups, parallel, virtualAudioOutput, retries } = parseSmokeCommand(
+    targets.e2e.options.command
+  );
+  assert.deepEqual(
+    { engine, channel, headed, groups, parallel, virtualAudioOutput, retries },
+    {
+      engine: 'chromium',
+      channel: 'chromium',
+      headed: false,
+      groups: null,
+      parallel: 1,
+      virtualAudioOutput: true,
+      retries: 2
+    }
+  );
+});
+
+test('设备诊断配置保留默认通道和实际音频，可打开浏览器窗口或选择本机 Chrome', () => {
+  const { command } = targets.e2e.configurations?.diagnostic ?? {};
+  assert.ok(command);
+  const { channel, virtualAudioOutput, headed, parallel } = parseSmokeCommand(command);
+  assert.deepEqual(
+    { channel, virtualAudioOutput, headed, parallel },
+    { channel: undefined, virtualAudioOutput: false, headed: false, parallel: 1 }
+  );
+  const visible = parseSmokeCommand(command, ['--headed', '--channel=chrome']);
+  assert.equal(visible.headed, true);
+  assert.equal(visible.channel, 'chrome');
+  assert.equal(visible.virtualAudioOutput, false);
 });
