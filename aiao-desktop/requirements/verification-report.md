@@ -2,7 +2,7 @@
 
 ## 2026-12-06 修正样例依赖后的产品复验
 
-`b24e9f23d` 的 `main-ACHPFC2I.js` 产品总门禁未通过（退出 **1**）；Chromium 主冒烟 **78/80**，4 次组内重试，真实 Docker 网关 **10/10**（0 跳过）。失败目标：`aiao-desktop-e2e:e2e`。产品门禁前后冻结副本与实际构建一致。[逐组结果](evidence/2026-12-06/sample-smoke-fix-product-gate.json)。没有发布，不代替原生实机或异机验收。
+`b24e9f23d` 的 `main-ACHPFC2I.js` 产品总门禁未通过（退出 **1**）；Chromium 主冒烟 **78/80**，4 次组内重试，真实 Docker 网关 **10/10**（0 跳过）。失败目标：`aiao-desktop-e2e:e2e`。主冒烟红项为 `shell-interaction` 和 `game`，原三项样例红项本轮均通过。主冒烟与 Docker 完成后，另一轮 pull 在尾部检查中快进到 `92e51e496`。固定构建未变，但不把尾部步骤算进任一提交的干净全量结果；未进入 affected。[逐组结果](evidence/2026-12-06/sample-smoke-fix-product-gate.json)。没有发布，不代替原生实机或异机验收。
 
 ## 2026-12-06 生产部署 `75112ae0` 只读复验
 

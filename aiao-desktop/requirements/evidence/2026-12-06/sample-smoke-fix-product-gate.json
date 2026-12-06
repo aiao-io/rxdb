@@ -1,7 +1,7 @@
 {
   "dateLocal": "2026-12-06",
   "source": "b24e9f23d7b74e5668018a6fdfbbe6c6b510f96a",
-  "scope": "Full local product aggregate after the three sample-dependent Chromium smoke corrections. Not a fresh full-workspace affected result, production deployment, macOS physical offline, Windows or LAN.",
+  "scope": "Main Chromium smoke and Docker gateway pinned to b24e9f23d. A concurrent fast-forward during the late targets prevents attributing the entire aggregate to a single checkout. No affected run or production upload.",
   "artifact": {
     "files": 645,
     "inventorySha256": "2ac5aefe009ba539df54baa0ca3053adf6b411f90e6c9937070245cb877a8694",
@@ -702,5 +702,12 @@
     "base": "04f53175653a98918b585e2093b3fa13c2744880",
     "source": "b24e9f23d7b74e5668018a6fdfbbe6c6b510f96a",
     "status": "not-run"
+  },
+  "workspaceInterleaving": {
+    "movedTo": "92e51e49655214a9320b4718a3e6e807c67cf438",
+    "movedAtLocal": "2026-12-06T15:18:13+08:00",
+    "mainChromiumAndDockerGatewayFinishedBeforeChange": true,
+    "lateTargetsNotAssignedToOriginalCommit": true,
+    "affectedNotStarted": true
   }
 }
