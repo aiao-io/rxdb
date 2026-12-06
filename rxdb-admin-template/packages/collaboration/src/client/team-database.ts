@@ -43,7 +43,7 @@ import {
 import { firstValueFrom } from 'rxjs';
 import { demand, teamAccessScope, type Permission, type Records, type Value } from '../model.js';
 import type { AuthSession } from './session.js';
-import { reachTestPoint } from './test-points.js';
+import { offerSaveBoundary, reachTestPoint } from './test-points.js';
 
 /** 团队库的作用域：用户 × 团队 × 应用。不同作用域绝不共用一个库（ADMIN-US-204 的本机隔离）。 */
 export interface TeamScope {
@@ -487,6 +487,8 @@ async function openOnce(
     demand(enabled.kind !== 'not_empty', 'configuration', '工作台副本配置不正确');
     const connected = remoteConnected && (await connectGrants(rxdb));
     const status: TeamSearchStatus = searching ? { state: 'ready' } : { state: 'unavailable', reason: searchFailed };
+    // 测试注入点：浏览器用例把表单的保存停在落库边界（ADMIN-US-250 AC#8）；生产页面不动
+    offerSaveBoundary(rxdb.entityManager);
     return rxdbTeamDatabase(rxdb, scope, session, connected, status);
   } catch (error) {
     await rxdb.destroy();

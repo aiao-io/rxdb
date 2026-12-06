@@ -21,6 +21,8 @@ export const testPointsKey = '__adminCollaborationTestPoints';
  * - `switch-branch`：切到此设备已有的分支（ADMIN-US-249 AC#15）时，调平台切换分支之前：抛错以注入平台拒绝切换（位置与本机记录都不变）。
  * - `search-install`：带搜索插件连接工作台副本（ADMIN-US-247 AC#6）时，正在为搜索建立索引、连接之前：停住以观察「正在为搜索建立索引」，
  *   抛错以注入索引建立失败（随后不带搜索重开，搜索页写明暂不可用并给出重试）。
+ * - `save-boundary`：经界面发起的保存（实体表单走实体管理器的 `save()`）进落库事务之前（ADMIN-US-250 AC#8，见 {@link offerSaveBoundary}）：
+ *   停住，让另一个标签页在此期间完成拉取或切换分支；放行之后落库事务照常核对表单打开时记下的预期分支与记录基线（根 US-333、US-547）。
  */
 export type TestPoint =
   | 'carry-written'
@@ -28,6 +30,7 @@ export type TestPoint =
   | 'first-load-page'
   | 'push-commit'
   | 'restore-switched'
+  | 'save-boundary'
   | 'save-written'
   | 'search-install'
   | 'switch-branch'
@@ -52,6 +55,31 @@ export async function reachTestPoint(point: TestPoint): Promise<void> {
   if (typeof points !== 'object' || points === null) return;
   const hook: unknown = Reflect.get(points, point);
   if (typeof hook === 'function') await (hook as () => unknown)();
+}
+
+/** 页面上挂没挂注入对象（用例在页面加载之前挂上；生产页面没有） */
+const testPointsOffered = (): boolean => {
+  const points: unknown = Reflect.get(globalThis, testPointsKey);
+  return typeof points === 'object' && points !== null;
+};
+
+/**
+ * 把经界面发起的保存停在落库边界的口子交给用例（ADMIN-US-250 AC#8）：页面加载之前挂了 {@link testPointsKey} 的对象时，让实体管理器的
+ * `save()` 先走到注入点 `save-boundary` 并等它结束，再带原参数进落库事务。用例可以在点保存之前才放上 `save-boundary` 函数，
+ * 让这一次保存停住、另一个标签页在此期间拉取或切换，再放行；没放这个函数时保存即刻照常进行。生产页面没有挂那个对象，什么都不动。
+ *
+ * @param manager - 工作台副本的实体管理器（`rxdb.entityManager`）
+ *
+ * @remarks
+ * 停在事务之外：表单的预期分支在打开时已记下（`EntityWriteGuard`），放行之后的核对在落库事务里进行，停多久都不影响判定。
+ */
+export function offerSaveBoundary(manager: { save(...args: never[]): Promise<unknown> }): void {
+  if (!testPointsOffered()) return;
+  const save = manager.save.bind(manager) as (...args: unknown[]) => Promise<unknown>;
+  Reflect.set(manager, 'save', async (...args: unknown[]) => {
+    await reachTestPoint('save-boundary');
+    return save(...args);
+  });
 }
 
 /**

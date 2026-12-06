@@ -160,3 +160,28 @@ export async function unsavedForm(page: Page, value: string) {
     .click();
   await fillField(page, '分类名', value);
 }
+
+/**
+ * 让这一页的下一次经界面发起的保存停在落库边界（测试注入点 `save-boundary`，ADMIN-US-250 AC#8）：页面加载之前要先挂好注入对象
+ * （`multi-tab-preconditions.spec.ts` 的 `offerTestPoints`）。只停一次：保存走到注入点时页面记一个标记、放出放行函数，之后的保存照常进行。
+ * 交回放行函数，等 {@link heldSave} 确认保存确实停住之后再调用。
+ */
+export async function holdNextSave(page: Page): Promise<() => Promise<void>> {
+  await page.evaluate(key => {
+    const points = Reflect.get(globalThis, key) as Record<string, unknown>;
+    points['save-boundary'] = () =>
+      new Promise<void>(resolve => {
+        delete points['save-boundary'];
+        document.documentElement.dataset['testPoint'] = 'save-boundary';
+        Object.assign(globalThis, { __releaseSave: resolve });
+      });
+  }, testPointsKey);
+  return async () => {
+    await page.evaluate(() => (globalThis as unknown as { __releaseSave: () => void }).__releaseSave());
+  };
+}
+
+/** 等这一页的保存停在落库边界（{@link holdNextSave}）。 */
+export async function heldSave(page: Page) {
+  await expect(page.locator('html')).toHaveAttribute('data-test-point', 'save-boundary');
+}

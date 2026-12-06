@@ -13,6 +13,8 @@ import {
   field,
   fillField,
   gate,
+  heldSave,
+  holdNextSave,
   holdPullLanding,
   login,
   mainMerger,
@@ -31,6 +33,8 @@ import {
  * 多标签页写入只落在预期的位置（ADMIN-US-250 AC#8、AC#9、AC#16，D-29，契约 C13）：两个标签页共用一个库，乙的写入在落库的同一个事务里
  * 核对写入时预期的分支（含激活次数）与记录基线（根 US-333、US-547）。按可控时序验收：在甲的拉取、切换与「调价」→「补货」→「调价」
  * 往返切换的各个时刻放行乙的写入，再逐分支读实际记录核对落点，不看提示是否出现。三个 Playwright 项目跑同一份文件（AC#15）。
+ * 经界面的保存（AC#8）由测试注入点 `save-boundary` 停在落库边界；表单打开时就记下了预期分支，停住期间甲的任何一次激活（含切回同一条分支）
+ * 都让放行后的保存被拒。
  */
 
 const branchText = (name: string) => t('分支：{v0}', { v0: name });
@@ -132,11 +136,10 @@ test('乙在受控时刻直接写入、带写入时预期的「调价」：甲�
 });
 
 /**
- * 乙在实体表单里点保存，交回它的结果：保存成功（对话框关闭）或被拒（对话框还在、输入保留、写明原因）。保存可能在点下之后立刻完成、
- * 对话框随即关闭，不先断言对话框还在。
+ * 乙点了保存之后的结局：保存成功（对话框关闭）或被拒（对话框还在、输入保留、写明原因）。保存可能在点下之后立刻完成、对话框随即关闭，
+ * 不先断言对话框还在。
  */
-async function saveForm(page: Page, value: string): Promise<'saved' | 'rejected'> {
-  await page.getByRole('button', { name: t('保存'), exact: true }).click();
+async function saveOutcome(page: Page, value: string): Promise<'saved' | 'rejected'> {
   const dialog = page.getByRole('tab', { name: t('基本信息'), exact: true });
   const errors = page.getByTestId('entity-detail-errors');
   await expect(async () => {
@@ -149,8 +152,27 @@ async function saveForm(page: Page, value: string): Promise<'saved' | 'rejected'
   return 'rejected';
 }
 
-for (const round of ['pull', 'round-trip'] as const) {
-  test(`乙的表单在甲${round === 'pull' ? '拉取' : '「调价」→「补货」→「调价」往返切换'}之前打开、之后保存：要么只落在「调价」上，要么被拒且输入原样保留并写明原因；各分支与主干上都没有落错的记录，没有落错位置的遮罩（AC#8）`, async ({
+/** 乙在实体表单里点保存，交回它的结局（{@link saveOutcome}）。 */
+async function saveForm(page: Page, value: string): Promise<'saved' | 'rejected'> {
+  await page.getByRole('button', { name: t('保存'), exact: true }).click();
+  return saveOutcome(page, value);
+}
+
+/** 预期分支不符时表单写明的原因：同一条分支被切走又切回（激活次数变了），或此刻已在另一条分支上（`@aiao/rxdb-model` 的词条）。 */
+const rejectedBecause = {
+  switched: /在编辑期间被切换过|was switched while you were editing/,
+  changed: /提交时预期的分支是|you started on branch/
+} as const;
+
+/** AC#8 的三轮：甲在乙的保存停住期间完成的操作，以及乙被拒时表单写明的原因。 */
+const rounds = [
+  { round: 'pull', title: '拉取', record: '乙在拉取时的', reason: rejectedBecause.switched },
+  { round: 'switch', title: '切到「补货」', record: '乙在切走时的', reason: rejectedBecause.changed },
+  { round: 'round-trip', title: '「调价」→「补货」→「调价」往返切换', record: '乙在往返时的', reason: rejectedBecause.switched }
+] as const;
+
+for (const { round, title, record, reason } of rounds) {
+  test(`乙的表单在甲${title}之前打开，保存停在落库边界期间甲${title}完成：放行后保存被拒，表单与输入原样保留并写明原因；各分支与主干上都没有这条记录，没有落错位置的遮罩（AC#8）`, async ({
     page,
     browser,
     baseURL
@@ -158,30 +180,38 @@ for (const round of ['pull', 'round-trip'] as const) {
     test.slow();
     await offerTestPoints(page);
     const { other, fixture } = await twoTabs(page, 'none');
-    const name = round === 'pull' ? '乙在拉取时的' : '乙在往返时的';
-    await unsavedForm(other, name);
+    await unsavedForm(other, record);
+    // 表单打开时已记下预期分支「调价」（含激活次数）；乙点保存，保存停在落库边界
+    const release = await holdNextSave(other);
+    await other.getByRole('button', { name: t('保存'), exact: true }).click();
+    await heldSave(other);
     if (round === 'pull') {
       const merger = await mainMerger(browser, baseURL, fixture);
       await merger.next();
       await merger.close();
       await startPullAndFinish(page);
+      // 甲的独占段在乙这边走完：乙的位置没变，遮罩撤下、落后数归零
+      await expect(gate(other)).toHaveCount(0, { timeout: 30_000 });
+      await expect(syncGroup(other).getByTestId('sync-pullable-count')).toHaveCount(0, { timeout: 30_000 });
     } else {
       await openBranch(page, '补货');
-      // 乙有未保存的输入、不跟随：先起 moved 遮罩；甲切回「调价」之后乙的位置没变，遮罩自动撤下
+      // 乙有未保存的输入、不跟随：起 moved 遮罩
       await expect(gate(other)).toHaveAttribute('data-reason', 'moved', { timeout: 20_000 });
-      await openBranch(page, '调价');
     }
-    // 乙停在「调价」上（往返之后位置看似没变）：等甲的独占段在乙这边走完、遮罩撤下，不点任何出路，直接保存
-    await expect(gate(other)).toHaveCount(0, { timeout: 30_000 });
-    await expect(syncGroup(other).getByTestId('sync-pullable-count')).toHaveCount(0, { timeout: 30_000 });
-    const outcome = await saveForm(other, name);
+    if (round === 'round-trip') {
+      // 甲切回「调价」：乙的位置看似没变，遮罩自动撤下；激活次数却变了
+      await openBranch(page, '调价');
+      await expect(gate(other)).toHaveCount(0, { timeout: 30_000 });
+    }
+    await release();
+    expect(await saveOutcome(other, record)).toBe('rejected');
+    await expect(other.getByTestId('entity-detail-errors')).toContainText(reason);
     await noMisplacedGate(page, other);
-    if (outcome === 'rejected') await expect(other.getByTestId('entity-detail-errors')).toContainText(/分支|branch/i);
     await other.close();
     await landed(page, {
-      pricing: names => expect(names.includes(name)).toBe(outcome === 'saved'),
-      restock: names => expect(names).not.toContain(name),
-      trunk: names => expect(names).not.toContain(name)
+      pricing: names => expect(names).not.toContain(record),
+      restock: names => expect(names).not.toContain(record),
+      trunk: names => expect(names).not.toContain(record)
     });
   });
 }
