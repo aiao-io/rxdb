@@ -24,6 +24,19 @@ test('30 次文件权限回调到用户可见确认卡的本机 P95 在 200ms �
     locale: 'en-US',
     serviceWorkers: 'block'
   });
+  const wire = { prompts: 0, starts: 0, failures: 0 };
+  page.on('websocket', socket => {
+    if (new URL(socket.url()).port !== new URL(gateway.url).port) return;
+    socket.on('framesent', ({ payload }) => {
+      if (typeof payload === 'string' && JSON.parse(payload).kind === 'prompt') wire.prompts++;
+    });
+    socket.on('framereceived', ({ payload }) => {
+      if (typeof payload !== 'string') return;
+      const { kind } = JSON.parse(payload);
+      if (kind === 'started') wire.starts++;
+      if (kind === 'failed' || kind === 'error') wire.failures++;
+    });
+  });
   const { win, launch } = createHelpers(page);
   await page.goto(desktop.origin + '/?boot=0');
   await win('finder').waitFor();
@@ -39,7 +52,35 @@ test('30 次文件权限回调到用户可见确认卡的本机 P95 在 200ms �
   clock.subscribe(received);
   t.after(() => clock.unsubscribe(received));
   await app.evaluate(element => {
-    window.__filePermission = { visible: [], observed: 0, lastIntersectionRatio: null };
+    const probe = (window.__filePermission = {
+      visible: [],
+      observed: 0,
+      lastIntersectionRatio: null,
+      clicks: 0,
+      submits: 0,
+      invalid: 0
+    });
+    element.addEventListener(
+      'click',
+      event => {
+        if (event.target.closest('button[type=submit]')?.form?.querySelector('textarea')) probe.clicks++;
+      },
+      true
+    );
+    element.addEventListener(
+      'submit',
+      event => {
+        if (event.target.querySelector('textarea')) probe.submits++;
+      },
+      true
+    );
+    element.addEventListener(
+      'invalid',
+      event => {
+        if (event.target.matches('textarea')) probe.invalid++;
+      },
+      true
+    );
     const seen = new WeakSet();
     const visible = new IntersectionObserver(
       entries => {
@@ -73,14 +114,24 @@ test('30 次文件权限回调到用户可见确认卡的本机 P95 在 200ms �
             controlPresent: !!element.querySelector('fieldset input'),
             controlsObserved: window.__filePermission.observed,
             controlsFullyVisible: window.__filePermission.visible.length,
-            lastIntersectionRatio: window.__filePermission.lastIntersectionRatio
+            lastIntersectionRatio: window.__filePermission.lastIntersectionRatio,
+            clicks: window.__filePermission.clicks,
+            submits: window.__filePermission.submits,
+            invalid: window.__filePermission.invalid,
+            composerLength: element.querySelector('textarea')?.value.length ?? null
           }),
           undefined,
           { timeout: 1_000 }
         )
         .catch(() => null);
       t.diagnostic(
-        JSON.stringify({ sample: index + 1, modelRequests: requests.length, sdkCallbacks: start.length, browserProbe })
+        JSON.stringify({
+          sample: index + 1,
+          modelRequests: requests.length,
+          sdkCallbacks: start.length,
+          wire,
+          browserProbe
+        })
       );
       throw error;
     }
