@@ -1,5 +1,13 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 Mac 更新指引的新 Web 构建与回归
+
+`b7479b9f8` 实际执行 Web 完整单测 **3072/3072**，240 个文件全部通过，行／分支覆盖率 **95.78%／86.93%**。正式构建生成 `main-2EYMPIV3.js`；Chromium 的备忘录、外壳、原生 CSP 和启动资源恢复 **4/4**、零重试，扫描 **382** 个文本文件无敏感密钥命中。仅是完整 Web 单测、构建和定向候选验证，不替代整机断网、原生安装、生产或新入口的完整产品门禁。[产物与原始结果](evidence/2026-12-06/web-mac-update-guidance-build-and-smoke.json)。
+
+## 2026-12-06 网关权限确认卡独立复核
+
+冻结 `ea0300d89` 的产品门禁首轮在确认卡第 1 次操作缺失模型请求和 SDK 回调（主冒烟仍 **77/77**）。对同一产物仅复跑该测试，代码未变，取得 30 个样本，P95 **18.48 ms**（门槛 200 ms）；没有定位到首轮根因。在新 Web 入口 `main-2EYMPIV3.js` 串行跑完整网关浏览器套件，**9/10、0 跳过**，退出 **1**；未记为通过。独立复核不改写首轮聚合结果，也不代替实际跨机链路。[首轮诊断、独立样本与最新套件](evidence/2026-12-06/gateway-file-permission-frozen-recheck.json)。
+
 ## 2026-12-06 备忘录与 Dock 合并候选的产品门禁和冷启动
 
 冻结提交 `ea0300d89` 上，串行 `aiao-desktop:verify` **未通过**（退出 **1**，30m 50s，本机缓存 53/76）。桌面 Chromium **77/77**，零重试。失败目标：`aiao-desktop:gateway-browser-test`。 [main-PAKCHRAE.js 产品门禁回执](evidence/2026-12-06/product-verify-notes-dock-candidate.json)。

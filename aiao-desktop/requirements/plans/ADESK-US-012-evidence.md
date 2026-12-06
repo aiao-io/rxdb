@@ -2,6 +2,8 @@
 
 [用户故事](../stories/platform/ADESK-US-012-tauri-update-and-uninstall.md)
 
+2026-12-06 的 Mac 暂存更新提示在 `b7479b9f8` 通过 Web 全量单测 **3072/3072**、正式构建和四组浏览器定向回归。[独立产物回执](../evidence/2026-12-06/web-mac-update-guidance-build-and-smoke.json)；这一构建没有替换预留原生候选，不计新版 Finder、正式分发或 Windows 通过。
+
 2026-12-02 用 bundle ID 相同的 `0.1.1` 调试应用包替换 `0.1.0`。新版原生进程打开原 SQLite 文件，在 Finder 读回旧版创建并从备份恢复的目录，页面错误为零。安装器升级流程、schema 迁移失败恢复和卸载选项待验收。 [应用包版本和重开结果](../evidence/2026-12-02/native-tauri-app-upgrade.json)
 
 2026-12-03 在 macOS 隔离候选里测试编辑区的 `⌘Q`。重复按键只显示一次保存提示，取消后可继续编辑，保存退出后重开自动恢复原文档与正文。系统窗口菜单的关闭命令也触发保存，退出后 SQLite 检查通过，磁盘文件和布局记录与保存结果一致。上一候选另有系统应用菜单退出后保存与重开的证据。升级发起的退出协商、Windows 与签名安装包继续验收。[退出恢复记录](../evidence/2026-12-03/native-exit-recovery.json)

@@ -132,7 +132,7 @@
     "failedTargets": [
       "aiao-desktop:gateway-browser-test"
     ],
-    "notRunBecauseDependencyFailed": []
+    "notRunBecauseDependencyFailed": ["aiao-desktop:verify"]
   },
   "chromium": {
     "aiao-desktop-e2e:e2e": {
