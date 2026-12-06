@@ -1,32 +1,31 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { enterWorkbench, secondTab } from '../support/index.js';
 import {
   chooseLocale,
   createCategory,
-  expectActionIcon,
-  expectListHasRows,
+  expect,
   expectStoredPreferences,
+  gotoWorkbench,
+  openApp,
+  openAppInEnglish,
   openPreferences,
-  resetE2eState
-} from './e2e-utils.js';
+  test
+} from './app-support.js';
 
-const DB_NAME_KEY = '__aiao_e2e_db_name__';
+/**
+ * 工作台国际化的既有用例，由 `apps/react-e2e/src/i18n.spec.ts` 搬来（ADMIN-US-267 步骤一）：改跑全栈基座、以工作台为数据面，断言不变，
+ * 只换地址与定位——`/local/…` 换成站点根下的工作台地址，`/local` 首页换成站点根落到的概览（ADMIN-US-247），侧栏换成工作台菜单
+ * （`space-search`、`space-backup`），搜索页是协作包的原生 DOM 页（文案、实体与字段标签取协作界面的词条），第二个标签页直接共用
+ * 同一浏览器上下文里的工作台副本。
+ *
+ * @remarks 按 ADMIN-US-267 AC#9 删去（不在工作台上改写）：首页入口的断言（`/local` 首页不再存在）与备份恢复的步骤（D-29 之后工作台没有
+ * 从备份恢复）。「英文浏览器的语言偏好」自己把浏览器语言设为 en-US，登录页因此是英文的，经 {@link openAppInEnglish} 登录。
+ */
 
 async function setLocale(page: Page, locale: 'zh-Hans' | 'en'): Promise<void> {
   // 语言部件默认不在顶栏（D-26）：经偏好抽屉的语言选择切换
   await chooseLocale(page, locale);
   await expectStoredPreferences(page, { app: { locale } });
-}
-
-async function shareDatabase(source: Page, target: Page): Promise<void> {
-  const dbName = await source.evaluate(key => sessionStorage.getItem(key) ?? localStorage.getItem(key), DB_NAME_KEY);
-  if (dbName === null) throw new Error('e2e 隔离库名缺失');
-  await target.addInitScript(
-    ({ key, dbName }) => {
-      sessionStorage.setItem(key, dbName);
-      localStorage.setItem(key, dbName);
-    },
-    { key: DB_NAME_KEY, dbName }
-  );
 }
 
 async function tableHeaders(page: Page): Promise<string[]> {
@@ -75,36 +74,26 @@ async function categorySnapshot(page: Page, locale: string) {
     }, locale);
 }
 
-async function downloadBackup(page: Page): Promise<string> {
-  const downloading = page.waitForEvent('download');
-  await page.getByTestId('backup-start').click();
-  const download = await downloading;
-  const archive = await download.path();
-  if (archive === null) throw new Error('备份下载文件缺失');
-  return archive;
-}
-
 test.describe('英文浏览器的语言偏好', () => {
   test.use({ locale: 'en-US' });
 
-  test('首次访问跟随浏览器，保存中文后刷新，清除后恢复英文', async ({ page }) => {
-    await resetE2eState(page);
-    await page.goto('/local');
+  test('首次访问跟随浏览器，保存中文后刷新，清除后恢复英文', async ({ page, workbench }) => {
+    await openAppInEnglish(page, workbench, '/');
     const language = page.locator('html');
     const description = page.locator('meta[name="description"]');
-    const englishHeading = page.getByRole('heading', { name: 'Get started with your workbench', exact: true });
+    const englishHeading = page.getByRole('heading', { name: 'Overview', exact: true });
     const englishDescription =
       'A local-first, model-driven RxDB workbench for creating, editing, filtering, backing up and restoring data.';
     await expect(englishHeading).toBeVisible();
     await expect(language).toHaveAttribute('lang', 'en');
-    await expect(page).toHaveTitle('Model-driven data workbench');
+    await expect(page).toHaveTitle('Overview · Workbench');
     await expect(description).toHaveAttribute('content', englishDescription);
 
     await setLocale(page, 'zh-Hans');
     await page.reload();
-    await expect(page.getByRole('heading', { name: '开始使用工作台', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '概览', exact: true })).toBeVisible();
     await expect(language).toHaveAttribute('lang', 'zh-Hans');
-    await expect(page).toHaveTitle('模型驱动数据工作台');
+    await expect(page).toHaveTitle('概览 · 工作台');
     await expect(description).toHaveAttribute('content', /模型驱动本地数据工作台/);
 
     const drawer = await openPreferences(page);
@@ -115,30 +104,26 @@ test.describe('英文浏览器的语言偏好', () => {
     await page.reload();
     await expect(englishHeading).toBeVisible();
     await expect(language).toHaveAttribute('lang', 'en');
-    await expect(page).toHaveTitle('Model-driven data workbench');
+    await expect(page).toHaveTitle('Overview · Workbench');
     await expect(description).toHaveAttribute('content', englishDescription);
   });
 });
 
 test.describe('工作台完整国际化', () => {
-  test.beforeEach(async ({ page }) => {
-    await resetE2eState(page);
-  });
-
-  test('同一语言切换更新首页、品牌、导航、模型字段和扩展偏好', async ({ page }) => {
-    await page.goto('/local');
-    await expect(page.getByRole('heading', { name: '开始使用工作台', exact: true })).toBeVisible();
+  test('同一语言切换更新首页、品牌、导航、模型字段和扩展偏好', async ({ page, workbench }) => {
+    await openApp(page, workbench, '/');
+    await expect(page.getByRole('heading', { name: '概览', exact: true })).toBeVisible();
     const origin = await page.evaluate(() => performance.timeOrigin);
     await setLocale(page, 'en');
-    await expect(page.getByRole('heading', { name: 'Get started with your workbench' })).toBeVisible();
-    await expect(page).toHaveTitle('Model-driven data workbench');
+    await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+    await expect(page).toHaveTitle('Overview · Workbench');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       'content',
       'A local-first, model-driven RxDB workbench for creating, editing, filtering, backing up and restoring data.'
     );
     await expect(page.getByRole('link', { name: 'Workbench', exact: true })).toBeVisible();
     await expect(page.getByTestId('admin-menu').getByRole('link', { name: 'Asset categories' })).toBeVisible();
-    await expect(page.getByTestId('backup-nav-link')).toContainText('Backup / Restore');
+    await expect(page.getByTestId('space-backup').first()).toContainText('Backup');
     expect(await page.evaluate(() => performance.timeOrigin)).toBe(origin);
 
     const drawer = await openPreferences(page);
@@ -185,17 +170,18 @@ test.describe('工作台完整国际化', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog', { name: 'Filter', exact: true })).toBeHidden();
 
-    await page.getByTestId('search-nav-link').click();
+    // 工作台的搜索结果与命令面板写的是协作界面的实体与字段标签（分类 · 名称，ADMIN-US-247）
+    await page.getByTestId('space-search').first().click();
     await page.getByTestId('search-input').fill('办公设备');
     await expect(page.getByTestId('search-result')).toHaveCount(1);
-    await expect(page.getByTestId('search-result')).toContainText('Asset categories · Category name');
+    await expect(page.getByTestId('search-result')).toContainText('Category · Name');
     await expect(page.getByTestId('search-result')).toContainText('办公设备');
 
     await page.keyboard.press('ControlOrMeta+k');
     await page.getByTestId('admin-palette-input').fill('办公设备');
     await expect(
       page.getByRole('group', { name: 'Records', exact: true }).getByTestId('admin-palette-option')
-    ).toContainText('Asset categories · Category name');
+    ).toContainText('Category · Name');
     await page.keyboard.press('Escape');
 
     await page.getByTestId('admin-menu').getByRole('link', { name: 'Assets' }).click();
@@ -209,48 +195,42 @@ test.describe('工作台完整国际化', () => {
     await expect(page.getByRole('group', { name: 'Status', exact: true }).getByRole('textbox')).toHaveValue('在用');
   });
 
-  test('搜索与既有页签即时翻译，刷新后保留语言', async ({ page }) => {
-    await page.goto('/local/search');
+  test('搜索与既有页签即时翻译，刷新后保留语言', async ({ page, workbench }) => {
+    await openApp(page, workbench, '/search');
     await expect(page.getByTestId('admin-tabbar')).toContainText('搜索');
-    await page.getByTestId('backup-nav-link').click();
-    await expect(page.getByTestId('admin-tabbar')).toContainText('备份 / 恢复');
+    await page.getByTestId('space-backup').first().click();
+    await expect(page.getByTestId('admin-tabbar')).toContainText('备份');
     await setLocale(page, 'en');
     await expect(page.getByTestId('admin-tabbar')).toContainText('Search');
-    await expect(page.getByTestId('admin-tabbar')).toContainText('Backup / Restore');
-    await expect(page.getByTestId('admin-tabbar')).not.toContainText('备份 / 恢复');
+    await expect(page.getByTestId('admin-tabbar')).toContainText('Backup');
+    await expect(page.getByTestId('admin-tabbar')).not.toContainText('备份');
     await expect(page.getByRole('heading', { name: 'Backup', exact: true })).toBeVisible();
-    await expect(page.getByTestId('restore-input')).toHaveAttribute('aria-label', 'Choose a backup archive');
 
-    await page.getByTestId('search-nav-link').click();
-    await expect(page.getByTestId('search-input')).toHaveAttribute(
-      'placeholder',
-      'Search categories, assets, and maintenance records…'
-    );
+    await page.getByTestId('space-search').first().click();
+    await expect(page.getByTestId('search-input')).toHaveAttribute('placeholder', 'Type a keyword to search records');
     await page.getByTestId('search-input').fill('no-such-workbench-record');
-    await expect(page.getByTestId('search-results')).toContainText('No matching results');
+    // 工作台搜索页的无结果说明在状态行（search-state），不在结果列表里
+    await expect(page.getByTestId('search-state')).toContainText('No matching records');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.getByTestId('search-input')).toHaveAttribute(
-      'placeholder',
-      'Search categories, assets, and maintenance records…'
-    );
+    await expect(page.getByTestId('search-input')).toHaveAttribute('placeholder', 'Type a keyword to search records');
     await setLocale(page, 'zh-Hans');
     await expect(page.getByTestId('admin-tabbar')).toContainText('搜索');
-    await expect(page.getByTestId('admin-tabbar')).toContainText('备份 / 恢复');
+    await expect(page.getByTestId('admin-tabbar')).toContainText('备份');
     await expect(page).toHaveTitle('搜索 · 工作台');
-    await page.goto('/local/entities/assets/Unknown');
+    await gotoWorkbench(page, '/entities/assets/Unknown');
     await setLocale(page, 'en');
     await expect(page.getByTestId('entity-load-failed')).toContainText('Loading failed');
     await expect(page.getByTestId('entity-load-failed')).toContainText('Entity assets/Unknown was not found.');
   });
 
-  test('跨标签切换更新已打开的表单和标签，保留输入内容和关联选择', async ({ page, context }) => {
-    await page.goto('/local/entities/assets/AssetCategory');
+  test('跨标签切换更新已打开的表单和标签，保留输入内容和关联选择', async ({ page, workbench }) => {
+    await openApp(page, workbench, '/entities/assets/AssetCategory');
     await createCategory(page, '跨标签分类');
     await setLocale(page, 'en');
-    const second = await context.newPage();
-    await shareDatabase(page, second);
-    await second.goto('/local/entities/assets/Asset');
+    // 同一浏览器上下文的另一个标签页：工作台副本与当前分支按浏览器上下文共用，不用再带库名
+    const second = await secondTab(page, '/entities/assets/Asset');
+    await enterWorkbench(second);
     await expect(second.locator('html')).toHaveAttribute('lang', 'en');
     await second.getByRole('button', { name: '+ New', exact: true }).click();
     await second.getByRole('group', { name: 'Name' }).getByRole('textbox').fill('Untranslated user content');
@@ -268,59 +248,5 @@ test.describe('工作台完整国际化', () => {
     await expect(second.getByRole('group', { name: '状态', exact: true }).getByRole('textbox')).toHaveValue('在用');
     await expect(second.getByTestId('admin-tabbar')).toContainText('资产');
     await second.close();
-  });
-
-  test('已有恢复错误在切换语言后重新翻译', async ({ page }) => {
-    await page.goto('/local/backup');
-    await setLocale(page, 'en');
-    await page.getByTestId('restore-input').setInputFiles({
-      name: 'corrupt.rxdb-backup',
-      mimeType: 'application/octet-stream',
-      buffer: Buffer.from('not a workbench backup')
-    });
-    await expect(page.getByTestId('restore-result').getByRole('alert')).toHaveText(
-      'The archive is damaged or is not a valid workbench backup.'
-    );
-    await setLocale(page, 'zh-Hans');
-    await expect(page.getByTestId('restore-result').getByRole('alert')).toContainText('归档文件损坏');
-  });
-
-  test('首页切换语言并刷新后仍可向空工作台恢复备份', async ({ page, browser }) => {
-    await page.goto('/local/entities/assets/AssetCategory');
-    await createCategory(page, '恢复后保留的中文内容');
-    await page.goto('/local/backup');
-    const archive = await downloadBackup(page);
-    // 全新的浏览器上下文也要带上登录状态：全站都要登录
-    const freshContext = await browser.newContext({ storageState: process.env['ADMIN_E2E_AUTH_STATE'] });
-    const fresh = await freshContext.newPage();
-    try {
-      await resetE2eState(fresh);
-      await fresh.goto('/local');
-      await setLocale(fresh, 'en');
-      await fresh.reload();
-      await expect(fresh.locator('html')).toHaveAttribute('lang', 'en');
-      await fresh.getByRole('link', { name: 'Restore from backup', exact: true }).click();
-      await fresh.getByTestId('restore-input').setInputFiles(archive);
-      await expect(fresh.getByTestId('restore-result')).toContainText('Restore complete');
-      await fresh.getByTestId('admin-menu').getByRole('link', { name: 'Asset categories' }).click();
-      await expect(fresh.getByRole('button', { name: '+ New', exact: true })).toBeVisible();
-      await expect(fresh.getByTestId('entity-empty-state')).toHaveCount(0);
-      await expect.poll(() => tableHeaders(fresh)).toEqual(expect.arrayContaining(['Category name', 'Actions']));
-      await expectListHasRows(fresh, { name: '恢复后保留的中文内容' });
-      const edit = await expectActionIcon(fresh, 'view-action');
-      await fresh.mouse.click(edit.x, edit.y);
-      // 记录是异步灌进表单的：先等原值出现再改，否则填值会撞在灌值中间（拼成「原值 + 新值」）
-      const categoryName = fresh.getByRole('group', { name: 'Category name' }).getByRole('textbox');
-      await expect(categoryName).toHaveValue('恢复后保留的中文内容');
-      await categoryName.fill('恢复后继续编辑');
-      await fresh.getByRole('button', { name: 'Save', exact: true }).click();
-      await expect(fresh.getByRole('tab', { name: 'Basic information', exact: true })).toHaveCount(0);
-      await expect(fresh.getByTestId('save-toast')).toContainText('Saved');
-      await expectListHasRows(fresh, { name: '恢复后继续编辑' });
-      await fresh.reload();
-      await expectListHasRows(fresh, { name: '恢复后继续编辑' });
-    } finally {
-      await freshContext.close();
-    }
   });
 });

@@ -1,31 +1,61 @@
-import { expect, test, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
-import { join } from 'node:path';
+import { test as base, expect, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
+import { roleFixture, type RoleFixture } from '../fixtures.js';
+import { enterWorkbench, freshOtp, login, preferencesKey } from '../support/index.js';
 
 /**
- * 三框架 Admin 模板的 e2e 共享工具。
+ * 三端应用的既有用例（原 `apps/react-e2e/src/`，ADMIN-US-267 步骤一）改跑全栈基座的共享助手：每个 worker 向夹具服务要一组角色夹具
+ * （无需审核的主干保护），用例以其中的编辑者经全局登录页登录、进入工作台，再打开要测的工作台地址。用例只在此设备上编辑、不推送，
+ * 工作台副本按浏览器上下文分开，同一 worker 里的用例互不干扰。
  *
- * @remarks `resetE2eState` 与三端 demo 同款语义：init script 只在首次文档加载时
- * 移除数据库名，同一测试内的 reload 保留已生成的名字——既隔离跨测试数据，
- * 也验证刷新后的持久化。VTable 表格画在 canvas 上，行不可 DOM 定位，
- * 操作列图标按场景树换算坐标后点击（findActionIcon 与 dev-rxdb-react-e2e 同款）。
+ * @remarks VTable 表格画在 canvas 上，行不可 DOM 定位，操作列图标按场景树换算坐标后点击（{@link expectActionIcon}）。
  */
-
-const E2E_DB_NAME_STORAGE_KEY = '__aiao_e2e_db_name__';
-const E2E_RESET_MARKER = '__aiao_e2e_state_reset__';
-
-/** 为当前 Playwright context 建立一次性的数据库隔离边界。 */
-export async function resetE2eState(page: Page): Promise<void> {
-  await page.addInitScript(
-    ({ dbNameStorageKey, resetMarker }) => {
-      if (window.sessionStorage.getItem(resetMarker) !== '1') {
-        window.localStorage.removeItem(dbNameStorageKey);
-        window.sessionStorage.removeItem(dbNameStorageKey);
-        window.sessionStorage.setItem(resetMarker, '1');
+export const test = base.extend<object, { workbench: RoleFixture }>({
+  workbench: [
+    async ({ playwright }, use) => {
+      const request = await playwright.request.newContext();
+      try {
+        await use(await roleFixture(request, 0, 'none'));
+      } finally {
+        await request.dispose();
       }
     },
-    { dbNameStorageKey: E2E_DB_NAME_STORAGE_KEY, resetMarker: E2E_RESET_MARKER }
-  );
+    { scope: 'worker' }
+  ]
+});
+export { expect };
+
+/** 用例用的账号：编辑者（可写，侧栏没有只给管理员的「设置」组）。 */
+export type AppAccount = RoleFixture['accounts']['editor'];
+
+/**
+ * 以夹具里的编辑者（或给定账号）登录、等进入工作台，再打开 `path`（默认停在站点根落到的概览）。同一账号每次登录签出新的验证码。
+ * @param page - 页面
+ * @param workbench - worker 的角色夹具
+ * @param path - 登录之后打开的工作台地址
+ * @param account - 登录的账号，默认编辑者
+ */
+export async function openApp(page: Page, workbench: RoleFixture, path = '/', account?: AppAccount): Promise<void> {
+  const request = page.context().request;
+  await login(page, await freshOtp(request, account ?? workbench.accounts.editor), path);
+  await enterWorkbench(page);
 }
+
+/** 另一个浏览器上下文（另一个浏览器 profile）以同一账号登录并进入工作台，停在 `path`。用完由调用方关闭。 */
+export async function freshContextPage(
+  browser: Browser,
+  baseURL: string | undefined,
+  workbench: RoleFixture,
+  path = '/',
+  account?: AppAccount
+): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext({ baseURL });
+  const page = await context.newPage();
+  await openApp(page, workbench, path, account);
+  return { context, page };
+}
+
+/** 外壳偏好的存储键：当前 Playwright 项目对应应用的 `<storagePrefix>.preferences`。 */
+export const preferencesStorageKey = preferencesKey;
 
 /** 表格某行操作列图标在页面上的点击坐标，连同该行记录 id。 */
 interface ActionIconHit {
@@ -37,8 +67,7 @@ interface ActionIconHit {
 /**
  * 定位表格第 `row` 行操作列里名为 `iconName` 的图标；该行不渲染此图标时返回 `null`。
  *
- * @remarks 图标不是 DOM 节点：VTable 把实例挂在 canvas 的 `__vtable__` 上，
- * 从场景树按图标 `name` 取包围盒换算成页面坐标，按真实位置点击。
+ * @remarks 图标不是 DOM 节点：VTable 把实例挂在 canvas 的 `__vtable__` 上，从场景树按图标 `name` 取包围盒换算成页面坐标，按真实位置点击。
  */
 async function findActionIcon(page: Page, iconName: string, row = 1): Promise<ActionIconHit | null> {
   interface SceneNode {
@@ -108,7 +137,7 @@ export async function openCreateDialog(page: Page): Promise<void> {
   await expect(page.getByRole('tab', { name: '基本信息' })).toBeVisible();
 }
 
-/** 在打开的对话框中填一个文本字段并保存，等待对话框关闭。 */
+/** 在打开的对话框中填一个文本字段（不保存）。 */
 export async function fillField(page: Page, fieldName: string, value: string): Promise<Locator> {
   const field = page.getByRole('group', { name: fieldName }).getByRole('textbox');
   await field.fill(value);
@@ -132,7 +161,7 @@ export async function createAsset(page: Page, name: string, category: string): P
   await expect(page.getByRole('tab', { name: '基本信息' })).toHaveCount(0);
 }
 
-/** 空列表：空态容器可见（内含「暂无数据」与录入引导；组件的默认空态经 CSS 隐藏但仍占 DOM）。 */
+/** 空列表：空态容器可见（内含「暂无数据」与录入引导）。 */
 export async function expectListEmpty(page: Page): Promise<void> {
   await expect(page.getByTestId('entity-empty-state')).toBeVisible();
 }
@@ -151,10 +180,9 @@ async function readListRecords(page: Page, fields: readonly string[]): Promise<A
 }
 
 /**
- * 列表有数据：从画布上的真实表格实例读到记录。空态不在 DOM 不是正向证据——实体页还没挂载、
- * 列表在加载或加载失败时它同样不在（行画在 canvas 上，不可 DOM 定位）。
+ * 列表有数据：从画布上的真实表格实例读到记录。空态不在 DOM 不是正向证据——实体页还没挂载、列表在加载或加载失败时它同样不在。
  * @param page - 页面。
- * @param expected - 给出时要求某一行的这些字段与之相等，数据保留类用例用它核对原记录的身份与值。
+ * @param expected - 给出时要求某一行的这些字段与之相等。
  */
 export async function expectListHasRows(page: Page, expected: Record<string, unknown> = {}): Promise<void> {
   await expect(page.getByTestId('entity-empty-state')).toHaveCount(0);
@@ -174,11 +202,6 @@ export async function expectFilteredCount(page: Page, count: number): Promise<vo
   await expect(page.getByText(`${count} 条记录`)).toBeVisible();
 }
 
-/** 外壳偏好的存储键（`workbench-shell.ts` 的 `WORKBENCH_STORAGE_PREFIX` + `.preferences`）。 */
-export function preferencesStorageKey(): string {
-  return `${test.info().config.metadata['storagePrefix']}.preferences`;
-}
-
 /** 读取已持久化的偏好差异（只含与默认值不同的部分）；没有写过时为 `null`。 */
 export async function storedPreferenceValues(page: Page): Promise<unknown> {
   const raw = await page.evaluate(key => window.localStorage.getItem(key), preferencesStorageKey());
@@ -193,7 +216,7 @@ export async function expectStoredPreferences(page: Page, expected: Record<strin
 
 /**
  * 把顶栏默认收起的平台部件（语言、时区、主题、全屏、刷新、锁屏；D-26，ADMIN-US-227）在这个浏览器上下文里全部打开：
- * 首次文档加载之前写入偏好差异 `widget.hidden: []`，之后用例照旧点顶栏上的部件。只在还没存过偏好时写，不覆盖用例自己存的偏好。
+ * 首次文档加载之前写入偏好差异 `widget.hidden: []`。只在还没存过偏好时写，不覆盖用例自己存的偏好。
  */
 export async function showAllHeaderWidgets(page: Page): Promise<void> {
   await page.addInitScript(key => {
@@ -211,8 +234,7 @@ export async function openPreferences(page: Page): Promise<Locator> {
 }
 
 /**
- * 经偏好抽屉「通用」页签的语言选择切换界面语言（D-26：语言部件默认不在顶栏，ADMIN-US-227），等 `<html lang>` 跟上、抽屉关上。
- * 页签按位置取（第四个是「通用」），中英文界面下都能用。
+ * 经偏好抽屉「通用」页签的语言选择切换界面语言，等 `<html lang>` 跟上、抽屉关上。页签按位置取（第四个是「通用」）。
  */
 export async function chooseLocale(page: Page, locale: 'zh-Hans' | 'en'): Promise<void> {
   const drawer = await openPreferences(page);
@@ -244,22 +266,47 @@ export async function settleAnimations(page: Page): Promise<void> {
   });
 }
 
-/** 经备份页备份当前库，把下载的归档存进 `dir`，返回文件路径（US-527）。 */
-export async function backupToFile(page: Page, dir: string): Promise<string> {
-  await page.goto('/local/backup');
-  const downloadPromise = page.waitForEvent('download');
-  await page.getByTestId('backup-start').click();
-  const download = await downloadPromise;
-  const file = join(dir, download.suggestedFilename());
-  await download.saveAs(file);
-  await expect(page.getByTestId('backup-result')).toContainText('备份成功');
-  return file;
+/**
+ * 整页打开工作台里的另一个地址（取代旧用例的 `page.goto('/local/…')`）：等进入工作台完成再交还——进入期间的重绘会清空已经开始填的表单。
+ * @param page - 已登录、进过工作台的页面
+ * @param path - 工作台地址，如 `/entities/assets/Asset`
+ */
+export async function gotoWorkbench(page: Page, path: string): Promise<void> {
+  await page.goto(path);
+  await enterWorkbench(page);
 }
 
-/** 全新的浏览器上下文（另一个浏览器 profile），带上登录状态：全站都要登录。 */
-export async function freshContextPage(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ storageState: process.env['ADMIN_E2E_AUTH_STATE'] });
-  const page = await context.newPage();
-  await resetE2eState(page);
-  return { context, page };
+/**
+ * 浏览器语言是英文、Playwright 项目是中文时的 {@link openApp}（用例自己 `test.use({ locale: 'en-US' })`）：登录页跟随浏览器语言显示
+ * 英文，按英文标签填写邮箱与验证码；按项目语言取文案的 `t()` 在这里取到的是中文，用不上。
+ * @param page - 页面
+ * @param workbench - worker 的角色夹具
+ * @param path - 登录之后打开的工作台地址
+ * @param account - 登录的账号，默认编辑者
+ */
+export async function openAppInEnglish(
+  page: Page,
+  workbench: RoleFixture,
+  path = '/',
+  account?: AppAccount
+): Promise<void> {
+  const { email, otp } = await freshOtp(page.context().request, account ?? workbench.accounts.editor);
+  await page.goto(`/login?redirect=${encodeURIComponent(path)}`);
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByLabel('Verification code', { exact: true }).fill(otp);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByTestId('account-menu').locator('summary')).toContainText(email, { timeout: 15_000 });
+  await enterWorkbench(page);
+}
+
+/**
+ * 概览各统计卡的记录数之和（工作台副本当前分支的记录总数，含未推送的修改）；卡片还没出现、或还有卡片没读到计数时为 `null`。
+ * @param page - 停在工作台概览上的页面
+ */
+export async function dashboardRecordTotal(page: Page): Promise<number | null> {
+  const counts = await page
+    .getByTestId('dashboard-metric-card')
+    .evaluateAll(cards => cards.map(card => (card as HTMLElement).dataset['count']));
+  if (counts.length === 0 || counts.some(count => count === undefined)) return null;
+  return counts.reduce((sum, count) => sum + Number(count), 0);
 }

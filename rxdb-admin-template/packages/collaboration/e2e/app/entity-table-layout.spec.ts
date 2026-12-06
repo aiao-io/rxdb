@@ -1,13 +1,23 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import {
   chooseLocale,
   createAsset,
   createCategory,
+  expect,
   expectListHasRows,
+  gotoWorkbench,
+  openApp,
   openCreateDialog,
-  resetE2eState,
-  settleAnimations
-} from './e2e-utils.js';
+  settleAnimations,
+  test
+} from './app-support.js';
+
+/**
+ * 实体表格的布局：铺满内容区、表格内部滚动、横向滚动条、列宽拖动、操作列宽度与新增弹窗的高度。
+ *
+ * @remarks 由 `apps/react-e2e/src/entity-table-layout.spec.ts` 移来（ADMIN-US-267 步骤一）：改跑全栈基座，以夹具编辑者登录、在共享工作台的
+ * `/entities/assets/…` 上跑，断言不变，只换地址与定位（表格上沿的参照由本机数据横幅换成实体页上方协作界面的上下文区）。
+ */
 
 async function expectTableFillsContent(page: Page): Promise<void> {
   await expect
@@ -19,9 +29,9 @@ async function expectTableFillsContent(page: Page): Promise<void> {
         .evaluate(canvas => {
           const content = document.querySelector<HTMLElement>('.admin-content')!;
           const shell = document.querySelector<HTMLElement>('[data-testid="entity-shell"]')!;
-          // 本机数据页上方有「本机数据（未同步）」横幅（ADMIN-US-237）：表格从横幅下沿开始铺
-          const banner = document.querySelector<HTMLElement>('[data-testid="local-data-banner"]');
-          const top = banner ? banner.getBoundingClientRect().bottom : content.getBoundingClientRect().top;
+          // 工作台实体页上方是协作界面的上下文区（ADMIN-US-238，没有要说明的事时不占位）：表格从它的下沿开始铺
+          const context = document.querySelector<HTMLElement>('[data-testid="space-page"] .collaboration');
+          const top = context ? context.getBoundingClientRect().bottom : content.getBoundingClientRect().top;
           return Math.max(
             Math.abs(shell.getBoundingClientRect().top - top),
             Math.abs(canvas.getBoundingClientRect().bottom - content.getBoundingClientRect().bottom),
@@ -33,12 +43,11 @@ async function expectTableFillsContent(page: Page): Promise<void> {
     .toBeLessThanOrEqual(1);
 }
 
-test.beforeEach(async ({ page }) => {
-  await resetE2eState(page);
+test.beforeEach(async ({ page, workbench }) => {
   await page.setViewportSize({ width: 1024, height: 720 });
-  await page.goto('/local/entities/assets/AssetCategory');
+  await openApp(page, workbench, '/entities/assets/AssetCategory');
   await createCategory(page, '布局测试分类');
-  await page.goto('/local/entities/assets/Asset');
+  await gotoWorkbench(page, '/entities/assets/Asset');
   await expect(page.getByTestId('entity-empty-state')).toBeVisible();
 });
 

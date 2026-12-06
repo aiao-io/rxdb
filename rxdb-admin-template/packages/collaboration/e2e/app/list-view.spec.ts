@@ -1,5 +1,12 @@
-import { expect, test, type Page } from '@playwright/test';
-import { createCategory, expectActionIcon, fillField, openCreateDialog, resetE2eState } from './e2e-utils.js';
+import type { Page } from '@playwright/test';
+import { createCategory, expect, expectActionIcon, fillField, openApp, openCreateDialog, test } from './app-support.js';
+
+/**
+ * 实体列表的视图操作：新增对话框拖动、字段配置、排序、分组与弹层定位。
+ *
+ * @remarks 由 `apps/react-e2e/src/list-view.spec.ts` 移来（ADMIN-US-267 步骤一）：改跑全栈基座，以夹具编辑者登录、在共享工作台的
+ * `/entities/assets/AssetCategory` 上跑，断言不变，只换地址与定位。
+ */
 
 async function snapshot(page: Page) {
   return page
@@ -46,9 +53,8 @@ async function chooseViewOption(page: Page, label: string, name: string): Promis
   await page.getByRole('option', { name, exact: true }).click();
 }
 
-test('新增对话框拖到视口边缘后仍可取消', async ({ page }) => {
-  await resetE2eState(page);
-  await page.goto('/local/entities/assets/AssetCategory');
+test('新增对话框拖到视口边缘后仍可取消', async ({ page, workbench }) => {
+  await openApp(page, workbench, '/entities/assets/AssetCategory');
   await openCreateDialog(page);
 
   const dialog = page.getByRole('dialog');
@@ -79,9 +85,8 @@ test('新增对话框拖到视口边缘后仍可取消', async ({ page }) => {
   await expect(dialog).toHaveCount(0);
 });
 
-test('字段配置、排序和空值分组在真实表格中可操作，分组后仍可编辑', async ({ page }) => {
-  await resetE2eState(page);
-  await page.goto('/local/entities/assets/AssetCategory');
+test('字段配置、排序和空值分组在真实表格中可操作，分组后仍可编辑', async ({ page, workbench }) => {
+  await openApp(page, workbench, '/entities/assets/AssetCategory');
   await createCategory(page, 'beta');
   await createCategory(page, 'alpha');
 
@@ -148,9 +153,8 @@ test('字段配置、排序和空值分组在真实表格中可操作，分组�
   await expectSnapshot(page, value => expect(value.fields.includes('description')).toBe(false));
 });
 
-test('字段开关和排序分组弹层在桌面及窄屏完整可见，支持 Escape 关闭', async ({ page }) => {
-  await resetE2eState(page);
-  await page.goto('/local/entities/assets/AssetCategory');
+test('字段开关和排序分组弹层在桌面及窄屏完整可见，支持 Escape 关闭', async ({ page, workbench }) => {
+  await openApp(page, workbench, '/entities/assets/AssetCategory');
   await createCategory(page, '弹层定位');
   await page.getByTestId('admin-sidebar-toggle').click();
   await page.getByRole('button', { name: '字段配置', exact: true }).click();

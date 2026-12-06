@@ -11,8 +11,8 @@
 | ADMIN-US-001 #3    | 当前应用需求                    | `pnpm nx run rxdb-admin-template:requirements-check`                                                                                                                                                                              | 通过，平台能力引用与应用状态独立                                      |
 | ADMIN-US-002 #1～3 | 配置接线与 HTML 执行测试        | [app-config.spec.ts](../apps/react/src/app/app-config.spec.ts)、[entity-registry.spec.ts](../apps/react/src/app/entities/entity-registry.spec.ts)、[workbench-shell.spec.ts](../apps/react/src/app/shell/workbench-shell.spec.ts) | 通过，默认配置、新标识隔离、命名空间和真实 Vite HTML 转换均有行为测试 |
 | ADMIN-US-002 #4    | 静态检查 / 构建 / 浏览器        | 应用 lint、typecheck、test、build；`pnpm nx run rxdb-admin-template-react-e2e:e2e --workers=2`                                                                                                                                    | 通过，覆盖首屏主题、旧键迁移、CRUD、搜索、刷新重开和备份恢复          |
-| ADMIN-US-003 #1～6 | 单测 / 静态检查 / 构建 / 浏览器 | [国际化本地验收](plans/client-i18n-verification.md)、[国际化浏览器测试](../apps/react-e2e/src/i18n.spec.ts)                                                                                                                       | 三端六项 AC 本地通过                                                  |
-| ADMIN-US-102 #1～3 | 文档 / 配置单测 / 真实浏览器    | [扩展指南](plans/custom-pages-navigation.md)、[Dashboard 场景](../apps/react-e2e/src/dashboard.spec.ts)、[偏好场景](../apps/react-e2e/src/admin-shell.spec.ts)                                                                    | 三端本地通过                                                          |
+| ADMIN-US-003 #1～6 | 单测 / 静态检查 / 构建 / 浏览器 | [国际化本地验收](plans/client-i18n-verification.md)、[国际化浏览器测试](../packages/collaboration/e2e/app/i18n.spec.ts)                                                                                                           | 三端六项 AC 本地通过                                                  |
+| ADMIN-US-102 #1～3 | 文档 / 配置单测 / 真实浏览器    | [扩展指南](plans/custom-pages-navigation.md)、[Dashboard 场景](../packages/collaboration/e2e/app/dashboard.spec.ts)、[偏好场景](../packages/collaboration/e2e/app/admin-shell.spec.ts)                                            | 三端本地通过                                                          |
 
 详细命令与证据见 [孵化基线本地验收](plans/incubation-verification.md)。ADMIN-US-001 / ADMIN-US-002 的实现随 [PR #199](https://github.com/aiao-io/rxdb/pull/199) 合入。
 
@@ -25,8 +25,8 @@
 | 层级       | 证据入口                                                                                                                                                                                                                             | 证明范围                             |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
 | 本地单测   | [entity-registry.spec.ts](../apps/react/src/app/entities/entity-registry.spec.ts)、[backup-ops.spec.ts](../apps/react/src/app/backup/backup-ops.spec.ts)、[record-search.spec.ts](../apps/react/src/app/shell/record-search.spec.ts) | 对应模块契约，不替代浏览器闭环       |
-| 浏览器业务 | [workbench.spec.ts](../apps/react-e2e/src/workbench.spec.ts)、[backup-restore.spec.ts](../apps/react-e2e/src/backup-restore.spec.ts)                                                                                                 | 默认资产、本机持久化与恢复           |
-| 浏览器外壳 | [admin-shell.spec.ts](../apps/react-e2e/src/admin-shell.spec.ts)、[admin-shell.a11y.spec.ts](../apps/react-e2e/src/admin-shell.a11y.spec.ts)                                                                                         | 页面、主题、布局、页签等对应测试场景 |
+| 浏览器业务 | [workbench.spec.ts](../packages/collaboration/e2e/app/workbench.spec.ts)、`backup-restore.spec.ts`（随 ADMIN-US-267 删除：D-29 之后工作台没有备份恢复）                                                                              | 默认资产、本机持久化与恢复           |
+| 浏览器外壳 | [admin-shell.spec.ts](../packages/collaboration/e2e/app/admin-shell.spec.ts)、[admin-shell.a11y.spec.ts](../packages/collaboration/e2e/app/admin-shell.a11y.spec.ts)                                                                 | 页面、主题、布局、页签等对应测试场景 |
 
 ## 协作、部署与示例实体替换
 

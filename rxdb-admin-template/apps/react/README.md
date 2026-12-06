@@ -23,7 +23,7 @@ pnpm nx run rxdb-admin-template-react:lint --max-warnings=0
 pnpm nx run rxdb-admin-template-react:typecheck
 pnpm nx run rxdb-admin-template-react:test
 pnpm nx run rxdb-admin-template-react:build
-pnpm nx run rxdb-admin-template-react-e2e:e2e --workers=2
+pnpm nx run rxdb-admin-template-fullstack-e2e:e2e:react
 ```
 
 开发服务地址为 `http://127.0.0.1:4206`，配置见 [Vite 配置](vite.config.mts)。浏览器数据保存在本机；恢复备份必须先进入「从备份恢复」，不能先打开实体页面初始化目标库；别的账号导出的备份会被拒绝，恢复不进当前账号的库（ADMIN-US-222）。

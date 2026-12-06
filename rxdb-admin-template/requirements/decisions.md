@@ -82,7 +82,7 @@
 2. **全局会话单例**：邮箱验证码登录、会话恢复、离线缓存授权、跨页签退出由协作包的 `AuthSession`（`@rxdb-admin-template/collaboration/auth`）统一持有（[ADMIN-US-223](stories/collaboration/ADMIN-US-223-platform-supabase-session.md) 起建立在平台会话层 `SupabaseSession` 之上，协作包只保留公开配置、登录提示与协作事件），一个页面只有一个 Supabase 认证客户端；团队协作只跟随它的身份。外壳顶栏右侧是全局账号菜单（账号、团队协作入口、退出账号），团队协作页不再自带登录与退出。supabase-js 动态加载，不进首屏入口。
 3. **撤权只锁团队**：被移出团队（撤权、越权）只锁定该团队的上下文——关闭任务与团队库、离开频道、锁定本机草稿、回到团队列表并说明，账号保持登录；只有会话失效（`unauthenticated`）或主动退出才退出账号。
 4. **本机库按账号隔离**：本机工作台库与团队库都按账号身份派生库名并绑定，同一浏览器换账号看不到上一个账号的本机数据，旧的设备共用库弃用（[ADMIN-US-222](stories/collaboration/ADMIN-US-222-identity-bound-local-databases.md)，见 [D-11](#d-11supabase-接入走平台标准层) 第 4 条）。
-5. 三端 app e2e 没有协作后端：用只在 e2e 里运行的模拟认证服务（`apps/react-e2e/auth/e2e-auth-server.mjs`）先登录并保存浏览器状态；生产代码里没有任何跳过登录的开关。只起前端、不起后端时无法登录，本地开发用 `pnpm nx dev rxdb-admin-template`。
+5. ~~三端 app e2e 没有协作后端：用只在 e2e 里运行的模拟认证服务（`apps/react-e2e/auth/e2e-auth-server.mjs`）先登录并保存浏览器状态~~（已失效：ADMIN-US-267 步骤一把三端应用的既有用例搬进全栈基座 `packages/collaboration/e2e/app/`，经夹具账号登录，模拟认证服务与 `apps/*-e2e` 项目删去）；生产代码里没有任何跳过登录的开关。只起前端、不起后端时无法登录，本地开发用 `pnpm nx dev rxdb-admin-template`。
 
 第 2 条账号菜单里的「团队协作入口」与第 5 条将由 D-17 修订（第 5 条在 ADMIN-US-267 步骤二交付时失效），第 3 条里降权同样锁定团队的部分将由 D-18 修订，随各自的故事交付生效。D-25 取代 D-17 之后，第 5 条改在本机工作台库下线（改写后的 ADMIN-US-267）时失效。
 

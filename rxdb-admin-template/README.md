@@ -2,14 +2,12 @@
 
 `rxdb-admin-template` 是由 React、Angular、Vue 三个 Nx 应用共同组成的 Admin 产品模板。三个应用提供等价的用户能力和浏览器验收入口，产品需求、状态、路线图和验收记录集中在本目录的 [requirements](requirements/README.md)。
 
-| 产品组成           | Nx 项目                                                 |
-| ------------------ | ------------------------------------------------------- |
-| React 应用         | [`rxdb-admin-template-react`](apps/react/README.md)     |
-| Angular 应用       | [`rxdb-admin-template-angular`](apps/angular/README.md) |
-| Vue 应用           | [`rxdb-admin-template-vue`](apps/vue/README.md)         |
-| React 浏览器验收   | `rxdb-admin-template-react-e2e`                         |
-| Angular 浏览器验收 | `rxdb-admin-template-angular-e2e`                       |
-| Vue 浏览器验收     | `rxdb-admin-template-vue-e2e`                           |
+| 产品组成       | Nx 项目                                                 |
+| -------------- | ------------------------------------------------------- |
+| React 应用     | [`rxdb-admin-template-react`](apps/react/README.md)     |
+| Angular 应用   | [`rxdb-admin-template-angular`](apps/angular/README.md) |
+| Vue 应用       | [`rxdb-admin-template-vue`](apps/vue/README.md)         |
+| 三端浏览器验收 | `rxdb-admin-template-fullstack-e2e`                     |
 
 ## 产品目录
 
@@ -26,9 +24,7 @@ rxdb-admin-template/
     ├── angular/
     ├── react/
     ├── vue/
-    ├── angular-e2e/
-    ├── react-e2e/
-    └── vue-e2e/
+    └── fullstack-e2e/     # 三端全栈用例的 Nx 入口（用例在 packages/collaboration/e2e/）
 ```
 
 本产品目录位于仓库根，与根 `apps/`、`packages/`、`requirements/` 同级。本产品使用仓库现有的唯一 Nx workspace；产品内不另建 `nx.json` 或包管理器锁文件。三端协作功能共用私有包 `@rxdb-admin-template/collaboration`，位于产品 `packages/` 并设为 `private: true`；仓库根 `packages/` 继续承载 `@aiao/*` 平台公共能力。
@@ -105,7 +101,7 @@ pnpm nx run rxdb-admin-template-vue:requirements-check
 5. **图标**：`shell/workbench-menu.*` 的 `ENTITY_ICONS` 按实体名补图标（React `lucide-react`、Angular `@lucide/angular` 的 `Lucide*`、Vue `@lucide/vue`），没补的用通用盒子图标。
 6. **Dashboard**：`pages/dashboard-model.ts` 的 `DASHBOARD_METRICS` 补统计卡（命名空间、实体名、标题键、路由），`i18n/page-messages.ts` 补标题，三端 Dashboard 页面各补一条计数（`useCount`）。最近活动按统计卡里的（命名空间, 实体）对读日志，查询不用另改。
 7. **工作台的数据模式**（必做）：三端 `entities/workbench-entities.ts` 的 `WORKBENCH_SCHEMA_VERSION` 加一，运行 `pnpm nx run rxdb-admin-template:schema-manifest` 重新生成 `schema/collaboration-schema.json`（注册清单逐个实体的 `describeEntityFields()` 输出，三端生成的结果必须逐字相同）并在指纹表 `schema/collaboration-schema.lock.json` 追加一行；`schema-manifest-check` 门禁与三端 `schema-manifest.spec.ts` 核对清单、编号与指纹表。本轮支持的数据模式变更只有新增实体与收紧已有字段的约束：删实体或字段（含移出注册清单、换命名空间）、给已有实体加字段、改字段的取值类型，以及内容变了而编号没提高，生成命令都拒绝并写明原因，不写出清单。`entities/collaboration-labels.ts` 补协作界面的实体标签（`schema-manifest.spec.ts` 核对每个注册的实体都有）。已有的工作台要登记新的数据模式才收得下新实体的修改：发布流水线第 4 步先演练、再登记（`schema-dry-run`、`schema-register`，执行者是部署身份，成员的 `schema` 命令一律被拒，见[部署手册](deploy/README.md#数据模式升级admin-us-246-步骤三)），登记前主干数据要能通过新清单的检查。新应用先上线、工作台还没登记的那段时间，应用比工作台新：实体页只能浏览，推送停用，工作台布局常驻说明条（`workbench-schema-notice`），登记完成后不刷新即恢复；反过来工作台已登记、页面还是旧应用时拉取停用，说明条写明刷新页面后可以拉取，同一浏览器里还开着的旧标签页提示先刷新（`schema-reload-prompt`）。应用把内置编号经 `mountCollaboration()` 的 `schemaVersion` 交给协作界面（三端 `pages/space-page.*`）。planning 夹具就是这样接入工作台的（数据模式编号 2）。
-8. **验收**：浏览器用例写进 `apps/react-e2e/src/`（三端共用同一份用例），覆盖导航、增删改、关联筛选、搜索与命令面板、Dashboard、刷新重开与备份恢复（planning 的用例是 `planning-domain.spec.ts`）；资产样例的用例照常要过。进工作台之后的协作用例写进 `packages/collaboration/e2e/shell/`，跑全栈基座（planning 的是 `schema-rollout.spec.ts`：推送进入主干、其他成员拉取、唯一约束拦下同名记录）。
+8. **验收**：浏览器用例写进 `packages/collaboration/e2e/app/`（三端共用同一份用例，跑全栈基座，以夹具账号登录工作台；共享助手在 `app/app-support.ts`），覆盖导航、增删改、关联筛选、搜索与命令面板、概览、刷新重开（planning 的用例是 `planning-domain.spec.ts`）；资产样例的用例照常要过。进工作台之后的协作用例写进 `packages/collaboration/e2e/shell/`，同样跑全栈基座（planning 的是 `schema-rollout.spec.ts`：推送进入主干、其他成员拉取、唯一约束拦下同名记录）。
 
 ## 产品需求边界
 
