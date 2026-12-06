@@ -89,11 +89,20 @@ export const voiceRecording = {
     await expect(win.getByRole('alert')).toContainText('Try again');
     await expect(title).toHaveValue('B04 tone');
     await win.locator('.tl .c').click();
+    await expect(win.getByRole('alert')).toContainText('Save or discard this recording before closing.');
     await expect(title).toBeVisible();
+    const draftSource = await preview.getAttribute('src');
+    expect(draftSource).toMatch(/^blob:/u);
     await sql('DROP TRIGGER reject_voice_file');
     await btn('Save recording').click();
-    const audio = win.locator('audio[controls]');
+    const recording = win.getByRole('button', { name: /^B04 tone\./u });
+    const audio = win.locator('audio[controls][aria-label^="B04 tone."]');
+    await expect(title).toHaveCount(0);
+    await expect(recording).toHaveAttribute('aria-pressed', 'true');
+    await expect(preview).toHaveCount(0);
     await expect(audio).toBeVisible();
+    await expect(audio).toHaveAttribute('src', /^blob:/u);
+    await expect(audio).not.toHaveAttribute('src', draftSource);
     await expect.poll(() => audio.evaluate(el => el.readyState)).toBeGreaterThan(1);
     await expect
       .poll(() =>
