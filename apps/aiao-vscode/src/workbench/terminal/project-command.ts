@@ -4,6 +4,8 @@ import type { WorkbenchFiles } from '../session.js';
 export interface TerminalProjectPlan {
   readonly manager: 'npm' | 'pnpm';
   readonly script: 'dev' | 'start';
+  /** 直接由 Vite 执行的启动脚本。 */
+  readonly vite?: true;
   /** 追加给启动脚本的固定参数，只由下方规则产生，不取自清单内容。 */
   readonly args: readonly string[];
 }
@@ -34,16 +36,17 @@ function manager(value: unknown, files: WorkbenchFiles): TerminalProjectPlan['ma
 }
 
 /** vite 在终端里启动会清屏，冲掉刚输出的安装过程；脚本没写清屏配置时补 `--clearScreen false`。 */
-function scriptArgs(command: string): readonly string[] {
-  const vite = /^vite(\s|$)/.test(command.trim());
-  return vite && !/--clear-?screen/i.test(command) ? ['--clearScreen', 'false'] : [];
+function viteArgs(command: string): readonly string[] {
+  return /--clear-?screen/i.test(command) ? [] : ['--clearScreen', 'false'];
 }
 
-function script(value: unknown): Pick<TerminalProjectPlan, 'script' | 'args'> {
+function script(value: unknown): Pick<TerminalProjectPlan, 'script' | 'args' | 'vite'> {
   const scripts: Record<string, unknown> = record(value) ? value : {};
   for (const name of ['dev', 'start'] as const) {
     const command = scripts[name];
-    if (typeof command === 'string' && command.trim()) return { script: name, args: scriptArgs(command) };
+    if (typeof command !== 'string' || !command.trim()) continue;
+    if (/^vite(\s|$)/.test(command.trim())) return { script: name, vite: true, args: viteArgs(command) };
+    return { script: name, args: [] };
   }
   throw new Error('package.json 需要配置非空的 scripts.dev 或 scripts.start 启动脚本');
 }

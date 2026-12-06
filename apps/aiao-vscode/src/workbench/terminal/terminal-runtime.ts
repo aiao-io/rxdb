@@ -4,6 +4,7 @@ import { assertGitPath, assertNoPathCollisions } from '../git/git-paths.js';
 import { GIT_WORKBENCH_LIMITS } from '../git/git-protocol.js';
 import type { WorkbenchFiles, WorkbenchSnapshot } from '../session.js';
 import type { TerminalProjectPlan } from './project-command.js';
+import { ROLLDOWN_WASI_SCRIPT, ROLLDOWN_WASI_SCRIPT_PATH } from './rolldown-wasi.js';
 import type { TerminalCommand, TerminalRuntimeAdapter } from './runtime-adapter.js';
 import { SYNC_IGNORED_DIRECTORIES } from './sync-ignore.js';
 
@@ -469,6 +470,13 @@ export function createTerminalRuntime(options: TerminalRuntimeOptions): Terminal
   /** 等刚输入的命令结束并回到提示符；终端先退出时得到 false。 */
   const commandSettled = (shell: ProjectShell): Promise<boolean> => until(shell, () => shell.started && shell.idle);
 
+  async function prepareViteCommand(plan: TerminalProjectPlan): Promise<readonly string[] | undefined> {
+    if (!plan.vite || !['webcontainer', 'vivari'].includes(options.adapter.id)) return;
+    if (!container) throw new Error('终端尚未启动');
+    await container.fs.writeFile(ROLLDOWN_WASI_SCRIPT_PATH, ROLLDOWN_WASI_SCRIPT);
+    return ['node', ROLLDOWN_WASI_SCRIPT_PATH];
+  }
+
   async function executeInShell(
     marked: TerminalCommand,
     execution: ProjectExecution,
@@ -495,6 +503,13 @@ export function createTerminalRuntime(options: TerminalRuntimeOptions): Terminal
       ready = true;
       if (!(await commandSettled(shell))) return;
       if (halted() || shell.status !== 0) return finishProject(execution, shell.status);
+      const prepare = await prepareViteCommand(plan);
+      if (halted()) return finishProject(execution, 130);
+      if (prepare) {
+        await typeCommand(shell, prepare.join(' '));
+        if (!(await commandSettled(shell))) return;
+        if (halted() || shell.status !== 0) return finishProject(execution, shell.status);
+      }
       await typeCommand(shell, startArgv(plan).join(' '));
       if (!halted()) setProjectState(execution, 'running');
       if (await commandSettled(shell)) finishProject(execution, shell.status);
@@ -580,6 +595,13 @@ export function createTerminalRuntime(options: TerminalRuntimeOptions): Terminal
       ready = true;
       const installed = await projectStageExit(execution, install);
       if (halted() || installed !== 0) return finishProject(execution, installed);
+      const prepare = await prepareViteCommand(plan);
+      if (halted()) return finishProject(execution, 130);
+      if (prepare) {
+        const binding = await spawnProjectStage(execution, prepare);
+        const prepared = await projectStageExit(execution, binding);
+        if (halted() || prepared !== 0) return finishProject(execution, prepared);
+      }
       const serve = await spawnProjectStage(execution, startArgv(plan));
       if (!halted()) setProjectState(execution, 'running');
       finishProject(execution, await projectStageExit(execution, serve));

@@ -13,6 +13,7 @@ describe('项目终端启动计划', () => {
     expect(projectRunPlan(files({ scripts: { dev: 'vite --host', start: 'node server.js' } }))).toEqual({
       manager: 'npm',
       script: 'dev',
+      vite: true,
       args: keepScreen
     });
   });
@@ -58,6 +59,7 @@ describe('项目终端启动计划', () => {
     expect(projectRunPlan(files({ packageManager, scripts: { dev: 'vite' } }, { 'package-lock.json': '{}' }))).toEqual({
       manager: 'pnpm',
       script: 'dev',
+      vite: true,
       args: keepScreen
     });
   });
@@ -73,13 +75,14 @@ describe('项目终端启动计划', () => {
   it('未声明包管理器时优先采用根目录 pnpm 锁文件', () => {
     expect(
       projectRunPlan(files({ scripts: { dev: 'vite' } }, { 'pnpm-lock.yaml': '', 'package-lock.json': '{}' }))
-    ).toEqual({ manager: 'pnpm', script: 'dev', args: keepScreen });
+    ).toEqual({ manager: 'pnpm', script: 'dev', vite: true, args: keepScreen });
   });
 
   it.each(['package-lock.json', 'npm-shrinkwrap.json', 'nested/pnpm-lock.yaml'])('只有 %s 时使用 npm', path => {
     expect(projectRunPlan(files({ scripts: { dev: 'vite' } }, { [path]: '{}' }))).toEqual({
       manager: 'npm',
       script: 'dev',
+      vite: true,
       args: keepScreen
     });
   });

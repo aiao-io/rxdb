@@ -348,6 +348,7 @@ describe('工作台交互终端', () => {
     expect(f.runtime.runProject).toHaveBeenCalledExactlyOnceWith({
       manager: 'pnpm',
       script: 'dev',
+      vite: true,
       args: ['--clearScreen', 'false']
     });
     expect(f.views).toHaveLength(2);

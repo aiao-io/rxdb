@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { WorkbenchFiles, WorkbenchSnapshot } from '../session.js';
 import type { TerminalProjectPlan } from './project-command.js';
-import type { RuntimeCapabilities } from './runtime-adapter.js';
+import type { RuntimeCapabilities, TerminalRuntimeAdapter } from './runtime-adapter.js';
 import {
   createTerminalRuntime,
   type TerminalContainer,
@@ -63,6 +63,8 @@ function projectProcess(closeOutputOnExit = true) {
 
 const PROMPT = '\u001b]654;prompt\u0007';
 const NPM_DEV: TerminalProjectPlan = { manager: 'npm', script: 'dev', args: [] };
+const VITE_DEV = { ...NPM_DEV, vite: true } as const;
+const WASI_SCRIPT_PATH = 'node_modules/.aiao-prepare-rolldown.cjs';
 const PROJECT_ENV_SPEC = { NODE_OPTIONS: '--disable-warning=ExperimentalWarning', NG_HMR_TEMPLATES: '0' };
 /** 没有带状态标记 shell 的运行时：项目运行直接起安装、启动进程。 */
 const processCapabilities: RuntimeCapabilities = { shell: { command: 'sh', args: [] }, pty: true };
@@ -99,7 +101,11 @@ const jshCapabilities: RuntimeCapabilities = {
   pty: true
 };
 
-function fixture(bootGate?: Promise<void>, capabilities = jshCapabilities) {
+function fixture(
+  bootGate?: Promise<void>,
+  capabilities = jshCapabilities,
+  id: TerminalRuntimeAdapter['id'] = 'webcontainer'
+) {
   const files = new Map<string, Uint8Array>();
   const directories = new Set<string>();
   const links = new Set<string>();
@@ -206,7 +212,7 @@ function fixture(bootGate?: Promise<void>, capabilities = jshCapabilities) {
     return container;
   });
   const options = {
-    adapter: { id: 'webcontainer' as const, capabilities, boot },
+    adapter: { id, capabilities, boot },
     onOutput: vi.fn(),
     onFiles: vi.fn<(files: WorkbenchFiles, removed: readonly string[]) => Promise<void>>(async () => undefined),
     onServerReady: vi.fn(),
@@ -338,6 +344,20 @@ describe('浏览器 Node 终端运行时', () => {
     expect(f.shell.writeInput).toHaveBeenLastCalledWith('\u0003', expect.anything());
     f.shell.end(7, 0);
     await vi.waitFor(() => expect(f.options.onProjectState).toHaveBeenLastCalledWith('stopped', 130));
+    expect(f.shell.writeInput).not.toHaveBeenCalledWith('npm run dev\r', expect.anything());
+  });
+
+  it('WebContainer 的 Vite 项目安装后先准备 Rolldown WASI，失败时保留错误且不启动 Vite', async () => {
+    const f = await readyProject(VITE_DEV);
+    f.shell.begin(7);
+    f.shell.end(7, 0);
+    await vi.waitFor(() => expect(f.shell.writeInput).toHaveBeenLastCalledWith(`node ${WASI_SCRIPT_PATH}\r`, expect.anything()));
+    expect(f.files.has(WASI_SCRIPT_PATH)).toBe(true);
+    f.shell.begin(8);
+    f.shell.output().enqueue('安装 WASI 绑定失败\r\n');
+    f.shell.end(8, 1);
+    await vi.waitFor(() => expect(f.options.onProjectState).toHaveBeenLastCalledWith('stopped', 1));
+    expect(f.options.onProjectOutput).toHaveBeenCalledWith('安装 WASI 绑定失败\r\n');
     expect(f.shell.writeInput).not.toHaveBeenCalledWith('npm run dev\r', expect.anything());
   });
 
@@ -707,6 +727,25 @@ describe('浏览器 Node 终端运行时', () => {
     await f.runtime.runProject(NPM_DEV);
     expect(f.container.spawn).toHaveBeenCalledTimes(3);
     await vi.waitFor(() => expect(install.process.output.locked).toBe(false));
+  });
+
+  it('Vivari 的 Vite 项目只在 Rolldown WASI 准备成功后启动', async () => {
+    const f = fixture(undefined, noPtyCapabilities, 'vivari');
+    const install = projectProcess();
+    const prepare = projectProcess();
+    const serve = projectProcess();
+    await f.runtime.start(snapshot({ 'package.json': '{}' }), { cols: 80, rows: 24 });
+    vi.mocked(f.container.spawn)
+      .mockResolvedValueOnce(install.process)
+      .mockResolvedValueOnce(prepare.process)
+      .mockResolvedValueOnce(serve.process);
+
+    await f.runtime.runProject(VITE_DEV);
+    install.exit.resolve(0);
+    await vi.waitFor(() => expect(f.container.spawn).toHaveBeenNthCalledWith(3, 'node', [WASI_SCRIPT_PATH], expect.anything()));
+    expect(f.container.spawn).toHaveBeenCalledTimes(3);
+    prepare.exit.resolve(0);
+    await vi.waitFor(() => expect(f.container.spawn).toHaveBeenNthCalledWith(4, 'npm', ['run', 'dev'], expect.anything()));
   });
 
   it('进程模式：安装期间 Ctrl+C 即使安装返回成功也不会继续启动服务', async () => {
