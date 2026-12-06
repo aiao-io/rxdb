@@ -92,21 +92,21 @@ AC 按交付阶段排列：AC#1～AC#3 属步骤一，AC#4～AC#15 属步骤二�
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据（进行中：步骤二的服务端与步骤一、二的大部分客户端已交付并有单测；按 D-30 本轮浏览器层只在 React 上验收，浏览器用例已写进 `e2e/shell/team-branches.spec.ts`，尚未运行。本故事除 AC#14 外的验证层级是浏览器用例，单测只作支撑，所以这些 AC 保持 ⚠️，用例跑通之后才改 ✅）：
+验收证据（进行中：步骤二的服务端与步骤一、二的大部分客户端已交付并有单测；按 D-30 本轮浏览器层只在 React 上验收，`e2e/shell/team-branches.spec.ts` 的五条用例在CI「Admin React e2e」运行 47645909319 上 `react`、`react-en` 两个项目通过。用例只覆盖各 AC 的一部分（缺口逐条写在下面），所以这些 AC 保持 ⚠️）：
 
 - 服务端（步骤二）：迁移 `rxdb-admin-template/supabase/migrations/202612060254_branch_transfer.sql` 在分支状态行上加历任所有者、版本作者两份只增不减的名单与待接收移交的三列，回填存量、插入前触发器给新分支写历任所有者，`admin_tasks` 末尾追加这五列，`deploy/migrations.json` 登记回滚说明；`202612050253_branch_states.sql` 的投影语句改为只在缺列时执行，按名称顺序重跑不删后加的列。三条命令 `transfer_task`、`answer_transfer`、`cancel_transfer` 在 `server/transfer.ts`（判定与作废规则共用 `src/transfer.ts`），接收的锁顺序照上传（`server/scope.ts`）；`managePr()` 改认来源分支的当前所有者，另存放宽到当前或历任所有者；审核资格的前三类写进 `approval.ts` 的 `reviewExclusion()`（第三个参数是来源分支的两份名单），服务端 `review()`、`dismiss()`、阶段归入、被请求审核的收件人与浏览器的批准入口用同一个函数；功能权限表登记 `transfer-branch`、`answer-transfer`、`cancel-transfer` 三行并进契约矩阵与绕过界面的探针表。
 - 客户端：「分支」页新增「团队分支」分区（`branches-team`）、已归档的「我的 / 全部成员」筛选、行上的所有者与待接收标记、移交对话框（`client/branch-transfer.ts`）与行内的移交、撤回、接收、拒绝；通知列表渲染三类移交通知，「有人要把分支移交给你」行内带接收与拒绝，已撤回或已失效时写明；变更请求页的批准入口按两份名单写明不能审核的原因，撤回与关闭改认当前所有者；三条命令登记进待确认记录（结果不确定时按原幂等键核对）。
-- AC#1：`client/branch-list.spec.ts`、`client/branches-view.spec.ts`、`client/branch-management.spec.ts` 覆盖团队分区、所有者列与「全部成员」筛选；查看改动沿用 ADMIN-US-253 的历史页，未另写「按实体、记录、字段的净改动面板」与版本列表的分页读取（技术笔记的带页大小的版本链读取未新增）。浏览器用例「只读成员看团队分支」已写，未运行。
+- AC#1：`client/branch-list.spec.ts`、`client/branches-view.spec.ts`、`client/branch-management.spec.ts` 覆盖团队分区、所有者列与「全部成员」筛选；查看改动沿用 ADMIN-US-253 的历史页，未另写「按实体、记录、字段的净改动面板」与版本列表的分页读取（技术笔记的带页大小的版本链读取未新增）。浏览器用例「只读成员看团队分支」（同事分支带所有者列出、只读、全部成员筛选）在CI「Admin React e2e」运行 47645909319 上 `react`、`react-en` 两个项目通过。
 - AC#2（在线位置带所在分支）：未实现，`model.ts` 的 `Presence` 尚无分支标识。
-- AC#3：离线说明与读取时间、移交入口的停用与原因有单测（`branches-view.spec.ts`、`branch-list.spec.ts`）；浏览器用例「离线时团队分支写明需要联网才能刷新」已写，未运行。
-- AC#4、AC#5、AC#7、AC#8、AC#13：服务端断言在 `server/branch-transfer.spec.ts`（待接收、接收换所有者与追加历任所有者、原所有者上传被拒、拒绝与撤回不进名单、授权矩阵、接收方失去编辑权后作废、已归档分支照常移交），通知行与对话框有单测；浏览器用例「移交与接收」「拒绝与撤回」已写，未运行。AC#4 里接收方分支菜单的「移交自甲」「未取回」标记尚未实现。
+- AC#3：离线说明与读取时间、移交入口的停用与原因有单测（`branches-view.spec.ts`、`branch-list.spec.ts`）；浏览器用例「离线时团队分支写明需要联网才能刷新」（说明、离线前读到的行保留、移交入口停用可聚焦并读出原因）在CI「Admin React e2e」运行 47645909319 上 `react`、`react-en` 两个项目通过；从未读到过时只有说明、不发云端请求两项没有浏览器断言。
+- AC#4、AC#5、AC#7、AC#8、AC#13：服务端断言在 `server/branch-transfer.spec.ts`（待接收、接收换所有者与追加历任所有者、原所有者上传被拒、拒绝与撤回不进名单、授权矩阵、接收方失去编辑权后作废、已归档分支照常移交），通知行与对话框有单测；浏览器用例「移交与接收」「拒绝与撤回」在CI「Admin React e2e」运行 47645909319 上 `react`、`react-en` 两个项目通过；乙在自己设备上编辑并推送、审计条目、AC#8 的通知失效与 AC#13 没有浏览器断言。AC#4 里接收方分支菜单的「移交自甲」「未取回」标记尚未实现。
 - AC#6：管理员替成员移交、移交给自己立即生效与通知收件人在 `server/branch-transfer.spec.ts`；没有浏览器用例。
 - AC#9（原所有者设备上的未推送修改、`branch-transferred` 停用原因与需要处理条目）：未实现；服务端的另存放宽已交付（`branch-transfer.spec.ts` 的另存用例）。
-- AC#10、AC#11、AC#12：服务端断言在 `server/branch-transfer.spec.ts`（新所有者此前的批准不再计入、合并被拒、当前与历任所有者批准被拒、作者不再能撤回、只是版本作者的人被拒、无关的合并者照常计入），浏览器的批准入口与原因在 `client/pr-view.spec.ts`；浏览器用例「移交之后的审核资格」已写（真栈上的直接调用），未运行。
+- AC#10、AC#11、AC#12：服务端断言在 `server/branch-transfer.spec.ts`（新所有者此前的批准不再计入、合并被拒、当前与历任所有者批准被拒、作者不再能撤回、只是版本作者的人被拒、无关的合并者照常计入），浏览器的批准入口与原因在 `client/pr-view.spec.ts`；浏览器用例「移交之后的审核资格」（真栈上作者撤回与当前所有者批准被拒）在 `react` 项目通过（同一次运行，不带 `@bilingual`）；审批进度显示还差一名、页面上的原因与 AC#12 的手动填写场景没有浏览器断言。
 - AC#14：✅ `server/repository.integration.spec.ts` 的「分支移交」用例在真实 PostgreSQL 上让接收与上传在两个连接上并发，两种先后各只有一种结果，状态行、名单与分支头一致。
 - AC#15：三条命令登记进 `client/pending-requests.ts` 的分支命令（结果不确定时按原幂等键核对、重试复用幂等键）；没有浏览器用例。
 - AC#16（被移出成员的遗留通知、确认框与通知文案改写）：未实现。
-- AC#17：按 D-30 只在 React 上验收；浏览器用例已写进 `e2e/shell/team-branches.spec.ts`，尚未运行。ADMIN-US-263 AC#3 场景一的用例（步骤二随附）尚未补进 `e2e/shell/review-checklist.spec.ts`。
+- AC#17：按 D-30 只在 React 上验收；`e2e/shell/team-branches.spec.ts` 在CI「Admin React e2e」运行 47645909319 上 `react`、`react-en` 两个项目通过；功能权限表三行的绕过界面负例（`e2e/shell/role-bypass.spec.ts`）同一次运行通过。ADMIN-US-263 AC#3 场景一的用例（步骤二随附）尚未补进 `e2e/shell/review-checklist.spec.ts`。
 
 复验命令：协作包单测 `pnpm nx test admin-collaboration --parallel=1`；集成用例在 `rxdb-admin-template/packages/collaboration` 下 `npx vitest run --config vitest.integration.config.mts src/server/repository.integration.spec.ts`；浏览器用例 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e:react -- team-branches.spec`。验证层级：AC#14 是服务端集成用例；其余 AC 都是浏览器用例，「直接调用被拒绝」另有服务端单测。只做过版本作者、从未持有分支的人被排除，由 `server/branch-transfer.spec.ts` 与 ADMIN-US-257 AC#8 覆盖，不另占本故事的 AC。
 

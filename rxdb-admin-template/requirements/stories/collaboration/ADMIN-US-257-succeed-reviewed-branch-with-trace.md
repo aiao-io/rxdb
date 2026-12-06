@@ -71,15 +71,15 @@ capabilities: []
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据（进行中：步骤一与步骤二的服务端、确认框与入口已交付并有单测；步骤三的留痕未开始。按 D-30 本轮浏览器层只在 React 上验收，浏览器用例已写、尚未运行，所以相关 AC 保持 ⚠️）：
+验收证据（进行中：步骤一与步骤二的服务端、确认框与入口已交付并有单测；步骤三的留痕未开始。按 D-30 本轮浏览器层只在 React 上验收，`e2e/shell/branch-update.spec.ts` 改写的一条与新增的 `e2e/shell/branch-succession.spec.ts` 在 CI「Admin React e2e」运行 47645909319 的 `react` 项目通过；用例只覆盖各 AC 的一部分，所以相关 AC 保持 ⚠️）：
 
 - 步骤一（审核资格名单并入，与 ADMIN-US-254 同一提交合入）：`server/tasks.ts` 的接替登记把被接替分支的历任所有者与版本作者并入接替分支，连同重放版本的作者；`server/branch-succession.spec.ts` 的 AC#8 用例断言移交来的分支更新之后，推送过版本的原所有者仍不能批准。
 - 步骤二：接替登记去掉「没有进行中的变更请求」的前置，进行中的那一条在同一事务里改指接替分支、修订号加一、合并预览清空，订阅者与给过结论的审核者各收到一条通知（`server/discussion.ts` 的 `notifySucceeded()`），审计按结果里的变更请求归属（`server/engine.ts` 的 `auditPr()`）；加载另读这条变更请求的审核记录（`server/scope.ts`）。客户端删去停用原因 `change-request-open`，确认框另写明变更请求会跟到更新后的分支、已有的批准需要重新给出，更新后没有修改时写明审核中的变更请求需要撤回（`client/branch-update.ts`）。
-- AC#1：服务端断言在 `server/branch-succession.spec.ts`（同一条变更请求改指、修订号、预览清空、对原合并预览的批准以 stale 被拒、审核记录不变、通知收件人、审计归属）与 `server/repository.integration.spec.ts`（接替与送审并发：送审先提交时接替重来并改指）；确认框文案在 `client/branch-update.spec.ts`。浏览器用例写在 `e2e/shell/branch-update.spec.ts`「更新入口停用并读出原因」一条（入口可用、确认框写明、更新后变更请求改指接替分支、预览清空），未运行；「审核与合并」写明需要重新生成合并预览与审核者不刷新看到变化尚无断言。
+- AC#1：服务端断言在 `server/branch-succession.spec.ts`（同一条变更请求改指、修订号、预览清空、对原合并预览的批准以 stale 被拒、审核记录不变、通知收件人、审计归属）与 `server/repository.integration.spec.ts`（接替与送审并发：送审先提交时接替重来并改指）；确认框文案在 `client/branch-update.spec.ts`。浏览器用例写在 `e2e/shell/branch-update.spec.ts`「更新入口停用并读出原因」一条（入口可用、确认框写明、更新后变更请求改指接替分支、预览清空），CI 运行 47645909319 通过；「审核与合并」写明需要重新生成合并预览与审核者不刷新看到变化尚无断言。
 - AC#2～AC#5（覆盖标注与「与更新前相比」，步骤三）：未开始，`overrides.ts`、比对表迁移与差异表标注都没有。
 - AC#6（更新前合并预览上的评论标为历史位置、已解决的必须处理讨论重新打开）：没有新用例，⬜。
 - AC#7：另存为新分支不改指的回归在 `server/branch-succession.spec.ts`；没有浏览器用例。
-- AC#8：服务端断言在 `server/branch-succession.spec.ts`；真栈上的直接调用（合并者与管理员替所有者接替被拒、被接替分支上不能再建变更请求、原所有者批准被拒）写在 `e2e/shell/branch-succession.spec.ts`，未运行；「合并者仍可以在合并预览里处理冲突」尚无断言。
+- AC#8：服务端断言在 `server/branch-succession.spec.ts`；真栈上的直接调用（合并者与管理员替所有者接替被拒、被接替分支上不能再建变更请求、原所有者批准被拒）写在 `e2e/shell/branch-succession.spec.ts`，CI 运行 47645909319 通过；只有审核权的审核者的直接调用、作者批准自己的变更请求与重新打开旧变更请求没有浏览器断言；「合并者仍可以在合并预览里处理冲突」尚无断言。
 - AC#9：未开始。
 
 复验命令：协作包单测 `pnpm nx test admin-collaboration --parallel=1`；集成用例在 `rxdb-admin-template/packages/collaboration` 下 `npx vitest run --config vitest.integration.config.mts src/server/repository.integration.spec.ts`；浏览器用例 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e:react -- branch-update.spec branch-succession.spec`。
