@@ -347,6 +347,157 @@ test(
 );
 
 test(
+  '每一步的通知：需要审核时送审、提及、退回修改、新版本与合并之后，对应的人不刷新即在铃铛看到一条按类别区分的新通知、未读数加一，没给过结论的合并者收不到新版本，每条点开都到达这条变更请求；无需审核时请求合并只给有合并权的成员；操作者自己不收到这一步的通知，通知里没有记录内容（ADMIN-US-265 AC#3，按 D-30 只在 React 上验收）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request);
+    const space = fixture.workbench;
+    const { admin, editor, reviewer, merger, viewer } = fixture.accounts;
+    await login(page, editor);
+    await enterWorkbench(page);
+    const yi = await accountContext(browser, baseURL, reviewer);
+    await enterWorkbench(yi.page);
+    const bing = await accountContext(browser, baseURL, merger);
+    await enterWorkbench(bing.page);
+    const people = { jia: page, yi: yi.page, bing: bing.page };
+    for (const side of Object.values(people)) {
+      await expect(notificationBell(side)).toHaveAttribute('data-unread', '0', live);
+      await openBell(side);
+    }
+    const unread = async (side: Page) => Number(await notificationBell(side).getAttribute('data-unread'));
+    const ofKind = (side: Page, kind: string) => notificationPanel(side).locator(`[data-notice-kind="${kind}"]`);
+    /** 一步之后：收件人各多一条这一类的未读、未读数加一，操作者的未读数不变。 */
+    async function step(work: () => Promise<unknown>, kind: string, receivers: Page[], operator: Page) {
+      const before = new Map<Page, number>();
+      for (const side of [...receivers, operator]) before.set(side, await unread(side));
+      const kinds = new Map<Page, number>();
+      for (const side of receivers) kinds.set(side, await ofKind(side, kind).count());
+      await work();
+      for (const side of receivers) {
+        await expect(ofKind(side, kind)).toHaveCount(kinds.get(side)! + 1, live);
+        await expect(notificationBell(side)).toHaveAttribute('data-unread', String(before.get(side)! + 1), live);
+      }
+      expect(await unread(operator)).toBe(before.get(operator));
+    }
+    // 甲送审：乙与丙各收到被请求审核
+    const title = `每一步-${randomUUID().slice(0, 6)}`;
+    let request: Request | undefined;
+    await step(
+      async () => (request = await submitted(page, fixture, editor.id, title)),
+      'review-requested',
+      [people.yi, people.bing],
+      people.jia
+    );
+    const pr = request!;
+    // 乙在讨论里提及丙：丙收到被提及
+    const threadId = randomUUID();
+    await step(
+      () =>
+        act(people.yi, space, {
+          type: 'thread',
+          id: threadId,
+          prId: pr.id,
+          candidateId: null,
+          recordId: null,
+          field: null,
+          body: '请看一下',
+          required: false,
+          mentions: [merger.id]
+        }),
+      'mentioned',
+      [people.bing],
+      people.yi
+    );
+    // 乙退回修改：甲收到被退回修改
+    await step(() => act(people.yi, space, conclude(pr, 'request_changes')), 'returned', [people.jia], people.yi);
+    // 甲再推送一个新版本：乙收到有新版本，没有给过结论的丙收不到
+    const again = `commit-again-${pr.id}`;
+    await step(
+      () =>
+        act(people.jia, space, {
+          type: 'upload',
+          register: null,
+          taskId: pr.id,
+          expectedHead: pr.source,
+          commits: [exchangeCommit(again, pr.source, editor.id, '再改一版', insertCategory(`再改一版-${pr.id}`))]
+        }),
+      'new-version',
+      [people.yi],
+      people.jia
+    );
+    await expect(ofKind(people.bing, 'new-version')).toHaveCount(0);
+    // 乙批准新的合并预览、丙合并：甲收到已合并，写明合并人
+    const current = (await state(people.bing, fixture, space)).prs.find(item => item.id === pr.id)!;
+    const approved = { ...pr, candidateId: String(current.candidateId), source: again };
+    await act(people.yi, space, conclude(approved, 'approve'));
+    await step(
+      async () =>
+        act(people.bing, space, {
+          type: 'merge',
+          prId: pr.id,
+          candidateId: approved.candidateId,
+          expectedSource: again,
+          expectedTarget: (await state(people.bing, fixture, space)).head
+        }),
+      'merged',
+      [people.jia],
+      people.bing
+    );
+    await expect(ofKind(people.jia, 'merged')).toContainText(merger.email.toLowerCase());
+    // 每条点开都到达这条变更请求
+    await ofKind(people.yi, 'review-requested').click();
+    await expect(people.yi).toHaveURL(new RegExp(`/changes/${pr.id}$`));
+    await ofKind(people.bing, 'mentioned').click();
+    await expect(people.bing).toHaveURL(new RegExp(`/changes/${pr.id}\\?thread=${threadId}$`));
+    await ofKind(people.jia, 'returned').click();
+    await expect(people.jia).toHaveURL(new RegExp(`/changes/${pr.id}$`));
+    await openBell(people.jia);
+    await ofKind(people.jia, 'merged').click();
+    await expect(people.jia).toHaveURL(new RegExp(`/changes/${pr.id}$`));
+    // 通知里没有记录内容：载荷只有标识、原因码与操作者
+    const recordName = `${title}-${pr.id.slice(3, 11)}`;
+    const mine = await rows<{ details: unknown }>(
+      people.jia,
+      fixture,
+      `admin_notifications?${scope(space)}&select=details`
+    );
+    expect(JSON.stringify(mine)).not.toContain(recordName);
+    // 无需审核：只读成员改为另一名编辑者；甲请求合并，丙收到被请求合并，另一名编辑者与审核者收不到
+    const adminSide = await accountContext(browser, baseURL, admin);
+    const { policy } = await state(adminSide.page, fixture, space);
+    await act(adminSide.page, space, { type: 'policy', stages: [], expectedVersion: policy.version });
+    const [membership] = await rows<{ generation: number }>(
+      adminSide.page,
+      fixture,
+      `admin_members?${scope(space)}&user_id=eq.${viewer.id}&select=generation`
+    );
+    await act(adminSide.page, space, {
+      type: 'member',
+      userId: viewer.id,
+      permissions: fixture.permissions.editor,
+      active: true,
+      expectedGeneration: membership!.generation
+    });
+    await adminSide.context.close();
+    const other = await accountContext(browser, baseURL, viewer);
+    await enterWorkbench(other.page);
+    await openBell(people.bing);
+    await step(
+      () => submitted(people.jia, fixture, editor.id, `请求合并-${randomUUID().slice(0, 6)}`),
+      'merge-requested',
+      [people.bing],
+      people.jia
+    );
+    for (const side of [other.page, people.yi]) {
+      const asked = await rows(side, fixture, `admin_notifications?${scope(space)}&kind=eq.merge-requested&select=id`);
+      expect(asked).toEqual([]);
+    }
+    for (const side of [yi, bing, other]) await side.context.close();
+  }
+);
+
+test(
   '工作台里另一名成员再送审一条：停在概览页时铃铛的「待我审核」不刷新由 2 条变为 3 条；顶栏与账号菜单里没有空间切换器；旧地址 /s/<原空间标识>/changes 转到 /changes，「待我审核」分组同样 3 条；断网后铃铛的「待我审核」显示上次读到的 3 条并写明读取时间（ADMIN-US-265 AC#4，本机库页面随 ADMIN-US-267 下线，按 D-30 只在 React 上验收）',
   bilingual,
   async ({ page, browser, baseURL }) => {
