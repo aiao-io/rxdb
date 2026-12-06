@@ -350,6 +350,8 @@ test(
     for (const name of ['甲', '乙', '丙']) await createRecord(bing.page, '资产分类', { 分类名: `超额-${name}` });
     const tab = await secondTab(bing.page);
     await enterWorkbench(tab);
+    // 丙登录在铺底的合并之前：先拉取到最新的主干，推送被拒的才是这 3 条修改
+    await untilPushable(bing.page);
     const cloudBefore = await spaceSnapshot(page, fixture, space);
     const result = await pushRound(bing.page);
     await expect(result).toHaveAttribute('data-kind', 'failure');
