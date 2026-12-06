@@ -300,6 +300,21 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     },
     () => workbench.state.branch
   );
+  /** 上一次上报的查看位置（{@link reportViewing}）。 */
+  let viewing = '';
+  /**
+   * 按路由上报在线位置（ADMIN-US-265 AC#5，Realtime Presence，只是协作提示）：正在查看的变更请求取路由参数，正在查看的记录取变更请求页的
+   * 选中记录；只在路由、选中记录或上下文变化时调用，与上次相同时不上报，不随每次重绘。所在分支由控制器在状态变化时补上（ADMIN-US-254 AC#2）。
+   */
+  const reportViewing = () => {
+    const prId = view === 'prs' && route.section === 'changes' ? route.changeId : null;
+    const recordId = prId ? prs.selectedRecord : null;
+    const key = JSON.stringify([prId, recordId]);
+    if (key === viewing) return;
+    viewing = key;
+    controller.trackPresence(prId, recordId);
+  };
+  prs.viewingChanged = reportViewing;
   /** 回到工作区并清掉 PR 的选中状态。 */
   const leavePr = () => {
     prs.selected = null;
@@ -450,6 +465,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   const applyRoute = () => {
     route = options.route.current();
     fromRoute();
+    reportViewing();
     enterRoute();
     render();
   };
@@ -679,9 +695,9 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       prs.selected = null;
       prs.selectedRecord = null;
       fromRoute();
+      viewing = '';
+      reportViewing();
     }
-    // 在线状态经 Realtime Presence 上报当前查看的 PR 与记录（只在 PR 分区里），只在变化时发送，不调用命令接口
-    controller.trackPresence(view === 'prs' ? prs.selected : null, view === 'prs' ? prs.selectedRecord : null);
     formDrafts.rememberDisclosures();
     const disclosure = formDrafts.focusedDisclosure();
     const active = document.activeElement;
@@ -761,7 +777,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   }
   /** 按登录状态与地址决定各区域的内容。 */
   function regions(): Regions {
-    const top = [pageHeader(controller)];
+    const top = [pageHeader(controller, !!options.mobile?.value)];
     const empty = { aside: [] };
     if (!controller.user) {
       // 离线打开工作台地址、身份已过期：说明需要联网重新登录，登录入口离线时停用（ADMIN-US-237 AC#5）
@@ -1367,8 +1383,11 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   }
   landOnInvitation();
   enterRoute();
+  reportViewing();
   render();
   const unsubscribeLanguage = options.subscribeLanguage?.(render);
+  // 外壳的移动端判定变化时重绘：变更请求页页眉的在线成员在移动端只写人数（ADMIN-US-265 AC#5）
+  const unsubscribeMobile = options.mobile?.subscribe(render);
   const unsubscribeRoute = options.route.subscribe(applyRoute);
   // 离开工作台（去本机数据、后退）之前：编辑界面还有未保存的输入就拦下，提示先保存或取消并把焦点放回表单
   const unregisterLeave = registerSpaceLeaveGuard(pathname => {
@@ -1385,6 +1404,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     landing.dispose();
     closeGate();
     unsubscribeLanguage?.();
+    unsubscribeMobile?.();
     unsubscribeRoute();
     unregisterLeave();
     dropUnavailable();

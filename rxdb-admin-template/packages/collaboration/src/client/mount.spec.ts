@@ -203,6 +203,8 @@ const h = vi.hoisted(() => {
       this.navigate = args[4] as (path: string) => void;
       prs.push(this);
     }
+    /** 选中记录变了（真实视图在 `selectedRecord` 变化时调用）；挂载时由协作界面换成上报在线位置 */
+    viewingChanged = () => undefined;
     show(id: string, reveal: string | null = null) {
       this.selected = id;
       this.selectedRecord = null;
@@ -1616,6 +1618,33 @@ describe('按地址上的讨论标识定位讨论线程（ADMIN-US-265：通知�
     page.controller.changed();
     expect(scroll).toHaveBeenCalledTimes(1);
     expect(document.activeElement?.id).toBe('thread-th1');
+  });
+});
+
+describe('在线位置按路由上报（ADMIN-US-265 AC#5）', () => {
+  it('查看的变更请求取路由参数、记录取变更请求页的选中记录，只在路由或选中记录变化时上报，不随每次重绘；离开变更请求页后上报不在看任何一条', async () => {
+    const { controller, prs, route } = await inPullRequest();
+    expect(controller.trackPresence).toHaveBeenLastCalledWith('p1', null);
+    controller.trackPresence.mockClear();
+    // 重绘不上报
+    controller.changed();
+    controller.changed();
+    await settle();
+    expect(controller.trackPresence).not.toHaveBeenCalled();
+    // 变更请求页里选了一条记录
+    prs.selectedRecord = 'record-9';
+    prs.viewingChanged();
+    expect(controller.trackPresence).toHaveBeenLastCalledWith('p1', 'record-9');
+    // 换一条变更请求（经地址）
+    route.go('/changes/p2');
+    expect(controller.trackPresence).toHaveBeenLastCalledWith('p2', null);
+    controller.trackPresence.mockClear();
+    route.go('/entities');
+    expect(controller.trackPresence).toHaveBeenLastCalledWith(null, null);
+    controller.trackPresence.mockClear();
+    controller.changed();
+    await settle();
+    expect(controller.trackPresence).not.toHaveBeenCalled();
   });
 });
 

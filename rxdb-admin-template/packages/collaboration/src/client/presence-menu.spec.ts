@@ -93,6 +93,18 @@ describe('变更请求页页眉的在线成员（ADMIN-US-265 AC#5）', () => {
     expect(node.dataset['count']).toBe('8');
     expect(rows(node)).toHaveLength(8);
   });
+  it('外壳移动端判定下页眉只写人数、不放头像与「+N」（AC#5，760 像素）；展开的名单照常列出全部在线成员', () => {
+    const others = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map(id => session(id));
+    const node = presenceMenu(controllerOf([session('me'), ...others]), { compact: true });
+    const summary = node.querySelector('summary')!;
+    expect(node.dataset['compact']).toBe('true');
+    expect(summary.querySelectorAll('[aria-hidden="true"]')).toHaveLength(0);
+    expect(summary.querySelector('[data-testid="presence-more"]')).toBeNull();
+    expect(summary.textContent).toContain('8 人在线');
+    expect(node.dataset['count']).toBe('8');
+    expect(rows(node)).toHaveLength(8);
+    expect(presenceMenu(controllerOf([session('me')])).dataset['compact']).toBeUndefined();
+  });
   it('人数不超过上限时没有「+N」', () => {
     const node = presenceMenu(controllerOf([session('me'), session('a')]));
     expect(node.querySelector('[data-testid="presence-more"]')).toBeNull();

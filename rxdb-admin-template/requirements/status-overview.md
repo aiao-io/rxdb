@@ -33,7 +33,7 @@
 - [ADMIN-US-257 接替已送审的分支并留痕](stories/collaboration/ADMIN-US-257-succeed-reviewed-branch-with-trace.md)：三步都已实现；经界面冲突处理逐项选择的更新、连续两次更新与从变更请求打开「更新前的历史」、更新前预览上的讨论（历史位置与当时的值）有 React 浏览器用例，AC#2、AC#3、AC#6 转通过；AC#4 的乙、AC#5 的仅在此设备时更新、AC#9 差异表的未翻译扫描与 AC#1、AC#7、AC#8 的部分断言未做（✅ 3 / ⚠️ 6 / ⬜ 0）
 - [ADMIN-US-268 工作台的导出与云端重建](stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)：步骤一：备份页 /backup（说明、导出修改清单、云端重建的步骤）、侧栏「备份」、功能权限表一行与移除确认补写的那句话，只有单测；React 浏览器用例已写、未运行；人工补回、重建中断、请求记录与既有备份用例的去向未开工（✅ 0 / ⚠️ 4 / ⬜ 5）
 - [ADMIN-US-247 工作台的搜索、概览与命令面板](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)：概览与搜索页（协作包原生 DOM，站点根落到概览）、工作台副本装搜索与安装失败后不带搜索重开、命令面板的数据记录来源已实现；放弃、拉取与更新分支后的重查、待拉取版本数、中止、建立索引与失败重试、离线不发云端请求、被隐藏实体的浏览器用例按 D-30 在 React 中英文项目通过；待我审核已改读 ADMIN-US-265 的收件箱，变更请求页的「待我审核」分组随 265 交付（✅ 8 / ⚠️ 2 / ⬜ 0）
-- [ADMIN-US-265 变更请求收件箱、通知与在线成员进入外壳](stories/collaboration/ADMIN-US-265-review-inbox-notifications-presence-in-shell.md)：顶栏铃铛（三个筛选、按类别的去向、无权时展开详情、离线与冷启动）、待我审核读取函数（真实 PostgreSQL 上与 approval.ts 对照）与变更请求列表三组、在线成员的人数头像与所在分支、通知分区下线已实现，单测与集成测试通过，React 中英文浏览器用例在 CI 通过；遗留通知的行内移交与关闭（随 ADMIN-US-254 AC#16）、「我发起的」按作者分页、窄屏只显示人数未做，各 AC 的用例只覆盖一部分（✅ 0 / ⚠️ 10 / ⬜ 0）
+- [ADMIN-US-265 变更请求收件箱、通知与在线成员进入外壳](stories/collaboration/ADMIN-US-265-review-inbox-notifications-presence-in-shell.md)：顶栏铃铛（三个筛选、按类别的去向、无权时展开详情、离线与冷启动）、待我审核读取函数（真实 PostgreSQL 上与 approval.ts 对照）与变更请求列表三组、在线成员的人数头像与所在分支、通知分区下线、「我发起的」「全部」按作者分页读取、窄屏页眉只写人数与按路由上报位置已实现，单测与集成测试通过，按 D-30 React 中英文浏览器用例在 CI 通过；只差 AC#1 遗留通知的行内移交与关闭（随 ADMIN-US-254 AC#16）（✅ 9 / ⚠️ 1 / ⬜ 0）
 
 ## 待评审（14 条）
 

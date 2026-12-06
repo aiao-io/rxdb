@@ -60,12 +60,17 @@ function location(controller: CollaborationController, person: Presence): { text
  * 变更请求页页眉的在线成员（ADMIN-US-265 AC#5，D-26：不进顶栏）：叠放的头像（至多 {@link presenceAvatarLimit} 个，其余合成「+N」）与
  * 全数的人数；展开后列出全部在线成员与各自的位置，我自己排第一并带文字标记，名单超过面板高度时在面板内滚动。实时连接不在已订阅状态时
  * 名单不可信（AC#7）：写明离线时无法显示，不显示成 0 人在线。`details` 下拉，展开状态经 `data-disclosure-key` 在整块重绘之间保留。
- * 位置由成员自报，只作协作提示，不据此做任何授权（ADMIN-US-215 AC#5）。
+ * 位置由成员自报，只作协作提示，不据此做任何授权（ADMIN-US-215 AC#5）。外壳移动端判定下（`compact`，技术笔记「没有折叠级别」）页眉只写
+ * 人数，不放头像与「+N」（`data-compact`），展开的名单照常；仍在变更请求页页眉，不挪进别处（D-26）。
  *
  * @param controller - 控制器（读团队页快照、当前用户与频道状态）
+ * @param options - `compact`：外壳的移动端判定（`workbenchShell.isMobile`），缺省为否
  * @returns 下拉元素
  */
-export function presenceMenu(controller: CollaborationController): HTMLElement {
+export function presenceMenu(
+  controller: CollaborationController,
+  options: { readonly compact?: boolean } = {}
+): HTMLElement {
   const data = controller.snapshot!;
   const nameOf = (id: string) => personName(data.members, id, controller.user);
   const { details, summary, panel } = dropdown(
@@ -85,6 +90,20 @@ export function presenceMenu(controller: CollaborationController): HTMLElement {
   }
   const people = onlineMembers(data.presence, nameOf, controller.user?.id ?? null);
   details.dataset['count'] = String(people.length);
+  const label = element('span', tx('{v0} 人在线', { v0: people.length }), '', true);
+  if (options.compact) {
+    details.dataset['compact'] = 'true';
+    summary.append(label);
+  } else summary.append(avatarStack(people, nameOf), label);
+  const list = element('ul', '', 'max-h-80 space-y-1 overflow-y-auto');
+  for (const person of people) list.append(memberRow(controller, person, nameOf));
+  if (!people.length) list.append(element('li', '暂无成员在线', 'px-1 text-sm text-base-content/70'));
+  panel.append(list);
+  return details;
+}
+
+/** 叠放的头像：至多 {@link presenceAvatarLimit} 个，其余合成「+N」（`presence-more`）。 */
+function avatarStack(people: readonly Presence[], nameOf: (id: string) => string): HTMLElement {
   const stack = element('span', '', 'flex -space-x-1.5');
   people.slice(0, presenceAvatarLimit).forEach(person => stack.append(avatar(nameOf(person.userId), 'xs')));
   const more = people.length - presenceAvatarLimit;
@@ -93,12 +112,7 @@ export function presenceMenu(controller: CollaborationController): HTMLElement {
     extra.dataset['testid'] = 'presence-more';
     stack.append(extra);
   }
-  summary.append(stack, element('span', tx('{v0} 人在线', { v0: people.length }), '', true));
-  const list = element('ul', '', 'max-h-80 space-y-1 overflow-y-auto');
-  for (const person of people) list.append(memberRow(controller, person, nameOf));
-  if (!people.length) list.append(element('li', '暂无成员在线', 'px-1 text-sm text-base-content/70'));
-  panel.append(list);
-  return details;
+  return stack;
 }
 
 /** 名单里的一行：头像、名称（我自己带文字标记）与位置；显示出所在分支时带 `data-branch-id`（ADMIN-US-254 的 testid 约定）。 */
