@@ -354,7 +354,9 @@ export interface ReloadPorts {
  * 都确认了即收尾。中断之后再调 `run` 从记下的那一步继续，结果与一次做完相同。
  */
 export class LocalCopyReload {
-  /** 修复包里停在导出那一步的那份是这一次导出的（同一次引导里再点不重复导出）；别的会话留下的视为过时，重新导出。 */
+  /**
+   * 修复包里停在导出那一步的那份是这一次导出的（同一次引导里再点不重复导出）；别的会话留下的、或预检拦下之后的视为过时，重新导出。
+   */
   #exported = false;
 
   constructor(private readonly ports: ReloadPorts) {}
@@ -381,7 +383,11 @@ export class LocalCopyReload {
     if (records > 0 && !pack.abandoned && !this.ports.canEdit()) return { kind: 'forbidden', records };
     step('precheck');
     const checked = await this.ports.precheck();
-    if (!checked.ok) return { kind: 'blocked', reason: checked.reason, values: checked.values, records };
+    if (!checked.ok) {
+      // 拦下期间别的标签页可能保存了修改（AC#8：乙保存那处输入后再点）：这份导出已不全，再点时重新导出、重新下载清单，不按旧导出移除
+      this.#exported = false;
+      return { kind: 'blocked', reason: checked.reason, values: checked.values, records };
+    }
     const branches = pack.branches.filter(branch => branch.records.length).map(branch => branch.name);
     return { kind: 'ready', others: checked.others, records, branches };
   }

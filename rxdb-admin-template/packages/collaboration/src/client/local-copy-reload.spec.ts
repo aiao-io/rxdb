@@ -310,7 +310,7 @@ describe('重修复的流程（ADMIN-US-236 步骤二）', () => {
     expect(calls).toEqual(['export', 'remove', 'reload', 'finish:a']);
   });
 
-  it('预检没过：停在预检，本机副本没有被移除；再点时用同一份导出（不重复下载）', async () => {
+  it('预检没过：停在预检，本机副本没有被移除；再点时重新导出（拦下期间别的标签页可能保存了修改，AC#8）', async () => {
     const { reload, calls, precheck } = harness();
     precheck.mockResolvedValueOnce({ ok: false, reason: '标签页「{v0}」有未保存的输入', values: { v0: '/x' } });
     expect(await reload.prepare()).toEqual({
@@ -321,7 +321,10 @@ describe('重修复的流程（ADMIN-US-236 步骤二）', () => {
     });
     expect(calls).toEqual(['export', 'download']);
     expect(await reload.prepare()).toMatchObject({ kind: 'ready', others: 1 });
-    expect(calls).toEqual(['export', 'download']);
+    expect(calls).toEqual(['export', 'download', 'export', 'download']);
+    // 通过之后同一次引导里再点：用同一份导出
+    expect(await reload.prepare()).toMatchObject({ kind: 'ready', others: 1 });
+    expect(calls).toEqual(['export', 'download', 'export', 'download']);
   });
 
   it('有「需核对」的条目：停在核对清单，逐条点「我已核对」之后才收尾（AC#5）', async () => {

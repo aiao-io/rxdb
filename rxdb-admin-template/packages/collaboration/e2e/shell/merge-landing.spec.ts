@@ -512,6 +512,8 @@ test(
     const editorRegion = page.getByTestId('space-entities');
     await editorRegion.getByRole('button', { name: t('+ 新增'), exact: true }).click();
     await fillField(page, '分类名', '还没保存');
+    // 焦点留在表单里（填完之后 fillField 会移开焦点）：遮罩撤下之后焦点回到这里
+    await field(page, '分类名').locator('input').focus();
     const here = page.url();
     await mergeRequest(page, browser, baseURL, fixture, '调价');
     const gate = page.getByTestId('space-gate');

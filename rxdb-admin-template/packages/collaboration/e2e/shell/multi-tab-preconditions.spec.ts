@@ -4,8 +4,10 @@ import {
   actionIcon,
   bilingual,
   branchChip,
+  chipName,
   createRecord,
   directWrite,
+  enterWorkbench,
   entityTab,
   expectList,
   field,
@@ -43,12 +45,16 @@ async function offerTestPoints(page: Page) {
 type BranchCheck = (names: string[]) => void;
 
 /**
- * 逐分支读实际记录并核对：在 `page` 上依次停到「调价」「补货」与「主干」。切换之后列表的查询随后才换成新位置的结果，每条分支的核对
- * 都重读到通过为止（上限 15 秒），不拿切换瞬间画布上还是上一条分支的记录下结论。
+ * 逐分支读实际记录并核对：在 `page` 上依次停到「调价」「补货」与「主干」，每停到一处先重新载入页面，列表是新开的库连接从库里读出的，
+ * 不是切换之前那份列表跟着切换增量改出来的（另一个标签页改过的记录在切换后可能留在旧列表上，见验收证据）；再重读到通过为止。
  */
 async function landed(page: Page, checks: { pricing: BranchCheck; restock: BranchCheck; trunk: BranchCheck }) {
-  const settle = (check: BranchCheck) =>
-    expect(async () => {
+  const settle = async (check: BranchCheck) => {
+    const here = await chipName(page);
+    await page.reload();
+    await enterWorkbench(page);
+    await expect.poll(() => chipName(page), { timeout: 30_000 }).toBe(here);
+    await expect(async () => {
       await entityTab(page, '资产分类');
       const names = await page
         .getByTestId('entity-shell')
@@ -60,6 +66,7 @@ async function landed(page: Page, checks: { pricing: BranchCheck; restock: Branc
         });
       check(names);
     }).toPass({ timeout: 15_000 });
+  };
   await openBranch(page, '调价');
   await settle(checks.pricing);
   await openBranch(page, '补货');
