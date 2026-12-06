@@ -28,6 +28,10 @@
 
 冻结 `15ad5e31d` 的 `rxdb-plugin-replay:coverage` 独立复验 **149 通过、1 跳过**，行覆盖率 **98.43%**；原两处超时未复现，仍不记原全仓通过。[原 affected 与定向回执](evidence/2026-12-06/workspace-affected-frozen-15ad5e31d.json)。
 
+## 2026-12-06 Tauri 适配器恢复真实类型门禁
+
+串行产品门禁暴露 `rxdb-adapter-tauri:typecheck` 只打印禁用提示并退出 0，一致性套件的 `noEmit` 使整个包没有进入 TypeScript 编译。移除此覆盖后，统一使用仓库声明输出策略，测试配置的输出仍留在 `out-tsc/conformance`。同一个临时类型错误在旧门禁退出 0、修后被 `TS2322` 拒绝；移除探针后实际编译通过，`nx sync:check` 通过。未修改正式宿主和测试运行方式，也未把旧聚合算作已执行类型检查。[正反回执](evidence/2026-12-06/tauri-adapter-conformance-typecheck-gate.json)。
+
 ## 2026-12-06 同产物 Pull 回显复验
 
 用原聚合的同一份 Web 和逐文件核对的 Aiao Code 副本，未改断言，串行独立复跑：回显恢复 **4/4**、工作台宿主页 **5/5**。仅 Fetch 保留原 HEAD 和回显；手动 Pull 后实际提交进入本地，桌面回显和编辑器注入归属清空，无关未保存草稿保留。原来的两处失败未复现，根因未定，不改原聚合结果或 P95 结论。[双产物及复验回执](evidence/2026-12-06/frozen-gateway-pull-recheck.json)。
