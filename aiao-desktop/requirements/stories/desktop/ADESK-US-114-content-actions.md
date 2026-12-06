@@ -42,6 +42,8 @@ capabilities: []
 
 ## 验收证据
 
+2026-12-06，[内置截图缩小后的 Chromium 回归](../../evidence/2026-12-06/sample-screenshot-preview-regression.json)确认 `disk-terminal` 检查所选文件确实解码，`content-actions` 检查「实际大小」等于已解码的原图宽度；`sample-files` 仍单独锁定出厂截图为 720 px。三组在同一冻结产物上通过，零重试。
+
 2026-11-17 完成本地正式构建自动验收，未发布。全部命令、失败迭代与最终日志见[原始证据](../../evidence/2026-11-17/README.md)。
 
 | AC  | 正式构建与单测证据                                                                                                                                                               |
