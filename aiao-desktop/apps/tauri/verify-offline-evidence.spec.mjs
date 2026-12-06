@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { verifyOfflineEvidence } from './verify-offline-evidence.mjs';
 
 const candidate = {
@@ -67,6 +68,22 @@ test('将两轮完整回执绑定到指定候选，只确认自动证据，不�
   assert.equal(report.manualAcceptance, 'not-verified');
 });
 
+test('白窗修复版的离线交接使用当前 Mach-O 指纹，拒绝同版本旧候选', t => {
+  const evidence = name =>
+    fileURLToPath(new URL(`../../requirements/evidence/2026-12-06/${name}.json`, import.meta.url));
+  const recent = evidence('macos-offline-kit-inactive-window-candidate');
+  const historical = evidence('macos-offline-kit-maps-streamline-candidate');
+  const { run, put } = fixture(t);
+  const currentBundle = {
+    ...candidate,
+    binarySha256: 'dbf4294b57ae79f16473a39df715318e3210feb52b746ff8091ee2a584893462',
+    codeResourcesSha256: 'c746a51fae4cbb89cf2ff7a713f8a0368bb33f6c446ec3a059bf2453a120c263'
+  };
+  put('candidate.json', currentBundle);
+  assert.deepEqual(verifyOfflineEvidence(run, recent).bundle, currentBundle);
+  assert.throws(() => verifyOfflineEvidence(run, historical), /pinned bundle evidence/u);
+});
+
 test('拒绝候选摘要不同、回执缺失、联网、时间倒序以及异常退出', t => {
   const cases = [
     ['candidate.json', { ...candidate, binarySha256: '0'.repeat(64) }, /candidate/i],
@@ -75,6 +92,7 @@ test('拒绝候选摘要不同、回执缺失、联网、时间倒序以及异�
     ['reopen.start-network.json', network(2), /order/u],
     ['first.end-network.json', { ...network(3), at: 'yesterday' }, /timestamp/u],
     ['first.exit.json', { code: 1, signal: null }, /exit/u],
+    ['first.exit.json', { code: 0, signal: null, error: 'process error' }, /exit/u],
     ['reopen.exit.json', { code: 0, signal: 'SIGKILL' }, /exit/u]
   ];
   for (const [file, value, message] of cases) {

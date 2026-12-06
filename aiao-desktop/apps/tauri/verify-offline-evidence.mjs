@@ -68,7 +68,10 @@ export function verifyOfflineEvidence(directory, pinnedEvidence) {
     const start = networkTime(read(`${phase}.start-network.json`));
     const end = networkTime(read(`${phase}.end-network.json`));
     const result = read(`${phase}.exit.json`);
-    assert(result?.code === 0 && result.signal === null, `${phase} did not exit normally.`);
+    assert(
+      result?.code === 0 && result.signal === null && result.error === undefined,
+      `${phase} did not exit normally.`
+    );
     return [start, end];
   });
   const [[firstStart, firstEnd], [reopenStart, reopenEnd]] = windows;

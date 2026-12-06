@@ -4,7 +4,7 @@
 
 ## 整机断网首次启动（US-010 #3、#7 的 macOS 部分）
 
-1. 先在联网时准备本地已核验的候选包和两个空白测试目录：安装目录、测试 HOME。记录应用标识、版本、架构、包摘要和安装后摘要；不要打开这个副本预热工作区。使用[包含 Mac 白窗修复的 `0.1.2` 候选](../evidence/2026-12-06/macos-inactive-window-paint.json)，应用标识是 `io.aiao.desktop.workspace-test`。已核对内嵌 Web 入口和样式；以回执中的 `offlineHandoff.newCandidate` 为准，不与[同版本旧套件](../evidence/2026-12-06/macos-offline-kit-maps-streamline-candidate.json)混用。
+1. 先在联网时准备本地已核验的候选包和两个空白测试目录：安装目录、测试 HOME。记录应用标识、版本、架构、包摘要和安装后摘要；不要打开这个副本预热工作区。使用[包含 Mac 白窗修复的 `0.1.2` 候选](../evidence/2026-12-06/macos-inactive-window-paint.json)，应用标识是 `io.aiao.desktop.workspace-test`。已核对内嵌 Web 入口和样式；以本轮[离线候选指纹](../evidence/2026-12-06/macos-offline-kit-inactive-window-candidate.json)为准，不与[同版本旧套件](../evidence/2026-12-06/macos-offline-kit-maps-streamline-candidate.json)混用。
 2. 由人在 Mac 本地断开实际网络路径（Wi‑Fi、有线、手机共享、VPN 等活跃链路），避免远程会话失联后无法恢复。记录断网前后及第二次启动时的网络状态；验证此时外部请求失败。只阻止候选进程联网、只拦浏览器请求，或只关 Wi‑Fi 而有线仍连通，都不算整机断网。
 3. 在断网状态下从已安装副本启动，确认独立窗口、登录和 Finder 可用，打开本地示例文稿并在测试工作区存入新的标记正文并修改外观。试开一个明确需要联网的入口，记录它如何提示或失败，不把缓存内容记作联网成功。
 4. 正常退出，仍断网时从同一包、同一测试 HOME 重开并读回标记正文，确认深色设置仍选中，再正常退出。检查活动库和登记库的 SQLite `quick_check`、初始化标记和写入正文摘要，再恢复原网络状态。记录用户看到的提示和两次启动结果，不记录真实工作区或网络地址。
@@ -39,10 +39,10 @@ pnpm nx run aiao-desktop-tauri:macos-offline-kit -- \
 ```bash
 pnpm nx run aiao-desktop-tauri:verify-offline-evidence -- \
   '<套件目录>' \
-  aiao-desktop/requirements/evidence/2026-12-06/macos-offline-kit-maps-streamline-candidate.json
+  aiao-desktop/requirements/evidence/2026-12-06/macos-offline-kit-inactive-window-candidate.json
 ```
 
-命令只读取九份 JSON 回执和预先锁定的候选证据，不读取应用日志。它校验候选版本与摘要、四份断网采样的时序、两次正常退出、首启期间的初始化时间、两库快检、持久化的深色设置与两份工作区快照。旧演练回执缺少深色设置时不升级为本轮通过。成功后归档输出和原回执；输出中的 `manualAcceptance: not-verified` 不会改成通过，仍要附上前述现场记录。若使用重新打包的候选，应传入该候选在测试前独立核验的证据，不能临时拿回执本身当作预期摘要。
+当前暂存套件使用上面这份指纹；同为 `0.1.2` 的旧候选 Mach-O 摘要不同，不能交叉使用。命令只读取九份 JSON 回执和预先锁定的候选证据，不读取应用日志。它校验候选版本与摘要、四份断网采样的时序、两次正常退出、首启期间的初始化时间、两库快检、持久化的深色设置与两份工作区快照。旧演练回执缺少深色设置时不升级为本轮通过。成功后归档输出和原回执；输出中的 `manualAcceptance: not-verified` 不会改成通过，仍要附上前述现场记录。若使用重新打包的候选，应传入该候选在测试前独立核验的证据，不能临时拿回执本身当作预期摘要。
 
 若中途恢复了网络、应用异常退出，或未生成完整的 `first` 证据，保留该轮为失败或未完成；不要清掉旧记录或用已有数据重跑首启。从原候选重新备一份空 HOME，再从 `first` 开始。若脚本在实际启动之前就拒绝了联网状态，且目录只含候选、脚本、`candidate.json` 和空 HOME，可在断网后使用原预留套件。
 
