@@ -79,6 +79,7 @@ import {
   type LocalCollection
 } from './local-collections';
 import { localRepository } from './local-repository';
+import { LocalImageSourceError, LocalMediaError } from './local-media-error';
 import { connectMediaDevTools } from './media-devtools';
 import {
   MediaResultError,
@@ -121,6 +122,8 @@ import {
   markVideoSubmissionSent,
   validateVideoSubmissionBook
 } from './video-submissions';
+
+export { LocalMediaError } from './local-media-error';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const emptyWhere = { combinator: 'and' as const, rules: [] };
@@ -525,15 +528,6 @@ class SyncedWorkMetadata extends EntityBase {
   workId!: string;
   payload!: string;
 }
-export class LocalMediaError extends Error {
-  constructor(
-    readonly code: 'unavailable' | 'locked' | 'conflict' | 'corrupt' | 'write_failed' | 'incompatible',
-    message: string
-  ) {
-    super(message);
-    this.name = 'LocalMediaError';
-  }
-}
 /** This marker must be checked under the workspace lock before opening or using
  * the database. Future incompatible migrations must raise it before changing
  * data. An old, already open tab must stop too; never lower or remove the marker.
@@ -565,13 +559,13 @@ async function validateImage(blob: Blob, limit = limitBytes): Promise<ImageMetad
   try {
     return await validateImageBlob(blob, limit);
   } catch (error) {
-    throw new LocalMediaError('corrupt', error instanceof Error ? error.message : '图片内容无效。');
+    throw new LocalImageSourceError('corrupt', error instanceof Error ? error.message : '图片内容无效。');
   }
 }
 const validateReferenceImage = (blob: Blob) => validateImage(blob, 8 * 1024 * 1024);
 const imageNames = (jobId: string) => [`${jobId}.png`, `${jobId}.jpg`];
 function imageName(jobId: string, mimeType: string): string {
-  if (!uuid.test(jobId) || !isImageMimeType(mimeType)) throw new LocalMediaError('corrupt', '本地图片身份或格式无效。');
+  if (!uuid.test(jobId) || !isImageMimeType(mimeType)) throw new LocalImageSourceError('corrupt', '本地图片身份或格式无效。');
   return `${jobId}.${imageExtension(mimeType)}`;
 }
 
@@ -1257,7 +1251,7 @@ export class LocalMediaStore {
           rules: [{ field: 'jobId', operator: '=', value: jobId }]
         }
       });
-      if (!work || work.stage !== 'ready') throw new LocalMediaError('corrupt', '作品文件未就绪，备份未完成。');
+      if (!work || work.stage !== 'ready') throw new LocalImageSourceError('corrupt', '作品文件未就绪，备份未完成。');
       return {
         blob: await this.readVerified(work),
         prompt: work.prompt,
@@ -2126,20 +2120,20 @@ export class LocalMediaStore {
       work.bytes < 1 ||
       work.bytes > limitBytes
     )
-      throw new LocalMediaError('corrupt', '本地作品记录不完整。');
+      throw new LocalImageSourceError('corrupt', '本地作品记录不完整。');
     const meta = await this.db.storage.getMeta(work.fileId);
     if (!meta || meta.opfsPath !== imageName(work.jobId, meta.mimeType) || meta.size !== work.bytes)
-      throw new LocalMediaError('corrupt', '本地图片或关联记录已缺失。');
+      throw new LocalImageSourceError('corrupt', '本地图片或关联记录已缺失。');
     let blob: Blob;
     try {
       blob = await this.db.storage.read(work.fileId);
     } catch (error) {
       if (error && typeof error === 'object' && 'name' in error && error.name === 'NotFoundError')
-        throw new LocalMediaError('corrupt', '本地图片文件已缺失。');
-      throw new LocalMediaError('unavailable', '本地图片暂不可读，未删除持久文件。');
+        throw new LocalImageSourceError('corrupt', '本地图片文件已缺失。');
+      throw new LocalImageSourceError('unavailable', '本地图片暂不可读，未删除持久文件。');
     }
     if (blob.type !== meta.mimeType || blob.size !== work.bytes || (await digest(blob)) !== work.digest)
-      throw new LocalMediaError('corrupt', '本地图片损坏或被修改。');
+      throw new LocalImageSourceError('corrupt', '本地图片损坏或被修改。');
     await validateImage(blob);
     return blob;
   }

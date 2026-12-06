@@ -4,7 +4,8 @@ import type { ProductAuthorization } from '../app/supabase-auth';
 import type { LocalMediaStore } from './browser-media';
 import type { ImageDeleteReview } from './image-delete';
 import { isImageFileVersion } from './image-file-identity';
-import { ImageTransferError } from './image-transfer-error';
+import { ImageTransferError, RemovedImageError } from './image-transfer-error';
+import { LocalImageSourceError } from './local-media-error';
 import { IMAGE_UPLOAD_CHUNK_BYTES, uploadImageChunks } from './resumable-image-upload';
 
 export interface RemoteFileRecord {
@@ -56,8 +57,6 @@ async function existingStorageObject(response: Response): Promise<boolean> {
     payload.error === 'Duplicate'
   );
 }
-
-class RemovedImageError extends Error {}
 
 class RecordRequestError extends ImageTransferError {
   constructor(status: number) {
@@ -270,7 +269,7 @@ export class ImageSyncController {
     const digest = await sha256(bytes.buffer);
     this.signal?.throwIfAborted();
     if (expected && (expected.sha256 !== digest || expected.bytes !== bytes.byteLength))
-      throw new Error('原图与已选队列版本不一致；原任务保留，请重新选择。');
+      throw new LocalImageSourceError('corrupt', '原图与已选队列版本不一致；原任务保留，请重新选择。');
     return {
       file: {
         sourceId,
@@ -291,7 +290,7 @@ export class ImageSyncController {
     progress: (bytes: number) => void
   ): Promise<RemoteFileRecord> {
     this.signal?.throwIfAborted();
-    if (record.status === 'deleted') throw new Error('远端已删除此图片版本；重新上传需要新的明确操作。');
+    if (record.status === 'deleted') throw new RemovedImageError('远端已删除此图片版本；重新上传需要新的明确操作。');
     try {
       if (record.status !== 'uploaded') await this.uploadBytes(file.path, bytes, file.metadata.mimeType, progress);
       await this.remoteBytes(file.path, file.bytes, file.digest);

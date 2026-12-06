@@ -446,7 +446,7 @@ describe('平台 Supabase 图片同步', () => {
     expect(calls.filter(call => call.method === 'PATCH')).toHaveLength(1);
   });
 
-  it('大图对象已存在（续传创建返回 409）时核对原字节再提交，不再传分片', async () => {
+  it.each(['创建', '末片', '末片但对象损坏'])('大图并发上传在%s收到 409 后按完整对象核对回执', async conflict => {
     const large = new Uint8Array(6 * 1024 * 1024 + 1);
     large.set(png);
     const digest = await digestOf(large);
@@ -457,18 +457,34 @@ describe('平台 Supabase 图片同步', () => {
       path: `${userId}/${workspaceId}/${jobId}/${digest}.png`
     });
     const { calls, request } = remote(call => {
-      if (call.url.includes('/object/authenticated/')) return new Response(new Blob([large]));
-      if (call.url.endsWith('/upload/resumable')) return new Response(null, { status: 409 });
+      if (call.url.includes('/object/authenticated/')) {
+        const bytes = large.slice();
+        if (conflict === '末片但对象损坏') bytes[bytes.length - 1] ^= 1;
+        return new Response(new Blob([bytes]));
+      }
+      if (call.url.endsWith('/upload/resumable')) {
+        if (conflict === '创建') return new Response(null, { status: 409 });
+        return new Response(null, { status: 201, headers: { location: call.url + '/session' } });
+      }
+      if (call.url.endsWith('/session'))
+        return call.headers['upload-offset'] === '0' ?
+            new Response(null, { status: 204, headers: { 'upload-offset': String(large.length - 1) } })
+          : new Response(null, { status: 409 });
       if (!isRecords(call)) return undefined;
       if (call.method === 'GET') return Response.json([]);
       if (call.method === 'POST') return Response.json([pending], { status: 201 });
       return Response.json([{ ...pending, status: 'uploaded', revision: 2, baseRevision: 1 }]);
     });
 
-    const result = await new ImageSyncController(pngStore(large) as never, access, workspaceId, request).upload(jobId);
-
-    expect(result.status).toBe('uploaded');
-    expect(calls.filter(call => call.method === 'PATCH' && !isRecords(call))).toHaveLength(0);
+    const uploading = new ImageSyncController(pngStore(large) as never, access, workspaceId, request).upload(jobId);
+    if (conflict === '末片但对象损坏') {
+      await expect(uploading).rejects.toThrow('完整性');
+      expect(calls.some(call => (call.body as Partial<RemoteFileRecord> | null)?.status === 'uploaded')).toBe(false);
+    } else {
+      await expect(uploading).resolves.toMatchObject({ status: 'uploaded' });
+    }
+    expect(calls.some(call => call.url.includes('/object/authenticated/'))).toBe(true);
+    expect(calls.filter(call => call.method === 'PATCH' && !isRecords(call))).toHaveLength(conflict === '创建' ? 0 : 2);
   });
 
   it('未注入请求函数时直接调用全局 fetch，不把它挂在控制器上调用', async () => {

@@ -1255,6 +1255,45 @@ test('配置投影新表：客户端只写 prepared、变更到齐才标记 sync
   }
 });
 
+test('新安装库中两个普通账号各自只同步本工作区的媒体记录', async () => {
+  const db = await supabaseProject();
+  const directory = await mkdtemp(join(tmpdir(), 'aiao-media-log-scope-'));
+  try {
+    await apply(db, (await buildProductionBundle(join(directory, 'bootstrap.sql'))).sql);
+    const accounts = [await seedAdmin(db, { admin: false }), await seedAdmin(db, { admin: false })];
+    const probe = JSON.stringify([{ namespace: 'public', entity: 'MediaSyncRecord', afterId: 0, bucket: null }]);
+    const draft = JSON.stringify({
+      version: 1,
+      state: { document: { type: 'doc', content: [{ type: 'paragraph' }] }, fields: [], values: {} }
+    });
+    for (const { userId, workspaceId } of accounts) {
+      await actAs(db, userId);
+      await db.query(
+        `INSERT INTO public.media_sync_records ("workspaceId", "sourceId", kind, payload)
+         VALUES ($1, 'main', 'draft', $2)`,
+        [workspaceId, draft]
+      );
+    }
+    for (const { userId, workspaceId } of accounts) {
+      await actAs(db, userId);
+      const ownRecords = await db.query('SELECT id::text AS id FROM public.media_sync_records WHERE "workspaceId"=$1', [
+        workspaceId
+      ]);
+      assert.equal(ownRecords.rows.length, 1);
+      const changes = await db.query(
+        `SELECT "entityId" AS id FROM public.rxdb_change
+         WHERE namespace='public' AND entity='MediaSyncRecord' AND "branchId"='main'`
+      );
+      assert.deepEqual(changes.rows, ownRecords.rows);
+      const pending = await db.query("SELECT public.rxdb_pending_change_counts($1, ARRAY['main']) AS counts", [probe]);
+      assert.deepEqual(pending.rows[0].counts, [1]);
+    }
+  } finally {
+    await db.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test('配置实体表按工作区授权，变更日志只向本工作区管理员公开，身份字段不可改', async t => {
   const db = await supabaseProject();
   const directory = await mkdtemp(join(tmpdir(), 'aiao-config-entities-'));

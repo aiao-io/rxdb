@@ -129,6 +129,8 @@ export async function uploadImageChunks(
       },
       body: bytes.slice(session.offset, end).buffer
     });
+    // 另一设备可能已提交同一路径。保留当前 offset，由调用方回读完整对象核对字节和摘要。
+    if (response.status === 409) return;
     if (!response.ok) throw new ImageTransferError(response.status, '远端续传分片失败；本机会话保留，请稍后重试。');
     if (serverOffset(response, bytes.byteLength) !== end) throw new Error('远端续传分片进度不一致；未确认上传完成。');
     session.offset = end;

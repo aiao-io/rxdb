@@ -1009,7 +1009,7 @@ export class LocalImageMvp implements OnInit, OnDestroy {
       this.modelId.set('');
       this.modelMessage.set(error instanceof Error ? error.message : '平台模型暂不可用。');
     } finally {
-      if (current()) this.modelBusy.set(false);
+      if (current()) this.finishModelOperation();
     }
   }
   async chooseModel(id: string): Promise<void> {
@@ -1041,7 +1041,7 @@ export class LocalImageMvp implements OnInit, OnDestroy {
         this.modelMessage.set('模型选择未保存，请刷新后重试。');
       }
     } finally {
-      if (current()) this.modelBusy.set(false);
+      if (current()) this.finishModelOperation();
     }
   }
   async refreshCredits(): Promise<void> {
@@ -2497,13 +2497,19 @@ export class LocalImageMvp implements OnInit, OnDestroy {
         `成功 ${summary.succeeded}，待传 ${summary.pending}，失败 ${summary.failed}。` +
         (summary.lastSuccessAt === null ? '' : ` 最近成功：${new Date(summary.lastSuccessAt).toLocaleString()}。`)
     );
-    if (summary.paused) {
-      this.imageSyncMessage.set('授权或容量受限，图片队列已暂停；处理后点击重试，本机原图保留。');
+    const reasons: string[] = [];
+    if (summary.remoteRemoved)
+      reasons.push(`有 ${summary.remoteRemoved} 张图片的远端原图版本已删除，或作品已从同步图库移除。本机原图保留。`);
+    if (summary.sourceFailures)
+      reasons.push(`有 ${summary.sourceFailures} 张本机原图无法读取或与入队时不一致，请恢复所选原图后重试。`);
+    if (summary.paused) reasons.push('授权或容量受限，图片队列已暂停；处理后点击重试，本机原图保留。');
+    if (reasons.length) {
+      this.imageSyncMessage.set(reasons.join(' '));
       return;
     }
     this.imageSyncMessage.set(
       summary.failed || summary.pending ?
-        `图片队列：成功 ${summary.succeeded}，待传 ${summary.pending}，失败 ${summary.failed}；本机原图保留。`
+        `图片队列：成功 ${summary.succeeded}，待传 ${summary.pending}，失败 ${summary.failed}。`
       : `已同步 ${summary.succeeded} 张原图。`
     );
   }
@@ -3053,6 +3059,10 @@ export class LocalImageMvp implements OnInit, OnDestroy {
     }
     await this.checkpoint();
     location.reload();
+  }
+  private finishModelOperation(): void {
+    this.modelBusy.set(false);
+    void this.reconcileIdentity();
   }
   private async reconcileIdentity(): Promise<void> {
     if (

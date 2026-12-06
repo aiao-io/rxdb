@@ -1,5 +1,6 @@
 import type { LocalMediaStore, LocalPreferenceChange } from './browser-media';
-import { ImageTransferError } from './image-transfer-error';
+import { ImageTransferError, RemovedImageError } from './image-transfer-error';
+import { LocalImageSourceError } from './local-media-error';
 
 interface QueueScope {
   origin: string;
@@ -35,6 +36,8 @@ export interface ImageQueueSummary {
   bytes: number;
   pending: number;
   failed: number;
+  sourceFailures: number;
+  remoteRemoved: number;
   succeeded: number;
   confirmedBytes: number;
   lastSuccessAt: number | null;
@@ -57,6 +60,8 @@ type Upload = (
   progress: (bytes: number) => void
 ) => Promise<FileIdentity & { status: string }>;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const sourceError = 'local-source-mismatch-or-unreadable';
+const remoteRemovalError = 'remote-work-or-version-removed';
 const statuses: QueueStatus[] = ['pending', 'uploading', 'retry', 'paused', 'failed', 'succeeded', 'removed'];
 const checksum = async (value: unknown) =>
   [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(value))))]
@@ -71,6 +76,8 @@ const emptySummary = (): ImageQueueSummary => ({
   bytes: 0,
   pending: 0,
   failed: 0,
+  sourceFailures: 0,
+  remoteRemoved: 0,
   succeeded: 0,
   confirmedBytes: 0,
   lastSuccessAt: null,
@@ -185,6 +192,7 @@ export class ImageUploadQueue {
         );
         summary[countKey(entry.status)]--;
         summary[countKey(next.status)]++;
+        this.countFailure(summary, next);
         summary.confirmedBytes += next.confirmedBytes - entry.confirmedBytes;
         summary.lastSuccessAt = Math.max(summary.lastSuccessAt ?? 0, next.succeededAt ?? 0) || null;
         summary.paused = next.status === 'paused';
@@ -309,7 +317,7 @@ export class ImageUploadQueue {
     try {
       const info = await this.store.imageInfo(entry.sourceId);
       this.signal.throwIfAborted();
-      if (info.sha256 !== entry.sha256 || info.bytes !== entry.bytes) throw new Error('源原图已变化。');
+      if (info.sha256 !== entry.sha256 || info.bytes !== entry.bytes) throw new LocalImageSourceError('corrupt', '源原图已变化。');
       const receipt = await upload(entry.sourceId, { sha256: entry.sha256, bytes: entry.bytes }, bytes => {
         if (!accepting || this.signal.aborted) return;
         if (!Number.isSafeInteger(bytes) || bytes < 0 || bytes > entry.bytes) throw new Error('上传分片进度无效。');
@@ -331,6 +339,9 @@ export class ImageUploadQueue {
   private failure(entry: QueueEntry, error: unknown): QueueEntry {
     if (error instanceof ImageTransferError && [401, 403, 413, 507].includes(error.status))
       return { ...entry, status: 'paused', error: '授权或容量受限，队列已暂停，请处理后明确重试。' };
+    if (error instanceof LocalImageSourceError)
+      return { ...entry, status: 'failed', error: sourceError };
+    if (error instanceof RemovedImageError) return { ...entry, status: 'failed', error: remoteRemovalError };
     const transient =
       error instanceof TypeError ||
       (error instanceof DOMException && error.name === 'TimeoutError') ||
@@ -344,9 +355,14 @@ export class ImageUploadQueue {
       };
     return { ...entry, status: 'failed', error: '原图传输未确认完成，请检查后重试。' };
   }
+  private countFailure(summary: ImageQueueSummary, entry: QueueEntry): void {
+    if (entry.error === sourceError) summary.sourceFailures++;
+    if (entry.error === remoteRemovalError) summary.remoteRemoved++;
+  }
   private add(summary: ImageQueueSummary, entry: QueueEntry): void {
     if (entry.status === 'removed') return;
     summary.selected++;
+    this.countFailure(summary, entry);
     summary.bytes += entry.bytes;
     summary[countKey(entry.status)]++;
     summary.confirmedBytes += entry.confirmedBytes;

@@ -11,6 +11,14 @@ CREATE POLICY media_owned_changes ON public.rxdb_change FOR SELECT TO authentica
   namespace = 'public' AND entity = 'MediaSyncRecord' AND "branchId" = 'main' AND
   EXISTS (SELECT 1 FROM public.media_sync_records r WHERE r.id::text = "entityId")
 );
+-- 通用策略允许已登录用户读取未分区日志。作品日志还须通过业务表的账号与工作区授权。
+DROP POLICY IF EXISTS media_sync_record_scope ON public.rxdb_change;
+CREATE POLICY media_sync_record_scope ON public.rxdb_change AS RESTRICTIVE FOR SELECT TO authenticated USING (
+  namespace <> 'public' OR entity <> 'MediaSyncRecord' OR (
+    "branchId" = 'main' AND
+    EXISTS (SELECT 1 FROM public.media_sync_records r WHERE r.id::text = "entityId")
+  )
+);
 DROP POLICY IF EXISTS media_main_branch ON public.rxdb_branch;
 CREATE POLICY media_main_branch ON public.rxdb_branch FOR SELECT TO authenticated USING (id = 'main');
 CREATE OR REPLACE FUNCTION public.rxdb_enable_sync_for_branch(p_branches jsonb DEFAULT '[]'::jsonb)

@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { resolve } from 'node:path';
+import { extname, resolve, sep } from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
+import { verifyImageAccountSwitch } from '../../apps/web-e2e/scripts/image-account-switch-local.mjs';
 import { storageAcceptanceEnvironment } from '../supabase/storage-acceptance-environment.mjs';
 
 process.umask(0o077);
@@ -45,7 +46,18 @@ const large = png(1536, 1536, pixels);
 assert.ok(large.length > 6 * 1024 * 1024 && large.length < 16 * 1024 * 1024);
 const jpeg = await readFile(resolve(root, 'apps/web/public/image-examples/ceramic.jpg'));
 const fixtures = { 'large.png': { bytes: large, mime: 'image/png' }, 'small.jpg': { bytes: jpeg, mime: 'image/jpeg' } };
-const server = createServer((request, response) => {
+const dist = resolve(root, 'apps/web/dist/browser');
+const contentTypes = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.wasm': 'application/wasm',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml'
+};
+const server = createServer(async (request, response) => {
   if (request.url === '/browser.js') {
     response.writeHead(200, { 'content-type': 'application/javascript' }).end(bundled.outputFiles[0].contents);
     return;
@@ -55,9 +67,31 @@ const server = createServer((request, response) => {
     response.writeHead(200, { 'content-type': fixture.mime }).end(fixture.bytes);
     return;
   }
-  response
-    .writeHead(200, { 'content-type': 'text/html' })
-    .end('<!doctype html><script type="module" src="/browser.js"></script>');
+  if (request.url === '/transport') {
+    response
+      .writeHead(200, { 'content-type': 'text/html' })
+      .end('<!doctype html><script type="module" src="/browser.js"></script>');
+    return;
+  }
+  const { pathname } = new URL(request.url, 'http://localhost');
+  if (pathname === '/api/installation') {
+    const auth = { url: environment.url, storageUrl: environment.url, anonKey: environment.env.ANON_KEY };
+    response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ initialized: true, auth }));
+    return;
+  }
+  if (pathname === '/api/models') {
+    response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ models: [] }));
+    return;
+  }
+  const entry = ['/', '/create', '/providers', '/library', '/images'].includes(pathname) ? '/index.html' : pathname;
+  const path = resolve(dist, '.' + entry);
+  if (!path.startsWith(dist + sep)) return response.writeHead(404).end();
+  try {
+    const body = await readFile(path);
+    response.writeHead(200, { 'content-type': contentTypes[extname(path)] ?? 'application/octet-stream' }).end(body);
+  } catch (error) {
+    response.writeHead(error.code === 'ENOENT' ? 404 : 500).end();
+  }
 });
 await new Promise((done, fail) => server.once('error', fail).listen(0, '127.0.0.1', done));
 const browserOrigin = `http://127.0.0.1:${server.address().port}`;
@@ -94,7 +128,7 @@ try {
   };
   browser = await chromium.launch({ channel: process.env.AIAO_PLAYWRIGHT_CHANNEL || 'chrome', headless: true });
   const page = await browser.newPage();
-  await page.goto(browserOrigin);
+  await page.goto(browserOrigin + '/transport');
   await page.waitForFunction(() => typeof globalThis.imageStorageAcceptance === 'function');
   const sourceId = randomUUID();
   const first = await page.evaluate(input => globalThis.imageStorageAcceptance(input), {
@@ -210,10 +244,17 @@ try {
   evidence.checks.push(
     'anonymous/public and second-account reads are denied; foreign overwrite/deletion leave the original SHA-256 unchanged'
   );
+  const padding = Buffer.alloc(12 * 1024 * 1024 - large.length - 12, 0x20);
+  padding.write('Comment\0MEDIA-US-305');
+  const twoChunks = Buffer.concat([large.subarray(0, -12), pngChunk('tEXt', padding), large.subarray(-12)]);
+  await verifyImageAccountSwitch(browser, browserOrigin, environment, admin, twoChunks);
+  evidence.checks.push(
+    'switching at 50% opens an empty second workspace; the owner resumes at 6 MiB and restores the original digest'
+  );
   evidence.passed = true;
   evidence.original = { bytes: large.length, sha256: hash, width: 1536, height: 1536 };
   console.log(
-    'PASS real Storage PNG/JPEG, lost chunk receipt, browser reload, service restart, exact resume, file association and private isolation.'
+    'PASS real Storage PNG/JPEG, lost receipts, service restart and same-tab account switching at 50% with exact resume.'
   );
 } catch (error) {
   evidence.passed = false;

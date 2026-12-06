@@ -7,3 +7,6 @@ export class ImageTransferError extends Error {
     super(message);
   }
 }
+
+/** 远端移除作品或文件版本后拒绝旧上传。 */
+export class RemovedImageError extends Error {}

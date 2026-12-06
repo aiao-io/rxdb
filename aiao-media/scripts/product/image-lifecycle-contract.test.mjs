@@ -120,6 +120,7 @@ test('同一文件版本的删标不可逆，身份、摘要和大小均不可�
   const record = await work();
   const pending = await file(record.sourceId);
   for (const field of [
+    '"createdBy"=gen_random_uuid()',
     `path='${pathFor(crypto.randomUUID())}'`,
     `sha256='${'b'.repeat(64)}'`,
     `bytes=11`,

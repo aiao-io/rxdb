@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LocalMediaStore, LocalPreferenceChange } from './browser-media';
-import { ImageTransferError } from './image-transfer-error';
+import { ImageTransferError, RemovedImageError } from './image-transfer-error';
+import { LocalImageSourceError, LocalMediaError } from './local-media-error';
 import { ImageUploadQueue } from './image-upload-queue';
 
 const first = '10000000-0000-4000-8000-000000000001';
@@ -325,8 +326,36 @@ describe('设备原图持久队列', () => {
     const queue = await ImageUploadQueue.open(r.store, scope, new AbortController().signal);
     await queue.enqueue(first, 'future');
     r.imageInfo.mockResolvedValue({ ...info, sha256: 'b'.repeat(64) });
-    expect(await queue.run(r.uploaded)).toMatchObject({ failed: 1, succeeded: 0 });
+    expect(await queue.run(r.uploaded)).toMatchObject({ failed: 1, sourceFailures: 1, succeeded: 0 });
     expect(r.uploaded).not.toHaveBeenCalled();
+  });
+  it('原图缺失时重开仍提示核对源文件，修复重试后清除提示', async () => {
+    const r = rig();
+    const queue = await ImageUploadQueue.open(r.store, scope, new AbortController().signal);
+    await queue.enqueue(first, 'existing');
+    r.imageInfo.mockRejectedValueOnce(new LocalImageSourceError('corrupt', '本地图片文件已缺失。'));
+    await queue.run(r.uploaded);
+    const reopened = await ImageUploadQueue.open(r.store, scope, new AbortController().signal);
+    expect(await reopened.snapshot()).toMatchObject({ sourceFailures: 1, failed: 1 });
+    expect(r.uploaded).not.toHaveBeenCalled();
+    await reopened.retry();
+    expect(await reopened.run(r.uploaded)).toMatchObject({ sourceFailures: 0, succeeded: 1 });
+  });
+  it('保留远端移除原因，重开后仍能区分本机源文件问题与旧版本被拒', async () => {
+    const r = rig();
+    const open = () => ImageUploadQueue.open(r.store, scope, new AbortController().signal);
+    const queue = await open();
+    await queue.enqueue(first, 'existing');
+    r.uploaded.mockRejectedValueOnce(new RemovedImageError());
+    expect(await queue.run(r.uploaded)).toMatchObject({ failed: 1, sourceFailures: 0, remoteRemoved: 1 });
+    expect(await (await open()).snapshot()).toMatchObject({ remoteRemoved: 1, confirmedBytes: 0 });
+  });
+  it('传输日志暂不可用时保留普通失败，不提示恢复原图', async () => {
+    const r = rig();
+    const queue = await ImageUploadQueue.open(r.store, scope, new AbortController().signal);
+    await queue.enqueue(first, 'future');
+    r.uploaded.mockRejectedValueOnce(new LocalMediaError('unavailable', '传输日志暂不可读。'));
+    expect(await queue.run(r.uploaded)).toMatchObject({ failed: 1, sourceFailures: 0 });
   });
   it('同版本重复入队幂等；账号、工作区、平台、本机副本分别隔离', async () => {
     const r = rig();

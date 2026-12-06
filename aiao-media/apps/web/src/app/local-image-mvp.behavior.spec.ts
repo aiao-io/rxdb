@@ -1215,6 +1215,25 @@ describe('local result lifecycle', () => {
     expect(r.component.localStatus()).toBe('ready');
   });
 
+  it('重开应用时模型目录最后响应，已登录账号仍可启用同步', async () => {
+    const catalog = deferred<Response>();
+    vi.stubGlobal('fetch', (input: RequestInfo | URL) =>
+      String(input).endsWith('/api/models') ? catalog.promise : Promise.reject(new Error('offline'))
+    );
+    vi.stubGlobal('__AIAO_SUPABASE_CONFIG__', { url: 'https://account.example', anonKey: 'sb_publishable_fixture' });
+    vi.spyOn(SupabaseAuthClient.prototype, 'restore').mockResolvedValue(undefined);
+    vi.spyOn(SupabaseAuthClient.prototype, 'subscribe').mockImplementation(listener => {
+      listener({ status: 'signed-in', user: { id: profileId, email: 'fixture@example.test' }, message: '' });
+      return () => undefined;
+    });
+    const r = await boot();
+    expect(r.component.modelBusy()).toBe(true);
+    expect(r.component.syncReady()).toBe(false);
+    catalog.resolve(Response.json({ models: [] }));
+    await vi.waitFor(() => expect(r.component.modelBusy()).toBe(false));
+    await vi.waitFor(() => expect(r.component.syncReady()).toBe(true));
+  });
+
   it('本机数据已打开但身份初始化未结束时不启动同步预览', async () => {
     vi.stubGlobal('__AIAO_SUPABASE_CONFIG__', { url: 'https://account.example', anonKey: 'sb_publishable_fixture' });
     vi.spyOn(SupabaseAuthClient.prototype, 'restore').mockResolvedValue(undefined);

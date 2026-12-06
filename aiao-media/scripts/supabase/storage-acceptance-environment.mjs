@@ -38,6 +38,8 @@ export async function storageAcceptanceEnvironment(browserOrigin) {
     COMPOSE_PROJECT_NAME: project,
     POSTGRES_PASSWORD: randomBytes(24).toString('hex'),
     JWT_SECRET: secret,
+    REALTIME_DB_ENC_KEY: randomBytes(8).toString('hex'),
+    SECRET_KEY_BASE: randomBytes(48).toString('hex'),
     ANON_KEY: token('anon', secret),
     SERVICE_ROLE_KEY: token('service_role', secret),
     API_PORT: String(apiPort),
@@ -47,7 +49,7 @@ export async function storageAcceptanceEnvironment(browserOrigin) {
   const local = parse(await readFile(resolve(root, 'infra/supabase/docker-compose.yml'), 'utf8'));
   const production = parse(await readFile(resolve(root, 'deploy/self-hosted/compose.yaml'), 'utf8'), { merge: true });
   const services = Object.fromEntries(
-    ['db', 'auth', 'rest', 'mail', 'kong-config', 'kong'].map(name => [name, local.services[name]])
+    ['db', 'auth', 'rest', 'realtime', 'mail', 'kong-config', 'kong'].map(name => [name, local.services[name]])
   );
   services.db.volumes = services.db.volumes.map(value =>
     value.startsWith('./') ? resolve(root, 'infra/supabase', value) : value
@@ -58,6 +60,7 @@ export async function storageAcceptanceEnvironment(browserOrigin) {
     'kong-config': { condition: 'service_completed_successfully' },
     auth: { condition: 'service_healthy' },
     rest: { condition: 'service_healthy' },
+    realtime: { condition: 'service_healthy' },
     storage: { condition: 'service_healthy' }
   };
   services['kong-config'].volumes = ['./kong.yml:/template/kong.yml:ro', 'kong-config:/config'];

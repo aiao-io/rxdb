@@ -528,7 +528,7 @@
     },
     "image-storage-test": {
       "executor": "nx:run-commands",
-      "dependsOn": ["api-contracts:build"],
+      "dependsOn": ["build", "api-contracts:build"],
       "cache": false,
       "options": {
         "cwd": "aiao-media",
