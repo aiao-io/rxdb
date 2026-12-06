@@ -34,12 +34,12 @@
 - [ADMIN-US-263 审核一屏完成：合并条件清单、批准并合并与自动合并](stories/collaboration/ADMIN-US-263-single-screen-review-merge-checklist.md)：步骤一与步骤二已实现：服务端与客户端共用一份合并条件规则（不改行为），契约测试逐状态比对清单的第一项未满足条件与服务端拒绝码、钉住核对顺序；批准由服务端归入阶段、批准的门、「后续阶段可以审核了」通知与撤销阻塞意见的回避；一屏布局、合并条件清单与结论动作、改动上评论与被提及、被退回修改、已合并三类通知。真栈三端用例与 PostgreSQL 集成层、边缘函数包复跑通过（react/angular/vue 各 30 用例，界面语言中文与英文各一遍，2026-12-04）；AC#1、AC#2、AC#4、AC#8 通过，AC#3 场景一等 ADMIN-US-254，第 3 步（批准并合并与自动合并，AC#5、AC#6）未开始，AC#9（只用键盘与读屏）待补浏览器用例
 - [ADMIN-US-272 退出工作台与接任](stories/collaboration/ADMIN-US-272-leave-space-succession.md)：退出命令（六项俱全不变式、名下计数、给管理员的成员离开通知）、退出确认框与接任、退出前的拦截与待确认请求核对、退出后的无权访问页已实现，单测与集成测试通过；三端浏览器用例 `e2e/shell/leave-workbench.spec.ts` 已写成待运行；账号菜单里的入口以补丁形式待合入
 - [ADMIN-US-233 权限变化的即时反馈](stories/collaboration/ADMIN-US-233-permission-change-feedback.md)：三端用例 permission-change、leave-workbench 大部分通过；Vue 的实时中断用例未过，AC#9 无浏览器用例（✅ 4 / ⚠️ 7 / ⬜ 0）
-- [ADMIN-US-234 只在此设备的内容：退出拦截、导出与移除](stories/collaboration/ADMIN-US-234-device-only-content-protection.md)：设备数据的导出与移除用例通过；退出拦截里先去推送的用例与 React 的持久存储申请次数、「我的修改」页详情字段数仍有失败（✅ 3 / ⚠️ 7 / ⬜ 0）
+- [ADMIN-US-234 只在此设备的内容：退出拦截、导出与移除](stories/collaboration/ADMIN-US-234-device-only-content-protection.md)：设备数据的导出与移除用例通过；退出拦截里先去推送的用例与 React 的持久存储申请次数、「我的修改」页详情字段数仍有失败（✅ 8 / ⚠️ 2 / ⬜ 0）
 - [ADMIN-US-241 角色预设与成员管理](stories/collaboration/ADMIN-US-241-role-presets-member-management.md)：成员与权限用例三端中英文全部通过；AC#8 的种子与夹具仍在一致性测试的豁免清单里（✅ 8 / ⚠️ 1 / ⬜ 0）
 - [ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](stories/collaboration/ADMIN-US-242-role-based-visibility.md)：按角色显隐的三端用例通过；AC#2、AC#8 的「我的修改」入口只核对了只读成员，AC#6 只有单测层证据（✅ 6 / ⚠️ 3 / ⬜ 0）
 - [ADMIN-US-243 主干保护：三档与审批阶段配置](stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md)：主干保护三档与审批阶段的三端用例通过；AC#3 与故事 262 的打开即重算口径不一致，AC#12 缺真实库并发验证（✅ 12 / ⚠️ 2 / ⬜ 0）
 - [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)：只有合并后归档的几条证据，分支管理列表、改名、恢复与删除的 AC 未开始（✅ 0 / ⚠️ 9 / ⬜ 9）
-- [ADMIN-US-259 审计日志](stories/collaboration/ADMIN-US-259-space-audit-log.md)：审计日志三端中英文用例通过；升级前旧行类前置只有单测层证据，合并追溯、实时、离线、隔离等 AC 已通过（✅ 5 / ⚠️ 5 / ⬜ 0）
+- [ADMIN-US-259 审计日志](stories/collaboration/ADMIN-US-259-space-audit-log.md)：审计日志三端中英文用例通过；升级前旧行类前置只有单测层证据，合并追溯、实时、离线、隔离等 AC 已通过（✅ 7 / ⚠️ 3 / ⬜ 0）
 
 ## 待评审（4 条）
 
