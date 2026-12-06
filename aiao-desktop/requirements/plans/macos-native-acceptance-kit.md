@@ -26,6 +26,8 @@ pnpm nx run aiao-desktop-tauri:macos-offline-kit -- \
 
 取证工具还会在打开只读库前检查两个 SQLite 库的 WAL 和回滚日志；存在非空日志时拒绝取证，不会按上次已提交的数据误报通过。本机预留套件只更新了取证脚本，没有替换应用或启动预留测试 HOME。[真实 SQLite 回归与脚本摘要](../evidence/2026-12-06/macos-offline-rollback-journal-guard.json)
 
+两轮须从已解锁的本机登录会话运行。锁屏或已有另一个 Aiao Desktop 原生进程时不启动候选，也不写本轮回执。重开前先确认首轮正常退出、断网采样完整且时序正确、磁盘快照未被改动；不要覆盖失败回执。预留套件已更新脚本，原包指纹和空白 HOME 未变。[真实锁屏负例及回归](../evidence/2026-12-06/macos-offline-console-and-reopen-guard.json)。
+
 ### 交付与失败重试
 
 交付 `candidate.json`、两次的 `*.start-network.json`、`*.end-network.json`、`*.exit.json` 和 `*.workspace.json`。另记下断链方式、断网期间尝试的联网入口及界面原文、重开后读回文稿的结果。自动文件只能证明启动前和退出时的网络状态以及磁盘快照，不能代替期间始终断网和界面实际可用的人工记录。应用日志仅在排障时检查，不直接归档。
