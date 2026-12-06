@@ -188,13 +188,22 @@ for (const viewportWidth of [1024, 2048]) {
     await settleAnimations(page);
     const before = await columnWidths(page);
 
-    await dragColumnBoundary(page, -60);
-    await expect.poll(async () => (await columnWidths(page)).updatedAt).toBeLessThan(before.updatedAt - 40);
+    // 工作台里保存之后列表随工作树变化重绘一次：拖动落在重绘前的画布上会落空，重绘之后重新拖
+    await expect(async () => {
+      await dragColumnBoundary(page, -60);
+      await expect
+        .poll(async () => (await columnWidths(page)).updatedAt, { timeout: 2000 })
+        .toBeLessThan(before.updatedAt - 40);
+    }).toPass({ timeout: 15000 });
     expect(await columnWidths(page)).toMatchObject({ actions: before.actions, rightFrozenColCount: 1 });
     const narrowed = await columnWidths(page);
 
-    await dragColumnBoundary(page, 60);
-    await expect.poll(async () => (await columnWidths(page)).updatedAt).toBeGreaterThan(narrowed.updatedAt + 40);
+    await expect(async () => {
+      await dragColumnBoundary(page, 60);
+      await expect
+        .poll(async () => (await columnWidths(page)).updatedAt, { timeout: 2000 })
+        .toBeGreaterThan(narrowed.updatedAt + 40);
+    }).toPass({ timeout: 15000 });
     expect(await columnWidths(page)).toMatchObject({ actions: before.actions, rightFrozenColCount: 1 });
   });
 }
