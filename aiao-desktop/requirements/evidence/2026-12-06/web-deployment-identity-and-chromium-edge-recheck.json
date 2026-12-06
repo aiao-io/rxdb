@@ -286,5 +286,18 @@
     "toolRed": "c4ec9f3daf88945e0b7ece593da9b1fab4f4990fb97891623a1be7915a7fc84a",
     "toolGreen": "ed35bacf9d6b863363eb95289b8558e090fcf25450f795db3aaaaf7746cdcc0c",
     "dryRun": "e343815df63268013432fa04f46de96ddd82eada86c9142331c28895f2bf6304"
+  },
+  "readOnlyProductionList": {
+    "checkedAt": "2026-12-06T08:26:20+08:00",
+    "wranglerVersion": "4.158.0",
+    "exitCode": 0,
+    "latestProduction": {
+      "id": "fc005f99-a701-4e5d-b246-8bcd5b6e6037",
+      "environment": "Production",
+      "branch": "main",
+      "source": "06f9bc3",
+      "url": "https://fc005f99.aiao-desktop.pages.dev"
+    },
+    "rawResponseSha256": "4c1a39825c892db0808d45e26dd36e7ee2ce232237302a6200a483538d9a8466"
   }
 }
