@@ -61,25 +61,29 @@ import {
   comparisonColumns,
   comparisonOf,
   invitationOf,
-  noticeColumns,
   noticeOf,
+  noticeRowOf,
   prColumns,
   previewColumns,
   previewOf,
   prOf,
+  prRowOf,
   reviewColumns,
   reviewOf,
   taskOf,
+  taskRowOf,
   threadOf,
   type CandidateRow,
   type CommentRow,
   type ComparisonRow,
   type InvitationRow,
-  type NoticeRow,
+  type NoticePageRow,
   type PreviewRow,
+  type PrPageRow,
   type PrRow,
   type ReviewRow,
   type SucceededTaskRow,
+  type TaskPageRow,
   type ThreadRow
 } from './rows.js';
 import { parseSchemaManifest } from './schema.js';
@@ -291,6 +295,12 @@ const auditView = 'admin_audit_events';
  * （ADMIN-US-217 AC#6 部署预演发现）。
  */
 const auditPageFunction = 'admin_audit_page';
+/**
+ * 团队页三个窗口的读取函数（迁移 `202612090248_team_page_windows.sql`，ADMIN-US-248 AC#1）：最近的变更请求、本人的分支与本人的通知。
+ * 投影是 security_barrier 视图，经它取「按 seq 倒序的前若干条」时排序与上限推不进去，读取耗时随已合并的分支与变更请求数增长；
+ * 读取函数先判定一次成员资格再走索引，每页的成本只与页大小有关。交回的行是紧凑写法（`rows.ts` 的 {@link prRowOf} 等按约定还原）。
+ */
+const windowFunctions = { prs: 'admin_pr_page', tasks: 'admin_task_page', notices: 'admin_notice_page' } as const;
 /** 按动作筛选时一次至多带几个动作名（与读取函数的上限相同）。 */
 const auditActionLimit = 32;
 /** 动作名的格式（与命令入口的标识规则相同）。 */
@@ -548,25 +558,21 @@ export class CollaborationReader {
     return this.source().count('admin_prs', { ...this.scope(workspace), status: { in: ['draft', 'review'] } });
   }
   /**
-   * 团队页：工作区行之后，成员、邀请（只有管理者读得到）、最近的 PR、本人最近的任务与通知并行读取，
-   * 再按标识补读 `window.prIds` 里不在窗口内的 PR，最后补读这些 PR 的来源任务与 `window.taskIds` 里不在窗口内的任务，同时按标识补读
-   * 其中审核中变更请求当前预览的五列摘要（ADMIN-US-262「预览待刷新」，{@link previewColumns}）。
-   * 体积只与窗口大小、成员数与要带上的标识数有关，与讨论、审核、通知与提交的总条数无关。
+   * 团队页：工作区行之后，成员、邀请（只有管理者读得到）、最近的 PR、本人最近的任务与通知并行读取（三个窗口经读取函数，
+   * {@link windowFunctions}），再按标识补读 `window.prIds` 里不在窗口内的 PR，最后补读这些 PR 的来源任务与 `window.taskIds` 里不在窗口内的
+   * 任务，同时按标识补读其中审核中变更请求当前预览的五列摘要（ADMIN-US-262「预览待刷新」，{@link previewColumns}）。
+   * 体积只与窗口大小、成员数与要带上的标识数有关，与讨论、审核、通知与提交的总条数无关；读取耗时同样与已合并的分支与变更请求数无关。
    */
   async team(workspace: WorkspaceEntry, userId: string, window: TeamWindow): Promise<TeamPage> {
     const row = await this.workspaceRow(workspace);
     const scope = this.scope(workspace);
+    const args = { p_team_id: workspace.teamId, p_app_id: workspace.appId };
     const [members, invitations, prs, mine, notices] = await Promise.all([
       this.all<MemberRow & Sequenced>('admin_members', scope, ['user_id', 'email', 'permissions', 'generation', 'seq']),
       this.all<InvitationRow & Sequenced>('admin_invitations', scope, invitationColumns),
-      this.window<PrRow & Sequenced>('admin_prs', scope, [...prColumns, 'seq'], window.prs),
-      this.window<SucceededTaskRow & Sequenced>(
-        'admin_tasks',
-        { ...scope, owner_id: { eq: userId } },
-        taskColumns,
-        window.tasks
-      ),
-      this.notices(workspace, window.notices)
+      this.functionWindow<PrPageRow>(windowFunctions.prs, args, window.prs),
+      this.functionWindow<TaskPageRow>(windowFunctions.tasks, { ...args, p_owner_id: userId }, window.tasks),
+      this.notices(workspace, userId, window.notices)
     ]);
     const listed = new Set(prs.rows.map(pr => pr.id));
     const pinned = await this.byIds<PrRow & Sequenced>(
@@ -575,8 +581,9 @@ export class CollaborationReader {
       [...prColumns, 'seq'],
       [...new Set(window.prIds)].filter(id => !listed.has(id))
     );
-    const prRows = [...prs.rows, ...pinned].sort((a, b) => Number(a.seq) - Number(b.seq));
-    const known = new Set(mine.rows.map(task => task.id));
+    const prRows = [...prs.rows.map(prRowOf), ...pinned].sort((a, b) => Number(a.seq) - Number(b.seq));
+    const owned = mine.rows.map(task => taskRowOf(task, userId));
+    const known = new Set(owned.map(task => task.id));
     // 移交通知（ADMIN-US-254）指向的分支一并读进团队页：通知行按它此刻的待接收移交写明待答复、已撤回或已失效
     const noticed = notices.notices.flatMap(notice => (isTransferNotice(notice) ? [notice.details.taskId] : []));
     const wanted = [...new Set([...prRows.map(pr => pr.task_id), ...window.taskIds, ...noticed])].filter(
@@ -589,7 +596,7 @@ export class CollaborationReader {
       this.byIds<SucceededTaskRow & Sequenced>('admin_tasks', scope, taskColumns, wanted),
       this.byIds<PreviewRow>('admin_candidates', scope, previewColumns, reviewing)
     ]);
-    const tasks = [...mine.rows, ...others].sort((a, b) => Number(a.seq) - Number(b.seq));
+    const tasks = [...owned, ...others].sort((a, b) => Number(a.seq) - Number(b.seq));
     return {
       teamId: row.team_id,
       appId: row.app_id,
@@ -678,14 +685,25 @@ export class CollaborationReader {
       }
     };
   }
-  /** 本人最近的 `limit` 条通知（时间正序）与未读总数；通知投影只返回本人的。 */
-  async notices(workspace: WorkspaceEntry, limit: number): Promise<NoticeWindow> {
-    const scope = this.scope(workspace);
+  /**
+   * 本人最近的 `limit` 条通知（时间正序）与未读总数：窗口经读取函数 `admin_notice_page`（{@link windowFunctions}），未读数经通知投影；
+   * 两者都只返回调用者本人的。
+   *
+   * @param workspace - 工作台
+   * @param userId - 调用者本人（读取函数交回的行不带收件人，按它补回）
+   * @param limit - 窗口大小
+   * @returns 通知窗口
+   */
+  async notices(workspace: WorkspaceEntry, userId: string, limit: number): Promise<NoticeWindow> {
     const [page, unread] = await Promise.all([
-      this.window<NoticeRow & Sequenced>('admin_notifications', scope, [...noticeColumns, 'seq'], limit),
-      this.source().count('admin_notifications', { ...scope, read: { eq: false } })
+      this.functionWindow<NoticePageRow>(
+        windowFunctions.notices,
+        { p_team_id: workspace.teamId, p_app_id: workspace.appId },
+        limit
+      ),
+      this.source().count('admin_notifications', { ...this.scope(workspace), read: { eq: false } })
     ]);
-    return { notices: page.rows.map(noticeOf), earlier: page.earlier, unread };
+    return { notices: page.rows.map(row => noticeOf(noticeRowOf(row, userId))), earlier: page.earlier, unread };
   }
   /**
    * 待我审核（ADMIN-US-265，读取函数 `admin_review_inbox`）：调用者在工作台里待审核的变更请求标识，按写入顺序。口径见迁移
@@ -1089,18 +1107,48 @@ export class CollaborationReader {
     columns: readonly string[],
     limit: number
   ): Promise<{ rows: T[]; earlier: boolean }> {
+    return this.pagedWindow<T>(
+      (before, wanted) =>
+        this.source().rows<T>(view, {
+          columns,
+          where: before === null ? where : { ...where, seq: { lt: before } },
+          order: [['seq', 'desc']],
+          limit: wanted
+        }),
+      limit
+    );
+  }
+  /**
+   * 经团队页窗口的读取函数取最近的 `limit` 行（{@link windowFunctions}，入参 `p_before` 是游标、`p_limit` 是这一页的行数），与
+   * {@link window} 同样按 seq 往前接着读、返回时恢复成正序。读取函数对不可读的工作区返回 null：按无权访问处理，不当作空窗口。
+   */
+  private async functionWindow<T extends Sequenced>(
+    fn: string,
+    args: Readonly<Record<string, unknown>>,
+    limit: number
+  ): Promise<{ rows: T[]; earlier: boolean }> {
+    return this.pagedWindow<T>(async (before, wanted) => {
+      const page = await this.source().call<T[]>(fn, { ...args, p_before: before, p_limit: wanted });
+      demand(page !== null, 'forbidden', '当前用户没有操作权限');
+      return page;
+    }, limit);
+  }
+  /**
+   * 按 seq 从新到旧一页页取（每页不超过 {@link readPageSize} 行，多取一行判断窗口之外还有没有），取满 `limit` 行或不足一页即停；
+   * 返回最近的 `limit` 行（恢复成正序）与窗口之外是否还有更早的行。`page(before, wanted)` 取游标 `before`（不含，null 为从最新的取）
+   * 之前最多 `wanted` 行，按 seq 倒序。
+   */
+  private async pagedWindow<T extends Sequenced>(
+    page: (before: number | null, wanted: number) => Promise<T[]>,
+    limit: number
+  ): Promise<{ rows: T[]; earlier: boolean }> {
     const found: T[] = [];
     for (;;) {
       const last = found.at(-1);
       const wanted = Math.min(readPageSize, limit + 1 - found.length);
-      const page = await this.source().rows<T>(view, {
-        columns,
-        where: last ? { ...where, seq: { lt: Number(last.seq) } } : where,
-        order: [['seq', 'desc']],
-        limit: wanted
-      });
-      found.push(...page);
-      if (page.length < wanted || found.length > limit)
+      const rows = await page(last ? Number(last.seq) : null, wanted);
+      found.push(...rows);
+      if (rows.length < wanted || found.length > limit)
         return { rows: found.slice(0, limit).reverse(), earlier: found.length > limit };
     }
   }
