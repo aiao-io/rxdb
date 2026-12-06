@@ -177,6 +177,15 @@ test(
       transfer_to: null
     });
 
+    // 乙不刷新：分支菜单列出 P，写明移交自甲；此设备还没有它，标「未取回」
+    await branchChip(other.page).click();
+    const entry = other.page
+      .getByTestId('branch-menu')
+      .getByTestId('branch-menu-item')
+      .filter({ has: other.page.locator('[data-user-content]', { hasText: /^交接的调价$/ }) });
+    await expect(entry).toContainText(t('移交自 {v0}', { v0: jia.email }), { timeout: 30_000 });
+    await expect(entry).toContainText(t('未取回'));
+    await other.page.keyboard.press('Escape');
     // 甲那边不刷新：分支移到「团队分支」，不再有移交入口
     await expect(
       team(page).filter({ has: page.locator('[data-user-content]', { hasText: '交接的调价' }) })

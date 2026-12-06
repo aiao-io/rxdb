@@ -1309,6 +1309,7 @@ export const collaborationEnglish: Record<string, string> = {
   '变更请求「{v0}」': 'Change request “{v0}”',
   关闭变更请求需要合并权: 'Closing a change request needs merge permission',
   关闭变更请求: 'Close change request',
+  '移交自 {v0}': 'Handed over from {v0}',
   '分支已移交给 {v0}，此后的修改不能推送到它':
     'The branch was handed over to {v0}; later changes cannot be pushed to it',
   '分支「{v0}」已移交给 {v1}，此设备上还有 {v2} 项未推送的修改：另存为新分支，或放弃这些修改':

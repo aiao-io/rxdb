@@ -59,6 +59,7 @@ import { clearConflictDrafts } from './conflict-plan.js';
 import { ContentCache } from './content-cache.js';
 import { clearWorkbenchStorage, workbenchDropper } from './device-copy.js';
 import { readableError } from './error-text.js';
+import { personName } from './format.js';
 import { tokenDigest, type InvitationTicket } from './invitation-link.js';
 import { localCopyItem, type LocalCopyFacts } from './local-copy-item.js';
 import { LocalCopyReload, reloadRemovalMissing, type ReloadExport, type ReloadPrecheck } from './local-copy-reload.js';
@@ -277,6 +278,10 @@ export interface BranchMenuItem {
    * （ADMIN-US-252 AC#2，规则同 `TeamTasks.openLocal`）；联网时点它照常取回并重新验证。
    */
   readonly locked?: boolean;
+  /**
+   * 移交自谁（ADMIN-US-254 AC#4）：我接收移交得到的分支带上一任所有者的显示名（历任所有者名单里排在我之前的那一位）；不是移交来的不带
+   */
+  readonly transferredFrom?: string;
 }
 
 /** 本机分支记录离线能不能打开（同 `TeamTasks.openLocal` 的判定）：没锁定、且联网验证过。 */
@@ -1190,11 +1195,13 @@ export class CollaborationController extends EventTarget {
       .filter(branch => !archived.has(branch.id) || branch.id === current)
       .map(branch => {
         const entry = entries.find(item => item.context.taskId === branch.id);
+        const from = this.previousOwner(branch.id, user.id);
         return {
           ...branch,
           unpushed: entry?.unpushed ?? 0,
           fetched: !!entry,
-          ...(entry && !openableOffline(entry) && { locked: true })
+          ...(entry && !openableOffline(entry) && { locked: true }),
+          ...(from !== undefined && { transferredFrom: personName(this.snapshot?.members ?? [], from, user) })
         };
       });
     return [...local, ...remote];
@@ -2384,6 +2391,12 @@ export class CollaborationController extends EventTarget {
    * @param userId - 我
    * @param space - 工作台
    */
+  /** 我接收移交得到的分支的上一任所有者（ADMIN-US-254 AC#4）：历任所有者名单按追加顺序，取我最后一次出现之前的那一位；不是移交来的为 undefined。 */
+  private previousOwner(taskId: string, userId: string): string | undefined {
+    const owners = this.snapshot?.tasks.find(task => task.id === taskId)?.pastOwners ?? [];
+    const at = owners.lastIndexOf(userId);
+    return at > 0 ? owners[at - 1] : undefined;
+  }
   private remoteBranches(userId: string, space: SpaceKey): RemoteBranch[] {
     const data = this.snapshot;
     if (!data) return this.tasks.ledger.remoteBranches({ userId, ...pick(space) });

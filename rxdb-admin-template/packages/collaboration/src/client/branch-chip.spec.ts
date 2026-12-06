@@ -105,7 +105,8 @@ describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
       snapshot: { earlier: { tasks: true } },
       branchMenu: vi.fn(() => [
         { id: 'b', name: '调价', state: 'local', unpushed: 2, fetched: true },
-        { id: 'd', name: '丁', state: 'pushed', unpushed: 0, fetched: false },
+        // 移交来的分支（ADMIN-US-254 AC#4）带上一任所有者
+        { id: 'd', name: '丁', state: 'pushed', unpushed: 0, fetched: false, transferredFrom: 'jia@example.test' },
         { id: 'c', name: '丙', state: 'merged', unpushed: 0, fetched: true }
       ]),
       switchBranch: vi.fn(async () => undefined),
@@ -176,7 +177,7 @@ describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
     expect(items.map(item => item.textContent)).toEqual([
       '主干',
       '调价 · 仅在此设备 · 未推送 2',
-      '丁 · 已推送 · 未取回'
+      '丁 · 已推送 · 未取回 · 移交自 jia@example.test'
     ]);
     expect(items[1]!.getAttribute('aria-current')).toBe('true');
     expect(menu.querySelector('.menu-title:not(:first-child)')).toBeNull();
