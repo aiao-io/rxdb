@@ -1384,6 +1384,7 @@ describe('本机副本需要修复的条目（ADMIN-US-236）', () => {
   const mirrorItem = localCopyItem({ subkind: 'mirror', cause: 'mirror-write', at: 1, count: 2 });
   const reloadItem = localCopyItem({
     subkind: 'reload',
+    unfinished: false,
     cause: 'precondition_mismatch',
     at: 2,
     unpushed: 3,

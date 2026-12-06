@@ -406,6 +406,7 @@ test('一条不是当前分支的分支版本记录损坏（commit-graph 注入�
   // 需要重新载入的条目（与 local-copy-reload.spec.ts 同样注入：写进这一页的需要处理存储）
   const item = localCopyItem({
     subkind: 'reload',
+    unfinished: false,
     cause: 'precondition_mismatch',
     at: Date.now(),
     unpushed: 3,

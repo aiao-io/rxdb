@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { localCopyItem } from '../../src/client/local-copy-item.js';
 import type { Permission } from '../../src/model.js';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
@@ -65,6 +66,7 @@ const checkRows = (page: Page, state?: string) =>
 async function injectReload(page: Page, unpushed: number, branches: readonly string[]) {
   const item = localCopyItem({
     subkind: 'reload',
+    unfinished: false,
     cause: 'precondition_mismatch',
     at: Date.now(),
     unpushed,
@@ -126,11 +128,21 @@ test(
     await injectReload(page, 5, ['甲', '乙']);
     const download = await startReload(page);
     expect((await download).suggestedFilename()).toMatch(/\.csv$/);
+    // 可读清单：涉及 5 条记录，带字段的改前与改后
+    const lines = (await readFile((await (await download).path())!, 'utf8'))
+      .replace(new RegExp(String.raw`^\uFEFF`), '')
+      .trim()
+      .split('\r\n');
+    expect(lines[0]).toBe([t('分支'), t('实体'), t('记录'), t('操作'), t('字段'), t('改前'), t('改后')].join(','));
+    expect(new Set(lines.slice(1).map(line => line.split(',').slice(0, 3).join(','))).size).toBe(5);
+    expect(lines.some(line => line.endsWith(',已推送,已推送（改）'))).toBe(true);
+    for (const name of ['甲一', '乙一', '乙二', '乙三']) expect(lines.join('\n')).toContain(name);
     await expect(repair(page).getByTestId('repair-confirm-kept')).toHaveAttribute('data-records', '5');
     await expect(repair(page).getByTestId('repair-confirm-kept')).toContainText('甲');
     await expect(repair(page).getByTestId('repair-confirm-kept')).toContainText('乙');
     await expect(repair(page).getByTestId('repair-confirm-lost')).toContainText(t('不会保留的本机状态：最近活动'));
     await repair(page).getByTestId('repair-start').click();
+    await expect(repair(page).getByTestId('repair-progress')).toBeVisible();
     await expect(repair(page).getByTestId('repair-done')).toBeVisible({ timeout: 60_000 });
     await expect(checkRows(page)).toHaveCount(5);
     await expect(checkRows(page, 'restored')).toHaveCount(5);
@@ -161,7 +173,9 @@ test('重新载入后某条修改的改前值与云端对不上：标「需核�
   await pushBranch(other);
   await elsewhere.close();
   await injectReload(page, 5, ['甲', '乙']);
-  await startReload(page);
+  const download = await startReload(page);
+  // 下载的清单里保留这条修改
+  expect(await readFile((await (await download).path())!, 'utf8')).toContain('已推送（改）');
   await repair(page).getByTestId('repair-start').click();
   await expect(checkRows(page, 'needs-review')).toHaveCount(1, { timeout: 60_000 });
   await expect(checkRows(page, 'restored')).toHaveCount(4);
@@ -193,6 +207,21 @@ test('重新载入进行到一半时断网：写明原因、可继续；刷新�
   await expect(gate(page)).toHaveAttribute('data-reason', 'repairing', { timeout: 60_000 });
   await expect(gate(page)).toContainText(t('本机副本修复未完成'));
   await expect(gate(page)).not.toContainText(t('离开此空间'));
+  // 需要处理里的条目仍在，标明修复未完成，动作是「继续修复」
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const key = Object.keys(localStorage).find(
+          name => name.startsWith('admin-collaboration-attention-v1:') && name.endsWith(':local-copy:reload')
+        );
+        const item = key ? (JSON.parse(localStorage.getItem(key)!) as { reason: string; actions: { id: string }[] }) : null;
+        return item && { reason: item.reason, actions: item.actions.map(action => action.id) };
+      })
+    )
+    .toEqual({
+      reason: '本机副本修复未完成：导出的修改仍在此设备上，修复完成之前不能编辑；点继续修复，结果与一次做完相同',
+      actions: ['resume']
+    });
   await gate(page).getByTestId('repair-gate-resume').click();
   await expect(repair(page).getByTestId('repair-done')).toBeVisible({ timeout: 60_000 });
   await expect(checkRows(page, 'restored')).toHaveCount(5);

@@ -2524,6 +2524,7 @@ describe('本机副本需要修复（ADMIN-US-236）', () => {
   const reload = (current: { taskId: string; name: string } | null, at = 200) =>
     localCopyItem({
       subkind: 'reload',
+      unfinished: false,
       cause: current ? 'commit_graph_corrupted' : 'precondition_mismatch',
       at,
       unpushed: 2,

@@ -6270,9 +6270,22 @@ describe('重修复「重新载入本机副本」的接线（ADMIN-US-236 步骤
     await controller.leaveWorkspace();
     await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
     expect(controller.gate).toBeNull();
+    controller.takeLocalCopyReports();
     await store.put(scope, { ...pack, step: 'removing' });
     await controller.leaveWorkspace();
     await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
     expect(controller.gate).toEqual({ reason: 'repairing' });
+    // 需要处理里的重新载入条目同样标明修复未完成，动作换成「继续修复」（AC#6）
+    const reports = controller.takeLocalCopyReports();
+    expect(reports).toMatchObject([
+      {
+        type: 'found',
+        item: {
+          id: 'local-copy:reload',
+          reason: '本机副本修复未完成：导出的修改仍在此设备上，修复完成之前不能编辑；点继续修复，结果与一次做完相同',
+          actions: [{ id: 'resume' }]
+        }
+      }
+    ]);
   });
 });

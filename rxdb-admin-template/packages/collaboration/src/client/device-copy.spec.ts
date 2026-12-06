@@ -107,6 +107,7 @@ describe('工作台副本（ADMIN-US-234 AC#5～AC#7）', () => {
     attention.register(
       localCopyItem({
         subkind: 'reload',
+        unfinished: false,
         cause: 'precondition_mismatch',
         at: 1,
         unpushed: 0,

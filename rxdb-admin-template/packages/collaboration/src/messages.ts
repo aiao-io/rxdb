@@ -511,6 +511,8 @@ export const collaborationEnglish: Record<string, string> = {
     'The local copy does not match the cloud and needs to be reloaded; {v0} unpushed changes will be kept, on branches: {v1}',
   '本机副本与云端对不上，需要重新载入；此设备没有未推送的修改':
     'The local copy does not match the cloud and needs to be reloaded; this device has no unpushed changes',
+  '本机副本修复未完成：导出的修改仍在此设备上，修复完成之前不能编辑；点继续修复，结果与一次做完相同':
+    'Local copy repair is unfinished: the exported changes are still on this device and editing is blocked until the repair completes; select Continue repair to finish with the same result as an uninterrupted repair',
   重新载入本机副本: 'Reload the local copy',
   继续修复: 'Continue repair',
   // 工作台的备份页与移除确认的补写（ADMIN-US-268）

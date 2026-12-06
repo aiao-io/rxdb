@@ -3810,7 +3810,8 @@ export class CollaborationController extends EventTarget {
       branches: pending.map(entry => entry.name || tx('主干')),
       current: corrupted ? { taskId: open.context.taskId, name: open.name || tx('主干') } : null,
       branchId: fault.branchId,
-      commitId: fault.commitId
+      commitId: fault.commitId,
+      unfinished: false
     };
   }
   /** 修复完成之后重开（被另一个标签页的重新载入遮住的这一页）：撤遮罩，按进入工作台的路径重开库、定位置。 */
@@ -3912,6 +3913,10 @@ export class CollaborationController extends EventTarget {
     const pack = await this.tasks.repairStore?.get(scope);
     if (pack?.kind !== 'reload' || pack.step === 'exported') return;
     this.gate = { reason: 'repairing' };
+    // 需要处理里的条目同样标明修复未完成、动作换成「继续修复」（AC#6）
+    const unfinished = { subkind: 'reload', cause: 'repair-unfinished', branchId: null, commitId: null, entryCount: null } as const;
+    const facts = this.reloadFacts(unfinished, scope.userId, scope);
+    this.queueLocalCopy({ type: 'found', item: localCopyItem({ ...facts, unfinished: true }) });
     this.changed();
   }
   /** 排一条登记，同一条目标识的合并（{@link takeLocalCopyReports}）；换了工作台时先清掉之前的。 */
