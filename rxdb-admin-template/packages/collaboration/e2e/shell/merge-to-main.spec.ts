@@ -257,7 +257,7 @@ test(
 );
 
 test(
-  '合并到主干时本机主干落后（AC#10 的一并落地）：推送「调价」之后主干又多了 1 个他人版本、此设备没有拉取，直接合并到主干；落地结果逐条列出一并落地的他人版本与这次合并，本机主干快进到合并之后的主干头',
+  '合并到主干时本机主干落后（AC#10 的一并落地）：推送「调价」之后主干又多了 1 个他人版本、此设备没有拉取，直接合并到主干；落地结果写明一并落地了 1 个之前没拉取的主干版本并逐条列出它（这次合并本身不列），本机主干快进到合并之后的主干头',
   bilingual,
   async ({ page, browser, baseURL }) => {
     const fixture = await roleFixture(page.request, 0, 'none');
@@ -282,16 +282,14 @@ test(
     await expect(landing).toBeVisible(settled);
     const after = (await state(page, fixture, space)).head;
     await expect(landing).toHaveAttribute('data-main-head', after);
+    // 这次合并本身不列，一并落地的他人版本逐条列出
+    await expect(landing).toContainText(
+      t('已合并到主干，本机已在这次合并上；一并落地了之前没拉取的 {v0} 个主干版本', { v0: 1 })
+    );
     const listed = landing.getByTestId('pull-version');
-    await expect(listed).toHaveCount(2);
-    await expect(landing.locator(`[data-testid="pull-version"][data-version-id="${other}"]`)).toHaveAttribute(
-      'data-author-id',
-      admin.id
-    );
-    await expect(landing.locator(`[data-testid="pull-version"][data-version-id="${after}"]`)).toHaveAttribute(
-      'data-author-id',
-      merger.id
-    );
+    await expect(listed).toHaveCount(1);
+    await expect(listed).toHaveAttribute('data-version-id', other);
+    await expect(listed).toHaveAttribute('data-author-id', admin.id);
     await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveCount(0);
     await expectMergedArchived(page, '调价');
   }
