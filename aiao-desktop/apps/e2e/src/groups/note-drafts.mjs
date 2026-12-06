@@ -7,6 +7,7 @@ import { traced } from '../harness/host-calls.mjs';
 
 const expect = playwrightExpect.configure({ timeout: 15_000 });
 const TABLE = 'desktop$note';
+const WRITE_LOCK = 'aiao-desktop-data-write';
 
 export const noteDrafts = {
   name: 'note-drafts',
@@ -63,7 +64,7 @@ export const noteDrafts = {
     });
     await expect(win().getByRole('alert')).toContainText('Local storage could not complete this change. Try again.');
     expect(await doc().innerHTML()).toBe(failedBody);
-    await expect(win().getByRole('status')).toHaveText('Unsaved changes');
+    await expect(win().getByRole('button', { name: 'Retry Save', exact: true })).toBeEnabled();
     expect(await rows(`SELECT body FROM "${TABLE}" WHERE id = ?`, [initialId])).not.toEqual([[persistedBody]]);
     result.failedWriteKeepsContent = true;
     expect(await page.evaluate(() => globalThis.dispatchEvent(new Event('beforeunload', { cancelable: true })))).toBe(
@@ -98,31 +99,44 @@ export const noteDrafts = {
     const reached = await pressUntil(page, focus => focus.app === 'notes' && focus.name === 'Retry Save');
     expect(reached.found).toBe(true);
     await page.keyboard.press('Enter');
-    await expect(win().getByRole('status')).toHaveCount(0);
-    expect(await rows(`SELECT body FROM "${TABLE}" WHERE id = ?`, [initialId])).toEqual([[persistedBody]]);
+    await expect.poll(() => rows(`SELECT body FROM "${TABLE}" WHERE id = ?`, [initialId])).toEqual([[persistedBody]]);
+    await expect(win().getByRole('alert')).toHaveCount(0);
     result.keyboardRecovery = true;
     await session.reloadDesktop(page, { finder: false });
     await open();
     await win().locator(`[data-id="${initialId}"]`).click();
     await expect(doc()).toHaveJSProperty('innerHTML', failedBody);
-    await expect(win().getByRole('status')).toHaveCount(0);
     result.retryAndPersistence = true;
 
+    const editorTop = () => win().locator('.nt-doc').evaluate(element => element.getBoundingClientRect().top);
+    const initialTop = await editorTop();
     await page.evaluate(
-      () =>
+      lockName =>
         new Promise(resolve => {
           globalThis.__noteLock = navigator.locks.request(
-            'aiao-desktop-data-write',
+            lockName,
             () =>
               new Promise(release => {
                 globalThis.__releaseNoteLock = release;
                 resolve();
               })
           );
-        })
+        }),
+      WRITE_LOCK
     );
     await doc().fill('pending-note first');
-    await expect(win().getByRole('status')).toHaveText('Saving…');
+    expect(await editorTop()).toBe(initialTop);
+    await expect
+      .poll(() =>
+        page.evaluate(
+          async lockName => (await navigator.locks.query()).pending.some(lock => lock.name === lockName),
+          WRITE_LOCK
+        )
+      )
+      .toBe(true);
+    expect(await editorTop()).toBe(initialTop);
+    await expect(win().getByRole('status')).toHaveCount(0);
+    await expect(win().getByRole('button', { name: 'Retry Save', exact: true })).toHaveCount(0);
     await doc().fill('pending-note newest');
     await win().locator('.tl .c').click();
     await expect(doc()).toHaveAttribute('contenteditable', 'false');
@@ -164,7 +178,6 @@ export const noteDrafts = {
     const secondWin = second.helpers.win('notes');
     await secondWin.locator(`[data-id="${initialId}"]`).click();
     await secondWin.getByRole('textbox', { name: 'Note content', exact: true }).fill('remote-note');
-    await expect(secondWin.getByRole('status')).toHaveCount(0);
     await expect(secondWin.locator(`[data-id="${initialId}"]`)).toContainText('remote-note');
     await doc().fill('local-note preserves draft');
     await expect(win().getByRole('alert')).toContainText('changed in another window');
@@ -178,8 +191,8 @@ export const noteDrafts = {
     await expect(doc()).toHaveText('local-note preserves draft');
     await sql('DROP TRIGGER fail_note_copy');
     await win().getByRole('button', { name: 'Save a Copy', exact: true }).click();
-    await expect(win().getByRole('status')).toHaveCount(0);
     await expect.poll(selectedId).not.toBe(initialId);
+    await expect(win().getByRole('alert')).toHaveCount(0);
     const copyId = await selectedId();
     expect(await rows(`SELECT id FROM "${TABLE}" WHERE title = ?`, ['local-note preserves draft'])).toEqual([[copyId]]);
     expect(await rows(`SELECT title FROM "${TABLE}" WHERE id = ?`, [initialId])).toEqual([['remote-note']]);

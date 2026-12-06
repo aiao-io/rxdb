@@ -3953,9 +3953,6 @@ button.sw {
   background: var(--card);
   overflow-wrap: anywhere;
 }
-.nt-save-status {
-  font-size: 12px;
-}
 .nt-recovery {
   display: flex;
   gap: 6px;
@@ -7346,28 +7343,6 @@ app-mail-compose input:focus-visible {
   top: var(--mb-h);
   bottom: 0;
   width: 5px;
-}
-
-/* [impl:dock] 有最小化窗口 tile 时玻璃加高 22px，给图标上方的标题腾位置；图标仍锚在底部 9px，rectFor/布局不受影响。 */
-#dockwrap.has-minis #dock {
-  height: calc(var(--dock-size) + 36px);
-}
-
-/* [impl:dock] 最小化窗口 tile 的标题，显示在图标上方（左/右 Dock 随图标反向旋转保持直立）。 */
-#dock .di.win .win-title {
-  position: absolute;
-  bottom: calc(100% + 3px);
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: calc(var(--dock-size) * 2.4);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-  pointer-events: none;
 }
 
 /* [impl:dock] 文件拖到 Dock 应用图标时的目标高亮（与键盘焦点环同款式；废纸篓不参与文件打开流程）。 */

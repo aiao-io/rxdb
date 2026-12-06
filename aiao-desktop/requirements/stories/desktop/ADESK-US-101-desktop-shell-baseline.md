@@ -50,7 +50,7 @@ capabilities: []
 | 10  | 桌面已打开              | 从 Dock 打开 Notes，再从启动台逐个搜索并打开内置应用 | Notes 有输入框；每个内置应用的窗口都出现（游戏与集成应用另有检查组）                                                                                                      | ✅   |
 | 11  | 外网请求全部拦截        | 依次完成 #1～#10                                     | 没有页面错误；控制台错误只有资源加载失败                                                                                                                                  | ✅   |
 
-验收证据：[smoke.mjs](../../../apps/e2e/src/smoke.mjs)（`aiao-desktop-e2e:e2e`）。各 AC 对应输出 JSON 里的检查项：#1 `shell`，#2 `finderNavigates`，#3 `calculatorWorks`，#4 `appleMenu` 与 `appMenu`，#5 `minimized` 与 `restored`，#6 `terminalState`，#7 `launchpadOpens` 与 `launchpadCloses`，#8 `spotlightFinds`（用脚本派发的按键触发，真实键盘上的可用性见[能力矩阵](../../capability-matrix.md#快捷键)），#9 `notificationsOpen` 与 `notificationsClose`，#10 `notesWorks`、`everyAppOpens` 与 `unopened`，#11 脚本收集的页面错误与控制台错误。结论见[验收台账](../../verification-report.md#浏览器冒烟)。
+验收证据：[smoke.mjs](../../../apps/e2e/src/smoke.mjs)（`aiao-desktop-e2e:e2e`）。各 AC 对应输出 JSON 里的检查项：#1 `shell`，#2 `finderNavigates`，#3 `calculatorWorks`，#4 `appleMenu` 与 `appMenu`，#5 `minimized`、`dockKeepsHeightWhenMinimized` 与 `restored`，#6 `terminalState`，#7 `launchpadOpens` 与 `launchpadCloses`，#8 `spotlightFinds`（用脚本派发的按键触发，真实键盘上的可用性见[能力矩阵](../../capability-matrix.md#快捷键)），#9 `notificationsOpen` 与 `notificationsClose`，#10 `notesWorks`、`everyAppOpens` 与 `unopened`，#11 脚本收集的页面错误与控制台错误。结论见[验收台账](../../verification-report.md#浏览器冒烟)。
 
 `shell.wheelZoomBlocked`、`shell.pinchZoomBlocked` 和 `shell.wheelScrollAllowed` 验证网页桌面拦截 Ctrl 滚轮的默认操作、配置触屏手势仅允许平移，并保留普通滚轮的默认操作。[外壳冒烟](../../../apps/e2e/src/groups/shell.mjs)
 
