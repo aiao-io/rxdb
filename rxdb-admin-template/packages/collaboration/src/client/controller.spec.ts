@@ -5191,6 +5191,33 @@ describe('更新分支的控制器入口（ADMIN-US-256 步骤二、四）', () 
     expect(ledger.pendingRequests(scope)).toEqual([]);
   });
 
+  it('结果不确定的接替登记不停用再次更新：发出之前按原幂等键核对，已被接受时改指到接替分支、条目消失并写明，这次不再更新原分支；没收到时条目消失、照常进入第一段（AC#5、AC#6，D-29）', async () => {
+    const { controller, ledger } = await setup();
+    const prepare = vi.spyOn(controller.tasks, 'prepareUpdate').mockResolvedValue(plan('pushed'));
+    const adopt = vi.spyOn(controller.tasks, 'adoptSuccession');
+    const drop = vi.spyOn(controller.tasks, 'dropSuccession').mockResolvedValue(undefined);
+    vi.spyOn(controller, 'refresh').mockResolvedValue(undefined);
+    const receipt = vi.mocked(controller.reader.receipt);
+    // 没收到：条目消失、写明服务端没有收到，新分支随接替标记一并删掉，照常进入第一段
+    ledger.writePending(scope, succeedRecord);
+    receipt.mockResolvedValueOnce({ status: 'unknown' });
+    await controller.prepareUpdate();
+    expect(drop).toHaveBeenCalledWith(aliceTask, 'op-succeed');
+    expect(ledger.pendingRequests(scope)).toEqual([]);
+    expect(controller.message).toBe('服务端没有收到上次的更新分支：修改仍在这条分支上，这次照常发出');
+    expect(prepare).toHaveBeenCalledTimes(1);
+    // 已被接受：改指到接替分支、条目消失并写明；原分支不再更新（不进第一段，cancelled 不出失败提示）
+    ledger.writePending(scope, succeedRecord);
+    const successor = { ...controller.task!, context: { ...aliceTask, taskId: 'successor' }, branchId: 'task/successor/1' };
+    adopt.mockResolvedValueOnce(successor);
+    receipt.mockResolvedValueOnce({ status: 'accepted', value: { taskId: 'successor', head: 'c1' } });
+    await expect(controller.prepareUpdate()).rejects.toMatchObject({ code: 'cancelled' });
+    expect(controller.task).toBe(successor);
+    expect(ledger.pendingRequests(scope)).toEqual([]);
+    expect(controller.message).toBe('上一次的更新分支已经生效：已停到更新后的分支上');
+    expect(prepare).toHaveBeenCalledTimes(1);
+  });
+
   it('联网恢复后的自动确认同样按接替标记改指，不留下指向不存在条目的停用原因（AC#5）', async () => {
     const { controller, ledger } = await setup();
     ledger.writePending(scope, succeedRecord);
