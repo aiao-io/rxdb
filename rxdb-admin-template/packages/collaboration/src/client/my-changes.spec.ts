@@ -8,7 +8,7 @@ import { spaceFeatureState } from '../space-features.js';
 import type { SyncActivity } from './activity-log.js';
 import { attentionActions, type AttentionItem } from './attention.js';
 import { useLabels } from './labels.js';
-import { localCopyItem } from './local-copy-repair.js';
+import { localCopyItem } from './local-copy-item.js';
 import { mountMyChanges, myChangesPath, myChangesTabOf, type MyChangesController } from './my-changes.js';
 import type { PendingRequest } from './pending-requests.js';
 import { syncDisabledReason, type SyncReasonState } from './sync-reasons.js';

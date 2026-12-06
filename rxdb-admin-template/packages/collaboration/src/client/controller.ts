@@ -58,16 +58,15 @@ import { ContentCache } from './content-cache.js';
 import { clearWorkbenchStorage, workbenchDropper } from './device-copy.js';
 import { readableError } from './error-text.js';
 import { tokenDigest, type InvitationTicket } from './invitation-link.js';
+import { localCopyItem, type LocalCopyFacts } from './local-copy-item.js';
 import { LocalCopyReload, reloadRemovalMissing, type ReloadExport, type ReloadPrecheck } from './local-copy-reload.js';
 import {
   chainEnd,
   localCopyActionBlocked,
   localCopyError,
-  localCopyItem,
   localCopyOf,
   mergeLocalCopyItem,
   mirrorRecords,
-  type LocalCopyFacts,
   type LocalCopyFault,
   type LocalCopyReport,
   type MirrorRecord

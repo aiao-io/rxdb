@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { CollaborationError, type CommitPage, type CommitSummary } from '../model.js';
 import { assetSchema } from '../schema.testing.js';
 import { attentionActions, type AttentionItem } from './attention.js';
+import { localCopyItem } from './local-copy-item.js';
 import {
   chainEnd,
   classifyImportRejection,
   localCopyActionBlocked,
   localCopyError,
-  localCopyItem,
   localCopyOf,
   localCopyState,
   mergeLocalCopyItem,

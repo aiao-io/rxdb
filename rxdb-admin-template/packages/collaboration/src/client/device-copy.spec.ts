@@ -10,7 +10,7 @@ import {
   workbenchCopy,
   workbenchDropper
 } from './device-copy.js';
-import { localCopyItem } from './local-copy-repair.js';
+import { localCopyItem } from './local-copy-item.js';
 import { TaskLedger, type TaskEntry } from './task-ledger.js';
 import type { TeamDatabaseFactory } from './team-database.js';
 import { memoryStorage } from './team.testing.js';

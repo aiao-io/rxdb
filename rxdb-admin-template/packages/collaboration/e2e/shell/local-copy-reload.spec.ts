@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { localCopyItem } from '../../src/client/local-copy-repair.js';
+import { localCopyItem } from '../../src/client/local-copy-item.js';
 import type { Permission } from '../../src/model.js';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
 import {

@@ -22,7 +22,8 @@ import {
 } from './branch-update.js';
 import type { CollaborationController } from './controller.js';
 import { subscribeWorkbenchLeaver } from './leave-workbench-entry.js';
-import { localCopyItem, type LocalCopyReport } from './local-copy-repair.js';
+import { localCopyItem } from './local-copy-item.js';
+import type { LocalCopyReport } from './local-copy-repair.js';
 import type { MergedBranch, MergedMovePlan } from './merged-branch.js';
 import type { PendingRequest } from './pending-requests.js';
 import type { PulledVersion, PullSummary } from './pull-summary.js';
