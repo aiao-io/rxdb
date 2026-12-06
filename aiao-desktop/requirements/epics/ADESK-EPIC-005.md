@@ -60,7 +60,7 @@ macOS 发行构建已隔离每次运行的 Cargo 缓存，并在编译与打包�
 
 [系统 WKWebView 复验](../evidence/2026-12-06/native-wkwebview-no-tauri-host.json)确认：没有 Tauri IPC 时，安装版来源明确阻断，不回落到浏览器工作区；回环 HTTP 的网页版仍可读写、导出和恢复。独立探针不是正式安装包，不抵扣实机迁移验收。
 
-最新[原生宿主与交接复核](../evidence/2026-12-06/native-host-and-handoff-recheck.json)：Rust 宿主 **21/21**、打包工具 **62/62**、发行集成 **17/17**；Mac 预留候选完整、测试 HOME 为空，Windows 两组安装器和故障夹具的字节均仍匹配仓库锁定摘要。Mac 仍锁屏、保留默认路由；本轮未执行整机断网或 Windows 实机验收。
+[此前的原生宿主与交接复核](../evidence/2026-12-06/native-host-and-handoff-recheck.json)：Rust 宿主 **21/21**、打包工具 **62/62**、发行集成 **17/17**；Mac 预留候选完整、测试 HOME 为空，Windows 两组安装器和故障夹具的字节均仍匹配仓库锁定摘要。Mac 仍锁屏、保留默认路由；本轮未执行整机断网或 Windows 实机验收。
 
 [本轮自动门禁与本机交接](../evidence/2026-12-06/epic-005-native-checkpoint-and-mac-handoff.json)在同步远端后复跑三项 Tauri 门禁，并复核两个独立 HOME：整机断网套件仍是空白，界面迁移套件仍是未迁移的真实 `0.1.0` 工作区。锁屏期间没有启动任何一套，不记作界面或实机分发通过。
 
@@ -73,6 +73,8 @@ macOS 发行构建已隔离每次运行的 Cargo 缓存，并在编译与打包�
 [Windows 当前双版本](../evidence/2026-12-06/windows-native-current-startup-candidate-pair.json)已跟进同一 Web 入口，核对解包 EXE、数据模块、初始卷与安装器保护；[真实跨 schema 组合](../evidence/2026-12-06/windows-cross-schema-current-startup-handoff.json)保留历史 `0.1.1`，只更新目标 `0.1.2`。Windows 设备仍待执行安装、迁移与升级验收，未签名候选不算发行物。
 
 [并发清单验签隔离](../evidence/2026-12-06/native-release-verifier-isolation.json)修复同机发行任务共享验签构建输出：正反用例及回环 HTTPS 复验通过。它不改变安装器和清单格式，正式签名、公证及官方源仍待执行。
+
+[当前候选的原生自动门禁与只读交接复核](../evidence/2026-12-06/epic-005-current-native-automation.json)在 `9d0f97e43` 上通过。Mac 离线套件的包、脚本和空 HOME 未改，但当时仍有默认路由；Windows 两组安装器及独立故障夹具的字节仍匹配。三条故事继续验收，不用自动门禁抵扣实机。
 
 ## 剩余验收顺序
 
