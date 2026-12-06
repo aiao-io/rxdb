@@ -106,3 +106,5 @@ Admin 模板通用能力：
 ## Angular 与 Vue 的三端补验（D-30）
 
 本轮收口按 [D-30](decisions.md#d-30本轮收口只以-react-端验收angular-与-vue-不作为放行条件) 只以 React 端验收。之后恢复三端放行时：本轮标 `Done` 的故事里写「三端」的 AC，在 Angular 与 Vue（含 `-en` 项目）上补跑同一份全栈用例并恢复三端比对（ADMIN-US-225 AC#7），失败的按缺陷处理，不重开故事状态以外的范围。
+
+- ADMIN-US-242 AC#6 的用例（`e2e/shell/space-access-declaration.spec.ts`）依赖 React 用例构建里的夹具（`apps/react/src/e2e-fixture/`，`build-e2e`）：补验前给 Angular 与 Vue 各加一份同样由 localStorage 开关打开的夹具与用例构建，全栈用例改为托管它们。

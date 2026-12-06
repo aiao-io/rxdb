@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-242
 title: 按角色显隐：菜单、路由、顶栏与页面入口同一口径
-status: In Progress
+status: In Review
 priority: High
 epic: ADMIN-EPIC-007
 created: 2026-11-29
@@ -73,7 +73,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 | 3   | 编辑者已进入工作台                                                                                                                                         | 直接打开「成员与权限」的地址 `/members` 并刷新；在命令面板里搜这个页面                                                                                               | 地址不变，内容区显示无权访问页：写明需要管理员、我当前是编辑者、可以请管理员调整角色，并给出回到工作台第一个页面的入口；页面上不出现成员表；刷新后仍是无权访问页；命令面板搜不到这个页面                                                                                                                                                                                                                                                                                                                   | ✅   |
 | 4   | 分三个场景：在线取到过授权之后断网冷启动；在线首次进入工作台但授权读取失败（用例拦截授权请求使其返回 503，其余读取正常）；同一账号在第二个标签页打开工作台 | 查看侧栏、顶栏与实体页；第二场景随后直达「成员与权限」的地址 `/members`，再放开拦截并触发重连                                                                        | 第一场景：菜单与入口同断网之前，云端入口按离线停用并写明原因。第二场景：可以浏览，写入口全部关闭，「设置」组不出现，直达 `/members` 时写明还没取到授权而不是需要某个角色；页面常驻写明还没取到授权；放开拦截后不刷新即按角色放开。第三场景：两个标签页的菜单与入口相同                                                                                                                                                                                                                                     | ✅   |
 | 5   | 五个预置账号各有一个有效会话；合并者有一条自己发起、待审核的变更请求                                                                                       | 每个账号绕过界面，直接调用功能权限表里自己没有权限的每一条命令；合并者另对自己发起的那条变更请求直接调用批准；非管理员另外直接读邀请记录的读取投影                   | 每条命令都被服务端以无权限拒绝，分支、版本、主干、变更请求、成员、邀请与主干保护都没有变化；邀请投影返回空。至少包括：只读成员调用推送、评论、批准、合并到主干与改角色；审核者调用推送与合并到主干；编辑者调用批准、合并到主干、改角色、创建邀请与修改主干保护；合并者调用改角色、创建与撤销邀请、修改主干保护，以及批准自己发起的变更请求（拒绝原因是不能审核自己的变更请求，批准不被记下）                                                                                                               | ✅   |
-| 6   | 二次开发者按文档把一个自定义页面登记进工作台，并为一个实体菜单和这个页面各声明了所需权限（例如合并权），没有改外壳与协作包代码                             | 以五个角色分别进入工作台，查看侧栏并直达这两个地址；再从账号菜单打开本机库子树；另用一份声明了不存在的实体或权限名的配置启动；再让三端里的一端声明不同，运行契约测试 | 工作台内：有该权限的角色看到菜单并能打开页面，其余角色看不到菜单，直达地址显示无权访问页并写明需要的角色。本机库子树下两处照常显示。配置有误时应用启动即报错并指出是哪一项；三端声明不一致时契约测试失败，并指出哪一端的哪一项。文档写明：声明只作用于菜单与路由，既不隔离读取也不阻止写入，数据仍会随拉取进入本机、在关联选择里列出，有编辑权的成员仍可经导入与推送改动这个实体的记录，不是数据隔离                                                                                                       | ⚠️   |
+| 6   | 二次开发者按文档把一个自定义页面登记进工作台，并为一个实体菜单和这个页面各声明了所需权限（例如合并权），没有改外壳与协作包代码                             | 以五个角色分别进入工作台，查看侧栏并直达这两个地址；再从账号菜单打开本机库子树；另用一份声明了不存在的实体或权限名的配置启动；再让三端里的一端声明不同，运行契约测试 | 工作台内：有该权限的角色看到菜单并能打开页面，其余角色看不到菜单，直达地址显示无权访问页并写明需要的角色。本机库子树下两处照常显示。配置有误时应用启动即报错并指出是哪一项；三端声明不一致时契约测试失败，并指出哪一端的哪一项。文档写明：声明只作用于菜单与路由，既不隔离读取也不阻止写入，数据仍会随拉取进入本机、在关联选择里列出，有编辑权的成员仍可经导入与推送改动这个实体的记录，不是数据隔离                                                                                                       | ✅   |
 | 7   | 功能权限表、三端的工作台菜单与工作台内的入口代码                                                                                                           | 运行契约测试及其负例夹具                                                                                                                                             | 表里每个功能的所需权限与对应服务端命令的授权要求相同：对六项权限的各种组合，界面判定为可用当且仅当服务端放行（AC#6 的声明不在表里，不参与这项比对）；三端按同一组权限构建出的工作台菜单标识集合相同；工作台内没有入口再读成员列表判定权限。四种负例夹具各被判失败并指出位置：入口比命令宽；新增入口没有登记到表里；表里某一行缺少对应的绕过界面负例；某一端的菜单多出或缺少一项                                                                                                                            | ✅   |
 | 8   | 三端（Angular / React / Vue）；五个预置账号与一名自定义权限成员                                                                                            | 运行同一份按角色显隐与绕过界面的用例，界面语言中文与英文各一遍                                                                                                       | 菜单、路由、顶栏、页面入口、无权访问页的文案与 testid 一致，任一端多出或缺少入口即失败；分支菜单与「我的修改」页里的入口同样核对（平台状态栏插槽交付之前分支菜单在顶栏的分支芯片上）                                                                                                                                                                                                                                                                                                                       | ✅   |
 | 9   | 功能权限表及其契约测试；管理员与编辑者各有一个有效会话                                                                                                     | 运行契约测试；两人各自查看侧栏                                                                                                                                       | 表没有「适用空间」一列，判定函数的入参只有授权状态与权限集合，不接空间类型与空间状态。「设置」组在表里有四行：成员与权限（`/members`）、邀请成员（`/invite`）、邀请记录（`/invitations`）、主干保护（`/protection`），所需权限都是 manage，与对应的 `member`、`invite`、`revoke_invite`、`policy` 命令及邀请投影的授权要求逐项相同。管理员的侧栏有「设置」组，编辑者整组不出现；本故事交付时组里只有已登记路由的「成员与权限」，其余三项随 ADMIN-US-243、ADMIN-US-245 的页面加进路由清单后出现，由它们验收 | ✅   |
@@ -86,10 +86,10 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 - 单测层（AC#7，及 AC#6、AC#9 的表与声明部分）：`packages/collaboration` 下 `npx vitest run src/space-features.spec.ts src/server/space-features.contract.spec.ts src/client/space-menu-contract.spec.ts src/client/space-unavailable.spec.ts src/client/space-directory.spec.ts`；三端菜单与无权访问页：各应用目录下 `npx vitest run src/app/shell/workbench-menu.spec src/app/shell/space-access-gate.spec src/app/app-config.spec`。以上均已实际跑过并通过。
 - AC#1、AC#3、AC#4、AC#5、AC#7、AC#9 的用例逐条读过断言，覆盖前置条件、操作与预期。
 - AC#2 ✅：按角色生成的用例「〈角色〉在实体页与「我的修改」页：新增、编辑、删除入口与推送逐项与功能权限表相符……（AC#2、AC#8）」对只读成员、审核者、编辑者、合并者与管理员逐个核对实体页的新增、行上的编辑与删除、只读说明，以及「我的修改」页的推送：没有编辑权的审核者与只读成员推送保留、可聚焦、`aria-disabled` 并读出「你在工作台是〈角色〉，没有编辑权」，有编辑权的三个角色保存一条修改后推送可用；全部按功能权限表（`spaceFeatureState`）推出预期。「自定义成员（查看、评论、合并权）：……（AC#2）」补了「我的修改」页推送停用的核对；侧栏、分支菜单与变更请求页的入口沿用原有用例。按 D-30 只在 React 上验收，`react` 与 `react-en` 项目全部通过。
-- AC#6 仍为 ⚠️：只有单测层证据（路由的门、声明的启动期校验与三端声明逐项相同的检查、三端 README 的「不是数据隔离」说明），没有浏览器用例以五个角色分别进入登记了所需权限的自定义页面与实体菜单、直达地址并核对本机库子树；默认模板没有登记自定义页面。还差：一条三端全栈用例覆盖声明所需权限后的菜单与直达显隐。 做法评估：默认模板的自定义页面是编译期常量（React 应用 `src/app/space-pages.ts` 的 `SPACE_PAGES` 为空），所需权限的声明来自打包进去的 `app.config.json` 的 `spaceAccess`，全栈用例服务的是构建好的产物，没有运行期的开关；要做浏览器用例，需要给全栈用例的构建加一个只在用例构建里打开的夹具页面与声明（构建期变量），或单独一份用例构建，留到下一批。
+- AC#6 ✅：浏览器层 `rxdb-admin-template/packages/collaboration/e2e/shell/space-access-declaration.spec.ts`（`@bilingual`）。默认模板的自定义页面与 `spaceAccess` 是编译期常量，全栈用例服务构建好的产物，所以 React 另有用例构建 `rxdb-admin-template-react:build-e2e`（`vite build --mode e2e`，产物 `dist/apps/rxdb-admin-template-react-e2e`，全栈用例托管它）：只在这次构建里把 `space-pages.ts` 与 `app-config.ts` 换成 `apps/react/src/e2e-fixture/` 下的夹具，夹具由用例写进 localStorage 的开关打开——登记一个自定义页面（`/fixture-report`，菜单标识 `space-fixture-report`），并为实体菜单「里程碑」（`planning/Milestone`）与这个页面各声明 `requires: ["merge"]`；开关没打开时与正式产物相同，正式构建不含夹具（`example-bundle-audit` 在正式产物里查夹具的开关键）。五个角色各一条：合并者与管理员看到两个菜单项、直达两处都打开页面；只读成员、审核者、编辑者两项都不出现，直达时地址不变、无权访问页 `data-reason=missing-permission`、`data-required-role=merger`、`data-current-role` 为本人角色并写明需要合并者；从账号菜单进本机库子树，「里程碑」的菜单与实体页（含新增入口）照常。登记进工作台的自定义页面只在站点根下（技术笔记「自定义页面进入工作台」），本机库子树里没有它的路由，所以子树一侧核对的是实体菜单与实体页。另两条把声明换成指向不存在的实体、六项之外的权限名：应用启动即抛错，消息指出 `spaceAccess["planning/NotAnEntity"]` 与 `spaceAccess["space-fixture-report"].requires`，登录页不渲染。三端声明不一致时契约测试失败、README 的「不是数据隔离」说明沿用单测层与文档证据（`space-features.spec.ts` 及负例夹具、三端 README）。按 D-30 只在 React 上验收：GitHub Actions `admin-react-e2e.yml` 运行 47662019192，`react` 与 `react-en` 两个项目全部通过；Angular 与 Vue 的夹具与补验登记在 future-requirements。
 - AC#8 ✅：按 D-30 只在 React 上验收：同一份用例带 `@bilingual`，在 `react` 与 `react-en` 两个项目全部通过；「我的修改」页的入口随 AC#2 对五个预设角色与自定义成员都已核对。Angular 与 Vue 的补验登记在 future-requirements。
 - 说明：用例里按角色循环生成的标题在逐条结果里共用同一行号，结果表只能区分最后一个角色；该次运行没有任何 role-visibility 或 role-bypass 的失败记录，因此视为各角色实例均通过，复验时请按角色单独确认。
-- 硬依赖 ADMIN-US-229 尚未 Done，AC#6 仍为 ⚠️，故事保持 In Progress。
+- 全部 AC ✅；硬依赖 ADMIN-US-229 尚未 Done，故事标 In Review，229 Done 之后改 Done。
 
 ## 交付阶段
 
@@ -165,7 +165,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 - 声明只作用于工作台路由：实体菜单项、工作台实体页的门、登记进工作台的自定义页面的菜单与门。本机库子树不读这份声明。
 - 声明是导航层的限制，不是功能权限表里的一行：它没有对应的服务端命令，不进 `space-features.ts` 的表，也不进 AC#7 的矩阵，C08「入口所需的权限与命令相同」的要求只管表里的功能。它比服务端窄是有意的，代价也写进文档：既不隔离读取，也不阻止写入。有编辑权、但不满足声明的成员仍可经其他路径改动这个实体的记录：「从本机数据导入…」按 edit 放行（ADMIN-US-239）、其他实体的关联选择仍列出它的记录、「我的修改」页的清单与「放弃修改」照常作用于它、推送照常上传。声明不在服务端生效（C08、D-18 不做数据范围级授权），工作台内没有读隔离，需要真正的限制时各自部署一套（D-25）。
 - 三端一致：声明分别写在三端各自的 `app.config.json`，这三份文件本来就按端不同（`dbName`、`storagePrefix` 等），所以另加一项检查：`space-features.spec.ts` 读三端的配置，比对 `spaceAccess` 逐项相同，不同即失败并指出哪一端的哪一项，带一份负例夹具（AC#6）。ADMIN-US-246 往同一个值对象上加字段时沿用这项检查。
-- 证据层：三端同名单测注入配置验证菜单与门，浏览器层不为此另构建一套产物。文档写进三端应用的 README 与页面扩展指南，原文写明「不是数据隔离」与上面列出的写入路径。
+- 证据层：三端同名单测注入配置验证菜单与门；浏览器层用 React 的用例构建（`build-e2e`）带一份由用例按需打开的夹具页面与声明，正式构建不含（见验收证据 AC#6）。文档写进三端应用的 README 与页面扩展指南，原文写明「不是数据隔离」与上面列出的写入路径。
 
 **顶栏与分支菜单**
 
@@ -213,6 +213,10 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 - `rxdb-admin-template/requirements/plans/custom-pages-navigation.md` —— 页面扩展指南增加声明所需权限的一步
 - `rxdb-admin-template/packages/collaboration/e2e/collaboration.spec.ts` —— 「六项权限独立生效…」里按权限逐项显隐的部分迁出
 - `rxdb-admin-template/packages/collaboration/e2e/shell/`（由 ADMIN-US-225 新增的目录）—— 六个账号的按角色显隐用例与绕过界面负例（新增）
+- `rxdb-admin-template/apps/react/src/e2e-fixture/`（新增）、`rxdb-admin-template/apps/react/vite.config.mts`、`rxdb-admin-template/apps/react/project.json` —— 用例构建 `build-e2e` 与它换进来的夹具（登记的自定义页面与所需权限声明，localStorage 开关）
+- `rxdb-admin-template/apps/fullstack-e2e/project.json`、`rxdb-admin-template/packages/collaboration/scripts/browser-server.mjs` —— 全栈用例改为构建并托管 React 的用例构建
+- `rxdb-admin-template/scripts/audit-example-bundle.mjs` —— 正式产物里不得出现夹具的开关键
+- `rxdb-admin-template/packages/collaboration/e2e/shell/space-access-declaration.spec.ts`（新增）—— AC#6 的浏览器用例
 
 ## References
 
