@@ -312,6 +312,11 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
         id: 'records',
         groupLabelKey: 'palette.group.records'
       });
+      // 内核的其他变化（保存后 ↑N 变了）交出新的、内容相同的授权快照对象：不重新登记，面板里进行中的查询不被中止
+      accessSnapshots.clear();
+      await act(async () => mocks.workbench.listeners.forEach(listener => listener()));
+      expect(unregister).not.toHaveBeenCalled();
+      expect(mocks.shell.palette.registerSource).toHaveBeenCalledTimes(1);
       mocks.workbench.state = { branch: { id: 'branch-b' } };
       await act(async () => mocks.workbench.listeners.forEach(listener => listener()));
       expect(unregister).toHaveBeenCalledTimes(1);

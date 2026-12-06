@@ -70,13 +70,17 @@ export default function SpacePage() {
   );
   useEffect(() => bridge.follow(location.pathname + location.search), [bridge, location.pathname, location.search]);
   // 命令面板的数据记录来源（ADMIN-US-247 AC#4、AC#5）：工作台副本装上搜索之后在工作台布局里登记，只给当前分支的记录；切换分支后注销
-  // 再登记（注销中止进行中的查询），离开工作台（进入本机库子树）时随布局卸载注销
+  // 再登记（注销中止进行中的查询），离开工作台（进入本机库子树）时随布局卸载注销。内核每次变化都交出新的授权快照对象，只按授权的
+  // 内容重新登记：重新登记会中止面板里进行中的查询，而面板不会自己再查一次
   const access = useSpaceAccess();
+  const grantsKey = `${access.status}:${access.permissions.join(',')}`;
   const branchId = useSyncExternalStore(subscribe, () => workbench.state.branch?.id ?? null);
   useEffect(() => {
     const engine = database && workbenchSearchEngine(database);
     if (!database || !engine) return;
-    const entities = visibleWorkbenchEntities(database.config.entities, ENTITY_VISIBILITY, access);
+    const [status, held] = grantsKey.split(':') as ['unknown' | 'known', string];
+    const grants = { status, permissions: held ? held.split(',') : [] };
+    const entities = visibleWorkbenchEntities(database.config.entities, ENTITY_VISIBILITY, grants);
     const source = workbenchRecordSource({
       engine,
       entities,
@@ -84,7 +88,7 @@ export default function SpacePage() {
       groupLabelKey: 'palette.group.records'
     });
     return workbenchShell.palette.registerSource(source);
-  }, [database, branchId, access, navigate, locale]);
+  }, [database, branchId, grantsKey, navigate, locale]);
   // 离开工作台之前（去本机数据、后退）与工作台里换页：编辑界面还有未保存的输入就拦下，留在原地（ADMIN-US-237 AC#8）
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
