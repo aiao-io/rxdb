@@ -14,7 +14,7 @@
 //   pull1 / pull100                              单次调用 p95 ≤ 100 ms（另记读取块数）
 //   behind100（起点落后 100 个版本、改 100 条，生成合并预览并合并 = merge_branch）服务端 p95 ≤ 500 ms、Edge CPU p95 ≤ 1500 ms
 //   cap.<档>（合并已推送的分支 = merge_branch，合并总量一档，BENCH_SCALE_CAP_TIERS，默认 10000）Edge CPU p95 ≤ 1500 ms、内存 p95 ≤ 128 MB
-//   teamPage                                     体积 ≤ 50 KB
+//   teamPage                                     体积（浏览器下载的响应体，同 retention-check 的 responseBytes）≤ 50 KB
 //   firstLoad（每页耗时首末相差不超过 20%，记录不判定）、storagePerMerge（一次推送并合并改 5 条的存储增量，记录不判定）
 // 结果写到 BENCH_OUT（JSON）；门槛判定与 Markdown 对照表在 workbench-scale-report.mjs（不依赖构建产物，CI 的汇总 job 直接运行）。
 import { execFile } from 'node:child_process';
@@ -362,6 +362,43 @@ async function blocksOf(owner, sql, args) {
   }
 }
 
+/** jsonb 的文本写法（键与值、元素之间带一个空格）：PostgREST 把读取函数的 jsonb 结果按它原样交回。 */
+function jsonbText(value) {
+  if (Array.isArray(value)) return `[${value.map(jsonbText).join(', ')}]`;
+  if (value !== null && typeof value === 'object')
+    return `{${Object.entries(value)
+      .map(([key, item]) => `${JSON.stringify(key)}: ${jsonbText(item)}`)
+      .join(', ')}}`;
+  return JSON.stringify(value);
+}
+/**
+ * 记下每次读取的响应体字节数的读取来源（团队页体积的口径，同 ADMIN-US-217 AC#6 retention-check 的 responseBytes：浏览器经 PostgREST
+ * 下载的响应体）。这里直连数据库，按结果折算：投影的行按紧凑 JSON 计（PostgREST 的 json_agg；驱动把 bigint 读成字符串，多算两个引号），
+ * 读取函数的结果按 jsonb 的文本写法计；计数在响应头里，不计。`parts` 按投影或函数名累计。
+ */
+function countingSource(source) {
+  const parts = {};
+  const add = (name, bytes) => {
+    parts[name] = (parts[name] ?? 0) + bytes;
+  };
+  return {
+    parts,
+    source: {
+      async rows(view, query) {
+        const rows = await source.rows(view, query);
+        add(view, Buffer.byteLength(JSON.stringify(rows)));
+        return rows;
+      },
+      count: (view, where) => source.count(view, where),
+      async call(fn, args) {
+        const value = await source.call(fn, args);
+        add(fn, Buffer.byteLength(jsonbText(value)));
+        return value;
+      }
+    }
+  };
+}
+
 async function mainlineAt(owner, seq) {
   const { rows } = await owner.query(
     'SELECT id FROM admin_private.commits WHERE team_id = $1 AND app_id = $2 AND mainline_seq = $3',
@@ -561,9 +598,11 @@ async function main() {
     };
     log('firstLoad', JSON.stringify(report.firstLoad));
 
-    // 团队页：造数之后与全部合并之后各读一次（体积取两次中较大的判定），另记各部分的字节数
+    // 团队页：造数之后与全部合并之后各读一次（体积取两次中较大的判定）。体积是浏览器下载的响应体（responseBytes，按投影与读取函数
+    // 分列在 responseParts），另记读取层拼出的团队页对象序列化之后的字节数（bytes，按字段分列在 parts）
     const teamPage = async () => {
-      const team = await reader.team(workspace, admin.id, teamWindow);
+      const counting = countingSource(pgReadSource(owner, admin.id));
+      const team = await new CollaborationReader(() => counting.source).team(workspace, admin.id, teamWindow);
       const teamTimes = [];
       for (let i = 0; i < samples; i++) {
         const started = performance.now();
@@ -571,6 +610,8 @@ async function main() {
         teamTimes.push(performance.now() - started);
       }
       return {
+        responseBytes: Object.values(counting.parts).reduce((sum, value) => sum + value, 0),
+        responseParts: counting.parts,
         bytes: Buffer.byteLength(JSON.stringify(team)),
         parts: Object.fromEntries(
           Object.entries(team).map(([key, value]) => [key, Buffer.byteLength(JSON.stringify(value ?? null))])
