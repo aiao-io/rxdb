@@ -750,6 +750,22 @@ export interface TaskComparison extends CompareSummary {
   readonly actorId: string;
   readonly at: number;
 }
+/**
+ * 接替审计里记下的一处「覆盖了主干的更新」的位置（ADMIN-US-259 AC#2）：记录、字段与写入时的记录名称两部分（`schema.ts` 的
+ * `recordNameParts()`），不含被覆盖的取值——取值明细随合并预览保存（{@link CandidateSummary} 的 `overrides`），审计只写在哪里。
+ */
+export interface OverridePlace {
+  readonly recordId: string;
+  readonly entity: string;
+  /** 字段；整条记录的情形为 null */
+  readonly field: string | null;
+  /** 记录标题字段的取值；没有时为 null */
+  readonly title: string | null;
+  /** 没有标题时第一个非空业务字段的取值；有标题或都没有时为 null */
+  readonly value: string | null;
+}
+/** 接替审计逐处列出的覆盖位置的上限；超出只记总数（结果的 `overrides`），审计页写明另有几处。 */
+export const auditOverrideLimit = 100;
 /** 摘要里内嵌的最近审计事件条数；更早的事件经审计分页接口读取。 */
 export const auditSummarySize = 50;
 /** 审计分页的每页条数：不传 `limit` 时取 `default`，超过 `maximum` 的请求被拒绝。 */

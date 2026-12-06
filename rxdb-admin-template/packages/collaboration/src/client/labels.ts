@@ -1,5 +1,6 @@
 import type { SchemaManifest, Value } from '../model.js';
-import { schemaModel, type RecordField } from '../schema.js';
+import { schemaModel, type RecordField, type RecordNameParts } from '../schema.js';
+import { tx } from './translate.js';
 
 /**
  * 协作界面里实体与字段的标签，由宿主应用提供；返回中文原文，界面经协作词条表翻译后显示（词条表里没有的原样显示）。
@@ -55,4 +56,18 @@ export function displayValue(schema: SchemaManifest, entity: string, field: stri
   return typeof value === 'string' && isDateOnly(schemaModel(schema).entity(entity)?.field(field)) ?
       datePart(value)
     : value;
+}
+
+/**
+ * 由名称的两部分写出记录在界面上的名称（ADMIN-US-255）：有标题取标题；没有时实体显示名加第一个非空业务字段的值，什么都没有时只写实体
+ * 显示名。审计里写入时记下的两部分（ADMIN-US-259 接替条目）也经它呈现。
+ *
+ * @param entity - 实体名
+ * @param parts - 名称的两部分（`schema.ts` 的 `recordNameParts()`）
+ * @returns 记录名称
+ */
+export function nameText(entity: string, parts: RecordNameParts): string {
+  if (parts.title !== null) return parts.title;
+  const name = tx(entityText(entity));
+  return parts.value === null ? name : `${name} ${parts.value}`;
 }

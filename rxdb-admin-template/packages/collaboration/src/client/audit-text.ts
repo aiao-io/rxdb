@@ -11,13 +11,14 @@
  * （操作者另标「已离开」），升级前没有记下的写「已离开的成员」加短标识；受邀人只有脱敏邮箱。
  */
 import { protectionLevelWords } from '../glossary.js';
-import type { Audit, Command, Member, Permission, PullRequest, Stage, Task } from '../model.js';
+import type { Audit, Command, Member, OverridePlace, Permission, PullRequest, Stage, Task } from '../model.js';
 import { permissions } from '../model.js';
 import { protectionOf, type ProtectionLevel } from '../protection.js';
 import { roleIds, roleLabel, roleOf, type Role } from '../roles.js';
 import { code, element, userElement } from './elements.js';
 import { shortId } from './format.js';
 import { tx } from './translate.js';
+import { byteText } from './usage-view.js';
 
 /** 审计的六个类别（客户端概念，筛选时展开成动作名清单）。 */
 export type AuditCategory = 'workbench' | 'members' | 'branches' | 'requests' | 'main' | 'discussion';
@@ -358,6 +359,78 @@ function reviewSentence(event: Audit, context: AuditContext): AuditRendered {
     : said('把变更请求 {v0} 退回修改', values);
 }
 
+/** 配额的一项取值：正整数按项写成版本数或字节数，null 是部署级默认值；不是这两种（升级前或损坏的详情）时为 null。 */
+function quotaValue(value: unknown, unit: 'versions' | 'storage'): AuditValue | null {
+  if (value === null) return product('部署默认值');
+  if (typeof value !== 'number' || !Number.isSafeInteger(value)) return null;
+  return { text: unit === 'storage' ? byteText(value) : value.toLocaleString('en-US'), user: false };
+}
+/**
+ * 部署方设置工作台的配额（ADMIN-US-248，AC#2）：写明版本数与存储配额各自的改前与改后（详情的 `before`、`after`，null 读作部署默认值）；
+ * 详情里缺了任何一项时只写设置了配额。
+ */
+function quotaSentence(event: Audit): AuditRendered {
+  const before = recordOf(event.details, 'before');
+  const after = recordOf(event.details, 'after');
+  const values = [
+    quotaValue(before?.['versions'], 'versions'),
+    quotaValue(after?.['versions'], 'versions'),
+    quotaValue(before?.['storage'], 'storage'),
+    quotaValue(after?.['storage'], 'storage')
+  ];
+  if (!before || !after || values.some(value => value === null)) return said('设置了工作台的配额');
+  const [v0, v1, v2, v3] = values as AuditValue[];
+  return said('设置了工作台的配额：版本数 {v0} → {v1}，存储配额 {v2} → {v3}', { v0, v1, v2, v3 });
+}
+/**
+ * 接替登记（ADMIN-US-256、ADMIN-US-257）：带着进行中的变更请求时写明它改指到了更新后的分支（结果的 `prId`，接替分支与被接替分支同名）。
+ * 逐处的「覆盖了主干的更新」不进句子，由 {@link auditOverrides} 交给审计页列在句子下面。
+ */
+function succeedSentence(event: Audit, context: AuditContext): AuditRendered {
+  const branch = taskOf(event, context);
+  const prId = textOf(resultOf(event), 'prId');
+  if (prId === null) return said('更新了分支 {v0}，在新的主干起点上接着做', { v0: branch });
+  return said('更新了分支 {v0}，变更请求 {v1} 随之改指到更新后的这条分支', {
+    v0: branch,
+    v1: requestValue(context, prId, recorded(event, 'request'))
+  });
+}
+
+/** 接替条目里逐处的覆盖位置与总处数（{@link auditOverrides}）。 */
+export interface AuditOverrides {
+  /** 写入时记下的位置（至多 `auditOverrideLimit` 处） */
+  readonly places: readonly OverridePlace[];
+  /** 覆盖的总处数（结果的 `overrides`） */
+  readonly total: number;
+}
+
+/** 一处覆盖位置；形状不对（升级前或损坏的详情）时为 null。 */
+function placeOf(value: unknown): OverridePlace | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const recordId = textOf(value, 'recordId');
+  const entity = textOf(value, 'entity');
+  const field = (value as Record<string, unknown>)['field'];
+  if (recordId === null || entity === null || (field !== null && typeof field !== 'string')) return null;
+  return { recordId, entity, field, title: textOf(value, 'title'), value: textOf(value, 'value') };
+}
+
+/**
+ * 接替条目里的「覆盖了主干的更新」（ADMIN-US-259 AC#2）：结果里逐处记下的记录与字段（写入时的记录名称两部分）与总处数。不是接替、
+ * 没有覆盖或详情里没有逐处的记录（ADMIN-US-259 收尾之前写下的接替只有处数）时为 null。
+ *
+ * @param event - 审计事件
+ * @returns 位置与总处数，或 null
+ */
+export function auditOverrides(event: Audit): AuditOverrides | null {
+  if (event.action !== 'succeed') return null;
+  const result = resultOf(event);
+  const total = result?.['overrides'];
+  const listed = result?.['overridden'];
+  if (typeof total !== 'number' || total < 1 || !Array.isArray(listed)) return null;
+  const places = listed.map(placeOf).filter(place => place !== null);
+  return { places, total };
+}
+
 /**
  * 事件文案登记表：键恰好是完备性的全集（见文件头）。类别：工作台是初始化、主干保护与数据模式；成员与邀请是邀请的创建、撤销、接受与拒绝、
  * 角色调整与退出；分支是新建、推送、另存、更新（接替登记）、改名、归档、恢复与删除；变更请求与审核是创建、送审、改状态、刷新合并预览、
@@ -369,7 +442,7 @@ export const auditRegistry: Readonly<Record<AuditAction, AuditEntryText>> = Obje
     return level ? said('初始化了工作台，主干保护为 {v0}', { v0: level }) : said('初始化了工作台');
   }),
   // 部署方设置工作台的配额（ADMIN-US-248，不经命令产生）：执行者是部署身份，显示为「部署方」
-  set_quota: workbench(() => said('设置了工作台的配额')),
+  set_quota: workbench(quotaSentence),
   policy: workbench(event => {
     const result = resultOf(event);
     const to = levelValue(textOf(result, 'to')) ?? stagesValue(event.details['stages']);
@@ -419,9 +492,7 @@ export const auditRegistry: Readonly<Record<AuditAction, AuditEntryText>> = Obje
       v1: taskOf(event, context)
     })
   ),
-  succeed: branches((event, context) =>
-    said('更新了分支 {v0}，在新的主干起点上接着做', { v0: taskOf(event, context) })
-  ),
+  succeed: branches(succeedSentence),
   rename_task: branches(event => {
     const result = resultOf(event);
     const before = textOf(recordOf(result, 'before'), 'name');

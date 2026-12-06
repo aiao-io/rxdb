@@ -1783,7 +1783,8 @@ export const collaborationEnglish: Record<string, string> = {
   '修改超过单个版本的上限：一个请求装得下的版本随更新发出，其余留在此设备、计入未推送，之后点推送续传':
     'Your changes exceed the limit of one version: the versions that fit in one request go out with the update, the rest stay on this device as unpushed until you push again',
   更新并推送: 'Update and push',
-  '上一次的更新分支已经生效：已停到更新后的分支上': 'Your last branch update already took effect: you are now on the updated branch',
+  '上一次的更新分支已经生效：已停到更新后的分支上':
+    'Your last branch update already took effect: you are now on the updated branch',
   上一次的更新分支已经生效: 'Your last branch update already took effect',
   '更新分支没有完成：合并之后有检查不通过，分支与修改都没有变':
     'The branch was not updated: some checks failed after merging. The branch and your changes are unchanged',
@@ -2164,6 +2165,13 @@ export const collaborationEnglish: Record<string, string> = {
   用量与配额: 'Usage and quota',
   用量接近上限: 'Usage near limit',
   设置了工作台的配额: 'Set the workbench quota',
+  '设置了工作台的配额：版本数 {v0} → {v1}，存储配额 {v2} → {v3}':
+    'Set the workbench quota: versions {v0} → {v1}, storage {v2} → {v3}',
+  部署默认值: 'deployment default',
+  '更新了分支 {v0}，变更请求 {v1} 随之改指到更新后的这条分支':
+    'Updated branch {v0}; change request {v1} now points to the updated branch',
+  '覆盖了主干的更新 {v0} 处：': 'Overrides of main updates ({v0}):',
+  '另有 {v0} 处未逐一列出': '{v0} more not listed',
   超过工作台的配额: 'Workbench quota exceeded',
   配额必须是正整数: 'Quotas must be positive integers',
   '配额由部署方设置；需要提高时联系部署方': 'Quotas are set by the deployer; contact the deployer to raise them',

@@ -9,6 +9,7 @@ import {
   auditCategories,
   auditCategoryLabels,
   auditObjects,
+  auditOverrides,
   auditRegistry,
   auditSentence,
   describeAudit,
@@ -426,6 +427,41 @@ describe('各事件的句子（ADMIN-US-259 AC#1、AC#2）', () => {
     expect(textOf('archive_task')).toBe('归档了分支 三季度报价');
     expect(textOf('restore_task')).toBe('恢复了分支 三季度报价');
     expect(textOf('delete_task')).toBe('删除了分支 三季度报价');
+  });
+
+  it('设置配额写明版本数与存储配额各自的改前与改后，没有覆盖值读作部署默认值；详情不全时只写设置了配额（AC#2）', () => {
+    expect(textOf('set_quota', undefined, 'deploy:run-7')).toBe(
+      '设置了工作台的配额：版本数 部署默认值 → 60,000，存储配额 部署默认值 → 部署默认值'
+    );
+    expect(
+      textOf('set_quota', { before: { versions: 500, storage: 1048576 }, after: { versions: 1000, storage: null } })
+    ).toBe('设置了工作台的配额：版本数 500 → 1,000，存储配额 1.0 MiB → 部署默认值');
+    expect(textOf('set_quota', {})).toBe('设置了工作台的配额');
+    expect(textOf('set_quota', { before: { versions: 'x', storage: null }, after: { versions: 1, storage: 1 } })).toBe(
+      '设置了工作台的配额'
+    );
+  });
+
+  it('接替带着变更请求时写明它改指到更新后的分支；覆盖了主干的更新逐处交给审计页，不进句子（AC#2）', () => {
+    const result = {
+      ...(samples['succeed']['result'] as Record<string, unknown>),
+      prId: 'pr-1',
+      overrides: 2,
+      overridden: [
+        { recordId: 'r-1', entity: 'AssetCategory', field: 'name', title: '办公', value: null },
+        { recordId: 'r-2', entity: 'Asset', field: null, title: null, value: '笔记本' }
+      ]
+    };
+    const details = { ...samples['succeed'], result, snapshot: { branch: '调价', request: '三季度调价' } };
+    expect(textOf('succeed', details)).toBe('更新了分支 调价，变更请求 三季度调价 随之改指到更新后的这条分支');
+    expect(auditOverrides(event('succeed', details))).toEqual({ places: result.overridden, total: 2 });
+    // 没有覆盖、升级前只有处数、不是接替：都没有逐处列表
+    expect(auditOverrides(event('succeed'))).toBeNull();
+    expect(auditOverrides(event('succeed', { ...details, result: { ...result, overridden: undefined } }))).toBeNull();
+    expect(auditOverrides(event('upload', details))).toBeNull();
+    // 形状不对的一处跳过，其余照列
+    const broken = { ...details, result: { ...result, overridden: [{ recordId: 7 }, result.overridden[0]] } };
+    expect(auditOverrides(event('succeed', broken))).toEqual({ places: [result.overridden[0]], total: 2 });
   });
 
   it('对象名称：先取事件里记下的名称，其次是当前已读到的名称，都没有时显示短标识', () => {

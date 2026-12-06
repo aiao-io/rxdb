@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { auditActionsOf, auditCategories } from '../../src/client/audit-text.js';
 import { workbenchPath } from '../../src/client/space-directory.js';
 import { rolePresets } from '../../src/roles.js';
-import { roleFixture, type RoleFixture } from '../fixtures.js';
+import { roleFixture, setQuota, type RoleFixture } from '../fixtures.js';
 import {
   auditEntries,
   auditEventIds,
@@ -30,6 +30,7 @@ import {
   bilingual,
   editor,
   enterWorkbench,
+  exchangeCommit,
   firstOpenOnNewDevice,
   insertCategory,
   issueInvitation,
@@ -38,6 +39,7 @@ import {
   openView,
   prepareConflict,
   pushedElsewhere,
+  renameCategory,
   rest,
   rows,
   rpc,
@@ -1358,5 +1360,139 @@ test(
       for (const event of old) expect(raw, name).toContain(event.id);
     }
     await viewerSide.context.close();
+  }
+);
+
+/** 打开审计页的某个类别，等第一页读到。 */
+async function openAuditCategory(page: Page, category: string) {
+  await page.goto(auditPath({ category }));
+  await expect(page.getByTestId('audit-page')).toBeVisible();
+  await expect(page.getByTestId('audit-load-more').or(page.getByTestId('audit-end'))).toBeVisible();
+}
+
+test(
+  '移交、设置配额与接替（AC#2 收尾）：移交的发起、拒绝、接收与撤回各一条可读句子，写明分支、原所有者与接收方；部署方设置配额写明版本数与存储配额的改前与改后，执行者是部署方；接替写明变更请求改指到更新后的分支，并逐处列出覆盖了主干的更新所在的记录（显示名）与字段（标签）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.setTimeout(300_000);
+    const fixture = await roleFixture(page.request);
+    const space = fixture.workbench;
+    const { admin, editor: owner, merger } = fixture.accounts;
+    const suffix = randomUUID().slice(0, 6);
+    const ownerSide = await accountContext(browser, baseURL, owner);
+    const mergerSide = await accountContext(browser, baseURL, merger);
+    await login(page, admin);
+
+    // 部署方设置两次配额：先给两项都设覆盖值，再把版本数改回部署默认值
+    const storage = 2 * 1024 ** 3;
+    await setQuota(page.request, space, { versions: 50_000, storage });
+    await setQuota(page.request, space, { versions: null, storage });
+
+    // 移交：所有者发起、接收方拒绝；再发起、接收方接收；新所有者发起交回、随后撤回
+    const moved = `移交审计-${suffix}`;
+    const transferred = await pushedElsewhere(ownerSide.page, fixture, owner.id, moved, insertCategory(moved));
+    const revision = () => branchRevisionOf(page, fixture, transferred.taskId);
+    const transfer = async (side: Page, toId: string) =>
+      act(side, space, { type: 'transfer_task', taskId: transferred.taskId, toId, expectedRevision: await revision() });
+    const answer = async (accept: boolean) =>
+      act(mergerSide.page, space, {
+        type: 'answer_transfer',
+        taskId: transferred.taskId,
+        accept,
+        expectedRevision: await revision()
+      });
+    await transfer(ownerSide.page, merger.id);
+    await answer(false);
+    await transfer(ownerSide.page, merger.id);
+    await answer(true);
+    await transfer(mergerSide.page, owner.id);
+    await act(mergerSide.page, space, {
+      type: 'cancel_transfer',
+      taskId: transferred.taskId,
+      expectedRevision: await revision()
+    });
+
+    // 接替并覆盖了主干的更新：分支把分类改成「我的取值」，主干之后改成「主干的取值」；作者更新时保留自己的值，变更请求随之改指
+    const { policy } = await state(page, fixture, space);
+    await act(page, space, { type: 'policy', stages: [], expectedVersion: policy.version });
+    const catId = randomUUID();
+    const seed = `审计留痕原名-${suffix}`;
+    await mergedElsewhere(page, fixture, admin.id, `审计留痕种子-${suffix}`, insertCategory(seed, catId));
+    const title = `审计留痕分支-${suffix}`;
+    const branch = await pushedElsewhere(
+      ownerSide.page,
+      fixture,
+      owner.id,
+      title,
+      renameCategory(catId, seed, '我的取值')
+    );
+    await mergedElsewhere(page, fixture, admin.id, `审计主干改名-${suffix}`, renameCategory(catId, seed, '主干的取值'));
+    await act(page, space, {
+      type: 'policy',
+      stages: [{ id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] }],
+      expectedVersion: policy.version + 1
+    });
+    const prId = randomUUID();
+    await act(ownerSide.page, space, {
+      type: 'submit',
+      id: prId,
+      taskId: branch.taskId,
+      title,
+      description: '',
+      expectedSource: branch.source
+    });
+    const head = (await state(page, fixture, space)).head;
+    const result = await act(ownerSide.page, space, {
+      type: 'succeed',
+      id: randomUUID(),
+      taskId: branch.taskId,
+      expectedHead: branch.source,
+      base: head,
+      commits: [exchangeCommit(randomUUID(), head, owner.id, title, renameCategory(catId, '主干的取值', '我的取值'))]
+    });
+    expect(result).toMatchObject({ prId, overrides: 1 });
+    for (const side of [ownerSide, mergerSide]) await side.context.close();
+
+    await openAuditCategory(page, 'branches');
+    const offered = entryOf(page, 'transfer_task').filter({ hasText: moved });
+    await expect(offered).toHaveCount(3);
+    const offeredTo = (person: string) =>
+      offered.filter({ hasText: t('发起把分支 {v0} 移交给 {v1}', { v0: moved, v1: person }) });
+    await expect(offeredTo(merger.email)).toHaveCount(2);
+    await expect(offeredTo(owner.email)).toHaveCount(1);
+    const answered = entryOf(page, 'answer_transfer').filter({ hasText: moved });
+    await expect(answered.filter({ hasText: t('拒绝了分支 {v0} 的移交', { v0: moved }) })).toHaveCount(1);
+    await expect(
+      answered.filter({ hasText: t('接收了 {v1} 移交的分支 {v0}', { v0: moved, v1: owner.email }) })
+    ).toHaveCount(1);
+    await expect(entryOf(page, 'cancel_transfer').filter({ hasText: moved })).toContainText(
+      t('撤回了分支 {v0} 的移交', { v0: moved })
+    );
+    const succeeded = entryOf(page, 'succeed').filter({ hasText: title });
+    await expect(succeeded).toHaveCount(1);
+    await expect(succeeded).toContainText(
+      t('更新了分支 {v0}，变更请求 {v1} 随之改指到更新后的这条分支', { v0: title, v1: title })
+    );
+    const overrides = succeeded.getByTestId('audit-entry-overrides');
+    await expect(overrides).toContainText(t('覆盖了主干的更新 {v0} 处：', { v0: 1 }));
+    await expect(overrides.getByTestId('audit-entry-override')).toHaveText([`我的取值 · ${t('名称')}`]);
+    await expect(overrides).not.toContainText('主干的取值');
+    for (const action of ['transfer_task', 'answer_transfer', 'cancel_transfer', 'succeed'])
+      await expect(entryOf(page, action).first()).toHaveAttribute('data-registered', 'true');
+
+    await openAuditCategory(page, 'workbench');
+    const quotas = entryOf(page, 'set_quota');
+    await expect(quotas).toHaveCount(2);
+    const template = '设置了工作台的配额：版本数 {v0} → {v1}，存储配额 {v2} → {v3}';
+    const fallback = t('部署默认值');
+    await expect(quotas.first()).toContainText(
+      t(template, { v0: '50,000', v1: fallback, v2: '2.0 GiB', v3: '2.0 GiB' })
+    );
+    await expect(quotas.nth(1)).toContainText(t(template, { v0: fallback, v1: '50,000', v2: fallback, v3: '2.0 GiB' }));
+    for (const entry of [quotas.first(), quotas.nth(1)]) {
+      await expect(entry.getByTestId('audit-entry-actor')).toHaveAttribute('data-state', 'deploy');
+      await expect(entry.getByTestId('audit-entry-actor')).toHaveText(t('部署方'));
+    }
+    await expectNoRetiredTerms(page, uiLanguage());
   }
 );

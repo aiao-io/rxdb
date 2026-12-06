@@ -127,6 +127,12 @@ describe('接替留痕（ADMIN-US-257 步骤三）', () => {
     });
     expect(state.audit.at(-1)).toMatchObject({ action: 'succeed' });
     expect(JSON.stringify(state.audit.at(-1))).toContain('"overrides":1');
+    // 审计逐处写明覆盖的位置与写入时的记录名称（ADMIN-US-259 AC#2），不含被覆盖的取值
+    const audited = state.audit.at(-1)!.details['result'] as Record<string, unknown>;
+    expect(audited['overridden']).toEqual([
+      { recordId: 'cat', entity: 'AssetCategory', field: 'name', title: '我的', value: null }
+    ]);
+    expect(JSON.stringify(audited)).not.toContain('主干的');
 
     await act({
       type: 'submit',

@@ -2,20 +2,24 @@ import { lineageLimit, lineageOf, lineageTooLong } from '../approval.js';
 import { applyChanges, applyVerified } from '../changes.js';
 import { commitBatchLimit } from '../commit.js';
 import {
+  auditOverrideLimit,
   demand,
   type AutoMergeLapse,
   type Command,
   type Commit,
   type Environment,
   type Identity,
+  type OverridePlace,
   type PullRequest,
+  type Records,
   type Task,
   type TaskComparison,
   type Workspace
 } from '../model.js';
-import { compareSummary, compareUpdate, overridesOf } from '../overrides.js';
+import { compareSummary, compareUpdate, overridesOf, type OverrideMark } from '../overrides.js';
 import { protectionOf } from '../protection.js';
-import { assertChangesFit, schemaModel, systemFieldOf } from '../schema.js';
+import { rowAt } from '../records.js';
+import { assertChangesFit, recordNameParts, schemaModel, systemFieldOf } from '../schema.js';
 import { mainActionOf } from '../submission.js';
 import { authorize, branchMerged, editTask, expected, forkTask, managePr, prFor, taskFor } from './access.js';
 import { notifyNewVersion, notifyRequested, notifySucceeded } from './discussion.js';
@@ -611,9 +615,23 @@ function succeed(state: Workspace, user: Identity, command: Succeed, env: Enviro
     previousBase: original.base,
     originBase,
     prId: pr?.id ?? null,
-    overrides: trace?.overrides ?? 0,
-    mismatches: trace ? trace.counts.added + trace.counts.missing + trace.counts.changed : 0
+    overrides: trace?.comparison.overrides ?? 0,
+    mismatches: trace ? mismatchCount(trace.comparison) : 0,
+    overridden: trace?.places ?? []
   };
+}
+/** 「与更新前相比」三类不一致的总处数。 */
+const mismatchCount = (comparison: TaskComparison) =>
+  comparison.counts.added + comparison.counts.missing + comparison.counts.changed;
+/**
+ * 一处覆盖在审计里的位置（ADMIN-US-259 AC#2）：记录与字段，加上写入时的记录名称两部分，取接替分支头的那一行，记录被删除时取起点的。
+ */
+function placeOf(state: Workspace, mark: OverrideMark, rows: readonly Records[]): OverridePlace {
+  // 覆盖标注的记录取自起点与接替分支头的并集，两份内容都在 rows 里，找不到说明计算输入已损坏
+  const row = rows.map(records => rowAt(records, mark.recordId)).find(item => item !== undefined);
+  if (!row) throw new Error(`override mark without a row: ${mark.recordId}`);
+  const name = recordNameParts(schemaModel(state.schema).entity(mark.entity), row);
+  return { recordId: mark.recordId, entity: mark.entity, field: mark.field, ...name };
 }
 /**
  * 接替的留痕（ADMIN-US-257 步骤三）：服务端按自己存下的版本算出接替分支覆盖了主干的更新的处数（`overrides.ts` 的 `overridesOf()`，起算点是
@@ -628,7 +646,7 @@ function traceSuccession(
   prId: string | null,
   run: Run,
   env: Environment
-): TaskComparison | null {
+): { comparison: TaskComparison; places: OverridePlace[] } | null {
   const facts = preloaded(run.facts.comparison, 'succession trace');
   if (!facts) return null;
   const system = systemFieldOf(state.schema);
@@ -636,7 +654,10 @@ function traceSuccession(
     structuredClone(facts.target),
     command.commits.flatMap(commit => commit.units)
   );
-  const overrides = facts.trace ? overridesOf({ ...facts.trace, base: facts.target, head: after, system }).length : 0;
+  const marks = facts.trace ? overridesOf({ ...facts.trace, base: facts.target, head: after, system }) : [];
+  const rows = [after, facts.target];
+  const places = marks.slice(0, auditOverrideLimit).map(mark => placeOf(state, mark, rows));
+  const overrides = marks.length;
   const comparison: TaskComparison = {
     taskId: command.id,
     fromId: original.id,
@@ -649,7 +670,7 @@ function traceSuccession(
     at: env.now
   };
   state.comparisons = { ...state.comparisons, [command.id]: comparison };
-  return comparison;
+  return { comparison, places };
 }
 /**
  * 改名、归档、恢复与删除（ADMIN-US-253，契约 C09「状态与转换」）。判定顺序固定，非所有者因此总是先得到 forbidden（AC#12 与契约矩阵），
