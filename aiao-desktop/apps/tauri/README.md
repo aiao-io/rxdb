@@ -44,7 +44,7 @@ pnpm nx run aiao-desktop-tauri:verify-embedded-web -- \
 
 安装版打开「磁盘工具 → 检查更新…」可查看当前版本、目标版本、发布源和安装包地址。选择「下载并验证…」，在系统保存面板选择目录。宿主先验证安装包的签名和签名绑定的版本，再写入选定位置并显示 SHA-256。选择「存储工作并退出」会先处理未保存的文稿。退出后打开保存的 `.dmg` 或 `.exe`。
 
-macOS 手动升级时，先保留旧版和外部工作区备份。把新应用复制到另一个位置，不在 Finder 的同名提示中直接覆盖旧应用。核对新包、启动并确认能打开工作区后再移走旧应用；不要同时打开新旧两版。如果新版本已迁移数据，不要用旧版直接打开迁移后的工作区；恢复时使用升级前的备份。隔离演练中，Finder 覆盖中断会移除原安装路径的旧应用；从原 DMG 手工重装可以读回原数据，不代表能自动回滚。[中断与重装实测](../../requirements/evidence/2026-12-05/macos-finder-replacement-interrupted.json) · [Finder 暂存中断、保留旧版及重试](../../requirements/evidence/2026-12-05/macos-finder-staged-copy-retry.json)
+macOS 手动升级时，更新面板在验证并存储 DMG 后提醒先保留旧版和外部工作区备份。把新应用复制到另一个位置，不在 Finder 的同名提示中直接覆盖旧应用。核对新包、启动并确认能打开工作区后再移走旧应用；不要同时打开新旧两版。如果新版本已迁移数据，不要用旧版直接打开迁移后的工作区；恢复时使用升级前的备份。隔离演练中，Finder 覆盖中断会移除原安装路径的旧应用；从原 DMG 手工重装可以读回原数据，不代表能自动回滚。[中断与重装实测](../../requirements/evidence/2026-12-05/macos-finder-replacement-interrupted.json) · [Finder 暂存中断、保留旧版及重试](../../requirements/evidence/2026-12-05/macos-finder-staged-copy-retry.json)
 
 运营人员在 `tauri-package` 构建环境中同时设置 `AIAO_DESKTOP_UPDATE_ENDPOINT` 和 `AIAO_DESKTOP_UPDATE_PUBLIC_KEY`。前者是官方 HTTPS 发布源的 `latest.json` 地址，后者是 Tauri signer `.pub` 文件内容。内部候选包显示当前版本和更新源未配置状态。更新信任的公钥随应用发布，私钥仅用于发布环境。
 

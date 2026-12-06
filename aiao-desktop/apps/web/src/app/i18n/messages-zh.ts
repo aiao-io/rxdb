@@ -292,6 +292,8 @@ export const DESKTOP_MESSAGES_ZH: Readonly<Record<string, string>> = {
   'apps.diskutil.updateCurrentIsLatest': '当前已是最新可用版本。',
   'apps.diskutil.updateDownload': '下载并验证…',
   'apps.diskutil.updateInstaller': '安装包',
+  'apps.diskutil.updateMacCopy':
+    '更新前先备份工作区。退出后，将新版应用复制到另一个位置，不要在访达中直接替换旧版。确认新版能打开工作区后，再移除旧版。',
   'apps.diskutil.updateQuit': '存储工作并退出',
   'apps.diskutil.updateSource': '发布源',
   'apps.diskutil.updateTarget': '目标版本',

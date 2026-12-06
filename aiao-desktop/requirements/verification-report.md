@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 Mac 手动更新面板提示先暂存、不直接覆盖
+
+磁盘工具只在 DMG 验签并存储成功后，提醒先备份、把新版复制到另一位置，再确认新版能打开工作区；EXE、取消存储和签名不符不显示这条说明，不改变用户主动退出流程。缺提示的组件回归先红，修复后组件与双语目录 **29/29**，Web lint 通过。这里只验证提示，不计新包 Finder、Windows 或正式分发通过。[组件和文案回执](evidence/2026-12-06/macos-native-update-staged-guidance.json)。
+
 ## 2026-12-06 Windows 原生交接包的只读核对
 
 新增 `aiao-desktop-tauri:verify-windows-transfer`，用独立仓库回执核对已锁定的 **327728870 字节** ZIP；临时解压后 **12/12** 文件与锁定值一致。只在临时副本交换两份同名 `0.1.1` 安装器时，门禁拒绝；交换还原后再次通过，原 ZIP 不变。Tauri 工具 **101/101**、lint 通过。只验证传输字节，未运行安装器，不计 Windows 实机或正式分发。[实测和负例](evidence/2026-12-06/windows-native-transfer-verifier.json)。
