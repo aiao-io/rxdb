@@ -1395,8 +1395,9 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   const unsubscribeRoute = options.route.subscribe(applyRoute);
   // 离开工作台（去本机数据、后退）之前：编辑界面还有未保存的输入就拦下，提示先保存或取消并把焦点放回表单
   const unregisterLeave = registerSpaceLeaveGuard(pathname => {
-    // 有未保存的输入时只放行留在那个实体页上的导航（只换查询参数）；去别的页面一律拦下，焦点回到打开着的表单
-    if (!controller.unsavedInput || pathname === spaceUnsavedPath()) return true;
+    // 有未保存的输入时只放行留在那个实体页上的导航（只换查询参数）；去别的页面一律拦下，焦点回到打开着的表单。会话已失效（身份已清掉）
+    // 时放行：各标签页都带着当前地址回到登录页，输入随页面丢失（D-10，ADMIN-US-232 AC#6）
+    if (!controller.unsavedInput || !session.user || pathname === spaceUnsavedPath()) return true;
     void controller.failure(new CollaborationError('unsaved', '先在编辑界面里保存或取消未保存的输入'));
     focusOpenForm();
     return false;

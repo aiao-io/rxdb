@@ -50,6 +50,8 @@ capabilities: []
 
 验收证据：协作包单元 `src/client/controller.spec.ts`、`src/client/session.spec.ts` 覆盖冷热离线、退出、跨账号队列、迟到请求及恢复；三端浏览器 `e2e/collaboration.spec.ts` 覆盖真实 verifyOtp、重复验证码、冷启动、退出和服务端撤权后的锁定。#7 的撤权情形由 `controller.spec.ts`「他人被撤权时立即移出在线列表；自己被撤权时立即锁定团队并离开频道，账号保持登录（不退出全局会话）」与 e2e 撤权段（回到团队列表、账号菜单仍在）覆盖；被撤成员同时属于其他团队时那些团队不受影响，没有用例，由 [ADMIN-US-233](ADMIN-US-233-permission-change-feedback.md) AC#4 验收。#4 / #5 的「离线打开后再联网」路径：Supabase 客户端始终开启 token 自动刷新，`online` 事件触发 `reconnect()` 主动刷新会话并重新读取团队状态；会话失败锁定前先把编辑器未保存输入存为本机草稿，由 `controller.spec.ts` 的离线冷启动刷新与锁定前 checkpoint 用例覆盖。#2 的验证码投递与 #3 的自然到期按 [D-12](../../decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 预演栈上验收（[ADMIN-US-217](ADMIN-US-217-production-deployment-operations.md) AC#4）：GoTrue 经 SMTP 按产品模板把验证码发到预演栈的收件服务，三端各用它登录成功；有效期配成 20 秒，到期之后提交被拒、重新请求的码可用；错误验证码与重复使用另有证据。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`。
 
+接替注记（去向与证据入口以[旧 AC 连续性对照表](../../ac-continuity.md#admin-us-201-supabase-邮箱验证码登录与会话恢复)为准）：AC#8 只被接替一部分（对照表记为保留）：「先验证身份与当前权限、按原幂等键查询在途结果、草稿不删除」继续成立；其中的「重试」由 [ADMIN-US-232](ADMIN-US-232-needs-attention-divergence-uncertain-session.md) AC#5～AC#7 接替：联网后只自动查询一次回执、不自动重发，重发由用户在「我的修改」页需要处理条目上的「重试」或「上次未完成上传的版本」里的「重试」发起，按原幂等键续传（契约 C01 修订第 ⑤ 项）。
+
 ## 技术笔记
 
 会话与本地上下文采用共享契约 C01 的状态矩阵。缓存身份不提供云端授权；离线设备不能即时获知撤权。自然过期的热续作只保留已解锁任务，冷启动与显式退出必须分别处理。认证接线需要隔离旧用户回执和队列，并覆盖三端同一组状态转换；不得以保留草稿为由跨账号解锁。

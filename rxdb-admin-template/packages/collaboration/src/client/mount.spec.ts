@@ -470,7 +470,10 @@ function setup(
   const host = document.createElement('div');
   document.body.append(host);
   const session = new EventTarget() as unknown as AuthSession;
-  Object.assign(session, { guardLogout: vi.fn(() => () => undefined) });
+  Object.assign(session, {
+    guardLogout: vi.fn(() => () => undefined),
+    user: { id: 'alice', email: 'alice@example.com', verified: true }
+  });
   const route = new FakeRoute();
   route.go(path);
   const dispose = mountCollaboration(host, {
@@ -486,7 +489,7 @@ function setup(
   prepare(controller);
   controller.changed();
   const view = () => host.querySelector<HTMLElement>('[data-view]')?.dataset['view'];
-  return { host, controller, prs, dispose, view, route };
+  return { host, controller, prs, dispose, view, route, session };
 }
 /** 已登录，是部署里唯一的工作台 A 的成员。 */
 function member(controller: FakeController) {
@@ -923,6 +926,19 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     reportSpaceUnsaved(true);
     dispose();
     expect(canLeaveSpace('/local')).toBe(true);
+  });
+  it('会话已失效（身份已清掉）时有未保存的输入也放行去登录页：各标签页都回到登录页，输入随页面丢失（D-10，ADMIN-US-232 AC#6）', async () => {
+    const entity = '/entities/assets/Asset';
+    const { controller, session } = setup(member, entity);
+    await settle();
+    history.replaceState(null, '', entity);
+    reportSpaceUnsaved(true);
+    expect(canLeaveSpace('/login')).toBe(false);
+    Object.assign(session, { user: null });
+    controller.failure.mockClear();
+    expect(canLeaveSpace('/login')).toBe(true);
+    expect(controller.failure).not.toHaveBeenCalled();
+    reportSpaceUnsaved(false);
     history.replaceState(null, '', '/');
   });
 });
