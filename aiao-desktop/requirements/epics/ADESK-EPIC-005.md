@@ -68,7 +68,7 @@ macOS 发行构建已隔离每次运行的 Cargo 缓存，并在编译与打包�
 
 [安装版启动资源故障回放](../evidence/2026-12-06/native-startup-resource-recovery.json)通过 Chromium 和本机独立系统 WKWebView：入口脚本或原生后端模块加载失败时，可以在原地址重试，不切到网页版。没有更换现有安装候选，也没有把这项回归计为后台白窗修复或整机离线首启。
 
-[macOS 后台白窗对照](../evidence/2026-12-06/macos-inactive-window-paint.json)随后用真实安装候选复现并修复：默认策略 4/4、`throttle` 3/3 白窗，禁用 macOS 主窗口的后台节流后 4/4 显示登录页，无需激活。已另备修复的 `0.1.2` 与空 HOME；它不是此前验收过的旧候选，也尚未执行整机断网首启或重开。
+[macOS 后台白窗对照](../evidence/2026-12-06/macos-inactive-window-paint.json)随后用真实安装候选复现并修复：默认策略 4/4、`throttle` 3/3 白窗，禁用 macOS 主窗口的后台节流后 4/4 显示登录页，无需激活。已另备修复的 `0.1.2` 与空 HOME；另一份空 HOME 的[联网启动与重开](../evidence/2026-12-06/macos-inactive-window-clean-home-rehearsal.json)通过两库快检，未使用预留的离线工作区。新版仍未执行整机断网首启或重开。
 
 [Windows 当前双版本](../evidence/2026-12-06/windows-native-current-startup-candidate-pair.json)已跟进同一 Web 入口，核对解包 EXE、数据模块、初始卷与安装器保护；[真实跨 schema 组合](../evidence/2026-12-06/windows-cross-schema-current-startup-handoff.json)保留历史 `0.1.1`，只更新目标 `0.1.2`。Windows 设备仍待执行安装、迁移与升级验收，未签名候选不算发行物。
 
