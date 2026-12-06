@@ -592,7 +592,10 @@ test('三条结果不确定的推送（甲已被接受、乙没有送到、丙�
   await expect(itemFor('乙')).toContainText(t('服务端没有收到这次{v0}：可以按原请求重试', { v0: t('推送') }));
   await itemFor('乙').locator('[data-testid="attention-action"][data-action="retry"]').click();
   await expect(itemFor('乙')).toHaveCount(0, { timeout: 30_000 });
-  expect((await cloudVersions(page, fixture, '乙')).count).toBe(1);
+  // 条目在重试发出时就离开区块，服务端的回执随后才到：等云端登记上这条分支再数版本
+  await expect(async () => expect((await cloudVersions(page, fixture, '乙')).count).toBe(1)).toPass({
+    timeout: 30_000
+  });
 });
 
 test('首次发出已满 29 天、服务端其实已接受的推送：条目写明已超过可自动确认的期限、动作是「重新发送」与「放弃」，不自动重发；放弃后那个版本仍计入 ↑N、列在「上次未完成上传的版本」，重试后按已推送处理、云端只有一份（AC#13）', async ({
