@@ -6,7 +6,7 @@
 
 同一白窗修复版另用一个空 HOME 做联网实机演练：首次启动进入开机到登录的过渡，重开完整登录界面；两个进程均正常退出，原生库及登记库快检通过，188 条目录记录、96 个文件体和种子时间一致。联网负例继续拒绝使用预留套件启动，预留 HOME 未写入。回执校验能接受当前独立指纹并拒绝同版本旧指纹；自动回执不能替代整机断网存稿、外观和重开读回。[演练与回执正反例](../evidence/2026-12-06/macos-inactive-window-clean-home-rehearsal.json)。
 
-**当前 Mac 实机交接**：使用 `6ecd2ebc3` 的 Web 入口 `main-RPPY4NCI.js` 打包的 [macOS arm64 `0.1.2`](../evidence/2026-12-06/macos-offline-kit-maps-streamline-candidate.json)。已通过严格 ad-hoc 整包校验及内嵌资源核对，测试 HOME 仍为空。[Mac 整机断网步骤](macos-native-acceptance-kit.md) · [Windows 实机步骤及对应安装器指纹](windows-native-acceptance-kit.md)。不要混用同版本的历史候选。
+**当前 Mac 实机交接**：使用白窗修复版 `97bf5d1b4` 的 [macOS arm64 `0.1.2`](../evidence/2026-12-06/macos-offline-kit-inactive-window-candidate.json)，内嵌 `main-6JRYQMC3.js`。已通过严格 ad-hoc 整包校验及内嵌资源核对，测试 HOME 仍为空。断网前按[离线清单](macos-native-acceptance-kit.md)核对包、脚本和空工作区，不要混用同版本的历史候选。[Windows 实机步骤及对应安装器指纹](windows-native-acceptance-kit.md)。
 
 2026-12-06 补齐 AC#4 的启动资源故障分支：入口脚本或原生后端模块无法加载时，中英文提示可用键盘重试。Chromium 以安装版来源和原生 CSP 复验，恢复资源后原地址重试，不进入浏览器工作区、不提供擦除入口；普通 Web 不显示安装版提示。本机独立系统 WKWebView 在 `tauri://localhost` 也复现两条故障与同地址重试；探针没有 Tauri IPC，资源恢复后按预期显示安装版工作区不可用。预留安装包未替换，后台白窗、整机离线和正式安装仍待实测。[正反例与构建指纹](../evidence/2026-12-06/native-startup-resource-recovery.json)
 

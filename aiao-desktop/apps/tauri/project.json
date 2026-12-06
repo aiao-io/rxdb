@@ -62,6 +62,14 @@
         "command": "node aiao-desktop/apps/tauri/offline-acceptance.mjs prepare"
       }
     },
+    "check-offline-kit": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [],
+      "options": {
+        "command": "node aiao-desktop/apps/tauri/check-offline-kit.mjs"
+      }
+    },
     "verify-offline-evidence": {
       "executor": "nx:run-commands",
       "cache": false,

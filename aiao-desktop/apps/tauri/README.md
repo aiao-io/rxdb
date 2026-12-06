@@ -38,7 +38,7 @@ pnpm nx run aiao-desktop-tauri:verify-embedded-web -- \
 
 ## macOS 整机离线验收
 
-在仓库根目录运行 `pnpm nx run aiao-desktop-tauri:macos-offline-kit -- <隔离候选.app>`。它校验并复制候选，准备独立空 HOME。按 [macOS 整机离线清单](../../requirements/plans/macos-native-acceptance-kit.md) 在本机断网、启动、存稿、重开和取证。不要在远程会话中断网。
+在仓库根目录运行 `pnpm nx run aiao-desktop-tauri:macos-offline-kit -- <隔离候选.app>`。它校验并复制候选，准备独立空 HOME。`check-offline-kit` 可在断网前核对已锁定的包、脚本和空 HOME；不启动应用。按 [macOS 整机离线清单](../../requirements/plans/macos-native-acceptance-kit.md) 在本机断网、启动、存稿、重开和取证。不要在远程会话中断网。
 
 ## 手动升级
 

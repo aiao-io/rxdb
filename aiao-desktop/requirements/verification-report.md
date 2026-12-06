@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 Mac 整机断网交接的只读预检
+
+新增 `aiao-desktop-tauri:check-offline-kit`。当前 Mac 的 `0.1.2` 套件验证通过；对照同版本旧指纹和非套件目录均退出 1。包指纹、取证脚本、目录内容及空 HOME 没变，未启动应用、未断网。同步修正 US-010/012 和状态总览里的当前候选链接。Tauri 工具 **94/94**、lint 与需求门禁通过。[实际回执及对照](evidence/2026-12-06/macos-offline-handoff-preflight.json)。
+
 ## 2026-12-06 当前候选的原生自动门禁与交接复核
 
 在 `9d0f97e43` 上禁用 Nx 结果缓存，Rust 宿主 **21/21**、发行验签集成 **18/18**、Tauri 工具 **90/90**，Tauri lint 通过。当前 Mac 已解锁，但仍有 IPv4 和 IPv6 默认路由；`0.1.2` 离线套件严格签名校验通过，空测试 HOME 未启动。Windows 同 schema 与跨 schema 两对安装器及独立故障夹具均匹配仓库留存摘要，未执行安装器。未验整机断网、Windows 实机或正式签名与官方源；不记作产品聚合通过。[原始回执摘要](evidence/2026-12-06/epic-005-current-native-automation.json)。

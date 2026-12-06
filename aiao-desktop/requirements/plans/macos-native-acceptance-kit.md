@@ -18,9 +18,21 @@ pnpm nx run aiao-desktop-tauri:macos-offline-kit -- \
 
 记下输出中的 `/private/tmp/adesk-macos-offline-kit.…` 目录。这台测试 Mac 已另行暂存修复版，目录见[回执](../evidence/2026-12-06/macos-inactive-window-paint.json)的 `offlineHandoff.separateTemporaryKit`。临时目录被清理后，从已核验的候选重新准备。取证工具使用 Node 26（断网前运行 `node --version` 确认已就绪），实际应用以独立 HOME 和不含 Node、pnpm 的系统 PATH 启动；不要双击 `.app`，否则可能用到默认 HOME。
 
-1. 人工断开全部实际链路并确认外部请求失败后，在上述目录执行 `./offline-acceptance.mjs first`。它先校验应用标识、签名和暂存摘要，拒绝仍有 IPv4/IPv6 默认路由或活跃接口的机器。自动检查不能替代人工断链。
+断网前，先在本机 Terminal（仓库根目录）核对预留套件，保持此 Terminal 打开：
+
+```bash
+EVIDENCE=aiao-desktop/requirements/evidence/2026-12-06/macos-offline-kit-inactive-window-candidate.json
+NODE26=$(command -v node)
+"$NODE26" --version  # 应为 v26.x
+KIT=$("$NODE26" -p 'require("./" + process.argv[1]).temporaryKit' "$EVIDENCE")
+pnpm nx run aiao-desktop-tauri:check-offline-kit -- "$KIT" "$EVIDENCE"
+```
+
+预检只读检查真实签名、候选与脚本摘要、空 HOME 及不存在阶段回执。输出 `offlineAcceptance: not-run`；联网时可执行。若套件缺失，按前文用**同一包**重新暂存，并手动把 `KIT` 改成新目录。预检不启动应用、不改变网络；它不能代替下面的断网流程。[本机正反例](../evidence/2026-12-06/macos-offline-handoff-preflight.json)已确认当前套件可用，同版本旧指纹和非暂存目录均被拒绝。
+
+1. 人工断开全部实际链路并确认外部请求失败后，在同一 Terminal 执行 `"$NODE26" "$KIT/offline-acceptance.mjs" first`。它先校验应用标识、签名和暂存摘要，拒绝仍有 IPv4/IPv6 默认路由或活跃接口的机器。自动检查不能替代人工断链。
 2. 登录后从桌面菜单栏的「聚焦」打开内置「文本编辑」（搜 `TextEdit`；不是 Finder 中 macOS 自带的 `TextEdit.app`）。用 `⌘S` 将 `Native-Offline-Probe.txt` 保存到 `Documents`，正文精确为 `Aiao Desktop native offline persistence probe.`。在 Aiao Desktop 的「系统设置 → 外观」点选「深色」，确认已选中且桌面改为深色（不要选「自动」）。记录一次明确需要联网的入口在断网时的真实提示。保持断网，用 `⌘Q` 正常退出；工具自动取第一份 SQLite 快照。
-3. 仍断网，执行 `./offline-acceptance.mjs reopen`，在应用中读回标记正文，确认「深色」仍选中、不要再次设置，然后用 `⌘Q` 正常退出。工具再次记录启动前后网络状态、应用退出码和工作区快照；两库快检、唯一标记正文、明确保存的深色外观和文件记录/文件体摘要都必须通过，且两份快照必须一致。保留 `candidate.json` 和两套取证文件，再恢复原网络。不记录真实工作区或网络地址。
+3. 仍断网，执行 `"$NODE26" "$KIT/offline-acceptance.mjs" reopen`，在应用中读回标记正文，确认「深色」仍选中、不要再次设置，然后用 `⌘Q` 正常退出。工具再次记录启动前后网络状态、应用退出码和工作区快照；两库快检、唯一标记正文、明确保存的深色外观和文件记录/文件体摘要都必须通过，且两份快照必须一致。保留 `candidate.json` 和两套取证文件，再恢复原网络。不记录真实工作区或网络地址。
 
 已更新本机暂存套件内的取证脚本：原生登记库的工作区元数据和保留重装表都必须为空。活动代际、待恢复、待抹除或保留标记不会被误计为干净首启；包指纹未变，测试 HOME 仍为空。[真实登记库正反例与只读复核](../evidence/2026-12-05/macos-offline-registry-check.json)。取证脚本还会核对标记文稿确实位于种子工作区的 Documents，并在快照中比较文件类型和父目录。[文稿目录正反例](../evidence/2026-12-06/macos-offline-documents-location.json)
 
