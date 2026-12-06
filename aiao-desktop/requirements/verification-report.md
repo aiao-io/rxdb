@@ -12,6 +12,8 @@
 
 对 PWA 冒烟和发布 dry-run 使用的同一 652 个文件，隔离副本报告确认完整摘要一致；原产物前后不变。冷启动与计算器热打开各 30 次，P95 分别为 **3645 ms** 和 **123 ms**。冷启动超过 3000 ms，目标退出 1；不沿用上一版的通过证据，不改门槛。[完整样本](evidence/2026-12-06/frozen-web-cold-start-budget.json)。
 
+冻结两版产物后按 A/B/B/A 串行对照，每轮 30 次冷启动、30 次计算器热打开，两版完整摘要前后一致。冷 / 热 P95 依次为 **2583/57、2520/54、2517/53、2478/53 ms**；四轮均退出 0。B 是先前 3645 ms 的同字节候选，超预算未稳定复现，原失败保留。另采每版一条轨迹，壁纸请求均先于桌面就绪结束、两轨均没有应用启动阶段 marks，不能判定历史失败根因。[样本与轨迹摘要](evidence/2026-12-06/frozen-web-cold-start-abba-recheck.json)。
+
 ## 2026-12-06 同产物完整 Chromium 冒烟与 Replay 定向复验
 
 同一冻结 Web 清单上，完整 Chromium、虚拟音频输出、真实游戏、每组一次：**76/80**，退出 **1**。游戏和原三组音频均通过；PWA 被隐身模式拒绝安装，批准应用目录卸载后没有读到测试文稿，Safari 嵌入表单未观测到提交请求，无障碍组出现 `ERR_NETWORK_CHANGED` 后超时。运行中主工作树被外部快进，起止提交只差四份证据或文档，冻结产物清单不变；严格 HEAD 校验未通过。[逐组失败回执](evidence/2026-12-06/frozen-web-complete-chromium-smoke.json)。
@@ -20,7 +22,15 @@
 
 其余三组用同候选、通道与断言定向复跑：批准应用目录和 Safari 外部内容未复现；无障碍无页面错误，但反向 Tab 多记录了浏览器绕回的起始图标，仍失败。`6412ee486` 修复走查终点，不跳过中途真正多出的停靠点；红测 2 条，修后工具测试 **133/133**、lint 通过，真实浏览器仍须复验。[定向失败与对照](evidence/2026-12-06/frozen-web-chromium-failure-recheck.json)。
 
+修后单组用同一 652 文件、固定 `5a414d373` 和完整 Chromium，`a11y` 零重试通过（97.7 秒、零页面错误），`shiftTabReverses` 无差异。该轮未运行 VoiceOver，不改原聚合结果。[修后逐项回执](evidence/2026-12-06/frozen-web-a11y-focus-fix.json)。
+
+固定同一 `5a414d373`，对同一冻结 Web 复跑完整 Chromium、虚拟音频及真实游戏：**79/80**、全部单次、零页面错误，退出 **1**（24 分 15 秒）。原四个失败组本轮均通过；唯一失败是备份组 10 秒内没有收到浏览器文件选择器事件，无法从原日志区分是哪次打开，不能认定产品根因。工具源码与 652 个产物文件前后一致；不把两份报告的通过项拼成全绿。[修后完整回执](evidence/2026-12-06/frozen-web-complete-chromium-after-focus-fix.json)。
+
 冻结 `15ad5e31d` 的 `rxdb-plugin-replay:coverage` 独立复验 **149 通过、1 跳过**，行覆盖率 **98.43%**；原两处超时未复现，仍不记原全仓通过。[原 affected 与定向回执](evidence/2026-12-06/workspace-affected-frozen-15ad5e31d.json)。
+
+## 2026-12-06 Tauri 适配器恢复真实类型门禁
+
+串行产品门禁暴露 `rxdb-adapter-tauri:typecheck` 只打印禁用提示并退出 0，一致性套件的 `noEmit` 使整个包没有进入 TypeScript 编译。移除此覆盖后，统一使用仓库声明输出策略，测试配置的输出仍留在 `out-tsc/conformance`。同一个临时类型错误在旧门禁退出 0、修后被 `TS2322` 拒绝；移除探针后实际编译通过，`nx sync:check` 通过。未修改正式宿主和测试运行方式，也未把旧聚合算作已执行类型检查。[正反回执](evidence/2026-12-06/tauri-adapter-conformance-typecheck-gate.json)。
 
 ## 2026-12-06 同产物 Pull 回显复验
 

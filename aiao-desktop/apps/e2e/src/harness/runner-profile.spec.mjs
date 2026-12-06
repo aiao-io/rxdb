@@ -89,3 +89,39 @@ test('持久上下文创建页面失败时关闭上下文和对应的服务器',
   assert.equal(context.closed, true);
   assert.equal(closeServer.mock.callCount(), 1);
 });
+
+test('重试前的异常同时保留通用操作位置和检查组调用点，不输出机器目录', async () => {
+  const context = fakeContext();
+  const browser = { newContext: async () => context };
+  const error = new Error('waiting for event "filechooser"');
+  error.stack = [
+    `Error: ${error.message}`,
+    '    at selectBackup (file:///private/tmp/workspace/groups/backup-storage.mjs:41:43)',
+    '    at async Object.run (file:///private/tmp/workspace/groups/backup-storage.mjs:173:5)',
+    '    at async runGroup (file:///private/tmp/workspace/harness/runner.mjs:65:22)'
+  ].join('\n');
+  let attempts = 0;
+  const { outcomes } = await runGroups({
+    groups: [
+      {
+        name: 'backup-import',
+        keys: ['imported'],
+        async run() {
+          if (++attempts === 1) throw error;
+          return { imported: true };
+        }
+      }
+    ],
+    browser,
+    origin: 'http://127.0.0.1:9000',
+    retries: 1
+  });
+
+  const [outcome] = outcomes;
+  assert.deepEqual(outcome.problems, []);
+  assert.equal(outcome.attempts, 2);
+  const [problem] = outcome.failedAttempts[0].problems;
+  assert.match(problem, /waiting for event "filechooser"/u);
+  assert.match(problem, /groups\/backup-storage\.mjs:41.*groups\/backup-storage\.mjs:173/u);
+  assert.doesNotMatch(problem, /private\/tmp|harness\/runner/u);
+});

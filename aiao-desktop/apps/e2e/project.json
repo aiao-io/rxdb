@@ -21,7 +21,12 @@
       ],
       "options": {
         "cwd": "aiao-desktop/apps/e2e",
-        "command": "node src/smoke.mjs --parallel=1"
+        "command": "node src/smoke.mjs --parallel=1 --channel=chromium --virtual-audio-output"
+      },
+      "configurations": {
+        "diagnostic": {
+          "command": "node src/smoke.mjs --parallel=1"
+        }
       }
     },
     "e2e-firefox": {

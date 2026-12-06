@@ -12,11 +12,12 @@ function withTimeout(promise, milliseconds, label) {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
-/** 异常消息加上检查组文件里出错的位置，一眼看出是哪一步。 */
+/** 只记录检查组的出错位置和调用点，区分同一辅助函数中的多次操作。 */
 function describeError(error) {
   if (!(error instanceof Error)) return String(error);
-  const where = error.stack?.match(/(groups\/[\w-]+\.mjs:\d+)/)?.[1];
-  return where ? `${error.message}（${where}）` : error.message;
+  const frames = (error.stack ?? '').matchAll(/^[ \t]+at .*?(groups\/[\w-]+\.mjs:\d+):\d+\)?$/gmu);
+  const locations = [...new Set(Array.from(frames, ([, location]) => location))].slice(0, 2);
+  return locations.length ? `${error.message}（${locations.join(' ← ')}）` : error.message;
 }
 
 /**
