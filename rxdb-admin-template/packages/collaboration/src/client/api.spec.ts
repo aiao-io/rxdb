@@ -274,7 +274,7 @@ describe('网络层失败与超时（fetch 拒绝、请求挂起、响应体损�
     for (const call of fetcher.mock.calls) expect(call[1].body).toBe(JSON.stringify(task));
     expect(delays).toEqual([500]);
   });
-  it('网络一直不通：重发用尽后抛稳定的 unavailable，而不是原生 TypeError', async () => {
+  it('网络一直不通：命令重发用尽后抛稳定的 network（写明网络中断、结果可按原请求核对），读配置仍是 unavailable；都不是原生 TypeError（ADMIN-US-232 AC#8）', async () => {
     const fetcher = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
     vi.stubGlobal('fetch', fetcher);
     const api = new CollaborationApi(
@@ -285,8 +285,8 @@ describe('网络层失败与超时（fetch 拒绝、请求挂起、响应体损�
     );
     await expect(api.command(workspace, task)).rejects.toMatchObject({
       name: 'CollaborationError',
-      code: 'unavailable',
-      message: '服务暂时不可用，请稍后按原请求重试'
+      code: 'network',
+      message: '网络中断：没有收到服务端的回应，可以按原请求重试'
     });
     expect(fetcher).toHaveBeenCalledTimes(4);
     await expect(api.config()).rejects.toMatchObject({ code: 'unavailable' });
@@ -308,7 +308,7 @@ describe('网络层失败与超时（fetch 拒绝、请求挂起、响应体损�
         noWait
       );
       const pending = api.command(workspace, task);
-      const settled = expect(pending).rejects.toMatchObject({ code: 'unavailable' });
+      const settled = expect(pending).rejects.toMatchObject({ code: 'network' });
       for (let attempt = 0; attempt < retryPolicy.attempts; attempt++)
         await vi.advanceTimersByTimeAsync(retryPolicy.timeoutMs);
       await settled;

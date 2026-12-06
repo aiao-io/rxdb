@@ -65,7 +65,7 @@ export interface InvitationCard {
 }
 
 /** 结果不确定的错误码：回执可能丢了，命令可能已经生效。 */
-const uncertainCodes = ['uncertain', 'unavailable', 'internal'];
+const uncertainCodes = ['uncertain', 'unavailable', 'internal', 'network'];
 const isUncertain = (error: unknown): boolean =>
   error instanceof CollaborationError ? uncertainCodes.includes(error.code) : true;
 

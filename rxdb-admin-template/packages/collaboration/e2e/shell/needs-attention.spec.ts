@@ -6,6 +6,7 @@ import {
   anotherDevice,
   api,
   bilingual,
+  blocked,
   branchChip,
   checkUpdates,
   countCommands,
@@ -466,7 +467,7 @@ test(
     await expect(interrupted).toHaveAttribute('data-kind', 'failure');
     await expect(interrupted).toHaveText(
       t('推送结果未确认：{v0}。修改都在此设备；在「我的修改」页的需要处理里确认结果或重试', {
-        v0: t('网络中断：请求没有送到，联网后可以重试')
+        v0: t('网络中断：没有收到服务端的回应，可以按原请求重试')
       })
     );
     await expect(page.locator('body')).not.toContainText(/Failed to fetch|TypeError|net::ERR/);
@@ -891,29 +892,25 @@ test('发出之前核对，第三种：回执查询本身因网络失败（设�
 const undoButton = (page: Page) =>
   editor(page).getByRole('button', { name: t('撤销 (Ctrl+Z) {p0}').split('{p0}')[0]!.trim() });
 
-/** 一个遮罩出现时记下的样子。 */
-interface SeenGate {
-  readonly reason: string;
-  readonly text: string;
-  readonly modal: boolean;
-}
-
-/** 这一页上出现过的遮罩：在页面载入之前挂一个观察者，记下每个遮罩出现时的原因、文字与是不是模态（挡住其余内容）。 */
-async function watchGates(page: Page) {
-  await page.addInitScript(() => {
-    const seen: SeenGate[] = [];
-    const known = new WeakSet<Element>();
-    Object.assign(globalThis, { __seenGates: seen });
-    new MutationObserver(() => {
-      const node = document.querySelector<HTMLDialogElement>('[data-testid="space-gate"]');
-      if (!node || known.has(node)) return;
-      known.add(node);
-      seen.push({ reason: node.dataset['reason'] ?? '', text: node.textContent ?? '', modal: node.matches(':modal') });
-    }).observe(document.documentElement, { childList: true, subtree: true });
+/**
+ * 扣住本页接下来第一次取云端版本（`admin_commit_exchange`）：另存之后原分支跟上云端、放弃并跟上，都在独占段里取云端版本，扣住它
+ * 动作就停在独占段里，便于观察另一个标签页。`reached` 在请求到达时兑现，`release()` 放行。
+ */
+async function holdExchange(page: Page) {
+  let release: () => void = () => undefined;
+  const gateOpen = new Promise<void>(resolve => (release = resolve));
+  let reached: () => void = () => undefined;
+  const arrived = new Promise<void>(resolve => (reached = resolve));
+  let held = false;
+  await page.route('**/rest/v1/rpc/admin_commit_exchange', async route => {
+    if (held) return route.fallback();
+    held = true;
+    reached();
+    await gateOpen;
+    await route.fallback();
   });
+  return { reached: arrived, release };
 }
-const seenGates = (page: Page) =>
-  page.evaluate(() => (Reflect.get(globalThis, '__seenGates') as SeenGate[] | undefined) ?? []);
 
 /**
  * AC#11 的现场：推送被服务端以分叉拒绝之后，同一分支另开一个标签页乙（先挂上遮罩观察者），两页各保存一条（撤销栈里都有可撤销的
@@ -927,9 +924,7 @@ async function divergedOnTwoTabs(page: Page, browser: Browser, baseURL: string |
   await createRecord(page, '资产分类', { 分类名: '本机的修改' });
   await pushRound(page);
   realtime.unmute();
-  const other = await page.context().newPage();
-  await watchGates(other);
-  await other.goto(page.url());
+  const other = await secondTab(page);
   await expect(branchChip(other)).toContainText(t('分支：{v0}', { v0: name }), { timeout: 20_000 });
   await createRecord(page, '资产分类', { 分类名: '本页的' });
   await createRecord(other, '资产分类', { 分类名: '乙页的' });
@@ -947,12 +942,17 @@ async function divergedOnTwoTabs(page: Page, browser: Browser, baseURL: string |
   return other;
 }
 
-/** 另一个标签页乙在动作执行期间被遮住：遮罩写明另一个标签页正在切换与新建分支，是模态的（保存与命令都点不到）。 */
-async function otherWasGated(other: Page) {
-  const gates = await seenGates(other);
-  expect(gates.length).toBeGreaterThan(0);
-  expect(gates[0]).toMatchObject({ reason: 'busy', modal: true });
-  expect(gates[0]!.text).toContain(t('{v0}正在{v1}，结束后自动恢复', { v0: t('另一个标签页'), v1: t('切换分支') }));
+/**
+ * 动作停在独占段里时另一个标签页乙被遮住：遮罩写明另一个标签页正在切换与新建分支（另存与放弃并跟上都属于这一类，ADMIN-US-250），
+ * 乙的保存与同步按钮都点不到。随后放行。
+ */
+async function otherGatedWhile(other: Page, hold: Awaited<ReturnType<typeof holdExchange>>) {
+  await hold.reached;
+  await expect(gate(other)).toHaveAttribute('data-reason', 'busy', { timeout: 30_000 });
+  await expect(gate(other)).toContainText(t('{v0}正在{v1}，结束后自动恢复', { v0: t('另一个标签页'), v1: t('切换分支') }));
+  await blocked(syncAction(other));
+  await blocked(editor(other).getByRole('button', { name: t('+ 新增'), exact: true }));
+  hold.release();
 }
 
 /** 两个标签页的撤销按钮都不可用：动作结束时撤销栈已清空。 */
@@ -972,14 +972,18 @@ test('多标签页下另存为新分支：本页有未保存的输入时进不�
   await actionOf(page, 'diverged', 'fork').click();
   const dialog = page.getByTestId('attention-fork-dialog');
   await dialog.getByTestId('attention-fork-name').fill('另存到这里');
+  const hold = await holdExchange(page);
   await dialog.getByTestId('attention-fork-confirm').click();
-  await expect(myChanges(page).getByTestId('attention-result')).toHaveAttribute('data-kind', 'success', {
-    timeout: 30_000
-  });
+  await otherGatedWhile(other, hold);
+  await expect(myChanges(page).getByTestId('attention-result')).toHaveText(
+    t('已另存为新分支「{v0}」，原分支已跟上云端，原变更请求仍对应原分支。下一步：为新分支创建变更请求', {
+      v0: '另存到这里'
+    }),
+    { timeout: 30_000 }
+  );
   await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: '另存到这里' }));
   await expect(gate(other)).toHaveCount(0, { timeout: 30_000 });
   await expect(branchChip(other)).toContainText(t('分支：{v0}', { v0: '另存到这里' }), { timeout: 30_000 });
-  await otherWasGated(other);
   await undoCleared([page, other]);
   await other.close();
 });
@@ -991,14 +995,16 @@ test('多标签页下放弃本机修改并跟上：本页有未保存的输入�
 }) => {
   const other = await divergedOnTwoTabs(page, browser, baseURL, '多页跟上');
   await actionOf(page, 'diverged', 'discard-follow').click();
+  const hold = await holdExchange(page);
   await page.getByTestId('attention-discard-confirm').click();
-  await expect(myChanges(page).getByTestId('attention-result')).toHaveAttribute('data-kind', 'success', {
-    timeout: 30_000
-  });
+  await otherGatedWhile(other, hold);
+  await expect(myChanges(page).getByTestId('attention-result')).toHaveText(
+    t('已放弃本机修改，分支「{v0}」已跟上云端', { v0: '多页跟上' }),
+    { timeout: 30_000 }
+  );
   await expect(itemOf(page, 'diverged')).toHaveCount(0);
   await expect(gate(other)).toHaveCount(0, { timeout: 30_000 });
   await expect(branchChip(other)).toContainText(t('分支：{v0}', { v0: '多页跟上' }));
-  await otherWasGated(other);
   // 乙不刷新即读到跟上之后的数据：云端这条分支上的两条，本页与乙页保存的都已放弃
   await expectList(other, '资产分类', 'name', ['另一台设备的', '起点']);
   await undoCleared([page, other]);
@@ -1027,7 +1033,14 @@ test('推送请求发出后服务端以会话失效拒绝：推送停止，两�
   });
   await syncAction(page).click();
   await page.getByTestId('push-confirm').getByTestId('push-confirm-submit').click();
-  await expect(page).toHaveURL(/\/login/, { timeout: 30_000 });
+  // 回到登录页；没回去时读出的是这一轮的结果提示，便于看出停在了哪里
+  await expect
+    .poll(
+      async () =>
+        new URL(page.url()).pathname === '/login' ? 'login' : await page.getByTestId('sync-result').textContent(),
+      { timeout: 30_000 }
+    )
+    .toBe('login');
   await expect(other).toHaveURL(/\/login/, { timeout: 30_000 });
   await page.unroute(commandsPattern);
   await other.close();

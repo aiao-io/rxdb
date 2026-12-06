@@ -24,6 +24,8 @@ export const retryPolicy = {
  */
 const retryableStatuses = new Set([0, 503, 504, 546]);
 const unavailableMessage = '服务暂时不可用，请稍后按原请求重试';
+/** 命令一直没有收到回应（断网、连接被重置、超时）时的说法：命令可能已经送到，按原请求核对或重试（ADMIN-US-232 AC#8）。 */
+const networkMessage = '网络中断：没有收到服务端的回应，可以按原请求重试';
 
 /** 一次请求的结果：响应体已读完；`status` 为 0 表示没有收到响应（网络失败或超时）。 */
 interface Reply {
@@ -93,7 +95,7 @@ export class CollaborationApi {
       const reply = await this.send(path, authenticated, context, command);
       const exhausted = attempt >= retryPolicy.attempts;
       if (!retryableStatuses.has(reply.status)) return this.parse<T>(reply, command);
-      if (exhausted) return this.unavailable(reply);
+      if (exhausted) return this.unavailable(reply, command);
       await this.wait(retryDelay(reply, attempt));
       demand(context === this.context(), 'cancelled', '上下文已切换');
     }
@@ -145,8 +147,12 @@ export class CollaborationApi {
       );
     return result as T;
   }
-  /** 重发用尽仍不可用：本服务的 `unavailable` 原样抛出，平台层的失败与网络失败统一为同一个稳定错误码。 */
-  private unavailable(reply: Reply): never {
+  /**
+   * 重发用尽仍不可用：本服务的 `unavailable` 原样抛出，平台层的失败统一为同一个稳定错误码；命令一次回应都没收到（网络失败或超时）时
+   * 是 `network`，写明网络中断（结果仍不确定，调用方按原幂等键核对），读配置时仍是 `unavailable`。
+   */
+  private unavailable(reply: Reply, command?: Command): never {
+    if (command && reply.status === 0) throw new CollaborationError('network', networkMessage);
     const result = jsonBody(reply) ?? {};
     if (result['error'] === 'unavailable' && typeof result['message'] === 'string')
       throw new CollaborationError('unavailable', result['message'], result['details'] as Record<string, unknown>);
