@@ -821,3 +821,98 @@ test(
     for (const side of [admin, me, reviewerSide]) await side.context.close();
   }
 );
+
+test(
+  '绕过界面上传的接替版本比更新前少 1 处修改、另有 1 处没有冲突的字段取值不同：审核者看到「消失 1 处、取值不同 1 处」，消失的那处列出记录标题、字段标签与更新前的值，取值不同的那处标出并显示更新前的值（AC#4 丙，按 D-30 只在 React 上验收）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.setTimeout(240_000);
+    const fixture = await roleFixture(page.request);
+    const space = fixture.workbench;
+    const { admin: adminAccount, editor, reviewer } = fixture.accounts;
+    const suffix = randomUUID().slice(0, 6);
+    const admin = await accountContext(browser, baseURL, adminAccount);
+    const { policy } = await state(admin.page, fixture, space);
+    await act(admin.page, space, { type: 'policy', stages: [], expectedVersion: policy.version });
+    const [kept, dropped] = [randomUUID(), randomUUID()];
+    const names = { kept: `留下的分类-${suffix}`, dropped: `漏掉的分类-${suffix}` };
+    await mergedElsewhere(admin.page, fixture, adminAccount.id, `丙的种子-${suffix}`, [
+      ...insertCategory(names.kept, kept),
+      ...insertCategory(names.dropped, dropped)
+    ]);
+    const owner = await accountContext(browser, baseURL, editor);
+    const title = `丙的分支-${suffix}`;
+    const describe = (id: string, from: string | null, to: string) => [
+      {
+        namespace: 'assets',
+        entity: 'AssetCategory',
+        entityId: id,
+        operation: 'update' as const,
+        patch: { description: to },
+        inversePatch: { description: from }
+      }
+    ];
+    const branch = await pushedElsewhere(owner.page, fixture, editor.id, title, [
+      ...describe(kept, null, '更新前的说明'),
+      ...describe(dropped, null, '漏掉的说明')
+    ]);
+    // 主干前进一个版本（不碰这两条分类）
+    await mergedElsewhere(
+      admin.page,
+      fixture,
+      adminAccount.id,
+      `丙的主干-${suffix}`,
+      insertCategory(`丙的主干-${suffix}`)
+    );
+    await act(admin.page, space, {
+      type: 'policy',
+      stages: [{ id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] }],
+      expectedVersion: policy.version + 1
+    });
+    const prId = randomUUID();
+    await act(owner.page, space, {
+      type: 'submit',
+      id: prId,
+      taskId: branch.taskId,
+      title,
+      description: '',
+      expectedSource: branch.source
+    });
+    // 绕过界面的接替版本：漏掉一处、另一处取值不同
+    const head = (await state(owner.page, fixture, space)).head;
+    const successorId = randomUUID();
+    const result = await act(owner.page, space, {
+      type: 'succeed',
+      id: successorId,
+      taskId: branch.taskId,
+      expectedHead: branch.source,
+      base: head,
+      commits: [exchangeCommit(randomUUID(), head, editor.id, title, describe(kept, null, '更新后的说明'))]
+    });
+    expect(result).toMatchObject({ prId, mismatches: 2 });
+    const [pr] = await rows<{ revision: number }>(
+      owner.page,
+      fixture,
+      `admin_prs?${scope(space)}&id=eq.${prId}&select=revision`
+    );
+    await act(owner.page, space, { type: 'candidate', prId, expectedRevision: pr.revision, resolutions: [] });
+
+    await login(page, reviewer);
+    await openPr(page, `${title} · ${t('待审核')}`);
+    const changes = page.getByTestId('pr-changes');
+    const summary = changes.getByTestId('update-compare-summary');
+    await expect(summary).toHaveAttribute('data-state', 'differs', { timeout: 30_000 });
+    await expect(summary).toContainText(
+      t('与更新前相比：更新时新增 {v0} 处、消失 {v1} 处、取值不同 {v2} 处', { v0: 0, v1: 1, v2: 1 })
+    );
+    const missing = summary.getByTestId('update-compare-missing');
+    await expect(missing).toHaveCount(1);
+    await expect(missing).toHaveAttribute('data-record-id', dropped);
+    for (const text of [names.dropped, '漏掉的说明']) await expect(missing).toContainText(text);
+    const changed = changes.locator('[data-testid="diff-flag"][data-flag="changed-on-update"]');
+    await expect(changed).toHaveCount(1);
+    await expect(changed).toHaveText(t('取值与更新前不同：更新前「{v0}」', { v0: '更新前的说明' }));
+    await owner.context.close();
+    await admin.context.close();
+  }
+);
