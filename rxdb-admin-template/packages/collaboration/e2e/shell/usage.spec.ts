@@ -198,6 +198,17 @@ const workbenchRefusal = (used: number, quota: number) =>
     v1: versionsText(used),
     v2: versionsText(quota)
   });
+/**
+ * 等同步按钮成为「推送」：别人的合并经实时通道到达之后同步按钮先是「拉取」（D-26 先拉取），是拉取就先拉取一次，直到按钮是推送。
+ */
+async function untilPushable(page: Page) {
+  await expect
+    .poll(async () => {
+      if ((await syncAction(page).getAttribute('data-action')) === 'pull') await pullBranch(page);
+      return syncAction(page).getAttribute('data-action');
+    }, live)
+    .toBe('push');
+}
 /** 一条新分支的上传（绕过界面时用）：登记与上传在同一条命令里。 */
 function bypassUpload(who: { id: string }, head: string) {
   const id = `bypass-${randomUUID()}`;
@@ -293,8 +304,7 @@ test(
     await yi.context.setOffline(false);
     // 丙：没有设置组；先拉取（主干前进了），推送确认条写明主干版本数已用到配额的多少，确认后照常成功
     await expect(bing.page.getByTestId('space-usage')).toHaveCount(0);
-    await pullBranch(bing.page);
-    await expect(syncAction(bing.page)).toHaveAttribute('data-action', 'push', live);
+    await untilPushable(bing.page);
     await syncAction(bing.page).click();
     const sheet = bing.page.getByTestId('push-confirm');
     const hint = sheet.locator('[data-testid="push-confirm-quota-hint"][data-item="versions"]');
@@ -387,6 +397,7 @@ test(
     await pullBranch(page);
     await createTask(page, '管理员的修改');
     await createRecord(page, '资产分类', { 分类名: `管理员-${randomUUID().slice(0, 6)}` });
+    await untilPushable(page);
     const refused = await pushRound(page);
     await expect(refused).toHaveAttribute('data-kind', 'failure');
     const deployer = refused.getByTestId('quota-contact');
@@ -403,7 +414,7 @@ test(
     expect(audit.every(event => event.actor_id.startsWith('deploy:'))).toBe(true);
     await expect(quotaItem(bing.page)).toHaveCount(0, live);
     // 主干在合并之后前进过：顶栏先是拉取时先拉取（D-26），再推送
-    await pullBranch(bing.page);
+    await untilPushable(bing.page);
     await pushBranch(bing.page);
     await expect(quotaItem(tab)).toHaveCount(0, live);
     for (const side of [bing, mergerSide, reviewerSide]) await side.context.close();
