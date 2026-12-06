@@ -136,7 +136,10 @@ test(
     const button = merger.page.getByTestId('pr-merge');
     await expect(button).toHaveAttribute('aria-disabled', 'true', { timeout: 20_000 });
     await expect(merger.page.getByTestId('pr-merge-reason')).toHaveText(t('缺少当前合并预览的有效批准'));
-    await button.click();
+    // 停用的入口保留、可聚焦：按下不发请求，焦点移到合并条件清单上的那一项
+    await button.focus();
+    await button.press('Enter');
+    await expect(merger.page.locator('#merge-condition-stages')).toBeFocused();
     await expectNoRetiredTerms(merger.page);
     // 合并者绕过界面直接调用：服务端按合并条件拒绝（缺少有效批准），与界面上的原因同一句
     const before = (await state(merger.page, fixture, space)).head;
@@ -162,10 +165,10 @@ test(
     await createRecord(page, '资产分类', { 分类名: record });
     // 芯片上的分支名原样显示，旁边是新词
     await expect(branchChip(page)).toContainText(branch);
-    await expectNoRetiredTerms(page);
+    await expectNoRetiredTerms(page, undefined, [branch, record]);
     await pushBranch(page);
     await mergeToMain(page);
-    await expectNoRetiredTerms(page);
+    await expectNoRetiredTerms(page, undefined, [branch, record]);
     // 历史页：主干上的那个版本写「合并：〈原标题〉」与合并人，标题不经翻译
     await openView(page, '历史');
     const merged = page
@@ -174,7 +177,7 @@ test(
       .filter({ hasText: t('合并：{v0}', { v0: branch }) });
     await expect(merged.first()).toBeVisible({ timeout: 20_000 });
     await expect(merged.first()).toContainText(t('{v0}：{v1}', { v0: t('合并人'), v1: fixture.accounts.admin.email }));
-    await expectNoRetiredTerms(page);
+    await expectNoRetiredTerms(page, undefined, [branch, record]);
     expect(await mainRecords(page, fixture, fixture.workbench)).toContain(record);
   }
 );

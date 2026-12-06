@@ -8,9 +8,16 @@ import { uiLanguage } from './i18n.js';
  * @remarks
  * 跳过用户录入的内容：带 `data-user-content` 的节点不查；可访问名称与悬停提示里嵌着的用户内容（如芯片的「分支：〈名称〉」）
  * 按页面上出现过的用户内容逐段剔除后再查。只查团队空间的界面：本机数据页面的文案不在范围内（ADMIN-US-228 范围边界）。
- * 不给语言时按当前 Playwright 项目的界面语言查（中文项目查中文停用说法，`-en` 项目查英文停用说法）。
+ * 不给语言时按当前 Playwright 项目的界面语言查（中文项目查中文停用说法，`-en` 项目查英文停用说法）。表格（画布）把记录值拼进可访问名称
+ * （「第 1 行，共 1 行：分类名：〈值〉」），那里没有 `data-user-content` 可挂：用例把自己录入的值经 `entered` 交进来，一并剔除。
+ *
+ * @param entered - 用例自己录入、可能出现在可访问名称里的用户内容
  */
-export async function expectNoRetiredTerms(page: Page, language: 'zh' | 'en' = uiLanguage()) {
+export async function expectNoRetiredTerms(
+  page: Page,
+  language: 'zh' | 'en' = uiLanguage(),
+  entered: readonly string[] = []
+) {
   const { texts, names, user } = await page.evaluate(() => {
     const hidden = (element: Element) => {
       const style = getComputedStyle(element);
@@ -36,10 +43,12 @@ export async function expectNoRetiredTerms(page: Page, language: 'zh' | 'en' = u
   });
   // 长的用户内容先剔除，免得短的那一段把长的拆开
   const strip = (text: string) =>
-    [...user].sort((a, b) => b.length - a.length).reduce((rest, value) => rest.split(value).join(' '), text);
+    [...user, ...entered]
+      .sort((a, b) => b.length - a.length)
+      .reduce((rest, value) => rest.split(value).join(' '), text);
   const check = language === 'zh' ? retiredTermsZh : retiredTermsEn;
-  const hits = [...texts, ...names.map(strip)].flatMap(text =>
-    check(text).map((hit: RetiredTermHit) => `${hit.retired}：${text}`)
-  );
+  const hits = [...texts, ...names]
+    .map(strip)
+    .flatMap(text => check(text).map((hit: RetiredTermHit) => `${hit.retired}：${text}`));
   expect(hits, '页面上出现了停用说法').toEqual([]);
 }
