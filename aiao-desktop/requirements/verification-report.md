@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 当前 Web 候选独立冷启动门禁通过
+
+完整产品门禁结束后，串行、禁用 Nx 结果缓存，对同一候选 `main-6JRYQMC3.js` 单独执行 Brotli 性能门禁。前后 Web 及 Aiao Code 文件清单一致。30 次独立冷启动 P95 **2810 ms**（门槛 3000 ms），30 次计算器热打开 P95 **55 ms**，命令退出 **0**。结果只适用于本机 Web 候选，不抵扣原生、生产或异机验收。[采样环境与 60 次原始数据](evidence/2026-12-06/launch-latency-current-web-candidate.json)。
+
 ## 2026-12-06 当前 Web 候选产品聚合复跑通过
 
 从干净提交 `9d0f97e43` 启动串行 `aiao-desktop:verify`，Nx 退出 **0**。冻结副本和本机 build 的 **638/638** 个文件与原候选一致（`main-6JRYQMC3.js`）；Aiao Code 构建另以 **755** 个文件的集合摘要对账。Chromium 主冒烟 **77/77**，原红项 `lazy-loading` 首次通过（18.8 s）。没有整组重试。真实本机 Docker 网关浏览器 **10/10、0 跳过**；Aiao Code 文件、夹具、初始工作区和 US-214 AC#14 通过。Nx 显示本机缓存 **54/78**，其中包含输出已匹配的任务；Web 单测结果为本机缓存的 **3071/3071**，不算本轮重跑。运行中快进到 `6883e267d` 的增量只涉及需求与 Mac 离线交接工具、目标配置；Web、E2E、网关、Aiao Code 和原生宿主运行源码未变，后执行的工具／需求目标可能读到增量。不代替全仓 affected、真实设备、异机 LAN 或生产发布。[门禁终态、逐组结果、缓存与产物指纹](evidence/2026-12-06/product-verify-current-corrected.json)。
