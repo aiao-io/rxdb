@@ -13,6 +13,8 @@ import { Overlays } from '../services/overlays';
 import { PopoverCloseReason, PopoverComponent, PopoverService } from '../services/popover';
 import { SystemState } from '../services/system-state';
 import { WindowManager } from '../services/window-manager';
+import { ContextMenuTrigger } from '../shared/context-menu-trigger';
+import type { ContextMenuRequest } from '../shared/touch-context-menu';
 import { Icon } from '../shared/icon';
 import { BatteryIcon } from '../shared/status-glyphs';
 
@@ -42,7 +44,7 @@ const PANELS: Readonly<Partial<Record<StatusKey, PopoverComponent>>> = {
  */
 @Component({
   selector: 'app-menubar',
-  imports: [Icon, BatteryIcon, SdkMenubar],
+  imports: [ContextMenuTrigger, Icon, BatteryIcon, SdkMenubar],
   templateUrl: './menubar.html',
   styleUrl: './menubar.scss',
   encapsulation: ViewEncapsulation.None,
@@ -185,8 +187,7 @@ export class Menubar {
     if (!(event.target as Element).closest('.mb-item,.mb-st')) this.popover.close(false, 'outside');
   }
 
-  protected barMenu(event: MouseEvent): void {
-    event.preventDefault();
+  protected barMenu(event: ContextMenuRequest): void {
     this.popover.contextMenu(
       event,
       [

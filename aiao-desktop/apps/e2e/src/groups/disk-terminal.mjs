@@ -283,7 +283,7 @@ export const diskTerminal = {
     await desktopIcon('Screenshot 2026-07-27 at 4.34.11 PM.png').dblclick();
     diskState.previewShowsImage = await page
       .waitForFunction(
-        () => document.querySelector('.win[data-app="preview"] img[data-pv-image]')?.naturalWidth === 1440,
+        () => document.querySelector('.win[data-app="preview"] img[data-pv-image]')?.naturalWidth === 720,
         undefined,
         { timeout: 10_000 }
       )

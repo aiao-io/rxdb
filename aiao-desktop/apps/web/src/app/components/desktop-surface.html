@@ -3,8 +3,7 @@
   id="desktop"
   #surface
   [appFileDrop]="desktopPath"
-  (appTouchContextMenu)="surfaceMenu($event)"
-  (contextmenu)="surfaceMenu($event)"
+  (appContextMenu)="surfaceMenu($event)"
   (dragover)="overWidget($event)"
   (drop)="dropWidget($event)"
   (keydown)="widgetEditKey($event)"
@@ -13,7 +12,7 @@
   role="group"
   tabindex="-1"
 >
-  <div id="dwidgets" data-native-context-menu>
+  <div id="dwidgets">
     @for (def of widgets.list(); track def.id) {
       <div
         class="wgt-slot"
@@ -23,7 +22,7 @@
         [class.dragging]="widgetDrag()?.id === def.id"
         [class.editing]="widgets.editing()"
         [style.transform]="widgetDragFollow(def.id)"
-        (contextmenu)="widgetMenu($event, def)"
+        (appContextMenu)="widgetMenu($event, def)"
         (keydown)="widgetSlotKey($event, def)"
         role="group"
       >
@@ -109,8 +108,7 @@
         [style.left.px]="at.left"
         [style.top.px]="at.top"
         (animate.leave)="leaveIcon($event, item)"
-        (appTouchContextMenu)="iconMenu($event, item)"
-        (contextmenu)="iconMenu($event, item)"
+        (appContextMenu)="iconMenu($event, item)"
         (dblclick)="item.open()"
         (focus)="focusItem(item.id)"
         (keydown.space)="quickLookByKey($event, item)"

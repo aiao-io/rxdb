@@ -21,6 +21,8 @@ import { MenuEntry } from '../../services/menu';
 import { PopoverService } from '../../services/popover';
 import { SystemState } from '../../services/system-state';
 import { Toast } from '../../services/toast';
+import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
+import { ContextMenuRequest, cancelPendingTouchContextMenu } from '../../shared/touch-context-menu';
 import { clamp } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
@@ -100,7 +102,7 @@ const titleIs = (title: string) => ({
  */
 @Component({
   selector: 'app-maps',
-  imports: [Icon, TrafficLights],
+  imports: [ContextMenuTrigger, Icon, TrafficLights],
   host: { style: 'display: contents' },
   templateUrl: './maps.html',
   styleUrl: './maps.scss'
@@ -137,6 +139,7 @@ export class MapsApp {
   private drag: Drag | null = null;
   private lastSearchRequest = -SEARCH_INTERVAL;
   protected readonly i18n = useMapsI18n();
+  protected readonly mapMenuExclusions = OVERLAYS;
   protected readonly windowId = this.win.id;
 
   protected readonly sidebarOpen = signal(true);
@@ -244,6 +247,7 @@ export class MapsApp {
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
     if (!drag.moved && Math.hypot(dx, dy) < 2) return;
+    if (!drag.moved) cancelPendingTouchContextMenu(this.mapBox().nativeElement.ownerDocument);
     drag.moved = true;
     this.lon = lonAt(drag.worldX - dx, this.z);
     this.lat = latAt(clamp(drag.worldY - dy, 0, TILE * (1 << this.z)), this.z);
@@ -288,9 +292,8 @@ export class MapsApp {
   }
 
   /** 地图右键：落针、复制坐标、收藏与回 Cupertino。 */
-  protected menu(event: MouseEvent): void {
+  protected menu(event: ContextMenuRequest): void {
     if (this.isOverlay(event)) return;
-    event.preventDefault();
     const box = this.mapBox().nativeElement.getBoundingClientRect();
     const point = pointLatLon(
       this.lat,
@@ -427,7 +430,7 @@ export class MapsApp {
     this.zoom(dir, event.clientX - rect.left - rect.width / 2, event.clientY - rect.top - rect.height / 2);
   }
 
-  private isOverlay(event: Event): boolean {
+  private isOverlay(event: Pick<Event, 'target'>): boolean {
     return event.target instanceof Element && event.target.closest(OVERLAYS) !== null;
   }
 

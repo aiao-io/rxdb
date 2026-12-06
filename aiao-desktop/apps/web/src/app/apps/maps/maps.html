@@ -120,7 +120,8 @@
     class="maps"
     #mapBox
     [attr.aria-label]="i18n.t('apps.maps.map')"
-    (contextmenu)="menu($event)"
+    [appContextMenuExclude]="mapMenuExclusions"
+    (appContextMenu)="menu($event)"
     (dblclick)="doubleClick($event)"
     (keydown)="key($event)"
     (lostpointercapture)="endDrag($event)"

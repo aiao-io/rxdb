@@ -21,6 +21,8 @@ import type { MenuEntry } from '../../services/menu';
 import { PopoverService } from '../../services/popover';
 import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
+import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
+import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { fileTransfer } from '../../shared/file-drop';
 import { FocusTrap } from '../../shared/focus-trap';
 import { MONS } from '../../shared/format';
@@ -109,7 +111,7 @@ const bucketOf = (key: string, items: readonly PhotoAsset[], group: PhotoGroup):
 @Component({
   selector: 'app-photos',
   providers: [ContentActions],
-  imports: [FocusTrap, Icon, PhotoSrc, ResizableSidebar, TrafficLights],
+  imports: [ContextMenuTrigger, FocusTrap, Icon, PhotoSrc, ResizableSidebar, TrafficLights],
   host: {
     style: 'display: contents',
     '(keydown)': 'key($event)',
@@ -497,7 +499,7 @@ export class PhotosApp {
     });
   }
 
-  protected menu(event: MouseEvent, photo: PhotoAsset): void {
+  protected menu(event: ContextMenuRequest, photo: PhotoAsset): void {
     if (!this.picked().includes(photo.id)) this.select(photo.id);
     const one = this.selection().length === 1;
     const trashed = this.view() === RECENTLY_DELETED;

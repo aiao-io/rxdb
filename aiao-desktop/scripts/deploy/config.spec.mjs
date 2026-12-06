@@ -4,6 +4,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { desktopHeaders, isolationHeaders } from '../../apps/e2e/src/fixtures/artifact-server.mjs';
 import { staticHeaders } from '../../apps/web/tools/serve-static.mjs';
+import vivariManifest from '../vivari/tools.json' with { type: 'json' };
 import { deployConfig } from './config.mjs';
 import { parseHeadersFile } from './dist-check.mjs';
 
@@ -145,7 +146,7 @@ test('构建与开发都先准备包管理器资源，并将生成目录托管�
   assert.deepEqual(asset.ignore, ['**/*.tmp']);
   assert.ok(targets['prepare-vendor'].inputs.includes('{workspaceRoot}/aiao-desktop/scripts/vivari/**/*'));
   for (const target of ['build', 'prepare-vendor'])
-    assert.ok(targets[target].inputs.includes('{workspaceRoot}/patches/@vivari__core@1.3.5.patch'));
+    assert.ok(targets[target].inputs.includes(`{workspaceRoot}/${vivariManifest.sdkPatch}`));
 
   assert.deepEqual(targets['prepare-vendor'].outputs, ['{workspaceRoot}/' + asset.input]);
 });

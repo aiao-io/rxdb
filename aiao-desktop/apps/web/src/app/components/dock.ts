@@ -51,7 +51,7 @@ import { fileTransfer } from '../shared/file-drop';
 import { clamp } from '../shared/format';
 import { Icon } from '../shared/icon';
 import type { ContextMenuRequest } from '../shared/touch-context-menu';
-import { TouchContextMenu } from '../shared/touch-context-menu.directive';
+import { ContextMenuTrigger } from '../shared/context-menu-trigger';
 
 /** 屏幕上的一格：应用图标（固定项、临时项或最小化窗口的 tile），或分隔线（`app` 为 `null`）。 */
 interface DockSlot {
@@ -109,7 +109,7 @@ const padOf = (size: number): number => (size <= MIN_DOCK_SIZE ? 2 : Math.round(
  */
 @Component({
   selector: 'app-dock',
-  imports: [Icon, EmptyTrashDialog, TouchContextMenu],
+  imports: [Icon, EmptyTrashDialog, ContextMenuTrigger],
   templateUrl: './dock.html',
   styleUrl: './dock.scss',
   encapsulation: ViewEncapsulation.None,
@@ -398,7 +398,7 @@ export class Dock implements DockView, DockDropTarget {
   }
 
   /** Dock 空白玻璃上的右键菜单。 */
-  protected glassMenu(event: MouseEvent): void {
+  protected glassMenu(event: ContextMenuRequest): void {
     if ((event.target as Element).closest('.di')) return;
     this.popover.contextMenu(event, [
       {

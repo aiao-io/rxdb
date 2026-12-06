@@ -56,7 +56,7 @@ import { tabbablesIn } from '../shared/focus-trap';
 import { clamp } from '../shared/format';
 import { Icon } from '../shared/icon';
 import { ContextMenuRequest, cancelPendingTouchContextMenu } from '../shared/touch-context-menu';
-import { TouchContextMenu } from '../shared/touch-context-menu.directive';
+import { ContextMenuTrigger } from '../shared/context-menu-trigger';
 import { showInfoPanel } from './overlays/info-panel-launcher';
 import { showQuickLook } from './overlays/quick-look-launcher';
 import { WidgetGallery } from './widgets/widget-gallery';
@@ -92,7 +92,7 @@ interface WidgetRect {
   selector: 'app-desktop-surface',
   imports: [
     Icon,
-    TouchContextMenu,
+    ContextMenuTrigger,
     FileThumbnail,
     CalendarWidget,
     WeatherWidget,
@@ -581,7 +581,7 @@ export class DesktopSurface {
   }
 
   /** 右键小组件：移除与进入编辑模式的菜单（macOS 同款）。 */
-  protected widgetMenu(event: MouseEvent, def: DesktopWidgetDef): void {
+  protected widgetMenu(event: ContextMenuRequest, def: DesktopWidgetDef): void {
     this.popover.contextMenu(
       event,
       [
@@ -634,6 +634,7 @@ export class DesktopSurface {
     const move = (ev: PointerEvent): void => {
       const dy = ev.clientY - sy;
       if (!moved && Math.abs(dy) < 3) return;
+      if (!moved) cancelPendingTouchContextMenu(this.document);
       moved = true;
       const others = this.widgetRects!.filter(rect => rect.id !== id);
       const index = widgetInsertionIndex(ev.clientY, others);

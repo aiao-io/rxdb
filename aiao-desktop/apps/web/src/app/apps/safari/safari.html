@@ -208,7 +208,7 @@
             [style.padding]="item.pinned ? '0' : null"
             [style.width]="item.pinned ? '27px' : null"
             (click)="selectTab(i)"
-            (contextmenu)="tabMenu($event, i)"
+            (appContextMenu)="tabMenu($event, i)"
             (keydown.enter)="selectTab(i)"
             tabindex="-1"
           >

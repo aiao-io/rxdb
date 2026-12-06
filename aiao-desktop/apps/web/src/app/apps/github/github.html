@@ -498,7 +498,7 @@
                   [attr.aria-current]="branch.current ? 'true' : null"
                   [class.gh-branch-row-current]="branch.current"
                   (click)="checkout(branch.name)"
-                  (contextmenu)="openContextMenu($event, { kind: 'branch', name: branch.name })"
+                  (appContextMenu)="openContextMenu($event, { kind: 'branch', name: branch.name })"
                   (keydown.shift.f10)="openContextMenu($event, { kind: 'branch', name: branch.name })"
                   type="button"
                 >
@@ -670,7 +670,7 @@
                 <div
                   class="gd-row gh-file-row"
                   [class.gd-row-selected]="selectedPath() === file.path"
-                  (contextmenu)="openContextMenu($event, { kind: 'file', path: file.path })"
+                  (appContextMenu)="openContextMenu($event, { kind: 'file', path: file.path })"
                 >
                   @if (entry) {
                     <input
@@ -690,6 +690,7 @@
                   <button
                     class="gh-file-select"
                     [attr.data-file-path]="file.path"
+                    data-context-menu-target
                     [class.selected]="selectedPath() === file.path"
                     (click)="selectFile(file.path, entry)"
                     type="button"
@@ -856,7 +857,7 @@
                     class="gh-history-select"
                     [attr.aria-current]="selectedCommit()?.oid === commit.oid"
                     (click)="selectCommit(commit.oid)"
-                    (contextmenu)="openCommitMenu($event, commit.oid)"
+                    (appContextMenu)="openCommitMenu($event, commit.oid)"
                     (keydown.shift.f10)="openCommitMenu($event, commit.oid)"
                     aria-haspopup="menu"
                     tabindex="0"
@@ -1388,7 +1389,17 @@
       role="button"
       tabindex="0"
     ></div>
-    <div class="gd-menu gh-context-menu" [style.left.px]="menu.x" [style.top.px]="menu.y" role="menu">
+    <div
+      class="gd-menu gh-context-menu"
+      [appFocusTrap]="!!menu.touchAnchor"
+      [attr.aria-label]="menu.kind === 'file' ? menu.path : menu.name"
+      [attr.aria-modal]="menu.touchAnchor ? 'true' : null"
+      [attr.role]="menu.touchAnchor ? 'dialog' : 'menu'"
+      [class.gh-context-sheet]="menu.touchAnchor"
+      [style.left.px]="menu.x"
+      [style.top.px]="menu.y"
+      (keydown.escape)="closeContextMenu()"
+    >
       @if (menu.kind === 'file') {
         @let entry = statusEntryForPath(menu.path);
         <button class="gd-menu-row" (click)="contextSelectFile(menu.path)" data-github-open-file type="button">

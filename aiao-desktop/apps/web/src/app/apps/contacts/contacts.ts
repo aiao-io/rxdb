@@ -9,6 +9,8 @@ import { DesktopWindow } from '../../services/desktop-window';
 import { PopoverService } from '../../services/popover';
 import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
+import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
+import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { Icon } from '../../shared/icon';
 import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { TrafficLights } from '../../shared/traffic-lights';
@@ -31,7 +33,7 @@ type ContactField = readonly [label: string, value: string];
 /** 通讯录：左侧可搜索姓名列表，右侧可查看、编辑和删除联系人；数据来自桌面库。 */
 @Component({
   selector: 'app-contacts',
-  imports: [Icon, ResizableSidebar, TrafficLights],
+  imports: [ContextMenuTrigger, Icon, ResizableSidebar, TrafficLights],
   host: { style: 'display: contents' },
   template: `
     <div class="wb">
@@ -57,7 +59,7 @@ type ContactField = readonly [label: string, value: string];
               [attr.data-contact-id]="contact.id"
               [class.on]="contact.id === current()?.id"
               (click)="select(contact.id)"
-              (contextmenu)="menu($event, contact.id)"
+              (appContextMenu)="menu($event, contact.id)"
               (keydown.enter)="select(contact.id)"
               (keydown)="rowKey($event)"
               style="height: 30px"
@@ -89,7 +91,13 @@ type ContactField = readonly [label: string, value: string];
             </button>
           </div>
         </div>
-        <div class="scroll" (contextmenu)="cardMenu($event)" data-cbody2 style="flex: 1; padding: 26px">
+        <div
+          class="scroll"
+          [appContextMenuEnabled]="!!current() && !editor()"
+          (appContextMenu)="cardMenu($event)"
+          data-cbody2
+          style="flex: 1; padding: 26px"
+        >
           @if (editor(); as editing) {
             <form (submit)="save($event)" style="max-width: 460px">
               <div style="display: flex; gap: 18px; align-items: center">
@@ -364,13 +372,13 @@ export class ContactsApp {
   }
 
   /** 列表行的右键菜单。 */
-  protected menu(event: MouseEvent, id: string): void {
+  protected menu(event: ContextMenuRequest, id: string): void {
     this.select(id);
     this.contextFor(event, id);
   }
 
   /** 卡片区的右键菜单：对当前选中的联系人。 */
-  protected cardMenu(event: MouseEvent): void {
+  protected cardMenu(event: ContextMenuRequest): void {
     const person = this.current();
     if (!person || this.editor()) return;
     this.contextFor(event, person.id);
@@ -508,7 +516,7 @@ export class ContactsApp {
     }
   }
 
-  private contextFor(event: MouseEvent, id: string): void {
+  private contextFor(event: ContextMenuRequest, id: string): void {
     const person = this.contacts().find(contact => contact.id === id);
     if (!person) return;
     this.popover.contextMenu(

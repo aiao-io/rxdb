@@ -48,7 +48,7 @@
           [attr.data-ti]="i"
           [class.on]="ticker.s === current()?.s"
           (click)="selected.set(ticker.s)"
-          (contextmenu)="rowMenu($event, ticker)"
+          (appContextMenu)="rowMenu($event, ticker)"
           (keydown.enter)="selected.set(ticker.s)"
           (keydown)="rowKey($event, i)"
           (pointerdown)="dragStart($event, i)"

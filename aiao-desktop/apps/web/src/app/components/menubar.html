@@ -2,7 +2,7 @@
   class="nosel"
   id="menubar"
   [class.opaque]="wm.opaqueMenubar()"
-  (contextmenu)="barMenu($event)"
+  (appContextMenu)="barMenu($event)"
   (mousedown)="deadSpace($event)"
 >
   <div class="mb-left" aria-label="Menu bar" uiMenubar>

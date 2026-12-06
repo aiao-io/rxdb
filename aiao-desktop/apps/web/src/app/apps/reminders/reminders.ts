@@ -21,6 +21,8 @@ import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
 import { PopoverService, RETURNS_FOCUS } from '../../services/popover';
 import { WindowManager } from '../../services/window-manager';
+import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
+import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { Icon } from '../../shared/icon';
 import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { TrafficLights } from '../../shared/traffic-lights';
@@ -44,7 +46,7 @@ import { Reminder } from './reminders.entities';
 
 @Component({
   selector: 'app-reminders',
-  imports: [Icon, ResizableSidebar, TrafficLights],
+  imports: [ContextMenuTrigger, Icon, ResizableSidebar, TrafficLights],
   host: { style: 'display: contents' },
   templateUrl: './reminders.html'
 })
@@ -184,9 +186,7 @@ export class RemindersApp {
   }
 
   /** 行右键菜单：标旗与删除。 */
-  protected rowMenu(event: MouseEvent, item: ReminderRow): void {
-    event.preventDefault();
-    event.stopPropagation();
+  protected rowMenu(event: ContextMenuRequest, item: ReminderRow): void {
     this.popover.contextMenu(
       event,
       [

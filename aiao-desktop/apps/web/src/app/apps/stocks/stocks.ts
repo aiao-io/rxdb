@@ -8,6 +8,8 @@ import { DesktopWindow } from '../../services/desktop-window';
 import { PopoverService } from '../../services/popover';
 import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
+import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
+import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { Icon } from '../../shared/icon';
 import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { Sparkline } from '../../shared/status-glyphs';
@@ -43,7 +45,7 @@ type Range = (typeof RANGES)[number][0];
 /** 股票：左侧自选列表，右侧行情详情；切换时间范围会重画走势。自选列表来自本地库，所有窗口共用。 */
 @Component({
   selector: 'app-stocks',
-  imports: [Icon, Sparkline, ResizableSidebar, TrafficLights],
+  imports: [ContextMenuTrigger, Icon, Sparkline, ResizableSidebar, TrafficLights],
   host: { style: 'display: contents' },
   templateUrl: './stocks.html'
 })
@@ -158,9 +160,7 @@ export class StocksApp {
     this.selected.set(symbol);
   }
 
-  protected rowMenu(event: MouseEvent, ticker: Ticker): void {
-    event.preventDefault();
-    event.stopPropagation();
+  protected rowMenu(event: ContextMenuRequest, ticker: Ticker): void {
     this.popover.contextMenu(
       event,
       [

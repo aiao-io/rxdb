@@ -55,7 +55,7 @@
           [class.unread]="unreadIds().has(row.chat.id)"
           [disabled]="win.closePending()"
           (click)="select(row.chat.id)"
-          (contextmenu)="menu($event, row.chat.id)"
+          (appContextMenu)="menu($event, row.chat.id)"
           (keydown)="rowKey($event, row.chat.id)"
           tabindex="0"
           type="button"

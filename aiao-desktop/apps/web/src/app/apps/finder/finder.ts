@@ -77,7 +77,7 @@ import { FocusTrap } from '../../shared/focus-trap';
 import { clamp } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { ContextMenuRequest, cancelPendingTouchContextMenu } from '../../shared/touch-context-menu';
-import { TouchContextMenu } from '../../shared/touch-context-menu.directive';
+import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { USER_PROFILE } from '../../shared/user-profile';
 import { MailComposer } from '../mail/mail-composer';
@@ -179,7 +179,7 @@ interface RenameConflict {
   selector: 'app-finder',
   imports: [
     Icon,
-    TouchContextMenu,
+    ContextMenuTrigger,
     FileThumbnail,
     TrafficLights,
     FileOperationDialog,

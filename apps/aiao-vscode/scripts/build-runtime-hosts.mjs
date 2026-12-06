@@ -18,7 +18,7 @@ const outputRoot = resolve(process.argv[2] ?? join(packageRoot, 'runtime-hosts/d
 const cache = join(packageRoot, 'node_modules/.cache/runtime-hosts');
 
 /** vendor 包与 @vivari/core 版本绑定：内核按这个版本的格式解包。 */
-const VIVARI_VERSION = '1.3.5';
+const VIVARI_VERSION = '1.4.0';
 const VENDOR_BASE = 'https://vivari.run/studio/vendor/';
 /**
  * vivari 运行包管理器时按 `/vendor/<name>` 取的打包件；npm 包里不带，来自 vivari.run，按 SHA-256 钉死。

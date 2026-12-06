@@ -2447,6 +2447,20 @@
   overflow: hidden;
 }
 
+.gh-context-menu.gh-context-sheet {
+  inset: auto 0 0;
+  width: auto;
+  max-height: 72dvh;
+  padding-bottom: var(--safe-area-bottom);
+  overflow-y: auto;
+  border-radius: 14px 14px 0 0;
+  overscroll-behavior: contain;
+}
+
+.gh-context-sheet .gd-menu-row {
+  min-height: 44px;
+}
+
 .gh-empty {
   display: grid;
   flex: 1;

@@ -45,6 +45,8 @@ import { MenuEntry } from '../../services/menu';
 import { Overlays } from '../../services/overlays';
 import { PopoverService } from '../../services/popover';
 import { Toast } from '../../services/toast';
+import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
+import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { clamp } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 
@@ -72,7 +74,7 @@ interface LaunchpadDrag {
  */
 @Component({
   selector: 'app-launchpad',
-  imports: [Icon],
+  imports: [ContextMenuTrigger, Icon],
   providers: [AppInstallationFlow],
   host: {
     id: 'lpad',
@@ -125,7 +127,7 @@ interface LaunchpadDrag {
             class="app"
             [attr.data-app]="entry"
             (click)="launch(entry)"
-            (contextmenu)="menu($event, entry)"
+            (appContextMenu)="menu($event, entry)"
             (keydown.enter)="launch(entry)"
             (keydown.space)="launchByKey($event, entry)"
             (keydown)="tileKey($event, entry)"
@@ -421,7 +423,7 @@ export class Launchpad {
     this.launch(id);
   }
 
-  protected menu(event: MouseEvent, id: DesktopAppId): void {
+  protected menu(event: ContextMenuRequest, id: DesktopAppId): void {
     this.popover.contextMenu(event, this.menuItems(id), this.appName(this.apps()[id]));
   }
 

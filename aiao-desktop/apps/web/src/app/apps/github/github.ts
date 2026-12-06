@@ -85,6 +85,8 @@ import type { GitHubBranch, GitHubRepoSummary, GitHubSession } from '../../servi
 import { PopoverService, RETURNS_FOCUS } from '../../services/popover';
 import { SystemState } from '../../services/system-state';
 import { WindowManager } from '../../services/window-manager';
+import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
+import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { FocusTrap } from '../../shared/focus-trap';
 import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
@@ -164,7 +166,11 @@ function systemFolderOf(directory: SourceDirectory): SystemRepositoryFolder {
 type GithubContextMenuTarget =
   { readonly kind: 'file'; readonly path: string } | { readonly kind: 'branch'; readonly name: string };
 
-type GithubContextMenu = GithubContextMenuTarget & { readonly x: number; readonly y: number };
+type GithubContextMenu = GithubContextMenuTarget & {
+  readonly x: number | null;
+  readonly y: number | null;
+  readonly touchAnchor?: HTMLElement;
+};
 
 const ASIDE_WIDTH_MIN = 240;
 const ASIDE_WIDTH_MAX = 560;
@@ -215,7 +221,7 @@ function errorCodeOf(error: unknown): string | null {
 
 @Component({
   selector: 'app-github',
-  imports: [FocusTrap, GithubSettings, Icon, TrafficLights, LucideDynamicIcon],
+  imports: [ContextMenuTrigger, FocusTrap, GithubSettings, Icon, TrafficLights, LucideDynamicIcon],
   templateUrl: './github.html',
   encapsulation: ViewEncapsulation.None,
   host: {
@@ -899,7 +905,12 @@ export class GithubApp {
     return this.i18n.t(labels[kind]);
   }
 
-  protected openContextMenu(event: Event, menu: GithubContextMenuTarget): void {
+  protected openContextMenu(event: ContextMenuRequest | KeyboardEvent, menu: GithubContextMenuTarget): void {
+    if ('kind' in event) {
+      const touchAnchor = event.target.closest<HTMLElement>('[data-context-menu-target]') ?? event.currentTarget;
+      this.contextMenu.set({ ...menu, x: null, y: null, touchAnchor });
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     const width = 230;
@@ -915,35 +926,40 @@ export class GithubApp {
   }
 
   protected closeContextMenu(): void {
+    const anchor = this.contextMenu()?.touchAnchor;
     this.contextMenu.set(null);
+    if (anchor?.isConnected) anchor.focus({ preventScroll: true });
   }
 
-  protected openCommitMenu(event: Event, oid: string): void {
+  protected openCommitMenu(event: ContextMenuRequest | KeyboardEvent, oid: string): void {
     const anchor = event.currentTarget;
     if (!(anchor instanceof HTMLElement)) return;
+    const items = [
+      { id: 'copy-sha', label: this.i18n.t('apps.github.copySha'), run: () => this.copyValue(oid) },
+      {
+        id: 'restore-commit',
+        label: this.i18n.t('apps.github.restoreThisCommit'),
+        disabled: this.busy(),
+        run: () => this.restore(oid)
+      }
+    ];
+    const label = this.i18n.t('apps.github.commitActions');
+    if ('kind' in event) {
+      this.popover.sheetMenu(anchor, items, label);
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     const rect = anchor.getBoundingClientRect();
-    this.popover.openMenu(
-      [
-        { id: 'copy-sha', label: this.i18n.t('apps.github.copySha'), run: () => this.copyValue(oid) },
-        {
-          id: 'restore-commit',
-          label: this.i18n.t('apps.github.restoreThisCommit'),
-          disabled: this.busy(),
-          run: () => this.restore(oid)
-        }
-      ],
-      {
-        x: event instanceof MouseEvent ? event.clientX : rect.left + rect.width / 2,
-        y: event instanceof MouseEvent ? event.clientY : rect.bottom,
-        label: this.i18n.t('apps.github.commitActions'),
-        focus: true,
-        onClose: reason => {
-          if (RETURNS_FOCUS.has(reason) && anchor.isConnected) anchor.focus();
-        }
+    this.popover.openMenu(items, {
+      x: event instanceof MouseEvent ? event.clientX : rect.left + rect.width / 2,
+      y: event instanceof MouseEvent ? event.clientY : rect.bottom,
+      label,
+      focus: true,
+      onClose: reason => {
+        if (RETURNS_FOCUS.has(reason) && anchor.isConnected) anchor.focus();
       }
-    );
+    });
   }
 
   protected async copyValue(value: string): Promise<void> {

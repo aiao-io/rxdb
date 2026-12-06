@@ -1,6 +1,6 @@
 {
-  "sdkPatch": "patches/@vivari__core@1.3.5.patch",
-  "sourceCommit": "1c0de764c94503e9022cc8cfd60126cb66480149",
+  "sdkPatch": "patches/@vivari__core@1.4.0.patch",
+  "sourceCommit": "d5c9fb29ec91e563b13dc75f536fcffa8e612fb6",
   "sqliteWasm": {
     "url": "https://vivari.run/studio/vendor/sqlite/sqlite3.wasm",
     "bytes": 864752,
@@ -46,5 +46,5 @@
       "integrity": "sha512-wiu1mK6759F1r5T7w8mGduvjvS8sEIycMdWPxCOThQuOs73zK0Uwzxu0WZRvnR6iOMt+7/j8iGdXzNMZkl5ocA=="
     }
   ],
-  "vivariVersion": "1.3.5"
+  "vivariVersion": "1.4.0"
 }

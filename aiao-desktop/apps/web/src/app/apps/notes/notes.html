@@ -106,7 +106,7 @@
             [class.on]="row.id === selected()"
             [disabled]="busy() || win.closePending()"
             (click)="pick(row.id)"
-            (contextmenu)="menu($event, row.id)"
+            (appContextMenu)="menu($event, row.id)"
             (keydown)="rowKey($event, row.id)"
             style="width: 100%; text-align: left; border: 0"
             tabindex="0"

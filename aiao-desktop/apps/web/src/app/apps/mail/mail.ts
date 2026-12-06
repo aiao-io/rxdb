@@ -24,6 +24,8 @@ import { PopoverService } from '../../services/popover';
 import { PrintableContent, printableText } from '../../services/print-document';
 import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
+import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
+import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { clamp } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
@@ -61,7 +63,7 @@ interface PaneLayout extends PaneSize {
 /** 邮件：邮箱侧栏、邮件列表与阅读区，可标旗、回复、转发；邮件和已读、旗标都存在本地库里。 */
 @Component({
   selector: 'app-mail',
-  imports: [Icon, TrafficLights, LucideFlag, LucideForward, LucideReply],
+  imports: [ContextMenuTrigger, Icon, TrafficLights, LucideFlag, LucideForward, LucideReply],
   providers: [ContentActions],
   host: { style: 'display: contents' },
   templateUrl: './mail.html',
@@ -308,7 +310,7 @@ export class MailApp {
   }
 
   /** 右键菜单：回复、转发、标旗、标记未读与移到废纸篓。 */
-  protected menu(event: MouseEvent, mail: MailMessage): void {
+  protected menu(event: ContextMenuRequest, mail: MailMessage): void {
     this.popover.contextMenu(
       event,
       [

@@ -253,7 +253,7 @@
                     [alt]="stage.title"
                     [appPhotoSrc]="thumbAt(stage.thumb, 1280)"
                     [style.width.%]="zoom() * 100"
-                    (contextmenu)="menu($event, photo)"
+                    (appContextMenu)="menu($event, photo)"
                     data-first
                     decoding="async"
                   />
@@ -364,7 +364,7 @@
                     [class.on]="picked().includes(photo.id)"
                     [title]="photo.title"
                     (click)="pickTile($event, photo.id)"
-                    (contextmenu)="menu($event, photo)"
+                    (appContextMenu)="menu($event, photo)"
                     (dblclick)="open(photo.id)"
                     (keydown.enter)="$event.preventDefault(); open(photo.id)"
                     tabindex="-1"

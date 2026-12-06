@@ -231,7 +231,7 @@
               [attr.data-mi]="i"
               [class.on]="mail.id === current()?.id"
               (click)="select(i)"
-              (contextmenu)="menu($event, mail)"
+              (appContextMenu)="menu($event, mail)"
               (keydown)="rowKey($event, i)"
               tabindex="0"
               type="button"

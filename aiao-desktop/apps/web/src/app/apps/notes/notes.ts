@@ -22,6 +22,8 @@ import { DesktopWindow } from '../../services/desktop-window';
 import { isMenuCommand, type MenuEntry } from '../../services/menu';
 import { PopoverService, RETURNS_FOCUS } from '../../services/popover';
 import { WindowManager } from '../../services/window-manager';
+import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
+import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { Icon } from '../../shared/icon';
 import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { TrafficLights } from '../../shared/traffic-lights';
@@ -84,7 +86,7 @@ const sameList = (a: readonly string[], b: readonly string[]): boolean =>
  */
 @Component({
   selector: 'app-notes',
-  imports: [Icon, ResizableSidebar, TrafficLights],
+  imports: [ContextMenuTrigger, Icon, ResizableSidebar, TrafficLights],
   host: { style: 'display: contents' },
   templateUrl: './notes.html'
 })
@@ -297,8 +299,8 @@ export class NotesApp {
     });
   }
 
-  protected async menu(event: MouseEvent, id: string): Promise<void> {
-    event.preventDefault();
+  protected async menu(event: ContextMenuRequest, id: string): Promise<void> {
+    if (event instanceof MouseEvent) event.preventDefault();
     if (id !== this.selected() && !(await this.pick(id))) return;
     const note = this.current();
     if (!note) return;
@@ -332,7 +334,7 @@ export class NotesApp {
         ([{ id: 'r', label: this.i18n.t('apps.notes.recoverNote'), run: () => this.recover() }] as const)
       : []),
       { id: 'x', label: this.i18n.t('apps.notes.delete'), run: () => this.remove() }
-    ]);
+    ], 'kind' in event ? note.title : undefined);
   }
 
   /** 列表方向键：上下移动选中项并把焦点带过去。 */

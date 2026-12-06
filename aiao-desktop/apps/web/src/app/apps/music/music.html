@@ -73,7 +73,7 @@
                   [class.on]="!fileName() && row.index === index()"
                   [class.pick]="row.index === picked()"
                   (click)="picked.set(row.index)"
-                  (contextmenu)="menu($event, row)"
+                  (appContextMenu)="menu($event, row)"
                   (dblclick)="play(row.index)"
                   (keydown)="rowKey($event, n)"
                   tabindex="-1"

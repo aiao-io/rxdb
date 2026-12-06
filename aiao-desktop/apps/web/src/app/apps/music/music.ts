@@ -22,6 +22,8 @@ import { FileSystem, FsNode } from '../../services/file-system';
 import { PopoverService } from '../../services/popover';
 import { SystemState } from '../../services/system-state';
 import { Toast } from '../../services/toast';
+import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
+import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { clamp, mmss } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { ResizableSidebar } from '../../shared/resizable-sidebar';
@@ -80,7 +82,7 @@ type MusicBody = 'search' | 'songs' | 'artists' | 'albums';
  */
 @Component({
   selector: 'app-music',
-  imports: [AlbumArt, Icon, Slider, ResizableSidebar, TrafficLights],
+  imports: [ContextMenuTrigger, AlbumArt, Icon, Slider, ResizableSidebar, TrafficLights],
   host: { style: 'display: contents' },
   templateUrl: './music.html'
 })
@@ -327,7 +329,7 @@ export class MusicApp {
   }
 
   /** 歌曲行的右键菜单；Play Next 与歌单编辑在本地曲库里没有对应能力，先用占位提示。 */
-  protected menu(event: MouseEvent, row: SongRow): void {
+  protected menu(event: ContextMenuRequest, row: SongRow): void {
     this.picked.set(row.index);
     this.popover.contextMenu(
       event,

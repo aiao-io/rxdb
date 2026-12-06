@@ -37,6 +37,8 @@ import { PopoverService } from '../../services/popover';
 import { SystemState } from '../../services/system-state';
 import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
+import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
+import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { clamp } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { ResizableSidebar } from '../../shared/resizable-sidebar';
@@ -119,6 +121,7 @@ const exec = (command: string): void => {
 @Component({
   selector: 'app-safari',
   imports: [
+    ContextMenuTrigger,
     Autocomplete,
     AutocompleteContent,
     AutocompleteGroup,
@@ -343,7 +346,7 @@ export class SafariApp {
   }
 
   /** 标签右键菜单：新标签、固定与关闭。 */
-  protected tabMenu(event: MouseEvent, index: number): void {
+  protected tabMenu(event: ContextMenuRequest, index: number): void {
     const tab = this.tabs()[index];
     if (!tab) return;
     this.popover.contextMenu(

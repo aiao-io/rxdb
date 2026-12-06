@@ -21,6 +21,8 @@ import { PopoverService } from '../../services/popover';
 import { RemoteTargets } from '../../services/remote-targets';
 import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
+import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
+import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { clamp } from '../../shared/format';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { SHELL_HOME } from '../../vm/virtual-machine';
@@ -44,7 +46,7 @@ const FONT_MAX = 24;
 /** 终端：xterm 接到浏览器内 Vivari 的真实 shell，看到的是同一块 Macintosh HD；支持多标签、字号调整与右键菜单。 */
 @Component({
   selector: 'app-terminal',
-  imports: [TrafficLights, TerminalTab],
+  imports: [ContextMenuTrigger, TrafficLights, TerminalTab],
   providers: [RemoteTargets],
   styleUrl: './terminal.scss',
   encapsulation: ViewEncapsulation.None,
@@ -62,12 +64,13 @@ const FONT_MAX = 24;
       <div class="grow"></div>
       <div class="tbz"></div>
     </div>
-    <div class="term xterm-host" #host (contextmenu)="termMenu($event)" data-terminal>
+    <div class="term xterm-host" #host (appContextMenu)="termMenu($event)" data-terminal>
       <div class="tm-tabs">
         @for (tab of tabs(); track tab.id; let i = $index) {
           @if (renaming() !== i) {
             <button
               class="tm-tab"
+              (appContextMenu)="termMenu($event)"
               [attr.data-ti]="i"
               [class.on]="i === activeIndex()"
               (click)="activeIndex.set(i)"
@@ -298,7 +301,7 @@ export class TerminalApp {
   }
 
   /** 标签栏与终端区的右键菜单；xterm 的输入辅助 textarea 保留浏览器的原生菜单。 */
-  protected termMenu(event: MouseEvent): void {
+  protected termMenu(event: ContextMenuRequest): void {
     const target = event.target as Element;
     if (target.closest('input, textarea, [contenteditable="true"]')) return;
     const tab = target.closest<HTMLElement>('.tm-tab');

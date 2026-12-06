@@ -19,6 +19,8 @@ import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
 import { PopoverService, RETURNS_FOCUS } from '../../services/popover';
 import { WindowManager } from '../../services/window-manager';
+import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
+import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { FocusTrap } from '../../shared/focus-trap';
 import { clamp } from '../../shared/format';
 import { Icon } from '../../shared/icon';
@@ -42,7 +44,7 @@ const SIDEBAR_KEY_STEP = 16;
 /** 信息保存在本地库，Aiao 会话的回复由设备上的模型生成。 */
 @Component({
   selector: 'app-messages',
-  imports: [FocusTrap, Icon, MessagesTranscript, TrafficLights],
+  imports: [ContextMenuTrigger, FocusTrap, Icon, MessagesTranscript, TrafficLights],
   providers: [MessagesStore],
   host: { style: 'display: contents' },
   templateUrl: './messages.html',
@@ -297,7 +299,7 @@ export class MessagesApp {
   }
 
   /** 会话行的右键菜单。 */
-  protected menu(event: MouseEvent, id: string): void {
+  protected menu(event: ContextMenuRequest, id: string): void {
     const conversation = this.store.chats().find(item => item.id === id);
     if (!conversation) return;
     this.popover.contextMenu(

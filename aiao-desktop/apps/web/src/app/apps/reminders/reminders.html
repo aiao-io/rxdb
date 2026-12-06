@@ -82,7 +82,7 @@
           class="rem"
           [attr.data-draft-id]="item.fresh ? item.id : null"
           [attr.data-ri]="item.fresh ? null : item.id"
-          (contextmenu)="rowMenu($event, item)"
+          (appContextMenu)="rowMenu($event, item)"
           (focusout)="leaveDraft($event, item)"
           (keydown)="rowKey($event, item)"
           (pointerdown)="dragStart($event, item)"
