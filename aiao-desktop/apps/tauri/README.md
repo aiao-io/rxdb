@@ -21,6 +21,8 @@ macOS 上安装 `cargo-xwin`、LLVM、NSIS 和 Rust 的 `x86_64-pc-windows-msvc`
 
 在 Windows 运行安装或卸载时，安装器检查旧版可执行文件的占用情况。请在 Aiao Desktop 保存并退出，再运行安装器。系统检查失败也会停止安装或卸载，静默执行返回安装失败状态。脚本编译记录和实机验收状态见 [US-012](../../requirements/stories/platform/ADESK-US-012-tauri-update-and-uninstall.md)。
 
+macOS 主窗口禁用 WKWebView 的后台节流：实机上默认策略和 `throttle` 均可能在未激活时把已经加载的登录页画成白窗。此设置不抢焦点，不影响 Windows 或网页版，也不承诺保持后台低功耗。Tauri 的平台配置会替换整个 `app.windows` 数组，修改共享窗口字段时也要同步 `tauri.macos.conf.json`；打包工具测试会检查两者只差后台策略。
+
 ## 核对包内 Web 入口
 
 保留本次打包使用的正式 `browser` 产物，以及对应 Cargo profile 下的 `build/` 目录。验证 macOS 包中的可执行文件：

@@ -18,6 +18,16 @@ async function readJson(path) {
   return JSON.parse(await readFile(path, 'utf8'));
 }
 
+test('只对 macOS 禁用后台窗口节流，不改变共享窗口配置', async () => {
+  const [common, macos] = await Promise.all([
+    readJson(resolve(configDir, 'tauri.conf.json')),
+    readJson(resolve(configDir, 'tauri.macos.conf.json'))
+  ]);
+  const [main] = common.app.windows;
+  assert.equal(main.backgroundThrottling, undefined);
+  assert.deepEqual(macos, { app: { windows: [{ ...main, backgroundThrottling: 'disabled' }] } });
+});
+
 test('macOS 与 Windows 使用各自的候选和安装包格式', () => {
   assert.deepEqual(tauriBuildArgs('darwin', 'candidate'), [
     'build',
