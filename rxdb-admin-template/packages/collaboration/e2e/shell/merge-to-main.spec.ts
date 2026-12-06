@@ -475,3 +475,45 @@ test(
     );
   }
 );
+
+test(
+  '合并的响应丢失之后又保存了 1 项修改（AC#12）：确认之前顶栏是拉取（↓1 计入服务端已写下的合并）、不是推送，「合并到主干」停用并写明先确认结果；确认之后需要处理里的条目消失、主干只多 1 个版本',
+  bilingual,
+  async ({ page }) => {
+    const fixture = await roleFixture(page.request, 0, 'none');
+    const space = fixture.workbench;
+    await login(page, fixture.accounts.merger);
+    await enterWorkbench(page);
+    await createTask(page, '调价');
+    await createRecord(page, '资产分类', { 分类名: '响应丢失的分类' });
+    await pushBranch(page);
+    const before = await state(page, fixture, space);
+    await loseMergeReceipts(page.context());
+    const dialog = await openMergeDialog(page);
+    await dialog.getByTestId('submit-dialog-confirm').click();
+    const uncertain = attentionItem(page, 'uncertain');
+    await expect(uncertain).toBeVisible(settled);
+    // 确认之前又保存 1 项：留在本机，这条分支不能推送（顶栏被计入 ↓1 的拉取占着，没有推送可点），主动作写明先确认结果
+    await createRecord(page, '资产分类', { 分类名: '丢失之后又保存的' });
+    await expectUnpushed(page, 1);
+    await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveText('1', { timeout: 30_000 });
+    await expect(syncAction(page)).toHaveAttribute('data-action', 'pull');
+    await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('1');
+    await openView(page, '我的修改');
+    await expect(mainAction(page)).toHaveAttribute('data-action', 'merge-to-main');
+    await expect(mainAction(page)).toHaveAttribute('aria-disabled', 'true');
+    await expect(mainAction(page)).toHaveAttribute('data-disabled-reason', 'pending-request');
+    await expect(page.getByTestId('my-changes-main-action-reason')).toHaveText(
+      reasonText('这条分支上一次发往云端的操作还没收到结果', '在「我的修改」页的需要处理里确认结果或重试')
+    );
+    expect((await state(page, fixture, space)).head).not.toBe(before.head);
+    await uncertain.locator('[data-testid="attention-action"][data-action="confirm"]').click();
+    await expect(uncertain).toHaveCount(0);
+    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged', settled);
+    const after = await state(page, fixture, space);
+    expect((await versions(page, fixture)).find(row => row.id === after.head)?.parent_ids).toEqual([before.head]);
+    expect(after.audit.filter(event => event.action === 'merge_branch')).toHaveLength(
+      before.audit.filter(event => event.action === 'merge_branch').length + 1
+    );
+  }
+);

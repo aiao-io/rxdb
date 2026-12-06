@@ -1,9 +1,11 @@
 import { expect, test, type BrowserContext, type Locator, type Page, type Route } from '@playwright/test';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
 import {
+  accountContext,
   act,
   bilingual,
   branchChip,
+  checkUpdates,
   createPr,
   createRecord,
   createTask,
@@ -13,10 +15,14 @@ import {
   openPr,
   openView,
   pushBranch,
+  rows,
+  scope,
   secondTab,
   state,
   syncAction,
+  syncGroup,
   t,
+  tPattern,
   uiLanguage
 } from '../support/index.js';
 
@@ -286,6 +292,61 @@ test(
     expect(after.map(pr => pr.id)).toEqual([submitted.id]);
     expect(after[0].candidateId).not.toBeNull();
     expect(after[0].candidateId).not.toBe(submitted.candidateId);
+  }
+);
+
+test(
+  '送审的页面细节（AC#1）：已推送 2 个版本时对话框写明目标是主干、审核的是已推送的 2 个版本、工作台里有查看权的成员都能看到；一次确认后变更请求直接是审核中、合并预览是当前的，预览记下的分支版本、主干版本与生成者对得上；主干与审核者的 ↓N 不变，顶栏没有主动作，两处的主动作变为查看变更请求',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    const fixture = await pushedBranch(page, '送审细节');
+    await createRecord(page, '资产分类', { 分类名: '第二个版本的分类' });
+    const branchHead = await pushBranch(page);
+    const { accounts, workbench } = fixture;
+    const trunkBefore = (await state(page, fixture, workbench)).head;
+    const reviewerSide = await accountContext(browser, baseURL, accounts.reviewer);
+    await enterWorkbench(reviewerSide.page);
+    await expect(await checkUpdates(reviewerSide.page)).toHaveAttribute('data-kind', 'success');
+    await expect(syncGroup(reviewerSide.page).getByTestId('sync-pullable-count')).toHaveCount(0);
+    await openView(page, '我的修改');
+    await mainAction(page).click();
+    const dialog = submitDialog(page);
+    await expect(dialog).toHaveAttribute('data-mode', 'submit');
+    await expect(dialog).toContainText(t('目标：主干'));
+    await expect(dialog).toContainText(
+      t('审核的是已推送的 {v0} 个版本，截至 {v1}', { v0: 2, v1: branchHead.slice(-8) })
+    );
+    await expect(dialog).toContainText(t('工作台里有查看权的成员都能看到这条变更请求'));
+    await dialog.getByTestId('submit-dialog-confirm').click();
+    await expect(page).toHaveURL(/\/changes\/[^/]+$/, settled);
+    await expect(listed(page, `送审细节 · ${t('待审核')}`)).toBeVisible();
+    // 合并预览是当前的，检查针对这份预览；预览记下的分支版本与主干版本是此刻的分支头与主干头，生成者是送审人
+    await expect(
+      page.getByText(
+        tPattern('合并预览 {v0} · 主干保护修订号 {v1} · {v2}', { v0: '.+', v1: '\\d+' }, { v2: t('当前版本') })
+      )
+    ).toBeVisible();
+    const [request] = await changeRequestsOf(page, fixture, '送审细节');
+    const [preview] = await rows<{ source: string; target: string; actor_id: string }>(
+      page,
+      fixture,
+      `admin_candidates?${scope(workbench)}&id=eq.${request.candidateId}&select=source,target,actor_id`
+    );
+    expect(preview).toEqual({ source: branchHead, target: trunkBefore, actor_id: accounts.editor.id });
+    // 主干与其他成员的 ↓N 不变，顶栏没有主动作，两处的主动作都是查看变更请求
+    expect((await state(page, fixture, workbench)).head).toBe(trunkBefore);
+    await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveCount(0);
+    await expect(await checkUpdates(reviewerSide.page)).toHaveAttribute('data-kind', 'success');
+    await expect(syncGroup(reviewerSide.page).getByTestId('sync-pullable-count')).toHaveCount(0);
+    const banner = page.getByRole('banner');
+    for (const testId of ['my-changes-main-action', 'branch-main-action'])
+      await expect(banner.getByTestId(testId)).toHaveCount(0);
+    await branchChip(page).click();
+    await expect(page.getByTestId('branch-main-action')).toHaveAttribute('data-action', 'view-change-request');
+    await page.keyboard.press('Escape');
+    await openView(page, '我的修改');
+    await expect(mainAction(page)).toHaveAttribute('data-action', 'view-change-request');
+    await reviewerSide.context.close();
   }
 );
 
