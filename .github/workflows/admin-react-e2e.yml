@@ -1,0 +1,123 @@
+name: Admin React e2e
+
+# ADMIN 需求收口用的定向工作流（D-30：本轮只以 React 端验收）。在一次性 Supabase 栈上跑协作包的全栈用例，只跑 `react` 与 `react-en`
+# 两个 Playwright 项目，按分片并行；每片把失败的用例写进运行摘要，便于直接读结果。收口之后删除本文件，并恢复 pr.yml 里的 ci 任务。
+#
+# 触发：
+# - 推到 admin-template 或 admin/** 分支（agent 各自的工作分支），且改动落在 Admin 产品、平台包或本文件；
+# - 手动运行（workflow_dispatch），可只跑部分用例：`specs` 是空格分隔的用例文件（如 `e2e/shell/branches.spec.ts`），`grep` 按标题过滤。
+on:
+  push:
+    branches: [admin-template, 'admin/**']
+    paths:
+      - rxdb-admin-template/**
+      - packages/**
+      - .github/workflows/admin-react-e2e.yml
+  workflow_dispatch:
+    inputs:
+      specs:
+        description: 空格分隔的用例文件（相对 rxdb-admin-template/packages/collaboration）；留空即全部
+        required: false
+        default: ''
+      grep:
+        description: 只跑标题匹配的用例（Playwright --grep）；留空即不过滤
+        required: false
+        default: ''
+      shards:
+        description: 分片数（1～12）
+        required: false
+        default: '8'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: true
+  NX_DAEMON: false
+  NX_NO_CLOUD: true
+  NODE_OPTIONS: --max-old-space-size=6144
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - id: plan
+        env:
+          COUNT: ${{ inputs.shards || '8' }}
+        run: |
+          count=$(( COUNT < 1 ? 1 : (COUNT > 12 ? 12 : COUNT) ))
+          echo "shards=$(seq -s, 1 "$count" | sed 's/^/[/;s/$/]/')" >> "$GITHUB_OUTPUT"
+          echo "total=$count" >> "$GITHUB_OUTPUT"
+
+  shard:
+    name: react ${{ matrix.index }}/${{ strategy.job-total }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        index: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          filter: tree:0
+      - uses: ./.github/actions/setup-workspace
+        with:
+          free-disk: 'true'
+      - uses: ./.github/actions/nx-cache-restore
+      - uses: ./.github/actions/playwright-chromium
+
+      - name: Run React fullstack e2e shard
+        env:
+          SHARD: ${{ matrix.index }}/${{ strategy.job-total }}
+          SPECS: ${{ inputs.specs }}
+          GREP: ${{ inputs.grep }}
+          ADMIN_E2E_REPORT: ${{ github.workspace }}/admin-e2e-report.json
+        run: |
+          args=(--project=react --project=react-en --shard="$SHARD" --workers=2)
+          if [ -n "$GREP" ]; then args+=(--grep "$GREP"); fi
+          # shellcheck disable=SC2206
+          specs=($SPECS)
+          pnpm exec nx run rxdb-admin-template-fullstack-e2e:e2e --output-style=stream -- "${specs[@]}" "${args[@]}"
+
+      - name: Summarize failures
+        if: ${{ !cancelled() }}
+        env:
+          REPORT: ${{ github.workspace }}/admin-e2e-report.json
+        run: |
+          if [ ! -f "$REPORT" ]; then echo "没有 JSON 报告" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          node -e '
+            const report = require(process.env.REPORT);
+            const failed = [];
+            let passed = 0;
+            const walk = (suite, file) => {
+              for (const spec of suite.specs ?? [])
+                for (const test of spec.tests ?? []) {
+                  const status = test.results?.at(-1)?.status;
+                  if (test.status === "expected" || test.status === "flaky") passed += 1;
+                  else if (test.status !== "skipped") failed.push(`- [${test.projectName}] ${file ?? suite.file}:${spec.line} ${spec.title} (${status})`);
+                }
+              for (const child of suite.suites ?? []) walk(child, file ?? suite.file);
+            };
+            for (const suite of report.suites ?? []) walk(suite);
+            const lines = [`passed ${passed}, failed ${failed.length}`, ...failed];
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+            console.log(lines.join("\n"));
+          '
+
+      - name: Upload Playwright artifacts
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: admin-react-e2e-${{ matrix.index }}
+          path: |
+            rxdb-admin-template/packages/collaboration/test-results/**
+          retention-days: 7
+          if-no-files-found: ignore

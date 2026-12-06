@@ -30,7 +30,8 @@ jobs:
   # 分支保护的 required status check 只需要挂一个：`ci / gate`。
   # 它在 ci-template.yml 里 needs 了所有其它 job，任何一个红就红。
   ci:
-    if: github.event.action != 'labeled' || github.event.label.name == 'preview'
+    # ADMIN 需求收口期间（D-30）：admin-template 分支的 PR 不跑整套 ci-template，改由 admin-react-e2e.yml 定向验证；收口合并前删掉这一条
+    if: github.head_ref != 'admin-template' && (github.event.action != 'labeled' || github.event.label.name == 'preview')
     uses: ./.github/workflows/ci-template.yml
     with:
       run_mode: affected
