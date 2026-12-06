@@ -22,6 +22,7 @@ import {
   mergedElsewhere,
   mergeToMain,
   offlineShellCached,
+  openBranch,
   openPr,
   openView,
   pullBranch,
@@ -440,11 +441,21 @@ test(
     await expect(badge(page)).toHaveText('1');
     await pullBranch(page);
     await expect(entityLink(page, 'planning/Project')).toHaveCount(1);
-    await openEntity(page, 'planning/Project');
-    await expect.poll(() => listed(page, 'name'), { timeout: 30_000 }).toEqual(['升级后的项目']);
+    // 拉取落地的是主干：分支仍停在「升级前的分支」，1 项未推送修改原样留着
     await expect(badge(page)).toHaveText('1');
     await expect(page.getByTestId('branch-chip')).toContainText('升级前的分支');
     await openEntity(page, 'assets/AssetCategory');
     expect(await listed(page, 'name')).toContain('旧应用里的分类');
+    // 切到「主干」：含新实体的版本已落地，项目出现在列表里
+    await page.getByTestId('branch-chip').click();
+    await page
+      .getByTestId('branch-menu')
+      .locator('[data-testid="branch-menu-item"][data-branch-state="trunk"]')
+      .click();
+    await expect(page.getByTestId('branch-chip')).toHaveAttribute('data-branch-state', 'trunk');
+    await openEntity(page, 'planning/Project');
+    await expect.poll(() => listed(page, 'name'), { timeout: 30_000 }).toEqual(['升级后的项目']);
+    await openBranch(page, '升级前的分支');
+    await expect(badge(page)).toHaveText('1');
   }
 );

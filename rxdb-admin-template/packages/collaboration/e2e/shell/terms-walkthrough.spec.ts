@@ -278,7 +278,7 @@ test(
     const seeded = async (title: string) => {
       const id = `cr-${randomUUID()}`;
       const { head } = await state(author.page, fixture, space);
-      const source = `commit-${id}`;
+      const source = randomUUID();
       const words = legacy(title);
       await act(author.page, space, { type: 'task', id, name: title, expectedHead: head });
       await act(author.page, space, {
