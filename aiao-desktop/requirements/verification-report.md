@@ -2,7 +2,11 @@
 
 ## 2026-12-06 冻结 `15ad5e31d` 的产品门禁（未通过）
 
-固定 Web `main-KGZ43KY7.js` 的 652 个文件及 Aiao Code 构建，串行 `aiao-desktop:verify` 退出 **1**（92 分 12 秒，73 项执行任务中 30 项命中本机缓存）。主冒烟 **76/80**：游戏及三组音频失败，夹具、初始工作区与 Aiao Code 文件组通过。网关浏览器 **9/10**：回环工作树采集至 DOM 的 30 次保守 P95 为 **807 ms**，超过 500 ms；回显恢复 **3/4**、工作台宿主页 **4/5**，两路 Pull 断言均收到 `Fetched origin` 而非 `Pulled`，未确定根因。产物在产品门禁前后字节一致。113 个项目的串行 affected 随后启动，另记结果；不把后续定向对照算作本轮通过。[冻结候选回执](evidence/2026-12-06/frozen-15ad5e31d-product-gate.json)。
+固定 Web `main-KGZ43KY7.js` 的 652 个文件及 Aiao Code 构建，串行 `aiao-desktop:verify` 退出 **1**（92 分 12 秒，73 项执行任务中 30 项命中本机缓存）。主冒烟 **76/80**：游戏及三组音频失败，夹具、初始工作区与 Aiao Code 文件组通过。网关浏览器 **9/10**：回环工作树采集至 DOM 的 30 次保守 P95 为 **807 ms**，超过 500 ms；回显恢复 **3/4**、工作台宿主页 **4/5**，两路 Pull 断言均收到 `Fetched origin` 而非 `Pulled`，未确定根因。产物在产品门禁前后字节一致。113 个项目的[串行 affected](evidence/2026-12-06/workspace-affected-frozen-15ad5e31d.json)退出 **1**：`rxdb-plugin-replay:coverage` 两项超过 30 秒，315 个任务未运行（含桌面 E2E）；不把后续定向对照算作本轮通过。[冻结候选回执](evidence/2026-12-06/frozen-15ad5e31d-product-gate.json)。
+
+## 2026-12-06 冻结产物完整摘要与同机回显复验
+
+`74ecffe6f` 的 PWA 冒烟 **22/22**、零重试，报告锁定同一冻结 Web 的 652 个文件；发布 dry-run 用同一完整摘要通过，393 个文本文件密钥扫描无命中；只换 `ngsw.json` 时间戳的同首页副本被拒，未访问 Pages、未上传。相同 Web 的工作树采集到 DOM 独立实测，全部 30 次保守样本 P95 **280 ms ≤ 500 ms**；仅运行匹配的网关浏览器用例，不改写原聚合的 807 ms，不计异机。工具测试 E2E **128/128**、发布 **123/123**、需求 **7/7**，lint 通过。[产物演练与样本](evidence/2026-12-06/frozen-web-inventory-and-overlay-recheck.json)。
 
 ## 2026-12-06 同产物 Pull 回显复验
 

@@ -140,6 +140,7 @@
     "source": "15ad5e31d4b35f321528d4e44a01f1bfb5544686",
     "selectedProjectCount": 113,
     "parallel": 1,
-    "status": "running"
+    "status": "failed",
+    "result": "workspace-affected-frozen-15ad5e31d.json"
   }
 }
