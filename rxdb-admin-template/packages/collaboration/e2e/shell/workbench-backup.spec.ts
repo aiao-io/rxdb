@@ -38,9 +38,12 @@ async function twoBranches(page: Page) {
   await createRecord(page, '资产分类', { 分类名: '已推送的' });
   await pushBranch(page);
   await createRecord(page, '资产分类', { 分类名: '已推上的修改' });
+  // ↑N 重算之后才把每条分支的未推送数记进本机记录，「此设备上的数据」只读它：等徽标跟上再离开或打开
+  await expect(pushableBadge(page)).toHaveText('1');
   await createTask(page, '本机');
   await createRecord(page, '资产分类', { 分类名: '本机一' });
   await createRecord(page, '资产分类', { 分类名: '本机二' });
+  await expect(pushableBadge(page)).toHaveText('2');
   return fixture;
 }
 
@@ -59,7 +62,10 @@ test(
     const downloading = page.waitForEvent('download');
     await backupPage(page).getByTestId('unpushed-export').click();
     const file = await readFile((await (await downloading).path())!, 'utf8');
-    const lines = file.replace(new RegExp(String.raw`^\uFEFF`), '').trim().split('\r\n');
+    const lines = file
+      .replace(new RegExp(String.raw`^\uFEFF`), '')
+      .trim()
+      .split('\r\n');
     expect(lines[0]).toBe([t('分支'), t('实体'), t('记录'), t('操作'), t('字段'), t('改前'), t('改后')].join(','));
     expect(lines.filter(line => line.startsWith('已推,'))).not.toHaveLength(0);
     expect(lines.filter(line => line.startsWith('本机,'))).not.toHaveLength(0);

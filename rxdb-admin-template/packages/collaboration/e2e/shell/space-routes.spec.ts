@@ -48,7 +48,7 @@ function sidebarKeys(page: Page) {
       nodes
         .map(node => (node as HTMLElement).dataset['testid']!)
         .filter(id =>
-          /^space-(my-changes|changes|branches|history|audit|notifications|members|invite|invitations|protection)$/.test(
+          /^space-(my-changes|changes|branches|history|audit|notifications|backup|members|invite|invitations|protection)$/.test(
             id
           )
         )
@@ -314,8 +314,8 @@ test(
       await expect(page.getByTestId('local-data-banner')).toBeVisible();
       await expect(page.getByTestId('workbench-sync-group')).toHaveCount(0);
     }
-    // 过渡重定向：工作台的概览、搜索与备份交付之前到本机数据的同名页面
-    for (const path of ['/dashboard', '/search', '/backup']) {
+    // 过渡重定向：工作台的概览与搜索交付之前到本机数据的同名页面（备份页 /backup 已是工作台的页面，ADMIN-US-268）
+    for (const path of ['/dashboard', '/search']) {
       await page.goto(`${path}?q=1`);
       await expect(page).toHaveURL(new RegExp(`/local${path}\\?q=1$`));
     }

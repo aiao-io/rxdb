@@ -360,13 +360,15 @@ test('仅在此设备的分支、本机还没检查到主干新版本时直接�
 test('推送时本机存版本失败（注入）：不存版本、不发上传，修改原样保留、↑N 不变，提示写明没有推送成功、修改都在、可以再推一次；再推一次照常成功（ADMIN-US-229 AC#6 本机写入失败）', async ({
   page
 }) => {
+  // 注入只在准备好分支之后生效一次：准备阶段的那次推送也走存版本这一步，不能把注入消耗掉
   await page.addInitScript(key => {
-    let failed = false;
     Object.assign(globalThis, {
+      __failPushCommit: false,
       [key]: {
         'push-commit': () => {
-          if (failed) return;
-          failed = true;
+          const flags = globalThis as unknown as { __failPushCommit: boolean };
+          if (!flags.__failPushCommit) return;
+          flags.__failPushCommit = false;
           throw new DOMException('Quota exceeded', 'QuotaExceededError');
         }
       }
@@ -374,6 +376,7 @@ test('推送时本机存版本失败（注入）：不存版本、不发上传�
   }, testPointsKey);
   const sent = uploads(page);
   const { fixture, space, taskId } = await editorOnBranch(page, '写入失败');
+  await page.evaluate(() => Object.assign(globalThis, { __failPushCommit: true }));
   const before = await branchVersions(page, fixture, space, taskId);
   const uploadsBefore = sent.length;
   await createRecord(page, '资产分类', { 分类名: '写入失败时的' });

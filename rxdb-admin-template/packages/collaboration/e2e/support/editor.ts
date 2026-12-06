@@ -163,6 +163,35 @@ export async function rowOf(page: Page, entity: string, name: string, value: unk
   }).toPass({ timeout: 15000 });
   return row;
 }
+/** 详情对话框里各输入框当前的值。 */
+const dialogValues = (page: Page) =>
+  page
+    .getByRole('dialog')
+    .locator('input')
+    .evaluateAll(nodes => nodes.map(node => (node as HTMLInputElement).value));
+/**
+ * 打开列表里某条记录的详情，并确认打开的就是这条记录：刚保存过的列表会随活查询重排，算出行号与点下图标之间若恰好重排，
+ * 点到的是别的行；对话框里没有这条记录的取值就关掉重开。
+ */
+async function openRecord(page: Page, entity: string, find: [string, unknown]) {
+  const details = page.getByRole('tab', { name: t('基本信息'), exact: true });
+  await expect(async () => {
+    if (await details.count()) await closeDialog(page);
+    await entityTab(page, entity);
+    const view = await actionIcon(page, 'view-action', await rowOf(page, entity, ...find));
+    await page.mouse.click(view.x, view.y);
+    await expect(details).toBeVisible();
+    await expect.poll(() => dialogValues(page), { timeout: 3000 }).toContain(String(find[1]));
+  }).toPass({ timeout: 30000 });
+}
+/** 只点详情对话框里的「关闭」（顶栏的结果提示也有一个），等对话框关上。 */
+async function closeDialog(page: Page) {
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: t('关闭'), exact: true })
+    .click();
+  await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toHaveCount(0);
+}
 /**
  * 打开列表里某条记录的详情（权限齐备时就是编辑模式），把字段从原值改成新值并保存。记录是异步灌进表单的：先等原值出现再改，
  * 否则填值会撞在灌值中间。`find` 是用来找到这条记录的字段与取值。
@@ -173,10 +202,7 @@ export async function editRecord(
   find: [string, unknown],
   changes: Record<string, [string, string]>
 ) {
-  await entityTab(page, entity);
-  const view = await actionIcon(page, 'view-action', await rowOf(page, entity, ...find));
-  await page.mouse.click(view.x, view.y);
-  await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toBeVisible();
+  await openRecord(page, entity, find);
   for (const [label, [from, to]] of Object.entries(changes)) {
     await expect(field(page, label).locator('input')).toHaveValue(from);
     await fillField(page, label, to);
