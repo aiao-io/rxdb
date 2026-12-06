@@ -14,8 +14,10 @@ import {
   createTask,
   editRecord,
   enterWorkbench,
+  entityTab,
   exchangeCommit,
   expectList,
+  expectMergedArchived,
   expectUnpushed,
   field,
   fillField,
@@ -225,11 +227,7 @@ test(
     expect(await round(page)).toBe(rounds);
     await expectList(page, '资产分类', 'name', ['他人的', '调价的修改']);
     await expect(page.getByTestId('space-gate')).toHaveCount(0);
-    await branchChip(page).click();
-    const item = page.getByTestId('branch-menu').getByTestId('branch-menu-item').filter({ hasText: '调价' });
-    await expect(item).toHaveAttribute('data-branch-state', 'merged');
-    await expect(item).toHaveAttribute('aria-disabled', 'true');
-    await page.keyboard.press('Escape');
+    await expectMergedArchived(page, '调价');
     await openView(page, '我的修改');
     await expect(page.getByTestId('attention-item')).toHaveCount(0);
   }
@@ -273,11 +271,7 @@ test(
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk', { timeout: 30_000 });
     await expect(pullable(page)).toHaveCount(0);
     await expectList(page, '资产分类', 'name', ['调价的修改']);
-    await branchChip(page).click();
-    const item = page.getByTestId('branch-menu').getByTestId('branch-menu-item').filter({ hasText: '调价' });
-    await expect(item).toHaveAttribute('data-branch-state', 'merged');
-    await expect(item).toHaveAttribute('aria-disabled', 'true');
-    await page.keyboard.press('Escape');
+    await expectMergedArchived(page, '调价');
     await page.reload();
     await enterWorkbench(page);
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');
@@ -364,13 +358,7 @@ test(
     );
     await mergedItem(page).locator('[data-testid="attention-action"][data-action="dismiss"]').click();
     await expect(mergedItem(page)).toHaveCount(0);
-    await branchChip(page).click();
-    const original = page
-      .getByTestId('branch-menu')
-      .getByTestId('branch-menu-item')
-      .filter({ hasText: /^调价 · / });
-    await expect(original).toHaveAttribute('data-branch-state', 'merged');
-    await page.keyboard.press('Escape');
+    await expectMergedArchived(page, '调价');
   }
 );
 
@@ -520,6 +508,7 @@ test(
     await pushBranch(page);
     await createPr(page);
     await openView(page, '分支');
+    await entityTab(page, '资产分类');
     const editorRegion = page.getByTestId('space-entities');
     await editorRegion.getByRole('button', { name: t('+ 新增'), exact: true }).click();
     await fillField(page, '分类名', '还没保存');
@@ -560,12 +549,13 @@ test(
     await createRecord(page, '资产分类', { 分类名: '已推送的' });
     await pushBranch(page);
     await createPr(page);
+    await openView(page, '分支');
+    await entityTab(page, '资产分类');
     await page.context().setOffline(true);
     // 离线的是作者这一页：读工作台现状与合并都在另一个在线的上下文里
     const observer = await accountContext(browser, baseURL, fixture.accounts.viewer);
     await mergeRequest(observer.page, browser, baseURL, fixture, '调价');
     await observer.context.close();
-    await openView(page, '分支');
     await createRecord(page, '资产分类', { 分类名: '离线时保存的' });
     await expectUnpushed(page, 1);
     await page.context().setOffline(false);

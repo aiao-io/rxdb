@@ -15,10 +15,12 @@
  * 错误类按 `name` 认：本包只以类型引用能力插件（可选 peer），不在运行时依赖它。
  */
 
+import { isEqual } from '@aiao/utils';
 import { getEntityStatus, type RxDB, type WorkingTreeExpectedBranch, type WorkingTreeRecordBaseline } from '@aiao/rxdb';
 import type {
   StaleActiveBranchError,
   WorkingTreeRecordBaselineChangedError,
+  WorkingTreeRecordConflict,
   WorkingTreeRecordFieldConflict
 } from '@aiao/rxdb-plugin-working-tree';
 import type { FormFieldConfig } from '../entity-form/interfaces.js';
@@ -261,10 +263,14 @@ export class EntityWriteGuard {
   async save(): Promise<EntityWriteOutcome> {
     if (!this.canSave) return { kind: 'conflict' };
     this.#applyChoices();
-    try {
-      await this.#write();
-    } catch (error) {
-      return this.#reject(error);
+    for (;;) {
+      try {
+        await this.#write();
+        break;
+      } catch (error) {
+        // 只是别人改了我没动的字段：已取当前值、基线前移，带新基线再写一次（再被拒照样分流）
+        if (!this.#mergedUntouched(error)) return this.#reject(error);
+      }
     }
     this.#conflict = null;
     this.#choices.clear();
@@ -300,17 +306,38 @@ export class EntityWriteGuard {
     );
   }
 
-  /** 拒绝分流：本条记录的基线已变进入冲突选择，其余原样交回 */
-  #reject(error: unknown): EntityWriteOutcome {
+  /**
+   * 能安全合并的拒绝（US-547 AC#5「不冲突的字段能安全合并时自动合并」）：表单会把没改过的字段原样一并写出，别人改了的字段里我的值等于原值的
+   * 不是冲突——取当前值。冲突的字段都是这种时，基线前移到拒绝时读到的记录并交回 true（调用方再写一次）；有真冲突时只把我没动过的字段改成
+   * 当前值，交回 false，冲突区只问真冲突的字段。
+   */
+  #mergedUntouched(error: unknown): boolean {
+    const conflict = this.#ownConflict(error);
+    if (!conflict?.current) return false;
+    const target = this.#entity as Record<string, unknown>;
+    const untouched = conflict.fields.filter(field => isEqual(field.mine, field.baseline));
+    for (const field of untouched) target[field.field] = field.current;
+    if (untouched.length < conflict.fields.length) return false;
+    this.#baseline = conflict.current;
+    return true;
+  }
+
+  /** 这条记录自己的「基线已变」冲突；不是或别的记录的为 undefined */
+  #ownConflict(error: unknown): WorkingTreeRecordConflict | undefined {
     const id = (this.#entity as { id?: unknown }).id;
-    const conflict =
-      isRecordBaselineChangedError(error) ?
+    return isRecordBaselineChangedError(error) ?
         error.conflicts.find(item => item.entityId === id && item.reason === 'changed')
       : undefined;
+  }
+
+  /** 拒绝分流：本条记录的基线已变进入冲突选择（我没动过的字段已在 {@link EntityWriteGuard.#mergedUntouched} 里取了当前值，不再问），其余原样交回 */
+  #reject(error: unknown): EntityWriteOutcome {
+    const conflict = this.#ownConflict(error);
     if (!conflict?.current) return { kind: 'rejected', error };
-    const fields = new Set(conflict.fields.map(field => field.field));
+    const open = conflict.fields.filter(field => !isEqual(field.mine, field.baseline));
+    const fields = new Set(open.map(field => field.field));
     for (const field of [...this.#choices.keys()]) if (!fields.has(field)) this.#choices.delete(field);
-    this.#conflict = { fields: conflict.fields, current: conflict.current };
+    this.#conflict = { fields: open, current: conflict.current };
     return { kind: 'conflict' };
   }
 }

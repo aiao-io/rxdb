@@ -84,11 +84,14 @@ test('乙在受控时刻直接写入、带写入时预期的「调价」：甲�
   expect(before.rejected).toBeNull();
   // 甲的拉取落地期间（库在主干镜像上）
   await merger.next();
+  const syncRound = Number(await page.getByTestId('workbench-sync-group').getAttribute('data-sync-round'));
   await startPull(page);
   const duringPull = await directWrite(other, ['写入二'], expected);
   expect(duringPull.rejected).toBe('StaleActiveBranchError');
   await page.evaluate(() => (globalThis as unknown as { __releasePullLanding: () => void }).__releasePullLanding());
-  await expect(page.locator('html')).not.toHaveAttribute('data-test-point', 'pull-landing', { timeout: 30_000 });
+  await expect(page.getByTestId('workbench-sync-group')).toHaveAttribute('data-sync-round', String(syncRound + 1), {
+    timeout: 30_000
+  });
   // 甲切到「补货」之后
   await openBranch(page, '补货');
   const afterSwitch = await directWrite(other, ['写入三'], expected);

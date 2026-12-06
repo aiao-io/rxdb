@@ -21,6 +21,7 @@ import {
   enterWorkbench,
   exchangeCommit,
   expectList,
+  expectMergedArchived,
   expectUnpushed,
   freshOtp,
   insertCategory,
@@ -301,11 +302,7 @@ test('合并之后来源分支是终态：甲拉取后分支标「已合并」�
   await gate.getByTestId('merged-gate-pull').click();
   await expect(gate).toHaveCount(0);
   await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk', { timeout: 30_000 });
-  await branchChip(page).click();
-  const finished = page.getByTestId('branch-menu').getByTestId('branch-menu-item').filter({ hasText: '终态' });
-  await expect(finished).toHaveAttribute('data-branch-state', 'merged');
-  await expect(finished).toHaveAttribute('aria-disabled', 'true');
-  await page.keyboard.press('Escape');
+  await expectMergedArchived(page, '终态');
   await openPr(page, '终态 · 已合并');
   await expect(page.getByRole('heading', { name: '终态', exact: true })).toBeVisible();
   for (const testid of ['change-request-submit', 'change-request-withdraw', 'change-request-reopen'])

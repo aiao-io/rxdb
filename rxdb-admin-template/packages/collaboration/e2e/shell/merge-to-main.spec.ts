@@ -13,6 +13,7 @@ import {
   editRecord,
   enterWorkbench,
   expectForbidden,
+  expectMergedArchived,
   expectUnpushed,
   insertCategory,
   login,
@@ -209,11 +210,7 @@ test(
     await expect(page.getByTestId('merge-landing-result')).toBeVisible(settled);
     await expect(page).toHaveURL(/\/my-changes/);
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');
-    await branchChip(page).click();
-    await expect(
-      page.getByTestId('branch-menu').getByTestId('branch-menu-item').filter({ hasText: '调价' })
-    ).toHaveAttribute('data-branch-state', 'merged');
-    await page.keyboard.press('Escape');
+    await expectMergedArchived(page, '调价');
     // 云端：主干只多出 1 个单父版本，父是合并前的主干头，合并人是我，说明沿用 Merge 〈标题〉，带合并预览标识
     const after = await state(page, fixture, space);
     const requests = await changeRequests(page, fixture);

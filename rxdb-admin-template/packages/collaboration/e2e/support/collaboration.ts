@@ -301,3 +301,26 @@ export async function accept(
   await expect(page.getByText(t('邀请已接受'), { exact: true })).toBeVisible(firstOpenOnNewDevice);
   await enterWorkbench(page);
 }
+
+/**
+ * 已合并的分支只读留档（ADMIN-US-253 AC#3，压缩合并之后自动归档）：分支菜单里不再列出它，分支页「已归档」里有它、状态是已合并、没有切换入口。
+ * 看完回到原来的页面。
+ */
+export async function expectMergedArchived(page: Page, name: string) {
+  await branchChip(page).click();
+  await expect(
+    page
+      .getByTestId('branch-menu')
+      .getByTestId('branch-menu-item')
+      .filter({ hasText: new RegExp(`^${name} · `) })
+  ).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.goto('/branches');
+  const row = page
+    .getByTestId('branches-archived')
+    .getByTestId('branch-row')
+    .filter({ has: page.locator('[data-user-content]', { hasText: new RegExp(`^${name}$`) }) });
+  await expect(row).toHaveAttribute('data-branch-state', 'merged', { timeout: 30_000 });
+  await expect(row.getByTestId('branch-row-switch')).toHaveCount(0);
+  await page.goBack();
+}

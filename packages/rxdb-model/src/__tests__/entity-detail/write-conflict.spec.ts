@@ -125,6 +125,39 @@ describe('记录基线已变：冲突选择', () => {
     });
   });
 
+  it('只是别人改了我没动的字段（我的值等于原值）：不进冲突区，取当前值、带新基线自动再保存一次；和真冲突的字段混在一起时只问真冲突的那个', async () => {
+    const entity = storedEntity({ id: 'n1', title: 'X', count: 1 });
+    const { rxdb, calls } = fakeDatabase({
+      capability: true,
+      saves: [rejected([{ field: 'count', baseline: 1, current: 2, mine: 1 }], { id: 'n1', title: 'X', count: 2 })]
+    });
+    const guard = new EntityWriteGuard(rxdb, entity, 'edit');
+    entity.title = 'Y';
+    await expect(guard.save()).resolves.toEqual({ kind: 'saved' });
+    expect(entity).toMatchObject({ title: 'Y', count: 2 });
+    expect(calls).toHaveLength(2);
+    expect(calls[1]?.baselines?.get(entity)).toEqual({ id: 'n1', title: 'X', count: 2 });
+
+    const mixed = storedEntity({ id: 'n1', title: 'X', count: 1 });
+    const second = fakeDatabase({
+      capability: true,
+      saves: [
+        rejected(
+          [
+            { field: 'title', baseline: 'X', current: 'Z', mine: 'Y' },
+            { field: 'count', baseline: 1, current: 2, mine: 1 }
+          ],
+          { id: 'n1', title: 'Z', count: 2 }
+        )
+      ]
+    });
+    const both = new EntityWriteGuard(second.rxdb, mixed, 'edit');
+    mixed.title = 'Y';
+    await expect(both.save()).resolves.toEqual({ kind: 'conflict' });
+    expect(both.view(FIELDS)?.fields.map(field => field.field)).toEqual(['title']);
+    expect(mixed.count).toBe(2);
+  });
+
   it('AC#2 选「使用我的修改」：带新基线再保存；选「保留当前值」：字段改回当前值', async () => {
     const current = { id: 'n1', title: 'Y1', count: 5 };
     const titleConflict = rejected([{ field: 'title', baseline: 'X', current: 'Y1', mine: 'Y2' }], current);
