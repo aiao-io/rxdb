@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
 import {
   accountContext,
@@ -6,6 +7,7 @@ import {
   api,
   bilingual,
   enterWorkbench,
+  exchangeCommit,
   insertCategory,
   login,
   openView,
@@ -109,8 +111,8 @@ test(
     const row = rowOf(page, '交接的调价');
     await actionOf(row, 'transfer').click();
     const dialog = page.getByTestId('branch-transfer-dialog');
-    await expect(dialog.getByTestId('branch-transfer-consequence')).toContainText(
-      t('接收后你不能审核这条分支的变更请求')
+    await expect(dialog.getByTestId('branch-transfer-consequence')).toHaveText(
+      t('接收方接收之后才生效。对方会看到：接收后你不能审核这条分支的变更请求')
     );
     const choices = await dialog.getByTestId('branch-transfer-recipient').locator('option').evaluateAll(options =>
       options.map(option => (option as HTMLOptionElement).value)
@@ -162,10 +164,10 @@ test(
       type: 'upload',
       taskId: p.taskId,
       expectedHead: head,
-      commits: [],
+      commits: [exchangeCommit(randomUUID(), head, jia.id, '绕过界面的推送', insertCategory('绕过界面的分类'))],
       register: null
     });
-    expect(upload.status).toBe(403);
+    expect(upload.status, JSON.stringify(upload.body)).toBe(403);
     await openView(page, '通知');
     await expect(notices(page, 'branch-transferred')).toHaveCount(1);
     await other.context.close();
