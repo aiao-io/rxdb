@@ -12,6 +12,7 @@ test('默认参数：全部默认检查组、chromium、并行 3、重试 2', ()
     help: false,
     groups: null,
     engine: 'chromium',
+    channel: undefined,
     parallel: 3,
     retries: 2,
     dist: undefined,
@@ -73,4 +74,10 @@ test('按引擎筛选专用检查组；显式选择不支持的组时说明原�
     );
     assert.throws(() => selectGroups(scoped, ['pwa'], engine), /不支持.*pwa/);
   }
+});
+
+test('可明确选择本机 Chrome 复验，不能给其他浏览器套同一通道', () => {
+  assert.equal(parseArguments(['--engine=chromium', '--channel=chrome']).channel, 'chrome');
+  assert.throws(() => parseArguments(['--engine=webkit', '--channel=chrome']), /--channel.*chromium/);
+  assert.throws(() => parseArguments(['--channel=msedge']), /--channel.*chrome/);
 });

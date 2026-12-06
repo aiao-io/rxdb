@@ -46,7 +46,7 @@ const devtoolsBundled = productionScripts.filter(file =>
 );
 if (devtoolsBundled.length > 0) throw new Error(`生产构建包含 RxDB DevTools：${devtoolsBundled.join(', ')}`);
 
-const browser = await launchEngine(options.engine, { headless: !options.headed });
+const browser = await launchEngine(options.engine, { headless: !options.headed, channel: options.channel });
 const startedAt = performance.now();
 try {
   const { outcomes, checks } = await runGroups({
@@ -92,6 +92,7 @@ try {
         node: process.version,
         browser: browser.version(),
         engine: options.engine,
+        channel: options.channel ?? null,
         headless: !options.headed
       },
       artifact: {
