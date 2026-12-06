@@ -22,6 +22,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
 import { promisify } from 'node:util';
+import pg from 'pg';
 import { diffRecords } from '../dist/server/changes.js';
 import { CollaborationReader } from '../dist/server/reader.js';
 import { rolePresets } from '../dist/server/roles.js';
@@ -416,6 +417,58 @@ async function headSeq(owner) {
   return rows[0];
 }
 
+
+// DIAG(temporary): behind-100 investigation helpers
+const diagSettings = {
+  log_min_duration_statement: '0',
+  log_parameter_max_length: '80',
+  'auto_explain.log_min_duration': '40ms',
+  'auto_explain.log_analyze': 'on',
+  'auto_explain.log_buffers': 'on',
+  'auto_explain.log_nested_statements': 'on',
+  'auto_explain.log_triggers': 'on',
+  'pg_stat_statements.track': 'all',
+  log_lock_waits: 'on',
+  deadlock_timeout: '10ms',
+  log_autovacuum_min_duration: '0',
+  log_checkpoints: 'on',
+  track_io_timing: 'on',
+  log_temp_files: '0'
+};
+async function diagConnect(database) {
+  const client = new pg.Client({ connectionString: database.diag.superuser });
+  await client.connect();
+  return client;
+}
+async function diagConfigure(client) {
+  for (const [key, value] of Object.entries(diagSettings))
+    await client.query(`ALTER SYSTEM SET ${key} = '${value}'`).catch(error => log(`DIAG set ${key} failed: ${error.message}`));
+  await client.query('SELECT pg_reload_conf()');
+  await client.query('CREATE EXTENSION IF NOT EXISTS pg_stat_statements WITH SCHEMA extensions').catch(error => log(`DIAG pgss ${error.message}`));
+  const schema = (await client.query("SELECT extnamespace::regnamespace::text AS s FROM pg_extension WHERE extname = 'pg_stat_statements'")).rows[0]?.s;
+  log('DIAG pg_stat_statements schema', schema, (await client.query('SHOW shared_preload_libraries')).rows[0]);
+  return schema;
+}
+async function diagStatements(client, schema) {
+  if (!schema) return null;
+  const { rows } = await client.query(`SELECT calls, round(total_exec_time::numeric, 1) AS total, round(mean_exec_time::numeric, 2) AS mean,
+      round(max_exec_time::numeric, 1) AS max, round(stddev_exec_time::numeric, 2) AS sd, round(total_plan_time::numeric, 1) AS plan,
+      shared_blks_hit AS hit, shared_blks_read AS rd, shared_blks_dirtied AS dirt, shared_blks_written AS wr, temp_blks_written AS tmp,
+      round(shared_blk_read_time::numeric, 1) AS rdt, wal_bytes::text AS wal, wal_fpi AS fpi, toplevel,
+      left(regexp_replace(query, '\\s+', ' ', 'g'), 500) AS query
+    FROM ${schema}.pg_stat_statements ORDER BY total_exec_time DESC LIMIT 60`);
+  await client.query(`SELECT ${schema}.pg_stat_statements_reset()`);
+  return rows;
+}
+async function diagTables(client) {
+  const { rows } = await client.query(`SELECT schemaname || '.' || relname AS rel, n_live_tup, n_dead_tup, n_mod_since_analyze, n_ins_since_vacuum,
+      last_autovacuum, last_autoanalyze, last_analyze, autovacuum_count, autoanalyze_count, seq_scan, idx_scan,
+      pg_total_relation_size(relid) AS bytes
+    FROM pg_stat_user_tables WHERE schemaname IN ('admin_private', 'public', 'realtime') ORDER BY pg_total_relation_size(relid) DESC LIMIT 30`);
+  const io = (await client.query('SELECT * FROM pg_stat_checkpointer')).rows[0];
+  return { tables: rows, checkpointer: io, at: new Date().toISOString() };
+}
+
 const log = (...parts) => console.info(`[${new Date().toISOString().slice(11, 19)}]`, ...parts);
 
 async function main() {
@@ -436,6 +489,12 @@ async function main() {
   };
   try {
     const database = await startDatabase(network, cleanups);
+    // DIAG(temporary): keep the database log next to the report
+    cleanups.unshift(async () => {
+      if (!process.env['BENCH_OUT']) return;
+      const logs = await run('docker', ['logs', database.diag.container], { maxBuffer: 2 ** 31 - 1 });
+      await writeFile(`${process.env['BENCH_OUT']}.pg.log`, `${logs.stdout}\n${logs.stderr}`);
+    });
     const owner = database.owner;
     const repository = new CollaborationRepository(owner);
     const as = (who, data) => repository.operation(who, seed.teamId, seed.appId, command(data));
@@ -815,7 +874,17 @@ async function main() {
     const behindTiming = [];
     const behindResource = [];
     const behindTotal = samples * 2;
+    // DIAG(temporary)
+    const diagClient = await diagConnect(database);
+    const diagSchema = await diagConfigure(diagClient);
+    report.diag = { tablesBefore: await diagTables(diagClient), samples: [] };
+    await diagStatements(diagClient, diagSchema);
+    log('DIAG behind phase starts', new Date().toISOString());
     for (let k = 0; k < behindTotal; k++) {
+      if (k === samples) {
+        report.diag.statementsWarm = await diagStatements(diagClient, diagSchema);
+        report.diag.tablesMiddle = await diagTables(diagClient);
+      }
       // 这一段里主干每个样本长 100 个版本：每 50 个样本重新收集一次统计信息（相当于 autovacuum 的 ANALYZE）
       if (k > 0 && k % 50 === 0) await owner.query('ANALYZE');
       const head = (await headSeq(owner)).id;
@@ -841,11 +910,16 @@ async function main() {
         description: '',
         expectedSource: commit.commitId
       };
-      if (k < samples) behindTiming.push((await required(warm.url, admin, data)).serverMs);
-      else {
+      const at = new Date().toISOString();
+      if (k < samples) {
+        const sent = await required(warm.url, admin, data);
+        behindTiming.push(sent.serverMs);
+        report.diag.samples.push({ k, at, serverMs: sent.serverMs, wallMs: round1(sent.wallMs) });
+      } else {
         const sent = await fresh.send(admin, data);
         if (sent.status !== 200) throw new Error(`behind merge failed: ${sent.status} ${JSON.stringify(sent.body)}`);
         behindResource.push(sent);
+        report.diag.samples.push({ k, at, serverMs: sent.serverMs, wallMs: round1(sent.wallMs), cpuMs: sent.cpuMs });
       }
       if ((k + 1) % 50 === 0) log(`behind ${k + 1} / ${behindTotal}`);
     }
@@ -856,6 +930,9 @@ async function main() {
       freshServerMs: stats(behindResource.map(sample => sample.serverMs))
     };
     log('behind100', JSON.stringify(report.behind100));
+    report.diag.statementsFresh = await diagStatements(diagClient, diagSchema);
+    report.diag.tablesAfter = await diagTables(diagClient);
+    await diagClient.end();
     report.finalHeadSeq = (await headSeq(owner)).seq;
     report.checks = checks(report);
   } finally {
