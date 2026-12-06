@@ -1,6 +1,6 @@
 ---
 id: ADMIN-EPIC-006
-status: In Progress
+status: Done
 startDate: 2026-12-01
 targetDate: TBD
 owner: jimmy
@@ -19,11 +19,11 @@ owner: jimmy
 ## 目标
 
 - [x] 承重假设先验证，平台缺口先立项：十项技术验证各有结论与处置，工作树有去留结论（[ADMIN-US-226](../stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)）
-- [ ] 旧验收不断证据：三端全栈用例项目随任一端应用源码的改动运行，五个角色有预置账号；30 条已交付故事的 219 行旧 AC 逐行登记去向与证据入口；术语一次切换（[ADMIN-US-225](../stories/collaboration/ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)、[ADMIN-US-269](../stories/collaboration/ADMIN-US-269-ac-continuity-table-evidence-check.md)、[ADMIN-US-228](../stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)）
-- [ ] 显式推送与拉取进入外壳顶栏，三端用同名绑定（[ADMIN-US-227](../stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)、[ADMIN-US-229](../stories/collaboration/ADMIN-US-229-explicit-push.md)、[ADMIN-US-230](../stories/collaboration/ADMIN-US-230-explicit-pull-visible.md)）
-- [ ] 计量可信、清单可查：一个同步中心看清会推什么、能拉什么（[ADMIN-US-231](../stories/collaboration/ADMIN-US-231-sync-center.md)）
-- [ ] 出错路径都有出路：分叉、结果不确定、会话过期、权限变化、合并之后、本机副本异常（[ADMIN-US-232](../stories/collaboration/ADMIN-US-232-needs-attention-divergence-uncertain-session.md)、[ADMIN-US-233](../stories/collaboration/ADMIN-US-233-permission-change-feedback.md)、[ADMIN-US-235](../stories/collaboration/ADMIN-US-235-after-merge-local-landing.md)、[ADMIN-US-236](../stories/collaboration/ADMIN-US-236-local-copy-self-check-repair.md)）
-- [ ] 未推送的修改常驻标明「只存在于此设备」，退出、换号与移除前拦截并可导出（[ADMIN-US-234](../stories/collaboration/ADMIN-US-234-device-only-content-protection.md)）
+- [x] 旧验收不断证据：三端全栈用例项目随任一端应用源码的改动运行，五个角色有预置账号；30 条已交付故事的 219 行旧 AC 逐行登记去向与证据入口；术语一次切换（[ADMIN-US-225](../stories/collaboration/ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)、[ADMIN-US-269](../stories/collaboration/ADMIN-US-269-ac-continuity-table-evidence-check.md)、[ADMIN-US-228](../stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)）
+- [x] 显式推送与拉取进入外壳顶栏，三端用同名绑定（[ADMIN-US-227](../stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)、[ADMIN-US-229](../stories/collaboration/ADMIN-US-229-explicit-push.md)、[ADMIN-US-230](../stories/collaboration/ADMIN-US-230-explicit-pull-visible.md)）
+- [x] 计量可信、清单可查：一个同步中心看清会推什么、能拉什么（[ADMIN-US-231](../stories/collaboration/ADMIN-US-231-sync-center.md)）
+- [x] 出错路径都有出路：分叉、结果不确定、会话过期、权限变化、合并之后、本机副本异常（[ADMIN-US-232](../stories/collaboration/ADMIN-US-232-needs-attention-divergence-uncertain-session.md)、[ADMIN-US-233](../stories/collaboration/ADMIN-US-233-permission-change-feedback.md)、[ADMIN-US-235](../stories/collaboration/ADMIN-US-235-after-merge-local-landing.md)、[ADMIN-US-236](../stories/collaboration/ADMIN-US-236-local-copy-self-check-repair.md)）
+- [x] 未推送的修改常驻标明「只存在于此设备」，退出、换号与移除前拦截并可导出（[ADMIN-US-234](../stories/collaboration/ADMIN-US-234-device-only-content-protection.md)）
 
 ## 故事
 

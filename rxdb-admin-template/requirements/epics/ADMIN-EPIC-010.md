@@ -18,8 +18,8 @@ owner: jimmy
 
 ## 目标
 
-- [ ] 工作台有未推送修改的可读导出与从云端重建（只取回已同步的内容，未推送的修改凭导出的清单人工补回），不提供从备份文件恢复（[ADMIN-US-268](../stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)）
-- [ ] ADMIN-US-246、247、268 交付后下线本机工作台库：`/local/…` 子树与账号菜单里的入口删去，既有用例改跑全栈基座（[ADMIN-US-267](../stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)）
+- [x] 工作台有未推送修改的可读导出与从云端重建（只取回已同步的内容，未推送的修改凭导出的清单人工补回），不提供从备份文件恢复（[ADMIN-US-268](../stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)）
+- [x] ADMIN-US-246、247、268 交付后下线本机工作台库：`/local/…` 子树与账号菜单里的入口删去，既有用例改跑全栈基座（[ADMIN-US-267](../stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)）
 
 ## 故事
 

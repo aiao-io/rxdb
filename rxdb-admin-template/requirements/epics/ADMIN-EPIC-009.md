@@ -18,11 +18,11 @@ owner: jimmy
 
 ## 目标
 
-- [ ] 作者一步送审或请求合并，合并预览随送审与上传生成、主干前进后惰性重算；主干保护为无需审核时，有合并权的所有者一键把自己已推送的分支合并到主干（[ADMIN-US-262](../stories/collaboration/ADMIN-US-262-one-step-submit-request-merge.md)）
-- [ ] 每次合并在主干上只留一个单父版本，分支上的版本经变更请求可查（[ADMIN-US-275](../stories/collaboration/ADMIN-US-275-squash-merge-single-parent-main.md)）
-- [ ] 审核者一屏完成：合并条件清单、批准并合并、自动合并，批准由服务端归入阶段（[ADMIN-US-263](../stories/collaboration/ADMIN-US-263-single-screen-review-merge-checklist.md)）
+- [x] 作者一步送审或请求合并，合并预览随送审与上传生成、主干前进后惰性重算；主干保护为无需审核时，有合并权的所有者一键把自己已推送的分支合并到主干（[ADMIN-US-262](../stories/collaboration/ADMIN-US-262-one-step-submit-request-merge.md)）
+- [x] 每次合并在主干上只留一个单父版本，分支上的版本经变更请求可查（[ADMIN-US-275](../stories/collaboration/ADMIN-US-275-squash-merge-single-parent-main.md)）
+- [x] 审核者一屏完成：合并条件清单、批准并合并、自动合并，批准由服务端归入阶段（[ADMIN-US-263](../stories/collaboration/ADMIN-US-263-single-screen-review-merge-checklist.md)）
 - [ ] 由管理员决定主干无冲突前进后是否保留已有批准；默认关闭，接替与策略修订之后不适用（[ADMIN-US-264](../stories/collaboration/ADMIN-US-264-keep-approvals-on-clean-advance.md)）
-- [ ] 通知铃铛进顶栏，变更请求收件箱与在线成员在变更请求页（[ADMIN-US-265](../stories/collaboration/ADMIN-US-265-review-inbox-notifications-presence-in-shell.md)）
+- [x] 通知铃铛进顶栏，变更请求收件箱与在线成员在变更请求页（[ADMIN-US-265](../stories/collaboration/ADMIN-US-265-review-inbox-notifications-presence-in-shell.md)）
 
 ## 故事
 

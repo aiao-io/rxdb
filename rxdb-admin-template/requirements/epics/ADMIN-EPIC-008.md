@@ -19,9 +19,9 @@ owner: jimmy
 ## 目标
 
 - [ ] 保存即有分支（直接推送空间里有合并权的成员停在主干位置），本机一致性受保护，云端存量升级后照常可用，离线可开工；新建分支能带走已推送分支上的修改（[ADMIN-US-249](../stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)、[ADMIN-US-250](../stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)、[ADMIN-US-251](../stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)、[ADMIN-US-252](../stories/collaboration/ADMIN-US-252-offline-start.md)、[ADMIN-US-273](../stories/collaboration/ADMIN-US-273-carry-pushed-branch-changes-to-new-branch.md)）；本机旧记录的逐条转换价值待证（[ADMIN-US-274](../stories/collaboration/ADMIN-US-274-upgrade-convert-local-ledger-pending.md)）
-- [ ] 分支可整理、可交接：改名、归档、恢复、删除、移交，看见同事在改什么（[ADMIN-US-253](../stories/collaboration/ADMIN-US-253-branch-management.md)、[ADMIN-US-254](../stories/collaboration/ADMIN-US-254-team-branches-transfer.md)）
-- [ ] 更新分支与看得懂的冲突处理：同字段冲突用业务语言逐项选择；已送审的分支更新后变更请求随接替分支保留，覆盖与差异留痕（[ADMIN-US-255](../stories/collaboration/ADMIN-US-255-readable-diff-conflict-resolution.md)、[ADMIN-US-256](../stories/collaboration/ADMIN-US-256-update-branch-local-or-unreviewed.md)、[ADMIN-US-257](../stories/collaboration/ADMIN-US-257-succeed-reviewed-branch-with-trace.md)）
-- [ ] 版本历史可回看、可对比、可恢复（[ADMIN-US-258](../stories/collaboration/ADMIN-US-258-version-history-compare-restore.md)）
+- [x] 分支可整理、可交接：改名、归档、恢复、删除、移交，看见同事在改什么（[ADMIN-US-253](../stories/collaboration/ADMIN-US-253-branch-management.md)、[ADMIN-US-254](../stories/collaboration/ADMIN-US-254-team-branches-transfer.md)）
+- [x] 更新分支与看得懂的冲突处理：同字段冲突用业务语言逐项选择；已送审的分支更新后变更请求随接替分支保留，覆盖与差异留痕（[ADMIN-US-255](../stories/collaboration/ADMIN-US-255-readable-diff-conflict-resolution.md)、[ADMIN-US-256](../stories/collaboration/ADMIN-US-256-update-branch-local-or-unreviewed.md)、[ADMIN-US-257](../stories/collaboration/ADMIN-US-257-succeed-reviewed-branch-with-trace.md)）
+- [x] 版本历史可回看、可对比、可恢复（[ADMIN-US-258](../stories/collaboration/ADMIN-US-258-version-history-compare-restore.md)）
 - [ ] 工作树：为另一条分支开独立编辑位并集中管理；D-22 的三项前置全部通过才交付，否则标为 Blocked（[ADMIN-US-260](../stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)）
 
 ## 故事

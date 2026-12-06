@@ -18,12 +18,12 @@ owner: jimmy
 
 ## 目标
 
-- [ ] 登录后直接进入共享工作台，业务路由在站点根，用完整实体页浏览与编辑；首次载入有进度、离线可浏览；还不是成员或工作台为空时有引导（[ADMIN-US-237](../stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)、[ADMIN-US-238](../stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)、[ADMIN-US-239](../stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md)、[ADMIN-US-240](../stories/collaboration/ADMIN-US-240-first-use-guidance-empty-states.md)）
-- [ ] 角色预设取代六项复选，成员表与账号菜单显示角色；一张功能权限表驱动三端的菜单、路由与入口（[ADMIN-US-241](../stories/collaboration/ADMIN-US-241-role-presets-member-management.md)、[ADMIN-US-242](../stories/collaboration/ADMIN-US-242-role-based-visibility.md)）
-- [ ] 侧栏设置组里成员与权限、邀请成员、邀请记录、主干保护各有入口；管理员在主干保护页决定修改怎样进入主干（[ADMIN-US-241](../stories/collaboration/ADMIN-US-241-role-presets-member-management.md)、[ADMIN-US-243](../stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md)、[ADMIN-US-245](../stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md)）
-- [ ] 按角色邀请同事，受邀人在落地卡片上加入或拒绝；成员可以退出，退出之后仍至少有一名六项俱全的有效成员（[ADMIN-US-245](../stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md)、[ADMIN-US-272](../stories/collaboration/ADMIN-US-272-leave-space-succession.md)）
-- [ ] 审计、规模与配额、实体接入各有归属（[ADMIN-US-259](../stories/collaboration/ADMIN-US-259-space-audit-log.md)、[ADMIN-US-248](../stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)、[ADMIN-US-246](../stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md)）
-- [ ] 工作台有搜索、概览与命令面板，是本机工作台库下线的前提；V8 已通过（[ADMIN-US-247](../stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)）
+- [x] 登录后直接进入共享工作台，业务路由在站点根，用完整实体页浏览与编辑；首次载入有进度、离线可浏览；还不是成员或工作台为空时有引导（[ADMIN-US-237](../stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)、[ADMIN-US-238](../stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)、[ADMIN-US-239](../stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md)、[ADMIN-US-240](../stories/collaboration/ADMIN-US-240-first-use-guidance-empty-states.md)）
+- [x] 角色预设取代六项复选，成员表与账号菜单显示角色；一张功能权限表驱动三端的菜单、路由与入口（[ADMIN-US-241](../stories/collaboration/ADMIN-US-241-role-presets-member-management.md)、[ADMIN-US-242](../stories/collaboration/ADMIN-US-242-role-based-visibility.md)）
+- [x] 侧栏设置组里成员与权限、邀请成员、邀请记录、主干保护各有入口；管理员在主干保护页决定修改怎样进入主干（[ADMIN-US-241](../stories/collaboration/ADMIN-US-241-role-presets-member-management.md)、[ADMIN-US-243](../stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md)、[ADMIN-US-245](../stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md)）
+- [x] 按角色邀请同事，受邀人在落地卡片上加入或拒绝；成员可以退出，退出之后仍至少有一名六项俱全的有效成员（[ADMIN-US-245](../stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md)、[ADMIN-US-272](../stories/collaboration/ADMIN-US-272-leave-space-succession.md)）
+- [x] 审计、规模与配额、实体接入各有归属（[ADMIN-US-259](../stories/collaboration/ADMIN-US-259-space-audit-log.md)、[ADMIN-US-248](../stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)、[ADMIN-US-246](../stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md)）
+- [x] 工作台有搜索、概览与命令面板，是本机工作台库下线的前提；V8 已通过（[ADMIN-US-247](../stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)）
 
 ## 故事
 
