@@ -191,14 +191,22 @@ test(
         .filter({ has: heir.page.locator('[data-user-content]', { hasText: new RegExp(`^${names[0]}$`) }) })
     ).toHaveCount(1, live);
 
-    // 管理员关闭那条变更请求：它所在的分支回到「已推送」，其余分支保持原状
+    // 移交完成的那条在铃铛的遗留里标为已处理；管理员关闭那条变更请求：它所在的分支回到「已推送」，其余分支保持原状
     await openLeftover(host.page);
+    const handedRow = host.page.getByTestId('notice-leftover').locator(`[data-branch-id="${kept.taskId}"]`);
+    await expect(handedRow).toHaveAttribute('data-handled', 'true', live);
+    await expect(handedRow).toContainText(t('已处理'));
     await host.page
       .getByTestId('notice-leftover')
       .locator(`[data-pr-id="${prId}"]`)
       .getByTestId('notice-leftover-close')
       .click();
     await expect.poll(prStatus, live).toBe('closed');
+    await expect(host.page.getByTestId('notice-leftover').locator(`[data-pr-id="${prId}"]`)).toHaveAttribute(
+      'data-handled',
+      'true',
+      live
+    );
     await openBranches(host.page);
     await expect(leftRow(names[2]!)).toHaveAttribute('data-branch-state', 'pushed', live);
     await expect(leftRow(names[1]!)).toHaveAttribute('data-branch-state', 'pushed');

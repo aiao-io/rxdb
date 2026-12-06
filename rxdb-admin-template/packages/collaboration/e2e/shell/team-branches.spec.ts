@@ -652,15 +652,23 @@ test(
         .filter({ has: heir.page.locator('[data-user-content]', { hasText: `遗留一-${suffix}` }) })
     ).toHaveCount(1, { timeout: 30_000 });
 
-    // 通知在顶栏铃铛里（ADMIN-US-265）：移交对话框与另一个账号的操作之后面板可能已收起，重新展开再处置
+    // 通知在顶栏铃铛里（ADMIN-US-265）：移交对话框与另一个账号的操作之后面板可能已收起，重新展开再处置；移交完成的那条标为已处理
     await openLeftover(page);
+    const handedRow = page.getByTestId('notice-leftover').locator(`[data-branch-id="${kept.taskId}"]`);
+    await expect(handedRow).toHaveAttribute('data-handled', 'true', { timeout: 30_000 });
+    await expect(handedRow).toContainText(t('已处理'));
+    await expect(handedRow.getByTestId('notice-leftover-transfer')).toHaveCount(0);
     await page
       .getByTestId('notice-leftover')
       .locator(`[data-pr-id="${prId}"]`)
       .getByTestId('notice-leftover-close')
       .click();
     await expect.poll(prStatus).toBe('closed');
-    await expect(page.getByTestId('notice-leftover').locator('[data-pr-id]')).toHaveCount(0);
+    await expect(page.getByTestId('notice-leftover').locator(`[data-pr-id="${prId}"]`)).toHaveAttribute(
+      'data-handled',
+      'true'
+    );
+    await expect(page.getByTestId('notice-leftover').getByTestId('notice-leftover-close')).toHaveCount(0);
     // 变更请求关闭后，它所在的分支回到「已推送」，没有被删除、归档
     await openBranches(page);
     await expect(leftRow(`遗留三-${suffix}`)).toHaveAttribute('data-branch-state', 'pushed', { timeout: 30_000 });

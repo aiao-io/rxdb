@@ -1765,10 +1765,9 @@ test.describe('接替已送审的分支：变更请求跟到更新后的分支�
           )
         ).map(row => row.dismissed_reviewer_id)
       ).toEqual([null]);
-      await expect(reviewer.page.locator('[data-testid="pr-stage"][data-stage-id="review"]')).toHaveAttribute(
-        'data-complete',
-        'false'
-      );
+      // 原来的批准不再计入：审批阶段一项不再显示为已满足（排在合并预览之后，等新的合并预览生成后重新判定）
+      await expect(reviewer.page.locator('#merge-condition-stages')).not.toHaveAttribute('data-state', 'met');
+      await expect(reviewer.page.locator('[data-testid="pr-stage"][data-complete="true"]')).toHaveCount(0);
       expect(reviewer.page.url()).toBe(url);
       await expect.poll(notified, { timeout: 30_000 }).toBe(noticesBefore + 1);
       // 接替之后对原合并预览的批准被拒，写明合并预览已过期；审核记录不变

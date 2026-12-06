@@ -199,13 +199,14 @@ function memberLeftRow(
     perform(async () => {
       const workspace = controller.workspace;
       if (!workspace) return;
-      leftovers.set(notice.id, await controller.reader.leftover(workspace, notice.details.userId));
+      const now = await controller.reader.leftover(workspace, notice.details.userId);
+      leftovers.set(notice.id, withHandled(leftovers.get(notice.id), now));
       controller.changed();
     });
   const found = leftovers.get(notice.id);
   list.append(
     found ?
-      leftoverList(controller, perform, found, load)
+      leftoverList(controller, perform, found, notice.details.userId, load)
     : button('逐条处置', () => void load(), !controller.online, {
         tone: 'ghost',
         size: 'xs',
@@ -216,8 +217,40 @@ function memberLeftRow(
   return wrapper;
 }
 
+/** 一条遗留通知读到的分支与变更请求，连同本次会话里已处置掉（重读时不再遗留）的那几条。 */
+interface Leftover {
+  readonly tasks: readonly Task[];
+  readonly prs: readonly PullRequest[];
+  readonly handled: { readonly tasks: readonly Task[]; readonly prs: readonly PullRequest[] };
+}
+
 /** 已展开的遗留通知读到的分支与变更请求，按通知标识（本次会话内，不落盘）。 */
-const leftovers = new Map<string, { readonly tasks: readonly Task[]; readonly prs: readonly PullRequest[] }>();
+const leftovers = new Map<string, Leftover>();
+
+/** 重读之后：上一次列出、这次不再遗留的分支与变更请求记为已处置，仍留在列表里标「已处理」（ADMIN-US-265 AC#1）。 */
+function withHandled(
+  previous: Leftover | undefined,
+  now: { readonly tasks: readonly Task[]; readonly prs: readonly PullRequest[] }
+): Leftover {
+  const gone = <T extends { id: string }>(before: readonly T[], after: readonly T[]) =>
+    before.filter(item => !after.some(other => other.id === item.id));
+  return {
+    ...now,
+    handled: {
+      tasks: [...(previous?.handled.tasks ?? []), ...gone(previous?.tasks ?? [], now.tasks)],
+      prs: [...(previous?.handled.prs ?? []), ...gone(previous?.prs ?? [], now.prs)]
+    }
+  };
+}
+
+/** 遗留列表里一条已处置的行：名称加「已处理」，没有动作（`data-handled="true"`）。 */
+function handledItem(text: HTMLElement, key: 'branchId' | 'prId', id: string): HTMLLIElement {
+  const item = element('li', '', 'flex flex-wrap items-center gap-2 text-base-content/70');
+  item.dataset[key] = id;
+  item.dataset['handled'] = 'true';
+  item.append(text, badge('已处理', 'success'));
+  return item;
+}
 
 /**
  * 遗留的分支与变更请求（ADMIN-US-254 AC#16）：每条分支一行带「移交」（`notice-leftover-transfer`，打开分支页同一个移交对话框；没有移交权时
@@ -226,18 +259,39 @@ const leftovers = new Map<string, { readonly tasks: readonly Task[]; readonly pr
 function leftoverList(
   controller: CollaborationController,
   perform: Perform,
-  found: { readonly tasks: readonly Task[]; readonly prs: readonly PullRequest[] },
+  found: Leftover,
+  leaverId: string,
   reload: () => Promise<void>
 ): HTMLElement {
-  const members = controller.snapshot!.members;
+  const data = controller.snapshot!;
+  const members = data.members;
   const list = element('ul', '', 'flex flex-col gap-1 text-sm');
   list.dataset['testid'] = 'notice-leftover';
-  if (!found.tasks.length && !found.prs.length) list.append(element('li', '名下已没有进行中的分支与变更请求'));
-  for (const task of found.tasks) {
+  const branchText = (task: Task) => withUserContent('分支「{v0}」', { v0: task.name }, 'v0', 'min-w-0 break-words');
+  // 团队页此刻读到的这条分支（移交给出、被接收之后通知会把它读进来）：所有者已不是离开者即已处置
+  const live = (task: Task) => data.tasks?.find(item => item.id === task.id) ?? task;
+  const handedOver = found.tasks.filter(task => live(task).ownerId !== leaverId);
+  const open = found.tasks.filter(task => live(task).ownerId === leaverId);
+  if (!open.length && !found.prs.length) list.append(element('li', '名下已没有进行中的分支与变更请求'));
+  for (const task of open) {
     const item = element('li', '', 'flex flex-wrap items-center gap-2');
     item.dataset['branchId'] = task.id;
-    item.append(withUserContent('分支「{v0}」', { v0: task.name }, 'v0', 'min-w-0 break-words'));
-    if (controller.feature('transfer-branch').state === 'available')
+    item.append(branchText(task));
+    const current = live(task);
+    const merged = data.prs.some(pr => pr.taskId === task.id && pr.status === 'merged');
+    const pending = transferState(current, Object.fromEntries(members.map(member => [member.id, member])), merged);
+    if (pending.state === 'pending') {
+      // 已发起、待接收：写明待谁接收，不再给「移交」（有待接收的移交时不能再发起）
+      item.dataset['transferPending'] = 'outgoing';
+      item.append(
+        withUserContent(
+          '待 {v0} 接收',
+          { v0: personName(members, pending.transfer.toId, controller.user) },
+          'v0',
+          'text-xs'
+        )
+      );
+    } else if (controller.feature('transfer-branch').state === 'available')
       item.append(
         button(
           '移交',
@@ -281,6 +335,12 @@ function leftoverList(
     item.append(close);
     list.append(item);
   }
+  for (const task of [...handedOver, ...found.handled.tasks])
+    list.append(handledItem(branchText(task), 'branchId', task.id));
+  for (const pr of found.handled.prs)
+    list.append(
+      handledItem(withUserContent('变更请求「{v0}」', { v0: pr.title }, 'v0', 'min-w-0 break-words'), 'prId', pr.id)
+    );
   return list;
 }
 

@@ -229,7 +229,7 @@ describe('通知', () => {
       details: { userId: 'editor-1', email: 'editor@example.test', branches: 1, requests: 1, removedBy: 'admin-1' }
     };
     const leftover = vi.fn(async () => ({
-      tasks: [{ id: 't1', name: '调价', ownerId: 'editor-1', stateRevision: 0 }],
+      tasks: [{ id: 't1', name: '调价', ownerId: 'editor-1', stateRevision: 0, transfer: null }],
       prs: [{ id: 'p9', title: '调价送审', revision: 3 }]
     }));
     const { view, controller, render } = setup([removed], false, undefined, [], {
@@ -255,6 +255,72 @@ describe('通知', () => {
       status: 'closed',
       expectedRevision: 3
     });
+  });
+  it('遗留里已处置的行标「已处理」（ADMIN-US-265 AC#1）：移交被接收的分支（团队页里所有者已换人）与关闭后重读不再遗留的变更请求留在列表里、没有动作；已发起待接收的分支写明待谁接收、没有「移交」', async () => {
+    const removed: Notice = {
+      id: 'n-handled',
+      userId: 'admin-1',
+      prId: null,
+      threadId: null,
+      candidateId: null,
+      read: true,
+      at: Date.now(),
+      kind: 'member-left',
+      details: { userId: 'editor-1', email: 'editor@example.test', branches: 2, requests: 1, removedBy: 'admin-1' }
+    };
+    const handed = {
+      id: 't1',
+      name: '调价',
+      ownerId: 'editor-1',
+      stateRevision: 0,
+      transfer: null,
+      deletedAt: null,
+      succeededBy: null
+    };
+    const waiting = {
+      id: 't2',
+      name: '盘点',
+      ownerId: 'editor-1',
+      stateRevision: 1,
+      transfer: null,
+      deletedAt: null,
+      succeededBy: null
+    };
+    const leftover = vi
+      .fn()
+      .mockResolvedValueOnce({ tasks: [handed, waiting], prs: [{ id: 'p9', title: '调价送审', revision: 3 }] })
+      .mockResolvedValueOnce({ tasks: [waiting], prs: [] });
+    const { view, controller, render } = setup([removed], false, [], [], {
+      feature: vi.fn(() => ({ state: 'available' })),
+      online: true,
+      workspace: { teamId: 'team', appId: 'assets' },
+      reader: { leftover },
+      changed: vi.fn()
+    });
+    const snapshot = controller.snapshot as unknown as { tasks: unknown[]; members: unknown[] };
+    snapshot.members = [
+      { id: 'admin-1', email: 'admin@example.test', permissions: ['read', 'edit', 'manage'], active: true },
+      { id: 'heir', email: 'heir@example.test', permissions: ['read', 'edit'], active: true }
+    ];
+    snapshot.tasks = [
+      { ...handed, ownerId: 'heir' },
+      { ...waiting, transfer: { toId: 'heir', byId: 'admin-1', at: 1 } }
+    ];
+    view.querySelector<HTMLButtonElement>('[data-testid="notice-leftover-open"]')!.click();
+    await vi.waitFor(() => expect(leftover).toHaveBeenCalledTimes(1));
+    let list = render().querySelector<HTMLElement>('[data-testid="notice-leftover"]')!;
+    const rowOf = (key: string, id: string) => list.querySelector<HTMLElement>(`[data-${key}="${id}"]`)!;
+    expect(rowOf('branch-id', 't1').dataset['handled']).toBe('true');
+    expect(rowOf('branch-id', 't1').textContent).toContain('已处理');
+    expect(rowOf('branch-id', 't1').querySelector('button')).toBeNull();
+    expect(rowOf('branch-id', 't2').dataset['transferPending']).toBe('outgoing');
+    expect(rowOf('branch-id', 't2').textContent).toContain('待 heir@example.test 接收');
+    expect(rowOf('branch-id', 't2').querySelector('[data-testid="notice-leftover-transfer"]')).toBeNull();
+    rowOf('pr-id', 'p9').querySelector<HTMLButtonElement>('[data-testid="notice-leftover-close"]')!.click();
+    await vi.waitFor(() => expect(leftover).toHaveBeenCalledTimes(2));
+    list = render().querySelector<HTMLElement>('[data-testid="notice-leftover"]')!;
+    expect(rowOf('pr-id', 'p9').dataset['handled']).toBe('true');
+    expect(rowOf('pr-id', 'p9').querySelector('button')).toBeNull();
   });
   it('不是管理员时遗留通知没有「逐条处置」', () => {
     const left: Notice = {
