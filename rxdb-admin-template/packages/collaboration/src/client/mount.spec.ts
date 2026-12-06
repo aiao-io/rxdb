@@ -378,6 +378,29 @@ vi.mock('./offline-shell.js', () => ({
   })
 }));
 vi.mock('./team-database.js', () => ({ openTeamDatabase: vi.fn() }));
+/** 概览与搜索页（ADMIN-US-247）的替身：每页一个元素，记下卸载。 */
+const overviewPages = vi.hoisted(() => ({ disposed: 0 }));
+vi.mock('./workbench-pages.js', () => ({
+  workbenchPages: () => {
+    const nodes = new Map<string, HTMLElement>();
+    const page = (name: string) => {
+      if (!nodes.has(name)) {
+        const node = document.createElement('div');
+        node.dataset['view'] = name;
+        nodes.set(name, node);
+      }
+      return nodes.get(name)!;
+    };
+    return {
+      dashboard: () => page('dashboard'),
+      search: () => page('search'),
+      sweep: () => undefined,
+      dispose: () => {
+        overviewPages.disposed += 1;
+      }
+    };
+  }
+}));
 vi.mock('./session.js', () => ({ authSession: vi.fn() }));
 
 h.judge.snapshotGrants = snapshotGrants;
@@ -1862,5 +1885,33 @@ describe('应用与工作台的数据模式比对（ADMIN-US-246 AC#6、AC#7）'
     other.postMessage({ type: 'schema-version', version: 3 });
     await vi.waitFor(() => expect(host.querySelector('[data-testid="schema-reload-prompt"]')).not.toBeNull());
     other.close();
+  });
+});
+
+describe('概览与搜索页（ADMIN-US-247）', () => {
+  it('AC#10 /dashboard、/search 是工作台的页面：按地址挂上，换地址换页，卸载时一并卸载', async () => {
+    overviewPages.disposed = 0;
+    const page = setup(member, '/dashboard');
+    await settle();
+    expect(page.view()).toBe('dashboard');
+    expect(page.host.dataset['section']).toBe('dashboard');
+    page.route.go('/search');
+    await settle();
+    expect(page.view()).toBe('search');
+    expect(page.route.navigate).not.toHaveBeenCalled();
+    page.dispose();
+    expect(overviewPages.disposed).toBe(1);
+  });
+
+  it('AC#7 离线进入此设备载入过的工作台：概览与搜索照常打开，不显示「需要联网」', async () => {
+    const page = setup(controller => {
+      member(controller);
+      controller.online = false;
+      controller.rememberedWorkbench.mockReturnValue(teamA);
+      controller.spaceLoadedOnDevice.mockReturnValue(true);
+    }, '/search');
+    await settle();
+    expect(page.view()).toBe('search');
+    expect(page.host.querySelector('[data-testid="space-online-required"]')).toBeNull();
   });
 });

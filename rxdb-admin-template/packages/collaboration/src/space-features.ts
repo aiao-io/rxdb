@@ -183,6 +183,8 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     reads: [],
     layers: ['menu', 'route', 'page'],
     entries: [
+      'space-dashboard',
+      'space-search',
       'space-my-changes',
       'space-history',
       'space-notifications',

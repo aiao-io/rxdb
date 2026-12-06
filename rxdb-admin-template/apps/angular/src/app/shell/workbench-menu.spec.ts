@@ -65,16 +65,20 @@ describe('本机数据的导航（ADMIN-US-237：/local 子树）', () => {
 
   it('工作台菜单：「数据」组是工作台库里的实体，其后按路由清单的已交付段生成、标识与顺序和清单相同，分「协作」「设置」两组；设置组只对持有 manage 的成员出现（ADMIN-US-237、ADMIN-US-238）', () => {
     const menu = buildSpaceMenu(grants('edit', 'manage'));
-    // 顶层的「我的修改」（ADMIN-US-231）排在「数据」组之后、各分组之前
+    // 顶层的概览、搜索（ADMIN-US-247）与「我的修改」（ADMIN-US-231）排在「数据」组之后、各分组之前
     expect(menu.map(group => group.id)).toEqual([
       'space-data',
+      'space-dashboard',
+      'space-search',
       'space-my-changes',
       'space-collaboration',
       'space-settings'
     ]);
-    const [data, myChanges, collaboration, settings] = menu;
+    const [data, dashboard, search, myChanges, collaboration, settings] = menu;
+    expect(dashboard).toMatchObject({ route: '/dashboard', testId: 'space-dashboard' });
+    expect(search).toMatchObject({ route: '/search', testId: 'space-search' });
     expect(myChanges).toMatchObject({ route: workbenchPath('my-changes'), testId: 'space-my-changes' });
-    expect(myChanges?.icon).toBeDefined();
+    for (const item of [dashboard, search, myChanges]) expect(item?.icon).toBeDefined();
     // 「数据」组（ADMIN-US-238）：工作台库里的实体，各指向站点根下的实体页；就是注册清单（ADMIN-US-246，planning 也在）
     expect(data?.children?.map(item => item.route)).toEqual(
       ['assets/Asset', 'assets/AssetCategory', 'assets/AssetEvent', 'planning/Milestone', 'planning/Project'].map(
@@ -98,6 +102,8 @@ describe('本机数据的导航（ADMIN-US-237：/local 子树）', () => {
     // 没有 manage 的成员：设置组整组不出现
     expect(buildSpaceMenu(grants()).map(group => group.id)).toEqual([
       'space-data',
+      'space-dashboard',
+      'space-search',
       'space-my-changes',
       'space-collaboration'
     ]);
@@ -110,7 +116,12 @@ describe('本机数据的导航（ADMIN-US-237：/local 子树）', () => {
 
   it('工作台菜单的分组标题来自协作包的 spaceMenuGroupLabels，与菜单项一样经 collaboration. 前缀翻译', () => {
     const translate = ((key: string) => `t(${key})`) as I18n['t'];
-    const [, myChanges, collaboration, settings] = buildSpaceMenu(grants('edit', 'manage'), translate);
+    const [, dashboard, search, myChanges, collaboration, settings] = buildSpaceMenu(
+      grants('edit', 'manage'),
+      translate
+    );
+    expect(dashboard?.label).toBe('t(collaboration.概览)');
+    expect(search?.label).toBe('t(collaboration.搜索)');
     expect(myChanges?.label).toBe('t(collaboration.我的修改)');
     expect(collaboration?.label).toBe(`t(collaboration.${spaceMenuGroupLabels.collaboration})`);
     expect(settings?.label).toBe(`t(collaboration.${spaceMenuGroupLabels.settings})`);
@@ -125,6 +136,8 @@ describe('本机数据的导航（ADMIN-US-237：/local 子树）', () => {
   it('授权未知时可以浏览：「数据」组、我的修改与协作组照常，「设置」组不出现（ADMIN-US-242 AC#4）', () => {
     expect(buildSpaceMenu({ status: 'unknown', permissions: [] }).map(group => group.id)).toEqual([
       'space-data',
+      'space-dashboard',
+      'space-search',
       'space-my-changes',
       'space-collaboration'
     ]);

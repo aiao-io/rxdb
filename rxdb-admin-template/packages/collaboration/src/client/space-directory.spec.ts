@@ -61,6 +61,8 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
     expect(spaceRoutes.map(route => route.path)).toEqual([
       'entities',
       'entities/:namespace/:name',
+      'dashboard',
+      'search',
       'my-changes',
       'changes',
       'changes/:id',
@@ -78,6 +80,8 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
     expect(deliveredSpaceRoutes.map(route => route.path)).toEqual([
       'entities',
       'entities/:namespace/:name',
+      'dashboard',
+      'search',
       'my-changes',
       'changes',
       'changes/:id',
@@ -105,6 +109,8 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
     expect(
       Object.fromEntries(spaceRoutes.filter(route => route.menu).map(route => [route.menu!.key, route.menu!.group]))
     ).toEqual({
+      'space-dashboard': 'top',
+      'space-search': 'top',
       'space-my-changes': 'top',
       'space-changes': 'collaboration',
       'space-branches': 'collaboration',
@@ -122,6 +128,8 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
     expect(Object.fromEntries(spaceRoutes.map(route => [route.path, route.feature]))).toEqual({
       entities: 'browse',
       'entities/:namespace/:name': 'browse',
+      dashboard: 'browse',
+      search: 'browse',
       'my-changes': 'browse',
       changes: 'browse-changes',
       'changes/:id': 'browse-changes',
@@ -173,8 +181,10 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       '/audit'
     ])
       expect(isWorkbenchPath(path)).toBe(true);
-    for (const path of ['/local', '/local/entities/assets/Asset', '/login', '/s', '/collaboration', '/dashboard'])
+    for (const path of ['/local', '/local/entities/assets/Asset', '/local/dashboard', '/login', '/s', '/collaboration'])
       expect(isWorkbenchPath(path)).toBe(false);
+    // 概览与搜索（ADMIN-US-247）是工作台的页面，不再重定向到本机数据子树
+    for (const path of ['/dashboard', '/search']) expect(isWorkbenchPath(path)).toBe(true);
   });
 });
 

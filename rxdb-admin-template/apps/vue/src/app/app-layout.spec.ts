@@ -149,18 +149,37 @@ describe('外壳布局：工作台与本机数据子树（ADMIN-US-237）', () =
     it('其余地址是工作台的菜单，链接在站点根下；设置组按位置信号里的授权出现', async () => {
       await mountAt('/entities/assets/Asset');
       // 顶层的「我的修改」（ADMIN-US-231）在「数据」组之后
-      expect(groups()).toEqual(['space-data', 'space-my-changes', 'space-collaboration']);
+      expect(groups()).toEqual([
+        'space-data',
+        'space-dashboard',
+        'space-search',
+        'space-my-changes',
+        'space-collaboration'
+      ]);
       expect(routes().every(route => !route.startsWith('/local'))).toBe(true);
       expect(routes()).toContain('/changes');
 
       enterWorkbench(['read', 'edit', 'manage']);
       await nextTick();
-      expect(groups()).toEqual(['space-data', 'space-my-changes', 'space-collaboration', 'space-settings']);
+      expect(groups()).toEqual([
+        'space-data',
+        'space-dashboard',
+        'space-search',
+        'space-my-changes',
+        'space-collaboration',
+        'space-settings'
+      ]);
       expect(routes()).toContain('/members');
 
       enterWorkbench(['read']);
       await nextTick();
-      expect(groups()).toEqual(['space-data', 'space-my-changes', 'space-collaboration']);
+      expect(groups()).toEqual([
+        'space-data',
+        'space-dashboard',
+        'space-search',
+        'space-my-changes',
+        'space-collaboration'
+      ]);
     });
 
     it('在工作台与本机数据之间往返，侧栏跟着换', async () => {

@@ -24,8 +24,37 @@ export {
   teamDatabaseOptions,
   type TeamDatabaseFactory,
   type TeamDatabaseOpenOptions,
-  type TeamScope
+  type TeamScope,
+  type TeamSearchStatus
 } from './client/team-database.js';
+// 工作台的概览、搜索与命令面板（ADMIN-US-247）：概览与搜索页由协作界面按工作台路由挂载；命令面板的数据记录来源由工作台布局登记
+export {
+  mountWorkbenchDashboard,
+  type WorkbenchDashboardData,
+  type WorkbenchDashboardOptions
+} from './client/workbench-dashboard.js';
+export {
+  entityPagePath,
+  pendingReviewCount,
+  visibleWorkbenchEntities,
+  type WorkbenchEntity,
+  type WorkbenchEntityVisibility
+} from './client/workbench-overview.js';
+export {
+  workbenchRecordSource,
+  workbenchSearchEngine,
+  type WorkbenchPaletteItem,
+  type WorkbenchRecordSource
+} from './client/workbench-palette.js';
+export {
+  mountWorkbenchSearch,
+  type SearchHit,
+  type SearchPhase,
+  type WorkbenchSearchAvailability,
+  type WorkbenchSearchEngine,
+  type WorkbenchSearchHandle,
+  type WorkbenchSearchOptions
+} from './client/workbench-search.js';
 export * from './model.js';
 // 主干保护的三档（ADMIN-US-243）：档位由阶段配置推导，可信初始化、邀请的默认角色与一步送审都用这两个函数
 export { protectionOf, stagesFor, type ProtectionLevel } from './protection.js';

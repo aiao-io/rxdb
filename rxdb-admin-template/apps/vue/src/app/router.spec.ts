@@ -62,14 +62,14 @@ describe('工作台的路由（ADMIN-US-237，D-25：占用站点根下的业务
 
   it('清单里登记、页面还没交付的段与未知地址回到工作台的第一个页面，保留查询与片段', async () => {
     for (const route of spaceRoutes.filter(item => !item.page))
-      expect((await visit(`/${route.path}?tab=1#frag`)).fullPath, route.path).toBe('/entities?tab=1#frag');
-    expect((await visit('/unknown/page')).fullPath).toBe('/entities');
+      expect((await visit(`/${route.path}?tab=1#frag`)).fullPath, route.path).toBe('/dashboard?tab=1#frag');
+    expect((await visit('/unknown/page')).fullPath).toBe('/dashboard');
   });
 
-  it('站点根重定向到 /entities（再由实体壳转到第一个实体），保留查询与片段：邀请链接 /#join=… 要带到「还不是成员」页', async () => {
+  it('AC#10 站点根落到工作台的概览 /dashboard（ADMIN-US-247），保留查询与片段：邀请链接 /#join=… 要带到「还不是成员」页', async () => {
     const landed = await visit('/?tab=1#join=abc');
-    expect(landed.fullPath).toBe('/entities?tab=1#join=abc');
-    expect(landed.matched).toEqual(['/', '/entities']);
+    expect(landed.fullPath).toBe('/dashboard?tab=1#join=abc');
+    expect(landed.matched).toEqual(['/', '/dashboard']);
   });
 
   it('实体页：工作台的 /entities/:namespace/:name 在工作台布局下，本机数据的在 /local 下，各自一套实体壳与列表页', async () => {
@@ -97,28 +97,25 @@ describe('本机数据（未同步）子树 /local（ADMIN-US-237 步骤二）',
   it('开始页是 /local 的索引页，不是站点根', async () => {
     const local = routes.find(route => route.path === '/local');
     expect(local?.children?.map(route => route.path)).toEqual(['', 'dashboard', 'entities', 'search', 'backup']);
-    expect(routes.find(route => route.path === '/')?.children?.map(route => route.path)).not.toContain('dashboard');
+    expect(routes.find(route => route.path === '/')?.children?.map(route => route.path)).not.toContain('local');
   });
 });
 
-describe('过渡重定向：/dashboard、/search、/backup 到本机数据的同名页面（保留查询与片段）', () => {
-  it.each(['dashboard', 'search'])('/%s 到 /local/%s', async name => {
-    const landed = await visit(`/${name}?tab=1#frag`);
-    expect(landed.fullPath).toBe(`/local/${name}?tab=1#frag`);
-    expect(landed.redirectedFrom).toBe(`/${name}?tab=1#frag`);
-    expect(landed.matched).toEqual(['/local', `/local/${name}`]);
+describe('过渡重定向已全部下线：概览、搜索（ADMIN-US-247）与备份（ADMIN-US-268）都是工作台的页面', () => {
+  it.each(['dashboard', 'search'])('/%s 在工作台布局下', async name => {
+    expect(await visit(`/${name}`)).toMatchObject({ fullPath: `/${name}`, matched: ['/', `/${name}`] });
   });
 });
 
 describe('旧地址（ADMIN-US-237 AC#6）：到站点根下的同名页面，保留查询参数与邀请片段', () => {
   it.each([
-    ['/s', '/entities'],
-    ['/s/', '/entities'],
-    ['/s/a~app', '/entities'],
-    ['/collaboration', '/entities'],
-    ['/collaboration/', '/entities'],
-    ['/s#join=token', '/entities#join=token'],
-    ['/collaboration#join=token', '/entities#join=token'],
+    ['/s', '/dashboard'],
+    ['/s/', '/dashboard'],
+    ['/s/a~app', '/dashboard'],
+    ['/collaboration', '/dashboard'],
+    ['/collaboration/', '/dashboard'],
+    ['/s#join=token', '/dashboard#join=token'],
+    ['/collaboration#join=token', '/dashboard#join=token'],
     ['/s/a~app/changes', '/changes'],
     ['/s/a~app/changes/p1', '/changes/p1'],
     ['/s/a~app/changes/p1?tab=files#diff', '/changes/p1?tab=files#diff'],

@@ -55,6 +55,8 @@ import { tx, useTranslation, type Translate } from './translate.js';
 import { UnsavedInput } from './unsaved-input.js';
 import { usagePage, type UsageInput } from './usage-view.js';
 import { workbenchBackupPage } from './workbench-backup.js';
+import type { WorkbenchEntityVisibility } from './workbench-overview.js';
+import { workbenchPages } from './workbench-pages.js';
 /** 挂载协作界面时的选项；三端应用传入的内容对称。 */
 /** 本页自己的独占段：遮罩立即挡住，过这么久才显出来（ADMIN-US-250）。 */
 const ownGateRevealMs = 400;
@@ -94,6 +96,11 @@ export interface CollaborationOptions {
    * 联网时没打开过的页面离线也打得开。三端各自列出自己的懒加载路由；不给时只缓存已加载的资源。
    */
   prefetch?: () => Promise<unknown>;
+  /**
+   * 概览、搜索与命令面板里实体的可见范围（ADMIN-US-247）：侧栏列出的命名空间与所需权限的声明，与侧栏同一口径。不给时工作台副本注册的
+   * 实体都出现。
+   */
+  entityVisibility?: WorkbenchEntityVisibility;
 }
 
 /** 地址解析出的位置（ADMIN-US-237）。 */
@@ -133,6 +140,9 @@ const gateOperations: Readonly<Record<SpaceOperation | 'push', string>> = {
 const sectionViews: Readonly<Partial<Record<SpaceSection, CollaborationView>>> = {
   // 实体页：协作界面只渲染实体页上方的上下文区（ADMIN-US-238）
   entities: 'workspace',
+  // ADMIN-US-247：工作台的概览与搜索页
+  dashboard: 'dashboard',
+  search: 'search',
   'my-changes': 'my-changes',
   changes: 'prs',
   // ADMIN-US-253：分支页
@@ -552,6 +562,16 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     branches?.dispose();
     branches = undefined;
   };
+  /** 概览与搜索页（ADMIN-US-247）：同分支页，在重绘之间复用同一个元素；搜索暂不可用时的重试重新载入页面，带搜索插件重开工作台副本。 */
+  const overview = workbenchPages({
+    workbench,
+    controller,
+    navigate: path => options.route.navigate(path),
+    visibility: options.entityVisibility,
+    retrySearch: () => window.location.reload(),
+    translate: options.translate,
+    subscribeLanguage: options.subscribeLanguage
+  });
   /** 已交给离线外壳缓存过的工作台库：库打开之后才懒加载的资源（sqlite-wasm 等）也要缓存，离线冷启动才打得开。 */
   let offlinePrepared: unknown;
   const prepareOffline = () => {
@@ -692,6 +712,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     frame.hidden = !!layout.context && !layout.main.length && !alerts.childElementCount && !hint;
     if (myChanges && !layout.main.includes(myChanges.node)) dropMyChanges();
     if (branches && !layout.main.includes(branches.node)) dropBranches();
+    overview.sweep(layout.main);
     aside.hidden = !layout.aside.length;
     body.className =
       layout.aside.length ? 'grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]' : 'flex flex-col gap-4';
@@ -767,6 +788,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     if (view === 'workspace') return entityContext();
     if (view === 'my-changes') return myChangesRegions();
     if (view === 'branches') return branchesRegions();
+    if (view === 'dashboard' || view === 'search') return overviewRegions(view);
     const content = {
       prs: () => prs.view(),
       history: () =>
@@ -802,7 +824,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
             controller.changed();
           }
         })
-    }[view as Exclude<CollaborationView, 'workspace' | 'my-changes' | 'branches'>]();
+    }[view as Exclude<CollaborationView, 'workspace' | 'my-changes' | 'branches' | 'dashboard' | 'search'>]();
     return { ...empty, top, main: [...landed(), content] };
   }
   /**
@@ -853,6 +875,10 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   function branchesRegions(): Regions {
     return { aside: [], top: [], main: [offlineStatus(), ...landed(), branchesPage()] };
   }
+  /** 概览与搜索页（ADMIN-US-247）：自带标题，自己订阅、自己重绘；离线状态在它之上。离线照常打开，只读本机。 */
+  function overviewRegions(page: 'dashboard' | 'search'): Regions {
+    return { aside: [], top: [], main: [offlineStatus(), ...landed(), overview[page]()] };
+  }
   /**
    * 离线时（ADMIN-US-237 AC#5）：此设备上这个身份载入过的工作台不联网进入；没载入过（或首次载入没有完成）时说明首次进入需要联网。
    * 进入之后实体页、自定义页面与「我的修改」页与在线时同一个布局；依赖云端的页面写明需要联网。
@@ -892,6 +918,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     if (entered && view === 'my-changes') return myChangesRegions();
     // 分支页离线照常打开（AC#13）：仅在此设备的分支照常管理，云端入口写明需要联网
     if (entered && view === 'branches') return branchesRegions();
+    // 概览与搜索离线照常（ADMIN-US-247 AC#7）：只读本机，不发云端请求
+    if (entered && (view === 'dashboard' || view === 'search')) return overviewRegions(view);
     return { aside: [], top, main: [emptyState('refresh-cw', '正在进入工作台…')] };
   }
   /** 依赖云端的页面在离线时的说明（`space-online-required`，ADMIN-US-239）：这几个页面同一份，恢复联网后照常进入。 */
@@ -1378,6 +1406,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     dropUnavailable();
     dropMyChanges();
     dropBranches();
+    overview.dispose();
     controller.removeEventListener('change', sweepBranches);
     document.removeEventListener('click', closeMenus);
     host.removeEventListener('keydown', escapeMenus);

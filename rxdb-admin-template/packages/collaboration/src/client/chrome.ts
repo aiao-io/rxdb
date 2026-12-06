@@ -7,6 +7,8 @@ import { tx } from './translate.js';
 /** 进入工作台之后的分区，对应工作台路由清单里的段（ADMIN-US-237）。 */
 export type CollaborationView =
   | 'workspace'
+  | 'dashboard'
+  | 'search'
   | 'my-changes'
   | 'branches'
   | 'prs'

@@ -1,5 +1,5 @@
 import { useI18n } from '@aiao/rxdb-i18n-react';
-import { deliveredSpaceRoutes } from '@rxdb-admin-template/collaboration/auth';
+import { deliveredSpaceRoutes, workbenchHome } from '@rxdb-admin-template/collaboration/auth';
 import { Navigate, useLocation, useRouteError, type LazyRouteFunction, type RouteObject } from 'react-router-dom';
 import AppLayout from './app';
 import LoginPage from './pages/login-page';
@@ -24,10 +24,10 @@ function SearchLoadError() {
   );
 }
 
-/** 站点根与未知地址：工作台的概览（ADMIN-US-247）交付之前落到第一个实体页，保留查询与片段。 */
+/** 站点根与未知地址：落到工作台的概览（ADMIN-US-247 AC#10），保留查询与片段。 */
 function WorkbenchIndex() {
   const { search, hash } = useLocation();
-  return <Navigate to={{ pathname: '/entities', search, hash }} replace />;
+  return <Navigate to={{ pathname: workbenchHome, search, hash }} replace />;
 }
 
 /**
@@ -75,7 +75,7 @@ export const routes: RouteObject[] = [
       {
         lazy: lazyRoute(orUnreachable(() => import('./pages/space-page'))),
         children: [
-          // 站点根在概览（ADMIN-US-247）交付之前落到第一个实体页；保留查询与片段（邀请链接 `/#join=…` 要带到「还不是成员」页）
+          // 站点根落到概览（ADMIN-US-247 AC#10）；保留查询与片段（邀请链接 `/#join=…` 要带到「还不是成员」页）
           { index: true, Component: WorkbenchIndex },
           // 实体页（ADMIN-US-238）：与本机数据同一套实体壳与列表页，库来自工作台布局的 RxDBProvider（工作台库）
           entityRoutes(orUnreachable),
@@ -115,11 +115,7 @@ export const routes: RouteObject[] = [
           { path: 'backup', lazy: lazyRoute(() => import('./pages/backup-page')) }
         ]
       },
-      // 过渡重定向：工作台的概览与搜索（ADMIN-US-247）交付之前到本机数据的同名页面；/backup 已是工作台的备份页（ADMIN-US-268）
-      ...['dashboard', 'search'].map(path => ({
-        path,
-        lazy: lazyRoute(() => import('./pages/local-redirect'))
-      })),
+      // 概览、搜索（ADMIN-US-247）与备份（ADMIN-US-268）都已是工作台的页面，不再有到本机数据的过渡重定向
       // 旧地址（ADMIN-US-237 AC#6）：/s、/s/:空间/<段> 与 /collaboration 到工作台的同名页面，保留查询参数与邀请片段
       ...['s', 's/*', 'collaboration'].map(path => ({ path, lazy: lazyRoute(() => import('./pages/legacy-redirect')) }))
     ]

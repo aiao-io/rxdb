@@ -144,6 +144,7 @@ export function pushableBadgeOf(id: string): { readonly entity?: string } | unde
 /** 工作台菜单项的图标：按路由清单里的图标名映射。 */
 const SPACE_ICONS: Record<string, AdminIcon> = {
   'layout-dashboard': LayoutDashboard,
+  search: Search,
   'file-diff': FileDiff,
   'git-pull-request': GitPullRequest,
   'git-branch': GitBranch,

@@ -117,12 +117,19 @@ describe('团队库工厂', () => {
     });
   });
 
-  it('只装 history 插件，不装 working-tree、搜索与活动索引', () => {
+  it('装 history 与全文搜索插件（ADMIN-US-247），不装 working-tree 与活动索引', () => {
     const database = create();
     expect(database.getPlugins('history')).toHaveLength(1);
-    // working-tree 由协作包在连接前装上；搜索与活动索引是匿名工作台的功能
-    for (const name of ['workingTree', 'search', 'workbench-activity-index'])
-      expect(database.getPlugins(name)).toEqual([]);
+    expect(database.getPlugins('search')).toHaveLength(1);
+    // working-tree 由协作包在连接前装上；活动索引只在本机库里（工作台的概览不显示最近活动）
+    for (const name of ['workingTree', 'workbench-activity-index']) expect(database.getPlugins(name)).toEqual([]);
+  });
+
+  it('协作包要求不装搜索时（搜索的安装失败后重开，ADMIN-US-247 AC#6）：不装搜索插件，其余照旧', () => {
+    const database = createTeamDatabase(scope, identityOf(scope), { search: false });
+    opened.push(database);
+    expect(database.getPlugins('search')).toEqual([]);
+    expect(database.getPlugins('history')).toHaveLength(1);
   });
 
   it('返回的库尚未初始化，也没有连接适配器', async () => {

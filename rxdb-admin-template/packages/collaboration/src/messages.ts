@@ -2122,6 +2122,32 @@ export const collaborationEnglish: Record<string, string> = {
     'Invalid quota setting: must be a positive integer, and the share must be 1–100',
   '主干已有 {v0} 个版本：新设备首次进入需要下载全部历史':
     'Main has {v0} versions: a new device downloads the full history on first entry'
+  // 工作台的概览、搜索与命令面板（ADMIN-US-247）
+  概览: 'Overview',
+  搜索: 'Search',
+  记录数: 'Records',
+  '当前分支（{v0}）的记录数，含未推送的修改': 'Records on the current branch ({v0}), including unpushed changes',
+  '正在打开工作台副本…': 'Opening the workbench copy…',
+  '正在为搜索建立索引，完成后即可搜索': 'Building the search index. You can search once it finishes',
+  '{v0} 条': '{v0} records',
+  未推送: 'Unpushed',
+  分支状态: 'Branch status',
+  尚未检查: 'Not checked yet',
+  待拉取: 'To pull',
+  尚未读到: 'Not loaded yet',
+  待我审核: 'Awaiting my review',
+  记录搜索失败: 'Record search failed',
+  '范围是当前分支在此设备上的数据，含未推送的修改':
+    'Searches this device’s data on the current branch, including unpushed changes',
+  输入关键词搜索记录: 'Type a keyword to search records',
+  搜索记录: 'Search records',
+  '搜索暂不可用：此工作台副本没有装上搜索': 'Search is unavailable: search is not installed in this workbench copy',
+  '搜索暂不可用：为搜索建立索引失败（{v0}）。实体页、概览、推送与拉取照常可用':
+    'Search is unavailable: building the search index failed ({v0}). Entity pages, the overview, push and pull still work',
+  加载更多: 'Load more',
+  '正在搜索…': 'Searching…',
+  '搜索失败：{v0}': 'Search failed: {v0}',
+  没有找到匹配的记录: 'No matching records'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(
