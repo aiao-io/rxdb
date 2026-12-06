@@ -235,11 +235,12 @@ test(
 );
 
 test(
-  '多级审批两个阶段各需 1 人，除管理员外合格的审核者只有 1 人：「主干保护」页写明一人只计一个阶段时刚好够、他们自己发起的变更请求凑不齐全部阶段，并给出出路（ADMIN-US-263 AC#3 场景二的「主干保护」页警告）',
+  '多级审批两个阶段各需 1 人，除管理员外合格的审核者只有 1 人：「主干保护」页写明一人只计一个阶段时刚好够、他们自己发起的变更请求凑不齐全部阶段，并给出出路；管理员发起、审核者批准之后，缺人的阶段写明没有可以批准的成员，管理员看到两条出路、编辑者只看到说明与管理员名单（ADMIN-US-263 AC#3 场景二）',
   bilingual,
-  async ({ page, request }) => {
-    const fixture = await roleFixture(request);
-    const { admin, merger } = fixture.accounts;
+  async ({ page, browser, baseURL }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request);
+    const { admin, merger, reviewer, editor } = fixture.accounts;
     await login(page, admin);
     await enterWorkbench(page);
     // 合并者降为编辑者：持有审核权的只剩管理员与审核者
@@ -264,5 +265,32 @@ test(
     const warning = page.getByTestId('protection-coverage');
     await expect(warning).toHaveAttribute('data-severity', 'self-review');
     await expect(warning.getByTestId('protection-outlet')).toHaveCount(3);
+
+    // 管理员发起变更请求，唯一合格的审核者批准（计入初审）：复核没有任何还能批准的成员（管理员是作者，进排除名单）
+    const request = await submitted({ page, id: admin.id }, fixture, `凑不齐-${randomUUID().slice(0, 6)}`);
+    const jia = await accountContext(browser, baseURL, reviewer);
+    await act(jia.page, fixture.workbench, approval(request));
+    await openPr(page, reviewing(request.title));
+    await expect(stageRow(page, 'first')).toContainText(met('初审', 1), live);
+    const missing = stageRow(page, 'second');
+    await expect(missing).toContainText(short('复核', 0), live);
+    await expect(missing.getByTestId('stage-no-approver')).toHaveText(t('当前没有可以批准此变更的成员'), live);
+    await expect(missing.getByTestId('stage-outlet-invite')).toBeVisible();
+    await expect(missing.getByTestId('stage-outlet-protection')).toBeVisible();
+    await expect(missing.getByTestId('stage-admins')).toHaveCount(0);
+    // 编辑者看到同样的说明与管理员名单，没有两个入口
+    const other = await accountContext(browser, baseURL, editor);
+    await openPr(other.page, reviewing(request.title));
+    const seen = stageRow(other.page, 'second');
+    await expect(seen.getByTestId('stage-no-approver')).toBeVisible(live);
+    await expect(seen.getByTestId('stage-admins')).toContainText(admin.email);
+    await expect(other.page.getByTestId('stage-outlet-invite')).toHaveCount(0);
+    await expect(other.page.getByTestId('stage-outlet-protection')).toHaveCount(0);
+    // 「修改主干保护」打开「主干保护」页，那里仍是同一条警告
+    await missing.getByTestId('stage-outlet-protection').click();
+    await expect(page).toHaveURL(/\/protection$/);
+    await expect(page.getByTestId('protection-coverage')).toHaveAttribute('data-severity', 'self-review');
+    await jia.context.close();
+    await other.context.close();
   }
 );
