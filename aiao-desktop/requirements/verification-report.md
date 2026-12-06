@@ -1,5 +1,11 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 备忘录与 Dock 合并候选的产品门禁和冷启动
+
+冻结提交 `ea0300d89` 上，串行 `aiao-desktop:verify` **未通过**（退出 **1**，30m 50s，本机缓存 53/76）。桌面 Chromium **77/77**，零重试。失败目标：`aiao-desktop:gateway-browser-test`。 [main-PAKCHRAE.js 产品门禁回执](evidence/2026-12-06/product-verify-notes-dock-candidate.json)。
+
+聚合结束后单独在同一固定入口运行 Brotli 门禁：30 次冷启动 P95 **2892 ms**（门槛 3000 ms），30 次热打开 P95 **54 ms**，**通过**（退出 **0**）。冻结 Web 副本和实际 Web 构建的 638 个文件全程一致；本地 Aiao Code 在聚合内从 Nx 缓存恢复后，文件从 736 个变为 755 个但入口与主模块摘要不变，主冒烟期间、聚合结束以及性能采样后的清单一致。[环境、指纹和 60 次原始测量](evidence/2026-12-06/launch-latency-notes-dock-candidate.json)。仅覆盖该本机候选，不代表最新全仓 affected、整机断网、Windows、异机或线上发布通过。
+
 ## 2026-12-06 Mac 断网交接增补主程序权限检查
 
 现有预留套件仍通过，只读检查没有启动应用。临时副本主程序在字节摘要不变的前提下，`0644` 拒绝、恢复 `0755` 后通过；Tauri 工具 **104/104**，lint 通过。预留 HOME 仍为空，没有首启或重开回执。[对照与原始日志摘要](evidence/2026-12-06/macos-offline-kit-executable-preflight.json)。
