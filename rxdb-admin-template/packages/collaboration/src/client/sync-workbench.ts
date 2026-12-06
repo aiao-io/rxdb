@@ -570,6 +570,8 @@ export class SyncWorkbench {
   #permissionSince: number | null = null;
   /** 权限变化条目此刻覆盖的角色变更通知（{@link SyncWorkbench.#followNoticeReads}） */
   #covered: readonly string[] = [];
+  /** 「分支已移交」条目上一次承接的通知（ADMIN-US-254 AC#9）：条目消失时这些通知记进待补发的已读。 */
+  #transferHeld: readonly string[] = [];
   /** 正在补发已读 */
   #sendingReads = false;
   /** 按实体的未推送记录数（与 ↑N 同一次读取）。 */
@@ -2410,25 +2412,25 @@ export class SyncWorkbench {
     const { user, workspace } = controller ?? {};
     if (!controller || !user || !workspace) {
       this.#covered = [];
+      this.#transferHeld = [];
       return;
     }
     const scope = { userId: user.id, teamId: workspace.teamId, appId: workspace.appId };
     const notices = controller.snapshot?.notifications ?? [];
     const read = new Set(notices.filter(notice => notice.read).map(notice => notice.id));
     const stored = pendingReads(this.#deps.storage, scope);
-    const released = !covering && grants === 'known' ? this.#covered : [];
+    // 「分支已移交」条目随另存或放弃消失：它承接过的通知不再由条目承接，记进待补发的已读
+    const transferHeld = transferredNotices(items, notices, user.id);
+    const transferReleased = this.#transferHeld.filter(id => !transferHeld.includes(id));
+    this.#transferHeld = transferHeld;
+    const released = [...(!covering && grants === 'known' ? this.#covered : []), ...transferReleased];
     const pending = [...new Set([...stored, ...released])].filter(id => !read.has(id));
     this.#covered = covering ? coveredNotices(notices) : [];
     if (pending.length !== stored.length || pending.some((id, index) => id !== stored[index]))
       writePendingReads(this.#deps.storage, scope, pending);
     // 已合并分支的条目在的期间，这次合并的通知同样不列出、不计未读（ADMIN-US-235 AC#3）；条目关闭或放弃时记进待补发的已读
     // 「分支已移交」条目在的期间，这次移交的「已被接收」通知同样不列出、不计未读（ADMIN-US-254 AC#9）；条目随另存或放弃消失时记进待补发的已读
-    controller.holdNotices([
-      ...this.#covered,
-      ...pending,
-      ...mergedNotices(items, notices),
-      ...transferredNotices(items, notices, user.id)
-    ]);
+    controller.holdNotices([...this.#covered, ...pending, ...mergedNotices(items, notices), ...transferHeld]);
     if (pending.length && controller.online && !this.#sendingReads) void this.#sendReads(controller, scope, pending);
   }
 
