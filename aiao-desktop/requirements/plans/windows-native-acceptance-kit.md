@@ -6,6 +6,8 @@
 
 安装与同 schema 生命周期验收使用包含原生启动重试的 `0.1.1` → `0.1.2` 双版本套件（`2e67cc95f`）。两包都保留运行中禁止覆盖和卸载删库保护，内嵌应用是 x64，应用标识相同，PE 版本为 `0.1.1.0` 和 `0.1.2.0`。解包的 EXE 已与 [macOS 当前候选](../evidence/2026-12-06/macos-inactive-window-paint.json) 核对入口 `main-6JRYQMC3.js`、样式、schema 模块和初始工作区卷。两包均未正式签名，实际 schema 都是 `2026120502`；不同 schema 或故障重试另按下文验收。不要混用同版本旧包。[安装器文件与 SHA-256](../evidence/2026-12-06/windows-native-current-startup-candidate-pair.json)
 
+这两份安装器都不含后续的原生拖出实现。验证[跨窗口拖入系统文件资源管理器](native-file-drag-acceptance.md)需用另一份较新的隔离候选和独立测试账户或设备快照，不覆盖这套生命周期验收的起点。
+
 候选存放在仓库的 `dist/aiao-desktop/windows-lifecycle-2e67cc95f/`。将两份安装器一并带到授权测试机；该目录是本地构建输出，不是下载地址。复制后先在该目录用 PowerShell 核对摘要：
 
 ```powershell
