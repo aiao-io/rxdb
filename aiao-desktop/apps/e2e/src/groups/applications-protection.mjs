@@ -1,3 +1,5 @@
+import { expect } from 'playwright/test';
+
 import { showsIconAsset } from '../harness/apps.mjs';
 
 /** 预装应用包的磁盘保护（ADESK-US-205 阶段 B）：Finder 与终端结论一致，包在所有写路径下保持不变。 */
@@ -46,8 +48,22 @@ export const applicationsProtection = {
     const refusal = await toastText();
     result.finderRefusesMoveToTrash = (await item.count()) === 1;
     result.finderRefusalExplains = refusal.includes('can’t be moved to the Trash') && refusal.includes('preinstalled');
+
+    // 用普通文件准备非空废纸篓，不依赖出厂样例。
+    const name = 'trash-protection-probe.txt';
+    await finder.locator('[data-place="Desktop"]').click();
+    await expect(finder).toHaveAttribute('aria-label', 'Desktop');
+    await finder.locator('[data-body]').drop({ files: { name, mimeType: 'text/plain', buffer: Buffer.from('probe') } });
+    const probe = finder.locator(`[data-name="${name}"]`);
+    await probe.click({ button: 'right' });
+    await page.getByRole('menuitem', { name: 'Move to Trash', exact: true }).click();
+    await expect(probe).toHaveCount(0);
+    await finder.locator('[data-place="Applications"]').click();
+    await expect(item).toBeVisible();
+
     const trash = page.locator('#dock .di[data-app="trash"]');
     const art = trash.locator('.art svg');
+    await expect(art).toHaveAttribute('data-icon', 'app-trash-full');
     const full = await showsIconAsset(art, 'app-trash-full.webp');
     await trash.click({ button: 'right' });
     await page.locator('#layer-menu .pop .mi', { hasText: 'Empty Trash' }).click();

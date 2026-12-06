@@ -179,12 +179,19 @@ export const contentActions = {
     const imageName = 'Screenshot 2026-07-27 at 4.34.11 PM.png';
     await helpers.desktopIcon(imageName).dblclick();
     preview = helpers.win('preview');
-    await expect(preview.locator('[data-pv-image]')).toBeVisible();
+    const image = preview.locator('[data-pv-image]');
+    await expect(image).toBeVisible();
+    const naturalWidth = await image.evaluate(async picture => {
+      await picture.decode();
+      return picture.naturalWidth;
+    });
     const imageViewport = preview.locator('[data-pv-image-viewport]');
     const imageFits = () => fits(imageViewport, 'img');
     await expect.poll(imageFits).toBe(true);
+    await preview.getByRole('button', { name: 'Zoom Out' }).click();
+    await expect(image).not.toHaveCSS('width', `${naturalWidth}px`);
     await preview.getByRole('button', { name: 'Actual Size' }).click();
-    await expect(preview.locator('[data-pv-image]')).toHaveCSS('width', '1440px');
+    await expect(image).toHaveCSS('width', `${naturalWidth}px`);
     await page.keyboard.press('ControlOrMeta+9');
     await preview.getByRole('button', { name: 'Rotate Right' }).click();
     await expect.poll(imageFits).toBe(true);

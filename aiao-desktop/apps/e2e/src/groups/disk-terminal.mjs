@@ -271,11 +271,15 @@ export const diskTerminal = {
         () => true,
         () => false
       );
-    await desktopIcon('Screenshot 2026-07-27 at 4.34.11 PM.png').dblclick();
+    const screenshot = 'Screenshot 2026-07-27 at 4.34.11 PM.png';
+    await desktopIcon(screenshot).dblclick();
     diskState.previewShowsImage = await page
       .waitForFunction(
-        () => document.querySelector('.win[data-app="preview"] img[data-pv-image]')?.naturalWidth === 1440,
-        undefined,
+        name => {
+          const image = document.querySelector('.win[data-app="preview"] img[data-pv-image]');
+          return image instanceof HTMLImageElement && image.alt === name && image.complete && image.naturalWidth > 0;
+        },
+        screenshot,
         { timeout: 10_000 }
       )
       .then(
