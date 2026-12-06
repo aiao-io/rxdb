@@ -30,7 +30,7 @@
 
 1. **Tauri 原生验收与发布**：[Q6/Q7/Q8](2026-12-01-unfinished-stories-review.md#拍板结果)仍待决定（引擎矩阵、发行渠道与签名、Windows 证据来源）。[EPIC-005](../epics/ADESK-EPIC-005.md) 已有 macOS arm64 候选安装、数据迁移与生命周期实测。同一台 Mac 可完成[整机断网首启、存稿及重开](macos-native-acceptance-kit.md)，须在机器旁断开实际网络链路；宿主进程禁网不能替代。Windows 双版本只完成交叉构建和解包，待[实机执行](windows-native-acceptance-kit.md)。正式平台签名、macOS 公证、官方更新源及正式包复验均未完成。
 2. **US-108 读屏验收**：VoiceOver V01～V14 与 AC#6 保持 ⬜，用户 2026-11-15 明确「跳过，未来再说」，延期记录在 [voiceover-deferral.json](../evidence/2026-11-15/voiceover-deferral.json)。纯键盘与 ARIA 自动验收已完成并归档。
-3. **局域网两机实测**：US-210 AC#3/#4、US-213 AC#11/#12/#14/#16、US-214 AC#12、US-215 AC#1/#7，以及 Aiao Code US-413 的编辑器局域网延迟，见 [LAN 验收套件](lan-acceptance-kit.md)。US-214 AC#14 是 Pull 后清理，当前待同一候选的聚合复验，不是异机延迟条款；AC#17 已通过。本机档延迟、双域隔离和网关回归不能替代局域网结果。US-413 需另取「网关推送 → 打开的编辑器内容一致」样本，不能复用 US-214 的「捕获 → 桌面 RxDB 行可见」样本。
+3. **局域网两机实测**：US-210 AC#3/#4、US-213 AC#11/#12/#14/#16、US-214 AC#12、US-215 AC#1/#7，以及 Aiao Code US-413 的编辑器局域网延迟，见 [LAN 验收套件](lan-acceptance-kit.md)。US-214 AC#14 是 Pull 后清理，已用同一候选的两份正式构建与真实网关[定向复验](../evidence/2026-12-06/current-web-candidate-targeted-verification.json)，不是异机延迟条款；AC#17 已通过。本机档延迟、双域隔离和网关回归不能替代局域网结果。US-413 需另取「网关推送 → 打开的编辑器内容一致」样本，不能复用 US-214 的「捕获 → 桌面 RxDB 行可见」样本。
 4. **生产发布放行**：最新 Web 候选需另行授权，按 [路线图](../roadmap.md#当前顺序2026-12-06) 先处理生产自定义域对入口的 Analytics 改写，验证旧部署，再发布新候选并验两域及真实 Aiao Code；本地 dry-run 不改变生产。真实账号与批准目录的运营条目仍按各自的生产验收口径保留。
 5. **历史提案不要当作现行阻塞**：P0-2 已由 [US-013](../stories/platform/ADESK-US-013-first-load-byte-gate.md) 交付；[P2-2](2026-12-01-first-load-optimization.md#p2-2-深水区boot-链与-rxdb-瘦身调研项收益中等风险中等) 的归因与计量已完成，D-21 保持不变。A07 的堆测量和阈值证据已归档；后续优化不抵扣上面的明确验收项。
 
