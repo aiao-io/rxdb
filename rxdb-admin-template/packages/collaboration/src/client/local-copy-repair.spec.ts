@@ -162,6 +162,7 @@ describe('「本机副本需要修复」条目（ADMIN-US-236 AC#1、AC#3）', (
   it('重新载入：写明将保留的未推送条数与涉及的分支；损坏的是当前分支时挂在它上面并拦它的命令；详情不带平台消息', () => {
     const item = localCopyItem({
       subkind: 'reload',
+      unfinished: false,
       cause: 'commit_graph_corrupted',
       at: 7,
       unpushed: 5,
@@ -189,6 +190,7 @@ describe('「本机副本需要修复」条目（ADMIN-US-236 AC#1、AC#3）', (
     expect(JSON.stringify(item)).not.toMatch(/corrupted at|Commit graph/);
     const none = localCopyItem({
       subkind: 'reload',
+      unfinished: false,
       cause: 'main-off-chain',
       at: 7,
       unpushed: 0,
@@ -209,6 +211,7 @@ describe('「本机副本需要修复」条目（ADMIN-US-236 AC#1、AC#3）', (
   it('同一子类再登记：产生时间不变，拦当前分支的那次保留，成因并列', () => {
     const first = localCopyItem({
       subkind: 'reload',
+      unfinished: false,
       cause: 'commit_graph_corrupted',
       at: 1,
       unpushed: 1,
@@ -219,6 +222,7 @@ describe('「本机副本需要修复」条目（ADMIN-US-236 AC#1、AC#3）', (
     });
     const later = localCopyItem({
       subkind: 'reload',
+      unfinished: false,
       cause: 'main-off-chain',
       at: 9,
       unpushed: 3,

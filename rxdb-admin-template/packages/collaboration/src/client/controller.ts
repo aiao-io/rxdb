@@ -3907,7 +3907,11 @@ export class CollaborationController extends EventTarget {
     this.changed();
   }
   /** 需要重新载入的条目事实：此设备上这个工作台各分支本机记录里的 ↑N 之和与有修改的分支名；损坏的是当前分支时带上它。 */
-  private reloadFacts(fault: LocalCopyFault, userId: string, workspace: SpaceKey): LocalCopyFacts {
+  private reloadFacts(
+    fault: LocalCopyFault,
+    userId: string,
+    workspace: SpaceKey
+  ): Extract<LocalCopyFacts, { subkind: 'reload' }> {
     const entries = this.tasks.ledger.list(userId).filter(entry => sameSpace(entry.context, workspace));
     const pending = entries.filter(entry => entry.unpushed > 0);
     const open = this.task;
@@ -3920,7 +3924,8 @@ export class CollaborationController extends EventTarget {
       branches: pending.map(entry => entry.name || tx('主干')),
       current: corrupted ? { taskId: open.context.taskId, name: open.name || tx('主干') } : null,
       branchId: fault.branchId,
-      commitId: fault.commitId
+      commitId: fault.commitId,
+      unfinished: false
     };
   }
   /** 修复完成之后重开（被另一个标签页的重新载入遮住的这一页）：撤遮罩，按进入工作台的路径重开库、定位置。 */
@@ -4022,6 +4027,16 @@ export class CollaborationController extends EventTarget {
     const pack = await this.tasks.repairStore?.get(scope);
     if (pack?.kind !== 'reload' || pack.step === 'exported') return;
     this.gate = { reason: 'repairing' };
+    // 需要处理里的条目同样标明修复未完成、动作换成「继续修复」（AC#6）
+    const unfinished = {
+      subkind: 'reload',
+      cause: 'repair-unfinished',
+      branchId: null,
+      commitId: null,
+      entryCount: null
+    } as const;
+    const facts = this.reloadFacts(unfinished, scope.userId, scope);
+    this.queueLocalCopy({ type: 'found', item: localCopyItem({ ...facts, unfinished: true }) });
     this.changed();
   }
   /** 排一条登记，同一条目标识的合并（{@link takeLocalCopyReports}）；换了工作台时先清掉之前的。 */

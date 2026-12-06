@@ -21,9 +21,13 @@ export const testPointsKey = '__adminCollaborationTestPoints';
  * - `switch-branch`：切到此设备已有的分支（ADMIN-US-249 AC#15）时，调平台切换分支之前：抛错以注入平台拒绝切换（位置与本机记录都不变）。
  * - `search-install`：带搜索插件连接工作台副本（ADMIN-US-247 AC#6）时，正在为搜索建立索引、连接之前：停住以观察「正在为搜索建立索引」，
  *   抛错以注入索引建立失败（随后不带搜索重开，搜索页写明暂不可用并给出重试）。
+ * - `commit-graph`：工作台副本切入一条分支、在当前分支上存版本、放弃与导出版本之前（ADMIN-US-236 AC#3、AC#7），带着
+ *   {@link CommitGraphTestDetail} 调用：抛出平台版本图损坏的那种错误（`code` 为 `commit_graph_corrupted`、带 `branchId`）以注入
+ *   某条分支的版本记录损坏——与平台损坏时一样，切入、存版本、放弃与导出被拒，读状态与差异照常。浏览器里没有别的办法弄坏版本图。
  */
 export type TestPoint =
   | 'carry-written'
+  | 'commit-graph'
   | 'pull-landing'
   | 'first-load-page'
   | 'push-commit'
@@ -49,16 +53,38 @@ export type TestLimit =
   | 'app-schema-version'
   | 'my-changes-page-size';
 
+/** `commit-graph` 注入点收到的现场：要做的操作与它针对的平台分支（切入时是目标分支，其余是当前分支）。 */
+export interface CommitGraphTestDetail {
+  readonly operation: 'switch' | 'commit' | 'discard' | 'export';
+  readonly branchId: string;
+}
+
 /**
- * 走到一个测试注入点：页面上挂了同名的函数时调用它并等它结束，没有挂就立即结束。
+ * 走到一个测试注入点：页面上挂了同名的函数时带着现场调用它并等它结束，没有挂就立即结束。
+ *
+ * @param point - 步骤
+ * @param detail - 交给注入函数的现场（只有个别注入点有）
+ */
+export async function reachTestPoint(point: TestPoint, detail?: CommitGraphTestDetail): Promise<void> {
+  const hook = testPointHook(point);
+  if (hook) await hook(detail);
+}
+
+/**
+ * 页面上是否挂了这个注入点：现场要额外读库才能取得时，先问它，生产页面不为注入点多读一次。
  *
  * @param point - 步骤
  */
-export async function reachTestPoint(point: TestPoint): Promise<void> {
+export function hasTestPoint(point: TestPoint): boolean {
+  return testPointHook(point) !== null;
+}
+
+/** 页面上挂的同名注入函数；没有时为 null。 */
+function testPointHook(point: TestPoint): ((detail: unknown) => unknown) | null {
   const points: unknown = Reflect.get(globalThis, testPointsKey);
-  if (typeof points !== 'object' || points === null) return;
+  if (typeof points !== 'object' || points === null) return null;
   const hook: unknown = Reflect.get(points, point);
-  if (typeof hook === 'function') await (hook as () => unknown)();
+  return typeof hook === 'function' ? (hook as (detail: unknown) => unknown) : null;
 }
 
 /**

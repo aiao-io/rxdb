@@ -181,13 +181,14 @@ let pageSequence = 0;
  *
  * @remarks
  * 已在工作台里时站内导航不会让内核再收到控制器的变化，内核进入工作台时读意图的那一次已经过去；本页是意图的落点，在这里补读。
- * 工作台还在首次载入时不取，留给内核在载入结束之后读；意图读一次即清，两处不会各切一次。
+ * 工作台还在首次载入或定位置时不取，留给内核在定位置之后读；意图读一次即清，两处不会各切一次。
  *
  * @param controller - 内核持有的协作控制器
  */
 function followGotoPush(controller: MyChangesController): void {
   const userId = controller.user?.id;
-  if (!userId || !controller.workspace || !controller.snapshot || controller.spaceLoading) return;
+  // 位置还没定（进入工作台的定位置还在进行）时不取，留给内核在定位置之后读（同 `SyncWorkbench` 的同名处理）
+  if (!userId || !controller.workspace || !controller.snapshot || controller.spaceLoading || !controller.task) return;
   const taskId = takeGotoPush(window.sessionStorage, userId);
   if (!taskId || controller.task?.context.taskId === taskId) return;
   void controller.openTask(taskId).catch((error: unknown) => controller.failure(error));
