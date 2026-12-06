@@ -24,11 +24,14 @@ export type LocalCopyFacts =
       /** 平台给出的分支与版本标识（技术详情） */
       readonly branchId: string | null;
       readonly commitId: string | null;
+      /** 重新载入在中途被打断（修复包已过了导出那一步）：条目标明修复未完成，动作换成「继续修复」（AC#6） */
+      readonly unfinished: boolean;
     };
 
 /**
  * 「本机副本需要修复」条目（`kind` 为 `local-copy`，标识 `local-copy:<子类>`，同一工作台同一子类只有一条）：原因写明发生了什么与
- * 修改的去向，技术详情只有成因码与标识。误写的动作是「搬到新分支」，重新载入的是「重新载入本机副本」。
+ * 修改的去向，技术详情只有成因码与标识。误写的动作是「搬到新分支」，重新载入的是「重新载入本机副本」；重新载入在中途被打断时
+ * 条目标明修复未完成，动作是「继续修复」。
  *
  * @param facts - 子类与事实
  * @returns 条目
@@ -55,6 +58,17 @@ export function localCopyItem(facts: LocalCopyFacts): AttentionItem {
   const details: AttentionDetail[] = [{ label: '错误码', value: facts.cause }];
   if (facts.branchId) details.push({ label: '分支', value: facts.branchId });
   if (facts.commitId) details.push({ label: '版本', value: facts.commitId });
+  if (facts.unfinished)
+    return {
+      ...base,
+      branchId: null,
+      branchName: null,
+      reason: '本机副本修复未完成：导出的修改仍在此设备上，修复完成之前不能编辑；点继续修复，结果与一次做完相同',
+      values: {},
+      actions: [attentionActions.resume],
+      details,
+      blocks: false
+    };
   return {
     ...base,
     branchId: facts.current?.taskId ?? null,

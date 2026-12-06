@@ -84,6 +84,17 @@ const results = (page: Page) => page.getByTestId('search-result');
 const syncItem = (page: Page, item: string) => page.locator(`[data-testid="dashboard-sync-item"][data-item="${item}"]`);
 const metricCard = (page: Page, entity: string) =>
   page.locator(`[data-testid="dashboard-metric-card"][data-entity="${entity}"]`);
+/** 变更请求页的分组按钮（ADMIN-US-265）。 */
+const changeGroup = (page: Page, key: string) =>
+  page.locator(`[data-testid="change-request-group"][data-group="${key}"]`);
+
+/** 变更请求页停在「待我审核」分组：该组按下、写 1 条，列表就是那 1 条送审的变更请求。 */
+async function expectReviewGroup(page: Page): Promise<void> {
+  await expect(changeGroup(page, 'review')).toHaveAttribute('aria-pressed', 'true', { timeout: 30_000 });
+  await expect(changeGroup(page, 'review')).toHaveAttribute('data-count', '1', { timeout: 30_000 });
+  await expect(changeGroup(page, 'all')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('ul[data-group="review"] > li')).toHaveCount(1);
+}
 
 /** 经侧栏打开工作台的搜索页并输入关键词。 */
 async function search(page: Page, keyword: string) {
@@ -221,7 +232,7 @@ test(
 );
 
 test(
-  'AC#3：统计卡是当前分支的记录数、写明当前分支；分支状态写明分支名与未推送；点开各自的页面；页面不出现「最近活动」；待我审核等于审核中、不是我送审的变更请求数',
+  'AC#3：统计卡是当前分支的记录数、写明当前分支；分支状态写明分支名与未推送；点开各自的页面；页面不出现「最近活动」；待我审核等于审核中、不是我送审的变更请求数，点开进入变更请求页的「待我审核」分组',
   bilingual,
   async ({ page, browser, baseURL, request }) => {
     const fixture = await roleFixture(request, 0, 'review');
@@ -249,14 +260,18 @@ test(
     await page.getByTestId('space-dashboard').first().click();
     await metricCard(page, 'assets/AssetCategory').click();
     await expect(page).toHaveURL(/\/entities\/assets\/AssetCategory$/);
-    // 送审之后，审核者的概览里待我审核为 1，点开进入变更请求页
+    // 送审之后，审核者的概览里待我审核为 1（等于变更请求收件箱里待我审核的数字），点开进入变更请求页的「待我审核」分组
     await pushBranch(page);
     await createPr(page);
     const reviewer = await accountContext(browser, baseURL, fixture.accounts.reviewer, '/dashboard');
     await enterWorkbench(reviewer.page);
     await expect(syncItem(reviewer.page, 'pending-review')).toHaveAttribute('data-value', '1', { timeout: 30_000 });
     await syncItem(reviewer.page, 'pending-review').click();
-    await expect(reviewer.page).toHaveURL(/\/changes$/);
+    await expect(reviewer.page).toHaveURL(/\/changes\?group=review$/);
+    await expectReviewGroup(reviewer.page);
+    // 刷新后仍停在「待我审核」分组
+    await reviewer.page.reload();
+    await expectReviewGroup(reviewer.page);
     await reviewer.context.close();
   }
 );

@@ -560,6 +560,9 @@ export class SyncWorkbench {
   #hint: SyncHint | null = null;
   /** 上次重算 ↑N 以来本页有过写入（ADMIN-US-240：首次保存只认本页的写入，切换、拉取与别的标签页引起的变化不算） */
   #ownWrite = false;
+  /** ↑N 重算的序号：每次开始时取下一个；读完时比已采用的那次旧就丢掉（并发的重算读完的先后不定，过时的读数不覆盖较新的） */
+  #recountStarted = 0;
+  #recountApplied = 0;
   /** 控制器上已读过的那次落地，与据它得出的结果提示（下一轮开始时清掉提示，落地本身不再读第二次） */
   #landingSource: MergeLanding | null = null;
   #landing: SyncLanding | null = null;
@@ -2034,20 +2037,27 @@ export class SyncWorkbench {
 
   /**
    * 重算 ↑N；读不出来（例如版本图损坏）时保留上一次的值。另一个标签页在独占段里时不读库（ADMIN-US-250）：两条连接同时读写
-   * 会让发起页的写入撞上「database is locked」；它结束、本页跟随之后会再算一次。
+   * 会让发起页的写入撞上「database is locked」；它结束、本页跟随之后会再算一次。库停在主干镜像上时同样不读（ADMIN-US-236）。
    */
   async #recount(): Promise<void> {
     const generation = this.#generation;
     const controller = this.#controller;
     if (controller?.gate?.reason === 'busy' && controller.gate.remote) return;
+    // 库停在主干镜像上（拉取进行中，或误写被拦在镜像上、起了 mirror-dirty 遮罩）：读到的是镜像的工作树，不是这条分支的 ↑N，沿用上一次的值
+    // （ADMIN-US-236 AC#1）；拉取结束、搬走或遮罩撤掉之后会再算一次
+    if (this.#running === 'pull' || controller?.gate?.reason === 'mirror-dirty') return;
     const kept: PushableCounts = {
       total: this.#pushable,
       byEntity: this.#pushableByEntity,
       saved: this.#pushableSaved
     };
+    const sequence = ++this.#recountStarted;
+    // 开始读的时候推送正在进行：读到的可能是存成版本、上传与确认之间的中间读数，不据它申请持久存储（ADMIN-US-234 AC#10）
+    const startedInPush = this.#running === 'push';
     const counted =
       controller ? await countPushable(controller).catch(() => kept) : { total: 0, byEntity: noCounts, saved: 0 };
-    if (generation !== this.#generation) return;
+    if (generation !== this.#generation || sequence < this.#recountApplied) return;
+    this.#recountApplied = sequence;
     const wrote = this.#ownWrite;
     this.#ownWrite = false;
     if (
@@ -2066,9 +2076,10 @@ export class SyncWorkbench {
     // 每条分支的未推送记录数记进本机记录：退出确认与「此设备上的数据」只读它，不打开团队库（ADMIN-US-234）；连同其中只在工作树里的
     // 条数，推送待确认时离开这条分支、回执之后查到已被接受也算得对（ADMIN-US-272 AC#4）
     controller?.recordUnpushed(pushable, counted.saved);
-    // ↑N 从 0 变为正数：此设备上开始有只在这里的修改，申请持久存储（ADMIN-US-234 AC#10）。推送进行中的读数不算：存成版本、上传与确认
-    // 之间 ↑N 会一时归零又回升，那不是新的修改
-    if (!previous && pushable && controller && this.#running !== 'push') this.#askPersistence(controller);
+    // ↑N 从 0 变为正数：此设备上开始有只在这里的修改，申请持久存储（ADMIN-US-234 AC#10）。推送进行中开始或读完的读数都不算：存成版本、
+    // 上传与确认之间 ↑N 会一时归零又回升，那不是新的修改
+    if (!previous && pushable && controller && !startedInPush && this.#running !== 'push')
+      this.#askPersistence(controller);
     // 本页的写入让 ↑N 从 0 变为正数：首次保存的说明（ADMIN-US-240），关闭过就不再出现
     if (!previous && pushable && wrote && controller)
       this.#hint = this.#unseen(controller, firstSaveHint()) ?? this.#hint;
@@ -2217,13 +2228,15 @@ export class SyncWorkbench {
   }
 
   /**
-   * 退出确认里点了「先去推送」（ADMIN-US-234 AC#1）：进入工作台、首次载入结束之后切到记下的那条分支（「我的修改」页只列当前分支）；
-   * 读一次即清，已在那条分支上时不切。
+   * 退出确认里点了「先去推送」（ADMIN-US-234 AC#1）：进入工作台、首次载入与定位置都结束之后切到记下的那条分支（「我的修改」页只列当前
+   * 分支）；读一次即清，已在那条分支上时不切。位置还没定（`task` 为空）时不读：进入时的定位置与这次切换都要进独占段，同时发起会在本页
+   * 互相拒绝（「另一个标签页正在切换分支」），工作台停在进入中（ADMIN-US-234 AC#8 的「去推送」）。
    */
   #followGotoPush(controller: CollaborationController): void {
     const userId = controller.user?.id;
     const intents = this.#deps.intents;
     if (!intents || !userId || !controller.workspace || !controller.snapshot || controller.spaceLoading) return;
+    if (!controller.task) return;
     const taskId = takeGotoPush(intents, userId);
     if (!taskId || controller.task?.context.taskId === taskId) return;
     void controller.openTask(taskId).catch(error => controller.failure(error));

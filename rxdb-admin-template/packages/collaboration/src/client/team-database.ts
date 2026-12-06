@@ -43,7 +43,7 @@ import {
 import { firstValueFrom } from 'rxjs';
 import { demand, teamAccessScope, type Permission, type Records, type Value } from '../model.js';
 import type { AuthSession } from './session.js';
-import { offerSaveBoundary, reachTestPoint } from './test-points.js';
+import { hasTestPoint, offerSaveBoundary, reachTestPoint, type CommitGraphTestDetail } from './test-points.js';
 
 /** 团队库的作用域：用户 × 团队 × 应用。不同作用域绝不共用一个库（ADMIN-US-204 的本机隔离）。 */
 export interface TeamScope {
@@ -572,6 +572,50 @@ function isTeamEntity(rxdb: RxDB, entity: EntityType): boolean {
 const writeEvents = [ENTITY_LOCAL_CREATE_EVENT, ENTITY_LOCAL_UPDATE_EVENT, ENTITY_LOCAL_REMOVE_EVENT] as const;
 
 /**
+ * 走到版本图损坏的测试注入点（`commit-graph`，ADMIN-US-236 AC#3、AC#7）：挂了注入点时才读出目标分支、带着它调用；生产页面不读库。
+ *
+ * @param operation - 要做的操作
+ * @param branchId - 读出目标分支（切入时是目标，其余是当前分支）
+ */
+async function commitGraphPoint(
+  operation: CommitGraphTestDetail['operation'],
+  branchId: () => Promise<string>
+): Promise<void> {
+  if (hasTestPoint('commit-graph')) await reachTestPoint('commit-graph', { operation, branchId: await branchId() });
+}
+
+/**
+ * 交给内核的工作树：存版本、放弃与导出版本之前先走版本图损坏的测试注入点（{@link commitGraphPoint}），其余原样是平台的工作树。
+ *
+ * @param rxdb - 工作台副本
+ * @returns 工作树
+ */
+function guardedTree(rxdb: RxDB): TeamWorkingTree {
+  const tree = rxdb.workingTree;
+  const current = async () => (await tree.status()).branchId;
+  return {
+    status: () => tree.status(),
+    diff: () => tree.diff(),
+    commit: async (message, options) => {
+      await commitGraphPoint('commit', current);
+      return tree.commit(message, options);
+    },
+    discard: async options => {
+      await commitGraphPoint('discard', current);
+      return tree.discard(options);
+    },
+    restore: (target, options) => tree.restore(target, options),
+    importCommits: (commits, options) => tree.importCommits(commits, options),
+    exportCommits: async options => {
+      await commitGraphPoint('export', current);
+      return tree.exportCommits(options);
+    },
+    createBranchFromCommit: (branchId, commitId) => tree.createBranchFromCommit(branchId, commitId),
+    listCommits: options => tree.listCommits(options)
+  };
+}
+
+/**
  * 已连接、已启用 working-tree 的 RxDB 包装成 {@link TeamDatabase}。
  * @param remoteConnected 打开时是否已连上授权来源；没连上时第一次在线刷新先连上它。
  */
@@ -587,7 +631,7 @@ function rxdbTeamDatabase(
   return {
     scope,
     rxdb,
-    tree: rxdb.workingTree,
+    tree: guardedTree(rxdb),
     search,
     // 位置读库里的真实值（工作树摘要），不读本连接的分支缓存：另一个标签页切走之后，这条连接缓存的当前分支可能还是旧值
     // （ADMIN-US-250 AC#2，V3 的补充观测）
@@ -596,6 +640,7 @@ function rxdbTeamDatabase(
       retryBusy(async () => {
         // 缓存过期时平台按旧值判断「目标就是当前分支」而原地不动：先切到库里的真实位置把缓存对齐（切换事务里按现场重算增量，
         // 见平台的 switch-actions-freshness），再切到目标
+        await commitGraphPoint('switch', async () => branchId);
         const actual = (await rxdb.workingTree.status()).branchId;
         if ((await rxdb.versionManager.getCurrentBranch())?.id !== actual)
           await rxdb.versionManager.switchBranch(actual);

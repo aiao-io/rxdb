@@ -4,6 +4,7 @@ import { quotaLimits } from '../quota-limits.js';
 import { noSpaceAccess } from '../space-features.js';
 import { auditView } from './audit-view.js';
 import { mountBranches } from './branches-view.js';
+import { changeRequestGroupOf } from './change-request-path.js';
 import { pageHeader, type CollaborationView } from './chrome.js';
 import type { SpaceGate } from './controller.js';
 import { deviceDataOpener } from './device-data-entry.js';
@@ -454,6 +455,9 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       focusPr = id;
       prs.filter = 'all';
     }
+    // 概览的待我审核进入 `/changes?group=review`（ADMIN-US-247 AC#3）：列表停在地址写明的分组；不写分组的地址不改动当前分组
+    const group = route.section === 'changes' ? changeRequestGroupOf(route.search) : null;
+    if (group) prs.group = group;
     if (id === prs.selected) return;
     if (id) prs.show(id);
     else {

@@ -245,6 +245,8 @@ class FakeController extends EventTarget {
     base?: string;
   } | null = null;
   database: MemoryTeamDatabase | undefined;
+  /** 空间遮罩（只用到原因） */
+  gate: { readonly reason: string } | null = null;
   /** 本机的待确认请求（ADMIN-US-232） */
   requests: PendingRequest[] = [];
   expired = false;
@@ -2228,6 +2230,71 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     await vi.waitFor(() => expect(persist).toHaveBeenCalledTimes(base + 1));
   });
 
+  it('库停在主干镜像上（拉取进行中、误写被拦在镜像上起了 mirror-dirty 遮罩）：读到的是镜像的工作树，不算这条分支的 ↑N，沿用上一次的值；遮罩撤掉后照常重算（ADMIN-US-236 AC#1）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a']);
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(1));
+    const main = controller.database!.branches.get('main')!;
+    controller.gate = { reason: 'mirror-dirty' };
+    main.entries.push(unit('mirror-1'), unit('mirror-2'));
+    controller.changed();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(workbench.state.pushable).toBe(1);
+    controller.gate = null;
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(3));
+  });
+
+  it('推送期间开始的一次重算慢于之后的重算、在推送结束之后才读完：过时的读数不覆盖较新的、不算「从 0 变为正数」，不多申请持久存储（ADMIN-US-234 AC#10）', async () => {
+    const persisted = vi.fn(async () => false);
+    const persist = vi.fn(async () => false);
+    const { workbench, controllers } = setup({ persistence: { persisted, persist } });
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a']);
+    await vi.waitFor(() => expect(workbench.persisted).toBe(false));
+    const base = persist.mock.calls.length;
+    const main = controller.database!.branches.get('main')!;
+    const tree = controller.database!.tree;
+    const fastDiff = tree.diff.bind(tree);
+    let release!: () => void;
+    controller.uploadVersions.mockImplementation(
+      () =>
+        new Promise<undefined>(resolve => {
+          release = () => {
+            controller.task = { ...controller.task!, remoteHead: 'pushed-head', unpushed: 0 };
+            resolve(undefined);
+          };
+        })
+    );
+    const pushing = workbench.state.push();
+    await vi.waitFor(() => expect(workbench.state.running).toBe('push'));
+    // 推送期间的一次重算读到中间读数（1 项）却迟迟不读完
+    let finishSlow!: () => void;
+    const slow = new Promise<void>(resolve => (finishSlow = resolve));
+    tree.diff = vi.fn(async () => {
+      const entries = [unit('a')];
+      await slow;
+      return { entries };
+    });
+    controller.changed();
+    await vi.waitFor(() => expect(tree.diff).toHaveBeenCalled());
+    tree.diff = fastDiff;
+    main.entries.length = 0;
+    release();
+    await pushing;
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(0));
+    finishSlow();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(workbench.state.pushable).toBe(0);
+    expect(persist).toHaveBeenCalledTimes(base);
+    main.entries.push(unit('b'));
+    controller.changed();
+    await vi.waitFor(() => expect(persist).toHaveBeenCalledTimes(base + 1));
+  });
+
   it('已获准持久存储时不再申请（ADMIN-US-234 AC#10）', async () => {
     const persisted = vi.fn(async () => true);
     const persist = vi.fn(async () => false);
@@ -2258,6 +2325,28 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     expect(intents.size).toBe(0);
     controller.changed();
     expect(controller.openTask).toHaveBeenCalledOnce();
+  });
+
+  it('「先去推送」的意图等进入工作台时的定位置结束（打开着分支或主干）才读：载入刚结束、位置还没定时不切，免得两次切换在本页的独占段里互相拒绝（ADMIN-US-234 AC#1、AC#8）', async () => {
+    const intents = new Map<string, string>([['admin-collaboration-goto-push:u1', 'task-2']]);
+    const { workbench, controllers } = setup({
+      intents: { getItem: key => intents.get(key) ?? null, removeItem: key => void intents.delete(key) }
+    });
+    workbench.controller();
+    const controller = controllers[0];
+    controller.spaceLoading = true;
+    controller.snapshot = { tasks: [], prs: [] };
+    await enterWithEdits(controller, []);
+    const located = controller.task;
+    controller.task = null;
+    controller.spaceLoading = false;
+    controller.changed();
+    expect(controller.openTask).not.toHaveBeenCalled();
+    expect(intents.size).toBe(1);
+    controller.task = located;
+    controller.changed();
+    expect(controller.openTask).toHaveBeenCalledWith('task-2');
+    expect(intents.size).toBe(0);
   });
 
   it('结果不确定的条目由待确认请求现算，都计入需要处理；D-29 起都只作提示，同一条分支上的推送也不拦推送（AC#4）', async () => {
@@ -2435,6 +2524,7 @@ describe('本机副本需要修复（ADMIN-US-236）', () => {
   const reload = (current: { taskId: string; name: string } | null, at = 200) =>
     localCopyItem({
       subkind: 'reload',
+      unfinished: false,
       cause: current ? 'commit_graph_corrupted' : 'precondition_mismatch',
       at,
       unpushed: 2,

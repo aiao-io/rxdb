@@ -23,9 +23,13 @@ export const testPointsKey = '__adminCollaborationTestPoints';
  *   抛错以注入索引建立失败（随后不带搜索重开，搜索页写明暂不可用并给出重试）。
  * - `save-boundary`：经界面发起的保存（实体表单走实体管理器的 `save()`）进落库事务之前（ADMIN-US-250 AC#8，见 {@link offerSaveBoundary}）：
  *   停住，让另一个标签页在此期间完成拉取或切换分支；放行之后落库事务照常核对表单打开时记下的预期分支与记录基线（根 US-333、US-547）。
+ * - `commit-graph`：工作台副本切入一条分支、在当前分支上存版本、放弃与导出版本之前（ADMIN-US-236 AC#3、AC#7），带着
+ *   {@link CommitGraphTestDetail} 调用：抛出平台版本图损坏的那种错误（`code` 为 `commit_graph_corrupted`、带 `branchId`）以注入
+ *   某条分支的版本记录损坏——与平台损坏时一样，切入、存版本、放弃与导出被拒，读状态与差异照常。浏览器里没有别的办法弄坏版本图。
  */
 export type TestPoint =
   | 'carry-written'
+  | 'commit-graph'
   | 'pull-landing'
   | 'first-load-page'
   | 'push-commit'
@@ -45,16 +49,38 @@ export type TestPoint =
  */
 export type TestLimit = 'pull-stall-ms' | 'push-max-changes' | 'push-max-bytes' | 'app-schema-version';
 
+/** `commit-graph` 注入点收到的现场：要做的操作与它针对的平台分支（切入时是目标分支，其余是当前分支）。 */
+export interface CommitGraphTestDetail {
+  readonly operation: 'switch' | 'commit' | 'discard' | 'export';
+  readonly branchId: string;
+}
+
 /**
- * 走到一个测试注入点：页面上挂了同名的函数时调用它并等它结束，没有挂就立即结束。
+ * 走到一个测试注入点：页面上挂了同名的函数时带着现场调用它并等它结束，没有挂就立即结束。
+ *
+ * @param point - 步骤
+ * @param detail - 交给注入函数的现场（只有个别注入点有）
+ */
+export async function reachTestPoint(point: TestPoint, detail?: CommitGraphTestDetail): Promise<void> {
+  const hook = testPointHook(point);
+  if (hook) await hook(detail);
+}
+
+/**
+ * 页面上是否挂了这个注入点：现场要额外读库才能取得时，先问它，生产页面不为注入点多读一次。
  *
  * @param point - 步骤
  */
-export async function reachTestPoint(point: TestPoint): Promise<void> {
+export function hasTestPoint(point: TestPoint): boolean {
+  return testPointHook(point) !== null;
+}
+
+/** 页面上挂的同名注入函数；没有时为 null。 */
+function testPointHook(point: TestPoint): ((detail: unknown) => unknown) | null {
   const points: unknown = Reflect.get(globalThis, testPointsKey);
-  if (typeof points !== 'object' || points === null) return;
+  if (typeof points !== 'object' || points === null) return null;
   const hook: unknown = Reflect.get(points, point);
-  if (typeof hook === 'function') await (hook as () => unknown)();
+  return typeof hook === 'function' ? (hook as (detail: unknown) => unknown) : null;
 }
 
 /** 页面上挂没挂注入对象（用例在页面加载之前挂上；生产页面没有） */

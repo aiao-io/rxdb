@@ -44,6 +44,7 @@ import { schemaModel, systemFieldOf } from '../schema.js';
 import type { SpaceFeatureKey } from '../space-features.js';
 import { auditSentence, describeAudit } from './audit-text.js';
 import { priorHistoryDialog } from './branch-update-view.js';
+import { changeRequestGroups, type ChangeRequestGroup } from './change-request-path.js';
 import { draftKey, type DraftScope } from './conflict-plan.js';
 import { openConflictDialog, type ConflictDialog, type ConflictPanelInput } from './conflict-view.js';
 import type { CollaborationController } from './controller.js';
@@ -91,10 +92,6 @@ function wrap<K extends 'p' | 'span'>(tag: K, content: Node, className: string):
   return node;
 }
 
-/** 变更请求列表的三组（ADMIN-US-265）：待我审核、我发起的、全部。 */
-export const changeRequestGroups = ['review', 'mine', 'all'] as const;
-/** 变更请求列表的分组，见 {@link changeRequestGroups}。 */
-export type ChangeRequestGroup = (typeof changeRequestGroups)[number];
 /** 分组名（中文原文，经词条表翻译）：用「我发起的」，不用「提交」一词（术语表里它已让位给「版本」）。 */
 const changeRequestGroupLabels: Readonly<Record<ChangeRequestGroup, string>> = {
   review: '待我审核',
