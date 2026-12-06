@@ -5,7 +5,6 @@ import { conditionRefusals } from '../../src/merge-conditions.js';
 import type { Records } from '../../src/model.js';
 import { rolePresets } from '../../src/roles.js';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
-import { auditRows, expectNoUntranslatedText } from '../support/audit.js';
 import {
   accountContext,
   act,
@@ -126,6 +125,21 @@ async function approvalsOn(page: Page, fixture: RoleFixture, prId: string) {
     `admin_reviews?${scope(fixture.workbench)}&pr_id=eq.${prId}&select=reviewer_id,decision&order=seq`
   );
 }
+/**
+ * 变更请求页上没有翻译的界面文字：用户录入的内容（`data-user-content`）不算；英文界面里不能有汉字，两种语言里都不能留下 `{v0}` 这样的占位符。
+ */
+async function untranslated(page: Page, english: boolean): Promise<string[]> {
+  return page.getByTestId('pr-detail').evaluate((root, english) => {
+    const texts: string[] = [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node.textContent?.trim() ?? '';
+      if (!text || node.parentElement?.closest('[data-user-content]')) continue;
+      if (/\{v\d+\}/.test(text) || (english && /[\u4e00-\u9fff]/.test(text))) texts.push(text);
+    }
+    return texts;
+  }, english);
+}
 /** 列表与页面上「标题 · 待审核」那一项。 */
 const reviewing = (title: string) => `${title} · ${t('待审核')}`;
 /** 别人的命令经实时通道到达停在页面上的人：整轮负载下超过默认的 5 秒。 */
@@ -162,18 +176,22 @@ test(
     expect((await prRow(page, fixture, request.id)).status).toBe('merged');
     expect(await approvalsOn(page, fixture, request.id)).toEqual([{ reviewer_id: merger.id, decision: 'approve' }]);
     // 审计：动作仍是批准与合并，带同一个操作标识；合并读作批准并合并、合并人是我
-    const audit = (await auditRows(page, fixture, space)).body as {
-      action: string;
-      actor_id: string;
-      details: Record<string, unknown>;
-    }[];
-    const mine = audit.filter(event => event.details['prId'] === request.id).slice(-2);
+    // 审计投影的 details 列是整条事件：操作标识在它的顶层，命令字段与结果在它的 details 里
+    const audit = await rows<{ action: string; actor_id: string; details: Record<string, unknown> }>(
+      page,
+      fixture,
+      `admin_audit_events?${scope(space)}&pr_id=eq.${request.id}&select=action,actor_id,details&order=seq`
+    );
+    const mine = audit.slice(-2);
     expect(mine.map(event => [event.action, event.actor_id])).toEqual([
       ['review', merger.id],
       ['merge', merger.id]
     ]);
     expect(mine[0].details['operationId']).toBe(mine[1].details['operationId']);
-    expect(mine[1].details['result']).toMatchObject({ mergedBy: merger.id, trigger: 'approve_merge' });
+    expect((mine[1].details['details'] as Record<string, unknown>)['result']).toMatchObject({
+      mergedBy: merger.id,
+      trigger: 'approve_merge'
+    });
     // 作者不刷新收到一条已合并，写明合并人是我
     await expect
       .poll(() => noticesOn(jia.page, fixture, request.id), live)
@@ -236,7 +254,8 @@ test(
     await expect(page.getByTestId('auto-merge-status')).toContainText(merger.email);
     expect((await prRow(page, fixture, first.id)).auto_merge_by).toBe(merger.id);
     const pullable = syncGroup(page).getByTestId('sync-pullable-count');
-    const behind = Number((await pullable.textContent()) || '0');
+    // ↓N 为 0 时计数不出现
+    const behind = (await pullable.count()) ? Number(await pullable.textContent()) : 0;
     const result = await act(reviewerSide.page, space, approval(first));
     expect(result['autoMerged']).toMatchObject({ mergedBy: merger.id, trigger: 'auto_merge' });
     expect(await prRow(page, fixture, first.id)).toMatchObject({ status: 'merged', auto_merge_by: null });
@@ -411,7 +430,7 @@ test(
     await page.keyboard.press('Enter');
     await expect(merge).not.toHaveAttribute('aria-disabled', 'true', live);
     await expect(page.locator('#merge-condition-stages')).toHaveAttribute('data-state', 'met');
-    await expectNoUntranslatedText(page, testInfo.project.name.endsWith('-en') ? 'en' : 'zh');
+    expect(await untranslated(page, testInfo.project.name.endsWith('-en'))).toEqual([]);
     expect((await prRow(page, fixture, request.id)).status).toBe('review');
     await authorSide.context.close();
   }
