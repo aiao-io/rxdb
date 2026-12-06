@@ -55,7 +55,7 @@ const op = (actor: Identity, data: Record<string, unknown>, workspace = own) =>
 /**
  * 写下一个升级前形状的合并版本（ADMIN-US-275 AC#6 的旧数据）：与压缩合并之前的合并命令写下的一样——种类 merge，第一父是主干头、
  * 第二父是分支头，带合并预览，单元是合并结果相对主干头的增量；共享记录、键索引与共享头随之推进。现行的合并命令只写压缩合并版本，
- * 所以经提交存储直接写入。
+ * 所以经提交存储直接写入；主干位置序号由共享头前进的触发器编上，侧枝版本经迁移的回填函数归组（与升级时的存量回填同一个函数）。
  */
 async function legacyMerge(
   workspace: { teamId: string; appId: string },
@@ -92,6 +92,8 @@ async function legacyMerge(
       scope
     );
     await client.query('UPDATE public.admin_shared SET head = $3 WHERE team_id = $1 AND app_id = $2', scope);
+    // 升级前的数据由迁移 202612070249 回填主干位置序号并为侧枝版本归组（ADMIN-US-248）：这里写下的旧数据同样经那个回填函数归组
+    await client.query('SELECT admin_private.backfill_mainline($1, $2)', [workspace.teamId, workspace.appId]);
     await client.query('COMMIT');
   } catch (error) {
     await client.query('ROLLBACK');

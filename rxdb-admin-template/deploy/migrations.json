@@ -189,6 +189,15 @@
       "dataImpact": "不改已有业务数据：只新增列、约束与授权，存量回填只写新列；投影只追加列",
       "rollback": "通常不回滚。必须撤销时：投影按 202611180002 的写法 DROP 后重建（去掉末尾四列，重新 GRANT SELECT 给 authenticated），REVOKE UPDATE (mainline_versions, storage_bytes) ON public.admin_workspace_versions FROM admin_collaboration，再删约束与六列；撤销后用量与配额覆盖值丢失，推送不再判定配额",
       "forwardFix": "列 ADD COLUMN IF NOT EXISTS、约束按目录判断后才加、回填只动仍为 0 的行、投影 CREATE OR REPLACE 只追加列，修正后重跑迁移即可；投影的列要改时与 src/reader.ts 的 workspaceColumns 一起改，用量的写回与 src/server/pg-workspace.ts 的 publish()、memberUsage() 一起改"
+    },
+    {
+      "name": "202612070249_mainline_seq.sql",
+      "summary": "主干位置序号与按序号增量下发（ADMIN-US-248 AC#2、AC#3）：版本表 admin_private.commits 新增可空的 mainline_seq（主干第一父链上的位置，根为 0，唯一索引 commits_mainline_seq）与 merged_seq、side_rank（升级前双父合并版本带入的侧枝版本归组，索引 commits_merged_seq）；回填函数 admin_private.backfill_mainline() 为存量工作区编号与归组（只写还为空的行）；共享引用上的触发器 refs_number_mainline 在共享头前进时为新头编号（新头不延续主干时报错回滚）；下发函数 admin_commit_exchange() 改为按序号读主干、按 merged_seq 带出侧枝版本，签名与返回形状不变；分支概览 admin_branch_overview() 的 behind 改为序号相减（封顶 101 不变）",
+      "reversible": true,
+      "previousRelease": "兼容：上一版服务端不读三列，共享头前进时由触发器编号，与哪一版服务端无关；上一版前端按原形状读下发结果与分支概览，形状与口径都不变",
+      "dataImpact": "不改已有业务数据：只新增列、索引、触发器与函数，回填只写新增的三列",
+      "rollback": "列可以留着：DROP TRIGGER refs_number_mainline ON admin_private.refs，再按 202612030239_exchange_remaining.sql 与 202612040253_branch_overview.sql 重建下发函数与分支概览即可；回滚后下发与落后数回到沿父链计算，成本重新随主干历史增长",
+      "forwardFix": "列 ADD COLUMN IF NOT EXISTS、索引 IF NOT EXISTS、回填只动为空的行、函数与触发器 CREATE OR REPLACE，修正后重跑迁移即可；下发的形状要改时与 src/reader.ts 的 exchange() 一起改，侧枝归组的规则与 server/legacy-shape-fixture.ts 一起改"
     }
   ]
 }

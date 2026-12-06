@@ -8,6 +8,7 @@ import { PgCommitStore } from './pg-store.js';
  * 压缩合并版本改写成升级前的形状。现行的合并命令只写压缩合并版本，全栈里造不出「升级前写入的合并版本」，所以先用真实的合并命令
  * 写出主干版本，再在同一个事务里把它的种类改回 `merge`、把来源分支的头补成第二父并按新形状复算内容指纹——单元、作者、消息、时间、
  * 合并预览标识与它在主干上的位置都不动，与压缩合并之前的服务端写下的版本逐字段同形（`legacy-merge.testing.ts` 是内存工作区里的同一形状）。
+ * 改写之后按存量回填的同一个函数为它带入的分支版本归组（主干位置序号，ADMIN-US-248），下发时随它一起下发。
  */
 
 /**
@@ -56,6 +57,8 @@ export async function rewriteAsLegacyMerge(
        WHERE team_id = $1 AND app_id = $2 AND id = $3`,
       [workspace.teamId, workspace.appId, commitId, legacy.parentIds, legacy.contentFingerprint]
     );
+    // 升级前的双父合并版本带入的分支版本按序号随它下发（ADMIN-US-248，迁移 202612070249）：与存量回填同一个函数为它归组
+    await client.query('SELECT admin_private.backfill_mainline($1, $2)', [workspace.teamId, workspace.appId]);
     await client.query('COMMIT');
   } catch (error) {
     await client.query('ROLLBACK');

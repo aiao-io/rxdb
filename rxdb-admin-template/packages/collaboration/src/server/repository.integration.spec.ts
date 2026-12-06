@@ -843,10 +843,13 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       'first_parent',
       'id',
       'kind',
+      'mainline_seq',
       'merge_parent',
+      'merged_seq',
       'message',
       'parent_ids',
       'seq',
+      'side_rank',
       'team_id'
     ]);
     expect(columns('admin_private.commit_changes')).toEqual([
@@ -873,6 +876,9 @@ describe('PostgreSQL transaction and RLS boundary', () => {
     ])
       expect(before, constraint).toContainEqual(expect.objectContaining({ kind: 'constraint', name: constraint }));
     expect(before).toContainEqual(expect.objectContaining({ kind: 'index', name: 'admin_private.commits_root' }));
+    // 主干位置序号与侧枝归组（ADMIN-US-248 AC#3）：唯一索引、归组索引与共享头前进时编号的触发器，重跑迁移不变
+    for (const index of ['admin_private.commits_mainline_seq', 'admin_private.commits_merged_seq'])
+      expect(before, index).toContainEqual(expect.objectContaining({ kind: 'index', name: index }));
     // 治理行只剩治理字段，整行状态列已删除；成员表按用户有索引，审计按写入顺序、PR 与线程有索引
     expect(
       before
@@ -1089,12 +1095,15 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         (await pool.query("SELECT head FROM admin_private.refs WHERE team_id = $1 AND ref = 'shared'", [seed.teamId]))
           .rows
       ).toEqual([{ head }]);
+      // 配额覆盖值两列（ADMIN-US-248，202612070248）：治理字段之外不存提交与记录
       expect(Object.keys(await row()).sort()).toEqual([
         'app_id',
         'bootstrap_key',
         'initial_admin_id',
         'name',
         'policy_version',
+        'quota_storage',
+        'quota_versions',
         'schema_version',
         'team_id'
       ]);
