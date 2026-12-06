@@ -1,5 +1,11 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 Finder 修复后的启动、编辑器离线与新发布配置预检
+
+`0fb8e4307` 的 Brotli 冷启动 P95 **2555 ms**（30 次，门槛 3000 ms），双回环入口 **6/6**、隔离 **14/14**，实际嵌入线上 Aiao Code **9/9**。独立 Aiao Code 单测 **1368/1368**，本机 Service Worker 断网重载与 4 个项目模板通过。
+
+再快进到 `1aa9a0e59` 后重建，645 个文件中仅 `_headers` 与 `ngsw.json` 字节变化，入口 SHA-256 不变；桌面／Aiao Code 的发布工具测试分别 **119/119**、**8/8**，两项 dry-run 通过。新增 `no-transform` 尚未在线上取证；没有上传、改边缘或把旧 PWA 的通过记录迁移到新清单。[分提交原始摘要](evidence/2026-12-06/finder-and-release-sync-verification.json)。
+
 ## 2026-12-06 Finder 分栏键盘返回修复
 
 上游把预览留位后，父栏可能不在当前可见栏中。左方向键必须先缩短选择链，让父栏重新呈现，再聚焦原本选中的父目录；是否已渲染不能作为返回前提。旧版 Chromium 红项保留；修复后的 `main-ACHPFC2I.js` 独立 a11y 及 **6/6** 定向冒烟零重试，分栏与隐藏文件键盘检查均通过。Web 单测 **3101/3101**，lint/typecheck 通过。[红绿回执](evidence/2026-12-06/finder-column-parent-keyboard-regression.json)。本轮未验真实 VoiceOver、原生拖拽或整机断网。
