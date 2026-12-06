@@ -451,13 +451,16 @@ test('阈值配置为 1 天（用例构建的阈值开关代替二次开发者�
   await expect(pushableBadge(page)).toHaveText('1');
   await ageUnpushed(page, 2);
   await page.reload();
-  await expect(banner).toContainText(
-    t('有 {v0} 项修改已在此设备上停留 {v1} 天未推送，只存在于此设备', { v0: 1, v1: 2 })
-  );
+  const again = t('有 {v0} 项修改已在此设备上停留 {v1} 天未推送，只存在于此设备', { v0: 1, v1: 2 });
+  await expect(banner).toContainText(again);
+  // 顶部那次提示是打开时的一次性提示，选「稍后」收起；之后看「我的修改」页常驻的那条与读屏描述
+  await banner.getByTestId('stale-reminder-later').click();
   await openMyChanges(page);
-  await expect(myChanges(page).getByTestId('stale-reminder')).toBeVisible();
+  await expect(myChanges(page).getByTestId('stale-reminder')).toContainText(again);
   await myChanges(page).getByTestId('my-changes-discard').click();
   await page.getByTestId('my-changes-discard-dialog').getByTestId('my-changes-discard-confirm').click();
   await expect(pushableBadge(page)).toHaveCount(0);
   await expect(page.getByTestId('stale-reminder')).toHaveCount(0);
+  const describedLast = await status.getAttribute('aria-describedby');
+  if (describedLast) await expect(page.locator(`[id="${describedLast}"]`)).not.toContainText(again);
 });
