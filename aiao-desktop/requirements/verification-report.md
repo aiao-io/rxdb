@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 Windows 显式迁移的浏览器备份交接
+
+从与 `0.1.1`／`0.1.2` 同 schema 套件指纹一致的 `main-6JRYQMC3.js` 起两个干净的 Chromium 来源，用真实界面导出并在第二个来源重新导入。文稿正文、备忘录、深色选中状态和确认栏的来源均吻合；实际备份为 schema `2026120502`。用于 Windows 系统选包的文件已在本机暂存，未执行 Windows 安装器或导入；还不能计 US-011 实机通过。[归档摘要与正文](evidence/2026-12-06/windows-browser-migration-fixture.json) · [交接步骤](plans/windows-native-acceptance-kit.md#可复用的浏览器备份)。
+
 ## 2026-12-06 当前 Web 候选独立冷启动门禁通过
 
 完整产品门禁结束后，串行、禁用 Nx 结果缓存，对同一候选 `main-6JRYQMC3.js` 单独执行 Brotli 性能门禁。前后 Web 及 Aiao Code 文件清单一致。30 次独立冷启动 P95 **2810 ms**（门槛 3000 ms），30 次计算器热打开 P95 **55 ms**，命令退出 **0**。结果只适用于本机 Web 候选，不抵扣原生、生产或异机验收。[采样环境与 60 次原始数据](evidence/2026-12-06/launch-latency-current-web-candidate.json)。

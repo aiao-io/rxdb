@@ -21,6 +21,21 @@ Get-FileHash -LiteralPath '.\Aiao Desktop Workspace Test_0.1.1_x64-setup.exe', '
 - 准备浏览器工作区和外部备份：浏览器侧创建 `Browser-Only.txt` 和一条备忘录，切换深色外观后，从「磁盘工具」导出备份。将它放在安装版工作区之外，记录备份和正文的 SHA-256。稍后在安装版创建不同的 `Native-Only.txt`，不要使用真实用户文稿。
 - 正常退出后再读磁盘快照。在「磁盘工具」抄录测试工作区的位置；对活动库、登记库和文件体清单取摘要。使用快照或设备快照隔离每个故障子场景。记录注入发生的阶段，不能用确认前取消代替写入开始后的强制中断。
 
+### 可复用的浏览器备份
+
+[本机交接回执](../evidence/2026-12-06/windows-browser-migration-fixture.json)锁定浏览器 UI 实际导出的 `windows-browser-migration.aiao-backup`，位于当前 Mac 的本地暂存路径。备份 schema `2026120502` 与同 schema Windows 双版本候选一致。请把备份复制到 Windows **工作区之外**并用 `Get-FileHash -Algorithm SHA256` 核对回执；其中包含 `Browser-Only.txt`（正文为 `Aiao Desktop browser migration acceptance probe.`）、一条 `Aiao Desktop browser migration acceptance note.` 和明确选中的深色外观。导入确认栏应显示回执的 `sourceOrigin`；回环地址只是导出来源的记录，不必访问它。
+
+这份文件可用于 Windows 系统选包、导入、重开读回及故障子场景，不替代 Windows 上独立浏览器工作区的双向隔离检查。正式包不沿用候选包回执。如果需要重做，在仓库根目录运行（先设 `FROZEN_WEB` 为已锁定的 `main-6JRYQMC3.js` 产物目录，`OUTPUT` 为待新建目录的绝对路径，且不得已存在）：
+
+```bash
+PIN=aiao-desktop/requirements/evidence/2026-12-06/windows-native-current-startup-candidate-pair.json
+INDEX_SHA256=$(node -p 'require("./" + process.argv[1]).source.frontendIndexSha256' "$PIN")
+AIAO_DESKTOP_DIST="$FROZEN_WEB" pnpm nx run aiao-desktop-e2e:stage-native-browser-backup \
+  --excludeTaskDependencies --skipRemoteCache -- --output "$OUTPUT" --expected-index-sha256 "$INDEX_SHA256"
+```
+
+工具只监听回环，从两个新的 Chromium 会话完成真实 UI 导出与恢复，不使用个人浏览器资料；读取回执前先确认命令成功。重做会生成新的归档指纹，不能沿用已提交回执的归档摘要。Mac 上的浏览器控制组不是 Windows WebView2 或实机迁移证据。
+
 ## 在设备上执行
 
 | 路径                       | 操作与观察                                                                                                                                                                                                                                                                                                                   | 对应证据                         |
