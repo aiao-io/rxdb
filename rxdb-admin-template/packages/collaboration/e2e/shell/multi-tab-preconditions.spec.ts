@@ -1,17 +1,20 @@
 import { expect, test, type Page } from '@playwright/test';
 import { testPointsKey } from '../../src/client/test-points.js';
+import { roleFixture } from '../fixtures.js';
 import {
   actionIcon,
   bilingual,
   branchChip,
   createRecord,
   directWrite,
+  enterWorkbench,
   entityTab,
   expectList,
   field,
   fillField,
   gate,
   holdPullLanding,
+  login,
   mainMerger,
   openBranch,
   recordValue,
@@ -182,6 +185,58 @@ for (const round of ['pull', 'round-trip'] as const) {
     });
   });
 }
+
+test('对照：乙的保存先于甲的拉取与往返切换落库，只落在「调价」上；之后甲拉取、「调价」→「补货」→「调价」往返切换，「补货」与主干上都没有这条记录，没有落错位置的遮罩（AC#8 的对照一轮）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  test.slow();
+  await offerTestPoints(page);
+  const { other, fixture } = await twoTabs(page, 'none');
+  const name = '乙先落库的';
+  await unsavedForm(other, name);
+  expect(await saveForm(other, name)).toBe('saved');
+  const merger = await mainMerger(browser, baseURL, fixture);
+  await merger.next();
+  await merger.close();
+  await startPullAndFinish(page);
+  await openBranch(page, '补货');
+  await openBranch(page, '调价');
+  await noMisplacedGate(page, other);
+  await other.close();
+  await landed(page, {
+    pricing: names => expect(names).toContain(name),
+    restock: names => expect(names).not.toContain(name),
+    trunk: names => expect(names).not.toContain(name)
+  });
+});
+
+test('只读成员两个标签页：甲连续三次拉取主干新版本，两页的 ↑N 全程为 0，没有本机副本需要修复或落错位置的遮罩（AC#8 的只读成员一条）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  test.slow();
+  const fixture = await roleFixture(page.request, 0, 'none');
+  await login(page, fixture.accounts.viewer);
+  await enterWorkbench(page);
+  const other = await page.context().newPage();
+  await other.goto(page.url());
+  await expect(syncGroup(other)).toBeVisible({ timeout: 20_000 });
+  const merger = await mainMerger(browser, baseURL, fixture);
+  for (let round = 0; round < 3; round += 1) {
+    await merger.next();
+    await startPullAndFinish(page);
+    for (const tab of [page, other]) {
+      await expect(syncGroup(tab).getByTestId('sync-pushable-count')).toHaveCount(0);
+      await expect(syncGroup(tab).getByTestId('sync-pullable-count')).toHaveCount(0, { timeout: 30_000 });
+    }
+    await noMisplacedGate(page, other);
+  }
+  await merger.close();
+  await other.close();
+});
 
 /** 点拉取并等它结束（不挂注入点）。 */
 async function startPullAndFinish(page: Page) {
