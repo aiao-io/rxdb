@@ -2425,6 +2425,17 @@ describe('审核一屏完成：一屏布局、合并条件清单、离线、改�
     value.snapshot.tasks[0].head = 'newer';
     expect(summary()).toBe('合并预览 cand · 主干保护修订号 1 · 预览待刷新');
   });
+
+  it('合并预览一项写明预览对应的分支版本、主干版本与生成者（ADMIN-US-262 AC#1）', () => {
+    const value = setup({ candidate: true });
+    const origin = value
+      .draw()
+      .querySelector<HTMLElement>('#merge-condition-preview [data-testid="pr-preview-origin"]')!;
+    expect(origin.textContent).toBe('分支版本 source · 主干版本 target · 生成者 u1@example.test');
+    expect(origin.dataset['source']).toBe('source');
+    expect(origin.dataset['target']).toBe('target');
+    expect(origin.dataset['actor']).toBe('u1');
+  });
 });
 
 describe('批准并合并与通过后自动合并（ADMIN-US-263 步骤三，AC#5、AC#6、AC#7）', () => {

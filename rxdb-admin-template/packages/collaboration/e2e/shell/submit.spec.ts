@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Locator, type Page, type Route } from '@playwright/test';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
+import { shortIdOf } from '../support/audit.js';
 import {
   accountContext,
   act,
@@ -336,6 +337,18 @@ test(
       `admin_candidates?${scope(workbench)}&id=eq.${request.candidateId}&select=source,target,actor_id`
     );
     expect(preview).toEqual({ source: branchHead, target: trunkBefore, actor_id: accounts.editor.id });
+    // 页面上同一项写明这份预览对应的分支版本、主干版本与生成者
+    const origin = page.getByTestId('pr-preview-origin');
+    await expect(origin).toHaveAttribute('data-source', branchHead);
+    await expect(origin).toHaveAttribute('data-target', trunkBefore);
+    await expect(origin).toHaveAttribute('data-actor', accounts.editor.id);
+    await expect(origin).toHaveText(
+      t('分支版本 {v0} · 主干版本 {v1} · 生成者 {v2}', {
+        v0: shortIdOf(branchHead),
+        v1: shortIdOf(trunkBefore),
+        v2: accounts.editor.email
+      })
+    );
     // 主干与其他成员的 ↓N 不变，顶栏没有主动作，两处的主动作都是查看变更请求
     expect((await state(page, fixture, workbench)).head).toBe(trunkBefore);
     await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveCount(0);

@@ -1591,7 +1591,10 @@ export class PullRequestView {
     if (condition.key === 'checks') return [outlet(candidate, 'check'), this.issueList(pr, detail, candidate, 'check')];
     return [];
   }
-  /** 合并预览一项的细节：当前预览的标识、主干保护修订号与是否当前（有预览时），待刷新时的说明与刷新。 */
+  /**
+   * 合并预览一项的细节：当前预览的标识、主干保护修订号与是否当前，预览对应的分支版本、主干版本与生成者（`pr-preview-origin`，
+   * ADMIN-US-262 AC#1；有预览时），待刷新时的说明与刷新。
+   */
   private previewDetails(
     pr: PullRequest,
     detail: PullRequestDetail,
@@ -1611,7 +1614,21 @@ export class PullRequestView {
         true
       );
       summary.dataset['testid'] = 'pr-preview-summary';
-      nodes.push(summary);
+      const origin = element(
+        'p',
+        tx('分支版本 {v0} · 主干版本 {v1} · 生成者 {v2}', {
+          v0: shortId(candidate.source),
+          v1: shortId(candidate.target),
+          v2: this.who(candidate.actorId)
+        }),
+        'break-words text-xs text-base-content/70',
+        true
+      );
+      origin.dataset['testid'] = 'pr-preview-origin';
+      origin.dataset['source'] = candidate.source;
+      origin.dataset['target'] = candidate.target;
+      origin.dataset['actor'] = candidate.actorId;
+      nodes.push(summary, origin);
     }
     if (this.needsRefresh(pr, detail)) nodes.push(this.previewStatus(pr));
     return nodes;
