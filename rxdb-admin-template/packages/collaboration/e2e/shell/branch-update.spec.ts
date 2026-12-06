@@ -1509,6 +1509,12 @@ test.describe('接替已送审的分支：经界面更新并逐项选择（ADMIN
       await reviewer.page.keyboard.press('Enter');
       await expect(changes.getByTestId('diff-flag-filter')).toHaveAttribute('aria-pressed', 'true');
       await expect(changes.getByTestId('diff-record')).toHaveCount(2);
+      // 标注不只靠颜色：每处都有文字；改动区没有未翻译的文字（用户录入的内容除外）
+      for (const flag of await flags.all())
+        await expect(flag).toContainText(
+          t('覆盖了主干的更新：主干值「{v0}」，{v1}，{v2} {v3}', { v0: '', v1: '', v2: '', v3: '' }).slice(0, 6)
+        );
+      await expectNoUntranslatedText(reviewer.page, uiLanguage(), { root: '[data-testid="pr-changes"]', min: 3 });
       // 审核者经界面批准，合并者经界面合并
       const approve = reviewer.page.getByTestId('pr-approve');
       await expect(approve).not.toHaveAttribute('aria-disabled', 'true', { timeout: 30_000 });
