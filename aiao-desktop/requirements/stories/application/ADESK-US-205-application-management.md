@@ -147,6 +147,8 @@ Applications按清单投影，旧包补齐/重命名/下线及用户文件保留
 
 - Chromium 正式构建冒烟 `applicationsProtection.trashArtworkReflectsContents` 验证 Dock 在清空废纸篓前后分别加载可解码的 macOS Dock 满桶和空桶 PNG。[applications-protection.mjs](../../../apps/e2e/src/groups/applications-protection.mjs)
 
+2026-12-06，初始废纸篓不再预置样例。`applications-protection` 通过 Finder 导入并移入普通测试文稿，实测图标由满变空、预装应用拒绝移入且清倒后仍保留。相同冻结产物[修复前失败，修复后 12/12 通过](../../evidence/2026-12-06/applications-protection-empty-trash-regression.json)。
+
 ## References
 
 - [ADESK-US-201 应用体系与统一登记表](ADESK-US-201-application-system.md)
