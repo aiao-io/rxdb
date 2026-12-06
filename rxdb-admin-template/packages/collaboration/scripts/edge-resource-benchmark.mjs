@@ -168,12 +168,7 @@ export async function startDatabase(network, cleanups) {
   await applyMigrations(owner);
   const servicePassword = randomUUID();
   await owner.query(await servicePasswordStatement(servicePassword));
-  return {
-    owner,
-    service: connection('db', 5432, serviceRole, servicePassword),
-    // DIAG(temporary): superuser URL and container name for the behind-100 investigation
-    diag: { container, superuser: connection('127.0.0.1', port, 'supabase_admin', password) }
-  };
+  return { owner, service: connection('db', 5432, serviceRole, servicePassword) };
 }
 
 /**
