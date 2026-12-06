@@ -13,8 +13,10 @@ import {
   createTask,
   editRecord,
   enterWorkbench,
+  entityTab,
   expectList,
   expectUnpushed,
+  field,
   holdRealtime,
   insertCategory,
   login,
@@ -29,7 +31,8 @@ import {
   syncAction,
   syncGroup,
   t,
-  tPattern
+  tPattern,
+  unsavedForm
 } from '../support/index.js';
 
 /**
@@ -435,4 +438,53 @@ test('本机拒绝导入（注入：本机主干的数据与云端版本的改�
   await expectUnpushed(page, 2);
   await expect(await pushRound(page)).toHaveAttribute('data-kind', 'success');
   await expectUnpushed(page, 0);
+});
+
+test('有未保存的输入时点拉取：被拦下，焦点移到该表单并提示先保存或取消；输入、列表与 ↓N 不变，不计一轮（AC#7 未保存输入）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  const fixture = await roleFixture(page.request, 0, 'none');
+  await login(page, fixture.accounts.editor);
+  await enterWorkbench(page);
+  await createTask(page, '调价');
+  await createRecord(page, '资产分类', { 分类名: '我的修改' });
+  const merger = await mergerSide(fixture, browser, baseURL);
+  await mergedElsewhere(
+    merger.page,
+    fixture,
+    fixture.accounts.merger.id,
+    '主干的新版本',
+    insertCategory('主干的新版本')
+  );
+  await merger.context.close();
+  await expect(pullable(page)).toHaveText('1', { timeout: 30_000 });
+  await expect(syncAction(page)).toHaveAttribute('data-action', 'pull');
+  await entityTab(page, '资产分类');
+  await unsavedForm(page, '还没保存的');
+  // 焦点先离开表单，才看得出是拉取把它移回去的
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  const group = syncGroup(page);
+  const round = await group.getAttribute('data-sync-round');
+  // 表单是模态对话框，鼠标点不到顶栏：直接派发点击，走真实的点击处理
+  await syncAction(page).dispatchEvent('click');
+  await expect(page.getByText('先在编辑界面里保存或取消未保存的输入', { exact: true })).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const focused = document.activeElement;
+        return !!focused?.matches('input, textarea, select') && !!focused.closest('[role="dialog"], dialog');
+      })
+    )
+    .toBe(true);
+  await expect(field(page, '分类名').locator('input')).toHaveValue('还没保存的');
+  await expect(group).toHaveAttribute('data-sync-round', round!);
+  await expect(pullable(page)).toHaveText('1');
+  // 取消输入之后：列表与 ↓N 都没变，仍在原分支上
+  await page.getByRole('button', { name: '取消', exact: true }).click();
+  await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toHaveCount(0);
+  await expectList(page, '资产分类', 'name', ['我的修改']);
+  await expect(pullable(page)).toHaveText('1');
+  await expect(branchChip(page)).toContainText('分支：调价');
 });
