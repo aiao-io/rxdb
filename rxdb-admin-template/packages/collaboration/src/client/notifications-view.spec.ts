@@ -66,7 +66,8 @@ function setup(
   notifications: Notice[],
   earlier = false,
   prs: PullRequest[] = [pullRequest('p1', '采购电脑')],
-  held: string[] = []
+  held: string[] = [],
+  extra: Record<string, unknown> = {}
 ) {
   const snapshot = {
     unread: notifications.filter(item => !item.read).length,
@@ -87,7 +88,9 @@ function setup(
     loadEarlierNotices: vi.fn(async () => undefined),
     loadPr: vi.fn(async (prId: string) => {
       calls.push(`load_pr:${prId}`);
-    })
+    }),
+    permits: vi.fn(() => false),
+    ...extra
   };
   const perform: Perform = async work => {
     await work();
@@ -179,7 +182,7 @@ describe('通知', () => {
     await vi.waitFor(() => expect(calls).toEqual(['read_notice:n1', 'open:n1']));
     expect(controller.loadPr).not.toHaveBeenCalled();
   });
-  it('成员离开后的遗留通知（ADMIN-US-272 AC#3）：写明谁退出了工作台、名下进行中的分支与变更请求数，变更请求可在变更请求页关闭、分支移交随后提供；行上带 data-notice-kind="member-left"，点开只标为已读', async () => {
+  it('成员离开后的遗留通知（ADMIN-US-272 AC#3）：写明谁退出了工作台、名下进行中的分支与变更请求数，变更请求可在变更请求页关闭、分支可由管理员移交；行上带 data-notice-kind="member-left"，点开只标为已读', async () => {
     const left: Notice = {
       id: 'n1',
       userId: 'alice',
@@ -196,12 +199,59 @@ describe('通知', () => {
     expect(item.dataset).toMatchObject({ noticeKind: 'member-left', branches: '1', requests: '1' });
     expect(item.textContent).toContain('editor@example.test 已退出工作台');
     expect(item.textContent).toContain(
-      '名下有 1 条进行中的分支、1 条进行中的变更请求：变更请求可以在变更请求页关闭；分支保持原状、内容不丢，分支移交随后提供'
+      '名下有 1 条进行中的分支、1 条进行中的变更请求：变更请求可以在变更请求页关闭；这些分支可以由管理员移交给其他成员，处置之前保持原状、内容不丢'
     );
     expect(item.querySelector('[data-user-content]')?.textContent).toBe('editor@example.test');
     item.click();
     await vi.waitFor(() => expect(calls).toEqual(['read_notice:n1', 'open:n1']));
     expect(controller.loadPr).not.toHaveBeenCalled();
+  });
+  it('被移出成员的遗留通知（ADMIN-US-254 AC#16）：写明已被移出；管理员行下有「逐条处置」，现读他名下的分支与变更请求，分支带移交、变更请求带关闭；关闭发 pr_state 后重读', async () => {
+    const removed: Notice = {
+      id: 'n1',
+      userId: 'admin-1',
+      prId: null,
+      threadId: null,
+      candidateId: null,
+      read: true,
+      at: Date.now(),
+      kind: 'member-left',
+      details: { userId: 'editor-1', email: 'editor@example.test', branches: 1, requests: 1, removedBy: 'admin-1' }
+    };
+    const leftover = vi.fn(async () => ({
+      tasks: [{ id: 't1', name: '调价', ownerId: 'editor-1', stateRevision: 0 }],
+      prs: [{ id: 'p9', title: '调价送审', revision: 3 }]
+    }));
+    const { view, controller } = setup([removed], false, undefined, [], {
+      permits: vi.fn(() => true),
+      feature: vi.fn(() => ({ state: 'available' })),
+      online: true,
+      workspace: { teamId: 'team', appId: 'assets' },
+      reader: { leftover }
+    });
+    expect(view.textContent).toContain('editor@example.test 已被移出工作台');
+    view.querySelector<HTMLButtonElement>('[data-testid="notice-leftover-open"]')!.click();
+    await vi.waitFor(() => expect(view.querySelector('[data-testid="notice-leftover"]')).not.toBeNull());
+    expect(leftover).toHaveBeenCalledWith({ teamId: 'team', appId: 'assets' }, 'editor-1');
+    expect(view.querySelector('[data-testid="notice-leftover-transfer"]')).not.toBeNull();
+    view.querySelector<HTMLButtonElement>('[data-testid="notice-leftover-close"]')!.click();
+    await vi.waitFor(() => expect(leftover).toHaveBeenCalledTimes(2));
+    expect(controller.run).toHaveBeenCalledWith({ type: 'pr_state', prId: 'p9', status: 'closed', expectedRevision: 3 });
+  });
+  it('不是管理员时遗留通知没有「逐条处置」', () => {
+    const left: Notice = {
+      id: 'n1',
+      userId: 'alice',
+      prId: null,
+      threadId: null,
+      candidateId: null,
+      read: true,
+      at: Date.now(),
+      kind: 'member-left',
+      details: { userId: 'editor-1', email: 'editor@example.test', branches: 1, requests: 0 }
+    };
+    const { view } = setup([left]);
+    expect(view.querySelector('[data-testid="notice-leftover-open"]')).toBeNull();
   });
   it('需要处理条目承接的通知（ADMIN-US-233 AC#1，同一事件只进一个入口）：不进列表，也不计入未读数', () => {
     const { view } = setup([roleChanged('n1', 'editor', 'viewer'), notice('n2', { at: 1 })], false, undefined, ['n1']);

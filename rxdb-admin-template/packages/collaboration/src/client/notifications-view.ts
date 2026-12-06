@@ -1,6 +1,7 @@
-import type { AutoMergeLapse, Notice, PrNoticeKind, TransferNoticeKind } from '../model.js';
+import type { AutoMergeLapse, Notice, PrNoticeKind, PullRequest, Task, TransferNoticeKind } from '../model.js';
 import { roleLabel } from '../roles.js';
-import { transferState } from '../transfer.js';
+import { transferRecipients, transferState } from '../transfer.js';
+import { transferDialog } from './branch-transfer.js';
 import type { CollaborationController } from './controller.js';
 import {
   badge,
@@ -198,20 +199,21 @@ function transferRow(controller: CollaborationController, perform: Perform, noti
 }
 
 /**
- * 成员离开后的遗留的一行（ADMIN-US-272 AC#3）：写明谁退出了工作台（当时的邮箱）、名下进行中的分支数与变更请求数，以及现在做得到的：
- * 变更请求可以在变更请求页关闭，分支保持原状、分支移交随后提供（ADMIN-US-254 交付时改写并加上移交与关闭的动作）。点开即标为已读，留在通知页。
+ * 成员离开后的遗留的一行（ADMIN-US-272 AC#3，ADMIN-US-254 AC#16）：写明谁退出了或被移出了工作台（当时的邮箱）、名下进行中的分支数与
+ * 变更请求数，以及处置的出路：变更请求可以在变更请求页关闭，分支可以由管理员移交给其他成员，处置之前保持原状。行下的「逐条处置」
+ * （`notice-leftover-open`）现读他名下遗留的分支与变更请求（{@link leftoverList}），逐条移交或关闭。点开行即标为已读，留在通知页。
  */
 function memberLeftRow(
   controller: CollaborationController,
   perform: Perform,
   open: (notice: Notice) => void,
   notice: Extract<Notice, { kind: 'member-left' }>
-): HTMLButtonElement {
-  const { email, branches, requests } = notice.details;
+): HTMLElement {
+  const { email, branches, requests, removedBy } = notice.details;
   const text = element('span', '', 'min-w-0 flex-1 space-y-0.5');
   text.append(
     withUserContent(
-      '{v0} 已退出工作台',
+      removedBy === undefined ? '{v0} 已退出工作台' : '{v0} 已被移出工作台',
       { v0: email },
       'v0',
       notice.read ? 'block break-words' : 'block break-words font-semibold'
@@ -219,7 +221,7 @@ function memberLeftRow(
     element(
       'span',
       tx(
-        '名下有 {v0} 条进行中的分支、{v1} 条进行中的变更请求：变更请求可以在变更请求页关闭；分支保持原状、内容不丢，分支移交随后提供',
+        '名下有 {v0} 条进行中的分支、{v1} 条进行中的变更请求：变更请求可以在变更请求页关闭；这些分支可以由管理员移交给其他成员，处置之前保持原状、内容不丢',
         { v0: branches, v1: requests }
       ),
       'block text-sm',
@@ -233,7 +235,78 @@ function memberLeftRow(
   node.dataset['noticeKind'] = 'member-left';
   node.dataset['branches'] = String(branches);
   node.dataset['requests'] = String(requests);
-  return node;
+  if (!controller.permits('manage')) return node;
+  const wrapper = element('div', '', 'flex flex-col');
+  const list = element('div', '', 'px-4 pb-3 ps-11');
+  const load = () =>
+    perform(async () => {
+      const workspace = controller.workspace;
+      if (!workspace) return;
+      const found = await controller.reader.leftover(workspace, notice.details.userId);
+      list.replaceChildren(leftoverList(controller, perform, found, load));
+    });
+  list.append(button('逐条处置', () => void load(), !controller.online, { tone: 'ghost', size: 'xs', testid: 'notice-leftover-open' }));
+  wrapper.append(node, list);
+  return wrapper;
+}
+
+/**
+ * 遗留的分支与变更请求（ADMIN-US-254 AC#16）：每条分支一行带「移交」（`notice-leftover-transfer`，打开分支页同一个移交对话框；没有移交权时
+ * 不出现），每条进行中的变更请求一行带「关闭变更请求」（`notice-leftover-close`，没有合并权时停用并写明原因）。处置完一条即重读。
+ */
+function leftoverList(
+  controller: CollaborationController,
+  perform: Perform,
+  found: { readonly tasks: readonly Task[]; readonly prs: readonly PullRequest[] },
+  reload: () => Promise<void>
+): HTMLElement {
+  const members = controller.snapshot!.members;
+  const list = element('ul', '', 'flex flex-col gap-1 text-sm');
+  list.dataset['testid'] = 'notice-leftover';
+  if (!found.tasks.length && !found.prs.length) list.append(element('li', '名下已没有进行中的分支与变更请求'));
+  for (const task of found.tasks) {
+    const item = element('li', '', 'flex flex-wrap items-center gap-2');
+    item.dataset['branchId'] = task.id;
+    item.append(withUserContent('分支「{v0}」', { v0: task.name }, 'v0', 'min-w-0 break-words'));
+    if (controller.feature('transfer-branch').state === 'available')
+      item.append(
+        button(
+          '移交',
+          () =>
+            transferDialog({
+              row: task,
+              recipients: transferRecipients(members, task.ownerId),
+              confirm: toId =>
+                perform(async () => {
+                  await controller.run({ type: 'transfer_task', taskId: task.id, toId, expectedRevision: task.stateRevision });
+                  await reload();
+                })
+            }),
+          false,
+          { tone: 'ghost', size: 'xs', testid: 'notice-leftover-transfer' }
+        )
+      );
+    list.append(item);
+  }
+  for (const pr of found.prs) {
+    const item = element('li', '', 'flex flex-wrap items-center gap-2');
+    item.dataset['prId'] = pr.id;
+    item.append(withUserContent('变更请求「{v0}」', { v0: pr.title }, 'v0', 'min-w-0 break-words'));
+    const close = button(
+      '关闭变更请求',
+      () =>
+        void perform(async () => {
+          await controller.run({ type: 'pr_state', prId: pr.id, status: 'closed', expectedRevision: pr.revision });
+          await reload();
+        }),
+      !controller.permits('merge'),
+      { tone: 'ghost', size: 'xs', testid: 'notice-leftover-close' }
+    );
+    if (!controller.permits('merge')) close.title = tx('关闭变更请求需要合并权');
+    item.append(close);
+    list.append(item);
+  }
+  return list;
 }
 
 /**

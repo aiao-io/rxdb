@@ -422,7 +422,7 @@ export class PgWorkspaceLoader extends PgWorkspaceRows implements WorkspaceLoade
   async ownedWork(userId: string): Promise<void> {
     // 一次往返两个计数（C09 的读法，与浏览器的 `CollaborationReader.ownedWork()` 同一口径）：分支按状态行里的当前所有者计（ADMIN-US-253，
     // 走状态行的所有者索引 task_states_owner），排除已归档与已删除的；已合并按 prs_task 判，已被接替（ADMIN-US-256，同样是终态）按唯一部分
-    // 索引 tasks_succeeded_once 判；变更请求按作者与状态计数
+    // 索引 tasks_succeeded_once 判；变更请求按来源分支的当前所有者（状态行）与状态计数，不按作者（ADMIN-US-254，C09）
     const found = await this.query<{ branches: string; requests: string }>(
       `SELECT
          (SELECT count(*) FROM admin_private.task_states s
@@ -432,8 +432,9 @@ export class PgWorkspaceLoader extends PgWorkspaceRows implements WorkspaceLoade
               WHERE p.team_id = s.team_id AND p.app_id = s.app_id AND p.task_id = s.task_id AND p.status = 'merged')
             AND NOT EXISTS (SELECT 1 FROM admin_private.tasks n
               WHERE n.team_id = s.team_id AND n.app_id = s.app_id AND n.succeeded_from = s.task_id)) AS branches,
-         (SELECT count(*) FROM admin_private.prs
-          WHERE team_id = $1 AND app_id = $2 AND author_id = $3 AND status IN ('draft', 'review')) AS requests`,
+         (SELECT count(*) FROM admin_private.prs p
+          JOIN admin_private.task_states s ON s.team_id = p.team_id AND s.app_id = p.app_id AND s.task_id = p.task_id
+          WHERE p.team_id = $1 AND p.app_id = $2 AND s.owner_id = $3 AND p.status IN ('draft', 'review')) AS requests`,
       [userId]
     );
     const { branches, requests } = found.rows[0];

@@ -398,7 +398,7 @@ class MemoryLoader implements WorkspaceLoader {
   }
   ownedWork(userId: string): Promise<void> {
     // 同 PostgreSQL 的两条计数：分支按当前所有者、排除已有已合并变更请求的与已被接替的（ADMIN-US-256，同样是终态），以及已归档与已删除的
-    // （ADMIN-US-253）；变更请求按作者、未送审与审核中的
+    // （ADMIN-US-253）；变更请求按来源分支的当前所有者（ADMIN-US-254）、未送审与审核中的
     const prs = Object.values(this.full.prs);
     const tasks = Object.values(this.full.tasks);
     const ended = new Set([
@@ -408,7 +408,9 @@ class MemoryLoader implements WorkspaceLoader {
     const branches = tasks.filter(
       task => task.ownerId === userId && !ended.has(task.id) && task.archivedAt === null && task.deletedAt === null
     );
-    const requests = prs.filter(pr => pr.authorId === userId && (pr.status === 'draft' || pr.status === 'review'));
+    const requests = prs.filter(
+      pr => this.full.tasks[pr.taskId]?.ownerId === userId && (pr.status === 'draft' || pr.status === 'review')
+    );
     this.state.owned = { ...this.state.owned, [userId]: { branches: branches.length, requests: requests.length } };
     return Promise.resolve();
   }

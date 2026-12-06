@@ -461,9 +461,9 @@ export class CollaborationReader {
   /**
    * 某成员名下进行中的分支数与进行中的变更请求数（ADMIN-US-241 移除成员的确认框，C09 的口径）。不用团队页窗口内的列表：
    * 窗口之外的会漏，所以现读——分支按 `owner_id`（状态行里的当前所有者，ADMIN-US-253）翻页读完只读投影 `admin_tasks` 的标识、「被谁接替」
-   * 与归档、删除时间，去掉已被接替的（ADMIN-US-256，同已合并是终态）与已归档、已删除的（ADMIN-US-253），再减去其中已有已合并变更请求的
-   * （按任务标识分批读 `admin_prs` 的状态）；变更请求按作者与状态（未送审、审核中）计数。与服务端退出时的计数（`pg-workspace.ts` 的
-   * `ownedWork()`）同一口径。
+   * 与归档、删除时间，去掉已被接替的（ADMIN-US-256，同已合并是终态）与已归档、已删除的（ADMIN-US-253），再按任务标识分批读 `admin_prs` 的
+   * 状态：去掉其中已有已合并变更请求的分支；变更请求数是这些分支（含已归档的）名下未送审与审核中的变更请求，按来源分支的当前所有者计、
+   * 不按作者（ADMIN-US-254，C09）。与服务端的计数（`pg-workspace.ts` 的 `ownedWork()`）同一口径。
    *
    * @param workspace - 工作台
    * @param userId - 成员的用户标识
@@ -471,30 +471,64 @@ export class CollaborationReader {
    */
   async ownedWork(workspace: WorkspaceEntry, userId: string): Promise<OwnedWork> {
     const scope = this.scope(workspace);
-    const [owned, requests] = await Promise.all([
-      this.all<Sequenced & Pick<SucceededTaskRow, 'id' | 'succeeded_by' | 'archived_at' | 'deleted_at'>>(
-        'admin_tasks',
-        { ...scope, owner_id: { eq: userId } },
-        ['id', 'seq', 'succeeded_by', 'archived_at', 'deleted_at']
-      ),
-      this.source().count('admin_prs', {
-        ...scope,
-        author_id: { eq: userId },
-        status: { in: ['draft', 'review'] }
-      })
-    ]);
-    const ids = owned
-      .filter(task => task.succeeded_by === null && task.archived_at === null && task.deleted_at === null)
-      .map(task => task.id);
+    const owned = await this.all<Sequenced & Pick<SucceededTaskRow, 'id' | 'succeeded_by' | 'archived_at' | 'deleted_at'>>(
+      'admin_tasks',
+      { ...scope, owner_id: { eq: userId } },
+      ['id', 'seq', 'succeeded_by', 'archived_at', 'deleted_at']
+    );
+    const live = owned.filter(task => task.succeeded_by === null && task.deleted_at === null);
+    const ids = live.map(task => task.id);
     const merged = new Set<string>();
+    let requests = 0;
     for (let start = 0; start < ids.length; start += idsPerRequest) {
-      const rows = await this.source().rows<{ task_id: string }>('admin_prs', {
-        columns: ['task_id'],
-        where: { ...scope, task_id: { in: ids.slice(start, start + idsPerRequest) }, status: { eq: 'merged' } }
+      const rows = await this.source().rows<{ task_id: string; status: string }>('admin_prs', {
+        columns: ['task_id', 'status'],
+        where: {
+          ...scope,
+          task_id: { in: ids.slice(start, start + idsPerRequest) },
+          status: { in: ['draft', 'review', 'merged'] }
+        }
       });
-      for (const row of rows) merged.add(row.task_id);
+      for (const row of rows) if (row.status === 'merged') merged.add(row.task_id);
+      requests += rows.filter(row => row.status !== 'merged').length;
     }
-    return { branches: ids.filter(id => !merged.has(id)).length, requests };
+    const branches = live.filter(task => task.archived_at === null && !merged.has(task.id)).length;
+    return { branches, requests };
+  }
+  /**
+   * 离开的成员名下遗留的工作（ADMIN-US-254 AC#16，管理员在 `member-left` 通知上逐条处置）：与 {@link CollaborationReader.ownedWork} 同一口径，
+   * 只是读出行——进行中的分支（未删除、未归档、未合并、未被接替）与这些分支（含已归档的）名下未送审、审核中的变更请求。
+   *
+   * @param workspace - 工作台
+   * @param userId - 离开者的用户标识
+   * @returns 进行中的分支与进行中的变更请求，按登记先后
+   */
+  async leftover(workspace: WorkspaceEntry, userId: string): Promise<{ tasks: Task[]; prs: PullRequest[] }> {
+    const scope = this.scope(workspace);
+    const owned = (
+      await this.all<SucceededTaskRow & Sequenced>('admin_tasks', { ...scope, owner_id: { eq: userId } }, taskColumns)
+    ).filter(task => task.succeeded_by === null && task.deleted_at === null);
+    const ids = owned.map(task => task.id);
+    const prs: (PrRow & Sequenced)[] = [];
+    for (let start = 0; start < ids.length; start += idsPerRequest)
+      prs.push(
+        ...(await this.source().rows<PrRow & Sequenced>('admin_prs', {
+          columns: [...prColumns, 'seq'],
+          where: {
+            ...scope,
+            task_id: { in: ids.slice(start, start + idsPerRequest) },
+            status: { in: ['draft', 'review', 'merged'] }
+          }
+        }))
+      );
+    const merged = new Set(prs.filter(pr => pr.status === 'merged').map(pr => pr.task_id));
+    return {
+      tasks: owned.filter(task => task.archived_at === null && !merged.has(task.id)).map(taskOf),
+      prs: prs
+        .filter(pr => pr.status !== 'merged')
+        .sort(bySeq)
+        .map(prOf)
+    };
   }
   /**
    * 进行中的变更请求数（ADMIN-US-243 保存主干保护前的确认框）：未送审与审核中的变更请求，改档会让它们的合并预览与已有批准过期。

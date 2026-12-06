@@ -289,7 +289,8 @@ const gatherers: Gatherers = {
   revoke_invite: (loader, command) => loader.invitation(command.id),
   accept_invite: (loader, command) => loader.invitation(command.id),
   decline_invite: (loader, command) => loader.invitation(command.id),
-  member: nothing,
+  // 调整成员：被移出（失去查看权或停用）时要写遗留通知（ADMIN-US-254 AC#16），按成员计数读他名下进行中的分支与变更请求，不载入它们
+  member: (loader, command) => loader.ownedWork(command.userId),
   // 退出（ADMIN-US-272）：只按成员计数读名下进行中的分支与变更请求（遗留通知的两个数），不把它们载入状态
   leave: (loader, _command, user) => loader.ownedWork(user.id),
   policy: nothing,

@@ -291,3 +291,87 @@ test(
     await peer.context.close();
   }
 );
+
+test(
+  '成员被移出后的遗留：确认框写明分支可以由管理员移交；管理员收到「已被移出」的通知、编辑者收不到；管理员在通知上把一条分支移交给编辑者、编辑者接收后进他的「我的分支」，管理员关闭那条变更请求（AC#16 被移出的场景，按 D-30 只在 React 上验收）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.setTimeout(300_000);
+    const fixture = await roleFixture(page.request);
+    const { admin, editor, merger: ji } = fixture.accounts;
+    const leaver = await accountContext(browser, baseURL, ji);
+    const suffix = randomUUID().slice(0, 6);
+    const kept = await pushedElsewhere(leaver.page, fixture, ji.id, `遗留一-${suffix}`, insertCategory('遗留一'));
+    await pushedElsewhere(leaver.page, fixture, ji.id, `遗留二-${suffix}`, insertCategory('遗留二'));
+    const reviewing = await pushedElsewhere(leaver.page, fixture, ji.id, `遗留三-${suffix}`, insertCategory('遗留三'));
+    const prId = randomUUID();
+    await act(leaver.page, fixture.workbench, {
+      type: 'submit',
+      id: prId,
+      taskId: reviewing.taskId,
+      title: `遗留三-${suffix}`,
+      description: '',
+      expectedSource: reviewing.source
+    });
+    await leaver.context.close();
+
+    await login(page, admin);
+    await enterWorkbench(page);
+    await openView(page, '成员与权限');
+    await page.locator(`[data-testid="member-row"][data-member-id="${ji.id}"]`).getByTestId('member-remove').click();
+    const confirmBox = page.getByTestId('member-confirm');
+    await expect(confirmBox.locator('[data-testid="member-confirm-effect"][data-effect="owned"]')).toHaveText(
+      t(
+        '名下有 {v0} 条进行中的分支、{v1} 条进行中的变更请求（已合并的不计入），不会自动处置：变更请求可以由有合并权的成员在变更请求页关闭；这些分支可以由管理员移交给其他成员，处置之前保持原状、内容不丢',
+        { v0: 3, v1: 1 }
+      )
+    );
+    await confirmBox.getByTestId('member-confirm-submit').click();
+    await expect(confirmBox).toHaveCount(0);
+
+    await openView(page, '通知');
+    const notice = page.locator('[data-notice-kind="member-left"]');
+    await expect(notice).toHaveCount(1, { timeout: 30_000 });
+    await expect(notice).toHaveAttribute('data-branches', '3');
+    await expect(notice).toHaveAttribute('data-requests', '1');
+    await expect(notice).toContainText(t('{v0} 已被移出工作台', { v0: ji.email }));
+    // 处置之前分支与变更请求保持原状
+    expect(await branchOf(page, fixture, kept.taskId)).toMatchObject({ owner_id: ji.id, transfer_to: null });
+    const prStatus = async () =>
+      (await rows<{ status: string }>(page, fixture, `admin_prs?${scope(fixture.workbench)}&id=eq.${prId}&select=status`))[0]
+        .status;
+    expect(await prStatus()).toBe('review');
+
+    await page.getByTestId('notice-leftover-open').click();
+    const leftover = page.getByTestId('notice-leftover');
+    await expect(leftover.locator('[data-branch-id]')).toHaveCount(3);
+    await expect(leftover.locator('[data-pr-id]')).toHaveCount(1);
+    await leftover.locator(`[data-branch-id="${kept.taskId}"]`).getByTestId('notice-leftover-transfer').click();
+    const dialog = page.getByTestId('branch-transfer-dialog');
+    await dialog.getByTestId('branch-transfer-recipient').selectOption(editor.id);
+    await dialog.locator('[data-action="transfer"]').click();
+    await expect.poll(async () => (await branchOf(page, fixture, kept.taskId)).transfer_to).toBe(editor.id);
+
+    const heir = await accountContext(browser, baseURL, editor);
+    await enterWorkbench(heir.page);
+    // 编辑者收不到遗留通知
+    expect(
+      await rows(heir.page, fixture, `admin_notifications?${scope(fixture.workbench)}&kind=eq.member-left&select=id`)
+    ).toEqual([]);
+    await openView(heir.page, '通知');
+    await heir.page.getByTestId('notice-transfer-accept').first().click();
+    await expect.poll(async () => (await branchOf(page, fixture, kept.taskId)).owner_id).toBe(editor.id);
+    await openBranches(heir.page);
+    await expect(
+      heir.page
+        .getByTestId('branches-mine')
+        .getByTestId('branch-row')
+        .filter({ has: heir.page.locator('[data-user-content]', { hasText: `遗留一-${suffix}` }) })
+    ).toHaveCount(1, { timeout: 30_000 });
+
+    await page.getByTestId('notice-leftover').locator(`[data-pr-id="${prId}"]`).getByTestId('notice-leftover-close').click();
+    await expect.poll(prStatus).toBe('closed');
+    await expect(page.getByTestId('notice-leftover').locator('[data-pr-id]')).toHaveCount(0);
+    await heir.context.close();
+  }
+);

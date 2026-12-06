@@ -1337,8 +1337,8 @@ describe('成员名下进行中的分支与变更请求（ADMIN-US-241 移除成
     expect(lookups).toHaveLength(Math.ceil(total / 50));
     for (const { query } of lookups)
       expect(query).toMatchObject({
-        columns: ['task_id'],
-        where: { team_id: { eq: 'team' }, app_id: { eq: 'assets' }, status: { eq: 'merged' } }
+        columns: ['task_id', 'status'],
+        where: { team_id: { eq: 'team' }, app_id: { eq: 'assets' }, status: { in: ['draft', 'review', 'merged'] } }
       });
     const sizes = lookups.map(({ query }) =>
       'columns' in query ? (query.where['task_id'] as { in: string[] }).in.length : 0
@@ -1363,20 +1363,37 @@ describe('成员名下进行中的分支与变更请求（ADMIN-US-241 移除成
     });
   });
 
-  it('变更请求的计数按作者与状态在工作台范围内读，只读计数不读行', async () => {
-    const { source, queries } = memorySource({ admin_tasks: [], admin_prs: [request('p1', 1, 't1', 'review')] });
-    await new CollaborationReader(() => source).ownedWork(workspace, 'dave');
-    expect(queries.find(item => 'count' in item.query)).toEqual({
-      view: 'admin_prs',
-      query: {
-        count: {
-          team_id: { eq: 'team' },
-          app_id: { eq: 'assets' },
-          author_id: { eq: 'dave' },
-          status: { in: ['draft', 'review'] }
-        }
-      }
+  it('遗留的工作按同一口径读出行（ADMIN-US-254 AC#16）：进行中的分支与这些分支名下未送审、审核中的变更请求；已合并、已归档、已被接替的分支不列', async () => {
+    const { source } = memorySource({
+      admin_tasks: [
+        owned('t1', 1),
+        owned('t2', 2, 'dave', { archived_at: 1700000000000 }),
+        owned('t3', 3),
+        owned('t4', 4, 'dave', { succeeded_by: 't9' }),
+        owned('t5', 5, 'erin')
+      ],
+      admin_prs: [
+        request('p1', 1, 't1', 'review', 'erin'),
+        request('p2', 2, 't2', 'draft'),
+        request('p3', 3, 't3', 'merged'),
+        request('p5', 4, 't5', 'review', 'dave')
+      ]
     });
+    const found = await new CollaborationReader(() => source).leftover(workspace, 'dave');
+    expect(found.tasks.map(task => task.id)).toEqual(['t1']);
+    expect(found.prs.map(pr => pr.id)).toEqual(['p1', 'p2']);
+  });
+
+  it('变更请求按来源分支的当前所有者计、不按作者（ADMIN-US-254，C09）：移交来的分支上别人发起的变更请求计入，我发起、分支已移交走的不计入；不另发作者计数', async () => {
+    const { source, queries } = memorySource({
+      admin_tasks: [owned('t1', 1), owned('t2', 2, 'erin')],
+      admin_prs: [request('p1', 1, 't1', 'review', 'erin'), request('p2', 2, 't2', 'draft', 'dave')]
+    });
+    expect(await new CollaborationReader(() => source).ownedWork(workspace, 'dave')).toEqual({
+      branches: 1,
+      requests: 1
+    });
+    expect(queries.filter(item => 'count' in item.query)).toEqual([]);
   });
 });
 

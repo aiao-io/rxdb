@@ -539,7 +539,8 @@ export interface RoleNoticeDetails {
  * @remarks
  * 阶段 3 的读法（ADMIN-US-241 移除确认框与 ADMIN-US-272 退出共用）：分支按任务的所有者计、排除已有已合并变更请求的，
  * 变更请求按作者计状态为未送审与审核中的。ADMIN-US-256 起排除已被接替的分支；ADMIN-US-253 起分支按状态行里的当前所有者计，并排除
- * 已归档与已删除的（C09 的「进行中」：仅在此设备、已推送与审核中，云端只看得到后两种）。
+ * 已归档与已删除的（C09 的「进行中」：仅在此设备、已推送与审核中，云端只看得到后两种）。ADMIN-US-254 起变更请求同样按来源分支的
+ * 当前所有者计，不按作者字段（移交之后作者不变，管理它的是当前所有者）。
  */
 export interface OwnedWork {
   branches: number;
@@ -552,6 +553,8 @@ export interface OwnedWork {
 export interface MemberLeftNoticeDetails extends OwnedWork {
   readonly userId: string;
   readonly email: string;
+  /** 被移出时执行移出的管理员（ADMIN-US-254 AC#16：成员失去查看权或被停用）；自己退出时没有这一项 */
+  readonly removedBy?: string;
 }
 /**
  * 站内通知：只有接收者本人可见，由 `kind` 区分。变更请求类（订阅的变更请求有动态、讨论里被提及）与一步送审的三类
