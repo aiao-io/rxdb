@@ -196,6 +196,7 @@ const h = vi.hoisted(() => {
     selected: string | null = null;
     selectedRecord: string | null = null;
     filter = 'all';
+    group = 'all';
     focusThread: string | null = null;
     readonly shown: [string, string | null][] = [];
     readonly navigate: (path: string) => void;
@@ -1581,6 +1582,25 @@ describe('打字期间的重绘', () => {
     press.dispatchEvent(new window.PointerEvent('pointerup', { bubbles: true }) as unknown as Event);
     await vi.advanceTimersByTimeAsync(0);
     expect(host.textContent).toContain('团队访问已撤销');
+  });
+});
+
+describe('按地址上的分组打开变更请求列表（ADMIN-US-247 AC#3：概览的待我审核进入 /changes?group=review）', () => {
+  it('挂载（含刷新后按同一地址重新挂载）时地址带 group=review：列表停在「待我审核」分组', async () => {
+    const page = setup(member, '/changes?group=review');
+    await settle();
+    expect(page.view()).toBe('prs');
+    expect(page.prs.group).toBe('review');
+  });
+  it('地址变到带分组的地址时换到那一组；不带分组的地址不改动列表当前的分组', async () => {
+    const page = setup(member, '/changes');
+    await settle();
+    expect(page.prs.group).toBe('all');
+    page.prs.group = 'mine';
+    page.route.go('/changes/p1');
+    expect(page.prs.group).toBe('mine');
+    page.route.go('/changes?group=review');
+    expect(page.prs.group).toBe('review');
   });
 });
 

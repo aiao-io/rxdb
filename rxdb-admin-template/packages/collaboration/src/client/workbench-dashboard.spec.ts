@@ -156,7 +156,7 @@ describe('工作台的概览 /dashboard（ADMIN-US-247）', () => {
     expect(page.navigate.mock.calls.map(call => call[0])).toEqual([
       '/my-changes',
       '/my-changes?tab=history',
-      '/changes'
+      '/changes?group=review'
     ]);
   });
 
