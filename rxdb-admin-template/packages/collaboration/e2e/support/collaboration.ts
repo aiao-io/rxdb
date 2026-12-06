@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fillSettled } from './editor.js';
+import { fillSettled, showMainMenu } from './editor.js';
 import { t } from './i18n.js';
 import { firstOpenOnNewDevice } from './session.js';
 import type { Fixture } from './types.js';
@@ -219,9 +219,12 @@ export async function openSearch(page: Page, label = t('搜索')): Promise<void>
     await searchMenu.click();
     return;
   }
-  const toggle = page.getByTestId('admin-menu-toggle');
+  // 移动端抽屉开着时盖住顶栏（含切换按钮）：点抽屉右侧的遮罩收起
   const sidebar = page.getByTestId('admin-sidebar');
-  if ((await sidebar.getAttribute('data-open')) === 'true') await toggle.click();
+  if ((await sidebar.getAttribute('data-open')) === 'true') {
+    await page.mouse.click(page.viewportSize()!.width - 8, 400);
+    await expect(sidebar).not.toHaveAttribute('data-open', 'true');
+  }
   await page.getByTestId('admin-widget-search').click();
   await page.getByTestId('admin-palette-input').fill(label);
   await page
@@ -235,10 +238,7 @@ export async function openView(page: Page, name: keyof typeof sections | '通知
   if (name === '通知') return openNotifications(page);
   const { testid, segment } = sections[name];
   if (['members', 'invite', 'invitations', 'protection'].includes(segment)) await showSettings(page);
-  else {
-    const back = page.getByTestId('workbench-settings-back');
-    if (await back.count()) await back.click();
-  }
+  else await showMainMenu(page);
   await page.getByTestId(testid).first().click();
   await expect(page).toHaveURL(new RegExp(`/${segment}(/|$)`));
 }

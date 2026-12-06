@@ -579,7 +579,7 @@ test.describe('后台外壳：侧栏宽度', () => {
     await openApp(page, workbench, '/search');
     const menu = page.getByTestId('admin-menu');
     await expect(menu).toHaveAttribute('data-style', 'plain');
-    await expect(menu.getByRole('link', { name: '搜索' })).toHaveCSS('border-radius', '0px');
+    await expect(menu.getByRole('link', { name: '概览' })).toHaveCSS('border-radius', '0px');
   });
 
   test('折叠为图标轨：每个图标在轨道里水平居中，菜单项不被侧栏裁掉', async ({ page, workbench }) => {
