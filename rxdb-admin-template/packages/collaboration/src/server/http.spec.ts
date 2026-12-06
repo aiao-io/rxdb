@@ -25,7 +25,11 @@ async function start(options: { identities: Identities } = { identities }) {
     repository,
     identities: options.identities,
     origins: ['https://product.example'],
-    publicConfig: { supabaseUrl: 'https://auth.example', supabaseKey: 'public-key' }
+    publicConfig: {
+      supabaseUrl: 'https://auth.example',
+      supabaseKey: 'public-key',
+      quota: { versions: 100_000, storage: 1_000_000_000, share: 100, historyHint: 10_000 }
+    }
   });
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
   url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -142,7 +146,11 @@ describe('HTTP identity boundary', () => {
 describe('HTTP surface: public configuration and commands only (ADMIN-US-219)', () => {
   it('exposes the public configuration without a session and allows command preflights', async () => {
     const config = await (await fetch(`${url}/collaboration-api/config`)).json();
-    expect(config).toEqual({ supabaseUrl: 'https://auth.example', supabaseKey: 'public-key' });
+    expect(config).toEqual({
+      supabaseUrl: 'https://auth.example',
+      supabaseKey: 'public-key',
+      quota: { versions: 100_000, storage: 1_000_000_000, share: 100, historyHint: 10_000 }
+    });
     const cors = await fetch(`${url}/workspaces/team/assets/commands`, {
       method: 'OPTIONS',
       headers: { origin: 'https://product.example' }
@@ -202,7 +210,11 @@ describe('Node 入口的健康检查（ADMIN-US-217 AC#7）', () => {
       repository,
       identities,
       origins: ['https://product.example'],
-      publicConfig: { supabaseUrl: 'https://auth.example', supabaseKey: 'public-key' },
+      publicConfig: {
+        supabaseUrl: 'https://auth.example',
+        supabaseKey: 'public-key',
+        quota: { versions: 100_000, storage: 1_000_000_000, share: 100, historyHint: 10_000 }
+      },
       health: async () => current
     });
     await new Promise<void>(resolve => node.listen(0, '127.0.0.1', resolve));

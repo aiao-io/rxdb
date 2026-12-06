@@ -70,7 +70,8 @@ function source(initial: Partial<SyncReasonState> = {}) {
         pull,
         check,
         dismissHint,
-        ...extra
+        ...extra,
+        uploadProgress: extra.uploadProgress ?? null
       };
     },
     subscribe(listener) {

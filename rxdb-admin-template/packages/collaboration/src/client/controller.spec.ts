@@ -241,7 +241,8 @@ async function initialized(userId = 'alice', opts: { readonly noDocument?: boole
   const fixture = authFixture(userId);
   vi.spyOn(setupValue.controller.api, 'config').mockResolvedValue({
     supabaseUrl: 'http://auth.test',
-    supabaseKey: 'public-key'
+    supabaseKey: 'public-key',
+    quota: { versions: 100_000, storage: 1_000_000_000, share: 100, historyHint: 10_000 }
   });
   vi.spyOn(setupValue.controller.reader, 'workspaces').mockResolvedValue([
     { teamId: 'team', appId: 'assets', name: 'Team' }

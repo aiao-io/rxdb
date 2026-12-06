@@ -102,9 +102,9 @@ describe('此刻能批准的成员：被请求审核的收件人（ADMIN-US-262 
     // 前置阶段已由乙的有效批准完成：后续阶段的庚此刻也能批准
     expect(approversNow(staged, members, [review('yi', 'approve')], pr, cand, branch)).toEqual(['yi', 'geng']);
     // 批准针对的是旧预览：前置不算完成
-    expect(approversNow(staged, members, [review('yi', 'approve', 1, { candidateId: 'old' })], pr, cand, branch)).toEqual([
-      'yi'
-    ]);
+    expect(
+      approversNow(staged, members, [review('yi', 'approve', 1, { candidateId: 'old' })], pr, cand, branch)
+    ).toEqual(['yi']);
   });
 
   it('在当前合并预览上手动填写过取值的人不在其中（ADMIN-US-263，C05 修订第 ① 项第四类）', () => {
@@ -166,7 +166,14 @@ describe('批准归入阶段（ADMIN-US-263 AC#4，C05 修订第 ② 项）', ()
     people: Record<string, Member> = staff,
     current: Pick<CandidateSummary, 'id' | 'resolutions' | 'actorId'> = preview
   ) => {
-    const result = stageAssignment(p, people, reviews, request, current, reviewExclusion(request, current, requestBranch));
+    const result = stageAssignment(
+      p,
+      people,
+      reviews,
+      request,
+      current,
+      reviewExclusion(request, current, requestBranch)
+    );
     return {
       counted: Object.fromEntries(result.stages.map(item => [item.id, item.approverIds])),
       complete: result.stages.filter(item => item.complete).map(item => item.id),
@@ -191,9 +198,23 @@ describe('批准归入阶段（ADMIN-US-263 AC#4，C05 修订第 ② 项）', ()
 
   it('配置二（第一阶段只指定甲，第二阶段在它之后、只指定丙）：甲批准之前丙在等第一阶段；甲批准后丙的批准计入第二阶段', () => {
     const config = policy(stage('first', ['jia']), stage('second', ['bing'], ['first']));
-    const before = stageAssignment(config, staff, [], request, preview, reviewExclusion(request, preview, requestBranch));
+    const before = stageAssignment(
+      config,
+      staff,
+      [],
+      request,
+      preview,
+      reviewExclusion(request, preview, requestBranch)
+    );
     expect(stageWaiting(config, before.stages, 'bing')).toEqual(['first']);
-    const after = stageAssignment(config, staff, [approve('jia')], request, preview, reviewExclusion(request, preview, requestBranch));
+    const after = stageAssignment(
+      config,
+      staff,
+      [approve('jia')],
+      request,
+      preview,
+      reviewExclusion(request, preview, requestBranch)
+    );
     expect(stageWaiting(config, after.stages, 'bing')).toEqual([]);
     expect(assign(config, [approve('jia'), approve('bing')])).toEqual({
       counted: { first: ['jia'], second: ['bing'] },
@@ -316,7 +337,14 @@ describe('批准归入阶段（ADMIN-US-263 AC#4，C05 修订第 ② 项）', ()
     );
     expect(listedInStages(config, 'yi')).toBe(false);
     expect(listedInStages(config, 'bing')).toBe(true);
-    const progress = stageAssignment(config, staff, [], request, preview, reviewExclusion(request, preview, requestBranch)).stages;
+    const progress = stageAssignment(
+      config,
+      staff,
+      [],
+      request,
+      preview,
+      reviewExclusion(request, preview, requestBranch)
+    ).stages;
     expect(stageWaiting(config, progress, 'bing')).toEqual(['a', 'b']);
     expect(stageWaiting(config, progress, 'jia')).toEqual([]);
   });
@@ -335,7 +363,16 @@ describe('批准归入阶段（ADMIN-US-263 AC#4，C05 修订第 ② 项）', ()
 
   it('已计入别的阶段的人改计入这一阶段的出路按同一份归入规则推演：现在再批准一次即可、要另一名合格成员先批准、或照做也改不过来', () => {
     const path = (p: Policy, reviews: Review[], people: Record<string, Member> = staff) =>
-      reassignment(p, people, reviews, request, preview, reviewExclusion(request, preview, requestBranch), 'jia', 'second');
+      reassignment(
+        p,
+        people,
+        reviews,
+        request,
+        preview,
+        reviewExclusion(request, preview, requestBranch),
+        'jia',
+        'second'
+      );
     // 配置四：甲先计入第一阶段，乙、丙还能批准第一阶段——另一名合格成员批准之后甲再批准一次
     const four = policy(stage('first'), stage('second', ['jia'], ['first']));
     expect(path(four, [approve('jia')])).toBe('another');

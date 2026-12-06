@@ -435,7 +435,10 @@ export const auditRegistry: Readonly<Record<AuditAction, AuditEntryText>> = Obje
   // 移交（ADMIN-US-254）：可读文案的细化归 ADMIN-US-259，这里写明分支与原所有者、接收方
   transfer_task: branches((event, context) =>
     resultOf(event)?.['accepted'] === true ?
-      said('把分支 {v0} 从 {v1} 移交给了自己', { v0: taskOf(event, context), v1: transferPerson(event, context, 'fromId') })
+      said('把分支 {v0} 从 {v1} 移交给了自己', {
+        v0: taskOf(event, context),
+        v1: transferPerson(event, context, 'fromId')
+      })
     : said('发起把分支 {v0} 移交给 {v1}', { v0: taskOf(event, context), v1: transferPerson(event, context, 'toId') })
   ),
   answer_transfer: branches((event, context) =>

@@ -238,7 +238,9 @@ describe('团队分支与移交（ADMIN-US-254）', () => {
     generation: 1,
     active: true
   });
-  const members = Object.fromEntries([member(me), member('jia'), member('yi'), member('viewer', ['read'])].map(m => [m.id, m]));
+  const members = Object.fromEntries(
+    [member(me), member('jia'), member('yi'), member('viewer', ['read'])].map(m => [m.id, m])
+  );
   const transfers = new Set(['transfer', 'transfer-cancel', 'transfer-accept'] as const);
 
   it('AC#1：同事名下已推送、审核中的进「团队分支」，带所有者，只有查看改动；已归档、已合并、已被接替的只在全部成员筛选里；已删除的与我自己的不列', () => {
@@ -304,7 +306,12 @@ describe('团队分支与移交（ADMIN-US-254）', () => {
 
   it('AC#3：离线时移交的动作保留、停用并写明需要联网；功能权限表不放行时不出现', () => {
     const offline = branchRows(
-      facts({ members, transfer: transfers, online: false, team: [task('in', { ownerId: 'jia', transfer: { toId: me, byId: 'jia', at: 2 } })] })
+      facts({
+        members,
+        transfer: transfers,
+        online: false,
+        team: [task('in', { ownerId: 'jia', transfer: { toId: me, byId: 'jia', at: 2 } })]
+      })
     );
     expect(actionsOf(offline.team[0])).toMatchObject({ 'transfer-accept': '需要联网：恢复联网后可用' });
     const hidden = branchRows(facts({ members, tasks: [task('free')] }));

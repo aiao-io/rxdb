@@ -434,7 +434,8 @@ export async function openTeamDatabase(
   demand(client, 'configuration', '认证未配置');
   // 另一个标签页的连接正在写（同一个工作台库两条连接，ADMIN-US-250）：连接时迁移系统表、按当前分支重建捕获触发器都要写锁，
   // 撞上就稍后整体重来；每次由工厂新建实例，撞锁的那次已在 openOnce 里关闭
-  const open = (failed: string | null) => retryBusy(() => openOnce(factory, scope, identity, session, client, options, failed));
+  const open = (failed: string | null) =>
+    retryBusy(() => openOnce(factory, scope, identity, session, client, options, failed));
   try {
     return await open(null);
   } catch (error) {

@@ -1219,7 +1219,9 @@ export class PullRequestView {
     // 撤销阻塞意见：功能可用，这一条进行中、或已关闭而分支还没合并（ADMIN-US-262 AC#13），且我不在排除名单上——作者、在当前合并预览上
     // 手动填写过取值的人都没有这个入口（ADMIN-US-263，C05 修订第 ⑥ 项；服务端同样拒绝）
     const canDismiss =
-      this.allows('dismiss-blocker') && this.unblockable(pr) && reviewExclusion(pr, candidate, detail.governance.branch)(userId) === null;
+      this.allows('dismiss-blocker') &&
+      this.unblockable(pr) &&
+      reviewExclusion(pr, candidate, detail.governance.branch)(userId) === null;
     const reason = input('审核或撤销理由', '', 'text', { placeholder: '写给作者与其他审核者' });
     const context: ChecklistContext = { pr, detail, candidate, conditions, reason: reason.control, canDismiss };
     const list = element('ul', '', 'space-y-2 text-sm');
@@ -1227,7 +1229,8 @@ export class PullRequestView {
     view.append(list);
     // 批准、退回修改：有审核权且合格（不是作者、在审批阶段的名单内）；有审核权但不合格时写明原因（ADMIN-US-242）。在当前合并预览上手动
     // 填写过取值的人只有退回修改（ADMIN-US-263 AC#7）
-    const ineligible = this.allows('review') && pr.status === 'review' ? this.reviewIneligible(pr, detail, candidate) : null;
+    const ineligible =
+      this.allows('review') && pr.status === 'review' ? this.reviewIneligible(pr, detail, candidate) : null;
     const canReview =
       this.allows('review') && pr.status === 'review' && (ineligible === null || ineligible === 'manual-value');
     if (ineligible) view.append(ineligibleNote(ineligible));

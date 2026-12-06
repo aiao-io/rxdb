@@ -68,7 +68,9 @@ function stub(
     ],
     transfer: vi.fn(async (target: BranchRow, toId: string) => void calls.push(`transfer:${target.id}:${toId}`)),
     cancelTransfer: vi.fn(async (target: BranchRow) => void calls.push(`cancel:${target.id}`)),
-    answerTransfer: vi.fn(async (target: BranchRow, accept: boolean) => void calls.push(`answer:${target.id}:${accept}`))
+    answerTransfer: vi.fn(
+      async (target: BranchRow, accept: boolean) => void calls.push(`answer:${target.id}:${accept}`)
+    )
   };
   const set = (next: typeof given) => {
     current = full(next);
@@ -108,7 +110,9 @@ describe('团队分支与移交（ADMIN-US-254）', () => {
     const peer = team.querySelector<HTMLElement>('[data-testid="branch-row"]')!;
     expect(peer.dataset['ownerId']).toBe('jia');
     expect(peer.querySelector('[data-testid="branch-row-owner"]')!.textContent).toBe('所有者：jia@example.test');
-    expect([...peer.querySelectorAll<HTMLElement>('[data-action]')].map(node => node.dataset['action'])).toEqual(['changes']);
+    expect([...peer.querySelectorAll<HTMLElement>('[data-action]')].map(node => node.dataset['action'])).toEqual([
+      'changes'
+    ]);
     const archived = () =>
       [...host.querySelectorAll<HTMLElement>('[data-testid="branches-archived"] [data-testid="branch-row"]')].map(
         node => node.dataset['branchId']
@@ -151,9 +155,12 @@ describe('团队分支与移交（ADMIN-US-254）', () => {
     const host = document.createElement('div');
     document.body.append(host);
     mountBranches(host as unknown as HTMLElement, { source, navigate: vi.fn() });
-    const rowOf = (id: string) => host.querySelector<HTMLElement>(`[data-testid="branch-row"][data-branch-id="${id}"]`)!;
+    const rowOf = (id: string) =>
+      host.querySelector<HTMLElement>(`[data-testid="branch-row"][data-branch-id="${id}"]`)!;
     expect(rowOf('out').dataset['transferPending']).toBe('outgoing');
-    expect(rowOf('out').querySelector('[data-testid="branch-row-transfer-state"]')!.textContent).toBe('待 yi@example.test 接收');
+    expect(rowOf('out').querySelector('[data-testid="branch-row-transfer-state"]')!.textContent).toBe(
+      '待 yi@example.test 接收'
+    );
     expect(rowOf('in').querySelector('[data-testid="branch-row-transfer-state"]')!.textContent).toBe('待你接收');
     rowOf('free').querySelector<HTMLElement>('[data-testid="branch-row-transfer"]')!.click();
     const dialog = document.querySelector<HTMLElement>('[data-testid="branch-transfer-dialog"]')!;
@@ -166,7 +173,9 @@ describe('团队分支与移交（ADMIN-US-254）', () => {
     rowOf('out').querySelector<HTMLElement>('[data-testid="branch-row-transfer-cancel"]')!.click();
     rowOf('in').querySelector<HTMLElement>('[data-testid="branch-row-transfer-accept"]')!.click();
     rowOf('in').querySelector<HTMLElement>('[data-testid="branch-row-transfer-decline"]')!.click();
-    await vi.waitFor(() => expect(calls).toEqual(['transfer:free:yi', 'cancel:out', 'answer:in:true', 'answer:in:false']));
+    await vi.waitFor(() =>
+      expect(calls).toEqual(['transfer:free:yi', 'cancel:out', 'answer:in:true', 'answer:in:false'])
+    );
   });
 
   it('AC#3：离线时团队分支写明需要联网才能刷新，读到过的标明读取时间', () => {

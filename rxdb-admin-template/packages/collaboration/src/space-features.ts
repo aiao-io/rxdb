@@ -335,7 +335,12 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     commands: ['answer_transfer'],
     reads: [],
     layers: ['page'],
-    entries: ['branch-row-transfer-accept', 'branch-row-transfer-decline', 'notice-transfer-accept', 'notice-transfer-decline']
+    entries: [
+      'branch-row-transfer-accept',
+      'branch-row-transfer-decline',
+      'notice-transfer-accept',
+      'notice-transfer-decline'
+    ]
   },
   {
     // 撤回移交（ADMIN-US-254）：「我的分支」行内的「撤回移交」；发起人或当前所有者有编辑权，或持有成员管理权

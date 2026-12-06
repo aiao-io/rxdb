@@ -24,8 +24,7 @@ export const isTransferCommand = (command: Command): command is TransferCommand 
 
 const holds = (state: Workspace, user: Identity, permission: 'edit' | 'manage') =>
   state.members[user.id].permissions.includes(permission);
-const transferOf = (state: Workspace, task: Task) =>
-  transferState(task, state.members, branchMerged(state, task.id));
+const transferOf = (state: Workspace, task: Task) => transferState(task, state.members, branchMerged(state, task.id));
 
 /**
  * 三条移交命令（ADMIN-US-254，契约 C09「移交」）。判定顺序固定：分支存在（not_found）→ 调用者的资格（forbidden）→ 分支与移交的状态
@@ -72,7 +71,14 @@ function offer(
   }
   task.transfer = transfer;
   changed(task, user, env);
-  notice(state, user, 'branch-transfer-offered', [command.toId], { taskId: task.id, fromId, ...transferIds(transfer) }, env);
+  notice(
+    state,
+    user,
+    'branch-transfer-offered',
+    [command.toId],
+    { taskId: task.id, fromId, ...transferIds(transfer) },
+    env
+  );
   return { taskId: task.id, revision: task.stateRevision, fromId, toId: command.toId, byId: user.id, accepted: false };
 }
 /**
@@ -123,7 +129,13 @@ function cancel(
   expected(task.stateRevision, command.expectedRevision);
   task.transfer = null;
   changed(task, user, env);
-  return { taskId: task.id, revision: task.stateRevision, fromId: task.ownerId, toId: transfer.toId, byId: transfer.byId };
+  return {
+    taskId: task.id,
+    revision: task.stateRevision,
+    fromId: task.ownerId,
+    toId: transfer.toId,
+    byId: transfer.byId
+  };
 }
 /** 已删除、已合并、已被接替的分支不能移交（state）；已归档的可以。 */
 function assertTransferable(state: Workspace, task: Task): void {

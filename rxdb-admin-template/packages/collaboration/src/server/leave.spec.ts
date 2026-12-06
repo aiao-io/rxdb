@@ -206,7 +206,8 @@ describe('退出工作台的命令（ADMIN-US-272）', () => {
       reason: '',
       expectedRevision: 0
     });
-    const approved = () => stageProgress(state.policy, state.members, state.reviews, pr, candidate, state.tasks[pr.taskId])[0].approved;
+    const approved = () =>
+      stageProgress(state.policy, state.members, state.reviews, pr, candidate, state.tasks[pr.taskId])[0].approved;
     expect(approved()).toBe(1);
     await bench.act(second, { type: 'leave' });
     expect(approved()).toBe(0);

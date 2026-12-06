@@ -186,9 +186,10 @@ describe('两个入口共用一份装配，只是变量名与连接池不同（A
       ['ADMIN_QUOTA_MAIN_VERSIONS', '-5'],
       ['ADMIN_QUOTA_MEMBER_SHARE', '150']
     ])
-      expect(configurationError(() => build({ ...edgeEnvironment, [name]: value }, edgeEntry)), name).toMatch(
-        /^configuration: /
-      );
+      expect(
+        configurationError(() => build({ ...edgeEnvironment, [name]: value }, edgeEntry)),
+        name
+      ).toMatch(/^configuration: /);
   });
   it('缺少任何一项必需的变量时启动即失败', () => {
     for (const name of ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'ADMIN_DATABASE_URL', 'ADMIN_ALLOWED_ORIGINS']) {

@@ -323,7 +323,7 @@ describe('只差我这一个批准（ADMIN-US-263 AC#5：「批准并合并」�
   const detail = (reviews: Review[]) => ({
     candidates: { cand: candidate },
     reviews,
-    governance: { prId: 'cr', blockers: [], threads: [], requests: [], stages: [] }
+    governance: { prId: 'cr', blockers: [], threads: [], requests: [], stages: [], branch: ready.branch }
   });
   const merger = member('bing', ['read', 'edit', 'comment', 'review', 'merge']);
   const input = (reviews: Review[]) => ({

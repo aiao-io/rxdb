@@ -14,7 +14,9 @@ describe('推送的上限与分批（ADMIN-US-229 AC#7）', () => {
 
   it('只有单条修改本身就超过字节上限时拆不开，写明原因；其余超限都能拆', () => {
     expect(oversizeReason([1, 2, 3], { changes: 1, bytes: 1_000_000 })).toBeNull();
-    expect(oversizeReason(['x'.repeat(100)], { changes: 100, bytes: 4096 + 10 })).toContain('有一条修改超过单次推送的上限');
+    expect(oversizeReason(['x'.repeat(100)], { changes: 100, bytes: 4096 + 10 })).toContain(
+      '有一条修改超过单次推送的上限'
+    );
   });
 
   it('交给平台的拆分上限去掉信封；用例可经测试时限调小，生产里取默认值', () => {

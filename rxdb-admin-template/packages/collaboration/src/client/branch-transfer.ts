@@ -27,7 +27,11 @@ export function transferDialog(options: TransferDialogOptions): void {
   dialog.dataset['testid'] = 'branch-transfer-dialog';
   const body = element('div', '', 'flex flex-col gap-2 text-sm');
   body.append(withUserContent('把分支「{v0}」交给另一名有编辑权的成员', { v0: row.name }, 'v0', 'font-medium'));
-  const consequence = element('p', '接收方接收之后才生效。对方会看到：接收后你不能审核这条分支的变更请求', 'text-base-content/80');
+  const consequence = element(
+    'p',
+    '接收方接收之后才生效。对方会看到：接收后你不能审核这条分支的变更请求',
+    'text-base-content/80'
+  );
   consequence.dataset['testid'] = 'branch-transfer-consequence';
   body.append(consequence);
   const picker = select(

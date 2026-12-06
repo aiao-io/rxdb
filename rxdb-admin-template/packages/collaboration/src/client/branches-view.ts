@@ -332,13 +332,13 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
   function facts(row: BranchRow): HTMLElement[] {
     const team = row.partition === 'team' || row.partition === 'team-archived';
     const cells = [
-      team ? ownerCell(row) : (
-        fact(
+      team ?
+        ownerCell(row)
+      : fact(
           'branch-row-unpushed',
           tx('未推送 {v0}', { v0: row.unpushed }),
           tx('未推送 {v0} 条记录', { v0: row.unpushed })
         )
-      )
     ];
     if (row.ahead !== null)
       cells.push(fact('branch-row-ahead', tx('领先 {v0}', { v0: countText(row.ahead) }), aheadLabel(row.ahead)));

@@ -171,7 +171,8 @@ const transferActions: ReadonlySet<BranchRowAction> = new Set([
 function blockOf(action: BranchRowAction, row: RowFacts, online: boolean): string | null {
   const closing = action === 'archive' || action === 'delete';
   if (closing && row.current) return branchBlocks.current;
-  if ((manageActions.has(action) || transferActions.has(action)) && row.registered && !online) return branchBlocks.offline;
+  if ((manageActions.has(action) || transferActions.has(action)) && row.registered && !online)
+    return branchBlocks.offline;
   return closing && row.requestOpen ? branchBlocks.request : null;
 }
 
@@ -263,7 +264,10 @@ function registeredRow(task: Task, facts: BranchListFacts): BranchRow {
     ownerId: task.ownerId,
     transferPending: pendingOf(task, facts).pending,
     transferTo: pendingOf(task, facts).to,
-    actions: [...actionsOf({ state, registered: true, current, requestOpen }, facts), ...transferEntries(task, state, facts)]
+    actions: [
+      ...actionsOf({ state, registered: true, current, requestOpen }, facts),
+      ...transferEntries(task, state, facts)
+    ]
   };
 }
 

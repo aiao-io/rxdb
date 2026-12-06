@@ -49,6 +49,7 @@ describe('待我审核（ADMIN-US-247 AC#3）：变更请求收件箱（ADMIN-US
     revision: 1,
     candidateId: null,
     subscribers: [],
+    autoMerge: null,
     ...patch
   });
   const prs = [

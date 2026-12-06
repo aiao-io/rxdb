@@ -221,7 +221,11 @@ describe('分支移交（ADMIN-US-254 步骤二）', () => {
     const before = state.notifications.length;
     const result = await act(state, offer(state, 'p', admin), admin);
     expect(result).toMatchObject({ accepted: true, fromId: jia.id, toId: admin.id });
-    expect(state.tasks['p']).toMatchObject({ ownerId: admin.id, pastOwners: [yi.id, jia.id, admin.id], transfer: null });
+    expect(state.tasks['p']).toMatchObject({
+      ownerId: admin.id,
+      pastOwners: [yi.id, jia.id, admin.id],
+      transfer: null
+    });
     expect(state.notifications.slice(before).map(notice => [notice.userId, notice.kind])).toEqual([
       [jia.id, 'branch-transferred']
     ]);
@@ -318,7 +322,13 @@ describe('移交之后的变更请求管理与审核资格（ADMIN-US-254 AC#10�
 
     // 乙此前的批准不再计入：合并被拒
     const candidateId = state.prs[prId].candidateId!;
-    const merge = { type: 'merge', prId, candidateId, expectedSource: state.tasks['q'].head, expectedTarget: state.head };
+    const merge = {
+      type: 'merge',
+      prId,
+      candidateId,
+      expectedSource: state.tasks['q'].head,
+      expectedTarget: state.head
+    };
     expect((await refusal(act(state, merge, geng))).code).toBe('approval');
     expect(state.head).toBe(state.tasks['q'].base);
     // 乙作为当前所有者再批准被拒

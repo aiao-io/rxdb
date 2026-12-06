@@ -137,18 +137,32 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
   it('分支移交的三行（ADMIN-US-254，C09「移交」）：发起与撤回要编辑权或成员管理权（两组任一），接收与拒绝要编辑权；对象级条件由分支页与通知行按行判定，无权时隐藏', () => {
     const rows = (['transfer-branch', 'answer-transfer', 'cancel-transfer'] as const).map(spaceFeature);
     expect(rows.map(row => [row.key, row.requires, row.objects, row.denied, row.commands])).toEqual([
-      ['transfer-branch', [['read', 'edit'], ['read', 'manage']], ['owner-unless-manage'], { kind: 'hidden' }, ['transfer_task']],
+      [
+        'transfer-branch',
+        [
+          ['read', 'edit'],
+          ['read', 'manage']
+        ],
+        ['owner-unless-manage'],
+        { kind: 'hidden' },
+        ['transfer_task']
+      ],
       ['answer-transfer', [['read', 'edit']], ['transfer-recipient'], { kind: 'hidden' }, ['answer_transfer']],
       [
         'cancel-transfer',
-        [['read', 'edit'], ['read', 'manage']],
+        [
+          ['read', 'edit'],
+          ['read', 'manage']
+        ],
         ['transfer-party-unless-manage'],
         { kind: 'hidden' },
         ['cancel_transfer']
       ]
     ]);
     expect(availableFor(preset('viewer'))).not.toContain('transfer-branch');
-    expect(availableFor(known('read', 'manage'))).toEqual(expect.arrayContaining(['transfer-branch', 'cancel-transfer']));
+    expect(availableFor(known('read', 'manage'))).toEqual(
+      expect.arrayContaining(['transfer-branch', 'cancel-transfer'])
+    );
     expect(availableFor(known('read', 'manage'))).not.toContain('answer-transfer');
   });
 

@@ -316,10 +316,7 @@ describe('命令路径写回分支的可变状态（ADMIN-US-253）', () => {
       stateChangedAt: 1000,
       stateChangedBy: 'v'
     };
-    const changes = stateChanges(
-      { ...before, tasks: { t: offered } },
-      { ...after, tasks: { t: accepted } }
-    );
+    const changes = stateChanges({ ...before, tasks: { t: offered } }, { ...after, tasks: { t: accepted } });
     expect(changes.lists).toEqual({ t: { pastOwners: ['u', 'v'], versionAuthors: ['u'] } });
     const { client, statements } = recording([
       ...present,
@@ -338,9 +335,9 @@ describe('命令路径写回分支的可变状态（ADMIN-US-253）', () => {
   });
 
   it('名单只许变长：缩短说明引擎与存储约定不一致，按内部错误处理（ADMIN-US-254）', () => {
-    expect(() =>
-      stateChanges(before, { ...before, tasks: { t: { ...task, versionAuthors: [] } } })
-    ).toThrow('The review lists of task t may only grow');
+    expect(() => stateChanges(before, { ...before, tasks: { t: { ...task, versionAuthors: [] } } })).toThrow(
+      'The review lists of task t may only grow'
+    );
   });
 
   it('比较交换落空（状态行此间被别的命令改过）时以 stale 拒绝，整条命令回滚', async () => {

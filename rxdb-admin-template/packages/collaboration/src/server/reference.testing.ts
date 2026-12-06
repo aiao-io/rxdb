@@ -113,7 +113,9 @@ function governanceOf(state: Workspace, pr: PullRequest): Governance {
       .map(({ id, title, status, taskId }) => ({ id, title, status, taskId, branch: state.tasks[taskId].name })),
     ...(lineageTooLong(lineageOf(state.tasks, pr.taskId)) ? { lineageTooLong: true as const } : {}),
     stages: pr.candidateId ? progress(state, pr, state.candidates[pr.candidateId]) : [],
-    branch: (({ ownerId, pastOwners, versionAuthors }) => ({ ownerId, pastOwners, versionAuthors }))(state.tasks[pr.taskId])
+    branch: (({ ownerId, pastOwners, versionAuthors }) => ({ ownerId, pastOwners, versionAuthors }))(
+      state.tasks[pr.taskId]
+    )
   };
 }
 

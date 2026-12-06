@@ -2147,7 +2147,7 @@ export const collaborationEnglish: Record<string, string> = {
   加载更多: 'Load more',
   '正在搜索…': 'Searching…',
   '搜索失败：{v0}': 'Search failed: {v0}',
-  没有找到匹配的记录: 'No matching records'
+  没有找到匹配的记录: 'No matching records',
   // 分支移交与审核资格（ADMIN-US-254）
   只有分支所有者或管理员可以移交这条分支: 'Only the branch owner or an administrator can hand over this branch',
   只能移交给有编辑权的其他成员: 'You can only hand a branch over to another member who can edit',
@@ -2158,7 +2158,8 @@ export const collaborationEnglish: Record<string, string> = {
   '只有发起人、分支所有者或管理员可以撤回这条移交':
     'Only the person who started it, the branch owner or an administrator can withdraw this handover',
   '已合并的分支只读留档，不能移交': 'A merged branch is kept read-only and cannot be handed over',
-  只有分支的当前或历任所有者可以另存这条分支: 'Only a current or former owner of this branch can save it as a new branch',
+  只有分支的当前或历任所有者可以另存这条分支:
+    'Only a current or former owner of this branch can save it as a new branch',
   '你持有过或写过这条分支，不能撤销阻塞意见':
     'You have owned or written to this branch, so you cannot dismiss blocking feedback',
   '你是这条分支的当前或历任所有者，不能审核它的变更请求':
@@ -2176,7 +2177,8 @@ export const collaborationEnglish: Record<string, string> = {
   团队分支: 'Team branches',
   同事还没有已推送的分支: 'Your colleagues have no pushed branches yet',
   需要联网才能刷新团队分支: 'Connect to the internet to refresh team branches',
-  '需要联网才能刷新团队分支；下面是 {v0} 读到的': 'Connect to the internet to refresh team branches; shown below as read at {v0}',
+  '需要联网才能刷新团队分支；下面是 {v0} 读到的':
+    'Connect to the internet to refresh team branches; shown below as read at {v0}',
   已归档的筛选: 'Archived filter',
   待你接收: 'Waiting for you to accept',
   '待 {v0} 接收': 'Waiting for {v0} to accept',
@@ -2187,7 +2189,8 @@ export const collaborationEnglish: Record<string, string> = {
     'It takes effect once the recipient accepts. They will see: once you accept, you cannot review this branch’s change request',
   接收方: 'Recipient',
   移交: 'Hand over',
-  '工作台里没有其他有编辑权的成员，暂时不能移交': 'No other member of the workbench can edit, so the branch cannot be handed over yet',
+  '工作台里没有其他有编辑权的成员，暂时不能移交':
+    'No other member of the workbench can edit, so the branch cannot be handed over yet',
   '{v1} 要把分支「{v0}」移交给你': '{v1} wants to hand branch “{v0}” over to you',
   '{v1} 接收了分支「{v0}」': '{v1} accepted branch “{v0}”',
   '{v1} 拒绝接收分支「{v0}」': '{v1} declined branch “{v0}”',

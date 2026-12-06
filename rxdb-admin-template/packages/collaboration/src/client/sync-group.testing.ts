@@ -19,6 +19,8 @@ import {
 
 /** 可操纵的现场：停用原因的输入、↓N、轮次与结果，以及主动作（ADMIN-US-262，三端绑定读的同名键）。 */
 export interface SyncGroupFixtureState extends SyncReasonState {
+  /** 分批推送的进度（US-324）：契约用例默认没有 */
+  readonly uploadProgress: SyncWorkbenchState['uploadProgress'];
   readonly pullable: number | null;
   readonly round: number;
   readonly lastResult: SyncWorkbenchState['lastResult'];
@@ -122,6 +124,7 @@ function compose(
     checkedAt: null,
     lastResult: state.lastResult,
     landing: state.landing,
+    uploadProgress: state.uploadProgress,
     hint: state.hint,
     // 更新分支的结果提示（ADMIN-US-256）：契约用例不涉及
     branchUpdate: null,

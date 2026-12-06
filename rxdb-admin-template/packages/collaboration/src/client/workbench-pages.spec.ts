@@ -30,7 +30,8 @@ const pr = (id: string, authorId: string, status: PullRequest['status'] = 'revie
   status,
   revision: 1,
   candidateId: null,
-  subscribers: []
+  subscribers: [],
+  autoMerge: null
 });
 
 /** 内核、控制器与工作台副本的替身：只有接线读的部分。 */

@@ -168,7 +168,14 @@ export function notifyRequested(
   env: Environment
 ): void {
   if (protectionOf(state.policy.stages) !== 'none') {
-    const approvers = approversNow(state.policy, state.members, state.reviews, pr, candidate, taskFor(state, pr.taskId));
+    const approvers = approversNow(
+      state.policy,
+      state.members,
+      state.reviews,
+      pr,
+      candidate,
+      taskFor(state, pr.taskId)
+    );
     notifyMembers(state, actorId, pr, { kind: 'review-requested', details: {} }, approvers, env);
     return;
   }

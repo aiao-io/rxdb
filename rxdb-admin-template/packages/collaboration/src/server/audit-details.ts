@@ -163,7 +163,10 @@ export const auditFields: { readonly [T in AuditedCommand]: AuditFieldSpec<T> } 
     command: ['taskId', 'accept', 'expectedRevision'],
     result: ['taskId', 'revision', 'fromId', 'toId', 'byId', 'accepted']
   },
-  cancel_transfer: { command: ['taskId', 'expectedRevision'], result: ['taskId', 'revision', 'fromId', 'toId', 'byId'] },
+  cancel_transfer: {
+    command: ['taskId', 'expectedRevision'],
+    result: ['taskId', 'revision', 'fromId', 'toId', 'byId']
+  },
   pr: { command: ['id', 'taskId', 'title', 'target'], result: ['prId', 'head'] },
   submit: {
     command: ['id', 'taskId', 'title', 'expectedSource'],

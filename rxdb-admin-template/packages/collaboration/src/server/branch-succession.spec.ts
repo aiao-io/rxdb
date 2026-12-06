@@ -166,7 +166,12 @@ describe('接替已送审的分支（ADMIN-US-257 步骤一、步骤二的服务
     const notices = state.notifications.length;
     const result = await act(state, succeed(state, { id: 'tiaojia-next', taskId: 'tiaojia' }));
     expect(result).toMatchObject({ prId: 'pr', succeededFrom: 'tiaojia' });
-    expect(state.prs.pr).toEqual({ ...before, taskId: 'tiaojia-next', revision: before.revision + 1, candidateId: null });
+    expect(state.prs.pr).toEqual({
+      ...before,
+      taskId: 'tiaojia-next',
+      revision: before.revision + 1,
+      candidateId: null
+    });
     expect(
       state.notifications
         .slice(notices)
@@ -212,7 +217,11 @@ describe('接替已送审的分支（ADMIN-US-257 步骤一、步骤二的服务
     expect(state.tasks['tiaojia-next']).toMatchObject({ ownerId: editor.id });
     expect(state.tasks['tiaojia-next'].pastOwners.toSorted()).toEqual([editor.id, owner.id].toSorted());
     expect(state.tasks['tiaojia-next'].versionAuthors.toSorted()).toEqual([editor.id, owner.id].toSorted());
-    await act(state, { type: 'candidate', prId: 'pr', expectedRevision: state.prs.pr.revision, resolutions: [] }, editor);
+    await act(
+      state,
+      { type: 'candidate', prId: 'pr', expectedRevision: state.prs.pr.revision, resolutions: [] },
+      editor
+    );
     const approve = (by: Identity) =>
       act(
         state,
@@ -232,7 +241,11 @@ describe('接替已送审的分支（ADMIN-US-257 步骤一、步骤二的服务
     await approve(reviewer);
     // 被接替分支上不能再新建或重开变更请求
     const reopen = await refusal(
-      act(state, { type: 'pr', id: 'again', taskId: 'tiaojia', title: '再来', description: '', target: 'shared' }, editor)
+      act(
+        state,
+        { type: 'pr', id: 'again', taskId: 'tiaojia', title: '再来', description: '', target: 'shared' },
+        editor
+      )
     );
     expect(reopen.code).toBe('state');
   });
@@ -241,7 +254,14 @@ describe('接替已送审的分支（ADMIN-US-257 步骤一、步骤二的服务
     const state = await create('review');
     const { head } = await reviewed(state);
     const commit = await version(state, 'copy-1', head, category('copy'));
-    await act(state, { type: 'fork', id: 'copy', name: '副本', taskId: 'tiaojia', expectedHead: head, commits: [commit] });
+    await act(state, {
+      type: 'fork',
+      id: 'copy',
+      name: '副本',
+      taskId: 'tiaojia',
+      expectedHead: head,
+      commits: [commit]
+    });
     expect(state.prs.pr.taskId).toBe('tiaojia');
     expect(successorsOf(state, 'tiaojia')).toEqual([]);
     expect(Object.values(state.prs).filter(pr => pr.taskId === 'copy')).toEqual([]);

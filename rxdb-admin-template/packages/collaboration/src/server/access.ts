@@ -82,7 +82,9 @@ export function unmergedPr(state: Workspace, id: string): PullRequest {
  */
 export function mayManagePr(state: Workspace, user: Pick<Identity, 'id'>, pr: PullRequest): boolean {
   const permissions = Object.hasOwn(state.members, user.id) ? state.members[user.id].permissions : [];
-  return (taskFor(state, pr.taskId).ownerId === user.id && permissions.includes('edit')) || permissions.includes('merge');
+  return (
+    (taskFor(state, pr.taskId).ownerId === user.id && permissions.includes('edit')) || permissions.includes('merge')
+  );
 }
 export function managePr(state: Workspace, user: Identity, pr: PullRequest): void {
   authorize(state, user, 'read');

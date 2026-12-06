@@ -9,8 +9,8 @@
  */
 import { CollaborationError, demand, type Member, type Task } from '../model.js';
 import type { BranchOverview } from '../reader.js';
-import { attentionActions, type AttentionItem } from './attention.js';
 import { transferRecipients } from '../transfer.js';
+import { attentionActions, type AttentionItem } from './attention.js';
 import {
   branchRows,
   type BranchListFacts,
@@ -22,9 +22,9 @@ import {
 import type { CollaborationController } from './controller.js';
 import { personName, shortId } from './format.js';
 import { historyPath } from './history-view.js';
-import { tx } from './translate.js';
 import { sameSpace, workbenchPath } from './space-directory.js';
 import type { Context, TaskEntry } from './task-ledger.js';
+import { tx } from './translate.js';
 
 /** 分支页要的数据与动作；单测可以换一份桩。 */
 export interface BranchesSource {
@@ -263,7 +263,6 @@ export class BranchManagement implements BranchesSource {
     await this.#controller.run({ type: 'answer_transfer', taskId: row.id, accept, expectedRevision: row.revision });
     await this.#refreshTeam();
   }
-
 
   /**
    * 已在别处删除的分支：本机记录里已登记、团队页里已删除的，连同此设备上的未推送项数（当前分支取内核现算的数）。
