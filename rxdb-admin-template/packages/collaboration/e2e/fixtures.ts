@@ -66,3 +66,21 @@ export async function registerSchema(
   const response = await request.get(`${fixtures}/__schema-register?${query.toString()}`, { timeout: 60_000 });
   if (!response.ok()) throw new Error(`Schema register failed: ${response.status()}`);
 }
+
+/**
+ * 部署方设置配额（`/__set-quota`，ADMIN-US-248）：与部署命令 `--set-quota` 同一个入口，执行者是部署身份。`null` 的一项不覆盖（取部署级默认值）。
+ */
+export async function setQuota(
+  request: { get(url: string, options?: { timeout?: number }): Promise<{ ok(): boolean; status(): number }> },
+  workbench: RoleSpace,
+  quota: { versions: number | null; storage: number | null }
+): Promise<void> {
+  const query = new URLSearchParams({
+    teamId: workbench.teamId,
+    appId: workbench.appId,
+    versions: quota.versions === null ? '' : String(quota.versions),
+    storage: quota.storage === null ? '' : String(quota.storage)
+  });
+  const response = await request.get(`${fixtures}/__set-quota?${query.toString()}`, { timeout: 60_000 });
+  if (!response.ok()) throw new Error(`Set quota failed: ${response.status()}`);
+}

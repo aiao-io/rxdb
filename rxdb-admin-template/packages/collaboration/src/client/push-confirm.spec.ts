@@ -59,6 +59,25 @@ describe('推送确认条（ADMIN-US-229 AC#1、AC#10）', () => {
     expect(q('push-confirm')).toBeNull();
   });
 
+  it('工作台已达配额 80% 的项（ADMIN-US-248 AC#4）：每项一句写明已用到配额的多少、超过后推送会被拒，带 data-item；没有时不写', async () => {
+    const result = confirmPush({
+      rows,
+      branchName: 'b',
+      schema: undefined,
+      quota: [{ item: 'versions', used: 8, quota: 10, percent: 80, nearLimit: true }]
+    });
+    const hints = [...document.querySelectorAll<HTMLElement>('[data-testid="push-confirm-quota-hint"]')];
+    expect(hints.map(hint => [hint.dataset['item'], hint.textContent])).toEqual([
+      ['versions', '工作台的主干版本数已用到配额的 80%，超过配额后推送会被拒绝']
+    ]);
+    q('push-confirm-cancel')!.click();
+    await result;
+    const plain = confirmPush({ rows, branchName: 'b', schema: undefined });
+    expect(q('push-confirm-quota-hint')).toBeNull();
+    q('push-confirm-cancel')!.click();
+    await plain;
+  });
+
   it('确认时交回说明；清空说明落回自动摘要', async () => {
     const edited = confirmPush({ rows, branchName: 'b', schema: undefined });
     (q('push-confirm-message') as HTMLTextAreaElement).value = '调整报价';

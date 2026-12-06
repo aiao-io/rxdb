@@ -65,6 +65,35 @@ describe('需要处理的条目卡片（ADMIN-US-232）', () => {
     expect(action('discard-follow').className).toContain('btn-ghost');
   });
 
+  it('超过配额的条目（ADMIN-US-248 AC#5、AC#7）：带 data-scope；没有 manage 的成员看到联系管理员与名单（用户内容），持有 manage 的看到联系部署方、不列名单', () => {
+    const quota: AttentionItem = {
+      id: 'quota:task-1',
+      kind: 'quota-exceeded',
+      branchId: 'task-1',
+      branchName: '调价',
+      createdAt: 1,
+      reason: '推送被拒：工作台的{v0}已达配额（已用 {v1}，配额 {v2}）。修改都在此设备，可以导出修改清单',
+      values: { v1: '10 个版本', v2: '10 个版本' },
+      terms: { v0: '主干版本数' },
+      actions: [attentionActions.export],
+      details: [{ label: '错误码', value: 'limit' }],
+      blocks: false,
+      relatesTo: null,
+      scope: 'workbench',
+      contact: { kind: 'admins', names: ['a@example.com', 'b@example.com'] }
+    };
+    const { card } = mount(quota);
+    expect(card.dataset['scope']).toBe('workbench');
+    const contact = card.querySelector<HTMLElement>('[data-testid="quota-contact"]')!;
+    expect(contact.dataset['contact']).toBe('admins');
+    expect(contact.textContent).toBe('请联系管理员：a@example.com、b@example.com');
+    expect(contact.querySelector('[data-user-content]')?.textContent).toBe('a@example.com、b@example.com');
+    const deployer = mount({ ...quota, scope: 'member', contact: { kind: 'deployer' } }).card;
+    expect(deployer.dataset['scope']).toBe('member');
+    const line = deployer.querySelector<HTMLElement>('[data-testid="quota-contact"]')!;
+    expect([line.dataset['contact'], line.textContent]).toEqual(['deployer', '配额由部署方设置，请联系部署方提高']);
+  });
+
   it('技术详情默认折叠，展开后逐行列出错误码与版本标识', () => {
     const { card } = mount(diverged);
     const details = card.querySelector<HTMLDetailsElement>('[data-testid="attention-details"]')!;

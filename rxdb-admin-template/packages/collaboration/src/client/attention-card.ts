@@ -10,6 +10,7 @@ import type { AttentionAction, AttentionItem } from './attention.js';
 import { element, withUserContent } from './elements.js';
 import { timeElement } from './format.js';
 import { icon, type IconName } from './icons.js';
+import { quotaContactNode } from './quota-refusal.js';
 import { tx } from './translate.js';
 
 /** 挂载卡片时交进来的判定与执行。 */
@@ -65,6 +66,7 @@ export function attentionCard(item: AttentionItem, options: AttentionCardOptions
   node.dataset['id'] = item.id;
   if (item.branchId) node.dataset['branchId'] = item.branchId;
   if (item.subkind) node.dataset['subkind'] = item.subkind;
+  if (item.scope) node.dataset['scope'] = item.scope;
   const head = element('div', '', 'flex items-start gap-2');
   head.append(icon('triangle-alert', 'mt-0.5 size-4 shrink-0 text-warning'));
   const lines = element('div', '', 'min-w-0 flex-1 space-y-0.5');
@@ -72,6 +74,7 @@ export function attentionCard(item: AttentionItem, options: AttentionCardOptions
   lines.append(element('p', tx(item.reason, { ...item.values, ...terms }), 'font-medium', true));
   if (item.branchName !== null && item.branchId !== null) lines.append(branchLine(item.branchName));
   if (item.remote) lines.append(remoteLine(item.remote));
+  if (item.contact) lines.append(quotaContactNode(item.contact));
   head.append(lines);
   node.append(head, actionsRow(item, options));
   if (item.details.length) node.append(detailsView(item));

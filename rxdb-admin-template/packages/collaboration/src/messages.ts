@@ -2208,7 +2208,20 @@ export const collaborationEnglish: Record<string, string> = {
   '变更请求会跟到更新后的分支，已有的批准需要重新给出':
     'The change request moves to the updated branch; existing approvals must be given again',
   审核中的变更请求需要撤回: 'The change request under review needs to be withdrawn',
-  答复移交: 'handover answer'
+  答复移交: 'handover answer',
+  主干版本数: 'main versions',
+  存储: 'storage',
+  分支版本数: 'branch versions',
+  分支存储: 'branch storage',
+  超限项: 'Exceeded item',
+  '推送被拒：工作台的{v0}已达配额（已用 {v1}，配额 {v2}）。修改都在此设备，可以导出修改清单':
+    'Push rejected: the workbench {v0} quota is reached (used {v1}, quota {v2}). Your changes stay on this device; you can export the change list',
+  '推送被拒：已达你在工作台的分支用量份额（{v0}：已用 {v1}，份额 {v2}）。修改都在此设备，可以导出修改清单':
+    'Push rejected: you reached your branch usage share in the workbench ({v0}: used {v1}, share {v2}). Your changes stay on this device; you can export the change list',
+  '配额由部署方设置，请联系部署方提高': 'Quotas are set by the deployer; contact the deployer to raise them',
+  '请联系管理员：{v0}': 'Contact an admin: {v0}',
+  '工作台的{v0}已用到配额的 {v1}%，超过配额后推送会被拒绝':
+    'The workbench {v0} is at {v1}% of its quota; pushes are rejected once the quota is exceeded'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(

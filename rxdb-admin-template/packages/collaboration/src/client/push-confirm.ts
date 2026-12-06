@@ -12,6 +12,7 @@ import { displayValue, entityText, fieldText } from './labels.js';
 import type { PendingOperation, PendingRow } from './pending-rows.js';
 import { titleOf } from './records-view.js';
 import { tx } from './translate.js';
+import type { UsageItem } from './usage-view.js';
 
 /** 一组显示多少行，「显示更多」每次追加多少行。 */
 export const pushConfirmPageSize = 100;
@@ -36,6 +37,10 @@ export interface PushConfirmInput {
   readonly reviewing?: boolean;
   /** 修改超过单个版本的上限时要拆成几批（ADMIN-US-229 AC#7）；不给或 1 时不写 */
   readonly batches?: number;
+  /**
+   * 工作台已达配额 80% 的项（ADMIN-US-248 AC#4，内核的 `quotaNearLimit`）：每项一句写明已用到配额的多少、超过后推送会被拒；不给或为空时不写
+   */
+  readonly quota?: readonly UsageItem[];
 }
 
 /** 摘要里操作的先后：新增、修改、删除、新增后删除（与记录标识的顺序无关）。 */
@@ -111,6 +116,7 @@ export function confirmPush(input: PushConfirmInput): Promise<{ message: string 
     split.dataset['batches'] = String(input.batches);
     box.append(split);
   }
+  box.append(...quotaHints(input.quota ?? []));
   if (input.expired) {
     const notice = element(
       'p',
@@ -152,6 +158,24 @@ export function confirmPush(input: PushConfirmInput): Promise<{ message: string 
     dialog.addEventListener('cancel', () => finish(null));
     dialog.showModal();
     heading.focus();
+  });
+}
+
+/** 接近上限的提示（`push-confirm-quota-hint`，带 `data-item`）：每项一句，写明工作台的这一项已用到配额的多少、超过后推送会被拒。 */
+function quotaHints(items: readonly UsageItem[]): HTMLElement[] {
+  return items.map(item => {
+    const hint = element(
+      'p',
+      tx('工作台的{v0}已用到配额的 {v1}%，超过配额后推送会被拒绝', {
+        v0: tx(item.item === 'versions' ? '主干版本数' : '存储'),
+        v1: item.percent
+      }),
+      'text-sm text-warning',
+      true
+    );
+    hint.dataset['testid'] = 'push-confirm-quota-hint';
+    hint.dataset['item'] = item.item;
+    return hint;
   });
 }
 

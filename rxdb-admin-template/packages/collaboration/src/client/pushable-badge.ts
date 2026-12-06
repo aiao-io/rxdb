@@ -3,6 +3,8 @@
  * 记录数（`menu-pushable-count`，`data-entity` 为 `命名空间/实体名`）；为 0 时不渲染。各实体之和等于 ↑N（同一次读取，契约 C07）。
  * 「我的修改」入口上另有需要处理数（ADMIN-US-232，`sync-attention-count`，带 `data-count`，为 0 时不渲染）：读内核 `attention` 的
  * 条目数，与该页需要处理区块的标题是同一个数，不进状态标识的文字；入口的可访问名称一并读出（「需要处理 2 项」）。
+ * 设置组「用量与配额」入口上是接近上限的文字标记（ADMIN-US-248 AC#4，`menu-settings-near-limit`，带 `data-items`）：读内核的
+ * `quotaNearLimit`，任一项达到配额的 80% 时出现，写「接近上限」，与「用量与配额」页上那一项的标记是同一个判定。
  *
  * @remarks
  * 在轻量入口 `@rxdb-admin-template/collaboration/auth` 里：只订阅外壳的位置信号，在工作台且首次载入已完成时才动态导入协作包主入口、
@@ -22,6 +24,8 @@ export interface PushableBadgeModule {
 export interface PushableBadgeOptions {
   /** 某个实体（`命名空间/实体名`）的未推送数；不给时是「我的修改」入口上的 ↑N */
   readonly entity?: string;
+  /** 挂在设置组「用量与配额」入口上：只画接近上限的标记（ADMIN-US-248），不画未推送数 */
+  readonly usage?: boolean;
   readonly translate?: Translate;
   readonly subscribeLanguage?: (listener: () => void) => () => void;
   /** 位置信号；缺省全应用共用的那一个 */
@@ -52,8 +56,12 @@ export function mountPushableBadge(host: HTMLElement, options: PushableBadgeOpti
   const attach = (workbench: Pick<SyncWorkbench, 'state' | 'subscribe'>) => {
     const render = () =>
       host.replaceChildren(
-        ...badge(workbench.state, options.entity),
-        ...(options.entity === undefined ? attentionBadge(workbench.state.attention.length) : [])
+        ...(options.usage ?
+          nearLimitMarker(workbench.state.quotaNearLimit)
+        : [
+            ...badge(workbench.state, options.entity),
+            ...(options.entity === undefined ? attentionBadge(workbench.state.attention.length) : [])
+          ])
       );
     const unsubscribe = workbench.subscribe(render);
     const unsubscribeLanguage = options.subscribeLanguage?.(render);
@@ -125,4 +133,21 @@ function attentionBadge(count: number): HTMLElement[] {
   spoken.className = 'sr-only';
   spoken.textContent = tx('需要处理 {v0} 项', { v0: count });
   return [node, spoken];
+}
+
+/**
+ * 「用量与配额」入口上的接近上限标记（ADMIN-US-248 AC#4）：任一项达到配额的 80% 时写「接近上限」（文字，不只靠颜色），`data-items` 列出是
+ * 哪几项；都没有时不渲染。
+ *
+ * @param items - 内核快照里达到 80% 的项
+ * @returns 标记；没有时为空
+ */
+function nearLimitMarker(items: SyncWorkbench['state']['quotaNearLimit']): HTMLElement[] {
+  if (!items.length) return [];
+  const node = document.createElement('span');
+  node.className = 'badge badge-warning badge-xs whitespace-nowrap';
+  node.dataset['testid'] = 'menu-settings-near-limit';
+  node.dataset['items'] = items.map(item => item.item).join(' ');
+  node.textContent = tx('接近上限');
+  return [node];
 }

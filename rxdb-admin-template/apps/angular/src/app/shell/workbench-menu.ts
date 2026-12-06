@@ -131,13 +131,18 @@ export const SPACE_ENTITY_MENU_PREFIX = spaceEntityMenuPrefix;
 /** 「我的修改」入口的菜单项 id：路由清单里的菜单键。 */
 const MY_CHANGES_MENU_ID = spaceRoutes.find(route => route.section === 'my-changes')?.menu?.key;
 
+/** 设置组「用量与配额」入口的菜单项 id（ADMIN-US-248）：路由清单里的菜单键。 */
+const USAGE_MENU_ID = spaceRoutes.find(route => route.section === 'usage')?.menu?.key;
+
 /**
- * 工作台菜单项上挂哪个未推送条数（ADMIN-US-231）：「我的修改」入口挂 ↑N，「数据」组的实体挂该实体的未推送数，其余不挂。
+ * 工作台菜单项上挂哪个徽标：「我的修改」入口挂 ↑N，「数据」组的实体挂该实体的未推送数（ADMIN-US-231），「用量与配额」入口挂接近上限的
+ * 文字标记（ADMIN-US-248 AC#4），其余不挂。
  * @param id - 菜单项 id。
- * @returns 徽标的目标（实体为 `命名空间/实体名`，「我的修改」入口不带实体）；不挂时为 `undefined`。
+ * @returns 徽标的目标（实体为 `命名空间/实体名`，「我的修改」入口不带实体，「用量与配额」入口为 `usage`）；不挂时为 `undefined`。
  */
-export function pushableBadgeOf(id: string): { readonly entity?: string } | undefined {
+export function pushableBadgeOf(id: string): { readonly entity?: string; readonly usage?: true } | undefined {
   if (id === MY_CHANGES_MENU_ID) return {};
+  if (id === USAGE_MENU_ID) return { usage: true };
   return id.startsWith(SPACE_ENTITY_MENU_PREFIX) ? { entity: id.slice(SPACE_ENTITY_MENU_PREFIX.length) } : undefined;
 }
 

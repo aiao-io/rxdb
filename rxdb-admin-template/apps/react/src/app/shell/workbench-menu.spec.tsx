@@ -11,7 +11,7 @@ import {
   domainModelZhMessages,
   domainZhMessages
 } from '../i18n/domain-messages';
-import { buildLocalMenu, buildSpaceMenu } from './workbench-menu';
+import { buildLocalMenu, buildSpaceMenu, pushableBadgeOf } from './workbench-menu';
 
 /** 已知授权：查看权加给出的权限（ADMIN-US-242：菜单按授权快照查功能权限表）。 */
 const grants = (...held: Permission[]) => ({ status: 'known' as const, permissions: ['read', ...held] });
@@ -125,5 +125,14 @@ describe('本机数据的导航（ADMIN-US-237：/local 子树）', () => {
       'space-my-changes',
       'space-collaboration'
     ]);
+  });
+});
+
+describe('菜单项上的徽标（ADMIN-US-231、ADMIN-US-248）', () => {
+  it('「我的修改」挂 ↑N，「数据」组的实体挂该实体的未推送数，「用量与配额」挂接近上限的标记，其余不挂', () => {
+    expect(pushableBadgeOf('space-my-changes')).toEqual({});
+    expect(pushableBadgeOf('space-entity:assets/Asset')).toEqual({ entity: 'assets/Asset' });
+    expect(pushableBadgeOf('space-usage')).toEqual({ usage: true });
+    expect(pushableBadgeOf('space-members')).toBeUndefined();
   });
 });

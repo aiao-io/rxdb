@@ -22,13 +22,14 @@ afterEach(() => {
 });
 
 /** 内核替身：只有 ↑N 与按实体的未推送数。 */
-function setup(entity?: string) {
+function setup(entity?: string, usage = false) {
   const signal = new ShellLocationSignal();
   const listeners = new Set<() => void>();
   let counts = {
     pushable: 3,
     pushableByEntity: { 'assets/Asset': 2, 'assets/AssetCategory': 1 } as Record<string, number>,
-    attention: [] as readonly unknown[]
+    attention: [] as readonly unknown[],
+    quotaNearLimit: [] as readonly { item: string }[]
   };
   const workbench = {
     get state() {
@@ -42,7 +43,7 @@ function setup(entity?: string) {
   const module = { defaultSyncWorkbench: vi.fn(() => workbench as unknown as SyncWorkbench) };
   const load = vi.fn(async () => module as PushableBadgeModule);
   const host = document.createElement('span') as unknown as HTMLElement;
-  const dispose = mountPushableBadge(host, { entity, signal, load });
+  const dispose = mountPushableBadge(host, { entity, usage, signal, load });
   const set = (next: Partial<typeof counts>) => {
     counts = { ...counts, ...next };
     for (const listener of [...listeners]) listener();
@@ -126,5 +127,19 @@ describe('侧栏菜单上的未推送条数（ADMIN-US-231 AC#1、AC#3）', () =
     expect(count()?.textContent).toBe('2');
     entry.set({ attention: [] });
     expect(count()).toBeNull();
+  });
+
+  it('「用量与配额」入口上的接近上限标记（ADMIN-US-248 AC#4）：任一项达到 80% 时写「接近上限」，data-items 列出哪几项；没有时不渲染，也不画未推送数', async () => {
+    const { signal, host, set } = setup(undefined, true);
+    signal.set(space);
+    await flush();
+    expect(host.children).toHaveLength(0);
+    set({ quotaNearLimit: [{ item: 'versions' }, { item: 'storage' }] });
+    const marker = host.querySelector<HTMLElement>('[data-testid="menu-settings-near-limit"]')!;
+    expect(marker.textContent).toBe('接近上限');
+    expect(marker.dataset['items']).toBe('versions storage');
+    expect(host.querySelector('[data-testid="my-changes-nav-count"]')).toBeNull();
+    set({ quotaNearLimit: [] });
+    expect(host.children).toHaveLength(0);
   });
 });

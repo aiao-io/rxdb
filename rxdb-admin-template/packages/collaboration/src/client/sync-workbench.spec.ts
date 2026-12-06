@@ -5,12 +5,14 @@ import {
   type Notice,
   type Permission,
   type PullRequest,
+  type QuotaSettings,
   type Records,
   type Resolution,
   type Stage,
   type Task
 } from '../model.js';
 import { stagesFor } from '../protection.js';
+import { rolePresets } from '../roles.js';
 import { assetSchema, diffAssets } from '../schema.testing.js';
 import { askTabs, leaveTabs, pageId } from './account-channel.js';
 import {
@@ -212,8 +214,11 @@ function mergedPlan(options: { conflict?: boolean; mainHead?: string } = {}): Me
 interface FakeSnapshot {
   tasks: { id: string; head: string; succeededBy?: string | null }[];
   prs: (Pick<PullRequest, 'taskId' | 'status'> & Partial<Pick<PullRequest, 'id' | 'title' | 'description'>>)[];
-  members?: { id: string; email: string }[];
+  members?: { id: string; email: string; permissions?: string[]; active?: boolean }[];
   notifications?: Notice[];
+  /** 工作台的用量与配额覆盖值（ADMIN-US-248） */
+  usage?: { versions: number; storage: number };
+  quota?: { versions: number | null; storage: number | null };
   head?: string;
   policy?: { version: number; stages: Stage[] };
 }
@@ -243,6 +248,8 @@ class FakeController extends EventTarget {
   /** 本机的待确认请求（ADMIN-US-232） */
   requests: PendingRequest[] = [];
   expired = false;
+  /** 部署级的配额设置（ADMIN-US-248）：缺省还没读到 */
+  quota: QuotaSettings | null = null;
   /** 云端分支上的新版本（分叉条目写明它的作者与时间） */
   readonly reader = {
     history: vi.fn(async () => ({
@@ -403,6 +410,9 @@ class FakeController extends EventTarget {
   }
   schemaDirectionFor(): SchemaDirection {
     return this.direction;
+  }
+  quotaSettings(): QuotaSettings | null {
+    return this.quota;
   }
 }
 
@@ -913,6 +923,118 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     expect(workbench.state.lastResult).toMatchObject({ round: 2, kind: 'failure', branchHead: null });
     expect(workbench.state.lastResult?.message).toContain('另存为新分支，或放弃本机修改并跟上');
     expect(controllers[0].database!.sessionResets).toBe(0);
+  });
+
+  it('推送因超过工作台的配额被拒（ADMIN-US-248 AC#5）：结果写明哪一项超限、用量与配额，联系对象是管理员名单；需要处理里登记一条可导出修改清单、不拦命令的条目；配额提高后条目移除', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a', 'b', 'c']);
+    controller.quota = { versions: 10, storage: 1024 ** 3, share: 20, historyHint: 10_000 };
+    controller.snapshot = {
+      tasks: [],
+      prs: [],
+      members: [
+        { id: 'admin', email: 'admin@example.com', permissions: ['read', 'manage'], active: true },
+        { id: 'gone', email: 'gone@example.com', permissions: ['read', 'manage'], active: false },
+        { id: 'u1', email: 'u1@example.com', permissions: ['read', 'edit'], active: true }
+      ],
+      usage: { versions: 10, storage: 100 },
+      quota: { versions: null, storage: null }
+    };
+    controller.pushConfirmed.mockRejectedValueOnce(
+      new CollaborationError('limit', '超过工作台的配额', { item: 'versions', used: 10, quota: 10 })
+    );
+    await workbench.state.push();
+    expect(workbench.state.lastResult).toMatchObject({
+      command: 'push',
+      kind: 'failure',
+      message:
+        '推送被拒：工作台的主干版本数已达配额（已用 10 个版本，配额 10 个版本）。修改都在此设备，可以导出修改清单',
+      quota: { scope: 'workbench', contact: { kind: 'admins', names: ['admin@example.com'] } }
+    });
+    expect(workbench.state.attention).toEqual([
+      expect.objectContaining({
+        id: 'quota:task-1',
+        kind: 'quota-exceeded',
+        branchId: 'task-1',
+        scope: 'workbench',
+        blocks: false,
+        actions: [expect.objectContaining({ id: 'export' })],
+        contact: { kind: 'admins', names: ['admin@example.com'] }
+      })
+    ]);
+    expect(workbench.state.pushable).toBe(3);
+    // 部署者提高配额：投影显示主干版本数已低于配额，不刷新、不必再推送即移除
+    controller.snapshot = { ...controller.snapshot, quota: { versions: 20, storage: null } };
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.attention).toEqual([]));
+  });
+
+  it('超过本人份额被拒（ADMIN-US-248 AC#7）：持有 manage 的成员看到配额由部署方设置、不列管理员名单；条目范围是 member，推送成功后移除', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a']);
+    controller.database!.grants = [...rolePresets.admin];
+    controller.changed();
+    controller.pushConfirmed.mockRejectedValueOnce(
+      new CollaborationError('limit', '超过工作台的配额', { item: 'member-bytes', used: 2048, quota: 2048 })
+    );
+    await workbench.state.push();
+    expect(workbench.state.lastResult).toMatchObject({
+      message:
+        '推送被拒：已达你在工作台的分支用量份额（分支存储：已用 2.0 KiB，份额 2.0 KiB）。修改都在此设备，可以导出修改清单',
+      quota: { scope: 'member', contact: { kind: 'deployer' } }
+    });
+    expect(workbench.state.attention).toEqual([
+      expect.objectContaining({ kind: 'quota-exceeded', scope: 'member', contact: { kind: 'deployer' } })
+    ]);
+    controller.uploadVersions.mockImplementationOnce(async () => {
+      controller.task = { ...controller.task!, remoteHead: 'pushed-head', unpushed: 0 };
+    });
+    await workbench.state.push();
+    expect(workbench.state.lastResult).toMatchObject({ kind: 'success' });
+    expect(workbench.state.attention).toEqual([]);
+  });
+
+  it('单个版本超过字节上限之类不带用量的 limit 不是超过配额：照旧只写原因，不登记条目（ADMIN-US-248）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a']);
+    controller.pushConfirmed.mockRejectedValueOnce(new CollaborationError('limit', '请求不能超过 4 MiB'));
+    await workbench.state.push();
+    expect(workbench.state.lastResult).toMatchObject({ kind: 'failure', message: '请求不能超过 4 MiB' });
+    expect(workbench.state.lastResult).not.toHaveProperty('quota');
+    expect(workbench.state.attention).toEqual([]);
+  });
+
+  it('工作台已达配额 80% 的项（ADMIN-US-248 AC#4）：快照的 quotaNearLimit 列出主干版本数，推送确认条拿到同一份；没读到配额设置时为空', async () => {
+    const { workbench, controllers, confirmPush } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a']);
+    controller.snapshot = {
+      tasks: [],
+      prs: [],
+      usage: { versions: 8, storage: 10 },
+      quota: { versions: 10, storage: null }
+    };
+    controller.changed();
+    expect(workbench.state.quotaNearLimit).toEqual([]);
+    controller.quota = { versions: 50_000, storage: 1024 ** 3, share: 20, historyHint: 10_000 };
+    controller.changed();
+    await vi.waitFor(() =>
+      expect(workbench.state.quotaNearLimit).toEqual([
+        { item: 'versions', used: 8, quota: 10, percent: 80, nearLimit: true }
+      ])
+    );
+    confirmPush.mockResolvedValueOnce(null);
+    await workbench.state.push();
+    expect(confirmPush.mock.calls[0][0].quota).toEqual([
+      { item: 'versions', used: 8, quota: 10, percent: 80, nearLimit: true }
+    ]);
   });
 
   it('失败的一轮：先交给控制器的 failure()，轮次照样加一，结果写明原因与下一步', async () => {

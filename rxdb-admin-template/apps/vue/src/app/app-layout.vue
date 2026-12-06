@@ -100,6 +100,7 @@ onUnmounted(() => session.removeEventListener('identity', follow));
         :entry="entryOfMenuId(entries, node.id)!" /><PushableBadge
         v-else-if="pushableBadgeOf(node.id)"
         :entity="pushableBadgeOf(node.id)!.entity"
+        :usage="pushableBadgeOf(node.id)!.usage"
     /></template>
     <!-- 本机数据（未同步）的页面上没有同步组（ADMIN-US-237 AC#3、AC#12）；内核仍留在工作台，回执与通知照收 -->
     <template #header-end><SyncSlot v-if="!local" /><AccountMenu /></template>

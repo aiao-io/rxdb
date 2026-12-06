@@ -11,7 +11,7 @@
 
 /** 条目类型；之后的故事在 {@link attentionKinds} 里追加（`permission`、`merged`、`local-copy` 等）。 */
 export type AttentionKind =
-  'diverged' | 'uncertain' | 'permission' | 'merged' | 'local-copy' | 'succeeded' | 'branch-deleted';
+  'diverged' | 'uncertain' | 'permission' | 'merged' | 'local-copy' | 'succeeded' | 'branch-deleted' | 'quota-exceeded';
 
 /** 条目上的一个动作（`attention-action` 的 `data-action`）。 */
 export interface AttentionAction {
@@ -81,8 +81,18 @@ export const attentionKinds: Readonly<Record<AttentionKind, AttentionKindEntry>>
   succeeded: { source: 'derived', blocks: false },
   // 分支已在另一台设备删除、此设备还有未推送修改（ADMIN-US-253 AC#16）：由本机记录与团队页现算，不拦命令（推送由停用原因
   // `branch-deleted` 停用）；出路是另存为新分支与放弃修改
-  'branch-deleted': { source: 'derived', blocks: false }
+  'branch-deleted': { source: 'derived', blocks: false },
+  // 推送因超过工作台的配额或本人份额被拒（ADMIN-US-248 AC#5、AC#7）：事实来自服务端的拒绝、只有本机知道，落盘；不拦任何命令（配额提高后
+  // 直接再推送），出路是导出修改清单与按角色给出的联系对象。推送成功、或工作区投影显示该项已低于配额时移除
+  'quota-exceeded': { source: 'stored', blocks: false }
 };
+
+/**
+ * 超过配额条目的联系对象（ADMIN-US-248，`quota-contact` 的 `data-contact`）：持有 manage 的成员是部署方，其余是工作台的管理员名单（邮箱，
+ * 用户内容）。
+ */
+export type AttentionContact =
+  { readonly kind: 'deployer' } | { readonly kind: 'admins'; readonly names: readonly string[] };
 
 /** 技术详情的一行：标签（中文原文，经 `tx()`）与原样显示的值（错误码、版本标识、幂等键）。 */
 export interface AttentionDetail {
@@ -120,6 +130,10 @@ export interface AttentionItem {
   readonly blocks: boolean;
   /** 对应的事件（一条变更请求或一条通知的标识），供「同一事件只进一个入口」（ADMIN-US-235）；没有时为 null */
   readonly relatesTo: string | null;
+  /** 超过配额条目（ADMIN-US-248）：超限的是工作台的配额还是本人的分支用量份额（卡片的 `data-scope`）；其余条目不写 */
+  readonly scope?: 'workbench' | 'member';
+  /** 超过配额条目（ADMIN-US-248）：按角色给出的联系对象；其余条目不写 */
+  readonly contact?: AttentionContact;
 }
 
 /** 条目所属的工作台：用户 × 团队 × 应用。 */

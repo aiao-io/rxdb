@@ -175,6 +175,8 @@ const h = vi.hoisted(() => {
     /** 内核交进来的应用内置编号 */
     appSchemaVersion: number | null = null;
     reopenSpace = vi.fn(async () => undefined);
+    /** 部署级的配额设置（ADMIN-US-248）：缺省还没读到 */
+    quotaSettings = vi.fn(() => null);
     constructor() {
       super();
       controllers.push(this);

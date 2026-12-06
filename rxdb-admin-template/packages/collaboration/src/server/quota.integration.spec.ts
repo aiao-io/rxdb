@@ -191,7 +191,11 @@ describe('配额与用量在 PostgreSQL 上（ADMIN-US-248）', () => {
     const results = await Promise.allSettled([pushNew(bench, bench.editor), pushNew(bench, bench.admin)]);
     expect(results.map(result => (result.status === 'rejected' ? String(result.reason) : 'ok'))).toEqual(['ok', 'ok']);
     const notices = (
-      await pool.query<{ user_id: string; pr_id: string | null; details: { item: string; used: number; quota: number } }>(
+      await pool.query<{
+        user_id: string;
+        pr_id: string | null;
+        details: { item: string; used: number; quota: number };
+      }>(
         "SELECT user_id, pr_id, details FROM admin_private.notifications WHERE team_id = $1 AND app_id = $2 AND kind = 'quota-near-limit'",
         scoped(bench.space)
       )

@@ -40,8 +40,8 @@ export const workspaceTables = [
  * 建一个夹具服务。
  * @param {object} options
  * @param {import('@supabase/supabase-js').SupabaseClient} options.auth service key 的 Supabase 客户端（只用 Auth 管理接口）
- * @param {{ initialize(input: object): Promise<unknown>, registerSchema(input: object): Promise<unknown> }} options.repository
- *   以迁移所有者连接的仓储（初始化工作区；部署方登记数据模式，ADMIN-US-246）
+ * @param {{ initialize(input: object): Promise<unknown>, registerSchema(input: object): Promise<unknown>, setQuota(input: object): Promise<unknown> }} options.repository
+ *   以迁移所有者连接的仓储（初始化工作区；部署方登记数据模式，ADMIN-US-246；部署方设置配额，ADMIN-US-248）
  * @param {string} options.commandBase 命令入口的地址（其后接 `/workspaces/:team/:app/commands`）
  * @param {unknown} options.schema 产品的数据模式清单
  * @param {string} options.supabaseUrl 浏览器使用的 Supabase 地址
@@ -288,7 +288,26 @@ export function fixtureService(options) {
     });
   }
   /**
-   * 夹具的 HTTP 路由：`/__fixture`、`/__roles?extra=n`（角色夹具）、`/__otp?email=…`、`/__schema-register?…`、`/__legacy-merge?…`、`/__legacy-audit?…`（只有提供改写的目标），
+   * 部署方设置配额（`/__set-quota?teamId=…&appId=…&versions=…&storage=…`，ADMIN-US-248 AC#4、AC#5、AC#7）：与部署命令 `bootstrap.ts --set-quota`
+   * 同一个入口（`CollaborationRepository.setQuota()`，执行者是部署身份、写审计并广播），用例借它把配额调到用量附近、或模拟「部署方提高配额」。
+   * 不给或给空的一项表示不覆盖（取部署级默认值）。
+   * @param {string} url 请求路径（带查询串）
+   */
+  async function setQuota(url) {
+    const params = new URL(url, 'http://localhost').searchParams;
+    const [teamId, appId] = ['teamId', 'appId'].map(name => params.get(name));
+    if (!teamId || !appId) throw new Error('Set quota needs teamId and appId');
+    if (!teams.includes(teamId)) throw new Error('Set quota only changes teams this fixture created');
+    const value = name => (params.get(name) ? Number(params.get(name)) : null);
+    return options.repository.setQuota({
+      teamId,
+      appId,
+      quota: { versions: value('versions'), storage: value('storage') },
+      runId: `e2e-${randomUUID()}`
+    });
+  }
+  /**
+   * 夹具的 HTTP 路由：`/__fixture`、`/__roles?extra=n`（角色夹具）、`/__otp?email=…`、`/__schema-register?…`、`/__set-quota?…`、`/__legacy-merge?…`、`/__legacy-audit?…`（只有提供改写的目标），
    * 以及给 Playwright 判断就绪的 `/__ready`。
    * @param {import('node:http').IncomingMessage} request
    * @param {import('node:http').ServerResponse} response
@@ -303,6 +322,7 @@ export function fixtureService(options) {
       : request.url === '/__roles' || request.url?.startsWith('/__roles?') ? roles(request.url)
       : request.url?.startsWith('/__otp?') ? otp(request.url)
       : request.url?.startsWith('/__schema-register?') ? registerSchema(request.url)
+      : request.url?.startsWith('/__set-quota?') ? setQuota(request.url)
       : options.legacyMerge && request.url?.startsWith('/__legacy-merge?') ? legacyMerge(request.url)
       : options.legacyAudit && request.url?.startsWith('/__legacy-audit?') ? legacyAudit(request.url)
       : undefined;

@@ -99,9 +99,9 @@ export class EntityCount {
           @if (entryOfMenuId(entries, node.id); as entry) {
             <app-entity-count [entry]="entry" />
           }
-          <!-- 工作台菜单（ADMIN-US-231）：「我的修改」入口与「数据」组各实体上的未推送条数 -->
+          <!-- 工作台菜单（ADMIN-US-231）：「我的修改」入口与「数据」组各实体上的未推送条数；「用量与配额」入口上的接近上限标记（ADMIN-US-248） -->
           @if (pushableBadgeOf(node.id); as badge) {
-            <app-pushable-badge [entity]="badge.entity" />
+            <app-pushable-badge [entity]="badge.entity" [usage]="badge.usage" />
           }
         </ng-template>
         <!-- 本机数据（未同步）的页面上没有同步组（ADMIN-US-237 AC#3、AC#12）；内核仍留在工作台，回执与通知照收 -->

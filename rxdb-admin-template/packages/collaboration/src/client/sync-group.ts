@@ -20,6 +20,7 @@ import { relativeTime, timeElement, versionTitle } from './format.js';
 import { hintNode } from './hints.js';
 import type { IconName } from './icons.js';
 import { updatesPath } from './pull-summary.js';
+import { quotaContactNode } from './quota-refusal.js';
 import { recordListSearch } from './record-filter.js';
 import { workbenchPath } from './space-directory.js';
 import type { SyncDisabledReason } from './sync-reasons.js';
@@ -280,6 +281,8 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
       render();
     });
     if (result.pull) node.firstElementChild!.append(...pullDetail(result.pull, options.navigate));
+    // 超过配额或本人份额被拒（ADMIN-US-248 AC#5、AC#7）：按角色给出的联系对象
+    if (result.quota) node.firstElementChild!.append(quotaContactNode(result.quota.contact));
     // 首次推送与首次拉取的说明（ADMIN-US-240）：追加在同一个活动区域里，只播报一次
     if (result.hint) {
       const hint = result.hint;

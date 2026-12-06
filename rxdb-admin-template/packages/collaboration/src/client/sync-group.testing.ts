@@ -133,6 +133,8 @@ function compose(
     pushDisabledReason: syncDisabledReason('push', state),
     pullDisabledReason: syncDisabledReason('pull', state),
     mainAction: state.mainAction,
+    // 接近配额的项（ADMIN-US-248）：契约用例不涉及
+    quotaNearLimit: Object.freeze([]),
     ...commands
   });
 }

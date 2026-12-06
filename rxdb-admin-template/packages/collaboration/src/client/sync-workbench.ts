@@ -15,6 +15,7 @@ import {
   type WorkspaceSummary
 } from '../model.js';
 import { protectionOf } from '../protection.js';
+import { quotaLimits } from '../quota-limits.js';
 import { roleOf, type Role } from '../roles.js';
 import {
   snapshotGrants,
@@ -69,6 +70,15 @@ import { foldPending, type PendingRow, type PendingUnit } from './pending-rows.j
 import type { PullSummary } from './pull-summary.js';
 import { confirmPush, pushSummary, type PushConfirmInput } from './push-confirm.js';
 import { batchCount, currentPushLimits, oversizeReason, type PushLimits } from './push-limits.js';
+import {
+  quotaContactOf,
+  quotaMessage,
+  quotaReason,
+  quotaRefusal,
+  type QuotaContact,
+  type QuotaRefusal,
+  type QuotaScope
+} from './quota-refusal.js';
 import { browserSchemaTabChannel, SchemaTabs, type SchemaDirection, type SchemaTabChannel } from './schema-gate.js';
 import { authSession, type AuthSession } from './session.js';
 import { shellLocation, type ShellLocationSignal } from './shell-location.js';
@@ -98,6 +108,7 @@ import type { TaskView } from './team-tasks.js';
 import { tx } from './translate.js';
 import { downloadUnpushed, type ExportBranch } from './unpushed-export.js';
 import { registerUnpushedExporter } from './unpushed-exporter.js';
+import { usageItems, type UsageItem } from './usage-view.js';
 
 /** 状态快照与命令的键，按约定的顺序；之后的故事追加键时同批进对称性测试。 */
 export const syncWorkbenchKeys = [
@@ -121,6 +132,7 @@ export const syncWorkbenchKeys = [
   'pushDisabledReason',
   'pullDisabledReason',
   'mainAction',
+  'quotaNearLimit',
   'push',
   'pull',
   'check',
@@ -187,6 +199,11 @@ export interface SyncRoundResult {
   readonly pull?: SyncPullDetail;
   /** 结果提示里多出的一句首次推送或首次拉取的说明（ADMIN-US-240）；此账号在此设备关闭过就没有 */
   readonly hint?: SyncHint;
+  /**
+   * 推送因超过工作台的配额或本人份额被拒（ADMIN-US-248 AC#5、AC#7）：超限的范围与按角色给出的联系对象（结果提示里的 `quota-contact`）；
+   * 其余结果没有这个键
+   */
+  readonly quota?: { readonly scope: QuotaScope; readonly contact: QuotaContact };
 }
 
 /**
@@ -289,6 +306,12 @@ export interface SyncWorkbenchState {
   readonly pullDisabledReason: SyncDisabledReason | null;
   /** 当前分支的主动作（ADMIN-US-262）；在主干位置、分支不是我的或已合并、没有编辑权或还没读到工作台时为 null */
   readonly mainAction: SyncMainAction | null;
+  /**
+   * 工作台已达配额 80% 的项（ADMIN-US-248 AC#4）：主干版本数与存储里用量不低于配额 80% 的那几项，带用量、配额与百分比。读团队页里的用量与
+   * 配额覆盖值（只读投影，对有查看权的成员可读）与命令入口公开配置里的部署级默认值，不另发请求；推送确认条与侧栏「用量与配额」的标记读它。
+   * 还没读到时为空
+   */
+  readonly quotaNearLimit: readonly UsageItem[];
   readonly push: (restoreFocus?: () => void) => Promise<void>;
   readonly pull: () => Promise<void>;
   /** 检查更新：只重读工作台的元数据与 ↓N，不导入版本、不推送，计一轮 */
@@ -1333,6 +1356,7 @@ export class SyncWorkbench {
       messageLocked: captured.entryCount === 0,
       expired,
       reviewing: branchReviewing(controller),
+      quota: this.#state.quotaNearLimit,
       restoreFocus
     }).finally(() => (this.#confirming = false));
     if (!answer) return false;
@@ -1580,15 +1604,21 @@ export class SyncWorkbench {
         count = done;
         const hint = this.#roundHint(controller, command, rest, branch);
         result = { command, kind: 'success', ...rest, ...(hint && { hint }) };
+        // 推送成功：这条分支上超过配额的条目随之移除（ADMIN-US-248 AC#5）
+        if (command === 'push' && branch) this.#attention?.store.remove(quotaItemId(branch.id));
       }
     } catch (error) {
       if (generation === this.#generation) await controller.failure(error);
-      result = {
-        command,
-        kind: 'failure',
-        message: failureMessage(command, error, command === 'push' ? controller.uploadProgress : null),
-        branchHead: null
-      };
+      const refusal = command === 'push' ? quotaRefusal(error) : null;
+      result =
+        refusal ?
+          this.#quotaRefused(controller, branch, refusal)
+        : {
+            command,
+            kind: 'failure',
+            message: failureMessage(command, error, command === 'push' ? controller.uploadProgress : null),
+            branchHead: null
+          };
     } finally {
       if (generation === this.#generation) this.#running = null;
     }
@@ -1631,6 +1661,7 @@ export class SyncWorkbench {
     const { events, visibility, session } = this.#deps;
     const changed = () => {
       this.#followAttention(controller);
+      this.#followQuota(controller);
       this.#followLocalCopy(controller);
       this.#followActivity(controller);
       this.#followGotoPush(controller);
@@ -1832,6 +1863,64 @@ export class SyncWorkbench {
         events.removeEventListener('storage', follow);
       }
     };
+  }
+
+  /**
+   * 推送因超过配额或本人份额被拒（ADMIN-US-248 AC#5、AC#7）：结果提示写明哪一项超限、用量与配额，附上按角色给出的联系对象；同一条分支在
+   * 「需要处理」里登记一条超过配额的条目（落盘，其他标签页经 `storage` 事件跟随；再被拒只更新内容，产生时间不变）。条目不拦任何命令。
+   */
+  #quotaRefused(
+    controller: CollaborationController,
+    branch: SyncBranch | null,
+    refusal: QuotaRefusal
+  ): Omit<SyncRoundResult, 'round'> {
+    // 联系对象按角色给出：能看「用量与配额」页（功能权限表的 usage 一行，需要 manage）的人自己也改不了配额，联系部署方；其余列管理员
+    const contact = quotaContactOf(
+      this.access.feature('usage').state === 'available',
+      controller.snapshot?.members ?? []
+    );
+    const store = this.#attention?.store;
+    if (store && branch) {
+      const id = quotaItemId(branch.id);
+      store.register({
+        id,
+        kind: 'quota-exceeded',
+        branchId: branch.id,
+        branchName: branch.name,
+        createdAt: store.list().find(item => item.id === id)?.createdAt ?? (this.#deps.now ?? Date.now)(),
+        ...quotaReason(refusal),
+        actions: [attentionActions.export],
+        details: [
+          { label: '错误码', value: 'limit' },
+          { label: '超限项', value: refusal.item }
+        ],
+        blocks: false,
+        relatesTo: null,
+        scope: refusal.scope,
+        contact
+      });
+    }
+    return {
+      command: 'push',
+      kind: 'failure',
+      message: quotaMessage(refusal),
+      branchHead: null,
+      quota: { scope: refusal.scope, contact }
+    };
+  }
+
+  /**
+   * 工作区投影显示超过工作台配额的那一项已低于配额（部署者提高了配额，ADMIN-US-248 AC#5）：移除那一条超过配额的条目，不必等下一次推送。
+   * 超过本人份额的条目只在推送成功时移除（份额的用量不在投影里）。
+   */
+  #followQuota(controller: CollaborationController): void {
+    const store = this.#attention?.store;
+    const usage = usageOf(controller);
+    if (!store || !usage.length) return;
+    const below = new Set<string>(usage.filter(item => item.used < item.quota).map(item => item.item));
+    for (const item of store.list())
+      if (item.kind === 'quota-exceeded' && item.scope === 'workbench' && below.has(quotaItemOf(item)))
+        store.remove(item.id);
   }
 
   /**
@@ -2072,6 +2161,7 @@ export class SyncWorkbench {
       pushDisabledReason,
       pullDisabledReason: syncDisabledReason('pull', reasonState),
       mainAction: mainActionState(controller, branch, access, reasonState, merging),
+      quotaNearLimit: Object.freeze(usageOf(controller).filter(item => item.nearLimit)),
       push: this.#push,
       pull: this.#pull,
       check: this.#check,
@@ -3051,4 +3141,20 @@ function roleNotice(controller: CollaborationController | undefined): { id: stri
   );
   if (!snapshot || !notice) return null;
   return { id: notice.id, actor: personName(snapshot.members, notice.details.actorId, controller!.user) };
+}
+
+/** 一条分支上超过配额的条目标识（同一条分支只留一条）。 */
+const quotaItemId = (branchId: string) => `quota:${branchId}`;
+
+/** 超过配额条目的超限项（技术详情里记下的那一行）。 */
+const quotaItemOf = (item: AttentionItem): string =>
+  item.details.find(detail => detail.label === '超限项')?.value ?? '';
+
+/**
+ * 工作台两项用量与生效的配额（ADMIN-US-248）：团队页里的用量与覆盖值，加上命令入口公开配置里的部署级默认值；两样都读到之前为空。
+ */
+function usageOf(controller: CollaborationController | undefined): UsageItem[] {
+  const data = controller?.snapshot;
+  const settings = controller?.quotaSettings();
+  return data && settings ? usageItems(data.usage, quotaLimits(data, settings)) : [];
 }

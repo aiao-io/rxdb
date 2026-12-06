@@ -17,6 +17,7 @@ import {
   type Task,
   type Workspace
 } from '../model.js';
+import { nearLimitRatio } from '../quota-limits.js';
 import {
   asNumber,
   candidateOf,
@@ -37,7 +38,6 @@ import {
   type TaskRow,
   type ThreadRow as ThreadRecord
 } from '../rows.js';
-import { nearLimitRatio } from '../quota-limits.js';
 import { parseSchemaManifest } from '../schema.js';
 import type { Effects, MergeLog } from './plan.js';
 import { broadcastOf } from './signal.js';
@@ -607,7 +607,10 @@ export class PgWorkspaceWriter {
     const { changed, revoked } = broadcastOf(changes);
     const [teamId, appId] = this.scope;
     const cap = effects.quota?.storage ?? null;
-    const noticed = { ...changed, kinds: signalKinds.filter(kind => kind === 'notices' || changed.kinds.includes(kind)) };
+    const noticed = {
+      ...changed,
+      kinds: signalKinds.filter(kind => kind === 'notices' || changed.kinds.includes(kind))
+    };
     const published = await this.client.query(
       `WITH version AS (
          UPDATE public.admin_workspace_versions SET revision = revision + 1, audit_count = audit_count + $3,

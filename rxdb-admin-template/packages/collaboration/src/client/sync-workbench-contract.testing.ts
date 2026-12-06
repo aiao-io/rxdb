@@ -114,6 +114,8 @@ export function installSpaceAccessFixture(granted: readonly Permission[]): SyncW
     localMainHead: () => null,
     // 数据模式比对（ADMIN-US-246）：夹具的应用与工作台一致
     schemaDirection: () => 'ok' as const,
+    // 配额设置（ADMIN-US-248）：夹具不涉及，还没读到
+    quotaSettings: () => null,
     pendingPull: async () => null,
     cloudBehind: async () => null,
     changed: () => controller.dispatchEvent(new Event('change')),
