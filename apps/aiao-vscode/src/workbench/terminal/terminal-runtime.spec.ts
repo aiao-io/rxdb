@@ -16,6 +16,7 @@ const instances: TerminalRuntime[] = [];
 afterEach(() => {
   instances.splice(0).forEach(instance => instance.dispose());
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 function deferred<T>() {
@@ -359,6 +360,16 @@ describe('浏览器 Node 终端运行时', () => {
     await vi.waitFor(() => expect(f.options.onProjectState).toHaveBeenLastCalledWith('stopped', 1));
     expect(f.options.onProjectOutput).toHaveBeenCalledWith('安装 WASI 绑定失败\r\n');
     expect(f.shell.writeInput).not.toHaveBeenCalledWith('npm run dev\r', expect.anything());
+  });
+
+  it('iPhone 上 WebContainer 用 iOS 配置准备 WASI', async () => {
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X)' });
+    const f = await readyProject(VITE_DEV);
+    f.shell.begin(7);
+    f.shell.end(7, 0);
+    await vi.waitFor(() =>
+      expect(f.shell.writeInput).toHaveBeenLastCalledWith(`node ${WASI_SCRIPT_PATH} --ios\r`, expect.anything())
+    );
   });
 
   it('服务运行中 Ctrl+C 回到提示符，之后的输入与尺寸仍交给项目终端', async () => {
@@ -729,7 +740,12 @@ describe('浏览器 Node 终端运行时', () => {
     await vi.waitFor(() => expect(install.process.output.locked).toBe(false));
   });
 
-  it('Vivari 的 Vite 项目只在 Rolldown WASI 准备成功后启动', async () => {
+  it('iPad 桌面网站模式下 Vivari 用 iOS 配置准备 WASI，成功后才启动 Vite', async () => {
+    vi.stubGlobal('navigator', {
+      userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
+      platform: 'MacIntel',
+      maxTouchPoints: 5
+    });
     const f = fixture(undefined, noPtyCapabilities, 'vivari');
     const install = projectProcess();
     const prepare = projectProcess();
@@ -742,7 +758,9 @@ describe('浏览器 Node 终端运行时', () => {
 
     await f.runtime.runProject(VITE_DEV);
     install.exit.resolve(0);
-    await vi.waitFor(() => expect(f.container.spawn).toHaveBeenNthCalledWith(3, 'node', [WASI_SCRIPT_PATH], expect.anything()));
+    await vi.waitFor(() =>
+      expect(f.container.spawn).toHaveBeenNthCalledWith(3, 'node', [WASI_SCRIPT_PATH, '--ios'], expect.anything())
+    );
     expect(f.container.spawn).toHaveBeenCalledTimes(3);
     prepare.exit.resolve(0);
     await vi.waitFor(() => expect(f.container.spawn).toHaveBeenNthCalledWith(4, 'npm', ['run', 'dev'], expect.anything()));

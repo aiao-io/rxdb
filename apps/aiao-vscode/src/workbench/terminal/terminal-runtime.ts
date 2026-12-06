@@ -474,7 +474,9 @@ export function createTerminalRuntime(options: TerminalRuntimeOptions): Terminal
     if (!plan.vite || !['webcontainer', 'vivari'].includes(options.adapter.id)) return;
     if (!container) throw new Error('终端尚未启动');
     await container.fs.writeFile(ROLLDOWN_WASI_SCRIPT_PATH, ROLLDOWN_WASI_SCRIPT);
-    return ['node', ROLLDOWN_WASI_SCRIPT_PATH];
+    const { userAgent, platform, maxTouchPoints } = navigator;
+    const ios = /\b(?:iPhone|iPad|iPod)\b/.test(userAgent) || (platform === 'MacIntel' && maxTouchPoints > 1);
+    return ['node', ROLLDOWN_WASI_SCRIPT_PATH, ...(ios ? ['--ios'] : [])];
   }
 
   async function executeInShell(
