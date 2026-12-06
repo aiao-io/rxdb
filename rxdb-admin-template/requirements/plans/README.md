@@ -24,6 +24,7 @@
 ## 验收记录
 
 - [阶段 0 技术验证记录](sync-workbench-validation-verification.md)：ADMIN-US-226 十项验证的结论、实测数据、复验命令与处置。
+- [工作台目标规模复测记录](workbench-scale-verification.md)：ADMIN-US-248 AC#1 在 5 万个主干版本上逐项对照预算表的实测、与 1000 个版本的增幅、超标项（团队页体积）与待确认的处置。
 - [应用模板孵化基线本地验收](incubation-verification.md)：ADMIN-US-001 / ADMIN-US-002 的命令与结果。
 - [完整客户端国际化本地验收](client-i18n-verification.md)：ADMIN-US-003 六项 AC 的三端实现、单测、构建与浏览器证据。
 - [产品需求迁移验收](product-requirements-verification.md)：需求与门禁提升至产品根目录后的链接、回归、三端任务和 affected 验证（ADMIN-US-004）。

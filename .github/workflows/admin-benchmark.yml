@@ -7,14 +7,8 @@ name: Admin scale benchmark
 # 最后一步把目标规模与 1000 个版本的结果并排写进运行摘要，门槛项有超标时失败；两份结果 JSON 与摘要都作为 artifact 保留。
 #
 # 触发：gh workflow run admin-benchmark.yml --ref <分支> [-f samples=200] [-f cap_tiers=10000,5000]
-# （workflow_dispatch 要求默认分支上有本文件；合入默认分支之前，临时的 push 触发只在 admin/us-248-bench 上、本文件或复测脚本变动时
-# 按默认输入运行，收口时删去。）
+# workflow_dispatch 要求默认分支上有本文件：合入默认分支之前在工作分支上验证时，临时加一个只针对该分支的 push 触发。
 on:
-  push:
-    branches: ['admin/us-248-bench']
-    paths:
-      - .github/workflows/admin-benchmark.yml
-      - rxdb-admin-template/packages/collaboration/scripts/workbench-scale-*.mjs
   workflow_dispatch:
     inputs:
       versions:
