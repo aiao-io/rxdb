@@ -74,7 +74,7 @@ capabilities: []
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据（按 D-30 只在 React 上验收：`e2e/shell/workbench-backup.spec.ts` 的全部用例在 GitHub Actions `admin-react-e2e.yml` 的定向运行 RUN_FINAL 里于 `react`、`react-en` 项目上通过，带 `bilingual` 的中英文各一遍；移除、重新载入与人工补回都在 sqlite-wasm 加 IndexedDB 的真实浏览器存储上做，请求记录与绕过界面的读取在真栈（Supabase 加命令入口）上断言）。路径相对协作包 `rxdb-admin-template/packages/collaboration/`：
+验收证据（按 D-30 只在 React 上验收：`e2e/shell/workbench-backup.spec.ts` 的全部用例在 GitHub Actions `admin-react-e2e.yml` 的定向运行 47697452067 里于 `react`、`react-en` 项目上通过，带 `bilingual` 的中英文各一遍；移除、重新载入与人工补回都在 sqlite-wasm 加 IndexedDB 的真实浏览器存储上做，请求记录与绕过界面的读取在真栈（Supabase 加命令入口）上断言）。路径相对协作包 `rxdb-admin-template/packages/collaboration/`：
 
 - AC#1 ✅：「从侧栏「备份」打开 /backup……（AC#1）」（`bilingual`，主干保护为需要审核）：页面写明云端只保存已推送的版本、清单没有加密；导出的 CSV 表头是分支到改后七列，「已推」「本机」两条分支共 3 条记录，导出前后 ↑N 不变，离线同样导出。「导出期间另一个标签页显示进行中……（AC#1、AC#6 另一个标签页、AC#8 处理中互斥）」（`bilingual`）：导出逐条切分支时停在切换注入点上，另一个标签页起 `busy` 遮罩、保存点不到，导出结束后不刷新即撤遮罩、表单里未保存的输入还在，↑N 不变，全程没有发往命令入口的请求。「清单给人看、不能再导入、换设备或移除之后只能凭它人工补回」的文案由 `src/client/workbench-backup.spec.ts` 的「写明三件事……（AC#1）」钉住；路由、侧栏与功能权限表的登记见 `src/client/space-directory.spec.ts`、`src/space-features.spec.ts` 与 `rxdb-admin-template/apps/react/src/app/router.spec.tsx` 的「/backup 是工作台的备份页（ADMIN-US-268）……」。
 - AC#2 ✅：「没有从备份文件恢复的入口：/backup 与「此设备上的数据」里都没有……（AC#2）」与「没有从备份文件恢复的入口：移除副本后的说明页只有「重新载入」，侧栏与命令面板里也没有……（AC#2）」（都 `bilingual`）：已有副本时 `/backup` 与「此设备上的数据」都没有 `device-data-restore`、`restore-input`、`restore-result`、`restore-cleanup` 与文件选择，没有「从备份恢复」的文案；侧栏没有这句，命令面板搜「从备份恢复」没有结果；移除之后的说明页只有「重新载入」，说明页上打开的「此设备上的数据」同样没有恢复入口。
