@@ -51,14 +51,43 @@ export function withUserContent(
   key: string | readonly string[],
   className = ''
 ): HTMLSpanElement {
-  const marker = '\u0000';
   const keys = typeof key === 'string' ? [key] : key;
-  const marked = Object.fromEntries(keys.map(name => [name, `${marker}${name}${marker}`]));
+  return withParts(
+    template,
+    values,
+    Object.fromEntries(keys.map(name => [name, userElement('span', String(values[name]))])),
+    className
+  );
+}
+
+/**
+ * 产品文案里嵌着现成的节点（如「评论 {v0}」里的「记录显示名 · 字段标签」，其中记录显示名是用户内容）：模板经词条翻译，`parts` 里的参数换成
+ * 对应的节点（同一参数出现几次就克隆几份），其余参数照常替换。
+ *
+ * @param template - 词条里的中文原文
+ * @param values - 照常替换的模板参数
+ * @param parts - 换成节点的参数
+ * @param className - 外层样式
+ * @returns 行内元素
+ */
+export function withParts(
+  template: string,
+  values: Readonly<Record<string, unknown>>,
+  parts: Readonly<Record<string, Node>>,
+  className = ''
+): HTMLSpanElement {
+  const marker = '\u0000';
+  const marked = Object.fromEntries(Object.keys(parts).map(name => [name, `${marker}${name}${marker}`]));
   const node = element('span', '', className, true);
-  // 按标记切开：偶数位是产品文案，奇数位是用户内容的参数名
+  const used = new Set<string>();
+  // 按标记切开：偶数位是产品文案，奇数位是节点参数名
   tx(template, { ...values, ...marked })
     .split(marker)
-    .forEach((part, index) => node.append(index % 2 === 0 ? part : userElement('span', String(values[part]))));
+    .forEach((part, index) => {
+      if (index % 2 === 0) return node.append(part);
+      node.append(used.has(part) ? parts[part]!.cloneNode(true) : parts[part]!);
+      used.add(part);
+    });
   return node;
 }
 
@@ -172,10 +201,11 @@ export function textarea(label: string, value = '', options: FieldOptions = {}) 
 /**
  * 标签 + 下拉选择，其余约定同 {@link input}；选项的文字由调用方决定是否翻译。
  * 选项可以停用（`disabled`）：它仍列在下拉里、不能被选中，不可选的原因由调用方写进选项文字，不从下拉里移除。
+ * 选项文字是用户内容（记录显示名、成员邮箱）时带 `user`，选项标 `data-user-content`。
  */
 export function select(
   label: string,
-  choices: { value: string; label: string; disabled?: boolean }[],
+  choices: { value: string; label: string; disabled?: boolean; user?: boolean }[],
   value = '',
   size: 'sm' | 'md' = 'sm'
 ) {
@@ -184,7 +214,7 @@ export function select(
   control.dataset['formKey'] = label;
   control.setAttribute('aria-label', tx(label));
   for (const choice of choices) {
-    const option = element('option', choice.label);
+    const option = choice.user ? userElement('option', choice.label) : element('option', choice.label);
     option.value = choice.value;
     option.disabled = choice.disabled === true;
     control.append(option);

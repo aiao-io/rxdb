@@ -29,6 +29,8 @@ const row = (patch: Partial<BranchRow> & Pick<BranchRow, 'id'>): BranchRow => ({
   ownerId: 'me',
   transferPending: null,
   transferTo: null,
+  transferredFrom: null,
+  fetched: true,
   actions: [],
   ...patch
 });
@@ -186,6 +188,26 @@ describe('团队分支与移交（ADMIN-US-254）', () => {
     await vi.waitFor(() =>
       expect(calls).toEqual(['transfer:free:yi', 'cancel:out', 'answer:in:true', 'answer:in:false'])
     );
+  });
+
+  it('AC#4：我接收移交得到的分支在「我的分支」行上写明移交自谁；此设备还没有它时标未取回', () => {
+    const { source } = stub({
+      mine: [
+        row({ id: 'handed', state: 'pushed', registered: true, transferredFrom: 'jia', fetched: false }),
+        row({ id: 'own', state: 'pushed', registered: true })
+      ],
+      archived: []
+    });
+    const host = document.createElement('div');
+    mountBranches(host as unknown as HTMLElement, { source, navigate: vi.fn() });
+    const rowOf = (id: string) =>
+      host.querySelector<HTMLElement>(`[data-testid="branch-row"][data-branch-id="${id}"]`)!;
+    const from = rowOf('handed').querySelector<HTMLElement>('[data-testid="branch-row-transferred-from"]')!;
+    expect(from.textContent).toBe('移交自 jia@example.test');
+    expect(from.querySelector('[data-user-content]')!.textContent).toBe('jia@example.test');
+    expect(rowOf('handed').querySelector('[data-testid="branch-row-unfetched"]')!.textContent).toBe('未取回');
+    expect(rowOf('own').querySelector('[data-testid="branch-row-transferred-from"]')).toBeNull();
+    expect(rowOf('own').querySelector('[data-testid="branch-row-unfetched"]')).toBeNull();
   });
 
   it('AC#3：离线时团队分支写明需要联网才能刷新，读到过的标明读取时间', () => {
