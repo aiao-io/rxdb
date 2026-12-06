@@ -46,6 +46,7 @@ function checkSnapshot(workspace, firstStart, firstEnd) {
     positiveInteger(version) && Number.isSafeInteger(seededAt) && seededAt >= firstStart && seededAt <= firstEnd,
     'Disk seed must come from the first launch window.'
   );
+  assert.equal(workspace.appearance, 'dark', 'Offline probe is missing the saved dark appearance.');
   assert(positiveInteger(workspace.fileRows) && positiveInteger(workspace.bodies), 'Invalid workspace counts.');
   assert(isDigest(workspace.fileRowsSha256) && isDigest(workspace.bodyIndexSha256), 'Invalid workspace digest.');
   const { bytes, sha256 } = workspace.offlineMarker ?? {};

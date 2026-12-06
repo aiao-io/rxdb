@@ -181,6 +181,11 @@ function readData(path) {
     Number.isInteger(version) && version > 0 && Number.isFinite(seededAt) && seededAt > 0,
     'Disk seed is incomplete.'
   );
+  const settings = db
+    .prepare(`select json_extract(value, '$.appearance') as appearance from "desktop$system_preference" where "key"=?`)
+    .all('system:settings');
+  const [{ appearance } = {}] = settings;
+  assert(settings.length === 1 && appearance === 'dark', 'Expected a saved dark appearance in System Settings.');
   const files = db.prepare('select id, name, type, parentId, content_id from "desktop$desktop_file" order by id').all();
   const named = files.filter(row => row.name === markerName);
   assert.equal(named.length, 1, 'Expected a unique saved probe document.');
@@ -202,12 +207,12 @@ function readData(path) {
   );
   const markers = db.prepare('select opfs_path from "storage$storage_file_meta" where id=?').all(file.content_id);
   assert.equal(markers.length, 1, 'Expected a unique saved probe body.');
-  return { check, diskSeed: { version, seededAt }, files, marker: markers[0].opfs_path };
+  return { check, diskSeed: { version, seededAt }, appearance, files, marker: markers[0].opfs_path };
 }
 
 export function readOfflineWorkspace(root) {
   const registry = readRegistry(join(root, 'workspace-state.sqlite'));
-  const { check, diskSeed, files, marker } = readData(join(root, 'rxdb-data/aiao-desktop.sqlite'));
+  const { check, diskSeed, appearance, files, marker } = readData(join(root, 'rxdb-data/aiao-desktop.sqlite'));
   const bodiesRoot = realpathSync(join(root, 'rxdb-files/aiao-desktop-files'));
   assert(inside(realpathSync(root), bodiesRoot), 'Bodies directory is outside the workspace.');
   const markerPath = resolve(bodiesRoot, marker);
@@ -221,6 +226,7 @@ export function readOfflineWorkspace(root) {
   return {
     sqliteQuickCheck: { database: check, registry },
     diskSeed,
+    appearance,
     fileRows: files.length,
     fileRowsSha256: sha256(JSON.stringify(files)),
     bodies: bodies.length,
@@ -303,7 +309,7 @@ function capture(phase) {
       return readOfflineWorkspace(workspace);
     }
   });
-  console.log(`${phase}: SQLite quick checks and probe verified.`);
+  console.log(`${phase}: SQLite quick checks, probe and saved appearance verified.`);
 }
 
 function main(args) {

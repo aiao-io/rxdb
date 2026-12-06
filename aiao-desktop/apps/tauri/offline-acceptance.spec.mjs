@@ -14,7 +14,14 @@ const bodiesPath = 'rxdb-files/aiao-desktop-files';
 
 function fixture(
   t,
-  { body = marker, markerPath = 'probe.txt', duplicate = false, registrySql = '', markerParent = 'documents' } = {}
+  {
+    body = marker,
+    markerPath = 'probe.txt',
+    duplicate = false,
+    registrySql = '',
+    markerParent = 'documents',
+    settings = [{ appearance: 'dark' }]
+  } = {}
 ) {
   const root = mkdtempSync(join(tmpdir(), 'adesk-offline-test-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -41,6 +48,9 @@ function fixture(
     .prepare(`INSERT INTO "desktop$desktop_file" VALUES ('marker', 'Native-Offline-Probe.txt', 'file', ?, 'body')`)
     .run(markerParent);
   data.prepare('INSERT INTO "storage$storage_file_meta" VALUES (?, ?)').run('body', markerPath);
+  for (const value of settings) {
+    data.prepare('INSERT INTO "desktop$system_preference" VALUES (?, ?)').run('system:settings', JSON.stringify(value));
+  }
   if (duplicate)
     data.exec(
       `INSERT INTO "desktop$desktop_file" VALUES ('clone', 'Native-Offline-Probe.txt', 'file', 'desktop', 'body')`
@@ -69,6 +79,7 @@ test('两库可只读快检，从精确标记正文和文件索引生成可重�
   const state = readOfflineWorkspace(root);
   assert.deepEqual(state.sqliteQuickCheck, { database: 'ok', registry: 'ok' });
   assert.deepEqual(state.diskSeed, { version: 1, seededAt: 1 });
+  assert.equal(state.appearance, 'dark');
   assert.equal(state.offlineMarker.sha256, createHash('sha256').update(marker).digest('hex'));
   assert.deepEqual(readOfflineWorkspace(root), state);
   assert.equal(state.fileRows, 6);
@@ -86,6 +97,12 @@ test('不接受未退出、路径越界、重复或正文不符的标记', t => 
     const open = fixture(t);
     writeFileSync(join(open, `${path}-wal`), 'pending');
     assert.throws(() => readOfflineWorkspace(open), /Quit/);
+  }
+});
+
+test('即使文件正文正确，也拒绝没有唯一已落盘深色设置的原生工作区', t => {
+  for (const settings of [[], [{}], [{ appearance: 'light' }], [{ appearance: 'dark' }, { appearance: 'dark' }]]) {
+    assert.throws(() => readOfflineWorkspace(fixture(t, { settings })), /saved dark appearance/u);
   }
 });
 

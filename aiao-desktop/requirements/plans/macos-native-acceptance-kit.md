@@ -6,8 +6,8 @@
 
 1. 先在联网时准备本地已核验的候选包和两个空白测试目录：安装目录、测试 HOME。记录应用标识、版本、架构、包摘要和安装后摘要；不要打开这个副本预热工作区。使用[已暂存的合并后 `0.1.2` 候选](../evidence/2026-12-06/macos-offline-kit-maps-streamline-candidate.json)，应用标识是 `io.aiao.desktop.workspace-test`。已在签名可执行文件内核对入口模块解压后的字节与正式 Web 构建完全一致；不要改用不同摘要的旧 `0.1.2`。
 2. 由人在 Mac 本地断开实际网络路径（Wi‑Fi、有线、手机共享、VPN 等活跃链路），避免远程会话失联后无法恢复。记录断网前后及第二次启动时的网络状态；验证此时外部请求失败。只阻止候选进程联网、只拦浏览器请求，或只关 Wi‑Fi 而有线仍连通，都不算整机断网。
-3. 在断网状态下从已安装副本启动，确认独立窗口、登录和 Finder 可用，打开本地示例文稿并在测试工作区存入新的标记正文。试开一个明确需要联网的入口，记录它如何提示或失败，不把缓存内容记作联网成功。
-4. 正常退出，仍断网时从同一包、同一测试 HOME 重开并读回标记正文，再正常退出。检查活动库和登记库的 SQLite `quick_check`、初始化标记和写入正文摘要，再恢复原网络状态。记录用户看到的提示和两次启动结果，不记录真实工作区或网络地址。
+3. 在断网状态下从已安装副本启动，确认独立窗口、登录和 Finder 可用，打开本地示例文稿并在测试工作区存入新的标记正文并修改外观。试开一个明确需要联网的入口，记录它如何提示或失败，不把缓存内容记作联网成功。
+4. 正常退出，仍断网时从同一包、同一测试 HOME 重开并读回标记正文，确认深色设置仍选中，再正常退出。检查活动库和登记库的 SQLite `quick_check`、初始化标记和写入正文摘要，再恢复原网络状态。记录用户看到的提示和两次启动结果，不记录真实工作区或网络地址。
 
 取证工具已入库。联网时在仓库根目录用 Node 26 暂存一个已构建的 `--isolated` 候选；用其他路径时替换最后一个参数：
 
@@ -19,8 +19,8 @@ pnpm nx run aiao-desktop-tauri:macos-offline-kit -- \
 记下输出中的 `/private/tmp/adesk-macos-offline-kit.…` 目录。这台测试 Mac 已暂存副本时，也可用 `cd "$(cat "$(cat /private/tmp/adesk-lan-gate-path)/maps-streamline-integrated-sequential-macos-kit.path")"` 进入。临时目录被清理后，从候选重新准备即可。取证工具使用 Node 26（断网前运行 `node --version` 确认已就绪），实际应用以独立 HOME 和不含 Node、pnpm 的系统 PATH 启动；不要双击 `.app`，否则可能用到默认 HOME。
 
 1. 人工断开全部实际链路并确认外部请求失败后，在上述目录执行 `./offline-acceptance.mjs first`。它先校验应用标识、签名和暂存摘要，拒绝仍有 IPv4/IPv6 默认路由或活跃接口的机器。自动检查不能替代人工断链。
-2. 登录后从桌面菜单栏的「聚焦」打开内置「文本编辑」（搜 `TextEdit`；不是 Finder 中 macOS 自带的 `TextEdit.app`）。用 `⌘S` 将 `Native-Offline-Probe.txt` 保存到 `Documents`，正文精确为 `Aiao Desktop native offline persistence probe.`。记录一次明确需要联网的入口在断网时的真实提示。保持断网，用 `⌘Q` 正常退出；工具自动取第一份 SQLite 快照。
-3. 仍断网，执行 `./offline-acceptance.mjs reopen`，在应用中读回标记正文后用 `⌘Q` 正常退出。工具再次记录启动前后网络状态、应用退出码和工作区快照；两库快检、唯一标记正文和文件记录/文件体摘要都必须通过，且两份快照必须一致。保留 `candidate.json` 和两套取证文件，再恢复原网络。不记录真实工作区或网络地址。
+2. 登录后从桌面菜单栏的「聚焦」打开内置「文本编辑」（搜 `TextEdit`；不是 Finder 中 macOS 自带的 `TextEdit.app`）。用 `⌘S` 将 `Native-Offline-Probe.txt` 保存到 `Documents`，正文精确为 `Aiao Desktop native offline persistence probe.`。在 Aiao Desktop 的「系统设置 → 外观」点选「深色」，确认已选中且桌面改为深色（不要选「自动」）。记录一次明确需要联网的入口在断网时的真实提示。保持断网，用 `⌘Q` 正常退出；工具自动取第一份 SQLite 快照。
+3. 仍断网，执行 `./offline-acceptance.mjs reopen`，在应用中读回标记正文，确认「深色」仍选中、不要再次设置，然后用 `⌘Q` 正常退出。工具再次记录启动前后网络状态、应用退出码和工作区快照；两库快检、唯一标记正文、明确保存的深色外观和文件记录/文件体摘要都必须通过，且两份快照必须一致。保留 `candidate.json` 和两套取证文件，再恢复原网络。不记录真实工作区或网络地址。
 
 已更新本机暂存套件内的取证脚本：原生登记库的工作区元数据和保留重装表都必须为空。活动代际、待恢复、待抹除或保留标记不会被误计为干净首启；包指纹未变，测试 HOME 仍为空。[真实登记库正反例与只读复核](../evidence/2026-12-05/macos-offline-registry-check.json)。取证脚本还会核对标记文稿确实位于种子工作区的 Documents，并在快照中比较文件类型和父目录。[文稿目录正反例](../evidence/2026-12-06/macos-offline-documents-location.json)
 
@@ -30,7 +30,7 @@ pnpm nx run aiao-desktop-tauri:macos-offline-kit -- \
 
 ### 交付与失败重试
 
-交付 `candidate.json`、两次的 `*.start-network.json`、`*.end-network.json`、`*.exit.json` 和 `*.workspace.json`。另记下断链方式、断网期间尝试的联网入口及界面原文、重开后读回文稿的结果。自动文件只能证明启动前和退出时的网络状态以及磁盘快照，不能代替期间始终断网和界面实际可用的人工记录。应用日志仅在排障时检查，不直接归档。
+交付 `candidate.json`、两次的 `*.start-network.json`、`*.end-network.json`、`*.exit.json` 和 `*.workspace.json`。另记下断链方式、断网期间尝试的联网入口及界面原文、重开后读回文稿和深色外观的结果。自动文件只能证明启动前和退出时的网络状态以及磁盘快照，不能代替期间始终断网和界面实际可用的人工记录。应用日志仅在排障时检查，不直接归档。
 
 回到仓库根目录，用暂存套件路径替换 `<套件目录>`，把自动回执和仓库里对应的候选证据核对：
 
@@ -40,7 +40,7 @@ pnpm nx run aiao-desktop-tauri:verify-offline-evidence -- \
   aiao-desktop/requirements/evidence/2026-12-06/macos-offline-kit-maps-streamline-candidate.json
 ```
 
-命令只读取九份 JSON 回执和预先锁定的候选证据，不读取应用日志。它校验候选版本与摘要、四份断网采样的时序、两次正常退出、首启期间的初始化时间、两库快检与两份工作区快照。成功后归档输出和原回执；输出中的 `manualAcceptance: not-verified` 不会改成通过，仍要附上前述现场记录。若使用重新打包的候选，应传入该候选在测试前独立核验的证据，不能临时拿回执本身当作预期摘要。
+命令只读取九份 JSON 回执和预先锁定的候选证据，不读取应用日志。它校验候选版本与摘要、四份断网采样的时序、两次正常退出、首启期间的初始化时间、两库快检、持久化的深色设置与两份工作区快照。旧演练回执缺少深色设置时不升级为本轮通过。成功后归档输出和原回执；输出中的 `manualAcceptance: not-verified` 不会改成通过，仍要附上前述现场记录。若使用重新打包的候选，应传入该候选在测试前独立核验的证据，不能临时拿回执本身当作预期摘要。
 
 若中途恢复了网络、应用异常退出，或未生成完整的 `first` 证据，保留该轮为失败或未完成；不要清掉旧记录或用已有数据重跑首启。从原候选重新备一份空 HOME，再从 `first` 开始。若脚本在实际启动之前就拒绝了联网状态，且目录只含候选、脚本、`candidate.json` 和空 HOME，可在断网后使用原预留套件。
 

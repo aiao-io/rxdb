@@ -22,6 +22,7 @@ const network = seconds => ({
 const snapshot = {
   sqliteQuickCheck: { database: 'ok', registry: 'ok' },
   diskSeed: { version: 1, seededAt: Date.parse(at(2)) },
+  appearance: 'dark',
   fileRows: 185,
   fileRowsSha256: 'c'.repeat(64),
   bodies: 95,
@@ -98,4 +99,15 @@ test('拒绝一致但错误的标记、已有种子时间、快检失败和两�
     if (message.source !== 'changed') put('first.workspace.json', value);
     assert.throws(() => verifyOfflineEvidence(run, receipt), message);
   }
+});
+test('离线回执必须证明明确保存的深色外观，不能把两份均缺失或回到浅色的快照算作通过', t => {
+  const { run, receipt, put } = fixture(t);
+  for (const appearance of [undefined, 'light', 'auto']) {
+    const state = { ...snapshot, appearance };
+    put('first.workspace.json', state);
+    put('reopen.workspace.json', state);
+    assert.throws(() => verifyOfflineEvidence(run, receipt), /saved dark appearance/u);
+  }
+  put('first.workspace.json', snapshot);
+  assert.throws(() => verifyOfflineEvidence(run, receipt), /changed on restart/u);
 });
