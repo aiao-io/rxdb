@@ -133,6 +133,8 @@ test(
     await expect(notificationPanel(yi.page)).toHaveCount(0);
     await expect(bell).toBeFocused();
     await bell.click();
+    // 筛选在收起之间保留：回到「全部」，标为已读之后这一行与它的详情仍在
+    await filter(yi.page, 'all').click();
     // 点角色变更：在面板里展开详情，地址不变，不出现无权访问页
     const before = yi.page.url();
     await notificationPanel(yi.page).locator('[data-notice-kind="role-changed"]').click();

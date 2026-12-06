@@ -77,7 +77,8 @@ test(
     await offline.reload();
     await expectList(offline, '资产', 'name', ['离线的资产']);
     await expect(syncGroup(offline).getByTestId('sync-pushable-count')).toContainText('1');
-    for (const path of ['/changes', '/history', '/notifications']) {
+    // 通知并进顶栏铃铛（ADMIN-US-265），旧地址 /notifications 只是转到变更请求页，不再单独核对
+    for (const path of ['/changes', '/history']) {
       await offline.goto(path);
       await expect(offline.getByTestId('space-online-required')).toContainText(t('需要联网'));
     }

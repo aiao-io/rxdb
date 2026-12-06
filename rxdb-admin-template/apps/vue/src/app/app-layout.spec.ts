@@ -66,7 +66,12 @@ vi.mock('./shell/account-menu.vue', async () => ({
 }));
 vi.mock('./shell/sync-slot.vue', async () => {
   const { defineComponent: define, h: render } = await import('vue');
-  return { default: define({ render: () => render('span', { 'data-testid': 'sync-slot' }) }) };
+  return {
+    default: define({
+      props: { part: { type: String, default: 'header' } },
+      render: (self: { part: string }) => render('span', { 'data-testid': 'sync-slot', 'data-part': self.part })
+    })
+  };
 });
 vi.mock('./shell/entity-count.vue', async () => ({
   default: (await import('vue')).defineComponent({ render: () => null })
@@ -192,7 +197,8 @@ describe('外壳布局：工作台与本机数据子树（ADMIN-US-237）', () =
     });
 
     it('同步组只在工作台的页面上：本机数据子树里不挂，往返时跟着换（AC#3、AC#12）', async () => {
-      const slot = () => container.querySelector('[data-testid="sync-slot"]');
+      // 通知铃铛（ADMIN-US-265）也挂在同步槽位里（part="bell"），它自己按位置信号挂卸，这里只看同步组
+      const slot = () => container.querySelector('[data-testid="sync-slot"][data-part="header"]');
       await mountAt('/entities/assets/Asset');
       expect(slot()).not.toBeNull();
       await goto('/local/search');

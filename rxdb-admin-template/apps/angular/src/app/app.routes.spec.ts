@@ -13,6 +13,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import {
   carriesInvitation,
   deliveredSpaceRoutes,
+  retiredSpaceRoutes,
   spaceRoutes,
   workbenchPath
 } from '@rxdb-admin-template/collaboration/auth';
@@ -74,7 +75,9 @@ describe('应用路由表（ADMIN-US-237：站点根是工作台，本机数据�
     expect(paths(workbench.children)).toEqual([
       '',
       'entities',
-      ...deliveredSpaceRoutes.filter(route => route.section !== 'entities').map(route => route.path)
+      ...deliveredSpaceRoutes.filter(route => route.section !== 'entities').map(route => route.path),
+      // 下线的段（ADMIN-US-265）：重定向
+      ...retiredSpaceRoutes.map(route => route.path)
     ]);
     expect(workbench.children?.[0]).toMatchObject({ pathMatch: 'full', redirectTo: workbenchIndex });
     expect(paths(childOf('entities', workbench).children)).toEqual([':namespace/:name']);

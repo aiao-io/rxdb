@@ -1,5 +1,6 @@
 import {
   deliveredSpaceRoutes,
+  retiredSpaceRoutes,
   spaceRoutes,
   workbenchHome,
   workbenchPath
@@ -73,6 +74,8 @@ describe('工作台的路由（ADMIN-US-237，D-25：占用站点根下的业务
       '',
       'entities',
       ...deliveredSpaceRoutes.filter(route => route.section !== 'entities').map(route => route.path),
+      // 下线的段（ADMIN-US-265）：重定向
+      ...retiredSpaceRoutes.map(route => route.path),
       '*'
     ]);
     const undelivered = spaceRoutes.filter(route => !route.page);
