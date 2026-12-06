@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { accessSync, constants, lstatSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { bundleFingerprint } from './offline-acceptance.mjs';
 import { sha256 } from './release-manifest-fingerprint.mjs';
@@ -14,6 +14,20 @@ function regularFile(file) {
 
 function requireDirectory(directory) {
   assert(lstatSync(directory, { throwIfNoEntry: false })?.isDirectory(), `Expected a real directory: ${directory}`);
+}
+
+function requireLaunchableExecutable(app) {
+  const contents = join(app, 'Contents');
+  const macos = join(contents, 'MacOS');
+  requireDirectory(contents);
+  requireDirectory(macos);
+  const file = join(macos, 'aiao-desktop');
+  assert(lstatSync(file, { throwIfNoEntry: false })?.isFile(), 'The main executable must be a regular file.');
+  try {
+    accessSync(file, constants.X_OK);
+  } catch {
+    throw new Error('The main executable is not executable by the current user. Restage the verified candidate.');
+  }
 }
 
 /** 只读核对未使用的离线套件，不运行应用或取证脚本，也不判断断网状态。 */
@@ -32,6 +46,7 @@ export function checkOfflineKit(kit, pinnedEvidence, inspect = bundleFingerprint
     acceptanceRunnerSha256,
     'The acceptance runner digest does not match the pin.'
   );
+  requireLaunchableExecutable(app);
   assert.deepEqual(inspect(app), bundle, 'The application does not match the pinned bundle.');
   return {
     bundle,

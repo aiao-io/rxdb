@@ -28,7 +28,7 @@ KIT=$("$NODE26" -p 'require("./" + process.argv[1]).temporaryKit' "$EVIDENCE")
 pnpm nx run aiao-desktop-tauri:check-offline-kit -- "$KIT" "$EVIDENCE"
 ```
 
-预检只读检查真实签名、候选与脚本摘要、空 HOME 及不存在阶段回执。输出 `offlineAcceptance: not-run`；联网时可执行。若套件缺失，按前文用**同一包**重新暂存，并手动把 `KIT` 改成新目录。预检不启动应用、不改变网络；它不能代替下面的断网流程。[本机正反例](../evidence/2026-12-06/macos-offline-handoff-preflight.json)已确认当前套件可用，同版本旧指纹和非暂存目录均被拒绝。
+预检只读检查真实签名、候选与脚本摘要、空 HOME 及不存在阶段回执，也确认主程序路径不经符号链接、当前用户有执行权限。只有临时副本被用于[真实权限对照](../evidence/2026-12-06/macos-offline-kit-executable-preflight.json)；若提示主程序不可执行，请重新暂存已核验候选，不要修改系统安全设置。输出 `offlineAcceptance: not-run`；联网时可执行。若套件缺失，按前文用**同一包**重新暂存，并手动把 `KIT` 改成新目录。预检不启动应用、不改变网络；它不能代替下面的断网流程。[本机正反例](../evidence/2026-12-06/macos-offline-handoff-preflight.json)已确认当前套件可用，同版本旧指纹和非暂存目录均被拒绝。
 
 1. 人工断开全部实际链路并确认外部请求失败后，在同一 Terminal 执行 `"$NODE26" "$KIT/offline-acceptance.mjs" first`。它先校验应用标识、签名和暂存摘要，拒绝仍有 IPv4/IPv6 默认路由或活跃接口的机器。自动检查不能替代人工断链。
 2. 登录后从桌面菜单栏的「聚焦」打开内置「文本编辑」（搜 `TextEdit`；不是 Finder 中 macOS 自带的 `TextEdit.app`）。用 `⌘S` 将 `Native-Offline-Probe.txt` 保存到 `Documents`，正文精确为 `Aiao Desktop native offline persistence probe.`。在 Aiao Desktop 的「系统设置 → 外观」点选「深色」，确认已选中且桌面改为深色（不要选「自动」）。记录一次明确需要联网的入口在断网时的真实提示。保持断网，用 `⌘Q` 正常退出；工具自动取第一份 SQLite 快照。
