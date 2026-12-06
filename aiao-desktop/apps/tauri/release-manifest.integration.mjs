@@ -16,7 +16,7 @@ const publicKey = (await readFile(new URL('updater.pub', updaterFixtures), 'utf8
 const installer = 'ADESK manual update signature fixture\n';
 const approvedSha256 = '8f656532054be444809b855027a4c0bd6f58df5e07ec0877d9796ff41cf96018';
 
-async function fixture(t) {
+async function fixture(t, env = {}) {
   const root = await mkdtemp(join(tmpdir(), 'adesk-release-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const file = join(root, 'Aiao-Desktop_0.2.0_arm64.dmg');
@@ -41,7 +41,7 @@ async function fixture(t) {
     async generate(key = publicKey, destination = output, endpoint = latestUrl) {
       await writeFile(inputPath, JSON.stringify(input));
       return exec(process.execPath, [script, inputPath, destination], {
-        env: { ...process.env, AIAO_DESKTOP_UPDATE_PUBLIC_KEY: key, AIAO_DESKTOP_UPDATE_ENDPOINT: endpoint }
+        env: { ...process.env, ...env, AIAO_DESKTOP_UPDATE_PUBLIC_KEY: key, AIAO_DESKTOP_UPDATE_ENDPOINT: endpoint }
       });
     }
   };
@@ -109,8 +109,20 @@ test('拒绝现存输出目录，不补写残缺清单，也不接管空目录',
 });
 
 test('并发生成同一输出只有一个成功，不能留下来自两次输入的清单', async t => {
-  const release = await fixture(t);
-  const other = await fixture(t);
+  const scratch = await mkdtemp(join(tmpdir(), 'adesk-release-isolation-test-'));
+  t.after(() => rm(scratch, { recursive: true, force: true }));
+  const temp = join(scratch, 'process-temp');
+  await mkdir(temp);
+  const env = {
+    TMPDIR: temp,
+    TMP: temp,
+    TEMP: temp,
+    CARGO_TARGET_DIR: join(scratch, 'shared-target'),
+    CARGO_BUILD_TARGET_DIR: join(scratch, 'configured-target'),
+    CARGO_BUILD_BUILD_DIR: join(scratch, 'shared-build')
+  };
+  const release = await fixture(t, env);
+  const other = await fixture(t, env);
   const url = `${other.input.source}/alternative.dmg`;
   other.input.platforms['darwin-aarch64'].url = url;
   const results = await Promise.allSettled([release.generate(), other.generate(publicKey, release.output)]);
@@ -123,6 +135,14 @@ test('并发生成同一输出只有一个成功，不能留下来自两次输�
   assert.equal(latest.platforms['darwin-aarch64'].url, winner);
   assert.equal(installers.platforms['darwin-aarch64'].url, winner);
   assert.deepEqual(await readdir(dirname(release.output)), [basename(release.output)]);
+  assert.deepEqual(await readdir(scratch), ['process-temp']);
+  assert.deepEqual(await readdir(temp), []);
+
+  await writeFile(release.file, 'An installer that no longer matches the signature');
+  const rejected = join(scratch, 'rejected');
+  await assert.rejects(release.generate(publicKey, rejected), /signature check failed/u);
+  assert.deepEqual(await readdir(scratch), ['process-temp']);
+  assert.deepEqual(await readdir(temp), []);
 });
 
 test('有效的 Tauri 更新签名不能替代系统分发检查锁定的摘要', async t => {
