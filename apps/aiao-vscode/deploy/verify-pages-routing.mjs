@@ -149,6 +149,8 @@ try {
     assert.equal(response.headers.get('cross-origin-resource-policy'), 'cross-origin');
   });
 
+  await check('Service Worker 的 /index.html 原样 200 返回', () => servesFile(workbench.origin, site, '/index.html'));
+
   await check('资源目录不在 Service Worker 的导航回退范围', async () => {
     const { navigationUrls } = JSON.parse(await readFile(join(site, 'ngsw.json'), 'utf8'));
     const matches = positive =>

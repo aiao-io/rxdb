@@ -404,10 +404,9 @@ function readonlyDeps(overrides = {}) {
   return { deps: { ...deps, config: { ...CONFIG, customDomains: ['desktop.aiao.io'] } }, calls };
 }
 
-test('生产只读预检要求独立摘要，且拒绝混用 Preview 或产物 dry-run（命令行和直接调用均适用）', async () => {
+test('生产只读预检拒绝不合法的可选摘要及混用 Preview 或 dry-run', async () => {
   assert.deepEqual(parseArgs([preflightFlag, oldEntryFlag]), preflightOptions);
   const scenarios = [
-    [[preflightFlag], { previousIndexSha256: undefined }, /previous-index-sha256/u],
     [[preflightFlag, '--previous-index-sha256=bad'], { previousIndexSha256: 'bad' }, /SHA-256/u],
     [[preflightFlag, oldEntryFlag, '--preview'], { preview: true }, /Preview/u],
     [[preflightFlag, oldEntryFlag, '--dry-run'], { dryRun: true }, /dry-run/u]
@@ -486,14 +485,26 @@ test('只读预检发现仅 Chromium 请求头收到改写的 HTML 时失败，�
   assert.equal(calls.preflight.length, 8);
 });
 
-test('已有生产部署但未传入独立留存的入口摘要时不读线上入口、不上传', async () => {
+test('不传旧版摘要时按 Pages 记录选取回滚点并核验本次发布', async () => {
   const { deps, calls } = fakeDeps({
     projects: [project('aiao-desktop', 'aiao-desktop.pages.dev, desktop.aiao.io')],
     deployments: [deployment(previousDeploymentId)]
   });
-  await assert.rejects(runDeploy({ dryRun: false, preview: false }, deps), /previous-index-sha256/u);
+  const result = await runDeploy(parseArgs([]), deps);
+  assert.equal(result.ok, true);
+  assert.equal(result.previousDeploymentId, previousDeploymentId);
   assert.deepEqual(calls.preflight, []);
-  assert.deepEqual(calls.deploy, []);
+  assert.equal(calls.deploy.length, 1);
+  assert.equal(calls.live.length, 3);
+});
+
+test('不传旧版摘要的只读生产预检只查 Pages 记录', async () => {
+  const { deps, calls } = readonlyDeps();
+  assert.deepEqual(await runDeploy(parseArgs([preflightFlag]), deps), { ok: true, previousDeploymentId });
+  assert.deepEqual(calls.wrangler, [listProjectsArgs, listProductionArgs]);
+  assert.deepEqual(calls.preflight, []);
+  const missing = readonlyDeps({ deployments: [] });
+  await assert.rejects(runDeploy(parseArgs([preflightFlag]), missing.deps), /未找到上一版生产部署/u);
 });
 
 test('已有生产部署时，入口内容必须符合上一版摘要，两个客户端均核对独立地址和所有生产域名', async () => {
@@ -543,7 +554,7 @@ test('配置中登记的生产域名若解绑，不能默默少验一个生产�
     deployments: [deployment(previousDeploymentId)]
   });
   deps.config = { ...CONFIG, customDomains: ['desktop.aiao.io'] };
-  await assert.rejects(runDeploy(productionOptions, deps), /未绑定.*desktop\.aiao\.io/u);
+  await assert.rejects(runDeploy(parseArgs([]), deps), /未绑定.*desktop\.aiao\.io/u);
   assert.deepEqual(calls.preflight, []);
   assert.deepEqual(calls.deploy, []);
 });
@@ -570,7 +581,7 @@ test('上一版记录不是本项目的独立生产部署时不发起入口请�
       projects: [project('aiao-desktop', 'aiao-desktop.pages.dev')],
       deployments: [row]
     });
-    await assert.rejects(runDeploy(productionOptions, deps), /不是当前生产配置|独立 HTTPS 部署地址/u);
+    await assert.rejects(runDeploy(parseArgs([]), deps), /不是当前生产配置|独立 HTTPS 部署地址/u);
     assert.deepEqual(calls.preflight, []);
     assert.deepEqual(calls.deploy, []);
   }
@@ -585,7 +596,7 @@ test('上一版独立地址必须与回滚部署编号一一对应，拒绝对�
     projects: [project('aiao-desktop', 'aiao-desktop.pages.dev, desktop.aiao.io')],
     deployments: [previous]
   });
-  await assert.rejects(runDeploy(productionOptions, deps), /部署编号与独立地址不一致.*未上传/u);
+  await assert.rejects(runDeploy(parseArgs([]), deps), /部署编号与独立地址不一致.*未上传/u);
   assert.deepEqual(calls.preflight, []);
   assert.deepEqual(calls.deploy, []);
 });

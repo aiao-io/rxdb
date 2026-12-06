@@ -11,6 +11,21 @@ GitHub 认证链路与 [vscode.dev](../../../requirements/domain-research/vscode
 | `POST /api/github-token`        | 授权码 → access_token（PKCE code_verifier + client secret 交换）                                |
 | `POST /api/github-token/delete` | 服务端撤销 OAuth token（登出时调用）                                                            |
 
+## 一键发布
+
+在仓库根执行。需要 Cloudflare Pages 权限，首次使用可运行 `pnpm exec wrangler login`。
+
+```bash
+pnpm nx run aiao-vscode:deploy                       # 发布生产环境
+pnpm nx run aiao-vscode:deploy -- --dry-run          # 构建并检查产物
+pnpm nx run aiao-vscode:deploy -- --preview          # 发布到 preview.aiao-vscode.pages.dev
+```
+
+Nx 运行生产构建、发布脚本测试、Functions 和本地 Pages 路由验证。`--dry-run` 在产物检查后退出。
+正式发布使用构建产物的临时副本，从本目录上传静态站点及 Functions。生产发布显式使用 Pages 的 `main` 分支，源码取自执行命令时的工作区。
+脚本核对独立部署地址和域名上的 `/`、`/index.html`、PWA 版本清单和 Service Worker 的字节及跨源隔离响应头，并检查生产 OAuth 的公开配置响应。
+如需回滚，在 Cloudflare 的 `aiao-vscode` 部署列表中选择日志记录的上一版生产部署。
+
 ## 首次部署步骤
 
 1. **注册 GitHub OAuth App**（Settings → Developer settings → OAuth Apps）：
@@ -27,14 +42,8 @@ GitHub 认证链路与 [vscode.dev](../../../requirements/domain-research/vscode
    ```
    前端发起 OAuth 时从同源 `GET /api/github-token` 读取公开 Client ID；Client secret 始终留在服务端。
    无需修改前端代码或 `PENDING_GITHUB_CLIENT_ID` 常量；缺失配置时登录入口会显示错误。
-4. **构建并部署**：先在仓库根构建，再从本目录部署静态站点和 Functions：
-   ```bash
-   pnpm nx build aiao-vscode
-   cd apps/aiao-vscode/deploy
-   pnpm dlx wrangler pages deploy --project-name aiao-vscode --branch main
-   ```
+4. **构建并部署**。在仓库根运行 `pnpm nx run aiao-vscode:deploy`。
    首次采用本配置读取方式时需要重新构建并部署；后续调整服务端配置也需要重新部署以使绑定生效。
-   `main` 对应生产环境和 `vscode.aiao.io`；省略 `--branch main` 会按当前 Git 分支发布，可能只更新 Preview。
 
 ## 本地联调
 
@@ -56,7 +65,7 @@ Authorization callback URL `http://localhost:8788/redirect`，并从 `http://loc
 
 - Functions 行为回归：在仓库根执行 `pnpm nx run aiao-vscode:verify-functions`。
 - 静态路由回归：在仓库根执行 `pnpm nx run aiao-vscode:verify-pages-routing`（连带生产构建）。脚本用
-  `wrangler pages dev` 在本地托管 `dist/browser`，逐个确认 `browser-workbench-assets` 下的 `.html` 原样 200 返回，
+  `wrangler pages dev` 在本地托管 `dist/browser`，确认 Service Worker 的入口 `/index.html` 和 `browser-workbench-assets` 下的 `.html` 原样 200 返回，
   且不在 Service Worker 的导航回退范围内。Pages 默认把 `.html` 308 到无扩展名地址，工作台 iframe
   （Markdown 扩展宿主、VS Code webview）经 Service Worker 导航时不跟随这类重定向：没有 `public/_redirects`
   的 200 改写，Markdown 预览会变成错误页，或被回退成整个工作台。同一脚本再托管 vivari 宿主产物

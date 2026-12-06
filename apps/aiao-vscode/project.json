@@ -267,6 +267,23 @@
         "command": "node deploy/verify-functions.mjs"
       }
     },
+    "deploy-test": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "apps/aiao-vscode",
+        "command": "node --test deploy/deploy.spec.mjs"
+      }
+    },
+    "deploy": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": ["deploy-test", "verify-functions", "verify-pages-routing"],
+      "options": {
+        "cwd": "apps/aiao-vscode",
+        "command": "node deploy/deploy.mjs"
+      }
+    },
     "verify-pages-routing": {
       "executor": "nx:run-commands",
       "cache": false,

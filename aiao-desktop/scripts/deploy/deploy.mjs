@@ -1,5 +1,5 @@
 // 一键发布 Aiao Desktop 到 Cloudflare Pages（D-16）：
-//   pnpm nx run aiao-desktop:deploy -- --previous-index-sha256=<上线前留存的旧版入口摘要>
+//   pnpm nx run aiao-desktop:deploy
 // Nx 先完成正式构建与密钥扫描；本脚本再检查产物、必要时新建 Pages 项目、上传，并把线上文件与实际交给上传工具的产物逐个对账。
 import { execFileSync } from 'node:child_process';
 import { setDefaultResultOrder } from 'node:dns';
@@ -23,10 +23,7 @@ const isDigest = value => typeof value === 'string' && /^[a-f0-9]{64}$/u.test(va
 
 function checkOptions({ previousIndexSha256, preview, dryRun, preflightProduction }) {
   if (preflightProduction && (preview || dryRun)) throw new Error('生产只读预检不能与 Preview 或 --dry-run 并用。');
-  if (previousIndexSha256 === undefined) {
-    if (preflightProduction) throw new Error(`生产只读预检必须提供 ${previousPinFlag}=<独立留存的上一版入口摘要>。`);
-    return;
-  }
+  if (previousIndexSha256 === undefined) return;
   if (preview) throw new Error(`${previousPinFlag} 只用于生产发布，不能与 Preview 并用。`);
   if (!isDigest(previousIndexSha256)) throw new Error(`${previousPinFlag} 必须是 64 位小写十六进制 SHA-256。`);
 }
@@ -266,20 +263,21 @@ function verifyUploadedIdentity(deployed, previous, config) {
   }
 }
 
-/** 使用发布者独立留存的旧入口摘要预检，不从线上取预期值。 */
-async function verifyPreviousProduction(previous, project, domains, previousIndexSha256, deps) {
-  if (previousIndexSha256 === undefined)
-    throw new Error(`已有生产部署，请用 ${previousPinFlag}=<摘要> 提供上一版上传时另存的入口 SHA-256；未上传。`);
-  const { config } = deps;
-  let deploymentUrl;
+function previousProductionOrigin(previous, project, config) {
   try {
-    deploymentUrl = boundDeploymentOrigin(previous, config);
-    if (!project.domains.includes(projectDomain(deploymentUrl))) {
+    const url = boundDeploymentOrigin(previous, config);
+    if (!project.domains.includes(projectDomain(url))) {
       throw new Error('独立地址不属于项目列表中的 Pages 项目域名。');
     }
+    return url;
   } catch (cause) {
     throw new Error(`上一版：${cause.message} 未上传。`, { cause });
   }
+}
+
+/** 提供旧入口摘要时追加字节核对，预期值来自独立留存的摘要。 */
+async function verifyPreviousProduction({ previous, deploymentUrl, domains, previousIndexSha256, deps }) {
+  const { config } = deps;
   const targets = liveTargets({
     deploymentUrl,
     customDomains: domains,
@@ -287,9 +285,6 @@ async function verifyPreviousProduction(previous, project, domains, previousInde
     productionBranch: config.productionBranch
   });
   const entryUrls = targets.map(target => new URL('/', target.url).href);
-  deps.log(
-    `… 上一版生产 ${previous.id}（分支 ${previous.branch}，源 ${previous.source || '未知'}）：${entryUrls.join('、')}`
-  );
   const report = await deps.inspectEntrypoints({
     targets: entryUrls,
     requiredHeaders: config.requiredHeaders,
@@ -335,7 +330,13 @@ async function readProductionBaseline(project, previousIndexSha256, deps) {
     return { domains };
   }
   checkKnownDomains(config, domains);
-  await verifyPreviousProduction(previous, project, domains, previousIndexSha256, deps);
+  const deploymentUrl = previousProductionOrigin(previous, project, config);
+  deps.log(
+    `✅ 上一版生产 ${previous.id}（分支 ${previous.branch}，源 ${previous.source || '未知'}）：${deploymentUrl}`
+  );
+  if (previousIndexSha256 !== undefined) {
+    await verifyPreviousProduction({ previous, deploymentUrl, domains, previousIndexSha256, deps });
+  }
   return { domains, previous };
 }
 
@@ -343,6 +344,7 @@ async function preflightProduction(previousIndexSha256, deps) {
   const project = await findProject(deps);
   if (!project) throw new Error(`未找到 Pages 项目 ${deps.config.projectName}；只读预检不会新建项目。`);
   const { previous } = await readProductionBaseline(project, previousIndexSha256, deps);
+  if (!previous) throw new Error('未找到上一版生产部署。');
   return { ok: true, previousDeploymentId: previous.id };
 }
 

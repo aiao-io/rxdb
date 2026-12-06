@@ -9,6 +9,9 @@
   Cross-Origin-Embedder-Policy: require-corp
   X-Frame-Options: SAMEORIGIN
 
+/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
 /github-oauth-return.html
   Cache-Control: no-store
   Referrer-Policy: no-referrer

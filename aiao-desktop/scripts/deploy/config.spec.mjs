@@ -29,6 +29,16 @@ test('随构建发布的 _headers 满足发布配置要求的跨源隔离响应�
   }
 });
 
+test('Pages 首页保留原缓存策略并禁止代理改写 HTML', async () => {
+  const rules = parseHeadersFile(await readFile(path.join(webRoot, 'public/_headers'), 'utf8'));
+  const protectedPaths = [...rules].flatMap(([rule, headers]) =>
+    headers
+      .filter(({ name, value }) => name === 'Cache-Control' && value.includes('no-transform'))
+      .map(({ value }) => [rule, value])
+  );
+  assert.deepEqual(protectedPaths, [['/', 'public, max-age=0, must-revalidate, no-transform']]);
+});
+
 test('托管必需的响应头：跨源隔离（D-05）加防嵌入（D-16）', () => {
   assert.deepEqual(deployConfig.requiredHeaders, {
     'Cross-Origin-Opener-Policy': 'same-origin',
