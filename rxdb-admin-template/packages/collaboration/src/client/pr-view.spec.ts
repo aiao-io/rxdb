@@ -1775,6 +1775,8 @@ describe('批准由服务端归入阶段：没有阶段选择、在等前置阶�
     expect(rows[0].textContent).toContain('初审：已满足（已有 1 人）');
     expect(rows[0].textContent).toContain('计入此阶段：r1@example.test');
     expect(rows[1].textContent).toContain('复核：已有 0 人，还差 1 人');
+    // 阶段名是工作台的配置，标作用户内容、不经翻译（ADMIN-US-228 AC#1）
+    expect(rows.map(row => row.querySelector('p > span > [data-user-content]')?.textContent)).toEqual(['初审', '复核']);
     const hints = [...root.querySelectorAll<HTMLElement>('[data-testid="pr-stage-hint"]')];
     expect(
       hints.map(hint => [

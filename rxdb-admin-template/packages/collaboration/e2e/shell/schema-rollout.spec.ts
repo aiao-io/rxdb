@@ -430,7 +430,7 @@ test(
       '新实体的版本',
       diffRecords(
         {},
-        { [`project-${randomUUID()}`]: { entity: 'Project', fields: { title: '升级后的项目' } } },
+        { [`project-${randomUUID()}`]: { entity: 'Project', fields: { name: '升级后的项目' } } },
         () => 'planning'
       )
     );
@@ -441,7 +441,7 @@ test(
     await pullBranch(page);
     await expect(entityLink(page, 'planning/Project')).toHaveCount(1);
     await openEntity(page, 'planning/Project');
-    await expect.poll(() => listed(page, 'title'), { timeout: 30_000 }).toEqual(['升级后的项目']);
+    await expect.poll(() => listed(page, 'name'), { timeout: 30_000 }).toEqual(['升级后的项目']);
     await expect(badge(page)).toHaveText('1');
     await expect(page.getByTestId('branch-chip')).toContainText('升级前的分支');
     await openEntity(page, 'assets/AssetCategory');

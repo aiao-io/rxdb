@@ -83,6 +83,8 @@ describe('页面顶栏', () => {
     const { header } = setup({ user: alice, snapshot: snapshot({ name: '同步' }), workspace, workspaces: [workspace] });
     expect(header.querySelector('[data-testid="team-switcher"]')).toBeNull();
     expect(header.textContent).toContain('/同步');
+    // 标作用户内容：停用词走查与英文界面的目录核对都跳过它（ADMIN-US-228 AC#1）
+    expect(header.querySelector('[data-user-content]')?.textContent).toBe('同步');
   });
   it('在线成员：每人一项（同一人多个页面合并，优先显示正在查看的位置），标出自己', () => {
     const presence = [

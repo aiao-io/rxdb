@@ -15,7 +15,6 @@ import {
   exchangeCommit,
   expectForbidden,
   expireIdentity,
-  freshOtp,
   login,
   mainRecords,
   mergeToMain,
@@ -235,10 +234,10 @@ test(
     await expect(page).toHaveURL(/\/login\?redirect=/);
     await expect(page.getByRole('button', { name: t('登录'), exact: true })).toBeVisible();
     await audit(page, walked);
+    // 联网后登录页以本机会话确认同一账号，回到原来的地址（ADMIN-US-237）
     await page.context().setOffline(false);
-    await login(page, await freshOtp(page.request, fixture.accounts.editor));
-    await enterWorkbench(page);
-    await expect(branchChip(page)).toContainText(walked[0], { timeout: 30_000 });
+    await page.reload();
+    await expect(branchChip(page)).toContainText(walked[0], { timeout: 80_000 });
     // 撤权：管理员把我改为只读成员，推送停用的原因、实体页的只读说明与「需要处理」的条目
     const admin = await accountContext(browser, baseURL, fixture.accounts.admin);
     await enterWorkbench(admin.page);

@@ -1,5 +1,5 @@
 import type { CollaborationController } from './controller.js';
-import { element, iconTile } from './elements.js';
+import { element, iconTile, userElement } from './elements.js';
 import { presenceMenu } from './presence-menu.js';
 
 /** 进入工作台之后的分区，对应工作台路由清单里的段（ADMIN-US-237）。 */
@@ -35,7 +35,7 @@ export function pageHeader(controller: CollaborationController, compact = false)
   if (controller.user && controller.snapshot && controller.workspace)
     brand.append(
       element('span', '/', 'text-base-content/70', true),
-      element('span', controller.workspace.name, 'max-w-64 truncate font-medium', true)
+      userElement('span', controller.workspace.name, 'max-w-64 truncate font-medium')
     );
   const tools = element('div', '', 'ms-auto flex flex-wrap items-center gap-2');
   // 有操作在进行时（宿主的 aria-busy）显示一个小转圈；连接状态只在顶栏同步组显示一处（ADMIN-US-227）

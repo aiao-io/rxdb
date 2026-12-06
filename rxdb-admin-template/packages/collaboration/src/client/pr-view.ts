@@ -1938,15 +1938,18 @@ export class PullRequestView {
       row.dataset['stageId'] = stage.id;
       row.dataset['complete'] = String(stage.complete);
       const body = element('div', '', 'min-w-0 space-y-0.5');
+      // 阶段名是工作台的配置（用户内容），原样显示、不经翻译
       const status =
         stage.complete ?
-          tx('{v0}：已满足（已有 {v1} 人）', { v0: stage.name, v1: stage.approved })
-        : tx('{v0}：已有 {v1} 人，还差 {v2} 人', {
-            v0: stage.name,
-            v1: stage.approved,
-            v2: stage.minimum - stage.approved
-          });
-      body.append(element('p', status, 'break-words', true));
+          withUserContent('{v0}：已满足（已有 {v1} 人）', { v0: stage.name, v1: stage.approved }, 'v0')
+        : withUserContent(
+            '{v0}：已有 {v1} 人，还差 {v2} 人',
+            { v0: stage.name, v1: stage.approved, v2: stage.minimum - stage.approved },
+            'v0'
+          );
+      const line = element('p', '', 'break-words');
+      line.append(status);
+      body.append(line);
       if (stage.approverIds.length)
         body.append(
           element(
