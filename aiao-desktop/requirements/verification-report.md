@@ -2,7 +2,7 @@
 
 ## 2026-12-06 首屏冒烟恢复 PWA 暖缓存脚本归因
 
-冻结 `817e21e60` 的原产品聚合中，`lazy-loading` 对首屏脚本的断言连续三次失败。定向记录确认唯一未归类的请求是 `startNgswPrefetch` 所在的 1964 字节脚本；新版只在网页版启动后加载它。冒烟按正式产物的导出和静态依赖识别它，不放行应用组件或其他动态模块，也不将它计入开机连库字节。Web、Mac 和 Windows 候选字节未改。同一 Web 指纹上 `lazy-loading`、`pwa`、`native-csp`、`native-startup-recovery` **4/4 零重试**；夹具单测 **108/108**。插入额外启动脚本的另一份副本仍被拒绝。原聚合不计通过，定向复验不代替产品聚合或原生离线验收。[正反例回执](evidence/2026-12-06/web-lazy-loading-prefetch-attribution.json)。
+冻结 `817e21e60` 的原产品聚合中，`lazy-loading` 对首屏脚本的断言连续三次失败。定向记录确认唯一未归类的请求是 `startNgswPrefetch` 所在的 1964 字节脚本；新版只在网页版启动后加载它。冒烟按正式产物的导出和静态依赖识别它，不放行应用组件或其他动态模块，也不将它计入开机连库字节。Web、Mac 和 Windows 候选字节未改。同一 Web 指纹上 `lazy-loading`、`pwa`、`native-csp`、`native-startup-recovery` **4/4 零重试**；夹具单测 **108/108**。插入额外启动脚本的另一份副本仍被拒绝。原聚合不计通过，定向复验不代替产品聚合或原生离线验收。 [原聚合终态](evidence/2026-12-06/product-verify-current-first-pass.json)退出 **1**，Chromium **76/77**，唯一失败为上述断言；Web 单测 **3071/3071**，独立 Aiao Code 文件、夹具、初始工作区均通过，宿主页 **5/5**（含 US-214 AC#14）。原聚合未开启真实 Docker，网关浏览器 8 通过、2 跳过；真实 Docker 另验 3/3。[正反例回执](evidence/2026-12-06/web-lazy-loading-prefetch-attribution.json)。
 
 ## 2026-12-06 当前 Web 候选按同一入口复验
 
