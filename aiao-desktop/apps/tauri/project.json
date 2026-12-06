@@ -137,6 +137,14 @@
         "command": "node aiao-desktop/apps/tauri/verify-windows-distribution.mjs"
       }
     },
+    "verify-windows-transfer": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [],
+      "options": {
+        "command": "node aiao-desktop/apps/tauri/verify-windows-transfer.mjs"
+      }
+    },
     "verify-live-release": {
       "executor": "nx:run-commands",
       "cache": false,

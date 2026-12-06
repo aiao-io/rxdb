@@ -297,6 +297,8 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'apps.diskutil.updateCurrentIsLatest': 'You are using the latest available version.',
   'apps.diskutil.updateDownload': 'Download and verify…',
   'apps.diskutil.updateInstaller': 'Installer',
+  'apps.diskutil.updateMacCopy':
+    'Back up your workspace before updating. After quitting, copy the new app to a different location; do not replace the old app in Finder. Keep the old app until the new one can open your workspace.',
   'apps.diskutil.updateQuit': 'Save work and quit',
   'apps.diskutil.updateSource': 'Release source',
   'apps.diskutil.updateTarget': 'Target version',

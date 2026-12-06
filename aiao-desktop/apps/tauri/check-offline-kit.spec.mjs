@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -8,6 +17,7 @@ import { checkOfflineKit } from './check-offline-kit.mjs';
 
 const appName = 'Aiao Desktop Workspace Test.app';
 const runnerName = 'offline-acceptance.mjs';
+const executable = 'Contents/MacOS/aiao-desktop';
 const bundle = {
   identifier: 'io.aiao.desktop.workspace-test',
   version: '0.1.2',
@@ -25,7 +35,9 @@ function fixture(t) {
   const app = join(kit, appName);
   const receipt = `${JSON.stringify(bundle, null, 2)}\n`;
   const runner = '#!/usr/bin/env node\nthrow new Error("must not execute");\n';
-  mkdirSync(app, { recursive: true });
+  mkdirSync(join(app, 'Contents/MacOS'), { recursive: true });
+  writeFileSync(join(app, executable), 'isolated candidate');
+  chmodSync(join(app, executable), 0o700);
   mkdirSync(join(kit, 'home'));
   writeFileSync(join(kit, 'candidate.json'), receipt);
   writeFileSync(join(kit, runnerName), runner);
@@ -88,5 +100,36 @@ test('不跟随工作区、候选应用或脚本的符号链接', t => {
     renameSync(original, moved);
     symlinkSync(moved, original);
     assert.throws(check, /Expected a real/u);
+  }
+});
+
+test('候选摘要相同但当前用户不能执行主程序时拒绝，不启动应用', { skip: process.platform === 'win32' }, t => {
+  const { app, check } = fixture(t);
+  const file = join(app, executable);
+  const original = readFileSync(file);
+  chmodSync(file, 0o600);
+  assert.throws(check, /main executable.*not executable/iu);
+  assert.deepEqual(readFileSync(file), original);
+  chmodSync(file, 0o700);
+  assert.equal(check().offlineAcceptance, 'not-run');
+});
+
+test('候选的主程序必须是实际文件，不跟随符号链接', t => {
+  const { root, app, check } = fixture(t);
+  const file = join(app, executable);
+  const outside = join(root, 'outside-main');
+  renameSync(file, outside);
+  symlinkSync(outside, file);
+  assert.throws(check, /main executable.*regular file/iu);
+});
+
+test('候选启动路径不能经 Contents 或 MacOS 链接指向其他目录', t => {
+  for (const name of ['Contents', 'Contents/MacOS']) {
+    const { root, app, check } = fixture(t);
+    const directory = join(app, name);
+    const outside = join(root, 'outside-directory');
+    renameSync(directory, outside);
+    symlinkSync(outside, directory, 'junction');
+    assert.throws(check, /Expected a real directory/u);
   }
 });

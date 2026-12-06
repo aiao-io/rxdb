@@ -67,6 +67,9 @@ function errorMessage(error: unknown): string {
           <p>{{ i18n.t('apps.diskutil.updateVerifying') }}</p>
         } @else if (installer) {
           <p>{{ i18n.t('apps.diskutil.updateVerified', { path: installer.path }) }}</p>
+          @if (installer.path.toLowerCase().endsWith('.dmg')) {
+            <p>{{ i18n.t('apps.diskutil.updateMacCopy') }}</p>
+          }
           <p>
             <code>SHA-256 {{ installer.sha256 }}</code>
           </p>

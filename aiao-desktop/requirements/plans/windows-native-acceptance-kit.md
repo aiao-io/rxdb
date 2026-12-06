@@ -23,6 +23,17 @@ Get-FileHash -LiteralPath '.\Aiao Desktop Workspace Test_0.1.1_x64-setup.exe', '
 
 ZIP 的完整性已在 Mac 逐文件读回核对；此结果不证明 Windows、WebView2 或正式分发通过。
 
+仓库环境也可用只读命令自动核对。`PIN` 是独立取得的仓库回执，不能取自待验的 ZIP 或解压目录；第二次使用同一 ZIP 和解压后实际含 `START-HERE.txt` 的根目录。命令不会解压或启动程序：
+
+```bash
+PIN=aiao-desktop/requirements/evidence/2026-12-06/windows-native-acceptance-transfer.json
+ZIP=dist/aiao-desktop/windows-native-acceptance-2e67cc95f.zip
+pnpm nx run aiao-desktop-tauri:verify-windows-transfer -- "$PIN" "$ZIP"
+pnpm nx run aiao-desktop-tauri:verify-windows-transfer -- "$PIN" "$ZIP" '<解出的 windows-native-acceptance-2e67cc95f 根目录>'
+```
+
+先检查 ZIP，摘要匹配后才解压；解压后应返回 `membersChecked: 12`，漏文件、多文件或交换两份同名旧安装器都失败。执行安装器的干净 Windows 测试账户不需要部署 Node 或 pnpm；没有仓库工具可按前文用系统 PowerShell 核对，或在有仓库环境的机器上先验证传输副本。上述结果只证明传输内容一致，不能代替运行时或正式签名检查。
+
 ## 开始前
 
 - 使用授权的 Windows x64 测试设备和独立测试账户，只在隔离应用标识 `io.aiao.desktop.workspace-test` 下写入合成数据。记录 Windows 版本及构建号、架构、WebView2 版本、测试时间和安装包 SHA-256。候选包不是可信发行版；遇到签名或系统安全策略拦截时记为未通过该路径，不更改设备安全策略。

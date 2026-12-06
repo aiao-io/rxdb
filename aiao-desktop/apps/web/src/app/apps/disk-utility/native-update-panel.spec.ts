@@ -44,7 +44,7 @@ it('显示当前和目标版本，只有签名校验并保存后才能请求普�
     .fn<NativeUpdateHost['save']>()
     .mockResolvedValueOnce(null)
     .mockResolvedValueOnce({
-      path: '/Downloads/Aiao-Desktop-0.2.0.dmg',
+      path: '/Downloads/Aiao-Desktop-0.2.0.DMG',
       sha256: 'e'.repeat(64)
     });
   const { fixture, root, quit, close } = render(
@@ -66,6 +66,7 @@ it('显示当前和目标版本，只有签名校验并保存后才能请求普�
   await fixture.whenStable();
   fixture.detectChanges();
   expect(root.textContent).not.toContain('Signature verified');
+  expect(root.querySelector('[role=status]')?.textContent).not.toContain('do not replace the old app');
   expect(quit).not.toHaveBeenCalled();
   press(root, 'Download and verify…');
   await fixture.whenStable();
@@ -73,11 +74,35 @@ it('显示当前和目标版本，只有签名校验并保存后才能请求普�
   expect(save).toHaveBeenNthCalledWith(2, 4);
   expect(root.textContent).toContain('Signature verified');
   expect(root.textContent).toContain('e'.repeat(64));
+  const status = root.querySelector('[role=status]')?.textContent;
+  expect(status).toContain('Back up your workspace before updating');
+  expect(status).toContain('do not replace the old app');
+  expect(status).toContain('Keep the old app until the new one can open your workspace');
   press(root, 'Save work and quit');
   await fixture.whenStable();
   fixture.detectChanges();
   expect(quit).toHaveBeenCalledWith('quit');
   expect(close).toHaveBeenCalledBefore(quit);
+});
+
+it('Windows 安装器不显示 Mac 的暂存复制说明，也不自动退出', async () => {
+  const windowsInstaller = 'https://download.example.test/desktop/Aiao-Desktop-0.2.0.exe';
+  const { fixture, root, quit } = render(
+    async () => ({
+      currentVersion: '0.1.0',
+      source,
+      status: { state: 'available', id: 6, version: '0.2.0', installer: windowsInstaller }
+    }),
+    async () => ({ path: 'C:\\Downloads\\Aiao-Desktop-0.2.0.exe', sha256: 'e'.repeat(64) })
+  );
+  await fixture.whenStable();
+  fixture.detectChanges();
+  press(root, 'Download and verify…');
+  await fixture.whenStable();
+  fixture.detectChanges();
+  expect(root.querySelector('[role=status]')?.textContent).toContain('Signature verified');
+  expect(root.querySelector('[role=status]')?.textContent).not.toContain('do not replace the old app');
+  expect(quit).not.toHaveBeenCalled();
 });
 
 it('签名校验失败时显示错误，可重试并且不会要求退出', async () => {
@@ -96,6 +121,7 @@ it('签名校验失败时显示错误，可重试并且不会要求退出', asyn
   await fixture.whenStable();
   fixture.detectChanges();
   expect(root.querySelector('[role=alert]')?.textContent).toContain('signature mismatch');
+  expect(root.querySelector('[role=status]')?.textContent).not.toContain('do not replace the old app');
   expect(root.textContent).not.toContain('Save work and quit');
   expect(quit).not.toHaveBeenCalled();
 });

@@ -1,5 +1,61 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 更新指引候选的本机双来源隔离
+
+`main-2EYMPIV3.js` 在同一 Chromium 上验证两个隔离回环来源，通过（退出 **0**）。实际导航响应 **6/6** 与冻结入口摘要一致；文件夹、文件正文、备忘录和外观的归属与隔离检查 **14/14**。此测试阻止 Service Worker，只验证来源存储边界，不冒充线上双域、PWA 或原生／异机验收；没有上传。[请求与存储实测](evidence/2026-12-06/web-update-guidance-local-domains.json)。
+
+## 2026-12-06 更新指引候选产品总门禁与本机冷启动
+
+固定提交 `328700ec2` 的 `main-2EYMPIV3.js` 串行产品门禁**通过**（退出 **0**），Chromium 主冒烟 **77/77**。主冒烟共 1 次组内重试，涉及 `backup-storage`。网关浏览器 **10/10**、0 跳过。同一指纹的独立 Brotli 门禁**通过**；冷启动 P95 **2773 ms**，热打开 P95 **53 ms**（各 30 次）。[逐组结果、指纹与原始样本](evidence/2026-12-06/product-verify-update-guidance-candidate.json)。仅为本机 Web 证据，不替代正式发布、原生实机或异机验收。
+
+## 2026-12-06 网关权限卡细分失败阶段与整套复跑
+
+超时时记录浏览器点击、表单提交、原生表单校验、WebSocket 提示发送、网关回合启动、模型请求、SDK 回调与确认卡可见数，只保留计数，不记载荷。真实 Docker 完整网关套件 **10/10**、0 跳过，退出 **0**。权限卡 30 次 P95 **19.44 ms**（门槛 200 ms）。只改了测试取证，没有证据判定此前缺样的根因已修复；不替代完整产品总门禁或异机验收。[同版固定入口、两轮定向与整套回执](evidence/2026-12-06/gateway-permission-stage-diagnostics.json)。
+
+## 2026-12-06 Mac 更新提示所在 Web 新候选的发布预检
+
+同一新版 `main-2EYMPIV3.js` 的本机 dry-run 通过，无上传；回环桌面固定入口嵌入真实线上 Aiao Code **9/9**。[固定产物及浏览器回执](evidence/2026-12-06/web-update-guidance-release-preflight.json)。这不证明生产域、边缘配置或正式安装包已验收。
+
+## 2026-12-06 Mac 更新指引的新 Web 构建与回归
+
+`b7479b9f8` 实际执行 Web 完整单测 **3072/3072**，240 个文件全部通过，行／分支覆盖率 **95.78%／86.93%**。正式构建生成 `main-2EYMPIV3.js`；Chromium 的备忘录、外壳、原生 CSP 和启动资源恢复 **4/4**、零重试，扫描 **382** 个文本文件无敏感密钥命中。仅是完整 Web 单测、构建和定向候选验证，不替代整机断网、原生安装、生产或新入口的完整产品门禁。[产物与原始结果](evidence/2026-12-06/web-mac-update-guidance-build-and-smoke.json)。
+
+## 2026-12-06 网关权限确认卡独立复核
+
+冻结 `ea0300d89` 的产品门禁首轮在确认卡第 1 次操作缺失模型请求和 SDK 回调（主冒烟仍 **77/77**）。对同一产物仅复跑该测试，代码未变，取得 30 个样本，P95 **18.48 ms**（门槛 200 ms）；没有定位到首轮根因。在新 Web 入口 `main-2EYMPIV3.js` 串行跑完整网关浏览器套件，**9/10、0 跳过**，退出 **1**；未记为通过。独立复核不改写首轮聚合结果，也不代替实际跨机链路。[首轮诊断、独立样本与最新套件](evidence/2026-12-06/gateway-file-permission-frozen-recheck.json)。
+
+## 2026-12-06 备忘录与 Dock 合并候选的产品门禁和冷启动
+
+冻结提交 `ea0300d89` 上，串行 `aiao-desktop:verify` **未通过**（退出 **1**，30m 50s，本机缓存 53/76）。桌面 Chromium **77/77**，零重试。失败目标：`aiao-desktop:gateway-browser-test`。 [main-PAKCHRAE.js 产品门禁回执](evidence/2026-12-06/product-verify-notes-dock-candidate.json)。
+
+聚合结束后单独在同一固定入口运行 Brotli 门禁：30 次冷启动 P95 **2892 ms**（门槛 3000 ms），30 次热打开 P95 **54 ms**，**通过**（退出 **0**）。冻结 Web 副本和实际 Web 构建的 638 个文件全程一致；本地 Aiao Code 在聚合内从 Nx 缓存恢复后，文件从 736 个变为 755 个但入口与主模块摘要不变，主冒烟期间、聚合结束以及性能采样后的清单一致。[环境、指纹和 60 次原始测量](evidence/2026-12-06/launch-latency-notes-dock-candidate.json)。仅覆盖该本机候选，不代表最新全仓 affected、整机断网、Windows、异机或线上发布通过。
+
+## 2026-12-06 Mac 断网交接增补主程序权限检查
+
+现有预留套件仍通过，只读检查没有启动应用。临时副本主程序在字节摘要不变的前提下，`0644` 拒绝、恢复 `0755` 后通过；Tauri 工具 **104/104**，lint 通过。预留 HOME 仍为空，没有首启或重开回执。[对照与原始日志摘要](evidence/2026-12-06/macos-offline-kit-executable-preflight.json)。
+
+## 2026-12-06 Mac 手动更新面板提示先暂存、不直接覆盖
+
+磁盘工具只在 DMG 验签并存储成功后，提醒先备份、把新版复制到另一位置，再确认新版能打开工作区；EXE、取消存储和签名不符不显示这条说明，不改变用户主动退出流程。缺提示的组件回归先红，修复后组件与双语目录 **29/29**，Web lint 通过。这里只验证提示，不计新包 Finder、Windows 或正式分发通过。[组件和文案回执](evidence/2026-12-06/macos-native-update-staged-guidance.json)。
+
+## 2026-12-06 Windows 原生交接包的只读核对
+
+新增 `aiao-desktop-tauri:verify-windows-transfer`，用独立仓库回执核对已锁定的 **327728870 字节** ZIP；临时解压后 **12/12** 文件与锁定值一致。只在临时副本交换两份同名 `0.1.1` 安装器时，门禁拒绝；交换还原后再次通过，原 ZIP 不变。Tauri 工具 **101/101**、lint 通过。只验证传输字节，未运行安装器，不计 Windows 实机或正式分发。[实测和负例](evidence/2026-12-06/windows-native-transfer-verifier.json)。
+
+## 2026-12-06 Mac 整机断网回执绑定到交接原件
+
+最终验收和预检现在使用同一预锁定的 `candidateReceiptSha256`。新增两项回归起初为红；修复后缺失或错误的摘要、JSON 内容相同但字节不同的副本都被拒绝，Tauri 工具 **96/96**、lint 与需求门禁通过。实际预留套件验签通过，HOME 仍为空；实跑最终验证在缺失首轮网络回执处退出 **1**。未启动应用、未断网，不计实机验收。[测试与实际留空回执](evidence/2026-12-06/macos-offline-final-receipt-binding.json)。
+
+## 2026-12-06 备忘录与 Dock 合并候选嵌入真实 Aiao Code
+
+冻结 `ea0300d89` 的 `main-PAKCHRAE.js` 用无头 Chromium 嵌入 `https://vscode.aiao.io`：**9/9**，工作台、终端、窗口操作及重开项目均通过，无桌面、应用控制台或页面错误。回环桌面入口返回 200，无重定向，响应摘要与 638 文件的锁定候选一致。[实测回执](evidence/2026-12-06/web-notes-dock-live-aiao-code.json)。未发布桌面，不代替发布后的双域验收、产品聚合、原生或 Windows 验收。
+
+## 2026-12-06 冻结全仓门禁与上游合并后的本机发布预检
+
+冻结 `e99b85064` 相对 `39ad3a50b` 串行执行全仓门禁，退出 **0**，113 个项目、33 个依赖任务，本机缓存 414/462 项；桌面 Chromium **77/77**，零重试。结果通过，只绑定冻结提交。本地工作树随后快进到 `ea0300d89`，没有冲突。
+
+不同入口 `main-PAKCHRAE.js` 的本地发布 dry-run 验证 **638** 个文件，扫描 **382** 个文本文件无敏感密钥命中；两个隔离回环来源实际 Chromium 响应 **6/6** 与固定入口摘要吻合，文件、备忘录与偏好双向隔离。此处没有上传、改边缘配置或把旧全仓结果作为新入口的通过证据。[终态、日志摘要与产物指纹](evidence/2026-12-06/workspace-affected-frozen-pre-notes-dock.json)。
+
 ## 2026-12-06 Windows 显式迁移的浏览器备份交接
 
 从与 `0.1.1`／`0.1.2` 同 schema 套件指纹一致的 `main-6JRYQMC3.js` 起两个干净的 Chromium 来源，用真实界面导出并在第二个来源重新导入。文稿正文、备忘录、深色选中状态和确认栏的来源均吻合；实际备份为 schema `2026120502`。用于 Windows 系统选包的文件已在本机暂存，未执行 Windows 安装器或导入；还不能计 US-011 实机通过。[归档摘要与正文](evidence/2026-12-06/windows-browser-migration-fixture.json) · [交接步骤](plans/windows-native-acceptance-kit.md#可复用的浏览器备份)。

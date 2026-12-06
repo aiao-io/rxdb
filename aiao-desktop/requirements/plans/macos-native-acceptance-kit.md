@@ -28,7 +28,7 @@ KIT=$("$NODE26" -p 'require("./" + process.argv[1]).temporaryKit' "$EVIDENCE")
 pnpm nx run aiao-desktop-tauri:check-offline-kit -- "$KIT" "$EVIDENCE"
 ```
 
-预检只读检查真实签名、候选与脚本摘要、空 HOME 及不存在阶段回执。输出 `offlineAcceptance: not-run`；联网时可执行。若套件缺失，按前文用**同一包**重新暂存，并手动把 `KIT` 改成新目录。预检不启动应用、不改变网络；它不能代替下面的断网流程。[本机正反例](../evidence/2026-12-06/macos-offline-handoff-preflight.json)已确认当前套件可用，同版本旧指纹和非暂存目录均被拒绝。
+预检只读检查真实签名、候选与脚本摘要、空 HOME 及不存在阶段回执，也确认主程序路径不经符号链接、当前用户有执行权限。只有临时副本被用于[真实权限对照](../evidence/2026-12-06/macos-offline-kit-executable-preflight.json)；若提示主程序不可执行，请重新暂存已核验候选，不要修改系统安全设置。输出 `offlineAcceptance: not-run`；联网时可执行。若套件缺失，按前文用**同一包**重新暂存，并手动把 `KIT` 改成新目录。预检不启动应用、不改变网络；它不能代替下面的断网流程。[本机正反例](../evidence/2026-12-06/macos-offline-handoff-preflight.json)已确认当前套件可用，同版本旧指纹和非暂存目录均被拒绝。
 
 1. 人工断开全部实际链路并确认外部请求失败后，在同一 Terminal 执行 `"$NODE26" "$KIT/offline-acceptance.mjs" first`。它先校验应用标识、签名和暂存摘要，拒绝仍有 IPv4/IPv6 默认路由或活跃接口的机器。自动检查不能替代人工断链。
 2. 登录后从桌面菜单栏的「聚焦」打开内置「文本编辑」（搜 `TextEdit`；不是 Finder 中 macOS 自带的 `TextEdit.app`）。用 `⌘S` 将 `Native-Offline-Probe.txt` 保存到 `Documents`，正文精确为 `Aiao Desktop native offline persistence probe.`。在 Aiao Desktop 的「系统设置 → 外观」点选「深色」，确认已选中且桌面改为深色（不要选「自动」）。记录一次明确需要联网的入口在断网时的真实提示。保持断网，用 `⌘Q` 正常退出；工具自动取第一份 SQLite 快照。
@@ -54,7 +54,7 @@ pnpm nx run aiao-desktop-tauri:verify-offline-evidence -- \
   aiao-desktop/requirements/evidence/2026-12-06/macos-offline-kit-inactive-window-candidate.json
 ```
 
-当前暂存套件使用上面这份指纹；同为 `0.1.2` 的旧候选 Mach-O 摘要不同，不能交叉使用。命令只读取九份 JSON 回执和预先锁定的候选证据，不读取应用日志。它校验候选版本与摘要、四份断网采样的时序、两次正常退出、首启期间的初始化时间、两库快检、持久化的深色设置与两份工作区快照。旧演练回执缺少深色设置时不升级为本轮通过。成功后归档输出和原回执；输出中的 `manualAcceptance: not-verified` 不会改成通过，仍要附上前述现场记录。若使用重新打包的候选，应传入该候选在测试前独立核验的证据，不能临时拿回执本身当作预期摘要。
+当前暂存套件使用上面这份指纹；同为 `0.1.2` 的旧候选 Mach-O 摘要不同，不能交叉使用。命令只读取九份 JSON 回执和预先锁定的候选证据，不读取应用日志。除了比对候选指纹，还要求 `candidate.json` 的原始字节符合预检使用的 `candidateReceiptSha256`；不要重新格式化原回执，缺少该摘要的旧证据不能用于本轮验收。它还校验四份断网采样的时序、两次正常退出、首启期间的初始化时间、两库快检、持久化的深色设置与两份工作区快照。旧演练回执缺少深色设置时不升级为本轮通过。成功后归档输出和原回执；输出中的 `manualAcceptance: not-verified` 不会改成通过，仍要附上前述现场记录。若使用重新打包的候选，应传入该候选在测试前独立核验的证据，不能临时拿回执本身当作预期摘要。
 
 若中途恢复了网络、应用异常退出，或未生成完整的 `first` 证据，保留该轮为失败或未完成；不要清掉旧记录或用已有数据重跑首启。从原候选重新备一份空 HOME，再从 `first` 开始。若脚本在实际启动之前就拒绝了联网状态，且目录只含候选、脚本、`candidate.json` 和空 HOME，可在断网后使用原预留套件。
 
