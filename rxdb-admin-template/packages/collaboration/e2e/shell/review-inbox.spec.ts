@@ -385,7 +385,7 @@ test(
       await openBell(page);
       await filter(page, 'review').click();
       await expect(reviewRows(page)).toHaveCount(3);
-      await expect(notificationPanel(page)).toContainText(tPattern('读取于 {v0}', { v0: '.+' }));
+      await expect(notificationPanel(page).getByText(tPattern('读取于 {v0}', { v0: '.+' }))).toBeVisible();
     } finally {
       await page.context().setOffline(false);
     }
@@ -486,19 +486,14 @@ test(
     for (const request of missed) await expect(notificationPanel(yi.page)).toContainText(request.title);
     // 断网：显示断网前读到的列表并写明离线与读取时间；点一条未读通知打开目标页，但不标为已读、不排队
     await yi.context.setOffline(true);
-    await expect(notificationPanel(yi.page)).toContainText(
-      tPattern('离线：显示的是 {v0} 读到的通知', { v0: '.+' }),
-      live
-    );
+    const offlineNote = notificationPanel(yi.page).getByText(tPattern('离线：显示的是 {v0} 读到的通知', { v0: '.+' }));
+    await expect(offlineNote).toBeVisible(live);
     await noticeRows(yi.page).filter({ hasText: missed[0]!.title }).click();
     await expect(yi.page).toHaveURL(new RegExp(`/changes/${missed[0]!.id}`));
     await expect(bell).toHaveAttribute('data-unread', '3');
     await yi.context.setOffline(false);
     await openBell(yi.page);
-    await expect(notificationPanel(yi.page)).not.toContainText(
-      tPattern('离线：显示的是 {v0} 读到的通知', { v0: '.+' }),
-      live
-    );
+    await expect(offlineNote).toHaveCount(0, live);
     expect(await unreadNotices(yi.page, fixture)).toBe(3);
     await expect(bell).toHaveAttribute('data-unread', '3');
     // 离线冷启动：铃铛不显示数字，面板写明联网后显示通知
