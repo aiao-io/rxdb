@@ -286,7 +286,8 @@ test('同一工作台开着两个标签页甲、乙，误写把两页都拦在�
   expect(await storedLocalCopy(other)).toEqual([]);
   await openView(other, '我的修改');
   await expect(localCopyEntry(other, 'mirror')).toHaveCount(0);
-  // 两页都能拉取与推送：乙推送「调价」，甲拉取主干
+  // 两页都能拉取与推送：乙先拉取主干再推送「调价」，甲随后检查更新、拉取照常
+  await pullBranch(other);
   await pushBranch(other);
   await pullBranch(page);
   await openBranch(page, name);

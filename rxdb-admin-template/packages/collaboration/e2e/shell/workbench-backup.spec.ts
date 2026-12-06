@@ -34,6 +34,7 @@ import {
   state,
   syncGroup,
   t,
+  uiLanguage,
   unsavedForm
 } from '../support/index.js';
 
@@ -46,6 +47,10 @@ import {
  */
 
 const pushableBadge = (page: Page) => syncGroup(page).getByTestId('sync-pushable-count');
+/**
+ * 「从备份恢复」在当前界面语言里的写法：D-29 之后没有这个入口，词条表里也已删去这句，英文界面按旧词条的英文写法断言它不出现。
+ */
+const restoreText = () => (uiLanguage() === 'en' ? 'Restore from backup' : '从备份恢复');
 const backupPage = (page: Page) => page.getByTestId('workbench-backup');
 const deviceData = (page: Page) => page.getByTestId('device-data');
 const workbenchRow = (page: Page) =>
@@ -111,7 +116,7 @@ test(
     const forbidden = ['device-data-restore', 'restore-input', 'restore-result', 'restore-cleanup', 'backup-start'];
     for (const testid of forbidden) await expect(page.getByTestId(testid)).toHaveCount(0);
     await expect(backupPage(page).locator('input[type="file"]')).toHaveCount(0);
-    await expect(backupPage(page)).not.toContainText(t('从备份恢复'));
+    await expect(backupPage(page)).not.toContainText(restoreText());
     await backupPage(page).getByTestId('backup-open-device-data').click();
     await expect(deviceData(page)).toBeVisible();
     for (const testid of forbidden) await expect(deviceData(page).getByTestId(testid)).toHaveCount(0);
@@ -248,11 +253,11 @@ test(
   bilingual,
   async ({ page }) => {
     await twoBranches(page);
-    await expect(page.getByTestId('admin-menu')).not.toContainText(t('从备份恢复'));
+    await expect(page.getByTestId('admin-menu')).not.toContainText(restoreText());
     await page.getByTestId('admin-widget-search').click();
-    await page.getByTestId('admin-palette-input').fill(t('从备份恢复'));
+    await page.getByTestId('admin-palette-input').fill(restoreText());
     await page.waitForTimeout(600);
-    await expect(page.getByTestId('admin-palette-option').filter({ hasText: t('从备份恢复') })).toHaveCount(0);
+    await expect(page.getByTestId('admin-palette-option').filter({ hasText: restoreText() })).toHaveCount(0);
     await page.keyboard.press('Escape');
     await removeCopy(page, 3);
     const removed = page.locator('[data-testid="space-unavailable"][data-reason="removed"]');
@@ -260,14 +265,14 @@ test(
     for (const testid of ['device-data-restore', 'restore-input', 'restore-result', 'restore-cleanup'])
       await expect(page.getByTestId(testid)).toHaveCount(0);
     await expect(page.locator('input[type="file"]')).toHaveCount(0);
-    await expect(removed).not.toContainText(t('从备份恢复'));
+    await expect(removed).not.toContainText(restoreText());
     // 说明页上打开「此设备上的数据」：同样没有恢复入口
     await accountMenu(page).click();
     await page.getByTestId('account-device-data').click();
     await expect(deviceData(page)).toBeVisible();
     for (const testid of ['device-data-restore', 'restore-input'])
       await expect(deviceData(page).getByTestId(testid)).toHaveCount(0);
-    await expect(deviceData(page)).not.toContainText(t('从备份恢复'));
+    await expect(deviceData(page)).not.toContainText(restoreText());
   }
 );
 
