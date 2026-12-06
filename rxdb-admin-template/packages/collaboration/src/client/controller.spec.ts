@@ -2481,6 +2481,31 @@ describe('合并之后的本机落地（ADMIN-US-235 步骤一）', () => {
     expect(controller.landing).toBeNull();
     expect(controller.pendingRequests()).toEqual([]);
   });
+  it('不落地时记下原因并在控制台留一行（诊断）：有未保存的输入、另一个标签页占着独占段、本机主干头已变、落地失败；落地成功时清掉', async () => {
+    const { controller, ledger } = await setup();
+    ledger.setMainHead({ userId: 'alice', teamId: 'team', appId: 'assets' }, 'main-1');
+    vi.spyOn(controller.api, 'command').mockResolvedValue({ head: 'merged', taskId: 'other' });
+    const land = landing(controller);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    controller.unsavedInput = true;
+    await controller.run(merge, 'op-unsaved');
+    expect(controller.landingSkip).toEqual({ operationId: 'op-unsaved', reason: 'unsaved' });
+    controller.unsavedInput = false;
+    land.mockRejectedValueOnce(new CollaborationError('running', '另一个标签页正在进入工作台'));
+    await controller.run(merge, 'op-busy');
+    expect(controller.landingSkip).toEqual({ operationId: 'op-busy', reason: 'busy' });
+    land.mockResolvedValueOnce(null);
+    await controller.run(merge, 'op-moved');
+    expect(controller.landingSkip).toEqual({ operationId: 'op-moved', reason: 'moved' });
+    land.mockRejectedValueOnce(new CollaborationError('invalid', '响应格式不正确'));
+    await controller.run(merge, 'op-failed');
+    expect(controller.landingSkip).toEqual({ operationId: 'op-failed', reason: 'failed', code: 'invalid' });
+    expect(warn).toHaveBeenCalledTimes(4);
+    expect(warn).toHaveBeenLastCalledWith('[merge-landing] skipped', controller.landingSkip);
+    await controller.run(merge, 'op-landed');
+    expect(controller.landingSkip).toBeNull();
+    expect(controller.landing).toMatchObject({ head: 'merged' });
+  });
   it('结果不确定：在发出它的那次页面载入里确认成功时按发出时的本机主干头落地；换一个页面载入确认的不落地（AC#6）', async () => {
     const { controller, ledger, storage } = await setup();
     const scope = { userId: 'alice', teamId: 'team', appId: 'assets' };
