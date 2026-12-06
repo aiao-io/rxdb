@@ -1012,6 +1012,42 @@ export function versionBranchSuite(factory: AdapterFactory) {
     });
 
     // ================================================================
+    // 4c'. 切分支之后的业务实体活查询
+    // ================================================================
+    describe('切走之后，分支上插入又改过的行不再留在活查询里', () => {
+      afterEach(async () => {
+        if ((await rxdb.versionManager.getCurrentBranch())?.id !== 'main') await rxdb.versionManager.switchBranch('main');
+        await cleanup_db(adapter);
+      });
+
+      it('列表活查询与库里一致：切走时撤回的删除带着删除前的整行，不被当成迟到的删除丢掉', async () => {
+        await rxdb.versionManager.createBranch('edited');
+        await rxdb.versionManager.switchBranch('edited');
+        const todo = new Todo();
+        todo.title = 'first';
+        await todo.save();
+        // 改的时候 updatedAt 至少前进 1ms：身份缓存里的实例因此比插入时的那一版新
+        await new Promise(resolve => setTimeout(resolve, 5));
+        todo.title = 'second';
+        await todo.save();
+        let latest: string[] = [];
+        const subscription = rxdb.entityManager
+          .getRepository(Todo)
+          .findByCursor({ where: { combinator: 'and', rules: [] }, orderBy: [{ field: 'id', sort: 'asc' }], limit: 20 })
+          .subscribe(rows => (latest = rows.map(row => String(row.title))));
+        try {
+          await expect.poll(() => latest).toEqual(['second']);
+          await rxdb.versionManager.switchBranch('main');
+          await expect.poll(() => latest).toEqual([]);
+          await rxdb.versionManager.switchBranch('edited');
+          await expect.poll(() => latest).toEqual(['second']);
+        } finally {
+          subscription.unsubscribe();
+        }
+      });
+    });
+
+    // ================================================================
     // 4d. 被可写检出位持有的分支（US-314 B1.2）
     // ================================================================
     // 一条分支至多被一个检出位持有。主检出位点亮目标分支时写的是哨兵，正好把持有键覆盖掉，
