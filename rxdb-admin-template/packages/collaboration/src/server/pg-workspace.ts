@@ -15,6 +15,7 @@ import {
   type SchemaManifest,
   type StoredCandidate,
   type Task,
+  type TaskComparison,
   type Workspace
 } from '../model.js';
 import { nearLimitRatio } from '../quota-limits.js';
@@ -153,7 +154,7 @@ const lineageSelect = `WITH RECURSIVE chain AS (
   WHERE t.team_id = $1 AND t.app_id = $2
   ORDER BY chain.depth`;
 const candidateColumns =
-  'id, pr_id, base, source, target, schema_version, policy_version, resolutions, conflicts, checks, actor_id, at, changes';
+  'id, pr_id, base, source, target, schema_version, policy_version, resolutions, conflicts, checks, actor_id, at, changes, overrides';
 const threadSelect = `SELECT th.id, th.pr_id, th.candidate_id, th.record_id, th.field, th.required, th.resolved,
     th.resolved_candidate_id, th.revision,
     coalesce((SELECT json_agg(json_build_object('id', c.id, 'authorId', c.author_id, 'body', c.body, 'deleted', c.deleted,
@@ -583,6 +584,7 @@ export class PgWorkspaceWriter {
     await this.taskLists(changes.lists);
     await this.prs(changes.prs);
     await this.candidates(changes.candidates);
+    await this.comparisons(changes.comparisons);
     await this.reviews(changes.reviews);
     await this.threads(changes.threads, changes.comments);
     await this.notifications(changes.notifications);
@@ -939,7 +941,8 @@ export class PgWorkspaceWriter {
         ['checks', 'jsonb'],
         ['actor_id', 'text'],
         ['at', 'bigint'],
-        ['changes', 'jsonb']
+        ['changes', 'jsonb'],
+        ['overrides', 'jsonb']
       ],
       candidates.map(item => ({
         id: item.id,
@@ -954,7 +957,40 @@ export class PgWorkspaceWriter {
         checks: item.checks,
         actor_id: item.actorId,
         at: item.at,
-        changes: item.changes
+        changes: item.changes,
+        overrides: item.overrides
+      }))
+    );
+  }
+  /** 接替比对（ADMIN-US-257 步骤三）：只追加，每次接替一行。 */
+  private comparisons(comparisons: TaskComparison[]): Promise<void> {
+    return insertRows(
+      this.client,
+      this.scope,
+      'admin_private.task_comparisons',
+      [
+        ['task_id', 'text'],
+        ['from_id', 'text'],
+        ['pr_id', 'text'],
+        ['previous_base', 'text'],
+        ['base', 'text'],
+        ['overrides', 'int'],
+        ['counts', 'jsonb'],
+        ['marks', 'jsonb'],
+        ['actor_id', 'text'],
+        ['at', 'bigint']
+      ],
+      comparisons.map(item => ({
+        task_id: item.taskId,
+        from_id: item.fromId,
+        pr_id: item.prId,
+        previous_base: item.previousBase,
+        base: item.base,
+        overrides: item.overrides,
+        counts: item.counts,
+        marks: item.marks,
+        actor_id: item.actorId,
+        at: item.at
       }))
     );
   }

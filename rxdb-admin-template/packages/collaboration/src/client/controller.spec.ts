@@ -3228,12 +3228,14 @@ const detailFor = (prId: string, candidates: string[] = []): PullRequestDetail =
         conflicts: [],
         checks: [],
         actorId: 'alice',
-        at: 1
+        at: 1,
+        overrides: []
       }
     ])
   ),
   reviews: [],
   threads: [],
+  comparisons: [],
   governance: {
     prId,
     blockers: [],

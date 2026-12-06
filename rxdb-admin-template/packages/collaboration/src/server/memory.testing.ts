@@ -249,6 +249,7 @@ function governanceState(full: Workspace): Workspace {
     tasks: {},
     prs: {},
     candidates: {},
+    comparisons: {},
     invitations: {},
     reviews: [],
     threads: {},
@@ -568,6 +569,8 @@ export class MemoryWorkspace {
     if (changes.shared) state.head = changes.shared.to;
     for (const pr of [...changes.prs.created, ...changes.prs.updated]) state.prs[pr.id] = structuredClone(pr);
     for (const candidate of changes.candidates) state.candidates[candidate.id] = structuredClone(candidate);
+    for (const comparison of changes.comparisons)
+      state.comparisons = { ...state.comparisons, [comparison.taskId]: structuredClone(comparison) };
     state.reviews.push(...structuredClone(changes.reviews));
     this.saveThreads(changes);
     state.notifications.push(...structuredClone(changes.notifications.created));

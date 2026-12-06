@@ -585,7 +585,8 @@ describe('合并追溯（ADMIN-US-259 AC#5）', () => {
     conflicts: [],
     checks: [],
     actorId: 'u-admin',
-    at: at + 4000
+    at: at + 4000,
+    overrides: []
   };
   const detail = {
     prId: 'pr-1',

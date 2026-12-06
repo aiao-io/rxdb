@@ -1,5 +1,6 @@
 import type { EntityFieldsDescriptor } from '@aiao/rxdb';
 import type { CommitExchangeRecordJson, CommitKind } from '@aiao/rxdb-plugin-working-tree/exchange';
+import type { CompareSummary, OverrideMark } from './overrides.js';
 import type { ProtectionLevel } from './protection.js';
 import type { Role } from './roles.js';
 
@@ -282,6 +283,10 @@ export interface CandidateSummary {
   checks: Check[];
   actorId: string;
   at: number;
+  /**
+   * 覆盖了主干的更新（ADMIN-US-257 步骤三，`overrides.ts`）：生成时按来源分支的原起点算一次、随预览保存；分支从未更新过时为空
+   */
+  overrides: OverrideMark[];
 }
 /**
  * 判定合并预览是否仍是当前的要用到的五项（ADMIN-US-262「预览待刷新」，`preview.ts`）：标识，以及它记下的分支版本、主干版本、
@@ -715,6 +720,30 @@ export interface Workspace {
    * 不把整批分支与变更请求载入状态）；完整状态与其余命令的局部状态里没有。
    */
   owned?: Record<string, OwnedWork>;
+  /**
+   * 本次命令新写的接替比对（ADMIN-US-257 步骤三），以接替分支标识为键：只追加，不加载已有的行；只在接替登记的局部状态里出现
+   */
+  comparisons?: Record<string, TaskComparison>;
+}
+/**
+ * 一次接替的比对记录（ADMIN-US-257 步骤三，表 `admin_private.task_comparisons`，投影 `admin_task_comparisons`）：接替分支、被接替分支、
+ * 改指的变更请求、两个起点、覆盖了主干的更新处数，以及「与更新前相比」三类不一致的总数与明细（每类至多 500 处）、操作者与时间。只追加。
+ */
+export interface TaskComparison extends CompareSummary {
+  /** 接替分支 */
+  readonly taskId: string;
+  /** 被接替分支 */
+  readonly fromId: string;
+  /** 改指的变更请求；没有进行中的变更请求时为 null */
+  readonly prId: string | null;
+  /** 被接替分支的起点 */
+  readonly previousBase: string;
+  /** 新起点 */
+  readonly base: string;
+  /** 覆盖了主干的更新的处数（按原起点算，明细随合并预览保存） */
+  readonly overrides: number;
+  readonly actorId: string;
+  readonly at: number;
 }
 /** 摘要里内嵌的最近审计事件条数；更早的事件经审计分页接口读取。 */
 export const auditSummarySize = 50;
@@ -826,6 +855,8 @@ export interface PullRequestDetail {
   reviews: Review[];
   /** 这个 PR 的讨论线程（含评论），按创建顺序。 */
   threads: Thread[];
+  /** 改指这个 PR 的各次接替的比对（ADMIN-US-257 步骤三），按接替先后；从未接替过为空。 */
+  comparisons: TaskComparison[];
   /** 仍生效的阻塞意见与当前候选的阶段进度，由审核记录、成员与策略按 `approval.ts` 的规则推导。 */
   governance: Governance;
 }

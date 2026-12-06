@@ -177,5 +177,30 @@ export async function mergeInputs(store: CommitStore, plan: MergeDeclaration): P
   const base = fromRoot ? {} : revert(structuredClone(target), shared!.links, sharedChanges);
   const source = applyChanges(forward(structuredClone(base), task.links, taskChanges), plan.pending);
   const sides = { touched, base, source, target };
-  return { ...sides, ...(await crossRecord(store, schemaModel(plan.schema), sides, plan)) };
+  const trace = plan.origin === null ? null : await traceOf(store, plan.base, plan.origin, base, touched);
+  return { ...sides, trace, ...(await crossRecord(store, schemaModel(plan.schema), sides, plan)) };
+}
+/**
+ * 覆盖标注的输入（ADMIN-US-257 步骤三，生成合并预览与接替登记共用）：沿主干第一父链从起点走到原起点，取这一段各版本对改动过记录的变更，由新到旧反向应用到起点时的
+ * 内容上得出原起点时的内容。只读这一段与这些记录，成本与两个起点之间的版本数和改动量有关。原起点不在这条链上时为 null（不标注）。
+ */
+export async function traceOf(
+  store: CommitStore,
+  base: string,
+  origin: string,
+  atBase: Records,
+  touched: readonly string[]
+): Promise<MergeInputs['trace']> {
+  const segment = await store.path(base, origin);
+  if (!segment.reached) return null;
+  const changes = touched.length ? await store.changes(ids(segment.links), touched) : new Map<string, ChangeSet[]>();
+  const originRows = revert(structuredClone(atBase), segment.links, changes);
+  const metas = await store.commits(ids(segment.links));
+  const steps = segment.links.toReversed().map(link => {
+    const meta = metas.get(link.id);
+    // 第一父链上的版本一定在提交表里，读不到说明存储已损坏，按内部错误处理
+    if (!meta) throw new Error(`The trunk version ${link.id} was not found`);
+    return { id: link.id, message: meta.message, authorId: meta.authorId, changes: changes.get(link.id) ?? [] };
+  });
+  return { origin: originRows, steps };
 }

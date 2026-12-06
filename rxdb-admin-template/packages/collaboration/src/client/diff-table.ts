@@ -45,14 +45,27 @@ export interface DiffIssue {
   readonly text: string;
 }
 
+/** 差异表上的一处行级标注（{@link DiffOptions.flags}）。 */
+export interface DiffFlag {
+  /** 类别：覆盖了主干的更新、更新时新增、取值与更新前不同 */
+  readonly flag: 'overrides-main' | 'added-on-update' | 'changed-on-update';
+  /** 标注文字（已是界面文字，含被覆盖的主干值或更新前的值） */
+  readonly text: string;
+}
+
 /** 差异表的选项。 */
 export interface DiffOptions {
   /** 分页状态的键（如变更请求标识）：同一处差异表重绘时停在同一页；不传则每次从第一页起 */
   readonly key?: string;
   /** 关联的对方不在两份内容里时再找一次的函数（变更请求读主干内容，更新分支读本机库） */
   readonly lookup?: RecordLookup;
-  /** 行级标注：按记录与字段返回标注文字（ADMIN-US-257 用），没有时返回 undefined */
-  readonly annotate?: (recordId: string, field: string) => string | undefined;
+  /**
+   * 行级标注（ADMIN-US-257 步骤三）：按记录与字段（`null` 为整条记录）返回这一处的标注，没有时返回空列表。字段的写在那个字段行的改后一列，
+   * 整条记录的写在记录首行（`diff-flag`，`data-flag` 取标注类别）；标注带文字，不只靠颜色区分
+   */
+  readonly flags?: (recordId: string, field: string | null) => readonly DiffFlag[];
+  /** 只看带标注的（ADMIN-US-257 `diff-flag-filter`）：只列有标注的记录，记录里只列有标注的字段（整条记录带标注时列全部字段） */
+  readonly onlyFlagged?: boolean;
   /** 检查定位：高亮这条记录的这个字段（`field` 为 null 时高亮整条记录），所在的页随之翻到 */
   readonly highlight?: { readonly recordId: string; readonly field: string | null };
   /** 取值两列的表头，默认「合并前」「合并后」 */
@@ -184,9 +197,35 @@ function recordHead(record: DiffRecord, options: DiffOptions, issues: readonly s
   });
   const entry = options.comment?.(record.id, null);
   line.append(badge(kinds[record.kind].label, kinds[record.kind].tone), title, ...(entry ? [entry] : []), details);
-  cell.append(line, ...issueNotes(issues));
+  cell.append(line, ...flagNotes(options.flags?.(record.id, null) ?? []), ...issueNotes(issues));
   row.append(cell);
   return row;
+}
+
+/** 行级标注（{@link DiffOptions.flags}）：每处一块，`diff-flag` 带 `data-flag`。 */
+function flagNotes(flags: readonly DiffFlag[]): HTMLElement[] {
+  return flags.map(item => {
+    const note = element(
+      'span',
+      item.text,
+      'mt-1 block w-fit badge badge-sm h-auto badge-warning badge-soft text-start',
+      true
+    );
+    note.dataset['testid'] = 'diff-flag';
+    note.dataset['flag'] = item.flag;
+    return note;
+  });
+}
+
+/** 只看带标注的（{@link DiffOptions.onlyFlagged}）：去掉没有标注的记录与字段。 */
+function flaggedOnly(all: readonly DiffRecord[], options: DiffOptions): DiffRecord[] {
+  const flags = options.flags;
+  if (!options.onlyFlagged || !flags) return [...all];
+  return all.flatMap(record => {
+    if (flags(record.id, null).length) return [record];
+    const fields = record.fields.filter(field => flags(record.id, field).length);
+    return fields.length ? [{ ...record, fields }] : [];
+  });
 }
 
 /** 一个字段的差异行：字段标签、改前与改后（以浅红、浅绿底色区分），可带行级标注与落在这个字段上的检查结果。 */
@@ -212,8 +251,7 @@ function fieldRow(
     row.className = 'outline outline-2 -outline-offset-2 outline-warning';
   }
   const after = userElement('td', shown(record.after, sides.after), 'bg-success/10');
-  const note = options.annotate?.(record.id, field);
-  if (note !== undefined) after.append(element('span', note, 'ms-2 badge badge-sm badge-info badge-soft'));
+  after.append(...flagNotes(options.flags?.(record.id, field) ?? []));
   after.append(...issueNotes(issues.filter(issue => issue.field === field).map(issue => issue.text)));
   const label = element('td', tx(fieldText(schema, record.entity, field)), 'text-base-content/80');
   const entry = options.comment?.(record.id, field);
@@ -306,7 +344,8 @@ function firstPage(all: readonly DiffRecord[], options: DiffOptions): number {
 }
 
 /** 整张差异表：顶部条数、这一页的分组与翻页条，翻页时原地重绘；没有任何业务字段变化时写明没有数据变化。 */
-function diffView(schema: SchemaManifest, sides: Sides, all: DiffRecord[], options: DiffOptions): HTMLElement {
+function diffView(schema: SchemaManifest, sides: Sides, listed: DiffRecord[], options: DiffOptions): HTMLElement {
+  const all = flaggedOnly(listed, options);
   if (!all.length) return noChanges();
   const frame = element('div', '', 'space-y-4');
   frame.dataset['testid'] = 'diff-table';

@@ -32,12 +32,14 @@ import {
   type Records,
   type Resolution,
   type Review,
+  type SchemaManifest,
   type Task,
   type Thread
 } from '../model.js';
+import type { CompareMark } from '../overrides.js';
 import { previewState, type PreviewNow } from '../preview.js';
 import { protectionOf } from '../protection.js';
-import { mergeRecords } from '../records.js';
+import { mergeRecords, rowAt } from '../records.js';
 import { schemaModel, systemFieldOf } from '../schema.js';
 import type { SpaceFeatureKey } from '../space-features.js';
 import { auditSentence, describeAudit } from './audit-text.js';
@@ -76,6 +78,7 @@ import { sendSubmit, submitStopped, type SubmitAgain, type SubmitOutcome } from 
 import { confirmSubmit } from './submit-dialog.js';
 import type { SyncBranch } from './sync-workbench.js';
 import { tx } from './translate.js';
+import { compareSummaryNode, flagFilter, latestComparison, traceFlags } from './update-trace.js';
 
 /** PR 状态在界面上的写法：文字、徽标颜色与图标。 */
 export const prStatus: Record<PullRequest['status'], { label: string; tone: BadgeTone; icon: IconName }> = {
@@ -194,6 +197,8 @@ export class PullRequestView {
   private refreshing: string | null = null;
   /** 检查定位（ADMIN-US-255 AC#7）：点了哪条检查，改动里的差异表高亮那条记录的那个字段。 */
   private located: { readonly prId: string; readonly recordId: string; readonly field: string | null } | null = null;
+  /** 打开了「只看带标注的」的合并预览（ADMIN-US-257 步骤三），按预览标识 */
+  private readonly onlyFlagged = new Set<string>();
   /** 改动行上打开着的评论框（ADMIN-US-263 AC#8）：哪条变更请求的哪条记录、哪个字段（`null` 为整条记录）。 */
   private composer: { readonly prId: string; readonly recordId: string; readonly field: string | null } | null = null;
   /** 下一次画出时要展开「版本与历史合并预览」的变更请求（从历史页打开，ADMIN-US-275 AC#2）；展开一次即清掉。 */
@@ -1117,10 +1122,29 @@ export class PullRequestView {
     const target = this.recordsAt(candidate.target);
     const schema = this.controller.schema();
     const located = this.located?.prId === pr.id ? this.located : undefined;
+    // 接替留痕（ADMIN-US-257 步骤三）：覆盖标注随预览保存，「与更新前相比」读最近一次接替的比对
+    const comparison = latestComparison(detail.comparisons, pr.taskId);
+    const flags = traceFlags(candidate, comparison, this.controller.snapshot!.members);
+    const flagged = candidate.overrides.length > 0 || !!comparison?.marks.some(mark => mark.kind !== 'missing');
+    const onlyFlagged = flagged && this.onlyFlagged.has(candidate.id);
+    const compared = compareSummaryNode(this.taskOf(pr), comparison, mark =>
+      this.describeRecord(schema, [content?.records, target], mark)
+    );
+    if (compared) view.append(compared);
+    if (flagged)
+      view.append(
+        flagFilter(onlyFlagged, () => {
+          if (onlyFlagged) this.onlyFlagged.delete(candidate.id);
+          else this.onlyFlagged.add(candidate.id);
+          this.render();
+        })
+      );
     if (content && target && schema)
       view.append(
         diffTable(target, content.records, schema, {
           key: `candidate:${candidate.id}`,
+          flags,
+          onlyFlagged,
           highlight: located,
           issues: recordId =>
             candidate.checks
@@ -1151,6 +1175,24 @@ export class PullRequestView {
     }
     view.append(details);
     return view;
+  }
+  /**
+   * 「与更新前相比」里一处的称呼（ADMIN-US-257 步骤三）：记录标题加字段标签。标题取预览结果或主干里的这条记录，消失的整条记录取更新前的那一行；
+   * 都读不到时用短标识。
+   */
+  private describeRecord(
+    schema: SchemaManifest | undefined,
+    sources: readonly (Records | undefined)[],
+    mark: CompareMark
+  ): string {
+    const { recordId, entity, field } = mark;
+    const before = typeof mark.before === 'object' && mark.before !== null ? mark.before : undefined;
+    const row = sources.map(records => (records ? rowAt(records, recordId) : undefined)).find(Boolean) ?? before;
+    const model = schema ? schemaModel(schema).entity(entity) : undefined;
+    const title = row ? titleOf(model, recordId, row) : shortId(recordId);
+    return field === null || !schema ?
+        title
+      : tx('{v0} 的「{v1}」', { v0: title, v1: tx(fieldText(schema, entity, field)) });
   }
   /**
    * 记录定位：选一条记录作为当前查看的位置（在线状态里上报，新评论默认锚定到它）；候选内容到齐之后才出现。

@@ -143,7 +143,13 @@ function ownedOf(state: Workspace, userId: string): OwnedWork {
  * 有效成员各写一条 `member-left`（含执行移出的管理员本人：这是待办，不是告知），详情是离开者的标识与当时的邮箱、两个数，被移出时另带
  * 执行移出的管理员；两个数都为 0 时不写。
  */
-function noticeLeftover(state: Workspace, member: Member, owned: OwnedWork, env: Environment, removedBy?: string): void {
+function noticeLeftover(
+  state: Workspace,
+  member: Member,
+  owned: OwnedWork,
+  env: Environment,
+  removedBy?: string
+): void {
   if (!owned.branches && !owned.requests) return;
   const details = {
     userId: member.id,

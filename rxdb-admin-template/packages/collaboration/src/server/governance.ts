@@ -43,6 +43,7 @@ import {
   type Thread,
   type Workspace
 } from '../model.js';
+import { overridesOf } from '../overrides.js';
 import { previewCurrent } from '../preview.js';
 import { protectionOf } from '../protection.js';
 import { canonical, maxChanges, mergeRecords, rowAt } from '../records.js';
@@ -197,7 +198,8 @@ export function previewInputs(
     pending,
     reopen: pr ? reopenTargets(state, pr) : [],
     resolutions,
-    schema: state.schema
+    schema: state.schema,
+    origin: task.originBase !== null && task.originBase !== task.base ? task.originBase : null
   };
 }
 /**
@@ -224,7 +226,8 @@ function mergePlan(state: Workspace, candidate: StoredCandidate): Plan {
     pending: [],
     reopen: [],
     resolutions: candidate.resolutions,
-    schema: state.schema
+    schema: state.schema,
+    origin: null
   };
 }
 /**
@@ -498,7 +501,11 @@ export function generatePreview(
     checks,
     actorId: user.id,
     at: env.now,
-    changes
+    changes,
+    overrides:
+      inputs.trace ?
+        overridesOf({ ...inputs.trace, base: inputs.base, head: inputs.source, system: systemFieldOf(state.schema) })
+      : []
   };
   state.candidates[candidate.id] = candidate;
   pr.candidateId = candidate.id;

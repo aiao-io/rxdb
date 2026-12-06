@@ -1,5 +1,5 @@
 import { lineageLimit, lineageOf, lineageTooLong } from '../approval.js';
-import { applyVerified } from '../changes.js';
+import { applyChanges, applyVerified } from '../changes.js';
 import { commitBatchLimit } from '../commit.js';
 import {
   demand,
@@ -10,10 +10,12 @@ import {
   type Identity,
   type PullRequest,
   type Task,
+  type TaskComparison,
   type Workspace
 } from '../model.js';
+import { compareSummary, compareUpdate, overridesOf } from '../overrides.js';
 import { protectionOf } from '../protection.js';
-import { assertChangesFit, schemaModel } from '../schema.js';
+import { assertChangesFit, schemaModel, systemFieldOf } from '../schema.js';
 import { mainActionOf } from '../submission.js';
 import { authorize, branchMerged, editTask, expected, forkTask, managePr, prFor, taskFor } from './access.js';
 import { notifyNewVersion, notifyRequested, notifySucceeded } from './discussion.js';
@@ -102,7 +104,15 @@ export function taskPlan(state: Workspace, user: Identity, command: Command): Pl
     const original = succeedGuards(state, user, command);
     const { ids, touched } = chainScope(command.commits);
     const content = { shared: { head: state.head, root: state.root }, base: command.base, head: command.base, touched };
-    return { type: 'succeed', ids, content, base: command.base, since: original.base };
+    return {
+      type: 'succeed',
+      ids,
+      content,
+      base: command.base,
+      since: original.base,
+      previousHead: original.head,
+      origin: original.originBase ?? original.base
+    };
   }
   if (command.type !== 'upload' && command.type !== 'fork') return undefined;
   const task = command.type === 'upload' ? registeredTask(state, user, command) : taskFor(state, command.taskId);
@@ -592,6 +602,7 @@ function succeed(state: Workspace, user: Identity, command: Succeed, env: Enviro
     pr.candidateId = null;
     notifySucceeded(state, user.id, pr, env);
   }
+  const trace = traceSuccession(state, user, command, original, pr?.id ?? null, run, env);
   return {
     taskId: command.id,
     head,
@@ -599,8 +610,46 @@ function succeed(state: Workspace, user: Identity, command: Succeed, env: Enviro
     base: command.base,
     previousBase: original.base,
     originBase,
-    prId: pr?.id ?? null
+    prId: pr?.id ?? null,
+    overrides: trace?.overrides ?? 0,
+    mismatches: trace ? trace.counts.added + trace.counts.missing + trace.counts.changed : 0
   };
+}
+/**
+ * 接替的留痕（ADMIN-US-257 步骤三）：服务端按自己存下的版本算出接替分支覆盖了主干的更新的处数（`overrides.ts` 的 `overridesOf()`，起算点是
+ * 原起点）与「与更新前相比」的三类不一致（`compareUpdate()`），写一行只追加的比对；客户端不提交任何比对结果（命令里没有这些字段）。
+ * 接替分支头的内容是新起点时的内容加上本次的版本。留痕输入读不到（被接替分支的头不经过它的起点）时不写，返回 null。
+ */
+function traceSuccession(
+  state: Workspace,
+  user: Identity,
+  command: Succeed,
+  original: Task,
+  prId: string | null,
+  run: Run,
+  env: Environment
+): TaskComparison | null {
+  const facts = preloaded(run.facts.comparison, 'succession trace');
+  if (!facts) return null;
+  const system = systemFieldOf(state.schema);
+  const after = applyChanges(
+    structuredClone(facts.target),
+    command.commits.flatMap(commit => commit.units)
+  );
+  const overrides = facts.trace ? overridesOf({ ...facts.trace, base: facts.target, head: after, system }).length : 0;
+  const comparison: TaskComparison = {
+    taskId: command.id,
+    fromId: original.id,
+    prId,
+    previousBase: original.base,
+    base: command.base,
+    overrides,
+    ...compareSummary(compareUpdate({ base: facts.base, source: facts.source, target: facts.target, after, system })),
+    actorId: user.id,
+    at: env.now
+  };
+  state.comparisons = { ...state.comparisons, [command.id]: comparison };
+  return comparison;
 }
 /**
  * 改名、归档、恢复与删除（ADMIN-US-253，契约 C09「状态与转换」）。判定顺序固定，非所有者因此总是先得到 forbidden（AC#12 与契约矩阵），

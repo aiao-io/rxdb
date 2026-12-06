@@ -2,8 +2,15 @@ import { applyChanges } from '../changes.js';
 import { candidateRecords, sharedRecordsAt, taskRecordsAt } from '../derive.js';
 import { demand, type Records } from '../model.js';
 import { rowAt } from '../records.js';
-import { mergeInputs } from './merge-inputs.js';
-import { noFacts, type Facts, type MergeDeclaration, type ParentContent, type Plan } from './plan.js';
+import { mergeInputs, traceOf } from './merge-inputs.js';
+import {
+  noFacts,
+  type Facts,
+  type MergeDeclaration,
+  type ParentContent,
+  type Plan,
+  type SucceedTrace
+} from './plan.js';
 import type { CommitStore } from './store.js';
 
 /** 三方输入与重新打开线程要比较的历史预览行（生成合并预览与合并用）。 */
@@ -86,13 +93,37 @@ export async function preload(store: CommitStore, plan: Plan): Promise<Facts> {
       onMain: await onMain(store, plan.content.shared, plan.base),
       descends: await descends(store, plan.base, plan.since),
       path: new Set(),
-      content: await parentContent(store, plan.content, plan.content.head)
+      content: await parentContent(store, plan.content, plan.content.head),
+      comparison: await succeedTrace(store, plan)
     };
   }
   if (plan.type === 'inputs') return { ...noFacts, ...(await mergeFacts(store, plan)) };
   if (plan.type === 'records') return { ...noFacts, records: await store.shared() };
   if (plan.type === 'anchor') return { ...noFacts, anchor: await anchorRows(store, plan) };
   return noFacts;
+}
+/**
+ * 接替登记的留痕输入（ADMIN-US-257 步骤三）：被接替分支在起点之后改动到的记录与接替版本改动到的记录，在 B（被接替分支的起点）、S（它的头）
+ * 与 T′（新起点）三处的内容；原起点早于新起点时另带覆盖标注的输入。只读这些记录与两段版本链，成本与两条分支的改动量和起点之间的主干版本数
+ * 有关，与工作台总量无关。被接替分支的头不经过它的起点时为 null（引擎不写比对）。
+ */
+async function succeedTrace(
+  store: CommitStore,
+  plan: Extract<Plan, { type: 'succeed' }>
+): Promise<SucceedTrace | null> {
+  const shared = plan.content.shared;
+  const previous = await store.path(plan.previousHead, plan.since);
+  if (!previous.reached) return null;
+  const changed = await store.changes(previous.links.map(link => link.id));
+  const ids = [
+    ...new Set([...[...changed.values()].flat().map(change => change.entityId), ...plan.content.touched])
+  ].sort();
+  const base = await sharedRecordsAt(store, shared, plan.since, ids);
+  const source = await taskRecordsAt(store, shared, plan.since, plan.previousHead, ids);
+  const target = await sharedRecordsAt(store, shared, plan.base, ids);
+  if (!base || !source || !target) return null;
+  const trace = plan.origin === plan.base ? null : await traceOf(store, plan.base, plan.origin, target, ids);
+  return { base, source, target, trace };
 }
 async function anchorRows(store: CommitStore, plan: Extract<Plan, { type: 'anchor' }>) {
   const { candidate, recordId, shared } = plan;

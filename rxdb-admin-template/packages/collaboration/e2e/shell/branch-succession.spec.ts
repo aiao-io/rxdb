@@ -5,14 +5,19 @@ import {
   accountContext,
   act,
   api,
+  bilingual,
   enterWorkbench,
+  exchangeCommit,
   insertCategory,
   login,
   mergedElsewhere,
+  openPr,
   pushedElsewhere,
+  renameCategory,
   rows,
   scope,
-  state
+  state,
+  t
 } from '../support/index.js';
 
 /**
@@ -35,7 +40,12 @@ test('接替登记改指审核中的变更请求；合并者与管理员替所�
   await login(page, merger);
   await enterWorkbench(page);
   const branch = await pushedElsewhere(page, fixture, merger.id, '移交后更新', insertCategory('移交后更新的分类'));
-  await act(page, fixture.workbench, { type: 'transfer_task', taskId: branch.taskId, toId: editor.id, expectedRevision: 0 });
+  await act(page, fixture.workbench, {
+    type: 'transfer_task',
+    taskId: branch.taskId,
+    toId: editor.id,
+    expectedRevision: 0
+  });
   const other = await accountContext(browser, baseURL, editor);
   await act(other.page, fixture.workbench, {
     type: 'answer_transfer',
@@ -118,3 +128,101 @@ test('接替登记改指审核中的变更请求；合并者与管理员替所�
   await other.context.close();
   await admin.context.close();
 });
+
+test(
+  '接替留痕：更新时保留自己的值记一处「覆盖了主干的更新」，漏掉原分支的一处、多出一处记进「与更新前相比」；审核者在改动上看到标注、被覆盖的主干值与「合并：标题」，只看带标注的可用键盘切换；带自己的原起点或比对结果的接替被拒（AC#2、AC#4 的真栈部分，按 D-30 只在 React 上验收）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.setTimeout(300_000);
+    const fixture = await roleFixture(page.request);
+    const space = fixture.workbench;
+    const { admin: adminAccount, editor, reviewer } = fixture.accounts;
+    const suffix = randomUUID().slice(0, 6);
+    const owner = await accountContext(browser, baseURL, editor);
+    const admin = await accountContext(browser, baseURL, adminAccount);
+    const { policy } = await state(admin.page, fixture, space);
+    // 夹具的主干保护是需要审核：管理员临时改成无需审核、一键合并两次后改回
+    await act(admin.page, space, { type: 'policy', stages: [], expectedVersion: policy.version });
+    const catId = randomUUID();
+    const seed = `留痕原名-${suffix}`;
+    await mergedElsewhere(admin.page, fixture, adminAccount.id, `留痕种子-${suffix}`, insertCategory(seed, catId));
+    const title = `留痕分支-${suffix}`;
+    const branch = await pushedElsewhere(owner.page, fixture, editor.id, title, [
+      ...renameCategory(catId, seed, '我的取值'),
+      ...insertCategory('仅分支的分类')
+    ]);
+    const renamed = `主干改名-${suffix}`;
+    await mergedElsewhere(admin.page, fixture, adminAccount.id, renamed, renameCategory(catId, seed, '主干的取值'));
+    await act(admin.page, space, {
+      type: 'policy',
+      stages: [{ id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] }],
+      expectedVersion: policy.version + 1
+    });
+    const prId = randomUUID();
+    await act(owner.page, space, {
+      type: 'submit',
+      id: prId,
+      taskId: branch.taskId,
+      title,
+      description: '',
+      expectedSource: branch.source
+    });
+    const head = (await state(owner.page, fixture, space)).head;
+    const replay = exchangeCommit(randomUUID(), head, editor.id, title, [
+      ...renameCategory(catId, '主干的取值', '我的取值'),
+      ...insertCategory('更新时新增的分类')
+    ]);
+    const succession = {
+      type: 'succeed',
+      id: randomUUID(),
+      taskId: branch.taskId,
+      expectedHead: branch.source,
+      base: head,
+      commits: [replay]
+    };
+    // 绕过界面带上自己声明的原起点、自己算的比对结果：按多余属性拒绝，分支与变更请求不变
+    for (const extra of [{ originBase: head }, { comparison: { added: 0, missing: 0, changed: 0 } }]) {
+      const refused = await api(owner.page, space, { ...succession, ...extra });
+      expect(refused.body['error']).toBe('invalid');
+    }
+    const result = await act(owner.page, space, succession);
+    expect(result).toMatchObject({ prId, overrides: 1, mismatches: 2 });
+    const [comparison] = await rows<{ counts: Record<string, number>; overrides: number }>(
+      owner.page,
+      fixture,
+      `admin_task_comparisons?${scope(space)}&task_id=eq.${succession.id}&select=counts,overrides`
+    );
+    expect(comparison).toEqual({ counts: { added: 1, missing: 1, changed: 0 }, overrides: 1 });
+    const [pr] = await rows<{ revision: number }>(
+      owner.page,
+      fixture,
+      `admin_prs?${scope(space)}&id=eq.${prId}&select=revision`
+    );
+    await act(owner.page, space, { type: 'candidate', prId, expectedRevision: pr.revision, resolutions: [] });
+
+    await login(page, reviewer);
+    await openPr(page, `${title} · ${t('待审核')}`);
+    const changes = page.getByTestId('pr-changes');
+    const override = changes.locator('[data-testid="diff-flag"][data-flag="overrides-main"]');
+    await expect(override).toHaveCount(1, { timeout: 30_000 });
+    await expect(override).toContainText('主干的取值');
+    await expect(override).toContainText(t('合并：{v0}', { v0: renamed }));
+    await expect(override).not.toContainText('Merge ');
+    await expect(changes.locator('[data-testid="diff-flag"][data-flag="added-on-update"]')).toHaveCount(1);
+    const summary = changes.getByTestId('update-compare-summary');
+    await expect(summary).toHaveAttribute('data-state', 'differs');
+    await expect(summary).toContainText(
+      t('与更新前相比：更新时新增 {v0} 处、消失 {v1} 处、取值不同 {v2} 处', { v0: 1, v1: 1, v2: 0 })
+    );
+    await expect(summary.getByTestId('update-compare-missing')).toHaveCount(1);
+    await expect(summary.getByTestId('update-compare-missing')).toContainText('仅分支的分类');
+    const filter = changes.getByTestId('diff-flag-filter');
+    await expect(filter).toHaveAttribute('aria-pressed', 'false');
+    await filter.focus();
+    await page.keyboard.press('Enter');
+    await expect(changes.getByTestId('diff-flag-filter')).toHaveAttribute('aria-pressed', 'true');
+    await expect(changes.getByTestId('diff-record')).toHaveCount(2);
+    await owner.context.close();
+    await admin.context.close();
+  }
+);

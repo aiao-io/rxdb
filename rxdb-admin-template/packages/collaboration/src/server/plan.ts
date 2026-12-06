@@ -12,6 +12,7 @@ import type {
   SchemaManifest,
   StoredCandidate
 } from '../model.js';
+import type { MainStep } from '../overrides.js';
 import type { IndexedKey, SharedChange } from './store.js';
 
 /** 一个已解决的必须处理线程需要的历史候选行：该候选的最终结果里这些记录的取值。 */
@@ -55,6 +56,11 @@ export interface MergeDeclaration {
   reopen: Reopen[];
   resolutions: Resolution[];
   schema: SchemaManifest;
+  /**
+   * 来源分支的原起点（ADMIN-US-257 步骤三）：生成合并预览时给出，另读主干在「原起点 → 起点」之间的变更算覆盖标注；从未更新过（与起点
+   * 相同或没有）与合并时为 null，不做这段读取
+   */
+  origin: string | null;
 }
 
 /**
@@ -85,7 +91,17 @@ export type Plan =
    * 接替登记（ADMIN-US-256）：同上传，父内容取新起点时被新版本改动到的记录（新起点可以早于当前主干头）；另要核对新起点在主干的第一父链上，
    * 且不早于被接替分支的起点 `since`。
    */
-  | { type: 'succeed'; ids: string[]; content: ParentContent; base: string; since: string }
+  | {
+      type: 'succeed';
+      ids: string[];
+      content: ParentContent;
+      base: string;
+      since: string;
+      /** 被接替分支的头（ADMIN-US-257 步骤三：「与更新前相比」要读它与起点 `since` 之间改动到的记录） */
+      previousHead: string;
+      /** 接替分支的原起点（覆盖标注的起算点，等于新起点时不读主干那一段） */
+      origin: string;
+    }
   /** 生成合并预览（候选、送审、重新打开）与合并：三方输入，见 {@link MergeDeclaration}。 */
   | ({ type: 'inputs' } & MergeDeclaration)
   /** 登记新的数据模式版本：共享分支当前的全部记录，新清单必须让它们全部通过检查。 */
@@ -101,6 +117,11 @@ export interface MergeInputs extends Omit<MergeView, 'merged'> {
   base: Records;
   source: Records;
   target: Records;
+  /**
+   * 覆盖标注的输入（ADMIN-US-257 步骤三）：改动过的记录在原起点时的内容，与主干在「原起点 → 起点」之间各版本对这些记录的变更（由旧到新）；
+   * 没有声明原起点，或原起点不在起点的第一父链上时为 null
+   */
+  trace: { origin: Records; steps: MainStep[] } | null;
 }
 /** 评论锚点所在记录在三处的取值；某处没有这条记录时为 undefined。 */
 export interface AnchorRows {
@@ -134,6 +155,18 @@ export interface Facts {
   previous: Readonly<Record<string, Records>>;
   /** 评论锚点所在记录的三处取值。 */
   anchor: AnchorRows | undefined;
+  /**
+   * 接替登记的留痕输入（ADMIN-US-257 步骤三）：原分支与接替版本改动到的记录在被接替分支起点 B、分支头 S 与新起点 T′ 的内容，以及覆盖标注
+   * 的输入（原起点等于新起点时为 null）；找不到可信共同起点时为 null，不是接替登记时为 undefined。
+   */
+  comparison: SucceedTrace | null | undefined;
+}
+/** 接替登记的留痕输入，见 {@link Facts.comparison}。 */
+export interface SucceedTrace {
+  base: Records;
+  source: Records;
+  target: Records;
+  trace: MergeInputs['trace'];
 }
 /** 不需要任何预加载数据的命令使用的空事实。 */
 export const noFacts: Facts = {
@@ -146,7 +179,8 @@ export const noFacts: Facts = {
   inputs: undefined,
   records: undefined,
   previous: {},
-  anchor: undefined
+  anchor: undefined,
+  comparison: undefined
 };
 
 /**

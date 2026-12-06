@@ -63,6 +63,10 @@ DO $$ BEGIN
     GRANT UPDATE (past_owners, version_authors, transfer_to, transfer_by, transfer_at)
       ON admin_private.task_states TO admin_collaboration;
   END IF;
+  -- 接替比对（ADMIN-US-257 步骤三，202612070257_succession_trace）：只追加
+  IF to_regclass('admin_private.task_comparisons') IS NOT NULL THEN
+    GRANT SELECT, INSERT ON admin_private.task_comparisons TO admin_collaboration;
+  END IF;
 END $$;
 
 -- 行级策略：这些表都开着 RLS，原有策略只给 authenticated 读；专用角色不能绕过 RLS，需要自己的策略才能读写行。

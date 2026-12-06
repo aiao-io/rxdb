@@ -58,6 +58,8 @@ import {
   candidateOf,
   candidateSummaryColumns,
   commentOf,
+  comparisonColumns,
+  comparisonOf,
   invitationOf,
   noticeColumns,
   noticeOf,
@@ -71,6 +73,7 @@ import {
   threadOf,
   type CandidateRow,
   type CommentRow,
+  type ComparisonRow,
   type InvitationRow,
   type NoticeRow,
   type PreviewRow,
@@ -471,11 +474,15 @@ export class CollaborationReader {
    */
   async ownedWork(workspace: WorkspaceEntry, userId: string): Promise<OwnedWork> {
     const scope = this.scope(workspace);
-    const owned = await this.all<Sequenced & Pick<SucceededTaskRow, 'id' | 'succeeded_by' | 'archived_at' | 'deleted_at'>>(
-      'admin_tasks',
-      { ...scope, owner_id: { eq: userId } },
-      ['id', 'seq', 'succeeded_by', 'archived_at', 'deleted_at']
-    );
+    const owned = await this.all<
+      Sequenced & Pick<SucceededTaskRow, 'id' | 'succeeded_by' | 'archived_at' | 'deleted_at'>
+    >('admin_tasks', { ...scope, owner_id: { eq: userId } }, [
+      'id',
+      'seq',
+      'succeeded_by',
+      'archived_at',
+      'deleted_at'
+    ]);
     const live = owned.filter(task => task.succeeded_by === null && task.deleted_at === null);
     const ids = live.map(task => task.id);
     const merged = new Set<string>();
@@ -630,13 +637,14 @@ export class CollaborationReader {
     team: { members: readonly Member[]; policy: Policy }
   ): Promise<PullRequestDetail> {
     const scope = { ...this.scope(workspace), pr_id: { eq: pr.id } };
-    const [candidates, reviews, threads, comments, branch, own] = await Promise.all([
+    const [candidates, reviews, threads, comments, branch, own, comparisons] = await Promise.all([
       this.all<CandidateRow & Sequenced>('admin_candidates', scope, [...candidateSummaryColumns, 'seq']),
       this.all<ReviewRow & Sequenced>('admin_reviews', scope, [...reviewColumns, 'seq']),
       this.all<ThreadRow & Sequenced>('admin_threads', scope, threadColumns),
       this.all<CommentRow & Sequenced>('admin_comments', scope, commentColumns),
       this.all<BranchPrRow>('admin_prs', { ...this.scope(workspace), task_id: { eq: pr.taskId } }, branchPrColumns),
-      this.branchRow(workspace, pr.taskId)
+      this.branchRow(workspace, pr.taskId),
+      this.all<ComparisonRow & Sequenced>('admin_task_comparisons', scope, [...comparisonColumns, 'seq'])
     ]);
     const { chain, tooLong } = await this.lineage(workspace, own);
     const others = [...branch, ...(await this.originPrs(workspace, chain))].filter(row => row.id !== pr.id);
@@ -654,6 +662,7 @@ export class CollaborationReader {
       threads: threads.map(thread =>
         threadOf(thread, comments.filter(comment => comment.thread_id === thread.id).map(commentOf))
       ),
+      comparisons: comparisons.map(comparisonOf),
       governance: {
         ...branchGovernance(
           members,

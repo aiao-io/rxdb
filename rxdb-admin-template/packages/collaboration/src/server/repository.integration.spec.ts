@@ -55,6 +55,8 @@ const privateTables = [
   'refs',
   'prs',
   'candidates',
+  // 接替比对（ADMIN-US-257，202612070257）
+  'task_comparisons',
   'reviews',
   'threads',
   'comments',
@@ -101,6 +103,8 @@ const workspaceTables = [
   'admin_private.notifications',
   'admin_private.threads',
   'admin_private.reviews',
+  // 接替比对（ADMIN-US-257，202612070257）
+  'admin_private.task_comparisons',
   'admin_private.candidates',
   'admin_private.prs',
   'admin_private.refs',
@@ -776,7 +780,8 @@ describe('PostgreSQL transaction and RLS boundary', () => {
            ('admin_private','prs'),('admin_private','candidates'),('admin_private','reviews'),('admin_private','threads'),
            ('admin_private','comments'),('admin_private','notifications'),('admin_private','invitations'),
            ('admin_private','operations'),('admin_private','schemas'),('admin_private','record_keys'),
-           ('admin_private','task_states'),
+           ('admin_private','task_states'),('admin_private','task_comparisons'),
+           ('public','admin_task_comparisons'),
            ('public','admin_shared'),('public','shared_records'),('public','admin_audit'),
            ('public','admin_changes'),('public','admin_workspace_versions'),('public','admin_workspaces'),
            ('public','admin_members'),('public','admin_invitations'),('public','admin_tasks'),('public','admin_prs'),
