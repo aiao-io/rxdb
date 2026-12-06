@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { workbenchHome } from '../../src/client/space-directory.js';
 import { roleFixture } from '../fixtures.js';
 import {
   accountMenu,
@@ -29,8 +30,8 @@ import {
  * 工作台路由与会话、离线的三端用例（ADMIN-US-237 AC#5、AC#8、AC#9、AC#10，D-25 改写）：三个 Playwright 项目跑同一份文件。
  */
 
-/** 工作台的第一个实体页（站点根在概览交付之前落到这里）。 */
-const firstEntityPage = /\/entities\/[^/]+\/[^/?#]+$/;
+/** 工作台的首页：站点根落到概览（ADMIN-US-247 AC#10）。 */
+const homePage = new RegExp(`${workbenchHome}$`);
 
 /** 打开着的表单（原生对话框或 ARIA 对话框）。 */
 const openForm = (page: Page) => page.locator('dialog[open], [role="dialog"]');
@@ -214,7 +215,7 @@ test(
     // 同一个账号再登录：验证码用过即失效，签出一个新的
     await login(page, await freshOtp(page.request, fixture.accounts.admin));
     await enterWorkbench(page);
-    await expect(page).toHaveURL(firstEntityPage);
+    await expect(page).toHaveURL(homePage);
     expect(workbenchTabs(await tabUrls(page)).filter(url => /\/(history|changes)/.test(url))).toEqual([]);
   }
 );

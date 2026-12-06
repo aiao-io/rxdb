@@ -1526,6 +1526,8 @@ test('授权快照还没取到时写入口全关、联网取到即放开；断�
   });
   await login(page, fixture.admin);
   await enterWorkbench(page);
+  // 站点根落到概览（ADMIN-US-247 AC#10）：经侧栏进入第一个实体页
+  await openView(page, '分支');
   await expect(editor(page)).toBeVisible();
   await expect(writeBlocked(page)).toHaveText('还没取到授权：暂时不能新增、编辑或删除');
   await expect(addButton(page)).toHaveCount(0);

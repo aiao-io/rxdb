@@ -83,7 +83,11 @@ test(
     await openBranch(page, '调价');
     await expect(gate(other)).toHaveCount(0, { timeout: 30_000 });
     await expect(branchChip(other)).toContainText(t('分支：{v0}', { v0: '调价' }), { timeout: 30_000 });
-    for (const tab of [page, other]) await expectNoUndo(tab);
+    // 先等两页的 ↑N 都随切回读到 2：另一页的芯片先换分支名、后补数字，在这之前读下的芯片文字不是切回后的状态
+    for (const tab of [page, other]) {
+      await expectUnpushed(tab, 2);
+      await expectNoUndo(tab);
+    }
     // 新保存的那 1 条可以撤销
     await createRecord(page, '资产分类', { 分类名: '甲新的' });
     await expectUnpushed(page, 3);

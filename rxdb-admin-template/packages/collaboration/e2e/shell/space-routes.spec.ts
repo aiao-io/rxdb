@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { deliveredSpaceRoutes, encodeSpaceId } from '../../src/client/space-directory.js';
+import { deliveredSpaceRoutes, encodeSpaceId, workbenchHome } from '../../src/client/space-directory.js';
 import { roleFixture } from '../fixtures.js';
 import {
   accountMenu,
@@ -37,21 +37,16 @@ const menuKeys = deliveredSpaceRoutes.flatMap(route => (route.menu ? [route.menu
 const settingsKeys = deliveredSpaceRoutes.flatMap(route => (route.menu?.group === 'settings' ? [route.menu.key] : []));
 /** 没有 manage 的成员看到的菜单项。 */
 const memberMenuKeys = menuKeys.filter(key => !settingsKeys.includes(key));
-/** 工作台的第一个实体页（站点根在概览交付之前落到这里）。 */
-const firstEntityPage = /\/entities\/[^/]+\/[^/?#]+$/;
+/** 工作台的首页：站点根落到概览（ADMIN-US-247 AC#10）。 */
+const homePage = new RegExp(`${workbenchHome}$`);
 
 /** 侧栏里工作台菜单项的标识，按出现顺序。 */
 function sidebarKeys(page: Page) {
   return page
     .locator('[data-testid^="space-"]')
-    .evaluateAll(nodes =>
-      nodes
-        .map(node => (node as HTMLElement).dataset['testid']!)
-        .filter(id =>
-          /^space-(my-changes|changes|branches|history|audit|notifications|backup|members|invite|invitations|protection)$/.test(
-            id
-          )
-        )
+    .evaluateAll(
+      (nodes, keys) => nodes.map(node => (node as HTMLElement).dataset['testid']!).filter(id => keys.includes(id)),
+      menuKeys
     );
 }
 
@@ -65,7 +60,7 @@ test(
       const tab = context ? await context.newPage() : page;
       await login(tab, account);
       await enterWorkbench(tab);
-      await expect(tab).toHaveURL(firstEntityPage);
+      await expect(tab).toHaveURL(homePage);
       expect(new URL(tab.url()).pathname).not.toContain(encodeSpaceId(fixture.workbench));
       await expect(tab.getByTestId('shell-location')).toHaveCount(0);
       await expect(tab.getByTestId('space-switcher')).toHaveCount(0);
@@ -74,7 +69,7 @@ test(
       await expect(tab.getByTestId('account-menu')).not.toContainText(t('接受邀请'));
       await tab.keyboard.press('Escape');
       await tab.goto('/s');
-      await expect(tab).toHaveURL(firstEntityPage);
+      await expect(tab).toHaveURL(homePage);
       await context?.close();
     }
   }
@@ -161,7 +156,7 @@ test(
     expect(change).toMatch(/^\/changes\/[^/]+$/);
     for (const legacy of ['/collaboration', '/s']) {
       await page.goto(legacy);
-      await expect(page).toHaveURL(firstEntityPage);
+      await expect(page).toHaveURL(homePage);
     }
     await page.goto(`/s/${old}/changes`);
     await expect(page).toHaveURL(/\/changes$/);
@@ -239,7 +234,7 @@ test(
     await expectInviteState(guest, 'joinable');
     await guest.getByTestId('invite-join').click();
     await enterWorkbench(guest);
-    await expect(guest).toHaveURL(firstEntityPage);
+    await expect(guest).toHaveURL(homePage);
     // 受邀为只读与评论：不是管理员，侧栏没有成员页
     await expect.poll(() => sidebarKeys(guest)).toEqual(memberMenuKeys);
     await invitedContext.close();
@@ -314,18 +309,13 @@ test(
       await expect(page.getByTestId('local-data-banner')).toBeVisible();
       await expect(page.getByTestId('workbench-sync-group')).toHaveCount(0);
     }
-    // 过渡重定向：工作台的概览与搜索交付之前到本机数据的同名页面（备份页 /backup 已是工作台的页面，ADMIN-US-268）
-    for (const path of ['/dashboard', '/search']) {
-      await page.goto(`${path}?q=1`);
-      await expect(page).toHaveURL(new RegExp(`/local${path}\\?q=1$`));
-    }
     // 只用键盘走到「回到工作台」
     const back = page.getByTestId('local-data-back');
     for (let step = 0; step < 80 && !(await back.evaluate(node => node === document.activeElement)); step++)
       await page.keyboard.press('Tab');
     await expect(back).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(firstEntityPage);
+    await expect(page).toHaveURL(homePage);
     await enterWorkbench(page);
   }
 );
@@ -352,7 +342,7 @@ test(
       await expect(tab).toHaveURL(/\/local$/);
       await expect(tab.getByTestId('local-data-banner')).toBeVisible();
       await tab.getByTestId('local-data-back').click();
-      await expect(tab).toHaveURL(firstEntityPage);
+      await expect(tab).toHaveURL(homePage);
       await enterWorkbench(tab);
       await expect(tab.getByTestId('space-loading')).toHaveCount(0);
       await expect(tab.getByTestId('space-unavailable')).toHaveCount(0);
