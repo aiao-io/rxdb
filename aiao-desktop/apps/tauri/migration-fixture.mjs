@@ -338,8 +338,14 @@ function readCrossSchemaWorkspace(path) {
 }
 
 const d28WindowsInstallers = [
-  'c872f50d578753f3dbb582e6fe97de7607d57b76ed474925f3c61fcbffaa52d7',
-  '2285e264c309b1fc6f365c07d5595eb683fc61aca073d395b491ded454900b9a'
+  [
+    'c872f50d578753f3dbb582e6fe97de7607d57b76ed474925f3c61fcbffaa52d7',
+    '2285e264c309b1fc6f365c07d5595eb683fc61aca073d395b491ded454900b9a'
+  ],
+  [
+    'c872f50d578753f3dbb582e6fe97de7607d57b76ed474925f3c61fcbffaa52d7',
+    'ba9d393575f067585bdb99129f63438188d74a18e169e60d228e644e5a983a89'
+  ]
 ];
 const legacySilentSampleSha256 = '5a61c49d16a44c9f5b10bdb30ffcb39d4f9de19011be21e33423e36720118f30';
 const currentLofiSampleSha256 = '221022426b7758f4869005eadcc3e1e460188364cac98912ae585c8080bbe823';
@@ -370,13 +376,8 @@ function inspectWindowsGeneration(workspace, generation, expectedSchema) {
 }
 
 function windowsSampleReplacement(candidates, old, migrated) {
-  if (
-    !isDeepStrictEqual(
-      candidates.map(item => item.sha256),
-      d28WindowsInstallers
-    )
-  )
-    return null;
+  const installers = candidates.map(item => item.sha256);
+  if (!d28WindowsInstallers.some(pair => isDeepStrictEqual(installers, pair))) return null;
   const { sample: source } = old;
   const { sample: target } = migrated;
   if (source?.sha256 !== legacySilentSampleSha256) return null;

@@ -4,9 +4,9 @@
 
 ## 可用候选包
 
-安装与同 schema 生命周期验收使用同步最新地图修订后重打的 `0.1.1` → `0.1.2` 双版本套件（`6ecd2ebc3`）。两包都保留卸载保护，内嵌应用是 x64，应用标识相同，PE 版本分别为 `0.1.1.0` 和 `0.1.2.0`。从两份安装器解包的 EXE 已与 [macOS 候选](../evidence/2026-12-06/macos-offline-kit-maps-streamline-candidate.json) 核对内嵌入口 `main-RPPY4NCI.js`、样式 `styles-CXDPLDLF.css`、音乐和应用商店按需块及初始工作区卷。不要混用此前的同版本旧包。两包均未正式签名，前端和实际内嵌的工作区 schema（`2026120502`）相同，适合安装和同 schema 的升级流程演练；另有下文的真实旧包升级及合成故障夹具，官方更新源单独验收。[安装器文件与 SHA-256](../evidence/2026-12-06/windows-native-maps-streamline-candidate-pair.json)
+安装与同 schema 生命周期验收使用包含原生启动重试的 `0.1.1` → `0.1.2` 双版本套件（`2e67cc95f`）。两包都保留运行中禁止覆盖和卸载删库保护，内嵌应用是 x64，应用标识相同，PE 版本为 `0.1.1.0` 和 `0.1.2.0`。解包的 EXE 已与 [macOS 当前候选](../evidence/2026-12-06/macos-inactive-window-paint.json) 核对入口 `main-6JRYQMC3.js`、样式、schema 模块和初始工作区卷。两包均未正式签名，实际 schema 都是 `2026120502`；不同 schema 或故障重试另按下文验收。不要混用同版本旧包。[安装器文件与 SHA-256](../evidence/2026-12-06/windows-native-current-startup-candidate-pair.json)
 
-候选存放在仓库的 `dist/aiao-desktop/windows-lifecycle-6ecd2ebc3/`。将两份安装器一并带到授权测试机；该目录是本地构建输出，不是下载地址。复制后先在该目录用 PowerShell 核对摘要：
+候选存放在仓库的 `dist/aiao-desktop/windows-lifecycle-2e67cc95f/`。将两份安装器一并带到授权测试机；该目录是本地构建输出，不是下载地址。复制后先在该目录用 PowerShell 核对摘要：
 
 ```powershell
 Get-FileHash -LiteralPath '.\Aiao Desktop Workspace Test_0.1.1_x64-setup.exe', '.\Aiao Desktop Workspace Test_0.1.2_x64-setup.exe' -Algorithm SHA256
@@ -36,7 +36,7 @@ Get-FileHash -LiteralPath '.\Aiao Desktop Workspace Test_0.1.1_x64-setup.exe', '
 
 ## 真实旧安装包 → 新安装包：验证成功迁移
 
-[当前跨 schema 安装器证据](../evidence/2026-12-06/windows-cross-schema-maps-streamline-handoff.json)锁定历史 `0.1.1 / main-PXDCIVA2.js / 2026120101` → 当前 `0.1.2 / main-RPPY4NCI.js / 2026120502`。两份安装器的应用标识相同，解包后的 x64 EXE 实际包含各自的 Web 入口和不同 schema 模块。两份包已放到 `dist/aiao-desktop/windows-lifecycle-schema-20261201-to-20261205-6ecd2ebc3/`。**同名同版本不代表相同构建**；用上面的 PowerShell 命令逐项对照这里的摘要，不使用前文同 schema 套件的 `0.1.1`。搭配 `main-VEPZNKIZ.js` 的[上一套组合](../evidence/2026-12-06/windows-cross-schema-handoff.json)保留用于回溯。
+[当前跨 schema 安装器证据](../evidence/2026-12-06/windows-cross-schema-current-startup-handoff.json)锁定历史 `0.1.1 / main-PXDCIVA2.js / 2026120101` → 当前 `0.1.2 / main-6JRYQMC3.js / 2026120502`。两份安装器的应用标识相同，解包后的 x64 EXE 实际包含各自的 Web 入口和不同 schema 模块。两份包已放到 `dist/aiao-desktop/windows-lifecycle-schema-20261201-to-20261205-2e67cc95f/`。**同名同版本不代表相同构建**；用上面的 PowerShell 命令逐项对照这里的摘要，不使用前文同 schema 套件的 `0.1.1`。搭配 `main-RPPY4NCI.js` 的[上一套组合](../evidence/2026-12-06/windows-cross-schema-maps-streamline-handoff.json)保留用于回溯。
 
 1. 另开一个干净的隔离测试账户或恢复到初始设备快照。安装该 `0.1.1`，由旧应用自己创建工作区。在内置 TextEdit 保存 `Native-Only.txt`、切换深色外观，再正常退出。记录原生界面、文稿正文摘要、基础库摘要和 schema `2026120101`；工作区登记不得已有活动代际。不要导入或改写数据库制造这个起点。
 2. 不卸载旧版、不重置工作区，用匹配摘要的 `0.1.2` 原位升级应用，然后启动。记录版本、原生窗口和同一工作区可否读回正文及深色设置；正常退出并再次启动复验。
@@ -45,7 +45,7 @@ Get-FileHash -LiteralPath '.\Aiao Desktop Workspace Test_0.1.1_x64-setup.exe', '
 从 Windows 带回的只读取证副本必须保留末两级 `io.aiao.desktop.workspace-test/workspace`，且只含合成验收数据。升级前（步骤 1）即保存旧库回执，不可用升级后残留的基础库回填。可以在另一台已有 Node 26 的取证主机跑命令，Windows 不必安装开发工具。为避免 Nx 日志混入回执，保留完整输出，在交付前提取实际脚本输出的单个 JSON 对象：
 
 ```bash
-PAIR=aiao-desktop/requirements/evidence/2026-12-06/windows-cross-schema-maps-streamline-handoff.json
+PAIR=aiao-desktop/requirements/evidence/2026-12-06/windows-cross-schema-current-startup-handoff.json
 pnpm nx run aiao-desktop-tauri:capture-cross-schema-source -- "$OLD_WORKSPACE" "$PAIR"
 # 首次正常退出后：另存 JSON 为 FIRST_JSON。
 pnpm nx run aiao-desktop-tauri:verify-cross-schema-upgrade -- "$UPGRADED_WORKSPACE" "$PAIR" "$PRE_UPGRADE_JSON"
@@ -53,11 +53,11 @@ pnpm nx run aiao-desktop-tauri:verify-cross-schema-upgrade -- "$UPGRADED_WORKSPA
 pnpm nx run aiao-desktop-tauri:verify-cross-schema-upgrade -- "$REOPENED_WORKSPACE" "$PAIR" "$PRE_UPGRADE_JSON" "$FIRST_JSON"
 ```
 
-重开回执绑定同一安装器对、升级前回执和首轮回执，并要求活动代际、文件体索引及目录索引与首轮相同。取证工具只读校验两库、登记、原库与文件体摘要、原目录项及内容引用、文稿字节和深色外观。只有上述锁定的安装器对才允许 [D-28](../decisions.md#d-28文件类型关联与打开方式) 在原位置替换字节完全匹配旧静音样例的 `Music/lofi-loop.mp3`；同名、同长度但已编辑的文件不在例外内。已清空的备份导出暂存目录允许保留，残留归档不允许。`runtime: not-verified` 表示仍需实机界面、安装结果和两次正常关闭的证据。 [旧版落盘工具演练与负例](../evidence/2026-12-06/windows-cross-schema-verifier-rehearsal.json)不计实际迁移，也不能代替新版升级前回执。
+重开回执绑定同一安装器对、升级前回执和首轮回执，并要求活动代际、文件体索引及目录索引与首轮相同。取证工具只读校验两库、登记、原库与文件体摘要、原目录项及内容引用、文稿字节和深色外观。只有取证工具内锁定的当前或历史安装器对才允许 [D-28](../decisions.md#d-28文件类型关联与打开方式) 在原位置替换字节完全匹配旧静音样例的 `Music/lofi-loop.mp3`；同名、同长度但已编辑的文件不在例外内。已清空的备份导出暂存目录允许保留，残留归档不允许。`runtime: not-verified` 表示仍需实机界面、安装结果和两次正常关闭的证据。 [旧版落盘工具演练与负例](../evidence/2026-12-06/windows-cross-schema-verifier-rehearsal.json)不计实际迁移，也不能代替新版升级前回执。
 
 ## 用合成旧库验证迁移失败与原地重试
 
-用同一 Web 产物打包的两份候选虽然应用版本不同，但数据库 schema 相同，直接互相安装不会触发迁移。`main-RPPY4NCI.js` 的实际 schema 是 `2026120502`；后续套件按各自冻结 Web 提交的 `schema-fingerprint.snapshot.json` 核对版本，不沿用旧包值。下述**合成旧库**补测 US-012 #3 的失败、保留和重试，不代替真实旧版安装器到新版的升级。相同夹具的 [macOS 原生演练](../evidence/2026-12-05/macos-native-legacy-migration-rehearsal.json)已验证：失败时活动指针未切换；解除故障后实际执行主目录迁移，原文稿字节不变。
+用同一 Web 产物打包的两份候选虽然应用版本不同，但数据库 schema 相同，直接互相安装不会触发迁移。当前 `main-6JRYQMC3.js` 的实际 schema 是 `2026120502`；后续套件按各自冻结 Web 提交的 `schema-fingerprint.snapshot.json` 核对版本，不沿用旧包值。下述**合成旧库**补测 US-012 #3 的失败、保留和重试，不代替真实旧版安装器到新版的升级。相同夹具的 [macOS 原生演练](../evidence/2026-12-05/macos-native-legacy-migration-rehearsal.json)已验证：失败时活动指针未切换；解除故障后实际执行主目录迁移，原文稿字节不变。
 
 被测候选的 schema 为 `2026120502` 时，可直接使用本地 `dist/aiao-desktop/windows-migration-fault-fixture-2026120502/windows-migration-fault-fixture-2026120502.zip`，不用在 Windows 安装 Node 或重造夹具。用 `Get-FileHash -Algorithm SHA256` 核对[归档摘要](../evidence/2026-12-06/windows-migration-fault-fixture-handoff.json)，解压到隔离目录并核对 `fixture.json` 的摘要，再从第 3 步开始。它与上节的安装器是两个独立交付物；只在 Windows 实测后才登记这条路径通过。
 

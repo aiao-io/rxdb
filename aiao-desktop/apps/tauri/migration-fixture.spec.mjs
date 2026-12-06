@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import windowsPair from '../../requirements/evidence/2026-12-06/windows-cross-schema-maps-streamline-handoff.json' with { type: 'json' };
+import windowsPair from '../../requirements/evidence/2026-12-06/windows-cross-schema-current-startup-handoff.json' with { type: 'json' };
+import previousWindowsPair from '../../requirements/evidence/2026-12-06/windows-cross-schema-maps-streamline-handoff.json' with { type: 'json' };
 import schemaSnapshot from '../web/src/app/data/schema-fingerprint.snapshot.json' with { type: 'json' };
 import { lofiLoopBytes } from '../web/src/app/disk/formats/lofi-loop.ts';
 import { stubFile } from '../web/src/app/disk/formats/stubs.ts';
@@ -400,21 +401,44 @@ function replaceWindowsFactorySample(source, bytes) {
   db.exec(`UPDATE "storage$storage_file_meta" SET opfs_path='replacement.mp3' WHERE id='sample'`);
 }
 
-test('Windows 仅为锁定安装器对允许 D-28 替换样例，替换字节和原目录身份必须正确', t => {
+function checkFactorySampleReplacement(t, approvedPair) {
   const { source, pin } = crossSchemaFixture(t);
   addWindowsFactorySample(source, false);
-  const baseline = captureCrossSchemaSource(source, windowsPair);
+  const baseline = captureCrossSchemaSource(source, approvedPair);
   const otherBaseline = captureCrossSchemaSource(source, pin);
   activate(source, 2026120502);
-  assert.throws(() => verifyCrossSchemaUpgrade(source, windowsPair, baseline), /factory sample digest/u);
+  assert.throws(() => verifyCrossSchemaUpgrade(source, approvedPair, baseline), /factory sample digest/u);
   replaceWindowsFactorySample(source, Buffer.from('Not the official sample'));
-  assert.throws(() => verifyCrossSchemaUpgrade(source, windowsPair, baseline), /factory sample digest/u);
+  assert.throws(() => verifyCrossSchemaUpgrade(source, approvedPair, baseline), /factory sample digest/u);
   writeFileSync(join(source, activeBodies, 'replacement.mp3'), lofiLoopBytes());
-  assert.equal(verifyCrossSchemaUpgrade(source, windowsPair, baseline).preservedDesktopFileRows, 5);
+  assert.equal(verifyCrossSchemaUpgrade(source, approvedPair, baseline).preservedDesktopFileRows, 5);
   assert.throws(() => verifyCrossSchemaUpgrade(source, pin, otherBaseline), /original file body/u);
   using db = new DatabaseSync(join(source, activeDb));
   db.exec(`UPDATE "desktop$desktop_file" SET id='different-factory' WHERE id='factory'`);
-  assert.throws(() => verifyCrossSchemaUpgrade(source, windowsPair, baseline), /original desktop entry/u);
+  assert.throws(() => verifyCrossSchemaUpgrade(source, approvedPair, baseline), /original desktop entry/u);
+}
+
+test('当前 Windows 仅为锁定安装器对允许 D-28 替换样例，内容和原目录身份必须正确', t => {
+  checkFactorySampleReplacement(t, windowsPair);
+});
+
+test('保留历史 Windows 安装器对的 D-28 取证能力', t => {
+  checkFactorySampleReplacement(t, previousWindowsPair);
+});
+
+test('当前 Windows D-28 不接纳单独替换任一安装器的组合', t => {
+  const { source } = crossSchemaFixture(t);
+  addWindowsFactorySample(source, false);
+  const mismatched = windowsPair.candidates.map((_, index) => {
+    const pair = structuredClone(windowsPair);
+    pair.candidates[index].installer.sha256 = sha256(`different installer ${index}`);
+    return { pair, baseline: captureCrossSchemaSource(source, pair) };
+  });
+  activate(source, schemaSnapshot.version);
+  replaceWindowsFactorySample(source, lofiLoopBytes());
+  for (const { pair, baseline } of mismatched) {
+    assert.throws(() => verifyCrossSchemaUpgrade(source, pair, baseline), /original file body/u);
+  }
 });
 
 test('Windows 不允许 D-28 覆盖同长度但已编辑的用户音乐', t => {

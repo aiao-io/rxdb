@@ -70,6 +70,8 @@ macOS 发行构建已隔离每次运行的 Cargo 缓存，并在编译与打包�
 
 [macOS 后台白窗对照](../evidence/2026-12-06/macos-inactive-window-paint.json)随后用真实安装候选复现并修复：默认策略 4/4、`throttle` 3/3 白窗，禁用 macOS 主窗口的后台节流后 4/4 显示登录页，无需激活。已另备修复的 `0.1.2` 与空 HOME；它不是此前验收过的旧候选，也尚未执行整机断网首启或重开。
 
+[Windows 当前双版本](../evidence/2026-12-06/windows-native-current-startup-candidate-pair.json)已跟进同一 Web 入口，核对解包 EXE、数据模块、初始卷与安装器保护；[真实跨 schema 组合](../evidence/2026-12-06/windows-cross-schema-current-startup-handoff.json)保留历史 `0.1.1`，只更新目标 `0.1.2`。Windows 设备仍待执行安装、迁移与升级验收，未签名候选不算发行物。
+
 ## 剩余验收顺序
 
 1. **当前 Mac**：用已暂存的 arm64 `0.1.2` 候选，在整机断网下从空工作区首启、保存文稿、正常退出，再断网重开并读回。同机即可，不要求第二台 Mac。Web 回环和主进程禁网是另外两项证据，不能替代这里的整机断网。已通过的跨 schema 读回与退出使用另一份 HOME，不占用空工作区。
