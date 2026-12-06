@@ -588,6 +588,8 @@ async function main() {
     for (let i = 0; i < 3; i++)
       await post(warm.url, admin, { type: 'subscribe', prId: seedId('p', 0), subscribed: true });
 
+    // 每段测量之前先 VACUUM ANALYZE：统计信息过期会主导毫秒级命令的差异（ADMIN-US-218 AC#1 的结论）
+    await owner.query('VACUUM ANALYZE');
     // 4. 普通命令：评论、审核（退回修改）、已读、成员变更，各 samples 次。审核要有审批阶段：临时换成默认的一个审核阶段，测完换回
     const policy = (
       await owner.query('SELECT policy_version FROM admin_private.workspaces WHERE team_id = $1', [seed.teamId])
@@ -666,6 +668,8 @@ async function main() {
     report.ordinary = Object.fromEntries(Object.entries(ordinary).map(([type, values]) => [type, stats(values)]));
     log('ordinary', JSON.stringify(report.ordinary));
 
+    // 每段测量之前先 VACUUM ANALYZE：统计信息过期会主导毫秒级命令的差异（ADMIN-US-218 AC#1 的结论）
+    await owner.query('VACUUM ANALYZE');
     // 5. 推送上传与一键合并到主干，改 5 条与 100 条：每轮新分支从主干头起步（登记经命令，不计时），上传与 merge_branch 经 Edge 计时。
     //    改 5 条的各轮另记工作台存储用量（配额口径）与数据库体积的增量
     const usage = async () =>
@@ -722,10 +726,14 @@ async function main() {
       log(`push ${size}`, JSON.stringify({ upload: report[`upload${size}`], oneClick: report[`oneClick${size}`] }));
     }
 
+    // 每段测量之前先 VACUUM ANALYZE：统计信息过期会主导毫秒级命令的差异（ADMIN-US-218 AC#1 的结论）
+    await owner.query('VACUUM ANALYZE');
     // 6. 合并之后的团队页：最近一窗里是复测自己的分支与变更请求
     report.teamPage.after = await teamPage();
     log('teamPage after', JSON.stringify(report.teamPage.after));
 
+    // 每段测量之前先 VACUUM ANALYZE：统计信息过期会主导毫秒级命令的差异（ADMIN-US-218 AC#1 的结论）
+    await owner.query('VACUUM ANALYZE');
     // 7. 合并已推送的分支，合并总量一档：分支登记与上传经命令（不计入），merge_branch 在测量模式的通道上测 Edge CPU 与内存
     report.cap = {};
     for (const tier of capTiers) {
@@ -757,6 +765,8 @@ async function main() {
       };
       log(`cap ${tier}`, JSON.stringify(report.cap[tier]));
     }
+    // 每段测量之前先 VACUUM ANALYZE：统计信息过期会主导毫秒级命令的差异（ADMIN-US-218 AC#1 的结论）
+    await owner.query('VACUUM ANALYZE');
     // 8. 起点落后 100 个版本的分支：生成合并预览并合并（merge_branch 一条命令）。每个样本在当时的主干头上开一条分支、推送改 100 条的
     //    版本（经命令，不计时），再批量写下 100 个改 5 条的主干版本（与造数同一个写法），然后合并：起点恰好落后 100 个版本，中间的主干版本
     //    与目标规模的历史同形。前一半在复用通道上测耗时、后一半在测量模式的通道上测 Edge CPU 与内存；规模种子只改资产价格，这里与前面
@@ -765,6 +775,8 @@ async function main() {
     const behindResource = [];
     const behindTotal = samples * 2;
     for (let k = 0; k < behindTotal; k++) {
+      // 这一段里主干每个样本长 100 个版本：每 50 个样本重新收集一次统计信息（相当于 autovacuum 的 ANALYZE）
+      if (k > 0 && k % 50 === 0) await owner.query('ANALYZE');
       const head = (await headSeq(owner)).id;
       const taskId = randomUUID();
       const commit = await editCommit(owner, head, window((k % 100) * 100, 100), 'text', `G${k}`);
