@@ -228,6 +228,7 @@ test(
     await login(page, admin);
     await enterWorkbench(page);
     const yi = await accountContext(browser, baseURL, merger);
+    await enterWorkbench(yi.page);
     const bing = await accountContext(browser, baseURL, editor);
     const reviewerSide = await accountContext(browser, baseURL, reviewer);
     // 乙：合并者升为管理员（持有 manage）
@@ -243,11 +244,12 @@ test(
       active: true,
       expectedGeneration: member.generation
     });
-    // 主干先有至少 3 个版本：配额要同时满足「差 1 个到 80%」与「越线之后仍低于配额」（丙随后照常推送）
-    const author: Side = { page: bing.page, id: editor.id };
+    // 主干先有至少 3 个版本：配额要同时满足「差 1 个到 80%」与「越线之后仍低于配额」（丙随后照常推送）。铺底的分支由乙写，丙的本人份额
+    // （配额的 20%）留给他随后的推送
+    const author: Side = { page: yi.page, id: merger.id };
     while ((await usageRow(page, fixture)).versions < 3) {
       const request = await submitted(author, fixture, `铺底-${randomUUID().slice(0, 6)}`);
-      await act(yi.page, space, { ...merge(request), type: 'approve_merge', reason: '', expectedRevision: 0 });
+      await act(page, space, { ...merge(request), type: 'approve_merge', reason: '', expectedRevision: 0 });
     }
     const pending = await submitted(author, fixture, `越线-${randomUUID().slice(0, 6)}`);
     await act(reviewerSide.page, space, approval(pending));
@@ -322,9 +324,10 @@ test(
     const bing = await accountContext(browser, baseURL, editor);
     const mergerSide = await accountContext(browser, baseURL, merger);
     const reviewerSide = await accountContext(browser, baseURL, reviewer);
-    const author: Side = { page: bing.page, id: editor.id };
+    // 铺底与待合并的分支由合并者写：丙与甲的本人份额（配额的 20%）留给他们随后的推送，被拒的是工作台的主干版本数
+    const author: Side = { page: mergerSide.page, id: merger.id };
     const first = await submitted(author, fixture, `铺底-${randomUUID().slice(0, 6)}`);
-    await act(mergerSide.page, space, { ...merge(first), type: 'approve_merge', reason: '', expectedRevision: 0 });
+    await act(page, space, { ...merge(first), type: 'approve_merge', reason: '', expectedRevision: 0 });
     const pending = await submitted(author, fixture, `待合并-${randomUUID().slice(0, 6)}`);
     await act(reviewerSide.page, space, approval(pending));
     const used = (await usageRow(page, fixture)).versions;
@@ -366,7 +369,7 @@ test(
       mentions: []
     });
     // 合并照常（不判定配额），丙拉取照常，用量区如实显示超过 100%
-    await act(mergerSide.page, space, merge(pending));
+    await act(page, space, merge(pending));
     await pullBranch(bing.page);
     await expect.poll(async () => (await usageRow(page, fixture)).versions).toBe(used + 1);
     await page.getByTestId('space-usage').click();
@@ -465,8 +468,9 @@ test('绕过界面（AC#6）：已达配额时编辑者的上传以超过配额�
   const viewerSide = await accountContext(browser, baseURL, viewer);
   const mergerSide = await accountContext(browser, baseURL, merger);
   // 主干先有 1 个版本，再把配额设成正好用满
-  const first = await submitted({ page: editorSide.page, id: editor.id }, fixture, `铺底-${randomUUID().slice(0, 6)}`);
-  await act(mergerSide.page, space, { ...merge(first), type: 'approve_merge', reason: '', expectedRevision: 0 });
+  // 铺底的分支由合并者写：编辑者的本人份额不先用掉，绕过界面的上传被拒在工作台的主干版本数上
+  const first = await submitted({ page: mergerSide.page, id: merger.id }, fixture, `铺底-${randomUUID().slice(0, 6)}`);
+  await act(page, space, { ...merge(first), type: 'approve_merge', reason: '', expectedRevision: 0 });
   await setQuota(page.request, space, { versions: (await usageRow(page, fixture)).versions, storage: null });
   const before = await usageRow(page, fixture);
   const { head, tasks } = await state(page, fixture, space);
