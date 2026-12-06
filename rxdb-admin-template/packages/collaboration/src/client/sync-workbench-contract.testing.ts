@@ -113,6 +113,7 @@ export function installSpaceAccessFixture(granted: readonly Permission[]): SyncW
     takeLocalCopyReports: () => [],
     localMainHead: () => null,
     pendingPull: async () => null,
+    cloudBehind: async () => null,
     changed: () => controller.dispatchEvent(new Event('change')),
     teamDatabase: () => ({
       grantsStatus: () => 'known' as const,

@@ -162,6 +162,17 @@ export class FakeListTable {
     if (column) column['width'] = width;
   }
 
+  /** 行在视口里的位置（EntityList 的行级键盘入口按它摆放可聚焦的行，根 US-546）：按固定行高 40。 */
+  getCellRelativeRect(_col: number, row: number): { top: number; height: number } {
+    void _col;
+    return { top: row * 40, height: 40 };
+  }
+
+  /** 打桩：滚到某一格（行级键盘入口移动焦点时调用）。 */
+  scrollToCell(_cell: { col?: number; row?: number }): void {
+    void _cell;
+  }
+
   getRowHeight(_row: number): number {
     void _row;
     return 40;

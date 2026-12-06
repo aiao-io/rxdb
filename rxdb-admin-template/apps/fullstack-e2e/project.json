@@ -40,6 +40,9 @@
           "env": {
             "ADMIN_E2E_COMMANDS": "edge"
           }
+        },
+        "react": {
+          "command": "bash scripts/e2e-own-stack.sh --project=react --project=react-en"
         }
       }
     },

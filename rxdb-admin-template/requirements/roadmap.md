@@ -11,7 +11,7 @@
 
 ## 收口计划
 
-2026-12-06 产品负责人要求把本目录里本轮范围内的需求全部收口，当日拍板三项：根需求立项池里挡着 Admin 验收的四条平台前置（[US-333](../../requirements/stories/collaboration/US-333-write-preconditions-expected-branch-record-baseline.md)、[US-547](../../requirements/stories/domain/US-547-entity-form-write-conflict.md)、[US-546](../../requirements/stories/domain/US-546-entity-list-row-actions-keyboard.md)、[US-324](../../requirements/stories/collaboration/US-324-oversized-working-tree-split-commits.md)）排进本轮，排在根 roadmap 的批次 15；下文阶段 2 之后的试用验证点不再拦后续阶段，改为交付之后的反馈环节；按批提交到 PR #228 的分支，三端全栈全量回归由 CI 分片跑，本机只跑受影响的用例。本节排顺序、前置与出口，状态与计数以[状态总览](status-overview.md)为准；下面「同步、空间与分支体验重做」的阶段划分保留作故事地图，开工顺序以本节为准。
+2026-12-06 产品负责人要求把本目录里本轮范围内的需求全部收口，当日拍板三项：根需求立项池里挡着 Admin 验收的四条平台前置（[US-333](../../requirements/stories/collaboration/US-333-write-preconditions-expected-branch-record-baseline.md)、[US-547](../../requirements/stories/domain/US-547-entity-form-write-conflict.md)、[US-546](../../requirements/stories/domain/US-546-entity-list-row-actions-keyboard.md)、[US-324](../../requirements/stories/collaboration/US-324-oversized-working-tree-split-commits.md)）排进本轮，排在根 roadmap 的批次 15；下文阶段 2 之后的试用验证点不再拦后续阶段，改为交付之后的反馈环节；按批提交到 PR #228 的分支，三端全栈全量回归由 CI 分片跑，本机只跑受影响的用例。同日收口途中又按 [D-30](decisions.md#d-30本轮收口只以-react-端验收angular-与-vue-不作为放行条件) 改为只以 React 端验收（Angular 与 Vue 不作为放行条件，代码照常同进三端）。本节排顺序、前置与出口，状态与计数以[状态总览](status-overview.md)为准；下面「同步、空间与分支体验重做」的阶段划分保留作故事地图，开工顺序以本节为准。
 
 ### 范围
 
@@ -45,7 +45,8 @@
 
 - 平台前置在各自的独立检出位实现，按根需求的门禁收集六个后端与三端的证据，完成后合进 PR #228 的分支；Admin 产品改动在主检出做。
 - 并行的工作按文件归属切分，同时最多四路；全栈用例在同一检出里一次只跑一套（构建写同一份产物）。
-- 每批收口：产品三道门禁（requirements-check、requirements-test、ac-continuity-check）、根一致性门禁、受影响包的 lint 与单测、受影响用例的三端全栈运行（中文与英文）；推送后以 CI 的三端分片结果为回归依据，失败的用例先单跑复核再定性。
+- 每批收口：产品三道门禁（requirements-check、requirements-test、ac-continuity-check）、根一致性门禁、受影响包的 lint 与单测、受影响用例的 React 全栈运行（`react`、`react-en`，`rxdb-admin-template-fullstack-e2e:e2e:react`，D-30）；推送后以 CI 的 React 分片结果为回归依据，Angular 与 Vue 分片只作参考，失败的用例先单跑复核再定性。
+- 验收口径（D-30）：AC 里的「三端」按 React 一端判定，证据写明「按 D-30 只在 React 上验收」；Angular 与 Vue 的补验登记在 [future-requirements](future-requirements.md)。
 - AC 转 ✅ 与状态变化同批写进故事、状态总览、Epic 与 README；`Done` 在 AC 全 ✅ 且硬依赖都已 `Done` 时直接标，按依赖链逐级级联。
 - 拍板点：能从故事、契约与决策推出的直接定，并写进故事；会改变产品行为的，按 git 与 GitHub 的做法出选择题请产品负责人定。
 - 放行：替换旧协作入口的发布、发布改变数据模式的版本、下线本机工作台库，各按[共享工作台切换验收](plans/unified-workbench-tasks.md#共享工作台切换验收)对应的行核对，不以批次做完为准。

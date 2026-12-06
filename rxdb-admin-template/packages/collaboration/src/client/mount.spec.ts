@@ -105,6 +105,7 @@ const h = vi.hoisted(() => {
     // 同步工作台内核读的（ADMIN-US-230 ↓N、ADMIN-US-249 修改清零）
     localMainHead = vi.fn((): string | null => null);
     pendingPull = vi.fn(async (): Promise<number | null> => null);
+    cloudBehind = vi.fn(async (): Promise<{ taskId: string; behind: number } | null> => null);
     settleName = vi.fn(async () => undefined);
     gate: unknown = null;
     followed: string | null = null;
