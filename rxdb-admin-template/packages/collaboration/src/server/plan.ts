@@ -187,9 +187,21 @@ export interface Effects {
    * 时只有先提交的成功；不写入新版本的命令（含合并）为 null，写回不设上限。
    */
   quota: QuotaLimits | null;
+  /**
+   * 这条命令执行时工作台生效的两项配额（ADMIN-US-248 AC#4）：PostgreSQL 写回累加版本行用量的那条语句按它与语句带回的累加前后值判定是否
+   * 越过 80%，越线时在同一条语句里给持有 manage 的有效成员写「用量接近上限」；引擎没有给出时（直接调用写回的测试）不判定。
+   */
+  limits: Pick<QuotaLimits, 'versions' | 'storage'> | null;
 }
 /** 没有任何效果的命令使用的空效果；每次执行都要新建一份，不能共用同一个对象。 */
-export const noEffects = (): Effects => ({ commits: [], shared: null, reindex: null, log: null, quota: null });
+export const noEffects = (): Effects => ({
+  commits: [],
+  shared: null,
+  reindex: null,
+  log: null,
+  quota: null,
+  limits: null
+});
 /** 引擎执行一条命令时携带的预加载数据、效果收集器，以及部署注入的特殊业务检查（没有时为 undefined）。 */
 export interface Run {
   facts: Facts;

@@ -177,6 +177,31 @@ describe('配额与用量在 PostgreSQL 上（ADMIN-US-248）', () => {
     expect(await tasks(bench.space)).toBe(before + 1);
   });
 
+  it('越过 80% 按版本行累加语句带回的前后值判定（AC#4）：两条并发上传一起越线时持有 manage 的成员只收到一条「用量接近上限」，写明越线之后的用量与配额', async () => {
+    // 份额 100%：只看工作台的存储
+    const bench = await workbench({ share: 100 });
+    await pushNew(bench, bench.editor);
+    const once = Number((await usage(bench.space)).storage_bytes);
+    await pushNew(bench, bench.editor);
+    await pushNew(bench, bench.admin);
+    // 每个版本的字节数相同（once）：存储此刻 3 份，80% 的线在 4.5 份。两条并发上传各加 1 份，各自按事务内读到的 3 份算都越不了线；
+    // 按提交顺序累加，后提交的那条从 4 份到 5 份越线
+    const quota = Math.floor((once * 4.5) / 0.8);
+    await bench.repository.setQuota({ ...bench.space, quota: { versions: null, storage: quota }, runId: 'near-limit' });
+    const results = await Promise.allSettled([pushNew(bench, bench.editor), pushNew(bench, bench.admin)]);
+    expect(results.map(result => (result.status === 'rejected' ? String(result.reason) : 'ok'))).toEqual(['ok', 'ok']);
+    const notices = (
+      await pool.query<{ user_id: string; pr_id: string | null; details: { item: string; used: number; quota: number } }>(
+        "SELECT user_id, pr_id, details FROM admin_private.notifications WHERE team_id = $1 AND app_id = $2 AND kind = 'quota-near-limit'",
+        scoped(bench.space)
+      )
+    ).rows;
+    expect(notices).toHaveLength(1);
+    expect(notices[0]).toMatchObject({ user_id: bench.admin.id, pr_id: null, details: { item: 'storage', quota } });
+    expect(notices[0].details.used).toBeGreaterThanOrEqual(quota * 0.8);
+    expect(notices[0].details.used).toBeLessThanOrEqual(Number((await usage(bench.space)).storage_bytes));
+  });
+
   it('部署命令设置配额覆盖值：以部署身份写审计、修订号加一，之后的判定按新值；投影带出用量与覆盖值', async () => {
     const bench = await workbench({});
     await pushNew(bench, bench.editor);

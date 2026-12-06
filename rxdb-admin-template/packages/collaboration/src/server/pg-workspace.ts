@@ -5,6 +5,7 @@ import {
   CollaborationError,
   demand,
   receiptRetentionMs,
+  signalKinds,
   type Comment,
   type Invitation,
   type Member,
@@ -36,6 +37,7 @@ import {
   type TaskRow,
   type ThreadRow as ThreadRecord
 } from '../rows.js';
+import { nearLimitRatio } from '../quota-limits.js';
 import { parseSchemaManifest } from '../schema.js';
 import type { Effects, MergeLog } from './plan.js';
 import { broadcastOf } from './signal.js';
@@ -542,6 +544,17 @@ const commentRow = (comment: ThreadComment) => ({
 });
 
 /**
+ * 写回之前去掉引擎按事务内读到的用量算出的「用量接近上限」（ADMIN-US-248 AC#4）：PostgreSQL 写回按版本行累加语句带回的前后值重新判定
+ * （{@link PgWorkspaceWriter} 的 `publish()`）。引擎没有给出生效的配额时（直接调用写回的测试）原样保留。
+ */
+function withoutNearLimit(changes: WorkspaceChanges, effects: Effects): WorkspaceChanges {
+  if (effects.limits === null) return changes;
+  const created = changes.notifications.created.filter(notice => notice.kind !== 'quota-near-limit');
+  if (created.length === changes.notifications.created.length) return changes;
+  return { ...changes, notifications: { ...changes.notifications, created } };
+}
+
+/**
  * 把一条命令的结果写回 PostgreSQL：只写局部状态差异列出的行与命令效果，顺序固定——业务行 → 引用（比较交换）→
  * 审计 → 回执 → 有界清理过期回执 → 版本行与广播。版本行是最后一条语句：所有写事务只在这一步排队，持锁时间只覆盖提交本身。
  * 同一条语句经 `admin_private.broadcast()`（定义者函数，内部调用 `realtime.send()`）向私有频道 `collab:<团队>:<应用>`
@@ -557,7 +570,8 @@ export class PgWorkspaceWriter {
   ) {
     this.scope = [teamId, appId];
   }
-  async save(changes: WorkspaceChanges, effects: Effects, now: number): Promise<void> {
+  async save(written: WorkspaceChanges, effects: Effects, now: number): Promise<void> {
+    const changes = withoutNearLimit(written, effects);
     await this.members(changes.members);
     await this.invitations(changes.invitations);
     if (changes.policy) await this.policy(changes.policy);
@@ -578,41 +592,72 @@ export class PgWorkspaceWriter {
     await this.memberUsage(changes, effects);
     if (!changes.revised) return;
     await this.sweep(now);
-    await this.publish(changes, effects);
+    await this.publish(changes, effects, now);
   }
   /**
    * 写事务的最后一条语句：版本行加一，并以新的修订号广播失效通知；有成员失去读权限时同一条语句再广播撤权事件。
    * 广播只是往 realtime.messages 插一行（Realtime 提交后从 WAL 读取），不另开往返，版本行的持锁时间因此不变。
    * 版本行随初始化写入，缺了说明数据已损坏：语句不产出行（不加修订号也不广播），按内部错误回滚整个事务。
+   *
+   * 同一条语句累加用量（ADMIN-US-248）：存储按这次的上限做条件累加（并发写入先提交、累加之后超过配额时不命中，按 `limit` 回滚）；累加带回的
+   * 新值减去这次的增量就是累加之前的值，某一项由低于配额的 80% 变为不低于 80% 时，在同一条语句里给持有 manage 的有效成员各写一条「用量接近
+   * 上限」（AC#4），广播随之带上通知类别与收件人。版本行在这里按提交顺序串行，并发的两笔写入各自看到对方提交后的值，越线只发一次。
    */
-  private async publish(changes: WorkspaceChanges, effects: Effects): Promise<void> {
+  private async publish(changes: WorkspaceChanges, effects: Effects, now: number): Promise<void> {
     const { changed, revoked } = broadcastOf(changes);
     const [teamId, appId] = this.scope;
     const cap = effects.quota?.storage ?? null;
-    const usage = [changes.usage.versions, changes.usage.storage, cap];
-    const at = revoked.length ? 10 : 9;
+    const noticed = { ...changed, kinds: signalKinds.filter(kind => kind === 'notices' || changed.kinds.includes(kind)) };
     const published = await this.client.query(
       `WITH version AS (
          UPDATE public.admin_workspace_versions SET revision = revision + 1, audit_count = audit_count + $3,
-           mainline_versions = mainline_versions + $${at - 3}, storage_bytes = storage_bytes + $${at - 2}
-         WHERE team_id = $1 AND app_id = $2 AND ($${at - 1}::bigint IS NULL OR storage_bytes + $${at - 2} <= $${at - 1})
-         RETURNING revision
+           mainline_versions = mainline_versions + $6, storage_bytes = storage_bytes + $7
+         WHERE team_id = $1 AND app_id = $2 AND ($8::bigint IS NULL OR storage_bytes + $7 <= $8)
+         RETURNING revision, mainline_versions, storage_bytes
+       ), crossed AS (
+         SELECT usage.item, usage.used, usage.quota
+         FROM version, LATERAL (VALUES
+           ('versions', version.mainline_versions, $9::bigint, $6::bigint),
+           ('storage', version.storage_bytes, $10::bigint, $7::bigint)
+         ) AS usage(item, used, quota, delta)
+         WHERE usage.quota IS NOT NULL AND usage.used - usage.delta < usage.quota * ${nearLimitRatio}
+           AND usage.used >= usage.quota * ${nearLimitRatio}
+       ), notices AS (
+         INSERT INTO admin_private.notifications(team_id, app_id, id, user_id, pr_id, thread_id, candidate_id, read, at, kind, details)
+         SELECT $1, $2, gen_random_uuid()::text, m.user_id, NULL, NULL, NULL, false, $11, 'quota-near-limit',
+           jsonb_build_object('item', crossed.item, 'used', crossed.used, 'quota', crossed.quota)
+         FROM crossed
+         JOIN admin_private.memberships m ON m.team_id = $1 AND m.app_id = $2
+         WHERE m.can_read AND 'manage' = ANY(m.permissions)
+         RETURNING user_id
+       ), signal AS (
+         SELECT CASE WHEN count(*) = 0 THEN $4::jsonb ELSE $12::jsonb || jsonb_build_object('noticeUserIds', (
+           SELECT jsonb_agg(DISTINCT id ORDER BY id) FROM (
+             SELECT jsonb_array_elements_text($4::jsonb -> 'noticeUserIds') AS id UNION SELECT user_id FROM notices
+           ) AS recipients)) END AS payload
+         FROM notices
        )
-       SELECT admin_private.broadcast(jsonb_build_object('revision', version.revision) || $4::jsonb, 'changed', $5)${
+       SELECT admin_private.broadcast(jsonb_build_object('revision', version.revision) || signal.payload, 'changed', $5)${
          revoked.length ?
            `,
-         admin_private.broadcast(jsonb_build_object('revision', version.revision, 'userIds', $6::jsonb), 'revoked', $5)`
+         admin_private.broadcast(jsonb_build_object('revision', version.revision, 'userIds', $13::jsonb), 'revoked', $5)`
          : ''
        }
-       FROM version`,
+       FROM version, signal`,
       [
         teamId,
         appId,
         changes.audit.length,
         JSON.stringify(changed),
         channelTopic({ teamId, appId }),
-        ...(revoked.length ? [JSON.stringify(revoked)] : []),
-        ...usage
+        changes.usage.versions,
+        changes.usage.storage,
+        cap,
+        effects.limits?.versions ?? null,
+        effects.limits?.storage ?? null,
+        now,
+        JSON.stringify(noticed),
+        ...(revoked.length ? [JSON.stringify(revoked)] : [])
       ]
     );
     if (!published.rows.length) await this.refuseStorage(cap);
@@ -655,12 +700,31 @@ export class PgWorkspaceWriter {
           limits?.memberBytes ?? null
         ]
       );
-      if (!updated.rowCount)
-        throw new CollaborationError('limit', '超过工作台的配额', {
-          item: 'member-versions',
-          quota: limits?.memberVersions ?? null
-        });
+      if (!updated.rowCount) await this.refuseShare(userId, delta, limits);
     }
+  }
+  /**
+   * 成员行的条件累加没有命中（ADMIN-US-248 AC#7）：并发写入同一成员先提交、这次累加之后超过本人份额，以 `limit` 整笔回滚，详情写明超过的是
+   * 版本数还是字节数、提交后的用量与份额（客户端据此写结果提示）。成员行不在说明数据已损坏，按内部错误处理。
+   */
+  private async refuseShare(
+    userId: string,
+    delta: { versions: number; bytes: number },
+    limits: Effects['quota']
+  ): Promise<never> {
+    const found = await this.client.query<{ branch_versions: string; branch_bytes: string }>(
+      'SELECT branch_versions, branch_bytes FROM admin_private.memberships WHERE team_id = $1 AND app_id = $2 AND user_id = $3',
+      [...this.scope, userId]
+    );
+    const row = found.rows[0];
+    if (!row || !limits) throw new Error(`The membership of ${userId} in ${this.scope.join('/')} is missing`);
+    const versions = Number(row.branch_versions);
+    const overVersions = versions + delta.versions > limits.memberVersions;
+    throw new CollaborationError('limit', '超过工作台的配额', {
+      item: overVersions ? 'member-versions' : 'member-bytes',
+      used: overVersions ? versions : Number(row.branch_bytes),
+      quota: overVersions ? limits.memberVersions : limits.memberBytes
+    });
   }
   /** 成员变更：写回成员行。失去读权限的成员由撤权事件通知各端移出在线列表（见 {@link PgWorkspaceWriter.publish}）。 */
   private async members(members: Member[]): Promise<void> {
