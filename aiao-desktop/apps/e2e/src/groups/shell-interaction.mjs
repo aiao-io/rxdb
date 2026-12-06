@@ -1,6 +1,20 @@
 /** 近似相等：像素取整与动画收尾会差一两个像素。 */
 const near = (a, b, tolerance = 3) => Math.abs(a - b) <= tolerance;
-const LOGIN_WALLPAPER = 'wallpapers/tahoe-thumb.webp';
+const DEFAULT_LOGIN_WALLPAPER = 'wallpapers/ridges-thumb.webp';
+const SAVED_LOGIN_WALLPAPER = 'wallpapers/forest-thumb.webp';
+const WALLPAPER_CACHE_KEY = 'aiao-desktop:wallpaper';
+
+const hasLoginWallpaper = locator =>
+  locator
+    .evaluate(
+      async image => {
+        await image.decode();
+        return image.getAttribute('fetchpriority') === 'low';
+      },
+      undefined,
+      { timeout: 10_000 }
+    )
+    .catch(() => false);
 
 const hasAccountAvatar = locator =>
   locator
@@ -54,6 +68,8 @@ export const shellInteraction = {
     'shellInteraction.boot.accountName',
     'shellInteraction.boot.accountAvatar',
     'shellInteraction.boot.loginWallpaperLoadsAtLowPriority',
+    'shellInteraction.boot.loginWallpaperFollowsSavedChoice',
+    'shellInteraction.boot.loginWallpaperRecoversFromExistingSettings',
     'shellInteraction.boot.loginEntersDesktop',
     'shellInteraction.boot.finderHomeName',
     'shellInteraction.boot.loginStartsWithoutFocusRing',
@@ -154,22 +170,12 @@ export const shellInteraction = {
       );
     const login = page.locator('#lock');
     const loginButton = login.getByRole('button', { name: 'Log in as Steve Jobs', exact: true });
-    const wallpaper = login.locator('.startup-wall img');
+    const defaultWallpaper = login.locator(`.startup-wall img[src="${DEFAULT_LOGIN_WALLPAPER}"]`);
+    const savedWallpaper = login.locator(`.startup-wall img[src="${SAVED_LOGIN_WALLPAPER}"]`);
     boot.accountName =
       (await login.locator('.lk-name').textContent()) === 'Steve Jobs' && (await loginButton.count()) === 1;
     boot.accountAvatar = await hasAccountAvatar(login.locator('[data-av]'));
-    boot.loginWallpaperLoadsAtLowPriority = await wallpaper
-      .evaluate(
-        async (image, src) => {
-          await image.decode();
-          return (
-            image.currentSrc === new URL(src, document.baseURI).href && image.getAttribute('fetchpriority') === 'low'
-          );
-        },
-        LOGIN_WALLPAPER,
-        { timeout: 5_000 }
-      )
-      .catch(() => false);
+    boot.loginWallpaperLoadsAtLowPriority = await hasLoginWallpaper(defaultWallpaper);
     const homeFolder = win('finder').locator('[data-name="Documents"]');
     boot.finderPreloadedBeforeLogin = await homeFolder.waitFor({ state: 'attached', timeout: 10_000 }).then(
       () => true,
@@ -189,6 +195,11 @@ export const shellInteraction = {
     boot.finderHomeName =
       (await win('finder').getAttribute('aria-label')) === 'Steve Jobs' && (await homeFolder.isVisible());
 
+    await session.helpers.launch('System Settings');
+    await win('settings').locator('[data-sec="wallpaper"]').click();
+    await win('settings').locator('[data-wp="forest"]').click();
+    await page.waitForFunction(key => localStorage.getItem(key) === 'forest', WALLPAPER_CACHE_KEY);
+
     const desktopStyles = '**/desktop-shell.css';
     const releaseLoginResources = Promise.withResolvers();
     const holdLoginResource = async route => {
@@ -196,7 +207,7 @@ export const shellInteraction = {
       await route.fallback();
     };
     await page.route(desktopStyles, holdLoginResource, { times: 1 });
-    await page.route(`**/${LOGIN_WALLPAPER}`, holdLoginResource, { times: 1 });
+    await page.route(`**/${SAVED_LOGIN_WALLPAPER}`, holdLoginResource, { times: 1 });
     try {
       await Promise.all([
         page.waitForRequest(desktopStyles, { timeout: 10_000 }),
@@ -216,14 +227,22 @@ export const shellInteraction = {
       boot.earlyLoginWaitsForDesktop =
         (await shows(login.getByRole('status').filter({ hasText: /^Preparing your desktop…$/u }))) &&
         (await page.locator('app-root[inert]').count()) === 1;
+      boot.loginWallpaperFollowsSavedChoice =
+        (await appears(savedWallpaper, 5_000)) && (await savedWallpaper.getAttribute('fetchpriority')) === 'low';
       boot.earlyLoginWorksWhileWallpaperLoads =
         boot.earlyLoginWaitsForDesktop &&
-        (await wallpaper.evaluateAll(images => images.some(image => !image.complete)));
+        (await savedWallpaper.evaluateAll(images => images.some(image => !image.complete)));
     } finally {
       releaseLoginResources.resolve();
     }
     boot.loginWithKeyboardAfterReload =
       (await appears(win('finder'), 10_000)) && (await disappears(page.locator('app-startup-shell'), 5_000));
+
+    await page.evaluate(key => localStorage.removeItem(key), WALLPAPER_CACHE_KEY);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    boot.loginWallpaperRecoversFromExistingSettings =
+      (await hasLoginWallpaper(savedWallpaper)) &&
+      (await page.evaluate(key => localStorage.getItem(key) === 'forest', WALLPAPER_CACHE_KEY));
 
     /* 跳过开机的两个入口：?boot=0 与 #noboot 都直接进桌面。 */
     await page.goto(`${origin}/?boot=0`, { waitUntil: 'load' });

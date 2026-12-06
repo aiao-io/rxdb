@@ -17,7 +17,7 @@ describe('SystemState', () => {
     expect(system.appearance()).toBe('light');
     expect(system.accent()).toBe('multi');
     expect(system.highlight()).toBe('accent');
-    expect(system.wallpaper()).toBe('tahoe');
+    expect(system.wallpaper()).toBe('ridges');
     expect(system.wifi()).toBe(true);
     expect(system.bluetooth()).toBe(true);
     expect(system.dockMagOn()).toBe(true);

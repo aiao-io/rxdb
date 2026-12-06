@@ -2,6 +2,7 @@ import { Service, signal } from '@angular/core';
 
 import { clamp } from '../shared/format';
 import { USER_PROFILE } from '../shared/user-profile';
+import { DEFAULT_WALLPAPER, type WallpaperKey } from '../shared/wallpaper-catalog';
 
 export type ThemeMode = 'light' | 'dark';
 /** 用户选择的外观；只有 `auto` 会跟随宿主系统。 */
@@ -10,7 +11,6 @@ export type AccentKey = 'multi' | 'blue' | 'purple' | 'pink' | 'red' | 'orange' 
 export type HighlightKey = Exclude<AccentKey, 'multi'> | 'accent';
 export type SidebarIconSize = 'small' | 'medium' | 'large';
 export type ScrollbarPolicy = 'auto' | 'scrolling' | 'always';
-export type WallpaperKey = 'tahoe' | 'ridges' | 'summit' | 'valley' | 'forest' | 'night';
 /** Dock 贴着屏幕的哪条边。 */
 export type DockPosition = 'bottom' | 'left' | 'right';
 /** 最小化窗口的收拢动画：神灯（Genie）或简单缩放。 */
@@ -55,7 +55,7 @@ export class SystemState {
   /** 正在运行的应用在图标下的指示点。 */
   readonly dockShowIndicators = signal(true);
 
-  readonly wallpaper = signal<WallpaperKey>('tahoe');
+  readonly wallpaper = signal<WallpaperKey>(DEFAULT_WALLPAPER);
   readonly safariFavs = signal(false);
 
   /** 所有音量滑块共用：拖到 0 即静音。 */

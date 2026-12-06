@@ -1,10 +1,10 @@
 import { Component, computed, inject } from '@angular/core';
 import { useAboutI18n } from '../../i18n/about-catalog';
 import { SystemState } from '../../services/system-state';
-import { WALLPAPERS, wallpaperThumb } from '../../services/wallpaper';
 import { WindowManager } from '../../services/window-manager';
 import { DESKTOP_NAME, desktopEdition, operatingSystemOf } from '../../shared/desktop-info';
 import { TrafficLights } from '../../shared/traffic-lights';
+import { WALLPAPERS, wallpaperThumb } from '../../shared/wallpaper-catalog';
 
 @Component({
   selector: 'app-about',

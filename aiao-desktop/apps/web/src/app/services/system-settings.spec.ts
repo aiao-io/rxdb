@@ -1,8 +1,11 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Preferences } from '../data/preferences';
+import { STARTUP_WALLPAPER, createStartupWallpaper } from '../shared/startup-wallpaper';
+import type { WallpaperKey } from '../shared/wallpaper-catalog';
 import { configureServices } from '../testing/angular';
 import { FakeMediaQuery, stubMatchMedia } from '../testing/browser';
 import { SystemSettingsStore } from './system-settings';
@@ -11,36 +14,49 @@ import { ThemeService } from './theme';
 import { WallpaperService } from './wallpaper';
 
 const SETTINGS_KEY = 'system:settings';
+const WALLPAPER_CACHE_KEY = 'aiao-desktop:wallpaper';
 
 interface Options {
   readonly saved?: unknown;
+  readonly cachedWallpaper?: string;
   readonly ready?: Promise<void>;
   readonly write?: () => Promise<void>;
 }
 
-function setup({ saved, ready = Promise.resolve(), write = async () => undefined }: Options = {}) {
+function setup({ saved, cachedWallpaper, ready = Promise.resolve(), write = async () => undefined }: Options = {}) {
   stubMatchMedia(new FakeMediaQuery());
   /** 库里现存的设置；别的标签页改了它之后，用 `remote()` 通知。 */
-  let stored = saved;
+  const stored = signal(saved);
   const external = new Subject<readonly string[]>();
   const preferences = {
     ready,
     external$: external.asObservable(),
-    get: vi.fn((_key: string, guard: (value: unknown) => boolean) => (guard(stored) ? stored : undefined)),
+    get: vi.fn((_key: string, guard: (value: unknown) => boolean) => {
+      const value = stored();
+      return guard(value) ? value : undefined;
+    }),
     set: vi.fn(async (_key: string, value: unknown): Promise<void> => {
       await write();
-      stored = value;
+      stored.set(value);
     })
   };
   const remote = (next: unknown, keys: readonly string[] = [SETTINGS_KEY]): void => {
-    stored = next;
+    stored.set(next);
     external.next(keys);
   };
-  const wallpaper = { set: vi.fn() };
+  const wallpaper = { set: vi.fn((key: WallpaperKey) => TestBed.inject(SystemState).wallpaper.set(key)) };
+  const cache = new Map<string, string>();
+  if (cachedWallpaper !== undefined) cache.set(WALLPAPER_CACHE_KEY, cachedWallpaper);
+  const startupWallpaper = createStartupWallpaper(() => ({
+    getItem: key => cache.get(key) ?? null,
+    setItem: (key, value) => cache.set(key, value),
+    removeItem: key => cache.delete(key)
+  }));
   configureServices([
     SystemSettingsStore,
     SystemState,
     ThemeService,
+    { provide: STARTUP_WALLPAPER, useValue: startupWallpaper },
     { provide: WallpaperService, useValue: wallpaper },
     { provide: Preferences, useValue: preferences }
   ]);
@@ -51,6 +67,8 @@ function setup({ saved, ready = Promise.resolve(), write = async () => undefined
     theme: TestBed.inject(ThemeService),
     preferences,
     wallpaper,
+    startupWallpaper,
+    cache,
     remote
   };
 }
@@ -67,6 +85,41 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe('登录壁纸缓存', () => {
+  it('先用缓存，库里的设置恢复后纠正缓存并更新当前登录背景', async () => {
+    const { startupWallpaper, cache } = setup({ cachedWallpaper: 'night', saved: { wallpaper: 'forest' } });
+    expect(startupWallpaper.thumbnail()).toBe('wallpapers/night-thumb.webp');
+    await settle();
+    expect(startupWallpaper.thumbnail()).toBe('wallpapers/forest-thumb.webp');
+    expect(cache.get(WALLPAPER_CACHE_KEY)).toBe('forest');
+  });
+
+  it('无效缓存用 Blue Ridges，保存或跨标签页读到新偏好后更新缓存', async () => {
+    const { startupWallpaper, cache, system, remote } = setup({ cachedWallpaper: '__proto__' });
+    expect(startupWallpaper.thumbnail()).toBe('wallpapers/ridges-thumb.webp');
+    await settle();
+    expect(cache.get(WALLPAPER_CACHE_KEY)).toBe('ridges');
+    system.wallpaper.set('night');
+    TestBed.tick();
+    expect(cache.get(WALLPAPER_CACHE_KEY)).toBe('ridges');
+    await vi.advanceTimersByTimeAsync(400);
+    await settle();
+    expect(cache.get(WALLPAPER_CACHE_KEY)).toBe('night');
+    remote({ wallpaper: 'valley' });
+    await settle();
+    expect(cache.get(WALLPAPER_CACHE_KEY)).toBe('valley');
+  });
+
+  it('浏览器拒绝访问 localStorage 时仍能使用默认和已落库的选择', () => {
+    const startupWallpaper = createStartupWallpaper(() => {
+      throw new Error('浏览器禁用了 localStorage');
+    });
+    expect(startupWallpaper.thumbnail()).toBe('wallpapers/ridges-thumb.webp');
+    startupWallpaper.remember('summit');
+    expect(startupWallpaper.thumbnail()).toBe('wallpapers/summit-thumb.webp');
+  });
 });
 
 describe('SystemSettingsStore 恢复', () => {
@@ -125,8 +178,9 @@ describe('SystemSettingsStore 恢复', () => {
     const first = setup();
     await settle();
     expect(first.system.appearance()).toBe('light');
+    expect(first.system.wallpaper()).toBe('ridges');
 
-    const same = setup({ saved: { appearance: 'light', wallpaper: 'tahoe' } });
+    const same = setup({ saved: { appearance: 'light', wallpaper: 'ridges' } });
     const setAppearance = vi.spyOn(same.theme, 'setAppearance');
     await settle();
     expect(setAppearance).not.toHaveBeenCalled();
@@ -202,7 +256,7 @@ describe('SystemSettingsStore 写回', () => {
     expect(preferences.set).toHaveBeenCalledTimes(1);
     const [key, snapshot] = preferences.set.mock.calls[0] as unknown as [string, Record<string, unknown>];
     expect(key).toBe(SETTINGS_KEY);
-    expect(snapshot).toMatchObject({ accent: 'green', appearance: 'light', volume: 0.65, wallpaper: 'tahoe' });
+    expect(snapshot).toMatchObject({ accent: 'green', appearance: 'light', volume: 0.65, wallpaper: 'ridges' });
     expect(Object.keys(snapshot)).toHaveLength(27);
   });
 
@@ -370,8 +424,9 @@ describe('SystemSettingsStore 多标签页（ADESK-US-105）', () => {
       optimisedCharging: true,
       lowPowerMode: 'never'
     };
-    const { preferences } = setup({ saved: full });
+    const { preferences, system } = setup({ saved: full });
     await settle();
+    expect(system.wallpaper()).toBe('tahoe');
     await vi.advanceTimersByTimeAsync(1000);
     expect(preferences.set).not.toHaveBeenCalled();
   });

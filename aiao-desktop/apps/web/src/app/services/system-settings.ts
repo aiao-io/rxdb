@@ -1,8 +1,10 @@
-import { DestroyRef, Service, effect, inject, signal, untracked } from '@angular/core';
+import { DestroyRef, Service, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 
 import { Preferences } from '../data/preferences';
+import { STARTUP_WALLPAPER } from '../shared/startup-wallpaper';
+import { type WallpaperKey, isWallpaperKey } from '../shared/wallpaper-catalog';
 import { SystemState } from './system-state';
 import { ThemeService } from './theme';
 import { WallpaperService } from './wallpaper';
@@ -73,6 +75,7 @@ export class SystemSettingsStore {
   private readonly system = inject(SystemState);
   private readonly theme = inject(ThemeService);
   private readonly wallpaper = inject(WallpaperService);
+  private readonly startupWallpaper = inject(STARTUP_WALLPAPER);
   private readonly preferences = inject(Preferences);
   private readonly lifecycle = inject(DestroyRef);
   private writing = false;
@@ -106,6 +109,10 @@ export class SystemSettingsStore {
     effect(() => {
       const snapshot = this.snapshot();
       if (this.restored()) untracked(() => this.schedule(snapshot));
+    });
+    const savedWallpaper = computed(() => this.preferences.get(SETTINGS_KEY, isSettings)?.['wallpaper']);
+    effect(() => {
+      if (this.restored()) this.startupWallpaper.remember(savedWallpaper());
     });
     /* 库不可用时恢复与写回都不做：原因由 DesktopData.problem 与阻断界面说明，这里再报一次只会让每个服务各抛一次同样的错。 */
     this.preferences.ready.then(
@@ -224,8 +231,8 @@ export class SystemSettingsStore {
       {
         key: 'wallpaper',
         read: () => system.wallpaper(),
-        valid: oneOf('tahoe', 'ridges', 'summit', 'valley', 'forest', 'night'),
-        apply: value => this.wallpaper.set(value as 'tahoe')
+        valid: isWallpaperKey,
+        apply: value => this.wallpaper.set(value as WallpaperKey)
       },
       plain('safariFavs', system.safariFavs, isBoolean),
       plain('alertSound', this.alertSound, oneOf(...ALERT_SOUNDS)),

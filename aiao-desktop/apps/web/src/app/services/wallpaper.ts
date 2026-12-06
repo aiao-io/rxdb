@@ -2,66 +2,12 @@ import { I18N } from '@aiao/rxdb-i18n-angular';
 import { DOCUMENT } from '@angular/common';
 import { Service, WritableSignal, inject, signal } from '@angular/core';
 
-import { SystemState, WallpaperKey } from './system-state';
+import { WALLPAPERS, type WallpaperKey, wallpaperThumb } from '../shared/wallpaper-catalog';
+import { SystemState } from './system-state';
 import { Toast } from './toast';
-
-export interface WallpaperInfo {
-  /** 显示名：i18n 目录 key（`shell.wallpaper.*`），界面层用 `t()` 翻译。 */
-  readonly name: string;
-  /** 取样前的菜单栏墨色；取样结果通常就是它，所以加载时菜单栏不会闪。 */
-  readonly ink: 'dark' | 'light';
-  readonly url: string;
-  readonly thumbnail: string;
-  readonly medium?: string;
-}
-
-export const WALLPAPERS: Readonly<Record<WallpaperKey, WallpaperInfo>> = {
-  tahoe: {
-    name: 'shell.wallpaper.alpineLake',
-    ink: 'dark',
-    url: 'wallpapers/tahoe.webp',
-    medium: 'wallpapers/tahoe-medium.webp',
-    thumbnail: 'wallpapers/tahoe-thumb.webp'
-  },
-  ridges: {
-    name: 'shell.wallpaper.blueRidges',
-    ink: 'dark',
-    url: 'wallpapers/ridges.webp',
-    thumbnail: 'wallpapers/ridges-thumb.webp'
-  },
-  summit: {
-    name: 'shell.wallpaper.aboveClouds',
-    ink: 'dark',
-    url: 'wallpapers/summit.webp',
-    thumbnail: 'wallpapers/summit-thumb.webp'
-  },
-  valley: {
-    name: 'shell.wallpaper.glacierBay',
-    ink: 'dark',
-    url: 'wallpapers/valley.webp',
-    thumbnail: 'wallpapers/valley-thumb.webp'
-  },
-  forest: {
-    name: 'shell.wallpaper.redwoods',
-    ink: 'light',
-    url: 'wallpapers/forest.webp',
-    thumbnail: 'wallpapers/forest-thumb.webp'
-  },
-  night: {
-    name: 'shell.wallpaper.nightSky',
-    ink: 'light',
-    url: 'wallpapers/night.webp',
-    thumbnail: 'wallpapers/night-thumb.webp'
-  }
-};
-
-export const WALLPAPER_KEYS = Object.keys(WALLPAPERS) as WallpaperKey[];
 
 /** `medium` 源图的宽度档位：铺满视口所需的设备像素不超过它就用小图，超过才取原图。 */
 const MEDIUM_WIDTH = 1600;
-
-/** 同一张图的小尺寸版本：设置面板也用它，所以通常已在缓存里。 */
-export const wallpaperThumb = (info: WallpaperInfo): string => info.thumbnail;
 
 export interface WallpaperLayer {
   readonly id: number;

@@ -9,6 +9,7 @@ import {
   signal,
   viewChild
 } from '@angular/core';
+import { STARTUP_WALLPAPER } from './app/shared/startup-wallpaper';
 import { USER_PROFILE } from './app/shared/user-profile';
 
 export const STARTUP_LOGIN = new InjectionToken<() => void>('Startup login');
@@ -35,7 +36,7 @@ export const STARTUP_ERROR = new InjectionToken<Signal<boolean>>('Startup error'
     >
       <div class="lk-wall startup-wall" aria-hidden="true">
         @if (showWallpaper()) {
-          <img alt="" decoding="async" fetchpriority="low" src="wallpapers/tahoe-thumb.webp" />
+          <img [src]="wallpaperThumbnail()" alt="" decoding="async" fetchpriority="low" />
         }
       </div>
       <div class="lk-top">
@@ -103,6 +104,7 @@ export class StartupShell {
   protected readonly failed = inject(STARTUP_ERROR);
   protected readonly submitted = signal(false);
   protected readonly showWallpaper = signal(false);
+  protected readonly wallpaperThumbnail = inject(STARTUP_WALLPAPER).thumbnail;
   protected readonly profile = USER_PROFILE;
   protected readonly locale = /^zh(?:-|$)/iu.test(navigator.language) ? 'zh-Hans' : 'en';
   protected readonly labels =

@@ -57,7 +57,7 @@ capabilities: []
 
 `shellInteraction.boot.loginStartsWithoutFocusRing` 和 `shellInteraction.boot.loginShowsKeyboardFocusRing` 在延迟桌面样式的情况下验证刷新时没有焦点环，按 Tab 后显示焦点环。`shellInteraction.boot.loginWithKeyboardAfterReload` 验证按 Enter 登录。
 
-`shellInteraction.boot.logoBeforeLogin` 验证静态闪屏阶段没有壁纸请求。`shellInteraction.boot.loginWallpaperLoadsAtLowPriority` 验证登录页低优先级加载 Tahoe 缩略图。`shellInteraction.boot.earlyLoginWorksWhileWallpaperLoads` 验证背景图仍在加载时可以按 Enter 登录。
+`shellInteraction.boot.logoBeforeLogin` 验证静态闪屏阶段没有壁纸请求。`shellInteraction.boot.loginWallpaperLoadsAtLowPriority` 验证首次登录低优先级加载默认的 Blue Ridges 缩略图。`shellInteraction.boot.loginWallpaperFollowsSavedChoice` 验证下次登录能在桌面就绪前读取已保存的壁纸。`shellInteraction.boot.loginWallpaperRecoversFromExistingSettings` 验证升级时从 SQLite 恢复用户的壁纸，更新当前登录页并写入 `localStorage`。`shellInteraction.boot.earlyLoginWorksWhileWallpaperLoads` 验证背景图仍在加载时可以按 Enter 登录。
 
 `shellInteraction.boot.finderPreloadedBeforeLogin` 在点击前检查 Finder 已读取用户目录。`shellInteraction.boot.loginBeforeDesktop` 和 `shellInteraction.boot.desktopShortcutsWaitForLogin` 验证此时桌面仍不可见且不接收快捷键。`shellInteraction.boot.earlyLoginWaitsForDesktop` 验证桌面准备期间按 Enter 会保留登录页和准备提示。
 

@@ -147,7 +147,7 @@ export const pwa = {
   ],
   async run(session, server) {
     const { page, context, origin, distRoot, helpers } = session;
-    const defaultWallpaperPath = '/wallpapers/tahoe-medium.webp';
+    const defaultWallpaperPath = '/wallpapers/ridges.webp';
     const response = await context.request.get(`${origin}/manifest.webmanifest`);
     assert.equal(response.status(), 200, '正式构建缺少 PWA manifest');
     assert.match(response.headers()['content-type'], /application\/manifest\+json/);
@@ -218,7 +218,7 @@ export const pwa = {
       wallpapers.urls.includes(defaultWallpaperPath) &&
       ![...paths, ...requests].some(
         path =>
-          path.startsWith('/wallpapers/') && path !== defaultWallpaperPath && path !== '/wallpapers/tahoe-thumb.webp'
+          path.startsWith('/wallpapers/') && path !== defaultWallpaperPath && path !== '/wallpapers/ridges-thumb.webp'
       );
     /* 壁纸按需缓存（D-24，2026-12-01 用户拍板：离线不是关键功能、不主动预加载）：在线走一遍真实 UI 的
        壁纸切换验证 webp 渲染，离线只验证已用过的当前壁纸还能显示（cache-first），不要求离线首开面板可用。 */

@@ -4,11 +4,12 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { WALLPAPERS, WALLPAPER_KEYS, wallpaperThumb } from '../shared/wallpaper-catalog';
 import { FakeDom, configureServices } from '../testing/angular';
 import { stubViewport } from '../testing/browser';
 import { SystemState } from './system-state';
 import { Toast } from './toast';
-import { WALLPAPERS, WALLPAPER_KEYS, WallpaperService, wallpaperThumb } from './wallpaper';
+import { WallpaperService } from './wallpaper';
 
 /** 替身 Image：不发网络请求，由用例决定何时「加载成功」或「失败」。 */
 class FakeImage {
@@ -217,7 +218,7 @@ describe('WallpaperService 切换壁纸', () => {
   it('没有加载好的图时，锁屏用当前选择的壁纸地址', () => {
     const { wallpaper } = setup();
     expect(wallpaper.layers()).toEqual([]);
-    expect(wallpaper.liveImage()).toBe(`url("${WALLPAPERS.tahoe.url}")`);
+    expect(wallpaper.liveImage()).toBe(`url("${WALLPAPERS.ridges.url}")`);
   });
 
   it('set 立即记下选择，并按壁纸预设的墨色设置菜单栏；原图加载好后淡入成为当前图层', async () => {

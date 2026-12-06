@@ -2,7 +2,8 @@ import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, computed, inject } from '@angular/core';
 
 import { SystemState } from '../../../services/system-state';
-import { WALLPAPERS, WALLPAPER_KEYS, WallpaperService, wallpaperThumb } from '../../../services/wallpaper';
+import { WallpaperService } from '../../../services/wallpaper';
+import { WALLPAPERS, WALLPAPER_KEYS, wallpaperThumb } from '../../../shared/wallpaper-catalog';
 
 /** 壁纸：缩略图网格（点一下就换）。 */
 @Component({
