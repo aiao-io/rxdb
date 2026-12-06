@@ -57,6 +57,12 @@ DO $$ BEGIN
     GRANT SELECT (quota_versions, quota_storage) ON admin_private.workspaces TO admin_collaboration;
     GRANT UPDATE (mainline_versions, storage_bytes) ON public.admin_workspace_versions TO admin_collaboration;
   END IF;
+  -- 分支移交与审核资格名单（ADMIN-US-254，202612060254_branch_transfer）：状态行上新加的五列
+  IF EXISTS (SELECT 1 FROM pg_attribute
+      WHERE attrelid = to_regclass('admin_private.task_states') AND attname = 'past_owners' AND NOT attisdropped) THEN
+    GRANT UPDATE (past_owners, version_authors, transfer_to, transfer_by, transfer_at)
+      ON admin_private.task_states TO admin_collaboration;
+  END IF;
 END $$;
 
 -- 行级策略：这些表都开着 RLS，原有策略只给 authenticated 读；专用角色不能绕过 RLS，需要自己的策略才能读写行。
