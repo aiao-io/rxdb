@@ -52,7 +52,6 @@ function scene(overrides: Partial<DeviceDataOptions> = {}) {
     config: { sync: { local: { adapter: 'sqlite-wasm' } } },
     getAdapter: async () => ({ dropStorage })
   }));
-  const local = { drop: vi.fn(async () => undefined) };
   const logout = vi.fn(async () => undefined);
   const locks = new MemoryLocks();
   const options: DeviceDataOptions = {
@@ -61,7 +60,6 @@ function scene(overrides: Partial<DeviceDataOptions> = {}) {
     storage,
     session,
     teamDatabase: async () => factory as unknown as TeamDatabaseFactory,
-    localData: local,
     channel: () => hub.open(),
     estimate: async () => ({ usage: 12.5 * 1_048_576 }),
     online: () => true,
@@ -92,25 +90,23 @@ function scene(overrides: Partial<DeviceDataOptions> = {}) {
       locks,
       new MemoryChannelHub().open()
     ).holdOpen();
-  return { storage, session, ledger, dropStorage, factory, local, logout, closed, dialog, q, all, tab, holdOpen };
+  return { storage, session, ledger, dropStorage, factory, logout, closed, dialog, q, all, tab, holdOpen };
 }
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 80));
 
 describe('「此设备上的数据」（ADMIN-US-234 AC#5）', () => {
-  it('只列当前账号：本机数据标「未同步」；工作台副本写明未推送项数、状态与上次打开时间；顶部是整个站点的占用估算（MB）', async () => {
-    const { all, q } = scene();
+  it('只列当前账号的工作台副本：写明未推送项数、状态与上次打开时间，没有本机数据那一行（ADMIN-US-267 AC#2）；顶部是整个站点的占用估算（MB）', async () => {
+    const { all, q, dialog } = scene();
     await settle();
     const rows = all('device-data-row');
-    expect(rows.map(row => [row.dataset['rowKind'], row.dataset['state']])).toEqual([
-      ['local', 'normal'],
-      ['workbench', 'normal']
-    ]);
-    expect(rows[0].textContent).toContain('未同步');
-    expect(rows[1].dataset['unpushed']).toBe('3');
-    expect(rows[1].textContent).toContain('资产工作台');
-    expect(rows[1].textContent).toContain('未推送 3 项');
-    expect(rows[1].textContent).toContain('上次打开');
+    expect(rows.map(row => [row.dataset['rowKind'], row.dataset['state']])).toEqual([['workbench', 'normal']]);
+    expect(dialog().querySelector('[data-row-kind="local"]')).toBeNull();
+    expect(dialog().textContent).not.toContain('本机数据');
+    expect(rows[0].dataset['unpushed']).toBe('3');
+    expect(rows[0].textContent).toContain('资产工作台');
+    expect(rows[0].textContent).toContain('未推送 3 项');
+    expect(rows[0].textContent).toContain('上次打开');
     expect(q('device-data-usage')?.textContent).toBe('本站点共占用约 12.5 MB（整个站点的估算，不是单个副本）');
   });
 
@@ -122,7 +118,7 @@ describe('「此设备上的数据」（ADMIN-US-234 AC#5）', () => {
     expect(q('storage-persistence', dialog())?.dataset['persisted']).toBe('true');
   });
 
-  it('移除工作台副本：确认框写明将永久丢失 3 项、可取消；确认后删库，之后才清这个工作台的本机记录，那一行消失，本机数据与别的账号不变', async () => {
+  it('移除工作台副本：确认框写明将永久丢失 3 项、可取消；确认后删库，之后才清这个工作台的本机记录，那一行消失，别的账号不变', async () => {
     const { q, all, dropStorage, factory, storage, ledger } = scene();
     q('device-data-remove')!.click();
     await settle();
@@ -144,7 +140,7 @@ describe('「此设备上的数据」（ADMIN-US-234 AC#5）', () => {
       { scope: 'https://backend.example', subject: 'alice' }
     );
     expect(dropStorage).toHaveBeenCalledOnce();
-    expect(all('device-data-row').map(row => row.dataset['rowKind'])).toEqual(['local']);
+    expect(all('device-data-row')).toEqual([]);
     expect(ledger.list('alice')).toEqual([]);
     expect(ledger.workbench('alice')).toBeNull();
     expect(ledger.list('bob')).toHaveLength(1);
@@ -217,35 +213,34 @@ describe('「此设备上的数据」（ADMIN-US-234 AC#5）', () => {
 });
 
 describe('全部移除并退出（ADMIN-US-234 AC#7）', () => {
-  it('确认框逐项列出副本与将丢失的项数、本机数据未同步，写明设备共用本机库不在范围；确认后逐项移除、最后退出账号', async () => {
-    const { q, dropStorage, local, logout, ledger } = scene();
+  it('确认框只列工作台副本与将丢失的项数，不提此设备上的旧本机库（ADMIN-US-267 AC#4）；确认后逐项移除、最后退出账号', async () => {
+    const { q, dropStorage, logout, ledger } = scene();
     q('device-data-remove-all')!.click();
     await settle();
     const confirm = q('device-data-remove-all-confirm')!;
     const items = [...confirm.querySelectorAll<HTMLElement>('[data-testid="device-data-remove-all-item"]')];
     expect(items.map(item => [item.dataset['rowKind'], item.dataset['unpushed'] ?? null])).toEqual([
-      ['workbench', '3'],
-      ['local', null]
+      ['workbench', '3']
     ]);
-    expect(confirm.textContent).toContain('设备共用本机库不在移除范围');
+    expect(confirm.textContent).not.toContain('本机库');
+    expect(confirm.textContent).not.toContain('本机数据');
+    expect(q('device-data-backup', confirm)).toBeNull();
     q('device-data-confirm', confirm)!.click();
     await vi.waitFor(() => expect(logout).toHaveBeenCalledOnce());
     expect(dropStorage).toHaveBeenCalledOnce();
-    expect(local.drop).toHaveBeenCalledOnce();
     expect(ledger.list('alice')).toEqual([]);
     expect(ledger.list('bob')).toHaveLength(1);
   });
 
   it('某一项失败：停在那一项、逐项显示结果，账号不退出；从失败的那一项重试，已移除的不再做', async () => {
-    const { q, all, dropStorage, local, logout } = scene();
-    local.drop.mockRejectedValueOnce(new Error('本机数据仍被另一个标签页打开'));
+    const { q, all, dropStorage, logout } = scene();
+    dropStorage.mockRejectedValueOnce(new Error('删不掉'));
     q('device-data-remove-all')!.click();
     await settle();
     q('device-data-confirm', q('device-data-remove-all-confirm')!)!.click();
     await vi.waitFor(() =>
       expect(all('device-data-step').map(step => [step.dataset['step'], step.dataset['state']])).toEqual([
-        ['workbench', 'done'],
-        ['local', 'failed'],
+        ['workbench', 'failed'],
         ['records', 'pending'],
         ['logout', 'pending']
       ])
@@ -253,7 +248,6 @@ describe('全部移除并退出（ADMIN-US-234 AC#7）', () => {
     expect(logout).not.toHaveBeenCalled();
     q('device-data-retry')!.click();
     await vi.waitFor(() => expect(logout).toHaveBeenCalledOnce());
-    expect(dropStorage).toHaveBeenCalledOnce();
-    expect(local.drop).toHaveBeenCalledTimes(2);
+    expect(dropStorage).toHaveBeenCalledTimes(2);
   });
 });

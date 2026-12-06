@@ -4,7 +4,6 @@ import type { RelationFieldActionContext } from '@aiao/rxdb-model';
 import { EntityList } from '@aiao/rxdb-model-react';
 import { useCount, useRxDB } from '@aiao/rxdb-react';
 import {
-  isLocalDataPath,
   locationGrants,
   recordFilterParam,
   recordListOf,
@@ -53,7 +52,7 @@ function SpaceEmptyState({ entity, here }: { readonly entity: EntityType; readon
  * 未注册或不可见的实体给出失败态（US-526 AC 的「失败态」落点）。
  *
  * @remarks
- * 工作台路由里（ADMIN-US-238）同一个页面读写工作台库：列表按实体重建；`EntityList` 的未保存状态报给协作界面
+ * 页面读写工作台库（ADMIN-US-238；本机工作台库已下线，ADMIN-US-267）：列表按实体重建；`EntityList` 的未保存状态报给协作界面
  * （拦下推送、切换与离开空间，离开页面前提示），根元素带 `data-unsaved-input`；授权已知且没有编辑权时，列表上方常驻一句只读说明。
  * 地址的 `filter` 参数原样作为初始筛选（用户可以清除）；`records` 参数是暂存的记录清单的键，只列出清单里的记录、写明并给出「显示全部」，
  * 清单已失效（刷新过）时列出全部并提示。该实体一条记录都没有时列表上方有产品空态（ADMIN-US-240）。
@@ -65,17 +64,15 @@ export default function EntityListPage() {
   const navigate = useNavigate();
   const { namespace = '', name = '' } = useParams();
   const found = findWorkbenchEntity(rxdb.config.entities, namespace, name);
-  // 工作台路由里（不在本机数据子树里）：未保存状态报给协作界面，只读说明按工作台的授权快照
-  const inSpace = !isLocalDataPath(location.pathname);
+  // 未保存状态报给协作界面，只读说明按工作台的授权快照
   const here = useSyncExternalStore(shellLocation.subscribe.bind(shellLocation), () => shellLocation.value);
   const [dirty, setDirty] = useState(false);
   const initialFilter = new URLSearchParams(location.search).get(recordFilterParam) ?? undefined;
   // 同一个查询串读出同一份清单：交给列表的固定条件不随重绘变化
   const records = useMemo(() => recordListOf(location.search), [location.search]);
   useEffect(() => {
-    if (!inSpace) return;
     reportSpaceUnsaved(dirty);
-  }, [dirty, inSpace]);
+  }, [dirty]);
   // 离开这个页面：未保存的输入随页面一起作废
   useEffect(() => () => reportSpaceUnsaved(false), []);
 
@@ -88,12 +85,12 @@ export default function EntityListPage() {
     );
   }
 
-  const space = inSpace && here.kind === 'space' ? here : null;
+  const space = here.kind === 'space' ? here : null;
   // 「写数据」行判为缺权限（ADMIN-US-242：查功能权限表）：常驻只读说明，写明角色；授权未知时由 EntityList 的「还没取到授权」提示条负责
   const write = space ? spaceFeatureState('write', locationGrants(space)) : null;
   const readonly = write?.state !== 'available' && write?.reason === 'missing-permission' ? space?.role : null;
   return (
-    <div className='page-host' data-unsaved-input={inSpace && dirty ? 'true' : undefined}>
+    <div className='page-host' data-unsaved-input={dirty ? 'true' : undefined}>
       {records.kind === 'list' && (
         <p
           className='alert alert-info alert-soft text-base-content mx-4 mt-2 text-sm'
@@ -131,12 +128,12 @@ export default function EntityListPage() {
       )}
       {space && <SpaceEmptyState entity={found} here={space} />}
       <EntityList
-        key={inSpace ? `${namespace}/${name}?${initialFilter ?? ''}` : undefined}
+        key={`${namespace}/${name}?${initialFilter ?? ''}`}
         namespace={namespace}
         name={name}
         initialFilter={initialFilter}
         fixedQuery={records.kind === 'list' ? records.filter : undefined}
-        onDirtyChange={inSpace ? setDirty : undefined}
+        onDirtyChange={setDirty}
         relationFieldAction={namespace === 'assets' && name === 'Asset' ? renderAssetCategoryAction : undefined}
       />
     </div>

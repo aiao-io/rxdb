@@ -33,14 +33,7 @@ import { mirrorMoveConfirm, mirrorMoveName, openReloadDialog } from './repair-di
 import { reloadPage, schemaNotice, schemaReloadPrompt } from './schema-gate.js';
 import { authSession, type AuthSession } from './session.js';
 import { unpushedBranches } from './sign-out-confirm.js';
-import {
-  encodeSpaceId,
-  localDataPath,
-  sameSpace,
-  spaceRouteGate,
-  workbenchPath,
-  type SpaceSection
-} from './space-directory.js';
+import { encodeSpaceId, sameSpace, spaceRouteGate, workbenchPath, type SpaceSection } from './space-directory.js';
 import { focusOpenForm, registerSpaceLeaveGuard, registerSpaceUnsavedSink, spaceUnsavedPath } from './space-leave.js';
 import { spaceLoadingPage } from './space-loading.js';
 import type { SpaceOperation } from './space-lock.js';
@@ -1225,8 +1218,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   }
   /**
    * `mirror-dirty` 遮罩（ADMIN-US-250 AC#7、ADMIN-US-236 AC#1、AC#2）：写明几条修改存到了不该存的位置、修改没有丢，列出记录的显示名
-   * （用户内容，不带错误码）。出路是「搬到新分支」与本机数据（D-25 只有一个工作台，没有「离开此空间」；本机数据下线之前副本与修改原样
-   * 保留）。「搬到新分支」先在遮罩上确认（写明新分支的名称），确认后交给控制器，完成后遮罩随之撤掉；修复停用（没有修复包存储、没有编辑权）
+   * （用户内容，不带错误码）。出路是「搬到新分支」（D-25 只有一个工作台，没有「离开此空间」；本机工作台库下线之后也没有本机数据这条出路，
+   * ADMIN-US-267）。「搬到新分支」先在遮罩上确认（写明新分支的名称），确认后交给控制器，完成后遮罩随之撤掉；修复停用（没有修复包存储、没有编辑权）
    * 时停用并读出原因。
    */
   function mirrorGate(gate: Extract<SpaceGate, { reason: 'mirror-dirty' }>): HTMLElement[] {
@@ -1266,15 +1259,12 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       move.classList.add('btn-disabled');
       parts.push(reason);
     }
-    const local = gateAction(tx('本机数据（未同步）'), 'local-data', async () =>
-      options.route.navigate(localDataPath())
-    );
-    return [...parts, modalActions(local, move)];
+    return [...parts, modalActions(move)];
   }
   /**
    * `repairing` 遮罩（ADMIN-US-236 AC#6）：重新载入本机副本在中途被打断，写明修复未完成、导出的修改仍在此设备上，完成之前实体页不可
-   * 编辑。「继续修复」打开修复对话框从记下的那一步继续（离线、或此页面不能修复时停用并读出原因）；出路另有本机数据（D-25 之后没有
-   * 「离开此空间」）。
+   * 编辑。「继续修复」打开修复对话框从记下的那一步继续（离线、或此页面不能修复时停用并读出原因）；D-25 之后没有「离开此空间」，
+   * 本机工作台库下线之后也没有本机数据这条出路（ADMIN-US-267）。
    */
   function repairingGate(): HTMLElement[] {
     const parts: HTMLElement[] = [
@@ -1298,10 +1288,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       resume.classList.add('btn-disabled');
       parts.push(reason);
     }
-    const local = gateAction(tx('本机数据（未同步）'), 'local-data', async () =>
-      options.route.navigate(localDataPath())
-    );
-    return [...parts, modalActions(local, resume)];
+    return [...parts, modalActions(resume)];
   }
   function gateAction(text: string, action: string, run: () => Promise<void>): HTMLElement {
     const node = button(text, () => perform(run), false, {

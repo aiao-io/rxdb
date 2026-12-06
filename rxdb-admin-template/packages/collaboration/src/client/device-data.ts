@@ -1,18 +1,17 @@
 /**
- * 「此设备上的数据」（ADMIN-US-234 AC#5～AC#7、AC#10）：列出当前账号在此设备上的工作台副本与本机数据，可移除工作台副本，可全部移除
- * 并退出。对话框代码按需加载（账号菜单点入口时才导入），不进首屏。
+ * 「此设备上的数据」（ADMIN-US-234 AC#5～AC#7、AC#10）：列出当前账号在此设备上的工作台副本，可移除工作台副本，可全部移除并退出。对话框代码按需加载（账号菜单点入口时才导入），不进首屏。
  *
  * @remarks
- * 数据是一张行表：每行有类型（`local` 本机数据、`workbench` 工作台副本）、状态与动作；后续故事登记新的行或动作（ADMIN-US-267 决定
- * 本机数据一行的去留），不改对话框结构。D-29 之后没有「从备份恢复…」：ADMIN-US-268 只在移除确认里补写云端重建的范围。行只读本机记录，不打开团队库；别的账号的数据不读、不列、
+ * 数据是一张行表：每行有类型（`workbench` 工作台副本）、状态与动作；后续故事登记新的行或动作，不改对话框结构。本机工作台库已下线
+ * （ADMIN-US-267）：本机数据那一行（`local`）删去，旧库不打开、不列、不删（D-11 第 4 条）。D-29 之后没有「从备份恢复…」：ADMIN-US-268 只在移除确认里补写云端重建的范围。行只读本机记录，不打开团队库；别的账号的数据不读、不列、
  * 不删。
  *
  * 移除工作台副本的顺序固定：经账号通道询问各标签页（任一有未保存的输入即拦下并指出页面）→ 确认框写明将永久丢失的项数与开着工作台的
  * 标签页个数 → 让开着工作台的标签页（含本页）关库、停在说明页 → 平台 `dropStorage()` → 成功之后才清本机记录与协作包自有存储。删库
  * 失败时什么都不清，通知离开过的标签页回到工作台，那一行标为失败并写明原因与下一步，可重试（AC#6）。
  *
- * 全部移除并退出（AC#7）逐项进行：工作台副本 → 本机数据 → 该账号的本机记录 → 退出账号；任何一步失败即停，已移除的不恢复，逐项显示
- * 结果，从失败的那一项重试，账号不退出。此前版本留下的设备共用本机库按 D-11 第 4 条不打开、不删除。
+ * 全部移除并退出（AC#7）逐项进行：工作台副本 → 该账号的本机记录 → 退出账号；任何一步失败即停，已移除的不恢复，逐项显示结果，从
+ * 失败的那一项重试，账号不退出。此设备上的旧本机库（按账号派生的与此前版本的设备共用库）按 D-11 第 4 条不打开、不删除，确认框不提它们。
  */
 import type { RxDBIdentity } from '@aiao/rxdb';
 import { demand } from '../model.js';
@@ -20,7 +19,7 @@ import { demand } from '../model.js';
 import { askTabs, keepTabs, leaveTabs, pageId, type AccountChannel, type TabAnswer } from './account-channel.js';
 import type { AttentionStorage } from './attention.js';
 import { clearWorkbenchStorage, dropWorkbenchCopy, workbenchCopy, type WorkbenchCopy } from './device-copy.js';
-import { alert, badge, button, element, modal, modalActions } from './elements.js';
+import { alert, button, element, modal, modalActions } from './elements.js';
 import { dateTime } from './format.js';
 import { whenSpaceClosed, type SpaceLocks } from './space-lock.js';
 import { persistenceNote, persistenceOf } from './storage-persistence.js';
@@ -41,8 +40,6 @@ export interface DeviceDataOptions {
   readonly session: Pick<Storage, 'key' | 'length' | 'removeItem'>;
   /** 应用的团队库工厂（按需加载）：移除工作台副本用它建未连接的实例删库；不给时工作台副本那一行不能移除 */
   readonly teamDatabase?: () => Promise<TeamDatabaseFactory>;
-  /** 本机数据（本机库下线之前，ADMIN-US-267）：给出时列出这一行，全部移除时断开并删掉它 */
-  readonly localData?: { readonly drop: () => Promise<void> };
   /** 按账号派生的标签页通道；运行时没有时不询问 */
   readonly channel: () => AccountChannel | undefined;
   /** 本站点占用存储的估算（`navigator.storage.estimate()`）；没有时不显示占用 */
@@ -51,8 +48,6 @@ export interface DeviceDataOptions {
   readonly online: () => boolean;
   /** 退出账号（全部移除的最后一步；此前已逐项确认，不再弹退出确认） */
   readonly logout: () => Promise<void>;
-  /** 去备份本机数据（本机数据页）；不给时不显示这个入口 */
-  readonly backup?: () => void;
   /** 等标签页确认离开的上限（毫秒）；缺省 5 秒 */
   readonly leaveWait?: number;
   /** 等标签页回执询问的上限（毫秒）；缺省沿用 ADMIN-US-250 的回执等待 */
@@ -64,10 +59,9 @@ export interface DeviceDataOptions {
 }
 
 /** 全部移除并退出的一步。 */
-type Step = 'workbench' | 'local' | 'records' | 'logout';
+type Step = 'workbench' | 'records' | 'logout';
 const stepLabels: Readonly<Record<Step, string>> = {
   workbench: '移除工作台副本',
-  local: '移除本机数据',
   records: '清除此账号的本机记录',
   logout: '退出账号'
 };
@@ -118,7 +112,6 @@ export function openDeviceData(options: DeviceDataOptions): Promise<void> {
     const copy = workbenchCopy(options.storage, options.userId);
     const persisted = persistenceOf(options.storage, options.userId);
     const rows = element('ul', '', 'divide-y divide-base-300 rounded-box border border-base-300');
-    if (options.localData) rows.append(localRow());
     if (copy) rows.append(workbenchRow(copy));
     const parts: HTMLElement[] = [];
     if (persisted !== null) {
@@ -132,15 +125,6 @@ export function openDeviceData(options: DeviceDataOptions): Promise<void> {
     if (removal) parts.push(progress(removal));
     if (notice) parts.push(notice);
     content.replaceChildren(...parts);
-  };
-
-  const localRow = () => {
-    const row = element('li', '', 'flex flex-wrap items-center gap-2 px-3 py-2');
-    row.dataset['testid'] = 'device-data-row';
-    row.dataset['rowKind'] = 'local';
-    row.dataset['state'] = 'normal';
-    row.append(element('span', '本机数据', 'font-medium'), badge('未同步', 'warning'));
-    return row;
   };
 
   const workbenchRow = (copy: WorkbenchCopy) => {
@@ -213,12 +197,11 @@ export function openDeviceData(options: DeviceDataOptions): Promise<void> {
     return list;
   };
 
-  /** 全部移除的步骤：此设备上有工作台副本、本机数据时各一步。 */
+  /** 全部移除的步骤：此设备上有工作台副本时先移除它。 */
   const stepsOf = (): Step[] => [
     ...(workbenchCopy(options.storage, options.userId) || removal?.done.includes('workbench') ?
       (['workbench'] as const)
     : []),
-    ...(options.localData ? (['local'] as const) : []),
     'records',
     'logout'
   ];
@@ -319,14 +302,13 @@ export function openDeviceData(options: DeviceDataOptions): Promise<void> {
       await dropCopy(copy, channel, answers);
       return;
     }
-    if (step === 'local') return options.localData!.drop();
     if (step === 'records') return clearAccount(options);
     await options.logout();
   };
 
   const confirmAll = async () => {
     const copy = workbenchCopy(options.storage, options.userId);
-    if (!(await confirmRemoveAll(copy, !!options.localData, options.backup))) return;
+    if (!(await confirmRemoveAll(copy))) return;
     await removeAll();
   };
 
@@ -417,7 +399,7 @@ function confirmRemove(copy: WorkbenchCopy, others: number, online: boolean): Pr
 }
 
 /** 全部移除并退出前的二次确认（AC#7）。 */
-function confirmRemoveAll(copy: WorkbenchCopy | null, local: boolean, backup?: () => void): Promise<boolean> {
+function confirmRemoveAll(copy: WorkbenchCopy | null): Promise<boolean> {
   return new Promise(resolve => {
     const { dialog, box, close } = modal('全部移除并退出', {
       icon: 'log-out',
@@ -437,33 +419,14 @@ function confirmRemoveAll(copy: WorkbenchCopy | null, local: boolean, backup?: (
       item.dataset['unpushed'] = String(copy.unpushed);
       lines.append(item);
     }
-    if (local) {
-      const item = element('li', '本机数据：未同步，移除后无法恢复');
-      item.dataset['testid'] = 'device-data-remove-all-item';
-      item.dataset['rowKind'] = 'local';
-      lines.append(item);
-    }
-    lines.append(element('li', '此前版本留下的设备共用本机库不在移除范围'));
     box.append(lines);
     const settle = (answer: boolean) => {
       close();
       resolve(answer);
     };
     const cancel = button('取消', () => settle(false), false, { tone: 'ghost', testid: 'device-data-cancel' });
-    // 先去备份与导出的入口（AC#7）
+    // 先导出的入口（AC#7）：本机工作台库下线之后没有「先去备份」本机数据（ADMIN-US-267）
     const actions: HTMLElement[] = [cancel, unpushedExportButton(message => box.append(alert(message, 'error')))];
-    if (backup)
-      actions.push(
-        button(
-          '先去备份',
-          () => {
-            settle(false);
-            backup();
-          },
-          false,
-          { tone: 'ghost', icon: 'download', testid: 'device-data-backup' }
-        )
-      );
     actions.push(
       button('全部移除并退出', () => settle(true), false, {
         tone: 'danger',
