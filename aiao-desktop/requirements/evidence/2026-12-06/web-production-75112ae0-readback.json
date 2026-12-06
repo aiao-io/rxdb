@@ -541,7 +541,31 @@
     ],
     "aliasVersionPathsMatching": 4,
     "aliasVersionPathsChecked": 6,
-    "strictAcceptanceProven": false
+    "strictAcceptanceProven": false,
+    "finalHttp2AssetRetry": {
+      "origin": "https://75112ae0.aiao-desktop.pages.dev",
+      "path": "vendor/pyodide/scipy-1.18.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+      "method": "curl --http2 --compressed and cmp of complete decoded body with pinned candidate",
+      "startedAtLocal": "2026-12-06T15:04:16+08:00",
+      "endedAtLocal": "2026-12-06T15:05:17+08:00",
+      "exit": 0,
+      "httpStatus": 200,
+      "requiredHeaders": {
+        "cross-origin-embedder-policy": "require-corp",
+        "cross-origin-opener-policy": "same-origin",
+        "x-frame-options": "SAMEORIGIN"
+      },
+      "bytes": 14009071,
+      "localSha256": "4ef1569eac793bec84a92fa2eaf24eafb4529ff10c5ed87d1e335063f26142f3",
+      "liveSha256": "4ef1569eac793bec84a92fa2eaf24eafb4529ff10c5ed87d1e335063f26142f3"
+    },
+    "finalMatchingAcrossAllObservations": 642,
+    "finalRemainingFailures": [
+      {
+        "path": "ngsw.json",
+        "reason": "内容与构建产物不一致（线上 75533 字节 sha256 30f3aee95ef9，上传前 75533 字节 sha256 86e703c7a1e2）"
+      }
+    ]
   },
   "limits": {
     "originalUploadInventoryProven": false,
