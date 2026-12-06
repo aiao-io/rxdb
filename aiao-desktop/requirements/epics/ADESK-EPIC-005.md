@@ -24,6 +24,8 @@ owner: jimmy
 
 ## 当前验收结论（2026-12-06）
 
+[同步后的原生回归](../evidence/2026-12-06/picker-import-native-recheck.json)：Tauri 适配器类型检查通过，一致性 765 通过、9 跳过，Rust 宿主 25/25。重新核对了 Mac 空 HOME 与 Windows ZIP 摘要；没有执行整机断网或 Windows 安装。两处浏览器夹具修复不改变原生安装候选。
+
 **三个故事都还在验收中。** [合入原生拖放后的自动门禁](../evidence/2026-12-06/post-f84bcf24a-targeted-verification.json)通过：Rust 宿主 25/25、发行验签集成 18/18；拖放单测不等于系统拖放。本轮[交接只读复验](../evidence/2026-12-06/epic-005-handoff-after-preview-merge.json)再次通过 Tauri 工具 104/104、Mac 候选签名及空 HOME、Windows ZIP 传输摘要。Mac 未开始断网轮次；Windows 未运行安装器。正式安装包、签名、公证和官方 HTTPS 更新源仍未验收。
 
 | 故事                    | 本轮已确认                                                                                                                                                                       | 仍缺实测                                                                        |
