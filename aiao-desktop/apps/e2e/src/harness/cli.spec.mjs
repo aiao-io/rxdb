@@ -81,3 +81,12 @@ test('可明确选择本机 Chrome 复验，不能给其他浏览器套同一通
   assert.throws(() => parseArguments(['--engine=webkit', '--channel=chrome']), /--channel.*chromium/);
   assert.throws(() => parseArguments(['--channel=msedge']), /--channel.*chrome/);
 });
+
+test('可明确选择 Playwright 自带的完整 Chromium，无通道仍保持默认行为', () => {
+  assert.equal(parseArguments(['--channel=chromium']).channel, 'chromium');
+  assert.equal(parseArguments(['--channel=chromium', '--headed']).headed, true);
+  assert.equal(parseArguments([]).channel, undefined);
+  for (const engine of ['webkit', 'firefox']) {
+    assert.throws(() => parseArguments([`--engine=${engine}`, '--channel=chromium']), /--channel.*chromium/);
+  }
+});

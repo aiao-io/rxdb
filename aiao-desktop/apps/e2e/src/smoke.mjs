@@ -6,6 +6,7 @@
  *   node src/smoke.mjs --list               列出全部检查组名
  *   node src/smoke.mjs --group=shell,game   只跑指定的检查组（--group=fixtures 跑夹具自检）
  *   node src/smoke.mjs --engine=webkit      换浏览器引擎（chromium 默认；其他引擎只提供入口）
+ *   node src/smoke.mjs --channel=chromium   使用 Playwright 完整浏览器进行对照（默认无头使用 Headless Shell）
  *   node src/smoke.mjs --parallel=1         串行跑（默认同时跑 3 个检查组，独占的真游戏组除外）
  *   node src/smoke.mjs --retries=0          关闭整组失败重试（默认 2 次，共 3 次尝试）
  *   node src/smoke.mjs --dist=<目录>        托管另一份产物
