@@ -146,7 +146,7 @@ export class SyncGroupExample {
   private readonly toggle = viewChild<ElementRef<HTMLButtonElement>>('toggle');
   private readonly check = viewChild<ElementRef<HTMLButtonElement>>('check');
   protected readonly compact = injectAdminStore(workbenchShell.isMobile);
-  protected readonly sync = useSyncWorkbench();
+  protected readonly sync: ReturnType<typeof useSyncWorkbench> = useSyncWorkbench();
   protected readonly id = `sync-group-example-${++sequence}`;
   protected readonly menuOpen = signal(false);
   protected readonly dismissedRound = signal(0);
