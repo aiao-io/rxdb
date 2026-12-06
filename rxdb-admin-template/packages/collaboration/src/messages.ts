@@ -2121,7 +2121,7 @@ export const collaborationEnglish: Record<string, string> = {
   '配额设置不合法：必须是正整数，份额在 1～100 之间':
     'Invalid quota setting: must be a positive integer, and the share must be 1–100',
   '主干已有 {v0} 个版本：新设备首次进入需要下载全部历史':
-    'Main has {v0} versions: a new device downloads the full history on first entry'
+    'Main has {v0} versions: a new device downloads the full history on first entry',
   // 工作台的概览、搜索与命令面板（ADMIN-US-247）
   概览: 'Overview',
   搜索: 'Search',

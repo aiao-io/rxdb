@@ -57,14 +57,14 @@ describe('工作台副本装上全文搜索（ADMIN-US-247）', () => {
     const { create, calls } = searchFactory(rxDBPluginSearch);
     const database = await open(create);
     expect(database.search).toEqual({ state: 'ready' });
-    expect(calls).toEqual([undefined]);
+    expect(calls).toEqual([{}]);
     expect(database.rxdb.getPlugins('search')).toHaveLength(1);
   });
 
   it('AC#6 搜索的安装失败：不带搜索重开，副本照常可用（分支、工作树），写明搜索暂不可用与原因', async () => {
     const { create, calls } = searchFactory(failingSearch);
     const database = await open(create);
-    expect(calls).toEqual([undefined, { search: false }]);
+    expect(calls).toEqual([{}, { search: false }]);
     expect(database.search).toEqual({ state: 'unavailable', reason: 'backfill failed' });
     expect(database.rxdb.getPlugins('search')).toHaveLength(0);
     expect(await database.currentBranch()).toBe('main');
@@ -83,7 +83,7 @@ describe('工作台副本装上全文搜索（ADMIN-US-247）', () => {
       await expect(openTeamDatabase(create, scope, identity, grantsSession(scope).session)).rejects.toThrow(
         'backfill failed'
       );
-      expect(calls).toEqual([undefined, { search: false }]);
+      expect(calls).toEqual([{}, { search: false }]);
     } finally {
       spy.mockRestore();
     }
@@ -92,7 +92,7 @@ describe('工作台副本装上全文搜索（ADMIN-US-247）', () => {
   it('工厂没装搜索插件：不重开，写明搜索暂不可用（没有装上搜索）', async () => {
     const { create, calls } = searchFactory(null);
     const database = await open(create);
-    expect(calls).toEqual([undefined]);
+    expect(calls).toEqual([{}]);
     expect(database.search).toEqual({ state: 'unavailable', reason: null });
   });
 
