@@ -626,3 +626,70 @@ test('首次发出已满 29 天、服务端其实已接受的推送：条目写�
   await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveCount(0);
   expect((await cloudVersions(page, fixture, '丙')).count).toBe(1);
 });
+
+const syncStatus = (page: Page) => page.getByTestId('admin-status-bar').getByTestId('sync-status');
+
+test('离线期间会话到期、已有一条分叉条目：留在当前页面，保存照常；状态标识写「会话已过期」、读屏描述写明离线且不带需要处理数；侧栏需要处理数为 1 等于区块里的条目数；同步按钮停用并读出原因；「重新登录」保留、可聚焦，离线时读出需要先联网（AC#6 后一种）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  await pushedBranch(page, '会话到期');
+  await pushFromAnotherDevice(browser, page, baseURL, '会话到期');
+  await createRecord(page, '资产分类', { 分类名: '本机的修改' });
+  await pushRound(page);
+  await openMyChanges(page);
+  await expect(itemOf(page, 'diverged')).toHaveCount(1);
+  const here = page.url();
+  await page.clock.setFixedTime(Date.now() + 3 * 24 * 3600 * 1000);
+  await page.context().setOffline(true);
+  await expect(syncStatus(page)).toHaveText(t('会话已过期'));
+  await expect(syncStatus(page)).toHaveAccessibleDescription(new RegExp(t('当前离线')));
+  await expect(syncStatus(page)).not.toHaveAccessibleDescription(/需要处理|needs attention/i);
+  await expect(attentionCount(page)).toHaveAttribute('data-count', '1');
+  await expect(items(page)).toHaveCount(1);
+  await expect(syncAction(page)).toHaveAttribute('aria-disabled', 'true');
+  expect((await describedReason(page, syncAction(page))) ?? '').toContain(t('会话已过期'));
+  const relogin = page.getByTestId('sync-relogin');
+  await relogin.focus();
+  await expect(relogin).toBeFocused();
+  await expect(relogin).toHaveAttribute('aria-disabled', 'true');
+  await expect(relogin).toHaveAccessibleDescription(t('需要先联网才能重新登录'));
+  await openView(page, '分支');
+  await createRecord(page, '资产分类', { 分类名: '会话过期后保存的' });
+  await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('2');
+  // 留在当前页面：没有被带去登录页
+  expect(new URL(page.url()).origin).toBe(new URL(here).origin);
+  await expect(page).not.toHaveURL(/\/login/);
+  await page.context().setOffline(false);
+});
+
+test('离线期间会话到期、留在页面上保存了 1 条修改；联网后会话续期被 Auth 明确拒绝：带着当前地址回到登录页，已保存的修改都在；再登录同一账号回到原页面与分支，↑N 与离线时相同，不自动推送（AC#14）', async ({
+  page
+}) => {
+  const { fixture } = await pushedBranch(page, '续期被拒');
+  const sent = countCommands(page.context());
+  await page.clock.setFixedTime(Date.now() + 3 * 24 * 3600 * 1000);
+  await page.context().setOffline(true);
+  await expect(syncStatus(page)).toHaveText(t('会话已过期'));
+  await createRecord(page, '资产分类', { 分类名: '离线时保存的' });
+  await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('1');
+  const before = new URL(page.url());
+  await page.route('**/auth/v1/token?grant_type=refresh_token*', route =>
+    route.fulfill({
+      status: 400,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'invalid_grant', error_description: 'Invalid Refresh Token' })
+    })
+  );
+  await page.context().setOffline(false);
+  await expect(page).toHaveURL(/\/login/, { timeout: 30_000 });
+  await page.unroute('**/auth/v1/token?grant_type=refresh_token*');
+  await page.clock.setFixedTime(Date.now());
+  await login(page, fixture.accounts.editor, `${before.pathname}${before.search}`);
+  await enterWorkbench(page);
+  expect(new URL(page.url()).pathname).toBe(before.pathname);
+  await expect(page.getByTestId('branch-chip')).toContainText(t('分支：{v0}', { v0: '续期被拒' }));
+  await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('1');
+  expect(sent()).toBe(0);
+});
