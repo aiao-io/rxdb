@@ -1,8 +1,11 @@
 import { I18n } from '@aiao/rxdb-i18n';
+import { I18nProvider } from '@aiao/rxdb-i18n-react';
 import type { Permission } from '@rxdb-admin-template/collaboration';
-import { deliveredSpaceRoutes, workbenchPath } from '@rxdb-admin-template/collaboration/auth';
+import { deliveredSpaceRoutes, workbenchPath, type ShellLocation } from '@rxdb-admin-template/collaboration/auth';
 import { assertSpaceMenuContract } from '@rxdb-admin-template/collaboration/testing';
+import { act, renderHook } from '@testing-library/react';
 import { Flag, FolderKanban } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import {
   domainEnMessages,
@@ -10,7 +13,7 @@ import {
   domainModelZhMessages,
   domainZhMessages
 } from '../i18n/domain-messages';
-import { buildSpaceMenu, pushableBadgeOf } from './workbench-menu';
+import { buildSpaceMenu, pushableBadgeOf, useSpaceMenu } from './workbench-menu';
 
 /** 已知授权：查看权加给出的权限（ADMIN-US-242：菜单按授权快照查功能权限表）。 */
 const grants = (...held: Permission[]) => ({ status: 'known' as const, permissions: ['read', ...held] });
@@ -123,5 +126,31 @@ describe('菜单项上的徽标（ADMIN-US-231、ADMIN-US-248）', () => {
     expect(pushableBadgeOf('space-entity:assets/Asset')).toEqual({ entity: 'assets/Asset' });
     expect(pushableBadgeOf('space-usage')).toEqual({ usage: true });
     expect(pushableBadgeOf('space-members')).toBeUndefined();
+  });
+});
+
+describe('外壳读的工作台菜单随界面语言重建', () => {
+  it('切换语言后同一个位置的菜单换成新语言的显示名：翻译函数的引用不随语言变化，菜单不沿用旧语言', async () => {
+    const runtime = new I18n({
+      locale: 'zh-Hans',
+      catalogs: [
+        { locale: 'en', namespace: 'workbench', messages: domainEnMessages },
+        { locale: 'zh-Hans', namespace: 'workbench', messages: domainZhMessages },
+        { locale: 'en', namespace: 'rxdb-model', messages: domainModelEnMessages },
+        { locale: 'zh-Hans', namespace: 'rxdb-model', messages: domainModelZhMessages }
+      ],
+      namespace: 'workbench'
+    });
+    const location: ShellLocation = { kind: 'local' };
+    const { result } = renderHook(() => useSpaceMenu(location), {
+      wrapper: ({ children }: { readonly children: ReactNode }) => (
+        <I18nProvider value={runtime}>{children}</I18nProvider>
+      )
+    });
+    const labels = () => result.current.find(group => group.id === 'space-data')?.children?.map(entry => entry.label);
+    expect(labels()).toEqual(['资产', '资产分类', '维护记录', '里程碑', '项目']);
+    await act(() => runtime.setLocale('en'));
+    expect(labels()).toEqual(['Assets', 'Asset categories', 'Maintenance records', 'Milestones', 'Projects']);
+    runtime.destroy();
   });
 });

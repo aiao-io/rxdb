@@ -21,6 +21,7 @@ import {
   rows,
   scope,
   secondTab,
+  showSettings,
   syncAction,
   syncGroup,
   t
@@ -47,6 +48,25 @@ function sidebarKeys(page: Page) {
       (nodes, keys) => nodes.map(node => (node as HTMLElement).dataset['testid']!).filter(id => keys.includes(id)),
       menuKeys
     );
+}
+
+/**
+ * 等侧栏的工作台菜单与 `keys` 逐项相同（菜单随授权快照出现成员页：等工作台库打开、权限读到）。React 模板的侧栏分两层：主菜单
+ * 不含搜索（搜索经顶栏的搜索入口与命令面板）与设置组，设置组在侧栏底部「设置」打开的设置导航里；两层按顺序拼起来比对，比完回到主菜单。
+ */
+async function expectSidebarKeys(page: Page, keys: readonly string[]) {
+  if (!test.info().project.name.startsWith('react')) {
+    await expect.poll(() => sidebarKeys(page)).toEqual(keys);
+    return;
+  }
+  const main = keys.filter(key => key !== 'space-search' && !settingsKeys.includes(key));
+  await expect.poll(() => sidebarKeys(page)).toEqual(main);
+  await expect(page.getByTestId('admin-sidebar').getByTestId('admin-widget-search')).toHaveCount(0);
+  await expect(page.getByTestId('admin-widget-search')).toBeVisible();
+  await showSettings(page);
+  await expect.poll(() => sidebarKeys(page)).toEqual(keys.filter(key => settingsKeys.includes(key)));
+  await page.getByTestId('workbench-settings-back').click();
+  await expect.poll(() => sidebarKeys(page)).toEqual(main);
 }
 
 test(
@@ -81,8 +101,7 @@ test(
     const fixture = await roleFixture(page.request);
     await login(page, fixture.accounts.admin);
     await enterWorkbench(page);
-    // 菜单随授权快照出现成员页：等工作台库打开、权限读到
-    await expect.poll(() => sidebarKeys(page)).toEqual(menuKeys);
+    await expectSidebarKeys(page, menuKeys);
     // 「数据」组就是注册清单（ADMIN-US-246）：资产三个与 planning 两个
     await expect(page.getByTestId('space-entity-nav-link')).toHaveCount(5);
     await expect(page.locator('.collaboration [role="tablist"]')).toHaveCount(0);
@@ -91,7 +110,7 @@ test(
     const viewer = await viewerContext.newPage();
     await login(viewer, fixture.accounts.viewer);
     await enterWorkbench(viewer);
-    await expect.poll(() => sidebarKeys(viewer)).toEqual(memberMenuKeys);
+    await expectSidebarKeys(viewer, memberMenuKeys);
     await viewerContext.close();
   }
 );
@@ -235,7 +254,7 @@ test(
     await enterWorkbench(guest);
     await expect(guest).toHaveURL(homePage);
     // 受邀为只读与评论：不是管理员，侧栏没有成员页
-    await expect.poll(() => sidebarKeys(guest)).toEqual(memberMenuKeys);
+    await expectSidebarKeys(guest, memberMenuKeys);
     await invitedContext.close();
   }
 );

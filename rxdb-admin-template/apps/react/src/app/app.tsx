@@ -1,21 +1,19 @@
-import type { MenuNode } from '@aiao/rxdb-admin';
 import { AdminLayout, AdminShellProvider, useAdminStore } from '@aiao/rxdb-admin-react';
 import { I18nProvider, useI18n } from '@aiao/rxdb-i18n-react';
 import {
   authSession,
   closeSpaceTabs,
   followSessionAccount,
-  locationGrants,
   shellLocation
 } from '@rxdb-admin-template/collaboration/auth';
 import { ArrowLeft, Database, Settings, SlidersHorizontal } from 'lucide-react';
-import { Suspense, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom';
 import { AccountMenu } from './shell/account-menu';
 import { loginUrl } from './shell/auth-gate';
 import { PushableBadge } from './shell/pushable-badge';
 import { SyncSlot } from './shell/sync-slot';
-import { buildSpaceMenu, pushableBadgeOf } from './shell/workbench-menu';
+import { pushableBadgeOf, useSpaceMenu } from './shell/workbench-menu';
 import { workbenchShell } from './shell/workbench-shell';
 
 /**
@@ -32,7 +30,7 @@ function AppLayout() {
   const navigate = useNavigate();
   // 侧栏（ADMIN-US-237）：工作台的菜单按位置信号里的授权快照查功能权限表（ADMIN-US-242），命令面板读同一份菜单
   const here = useSyncExternalStore(shellLocation.subscribe.bind(shellLocation), () => shellLocation.value);
-  const menu = useMemo<MenuNode<ReactNode>[]>(() => buildSpaceMenu(locationGrants(here), t), [here, t]);
+  const menu = useSpaceMenu(here);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { showSidebar } = useAdminStore(workbenchShell.layout);

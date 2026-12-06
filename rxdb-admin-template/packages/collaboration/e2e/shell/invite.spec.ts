@@ -30,6 +30,7 @@ import {
   rpc,
   scope,
   secondTab,
+  showSettings,
   state,
   storageLeaks,
   submitLogin,
@@ -1258,6 +1259,7 @@ test('安全负例：编辑者不能邀请与撤销、没有合并权的成员�
   // 界面上丁打开邀请表单：合并者与管理员不可选并写明不能授予自己没有的权限；默认角色合并者丁授不了，下拉预选编辑者并写明原因
   await ding.page.reload();
   await enterWorkbench(ding.page);
+  await showSettings(ding.page);
   await expect(ding.page.getByTestId('space-invite')).toBeVisible();
   await openView(ding.page, '邀请成员');
   const roleSelect = ding.page.getByTestId('invite-role');
@@ -1300,7 +1302,8 @@ test(
       editor: await accountContext(browser, baseURL, fixture.accounts.editor)
     };
     for (const side of Object.values(sides)) await enterWorkbench(side.page);
-    // 管理员：侧栏有两项；「成员与权限」页只有成员表，没有邀请表单与邀请记录
+    // 管理员：侧栏（React 模板在侧栏的设置导航里）有两项；「成员与权限」页只有成员表，没有邀请表单与邀请记录
+    for (const side of Object.values(sides)) await showSettings(side.page);
     await expect(sides.admin.page.getByTestId('space-invite')).toBeVisible();
     await expect(sides.admin.page.getByTestId('space-invitations')).toBeVisible();
     await openView(sides.admin.page, '成员与权限');

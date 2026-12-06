@@ -97,7 +97,8 @@ test(
     await expect(
       page.getByTestId(test.info().project.name.startsWith('react') ? 'workbench-settings' : 'admin-widget-preferences')
     ).toBeVisible();
-    // 账号部件只显示头像：可见文字只有首字母，可访问名称带邮箱
+    // 账号部件：顶栏只显示头像，可见文字只有首字母，可访问名称带邮箱；React 模板把账号放在侧栏底部，显示头像与邮箱
+    const sidebarAccount = test.info().project.name.startsWith('react');
     const account = page.getByTestId('account-menu').locator('summary');
     await expect(account).toHaveAccessibleName(
       new RegExp(fixture.accounts.editor.email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
@@ -112,7 +113,10 @@ test(
       }
       return parts.join('').trim();
     });
-    expect(visibleText).toHaveLength(1);
+    if (sidebarAccount) {
+      await expect(page.getByTestId('admin-sidebar').getByTestId('account-menu')).toBeVisible();
+      expect(visibleText).toBe(`${fixture.accounts.editor.email[0]!.toUpperCase()}${fixture.accounts.editor.email}`);
+    } else expect(visibleText).toHaveLength(1);
 
     const header = group(page);
     await expect(header).toHaveAttribute('role', 'group');
@@ -127,13 +131,13 @@ test(
     await expect(page.getByRole('banner').getByTestId('sync-status')).toHaveCount(0);
     await expect(page.getByRole('banner').getByTestId('branch-chip')).toHaveCount(0);
     await expect(page.getByTestId('admin-status-bar').getByTestId('branch-chip')).toBeVisible();
-    // 同步组排在账号菜单之前
+    // 同步组排在账号菜单之前（账号在顶栏时）
     const accountAfterGroup = await page.evaluate(() => {
       const syncGroup = document.querySelector('[data-testid="workbench-sync-group"]');
       const menu = document.querySelector('[data-testid="account-menu"]');
       return !!syncGroup && !!menu && !!(syncGroup.compareDocumentPosition(menu) & Node.DOCUMENT_POSITION_FOLLOWING);
     });
-    expect(accountAfterGroup).toBe(true);
+    expect(accountAfterGroup).toBe(!sidebarAccount);
 
     // 换页前后轮次号相同
     const round = await header.getAttribute('data-sync-round');
