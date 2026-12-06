@@ -134,7 +134,7 @@ pnpm nx run rxdb-admin-template:rollback-local -- --to <发布 ID>    # 回到�
 | `202611160001_collaboration`      | 否             | 首版结构，删除即丢失全部协作数据                                                                                   | 新的幂等迁移                                                |
 | `202611170001_commit_store`       | 否             | 版本历史与主干记录在这些表里                                                                                       | 新迁移（版本表 `commits` 此后由 202611180002 改成交换格式） |
 | `202611170002_workspace_tables`   | 否             | 拆出的表承载全部协作状态                                                                                           | 新迁移                                                      |
-| `202611170003_schema_manifests`   | 否             | 键索引可重建；清单只追加                                                                                           | `schema` 命令登记更高版本（同时重建键索引）                 |
+| `202611170003_schema_manifests`   | 否             | 键索引可重建；清单只追加                                                                                           | 部署时 `schema-register` 登记更高版本（同时重建键索引）     |
 | `202611170004_supabase_native`    | 可以           | 投影与函数不存数据；回滚会让当前前端的读取失败                                                                     | `CREATE OR REPLACE` 后重跑                                  |
 | `202611180001_service_role`       | 可以           | 不存数据；收回授权会让命令入口全部失败                                                                             | 补 `GRANT` 的新迁移；口令泄露时第 2 步换口令并更新函数密钥  |
 | `202611180002_exchange_commits`   | 否             | 在旧结构上执行会清空协作数据；新结构上重跑不改数据                                                                 | 新迁移；部署前确认目标库已是新结构，否则先备份              |
@@ -145,6 +145,15 @@ pnpm nx run rxdb-admin-template:rollback-local -- --to <发布 ID>    # 回到�
 | `202612060259_audit_log`          | 否（正文清除） | 存量评论类审计的正文一次删去、不能恢复；审计筛选索引、投影与分页函数排除存量的订阅与已读，分页函数换成带筛选的签名 | `CREATE OR REPLACE` 后重跑；改参数表先删旧签名              |
 
 ## 5. 迁移
+
+### 数据模式升级（ADMIN-US-246 步骤三）
+
+数据模式只由部署登记：命令入口上的 `schema` 命令一律拒绝（含管理员）。发布流水线第 4 步在初始化之后先演练、再登记，执行者是部署身份 `deploy:<发布 ID>`：
+
+- `pnpm nx run admin-collaboration:schema-dry-run`：按新清单核对主干的全部记录，整笔回滚、什么都不写；报告写明会升级（`upgradable`）、已是最新（`current`）或不能升级（`rejected`，带前 100 条违规与总数）。不能升级或编号相同而内容不同时退出非零，流水线停在这一步，第 3 步已上线的函数换回上一份产物，current 不动，工作台的数据模式不变。
+- `pnpm nx run admin-collaboration:schema-register`：同一事务里升到新编号、重建键索引并留一条审计；同一发布重跑时已是最新，不再写审计。
+- 环境变量：`ADMIN_OWNER_DATABASE_URL`、`ADMIN_SCHEMA_FILE`、`ADMIN_TEAM_ID`、`ADMIN_APP_ID`、`ADMIN_RELEASE_ID`。
+- 回滚：数据模式只追加，登记之后不回退编号；回滚应用版本时旧版本应用看到工作台编号比内置的高，按「应用有更新、刷新页面后可用」只读（ADMIN-US-246 AC#6、AC#7），由部署方发布兼容新编号的版本恢复写入。
 
 迁移按文件名顺序执行，每个文件自带事务且幂等。`pnpm nx run rxdb-admin-template:migration-check`（AC#1）在**干净的**栈上连续执行两次：第一次之后导出整库结构（`pg_dump --schema-only`，含 RLS 策略、授权、函数与 Realtime publication；去掉 Realtime 按天自建的消息分区），写入一份数据，第二次之后再导出，断言第二次不报错、两次导出逐字节相同、目录查询（RLS 开关、策略、表与列授权、函数、publication 成员、专用角色属性）相同、数据摘要不变；另核对产品表全部开着 RLS、都不在 `supabase_realtime` publication 里（失效通知走 Broadcast）、`realtime.messages` 上恰好两条频道策略。干净栈的做法：
 

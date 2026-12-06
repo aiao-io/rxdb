@@ -5,7 +5,8 @@
  * 2. 专用角色口令：`admin-collaboration:service-role`（口令来自部署环境的 `ADMIN_SERVICE_PASSWORD`，只以 SCRAM 校验值发给数据库）；
  * 3. 构建并部署函数：`admin-collaboration:build-edge`，产物拷进本次发布目录，函数链接指向它并重建函数容器（相当于
  *    `supabase functions deploy`，部署后即在线），等函数的健康检查报出本次发布 ID；
- * 4. 初始化（幂等）：`admin-collaboration:bootstrap`，稳定键与已有工作区一致时返回既有团队；
+ * 4. 初始化（幂等）：`admin-collaboration:bootstrap`，稳定键与已有工作区一致时返回既有团队；随后数据模式先演练再登记
+ *    （`admin-collaboration:schema-dry-run`、`schema-register`，ADMIN-US-246），不能升级时停在这里；
  * 5. 构建三端产物：三个应用的 `build`；
  * 6. 发布新 release 目录：三端产物拷进 `releases/<发布 ID>/web/`，写清单 `release.json`，`staged` 指向它（预览 4513～4515）；
  * 7. 健康检查：函数（数据库与 Auth、发布 ID）、Supabase 各服务、三端预览（页面、前端路由、脚本、`/collaboration-api/*` 改写）；
@@ -120,6 +121,17 @@ async function main() {
           ADMIN_BOOTSTRAP_KEY: secrets.ADMIN_BOOTSTRAP_KEY,
           ADMIN_SCHEMA_FILE: schemaFile
         });
+        // 数据模式升级（ADMIN-US-246 步骤三）：先演练，不能升级（或编号相同而内容不同）时退出非零、流水线停在这里，第 3 步的函数随之换回；
+        // 演练通过再以部署身份登记，同一发布重跑时已是最新、不再写审计
+        const schemaEnv = {
+          ...ownerEnv,
+          ADMIN_TEAM_ID: deployedWorkspace.teamId,
+          ADMIN_APP_ID: deployedWorkspace.appId,
+          ADMIN_SCHEMA_FILE: schemaFile,
+          ADMIN_RELEASE_ID: id
+        };
+        await nx(['run', 'admin-collaboration:schema-dry-run'], schemaEnv);
+        await nx(['run', 'admin-collaboration:schema-register'], schemaEnv);
         await context.checkpoint();
       }
     },
