@@ -31,7 +31,6 @@ export const collaborationEnglish: Record<string, string> = {
   分支已有打开的变更请求: 'This branch already has an open change request',
   分支标识已存在: 'Branch ID already exists',
   分支没有已推送的版本: 'This branch has no pushed versions',
-  分支编辑权限已撤销: 'Branch editing permission has been revoked',
   '会话已失效，请重新登录': 'Your session is invalid. Sign in again',
   合并预览不属于此变更请求: 'The merge preview does not belong to this change request',
   合并预览与重新检查的结果不一致: 'The merge preview differs from the verified result',

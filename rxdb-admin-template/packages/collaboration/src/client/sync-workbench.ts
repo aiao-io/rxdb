@@ -36,7 +36,7 @@ import {
   type AttentionSource,
   type AttentionStorage
 } from './attention.js';
-import { BranchManagement, deletedItems, transferredItems } from './branch-management.js';
+import { BranchManagement, deletedItems, transferredItems, transferredNotices } from './branch-management.js';
 import { priorHistoryDialog } from './branch-update-view.js';
 import {
   confirmBranchUpdate,
@@ -1043,7 +1043,10 @@ export class SyncWorkbench {
     input: { readonly name?: string }
   ): Promise<string> {
     if (!item.branchId) throw new CollaborationError('invalid', '不支持的操作');
+    const read =
+      controller.user ? transferredNotices([item], controller.snapshot?.notifications ?? [], controller.user.id) : [];
     await this.branchManagement(controller).attend(item.branchId, action, input.name);
+    this.#markRead(controller, read);
     return action === attentionActions.fork.id ?
         forkedMessage(input.name?.trim() ?? '')
       : tx('已放弃这条分支上未推送的修改');
@@ -2415,7 +2418,13 @@ export class SyncWorkbench {
     if (pending.length !== stored.length || pending.some((id, index) => id !== stored[index]))
       writePendingReads(this.#deps.storage, scope, pending);
     // 已合并分支的条目在的期间，这次合并的通知同样不列出、不计未读（ADMIN-US-235 AC#3）；条目关闭或放弃时记进待补发的已读
-    controller.holdNotices([...this.#covered, ...pending, ...mergedNotices(merged, notices)]);
+    // 「分支已移交」条目在的期间，这次移交的「已被接收」通知同样不列出、不计未读（ADMIN-US-254 AC#9）；条目随另存或放弃消失时记进待补发的已读
+    controller.holdNotices([
+      ...this.#covered,
+      ...pending,
+      ...mergedNotices(merged, notices),
+      ...transferredNotices(merged, notices, user.id)
+    ]);
     if (pending.length && controller.online && !this.#sendingReads) void this.#sendReads(controller, scope, pending);
   }
 

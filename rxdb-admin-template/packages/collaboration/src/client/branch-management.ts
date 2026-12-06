@@ -7,9 +7,9 @@
  * 只用控制器的公开入口，不改控制器的状态机：命令走 `run()`（串行队列、先查回执、幂等键），本机记录走 `tasks`，状态变化之后 `changed()`
  * 通知重绘。「不与我已有的分支重名」由本机判定（服务端看不到仅在此设备的分支）。
  */
-import { CollaborationError, demand, type Member, type Task } from '../model.js';
+import { CollaborationError, demand, type Member, type Notice, type Task } from '../model.js';
 import type { BranchOverview } from '../reader.js';
-import { transferRecipients } from '../transfer.js';
+import { isTransferNotice, transferRecipients } from '../transfer.js';
 import { attentionActions, type AttentionItem } from './attention.js';
 import type { BranchChangesSource } from './branch-changes.js';
 import {
@@ -498,6 +498,33 @@ export function transferredItems(
       blocks: false,
       relatesTo: null
     }));
+}
+
+/**
+ * 「分支已移交」条目承接的通知（ADMIN-US-254 AC#9，契约 C07 同一事件只进一个入口）：条目在的期间，此设备上原所有者收到的、未读的「已被接收」
+ * 通知（`branch-transferred`，同一条分支、原所有者是我）不列出、不计未读；条目随另存或放弃消失时由调用方把它们记进待补发的已读。
+ *
+ * @param items - 此刻的需要处理条目
+ * @param notices - 通知窗口
+ * @param userId - 当前用户
+ * @returns 承接的通知标识
+ */
+export function transferredNotices(
+  items: readonly AttentionItem[],
+  notices: readonly Notice[],
+  userId: string
+): string[] {
+  const branches = new Set(items.filter(item => item.kind === 'branch-transferred').map(item => item.branchId));
+  return notices
+    .filter(
+      notice =>
+        !notice.read &&
+        notice.kind === 'branch-transferred' &&
+        isTransferNotice(notice) &&
+        branches.has(notice.details.taskId) &&
+        notice.details.fromId === userId
+    )
+    .map(notice => notice.id);
 }
 
 /**

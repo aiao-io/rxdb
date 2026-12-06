@@ -3800,7 +3800,7 @@ describe('团队库的授权快照随成员变化重读，界面判定读它（A
     expect(controller.workspace).toBeNull();
     expect(controller.user?.id).toBe('alice');
   });
-  it('分支打开期间被移交给别人：仍按现有规则锁定（分支已不属于本人，归 ADMIN-US-254）', async () => {
+  it('分支打开期间被移交给别人（ADMIN-US-254 AC#9）：不锁定、不切走，任务保持打开，不提示编辑权限已撤销；推送由「分支已移交」停用', async () => {
     const { controller, signal, revision, team } = await joined();
     await controller.openTask('task');
     team.mockResolvedValue(
@@ -3813,8 +3813,10 @@ describe('团队库的授权快照随成员变化重读，界面判定读它（A
 
     signal({ revision: revision + 1, kinds: ['tasks'] });
 
-    await vi.waitFor(() => expect(controller.workspace).toBeNull());
-    expect(controller.message).toBe('分支编辑权限已撤销');
+    await vi.waitFor(() => expect(controller.snapshot?.tasks.find(task => task.id === 'task')?.ownerId).toBe('bob'));
+    expect(controller.workspace).not.toBeNull();
+    expect(controller.task?.context.taskId).toBe('task');
+    expect(controller.message).not.toBe('分支编辑权限已撤销');
   });
   it('成员有变化而本人权限不变：照样重读快照，任务保持打开；别的通知不重读', async () => {
     const { controller, signal, revision, team, databases } = await joined();
@@ -5472,7 +5474,11 @@ describe('更新分支的控制器入口（ADMIN-US-256 步骤二、四）', () 
     expect(prepare).toHaveBeenCalledTimes(1);
     // 已被接受：改指到接替分支、条目消失并写明；原分支不再更新（不进第一段，cancelled 不出失败提示）
     ledger.writePending(scope, succeedRecord);
-    const successor = { ...controller.task!, context: { ...aliceTask, taskId: 'successor' }, branchId: 'task/successor/1' };
+    const successor = {
+      ...controller.task!,
+      context: { ...aliceTask, taskId: 'successor' },
+      branchId: 'task/successor/1'
+    };
     adopt.mockResolvedValueOnce(successor);
     receipt.mockResolvedValueOnce({ status: 'accepted', value: { taskId: 'successor', head: 'c1' } });
     await expect(controller.prepareUpdate()).rejects.toMatchObject({ code: 'cancelled' });

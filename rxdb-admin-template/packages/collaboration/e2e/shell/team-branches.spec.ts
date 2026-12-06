@@ -16,6 +16,8 @@ import {
   expectUnpushed,
   insertCategory,
   login,
+  notificationBell,
+  openNotifications,
   openView,
   pushBranch,
   pushedElsewhere,
@@ -59,6 +61,15 @@ async function openBranches(page: Page) {
   await page.getByTestId('space-branches').first().click();
   await expect(page).toHaveURL(/\/branches$/);
   await expect(branches$(page)).toBeVisible();
+}
+
+/** 展开铃铛里遗留通知的「逐条处置」：面板收起时重新展开；已读到过的遗留按通知记着，不用再点「逐条处置」。 */
+async function openLeftover(page: Page) {
+  await openNotifications(page);
+  const list = page.getByTestId('notice-leftover');
+  await expect(list.or(page.getByTestId('notice-leftover-open'))).toBeVisible({ timeout: 30_000 });
+  if (!(await list.isVisible())) await page.getByTestId('notice-leftover-open').click();
+  await expect(list).toBeVisible({ timeout: 30_000 });
 }
 
 /** 以 `page` 的会话读一条分支此刻的所有者、历任所有者、待接收的接收方与状态修订号。 */
@@ -543,7 +554,7 @@ test(
     await expect(leftRow(`遗留三-${suffix}`)).toHaveAttribute('data-branch-state', 'in-review');
     await openView(page, '通知');
 
-    await page.getByTestId('notice-leftover-open').click();
+    await openLeftover(page);
     const leftover = page.getByTestId('notice-leftover');
     await expect(leftover.locator('[data-branch-id]')).toHaveCount(3);
     await expect(leftover.locator('[data-pr-id]')).toHaveCount(1);
@@ -570,6 +581,8 @@ test(
         .filter({ has: heir.page.locator('[data-user-content]', { hasText: `遗留一-${suffix}` }) })
     ).toHaveCount(1, { timeout: 30_000 });
 
+    // 通知在顶栏铃铛里（ADMIN-US-265）：移交对话框与另一个账号的操作之后面板可能已收起，重新展开再处置
+    await openLeftover(page);
     await page
       .getByTestId('notice-leftover')
       .locator(`[data-pr-id="${prId}"]`)
@@ -646,6 +659,17 @@ test(
       await expect(item).toContainText(yi.email);
       await expect(item.getByTestId('attention-action')).toHaveCount(2);
     }
+    // 这次移交的「已被接收」通知在库里是未读的，但由「需要处理」条目承接：两个标签页的铃铛都不计它
+    const transferNotice = async () =>
+      (
+        await rows<{ read: boolean; details: { taskId: string } }>(
+          page,
+          fixture,
+          `admin_notifications?${scope(fixture.workbench)}&kind=eq.branch-transferred&select=read,details`
+        )
+      ).filter(notice => notice.details.taskId === task.id);
+    expect(await transferNotice()).toEqual([expect.objectContaining({ read: false })]);
+    for (const view of [page, tab]) await expect(notificationBell(view)).toHaveAttribute('data-unread', '0');
     const item = page.locator('[data-testid="attention-item"][data-kind="branch-transferred"]');
     await item.locator('[data-testid="attention-action"][data-action="fork"]').click();
     const dialog = page.getByTestId('attention-fork-dialog');
@@ -661,6 +685,72 @@ test(
       `admin_tasks?${scope(fixture.workbench)}&id=eq.${task.id}&select=head`
     );
     expect(after.head).toBe(task.head);
+    // 条目随另存消失：它承接的通知标为已读，不会重新计入未读
+    await expect
+      .poll(async () => (await transferNotice()).map(notice => notice.read), { timeout: 30_000 })
+      .toEqual([true]);
+    await expect(notificationBell(page)).toHaveAttribute('data-unread', '0');
+    await host.context.close();
+    await heir.context.close();
+  }
+);
+
+test(
+  '原所有者离线期间被移交，之后联网：结果与在线时相同——停在原分支、2 项修改都在，推送停用并读出「已移交给乙」，需要处理多一条 branch-transferred 条目，这次移交不计入未读（AC#9 离线后联网的场景，按 D-30 只在 React 上验收）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.setTimeout(300_000);
+    const fixture = await roleFixture(page.request);
+    const { editor: jia, merger: yi, admin } = fixture.accounts;
+    await login(page, jia);
+    await enterWorkbench(page);
+    await createTask(page, 'P');
+    await createRecord(page, '资产分类', { 分类名: 'P 已推送（离线）' });
+    await pushBranch(page);
+    await createRecord(page, '资产分类', { 分类名: 'P 离线一' });
+    await createRecord(page, '资产分类', { 分类名: 'P 离线二' });
+    await expectUnpushed(page, 2);
+    const [task] = await rows<{ id: string; state_revision: number }>(
+      page,
+      fixture,
+      `admin_tasks?${scope(fixture.workbench)}&owner_id=eq.${jia.id}&name=eq.P&select=id,state_revision`
+    );
+    const host = await accountContext(browser, baseURL, admin);
+    const heir = await accountContext(browser, baseURL, yi);
+    // 甲的设备离线期间：管理员把 P 移交给乙，乙接收
+    await whileOffline(page, async () => {
+      await act(host.page, fixture.workbench, {
+        type: 'transfer_task',
+        taskId: task.id,
+        toId: yi.id,
+        expectedRevision: task.state_revision
+      });
+      await act(heir.page, fixture.workbench, {
+        type: 'answer_transfer',
+        taskId: task.id,
+        accept: true,
+        expectedRevision: task.state_revision + 1
+      });
+      await expectUnpushed(page, 2);
+    });
+    // 联网之后不刷新：停在 P、修改都在，推送停用并读出原因
+    await expect(syncAction(page)).toHaveAttribute(
+      'title',
+      new RegExp(
+        t('分支已移交给 {v0}，此后的修改不能推送到它', { v0: yi.email }).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      ),
+      { timeout: 60_000 }
+    );
+    await expect(syncAction(page)).toHaveAttribute('aria-disabled', 'true');
+    await expectUnpushed(page, 2);
+    await expect(branchChip(page)).toContainText('P');
+    await openView(page, '我的修改');
+    const item = page.locator('[data-testid="attention-item"][data-kind="branch-transferred"]');
+    await expect(item).toHaveAttribute('data-branch-id', task.id, { timeout: 30_000 });
+    await expect(item).toContainText(yi.email);
+    await expect(item.getByTestId('attention-action')).toHaveCount(2);
+    await expect(notificationBell(page)).toHaveAttribute('data-unread', '0');
+    expect(await branchOf(page, fixture, task.id)).toMatchObject({ owner_id: yi.id });
     await host.context.close();
     await heir.context.close();
   }

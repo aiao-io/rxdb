@@ -2340,7 +2340,8 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       expect(await branchOf(seed, 'first')).toEqual({ head: first, successors: [] });
       expect(await transferOf(seed, 'first')).toMatchObject({
         owner_id: yi.id,
-        past_owners: [admin.id, yi.id].sort(),
+        // 历任所有者按先后保留顺序（分支菜单的「移交自」取我之前的那一位），不按标识排序
+        past_owners: [admin.id, yi.id],
         transfer_to: null,
         revision: 2
       });

@@ -970,7 +970,6 @@ export class CollaborationController extends EventTarget {
       this.feed.start(workspace, { userId: this.user.id, sessionId: this.sessionId });
     this.startRevisionWatch();
     await this.refreshGrants(epoch);
-    this.assertDraftAccess();
     this.changed();
   }
   /** 多读一窗更早的 PR。 */
@@ -2704,16 +2703,6 @@ export class CollaborationController extends EventTarget {
     );
     if (!readable) await this.lockTeam();
   }
-  /**
-   * 已打开的分支必须仍属于本人，否则锁定（移交之后，ADMIN-US-254 接手）。降权不在这里处理：没有编辑权的成员留在工作台与
-   * 当前分支，写入口与推送随授权快照停用，未推送的修改照常显示（ADMIN-US-233 AC#1）。
-   */
-  private assertDraftAccess(): void {
-    // 「主干」位置（未命名的工作分支，ADMIN-US-249）不是谁的分支，只读成员也停在这里
-    if (!this.task?.registered || !this.snapshot || this.task.nameSource === 'unnamed') return;
-    const task = this.snapshot.tasks.find(t => t.id === this.task?.context.taskId);
-    demand(task?.ownerId === this.user?.id, 'forbidden', '分支编辑权限已撤销');
-  }
   /** 失效通知到达：排队，按到达顺序合并处理，处理期间到达的通知合进下一批。 */
   private onSignal(signal: WorkspaceSignal): void {
     this.signals.push(signal);
@@ -2789,7 +2778,6 @@ export class CollaborationController extends EventTarget {
         })
       });
     if (kinds.has('members')) await this.refreshGrants(epoch);
-    this.assertDraftAccess();
     this.changed();
   }
   /** 撤权事件：自己被撤权立即锁定（停止接收频道消息、锁定团队上下文）；他人被撤权立即从在线列表移除。 */
