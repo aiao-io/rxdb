@@ -1,11 +1,11 @@
 ---
 id: ADMIN-US-252
 title: 离线开工
-status: In Progress
+status: In Review
 priority: Medium
 epic: ADMIN-EPIC-008
 created: 2026-11-29
-updated: 2026-12-04
+updated: 2026-12-06
 tags: [admin, branch, offline, local-first, collaboration]
 dependsOn: [ADMIN-US-226, ADMIN-US-229, ADMIN-US-230, ADMIN-US-237, ADMIN-US-249]
 capabilities: [rxdb:US-306]
@@ -70,7 +70,7 @@ capabilities: [rxdb:US-306]
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据（实现已完成；三端用例已在全栈入口三端运行通过（react/angular/vue，中文与英文各一遍），除 AC#4（偏差 1：芯片落后数等 ADMIN-US-230 的读取）外都转 ✅，故事保持 In Progress。验证层级：全部 AC 都是三端浏览器用例，跑在 ADMIN-US-225 的全栈基座上，断网用浏览器上下文的离线开关，AC#9 的「云端不通」用同一上下文的网络拦截；「没有发出云端请求」「云端没有收到任何版本」由同一用例的网络断言与服务端投影给出。复验 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`，用例文件 `packages/collaboration/e2e/shell/offline-start.spec.ts`，每条都带 `bilingual`；单测在 `packages/collaboration` 下 `npx vitest run <文件>`）：
+验收证据（实现已完成；三端用例已在全栈入口三端运行通过（react/angular/vue，中文与英文各一遍），AC#1～#10 全部 ✅。故事停在 In Review 只因为硬依赖 ADMIN-US-229、ADMIN-US-230 还没有 Done，两者 Done 之后本故事直接标 Done。验证层级：全部 AC 都是三端浏览器用例，跑在 ADMIN-US-225 的全栈基座上，断网用浏览器上下文的离线开关，AC#9 的「云端不通」用同一上下文的网络拦截；「没有发出云端请求」「云端没有收到任何版本」由同一用例的网络断言与服务端投影给出。复验 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`，用例文件 `packages/collaboration/e2e/shell/offline-start.spec.ts`，每条都带 `bilingual`；单测在 `packages/collaboration` 下 `npx vitest run <文件>`）：
 
 - AC#1 ✅（e2e 已三端运行通过（react/angular/vue，中文与英文各一遍））：`offline-start.spec.ts`「离线冷启动停在主干直接保存（AC#1）」断言芯片文字、状态标识「离线」、↑1，推送保留、可聚焦并读出「当前离线」，回车后没有确认条、轮次不变，本机分支记录未登记、没有未上传的版本，没有待确认请求，没有结果提示与联网提示，全程没有云端请求，离线刷新后分支与修改都在。单测：`src/client/sync-workbench.spec.ts`「联网提示（ADMIN-US-252）」的「离线时没有提示、推送按离线停用……」与「离线冷启动没有团队页：已登记分支的状态沿用上次在线记下的，仅在此设备的分支照旧是仅在此设备」。
 - AC#2 ✅（e2e 已三端运行通过（react/angular/vue，中文与英文各一遍））：同文件「离线新建命名分支并在分支之间切换（AC#2）」。单测：`src/client/team-tasks.spec.ts`「离线开工（ADMIN-US-252）」的「离线在此设备已有的分支之间切换……（AC#2）」（PGlite，下发一调用即失败，断言不访问网络）；`src/client/controller.spec.ts`「离线开工（ADMIN-US-252）」的「离线时芯片下拉照上次在线记下的我名下云端分支列出……（AC#2）」；`src/client/branch-chip.spec.ts`「离线时的芯片下拉（ADMIN-US-252 AC#2）」。
@@ -90,7 +90,7 @@ capabilities: [rxdb:US-306]
 3. AC#8 按技术笔记改写为常驻提示（ADMIN-US-226 V2 不通过，自动带入不交付）；之前的预期「修改被挪到最新主干上、推送后不显示落后」作废。
 4. 联网提示在又断网时不显示（它写的是「已恢复联网」），没关闭的那一条在下次联网时回来、数字是最新的；AC#9 的「只有一条提示」按此断言。关闭状态按工作台记在本机 `admin-collaboration-reconnect-v1:[用户,团队,应用]`。
 5. 实现位置与「实现文件」一节的出入：联网提示在内核 `client/sync-workbench.ts`（`reconnect` 读取器与 `dismissReconnect()`，不进快照键，三端绑定的契约不变），`controller.reconnect()` 只改为以云端确认为准、不在里面出提示；离线切换走新增的 `TeamTasks.openLocal()`；本机记录新增「我名下云端分支清单」`admin-collaboration-remote-branches-v1:[用户,团队,应用]`，不新增首次载入标记的查询（没有切换器要用）。离线用例是新文件 `e2e/shell/offline-start.spec.ts`，没有改 `e2e/collaboration.spec.ts` 里的旧用例。
-6. 旧故事 ADMIN-US-206 AC#3 旁的接替注记等本故事交付（全部 ✅）时再写。
+6. 旧故事 ADMIN-US-206 AC#3 旁的接替注记已写（AC#1、AC#7 接替），[旧 AC 连续性对照表](../../ac-continuity.md#admin-us-206-草稿云同步跨设备续作与离线恢复)第 3 行的证据入口改为 `e2e/shell/offline-start.spec.ts` 的 AC#1、AC#7 用例。
 
 ## 技术笔记
 
