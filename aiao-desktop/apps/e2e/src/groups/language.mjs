@@ -79,6 +79,7 @@ async function verifyLocalizedSettings(win, page) {
  */
 export const language = {
   name: 'language',
+  context: { colorScheme: 'light' },
   description: '界面语言：默认英文、切换即时生效、刷新保持、跨标签页跟随、zh 设备首启中文',
   keys: [
     'language.englishDefault',
@@ -185,7 +186,9 @@ export const language = {
     await filter.press('Escape');
     await expect(help).toBeHidden();
     await helpers.launch('远程编码');
-    await expect(helpers.win('coding')).toContainText('可能产生费用');
+    const coding = helpers.win('coding').locator('app-remote-coding');
+    await expect(coding).toContainText('可能产生费用');
+    await expect(coding).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     result.lazyHelpAndCoding = true;
     await helpers.closeAll();
 

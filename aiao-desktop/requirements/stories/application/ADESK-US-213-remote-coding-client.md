@@ -80,6 +80,8 @@ capabilities: []
 
 运行 `pnpm nx run aiao-desktop:gateway-test` 和 `pnpm nx run aiao-desktop:gateway-browser-test`，复验会话、流式输出、工具授权、取消和本机恢复。局域网的延迟、工具确认和断线追赶按真实授权目标验收。 [验收记录与原始结果](../../plans/ADESK-US-213-evidence.md)。
 
+远程编码内容区在浅色模式下使用不透明的纯白背景，由桌面冒烟验证。[language.lazyHelpAndCoding](../../../apps/e2e/src/groups/language.mjs)
+
 ## 技术笔记
 
 - 驱动层用 `@anthropic-ai/claude-agent-sdk`（TypeScript）进程内驱动，不用 pty：SDK 事件结构化（`stream_event` 的 `text_delta`/`thinking_delta`/`input_json_delta` 映射思考、文本与工具输入；`result` 携带 `usage`/`modelUsage`/失败原因；`canUseTool` 回调天然适配界面确认，可挂起等待用户裁决并回填 `updatedInput`/`updatedPermissions`；`resume`/`forkSession` 恢复会话，`interrupt()` 取消）。依据见可行性研究。
