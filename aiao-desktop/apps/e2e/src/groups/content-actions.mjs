@@ -188,6 +188,8 @@ export const contentActions = {
     const imageViewport = preview.locator('[data-pv-image-viewport]');
     const imageFits = () => fits(imageViewport, 'img');
     await expect.poll(imageFits).toBe(true);
+    await preview.getByRole('button', { name: 'Zoom Out' }).click();
+    await expect(image).not.toHaveCSS('width', `${naturalWidth}px`);
     await preview.getByRole('button', { name: 'Actual Size' }).click();
     await expect(image).toHaveCSS('width', `${naturalWidth}px`);
     await page.keyboard.press('ControlOrMeta+9');
