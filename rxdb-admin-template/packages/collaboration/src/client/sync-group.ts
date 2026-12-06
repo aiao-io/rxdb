@@ -175,8 +175,12 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     }
     if (state.pullable) node.append(countBadge('↓', state.pullable, 'sync-pullable-count'));
     if (state.pushable) node.append(countBadge('↑', state.pushable, 'sync-pushable-count'));
-    if (state.action === 'check' && state.checkedAt !== null && !compact)
-      node.append(element('span', relativeTime(state.checkedAt), 'text-xs font-normal text-base-content/70', true));
+    if (state.action === 'check' && state.checkedAt !== null && !compact) {
+      // 看得见的上次检查时间只给视觉：读屏从 aria-description 读到同一句，不并进可访问名称（axe label-content-name-mismatch）
+      const time = element('span', relativeTime(state.checkedAt), 'text-xs font-normal text-base-content/70', true);
+      time.setAttribute('aria-hidden', 'true');
+      node.append(time);
+    }
     const checked = state.checkedAt === null ? null : tx('上次检查：{v0}', { v0: relativeTime(state.checkedAt) });
     if (state.checkedAt !== null && checked) {
       node.dataset['checkedAt'] = new Date(state.checkedAt).toISOString();

@@ -43,6 +43,7 @@ import {
 import { firstValueFrom } from 'rxjs';
 import { demand, teamAccessScope, type Permission, type Records, type Value } from '../model.js';
 import type { AuthSession } from './session.js';
+import { reachTestPoint } from './test-points.js';
 
 /** 团队库的作用域：用户 × 团队 × 应用。不同作用域绝不共用一个库（ADMIN-US-204 的本机隔离）。 */
 export interface TeamScope {
@@ -505,6 +506,8 @@ async function connectLocal(rxdb: RxDB, adapter: string, searching: boolean): Pr
   }
   teamSearchIndexing.set(true);
   try {
+    // 测试注入点（浏览器用例停住以观察建立索引期间的页面，或抛错以注入索引建立失败）；生产页面即刻继续
+    await reachTestPoint('search-install');
     await rxdb.connect(adapter);
   } catch (error) {
     throw isBusy(error) ? error : new SearchInstallAttempt(error);

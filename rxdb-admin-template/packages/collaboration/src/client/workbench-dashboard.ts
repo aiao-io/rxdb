@@ -111,11 +111,7 @@ export function mountWorkbenchDashboard(host: HTMLElement, options: WorkbenchDas
   /** 标题与工作台副本的连接状态（副本打开即已连接）。 */
   function header(data: WorkbenchDashboardData): HTMLElement {
     const node = element('div', '', 'flex flex-wrap items-center justify-between gap-3');
-    const status = element(
-      'span',
-      data.entities ? '数据库已连接' : '正在连接数据库…',
-      `badge ${data.entities ? 'badge-success' : 'badge-ghost'} badge-soft`
-    );
+    const status = element('span', data.entities ? '数据库已连接' : '正在连接数据库…', 'text-sm text-base-content/70');
     status.dataset['testid'] = 'dashboard-connection-status';
     status.setAttribute('role', 'status');
     node.append(element('h1', '概览', 'text-xl font-semibold'), status);

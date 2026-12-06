@@ -19,6 +19,8 @@ export const testPointsKey = '__adminCollaborationTestPoints';
  * - `update-written`：更新分支（ADMIN-US-256）的第二段里，重放已写到新分支并核对过条数、本机记录尚未改指（已推送的分支也还没存成
  *   版本、没发接替登记）：停住再关页面，模拟中途被打断（下次进入撤回）；抛错以注入写入之后的失败（回退、零变化）。
  * - `switch-branch`：切到此设备已有的分支（ADMIN-US-249 AC#15）时，调平台切换分支之前：抛错以注入平台拒绝切换（位置与本机记录都不变）。
+ * - `search-install`：带搜索插件连接工作台副本（ADMIN-US-247 AC#6）时，正在为搜索建立索引、连接之前：停住以观察「正在为搜索建立索引」，
+ *   抛错以注入索引建立失败（随后不带搜索重开，搜索页写明暂不可用并给出重试）。
  */
 export type TestPoint =
   | 'carry-written'
@@ -27,6 +29,7 @@ export type TestPoint =
   | 'push-commit'
   | 'restore-switched'
   | 'save-written'
+  | 'search-install'
   | 'switch-branch'
   | 'update-written';
 
