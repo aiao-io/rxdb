@@ -756,6 +756,8 @@ export const auditSummarySize = 50;
 export const auditPageSize = { default: 50, maximum: 100 } as const;
 /** 提交历史分页的每页条数：不传 `limit` 时取 `default`，超过 `maximum` 的请求被拒绝。 */
 export const historyPageSize = { default: 50, maximum: 100 } as const;
+/** 变更请求分页（ADMIN-US-265）的每页条数：变更请求页每次读 `default` 条，超过 `maximum` 的请求被拒绝（读取函数一次至多 101 行，含多取的一行）。 */
+export const prPageSize = { default: 50, maximum: 100 } as const;
 /**
  * 一个审批阶段的当前进度：计入这一阶段的有效批准人数与是否达到所需人数。批准由服务端归入阶段（ADMIN-US-263，C05 修订第 ② 项，
  * `approval.ts` 的 `stageAssignment()`）：每名审核者的最新有效批准至多计入一个阶段。
@@ -927,6 +929,14 @@ export interface AuditQuery {
 export interface AuditPage {
   events: Audit[];
   nextBefore: string | null;
+}
+/**
+ * 变更请求的一页（ADMIN-US-265「我发起的」「全部」，读取函数 `admin_pr_page`）：`prs` 按写入顺序从新到旧；`nextBefore` 是本页最旧一条的
+ * 写入顺序，继续往前读时作游标，没有更早的时为 null。
+ */
+export interface PrPage {
+  prs: PullRequest[];
+  nextBefore: number | null;
 }
 interface Operation {
   operationId: string;

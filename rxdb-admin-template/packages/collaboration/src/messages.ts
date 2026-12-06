@@ -853,6 +853,7 @@ export const collaborationEnglish: Record<string, string> = {
   '离线：显示的是 {v0} 读到的通知': 'Offline: showing notifications read at {v0}',
   联网后显示通知: 'Notifications appear once you are online',
   '正在读取待我审核的变更请求…': 'Loading change requests awaiting your review…',
+  '正在读取变更请求…': 'Loading change requests…',
   '读取于 {v0}': 'Read at {v0}',
   没有待你审核的变更请求: 'No change requests are waiting for your review',
   变更请求分组: 'Change request groups',

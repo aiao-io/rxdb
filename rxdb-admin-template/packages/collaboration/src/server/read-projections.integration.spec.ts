@@ -1670,6 +1670,43 @@ describe('ADMIN-US-265 待我审核的读取函数（admin_review_inbox）与 ap
     }
   }, 60000);
 
+  it('变更请求分页（admin_pr_page，「我发起的」「全部」）：按作者或不筛、从新到旧逐页读完，与表里的顺序一致、不漏不重，已合并的照常列出；只读成员读得到，非成员报 forbidden，匿名被拒，条数越界报 22023', async () => {
+    const ordered = async (author: Identity | null) =>
+      (
+        await pool.query<{ id: string }>(
+          `SELECT id FROM admin_private.prs WHERE team_id = $1 AND app_id = $2 AND ($3::text IS NULL OR author_id = $3)
+           ORDER BY seq DESC`,
+          [...scoped, author?.id ?? null]
+        )
+      ).rows.map(row => row.id);
+    const walk = async (who: Identity, author: Identity | null) => {
+      const ids: string[] = [];
+      let before: number | null = null;
+      do {
+        const page = await reader(who).prPage(entry, { authorId: author?.id ?? null, before, limit: 4 });
+        ids.push(...page.prs.map(pr => pr.id));
+        before = page.nextBefore;
+      } while (before !== null);
+      return ids;
+    };
+    const editors = await walk(people.reviewer, people.editor);
+    expect(editors).toEqual(await ordered(people.editor));
+    expect(editors).toContain('merged');
+    expect(editors).not.toContain('by-admin');
+    expect(await walk(people.viewer, null)).toEqual(await ordered(null));
+    expect(await walk(people.admin, people.admin)).toEqual(['by-admin']);
+    const first = await reader(people.editor).prPage(entry, { authorId: people.editor.id, before: null, limit: 1 });
+    expect(first.prs[0]).toMatchObject({ authorId: people.editor.id, status: expect.any(String) });
+    await expect(
+      reader(people.stranger).prPage(entry, { authorId: null, before: null, limit: 10 })
+    ).rejects.toMatchObject({ code: 'forbidden' });
+    const call = 'SELECT public.admin_pr_page($1, $2, NULL, $3, NULL) AS value';
+    expect(await attempt('anon', call, [...scoped, 10])).toMatch(/permission denied/);
+    await expect(
+      as(people.reviewer, client => client.query(call, [...scoped, 102]))
+    ).rejects.toMatchObject({ code: '22023' });
+  }, 60000);
+
   it('非成员与被移出的成员读到 NULL（读取层按空处理），匿名被拒（AC#6）', async () => {
     const call = 'SELECT public.admin_review_inbox($1, $2) AS value';
     const value = (who: Identity) =>

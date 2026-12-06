@@ -1586,3 +1586,62 @@ describe('分支管理的读取（ADMIN-US-253）', () => {
     await expect(denied.branchOverview(workspace, ['t1'])).rejects.toMatchObject({ code: 'forbidden' });
   });
 });
+
+describe('变更请求分页读取（ADMIN-US-265「我发起的」「全部」）', () => {
+  /** 读取函数 admin_pr_page 的内存实现：按写入顺序倒序，游标之前、按作者筛选（为 null 时不筛）、取前 p_limit 条。 */
+  function pageSource(rows: ReturnType<typeof pr>[]) {
+    const calls: Record<string, unknown>[] = [];
+    const page = (args: Record<string, unknown>) => {
+      calls.push(args);
+      return rows
+        .filter(row => args['p_before'] === null || row.seq < Number(args['p_before']))
+        .filter(row => args['p_author_id'] === null || row.author_id === args['p_author_id'])
+        .sort((a, b) => b.seq - a.seq)
+        .slice(0, Number(args['p_limit']));
+    };
+    return { calls, ...memorySource({}, { admin_pr_page: page }) };
+  }
+
+  it('经读取函数 admin_pr_page 从新到旧分页：多取一条判断还有没有更早的，游标是本页最旧一条的写入顺序；按作者筛选交给服务端', async () => {
+    const rows = [
+      { ...pr('a1', 1, 't1'), author_id: 'alice' },
+      { ...pr('b1', 2, 't2'), author_id: 'bob' },
+      { ...pr('a2', 3, 't3'), author_id: 'alice', status: 'merged' },
+      { ...pr('a3', 4, 't4'), author_id: 'alice' }
+    ];
+    const { source, calls, queries } = pageSource(rows);
+    const reader = new CollaborationReader(() => source);
+    const first = await reader.prPage(workspace, { authorId: 'alice', before: null, limit: 2 });
+    expect(first.prs.map(item => item.id)).toEqual(['a3', 'a2']);
+    expect(first.prs[1]).toMatchObject({ status: 'merged', authorId: 'alice', taskId: 't3' });
+    expect(first.nextBefore).toBe(3);
+    const second = await reader.prPage(workspace, { authorId: 'alice', before: first.nextBefore, limit: 2 });
+    expect(second.nextBefore).toBeNull();
+    expect(second.prs.map(item => item.id)).toEqual(['a1']);
+    const all = await reader.prPage(workspace, { authorId: null, before: null, limit: 50 });
+    expect(all.prs.map(item => item.id)).toEqual(['a3', 'a2', 'b1', 'a1']);
+    expect(calls).toEqual([
+      { p_team_id: 'team', p_app_id: 'assets', p_before: null, p_limit: 3, p_author_id: 'alice' },
+      { p_team_id: 'team', p_app_id: 'assets', p_before: 3, p_limit: 3, p_author_id: 'alice' },
+      { p_team_id: 'team', p_app_id: 'assets', p_before: null, p_limit: 51, p_author_id: null }
+    ]);
+    // 只调读取函数，不读团队页的投影
+    expect(new Set(queries.map(query => query.view))).toEqual(new Set(['admin_pr_page']));
+  });
+
+  it('每页 1～100 条，超出即 invalid、不发请求；读取函数返回 NULL（不可读的工作区）即无权访问', async () => {
+    const { source, calls } = pageSource([]);
+    const reader = new CollaborationReader(() => source);
+    await expect(reader.prPage(workspace, { authorId: null, before: null, limit: 101 })).rejects.toMatchObject({
+      code: 'invalid'
+    });
+    await expect(reader.prPage(workspace, { authorId: null, before: null, limit: 0 })).rejects.toMatchObject({
+      code: 'invalid'
+    });
+    expect(calls).toEqual([]);
+    const denied = new CollaborationReader(() => memorySource({}).source);
+    await expect(denied.prPage(workspace, { authorId: null, before: null, limit: 10 })).rejects.toMatchObject({
+      code: 'forbidden'
+    });
+  });
+});

@@ -24,6 +24,7 @@ import {
   auditPageSize,
   auditSummarySize,
   demand,
+  prPageSize,
   type Audit,
   type AuditPage,
   type AuditQuery,
@@ -43,6 +44,7 @@ import {
   type Permission,
   type Policy,
   type PreviewStamp,
+  type PrPage,
   type PullRequest,
   type PullRequestDetail,
   type QuotaOverride,
@@ -701,6 +703,34 @@ export class CollaborationReader {
       p_app_id: workspace.appId
     });
     return ids ?? [];
+  }
+  /**
+   * 变更请求分页（ADMIN-US-265 变更请求页的「我发起的」「全部」两组，读取函数 `admin_pr_page`，迁移 `202612090265_pr_page.sql`）：从新到旧，
+   * `before` 是上一页的 `nextBefore`（本页最旧一条的写入顺序，不含），`authorId` 为空时不按作者筛选。每页 1～{@link prPageSize}.maximum 条，
+   * 多取一条判断还有没有更早的。读取函数只读这一页，体积与工作台里变更请求的总数无关，也不经团队页的窗口；工作台不可读时报 `forbidden`。
+   *
+   * @param workspace - 工作台
+   * @param query - 作者（为空时不筛）、游标与条数
+   * @returns 这一页的变更请求（新的在前）与下一页的游标（没有更早的时为 null）
+   */
+  async prPage(
+    workspace: WorkspaceEntry,
+    query: { readonly authorId: string | null; readonly before: number | null; readonly limit: number }
+  ): Promise<PrPage> {
+    const limit = pageLimit(query.limit, prPageSize);
+    const rows = await this.source().call<(PrRow & Sequenced)[]>('admin_pr_page', {
+      p_team_id: workspace.teamId,
+      p_app_id: workspace.appId,
+      p_before: query.before,
+      p_limit: limit + 1,
+      p_author_id: query.authorId
+    });
+    demand(rows !== null, 'forbidden', '当前用户没有操作权限');
+    const page = rows.slice(0, limit);
+    return {
+      prs: page.map(prOf),
+      nextBefore: rows.length > limit ? Number(page.at(-1)!.seq) : null
+    };
   }
   /** 最近的一窗审计事件（{@link auditSummarySize} 条，时间正序），含已归档的事件（经 {@link auditPageFunction}）。 */
   async recentAudit(workspace: WorkspaceEntry): Promise<Audit[]> {
