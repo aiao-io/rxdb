@@ -1,7 +1,7 @@
 import type { CommitExchangeRecord } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CommitSummary, Permission } from '../model.js';
+import { CollaborationError, type CommitSummary, type Permission } from '../model.js';
 import { roleOf } from '../roles.js';
 import { assetLabels, assetSchema } from '../schema.testing.js';
 import { spaceFeatureState } from '../space-features.js';
@@ -229,6 +229,14 @@ class FakeController extends EventTarget {
   readonly openTask = vi.fn<(id: string) => Promise<void>>(async () => undefined);
   spaceLoading = false;
   readonly ensureSaved = vi.fn();
+  readonly reloadCopy = vi.fn(() => ({
+    prepare: vi.fn(() => new Promise(() => undefined)),
+    run: vi.fn(() => new Promise(() => undefined)),
+    release: vi.fn(),
+    abandon: vi.fn(),
+    cancel: vi.fn(),
+    acknowledge: vi.fn()
+  }));
   readonly failure = vi.fn(async () => undefined);
   expired = false;
   /** 本机的待确认请求（ADMIN-US-232） */
@@ -1422,12 +1430,12 @@ describe('本机副本需要修复的条目（ADMIN-US-236）', () => {
     expect(workbench.attend).not.toHaveBeenCalled();
   });
 
-  it('动作的停用原因读内核给的：搬到新分支没有编辑权时停用并读出原因，重新载入写明尚未提供，点了都不执行；离线时内核的原因仍先读出、不写联网后可用，内核放行时重新载入写离线，搬到新分支不需要联网', async () => {
+  it('动作的停用原因读内核给的：搬到新分支没有编辑权时停用并读出原因，重新载入写明本页不能移除副本，点了都不执行；离线时内核的原因仍先读出、不写联网后可用，内核放行时重新载入写离线，搬到新分支不需要联网', async () => {
     const { host, workbench, settle, set } = setup({ scene: { attention: [mirrorItem, reloadItem] } });
     workbench.localCopyBlocked.mockImplementation((_item, id) =>
       id === 'move-mirror' ?
         '没有编辑权，修改放不回分支：重新载入本机副本时可以先导出再放弃'
-      : '重新载入本机副本尚未提供'
+      : '此页面不能移除工作台副本，无法重新载入本机副本'
     );
     set({});
     await settle();
@@ -1435,20 +1443,41 @@ describe('本机副本需要修复的条目（ADMIN-US-236）', () => {
     expect(action(host, 'move-mirror').getAttribute('aria-disabled')).toBe('true');
     expect(action(host, 'move-mirror').title).toBe('没有编辑权，修改放不回分支：重新载入本机副本时可以先导出再放弃');
     expect(action(host, 'reload').getAttribute('aria-disabled')).toBe('true');
-    expect(action(host, 'reload').title).toBe('重新载入本机副本尚未提供');
+    expect(action(host, 'reload').title).toBe('此页面不能移除工作台副本，无法重新载入本机副本');
     action(host, 'move-mirror').click();
     action(host, 'reload').click();
     expect(dialogOf()).toBeNull();
     expect(workbench.attend).not.toHaveBeenCalled();
     // 离线：内核的原因联网之后照旧成立，仍先读出它，不写「联网后可用」
     set({ online: false });
-    expect(action(host, 'reload').title).toBe('重新载入本机副本尚未提供');
+    expect(action(host, 'reload').title).toBe('此页面不能移除工作台副本，无法重新载入本机副本');
     expect(action(host, 'reload').title).not.toContain('联网后可用');
-    // 内核放行时（重修复交付之后）需要联网的重新载入离线写离线；搬到新分支不需要联网
+    // 内核放行时需要联网的重新载入离线写离线；搬到新分支不需要联网
     workbench.localCopyBlocked.mockReturnValue(null);
     set({ online: false });
     expect(action(host, 'reload').title).toBe('当前离线。联网后可用；离线时不会发出请求');
     expect(action(host, 'move-mirror').getAttribute('aria-disabled')).toBeNull();
+  });
+
+  it('重新载入本机副本（ADMIN-US-236 步骤二）：点它开修复对话框、不经内核的 attend；本页有未保存的输入时不开、交给控制器提示', async () => {
+    const { host, workbench, controller, settle, set } = setup({ scene: { attention: [reloadItem] } });
+    workbench.localCopyBlocked.mockReturnValue(null);
+    set({});
+    await settle();
+    action(host, 'reload').click();
+    await settle();
+    expect(controller.reloadCopy).toHaveBeenCalledOnce();
+    expect(document.querySelector('[data-testid="repair-dialog"]')).not.toBeNull();
+    expect(workbench.attend).not.toHaveBeenCalled();
+    document.querySelector('[data-testid="repair-dialog"]')!.remove();
+    const refused = new CollaborationError('unsaved', '有未保存的输入');
+    controller.reloadCopy.mockImplementationOnce(() => {
+      throw refused;
+    });
+    action(host, 'reload').click();
+    await settle();
+    expect(controller.failure).toHaveBeenCalledWith(refused);
+    expect(document.querySelector('[data-testid="repair-dialog"]')).toBeNull();
   });
 });
 

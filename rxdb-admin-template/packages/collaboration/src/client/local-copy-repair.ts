@@ -11,6 +11,7 @@ import { CommitErrorCode, isCommitErrorCode, type CommitImportResult } from '@ai
 import { CollaborationError, demand, type CommitPage, type Records, type SchemaManifest } from '../model.js';
 import { schemaModel } from '../schema.js';
 import { attentionActions, type AttentionDetail, type AttentionItem } from './attention.js';
+import type { ReloadPackage } from './local-copy-reload.js';
 import { foldPending, type PendingUnit } from './pending-rows.js';
 import { recordName } from './pending-text.js';
 import type { RecordChange, TeamWorkingTree, TreeStatus } from './team-database.js';
@@ -190,8 +191,6 @@ export type LocalCopyFacts =
       readonly commitId: string | null;
     };
 
-/** 重新载入条目在步骤二之前的停用原因（ADMIN-US-236 交付阶段 1：阶段 2 内部的中间状态，不单独发布）。 */
-export const reloadPendingReason = '重新载入本机副本尚未提供';
 /** 没有编辑权时「搬到新分支」的停用原因：写回走实体写入口，没有 `edit` 时被平台拒绝。 */
 export const moveForbiddenReason = '没有编辑权，修改放不回分支：重新载入本机副本时可以先导出再放弃';
 
@@ -285,14 +284,14 @@ export function localCopyState(
 }
 
 /**
- * 条目上某个动作此刻被拦下的原因（词条原文）：重新载入在步骤二交付之前写明尚未提供；没有编辑权时「搬到新分支」写明放不回分支。
+ * 条目上某个动作此刻被拦下的原因（词条原文）：没有编辑权时「搬到新分支」写明放不回分支。重新载入与继续修复不看编辑权：没有编辑权、
+ * 又有未推送修改时重修复在导出之后停下给出出路（ADMIN-US-236 AC#10）；此浏览器能不能做由控制器判定（`reloadBlocked`）。
  *
  * @param action - 动作标识
  * @param canEdit - 有编辑权
  * @returns 原因；可用时为 null
  */
 export function localCopyActionBlocked(action: string, canEdit: boolean): string | null {
-  if (action === attentionActions.reload.id) return reloadPendingReason;
   if (action === attentionActions['move-mirror'].id && !canEdit) return moveForbiddenReason;
   return null;
 }
@@ -405,5 +404,5 @@ export interface MirrorPackage {
   readonly revision: { readonly head: number; readonly workingTree: number };
 }
 
-/** 修复包：本故事步骤二只有轻修复一种；重修复的包随步骤三加入。 */
-export type RepairPackage = MirrorPackage;
+/** 修复包：轻修复「搬到新分支」的，或重修复「重新载入本机副本」的（`local-copy-reload.ts`）。 */
+export type RepairPackage = MirrorPackage | ReloadPackage;

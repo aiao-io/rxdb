@@ -247,8 +247,10 @@ describe('「本机副本需要修复」条目（ADMIN-US-236 AC#1、AC#3）', (
     expect(localCopyState([{ ...blocking, kind: 'diverged' }], 't1')).toEqual({ pull: false, push: false });
   });
 
-  it('条目动作的停用原因：重新载入在步骤二之前写明尚未提供；没有编辑权时搬到新分支写明放不回分支', () => {
-    expect(localCopyActionBlocked('reload', true)).toBe('重新载入本机副本尚未提供');
+  it('条目动作的停用原因：没有编辑权时搬到新分支写明放不回分支；重新载入与继续修复不看编辑权（没有编辑权时在导出之后停下，AC#10）', () => {
+    expect(localCopyActionBlocked('reload', true)).toBeNull();
+    expect(localCopyActionBlocked('reload', false)).toBeNull();
+    expect(localCopyActionBlocked('resume', false)).toBeNull();
     expect(localCopyActionBlocked('move-mirror', true)).toBeNull();
     expect(localCopyActionBlocked('move-mirror', false)).toBe(
       '没有编辑权，修改放不回分支：重新载入本机副本时可以先导出再放弃'

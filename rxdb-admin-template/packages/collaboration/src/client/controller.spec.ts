@@ -18,10 +18,12 @@ import {
 import { assetSchema, diffAssets } from '../schema.testing.js';
 import { legacyMerge } from '../server/legacy-merge.testing.js';
 import { MemoryWorkspace } from '../server/memory.testing.js';
+import { answerTabs } from './account-channel.js';
 import type { UpdatePlan } from './branch-update.js';
 import { carryRefusal } from './carry.js';
 import { draftKey } from './conflict-plan.js';
 import { CollaborationController } from './controller.js';
+import { registerWorkbenchDropper } from './device-copy.js';
 import { tokenDigest } from './invitation-link.js';
 import { mergedItems } from './merged-branch.js';
 import { uncertainItem } from './pending-requests.js';
@@ -33,7 +35,7 @@ import { autoRetryWindowMs, pendingPrefix, TaskLedger, type Context } from './ta
 import type { TeamScope } from './team-database.js';
 import { memoryDownload } from './team-server.testing.js';
 import { sharedBranchId, type SpaceCoordinator } from './team-tasks.js';
-import { legacyTaskBranch, memoryStorage, MemoryTeamDatabase } from './team.testing.js';
+import { accountHub, legacyTaskBranch, memoryStorage, MemoryTeamDatabase } from './team.testing.js';
 import { testPointsKey } from './test-points.js';
 import { teamPageOf, teamSummary } from './view.testing.js';
 vi.mock('@supabase/supabase-js', () => ({ createClient: vi.fn() }));
@@ -61,7 +63,9 @@ function teamDatabases() {
     return database;
   };
   const of = (userId = 'alice', teamId = 'team') => opened.get(JSON.stringify([userId, teamId, 'assets']))!;
-  return { open, of };
+  /** 删掉一个作用域的库（像 `dropStorage()`）：之后再开拿到一份全新的。 */
+  const drop = (scope: TeamScope) => void opened.delete(JSON.stringify([scope.userId, scope.teamId, scope.appId]));
+  return { open, of, drop };
 }
 /**
  * 已登录、选中团队并打开了自己的任务 `task` 的控制器。服务端是内存工作区（与 PostgreSQL 同一个引擎），下发接口经
@@ -2772,10 +2776,9 @@ describe('待确认记录按分支（ADMIN-US-232）', () => {
     await controller.uploadVersions();
     const uploads = send.mock.calls.filter(([, command]) => command.type === 'upload');
     expect(uploads.map(([, command]) => command.operationId)).toEqual([upload.operationId, upload.operationId]);
-    expect(uploads.map(([, command]) => (command as { commits: { commitId: string }[] }).commits.at(-1)?.commitId)).toEqual([
-      upload.head,
-      upload.head
-    ]);
+    expect(
+      uploads.map(([, command]) => (command as { commits: { commitId: string }[] }).commits.at(-1)?.commitId)
+    ).toEqual([upload.head, upload.head]);
     expect(controller.message).toBe('服务端没有收到上次的推送：修改仍在这条分支上，这次照常发出');
     expect(controller.pendingRequests().map(request => request.operationId)).toEqual(['op-comment']);
     expect(controller.task).toMatchObject({ remoteHead: upload.head, unpushed: 0 });
@@ -5828,5 +5831,150 @@ describe('推送时本机存版本失败（ADMIN-US-229 AC#6）', () => {
     await push(controller);
     expect(send).toHaveBeenCalledOnce();
     expect((await controller.teamDatabase()!.tree.diff()).entries).toHaveLength(0);
+  });
+});
+
+describe('重修复「重新载入本机副本」的接线（ADMIN-US-236 步骤二）', () => {
+  const scope = { userId: 'alice', teamId: 'team', appId: 'assets' };
+  const order = ['AssetCategory', 'Asset', 'AssetEvent'];
+  let undoDropper: (() => void) | undefined;
+  afterEach(() => {
+    undoDropper?.();
+    undoDropper = undefined;
+  });
+  /** 当前分支 `task`（已推送过）上有一条未推送的修改；另一个标签页开着工作台（应答账号通道）；移除副本删掉内存库。 */
+  async function damaged(other: { unsaved?: boolean } = {}) {
+    const fixture = await setup();
+    const { controller, databases } = fixture;
+    await controller.loadSchema();
+    await databases
+      .of()
+      .writeChanges(
+        [{ operation: 'insert', entity: 'AssetCategory', id: 'mine', fields: { name: '我的修改', description: null } }],
+        order
+      );
+    const drop = vi.fn(async (target: TeamScope) => databases.drop(target));
+    undoDropper = registerWorkbenchDropper(drop);
+    const hub = accountHub();
+    const hold = vi.fn(async () => undefined);
+    const kept = vi.fn();
+    answerTabs(hub.open(), 'tab-b', {
+      state: () => ({ workbench: true, unsaved: other.unsaved ?? false, path: '/workbench/entities' }),
+      hold,
+      kept
+    });
+    controller.accountChannel = () => hub.open();
+    controller.reloadAskWait = 20;
+    const download = vi.fn();
+    controller.downloadUnpushed = download;
+    vi.spyOn(controller.reader, 'workspaces').mockResolvedValue([{ teamId: 'team', appId: 'assets', name: 'Team' }]);
+    return { ...fixture, drop, hold, kept, download };
+  }
+
+  it('先下载清单、预检通过（确认框写明另有 1 个标签页）；执行后另一个标签页被遮住、本机副本删掉重新载入，修改放回原分支，条目已解决，另一个标签页不刷新即恢复（AC#4、AC#8）', async () => {
+    const { controller, databases, drop, hold, kept, download } = await damaged();
+    const before = databases.of();
+    const reload = controller.reloadCopy();
+    expect(await reload.prepare()).toMatchObject({ kind: 'ready', others: 1, records: 1, branches: ['Task'] });
+    expect(download).toHaveBeenCalledOnce();
+    expect(download.mock.calls[0]![0]).toMatchObject([
+      { name: 'Task', rows: [{ recordId: 'mine', operation: 'insert' }] }
+    ]);
+    // 导出之后回到原分支，编辑界面照常
+    expect(controller.task).toMatchObject({ context: { taskId: 'task' }, saved: 1 });
+    expect(drop).not.toHaveBeenCalled();
+    controller.takeLocalCopyReports();
+    const outcome = await reload.run();
+    expect(outcome.kind).toBe('done');
+    expect(outcome.checks.map(check => check.state)).toEqual(['restored']);
+    expect(hold).toHaveBeenCalledOnce();
+    expect(drop).toHaveBeenCalledWith(scope);
+    expect(databases.of()).not.toBe(before);
+    expect(controller.task).toMatchObject({ context: { taskId: 'task' }, saved: 1 });
+    expect(controller.teamDatabase()).toBe(databases.of());
+    expect(controller.takeLocalCopyReports()).toEqual(
+      expect.arrayContaining([
+        { type: 'resolved', id: 'local-copy:reload' },
+        { type: 'resolved', id: 'local-copy:mirror' }
+      ])
+    );
+    await vi.waitFor(() => expect(kept).toHaveBeenCalled());
+    expect(await controller.tasks.repairStore!.get(scope)).toBeUndefined();
+  });
+
+  it('另一个标签页有未保存的输入：停在预检、写明是哪个标签页，本机副本没有被移除；本页有未保存的输入时不开始（AC#8）', async () => {
+    const { controller, drop, hold } = await damaged({ unsaved: true });
+    expect(await controller.reloadCopy().prepare()).toMatchObject({
+      kind: 'blocked',
+      reason: '标签页「{v0}」有未保存的输入：先在那里保存或取消，再重新载入',
+      values: { v0: '/workbench/entities' }
+    });
+    expect(drop).not.toHaveBeenCalled();
+    expect(hold).not.toHaveBeenCalled();
+    controller.unsavedInput = true;
+    expect(() => controller.reloadCopy()).toThrow(expect.objectContaining({ code: 'unsaved' }));
+  });
+
+  it('离线或已不是成员：停在预检，写明原因', async () => {
+    const { controller } = await damaged();
+    controller.online = false;
+    expect(await controller.reloadCopy().prepare()).toMatchObject({
+      kind: 'blocked',
+      reason: '重新载入要从云端取回数据：联网后再试'
+    });
+    controller.online = true;
+    vi.mocked(controller.reader.workspaces).mockResolvedValue([]);
+    expect(await controller.reloadCopy().prepare()).toMatchObject({
+      kind: 'blocked',
+      reason: '你已不是工作台的成员，不能从云端重新载入'
+    });
+  });
+
+  it('停用原因：没有修复包存储、或本页没有移除副本的入口时写明原因', async () => {
+    const { controller } = await damaged();
+    expect(controller.reloadBlocked).toBeNull();
+    undoDropper?.();
+    undoDropper = undefined;
+    expect(controller.reloadBlocked).toBe('此页面不能移除工作台副本，无法重新载入本机副本');
+    expect(() => controller.reloadCopy()).toThrow('此页面不能移除工作台副本，无法重新载入本机副本');
+  });
+
+  it('另一个标签页在修复：本页关库、遮住（不离开工作台、不按地址重新进入）；修复完成的通知到达后不刷新即重开', async () => {
+    const { controller, databases } = await damaged();
+    const database = databases.of();
+    await controller.holdForRepair();
+    expect(controller.repairHeld).toBe(true);
+    expect(controller.gate).toMatchObject({ reason: 'busy', operation: 'repair', remote: true });
+    expect(controller.task).toBeNull();
+    expect(database.closed).toBe(true);
+    expect(controller.workspace).not.toBeNull();
+    controller.keepCopy();
+    expect(controller.repairHeld).toBe(false);
+    await vi.waitFor(() => expect(controller.task).toMatchObject({ context: { taskId: 'task' } }));
+    expect(controller.gate).toBeNull();
+  });
+
+  it('重新载入在中途被打断（修复包已过了导出那一步）：再进入工作台时起 repairing 遮罩，写明修复未完成；只有导出那一步的修复包不算', async () => {
+    const { controller } = await damaged();
+    const store = controller.tasks.repairStore!;
+    const pack = {
+      kind: 'reload',
+      step: 'exported',
+      origin: 'task',
+      branches: [],
+      unreadable: [],
+      released: [],
+      abandoned: false,
+      plans: {},
+      acknowledged: []
+    } as const;
+    await store.put(scope, pack);
+    await controller.leaveWorkspace();
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    expect(controller.gate).toBeNull();
+    await store.put(scope, { ...pack, step: 'removing' });
+    await controller.leaveWorkspace();
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    expect(controller.gate).toEqual({ reason: 'repairing' });
   });
 });

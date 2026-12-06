@@ -3,7 +3,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { writePendingReads } from './access-change.js';
 import { ActivityLog } from './activity-log.js';
 import { AttentionStore } from './attention.js';
-import { clearWorkbenchStorage, dropWorkbenchCopy, workbenchCopy } from './device-copy.js';
+import {
+  clearWorkbenchStorage,
+  dropWorkbenchCopy,
+  registerWorkbenchDropper,
+  workbenchCopy,
+  workbenchDropper
+} from './device-copy.js';
+import { localCopyItem } from './local-copy-repair.js';
 import { TaskLedger, type TaskEntry } from './task-ledger.js';
 import type { TeamDatabaseFactory } from './team-database.js';
 import { memoryStorage } from './team.testing.js';
@@ -88,6 +95,55 @@ describe('工作台副本（ADMIN-US-234 AC#5～AC#7）', () => {
     clearWorkbenchStorage(storage, scope);
     expect([...storage.keys()].filter(key => key.includes('"alice"'))).toEqual([]);
     expect([...storage.keys()].filter(key => key.includes('"bob"'))).toHaveLength(1);
+  });
+
+  it('重新载入本机副本（ADMIN-US-236）时保留需要处理的条目：本机记录与最近活动照清，进入记录仍指向这个工作台', () => {
+    const storage = memoryStorage();
+    const ledger = new TaskLedger(storage);
+    ledger.rememberWorkbench('alice', { teamId: 'team', appId: 'app', name: '资产工作台' });
+    ledger.write(entry('a', 3).context, () => entry('a', 3));
+    ledger.markSpaceLoaded(scope);
+    const attention = new AttentionStore(storage, scope);
+    attention.register(
+      localCopyItem({
+        subkind: 'reload',
+        cause: 'precondition_mismatch',
+        at: 1,
+        unpushed: 0,
+        branches: [],
+        current: null,
+        branchId: null,
+        commitId: null
+      })
+    );
+    new ActivityLog(storage, scope).append({
+      at: 1,
+      command: 'push',
+      kind: 'success',
+      count: 1,
+      branch: '',
+      message: ''
+    });
+    clearWorkbenchStorage(storage, scope, { keepAttention: true });
+    expect(ledger.list('alice')).toEqual([]);
+    expect(ledger.spaceLoaded(scope)).toBe(false);
+    expect(new ActivityLog(storage, scope).list()).toEqual([]);
+    expect(new AttentionStore(storage, scope).list().map(item => item.id)).toEqual(['local-copy:reload']);
+    expect(ledger.workbench('alice')).toMatchObject({ teamId: 'team', appId: 'app', name: '资产工作台' });
+  });
+
+  it('移除副本的入口登记（账号菜单持有团队库工厂）：只撤自己登记的那一个；没有登记时为 undefined', async () => {
+    expect(workbenchDropper()).toBeUndefined();
+    const first = vi.fn(async () => undefined);
+    const second = vi.fn(async () => undefined);
+    const undoFirst = registerWorkbenchDropper(first);
+    const undoSecond = registerWorkbenchDropper(second);
+    undoFirst();
+    await workbenchDropper()?.(scope);
+    expect(second).toHaveBeenCalledWith(scope);
+    expect(first).not.toHaveBeenCalled();
+    undoSecond();
+    expect(workbenchDropper()).toBeUndefined();
   });
 
   it('移除走本地适配器的 dropStorage()：按作用域与身份建一个未连接的实例、取本地适配器删库；适配器不支持时拒绝', async () => {

@@ -286,6 +286,7 @@ class FakeController extends EventTarget {
   readonly takeLocalCopyReports = vi.fn((): LocalCopyReport[] => this.localCopyReports.splice(0));
   /** 「搬到新分支」此刻被拦下的原因（词条原文）；可用时为 null */
   mirrorMoveBlocked: string | null = null;
+  reloadBlocked: string | null = null;
   /** 轻修复（同控制器）：搬完登记误写条目已解决，停回打开着的分支 */
   readonly moveMirror = vi.fn(async (name: string) => {
     this.localCopyReports.push({ type: 'resolved', id: 'local-copy:mirror' });
@@ -2482,7 +2483,7 @@ describe('本机副本需要修复（ADMIN-US-236）', () => {
     expect(workbench.state.pullDisabledReason).toBeNull();
   });
 
-  it('条目上动作的停用原因：搬到新分支按控制器的判定（此浏览器不能保存修复进度、没有编辑权）；重新载入与继续修复写明尚未提供；被拦下的动作交给内核也不执行；其他类型的条目不经这里', async () => {
+  it('条目上动作的停用原因：搬到新分支按控制器的判定（此浏览器不能保存修复进度、没有编辑权）；重新载入与继续修复按控制器的 reloadBlocked；被拦下的动作交给内核也不执行；其他类型的条目不经这里', async () => {
     const { workbench, controller } = await entered([], 0);
     report(controller, { type: 'found', item: mirror(2, 100) }, { type: 'found', item: reload(null) });
     const [moving, reloading] = workbench.state.attention;
@@ -2495,11 +2496,15 @@ describe('本机副本需要修复（ADMIN-US-236）', () => {
       message: '没有完成：没有编辑权，修改放不回分支：重新载入本机副本时可以先导出再放弃'
     });
     expect(controller.moveMirror).not.toHaveBeenCalled();
+    for (const action of ['reload', 'resume']) expect(workbench.localCopyBlocked(reloading, action), action).toBeNull();
+    controller.reloadBlocked = '此页面不能移除工作台副本，无法重新载入本机副本';
     for (const action of ['reload', 'resume']) {
-      expect(workbench.localCopyBlocked(reloading, action), action).toBe('重新载入本机副本尚未提供');
+      expect(workbench.localCopyBlocked(reloading, action), action).toBe(
+        '此页面不能移除工作台副本，无法重新载入本机副本'
+      );
       expect(await workbench.attend(reloading, action), action).toEqual({
         kind: 'failure',
-        message: '没有完成：重新载入本机副本尚未提供'
+        message: '没有完成：此页面不能移除工作台副本，无法重新载入本机副本'
       });
     }
     expect(workbench.state.attention.map(item => item.id)).toEqual(['local-copy:mirror', 'local-copy:reload']);

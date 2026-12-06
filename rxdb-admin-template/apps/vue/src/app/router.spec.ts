@@ -102,7 +102,7 @@ describe('本机数据（未同步）子树 /local（ADMIN-US-237 步骤二）',
 });
 
 describe('过渡重定向：/dashboard、/search、/backup 到本机数据的同名页面（保留查询与片段）', () => {
-  it.each(['dashboard', 'search', 'backup'])('/%s 到 /local/%s', async name => {
+  it.each(['dashboard', 'search'])('/%s 到 /local/%s', async name => {
     const landed = await visit(`/${name}?tab=1#frag`);
     expect(landed.fullPath).toBe(`/local/${name}?tab=1#frag`);
     expect(landed.redirectedFrom).toBe(`/${name}?tab=1#frag`);

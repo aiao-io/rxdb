@@ -4,7 +4,7 @@
  *
  * @remarks
  * 数据是一张行表：每行有类型（`local` 本机数据、`workbench` 工作台副本）、状态与动作；后续故事登记新的行或动作（ADMIN-US-267 决定
- * 本机数据一行的去留，ADMIN-US-268 加「从备份恢复…」），不改对话框结构。行只读本机记录，不打开团队库；别的账号的数据不读、不列、
+ * 本机数据一行的去留），不改对话框结构。D-29 之后没有「从备份恢复…」：ADMIN-US-268 只在移除确认里补写云端重建的范围。行只读本机记录，不打开团队库；别的账号的数据不读、不列、
  * 不删。
  *
  * 移除工作台副本的顺序固定：经账号通道询问各标签页（任一有未保存的输入即拦下并指出页面）→ 确认框写明将永久丢失的项数与开着工作台的
@@ -379,7 +379,10 @@ function confirmRemove(copy: WorkbenchCopy, others: number, online: boolean): Pr
       const loss = element('li', tx('将永久丢失 {v0} 项未推送的修改', { v0: copy.unpushed }), '', true);
       loss.dataset['testid'] = 'device-data-remove-loss';
       loss.dataset['unpushed'] = String(copy.unpushed);
-      lines.append(loss);
+      // 云端重建的范围（ADMIN-US-268 AC#3）：重新载入只取回已推送的内容，未推送的修改只能凭导出的清单人工补回
+      const rebuild = element('li', '从云端重建只取回已推送的内容；未推送的修改只能凭导出的清单人工补回');
+      rebuild.dataset['testid'] = 'device-data-remove-rebuild';
+      lines.append(loss, rebuild);
     }
     if (others) {
       const tabs = element('li', tx('有 {v0} 个标签页开着工作台，移除时它们会离开', { v0: others }), '', true);

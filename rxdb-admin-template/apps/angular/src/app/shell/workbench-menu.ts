@@ -17,6 +17,7 @@ import {
   LucideScrollText as ScrollText,
   LucideSearch as Search,
   LucideShield as Shield,
+  LucideDownload as Download,
   LucideTags as Tags,
   LucideUserPlus as UserPlus,
   LucideUsers as Users,
@@ -151,7 +152,8 @@ const SPACE_ICONS: Record<string, AdminIcon> = {
   users: Users,
   'user-plus': UserPlus,
   mail: Mail,
-  shield: Shield
+  shield: Shield,
+  download: Download
 };
 
 /**

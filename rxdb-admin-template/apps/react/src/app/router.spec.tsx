@@ -114,9 +114,12 @@ describe('本机数据（未同步）子树 /local（ADMIN-US-237 步骤二）',
   });
 });
 
-describe('过渡重定向：/dashboard、/search、/backup 到本机数据的同名页面（保留查询与片段）', () => {
-  it.each(['dashboard', 'search', 'backup'])('/%s 到本机数据的同名页面', async name => {
+describe('过渡重定向：/dashboard、/search 到本机数据的同名页面（保留查询与片段）', () => {
+  it.each(['dashboard', 'search'])('/%s 到本机数据的同名页面', async name => {
     expect(await visit(`/${name}?tab=1#frag`)).toBe(`/local/${name}?tab=1#frag`);
+  });
+  it('/backup 是工作台的备份页（ADMIN-US-268）：不再重定向到本机数据', async () => {
+    expect(await visit('/backup')).toBe('/backup');
   });
 });
 

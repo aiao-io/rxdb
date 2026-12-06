@@ -4,6 +4,7 @@ import { CollaborationError, type Identity } from '../model.js';
 import type { Role } from '../roles.js';
 import { answerTabs } from './account-channel.js';
 import { mountAccount, type AccountMenuOptions } from './account-menu.js';
+import { workbenchDropper } from './device-copy.js';
 import { registerWorkbenchLeaver } from './leave-workbench-entry.js';
 import type { AuthSession } from './session.js';
 import { ShellLocationSignal, type ShellLocation } from './shell-location.js';
@@ -272,6 +273,14 @@ describe('账号菜单里的「我的角色」（ADMIN-US-241、契约 C12）', 
     await vi.waitFor(() => expect(document.querySelector('[data-testid="device-data"]')).not.toBeNull());
     const { host: plain } = setup();
     expect(plain.querySelector('[data-testid="account-device-data"]')).toBeNull();
+  });
+  it('给出移除入口时登记移除工作台副本的入口（ADMIN-US-236 重新载入本机副本经它删库），卸载时撤销', () => {
+    const { dispose } = setup(undefined, '/local', undefined, undefined, undefined, {
+      deviceData: { teamDatabase: async () => (() => undefined) as never }
+    });
+    expect(workbenchDropper()).toBeTypeOf('function');
+    dispose();
+    expect(workbenchDropper()).toBeUndefined();
   });
   it('打开应用时有修改保存后超过 7 天还没推送：页面顶部提示一次，写明项数与天数；选稍后之后同一本机日期内再打开不弹，次日再弹（ADMIN-US-234 AC#8）', () => {
     const storage = { ledger: memoryStorage(), intents: memoryStorage() };

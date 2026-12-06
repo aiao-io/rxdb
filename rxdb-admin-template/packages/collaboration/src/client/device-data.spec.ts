@@ -128,6 +128,10 @@ describe('「此设备上的数据」（ADMIN-US-234 AC#5）', () => {
     await settle();
     const confirm = q('device-data-remove-confirm')!;
     expect(q('device-data-remove-loss', confirm)?.dataset['unpushed']).toBe('3');
+    // ADMIN-US-268 AC#3：补写云端重建的范围——只取回已推送的内容，未推送的修改只能凭导出的清单人工补回
+    expect(q('device-data-remove-rebuild', confirm)?.textContent).toBe(
+      '从云端重建只取回已推送的内容；未推送的修改只能凭导出的清单人工补回'
+    );
     q('device-data-cancel', confirm)!.click();
     await settle();
     expect(dropStorage).not.toHaveBeenCalled();

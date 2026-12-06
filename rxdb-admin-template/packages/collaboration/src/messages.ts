@@ -507,7 +507,84 @@ export const collaborationEnglish: Record<string, string> = {
     'The local copy does not match the cloud and needs to be reloaded; this device has no unpushed changes',
   重新载入本机副本: 'Reload the local copy',
   继续修复: 'Continue repair',
-  重新载入本机副本尚未提供: 'Reloading the local copy is not available yet',
+  // 工作台的备份页与移除确认的补写（ADMIN-US-268）
+  备份: 'Backup',
+  '云端只保存已推送的版本，不能替代未推送的修改':
+    'The cloud only keeps pushed versions; it cannot replace changes you have not pushed',
+  '未推送的修改只在此设备上，导出的清单包含它们。清单是给人看的，不能再导入；换设备或移除此设备上的副本之后，只能凭它人工补回':
+    'Unpushed changes exist only on this device, and the exported list contains them. The list is for people to read and cannot be imported; after switching devices or removing the copy on this device, you can only re-enter them by hand from it',
+  '清单没有加密，含这些修改的内容，请妥善保管；被移出工作台之后，手里的旧文件仍读得到当时的内容':
+    'The list is not encrypted and contains these changes, so keep it safe; after you are removed from the workbench, an old file still shows its contents',
+  怎样从云端重建: 'How to rebuild from the cloud',
+  先导出修改清单: 'Export the change list first',
+  '在账号菜单的「此设备上的数据」里移除工作台副本':
+    'Remove the workbench copy in "Data on this device" in the account menu',
+  '在说明页点「重新载入」，从云端取回已推送的内容':
+    'On the notice page, click "Reload" to get the pushed content back from the cloud',
+  '对照清单，人工补回未推送的修改': 'Re-enter the unpushed changes by hand using the list',
+  '重建只取回已推送的内容；未推送的修改只能凭导出的清单人工补回。':
+    'Rebuilding only brings back pushed content; unpushed changes can only be re-entered by hand from the exported list.',
+  打开此设备上的数据: 'Open data on this device',
+  '从云端重建只取回已推送的内容；未推送的修改只能凭导出的清单人工补回':
+    'Rebuilding from the cloud only brings back pushed content; unpushed changes can only be re-entered by hand from the exported list',
+  // 重新载入本机副本（ADMIN-US-236 步骤二）：修复对话框、预检、核对清单与 repairing 遮罩
+  '此页面不能移除工作台副本，无法重新载入本机副本':
+    'This page cannot remove the workbench copy, so the local copy cannot be reloaded',
+  修复还没有做到核对这一步: 'The repair has not reached the review step yet',
+  没有进行中的修复: 'There is no repair in progress',
+  '重新载入要从云端取回数据：联网后再试': 'Reloading needs data from the cloud. Try again when online',
+  '你已不是工作台的成员，不能从云端重新载入':
+    'You are no longer a member of the workbench and cannot reload from the cloud',
+  '还有结果不确定的请求：先在需要处理里确认结果，再重新载入':
+    'Some requests have uncertain results. Confirm them in Needs attention first, then reload',
+  '标签页「{v0}」有未保存的输入：先在那里保存或取消，再重新载入':
+    'The tab "{v0}" has unsaved input. Save or cancel it there first, then reload',
+  '先导出修改清单，再移除此设备上的工作台副本、从云端重新载入，最后把未推送的修改放回各自的分支。全程不改云端的数据。':
+    'First the change list is exported, then the workbench copy on this device is removed and reloaded from the cloud, and finally your unpushed changes are put back on their branches. Nothing in the cloud is changed.',
+  '正在导出修改清单…': 'Exporting the change list…',
+  '正在检查能不能开始…': 'Checking whether the repair can start…',
+  '正在移除并从云端重新载入本机副本…': 'Removing the local copy and reloading it from the cloud…',
+  '正在放回未推送的修改…': 'Putting back unpushed changes…',
+  '正在回到修复前的位置…': 'Returning to where you were before the repair…',
+  已放回: 'Put back',
+  已在云端: 'Already in the cloud',
+  需核对: 'Needs review',
+  已放弃: 'Discarded',
+  稍后再修: 'Repair later',
+  再试一次: 'Try again',
+  '本机副本没有被移除。': 'The local copy was not removed.',
+  '读不出分支「{v0}」上未推送的修改，这些修改将无法保留':
+    'Unpushed changes on branch "{v0}" cannot be read and will not be kept',
+  放弃这条分支的修改: "Discard this branch's changes",
+  '本机副本还没有被移除。逐条确认放弃之后才继续；取消不做任何改动。':
+    'The local copy has not been removed yet. Confirm each discard to continue; cancelling changes nothing.',
+  '没有编辑权时这 {v0} 项修改放不回原分支。可以放弃这些修改后继续（已下载的清单文件仍在），或取消、恢复编辑权后再修复':
+    'Without edit permission these {v0} changes cannot be put back on their branch. Discard them and continue (the downloaded list stays), or cancel and repair after edit permission is restored',
+  放弃这些修改后继续: 'Discard these changes and continue',
+  '确认放弃这 {v0} 项修改？放弃之后不能恢复，只能凭清单文件人工补回':
+    'Discard these {v0} changes? This cannot be undone; you can only re-enter them by hand from the list file',
+  '将保留 {v0} 项未推送的修改，涉及分支：{v1}': '{v0} unpushed changes will be kept, on branches: {v1}',
+  '此设备没有未推送的修改：只移除并从云端重新载入':
+    'This device has no unpushed changes: the copy is only removed and reloaded from the cloud',
+  '另有 {v0} 个标签页开着此工作台：修复期间它们会被遮住，完成后不刷新即恢复':
+    '{v0} other tabs have this workbench open: they are covered during the repair and resume without reloading afterwards',
+  '不会保留的本机状态：最近活动': 'Local state that is not kept: recent activity',
+  开始重新载入: 'Start reloading',
+  '已载入 {v0} / {v1} 个版本': 'Loaded {v0} / {v1} versions',
+  '本机副本已修复，已回到修复前的位置': 'The local copy is repaired and you are back where you were',
+  '还有需要核对的修改：逐条核对之后修复才完成':
+    'Some changes need review: the repair finishes after you review each one',
+  '仍需要这项修改时，到实体页手动改；这里不会自动写入':
+    'If you still need this change, make it by hand on the entity page; nothing is written automatically here',
+  我已核对: 'I have reviewed it',
+  导出的改前: 'Exported before',
+  导出的改后: 'Exported after',
+  当前值: 'Current value',
+  '（记录已不在）': '(record no longer exists)',
+  本机副本修复未完成: 'The local copy repair is not finished',
+  '导出的修改仍在此设备上；修复完成之前不能编辑。点继续修复，结果与一次做完相同':
+    'The exported changes are still on this device; editing is blocked until the repair finishes. Continue the repair and the result is the same as finishing it in one go',
+  '继续修复要从云端取回数据：联网后再试': 'Continuing the repair needs data from the cloud. Try again when online',
   '没有编辑权，修改放不回分支：重新载入本机副本时可以先导出再放弃':
     'Without edit permission, changes cannot be put back on a branch. When reloading the local copy, you can export them first and then discard them',
   '在「我的修改」页的需要处理里修复本机副本': 'Repair the local copy under Needs attention on the My changes page',

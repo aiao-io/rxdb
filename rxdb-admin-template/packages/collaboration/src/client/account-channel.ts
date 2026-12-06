@@ -33,7 +33,8 @@ export interface TabAnswer extends TabState {
 export type AccountMessage =
   | { readonly type: 'ask'; readonly id: string }
   | ({ readonly type: 'answer'; readonly id: string } & TabAnswer)
-  | { readonly type: 'leave'; readonly id: string; readonly to: readonly string[] }
+  /** 关库：`hold` 为 true 时不离开工作台、遮住并等修复完成（ADMIN-US-236 重新载入本机副本），否则离开到说明页（ADMIN-US-234 移除） */
+  | { readonly type: 'leave'; readonly id: string; readonly to: readonly string[]; readonly hold?: boolean }
   | { readonly type: 'left'; readonly id: string; readonly from: string }
   | { readonly type: 'kept' };
 
@@ -94,6 +95,24 @@ export function askTabs(channel: AccountChannel, wait = ackTimeoutMs): Promise<T
  * @returns 在等待上限内没有确认离开的标签页
  */
 export function leaveTabs(channel: AccountChannel, tabs: readonly string[], wait: number): Promise<string[]> {
+  return closeTabs(channel, tabs, wait, false);
+}
+
+/**
+ * 让给定的标签页关库但不离开工作台（ADMIN-US-236 重新载入本机副本）：各自关库、显示修复中的遮罩之后回执；修复完成后经 {@link keepTabs}
+ * 不刷新即恢复。只会离开的标签页（没有 `hold` 回调）不回执，算作没有确认。
+ *
+ * @param channel - 发起方的通道实例
+ * @param tabs - 要关库的标签页标识（询问时开着工作台的那些）
+ * @param wait - 等待上限（毫秒）
+ * @returns 在等待上限内没有确认关库的标签页
+ */
+export function holdTabs(channel: AccountChannel, tabs: readonly string[], wait: number): Promise<string[]> {
+  return closeTabs(channel, tabs, wait, true);
+}
+
+/** 发出关库请求并等回执（{@link leaveTabs} 与 {@link holdTabs} 共用）。 */
+function closeTabs(channel: AccountChannel, tabs: readonly string[], wait: number, hold: boolean): Promise<string[]> {
   const id = globalThis.crypto.randomUUID();
   const pending = new Set(tabs);
   if (!pending.size) return Promise.resolve([]);
@@ -111,7 +130,7 @@ export function leaveTabs(channel: AccountChannel, tabs: readonly string[], wait
     };
     const timer = setTimeout(finish, wait);
     channel.addEventListener('message', listen);
-    channel.postMessage({ type: 'leave', id, to: tabs });
+    channel.postMessage({ type: 'leave', id, to: tabs, ...(hold && { hold }) });
   });
 }
 
@@ -130,7 +149,9 @@ export interface TabResponder {
   state(): TabState;
   /** 离开工作台：关库、停在说明页；完成后才回执。不给时收到也不回执 */
   leave?(): Promise<void>;
-  /** 移除没有完成、副本原样保留：离开过的标签页回到工作台 */
+  /** 关库但不离开工作台、遮住等修复完成（ADMIN-US-236）；完成后才回执。不给时收到也不回执 */
+  hold?(): Promise<void>;
+  /** 移除没有完成、副本原样保留：离开过的标签页回到工作台；重新载入完成时同样据它不刷新即恢复 */
   kept?(): void;
 }
 
@@ -147,8 +168,9 @@ export function answerTabs(channel: AccountChannel, from: string, responder: Tab
     const message = event.data;
     if (message.type === 'ask') channel.postMessage({ type: 'answer', id: message.id, from, ...responder.state() });
     if (message.type === 'kept') responder.kept?.();
-    if (message.type !== 'leave' || !message.to.includes(from) || !responder.leave) return;
-    void responder.leave().then(() => channel.postMessage({ type: 'left', id: message.id, from }));
+    if (message.type !== 'leave' || !message.to.includes(from)) return;
+    const close = message.hold ? responder.hold : responder.leave;
+    if (close) void close().then(() => channel.postMessage({ type: 'left', id: message.id, from }));
   };
   channel.addEventListener('message', listen);
   return () => {

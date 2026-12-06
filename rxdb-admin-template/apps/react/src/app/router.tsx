@@ -115,8 +115,8 @@ export const routes: RouteObject[] = [
           { path: 'backup', lazy: lazyRoute(() => import('./pages/backup-page')) }
         ]
       },
-      // 过渡重定向：工作台的概览、搜索（ADMIN-US-247）与备份（ADMIN-US-268）交付之前到本机数据的同名页面
-      ...['dashboard', 'search', 'backup'].map(path => ({
+      // 过渡重定向：工作台的概览与搜索（ADMIN-US-247）交付之前到本机数据的同名页面；/backup 已是工作台的备份页（ADMIN-US-268）
+      ...['dashboard', 'search'].map(path => ({
         path,
         lazy: lazyRoute(() => import('./pages/local-redirect'))
       })),

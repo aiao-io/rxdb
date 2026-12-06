@@ -58,7 +58,7 @@ import type { PendingOperation, PendingRow } from './pending-rows.js';
 import { operationLabels, recordName, shownValue } from './pending-text.js';
 import { pushSummary } from './push-confirm.js';
 import { recordListSearch } from './record-filter.js';
-import { mirrorMoveConfirm, mirrorMoveName } from './repair-dialog.js';
+import { mirrorMoveConfirm, mirrorMoveName, openReloadDialog } from './repair-dialog.js';
 import { takeGotoPush } from './sign-out-confirm.js';
 import { workbenchPath } from './space-directory.js';
 import { focusOpenForm } from './space-leave.js';
@@ -107,6 +107,7 @@ export type MyChangesController = MyChangesSource &
     | 'spaceLoading'
     | 'uploadExpired'
     | 'pendingRequests'
+    | 'reloadCopy'
     | 'addEventListener'
     | 'removeEventListener'
   >;
@@ -384,6 +385,17 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
       // 已合并分支上的放弃（ADMIN-US-235 AC#4）：不是平台的放弃，原分支是终态，说法另写
       else if (item.kind === 'merged') discardDialog(item, opener, mergedDiscard);
       else discardDialog(item, opener, discardVariants[action.id]);
+      return;
+    }
+    if (action.id === 'reload' || action.id === 'resume') {
+      // 重新载入本机副本（ADMIN-US-236 步骤二）：修复对话框逐步执行；本页有未保存的输入时不开始，焦点回到表单
+      try {
+        const reload = controller.reloadCopy();
+        void openReloadDialog({ reload, resume: action.id === 'resume', schema: () => controller.schema() });
+      } catch (error) {
+        await controller.failure(error);
+        focusOpenForm();
+      }
       return;
     }
     if (action.id === 'export') {

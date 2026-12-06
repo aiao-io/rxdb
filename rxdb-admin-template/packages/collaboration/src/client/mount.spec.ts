@@ -113,6 +113,17 @@ const h = vi.hoisted(() => {
     resolveMisplaced = vi.fn(async () => undefined);
     /** 「搬到新分支」此刻被拦下的原因（ADMIN-US-236）；可用时为 null。 */
     mirrorMoveBlocked: string | null = null;
+    /** 「重新载入本机副本」此刻被拦下的原因（ADMIN-US-236 步骤二）；可用时为 null。 */
+    reloadBlocked: string | null = null;
+    repairHeld = false;
+    reloadCopy = vi.fn(() => ({
+      prepare: vi.fn(),
+      run: vi.fn(() => new Promise(() => undefined)),
+      release: vi.fn(),
+      abandon: vi.fn(),
+      cancel: vi.fn(),
+      acknowledge: vi.fn()
+    }));
     /** 内核随变化取走的「本机副本需要修复」登记（ADMIN-US-236）：替身没有 */
     takeLocalCopyReports = vi.fn((): unknown[] => []);
     moveMirror = vi.fn<(name: string) => Promise<void>>(async () => undefined);
@@ -1457,6 +1468,38 @@ describe('空间的遮罩与跟随提示（ADMIN-US-250）', () => {
     page.controller.changed();
     await settle();
     expect(gate().querySelector('[data-testid="mirror-gate-move"]')!.hasAttribute('aria-disabled')).toBe(false);
+  });
+  it('repairing（ADMIN-US-236 AC#6）：写明修复未完成、导出的修改仍在此设备上；「继续修复」打开修复对话框从记下的那一步继续；离线或不能修复时停用并读出原因；出路另有本机数据', async () => {
+    window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    const page = setup(member);
+    await settle();
+    page.controller.online = false;
+    page.controller.gate = { reason: 'repairing' };
+    page.controller.changed();
+    await settle();
+    const gate = () => document.querySelector<HTMLElement>('[data-testid="space-gate"]')!;
+    expect(gate().dataset['reason']).toBe('repairing');
+    expect(gate().textContent).toContain('本机副本修复未完成');
+    expect(gate().textContent).toContain('导出的修改仍在此设备上');
+    expect(gate().textContent).not.toContain('离开此空间');
+    const resume = () => gate().querySelector<HTMLElement>('[data-testid="repair-gate-resume"]')!;
+    expect(resume().getAttribute('aria-disabled')).toBe('true');
+    expect(document.getElementById(resume().getAttribute('aria-describedby')!)!.textContent).toBe(
+      '继续修复要从云端取回数据：联网后再试'
+    );
+    resume().click();
+    await settle();
+    expect(page.controller.reloadCopy).not.toHaveBeenCalled();
+    expect(gate().querySelector('[data-action="local-data"]')).not.toBeNull();
+    page.controller.online = true;
+    page.controller.changed();
+    await settle();
+    resume().click();
+    await settle();
+    expect(page.controller.reloadCopy).toHaveBeenCalledOnce();
+    expect(document.querySelector('[data-testid="repair-dialog"]')).not.toBeNull();
   });
   it('misplaced：写明哪条记录存到了哪条分支、保存没有回退；唯一的出路是「知道了」（ADMIN-US-250 AC#9）', async () => {
     window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {

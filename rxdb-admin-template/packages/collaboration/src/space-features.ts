@@ -46,7 +46,8 @@ export type SpaceFeatureKey =
   | 'invite'
   | 'invitations'
   | 'protection'
-  | 'leave-workbench';
+  | 'leave-workbench'
+  | 'backup';
 
 /** 对应的服务端命令类型。 */
 export type SpaceCommand = Command['type'];
@@ -468,6 +469,18 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     reads: [],
     layers: ['header'],
     entries: ['workbench-leave']
+  },
+  {
+    // 备份页与导出备份（ADMIN-US-268）：侧栏「备份」与 /backup；导出的是成员自己在此设备上的未推送修改（成员本来就能读到的内容），
+    // 只在本地生成文件、不发命令。D-29 之后没有「从备份恢复」一行
+    key: 'backup',
+    requires: [r()],
+    objects: [],
+    denied: { kind: 'workbench' },
+    commands: [],
+    reads: [],
+    layers: ['menu', 'route', 'page'],
+    entries: ['space-backup']
   }
 ] satisfies SpaceFeature[]);
 

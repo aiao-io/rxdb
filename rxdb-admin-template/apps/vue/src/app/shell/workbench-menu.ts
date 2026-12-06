@@ -5,6 +5,7 @@ import {
   ArchiveRestore,
   Bell,
   Boxes,
+  Download,
   FileDiff,
   Flag,
   FolderKanban,
@@ -151,7 +152,8 @@ const SPACE_ICONS: Record<string, AdminIcon> = {
   users: Users,
   'user-plus': UserPlus,
   mail: Mail,
-  shield: Shield
+  shield: Shield,
+  download: Download
 };
 
 /**

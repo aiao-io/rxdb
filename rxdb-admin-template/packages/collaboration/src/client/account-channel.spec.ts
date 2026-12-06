@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { answerTabs, askTabs, keepTabs, leaveTabs, pageId } from './account-channel.js';
+import { answerTabs, askTabs, holdTabs, keepTabs, leaveTabs, pageId } from './account-channel.js';
 import { accountHub as hub } from './team.testing.js';
 
 describe('账号级的标签页询问（ADMIN-US-234 AC#2、AC#6）', () => {
@@ -29,6 +29,25 @@ describe('账号级的标签页询问（ADMIN-US-234 AC#2、AC#6）', () => {
     });
     const pending = await leaveTabs(channels.open(), ['tab-a', 'tab-b'], 30);
     expect(leftA).toHaveBeenCalledOnce();
+    expect(pending).toEqual(['tab-b']);
+  });
+
+  it('重新载入本机副本（ADMIN-US-236 AC#8）：让标签页关库但不离开工作台（遮住、等修复完成后不刷新即恢复），回执同离开；只给离开回调的标签页不当作已关库', async () => {
+    const channels = hub();
+    const held = vi.fn(async () => undefined);
+    const left = vi.fn(async () => undefined);
+    answerTabs(channels.open(), 'tab-a', {
+      state: () => ({ workbench: true, unsaved: false, path: '/w' }),
+      hold: held,
+      leave: left
+    });
+    answerTabs(channels.open(), 'tab-b', {
+      state: () => ({ workbench: true, unsaved: false, path: '/w' }),
+      leave: left
+    });
+    const pending = await holdTabs(channels.open(), ['tab-a', 'tab-b'], 30);
+    expect(held).toHaveBeenCalledOnce();
+    expect(left).not.toHaveBeenCalled();
     expect(pending).toEqual(['tab-b']);
   });
 

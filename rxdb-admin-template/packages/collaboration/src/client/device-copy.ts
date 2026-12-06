@@ -87,18 +87,57 @@ const droppable = (adapter: object): adapter is DroppableAdapter =>
  * 清掉工作台在此设备上的协作包自有存储（删库成功之后调用）：本机记录里这个工作台的分支条目与工作台级键（{@link TaskLedger.removeWorkbench}），
  * 需要处理的落盘条目（含 ADMIN-US-232 的待确认记录）、「我的修改」页的最近活动与待补发的通知已读（ADMIN-US-233）。
  *
+ * 重新载入本机副本（ADMIN-US-236 步骤 3）时传 `keepAttention`：需要处理的条目（「本机副本需要修复」留到收尾才撤）与进入记录保留，
+ * 其余照清——修复包在协作包自己的 IndexedDB 库里，本来就不在这里。
+ *
  * @param storage - 本机存储（浏览器里是 `localStorage`）
  * @param scope - 用户 × 团队 × 应用
+ * @param options - `keepAttention`：保留需要处理的条目与进入记录
  */
-export function clearWorkbenchStorage(storage: LedgerStorage & AttentionStorage, scope: SpaceScope): void {
-  new TaskLedger(storage).removeWorkbench(scope);
+export function clearWorkbenchStorage(
+  storage: LedgerStorage & AttentionStorage,
+  scope: SpaceScope,
+  options: { readonly keepAttention?: boolean } = {}
+): void {
+  const ledger = new TaskLedger(storage);
+  const remembered = ledger.workbench(scope.userId);
+  ledger.removeWorkbench(scope);
+  if (options.keepAttention && remembered) ledger.rememberWorkbench(scope.userId, remembered);
   storage.removeItem(noticeReadsKey(scope));
-  const attention = new AttentionStore(storage, scope).keyPrefix;
+  const attention = options.keepAttention ? null : new AttentionStore(storage, scope).keyPrefix;
   const activity = new ActivityLog(storage, scope).key;
   const doomed: string[] = [];
   for (let index = 0; index < storage.length; index++) {
     const key = storage.key(index);
-    if (key !== null && (key === activity || key.startsWith(attention))) doomed.push(key);
+    if (key !== null && (key === activity || (attention !== null && key.startsWith(attention)))) doomed.push(key);
   }
   for (const key of doomed) storage.removeItem(key);
+}
+
+/** 移除工作台副本的入口（账号菜单持有团队库工厂与本机库身份，{@link registerWorkbenchDropper}）。 */
+export type WorkbenchDropper = (scope: SpaceScope) => Promise<void>;
+
+let dropper: WorkbenchDropper | undefined;
+
+/**
+ * 登记移除工作台副本的入口（账号菜单挂载时，ADMIN-US-236 重新载入本机副本用）：等所有页面关掉这个工作台的库，再用应用的团队库工厂删库
+ * （同「此设备上的数据」的移除，ADMIN-US-234）。控制器没有团队库工厂，重新载入经这里删库；没有登记时重新载入停用并写明原因。
+ *
+ * @param drop - 删库
+ * @returns 撤销登记（只撤自己登记的那一个）
+ */
+export function registerWorkbenchDropper(drop: WorkbenchDropper): () => void {
+  dropper = drop;
+  return () => {
+    if (dropper === drop) dropper = undefined;
+  };
+}
+
+/**
+ * 当前登记的移除入口；账号菜单没有给出「此设备上的数据」时为 undefined。
+ *
+ * @returns 移除入口
+ */
+export function workbenchDropper(): WorkbenchDropper | undefined {
+  return dropper;
 }

@@ -5,6 +5,7 @@ import { auditView } from './audit-view.js';
 import { mountBranches } from './branches-view.js';
 import { pageHeader, type CollaborationView } from './chrome.js';
 import type { SpaceGate } from './controller.js';
+import { deviceDataOpener } from './device-data-entry.js';
 import type { Disclosures } from './disclosure.js';
 import { alert, button, closeModals, element, emptyState, modalActions, userElement } from './elements.js';
 import { entityPageNotes } from './entity-notes.js';
@@ -28,7 +29,7 @@ import { notificationsView } from './notifications-view.js';
 import { appVersion, markOfflineReady, offlineReadyFor, prepareOfflineShell } from './offline-shell.js';
 import { PullRequestView } from './pr-view.js';
 import { protectionView } from './protection-view.js';
-import { mirrorMoveConfirm, mirrorMoveName } from './repair-dialog.js';
+import { mirrorMoveConfirm, mirrorMoveName, openReloadDialog } from './repair-dialog.js';
 import { authSession, type AuthSession } from './session.js';
 import { unpushedBranches } from './sign-out-confirm.js';
 import {
@@ -50,6 +51,7 @@ import type { TeamDatabaseFactory } from './team-database.js';
 import { invitationEntry } from './team-picker.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 import { UnsavedInput } from './unsaved-input.js';
+import { workbenchBackupPage } from './workbench-backup.js';
 /** 挂载协作界面时的选项；三端应用传入的内容对称。 */
 /** 本页自己的独占段：遮罩立即挡住，过这么久才显出来（ADMIN-US-250）。 */
 const ownGateRevealMs = 400;
@@ -133,7 +135,9 @@ const sectionViews: Readonly<Partial<Record<SpaceSection, CollaborationView>>> =
   members: 'members',
   invite: 'invite',
   invitations: 'invitations',
-  protection: 'protection'
+  protection: 'protection',
+  // ADMIN-US-268：工作台的备份页
+  backup: 'backup'
 };
 /** 分区对应的界面内视图；没有页面的分区按实体页。 */
 const viewOf = (section: SpaceSection): CollaborationView => sectionViews[section] ?? 'workspace';
@@ -374,7 +378,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
    */
   const enterRoute = () => {
     // 工作台副本在本页开着时被移除（ADMIN-US-234）：停在说明页，不按地址重新进入
-    if (!controller.user || controller.removedCopy) return;
+    // 另一个标签页正在重新载入本机副本（ADMIN-US-236 AC#8）：库已关、遮住，等修复完成的通知，不按地址重新进入
+    if (!controller.user || controller.removedCopy || controller.repairHeld) return;
     if (!controller.online) {
       enterOffline();
       return;
@@ -771,7 +776,16 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
           navigate: path => options.route.navigate(path),
           search: route.search
         }),
-      protection: () => protectionView(controller, perform, { navigate: path => options.route.navigate(path) })
+      protection: () => protectionView(controller, perform, { navigate: path => options.route.navigate(path) }),
+      // 备份页（ADMIN-US-268）：导出修改清单与云端重建的说明；导出失败的原因进提示条
+      backup: () =>
+        workbenchBackupPage({
+          openDeviceData: deviceDataOpener(),
+          failed: message => {
+            controller.notify(message, 'error');
+            controller.changed();
+          }
+        })
     }[view as Exclude<CollaborationView, 'workspace' | 'my-changes' | 'branches'>]();
     return { ...empty, top, main: [...landed(), content] };
   }
@@ -965,7 +979,11 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     // 「搬到新分支」停用与否（ADMIN-US-236）也写在遮罩上：它变了要重绘
     const base =
       gate ?
-        JSON.stringify(gate.reason === 'mirror-dirty' ? { ...gate, blocked: controller.mirrorMoveBlocked } : gate)
+        JSON.stringify(
+          gate.reason === 'mirror-dirty' ? { ...gate, blocked: controller.mirrorMoveBlocked }
+          : gate.reason === 'repairing' ? { ...gate, blocked: controller.reloadBlocked, online: controller.online }
+          : gate
+        )
       : '';
     if (base !== gateBase) discarding = false;
     gateBase = base;
@@ -1009,6 +1027,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       box.append(...mergedGate(gate));
     } else if (gate.reason === 'archived') {
       box.append(...archivedGate(gate));
+    } else if (gate.reason === 'repairing') {
+      box.append(...repairingGate());
     } else if (gate.reason === 'misplaced') {
       // 事后核对发现刚才的保存落在了别的分支（ADMIN-US-250 AC#9）：保存不回退，「知道了」之后本页跟随到那条分支
       box.append(
@@ -1184,10 +1204,43 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     );
     return [...parts, modalActions(local, move)];
   }
+  /**
+   * `repairing` 遮罩（ADMIN-US-236 AC#6）：重新载入本机副本在中途被打断，写明修复未完成、导出的修改仍在此设备上，完成之前实体页不可
+   * 编辑。「继续修复」打开修复对话框从记下的那一步继续（离线、或此页面不能修复时停用并读出原因）；出路另有本机数据（D-25 之后没有
+   * 「离开此空间」）。
+   */
+  function repairingGate(): HTMLElement[] {
+    const parts: HTMLElement[] = [
+      element('p', '本机副本修复未完成', 'font-medium'),
+      element('p', '导出的修改仍在此设备上；修复完成之前不能编辑。点继续修复，结果与一次做完相同', 'text-sm')
+    ];
+    const blocked = controller.reloadBlocked ?? (controller.online ? null : tx('继续修复要从云端取回数据：联网后再试'));
+    const resume = gateAction(tx('继续修复'), 'resume', async () => {
+      if (blocked) return;
+      const reload = controller.reloadCopy();
+      controller.gate = null;
+      controller.changed();
+      await openReloadDialog({ reload, resume: true, schema: () => controller.schema() });
+    });
+    resume.dataset['testid'] = 'repair-gate-resume';
+    if (blocked) {
+      const reason = element('p', blocked, 'text-sm text-warning', true);
+      reason.id = 'repair-gate-resume-reason';
+      resume.setAttribute('aria-disabled', 'true');
+      resume.setAttribute('aria-describedby', reason.id);
+      resume.classList.add('btn-disabled');
+      parts.push(reason);
+    }
+    const local = gateAction(tx('本机数据（未同步）'), 'local-data', async () =>
+      options.route.navigate(localDataPath())
+    );
+    return [...parts, modalActions(local, resume)];
+  }
   function gateAction(text: string, action: string, run: () => Promise<void>): HTMLElement {
     const node = button(text, () => perform(run), false, {
       tone:
-        ['switch-back', 'acknowledge', 'discard-confirm', 'pull', 'move-mirror'].includes(action) ? 'primary' : 'ghost',
+        ['switch-back', 'acknowledge', 'discard-confirm', 'pull', 'move-mirror', 'resume'].includes(action) ? 'primary'
+        : 'ghost',
       literal: true
     });
     node.dataset['testid'] = 'space-gate-action';

@@ -93,8 +93,7 @@ describe('应用路由表（ADMIN-US-237：站点根是工作台，本机数据�
 
   it('过渡重定向与旧地址：/dashboard、/search、/backup 到本机数据的同名页面；/s、/s/…、/collaboration 到旧地址重定向页；原来的空间子树与空间列表页没有了', async () => {
     const children = shellRoute().children ?? [];
-    for (const path of ['dashboard', 'search', 'backup'])
-      expect(await componentName(childOf(path))).toBe('LocalRedirect');
+    for (const path of ['dashboard', 'search']) expect(await componentName(childOf(path))).toBe('LocalRedirect');
     expect(await componentName(childOf('collaboration'))).toBe('LegacyRedirect');
     expect(await componentName(children.find(route => route.matcher === legacySpaceMatcher))).toBe('LegacyRedirect');
     expect(children.some(route => route.path === 's' || route.path?.startsWith('s/'))).toBe(false);
@@ -159,7 +158,7 @@ describe('旧地址的匹配（ADMIN-US-237 AC#6）', () => {
 /** 外壳路由下的重定向页（过渡重定向与旧地址）：匹配时保持真实，别的页面换成占位。 */
 const isRedirectPage = (route: Route): boolean =>
   route.matcher !== undefined ||
-  (!route.children && ['dashboard', 'search', 'backup', 'collaboration'].includes(route.path ?? ''));
+  (!route.children && ['dashboard', 'search', 'collaboration'].includes(route.path ?? ''));
 
 /** 路由表里的页面换成带出口的占位（懒加载的重页面不进单测），子路由、重定向与匹配器保持原样。 */
 function stubPage(route: Route): Route {
@@ -220,7 +219,7 @@ describe('真实路由表的匹配（页面换成占位，重定向页保持真�
     // 过渡重定向：工作台的概览、搜索与备份交付之前到本机数据的同名页面，保留查询与片段
     ['/dashboard?q=1#x', '/local/dashboard?q=1#x', ['', 'local', 'dashboard']],
     ['/search', '/local/search', ['', 'local', 'search']],
-    ['/backup', '/local/backup', ['', 'local', 'backup']],
+    ['/backup', '/backup', ['', '', 'backup']],
     // 旧地址：到站点根或工作台的同名页面，保留查询与邀请片段
     ['/s', '/entities', ['', '', 'entities']],
     ['/s/a~app/changes/p1?view=x#frag', '/changes/p1?view=x#frag', ['', '', 'changes/:id']],

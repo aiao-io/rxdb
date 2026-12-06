@@ -104,7 +104,7 @@ function actionsRow(item: AttentionItem, options: AttentionCardOptions): HTMLEle
 
 /**
  * 此刻挡住这个动作的原因：需要联网而离线时写离线，其余交给调用方判定。「本机副本需要修复」条目（ADMIN-US-236）先问调用方：它给的
- * 原因（尚未提供、此浏览器不能保存修复进度、没有编辑权）联网之后照旧成立，离线时写「联网后可用」等于许了做不到的事。
+ * 原因（本页不能移除副本、此浏览器不能保存修复进度、没有编辑权）联网之后照旧成立，离线时写「联网后可用」等于许了做不到的事。
  */
 function reasonOf(item: AttentionItem, action: AttentionAction, options: AttentionCardOptions): string | null {
   if (item.kind === 'local-copy') return options.blocked(item, action) ?? offlineReason(action, options);

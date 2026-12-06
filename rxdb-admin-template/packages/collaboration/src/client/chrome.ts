@@ -16,7 +16,8 @@ export type CollaborationView =
   | 'members'
   | 'invite'
   | 'invitations'
-  | 'protection';
+  | 'protection'
+  | 'backup';
 
 /**
  * 工作台的页头：标题与工作台名在左；在线成员在右。换分区在侧栏里（ADMIN-US-237），重读元数据在同步按钮旁的「检查更新」里，

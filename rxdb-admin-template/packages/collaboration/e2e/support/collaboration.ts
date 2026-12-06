@@ -182,6 +182,8 @@ const sections = {
   历史: { testid: 'space-history', segment: 'history' },
   审计: { testid: 'space-audit', segment: 'audit' },
   通知: { testid: 'space-notifications', segment: 'notifications' },
+  // 工作台的备份页（ADMIN-US-268）
+  备份: { testid: 'space-backup', segment: 'backup' },
   // 侧栏「设置」组的四页（只对持有 manage 的成员显示）
   成员与权限: { testid: 'space-members', segment: 'members' },
   邀请成员: { testid: 'space-invite', segment: 'invite' },

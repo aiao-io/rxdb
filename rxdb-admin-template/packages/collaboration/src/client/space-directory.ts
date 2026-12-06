@@ -76,7 +76,8 @@ export type SpaceSection =
   | 'members'
   | 'invite'
   | 'invitations'
-  | 'protection';
+  | 'protection'
+  | 'backup';
 
 /** 侧栏里的分组（改动清单「信息架构」）：顶层（我的修改）、协作、设置。 */
 export type SpaceMenuGroup = 'top' | 'collaboration' | 'settings';
@@ -161,6 +162,14 @@ export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
     section: 'notifications',
     menu: { key: 'space-notifications', label: '通知', icon: 'bell', group: 'collaboration' },
     feature: 'browse',
+    page: true
+  },
+  {
+    path: 'backup',
+    section: 'backup',
+    // ADMIN-US-268：工作台的备份页（导出未推送修改的清单与云端重建的说明）；此前 /backup 重定向到本机数据的备份页
+    menu: { key: 'space-backup', label: '备份', icon: 'download', group: 'collaboration' },
+    feature: 'backup',
     page: true
   },
   {

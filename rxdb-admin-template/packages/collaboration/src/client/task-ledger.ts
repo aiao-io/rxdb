@@ -336,7 +336,8 @@ export function uploadCommand(
  * 升级前每个用户一个键的旧账本不转换、不读（ADMIN-US-251）。
  */
 export class TaskLedger {
-  constructor(private readonly storage: LedgerStorage) {}
+  /** @param storage - 本机记录所在的存储；重新载入本机副本（ADMIN-US-236）按工作台清理本机存储时用同一份 */
+  constructor(readonly storage: LedgerStorage) {}
   /** 某个用户的全部条目，按建分支时间（相同时按键）。存储里损坏的条目（不是 JSON 对象）按没有处理，下一次写入即覆盖坏值。 */
   list(userId: string): TaskEntry[] {
     const prefix = userPrefix(userId);

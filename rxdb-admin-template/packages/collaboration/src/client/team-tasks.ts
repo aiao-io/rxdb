@@ -1,4 +1,8 @@
-import type { CommitImportResult, WorkingTreeRestoreResult } from '@aiao/rxdb-plugin-working-tree';
+import {
+  CommitErrorCode,
+  type CommitImportResult,
+  type WorkingTreeRestoreResult
+} from '@aiao/rxdb-plugin-working-tree';
 import { serializeCommitExchangeRecord, type CommitExchangeRecord } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { commitBatchLimit, parseCommits } from '../commit.js';
 import {
@@ -37,6 +41,14 @@ import {
   type CarryEntry
 } from './carry.js';
 import {
+  planRestore,
+  reloadRecords,
+  type ReloadBranch,
+  type ReloadExport,
+  type ReloadPlan,
+  type UnreadableBranch
+} from './local-copy-reload.js';
+import {
   classifyImportRejection,
   localCopyError,
   localCopyOf,
@@ -49,8 +61,9 @@ import {
 } from './local-copy-repair.js';
 import type { MergedMovePlan } from './merged-branch.js';
 import { pendingRecord } from './pending-requests.js';
-import { foldPending } from './pending-rows.js';
+import { foldPending, type PendingRow } from './pending-rows.js';
 import { summarizePull, type PullSummary } from './pull-summary.js';
+import { commitLimit, currentPushLimits } from './push-limits.js';
 import type { RepairStore } from './repair-store.js';
 import type { SpaceLock, SpaceMessage, SpaceOperation, SpaceTurn } from './space-lock.js';
 import type { SuccessorMovePlan, SuccessorTask } from './succeeded-branch.js';
@@ -70,7 +83,6 @@ import {
   type TaskLedger
 } from './task-ledger.js';
 import type { RecordChange, TeamDatabase, TeamScope, TreeLogEntry, TreeStatus } from './team-database.js';
-import { commitLimit, currentPushLimits } from './push-limits.js';
 import { reachTestPoint, testLimit } from './test-points.js';
 import { tx } from './translate.js';
 import { writeOrder } from './write-order.js';
@@ -292,6 +304,10 @@ export class TeamTasks {
   /** 有修复包存储、本机副本修复可用（ADMIN-US-236）；运行时没有 IndexedDB 时为 false。 */
   get repairable(): boolean {
     return this.repairs !== null;
+  }
+  /** 修复包存储（ADMIN-US-236 重新载入本机副本的进度存在这里）；运行时没有 IndexedDB 时为 null。 */
+  get repairStore(): RepairStore | null {
+    return this.repairs;
   }
   /**
    * @param ledger 本机任务账本。
@@ -1084,6 +1100,118 @@ export class TeamTasks {
     });
   }
   /**
+   * 重修复的导出（ADMIN-US-236 步骤 1，在独占段里）：对本机每条分支切过去读出净变化——云端已确认头之后的本机版本加工作树条目，与
+   * ADMIN-US-231 待推送清单同一个折叠函数，改后取读出的当前值；用户起过名、修改已清零的仅在此设备分支只记名称与起点（AC#11）；主干
+   * 镜像上的误写记成一条「找回」分支。切不进去（版本记录损坏，平台按 `commit_graph_corrupted` 拒绝切入）的分支记为读不出（AC#7），不中断
+   * 导出。读完回到原位置。只读：不存版本、不写本机记录，切换按 C07 清撤销栈。
+   *
+   * @param scope - 工作台
+   * @param options - 数据模式清单与误写放回的分支名（「找回 〈日期时间〉」，有误写时才取）
+   * @returns 各分支的净变化、读不出的分支、修复前的位置与下载用的清单
+   */
+  exportReload(
+    scope: TeamScope,
+    options: { readonly schema: SchemaManifest; readonly mirrorName: () => string }
+  ): Promise<ReloadExport> {
+    demand(scope.userId === this.userId, 'locked', '账号不匹配');
+    return this.guarded(scope, 'repair', async () => {
+      const database = await this.attach(scope);
+      const position = await database.currentBranch();
+      const existing = new Set(await database.branchIds());
+      const mine = this.entriesOf(scope).filter(entry => existing.has(entry.branchId));
+      const branches: ReloadBranch[] = [];
+      const unreadable: UnreadableBranch[] = [];
+      const lists: { name: string; rows: PendingRow[] }[] = [];
+      try {
+        for (const entry of mine) {
+          const read = await this.readReloadBranch(database, entry, options.schema);
+          if (read === 'unreadable') unreadable.push({ taskId: entry.context.taskId, name: entry.name });
+          else if (read.branch.records.length || entry.nameSource !== 'unnamed') {
+            branches.push(read.branch);
+            if (read.rows.length) lists.push({ name: entry.name, rows: read.rows });
+          }
+        }
+        const mirror = await this.readReloadMirror(database, scope, options);
+        if (mirror) {
+          branches.push(mirror.branch);
+          lists.push({ name: mirror.branch.name, rows: mirror.rows });
+        }
+      } finally {
+        if ((await database.currentBranch()) !== position) await database.switchBranch(position);
+      }
+      const origin = mine.find(entry => entry.branchId === position)?.context.taskId ?? null;
+      return { origin, branches, unreadable, lists };
+    });
+  }
+  /**
+   * 重修复的放回之前（ADMIN-US-236 步骤 4）：重建一条导出的分支并算出放回计划，不写。已推送的分支按新设备首次打开的路径从云端取回（在
+   * 起点建分支、导入云端版本）；仅在此设备的分支与误写的「找回」分支在原起点重建，起点不在重新载入的主干里时建在本机主干头、记录全部
+   * 「需核对」。重建过的（中断后续做）不再建。选了放弃（AC#10）时不重建、全部标「已放弃」。
+   *
+   * @param scope - 工作台
+   * @param branch - 导出的分支
+   * @param options - 数据模式清单、下发接口与是否已放弃
+   * @returns 放回计划
+   */
+  planReload(
+    scope: TeamScope,
+    branch: ReloadBranch,
+    options: { readonly schema: SchemaManifest; readonly download: ExchangeDownload; readonly abandoned: boolean }
+  ): Promise<ReloadPlan> {
+    demand(scope.userId === this.userId, 'locked', '账号不匹配');
+    if (options.abandoned)
+      return Promise.resolve(planRestore(branch, {}, options.schema, { startFound: true, abandoned: true }));
+    return this.guarded(scope, 'repair', async () => {
+      const database = await this.attach(scope);
+      const { entry, startFound } = await this.rebuildReloadBranch(database, scope, branch, options.download);
+      await database.switchBranch(entry.branchId);
+      const groups = new Map<string, Set<string>>();
+      for (const record of branch.records)
+        groups.set(record.entity, (groups.get(record.entity) ?? new Set()).add(record.recordId));
+      const current = await readGroups(database, options.schema, groups);
+      return planRestore(branch, current, options.schema, { startFound, abandoned: false });
+    });
+  }
+  /**
+   * 写回一条分支的放回计划（可重入）：切到重建的分支，工作树还是空的才按变更写入——写入是一个事务，要么都写了、要么都没写。
+   *
+   * @param scope - 工作台
+   * @param branch - 导出的分支
+   * @param changes - 计划里要写回的修改
+   * @param schema - 数据模式清单（实体的写入顺序）
+   */
+  writeReload(
+    scope: TeamScope,
+    branch: ReloadBranch,
+    changes: readonly RecordChange[],
+    schema: SchemaManifest
+  ): Promise<void> {
+    demand(scope.userId === this.userId, 'locked', '账号不匹配');
+    return this.guarded(scope, 'repair', async () => {
+      const database = await this.attach(scope);
+      const entry = this.ledger.read({ ...scope, taskId: branch.taskId });
+      demand(entry, 'missing', '分支不存在');
+      await database.switchBranch(entry.branchId);
+      if (changes.length && !(await database.tree.status()).entryCount)
+        await database.writeChanges(changes, writeOrder(schema));
+    });
+  }
+  /**
+   * 重修复收尾时回到修复前的分支（ADMIN-US-236 AC#4）：本机记录里有它、库里也有它时切过去，之后的定位置停在上面；没有时不动，由定位置
+   * 另找位置。
+   *
+   * @param scope - 工作台
+   * @param taskId - 修复前所在的分支；没有时为 null
+   */
+  returnTo(scope: TeamScope, taskId: string | null): Promise<void> {
+    demand(scope.userId === this.userId, 'locked', '账号不匹配');
+    return this.guarded(scope, 'repair', async () => {
+      const database = await this.attach(scope);
+      const entry = taskId === null ? undefined : this.ledger.read({ ...scope, taskId });
+      if (entry && (await database.branchIds()).includes(entry.branchId)) await database.switchBranch(entry.branchId);
+    });
+  }
+  /**
    * 恢复到主干上的某个版本（ADMIN-US-258 步骤三，契约 C09）：纯本机，全程不发云端请求，离线可用。在独占段里先记下恢复进行中的标记，
    * 切到主干镜像、在本机主干头建新分支并切过去（`createBranchFromCommit()` 只接受当前分支历史里的版本，当前分支落后时本机主干头不在
    * 它的历史里），再在新分支上 `restore()` 到目标版本，差异成为新分支上的未推送修改。恢复出改动时登记一条仅在此设备、系统起名的分支
@@ -1648,6 +1776,86 @@ export class TeamTasks {
    * 把修复包里的修改写到新分支上（可重入）：没有记录就先写记录（找回、系统起名、未登记），分支不在就回到主干镜像在本机主干头建它，
    * 切过去，还没写过就按变更写入；最后核对条目数等于修改数。修复包里没有可写回的修改（只改了系统字段）时什么都不建。
    */
+  /**
+   * 读出一条分支的净变化（重修复的导出）：切过去，云端已确认头之后的本机版本加工作树条目折叠成一条记录一行，改后取读出的当前值。
+   * 切不进去（版本记录损坏）时为 `unreadable`；其余错误原样抛出。
+   */
+  private async readReloadBranch(
+    database: TeamDatabase,
+    entry: TaskEntry,
+    schema: SchemaManifest
+  ): Promise<{ readonly branch: ReloadBranch; readonly rows: PendingRow[] } | 'unreadable'> {
+    try {
+      if ((await database.currentBranch()) !== entry.branchId) await database.switchBranch(entry.branchId);
+    } catch (error) {
+      if (localCopyOf(error)?.cause === CommitErrorCode.commit_graph_corrupted) return 'unreadable';
+      throw error;
+    }
+    const { commits } = await database.tree.exportCommits({ afterCommitId: entry.remoteHead });
+    const { entries } = await database.tree.diff();
+    const rows = foldPending([...commits.flatMap(commit => commit.units), ...entries]);
+    const records = reloadRecords(entry.context.taskId, rows, await readRowsNow(database, schema, rows), schema);
+    const { taskId } = entry.context;
+    const { name, nameSource, registered, base, remoteHead } = entry;
+    return { rows, branch: { taskId, name, nameSource, registered, base, remoteHead, mirror: false, records } };
+  }
+  /** 主干镜像上的误写（重修复的导出）：记成一条起点为本机主干头的「找回」分支；镜像干净时为 null。 */
+  private async readReloadMirror(
+    database: TeamDatabase,
+    scope: TeamScope,
+    options: { readonly schema: SchemaManifest; readonly mirrorName: () => string }
+  ): Promise<{ readonly branch: ReloadBranch; readonly rows: PendingRow[] } | null> {
+    if ((await database.currentBranch()) !== sharedBranchId) await database.switchBranch(sharedBranchId);
+    if (!(await database.tree.status()).entryCount) return null;
+    const rows = foldPending((await database.tree.diff()).entries);
+    const taskId = crypto.randomUUID();
+    const base = this.ledger.mainHead(scope) ?? (await headOf(database));
+    const records = reloadRecords(taskId, rows, await readRowsNow(database, options.schema, rows), options.schema);
+    const branch: ReloadBranch = {
+      taskId,
+      name: options.mirrorName(),
+      nameSource: 'system',
+      registered: false,
+      base,
+      remoteHead: base,
+      mirror: true,
+      records
+    };
+    return { branch, rows };
+  }
+  /**
+   * 重建一条导出的分支（重修复的放回）：本机记录里有它、库里也有它（中断后续做）时沿用；已推送的从云端取回；其余在原起点建，起点不在
+   * 重新载入的主干里时建在本机主干头。解锁它、记下验证时间。
+   * @returns 分支记录与起点找不找得到
+   */
+  private async rebuildReloadBranch(
+    database: TeamDatabase,
+    scope: TeamScope,
+    branch: ReloadBranch,
+    download: ExchangeDownload
+  ): Promise<{ readonly entry: TaskEntry; readonly startFound: boolean }> {
+    const context = { ...scope, taskId: branch.taskId };
+    const existing = this.ledger.read(context);
+    if (existing && (await database.branchIds()).includes(existing.branchId))
+      return { entry: existing, startFound: existing.base === branch.base };
+    this.unlocked.add(contextKey(context));
+    if (branch.registered) {
+      const task = { id: branch.taskId, name: branch.name, base: branch.base, head: branch.remoteHead };
+      const created = await this.createTaskBranch(database, context, task, download, () => undefined);
+      const entry = this.ledger.write(context, () => ({ ...created, locked: false, verifiedAt: Date.now() }));
+      return { entry, startFound: true };
+    }
+    await database.switchBranch(sharedBranchId);
+    const { entries } = await database.tree.listCommits();
+    const startFound = entries.some(item => item.commitId === branch.base);
+    const start = startFound ? branch.base : await headOf(database);
+    const branchId = taskBranchId(branch.taskId);
+    const entry = this.ledger.write(context, () =>
+      localEntry(context, branchId, start, branch.name, branch.nameSource)
+    );
+    await this.branchAt(database, branchId, start);
+    return { entry, startFound };
+  }
   private async copyMirror(database: TeamDatabase, scope: TeamScope, pack: MirrorPackage): Promise<void> {
     if (!pack.changes.length) return;
     const context = { ...scope, taskId: pack.taskId };
@@ -2835,6 +3043,14 @@ async function readGroups(database: TeamDatabase, schema: SchemaManifest, groups
     Object.assign(records, await database.readRecords(entity, [...ids], fields));
   }
   return records;
+}
+/** 待推送清单里新增与修改的记录此刻在当前分支上的取值（重修复导出的改后，不用补丁原文）。 */
+function readRowsNow(database: TeamDatabase, schema: SchemaManifest, rows: readonly PendingRow[]): Promise<Records> {
+  const groups = new Map<string, Set<string>>();
+  for (const row of rows)
+    if (row.operation === 'insert' || row.operation === 'update')
+      groups.set(row.entity, (groups.get(row.entity) ?? new Set()).add(row.recordId));
+  return readGroups(database, schema, groups);
 }
 /** 提交历史（子先于父）里共同起点之前的部分：任务分支上自己的提交，新到旧。 */
 function ownCommits(entries: readonly TreeLogEntry[], base: string): readonly TreeLogEntry[] {

@@ -174,7 +174,7 @@ describe('需要处理的条目卡片（ADMIN-US-232）', () => {
     expect(action('move-resolve').textContent).toBe('逐项选择后搬到新分支');
   });
 
-  it('本机副本需要修复（ADMIN-US-236）：调用方给的原因（尚未提供）联网之后照旧成立，离线时先读出它、不写「联网后可用」；调用方放行时需要联网的动作离线照常写离线', () => {
+  it('本机副本需要修复（ADMIN-US-236）：调用方给的原因（本页不能移除副本）联网之后照旧成立，离线时先读出它、不写「联网后可用」；调用方放行时需要联网的动作离线照常写离线', () => {
     const repair: AttentionItem = {
       ...diverged,
       id: 'local-copy:reload',
@@ -186,10 +186,10 @@ describe('需要处理的条目卡片（ADMIN-US-232）', () => {
       card.querySelector(`#${node.getAttribute('aria-describedby')}`)?.textContent;
     const pending = mount(repair, {
       online: () => false,
-      blocked: (_item, value) => (value.id === 'reload' ? '重新载入本机副本尚未提供' : null)
+      blocked: (_item, value) => (value.id === 'reload' ? '此页面不能移除工作台副本，无法重新载入本机副本' : null)
     });
-    expect(pending.action('reload').title).toBe('重新载入本机副本尚未提供');
-    expect(reasonOf(pending.card, pending.action('reload'))).toBe('重新载入本机副本尚未提供');
+    expect(pending.action('reload').title).toBe('此页面不能移除工作台副本，无法重新载入本机副本');
+    expect(reasonOf(pending.card, pending.action('reload'))).toBe('此页面不能移除工作台副本，无法重新载入本机副本');
     expect(pending.action('resume').title).toBe('当前离线。联网后可用；离线时不会发出请求');
     pending.action('reload').click();
     pending.action('resume').click();

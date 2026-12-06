@@ -28,7 +28,7 @@ import {
   type SpaceCoordinator,
   type UpdateApplyOptions
 } from './team-tasks.js';
-import { exchangeRecordOf, memoryStorage, MemoryTeamDatabase } from './team.testing.js';
+import { commitGraphCorrupted, exchangeRecordOf, memoryStorage, MemoryTeamDatabase } from './team.testing.js';
 import { testPointsKey } from './test-points.js';
 import { writeOrder } from './write-order.js';
 
@@ -4025,5 +4025,187 @@ describe('本页的独占段与遮罩（ADMIN-US-250 AC#3，内存团队库）',
     release();
     await pulling;
     other.close();
+  });
+});
+
+describe('重修复「重新载入本机副本」（ADMIN-US-236 步骤二，真实团队库）', { timeout: 120_000 }, () => {
+  const scope = { userId: admin.id, teamId: 'team', appId: 'assets' };
+  const fields = ['name', 'description'];
+  /**
+   * 主干上有「办公」「仓储」两条分类（另一台设备合并进来）。此设备：分支甲已推送过，另有 2 条未推送的修改（一条存成了版本还没上传，
+   * 一条在工作树里）；分支乙仅在此设备、有 3 条修改；分支丙仅在此设备、我起过名、没有修改。当前在分支甲上。移除本机副本用换一份
+   * 全新的内存库表示（同一份修复包与本机记录）。
+   */
+  async function damaged() {
+    const { space, act, download } = await workspace();
+    const other = await device();
+    await other.prepare(contextOf('seed'), await task(space, act, 'seed'), download);
+    const office = await create(other, 'AssetCategory', { name: '办公', description: '旧说明' });
+    const storage = await create(other, 'AssetCategory', { name: '仓储', description: '仓储说明' });
+    await sync(other, contextOf('seed'), act, '种子');
+    await merge(space, act, 'seed');
+    const ledger = new TaskLedger(memoryStorage());
+    const repairs = memoryRepairStore();
+    const copy = { factory: pgliteTeamFactory(assetEntities) };
+    const tasks = new TeamTasks(
+      ledger,
+      s => openTeamDatabase(copy.factory, s, teamIdentity(s), grantsSession(s).session),
+      () => undefined,
+      repairs
+    );
+    opened.push(tasks);
+    await tasks.login(admin.id);
+    await tasks.enterSpace(scope, download);
+    await tasks.locate(scope);
+    const a = await tasks.prepare(contextOf('a'), await task(space, act, 'a'), download);
+    await create(tasks, 'AssetCategory', { name: '已推送' });
+    await sync(tasks, contextOf('a'), act, '甲的第一版');
+    await update(tasks, 'AssetCategory', office, { description: '甲改的说明' });
+    await tasks.commit(contextOf('a'), '甲的本机版本');
+    await create(tasks, 'AssetCategory', { name: '甲的新增', description: '新' });
+    const aRows = await rows(tasks, 'AssetCategory', fields);
+    const b = await tasks.createLocal(scope, '乙', 'user');
+    await create(tasks, 'AssetCategory', { name: '乙一' });
+    await create(tasks, 'AssetCategory', { name: '乙二' });
+    await update(tasks, 'AssetCategory', storage, { description: '乙改的' });
+    const bRows = await rows(tasks, 'AssetCategory', fields);
+    const c = await tasks.createLocal(scope, '丙', 'user');
+    await tasks.resume(a.context);
+    /** 移除本机副本：关库、换一份全新的库，清掉这个工作台的本机记录（修复包保留）。 */
+    const remove = async () => {
+      await tasks.release();
+      copy.factory = pgliteTeamFactory(assetEntities);
+      ledger.removeWorkbench(scope);
+    };
+    return { space, act, download, tasks, ledger, repairs, a, b, c, aRows, bRows, office, storage, remove };
+  }
+
+  it('导出：逐条有未推送修改的分支读出净变化（含存成版本没上传的），起过名、没有修改的分支只记名称与起点；读完回到原位置，计数不变', async () => {
+    const { tasks, a, b, c, office, storage } = await damaged();
+    const exported = await tasks.exportReload(scope, { schema: assetSchema, mirrorName: () => '找回' });
+    expect(exported.origin).toBe('a');
+    expect(exported.unreadable).toEqual([]);
+    const byName = Object.fromEntries(exported.branches.map(branch => [branch.name, branch]));
+    expect(Object.keys(byName).sort()).toEqual(['a', '丙', '乙']);
+    expect(byName['a']).toMatchObject({ taskId: 'a', registered: true, base: a.base, mirror: false });
+    expect(byName['a']!.records.map(record => [record.operation, record.name]).sort()).toEqual([
+      ['insert', '甲的新增'],
+      ['update', '办公']
+    ]);
+    expect(byName['a']!.records.find(record => record.recordId === office)).toMatchObject({
+      fields: ['description'],
+      before: { description: '旧说明' },
+      after: { description: '甲改的说明' }
+    });
+    expect(byName['乙']).toMatchObject({ taskId: b.context.taskId, registered: false, base: b.base });
+    expect(byName['乙']!.records).toHaveLength(3);
+    expect(byName['乙']!.records.find(record => record.recordId === storage)?.after).toEqual({ description: '乙改的' });
+    expect(byName['丙']).toMatchObject({ taskId: c.context.taskId, nameSource: 'user', records: [] });
+    // 下载用的清单只有有修改的分支，格式同 ADMIN-US-234
+    expect(exported.lists.map(list => [list.name, list.rows.length]).sort()).toEqual([
+      ['a', 2],
+      ['乙', 3]
+    ]);
+    expect(await tasks.database!.currentBranch()).toBe(a.branchId);
+    expect(await tasks.view(a.context)).toMatchObject({ saved: 1, unpushed: 1 });
+  });
+
+  it('移除并重新载入之后放回：已推送的分支从云端取回并带着未推送的修改，仅在此设备的在原起点重建并带着修改，没修改的起过名的分支名称不变；位置回到原分支（AC#4、AC#11）', async () => {
+    const { download, tasks, b, c, aRows, bRows, remove } = await damaged();
+    const exported = await tasks.exportReload(scope, { schema: assetSchema, mirrorName: () => '找回' });
+    await remove();
+    expect(await tasks.enterSpace(scope, download)).toEqual({ firstLoad: true });
+    for (const branch of exported.branches) {
+      const plan = await tasks.planReload(scope, branch, { schema: assetSchema, download, abandoned: false });
+      expect(plan.checks.every(check => check.state === 'restored')).toBe(true);
+      await tasks.writeReload(scope, branch, plan.changes, assetSchema);
+      // 可重入：再写一次不重复
+      await tasks.writeReload(scope, branch, plan.changes, assetSchema);
+    }
+    await tasks.returnTo(scope, exported.origin);
+    const view = await tasks.locate(scope);
+    // 甲：2 条未推送的修改都回来了（存成版本没上传的那条成为普通修改）
+    expect(view).toMatchObject({ name: 'a', registered: true, saved: 2, unpushed: 0 });
+    expect(await rows(tasks, 'AssetCategory', fields)).toEqual(aRows);
+    expect(tasks.ledger.read(b.context)).toMatchObject({
+      name: '乙',
+      nameSource: 'user',
+      base: b.base,
+      registered: false
+    });
+    expect(await tasks.openLocal(b.context)).toMatchObject({ saved: 3 });
+    expect(await rows(tasks, 'AssetCategory', fields)).toEqual(bRows);
+    expect(tasks.ledger.read(c.context)).toMatchObject({ name: '丙', nameSource: 'user', base: c.base });
+    expect(await tasks.openLocal(c.context)).toMatchObject({ saved: 0, unpushed: 0 });
+  });
+
+  it('那次上传其实已被云端接受（回执没确认）：放回时当前值已等于改后值，标「已在云端」、不写', async () => {
+    const { act, download, tasks, remove } = await damaged();
+    const next = (await tasks.nextUpload(contextOf('a')))!;
+    await act(admin, {
+      type: 'upload',
+      register: null,
+      taskId: 'a',
+      operationId: next.upload.operationId,
+      expectedHead: next.upload.expectedHead,
+      commits: next.commits
+    });
+    const exported = await tasks.exportReload(scope, { schema: assetSchema, mirrorName: () => '找回' });
+    await remove();
+    await tasks.enterSpace(scope, download);
+    const branch = exported.branches.find(item => item.taskId === 'a')!;
+    const plan = await tasks.planReload(scope, branch, { schema: assetSchema, download, abandoned: false });
+    expect(plan.checks.map(check => [check.name, check.state]).sort()).toEqual([
+      ['办公', 'in-cloud'],
+      ['甲的新增', 'restored']
+    ]);
+    expect(plan.changes).toHaveLength(1);
+  });
+
+  it('主干镜像上的误写一并导出，放回到一条「找回」分支（仅在此设备、系统起名）', async () => {
+    const { download, tasks, office, remove } = await damaged();
+    await tasks.database!.switchBranch(sharedBranchId);
+    await update(tasks, 'AssetCategory', office, { description: '误写的说明' });
+    const exported = await tasks.exportReload(scope, { schema: assetSchema, mirrorName: () => '找回 12月6日' });
+    const mirror = exported.branches.find(branch => branch.mirror)!;
+    expect(mirror).toMatchObject({ name: '找回 12月6日', nameSource: 'system', registered: false });
+    expect(mirror.records.map(record => record.after)).toEqual([{ description: '误写的说明' }]);
+    // 停在主干镜像上时修复前没有打开的分支
+    expect(exported.origin).toBeNull();
+    await remove();
+    await tasks.enterSpace(scope, download);
+    const plan = await tasks.planReload(scope, mirror, { schema: assetSchema, download, abandoned: false });
+    await tasks.writeReload(scope, mirror, plan.changes, assetSchema);
+    const entry = tasks.ledger.read({ ...scope, taskId: mirror.taskId })!;
+    expect(entry).toMatchObject({ name: '找回 12月6日', nameSource: 'system' });
+    expect(await tasks.openLocal(entry.context)).toMatchObject({ saved: 1 });
+    await tasks.database!.switchBranch(sharedBranchId);
+    expect((await tasks.database!.tree.status()).entryCount).toBe(0);
+  });
+
+  it('读不出的分支（不是当前分支、版本记录损坏）：记为读不出，不中断导出，回到原位置（AC#7）', async () => {
+    const { tasks, a, b } = await damaged();
+    const database = tasks.database!;
+    const switching = database.switchBranch.bind(database);
+    vi.spyOn(database, 'switchBranch').mockImplementation(async branchId => {
+      if (branchId === b.branchId) throw commitGraphCorrupted(branchId, 'x');
+      return switching(branchId);
+    });
+    const exported = await tasks.exportReload(scope, { schema: assetSchema, mirrorName: () => '找回' });
+    expect(exported.unreadable).toEqual([{ taskId: b.context.taskId, name: '乙' }]);
+    expect(exported.branches.map(branch => branch.name).sort()).toEqual(['a', '丙']);
+    expect(await database.currentBranch()).toBe(a.branchId);
+  });
+
+  it('选了放弃（没有编辑权，AC#10）：不重建、不写，核对清单全部「已放弃」', async () => {
+    const { download, tasks, b, remove } = await damaged();
+    const exported = await tasks.exportReload(scope, { schema: assetSchema, mirrorName: () => '找回' });
+    await remove();
+    await tasks.enterSpace(scope, download);
+    const branch = exported.branches.find(item => item.taskId === b.context.taskId)!;
+    const plan = await tasks.planReload(scope, branch, { schema: assetSchema, download, abandoned: true });
+    expect(plan.checks.map(check => check.state)).toEqual(['abandoned', 'abandoned', 'abandoned']);
+    expect(plan.written).toBe(true);
+    expect(tasks.ledger.read(b.context)).toBeUndefined();
   });
 });

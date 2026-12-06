@@ -7,20 +7,20 @@
 | 状态           | 数量 |
 | -------------- | ---: |
 | ✅ Done        |   40 |
-| 🚧 In Progress |   20 |
+| 🚧 In Progress |   21 |
 | 👀 In Review   |    4 |
-| 📝 Backlog     |   12 |
+| 📝 Backlog     |   11 |
 | 🚫 Blocked     |    5 |
 | **合计**       |   81 |
 
-## 进行中（20 条）
+## 进行中（21 条）
 
 每条末尾括号里是当前承诺 AC 的计数（候选不计），由产品门禁按故事核对；摘要只写还缺的证据与阻塞项。
 
 - [ADMIN-US-228 术语一次切换与协作用例迁移](stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)：步骤一已合入（术语表、停用词门禁、留存文案、种子与文档）；步骤二豁免清单已清空，历史分区接上主干版本格式化函数，用例与 testid 迁移清单及其校验已合入；停用词走查与英文一遍未做（✅ 2 / ⚠️ 6 / ⬜ 0）
 - [ADMIN-US-229 顶栏显式推送](stories/collaboration/ADMIN-US-229-explicit-push.md)：步骤一、步骤二已合入（三端用例通过）；按评审拆开与 ADMIN-US-231 的互等，页底推送入口的停用由 231 验收，229 只验顶栏、推送命令的停用判定与服务端拒绝；D-29 后结果未确认时再推送不停用、发出前先核对（随 ADMIN-US-232）；AC#7 超限分批是步骤三，开工前用 V5 的对照套件补测（✅ 3 / ⚠️ 6 / ⬜ 1）
 - [ADMIN-US-230 顶栏显式拉取：主干落地并立即可见](stories/collaboration/ADMIN-US-230-explicit-pull-visible.md)：拉取主干落地、↓N 与上次检查时间、结果摘要与「查看本次更新」、落后常驻提示、分叉条目、未保存拦截与中途断网续拉已实现；入口改为同步按钮的拉取态、待拉取清单移到「我的修改」页的历史页签，待改；已推送与冲突两种落地、跨设备与越权读取的浏览器用例未做（✅ 6 / ⚠️ 4 / ⬜ 2）
-- [ADMIN-US-236 本机副本自检与修复](stories/collaboration/ADMIN-US-236-local-copy-self-check-repair.md)：步骤一、二已合入：位置自检与分类器、主干镜像上有本机修改时的遮罩与需要处理条目、停用原因、轻修复「搬到新分支」（修复包分步续做、离线可做、不下载），单测与集成测试通过；D-29 后只处理已经存在的异常副本，不再是正常保存的兜底，并承接 250 原来「搬走后再拉取」的验收；重修复（步骤三至五）未做，三端用例待 e2e 注入方式定下来（✅ 0 / ⚠️ 4 / ⬜ 7）
+- [ADMIN-US-236 本机副本自检与修复](stories/collaboration/ADMIN-US-236-local-copy-self-check-repair.md)：检测、轻修复「搬到新分支」与重修复「重新载入本机副本」（导出、预检、移除并重新载入、放回、核对清单、中断续做、repairing 遮罩）都已实现，单测与真实团队库上的集成测试通过；React 浏览器用例已写、未运行（D-30 只在 React 上验收）；读不出的分支与写脏场景没有浏览器注入入口（✅ 0 / ⚠️ 11 / ⬜ 0）
 - [ADMIN-US-245 邀请：按角色、落地卡片一键加入](stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md)：AC#18 的独立安全评审已收口（两条发现都已修复并复核为 Resolved）；三端浏览器用例在 `e2e/shell/invite.spec.ts`，2026-12-03 的 React 复跑里两条仍失败，修好之后逐条转 ✅（✅ 1 / ⚠️ 0 / ⬜ 19）
 - [ADMIN-US-246 实体接入工作台：声明、启动期校验与数据模式升级](stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md)：步骤一（声明与门禁）已有实现：工作台实体由注册清单派生（planning 进入工作台，数据模式编号升到 2，新增锁文件）、启动期校验、清单生成命令与指纹表、服务端清单拒绝加密字段；客户端判定（步骤二）、部署升级（步骤三）与 planning 的文档（步骤四）未做；D-29：本地预演阶段不另加发布闸门，上线后由步骤三的升级脚本把关（✅ 2 / ⚠️ 3 / ⬜ 5）
 - [ADMIN-US-250 本机一致性保护：多标签页、切换与拉取期间不写错分支、撤销边界](stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)：锁、通道、遮罩、跟随与撤销边界已实现，双标签页浏览器用例三端通过；D-29 采纳评审：写到别的分支或主干镜像都是写入错误，保存只落在预期分支、不静默覆盖基线之后的修改，AC#8、AC#9 改为可控时序（含甲 → 乙 → 甲），AC#15 退回，新增 AC#16（同一记录的并发编辑与同字段冲突），都等平台根 US-333（写入前置条件）、US-547（表单冲突）与新的可控时序用例；不降级为单标签页编辑（✅ 12 / ⚠️ 3 / ⬜ 1）
@@ -37,6 +37,7 @@
 - [ADMIN-US-243 主干保护：三档与审批阶段配置](stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md)：主干保护三档与审批阶段的三端用例通过；AC#3 已按 ADMIN-US-262 的打开即重算改写，还差变更请求页上批准与合并同时停用并写明原因的断言；AC#12 缺真实库并发验证（✅ 12 / ⚠️ 2 / ⬜ 0）
 - [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)：服务端与客户端（分支页、行内动作、功能权限表四行、跨设备的归档与删除）都已交付并有单测，三端浏览器用例已写、尚未运行（✅ 0 / ⚠️ 18 / ⬜ 0）
 - [ADMIN-US-259 审计日志](stories/collaboration/ADMIN-US-259-space-audit-log.md)：审计日志三端中英文用例通过；升级前旧行类前置只有单测层证据，合并追溯、实时、离线、隔离等 AC 已通过（✅ 7 / ⚠️ 3 / ⬜ 0）
+- [ADMIN-US-268 工作台的导出与云端重建](stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)：步骤一：备份页 /backup（说明、导出修改清单、云端重建的步骤）、侧栏「备份」、功能权限表一行与移除确认补写的那句话，只有单测；React 浏览器用例已写、未运行；人工补回、重建中断、请求记录与既有备份用例的去向未开工（✅ 0 / ⚠️ 4 / ⬜ 5）
 
 ## 待评审（4 条）
 
@@ -156,4 +157,4 @@
 
 - 🚫 [ADMIN-US-266 个人空间：每个账号自带、推送即上云](stories/collaboration/ADMIN-US-266-personal-space.md)（Blocked：D-25 不交付）
 - ⬜ [ADMIN-US-267 本机工作台库下线](stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)
-- ⬜ [ADMIN-US-268 工作台的导出与云端重建](stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)
+- 🚧 [ADMIN-US-268 工作台的导出与云端重建](stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)

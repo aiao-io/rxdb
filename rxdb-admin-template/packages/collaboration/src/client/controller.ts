@@ -39,6 +39,7 @@ import {
   type SpaceFeatureState,
   type SpaceGrants
 } from '../space-features.js';
+import { askTabs, browserAccountChannel, holdTabs, keepTabs, pageId, type AccountChannel } from './account-channel.js';
 import { CollaborationApi } from './api.js';
 import {
   AuditFeed,
@@ -54,8 +55,10 @@ import { carryBlocker, type CarryProblem } from './carry.js';
 import { CommitHistory, type HistoryBranch, type HistoryView } from './commit-history.js';
 import { clearConflictDrafts } from './conflict-plan.js';
 import { ContentCache } from './content-cache.js';
+import { clearWorkbenchStorage, workbenchDropper } from './device-copy.js';
 import { readableError } from './error-text.js';
 import { tokenDigest, type InvitationTicket } from './invitation-link.js';
+import { LocalCopyReload, reloadRemovalMissing, type ReloadExport, type ReloadPrecheck } from './local-copy-reload.js';
 import {
   chainEnd,
   localCopyActionBlocked,
@@ -79,6 +82,7 @@ import {
   type PendingRequest
 } from './pending-requests.js';
 import type { PullSummary } from './pull-summary.js';
+import { mirrorMoveName } from './repair-dialog.js';
 import { indexedDbRepairStore, type RepairStore } from './repair-store.js';
 import { AuthSession, type MessageTone } from './session.js';
 import { pickWorkbench, sameSpace, type SpaceKey } from './space-directory.js';
@@ -113,6 +117,7 @@ import {
 } from './team-tasks.js';
 import { offerTestWrite, type TestWriteExpectation, type TestWriteResult } from './test-points.js';
 import { tx } from './translate.js';
+import { downloadUnpushed, type ExportBranch } from './unpushed-export.js';
 import { VersionFacts, type VersionFact } from './version-facts.js';
 import { WorkspaceFeed, type FeedStatus } from './workspace-feed.js';
 
@@ -210,6 +215,11 @@ export type SpaceGate =
    * 与本机数据
    */
   | { readonly reason: 'mirror-dirty'; readonly records: readonly MirrorRecord[] }
+  /**
+   * 重新载入本机副本在中途被打断（ADMIN-US-236 AC#6）：修复包还在、已过了导出那一步，本机副本可能已被移除。写明修复未完成、导出的修改
+   * 仍在本机，动作为继续修复与本机数据
+   */
+  | { readonly reason: 'repairing' }
   /** 当前分支已被别人合并（ADMIN-US-235 AC#2）：写明去向，动作为拉取与继续编辑；每台设备每条分支只起一次 */
   | { readonly reason: 'merged'; readonly branchId: string; readonly branch: string; readonly unpushed: boolean }
   /**
@@ -470,6 +480,19 @@ export class CollaborationController extends EventTarget {
    */
   removedCopy = false;
   /**
+   * 本页被另一个标签页的「重新载入本机副本」遮住（ADMIN-US-236 AC#8）：库已关、显示 `busy` 遮罩，不按地址重新进入；修复完成的通知
+   * （账号通道的 `kept`）到达后不刷新即重开（{@link CollaborationController.keepCopy}）。
+   */
+  repairHeld = false;
+  /** 本页正在重新载入本机副本（ADMIN-US-236）：移除与重新载入期间不交出团队库，编辑界面保持卸载。 */
+  reloading = false;
+  /** 按账号派生的标签页通道（ADMIN-US-236 重新载入前询问、关库与恢复各标签页）；单测替换。 */
+  accountChannel: (userId: string) => AccountChannel | undefined = browserAccountChannel;
+  /** 重新载入前等各标签页回执询问的上限（毫秒）；缺省沿用 ADMIN-US-250 的回执等待，单测调小。 */
+  reloadAskWait: number | undefined = undefined;
+  /** 下载可读的修改清单（ADMIN-US-234 的导出格式，重新载入的第一步）；单测替换。 */
+  downloadUnpushed: (branches: readonly ExportBranch[], schema: SchemaManifest | undefined) => void = downloadUnpushed;
+  /**
    * 需要处理条目承接的通知（ADMIN-US-233 AC#1，同一事件只进一个入口）：同步工作台内核按条目的 `relatesTo` 登记
    * （{@link holdNotices}），通知页不列出、不计未读；只在本页有效，不落盘。
    */
@@ -529,6 +552,14 @@ export class CollaborationController extends EventTarget {
     // 经功能权限表的「写数据」一行判定（写回走实体写入口），读打开着的团队库的授权快照
     const write = spaceFeatureState('write', snapshotGrants(this.tasks.database));
     return localCopyActionBlocked('move-mirror', write.state === 'available');
+  }
+  /**
+   * 「重新载入本机副本」此刻被拦下的原因（ADMIN-US-236，词条原文）：运行时没有修复包存储（IndexedDB），或本页没有移除副本的入口（账号菜单
+   * 没给出「此设备上的数据」）。可用时为 null；没有编辑权不在这里拦（导出之后停下，AC#10），离线由条目卡片按需要联网判定。
+   */
+  get reloadBlocked(): string | null {
+    if (!this.tasks.repairable) return repairStoreMissing;
+    return workbenchDropper() ? null : reloadRemovalMissing;
   }
   /**
    * 创建控制器；此时尚未联网，需继续调用 {@link CollaborationController.initialize}。
@@ -592,7 +623,7 @@ export class CollaborationController extends EventTarget {
     // 进入空间即开库（ADMIN-US-237）：没打开分支时也交出当前空间的库，首次载入完成之前不交出
     const here = this.workspace;
     const same = !!here && database.scope.teamId === here.teamId && database.scope.appId === here.appId;
-    return same && !this.spaceLoading && !this.spaceLoadFailed ? database : undefined;
+    return same && !this.spaceLoading && !this.spaceLoadFailed && !this.reloading ? database : undefined;
   }
   /**
    * 当前用户在工作台的授权（ADMIN-US-242，契约 C08「授权来源」）：只读工作台本机库的授权快照（ADMIN-US-224，随库落盘、离线沿用），
@@ -740,6 +771,7 @@ export class CollaborationController extends EventTarget {
   }
   /** 移除没有完成、副本原样保留（ADMIN-US-234 AC#6）：离开说明页，按地址回到工作台。 */
   keepCopy(): void {
+    if (this.repairHeld) return void this.resumeAfterRepair().catch(error => this.failure(error));
     if (!this.removedCopy) return;
     this.removedCopy = false;
     this.changed();
@@ -1808,6 +1840,53 @@ export class CollaborationController extends EventTarget {
     this.queueLocalCopy({ type: 'resolved', id: 'local-copy:mirror' });
     this.showTask(moved.view);
     return moved;
+  }
+  /**
+   * 开始一次「重新载入本机副本」（ADMIN-US-236 步骤二）：修复对话框据交回的流程逐步执行——导出、预检、移除并重新载入、放回、核对清单。
+   * 本页有未保存的输入时不开始（导出要切换分支，编辑界面先卸载）；停用时（{@link reloadBlocked}）按原因拒绝。全程不发出云端变更命令。
+   * @returns 重修复的流程（绑定当前工作台）
+   */
+  reloadCopy(): LocalCopyReload {
+    this.assertSaved();
+    const user = this.user;
+    const workspace = this.workspace;
+    demand(user && workspace, 'missing', '先进入工作台');
+    const blocked = this.reloadBlocked;
+    if (blocked) throw new CollaborationError('unsupported', blocked);
+    const repairs = this.tasks.repairStore!;
+    const scope = { userId: user.id, ...pick(workspace) };
+    const schema = () => this.loadSchema();
+    return new LocalCopyReload({
+      store: {
+        get: () => repairs.get(scope),
+        put: value => repairs.put(scope, value),
+        delete: () => repairs.delete(scope)
+      },
+      exportBranches: () => this.exportForReload(scope),
+      download: lists => this.downloadUnpushed(lists, this.schema()),
+      precheck: () => this.reloadPrecheck(workspace, user.id),
+      canEdit: () => spaceFeatureState('write', snapshotGrants(this.tasks.database)).state === 'available',
+      remove: () => this.removeForReload(scope),
+      reload: progress =>
+        this.tasks.enterSpace(scope, this.download(workspace), p => progress(p.loaded, p.total)).then(() => undefined),
+      plan: async (branch, abandoned) =>
+        this.tasks.planReload(scope, branch, { schema: await schema(), download: this.download(workspace), abandoned }),
+      write: async (branch, changes) => this.tasks.writeReload(scope, branch, changes, await schema()),
+      finish: origin => this.finishReload(scope, origin)
+    });
+  }
+  /**
+   * 另一个标签页开始重新载入本机副本（ADMIN-US-236 AC#8，账号通道里带 `hold` 的关库请求）：卸载编辑界面、关库，显示「另一个标签页正在
+   * 修复本机副本」的遮罩；不离开工作台，也不按地址重新进入。修复完成的通知到达时不刷新即重开（{@link keepCopy}）。未保存的输入在开始之前
+   * 已经询问过，这里直接关。
+   */
+  async holdForRepair(): Promise<void> {
+    this.repairHeld = true;
+    this.closeTask();
+    this.unsavedInput = false;
+    this.gate = { reason: 'busy', operation: 'repair', remote: true, startedAt: Date.now() };
+    this.changed();
+    await this.tasks.release();
   }
   /** 此设备当前空间的本机主干头（ADMIN-US-230）；没进入空间或没记下时为 null。 */
   localMainHead(): string | null {
@@ -3344,6 +3423,7 @@ export class CollaborationController extends EventTarget {
       const editable = this.editableIn(user.id);
       const scope = { userId: user.id, ...pick(workspace) };
       this.showTask(await this.current(this.locateOrGate(scope, { editable }), epoch));
+      await this.noteRepairing(scope);
     }
   }
   /**
@@ -3506,6 +3586,106 @@ export class CollaborationController extends EventTarget {
       branchId: fault.branchId,
       commitId: fault.commitId
     };
+  }
+  /** 修复完成之后重开（被另一个标签页的重新载入遮住的这一页）：撤遮罩，按进入工作台的路径重开库、定位置。 */
+  private async resumeAfterRepair(): Promise<void> {
+    this.repairHeld = false;
+    this.gate = null;
+    this.changed();
+    const user = this.user;
+    const workspace = this.workspace;
+    if (!user || !workspace) return;
+    await this.loadSpace(workspace, user, ++this.generation);
+  }
+  /** 重新载入的导出：编辑界面先卸载（导出要逐条切换分支），读完回到原分支再交回编辑界面。 */
+  private async exportForReload(scope: SpaceScope): Promise<ReloadExport> {
+    const open = this.task;
+    const schema = await this.loadSchema();
+    this.closeTask();
+    this.changed();
+    try {
+      return await this.tasks.exportReload(scope, { schema, mirrorName: () => mirrorMoveName(Date.now()) });
+    } finally {
+      if (open) this.showTask(await this.tasks.resume(open.context));
+    }
+  }
+  /**
+   * 重新载入的预检（ADMIN-US-236 步骤 2）：在线；会话有效、对工作台仍有查看权（读一次可访问的工作台）；结果不确定的请求先各确认一次，
+   * 仍有不确定的停下；经账号通道询问各标签页，任一有未保存的输入就停下并写明是哪个标签页。通过时交回另外开着工作台的标签页数。
+   */
+  private async reloadPrecheck(workspace: WorkspaceEntry, userId: string): Promise<ReloadPrecheck> {
+    if (!this.online) return { ok: false, reason: '重新载入要从云端取回数据：联网后再试' };
+    const visible = await this.reader.workspaces();
+    if (!visible.some(entry => sameSpace(entry, workspace)))
+      return { ok: false, reason: '你已不是工作台的成员，不能从云端重新载入' };
+    await this.confirmPendingRequests();
+    if (this.pendingRequests().length)
+      return { ok: false, reason: '还有结果不确定的请求：先在需要处理里确认结果，再重新载入' };
+    const channel = this.accountChannel(userId);
+    try {
+      const answers = channel ? await askTabs(channel, this.reloadAskWait) : [];
+      const others = answers.filter(answer => answer.from !== pageId);
+      const blocking = others.find(answer => answer.unsaved);
+      if (blocking)
+        return {
+          ok: false,
+          reason: '标签页「{v0}」有未保存的输入：先在那里保存或取消，再重新载入',
+          values: { v0: blocking.path || '/' }
+        };
+      return { ok: true, others: others.filter(answer => answer.workbench).length };
+    } finally {
+      channel?.close();
+    }
+  }
+  /**
+   * 移除本机副本（ADMIN-US-236 步骤 3，同 ADMIN-US-234 的移除）：开着工作台的其他标签页关库并遮住（不离开工作台）；本页卸载编辑界面、
+   * 关库；删库（账号菜单登记的入口：等所有页面关库再 `dropStorage()`）；之后清掉这个工作台的本机记录与最近活动，需要处理的条目与修复包
+   * 留到收尾。
+   */
+  private async removeForReload(scope: SpaceScope): Promise<void> {
+    const drop = workbenchDropper();
+    demand(drop, 'unsupported', reloadRemovalMissing);
+    const channel = this.accountChannel(scope.userId);
+    try {
+      const answers = channel ? await askTabs(channel, this.reloadAskWait) : [];
+      const open = answers.filter(answer => answer.workbench && answer.from !== pageId).map(answer => answer.from);
+      if (channel) await holdTabs(channel, open, 5000);
+    } finally {
+      channel?.close();
+    }
+    this.reloading = true;
+    this.closeTask();
+    this.gate = null;
+    this.changed();
+    await this.tasks.release();
+    await drop(scope);
+    clearWorkbenchStorage(this.tasks.ledger.storage, scope, { keepAttention: true });
+  }
+  /**
+   * 重新载入收尾（ADMIN-US-236 步骤 5）：回到修复前的分支，按进入工作台的路径定位置、交回编辑界面；本机副本需要修复的条目（重新载入与
+   * 误写，误写已放回「找回」分支）登记已解决；通知被遮住的标签页不刷新即恢复。
+   */
+  private async finishReload(scope: SpaceScope, origin: string | null): Promise<void> {
+    await this.tasks.returnTo(scope, origin);
+    this.reloading = false;
+    this.gate = null;
+    this.queueLocalCopy({ type: 'resolved', id: 'local-copy:reload' });
+    this.queueLocalCopy({ type: 'resolved', id: 'local-copy:mirror' });
+    this.showTask(await this.locateOrGate(scope, { editable: this.editableIn(scope.userId) }));
+    const channel = this.accountChannel(scope.userId);
+    if (!channel) return;
+    keepTabs(channel);
+    channel.close();
+  }
+  /**
+   * 进入工作台时发现一次没做完的重新载入（ADMIN-US-236 AC#6）：修复包已过了导出那一步（本机副本可能已被移除）时起 `repairing` 遮罩，
+   * 完成之前实体页不可编辑；只停在导出那一步的（本机副本没动过）不算，下一次重新载入会重新导出。
+   */
+  private async noteRepairing(scope: SpaceScope): Promise<void> {
+    const pack = await this.tasks.repairStore?.get(scope);
+    if (pack?.kind !== 'reload' || pack.step === 'exported') return;
+    this.gate = { reason: 'repairing' };
+    this.changed();
   }
   /** 排一条登记，同一条目标识的合并（{@link takeLocalCopyReports}）；换了工作台时先清掉之前的。 */
   private queueLocalCopy(report: LocalCopyReport): void {

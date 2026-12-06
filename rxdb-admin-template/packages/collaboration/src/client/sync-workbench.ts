@@ -61,12 +61,7 @@ import {
 } from './hints.js';
 import { notifyWorkbenchLeaver, registerWorkbenchLeaver } from './leave-workbench-entry.js';
 import { startLeave } from './leave-workbench.js';
-import {
-  localCopyActionBlocked,
-  localCopyState,
-  mergeLocalCopyItem,
-  reloadPendingReason
-} from './local-copy-repair.js';
+import { localCopyActionBlocked, localCopyState, mergeLocalCopyItem } from './local-copy-repair.js';
 import { mergedItems, mergedNotices, type MergedMovePlan } from './merged-branch.js';
 import { readPendingChanges } from './my-changes-data.js';
 import { commandName, operationIdOf, uncertainItem } from './pending-requests.js';
@@ -780,7 +775,8 @@ export class SyncWorkbench {
 
   /**
    * 「本机副本需要修复」条目上某个动作此刻被拦下的原因（ADMIN-US-236，已翻译）：「搬到新分支」按控制器的 `mirrorMoveBlocked`（此浏览器
-   * 不能保存修复进度、没有编辑权）；「重新载入本机副本」与「继续修复」在重修复交付之前写明尚未提供。离线原因由条目卡片按动作是否需要
+   * 不能保存修复进度、没有编辑权）；「重新载入本机副本」与「继续修复」按控制器的 `reloadBlocked`（此浏览器不能保存修复进度、本页没有
+   * 移除副本的入口）。离线原因由条目卡片按动作是否需要
    * 联网判定，不经这里（卡片先读这里的原因：它们联网之后照旧成立）；其他类型的条目不经这里，为 null。「我的修改」页的条目卡片据它停用
    * 动作并读出原因，{@link SyncWorkbench.attend} 执行前再判一次。
    *
@@ -1010,12 +1006,12 @@ export class SyncWorkbench {
   }
 
   /**
-   * 「本机副本需要修复」条目上某个动作此刻被拦下的原因（词条原文，ADMIN-US-236）：「搬到新分支」按控制器的判定；继续修复属于重修复
-   * （步骤五），与重新载入一同交付，此前同样写明尚未提供；其余按 `localCopyActionBlocked()`。
+   * 「本机副本需要修复」条目上某个动作此刻被拦下的原因（词条原文，ADMIN-US-236）：「搬到新分支」按控制器的判定；重新载入与继续修复
+   * 属于重修复，按控制器的 `reloadBlocked`；其余按 `localCopyActionBlocked()`。
    */
   #localCopyReason(controller: CollaborationController, action: string): string | null {
     if (action === attentionActions['move-mirror'].id) return controller.mirrorMoveBlocked;
-    if (action === attentionActions.resume.id) return reloadPendingReason;
+    if (action === attentionActions.reload.id || action === attentionActions.resume.id) return controller.reloadBlocked;
     return localCopyActionBlocked(action, this.#access.feature('write').state === 'available');
   }
 
@@ -2101,6 +2097,8 @@ export class SyncWorkbench {
         path: this.#deps.path?.() ?? ''
       }),
       leave: () => controller.leaveRemoved(),
+      // 另一个标签页重新载入本机副本（ADMIN-US-236 AC#8）：关库、遮住，不离开工作台；完成的通知同 `kept`
+      hold: () => controller.holdForRepair(),
       kept: () => controller.keepCopy()
     };
   }

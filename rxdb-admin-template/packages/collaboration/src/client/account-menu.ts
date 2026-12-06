@@ -1,5 +1,7 @@
+import { demand } from '../model.js';
 import { roleLabel, type Role } from '../roles.js';
 import { askTabs, browserAccountChannel, pageId, type AccountChannel } from './account-channel.js';
+import { dropWorkbenchCopy, registerWorkbenchDropper } from './device-copy.js';
 import { registerDeviceDataOpener } from './device-data-entry.js';
 import { alert, avatar, button, dropdown, element, statusDot } from './elements.js';
 import { icon } from './icons.js';
@@ -9,6 +11,7 @@ import { authSession, type AuthSession } from './session.js';
 import { shellLocation, type ShellLocationSignal } from './shell-location.js';
 import { confirmSignOut, requestGotoPush, unpushedBranches } from './sign-out-confirm.js';
 import { workbenchPath } from './space-directory.js';
+import { whenSpaceClosed, type SpaceLocks } from './space-lock.js';
 import { configureStaleDays, snooze, snoozedToday, staleReminder, staleUnpushed } from './stale-reminder.js';
 import type { LedgerStorage } from './task-ledger.js';
 import type { TeamDatabaseFactory } from './team-database.js';
@@ -345,6 +348,20 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
   const unsubscribeLeaver = subscribeWorkbenchLeaver(render);
   // 无权访问页上的「此设备上的数据」入口经这里打开同一个对话框（ADMIN-US-233 AC#4）
   const unregisterOpener = options.deviceData ? registerDeviceDataOpener(() => void openDeviceData()) : undefined;
+  // 重新载入本机副本（ADMIN-US-236）经这里删库：工厂与本机库身份在菜单这里，删库的顺序与「此设备上的数据」的移除相同
+  const removal = options.deviceData;
+  const unregisterDropper =
+    removal ?
+      registerWorkbenchDropper(async scope => {
+        demand(session.user?.id === scope.userId, 'locked', '账号不匹配');
+        const locks = (globalThis.navigator as { locks?: SpaceLocks } | undefined)?.locks;
+        demand(locks, 'configuration', '此设备的存储不支持移除工作台副本');
+        const factory = await removal.teamDatabase();
+        await whenSpaceClosed(locks, scope, 3000, () =>
+          dropWorkbenchCopy(factory, scope, session.databaseIdentityFor(scope.userId))
+        );
+      })
+    : undefined;
   // 首屏之后预取对话框的代码，让它进离线外壳的缓存：离线时也能打开「此设备上的数据」并移除副本（AC#6）。预取失败不影响什么，
   // 点开时会再加载一次并写明结果
   const preload =
@@ -354,6 +371,7 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
     disposed = true;
     clearTimeout(preload);
     unregisterOpener?.();
+    unregisterDropper?.();
     reminder?.dispose();
     session.removeEventListener('change', render);
     unsubscribeLocation();
