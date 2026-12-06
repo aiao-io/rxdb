@@ -2143,18 +2143,31 @@ export class CollaborationController extends EventTarget {
     return schemaDirection(this.appSchemaVersion, this.currentSchemaVersion());
   }
   /**
+   * 打开某个工作台副本时的比对（ADMIN-US-246 AC#6，内核的打开例程用）：离线进入时库打开在 {@link CollaborationController.workspace}
+   * 写入之前，所以按要打开的作用域取编号——团队页是这个工作台的取它，否则取此设备上次在线读到的。
+   * @param scope - 要打开的工作台副本
+   */
+  schemaDirectionFor(scope: SpaceScope): SchemaDirection {
+    const snapshot = this.snapshot;
+    const version =
+      snapshot && sameSpace(snapshot, scope) ? snapshot.schemaVersion : this.tasks.ledger.schemaVersion(scope);
+    return schemaDirection(this.appSchemaVersion, version);
+  }
+  /**
    * 重开工作台副本（ADMIN-US-246 AC#6）：内核发现副本的只读与数据模式比对不符时调用——关掉打开着的分支与团队库，再按当前位置重新进入，
-   * 打开时内核按新的比对结果交出只读开关。本机副本已载入过，不重新下发。
+   * 打开时内核按新的比对结果交出只读开关。本机副本已载入过，不重新下发；还没读到团队页（离线进入）时按离线进入的路径。
    */
   async reopenSpace(): Promise<void> {
     demand(this.workspace && this.user, 'missing', '先进入工作台');
     const workspace = this.workspace;
     const user = this.user;
     const epoch = this.generation;
+    const online = !!this.snapshot;
     this.closeTask();
     this.changed();
     await this.tasks.detach();
-    await this.loadSpace(workspace, user, epoch);
+    if (online) await this.loadSpace(workspace, user, epoch);
+    else await this.enterSpaceOffline(pick(workspace));
   }
   /**
    * 当前数据模式版本：有摘要时取摘要里的；离线进入（还没有摘要）时取上次在线读到的（ADMIN-US-239），此设备没读到过时为 null。

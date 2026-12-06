@@ -401,6 +401,9 @@ class FakeController extends EventTarget {
   schemaDirection(): SchemaDirection {
     return this.direction;
   }
+  schemaDirectionFor(): SchemaDirection {
+    return this.direction;
+  }
 }
 
 function setup(overrides: Partial<SyncWorkbenchDependencies> = {}) {

@@ -132,7 +132,7 @@ test(
 
     const merger = await accountContext(browser, baseURL, fixture.accounts.merger);
     await enterWorkbench(merger.page);
-    await openPr(merger.page, /待批准/);
+    await openPr(merger.page, /^待批准 · /);
     const button = merger.page.getByTestId('pr-merge');
     await expect(button).toHaveAttribute('aria-disabled', 'true', { timeout: 20_000 });
     await expect(merger.page.getByTestId('pr-merge-reason')).toHaveText(t('缺少当前合并预览的有效批准'));

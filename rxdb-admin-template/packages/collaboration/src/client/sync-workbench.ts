@@ -710,7 +710,7 @@ export class SyncWorkbench {
     // 应用的数据模式比工作台新时以只读打开工作台副本（ADMIN-US-246 AC#6）：写入口停用，导入与切分支照常
     const controller = this.#deps.createController(scope =>
       openTeamDatabase(factory, scope, session.databaseIdentityFor(scope.userId), session, {
-        readOnly: this.#controller?.schemaDirection() === 'app-newer'
+        readOnly: this.#controller?.schemaDirectionFor(scope) === 'app-newer'
       })
     );
     this.#controller = controller;

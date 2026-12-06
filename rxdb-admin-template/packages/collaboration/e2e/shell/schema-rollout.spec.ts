@@ -226,7 +226,7 @@ test(
 
     // 编辑者请求合并：合并预览的唯一检查拦下自己那条，写明记录标题与原因
     await createPr(page);
-    await openPr(page, /编辑者的项目/);
+    await openPr(page, /^编辑者的项目 · /);
     const unique = page
       .locator('[data-testid="preview-issue"][data-issue="check"]')
       .filter({ hasText: t('名称必须唯一') });

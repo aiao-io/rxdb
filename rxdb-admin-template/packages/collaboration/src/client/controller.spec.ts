@@ -1669,6 +1669,9 @@ describe('应用与工作台的数据模式比对（ADMIN-US-246 步骤二）', 
     controller.appSchemaVersion = workbench + 1;
     await controller.leaveWorkspace();
     expect(controller.schemaDirection()).toBe('ok');
+    // 打开副本时按作用域比对：没有团队页（离线进入、库在工作台写入之前打开）时取此设备上次在线读到的编号
+    expect(controller.schemaDirectionFor({ userId: 'alice', teamId: 'team', appId: 'assets' })).toBe('app-newer');
+    expect(controller.schemaDirectionFor({ userId: 'alice', teamId: 'never', appId: 'assets' })).toBe('ok');
   });
 
   it('应用较旧时首次载入停下、不导入任何版本，载入页写明刷新后可用；本机已载入过的工作台照常进入（AC#7）', async () => {
@@ -1699,6 +1702,28 @@ describe('应用与工作台的数据模式比对（ADMIN-US-246 步骤二）', 
     expect(close).toHaveBeenCalledOnce();
     expect(controller.teamDatabase()).toBe(database);
     expect(controller.task).toMatchObject({ branchId, saved: 1 });
+    expect(exchange).not.toHaveBeenCalled();
+  });
+
+  it('离线进入之后重开：还没有团队页时按离线进入的路径重开，不读团队页、不下发', async () => {
+    const { controller, storage, databases, ledger } = await initialized();
+    await controller.selectWorkspace(controller.workbench()!);
+    ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
+    controller.dispose();
+    vi.stubGlobal('navigator', { onLine: false });
+    const cold = new CollaborationController('/test', databases.open, new TaskLedger(storage));
+    controllers.push(cold);
+    await cold.initialize();
+    await cold.enterSpaceOffline({ teamId: 'team', appId: 'assets' });
+    const database = cold.teamDatabase()!;
+    const close = vi.spyOn(database, 'close');
+    const team = vi.spyOn(cold.reader, 'team');
+    const exchange = vi.spyOn(cold.reader, 'exchange');
+    await cold.reopenSpace();
+    expect(close).toHaveBeenCalledOnce();
+    expect(cold.teamDatabase()).toBe(database);
+    expect(cold.snapshot).toBeNull();
+    expect(team).not.toHaveBeenCalled();
     expect(exchange).not.toHaveBeenCalled();
   });
 });
