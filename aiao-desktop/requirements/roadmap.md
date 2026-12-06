@@ -24,6 +24,8 @@
 
 12 月 5 日生产配置复验：Finder 拆包后在开机阶段并行预热，Terminal 样式按需加载；现有首屏与组件样式预算均无告警，冷启动门槛仍达成。[测量与回归](evidence/2026-12-05/first-load-budget.json)。已补齐 [SQLite worker 归因与字节门禁](evidence/2026-12-05/sqlite-worker-attribution.json)，以及 [PWA 安装暖缓存与断网首次打开](evidence/2026-12-05/pwa-install-cache.json) 的独立正反验收；另验证了[浏览器实际安装登记和独立窗口离线重开](evidence/2026-12-05/pwa-standalone-reopen.json)。[固定基线复验](evidence/2026-12-05/boot-catalog-boundary.json)确认磁盘工具恢复提示不占开机链；最终候选也已按标准口径[独立复测启动耗时](evidence/2026-12-05/launch-latency-current-candidate.json)。以上未纳入生产发布。
 
+2026-12-06 合入上游备忘录与 Dock 改动后，本机生成新 Web 入口 `main-PAKCHRAE.js`。[合并后定向回归](evidence/2026-12-06/desktop-notes-dock-upstream-integration.json)通过：Web 单测 3071/3071、E2E 单测 108/108，Chromium 的备忘录、桌面外壳和备份三组均一次通过。此前 `main-6JRYQMC3.js` 的性能、完整产品与原生回执不可沿用为新入口的验收结果。
+
 ## 自动完成增量（2026-11-17）
 
 按[自动完成计划](plans/2026-11-17-autonomous-completion.md)推进全部可自动完成的缺口。先实施 [ADESK-US-109 文档保存与关闭保护](stories/desktop/ADESK-US-109-document-workflow.md)，接续 [ADESK-US-110 文件管理](stories/desktop/ADESK-US-110-file-management.md)，再推进 [ADESK-US-111 数据保障](stories/desktop/ADESK-US-111-backup-and-storage-health.md) 与 [ADESK-US-207 批准目录及版本生命周期](stories/application/ADESK-US-207-approved-app-catalog.md)，再实施 [ADESK-US-112 运行状态与隐藏资源管理](stories/desktop/ADESK-US-112-runtime-activity.md)和 [ADESK-US-113 离线资源与真实网络状态](stories/desktop/ADESK-US-113-offline-resources.md)，最后汇总两个产品的自动验收。人工读屏和用户研究保留原证据要求。
