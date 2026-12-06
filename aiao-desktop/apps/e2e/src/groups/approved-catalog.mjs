@@ -50,11 +50,15 @@ export const approvedCatalog = {
         .win('finder')
         .locator('input[type="file"]')
         .setInputFiles([{ name: 'catalog-user.txt', mimeType: 'text/plain', buffer: Buffer.from('user data stays') }]);
-      await expect.poll(() => diskCount(session, 'catalog-user.txt')).toBe(1);
+      await expect(helpers.win('finder').locator('[role="option"][data-name="catalog-user.txt"]')).toHaveAttribute(
+        'aria-selected',
+        'true'
+      );
       await page.goto('about:blank');
       await seedInstallation(session, fixture);
       await session.context.route(`${session.origin}/approved-apps.json`, route => route.abort());
       await session.openDesktop();
+      expect(await diskText(session, 'catalog-user.txt')).toBe('user data stays');
       await helpers.win('finder').locator('[data-place="Applications"]').click();
       await expect(helpers.win('finder').locator(`[role="option"][data-name="${name}.app"]`)).toBeVisible();
       await helpers.launch(name);
