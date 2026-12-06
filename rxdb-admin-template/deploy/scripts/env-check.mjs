@@ -147,7 +147,8 @@ async function main() {
     ).role;
     const keys = Object.keys(config).sort();
     configs[framework] = { keys, role, supabaseUrl: config.supabaseUrl };
-    if (keys.join(',') !== 'supabaseKey,supabaseUrl' || role !== 'anon')
+    // 公开配置只有公开地址、匿名密钥与配额的部署级默认值（ADMIN-US-248 加入 quota），不含任何服务端密钥
+    if (keys.join(',') !== 'quota,supabaseKey,supabaseUrl' || role !== 'anon')
       problems.push(`${framework} 下发的公开配置不对`);
   }
 
