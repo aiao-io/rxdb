@@ -33,6 +33,7 @@ import {
   scope,
   secondTab,
   state,
+  syncGroup,
   t,
   uiLanguage
 } from '../support/index.js';
@@ -800,5 +801,59 @@ test(
     await historyTab();
     await expect(group('main')).toBeVisible();
     await expect(group('branch')).toHaveCount(0);
+  }
+);
+
+test(
+  '「我的修改」页的历史页签，没有分叉时拉取（AC#12 的无分叉情形）：待拉取一组的数字等于 ↓N（主干 2 个、本分支 1 个）；拉取完成后写明已是最新，原来的 3 个版本分别出现在本分支与主干两组的顶部',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request, 0, 'none');
+    const space = fixture.workbench;
+    const { editor } = fixture.accounts;
+    await mergedVersions(page.request, browser, baseURL, fixture, [['起点', insertCategory('起点分类')]]);
+    await login(page, editor);
+    await enterWorkbench(page);
+    await createTask(page, 'X');
+    await createRecord(page, '资产分类', { 分类名: 'X甲' });
+    await pushBranch(page, 'X 第一版');
+    await createRecord(page, '资产分类', { 分类名: 'X乙' });
+    await pushBranch(page, 'X 第二版');
+    await expectUnpushed(page, 0);
+    // X 在另一台设备上多了 1 个版本（绕过界面推送），主干另有 2 个新版本；本机没有未推送修改，拉取不分叉
+    const x = (await state(page, fixture, space)).tasks.find(task => task.name === 'X')!;
+    const elsewhere = randomUUID();
+    await act(page, space, {
+      type: 'upload',
+      register: null,
+      taskId: x.id,
+      expectedHead: x.head,
+      commits: [exchangeCommit(elsewhere, x.head, editor.id, '另一台设备上的版本', insertCategory('另一台设备的'))]
+    });
+    const [m1, m2] = await mergedVersions(page.request, browser, baseURL, fixture, [
+      ['主干甲', insertCategory('主干甲')],
+      ['主干乙', insertCategory('主干乙')]
+    ]);
+    await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
+    const mine = page.getByTestId('my-changes');
+    await openView(page, '我的修改');
+    await mine.locator('[data-testid="my-changes-tab"][data-tab="history"]').click();
+    await expect(mine.getByTestId('my-changes-history')).toBeVisible();
+    await expect(mine.getByTestId('my-changes-incoming-row')).toHaveCount(3, { timeout: 30_000 });
+    await expect(mine.getByTestId('my-changes-incoming-count')).toHaveText('3');
+    await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveText('3');
+    const groupIds = (kind: 'branch' | 'main') =>
+      mine
+        .locator(`[data-testid="my-changes-history-group"][data-group="${kind}"]`)
+        .getByTestId('history-row')
+        .evaluateAll(nodes => nodes.map(node => node.getAttribute('data-version-id')));
+    await pullBranch(page);
+    await expect(mine.getByTestId('my-changes-up-to-date')).toHaveText(t('已是最新'), { timeout: 20_000 });
+    await expect(mine.getByTestId('my-changes-incoming-row')).toHaveCount(0);
+    await expect(mine.getByTestId('my-changes-incoming-count')).toHaveCount(0);
+    await expect.poll(async () => (await groupIds('branch'))[0], { timeout: 20_000 }).toBe(elsewhere);
+    await expect.poll(async () => (await groupIds('main')).slice(0, 2), { timeout: 20_000 }).toEqual([m2, m1]);
+    await expect(mine.getByTestId('attention-item')).toHaveCount(0);
   }
 );
