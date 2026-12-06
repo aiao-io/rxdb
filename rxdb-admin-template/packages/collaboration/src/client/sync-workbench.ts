@@ -2364,7 +2364,6 @@ export class SyncWorkbench {
       controller?.mergedBranches() ?? [],
       task ? { id: task.context.taskId, pushable: this.#pushable } : null
     );
-    this.#followNoticeReads(controller, !!permission, access.status, merged);
     // 已被接替分支上的未推送内容（ADMIN-US-256 AC#4）：本机记录与团队页现算，重复拉取、多个标签页同一条分支只有一条
     const succeeded = succeededItems(
       controller?.succeededBranches() ?? [],
@@ -2379,6 +2378,8 @@ export class SyncWorkbench {
           personName(controller.snapshot?.members ?? [], id, controller.user)
         )
       : [];
+    // 合并与移交两类条目承接各自的通知（同一事件只进一个入口）
+    this.#followNoticeReads(controller, !!permission, access.status, [...merged, ...transferred]);
     const derived = [...this.#sources].map(source => source.list());
     return mergeAttention(
       this.#attention?.store.list() ?? [],
@@ -2401,7 +2402,7 @@ export class SyncWorkbench {
     controller: CollaborationController | undefined,
     covering: boolean,
     grants: SpaceAccessState['status'],
-    merged: readonly AttentionItem[]
+    items: readonly AttentionItem[]
   ): void {
     const { user, workspace } = controller ?? {};
     if (!controller || !user || !workspace) {
@@ -2422,8 +2423,8 @@ export class SyncWorkbench {
     controller.holdNotices([
       ...this.#covered,
       ...pending,
-      ...mergedNotices(merged, notices),
-      ...transferredNotices(merged, notices, user.id)
+      ...mergedNotices(items, notices),
+      ...transferredNotices(items, notices, user.id)
     ]);
     if (pending.length && controller.online && !this.#sendingReads) void this.#sendReads(controller, scope, pending);
   }
