@@ -16,6 +16,8 @@
 
 同一冻结 Web 清单上，完整 Chromium、虚拟音频输出、真实游戏、每组一次：**76/80**，退出 **1**。游戏和原三组音频均通过；PWA 被隐身模式拒绝安装，批准应用目录卸载后没有读到测试文稿，Safari 嵌入表单未观测到提交请求，无障碍组出现 `ERR_NETWORK_CHANGED` 后超时。运行中主工作树被外部快进，起止提交只差四份证据或文档，冻结产物清单不变；严格 HEAD 校验未通过。[逐组失败回执](evidence/2026-12-06/frozen-web-complete-chromium-smoke.json)。
 
+`dda4ff03e` 修复 PWA 夹具：用与主冒烟相同通道的临时普通用户目录，而不放宽浏览器安装条件。对同一 652 文件，完整 Chromium 和默认 Chromium Headless Shell 各 **22/22**、零重试、零页面错误，退出后两个浏览器的临时目录均清理；E2E 工具测试 **130/130**，lint 通过。只证明 PWA 定向恢复，不改原 80 组结果。[双通道回执](evidence/2026-12-06/frozen-web-pwa-persistent-profile.json)。
+
 冻结 `15ad5e31d` 的 `rxdb-plugin-replay:coverage` 独立复验 **149 通过、1 跳过**，行覆盖率 **98.43%**；原两处超时未复现，仍不记原全仓通过。[原 affected 与定向回执](evidence/2026-12-06/workspace-affected-frozen-15ad5e31d.json)。
 
 ## 2026-12-06 同产物 Pull 回显复验
