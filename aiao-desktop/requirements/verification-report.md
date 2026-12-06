@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 Finder 分栏键盘返回修复
+
+上游把预览留位后，父栏可能不在当前可见栏中。左方向键必须先缩短选择链，让父栏重新呈现，再聚焦原本选中的父目录；是否已渲染不能作为返回前提。旧版 Chromium 红项保留；修复后的 `main-ACHPFC2I.js` 独立 a11y 及 **6/6** 定向冒烟零重试，分栏与隐藏文件键盘检查均通过。Web 单测 **3101/3101**，lint/typecheck 通过。[红绿回执](evidence/2026-12-06/finder-column-parent-keyboard-regression.json)。本轮未验真实 VoiceOver、原生拖拽或整机断网。
+
 ## 2026-12-06 快进新版后复验启动、桌面与原生宿主
 
 在已合入 `f84bcf24a` 的 `57350d706` 上，锁文件安装、定向 lint/typecheck、生产构建、Web 单测 **3101/3101** 和 Mac Rust 原生宿主 **25/25** 均通过；Rust 包含 4 项文件拖拽单测，不等同于系统拖放实测。冻结 Web 入口 `main-PTWH67XJ.js` 的 Chromium 定向组 **10/11**、零重试未全通过。失败组：`a11y`。初始卷复验通过，密钥扫描 389 个文本文件无命中。[同一产物、每组结果及日志摘要](evidence/2026-12-06/post-f84bcf24a-targeted-verification.json)。不是新版全仓门禁，不覆盖旧原生套件，也没有发布。

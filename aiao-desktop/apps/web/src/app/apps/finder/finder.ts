@@ -2071,7 +2071,7 @@ export class FinderApp implements FinderCommands {
     }
     if (event.key === 'ArrowLeft') {
       const parent = selection[ci - 1];
-      if (ci <= this.firstColumn() || parent === undefined) return;
+      if (parent === undefined) return;
       event.preventDefault();
       this.columnSelection.update(current => current.slice(0, ci));
       this.focusColumnItem(ci - 1, parent);
