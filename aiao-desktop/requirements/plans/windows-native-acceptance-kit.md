@@ -47,10 +47,13 @@ Get-FileHash -LiteralPath '.\Aiao Desktop Workspace Test_0.1.1_x64-setup.exe', '
 ```bash
 PAIR=aiao-desktop/requirements/evidence/2026-12-06/windows-cross-schema-maps-streamline-handoff.json
 pnpm nx run aiao-desktop-tauri:capture-cross-schema-source -- "$OLD_WORKSPACE" "$PAIR"
+# 首次正常退出后：另存 JSON 为 FIRST_JSON。
 pnpm nx run aiao-desktop-tauri:verify-cross-schema-upgrade -- "$UPGRADED_WORKSPACE" "$PAIR" "$PRE_UPGRADE_JSON"
+# 只读重开并正常退出后：使用首轮原件，另存本轮 JSON。
+pnpm nx run aiao-desktop-tauri:verify-cross-schema-upgrade -- "$REOPENED_WORKSPACE" "$PAIR" "$PRE_UPGRADE_JSON" "$FIRST_JSON"
 ```
 
-在第一次升级关闭和随后重开关闭后均运行第二条，核对 `generation` 未改变。取证工具只读校验两库、登记、原库摘要、文稿字节、深色外观及预先锁定的安装器对；`runtime: not-verified` 表示仍需实机界面、安装结果和两次正常关闭的证据。 [落盘工具演练与负例](../evidence/2026-12-06/windows-cross-schema-verifier-rehearsal.json)不计实际迁移。
+重开回执绑定同一安装器对、升级前回执和首轮回执，并要求活动代际、文件体索引及目录索引与首轮相同。取证工具只读校验两库、登记、原库与文件体摘要、原目录项及内容引用、文稿字节和深色外观。只有上述锁定的安装器对才允许 [D-28](../decisions.md#d-28文件类型关联与打开方式) 在原位置替换字节完全匹配旧静音样例的 `Music/lofi-loop.mp3`；同名、同长度但已编辑的文件不在例外内。已清空的备份导出暂存目录允许保留，残留归档不允许。`runtime: not-verified` 表示仍需实机界面、安装结果和两次正常关闭的证据。 [旧版落盘工具演练与负例](../evidence/2026-12-06/windows-cross-schema-verifier-rehearsal.json)不计实际迁移，也不能代替新版升级前回执。
 
 ## 用合成旧库验证迁移失败与原地重试
 

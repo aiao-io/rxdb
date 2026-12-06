@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import windowsPair from '../../requirements/evidence/2026-12-06/windows-cross-schema-maps-streamline-handoff.json' with { type: 'json' };
 import schemaSnapshot from '../web/src/app/data/schema-fingerprint.snapshot.json' with { type: 'json' };
+import { lofiLoopBytes } from '../web/src/app/disk/formats/lofi-loop.ts';
+import { stubFile } from '../web/src/app/disk/formats/stubs.ts';
 import {
   captureCrossSchemaSource,
   prepareMigrationFixtures,
@@ -283,6 +288,143 @@ test('真实跨库验收拒绝同 schema 套件、另一个安装器指纹、旧
   }
   assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /appearance/u);
   assert.throws(() => verifyCrossSchemaUpgrade(source, pin, { ...baseline, base: undefined }), /baseline/u);
+});
+
+function addWindowsDocuments(source) {
+  const extra = join(source, bodies, 'other.txt');
+  writeFileSync(extra, 'Unrelated synthetic document');
+  using db = new DatabaseSync(join(source, dbName));
+  db.exec(`INSERT INTO "desktop$desktop_file" VALUES ('docs','Documents','folder','home',NULL),
+    ('extra','Other.txt','file','docs','extra-body');
+    INSERT INTO "storage$storage_file_meta" VALUES ('extra-body','other.txt');`);
+  return extra;
+}
+
+test('Windows 升级拒绝基线之后两代同时遭篡改，以及非探针文件丢失或目录失联', t => {
+  const { source, pin } = crossSchemaFixture(t);
+  const original = addWindowsDocuments(source);
+  const baseline = captureCrossSchemaSource(source, pin);
+  assert.equal(baseline.base.bodyCount, 2);
+  activate(source, 2026120502);
+  const migrated = join(source, activeBodies, 'other.txt');
+  const bytes = readFileSync(original);
+  writeFileSync(original, 'Both generations changed after capture');
+  writeFileSync(migrated, 'Both generations changed after capture');
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /Base file body index/u);
+  writeFileSync(original, bytes);
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /original file body/u);
+  rmSync(migrated);
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /original file body/u);
+  writeFileSync(migrated, bytes);
+  using db = new DatabaseSync(join(source, activeDb));
+  db.exec(`UPDATE "storage$storage_file_meta" SET opfs_path='fixture.bin' WHERE id='extra-body'`);
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /original desktop entry/u);
+  db.exec(`UPDATE "storage$storage_file_meta" SET opfs_path='other.txt' WHERE id='extra-body';
+    DELETE FROM "desktop$desktop_file" WHERE id='docs'`);
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline), /original desktop entry/u);
+});
+
+test('Windows 重开必须使用同一升级的首轮回执，代际、文件体和目录索引都不得漂移', t => {
+  const { source, pin } = crossSchemaFixture(t);
+  addWindowsDocuments(source);
+  const baseline = captureCrossSchemaSource(source, pin);
+  activate(source, 2026120502);
+  const fresh = join(source, activeBodies, 'fresh.txt');
+  writeFileSync(fresh, 'May be added during upgrade');
+  using db = new DatabaseSync(join(source, activeDb));
+  db.exec(`INSERT INTO "desktop$desktop_file" VALUES ('fresh','Fresh.txt','file','docs','fresh-body');
+    INSERT INTO "storage$storage_file_meta" VALUES ('fresh-body','fresh.txt');`);
+  const first = verifyCrossSchemaUpgrade(source, pin, baseline);
+  assert.equal(first.phase, 'first');
+  assert.equal(first.preservedDesktopFileRows, 5);
+  const reopened = verifyCrossSchemaUpgrade(source, pin, baseline, first);
+  assert.equal(reopened.phase, 'reopen');
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline, reopened), /first receipt/u);
+  assert.throws(
+    () => verifyCrossSchemaUpgrade(source, pin, baseline, { ...first, generation: 'fedcba987654' }),
+    /same generation/u
+  );
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline, { ...first, base: {} }), /first receipt/u);
+  writeFileSync(fresh, 'Changed after first receipt');
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline, first), /File bodies changed/u);
+  writeFileSync(fresh, 'May be added during upgrade');
+  db.exec(`UPDATE "desktop$desktop_file" SET name='RenamedFresh.txt' WHERE id='fresh'`);
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, baseline, first), /Desktop entries changed/u);
+});
+
+test('Windows CLI 将首次和重开回执绑定到独立保存的基线及安装器对原始字节', t => {
+  const { root, source } = fixture(t, { version: 2026120101 });
+  const pinPath = join(root, 'pair.json');
+  const beforePath = join(root, 'pre-upgrade.json');
+  const firstPath = join(root, 'first.json');
+  const run = (...args) =>
+    spawnSync(process.execPath, [fileURLToPath(new URL('./migration-fixture.mjs', import.meta.url)), ...args], {
+      encoding: 'utf8'
+    });
+  const writeReceipt = (path, runResult) => {
+    assert.equal(runResult.status, 0, runResult.stderr);
+    writeFileSync(path, runResult.stdout);
+    return JSON.parse(runResult.stdout);
+  };
+  writeFileSync(pinPath, JSON.stringify(windowsPair));
+  const before = writeReceipt(beforePath, run('capture-cross-schema', source, pinPath));
+  activate(source, 2026120502);
+  const verify = (...args) => run('verify-cross-schema', source, pinPath, beforePath, ...args);
+  const first = writeReceipt(firstPath, verify());
+  const reopened = verify(firstPath);
+  assert.equal(reopened.status, 0, reopened.stderr);
+  const receipt = JSON.parse(reopened.stdout);
+  assert.equal(receipt.phase, 'reopen');
+  assert.equal(receipt.firstReceiptSha256, sha256(readFileSync(firstPath)));
+  writeFileSync(beforePath, JSON.stringify(before));
+  assert.match(verify(firstPath).stderr, /different installer pair or pre-upgrade baseline/u);
+  writeFileSync(pinPath, JSON.stringify(windowsPair, null, 2));
+  assert.match(verify(firstPath).stderr, /different installer-pair receipt/u);
+  assert.equal(first.runtime, 'not-verified');
+});
+
+function addWindowsFactorySample(source, edited) {
+  const old = stubFile('mp3');
+  if (edited) old[old.length - 1] ^= 1;
+  writeFileSync(join(source, bodies, 'factory.mp3'), old);
+  using db = new DatabaseSync(join(source, dbName));
+  db.exec(`INSERT INTO "desktop$desktop_file" VALUES ('music','Music','folder','home',NULL),
+    ('factory','lofi-loop.mp3','file','music','sample');
+    INSERT INTO "storage$storage_file_meta" VALUES ('sample','factory.mp3');`);
+}
+
+function replaceWindowsFactorySample(source, bytes) {
+  rmSync(join(source, activeBodies, 'factory.mp3'));
+  writeFileSync(join(source, activeBodies, 'replacement.mp3'), bytes);
+  using db = new DatabaseSync(join(source, activeDb));
+  db.exec(`UPDATE "storage$storage_file_meta" SET opfs_path='replacement.mp3' WHERE id='sample'`);
+}
+
+test('Windows 仅为锁定安装器对允许 D-28 替换样例，替换字节和原目录身份必须正确', t => {
+  const { source, pin } = crossSchemaFixture(t);
+  addWindowsFactorySample(source, false);
+  const baseline = captureCrossSchemaSource(source, windowsPair);
+  const otherBaseline = captureCrossSchemaSource(source, pin);
+  activate(source, 2026120502);
+  assert.throws(() => verifyCrossSchemaUpgrade(source, windowsPair, baseline), /factory sample digest/u);
+  replaceWindowsFactorySample(source, Buffer.from('Not the official sample'));
+  assert.throws(() => verifyCrossSchemaUpgrade(source, windowsPair, baseline), /factory sample digest/u);
+  writeFileSync(join(source, activeBodies, 'replacement.mp3'), lofiLoopBytes());
+  assert.equal(verifyCrossSchemaUpgrade(source, windowsPair, baseline).preservedDesktopFileRows, 5);
+  assert.throws(() => verifyCrossSchemaUpgrade(source, pin, otherBaseline), /original file body/u);
+  using db = new DatabaseSync(join(source, activeDb));
+  db.exec(`UPDATE "desktop$desktop_file" SET id='different-factory' WHERE id='factory'`);
+  assert.throws(() => verifyCrossSchemaUpgrade(source, windowsPair, baseline), /original desktop entry/u);
+});
+
+test('Windows 不允许 D-28 覆盖同长度但已编辑的用户音乐', t => {
+  const { source } = crossSchemaFixture(t);
+  addWindowsFactorySample(source, true);
+  const baseline = captureCrossSchemaSource(source, windowsPair);
+  activate(source, 2026120502);
+  assert.equal(verifyCrossSchemaUpgrade(source, windowsPair, baseline).preservedDesktopFileRows, 5);
+  replaceWindowsFactorySample(source, lofiLoopBytes());
+  assert.throws(() => verifyCrossSchemaUpgrade(source, windowsPair, baseline), /original file body/u);
 });
 
 const macProbes = [

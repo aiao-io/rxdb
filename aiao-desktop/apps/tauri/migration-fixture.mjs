@@ -225,7 +225,7 @@ function inspectGeneration(
   generation,
   home,
   expectedSchema,
-  { blocked = false, readAppearance = false } = {}
+  { blocked = false, withInventory = false } = {}
 ) {
   const path = join(workspace, databaseDir, dbName(generation));
   using data = readOnly(path);
@@ -244,11 +244,12 @@ function inspectGeneration(
     .all()
     .map(row => row.name);
   assert.deepEqual(homes, [home], 'Unexpected workspace home directory.');
-  const body = probePath(data, join(workspace, filesDir, bodiesName(generation)));
+  const root = join(workspace, filesDir, bodiesName(generation));
+  const body = probePath(data, root);
   assert(lstatSync(body).isFile(), 'Expected a regular probe body.');
   const probeBodySha256 = sha256(readFileSync(body));
   const state = { schema, home, quickCheck: 'ok', dbSha256: sha256(readFileSync(path)), probeBodySha256 };
-  return readAppearance ? { ...state, appearance: inspectAppearance(data) } : state;
+  return withInventory ? inspectWindowsInventory(data, root, state) : state;
 }
 
 const isDigest = value => typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value);
@@ -336,19 +337,89 @@ function readCrossSchemaWorkspace(path) {
   return { workspace, rows: inspectRegistry(join(workspace, registryPath)) };
 }
 
-/** 读取真实旧版退出后的合成文稿、外观和基础库；不修改工作区。 */
+const d28WindowsInstallers = [
+  'c872f50d578753f3dbb582e6fe97de7607d57b76ed474925f3c61fcbffaa52d7',
+  '2285e264c309b1fc6f365c07d5595eb683fc61aca073d395b491ded454900b9a'
+];
+const legacySilentSampleSha256 = '5a61c49d16a44c9f5b10bdb30ffcb39d4f9de19011be21e33423e36720118f30';
+const currentLofiSampleSha256 = '221022426b7758f4869005eadcc3e1e460188364cac98912ae585c8080bbe823';
+
+function inspectWindowsInventory(data, root, state) {
+  const inventory = inspectFileInventory(data, root);
+  const { bodyMap, bodyIndexSha256, entries } = inventory;
+  const samples = homeDocumentQuery(data)
+    .all('lofi-loop.mp3')
+    .filter(row => row.parent === 'Music' && row.type === 'file');
+  assert(samples.length <= 1, 'Multiple factory samples at the same path.');
+  const [sample] = samples;
+  return {
+    ...inventory,
+    sample: sample && { id: sample.id, path: sample.body, sha256: bodyMap.get(sample.body) },
+    state: {
+      ...state,
+      appearance: inspectAppearance(data),
+      bodyCount: bodyMap.size,
+      bodyIndexSha256,
+      desktopEntryIndexSha256: sha256(JSON.stringify([...entries].sort(byFirst)))
+    }
+  };
+}
+
+function inspectWindowsGeneration(workspace, generation, expectedSchema) {
+  return inspectGeneration(workspace, generation, 'stevejobs', expectedSchema, { withInventory: true });
+}
+
+function windowsSampleReplacement(candidates, old, migrated) {
+  if (
+    !isDeepStrictEqual(
+      candidates.map(item => item.sha256),
+      d28WindowsInstallers
+    )
+  )
+    return null;
+  const { sample: source } = old;
+  const { sample: target } = migrated;
+  if (source?.sha256 !== legacySilentSampleSha256) return null;
+  assert.equal(target?.sha256, currentLofiSampleSha256, 'Unexpected migrated factory sample digest.');
+  return { source, target };
+}
+
+/** 读取真实旧版退出后的合成文稿、目录、文件体和基础库；不修改工作区。 */
 export function captureCrossSchemaSource(path, pin) {
   const candidates = crossSchemaCandidates(pin);
   const { workspace, rows } = readCrossSchemaWorkspace(path);
   assert.equal(rows.length, 0, 'The old workspace registry must be empty.');
   assertGenerations(workspace, null);
-  const base = inspectGeneration(workspace, null, 'stevejobs', candidates[0].schema, { readAppearance: true });
+  const { state: base } = inspectWindowsGeneration(workspace, null, candidates[0].schema);
   assert.equal(base.appearance, 'dark', 'Set and save the dark appearance before taking the baseline.');
   return { candidateId, candidates, base, registryQuickCheck: 'ok', runtime: 'not-verified' };
 }
 
-/** 对照升级前回执，只核对落盘结果；平台、安装器行为和界面需实机另验。 */
-export function verifyCrossSchemaUpgrade(path, pin, baseline) {
+function checkWindowsReopen(first, current) {
+  assert(
+    first?.phase === 'first' &&
+      first.candidateId === current.candidateId &&
+      first.runtime === current.runtime &&
+      isDeepStrictEqual(first.candidates, current.candidates) &&
+      isDeepStrictEqual(first.base, current.base) &&
+      first.active?.schema === current.active.schema,
+    'Provide the matching first receipt from the same migration run.'
+  );
+  assert.equal(current.generation, first.generation, 'Expected reopen to have stayed on the same generation.');
+  assert.equal(
+    current.active.bodyIndexSha256,
+    first.active.bodyIndexSha256,
+    'File bodies changed across the read-only reopen.'
+  );
+  assert.equal(
+    current.active.desktopEntryIndexSha256,
+    first.active.desktopEntryIndexSha256,
+    'Desktop entries changed across the read-only reopen.'
+  );
+}
+
+/** 对照升级前及可选的首次升级回执；平台、安装器行为和界面仍需实机另验。 */
+export function verifyCrossSchemaUpgrade(path, pin, baseline, first) {
   const candidates = crossSchemaCandidates(pin);
   assert(
     baseline?.candidateId === candidateId &&
@@ -358,21 +429,47 @@ export function verifyCrossSchemaUpgrade(path, pin, baseline) {
       baseline.base?.appearance === 'dark' &&
       baseline.base?.home === 'stevejobs' &&
       baseline.base?.quickCheck === 'ok' &&
-      isDigest(baseline.base.dbSha256) &&
-      isDigest(baseline.base.probeBodySha256),
+      baseline.base?.bodyCount > 0 &&
+      Number.isSafeInteger(baseline.base.bodyCount) &&
+      [
+        baseline.base.dbSha256,
+        baseline.base.probeBodySha256,
+        baseline.base.bodyIndexSha256,
+        baseline.base.desktopEntryIndexSha256
+      ].every(isDigest),
     'Invalid pre-upgrade baseline.'
   );
   assert.deepEqual(baseline.candidates, candidates, 'The baseline was captured for a different candidate pair.');
   const { workspace, rows } = readCrossSchemaWorkspace(path);
   const generation = activeGeneration(rows, 'cross-schema');
   assertGenerations(workspace, generation);
-  const base = inspectGeneration(workspace, null, 'stevejobs', candidates[0].schema, { readAppearance: true });
+  const original = inspectWindowsGeneration(workspace, null, candidates[0].schema);
+  const base = original.state;
   assert.equal(base.dbSha256, baseline.base.dbSha256, 'Base database digest changed after the upgrade.');
   assertProbe(base, baseline.base.probeBodySha256);
-  const active = inspectGeneration(workspace, generation, base.home, candidates[1].schema, { readAppearance: true });
+  assert.equal(base.bodyIndexSha256, baseline.base.bodyIndexSha256, 'Base file body index changed after the upgrade.');
+  assert.deepEqual(base, baseline.base, 'Base inventory differs from the pre-upgrade baseline.');
+  const migrated = inspectWindowsGeneration(workspace, generation, candidates[1].schema);
+  const active = migrated.state;
   assertProbe(active, baseline.base.probeBodySha256);
   assert.equal(active.appearance, baseline.base.appearance, 'The migrated appearance does not match the baseline.');
-  return { candidateId, candidates, generation, registryQuickCheck: 'ok', base, active, runtime: 'not-verified' };
+  const replacement = windowsSampleReplacement(candidates, original, migrated);
+  verifyBodyPreservation(original, migrated, replacement);
+  verifyDesktopEntries(original, migrated, replacement);
+  const receipt = {
+    phase: first === undefined ? 'first' : 'reopen',
+    candidateId,
+    candidates,
+    generation,
+    registryQuickCheck: 'ok',
+    base,
+    active,
+    preservedDesktopFileRows: original.entries.size,
+    replacedFactorySample: replacement !== null,
+    runtime: 'not-verified'
+  };
+  if (first !== undefined) checkWindowsReopen(first, receipt);
+  return receipt;
 }
 
 const macProbeFolders = new Map([
@@ -390,11 +487,11 @@ function hashBodies(root, prefix = '') {
   });
 }
 
-function macDocumentQuery(data) {
+function homeDocumentQuery(data) {
   return data.prepare(`SELECT d.id, d.type, p.name AS parent, s.opfs_path AS body FROM "desktop$desktop_file" d
     LEFT JOIN "storage$storage_file_meta" s ON s.id=d.content_id
-    LEFT JOIN "desktop$desktop_file" p ON p.id=d.parentId AND p.type='folder'
-    LEFT JOIN "desktop$desktop_file" h ON h.id=p.parentId AND h.type='folder' AND h.name='stevejobs'
+    JOIN "desktop$desktop_file" p ON p.id=d.parentId AND p.type='folder'
+    JOIN "desktop$desktop_file" h ON h.id=p.parentId AND h.type='folder' AND h.name='stevejobs'
     JOIN "desktop$desktop_file" u ON u.id=h.parentId AND u.type='folder' AND u.name='Users' AND u.parentId IS NULL
     WHERE d.name=?`);
 }
@@ -408,7 +505,7 @@ function macDocumentBody(query, bodyMap, name, folder) {
   return { id, path: body, sha256: bodyMap.get(body) };
 }
 
-function macDesktopEntries(data) {
+function desktopEntries(data) {
   const rows = data
     .prepare(
       `SELECT d.id, d.name, d.type, d.parentId, d.content_id AS contentId, s.opfs_path AS body
@@ -418,34 +515,38 @@ function macDesktopEntries(data) {
   return new Map(rows.map(({ id, ...entry }) => [id, entry]));
 }
 
+const byFirst = ([a], [b]) => (a < b ? -1 : Number(a > b));
+
+function inspectFileInventory(data, root) {
+  const bodies = hashBodies(root).sort(byFirst);
+  return {
+    bodyMap: new Map(bodies),
+    bodyIndexSha256: sha256(JSON.stringify(bodies)),
+    entries: desktopEntries(data)
+  };
+}
+
 function inspectMacGeneration(workspace, generation) {
   const file = join(workspace, databaseDir, dbName(generation));
   using data = readOnly(file);
   quickCheck(data);
-  const bodies = hashBodies(join(workspace, filesDir, bodiesName(generation))).sort(([a], [b]) =>
-    a < b ? -1 : Number(a > b)
-  );
-  const bodyMap = new Map(bodies);
-  const query = macDocumentQuery(data);
+  const inventory = inspectFileInventory(data, join(workspace, filesDir, bodiesName(generation)));
+  const { bodyMap, bodyIndexSha256 } = inventory;
+  const query = homeDocumentQuery(data);
   const state = {
     schema: inspectSchema(data),
     appearance: inspectAppearance(data),
     databaseQuickCheck: 'ok',
     sha256: sha256(readFileSync(file)),
-    bodyCount: bodies.length,
-    bodyIndexSha256: sha256(JSON.stringify(bodies)),
+    bodyCount: bodyMap.size,
+    bodyIndexSha256,
     probes: [...macProbeFolders].map(([name, parent]) => ({
       name,
       parent,
       sha256: macDocumentBody(query, bodyMap, name, parent).sha256
     }))
   };
-  return {
-    state,
-    bodyMap,
-    entries: macDesktopEntries(data),
-    sample: macDocumentBody(query, bodyMap, 'lofi-loop.mp3', 'Music')
-  };
+  return { ...inventory, state, sample: macDocumentBody(query, bodyMap, 'lofi-loop.mp3', 'Music') };
 }
 
 function readMacHistoricalPin(bytes) {
@@ -480,25 +581,28 @@ function readMacHistoricalPin(bytes) {
   };
 }
 
-function verifyMacBodyPreservation(old, migrated, sample) {
-  assert.equal(migrated.sample.sha256, sample.currentSha256, 'Unexpected migrated factory sample digest.');
+function verifyBodyPreservation(old, migrated, replacement) {
+  const sample = replacement?.source;
+  const shared = sample && [...old.entries].some(([id, entry]) => id !== sample.id && entry.body === sample.path);
   for (const [path, digest] of old.bodyMap) {
-    if (path === old.sample.path) continue;
+    if (path === sample?.path && !shared) continue;
     assert.equal(migrated.bodyMap.get(path), digest, 'An original file body is missing or changed after migration.');
   }
 }
 
-function verifyMacDesktopEntries(old, migrated) {
-  assert.equal(migrated.sample.id, old.sample.id, 'The original desktop entry for the factory sample was replaced.');
-  for (const [id, entry] of old.entries) {
-    const expected =
-      id === old.sample.id ?
-        { ...entry, contentId: migrated.entries.get(id).contentId, body: migrated.sample.path }
-      : entry;
-    assert(
-      isDeepStrictEqual(migrated.entries.get(id), expected),
-      'An original desktop entry is missing or changed after migration.'
+function verifyDesktopEntries(old, migrated, replacement) {
+  if (replacement) {
+    assert.equal(
+      replacement.target.id,
+      replacement.source.id,
+      'The original desktop entry for the factory sample was replaced.'
     );
+  }
+  for (const [id, entry] of old.entries) {
+    const actual = migrated.entries.get(id);
+    const expected =
+      id === replacement?.source.id ? { ...entry, contentId: actual.contentId, body: replacement.target.path } : entry;
+    assert(isDeepStrictEqual(actual, expected), 'An original desktop entry is missing or changed after migration.');
   }
 }
 
@@ -539,8 +643,10 @@ export function verifyMacCrossSchema(path, evidence, phase, first) {
   assert.equal(active.schema, targetSchema, 'Unexpected migrated schema.');
   assert.equal(active.appearance, base.appearance, 'Migrated appearance differs from the prior workspace.');
   assert.deepEqual(active.probes, base.probes, 'Migrated probe contents differ from the prior workspace.');
-  verifyMacBodyPreservation(original, migrated, sample);
-  verifyMacDesktopEntries(original, migrated);
+  assert.equal(migrated.sample.sha256, sample.currentSha256, 'Unexpected migrated factory sample digest.');
+  const replacement = { source: original.sample, target: migrated.sample };
+  verifyBodyPreservation(original, migrated, replacement);
+  verifyDesktopEntries(original, migrated, replacement);
   if (phase === 'reopen') checkMacReopen(active, first, stable);
   return {
     phase,
@@ -564,11 +670,11 @@ function main([source, output, ...rest]) {
     return prior ? { ...receipt, firstReceiptSha256: sha256(prior) } : receipt;
   }
   if (source === 'capture-cross-schema' || source === 'verify-cross-schema') {
-    const [pinPath, baselinePath, ...extra] = rest;
+    const [pinPath, baselinePath, firstPath, ...extra] = rest;
     const capture = source === 'capture-cross-schema';
     assert(
-      output && pinPath && (capture ? !baselinePath : baselinePath) && !extra.length,
-      'Usage: migration-fixture.mjs <capture-cross-schema|verify-cross-schema> <workspace> <installer-pair.json> [pre-upgrade.json]'
+      output && pinPath && (capture ? !baselinePath && !firstPath : baselinePath) && !extra.length,
+      'Usage: migration-fixture.mjs <capture-cross-schema|verify-cross-schema> <workspace> <installer-pair.json> [pre-upgrade.json [first.json]]'
     );
     const pinBytes = readFileSync(pinPath);
     const pin = JSON.parse(pinBytes);
@@ -581,7 +687,16 @@ function main([source, output, ...rest]) {
       installerPairSha256,
       'The baseline points to a different installer-pair receipt.'
     );
-    return { installerPairSha256, baselineSha256: sha256(before), ...verifyCrossSchemaUpgrade(output, pin, baseline) };
+    const baselineSha256 = sha256(before);
+    const stable = { installerPairSha256, baselineSha256 };
+    if (!firstPath) return { ...stable, ...verifyCrossSchemaUpgrade(output, pin, baseline) };
+    const prior = readFileSync(firstPath);
+    const first = JSON.parse(prior);
+    assert(
+      first?.installerPairSha256 === installerPairSha256 && first.baselineSha256 === baselineSha256,
+      'The first receipt points to a different installer pair or pre-upgrade baseline.'
+    );
+    return { ...stable, firstReceiptSha256: sha256(prior), ...verifyCrossSchemaUpgrade(output, pin, baseline, first) };
   }
   if (source === 'verify') {
     const [fixture, phase, preRunDigest, ...extra] = rest;
