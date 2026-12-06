@@ -27,7 +27,7 @@ import {
 /**
  * 主干保护：三档与审批阶段配置（ADMIN-US-243）。三个 Playwright 项目跑同一份文件（AC#13：结果、文案与 testid 一致，任一端缺入口即失败）。
  * 变更请求、批准与合并的前置数据经命令入口准备（与界面上的推送、送审同一条写路径）；「主干保护」页的操作走界面。
- * AC#12（改档与合并、批准的提交先后）的验证层级是服务端，见 `src/server/protection-policy.spec.ts`。
+ * AC#12（改档与合并、批准的提交先后）的验证层级是服务端，见 `src/server/protection-policy.spec.ts` 与真实 PostgreSQL 上的 `src/server/repository.integration.spec.ts`。
  */
 
 type Level = 'none' | 'review' | 'staged';
@@ -286,7 +286,7 @@ test('改为无需审核：确认框写明由需要审核改为无需审核、2 
   await editorSide.context.close();
 });
 
-test('改为无需审核之后的两条变更请求：列表上两条都标出预览待刷新；直接调用被拒、没有自动合并；合并者打开即重算之后已批准的那条不需要批准即可合并，退回修改的那条仍被拦下、合并入口写明原因，讨论都还在（AC#3；打开即重算随 ADMIN-US-262 步骤三）', async ({
+test('改为无需审核之后的两条变更请求：列表上两条都标出预览待刷新；直接调用被拒、没有自动合并；停在两条变更请求页上的合并者不刷新即看到批准与合并同时停用并写明合并预览已过期；合并者打开即重算之后已批准的那条不需要批准即可合并，退回修改的那条仍被拦下、合并入口写明原因，讨论都还在（AC#3；打开即重算随 ADMIN-US-262 步骤三）', async ({
   page,
   browser,
   baseURL,
@@ -315,11 +315,27 @@ test('改为无需审核之后的两条变更请求：列表上两条都标出�
     required: true,
     mentions: []
   });
+  // 改档之前，合并者在两个标签页里分别停在这两条变更请求上（停留期间不自动重算，ADMIN-US-262 步骤三）
+  await openPr(mergerSide.page, `${approved.title} · 待审核`);
+  const mergerBlocked = await secondTab(mergerSide.page);
+  await openPr(mergerBlocked, `${blocked.title} · 待审核`);
   // 管理员改为无需审核
   await login(page, admin);
   await openProtection(page);
   await radio(page, 'none').check();
   await saveProtection(page, 2);
+  // 变更请求页：两条都不刷新即标出预览待刷新，批准与合并同时停用并写明合并预览已过期的原因
+  for (const [tab, request] of [
+    [mergerSide.page, approved],
+    [mergerBlocked, blocked]
+  ] as const) {
+    await expect(staleMarker(tab, request.id, 'page')).toBeVisible(recomputed);
+    for (const action of ['pr-approve', 'pr-merge']) {
+      await expect(tab.getByTestId(action)).toHaveAttribute('data-disabled-reason', 'preview-stale');
+      await expect(tab.getByTestId(`${action}-reason`)).toHaveText('合并预览待刷新，刷新之后才能批准与合并');
+    }
+  }
+  await mergerBlocked.close();
   // 界面：变更请求列表上两条都标出预览待刷新（ADMIN-US-262 步骤三：打开之前不重算，打开变更请求页时有权的人才触发重算）
   await enterWorkbench(mergerSide.page);
   await openView(mergerSide.page, '变更请求');

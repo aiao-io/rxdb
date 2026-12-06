@@ -9,22 +9,31 @@ import {
   accountContext,
   accountMenu,
   act,
+  actionIcon,
   bilingual,
   branchChip,
   createRecord,
+  editor,
   enterWorkbench,
+  entityTab,
   exchangeCommit,
   failGrants,
+  field,
   freshOtp,
+  insertCategory,
   login,
+  mergedElsewhere,
   offlineShellCached,
   openView,
+  rowOf,
   rows,
   scope,
   secondTab,
   syncAction,
   t,
-  type Account
+  type Account,
+  type SceneNode,
+  type TableCanvas
 } from '../support/index.js';
 
 /**
@@ -110,6 +119,64 @@ async function expectEntries(page: Page, held: readonly Permission[], prId: stri
   await expect(page.getByTestId('pr-comment-required')).toHaveCount(allows(held, 'mark-required') ? 1 : 0);
 }
 
+/**
+ * 实体页列表第 `row` 行（从 1 起）操作列里的图标名（去重、排序）：图标画在画布上，按场景树读；没有操作列时为空。
+ * 功能权限表「写数据」一行的行级入口：查看（`view-action`）人人都有，删除（`delete-action`）只在有编辑权时出现。
+ */
+async function rowActions(page: Page, row: number): Promise<string[]> {
+  return editor(page)
+    .locator('canvas')
+    .first()
+    .evaluate(async (element, target) => {
+      const table = (element as unknown as TableCanvas).__vtable__!;
+      const col = Array.from({ length: table.colCount }, (_, i) => i).find(
+        c => table.getHeaderField(c, 0) === 'actions'
+      );
+      if (col === undefined) return [];
+      table.scrollToCell({ col, row: target });
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const names = new Set<string>();
+      const visit = (node: SceneNode): void => {
+        if (node.name?.endsWith('-action')) names.add(node.name);
+        node.forEachChildren(visit);
+      };
+      visit(table.scenegraph.getCell(col, target));
+      return [...names].sort();
+    }, row);
+}
+
+/**
+ * 断言实体页的写入口（新增、编辑、删除）与功能权限表「写数据」一行相符：有编辑权时有「+ 新增」、行上有删除、详情以编辑方式打开（字段可改、有保存）；
+ * 没有时没有新增、行上只有查看、详情以查看方式打开（字段只读、没有保存），列表上方常驻写明角色的只读说明。`name` 是主干上一条分类的名称。
+ */
+async function expectWriteEntries(page: Page, held: readonly Permission[], role: RoleId, name: string) {
+  const write = allows(held, 'write');
+  await entityTab(page, '资产分类');
+  const row = await rowOf(page, '资产分类', 'name', name);
+  await expect(editor(page).getByRole('button', { name: t('+ 新增'), exact: true })).toHaveCount(write ? 1 : 0);
+  const readonly = page.getByTestId('space-entity-readonly');
+  if (write) await expect(readonly).toHaveCount(0);
+  else await expect(readonly).toContainText(t(roleLabel(role)));
+  await expect.poll(() => rowActions(page, row)).toEqual(write ? ['delete-action', 'view-action'] : ['view-action']);
+  // 编辑：打开详情，有编辑权时是编辑方式（字段可改、有保存），否则是查看方式
+  const view = await actionIcon(page, 'view-action', row);
+  await page.mouse.click(view.x, view.y);
+  const dialog = page.getByRole('dialog');
+  const nameField = field(page, '分类名');
+  await expect(async () => {
+    const input = nameField.locator('input');
+    expect((await input.count()) ? await input.inputValue() : await nameField.innerText()).toContain(name);
+  }).toPass();
+  await expect(nameField.locator('input:not([readonly]):not([disabled])')).toHaveCount(write ? 1 : 0);
+  await expect(dialog.getByRole('button', { name: t('保存'), exact: true })).toHaveCount(write ? 1 : 0);
+  if (write) await dialog.getByRole('button', { name: t('关闭'), exact: true }).click();
+  else await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+}
+
+/** 「我的修改」页底部的推送按钮。 */
+const myChangesPush = (page: Page) => page.getByTestId('my-changes').getByTestId('my-changes-action');
+
 /** 无权访问页（门的说明页）。 */
 const deniedPage = (page: Page) => page.getByTestId('space-unavailable');
 
@@ -178,6 +245,46 @@ for (const role of ['reviewer', 'editor', 'merger', 'admin'] as const satisfies 
     }
   );
 
+for (const role of ['viewer', 'reviewer', 'editor', 'merger', 'admin'] as const satisfies readonly RoleId[])
+  test(
+    `${roleLabel(role)}在实体页与「我的修改」页：新增、编辑、删除入口与推送逐项与功能权限表相符（没有编辑权时推送保留、可聚焦但不可用并读出原因；有编辑权时保存一条修改后推送可用）（AC#2、AC#8）`,
+    bilingual,
+    async ({ page, browser, baseURL, request }) => {
+      test.slow();
+      // 无需审核的工作台：管理员绕过界面把一条分类合并进主干，实体页上有一行可以核对行级的编辑与删除入口
+      const fixture = await roleFixture(request, 0, 'none');
+      const name = `角色显隐-${randomUUID().slice(0, 8)}`;
+      const seeder = await enterAs(browser, baseURL, fixture.accounts.admin);
+      await mergedElsewhere(seeder.page, fixture, fixture.accounts.admin.id, name, insertCategory(name));
+      await seeder.context.close();
+      const held = fixture.permissions[role] as Permission[];
+      await login(page, await freshOtp(request, fixture.accounts[role]));
+      await enterWorkbench(page);
+      await expectWriteEntries(page, held, role, name);
+      const push = myChangesPush(page);
+      if (allows(held, 'push')) {
+        // 有编辑权：保存一条修改之后，同步按钮与「我的修改」页底部的推送都可用
+        await createRecord(page, '资产分类', { 分类名: `${roleLabel(role)}的分类-${randomUUID().slice(0, 6)}` });
+        await expect(syncAction(page)).toHaveAttribute('data-action', 'push', { timeout: 15_000 });
+        await openView(page, '我的修改');
+        await expect(push).toHaveAttribute('data-action', 'push', { timeout: 15_000 });
+        await expect(push).not.toHaveAttribute('aria-disabled', 'true');
+        await expect(push).not.toHaveAttribute('data-disabled-reason', /.*/);
+        return;
+      }
+      // 没有编辑权：同步按钮不出现推送；页底的推送保留、可聚焦但不可用，读屏读出没有编辑权
+      await expect(syncAction(page)).not.toHaveAttribute('data-action', 'push');
+      await openView(page, '我的修改');
+      await expect(push).toHaveAttribute('data-action', 'push');
+      await expect(push).toHaveAttribute('aria-disabled', 'true');
+      await expect(push).toHaveAttribute('data-disabled-reason', 'no-edit');
+      await push.focus();
+      await expect(push).toBeFocused();
+      const reason = page.locator(`[id="${await push.getAttribute('aria-describedby')}"]`);
+      await expect(reason).toContainText(t('你在工作台是{v0}，没有编辑权', { v0: t(roleLabel(role)) }));
+    }
+  );
+
 test(
   '自定义成员（查看、评论、合并权）：有评论与合并到主干，没有写入口、批准与「设置」组（AC#2）',
   bilingual,
@@ -205,6 +312,13 @@ test(
     await expectEntries(page, custom, prId);
     await openView(page, '分支');
     await expect(page.getByRole('button', { name: t('+ 新增'), exact: true })).toHaveCount(0);
+    // 「我的修改」页底部的推送：自定义成员没有编辑权，保留、可聚焦但不可用，原因码是没有编辑权
+    await openView(page, '我的修改');
+    await expect(myChangesPush(page)).toHaveAttribute('data-action', 'push');
+    await expect(myChangesPush(page)).toHaveAttribute('aria-disabled', 'true');
+    await expect(myChangesPush(page)).toHaveAttribute('data-disabled-reason', 'no-edit');
+    await myChangesPush(page).focus();
+    await expect(myChangesPush(page)).toBeFocused();
     await admin.context.close();
     await author.context.close();
   }
