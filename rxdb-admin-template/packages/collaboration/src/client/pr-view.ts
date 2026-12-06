@@ -73,7 +73,7 @@ import {
 import { personName, shortId, timeElement } from './format.js';
 import { icon, type IconName } from './icons.js';
 import { fieldText } from './labels.js';
-import { readOnlyRecords, titleOf } from './records-view.js';
+import { cellText, readOnlyRecords, titleOf } from './records-view.js';
 import { workbenchPath } from './space-directory.js';
 import { sendSubmit, submitStopped, type SubmitAgain, type SubmitOutcome } from './submit-command.js';
 import { confirmSubmit } from './submit-dialog.js';
@@ -2040,7 +2040,10 @@ export class PullRequestView {
     }
     return hints;
   }
-  /** 评论锚定的候选版本：展开时才读取候选内容并渲染该记录。 */
+  /**
+   * 评论锚定的候选版本：展开时才读取候选内容并渲染该记录。锚在字段上时先写那份合并预览里这个字段的值（`thread-anchored-value`，与差异表
+   * 同一套单元格写法，ADMIN-US-255）——讨论锚在更新前的预览上（历史位置，ADMIN-US-257 AC#6）时就是更新前那份预览里的值。
+   */
   private anchoredVersion(thread: Thread, candidateId: string, recordId: string) {
     const { details, open } = lazyDetails(`thread-version:${thread.id}`, this.disclosures);
     details.append(element('summary', '查看评论锚定版本', 'cursor-pointer text-xs font-medium text-base-content/70'));
@@ -2051,12 +2054,15 @@ export class PullRequestView {
       details.append(loading());
       return details;
     }
-    const record = candidate.records[recordId];
+    const record = rowAt(candidate.records, recordId);
     const body = element('div', '', 'mt-2 space-y-2');
-    body.append(
-      userElement('p', valueText(thread.field ? record?.fields[thread.field] : record), 'text-sm font-mono break-all'),
-      readOnlyRecords(record ? { [recordId]: record } : {}, schema)
-    );
+    const value =
+      thread.field && record ?
+        cellText(schema, candidate.records, record.entity, thread.field, record.fields[thread.field])
+      : valueText(record);
+    const shown = userElement('p', value, 'text-sm break-all');
+    shown.dataset['testid'] = 'thread-anchored-value';
+    body.append(shown, readOnlyRecords(record ? { [recordId]: record } : {}, schema));
     details.append(body);
     return details;
   }
@@ -2167,6 +2173,9 @@ export class PullRequestView {
     );
     box.id = `thread-${thread.id}`;
     box.tabIndex = -1;
+    // 当前版本还是历史位置（锚在更早的一份合并预览上，例如更新分支之前的，ADMIN-US-257 AC#6）、是否已解决，供用例按属性断言
+    box.dataset['position'] = thread.candidateId === pr.candidateId ? 'current' : 'history';
+    box.dataset['resolved'] = String(thread.resolved);
     const flags = element('div', '', 'flex flex-wrap items-center gap-2');
     if (thread.required) flags.append(badge('必须处理', 'error'));
     flags.append(

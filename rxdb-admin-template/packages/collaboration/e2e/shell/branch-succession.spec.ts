@@ -358,3 +358,117 @@ test(
     await admin.context.close();
   }
 );
+
+test(
+  '更新前合并预览上的讨论：评论与已解决的必须处理讨论仍在原处、标为历史位置，展开看到更新前那份预览里的值；必须处理的讨论因结果变化重新打开、合并条件写明未满足；新评论定位到新的合并预览（AC#6，按 D-30 只在 React 上验收）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.setTimeout(300_000);
+    const fixture = await roleFixture(page.request);
+    const space = fixture.workbench;
+    const { admin: adminAccount, editor, reviewer } = fixture.accounts;
+    const suffix = randomUUID().slice(0, 6);
+    const owner = await accountContext(browser, baseURL, editor);
+    const admin = await accountContext(browser, baseURL, adminAccount);
+    const advanceMain = async (title: string, changes: Parameters<typeof mergedElsewhere>[4]) => {
+      const { policy } = await state(admin.page, fixture, space);
+      await act(admin.page, space, { type: 'policy', stages: [], expectedVersion: policy.version });
+      await mergedElsewhere(admin.page, fixture, adminAccount.id, title, changes);
+      await act(admin.page, space, {
+        type: 'policy',
+        stages: [{ id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] }],
+        expectedVersion: policy.version + 1
+      });
+    };
+    const catId = randomUUID();
+    const seed = `讨论原名-${suffix}`;
+    await advanceMain(`讨论种子-${suffix}`, insertCategory(seed, catId));
+    const title = `讨论分支-${suffix}`;
+    const only = `讨论仅分支-${suffix}`;
+    const branch = await pushedElsewhere(owner.page, fixture, editor.id, title, [
+      ...renameCategory(catId, seed, '更新前的取值'),
+      ...insertCategory(only)
+    ]);
+    const prId = randomUUID();
+    await act(owner.page, space, {
+      type: 'submit',
+      id: prId,
+      taskId: branch.taskId,
+      title,
+      description: '',
+      expectedSource: branch.source
+    });
+    const prRow = async () =>
+      (
+        await rows<{ candidate_id: string; revision: number }>(
+          owner.page,
+          fixture,
+          `admin_prs?${scope(space)}&id=eq.${prId}&select=candidate_id,revision`
+        )
+      )[0];
+    const before = (await prRow()).candidate_id;
+    const thread = (id: string, candidateId: string, required: boolean, body: string) =>
+      act(admin.page, space, {
+        type: 'thread',
+        id,
+        prId,
+        candidateId,
+        recordId: catId,
+        field: 'name',
+        body,
+        required,
+        mentions: []
+      });
+    const [comment, required, fresh] = [randomUUID(), randomUUID(), randomUUID()];
+    await thread(comment, before, false, '这个名称要再核对');
+    await thread(required, before, true, '名称必须与台账一致');
+    await act(admin.page, space, { type: 'resolve_thread', threadId: required, resolved: true, expectedRevision: 0 });
+    // 主干把同一字段改成别的值；作者更新时用主干的，接替分支不再改这个字段
+    await advanceMain(`讨论主干改名-${suffix}`, renameCategory(catId, seed, '主干的取值'));
+    const head = (await state(owner.page, fixture, space)).head;
+    await act(owner.page, space, {
+      type: 'succeed',
+      id: randomUUID(),
+      taskId: branch.taskId,
+      expectedHead: branch.source,
+      base: head,
+      commits: [exchangeCommit(randomUUID(), head, editor.id, title, insertCategory(only))]
+    });
+    const regenerated = await act(owner.page, space, {
+      type: 'candidate',
+      prId,
+      expectedRevision: (await prRow()).revision,
+      resolutions: []
+    });
+    expect(regenerated['reopenedThreads']).toEqual([required]);
+    const after = (await prRow()).candidate_id;
+    expect(after).not.toBe(before);
+
+    await login(page, reviewer);
+    await openPr(page, `${title} · ${t('待审核')}`);
+    const commentBox = page.locator(`#thread-${comment}`);
+    await expect(commentBox).toHaveAttribute('data-position', 'history', { timeout: 30_000 });
+    await expect(commentBox).toContainText(t('历史位置'));
+    await commentBox.locator('summary', { hasText: t('查看评论锚定版本') }).click();
+    await expect(commentBox.getByTestId('thread-anchored-value')).toHaveText('更新前的取值', { timeout: 30_000 });
+    const requiredBox = page.locator(`#thread-${required}`);
+    await expect(requiredBox).toHaveAttribute('data-position', 'history');
+    await expect(requiredBox).toHaveAttribute('data-resolved', 'false');
+    await expect(requiredBox).toContainText(t('未解决'));
+    await requiredBox.locator('summary', { hasText: t('查看评论锚定版本') }).click();
+    await expect(requiredBox.getByTestId('thread-anchored-value')).toHaveText('更新前的取值', { timeout: 30_000 });
+    await expect(page.locator('[data-testid="merge-condition"][data-condition="threads"]')).toHaveAttribute(
+      'data-state',
+      'unmet'
+    );
+    // 对同一字段发一条新评论：定位到新的合并预览
+    await thread(fresh, after, false, '更新后再看一次');
+    const freshBox = page.locator(`#thread-${fresh}`);
+    await expect(freshBox).toHaveAttribute('data-position', 'current', { timeout: 30_000 });
+    await expect(freshBox).toContainText(t('当前版本'));
+    await freshBox.locator('summary', { hasText: t('查看评论锚定版本') }).click();
+    await expect(freshBox.getByTestId('thread-anchored-value')).toHaveText('主干的取值', { timeout: 30_000 });
+    await owner.context.close();
+    await admin.context.close();
+  }
+);

@@ -753,6 +753,10 @@ describe('最终候选与讨论的按需内容', () => {
     store.threads['thread'] = [event, { ...event, id: 'second', action: 'resolve_thread' }];
     root = draw();
     expect(details(root, 'thread-version:thread').textContent).toContain('Final');
+    // 锚在字段上：先写那份合并预览里这个字段的值（单元格写法，ADMIN-US-257 AC#6 的「当时的值」）
+    expect(
+      details(root, 'thread-version:thread').querySelector('[data-testid="thread-anchored-value"]')!.textContent
+    ).toBe('Final');
     const history = [...details(root, 'thread-history:thread').querySelectorAll('li')].map(node => node.textContent);
     expect(history).toHaveLength(2);
     // 操作者显示成员邮箱，做了什么取审计事件文案登记表的句子（ADMIN-US-259）
