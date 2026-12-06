@@ -3021,8 +3021,6 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
 
-  rxdb-admin-template/apps/angular-e2e: {}
-
   rxdb-admin-template/apps/react:
     dependencies:
       '@aiao/rxdb':
@@ -3086,8 +3084,6 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
-
-  rxdb-admin-template/apps/react-e2e: {}
 
   rxdb-admin-template/apps/vue:
     dependencies:
@@ -3161,8 +3157,6 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
-
-  rxdb-admin-template/apps/vue-e2e: {}
 
   rxdb-admin-template/packages/collaboration:
     dependencies:
