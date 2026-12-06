@@ -6,10 +6,12 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { test } from 'node:test';
+import worker from '../../apps/api/src/local-first-worker.ts';
 import { startNodeServer } from '../../apps/api/src/node-server.ts';
 
 const root = resolve(import.meta.dirname, '../../apps/web/dist/browser');
 const password = 'browser-owner-password';
+const bootstrapSecret = 'installation-browser-test-bootstrap-secret';
 const actor = '12345678-1234-4234-8234-123456789012';
 const types = {
   '.js': 'text/javascript',
@@ -31,6 +33,21 @@ async function fixture(managed) {
   const front = createServer((incoming, outgoing) => {
     void (async () => {
       const path = new URL(incoming.url, 'http://localhost').pathname;
+      if (path === '/functions/v1/admin-api' && incoming.method === 'POST') {
+        const chunks = [];
+        for await (const chunk of incoming) chunks.push(chunk);
+        const action = JSON.parse(Buffer.concat(chunks).toString());
+        if (!granted || incoming.headers.authorization !== 'Bearer browser-session') {
+          outgoing.writeHead(403).end();
+          return;
+        }
+        if (action.method !== 'GET' || action.path.split('?')[0] !== 'users') {
+          outgoing.writeHead(404).end();
+          return;
+        }
+        outgoing.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ users: [user] }));
+        return;
+      }
       if (path.startsWith('/auth/') || path.startsWith('/rest/')) {
         let value = [];
         if (path.endsWith('/media_bootstrap_admin')) {
@@ -40,7 +57,15 @@ async function fixture(managed) {
         if (path.endsWith('/media_admin_authorized')) value = granted;
         if (path.endsWith('/auth/v1/admin/users')) value = { users: [user], total: 1 };
         if (path.endsWith('/auth/v1/user')) value = user;
-        if (path.endsWith('/auth/v1/token')) value = { access_token: 'browser-session', expires_in: 3600, user };
+        if (path.endsWith('/auth/v1/token'))
+          value = {
+            access_token: 'browser-session',
+            refresh_token: 'browser-refresh',
+            token_type: 'bearer',
+            expires_in: 3600,
+            expires_at: Math.floor(Date.now() / 1000) + 3600,
+            user
+          };
         outgoing.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(value));
         return;
       }
@@ -55,23 +80,34 @@ async function fixture(managed) {
           headers,
           ...(chunks.length ? { body: Buffer.concat(chunks) } : {})
         });
-        outgoing
-          .writeHead(response.status, Object.fromEntries(response.headers))
-          .end(Buffer.from(await response.arrayBuffer()));
+        const bytes = Buffer.from(await response.arrayBuffer());
+        outgoing.writeHead(response.status, Object.fromEntries(response.headers)).end(bytes);
         return;
       }
-      const file =
-        path === '/admin/' ? '/admin/index.html'
-        : ['/', '/create', '/images', '/providers'].includes(path) ? '/index.html'
-        : path;
-      outgoing
-        .writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' })
-        .end(await readFile(join(root, file)));
+      if (path.startsWith('/admin/')) {
+        const response = await worker.fetch(new Request(new URL(path, 'http://localhost')), {
+          ASSETS: {
+            async fetch(request) {
+              const file = new URL(request.url).pathname;
+              return new Response(await readFile(join(root, file)), {
+                headers: { 'content-type': types[extname(file)] ?? 'application/octet-stream' }
+              });
+            }
+          }
+        });
+        const bytes = Buffer.from(await response.arrayBuffer());
+        outgoing.writeHead(response.status, Object.fromEntries(response.headers)).end(bytes);
+        return;
+      }
+      const file = ['/', '/create', '/images', '/providers'].includes(path) ? '/index.html' : path;
+      const bytes = await readFile(join(root, file));
+      outgoing.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' }).end(bytes);
     })().catch(() => outgoing.writeHead(404).end());
   });
   const origin = await listen(front);
   const api = await startNodeServer({
     MEDIA_DATA_DIRECTORY: directory,
+    MEDIA_INSTALLATION_BOOTSTRAP_SECRET: bootstrapSecret,
     MEDIA_PUBLIC_ORIGIN: origin,
     PORT: '0',
     ...(managed ?
@@ -102,8 +138,9 @@ for (const managed of [true, false])
     try {
       await page.goto(server.origin);
       await page.getByRole('heading', { name: '首次初始化', exact: true }).waitFor();
-      assert.equal(new URL(page.url()).pathname, '/admin/');
+      assert.equal(new URL(page.url()).pathname, '/admin/users');
       assert.equal(await page.getByLabel('安装凭据', { exact: true }).count(), 0);
+      await page.getByLabel('部署初始化密钥').fill(bootstrapSecret);
       if (!managed) {
         await page.getByLabel('Supabase URL', { exact: true }).fill(server.origin);
         await page.getByLabel('公开 Key', { exact: true }).fill('sb_publishable_fixture');
@@ -124,7 +161,12 @@ for (const managed of [true, false])
       await page.getByLabel('密码', { exact: true }).fill(password);
       await page.getByRole('button', { name: '登录后台', exact: true }).click();
       await page.getByRole('heading', { name: '用户列表', exact: true }).waitFor();
-      await page.getByRole('button', { name: '退出登录', exact: true }).click();
+      const shell = page.getByTestId('admin-shell');
+      assert.equal(await shell.evaluate(element => getComputedStyle(element).display), 'flex');
+      const skipLink = shell.locator('.admin-skip-link');
+      assert.equal(await skipLink.evaluate(element => getComputedStyle(element).position), 'absolute');
+      await page.getByRole('button', { name: /^账户菜单/ }).click();
+      await page.getByRole('menuitem', { name: '退出登录', exact: true }).click();
       await page.getByRole('heading', { name: '管理员登录', exact: true }).waitFor();
       const status = await (await page.request.get(`${server.origin}/api/installation`)).json();
       assert.equal(status.initialized, true);
