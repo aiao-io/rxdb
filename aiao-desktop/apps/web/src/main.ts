@@ -12,7 +12,6 @@ import { destroyGithubAppI18n } from './app/i18n/github-app-i18n';
 import { DESKTOP_LAYOUT_SESSION_ID } from './app/services/browser-session-restore';
 import { NATIVE_EXIT_HOST } from './app/services/native-exit';
 import { NATIVE_UPDATE_HOST } from './app/services/native-update';
-import { startNgswPrefetch } from './app/services/ngsw-prefetch';
 
 const native = isNativeDesktop(location.href);
 // Finder 与连库并行预热，加载失败交由窗口自己的装载流程报告。
@@ -55,11 +54,20 @@ try {
   if (nonce) config.providers.push({ provide: CSP_NONCE, useValue: nonce });
   const appRef = await bootstrapApplication(App, config);
   // 网页版：普通 tab 只暖首屏缓存；安装版（「在应用中打开」/安装事件）再按 ngsw.json 全量预取。
-  if (!native && !import.meta.env.DEV) startNgswPrefetch();
+  if (!native && !import.meta.env.DEV) {
+    let installed = false;
+    const rememberInstall = () => (installed = true);
+    window.addEventListener('appinstalled', rememberInstall, { once: true });
+    void import('./app/services/ngsw-prefetch')
+      .then(({ startNgswPrefetch }) => startNgswPrefetch(installed))
+      .catch(console.warn)
+      .finally(() => window.removeEventListener('appinstalled', rememberInstall));
+  }
   appRef.onDestroy(() => {
     destroyGithubAppI18n();
     destroyDesktopI18n();
   });
 } catch (error) {
+  if (native) window.dispatchEvent(new Event('aiao-native-startup-failed'));
   console.error(error);
 }

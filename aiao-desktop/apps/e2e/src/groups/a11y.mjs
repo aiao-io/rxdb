@@ -3,6 +3,7 @@ import { expect } from 'playwright/test';
 
 import { checkClockAccessibility } from './clock-alarms.mjs';
 import { checkLocalChatAccessibility } from './local-chat.mjs';
+import { openFailedNativeEntry } from './native-startup-recovery.mjs';
 import { checkResourceAccessibility } from './offline-resources.mjs';
 import { checkActivityAccessibility } from './runtime-activity.mjs';
 
@@ -158,6 +159,7 @@ const KEYS = [
   'a11y.resources.noViolations',
   'a11y.widgets.keyboardControls',
   'a11y.compactToolbar.keyboard',
+  'a11y.nativeStartup.keyboardRetry',
   'a11y.widgets.noViolations'
 ];
 
@@ -2202,6 +2204,28 @@ export const a11y = {
       compactToolbar.keyboard = true;
     });
 
+    const nativeStartup = {};
+    await guarded('nativeStartup', nativeStartup, async () => {
+      const failed = await openFailedNativeEntry(session);
+      try {
+        const region = failed.getByRole('region', { name: 'Aiao Desktop could not start' });
+        const retry = region.getByRole('button', { name: 'Retry startup' });
+        await expect(retry).toBeFocused();
+        await expect(retry).toHaveAttribute('tabindex', '0');
+        await expect(failed.locator('app-root')).toHaveAttribute('inert', '');
+        const axe = await new AxeBuilder({ page: failed }).include('#native-startup-problem').analyze();
+        expect(axe.violations.map(violation => violation.id)).toEqual([]);
+        await Promise.all([
+          failed.waitForEvent('framenavigated', frame => frame === failed.mainFrame()),
+          failed.keyboard.press('Space')
+        ]);
+        await expect(retry).toBeFocused();
+        nativeStartup.keyboardRetry = [];
+      } finally {
+        await failed.close();
+      }
+    });
+
     return {
       a11y: {
         tabPath,
@@ -2229,7 +2253,8 @@ export const a11y = {
         voice,
         widgets,
         resources,
-        compactToolbar
+        compactToolbar,
+        nativeStartup
       }
     };
   }

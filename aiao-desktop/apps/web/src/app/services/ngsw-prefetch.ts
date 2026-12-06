@@ -150,7 +150,7 @@ function track(task: Promise<void>): void {
 }
 
 /** 浏览器入口：启动时按显示模式预取一轮；应用安装事件再触发一轮全量。 */
-export function startNgswPrefetch(host: NgswPrefetchHost = browserNgswPrefetchHost): void {
-  track(runNgswPrefetch(host, { full: host.isStandalone() }));
-  host.onAppInstalled(() => track(runNgswPrefetch(host, { full: true })));
+export function startNgswPrefetch(installed: boolean, host: NgswPrefetchHost = browserNgswPrefetchHost): void {
+  track(runNgswPrefetch(host, { full: installed || host.isStandalone() }));
+  if (!installed) host.onAppInstalled(() => track(runNgswPrefetch(host, { full: true })));
 }

@@ -8,7 +8,7 @@ const expect = playwrightExpect.configure({ timeout: 10_000 });
 const config = new URL('../../../tauri/src-tauri/tauri.conf.json', import.meta.url);
 
 /** 对网页正式产物复现 Tauri 的文档策略，只补构建时的脚本哈希与响应时的样式 nonce。 */
-async function installNativePolicy({ page, origin, distRoot }) {
+export async function readNativePolicy({ page, distRoot }) {
   const [html, rawConfig] = await Promise.all([
     readFile(join(distRoot, 'index.html'), 'utf8'),
     readFile(config, 'utf8')
@@ -36,6 +36,12 @@ async function installNativePolicy({ page, origin, distRoot }) {
       return directive;
     })
     .join('; ');
+  return { body, policy };
+}
+
+async function installNativePolicy(session) {
+  const { page, origin } = session;
+  const { body, policy } = await readNativePolicy(session);
   await page.route(`${origin}/?boot=0`, async route => {
     const response = await route.fetch();
     const headers = { ...response.headers(), 'content-security-policy': policy };

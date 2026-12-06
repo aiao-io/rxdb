@@ -61,6 +61,25 @@ function calculatorPath(distRoot) {
   return `/${modules[0][0]}`;
 }
 
+async function pausePrefetchModule(page, distRoot) {
+  for (const name of await readdir(distRoot)) {
+    if (!name.startsWith('chunk-') || !name.endsWith('.js')) continue;
+    if (!(await readFile(join(distRoot, name), 'utf8')).includes(' as startNgswPrefetch}')) continue;
+    const { promise, resolve } = Promise.withResolvers();
+    page.once('close', resolve);
+    await page.route(
+      `**/${name}`,
+      async route => {
+        await promise;
+        await route.continue();
+      },
+      { times: 1 }
+    );
+    return { name, resume: resolve };
+  }
+  throw new Error('缺少独立的 PWA 后台预取模块');
+}
+
 function hasLargeResource(paths) {
   return paths.some(path => path.startsWith('/vendor/') || path.startsWith('/assets/'));
 }
@@ -146,6 +165,7 @@ export const pwa = {
       requests.push(url.pathname);
       if (url.pathname === calcPath) calculatorRequestTypes.push(request.resourceType());
     });
+    const prefetch = await pausePrefetchModule(page, distRoot);
     await session.openDesktop();
     const linkedManifest = await page.locator('link[rel="manifest"]').getAttribute('href');
     const icons = await page.evaluate(
@@ -276,8 +296,10 @@ export const pwa = {
       ![...requests, ...ordinaryPaths].includes(calcPath);
     assert.ok(result.browserKeepsAppsLazy, '普通标签页不应在线请求或缓存尚未打开的计算器');
 
-    /* 仅注入浏览器安装信号；应用自行抓取资源，Worker 和 Cache Storage 不替换，不在线打开计算器。 */
+    /* 后台模块仍在加载时送出安装信号；Worker 和 Cache Storage 不替换，不在线打开计算器。 */
+    assert.ok(requests.includes(`/${prefetch.name}`), '后台预取模块已开始下载');
     await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+    prefetch.resume();
     const installedPaths = await waitForInstalledCache(page, [...desktop.urls, defaultWallpaperPath]);
     result.installedDesktopPrecached =
       calculatorRequestTypes.includes('fetch') && !calculatorRequestTypes.includes('script');

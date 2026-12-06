@@ -280,7 +280,7 @@ describe('runNgswPrefetch', () => {
 describe('startNgswPrefetch', () => {
   it('普通网页启动只做暖缓存，不拉 ngsw.json', async () => {
     const { host, fetchImpl } = createHost({ entryUrls: () => ['/main-a.js'] });
-    startNgswPrefetch(host);
+    startNgswPrefetch(false, host);
     await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledWith('/main-a.js'));
     expect(fetchImpl).not.toHaveBeenCalledWith('ngsw.json');
   });
@@ -290,8 +290,19 @@ describe('startNgswPrefetch', () => {
     fetchImpl.mockImplementation(async (input: string) =>
       input === 'ngsw.json' ? { json: async () => ({ assetGroups: [] }) } : undefined
     );
-    startNgswPrefetch(host);
+    startNgswPrefetch(false, host);
     await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledWith('ngsw.json'));
+  });
+
+  it('模块加载前已收到安装事件时，直接全量预取且不重复监听', async () => {
+    const onAppInstalled = vi.fn();
+    const { host, fetchImpl } = createHost({ onAppInstalled });
+    fetchImpl.mockImplementation(async (input: string) =>
+      input === 'ngsw.json' ? { json: async () => ({ assetGroups: [] }) } : undefined
+    );
+    startNgswPrefetch(true, host);
+    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledWith('ngsw.json'));
+    expect(onAppInstalled).not.toHaveBeenCalled();
   });
 
   it('应用安装事件触发一轮全量预取', async () => {
@@ -304,7 +315,7 @@ describe('startNgswPrefetch', () => {
     fetchImpl.mockImplementation(async (input: string) =>
       input === 'ngsw.json' ? { json: async () => ({ assetGroups: [] }) } : undefined
     );
-    startNgswPrefetch(host);
+    startNgswPrefetch(false, host);
     await vi.waitFor(() => expect(onInstalled).toBeDefined());
     onInstalled?.();
     await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledWith('ngsw.json'));
@@ -314,7 +325,7 @@ describe('startNgswPrefetch', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const { host, fetchImpl } = createHost({ isStandalone: () => true });
     fetchImpl.mockRejectedValue(new Error('boom'));
-    startNgswPrefetch(host);
+    startNgswPrefetch(false, host);
     await vi.waitFor(() =>
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('ngsw prefetch did not complete'), expect.any(Error))
     );

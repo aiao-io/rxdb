@@ -25,6 +25,30 @@
         z-index: 9999;
         background: #000;
       }
+      #native-startup-problem:not([hidden]) {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #1e1e20;
+        color: #fff;
+        font:
+          16px system-ui,
+          sans-serif;
+      }
+      #native-startup-problem button {
+        padding: 8px 16px;
+        border: 1px solid #aaa;
+        border-radius: 6px;
+        background: #fff;
+        color: #181818;
+      }
+      #native-startup-problem button:focus-visible {
+        outline: 2px solid #9dceff;
+        outline-offset: 3px;
+      }
       #boot-splash .bl {
         position: absolute;
         left: 50%;
@@ -58,7 +82,54 @@
       <div class="bar"></div>
     </div>
     <app-root></app-root>
+    <section id="native-startup-problem" aria-labelledby="native-startup-title" hidden>
+      <div>
+        <h1 id="native-startup-title">Aiao Desktop could not start</h1>
+        <p>
+          Retry startup. If the problem persists, reinstall from a verified installer without deleting your workspace.
+        </p>
+        <button tabindex="0" type="button">Retry startup</button>
+      </div>
+    </section>
     <script>
+      {
+        const { protocol, hostname, port, username, password } = new URL(location.href);
+        const native =
+          !port &&
+          !username &&
+          !password &&
+          ((protocol === 'tauri:' && hostname === 'localhost') ||
+            ((protocol === 'http:' || protocol === 'https:') && hostname === 'tauri.localhost'));
+        if (native) {
+          const showStartupProblem = () => {
+            const problem = document.getElementById('native-startup-problem');
+            if (!problem.hidden) return;
+            const retry = problem.querySelector('button');
+            if (/^zh(?:-|$)/i.test(navigator.language)) {
+              problem.lang = 'zh-Hans';
+              problem.querySelector('h1').textContent = 'Aiao Desktop 无法启动';
+              problem.querySelector('p').textContent =
+                '请重试。若仍无法启动，请用已验证的安装包重新安装，不要删除工作区。';
+              retry.textContent = '重试启动';
+            }
+            document.getElementById('boot-splash')?.remove();
+            document.querySelector('app-root').inert = true;
+            retry.addEventListener('click', () => location.reload());
+            problem.hidden = false;
+            retry.focus();
+          };
+          window.addEventListener('aiao-native-startup-failed', showStartupProblem);
+          window.addEventListener(
+            'error',
+            event => {
+              const script = event.target;
+              if (script === document.querySelector('script[src][type="module"]') && script !== null)
+                showStartupProblem();
+            },
+            true
+          );
+        }
+      }
       /* 跳过开机的入口不需要闪屏：解析期摘掉，第一次绘制直接进入桌面。 */
       if (new URLSearchParams(location.search).get('boot') === '0' || /\bnoboot\b/.test(location.hash)) {
         document.getElementById('boot-splash').remove();
