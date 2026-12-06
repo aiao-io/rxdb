@@ -241,11 +241,6 @@ describe('源码扫描：不得另写由权限名组成的数组字面量（AC#8
    * `dev-test` 与三端 e2e 的夹具服务（ADMIN-US-241 技术笔记）；这一步随构建次序一并改。
    */
   const pending: Readonly<Record<string, string>> = {
-    'scripts/dev/accounts.mjs': '开发种子：改为取自 dist/server/roles.js（ADMIN-US-241 技术笔记）',
-    'packages/collaboration/scripts/e2e-fixtures.mjs':
-      'E2E 夹具里审核者的权限：改为取自角色常量（ADMIN-US-241 技术笔记）',
-    'packages/collaboration/scripts/workspace-growth-benchmark.mjs':
-      '容量基准里的成员权限：改为由审核者常量得出（ADMIN-US-241 技术笔记）',
     'packages/collaboration/e2e/validation/page/space.ts':
       '技术验证页的授权桩：改为引用 model.ts 的 permissions（ADMIN-US-226）'
   };

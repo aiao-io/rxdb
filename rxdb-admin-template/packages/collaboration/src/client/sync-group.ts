@@ -9,8 +9,8 @@
  * 「检查更新」（`sync-check`）。不可用的按钮用 `aria-disabled` 保留焦点，经 `aria-describedby` 读出原因与下一步；点击时再按
  * 原因表判一次，被拦下不发请求、不计一轮；进行中另带 `aria-busy="true"`。每轮结束（成功或失败）`data-sync-round` 加一，并出一条
  * 带轮次号的结果提示，保留到下一轮开始或被关闭。外壳判为移动端时按钮只显示图标与徽标，可访问名称带单位读出待推送与待拉取。
- * 当前分支分叉或有结果不确定的请求时（原因码 `diverged`、`pending-request`，ADMIN-US-232），按钮旁给出前往「我的修改」页需要处理的
- * 入口 `sync-attention-link`。
+ * 当前分支分叉时（原因码 `diverged`，ADMIN-US-232），按钮旁给出前往「我的修改」页需要处理的入口 `sync-attention-link`；结果不确定的
+ * 请求随 D-29 不停用按钮，也不给这个入口。
  * 恢复联网之后的联网提示 `sync-reconnect`（ADMIN-US-252）与结果提示在同一区域、排在它之后：不是一轮，不带轮次。
  * 更新分支的结果提示 `branch-update-result`（ADMIN-US-256）同样不是一轮：比上一轮的结果新，显示时遮住它。
  */
@@ -234,12 +234,12 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
   };
 
   /**
-   * 停用原因指向需要处理时（此分支已分叉、上一次的请求结果不确定，ADMIN-US-232）：前往「我的修改」页需要处理的入口。没有导航时不给。
+   * 停用原因指向需要处理时（此分支已分叉，ADMIN-US-232）：前往「我的修改」页需要处理的入口。没有导航时不给。
    */
   const attentionLink = (state: SyncWorkbenchState): HTMLElement[] => {
     const code = syncActionReason(state)?.code;
     const navigate = options.navigate;
-    if (!navigate || (code !== 'diverged' && code !== 'pending-request')) return [];
+    if (!navigate || code !== 'diverged') return [];
     const node = button('前往需要处理', () => navigate(workbenchPath('my-changes')), false, {
       tone: 'ghost',
       size: 'xs',

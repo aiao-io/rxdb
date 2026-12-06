@@ -912,7 +912,7 @@ test.describe('结果不确定：请求没到服务端、回应丢失（ADMIN-US
   /**
    * 更新已推送的分支，在确认之后注入（`inject` 在确认之前挂上命令入口的拦截）：自动重发按 0.5、1、2 秒退避共 4 次，全部失败之后命令队列
    * 记下待确认记录。返回时不显示成功、停在原分支上、修改一项不少，需要处理里有一条结果未确认的条目（动作「确认结果」「重试」），
-   * 这条分支的推送与再次更新停用并指向这一条。
+   * 这条分支的推送与再次更新不因它停用（D-29：条目只作提示，发出之前先按原幂等键核对）。
    */
   async function updateWithInjection(
     page: Page,
@@ -947,11 +947,11 @@ test.describe('结果不确定：请求没到服务端、回应丢失（ADMIN-US
     await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: '调价' }));
     await expectUnpushed(page, 1);
     await expect(behindCount(page)).toContainText(t('落后 {v0}', { v0: 1 }));
-    // 这条分支的推送与再次更新停用并指向这一条
-    await expect(syncGroup(page).getByTestId('sync-attention-link')).toHaveAttribute('data-code', 'pending-request');
-    await expect(syncAction(page)).toHaveAttribute('aria-disabled', 'true');
-    expect(await describedReason(page, syncAction(page))).toContain(t('这条分支上一次发往云端的操作还没收到结果'));
-    await expect(await updateEntry(page)).toHaveAttribute('data-disabled-reason', 'pending-request');
+    // 这条分支的推送与再次更新不因结果待确认停用，读屏里没有「先确认结果」（D-29）
+    await expect(syncGroup(page).getByTestId('sync-attention-link')).toHaveCount(0);
+    await expect(syncAction(page)).not.toHaveAttribute('aria-disabled', 'true');
+    expect((await describedReason(page, syncAction(page))) ?? '').not.toMatch(/确认结果|confirm the result/i);
+    await expect(await updateEntry(page)).not.toHaveAttribute('data-disabled-reason', 'pending-request');
     await closeBranchMenu(page);
     return { fixture, original };
   }

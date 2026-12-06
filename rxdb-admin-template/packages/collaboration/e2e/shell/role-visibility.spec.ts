@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type CDPSession, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { diffRecords } from '../../src/changes.js';
 import type { Permission } from '../../src/model.js';
@@ -14,6 +14,7 @@ import {
   createRecord,
   enterWorkbench,
   exchangeCommit,
+  failGrants,
   freshOtp,
   login,
   offlineShellCached,
@@ -107,32 +108,6 @@ async function expectEntries(page: Page, held: readonly Permission[], prId: stri
     await expect(page.getByTestId(testid), testid).toHaveCount(allows(held, key) ? 1 : 0);
   await expect(page.getByTestId('pr-comment')).toHaveCount(allows(held, 'comment') ? 1 : 0);
   await expect(page.getByTestId('pr-comment-required')).toHaveCount(allows(held, 'mark-required') ? 1 : 0);
-}
-
-/** 让授权来源的读取（`rxdb_caller_grants()`）返回 503，其余读取照常；返回放开拦截的函数（同 space-entities 的做法）。 */
-async function failGrants(page: Page): Promise<() => Promise<void>> {
-  const cdp: CDPSession = await page.context().newCDPSession(page);
-  let failing = true;
-  cdp.on('Fetch.requestPaused', event => {
-    const request = event.request as { method: string };
-    if (failing && request.method === 'POST')
-      void cdp.send('Fetch.fulfillRequest', {
-        requestId: event.requestId,
-        responseCode: 503,
-        responseHeaders: [
-          { name: 'Content-Type', value: 'application/json' },
-          { name: 'Access-Control-Allow-Origin', value: '*' }
-        ],
-        body: Buffer.from(JSON.stringify({ message: 'Service Unavailable' })).toString('base64')
-      });
-    else void cdp.send('Fetch.continueRequest', { requestId: event.requestId });
-  });
-  await cdp.send('Fetch.enable', { patterns: [{ urlPattern: '*/rest/v1/rpc/rxdb_caller_grants*' }] });
-  return async () => {
-    failing = false;
-    await cdp.send('Fetch.disable');
-    await cdp.detach();
-  };
 }
 
 /** 无权访问页（门的说明页）。 */

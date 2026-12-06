@@ -15,6 +15,7 @@ import {
   expectForbidden,
   expectList,
   expectUnpushed,
+  failGrants,
   failNextCommands,
   firstOpenOnNewDevice,
   freshOtp,
@@ -328,26 +329,60 @@ test(
 );
 
 test(
-  '停用情形（结果不确定）：上一次推送没收到结果时按钮保留在原位、不可用并读出「还没收到结果」与下一步，回车与点击都不发上传、轮次不变（ADMIN-US-227 AC#4 浏览器层）',
+  '反向情形（结果不确定，D-29）：上一次推送没收到结果时同步按钮不停用、读屏里没有「先确认结果」之类的原因；回车照常打开推送确认，确认后先按原幂等键核对上一次，服务端没有收到时照常推送成功（ADMIN-US-227 AC#4 浏览器层）',
   bilingual,
   async ({ page }) => {
     const commands = commandLog(page);
     await editorWithOneEdit(page);
-    // 命令入口连续 4 次不可用（连同自动重发）：这一轮推送停在结果不确定
+    // 命令入口连续 4 次不可用（连同自动重发）：这一轮推送停在结果不确定，请求都没有到服务端
     await failNextCommands(page, { count: 4, status: 503 });
     const result = await pushRound(page);
     await expect(result).toHaveAttribute('data-kind', 'failure');
-    await expect(action(page)).toHaveAttribute('aria-disabled', 'true');
-    await expect(action(page)).toHaveAccessibleDescription(new RegExp(t('这条分支上一次发往云端的操作还没收到结果')));
-    await expect(action(page)).toHaveAccessibleDescription(new RegExp(t('在「我的修改」页的需要处理里确认结果或重试')));
-    const round = await group(page).getAttribute('data-sync-round');
+    await expect(action(page)).toHaveAttribute('data-action', 'push');
+    await expect(action(page)).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(action(page)).not.toHaveAccessibleDescription(/确认结果|confirm the result/i);
+    const round = Number(await group(page).getAttribute('data-sync-round'));
     const before = commands.length;
     await action(page).focus();
     await page.keyboard.press('Enter');
-    await action(page).click({ force: true });
-    await expect(page.getByTestId('push-confirm')).toHaveCount(0);
+    const sheet = page.getByTestId('push-confirm');
+    await expect(sheet).toBeVisible();
+    await sheet.getByTestId('push-confirm-submit').click();
+    await expect(group(page)).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
+    await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success');
+    await expectUnpushed(page, 0);
+    expect(commands.slice(before)).toContain('upload');
+  }
+);
+
+test(
+  '停用情形（从未取到授权）：首次进入时授权读取失败，「我的修改」页底部的推送保留在原位、不可用并读出「还没确认你在工作台的权限」与下一步，回车与点击都不发请求；写入口全部关闭，所以造不出带未推送修改的这一情形（ADMIN-US-227 AC#4 浏览器层）',
+  bilingual,
+  async ({ browser, baseURL, request }) => {
+    const fixture = await roleFixture(request);
+    const context = await browser.newContext({ baseURL });
+    const page = await context.newPage();
+    const commands = commandLog(page);
+    const release = await failGrants(page);
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    await openView(page, '我的修改');
+    const push = page.getByTestId('my-changes-action');
+    await expect(push).toHaveAttribute('data-action', 'push');
+    await expect(push).toHaveAttribute('aria-disabled', 'true', { timeout: 20_000 });
+    await expect(push).toHaveAccessibleDescription(new RegExp(t('还没确认你在工作台的权限')));
+    await expect(push).toHaveAccessibleDescription(new RegExp(t('联网后自动确认，确认后即可推送')));
+    // 写入口全部关闭：实体页没有新增，造不出未推送的修改
+    await openView(page, '分支');
+    await expect(page.getByRole('button', { name: t('+ 新增'), exact: true })).toHaveCount(0);
+    await openView(page, '我的修改');
+    const before = commands.length;
+    await push.focus();
+    await page.keyboard.press('Enter');
+    await push.click({ force: true });
     expect(commands.length).toBe(before);
-    await expect(group(page)).toHaveAttribute('data-sync-round', round!);
+    await release();
+    await context.close();
   }
 );
 
@@ -461,20 +496,20 @@ test(
 );
 
 test(
-  '停用情形（同时满足多种）：上一次推送结果不确定时又断网，只读出优先级更高的「当前离线」，不并列读出「还没收到结果」；回车与点击不发请求、轮次不变（ADMIN-US-227 AC#4 浏览器层）',
+  '停用情形（离线与结果不确定并存）：上一次推送结果不确定时又断网，只读出「当前离线」，没有「先确认结果」之类的原因（D-29）；回车与点击不发请求、轮次不变（ADMIN-US-227 AC#4 浏览器层）',
   bilingual,
   async ({ page }) => {
     const commands = commandLog(page);
     await editorWithOneEdit(page);
     await failNextCommands(page, { count: 4, status: 503 });
     await expect(await pushRound(page)).toHaveAttribute('data-kind', 'failure');
-    const uncertain = new RegExp(t('这条分支上一次发往云端的操作还没收到结果'));
-    await expect(action(page)).toHaveAccessibleDescription(uncertain);
+    // 结果不确定本身不停用按钮（D-29）
+    await expect(action(page)).not.toHaveAttribute('aria-disabled', 'true');
     const round = await group(page).getAttribute('data-sync-round');
     await page.context().setOffline(true);
     await expect(action(page)).toHaveAttribute('aria-disabled', 'true');
     await expect(action(page)).toHaveAccessibleDescription(new RegExp(t('当前离线')));
-    await expect(action(page)).not.toHaveAccessibleDescription(uncertain);
+    await expect(action(page)).not.toHaveAccessibleDescription(/确认结果|confirm the result/i);
     const before = commands.length;
     await action(page).focus();
     await page.keyboard.press('Enter');

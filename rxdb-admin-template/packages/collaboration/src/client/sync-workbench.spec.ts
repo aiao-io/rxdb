@@ -1015,13 +1015,13 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     expect(pull).toMatchObject({ more: 5, added: 2 });
   });
 
-  it('离线时推送与拉取按「离线」停用；结果不确定的请求只停推送', async () => {
+  it('离线时推送与拉取按「离线」停用；结果不确定的请求不停用任何一个（D-29）', async () => {
     const { workbench, controllers } = setup();
     workbench.controller();
     await enterWithEdits(controllers[0], ['a']);
     controllers[0].requests = [request('op-1', 'upload', 'task-1')];
     controllers[0].changed();
-    expect(workbench.state.pushDisabledReason?.code).toBe('pending-request');
+    expect(workbench.state.pushDisabledReason).toBeNull();
     expect(workbench.state.pullDisabledReason).toBeNull();
     controllers[0].online = false;
     controllers[0].changed();
@@ -2049,7 +2049,7 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     expect(controller.openTask).toHaveBeenCalledOnce();
   });
 
-  it('结果不确定的条目由待确认请求现算：只有同一条分支上的推送、另存与合并拦推送；评论那条与别的分支的不拦，但都计入需要处理（AC#4）', async () => {
+  it('结果不确定的条目由待确认请求现算，都计入需要处理；D-29 起都只作提示，同一条分支上的推送也不拦推送（AC#4）', async () => {
     const { workbench, controllers } = setup();
     workbench.controller();
     const controller = controllers[0];
@@ -2065,11 +2065,10 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     expect(workbench.state.pushDisabledReason).toBeNull();
     controller.requests = [...controller.requests, request('mine-op', 'upload', 'task-1', now + 3)];
     controller.changed();
-    expect(workbench.state.pushDisabledReason?.code).toBe('pending-request');
-    expect(workbench.state.pushDisabledReason?.next).toContain('需要处理');
+    expect(workbench.state.pushDisabledReason).toBeNull();
     const mine = workbench.state.attention.find(item => item.id === 'uncertain:mine-op')!;
     expect(mine.actions.map(action => action.id)).toEqual(['confirm', 'retry']);
-    expect(mine.blocks).toBe(true);
+    expect(mine.blocks).toBe(false);
     expect(workbench.state.attention.find(item => item.id === 'uncertain:comment-op')!.blocks).toBe(false);
   });
 
@@ -2482,25 +2481,21 @@ describe('主动作与送审（ADMIN-US-262 步骤二）', () => {
     expect(workbench.state.mainAction).toEqual({ action: 'submit', prId: null, disabledReason: null });
   });
 
-  it('送审的响应丢失、实时已送来审核中的那一条（AC#2）：确认之前主动作（查看变更请求）同样按结果待确认停用，确认之后恢复可用', async () => {
+  it('送审的响应丢失、实时已送来审核中的那一条（AC#2）：确认之前主动作（查看变更请求）与推送都不停用（D-29）', async () => {
     const { workbench, controllers } = setup();
     workbench.controller();
     const controller = controllers[0];
     await onPushedBranch(controller, [], { prs: [{ id: 'cr-1', taskId: 'task-1', status: 'review' }] });
     controller.requests = [request('op-submit', 'submit', 'task-1')];
     controller.changed();
-    expect(workbench.state.mainAction).toMatchObject({
-      action: 'view-change-request',
-      prId: 'cr-1',
-      disabledReason: { code: 'pending-request' }
-    });
-    expect(workbench.state.pushDisabledReason?.code).toBe('pending-request');
+    expect(workbench.state.mainAction).toEqual({ action: 'view-change-request', prId: 'cr-1', disabledReason: null });
+    expect(workbench.state.pushDisabledReason?.code).not.toBe('pending-request');
     controller.requests = [];
     controller.changed();
     expect(workbench.state.mainAction).toEqual({ action: 'view-change-request', prId: 'cr-1', disabledReason: null });
   });
 
-  it('主动作的停用原因沿用停用原因表：离线时停用而查看变更请求照常；这条分支有结果待确认的请求时停用；没有已推送的版本也没有修改时写明没有可送审的修改（AC#7）', async () => {
+  it('主动作的停用原因沿用停用原因表：离线时停用而查看变更请求照常；这条分支有结果待确认的请求时不停用（D-29）；没有已推送的版本也没有修改时写明没有可送审的修改（AC#7）', async () => {
     const { workbench, controllers } = setup();
     workbench.controller();
     const controller = controllers[0];
@@ -2526,9 +2521,9 @@ describe('主动作与送审（ADMIN-US-262 步骤二）', () => {
     controller.online = true;
     controller.requests = [request('op-submit', 'submit', 'task-1')];
     controller.changed();
-    expect(workbench.state.mainAction?.disabledReason?.code).toBe('pending-request');
-    // 送审结果待确认时，这条分支的推送同样停用（AC#2 的响应丢失）
-    expect(workbench.state.pushDisabledReason?.code).toBe('pending-request');
+    expect(workbench.state.mainAction?.disabledReason).toBeNull();
+    // 送审结果待确认时，这条分支的推送同样不停用（AC#2 的响应丢失，D-29：发出之前先核对）
+    expect(workbench.state.pushDisabledReason?.code).not.toBe('pending-request');
   });
 
   it('送审（AC#1）：对话框预填分支名并写明已推送的版本数与云端版本；确认后发 submit（expectedSource 是云端分支头），提示写明进入审核中；不计同步轮次', async () => {
@@ -2735,7 +2730,7 @@ describe('主动作与送审（ADMIN-US-262 步骤二）', () => {
     });
     expect(await workbench.submit()).toEqual({ kind: 'stopped' });
     expect(controller.notify).toHaveBeenCalledWith(expect.stringContaining('送审结果未确认'), 'error');
-    expect(workbench.state.mainAction?.disabledReason?.code).toBe('pending-request');
+    expect(workbench.state.mainAction?.disabledReason).toBeNull();
     expect(workbench.state.attention.map(item => item.kind)).toContain('uncertain');
   });
 
@@ -2751,7 +2746,7 @@ describe('主动作与送审（ADMIN-US-262 步骤二）', () => {
     expect(await workbench.submit()).toEqual({ kind: 'stopped' });
     expect(controller.notify).toHaveBeenCalledWith(expect.stringContaining('送审结果未确认'), 'error');
     expect(controller.notify).not.toHaveBeenCalledWith(expect.stringContaining('送审没有完成'), 'error');
-    expect(workbench.state.mainAction?.disabledReason?.code).toBe('pending-request');
+    expect(workbench.state.mainAction?.disabledReason).toBeNull();
   });
 
   it('送审被明确拒绝、控制器没有留下待确认记录：提示写明送审没有完成，已推送的版本留在分支上', async () => {
@@ -3114,7 +3109,7 @@ describe('合并到主干（ADMIN-US-262 步骤四）', () => {
     expect(confirmSubmit).toHaveBeenCalledOnce();
   });
 
-  it('合并到主干的响应丢失（AC#12）：不显示已合并，提示写明结果未确认、去需要处理里确认；确认之前推送与合并到主干都按结果待确认停用；确认之后按云端显示已合并、没有主动作', async () => {
+  it('合并到主干的响应丢失（AC#12）：不显示已合并，提示写明结果未确认、去需要处理里确认；确认之前推送与合并到主干都不停用（D-29）；确认之后按云端显示已合并、没有主动作', async () => {
     const { workbench, controllers } = setup();
     workbench.controller();
     const controller = controllers[0];
@@ -3132,14 +3127,11 @@ describe('合并到主干（ADMIN-US-262 步骤四）', () => {
       'error'
     );
     expect(workbench.state.branch?.state).toBe('pushed');
-    expect(workbench.state.mainAction).toMatchObject({
-      action: 'merge-to-main',
-      disabledReason: { code: 'pending-request' }
-    });
-    expect(workbench.state.pushDisabledReason?.code).toBe('pending-request');
+    expect(workbench.state.mainAction).toMatchObject({ action: 'merge-to-main', disabledReason: null });
+    expect(workbench.state.pushDisabledReason?.code).not.toBe('pending-request');
     expect(workbench.state.attention.find(item => item.kind === 'uncertain')).toMatchObject({
       branchId: 'task-1',
-      blocks: true
+      blocks: false
     });
     controller.requests = [];
     controller.changed();

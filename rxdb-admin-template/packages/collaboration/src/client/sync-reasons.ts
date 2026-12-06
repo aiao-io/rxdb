@@ -4,9 +4,10 @@
  * @remarks
  * 纯函数，不读任何全局状态；内核把当前现场整理成 {@link SyncReasonState} 交进来，界面只显示这里给出的原因与下一步，
  * 不在各自的界面里另写提示。表可扩展：之后的故事在 {@link table} 里按约定的位置登记原因码（ADMIN-US-236 的 `local-copy` 已登记），
- * 或扩展已有原因码适用的命令，同批改本文件的单测。ADMIN-US-232 登记了 `diverged`，并把 `pending-request` 收窄为当前分支。
+ * 或扩展已有原因码适用的命令，同批改本文件的单测。ADMIN-US-232 登记了 `diverged`。原有的 `pending-request`（结果待确认）随 D-29
+ * 取消：待确认请求不停用任何命令，发出之前先按原幂等键核对（契约 C13）。
  * ADMIN-US-262 加了主动作的两个命令（送审与请求合并 `submit`、步骤四的一键合并 `merge-to-main`），在表末登记 `push-first`、
- * `nothing-to-merge` 与 `nothing-to-submit`，并让会话过期、离线、授权未知、进行中与结果待确认同样适用于它们。
+ * `nothing-to-merge` 与 `nothing-to-submit`，并让会话过期、离线、授权未知与进行中同样适用于它们。
  * ADMIN-US-256 加了「更新分支」（`update`）：沿用表中已有原因码的位置（会话过期与离线只对已登记的分支，本机副本需要修复同拉取，
  * 没推送完的一批版本借 `push-first` 写明先推送），在分叉之后登记 `change-request-open`，并让 `branch-closed` 写明已被接替的分支。
  */
@@ -42,8 +43,6 @@ export interface SyncReasonState {
   readonly schema: 'ok' | 'app-newer' | 'app-older';
   /** 进行中的命令 */
   readonly running: SyncCommand | null;
-  /** 当前分支有会拦同分支命令的结果不确定的请求（已发出、没收到回执，ADMIN-US-232 起按分支判定） */
-  readonly pendingRequest: boolean;
   /** 当前分支有分叉条目（ADMIN-US-232）：本机与云端各有对方没有的版本 */
   readonly diverged: boolean;
   /** 分支已合并、已被接替（ADMIN-US-256：在另一台设备更新过）或已归档；状态由 ADMIN-US-249、ADMIN-US-256、ADMIN-US-253 接入 */
@@ -65,8 +64,7 @@ export interface SyncReasonState {
   readonly localCopy?: { readonly pull: boolean; readonly push: boolean };
   /**
    * 判定「更新分支」要用的现场（ADMIN-US-256）：当前分支是否已在云端登记（仅在此设备的分支离线也能更新）、有没有进行中的变更请求
-   * （审核中，或升级前留下的未送审），以及有没有一批版本记下了待上传还没推送完（本机记录里有待上传、却没有结果待确认的条目时由
-   * `pending-request` 之后的 `push-first` 写明先推送）。只在判定 `update` 时需要；判定 `update` 却没给时按内部错误拒绝
+   * （审核中，或升级前留下的未送审），以及有没有一批版本记下了待上传还没推送完（由 `push-first` 写明先推送）。只在判定 `update` 时需要；判定 `update` 却没给时按内部错误拒绝
    */
   readonly update?: {
     readonly registered: boolean;
@@ -101,7 +99,7 @@ function succeededNext(state: SyncReasonState): string {
 }
 
 const pushOnly = (command: SyncReasonCommand): boolean => command === 'push';
-/** 写操作：推送、主动作的两个命令与更新分支（会话、授权与结果待确认的几行对它们一样适用）。 */
+/** 写操作：推送、主动作的两个命令与更新分支（会话与授权的几行对它们一样适用）。 */
 const writes = (command: SyncReasonCommand): boolean =>
   command === 'push' || command === 'submit' || command === 'merge-to-main' || command === 'update';
 
@@ -120,16 +118,6 @@ function updateFacts(state: SyncReasonState): NonNullable<SyncReasonState['updat
  */
 const needsCloud = (command: SyncReasonCommand, state: SyncReasonState): boolean =>
   command !== 'update' || updateFacts(state).registered;
-
-/** 结果待确认：这条分支上一次发往云端的写操作还没收到回执。查看变更请求同样只认这一行（{@link viewDisabledReason}）。 */
-const pendingRequestRow = {
-  code: 'pending-request',
-  applies: (command: SyncReasonCommand, state: SyncReasonState) => writes(command) && state.pendingRequest,
-  text: () => ({
-    reason: tx('这条分支上一次发往云端的操作还没收到结果'),
-    next: tx('在「我的修改」页的需要处理里确认结果或重试')
-  })
-} as const;
 
 /** 停用原因表：次序就是优先级，按次序取第一条成立的。 */
 const table = [
@@ -195,7 +183,6 @@ const table = [
       next: tx('结束后可用')
     })
   },
-  pendingRequestRow,
   {
     code: 'diverged',
     applies: (command, state) => (pushOnly(command) || command === 'update') && state.diverged,
@@ -241,7 +228,7 @@ const table = [
   },
   {
     // 一键合并到主干（ADMIN-US-262 步骤四）：C12 要求先推送，不组合成「推送并合并到主干」。更新分支（ADMIN-US-256）：一批版本记下了
-    // 待上传、没有结果待确认的记录（读回执失败、被明确拒绝之后），云端头可能已不是本机记下的，再推送一次就接着传这一批
+    // 待上传还没推送完（结果不确定的推送先按原幂等键核对过），云端头可能已不是本机记下的，再推送一次就接着传这一批
     code: 'push-first',
     applies: (command, state) =>
       (command === 'merge-to-main' && state.pushable > 0) ||
@@ -281,18 +268,6 @@ export function syncDisabledReason(command: SyncReasonCommand, state: SyncReason
   const row = (table as readonly SyncReasonRow[]).find(candidate => candidate.applies(command, state));
   if (!row) return null;
   return { code: row.code as SyncReasonCode, ...row.text(command, state) };
-}
-
-/**
- * 主动作「查看变更请求」的停用原因（ADMIN-US-262 AC#2）：查看不是写命令，离线、进行中等情形都不停它；只有这条分支上有结果待确认的
- * 请求时停用，文案同推送与送审。送审的响应丢失、实时却已送来审核中的那一条时，确认之前不把它当作已送审。
- *
- * @param state - 当前现场
- * @returns 结果待确认时是那一条原因，否则为 `null`
- */
-export function viewDisabledReason(state: SyncReasonState): SyncDisabledReason | null {
-  if (!state.pendingRequest) return null;
-  return { code: pendingRequestRow.code, ...pendingRequestRow.text() };
 }
 
 /** 离线时的下一步：推送写明联网后要再点一次，主动作写明不排队，更新已推送的分支写明要一并推送，其余联网后可用。 */

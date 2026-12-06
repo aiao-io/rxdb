@@ -7,6 +7,7 @@ import {
   act,
   bilingual,
   branchChip,
+  checkUpdates,
   createRecord,
   createTask,
   editRecord,
@@ -445,7 +446,7 @@ test(
       page.getByText(tPattern('合并到主干的结果未确认：{v0}。在「我的修改」页的需要处理里确认结果或重试', { v0: '.+' }))
     ).toBeVisible();
     // 确认之前：芯片与分支菜单都不显示已合并；本机主干不快进，服务端已写下的那个版本计入 ↓N（拉取先于推送，顶栏的按钮是拉取）；
-    // 「合并到主干」停用并写明先确认结果（推送按同一个原因停用由内核单测断言）
+    // 「合并到主干」与拉取都不因结果待确认停用（D-29，推送同样不停用由内核单测断言）
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'pushed');
     await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveText('1', { timeout: 30_000 });
     await expect(syncAction(page)).toHaveAttribute('data-action', 'pull');
@@ -456,14 +457,11 @@ test(
       .filter({ hasText: /^调价 · / });
     await expect(listed).toContainText(t('已推送'));
     await expect(listed).not.toContainText(t('已合并'));
-    await expect(page.getByTestId('branch-main-action')).toHaveAttribute('data-disabled-reason', 'pending-request');
+    await expect(page.getByTestId('branch-main-action')).not.toHaveAttribute('data-disabled-reason', /.+/);
     await page.keyboard.press('Escape');
     await expect(mainAction(page)).toHaveAttribute('data-action', 'merge-to-main');
-    await expect(mainAction(page)).toHaveAttribute('aria-disabled', 'true');
-    await expect(mainAction(page)).toHaveAttribute('data-disabled-reason', 'pending-request');
-    await expect(page.getByTestId('my-changes-main-action-reason')).toHaveText(
-      reasonText('这条分支上一次发往云端的操作还没收到结果', '在「我的修改」页的需要处理里确认结果或重试')
-    );
+    await expect(mainAction(page)).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(syncAction(page)).not.toHaveAttribute('aria-disabled', 'true');
     // 确认结果：查到已被接受，本机落地到这次合并、回到主干（ADMIN-US-235），主干只多 1 个版本
     await uncertain.locator('[data-testid="attention-action"][data-action="confirm"]').click();
     await expect(uncertain).toHaveCount(0);
@@ -477,7 +475,7 @@ test(
 );
 
 test(
-  '合并的响应丢失之后又保存了 1 项修改（AC#12）：确认之前顶栏是拉取（↓1 计入服务端已写下的合并）、不是推送，「合并到主干」停用并写明先确认结果；确认之后需要处理里的条目消失、主干只多 1 个版本',
+  '合并的响应丢失之后又保存了 1 项修改（AC#12，D-29）：核对之前顶栏是拉取（↓1 计入服务端已写下的合并）、可点，「合并到主干」不因结果待确认停用；点拉取先按原幂等键核对那次合并，按成功处理、条目消失，主干只多 1 个版本，再拉取不重复落地',
   bilingual,
   async ({ page }) => {
     const fixture = await roleFixture(page.request, 0, 'none');
@@ -493,24 +491,24 @@ test(
     await dialog.getByTestId('submit-dialog-confirm').click();
     const uncertain = attentionItem(page, 'uncertain');
     await expect(uncertain).toBeVisible(settled);
-    // 确认之前又保存 1 项：留在本机，这条分支不能推送（顶栏被计入 ↓1 的拉取占着，没有推送可点），主动作写明先确认结果
+    // 核对之前又保存 1 项：留在本机，顶栏是计入 ↓1 的拉取、可点；主动作不因结果待确认停用（D-29）
     await createRecord(page, '资产分类', { 分类名: '丢失之后又保存的' });
     await expectUnpushed(page, 1);
     await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveText('1', { timeout: 30_000 });
     await expect(syncAction(page)).toHaveAttribute('data-action', 'pull');
     await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('1');
+    await expect(syncAction(page)).not.toHaveAttribute('aria-disabled', 'true');
     await openView(page, '我的修改');
     await expect(mainAction(page)).toHaveAttribute('data-action', 'merge-to-main');
-    await expect(mainAction(page)).toHaveAttribute('aria-disabled', 'true');
-    await expect(mainAction(page)).toHaveAttribute('data-disabled-reason', 'pending-request');
-    await expect(page.getByTestId('my-changes-main-action-reason')).toHaveText(
-      reasonText('这条分支上一次发往云端的操作还没收到结果', '在「我的修改」页的需要处理里确认结果或重试')
-    );
+    await expect(mainAction(page)).not.toHaveAttribute('data-disabled-reason', 'pending-request');
+    await expect(page.getByTestId('my-changes-main-action-reason')).not.toHaveText(/确认结果|confirm the result/i);
     expect((await state(page, fixture, space)).head).not.toBe(before.head);
-    await uncertain.locator('[data-testid="attention-action"][data-action="confirm"]').click();
+    // 点拉取：发出之前先核对那次合并，服务端已写下，按成功处理、条目消失；拉取落地的主干含这次合并，只落地一次
+    await pullBranch(page);
     await expect(uncertain).toHaveCount(0);
-    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged', settled);
     const after = await state(page, fixture, space);
+    await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
+    expect((await state(page, fixture, space)).head).toBe(after.head);
     expect((await versions(page, fixture)).find(row => row.id === after.head)?.parent_ids).toEqual([before.head]);
     expect(after.audit.filter(event => event.action === 'merge_branch')).toHaveLength(
       before.audit.filter(event => event.action === 'merge_branch').length + 1

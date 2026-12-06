@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { syncDisabledReason, syncReasonCodes, viewDisabledReason, type SyncReasonState } from './sync-reasons.js';
+import { syncDisabledReason, syncReasonCodes, type SyncReasonState } from './sync-reasons.js';
 
 /** 一切都可用的现场：在线、库已打开、授权已知且有编辑权、有 3 条可推送的修改。 */
 const ready: SyncReasonState = {
@@ -11,14 +11,13 @@ const ready: SyncReasonState = {
   role: 'editor',
   schema: 'ok',
   running: null,
-  pendingRequest: false,
   diverged: false,
   branchClosed: null,
   pushable: 3,
   pushed: true
 };
 
-/** 九种情形（ADMIN-US-227）与 ADMIN-US-232 的分叉各自的现场（只改一处）。 */
+/** 八种情形（ADMIN-US-227，`pending-request` 随 D-29 取消）与 ADMIN-US-232 的分叉各自的现场（只改一处）。 */
 const situations: Record<string, Partial<SyncReasonState>> = {
   'session-expired': { online: false, sessionExpired: true },
   offline: { online: false },
@@ -26,14 +25,13 @@ const situations: Record<string, Partial<SyncReasonState>> = {
   'no-edit': { canEdit: false, role: 'viewer' },
   'schema-mismatch': { schema: 'app-newer' },
   running: { running: 'pull' },
-  'pending-request': { pendingRequest: true },
   diverged: { diverged: true },
   'branch-closed': { branchClosed: 'merged' },
   'nothing-to-push': { pushable: 0 }
 };
 
 describe('停用原因表（ADMIN-US-227 AC#4）', () => {
-  it('表的次序就是优先级，九个原因码与分叉（ADMIN-US-232）齐全', () => {
+  it('表的次序就是优先级，八个原因码与分叉（ADMIN-US-232）齐全；结果待确认（pending-request）随 D-29 取消，不在表里', () => {
     expect(syncReasonCodes).toEqual([
       'session-expired',
       'offline',
@@ -43,7 +41,6 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
       // ADMIN-US-236：本机副本需要修复，在数据模式之后、进行中之前
       'local-copy',
       'running',
-      'pending-request',
       'diverged',
       // ADMIN-US-256：分支有进行中的变更请求时停「更新分支」，排在分叉之后（ADMIN-US-257 交付时删）
       'change-request-open',
@@ -84,7 +81,7 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
     expect(syncDisabledReason('pull', ready)).toBeNull();
   });
 
-  it('十种情形各自让推送停用，原因码对应，文案写明原因与下一步、互不相同', () => {
+  it('九种情形各自让推送停用，原因码对应，文案写明原因与下一步、互不相同', () => {
     const texts = new Set<string>();
     for (const [code, change] of Object.entries(situations)) {
       const reason = syncDisabledReason('push', { ...ready, ...change });
@@ -93,7 +90,7 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
       expect(reason?.next, code).not.toBe('');
       texts.add(`${reason?.reason}${reason?.next}`);
     }
-    expect(texts.size).toBe(10);
+    expect(texts.size).toBe(9);
   });
 
   it('拉取只因会话过期、离线、应用较旧与进行中停用；没有可拉取的版本时照样可点', () => {
@@ -106,7 +103,6 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
       { schema: 'app-newer' as const },
       { grants: 'unknown' as const, canEdit: false },
       { canEdit: false },
-      { pendingRequest: true },
       { diverged: true },
       { branchClosed: 'merged' as const },
       { pushable: 0 }
@@ -121,9 +117,7 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
       {}
     );
     expect(syncDisabledReason('push', { ...ready, ...all })?.code).toBe('session-expired');
-    expect(syncDisabledReason('push', { ...ready, canEdit: false, pushable: 0, pendingRequest: true })?.code).toBe(
-      'no-edit'
-    );
+    expect(syncDisabledReason('push', { ...ready, canEdit: false, pushable: 0 })?.code).toBe('no-edit');
     expect(syncDisabledReason('push', { ...ready, running: 'push', pushable: 0 })?.code).toBe('running');
   });
 
@@ -167,23 +161,16 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
       reason: '此分支已分叉',
       next: '在「我的修改」页的需要处理里另存为新分支，或放弃本机修改并跟上'
     });
-    expect(syncDisabledReason('push', { ...ready, diverged: true, pendingRequest: true })?.code).toBe(
-      'pending-request'
-    );
     expect(syncDisabledReason('push', { ...ready, diverged: true, branchClosed: 'merged' })?.code).toBe('diverged');
-    expect(syncDisabledReason('push', { ...ready, pendingRequest: true })?.next).toBe(
-      '在「我的修改」页的需要处理里确认结果或重试'
-    );
   });
 
-  it('送审与请求合并（ADMIN-US-262）：会话过期、离线、授权未知、进行中与这条分支上结果待确认的请求同样让它停用；分叉、分支已合并与没有可推送的修改不停送审', () => {
+  it('送审与请求合并（ADMIN-US-262）：会话过期、离线、授权未知与进行中同样让它停用（结果待确认的请求随 D-29 不停用）；分叉、分支已合并与没有可推送的修改不停送审', () => {
     const submit = (change: Partial<SyncReasonState>) => syncDisabledReason('submit', { ...ready, ...change })?.code;
     expect(submit({ pushable: 0 })).toBeUndefined();
     expect(submit({ online: false, sessionExpired: true })).toBe('session-expired');
     expect(submit({ online: false })).toBe('offline');
     expect(submit({ grants: 'unknown', canEdit: false })).toBe('grants-unknown');
     expect(submit({ running: 'push' })).toBe('running');
-    expect(submit({ pendingRequest: true })).toBe('pending-request');
     for (const change of [{ diverged: true }, { branchClosed: 'merged' as const }, { schema: 'app-newer' as const }])
       expect(submit({ ...change, pushable: 0 }), JSON.stringify(change)).toBeUndefined();
     // 离线：不排队，联网后不自动发送（AC#7）
@@ -208,15 +195,6 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
     expect(syncDisabledReason('push', empty)?.code).toBe('nothing-to-push');
   });
 
-  it('查看变更请求（ADMIN-US-262 AC#2）：不是写命令，只在这条分支有结果待确认的请求时停用，文案同推送与送审；离线、进行中与其余情形都不停它', () => {
-    expect(viewDisabledReason({ ...ready, pendingRequest: true })).toEqual(
-      syncDisabledReason('submit', { ...ready, pendingRequest: true })
-    );
-    expect(viewDisabledReason({ ...ready, pendingRequest: true, online: false })?.code).toBe('pending-request');
-    for (const [code, change] of Object.entries(situations).filter(([code]) => code !== 'pending-request'))
-      expect(viewDisabledReason({ ...ready, ...change }), code).toBeNull();
-  });
-
   it('合并到主干（ADMIN-US-262 步骤四的一键合并）：还有未推送修改时先推送，没有已推送的版本时没有可合并的修改；推送与送审不看这两条', () => {
     expect(syncDisabledReason('merge-to-main', { ...ready, pushable: 2 })).toEqual({
       code: 'push-first',
@@ -229,7 +207,6 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
       next: '保存并推送修改后可合并到主干'
     });
     expect(syncDisabledReason('merge-to-main', { ...ready, pushable: 0 })).toBeNull();
-    expect(syncDisabledReason('merge-to-main', { ...ready, pendingRequest: true })?.code).toBe('pending-request');
     expect(syncDisabledReason('submit', { ...ready, pushable: 2 })).toBeNull();
   });
 });
@@ -252,7 +229,6 @@ describe('更新分支的停用原因（ADMIN-US-256 步骤二）', () => {
     expect(update(pushed, { schema: 'app-newer' })?.code).toBe('schema-mismatch');
     expect(update(pushed, { schema: 'app-older' })?.code).toBe('schema-mismatch');
     expect(update(pushed, { running: 'pull' })?.code).toBe('running');
-    expect(update(pushed, { pendingRequest: true })?.code).toBe('pending-request');
     expect(update(pushed, { diverged: true })?.code).toBe('diverged');
     const open = { ...pushed, changeRequestOpen: true };
     expect(update(open)).toEqual({
@@ -261,7 +237,6 @@ describe('更新分支的停用原因（ADMIN-US-256 步骤二）', () => {
       next: '在变更请求里处理冲突，或先撤回变更请求后再更新'
     });
     expect(update(open, { diverged: true })?.code).toBe('diverged');
-    expect(update(open, { pendingRequest: true })?.code).toBe('pending-request');
     // 没有编辑权不是停用原因（入口不出现），推送才用的几条也不停它
     expect(update(pushed, { canEdit: false, role: 'viewer' })).toBeNull();
     expect(update(pushed, { pushable: 0, pushed: false })).toBeNull();
@@ -277,14 +252,13 @@ describe('更新分支的停用原因（ADMIN-US-256 步骤二）', () => {
     expect(update(pushed, { localCopy: { pull: false, push: false } })).toBeNull();
   });
 
-  it('这条分支有一批版本记下了待上传、却没有结果待确认的记录（读回执失败、被明确拒绝之后）：更新以 push-first 停用，写明先推送；有待确认记录时仍是 pending-request', () => {
+  it('这条分支有一批版本记下了待上传还没推送完：更新以 push-first 停用，写明先推送', () => {
     const unfinished = { ...pushed, unfinishedUpload: true };
     expect(update(unfinished)).toEqual({
       code: 'push-first',
       reason: '这条分支有一批版本还没推送完',
       next: '先推送，再更新分支'
     });
-    expect(update(unfinished, { pendingRequest: true })?.code).toBe('pending-request');
     expect(update({ ...local, unfinishedUpload: true })?.code).toBe('push-first');
     // 一键合并到主干的那一行照旧：只看 ↑N
     expect(syncDisabledReason('merge-to-main', { ...ready, pushable: 1 })?.next).toBe('先推送，再合并到主干');

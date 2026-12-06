@@ -15,6 +15,7 @@ import {
   openPr,
   openView,
   pushBranch,
+  pushRound,
   rows,
   scope,
   secondTab,
@@ -229,7 +230,7 @@ test(
 );
 
 test(
-  '推送并送审时送审的响应丢失（AC#2）：需要处理里出现一条送审结果待确认，确认之前主动作与这条分支的推送都停用并写明先确认结果，新保存的 1 项留在本机；确认之后云端只有 1 条变更请求，推送与主动作恢复可用',
+  '推送并送审时送审的响应丢失（AC#2，D-29）：需要处理里出现一条送审结果待确认；主动作与推送都不停用、读屏里没有「先确认结果」，新保存的 1 项留在本机；点推送时先按原幂等键核对那次送审，按成功处理、条目消失，推送照常完成，云端只有 1 条变更请求',
   bilingual,
   async ({ page }) => {
     const fixture = await pushedBranch(page, '响应丢失');
@@ -241,19 +242,21 @@ test(
     await submitDialog(page).getByTestId('submit-dialog-confirm').click();
     const uncertain = attentionItem(page, 'uncertain');
     await expect(uncertain).toBeVisible(settled);
-    // 推送已完成，送审的结果未确认：页面不切到变更请求，再保存的修改留在本机，这条分支的推送按「结果待确认」停用
+    // 推送已完成，送审的结果未确认：页面不切到变更请求，再保存的修改留在本机；推送与主动作都不因结果待确认停用（D-29）
     await expect(page).toHaveURL(/\/my-changes/);
     await createRecord(page, '资产分类', { 分类名: '之后又保存的' });
     await expectUnpushed(page, 1);
-    await expect(syncAction(page)).toHaveAttribute('aria-disabled', 'true');
-    await openView(page, '我的修改');
-    // 主动作同样停用到确认为止：服务端已建好的那一条可能已经实时送到，确认之前也不当作已送审
-    await expect(mainAction(page)).toHaveAttribute('aria-disabled', 'true');
-    await expect(mainAction(page)).toHaveAttribute('data-disabled-reason', 'pending-request');
-    await uncertain.locator('[data-testid="attention-action"][data-action="confirm"]').click();
-    await expect(uncertain).toHaveCount(0);
-    expect(await changeRequestsOf(page, fixture, '响应丢失')).toHaveLength(1);
     await expect(syncAction(page)).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(syncAction(page)).not.toHaveAccessibleDescription(/确认结果|confirm the result/i);
+    await openView(page, '我的修改');
+    await expect(mainAction(page)).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(mainAction(page)).not.toHaveAttribute('data-disabled-reason', /.+/);
+    // 点推送：发出之前先核对那次送审——服务端已接受，按成功处理，条目消失；这次推送照常完成
+    await expect(await pushRound(page)).toHaveAttribute('data-kind', 'success');
+    await expect(uncertain).toHaveCount(0);
+    await expectUnpushed(page, 0);
+    expect(await changeRequestsOf(page, fixture, '响应丢失')).toHaveLength(1);
+    await openView(page, '我的修改');
     await expect(mainAction(page)).toHaveAttribute('data-action', 'view-change-request');
     await expect(mainAction(page)).not.toHaveAttribute('aria-disabled', 'true');
   }

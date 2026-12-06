@@ -71,9 +71,10 @@ import {
 } from './local-copy-repair.js';
 import type { MergedBranch, MergedMovePlan } from './merged-branch.js';
 import {
-  blocksCommand,
+  commandName,
   declareUnrecorded,
   pendingRecord,
+  reconcilesBefore,
   recordsPending,
   type PendingRequest
 } from './pending-requests.js';
@@ -142,8 +143,12 @@ declareUnrecorded(...tokenCommands);
  * 上下文，以及网络异常（`network`）。这些留下待确认记录；明确的业务拒绝（含 `unauthenticated`、`diverged`）不留。
  */
 const uncertainCodes = ['internal', 'uncertain', 'unavailable', 'cancelled', 'network'];
-/** 这条分支上一次发往云端的操作还没收到结果时，新命令被拦下的说法（指向需要处理里的那一条）。 */
-const pendingBlocked = '这条分支上一次发往云端的操作还没收到结果：先在「我的修改」页的需要处理里确认结果或重试';
+/**
+ * 发出之前核对到上一条没有送到服务端时的说法（D-29，契约 C13）：条目随这条新命令消失，修改与已存成的版本留在原分支，这次照常发出。
+ */
+const unreceivedNotice = '服务端没有收到上次的{v0}：修改仍在这条分支上，这次照常发出';
+/** 此设备上还没确认的接替分支被直接打开时的说法（ADMIN-US-256 AC#5）：经需要处理里的「确认结果」「重试」改指过去。 */
+const successionHeld = '这条分支的更新结果还没确认：先在「我的修改」页的需要处理里确认结果或重试';
 /**
  * 重试待确认的接替登记时接替标记已不在的说法（ADMIN-US-256）：另一个标签页已确认结果或放弃了这次更新，记录随之清掉，不再发出。
  */
@@ -857,15 +862,6 @@ export class CollaborationController extends EventTarget {
     return scope ? this.tasks.ledger.pendingRequests(scope) : [];
   }
   /**
-   * 某条分支上会拦下 `type` 的待确认请求（ADMIN-US-232）：同一条分支，两边都是推送、另存为新分支、放弃并跟上或合并之一；
-   * 没有时为 undefined。
-   * @param branchId 分支（任务标识）；不带分支时为 null，什么都不拦
-   * @param type 新命令的类型，缺省推送
-   */
-  blockingRequest(branchId: string | null, type = 'upload'): PendingRequest | undefined {
-    return this.pendingRequests().find(request => blocksCommand(request, type, branchId));
-  }
-  /**
    * 「确认结果」（ADMIN-US-232）：只按原幂等键查回执，不重发。已被接受的按成功处理（推送按已推送记账，另存在本机落地并跟上），
    * 记录清掉；查不到时记录保留并写明服务端没有收到。离线时不查（`offline`）。接替登记（ADMIN-US-256）被接受时先按接替标记改指
    * （{@link CollaborationController.landSuccession}），改指成功之后才清记录，失败时记录留着并改写为服务端已接受、本机还没落地。
@@ -1025,7 +1021,7 @@ export class CollaborationController extends EventTarget {
     this.assertSaved();
     demand(this.user && this.workspace && this.snapshot, 'locked', '先进入工作台');
     // 此设备上还没确认的接替分支（ADMIN-US-256 AC#5）：经需要处理里的「确认结果」「重试」改指过去，不从云端另取一份
-    demand(![...this.heldSuccessions(this.user.id, this.workspace).values()].includes(id), 'pending', pendingBlocked);
+    demand(![...this.heldSuccessions(this.user.id, this.workspace).values()].includes(id), 'pending', successionHeld);
     await this.current(this.refresh());
     const workspace = this.workspace;
     const context = { userId: this.user.id, teamId: workspace.teamId, appId: workspace.appId, taskId: id };
@@ -1378,7 +1374,7 @@ export class CollaborationController extends EventTarget {
   /**
    * 把修改搬到更新后的分支的第一段（ADMIN-US-256 步骤三，AC#4）：这条分支已在另一台设备更新、此设备上还有修改时由需要处理里的
    * `succeeded` 条目发起。只对当前分支（不是时 `state`）；要联网（接替分支要从云端取回）；入口经功能权限表判定（`push`：搬过去的修改
-   * 之后要推送）；这条分支有会拦它的待确认请求时拒绝（`pending`）；沿接替关系走到头的那条已合并时拒绝（`state`，写明另存为新分支）。
+   * 之后要推送）；这条分支上结果不确定的请求先按原幂等键核对（D-29）；沿接替关系走到头的那条已合并时拒绝（`state`，写明另存为新分支）。
    * 只读：接替分支导入到临时分支、读完即删，取消时零变化。
    *
    * @param branchId - 已被接替的原分支
@@ -1391,7 +1387,7 @@ export class CollaborationController extends EventTarget {
     demand(open && workspace && open.context.taskId === branchId, 'state', '先切到这条分支，再把修改搬到更新后的分支');
     demand(this.online, 'offline', offlineBlocked);
     demand(this.feature('push').state === 'available', 'forbidden', '没有编辑权，不能把修改搬到更新后的分支');
-    demand(!this.blockingRequest(branchId, 'move-successor'), 'pending', pendingBlocked);
+    await this.current(this.reconcileBranch(branchId));
     const successor = this.successorOf(branchId);
     demand(successor, 'state', '这条分支没有在另一台设备更新');
     demand(!this.branchMerged(successor.id), 'state', '更新后的分支已经合并：把修改另存为新分支');
@@ -1421,7 +1417,7 @@ export class CollaborationController extends EventTarget {
     );
     demand(this.online, 'offline', offlineBlocked);
     demand(this.feature('push').state === 'available', 'forbidden', '没有编辑权，不能把修改搬到更新后的分支');
-    demand(!this.blockingRequest(plan.taskId, 'move-successor'), 'pending', pendingBlocked);
+    await this.current(this.reconcileBranch(plan.taskId));
     const schema = await this.loadSchema();
     const download = this.download(workspace);
     const moved = await this.current(
@@ -1433,7 +1429,7 @@ export class CollaborationController extends EventTarget {
   }
   /**
    * 更新分支的第一段（ADMIN-US-256）：有未保存的输入时拦下（`unsaved`）；入口经功能权限表判定（{@link updateFeature}，需要 edit，分支
-   * 本来就是我的）；这条分支有会拦同分支命令的待确认请求时拒绝（`pending`）；已推送的分支离线时拒绝（`offline`，更新要一并推送），
+   * 本来就是我的）；这条分支上结果不确定的请求先按原幂等键核对（D-29）；已推送的分支离线时拒绝（`offline`，更新要一并推送），
    * 仅在此设备的分支离线照常、只用此设备已有的主干版本。在线时第一段先取回云端主干（不计一轮拉取）。
    *
    * @returns 更新计划：三方内容、冲突与确认框要写明的几项
@@ -1444,8 +1440,8 @@ export class CollaborationController extends EventTarget {
     const workspace = this.workspace;
     demand(open && workspace, 'missing', '先打开分支');
     demand(this.feature(updateFeature).state === 'available', 'forbidden', '没有编辑权，不能更新分支');
-    demand(!this.blockingRequest(open.context.taskId, 'update'), 'pending', pendingBlocked);
     demand(!open.registered || this.online, 'offline', offlineBlocked);
+    await this.current(this.reconcileBranch(open.context.taskId));
     const schema = await this.loadSchema();
     const download = this.online ? this.download(workspace) : null;
     return this.current(this.tasks.prepareUpdate(open.context, { download, schema }));
@@ -1500,15 +1496,15 @@ export class CollaborationController extends EventTarget {
   }
   /**
    * 放弃本机修改并跟上（ADMIN-US-232 AC#3）：纯本机动作，不发任何变更命令。在云端已确认的头处另起本机分支、切过去、导入云端
-   * 新版本，本机分支记录改指新分支并清掉这条分支的待确认上传；原本机分支随即删掉。要下载云端版本，离线不可用；这条分支有
-   * 结果不确定的推送或另存时拦下（`pending`）。
+   * 新版本，本机分支记录改指新分支并清掉这条分支的待确认上传；原本机分支随即删掉。要下载云端版本，离线不可用；这条分支上结果
+   * 不确定的请求先按原幂等键核对（D-29），已生效的推送随云端头一并跟上。
    */
   async discardAndFollow(): Promise<void> {
     this.assertSaved();
     demand(this.task && this.workspace, 'missing', '先打开分支');
     demand(this.online, 'offline', offlineBlocked);
     const context = this.task.context;
-    demand(!this.blockingRequest(context.taskId, 'discard-follow'), 'pending', pendingBlocked);
+    await this.current(this.reconcileBranch(context.taskId));
     const epoch = this.generation;
     await this.current(this.refresh(), epoch);
     const view = await this.current(this.tasks.follow(context, this.download(this.workspace)), epoch);
@@ -1518,14 +1514,14 @@ export class CollaborationController extends EventTarget {
   }
   /**
    * 放弃当前分支的全部未推送修改（ADMIN-US-233 权限变化条目上的「放弃修改」）：工作树里的修改连同已存成、云端未确认的版本一起
-   * 放弃，在云端已确认的头处另起本机分支（不下载，离线可做），名称按修改清零规则处理（ADMIN-US-249）。这条分支有结果不确定的推送
-   * 或另存时拦下（`pending`）；其他分支上的修改不受影响。
+   * 放弃，在云端已确认的头处另起本机分支（不下载，离线可做），名称按修改清零规则处理（ADMIN-US-249）。在线时这条分支上结果不确定的
+   * 请求先按原幂等键核对（D-29），已生效的不再算未推送；其他分支上的修改不受影响。
    */
   async discardUnpushed(): Promise<void> {
     this.assertSaved();
     demand(this.task, 'missing', '先打开分支');
     const context = this.task.context;
-    demand(!this.blockingRequest(context.taskId, 'discard-follow'), 'pending', pendingBlocked);
+    await this.current(this.reconcileBranch(context.taskId));
     this.task = await this.current(this.tasks.discardUnpushed(context));
     await this.settleName();
     this.notify('已放弃这条分支上未推送的修改', 'success');
@@ -1843,6 +1839,8 @@ export class CollaborationController extends EventTarget {
     demand(this.task && this.workspace, 'missing', '先打开分支');
     const open = this.task;
     const epoch = this.generation;
+    // 拉取发出之前先核对当前分支上结果不确定的请求（D-29）：已生效的合并按成功落地一次，之后的拉取不重复落地
+    await this.current(this.reconcileBranch(open.context.taskId), epoch);
     let landed: { summary: PullSummary; view: TaskView };
     try {
       landed = await this.current(this.tasks.pullMain(open.context, this.download(this.workspace)), epoch);
@@ -1903,6 +1901,8 @@ export class CollaborationController extends EventTarget {
     demand(this.task && this.workspace && this.user, 'missing', '先打开分支');
     // 推送段（ADMIN-US-250）：另一个标签页在推送或在独占段里时按 running 拒绝；其他标签页的保存不挡
     const scope = { userId: this.user.id, ...pick(this.workspace) };
+    // 进推送段之前先核对这条分支上结果不确定的请求（D-29）：核对里的落地（合并、另存）要自己的独占段
+    await this.current(this.reconcileBranch(this.task.context.taskId));
     await this.tasks.pushing(scope, () => this.upload(confirmExpired));
   }
   /**
@@ -1920,6 +1920,7 @@ export class CollaborationController extends EventTarget {
     this.assertSaved();
     demand(this.task && this.workspace && this.user, 'missing', '先打开分支');
     const scope = { userId: this.user.id, ...pick(this.workspace) };
+    await this.current(this.reconcileBranch(this.task.context.taskId));
     return this.tasks.pushing(
       scope,
       async () => {
@@ -2602,6 +2603,35 @@ export class CollaborationController extends EventTarget {
     this.directoryLoaded = true;
     await this.selectWorkspace(workspaces.find(entry => sameSpace(entry, workspace)) ?? workspace);
   }
+  /**
+   * 拉取或某条分支上的下一条云端命令发出之前，按原幂等键核对这条分支上结果不确定的请求（D-29，契约 C13「待确认请求不停用命令」）：
+   * 以云端状态为准，已生效的按「确认结果」的成功路径处理、只落地一次；服务端没有收到的，条目随这条新命令消失并写明这一点，修改与已存成的
+   * 版本留在原分支。核对因网络失败做不成时原样抛出，这次拉取或命令按网络失败处理，本机什么都不改。不带分支的记录与超过回执保留期的
+   * 不参与（{@link reconcilesBefore}）；离线时不核对（云端入口另由离线原因拦下）。
+   * @param branchId 拉取所在、或新命令所在的分支；不带分支时为 null，什么都不核对
+   * @param except 这条新命令自己的幂等键（重试同一请求时不核对它自己）
+   */
+  private async reconcileBranch(branchId: string | null, except?: string): Promise<void> {
+    const scope = this.pendingScope();
+    if (!scope || !this.online) return;
+    const due = this.tasks.ledger
+      .pendingRequests(scope)
+      .filter(request => request.operationId !== except && reconcilesBefore(request, branchId));
+    for (const request of due) {
+      if ((await this.confirmRequest(request.operationId)) === 'missing') await this.dropUnreceived(scope, request);
+    }
+  }
+  /**
+   * 发出之前核对到上一条没有送到服务端（{@link CollaborationController.reconcileBranch}）：清掉记录并写明这一点。接替登记（ADMIN-US-256）
+   * 同「放弃」一并删掉接替标记的新分支、清掉标记，修改留在原分支，可以再更新一次。
+   */
+  private async dropUnreceived(scope: SpaceScope, request: PendingRequest): Promise<void> {
+    if (request.type === 'succeed' && request.branchId)
+      await this.current(this.tasks.dropSuccession({ ...scope, taskId: request.branchId }, request.operationId));
+    this.tasks.ledger.removePending(scope, request.operationId);
+    this.notify(tx(unreceivedNotice, { v0: tx(commandName(request.type)) }));
+    this.changed();
+  }
   /** 待确认记录的作用域（用户 × 工作台）；没登录或没进入工作台时为 undefined。 */
   private pendingScope(): { userId: string; teamId: string; appId: string } | undefined {
     const user = this.user;
@@ -2908,8 +2938,8 @@ export class CollaborationController extends EventTarget {
     void this.failure(error);
   }
   /**
-   * 执行一条命令（ADMIN-US-232 起按分支的待确认记录）：离线时不发出、也不留记录；同一条分支上有会拦同分支命令的待确认请求时拦下
-   * （`pending`），其余命令照常。先查回执，已接受就用回执结果，否则发送；回执查不到、且这个请求已超过自动重试期限时，服务端可能已
+   * 执行一条命令（ADMIN-US-232 起按分支的待确认记录）：离线时不发出、也不留记录；同一条分支上结果不确定的请求先按原幂等键核对
+   * （D-29，{@link CollaborationController.reconcileBranch}），不再拦下。先查回执，已接受就用回执结果，否则发送；回执查不到、且这个请求已超过自动重试期限时，服务端可能已
    * 清理回执，重发可能让它生效两次（例如重复评论），所以不再自动发送、保留记录并抛出 `expired`，由用户核对后重新发送
    * （`confirmed` 为 true）或放弃。发出之后结果不确定（含已被接受、但之后的刷新或落地失败）时记下或保留待确认记录；得到明确结果时
    * 清掉。带明文令牌的命令不写记录（{@link declareUnrecorded}）。
@@ -2931,11 +2961,8 @@ export class CollaborationController extends EventTarget {
     // 回执只对成员可读；接受与拒绝邀请时用户还不是成员，只能直接重发，由服务端按 operationId 幂等返回原结果
     const readsReceipt = durable && !inviteeCommands.includes(request.type);
     const branch = this.commandBranch(request);
+    if (durable && !workspaceOverride) await this.current(this.reconcileBranch(branch.id, operationId), epoch);
     const previous = recorded ? this.tasks.ledger.pendingRequest(scope, operationId) : undefined;
-    const blocked = this.tasks.ledger
-      .pendingRequests(scope)
-      .some(item => item.operationId !== operationId && blocksCommand(item, request.type, branch.id));
-    demand(!durable || !blocked, 'pending', pendingBlocked);
     if (mergeCommands.includes(request.type) && !this.mergeOrigins.has(operationId))
       this.mergeOrigins.set(operationId, this.localMainHead());
     const merging = mergeCommands.includes(request.type) ? branch.id : null;
@@ -3563,10 +3590,6 @@ export class CollaborationController extends EventTarget {
       this.tasks.assert(context, epoch);
       const next = await this.current(this.tasks.nextUpload(context), viewEpoch);
       if (!next) break;
-      const blocked = this.tasks.ledger
-        .pendingRequests(scope)
-        .some(item => item.operationId !== next.upload.operationId && blocksCommand(item, 'upload', context.taskId));
-      demand(!blocked, 'pending', pendingBlocked);
       const result = await this.sendTracked(workspace, context, next, confirmExpired, viewEpoch);
       const head = result?.['head'];
       demand(typeof head === 'string', 'invalid', '推送回执缺少版本');

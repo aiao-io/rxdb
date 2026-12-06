@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
-  blocksCommand,
+  branchCommands,
   commandName,
   declareUnrecorded,
   operationIdOf,
   pendingRecord,
+  reconcilesBefore,
   recordsPending,
   uncertainItem,
   type PendingRequest
 } from './pending-requests.js';
 import { autoRetryWindowMs } from './task-ledger.js';
+
 
 const now = Date.UTC(2026, 11, 2, 9, 0);
 const request = (overrides: Partial<PendingRequest> = {}): PendingRequest => ({
@@ -26,21 +28,24 @@ const request = (overrides: Partial<PendingRequest> = {}): PendingRequest => ({
 });
 
 describe('待确认请求（ADMIN-US-232）', () => {
-  it('只拦同一条分支、两边都是推送、另存、放弃并跟上或合并的命令；不带分支的记录什么都不拦（AC#4）', () => {
+  it('D-29：不停用任何命令；拉取与同一条分支的下一条云端命令发出之前核对的，是这条分支上带分支的写命令；别的分支、不带分支的记录与超过回执保留期的不参与核对（C13）', () => {
     const push = request();
-    expect(blocksCommand(push, 'upload', 'branch-a')).toBe(true);
-    expect(blocksCommand(push, 'merge', 'branch-a')).toBe(true);
-    expect(blocksCommand(push, 'fork', 'branch-a')).toBe(true);
-    expect(blocksCommand(push, 'discard-follow', 'branch-a')).toBe(true);
-    expect(blocksCommand(push, 'upload', 'branch-b')).toBe(false);
-    expect(blocksCommand(push, 'thread', 'branch-a')).toBe(false);
-    expect(blocksCommand(push, 'review', null)).toBe(false);
+    expect(reconcilesBefore(push, 'branch-a', now)).toBe(true);
+    expect(reconcilesBefore(push, 'branch-b', now)).toBe(false);
+    expect(reconcilesBefore(push, null, now)).toBe(false);
     const comment = request({ type: 'thread', branchId: null, command: { type: 'thread' }, range: null });
-    expect(blocksCommand(comment, 'upload', 'branch-a')).toBe(false);
-    expect(blocksCommand(comment, 'thread', null)).toBe(false);
+    expect(reconcilesBefore(comment, 'branch-a', now)).toBe(false);
+    expect(reconcilesBefore(comment, null, now)).toBe(false);
+    expect(reconcilesBefore(request({ createdAt: now - autoRetryWindowMs }), 'branch-a', now)).toBe(false);
+    for (const type of ['upload', 'fork', 'merge', 'submit', 'merge_branch', 'succeed'])
+      expect(reconcilesBefore(request({ type }), 'branch-a', now), type).toBe(true);
+    expect(reconcilesBefore(request({ type: 'review', range: null }), 'branch-a', now)).toBe(false);
+    expect(branchCommands).not.toContain('update');
+    expect(branchCommands).not.toContain('discard-follow');
+    expect(branchCommands).not.toContain('move-successor');
   });
 
-  it('期限内的条目：说明还没收到结果，动作是确认结果与重试；带分支的推送拦同分支命令，评论不拦；技术详情有错误码、幂等键与版本标识', () => {
+  it('期限内的条目：说明还没收到结果，动作是确认结果与重试；D-29 起只作提示，带分支的推送与评论都不拦命令；技术详情有错误码、幂等键与版本标识', () => {
     const item = uncertainItem(request(), now);
     expect(item).toMatchObject({
       id: 'uncertain:op-1',
@@ -49,7 +54,7 @@ describe('待确认请求（ADMIN-US-232）', () => {
       branchName: '甲',
       createdAt: now - 1000,
       terms: { v0: '推送' },
-      blocks: true,
+      blocks: false,
       relatesTo: null
     });
     expect(item.reason).toBe('{v0}还没收到结果：可能已生效，也可能没有送到。确认结果，或按原请求重试');
@@ -124,17 +129,15 @@ describe('待确认请求（ADMIN-US-232）', () => {
     expect(commandName('something-new')).toBe('云端操作');
   });
 
-  it('送审（ADMIN-US-262 AC#2）：会拦同分支命令——结果待确认的送审拦下这条分支的推送与再次送审，结果待确认的推送同样拦下送审；不带版本，记下请求体以便按原请求重试', () => {
+  it('送审（ADMIN-US-262 AC#2）：D-29 起不拦命令，同分支的下一条云端命令发出之前按原幂等键核对它；不带版本，记下请求体以便按原请求重试', () => {
     const submit = request({
       type: 'submit',
       command: { type: 'submit', id: 'cr-1', taskId: 'branch-a', expectedSource: 'h2' },
       range: null
     });
-    expect(blocksCommand(submit, 'upload', 'branch-a')).toBe(true);
-    expect(blocksCommand(submit, 'submit', 'branch-a')).toBe(true);
-    expect(blocksCommand(submit, 'upload', 'branch-b')).toBe(false);
-    expect(blocksCommand(request(), 'submit', 'branch-a')).toBe(true);
-    expect(uncertainItem(submit, now)).toMatchObject({ blocks: true, branchId: 'branch-a', terms: { v0: '送审' } });
+    expect(reconcilesBefore(submit, 'branch-a', now)).toBe(true);
+    expect(reconcilesBefore(submit, 'branch-b', now)).toBe(false);
+    expect(uncertainItem(submit, now)).toMatchObject({ blocks: false, branchId: 'branch-a', terms: { v0: '送审' } });
     expect(commandName('submit')).toBe('送审');
     const record = pendingRecord(
       { type: 'submit', operationId: 'op-9', id: 'cr-1', taskId: 'branch-a', expectedSource: 'h2' } as never,
@@ -150,55 +153,27 @@ describe('待确认请求（ADMIN-US-232）', () => {
     });
   });
 
-  it('合并到主干（ADMIN-US-262 步骤四，AC#12）：会拦同分支命令——结果待确认的一键合并拦下这条分支的推送、送审与再次合并，结果待确认的推送同样拦下它；不带版本，记下请求体以便按原请求重试', () => {
+  it('合并到主干（ADMIN-US-262 步骤四，AC#12）：D-29 起不拦命令，同分支的下一条云端命令发出之前按原幂等键核对它；不带版本，记下请求体以便按原请求重试', () => {
     const merging = request({
       type: 'merge_branch',
       command: { type: 'merge_branch', taskId: 'branch-a', title: '调价', description: '', expectedSource: 'h2' },
       range: null
     });
-    expect(blocksCommand(merging, 'upload', 'branch-a')).toBe(true);
-    expect(blocksCommand(merging, 'submit', 'branch-a')).toBe(true);
-    expect(blocksCommand(merging, 'merge_branch', 'branch-a')).toBe(true);
-    expect(blocksCommand(merging, 'upload', 'branch-b')).toBe(false);
-    expect(blocksCommand(request(), 'merge_branch', 'branch-a')).toBe(true);
+    expect(reconcilesBefore(merging, 'branch-a', now)).toBe(true);
+    expect(reconcilesBefore(merging, 'branch-b', now)).toBe(false);
     expect(uncertainItem(merging, now)).toMatchObject({
-      blocks: true,
+      blocks: false,
       branchId: 'branch-a',
       terms: { v0: '合并到主干' }
     });
     expect(commandName('merge_branch')).toBe('合并到主干');
   });
 
-  it('更新分支（ADMIN-US-256）：接替登记会拦同分支命令——结果待确认的接替登记拦下这条分支的推送、再次更新、另存、放弃并跟上与合并；推送或另存待确认时本机的更新分支也被拦下', () => {
+  it('更新分支（ADMIN-US-256）：接替登记的待确认记录同样只作提示、不拦命令，说法是「更新分支」', () => {
     const succeeding = request({ type: 'succeed', range: { expectedHead: 'b1', head: 'h1' } });
-    for (const type of ['upload', 'succeed', 'update', 'fork', 'discard-follow', 'merge', 'submit', 'merge_branch'])
-      expect(blocksCommand(succeeding, type, 'branch-a')).toBe(true);
-    expect(blocksCommand(succeeding, 'upload', 'branch-b')).toBe(false);
-    expect(blocksCommand(request(), 'update', 'branch-a')).toBe(true);
-    expect(blocksCommand(request({ type: 'fork' }), 'update', 'branch-a')).toBe(true);
-    expect(blocksCommand(request({ type: 'thread', branchId: null }), 'update', 'branch-a')).toBe(false);
-    expect(uncertainItem(succeeding, now)).toMatchObject({ blocks: true, terms: { v0: '更新分支' } });
+    expect(reconcilesBefore(succeeding, 'branch-a', now)).toBe(true);
+    expect(uncertainItem(succeeding, now)).toMatchObject({ blocks: false, terms: { v0: '更新分支' } });
     expect(commandName('succeed')).toBe('更新分支');
-  });
-
-  it('更新分支（ADMIN-US-256）反方向：同一条分支上待确认的推送、另存、合并、送审、一键合并与接替登记拦下新的接替登记与本机的更新分支；其他分支、不会拦同分支命令的记录不拦', () => {
-    for (const type of ['upload', 'fork', 'merge', 'submit', 'merge_branch', 'succeed']) {
-      const pending = request({ type });
-      for (const next of ['succeed', 'update']) {
-        expect(blocksCommand(pending, next, 'branch-a')).toBe(true);
-        expect(blocksCommand(pending, next, 'branch-b')).toBe(false);
-      }
-    }
-    expect(blocksCommand(request({ type: 'review', range: null }), 'succeed', 'branch-a')).toBe(false);
-    expect(blocksCommand(request({ type: 'thread', branchId: null, range: null }), 'update', 'branch-a')).toBe(false);
-  });
-
-  it('搬到更新后的分支（ADMIN-US-256 步骤三）只作为被拦的一方：同一条分支上待确认的推送、另存、合并、送审、一键合并与接替登记拦下它；别的分支、不会拦同分支命令的记录不拦', () => {
-    for (const type of ['upload', 'fork', 'merge', 'submit', 'merge_branch', 'succeed']) {
-      expect(blocksCommand(request({ type }), 'move-successor', 'branch-a')).toBe(true);
-      expect(blocksCommand(request({ type }), 'move-successor', 'branch-b')).toBe(false);
-    }
-    expect(blocksCommand(request({ type: 'review', range: null }), 'move-successor', 'branch-a')).toBe(false);
   });
 
   it('接替登记的待确认记录只存幂等键、新分支标识与版本范围：不存版本内容，版本范围从新起点到重放存成的版本；重放为空时没有版本范围', () => {

@@ -105,7 +105,7 @@ export function fixtureService(options) {
         type: 'invite',
         id: invitation,
         email: reviewer.email,
-        permissions: ['read', 'review', 'comment'],
+        permissions: rolePresets.reviewer,
         tokenHash: token,
         expiresAt: Date.now() + 3600000,
         expectedVersion: 0,

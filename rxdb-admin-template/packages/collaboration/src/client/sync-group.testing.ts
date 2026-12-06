@@ -45,7 +45,6 @@ const initial: SyncGroupFixtureState = {
   role: 'editor',
   schema: 'ok',
   running: null,
-  pendingRequest: false,
   diverged: false,
   branchClosed: null,
   pushable: 3,

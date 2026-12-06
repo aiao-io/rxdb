@@ -28,7 +28,8 @@
         "{workspaceRoot}/rxdb-admin-template/apps/react/src/app/app.tsx",
         "{workspaceRoot}/rxdb-admin-template/apps/angular/src/app/app.ts",
         "{workspaceRoot}/rxdb-admin-template/apps/vue/src/app/app-layout.vue"
-      ]
+      ],
+      "dependsOn": ["build-server"]
     },
     "build-server": {
       "executor": "nx:run-commands",

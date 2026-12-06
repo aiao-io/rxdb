@@ -25,7 +25,6 @@ const reasonState: SyncReasonState = {
   role: 'editor',
   schema: 'ok',
   running: null,
-  pendingRequest: false,
   diverged: false,
   branchClosed: null,
   pushable: 3,
@@ -573,10 +572,7 @@ describe('分叉与结果不确定时指向需要处理（ADMIN-US-232）', () =
     expect(workbench.push).not.toHaveBeenCalled();
   });
 
-  it('结果不确定的推送同样给出入口；离线等别的原因与没有导航时不给', () => {
-    expect(mount({ pendingRequest: true }, { navigate: vi.fn() }).q('sync-attention-link')?.dataset['code']).toBe(
-      'pending-request'
-    );
+  it('只有分叉给出入口；离线等别的原因与没有导航时不给（结果不确定的推送随 D-29 不停用按钮，也不给入口）', () => {
     expect(mount({ diverged: true, online: false }, { navigate: vi.fn() }).q('sync-attention-link')).toBeNull();
     expect(mount({ diverged: true }).q('sync-attention-link')).toBeNull();
     expect(mount({}, { navigate: vi.fn() }).q('sync-attention-link')).toBeNull();

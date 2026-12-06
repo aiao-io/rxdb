@@ -326,7 +326,13 @@
       "options": {
         "cwd": "rxdb-admin-template",
         "command": "node --test scripts/dev/*.spec.mjs"
-      }
+      },
+      "dependsOn": [
+        {
+          "projects": ["admin-collaboration"],
+          "target": "build-server"
+        }
+      ]
     },
     "test": {
       "executor": "nx:noop",

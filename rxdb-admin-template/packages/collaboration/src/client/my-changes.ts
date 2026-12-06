@@ -341,12 +341,10 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     }
     if (!onBranchActions.has(action.id)) return null;
     // 另存、放弃并跟上与搬到更新后的分支（ADMIN-US-256）都要在这条分支上做：要从它的历史另起分支、导入云端版本
-    if (item.branchId !== state.branch?.id)
-      return tx('先在分支菜单里切到分支「{v0}」，再在这里处理', { v0: item.branchName ?? '' });
-    const pending = state.attention.some(
-      other => other.kind === 'uncertain' && other.blocks && other.branchId === item.branchId
-    );
-    return pending ? tx('这条分支上一次发往云端的操作还没收到结果：先确认结果或重试那一条') : null;
+    // 同一条分支上结果不确定的请求不拦这些动作（D-29，契约 C13）
+    return item.branchId === state.branch?.id ? null : (
+        tx('先在分支菜单里切到分支「{v0}」，再在这里处理', { v0: item.branchName ?? '' })
+      );
   };
   /** 本页有没有未保存的输入：有时拦下（交给控制器写明原因），焦点回到表单（AC#11）。 */
   const savedBefore = (): boolean => {

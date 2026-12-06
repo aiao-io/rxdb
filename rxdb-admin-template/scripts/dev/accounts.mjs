@@ -5,21 +5,19 @@
  */
 import { createHash, randomUUID } from 'node:crypto';
 import { ownerEmail } from '../../deploy/scripts/lib/paths.mjs';
+import { permissions } from '../../packages/collaboration/dist/server/model.js';
+import { rolePresets as presets } from '../../packages/collaboration/dist/server/roles.js';
 
-/** 协作的全部权限（与 `packages/collaboration/src/model.ts` 的 `permissions` 一致，accounts.spec.mjs 校验）。 */
-export const allPermissions = ['read', 'edit', 'comment', 'review', 'merge', 'manage'];
+/**
+ * 协作的全部权限：取自协作包服务端产物里 `model.ts` 的 `permissions`（ADMIN-US-241 AC#8，要先 `admin-collaboration:build-server`）。
+ */
+export const allPermissions = [...permissions];
 
 /**
  * 五个角色预设（计划「角色与显隐」，ADMIN-US-225）：管理员、合并者、编辑者、审核者、只读成员各自的权限组合。
- * 种子与三端全栈用例的角色夹具都从这里取；ADMIN-US-227 在协作包新增角色常量后，由 ADMIN-US-241 改为引用那一份，取值不变。
+ * 种子与三端全栈用例的角色夹具都从这里取；取自协作包角色常量 `roles.ts` 的导出（ADMIN-US-241 AC#8），不另写一份。
  */
-export const rolePresets = {
-  admin: allPermissions,
-  merger: ['read', 'edit', 'comment', 'review', 'merge'],
-  editor: ['read', 'edit', 'comment'],
-  reviewer: ['read', 'comment', 'review'],
-  viewer: ['read']
-};
+export const rolePresets = presets;
 
 /** 团队管理员：全部权限。 */
 export const ownerAccount = {

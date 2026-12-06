@@ -9,6 +9,7 @@ import {
   fillSettled,
   login,
   openBranch,
+  openView,
   pushBranch,
   pushRound,
   rows,
@@ -178,7 +179,7 @@ test('推送已确认、上传未完成时再保存 1 条：这次只推确认�
   expect(after.versions.length - before.versions.length).toBe(2);
 });
 
-test('上传的回应丢失：修改不丢、↑N 不变、提示结果未确认；再推送按「结果不确定」拦下，在需要处理的条目上点「重试」按原幂等键确认，云端只多 1 个版本（ADMIN-US-229 AC#6，ADMIN-US-232 改为在条目上重试）', async ({
+test('上传的回应丢失：修改不丢、↑N 不变、提示结果未确认；刷新之后推送不停用（D-29），在需要处理的条目上点「重试」按原幂等键确认，云端只多 1 个版本（ADMIN-US-229 AC#6，ADMIN-US-232 改为在条目上重试）', async ({
   page
 }) => {
   const sent = uploads(page);
@@ -202,14 +203,14 @@ test('上传的回应丢失：修改不丢、↑N 不变、提示结果未确认
   await expect(badge(page)).toHaveText('1');
   await page.unroute('**/collaboration-api/workspaces/*/*/commands');
   const first = sent.at(-1)!;
-  // 刷新之后结果不确定的记录仍在：推送按「结果不确定」停用，入口在需要处理里
+  // 刷新之后结果不确定的记录仍在，只作提示：推送不停用、不指向需要处理（D-29），条目在「我的修改」页
   await page.reload();
   await enterWorkbench(page);
   await openBranch(page, '回应丢失');
   await expect(badge(page)).toHaveText('1');
-  await expect(pushButton(page)).toHaveAttribute('aria-disabled', 'true');
-  await expect(syncGroup(page).getByTestId('sync-attention-link')).toHaveAttribute('data-code', 'pending-request');
-  await syncGroup(page).getByTestId('sync-attention-link').click();
+  await expect(pushButton(page)).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(syncGroup(page).getByTestId('sync-attention-link')).toHaveCount(0);
+  await openView(page, '我的修改');
   const item = page.locator('[data-testid="attention-item"][data-kind="uncertain"]');
   await item.locator('[data-testid="attention-action"][data-action="retry"]').click();
   await expect(item).toHaveCount(0);

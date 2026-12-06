@@ -1167,8 +1167,10 @@ export const collaborationEnglish: Record<string, string> = {
     'Network interrupted: the request did not get through. You can retry once you are online',
   '操作没有完成：发生了未预期的错误，可以再试一次':
     'The operation did not finish because of an unexpected error. You can try again',
-  '这条分支上一次发往云端的操作还没收到结果：先在「我的修改」页的需要处理里确认结果或重试':
-    'The last cloud operation on this branch has no result yet. First confirm the result or retry it under Needs attention on the My changes page',
+  '服务端没有收到上次的{v0}：修改仍在这条分支上，这次照常发出':
+    'The server never received the last {v0}. Your changes are still on this branch, and this request goes ahead',
+  '这条分支的更新结果还没确认：先在「我的修改」页的需要处理里确认结果或重试':
+    'The result of updating this branch is not confirmed yet. First confirm the result or retry it under Needs attention on the My changes page',
   '当前离线：联网后再试，离线时不会发出请求':
     'You are offline. Try again once you are online; nothing is sent while offline',
   '已另存为新分支，原分支已跟上云端，原变更请求仍对应原分支；下一步是为新分支创建变更请求':
@@ -1373,8 +1375,6 @@ export const collaborationEnglish: Record<string, string> = {
   '正在处理另一项，结束后可用': 'Another item is being handled. Available when it finishes',
   '先在分支菜单里切到分支「{v0}」，再在这里处理':
     'Switch to branch "{v0}" in the branch menu first, then handle it here',
-  '这条分支上一次发往云端的操作还没收到结果：先确认结果或重试那一条':
-    'The last cloud operation on this branch has no result yet. Confirm or retry that item first',
   '将把这条分支上 {v0} 项未推送的修改上传成一条新分支，并切到新分支；新分支一经上传，工作台里有查看权的成员都能看到。原分支随后跟上云端，原变更请求仍对应原分支。':
     'The {v0} unpushed changes on this branch will be uploaded as a new branch, and you will switch to it. Once uploaded, every workbench member with read access can see the new branch. The original branch then catches up with the cloud, and its change request still points to it.',
   '这条分支在此设备上的修改与没推送的版本都会丢掉，分支跟上云端；云端这条分支上的版本保留。放弃后不能恢复，不会向云端发送任何修改。':
@@ -1383,7 +1383,6 @@ export const collaborationEnglish: Record<string, string> = {
   '这次{v0}可能已经生效：重新发送可能让它重复生效（例如重复发表同一条评论）。先查看云端现状再决定。':
     'This request ({v0}) may already have taken effect. Resending may apply it twice (for example, posting the same comment twice). Check the cloud before you decide.',
   查看该讨论: 'View the discussion',
-  这条分支上一次发往云端的操作还没收到结果: 'The last cloud operation on this branch has no result yet',
   '在「我的修改」页的需要处理里确认结果或重试':
     'Confirm the result or retry under Needs attention on the My changes page',
   此分支已分叉: 'This branch has diverged',

@@ -185,7 +185,7 @@ test('推送时云端这条分支在另一台设备上已有新版本：推送�
   await expect(attentionCount(page)).toHaveAttribute('data-count', '1');
 });
 
-test('另存为新分支：确认框写明上传的项数与谁能看到；回执丢失期间原分支的推送与再次另存被拦下并指向结果不确定的条目；重试后新分支落地、原分支跟上云端，两条条目都消失，结果写明新分支名与下一步（AC#2）', async ({
+test('另存为新分支：确认框写明上传的项数与谁能看到；回执丢失期间原分支的推送与再次另存不因结果不确定停用（D-29，推送只按分叉停用）；重试后新分支落地、原分支跟上云端，两条条目都消失，结果写明新分支名与下一步（AC#2）', async ({
   page,
   browser,
   baseURL
@@ -219,10 +219,10 @@ test('另存为新分支：确认框写明上传的项数与谁能看到；回�
     timeout: 30_000
   });
   await expect(itemOf(page, 'uncertain')).toHaveAttribute('data-branch-id', task.id);
-  // 原分支的推送与再次另存被拦下，指向结果不确定的条目
-  await expect(syncAction(page)).toHaveAttribute('aria-disabled', 'true');
-  await expect(syncGroup(page).getByTestId('sync-attention-link')).toHaveAttribute('data-code', 'pending-request');
-  await expect(actionOf(page, 'diverged', 'fork')).toHaveAttribute('aria-disabled', 'true');
+  // D-29：结果不确定只作提示。原分支仍分叉，同步按钮只按分叉停用、读屏里没有「先确认结果」；再次另存照常可用
+  await expect(syncGroup(page).getByTestId('sync-attention-link')).toHaveAttribute('data-code', 'diverged');
+  expect((await describedReason(page, syncAction(page))) ?? '').not.toMatch(/确认结果|confirm the result/i);
+  await expect(actionOf(page, 'diverged', 'fork')).not.toHaveAttribute('aria-disabled', 'true');
   // 重试：按原幂等键查到回执，不重复建分支
   await actionOf(page, 'uncertain', 'retry').click();
   const result = myChanges(page).getByTestId('attention-result');
@@ -290,7 +290,7 @@ test('放弃本机修改并跟上：确认框逐条列出将丢失的 3 条记�
   );
 });
 
-test('结果不确定的推送只拦同一条分支：另一条分支照常推送，评论照常发表；这条分支的推送停用并指向需要处理里的那一条，带「确认结果」与「重试」（AC#4）', async ({
+test('结果不确定的推送不停用任何命令（D-29）：另一条分支照常推送，评论照常发表；这条分支的推送也不停用，发出之前先按原幂等键核对那一条；条目带「确认结果」与「重试」（AC#4）', async ({
   page
 }) => {
   const fixture = await roleFixture(page.request, 0, 'none');
@@ -314,11 +314,11 @@ test('结果不确定的推送只拦同一条分支：另一条分支照常推�
       .getByTestId('attention-action')
       .evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['action']))
   ).toEqual(['confirm', 'retry']);
-  // 分支甲的推送被拦下，不发请求
+  // 分支甲的推送不停用，读屏里没有「先确认结果」（D-29）
   await openView(page, '分支');
   await createRecord(page, '资产分类', { 分类名: '甲三' });
-  await expect(syncAction(page)).toHaveAttribute('aria-disabled', 'true');
-  expect(await describedReason(page, syncAction(page))).toContain(t('这条分支上一次发往云端的操作还没收到结果'));
+  await expect(syncAction(page)).not.toHaveAttribute('aria-disabled', 'true');
+  expect((await describedReason(page, syncAction(page))) ?? '').not.toMatch(/确认结果|confirm the result/i);
   // 评论照常
   await openView(page, '变更请求');
   await page

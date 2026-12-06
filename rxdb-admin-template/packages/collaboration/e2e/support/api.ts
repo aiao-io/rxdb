@@ -1,5 +1,5 @@
 import { computeCommitExchangeRecordFingerprint } from '@aiao/rxdb-plugin-working-tree/exchange';
-import { expect, type BrowserContext, type Page, type Route } from '@playwright/test';
+import { expect, type BrowserContext, type CDPSession, type Page, type Route } from '@playwright/test';
 import type { Audit, ChangeSet, Commit } from '../../src/model.js';
 import type { StackKeys, WorkspaceKey } from './types.js';
 
@@ -265,4 +265,33 @@ export async function mainRecords(page: Page, fixture: StackKeys, workspace: Wor
   expect(response.status, JSON.stringify(response.body)).toBe(200);
   const body = response.body as { records: { fields: Record<string, unknown> }[] };
   return body.records.map(record => Object.values(record.fields).map(String).join(' ')).join('\n');
+}
+
+/**
+ * 让授权来源的读取（`rxdb_caller_grants()`）返回 503，其余读取照常：用 CDP 的 Fetch 域拦截，Service Worker 发出的读取也拦得到。
+ * @returns 放开拦截的函数
+ */
+export async function failGrants(page: Page): Promise<() => Promise<void>> {
+  const cdp: CDPSession = await page.context().newCDPSession(page);
+  let failing = true;
+  cdp.on('Fetch.requestPaused', event => {
+    const request = event.request as { method: string };
+    if (failing && request.method === 'POST')
+      void cdp.send('Fetch.fulfillRequest', {
+        requestId: event.requestId,
+        responseCode: 503,
+        responseHeaders: [
+          { name: 'Content-Type', value: 'application/json' },
+          { name: 'Access-Control-Allow-Origin', value: '*' }
+        ],
+        body: Buffer.from(JSON.stringify({ message: 'Service Unavailable' })).toString('base64')
+      });
+    else void cdp.send('Fetch.continueRequest', { requestId: event.requestId });
+  });
+  await cdp.send('Fetch.enable', { patterns: [{ urlPattern: '*/rest/v1/rpc/rxdb_caller_grants*' }] });
+  return async () => {
+    failing = false;
+    await cdp.send('Fetch.disable');
+    await cdp.detach();
+  };
 }

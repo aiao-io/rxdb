@@ -37,7 +37,7 @@
 - [ADMIN-US-272 退出工作台与接任](stories/collaboration/ADMIN-US-272-leave-space-succession.md)：退出命令（六项俱全不变式按 D-29 只拦从有到无、名下计数、给管理员的成员离开通知）、退出确认框与接任、退出前的拦截与待确认请求核对、退出后的无权访问页已实现，单测与集成测试通过；三端浏览器用例 `e2e/shell/leave-workbench.spec.ts` 已写成待运行；账号菜单里的入口以补丁形式待合入（✅ 0 / ⚠️ 9 / ⬜ 0）
 - [ADMIN-US-233 权限变化的即时反馈](stories/collaboration/ADMIN-US-233-permission-change-feedback.md)：三端用例 permission-change、leave-workbench 大部分通过；Vue 的实时中断用例未过，AC#9 无浏览器用例（✅ 4 / ⚠️ 7 / ⬜ 0）
 - [ADMIN-US-234 只在此设备的内容：退出拦截、导出与移除](stories/collaboration/ADMIN-US-234-device-only-content-protection.md)：设备数据的导出与移除用例通过；退出拦截里先去推送的用例与 React 的持久存储申请次数、「我的修改」页详情字段数仍有失败；移除确认里「可先导出」已写明，D-29 后它是找回未推送修改的唯一出路（✅ 8 / ⚠️ 2 / ⬜ 0）
-- [ADMIN-US-241 角色预设与成员管理](stories/collaboration/ADMIN-US-241-role-presets-member-management.md)：成员与权限用例三端中英文全部通过；AC#5 两名管理员同时互降补了服务端可控事务交错的集成用例；六项俱全不变式按 D-29 只拦从有到无；AC#8 的种子与夹具仍在一致性测试的豁免清单里（✅ 8 / ⚠️ 1 / ⬜ 0）
+- [ADMIN-US-241 角色预设与成员管理](stories/collaboration/ADMIN-US-241-role-presets-member-management.md)：成员与权限用例三端中英文全部通过；AC#5 两名管理员同时互降补了服务端可控事务交错的集成用例；六项俱全不变式按 D-29 只拦从有到无；AC#8 的种子与夹具改为取自角色常量、移出豁免清单；AC 全部通过，只等硬依赖 227、237（✅ 9 / ⚠️ 0 / ⬜ 0）
 - [ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](stories/collaboration/ADMIN-US-242-role-based-visibility.md)：按角色显隐的三端用例通过；AC#2、AC#8 的「我的修改」入口只核对了只读成员，AC#6 只有单测层证据（✅ 6 / ⚠️ 3 / ⬜ 0）
 - [ADMIN-US-243 主干保护：三档与审批阶段配置](stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md)：主干保护三档与审批阶段的三端用例通过；AC#3 已按 ADMIN-US-262 的打开即重算改写，还差变更请求页上批准与合并同时停用并写明原因的断言；AC#12 缺真实库并发验证（✅ 12 / ⚠️ 2 / ⬜ 0）
 - [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)：只有合并后归档的几条证据，分支管理列表、改名、恢复与删除的 AC 未开始（✅ 0 / ⚠️ 9 / ⬜ 9）

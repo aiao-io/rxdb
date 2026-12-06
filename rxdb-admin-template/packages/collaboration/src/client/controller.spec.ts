@@ -739,9 +739,8 @@ describe('client concurrency and recovery', () => {
     expect(sent.commits[0].contentFingerprint).toBe(computeCommitExchangeRecordFingerprint(sent.commits[0]));
     const head = sent.commits.at(-1)!.commitId;
     expect(request.range).toEqual({ expectedHead: root, head });
-    // 回执丢失期间：原分支的推送与再次另存被拦下（pending），不发请求
-    expect(controller.blockingRequest('task')?.operationId).toBe(request.operationId);
-    await expect(controller.fork('Again')).rejects.toMatchObject({ code: 'pending' });
+    // 回执丢失期间：条目只作提示，不停用原分支的推送与再次另存（D-29，C13）
+    expect(uncertainItem(request).blocks).toBe(false);
     expect(send).toHaveBeenCalledTimes(1);
     // 服务端其实已经接受了这次另存：回执查得到，新任务在团队页里
     const forkId = request.command!['id'] as string;
@@ -2707,7 +2706,7 @@ describe('待确认记录按分支（ADMIN-US-232）', () => {
     expect(send).not.toHaveBeenCalled();
     expect(controller.pendingRequests()).toEqual([]);
   });
-  it('推送结果不确定：记成这条分支的一条待确认请求（幂等键与版本范围，不存版本内容），只拦同一条分支；明确的拒绝不留记录（AC#4）', async () => {
+  it('推送结果不确定：记成这条分支的一条待确认请求（幂等键与版本范围，不存版本内容），只作提示、不拦命令（D-29）；明确的拒绝不留记录（AC#4）', async () => {
     const { controller, database, ledger } = await setup();
     database.edit('a');
     const send = vi
@@ -2725,10 +2724,7 @@ describe('待确认记录按分支（ADMIN-US-232）', () => {
         code: 'unavailable'
       })
     ]);
-    expect(controller.blockingRequest('task', 'upload')).toBeDefined();
-    expect(controller.blockingRequest('task', 'merge')).toBeDefined();
-    expect(controller.blockingRequest('other-branch', 'upload')).toBeUndefined();
-    expect(controller.blockingRequest(null, 'thread')).toBeUndefined();
+    expect(uncertainItem(controller.pendingRequests()[0]).blocks).toBe(false);
     // 「重试」：按原幂等键再发同一批版本，成功后记录清掉
     send.mockResolvedValueOnce({ taskId: 'task', head: upload.head });
     await controller.retryRequest(upload.operationId);
@@ -2755,6 +2751,72 @@ describe('待确认记录按分支（ADMIN-US-232）', () => {
     expect(send).toHaveBeenCalledTimes(1);
     expect(controller.pendingRequests()).toEqual([]);
     expect(ledger.read(aliceTask)).toMatchObject({ remoteHead: upload.head, uploads: [] });
+  });
+  it('D-29：推送不因结果不确定的上一次推送停用，发出之前先按原幂等键核对——服务端没有收到时条目消失并写明这一点，送出的仍是原来那个版本；不带分支的评论不被核对（ADMIN-US-232 AC#4、AC#15 第二种）', async () => {
+    const { controller, database, ledger } = await setup();
+    database.edit('a');
+    const send = vi
+      .spyOn(controller.api, 'command')
+      .mockRejectedValueOnce(new TypeError('network'))
+      .mockRejectedValueOnce(new TypeError('network'));
+    await expect(push(controller)).rejects.toThrow('network');
+    const upload = pendingUpload(ledger);
+    await expect(controller.run({ type: 'thread', prId: 'pr-1', body: '看一下' }, 'op-comment')).rejects.toThrow(
+      'network'
+    );
+    expect(controller.pendingRequests().map(request => request.operationId)).toEqual([
+      upload.operationId,
+      'op-comment'
+    ]);
+    send.mockResolvedValueOnce({ taskId: 'task', head: upload.head });
+    await controller.uploadVersions();
+    const uploads = send.mock.calls.filter(([, command]) => command.type === 'upload');
+    expect(uploads.map(([, command]) => command.operationId)).toEqual([upload.operationId, upload.operationId]);
+    expect(uploads.map(([, command]) => (command as { commits: { commitId: string }[] }).commits.at(-1)?.commitId)).toEqual([
+      upload.head,
+      upload.head
+    ]);
+    expect(controller.message).toBe('服务端没有收到上次的推送：修改仍在这条分支上，这次照常发出');
+    expect(controller.pendingRequests().map(request => request.operationId)).toEqual(['op-comment']);
+    expect(controller.task).toMatchObject({ remoteHead: upload.head, unpushed: 0 });
+  });
+  it('D-29：发出之前核对到上一次推送其实已被接受（只是回执丢失）：按成功处理，不再上传，云端这个版本只有一份（ADMIN-US-232 AC#15 第一种）', async () => {
+    const { controller, database, ledger } = await setup();
+    database.edit('a');
+    const send = vi.spyOn(controller.api, 'command').mockRejectedValueOnce(new TypeError('network'));
+    await expect(push(controller)).rejects.toThrow('network');
+    const upload = pendingUpload(ledger);
+    vi.mocked(controller.reader.receipt).mockResolvedValue({
+      status: 'accepted',
+      value: { taskId: 'task', head: upload.head }
+    });
+    await controller.uploadVersions();
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(controller.pendingRequests()).toEqual([]);
+    expect(ledger.read(aliceTask)).toMatchObject({ remoteHead: upload.head, uploads: [] });
+  });
+  it('D-29：发出之前的核对因网络失败做不成：这次推送按网络失败处理，本机什么都不改，条目与版本都在（ADMIN-US-232 AC#15 第三种）', async () => {
+    const { controller, database, ledger } = await setup();
+    database.edit('a');
+    const send = vi.spyOn(controller.api, 'command').mockRejectedValueOnce(new TypeError('network'));
+    await expect(push(controller)).rejects.toThrow('network');
+    const upload = pendingUpload(ledger);
+    vi.mocked(controller.reader.receipt).mockRejectedValueOnce(new TypeError('network'));
+    await expect(controller.uploadVersions()).rejects.toBeInstanceOf(TypeError);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(controller.pendingRequests()).toEqual([expect.objectContaining({ operationId: upload.operationId })]);
+    expect(ledger.read(aliceTask)?.uploads).toEqual([expect.objectContaining({ operationId: upload.operationId })]);
+  });
+  it('D-29：同分支上结果不确定的一键合并不停用推送与再次合并；下一条云端命令发出之前先核对它，服务端没有收到时写明并照常发出新命令', async () => {
+    const { controller } = await setup();
+    const command = { type: 'merge_branch', taskId: 'task', title: '调价', description: '', expectedSource: 'h2' };
+    const send = vi.spyOn(controller.api, 'command').mockRejectedValueOnce(new TypeError('network'));
+    await expect(controller.run(command, 'op-merge')).rejects.toThrow('network');
+    send.mockResolvedValueOnce({ prId: 'cr-9', head: 'main-2' });
+    await controller.run(command, 'op-merge-2');
+    expect(send.mock.calls.map(([, sent]) => sent.operationId)).toEqual(['op-merge', 'op-merge-2']);
+    expect(controller.message).toBe('服务端没有收到上次的合并到主干：修改仍在这条分支上，这次照常发出');
+    expect(controller.pendingRequests()).toEqual([]);
   });
   it('「确认结果」查到不在当前分支上的推送已被接受：本机记录里它的未推送项数只剩推送之后才保存的记录，没有就归零，退出确认不再多算（ADMIN-US-272 AC#4、ADMIN-US-234）', async () => {
     const { controller, database, ledger } = await setup();
@@ -2800,7 +2862,7 @@ describe('待确认记录按分支（ADMIN-US-232）', () => {
     await controller.uploadVersions();
     expect(controller.task).toMatchObject({ remoteHead: upload.head, unpushed: 0, uploads: [] });
   });
-  it('一键合并到主干的响应丢失（ADMIN-US-262 步骤四，AC#12）：按调用方给的幂等键记成这条分支的待确认请求（请求体原样，不带版本），拦同一条分支的推送；「重试」按原幂等键再发同一个请求', async () => {
+  it('一键合并到主干的响应丢失（ADMIN-US-262 步骤四，AC#12）：按调用方给的幂等键记成这条分支的待确认请求（请求体原样，不带版本），不拦命令（D-29）；「重试」按原幂等键再发同一个请求', async () => {
     const { controller } = await setup();
     const command = { type: 'merge_branch', taskId: 'task', title: '调价', description: '', expectedSource: 'h2' };
     const send = vi.spyOn(controller.api, 'command').mockRejectedValueOnce(new TypeError('network'));
@@ -2815,8 +2877,6 @@ describe('待确认记录按分支（ADMIN-US-232）', () => {
         code: 'network'
       })
     ]);
-    expect(controller.blockingRequest('task', 'upload')).toBeDefined();
-    expect(controller.blockingRequest('other-branch', 'upload')).toBeUndefined();
     send.mockResolvedValueOnce({ prId: 'cr-9', head: 'main-2' });
     await controller.retryRequest('op-merge');
     expect(send.mock.calls.map(([, sent]) => sent)).toEqual([
@@ -4933,7 +4993,10 @@ describe('更新分支的控制器入口（ADMIN-US-256 步骤二、四）', () 
       code: 'unavailable',
       missing: false
     });
-    await expect(controller.prepareUpdate()).rejects.toMatchObject({ code: 'pending' });
+    // D-29：待确认请求不拦，先按原幂等键核对；核对因网络失败做不成时这次更新按网络失败处理，不进独占段、记录还在
+    vi.mocked(controller.reader.receipt).mockRejectedValueOnce(new TypeError('network'));
+    await expect(controller.prepareUpdate()).rejects.toBeInstanceOf(TypeError);
+    expect(ledger.pendingRequests(scope)).toHaveLength(1);
     ledger.removePending(scope, 'op-upload');
     controller.online = false;
     await expect(controller.prepareUpdate()).rejects.toMatchObject({ code: 'offline' });
@@ -5119,7 +5182,7 @@ describe('更新分支的控制器入口（ADMIN-US-256 步骤二、四）', () 
     expect(api).not.toHaveBeenCalled();
   });
 
-  it('接替登记没收到回执：不显示成功，停在原分支、修改不少；待确认记录另一个标签页也读得到，这条分支的推送与再次更新以 pending 停用，保存与其他分支照常（AC#5）', async () => {
+  it('接替登记没收到回执：不显示成功，停在原分支、修改不少；待确认记录另一个标签页也读得到，只作提示：推送发出之前先核对它，保存照常（AC#5，D-29）', async () => {
     const { controller, ledger, storage, database } = await setup();
     database.edit('a');
     await controller.refreshTask();
@@ -5141,19 +5204,16 @@ describe('更新分支的控制器入口（ADMIN-US-256 步骤二、四）', () 
     const api = vi.spyOn(controller.api, 'command').mockRejectedValueOnce(new TypeError('network'));
     await expect(controller.applyUpdate(plan('pushed'), [])).rejects.toBeInstanceOf(TypeError);
     expect(controller.task).toMatchObject({ context: aliceTask, saved });
-    // 待确认记录在本机记录里（localStorage）：另一个标签页读同一份，条目会拦同分支命令
+    // 待确认记录在本机记录里（localStorage）：另一个标签页读同一份；D-29 起条目只作提示，不拦同分支命令
     const [record] = new TaskLedger(storage).pendingRequests(scope);
     expect(record).toMatchObject({ operationId: 'op-succeed', type: 'succeed', branchId: 'task', code: 'network' });
-    expect(uncertainItem(record)).toMatchObject({ branchId: 'task', blocks: true, terms: { v0: '更新分支' } });
-    expect(controller.blockingRequest('task', 'upload')).toMatchObject({ operationId: 'op-succeed' });
-    expect(controller.blockingRequest('task', 'update')).toMatchObject({ operationId: 'op-succeed' });
-    expect(controller.blockingRequest('other-branch', 'upload')).toBeUndefined();
-    await expect(controller.prepareUpdate()).rejects.toMatchObject({ code: 'pending' });
-    // 保存照常；推送被拦下，不发请求
+    expect(uncertainItem(record)).toMatchObject({ branchId: 'task', blocks: false, terms: { v0: '更新分支' } });
+    // 保存照常；推送不停用，发出之前先按原幂等键核对接替登记：核对因网络失败做不成时按网络失败处理，不发上传、记录还在
     database.edit('b');
     await controller.refreshTask();
     expect(controller.task!.saved).toBe(saved + 1);
-    await expect(push(controller)).rejects.toMatchObject({ code: 'pending' });
+    vi.mocked(controller.reader.receipt).mockRejectedValueOnce(new TypeError('network'));
+    await expect(push(controller)).rejects.toBeInstanceOf(TypeError);
     expect(api).toHaveBeenCalledTimes(1);
     expect(ledger.pendingRequests(scope)).toHaveLength(1);
   });
@@ -5320,7 +5380,7 @@ describe('更新分支的控制器入口（ADMIN-US-256 步骤二、四）', () 
     expect(ledger.pendingRequests(scope)).toEqual([]);
   });
 
-  it('重试被明确拒绝、而删掉新分支没成（另一个标签页正占着独占段）：记录写回，需要处理里的条目、重试与放弃都还在，这条分支的推送仍被拦着；抛出的是服务端的拒绝（AC#5）', async () => {
+  it('重试被明确拒绝、而删掉新分支没成（另一个标签页正占着独占段）：记录写回，需要处理里的条目、重试与放弃都还在；抛出的是服务端的拒绝（AC#5）', async () => {
     const { controller, ledger } = await setup();
     ledger.writePending(scope, succeedRecord);
     vi.spyOn(controller.tasks, 'successionCommits').mockResolvedValue({
@@ -5336,7 +5396,6 @@ describe('更新分支的控制器入口（ADMIN-US-256 步骤二、四）', () 
     await expect(controller.retryRequest('op-succeed')).rejects.toBe(refused);
     expect(drop).toHaveBeenCalledTimes(1);
     expect(ledger.pendingRequests(scope)).toEqual([{ ...succeedRecord, code: 'diverged' }]);
-    expect(controller.blockingRequest('task', 'upload')).toMatchObject({ operationId: 'op-succeed' });
     // 放弃照常接手：删掉新分支、清掉标记，再清记录
     drop.mockResolvedValueOnce(undefined);
     await controller.abandonRequest('op-succeed');
@@ -5550,10 +5609,12 @@ describe('另一台设备：已被接替的分支（ADMIN-US-256 步骤三，AC#
     expect(follow).not.toHaveBeenCalled();
     expect(controller.task?.context).toEqual(aliceTask);
     await controller.discardDraft();
-    // 此设备自己的接替登记结果还没确认：不跟（确认结果接手）
+    // 此设备自己的接替登记结果还没确认：拉取先按原幂等键核对（D-29），核对因网络失败做不成时拉取按网络失败处理，不跟、记录还在
     ledger.writePending(scope, held);
-    await controller.pullMain();
+    vi.mocked(controller.reader.receipt).mockRejectedValueOnce(new TypeError('network'));
+    await expect(controller.pullMain()).rejects.toBeInstanceOf(TypeError);
     expect(follow).not.toHaveBeenCalled();
+    expect(ledger.pendingRequests(scope)).toHaveLength(1);
     ledger.removePending(scope, held.operationId);
     await controller.pullMain();
     // 沿接替关系走到头：跟到 s2，不是中间那条
@@ -5652,7 +5713,7 @@ describe('另一台设备：已被接替的分支（ADMIN-US-256 步骤三，AC#
     expect(controller.succeededBranches()).toEqual([]);
   });
 
-  it('搬到更新后的分支：当前分支才能搬、要联网、要编辑权，这条分支有会拦它的待确认请求时拒绝；接替分支已合并时写明另存；交给本机任务时带上沿接替关系走到头的接替分支，完成后当前分支是接替分支', async () => {
+  it('搬到更新后的分支：当前分支才能搬、要联网、要编辑权，这条分支上结果不确定的请求先核对（D-29），核对做不成时不交给本机任务；接替分支已合并时写明另存；交给本机任务时带上沿接替关系走到头的接替分支，完成后当前分支是接替分支', async () => {
     const { controller, database, ledger } = await succeededScene({ chain: true });
     const plan = { taskId: 'task', name: '调价', count: 2 } as SuccessorMovePlan;
     const prepare = vi.spyOn(controller.tasks, 'prepareMoveToSuccessor').mockResolvedValue(plan);
@@ -5668,7 +5729,8 @@ describe('另一台设备：已被接替的分支（ADMIN-US-256 步骤三，AC#
     expect(feature).toHaveBeenCalledWith('push');
     database.grants = grants;
     ledger.writePending(scope, { ...held, type: 'upload', command: null, range: { expectedHead: root, head: 'v1' } });
-    await expect(controller.prepareMoveToSuccessor('task')).rejects.toMatchObject({ code: 'pending' });
+    vi.mocked(controller.reader.receipt).mockRejectedValueOnce(new TypeError('network'));
+    await expect(controller.prepareMoveToSuccessor('task')).rejects.toBeInstanceOf(TypeError);
     ledger.removePending(scope, held.operationId);
     controller.online = false;
     await expect(controller.prepareMoveToSuccessor('task')).rejects.toMatchObject({ code: 'offline' });

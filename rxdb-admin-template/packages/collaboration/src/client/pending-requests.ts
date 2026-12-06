@@ -4,8 +4,9 @@
  * ADMIN-US-251）。
  *
  * @remarks
- * - 只有同一条分支、且两边都是会拦同分支命令的类型（推送、另存为新分支、合并该分支的变更请求、送审、一键合并到主干）时才拦下新命令；不带分支的记录
- *   （评论、审核结论、成员与设置）同样成为需要处理条目，但不拦任何命令，先后由服务端已有的预期修订号裁决。
+ * - D-29（契约 C13「待确认请求不停用命令」）：待确认请求不停用任何命令，需要处理里的条目只作提示。拉取与同一条分支的下一条云端命令
+ *   发出之前先按原幂等键核对这条分支上带分支的写命令（{@link reconcilesBefore}），以云端状态为准；不带分支的记录（评论、审核结论、
+ *   成员与设置）不参与核对，先后由服务端已有的预期修订号裁决。
  * - 带版本的命令（推送、另存）不存版本内容，只存幂等键与版本范围，重试时从本机库重新导出，避免 4 MiB 的请求体写进 `localStorage`。
  * - 请求体带明文令牌的命令不写记录（{@link declareUnrecorded}，ADMIN-US-245 声明邀请的四类）。
  * - 需要处理条目（`uncertain`）由记录现算（{@link uncertainItem}），不另存一份。
@@ -41,24 +42,10 @@ export interface PendingRequest {
 const uncertainPrefix = 'uncertain:';
 
 /**
- * 会拦同分支命令的命令类型（本故事声明：推送、另存为新分支、放弃本机修改并跟上与合并该分支的变更请求；ADMIN-US-262 加上送审——
- * 结果未知时再推送会让按原请求重试因分支头变化被 `stale` 拒绝——与步骤四的一键合并到主干 `merge_branch`：确认之前这条分支的推送与
- * 合并到主干都停用，AC#12）。「放弃本机修改并跟上」是纯本机动作、不发命令，只作为被拦的一方出现。ADMIN-US-256 加上接替登记
- * `succeed`（结果未知时它可能已在云端登记，推送、再次更新、另存、放弃并跟上与合并都停用）与本机动作「更新分支」`update`（只作为被拦的
- * 一方：这条分支有结果不确定的推送、另存或接替登记时不更新，它可能已在云端登记）。步骤三加上本机动作「搬到更新后的分支」
- * `move-successor`（同样只作为被拦的一方：结果不确定的推送可能已经在云端，搬过去会重复）。
+ * 带分支的写命令（推送、另存为新分支、合并该分支的变更请求、送审、一键合并到主干与接替登记 `succeed`）：结果不确定时，拉取与同一条分支的
+ * 下一条云端命令发出之前先按原幂等键核对它（D-29，契约 C13）。本机动作（更新分支、放弃本机修改并跟上、搬到更新后的分支）不发命令，不在此列。
  */
-export const blockingCommands: readonly string[] = [
-  'upload',
-  'fork',
-  'discard-follow',
-  'merge',
-  'submit',
-  'merge_branch',
-  'succeed',
-  'update',
-  'move-successor'
-];
+export const branchCommands: readonly string[] = ['upload', 'fork', 'merge', 'submit', 'merge_branch', 'succeed'];
 
 /** 带版本的命令：记录里不存版本内容。接替登记（ADMIN-US-256）的版本链同样从本机库重新导出。 */
 export const versionedCommands: readonly string[] = ['upload', 'fork', 'succeed'];
@@ -87,19 +74,20 @@ export function recordsPending(type: string): boolean {
 }
 
 /**
- * 一条待确认记录是否拦下某条分支上的一个新命令：同一条分支，且两边都是会拦同分支命令的类型。
+ * 拉取或某条分支上的下一条云端命令发出之前，要不要先按原幂等键核对这条待确认记录（D-29，契约 C13）：同一条分支上带分支的写命令，且
+ * 没超过自动重试期限（超过回执保留期、按原幂等键已查不到结果的条目不参与，出路照旧是重新发送与放弃）。
  *
  * @param request - 待确认记录
- * @param type - 新命令的类型
- * @param branchId - 新命令所在的分支；不带分支时为 null
- * @returns 拦下时为 true
+ * @param branchId - 拉取所在、或新命令所在的分支；不带分支时为 null，什么都不核对
+ * @param now - 当前时间（毫秒）
+ * @returns 要先核对时为 true
  */
-export function blocksCommand(request: PendingRequest, type: string, branchId: string | null): boolean {
+export function reconcilesBefore(request: PendingRequest, branchId: string | null, now = Date.now()): boolean {
   return (
     branchId !== null &&
     request.branchId === branchId &&
-    blockingCommands.includes(request.type) &&
-    blockingCommands.includes(type)
+    branchCommands.includes(request.type) &&
+    !retryWindowPassed(request.createdAt, now)
   );
 }
 
@@ -166,7 +154,8 @@ export function uncertainItem(request: PendingRequest, now = Date.now()): Attent
         [attentionActions.resend, attentionActions.abandon]
       : [attentionActions.confirm, attentionActions.retry],
     details,
-    blocks: request.branchId !== null && blockingCommands.includes(request.type),
+    // D-29：只作提示，不停用任何命令
+    blocks: false,
     relatesTo: null
   };
 }

@@ -84,7 +84,6 @@ import { confirmSubmit, type SubmitAnswer, type SubmitDialogInput } from './subm
 import { succeededItems, successorIds, type SuccessorMovePlan } from './succeeded-branch.js';
 import {
   syncDisabledReason,
-  viewDisabledReason,
   type SyncCommand,
   type SyncDisabledReason,
   type SyncReasonCommand,
@@ -1895,10 +1894,9 @@ export class SyncWorkbench {
       ?.pendingRequests()
       .some(item => item.type === 'merge_branch' && item.branchId === here);
     const branch = branchOf(controller, this.#pushable, merging);
-    // 当前分支的分叉与会拦同分支命令的待确认请求（ADMIN-US-232：按分支判定，别的分支上的不拦）
+    // 当前分支的分叉（ADMIN-US-232：按分支判定）；待确认请求随 D-29 只作提示、不停用命令（契约 C13）
     const attention = this.#attentionItems(controller, access, now);
     const diverged = attention.some(item => item.kind === 'diverged' && item.branchId === here);
-    const pendingRequest = attention.some(item => item.kind === 'uncertain' && item.blocks && item.branchId === here);
     // 本机副本需要修复（ADMIN-US-236）：有条目即停拉取；挂在当前分支上、拦命令的那条（当前分支版本图损坏）连推送一起停
     const localCopy = localCopyState(attention, here);
     const reasonState: SyncReasonState = {
@@ -1912,7 +1910,6 @@ export class SyncWorkbench {
       role: access.role ?? 'custom',
       schema: 'ok' as const,
       running: this.#running,
-      pendingRequest,
       diverged,
       // 分支已合并：推送停用并写明出路（ADMIN-US-249 AC#17）；已被接替同样停用（ADMIN-US-256 AC#4）；已归档随 ADMIN-US-253 接入
       branchClosed: branch?.state === 'merged' || branch?.state === 'succeeded' ? branch.state : null,
@@ -2225,7 +2222,7 @@ export class SyncWorkbench {
 
 /**
  * 一轮失败的结果文案：原因与下一步（ADMIN-US-229 AC#6，ADMIN-US-232 改写）。原因一律是可读的说法，不出现浏览器或平台的原始消息；
- * 结果不确定写明去需要处理里确认结果或重试（再推送按 `pending-request` 拦下），分叉指向需要处理里的两条出路；超限只写原因。
+ * 结果不确定写明去需要处理里确认结果或重试（D-29 起再推送不停用，发出之前先按原幂等键核对），分叉指向需要处理里的两条出路；超限只写原因。
  */
 function failureMessage(command: SyncCommand, error: unknown): string {
   const { code, message } = readableError(error);
@@ -2273,7 +2270,7 @@ function withUpdate(
   const changeRequestOpen =
     branch.state === 'in-review' ||
     !!controller.snapshot?.prs.some(pr => pr.taskId === branch.id && (pr.status === 'draft' || pr.status === 'review'));
-  // 一批版本记下了待上传（有结果待确认的记录时由 pending-request 先拦下，没有时写明先推送）
+  // 一批版本记下了待上传还没推送完：写明先推送
   const update = { registered: task.registered, changeRequestOpen, unfinishedUpload: task.uploads.length > 0 };
   return { ...branch, update: { disabledReason: syncDisabledReason('update', { ...reasons, update }) } };
 }
@@ -2638,7 +2635,7 @@ function cloudHead(controller: CollaborationController, task: NonNullable<Collab
 
 /**
  * 主动作（ADMIN-US-262）：判定表给出动作，停用原因沿用停用原因表（推送并送审类按推送，合并到主干按 `merge-to-main`，其余送审类按
- * `submit`，查看变更请求只在结果待确认时停用，见 {@link viewDisabledReason}）。
+ * `submit`）；查看变更请求不是写命令，任何情形都不停用（D-29 起结果待确认也不停）。
  * 本机打开着的分支就是我的分支（ADMIN-US-254 的移交交付之前，所有者就是建它的人）；团队页还没读到时不下结论。有没有合并权读功能权限表
  * 的「合并到主干」一行；一键合并的结果还没确认时按 {@link branchPrs}。
  */
@@ -2662,9 +2659,7 @@ function mainActionState(
   });
   if (!decision) return null;
   const disabledReason =
-    decision.action === 'view-change-request' ?
-      viewDisabledReason(reasons)
-    : syncDisabledReason(reasonCommand(decision.action), reasons);
+    decision.action === 'view-change-request' ? null : syncDisabledReason(reasonCommand(decision.action), reasons);
   return Object.freeze({ action: decision.action, prId: decision.prId, disabledReason });
 }
 

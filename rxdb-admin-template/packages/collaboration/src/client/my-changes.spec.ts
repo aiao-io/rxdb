@@ -99,7 +99,6 @@ const baseScene: Scene = {
   role: 'editor',
   schema: 'ok',
   running: null,
-  pendingRequest: false,
   diverged: false,
   branchClosed: null,
   pushable: 3,
@@ -1230,18 +1229,19 @@ describe('需要处理的条目卡片与动作（ADMIN-US-232）', () => {
     expect(document.querySelector('[data-testid="attention-discard-dialog"]')).toBeNull();
   });
 
-  it('同一条分支有结果不确定的请求时两个出路停用并读出原因；不在这条分支上时写明先切过去（AC#2）', async () => {
+  it('同一条分支有结果不确定的请求时两个出路照常可用、不读出「先确认结果」（D-29）；不在这条分支上时写明先切过去（AC#2）', async () => {
     const pending = uncertainOf('fork', 'task-1');
     const { host, settle, set } = setup({ scene: { attention: [divergedItem(), pending.item], diverged: true } });
     await settle();
-    expect(action(host, 'fork').getAttribute('aria-disabled')).toBe('true');
-    expect(host.textContent).toContain('这条分支上一次发往云端的操作还没收到结果：先确认结果或重试那一条');
+    expect(action(host, 'fork').getAttribute('aria-disabled')).toBeNull();
+    expect(action(host, 'discard-follow').getAttribute('aria-disabled')).toBeNull();
+    expect(host.textContent).not.toContain('还没收到结果：先确认结果');
     set({ attention: [divergedItem({ branchId: 'task-2', branchName: '另一条' })] });
     expect(action(host, 'fork').getAttribute('aria-disabled')).toBe('true');
     expect(action(host, 'fork').title).toBe('先在分支菜单里切到分支「另一条」，再在这里处理');
   });
 
-  it('已被接替的分支（ADMIN-US-256 AC#4）：两条出路是搬到更新后的分支与另存；都要在这条分支上做，同分支有结果不确定的请求时停用；有未保存的输入时拦下；搬过去直接交给内核（有冲突时由内核开冲突处理）', async () => {
+  it('已被接替的分支（ADMIN-US-256 AC#4）：两条出路是搬到更新后的分支与另存；都要在这条分支上做，同分支有结果不确定的请求时照常可用（D-29）；有未保存的输入时拦下；搬过去直接交给内核（有冲突时由内核开冲突处理）', async () => {
     const succeeded = divergedItem({
       id: 'succeeded:task-1',
       kind: 'succeeded',
@@ -1263,10 +1263,7 @@ describe('需要处理的条目卡片与动作（ADMIN-US-232）', () => {
     expect(action(host, 'move-successor').getAttribute('aria-disabled')).toBe('true');
     expect(action(host, 'move-successor').title).toBe('先在分支菜单里切到分支「另一条」，再在这里处理');
     set({ attention: [succeeded, uncertainOf('upload', 'task-1').item] });
-    expect(action(host, 'move-successor').getAttribute('aria-disabled')).toBe('true');
-    expect(action(host, 'move-successor').title).toBe(
-      '这条分支上一次发往云端的操作还没收到结果：先确认结果或重试那一条'
-    );
+    expect(action(host, 'move-successor').getAttribute('aria-disabled')).toBeNull();
     set({ attention: [succeeded] });
     workbench.attend.mockClear();
     controller.ensureSaved.mockImplementation(() => {
@@ -1320,7 +1317,7 @@ describe('需要处理的条目卡片与动作（ADMIN-US-232）', () => {
   it('离线时条目与计数照常，需要联网的动作保留、可聚焦并读出离线原因，点击不执行（AC#7）', async () => {
     const upload = uncertainOf('upload', 'task-1');
     const { host, q, workbench, settle } = setup({
-      scene: { attention: [divergedItem(), upload.item], diverged: true, online: false, pendingRequest: true }
+      scene: { attention: [divergedItem(), upload.item], diverged: true, online: false }
     });
     await settle();
     expect(q('my-changes-attention-count')?.textContent).toBe('2');

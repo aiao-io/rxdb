@@ -38,6 +38,7 @@ import { applyMigrations } from '../dist/server/server/migrate.js';
 import { pgReadSource } from '../dist/server/server/pg-read.js';
 import { installRealtime } from '../dist/server/server/realtime-fixture.js';
 import { CollaborationRepository } from '../dist/server/server/repository.js';
+import { rolePresets } from '../dist/server/roles.js';
 
 const run = promisify(execFile);
 const image = 'supabase/postgres:17.6.1.136';
@@ -345,7 +346,7 @@ async function sample(context, type) {
     return measured(pool, () => operation(admin, { type: 'read_notice', id: notice.id }));
   }
   state.edit = !state.edit;
-  const permissions = state.edit ? ['read', 'comment', 'review', 'edit'] : ['read', 'comment', 'review'];
+  const permissions = state.edit ? [...rolePresets.reviewer, 'edit'] : rolePresets.reviewer;
   const result = await measured(pool, () =>
     operation(admin, {
       type: 'member',
@@ -511,7 +512,7 @@ async function inviteReviewer(repository) {
       type: 'invite',
       id: 'bench-reviewer',
       email: reviewer.email,
-      permissions: ['read', 'comment', 'review'],
+      permissions: rolePresets.reviewer,
       tokenHash: 'bench-token',
       expiresAt: Date.now() + 3600000,
       expectedVersion: 0
