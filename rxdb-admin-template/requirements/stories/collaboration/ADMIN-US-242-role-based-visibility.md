@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-242
 title: 按角色显隐：菜单、路由、顶栏与页面入口同一口径
-status: In Review
+status: Done
 priority: High
 epic: ADMIN-EPIC-007
 created: 2026-11-29

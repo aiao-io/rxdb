@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-229
 title: 顶栏显式推送
-status: In Review
+status: Done
 priority: High
 epic: ADMIN-EPIC-006
 created: 2026-11-29

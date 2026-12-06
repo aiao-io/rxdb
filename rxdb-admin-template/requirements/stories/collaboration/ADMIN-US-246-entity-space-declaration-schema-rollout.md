@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-246
 title: 实体接入工作台：声明、启动期校验与数据模式升级
-status: In Review
+status: Done
 priority: Medium
 epic: ADMIN-EPIC-007
 created: 2026-11-29

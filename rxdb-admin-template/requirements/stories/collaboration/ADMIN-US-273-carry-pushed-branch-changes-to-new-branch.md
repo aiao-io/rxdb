@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-273
 title: 新建分支时带走已推送分支上的未推送修改
-status: In Review
+status: Done
 priority: Medium
 epic: ADMIN-EPIC-008
 created: 2026-11-30

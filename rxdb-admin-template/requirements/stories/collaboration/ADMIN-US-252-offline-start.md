@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-252
 title: 离线开工
-status: In Review
+status: Done
 priority: Medium
 epic: ADMIN-EPIC-008
 created: 2026-11-29

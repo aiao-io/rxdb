@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-230
 title: 顶栏显式拉取：主干落地并立即可见
-status: In Review
+status: Done
 priority: High
 epic: ADMIN-EPIC-006
 created: 2026-11-29

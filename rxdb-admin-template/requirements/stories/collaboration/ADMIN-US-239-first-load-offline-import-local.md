@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-239
 title: 首次载入、离线浏览与从本机数据导入
-status: In Review
+status: Done
 priority: Medium
 epic: ADMIN-EPIC-007
 created: 2026-11-29

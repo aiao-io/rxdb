@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-240
 title: 首次使用引导与空态
-status: In Review
+status: Done
 priority: Medium
 epic: ADMIN-EPIC-007
 created: 2026-11-29
