@@ -34,7 +34,7 @@ owner: jimmy
 
 按[剩余验收顺序](#剩余验收顺序)执行：Mac 离线只用当前机器，由人在本机断开实际网络并完成两轮界面操作。用于实机交接的原生包仍绑定原包摘要；后续 Web 候选即使通过浏览器门禁，也不替代这些原生验收。
 
-**新版原生拖出单独验收。** 预留 Mac 离线包（`97bf5d1b4`）和 Windows 生命周期交接包（`2e67cc95f`）均早于原生拖出实现 `0b2ab3a6a`，继续用于各自已锁定的场景，不用于验收新增能力。另用包含新实现并锁定摘要的候选，在 [macOS Finder／Windows 文件资源管理器](../plans/native-file-drag-acceptance.md) 验收复制出的真实文件、取消和窗口内拖放；两平台均未实测。
+**新版原生拖出单独验收。** 预留 Mac 离线包（`97bf5d1b4`）和 Windows 生命周期交接包（`2e67cc95f`）均早于原生拖出实现 `0b2ab3a6a`，继续用于各自已锁定的场景，不用于验收新增能力。[Mac 新候选](../evidence/2026-12-06/macos-native-drag-candidate.json)已构建、通过完整性及内嵌拖出模块校验，并另备空 HOME。按 [macOS Finder／Windows 文件资源管理器清单](../plans/native-file-drag-acceptance.md) 验收复制出的真实文件、取消和窗口内拖放；两平台均未实测。
 
 ## 验收进度（2026-12-05）
 

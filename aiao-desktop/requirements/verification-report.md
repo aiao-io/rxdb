@@ -1,5 +1,11 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 登录壁纸合入后的定向复验与 Mac 拖出候选
+
+固定 `15ad5e31d` 并用独立依赖目录构建，Web 入口 `main-KGZ43KY7.js` 和本地 Aiao Code 入口 `main-C2TGMFQA.js` 均生成。冷缓存直接下载两份 Python wheel 时因 CDN 连接超时／DNS 查询失败中止；使用按同一清单核过摘要的本机缓存后，原资源准备任务和构建通过。Chromium 定向 **4/5**、零重试：壁纸及键盘提前登录、触屏菜单、文档与磁盘／终端通过；`game` 超过整组 300 秒门槛，未取得游戏断言结果。不能把这次超时归因于上一轮的 Apple 菜单，也不计作产品总门禁或全仓通过。[构建指纹及逐组结果](evidence/2026-12-06/wallpaper-merge-directed-product-smoke.json)。
+
+同一 Web 构建另生成 [Mac 原生拖出隔离候选](evidence/2026-12-06/macos-native-drag-candidate.json)：严格 ad-hoc 验签通过，实核包内入口、样式及按需拖出模块，另备空 HOME。未启动应用，未做系统拖放或整机断网，没有替换原离线候选或发布。
+
 ## 2026-12-06 修正样例依赖后的产品复验
 
 `b24e9f23d` 的 `main-ACHPFC2I.js` 产品总门禁未通过（退出 **1**）；Chromium 主冒烟 **78/80**，4 次组内重试，真实 Docker 网关 **10/10**（0 跳过）。失败目标：`aiao-desktop-e2e:e2e`。主冒烟红项为 `shell-interaction` 和 `game`，原三项样例红项本轮均通过。主冒烟与 Docker 完成后，另一轮 pull 在尾部检查中快进到 `92e51e496`。固定构建未变，但不把尾部步骤算进任一提交的干净全量结果；未进入 affected。[逐组结果](evidence/2026-12-06/sample-smoke-fix-product-gate.json)。没有发布，不代替原生实机或异机验收。
