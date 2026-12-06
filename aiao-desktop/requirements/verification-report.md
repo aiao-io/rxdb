@@ -684,6 +684,8 @@ macOS 隔离探针在允许网络时访问回环对照服务。宿主启用禁�
 
 进一步在仓库生成的 unsigned macOS 隔离 `.app` 中，从系统 Open 面板选择 Chromium OPFS 备份，确认后自动重载。从系统应用菜单退出并重启，读回 Finder 正文、Notes 与深色设置。新旧库均通过 `quick_check`，75 字节物理文件与归档的 SHA-256 匹配。[Open 面板和重启](evidence/2026-12-02/native-workspace-open-panel.json)
 
+2026-12-06 用当前 macOS `0.1.2` 隔离候选复验 Chromium → 安装版。系统 Open 面板确认来源和 schema 后完成显式恢复；两次正常退出之间换新进程，文稿、备忘录和深色读回一致，登记库、活动库、原库快检通过。[当前候选回执](evidence/2026-12-06/macos-current-browser-native-import.json)不计整机断网或 Windows。
+
 独立探针通过系统 Save 面板导出并通过 Chromium 回读，另有取消记录。早期失败运行拦截坏包与权限拒绝，并在暂存库已出现时强制中断；下一进程仍读到原工作区，但该轮后续正常导入超时。成功导入重试属于另一次运行。签名正式安装包、Windows 与完整故障矩阵未验收，US-011 仍进行中。[归档与回读](evidence/2026-12-02/native-workspace-archive-checksums.json) · [浏览器回读](evidence/2026-12-02/native-browser-return.json) · [中断](evidence/2026-12-02/native-workspace-interrupted-probe.json) · [独立重试](evidence/2026-12-02/native-workspace-roundtrip.json)
 
 macOS 隔离候选重打后，菜单恢复横排，Finder 在 Dock 自动隐藏时缩放贴底，TextEdit 保存栏正常并读到已有文件。WebKit 与 Chromium 在同一正式网页产物上通过样式与 Finder 定向回归；不代替签名安装、Windows WebView2 或全产品门禁。[样式策略与布局回归](evidence/2026-12-02/native-csp-regression.json)

@@ -86,6 +86,8 @@ macOS 发行构建已隔离每次运行的 Cargo 缓存，并在编译与打包�
 
 [并发清单验签隔离](../evidence/2026-12-06/native-release-verifier-isolation.json)修复同机发行任务共享验签构建输出：正反用例及回环 HTTPS 复验通过。它不改变安装器和清单格式，正式签名、公证及官方源仍待执行。
 
+[浏览器备份 → 当前 macOS 原生候选](../evidence/2026-12-06/macos-current-browser-native-import.json) 已用独立空 HOME 实测：系统文件面板选包，正常退出并重开后仍读回文稿、备忘录和深色；登记库、原库和活动库快检均通过。Mac 有默认网络路由，预留断网 HOME 未启用；Windows 原生导入仍待实机验收。
+
 ## 剩余验收顺序
 
 1. **当前 Mac**：用[已独立锁定摘要的 arm64 `0.1.2` 候选](../evidence/2026-12-06/macos-offline-kit-inactive-window-candidate.json)，按[本机离线清单](../plans/macos-native-acceptance-kit.md#整机断网首次启动us-010-37-的-macos-部分)，在整机断网下从空工作区首启、保存文稿、正常退出，再断网重开并读回。同机即可，不要求第二台 Mac。Web 回环和主进程禁网是另外两项证据，不能替代这里的整机断网。已通过的跨 schema 读回与退出使用另一份 HOME，不占用空工作区。
