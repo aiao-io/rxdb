@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { roleFixture } from '../fixtures.js';
 import {
   accountMenu,
+  ageUnpushed,
   branchChip,
   closeBranchMenu,
   createRecord,
@@ -188,6 +189,50 @@ test('有两条分支各有未推送修改时退出账号：确认框逐行列�
   await expect(pushableBadge(page)).toHaveText('1');
 });
 
+test('设备离线且有未推送修改时退出账号：确认框写明离线不能推送、退出后要联网登录才能再打开这些修改；「先去推送」停用、点了不动并读出原因，取消、导出与仍然退出仍可用；取消后账号与修改不变（AC#2）', async ({
+  page
+}) => {
+  const fixture = await roleFixture(page.request, 0, 'none');
+  await login(page, fixture.accounts.editor);
+  await enterWorkbench(page);
+  await createTask(page, '离线退出');
+  for (const name of ['离线甲', '离线乙']) await createRecord(page, '资产分类', { 分类名: name });
+  await expect(pushableBadge(page)).toHaveText('2');
+  const confirm = page.getByTestId('sign-out-confirm');
+  await page.context().setOffline(true);
+  try {
+    await accountMenu(page).click();
+    await page
+      .getByTestId('account-menu')
+      .getByRole('button', { name: t('退出账号'), exact: true })
+      .click();
+    await expect(confirm).toBeVisible();
+    await expect(confirm.getByTestId('sign-out-confirm-row')).toHaveCount(1);
+    await expect(confirm.getByTestId('sign-out-confirm-row')).toHaveAttribute('data-unpushed', '2');
+    const reason = t('当前离线，不能推送；退出后要联网登录才能再打开这些修改');
+    await expect(confirm).toContainText(reason);
+    // 「先去推送」停用但仍可聚焦，描述指向写明原因的那一句；点它不动
+    const push = confirm.getByTestId('sign-out-goto-push');
+    await expect(push).toHaveAttribute('aria-disabled', 'true');
+    const described = await push.getAttribute('aria-describedby');
+    await expect(page.locator(`[id="${described}"]`)).toHaveText(reason);
+    await push.click({ force: true });
+    await expect(confirm).toBeVisible();
+    await expect(page).not.toHaveURL(/\/my-changes(\?|$)/);
+    // 其余动作可用
+    await expect(confirm.getByTestId('sign-out-cancel')).toBeEnabled();
+    await expect(confirm.getByTestId('unpushed-export')).toBeEnabled();
+    await expect(confirm.getByTestId('sign-out-anyway')).toBeEnabled();
+    await expect(confirm.getByTestId('sign-out-anyway')).not.toHaveAttribute('aria-disabled', 'true');
+    await confirm.getByTestId('sign-out-cancel').click();
+    await expect(confirm).toHaveCount(0);
+    await expect(accountMenu(page)).toBeVisible();
+    await expect(pushableBadge(page)).toHaveText('2');
+  } finally {
+    await page.context().setOffline(false);
+  }
+});
+
 /**
  * 页面加载前替换持久存储接口（AC#10）：用例不依赖真实浏览器的决定。`grant` 是每次申请的结果；获准之后 `persisted()` 返回 true。
  * 申请次数与获准状态记在会话存储里，跨整页重新载入保留。
@@ -301,19 +346,6 @@ test('从退出确认里导出修改清单：一个文件覆盖两条分支、�
   await openBranch(page, '导出甲');
   await expect(pushableBadge(page)).toHaveText('3');
 });
-
-/** 把本机记录里有未推送修改的分支的「最早未推送时间」挪到 `days` 天前（模拟修改已停留多日）。 */
-async function ageUnpushed(page: Page, days: number) {
-  await page.evaluate(days => {
-    for (let index = 0; index < localStorage.length; index++) {
-      const key = localStorage.key(index)!;
-      if (!key.startsWith('admin-collaboration-branch-v1:')) continue;
-      const entry = JSON.parse(localStorage.getItem(key)!) as { unpushed: number; unpushedSince?: number };
-      if (entry.unpushed > 0)
-        localStorage.setItem(key, JSON.stringify({ ...entry, unpushedSince: Date.now() - days * 86_400_000 }));
-    }
-  }, days);
-}
 
 test('有修改保存后超过 7 天还没推送：打开应用时页面顶部提示一次，写明项数与停留天数；选稍后之后同一天再打开不再弹出，次日再弹；去推送到「我的修改」页，那里常驻同一条提醒；状态标识的读屏描述带上它、文字不变（AC#8）', async ({
   page

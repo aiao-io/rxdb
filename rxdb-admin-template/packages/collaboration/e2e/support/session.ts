@@ -179,3 +179,15 @@ export async function currentAccount(page: Page): Promise<{ id: string; email: s
     return { id: session.user.id, email: session.user.email };
   });
 }
+/** 把本机记录里有未推送修改的分支的「最早未推送时间」挪到 `days` 天前（模拟修改已停留多日）。 */
+export async function ageUnpushed(page: Page, days: number) {
+  await page.evaluate(days => {
+    for (let index = 0; index < localStorage.length; index++) {
+      const key = localStorage.key(index)!;
+      if (!key.startsWith('admin-collaboration-branch-v1:')) continue;
+      const entry = JSON.parse(localStorage.getItem(key)!) as { unpushed: number; unpushedSince?: number };
+      if (entry.unpushed > 0)
+        localStorage.setItem(key, JSON.stringify({ ...entry, unpushedSince: Date.now() - days * 86_400_000 }));
+    }
+  }, days);
+}
