@@ -365,20 +365,30 @@ test(
       await expect(notificationBell(side)).toHaveAttribute('data-unread', '0', live);
       await openBell(side);
     }
-    const unread = async (side: Page) => Number(await notificationBell(side).getAttribute('data-unread'));
     const ofKind = (side: Page, kind: string) => notificationPanel(side).locator(`[data-notice-kind="${kind}"]`);
-    /** 一步之后：收件人各多一条这一类的未读、未读数加一，操作者的未读数不变。 */
+    const kindOnServer = async (side: Page, kind: string) =>
+      (await rows(side, fixture, `admin_notifications?${scope(space)}&kind=eq.${kind}&select=id`)).length;
+    /**
+     * 一步之后：收件人各多一条这一类的通知，铃铛不刷新跟上（行数与服务端相同、徽标等于服务端的未读数）；操作者的未读数不变。
+     * 起点取服务端的计数，不取此刻铃铛上的数：上一步给订阅者的通用通知可能还在实时通道上。
+     */
     async function step(work: () => Promise<unknown>, kind: string, receivers: Page[], operator: Page) {
-      const before = new Map<Page, number>();
-      for (const side of [...receivers, operator]) before.set(side, await unread(side));
       const kinds = new Map<Page, number>();
-      for (const side of receivers) kinds.set(side, await ofKind(side, kind).count());
+      for (const side of receivers) kinds.set(side, await kindOnServer(side, kind));
+      const operatorBefore = await unreadNotices(operator, fixture);
       await work();
       for (const side of receivers) {
+        await expect.poll(() => kindOnServer(side, kind), live).toBe(kinds.get(side)! + 1);
         await expect(ofKind(side, kind)).toHaveCount(kinds.get(side)! + 1, live);
-        await expect(notificationBell(side)).toHaveAttribute('data-unread', String(before.get(side)! + 1), live);
+        await expect
+          .poll(
+            async () =>
+              (await notificationBell(side).getAttribute('data-unread')) === String(await unreadNotices(side, fixture)),
+            live
+          )
+          .toBe(true);
       }
-      expect(await unread(operator)).toBe(before.get(operator));
+      expect(await unreadNotices(operator, fixture)).toBe(operatorBefore);
     }
     // 甲送审：乙与丙各收到被请求审核
     const title = `每一步-${randomUUID().slice(0, 6)}`;
