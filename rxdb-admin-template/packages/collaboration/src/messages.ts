@@ -1725,7 +1725,13 @@ export const collaborationEnglish: Record<string, string> = {
   '原来的 {v0} 个版本收进「更新前的历史」': 'The {v0} earlier versions move to “History before the update”',
   '原来的 {v0} 个版本收进「更新前的历史」，更新后的分支从 1 个版本开始':
     'The {v0} earlier versions move to “History before the update”, and the updated branch starts with 1 version',
+  '原来的 {v0} 个版本收进「更新前的历史」，更新后的分支拆成 {v1} 个版本':
+    'The {v0} earlier versions move to “History before the update”, and the updated branch is split into {v1} versions',
+  '修改超过单个版本的上限：一个请求装得下的版本随更新发出，其余留在此设备、计入未推送，之后点推送续传':
+    'Your changes exceed the limit of one version: the versions that fit in one request go out with the update, the rest stay on this device as unpushed until you push again',
   更新并推送: 'Update and push',
+  '上一次的更新分支已经生效：已停到更新后的分支上': 'Your last branch update already took effect: you are now on the updated branch',
+  上一次的更新分支已经生效: 'Your last branch update already took effect',
   '更新分支没有完成：合并之后有检查不通过，分支与修改都没有变':
     'The branch was not updated: some checks failed after merging. The branch and your changes are unchanged',
   改掉其中一方后再更新分支: 'Change one of them, then update the branch again',

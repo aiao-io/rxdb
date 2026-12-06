@@ -130,7 +130,8 @@ test(
   bilingual,
   async ({ page, browser, baseURL }) => {
     test.setTimeout(240_000);
-    const fixture = await roleFixture(page.request);
+    // 主干前进一个版本用一键合并：要无需审核的主干保护
+    const fixture = await roleFixture(page.request, 0, 'none');
     const account = fixture.accounts.editor;
     await login(page, account);
     await enterWorkbench(page);
@@ -490,12 +491,18 @@ test(
     await page.getByTestId('branch-delete-confirm').locator('[data-action="delete"]').click();
     await expect(rowOf(page, 'B')).toHaveCount(0);
     expect((await branchState(page, fixture, id))?.deleted_at).not.toBeNull();
+    // 按分支标识读取版本照常返回：已删除的分支在投影里仍有分支头，头上的版本照常读得到
+    const [deleted] = await rows<{ head: string }>(
+      page,
+      fixture,
+      `admin_tasks?${scope(fixture.workbench)}&id=eq.${id}&select=head`
+    );
     const commits = await rows<{ id: string }>(
       page,
       fixture,
-      `admin_commits?${scope(fixture.workbench)}&task_id=eq.${id}&select=id`
+      `admin_commits?${scope(fixture.workbench)}&id=eq.${encodeURIComponent(deleted!.head)}&select=id`
     );
-    expect(commits.length).toBeGreaterThan(0);
+    expect(commits).toHaveLength(1);
     expect(await branchAudit(page, fixture, id)).toEqual(expect.arrayContaining(['archive_task', 'delete_task']));
     await expect(actionOf(rowOf(page, 'C'), 'delete')).toHaveAttribute('aria-disabled', 'true');
     await expect(actionOf(rowOf(page, '停在这里'), 'delete')).toHaveAttribute(

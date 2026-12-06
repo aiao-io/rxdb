@@ -151,6 +151,8 @@ const uncertainCodes = ['internal', 'uncertain', 'unavailable', 'cancelled', 'ne
  * 发出之前核对到上一条没有送到服务端时的说法（D-29，契约 C13）：条目随这条新命令消失，修改与已存成的版本留在原分支，这次照常发出。
  */
 const unreceivedNotice = '服务端没有收到上次的{v0}：修改仍在这条分支上，这次照常发出';
+/** 发出之前核对到上一次更新分支已经生效时的说法（ADMIN-US-256 AC#5，D-29）：已改指并停到接替分支上，这次不再更新原分支。 */
+const succeededNotice = '上一次的更新分支已经生效：已停到更新后的分支上';
 /** 此设备上还没确认的接替分支被直接打开时的说法（ADMIN-US-256 AC#5）：经需要处理里的「确认结果」「重试」改指过去。 */
 const successionHeld = '这条分支的更新结果还没确认：先在「我的修改」页的需要处理里确认结果或重试';
 /**
@@ -1493,6 +1495,8 @@ export class CollaborationController extends EventTarget {
     demand(this.feature(updateFeature).state === 'available', 'forbidden', '没有编辑权，不能更新分支');
     demand(!open.registered || this.online, 'offline', offlineBlocked);
     await this.current(this.reconcileBranch(open.context.taskId));
+    // 核对查到上一次更新分支已经生效：已改指并停到接替分支上（核对时已写明），原分支不再更新（服务端也会按已被接替拒绝），这次到此为止
+    demand(this.task?.context.taskId === open.context.taskId, 'cancelled', '上一次的更新分支已经生效');
     const schema = await this.loadSchema();
     const download = this.online ? this.download(workspace) : null;
     return this.current(this.tasks.prepareUpdate(open.context, { download, schema }));
@@ -1961,10 +1965,12 @@ export class CollaborationController extends EventTarget {
   async pullMain(): Promise<PullSummary> {
     this.assertSaved();
     demand(this.task && this.workspace, 'missing', '先打开分支');
-    const open = this.task;
     const epoch = this.generation;
-    // 拉取发出之前先核对当前分支上结果不确定的请求（D-29）：已生效的合并按成功落地一次，之后的拉取不重复落地
-    await this.current(this.reconcileBranch(open.context.taskId), epoch);
+    // 拉取发出之前先核对当前分支上结果不确定的请求（D-29）：已生效的合并按成功落地一次，之后的拉取不重复落地；已生效的接替登记改指到
+    // 接替分支，拉取随之在接替分支上做
+    await this.current(this.reconcileBranch(this.task.context.taskId), epoch);
+    const open = this.task;
+    demand(open, 'missing', '先打开分支');
     let landed: { summary: PullSummary; view: TaskView };
     try {
       landed = await this.current(this.tasks.pullMain(open.context, this.download(this.workspace)), epoch);
@@ -2744,6 +2750,7 @@ export class CollaborationController extends EventTarget {
       .filter(request => request.operationId !== except && reconcilesBefore(request, branchId));
     for (const request of due) {
       if ((await this.confirmRequest(request.operationId)) === 'missing') await this.dropUnreceived(scope, request);
+      else if (request.type === 'succeed') this.notify(succeededNotice, 'success');
     }
   }
   /**

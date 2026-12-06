@@ -1130,8 +1130,12 @@ export class SyncWorkbench {
         if (!chosen) return null;
         resolutions = chosen;
       } else resolutions = [];
-      const empty = !mergeUpdate(schema, plan.records, plan.current, resolutions).changes.length;
-      const accepted = await (this.#deps.confirmUpdate ?? confirmBranchUpdate)(updateCopy(plan, empty));
+      const { changes } = mergeUpdate(schema, plan.records, plan.current, resolutions);
+      // 已推送的分支更新后要推送：净变更超过单个版本的上限时写明拆成几个版本（仅在此设备的分支不推送，之后的推送照常分批）
+      const batches = plan.kind === 'pushed' ? batchCount(changes, this.#deps.limits ?? currentPushLimits()) : 0;
+      const accepted = await (this.#deps.confirmUpdate ?? confirmBranchUpdate)(
+        updateCopy(plan, !changes.length, batches)
+      );
       if (!accepted) return null;
       try {
         const result = await controller.applyUpdate(plan, resolutions);
@@ -2358,9 +2362,10 @@ function withUpdate(
 /** 「更新分支」入口出现的分支状态（ADMIN-US-256）：仅在此设备、已推送、审核中。 */
 const updatable: readonly SyncBranchState[] = ['local', 'pushed', 'in-review'];
 
-/** 确认框要写明的几项（{@link updateConfirmLines}）：重放为空按这一轮的选择算。 */
-function updateCopy(plan: UpdatePlan, empty: boolean): UpdateCopyInput {
+/** 确认框要写明的几项（{@link updateConfirmLines}）：重放为空与拆成几个版本按这一轮的选择算。 */
+function updateCopy(plan: UpdatePlan, empty: boolean, batches: number): UpdateCopyInput {
   return {
+    batches,
     kind: plan.kind,
     name: plan.name,
     mainVersions: plan.mainVersions,

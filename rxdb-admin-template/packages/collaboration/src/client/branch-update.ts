@@ -390,6 +390,11 @@ export interface UpdateCopyInput {
   readonly unpushed: number;
   /** 原分支起点之后的版本数 */
   readonly pushedVersions: number;
+  /**
+   * 更新后的净变更要拆成几个版本（只对已推送的分支有意义，`push-limits.ts` 里 `batchCount()` 的口径）：超过 1 时写明拆成几个版本、一个请求
+   * 装得下的随更新发出、其余由之后的推送续传（C02 修订第 ④ 项）
+   */
+  readonly batches: number;
 }
 
 /**
@@ -413,11 +418,23 @@ export function updateConfirmLines(input: UpdateCopyInput): string[] {
     tx('推送到「{v0}」', { v0: input.name }),
     tx('本工作台有查看权的成员都能看到'),
     ...(input.unpushed ? [tx('其中 {v0} 项是未推送、只存在于此设备的修改', { v0: input.unpushed })] : []),
-    input.empty ?
-      tx('原来的 {v0} 个版本收进「更新前的历史」', { v0: input.pushedVersions })
-    : tx('原来的 {v0} 个版本收进「更新前的历史」，更新后的分支从 1 个版本开始', { v0: input.pushedVersions }),
-    ...(input.empty ? [tx('更新后这条分支没有修改')] : [])
+    historyLine(input),
+    ...(input.empty ? [tx('更新后这条分支没有修改')] : []),
+    ...(!input.empty && input.batches > 1 ?
+      [tx('修改超过单个版本的上限：一个请求装得下的版本随更新发出，其余留在此设备、计入未推送，之后点推送续传')]
+    : [])
   ];
+}
+
+/** 已推送分支的确认框里「更新前的历史」那一行：更新后的分支从几个版本开始（超限分批时是批数）。 */
+function historyLine(input: UpdateCopyInput): string {
+  if (input.empty) return tx('原来的 {v0} 个版本收进「更新前的历史」', { v0: input.pushedVersions });
+  if (input.batches > 1)
+    return tx('原来的 {v0} 个版本收进「更新前的历史」，更新后的分支拆成 {v1} 个版本', {
+      v0: input.pushedVersions,
+      v1: input.batches
+    });
+  return tx('原来的 {v0} 个版本收进「更新前的历史」，更新后的分支从 1 个版本开始', { v0: input.pushedVersions });
 }
 
 /**

@@ -1484,9 +1484,11 @@ export class TeamTasks {
       if (away) await database.switchBranch(marker.branchId);
       try {
         const { commits } = await database.tree.exportCommits({ afterCommitId: marker.base });
-        const head = commits.at(-1)?.commitId ?? marker.base;
+        // 超限分批时接替标记的头是第一批的最后一个版本，之后的版本留在接替分支上等普通推送续传
+        const chain = successionChain(commits);
+        const head = chain.at(-1)?.commitId ?? marker.base;
         demand(head === marker.head, 'stale', '这条分支在本机已有变化，无法按原请求重试');
-        return { taskId: marker.taskId, base: marker.base, commits: successionChain(commits) };
+        return { taskId: marker.taskId, base: marker.base, commits: chain };
       } finally {
         if (away) await database.switchBranch(position);
       }
@@ -2138,9 +2140,11 @@ export class TeamTasks {
   }
   /**
    * 已推送分支重放写完之后、发出接替登记之前（{@link TeamTasks.applyUpdate}）：重放不为空时在新分支上存成一个版本（作者是我，说明写明
-   * 并入了几个主干版本），导出新起点之后的版本链（至多一个），在原分支条目上记接替标记并清掉写入进行中的标记。
+   * 并入了几个主干版本）；净变更超过单个版本的上限时由平台按上限拆成几个连续版本（根 US-324，C02 修订第 ④ 项）。导出新起点之后的版本链，
+   * 第一批（一个请求装得下的那几个）随接替登记发出，其余留在接替分支上、计入 ↑N，之后按普通推送续传；在原分支条目上记接替标记（头是第一批的
+   * 最后一个版本）并清掉写入进行中的标记。
    *
-   * @returns 接替标记与版本链
+   * @returns 接替标记与随接替登记发出的第一批版本
    */
   private async markSuccession(
     database: TeamDatabase,
@@ -2152,7 +2156,8 @@ export class TeamTasks {
       const committed = await database.tree.commit(successionMessage(plan.mainVersions), {
         ...credentials(await database.tree.status()),
         authorId: context.userId,
-        operationId: crypto.randomUUID()
+        operationId: crypto.randomUUID(),
+        limit: commitLimit(currentPushLimits())
       });
       demand(committed.ok, 'stale', '其他页面已改动这条分支，请保留输入后重新打开');
     }
@@ -3203,14 +3208,13 @@ function importDetails(result: Exclude<CommitImportResult, { ok: true }>): Recor
 }
 /**
  * 接替登记的版本链（ADMIN-US-256）：第一次发出（{@link TeamTasks.applyUpdate} 记接替标记时）与重试前重新导出
- * （{@link TeamTasks.successionCommits}）共用这一种序列化，重试送出的就是第一次那个版本。超过单个请求的上限时拒绝（`limit`）；版本链为空
- * （重放为空）时直接交空数组：parseCommits 按平台批次规则不收空批，服务端的接替登记收。
+ * （{@link TeamTasks.successionCommits}）共用这一种取法与序列化，重试送出的就是第一次那几个版本。超限分批时只取第一批（与普通推送同一个
+ * 请求上限，{@link uploadChunk}），其余由普通推送续传（与 ADMIN-US-232 的另存「首批随命令、其余续传」相同）；版本链为空（重放为空）时直接交
+ * 空数组：parseCommits 按平台批次规则不收空批，服务端的接替登记收。
  */
 function successionChain(commits: readonly CommitExchangeRecord[]): Commit[] {
   if (!commits.length) return [];
-  const chunk = uploadChunk(commits);
-  demand(chunk.length === commits.length, 'limit', '更新后的版本超过单个请求的上限，暂时不能更新这条分支');
-  return parseCommits(chunk.map(serializeCommitExchangeRecord));
+  return parseCommits(uploadChunk(commits).map(serializeCommitExchangeRecord));
 }
 /** 一次上传的提交：从最早的开始，最多 {@link commitBatchLimit} 个，且请求不超过 {@link requestBodyLimit}。 */
 function uploadChunk(commits: readonly CommitExchangeRecord[]): CommitExchangeRecord[] {
