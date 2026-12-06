@@ -97,11 +97,11 @@ ADMIN-US-247 以 ADMIN-US-226 的 V8 通过为开工前提，不通过时改 Blo
 
 ### 阶段 8：本机工作台库下线
 
-ADMIN-US-267 在 ADMIN-US-246、ADMIN-US-247 和 ADMIN-US-268 确认的恢复能力交付后下线本机工作台库，下线后三端应用用例改跑全栈基座。旧本机数据依 D-25 留在原处。ADMIN-US-266 随 D-25 不交付。ADMIN-US-268 的前提 V9 已通过，应用端备份文件恢复在该故事内按线上同步方向评估。
+ADMIN-US-267 在 ADMIN-US-246、ADMIN-US-247 交付与 ADMIN-US-268 收窄后的两项（未推送修改的可读导出、从云端重建）交付后下线本机工作台库，下线后三端应用用例改跑全栈基座。旧本机数据依 D-25 留在原处，不做过渡窗口与旧备份的处置。ADMIN-US-266 随 D-25 不交付。D-29 已定工作台副本不提供从备份文件恢复：ADMIN-US-268 收窄为导出与云端重建，未推送的修改只能凭导出的清单人工补回，V9 不再是它的前提。
 
 - [ADMIN-US-266](stories/collaboration/ADMIN-US-266-personal-space.md) 个人空间：每个账号自带、推送即上云（D-25 不交付，Blocked）
 - [ADMIN-US-267](stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md) 本机工作台库下线
-- [ADMIN-US-268](stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md) 工作台的备份恢复与云端对账
+- [ADMIN-US-268](stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md) 工作台的导出与云端重建
 
 ## 协作首版（已交付）
 

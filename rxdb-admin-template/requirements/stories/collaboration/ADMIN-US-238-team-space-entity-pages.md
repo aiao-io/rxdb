@@ -5,10 +5,10 @@ status: In Progress
 priority: High
 epic: ADMIN-EPIC-007
 created: 2026-11-29
-updated: 2026-12-05
+updated: 2026-12-06
 tags: [admin, workbench, entity, working-tree, collaboration]
 dependsOn: [ADMIN-US-224, ADMIN-US-226, ADMIN-US-237]
-capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306]
+capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306, rxdb:US-546]
 ---
 
 # 用户故事：工作台的实体页
@@ -21,6 +21,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306]
 
 ## 背景
 
+- **平台前置补记（2026-12-06）**：[需求深度评审](../../plans/requirements-review-2026-12-06.md)指出，AC#3 的「只用键盘打开详情」被记为平台缺口，却没有进入依赖治理：根需求里没有对应故事，本故事的平台能力引用里也没有这一前置。现已立项为根 [US-546](../../../../requirements/stories/domain/US-546-entity-list-row-actions-keyboard.md)（EntityList 行内操作的键盘入口），登记进 [ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 平台缺口表第 25 行，`capabilities` 加入 `rxdb:US-546`。产品已定不在产品侧做替代实现；AC 与状态不变，AC#3 保持 ⚠️，等 US-546 交付、三端用例补上键盘打开详情之后再转通过。
 - **D-28 改写（2026-12-03）**：[D-28](../../decisions.md#d-28线上同步与实体页减负) 撤下实体页上方的旧「工作台」面板（`mount.ts`、`chrome.ts` 在实体路由上渲染的页头、离线状态、上下文条、落后提示与分支操作条），以 `/entities/assets/Asset` 为代表验收：同步走顶栏同步组，上下文条、落后说明与「另存为新分支…」进分支菜单，待处理事项在「我的修改」页，离线状态在「我的修改」页与其他分区的页头；实体页上方只在出现时才有邀请的落地卡片、首次保存的说明、「有未保存的输入」与历史恢复的说明，都没有时整块不占位。「从本机数据导入…」随之移除（AC#6 改为移除回归）。在线人数进顶栏是 ADMIN-US-265 的候选，在此之前在线成员在变更请求等分区的页头里。
 - **D-25、D-26 改写（2026-12-01）**：[D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干) 废除空间，团队数据就是一个部署里唯一的共享工作台。本故事由「团队空间的实体页」改为「工作台的实体页」：实体页、只读说明、未保存拦截、按记录标识筛选与记录清单保留，地址随 [ADMIN-US-237](ADMIN-US-237-space-switcher-routes-restore.md) 改到站点根（`/entities/:namespace/:name`），本机数据的实体页移到 `/local/entities/…`；「从本机数据导入…」保留到本机库下线（[ADMIN-US-267](ADMIN-US-267-migrate-local-data-into-personal-space.md)）；实体列表的行上不做新增、修改、删除标记，未推送的记录在「我的修改」页查看（[D-26](../../decisions.md#d-26外壳减负顶栏只留全局入口分支进底部状态栏推送与拉取合成一个按钮修改独立成页)）；只读说明里「空间已归档」的写法随 ADMIN-US-271 不交付而删去。规则见 [C12](../../collaboration-contract.md#c12统一工作台主干写入与压缩合并)，处置见[改动清单](../../plans/unified-workbench-tasks.md)。AC 只改称呼，编号与状态不变；路由改到站点根之后，证据里的用例改用新地址复验。
 - 交付阶段：阶段 1，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)。与 [ADMIN-US-249](ADMIN-US-249-working-branch-and-branch-chip.md)、[ADMIN-US-250](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md) 同批交付。
@@ -65,6 +66,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306]
 - 三端 `EntityList` 及其入参 `fixedQuery`、`initialFilter` 与未保存状态输出（React `onDirtyChange`、Angular `dirtyChange`、Vue `dirty-change`）：已有。
 - 按授权快照派生行与入口的能力（[US-029](../../../../requirements/stories/core/US-029-rbac-owner-role-permission.md)、[US-039](../../../../requirements/stories/core/US-039-instance-access-scope.md)）、工作树对写入的捕获（[US-306](../../../../requirements/stories/collaboration/US-306-working-tree-commits.md)）：已有。
 - 缺口「EntityList 外部只读入参、撤销开关与行装饰位」：`EntityList` 的只读只看实例的静态属性与授权快照，没有运行时开关。平台交付前的做法见技术笔记「写入的前提」。
+- 缺口「EntityList 行内操作的键盘入口」（[根 US-546](../../../../requirements/stories/domain/US-546-entity-list-row-actions-keyboard.md)）：列表是画布，行内的查看与删除图标只能用指针点，只读成员与审核者只用键盘打不开记录详情。AC#3 的「只用键盘打开详情」等它交付，产品不做替代实现。
 - 路由里换绑后，详情对话框与关联选择器读写的也是工作台的本机库：[ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 的 V1 已通过（计划的平台缺口「三端在路由子树里换绑 RxDB 实例」不立项，证据登记在根 [US-240](../../../../requirements/stories/framework/US-240-swap-rxdb-instance-on-identity-change.md)）。
 
 ## 验收标准
@@ -91,7 +93,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306]
 - 以下浏览器用例都在 `packages/collaboration/e2e/shell/space-entities.spec.ts`，路径已是站点根的 `/entities/…`；三端与英文项目整份文件复验通过。
 - AC#1 ✅：「每个实体各有地址……（AC#1）」（侧栏逐个进入每个实体、断网后冷启动同一实体页、↑N 不出现、库里没有的实体显示 `entity-load-failed`）；「主干有分属多个实体的记录：只读成员筛选、按列排序、滚到底、以查看方式打开详情后直接关闭，断网后重复……」与「编辑者逐个实体浏览：筛选、排序、滚到底、打开详情后直接关闭，断网后重复……（AC#1）」（两种角色各一次，列出的与主干一致、↑N 不出现、编辑者的主干记录前后不变）。「不显示本机数据里的同名实体」目前没有可区分的场景：注册即进工作台，本机数据与工作台的实体清单相同（ADMIN-US-246），没有只在本机的实体；出现这样的实体时再补用例。
 - AC#2 ✅：「在自己的分支上保存……（AC#2）」（立即生效、命令入口没有请求、↑N 按记录计、刷新后都在、另一账号看不到、主干不变）与「三个实体里各做一处并保存……（AC#2）」（资产分类新增、项目编辑、资产删除，↑N 按记录计，刷新后三处都在，另一账号三个实体里都还是主干的样子，主干记录不变，命令入口没有请求）。
-- AC#3 ⚠️：「只读成员与审核者……（AC#3）」（没有新增入口、常驻写明角色的只读说明 `role="status"`、服务端拒绝上传）；「只读成员与审核者只用键盘走一遍……（AC#3）」（Tab 依次经过的控件里走得到筛选、没有新增与删除；两种角色都以查看方式打开详情：没有保存入口、字段只读）。还差：只用键盘打开详情。列表是画布，行内的查看、删除图标（`view-action`、`delete-action`）只能用指针点，键盘走不到；这属于 `EntityList` 的可访问性缺口，要由平台补行内操作的键盘入口，或由产品决定本条的口径，补齐前保持 ⚠️；产品已定：记为平台缺口，不在本仓库做替代实现。
+- AC#3 ⚠️：「只读成员与审核者……（AC#3）」（没有新增入口、常驻写明角色的只读说明 `role="status"`、服务端拒绝上传）；「只读成员与审核者只用键盘走一遍……（AC#3）」（Tab 依次经过的控件里走得到筛选、没有新增与删除；两种角色都以查看方式打开详情：没有保存入口、字段只读）。还差：只用键盘打开详情。列表是画布，行内的查看、删除图标（`view-action`、`delete-action`）只能用指针点，键盘走不到；这属于 `EntityList` 的可访问性缺口，记为平台缺口并已立项为[根 US-546](../../../../requirements/stories/domain/US-546-entity-list-row-actions-keyboard.md)（行内操作的键盘入口），产品已定不在本仓库做替代实现；US-546 交付、三端同层的键盘用例补上之后本条才转 ✅，在此之前保持 ⚠️。
 - AC#4 ✅：「编辑表单有未保存的输入……（AC#4）」（浏览器离开提示、点侧栏与后退被拦下并提示、焦点回到表单、标记、取消后可离开）与「未保存的输入：后退被拦下并提示……保存之后标记消失，可以离开……（AC#4）」（保存之后标记消失，可以进入另一个菜单，再后退不再被拦）；离开守卫按「报告未保存输入时的实体页路径」放行（`src/client/space-leave.ts` 的 `spaceUnsavedPath()`，单测 `src/client/mount.spec.ts`）。
 - AC#5 ✅：「带记录标识筛选条件的地址……（AC#5）」（只列出存在的记录、筛选区有可清除的条件 `clear-filter`、清除后列出全部、不存在的标识不报错）；地址的 `filter` 参数交给 `initialFilter`（三端 `pages/entity-list-page.*`，组件用例 `pages/entity-list-page.spec.*`）。
 - AC#6 ✅（D-28 移除回归）：`e2e/shell/local-import-removed.spec.ts`「「从本机数据导入」已移除（D-28）……」（编辑者与只读成员的实体页、实体空态与预览都没有导入入口，工作台里没有本机数据的记录，本机数据照常）三端与英文项目复验通过；三端 `pages/space-page.spec.*`「D-28：不再把本机数据的读取交给协作界面」。原「从本机数据导入……（AC#6）」用例与 `workspace-view.ts`、`import-anonymous.ts` 及其单测已随 D-28 删除。
@@ -201,6 +203,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306]
 - 后续改读只读说明的判定：[ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](ADMIN-US-242-role-based-visibility.md)（「写数据」行）
 - 相关旧故事：[ADMIN-US-204 本地数据上下文隔离与显式导入](ADMIN-US-204-local-context-explicit-import.md)（AC#2 阶段 1 只换入口）、[ADMIN-US-217 协作服务生产部署与运维闭环](ADMIN-US-217-production-deployment-operations.md)（AC#8 的回滚冒烟）
 - 平台缺口相关：[根 US-240](../../../../requirements/stories/framework/US-240-swap-rxdb-instance-on-identity-change.md)（V1 不通过时的出路之一）
+- 平台缺口相关：[根 US-546 EntityList 行内操作的键盘入口](../../../../requirements/stories/domain/US-546-entity-list-row-actions-keyboard.md)（AC#3 的前置）
 - 平台能力：[US-029 按作用域的成员写权限：实体声明作用域与所需权限，本地写入口快速拒绝，三端按行显隐入口](../../../../requirements/stories/core/US-029-rbac-owner-role-permission.md)
 - 平台能力：[US-039 整库一个作用域：库里每一行都属于同一个团队时，实体不带作用域列也能按授权快照判定写入、三端按权限显隐](../../../../requirements/stories/core/US-039-instance-access-scope.md)
 - 平台能力：[US-306 工作树与提交操作](../../../../requirements/stories/collaboration/US-306-working-tree-commits.md)

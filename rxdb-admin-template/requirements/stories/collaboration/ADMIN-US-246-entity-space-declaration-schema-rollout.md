@@ -5,7 +5,7 @@ status: In Progress
 priority: Medium
 epic: ADMIN-EPIC-007
 created: 2026-11-29
-updated: 2026-12-03
+updated: 2026-12-06
 tags: [admin, workbench, schema, customization, deployment, collaboration]
 dependsOn: [ADMIN-US-217, ADMIN-US-218, ADMIN-US-227, ADMIN-US-238, ADMIN-US-239, ADMIN-US-242, ADMIN-US-250]
 capabilities: [rxdb:US-012, rxdb:US-319, rxdb:US-313]
@@ -21,6 +21,7 @@ capabilities: [rxdb:US-012, rxdb:US-319, rxdb:US-313]
 
 ## 背景
 
+- **D-29 改写（2026-12-06）**：不改 AC 与状态，只在交付阶段末段补一句口径。[需求深度评审](../../plans/requirements-review-2026-12-06.md)指出，清单编号已升到 2，「不发布改动了数据模式的版本」还不是发布入口上的可执行闸门，预演发布入口没有版本兼容比对；[D-29](../../decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口) 第 4 项定案：本地预演阶段不另加临时闸门，上线之后按传统做法由升级脚本把关，也就是步骤三的演练与登记。产品还没有上线，没有存量用户，临时闸门没有服务对象。
 - **D-25、D-26 改写（2026-12-01）**：标题改为「实体接入工作台」，本故事是本机工作台库下线（[ADMIN-US-267](ADMIN-US-267-migrate-local-data-into-personal-space.md)）的前提，planning 夹具（项目、里程碑）在这里登记为工作台实体（AC#8）。没有「仅本机」的实体：注册清单就是工作台实体的声明，注册的实体都进工作台；含提交通道不支持的字段类型（JSON、数组、键值、大整数、二进制与加密字段）的实体由启动期校验直接报错，不静默降级为只在本机，扩展字段类型列在[后续需求](../../future-requirements.md)的候选（原「进空间 / 仅本机」二选一的声明与它的 AC 断言原位改写）。一个部署只有一个工作台，部署命令升级的就是它；自助创建取消（ADMIN-US-244 不交付），「清单随函数打包」的说法删去；「空间」读作工作台。依据 [D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干)、[D-26](../../decisions.md#d-26外壳减负顶栏只留全局入口分支进底部状态栏推送与拉取合成一个按钮修改独立成页)、[C12](../../collaboration-contract.md#c12统一工作台主干写入与压缩合并)，处置见[改动清单](../../plans/unified-workbench-tasks.md)。
 - 交付阶段：阶段 7，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)。承接的旧验收：[ADMIN-US-101](../domain/ADMIN-US-101-replace-sample-domain.md) AC#1（注册步骤增加接入工作台的启动期校验），以及 ADMIN-US-101 里 planning 夹具只在本机工作台的部分（统一工作台改动清单「已交付故事的接替」）。旧故事保持 Done 留档，本故事交付时在对应旧 AC 旁注明接替关系。ADMIN-US-267（本机工作台库下线）以本故事、[ADMIN-US-247](ADMIN-US-247-team-space-search-dashboard.md) 与 [ADMIN-US-268](ADMIN-US-268-backup-restore-cloud-reconcile.md) 都已交付为前提（D-25 第 6 项）：planning 这类实体要先进工作台。
 - 现状是两份手工维护的实体清单。三端 `apps/{angular,react,vue}/src/app/entities/workbench-entities.ts` 各导出 `ENTITIES`（本机库注册的全部实体）与 `COLLABORATION_ENTITIES`（工作台副本注册的实体，目前只有资产样例）。planning 夹具（项目、里程碑）只在第一份里。实体漏进第二份没有任何报错：它在本机库里可用，在工作台里不存在，也永远不会随推送离开设备。产品 README「接入一组新业务」把接入协作写成可选的第 7 步。
@@ -99,7 +100,7 @@ capabilities: [rxdb:US-012, rxdb:US-319, rxdb:US-313]
 3. 步骤三，部署升级：演练与登记两种模式、流水线两步与回滚说明、收回成员的 `schema` 命令。对应 AC#3～AC#5。
 4. 步骤四，planning 接入工作台与文档。对应 AC#8。
 
-四步可以分开合入，每一步都把对应用例补进 AC#9 的三端用例；步骤二与步骤三都合入之前，不发布改动了数据模式的版本。全部 AC 通过后故事才标 Done。
+四步可以分开合入，每一步都把对应用例补进 AC#9 的三端用例；步骤二与步骤三都合入之前，不发布改动了数据模式的版本。[D-29](../../decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口) 第 4 项：数据模式升级不另加临时发布闸门，本地预演阶段不为编号变化在预演发布入口（`deploy/scripts/deploy-local.mjs`）另加兼容比对；上线前由步骤三的升级脚本（演练与登记）把关。全部 AC 通过后故事才标 Done。
 
 ## 技术笔记
 

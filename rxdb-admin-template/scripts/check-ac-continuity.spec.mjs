@@ -210,6 +210,26 @@ test('对照表出现非旧故事的分区时失败；缺少对照表文件时�
   assert.deepEqual((await checkAcContinuity(options)).errors, ['缺少 requirements/ac-continuity.md']);
 });
 
+test('验收台账里的处置计数从对照表派生：一致时通过，漂移或缺这句时失败', async t => {
+  const options = await fixture(t);
+  const report = path.join(options.productRoot, 'requirements/verification-report.md');
+  const total = LEGACY_STORIES.length + 1;
+  const sentence = (kept, partial, succeeded, voided) =>
+    `| ADMIN-US-269 | 对照表 | 门禁 | ${kept + succeeded + voided} 行旧 AC 逐行登记（保留 ${kept} 行、其中 ${partial} 行部分接替，接替 ${succeeded} 行，作废 ${voided} 行） |\n`;
+  await writeFile(report, `# 验收台账\n\n${sentence(total, 0, 0, 0)}`);
+  assert.deepEqual((await checkAcContinuity(options)).errors, []);
+
+  await writeFile(report, `# 验收台账\n\n${sentence(total - 1, 0, 1, 0)}`);
+  assert.deepEqual((await checkAcContinuity(options)).errors, [
+    `verification-report.md: 对照表的处置计数写「保留 ${total - 1} 行、其中 0 行部分接替，接替 1 行，作废 0 行」，应为「保留 ${total} 行、其中 0 行部分接替，接替 0 行，作废 0 行」`
+  ]);
+
+  await writeFile(report, '# 验收台账\n');
+  assert.deepEqual((await checkAcContinuity(options)).errors, [
+    'verification-report.md: 缺少对照表的处置计数（「保留 N 行、其中 M 行部分接替，接替 X 行，作废 Y 行」）'
+  ]);
+});
+
 test('AC#5：产品根的 test 目标带上对照表校验，与 requirements-check 同级', async () => {
   const project = JSON.parse(await readFile(path.resolve(import.meta.dirname, '../project.json'), 'utf8'));
   assert.ok(project.targets['ac-continuity-check'], '缺少 ac-continuity-check 目标');

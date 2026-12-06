@@ -5,7 +5,7 @@ status: In Progress
 priority: High
 epic: ADMIN-EPIC-007
 created: 2026-11-29
-updated: 2026-12-05
+updated: 2026-12-06
 tags: [admin, workbench, routing, shell, offline, collaboration]
 dependsOn: [ADMIN-US-202, ADMIN-US-222, ADMIN-US-226, ADMIN-US-227]
 capabilities: [rxdb:US-035, rxdb:US-237]
@@ -21,6 +21,7 @@ capabilities: [rxdb:US-035, rxdb:US-237]
 
 ## 背景
 
+- **D-29 改写（2026-12-06）**：不改 AC 与状态，只改两处说明。其一，一个部署里多出的工作区不处理：[D-29](../../decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口) 第 6 项与 [C13](../../collaboration-contract.md#多出的工作区)「多出的工作区」定案，遗留的多余工作区由部署方自行清理，客户端照旧按标识顺序取第一个、旧地址里的标识照旧忽略，见技术笔记「路由」一节。其二，V3 的结论不再决定是否限制只有一个标签页可编辑：D-29 第 1 项定案多标签页照常并行编辑，技术笔记「需在 ADMIN-US-226 验证」同步改写。
 - **D-25、D-26 改写（2026-12-01）**：[D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干) 废除空间，一个部署只有一个共享工作台。本故事由「空间切换器、空间路由与上下文恢复」改为「进入共享工作台、路由与上下文恢复」：空间切换器、空间列表页与 `/s/:空间` 子树下线，工作台占用站点根下的业务路由，`/s`、`/s/:空间/<段>` 与 `/collaboration` 重定向到同名页面；进入即开库、首次载入、刷新与新标签页回到原页、离线进入保留；本机数据（未同步）移到 `/local/…` 子树，入口在账号菜单，页面顶部常驻横幅；[D-26](../../decisions.md#d-26外壳减负顶栏只留全局入口分支进底部状态栏推送与拉取合成一个按钮修改独立成页) 顶栏只留全局入口，位置标识 `shell-location` 取消；不是成员的账号登录后到「还不是成员」页（说明由 [ADMIN-US-240](ADMIN-US-240-first-use-guidance-empty-states.md) 交付）。规则见 [C12](../../collaboration-contract.md#c12统一工作台主干写入与压缩合并)「一个工作台」，路由照[改动清单](../../plans/unified-workbench-tasks.md)的「信息架构」，按它的实施顺序第 2 步交付。AC#1～AC#11 原位改写，AC#12 新增。
 - 交付阶段：阶段 1，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)。可与 [ADMIN-US-227](ADMIN-US-227-sync-workbench-kernel-bindings-header.md) 先行，[ADMIN-US-238](ADMIN-US-238-team-space-entity-pages.md)、[ADMIN-US-249](ADMIN-US-249-working-branch-and-branch-chip.md) 在它之上。
 - 承接的旧验收：ADMIN-US-202 AC#2、AC#3；ADMIN-US-204 AC#5；ADMIN-US-206 AC#7。旧故事保持 Done 留档，本故事交付时在对应旧 AC 旁注明接替关系。部署里只有一个工作台，ADMIN-US-202 AC#3 与 ADMIN-US-206 AC#7 的多团队切换不再存在，上下文隔离由 AC#3 的工作台与本机数据之间的往返承接。
@@ -121,7 +122,7 @@ capabilities: [rxdb:US-035, rxdb:US-237]
 - 本故事交付时有页面的段：`changes` 与 `changes/:id`（变更请求）、`history`（今天历史与审计同页，ADMIN-US-259 交付 `audit` 后拆开）、`notifications`（ADMIN-US-265 移进铃铛后下线、旧地址重定向到变更请求页）、`members`（成员，ADMIN-US-241 改称「成员与权限」）。`entities/:namespace/:name`、`branches`、`audit`、`my-changes`（「我的修改」，侧栏入口带未推送条数）、`invite`、`invitations`、`protection` 已在清单里登记，页面由对应故事交付。旧地址 `/s/〈空间标识〉/changes`、`/s/〈空间标识〉/changes/:id` 分别重定向到 `/changes`、`/changes/:id`，其余段同理。`/` 不是清单里的段：ADMIN-US-247 交付前重定向到第一个实体页，之后是概览。AC#2 与 AC#11 按清单比对菜单，清单增减段时用例不用改断言。
 - 本机数据原来占用的 `/`、`/dashboard`、`/entities/…`、`/search`、`/backup` 让给工作台：本机数据移到 `/local/…`（见下文「本机数据子树」），`/entities/…` 起是工作台的实体页；`/dashboard`、`/search`、`/backup` 在 ADMIN-US-247、ADMIN-US-268 交付前重定向到 `/local/` 下的同名页面。
 - 变更请求的地址是 `/changes` 与 `/changes/:id`。选中的变更请求与路由参数双向同步（`client/pr-view.ts` 的 `PullRequestView.selected`），详情里的页签不进地址。在线成员的「正在查看」（`controller.trackPresence()`）照旧，在线成员留在变更请求页的页眉（D-26）。
-- 工作台不进地址：服务端的工作区维度保留，部署里固定一个工作区（`admin_workspaces` 的一行，`team_id` × `app_id`），守卫取部署里唯一的那个工作区；离线时取此设备本机记录里该身份进入过的那一个。旧地址 `/s/〈空间标识〉/<段>` 只取段名、查询参数与片段，空间标识不再解析，`parseSpacePath()` 只为重定向保留。分支不进地址：恢复的是工作台库里当前激活的分支，它持久在库里、各标签页共用（C08）。
+- 工作台不进地址：服务端的工作区维度保留，部署里固定一个工作区（`admin_workspaces` 的一行，`team_id` × `app_id`），守卫取部署里唯一的那个工作区；离线时取此设备本机记录里该身份进入过的那一个。旧地址 `/s/〈空间标识〉/<段>` 只取段名、查询参数与片段，空间标识不再解析，`parseSpacePath()` 只为重定向保留。一个部署里多出的工作区不处理（[D-29](../../decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口) 第 6 项、[C13](../../collaboration-contract.md#多出的工作区)「多出的工作区」）：遗留的多余工作区由部署方自行清理，客户端照旧按团队标识与应用标识的顺序取第一个，旧地址里的工作台标识照旧忽略，不为此另做部署预检拒绝或「标识不符」的说明页。分支不进地址：恢复的是工作台库里当前激活的分支，它持久在库里、各标签页共用（C08）。
 - 守卫顺序：全站登录门禁（三端 `shell/auth-gate.ts` 的 `requireLogin`）之后是工作台守卫（由空间守卫改成，三端同名），只挂在工作台路由上，`/local/…` 不经过它。守卫判定能否进入（是否成员、离线时此设备是否完成首次载入、本机副本是否锁定），按结果放行或落到不可进入页；开库不在守卫里做，见下面「换库的先后」。React 用路由 `loader`，Angular 用 `canActivate`，Vue 用路由级 `beforeEnter`。
 - 库的提供：工作台布局把注入的库换成工作台的本机库，`/local/…` 的布局提供本机数据的库。React 嵌套 `RxDBProvider`；Angular 在路由级 `providers` 重新提供 `RxDB` 与 `Dialog`（原因见 `apps/angular/src/app/pages/space-database.ts` 的注释：不重新提供时对话框读到根注入器里的库）；Vue 在包裹组件里 `provideRxDB`。
 - 换库的先后：在工作台与本机数据之间往返时，原页面先卸载，再关原库，然后开新库（现有约定「编辑界面先卸载，之后才切分支或关库」）。React 的 `loader` 早于旧页面卸载运行，所以守卫只做判定，开库放在布局挂载时。
@@ -211,7 +212,7 @@ capabilities: [rxdb:US-035, rxdb:US-237]
 **需在 ADMIN-US-226 验证**
 
 - V1（已通过）：三端在路由子树里换绑库，往返后旧库已关闭、实体类重新克隆且不报重复注册；工作台路由与 `/local/…` 子树沿用同一做法。
-- V3：两个标签页开同一个工作台本机库时的并发，决定 AC#3 里「另一个标签页始终停在工作台」之外是否还要限制只有一个标签页可编辑（归 ADMIN-US-250）。
+- V3（加协调后通过）：两个标签页开同一个工作台本机库时的并发。是否限制只有一个标签页可编辑已由 [D-29](../../decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口) 第 1 项定案：不限制，多标签页照常并行编辑，落点与冲突由平台的写入前置条件保证（根 US-333、US-547，归 ADMIN-US-250）；AC#3 里「另一个标签页始终停在工作台」不变。
 
 ## 实现文件
 
@@ -255,7 +256,7 @@ capabilities: [rxdb:US-035, rxdb:US-237]
 - 前置：[ADMIN-US-226 阶段 0 技术验证与平台缺口立项](ADMIN-US-226-tech-validation-platform-gap-stories.md)（V1、V3）
 - 承接其旧验收：[ADMIN-US-204 本地数据上下文隔离与显式导入](ADMIN-US-204-local-context-explicit-import.md)（AC#5）、[ADMIN-US-206 草稿云同步、跨设备续作与离线恢复](ADMIN-US-206-draft-sync-offline-recovery.md)（AC#7）
 - 相关：[ADMIN-US-223 全局会话改用平台 Supabase 会话层](ADMIN-US-223-platform-supabase-session.md)、[ADMIN-US-224 团队库接入标准 Supabase 适配器](ADMIN-US-224-team-database-standard-grants.md)（授权快照）
-- 在本故事之上：[ADMIN-US-238 工作台的实体页](ADMIN-US-238-team-space-entity-pages.md)、[ADMIN-US-239 首次载入、离线浏览与从本机数据导入](ADMIN-US-239-first-load-offline-import-local.md)、[ADMIN-US-240 首次使用引导与空态](ADMIN-US-240-first-use-guidance-empty-states.md)（「还不是成员」页的说明）、[ADMIN-US-249 工作分支与分支芯片](ADMIN-US-249-working-branch-and-branch-chip.md)、[ADMIN-US-242 按角色显隐](ADMIN-US-242-role-based-visibility.md)、[ADMIN-US-245 邀请：按角色、落地卡片一键加入](ADMIN-US-245-role-based-invite-landing-card.md)、[ADMIN-US-260 工作树](ADMIN-US-260-worktree-parallel-editing-management.md)、[ADMIN-US-267 本机工作台库下线](ADMIN-US-267-migrate-local-data-into-personal-space.md)（本机数据子树的去留）、[ADMIN-US-268 工作台的备份恢复与云端对账](ADMIN-US-268-backup-restore-cloud-reconcile.md)
+- 在本故事之上：[ADMIN-US-238 工作台的实体页](ADMIN-US-238-team-space-entity-pages.md)、[ADMIN-US-239 首次载入、离线浏览与从本机数据导入](ADMIN-US-239-first-load-offline-import-local.md)、[ADMIN-US-240 首次使用引导与空态](ADMIN-US-240-first-use-guidance-empty-states.md)（「还不是成员」页的说明）、[ADMIN-US-249 工作分支与分支芯片](ADMIN-US-249-working-branch-and-branch-chip.md)、[ADMIN-US-242 按角色显隐](ADMIN-US-242-role-based-visibility.md)、[ADMIN-US-245 邀请：按角色、落地卡片一键加入](ADMIN-US-245-role-based-invite-landing-card.md)、[ADMIN-US-260 工作树](ADMIN-US-260-worktree-parallel-editing-management.md)、[ADMIN-US-267 本机工作台库下线](ADMIN-US-267-migrate-local-data-into-personal-space.md)（本机数据子树的去留）、[ADMIN-US-268 工作台的导出与云端重建](ADMIN-US-268-backup-restore-cloud-reconcile.md)
 - 边界相邻：[ADMIN-US-230 显式拉取](ADMIN-US-230-explicit-pull-visible.md)（↓N）、[ADMIN-US-225 三端全栈验收基座](ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)（种子改为一个工作台）、[ADMIN-US-228 术语一次切换与协作用例迁移](ADMIN-US-228-terminology-switch-e2e-migration.md)、[ADMIN-US-233 权限变化的即时反馈](ADMIN-US-233-permission-change-feedback.md)（无权访问页）、[ADMIN-US-234 只在此设备的内容](ADMIN-US-234-device-only-content-protection.md)（`removed`）、[ADMIN-US-250 本机一致性保护](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)、[ADMIN-US-252 离线开工](ADMIN-US-252-offline-start.md)、[ADMIN-US-265 变更请求收件箱、通知与在线成员进入外壳](ADMIN-US-265-review-inbox-notifications-presence-in-shell.md)、[ADMIN-US-272 退出工作台与接任](ADMIN-US-272-leave-space-succession.md)
 - D-25 不交付：[ADMIN-US-244 自助创建团队空间](ADMIN-US-244-self-serve-team-space-lifecycle.md)、[ADMIN-US-266 个人空间](ADMIN-US-266-personal-space.md)、[ADMIN-US-271 空间改名、归档与恢复](ADMIN-US-271-space-rename-archive-restore.md)
 - 平台能力：[US-035 每个身份一个本地库：打开时核对身份，换账号不混数据](../../../../requirements/stories/core/US-035-identity-bound-local-database.md)

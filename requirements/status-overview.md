@@ -11,9 +11,9 @@
 | ✅ Done        | 124  |
 | 🚧 In Progress | 14   |
 | 👀 In Review   | 3    |
-| 📝 Backlog     | 50   |
+| 📝 Backlog     | 53   |
 | 🚫 Blocked     | 0    |
-| **合计**       | 191  |
+| **合计**       | 194  |
 
 统计只包含带 story frontmatter 的文件。辅助证据和无故事文件的候选不计数；同编号的辅助文件不算另一条故事。
 Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关闭而自动通过。当前可开工条件见 roadmap 与各故事的阶段表。
@@ -168,6 +168,7 @@ Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关
 - ⬜ [US-330 工作树变更流与全部分支的汇总：未提交条数随写入更新，一次读出各分支的头、未提交条数与领先落后](stories/collaboration/US-330-working-tree-change-stream-branch-summary.md)
 - ⬜ [US-331 检出位认领状态的公开查询：不挂上就知道某个检出位此刻是否被别的标签页占着](stories/collaboration/US-331-checkout-claim-state-query.md)
 - ⬜ [US-332 拉取不再切到主干镜像：导入提交到非激活分支，或分支级写保护](stories/collaboration/US-332-import-into-inactive-branch-or-branch-write-guard.md)
+- ⬜ [US-333 写入前置条件：普通写入口带预期分支与记录基线，落库的同一事务里核对](stories/collaboration/US-333-write-preconditions-expected-branch-record-baseline.md)
 
 ### [公开 API 门禁](epics/epic-007-public-api-gates.md)
 
@@ -217,6 +218,8 @@ Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关
 - ⬜ [US-543 AdminLayout 顶栏在弹性占位之前的扩展位：位置标识与面包屑同侧常驻](stories/domain/US-543-admin-layout-header-leading-slot.md)
 - ⬜ [US-544 外壳右侧面板插槽：宽屏是一栏，窄屏是带遮罩的抽屉](stories/domain/US-544-admin-shell-right-panel-slot.md)
 - 🚧 [US-545 AdminLayout 底部状态栏插槽：所有布局下常驻的位置与状态信息](stories/domain/US-545-admin-layout-status-bar-slot.md)
+- ⬜ [US-546 EntityList 行内操作的键盘入口：只用键盘定位记录、打开详情、删除，焦点回到原来那一行](stories/domain/US-546-entity-list-row-actions-keyboard.md)
+- ⬜ [US-547 实体表单的写入冲突：保存被拒时保留输入，按字段并排给出原值、当前值与我的修改](stories/domain/US-547-entity-form-write-conflict.md)
 
 ### [任务看板领域模型](epics/epic-011-task-board-domain-model.md)
 

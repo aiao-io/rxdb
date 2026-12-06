@@ -208,6 +208,36 @@ async function checkRow(story, row, stories, context, errors) {
   await checkEvidence(label, [...groups.保留, ...groups.接替], context, errors);
 }
 
+const DISPOSITION_SUMMARY = /保留 (\d+) 行、其中 (\d+) 行部分接替，接替 (\d+) 行，作废 (\d+) 行/;
+
+/**
+ * 验收台账（`verification-report.md`）里转述的处置计数必须与对照表一致：台账没有自己的数字，只从对照表派生。
+ * 台账文件不存在时不判（夹具与新产品），存在却没有这句时报错，免得改写措辞让比对悄悄失效。
+ */
+async function checkReportSummary(requirementsRoot, sections, errors) {
+  const report = await readFile(path.join(requirementsRoot, 'verification-report.md'), 'utf8').catch(() => null);
+  if (report === null) return;
+  const rows = [...sections.values()].flat();
+  const kept = rows.filter(row => row.disposition === '保留');
+  const expected = [
+    kept.length,
+    kept.filter(row => destinationsOf(row.destination).length).length,
+    rows.filter(row => row.disposition === '接替').length,
+    rows.filter(row => row.disposition === '作废').length
+  ];
+  const text = ([a, b, c, d]) => `保留 ${a} 行、其中 ${b} 行部分接替，接替 ${c} 行，作废 ${d} 行`;
+  const found = DISPOSITION_SUMMARY.exec(report);
+  if (!found) {
+    errors.push(
+      'verification-report.md: 缺少对照表的处置计数（「保留 N 行、其中 M 行部分接替，接替 X 行，作废 Y 行」）'
+    );
+    return;
+  }
+  const written = found.slice(1).map(Number);
+  if (written.some((value, index) => value !== expected[index]))
+    errors.push(`verification-report.md: 对照表的处置计数写「${text(written)}」，应为「${text(expected)}」`);
+}
+
 /**
  * 校验对照表。
  * @param {{ productRoot?: string }} [options]
@@ -242,6 +272,7 @@ export async function checkAcContinuity({ productRoot = path.resolve(import.meta
       rows += 1;
     }
   }
+  await checkReportSummary(requirementsRoot, sections, errors);
   return { errors, rows };
 }
 

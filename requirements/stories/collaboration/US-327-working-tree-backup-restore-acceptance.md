@@ -5,7 +5,7 @@ status: Backlog
 priority: Low
 epic: epic-006-working-tree-commits
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-06
 tags: [collaboration, working-tree, backup, restore, admin]
 ---
 
@@ -25,7 +25,7 @@ tags: [collaboration, working-tree, backup, restore, admin]
 
 Admin 今天踩不到失败：V9 通过，ADMIN-US-268 不因它阻塞。唯一的使用方 [ADMIN-US-268](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)（备份恢复与云端核对）在 Admin 侧本身仍是价值待证，所在阶段 8 需产品负责人单独确认。按 [CONVENTIONS「价值待证」](../../CONVENTIONS.md#价值待证)留在立项池。
 
-**解锁条件**：ADMIN-US-268 解锁排期，或出现第二个要备份版本库的使用方。
+**解锁条件**：ADMIN-US-268 解锁排期，或出现第二个要备份版本库的使用方。Admin 的 D-29（2026-12-06）之后 ADMIN-US-268 收窄为导出与云端重建、不做文件恢复，Admin 不再是使用方，本故事只等第二个使用方。
 
 ## Admin 的实测（V9）
 

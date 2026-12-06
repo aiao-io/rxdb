@@ -5,7 +5,7 @@ status: In Progress
 priority: High
 epic: ADMIN-EPIC-008
 created: 2026-11-29
-updated: 2026-12-05
+updated: 2026-12-06
 tags: [admin, branch, management, archive, collaboration]
 dependsOn: [ADMIN-US-229, ADMIN-US-230, ADMIN-US-232, ADMIN-US-235, ADMIN-US-242, ADMIN-US-249, ADMIN-US-256]
 capabilities: [rxdb:US-306, rxdb:US-308]
@@ -21,6 +21,7 @@ capabilities: [rxdb:US-306, rxdb:US-308]
 
 ## 背景
 
+- **D-29 改写（2026-12-06）**：待确认请求不再停用命令（[D-29](../../decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口) 第 2 项，[C13](../../collaboration-contract.md#待确认请求不停用命令)）：技术笔记「结果不确定」一条里这四条命令「不属于会拦住同分支推送的类型」的说法，改为所有待确认请求都不停用命令；它们带分支标识，同一分支的下一条云端命令发出之前同样先按原幂等键核对。AC 与状态不变。
 - **D-25、D-26 改写（2026-12-01）**：顶栏分支芯片的下拉改为分支菜单（D-26 第 4 项）：根 US-545 的状态栏插槽交付之后它在底部状态栏，交付之前仍在顶栏（[ADMIN-US-249](ADMIN-US-249-working-branch-and-branch-chip.md)），「管理分支…」随之在分支菜单底部；分支页的地址改为站点根下的 `/branches`；直接推送取消，不再有隐式分支，分支页不需要按它过滤；功能权限表不再区分适用空间；「空间」读作工作台。依据 [D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干)、[D-26](../../decisions.md#d-26外壳减负顶栏只留全局入口分支进底部状态栏推送与拉取合成一个按钮修改独立成页)、[C12](../../collaboration-contract.md#c12统一工作台主干写入与压缩合并)，处置见[改动清单](../../plans/unified-workbench-tasks.md)。
 - 交付阶段：阶段 5，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-008](../../epics/ADMIN-EPIC-008.md)。[ADMIN-US-254](ADMIN-US-254-team-branches-transfer.md)、[ADMIN-US-257](ADMIN-US-257-succeed-reviewed-branch-with-trace.md)、[ADMIN-US-260](ADMIN-US-260-worktree-parallel-editing-management.md) 以本故事为前置。本故事没有承接的旧验收；接替新批次里两条 AC 的一句断言，见技术笔记「接替的 AC」。
 - 现状（界面）：分支今天叫「任务」，只能新建和打开。协作包（`rxdb-admin-template/packages/collaboration/src/`，本节路径同此前缀）的 `client/workspace-view.ts` 的 `tasksPanel()` 把本人的任务按新旧列成一串按钮，没有状态、时间、领先与落后，也没有任何整理入口；做完或作废的任务一直留在列表里，多了只能翻「加载更早的任务」（每窗 50 条，`client/controller.ts` 的 `teamWindowSize`）。[ADMIN-US-249](ADMIN-US-249-working-branch-and-branch-chip.md) 把这块面板换成分支芯片与分支菜单，并让仅在此设备的分支可以改名；已推送的分支仍改不了名，已合并的分支在阶段 1 只能留在分支菜单的「已合并」分组里，没有一个能看全、能整理的页面。
@@ -154,7 +155,7 @@ AC 按交付阶段排列：AC#1～AC#6 属步骤 1，AC#7～AC#12 属步骤 2，
 - **工作树内的行为**（C11，与 [ADMIN-US-260](ADMIN-US-260-worktree-parallel-editing-management.md) 的动作表一致）。工作树标签页所挂的分支在别处被归档或删除时，状态与推送的停用照常推导；「需要处理」条目照常显示与计数，「另存为新分支」「放弃修改」要切换或清掉这条分支，在工作树里停用，写明先移除此工作树、回主工作树处理，并带「在主工作树打开此页面」。分支页上对被工作树持有的分支，归档与删除的停用原因指向移除哪个工作树（ADMIN-US-260 交付）。这几处的浏览器证据随 ADMIN-US-260 补齐。
 - **接替的 AC**。ADMIN-US-249 AC#12（丙在分支菜单的「已合并」分组里）与 ADMIN-US-251 AC#3（丁在分支菜单的「已合并」分组里）断言的是阶段 1～4 的呈现。本故事交付的同一个 PR 里：把这两句改为「分支菜单里没有这条分支，分支页『已归档』分区里有它」，改写 `e2e/collaboration.spec.ts` 里对应的三端用例，并在两条 AC 旁注明由本故事接替、当前规则见契约 C09。两条故事的其余断言不变。
 - **不用 `compareBranches()` 预览非当前分支的未推送修改**。平台 `versionManager.compareBranches()`（[US-312](../../../../requirements/stories/collaboration/US-312-branch-compare-merge-preview.md)）对比的是两条分支此刻的状态；拿主干镜像与一条落后的分支相比，结果里会混进主干此后的变化，只有落后数为 0 时才等于这条分支自己的改动。本故事对非当前分支只显示未推送项数，逐条内容在切到它之后由「我的修改」页呈现（ADMIN-US-231）；已推送的部分读云端，与 ADMIN-US-254 的「查看改动」共用同一段推导（`derive.ts` 新增的分支净改动，由先交付的故事实现）。
-- **结果不确定**。四条命令走 ADMIN-US-232 的待确认记录：带分支标识，但不属于会拦住同分支推送的类型（D-15：本机发出而结果未确认的请求都进「需要处理」）；重试复用同一幂等键，服务端返回原回执（`server/engine.ts` 的 `receipt()`）。离线时内核先判在线，直接给出停用原因，不写待确认记录。
+- **结果不确定**。四条命令走 ADMIN-US-232 的待确认记录：带分支标识，不停用任何命令（D-15：本机发出而结果未确认的请求都进「需要处理」，D-29 起只作提示），同一分支的下一条云端命令发出之前先按原幂等键核对它（ADMIN-US-232）；重试复用同一幂等键，服务端返回原回执（`server/engine.ts` 的 `receipt()`）。离线时内核先判在线，直接给出停用原因，不写待确认记录。
 - **规模**。「我的分支」一次读 50 条（沿用 `teamWindowSize`），「已归档」按页加载更早的；每页的领先、落后与变更请求用上面的读取函数一次取回，不逐行发请求。成本只与页大小和封顶值有关（沿用 ADMIN-US-218 的有界成本）。
 - **三端对称**。分支页是协作包里的一份原生 DOM（挂载函数约定同 `mountAccount()`：`translate`、`subscribeLanguage`，返回卸载函数），数据与命令经 ADMIN-US-227 的内核；三端各一个薄宿主页，路由段 `branches`（站点根下）与菜单项加进 ADMIN-US-237 的路由清单，由它的对称性用例覆盖。testid：页面 `branches-page`，分区 `branches-mine`、`branches-archived`，行 `branch-row`（带 `data-branch-id` 与 `data-branch-state`，取值沿用 ADMIN-US-249 的 `local`、`pushed`、`in-review`、`merged` 与 ADMIN-US-256 的 `succeeded`，新增 `archived`），芯片 `branch-chip`（ADMIN-US-249）的 `data-branch-state` 同样新增取值 `archived`（当前分支在别处被归档时，AC#15），行内动作 `branch-row-rename`、`branch-row-archive`、`branch-row-restore`、`branch-row-delete`、`branch-row-changes`（`branch-rename` 已被分支菜单里的改名占用），分支菜单底部的入口 `branch-manage`；遮罩 `space-gate` 的 `data-reason` 新增 `archived`，动作 `space-gate-action` 的 `data-action` 新增 `restore`（去分支页恢复）与 `continue`（继续编辑）；「分支已在另一台设备删除」的需要处理条目沿用 ADMIN-US-232 的 `attention-item`，`data-kind` 取 `branch-deleted`，动作 `attention-action` 的 `data-action` 取 `fork` 与 `discard`；登记进 ADMIN-US-227 的契约。停用的入口用 `aria-disabled` 加原因，沿用 ADMIN-US-227 给 `client/elements.ts` 补的保留焦点的停用写法。文案进 `messages.ts` 的词条目录。
 - **功能权限表**。在 [ADMIN-US-242](ADMIN-US-242-role-based-visibility.md) 的 `space-features.ts` 里登记：分支页的菜单与路由需要 `read`；改名、归档、恢复、删除四个入口需要 `edit`（C08；功能权限表不再有「适用空间」一列，C12），无权时隐藏，各自对应上面的服务端命令并带负例标题（AC#12）。「是不是所有者」不是权限，由页面按行判定，不进这张表。

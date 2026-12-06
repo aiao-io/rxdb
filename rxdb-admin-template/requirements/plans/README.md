@@ -32,6 +32,10 @@
 - [三端构建体积与后端懒加载验收](bundle-size-verification.md)：T05 的首屏成本与懒加载结果。
 - [需求优化复核](requirements-refinement-verification.md)：十项评审发现到共享契约、故事 AC 与性能脚本回归的映射；需求完善不代表协作功能完成。
 
+## 需求评审
+
+- [2026-12-06 Admin 产品需求深度评审](requirements-review-2026-12-06.md)：共享工作台的交付阻塞、待裁决边界与建议验收顺序。
+
 ## 历史记录
 
 - [协作实现与验收记录](collaboration-implementation.md)：协作首版（ADMIN-US-201～216）在 2026-11-16～17 的实现与验收记录，已冻结；现行实现边界见[协作包 README](../../packages/collaboration/README.md)。

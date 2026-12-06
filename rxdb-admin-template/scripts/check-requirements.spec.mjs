@@ -264,6 +264,91 @@ test('In Review 且 AC 全 ✅ 但硬依赖尚未 Done 时放行：等的是依�
   assert.match(closed.errors.join('\n'), /ADMIN-US-001-first\.md: In Review 故事的 AC 已全部 ✅/);
 });
 
+// 候选 AC（frontmatter `candidate_acs`）沿用根约定：保留未验状态、不参与当前关闭，不得先标 ✅，编号必须存在。
+const CANDIDATE_ROW = '| 2 | 候选阶段 | 打开 | 可用 | ⬜ |\n';
+const withCandidate = (text, ids = '[2]', row = CANDIDATE_ROW) =>
+  `${text.replace('capabilities: [rxdb:US-526]', `capabilities: [rxdb:US-526]\ncandidate_acs: ${ids}`)}${row}`;
+
+test('候选 AC 不参与 Done 的关闭判定', async t => {
+  const options = await fixture(t);
+  await options.edit(FIRST, text => withCandidate(text));
+  assert.deepEqual((await checkRequirements(options)).errors, []);
+});
+
+const candidateMutations = [
+  ['候选 AC 标 ✅', text => withCandidate(text, '[2]', CANDIDATE_ROW.replace('⬜', '✅')), /候选 AC#2 不得标 ✅/],
+  ['候选编号不存在', text => withCandidate(text, '[3]'), /candidate_acs 引用了不存在的 AC 3/],
+  ['候选编号不是正整数', text => withCandidate(text, '[0]'), /candidate_acs 必须是不重复的正整数数组/],
+  ['候选编号重复', text => withCandidate(text, '[2, 2]'), /candidate_acs 必须是不重复的正整数数组/],
+  ['候选编号不是数组', text => withCandidate(text, 'two'), /candidate_acs 必须是不重复的正整数数组/],
+  [
+    'Done 的 AC 全部是候选',
+    text => withCandidate(text, '[1, 2]').replace('| 可用 | ✅ |', '| 可用 | ⬜ |'),
+    /当前承诺为空/
+  ]
+];
+
+for (const [name, change, expected] of candidateMutations) {
+  test(`阻断${name}`, async t => {
+    const options = await fixture(t);
+    await options.edit(FIRST, change);
+    assert.match((await checkRequirements(options)).errors.join('\n'), expected);
+  });
+}
+
+test('In Review 的当前承诺 AC 全 ✅、只剩候选未验时仍要求直接标 Done', async t => {
+  const options = await fixture(t);
+  await options.edit(SECOND, text =>
+    withCandidate(text.replace('status: Backlog', 'status: In Review').replace('| 可用 | ⬜ |', '| 可用 | ✅ |'))
+  );
+  assert.match((await checkRequirements(options)).errors.join('\n'), REVIEW_ALL_GREEN);
+});
+
+// 状态总览的「进行中」「待评审」两节逐条列出对应状态的故事，每条带当前承诺 AC 的计数（候选不计），计数从故事派生。
+async function secondInProgress(options, entry) {
+  await options.edit(SECOND, text => text.replace('status: Backlog', 'status: In Progress'));
+  await options.edit('status-overview.md', text =>
+    text
+      .replace('| 🚧 In Progress | 0 |', '| 🚧 In Progress | 1 |')
+      .replace('| 📝 Backlog | 1 |', '| 📝 Backlog | 0 |')
+      .replace('## 进行中（0 条）\n', `## 进行中（1 条）\n${entry === null ? '' : `\n${entry}\n`}`)
+      .replace('- ⬜ [ADMIN-US-002', '- 🚧 [ADMIN-US-002')
+  );
+}
+const SECOND_ENTRY = `- [ADMIN-US-002 示例故事](${SECOND})：步骤一已合入`;
+
+test('进行中的条目带与故事一致的 AC 计数时通过', async t => {
+  const options = await fixture(t);
+  await secondInProgress(options, `${SECOND_ENTRY}（✅ 0 / ⚠️ 0 / ⬜ 1）`);
+  assert.deepEqual((await checkRequirements(options)).errors, []);
+});
+
+const overviewMutations = [
+  ['进行中漏列故事', null, /进行中缺少 ADMIN-US-002/],
+  ['进行中的条目没有 AC 计数', SECOND_ENTRY, /ADMIN-US-002 的 AC 计数缺失，应为（✅ 0 \/ ⚠️ 0 \/ ⬜ 1）/],
+  [
+    '进行中的 AC 计数漂移',
+    `${SECOND_ENTRY}（✅ 1 / ⚠️ 0 / ⬜ 0）`,
+    /ADMIN-US-002 的 AC 计数写（✅ 1 \/ ⚠️ 0 \/ ⬜ 0），应为（✅ 0 \/ ⚠️ 0 \/ ⬜ 1）/
+  ]
+];
+
+for (const [name, entry, expected] of overviewMutations) {
+  test(`阻断${name}`, async t => {
+    const options = await fixture(t);
+    await secondInProgress(options, entry);
+    assert.match((await checkRequirements(options)).errors.join('\n'), expected);
+  });
+}
+
+test('阻断把别的状态的故事列进进行中', async t => {
+  const options = await fixture(t);
+  await options.edit('status-overview.md', text =>
+    text.replace('## 进行中（0 条）\n', `## 进行中（0 条）\n\n${SECOND_ENTRY}（✅ 0 / ⚠️ 0 / ⬜ 1）\n`)
+  );
+  assert.match((await checkRequirements(options)).errors.join('\n'), /ADMIN-US-002 不是 In Progress，不应列在进行中/);
+});
+
 // 史诗还没开工时，被平台缺口或技术验证挡住的故事要能在状态总览里显示为 Blocked；已开始的故事仍不许留在 Backlog 史诗下。
 const BACKLOG_EPIC_STARTED = /epic Backlog 仍有已开始故事/;
 

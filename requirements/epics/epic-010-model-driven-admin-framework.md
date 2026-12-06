@@ -50,6 +50,8 @@ epic-001~006 按产品能力分组，[epic-009](epic-009-bom-domain-model.md) �
 - [US-543 AdminLayout 顶栏在弹性占位之前的扩展位：位置标识与面包屑同侧常驻](../stories/domain/US-543-admin-layout-header-leading-slot.md) (Low)
 - [US-544 外壳右侧面板插槽：宽屏是一栏，窄屏是带遮罩的抽屉](../stories/domain/US-544-admin-shell-right-panel-slot.md) (Low)
 - [US-545 AdminLayout 底部状态栏插槽：所有布局下常驻的位置与状态信息](../stories/domain/US-545-admin-layout-status-bar-slot.md) (Medium)
+- [US-546 EntityList 行内操作的键盘入口：只用键盘定位记录、打开详情、删除，焦点回到原来那一行](../stories/domain/US-546-entity-list-row-actions-keyboard.md) (Medium)
+- [US-547 实体表单的写入冲突：保存被拒时保留输入，按字段并排给出原值、当前值与我的修改](../stories/domain/US-547-entity-form-write-conflict.md) (High)
 
 ## 列表视图扩展
 
@@ -70,7 +72,10 @@ owner 批准的后台外壳（偏好中心、布局与页签栏、快捷键 / �
 Admin 的同步、空间与分支体验重做（[ADMIN-US-226](../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 立项）在三端 `EntityList` 与 `AdminLayout` 上缺三处扩展位：
 外部只读入参、撤销开关与行装饰位（[US-542](../stories/domain/US-542-entity-list-external-readonly-undo-row-decoration.md)），顶栏在弹性占位之前的扩展位（[US-543](../stories/domain/US-543-admin-layout-header-leading-slot.md)），
 外壳右侧面板插槽（[US-544](../stories/domain/US-544-admin-shell-right-panel-slot.md)）；2026-12-01 Admin 的 D-26 又提出底部状态栏插槽（[US-545](../stories/domain/US-545-admin-layout-status-bar-slot.md)）。Admin 的 D-25、D-26 之后，US-543、US-544 不再被 Admin 需要（空间切换器取消，分支芯片移到状态栏，同步中心改为页面）。四条都三端对称、不阻塞 Admin：Admin 各有不依赖平台交付的做法（写在各故事里）。
-它们不在 owner 已批准的首版与外壳扩展范围内，留在 Backlog，由 owner 决定排期。
+2026-12-06 的需求评审与 Admin 的 D-29 又提出两处：EntityList 行内操作的键盘入口（[US-546](../stories/domain/US-546-entity-list-row-actions-keyboard.md)，只读成员与审核者只用键盘打不开记录详情，Admin ADMIN-US-238 AC#3 的前置），
+以及实体表单的写入冲突（[US-547](../stories/domain/US-547-entity-form-write-conflict.md)，依赖 [US-333](../stories/collaboration/US-333-write-preconditions-expected-branch-record-baseline.md) 的写入前置条件，ADMIN-US-250 的发布前置）。
+这两条同样三端对称，但与前四条不同：Admin 没有替代做法，产品已定不做替代实现，它们是对应 Admin 故事转通过或发布的前置。
+它们不在 owner 已批准的首版与外壳扩展范围内，留在 Backlog，由 owner 决定排期；US-546、US-547 是 Admin 的前置，排期时一并考虑。
 
 ## 应用模板孵化
 

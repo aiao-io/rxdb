@@ -153,10 +153,43 @@ function cellsOf(row) {
     .map(cell => cell.trim());
 }
 
+/**
+ * frontmatter `candidate_acs` 登记的候选 AC 编号（根 CONVENTIONS「候选阶段」）：不重复的正整数，且是本故事已有的 AC。
+ * 格式不对时报错并按没有候选处理，免得一条写坏的登记把全部 AC 排除出关闭判定。
+ */
+function candidateAcIds(story, ids, errors) {
+  const raw = story.fm.candidate_acs;
+  if (raw === undefined) return new Set();
+  let values = null;
+  try {
+    values = JSON.parse(raw);
+  } catch {
+    // 落到下面的格式报错
+  }
+  if (
+    !Array.isArray(values) ||
+    values.some(id => !Number.isInteger(id) || id < 1) ||
+    new Set(values).size !== values.length
+  ) {
+    errors.push(`${story.rel}: candidate_acs 必须是不重复的正整数数组`);
+    return new Set();
+  }
+  const missing = values.filter(id => !ids.includes(id));
+  if (missing.length) errors.push(`${story.rel}: candidate_acs 引用了不存在的 AC ${missing.join(' / ')}`);
+  return new Set(values);
+}
+
+/**
+ * AC 表的编号、列数与状态符号，以及状态与故事状态的对应。
+ *
+ * 候选 AC 保留未验状态、不参与当前关闭：不计入 Done 的「必须全部 ✅」与 In Review 的「全绿」判定，也不计入状态总览的 AC 计数；
+ * 候选 AC 不得先标 ✅（解锁时移除登记、转为当前承诺）。`In Review` / `Done` 至少要有一条当前承诺的 AC。
+ */
 function checkAcs(story, errors) {
   const ids = acIdsOf(story.text);
   if (!ids.length) errors.push(`${story.rel}: 缺少编号 AC`);
   if (ids.some((id, index) => id !== index + 1)) errors.push(`${story.rel}: AC 必须从 1 连续编号，不得重复`);
+  const candidates = candidateAcIds(story, ids, errors);
   const lines = section(story.text, '验收标准')
     .split('\n')
     .map(line => line.trim());
@@ -164,16 +197,26 @@ function checkAcs(story, errors) {
   const header = lines.find(line => /^\|\s*#\s*\|/.test(line));
   const width = header === undefined ? undefined : cellsOf(header).length;
   const statuses = [];
+  const tally = { '✅': 0, '⚠️': 0, '⬜': 0 };
   for (const row of lines.filter(line => /^\|\s*\d+\s*\|/.test(line))) {
     const cells = cellsOf(row);
     if (width !== undefined && cells.length !== width)
       errors.push(`${story.rel}: AC#${cells[0]} 有 ${cells.length} 列，与表头的 ${width} 列不一致`);
     const status = cells.at(-1);
-    statuses.push(status);
     if (!['⬜', '⚠️', '✅'].includes(status)) errors.push(`${story.rel}: AC#${cells[0]} 状态无效`);
+    if (candidates.has(Number(cells[0]))) {
+      if (status === '✅')
+        errors.push(`${story.rel}: 候选 AC#${cells[0]} 不得标 ✅（解锁时移除 candidate_acs 登记，转为当前承诺）`);
+      continue;
+    }
+    statuses.push(status);
+    if (status in tally) tally[status] += 1;
     if (story.fm.status === 'Done' && status !== '✅')
       errors.push(`${story.rel}: Done 故事 AC#${cells[0]} 必须全部 ✅`);
   }
+  if (['In Review', 'Done'].includes(story.fm.status) && !statuses.length && candidates.size)
+    errors.push(`${story.rel}: ${story.fm.status} 故事的 AC 全部登记为候选，当前承诺为空`);
+  story.acTally = tally;
   story.acsAllPassed = statuses.length > 0 && statuses.every(status => status === '✅');
 }
 
@@ -289,6 +332,45 @@ function checkOverview(text, stories, counts, errors) {
   }
   for (const id of indexed.keys()) {
     if (!stories.some(story => story.fm.id === id)) errors.push(`status-overview.md: 索引引用不存在的 ${id}`);
+  }
+  checkInFlightEntries(text, stories, errors);
+}
+
+/** 形如 `（✅ 3 / ⚠️ 1 / ⬜ 0）`：当前承诺 AC 的计数，候选不计。 */
+function tallyText(tally) {
+  return `（✅ ${tally['✅']} / ⚠️ ${tally['⚠️']} / ⬜ ${tally['⬜']}）`;
+}
+
+/**
+ * 「进行中」「待评审」两节逐条列出对应状态的故事，每条带从故事派生的 AC 计数。
+ *
+ * 人工摘要只写还缺的证据与阻塞项；计数由门禁比对，摘要里的数字不会再和故事各说各话。
+ */
+function checkInFlightEntries(text, stories, errors) {
+  const byId = new Map(stories.map(story => [story.fm.id, story]));
+  for (const [heading, status] of [
+    ['进行中', 'In Progress'],
+    ['待评审', 'In Review']
+  ]) {
+    const body = text.split(new RegExp(`^## ${heading}（\\d+ 条）.*$`, 'm'))[1]?.split(/^## /m)[0] ?? '';
+    const entries = new Map([...body.matchAll(/^- \[(ADMIN-US-\d{3})\b.*$/gm)].map(match => [match[1], match[0]]));
+    for (const story of stories) {
+      if (story.fm.status === status && !entries.has(story.fm.id))
+        errors.push(`status-overview.md: ${heading}缺少 ${story.fm.id}`);
+    }
+    for (const [id, line] of entries) {
+      const story = byId.get(id);
+      if (story?.fm.status !== status) {
+        errors.push(`status-overview.md: ${id} 不是 ${status}，不应列在${heading}`);
+        continue;
+      }
+      const expected = tallyText(story.acTally);
+      const written = /（✅ \d+ \/ ⚠️ \d+ \/ ⬜ \d+）/.exec(line)?.[0];
+      if (written !== expected)
+        errors.push(
+          `status-overview.md: ${id} 的 AC 计数${written ? `写${written}` : '缺失'}，应为${expected}（只计当前承诺的 AC，候选不计）`
+        );
+    }
   }
 }
 

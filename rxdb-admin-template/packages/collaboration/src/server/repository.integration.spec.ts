@@ -7,7 +7,14 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { diffRecords } from '../changes.js';
 import { uuidv7 } from '../commit.js';
 import { taskCommit, testCreatedAt, unitsOf } from '../commit.testing.js';
-import { receiptRetentionMs, type Command, type Commit, type Identity, type Records } from '../model.js';
+import {
+  permissions as allPermissions,
+  receiptRetentionMs,
+  type Command,
+  type Commit,
+  type Identity,
+  type Records
+} from '../model.js';
 import { planningNamespaces, planningSchema } from '../planning.testing.js';
 import { assetSchema, diffAssets } from '../schema.testing.js';
 import { rootMessage } from './engine.js';
@@ -1548,6 +1555,60 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       await expect(
         op({ type: 'merge', prId: 'pr', candidateId, expectedSource: source, expectedTarget: root }, reviewer)
       ).rejects.toMatchObject({ code: 'forbidden' });
+    } finally {
+      await removeWorkspace(seed);
+    }
+  });
+
+  it('两名全权管理员同时把对方降为编辑者：后到的一条等在治理行上，按先到者提交后的成员关系裁决而被拒，工作台始终留有一名全权管理员（ADMIN-US-241 AC#5 第二场景，契约 C13「全权管理员」）', async () => {
+    const { seed, op } = await freshWorkspace('admin-race');
+    try {
+      const second: Identity = { id: randomUUID(), email: 'second-admin@example.test', verified: true };
+      const full = [...allPermissions];
+      await op({
+        type: 'invite',
+        id: 'invite',
+        email: second.email,
+        permissions: ['read'],
+        tokenHash: 'token',
+        expiresAt: Date.now() + 60000,
+        expectedVersion: 0
+      });
+      await op({ type: 'accept_invite', id: 'invite', tokenHash: 'token' }, second);
+      await op({ type: 'member', userId: second.id, permissions: full, active: true, expectedGeneration: 1 });
+      const members = async () => (await projected.read(admin, seed.teamId, seed.appId)).members;
+      const generationOf = async (id: string) => (await members()).find(member => member.id === id)?.generation;
+      const demote = (actor: Identity, target: Identity, expectedGeneration: number | undefined) =>
+        op(
+          {
+            type: 'member',
+            userId: target.id,
+            permissions: ['read', 'edit', 'comment'],
+            active: true,
+            expectedGeneration
+          },
+          actor
+        );
+      const adminGeneration = await generationOf(admin.id);
+      const secondGeneration = await generationOf(second.id);
+
+      // 先到的降级停在事务末尾（持有治理行排他锁），后到的必须等它提交，再按提交后的成员关系裁决
+      const paused = await suspend('pause_admin_race', `NEW.action = 'member'`);
+      try {
+        const first = demote(admin, second, secondGeneration);
+        await expect(outcomeWithin(first, 300)).resolves.toBe('pending');
+        const late = demote(second, admin, adminGeneration);
+        await expect(outcomeWithin(late, 300)).resolves.toBe('pending');
+        await paused.release();
+        await expect(first).resolves.toMatchObject({ generation: (secondGeneration ?? 0) + 1 });
+        await expect(late).rejects.toMatchObject({ code: 'forbidden' });
+      } finally {
+        await paused.drop();
+      }
+      const fullMembers = (await members()).filter(
+        member => member.active && full.every(permission => member.permissions.includes(permission))
+      );
+      expect(fullMembers.map(member => member.id)).toEqual([admin.id]);
     } finally {
       await removeWorkspace(seed);
     }

@@ -5,7 +5,7 @@ status: In Progress
 priority: High
 epic: ADMIN-EPIC-006
 created: 2026-11-29
-updated: 2026-12-05
+updated: 2026-12-06
 tags: [admin, sync, local-first, device, sign-out, export, collaboration]
 dependsOn:
   [ADMIN-US-223, ADMIN-US-231, ADMIN-US-232, ADMIN-US-237, ADMIN-US-227, ADMIN-US-229, ADMIN-US-249, ADMIN-US-250]
@@ -22,6 +22,7 @@ capabilities: [rxdb:US-237, rxdb:US-035, rxdb:US-306, rxdb:US-319]
 
 ## 背景
 
+- **D-29 修订（2026-12-06）**：[D-29](../../decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口) 第 3 项：工作台副本不提供从备份文件恢复，[ADMIN-US-268](ADMIN-US-268-backup-restore-cloud-reconcile.md) 收窄为未推送修改的可读导出（清单格式与本故事同一份）与从云端重建（移除副本后重新载入，只取回已同步的内容），不再向「此设备上的数据」加「从备份恢复…」一行与动作（下文范围与技术笔记里原来写给 268 的位置已改）。移除工作台副本的确认框已写明将永久丢失 n 项未推送修改并可先导出（AC#5），与 [C13](../../collaboration-contract.md#本机工作台库下线与恢复) 要求的「未推送的修改只能凭导出的清单人工补回」一致，本故事的 AC 与断言不变；268 在这个确认框上补写云端重建只取回已同步的内容，由 268 的 AC#3 断言。
 - **D-25、D-26 改写（2026-12-01）**：[D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干) 取消直接推送，没有「已上传、尚未进入主干」的中间状态（[C12](../../collaboration-contract.md#c12统一工作台主干写入与压缩合并)「主干保护与一键合并」），「只存在于此设备」「将永久丢失」的项数一律是未推送记录数，扣除已上传项数 m 的规定删去。一个部署只有一个工作台，「空间」改称工作台：退出确认由逐空间列出改为按分支列出，导出与移除以工作台为单位，「此设备上的数据」列工作台的副本与本机数据（本机库下线之前）；移除工作台副本后，开着工作台的标签页停在说明页、不自动重新载入（原来回到空间列表）。同步中心改为「我的修改」页，待推送区即它的修改页签；「未推送 n 项，只存在于此设备」在底部状态栏交付后也写在状态栏左侧（[D-26](../../decisions.md#d-26外壳减负顶栏只留全局入口分支进底部状态栏推送与拉取合成一个按钮修改独立成页)）。处置见[改动清单](../../plans/unified-workbench-tasks.md)。AC 编号不变，按上述改称呼与场景（AC#1、AC#4 由两个空间改为工作台的两条分支，AC#5、AC#6 改为移除唯一的工作台副本）；testid 见技术笔记「testid」（`sign-out-confirm-row` 按分支、`device-data-row` 的类型取 `workbench`，新增移除后的 `removed`）。
 - 交付阶段：阶段 2，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-006](../../epics/ADMIN-EPIC-006.md)。阶段 2 的出口之一是「有未推送修改时退出被拦截」。
 - 现状（退出）：退出账号只拦未保存输入。协作页挂载时用 `session.guardLogout(() => controller.ensureSaved())` 登记检查（协作包 `rxdb-admin-template/packages/collaboration/src/` 下的 `client/mount.ts`，本节其余路径同此前缀），`client/session.ts` 的 `AuthSession` 把它转给平台会话层的 `SupabaseSession.guardSignOut()`；检查是同步函数，抛错即拒绝，原因显示在账号菜单里（`client/account-menu.ts`）。这条检查只在协作页挂载期间存在，已保存未推送的修改不拦。退出后 `client/controller.ts` 的 `lock()` 把该账号的本机记录全部标为锁定并关库，数据留在按身份命名的库里（[ADMIN-US-222](ADMIN-US-222-identity-bound-local-databases.md)），界面不说留下了什么。
@@ -53,7 +54,7 @@ capabilities: [rxdb:US-237, rxdb:US-035, rxdb:US-306, rxdb:US-319]
 - 分支芯片、上下文条与底部状态栏本身（[ADMIN-US-249](ADMIN-US-249-working-branch-and-branch-chip.md)、[ADMIN-US-227](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)）、「我的修改」页与「放弃修改」（[ADMIN-US-231](ADMIN-US-231-sync-center.md)）；本故事只规定其中「未推送 n 项，只存在于此设备」的标识与导出入口
 - 权限变化条目上的导出入口与被移出后的锁定（[ADMIN-US-233](ADMIN-US-233-permission-change-feedback.md)）；退出工作台前的确认（[ADMIN-US-272](ADMIN-US-272-leave-space-succession.md)）。两者复用本故事的汇总与导出
 - 修复流程里「导出后放回新分支」（[ADMIN-US-236](ADMIN-US-236-local-copy-self-check-repair.md)）；它复用本故事的清单与「移除工作台副本」
-- 「此设备上的数据」里「本机数据」一行在本机库下线后的去留（[ADMIN-US-267](ADMIN-US-267-migrate-local-data-into-personal-space.md)）；此设备没有工作台副本时给出「从备份恢复…」（[ADMIN-US-268](ADMIN-US-268-backup-restore-cloud-reconcile.md)）。本故事的对话框给这两类行与动作留出位置
+- 「此设备上的数据」里「本机数据」一行在本机库下线后的去留（[ADMIN-US-267](ADMIN-US-267-migrate-local-data-into-personal-space.md)）；工作台副本不提供从备份文件恢复（D-29），[ADMIN-US-268](ADMIN-US-268-backup-restore-cloud-reconcile.md) 不向对话框加「从备份恢复…」，只在移除确认里补写云端重建的范围。本故事的对话框给本机数据行的去留与这句补写留出位置
 - 工作树的新建、打开与移除（[ADMIN-US-260](ADMIN-US-260-worktree-parallel-editing-management.md)）；本故事只把工作树所挂分支算进汇总、导出与移除
 - 逐副本的存储占用：平台没有按库读取占用的入口（ADMIN-US-226 的缺口 18），不在本轮
 - D-25 取消：「已上传、尚未进入主干」的项数与它的扣除（[ADMIN-US-261](ADMIN-US-261-direct-push-to-main.md) 不交付）；多个空间副本与逐空间列出的退出确认
@@ -113,7 +114,7 @@ capabilities: [rxdb:US-237, rxdb:US-035, rxdb:US-306, rxdb:US-319]
 - **协作包自己的存储一并清掉**。除了平台管的工作台本机库，协作包还会为工作台留下含业务内容的本机存储：ADMIN-US-229 超限分批时的导出件库（IndexedDB，库名由 `teamDatabaseName()` 派生、因此同样按身份隔离，派生函数由 `client/push-split.ts` 导出）、ADMIN-US-236 的修复包（与导出件同一种存储，按 身份 × 工作台 一份）。它们的名字由协作包自己定义，在 `dropStorage()` 成功之后由协作包按名删除；这不属于「自写按库名删除平台存储」。全部移除时另清协作面板留在 `sessionStorage` 里的表单草稿（`client/form-drafts.ts`）。工作台在此设备上留下的全部存储（C08「本机库与空间上下文」，「空间」读作工作台）：工作台的本机库；本机记录（`localStorage`）里的分支条目（含 ADMIN-US-235 的搬迁状态）与工作台级键（上次打开时间、验证与锁定、首次载入标记、「我的修改」页（ADMIN-US-231）的最近活动、长期未推送提醒的「稍后」）；ADMIN-US-227 的需要处理落盘条目与 ADMIN-US-232 的待确认记录（含评论、审核结论等不带版本的命令的请求体）；导出件库与修复包。清理由协作包的一个函数完成，移除工作台副本、全部移除并退出与 ADMIN-US-236 的重新载入共用它，清单进单测；后续故事新增按 身份 × 工作台 的存储时登记进这份清单。
 - **全部移除并退出**。先移除工作台副本，再移除本机数据（本机库，实例由三端 `rxdb-admin-template/apps/*/src/app/rxdb/setup_rxdb.ts` 的 `createWorkbenchDatabase()` 给出；本机库下线之后没有这一步），应用级单例先 `disconnectAll()` 再 `dropStorage()`；随后清该账号的本机记录、待确认请求与界面偏好里与工作台相关的项，最后调用 `logout()`（带放行）。任何一步失败即停，已移除的不恢复，对话框逐项显示结果，失败项写明原因与下一步（例如本机数据仍被另一个标签页打开、删除超过宽限期：写明关闭其他标签页后从这一项重试）。只动当前身份派生出的库与按账号分键的记录；其他账号的数据不读、不列、不删。[ADMIN-US-222](ADMIN-US-222-identity-bound-local-databases.md) 之前留下的设备共用本机库按 D-11 第 4 条不打开、不删除，确认框写明它不在移除范围（AC#7）；要提供删除入口需先修订 D-11 第 4 条。
 - **已锁定的副本**（例如已被移出工作台）照常列出并可移除，但不能导出：锁定期间不展示内容（C01、C08）。
-- **对话框的行与动作可扩展**。「此设备上的数据」的数据是一张行表：每行有类型（本机数据、工作台副本）、状态与动作清单，后续故事登记新的行或动作，不改对话框结构。已定的两处：ADMIN-US-267 下线本机库时决定「本机数据」一行的去留，AC#5 的「未同步」标记只在这一行存在时断言；ADMIN-US-268 在我是成员、此设备没有工作台副本时加一行与「从备份恢复…」，已有副本时写明需先移除。
+- **对话框的行与动作可扩展**。「此设备上的数据」的数据是一张行表：每行有类型（本机数据、工作台副本）、状态与动作清单，后续故事登记新的行或动作，不改对话框结构。已定的两处：ADMIN-US-267 下线本机库时决定「本机数据」一行的去留，AC#5 的「未同步」标记只在这一行存在时断言；ADMIN-US-268 不加恢复行与「从备份恢复…」（D-29 不提供文件恢复），只在移除工作台副本的确认框里补写一句：云端重建只取回已同步的内容，未推送的修改只能凭导出的清单人工补回（词条进 `messages.ts`，由 268 的 AC#3 断言）。
 - **存储占用**取 `navigator.storage.estimate()` 给出的站点总量，标明是估算值，以 MB 显示；逐副本占用等平台缺口 18（见上文「前置的平台能力」），不自己读 IndexedDB 的内部结构。
 - **持久存储**。内核在首次载入完成与 ↑N 从 0 变为正数时先调 `navigator.storage.persisted()`，为 false 才调 `navigator.storage.persist()`；结果按账号记在本机，供「我的修改」页与「此设备上的数据」读取，不联网。浏览器没有这个接口时按未获准处理。持久存储按站点授予，一次获准覆盖本机数据与工作台副本。Chromium 按站点的使用情况自行决定、不弹窗，Firefox 会弹出询问，Safari 的结果以实测为准，所以用例不依赖真实浏览器的决定：三端同名用例在页面加载前替换这两个函数的返回值，分别构造授予与拒绝。风险说明的 testid 为 `storage-persistence`（带 `data-persisted`，取 `true`、`false`），挂在「我的修改」页与「此设备上的数据」两处，登记进 ADMIN-US-227 的契约。
 - **提醒阈值**放在三端各自的 `app.config.json`（天数，缺省 7），由内核读取，界面上不提供修改；「稍后」的日期按账号记在本机。提醒只读本机记录，不联网。进入工作台后提醒有两个落点：「我的修改」页常驻一条；状态标识（`sync-status`，D-26 随状态栏移到底部）只把同一句写进读屏描述（`aria-describedby`），状态文字仍按 ADMIN-US-232 的优先级表只表达连接与会话。
@@ -161,7 +162,7 @@ capabilities: [rxdb:US-237, rxdb:US-035, rxdb:US-306, rxdb:US-319]
 - 同阶段：[ADMIN-US-231 「我的修改」页](ADMIN-US-231-sync-center.md)（修改页签与放弃修改）、[ADMIN-US-236 本机副本自检与修复](ADMIN-US-236-local-copy-self-check-repair.md)（复用导出、跨标签页询问与移除函数的保留项）
 - 前序阶段：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（本机记录）、[ADMIN-US-229 顶栏显式推送](ADMIN-US-229-explicit-push.md)（按记录折叠的函数、超限分批的导出件库）、[ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](ADMIN-US-249-working-branch-and-branch-chip.md)（芯片与上下文条）、[ADMIN-US-250 本机一致性保护：多标签页、切换与拉取期间不写错分支、撤销边界](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（独占段与 `release`）、[ADMIN-US-237 进入共享工作台、路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)（应用级内核与团队库工厂、不可进入页）
 - 同阶段：[ADMIN-US-239 首次载入、离线浏览与从本机数据导入](ADMIN-US-239-first-load-offline-import-local.md)（移除后重新载入）
-- 后续：[ADMIN-US-233 权限变化的即时反馈](ADMIN-US-233-permission-change-feedback.md)（条目上的导出、被移出后的锁定副本）、[ADMIN-US-272 退出工作台与接任](ADMIN-US-272-leave-space-succession.md)（退出工作台复用汇总与导出）、[ADMIN-US-260 工作树：为另一条分支开独立编辑位并集中管理](ADMIN-US-260-worktree-parallel-editing-management.md)（工作树所挂分支的项数与 `release`）、[ADMIN-US-267 本机工作台库下线](ADMIN-US-267-migrate-local-data-into-personal-space.md)（「本机数据」一行的去留）、[ADMIN-US-268 工作台的备份恢复与云端对账](ADMIN-US-268-backup-restore-cloud-reconcile.md)（「从备份恢复…」）
+- 后续：[ADMIN-US-233 权限变化的即时反馈](ADMIN-US-233-permission-change-feedback.md)（条目上的导出、被移出后的锁定副本）、[ADMIN-US-272 退出工作台与接任](ADMIN-US-272-leave-space-succession.md)（退出工作台复用汇总与导出）、[ADMIN-US-260 工作树：为另一条分支开独立编辑位并集中管理](ADMIN-US-260-worktree-parallel-editing-management.md)（工作树所挂分支的项数与 `release`）、[ADMIN-US-267 本机工作台库下线](ADMIN-US-267-migrate-local-data-into-personal-space.md)（「本机数据」一行的去留）、[ADMIN-US-268 工作台的导出与云端重建](ADMIN-US-268-backup-restore-cloud-reconcile.md)（备份页的导出入口与移除确认的补写）
 - D-25 不交付：[ADMIN-US-261 直接推送到主干](ADMIN-US-261-direct-push-to-main.md)（原有的「已上传、尚未进入主干」项数随之取消）、[ADMIN-US-266 个人空间](ADMIN-US-266-personal-space.md)
 - 平台缺口立项：[ADMIN-US-226 阶段 0 技术验证与平台缺口立项](ADMIN-US-226-tech-validation-platform-gap-stories.md)（缺口 13 与 18）
 - 旧故事：[ADMIN-US-222 本机库按账号隔离：工作台库与团队库按身份命名并绑定](ADMIN-US-222-identity-bound-local-databases.md)（Out of Scope 的「从此设备移除此账户数据」由本故事接手）
