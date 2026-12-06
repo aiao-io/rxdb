@@ -146,8 +146,7 @@ export const shellInteraction = {
     const login = page.locator('#lock');
     const loginButton = login.getByRole('button', { name: 'Log in as Steve Jobs', exact: true });
     boot.accountName =
-      (await login.locator('.lk-name').textContent()) === 'Steve Jobs' &&
-      (await loginButton.count()) === 1;
+      (await login.locator('.lk-name').textContent()) === 'Steve Jobs' && (await loginButton.count()) === 1;
     boot.accountAvatar = await hasAccountAvatar(login.locator('[data-av]'));
     const homeFolder = win('finder').locator('[data-name="Documents"]');
     boot.finderPreloadedBeforeLogin = await homeFolder.waitFor({ state: 'attached', timeout: 10_000 }).then(
@@ -155,7 +154,9 @@ export const shellInteraction = {
       () => false
     );
     boot.loginBeforeDesktop =
-      (await login.isVisible()) && (await page.locator('app-root[inert]').count()) === 1 && !(await homeFolder.isVisible());
+      (await login.isVisible()) &&
+      (await page.locator('app-root[inert]').count()) === 1 &&
+      !(await homeFolder.isVisible());
     boot.desktopShortcutsWaitForLogin = await login.evaluate(dialog =>
       dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'F4', bubbles: true, cancelable: true }))
     );
@@ -163,12 +164,14 @@ export const shellInteraction = {
     boot.loginEntersDesktop =
       (await disappears(page.locator('#boot'), 5_000)) && (await appears(win('finder'), 10_000));
     await login.waitFor({ state: 'hidden', timeout: 5_000 });
-    boot.finderHomeName = (await win('finder').getAttribute('aria-label')) === 'Steve Jobs' && (await homeFolder.isVisible());
+    boot.finderHomeName =
+      (await win('finder').getAttribute('aria-label')) === 'Steve Jobs' && (await homeFolder.isVisible());
 
+    const desktopStyles = '**/desktop-shell.css';
     const releaseDesktopStyles = Promise.withResolvers();
-    // 延后桌面样式，检查刷新后登录壳首屏的焦点环。
+    // 确认样式请求已经发出，但保持阻塞，让键盘登录发生在桌面就绪前。
     await page.route(
-      '**/desktop-shell.css',
+      desktopStyles,
       async route => {
         await releaseDesktopStyles.promise;
         await route.fallback();
@@ -176,7 +179,10 @@ export const shellInteraction = {
       { times: 1 }
     );
     try {
-      await page.reload({ waitUntil: 'domcontentloaded' });
+      await Promise.all([
+        page.waitForRequest(desktopStyles, { timeout: 10_000 }),
+        page.reload({ waitUntil: 'domcontentloaded' })
+      ]);
       await page.locator('#boot-splash').waitFor({ state: 'detached', timeout: 5_000 });
       boot.loginStartsWithoutFocusRing = await login.evaluate(dialog => {
         const active = document.activeElement;
@@ -189,7 +195,7 @@ export const shellInteraction = {
       });
       await page.keyboard.press('Enter');
       boot.earlyLoginWaitsForDesktop =
-        (await login.getByRole('status').textContent()) === 'Preparing your desktop…' &&
+        (await shows(login.getByRole('status').filter({ hasText: /^Preparing your desktop…$/u }))) &&
         (await page.locator('app-root[inert]').count()) === 1;
     } finally {
       releaseDesktopStyles.resolve();
