@@ -123,7 +123,7 @@ try {
       .catch(() => false);
   }
   if (!ready) throw new Error('隔离 Worker 未就绪。');
-  await child('pnpm', ['exec', 'playwright', 'test', '-c', 'capability.config.ts'], {
+  const fixture = {
     ...environment,
     AIAO_FIXTURE_SUPABASE: local.url,
     AIAO_FIXTURE_ANON: local.env.ANON_KEY,
@@ -134,6 +134,28 @@ try {
     AIAO_FIXTURE_JPEG: jpeg,
     AIAO_FIXTURE_ASR: asr,
     AIAO_FIXTURE_TTS: tts
+  };
+  const backend = process.argv.includes('--backend-rxdb');
+  if (backend) {
+    await child(
+      'pnpm',
+      [
+        'exec',
+        'vitest',
+        'run',
+        '--config',
+        'vitest.config.mts',
+        '--no-file-parallelism',
+        'src/backend-rxdb/backend-rxdb.local.integration.spec.ts',
+        'src/backend-rxdb/config-sync.local.integration.spec.ts'
+      ],
+      { ...fixture, AIAO_MEDIA_RUN_LOCAL_SUPABASE: '1' },
+      join(media, 'apps/api')
+    ).done;
+  }
+  await child('pnpm', ['exec', 'playwright', 'test', '-c', 'capability.config.ts'], {
+    ...fixture,
+    AIAO_FIXTURE_BACKEND_RXDB: backend ? '1' : '0'
   }).done;
 } finally {
   if (relay) {

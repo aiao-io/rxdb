@@ -6,27 +6,31 @@ export interface BackendRxdbAuth {
 
 export type BackendRxdbAuthRefresh = () => Promise<BackendRxdbAuth>;
 
-function decodeTokenRole(accessToken: string): string | null {
+export class BackendRxdbAccessError extends Error {}
+
+export function isBackendServiceKey(accessToken: string): boolean {
+  if (accessToken.startsWith('sb_secret_')) return true;
   const parts = accessToken.split('.');
-  if (parts.length !== 3) return null;
+  if (parts.length !== 3) return false;
   try {
     const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8')) as { role?: unknown };
-    return typeof payload.role === 'string' ? payload.role : null;
+    return payload?.role === 'service_role';
   } catch {
-    return null;
+    return false;
   }
 }
 
 function assertBackendRxdbAuthShape(auth: BackendRxdbAuth): void {
   if (!auth.accessToken) throw new Error('backend RxDB access token is required');
   if (!auth.userId) throw new Error('backend RxDB user ID is required');
-  if (decodeTokenRole(auth.accessToken) === 'service_role')
+  if (isBackendServiceKey(auth.accessToken))
     throw new Error('service role cannot be used as a backend RxDB sync identity');
 }
 
 export function assertBackendRxdbAuth(auth: BackendRxdbAuth): void {
   assertBackendRxdbAuthShape(auth);
-  if (!Number.isFinite(auth.expiresAt) || auth.expiresAt <= Date.now()) throw new Error('backend RxDB JWT is expired');
+  if (!Number.isFinite(auth.expiresAt) || auth.expiresAt <= Date.now())
+    throw new BackendRxdbAccessError('backend RxDB JWT is expired');
 }
 
 export class BackendRxdbAuthProvider {

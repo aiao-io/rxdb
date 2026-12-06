@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { firstValueFrom } from 'rxjs';
 import { test } from 'vitest';
-import { localEnvironment } from '../../../../scripts/supabase/supabase-local.mjs';
 import { BackendConfigCommitCache, createBackendConfigCommitRemote } from '../backend-config-commit.ts';
 import { openBackendConfigRxdb, type BackendRxdbSession } from './backend-rxdb.ts';
+import { backendLocalTestEnvironment } from './local-test-environment.ts';
 
 const runLocalSupabaseTest = process.env['AIAO_MEDIA_RUN_LOCAL_SUPABASE'] === '1' ? test : test.skip;
 
@@ -63,7 +63,7 @@ runLocalSupabaseTest(
   async ({ onTestFinished }) => {
     const { MediaConfigCommit, MediaConfigCommitChange, MediaPromptTemplate, createMediaConfigCommitEnvelope } =
       await import('@aiao-media/domain');
-    const { env, url } = await localEnvironment();
+    const { env, url } = await backendLocalTestEnvironment();
     const service = createClient(url, env.SERVICE_ROLE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
     });

@@ -8,15 +8,16 @@ import { createClient } from '@supabase/supabase-js';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { firstValueFrom } from 'rxjs';
-import { test } from 'vitest';
-import { localEnvironment } from '../../../../scripts/supabase/supabase-local.mjs';
+import { expect, test } from 'vitest';
+import { BackendRxdbLifecycle } from './backend-rxdb-lifecycle.ts';
 import { openBackendRxdb } from './backend-rxdb.ts';
+import { backendLocalTestEnvironment } from './local-test-environment.ts';
 
 const runLocalSupabaseTest = process.env['AIAO_MEDIA_RUN_LOCAL_SUPABASE'] === '1' ? test : test.skip;
 
 runLocalSupabaseTest('backend RxDB 使用普通 JWT 完成 workspace filter 的 pull/push', { timeout: 30_000 }, async () => {
   const { MediaSyncRecord } = await import('@aiao-media/domain');
-  const { env, url } = await localEnvironment();
+  const { env, url } = await backendLocalTestEnvironment();
   const service = createClient(url, env.SERVICE_ROLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
   });
@@ -152,6 +153,7 @@ runLocalSupabaseTest('backend RxDB 使用普通 JWT 完成 workspace filter 的 
     assert.equal(pushed.data?.workspaceId, workspaceId);
     const duplicatePush = await backend.db.syncManager.sync();
     assert.equal(duplicatePush.pushResult.pushed, 0);
+    await repository.update(backendRecord, { baseRevision: 1, revision: 2 });
 
     const backendIdentity = await service.rpc('rxdb_backend_id');
     if (backendIdentity.error || typeof backendIdentity.data !== 'string')
@@ -161,18 +163,25 @@ runLocalSupabaseTest('backend RxDB 使用普通 JWT 完成 workspace filter 的 
     if (rotated.error) throw new Error(`远端身份轮换失败：${rotated.error.message}`);
     const activeBackend = backend;
     if (!activeBackend) throw new Error('后台 RxDB 尚未创建');
+    const lifecycle = new BackendRxdbLifecycle(activeBackend);
     let restoreError: Error | undefined;
     try {
-      await assert.rejects(
-        () => activeBackend.db.syncManager.sync(),
-        /Remote backend changed/,
-        '远端身份变更时必须停止同步'
-      );
+      await assert.rejects(() => lifecycle.syncNow(), /Remote backend changed/, '远端身份变更时必须停止同步');
+      assert.equal(lifecycle.state, 'paused');
+      const unchanged = await client
+        .from('media_sync_records')
+        .select('revision')
+        .eq('id', backendRecordId)
+        .single()
+        .throwOnError();
+      assert.equal(unchanged.data.revision, 1);
     } finally {
       const restored = await service.from('rxdb_backend').update({ id: backendIdentity.data }).eq('singleton', true);
       if (restored.error) restoreError = new Error(`远端身份恢复失败：${restored.error.message}`);
     }
     if (restoreError) throw restoreError;
+    assert.equal((await lifecycle.resume()).sync.pushResult.pushed, 1);
+    lifecycle.pause();
   } finally {
     await backend?.close();
     for (const userId of createdUsers) await service.auth.admin.deleteUser(userId);
@@ -203,7 +212,7 @@ runLocalSupabaseTest(
   { timeout: 45_000 },
   async () => {
     const { MediaSyncRecord } = await import('@aiao-media/domain');
-    const { env, url } = await localEnvironment();
+    const { env, url } = await backendLocalTestEnvironment();
     const service = createClient(url, env.SERVICE_ROLE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
     });
@@ -261,7 +270,9 @@ runLocalSupabaseTest(
           await backend.db.syncManager.sync();
         })
       );
-      await new Promise(resolve => setTimeout(resolve, 1_000));
+      const joined = (session: typeof first) =>
+        session.supabase.getChannels().some(channel => channel.state === 'joined');
+      await expect.poll(() => sessions.every(joined)).toBe(true);
 
       const firstRepository = first.db.entityManager.getRepository(MediaSyncRecord);
       const secondRepository = second.db.entityManager.getRepository(MediaSyncRecord);
@@ -322,8 +333,11 @@ runLocalSupabaseTest(
         baseRevision: 1
       });
       const stalePush = await first.db.syncManager.push();
-      const stalePushJson = JSON.stringify(stalePush);
-      assert.match(stalePushJson, /failed|conflict|revision/i);
+      assert.ok(stalePush.failed > 0);
+      assert.ok(stalePush.failures.some(({ error }) => /revision conflict/i.test(error.message)));
+      const winner = await client.from('media_sync_records').select('revision,payload').eq('id', recordId).single();
+      assert.equal(winner.error, null);
+      assert.deepEqual(winner.data, { revision: 2, payload: payload('second') });
       assert.equal(secondUpdated.revision, 2);
 
       const recoveredPull = await first.db.syncManager.pull();
@@ -346,8 +360,34 @@ runLocalSupabaseTest(
       assert.equal(tombstone.data?.revision, 3);
 
       await first.supabase.realtime.disconnect();
-      await new Promise(resolve => setTimeout(resolve, 700));
+      const missedId = randomUUID();
+      await secondRepository.create(
+        second.db.entityManager.instantiate(MediaSyncRecord, {
+          id: missedId,
+          workspaceId,
+          sourceId: missedId,
+          kind: 'draft',
+          payload: payload('offline'),
+          revision: 1,
+          baseRevision: 0,
+          deleted: false,
+          createdBy: userId,
+          updatedBy: userId
+        })
+      );
+      assert.equal((await second.db.syncManager.push()).pushed, 1);
+      first.supabase.realtime.connect();
+      await expect.poll(() => joined(first), { timeout: 15_000 }).toBe(true);
       await first.db.syncManager.sync();
+      const missed = await firstValueFrom(
+        firstRepository.findAll({
+          where: { combinator: 'and', rules: [{ field: 'id', operator: '=', value: missedId }] }
+        })
+      );
+      assert.deepEqual(
+        missed.map(row => row.payload),
+        [payload('offline')]
+      );
       const repeated = await first.db.syncManager.sync();
       assert.equal(repeated.pullResult.pulled, 0);
     } finally {

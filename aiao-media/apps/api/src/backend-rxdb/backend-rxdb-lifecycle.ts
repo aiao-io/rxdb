@@ -1,4 +1,7 @@
-import type { RxDB } from '@aiao/rxdb';
+import { RxDBIdentityMismatchError, type RxDB, type SyncResult } from '@aiao/rxdb';
+import { SupabaseDataError } from '@aiao/rxdb-adapter-supabase';
+import { RemoteBackendMismatchError } from '@aiao/rxdb-plugin-sync';
+import { BackendRxdbAccessError } from './backend-rxdb-auth.ts';
 import type { BackendRxdbSession } from './backend-rxdb.ts';
 
 export type BackendRxdbLifecycleState = 'idle' | 'starting' | 'online' | 'paused' | 'retrying' | 'closed' | 'error';
@@ -13,12 +16,23 @@ export interface BackendRxdbLifecycleOptions {
 
 export interface BackendRxdbSyncResult {
   branches: unknown;
-  sync: unknown;
+  sync: SyncResult;
 }
 
 const DEFAULT_SYNC_INTERVAL_MS = 30_000;
 const DEFAULT_RETRY_DELAY_MS = 1_000;
 const DEFAULT_MAX_RETRY_DELAY_MS = 60_000;
+
+function needsIntervention(error: unknown): boolean {
+  if (error instanceof AggregateError) return error.errors.some(needsIntervention);
+  if (error instanceof SupabaseDataError)
+    return ['42501', 'PT401', 'PT403', 'PT409', 'PGRST301', 'PGRST303'].includes(error.code ?? '');
+  return (
+    error instanceof BackendRxdbAccessError ||
+    error instanceof RemoteBackendMismatchError ||
+    error instanceof RxDBIdentityMismatchError
+  );
+}
 
 export class BackendRxdbLifecycle {
   #state: BackendRxdbLifecycleState = 'idle';
@@ -54,29 +68,20 @@ export class BackendRxdbLifecycle {
     if (this.#state === 'online') return this.syncNow();
     if (this.#state === 'starting' && this.#syncPromise) return this.#syncPromise;
     this.#setState('starting');
-    try {
-      const result = await this.syncNow();
-      this.#retryDelayMs = Math.min(this.#retryDelayMs, DEFAULT_RETRY_DELAY_MS);
-      this.#setState('online');
-      this.#schedule(this.#syncIntervalMs);
-      return result;
-    } catch (error) {
-      this.#setState('retrying');
-      this.#onError?.(error);
-      this.#schedule(this.#retryDelayMs);
-      this.#retryDelayMs = Math.min(this.#retryDelayMs * 2, this.#maxRetryDelayMs);
-      throw error;
-    }
+    return this.#cycle();
   }
 
   async syncNow(): Promise<BackendRxdbSyncResult> {
-    if (this.#closed) throw new Error('backend RxDB lifecycle is closed');
-    if (this.#state === 'paused') throw new Error('backend RxDB lifecycle is paused');
+    this.#assertActive();
     if (this.#syncPromise) return this.#syncPromise;
     const sync = this.#runSync();
     this.#syncPromise = sync;
     try {
       return await sync;
+    } catch (error) {
+      if (needsIntervention(error)) this.pause();
+      this.#onError?.(error);
+      throw error;
     } finally {
       if (this.#syncPromise === sync) this.#syncPromise = null;
     }
@@ -90,7 +95,7 @@ export class BackendRxdbLifecycle {
 
   async resume(): Promise<BackendRxdbSyncResult> {
     if (this.#closed) throw new Error('backend RxDB lifecycle is closed');
-    if (this.#state !== 'paused') return this.start();
+    if (this.#state === 'paused') await this.#syncPromise?.catch(() => undefined);
     return this.start();
   }
 
@@ -99,13 +104,28 @@ export class BackendRxdbLifecycle {
     this.#closed = true;
     this.#clearTimer();
     this.#setState('closed');
+    await this.#syncPromise?.catch(() => undefined);
     await this.#session.close();
   }
 
   async #runSync(): Promise<BackendRxdbSyncResult> {
     const db = this.#session.db;
+    await this.#session.assertSyncAccess();
+    this.#assertActive();
     const branches = await db.syncManager.syncBranches();
+    this.#assertActive();
     const sync = await db.syncManager.sync();
+    this.#assertActive();
+    const failures = [...sync.pullResult.failures, ...sync.pushResult.failures];
+    if (sync.pushResult.rejected) this.pause();
+    if (failures.length === 1) throw failures[0].error;
+    if (failures.length > 1)
+      throw new AggregateError(
+        failures.map(failure => failure.error),
+        'backend RxDB sync failed'
+      );
+    if (sync.pushResult.rejected) throw new Error(`backend RxDB push rejected: ${sync.pushResult.rejected}`);
+    if (sync.pushResult.failed) throw new Error(`backend RxDB push failed: ${sync.pushResult.failed}`);
     return { branches, sync };
   }
 
@@ -114,22 +134,30 @@ export class BackendRxdbLifecycle {
     if (this.#closed || this.#state === 'paused') return;
     this.#timer = setTimeout(() => {
       this.#timer = null;
-      void this.#tick();
+      void this.#cycle().catch(() => undefined);
     }, delayMs);
   }
 
-  async #tick(): Promise<void> {
-    if (this.#closed || this.#state === 'paused') return;
+  #assertActive(): void {
+    if (this.#closed) throw new Error('backend RxDB lifecycle is closed');
+    if (this.#state === 'paused') throw new Error('backend RxDB lifecycle is paused');
+  }
+
+  async #cycle(): Promise<BackendRxdbSyncResult> {
     try {
-      await this.syncNow();
+      const result = await this.syncNow();
+      this.#assertActive();
       this.#retryDelayMs = Math.min(this.#retryDelayMs, DEFAULT_RETRY_DELAY_MS);
       this.#setState('online');
       this.#schedule(this.#syncIntervalMs);
+      return result;
     } catch (error) {
-      this.#onError?.(error);
-      this.#setState('retrying');
-      this.#schedule(this.#retryDelayMs);
-      this.#retryDelayMs = Math.min(this.#retryDelayMs * 2, this.#maxRetryDelayMs);
+      if (!this.#closed && this.#state !== 'paused') {
+        this.#setState('retrying');
+        this.#schedule(this.#retryDelayMs);
+        this.#retryDelayMs = Math.min(this.#retryDelayMs * 2, this.#maxRetryDelayMs);
+      }
+      throw error;
     }
   }
 

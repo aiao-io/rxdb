@@ -54,6 +54,15 @@
         "command": "node scripts/capability-supabase.mjs"
       }
     },
+    "backend-rxdb-supabase-e2e": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": ["aiao-media:package-admin", "aiao-media-api:build-node"],
+      "options": {
+        "cwd": "aiao-media/apps/web-e2e",
+        "command": "node scripts/capability-supabase.mjs --backend-rxdb"
+      }
+    },
     "library-e2e": {
       "executor": "nx:run-commands",
       "cache": false,

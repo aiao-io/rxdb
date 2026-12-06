@@ -3,12 +3,15 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './src',
   outputDir: process.env['AIAO_FIXTURE_RESULTS'],
-  projects: [
-    { name: 'catalog-preview', testMatch: 'product-local.spec.mts', grep: /目录预览/ },
-    { name: 'admin-boundary', testMatch: 'product-local.spec.mts', grep: /后台直连与兼容/ },
-    { name: 'capability', testMatch: 'capability-supabase.spec.mts', dependencies: ['catalog-preview'] },
-    { name: 'image-generation', testMatch: 'image-generation-supabase.spec.mts', dependencies: ['capability'] }
-  ],
+  projects:
+    process.env['AIAO_FIXTURE_BACKEND_RXDB'] === '1' ?
+      [{ name: 'backend-rxdb', testMatch: 'backend-rxdb-supabase.spec.mts' }]
+    : [
+        { name: 'catalog-preview', testMatch: 'product-local.spec.mts', grep: /目录预览/ },
+        { name: 'admin-boundary', testMatch: 'product-local.spec.mts', grep: /后台直连与兼容/ },
+        { name: 'capability', testMatch: 'capability-supabase.spec.mts', dependencies: ['catalog-preview'] },
+        { name: 'image-generation', testMatch: 'image-generation-supabase.spec.mts', dependencies: ['capability'] }
+      ],
   timeout: 120000,
   workers: 1,
   reporter: 'line',

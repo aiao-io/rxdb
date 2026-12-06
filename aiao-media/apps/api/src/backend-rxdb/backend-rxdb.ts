@@ -13,7 +13,16 @@ import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
 import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { assertBackendRxdbAuth, type BackendRxdbAuth } from './backend-rxdb-auth.ts';
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import {
+  assertBackendRxdbAuth,
+  BackendRxdbAccessError,
+  isBackendServiceKey,
+  type BackendRxdbAuth
+} from './backend-rxdb-auth.ts';
 
 type RxdbSupabaseClient = NonNullable<ConstructorParameters<typeof RxDBAdapterSupabase>[1]['client']>;
 
@@ -33,6 +42,8 @@ export interface BackendRxdbOptions {
   /** 后台需要使用 branch/commit 时启用工作树能力。 */
   enableWorkingTree?: boolean;
   store?: 'memory' | 'idb';
+  /** Node 持久副本根目录，同一副本由一个服务进程独占。 */
+  dataRoot?: string;
   rlsTables?: Array<{ schema?: string; table: string }>;
   /** 既有本地库使用的业务表迁移。 */
   migrations?: MigrationType[];
@@ -52,11 +63,12 @@ export const BACKEND_CONFIG_RLS_TABLES: ReadonlyArray<{ schema: string; table: s
 export interface BackendRxdbSession {
   readonly db: RxDB;
   readonly supabase: SupabaseClient;
+  assertSyncAccess(): Promise<void>;
   close(): Promise<void>;
 }
 
 export function createBackendSupabaseHeaders(anonKey: string, accessToken: string): Record<string, string> {
-  if (!anonKey || anonKey.includes('service_role') || anonKey.includes('secret'))
+  if (!anonKey || anonKey.includes('service_role') || anonKey.includes('secret') || isBackendServiceKey(anonKey))
     throw new Error('publishable Supabase key is required');
   return { apikey: anonKey, authorization: `Bearer ${accessToken}` };
 }
@@ -122,20 +134,58 @@ function usesQueryCache(plan: { sync: SyncOptions; syncOverrides?: readonly Enti
   );
 }
 
+function acquireReplica(lease: DatabaseSync): string {
+  lease.exec(
+    'PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE; CREATE TABLE IF NOT EXISTS replica (singleton INTEGER PRIMARY KEY CHECK(singleton=1), client_id TEXT NOT NULL)'
+  );
+  lease.prepare('INSERT OR IGNORE INTO replica VALUES (1, ?)').run(randomUUID());
+  const clientId = lease.prepare('SELECT client_id FROM replica WHERE singleton=1').get()?.['client_id'];
+  if (typeof clientId !== 'string' || !clientId) throw new Error('backend RxDB replica identity is missing');
+  lease.exec('COMMIT');
+  return clientId;
+}
+
 export async function openBackendRxdb(options: BackendRxdbOptions): Promise<BackendRxdbSession> {
-  assertBackendRxdbAuth(options.auth);
+  const auth = { ...options.auth };
+  assertBackendRxdbAuth(auth);
+  if (options.dataRoot !== undefined && (!options.dataRoot.trim() || options.store))
+    throw new Error('dataRoot requires a directory and cannot be combined with store');
   const syncConfig = options.syncPlan ?? createBackendRxdbSyncConfig(options);
   const url = supabaseUrl(options.supabaseUrl);
-  const headers = createBackendSupabaseHeaders(options.supabaseAnonKey, options.auth.accessToken);
+  const headers = createBackendSupabaseHeaders(options.supabaseAnonKey, auth.accessToken);
   const supabase = createClient(url, options.supabaseAnonKey, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    accessToken: async () => {
+      assertBackendRxdbAuth(auth);
+      return auth.accessToken;
+    },
     global: { headers }
   });
-  supabase.realtime.setAuth(options.auth.accessToken);
+  const workspaceId = options.workspaceId === undefined ? undefined : assertBackendWorkspaceId(options.workspaceId);
+  const assertSyncAccess = async () => {
+    assertBackendRxdbAuth(auth);
+    if (!workspaceId) return;
+    const { data, error, status } = await supabase
+      .from('media_workspaces')
+      .select('id')
+      .eq('id', workspaceId)
+      .maybeSingle();
+    if (status === 401 || status === 403 || (!error && !data))
+      throw new BackendRxdbAccessError('backend RxDB workspace access denied');
+    if (error) throw error;
+  };
 
+  const replicaId = JSON.stringify([url, auth.userId, workspaceId, options.dbName]);
+  const root = options.dataRoot && resolve(options.dataRoot, createHash('sha256').update(replicaId).digest('hex'));
+  if (root) await mkdir(root, { recursive: true, mode: 0o700 });
+  const localAdapter = (database: RxDB) => {
+    if (!root) return new RxDBAdapterPGlite(database, { store: options.store ?? 'memory' });
+    const dataDir = resolve(root, createHash('sha256').update(database.config.dbName).digest('hex'));
+    return new RxDBAdapterPGlite(database, { dataDir });
+  };
   const db = new RxDB({
     dbName: options.dbName,
-    context: { userId: options.auth.userId },
+    ...(root ? { multiInstance: false, identity: { scope: url, subject: auth.userId } } : {}),
+    context: { userId: auth.userId },
     entities: options.entities,
     migrations: options.migrations,
     sync: syncConfig.sync,
@@ -144,10 +194,8 @@ export async function openBackendRxdb(options: BackendRxdbOptions): Promise<Back
   db.use(rxDBPluginHistory);
   db.use(rxDBPluginSync);
   if (usesQueryCache(syncConfig)) db.use(rxDBPluginQueryCache);
-  db.use(rxDBPluginWorkingTree, {
-    worktrees: { adapter: database => new RxDBAdapterPGlite(database, { store: options.store ?? 'memory' }) }
-  });
-  db.adapter('pglite', database => new RxDBAdapterPGlite(database, { store: options.store ?? 'memory' }));
+  db.use(rxDBPluginWorkingTree, { worktrees: { adapter: localAdapter } });
+  db.adapter('pglite', localAdapter);
   db.adapter(
     'supabase',
     database =>
@@ -160,18 +208,29 @@ export async function openBackendRxdb(options: BackendRxdbOptions): Promise<Back
       })
   );
 
+  const lease = root ? new DatabaseSync(resolve(root, 'writer.sqlite')) : undefined;
+  const close = async () => {
+    try {
+      await db.destroy();
+      await supabase.removeAllChannels();
+    } finally {
+      if (lease?.isOpen) lease.close();
+    }
+  };
   try {
+    if (lease) db.context = { userId: auth.userId, clientId: acquireReplica(lease) };
     await db.connect('pglite');
     await db.connect('supabase');
     if (options.enableWorkingTree !== false) await db.workingTree.enable();
   } catch (error) {
-    await db.destroy();
+    await close();
     throw error;
   }
   return {
     db,
     supabase,
-    close: () => db.destroy()
+    assertSyncAccess,
+    close
   };
 }
 
