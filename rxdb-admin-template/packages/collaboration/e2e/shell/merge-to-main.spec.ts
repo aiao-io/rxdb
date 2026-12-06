@@ -257,6 +257,47 @@ test(
 );
 
 test(
+  '合并到主干时本机主干落后（AC#10 的一并落地）：推送「调价」之后主干又多了 1 个他人版本、此设备没有拉取，直接合并到主干；落地结果逐条列出一并落地的他人版本与这次合并，本机主干快进到合并之后的主干头',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    const fixture = await roleFixture(page.request, 0, 'none');
+    const space = fixture.workbench;
+    const { admin, merger } = fixture.accounts;
+    await login(page, merger);
+    await enterWorkbench(page);
+    await createTask(page, '调价');
+    await createRecord(page, '资产分类', { 分类名: '调价的分类' });
+    await pushBranch(page);
+    // 推送之后主干多了 1 个他人版本（管理员绕过界面一键合并，与「调价」没有同字段冲突），此设备不拉取
+    const adminSide = await accountContext(browser, baseURL, admin);
+    await mergedElsewhere(adminSide.page, fixture, admin.id, '他人的分类', insert('他人的分类'));
+    await adminSide.context.close();
+    const other = (await state(page, fixture, space)).head;
+    await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
+    await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveText('1', { timeout: 30_000 });
+    const dialog = await openMergeDialog(page);
+    await dialog.getByTestId('submit-dialog-confirm').click();
+    // 落地结果：一并落地的他人版本与这次合并逐条列出；本机主干快进，↓N 归零
+    const landing = page.getByTestId('merge-landing-result');
+    await expect(landing).toBeVisible(settled);
+    const after = (await state(page, fixture, space)).head;
+    await expect(landing).toHaveAttribute('data-main-head', after);
+    const listed = landing.getByTestId('pull-version');
+    await expect(listed).toHaveCount(2);
+    await expect(landing.locator(`[data-testid="pull-version"][data-version-id="${other}"]`)).toHaveAttribute(
+      'data-author-id',
+      admin.id
+    );
+    await expect(landing.locator(`[data-testid="pull-version"][data-version-id="${after}"]`)).toHaveAttribute(
+      'data-author-id',
+      merger.id
+    );
+    await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveCount(0);
+    await expectMergedArchived(page, '调价');
+  }
+);
+
+test(
   '冲突与检查不通过（AC#11）：有 1 处同字段冲突、合并后有 1 项检查不通过的两条分支分别确认合并到主干，都整笔被拒，分支、主干与变更请求列表都不变；提示用记录显示名与字段标签写明在哪，并指向更新分支；主动作仍是合并到主干',
   bilingual,
   async ({ page, browser, baseURL }) => {
