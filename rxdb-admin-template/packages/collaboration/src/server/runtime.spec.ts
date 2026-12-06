@@ -181,6 +181,15 @@ describe('两个入口共用一份装配，只是变量名与连接池不同（A
       error: { message: 'terminating connection for [email]' }
     });
   });
+  it('配额设置不合法时启动即失败（ADMIN-US-248 AC#8）：不带着错误取值运行', () => {
+    for (const [name, value] of [
+      ['ADMIN_QUOTA_MAIN_VERSIONS', '-5'],
+      ['ADMIN_QUOTA_MEMBER_SHARE', '150']
+    ])
+      expect(configurationError(() => build({ ...edgeEnvironment, [name]: value }, edgeEntry)), name).toMatch(
+        /^configuration: /
+      );
+  });
   it('缺少任何一项必需的变量时启动即失败', () => {
     for (const name of ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'ADMIN_DATABASE_URL', 'ADMIN_ALLOWED_ORIGINS']) {
       const rest: Record<string, string> = { ...edgeEnvironment };
