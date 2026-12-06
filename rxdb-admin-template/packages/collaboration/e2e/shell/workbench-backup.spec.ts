@@ -191,7 +191,9 @@ async function removeCopy(page: Page, unpushed: number) {
   await page.getByTestId('account-device-data').click();
   await workbenchRow(page).getByTestId('device-data-remove').click();
   const confirm = page.getByTestId('device-data-remove-confirm');
-  await expect(confirm.getByTestId('device-data-remove-loss')).toHaveAttribute('data-unpushed', String(unpushed));
+  const loss = confirm.getByTestId('device-data-remove-loss');
+  if (unpushed) await expect(loss).toHaveAttribute('data-unpushed', String(unpushed));
+  else await expect(loss).toHaveCount(0);
   await confirm.getByTestId('device-data-confirm').click();
   await expect(deviceData(page).getByTestId('device-data-removed')).toBeVisible({ timeout: 30_000 });
   await deviceData(page).getByTestId('device-data-close').click();
@@ -287,16 +289,16 @@ test('云端重建：导出之后主干前进 2 个版本、已推送的分支�
     await mergedElsewhere(admin.page, fixture, fixture.accounts.admin.id, name, insertCategory(name));
   await admin.context.close();
   const elsewhere = await accountContext(browser, baseURL, await freshOtp(page.request, fixture.accounts.editor));
-  const [pushed] = await rows<{ id: string; revision: number }>(
+  const [pushed] = await rows<{ id: string; state_revision: number | string }>(
     elsewhere.page,
     fixture,
-    `admin_tasks?${scope(fixture.workbench)}&name=eq.${encodeURIComponent('已推')}&select=id,revision`
+    `admin_tasks?${scope(fixture.workbench)}&name=eq.${encodeURIComponent('已推')}&select=id,state_revision`
   );
   await act(elsewhere.page, fixture.workbench, {
     type: 'rename_task',
     taskId: pushed!.id,
     name: '已推（改名）',
-    expectedRevision: pushed!.revision
+    expectedRevision: Number(pushed!.state_revision)
   });
   const before = await cloud(elsewhere.page, fixture);
   const sent = commands.length;
@@ -360,7 +362,11 @@ test('云端重建：导出之后主干前进 2 个版本、已推送的分支�
   await elsewhere.context.close();
 });
 
-/** 重新载入每页一个版本（改写下发请求的页大小），读到一页、导入之前经 `first-load-page` 停住；`__holdPages()` 之后才停。 */
+/**
+ * 重新载入每页一个版本（改写下发请求的页大小）；这个标签页的 sessionStorage 里有 `e2e-hold-pages` 时，读到一页、导入之前经
+ * `first-load-page` 停住（说明页上的「重新载入」会整页刷新，开关放在 sessionStorage 里才留得住；新开的标签页没有它，照常载入）。
+ * 页面上的 `data-first-load-page` 是这次页面加载走到注入点的页数，`__releasePage()` 放行停住的那一页。
+ */
 async function pagedReload(context: BrowserContext) {
   await context.route('**/rest/v1/rpc/admin_commit_exchange', async route => {
     const body = route.request().postDataJSON() as Record<string, unknown>;
@@ -368,23 +374,18 @@ async function pagedReload(context: BrowserContext) {
   });
   await context.addInitScript(key => {
     let pages = 0;
-    let free = true;
     const waiting: (() => void)[] = [];
     Object.assign(globalThis, {
-      __holdPages: () => {
-        free = false;
-        pages = 0;
-      },
       __releasePage: () => waiting.shift()?.(),
       __releaseAll: () => {
-        free = true;
+        sessionStorage.removeItem('e2e-hold-pages');
         waiting.splice(0).forEach(resolve => resolve());
       },
       [key]: {
         'first-load-page': () => {
           pages++;
           document.documentElement.dataset['firstLoadPage'] = String(pages);
-          if (free) return undefined;
+          if (sessionStorage.getItem('e2e-hold-pages') !== '1') return undefined;
           return new Promise<void>(resolve => waiting.push(resolve));
         }
       }
@@ -392,7 +393,7 @@ async function pagedReload(context: BrowserContext) {
   }, testPointsKey);
 }
 
-const holdPages = (page: Page) => page.evaluate(() => (Reflect.get(globalThis, '__holdPages') as () => void)());
+const holdPages = (page: Page) => page.evaluate(() => sessionStorage.setItem('e2e-hold-pages', '1'));
 const releasePage = (page: Page) => page.evaluate(() => (Reflect.get(globalThis, '__releasePage') as () => void)());
 const reachedPage = (page: Page, count: number) =>
   expect(page.locator('html')).toHaveAttribute('data-first-load-page', String(count), firstOpenOnNewDevice);

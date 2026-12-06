@@ -44,4 +44,27 @@ describe('导出修改清单的轻量入口（ADMIN-US-234 AC#1、AC#4）', () =
       '进入工作台后才能导出修改清单'
     );
   });
+
+  it('导出处理中（页面期间重绘出新的按钮）：新按钮停用并标明进行中，点它不再导出；导出结束后恢复可用（ADMIN-US-268 AC#8）', async () => {
+    let finish!: () => void;
+    const exporter = vi.fn(() => new Promise<number>(resolve => (finish = () => resolve(1))));
+    const unregister = registerUnpushedExporter(exporter);
+    const first = exportButton(unpushedExportButton(vi.fn())) as HTMLButtonElement;
+    first.click();
+    await vi.waitFor(() => expect(exporter).toHaveBeenCalledOnce());
+    const redrawn = exportButton(unpushedExportButton(vi.fn())) as HTMLButtonElement;
+    expect(redrawn.disabled).toBe(true);
+    expect(redrawn.getAttribute('aria-busy')).toBe('true');
+    redrawn.disabled = false;
+    redrawn.click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(exporter).toHaveBeenCalledOnce();
+    finish();
+    await vi.waitFor(() => expect(redrawn.getAttribute('aria-busy')).toBeNull());
+    expect(redrawn.disabled).toBe(false);
+    redrawn.click();
+    await vi.waitFor(() => expect(exporter).toHaveBeenCalledTimes(2));
+    finish();
+    unregister();
+  });
 });

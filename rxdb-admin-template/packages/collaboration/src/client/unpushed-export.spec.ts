@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { collaborationEnglish } from '../messages.js';
 import { assetLabels, assetSchema } from '../schema.testing.js';
 import { useLabels } from './labels.js';
 import type { PendingRow } from './pending-rows.js';
+import { useTranslation } from './translate.js';
 import { exportFileName, unpushedCsv } from './unpushed-export.js';
 
 const row = (overrides: Partial<PendingRow> & Pick<PendingRow, 'recordId' | 'operation'>): PendingRow => ({
@@ -74,6 +76,29 @@ describe('导出修改清单（ADMIN-US-234 AC#4）', () => {
       assetSchema
     );
     expect(csv.slice(1).split('\r\n')[1]).toBe(`'=SUM(A1),分类,"甲,""乙""\n丙",新增,名称,,"甲,""乙""\n丙"`);
+  });
+  it('界面是英文时列标题、实体、操作与字段都用英文标签，分支名与业务值原样不翻译（ADMIN-US-268 AC#8）', () => {
+    const english = collaborationEnglish as Readonly<Record<string, string>>;
+    useTranslation((key, values) =>
+      (english[key.slice('collaboration.'.length)] ?? key).replace(/\{(v\d+)\}/g, (_match, name: string) => values[name] ?? '')
+    );
+    try {
+      const csv = unpushedCsv(
+        [
+          {
+            name: '调价',
+            rows: [row({ recordId: 'c1', operation: 'insert', after: { name: '新分类' }, fields: ['name'] })]
+          }
+        ],
+        assetSchema
+      );
+      expect(csv.slice(1).split('\r\n').slice(0, 2)).toEqual([
+        'Branch,Entity,Record,Actions,Field,Before,After',
+        '调价,Category,新分类,Added,Name,,新分类'
+      ]);
+    } finally {
+      useTranslation(undefined);
+    }
   });
   it('文件名：修改清单、分支名与本机日期，去掉文件名里不能用的字符', () => {
     expect(exportFileName(['调价/二月'], new Date(2026, 11, 3))).toBe('修改清单-调价_二月-2026-12-03.csv');

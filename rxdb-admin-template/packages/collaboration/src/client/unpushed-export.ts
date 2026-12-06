@@ -39,7 +39,7 @@ function cell(value: string): string {
 /** 一条记录的各行：每个字段变化一行；没有可列的字段时一行、字段为空。 */
 function recordLines(branch: string, row: PendingRow, schema: SchemaManifest | undefined): string[][] {
   const system = schema ? systemFieldOf(schema) : () => false;
-  const head = [branch, entityText(row.entity), recordName(row, schema), tx(operationLabels[row.operation])];
+  const head = [branch, tx(entityText(row.entity)), recordName(row, schema), tx(operationLabels[row.operation])];
   const fields =
     row.operation === 'insert-delete' || row.unchanged ? [] : row.fields.filter(name => !system(row.entity, name));
   if (!fields.length) return [[...head, '', '', '']];

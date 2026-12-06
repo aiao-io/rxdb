@@ -11,6 +11,7 @@ import {
   deleteRecord,
   editRecord,
   enterWorkbench,
+  firstOpenOnNewDevice,
   freshOtp,
   login,
   openBranch,
@@ -279,11 +280,15 @@ test('浏览器拒绝持久存储：首次进入工作台申请一次，↑N 从
   // 这句跟在「未推送 n 项，只存在于此设备」之后
   const deviceOnly = myChanges(page).getByTestId('unpushed-device-only');
   await expect(deviceOnly).toHaveAttribute('data-unpushed', '2');
-  const follows = await deviceOnly.evaluate(
-    (node, risk) => Boolean(risk && node.compareDocumentPosition(risk) & Node.DOCUMENT_POSITION_FOLLOWING),
-    await risk.elementHandle()
-  );
-  expect(follows).toBe(true);
+  await expect
+    .poll(() =>
+      myChanges(page).evaluate(root => {
+        const note = root.querySelector('[data-testid="unpushed-device-only"]');
+        const risk = root.querySelector('[data-testid="storage-persistence"]');
+        return Boolean(note && risk && note.compareDocumentPosition(risk) & Node.DOCUMENT_POSITION_FOLLOWING);
+      })
+    )
+    .toBe(true);
   // 拒绝持久存储不影响导出
   const [download] = await Promise.all([
     page.waitForEvent('download'),
@@ -434,6 +439,8 @@ test('阈值配置为 1 天（用例构建的阈值开关代替二次开发者�
   const status = page.getByTestId('sync-status');
   const described = await status.getAttribute('aria-describedby');
   await expect(page.locator(`[id="${described}"]`)).toContainText(reminder);
+  // 刷新后的进入还在收尾时同步按钮按「正在进入工作台」停用：等它成为可用的推送
+  await expect(syncGroup(page).getByTestId('sync-action')).toHaveAttribute('data-action', 'push', firstOpenOnNewDevice);
   await pushBranch(page);
   await expect(pushableBadge(page)).toHaveCount(0);
   await expect(page.getByTestId('stale-reminder')).toHaveCount(0);

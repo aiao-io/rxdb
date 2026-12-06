@@ -16,6 +16,7 @@ import {
   enterWorkbench,
   expectList,
   firstOpenOnNewDevice,
+  freshOtp,
   gate,
   login,
   mainVersion,
@@ -114,6 +115,23 @@ function countDownloads(context: BrowserContext): () => number {
   return () => count;
 }
 
+/** 发往命令入口的写请求（POST …/commands）。 */
+function commandRequests(context: BrowserContext): string[] {
+  const sent: string[] = [];
+  context.on('request', request => {
+    if (request.method() === 'POST' && /\/collaboration-api\/workspaces\/[^/]+\/[^/]+\/commands$/.test(request.url()))
+      sent.push(request.url());
+  });
+  return sent;
+}
+
+/** 本机记下的主干头（`admin-collaboration-main-head-v1:` 键）。 */
+const localMainHead = (page: Page) =>
+  page.evaluate(() => {
+    const key = Object.keys(localStorage).find(name => name.startsWith('admin-collaboration-main-head-v1:'));
+    return key ? localStorage.getItem(key) : null;
+  });
+
 /** 编辑者进入工作台（主干保护：无需审核），建分支「调价」；`edit` 为 true 时上面有一条未推送的修改。 */
 async function editorOnPricing(page: Page, edit: boolean) {
   const fixture = await roleFixture(page.request, 0, 'none');
@@ -151,10 +169,14 @@ test(
     await installPoints(page);
     const fixture = await editorOnPricing(page, false);
     const downloads = countDownloads(page.context());
+    const commands = commandRequests(page.context());
     await misplacedWrites(page, browser, baseURL, fixture);
-    const beforeRelease = downloads();
+    const mainBefore = await localMainHead(page);
+    const commandsBefore = commands.length;
     await releasePull(page);
     await expect(gate(page)).toHaveAttribute('data-reason', 'mirror-dirty', { timeout: 30_000 });
+    // 这一轮拉取结束（不导入，交回失败）之后再看遮罩与停用原因
+    await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'failure', { timeout: 30_000 });
     await expect(gate(page)).toContainText(t('本机副本需要修复，修改没有丢'));
     await expect(gate(page)).toContainText(t('有 {v0} 条修改存到了不该存的位置', { v0: 2 }));
     await expect(gate(page).getByTestId('mirror-gate-record')).toHaveText(['误写甲', '误写乙']);
@@ -163,8 +185,9 @@ test(
     await expect(gate(page).getByTestId('mirror-gate-move')).toHaveCount(1);
     await expect(gate(page).locator('[data-action="local-data"]')).toHaveCount(0);
     await expect(gate(page).locator('[data-action="leave"]')).toHaveCount(0);
-    // 不导入任何版本：放行之后没有再读下一页
-    expect(downloads()).toBe(beforeRelease);
+    // 不导入任何版本：本机记下的主干头不变；云端没有变化：没有发出任何命令
+    expect(await localMainHead(page)).toBe(mainBefore);
+    expect(commands).toHaveLength(commandsBefore);
     await blocked(syncAction(page));
     // 需要处理里登记了误写条目；拉取停用并读出原因
     expect(await storedLocalCopy(page)).toEqual(['mirror']);
@@ -202,6 +225,7 @@ test('设备离线时制造同样的情形：遮罩照样起、「搬到新分�
   const sent = downloads();
   await releasePull(page);
   await expect(gate(page)).toHaveAttribute('data-reason', 'mirror-dirty', { timeout: 30_000 });
+  await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'failure', { timeout: 30_000 });
   await expect(gate(page).getByTestId('mirror-gate-record')).toHaveText(['误写甲', '误写乙']);
   const name = await moveToNewBranch(page);
   expect(downloads()).toBe(sent);
@@ -221,7 +245,7 @@ test('设备离线时制造同样的情形：遮罩照样起、「搬到新分�
 async function renameOnMain(browser: Browser, baseURL: string | undefined, fixture: RoleFixture, next: string) {
   const context = await browser.newContext({ baseURL });
   const merger = await context.newPage();
-  await login(merger, fixture.accounts.merger);
+  await login(merger, await freshOtp(merger.request, fixture.accounts.merger));
   await enterWorkbench(merger);
   await editRecord(merger, '资产分类', ['name', '货架'], { 分类名: ['货架', next] });
   await pushBranch(merger);
@@ -252,7 +276,8 @@ async function expectReloadItem(page: Page, unpushed: number) {
   );
   const details = item.getByTestId('attention-details');
   await expect(details).not.toHaveAttribute('open', /.*/);
-  await expect(details).not.toContainText(/corrupted|precondition mismatch|Error:/i);
+  // 只有成因码（如 commit_graph_corrupted），没有平台的英文消息
+  await expect(details).not.toContainText(/commit graph corrupted|precondition mismatch|Error:/i);
   return item;
 }
 

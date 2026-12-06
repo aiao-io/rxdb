@@ -245,6 +245,8 @@ class FakeController extends EventTarget {
     base?: string;
   } | null = null;
   database: MemoryTeamDatabase | undefined;
+  /** 空间遮罩（只用到原因） */
+  gate: { readonly reason: string } | null = null;
   /** 本机的待确认请求（ADMIN-US-232） */
   requests: PendingRequest[] = [];
   expired = false;
@@ -2226,6 +2228,23 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     main.entries.push(unit('b'));
     controller.changed();
     await vi.waitFor(() => expect(persist).toHaveBeenCalledTimes(base + 1));
+  });
+
+  it('库停在主干镜像上（拉取进行中、误写被拦在镜像上起了 mirror-dirty 遮罩）：读到的是镜像的工作树，不算这条分支的 ↑N，沿用上一次的值；遮罩撤掉后照常重算（ADMIN-US-236 AC#1）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a']);
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(1));
+    const main = controller.database!.branches.get('main')!;
+    controller.gate = { reason: 'mirror-dirty' };
+    main.entries.push(unit('mirror-1'), unit('mirror-2'));
+    controller.changed();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(workbench.state.pushable).toBe(1);
+    controller.gate = null;
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(3));
   });
 
   it('推送期间开始的一次重算慢于之后的重算、在推送结束之后才读完：过时的读数不覆盖较新的、不算「从 0 变为正数」，不多申请持久存储（ADMIN-US-234 AC#10）', async () => {

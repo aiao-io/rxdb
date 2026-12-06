@@ -3,6 +3,7 @@ import { localCopyItem } from '../../src/client/local-copy-item.js';
 import type { Permission } from '../../src/model.js';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
 import {
+  accountContext,
   act,
   anotherDevice,
   bilingual,
@@ -13,9 +14,12 @@ import {
   editRecord,
   enterWorkbench,
   entityTab,
+  expectList,
   freshOtp,
   gate,
+  insertCategory,
   login,
+  mergedElsewhere,
   openBranch,
   openView,
   pullBranch,
@@ -286,3 +290,36 @@ test('降为只读成员、分支上还有降权前的修改：先下载清单�
   await repair(page).getByTestId('repair-close').click();
   await expect(pushableBadge(page)).toHaveCount(0);
 });
+
+test(
+  '没有未推送修改的只读成员重新载入：不下载清单、没有放回，确认框写明只移除并从云端重新载入；完成后核对清单为空、数据与云端主干一致，条目消失（AC#9）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    const fixture = await roleFixture(page.request, 0, 'none');
+    const admin = await accountContext(browser, baseURL, fixture.accounts.admin);
+    await mergedElsewhere(admin.page, fixture, fixture.accounts.admin.id, '主干一', insertCategory('主干一'));
+    await login(page, fixture.accounts.viewer);
+    await enterWorkbench(page);
+    await injectReload(page, 0, []);
+    await mergedElsewhere(admin.page, fixture, fixture.accounts.admin.id, '主干二', insertCategory('主干二'));
+    await admin.context.close();
+    let downloads = 0;
+    page.on('download', () => (downloads += 1));
+    await openView(page, '我的修改');
+    await expect(reloadItem(page)).toContainText(t('本机副本与云端对不上，需要重新载入；此设备没有未推送的修改'));
+    await reloadAction(page).click();
+    const kept = repair(page).getByTestId('repair-confirm-kept');
+    await expect(kept).toHaveAttribute('data-records', '0', { timeout: 30_000 });
+    await expect(kept).toContainText(t('此设备没有未推送的修改：只移除并从云端重新载入'));
+    await expect(repair(page).getByTestId('repair-forbidden')).toHaveCount(0);
+    await repair(page).getByTestId('repair-start').click();
+    await expect(repair(page).getByTestId('repair-done')).toBeVisible({ timeout: 60_000 });
+    await expect(checkRows(page)).toHaveCount(0);
+    await repair(page).getByTestId('repair-close').click();
+    expect(downloads).toBe(0);
+    await expect(pushableBadge(page)).toHaveCount(0);
+    await expectList(page, '资产分类', 'name', ['主干一', '主干二']);
+    await openView(page, '我的修改');
+    await expect(reloadItem(page)).toHaveCount(0);
+  }
+);
