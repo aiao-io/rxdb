@@ -80,7 +80,10 @@ describe('导出修改清单（ADMIN-US-234 AC#4）', () => {
   it('界面是英文时列标题、实体、操作与字段都用英文标签，分支名与业务值原样不翻译（ADMIN-US-268 AC#8）', () => {
     const english = collaborationEnglish as Readonly<Record<string, string>>;
     useTranslation((key, values) =>
-      (english[key.slice('collaboration.'.length)] ?? key).replace(/\{(v\d+)\}/g, (_match, name: string) => values[name] ?? '')
+      (english[key.slice('collaboration.'.length)] ?? key).replace(
+        /\{(v\d+)\}/g,
+        (_match, name: string) => values[name] ?? ''
+      )
     );
     try {
       const csv = unpushedCsv(

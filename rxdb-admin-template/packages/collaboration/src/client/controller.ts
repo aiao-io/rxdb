@@ -3914,7 +3914,13 @@ export class CollaborationController extends EventTarget {
     if (pack?.kind !== 'reload' || pack.step === 'exported') return;
     this.gate = { reason: 'repairing' };
     // 需要处理里的条目同样标明修复未完成、动作换成「继续修复」（AC#6）
-    const unfinished = { subkind: 'reload', cause: 'repair-unfinished', branchId: null, commitId: null, entryCount: null } as const;
+    const unfinished = {
+      subkind: 'reload',
+      cause: 'repair-unfinished',
+      branchId: null,
+      commitId: null,
+      entryCount: null
+    } as const;
     const facts = this.reloadFacts(unfinished, scope.userId, scope);
     this.queueLocalCopy({ type: 'found', item: localCopyItem({ ...facts, unfinished: true }) });
     this.changed();

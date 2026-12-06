@@ -214,7 +214,8 @@ test('重新载入进行到一半时断网：写明原因、可继续；刷新�
         const key = Object.keys(localStorage).find(
           name => name.startsWith('admin-collaboration-attention-v1:') && name.endsWith(':local-copy:reload')
         );
-        const item = key ? (JSON.parse(localStorage.getItem(key)!) as { reason: string; actions: { id: string }[] }) : null;
+        const item =
+          key ? (JSON.parse(localStorage.getItem(key)!) as { reason: string; actions: { id: string }[] }) : null;
         return item && { reason: item.reason, actions: item.actions.map(action => action.id) };
       })
     )

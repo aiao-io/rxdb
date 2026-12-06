@@ -42,6 +42,7 @@ export function e2eStaleDays(): number | null {
   const value = localStorage.getItem(E2E_STALE_DAYS_KEY);
   if (value === null) return null;
   const days = Number(value);
-  if (!Number.isInteger(days) || days <= 0) throw new Error(`${E2E_STALE_DAYS_KEY}: not a positive integer ${JSON.stringify(value)}`);
+  if (!Number.isInteger(days) || days <= 0)
+    throw new Error(`${E2E_STALE_DAYS_KEY}: not a positive integer ${JSON.stringify(value)}`);
   return days;
 }

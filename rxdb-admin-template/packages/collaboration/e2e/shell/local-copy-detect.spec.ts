@@ -431,9 +431,7 @@ test('一条不是当前分支的分支版本记录损坏（commit-graph 注入�
   await action.click();
   const unreadable = repair(page).getByTestId('repair-unreadable-confirm');
   await expect(unreadable).toHaveCount(1, { timeout: 30_000 });
-  await expect(repair(page)).toContainText(
-    t('读不出分支「{v0}」上未推送的修改，这些修改将无法保留', { v0: '乙' })
-  );
+  await expect(repair(page)).toContainText(t('读不出分支「{v0}」上未推送的修改，这些修改将无法保留', { v0: '乙' }));
   await expect(repair(page).getByTestId('repair-start')).toHaveCount(0);
   // 取消：零变化
   await repair(page).getByTestId('repair-cancel').click();

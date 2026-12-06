@@ -20,6 +20,7 @@ import {
   freshOtp,
   gate,
   insertCategory,
+  listRecords,
   login,
   mergedElsewhere,
   offlineShellCached,
@@ -100,21 +101,23 @@ test(
   }
 );
 
-test('没有从备份文件恢复的入口：/backup 与「此设备上的数据」里都没有恢复按钮、文件选择、恢复结果与清理区，也没有「从备份恢复」的文案（AC#2）', async ({
-  page
-}) => {
-  await twoBranches(page);
-  await openView(page, '备份');
-  await expect(backupPage(page)).toBeVisible();
-  const forbidden = ['device-data-restore', 'restore-input', 'restore-result', 'restore-cleanup', 'backup-start'];
-  for (const testid of forbidden) await expect(page.getByTestId(testid)).toHaveCount(0);
-  await expect(backupPage(page).locator('input[type="file"]')).toHaveCount(0);
-  await expect(backupPage(page)).not.toContainText(t('从备份恢复'));
-  await backupPage(page).getByTestId('backup-open-device-data').click();
-  await expect(deviceData(page)).toBeVisible();
-  for (const testid of forbidden) await expect(deviceData(page).getByTestId(testid)).toHaveCount(0);
-  await expect(deviceData(page).locator('input[type="file"]')).toHaveCount(0);
-});
+test(
+  '没有从备份文件恢复的入口：/backup 与「此设备上的数据」里都没有恢复按钮、文件选择、恢复结果与清理区，也没有「从备份恢复」的文案（AC#2）',
+  bilingual,
+  async ({ page }) => {
+    await twoBranches(page);
+    await openView(page, '备份');
+    await expect(backupPage(page)).toBeVisible();
+    const forbidden = ['device-data-restore', 'restore-input', 'restore-result', 'restore-cleanup', 'backup-start'];
+    for (const testid of forbidden) await expect(page.getByTestId(testid)).toHaveCount(0);
+    await expect(backupPage(page).locator('input[type="file"]')).toHaveCount(0);
+    await expect(backupPage(page)).not.toContainText(t('从备份恢复'));
+    await backupPage(page).getByTestId('backup-open-device-data').click();
+    await expect(deviceData(page)).toBeVisible();
+    for (const testid of forbidden) await expect(deviceData(page).getByTestId(testid)).toHaveCount(0);
+    await expect(deviceData(page).locator('input[type="file"]')).toHaveCount(0);
+  }
+);
 
 test('移除工作台副本：确认框写明将丢失 3 项、云端重建只取回已推送的内容、未推送的修改只能凭清单人工补回；移除后在说明页重新载入，↑N 为 0，仅在此设备的分支不在了，已推送的分支还能打开（AC#3）', async ({
   page
@@ -240,31 +243,33 @@ test(
   }
 );
 
-test('没有从备份文件恢复的入口：移除副本后的说明页只有「重新载入」，侧栏与命令面板里也没有「从备份恢复」（AC#2）', async ({
-  page
-}) => {
-  await twoBranches(page);
-  await expect(page.getByTestId('admin-menu')).not.toContainText(t('从备份恢复'));
-  await page.getByTestId('admin-widget-search').click();
-  await page.getByTestId('admin-palette-input').fill(t('从备份恢复'));
-  await page.waitForTimeout(600);
-  await expect(page.getByTestId('admin-palette-option').filter({ hasText: t('从备份恢复') })).toHaveCount(0);
-  await page.keyboard.press('Escape');
-  await removeCopy(page, 3);
-  const removed = page.locator('[data-testid="space-unavailable"][data-reason="removed"]');
-  await expect(removed.getByTestId('space-unavailable-reload')).toBeVisible();
-  for (const testid of ['device-data-restore', 'restore-input', 'restore-result', 'restore-cleanup'])
-    await expect(page.getByTestId(testid)).toHaveCount(0);
-  await expect(page.locator('input[type="file"]')).toHaveCount(0);
-  await expect(removed).not.toContainText(t('从备份恢复'));
-  // 说明页上打开「此设备上的数据」：同样没有恢复入口
-  await accountMenu(page).click();
-  await page.getByTestId('account-device-data').click();
-  await expect(deviceData(page)).toBeVisible();
-  for (const testid of ['device-data-restore', 'restore-input'])
-    await expect(deviceData(page).getByTestId(testid)).toHaveCount(0);
-  await expect(deviceData(page)).not.toContainText(t('从备份恢复'));
-});
+test(
+  '没有从备份文件恢复的入口：移除副本后的说明页只有「重新载入」，侧栏与命令面板里也没有「从备份恢复」（AC#2）',
+  bilingual,
+  async ({ page }) => {
+    await twoBranches(page);
+    await expect(page.getByTestId('admin-menu')).not.toContainText(t('从备份恢复'));
+    await page.getByTestId('admin-widget-search').click();
+    await page.getByTestId('admin-palette-input').fill(t('从备份恢复'));
+    await page.waitForTimeout(600);
+    await expect(page.getByTestId('admin-palette-option').filter({ hasText: t('从备份恢复') })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await removeCopy(page, 3);
+    const removed = page.locator('[data-testid="space-unavailable"][data-reason="removed"]');
+    await expect(removed.getByTestId('space-unavailable-reload')).toBeVisible();
+    for (const testid of ['device-data-restore', 'restore-input', 'restore-result', 'restore-cleanup'])
+      await expect(page.getByTestId(testid)).toHaveCount(0);
+    await expect(page.locator('input[type="file"]')).toHaveCount(0);
+    await expect(removed).not.toContainText(t('从备份恢复'));
+    // 说明页上打开「此设备上的数据」：同样没有恢复入口
+    await accountMenu(page).click();
+    await page.getByTestId('account-device-data').click();
+    await expect(deviceData(page)).toBeVisible();
+    for (const testid of ['device-data-restore', 'restore-input'])
+      await expect(deviceData(page).getByTestId(testid)).toHaveCount(0);
+    await expect(deviceData(page)).not.toContainText(t('从备份恢复'));
+  }
+);
 
 /** 经只读投影读出的工作台：主干头与各分支（名称与头），断言移除与重新载入没有改动云端。 */
 async function cloud(page: Page, fixture: RoleFixture) {
@@ -272,95 +277,97 @@ async function cloud(page: Page, fixture: RoleFixture) {
   return { head: read.head, tasks: read.tasks.map(task => ({ id: task.id, name: task.name, head: task.head })) };
 }
 
-test('云端重建：导出之后主干前进 2 个版本、已推送的分支在另一台设备改了名；移除并重新载入后主干与云端一致、↑N 与 ↓N 为 0，仅在此设备的分支只在清单里，已推送的分支显示云端的名称；全程没有写命令、云端没有多出版本。之后凭清单人工补回 3 项：与平时的修改没有区别，推送成功，没有来自备份的提示与停用原因；非成员读不到主干（AC#3、AC#4、AC#7）', async ({
-  page,
-  browser,
-  baseURL
-}) => {
-  const fixture = await twoBranches(page, 'none', 1);
-  const commands = commandRequests(page.context());
-  await openView(page, '备份');
-  const lines = await exportFromBackup(page);
-  const records = new Set(lines.slice(1).map(line => line.split(',').slice(0, 3).join(',')));
-  expect(records.size).toBe(3);
-  // 导出之后：另一名成员向主干合并 2 个版本；我在另一台设备把「已推」改名
-  const admin = await accountContext(browser, baseURL, fixture.accounts.admin);
-  for (const name of ['云端新增一', '云端新增二'])
-    await mergedElsewhere(admin.page, fixture, fixture.accounts.admin.id, name, insertCategory(name));
-  await admin.context.close();
-  const elsewhere = await accountContext(browser, baseURL, await freshOtp(page.request, fixture.accounts.editor));
-  const [pushed] = await rows<{ id: string; state_revision: number | string }>(
-    elsewhere.page,
-    fixture,
-    `admin_tasks?${scope(fixture.workbench)}&name=eq.${encodeURIComponent('已推')}&select=id,state_revision`
-  );
-  await act(elsewhere.page, fixture.workbench, {
-    type: 'rename_task',
-    taskId: pushed!.id,
-    name: '已推（改名）',
-    expectedRevision: Number(pushed!.state_revision)
-  });
-  const before = await cloud(elsewhere.page, fixture);
-  const sent = commands.length;
-  // 移除确认写明丢失 3 项与云端重建的范围，确认后在说明页重新载入
-  await removeCopy(page, 3);
-  await page.getByTestId('space-unavailable-reload').click();
-  await enterWorkbench(page);
-  expect(commands).toHaveLength(sent);
-  expect(await cloud(elsewhere.page, fixture)).toEqual(before);
-  await expect(pushableBadge(page)).toHaveCount(0);
-  await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveCount(0);
-  await expectList(page, '资产分类', 'name', ['云端新增一', '云端新增二']);
-  const names = await branchMenuNames(page);
-  expect(names).toContain('已推（改名）');
-  expect(names).not.toContain('本机');
-  expect(names).not.toContain('已推');
-  await page.keyboard.press('Escape');
-  await openView(page, '我的修改');
-  await expect(page.getByTestId('my-changes').getByTestId('unpushed-device-only')).toHaveCount(0);
-  await openBranch(page, '已推（改名）');
-  await expect(pushableBadge(page)).toHaveCount(0);
-  await expectList(page, '资产分类', 'name', ['已推送的']);
-  // 凭清单人工补回：在「已推（改名）」上补 1 项，在新分支上补另外 2 项
-  await createRecord(page, '资产分类', { 分类名: '已推上的修改' });
-  await expect(pushableBadge(page)).toHaveText('1');
-  await createTask(page, '补回');
-  await createRecord(page, '资产分类', { 分类名: '本机一' });
-  await createRecord(page, '资产分类', { 分类名: '本机二' });
-  await expect(pushableBadge(page)).toHaveText('2');
-  await openView(page, '我的修改');
-  await expect(page.getByTestId('my-changes').getByTestId('unpushed-device-only')).toHaveAttribute(
-    'data-unpushed',
-    '2'
-  );
-  await expect(page.locator('[data-disabled-reason="restore-unreconciled"]')).toHaveCount(0);
-  await expect(page.getByTestId('my-changes').getByTestId('attention-item')).toHaveCount(0);
-  const beforePush = await cloud(elsewhere.page, fixture);
-  await pushBranch(page);
-  const afterPush = await cloud(elsewhere.page, fixture);
-  expect(afterPush.head).toBe(beforePush.head);
-  expect(afterPush.tasks.filter(task => !beforePush.tasks.some(item => item.id === task.id))).toHaveLength(1);
-  await openBranch(page, '已推（改名）');
-  await pushBranch(page);
-  // 非成员的有效会话绕过界面读主干：拿不到任何版本、主干头与剩余版本数
-  const outsider = await accountContext(browser, baseURL, fixture.extra[0]!);
-  const space = fixture.workbench;
-  expect(
-    await rpc(outsider.page, fixture, 'admin_commit_exchange', {
-      p_team_id: space.teamId,
-      p_app_id: space.appId,
-      p_ref: 'shared',
-      p_known: [],
-      p_limit: 100
-    })
-  ).toEqual({ status: 200, body: null });
-  expect(await rest(outsider.page, fixture, `admin_workspaces?${scope(space)}&select=head`)).toEqual({
-    status: 200,
-    body: []
-  });
-  await outsider.context.close();
-  await elsewhere.context.close();
-});
+test(
+  '云端重建：导出之后主干前进 2 个版本、已推送的分支在另一台设备改了名；移除并重新载入后主干与云端一致、↑N 与 ↓N 为 0，仅在此设备的分支只在清单里，已推送的分支显示云端的名称；全程没有写命令、云端没有多出版本。之后凭清单人工补回 3 项：与平时的修改没有区别，推送成功，没有来自备份的提示与停用原因；非成员读不到主干（AC#3、AC#4、AC#7）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    const fixture = await twoBranches(page, 'none', 1);
+    const commands = commandRequests(page.context());
+    await openView(page, '备份');
+    const lines = await exportFromBackup(page);
+    const records = new Set(lines.slice(1).map(line => line.split(',').slice(0, 3).join(',')));
+    expect(records.size).toBe(3);
+    expect(commands).toHaveLength(0);
+    // 导出之后：另一名成员向主干合并 2 个版本；我在另一台设备把「已推」改名
+    const admin = await accountContext(browser, baseURL, fixture.accounts.admin);
+    for (const name of ['云端新增一', '云端新增二'])
+      await mergedElsewhere(admin.page, fixture, fixture.accounts.admin.id, name, insertCategory(name));
+    await admin.context.close();
+    const elsewhere = await accountContext(browser, baseURL, await freshOtp(page.request, fixture.accounts.editor));
+    const [pushed] = await rows<{ id: string; state_revision: number | string }>(
+      elsewhere.page,
+      fixture,
+      `admin_tasks?${scope(fixture.workbench)}&name=eq.${encodeURIComponent('已推')}&select=id,state_revision`
+    );
+    await act(elsewhere.page, fixture.workbench, {
+      type: 'rename_task',
+      taskId: pushed!.id,
+      name: '已推（改名）',
+      expectedRevision: Number(pushed!.state_revision)
+    });
+    const before = await cloud(elsewhere.page, fixture);
+    const sent = commands.length;
+    // 移除确认写明丢失 3 项与云端重建的范围，确认后在说明页重新载入
+    await removeCopy(page, 3);
+    await page.getByTestId('space-unavailable-reload').click();
+    await enterWorkbench(page);
+    expect(commands).toHaveLength(sent);
+    expect(await cloud(elsewhere.page, fixture)).toEqual(before);
+    await expect(pushableBadge(page)).toHaveCount(0);
+    await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveCount(0);
+    await expectList(page, '资产分类', 'name', ['云端新增一', '云端新增二']);
+    const names = await branchMenuNames(page);
+    expect(names).toContain('已推（改名）');
+    expect(names).not.toContain('本机');
+    expect(names).not.toContain('已推');
+    await page.keyboard.press('Escape');
+    await openView(page, '我的修改');
+    await expect(page.getByTestId('my-changes').getByTestId('unpushed-device-only')).toHaveCount(0);
+    await openBranch(page, '已推（改名）');
+    await expect(pushableBadge(page)).toHaveCount(0);
+    await expectList(page, '资产分类', 'name', ['已推送的']);
+    // 凭清单人工补回：在一条新分支上把 3 项重新录入（仅在此设备，推送之前云端没有它）
+    await createTask(page, '补回');
+    for (const name of ['已推上的修改', '本机一', '本机二']) await createRecord(page, '资产分类', { 分类名: name });
+    await expect(pushableBadge(page)).toHaveText('3');
+    await openView(page, '我的修改');
+    await expect(page.getByTestId('my-changes').getByTestId('unpushed-device-only')).toHaveAttribute(
+      'data-unpushed',
+      '3'
+    );
+    // 与平时的修改没有区别：没有「来自备份」的提示与需要处理条目，推送可用
+    await expect(page.locator('body')).not.toContainText('来自备份');
+    await expect(page.getByTestId('my-changes').getByTestId('attention-item')).toHaveCount(0);
+    await expect(syncGroup(page).getByTestId('sync-action')).not.toHaveAttribute('aria-disabled', 'true');
+    const beforePush = await cloud(elsewhere.page, fixture);
+    await pushBranch(page);
+    const afterPush = await cloud(elsewhere.page, fixture);
+    // 云端多出的只有这次推送：主干头与原有分支不变，多出一条分支
+    expect(afterPush.head).toBe(beforePush.head);
+    expect(afterPush.tasks.filter(task => !beforePush.tasks.some(item => item.id === task.id))).toHaveLength(1);
+    expect(afterPush.tasks.filter(task => beforePush.tasks.some(item => item.id === task.id))).toEqual(
+      beforePush.tasks
+    );
+    // 非成员的有效会话绕过界面读主干：拿不到任何版本、主干头与剩余版本数
+    const outsider = await accountContext(browser, baseURL, fixture.extra[0]!);
+    const space = fixture.workbench;
+    expect(
+      await rpc(outsider.page, fixture, 'admin_commit_exchange', {
+        p_team_id: space.teamId,
+        p_app_id: space.appId,
+        p_ref: 'shared',
+        p_known: [],
+        p_limit: 100
+      })
+    ).toEqual({ status: 200, body: null });
+    expect(await rest(outsider.page, fixture, `admin_workspaces?${scope(space)}&select=head`)).toEqual({
+      status: 200,
+      body: []
+    });
+    await outsider.context.close();
+    await elsewhere.context.close();
+  }
+);
 
 /**
  * 重新载入每页一个版本（改写下发请求的页大小）；这个标签页的 sessionStorage 里有 `e2e-hold-pages` 时，读到一页、导入之前经
@@ -546,7 +553,8 @@ test(
     const lines = await exportFromBackup(page);
     expect(lines[0]).toBe([t('分支'), t('实体'), t('记录'), t('操作'), t('字段'), t('改前'), t('改后')].join(','));
     const body = lines.slice(1).join('\n');
-    for (const value of ['规划', t('项目'), t('里程碑'), t('项目名'), '极光迁移', '数据割接']) expect(body).toContain(value);
+    for (const value of ['规划', t('项目'), t('里程碑'), t('项目名'), '极光迁移', '数据割接'])
+      expect(body).toContain(value);
     // 切换语言：页面说明与清单的列标题随语言切换，业务值不翻译
     const english = t('分支') === '分支';
     await chooseLocale(page, english ? 'en' : 'zh-Hans');
@@ -564,7 +572,12 @@ test(
     await enterWorkbench(page);
     await openBranch(page, '规划');
     await expectList(page, '项目', 'name', ['星河改版']);
+    const [project] = (await listRecords(page, ['id', 'name'])) ?? [];
     await expectList(page, '里程碑', 'name', ['灰度上线']);
+    // 已推送的关联仍在：「灰度上线」仍指向「星河改版」
+    const [milestone] = (await listRecords(page, ['id', 'name', 'projectId', 'project'])) ?? [];
+    expect(project?.['id']).toBeTruthy();
+    expect(Object.values(milestone ?? {})).toContain(project!['id']);
     await createRecord(page, '项目', { 项目名: '重建后的项目' });
     await createRecord(page, '里程碑', { 名称: '重建后的里程碑' }, { 项目: '星河改版' });
     await expect(pushableBadge(page)).toHaveText('2');
