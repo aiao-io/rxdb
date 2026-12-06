@@ -26,7 +26,7 @@ pnpm nx run rxdb-admin-template-react:build
 pnpm nx run rxdb-admin-template-fullstack-e2e:e2e:react
 ```
 
-开发服务地址为 `http://127.0.0.1:4206`，配置见 [Vite 配置](vite.config.mts)。登录与工作台都需要协作后端：本地开发用 `pnpm nx dev rxdb-admin-template`（见[产品 README](../../README.md#本地整套开发环境)）。工作台副本按「用户 × 团队 × 应用」派生库名，每个账号一份（ADMIN-US-221、ADMIN-US-222）。
+开发服务地址为 `http://127.0.0.1:4206`，配置见 [Vite 配置](vite.config.mts)。登录与工作台都需要协作后端：本地开发用 `pnpm nx dev rxdb-admin-template`（见[产品 README](../../README.md#本地整套开发环境)）。工作台副本按账号与工作台派生库名，每个账号一份（ADMIN-US-221、ADMIN-US-222）。
 
 `serve` / `dev` 自动构建 HTML 配置使用的后台公共包，首次启动无需手工准备其产物。三端应用 `test` 共用产品需求结构门禁及门禁测试。
 

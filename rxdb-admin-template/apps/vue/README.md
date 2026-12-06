@@ -20,7 +20,7 @@ pnpm nx run rxdb-admin-template-vue:build
 pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -- --project=vue
 ```
 
-开发地址为 `http://127.0.0.1:4208`。默认数据库的基础名为 `admin-workbench-vue`，工作台副本的库名以它为前缀、按「用户 × 团队 × 应用」派生（ADMIN-US-221、ADMIN-US-222），偏好前缀为 `aiao.workbench.vue`，三端数据互不覆盖。
+开发地址为 `http://127.0.0.1:4208`。默认数据库的基础名为 `admin-workbench-vue`，工作台副本的库名以它为前缀、按账号与工作台派生（ADMIN-US-221、ADMIN-US-222），偏好前缀为 `aiao.workbench.vue`，三端数据互不覆盖。
 
 Dashboard 的页面、懒加载路由、菜单、页签、面包屑、命令面板与搜索分页偏好扩展步骤见 [三端页面扩展指南](../../requirements/plans/custom-pages-navigation.md)。
 
@@ -55,7 +55,7 @@ Dashboard 的页面、懒加载路由、菜单、页签、面包屑、命令面�
 
 工作台副本按账号分开，归属由库本身的身份表达（ADMIN-US-222），审计字段记的是登录账号。修改已有应用的数据库名和偏好前缀需要数据迁移方案。接入新业务按[产品 README](../../README.md#接入一组新业务)的步骤，一并检查关系、可搜索字段、中英文目录、图标与 Dashboard 统计卡；主题清单与 `src/styles.css` 保持一致。
 
-工作台副本沿用 sqlite-wasm 主线程 + IndexedDB，满足 FTS5 搜索。外壳根上不创建、不打开数据库，工作台副本由同步工作台内核在身份确认之后打开。
+工作台副本沿用 sqlite-wasm 主线程 + IndexedDB，满足 FTS5 搜索。外壳根上不创建、不打开数据库，工作台副本由工作台内核在身份确认之后打开。
 
 三端共用 [浏览器验收](../react-e2e/src/)，每端的 Nx e2e 目标负责构建并启动自己的生产产物。产品级需求与边界参见 [模板需求](../../requirements/README.md)；当前仍在本仓库内孵化，不提供独立仓库导出流程。
 

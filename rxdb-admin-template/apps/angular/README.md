@@ -20,7 +20,7 @@ pnpm nx run rxdb-admin-template-angular:build
 pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -- --project=angular
 ```
 
-开发地址为 `http://127.0.0.1:4207`。默认数据库的基础名为 `admin-workbench-ng`，工作台副本的库名以它为前缀、按「用户 × 团队 × 应用」派生（ADMIN-US-221、ADMIN-US-222），偏好前缀为 `aiao.workbench.angular`，三端数据互不覆盖。
+开发地址为 `http://127.0.0.1:4207`。默认数据库的基础名为 `admin-workbench-ng`，工作台副本的库名以它为前缀、按账号与工作台派生（ADMIN-US-221、ADMIN-US-222），偏好前缀为 `aiao.workbench.angular`，三端数据互不覆盖。
 
 Dashboard 的页面、懒加载路由、菜单、页签、面包屑、命令面板与搜索分页偏好扩展步骤见 [三端页面扩展指南](../../requirements/plans/custom-pages-navigation.md)。
 
