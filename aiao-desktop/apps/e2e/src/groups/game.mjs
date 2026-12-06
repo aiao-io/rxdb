@@ -1,4 +1,5 @@
 import { checkGameLifecycle } from '../harness/game-lifecycle.mjs';
+import { traced } from '../harness/host-calls.mjs';
 
 /**
  * 几猫3A大作（ADESK-US-103）：随桌面发布的单文件游戏，在同源 iframe 里运行。无头 Chromium 只有软件 WebGL，
@@ -52,7 +53,7 @@ export const game = {
           () => true,
           () => false
         );
-    const game = {};
+    const game = traced('game');
 
     await launch('几猫3A大作');
     game.launchpadOpens = (await appears(gameElement)) && (await gameLoaded());
@@ -158,15 +159,14 @@ export const game = {
       realGame.errors === 0 &&
       realGame.isolated === true &&
       realGame.screen === 'title';
-    /* CI 慢机上真游戏以软件 WebGL ~1fps 渲染，主线程饱和到连 Playwright 的元素解析都超时：
-       E2E_GAME_STANDIN=1（CI 设置）时生命周期改用替身页——暂停/恢复的信号链路照常验证，
-       「真帧停止」的证据留在本地与强机；真游戏启动检查（realGameBoots）照跑。 */
+    if (!game.realGameBoots) return { game };
+    /* CI 始终启动真游戏；之后用替身观察宿主信号，不把替身计时器计作真帧证据。 */
     if (process.env.E2E_GAME_STANDIN === '1') {
       await closeAll();
       gameControl.enabled = true;
       await launch('几猫3A大作');
     }
-    Object.assign(game, await checkGameLifecycle(page, { synthetic: true }));
+    Object.assign(game, await checkGameLifecycle(page, { fastClick: true }));
     await closeAll();
     gameControl.enabled = true;
 

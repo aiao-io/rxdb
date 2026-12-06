@@ -107,7 +107,10 @@ try {
         isolatedOrigins: true,
         integratedArtifactTransport:
           options.engine === 'firefox' ? 'same-site-cross-origin-https-forward' : 'loopback-http',
-        interceptedExternalRequests: true
+        interceptedExternalRequests: true,
+        ...(selected.some(group => group.name === 'game') && {
+          gameLifecycle: process.env.E2E_GAME_STANDIN === '1' ? 'standin' : 'real'
+        })
       },
       seconds: (performance.now() - startedAt) / 1000,
       outcomes,
