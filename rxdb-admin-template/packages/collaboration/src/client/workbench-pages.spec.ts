@@ -80,12 +80,17 @@ function harness() {
   const controllerState = {
     database: undefined as { rxdb: typeof rxdb; search: TeamSearchStatus } | undefined,
     grants: { status: 'known', permissions: ['read', 'review'] } as SpaceGrants,
-    snapshot: { prs: [pr('a', 'other'), pr('b', 'me'), pr('c', 'other', 'merged')] } as { prs: PullRequest[] } | null
+    snapshot: { prs: [pr('a', 'other'), pr('b', 'me'), pr('c', 'other', 'merged')] } as { prs: PullRequest[] } | null,
+    // 待我审核取变更请求收件箱（ADMIN-US-265）
+    reviewInbox: { ids: ['a'], readAt: 1 } as { ids: string[]; readAt: number } | null
   };
   class FakeController extends EventTarget {
     readonly user = { id: 'me' };
     get snapshot() {
       return controllerState.snapshot;
+    }
+    get reviewInbox() {
+      return controllerState.reviewInbox;
     }
     teamDatabase = () => controllerState.database;
     grants = () => controllerState.grants;
@@ -110,7 +115,7 @@ function harness() {
 }
 
 describe('协作界面里的概览与搜索页接线（ADMIN-US-247）', () => {
-  it('AC#3 概览读内核与控制器：当前分支名、↑N、↓N、上次检查时间；待我审核从变更请求清单推导；统计卡只列侧栏出现的实体', () => {
+  it('AC#3 概览读内核与控制器：当前分支名、↑N、↓N、上次检查时间；待我审核取变更请求收件箱（ADMIN-US-265）；统计卡只列侧栏出现的实体', () => {
     const h = harness();
     h.open();
     const node = h.pages.dashboard();
@@ -138,11 +143,15 @@ describe('协作界面里的概览与搜索页接线（ADMIN-US-247）', () => {
     expect(node.querySelector('[data-item="branch"]')?.textContent).toContain('主干');
   });
 
-  it('没有审核权时待我审核为 0；还没读到工作台元数据时写明尚未读到', () => {
+  it('收件箱为空时待我审核为 0；收件箱或工作台元数据还没读到时写明尚未读到', () => {
     const h = harness();
-    h.controllerState.grants = { status: 'known', permissions: ['read'] };
+    h.controllerState.reviewInbox = { ids: [], readAt: 1 };
     h.open();
     expect(h.pages.dashboard().querySelector<HTMLElement>('[data-item="pending-review"]')?.dataset['value']).toBe('0');
+    h.controllerState.reviewInbox = null;
+    h.kernel();
+    expect(h.pages.dashboard().querySelector('[data-item="pending-review"]')?.textContent).toContain('尚未读到');
+    h.controllerState.reviewInbox = { ids: [], readAt: 1 };
     h.controllerState.snapshot = null;
     h.kernel();
     expect(h.pages.dashboard().querySelector('[data-item="pending-review"]')?.textContent).toContain('尚未读到');

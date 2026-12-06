@@ -212,7 +212,7 @@ function mergedPlan(options: { conflict?: boolean; mainHead?: string } = {}): Me
 
 /** 团队页替身：分支（云端头）、变更请求、成员与主干保护（缺省需要审核）。 */
 interface FakeSnapshot {
-  tasks: { id: string; head: string; succeededBy?: string | null }[];
+  tasks: { id: string; head: string; succeededBy?: string | null; ownerId?: string }[];
   prs: (Pick<PullRequest, 'taskId' | 'status'> & Partial<Pick<PullRequest, 'id' | 'title' | 'description'>>)[];
   members?: { id: string; email: string; permissions?: string[]; active?: boolean }[];
   notifications?: Notice[];
@@ -385,7 +385,13 @@ class FakeController extends EventTarget {
     return this.#snapshot;
   }
   set snapshot(value: FakeSnapshot | null) {
-    this.#snapshot = value && { policy: { version: 1, stages: stagesFor('review') }, notifications: [], ...value };
+    // 分支缺省归我（ADMIN-US-254：团队页里所有者不是我的分支按已移交处理）
+    this.#snapshot = value && {
+      policy: { version: 1, stages: stagesFor('review') },
+      notifications: [],
+      ...value,
+      tasks: value.tasks.map(task => ({ ownerId: this.user?.id, ...task }))
+    };
   }
   changed() {
     this.dispatchEvent(new Event('change'));

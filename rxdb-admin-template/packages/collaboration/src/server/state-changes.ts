@@ -11,6 +11,7 @@ import type {
   SchemaManifest,
   StoredCandidate,
   Task,
+  TaskComparison,
   Thread,
   Workspace
 } from '../model.js';
@@ -81,6 +82,8 @@ export interface WorkspaceChanges {
   prs: RowChanges<PullRequest>;
   /** 新生成的候选（候选不可变）。 */
   candidates: StoredCandidate[];
+  /** 新写的接替比对（ADMIN-US-257 步骤三，只追加）。 */
+  comparisons: TaskComparison[];
   /** 新增的审核记录（审核记录不可变）。 */
   reviews: Review[];
   threads: RowChanges<ThreadRow>;
@@ -222,6 +225,7 @@ export function stateChanges(before: Workspace, after: Workspace): WorkspaceChan
     shared: before.head === after.head ? null : { from: before.head, to: after.head },
     prs: keyed(before.prs, after.prs, 'PR'),
     candidates: appended(keyed(before.candidates, after.candidates, 'candidate'), 'candidate'),
+    comparisons: appended(keyed(before.comparisons ?? {}, after.comparisons ?? {}, 'comparison'), 'comparison'),
     reviews: appended(listed(before.reviews, after.reviews, 'review'), 'review'),
     ...threadChanges(before, after),
     notifications: noticeChanges(before, after),

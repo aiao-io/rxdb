@@ -9,10 +9,12 @@ import { randomUUID } from 'node:crypto';
 import { promisify } from 'node:util';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { listedInStages, reviewExclusion } from '../approval.js';
 import { withFingerprint } from '../commit.js';
 import { taskCommit, unitsOf } from '../commit.testing.js';
-import type { Command, Commit, Identity, Records } from '../model.js';
+import type { Command, Commit, Identity, Permission, Records, Resolution, Stage } from '../model.js';
 import { CollaborationReader, type ExchangeBranch } from '../reader.js';
+import { rolePresets } from '../roles.js';
 import { recordKeys } from '../schema.js';
 import { assetSchema, diffAssets } from '../schema.testing.js';
 import { mergeMessage } from './governance.js';
@@ -1360,5 +1362,330 @@ describe('ADMIN-US-253 branch management reads: the per-branch overview and the 
     });
     // 改名的照计；归档、删除各少一条；被接替的不计、接替分支计入，相抵（C09 的数量口径，与服务端退出时相同）
     expect((await reader(admin).ownedWork(entry, admin.id)).branches).toBe(owning - 2);
+  }, 60000);
+});
+
+describe('ADMIN-US-265 待我审核的读取函数（admin_review_inbox）与 approval.ts 的口径对照', () => {
+  const inbox = { teamId: randomUUID(), appId: 'assets' };
+  const entry = { ...inbox, name: 'Inbox' };
+  const people = {
+    admin: person('inbox-admin'),
+    editor: person('inbox-editor'),
+    reviewer: person('inbox-reviewer'),
+    second: person('inbox-second'),
+    merger: person('inbox-merger'),
+    viewer: person('inbox-viewer'),
+    stranger: person('inbox-stranger')
+  };
+  const roles: [Identity, readonly Permission[]][] = [
+    [people.editor, rolePresets.editor],
+    [people.reviewer, rolePresets.reviewer],
+    [people.second, rolePresets.reviewer],
+    [people.merger, rolePresets.merger],
+    [people.viewer, rolePresets.viewer]
+  ];
+  const stage = { id: 'stage', name: '审核', minimum: 1, reviewers: [], after: [] };
+  const act = (who: Identity, data: Record<string, unknown>) =>
+    repository.operation(who, inbox.teamId, inbox.appId, command(data));
+  const scoped = [inbox.teamId, inbox.appId];
+  const reader = (who: Identity) => new CollaborationReader(() => pgReadSource(pool, who.id));
+  const trunk = async () =>
+    (
+      await pool.query<{ head: string }>(
+        "SELECT head FROM admin_private.refs WHERE team_id = $1 AND app_id = $2 AND ref = 'shared'",
+        scoped
+      )
+    ).rows[0].head;
+  const prRow = async (id: string) =>
+    (
+      await pool.query<{ candidate_id: string; task_id: string }>(
+        'SELECT candidate_id, task_id FROM admin_private.prs WHERE team_id = $1 AND app_id = $2 AND id = $3',
+        [...scoped, id]
+      )
+    ).rows[0];
+  const branchHead = async (taskId: string) =>
+    (
+      await pool.query<{ head: string }>(
+        'SELECT head FROM admin_private.refs WHERE team_id = $1 AND app_id = $2 AND ref = $3',
+        [...scoped, `tasks/${taskId}`]
+      )
+    ).rows[0].head;
+  const version = (author: Identity, parent: string, title: string) =>
+    taskCommit({
+      id: randomUUID(),
+      parent,
+      authorId: author.id,
+      message: title,
+      changes: diffAssets({}, { [randomUUID()]: { entity: 'AssetCategory', fields: { name: title } } })
+    });
+  /** 作者在新分支上推送一个版本并送审（一步送审，ADMIN-US-262），返回变更请求标识。 */
+  async function submitted(author: Identity, id: string) {
+    const parent = await trunk();
+    const taskId = `task-${id}`;
+    await act(author, { type: 'task', id: taskId, name: id, expectedHead: parent });
+    await act(author, {
+      type: 'upload',
+      register: null,
+      taskId,
+      expectedHead: parent,
+      commits: [version(author, parent, id)]
+    });
+    await act(author, {
+      type: 'submit',
+      id,
+      taskId,
+      title: id,
+      description: '',
+      expectedSource: await branchHead(taskId)
+    });
+    return id;
+  }
+  /** 再推送一个版本（预览随之重算）。 */
+  async function pushAgain(author: Identity, id: string) {
+    const { task_id: taskId } = await prRow(id);
+    const parent = await branchHead(taskId);
+    await act(author, {
+      type: 'upload',
+      register: null,
+      taskId,
+      expectedHead: parent,
+      commits: [version(author, parent, `${id}-again`)]
+    });
+  }
+  /** 对当前预览给结论：批准或退回修改。 */
+  async function conclude(who: Identity, id: string, decision: 'approve' | 'request_changes') {
+    const pr = await prRow(id);
+    await act(who, {
+      type: 'review',
+      prId: id,
+      candidateId: pr.candidate_id,
+      expectedSource: await branchHead(pr.task_id),
+      decision,
+      reason: decision === 'approve' ? '' : 'Please change',
+      expectedRevision: 0
+    });
+  }
+  /** 当前预览改写成某人生成、带某种冲突选择（读模型的输入：读取函数只读这几列）。 */
+  async function previewBy(id: string, actor: Identity, choice: 'custom' | 'source') {
+    const { candidate_id: candidateId } = await prRow(id);
+    await pool.query(
+      `UPDATE admin_private.candidates SET actor_id = $4, resolutions = $5::jsonb
+       WHERE team_id = $1 AND app_id = $2 AND id = $3`,
+      [...scoped, candidateId, actor.id, JSON.stringify([{ key: 'AssetCategory/x/name', choice, value: 'x' }])]
+    );
+  }
+  /** 来源分支状态行上的两份名单里加一名成员（读模型的输入）。 */
+  async function listOn(id: string, column: 'past_owners' | 'version_authors', who: Identity) {
+    const { task_id: taskId } = await prRow(id);
+    await pool.query(
+      `UPDATE admin_private.task_states SET ${column} = array_append(${column}, $4)
+       WHERE team_id = $1 AND app_id = $2 AND task_id = $3`,
+      [...scoped, taskId, who.id]
+    );
+  }
+
+  /**
+   * 按 approval.ts 的审核资格与排除名单、C07 的口径算出的待我审核（对照用的另一份实现）：读调用者经只读投影看得到的变更请求、审核记录、
+   * 预览、分支与成员。有审批阶段：持有 review 的有效成员、不在排除名单上、在至少一个阶段合格、最近一次结论不再针对当前内容；
+   * 无需审核：持有 merge、不是作者。
+   */
+  async function expected(who: Identity): Promise<string[]> {
+    return as(who, async client => {
+      const read = async <T extends pg.QueryResultRow>(sql: string) => (await client.query<T>(sql, scoped)).rows;
+      const [workspace] = await read<{ policy_stages: Stage[] }>(
+        'SELECT policy_stages FROM public.admin_workspaces WHERE team_id = $1 AND app_id = $2'
+      );
+      if (!workspace) return [];
+      const policy = { version: 0, stages: workspace.policy_stages };
+      const members = await read<{ user_id: string; permissions: Permission[] }>(
+        'SELECT user_id, permissions FROM public.admin_members WHERE team_id = $1 AND app_id = $2'
+      );
+      const me = members.find(member => member.user_id === who.id);
+      if (!me) return [];
+      const prs = await read<{
+        id: string;
+        author_id: string;
+        task_id: string;
+        candidate_id: string | null;
+        status: string;
+      }>(
+        'SELECT id, author_id, task_id, candidate_id, status FROM public.admin_prs WHERE team_id = $1 AND app_id = $2 ORDER BY seq'
+      );
+      const reviews = await read<{
+        pr_id: string;
+        reviewer_id: string;
+        decision: string;
+        candidate_id: string | null;
+        source: string | null;
+      }>(
+        'SELECT pr_id, reviewer_id, decision, candidate_id, source FROM public.admin_reviews WHERE team_id = $1 AND app_id = $2 ORDER BY seq'
+      );
+      const candidates = await read<{ id: string; actor_id: string; resolutions: Resolution[] }>(
+        'SELECT id, actor_id, resolutions FROM public.admin_candidates WHERE team_id = $1 AND app_id = $2'
+      );
+      const tasks = await read<{
+        id: string;
+        owner_id: string;
+        past_owners: string[];
+        version_authors: string[];
+        head: string;
+      }>(
+        'SELECT id, owner_id, past_owners, version_authors, head FROM public.admin_tasks WHERE team_id = $1 AND app_id = $2'
+      );
+      const pending = (pr: (typeof prs)[number]) => {
+        if (pr.status !== 'review' || pr.author_id === who.id) return false;
+        if (!policy.stages.length) return me.permissions.includes('merge');
+        if (!me.permissions.includes('review') || !listedInStages(policy, who.id)) return false;
+        const task = tasks.find(item => item.id === pr.task_id)!;
+        const candidate = candidates.find(item => item.id === pr.candidate_id);
+        const excluded = reviewExclusion(
+          { authorId: pr.author_id },
+          candidate ? { actorId: candidate.actor_id, resolutions: candidate.resolutions } : null,
+          { ownerId: task.owner_id, pastOwners: task.past_owners, versionAuthors: task.version_authors }
+        )(who.id);
+        if (excluded !== null) return false;
+        const latest = reviews
+          .filter(item => item.pr_id === pr.id && item.reviewer_id === who.id && item.decision !== 'dismiss')
+          .at(-1);
+        if (!latest) return true;
+        return latest.decision === 'approve' ? latest.candidate_id !== pr.candidate_id : latest.source !== task.head;
+      };
+      return prs.filter(pending).map(pr => pr.id);
+    });
+  }
+  const everyone = () => Object.values(people);
+
+  beforeAll(async () => {
+    await repository.initialize({
+      ...inbox,
+      name: 'Inbox',
+      bootstrapKey: randomUUID(),
+      admin: people.admin,
+      schema: assetSchema
+    });
+    for (const [who, permissions] of roles) {
+      await act(people.admin, {
+        type: 'invite',
+        id: `invite-${who.id}`,
+        email: who.email,
+        permissions,
+        tokenHash: `hash-${who.id}`,
+        expiresAt: Date.now() + 3_600_000,
+        expectedVersion: 0
+      });
+      await act(who, { type: 'accept_invite', id: `invite-${who.id}`, tokenHash: `hash-${who.id}` });
+    }
+    // 需要审核：一个阶段，不指定审核人
+    await act(people.admin, { type: 'policy', stages: [stage], expectedVersion: 1 });
+    // 没有结论
+    await submitted(people.editor, 'fresh');
+    // 审核者批准了当前预览、之后预览没变
+    await submitted(people.editor, 'approved');
+    await conclude(people.reviewer, 'approved', 'approve');
+    // 审核者批准之后作者又推送：批准针对的不是当前预览
+    await submitted(people.editor, 'reapprove');
+    await conclude(people.reviewer, 'reapprove', 'approve');
+    await pushAgain(people.editor, 'reapprove');
+    // 审核者退回修改之后作者又推送：退回针对的不是当前来源版本
+    await submitted(people.editor, 'returned-updated');
+    await conclude(people.reviewer, 'returned-updated', 'request_changes');
+    await pushAgain(people.editor, 'returned-updated');
+    // 退回修改之后没有新版本
+    await submitted(people.editor, 'returned');
+    await conclude(people.reviewer, 'returned', 'request_changes');
+    // 管理员自己发起的
+    await submitted(people.admin, 'by-admin');
+    // 排除名单：历任所有者、版本作者
+    await submitted(people.editor, 'past-owner');
+    await listOn('past-owner', 'past_owners', people.second);
+    await submitted(people.editor, 'version-author');
+    await listOn('version-author', 'version_authors', people.second);
+    // 第四类：当前预览上手动填写过取值的是审核者；只选了二选一；手动填写的是已被替换的旧预览
+    await submitted(people.editor, 'manual');
+    await previewBy('manual', people.reviewer, 'custom');
+    await submitted(people.editor, 'chosen');
+    await previewBy('chosen', people.reviewer, 'source');
+    await submitted(people.editor, 'manual-replaced');
+    await previewBy('manual-replaced', people.reviewer, 'custom');
+    await pushAgain(people.editor, 'manual-replaced');
+    // 已合并的不列出
+    await submitted(people.editor, 'merged');
+    await conclude(people.reviewer, 'merged', 'approve');
+    const merged = await prRow('merged');
+    await act(people.merger, {
+      type: 'merge',
+      prId: 'merged',
+      candidateId: merged.candidate_id,
+      expectedSource: await branchHead(merged.task_id),
+      expectedTarget: await trunk()
+    });
+  }, 120000);
+
+  it('需要审核：每名成员读到的集合等于按 approval.ts 算出的集合；夹具覆盖没有结论、批准仍有效、批准后有新预览、退回后有新版本、作者本人与排除名单的四类（第四类分手动填写、只选二选一、手动填写的是旧预览）', async () => {
+    const results: Record<string, string[]> = {};
+    for (const who of everyone()) {
+      const ids = await reader(who).reviewInbox(entry);
+      expect(ids, who.email).toEqual(await expected(who));
+      results[who.email.split('@')[0]] = ids;
+    }
+    expect(results['inbox-reviewer']).toEqual([
+      'fresh',
+      'reapprove',
+      'returned-updated',
+      'by-admin',
+      'past-owner',
+      'version-author',
+      'chosen',
+      'manual-replaced'
+    ]);
+    expect(results['inbox-second']).toEqual([
+      'fresh',
+      'approved',
+      'reapprove',
+      'returned-updated',
+      'returned',
+      'by-admin',
+      'manual',
+      'chosen',
+      'manual-replaced'
+    ]);
+    expect(results['inbox-admin']).not.toContain('by-admin');
+    // 没有 review 的成员（编辑者、只读成员）与非成员读不到任何变更请求
+    for (const key of ['inbox-editor', 'inbox-viewer', 'inbox-stranger']) expect(results[key], key).toEqual([]);
+  }, 60000);
+
+  it('无需审核：持有 merge、不是作者的成员列出全部待审核的变更请求；只有 review 的审核者不列出', async () => {
+    await act(people.admin, { type: 'policy', stages: [], expectedVersion: 2 });
+    try {
+      for (const who of everyone())
+        expect(await reader(who).reviewInbox(entry), who.email).toEqual(await expected(who));
+      const open = await reader(people.merger).reviewInbox(entry);
+      expect(open).toContain('fresh');
+      expect(open).toContain('by-admin');
+      expect(open).not.toContain('merged');
+      expect(await reader(people.admin).reviewInbox(entry)).not.toContain('by-admin');
+      expect(await reader(people.reviewer).reviewInbox(entry)).toEqual([]);
+    } finally {
+      await act(people.admin, { type: 'policy', stages: [stage], expectedVersion: 3 });
+    }
+  }, 60000);
+
+  it('非成员与被移出的成员读到 NULL（读取层按空处理），匿名被拒（AC#6）', async () => {
+    const call = 'SELECT public.admin_review_inbox($1, $2) AS value';
+    const value = (who: Identity) =>
+      as(who, async client => (await client.query<{ value: unknown }>(call, scoped)).rows[0].value);
+    expect(await value(people.reviewer)).not.toBeNull();
+    expect(await value(people.stranger)).toBeNull();
+    expect(await value(outsider)).toBeNull();
+    expect(await attempt('anon', call, scoped)).toMatch(/permission denied/);
+    await act(people.admin, {
+      type: 'member',
+      userId: people.viewer.id,
+      permissions: [],
+      active: false,
+      expectedGeneration: 1
+    });
+    expect(await value(people.viewer)).toBeNull();
+    expect(await reader(people.viewer).reviewInbox(entry)).toEqual([]);
   }, 60000);
 });

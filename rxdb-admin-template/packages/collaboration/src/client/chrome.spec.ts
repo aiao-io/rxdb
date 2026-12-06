@@ -45,6 +45,7 @@ function setup(state: Partial<CollaborationController> = {}) {
   const controller = {
     user: null,
     online: true,
+    feedLive: true,
     workspace: null,
     workspaces: [],
     snapshot: null,
@@ -85,9 +86,9 @@ describe('页面顶栏', () => {
   });
   it('在线成员：每人一项（同一人多个页面合并，优先显示正在查看的位置），标出自己', () => {
     const presence = [
-      { userId: 'alice', sessionId: 's1', prId: null, recordId: null },
-      { userId: 'bob', sessionId: 's2', prId: null, recordId: null },
-      { userId: 'bob', sessionId: 's3', prId: 'p1', recordId: null }
+      { userId: 'alice', sessionId: 's1', prId: null, recordId: null, branchId: null },
+      { userId: 'bob', sessionId: 's2', prId: null, recordId: null, branchId: null },
+      { userId: 'bob', sessionId: 's3', prId: 'p1', recordId: null, branchId: null }
     ];
     const { header } = setup({ user: alice, snapshot: snapshot({ presence }), workspace: null, workspaces: [] });
     const summary = header.querySelector('details[data-disclosure-key="presence"] summary')!;

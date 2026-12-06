@@ -65,22 +65,25 @@ describe('私有频道上的失效通知、撤权与在线状态', () => {
     expect(auth.channel).toHaveBeenCalledWith('collab:team:assets', {
       config: { private: true, presence: { key: 'session-1' } }
     });
-    feed.view('pr', null);
+    feed.view({ prId: 'pr', recordId: null, branchId: null });
     expect(channels[0].tracked).toEqual([]);
     channels[0].status('SUBSCRIBED');
-    expect(channels[0].tracked).toEqual([{ userId: 'alice', prId: 'pr', recordId: null }]);
-    feed.view('pr', null);
+    expect(channels[0].tracked).toEqual([{ userId: 'alice', prId: 'pr', recordId: null, branchId: null }]);
+    feed.view({ prId: 'pr', recordId: null, branchId: null });
     expect(channels[0].tracked).toHaveLength(1);
-    feed.view('pr', 'record-1');
+    feed.view({ prId: 'pr', recordId: 'record-1', branchId: null });
+    // 所在分支变化（切换分支、首次推送登记，ADMIN-US-254 AC#2）同样重新上报
+    feed.view({ prId: 'pr', recordId: 'record-1', branchId: 'task-1' });
     expect(channels[0].tracked).toEqual([
-      { userId: 'alice', prId: 'pr', recordId: null },
-      { userId: 'alice', prId: 'pr', recordId: 'record-1' }
+      { userId: 'alice', prId: 'pr', recordId: null, branchId: null },
+      { userId: 'alice', prId: 'pr', recordId: 'record-1', branchId: null },
+      { userId: 'alice', prId: 'pr', recordId: 'record-1', branchId: 'task-1' }
     ]);
     channels[0].status('CHANNEL_ERROR');
-    feed.view(null, null);
-    expect(channels[0].tracked).toHaveLength(2);
+    feed.view({ prId: null, recordId: null, branchId: null });
+    expect(channels[0].tracked).toHaveLength(3);
     channels[0].status('SUBSCRIBED');
-    expect(channels[0].tracked.at(-1)).toEqual({ userId: 'alice', prId: null, recordId: null });
+    expect(channels[0].tracked.at(-1)).toEqual({ userId: 'alice', prId: null, recordId: null, branchId: null });
     expect(events.status.mock.calls.map(call => call[0])).toEqual(['SUBSCRIBED', 'CHANNEL_ERROR', 'SUBSCRIBED']);
   });
   it('只转交白名单形状的失效通知与撤权事件，载荷里多出的字段（如消息 ID）不进入结果', () => {
@@ -110,20 +113,23 @@ describe('私有频道上的失效通知、撤权与在线状态', () => {
     const { channels, events, feed } = setup();
     feed.start({ teamId: 'team', appId: 'assets' }, session);
     channels[0].state = {
-      'session-1': [{ userId: 'alice', prId: null, recordId: null, presence_ref: 'a' }],
-      'session-2': [{ userId: 'bob', prId: 'pr', recordId: 'record-1', presence_ref: 'b' }],
-      'session-3': [{ userId: 'carol', prId: '<script>', recordId: null, presence_ref: 'c' }],
-      'session-4': [{ prId: null, recordId: null, presence_ref: 'd' }],
-      'bad key!': [{ userId: 'dave', prId: null, recordId: null, presence_ref: 'e' }],
+      'session-1': [{ userId: 'alice', prId: null, recordId: null, branchId: null, presence_ref: 'a' }],
+      'session-2': [{ userId: 'bob', prId: 'pr', recordId: 'record-1', branchId: 'task-1', presence_ref: 'b' }],
+      // 所在分支同样按标识规则校验（ADMIN-US-254 AC#2）：不合规或缺这一项的整条丢弃
+      'session-8': [{ userId: 'frank', prId: null, recordId: null, branchId: 'bad id', presence_ref: 'i' }],
+      'session-9': [{ userId: 'grace', prId: null, recordId: null, presence_ref: 'j' }],
+      'session-3': [{ userId: 'carol', prId: '<script>', recordId: null, branchId: null, presence_ref: 'c' }],
+      'session-4': [{ prId: null, recordId: null, branchId: null, presence_ref: 'd' }],
+      'bad key!': [{ userId: 'dave', prId: null, recordId: null, branchId: null, presence_ref: 'e' }],
       // 成员标识与会话标识同一规则：含非法字符或超过 128 个字符的自报标识整条丢弃
-      'session-5': [{ userId: 'eve<img>', prId: null, recordId: null, presence_ref: 'f' }],
-      'session-6': [{ userId: 'm'.repeat(129), prId: null, recordId: null, presence_ref: 'g' }],
-      'session-7': [{ userId: '', prId: null, recordId: null, presence_ref: 'h' }]
+      'session-5': [{ userId: 'eve<img>', prId: null, recordId: null, branchId: null, presence_ref: 'f' }],
+      'session-6': [{ userId: 'm'.repeat(129), prId: null, recordId: null, branchId: null, presence_ref: 'g' }],
+      'session-7': [{ userId: '', prId: null, recordId: null, branchId: null, presence_ref: 'h' }]
     };
     channels[0].sync();
     expect(events.presence).toHaveBeenCalledWith([
-      { userId: 'alice', sessionId: 'session-1', prId: null, recordId: null },
-      { userId: 'bob', sessionId: 'session-2', prId: 'pr', recordId: 'record-1' }
+      { userId: 'alice', sessionId: 'session-1', prId: null, recordId: null, branchId: null },
+      { userId: 'bob', sessionId: 'session-2', prId: 'pr', recordId: 'record-1', branchId: 'task-1' }
     ]);
   });
   it('切换团队或停止后撤销旧频道，旧频道迟到的消息、在线状态与状态变化一律丢弃', () => {
@@ -143,7 +149,7 @@ describe('私有频道上的失效通知、撤权与在线状态', () => {
     feed.stop();
     expect(auth.removeChannel).toHaveBeenCalledTimes(2);
     channels[1].status('SUBSCRIBED');
-    feed.view('pr', null);
+    feed.view({ prId: 'pr', recordId: null, branchId: null });
     expect(channels[1].tracked).toEqual([]);
     expect(events.status).not.toHaveBeenCalled();
   });

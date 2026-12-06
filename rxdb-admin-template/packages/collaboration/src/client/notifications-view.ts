@@ -1,18 +1,9 @@
-import type { AutoMergeLapse, Notice, PrNoticeKind, TransferNoticeKind } from '../model.js';
+import type { AutoMergeLapse, Notice, PrNoticeKind, PullRequest, Task, TransferNoticeKind } from '../model.js';
 import { roleLabel } from '../roles.js';
-import { transferState } from '../transfer.js';
+import { transferRecipients, transferState } from '../transfer.js';
+import { transferDialog } from './branch-transfer.js';
 import type { CollaborationController } from './controller.js';
-import {
-  badge,
-  button,
-  element,
-  emptyState,
-  section,
-  statusDot,
-  userElement,
-  withUserContent,
-  type Perform
-} from './elements.js';
+import { badge, button, element, statusDot, userElement, withUserContent, type Perform } from './elements.js';
 import { personName, shortId, timeElement } from './format.js';
 import { icon, type IconName } from './icons.js';
 import { prStatus } from './pr-view.js';
@@ -58,50 +49,16 @@ const lapsedNoticeTexts: Readonly<Record<AutoMergeLapse, string>> = {
 };
 
 /**
- * 「通知」分区：本人的站内通知（订阅的 PR 有新动态、或在讨论里被提及；管理员另有受邀人拒绝了邀请），新的在上；未读的带圆点与加粗。
- * 点一条通知即标为已读并打开对应的 PR——有讨论线程时打开讨论并定位到它，否则打开检查；邀请被拒绝的通知打开「邀请记录」。
- * 通知与 PR 分开分页：通知指向已加载窗口之外的 PR 时，标题显示「较早的数据 PR」加短标识；点开时按标识把它读进团队页
- * （{@link CollaborationController.loadPr}，不放大 PR 窗口），之后重绘显示它的真实标题与状态。读不到（已删除或无权访问）时照常打开。
- * @param open 打开通知对应的 PR（挂载方切到 PR 分区并选中它）。
+ * 按类别取一行通知（ADMIN-US-265：顶栏铃铛的面板按同一份行渲染）：各类别的说法、图标与行内动作见各自的行；点开先标为已读（离线时不标、
+ * 不排队），再做 `open` 给出的去向。
+ *
+ * @param controller - 控制器
+ * @param perform - 执行一次操作（失败由调用方处理）
+ * @param open - 点开之后的去向：跳转或在面板里展开详情
+ * @param notice - 通知
+ * @returns 这一行
  */
-export function notificationsView(
-  controller: CollaborationController,
-  perform: Perform,
-  open: (notice: Notice) => void
-): HTMLElement {
-  const data = controller.snapshot!;
-  // 需要处理条目承接的通知（ADMIN-US-233 AC#1，同一事件只进一个入口）：本机不列出、不计未读，条目消失时由内核标为已读
-  const held = controller.heldNotices;
-  const shown = data.notifications.filter(notice => !held.has(notice.id));
-  const unread = data.unread - data.notifications.filter(notice => held.has(notice.id) && !notice.read).length;
-  const view = section(tx('通知（{v0} 条未读）', { v0: unread }), {
-    icon: 'bell',
-    description:
-      '有人请你审核或合并、你审核过的变更请求有了新版本、订阅的变更请求有新动态，或有人在讨论里提及你时收到通知'
-  });
-  if (!shown.length) {
-    view.append(emptyState('inbox', '暂无通知', '订阅一条变更请求，或等其他成员在讨论里提及你'));
-    return view;
-  }
-  const list = element('ul', '', 'divide-y divide-base-300 rounded-box border border-base-300');
-  for (const notice of [...shown].reverse()) {
-    const item = element('li');
-    item.append(rowOf(controller, perform, open, notice));
-    list.append(item);
-  }
-  view.append(list);
-  if (data.earlier.notices)
-    view.append(
-      button('加载更早的通知', () => perform(() => controller.loadEarlierNotices()), false, {
-        tone: 'ghost',
-        size: 'xs'
-      })
-    );
-  return view;
-}
-
-/** 按类别取一行通知。 */
-function rowOf(
+export function noticeRow(
   controller: CollaborationController,
   perform: Perform,
   open: (notice: Notice) => void,
@@ -198,20 +155,21 @@ function transferRow(controller: CollaborationController, perform: Perform, noti
 }
 
 /**
- * 成员离开后的遗留的一行（ADMIN-US-272 AC#3）：写明谁退出了工作台（当时的邮箱）、名下进行中的分支数与变更请求数，以及现在做得到的：
- * 变更请求可以在变更请求页关闭，分支保持原状、分支移交随后提供（ADMIN-US-254 交付时改写并加上移交与关闭的动作）。点开即标为已读，留在通知页。
+ * 成员离开后的遗留的一行（ADMIN-US-272 AC#3，ADMIN-US-254 AC#16）：写明谁退出了或被移出了工作台（当时的邮箱）、名下进行中的分支数与
+ * 变更请求数，以及处置的出路：变更请求可以在变更请求页关闭，分支可以由管理员移交给其他成员，处置之前保持原状。行下的「逐条处置」
+ * （`notice-leftover-open`）现读他名下遗留的分支与变更请求（{@link leftoverList}），逐条移交或关闭。点开行即标为已读，留在通知页。
  */
 function memberLeftRow(
   controller: CollaborationController,
   perform: Perform,
   open: (notice: Notice) => void,
   notice: Extract<Notice, { kind: 'member-left' }>
-): HTMLButtonElement {
-  const { email, branches, requests } = notice.details;
+): HTMLElement {
+  const { email, branches, requests, removedBy } = notice.details;
   const text = element('span', '', 'min-w-0 flex-1 space-y-0.5');
   text.append(
     withUserContent(
-      '{v0} 已退出工作台',
+      removedBy === undefined ? '{v0} 已退出工作台' : '{v0} 已被移出工作台',
       { v0: email },
       'v0',
       notice.read ? 'block break-words' : 'block break-words font-semibold'
@@ -219,7 +177,7 @@ function memberLeftRow(
     element(
       'span',
       tx(
-        '名下有 {v0} 条进行中的分支、{v1} 条进行中的变更请求：变更请求可以在变更请求页关闭；分支保持原状、内容不丢，分支移交随后提供',
+        '名下有 {v0} 条进行中的分支、{v1} 条进行中的变更请求：变更请求可以在变更请求页关闭；这些分支可以由管理员移交给其他成员，处置之前保持原状、内容不丢',
         { v0: branches, v1: requests }
       ),
       'block text-sm',
@@ -233,7 +191,97 @@ function memberLeftRow(
   node.dataset['noticeKind'] = 'member-left';
   node.dataset['branches'] = String(branches);
   node.dataset['requests'] = String(requests);
-  return node;
+  if (controller.feature('members').state !== 'available') return node;
+  const wrapper = element('div', '', 'flex flex-col');
+  const list = element('div', '', 'px-4 pb-3 ps-11');
+  // 读到的遗留按通知记下：处置动作之后整页重绘，列表从这里重画，不随重绘丢失
+  const load = () =>
+    perform(async () => {
+      const workspace = controller.workspace;
+      if (!workspace) return;
+      leftovers.set(notice.id, await controller.reader.leftover(workspace, notice.details.userId));
+      controller.changed();
+    });
+  const found = leftovers.get(notice.id);
+  list.append(
+    found ?
+      leftoverList(controller, perform, found, load)
+    : button('逐条处置', () => void load(), !controller.online, {
+        tone: 'ghost',
+        size: 'xs',
+        testid: 'notice-leftover-open'
+      })
+  );
+  wrapper.append(node, list);
+  return wrapper;
+}
+
+/** 已展开的遗留通知读到的分支与变更请求，按通知标识（本次会话内，不落盘）。 */
+const leftovers = new Map<string, { readonly tasks: readonly Task[]; readonly prs: readonly PullRequest[] }>();
+
+/**
+ * 遗留的分支与变更请求（ADMIN-US-254 AC#16）：每条分支一行带「移交」（`notice-leftover-transfer`，打开分支页同一个移交对话框；没有移交权时
+ * 不出现），每条进行中的变更请求一行带「关闭变更请求」（`notice-leftover-close`，没有合并权时停用并写明原因）。处置完一条即重读。
+ */
+function leftoverList(
+  controller: CollaborationController,
+  perform: Perform,
+  found: { readonly tasks: readonly Task[]; readonly prs: readonly PullRequest[] },
+  reload: () => Promise<void>
+): HTMLElement {
+  const members = controller.snapshot!.members;
+  const list = element('ul', '', 'flex flex-col gap-1 text-sm');
+  list.dataset['testid'] = 'notice-leftover';
+  if (!found.tasks.length && !found.prs.length) list.append(element('li', '名下已没有进行中的分支与变更请求'));
+  for (const task of found.tasks) {
+    const item = element('li', '', 'flex flex-wrap items-center gap-2');
+    item.dataset['branchId'] = task.id;
+    item.append(withUserContent('分支「{v0}」', { v0: task.name }, 'v0', 'min-w-0 break-words'));
+    if (controller.feature('transfer-branch').state === 'available')
+      item.append(
+        button(
+          '移交',
+          () =>
+            transferDialog({
+              row: task,
+              recipients: transferRecipients(members, task.ownerId),
+              confirm: toId =>
+                perform(async () => {
+                  await controller.run({
+                    type: 'transfer_task',
+                    taskId: task.id,
+                    toId,
+                    expectedRevision: task.stateRevision
+                  });
+                  await reload();
+                })
+            }),
+          false,
+          { tone: 'ghost', size: 'xs', testid: 'notice-leftover-transfer' }
+        )
+      );
+    list.append(item);
+  }
+  for (const pr of found.prs) {
+    const item = element('li', '', 'flex flex-wrap items-center gap-2');
+    item.dataset['prId'] = pr.id;
+    item.append(withUserContent('变更请求「{v0}」', { v0: pr.title }, 'v0', 'min-w-0 break-words'));
+    const canClose = controller.feature('merge').state === 'available';
+    const close = button(
+      '关闭变更请求',
+      () =>
+        void perform(async () => {
+          await controller.run({ type: 'pr_state', prId: pr.id, status: 'closed', expectedRevision: pr.revision });
+          await reload();
+        }),
+      !canClose,
+      { tone: 'ghost', size: 'xs', testid: 'notice-leftover-close' }
+    );
+    if (!canClose) close.title = tx('关闭变更请求需要合并权');
+    item.append(close);
+    list.append(item);
+  }
+  return list;
 }
 
 /**
@@ -355,11 +403,14 @@ function row(
     element('span', notice.read ? '已读' : '未读', notice.read ? 'text-xs text-base-content/70' : 'sr-only')
   );
   if (!notice.read) node.append(statusDot('info'));
+  node.dataset['testid'] = 'notification-row';
+  node.dataset['unread'] = String(!notice.read);
+  // 离线时点开照常到达去向，但不标为已读、不排队（ADMIN-US-265 AC#7）
   node.addEventListener(
     'click',
     () =>
       void perform(async () => {
-        await controller.run({ type: 'read_notice', id: notice.id });
+        if (!notice.read && controller.online) await controller.run({ type: 'read_notice', id: notice.id });
         await follow();
       })
   );

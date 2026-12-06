@@ -6,7 +6,7 @@
  * 两块：按实体的记录数统计卡（`dashboard-metrics`，每张 `dashboard-metric-card`，卡片区写明「当前分支」`dashboard-metrics-scope`），与分支
  * 状态四项（`dashboard-sync-status`，每项 `dashboard-sync-item` 带 `data-item`：`branch`、`pushable`、`pullable`、`pending-review`）。
  * 统计卡是当前分支工作树的记录数，含未推送的修改，与主干不同是预期；只列侧栏出现的实体。分支状态不自己发请求、不另算口径：取同步
- * 工作台内核的当前分支、↑N、↓N 与上次检查时间，待我审核取变更请求清单（ADMIN-US-265 交付之前的来源见 `pendingReviewCount()`）。
+ * 工作台内核的当前分支、↑N、↓N 与上次检查时间，待我审核取变更请求收件箱（ADMIN-US-265，`pendingReviewCount()`）。
  * 离线时待拉取与待我审核显示上次读到的值并标明离线。工作台的概览不显示操作级的「最近活动」（主干的变化在历史页，推拉记录在「我的修改」页）。
  */
 import { Subscription, type Observable } from 'rxjs';

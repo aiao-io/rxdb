@@ -69,7 +69,8 @@ const candidateSummary = {
   conflicts: [],
   checks: [],
   actorId: 'u1',
-  at: 1
+  at: 1,
+  overrides: []
 };
 const thread: Thread = {
   id: 'thread',
@@ -143,6 +144,7 @@ function setup(
       candidates: options.candidate ? { cand: { ...candidateSummary, base, target } } : {},
       reviews: [],
       threads: [thread],
+      comparisons: [],
       governance: {
         prId: 'pr',
         blockers: [],
@@ -647,6 +649,57 @@ describe('最终候选与讨论的按需内容', () => {
     const diff = [...root.querySelectorAll('table')].find(table => table.textContent?.includes('合并前'))!;
     expect(diff.textContent).toContain('Target');
     expect(diff.textContent).toContain('Final');
+  });
+  it('接替留痕（ADMIN-US-257 步骤三）：覆盖标注写明被覆盖的主干值与「合并：标题」、合并人；与更新前相比写明三类处数并列出消失的修改；「只看带标注的」只留带标注的改动', () => {
+    const { draw, store, loadAll } = setup({ candidate: true });
+    loadAll();
+    const detail = store.detail!;
+    detail.candidates = {
+      cand: {
+        ...candidateSummary,
+        overrides: [
+          {
+            recordId: 'c',
+            entity: 'AssetCategory',
+            field: 'name',
+            origin: 'Base',
+            main: 'Target',
+            version: { id: 'target', message: 'Merge 主干调价', authorId: 'u1' }
+          }
+        ]
+      }
+    };
+    detail.comparisons = [
+      {
+        taskId: 't',
+        fromId: 't0',
+        prId: 'pr',
+        previousBase: 'root',
+        base: 'base',
+        overrides: 1,
+        counts: { added: 0, missing: 1, changed: 0 },
+        marks: [{ kind: 'missing', recordId: 'gone', entity: 'AssetCategory', field: null, before: null, after: null }],
+        actorId: 'u1',
+        at: 1
+      }
+    ];
+    let root = draw();
+    const flag = root.querySelector<HTMLElement>('[data-testid="diff-flag"]')!;
+    expect(flag.dataset['flag']).toBe('overrides-main');
+    expect(flag.textContent).toBe('覆盖了主干的更新：主干值「Target」，合并：主干调价，合并人 u1@example.test');
+    expect(flag.textContent).not.toContain('Merge ');
+    const summary = root.querySelector<HTMLElement>('[data-testid="update-compare-summary"]')!;
+    expect(summary.dataset['state']).toBe('differs');
+    expect(summary.textContent).toContain('与更新前相比：更新时新增 0 处、消失 1 处、取值不同 0 处');
+    expect(root.querySelectorAll('[data-testid="update-compare-missing"]')).toHaveLength(1);
+    const filter = root.querySelector<HTMLButtonElement>('[data-testid="diff-flag-filter"]')!;
+    expect(filter.getAttribute('aria-pressed')).toBe('false');
+    filter.click();
+    root = draw();
+    expect(root.querySelector('[data-testid="diff-flag-filter"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelectorAll('[data-testid="diff-record"]')).toHaveLength(1);
+    detail.comparisons = [{ ...detail.comparisons[0], counts: { added: 0, missing: 0, changed: 0 }, marks: [] }];
+    expect(draw().querySelector('[data-testid="update-compare-summary"]')!.textContent).toBe('与更新前的修改一致');
   });
   it('清单上的检查结果先显示，再等内容加载出记录导航与改动数', () => {
     const { draw, store } = setup({ candidate: true });
@@ -2448,5 +2501,59 @@ describe('批准并合并与通过后自动合并（ADMIN-US-263 步骤三，AC#
       '条件已全部满足，但自动合并只在批准时触发：需由有合并权的成员手动合并'
     );
     expect(testid(met.root, 'auto-merge-lapsed')).toBeNull();
+  });
+});
+
+describe('变更请求列表分三组（ADMIN-US-265 AC#2）', () => {
+  const pr = (id: string, authorId: string, status: PullRequest['status']): PullRequest => ({
+    id,
+    taskId: 't',
+    authorId,
+    title: id,
+    description: '',
+    target: 'shared',
+    status,
+    revision: 1,
+    candidateId: null,
+    subscribers: [],
+    autoMerge: null
+  });
+  const groups = (root: Element) =>
+    Object.fromEntries(
+      [...root.querySelectorAll<HTMLElement>('[data-testid="change-request-group"]')].map(node => [
+        node.dataset['group'],
+        node.dataset['count']
+      ])
+    );
+  const listed = (root: Element) =>
+    [...root.querySelectorAll<HTMLElement>('ul[data-group] > li > button')].map(
+      node => node.textContent?.split(' · ')[0]
+    );
+  it('待我审核取收件箱、我发起的按作者、全部按时间倒序；分组按钮写各组条数，点哪组列哪组', () => {
+    const { draw, controller, snapshot, view } = setup();
+    snapshot.prs = [
+      pr('a', 'u2', 'review'),
+      pr('mine', 'u1', 'review'),
+      pr('merged-by-one-click', 'u1', 'merged'),
+      pr('b', 'u2', 'review')
+    ];
+    Object.assign(controller, { reviewInbox: { ids: ['a', 'b'], readAt: 1 } });
+    let root = draw();
+    expect(groups(root)).toEqual({ review: '2', mine: '2', all: '4' });
+    expect(listed(root)).toEqual(['b', 'merged-by-one-click', 'mine', 'a']);
+    root.querySelector<HTMLButtonElement>('[data-group="review"]')!.click();
+    expect(view.group).toBe('review');
+    root = draw();
+    expect(root.querySelector('[data-group="review"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(listed(root)).toEqual(['b', 'a']);
+    view.group = 'mine';
+    expect(listed(draw())).toEqual(['merged-by-one-click', 'mine']);
+  });
+  it('收件箱还没读到时「待我审核」不写数字、写明正在读取', () => {
+    const { draw, view } = setup();
+    view.group = 'review';
+    const root = draw();
+    expect(root.querySelector<HTMLElement>('[data-group="review"]')!.dataset['count']).toBe('');
+    expect(root.textContent).toContain('正在读取待我审核的变更请求…');
   });
 });

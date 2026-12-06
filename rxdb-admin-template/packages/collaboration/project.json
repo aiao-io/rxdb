@@ -150,6 +150,18 @@
         "command": "node scripts/edge-resource-benchmark.mjs"
       }
     },
+    "benchmark-scale": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": ["build-server", "build-edge"],
+      "options": {
+        "cwd": "rxdb-admin-template/packages/collaboration",
+        "command": "node scripts/workbench-scale-benchmark.mjs"
+      },
+      "metadata": {
+        "description": "ADMIN-US-248 AC#1: target-scale re-measurement (50k mainline versions, 10k records) with every measured command through the Edge Function; CI entry is .github/workflows/admin-benchmark.yml"
+      }
+    },
     "benchmark-direct-push": {
       "executor": "nx:run-commands",
       "cache": false,

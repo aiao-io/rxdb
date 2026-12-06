@@ -12,6 +12,7 @@ import {
   countCommands,
   enterWorkbench,
   exchangeCommit,
+  issueInvitation,
   login,
   openPr,
   rows,
@@ -23,8 +24,8 @@ import {
 } from '../support/index.js';
 
 /**
- * 审核一屏完成（ADMIN-US-263 交付阶段第 1 步）的三端用例：一屏布局与离线（AC#1）、合并条件清单的四种状态（AC#2）。「没有可以批准的成员」（AC#3
- * 场景一）的前置要等 ADMIN-US-254 的第三类进排除名单，它的用例随 ADMIN-US-254 交付阶段的步骤二补上。三个 Playwright 项目跑同一份文件，中文与英文各一遍（`@bilingual`；界面文案经 `t()` 取，用户数据照旧写中文）。
+ * 审核一屏完成（ADMIN-US-263 交付阶段第 1 步）的三端用例：一屏布局与离线（AC#1）、合并条件清单的四种状态（AC#2）、「没有可以批准的成员」
+ * （AC#3 场景一，前置用 ADMIN-US-254 的第三类：来源版本的作者进排除名单）。三个 Playwright 项目跑同一份文件，中文与英文各一遍（`@bilingual`；界面文案经 `t()` 取，用户数据照旧写中文）。
  * 清单是 `merge-checklist`，每项是 `merge-condition`（`#merge-condition-<键>`，带 `data-condition` 与 `data-state`）；合并停用的原因在
  * `pr-merge-reason`（`data-code`），离线说明是 `pr-offline`。变更请求、冲突处理与审核经命令入口准备（与界面上的同一条命令），界面只验呈现。
  */
@@ -451,5 +452,77 @@ test(
     await expect(merge).not.toHaveAttribute('aria-disabled', 'true');
     await expect(reason).toHaveCount(0);
     for (const side of [authorSide, reviewerSide, adminSide]) await side.context.close();
+  }
+);
+
+test(
+  '没有可以批准的成员：管理员看到邀请审核者（/invite）与修改主干保护（/protection），编辑者只看到说明与管理员名单；邀请进审核者后各端不刷新即列出可以批准的成员（ADMIN-US-263 AC#3 场景一）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request, 1);
+    const space = fixture.workbench;
+    const { admin, merger, editor, reviewer } = fixture.accounts;
+    const newcomer = fixture.extra[0];
+    // 合并者写下分支上的版本，再把分支移交给管理员；管理员接收后送审——合并者是来源版本的作者，不能审核（C05 修订第 ① 项第三类）
+    const writer = await accountContext(browser, baseURL, merger);
+    const branch = await pushed(
+      { page: writer.page, id: merger.id },
+      fixture,
+      `无人可批-${randomUUID().slice(0, 6)}`,
+      {},
+      category(randomUUID(), '无人可批的分类')
+    );
+    await act(writer.page, space, { type: 'transfer_task', taskId: branch.id, toId: admin.id, expectedRevision: 0 });
+    await login(page, admin);
+    await enterWorkbench(page);
+    await act(page, space, { type: 'answer_transfer', taskId: branch.id, accept: true, expectedRevision: 1 });
+    // 审核者降为编辑者：除管理员外持有审核权的只剩合并者
+    const [member] = await rows<{ generation: number }>(
+      page,
+      fixture,
+      `admin_members?${scope(space)}&user_id=eq.${reviewer.id}&select=generation`
+    );
+    await act(page, space, {
+      type: 'member',
+      userId: reviewer.id,
+      permissions: fixture.permissions.editor,
+      active: true,
+      expectedGeneration: member.generation
+    });
+    await submit({ page, id: admin.id }, fixture, branch);
+
+    await openPr(page, reviewing(branch.title));
+    await expect(page.getByTestId('stage-no-approver')).toHaveText(t('当前没有可以批准此变更的成员'), live);
+    await expect(page.getByTestId('stage-outlet-invite')).toBeVisible();
+    await expect(page.getByTestId('stage-outlet-protection')).toBeVisible();
+    await expect(page.getByTestId('stage-admins')).toHaveCount(0);
+    const other = await accountContext(browser, baseURL, editor);
+    await openPr(other.page, reviewing(branch.title));
+    await expect(other.page.getByTestId('stage-no-approver')).toBeVisible(live);
+    await expect(other.page.getByTestId('stage-outlet-invite')).toHaveCount(0);
+    await expect(other.page.getByTestId('stage-outlet-protection')).toHaveCount(0);
+    await expect(other.page.getByTestId('stage-admins')).toContainText(admin.email);
+    await page.getByTestId('stage-outlet-invite').click();
+    await expect(page).toHaveURL(/\/invite$/);
+    await page.goBack();
+    await expect(page.getByTestId('stage-no-approver')).toBeVisible(live);
+    await page.getByTestId('stage-outlet-protection').click();
+    await expect(page).toHaveURL(/\/protection$/);
+    await page.goBack();
+    await expect(page.getByTestId('stage-no-approver')).toBeVisible(live);
+
+    // 邀请进一名审核者，他接受之后：两端不刷新即列出可以批准的成员
+    const issued = await issueInvitation(page, space, newcomer.email, { role: 'reviewer' });
+    const guest = await accountContext(browser, baseURL, newcomer, issued.target);
+    const joined = await api(guest.page, space, { type: 'accept_invite', id: issued.id, tokenHash: issued.token });
+    expect(joined.status, JSON.stringify(joined.body)).toBe(200);
+    for (const side of [page, other.page]) {
+      await expect(side.getByTestId('stage-approvers')).toContainText(newcomer.email, { timeout: 30_000 });
+      await expect(side.getByTestId('stage-no-approver')).toHaveCount(0);
+    }
+    await guest.context.close();
+    await other.context.close();
+    await writer.context.close();
   }
 );

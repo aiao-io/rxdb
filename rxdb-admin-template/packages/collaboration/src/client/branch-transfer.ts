@@ -8,8 +8,8 @@ import { button, element, modal, modalActions, select, withUserContent } from '.
 
 /** 打开移交对话框要的几样。 */
 export interface TransferDialogOptions {
-  /** 要移交的分支 */
-  readonly row: BranchRow;
+  /** 要移交的分支（只用名称：分支页的行，或遗留通知上的一条分支） */
+  readonly row: Pick<BranchRow, 'name'>;
   /** 可选的接收方，按加入顺序 */
   readonly recipients: readonly Member[];
   /** 确认：发移交命令（失败由调用方统一提示） */

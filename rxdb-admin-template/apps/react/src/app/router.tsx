@@ -1,5 +1,5 @@
 import { useI18n } from '@aiao/rxdb-i18n-react';
-import { deliveredSpaceRoutes, workbenchHome } from '@rxdb-admin-template/collaboration/auth';
+import { deliveredSpaceRoutes, retiredSpaceRoutes, workbenchHome } from '@rxdb-admin-template/collaboration/auth';
 import { Navigate, useLocation, useRouteError, type LazyRouteFunction, type RouteObject } from 'react-router-dom';
 import AppLayout from './app';
 import LoginPage from './pages/login-page';
@@ -82,6 +82,8 @@ export const routes: RouteObject[] = [
           ...deliveredSpaceRoutes
             .filter(route => route.section !== 'entities')
             .map(route => ({ path: route.path, element: null })),
+          // 下线的段（ADMIN-US-265：通知并进顶栏铃铛）：旧地址转到清单给出的页面
+          ...retiredSpaceRoutes.map(route => ({ path: route.path, element: <Navigate to={route.redirect} replace /> })),
           // 登记进工作台的自定义页面（ADMIN-US-242 AC#6）：站点根下的 /<段名>，渲染在工作台库的出口里
           ...SPACE_PAGES.map(page => ({ path: page.segment, lazy: lazyRoute(orUnreachable(page.load)) })),
           // 路由清单里登记、页面尚未交付的段与其他未知地址：回到工作台的第一个页面（ADMIN-US-237）

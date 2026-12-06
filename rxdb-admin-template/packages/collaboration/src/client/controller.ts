@@ -59,6 +59,7 @@ import { clearConflictDrafts } from './conflict-plan.js';
 import { ContentCache } from './content-cache.js';
 import { clearWorkbenchStorage, workbenchDropper } from './device-copy.js';
 import { readableError } from './error-text.js';
+import { personName } from './format.js';
 import { tokenDigest, type InvitationTicket } from './invitation-link.js';
 import { localCopyItem, type LocalCopyFacts } from './local-copy-item.js';
 import { LocalCopyReload, reloadRemovalMissing, type ReloadExport, type ReloadPrecheck } from './local-copy-reload.js';
@@ -123,6 +124,11 @@ import { downloadUnpushed, type ExportBranch } from './unpushed-export.js';
 import { VersionFacts, type VersionFact } from './version-facts.js';
 import { WorkspaceFeed, type FeedStatus } from './workspace-feed.js';
 
+/** 待我审核（ADMIN-US-265）：变更请求标识（按写入顺序）与读取时间。 */
+export interface ReviewInbox {
+  readonly ids: readonly string[];
+  readonly readAt: number;
+}
 export type { WorkspaceEntry } from '../reader.js';
 
 export type { MessageTone } from './session.js';
@@ -181,7 +187,9 @@ const teamReadRetryPolicy = { attempts: 4, baseDelayMs: 500, maxDelayMs: 10_000 
 /** 一组在线会话的比较键：与顺序无关，会话、成员或查看位置任一变化都会改变它。 */
 const presenceKey = (sessions: readonly Presence[]) =>
   sessions
-    .map(session => JSON.stringify([session.sessionId, session.userId, session.prId, session.recordId]))
+    .map(session =>
+      JSON.stringify([session.sessionId, session.userId, session.prId, session.recordId, session.branchId])
+    )
     .sort()
     .join('\n');
 
@@ -277,6 +285,10 @@ export interface BranchMenuItem {
    * （ADMIN-US-252 AC#2，规则同 `TeamTasks.openLocal`）；联网时点它照常取回并重新验证。
    */
   readonly locked?: boolean;
+  /**
+   * 移交自谁（ADMIN-US-254 AC#4）：我接收移交得到的分支带上一任所有者的显示名（历任所有者名单里排在我之前的那一位）；不是移交来的不带
+   */
+  readonly transferredFrom?: string;
 }
 
 /** 本机分支记录离线能不能打开（同 `TeamTasks.openLocal` 的判定）：没锁定、且联网验证过。 */
@@ -358,6 +370,8 @@ export class CollaborationController extends EventTarget {
   private readonly sessionId = crypto.randomUUID();
   /** 频道上最近一次 Presence 全集（未按成员过滤）。 */
   private sessions: Presence[] = [];
+  /** 本页面当前查看的变更请求与记录（{@link CollaborationController.trackPresence}）。 */
+  private viewing: { prId: string | null; recordId: string | null } = { prId: null, recordId: null };
   /**
    * 撤权事件里已失去读权限的成员与撤权时的修订号：立即从在线列表移除，不等成员列表重读；
    * 修订号晚于撤权的团队页里他又有读权限（重新加入）时解除。
@@ -372,6 +386,15 @@ export class CollaborationController extends EventTarget {
    * 带上它，切换团队或锁定时清空。
    */
   private taskIds: readonly string[] = [];
+  /**
+   * 在线成员所在、团队页窗口里没有的已登记分支（ADMIN-US-254 AC#2）：之后的团队页按标识带上它们，在线成员的位置据此写出分支名；
+   * 读不到的（已删除或无权访问）照旧不显示。随 {@link CollaborationController.taskIds} 一并清空。
+   */
+  private presenceTaskIds: readonly string[] = [];
+  /** 待我审核的最近一次读取结果与读它时的代次（{@link CollaborationController.reviewInbox}）。 */
+  private inbox: { readonly value: ReviewInbox; readonly generation: number } | undefined;
+  /** 待我审核的读取序号：只认最后一次发出的读取。 */
+  private inboxTicket = 0;
   /** 待处理的失效通知（按到达顺序）与正在处理它们的任务。 */
   private signals: WorkspaceSignal[] = [];
   private draining?: Promise<void>;
@@ -587,6 +610,27 @@ export class CollaborationController extends EventTarget {
    */
   appSchemaVersion: number | null = null;
   /** Supabase 认证客户端（全局会话的）；会话初始化完成后才存在。 */
+  /**
+   * 待我审核（ADMIN-US-265，服务端读取函数 `admin_review_inbox` 的结果）：变更请求标识与读取时间。变更请求页的「待我审核」分组、铃铛的
+   * 「待我审核」筛选与概览的待我审核数读同一份。每份新的团队页（修订号变化：变更请求、审核、成员与主干保护的变化都会推进它）之后重读；
+   * 离线时保留上次读到的结果与读取时间；还没读到、或换了账号与工作台之后为 null。
+   */
+  get reviewInbox(): ReviewInbox | null {
+    return this.inbox?.generation === this.generation ? this.inbox.value : null;
+  }
+  /**
+   * 本页面所在的分支（ADMIN-US-254 AC#2，契约 C09）：打开着的分支已在云端登记时为它的标识；在主干位置或在仅在此设备的分支上为 null，
+   * 名称与标识都不进载荷。
+   */
+  get presenceBranch(): string | null {
+    return this.task?.registered ? this.task.context.taskId : null;
+  }
+  /**
+   * 实时频道此刻可信（ADMIN-US-265 AC#7）：频道处于已订阅状态。不在时在线成员写明离线时无法显示，不显示成 0 人在线。
+   */
+  get feedLive(): boolean {
+    return this.live;
+  }
   get auth(): SupabaseClient | undefined {
     return this.session.auth;
   }
@@ -654,6 +698,8 @@ export class CollaborationController extends EventTarget {
   changed() {
     this.followMerged();
     this.followArchived();
+    // 所在分支随切换与首次推送登记而变（ADMIN-US-254 AC#2）：与上次上报相同时频道不重发
+    this.reportPresence();
     this.dispatchEvent(new Event('change'));
   }
   /** 设置提示与语气（不派发 `change`，调用方随后重绘）；传空串即清除提示。 */
@@ -772,6 +818,7 @@ export class CollaborationController extends EventTarget {
     this.windows = { prs: teamWindowSize, tasks: teamWindowSize, notices: teamWindowSize };
     this.prIds = [];
     this.taskIds = [];
+    this.presenceTaskIds = [];
     this.closeTask();
     const data = await this.current(this.loadTeamRequest(workspace, epoch), epoch);
     if (epoch !== this.generation) return;
@@ -805,6 +852,7 @@ export class CollaborationController extends EventTarget {
     this.signals = [];
     this.prIds = [];
     this.taskIds = [];
+    this.presenceTaskIds = [];
     this.closeTask();
     this.workspace = null;
     this.snapshot = null;
@@ -825,6 +873,7 @@ export class CollaborationController extends EventTarget {
     this.signals = [];
     this.prIds = [];
     this.taskIds = [];
+    this.presenceTaskIds = [];
     this.closeTask();
     this.workspace = null;
     this.snapshot = null;
@@ -962,9 +1011,13 @@ export class CollaborationController extends EventTarget {
     await this.loadPr(prId);
     return prId;
   }
-  /** 上报本页面当前查看的 PR 与记录（Realtime Presence）；与上次相同时不发送。只是协作提示，不授予任何权限。 */
+  /**
+   * 上报本页面当前查看的 PR 与记录（Realtime Presence），连同所在的已登记分支（ADMIN-US-254 AC#2，{@link presenceBranch}）；与上次相同时
+   * 不发送。之后每次重绘（切换分支、首次推送登记之后）按同一份查看位置重新核对所在分支。只是协作提示，不授予任何权限。
+   */
   trackPresence(prId: string | null, recordId: string | null): void {
-    this.feed?.view(prId, recordId);
+    this.viewing = { prId, recordId };
+    this.reportPresence();
   }
   /** 当前工作台的待确认请求（ADMIN-US-232），按首次发出时间排列；没登录或没进入工作台时为空。 */
   pendingRequests(): PendingRequest[] {
@@ -1190,11 +1243,13 @@ export class CollaborationController extends EventTarget {
       .filter(branch => !archived.has(branch.id) || branch.id === current)
       .map(branch => {
         const entry = entries.find(item => item.context.taskId === branch.id);
+        const from = this.previousOwner(branch.id, user.id);
         return {
           ...branch,
           unpushed: entry?.unpushed ?? 0,
           fetched: !!entry,
-          ...(entry && !openableOffline(entry) && { locked: true })
+          ...(entry && !openableOffline(entry) && { locked: true }),
+          ...(from !== undefined && { transferredFrom: personName(this.snapshot?.members ?? [], from, user) })
         };
       });
     return [...local, ...remote];
@@ -1743,6 +1798,7 @@ export class CollaborationController extends EventTarget {
     this.signals = [];
     this.prIds = [];
     this.taskIds = [];
+    this.presenceTaskIds = [];
     this.live = false;
     this.changed();
     await this.tasks.logout();
@@ -1767,6 +1823,7 @@ export class CollaborationController extends EventTarget {
     this.signals = [];
     this.prIds = [];
     this.taskIds = [];
+    this.presenceTaskIds = [];
     this.live = false;
     this.changed();
     await this.tasks.logout();
@@ -2384,6 +2441,12 @@ export class CollaborationController extends EventTarget {
    * @param userId - 我
    * @param space - 工作台
    */
+  /** 我接收移交得到的分支的上一任所有者（ADMIN-US-254 AC#4）：历任所有者名单按追加顺序，取我最后一次出现之前的那一位；不是移交来的为 undefined。 */
+  private previousOwner(taskId: string, userId: string): string | undefined {
+    const owners = this.snapshot?.tasks.find(task => task.id === taskId)?.pastOwners ?? [];
+    const at = owners.lastIndexOf(userId);
+    return at > 0 ? owners[at - 1] : undefined;
+  }
   private remoteBranches(userId: string, space: SpaceKey): RemoteBranch[] {
     const data = this.snapshot;
     if (!data) return this.tasks.ledger.remoteBranches({ userId, ...pick(space) });
@@ -2514,7 +2577,7 @@ export class CollaborationController extends EventTarget {
     const successors = taskId && this.snapshot ? successorIds(this.snapshot.tasks, taskId) : [];
     return {
       ...this.windows,
-      taskIds: [...new Set([...(taskId ? [taskId, ...successors] : []), ...this.taskIds])],
+      taskIds: [...new Set([...(taskId ? [taskId, ...successors] : []), ...this.taskIds, ...this.presenceTaskIds])],
       prIds: this.prIds
     };
   }
@@ -2587,6 +2650,8 @@ export class CollaborationController extends EventTarget {
     this.forgetRejoined(data);
     this.snapshot = { ...data, presence: this.visibleSessions(data) };
     this.readAt = Date.now();
+    // 待我审核随团队页重读（ADMIN-US-265）：修订号变了或还没读过时
+    if (previous?.revision !== data.revision || !this.reviewInbox) void this.readReviewInbox();
     // 主干保护进此设备的缓存（ADMIN-US-243）：离线时「主干保护」页只读显示上次读到的配置与读取时间
     if (this.user) {
       const scope = { userId: this.user.id, teamId: data.teamId, appId: data.appId };
@@ -2755,7 +2820,47 @@ export class CollaborationController extends EventTarget {
     const presence = this.visibleSessions(this.snapshot);
     if (presenceKey(presence) === presenceKey(this.snapshot.presence)) return;
     this.snapshot = { ...this.snapshot, presence };
+    this.pinPresenceBranches(presence);
     this.changed();
+  }
+  /** 读一次待我审核（{@link CollaborationController.reviewInbox}）：离线时不读，保留上次的结果；只认最后一次发出的读取。 */
+  private async readReviewInbox(): Promise<void> {
+    const workspace = this.workspace;
+    if (!workspace || !this.online) return;
+    const ticket = ++this.inboxTicket;
+    const generation = this.generation;
+    try {
+      const ids = await this.reader.reviewInbox(workspace);
+      if (ticket !== this.inboxTicket || generation !== this.generation) return;
+      this.inbox = { value: { ids, readAt: Date.now() }, generation };
+      // 团队页窗口之外的待我审核按标识带上（同 loadPr），列表与铃铛照常写出它们的标题
+      const known = new Set(this.snapshot?.prs.map(pr => pr.id) ?? []);
+      const missing = ids.filter(id => !known.has(id) && !this.prIds.includes(id));
+      if (missing.length) {
+        this.prIds = [...this.prIds, ...missing];
+        void this.refresh().catch(error => this.failure(error));
+      }
+      this.changed();
+    } catch (error) {
+      if (ticket === this.inboxTicket && generation === this.generation) this.contentFailed(error);
+    }
+  }
+  /** 按本页面的查看位置与所在分支上报在线状态（{@link CollaborationController.trackPresence}）。 */
+  private reportPresence(): void {
+    this.feed?.view({ ...this.viewing, branchId: this.presenceBranch });
+  }
+  /**
+   * 在线成员所在的分支不在团队页里时按标识补读一次（ADMIN-US-254 AC#2）：记进 {@link presenceTaskIds}，整页重读带上它们；同一标识只读
+   * 一次，之后的改名随失效通知的整页重读跟上。
+   */
+  private pinPresenceBranches(presence: readonly Presence[]): void {
+    const known = new Set([...this.snapshot!.tasks.map(task => task.id), ...this.presenceTaskIds]);
+    // 自己所在的分支名称本机就有（刚首次推送登记时团队页可能还没带上它），不为它重读
+    const others = presence.filter(session => session.userId !== this.user?.id);
+    const missing = [...new Set(others.flatMap(session => session.branchId ?? []))].filter(id => !known.has(id));
+    if (!missing.length) return;
+    this.presenceTaskIds = [...this.presenceTaskIds, ...missing];
+    void this.refresh().catch(error => this.failure(error));
   }
   /**
    * 频道状态：订阅成功（首次或断线重连后）时按修订号补齐；从已订阅变为失败、超时或被服务端关闭时提示并补齐一次——

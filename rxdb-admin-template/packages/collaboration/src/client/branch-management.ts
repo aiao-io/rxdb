@@ -293,6 +293,34 @@ export class BranchManagement implements BranchesSource {
   }
 
   /**
+   * 已移交给他人的分支（ADMIN-US-254 AC#9）：本机记录里已登记、团队页里这条分支此刻的所有者不是我（未删除）的，连同此设备上的未推送项数
+   * （当前分支取内核现算的数）与新所有者。
+   *
+   * @returns 分支、项数与新所有者
+   */
+  transferredBranches(): { readonly entry: TaskEntry; readonly unpushed: number; readonly ownerId: string }[] {
+    const controller = this.#controller;
+    const user = controller.user;
+    const workspace = controller.workspace;
+    if (!user || !workspace) return [];
+    const owners = new Map(
+      (controller.snapshot?.tasks ?? [])
+        .filter(task => task.ownerId !== user.id && !task.deletedAt)
+        .map(task => [task.id, task.ownerId])
+    );
+    if (!owners.size) return [];
+    const current = controller.task?.context.taskId;
+    return controller.tasks.ledger
+      .list(user.id)
+      .filter(entry => entry.registered && sameSpace(entry.context, workspace) && owners.has(entry.context.taskId))
+      .map(entry => ({
+        entry,
+        unpushed: entry.context.taskId === current ? this.#pushable() : entry.unpushed,
+        ownerId: owners.get(entry.context.taskId)!
+      }));
+  }
+
+  /**
    * 清掉已在别处删除、此设备没有未推送修改、也不是当前分支的本机副本（AC#17）：没有新增「需要处理」，分支菜单不再列出。同一时刻只清一轮。
    */
   async sweep(): Promise<void> {
@@ -408,6 +436,35 @@ function rememberedTask(entry: TaskEntry, userId: string): Task {
     versionAuthors: [userId],
     transfer: null
   };
+}
+
+/**
+ * 「分支已移交给他人」的需要处理条目（ADMIN-US-254 AC#9，类型 `branch-transferred`）：此设备还有未推送修改时一条，写明分支名、新所有者与
+ * 修改项数，出路是「另存为新分支」与「放弃修改」；各标签页由本机记录与团队页各自算出，显示相同。
+ *
+ * @param branches - 已移交给他人的分支、此设备上的项数与新所有者
+ * @param name - 新所有者的显示名
+ * @returns 条目，每条分支至多一条
+ */
+export function transferredItems(
+  branches: readonly { readonly entry: TaskEntry; readonly unpushed: number; readonly ownerId: string }[],
+  name: (userId: string) => string
+): AttentionItem[] {
+  return branches
+    .filter(branch => branch.unpushed > 0)
+    .map(({ entry, unpushed, ownerId }) => ({
+      id: `branch-transferred:${entry.context.taskId}`,
+      kind: 'branch-transferred' as const,
+      branchId: entry.context.taskId,
+      branchName: entry.name,
+      createdAt: entry.createdAt,
+      reason: '分支「{v0}」已移交给 {v1}，此设备上还有 {v2} 项未推送的修改：另存为新分支，或放弃这些修改',
+      values: { v0: entry.name, v1: name(ownerId), v2: unpushed },
+      actions: [attentionActions.fork, attentionActions.discard],
+      details: [],
+      blocks: false,
+      relatesTo: null
+    }));
 }
 
 /**

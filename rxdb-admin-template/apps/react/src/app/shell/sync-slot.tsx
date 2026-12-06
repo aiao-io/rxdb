@@ -1,9 +1,22 @@
-import { mountBranchSlot, mountStatusSlot, mountSyncSlot } from '@rxdb-admin-template/collaboration/auth';
+import {
+  mountBranchSlot,
+  mountNotificationsSlot,
+  mountStatusSlot,
+  mountSyncSlot
+} from '@rxdb-admin-template/collaboration/auth';
 import { useEffect, useRef } from 'react';
 import { workbenchShell } from './workbench-shell';
 
-/** 三处槽位各挂什么：顶栏的同步组、底部状态栏左侧的分支芯片、右侧的状态标识与上次检查时间。 */
-const mounts = { header: mountSyncSlot, branch: mountBranchSlot, status: mountStatusSlot } as const;
+/**
+ * 各槽位挂什么：顶栏的同步组、底部状态栏左侧的分支芯片、右侧的状态标识与上次检查时间，以及顶栏的通知铃铛（ADMIN-US-265，同步组之后、
+ * 账号菜单之前）。
+ */
+const mounts = {
+  header: mountSyncSlot,
+  branch: mountBranchSlot,
+  status: mountStatusSlot,
+  bell: mountNotificationsSlot
+} as const;
 
 /** 同步部件槽位的属性。 */
 export interface SyncSlotProps {

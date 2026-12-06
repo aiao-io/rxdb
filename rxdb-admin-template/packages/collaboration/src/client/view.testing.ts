@@ -73,6 +73,7 @@ export function detailOf(state: Workspace, user: Identity, prId: string): PullRe
     candidates: Object.fromEntries(Object.entries(view.candidates).filter(([, candidate]) => candidate.prId === prId)),
     reviews: view.reviews.filter(review => review.prId === prId),
     threads: view.threads.filter(thread => thread.prId === prId),
+    comparisons: [],
     governance
   };
 }

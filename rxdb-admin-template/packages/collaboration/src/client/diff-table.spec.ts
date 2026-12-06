@@ -145,11 +145,36 @@ describe('差异表（ADMIN-US-255 AC#1）', () => {
     const last = 'r500';
     const table = diffTable({}, many, assetSchema, {
       highlight: { recordId: last, field: 'name' },
-      annotate: (id, field) => (id === last && field === 'name' ? '覆盖了主干的更新' : undefined)
+      flags: (id, field) =>
+        id === last && field === 'name' ? [{ flag: 'overrides-main', text: '覆盖了主干的更新' }] : []
     });
     const row = table.querySelector<HTMLElement>(`[data-record-id="${last}"] [data-field="name"]`)!;
     expect(row.dataset['highlighted']).toBe('true');
+    expect(row.querySelector<HTMLElement>('[data-testid="diff-flag"]')?.dataset['flag']).toBe('overrides-main');
     expect(row.textContent).toContain('覆盖了主干的更新');
+  });
+
+  it('只看带标注的（ADMIN-US-257）：只留有标注的记录与字段，整条记录的标注写在记录首行、保留全部字段', () => {
+    const records: Records = {
+      a: { entity: 'AssetCategory', fields: { name: '一', code: 'A' } },
+      b: category('二'),
+      c: category('三')
+    };
+    const flags = (id: string, field: string | null) => {
+      if (id === 'a' && field === 'name') return [{ flag: 'overrides-main' as const, text: '覆盖了主干的更新' }];
+      if (id === 'c' && field === null) return [{ flag: 'added-on-update' as const, text: '更新时新增' }];
+      return [];
+    };
+    const table = diffTable({}, records, assetSchema, { flags, onlyFlagged: true });
+    const ids = [...table.querySelectorAll<HTMLElement>('[data-testid="diff-record"]')].map(
+      node => node.dataset['recordId']
+    );
+    expect(ids.sort()).toEqual(['a', 'c']);
+    expect([...table.querySelectorAll('[data-record-id="a"] [data-testid="diff-field"]')]).toHaveLength(1);
+    expect(
+      table.querySelector('[data-record-id="c"] [data-testid="diff-flag"][data-flag="added-on-update"]')
+    ).not.toBeNull();
+    expect(diffTable({}, records, assetSchema, { flags: () => [], onlyFlagged: true }).dataset['empty']).toBe('true');
   });
 
   it('检查定位到没有改动的记录（如关联对方被删的维护记录）：这条记录照样列出、标「未改动」并高亮那个字段，不计入条数', () => {

@@ -1,4 +1,9 @@
-import { deliveredSpaceRoutes, spaceRoutes, workbenchPath } from '@rxdb-admin-template/collaboration/auth';
+import {
+  deliveredSpaceRoutes,
+  retiredSpaceRoutes,
+  spaceRoutes,
+  workbenchPath
+} from '@rxdb-admin-template/collaboration/auth';
 import { describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory, createRouter, type RouteRecordNormalized, type Router } from 'vue-router';
 import { routes } from './router';
@@ -52,7 +57,9 @@ describe('工作台的路由（ADMIN-US-237，D-25：占用站点根下的业务
     expect(paths).toEqual([
       '',
       'entities',
-      ...deliveredSpaceRoutes.filter(route => route.section !== 'entities').map(route => route.path)
+      ...deliveredSpaceRoutes.filter(route => route.section !== 'entities').map(route => route.path),
+      // 下线的段（ADMIN-US-265）：重定向
+      ...retiredSpaceRoutes.map(route => route.path)
     ]);
     const undelivered = spaceRoutes.filter(route => !route.page);
     // 分支页（ADMIN-US-253）交付之后，清单里登记的段都已交付
@@ -104,6 +111,12 @@ describe('本机数据（未同步）子树 /local（ADMIN-US-237 步骤二）',
 describe('过渡重定向已全部下线：概览、搜索（ADMIN-US-247）与备份（ADMIN-US-268）都是工作台的页面', () => {
   it.each(['dashboard', 'search'])('/%s 在工作台布局下', async name => {
     expect(await visit(`/${name}`)).toMatchObject({ fullPath: `/${name}`, matched: ['/', `/${name}`] });
+  });
+});
+
+describe('通知并进顶栏铃铛（ADMIN-US-265）：旧的通知地址转到变更请求页', () => {
+  it('/notifications 到 /changes', async () => {
+    expect((await visit('/notifications')).fullPath).toBe('/changes');
   });
 });
 

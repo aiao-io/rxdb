@@ -15,6 +15,7 @@ import {
   type SchemaManifest,
   type StoredCandidate,
   type Task,
+  type TaskComparison,
   type Workspace
 } from '../model.js';
 import { nearLimitRatio } from '../quota-limits.js';
@@ -153,7 +154,7 @@ const lineageSelect = `WITH RECURSIVE chain AS (
   WHERE t.team_id = $1 AND t.app_id = $2
   ORDER BY chain.depth`;
 const candidateColumns =
-  'id, pr_id, base, source, target, schema_version, policy_version, resolutions, conflicts, checks, actor_id, at, changes';
+  'id, pr_id, base, source, target, schema_version, policy_version, resolutions, conflicts, checks, actor_id, at, changes, overrides';
 const threadSelect = `SELECT th.id, th.pr_id, th.candidate_id, th.record_id, th.field, th.required, th.resolved,
     th.resolved_candidate_id, th.revision,
     coalesce((SELECT json_agg(json_build_object('id', c.id, 'authorId', c.author_id, 'body', c.body, 'deleted', c.deleted,
@@ -422,7 +423,7 @@ export class PgWorkspaceLoader extends PgWorkspaceRows implements WorkspaceLoade
   async ownedWork(userId: string): Promise<void> {
     // 一次往返两个计数（C09 的读法，与浏览器的 `CollaborationReader.ownedWork()` 同一口径）：分支按状态行里的当前所有者计（ADMIN-US-253，
     // 走状态行的所有者索引 task_states_owner），排除已归档与已删除的；已合并按 prs_task 判，已被接替（ADMIN-US-256，同样是终态）按唯一部分
-    // 索引 tasks_succeeded_once 判；变更请求按作者与状态计数
+    // 索引 tasks_succeeded_once 判；变更请求按来源分支的当前所有者（状态行）与状态计数，不按作者（ADMIN-US-254，C09）
     const found = await this.query<{ branches: string; requests: string }>(
       `SELECT
          (SELECT count(*) FROM admin_private.task_states s
@@ -432,8 +433,9 @@ export class PgWorkspaceLoader extends PgWorkspaceRows implements WorkspaceLoade
               WHERE p.team_id = s.team_id AND p.app_id = s.app_id AND p.task_id = s.task_id AND p.status = 'merged')
             AND NOT EXISTS (SELECT 1 FROM admin_private.tasks n
               WHERE n.team_id = s.team_id AND n.app_id = s.app_id AND n.succeeded_from = s.task_id)) AS branches,
-         (SELECT count(*) FROM admin_private.prs
-          WHERE team_id = $1 AND app_id = $2 AND author_id = $3 AND status IN ('draft', 'review')) AS requests`,
+         (SELECT count(*) FROM admin_private.prs p
+          JOIN admin_private.task_states s ON s.team_id = p.team_id AND s.app_id = p.app_id AND s.task_id = p.task_id
+          WHERE p.team_id = $1 AND p.app_id = $2 AND s.owner_id = $3 AND p.status IN ('draft', 'review')) AS requests`,
       [userId]
     );
     const { branches, requests } = found.rows[0];
@@ -582,6 +584,7 @@ export class PgWorkspaceWriter {
     await this.taskLists(changes.lists);
     await this.prs(changes.prs);
     await this.candidates(changes.candidates);
+    await this.comparisons(changes.comparisons);
     await this.reviews(changes.reviews);
     await this.threads(changes.threads, changes.comments);
     await this.notifications(changes.notifications);
@@ -938,7 +941,8 @@ export class PgWorkspaceWriter {
         ['checks', 'jsonb'],
         ['actor_id', 'text'],
         ['at', 'bigint'],
-        ['changes', 'jsonb']
+        ['changes', 'jsonb'],
+        ['overrides', 'jsonb']
       ],
       candidates.map(item => ({
         id: item.id,
@@ -953,7 +957,40 @@ export class PgWorkspaceWriter {
         checks: item.checks,
         actor_id: item.actorId,
         at: item.at,
-        changes: item.changes
+        changes: item.changes,
+        overrides: item.overrides
+      }))
+    );
+  }
+  /** 接替比对（ADMIN-US-257 步骤三）：只追加，每次接替一行。 */
+  private comparisons(comparisons: TaskComparison[]): Promise<void> {
+    return insertRows(
+      this.client,
+      this.scope,
+      'admin_private.task_comparisons',
+      [
+        ['task_id', 'text'],
+        ['from_id', 'text'],
+        ['pr_id', 'text'],
+        ['previous_base', 'text'],
+        ['base', 'text'],
+        ['overrides', 'int'],
+        ['counts', 'jsonb'],
+        ['marks', 'jsonb'],
+        ['actor_id', 'text'],
+        ['at', 'bigint']
+      ],
+      comparisons.map(item => ({
+        task_id: item.taskId,
+        from_id: item.fromId,
+        pr_id: item.prId,
+        previous_base: item.previousBase,
+        base: item.base,
+        overrides: item.overrides,
+        counts: item.counts,
+        marks: item.marks,
+        actor_id: item.actorId,
+        at: item.at
       }))
     );
   }

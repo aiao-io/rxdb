@@ -11,7 +11,15 @@
 
 /** 条目类型；之后的故事在 {@link attentionKinds} 里追加（`permission`、`merged`、`local-copy` 等）。 */
 export type AttentionKind =
-  'diverged' | 'uncertain' | 'permission' | 'merged' | 'local-copy' | 'succeeded' | 'branch-deleted' | 'quota-exceeded';
+  | 'diverged'
+  | 'uncertain'
+  | 'permission'
+  | 'merged'
+  | 'local-copy'
+  | 'succeeded'
+  | 'branch-deleted'
+  | 'branch-transferred'
+  | 'quota-exceeded';
 
 /** 条目上的一个动作（`attention-action` 的 `data-action`）。 */
 export interface AttentionAction {
@@ -84,7 +92,10 @@ export const attentionKinds: Readonly<Record<AttentionKind, AttentionKindEntry>>
   'branch-deleted': { source: 'derived', blocks: false },
   // 推送因超过工作台的配额或本人份额被拒（ADMIN-US-248 AC#5、AC#7）：事实来自服务端的拒绝、只有本机知道，落盘；不拦任何命令（配额提高后
   // 直接再推送），出路是导出修改清单与按角色给出的联系对象。推送成功、或工作区投影显示该项已低于配额时移除
-  'quota-exceeded': { source: 'stored', blocks: false }
+  'quota-exceeded': { source: 'stored', blocks: false },
+  // 分支已移交给他人、此设备还有未推送修改（ADMIN-US-254 AC#9）：由本机记录与团队页现算，不拦命令（推送按 `branch-transferred` 停用）；
+  // 出路是另存为新分支与放弃修改
+  'branch-transferred': { source: 'derived', blocks: false }
 };
 
 /**

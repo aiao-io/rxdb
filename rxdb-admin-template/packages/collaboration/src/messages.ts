@@ -805,8 +805,8 @@ export const collaborationEnglish: Record<string, string> = {
   保存后你将不能再管理成员与主干保护:
     'After saving you will no longer be able to manage members or branch protection for main',
   名下没有进行中的分支与变更请求: 'There are no branches or change requests in progress under their name',
-  '名下有 {v0} 条进行中的分支、{v1} 条进行中的变更请求（已合并的不计入），不会自动处置：变更请求可以由有合并权的成员在变更请求页关闭；分支保持原状、内容不丢，分支移交随后提供':
-    'They have {v0} branches and {v1} change requests in progress (merged ones are not counted). Nothing is handled automatically: a member with merge permission can close the change requests on the change requests page; branches stay as they are with their content intact, and handing them over will be provided later',
+  '名下有 {v0} 条进行中的分支、{v1} 条进行中的变更请求（已合并的不计入），不会自动处置：变更请求可以由有合并权的成员在变更请求页关闭；这些分支可以由管理员移交给其他成员，处置之前保持原状、内容不丢':
+    'They have {v0} branches and {v1} change requests in progress (merged ones are not counted). Nothing is handled automatically: a member with merge permission can close the change requests on the change requests page; an admin can hand these branches over to other members, and until then they stay as they are with their content intact',
   确认移除: 'Remove member',
   '把链接发给 {v0}；对方用这个邮箱登录后即可接受邀请，链接 7 天内有效。':
     'Send this link to {v0}; they can accept after signing in with that email. The link is valid for 7 days.',
@@ -838,6 +838,28 @@ export const collaborationEnglish: Record<string, string> = {
   暂无成员在线: 'No one is online',
   '正在查看变更请求：{v0}': 'Viewing change request: {v0}',
   '正在查看记录：{v0}': 'Viewing record: {v0}',
+  '在分支「{v0}」上': 'On branch “{v0}”',
+  // 顶栏通知铃铛与待我审核（ADMIN-US-265）
+  调整人: 'Changed by',
+  原角色: 'Previous role',
+  新角色: 'New role',
+  原档: 'Previous level',
+  新档: 'New level',
+  离开者: 'Member who left',
+  进行中的分支: 'Branches in progress',
+  进行中的变更请求: 'Change requests in progress',
+  '{v0} 条未读通知': '{v0} unread notifications',
+  筛选通知: 'Filter notifications',
+  '离线：显示的是 {v0} 读到的通知': 'Offline: showing notifications read at {v0}',
+  联网后显示通知: 'Notifications appear once you are online',
+  '正在读取待我审核的变更请求…': 'Loading change requests awaiting your review…',
+  '读取于 {v0}': 'Read at {v0}',
+  没有待你审核的变更请求: 'No change requests are waiting for your review',
+  变更请求分组: 'Change request groups',
+  我发起的: 'Opened by me',
+  你还没有发起过变更请求: 'You have not opened any change requests',
+  还没有变更请求: 'No change requests yet',
+  离线时无法显示在线成员: 'Online members are unavailable while offline',
   没有数据变化: 'No data changes',
   关闭提示: 'Dismiss',
   主干历史: 'Main history',
@@ -1277,8 +1299,8 @@ export const collaborationEnglish: Record<string, string> = {
   '此设备有 {v0} 项未推送的修改：退出后锁定保留在此设备、不会上传，也不能再导出；确认之前可以导出修改清单':
     'This device has {v0} unpushed changes: after you leave they stay locked on this device, are not uploaded and can no longer be exported; you can export the change list before confirming',
   此设备没有未推送的修改: 'This device has no unpushed changes',
-  '你名下有 {v0} 条进行中的分支、{v1} 条进行中的变更请求（已合并的不计入），不会自动处置：变更请求可以由有合并权的成员在变更请求页关闭；分支保持原状、内容不丢，分支移交随后提供':
-    'You have {v0} branches and {v1} change requests in progress (merged ones not counted); they are not handled automatically: a member with merge permission can close the change requests on the change request page; the branches stay as they are with nothing lost, and branch handover comes later',
+  '你名下有 {v0} 条进行中的分支、{v1} 条进行中的变更请求（已合并的不计入），不会自动处置：变更请求可以由有合并权的成员在变更请求页关闭；这些分支可以由管理员移交给其他成员，处置之前保持原状、内容不丢':
+    'You have {v0} branches and {v1} change requests in progress (merged ones not counted); they are not handled automatically: a member with merge permission can close the change requests on the change request page; an admin can hand these branches over to other members, and until then they stay as they are with nothing lost',
   你名下没有进行中的分支与变更请求: 'You have no branches or change requests in progress',
   '{v0}没有送达：退出后不会再发出': 'The {v0} was not delivered: it will not be sent again after you leave',
   '此浏览器有 {v0} 个标签页开着工作台，确认后都会离开':
@@ -1300,8 +1322,32 @@ export const collaborationEnglish: Record<string, string> = {
   '有 {v0} 条发往云端的请求核对不出结果：先联网确认这几条的结果，再退出工作台':
     'The result of {v0} requests sent to the cloud cannot be checked: go online and confirm their results first, then leave the workbench',
   '{v0} 已退出工作台': '{v0} left the workbench',
-  '名下有 {v0} 条进行中的分支、{v1} 条进行中的变更请求：变更请求可以在变更请求页关闭；分支保持原状、内容不丢，分支移交随后提供':
-    'They have {v0} branches and {v1} change requests in progress: the change requests can be closed on the change request page; the branches stay as they are with nothing lost, and branch handover comes later',
+  '名下有 {v0} 条进行中的分支、{v1} 条进行中的变更请求：变更请求可以在变更请求页关闭；这些分支可以由管理员移交给其他成员，处置之前保持原状、内容不丢':
+    'They have {v0} branches and {v1} change requests in progress: the change requests can be closed on the change request page; an admin can hand these branches over to other members, and until then they stay as they are with nothing lost',
+  '{v0} 已被移出工作台': '{v0} was removed from the workbench',
+  逐条处置: 'Handle one by one',
+  名下已没有进行中的分支与变更请求: 'No branches or change requests in progress remain under their name',
+  '分支「{v0}」': 'Branch “{v0}”',
+  '变更请求「{v0}」': 'Change request “{v0}”',
+  关闭变更请求需要合并权: 'Closing a change request needs merge permission',
+  关闭变更请求: 'Close change request',
+  '移交自 {v0}': 'Handed over from {v0}',
+  '分支已移交给 {v0}，此后的修改不能推送到它':
+    'The branch was handed over to {v0}; later changes cannot be pushed to it',
+  '分支「{v0}」已移交给 {v1}，此设备上还有 {v2} 项未推送的修改：另存为新分支，或放弃这些修改':
+    'Branch “{v0}” was handed over to {v1}, and this device still has {v2} unpushed changes: save them as a new branch, or discard them',
+  '覆盖了主干的更新：主干值「{v0}」，{v1}，{v2} {v3}': 'Overrides a main update: main value “{v0}”, {v1}, {v2} {v3}',
+  '覆盖了主干的更新：主干值「{v0}」': 'Overrides a main update: main value “{v0}”',
+  更新时新增: 'Added during update',
+  '取值与更新前不同：更新前「{v0}」': 'Differs from before the update: before “{v0}”',
+  只看带标注的: 'Only flagged changes',
+  '这条分支在首次推送前更新过，没有可供比对的云端版本':
+    'This branch was updated before its first push, so there is no cloud version to compare with',
+  与更新前的修改一致: 'Same changes as before the update',
+  '与更新前相比：更新时新增 {v0} 处、消失 {v1} 处、取值不同 {v2} 处':
+    'Compared with before the update: {v0} added during update, {v1} gone, {v2} with a different value',
+  '{v0}：更新前「{v1}」': '{v0}: before “{v1}”',
+  '{v0} 的「{v1}」': '“{v1}” of {v0}',
   '你已退出工作台，账号仍保持登录。': 'You left the workbench and are still signed in.',
   '工作台里只剩你一名成员，不能退出：先邀请一名成员并让他接任管理员':
     'You are the only member left in the workbench and cannot leave: invite a member first and make them the admin',

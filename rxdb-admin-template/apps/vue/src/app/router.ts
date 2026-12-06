@@ -3,6 +3,7 @@ import {
   deliveredSpaceRoutes,
   legacyWorkbenchPath,
   localDataPath,
+  retiredSpaceRoutes,
   workbenchHome
 } from '@rxdb-admin-template/collaboration/auth';
 import { ref, type Component } from 'vue';
@@ -63,6 +64,8 @@ export const routes: RouteRecordRaw[] = [
       ...deliveredSpaceRoutes
         .filter(route => route.section !== 'entities')
         .map(route => ({ path: route.path, component: { render: () => null } })),
+      // 下线的段（ADMIN-US-265：通知并进顶栏铃铛）：旧地址转到清单给出的页面
+      ...retiredSpaceRoutes.map(route => ({ path: route.path, redirect: route.redirect })),
       // 登记进工作台的自定义页面（ADMIN-US-242 AC#6）：站点根下的 /<段名>，渲染在工作台库的出口里
       ...SPACE_PAGES.map(page => ({ path: page.segment, component: orUnreachable(page.load) }))
     ]

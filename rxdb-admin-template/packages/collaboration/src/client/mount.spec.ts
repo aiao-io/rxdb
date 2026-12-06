@@ -1,6 +1,6 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CollaborationError, type Identity, type InvitationPreview, type Notice } from '../model.js';
+import { CollaborationError, type Identity, type InvitationPreview } from '../model.js';
 import { snapshotGrants, spaceFeatureState } from '../space-features.js';
 import type { SpaceLoadState, WorkspaceEntry } from './controller.js';
 import { modal } from './elements.js';
@@ -243,7 +243,6 @@ const h = vi.hoisted(() => {
     perform: undefined as ((work: () => Promise<unknown>) => Promise<void>) | undefined,
     /** 「还不是成员」页的粘贴框解析成功之后调的函数（挂载方传给邀请入口的）。 */
     openInvitation: undefined as ((link: string) => void) | undefined,
-    openNotice: undefined as ((notice: Notice) => void) | undefined,
     /** 历史页拿到的「打开这次合并的变更请求」（ADMIN-US-275 AC#2）。 */
     openChangeRequest: undefined as ((prId: string) => void) | undefined,
     /** 成员页拿到的应用内跳转（确认框里「去调整审批阶段」用，ADMIN-US-241）。 */
@@ -359,14 +358,6 @@ vi.mock('./my-changes.js', () => ({
     };
   },
   myChangesPath: (tab: string) => (tab === 'history' ? '/my-changes?tab=history' : '/my-changes')
-}));
-vi.mock('./notifications-view.js', () => ({
-  notificationsView: (_controller: unknown, _perform: unknown, open: (notice: Notice) => void) => {
-    h.openNotice = open;
-    const node = document.createElement('div');
-    node.dataset['view'] = 'notifications';
-    return node;
-  }
 }));
 /** 离线外壳的替身（ADMIN-US-239）：版本固定，就绪标记记在内存里，`cached` 决定缓存成功、跳过还是失败。 */
 const offline = vi.hoisted(() => ({ ready: new Set<string>(), result: 'cached' as 'cached' | 'skipped' | 'failed' }));
@@ -749,36 +740,12 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     await settle();
     expect(page.route.navigate).toHaveBeenLastCalledWith('/entities');
   });
-  it('界面里选中别的变更请求、打开分支或从通知点进来时把地址带过去', async () => {
+  it('界面里选中别的变更请求或打开分支时把地址带过去', async () => {
     const { controller, prs, route } = await inPullRequest();
     prs.show('p2');
     controller.changed();
     await settle();
     expect(route.navigate).toHaveBeenLastCalledWith('/changes/p2');
-    route.go('/notifications');
-    h.openNotice!({ id: 'n1', prId: 'p1', threadId: null } as unknown as Notice);
-    controller.changed();
-    await settle();
-    expect(route.navigate).toHaveBeenLastCalledWith('/changes/p1');
-  });
-  it('点开邀请被拒绝的通知进入「邀请记录」，不选变更请求（ADMIN-US-245）', async () => {
-    const { controller, prs, route } = setup(member, '/notifications');
-    await settle();
-    h.openNotice!({
-      id: 'n1',
-      userId: 'alice',
-      prId: null,
-      threadId: null,
-      candidateId: null,
-      read: false,
-      at: 1,
-      kind: 'invite-declined',
-      details: { invitationId: 'i1' }
-    });
-    controller.changed();
-    await settle();
-    expect(route.navigate).toHaveBeenLastCalledWith('/invitations');
-    expect(prs.selected).toBeNull();
   });
   it('登记进工作台的自定义页面（ADMIN-US-242 AC#6）：协作界面只渲染实体页上方的上下文区，不把地址带回实体页', async () => {
     const page = setup(member, '/entities');
@@ -818,28 +785,12 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     h.membersNavigate!('/protection');
     expect(route.navigate).toHaveBeenLastCalledWith('/protection');
   });
-  it('主干保护页拿到应用内跳转（合格审核者不足时去邀请成员）；主干保护变更的通知让管理员进入主干保护页，其他成员留在通知页（ADMIN-US-243）', async () => {
+  it('主干保护页拿到应用内跳转（合格审核者不足时去邀请成员，ADMIN-US-243）', async () => {
     const page = setup(member, '/protection');
     await settle();
     expect(page.view()).toBe('protection');
     h.protectionNavigate!('/invite');
     expect(page.route.navigate).toHaveBeenLastCalledWith('/invite');
-    const notice = { id: 'n1', kind: 'protection', prId: null, threadId: null } as unknown as Notice;
-    page.route.go('/notifications');
-    await settle();
-    h.openNotice!(notice);
-    page.controller.changed();
-    await settle();
-    expect(page.route.navigate).toHaveBeenLastCalledWith('/protection');
-    h.state.grants = { status: 'known', permissions: ['read', 'edit', 'comment'] };
-    page.route.go('/notifications');
-    await settle();
-    page.route.navigate.mockClear();
-    h.openNotice!(notice);
-    page.controller.changed();
-    await settle();
-    expect(page.view()).toBe('notifications');
-    expect(page.route.navigate).not.toHaveBeenCalled();
   });
   it('读不到部署的工作区：清单还没读到时不下结论；此设备没有副本是「还不是成员」页，留有副本是无权访问页，两页都带粘贴邀请链接的框与落地卡片（ADMIN-US-240、ADMIN-US-245）', async () => {
     const page = setup(controller => {
@@ -1250,7 +1201,7 @@ describe('离线打开工作台地址（ADMIN-US-237 AC#5）', () => {
     expect(page.route.navigate).not.toHaveBeenCalled();
   });
   // 邀请成员与邀请记录（ADMIN-US-245）读的是云端的工作区快照：离线冷启动时没有，同样写明需要联网，不停在载入中
-  it.each(['/changes', '/history', '/notifications', '/invite', '/invitations'])(
+  it.each(['/changes', '/history', '/invite', '/invitations'])(
     '离线冷启动打开依赖云端的页面（%s）：显示统一的「需要联网」说明，不显示载入中、不发请求（ADMIN-US-239）',
     async path => {
       const page = setup(offline(true), path);
@@ -1633,13 +1584,12 @@ describe('打字期间的重绘', () => {
   });
 });
 
-describe('点开通知定位讨论线程', () => {
+describe('按地址上的讨论标识定位讨论线程（ADMIN-US-265：通知的去向是 /changes/:id?thread=<讨论>）', () => {
   it('线程要等 PR 详情加载完才出现：出现之后的那次重绘再滚动过去，只滚一次', async () => {
     const { controller, prs, route } = await inPullRequest();
     const scroll = vi.fn();
     window.HTMLElement.prototype.scrollIntoView = scroll;
-    route.go('/notifications');
-    h.openNotice!({ id: 'n1', prId: 'p1', threadId: 'th1' } as Notice);
+    route.go('/changes/p1?thread=th1');
     controller.changed();
     await settle();
     expect(scroll).not.toHaveBeenCalled();
@@ -1653,40 +1603,40 @@ describe('点开通知定位讨论线程', () => {
   });
   it('线程还没出现就离开了这个 PR 的讨论：放弃定位', async () => {
     const { controller, prs, route } = await inPullRequest();
-    route.go('/notifications');
-    h.openNotice!({ id: 'n1', prId: 'p1', threadId: 'th1' } as Notice);
+    route.go('/changes/p1?thread=th1');
     controller.changed();
     await settle();
     route.go('/history');
     expect(prs.focusThread).toBeNull();
   });
+  it('刷新（按同一地址重新挂载）之后仍定位到同一条讨论', async () => {
+    h.state.threads = ['th1'];
+    const scroll = vi.fn();
+    window.HTMLElement.prototype.scrollIntoView = scroll;
+    const page = setup(member, '/changes/p1?thread=th1');
+    await settle();
+    page.controller.changed();
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect(document.activeElement?.id).toBe('thread-th1');
+  });
 });
 
 describe('变更请求页一屏之后的打开与定位（ADMIN-US-263 步骤三）', () => {
-  it('点开带讨论的通知（被提及）：选中那条变更请求、不指定页签，定位到那条讨论并把焦点移到它上面；不带讨论的（已合并）只选中、不定位', async () => {
-    const { controller, prs, route, view } = await inPullRequest();
+  it('打开带讨论标识的地址（被提及的通知）：选中那条变更请求，定位到那条讨论并把焦点移到它上面；不带讨论的（已合并）只选中、不定位', async () => {
+    const { controller, prs, route } = await inPullRequest();
     const scroll = vi.fn();
     window.HTMLElement.prototype.scrollIntoView = scroll;
-    route.go('/notifications');
-    h.openNotice!({ id: 'n1', kind: 'mentioned', prId: 'p1', threadId: 'th1' } as Notice);
-    expect(prs.shown.at(-1)).toEqual(['p1', null]);
-    expect(prs.focusThread).toBe('th1');
     h.state.threads = ['th1'];
+    route.go('/changes/p1?thread=th1');
     controller.changed();
-    // 地址还停在通知页：这次重绘之后地址跟上（下一个微任务导航、整页重绘），在那次重绘之前定位的焦点会随重绘丢到 body，所以先不定位
-    expect(prs.focusThread).toBe('th1');
     await settle();
-    expect(route.state).toEqual({ section: 'changes', changeId: 'p1', search: '' });
-    expect(view()).toBe('prs');
-    // 通知列表已被变更请求页替换：地址跟上之后的那次重绘把焦点移到那条讨论上，键盘与读屏从这里接着读（AC#8「打开后落在这条讨论上」）
     expect(document.activeElement?.id).toBe('thread-th1');
     expect(scroll).toHaveBeenCalledTimes(1);
     expect(prs.focusThread).toBeNull();
     // 定位只做一次：之后的重绘不再滚动、不再抢焦点
     controller.changed();
     expect(scroll).toHaveBeenCalledTimes(1);
-    route.go('/notifications');
-    h.openNotice!({ id: 'n2', kind: 'merged', prId: 'p2', threadId: null } as Notice);
+    route.go('/changes/p2');
     expect(prs.shown.at(-1)).toEqual(['p2', null]);
     expect(prs.focusThread).toBeNull();
   });
@@ -1767,11 +1717,9 @@ describe('变更请求页一屏之后的打开与定位（ADMIN-US-263 步骤三
     h.state.mergeButtons = 2;
     controller.changed();
     expect(document.activeElement).toBe(document.body);
-    // 键盘停在合并按钮上时点开一条定位到这里讨论的通知：这次重绘里通知定位已把焦点移到讨论，不再抢回合并按钮
-    route.go('/notifications');
-    route.go('/changes/p1');
+    // 键盘停在合并按钮上时打开一条定位到这里讨论的通知（地址带讨论标识）：这次重绘里定位已把焦点移到讨论，不再抢回合并按钮
     focusMerge(1);
-    h.openNotice!({ id: 'n1', kind: 'mentioned', prId: 'p1', threadId: 'th1' } as Notice);
+    route.go('/changes/p1?thread=th1');
     controller.changed();
     expect(document.activeElement?.id).toBe('thread-th1');
   });

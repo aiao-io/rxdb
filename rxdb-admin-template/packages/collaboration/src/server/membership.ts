@@ -5,6 +5,7 @@ import {
   type Identity,
   type Invitation,
   type Member,
+  type OwnedWork,
   type Permission,
   type Stage,
   type Workspace
@@ -88,10 +89,12 @@ export function membershipCommand(
     );
     // 结果带上变更前的权限集合与启用状态：审计详情与回执都保存它，能还原「原角色 → 新角色」（ADMIN-US-233、ADMIN-US-259 读同一份）
     const before = { previousPermissions: [...member.permissions], previousActive: member.active };
+    const removed = effective(member, 'read') && !(command.active && command.permissions.includes('read'));
     member.active = command.active;
     member.permissions = [...command.permissions];
     member.generation++;
     noticeRoleChange(state, user, member, before.previousActive ? before.previousPermissions : null, env);
+    if (removed) noticeLeftover(state, member, ownedOf(state, member.id), env, user.id);
     return { userId: member.id, generation: member.generation, ...before };
   }
   if (command.type === 'leave') return leave(state, user, env);
@@ -111,9 +114,7 @@ export function membershipCommand(
  */
 function leave(state: Workspace, user: Identity, env: Environment) {
   const member = authorize(state, user, 'read');
-  const owned = state.owned?.[user.id];
-  // 加载器没读名下的工作说明命令的加载清单与引擎不一致，按内部错误处理
-  if (!owned) throw new Error(`The owned work of ${user.id} was not loaded for the leave command`);
+  const owned = ownedOf(state, user.id);
   demand(
     Object.values(state.members).some(item => item.id !== user.id && effective(item, 'read')),
     'state',
@@ -128,10 +129,36 @@ function leave(state: Workspace, user: Identity, env: Environment) {
   member.active = false;
   member.permissions = [];
   member.generation++;
-  const details = { userId: user.id, email: member.email, branches: owned.branches, requests: owned.requests };
-  const managers =
-    owned.branches + owned.requests ? Object.values(state.members).filter(item => effective(item, 'manage')) : [];
-  for (const manager of managers)
+  noticeLeftover(state, member, owned, env);
+  return { userId: user.id, generation: member.generation, previousPermissions, ...owned };
+}
+/** 加载器按成员计数读出的名下进行中的工作；没读时说明命令的加载清单与引擎不一致，按内部错误处理。 */
+function ownedOf(state: Workspace, userId: string): OwnedWork {
+  const owned = state.owned?.[userId];
+  if (!owned) throw new Error(`The owned work of ${userId} was not loaded`);
+  return owned;
+}
+/**
+ * 成员离开后的遗留通知（ADMIN-US-272 退出、ADMIN-US-254 AC#16 被移出）：名下还有进行中的分支或变更请求时，给此刻全部持有成员管理权的
+ * 有效成员各写一条 `member-left`（含执行移出的管理员本人：这是待办，不是告知），详情是离开者的标识与当时的邮箱、两个数，被移出时另带
+ * 执行移出的管理员；两个数都为 0 时不写。
+ */
+function noticeLeftover(
+  state: Workspace,
+  member: Member,
+  owned: OwnedWork,
+  env: Environment,
+  removedBy?: string
+): void {
+  if (!owned.branches && !owned.requests) return;
+  const details = {
+    userId: member.id,
+    email: member.email,
+    branches: owned.branches,
+    requests: owned.requests,
+    ...(removedBy === undefined ? {} : { removedBy })
+  };
+  for (const manager of Object.values(state.members).filter(item => effective(item, 'manage')))
     state.notifications.push({
       id: env.id(),
       userId: manager.id,
@@ -143,7 +170,6 @@ function leave(state: Workspace, user: Identity, env: Environment) {
       kind: 'member-left',
       details: { ...details }
     });
-  return { userId: user.id, generation: member.generation, previousPermissions, ...owned };
 }
 /** 阶段配置的服务端校验：标识不重复、人数是 1～100 的整数、前置阶段排在前面、指定审核人是有效且持有审核权的成员。 */
 function assertStages(state: Workspace, stages: readonly Stage[]): void {

@@ -1,7 +1,7 @@
 import { renewEntityWriteExpectations } from '@aiao/rxdb-model';
 import { computeCommitExchangeRecordFingerprint } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { createClient, type Session } from '@supabase/supabase-js';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { taskCommit } from '../commit.testing.js';
 import {
   CollaborationError,
@@ -16,6 +16,7 @@ import {
   type Records,
   type WorkspaceSummary
 } from '../model.js';
+import { CollaborationReader } from '../reader.js';
 import { assetSchema, diffAssets } from '../schema.testing.js';
 import { legacyMerge } from '../server/legacy-merge.testing.js';
 import { MemoryWorkspace } from '../server/memory.testing.js';
@@ -151,6 +152,10 @@ async function setup(coordinate?: SpaceCoordinator, opts: { readonly noDocument?
   await controller.openTask('task');
   return { controller, storage, ledger, space, exchange, databases, database: databases.of() };
 }
+// 待我审核（ADMIN-US-265）随每份团队页重读：多数用例的团队页是替身，读取函数同样给替身（空），专门的用例另行改写
+beforeEach(() => {
+  vi.spyOn(CollaborationReader.prototype, 'reviewInbox').mockResolvedValue([]);
+});
 afterEach(() => {
   vi.useRealTimers();
   controllers.splice(0).forEach(c => c.dispose());
@@ -3228,12 +3233,14 @@ const detailFor = (prId: string, candidates: string[] = []): PullRequestDetail =
         conflicts: [],
         checks: [],
         actorId: 'alice',
-        at: 1
+        at: 1,
+        overrides: []
       }
     ])
   ),
   reviews: [],
   threads: [],
+  comparisons: [],
   governance: {
     prId,
     blockers: [],
@@ -3599,28 +3606,83 @@ describe('Realtime Presence 与撤权（ADMIN-US-219 AC#3、AC#4）', () => {
       head: root
     });
     status('SUBSCRIBED');
-    expect(channel.track).toHaveBeenCalledWith({ userId: 'alice', prId: 'pr', recordId: null });
+    expect(channel.track).toHaveBeenCalledWith({ userId: 'alice', prId: 'pr', recordId: null, branchId: 'task' });
     presence({
-      s1: [{ userId: 'alice', prId: 'pr', recordId: null }],
-      s2: [{ userId: 'stranger', prId: null, recordId: null }]
+      s1: [{ userId: 'alice', prId: 'pr', recordId: null, branchId: null }],
+      s2: [{ userId: 'stranger', prId: null, recordId: null, branchId: null }]
     });
-    expect(controller.snapshot!.presence).toEqual([{ userId: 'alice', sessionId: 's1', prId: 'pr', recordId: null }]);
+    expect(controller.snapshot!.presence).toEqual([
+      { userId: 'alice', sessionId: 's1', prId: 'pr', recordId: null, branchId: null }
+    ]);
+  });
+  it('在线成员所在的分支不在团队页里时按标识补读一次（ADMIN-US-254 AC#2）：之后的团队页带上它，同一标识不再重读；打开着的已登记分支随位置上报', async () => {
+    const { controller, presence, status, channel, team } = await joined();
+    vi.spyOn(controller.reader, 'version').mockResolvedValue({
+      revision: controller.snapshot!.revision,
+      auditCount: 1,
+      head: root
+    });
+    status('SUBSCRIBED');
+    expect(channel.track).toHaveBeenLastCalledWith({ userId: 'alice', prId: null, recordId: null, branchId: 'task' });
+    controller.snapshot = {
+      ...controller.snapshot!,
+      members: [
+        ...controller.snapshot!.members,
+        { id: 'bob', email: 'bob@example.test', permissions: ['read', 'edit'], generation: 1, active: true }
+      ]
+    };
+    team.mockClear();
+    // 自己所在的分支不为它重读（本机有名称）
+    presence({ s1: [{ userId: 'alice', prId: null, recordId: null, branchId: 'task-mine-new' }] });
+    await Promise.resolve();
+    expect(team).not.toHaveBeenCalled();
+    presence({ s2: [{ userId: 'bob', prId: null, recordId: null, branchId: 'task-colleague' }] });
+    await vi.waitFor(() => expect(team).toHaveBeenCalledTimes(1));
+    expect(team.mock.calls[0][2].taskIds).toContain('task-colleague');
+    expect(team.mock.calls[0][2].taskIds).not.toContain('task-mine-new');
+    presence({ s2: [{ userId: 'bob', prId: 'pr', recordId: null, branchId: 'task-colleague' }] });
+    await Promise.resolve();
+    expect(team).toHaveBeenCalledTimes(1);
+  });
+  it('待我审核（ADMIN-US-265）：每份新的团队页之后读一次读取函数，窗口之外的按标识带进团队页；离线时不读、保留上次的结果与读取时间', async () => {
+    const inbox = vi.mocked(CollaborationReader.prototype.reviewInbox);
+    inbox.mockResolvedValue(['pr-far']);
+    const { controller, team, signal, revision } = await joined();
+    await vi.waitFor(() => expect(controller.reviewInbox?.ids).toEqual(['pr-far']));
+    const readAt = controller.reviewInbox!.readAt;
+    await controller.refresh();
+    expect(team.mock.calls.at(-1)![2].prIds).toContain('pr-far');
+    // 修订号前进（例如有人批准）之后重读
+    inbox.mockClear();
+    inbox.mockResolvedValue([]);
+    vi.spyOn(controller.reader, 'version').mockResolvedValue({ revision: revision + 1, auditCount: 1, head: root });
+    signal({ revision: revision + 1, kinds: ['details'], prIds: ['pr-far'] });
+    await vi.waitFor(() => expect(controller.reviewInbox?.ids).toEqual([]));
+    // 离线：不读，结果与读取时间保留
+    inbox.mockClear();
+    controller.online = false;
+    signal({ revision: revision + 2, kinds: ['details'], prIds: [] });
+    await Promise.resolve();
+    expect(inbox).not.toHaveBeenCalled();
+    expect(controller.reviewInbox!.readAt).toBeGreaterThanOrEqual(readAt);
   });
   it('Presence 同步只在可见的在线列表变化时重绘：重复同步与非成员会话进出不重绘', async () => {
     const { controller, presence } = await joined();
     const redraws = vi.fn();
     controller.addEventListener('change', redraws);
-    presence({ s1: [{ userId: 'alice', prId: 'pr', recordId: null }] });
+    presence({ s1: [{ userId: 'alice', prId: 'pr', recordId: null, branchId: null }] });
     expect(redraws).toHaveBeenCalledTimes(1);
-    presence({ s1: [{ userId: 'alice', prId: 'pr', recordId: null }] });
+    presence({ s1: [{ userId: 'alice', prId: 'pr', recordId: null, branchId: null }] });
     presence({
-      s1: [{ userId: 'alice', prId: 'pr', recordId: null }],
-      s2: [{ userId: 'stranger', prId: null, recordId: null }]
+      s1: [{ userId: 'alice', prId: 'pr', recordId: null, branchId: null }],
+      s2: [{ userId: 'stranger', prId: null, recordId: null, branchId: null }]
     });
     expect(redraws).toHaveBeenCalledTimes(1);
-    presence({ s1: [{ userId: 'alice', prId: 'pr', recordId: 'r1' }] });
+    presence({ s1: [{ userId: 'alice', prId: 'pr', recordId: 'r1', branchId: null }] });
     expect(redraws).toHaveBeenCalledTimes(2);
-    expect(controller.snapshot!.presence).toEqual([{ userId: 'alice', sessionId: 's1', prId: 'pr', recordId: 'r1' }]);
+    expect(controller.snapshot!.presence).toEqual([
+      { userId: 'alice', sessionId: 's1', prId: 'pr', recordId: 'r1', branchId: null }
+    ]);
   });
   it('他人被撤权时立即移出在线列表；自己被撤权时立即锁定团队并离开频道，账号保持登录（不退出全局会话）', async () => {
     const { controller, presence, revoke, auth } = await joined();
@@ -3632,8 +3694,8 @@ describe('Realtime Presence 与撤权（ADMIN-US-219 AC#3、AC#4）', () => {
       ]
     };
     presence({
-      s1: [{ userId: 'alice', prId: null, recordId: null }],
-      s2: [{ userId: 'bob', prId: null, recordId: null }]
+      s1: [{ userId: 'alice', prId: null, recordId: null, branchId: null }],
+      s2: [{ userId: 'bob', prId: null, recordId: null, branchId: null }]
     });
     expect(controller.snapshot!.presence.map(item => item.userId)).toEqual(['alice', 'bob']);
     revoke(['bob']);
@@ -3893,8 +3955,8 @@ describe('评审回归：同步、回执、离线读取、通知修订号、撤�
     const members = [...controller.snapshot!.members, bob];
     controller.snapshot = { ...controller.snapshot!, members };
     presence({
-      s1: [{ userId: 'alice', prId: null, recordId: null }],
-      s2: [{ userId: 'bob', prId: null, recordId: null }]
+      s1: [{ userId: 'alice', prId: null, recordId: null, branchId: null }],
+      s2: [{ userId: 'bob', prId: null, recordId: null, branchId: null }]
     });
     revoke(['bob']);
     const online = () => controller.snapshot!.presence.map(item => item.userId);

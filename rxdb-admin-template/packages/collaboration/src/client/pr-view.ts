@@ -32,12 +32,14 @@ import {
   type Records,
   type Resolution,
   type Review,
+  type SchemaManifest,
   type Task,
   type Thread
 } from '../model.js';
+import type { CompareMark } from '../overrides.js';
 import { previewState, type PreviewNow } from '../preview.js';
 import { protectionOf } from '../protection.js';
-import { mergeRecords } from '../records.js';
+import { mergeRecords, rowAt } from '../records.js';
 import { schemaModel, systemFieldOf } from '../schema.js';
 import type { SpaceFeatureKey } from '../space-features.js';
 import { auditSentence, describeAudit } from './audit-text.js';
@@ -76,7 +78,24 @@ import { sendSubmit, submitStopped, type SubmitAgain, type SubmitOutcome } from 
 import { confirmSubmit } from './submit-dialog.js';
 import type { SyncBranch } from './sync-workbench.js';
 import { tx } from './translate.js';
+import { compareSummaryNode, flagFilter, latestComparison, traceFlags } from './update-trace.js';
 
+/** 变更请求列表的三组（ADMIN-US-265）：待我审核、我发起的、全部。 */
+export const changeRequestGroups = ['review', 'mine', 'all'] as const;
+/** 变更请求列表的分组，见 {@link changeRequestGroups}。 */
+export type ChangeRequestGroup = (typeof changeRequestGroups)[number];
+/** 分组名（中文原文，经词条表翻译）：用「我发起的」，不用「提交」一词（术语表里它已让位给「版本」）。 */
+const changeRequestGroupLabels: Readonly<Record<ChangeRequestGroup, string>> = {
+  review: '待我审核',
+  mine: '我发起的',
+  all: '全部'
+};
+/** 分组为空时的说明。 */
+const changeRequestGroupEmpty: Readonly<Record<ChangeRequestGroup, string>> = {
+  review: '没有待你审核的变更请求',
+  mine: '你还没有发起过变更请求',
+  all: '还没有变更请求'
+};
 /** PR 状态在界面上的写法：文字、徽标颜色与图标。 */
 export const prStatus: Record<PullRequest['status'], { label: string; tone: BadgeTone; icon: IconName }> = {
   draft: { label: '未送审', tone: 'ghost', icon: 'git-pull-request-draft' },
@@ -194,6 +213,8 @@ export class PullRequestView {
   private refreshing: string | null = null;
   /** 检查定位（ADMIN-US-255 AC#7）：点了哪条检查，改动里的差异表高亮那条记录的那个字段。 */
   private located: { readonly prId: string; readonly recordId: string; readonly field: string | null } | null = null;
+  /** 打开了「只看带标注的」的合并预览（ADMIN-US-257 步骤三），按预览标识 */
+  private readonly onlyFlagged = new Set<string>();
   /** 改动行上打开着的评论框（ADMIN-US-263 AC#8）：哪条变更请求的哪条记录、哪个字段（`null` 为整条记录）。 */
   private composer: { readonly prId: string; readonly recordId: string; readonly field: string | null } | null = null;
   /** 下一次画出时要展开「版本与历史合并预览」的变更请求（从历史页打开，ADMIN-US-275 AC#2）；展开一次即清掉。 */
@@ -204,6 +225,8 @@ export class PullRequestView {
   private conflictDialog: { readonly prId: string; readonly dialog: ConflictDialog } | null = null;
   selectedRecord: string | null = null;
   filter = 'all';
+  /** 列表显示的分组（ADMIN-US-265）；缺省「全部」。 */
+  group: ChangeRequestGroup = 'all';
   focusThread: string | null = null;
   /** 选中的变更请求。换成另一条（含从没有选中到选中）即「打开」，打开即重算随之为它武装一次。 */
   get selected(): string | null {
@@ -260,6 +283,11 @@ export class PullRequestView {
   private who(id: string | null | undefined): string {
     return personName(this.controller.snapshot?.members ?? [], id, this.controller.user);
   }
+  /**
+   * 列表（ADMIN-US-265）：分三组——待我审核（服务端读取函数的结果，与铃铛的筛选、概览的数量同一份）、我发起的、全部，分组按钮上写各组的
+   * 条数（`change-request-group`，`data-group`、`data-count`、`aria-pressed`）。「全部」按时间倒序；无需审核档一键合并产生的变更请求照常列在
+   * 「我发起的」「全部」里。待我审核还没读到时写明正在读取，离线时显示上次读到的结果。
+   */
   private list(): HTMLElement {
     const data = this.controller.snapshot!;
     const view = section('变更请求', { icon: 'git-pull-request', description: '分支推送后发起，审核并通过检查后合并' });
@@ -267,37 +295,21 @@ export class PullRequestView {
       view.append(
         element('p', '还没有变更请求：分支推送之后，在「我的修改」页或分支菜单里送审', 'text-sm text-base-content/70')
       );
+    const groups = this.groups();
+    const tabs = element('div', '', 'join w-full');
+    tabs.setAttribute('role', 'group');
+    tabs.setAttribute('aria-label', tx('变更请求分组'));
+    for (const key of changeRequestGroups) tabs.append(this.groupButton(key, groups[key]));
+    view.append(tabs);
+    const shown = groups[this.group];
+    if (shown === null) view.append(element('p', '正在读取待我审核的变更请求…', 'text-sm text-base-content/70'));
+    else if (!shown.length && data.prs.length)
+      view.append(element('p', changeRequestGroupEmpty[this.group], 'text-sm text-base-content/70'));
     const list = element('ul', '', 'menu w-full gap-1 p-0');
-    for (const pr of [...data.prs].reverse()) {
-      const status = prStatus[pr.status];
-      const node = element('button', '', pr.id === this.selected ? 'menu-active items-start' : 'items-start');
-      node.type = 'button';
-      if (pr.id === this.selected) node.setAttribute('aria-current', 'true');
-      // 可访问名称是「标题 · 状态」：中间的分隔符只给读屏器
-      node.append(
-        icon(status.icon, 'mt-0.5 size-4'),
-        userElement('span', pr.title, 'min-w-0 flex-1 break-words'),
-        element('span', ' · ', 'sr-only', true),
-        badge(status.label, status.tone)
-      );
-      node.addEventListener('click', () => {
-        this.selected = pr.id;
-        this.selectedRecord = null;
-        this.render();
-      });
-      const item = element('li');
-      item.append(node);
-      // 预览待刷新（ADMIN-US-262）：标记放在列表项按钮之外，名称仍是「标题 · 状态」，读屏经 aria-describedby 读出
-      if (this.listStale(pr)) {
-        const marker = staleMarker(pr, 'list');
-        marker.classList.add('ms-9', 'mb-1');
-        node.setAttribute('aria-describedby', marker.id);
-        item.append(marker);
-      }
-      list.append(item);
-    }
+    list.dataset['group'] = this.group;
+    for (const pr of shown ?? []) list.append(this.listItem(pr));
     view.append(list);
-    if (data.earlier.prs)
+    if (data.earlier.prs && this.group !== 'review')
       view.append(
         button('加载更早的变更请求', () => this.perform(() => this.controller.loadEarlierPrs()), false, {
           tone: 'ghost',
@@ -305,6 +317,62 @@ export class PullRequestView {
         })
       );
     return view;
+  }
+  /** 三组各自的变更请求（新的在上）；待我审核还没读到时为 null。 */
+  private groups(): Record<ChangeRequestGroup, PullRequest[] | null> {
+    const data = this.controller.snapshot!;
+    const all = [...data.prs].reverse();
+    const inbox = this.controller.reviewInbox;
+    const pending = inbox ? new Set(inbox.ids) : null;
+    return {
+      review: pending ? all.filter(pr => pending.has(pr.id)) : null,
+      mine: all.filter(pr => pr.authorId === this.controller.user?.id),
+      all
+    };
+  }
+  private groupButton(key: ChangeRequestGroup, items: readonly PullRequest[] | null): HTMLButtonElement {
+    const node = element('button', '', 'btn join-item btn-sm flex-1 gap-1.5');
+    node.type = 'button';
+    node.dataset['testid'] = 'change-request-group';
+    node.dataset['group'] = key;
+    node.dataset['count'] = items === null ? '' : String(items.length);
+    node.setAttribute('aria-pressed', String(this.group === key));
+    if (this.group === key) node.classList.add('btn-active');
+    node.append(element('span', changeRequestGroupLabels[key]));
+    if (items !== null) node.append(element('span', String(items.length), 'badge badge-sm tabular-nums', true));
+    node.addEventListener('click', () => {
+      this.group = key;
+      this.render();
+    });
+    return node;
+  }
+  private listItem(pr: PullRequest): HTMLElement {
+    const status = prStatus[pr.status];
+    const node = element('button', '', pr.id === this.selected ? 'menu-active items-start' : 'items-start');
+    node.type = 'button';
+    if (pr.id === this.selected) node.setAttribute('aria-current', 'true');
+    // 可访问名称是「标题 · 状态」：中间的分隔符只给读屏器
+    node.append(
+      icon(status.icon, 'mt-0.5 size-4'),
+      userElement('span', pr.title, 'min-w-0 flex-1 break-words'),
+      element('span', ' · ', 'sr-only', true),
+      badge(status.label, status.tone)
+    );
+    node.addEventListener('click', () => {
+      this.selected = pr.id;
+      this.selectedRecord = null;
+      this.render();
+    });
+    const item = element('li');
+    item.append(node);
+    // 预览待刷新（ADMIN-US-262）：标记放在列表项按钮之外，名称仍是「标题 · 状态」，读屏经 aria-describedby 读出
+    if (this.listStale(pr)) {
+      const marker = staleMarker(pr, 'list');
+      marker.classList.add('ms-9', 'mb-1');
+      node.setAttribute('aria-describedby', marker.id);
+      item.append(marker);
+    }
+    return item;
   }
   /**
    * 一屏的详情（ADMIN-US-263 AC#1）：详情元素是尺寸容器（`@container`），纵向区块的 DOM 顺序就是窄屏的顺序——标题卡、合并条件清单与结论
@@ -1117,10 +1185,29 @@ export class PullRequestView {
     const target = this.recordsAt(candidate.target);
     const schema = this.controller.schema();
     const located = this.located?.prId === pr.id ? this.located : undefined;
+    // 接替留痕（ADMIN-US-257 步骤三）：覆盖标注随预览保存，「与更新前相比」读最近一次接替的比对
+    const comparison = latestComparison(detail.comparisons, pr.taskId);
+    const flags = traceFlags(candidate, comparison, this.controller.snapshot!.members);
+    const flagged = candidate.overrides.length > 0 || !!comparison?.marks.some(mark => mark.kind !== 'missing');
+    const onlyFlagged = flagged && this.onlyFlagged.has(candidate.id);
+    const compared = compareSummaryNode(this.taskOf(pr), comparison, mark =>
+      this.describeRecord(schema, [content?.records, target], mark)
+    );
+    if (compared) view.append(compared);
+    if (flagged)
+      view.append(
+        flagFilter(onlyFlagged, () => {
+          if (onlyFlagged) this.onlyFlagged.delete(candidate.id);
+          else this.onlyFlagged.add(candidate.id);
+          this.render();
+        })
+      );
     if (content && target && schema)
       view.append(
         diffTable(target, content.records, schema, {
           key: `candidate:${candidate.id}`,
+          flags,
+          onlyFlagged,
           highlight: located,
           issues: recordId =>
             candidate.checks
@@ -1151,6 +1238,24 @@ export class PullRequestView {
     }
     view.append(details);
     return view;
+  }
+  /**
+   * 「与更新前相比」里一处的称呼（ADMIN-US-257 步骤三）：记录标题加字段标签。标题取预览结果或主干里的这条记录，消失的整条记录取更新前的那一行；
+   * 都读不到时用短标识。
+   */
+  private describeRecord(
+    schema: SchemaManifest | undefined,
+    sources: readonly (Records | undefined)[],
+    mark: CompareMark
+  ): string {
+    const { recordId, entity, field } = mark;
+    const before = typeof mark.before === 'object' && mark.before !== null ? mark.before : undefined;
+    const row = sources.map(records => (records ? rowAt(records, recordId) : undefined)).find(Boolean) ?? before;
+    const model = schema ? schemaModel(schema).entity(entity) : undefined;
+    const title = row ? titleOf(model, recordId, row) : shortId(recordId);
+    return field === null || !schema ?
+        title
+      : tx('{v0} 的「{v1}」', { v0: title, v1: tx(fieldText(schema, entity, field)) });
   }
   /**
    * 记录定位：选一条记录作为当前查看的位置（在线状态里上报，新评论默认锚定到它）；候选内容到齐之后才出现。

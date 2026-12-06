@@ -391,6 +391,27 @@ describe('协作专用数据库角色只拥有协作所需的权限（ADMIN-US-2
       ).rows[0]
     ).toEqual({ anon: false, authenticated: false });
   });
+  it('接替比对表（ADMIN-US-257 步骤三）：专用角色只有 SELECT、INSERT，不能改写与删除；anon 与 authenticated 没有任何权限；单独重跑 202611180001 后授权不变', async () => {
+    const grants = () =>
+      owner.query<{ grantee: string; privilege_type: string }>(
+        `SELECT grantee, privilege_type FROM information_schema.role_table_grants
+         WHERE table_schema = 'admin_private' AND table_name = 'task_comparisons' AND grantee <> 'postgres' ORDER BY 1, 2`
+      );
+    const before = await grants();
+    expect(before.rows).toEqual([
+      { grantee: serviceRole, privilege_type: 'INSERT' },
+      { grantee: serviceRole, privilege_type: 'SELECT' }
+    ]);
+    expect(await asService('SELECT task_id, counts, marks FROM admin_private.task_comparisons')).toBe('ok');
+    expect(await asService('UPDATE admin_private.task_comparisons SET overrides = 1 WHERE false')).toMatch(
+      /permission denied/
+    );
+    expect(await asService('DELETE FROM admin_private.task_comparisons')).toMatch(/permission denied/);
+    const migrations = await readMigrations();
+    await owner.query(migrations.find(migration => migration.name === '202611180001_service_role.sql')!.sql);
+    expect((await grants()).rows).toEqual(before.rows);
+  });
+
   it('重复执行全部迁移后权限不变：仍读不到初始化密钥，策略与授权不会累积', async () => {
     const before = await owner.query(
       `SELECT table_schema, table_name, privilege_type FROM information_schema.role_table_grants
@@ -409,8 +430,9 @@ describe('协作专用数据库角色只拥有协作所需的权限（ADMIN-US-2
     const policies = await owner.query(
       "SELECT count(*)::int AS count FROM pg_policies WHERE policyname = 'admin_collaboration_service'"
     );
-    // 202611180001 循环建的 22 张表，加上分支的可变状态表（ADMIN-US-253，202612050253 自己建策略）
-    expect(policies.rows[0]).toEqual({ count: 23 });
+    // 202611180001 循环建的 22 张表，加上分支的可变状态表（ADMIN-US-253，202612050253 自己建策略）与接替比对表（ADMIN-US-257，
+    // 202612070257 自己建策略）
+    expect(policies.rows[0]).toEqual({ count: 24 });
   });
   it('第一次迁移之后再重复执行，schema、表与函数的 ACL 逐项相同（含顺序），结构导出因此逐字节一致（ADMIN-US-217 AC#1）', async () => {
     // pg_dump 按 ACL 数组的顺序逐条写 GRANT：语义相同但顺序变了，两次导出就不一样。上一个用例已经重跑过一次，这里再跑一次，

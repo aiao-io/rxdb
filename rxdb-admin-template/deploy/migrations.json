@@ -198,6 +198,24 @@
       "dataImpact": "不改已有业务数据：只新增列、索引、触发器与函数，回填只写新增的三列",
       "rollback": "列可以留着：DROP TRIGGER refs_number_mainline ON admin_private.refs，再按 202612030239_exchange_remaining.sql 与 202612040253_branch_overview.sql 重建下发函数与分支概览即可；回滚后下发与落后数回到沿父链计算，成本重新随主干历史增长",
       "forwardFix": "列 ADD COLUMN IF NOT EXISTS、索引 IF NOT EXISTS、回填只动为空的行、函数与触发器 CREATE OR REPLACE，修正后重跑迁移即可；下发的形状要改时与 src/reader.ts 的 exchange() 一起改，侧枝归组的规则与 server/legacy-shape-fixture.ts 一起改"
+    },
+    {
+      "name": "202612070257_succession_trace.sql",
+      "summary": "接替留痕（ADMIN-US-257 步骤三）：合并预览表 admin_private.candidates 新增覆盖标注列 overrides（jsonb，非空，缺省空数组，插入时写定），只读投影 admin_candidates 末尾追加这一列，202611170004 的投影语句改为只在投影不存在时创建；新表 admin_private.task_comparisons（每次接替一行：接替分支、被接替分支、改指的变更请求、两个起点、覆盖了主干的更新的处数、与更新前相比三类不一致的总数与每类至多 500 处的明细、操作者与时间），专用角色只授 SELECT、INSERT，开启行级安全并只建 admin_collaboration_service 策略，202611180001 重跑时授回；只读投影 admin_task_comparisons 带 can_read 条件，只给登录用户读",
+      "reversible": true,
+      "previousRelease": "兼容：上一版服务端不读不写新列与新表，新生成的合并预览覆盖标注为空数组、接替不写比对；上一版前端按列名读投影，多出的列被忽略",
+      "dataImpact": "不改已有数据：存量合并预览的覆盖标注为空数组；只新增列、表、索引、策略、授权与投影，投影只追加列",
+      "rollback": "通常不回滚。必须撤销时：DROP VIEW public.admin_task_comparisons、DROP TABLE admin_private.task_comparisons（比对记录随之丢失）；投影 admin_candidates 按 202611170004 的写法 DROP 后重建（去掉末尾一列，重新 REVOKE ALL FROM PUBLIC, anon, authenticated 再 GRANT SELECT 给 authenticated），再 ALTER TABLE admin_private.candidates DROP COLUMN overrides；撤销后审核界面不再显示覆盖标注与「与更新前相比」",
+      "forwardFix": "列 ADD COLUMN IF NOT EXISTS、表与索引 IF NOT EXISTS、策略先删后建、投影 CREATE OR REPLACE 只追加列，修正后重跑迁移即可；列要改时与 src/rows.ts 的 candidateSummaryColumns、candidateOf()、src/server/pg-workspace.ts 的 candidates()、comparisons() 与 src/reader.ts 的 comparisons() 一起改"
+    },
+    {
+      "name": "202612080265_review_inbox.sql",
+      "summary": "待我审核（ADMIN-US-265 交付阶段 2）：新增只读读取函数 public.admin_review_inbox(p_team_id, p_app_id)，返回调用者在工作台里待审核的变更请求标识（有审批阶段时按审核资格、排除名单与最近一次结论是否仍针对当前内容判定；无需审核时为持有 merge、不是作者的成员列出待合并的），只对可读成员返回、只授权给 authenticated；变更请求表 admin_private.prs 新增索引 prs_status（工作区 + 状态）",
+      "reversible": true,
+      "previousRelease": "兼容：上一版前端与服务端不调用这个函数；新增的索引对上一版的读写透明",
+      "dataImpact": "不改数据：只新增读取函数、授权与索引；建索引在迁移事务里短暂锁住变更请求表的写入",
+      "rollback": "通常不回滚。必须撤销时：DROP FUNCTION public.admin_review_inbox(text, text)，DROP INDEX admin_private.prs_status；撤销后变更请求页的「待我审核」分组、铃铛的「待我审核」筛选与概览的待我审核数读取失败",
+      "forwardFix": "函数 CREATE OR REPLACE、索引 IF NOT EXISTS，修正后重跑迁移即可；口径要改时与 src/approval.ts 的审核资格与 server/read-projections.integration.spec.ts 的对照矩阵一起改，参数表要改时先删旧签名再建，并与 src/reader.ts 的 reviewInbox() 一起改"
     }
   ]
 }

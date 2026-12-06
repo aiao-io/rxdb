@@ -45,6 +45,7 @@ import {
   openBranch,
   openPr,
   openView,
+  notificationPanel,
   presence,
   presenceOf,
   pullBranch,
@@ -176,9 +177,9 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await expect(page.getByTestId('pr-merge')).toHaveAttribute('aria-disabled', 'true');
   await expect(page.getByTestId('pr-merge-reason')).toHaveText('必须处理的讨论尚未解决');
   await checkUpdates(reviewPage);
-  // 通知分区里新的在上：最新一条是被提及的那条讨论（ADMIN-US-263 的「被提及」），点开即定位到那条讨论
+  // 顶栏铃铛的面板里新的在上（ADMIN-US-265）：被提及的那条讨论（ADMIN-US-263 的「被提及」），点开即定位到那条讨论
   await openView(reviewPage, '通知');
-  await reviewPage.locator('.collaboration').getByRole('button').filter({ hasText: '采购电脑' }).first().click();
+  await notificationPanel(reviewPage).locator('[data-notice-kind="mentioned"]').first().click();
   await expect(
     reviewPage.getByTestId('pr-discussions').locator('[id^="thread-"]').filter({ hasText: '请核对整单采购' })
   ).toBeInViewport();

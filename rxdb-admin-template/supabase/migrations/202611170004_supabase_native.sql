@@ -76,11 +76,16 @@ DO $$ BEGIN
       WHERE admin_private.can_read(p.team_id, p.app_id);
   END IF;
 END $$;
-CREATE OR REPLACE VIEW public.admin_candidates WITH (security_barrier = true) AS
-  SELECT c.team_id, c.app_id, c.id, c.pr_id, c.base, c.source, c.target, c.schema_version, c.policy_version,
-    c.resolutions, c.conflicts, c.checks, c.actor_id, c.at, c.changes, c.seq
-  FROM admin_private.candidates c
-  WHERE admin_private.can_read(c.team_id, c.app_id);
+-- 202612070257 在末尾追加覆盖标注一列：这里只在投影不存在时创建，按名称顺序重跑时不删掉追加的列
+DO $$ BEGIN
+  IF to_regclass('public.admin_candidates') IS NULL THEN
+    CREATE VIEW public.admin_candidates WITH (security_barrier = true) AS
+      SELECT c.team_id, c.app_id, c.id, c.pr_id, c.base, c.source, c.target, c.schema_version, c.policy_version,
+        c.resolutions, c.conflicts, c.checks, c.actor_id, c.at, c.changes, c.seq
+      FROM admin_private.candidates c
+      WHERE admin_private.can_read(c.team_id, c.app_id);
+  END IF;
+END $$;
 CREATE OR REPLACE VIEW public.admin_reviews WITH (security_barrier = true) AS
   SELECT r.team_id, r.app_id, r.id, r.pr_id, r.reviewer_id, r.source, r.candidate_id, r.stage_id, r.decision,
     r.generation, r.revision, r.reason, r.at, r.dismissed_reviewer_id, r.seq

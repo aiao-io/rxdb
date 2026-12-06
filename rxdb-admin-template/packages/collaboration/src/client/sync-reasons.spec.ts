@@ -26,6 +26,7 @@ const situations: Record<string, Partial<SyncReasonState>> = {
   'schema-mismatch': { schema: 'app-newer' },
   running: { running: 'pull' },
   diverged: { diverged: true },
+  'branch-transferred': { transferredTo: 'yi@example.test' },
   'branch-deleted': { branchClosed: 'deleted' },
   'branch-closed': { branchClosed: 'merged' },
   'nothing-to-push': { pushable: 0 }
@@ -43,7 +44,9 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
       'local-copy',
       'running',
       'diverged',
-      // ADMIN-US-253：分支已在另一台设备删除，排在 ADMIN-US-254 的移交（尚未登记）之后、branch-closed 之前
+      // ADMIN-US-254：分支已移交给他人，排在 branch-deleted 之前
+      'branch-transferred',
+      // ADMIN-US-253：分支已在另一台设备删除，排在 ADMIN-US-254 的移交之后、branch-closed 之前
       'branch-deleted',
       'branch-closed',
       'nothing-to-push',
@@ -82,7 +85,7 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
     expect(syncDisabledReason('pull', ready)).toBeNull();
   });
 
-  it('十种情形（含 ADMIN-US-253 的分支已删除）各自让推送停用，原因码对应，文案写明原因与下一步、互不相同', () => {
+  it('十一种情形（含 ADMIN-US-253 的分支已删除、ADMIN-US-254 的分支已移交）各自让推送停用，原因码对应，文案写明原因与下一步、互不相同', () => {
     const texts = new Set<string>();
     for (const [code, change] of Object.entries(situations)) {
       const reason = syncDisabledReason('push', { ...ready, ...change });
@@ -91,7 +94,7 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
       expect(reason?.next, code).not.toBe('');
       texts.add(`${reason?.reason}${reason?.next}`);
     }
-    expect(texts.size).toBe(10);
+    expect(texts.size).toBe(11);
   });
 
   it('拉取只因会话过期、离线、应用较旧与进行中停用；没有可拉取的版本时照样可点', () => {
@@ -275,6 +278,15 @@ describe('更新分支的停用原因（ADMIN-US-256 步骤二）', () => {
     });
     // 只停推送：拉取照常
     expect(syncDisabledReason('pull', { ...ready, branchClosed: 'deleted' })).toBeNull();
+  });
+
+  it('推送对已移交给他人的分支停用（ADMIN-US-254 AC#9）：写明新所有者与此后的修改不能推送到它，出路是在需要处理里另存为新分支或放弃修改；拉取照常', () => {
+    expect(syncDisabledReason('push', { ...ready, transferredTo: 'yi@example.test' })).toEqual({
+      code: 'branch-transferred',
+      reason: '分支已移交给 yi@example.test，此后的修改不能推送到它',
+      next: '在「我的修改」页的需要处理里另存为新分支或放弃修改'
+    });
+    expect(syncDisabledReason('pull', { ...ready, transferredTo: 'yi@example.test' })).toBeNull();
   });
 
   it('推送对已被接替的分支停用：沿用 branch-closed，写明已在另一台设备更新与两条出路（AC#4）', () => {

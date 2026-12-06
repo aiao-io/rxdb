@@ -1,7 +1,13 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ShellLocationSignal } from './shell-location.js';
-import { mountBranchSlot, mountStatusSlot, mountSyncSlot, type SyncSlotModule } from './sync-slot.js';
+import {
+  mountBranchSlot,
+  mountNotificationsSlot,
+  mountStatusSlot,
+  mountSyncSlot,
+  type SyncSlotModule
+} from './sync-slot.js';
 
 const space = {
   kind: 'space' as const,
@@ -21,17 +27,19 @@ function setup(mount: typeof mountSyncSlot = mountSyncSlot) {
   const unmountGroup = vi.fn();
   const unmountChip = vi.fn();
   const unmountStatus = vi.fn();
+  const unmountBell = vi.fn();
   const module: SyncSlotModule = {
     mountSyncGroup: vi.fn(() => unmountGroup),
     mountBranchChip: vi.fn(() => unmountChip),
     mountSyncStatus: vi.fn(() => unmountStatus),
+    mountNotifications: vi.fn(() => unmountBell),
     defaultSyncWorkbench: vi.fn(() => ({}) as never)
   };
   const load = vi.fn(async () => module);
   const host = document.createElement('div') as unknown as HTMLElement;
   const navigate = vi.fn();
   const dispose = mount(host, { signal, load, navigate });
-  return { signal, module, load, navigate, unmountGroup, unmountChip, unmountStatus, host, dispose };
+  return { signal, module, load, navigate, unmountGroup, unmountChip, unmountStatus, unmountBell, host, dispose };
 }
 
 describe('同步部件的槽位（ADMIN-US-227；ADMIN-US-249 候选阶段 D：分支与状态进底部状态栏）', () => {
@@ -95,5 +103,25 @@ describe('同步部件的槽位（ADMIN-US-227；ADMIN-US-249 候选阶段 D：�
     signal.set(space);
     await flush();
     expect(module.mountSyncGroup).toHaveBeenCalledOnce();
+  });
+
+  it('通知铃铛槽位（ADMIN-US-265）：只在工作台里挂上，取内核持有的控制器并跟随它的变化；回到本机数据时卸载', async () => {
+    const bell = setup(mountNotificationsSlot);
+    const controller = {};
+    const subscribe = vi.fn(() => () => undefined);
+    vi.mocked(bell.module.defaultSyncWorkbench).mockReturnValue({ controller: () => controller, subscribe } as never);
+    await flush();
+    expect(bell.module.mountNotifications).not.toHaveBeenCalled();
+    bell.signal.set(space);
+    await flush();
+    expect(bell.module.mountNotifications).toHaveBeenCalledOnce();
+    expect(bell.module.mountSyncGroup).not.toHaveBeenCalled();
+    const options = vi.mocked(bell.module.mountNotifications).mock.calls[0][1];
+    expect(options.workbench.controller()).toBe(controller);
+    expect(options.navigate).toBe(bell.navigate);
+    options.workbench.subscribe(() => undefined);
+    expect(subscribe).toHaveBeenCalledOnce();
+    bell.signal.set({ kind: 'local' });
+    expect(bell.unmountBell).toHaveBeenCalledOnce();
   });
 });

@@ -22,6 +22,8 @@ export const workspaceTables = [
   'admin_private.notifications',
   'admin_private.threads',
   'admin_private.reviews',
+  // 接替比对（ADMIN-US-257，202612070257）指向治理行
+  'admin_private.task_comparisons',
   'admin_private.candidates',
   'admin_private.prs',
   'admin_private.refs',

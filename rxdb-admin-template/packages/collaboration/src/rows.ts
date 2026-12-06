@@ -10,6 +10,7 @@ import type {
   Review,
   StoredCandidate,
   Task,
+  TaskComparison,
   Thread
 } from './model.js';
 
@@ -92,6 +93,7 @@ export interface CandidateRow {
   actor_id: string;
   at: string | number;
   changes: StoredCandidate['changes'];
+  overrides: StoredCandidate['overrides'];
 }
 /** 审核行。 */
 export interface ReviewRow {
@@ -183,7 +185,8 @@ export const candidateSummaryColumns = [
   'conflicts',
   'checks',
   'actor_id',
-  'at'
+  'at',
+  'overrides'
 ] as const;
 /**
  * 团队页补读的预览摘要的五列（ADMIN-US-262「预览待刷新」）：标识、分支版本、主干版本、策略修订与数据模式版本，判定是否仍是当前的
@@ -281,7 +284,47 @@ export const candidateOf = (row: CandidateRow): StoredCandidate => ({
   checks: row.checks,
   actorId: row.actor_id,
   at: asNumber(row.at),
-  changes: row.changes
+  changes: row.changes,
+  overrides: row.overrides
+});
+/** 接替比对的投影行（ADMIN-US-257 步骤三，`admin_task_comparisons`）。 */
+export interface ComparisonRow {
+  task_id: string;
+  from_id: string;
+  pr_id: string | null;
+  previous_base: string;
+  base: string;
+  overrides: number;
+  counts: TaskComparison['counts'];
+  marks: TaskComparison['marks'];
+  actor_id: string;
+  at: string | number;
+}
+/** 接替比对投影读取的列。 */
+export const comparisonColumns = [
+  'task_id',
+  'from_id',
+  'pr_id',
+  'previous_base',
+  'base',
+  'overrides',
+  'counts',
+  'marks',
+  'actor_id',
+  'at'
+] as const;
+/** 接替比对行转 {@link TaskComparison}。 */
+export const comparisonOf = (row: ComparisonRow): TaskComparison => ({
+  taskId: row.task_id,
+  fromId: row.from_id,
+  prId: row.pr_id,
+  previousBase: row.previous_base,
+  base: row.base,
+  overrides: Number(row.overrides),
+  counts: row.counts,
+  marks: row.marks,
+  actorId: row.actor_id,
+  at: asNumber(row.at)
 });
 /** 预览摘要的五列转成判定用的 {@link PreviewStamp}。 */
 export const previewOf = (row: PreviewRow): PreviewStamp => ({

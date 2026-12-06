@@ -1,5 +1,6 @@
 import type { EntityFieldsDescriptor } from '@aiao/rxdb';
 import type { CommitExchangeRecordJson, CommitKind } from '@aiao/rxdb-plugin-working-tree/exchange';
+import type { CompareSummary, OverrideMark } from './overrides.js';
 import type { ProtectionLevel } from './protection.js';
 import type { Role } from './roles.js';
 
@@ -282,6 +283,10 @@ export interface CandidateSummary {
   checks: Check[];
   actorId: string;
   at: number;
+  /**
+   * 覆盖了主干的更新（ADMIN-US-257 步骤三，`overrides.ts`）：生成时按来源分支的原起点算一次、随预览保存；分支从未更新过时为空
+   */
+  overrides: OverrideMark[];
 }
 /**
  * 判定合并预览是否仍是当前的要用到的五项（ADMIN-US-262「预览待刷新」，`preview.ts`）：标识，以及它记下的分支版本、主干版本、
@@ -539,7 +544,8 @@ export interface RoleNoticeDetails {
  * @remarks
  * 阶段 3 的读法（ADMIN-US-241 移除确认框与 ADMIN-US-272 退出共用）：分支按任务的所有者计、排除已有已合并变更请求的，
  * 变更请求按作者计状态为未送审与审核中的。ADMIN-US-256 起排除已被接替的分支；ADMIN-US-253 起分支按状态行里的当前所有者计，并排除
- * 已归档与已删除的（C09 的「进行中」：仅在此设备、已推送与审核中，云端只看得到后两种）。
+ * 已归档与已删除的（C09 的「进行中」：仅在此设备、已推送与审核中，云端只看得到后两种）。ADMIN-US-254 起变更请求同样按来源分支的
+ * 当前所有者计，不按作者字段（移交之后作者不变，管理它的是当前所有者）。
  */
 export interface OwnedWork {
   branches: number;
@@ -552,6 +558,8 @@ export interface OwnedWork {
 export interface MemberLeftNoticeDetails extends OwnedWork {
   readonly userId: string;
   readonly email: string;
+  /** 被移出时执行移出的管理员（ADMIN-US-254 AC#16：成员失去查看权或被停用）；自己退出时没有这一项 */
+  readonly removedBy?: string;
 }
 /**
  * 站内通知：只有接收者本人可见，由 `kind` 区分。变更请求类（订阅的变更请求有动态、讨论里被提及）与一步送审的三类
@@ -609,6 +617,11 @@ export interface Presence {
   sessionId: string;
   prId: string | null;
   recordId: string | null;
+  /**
+   * 所在的分支（ADMIN-US-254 AC#2）：只上报云端已登记的分支；在主干位置或在仅在此设备的分支上为 null（C09：仅在此设备的分支对其他成员
+   * 不可见，名称不进载荷）。显示端用自己读到的分支列表把标识换成名称，读不到的不显示。
+   */
+  branchId: string | null;
 }
 /**
  * 审计事件：操作者、动作与详情。详情按命令的白名单收录（ADMIN-US-259，`server/audit-details.ts`），不含评论正文、说明、令牌摘要、邮箱、
@@ -712,6 +725,30 @@ export interface Workspace {
    * 不把整批分支与变更请求载入状态）；完整状态与其余命令的局部状态里没有。
    */
   owned?: Record<string, OwnedWork>;
+  /**
+   * 本次命令新写的接替比对（ADMIN-US-257 步骤三），以接替分支标识为键：只追加，不加载已有的行；只在接替登记的局部状态里出现
+   */
+  comparisons?: Record<string, TaskComparison>;
+}
+/**
+ * 一次接替的比对记录（ADMIN-US-257 步骤三，表 `admin_private.task_comparisons`，投影 `admin_task_comparisons`）：接替分支、被接替分支、
+ * 改指的变更请求、两个起点、覆盖了主干的更新处数，以及「与更新前相比」三类不一致的总数与明细（每类至多 500 处）、操作者与时间。只追加。
+ */
+export interface TaskComparison extends CompareSummary {
+  /** 接替分支 */
+  readonly taskId: string;
+  /** 被接替分支 */
+  readonly fromId: string;
+  /** 改指的变更请求；没有进行中的变更请求时为 null */
+  readonly prId: string | null;
+  /** 被接替分支的起点 */
+  readonly previousBase: string;
+  /** 新起点 */
+  readonly base: string;
+  /** 覆盖了主干的更新的处数（按原起点算，明细随合并预览保存） */
+  readonly overrides: number;
+  readonly actorId: string;
+  readonly at: number;
 }
 /** 摘要里内嵌的最近审计事件条数；更早的事件经审计分页接口读取。 */
 export const auditSummarySize = 50;
@@ -823,6 +860,8 @@ export interface PullRequestDetail {
   reviews: Review[];
   /** 这个 PR 的讨论线程（含评论），按创建顺序。 */
   threads: Thread[];
+  /** 改指这个 PR 的各次接替的比对（ADMIN-US-257 步骤三），按接替先后；从未接替过为空。 */
+  comparisons: TaskComparison[];
   /** 仍生效的阻塞意见与当前候选的阶段进度，由审核记录、成员与策略按 `approval.ts` 的规则推导。 */
   governance: Governance;
 }

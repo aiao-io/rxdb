@@ -6,8 +6,8 @@
  * 当前角色不可见时，同一实体的搜索结果、命令面板里的记录与统计卡都不出现。这是界面层过滤，数据仍在本机，不是数据隔离。
  */
 import { getEntityMetadata, type EntityType } from '@aiao/rxdb';
-import type { PullRequest } from '../model.js';
 import type { SpaceAccessDeclarations, SpaceGrants } from '../space-features.js';
+import type { ReviewInbox } from './controller.js';
 import { spaceEntityMenuPrefix, spaceMenuVisible, workbenchPath } from './space-directory.js';
 
 /** 工作台里出现的一个实体：命名空间、实体名、实体定义里的显示名与工作台副本里注册的实体类（克隆体）。 */
@@ -65,15 +65,13 @@ export function entityPagePath(entity: Pick<WorkbenchEntity, 'namespace' | 'name
 }
 
 /**
- * 待我审核的变更请求条数：审核中、作者不是我；我没有审核权时为 0。变更请求收件箱（ADMIN-US-265）交付之前从已读到的变更请求清单
- * （工作台元数据里的窗口）推导，审批阶段的审核人范围不在其内。
+ * 待我审核的变更请求条数（ADMIN-US-265 起取变更请求收件箱）：服务端读取函数 `admin_review_inbox` 的结果，与变更请求页的「待我审核」分组、
+ * 铃铛的「待我审核」筛选同一份口径（有审批阶段时按审核资格、排除名单与最近一次结论；无需审核时是持有合并权的成员等着合并的）。还没读到
+ * 时为 null；离线时是上次读到的值。
  *
- * @param prs - 已读到的变更请求
- * @param userId - 我的用户标识
- * @param canReview - 我持有审核权（功能权限表的 `review` 行）
- * @returns 条数
+ * @param inbox - 控制器上的待我审核（{@link ReviewInbox}）
+ * @returns 条数；还没读到为 null
  */
-export function pendingReviewCount(prs: readonly PullRequest[], userId: string, canReview: boolean): number {
-  if (!canReview) return 0;
-  return prs.filter(pr => pr.status === 'review' && pr.authorId !== userId).length;
+export function pendingReviewCount(inbox: Pick<ReviewInbox, 'ids'> | null): number | null {
+  return inbox === null ? null : inbox.ids.length;
 }

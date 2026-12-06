@@ -1,5 +1,5 @@
 import { bindPersistentLayer } from '@ui-sdk/core';
-import { CollaborationError, type Notice } from '../model.js';
+import { CollaborationError } from '../model.js';
 import { quotaLimits } from '../quota-limits.js';
 import { noSpaceAccess } from '../space-features.js';
 import { auditView } from './audit-view.js';
@@ -26,7 +26,6 @@ import { useLabels, type CollaborationLabels } from './labels.js';
 import { mountMainAction } from './main-action.js';
 import { membersView } from './members-view.js';
 import { mountMyChanges, myChangesPath } from './my-changes.js';
-import { notificationsView } from './notifications-view.js';
 import { appVersion, markOfflineReady, offlineReadyFor, prepareOfflineShell } from './offline-shell.js';
 import { PullRequestView } from './pr-view.js';
 import { protectionView } from './protection-view.js';
@@ -149,7 +148,6 @@ const sectionViews: Readonly<Partial<Record<SpaceSection, CollaborationView>>> =
   branches: 'branches',
   history: 'history',
   audit: 'audit',
-  notifications: 'notifications',
   members: 'members',
   invite: 'invite',
   invitations: 'invitations',
@@ -165,13 +163,7 @@ const viewOf = (section: SpaceSection): CollaborationView => sectionViews[sectio
  * 内容只从云端读取的视图：离线冷启动（没有云端的工作区快照）时显示统一的「需要联网」说明（ADMIN-US-239）。邀请成员与邀请记录读的
  * 也是云端快照（ADMIN-US-245）。成员页与主干保护页离线时自己写明原因或只读显示，不在其中。
  */
-const cloudViews: ReadonlySet<CollaborationView> = new Set([
-  'prs',
-  'history',
-  'notifications',
-  'invite',
-  'invitations'
-]);
+const cloudViews: ReadonlySet<CollaborationView> = new Set(['prs', 'history', 'invite', 'invitations']);
 
 /** 一次重绘里各区域的内容：顶栏、提示、左栏与主栏。 */
 interface Regions {
@@ -318,6 +310,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   };
   /** 通知要定位的讨论线程属于哪个 PR：离开这个 PR 的讨论就不再定位。 */
   let focusPr: string | null = null;
+  /** 刚定位过的讨论（{@link keepLandedThread}）；用户动手或离开这条变更请求之后为 null。 */
+  let landedThread: string | null = null;
   /** 上一次重绘的账号 × 团队 × 应用：变了，PR 的选中状态就属于上一个上下文。 */
   let renderedContext = '';
   /** 正在加入工作台：控制器随之进入工作台，这期间清单还没重读，不能因此判为不是成员（见 {@link enterRoute}）。 */
@@ -440,6 +434,13 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   const fromRoute = () => {
     view = viewOf(route.section);
     const id = route.section === 'changes' ? route.changeId : null;
+    // 通知的去向带讨论标识（ADMIN-US-265：`/changes/:id?thread=<讨论>`）：定位到那条讨论，刷新后按地址再定位一次
+    const thread = id ? new URLSearchParams(route.search).get('thread') : null;
+    if (id && thread) {
+      prs.focusThread = thread;
+      focusPr = id;
+      prs.filter = 'all';
+    }
     if (id === prs.selected) return;
     if (id) prs.show(id);
     else {
@@ -668,6 +669,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   };
   document.addEventListener('click', closeMenus);
   host.addEventListener('keydown', escapeMenus);
+  for (const type of ['wheel', 'pointerdown', 'keydown'] as const) host.addEventListener(type, releaseLandedThread);
   window.addEventListener('hashchange', hashChanged);
   function renderPage() {
     stale = false;
@@ -717,6 +719,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     body.className =
       layout.aside.length ? 'grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]' : 'flex flex-col gap-4';
     if (prs.focusThread) focusThread(prs.focusThread);
+    else keepLandedThread();
     // 草稿键不含当前分支：评论、回复这些输入属于变更请求，不属于位置，另一个标签页换了位置之后未发送的文字与焦点照旧保留（ADMIN-US-250 AC#12）
     formDrafts.restore(
       JSON.stringify([controller.user?.id, controller.workspace?.teamId, controller.workspace?.appId, prs.selected]),
@@ -799,7 +802,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
           pull: () => workbench.state.pull(),
           unpushed: () => workbench.state.pushable
         }),
-      notifications: () => notificationsView(controller, perform, openNotice),
       members: () => membersView(controller, perform, { navigate: path => options.route.navigate(path) }),
       invite: () => {
         const focusRole = inviteFocusRole;
@@ -842,10 +844,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       readAt: controller.readAt,
       online: controller.online
     };
-  }
-  /** 一个入口此刻可不可用：查功能权限表（ADMIN-US-242），读工作台本机库的授权快照。 */
-  function allows(key: Parameters<typeof controller.feature>[0]): boolean {
-    return controller.feature(key).state === 'available';
   }
   /**
    * 当前分区过不过得了路由的门（ADMIN-US-242）：与三端的门组件同一个判定（`spaceRouteGate()`）。不放行时协作界面不渲染分区的内容
@@ -952,36 +950,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     render();
   }
   /**
-   * 点开一条通知：邀请被拒绝的进入「邀请记录」（ADMIN-US-245）；主干保护变更的，管理员进入「主干保护」页（ADMIN-US-243）；
-   * 角色变更的留在通知页（ADMIN-US-233）；其余切到 PR 分区并选中它（一屏，没有页签，ADMIN-US-263），有讨论线程时（被提及、讨论里的
-   * 新意见）定位到那条讨论。
-   */
-  function openNotice(notice: Notice) {
-    if (notice.kind === 'invite-declined') {
-      view = 'invitations';
-      return;
-    }
-    // 主干保护变更（ADMIN-US-243）：管理员进入「主干保护」页，其他成员留在通知页
-    if (notice.kind === 'protection') {
-      if (allows('protection')) view = 'protection';
-      return;
-    }
-    // 用量接近上限（ADMIN-US-248）：进入「用量与配额」页（通知只写给持有 manage 的成员）
-    if (notice.kind === 'quota-near-limit') {
-      if (allows('usage')) view = 'usage';
-      return;
-    }
-    // 角色变更（ADMIN-US-233）与成员离开后的遗留（ADMIN-US-272，动作随 ADMIN-US-254 加上）：留在通知页
-    if (notice.kind === 'role-changed' || notice.kind === 'member-left') return;
-    // 移交通知（ADMIN-US-254）：留在通知页，接收与拒绝在行内
-    if (notice.prId === null) return;
-    prs.show(notice.prId);
-    prs.focusThread = notice.threadId;
-    focusPr = notice.prId;
-    prs.filter = 'all';
-    view = 'prs';
-  }
-  /**
    * 滚动到通知要定位的讨论线程并把焦点移到它上面（通知列表已被替换，键盘与读屏从这条讨论接着读）。线程要等 PR 详情加载完才出现在
    * 讨论里：没找到就留到下一次重绘，离开这个 PR 才放弃（讨论与清单、改动在同一屏上，ADMIN-US-263）。地址还没跟上时也留到下一次重绘：
    * {@link reconcileRoute} 在下一个微任务导航，导航之后整页重绘，在那之前移过去的焦点会随重绘丢到 body。
@@ -997,6 +965,26 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     thread.scrollIntoView({ block: 'center' });
     thread.focus({ preventScroll: true });
     prs.focusThread = null;
+    landedThread = threadId;
+  }
+  /**
+   * 定位之后、用户动手之前（滚轮、按键、按下指针）详情里还在陆续载入的区块（改动、合并预览）会把讨论挤出视口：每次重绘若它已不在视口里，
+   * 再滚回去一次，焦点不动（ADMIN-US-265：通知点开或刷新之后仍落在这条讨论上）。离开这条变更请求或用户动手之后不再管。
+   */
+  function keepLandedThread() {
+    if (!landedThread) return;
+    if (view !== 'prs' || prs.selected !== focusPr) {
+      landedThread = null;
+      return;
+    }
+    const thread = host.querySelector<HTMLElement>(`#thread-${CSS.escape(landedThread)}`);
+    const box = thread?.getBoundingClientRect();
+    if (!thread || !box?.height) return;
+    if (box.bottom < 0 || box.top > window.innerHeight) thread.scrollIntoView({ block: 'center' });
+  }
+  /** 用户动手之后不再把讨论滚回视口。 */
+  function releaseLandedThread() {
+    landedThread = null;
   }
   /**
    * 页头下方的提示：最近一条提示与待确认的请求。最近一条提示在未登录时也显示：
@@ -1413,6 +1401,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     controller.removeEventListener('change', sweepBranches);
     document.removeEventListener('click', closeMenus);
     host.removeEventListener('keydown', escapeMenus);
+    for (const type of ['wheel', 'pointerdown', 'keydown'] as const)
+      host.removeEventListener(type, releaseLandedThread);
     controller.removeEventListener('change', change);
     unsubscribeHint();
     host.removeEventListener('focusout', leaveInput);

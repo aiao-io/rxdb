@@ -491,11 +491,13 @@ function offlineBlock(entry: BranchMenuItem): string {
   return entry.locked ? tx('需要联网重新验证身份后才能打开这条分支') : '';
 }
 
-/** 下拉里一条分支的文字：名称（用户内容）、状态、未推送条数与「未取回」。 */
+/** 下拉里一条分支的文字：名称（用户内容）、状态、未推送条数、「未取回」与「移交自某人」。 */
 function label(entry: BranchMenuItem): HTMLElement {
   const parts = [tx(stateLabels[entry.state])];
   if (entry.unpushed) parts.push(tx('未推送 {v0}', { v0: entry.unpushed }));
   if (!entry.fetched) parts.push(tx('未取回'));
+  // 移交来的分支（ADMIN-US-254 AC#4）：写明移交自谁
+  if (entry.transferredFrom !== undefined) parts.push(tx('移交自 {v0}', { v0: entry.transferredFrom }));
   const node = element('span');
   node.append(userElement('span', entry.name), ` · ${parts.join(' · ')}`);
   return node;

@@ -53,7 +53,8 @@ const candidate: CandidateSummary = {
   conflicts: [],
   checks: [],
   actorId: 'jia',
-  at: 0
+  at: 0,
+  overrides: []
 };
 const review = (id: string, prId: string, decision: Review['decision'], reviewerId = 'yi'): Review => ({
   id,
