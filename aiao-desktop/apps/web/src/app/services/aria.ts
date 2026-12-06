@@ -115,5 +115,6 @@ export interface WindowVisibility {
   readonly closing: boolean;
 }
 
-/** 窗口要不要对读屏隐藏：只暴露前台窗口的内容；后台、已最小化、正在关闭的窗口都隐藏。 */
-export const windowHidden = (state: WindowVisibility): boolean => !state.focused || state.minimized || state.closing;
+/** 后台和最小化窗口用 aria-hidden 隐藏，关闭动画期间由 inert 隐藏并阻止焦点进入。 */
+export const windowAriaHidden = (state: WindowVisibility): boolean =>
+  !state.closing && (!state.focused || state.minimized);

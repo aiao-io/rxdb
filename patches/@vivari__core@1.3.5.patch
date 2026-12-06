@@ -1,3 +1,11 @@
+diff --git a/dist/assets/fs-worker-ReoIiiNY.js b/dist/assets/fs-worker-ReoIiiNY.js
+--- a/dist/assets/fs-worker-ReoIiiNY.js
++++ b/dist/assets/fs-worker-ReoIiiNY.js
+@@ -557,2 +557,3 @@
+ }
+-async function __wbg_init(module_or_path) {
++const __wbg_init = (module_or_path) => __wbg_init_with_options({ module_or_path });
++async function __wbg_init_with_options(module_or_path) {
 diff --git a/dist/assets/kernel-worker-DtPflciX.js b/dist/assets/kernel-worker-DtPflciX.js
 index 31ea3a8f718f4403a221054888ffca3c796c2958..987559db0dd347ce28618405bba72f8d8d70d947 100644
 --- a/dist/assets/kernel-worker-DtPflciX.js

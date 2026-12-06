@@ -16,7 +16,7 @@ import {
 } from '@angular/core';
 
 import { Preferences } from '../data/preferences';
-import { windowHidden } from '../services/aria';
+import { windowAriaHidden } from '../services/aria';
 import { appDisplayName } from '../services/desktop-app-name';
 import { DesktopWindow, WindowBox, WindowFrameHandle } from '../services/desktop-window';
 import { DockState } from '../services/dock-state';
@@ -77,7 +77,7 @@ const pointerDistance = (a: PointerEvent, b: PointerEvent): number =>
  * 「神灯」最小化动画都在这里；内容由应用组件提供。
  *
  * 无障碍（ADESK-US-108）：窗口是 `role="dialog"`（非模态），名称是窗口标题、标题变了名称跟着变；
- * 只有前台窗口暴露给读屏，后台、最小化、关闭中的窗口 `aria-hidden`（不用 `inert`：它会让鼠标点后台窗口无法把它调到前台）。
+ * 后台和最小化窗口用 `aria-hidden` 隐藏，保留点按或 Tab 激活后台窗口的能力。关闭动画期间用 `inert` 禁止焦点进入。
  * 窗口自己有 `tabindex="-1"`：打开、从 Dock 还原、⌘` 切换到它时，键盘焦点回到它里面上次的元素，没有就落在窗口本身，
  * 读屏念出「标题，对话框」。用 Tab 走进后台窗口的内容时窗口随之成为前台，焦点与前台窗口始终同步。
  */
@@ -88,7 +88,8 @@ const pointerDistance = (a: PointerEvent, b: PointerEvent): number =>
     class: 'win',
     role: 'dialog',
     tabindex: '-1',
-    '[attr.aria-hidden]': 'hidden() ? "true" : null',
+    '[inert]': 'win().closing()',
+    '[attr.aria-hidden]': 'ariaHidden() ? "true" : null',
     '[attr.aria-label]': 'win().title() === win().app.name ? appName(win().app) : win().title()',
     '[attr.id]': 'win().id',
     '[attr.data-app]': 'win().appId',
@@ -142,8 +143,8 @@ export class WindowFrame implements OnDestroy, OnInit, WindowFrameHandle {
   protected readonly i18n = useI18n();
   protected readonly appName = appDisplayName.bind(null, this.i18n);
   protected readonly focused = computed(() => this.wm.focused() === this.win());
-  protected readonly hidden = computed(() =>
-    windowHidden({ focused: this.focused(), minimized: this.win().minimized(), closing: this.win().closing() })
+  protected readonly ariaHidden = computed(() =>
+    windowAriaHidden({ focused: this.focused(), minimized: this.win().minimized(), closing: this.win().closing() })
   );
   protected readonly contentInjector = computed(() =>
     Injector.create({

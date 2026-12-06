@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict';
+
 /** 终端（D-09）与磁盘（ADESK-US-102）：Vivari 终端、磁盘落在 SQLite 与 OPFS、终端与桌面看到同一块磁盘。 */
 export const diskTerminal = {
   name: 'disk-terminal',
@@ -30,6 +32,12 @@ export const diskTerminal = {
   async run(session) {
     const { page } = session;
     const { win, closeAll, appears, disappears, xtermText, runInShell, desktopIcon, openTerminal } = session.helpers;
+    const fsWorkerWarnings = [];
+    page.on('console', message => {
+      if (message.type() !== 'warning' || !/\/fs-worker-[^/]+\.js$/.test(message.location().url)) return;
+      if (message.text().includes('deprecated parameters for the initialization function'))
+        fsWorkerWarnings.push(message.text());
+    });
     await session.openDesktop();
 
     await closeAll();
@@ -45,6 +53,7 @@ export const diskTerminal = {
       undefined,
       { timeout: 15_000 }
     );
+    assert.deepEqual(fsWorkerWarnings, [], 'Vivari 文件系统应使用 wasm-bindgen 的对象参数初始化');
     const terminalState = {
       crossOriginIsolated: await page.evaluate(() => window.crossOriginIsolated),
       xterm: (await page.locator('.win[data-app="terminal"] .xterm').count()) === 1,

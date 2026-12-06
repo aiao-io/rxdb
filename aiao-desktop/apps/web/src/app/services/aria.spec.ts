@@ -4,7 +4,7 @@ import { I18n } from '@aiao/rxdb-i18n';
 
 import { DESKTOP_CATALOGS_EN, DESKTOP_I18N_NAMESPACE } from '../i18n/desktop-i18n';
 import { DESKTOP_MESSAGES_ZH } from '../i18n/messages-zh';
-import { StatusSnapshot, ariaShortcut, menuItemAria, statusLabel, windowHidden } from './aria';
+import { StatusSnapshot, ariaShortcut, menuItemAria, statusLabel, windowAriaHidden } from './aria';
 
 const SPEC_CATALOGS = [
   ...DESKTOP_CATALOGS_EN,
@@ -124,11 +124,15 @@ describe('statusLabel 菜单栏状态图标的可读名称', () => {
   });
 });
 
-describe('windowHidden 后台窗口对读屏隐藏', () => {
-  it('只有前台、没有最小化、没有关闭中的窗口才暴露给读屏', () => {
-    expect(windowHidden({ focused: true, minimized: false, closing: false })).toBe(false);
-    expect(windowHidden({ focused: false, minimized: false, closing: false })).toBe(true);
-    expect(windowHidden({ focused: true, minimized: true, closing: false })).toBe(true);
-    expect(windowHidden({ focused: true, minimized: false, closing: true })).toBe(true);
+describe('windowAriaHidden', () => {
+  it('用 aria-hidden 隐藏后台和最小化窗口', () => {
+    expect(windowAriaHidden({ focused: true, minimized: false, closing: false })).toBe(false);
+    expect(windowAriaHidden({ focused: false, minimized: false, closing: false })).toBe(true);
+    expect(windowAriaHidden({ focused: true, minimized: true, closing: false })).toBe(true);
+  });
+
+  it('关闭动画中的窗口由 inert 隐藏', () => {
+    expect(windowAriaHidden({ focused: true, minimized: false, closing: true })).toBe(false);
+    expect(windowAriaHidden({ focused: false, minimized: true, closing: true })).toBe(false);
   });
 });

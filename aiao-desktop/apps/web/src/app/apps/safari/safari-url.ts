@@ -30,14 +30,17 @@ export const hostOf = (url: string): string => stripScheme(url).split('/')[0];
 const LOCAL_FAVICONS = new Map([
   ['doubao.com', 'icons/safari/doubao.webp'],
   ['baidu.com', 'icons/safari/baidu.webp'],
-  ['wenxin.baidu.com', 'icons/safari/wenxin.webp']
+  ['wenxin.baidu.com', 'icons/safari/wenxin.webp'],
+  ['chat.deepseek.com', 'icons/safari/deepseek.webp'],
+  ['archive.org', 'icons/safari/archive.webp'],
+  ['apple.com.cn', 'icons/safari/apple.webp']
 ]);
 
 /** 地址栏只读取随桌面发布的站点图标。 */
 export const localFaviconOf = (host: string): string | undefined =>
   LOCAL_FAVICONS.get(host.toLowerCase().replace(/^www\./, ''));
 
-/** 内置收藏使用本地图标，其他站点通过 DuckDuckGo 取得图标。 */
+/** 已随桌面发布的图标直接读本地资源，其余通过 DuckDuckGo 取得。 */
 export const faviconOf = (host: string): string =>
   localFaviconOf(host) ?? `https://icons.duckduckgo.com/ip3/${encodeURIComponent(host)}.ico`;
 

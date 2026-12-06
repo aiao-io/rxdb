@@ -1,8 +1,23 @@
 import { describe, expect, it } from 'vitest';
 
-import { decodeHtmlFile, filePathOf, fileUrlOf, isSameOrigin, kindOf, resolveUrl, titleFor } from './safari-url';
+import { readFileSync } from 'node:fs';
+
+import { decodeHtmlFile, faviconOf, filePathOf, fileUrlOf, isSameOrigin, kindOf, resolveUrl, titleFor } from './safari-url';
 
 const DESKTOP = 'https://desktop.example.com';
+
+describe('faviconOf', () => {
+  it.each(['chat.deepseek.com', 'archive.org', 'apple.com.cn'])('使用随桌面发布的站点图标 %s', host => {
+    const icon = faviconOf(host);
+    expect(icon).toMatch(/^icons\/safari\/.+\.webp$/);
+    const bytes = readFileSync(new URL(`../../../../public/${icon}`, import.meta.url));
+    expect(bytes.subarray(8, 12).toString()).toBe('WEBP');
+  });
+
+  it('未内置的站点仍查询 DuckDuckGo', () => {
+    expect(faviconOf('example.com')).toBe('https://icons.duckduckgo.com/ip3/example.com.ico');
+  });
+});
 
 describe('isSameOrigin', () => {
   it('同一来源的任何路径、查询串与锚点都算同源', () => {

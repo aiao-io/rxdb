@@ -370,6 +370,7 @@ try {
   await attempt('project-switch-process-and-filesystem-isolation', async () => {
     await expect(root.locator('.wb-server-preview')).toHaveCount(0);
     await root.locator('.wb-title-actions [data-action="terminal"]').click();
+    await terminal.locator('[data-terminal-session="shell"]').click();
     await expect(terminal.locator('[data-terminal-status]')).toHaveText('运行中', { timeout: 120000 });
     await command("node -e \"console.log('AIAO_NEW_PROJECT_'+!require('node:fs').existsSync('node_modules/is-odd'))\"");
     await expect(screen).toContainText('AIAO_NEW_PROJECT_true');

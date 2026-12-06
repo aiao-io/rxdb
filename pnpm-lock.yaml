@@ -249,7 +249,7 @@ packageExtensionsChecksum: sha256-ygPGhoM7EPT/q7RmzQA/S573r18iQtM1dnq+1Dz7+iU=
 patchedDependencies:
   '@easyops-cn/docusaurus-search-local@0.55.3': be2e80b8d486b0a0b1ce8de58350dd6de75ad5d3185492109e068701f818584e
   '@tarojs/vite-runner@4.3.3': 48c6b8a7bf5200c572ad2e1eb3b78ce03ac999a41e3768eac600fc3f5f547e1a
-  '@vivari/core@1.3.5': 7720f871a1c5aeae708d7cd82c30428d2df7801008ea5f74fa639da2da9ee574
+  '@vivari/core@1.3.5': 57964eff4c65ce4f9b7d298b201b0b3db5aaeb88016d995e97a90e7c47f26b8b
   typescript@6.0.3: ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb
 
 importers:
@@ -420,7 +420,7 @@ importers:
         version: 0.1.0-beta.24
       '@vivari/core':
         specifier: 1.3.5
-        version: 1.3.5(patch_hash=7720f871a1c5aeae708d7cd82c30428d2df7801008ea5f74fa639da2da9ee574)
+        version: 1.3.5(patch_hash=57964eff4c65ce4f9b7d298b201b0b3db5aaeb88016d995e97a90e7c47f26b8b)
       '@xterm/addon-fit':
         specifier: 0.11.0
         version: 0.11.0
@@ -964,7 +964,7 @@ importers:
         version: 1.11.2(@xterm/addon-fit@0.11.0)(@xterm/xterm@6.0.0)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
       '@vivari/core':
         specifier: 1.3.5
-        version: 1.3.5(patch_hash=7720f871a1c5aeae708d7cd82c30428d2df7801008ea5f74fa639da2da9ee574)
+        version: 1.3.5(patch_hash=57964eff4c65ce4f9b7d298b201b0b3db5aaeb88016d995e97a90e7c47f26b8b)
       '@webcontainer/api':
         specifier: 1.6.4
         version: 1.6.4
@@ -32374,7 +32374,7 @@ snapshots:
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.0
 
-  '@vivari/core@1.3.5(patch_hash=7720f871a1c5aeae708d7cd82c30428d2df7801008ea5f74fa639da2da9ee574)': {}
+  '@vivari/core@1.3.5(patch_hash=57964eff4c65ce4f9b7d298b201b0b3db5aaeb88016d995e97a90e7c47f26b8b)': {}
 
   '@volar/language-core@2.4.30':
     dependencies:

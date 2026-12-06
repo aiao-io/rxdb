@@ -51,6 +51,8 @@ capabilities: []
 
 `a11y.clock.keyboardControls` 和 `a11y.clock.noViolations` 检查时钟标签的方向键切换与读屏名称，以及闹钟表单的打开、焦点循环和关闭后焦点还原。
 
+`documentWorkflow.closingWindowKeepsNewFocus` 检查关闭动画期间窗口及其按钮无法夺回焦点。
+
 ## 技术笔记
 
 - 菜单栏、Dock、窗口和浮层的键盘停靠点、方向键移动、浮层关闭后的焦点归还及 `:focus-visible` 约定见[前端可访问性约定](../../../AGENTS.md#前端约定可访问性)。

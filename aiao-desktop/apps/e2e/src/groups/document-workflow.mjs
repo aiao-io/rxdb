@@ -116,6 +116,10 @@ export const documentWorkflow = {
       const anchor = document.querySelector('#dock .di[data-app="launchpad"]');
       anchor.focus();
       if (document.activeElement !== anchor) throw new Error('Could not focus Launchpad during close');
+      frame.focus();
+      if (document.activeElement !== anchor) throw new Error('The closing window reclaimed focus');
+      frame.querySelector('.tl .c').focus();
+      if (document.activeElement !== anchor) throw new Error('A control in the closing window reclaimed focus');
     });
     await expect(lastWindow).toHaveCount(0);
     await expect(launchpad).toBeFocused();
