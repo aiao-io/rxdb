@@ -80,15 +80,14 @@ onMounted(() => {
       // 概览与搜索页的宿主设置（ADMIN-US-247、ADMIN-US-267）：搜索每页条数偏好与概览快捷操作里本应用的入口
       pageSettings: workbenchPageSettings(),
       // 首次载入完成后预取工作台路由的懒加载页面（与路由表的工作台子树同一组导入），联网时没打开过的页面离线也打得开（ADMIN-US-239）；
-      // 账号菜单「此设备上的数据」按需加载的工作台库与本机库模块（与 account-menu 同一组导入）一并预取，离线时照样能移除副本
-      // （ADMIN-US-234 AC#6）
+      // 账号菜单「此设备上的数据」按需加载的工作台库模块（与 account-menu 同一组导入）一并预取，离线时照样能移除副本
+      // （ADMIN-US-234 AC#6）；/local/… 等旧地址的重定向写在路由表里、随入口加载，离线同样落到工作台（ADMIN-US-267 AC#3）
       prefetch: () =>
         Promise.all([
           import('./entity-shell.vue'),
           import('./entity-list-page.vue'),
           ...SPACE_PAGES.map(page => page.load()),
-          import('../rxdb/team-database'),
-          import('../rxdb/setup_rxdb')
+          import('../rxdb/team-database')
         ])
     });
   follow();

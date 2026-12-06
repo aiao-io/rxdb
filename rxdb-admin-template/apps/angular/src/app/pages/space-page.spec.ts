@@ -36,7 +36,6 @@ vi.mock('@rxdb-admin-template/collaboration', async importOriginal => {
 });
 vi.mock('@aiao/rxdb-angular', () => ({ useRxDB: () => mocks.database }));
 vi.mock('../rxdb/team-database', () => ({ createTeamDatabase: mocks.createTeamDatabase }));
-vi.mock('../rxdb/setup_rxdb', () => ({ dropWorkbenchDatabase: vi.fn() }));
 vi.mock('../shell/workbench-shell', () => ({ workbenchShell: mocks.shell }));
 // 预取只 import()、不渲染：实体壳与列表页换成空模块，单测不拉进实体页的依赖
 vi.mock('./entity-shell', () => ({ default: class {} }));
@@ -189,7 +188,7 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(lastMount().options.schemaVersion).toBe(WORKBENCH_SCHEMA_VERSION);
   });
 
-  it('预取（ADMIN-US-239）也取账号菜单按需加载的工作台库与本机库模块：离线时「此设备上的数据」照样能移除副本（ADMIN-US-234 AC#6）', async () => {
+  it('预取（ADMIN-US-239）也取账号菜单按需加载的工作台库模块与旧地址的重定向页：离线时「此设备上的数据」照样能移除副本（ADMIN-US-234 AC#6），离线打开 /local/… 照样落到工作台（ADMIN-US-267 AC#3）', async () => {
     await renderPage();
     const { prefetch } = lastMount().options;
     if (!prefetch) throw new Error('缺少预取接线');
@@ -197,7 +196,7 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(modules).toContain(await import('./entity-shell'));
     expect(modules).toContain(await import('./entity-list-page'));
     expect(modules).toContain(await import('../rxdb/team-database'));
-    expect(modules).toContain(await import('../rxdb/setup_rxdb'));
+    expect(modules).toContain(await import('./legacy-redirect'));
   });
 
   it('销毁时释放协作界面，且只释放一次', async () => {

@@ -5,21 +5,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp, nextTick, type App } from 'vue';
 import { createMemoryHistory, createRouter, type Router } from 'vue-router';
 import AppLayout from './app-layout.vue';
-import { ENTITIES } from './entities/workbench-entities';
 import { createWorkbenchI18n } from './i18n/workbench-i18n';
 
 const mocks = vi.hoisted(() => ({
-  database: {
-    config: { entities: [] as unknown[], sync: { local: { adapter: 'sqlite-wasm' } }, identity: { subject: 'u1' } },
-    connect: vi.fn<(adapter: string) => Promise<void>>()
-  },
-  session: { user: { id: 'u1' }, addEventListener: vi.fn(), removeEventListener: vi.fn() },
-  prepareOfflineShell: vi.fn<() => Promise<void>>(),
-  registerSource: vi.fn(),
-  unregisterSource: vi.fn<() => void>()
+  session: {
+    user: { id: 'u1' } as { id: string } | null,
+    addEventListener: vi.fn<(type: string, listener: () => void) => void>(),
+    removeEventListener: vi.fn<(type: string, listener: () => void) => void>()
+  }
 }));
 
-vi.mock('@aiao/rxdb-vue', () => ({ useRxDB: () => mocks.database }));
 /** 外壳布局的替身：把收到的菜单与传入的插槽写到元素上，页面出口原样渲染。 */
 vi.mock('@aiao/rxdb-admin-vue', async () => {
   const { defineComponent: define, h: render } = await import('vue');
@@ -49,17 +44,10 @@ vi.mock('@rxdb-admin-template/collaboration/auth', async importOriginal => ({
   ...(await importOriginal<typeof import('@rxdb-admin-template/collaboration/auth')>()),
   authSession: () => mocks.session
 }));
-vi.mock('@rxdb-admin-template/collaboration/offline-shell', () => ({
-  prepareOfflineShell: mocks.prepareOfflineShell
-}));
 vi.mock('./router', async () => ({ navigating: (await import('vue')).ref(false) }));
 vi.mock('./shell/auth-gate', () => ({ loginUrl: (target: string) => `/login?redirect=${encodeURIComponent(target)}` }));
-vi.mock('./shell/record-search', () => ({ createRecordSearchSource: () => ({ id: 'records' }) }));
 vi.mock('./shell/workbench-shell', () => ({
-  workbenchShell: {
-    palette: { registerSource: mocks.registerSource },
-    tabs: { value: { tabs: [] }, close: vi.fn(), togglePin: vi.fn() }
-  }
+  workbenchShell: { tabs: { value: { tabs: [] }, close: vi.fn(), togglePin: vi.fn() } }
 }));
 vi.mock('./shell/account-menu.vue', async () => ({
   default: (await import('vue')).defineComponent({ render: () => null })
@@ -73,11 +61,8 @@ vi.mock('./shell/sync-slot.vue', async () => {
     })
   };
 });
-vi.mock('./shell/entity-count.vue', async () => ({
-  default: (await import('vue')).defineComponent({ render: () => null })
-}));
 
-describe('外壳布局：工作台与本机数据子树（ADMIN-US-237）', () => {
+describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线，ADMIN-US-267）', () => {
   let app: App | undefined;
   let container: HTMLElement;
   let router: Router;
@@ -95,12 +80,6 @@ describe('外壳布局：工作台与本机数据子树（ADMIN-US-237）', () =
     app.provide(I18N, runtime);
     app.use(router);
     app.mount(container);
-    await nextTick();
-  }
-
-  /** 导航并等布局随之更新（监听与副作用都已执行）。 */
-  async function goto(address: string): Promise<void> {
-    await router.push(address);
     await nextTick();
   }
 
@@ -123,11 +102,9 @@ describe('外壳布局：工作台与本机数据子树（ADMIN-US-237）', () =
 
   beforeEach(() => {
     runtime = createWorkbenchI18n();
-    mocks.database.config.entities = [...ENTITIES];
-    mocks.database.connect.mockReset().mockResolvedValue(undefined);
-    mocks.prepareOfflineShell.mockReset().mockResolvedValue(undefined);
-    mocks.registerSource.mockReset().mockReturnValue(mocks.unregisterSource);
-    mocks.unregisterSource.mockReset();
+    mocks.session.user = { id: 'u1' };
+    mocks.session.addEventListener.mockReset();
+    mocks.session.removeEventListener.mockReset();
   });
 
   afterEach(() => {
@@ -145,13 +122,7 @@ describe('外壳布局：工作台与本机数据子树（ADMIN-US-237）', () =
   });
 
   describe('侧栏', () => {
-    it('本机数据子树里是本机数据的菜单，链接都在 /local 下', async () => {
-      await mountAt('/local/dashboard');
-      expect(groups()).toEqual(['overview', 'entities', 'data']);
-      expect(routes().every(route => route.startsWith('/local/'))).toBe(true);
-    });
-
-    it('其余地址是工作台的菜单，链接在站点根下；设置组按位置信号里的授权出现', async () => {
+    it('侧栏是工作台的菜单，链接在站点根下；设置组按位置信号里的授权出现', async () => {
       await mountAt('/entities/assets/Asset');
       // 顶层的「我的修改」（ADMIN-US-231）在「数据」组之后
       expect(groups()).toEqual([
@@ -187,24 +158,11 @@ describe('外壳布局：工作台与本机数据子树（ADMIN-US-237）', () =
       ]);
     });
 
-    it('在工作台与本机数据之间往返，侧栏跟着换', async () => {
-      await mountAt('/changes');
-      expect(groups()).toContain('space-data');
-      await goto('/local');
-      expect(groups()).toEqual(['overview', 'entities', 'data']);
-      await goto('/history');
-      expect(groups()).toContain('space-data');
-    });
-
-    it('同步组只在工作台的页面上：本机数据子树里不挂，往返时跟着换（AC#3、AC#12）', async () => {
-      // 通知铃铛（ADMIN-US-265）也挂在同步槽位里（part="bell"），它自己按位置信号挂卸，这里只看同步组
-      const slot = () => container.querySelector('[data-testid="sync-slot"][data-part="header"]');
+    it('同步组、分支芯片与状态标识都在：外壳里没有不挂同步组的本机数据页面', async () => {
       await mountAt('/entities/assets/Asset');
-      expect(slot()).not.toBeNull();
-      await goto('/local/search');
-      expect(slot()).toBeNull();
-      await goto('/changes');
-      expect(slot()).not.toBeNull();
+      expect(container.querySelector('[data-testid="sync-slot"][data-part="header"]')).not.toBeNull();
+      expect(layout()?.dataset['slots']).toContain('status-bar-start');
+      expect(layout()?.dataset['slots']).toContain('status-bar-end');
     });
 
     it('顶栏只留全局入口：没有位置标识的插槽', async () => {
@@ -214,90 +172,29 @@ describe('外壳布局：工作台与本机数据子树（ADMIN-US-237）', () =
     });
   });
 
-  describe('命令面板的记录搜索来源', () => {
-    it('只在本机数据子树里登记，离开时撤销（查的是本机库；工作台的搜索归 ADMIN-US-247）', async () => {
-      await mountAt('/entities/assets/Asset');
-      expect(mocks.registerSource).not.toHaveBeenCalled();
-
-      await goto('/local/search');
-      expect(mocks.registerSource).toHaveBeenCalledExactlyOnceWith({ id: 'records' });
-      expect(mocks.unregisterSource).not.toHaveBeenCalled();
-
-      await goto('/changes');
-      expect(mocks.unregisterSource).toHaveBeenCalledTimes(1);
-    });
-
-    it('直接在本机数据子树里打开时挂载即登记，卸载时撤销', async () => {
-      await mountAt('/local');
-      expect(mocks.registerSource).toHaveBeenCalledTimes(1);
-
-      app?.unmount();
-      app = undefined;
-      expect(mocks.unregisterSource).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('离线外壳的准备', () => {
-    /** 等连接与准备的微任务都执行完。 */
-    const flush = async (): Promise<void> => {
-      await Promise.resolve();
-      await Promise.resolve();
-      await nextTick();
+  describe('换号跟随（ADMIN-US-222 AC#4）：与本页持有的账号比对，不读本机库的身份', () => {
+    /** 会话派发身份事件：调用布局登记的监听。 */
+    const emitIdentity = (): void => {
+      for (const [type, listener] of mocks.session.addEventListener.mock.calls) if (type === 'identity') listener();
     };
 
-    it('工作台路由里不连本机库、不准备（由协作界面在工作台库打开之后准备）', async () => {
-      await mountAt('/entities/assets/Asset');
-      await flush();
-      expect(mocks.database.connect).not.toHaveBeenCalled();
-      expect(mocks.prepareOfflineShell).not.toHaveBeenCalled();
-    });
-
-    it('本机数据子树里：本机库连上之后交给离线外壳缓存已加载的资源', async () => {
-      await mountAt('/local/dashboard');
-      await flush();
-      expect(mocks.database.connect).toHaveBeenCalledExactlyOnceWith('sqlite-wasm');
-      expect(mocks.prepareOfflineShell).toHaveBeenCalledTimes(1);
-    });
-
-    it('本机数据首页与备份页不连库、不准备：恢复只支持未连接的空库，外壳不能抢先连上', async () => {
-      await mountAt('/local');
-      await flush();
-      expect(mocks.database.connect).not.toHaveBeenCalled();
-      await goto('/local/backup');
-      await flush();
-      expect(mocks.database.connect).not.toHaveBeenCalled();
-      expect(mocks.prepareOfflineShell).not.toHaveBeenCalled();
-
-      // 进入需要库的页面时才连并准备
-      await goto('/local/entities/assets/Asset');
-      await flush();
-      expect(mocks.database.connect).toHaveBeenCalledExactlyOnceWith('sqlite-wasm');
-      expect(mocks.prepareOfflineShell).toHaveBeenCalledTimes(1);
-    });
-
-    it('从工作台进入本机数据子树时才连库并准备', async () => {
-      await mountAt('/changes');
-      await goto('/local/entities/assets/Asset');
-      await flush();
-      expect(mocks.database.connect).toHaveBeenCalledExactlyOnceWith('sqlite-wasm');
-      expect(mocks.prepareOfflineShell).toHaveBeenCalledTimes(1);
-
-      // 在子树里换页不重复准备
-      await goto('/local/search');
-      await flush();
-      expect(mocks.prepareOfflineShell).toHaveBeenCalledTimes(1);
-    });
-
-    it('准备失败只记日志，不影响页面', async () => {
-      const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    it('退出账号：带着当前地址回到登录页；换成别的账号：整页重新载入；卸载时停止跟随', async () => {
+      const reload = vi.spyOn(window.location, 'reload').mockImplementation(() => undefined);
       try {
-        mocks.prepareOfflineShell.mockRejectedValue(new Error('缓存不可用'));
-        await mountAt('/local/dashboard');
-        await flush();
-        expect(log).toHaveBeenCalledWith('离线外壳准备失败', expect.any(Error));
-        expect(layout()).not.toBeNull();
+        await mountAt('/changes');
+        mocks.session.user = { id: 'u2' };
+        emitIdentity();
+        expect(reload).toHaveBeenCalledTimes(1);
+
+        mocks.session.user = null;
+        emitIdentity();
+        await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/login'));
+
+        app?.unmount();
+        app = undefined;
+        expect(mocks.session.removeEventListener).toHaveBeenCalledWith('identity', expect.any(Function));
       } finally {
-        log.mockRestore();
+        reload.mockRestore();
       }
     });
   });

@@ -1,5 +1,6 @@
 import { Entity, EntityBase, PropertyType, RelationKind, RxDB } from '@aiao/rxdb';
 import { createBootstrapScript, createMemoryStorage } from '@aiao/rxdb-admin';
+import { teamDatabaseName } from '@rxdb-admin-template/collaboration';
 import { validateSpaceAccess, validateWorkbenchDeclarations } from '@rxdb-admin-template/collaboration/auth';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -9,7 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { appHtmlPlugin } from '../../app-html-plugin';
 import { appConfig, type AppConfig } from './app-config';
 import { ENTITIES, SPACE_ACCESS, WORKBENCH_ACCESS_TARGETS } from './entities/workbench-entities';
-import { createWorkbenchDatabase } from './rxdb/setup_rxdb';
+import { createTeamDatabase } from './rxdb/team-database';
 import { createWorkbenchShell } from './shell/workbench-shell';
 
 const customConfig: AppConfig = {
@@ -22,17 +23,15 @@ const customConfig: AppConfig = {
 };
 
 describe('应用配置接线', () => {
-  it('创建数据库时使用应用配置，默认实例仍沿用已有数据名称', async () => {
-    const webdriver = vi.spyOn(window.navigator, 'webdriver', 'get').mockReturnValue(false);
-    const defaults = createWorkbenchDatabase(appConfig);
-    const custom = createWorkbenchDatabase(customConfig);
+  it('工作台副本的库名以应用配置的库名为前缀，同源的另一个应用（另一个库名）不串库（本机工作台库已下线，ADMIN-US-267）', async () => {
+    const scope = { userId: '0191b2c4-7f3a-7c1e-9d4b-2a6f8e1c5b30', teamId: 'team-north', appId: 'assets' };
+    const database = createTeamDatabase(scope, { scope: 'https://project.supabase.co', subject: scope.userId });
     try {
-      expect(defaults.config.dbName).toContain('admin-workbench');
-      expect(custom.config.dbName).toContain(customConfig.dbName);
-      expect(custom.config.dbName).not.toBe(defaults.config.dbName);
+      expect(database.config.dbName.startsWith(teamDatabaseName(appConfig.dbName, scope))).toBe(true);
+      expect(database.config.dbName).toContain('admin-workbench');
+      expect(teamDatabaseName(customConfig.dbName, scope)).not.toBe(teamDatabaseName(appConfig.dbName, scope));
     } finally {
-      await Promise.all([defaults.destroy(), custom.destroy()]);
-      webdriver.mockRestore();
+      await database.destroy();
     }
   });
 
@@ -179,7 +178,7 @@ describe('注册实体进工作台的启动期校验（ADMIN-US-246 AC#2，三�
     );
   });
 
-  it('注册清单有误时本机库与工作台副本的模块一导入就失败：错误在创建任何数据库实例之前抛出，应用不带着错误配置运行', async () => {
+  it('注册清单有误时工作台副本的模块一导入就失败：错误在创建任何数据库实例之前抛出，应用不带着错误配置运行', async () => {
     const init = vi.spyOn(RxDB.prototype, 'init');
     const connect = vi.spyOn(RxDB.prototype, 'connect');
     vi.resetModules();
@@ -187,7 +186,6 @@ describe('注册实体进工作台的启动期校验（ADMIN-US-246 AC#2，三�
     try {
       const expected = { name: 'WorkbenchEntityError', message: expect.stringContaining('"fixture/FixtureSettings"') };
       await expect(import('./rxdb/team-database')).rejects.toMatchObject(expected);
-      await expect(import('./rxdb/setup_rxdb')).rejects.toMatchObject(expected);
       await expect(import('./entities/workbench-entities')).rejects.toMatchObject(expected);
       expect(init).not.toHaveBeenCalled();
       expect(connect).not.toHaveBeenCalled();
