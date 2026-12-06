@@ -29,24 +29,27 @@ test('回滚之后：登录、进入空间，实体页里主干上回滚前后�
   await enterWorkbench(page);
   await page.getByTestId('space-entity-nav-link').first().click();
   await expect(page.getByTestId('space-entities')).toBeVisible({ timeout: 30_000 });
-  const seen: string[] = [];
+  // 首次进入时主干的记录是载入完成之后才灌进列表的：列表先以空数组出现，逐个实体读一遍，读不全就整轮重读
   const links = page.getByTestId('space-entity-nav-link');
-  for (let index = 0; index < (await links.count()); index++) {
-    await links.nth(index).click();
-    const canvas = page.getByTestId('space-entities').locator('canvas').first();
-    await expect(canvas).toBeVisible();
-    await expect
-      .poll(() =>
-        canvas.evaluate(
-          node => !!(node as HTMLCanvasElement & { __vtable__?: { records?: unknown[] } }).__vtable__?.records
+  await expect(async () => {
+    const seen: string[] = [];
+    for (let index = 0; index < (await links.count()); index++) {
+      await links.nth(index).click();
+      const canvas = page.getByTestId('space-entities').locator('canvas').first();
+      await expect(canvas).toBeVisible();
+      await expect
+        .poll(() =>
+          canvas.evaluate(
+            node => !!(node as HTMLCanvasElement & { __vtable__?: { records?: unknown[] } }).__vtable__?.records
+          )
         )
-      )
-      .toBe(true);
-    seen.push(
-      await canvas.evaluate(node =>
-        JSON.stringify((node as HTMLCanvasElement & { __vtable__: { records: unknown[] } }).__vtable__.records)
-      )
-    );
-  }
-  for (const text of expected) expect(seen.join('\n')).toContain(text);
+        .toBe(true);
+      seen.push(
+        await canvas.evaluate(node =>
+          JSON.stringify((node as HTMLCanvasElement & { __vtable__: { records: unknown[] } }).__vtable__.records)
+        )
+      );
+    }
+    for (const text of expected) expect(seen.join('\n')).toContain(text);
+  }).toPass({ timeout: 90_000 });
 });
