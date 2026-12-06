@@ -18,6 +18,7 @@ import { spaceFeatureState, type SpaceFeatureKey } from '../space-features.js';
 import { auditActor, describeAudit, type AuditContext } from './audit-text.js';
 import type { CollaborationController } from './controller.js';
 import type { Perform } from './elements.js';
+import { useLabels } from './labels.js';
 import { PullRequestView } from './pr-view.js';
 import { useTranslation } from './translate.js';
 const records = (name: string): Records => ({ c: { entity: 'AssetCategory', fields: { name } } });
@@ -296,6 +297,30 @@ function setup(
 }
 const details = (root: Element, disclosure: string) =>
   [...root.querySelectorAll('details')].find(node => node.dataset['disclosureKey'] === disclosure)!;
+/**
+ * 英文界面里没翻译的界面文字（与浏览器用例 `expectNoUntranslatedText()` 同一口径）：不在 `data-user-content` 之内的文本与
+ * `aria-label`、`title`、`placeholder` 里出现中文字符或全角标点。
+ */
+function untranslated(root: Element): string[] {
+  const han = /\p{Script=Han}|[\u3000-\u303f\uff00-\uffef]/u;
+  const texts: string[] = [];
+  const walk = (node: Node) => {
+    if (node.nodeType === 3) {
+      const text = node.textContent?.trim();
+      if (text && !node.parentElement?.closest('[data-user-content]')) texts.push(text);
+      return;
+    }
+    node.childNodes.forEach(walk);
+  };
+  walk(root);
+  for (const element of root.querySelectorAll('[aria-label], [title], [placeholder]'))
+    if (!element.closest('[data-user-content]'))
+      for (const name of ['aria-label', 'title', 'placeholder']) {
+        const value = element.getAttribute(name);
+        if (value) texts.push(value);
+      }
+  return texts.filter(text => han.test(text));
+}
 /** 「改动」区块里最终候选的内容区（差异表、记录定位与完整数据）。 */
 const content = (root: Element) => root.querySelector<HTMLElement>('[data-candidate]')!;
 /** 记录定位的下拉：候选内容到齐之前不出现。 */
@@ -700,6 +725,73 @@ describe('最终候选与讨论的按需内容', () => {
     expect(root.querySelectorAll('[data-testid="diff-record"]')).toHaveLength(1);
     detail.comparisons = [{ ...detail.comparisons[0], counts: { added: 0, missing: 0, changed: 0 }, marks: [] }];
     expect(draw().querySelector('[data-testid="update-compare-summary"]')!.textContent).toBe('与更新前的修改一致');
+  });
+  it('英文界面的改动区没有未翻译的文字：记录显示名、被覆盖的主干值与评论入口的无障碍名称都标为用户内容（ADMIN-US-255，供 ADMIN-US-257 AC#9）', () => {
+    // 字段标签由宿主应用给出（三端应用按界面语言各自提供），这里给英文
+    useLabels({
+      entity: entity => entity,
+      field: (_entity, field, declared) => (field === 'name' ? 'Category name' : declared)
+    });
+    useTranslation((key, values) =>
+      (collaborationEnglish[key.replace('collaboration.', '')] ?? key).replace(
+        /\{(v\d+)\}/g,
+        (_match, name: string) => values[name] ?? ''
+      )
+    );
+    try {
+      const { draw, store, loadAll } = setup({ candidate: true, permissions: ['read', 'comment', 'review'] });
+      loadAll();
+      store.commits['base'] = commit('base', 'root', '起点的分类');
+      store.commits['target'] = commit('target', 'base', '主干的分类');
+      store.shared = records('主干的分类');
+      store.candidates['cand'] = { ...store.candidates['cand']!, records: records('最终的分类') };
+      store.detail!.candidates = {
+        cand: {
+          ...candidateSummary,
+          overrides: [
+            {
+              recordId: 'c',
+              entity: 'AssetCategory',
+              field: 'name',
+              origin: '起点的分类',
+              main: '主干的分类',
+              version: { id: 'target', message: 'Merge 主干调价', authorId: 'u1' }
+            }
+          ]
+        }
+      };
+      store.detail!.comparisons = [
+        {
+          taskId: 't',
+          fromId: 't0',
+          prId: 'pr',
+          previousBase: 'root',
+          base: 'base',
+          overrides: 1,
+          counts: { added: 0, missing: 1, changed: 0 },
+          marks: [
+            { kind: 'missing', recordId: 'c', entity: 'AssetCategory', field: 'name', before: '消失的值', after: null }
+          ],
+          actorId: 'u1',
+          at: 1
+        }
+      ];
+      const changes = draw().querySelector<HTMLElement>('[data-testid="pr-changes"]')!;
+      expect(changes.querySelector('[data-testid="change-comment"]')).not.toBeNull();
+      expect(untranslated(changes)).toEqual([]);
+      // 读屏读出的仍是「评论：记录显示名 · 字段标签」
+      const entry = changes.querySelector<HTMLElement>('[data-testid="change-comment"][data-field="name"]')!;
+      expect(entry.hasAttribute('aria-label')).toBe(false);
+      const label = changes.querySelector(`[id="${entry.getAttribute('aria-labelledby')}"]`)!;
+      expect(label.textContent).toBe('Comment: 最终的分类 · Category name');
+      expect(label.querySelector('[data-user-content]')!.textContent).toBe('最终的分类');
+      expect(changes.querySelector('[data-testid="update-compare-missing"]')!.textContent).toBe(
+        '“Category name” of 最终的分类: before “消失的值”'
+      );
+    } finally {
+      useTranslation(undefined);
+      useLabels(undefined);
+    }
   });
   it('清单上的检查结果先显示，再等内容加载出记录导航与改动数', () => {
     const { draw, store } = setup({ candidate: true });

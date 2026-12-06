@@ -13,7 +13,7 @@
  */
 import type { Member, PullRequest, Task } from '../model.js';
 import type { BranchOverview } from '../reader.js';
-import { transferState } from '../transfer.js';
+import { previousOwnerOf, transferState } from '../transfer.js';
 import { tx } from './translate.js';
 
 /** 一行的状态（`branch-row` 的 `data-branch-state`）：沿用芯片的取值，新增 `archived`。 */
@@ -72,6 +72,10 @@ export interface BranchRow {
   readonly transferPending: TransferPending | null;
   /** 待接收移交的接收方；没有时为 null */
   readonly transferTo: string | null;
+  /** 移交自谁（ADMIN-US-254 AC#4）：我接收移交得到的分支的上一任所有者；不是移交来的、同事的分支为 null */
+  readonly transferredFrom: string | null;
+  /** 此设备有没有这条分支：仅在此设备的总是有；已登记的看本机记录，没有的标「未取回」，切过去时先取回云端版本 */
+  readonly fetched: boolean;
   /** 行内动作，按显示顺序；不出现的动作不在其中 */
   readonly actions: readonly BranchRowEntry[];
 }
@@ -107,6 +111,8 @@ export interface BranchListFacts {
   readonly overview: ReadonlyMap<string, BranchOverview>;
   /** 已登记分支在此设备上的未推送项数（本机记录；离开时记下的数） */
   readonly unpushed: ReadonlyMap<string, number>;
+  /** 此设备上有本机记录的已登记分支（没有的标「未取回」） */
+  readonly fetched: ReadonlySet<string>;
   /** 当前所在的分支；在主干上时为 null */
   readonly current: string | null;
   /** 当前分支此刻的未推送项数（内核现算，与 ↑N 同口径）；不给时取本机记录 */
@@ -210,6 +216,8 @@ function localRow(entry: LocalBranchFact, facts: BranchListFacts): BranchRow {
     ownerId: facts.userId,
     transferPending: null,
     transferTo: null,
+    transferredFrom: null,
+    fetched: true,
     actions: actionsOf({ state, registered: false, current, requestOpen: false }, facts)
   };
 }
@@ -264,6 +272,8 @@ function registeredRow(task: Task, facts: BranchListFacts): BranchRow {
     ownerId: task.ownerId,
     transferPending: pendingOf(task, facts).pending,
     transferTo: pendingOf(task, facts).to,
+    transferredFrom: previousOwnerOf(task, facts.userId) ?? null,
+    fetched: facts.fetched.has(task.id),
     actions: [
       ...actionsOf({ state, registered: true, current, requestOpen }, facts),
       ...transferEntries(task, state, facts)
@@ -297,6 +307,8 @@ function teamRow(task: Task, facts: BranchListFacts): BranchRow {
     ownerId: task.ownerId,
     transferPending: pending,
     transferTo: to,
+    transferredFrom: null,
+    fetched: false,
     actions: [{ action: 'changes', blocked: null }, ...transferEntries(task, state, facts)]
   };
 }

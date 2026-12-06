@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page, type Request } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { rolePresets } from '../../src/roles.js';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
@@ -18,6 +18,7 @@ import {
   login,
   notificationBell,
   openNotifications,
+  openPr,
   openView,
   pushBranch,
   pushedElsewhere,
@@ -55,6 +56,18 @@ const rowOf = (page: Page, name: string) =>
     .filter({ has: page.locator('[data-user-content]', { hasText: new RegExp(`^${name}$`) }) });
 const actionOf = (row: Locator, action: string) => row.getByTestId(`branch-row-${action}`);
 const notices = (page: Page, kind: string) => page.locator(`[data-notice-kind="${kind}"]`);
+
+/**
+ * 记下页面发往云端的写请求与读取函数（命令入口的 POST、读取函数的 POST）：离线用例断言一条都没有。会话层的联网探测是 GET，不算。
+ */
+function cloudRequests(page: Page) {
+  const sent: string[] = [];
+  page.on('request', (request: Request) => {
+    const url = request.url();
+    if (request.method() === 'POST' && (url.includes('/commands') || url.includes('/rest/v1/rpc/'))) sent.push(url);
+  });
+  return sent;
+}
 
 /** 经侧栏进入分支页。 */
 async function openBranches(page: Page) {
@@ -343,6 +356,16 @@ test(
     await enterWorkbench(page);
     const q = await pushedElsewhere(page, fixture, jia.id, '拒绝的分支', insertCategory('拒绝的分类'));
     const p = await pushedElsewhere(page, fixture, jia.id, '撤回的分支', insertCategory('撤回的分类'));
+    // Q 审核中：甲送审（服务端在同一事务里生成合并预览）
+    const qPr = crypto.randomUUID();
+    const submitted = await act(page, fixture.workbench, {
+      type: 'submit',
+      id: qPr,
+      taskId: q.taskId,
+      title: '拒绝的分支',
+      description: '',
+      expectedSource: q.source
+    });
     await act(page, fixture.workbench, { type: 'transfer_task', taskId: q.taskId, toId: yi.id, expectedRevision: 0 });
 
     const other = await accountContext(browser, baseURL, yi);
@@ -371,6 +394,20 @@ test(
     await expect(other.page.getByTestId('notice-transfer-accept')).toHaveCount(0);
     await openView(page, '通知');
     await expect(notices(page, 'branch-transfer-declined')).toHaveCount(1);
+    // 庚（乙，合并者）拒绝过 Q 的移交，不在 Q 的历任所有者里：他的批准照常计入，审批阶段满足
+    await act(other.page, fixture.workbench, {
+      type: 'review',
+      prId: qPr,
+      candidateId: String(submitted['candidateId']),
+      expectedSource: q.source,
+      decision: 'approve',
+      reason: '',
+      expectedRevision: 0
+    });
+    await openPr(other.page, `拒绝的分支 · ${t('待审核')}`);
+    await expect(other.page.locator('[data-testid="pr-stage"]').first()).toHaveAttribute('data-complete', 'true', {
+      timeout: 30_000
+    });
     await other.context.close();
   }
 );
@@ -456,8 +493,42 @@ test(
       await expect(transfer).toHaveAttribute('aria-description', t('需要联网：恢复联网后可用'));
       await transfer.focus();
       await expect(transfer).toBeFocused();
+      // 点停用的入口不执行，不发出云端请求
+      const sent = cloudRequests(page);
+      await transfer.click();
+      await expect(page.getByTestId('branch-transfer-dialog')).toHaveCount(0);
+      expect(sent).toEqual([]);
     });
     await peer.context.close();
+  }
+);
+
+test(
+  '从未读到过团队分支的设备离线打开分支页：团队分支只有「需要联网才能刷新」这句说明，没有读取时间、没有行，不发出云端请求（AC#3 从未打开过的场景，按 D-30 只在 React 上验收）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.setTimeout(240_000);
+    const fixture = await roleFixture(page.request);
+    const peer = await accountContext(browser, baseURL, fixture.accounts.editor);
+    await pushedElsewhere(
+      peer.page,
+      fixture,
+      fixture.accounts.editor.id,
+      '从未读到的分支',
+      insertCategory('从未读到的分类')
+    );
+    await peer.context.close();
+    await login(page, fixture.accounts.admin);
+    await enterWorkbench(page);
+    await whileOffline(page, async () => {
+      await expect(page.getByTestId('sync-status')).toHaveText(t('离线'), { timeout: 30_000 });
+      const sent = cloudRequests(page);
+      await openBranches(page);
+      const note = page.getByTestId('branches-team-offline');
+      await expect(note).toHaveText(t('需要联网才能刷新团队分支'));
+      await expect(team(page)).toHaveCount(0);
+      expect(sent).toEqual([]);
+    });
   }
 );
 
@@ -710,6 +781,10 @@ test(
     await createRecord(page, '资产分类', { 分类名: 'P 离线一' });
     await createRecord(page, '资产分类', { 分类名: 'P 离线二' });
     await expectUnpushed(page, 2);
+    // 第二个标签页同样停在 P（同一浏览器上下文，随它一起断网与联网）
+    const tab = await secondTab(page);
+    await enterWorkbench(tab);
+    await expect(branchChip(tab)).toContainText('P', { timeout: 30_000 });
     const [task] = await rows<{ id: string; state_revision: number }>(
       page,
       fixture,
@@ -733,24 +808,44 @@ test(
       });
       await expectUnpushed(page, 2);
     });
-    // 联网之后不刷新：停在 P、修改都在，推送停用并读出原因
-    await expect(syncAction(page)).toHaveAttribute(
-      'title',
-      new RegExp(
-        t('分支已移交给 {v0}，此后的修改不能推送到它', { v0: yi.email }).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-      ),
-      { timeout: 60_000 }
-    );
-    await expect(syncAction(page)).toHaveAttribute('aria-disabled', 'true');
-    await expectUnpushed(page, 2);
-    await expect(branchChip(page)).toContainText('P');
-    await openView(page, '我的修改');
+    // 联网之后不刷新：两个标签页都停在 P、修改都在，推送停用并读出原因
+    for (const view of [page, tab]) {
+      await expect(syncAction(view)).toHaveAttribute(
+        'title',
+        new RegExp(
+          t('分支已移交给 {v0}，此后的修改不能推送到它', { v0: yi.email }).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        ),
+        { timeout: 60_000 }
+      );
+      await expect(syncAction(view)).toHaveAttribute('aria-disabled', 'true');
+      await expectUnpushed(view, 2);
+      await expect(branchChip(view)).toContainText('P');
+    }
+    await branchChip(page).click();
+    await expect(page.getByTestId('branch-context')).toHaveAttribute('data-transferred', 'true');
+    await page.keyboard.press('Escape');
+    for (const view of [page, tab]) {
+      await openView(view, '我的修改');
+      const item = view.locator('[data-testid="attention-item"][data-kind="branch-transferred"]');
+      await expect(item).toHaveAttribute('data-branch-id', task.id, { timeout: 30_000 });
+      await expect(item).toContainText(yi.email);
+      await expect(item.getByTestId('attention-action')).toHaveCount(2);
+      await expect(notificationBell(view)).toHaveAttribute('data-unread', '0');
+    }
+    // 另存为新分支：2 项修改到甲名下的一条新分支上，条目消失；P 在云端的版本与所有者不变
     const item = page.locator('[data-testid="attention-item"][data-kind="branch-transferred"]');
-    await expect(item).toHaveAttribute('data-branch-id', task.id, { timeout: 30_000 });
-    await expect(item).toContainText(yi.email);
-    await expect(item.getByTestId('attention-action')).toHaveCount(2);
-    await expect(notificationBell(page)).toHaveAttribute('data-unread', '0');
+    await item.locator('[data-testid="attention-action"][data-action="fork"]').click();
+    const dialog = page.getByTestId('attention-fork-dialog');
+    await dialog.getByTestId('attention-fork-name').fill('离线后另存');
+    await dialog.getByTestId('attention-fork-confirm').click();
+    await expect(item).toHaveCount(0, { timeout: 30_000 });
     expect(await branchOf(page, fixture, task.id)).toMatchObject({ owner_id: yi.id });
+    const [forked] = await rows<{ id: string; owner_id: string }>(
+      page,
+      fixture,
+      `admin_tasks?${scope(fixture.workbench)}&name=eq.${encodeURIComponent('离线后另存')}&select=id,owner_id`
+    );
+    expect(forked.owner_id).toBe(jia.id);
     await host.context.close();
     await heir.context.close();
   }

@@ -1,18 +1,27 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { roleFixture } from '../fixtures.js';
 import {
   accountContext,
   act,
+  anotherDevice,
   api,
   bilingual,
+  createPr,
+  createRecord,
+  createTask,
   enterWorkbench,
   exchangeCommit,
+  holdRealtime,
   insertCategory,
   login,
   mergedElsewhere,
+  openBranch,
   openPr,
+  openView,
+  pushBranch,
   pushedElsewhere,
+  pushRound,
   renameCategory,
   rows,
   scope,
@@ -470,5 +479,345 @@ test(
     await expect(freshBox.getByTestId('thread-anchored-value')).toHaveText('主干的取值', { timeout: 30_000 });
     await owner.context.close();
     await admin.context.close();
+  }
+);
+
+/** 同一账号的另一台设备在同一条分支上推了一个版本（保存一条分类），本机还没检查到它。 */
+async function pushFromAnotherDevice(browser: Browser, page: Page, baseURL: string | undefined, branch: string) {
+  const other = await anotherDevice(browser, page, baseURL);
+  const device = await other.newPage();
+  await device.goto('/');
+  await enterWorkbench(device);
+  await openBranch(device, branch);
+  await createRecord(device, '资产分类', { 分类名: '另一台设备的' });
+  await pushBranch(device);
+  await other.close();
+}
+
+test(
+  '审核中的分支分叉后「另存为新分支」：原变更请求仍指向原分支、来源版本不变，原分支不是已被接替；新分支没有变更请求，为它新建的是另一条变更请求，不继承原来的讨论与审核历史（AC#7，按 D-30 只在 React 上验收）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.setTimeout(300_000);
+    const realtime = await holdRealtime(page);
+    const fixture = await roleFixture(page.request);
+    const space = fixture.workbench;
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    await createTask(page, '审核中的原分支');
+    await createRecord(page, '资产分类', { 分类名: '起点' });
+    await pushBranch(page);
+    const original = (await state(page, fixture, space)).tasks.find(task => task.name === '审核中的原分支')!;
+    const prId = randomUUID();
+    const submitted = await act(page, space, {
+      type: 'submit',
+      id: prId,
+      taskId: original.id,
+      title: '审核中的原分支',
+      description: '',
+      expectedSource: original.head
+    });
+    // 原变更请求上有一条讨论与一个批准
+    const reviewer = await accountContext(browser, baseURL, fixture.accounts.reviewer);
+    await act(reviewer.page, space, {
+      type: 'thread',
+      id: randomUUID(),
+      prId,
+      candidateId: null,
+      recordId: null,
+      field: null,
+      body: '原分支上的讨论',
+      required: false,
+      mentions: []
+    });
+    await act(reviewer.page, space, {
+      type: 'review',
+      prId,
+      candidateId: submitted['candidateId'],
+      expectedSource: original.head,
+      decision: 'approve',
+      reason: '',
+      expectedRevision: 0
+    });
+    // 分叉：另一台设备推了一个版本，本机还没检查到时又保存并推送
+    realtime.mute({ pinWorkspaceRow: true });
+    await pushFromAnotherDevice(browser, page, baseURL, '审核中的原分支');
+    await createRecord(page, '资产分类', { 分类名: '本机的' });
+    await pushRound(page);
+    realtime.unmute();
+    const cloudHead = (
+      await rows<{ head: string }>(page, fixture, `admin_tasks?${scope(space)}&id=eq.${original.id}&select=head`)
+    )[0]!.head;
+    await openView(page, '我的修改');
+    const diverged = page.locator('[data-testid="attention-item"][data-kind="diverged"]');
+    await expect(diverged).toHaveAttribute('data-branch-id', original.id, { timeout: 30_000 });
+    await diverged.locator('[data-testid="attention-action"][data-action="fork"]').click();
+    const dialog = page.getByTestId('attention-fork-dialog');
+    await dialog.getByTestId('attention-fork-name').fill('另存的新分支');
+    await dialog.getByTestId('attention-fork-confirm').click();
+    await expect(page.getByTestId('my-changes').getByTestId('attention-result')).toHaveAttribute(
+      'data-kind',
+      'success',
+      { timeout: 30_000 }
+    );
+
+    // 原变更请求仍指向原分支，来源版本不变；原分支不是已被接替
+    const [pr] = await rows<{ task_id: string }>(
+      page,
+      fixture,
+      `admin_prs?${scope(space)}&id=eq.${prId}&select=task_id`
+    );
+    expect(pr.task_id).toBe(original.id);
+    const [kept] = await rows<{ head: string; succeeded_by: string | null }>(
+      page,
+      fixture,
+      `admin_tasks?${scope(space)}&id=eq.${original.id}&select=head,succeeded_by`
+    );
+    expect(kept).toEqual({ head: cloudHead, succeeded_by: null });
+    // 新分支没有变更请求
+    const [forked] = await rows<{ id: string; origin_task_id: string }>(
+      page,
+      fixture,
+      `admin_tasks?${scope(space)}&name=eq.${encodeURIComponent('另存的新分支')}&select=id,origin_task_id`
+    );
+    expect(forked.origin_task_id).toBe(original.id);
+    expect(await rows(page, fixture, `admin_prs?${scope(space)}&task_id=eq.${forked.id}&select=id`)).toEqual([]);
+    // 为新分支送审：另一条变更请求，不继承原来的讨论与审核历史
+    await createPr(page);
+    const [fresh] = await rows<{ id: string }>(
+      page,
+      fixture,
+      `admin_prs?${scope(space)}&task_id=eq.${forked.id}&select=id`
+    );
+    expect(fresh.id).not.toBe(prId);
+    expect(await rows(page, fixture, `admin_threads?${scope(space)}&pr_id=eq.${fresh.id}&select=id`)).toEqual([]);
+    expect(await rows(page, fixture, `admin_reviews?${scope(space)}&pr_id=eq.${fresh.id}&select=id`)).toEqual([]);
+    expect(await rows(page, fixture, `admin_threads?${scope(space)}&pr_id=eq.${prId}&select=id`)).toHaveLength(1);
+    await reviewer.context.close();
+  }
+);
+
+test(
+  '接替没有让任何原本不能批准的人变得可以批准：合并者、管理员与只有审核权的审核者在分支页没有切换（因此没有「更新分支」），各自的接替登记被拒、来源不变；作者更新并重新生成合并预览后批准自己的变更请求被拒，重新打开原分支上已关闭的旧变更请求被拒；合并者仍可以在合并预览里处理冲突；移交来的那条分支更新之后，原所有者没有批准入口、直接调用被拒（AC#8 收尾，按 D-30 只在 React 上验收）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.setTimeout(360_000);
+    const fixture = await roleFixture(page.request);
+    const space = fixture.workbench;
+    const { admin: adminAccount, editor, merger, reviewer } = fixture.accounts;
+    const suffix = randomUUID().slice(0, 6);
+    const admin = await accountContext(browser, baseURL, adminAccount);
+    // 我（编辑者）同时持有审核权
+    const [member] = await rows<{ generation: number }>(
+      admin.page,
+      fixture,
+      `admin_members?${scope(space)}&user_id=eq.${editor.id}&select=generation`
+    );
+    await act(admin.page, space, {
+      type: 'member',
+      userId: editor.id,
+      permissions: [...new Set([...fixture.permissions.editor, 'review'])],
+      active: true,
+      expectedGeneration: member.generation
+    });
+    const { policy } = await state(admin.page, fixture, space);
+    await act(admin.page, space, { type: 'policy', stages: [], expectedVersion: policy.version });
+    const catId = randomUUID();
+    await mergedElsewhere(admin.page, fixture, adminAccount.id, `资格种子-${suffix}`, insertCategory('C0', catId));
+    const protect = async () =>
+      act(admin.page, space, {
+        type: 'policy',
+        stages: [{ id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] }],
+        expectedVersion: (await state(admin.page, fixture, space)).policy.version
+      });
+    const unprotect = async () =>
+      act(admin.page, space, {
+        type: 'policy',
+        stages: [],
+        expectedVersion: (await state(admin.page, fixture, space)).policy.version
+      });
+    await protect();
+
+    // 我的分支：先有一条已关闭的旧变更请求，再送审一条
+    const me = await accountContext(browser, baseURL, editor);
+    const title = `资格分支-${suffix}`;
+    const branch = await pushedElsewhere(me.page, fixture, editor.id, title, renameCategory(catId, 'C0', '我的C'));
+    const oldPr = randomUUID();
+    await act(me.page, space, {
+      type: 'pr',
+      id: oldPr,
+      taskId: branch.taskId,
+      title,
+      description: '',
+      target: 'shared'
+    });
+    await act(me.page, space, { type: 'pr_state', prId: oldPr, status: 'review', expectedRevision: 0 });
+    await act(me.page, space, { type: 'pr_state', prId: oldPr, status: 'closed', expectedRevision: 1 });
+    const prId = randomUUID();
+    await act(me.page, space, {
+      type: 'submit',
+      id: prId,
+      taskId: branch.taskId,
+      title,
+      description: '',
+      expectedSource: branch.source
+    });
+    // 另一条：合并者推送过版本并送审，随后移交给我
+    await login(page, merger);
+    await enterWorkbench(page);
+    const handed = await pushedElsewhere(
+      page,
+      fixture,
+      merger.id,
+      `移交来的-${suffix}`,
+      insertCategory(`移交来的-${suffix}`)
+    );
+    const handedPr = randomUUID();
+    await act(page, space, {
+      type: 'submit',
+      id: handedPr,
+      taskId: handed.taskId,
+      title: `移交来的-${suffix}`,
+      description: '',
+      expectedSource: handed.source
+    });
+    await act(page, space, { type: 'transfer_task', taskId: handed.taskId, toId: editor.id, expectedRevision: 0 });
+    await act(me.page, space, { type: 'answer_transfer', taskId: handed.taskId, accept: true, expectedRevision: 1 });
+    // 主干前进一个版本（与两条分支都不冲突）
+    await unprotect();
+    await mergedElsewhere(
+      admin.page,
+      fixture,
+      adminAccount.id,
+      `主干前进-${suffix}`,
+      insertCategory(`主干前进-${suffix}`)
+    );
+    await protect();
+    const head = (await state(me.page, fixture, space)).head;
+    const succession = (taskId: string, expectedHead: string, changes: ReturnType<typeof insertCategory>) => ({
+      type: 'succeed',
+      id: randomUUID(),
+      taskId,
+      expectedHead,
+      base: head,
+      commits: [exchangeCommit(randomUUID(), head, editor.id, title, changes)]
+    });
+
+    // 合并者、管理员与审核者：分支页里这条分支只读（没有切换，也就没有「更新分支」），接替登记被拒、来源不变
+    const reviewerSide = await accountContext(browser, baseURL, reviewer);
+    for (const side of [page, admin.page, reviewerSide.page]) {
+      await enterWorkbench(side);
+      await side.getByTestId('space-branches').first().click();
+      const row = side
+        .getByTestId('branches-team')
+        .getByTestId('branch-row')
+        .filter({ has: side.locator('[data-user-content]', { hasText: new RegExp(`^${title}$`) }) });
+      await expect(row).toHaveCount(1, { timeout: 30_000 });
+      await expect(row.getByTestId('branch-row-switch')).toHaveCount(0);
+      const refused = await api(
+        side,
+        space,
+        succession(branch.taskId, branch.source, renameCategory(catId, 'C0', '我的C'))
+      );
+      expect(refused.status, JSON.stringify(refused.body)).toBe(403);
+    }
+    const [unchanged] = await rows<{ task_id: string }>(
+      me.page,
+      fixture,
+      `admin_prs?${scope(space)}&id=eq.${prId}&select=task_id`
+    );
+    expect(unchanged.task_id).toBe(branch.taskId);
+
+    // 我更新分支并重新生成合并预览，再绕过界面批准自己的变更请求：被拒
+    const mine = succession(branch.taskId, branch.source, renameCategory(catId, 'C0', '我的C'));
+    await act(me.page, space, mine);
+    const prRow = async (id: string) =>
+      (
+        await rows<{ task_id: string; revision: number; status: string; candidate_id: string | null }>(
+          me.page,
+          fixture,
+          `admin_prs?${scope(space)}&id=eq.${id}&select=task_id,revision,status,candidate_id`
+        )
+      )[0]!;
+    const regenerated = await act(me.page, space, {
+      type: 'candidate',
+      prId,
+      expectedRevision: (await prRow(prId)).revision,
+      resolutions: []
+    });
+    const ownApprove = await api(me.page, space, {
+      type: 'review',
+      prId,
+      candidateId: regenerated['candidateId'],
+      expectedSource: mine.commits[0]!.commitId,
+      decision: 'approve',
+      reason: '',
+      expectedRevision: 0
+    });
+    expect(ownApprove.status, JSON.stringify(ownApprove.body)).toBe(403);
+    // 重新打开原分支上已关闭的旧变更请求：被拒，原分支上没有进行中的变更请求
+    const reopen = await api(me.page, space, {
+      type: 'pr_state',
+      prId: oldPr,
+      status: 'review',
+      expectedRevision: (await prRow(oldPr)).revision
+    });
+    expect(reopen.status, JSON.stringify(reopen.body)).toBe(409);
+    expect((await prRow(oldPr)).status).toBe('closed');
+    expect(
+      await rows(me.page, fixture, `admin_prs?${scope(space)}&task_id=eq.${branch.taskId}&status=eq.review&select=id`)
+    ).toEqual([]);
+
+    // 主干在同一字段上又前进：合并者仍可以在合并预览里处理冲突
+    await unprotect();
+    await mergedElsewhere(
+      admin.page,
+      fixture,
+      adminAccount.id,
+      `主干改C-${suffix}`,
+      renameCategory(catId, 'C0', '主干的C')
+    );
+    await protect();
+    const resolved = await api(page, space, {
+      type: 'candidate',
+      prId,
+      expectedRevision: (await prRow(prId)).revision,
+      resolutions: [{ key: `${catId}/name`, choice: 'target' }]
+    });
+    expect(resolved.status, JSON.stringify(resolved.body)).toBe(200);
+
+    // 移交来的那条分支：我更新并重新生成合并预览；原所有者（合并者）没有批准入口，直接调用被拒
+    const handedNext = succession(handed.taskId, handed.source, insertCategory(`移交来的-${suffix}`));
+    handedNext.base = (await state(me.page, fixture, space)).head;
+    handedNext.commits = [
+      exchangeCommit(
+        randomUUID(),
+        handedNext.base,
+        editor.id,
+        `移交来的-${suffix}`,
+        insertCategory(`移交来的-${suffix}`)
+      )
+    ];
+    await act(me.page, space, handedNext);
+    const handedCandidate = await act(me.page, space, {
+      type: 'candidate',
+      prId: handedPr,
+      expectedRevision: (await prRow(handedPr)).revision,
+      resolutions: []
+    });
+    await openPr(page, `移交来的-${suffix} · ${t('待审核')}`);
+    await expect(page.getByTestId('pr-review-ineligible')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('pr-approve')).toHaveCount(0);
+    const formerOwner = await api(page, space, {
+      type: 'review',
+      prId: handedPr,
+      candidateId: handedCandidate['candidateId'],
+      expectedSource: handedNext.commits[0]!.commitId,
+      decision: 'approve',
+      reason: '',
+      expectedRevision: 0
+    });
+    expect(formerOwner.status, JSON.stringify(formerOwner.body)).toBe(403);
+    for (const side of [admin, me, reviewerSide]) await side.context.close();
   }
 );

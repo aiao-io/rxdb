@@ -9,7 +9,7 @@
 import type { CandidateSummary, Member, Task, TaskComparison } from '../model.js';
 import type { CompareMark, TraceValue } from '../overrides.js';
 import type { DiffFlag } from './diff-table.js';
-import { button, element } from './elements.js';
+import { button, element, userElement, withParts } from './elements.js';
 import { trunkVersionLabel } from './format.js';
 import { tx } from './translate.js';
 
@@ -91,13 +91,13 @@ export function latestComparison(comparisons: readonly TaskComparison[], taskId:
  *
  * @param task - 来源分支（判定首次推送前更新过：原起点不等于起点）
  * @param comparison - 最近一次接替的比对
- * @param describe - 一处在界面上的称呼（记录标题与字段标签）
+ * @param describe - 一处在界面上的称呼（记录标题与字段标签，记录标题标为用户内容）
  * @returns 摘要，或 null
  */
 export function compareSummaryNode(
   task: Pick<Task, 'base' | 'originBase'> | undefined,
   comparison: TaskComparison | undefined,
-  describe: (mark: CompareMark) => string
+  describe: (mark: CompareMark) => HTMLElement
 ): HTMLElement | null {
   const node = element('div', '', 'rounded-box border border-base-300 px-3 py-2 text-sm space-y-1');
   node.dataset['testid'] = 'update-compare-summary';
@@ -126,11 +126,10 @@ export function compareSummaryNode(
   if (!gone.length) return node;
   const list = element('ul', '', 'list-disc ps-5');
   for (const mark of gone) {
-    const item = element(
-      'li',
-      tx('{v0}：更新前「{v1}」', { v0: describe(mark), v1: valueText(mark.before) }),
-      '',
-      true
+    // 记录显示名与更新前的值是用户内容（ADMIN-US-255）：标 `data-user-content`，字段标签与句式照常翻译
+    const item = element('li', '', '', true);
+    item.append(
+      withParts('{v0}：更新前「{v1}」', {}, { v0: describe(mark), v1: userElement('span', valueText(mark.before)) })
     );
     item.dataset['testid'] = 'update-compare-missing';
     item.dataset['recordId'] = mark.recordId;
