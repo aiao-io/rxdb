@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page, type Route } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { diffRecords } from '../../src/changes.js';
 import { conditionRefusals } from '../../src/merge-conditions.js';
@@ -14,6 +14,8 @@ import {
   exchangeCommit,
   login,
   openPr,
+  openView,
+  prepareConflict,
   rows,
   scope,
   secondTab,
@@ -440,3 +442,269 @@ test(
     await authorSide.context.close();
   }
 );
+
+/** 让批准并合并的响应丢失：请求送到服务端、响应在路上断掉（连同自动重发共 `count` 次）；其余命令照常。 */
+async function loseApproveMergeReceipts(context: BrowserContext, count = 4) {
+  const commands = '**/collaboration-api/workspaces/*/*/commands';
+  let remaining = count;
+  const handler = async (route: Route) => {
+    const body = route.request().postDataJSON() as { type?: string } | null;
+    if (route.request().method() !== 'POST' || body?.type !== 'approve_merge' || remaining <= 0)
+      return route.fallback();
+    remaining -= 1;
+    await route.fetch();
+    await route.abort('connectionreset');
+    if (remaining === 0) await context.unroute(commands, handler);
+  };
+  await context.route(commands, handler);
+}
+/** 「我的修改」页需要处理区块里的一类条目。 */
+const attentionOf = (page: Page, kind: string) =>
+  page.getByTestId('my-changes-attention').locator(`[data-testid="attention-item"][data-kind="${kind}"]`);
+/** 这条变更请求上的一类审计动作（审计投影按变更请求筛选）。 */
+async function auditOn(page: Page, fixture: RoleFixture, prId: string, action: string) {
+  return rows<{ actor_id: string; details: Record<string, unknown> }>(
+    page,
+    fixture,
+    `admin_audit_events?${scope(fixture.workbench)}&pr_id=eq.${prId}&action=eq.${action}&select=actor_id,details&order=seq`
+  );
+}
+
+test('批准并合并的响应丢失（ADMIN-US-263 AC#5 场景三）：不显示落地结果、本机主干不前进，需要处理出现一条结果不确定；确认结果后批准与合并都只生效一次', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  test.slow();
+  const fixture = await roleFixture(page.request);
+  const space = fixture.workbench;
+  const { editor, merger } = fixture.accounts;
+  await login(page, merger);
+  await enterWorkbench(page);
+  const authorSide = await accountContext(browser, baseURL, editor);
+  const request = await submitted(
+    { page: authorSide.page, id: editor.id },
+    fixture,
+    `响应丢失-${randomUUID().slice(0, 6)}`
+  );
+  const before = await state(page, fixture, space);
+  await openPr(page, reviewing(request.title));
+  await expect(page.getByTestId('pr-approve-merge')).toBeVisible(live);
+  await loseApproveMergeReceipts(page.context());
+  await page.getByTestId('pr-approve-merge').press('Enter');
+  await openView(page, '我的修改');
+  const uncertain = attentionOf(page, 'uncertain');
+  await expect(uncertain).toBeVisible(settled);
+  // 没有落地提示，本机主干不前进：服务端已写下的那个版本计入 ↓N
+  await expect(page.getByTestId('merge-landing-result')).toHaveCount(0);
+  await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveText('1', settled);
+  // 确认结果：按原幂等键查到已被接受，批准与合并都只生效一次
+  await uncertain.locator('[data-testid="attention-action"][data-action="confirm"]').click();
+  await expect(uncertain).toHaveCount(0, settled);
+  expect(await approvalsOn(page, fixture, request.id)).toEqual([{ reviewer_id: merger.id, decision: 'approve' }]);
+  const after = await state(page, fixture, space);
+  expect((await prRow(page, fixture, request.id)).status).toBe('merged');
+  const [mergeVersion] = await rows<{ parent_ids: string[] }>(
+    page,
+    fixture,
+    `admin_commits?${scope(space)}&id=eq.${after.head}&select=parent_ids`
+  );
+  expect(mergeVersion.parent_ids).toEqual([before.head]);
+  expect(await auditOn(page, fixture, request.id, 'review')).toHaveLength(1);
+  expect(await auditOn(page, fixture, request.id, 'merge')).toHaveLength(1);
+  await authorSide.context.close();
+});
+
+test('自动合并的关闭与不触发（ADMIN-US-263 AC#6）：另一名合并者关闭时开启者收到写明关闭人的通知、页面不刷新回到未开启，审计按变更请求筛选有开启与关闭两条，推送关闭那条归在它的变更请求上；只有主干前进时不关闭；必须处理的讨论未解决时批准不触发，讨论解决后也不自动合并、清单写明需手动合并', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  test.slow();
+  const fixture = await roleFixture(page.request);
+  const space = fixture.workbench;
+  const { admin, editor, reviewer, merger } = fixture.accounts;
+  await login(page, merger);
+  await enterWorkbench(page);
+  const authorSide = await accountContext(browser, baseURL, editor);
+  const reviewerSide = await accountContext(browser, baseURL, reviewer);
+  const adminSide = await accountContext(browser, baseURL, admin);
+  const jia: Side = { page: authorSide.page, id: editor.id };
+  const enable = async (request: Request) =>
+    act(page, space, {
+      type: 'auto_merge',
+      prId: request.id,
+      enabled: true,
+      expectedRevision: (await prRow(page, fixture, request.id)).revision
+    });
+
+  // 场景三之二：丁开启，另一名合并者（管理员）关闭
+  const closed = await submitted(jia, fixture, `被关闭-${randomUUID().slice(0, 6)}`);
+  await openPr(page, reviewing(closed.title));
+  await enable(closed);
+  await expect(page.getByTestId('auto-merge-status')).toHaveAttribute('data-enabled', 'true', live);
+  await act(adminSide.page, space, {
+    type: 'auto_merge',
+    prId: closed.id,
+    enabled: false,
+    expectedRevision: (await prRow(adminSide.page, fixture, closed.id)).revision
+  });
+  await expect(page.getByTestId('auto-merge-status')).toHaveAttribute('data-enabled', 'false', live);
+  await expect
+    .poll(() => noticesOn(page, fixture, closed.id), live)
+    .toContainEqual(['auto-merge-lapsed', { reason: 'disabled', actorId: admin.id }]);
+  expect((await auditOn(page, fixture, closed.id, 'auto_merge')).map(event => event.actor_id)).toEqual([
+    merger.id,
+    admin.id
+  ]);
+  // 场景三：推送关闭的那一条，审计归在它的变更请求上
+  const pushed = await submitted(jia, fixture, `推送关闭-${randomUUID().slice(0, 6)}`);
+  await enable(pushed);
+  await act(jia.page, space, {
+    type: 'upload',
+    register: null,
+    taskId: pushed.id,
+    expectedHead: pushed.source,
+    commits: [
+      exchangeCommit(
+        `commit-${randomUUID()}`,
+        pushed.source,
+        jia.id,
+        pushed.title,
+        diffRecords({}, category(randomUUID(), `${pushed.title}-又一条`), () => 'assets')
+      )
+    ]
+  });
+  expect((await prRow(page, fixture, pushed.id)).auto_merge_by).toBeNull();
+  const uploads = await auditOn(page, fixture, pushed.id, 'upload');
+  expect(JSON.stringify(uploads.at(-1)?.details)).toContain('autoMergeCleared');
+
+  // 只有主干前进、来源没有新版本：不关闭
+  const waiting = await submitted(jia, fixture, `只等主干-${randomUUID().slice(0, 6)}`);
+  await enable(waiting);
+  const other = await submitted(jia, fixture, `别的合并-${randomUUID().slice(0, 6)}`);
+  await act(adminSide.page, space, approveMerge(other));
+  expect((await prRow(page, fixture, other.id)).status).toBe('merged');
+  expect(await prRow(page, fixture, waiting.id)).toMatchObject({ status: 'review', auto_merge_by: merger.id });
+
+  // 场景四：审核者在自己发起的必须处理的讨论未解决时批准——不触发；讨论解决后条件凑齐也不自动合并，清单写明需手动合并
+  const fourth = await submitted(jia, fixture, `讨论未解决-${randomUUID().slice(0, 6)}`);
+  await enable(fourth);
+  const threadId = `thread-${fourth.id}`;
+  await act(reviewerSide.page, space, {
+    type: 'thread',
+    id: threadId,
+    prId: fourth.id,
+    candidateId: null,
+    recordId: null,
+    field: null,
+    body: '先核对',
+    required: true,
+    mentions: []
+  });
+  const approved = await act(reviewerSide.page, space, approval(fourth));
+  expect(approved).not.toHaveProperty('autoMerged');
+  await act(reviewerSide.page, space, { type: 'resolve_thread', threadId, resolved: true, expectedRevision: 0 });
+  expect(await prRow(page, fixture, fourth.id)).toMatchObject({ status: 'review', auto_merge_by: merger.id });
+  await openPr(page, reviewing(fourth.title));
+  await expect(page.getByTestId('auto-merge-manual')).toBeVisible(live);
+  for (const side of [authorSide, reviewerSide, adminSide]) await side.context.close();
+});
+
+test('排除名单的第四类与管理员作者（ADMIN-US-263 AC#7）：在甲的当前合并预览上手动填写过取值的合并者没有批准与批准并合并、写明原因，还能批准的成员不含他，在只做了二选一的乙上照常批准；管理员作者在自己的丁上没有批准、退回修改、批准并合并与撤销阻塞意见，在甲上有撤销阻塞意见；每一次直接调用都被拒、数据不变', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  test.slow();
+  const fixture = await roleFixture(page.request);
+  const space = fixture.workbench;
+  const { admin, editor, reviewer, merger } = fixture.accounts;
+  await login(page, merger);
+  await enterWorkbench(page);
+  const authorSide = await accountContext(browser, baseURL, editor);
+  const reviewerSide = await accountContext(browser, baseURL, reviewer);
+  const adminSide = await accountContext(browser, baseURL, admin);
+  const actors = {
+    editor: { page: authorSide.page, id: editor.id },
+    merger: { page, id: merger.id },
+    reviewer: { page: reviewerSide.page, id: reviewer.id }
+  };
+  // 甲：一处冲突，合并者手动填写；乙：一处冲突，合并者只选「用主干的」
+  const jia = await prepareConflict(actors, fixture, space, randomUUID());
+  const yi = await prepareConflict(actors, fixture, space, randomUUID());
+  const preview = async (target: typeof jia, choice: Record<string, unknown>) => {
+    const pr = (await state(page, fixture, space)).prs.find(item => item.id === target.pr.id)!;
+    const result = await act(page, space, {
+      type: 'candidate',
+      prId: target.pr.id,
+      expectedRevision: pr.revision,
+      resolutions: [{ key: `${target.recordId}/status`, ...choice }]
+    });
+    return String(result['candidateId']);
+  };
+  const jiaCandidate = await preview(jia, { choice: 'custom', value: '手填的状态' });
+  await preview(yi, { choice: 'target' });
+  const jiaRequest: Request = {
+    id: jia.pr.id,
+    title: jia.pr.title,
+    source: jia.pr.source,
+    candidateId: jiaCandidate,
+    target: (await state(page, fixture, space)).head
+  };
+  await act(reviewerSide.page, space, { ...approval(jiaRequest), decision: 'request_changes', reason: '再核对状态' });
+
+  // 丙（合并者）在甲上：没有批准与批准并合并，写明原因；退回修改照常；还能批准的成员不含他
+  await openPr(page, reviewing(jia.pr.title));
+  await expect(page.getByTestId('pr-review-ineligible')).toHaveAttribute('data-reason', 'manual-value', live);
+  await expect(page.getByTestId('pr-request-changes')).toBeVisible();
+  for (const testid of ['pr-approve', 'pr-approve-merge'])
+    await expect(page.getByTestId(testid), testid).toHaveCount(0);
+  await expect(page.getByTestId('stage-approvers').first()).toBeVisible();
+  await expect(page.getByTestId('stage-approvers').first()).not.toContainText(merger.email);
+  // 在乙上只做了二选一：批准照常出现
+  await openPr(page, reviewing(yi.pr.title));
+  await expect(page.getByTestId('pr-approve')).toBeVisible(live);
+
+  // 戊（管理员）自己发起的丁，上面有审核者的退回修改
+  const ding = await submitted(
+    { page: adminSide.page, id: admin.id },
+    fixture,
+    `管理员发起-${randomUUID().slice(0, 6)}`
+  );
+  await act(reviewerSide.page, space, { ...approval(ding), decision: 'request_changes', reason: '补上说明' });
+  await openPr(adminSide.page, reviewing(ding.title));
+  await expect(adminSide.page.getByTestId('pr-review-ineligible')).toHaveAttribute('data-reason', 'author', live);
+  for (const testid of ['pr-approve', 'pr-request-changes', 'pr-approve-merge', 'pr-dismiss'])
+    await expect(adminSide.page.getByTestId(testid), testid).toHaveCount(0);
+  await openPr(adminSide.page, reviewing(jia.pr.title));
+  await expect(adminSide.page.getByTestId('pr-dismiss')).toBeVisible(live);
+
+  // 绕过界面：丙对甲批准与批准并合并，戊对丁批准、批准并合并与撤销阻塞意见——都被拒，数据不变
+  const calls: [Page, Record<string, unknown>][] = [
+    [page, approval(jiaRequest)],
+    [page, approveMerge(jiaRequest)],
+    [adminSide.page, approval(ding)],
+    [adminSide.page, approveMerge(ding)],
+    [
+      adminSide.page,
+      {
+        type: 'dismiss',
+        prId: ding.id,
+        reviewerId: reviewer.id,
+        reason: '自己撤销',
+        expectedRevision: (await prRow(adminSide.page, fixture, ding.id)).revision
+      }
+    ]
+  ];
+  for (const [side, command] of calls) {
+    const before = await spaceSnapshot(reviewerSide.page, fixture, space);
+    const response = await api(side, space, command);
+    expect(response.status, `${String(command['type'])}: ${JSON.stringify(response.body)}`).toBe(403);
+    expect(response.body['error']).toBe('forbidden');
+    expect(await spaceSnapshot(reviewerSide.page, fixture, space)).toEqual(before);
+  }
+  expect((await approvalsOn(page, fixture, jia.pr.id)).map(row => row.decision)).toEqual(['request_changes']);
+  expect((await approvalsOn(page, fixture, ding.id)).map(row => row.decision)).toEqual(['request_changes']);
+  for (const side of [authorSide, reviewerSide, adminSide]) await side.context.close();
+});
