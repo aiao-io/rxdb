@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 修正样例依赖后的产品复验
+
+`b24e9f23d` 的 `main-ACHPFC2I.js` 产品总门禁未通过（退出 **1**）；Chromium 主冒烟 **78/80**，4 次组内重试，真实 Docker 网关 **10/10**（0 跳过）。失败目标：`aiao-desktop-e2e:e2e`。产品门禁前后冻结副本与实际构建一致。[逐组结果](evidence/2026-12-06/sample-smoke-fix-product-gate.json)。没有发布，不代替原生实机或异机验收。
+
 ## 2026-12-06 生产部署 `75112ae0` 只读复验
 
 核对工具来自 `b24e9f23d`；darwin arm64，Node 26.12.0，Chromium 159.0.8154.6。运行 `preflight-production`、`inspect-live`、`verify-domains` 与 `verify-aiao-code`。以[此前入库的 `main-PTWH67XJ.js` 冻结候选](evidence/2026-12-06/post-f84bcf24a-targeted-verification.json)绑定预期入口。Pages 在验收前后均报告同一部署（`main`，源 `e7e2450`）；新摘要在独立地址、两个生产别名以及两种请求头下 **6/6** 一致，旧摘要 **0/6**。单独复查别名的隔离与防嵌入响应头 **4/4**。
