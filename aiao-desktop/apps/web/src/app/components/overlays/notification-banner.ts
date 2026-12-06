@@ -62,7 +62,7 @@ export const BANNER_AUTO_DISMISS_MS = 5_000;
   styles: `
     .nb-region {
       position: fixed;
-      inset: calc(var(--mb-h) + 10px) 10px auto auto;
+      inset: calc(var(--mb-bottom) + 10px) 10px auto auto;
       z-index: 980;
       display: flex;
       flex-direction: column;

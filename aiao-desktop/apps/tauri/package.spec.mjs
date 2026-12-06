@@ -316,6 +316,8 @@ test('宿主只给本地桌面窗口最小的 SQLite、文件和事件权限', a
     'allow-desktop-discard-generation',
     'allow-desktop-erase-workspace',
     'allow-desktop-save-backup',
+    'allow-desktop-wait-for-file-drag',
+    'allow-desktop-drag-file',
     'allow-desktop-check-update',
     'allow-desktop-save-update',
     'allow-desktop-request-exit',

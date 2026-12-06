@@ -9,7 +9,7 @@ import { WindowManager } from './window-manager';
 /** 开机画面的一次运行：开机、重启，或关机后的「点击启动」。 */
 export interface BootRun {
   readonly id: number;
-  readonly mode: 'startup' | 'restart' | 'off';
+  readonly mode: 'restart' | 'off';
 }
 
 export type SleepPhase = 'awake' | 'asleep' | 'waking';
@@ -30,7 +30,6 @@ export class Session {
   private readonly popover = inject(PopoverService);
   private readonly overlays = inject(Overlays);
   private readonly document = inject(DOCUMENT);
-  private readonly location = this.document.location;
   private readonly destroyRef = inject(DestroyRef);
   private seq = 0;
   private confirmSeq = 0;
@@ -38,8 +37,7 @@ export class Session {
   /** 睡眠时挂着的唤醒监听：任一输入触发后成对移除，防止泄漏。 */
   private wakeListener: (() => void) | null = null;
 
-  /** `?boot=0` 或 `#noboot` 跳过开机动画，测试脚本依赖这一点。 */
-  readonly boot = signal<BootRun | null>(this.bootWanted() ? { id: 0, mode: 'startup' } : null);
+  readonly boot = signal<BootRun | null>(null);
   readonly locked = signal(false);
   readonly sleep = signal<SleepPhase>('awake');
   /** 重启 / 关机前等待确认的请求（macOS 的确认对话框）；没有请求时为 `null`。 */
@@ -166,9 +164,5 @@ export class Session {
     this.overlays.closeNotifications();
     this.popover.close(true);
     this.boot.set({ id: ++this.seq, mode });
-  }
-
-  private bootWanted(): boolean {
-    return new URLSearchParams(this.location.search).get('boot') !== '0' && !/\bnoboot\b/.test(this.location.hash);
   }
 }

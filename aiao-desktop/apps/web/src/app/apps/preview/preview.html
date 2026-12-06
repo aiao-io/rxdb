@@ -303,9 +303,7 @@
             [attr.aria-label]="name"
             [src]="viewState.url"
             (error)="videoFailed()"
-            (loadedmetadata)="
-              frameSize.set(movie.videoWidth && movie.videoHeight ? movie.videoWidth + ' × ' + movie.videoHeight : '')
-            "
+            (loadedmetadata)="videoLoaded(movie)"
             controls
             playsinline
             preload="metadata"

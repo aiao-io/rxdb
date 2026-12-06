@@ -9,7 +9,8 @@ export const previewVideo = {
     'previewVideo.decodesDiskBytes',
     'previewVideo.playAndPause',
     'previewVideo.releasesSource',
-    'previewVideo.rejectsInvalidMovie'
+    'previewVideo.rejectsInvalidMovie',
+    'previewVideo.rejectsAudioOnlyMovie'
   ],
   async run(session) {
     const { page, helpers } = session;
@@ -17,8 +18,10 @@ export const previewVideo = {
     const finder = helpers.win('finder');
     await finder.locator('[data-place="Desktop"]').click();
     const buffer = await readFile(new URL('../fixtures/preview-video.mp4', import.meta.url));
+    const audioOnly = await readFile(new URL('../fixtures/audio-only.mp4', import.meta.url));
     await finder.locator('input[type=file]').setInputFiles([
       { name: 'local-clip.mp4', mimeType: 'video/mp4', buffer },
+      { name: 'audio-only.mp4', mimeType: 'video/mp4', buffer: audioOnly },
       { name: 'broken.mov', mimeType: 'video/quicktime', buffer: Buffer.from('not a movie') }
     ]);
     await page.evaluate(() => {
@@ -53,8 +56,19 @@ export const previewVideo = {
     await open('broken.mov');
     await expect(app.locator('[data-pv-failed]')).toContainText('cannot decode');
     await expect(app.locator('video')).toHaveCount(0);
+    await app.locator('.tl .c').click();
+    await expect(app).toHaveCount(0);
+    await open('audio-only.mp4');
+    await expect(app.locator('[data-pv-failed]')).toContainText('cannot decode');
+    await expect(app.locator('video')).toHaveCount(0);
     return {
-      previewVideo: { decodesDiskBytes: true, playAndPause: true, releasesSource: true, rejectsInvalidMovie: true }
+      previewVideo: {
+        decodesDiskBytes: true,
+        playAndPause: true,
+        releasesSource: true,
+        rejectsInvalidMovie: true,
+        rejectsAudioOnlyMovie: true
+      }
     };
   }
 };

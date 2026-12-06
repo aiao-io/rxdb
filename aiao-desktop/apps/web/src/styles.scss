@@ -12,9 +12,12 @@
   --font-mono: 'SF Mono', ui-monospace, 'JetBrains Mono', Menlo, Monaco, Consolas, monospace;
 
   --mb-h: 25px; /* menu bar height */
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --mb-bottom: calc(var(--mb-h) + var(--safe-area-top));
   --dock-size: 54px; /* dock icon base size (live-tunable) */
   --dock-mag: 1.42; /* dock magnification factor */
   --dock-bottom: 6px;
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
 
   /* System colours */
   --blue: #0a7cff;
@@ -629,7 +632,7 @@ svg {
 #dwidgets {
   position: absolute;
   left: 22px;
-  top: calc(var(--mb-h) + 16px);
+  top: calc(var(--mb-bottom) + 16px);
   z-index: 1;
   display: flex;
   flex-direction: column;
@@ -722,11 +725,11 @@ svg {
   top: 0;
   left: 0;
   right: 0;
-  height: var(--mb-h);
+  height: var(--mb-bottom);
   z-index: 900;
   display: flex;
   align-items: stretch;
-  padding: 0 6px 0 8px;
+  padding: var(--safe-area-top) calc(6px + env(safe-area-inset-right, 0px)) 0 calc(8px + env(safe-area-inset-left, 0px));
   font-size: 13px;
   letter-spacing: -0.005em;
   color: var(--mb-ink);
@@ -744,6 +747,22 @@ svg {
   backdrop-filter: blur(34px) var(--vib);
   border-bottom: 0.5px solid var(--line);
   color: var(--txt);
+}
+@media (pointer: coarse) {
+  :root[data-standalone] {
+    --pwa-top-color: #101b32;
+    background-color: var(--pwa-top-color);
+  }
+  :root[data-standalone] body,
+  :root[data-standalone] #menubar {
+    background-color: var(--pwa-top-color);
+  }
+  :root[data-standalone] #menubar {
+    --mb-ink: #fff;
+    --mb-hover: rgba(255, 255, 255, 0.2);
+    --mb-hover-2: rgba(255, 255, 255, 0.28);
+    color: var(--mb-ink);
+  }
 }
 #menubar.opaque .mb-item {
   text-shadow: none;
@@ -874,7 +893,7 @@ svg {
    sliding across the bar has to open each one you pass over. */
 #menu-shield {
   position: absolute;
-  inset: var(--mb-h) 0 0 0;
+  inset: var(--mb-bottom) 0 0 0;
   display: none;
 }
 #menu-shield.on {
@@ -925,6 +944,57 @@ svg {
   font-size: 13.5px;
   transform-origin: top left;
   animation: popIn 0.1s var(--e-out) both;
+}
+
+[data-touch-context-menu] {
+  -webkit-touch-callout: none;
+}
+[data-touch-context-menu] :is(input, textarea, select, a[href], [contenteditable], [data-native-context-menu]) {
+  -webkit-touch-callout: default;
+}
+.pop.touch-menu-sheet {
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: 72dvh;
+  padding: 8px max(8px, env(safe-area-inset-right)) max(8px, var(--safe-area-bottom))
+    max(8px, env(safe-area-inset-left));
+  overflow: hidden;
+  border-radius: 14px 14px 0 0;
+  transform-origin: bottom center;
+}
+.touch-menu-title {
+  padding: 10px 12px;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.touch-menu-sheet :is(.mroot, .mfly) {
+  position: static;
+  display: block;
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  animation: none;
+}
+.touch-menu-sheet .mi {
+  width: 100%;
+  min-height: 44px;
+}
+.touch-menu-sheet .touch-menu-back {
+  gap: 8px;
+}
+.touch-menu-back svg {
+  width: 14px;
+  height: 14px;
 }
 @keyframes popIn {
   from {
@@ -1190,7 +1260,7 @@ button.sw {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: var(--dock-bottom);
+  bottom: calc(var(--dock-bottom) + var(--safe-area-bottom));
   z-index: 800;
   display: flex;
   justify-content: center;
@@ -1452,10 +1522,10 @@ button.sw {
     inset 0 0 0 0.5px rgba(255, 255, 255, 0.13),
     inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
 }
-.win.zoomed {
+.win:is(.zoomed, .viewport-fullscreen) {
   border-radius: 0;
 }
-.win.zoomed::after {
+.win:is(.zoomed, .viewport-fullscreen)::after {
   display: none;
 }
 .win.drag,
@@ -2056,7 +2126,7 @@ button.sw {
   height: 13px;
   cursor: var(--cur-nwse);
 }
-.win.zoomed .rz {
+.win:is(.zoomed, .viewport-fullscreen) .rz {
   display: none;
 }
 
@@ -2106,7 +2176,7 @@ button.sw {
 #toast {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--dock-size) + 44px);
+  bottom: calc(var(--dock-size) + 44px + var(--safe-area-bottom));
   z-index: 1200;
   transform: translate(-50%, 10px) scale(0.96);
   opacity: 0;
@@ -2386,6 +2456,23 @@ button.sw {
 .fx-tb .fx-view-picker {
   display: none;
 }
+.fx-tb .fx-file-actions {
+  display: none;
+}
+.fx-file-actions svg {
+  box-sizing: content-box;
+  padding: 2px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+@media (any-pointer: coarse), (max-width: 600px) {
+  .fx-tb .fx-file-actions {
+    display: grid;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 @container finder-content (width < 560px) {
   .fx-tb .fx-view-buttons {
     display: none;
@@ -2836,8 +2923,9 @@ button.sw {
   background: var(--sel-soft);
 }
 .fv-prev {
-  flex: 1;
-  min-width: 250px;
+  flex: 0 1 250px;
+  min-width: min(160px, 40%);
+  overflow: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -6389,7 +6477,7 @@ button.sw {
   }
 }
 #lpad .sq {
-  margin-top: calc(var(--mb-h) + 24px);
+  margin-top: calc(var(--mb-bottom) + 24px);
   width: 264px;
   height: 30px;
   border-radius: 9px;
@@ -6506,7 +6594,7 @@ button.sw {
   justify-content: center;
   max-width: calc(100% - 32px);
   height: 24px;
-  margin-bottom: calc(var(--dock-size) + 34px);
+  margin-bottom: calc(var(--dock-size) + 34px + var(--safe-area-bottom));
 }
 #lpad .dots i {
   display: grid;
@@ -6558,7 +6646,7 @@ button.sw {
 }
 #lpad.compact .dots {
   height: 44px;
-  margin-bottom: calc(var(--dock-size) + 24px);
+  margin-bottom: calc(var(--dock-size) + 24px + var(--safe-area-bottom));
 }
 #lpad.compact .dots i {
   width: 44px;
@@ -6593,7 +6681,7 @@ button.sw {
    through WAAPI and unwinds itself when it finishes. */
 #nc {
   position: absolute;
-  top: var(--mb-h);
+  top: var(--mb-bottom);
   right: 0;
   bottom: 0;
   width: 352px;
@@ -6637,7 +6725,7 @@ button.sw {
    clicking the clock again toggles it shut, as it does on a real Mac. */
 #nc-scrim {
   position: absolute;
-  inset: var(--mb-h) 0 0 0;
+  inset: var(--mb-bottom) 0 0 0;
 }
 
 .wgt {
@@ -7064,166 +7152,6 @@ button.sw {
   }
 }
 
-#lock {
-  position: absolute;
-  inset: 0;
-  z-index: 9996;
-  overflow: hidden;
-  cursor: var(--cur-arrow);
-}
-#lock[hidden] {
-  display: none;
-}
-#lock .lk-wall {
-  position: absolute;
-  inset: -60px;
-  background-size: cover;
-  background-position: center;
-  /* The login wallpaper is the desktop's, pushed out of focus. Unlock pulls it back.
-     Enough blur to read as glass, not so much that the picture stops being the
-     picture — you should still recognise your own desktop through it. */
-  filter: blur(26px) brightness(0.68) saturate(112%);
-  transform: scale(1.06);
-  transition:
-    filter 0.62s cubic-bezier(0.3, 0, 0.2, 1),
-    transform 0.62s cubic-bezier(0.3, 0, 0.2, 1);
-}
-#lock.opening .lk-wall {
-  filter: blur(0) brightness(1) saturate(100%);
-  transform: scale(1);
-}
-#lock .lk-top {
-  position: absolute;
-  top: 9.5vh;
-  left: 0;
-  right: 0;
-  text-align: center;
-  color: #fff;
-  text-shadow: 0 2px 26px rgba(0, 0, 0, 0.42);
-}
-#lock .lk-date {
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: 0.005em;
-  opacity: 0.94;
-}
-#lock .lk-time {
-  font-size: 98px;
-  font-weight: 500;
-  line-height: 1.04;
-  letter-spacing: -0.035em;
-  font-variant-numeric: tabular-nums;
-}
-#lock .lk-user {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 19vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  cursor: var(--cur-hand);
-}
-#lock .lk-av {
-  width: 74px;
-  height: 74px;
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow:
-    0 10px 34px -8px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    0 0 0 0.5px rgba(255, 255, 255, 0.28);
-  transition:
-    transform 0.3s var(--e-out),
-    box-shadow 0.3s var(--e-out);
-}
-#lock .lk-user:hover .lk-av {
-  transform: scale(1.045);
-  box-shadow:
-    0 14px 40px -8px rgba(0, 0, 0, 0.58),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    0 0 0 0.5px rgba(255, 255, 255, 0.42);
-}
-#lock .lk-user:active .lk-av {
-  transform: scale(0.985);
-}
-#lock .lk-name {
-  margin-top: 13px;
-  font-size: 15px;
-  font-weight: 600;
-  color: #fff;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
-}
-/* The password pill is what makes a login screen read as a login screen, even when
-   the only credential it wants is a click. */
-#lock .lk-pw {
-  margin-top: 12px;
-  width: 214px;
-  height: 28px;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  background: rgba(255, 255, 255, 0.17);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
-  box-shadow:
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.34),
-    0 4px 16px -6px rgba(0, 0, 0, 0.4);
-  font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.9);
-  transition:
-    background 0.2s var(--e-out),
-    box-shadow 0.2s var(--e-out);
-}
-#lock .lk-user:hover .lk-pw {
-  background: rgba(255, 255, 255, 0.24);
-  box-shadow:
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.5),
-    0 6px 20px -6px rgba(0, 0, 0, 0.45);
-}
-#lock .lk-user:active .lk-pw {
-  background: rgba(255, 255, 255, 0.3);
-}
-/* The caret Apple parks at the right end of the field. */
-#lock .lk-pw i {
-  position: absolute;
-  right: 6px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.22);
-}
-#lock .lk-pw i::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 5px;
-  height: 5px;
-  border-top: 1.4px solid rgba(255, 255, 255, 0.9);
-  border-right: 1.4px solid rgba(255, 255, 255, 0.9);
-  transform: translateX(-1px) rotate(45deg);
-}
-#lock .lk-hint {
-  margin-top: 9px;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.6);
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4);
-}
-#lock.out {
-  animation: lockOut 0.5s cubic-bezier(0.32, 0, 0.24, 1) both;
-}
-/* The desktop is already behind it, so the login screen just lifts and dissolves. */
-@keyframes lockOut {
-  to {
-    opacity: 0;
-    transform: scale(1.035);
-  }
-}
-
 /* Finder 里的说明条（例如 Applications 里有应用因同名条目而没有包）。 */
 .fx-note {
   margin: 8px 12px 0;
@@ -7251,7 +7179,15 @@ app-mail-compose input:focus-visible {
 }
 
 /* === macOS 差距批次：集中应用的组件样式（主会话统一写入） === */
-/* [impl:shell2] [FULLSCREEN] 全屏空间隐藏菜单栏与 Dock。class 由 desktop-shell.html 按 wm.hasFullscreen 挂到 #stage 上（menubar.html/dock.html 不在本代理文件清单，故用祖先 class + 后代选择器；#docktip 在 #dockwrap 内一并隐藏）。两个 id 选择器的 display:flex 规则特异性（1,0,0）低于本组合（2,0,0），无需 !important。放在 styles.scss 任意位置即可生效。 */
+.win.viewport-fullscreen {
+  /* 保留框架写入的窗口几何，退出全屏时直接恢复。 */
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) var(--safe-area-bottom)
+    env(safe-area-inset-left, 0px);
+  background-color: var(--win);
+}
 #stage.fullscreen #menubar,
 #stage.fullscreen #dockwrap {
   display: none;
@@ -7308,14 +7244,14 @@ app-mail-compose input:focus-visible {
 #dockwrap.dock-left {
   left: 0;
   right: auto;
-  top: var(--mb-h);
+  top: var(--mb-bottom);
   bottom: 0;
   width: 0;
 }
 #dockwrap.dock-right {
   left: auto;
   right: 0;
-  top: var(--mb-h);
+  top: var(--mb-bottom);
   bottom: 0;
   width: 0;
 }
@@ -7329,18 +7265,18 @@ app-mail-compose input:focus-visible {
 #dock-edge.bottom {
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: var(--safe-area-bottom);
   height: 5px;
 }
 #dock-edge.left {
   left: 0;
-  top: var(--mb-h);
+  top: var(--mb-bottom);
   bottom: 0;
   width: 5px;
 }
 #dock-edge.right {
   right: 0;
-  top: var(--mb-h);
+  top: var(--mb-bottom);
   bottom: 0;
   width: 5px;
 }

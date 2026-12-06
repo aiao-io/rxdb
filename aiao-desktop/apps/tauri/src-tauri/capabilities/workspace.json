@@ -13,6 +13,8 @@
     "allow-desktop-discard-generation",
     "allow-desktop-erase-workspace",
     "allow-desktop-save-backup",
+    "allow-desktop-wait-for-file-drag",
+    "allow-desktop-drag-file",
     "allow-desktop-check-update",
     "allow-desktop-save-update",
     "allow-desktop-request-exit",

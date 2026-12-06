@@ -183,11 +183,12 @@ test('initial 体积包含静态脚本闭包与样式，逐文件 gzip，不计�
   }
 });
 
-test('SQLite worker 按首屏的命名创建点定位，递归计入静态和字面量动态依赖', async () => {
+test('SQLite worker 按桌面壳的命名创建点定位，递归计入静态和字面量动态依赖', async () => {
   const root = await mkdtemp(join(tmpdir(), 'worker-chunks-spec-'));
   try {
     await writeFile(join(root, 'index.html'), '<script src="main.js"></script>');
-    await writeFile(join(root, 'main.js'), 'import"./database.js";');
+    await writeFile(join(root, 'main.js'), 'import("./desktop.js");');
+    await writeFile(join(root, 'desktop.js'), 'import"./database.js";const app={selectors:[["app-root"]]};');
     await writeFile(
       join(root, 'database.js'),
       'new Worker(new URL(`worker-SQL.js`,import.meta.url),{type:`module`,name:`aiao-desktop-sqlite`});'

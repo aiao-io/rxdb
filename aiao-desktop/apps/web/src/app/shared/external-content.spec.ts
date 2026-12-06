@@ -33,7 +33,6 @@ const TESTING_DIR = join('app', 'testing') + sep;
  */
 const NOT_A_REQUEST: Readonly<Record<string, string>> = {
   'www.w3.org': 'SVG 的 xmlns 命名空间字符串，只是标识符，从不被请求',
-  localhost: '种子文本里「打开 http://localhost:3000」的示例，指向用户自己的本机，不是外网',
   'mediawiki.org': '与维基接口返回的错误类型（type 字段）比较用的标识符常量，从不被请求'
 };
 
@@ -155,11 +154,11 @@ describe('源码里的外网主机与清单对账', () => {
     const fake = [
       "fetch('https://en.wikipedia.org/w/api.php');",
       'const tile = `https://basemaps.cartocdn.com/${z}/${x}/${y}.png`;',
-      'open http://localhost:3000 and give it a second',
+      'open http://127.0.0.1:3000 and give it a second',
       'xmlns="http://www.w3.org/2000/svg"',
       'const id = `https://${host}/path`; // 主机完全由用户输入决定，没有固定的一段，不在对账范围'
     ].join('\n');
-    expect(hostsIn(fake)).toEqual(['en.wikipedia.org', 'basemaps.cartocdn.com', 'localhost', 'www.w3.org']);
+    expect(hostsIn(fake)).toEqual(['en.wikipedia.org', 'basemaps.cartocdn.com', '127.0.0.1', 'www.w3.org']);
     expect(unregisteredHosts(fake)).toEqual([]);
   });
 });

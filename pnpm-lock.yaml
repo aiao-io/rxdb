@@ -219,6 +219,8 @@ overrides:
   js-yaml@4: ^4.3.2
   katex@0.16: 0.18.11
   lodash-es: ^4.18.1
+  points-on-path@0.2.1>points-on-curve: 1.0.1
+  roughjs@4.6.6>points-on-curve: 1.0.1
   postcss-selector-parser@6: ^7.1.6
   postman-collection>uuid: ^11.1.1
   proxy-addr@2: ^2.0.8
@@ -18225,9 +18227,6 @@ packages:
 
   point-at-length@1.1.0:
     resolution: {integrity: sha512-nNHDk9rNEh/91o2Y8kHLzBLNpLf80RYd2gCun9ss+V0ytRSf6XhryBTx071fesktjbachRmGuUbId+JQmzhRXw==}
-
-  points-on-curve@0.2.0:
-    resolution: {integrity: sha512-0mYKnYYe9ZcqMCWhUjItv/oHjvgEsfKvnUTg8sAtnHr3GVy7rGkXCb6d5cSyqrWqL4k81b9CPg3urd+T7aop3A==}
 
   points-on-curve@1.0.1:
     resolution: {integrity: sha512-3nmX4/LIiyuwGLwuUrfhTlDeQFlAhi7lyK/zcRNGhalwapDWgAGR82bUpmn2mA03vII3fvNCG8jAONzKXwpxAg==}
@@ -40449,14 +40448,12 @@ snapshots:
       isarray: 0.0.1
       parse-svg-path: 0.1.2
 
-  points-on-curve@0.2.0: {}
-
   points-on-curve@1.0.1: {}
 
   points-on-path@0.2.1:
     dependencies:
       path-data-parser: 0.1.0
-      points-on-curve: 0.2.0
+      points-on-curve: 1.0.1
 
   portfinder@1.0.38(supports-color@8.1.1):
     dependencies:
@@ -41983,7 +41980,7 @@ snapshots:
     dependencies:
       hachure-fill: 0.5.2
       path-data-parser: 0.1.0
-      points-on-curve: 0.2.0
+      points-on-curve: 1.0.1
       points-on-path: 0.2.1
 
   router@2.3.0(supports-color@10.2.2):

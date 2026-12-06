@@ -83,6 +83,7 @@ describe('DesktopWindow', () => {
       minimize: vi.fn(),
       restore: vi.fn(),
       toggleZoom: vi.fn(),
+      requestFullscreen: vi.fn(),
       keepOnScreen: vi.fn(),
       focusContent: vi.fn(),
       holdsFocus: vi.fn(() => false)

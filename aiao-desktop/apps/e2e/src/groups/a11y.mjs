@@ -158,6 +158,7 @@ const KEYS = [
   'a11y.resources.keyboardControls',
   'a11y.resources.noViolations',
   'a11y.widgets.keyboardControls',
+  'a11y.compactToolbar.fileActions',
   'a11y.compactToolbar.keyboard',
   'a11y.nativeStartup.keyboardRetry',
   'a11y.widgets.noViolations'
@@ -2202,6 +2203,29 @@ export const a11y = {
       await press('Escape');
       await expect(more).toBeFocused();
       compactToolbar.keyboard = true;
+
+      await session.helpers.closeAll();
+      await page.locator('#dock .di[data-app="finder"]').click();
+      const finderWindow = win('finder');
+      const name = 'keyboard-file-actions.txt';
+      await finderWindow.locator('input[type="file"]').setInputFiles({
+        name,
+        mimeType: 'text/plain',
+        buffer: Buffer.from('Keyboard file actions')
+      });
+      await finderWindow.locator(`[role="option"][data-name="${name}"]`).click();
+      await finderWindow.getByRole('combobox', { name: 'View', exact: true }).focus();
+      await tabTo(info => info?.name === 'File Actions');
+      const fileActions = finderWindow.getByRole('button', { name: 'File Actions', exact: true });
+      await expect(fileActions).toBeFocused();
+      await press('Enter');
+      const fileMenu = page.getByRole('menu', { name, exact: true });
+      await expect(fileMenu.getByRole('menuitem', { name: 'Open', exact: true })).toBeFocused();
+      const axe = await new AxeBuilder({ page }).include('.touch-menu-sheet').analyze();
+      expect(axe.violations.map(violation => violation.id)).toEqual([]);
+      await press('Escape');
+      await expect(fileActions).toBeFocused();
+      compactToolbar.fileActions = true;
     });
 
     const nativeStartup = {};

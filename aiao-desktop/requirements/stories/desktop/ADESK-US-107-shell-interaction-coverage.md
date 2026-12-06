@@ -5,7 +5,7 @@ status: Done
 priority: Medium
 epic: ADESK-EPIC-002
 created: 2026-11-13
-updated: 2026-12-05
+updated: 2026-12-06
 tags: [desktop, shell, e2e]
 dependsOn: [ADESK-US-101, ADESK-US-102]
 capabilities: []
@@ -26,12 +26,13 @@ capabilities: []
 - 开机流程（boot-screen 的动画与跳过入口）、锁屏与解锁（lock-screen）、睡眠与唤醒（session 服务）：进正式构建的冒烟。
 - 菜单栏的状态栏面板（时钟、Wi-Fi 等）与控制中心：打开、切换与开关行为；开关与系统设置的持久化联动（[ADESK-US-102](ADESK-US-102-local-data-and-real-disk.md)）。
 - 窗口交互：标题栏拖动、边角缩放、绿色按钮缩放与还原、多窗口的层叠与聚焦、⌘` 循环切换。集成应用 iframe 不截拖动指针已由 [ADESK-US-202](../application/ADESK-US-202-integrated-app-runtime.md) 验过，这里补内置应用与多窗口排布。快捷键由脚本派发的按键事件验收；真实键盘（含被浏览器与系统占用的组合）见 AC#8。
+- 桌面图标、桌面空白处和 Dock 应用图标的触屏菜单。
 - 验收暴露的问题在此故事内修复；验收全部落在正式构建的 Chromium 冒烟里（与现有冒烟同标准：外网拦截、无页面错误）。
 
 ### Out of Scope
 
 - 各内置应用的内部功能逐项验收（另立方向，见 [future-requirements](../../future-requirements.md)）。
-- 触屏、窄屏与非 Chromium 浏览器（见 [ADESK-US-005](../platform/ADESK-US-005-cross-browser-smoke.md)）。
+- 触屏窗口布局、窄屏窗口操作与非 Chromium 浏览器（见 [ADESK-US-005](../platform/ADESK-US-005-cross-browser-smoke.md)）。
 - 无障碍（读屏与纯键盘路径，见 [ADESK-US-108](ADESK-US-108-accessibility.md)）。
 
 ## 验收标准
@@ -53,6 +54,10 @@ capabilities: []
 验收证据：冒烟 [smoke.mjs](../../../apps/e2e/src/smoke.mjs)（`aiao-desktop-e2e:e2e`）新增 `shellInteraction` 检查组，各 AC 对应输出 JSON 里的检查项：第 1 条 boot、第 2 条 lock、第 3 条 sleep、第 4 条 statusPanels、第 5 条 controlCentre、第 6 条 dragResizeZoom、第 7 条 focusCycle、第 8 条是只在本机跑的真实键盘实测（不进 CI，结论记录在验收台账）、第 9 条脚本收集的页面错误与控制台错误。session 服务的状态机另补单测。
 
 锁屏与登录后的账户名由 `shellInteraction.boot.accountName`、`shellInteraction.boot.finderHomeName` 和 `shellInteraction.account.settingsName` 验收。锁屏和设置的头像由 `shellInteraction.boot.accountAvatar` 和 `shellInteraction.account.settingsAvatar` 验收。`pwa.accountAvatarOffline` 验收断网后仍可加载头像。
+
+`shellInteraction.boot.loginStartsWithoutFocusRing` 和 `shellInteraction.boot.loginShowsKeyboardFocusRing` 在延迟桌面样式的情况下验证刷新时没有焦点环，按 Tab 后显示焦点环。`shellInteraction.boot.loginWithKeyboardAfterReload` 验证按 Enter 登录。
+
+`shellInteraction.boot.finderPreloadedBeforeLogin` 在点击前检查 Finder 已读取用户目录。`shellInteraction.boot.loginBeforeDesktop` 和 `shellInteraction.boot.desktopShortcutsWaitForLogin` 验证此时桌面仍不可见且不接收快捷键。`shellInteraction.boot.earlyLoginWaitsForDesktop` 验证桌面准备期间按 Enter 会保留登录页和准备提示。
 
 ## 技术笔记
 
@@ -80,6 +85,10 @@ AC#8 已于 2026-11-14～2026-11-15 由用户在本机 Chrome 普通标签页手
 应用根据自己的窗口宽度切换紧凑工具栏。Finder 用原生下拉框切换四种文件视图。Safari 在同一行保留地址栏、返回和新建标签页，其他操作从「更多」进入。照片、时钟和活动监视器收拢视图选择，文本编辑的格式工具可以用箭头或触摸滑动。
 
 `mobile-toolbars` 在 320 CSS 像素宽度逐个打开启动台应用，检查工具栏操作的裁切和遮挡。在 390 CSS 像素宽度验证 Finder 四种视图、Safari 标签页、日历视图、邮件搜索和文本编辑的格式工具。`a11y.compactToolbar.keyboard` 检查窄窗口中 Safari 的 Tab 顺序和菜单关闭后焦点返回。[触屏冒烟](../../../apps/e2e/src/groups/mobile-toolbars.mjs) · [键盘冒烟](../../../apps/e2e/src/groups/a11y.mjs)
+
+## 桌面与 Dock 触屏菜单
+
+长按桌面图标、桌面空白处或 Dock 应用图标会打开当前目标的操作菜单。`mobileContextMenus.shell` 用 Chromium 触控输入验证菜单目标及抬手后只保留一个菜单。 [桌面与 Dock 冒烟](../../../apps/e2e/src/groups/mobile-context-menus.mjs)
 
 ## References
 

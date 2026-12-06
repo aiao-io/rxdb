@@ -10,6 +10,8 @@ fn main() {
             "desktop_discard_generation",
             "desktop_erase_workspace",
             "desktop_save_backup",
+            "desktop_wait_for_file_drag",
+            "desktop_drag_file",
             "desktop_check_update",
             "desktop_save_update",
             "desktop_request_exit",

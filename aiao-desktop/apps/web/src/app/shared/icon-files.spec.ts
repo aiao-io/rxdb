@@ -3,7 +3,7 @@ import { join, relative, sep } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { desktopIconImage } from './icon';
+import { desktopIconFilename, desktopIconImage } from './icon';
 
 const web = join(import.meta.dirname, '../../..');
 const icons = join(web, 'public/icons/desktop');
@@ -27,9 +27,14 @@ function literalIcons(): { name: string; file: string }[] {
 }
 
 describe('桌面图标文件', () => {
-  it('彩色图标使用 WebP，单色图标使用 SVG', () => {
-    expect(desktopIconImage('app-diskutil')).toBe('url("icons/desktop/app-diskutil.webp")');
-    expect(desktopIconImage('g-apple')).toBe('url("icons/desktop/g-apple.svg")');
+  it.each([
+    ['app-diskutil', 'webp'],
+    ['g-apple', 'svg'],
+    ['f-folder', 'svg']
+  ])('%s 使用 %s 图标', (name, extension) => {
+    const filename = `${name}.${extension}`;
+    expect(desktopIconImage(name)).toBe(`url("icons/desktop/${filename}")`);
+    expect(existsSync(join(icons, filename))).toBe(true);
   });
 
   it('网页静态位图使用 WebP，Apple 主屏幕图标使用 PNG', () => {
@@ -50,9 +55,7 @@ describe('桌面图标文件', () => {
   it('模板里写死的每个图标名都有同名资源：缺了浏览器只会报 404，界面上是一块空白', () => {
     const found = literalIcons();
     expect(found.length).toBeGreaterThan(100);
-    const missing = found.filter(
-      ({ name }) => !existsSync(join(icons, `${name}.${name.startsWith('g-') ? 'svg' : 'webp'}`))
-    );
+    const missing = found.filter(({ name }) => !existsSync(join(icons, desktopIconFilename(name))));
     expect(missing).toEqual([]);
   });
 });

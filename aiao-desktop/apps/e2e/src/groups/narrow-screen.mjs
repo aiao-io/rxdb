@@ -89,7 +89,10 @@ export const narrowScreen = {
     'narrowScreen.windowsStayOnScreen',
     'narrowScreen.touchDragMovesWindow',
     'narrowScreen.touchResizeResizesWindow',
-    'narrowScreen.touchDragKeepsWindowOnScreen'
+    'narrowScreen.touchDragKeepsWindowOnScreen',
+    'narrowScreen.touchTitleTogglesZoom',
+    'narrowScreen.touchFullscreenWithoutNativeApi',
+    'narrowScreen.touchFullscreenWhenNativeRequestFails'
   ],
   async run(session) {
     const { page } = session;
@@ -268,6 +271,61 @@ export const narrowScreen = {
     const edge = await finder.boundingBox();
     narrowScreen.touchDragKeepsWindowOnScreen =
       edge.x < viewport.width - 40 && edge.y < viewport.height - 30 && edge.x + edge.width > 40;
+
+    await closeAll();
+    await tapDock('finder');
+    await finder.waitFor();
+    await page.waitForTimeout(400);
+    const windowedBox = await finder.boundingBox();
+    // 模拟浏览器不会为触摸生成 dblclick。
+    await finder.evaluate(frame => frame.addEventListener('dblclick', event => event.stopPropagation(), true));
+    const doubleTapTitle = async () => {
+      const { x, y } = await dragTitle();
+      await page.touchscreen.tap(x, y);
+      await page.touchscreen.tap(x, y);
+    };
+    await doubleTapTitle();
+    const zoomed = await shows(page.locator('.win[data-app="finder"].zoomed'));
+    await doubleTapTitle();
+    narrowScreen.touchTitleTogglesZoom = zoomed && (await shows(page.locator('.win[data-app="finder"]:not(.zoomed)')));
+
+    const green = finder.locator('[data-w="zoom"]');
+    const menubarLocator = page.locator('#menubar');
+    const dockwrap = page.locator('#dockwrap');
+    const touchFullscreen = async exit => {
+      await green.tap();
+      const entered = await shows(page.locator('#stage.fullscreen'));
+      const full = await finder.boundingBox();
+      const fillsViewport = full.x === 0 && full.y === 0 && full.width === viewport.width && full.height === viewport.height;
+      const chromeHidden = !(await menubarLocator.isVisible()) && !(await dockwrap.isVisible());
+      await exit();
+      const exited = await shows(page.locator('#stage:not(.fullscreen)'));
+      const restored = await finder.boundingBox();
+      const sameBox = Object.keys(windowedBox).every(key => restored[key] === windowedBox[key]);
+      return (
+        entered &&
+        fillsViewport &&
+        chromeHidden &&
+        exited &&
+        sameBox &&
+        (await menubarLocator.isVisible()) &&
+        (await dockwrap.isVisible())
+      );
+    };
+
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: false });
+      Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', { configurable: true, value: undefined });
+    });
+    narrowScreen.touchFullscreenWithoutNativeApi = await touchFullscreen(() => green.tap());
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: true });
+      Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', {
+        configurable: true,
+        value: () => Promise.reject(new DOMException('Fullscreen denied', 'NotAllowedError'))
+      });
+    });
+    narrowScreen.touchFullscreenWhenNativeRequestFails = await touchFullscreen(() => page.keyboard.press('Escape'));
 
     return { narrowScreen };
   }

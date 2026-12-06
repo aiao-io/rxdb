@@ -1,6 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Service, computed, inject, signal } from '@angular/core';
 
+import { cancelPendingTouchContextMenu } from '../shared/touch-context-menu';
+
 import { DesktopAppId } from './desktop-apps';
 import { DockLayoutStore } from './dock-layout';
 
@@ -135,6 +137,7 @@ export class DockDragController {
     if (!session || session.cancelled || pointer.pointerId !== session.pointerId) return;
     if (!session.started) {
       if (Math.hypot(pointer.clientX - session.startX, pointer.clientY - session.startY) < DRAG_THRESHOLD) return;
+      cancelPendingTouchContextMenu(this.document);
       session.started = true;
     }
     this.stateSignal.set(this.describe(session, pointer.clientX, pointer.clientY));

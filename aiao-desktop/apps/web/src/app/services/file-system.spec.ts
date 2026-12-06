@@ -372,12 +372,21 @@ describe('FileSystem 预装应用（Applications 是应用清单的系统投影�
   });
 });
 
+async function addTrashFixture(fs: FileSystem): Promise<void> {
+  const path = [...DESKTOP, 'old-draft.md'];
+  await fs.writeText(path, '# Draft');
+  await fs.moveToTrash(path);
+  await flush();
+}
+
 describe('FileSystem 查询', () => {
   it('get 按 Finder 路径取节点：磁盘路径、废纸篓；虚拟位置与不存在的路径为 null', async () => {
     const { fs } = await mounted();
     expect(fs.get(['Macintosh HD', ...DESKTOP])?.name).toBe('Desktop');
     expect(fs.get(['Macintosh HD'])?.name).toBe('Macintosh HD');
     expect(fs.get(['Trash'])?.name).toBe('.Trash');
+    expect(folderNames(fs, TRASH)).toEqual([]);
+    await addTrashFixture(fs);
     expect(fs.get(['Trash', 'old-draft.md'])?.kind).toBe('file');
     expect(fs.get(['Macintosh HD', 'nope'])).toBeNull();
     expect(fs.get(['AirDrop'])).toBeNull();
@@ -385,6 +394,7 @@ describe('FileSystem 查询', () => {
 
   it('findPath 把节点的磁盘路径转成 Finder 路径；废纸篓里的条目以 Trash 开头', async () => {
     const { fs } = await mounted();
+    await addTrashFixture(fs);
     const note = fs.nodeAt([...DESKTOP, 'prasenx.txt']);
     const trashed = fs.nodeAt([...TRASH, 'old-draft.md']);
     expect(note && fs.findPath(note)).toEqual(['Macintosh HD', ...DESKTOP, 'prasenx.txt']);
@@ -430,7 +440,7 @@ describe('FileSystem 最近使用', () => {
       'index.html',
       'prasenx.txt',
       'on-restraint.md',
-      'render-final.mp4',
+      'lofi-loop.mp3',
       'Interface Guidelines.pdf'
     ]);
   });
@@ -441,10 +451,10 @@ describe('FileSystem 最近使用', () => {
         [...DESKTOP, 'todo-gone.md'],
         DESKTOP,
         [...DESKTOP, 'prasenx.txt'],
-        [...HOME, 'Documents', 'Writing', 'shadow-notes.md']
+        [...HOME, 'Documents', 'Writing', 'on-restraint.md']
       ]
     });
-    expect(fs.recents().map(node => node.name)).toEqual(['prasenx.txt', 'shadow-notes.md']);
+    expect(fs.recents().map(node => node.name)).toEqual(['prasenx.txt', 'on-restraint.md']);
   });
 
   it('记录格式不合规时回到初始的五个文件', async () => {
@@ -634,6 +644,7 @@ describe('FileSystem 废纸篓', () => {
 
   it('已经在废纸篓里的条目不能再移进去', async () => {
     const { fs } = await mounted();
+    await addTrashFixture(fs);
     await expect(fs.moveToTrash([...TRASH, 'old-draft.md'])).rejects.toMatchObject({
       code: 'EEXIST',
       message: '“old-draft.md” is already in the Trash.'
@@ -648,6 +659,7 @@ describe('FileSystem 废纸篓', () => {
 
   it('emptyTrash 删光废纸篓并释放文件体，通知被删的路径', async () => {
     const { fs, data, changes } = await mounted();
+    await addTrashFixture(fs);
     const blobs = data.storage.blobs.size;
     await fs.emptyTrash();
     await flush();

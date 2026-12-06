@@ -58,7 +58,7 @@ import {
   restoreEntry,
   validateName
 } from '../disk/file-operations';
-import { upgradeLofiSample } from '../disk/lofi-sample';
+import { LOFI_SAMPLE_PATH, upgradeMediaSamples } from '../disk/media-samples';
 import { ProtectedDiskStore } from '../disk/protected-store';
 import { BLOB_DIR, RxdbDiskStore } from '../disk/rxdb-disk-store';
 import { TAGS_KEY, TagColor, TagsMap, tagsOf as diskTagsOf, migrateTags, parseTagsMap, withTags } from '../disk/tags';
@@ -107,7 +107,7 @@ const RECENT_SEED: readonly DiskPath[] = [
   [...DESKTOP, 'Projects', 'desktop-web', 'index.html'],
   [...DESKTOP, 'prasenx.txt'],
   [...HOME, 'Documents', 'Writing', 'on-restraint.md'],
-  [...HOME, 'Downloads', 'render-final.mp4'],
+  LOFI_SAMPLE_PATH,
   [...DESKTOP, 'Interface Guidelines.pdf']
 ];
 const RECENTS_KEY = 'finder:recents';
@@ -744,7 +744,7 @@ export class FileSystem {
         await store.refresh();
         await recoverDiskBatch(new ProtectedDiskStore(store, () => this.catalog.ownedPackages()), this.batchJournal());
         const marker = await openVolume(volume, this.seeder(), Date.now);
-        await upgradeLofiSample(store);
+        await upgradeMediaSamples(store);
         return marker;
       });
       if (store.revision > 0) this.data.tabs.notify('disk');

@@ -26,7 +26,7 @@ function zhCatalogChunks(distRoot) {
 /** 壳层自己会读的数据域：桌面上的日历、天气、股票小组件，以及通知中心里的提醒事项小组件（D-18）。 */
 const SHELL_DOMAINS = ['calendar', 'reminders', 'stocks', 'weather'];
 const SHELL_MARKERS = ['seed:disk', ...SHELL_DOMAINS.map(domain => `seed:${domain}`)];
-const SHELL_COMPONENTS = ['app-finder', 'app-menubar'];
+const SHELL_COMPONENTS = ['app-root', 'app-finder', 'app-menubar'];
 
 /** 随桌面发布、按需加载的应用的根组件选择器（Finder 随壳层启动，单独检查）。每个应用独立成一个 chunk。 */
 const APP_SELECTORS = [
@@ -152,13 +152,13 @@ export const lazyLoading = {
     const seeds = seedScripts(distRoot);
     const chunkOf = selector => scriptsDeclaring(components, selector);
     const seedChunkOf = domain => scriptsDeclaring(seeds, domain);
-    const diskImageChunks = [...diskImageSeedScripts(distRoot)].filter(name => lazy.has(name));
     /* sqlite 适配器边界在开机连库时按需下载（ADESK-US-132 AC15），不在首屏静态闭包里：属于壳层。 */
     const starterArchives = globSync('initial-workspace/volume-*.bin.gz', { cwd: distRoot }).map(
       path => new URL(path, origin).href
     );
     const shellEntries = SHELL_COMPONENTS.flatMap(chunkOf);
     const shellChunks = scriptClosure(distRoot, shellEntries);
+    const diskImageChunks = [...diskImageSeedScripts(distRoot)].filter(name => lazy.has(name) && !shellChunks.has(name));
     const sqliteChunks = [...sqliteAdapterScripts(distRoot)].filter(name => lazy.has(name));
     /* 中英目录随首屏下载（zh 目录是懒加载 chunk，注册前先预热）：目录属于壳层，不算应用按需项。 */
     const shellSeedChunks = new Set([

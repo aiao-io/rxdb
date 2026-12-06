@@ -36,6 +36,18 @@ describe('PopoverService', () => {
     expect(popover.active()?.leaving()).toBe(false);
   });
 
+  it('长按打开聚焦的底部菜单，Esc 后把焦点还给触发目标', () => {
+    const popover = setup();
+    const focus = vi.fn();
+    const anchor = { isConnected: true, focus } as unknown as HTMLElement;
+    popover.contextMenu({ kind: 'touch', target: anchor, currentTarget: anchor, clientX: 20, clientY: 30 }, items, 'A');
+
+    expect(popover.active()?.content).toEqual({ kind: 'menu', items, cls: '' });
+    expect(popover.active()?.options).toMatchObject({ sheetAnchor: anchor, focus: true, label: 'A' });
+    popover.close(false, 'escape');
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+  });
+
   it('openComponent 打开面板组件，输入参数默认为空', () => {
     const popover = setup();
     popover.openComponent(Panel, { x: 1, y: 2 });

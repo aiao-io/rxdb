@@ -17,6 +17,7 @@ import { contacts } from './contacts.mjs';
 import { contentActions } from './content-actions.mjs';
 import { desktopHelp } from './desktop-help.mjs';
 import { diskTerminal } from './disk-terminal.mjs';
+import { dockSafeArea } from './dock-safe-area.mjs';
 import { dock } from './dock.mjs';
 import { documentWorkflow } from './document-workflow.mjs';
 import { externalContent } from './external-content.mjs';
@@ -40,6 +41,7 @@ import { localMail } from './local-mail.mjs';
 import { localMessages } from './local-messages.mjs';
 import { mapsWorkflow } from './maps-workflow.mjs';
 import { mediaShelves } from './media-shelves.mjs';
+import { mobileContextMenus } from './mobile-context-menus.mjs';
 import { mobileToolbars } from './mobile-toolbars.mjs';
 import { multiTabStartup } from './multi-tab-startup.mjs';
 import { multiTab } from './multi-tab.mjs';
@@ -59,6 +61,7 @@ import { reminderDrafts } from './reminder-drafts.mjs';
 import { reminderFilters } from './reminder-filters.mjs';
 import { runtimeActivity } from './runtime-activity.mjs';
 import { safariStorage } from './safari-storage.mjs';
+import { sampleFiles } from './sample-files.mjs';
 import { scrollingHeaders } from './scrolling-headers.mjs';
 import { settingsWorkflow } from './settings-workflow.mjs';
 import { shellInteraction } from './shell-interaction.mjs';
@@ -130,7 +133,9 @@ export const GROUPS = [
   { ...multiTab, weight: 90, exclusive: true },
   { ...multiTabStartup, weight: 45 },
   { ...narrowScreen, weight: 20 },
+  { ...dockSafeArea, weight: 6 },
   { ...mobileToolbars, weight: 25 },
+  { ...mobileContextMenus, engines: ['chromium'], weight: 10 },
   { ...nativeCsp, weight: 10 },
   { ...nativeStartupRecovery, engines: ['chromium'], weight: 12 },
   { ...applications, weight: 30 },
@@ -141,6 +146,7 @@ export const GROUPS = [
   { ...desktopHelp, weight: 8 },
   { ...photoWrites, weight: 12 },
   { ...previewVideo, weight: 8 },
+  { ...sampleFiles, weight: 10 },
   { ...calculatorInput, weight: 8 },
   { ...worldClock, weight: 12 },
   { ...clockAlarms, weight: 10 },

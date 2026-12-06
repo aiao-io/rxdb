@@ -6,6 +6,7 @@ import { ApplicationRegistry } from './application-registry';
 import { DesktopData } from '../data/desktop-data';
 import { Preferences } from '../data/preferences';
 import { SystemPreference } from '../data/system-preference.entity';
+import { DESKTOP_REVEALED } from '../desktop-startup';
 import { BrowserSessionRestore } from './browser-session-restore';
 import { DesktopOpenOptions } from './desktop-apps';
 import { FileSystem } from './file-system';
@@ -93,6 +94,7 @@ export class WindowLayoutStore {
   private readonly fs = inject(FileSystem);
   private readonly toast = inject(Toast);
   private readonly session = inject(Session);
+  private readonly revealed = inject(DESKTOP_REVEALED);
   private readonly browserSession = inject(BrowserSessionRestore);
   private readonly apps = inject(ApplicationRegistry).apps;
   private readonly pause = inject(RESTORE_YIELD);
@@ -293,7 +295,7 @@ export class WindowLayoutStore {
   /** 开机画面和登录界面退场之后才弹提示。 */
   private showNotice(): void {
     const message = this.notice();
-    if (message === null || this.session.boot() !== null || this.session.locked()) return;
+    if (message === null || !this.revealed() || this.session.boot() !== null || this.session.locked()) return;
     this.toast.show(message);
     this.notice.set(null);
   }

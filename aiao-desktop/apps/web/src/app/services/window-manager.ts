@@ -7,7 +7,7 @@ import { ApplicationRegistry } from './application-registry';
 import { clamp } from '../shared/format';
 import { ApplicationRuntime } from './application-runtime';
 import { DesktopAppId, DesktopOpenOptions } from './desktop-apps';
-import { DEFAULT_MIN_HEIGHT, DEFAULT_MIN_WIDTH, DesktopWindow, WindowBox, WindowFrameHandle } from './desktop-window';
+import { DEFAULT_MIN_HEIGHT, DEFAULT_MIN_WIDTH, DesktopWindow, WindowBox } from './desktop-window';
 import { DockState } from './dock-state';
 import { MenuEntry } from './menu';
 import { Toast } from './toast';
@@ -37,14 +37,6 @@ function insertByLayer(list: readonly DesktopWindow[], win: DesktopWindow): Desk
   return at < 0 ? [...list, win] : [...list.slice(0, at), win, ...list.slice(at)];
 }
 
-/**
- * 窗口框架的全屏入口。[FULLSCREEN] 契约最终要把 `requestFullscreen` 加进 {@link WindowFrameHandle}，
- * 接口扩展会要求同步修订各 spec 里的框架替身，落地前用结构类型调用——替身没有该方法时安全空转。
- */
-interface FullscreenFrame {
-  readonly requestFullscreen?: () => void;
-}
-
 /** 窗口列表、层叠顺序与焦点。几何和动画由各自的窗口框架组件负责。 */
 @Service({ autoProvided: false })
 export class WindowManager {
@@ -58,6 +50,9 @@ export class WindowManager {
 
   private readonly windowsState = signal<readonly DesktopWindow[]>([]);
   private readonly focusedState = signal<DesktopWindow | null>(null);
+  private readonly viewportFullscreen = computed(() =>
+    this.windowsState().find(win => win.fullscreenMode() === 'viewport')
+  );
   /**
    * 被「隐藏」的应用：Hide 是隐藏整个应用（窗口全部收起）而不是最小化一个窗口；这些应用仍在运行，
    * 点击 Dock 图标或 Show All 时整组恢复。手动最小化的窗口不在恢复范围内。
@@ -148,7 +143,10 @@ export class WindowManager {
   }
 
   menubarHeight(): number {
-    return parseInt(getComputedStyle(this.root).getPropertyValue('--mb-h'), 10) || 25;
+    const style = getComputedStyle(this.root);
+    const height = parseInt(style.getPropertyValue('--mb-h'), 10) || 25;
+    const safeTop = parseFloat(style.getPropertyValue('--safe-area-top')) || 0;
+    return height + safeTop;
   }
 
   /** 窗口缩放的目标区域。只有常驻底部的 Dock 需要垂直留白。 */
@@ -158,7 +156,8 @@ export class WindowManager {
     if (!reserveBottomDock) return box;
     const style = getComputedStyle(this.root);
     const px = (name: string): number => parseFloat(style.getPropertyValue(name)) || 0;
-    return { ...box, height: box.height - (px('--dock-size') + 14 + px('--dock-bottom') + 5) };
+    const dockClearance = px('--dock-size') + 14 + px('--dock-bottom') + px('--safe-area-bottom') + 5;
+    return { ...box, height: box.height - dockClearance };
   }
 
   open(appId: DesktopAppId, options: DesktopOpenOptions = {}): DesktopWindow | null {
@@ -264,6 +263,8 @@ export class WindowManager {
   focus(id: string, { dom = true }: { readonly dom?: boolean } = {}): void {
     const win = this.get(id);
     if (!win || win.closing()) return;
+    const fullscreen = this.viewportFullscreen();
+    if (fullscreen && fullscreen !== win) fullscreen.fullscreenMode.set(null);
     this.raise(win);
     this.focusedState.set(win);
     if (dom) win.frame?.focusContent();
@@ -353,17 +354,33 @@ export class WindowManager {
     this.get(id)?.frame?.toggleZoom();
   }
 
-  /** 绿键单击：进入 / 退出全屏空间。⌥+绿键仍是 AppKit Zoom，由交通灯按钮自己按 `event.altKey` 分流。 */
+  /** 绿键单击：进入或退出全屏空间。 */
   toggleFullscreen(id: string): void {
     const win = this.get(id);
-    if (!win) return;
+    if (!win || win.closing() || win.minimized()) return;
     if (win.fullscreen()) this.exitFullscreen();
-    else this.enterFullscreen(win);
+    else win.frame?.requestFullscreen();
   }
 
-  /** 退出全屏空间：绿键再点、窗口关闭 / 最小化前调用；浏览器原生的 Esc 也会退出，由窗口框架回报状态。 */
+  /** 浏览器无法进入全屏时，让窗口占满桌面视口。 */
+  enterViewportFullscreen(win: DesktopWindow): void {
+    if (win.closing() || win.minimized() || this.get(win.id) !== win || this.document.fullscreenElement) return;
+    this.focus(win.id);
+    win.fullscreenMode.set('viewport');
+  }
+
+  /** 退出页面内全屏，供 Esc 和浏览器进入原生全屏时使用。 */
+  exitViewportFullscreen(): boolean {
+    const win = this.viewportFullscreen();
+    if (!win) return false;
+    win.fullscreenMode.set(null);
+    return true;
+  }
+
+  /** 退出全屏空间：绿键再点、窗口关闭或最小化前调用。 */
   exitFullscreen(): void {
-    if (this.document.fullscreenElement) this.document.exitFullscreen().catch(() => undefined);
+    if (this.exitViewportFullscreen()) return;
+    if (this.document.fullscreenElement) void this.document.exitFullscreen().catch(() => undefined);
   }
 
   /** 视口变小时把窗口拉回屏幕内。 */
@@ -597,12 +614,6 @@ export class WindowManager {
     } finally {
       windows.forEach(win => win.closePending.set(false));
     }
-  }
-
-  /** 进入全屏空间：窗口框架调宿主元素的 `requestFullscreen`，成功与退出都由 fullscreenchange 回报窗口状态。 */
-  private enterFullscreen(win: DesktopWindow): void {
-    if (win.fullscreen() || win.closing()) return;
-    (win.frame as (WindowFrameHandle & FullscreenFrame) | null)?.requestFullscreen?.();
   }
 
   private withFront(action: (win: DesktopWindow) => void): void {

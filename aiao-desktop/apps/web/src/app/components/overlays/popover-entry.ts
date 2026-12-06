@@ -73,7 +73,9 @@ export class PopoverEntryView implements OnInit {
     if (!this.active()) return;
     const ref: ComponentRef<unknown> = this.container.createComponent(component);
     const inputs =
-      content.kind === 'menu' ? { items: content.items, cls: content.cls, label: options.label ?? '' } : content.inputs;
+      content.kind === 'menu' ?
+        { items: content.items, cls: content.cls, label: options.label ?? '', sheet: Boolean(options.sheetAnchor) }
+      : content.inputs;
     Object.entries(inputs).forEach(([name, value]) => ref.setInput(name, value));
 
     const node = ref.location.nativeElement as HTMLElement;
@@ -82,14 +84,18 @@ export class PopoverEntryView implements OnInit {
     node.style.visibility = 'hidden';
     requestAnimationFrame(() => {
       if (!this.active()) return;
-      const rect = node.getBoundingClientRect();
-      const left = clamp(options.right ? options.x - rect.width : options.x, 6, innerWidth - rect.width - 6);
-      node.style.left = `${left}px`;
-      node.style.top = `${clamp(options.y, 4, innerHeight - rect.height - 8)}px`;
-      if (options.origin) node.style.transformOrigin = options.origin;
+      if (!options.sheetAnchor) this.position(node, options);
       node.style.visibility = '';
       if (options.focus) this.focusInside(node, options.focus === 'last');
     });
+  }
+
+  private position(node: HTMLElement, options: PopoverOptions): void {
+    const rect = node.getBoundingClientRect();
+    const left = clamp(options.right ? options.x - rect.width : options.x, 6, innerWidth - rect.width - 6);
+    node.style.left = `${left}px`;
+    node.style.top = `${clamp(options.y, 4, innerHeight - rect.height - 8)}px`;
+    if (options.origin) node.style.transformOrigin = options.origin;
   }
 
   private markLeaving(): void {

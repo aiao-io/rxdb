@@ -51,6 +51,8 @@ capabilities: []
 
 - [Chromium 第一轮](../../evidence/2026-11-14/chromium-browser-support-verify-2.json)与[第二轮](../../evidence/2026-11-14/chromium-browser-support-verify.json)使用相同入口指纹，两轮均为24组、479项通过，分别297.1秒与301.4秒；包含窄屏与触屏交互，原始聚合日志与环境在各报告中关联。第二轮[完整聚合](../../evidence/2026-11-14/verify-browser-support-3.txt)共56任务通过。本次两轮未出现flake。
 - [窄屏与触屏冒烟](../../../apps/e2e/src/groups/narrow-screen.mjs)覆盖启动台的图标间距（`narrowScreen.launchpadGridSpaced`）、尺寸变化后的重新分页（`narrowScreen.launchpadRepaginatesOnResize`）及缩短窗口时的无滚动网格（`narrowScreen.launchpadRepaginatesOnHeightChange`）、分页点按（`narrowScreen.launchpadPagesTappable`）和触摸高亮（`narrowScreen.launchpadNoTapHighlight`）。
+- [窄屏与触屏冒烟](../../../apps/e2e/src/groups/narrow-screen.mjs)覆盖标题栏双点缩放和还原（`narrowScreen.touchTitleTogglesZoom`），以及全屏接口缺失或拒绝请求时的页面内全屏与退出（`narrowScreen.touchFullscreenWithoutNativeApi`、`narrowScreen.touchFullscreenWhenNativeRequestFails`）。
+- Chromium 在 390×844 触屏视口模拟主屏幕启动、59px 顶部和 34px 底部系统安全区，检查菜单按钮位置、页面与菜单栏的顶部底色、窗口最大化和 Dock 底部间距。iOS 系统状态栏的取色待真机验证。[安全区冒烟](../../../apps/e2e/src/groups/dock-safe-area.mjs)
 - [真实 Chrome 游戏第三轮](../../evidence/2026-11-14/saltline-gpu-final-3.json)与前两轮记录覆盖 GPU、指针锁定及游戏输入；真实浏览器版本和产物摘要以原记录为准。游戏资产摘要与当前正式产物一致，入口摘要不同的旧记录不写成当前整站重跑。
 - [Chrome 范围调整记录](../../evidence/2026-11-14/chrome-only-scope.json)、[能力矩阵](../../capability-matrix.md)、[README](../../README.md)与[验收台账](../../verification-report.md)共同覆盖#4。
 - 原有[跨浏览器复验](../../evidence/2026-11-14/browser-support.md)、[Safari 后续记录](../../evidence/2026-11-14/safari-product-followup.json)及[再次游戏检查](../../evidence/2026-11-14/safari-game-probe.json)保留为D-19之前的历史范围证据；Safari 的未完成观察没有改为通过。

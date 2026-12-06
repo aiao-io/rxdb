@@ -1,3 +1,4 @@
+import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
@@ -70,11 +71,15 @@ interface MenuGroup {
     role: 'menu',
     '[class]': 'cls()',
     '[class.has-sub]': 'hasSubmenu()',
+    '[class.touch-menu-sheet]': 'sheet()',
     '[attr.aria-label]': 'label() || null',
     '(keydown)': 'navigate($event)',
-    '(pointerleave)': 'closeSubmenu()'
+    '(pointerleave)': 'leaveMenu()'
   },
   template: `
+    @if (sheet()) {
+      <div class="touch-menu-title" aria-hidden="true">{{ flyout()?.command?.label ?? label() }}</div>
+    }
     @for (group of lists(); track group.key) {
       <div
         [attr.aria-label]="group.command?.label ?? null"
@@ -88,6 +93,19 @@ interface MenuGroup {
         defaultOpen
         uiMenu
       >
+        @if (sheet() && group.key === 'fly') {
+          <button
+            class="mi touch-menu-back"
+            [closeOnSelect]="false"
+            [label]="i18n.t('shell.menu.back')"
+            (select)="closeSubmenu(true)"
+            type="button"
+            uiMenuItem
+            value="touch-menu-back"
+          >
+            <svg appIcon="g-chev-l"></svg>{{ i18n.t('shell.menu.back') }}
+          </button>
+        }
         @for (row of group.rows; track $index) {
           @if (row.type === 'sep') {
             <div class="msep" uiMenuSeparator></div>
@@ -180,6 +198,7 @@ export class MenuList implements OnDestroy {
   private readonly typeahead = createTypeahead();
   private readonly hoverOpen = new HoverOpen((command, row) => this.openSubmenu(command, row, false));
 
+  protected readonly i18n = useI18n();
   protected readonly rows = computed(() => this.items().map(toRow));
   /** 任一项声明了 `checked` 时，整份菜单留出勾选列。 */
   protected readonly checks = computed(() =>
@@ -202,24 +221,14 @@ export class MenuList implements OnDestroy {
       top: null
     };
     const fly = this.flyout();
-    return fly ?
-        [
-          root,
-          {
-            key: 'fly',
-            rows: fly.rows,
-            checks: fly.checks,
-            command: fly.command,
-            left: fly.left,
-            right: fly.right,
-            top: fly.top
-          }
-        ]
-      : [root];
+    if (!fly) return [root];
+    const submenu: MenuGroup = { ...fly, key: 'fly' };
+    return this.sheet() ? [submenu] : [root, submenu];
   });
 
   readonly items = input.required<readonly MenuEntry[]>();
   readonly cls = input('');
+  readonly sheet = input(false);
   /** 菜单的无障碍名称（菜单栏标题、应用名）。 */
   readonly label = input('');
 
@@ -259,7 +268,7 @@ export class MenuList implements OnDestroy {
 
   /** 鼠标悬停：子菜单项延迟片刻展开（像 macOS，路过不闪）；悬停普通项收起已展开的那一层。 */
   protected hover(command: MenuCommand, inSubmenu: boolean, event: PointerEvent): void {
-    if (command.disabled) return;
+    if (this.sheet() || command.disabled) return;
     if (command.submenu?.length) {
       const row = event.currentTarget as HTMLElement | null;
       if (row) this.hoverOpen.enter(command, row);
@@ -274,14 +283,21 @@ export class MenuList implements OnDestroy {
     this.hoverOpen.leave(command);
   }
 
+  protected leaveMenu(): void {
+    if (!this.sheet()) this.closeSubmenu();
+  }
+
   protected closeSubmenu(focusParent = false): void {
     this.hoverOpen.cancel();
     const current = this.flyout();
     if (!current) return;
     this.flyoutState.set(null);
     if (!focusParent) return;
-    const row = this.rootRow(current.command.id);
-    row?.focus();
+    if (this.sheet()) {
+      afterNextRender(() => this.rootRow(current.command.id)?.focus(), { injector: this.injector });
+      return;
+    }
+    this.rootRow(current.command.id)?.focus();
   }
 
   protected navigate(event: KeyboardEvent): void {
@@ -346,7 +362,7 @@ export class MenuList implements OnDestroy {
 
   private openSubmenu(command: MenuCommand, row: HTMLElement, keyboard: boolean): void {
     if (command.disabled || !command.submenu?.length) return;
-    if (keyboard)
+    if (keyboard || this.sheet())
       afterNextRender(
         () => {
           if (this.isOpen(command)) this.host.querySelector<HTMLElement>('.mfly .mi:not(.dis)')?.focus();
@@ -356,6 +372,10 @@ export class MenuList implements OnDestroy {
     if (this.isOpen(command)) return;
     const rows = command.submenu.map(toRow);
     const checks = command.submenu.some(entry => isMenuCommand(entry) && entry.checked !== undefined);
+    if (this.sheet()) {
+      this.flyoutState.set({ command, rows, checks, left: null, right: null, top: 0 });
+      return;
+    }
     const rect = row.getBoundingClientRect();
     const placement = submenuPlacement(
       { clientWidth: this.host.clientWidth, top: this.host.getBoundingClientRect().top },

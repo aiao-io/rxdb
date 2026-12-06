@@ -180,6 +180,21 @@
       >
         <svg appIcon="g-share"></svg>
       </button>
+      @if (fileActionNode(); as file) {
+        <button
+          class="tbtn fx-file-actions"
+          #fileActionsButton
+          [attr.aria-expanded]="fileActionsOpen(fileActionsButton)"
+          [attr.aria-label]="i18n.t('apps.finder.fileActions')"
+          (click)="fileActionsMenu(fileActionsButton, $event, file)"
+          aria-haspopup="menu"
+          data-file-actions
+          tabindex="0"
+          type="button"
+        >
+          <svg appIcon="g-ellipsis"></svg>
+        </button>
+      }
       <button
         class="tbtn"
         #moreButton
@@ -235,6 +250,7 @@
       [style.--finder-icon-size.px]="iconSize()"
       [style.--finder-text-size.px]="textSize()"
       [style.overflow]="view() === 'column' ? 'hidden' : ''"
+      (appTouchContextMenu)="bodyMenu($event)"
       (cdkDropListDropped)="dropFile($event)"
       (contextmenu)="bodyMenu($event)"
       (pointerdown)="pressBody($event)"
@@ -282,9 +298,10 @@
                 [cdkDropListData]="item.kind === 'folder' ? item.path : null"
                 [class.finder-hidden]="item.hidden"
                 [class.sel]="isSelected(item.name)"
+                (appTouchContextMenu)="itemMenu($event, item)"
                 (cdkDragEnded)="dragEnded($event)"
                 (cdkDragMoved)="dragMoved($event)"
-                (cdkDragStarted)="dragStarted(item)"
+                (cdkDragStarted)="dragStarted($event)"
                 (cdkDropListDropped)="dropFile($event)"
                 (cdkDropListEntered)="folderDragEntered($event)"
                 (cdkDropListExited)="folderDragExited($event)"
@@ -437,9 +454,10 @@
                   [cdkDropListData]="item.kind === 'folder' ? item.path : null"
                   [class.finder-hidden]="item.hidden"
                   [class.sel]="isSelected(item.name)"
+                  (appTouchContextMenu)="itemMenu($event, item)"
                   (cdkDragEnded)="dragEnded($event)"
                   (cdkDragMoved)="dragMoved($event)"
-                  (cdkDragStarted)="dragStarted(item)"
+                  (cdkDragStarted)="dragStarted($event)"
                   (cdkDropListDropped)="dropFile($event)"
                   (cdkDropListEntered)="folderDragEntered($event)"
                   (cdkDropListExited)="folderDragExited($event)"
@@ -531,9 +549,10 @@
                     [class.dim]="item.name === picked[ci] && ci !== picked.length - 1"
                     [class.finder-hidden]="item.hidden"
                     [class.sel]="isColumnSelected(ci, item.name)"
+                    (appTouchContextMenu)="itemMenu($event, item)"
                     (cdkDragEnded)="dragEnded($event)"
                     (cdkDragMoved)="dragMoved($event)"
-                    (cdkDragStarted)="dragStarted(item, ci)"
+                    (cdkDragStarted)="dragStarted($event, ci)"
                     (cdkDropListDropped)="dropFile($event)"
                     (cdkDropListEntered)="folderDragEntered($event)"
                     (cdkDropListExited)="folderDragExited($event)"
@@ -590,12 +609,13 @@
                 }
               }
             }
-            @if (previewFile(); as preview) {
-              <div
-                class="fv-prev"
-                [attr.aria-label]="i18n.t('apps.finder.previewOf', { name: displayName(preview) })"
-                role="group"
-              >
+            @let preview = previewFile();
+            <div
+              class="fv-prev"
+              [attr.aria-label]="preview ? i18n.t('apps.finder.previewOf', { name: displayName(preview) }) : null"
+              [attr.role]="preview ? 'group' : null"
+            >
+              @if (preview) {
                 <div class="big">
                   @if (preview.icon === 'f-img') {
                     <app-file-thumbnail [contentId]="preview.contentId" />
@@ -617,20 +637,20 @@
                 <button
                   class="btn pri"
                   [attr.data-openfile]="preview.name"
-                  (click)="enter(preview.name)"
+                  (click)="openColumnFile(preview)"
                   tabindex="0"
                   type="button"
                 >
                   {{ i18n.t('shell.menu.open') }}
                 </button>
-              </div>
-            }
+              }
+            </div>
           </div>
         }
         @default {
           @let current = gallerySelection();
           <div class="fv-gal">
-            <div class="stage" aria-hidden="true">
+            <div class="stage" aria-hidden="true" data-native-context-menu>
               @if (current) {
                 @if (current.icon === 'f-img') {
                   <app-file-thumbnail class="shot big" [contentId]="current.contentId" />
@@ -672,6 +692,7 @@
                   [attr.tabindex]="item.name === tabStop() ? 0 : -1"
                   [class.finder-hidden]="item.hidden"
                   [class.sel]="isSelected(item.name)"
+                  (appTouchContextMenu)="itemMenu($event, item)"
                   (click)="select(item.name, $event)"
                   (contextmenu)="itemMenu($event, item)"
                   (dblclick)="enter(item.name)"

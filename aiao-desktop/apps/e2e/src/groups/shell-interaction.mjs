@@ -45,13 +45,19 @@ export const shellInteraction = {
   name: 'shell-interaction',
   description: '外壳交互：开机与登录、锁屏、睡眠、状态栏面板、控制中心、拖动缩放、层叠与 ⌘` 循环',
   keys: [
-    'shellInteraction.boot.screenAppears',
-    'shellInteraction.boot.progressAdvances',
+    'shellInteraction.boot.logoBeforeLogin',
+    'shellInteraction.boot.loginBeforeDesktop',
+    'shellInteraction.boot.finderPreloadedBeforeLogin',
+    'shellInteraction.boot.desktopShortcutsWaitForLogin',
     'shellInteraction.boot.endsAtLoginScreen',
     'shellInteraction.boot.accountName',
     'shellInteraction.boot.accountAvatar',
     'shellInteraction.boot.loginEntersDesktop',
     'shellInteraction.boot.finderHomeName',
+    'shellInteraction.boot.loginStartsWithoutFocusRing',
+    'shellInteraction.boot.loginShowsKeyboardFocusRing',
+    'shellInteraction.boot.loginWithKeyboardAfterReload',
+    'shellInteraction.boot.earlyLoginWaitsForDesktop',
     'shellInteraction.boot.queryParameterSkips',
     'shellInteraction.boot.hashSkips',
     'shellInteraction.boot.splashStaticCovers',
@@ -95,7 +101,7 @@ export const shellInteraction = {
     const { page, origin } = session;
     const { win, closeAll, shows, appears, disappears } = session.helpers;
 
-    /* AC#1 开机：不带 boot=0 的入口先出开机画面，进度走完到登录界面，点一下进入桌面。 */
+    /* AC#1 开机：内联标志先出现，登录壳接管后接受登录。 */
     const boot = {};
     /* 静态闪屏在 JS 起来前就要盖住画面（index.html 的黑底苹果）：无脚本上下文里它必须存在且铺满视口，
        这样刷新时浏览器不会先露出旧界面，开机动画从头开始。 */
@@ -108,28 +114,18 @@ export const shellInteraction = {
         box => box !== null && near(box.width, 1280) && near(box.height, 720),
         () => false
       );
-      boot.splashStaticHasApple = (await splash.locator('svg.bl').count()) === 1;
+      boot.splashStaticHasApple = await splash
+        .locator('svg.bl path')
+        .evaluate(path => getComputedStyle(path).fill === 'rgb(242, 242, 244)');
+      boot.logoBeforeLogin =
+        (await splash.locator('.bar').count()) === 0 && (await splashPage.locator('#lock').count()) === 0;
     } finally {
       await noJs.close().catch(() => undefined);
     }
     await page.goto(`${origin}/`, { waitUntil: 'load' });
-    boot.screenAppears = await appears(page.locator('#boot'), 5_000);
-    /* 开机画面接管后摘掉静态闪屏：两个画面像素一致，摘除本身不可见。 */
+    /* 登录壳接管后摘掉静态闪屏。 */
     boot.splashTakenOver = await page
       .waitForFunction(() => !document.querySelector('#boot-splash'), undefined, { timeout: 5_000 })
-      .then(
-        () => true,
-        () => false
-      );
-    boot.progressAdvances = await page
-      .waitForFunction(
-        () => {
-          const bar = document.querySelector('#boot .bar i');
-          return bar instanceof HTMLElement && Number.parseFloat(bar.style.width || '0') > 0;
-        },
-        undefined,
-        { timeout: 5_000 }
-      )
       .then(
         () => true,
         () => false
@@ -148,17 +144,58 @@ export const shellInteraction = {
         () => false
       );
     const login = page.locator('#lock');
+    const loginButton = login.getByRole('button', { name: 'Log in as Steve Jobs', exact: true });
     boot.accountName =
       (await login.locator('.lk-name').textContent()) === 'Steve Jobs' &&
-      (await login.getByRole('button', { name: 'Log in as Steve Jobs', exact: true }).count()) === 1;
+      (await loginButton.count()) === 1;
     boot.accountAvatar = await hasAccountAvatar(login.locator('[data-av]'));
+    const homeFolder = win('finder').locator('[data-name="Documents"]');
+    boot.finderPreloadedBeforeLogin = await homeFolder.waitFor({ state: 'attached', timeout: 10_000 }).then(
+      () => true,
+      () => false
+    );
+    boot.loginBeforeDesktop =
+      (await login.isVisible()) && (await page.locator('app-root[inert]').count()) === 1 && !(await homeFolder.isVisible());
+    boot.desktopShortcutsWaitForLogin = await login.evaluate(dialog =>
+      dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'F4', bubbles: true, cancelable: true }))
+    );
     await login.click();
     boot.loginEntersDesktop =
       (await disappears(page.locator('#boot'), 5_000)) && (await appears(win('finder'), 10_000));
-    await page.waitForFunction(() => document.querySelector('#lock')?.hasAttribute('hidden'), undefined, {
-      timeout: 5_000
-    });
-    boot.finderHomeName = (await win('finder').getAttribute('aria-label')) === 'Steve Jobs';
+    await login.waitFor({ state: 'hidden', timeout: 5_000 });
+    boot.finderHomeName = (await win('finder').getAttribute('aria-label')) === 'Steve Jobs' && (await homeFolder.isVisible());
+
+    const releaseDesktopStyles = Promise.withResolvers();
+    // 延后桌面样式，检查刷新后登录壳首屏的焦点环。
+    await page.route(
+      '**/desktop-shell.css',
+      async route => {
+        await releaseDesktopStyles.promise;
+        await route.fallback();
+      },
+      { times: 1 }
+    );
+    try {
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.locator('#boot-splash').waitFor({ state: 'detached', timeout: 5_000 });
+      boot.loginStartsWithoutFocusRing = await login.evaluate(dialog => {
+        const active = document.activeElement;
+        return active !== null && dialog.contains(active) && getComputedStyle(active).outlineStyle === 'none';
+      });
+      await page.keyboard.press('Tab');
+      boot.loginShowsKeyboardFocusRing = await loginButton.evaluate(button => {
+        const style = getComputedStyle(button);
+        return button === document.activeElement && style.outlineStyle === 'solid' && style.clip === 'auto';
+      });
+      await page.keyboard.press('Enter');
+      boot.earlyLoginWaitsForDesktop =
+        (await login.getByRole('status').textContent()) === 'Preparing your desktop…' &&
+        (await page.locator('app-root[inert]').count()) === 1;
+    } finally {
+      releaseDesktopStyles.resolve();
+    }
+    boot.loginWithKeyboardAfterReload =
+      (await appears(win('finder'), 10_000)) && (await disappears(page.locator('app-startup-shell'), 5_000));
 
     /* 跳过开机的两个入口：?boot=0 与 #noboot 都直接进桌面。 */
     await page.goto(`${origin}/?boot=0`, { waitUntil: 'load' });

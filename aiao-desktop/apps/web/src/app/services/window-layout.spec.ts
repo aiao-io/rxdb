@@ -458,6 +458,7 @@ describe('WindowLayoutStore 恢复', () => {
         ctx.wm.focus(notes.id);
       }),
       toggleZoom: vi.fn(),
+      requestFullscreen: vi.fn(),
       keepOnScreen: vi.fn(),
       focusContent: vi.fn(),
       holdsFocus: vi.fn(() => false)
@@ -525,7 +526,7 @@ describe('WindowLayoutStore 恢复', () => {
 
   it('提示要等桌面真的看得见：开机画面和登录界面期间不弹，之后才弹', async () => {
     const ctx = setup({ own: layoutOf(rec('podcasts', { name: 'Podcasts' })) });
-    ctx.session.boot.set({ id: 0, mode: 'startup' });
+    ctx.session.boot.set({ id: 1, mode: 'restart' });
     await restoreAll(ctx);
     await tick();
     expect(ctx.toast.message()).toBe('');

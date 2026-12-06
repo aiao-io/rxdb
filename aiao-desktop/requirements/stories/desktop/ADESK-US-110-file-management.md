@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADESK-EPIC-002
 created: 2026-11-17
-updated: 2026-12-03
+updated: 2026-12-06
 tags: [desktop, files, data-safety]
 dependsOn: [ADESK-US-102, ADESK-US-106, ADESK-US-109]
 capabilities: []
@@ -22,8 +22,10 @@ capabilities: []
 ### In Scope
 
 - 文件与目录重命名、递归复制、扩展名前重名消解。
-- 将本机文件批量拖入桌面、Finder 当前目录、文件夹图标、分栏目录或侧栏快捷位置（每批最多 256 MiB）。支持单文件下载，保留原始字节。
+- 将本机文件批量拖入桌面、Finder 当前目录、文件夹图标、分栏目录或侧栏快捷位置（每批最多 256 MiB）。网页桌面和 Finder 支持右键下载单个普通文件，保留文件名与原始字节。
+- Tauri 安装版可从桌面或 Finder 把选中的单个普通文件拖出窗口。落到系统桌面或系统文件管理器时保存一份副本，保留原文件。
 - Finder 工具栏移除独立的导入按钮，「更多」菜单保留键盘选取本机文件的入口。
+- 触屏长按文件或目录空白处打开底部操作菜单。选中文件后，窄屏或触屏工具栏提供「文件操作」按钮，键盘可打开并在 Esc 关闭后回到按钮。
 - Finder 分隔线从工具栏顶部即可拖动，悬停和拖动时保持原色。侧栏第一组紧贴工具栏下沿，到 132 像素后再向左拖 24 像素即可收起。关闭、最小化和缩放按钮固定在工具栏中线。收起后前进和后退按钮排在绿色缩放按钮右侧，侧栏可从左缘拖回。
 - Finder 侧栏快捷项可在各自分组内上下拖动，落点显示占位，相邻条目滑动让位，顺序保存在本地。
 - Finder 侧栏的拖动预览为透明底，可随指针自由移动。Favourites 快捷项拖出侧栏时显示 ×，松手即移除快捷项。拖回侧栏后 × 消失，聚焦快捷项后可按 Alt+Backspace 移除。
@@ -60,6 +62,12 @@ capabilities: []
 
 ## 验收证据
 
+`fileManagement.desktopDownload` 验证右键下载的文件名、字节和原文件。`file-export.spec.ts` 覆盖越界移交、取消和文件字节传输，`file_drag.rs` 测试窗口边界、文件名校验与副本清理。
+
+2026-12-06，macOS x64 隔离候选包从 Aiao 桌面把文本拖到了系统 Finder，从 Aiao Finder 把 MP3 拖到了系统的「桌面」目录。导出的 MP3 与导入夹具都是 20,271 字节，SHA-256 一致，Aiao 中的原件仍在。Windows 实机拖放待验收。
+
+触屏菜单由 `mobile-context-menus` 检查组覆盖，包含 Finder 四种视图、目录空白处、短按、拖动与文件操作入口。`a11y.compactToolbar.fileActions` 验证按钮与菜单的角色、名称、键盘入口和焦点恢复。iOS Safari 与 Android Chrome 的真机操作需分别复验长按、滑动和抬手。 [触屏冒烟](../../../apps/e2e/src/groups/mobile-context-menus.mjs) · [键盘冒烟](../../../apps/e2e/src/groups/a11y.mjs)
+
 2026-11-17，基线 `2a3e46183` 加本次工作区改动，macOS/Node 26.12.0/headless Chromium 158，命令与原始结果见[本轮证据](../../evidence/2026-11-17/README.md#a02-finder-文件管理adesk-us-110)。
 
 - AC1–4：`fileManagement.renameValidatesAndPreservesContent`、`duplicateIsIndependent`、`folderCopyKeepsNestedAndEmptyEntries`、`columnActionsUseExactPath`、`galleryActionsAndDuplicateShortcut`、`importPreservesBytes`、`importKeepsExistingNames`、`readFailureKeepsBatchAndExistingData`、`openWithOpensSelectedFile`；写入失败和 256 MiB 边界由操作单测覆盖。
@@ -79,7 +87,7 @@ AC10 由 `finderSidebar.animatesWithPlaceholder`、`finderSidebar.reordersWithou
 
 AC11 由 `imageThumbnails.showsActualImage`、`allFinderViews`、`keepsOriginalResolution`、`reusesOpfsAfterReload` 和 `replacesAndRemovesCache` 验收。
 
-`fileManagement.galleryScrollAndFolderVisibility` 将 Finder 窗口缩到最小高度，检查文件夹预览与缩略图完整可见，且只有底部缩略图条可以横向滚动。
+`fileManagement.galleryScrollAndFolderVisibility` 将 Finder 窗口缩到最小高度，检查文件夹预览使用 SVG、预览与缩略图完整可见，且只有底部缩略图条可以横向滚动。
 
 AC12 由 `finderSidebar.favouritesDragOut` 验收，覆盖出界提示、拖回取消、移除持久化和原目录完整性。`a11y.finder.sidebarKeyboardRemove` 验证快捷键和移除后的焦点。
 

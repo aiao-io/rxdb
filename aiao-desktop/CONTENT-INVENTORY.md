@@ -118,27 +118,16 @@ aiao-desktop/
 
 ### 用户在 Finder 和终端中看到的出厂文件
 
-出厂卷的 30 个文件由 `disk-seed.ts` 定义，文本来自 `seed-text.ts`，图片、PDF 和 WAV 在初始化时生成后写入虚拟卷。`~` 表示该卷的默认用户主目录。抹掉虚拟卷后会重新生成出厂内容。[文件清单](apps/web/src/app/disk/disk-seed.ts) · [样例文本](apps/web/src/app/disk/seed-text.ts) · [虚拟卷初始化](apps/web/src/app/disk/disk-volume.ts)
+出厂卷每种格式带一份可打开的示例。新建或抹掉虚拟卷时生成这批文件。`~` 表示默认用户主目录。见[文件清单](apps/web/src/app/disk/disk-seed.ts)和[虚拟卷初始化](apps/web/src/app/disk/disk-volume.ts)。
 
-| 目录                   | 实际生成的内容（20）                                                                                                                                                                              |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `~/Desktop/`           | `prasenx.txt`、`Screenshot 2026-07-27 at 4.34.11 PM.png`、`Interface Guidelines.pdf`                                                                                                              |
-| `~/Desktop/Projects/`  | `todo.md`、`desktop-web/index.html`、`desktop-web/README.md`、`desktop-web/screenshot.png`、`cleantype/main.swift`、`cleantype/Package.swift`、`aurora-synth/synth.ts`、`aurora-synth/index.html` |
-| `~/Documents/Specs/`   | `materials.pdf`、`motion-audit.pdf`                                                                                                                                                               |
-| `~/Documents/Writing/` | `on-restraint.md`、`shadow-notes.md`                                                                                                                                                              |
-| `~/Music/`             | `aurora-synth-demo.wav`（合成音频）                                                                                                                                                               |
-| `~/Pictures/`          | `lake-braies.jpg`、`dolomites-dawn.jpg`、`night-sky.jpg`（程序生成）                                                                                                                              |
-| `~/.Trash/`            | `old-draft.md`                                                                                                                                                                                    |
+| 目录                   | 示例文件                                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------- |
+| `~/Desktop/`           | `prasenx.txt`、`Screenshot 2026-07-27 at 4.34.11 PM.png`（720 × 450）、`Interface Guidelines.pdf` |
+| `~/Desktop/Projects/`  | `desktop-web/index.html`                                                                          |
+| `~/Documents/Writing/` | `on-restraint.md`                                                                                 |
+| `~/Music/`             | `lofi-loop.mp3`（可播放的短循环）                                                                 |
 
-| 目录              | 格式占位文件（10）                                                                |
-| ----------------- | --------------------------------------------------------------------------------- |
-| `/Library/Fonts/` | `SFPro.ttf`                                                                       |
-| `~/Documents/`    | `design-review.key`、`roadmap-2026.numbers`                                       |
-| `~/Downloads/`    | `Xcode_26.xip`、`sf-symbols-7.dmg`、`wallpaper-tahoe-6k.heic`、`render-final.mp4` |
-| `~/Movies/`       | `interaction-study.mp4`、`capture-timelapse.mov`                                  |
-| `~/Music/`        | `lofi-loop.mp3`（静音帧）                                                         |
-
-占位文件主要提供格式标记或空容器，供 Finder 列表和文件类型识别展示。`/Applications/*.app` 由应用清单投影生成，其中的 `Info.plist` 记录真实的应用身份和入口。[格式生成](apps/web/src/app/disk/formats/stubs.ts) · [应用包投影](apps/web/src/app/disk/application-projection.ts)
+`/Applications/*.app` 由应用清单投影生成，其中的 `Info.plist` 记录应用身份和入口。见[应用包投影](apps/web/src/app/disk/application-projection.ts)。
 
 ### 随产品发布的初始数据
 

@@ -1,5 +1,6 @@
 import { Service, Type, WritableSignal, computed, signal } from '@angular/core';
 
+import type { ContextMenuRequest } from '../shared/touch-context-menu';
 import { MenuEntry } from './menu';
 
 export interface PopoverComponentLoader {
@@ -41,6 +42,7 @@ export interface PopoverOptions {
   readonly x: number;
   readonly y: number;
   readonly right?: boolean;
+  readonly sheetAnchor?: HTMLElement;
   readonly origin?: string;
   /**
    * 键盘（或读屏的「按下」）打开的弹出层：出现后把焦点交给第一个可用项 / 面板里第一个可 Tab 的元素；
@@ -113,8 +115,27 @@ export class PopoverService {
     this.open({ kind: 'component', component, inputs }, options);
   }
 
-  /** 右键菜单：贴着指针打开；`label` 是菜单的无障碍名称。 */
-  contextMenu(event: MouseEvent, items: readonly MenuEntry[], label?: string): void {
+  sheetMenu(anchor: HTMLElement, items: readonly MenuEntry[], label = ''): void {
+    this.openMenu(items, {
+      x: 0,
+      y: 0,
+      sheetAnchor: anchor,
+      focus: true,
+      label,
+      onClose: reason => {
+        if (anchor.isConnected && (RETURNS_FOCUS.has(reason) || reason === 'outside')) {
+          anchor.focus({ preventScroll: true });
+        }
+      }
+    });
+  }
+
+  /** 鼠标菜单贴着指针打开，触屏菜单从底部展示。 */
+  contextMenu(event: ContextMenuRequest, items: readonly MenuEntry[], label?: string): void {
+    if ('kind' in event) {
+      this.sheetMenu(event.currentTarget, items, label);
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     this.openMenu(items, {

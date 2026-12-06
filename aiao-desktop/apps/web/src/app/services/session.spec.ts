@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { FakeLocation, configureServices } from '../testing/angular';
+import { configureServices } from '../testing/angular';
 import { createWindowManagerStub } from '../testing/stubs';
 import { HOME_PATH } from './file-system';
 import { Overlays } from './overlays';
@@ -11,19 +11,15 @@ import { WindowManager } from './window-manager';
 
 /** 给假的 DOCUMENT 补上事件监听面：睡眠唤醒要挂 / 摘 document 级监听。 */
 interface FakeDocumentWithEvents {
-  location: FakeLocation;
   addEventListener(type: string, listener: EventListener): void;
   removeEventListener(type: string, listener: EventListener): void;
   dispatch(type: string): void;
   listenersOf(type: string): readonly EventListener[];
 }
 
-function setup(location: Partial<FakeLocation> = {}) {
+function setup() {
   const wm = createWindowManagerStub();
-  const dom = configureServices(
-    [Session, PopoverService, Overlays, { provide: WindowManager, useValue: wm }],
-    location
-  );
+  const dom = configureServices([Session, PopoverService, Overlays, { provide: WindowManager, useValue: wm }]);
   const listeners = new Map<string, EventListener[]>();
   const document = dom.document as unknown as FakeDocumentWithEvents;
   document.addEventListener = (type, listener) => {
@@ -58,33 +54,21 @@ afterEach(() => {
 });
 
 describe('Session 开机画面', () => {
-  it('默认带开机动画：第 0 次运行是 startup', () => {
+  it('桌面会话开始时可交互', () => {
     const { session } = setup();
-    expect(session.boot()).toEqual({ id: 0, mode: 'startup' });
+    expect(session.boot()).toBeNull();
     expect(session.locked()).toBe(false);
     expect(session.sleep()).toBe('awake');
   });
 
-  it('?boot=0 或 #noboot 跳过开机动画（测试脚本依赖这一点）', () => {
-    expect(setup({ search: '?boot=0' }).session.boot()).toBeNull();
-    expect(setup({ hash: '#noboot' }).session.boot()).toBeNull();
-    expect(setup({ search: '?boot=1', hash: '#other' }).session.boot()).not.toBeNull();
-  });
-
-  it('开机进度走完进入锁屏；重启后的会话随后打开 Finder（主目录）', () => {
+  it('重启进度走完进入锁屏并打开 Finder 主目录', () => {
     const { session, wm } = setup();
-    const startup = session.boot();
-    if (!startup) throw new Error('应该有开机画面');
-    session.bootFinished(startup);
-    expect(session.locked()).toBe(true);
-    vi.advanceTimersByTime(1000);
-    expect(wm.open).not.toHaveBeenCalled();
-
     session.restart();
     session.resolveConfirm(true);
     const restarted = session.boot();
     if (!restarted) throw new Error('重启应该有开机画面');
     session.bootFinished(restarted);
+    expect(session.locked()).toBe(true);
     vi.advanceTimersByTime(899);
     expect(wm.open).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
@@ -93,6 +77,7 @@ describe('Session 开机画面', () => {
 
   it('bootDismissed 只移除对应的那次运行，过期的运行不影响新的', () => {
     const { session } = setup();
+    session.restart(false);
     const first = session.boot();
     if (!first) throw new Error('应该有开机画面');
     session.restart();
@@ -126,7 +111,7 @@ describe('Session 锁屏、重启与关机', () => {
     session.resolveConfirm(false);
     expect(session.confirm()).toBeNull();
     expect(wm.closeAll).not.toHaveBeenCalled();
-    expect(session.boot()).toEqual({ id: 0, mode: 'startup' });
+    expect(session.boot()).toBeNull();
   });
 
   it('restart(false) 跳过确认直接拆会话（磁盘工具抹掉后的重启是抹掉确认的后续）', () => {
@@ -258,7 +243,7 @@ describe('Session 登出', () => {
 
 describe('Session 等待未保存内容协商', () => {
   it('取消确认或协商被拒都保留会话和通知中心', async () => {
-    const { session, wm, overlays } = setup({ search: '?boot=0' });
+    const { session, wm, overlays } = setup();
     overlays.openNotifications();
     session.restart();
     session.resolveConfirm(false);
@@ -273,7 +258,7 @@ describe('Session 等待未保存内容协商', () => {
   });
 
   it('批准之后才关闭会话并启动开机流程', async () => {
-    const { session, wm } = setup({ search: '?boot=0' });
+    const { session, wm } = setup();
     let approve!: (value: boolean) => void;
     wm.closeAll.mockReturnValue(new Promise<boolean>(resolve => (approve = resolve)));
     session.restart();
@@ -287,7 +272,7 @@ describe('Session 等待未保存内容协商', () => {
 });
 
 it('重启协商中重复重启或关机不会重复执行会话替换', async () => {
-  const { session, wm } = setup({ search: '?boot=0' });
+  const { session, wm } = setup();
   let approve!: (value: boolean) => void;
   wm.closeAll.mockReturnValue(new Promise<boolean>(resolve => (approve = resolve)));
   session.restart();

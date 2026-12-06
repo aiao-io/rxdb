@@ -4,14 +4,14 @@
 
 @media (max-width: 560px) {
   #desktop:has(> app-widget-gallery) {
-    --wg-height: min(57%, 100% - var(--mb-h) - 115px);
+    --wg-height: min(57%, 100% - var(--mb-bottom) - 115px);
   }
 
   #desktop:has(> app-widget-gallery) > #dwidgets {
-    top: calc(var(--mb-h) + 7px);
+    top: calc(var(--mb-bottom) + 7px);
     left: 13px;
     width: 214px;
-    max-height: calc(100% - var(--wg-height) - var(--mb-h) - 20px);
+    max-height: calc(100% - var(--wg-height) - var(--mb-bottom) - 20px);
     padding: 9px;
     overflow: hidden auto;
     overscroll-behavior: contain;

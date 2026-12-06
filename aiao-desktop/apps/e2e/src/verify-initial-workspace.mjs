@@ -27,6 +27,57 @@ async function enter(page, origin) {
   await page.locator('#dock .di').first().waitFor();
 }
 
+async function loginWhileAssetsPending(browser, origin) {
+  await withinContext(browser, origin, async context => {
+    const volume = Promise.withResolvers();
+    const sqlite = Promise.withResolvers();
+    const styles = Promise.withResolvers();
+    const wasm = '**/sqlite-wasm/wa-sqlite.wasm';
+    const desktopCss = '**/desktop-shell.css';
+    await context.route(archive, async route => {
+      await volume.promise;
+      await route.continue();
+    });
+    await context.route(wasm, async route => {
+      await sqlite.promise;
+      await route.continue();
+    });
+    await context.route(desktopCss, async route => {
+      await styles.promise;
+      await route.continue();
+    });
+    const page = await context.newPage();
+    const login = page.locator('#lock');
+    try {
+      await Promise.all([
+        page.waitForRequest(archive, { timeout: 10_000 }),
+        page.waitForRequest(wasm, { timeout: 10_000 }),
+        page.waitForRequest(desktopCss, { timeout: 10_000 }),
+        page.goto(`${origin}/`, { waitUntil: 'commit' })
+      ]);
+      await login.waitFor({ timeout: 6_000 });
+      await page.locator('#boot-splash').waitFor({ state: 'detached' });
+      assert.equal(await login.getByRole('status').textContent(), 'Click to log in');
+      assert.equal(await page.locator('app-desktop-page').count(), 0);
+      await login.getByRole('button', { name: 'Log in as Steve Jobs' }).press('Enter');
+      await login.getByText('Preparing your desktop…', { exact: true }).waitFor();
+      assert(await login.isVisible());
+      volume.resolve();
+      styles.resolve();
+      await page.locator('app-dock').waitFor({ state: 'attached' });
+      assert.equal(await page.locator('app-root').getAttribute('inert'), '');
+      sqlite.resolve();
+      await login.waitFor({ state: 'hidden' });
+      await page.locator('.win[data-app="finder"] .finder-layout').waitFor();
+      assert.equal(await page.locator('app-root').getAttribute('inert'), null);
+    } finally {
+      volume.resolve();
+      sqlite.resolve();
+      styles.resolve();
+    }
+  });
+}
+
 function state(page) {
   return page.evaluate(
     async ({ selectionKey, pendingKey }) => {
@@ -63,6 +114,22 @@ async function twoTabs(browser, origin) {
       ]);
       const modified = Date.parse(value);
       assert(modified >= startedAt && modified <= Date.now(), `Expected first-copy timestamp, got ${value}.`);
+      const samples = await shell.rows(`WITH RECURSIVE home(id) AS (
+        SELECT id FROM "desktop$desktop_file" WHERE name = 'stevejobs'
+        UNION ALL
+        SELECT file.id FROM "desktop$desktop_file" file JOIN home ON file."parentId" = home.id
+      ) SELECT file.mime_type FROM "desktop$desktop_file" file JOIN home ON file.id = home.id
+        WHERE file.type = 'file' ORDER BY file.mime_type`);
+      assert.deepEqual(samples.flat(), [
+        'application/pdf',
+        'audio/mpeg',
+        'image/png',
+        'text/html',
+        'text/markdown',
+        'text/plain',
+        'video/mp4',
+        'video/quicktime'
+      ]);
     } finally {
       await shell.close();
     }
@@ -129,6 +196,7 @@ async function badOrMissingArchive(browser, origin, status) {
 const server = await startDesktopServer();
 const browser = await chromium.launch();
 try {
+  await loginWhileAssetsPending(browser, server.origin);
   await twoTabs(browser, server.origin);
   await interrupted(browser, server.origin);
   await badOrMissingArchive(browser, server.origin, 200);
@@ -136,6 +204,8 @@ try {
   console.log(
     JSON.stringify({
       browser: browser.version(),
+      loginWhileAssetsPending: true,
+      oneSamplePerFormat: true,
       twoTabs: true,
       interrupted: true,
       corrupt: true,

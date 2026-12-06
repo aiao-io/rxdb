@@ -50,6 +50,8 @@ import { WindowManager } from '../services/window-manager';
 import { fileTransfer } from '../shared/file-drop';
 import { clamp } from '../shared/format';
 import { Icon } from '../shared/icon';
+import type { ContextMenuRequest } from '../shared/touch-context-menu';
+import { TouchContextMenu } from '../shared/touch-context-menu.directive';
 
 /** 屏幕上的一格：应用图标（固定项、临时项或最小化窗口的 tile），或分隔线（`app` 为 `null`）。 */
 interface DockSlot {
@@ -107,7 +109,7 @@ const padOf = (size: number): number => (size <= MIN_DOCK_SIZE ? 2 : Math.round(
  */
 @Component({
   selector: 'app-dock',
-  imports: [Icon, EmptyTrashDialog],
+  imports: [Icon, EmptyTrashDialog, TouchContextMenu],
   templateUrl: './dock.html',
   styleUrl: './dock.scss',
   encapsulation: ViewEncapsulation.None,
@@ -355,7 +357,7 @@ export class Dock implements DockView, DockDropTarget {
     this.activateSlot(slot);
   }
 
-  protected iconMenu(event: MouseEvent, appId: DesktopAppId): void {
+  protected iconMenu(event: ContextMenuRequest, appId: DesktopAppId): void {
     this.popover.contextMenu(event, this.menuFor(appId, false), this.appName(this.apps()[appId]));
   }
 
@@ -837,13 +839,14 @@ export class Dock implements DockView, DockDropTarget {
   private applyDockTransform(): void {
     const position = this.system.dockPosition();
     const node = this.dock().nativeElement;
-    const hide = this.autoHidden() ? ' translateY(calc(100% + 10px))' : '';
+    const hidden = this.autoHidden();
     if (position === 'bottom') {
       node.style.removeProperty('position');
       node.style.removeProperty('left');
       node.style.removeProperty('top');
       node.style.removeProperty('transform-origin');
-      node.style.transform = `${hide}`;
+      node.style.transform =
+        hidden ? 'translateY(calc(100% + var(--dock-bottom) + var(--safe-area-bottom) + 4px))' : '';
       return;
     }
     /* 未旋转的盒子先放到「旋转后恰好贴住屏幕边、主轴居中」的位置：以贴屏边为原点转 90°。
@@ -858,6 +861,7 @@ export class Dock implements DockView, DockDropTarget {
        所以让「旋转轴」而不是「盒子」居中——top 再减去半个厚度。 */
     node.style.top = `${(wrapHeight - width - height) / 2}px`;
     node.style.left = position === 'left' ? `${height / 2}px` : `${-(width + height / 2)}px`;
+    const hide = hidden ? ' translateY(calc(100% + 10px))' : '';
     node.style.transform = `${position === 'left' ? 'rotate(90deg)' : 'rotate(-90deg)'}${hide}`;
   }
 

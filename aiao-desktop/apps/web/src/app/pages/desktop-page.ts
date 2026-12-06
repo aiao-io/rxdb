@@ -9,6 +9,7 @@ import { SafariBrowsers } from '../apps/safari/safari-browsers';
 import { DesktopShell } from '../components/desktop-shell';
 import { DesktopData } from '../data/desktop-data';
 import { Preferences } from '../data/preferences';
+import { DESKTOP_MOUNTED, DESKTOP_REVEALED } from '../desktop-startup';
 import { AppLauncher } from '../services/app-launcher';
 import { AppNotifications } from '../services/app-notifications';
 import { ApplicationCatalog } from '../services/application-catalog';
@@ -27,6 +28,7 @@ import { DesktopWidgets } from '../services/desktop-widgets';
 import { DockDragController } from '../services/dock-drag';
 import { DockLayoutStore } from '../services/dock-layout';
 import { DockState } from '../services/dock-state';
+import { FileExport } from '../services/file-export';
 import { FileImport } from '../services/file-import';
 import { FileOpener } from '../services/file-opener';
 import { FilePanels } from '../services/file-panels';
@@ -105,6 +107,7 @@ const NATIVE_MENU = 'input,textarea,[contenteditable="true"],.tm-body';
     FileSystem,
     ImageThumbnailCache,
     FileImport,
+    FileExport,
     FinderClipboard,
     FileOpener,
     FilePanels,
@@ -126,7 +129,7 @@ const NATIVE_MENU = 'input,textarea,[contenteditable="true"],.tm-body';
     '(document:keyup)': 'releaseTab()',
     '(window:blur)': 'releaseTab()',
     '(document:contextmenu)': 'nativeMenu($event)',
-    '(document:dragstart)': '$event.preventDefault()',
+    '(document:dragstart)': 'preventDesktopDrag($event)',
     '(window:pointerup)': 'resetCursor()',
     '(window:resize)': 'wm.keepOnScreen()',
     '(window:pagehide)': 'layout.flush()',
@@ -142,6 +145,7 @@ export class DesktopPage {
   private readonly backup = inject(DesktopBackup);
   private readonly toast = inject(Toast);
   private readonly session = inject(Session);
+  private readonly revealed = inject(DESKTOP_REVEALED);
   private readonly menuBarMenus = inject(MenuBarMenus);
   private readonly fs = inject(FileSystem);
   private readonly widgets = inject(DesktopWidgets);
@@ -174,7 +178,9 @@ export class DesktopPage {
     effect(() => {
       document.documentElement.lang = this.i18n.locale();
     });
+    const mounted = inject(DESKTOP_MOUNTED, { optional: true });
     afterNextRender(() => {
+      if (mounted) void this.fs.whenReady().then(mounted);
       void this.startWindows();
       void this.backup
         .cleanupInterruptedRestore()
@@ -188,6 +194,7 @@ export class DesktopPage {
   }
 
   protected shortcut(event: KeyboardEvent): void {
+    if (!this.revealed()) return;
     /* Tab 按下期间焦点落进后台窗口，说明用户用 Tab 走进了它：窗口随之成为前台（见 WindowFrame）。 */
     this.wm.tabbing = event.key === 'Tab';
     if (
@@ -205,6 +212,10 @@ export class DesktopPage {
     )
       return;
     if (event.key === 'Escape' && this.dismissOverlay()) return;
+    if (event.key === 'Escape' && !event.defaultPrevented && this.wm.exitViewportFullscreen()) {
+      event.preventDefault();
+      return;
+    }
     if (event.key === 'F4') {
       event.preventDefault();
       this.overlays.toggleLaunchpad();
@@ -276,8 +287,12 @@ export class DesktopPage {
   }
 
   protected nativeMenu(event: MouseEvent): void {
-    if ((event.target as Element).closest(NATIVE_MENU)) return;
+    if (!this.revealed() || (event.target as Element).closest(NATIVE_MENU)) return;
     if (!event.defaultPrevented) event.preventDefault();
+  }
+
+  protected preventDesktopDrag(event: DragEvent): void {
+    if (this.revealed()) event.preventDefault();
   }
 
   protected resetCursor(): void {

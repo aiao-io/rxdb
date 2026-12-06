@@ -6,21 +6,9 @@
  * 普通网页只额外暖一次入口资源；安装版还补缓存已经加载、但未经过 SW 的壁纸。
  */
 
-export const DESKTOP_ASSET_GROUP = 'desktop';
+import { isStandaloneLaunch } from '../shared/standalone-launch';
 
-/** 「在应用中打开」与安装后的启动都是 standalone 显示模式；iOS Safari 没有 matchMedia 信号，用 navigator.standalone。 */
-export function isStandaloneLaunch(
-  matchMediaImpl: ((query: string) => { matches: boolean }) | undefined = (
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-  ) ?
-    window.matchMedia
-  : undefined,
-  standalone: boolean | undefined = (navigator as Navigator & { standalone?: boolean }).standalone
-): boolean {
-  if (!matchMediaImpl) return false;
-  if (matchMediaImpl('(display-mode: standalone)').matches) return true;
-  return standalone === true;
-}
+export const DESKTOP_ASSET_GROUP = 'desktop';
 
 /** serviceWorker 容器的最小形状：只用到 controller、ready 与 controllerchange 事件。 */
 export interface ServiceWorkerLike {

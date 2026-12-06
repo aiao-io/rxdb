@@ -42,7 +42,16 @@ export const samePath = (a: DiskPath, b: DiskPath): boolean => a.length === b.le
 export const displayDiskPath = (path: DiskPath): DiskPath =>
   isWithin(path, HOME) ? [HOME[0], USER_PROFILE.name, ...path.slice(HOME.length)] : path;
 
-const HOME_FOLDERS = ['Desktop', 'Documents', 'Downloads', 'Movies', 'Music', 'Pictures', 'Public', '.Trash'];
+export const HOME_FOLDERS: readonly string[] = [
+  'Desktop',
+  'Documents',
+  'Downloads',
+  'Movies',
+  'Music',
+  'Pictures',
+  'Public',
+  '.Trash'
+];
 
 /** 系统管理的根目录和标准主目录不能被移动、删除或作为批次清理目标。 */
 export const isRequiredDiskPath = (path: DiskPath): boolean =>

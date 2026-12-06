@@ -741,7 +741,7 @@ describe('WindowManager ⌥+最小化与全屏空间', () => {
     const win = open(wm, 'notes');
     expect(wm.hasFullscreen()).toBe(false);
 
-    win.fullscreen.set(true);
+    win.fullscreenMode.set('native');
     expect(wm.hasFullscreen()).toBe(true);
 
     wm.close(win.id);
@@ -756,9 +756,44 @@ describe('WindowManager ⌥+最小化与全屏空间', () => {
     wm.toggleFullscreen(win.id);
     expect(frame.requestFullscreen).toHaveBeenCalledTimes(1);
 
-    win.fullscreen.set(true);
+    win.fullscreenMode.set('native');
     wm.toggleFullscreen(win.id);
     expect(frame.requestFullscreen).toHaveBeenCalledTimes(1);
+  });
+
+  it('页面内全屏将窗口带到前台，绿键再点退出后保留 Zoom 状态', () => {
+    const { wm } = setup();
+    const { win, frame } = openFramed(wm, 'notes');
+    open(wm, 'calculator');
+    wm.zoom(win.id);
+
+    wm.enterViewportFullscreen(win);
+    expect(wm.focused()).toBe(win);
+    expect(wm.hasFullscreen()).toBe(true);
+    expect(win.fullscreenMode()).toBe('viewport');
+
+    wm.toggleFullscreen(win.id);
+    expect(wm.hasFullscreen()).toBe(false);
+    expect(win.zoomed()).toBe(true);
+    expect(frame.requestFullscreen).not.toHaveBeenCalled();
+  });
+
+  it('切换窗口、关闭及延迟返回的全屏请求不会留下页面内全屏', () => {
+    const { wm } = setup();
+    const { win } = openFramed(wm, 'notes');
+    const other = open(wm, 'calculator');
+    wm.enterViewportFullscreen(win);
+    wm.focus(other.id);
+    expect(wm.hasFullscreen()).toBe(false);
+
+    wm.enterViewportFullscreen(win);
+    expect(wm.exitViewportFullscreen()).toBe(true);
+    expect(wm.exitViewportFullscreen()).toBe(false);
+    wm.enterViewportFullscreen(win);
+    wm.close(win.id);
+    expect(win.fullscreen()).toBe(false);
+    wm.enterViewportFullscreen(win);
+    expect(wm.hasFullscreen()).toBe(false);
   });
 
   it('fullscreenFront 对最前窗口切换全屏，没有可见窗口时什么也不做', () => {
@@ -802,7 +837,7 @@ describe('WindowManager ⌥+最小化与全屏空间', () => {
     doc.fullscreenElement = {} as Element;
     doc.exitFullscreen = exit;
 
-    win.fullscreen.set(true);
+    win.fullscreenMode.set('native');
     wm.close(win.id);
     expect(exit).toHaveBeenCalledTimes(1);
   });

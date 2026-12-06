@@ -18,6 +18,7 @@ import { FileOperationDialog } from '../apps/finder/file-operation-dialog';
 import { FinderClipboard } from '../apps/finder/finder-clipboard';
 import { openWithCommands } from '../apps/finder/finder-menus';
 import type { FileOperationRequest } from '../apps/finder/finder-model';
+import { DESKTOP_REVEALED } from '../desktop-startup';
 import { isPackageName } from '../disk/disk-kinds';
 import { DESKTOP, DiskPath, finderPathOf, samePath } from '../disk/disk-path';
 import {
@@ -39,6 +40,7 @@ import {
   widgetInsertionIndex
 } from '../services/desktop-widgets';
 import { DockState } from '../services/dock-state';
+import { FileExport, exportableFile } from '../services/file-export';
 import { FileOpener } from '../services/file-opener';
 import { FileSystem, describeDiskError } from '../services/file-system';
 import { isMenuKey, tabTarget } from '../services/focus-order';
@@ -53,6 +55,8 @@ import { FileThumbnail } from '../shared/file-thumbnail';
 import { tabbablesIn } from '../shared/focus-trap';
 import { clamp } from '../shared/format';
 import { Icon } from '../shared/icon';
+import { ContextMenuRequest, cancelPendingTouchContextMenu } from '../shared/touch-context-menu';
+import { TouchContextMenu } from '../shared/touch-context-menu.directive';
 import { showInfoPanel } from './overlays/info-panel-launcher';
 import { showQuickLook } from './overlays/quick-look-launcher';
 import { WidgetGallery } from './widgets/widget-gallery';
@@ -88,6 +92,7 @@ interface WidgetRect {
   selector: 'app-desktop-surface',
   imports: [
     Icon,
+    TouchContextMenu,
     FileThumbnail,
     CalendarWidget,
     WeatherWidget,
@@ -117,9 +122,11 @@ export class DesktopSurface {
   private readonly clipboard = inject(FinderClipboard);
   private readonly dock = inject(DockState);
   private readonly session = inject(Session);
+  private readonly revealed = inject(DESKTOP_REVEALED);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly fileExport = inject(FileExport);
+  private stopFileDrag?: () => void;
   private readonly document = inject(DOCUMENT);
-  private readonly root = this.document.documentElement;
   private readonly surface = viewChild.required<ElementRef<HTMLElement>>('surface');
   private readonly marqueeBox = viewChild.required<ElementRef<HTMLElement>>('marquee');
   private dockDragHover = false;
@@ -155,7 +162,10 @@ export class DesktopSurface {
   } | null>(null);
 
   constructor() {
-    this.destroyRef.onDestroy(() => this.clearDropTargets());
+    this.destroyRef.onDestroy(() => {
+      this.clearDropTargets();
+      this.stopFileDrag?.();
+    });
     effect(() => {
       const created = this.desktop.created();
       if (!created) return;
@@ -212,7 +222,7 @@ export class DesktopSurface {
     const grid = this.grid();
     return {
       left: width - GRID.padRight - (item.cell[0] + 1) * grid.w,
-      top: this.menubarHeight() + GRID.padTop + item.cell[1] * grid.h
+      top: this.wm.menubarHeight() + GRID.padTop + item.cell[1] * grid.h
     };
   }
 
@@ -222,7 +232,7 @@ export class DesktopSurface {
     const grid = this.grid();
     return {
       left: width - GRID.padRight - (stack.cell[0] + 1) * grid.w,
-      top: this.menubarHeight() + GRID.padTop + stack.cell[1] * grid.h
+      top: this.wm.menubarHeight() + GRID.padTop + stack.cell[1] * grid.h
     };
   }
 
@@ -239,7 +249,12 @@ export class DesktopSurface {
       const dx = ev.clientX - sx;
       const dy = ev.clientY - sy;
       if (!moved && Math.hypot(dx, dy) < 3) return;
-      if (!moved) this.settling.set(null);
+      if (!moved) {
+        cancelPendingTouchContextMenu(this.document);
+        this.settling.set(null);
+        if (event.pointerType === 'mouse' && selected.length === 1)
+          this.stopFileDrag = this.fileExport.track(item.node, cancel);
+      }
       moved = true;
       this.updateFolderHover(ev.clientX, ev.clientY, item.id);
       this.dragging.set({
@@ -247,10 +262,15 @@ export class DesktopSurface {
         at: { left: origin.left + dx, top: clamp(origin.top + dy, 22, innerHeight - 120) }
       });
     };
-    const up = (release: PointerEvent): void => {
+    const clearListeners = (): void => {
       node.removeEventListener('pointermove', move);
       node.removeEventListener('pointerup', up);
       node.removeEventListener('pointercancel', cancel);
+      this.stopFileDrag?.();
+      this.stopFileDrag = undefined;
+    };
+    const up = (release: PointerEvent): void => {
+      clearListeners();
       const drop = this.dragging();
       const folderId = this.folderHover();
       const finderDirectory = this.finderDropDirectory(release.clientX, release.clientY);
@@ -315,9 +335,8 @@ export class DesktopSurface {
       this.settle(item.id);
     };
     const cancel = (): void => {
-      node.removeEventListener('pointermove', move);
-      node.removeEventListener('pointerup', up);
-      node.removeEventListener('pointercancel', cancel);
+      clearListeners();
+      if (node.hasPointerCapture(event.pointerId)) node.releasePointerCapture(event.pointerId);
       this.dragging.set(null);
       this.clearDropTargets();
     };
@@ -326,7 +345,7 @@ export class DesktopSurface {
     node.addEventListener('pointercancel', cancel);
   }
 
-  protected iconMenu(event: MouseEvent, item: DesktopItem): void {
+  protected iconMenu(event: ContextMenuRequest, item: DesktopItem): void {
     if (!this.selected().has(item.id)) this.select(item.id);
     this.menuPoint = { x: event.clientX, y: event.clientY };
     this.menuKeyboard = false;
@@ -493,52 +512,56 @@ export class DesktopSurface {
     target.focus();
   }
 
-  protected surfaceMenu(event: MouseEvent): void {
+  protected surfaceMenu(event: ContextMenuRequest): void {
     if ((event.target as Element).closest('.dicon, .wgt, .wgt-slot, .wg-gallery, input')) return;
     this.menuPoint = { x: event.clientX, y: event.clientY };
     this.menuKeyboard = false;
-    this.popover.contextMenu(event, [
-      { id: 'nf', label: this.i18n.t('shell.menu.newFolder'), run: () => this.desktop.newFolder() },
-      {
-        id: 'ps',
-        label: this.i18n.t('shell.desktop.pasteItem'),
-        key: '⌘V',
-        disabled: !this.clipboard.snapshot(),
-        run: () => this.desktop.paste()
-      },
-      { id: 'gi', label: this.i18n.t('shell.menu.getInfo'), run: () => this.showDesktopInfo() },
-      '-',
-      {
-        id: 'cw',
-        label: this.i18n.t('shell.desktop.changeWallpaper'),
-        run: () => this.wm.open('settings', { section: 'wallpaper' })
-      },
-      {
-        id: 'ew',
-        label:
-          this.widgets.editing() ?
-            this.i18n.t('shell.desktop.editWidgetsDone')
-          : this.i18n.t('shell.desktop.editWidgets'),
-        run: () => this.widgets.toggleEditing()
-      },
-      '-',
-      {
-        id: 'st',
-        label: this.i18n.t('shell.desktop.useStacks'),
-        key: '⌃⌘0',
-        checked: this.desktop.stacksEnabled(),
-        run: () => this.desktop.toggleStacks()
-      },
-      { id: 'sb', label: this.i18n.t('shell.desktop.sortBy'), submenu: this.sortSubmenu() },
-      { id: 'cu', label: this.i18n.t('shell.desktop.cleanUp'), run: () => this.desktop.cleanUp() },
-      { id: 'cub', label: this.i18n.t('shell.desktop.cleanUpBy'), submenu: this.cleanUpSubmenu() },
-      {
-        id: 'vo',
-        label: this.i18n.t('shell.menu.showViewOptions'),
-        key: '⌘J',
-        run: () => this.openViewOptions()
-      }
-    ]);
+    this.popover.contextMenu(
+      event,
+      [
+        { id: 'nf', label: this.i18n.t('shell.menu.newFolder'), run: () => this.desktop.newFolder() },
+        {
+          id: 'ps',
+          label: this.i18n.t('shell.desktop.pasteItem'),
+          key: '⌘V',
+          disabled: !this.clipboard.snapshot(),
+          run: () => this.desktop.paste()
+        },
+        { id: 'gi', label: this.i18n.t('shell.menu.getInfo'), run: () => this.showDesktopInfo() },
+        '-',
+        {
+          id: 'cw',
+          label: this.i18n.t('shell.desktop.changeWallpaper'),
+          run: () => this.wm.open('settings', { section: 'wallpaper' })
+        },
+        {
+          id: 'ew',
+          label:
+            this.widgets.editing() ?
+              this.i18n.t('shell.desktop.editWidgetsDone')
+            : this.i18n.t('shell.desktop.editWidgets'),
+          run: () => this.widgets.toggleEditing()
+        },
+        '-',
+        {
+          id: 'st',
+          label: this.i18n.t('shell.desktop.useStacks'),
+          key: '⌃⌘0',
+          checked: this.desktop.stacksEnabled(),
+          run: () => this.desktop.toggleStacks()
+        },
+        { id: 'sb', label: this.i18n.t('shell.desktop.sortBy'), submenu: this.sortSubmenu() },
+        { id: 'cu', label: this.i18n.t('shell.desktop.cleanUp'), run: () => this.desktop.cleanUp() },
+        { id: 'cub', label: this.i18n.t('shell.desktop.cleanUpBy'), submenu: this.cleanUpSubmenu() },
+        {
+          id: 'vo',
+          label: this.i18n.t('shell.menu.showViewOptions'),
+          key: '⌘J',
+          run: () => this.openViewOptions()
+        }
+      ],
+      'kind' in event ? this.i18n.t('shell.desktop.title') : undefined
+    );
   }
 
   protected overWidget(event: DragEvent): void {
@@ -657,7 +680,7 @@ export class DesktopSurface {
    * ⌘D 复制、⌃⌘0 叠放。有前台窗口时这些组合归窗口自己的菜单。
    */
   protected surfaceShortcut(event: KeyboardEvent): void {
-    if (this.session.locked() || this.session.boot() || this.session.sleep() !== 'awake') return;
+    if (!this.revealed() || this.session.locked() || this.session.boot() || this.session.sleep() !== 'awake') return;
     if (event.target instanceof Element && event.target.closest('input, textarea, [contenteditable]')) return;
     if (!event.metaKey && !event.ctrlKey) return;
     if (event.altKey || event.shiftKey) return;
@@ -720,6 +743,15 @@ export class DesktopSurface {
             )
           : undefined
       },
+      ...(exportableFile(node) ?
+        [
+          {
+            id: 'download',
+            label: this.i18n.t('apps.finder.downloadFile'),
+            run: () => void this.fileExport.download(node)
+          }
+        ]
+      : []),
       '-',
       {
         id: 'i',
@@ -869,6 +901,7 @@ export class DesktopSurface {
     let live = false;
     const move = (ev: PointerEvent): void => {
       if (!live && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return;
+      if (!live) cancelPendingTouchContextMenu(this.document);
       live = true;
       const left = Math.min(sx, ev.clientX);
       const top = Math.min(sy, ev.clientY);
@@ -886,10 +919,12 @@ export class DesktopSurface {
     const up = (): void => {
       removeEventListener('pointermove', move);
       removeEventListener('pointerup', up);
+      removeEventListener('pointercancel', up);
       box.style.display = 'none';
     };
     addEventListener('pointermove', move);
     addEventListener('pointerup', up);
+    addEventListener('pointercancel', up);
   }
 
   private selectWithin(
@@ -1116,7 +1151,7 @@ export class DesktopSurface {
   }
 
   private cellAt(point: Point): [number, number] {
-    const mb = this.menubarHeight();
+    const mb = this.wm.menubarHeight();
     const grid = this.grid();
     const col = Math.round((innerWidth - GRID.padRight - grid.w - point.left) / grid.w);
     const row = Math.round((point.top - mb - GRID.padTop) / grid.h);
@@ -1144,9 +1179,5 @@ export class DesktopSurface {
   private grid(): { readonly w: number; readonly h: number } {
     const { w, h } = gridMetrics(this.desktop.viewOptions());
     return { w, h };
-  }
-
-  private menubarHeight(): number {
-    return parseInt(getComputedStyle(this.root).getPropertyValue('--mb-h'), 10);
   }
 }

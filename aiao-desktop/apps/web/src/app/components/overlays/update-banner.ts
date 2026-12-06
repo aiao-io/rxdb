@@ -11,7 +11,7 @@ import { WebUpdate } from '../../services/web-update';
 @Component({
   selector: 'app-update-banner',
   host: {
-    style: 'position: fixed; top: calc(var(--mb-h) + 10px); right: 10px; z-index: 981; pointer-events: none;'
+    style: 'position: fixed; top: calc(var(--mb-bottom) + 10px); right: 10px; z-index: 981; pointer-events: none;'
   },
   template: `
     @if (update.updateReady()) {

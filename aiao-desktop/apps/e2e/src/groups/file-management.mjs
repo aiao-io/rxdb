@@ -42,6 +42,7 @@ export const fileManagement = {
   description: 'Finder 改名、复制、导入下载、打开方式、持久废纸篓恢复与键盘路径',
   keys: [
     'fileManagement.dropsOnDesktop',
+    'fileManagement.desktopDownload',
     'fileManagement.desktopInlineRename',
     'fileManagement.desktopMoveToTrash',
     'fileManagement.desktopTrashAnimatesOnce',
@@ -163,6 +164,14 @@ export const fileManagement = {
     const desktopFile = desktop.locator('[data-id="file:from-desktop.txt"]');
     await expect(desktopFile).toBeVisible();
     result.dropsOnDesktop = (await diskText(session, 'from-desktop.txt')) === text;
+    const desktopDownloadEvent = page.waitForEvent('download');
+    await desktopFile.click({ button: 'right' });
+    await page.getByRole('menuitem', { name: 'Download File', exact: true }).click();
+    const desktopDownload = await desktopDownloadEvent;
+    result.desktopDownload =
+      desktopDownload.suggestedFilename() === 'from-desktop.txt' &&
+      (await readFile(await desktopDownload.path())).equals(Buffer.from(text)) &&
+      (await diskText(session, 'from-desktop.txt')) === text;
     /* 桌面新建文件夹后直接打字（像 macOS）：输入框自动出现并全选「untitled folder」，回车落盘。 */
     await desktop.click({ button: 'right', position: { x: 420, y: 420 } });
     await page.getByRole('menuitem', { name: 'New Folder', exact: true }).click();
@@ -616,13 +625,16 @@ export const fileManagement = {
     await dialog().getByRole('button', { name: 'Open', exact: true }).click();
     await expect(helpers.win('textedit').locator('[data-te-doc]')).toContainText('desktop-web');
     await closeWin('textedit');
-    await place('Desktop');
-    await openItem('Projects');
-    await expect(item('aurora-synth')).toBeVisible();
-    await openItem('aurora-synth');
-    await expect(item('index.html')).toBeVisible();
-    await openItem('index.html');
-    await expect(helpers.win('textedit').locator('[data-te-doc]')).toContainText('aurora-synth');
+    await frontFinder();
+    await finder()
+      .locator('input[type=file]')
+      .setInputFiles({
+        name: 'second.html',
+        mimeType: 'text/html',
+        buffer: Buffer.from('<!doctype html><title>Second HTML fixture</title>')
+      });
+    await openItem('second.html');
+    await expect(helpers.win('textedit').locator('[data-te-doc]')).toContainText('Second HTML fixture');
     await closeWin('textedit');
     /* 刷新后关联仍在：再开一个 html 依旧走 TextEdit（AC4）。 */
     await page.reload({ waitUntil: 'load' });
@@ -650,7 +662,7 @@ export const fileManagement = {
       .first();
     await expect(spotlightHit).toBeVisible();
     await spotlightHit.click();
-    await expect(helpers.win('textedit').locator('[data-te-doc]')).toContainText(/desktop-web|aurora-synth/);
+    await expect(helpers.win('textedit').locator('[data-te-doc]')).toContainText('desktop-web');
     await closeWin('textedit');
     await helpers.openTerminal();
     const shellReady = await helpers.runInShell('echo FM_OPEN_READY', /FM_OPEN_READY[\s\S]*FM_OPEN_READY/);
@@ -1169,6 +1181,7 @@ export const fileManagement = {
     const strip = finder().locator('.fv-gal .strip');
     const folderPreview = stage.locator('[data-icon="f-folder"]');
     await expect(folderPreview).toBeInViewport({ ratio: 1 });
+    await expect(folderPreview).toHaveCSS('background-image', /\/icons\/desktop\/f-folder\.svg/);
     expect((await folderPreview.boundingBox()).height).toBeLessThanOrEqual((await stage.boundingBox()).height);
     await expect(strip).toBeInViewport({ ratio: 1 });
     for (const container of [body, strip]) {

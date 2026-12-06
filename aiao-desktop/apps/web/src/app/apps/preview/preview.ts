@@ -451,6 +451,11 @@ export class PreviewApp {
     }
   }
 
+  protected videoLoaded(movie: HTMLVideoElement): void {
+    if (!movie.videoWidth || !movie.videoHeight) return this.videoFailed();
+    this.frameSize.set(`${movie.videoWidth} × ${movie.videoHeight}`);
+  }
+
   protected videoFailed(): void {
     this.releaseVideo();
     this.view.set({ kind: 'failed', reason: this.i18n.t('error.preview.videoDecode') });

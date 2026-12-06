@@ -71,6 +71,7 @@ function attachFrame(wm: WindowManager, win: DesktopWindow) {
       wm.focus(win.id);
     }),
     toggleZoom: vi.fn(),
+    requestFullscreen: vi.fn(),
     keepOnScreen: vi.fn(),
     focusContent: vi.fn(),
     holdsFocus: vi.fn(() => false)
@@ -294,6 +295,7 @@ describe('WindowManager 激活延后的窗口', () => {
       minimize: vi.fn(),
       restore: vi.fn(),
       toggleZoom: vi.fn(),
+      requestFullscreen: vi.fn(),
       keepOnScreen: vi.fn(),
       focusContent: vi.fn(),
       holdsFocus: vi.fn(() => false)

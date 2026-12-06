@@ -9,6 +9,7 @@ import {
   CdkDragMove,
   CdkDragPlaceholder,
   CdkDragPreview,
+  CdkDragStart,
   CdkDropList,
   CdkDropListGroup
 } from '@angular/cdk/drag-drop';
@@ -59,6 +60,7 @@ import { DesktopMenus, FinderCommands, FinderView } from '../../services/desktop
 import { DesktopWindow } from '../../services/desktop-window';
 import { DockDragController } from '../../services/dock-drag';
 import { DockState } from '../../services/dock-state';
+import { FileExport, exportableFile } from '../../services/file-export';
 import { FileImport } from '../../services/file-import';
 import { FileOpener } from '../../services/file-opener';
 import { FileSystem, FsNode, HOME_PATH, PLACES, describeDiskError } from '../../services/file-system';
@@ -74,6 +76,8 @@ import { FileThumbnail } from '../../shared/file-thumbnail';
 import { FocusTrap } from '../../shared/focus-trap';
 import { clamp } from '../../shared/format';
 import { Icon } from '../../shared/icon';
+import { ContextMenuRequest, cancelPendingTouchContextMenu } from '../../shared/touch-context-menu';
+import { TouchContextMenu } from '../../shared/touch-context-menu.directive';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { USER_PROFILE } from '../../shared/user-profile';
 import { MailComposer } from '../mail/mail-composer';
@@ -118,12 +122,12 @@ import {
 } from './finder-model';
 import { FinderSidebarOrder } from './finder-sidebar-order';
 
-/** 每一栏 206.5px；末端是文件时右侧再留 250px 预览。 */
 const COLUMN_WIDTH = 206.5;
 const COLUMN_MIN_WIDTH = 164;
 const COLUMN_MAX_WIDTH = 420;
 const COLUMN_KEY_STEP = 16;
-const PREVIEW_WIDTH = 250;
+const COLUMN_DIVIDER_WIDTH = 5;
+const PREVIEW_MIN_WIDTH = 160;
 const TRASH_SIDEBAR_WIDTH = 162;
 const MIN_CONTENT_WIDTH = 400;
 /** 列表表头一列的最小 / 最大宽度与方向键步长。 */
@@ -175,6 +179,7 @@ interface RenameConflict {
   selector: 'app-finder',
   imports: [
     Icon,
+    TouchContextMenu,
     FileThumbnail,
     TrafficLights,
     FileOperationDialog,
@@ -219,6 +224,7 @@ export class FinderApp implements FinderCommands {
 
   private readonly win = inject(DesktopWindow);
   private readonly fs = inject(FileSystem);
+  private readonly fileExport = inject(FileExport);
   private readonly showHidden = inject(FinderPreferences).showHiddenFiles;
   private readonly opener = inject(FileOpener);
   private readonly catalog = inject(ApplicationCatalog);
@@ -256,6 +262,8 @@ export class FinderApp implements FinderCommands {
   private columnDrag: { pointerId: number; x: number; width: number } | null = null;
   private headerDrag: { pointerId: number; x: number; width: number; column: ListColumn } | null = null;
   private dropHandled = false;
+  private stopFileDrag?: () => void;
+  private nativeDragRelease?: MouseEvent;
   /** 视图设置写偏好库的去抖计时器。 */
   private settingsSaveTimer: ReturnType<typeof setTimeout> | null = null;
   /** 新建的条目要等磁盘树刷出来才在列表里；记住它，下一帧把它滚进视野。 */
@@ -342,6 +350,7 @@ export class FinderApp implements FinderCommands {
     const path = this.path();
     return path.length === 2 && path[1] === 'Applications' && !this.query() ? this.catalog.conflictNote() : null;
   });
+  protected readonly fileActionNode = computed(() => this.selectedNode());
   protected readonly title = computed(() =>
     this.query() ? this.i18n.t('apps.finder.searchTitle', { query: this.query() }) : this.displayPath().at(-1)
   );
@@ -370,13 +379,12 @@ export class FinderApp implements FinderCommands {
     const selected = this.selected();
     return items.some(item => item.name === selected) ? selected : (items[0]?.name ?? null);
   });
-  /** 只渲染放得下的最深几栏：真机会横向滚动，但总停在栏边界上，效果一样。 */
+  /** 始终保留预览的位置，选中文件时文件行留在原处。 */
   protected readonly firstColumn = computed(() => {
     const { chain } = this.columns();
-    const leafFile = chain.at(-1)?.file ?? false;
-    const available = (this.bodyWidth() || 620) - (leafFile ? PREVIEW_WIDTH : 0);
-    const keep = Math.max(1, Math.floor(available / this.columnWidth()));
-    return Math.max(0, chain.filter(column => !column.file).length - keep);
+    const available = (this.bodyWidth() || 620) - PREVIEW_MIN_WIDTH - COLUMN_MIN_WIDTH;
+    const earlier = Math.max(0, Math.floor(available / (this.columnWidth() + COLUMN_DIVIDER_WIDTH)));
+    return Math.max(0, chain.filter(column => !column.file).length - 1 - earlier);
   });
   protected readonly columnWidth = computed(() => this.columnPreview() ?? this.columnSize());
   protected readonly lastColumn = computed(() => {
@@ -456,7 +464,10 @@ export class FinderApp implements FinderCommands {
     });
 
     const destroyRef = inject(DestroyRef);
-    destroyRef.onDestroy(() => this.clearSpringFolder());
+    destroyRef.onDestroy(() => {
+      this.clearSpringFolder();
+      this.stopFileDrag?.();
+    });
     destroyRef.onDestroy(() => {
       if (this.settingsSaveTimer !== null) clearTimeout(this.settingsSaveTimer);
     });
@@ -1036,7 +1047,7 @@ export class FinderApp implements FinderCommands {
   }
 
   protected openColumnFile(node: FsNode): void {
-    if (node.kind === 'file') this.enter(node.name);
+    if (node.kind === 'file') this.openNode(node);
   }
 
   /** 改名输入框失焦即提交（像 Finder），但不把焦点抢回来。 */
@@ -1147,7 +1158,17 @@ export class FinderApp implements FinderCommands {
     );
   }
 
-  protected itemMenu(event: MouseEvent, node: FsNode): void {
+  protected fileActionsOpen(anchor: HTMLElement): boolean {
+    return this.popover.active()?.options.sheetAnchor === anchor;
+  }
+
+  protected fileActionsMenu(anchor: HTMLElement, event: MouseEvent, node: FsNode): void {
+    this.menuKeyboard = isKeyboardClick(event);
+    this.menuPoint = { x: event.clientX, y: event.clientY };
+    this.popover.sheetMenu(anchor, this.itemMenuItems(node), node.name);
+  }
+
+  protected itemMenu(event: ContextMenuRequest, node: FsNode): void {
     const current = this.menuNode(event, node);
     const column = (event.currentTarget as HTMLElement | null)?.dataset['ci'];
     this.menuPoint = { x: event.clientX, y: event.clientY };
@@ -1176,39 +1197,48 @@ export class FinderApp implements FinderCommands {
     this.marquee(event);
   }
 
-  protected bodyMenu(event: MouseEvent): void {
+  protected bodyMenu(event: ContextMenuRequest): void {
     if ((event.target as Element).closest('[role="option"], input')) return;
     this.menuPoint = { x: event.clientX, y: event.clientY };
     this.menuKeyboard = false;
+    const label = 'kind' in event ? this.title() : undefined;
     if (this.isTrash()) {
-      this.popover.contextMenu(event, [
-        {
-          id: 'empty',
-          label: this.i18n.t('shell.dock.emptyTrash'),
-          disabled: !this.fs.trashFull(),
-          run: () => this.emptyTrash()
-        },
-        '-',
-        { id: 'nf', label: this.i18n.t('shell.menu.newFolder'), disabled: true },
-        { id: 'gi', label: this.i18n.t('shell.menu.getInfo'), run: () => this.showFolderInfo() }
-      ]);
+      this.popover.contextMenu(
+        event,
+        [
+          {
+            id: 'empty',
+            label: this.i18n.t('shell.dock.emptyTrash'),
+            disabled: !this.fs.trashFull(),
+            run: () => this.emptyTrash()
+          },
+          '-',
+          { id: 'nf', label: this.i18n.t('shell.menu.newFolder'), disabled: true },
+          { id: 'gi', label: this.i18n.t('shell.menu.getInfo'), run: () => this.showFolderInfo() }
+        ],
+        label
+      );
       return;
     }
-    this.popover.contextMenu(event, [
-      { id: 'nf', label: this.i18n.t('shell.menu.newFolder'), run: () => this.newFolder() },
-      { id: 'gi', label: this.i18n.t('shell.menu.getInfo'), run: () => this.showFolderInfo() },
-      '-',
-      {
-        id: 'v',
-        label: this.i18n.t('shell.menu.sectionView'),
-        submenu: finderViewItems(this.view(), next => this.setView(next), this.i18n.t)
-      },
-      {
-        id: 's',
-        label: this.i18n.t('apps.finder.sortBy'),
-        submenu: finderSortCommands(this.sort(), next => this.setSort(next), this.i18n.t)
-      }
-    ]);
+    this.popover.contextMenu(
+      event,
+      [
+        { id: 'nf', label: this.i18n.t('shell.menu.newFolder'), run: () => this.newFolder() },
+        { id: 'gi', label: this.i18n.t('shell.menu.getInfo'), run: () => this.showFolderInfo() },
+        '-',
+        {
+          id: 'v',
+          label: this.i18n.t('shell.menu.sectionView'),
+          submenu: finderViewItems(this.view(), next => this.setView(next), this.i18n.t)
+        },
+        {
+          id: 's',
+          label: this.i18n.t('apps.finder.sortBy'),
+          submenu: finderSortCommands(this.sort(), next => this.setSort(next), this.i18n.t)
+        }
+      ],
+      label
+    );
   }
 
   protected finishFileOperation(path: DiskPath | null): void {
@@ -1268,7 +1298,10 @@ export class FinderApp implements FinderCommands {
     return this.catalog.manifestAt(item.path)?.icon ?? item.icon;
   }
 
-  protected dragStarted(source: FsNode, column = -1): void {
+  protected dragStarted(event: CdkDragStart<FsNode>, column = -1): void {
+    const source = event.source.data;
+    this.nativeDragRelease = undefined;
+    cancelPendingTouchContextMenu(this.body().nativeElement.ownerDocument);
     this.dropHandled = false;
     if (column >= 0) {
       if (!this.isColumnSelected(column, source.name)) this.pickColumn(column, source.name);
@@ -1276,16 +1309,22 @@ export class FinderApp implements FinderCommands {
       this.setSelection([source.name]);
     }
     /* 把这次拖拽的条目路径登记给 Dock（DOCKREG）：落到应用图标上时按它打开文件。 */
-    setFinderDrag(this.dragNodes(source).flatMap(node => (node.path ? [node.path] : [])));
+    const nodes = this.dragNodes(source);
+    setFinderDrag(nodes.flatMap(node => (node.path ? [node.path] : [])));
+    this.stopFileDrag?.();
+    if (event.event instanceof MouseEvent && nodes.length === 1)
+      this.stopFileDrag = this.fileExport.track(source, () => this.releaseForNativeDrag());
   }
 
   protected dragEnded(event: CdkDragEnd<FsNode>): void {
+    this.stopFileDrag?.();
+    this.stopFileDrag = undefined;
     setFinderDrag(null);
     this.clearSpringFolder();
     const source = event.source.data;
     const dropHandled = this.dropHandled;
     this.dropHandled = false;
-    if (!source?.path || dropHandled) return;
+    if (!source?.path || dropHandled || event.event === this.nativeDragRelease) return;
     const { x, y } = event.dropPoint;
     const hit = document.elementsFromPoint(x, y).find(element => element.closest('.win'));
     const github = hit?.closest('.win[data-app="github"]')?.querySelector('[data-github-app]');
@@ -1340,6 +1379,7 @@ export class FinderApp implements FinderCommands {
   }
 
   protected dropFile(event: CdkDragDrop<DiskPath | null, DiskPath | null, FsNode>): void {
+    if (event.event === this.nativeDragRelease) return;
     this.clearSpringFolder();
     const source = event.item.data;
     const dir = this.dropDirectory(event) ?? (event.isPointerOverContainer ? event.container.data : null);
@@ -1357,6 +1397,12 @@ export class FinderApp implements FinderCommands {
       },
       (error: unknown) => this.toast.show(describeDiskError(error))
     );
+  }
+
+  private releaseForNativeDrag(): void {
+    const release = new MouseEvent('mouseup', { clientX: -1, clientY: -1 });
+    this.nativeDragRelease = release;
+    this.body().nativeElement.ownerDocument.dispatchEvent(release);
   }
 
   /** 无修饰键的可打印字符：按首字母跳到下一个以此开头的条目（type-select）；命中时返回 true。 */
@@ -1565,6 +1611,7 @@ export class FinderApp implements FinderCommands {
     let live = false;
     const move = (current: PointerEvent): void => {
       if (!live && Math.hypot(current.clientX - sx, current.clientY - sy) < 4) return;
+      if (!live) cancelPendingTouchContextMenu(scope.ownerDocument);
       live = true;
       const left = Math.min(sx, current.clientX);
       const top = Math.min(sy, current.clientY);
@@ -1620,7 +1667,7 @@ export class FinderApp implements FinderCommands {
     return true;
   }
 
-  private menuNode(event: MouseEvent, fallback: FsNode): FsNode {
+  private menuNode(event: ContextMenuRequest, fallback: FsNode): FsNode {
     const target = event.currentTarget as HTMLElement | null;
     const name = target?.dataset['name'];
     if (!name) return fallback;
@@ -1685,8 +1732,8 @@ export class FinderApp implements FinderCommands {
       {
         id: 'download',
         label: this.i18n.t('apps.finder.downloadFile'),
-        disabled: node?.kind !== 'file' || isPackageName(name),
-        run: () => void this.download(node)
+        disabled: !exportableFile(node),
+        run: () => void this.fileExport.download(node)
       },
       '-',
       ...(inTrash ?
@@ -1945,21 +1992,6 @@ export class FinderApp implements FinderCommands {
         path => this.toast.show('apps.finder.restoredTo', { path: path.join('/') }),
         (error: unknown) => this.toast.show(describeDiskError(error))
       );
-  }
-
-  private async download(node: FsNode): Promise<void> {
-    if (!node?.path) return;
-    try {
-      const bytes = await this.fs.read(node.path);
-      const url = URL.createObjectURL(new Blob([bytes.slice()], { type: 'application/octet-stream' }));
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = node.name;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 0);
-    } catch (error) {
-      this.toast.show(describeDiskError(error));
-    }
   }
 
   /** 键盘弹出的右键菜单：贴着条目，焦点交给第一项，关闭后焦点回到条目（条目没了就回到 Tab 停靠点）。 */

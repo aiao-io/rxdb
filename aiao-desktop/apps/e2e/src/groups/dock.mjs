@@ -583,8 +583,8 @@ export const dock = {
     const againGap = await dockPage.gapPair();
     await dockPage.release();
     result.finderDragAgainNoDuplicate = againGap === null && sameJson(await dockPage.pinned(), beforeAgain);
-    await finder.locator('[data-place="Documents"]').click();
-    const documentItem = finder.locator('.fitem[data-name="design-review.key"]');
+    await finder.locator('[data-place="Desktop"]').click();
+    const documentItem = finder.locator('.fitem[data-name="prasenx.txt"]');
     await documentItem.waitFor({ state: 'visible', timeout: 20_000 });
     await documentItem.scrollIntoViewIfNeeded();
     const documentBox = await documentItem.boundingBox();

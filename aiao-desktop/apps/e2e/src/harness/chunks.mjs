@@ -116,11 +116,13 @@ const SQLITE_WORKER =
 const DYNAMIC_SCRIPT = /\bimport\(\s*[`"']\.\/([\w.-]+\.js)[`"']\s*\)/g;
 
 /**
- * 从首屏静态脚本里的 SQLite Worker 创建点定位入口，计入其静态依赖和按需 VFS 加载器。
+ * 从登录入口和桌面壳定位 SQLite Worker 创建点，计入其静态依赖和按需 VFS 加载器。
  * 这仍是该 worker 的上限，不含备份恢复 worker 的适配器副本或 PWA 后台缓存。
  */
 export function sqliteWorkerScripts(distRoot) {
-  const entries = [...initialScripts(distRoot)].flatMap(name =>
+  const desktop = scriptClosure(distRoot, scriptsDeclaring(componentScripts(distRoot), 'app-root'));
+  const startup = new Set([...initialScripts(distRoot), ...desktop]);
+  const entries = [...startup].flatMap(name =>
     [...readFileSync(join(distRoot, name), 'utf8').matchAll(SQLITE_WORKER)].map(match => match[1])
   );
   return scriptClosure(distRoot, entries, source => [

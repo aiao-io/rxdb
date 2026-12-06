@@ -5,7 +5,6 @@ import {
   browserNgswPrefetchHost,
   desktopAssetUrls,
   documentEntryUrls,
-  isStandaloneLaunch,
   loadedWallpaperUrls,
   prefetchAssets,
   runNgswPrefetch,
@@ -14,6 +13,7 @@ import {
   type NgswPrefetchHost,
   type ServiceWorkerLike
 } from './ngsw-prefetch';
+import { isStandaloneLaunch } from '../shared/standalone-launch';
 
 interface FakeSwControls {
   readonly sw: ServiceWorkerLike;

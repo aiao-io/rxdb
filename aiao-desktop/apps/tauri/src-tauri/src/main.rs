@@ -2,6 +2,7 @@
 
 mod backup;
 mod exit;
+mod file_drag;
 mod registry;
 mod updater;
 mod workspace;
@@ -171,6 +172,7 @@ fn main() {
     let context = tauri::generate_context!();
     let builder = tauri::Builder::default()
         .manage(WorkspaceState::default())
+        .manage(file_drag::FileDragState::default())
         .manage(exit::ExitGate::default())
         .manage(updater::UpdateOffers::default());
     let builder = if context.config().plugins.0.contains_key("updater") {
@@ -195,6 +197,8 @@ fn main() {
             desktop_discard_generation,
             desktop_erase_workspace,
             desktop_save_backup,
+            file_drag::desktop_wait_for_file_drag,
+            file_drag::desktop_drag_file,
             updater::desktop_check_update,
             updater::desktop_save_update,
             exit::desktop_request_exit,
@@ -221,6 +225,7 @@ fn main() {
                 exit::protect(app, || api.prevent_exit());
             }
             tauri::RunEvent::Exit => {
+                app.state::<file_drag::FileDragState>().clear();
                 if let Some(host) = app.try_state::<DesktopHost>() {
                     host.close_all();
                 }

@@ -62,6 +62,15 @@ export const isTitleDoubleClickAction = (value: unknown): value is TitleDoubleCl
 
 /** 标题栏里这些元素自己处理指针，不触发拖动与双击缩放。 */
 const NO_DRAG = 'button,input,.tl,.seg,.sfield,[data-nodrag]';
+const TITLE_TAP_MS = 350;
+const TITLE_TAP_SLOP = 8;
+const TITLE_DOUBLE_TAP_DISTANCE = 24;
+
+const isTitleTarget = (target: EventTarget | null): boolean =>
+  target instanceof Element && !!target.closest('[data-drag]') && !target.closest(NO_DRAG);
+
+const pointerDistance = (a: PointerEvent, b: PointerEvent): number =>
+  Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
 
 /**
  * 一个窗口的外框：宿主元素即 `.win`。拖动、缩放把手、缩放到全屏的补间与
@@ -86,6 +95,7 @@ const NO_DRAG = 'button,input,.tl,.seg,.sfield,[data-nodrag]';
     '[class.opening]': 'win().opening()',
     '[class.closing]': 'win().closing()',
     '[class.front]': 'focused()',
+    '[class.viewport-fullscreen]': 'win().fullscreenMode() === "viewport"',
     '[style.z-index]': 'win().zIndex() || 1',
     '(focusin)': 'focusEntered($event)',
     '(pointerdown)': 'startDrag($event)',
@@ -119,6 +129,9 @@ export class WindowFrame implements OnDestroy, OnInit, WindowFrameHandle {
   private prev: WindowBox | null = null;
   private genie: Animation | null = null;
   private zoomAnimation = 0;
+  private titlePointer: AbortController | null = null;
+  private lastPointerType = '';
+  private lastTitleTap: PointerEvent | null = null;
   private readonly reserveBottomDock = computed(
     () => !this.system.dockAutoHide() && this.system.dockPosition() === 'bottom'
   );
@@ -180,6 +193,7 @@ export class WindowFrame implements OnDestroy, OnInit, WindowFrameHandle {
   }
 
   ngOnDestroy(): void {
+    this.titlePointer?.abort();
     this.host.ownerDocument.removeEventListener('fullscreenchange', this.onFullscreenChange);
     cancelAnimationFrame(this.zoomAnimation);
   }
@@ -280,12 +294,14 @@ export class WindowFrame implements OnDestroy, OnInit, WindowFrameHandle {
     this.commitBox();
   }
 
-  /**
-   * 进入全屏空间（[FULLSCREEN] 契约，由 WindowManager 经框架句柄调用）：宿主元素 `requestFullscreen`，
-   * 成功与退出（绿键再点、Esc）都由 fullscreenchange 回报窗口状态。浏览器不支持或不在用户手势里时静默。
-   */
+  /** 先请求浏览器全屏。接口不可用或拒绝请求时，使用页面内全屏。 */
   requestFullscreen(): void {
-    this.host.requestFullscreen().catch(() => undefined);
+    const win = this.win();
+    if (!this.host.ownerDocument.fullscreenEnabled || typeof this.host.requestFullscreen !== 'function') {
+      this.wm.enterViewportFullscreen(win);
+      return;
+    }
+    void this.host.requestFullscreen().catch(() => this.wm.enterViewportFullscreen(win));
   }
 
   /** 记住窗口里最近拿到焦点的元素；用 Tab 走进后台窗口时，窗口随之成为前台（鼠标按下已在捕获阶段处理）。 */
@@ -295,21 +311,19 @@ export class WindowFrame implements OnDestroy, OnInit, WindowFrameHandle {
   }
 
   protected startDrag(event: PointerEvent): void {
-    const target = event.target as Element;
-    if (event.button !== 0 || !target.closest('[data-drag]') || target.closest(NO_DRAG)) return;
-    if (this.win().zoomed() || this.win().fullscreen()) return;
-    this.drag(event);
+    this.lastPointerType = event.pointerType;
+    const touch = event.pointerType === 'touch';
+    const title = event.button === 0 && isTitleTarget(event.target) && !this.win().fullscreen();
+    if (!title || !touch || !event.isPrimary) this.lastTitleTap = null;
+    if (touch && !event.isPrimary) this.titlePointer?.abort();
+    if (!title || (touch && !event.isPrimary)) return;
+    const draggable = !this.win().zoomed();
+    if (draggable || touch) this.trackTitlePointer(event, draggable);
   }
 
-  /** 双击标题栏按「桌面与程序坞」偏好执行：Zoom（默认）/ 最小化 / 无操作；全屏空间里不动作。 */
   protected titleDoubleClick(event: MouseEvent): void {
-    const target = event.target as Element;
-    if (!target.closest('[data-drag]') || target.closest(NO_DRAG)) return;
-    const win = this.win();
-    if (win.fullscreen()) return;
-    const action = this.titleDoubleClickAction();
-    if (action === 'minimize') this.wm.minimize(win.id);
-    else if (action === 'zoom') this.wm.zoom(win.id);
+    if (this.lastPointerType === 'touch' || !isTitleTarget(event.target)) return;
+    this.applyTitleDoubleClick();
   }
 
   protected startResize(event: PointerEvent, edge: ResizeEdge): void {
@@ -371,7 +385,13 @@ export class WindowFrame implements OnDestroy, OnInit, WindowFrameHandle {
 
   /** 全屏进出（绿键、浏览器 Esc）由 fullscreenchange 回报：窗口与桌面（hasFullscreen）的状态跟着变。 */
   private onFullscreenChange = (): void => {
-    this.win().fullscreen.set(this.host.ownerDocument.fullscreenElement === this.host);
+    const win = this.win();
+    if (this.host.ownerDocument.fullscreenElement === this.host) {
+      this.wm.exitViewportFullscreen();
+      win.fullscreenMode.set('native');
+    } else if (win.fullscreenMode() === 'native') {
+      win.fullscreenMode.set(null);
+    }
   };
 
   private finishRestore(): void {
@@ -382,7 +402,11 @@ export class WindowFrame implements OnDestroy, OnInit, WindowFrameHandle {
     this.wm.focus(this.win().id);
   }
 
-  private drag(event: PointerEvent): void {
+  private trackTitlePointer(event: PointerEvent, draggable: boolean): void {
+    this.titlePointer?.abort();
+    const controller = new AbortController();
+    this.titlePointer = controller;
+    const touch = event.pointerType === 'touch';
     const host = this.host;
     const start = { x: event.clientX, y: event.clientY, left: host.offsetLeft, top: host.offsetTop };
     const mb = this.wm.menubarHeight();
@@ -394,13 +418,20 @@ export class WindowFrame implements OnDestroy, OnInit, WindowFrameHandle {
       host.style.top = `${y}px`;
       return [x, y];
     };
-    this.renderer.addClass(host, 'drag');
-    document.body.style.cursor = 'default';
+    if (draggable) {
+      this.renderer.addClass(host, 'drag');
+      document.body.style.cursor = 'default';
+      controller.signal.addEventListener('abort', () => this.renderer.removeClass(host, 'drag'), { once: true });
+    }
     const move = (ev: PointerEvent): void => {
+      if (ev.pointerId !== event.pointerId) return;
       const dx = ev.clientX - start.x;
       const dy = ev.clientY - start.y;
-      if (!motion.moved && Math.abs(dx) + Math.abs(dy) < 2) return;
+      const withinTap = touch ? Math.hypot(dx, dy) < TITLE_TAP_SLOP : Math.abs(dx) + Math.abs(dy) < 2;
+      if (!motion.moved && withinTap) return;
       motion.moved = true;
+      this.lastTitleTap = null;
+      if (!draggable) return;
       const now = performance.now();
       const dt = Math.max(8, now - motion.lt);
       motion.vx = ((ev.clientX - motion.lx) / dt) * 16;
@@ -408,15 +439,41 @@ export class WindowFrame implements OnDestroy, OnInit, WindowFrameHandle {
       Object.assign(motion, { lx: ev.clientX, ly: ev.clientY, lt: now });
       place(start.left + dx, start.top + dy);
     };
-    const up = (): void => {
-      removeEventListener('pointermove', move, true);
-      removeEventListener('pointerup', up, true);
-      this.renderer.removeClass(host, 'drag');
-      this.commitBox();
-      if (motion.moved && Math.hypot(motion.vx, motion.vy) >= 3) this.glide(motion.vx, motion.vy, place);
+    const finish = (ev: PointerEvent): void => {
+      if (ev.pointerId !== event.pointerId) return;
+      controller.abort();
+      if (draggable) this.commitBox();
+      if (ev.type === 'pointercancel') {
+        this.lastTitleTap = null;
+        return;
+      }
+      if (draggable && motion.moved && Math.hypot(motion.vx, motion.vy) >= 3) this.glide(motion.vx, motion.vy, place);
+      if (touch && !motion.moved) this.tapTitle(event, ev);
     };
-    addEventListener('pointermove', move, true);
-    addEventListener('pointerup', up, true);
+    const options = { capture: true, signal: controller.signal };
+    addEventListener('pointermove', move, options);
+    addEventListener('pointerup', finish, options);
+    addEventListener('pointercancel', finish, options);
+  }
+
+  private tapTitle(start: PointerEvent, end: PointerEvent): void {
+    const last = this.lastTitleTap;
+    this.lastTitleTap = null;
+    if (end.timeStamp - start.timeStamp > TITLE_TAP_MS || pointerDistance(start, end) >= TITLE_TAP_SLOP) return;
+    if (last && end.timeStamp - last.timeStamp <= TITLE_TAP_MS && pointerDistance(last, end) <= TITLE_DOUBLE_TAP_DISTANCE) {
+      this.applyTitleDoubleClick();
+      return;
+    }
+    this.lastTitleTap = end;
+  }
+
+  /** 鼠标双击和触摸双点共用「桌面与程序坞」偏好。 */
+  private applyTitleDoubleClick(): void {
+    const win = this.win();
+    if (win.fullscreen()) return;
+    const action = this.titleDoubleClickAction();
+    if (action === 'minimize') this.wm.minimize(win.id);
+    else if (action === 'zoom') this.wm.zoom(win.id);
   }
 
   /** 松手后一小段阻尼滑行，甩窗口才有物理感。 */

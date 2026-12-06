@@ -37,6 +37,7 @@
           [class.lifted]="drag.lifted() === app.id"
           [class.run]="running().has(app.id)"
           [class.temp]="slot.temporary"
+          (appTouchContextMenu)="iconMenu($event, app.id)"
           (click)="activateSlot(slot)"
           (contextmenu)="iconMenu($event, app.id)"
           (dragleave)="fileLeave($event)"

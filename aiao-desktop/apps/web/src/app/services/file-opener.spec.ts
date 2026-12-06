@@ -66,8 +66,11 @@ describe('FileOpener 按扩展名打开文件', () => {
 
   it('图片、PDF 与影片交给预览', () => {
     const { opener, wm } = setup();
-    for (const name of ['a.png', 'b.JPG', 'c.pdf', 'd.mov', 'e.heic']) opener.open(fileNode(name));
-    expect(wm.open.mock.calls.map(call => call[0])).toEqual(['preview', 'preview', 'preview', 'preview', 'preview']);
+    for (const name of ['a.png', 'b.JPG', 'c.pdf', 'd.mov', 'e.heic', 'f.MP4', 'g.webm']) {
+      const node = fileNode(name);
+      opener.open(node);
+      expect(wm.open).toHaveBeenLastCalledWith('preview', { file: name, node });
+    }
   });
 
   it.each(['song.mp3', 'recording.WAV'])('把 %s 的实际文件交给 Music 并记入最近使用', name => {

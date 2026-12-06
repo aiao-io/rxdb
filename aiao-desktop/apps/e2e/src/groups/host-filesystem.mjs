@@ -301,12 +301,18 @@ export const hostFilesystem = {
     await panel.cancel.click();
     await outcome(acceptId);
 
-    await surgery(session, db =>
-      db.shell.execute(`UPDATE "desktop$desktop_file" SET size = 600000 WHERE name = 'shadow-notes.md'`)
-    );
-    /* 库是从旁边改的（另一条连接），本标签页的目录树在页面回到前台时才整树重读：模拟这一下。 */
-    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await page.waitForTimeout(500);
+    await page.locator('#dock .di[data-app="finder"]').click();
+    const finder = page.locator('.win[data-app="finder"].front');
+    await finder.locator('[data-place="Documents"]').click();
+    await finder.locator('[role="option"][data-name="Writing"]').dblclick();
+    await finder.locator('input[type=file]').setInputFiles({
+      name: 'shadow-notes.md',
+      mimeType: 'text/markdown',
+      buffer: Buffer.alloc(600_000, 'a')
+    });
+    await finder.locator('[role="option"][data-name="shadow-notes.md"]').waitFor();
+    await finder.locator('.tl .c').click();
+    await disappears(page.locator('.win[data-app="finder"]'));
     const largeId = await begin('filesystem.open', {});
     await panelOpens();
     await panel.row('Writing').dblclick();
