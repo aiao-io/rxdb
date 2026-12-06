@@ -189,16 +189,19 @@ export const shellInteraction = {
     boot.finderHomeName =
       (await win('finder').getAttribute('aria-label')) === 'Steve Jobs' && (await homeFolder.isVisible());
 
+    const desktopStyles = '**/desktop-shell.css';
     const releaseLoginResources = Promise.withResolvers();
-    // 延后背景和桌面样式，检查登录页在等待期间的焦点环与键盘操作。
-    const waitForLogin = async route => {
+    const holdLoginResource = async route => {
       await releaseLoginResources.promise;
       await route.fallback();
     };
-    await page.route('**/desktop-shell.css', waitForLogin, { times: 1 });
-    await page.route(`**/${LOGIN_WALLPAPER}`, waitForLogin, { times: 1 });
+    await page.route(desktopStyles, holdLoginResource, { times: 1 });
+    await page.route(`**/${LOGIN_WALLPAPER}`, holdLoginResource, { times: 1 });
     try {
-      await page.reload({ waitUntil: 'domcontentloaded' });
+      await Promise.all([
+        page.waitForRequest(desktopStyles, { timeout: 10_000 }),
+        page.reload({ waitUntil: 'domcontentloaded' })
+      ]);
       await page.locator('#boot-splash').waitFor({ state: 'detached', timeout: 5_000 });
       boot.loginStartsWithoutFocusRing = await login.evaluate(dialog => {
         const active = document.activeElement;
@@ -211,7 +214,7 @@ export const shellInteraction = {
       });
       await page.keyboard.press('Enter');
       boot.earlyLoginWaitsForDesktop =
-        (await appears(login.getByRole('status').filter({ hasText: 'Preparing your desktop…' }), 5_000)) &&
+        (await shows(login.getByRole('status').filter({ hasText: /^Preparing your desktop…$/u }))) &&
         (await page.locator('app-root[inert]').count()) === 1;
       boot.earlyLoginWorksWhileWallpaperLoads =
         boot.earlyLoginWaitsForDesktop &&

@@ -94,6 +94,8 @@ AC#8 已于 2026-11-14～2026-11-15 由用户在本机 Chrome 普通标签页手
 
 Chromium 触屏冒烟覆盖文件操作、桌面外壳、内置应用、GitHub 文件和提交等路径，同时验证拖动和输入控件。 [触屏冒烟](../../../apps/e2e/src/groups/mobile-context-menus.mjs)
 
+2026-12-06：在同一 `main-ACHPFC2I.js` 上复现键盘登录后冒烟抢先读状态。诊断见界面随后显示准备提示，期间桌面始终不可交互。修正后的用例确认桌面样式请求确实被阻塞，等准备提示出现后查 `inert`，放行样式后必须进入桌面并移除登录壳。Chromium 定向三轮零重试全过；产品行为没有改动。[红绿回执](../../evidence/2026-12-06/shell-interaction-early-login-regression.json)。
+
 ## References
 
 - [ADESK-US-101 桌面外壳与内置应用基线](ADESK-US-101-desktop-shell-baseline.md)
