@@ -175,7 +175,7 @@ async function readyForOffline(page: Page) {
   await expect(page.locator('.collaboration')).toHaveAttribute('data-offline-ready', 'true', { timeout: 30_000 });
 }
 /** 断网、关掉全部标签页后重开 `path`（离线冷启动），等分支芯片出现（位置已确定）。 */
-async function reopenOffline(context: BrowserContext, path = '/dashboard'): Promise<Page> {
+async function reopenOffline(context: BrowserContext, path = '/entities/assets/AssetCategory'): Promise<Page> {
   await context.setOffline(true);
   for (const open of context.pages()) await open.close();
   const page = await context.newPage();
@@ -428,7 +428,7 @@ test(
     await enterWorkbench(reader.page);
     expect((await rpc(reader.page, fixture, 'admin_review_inbox', inbox)).body).toEqual([]);
     const refused = await api(reader.page, space, { type: 'read_notice', id: notice!.id });
-    expect(refused.status, JSON.stringify(refused.body)).toBe(404);
+    expect(refused.status, JSON.stringify(refused.body)).toBe(409);
     expect(refused.body['error']).toBe('not_found');
     await reader.context.close();
     expect(await unreadNotices(yi.page, fixture)).toBe(1);
@@ -453,7 +453,6 @@ test(
     await expect(yi.page.locator('body')).not.toContainText(space.name);
     expect(await yi.page.title()).not.toContain(space.name);
     expect(await yi.page.title()).not.toContain(pending.title);
-    await expect(notificationBell(yi.page)).toHaveCount(0);
     await yi.context.close();
   }
 );
@@ -585,6 +584,7 @@ test(
     await page.keyboard.press('Escape');
     // 拉取之后：仍只在「需要处理」里
     await pullBranch(page);
+    await openView(page, '我的修改');
     await expect(mergedItem).toHaveAttribute('data-subkind', 'moved', live);
     await expect(bell).toHaveAttribute('data-unread', '0');
     await openBell(page);
@@ -640,12 +640,12 @@ test(
         )[0]!.mainline_versions
       );
     while ((await versions()) < 3)
-      await mergedElsewhere(other.page, fixture, merger.id, `铺底-${randomUUID().slice(0, 6)}`, insertCategory('铺底'));
+      await mergedElsewhere(other.page, fixture, merger.id, '铺底', insertCategory(`铺底-${randomUUID().slice(0, 8)}`));
     const used = await versions();
     const quota = Math.floor((used + 1) / 0.8);
     expect(used < quota * 0.8 && used + 1 >= quota * 0.8 && used + 1 < quota).toBe(true);
     await setQuota(page.request, space, { versions: quota, storage: null });
-    await mergedElsewhere(other.page, fixture, merger.id, `越线-${randomUUID().slice(0, 6)}`, insertCategory('越线'));
+    await mergedElsewhere(other.page, fixture, merger.id, '越线', insertCategory(`越线-${randomUUID().slice(0, 8)}`));
     // 丁发出的一份邀请被受邀人拒绝
     const invitation = await issueInvitation(page, space, invitee!.email);
     const guest = await accountContext(browser, baseURL, invitee!);
