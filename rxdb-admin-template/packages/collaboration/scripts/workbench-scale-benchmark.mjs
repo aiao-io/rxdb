@@ -18,7 +18,7 @@
 //   firstLoad（每页耗时首末相差不超过 20%，记录不判定）、storagePerMerge（一次推送并合并改 5 条的存储增量，记录不判定）
 // 结果写到 BENCH_OUT（JSON）；门槛判定与 Markdown 对照表在 workbench-scale-report.mjs（不依赖构建产物，CI 的汇总 job 直接运行）。
 import { execFile } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
 import { promisify } from 'node:util';
@@ -83,8 +83,16 @@ const allIds = Object.keys(initialRecords());
 const assetCount = allIds.filter(id => id.startsWith('a')).length;
 const categoryCount = allIds.filter(id => id.startsWith('c')).length;
 
-/** 种子之后主干上的位置：`scale-m-<t>` 的主干序号是 `firstSeq + t`。 */
-const mainId = t => `scale-m-${t}`;
+/**
+ * 规模种子的标识：与客户端与服务端生成的标识一样是 36 个字符的 UUID 形状（团队页与下发的体积按真实的标识长度计），
+ * 由 `scale-<种类>-<t>` 的 md5 得出，与 SQL 里的 `md5(...)::uuid::text` 相同。主干版本 `seedId('m', t)` 的主干序号是 `firstSeq + t`。
+ */
+const seedId = (kind, t) =>
+  createHash('md5')
+    .update(`scale-${kind}-${t}`)
+    .digest('hex')
+    .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+const mainId = t => seedId('m', t);
 
 /**
  * 迁移所有者连接批量写下主干上第 `from`～`from + count - 1` 个历史版本（一个事务）：每个版本有一个分支版本（父是上一个主干版本）、
@@ -119,7 +127,7 @@ async function extendMainline(owner, context, from, count) {
       names.map(name => params[name])
     );
   };
-  const parent = `CASE WHEN t = 0 THEN ${p.seedHead}::text ELSE 'scale-m-' || (t - 1) END`;
+  const parent = `CASE WHEN t = 0 THEN ${p.seedHead}::text ELSE md5('scale-m-' || (t - 1))::uuid::text END`;
   const series = `generate_series(${p.from}::int, ${p.until}::int - 1) AS t`;
   // 第 t 个版本第 k 项改的资产 j 与它在这之前被改过的次数 m（价格 = 1000 + j + 改过的次数）
   const units = `${series} CROSS JOIN generate_series(0, ${changedPerCommit - 1}) AS k
@@ -133,44 +141,44 @@ async function extendMainline(owner, context, from, count) {
     await query(
       `INSERT INTO admin_private.commits(team_id, app_id, id, parent_ids, kind, author_id, message, created_at,
          content_fingerprint, candidate_id, mainline_seq)
-       SELECT ${p.team}::text, ${p.app}::text, 'scale-m-' || t, ARRAY[${parent}], 'normal', ${p.admin}::text,
-         'Merge scale-t-' || t, ${at} + interval '1 second', md5('scale-m-' || t) || md5('m-' || t), 'scale-c-' || t,
+       SELECT ${p.team}::text, ${p.app}::text, md5('scale-m-' || t)::uuid::text, ARRAY[${parent}], 'normal', ${p.admin}::text,
+         'Merge 规模分支 ' || t, ${at} + interval '1 second', md5('m1-' || t) || md5('m2-' || t), md5('scale-c-' || t)::uuid::text,
          ${p.firstSeq}::bigint + t
        FROM ${series} ORDER BY t`
     );
     await query(
       `INSERT INTO admin_private.commits(team_id, app_id, id, parent_ids, kind, author_id, message, created_at,
          content_fingerprint)
-       SELECT ${p.team}::text, ${p.app}::text, 'scale-b-' || t, ARRAY[${parent}], 'normal', ${p.admin}::text,
-         '规模分支 ' || t, ${at}, md5('scale-b-' || t) || md5('b-' || t)
+       SELECT ${p.team}::text, ${p.app}::text, md5('scale-b-' || t)::uuid::text, ARRAY[${parent}], 'normal', ${p.admin}::text,
+         '规模分支 ' || t, ${at}, md5('b1-' || t) || md5('b2-' || t)
        FROM ${series}`
     );
     await query(
       `INSERT INTO admin_private.commit_changes(team_id, app_id, commit_id, sequence, unit_id, transaction_id, namespace,
          entity, entity_id, operation, patch, inverse_patch, origin)
-       SELECT ${p.team}::text, ${p.app}::text, side || t, k, side || t, NULL, 'assets', 'Asset', 'a' || x.j, 'update',
+       SELECT ${p.team}::text, ${p.app}::text, md5(side || t)::uuid::text, k, md5(side || t)::uuid::text, NULL, 'assets', 'Asset', 'a' || x.j, 'update',
          jsonb_build_object('purchasePrice', 1001 + x.j + x.m), jsonb_build_object('purchasePrice', 1000 + x.j + x.m), 'local'
        FROM ${units} CROSS JOIN unnest(ARRAY['scale-m-', 'scale-b-']) AS side`
     );
     // 任务状态由 tasks 的插入触发器写下
     await query(
       `INSERT INTO admin_private.tasks(team_id, app_id, id, name, owner_id, base)
-       SELECT ${p.team}::text, ${p.app}::text, 'scale-t-' || t, '规模分支 ' || t, ${p.admin}::text, ${parent} FROM ${series}`
+       SELECT ${p.team}::text, ${p.app}::text, md5('scale-t-' || t)::uuid::text, '规模分支 ' || t, ${p.admin}::text, ${parent} FROM ${series}`
     );
     await query(
       `INSERT INTO admin_private.refs(team_id, app_id, ref, head, revision)
-       SELECT ${p.team}::text, ${p.app}::text, 'tasks/scale-t-' || t, 'scale-b-' || t, 1 FROM ${series}`
+       SELECT ${p.team}::text, ${p.app}::text, 'tasks/' || md5('scale-t-' || t)::uuid::text, md5('scale-b-' || t)::uuid::text, 1 FROM ${series}`
     );
     await query(
       `INSERT INTO admin_private.prs(team_id, app_id, id, task_id, author_id, title, description, target, status, revision,
          candidate_id, subscribers)
-       SELECT ${p.team}::text, ${p.app}::text, 'scale-p-' || t, 'scale-t-' || t, ${p.admin}::text, 'scale-t-' || t, '',
-         'shared', 'merged', 1, 'scale-c-' || t, ARRAY[${p.admin}::text] FROM ${series}`
+       SELECT ${p.team}::text, ${p.app}::text, md5('scale-p-' || t)::uuid::text, md5('scale-t-' || t)::uuid::text, ${p.admin}::text, '规模分支 ' || t, '',
+         'shared', 'merged', 1, md5('scale-c-' || t)::uuid::text, ARRAY[${p.admin}::text] FROM ${series}`
     );
     await query(
       `INSERT INTO admin_private.candidates(team_id, app_id, id, pr_id, base, source, target, schema_version, policy_version,
          resolutions, conflicts, checks, actor_id, at, changes)
-       SELECT ${p.team}::text, ${p.app}::text, 'scale-c-' || t, 'scale-p-' || t, ${parent}, 'scale-b-' || t, ${parent},
+       SELECT ${p.team}::text, ${p.app}::text, md5('scale-c-' || t)::uuid::text, md5('scale-p-' || t)::uuid::text, ${parent}, md5('scale-b-' || t)::uuid::text, ${parent},
          ${p.schemaVersion}::int, ${p.policyVersion}::int, '[]', '[]', '[]', ${p.admin}::text,
          (extract(epoch FROM ${at}) * 1000)::bigint + 1000,
          (SELECT jsonb_agg(jsonb_build_object('namespace', 'assets', 'entity', 'Asset', 'entityId', 'a' || x.j,
@@ -183,7 +191,7 @@ async function extendMainline(owner, context, from, count) {
     );
     await query(
       `INSERT INTO public.admin_changes(team_id, app_id, merge_id, record_id, before_data, after_data)
-       SELECT ${p.team}::text, ${p.app}::text, 'scale-m-' || t, 'a' || x.j,
+       SELECT ${p.team}::text, ${p.app}::text, md5('scale-m-' || t)::uuid::text, 'a' || x.j,
          jsonb_build_object('entity', 'Asset', 'fields', ${asset('1000 + x.j + x.m')}),
          jsonb_build_object('entity', 'Asset', 'fields', ${asset('1001 + x.j + x.m')})
        FROM ${units}`
@@ -239,7 +247,7 @@ async function seedRetention(owner) {
     `INSERT INTO public.admin_audit(team_id, app_id, id, actor_id, action, details, created_at, pr_id)
      SELECT $1::text, $2::text, 'seed-audit-' || i, $3::text, 'merge_branch',
        jsonb_build_object('id', 'seed-audit-' || i, 'actorId', $3::text, 'action', 'merge_branch', 'operationId', 'seed-op-' || i,
-         'at', (extract(epoch FROM t.ts) * 1000)::bigint, 'details', '{}'::jsonb), t.ts, 'scale-p-' || (i % $5::int)
+         'at', (extract(epoch FROM t.ts) * 1000)::bigint, 'details', '{}'::jsonb), t.ts, md5('scale-p-' || (i % $5::int))::uuid::text
      FROM generate_series(1, $4::int) AS i,
        LATERAL (SELECT now() - make_interval(secs => 180.0 * 86400 * ($4::int - i) / $4::int)) AS t(ts)`,
     [seed.teamId, seed.appId, admin.id, retention.audit, Math.max(1, versions - behind)]
@@ -250,7 +258,7 @@ async function seedRetention(owner) {
   );
   await owner.query(
     `INSERT INTO admin_private.notifications(team_id, app_id, id, user_id, pr_id, thread_id, candidate_id, read, at)
-     SELECT $1::text, $2::text, 'seed-notice-' || i, $3::text, 'scale-p-' || (i % $5::int), NULL, NULL, i % 2 = 0,
+     SELECT $1::text, $2::text, md5('scale-n-' || i)::uuid::text, $3::text, md5('scale-p-' || (i % $5::int))::uuid::text, NULL, NULL, i % 2 = 0,
        $4::bigint - i * 1000
      FROM generate_series(1, $6::int) AS i`,
     [seed.teamId, seed.appId, admin.id, now, Math.max(1, versions - behind), retention.notices]
@@ -460,9 +468,9 @@ async function main() {
     const behindBranches = [];
     const openBehind = async k => {
       const head = (await headSeq(owner)).id;
-      const taskId = `behind-${k}`;
+      const taskId = randomUUID();
       const commit = await editCommit(owner, head, window((k % 100) * 100, 100), 'text', `G${k}`);
-      await as(admin, { type: 'task', id: taskId, name: taskId, expectedHead: head });
+      await as(admin, { type: 'task', id: taskId, name: '复测分支', expectedHead: head });
       await as(admin, { type: 'upload', register: null, taskId, expectedHead: head, commits: [commit] });
       behindBranches[k] = { taskId, source: commit.commitId };
     };
@@ -590,7 +598,8 @@ async function main() {
     cleanups.unshift(() => warm.stop());
     const fresh = await freshChannel(network, database.service);
     cleanups.unshift(() => fresh.stop());
-    for (let i = 0; i < 3; i++) await post(warm.url, admin, { type: 'subscribe', prId: 'scale-p-0', subscribed: true });
+    for (let i = 0; i < 3; i++)
+      await post(warm.url, admin, { type: 'subscribe', prId: seedId('p', 0), subscribed: true });
 
     // 5. 起点落后 100 个版本的分支：生成合并预览并合并（merge_branch 一条命令），前一半在复用通道上测耗时、后一半在测量模式的通道上
     //    测 Edge CPU 与内存。第 k 条合并之后在新的主干头上开第 k + 100 条，每条合并时都恰好落后 100 个版本
@@ -607,11 +616,11 @@ async function main() {
           [seed.teamId, branch.taskId]
         )
       ).rows[0].seq;
-      if (before.seq - base !== behind) throw new Error(`behind-${k} is ${before.seq - base} versions behind`);
+      if (before.seq - base !== behind) throw new Error(`behind branch #${k} is ${before.seq - base} versions behind`);
       const data = {
         type: 'merge_branch',
         taskId: branch.taskId,
-        title: branch.taskId,
+        title: '复测分支',
         description: '',
         expectedSource: branch.source
       };
@@ -692,7 +701,7 @@ async function main() {
       );
     for (let i = 0; i < samples; i++)
       ordinary.read_notice.push(
-        (await required(warm.url, admin, { type: 'read_notice', id: `seed-notice-${2 * i + 1}` })).serverMs
+        (await required(warm.url, admin, { type: 'read_notice', id: seedId('n', 2 * i + 1) })).serverMs
       );
     for (let i = 0; i < samples; i++)
       ordinary.member.push(
@@ -728,10 +737,10 @@ async function main() {
       const before = await usage();
       for (let i = 0; i < samples; i++) {
         const head = (await headSeq(owner)).id;
-        const taskId = `push-${size}-${i}`;
+        const taskId = randomUUID();
         const commit = await editCommit(owner, head, window(offset, size), 'number', `P${size}-${i}`);
         offset += size;
-        await as(admin, { type: 'task', id: taskId, name: taskId, expectedHead: head });
+        await as(admin, { type: 'task', id: taskId, name: '复测分支', expectedHead: head });
         upload.push(
           (
             await required(warm.url, admin, {
@@ -748,7 +757,7 @@ async function main() {
             await required(warm.url, admin, {
               type: 'merge_branch',
               taskId,
-              title: taskId,
+              title: '复测分支',
               description: '',
               expectedSource: commit.commitId
             })
@@ -776,14 +785,14 @@ async function main() {
       const results = [];
       for (let i = 0; i < capSamples; i++) {
         const head = (await headSeq(owner)).id;
-        const taskId = `cap-${tier}-${i}`;
+        const taskId = randomUUID();
         const commit = await editCommit(owner, head, window(0, tier), 'number', `C${tier}-${i}`);
-        await as(admin, { type: 'task', id: taskId, name: taskId, expectedHead: head });
+        await as(admin, { type: 'task', id: taskId, name: '复测分支', expectedHead: head });
         await as(admin, { type: 'upload', register: null, taskId, expectedHead: head, commits: [commit] });
         const sent = await fresh.send(admin, {
           type: 'merge_branch',
           taskId,
-          title: taskId,
+          title: '复测分支',
           description: '',
           expectedSource: commit.commitId
         });
