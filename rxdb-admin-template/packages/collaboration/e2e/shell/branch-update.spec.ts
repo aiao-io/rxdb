@@ -544,7 +544,8 @@ test.describe('已推送的分支（ADMIN-US-256 步骤二后半）', () => {
       await expect(await updateEntry(page)).toHaveCount(0, { timeout: 2_000 });
     }).toPass({ timeout: 30_000 });
     await closeBranchMenu(page);
-    await expectUnpushed(page, 1);
+    // 更新时那 1 项未推送的修改已随接替一并推送
+    await expectUnpushed(page, 0);
   });
 });
 

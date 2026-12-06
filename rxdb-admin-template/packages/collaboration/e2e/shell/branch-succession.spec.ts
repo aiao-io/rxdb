@@ -53,8 +53,16 @@ test('接替登记改指审核中的变更请求；合并者与管理员替所�
     expectedSource: branch.source
   });
   // 主干前进一个版本（管理员一键合并另一条分支）
+  // 夹具的主干保护是需要审核：管理员临时改成无需审核、一键合并后改回
   const admin = await accountContext(browser, baseURL, fixture.accounts.admin);
+  const { policy } = await state(admin.page, fixture, fixture.workbench);
+  await act(admin.page, fixture.workbench, { type: 'policy', stages: [], expectedVersion: policy.version });
   await mergedElsewhere(admin.page, fixture, fixture.accounts.admin.id, '主干前进', insertCategory('主干前进的分类'));
+  await act(admin.page, fixture.workbench, {
+    type: 'policy',
+    stages: [{ id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] }],
+    expectedVersion: policy.version + 1
+  });
   const head = (await state(page, fixture, fixture.workbench)).head;
   const succession = (id: string) => ({
     type: 'succeed',
