@@ -747,9 +747,11 @@ export class TeamTasks {
     merge: { readonly head: string; readonly from: string }
   ): Promise<{ summary: PullSummary; view: TaskView } | null> {
     this.assert(context);
-    return this.guarded(scopeOf(context), 'pull', async () =>
-      this.ledger.mainHead(scopeOf(context)) === merge.from ? this.landMain(context, download, merge.head) : null
-    );
+    console.info('[diag-landing] tasks.landMerge', this.ledger.mainHead(scopeOf(context)), merge.from, this.running);
+    return this.guarded(scopeOf(context), 'pull', async () => {
+      console.info('[diag-landing] in section', this.ledger.mainHead(scopeOf(context)), merge.from);
+      return this.ledger.mainHead(scopeOf(context)) === merge.from ? this.landMain(context, download, merge.head) : null;
+    });
   }
   /**
    * 回到「主干」位置（ADMIN-US-249）：复用这个空间里未命名的工作分支并切过去，没有（或它的平台分支已不在）就在本机主干头新建一条。
@@ -2000,7 +2002,9 @@ export class TeamTasks {
     const trunk = entry.nameSource === 'unnamed' && !(await this.branchStatus(database, context)).entryCount;
     // 切到主干镜像之前记下原位置：落地途中被打断时，下次进入据它回到这条分支（ADMIN-US-250 AC#4、AC#6）
     this.ledger.setPullOrigin(scope, entry.branchId);
+    console.info('[diag-landing] switching to mirror', trunk);
     await database.switchBranch(sharedBranchId);
+    console.info('[diag-landing] on mirror');
     await reachTestPoint('pull-landing');
     const { summary, head, failed } = await this.importMain(database, scope, download, until);
     if (failed) {

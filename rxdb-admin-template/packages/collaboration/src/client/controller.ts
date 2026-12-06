@@ -3217,17 +3217,20 @@ export class CollaborationController extends EventTarget {
     const head = result['head'];
     const open = this.task;
     const workspace = this.workspace;
+    console.info('[diag-landing] start', JSON.stringify({ from, head, open: !!open, workspace: !!workspace, unsaved: this.unsavedInput, ledger: this.localMainHead(), gate: this.gate }));
     if (!from || typeof head !== 'string' || !open || !workspace || this.unsavedInput) return;
     const epoch = this.generation;
     const landed = await this.tasks.landMerge(open.context, this.download(workspace), { head, from }).then(
       value => value,
       // 本机副本问题照样登记（主干镜像上有本机修改时内核停在镜像上，要起遮罩），不提示：这次合并留给拉取
       async (error: unknown) => {
+        console.info('[diag-landing] error', String(error), JSON.stringify((error as { details?: unknown }).details ?? null));
         const fault = localCopyOf(error);
         if (fault) await this.noteLocalCopy(fault);
         return null;
       }
     );
+    console.info('[diag-landing] result', !!landed, epoch === this.generation);
     if (!landed || epoch !== this.generation) return;
     if (this.task?.context.taskId === open.context.taskId) this.task = landed.view;
     this.landing = { head, summary: landed.summary };
@@ -3823,6 +3826,7 @@ export class CollaborationController extends EventTarget {
       return;
     }
     const { message } = event;
+    console.info('[diag-space] remote', JSON.stringify(message));
     if (message.type === 'end' && message.push) return this.followPush(message.advanced);
     if (message.type === 'end' || message.type === 'changed') {
       this.changed();
