@@ -144,7 +144,7 @@ function fixture(
     getPreferences: vi.fn<WorkbenchCatalog['getPreferences']>(async () => preferences),
     putPreferences: vi.fn<WorkbenchCatalog['putPreferences']>(async () => undefined),
     putState: vi.fn<WorkbenchCatalog['putState']>(async () => undefined),
-    getLayout: vi.fn(async () => null),
+    getLayout: vi.fn<WorkbenchCatalog['getLayout']>(async () => null),
     putLayout: vi.fn<WorkbenchCatalog['putLayout']>(async () => undefined)
   };
   const host = document.createElement('div');
@@ -2196,6 +2196,29 @@ describe('VS Code 风格工作台', () => {
     await handle.ready;
     expect(host.querySelector('[data-log="console"] .wb-panel-content')?.textContent).toContain('尚无控制台输出');
     handle.dispose();
+  });
+
+  it('恢复关闭的项目预览时等到显式打开才编译已保存快照', async () => {
+    const original = fixture();
+    await original.handle.ready;
+    await click(original.host, 'button[aria-label="关闭 预览"]');
+    await vi.waitFor(() => expect(original.catalog.putLayout).toHaveBeenCalled());
+    const layout = original.catalog.putLayout.mock.lastCall![1];
+    original.handle.dispose();
+
+    const { host, handle, catalog, compiler, backend } = fixture();
+    catalog.getLayout.mockResolvedValueOnce(layout);
+    await handle.ready;
+    expect(host.querySelector('[data-slot="dockview"] .wb-preview')).toBeNull();
+    expect(compiler.compile).not.toHaveBeenCalled();
+    handle.session.edit('src/main.ts', 'unsaved source');
+
+    await click(host, '[data-action="preview"]');
+    await vi.waitFor(() => expect(compiler.compile).toHaveBeenCalledTimes(1));
+    expect(compiler.compile.mock.lastCall![0].files['src/main.ts']).toBe(files['src/main.ts']);
+    expect(handle.session.state.files['src/main.ts']).toBe('unsaved source');
+    expect(backend.save).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(host.querySelector('.wb-preview-content iframe')).not.toBeNull());
   });
 
   it('Mod+S 只保存当前文件并从已保存快照更新预览，Save All 才保存其余缓冲', async () => {

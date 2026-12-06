@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -21,7 +21,6 @@ import {
 import { listDistFiles } from './dist-check.mjs';
 import { inspectEntrypoints } from './inspect-live.mjs';
 import { checkLive } from './live-check.mjs';
-import { writeUploadInventory } from './upload-inventory.mjs';
 
 const CONFIG = {
   projectName: 'aiao-desktop',
@@ -49,7 +48,6 @@ const deployOutput = environment =>
     `{"type":"pages-deploy-detailed","version":1,"pages_project":"aiao-desktop","deployment_id":"abc12345-0000-4000-8000-000000000000","url":"https://abc12345.aiao-desktop.pages.dev","environment":"${environment}","production_branch":"main"}`
   ].join('\n');
 const DEPLOY_OUTPUT = deployOutput('production');
-const inventoryReceipt = { path: '/release/inventory.json', sha256: 'a'.repeat(64) };
 const previousDeploymentId = '11111111-aaaa-4000-8000-000000000000';
 const previousEntry = 'immutable prior production HTML';
 const previousIndexSha256 = createHash('sha256').update(previousEntry).digest('hex');
@@ -82,7 +80,6 @@ function fakeDeps({
     checkDist: async () => ({ files: FILES, problems }),
     withUploadSnapshot: (source, _files, upload) => upload(source),
     scanBuild: async () => ({ filesScanned: 2, findings: [] }),
-    recordUploadInventory: async () => inventoryReceipt,
     wrangler: async args => {
       calls.wrangler.push(args);
       if (args.includes('project') && args.includes('list')) return JSON.stringify(projects);
@@ -262,40 +259,24 @@ test('liveTargets：部署地址逐文件对账，别名与自定义域名只核
   ]);
 });
 
-test('读取上传字节指纹并持久化成功后才接触 Cloudflare；网络失败保留复验线索', async () => {
+test('发布不依赖写盘的上传指纹，仍用产物摘要完成线上对账', async () => {
   const { deps, calls } = fakeDeps();
-  deps.recordUploadInventory = async (files, branch, source) => {
-    assert.deepEqual(files, FILES);
-    assert.equal(branch, 'main');
-    assert.deepEqual(source, { hash: 'f00dbab', dirty: true });
-    assert.deepEqual(calls.wrangler, []);
-    return inventoryReceipt;
-  };
-  deps.wranglerDeploy = async () => {
-    assert.ok(
-      calls.log.some(line =>
-        line.includes(`上传前保存）：${inventoryReceipt.path}（SHA-256 ${inventoryReceipt.sha256}）`)
-      )
-    );
-    throw new Error('upload timed out');
-  };
-  await assert.rejects(runDeploy({ dryRun: false, preview: false }, deps), /upload timed out/u);
-});
-
-test('上传指纹写盘失败则不查询项目、不上传', async () => {
-  const { deps, calls } = fakeDeps();
-  deps.recordUploadInventory = async () => {
-    throw new Error('disk full');
-  };
-  await assert.rejects(runDeploy({ dryRun: false, preview: false }, deps), /disk full/u);
-  assert.deepEqual(calls.wrangler, []);
-  assert.deepEqual(calls.deploy, []);
+  deps.recordUploadInventory = () => assert.fail('发布不应写入上传指纹');
+  const result = await runDeploy({ dryRun: false, preview: false }, deps);
+  assert.equal(result.ok, true);
+  assert.equal(calls.deploy.length, 1);
+  assert.deepEqual(
+    calls.live[0].files,
+    FILES.map(file => file.path)
+  );
+  const log = calls.log.join('\n');
+  assert.doesNotMatch(log, /上传前保存|verify-upload/u);
+  assert.ok(log.includes(`上传入口 index.html SHA-256：${FILES[0].sha256}`));
 });
 
 test('--dry-run 只做产物检查，不碰 wrangler 与线上', async () => {
   const { deps, calls } = fakeDeps();
   deps.withUploadSnapshot = () => assert.fail('dry-run 不应创建临时副本');
-  deps.recordUploadInventory = () => assert.fail('dry-run 不应创建上传指纹');
   deps.scanBuild = () => assert.fail('dry-run 不应检查不存在的临时副本');
   const result = await runDeploy({ dryRun: true, preview: false }, deps);
   assert.equal(result.ok, true);
@@ -374,7 +355,7 @@ test('三处首页相同但自定义域仍返回旧 Service Worker 清单时不�
     result.failures.map(({ path, url }) => [path, url]),
     [['ngsw.json', 'https://desktop.aiao.io']]
   );
-  assert.match(calls.log.join('\n'), /verify-upload -- .*--aliases/u);
+  assert.match(calls.log.join('\n'), /部署地址已逐文件核对通过.*部署指向和边缘改写/u);
 });
 
 const preflightFlag = '--preflight-production';
@@ -407,7 +388,6 @@ function readonlyDeps(overrides = {}) {
     'checkDist',
     'withUploadSnapshot',
     'scanBuild',
-    'recordUploadInventory',
     'wranglerDeploy',
     'checkLive',
     'waitReachable',
@@ -672,13 +652,6 @@ test('上传前固定私有副本，并把快照而非原目录交给 Wrangler',
   assert.equal(result.ok, true);
   assert.deepEqual(calls.deploy, [deployArgs({ ...CONFIG, distDir: snapshot, branch: 'main', dirty: true })]);
   assert.equal(insideSnapshot, false);
-  assert.ok(
-    calls.log.some(line =>
-      line.includes(
-        `aiao-desktop:verify-upload -- '${inventoryReceipt.path}' ${inventoryReceipt.sha256} 'https://abc12345.aiao-desktop.pages.dev'`
-      )
-    )
-  );
 });
 
 async function uploadFixture(t) {
@@ -700,15 +673,11 @@ async function uploadFixture(t) {
   deps.checkDist = async distDir => ({ files: await listDistFiles(distDir), problems: [] });
   deps.withUploadSnapshot = withUploadSnapshot;
   deps.scanBuild = scanBuild;
-  const inventoryDir = await mkdtemp(path.join(os.tmpdir(), 'aiao-desktop-upload-receipt-'));
-  t.after(() => rm(inventoryDir, { recursive: true, force: true }));
-  deps.recordUploadInventory = (files, branch, metadata) =>
-    writeUploadInventory(inventoryDir, deps.config, files, branch, metadata);
-  return { source, deps, calls, inventoryDir };
+  return { source, deps, calls };
 }
 
 test('上传使用经核验的副本：原目录随后被覆盖也不影响实际输入及入口指纹', async t => {
-  const { source, deps, calls, inventoryDir } = await uploadFixture(t);
+  const { source, deps, calls } = await uploadFixture(t);
   const baseline = await listDistFiles(source);
   const query = deps.wrangler;
   let snapshot;
@@ -728,10 +697,9 @@ test('上传使用经核验的副本：原目录随后被覆盖也不影响实�
   assert.ok(snapshot);
   await assert.rejects(stat(snapshot), { code: 'ENOENT' });
   assert.ok(calls.log.some(line => line.includes(baseline.find(file => file.path === 'index.html').sha256)));
-  const [directory] = await readdir(inventoryDir);
   assert.deepEqual(
-    JSON.parse(await readFile(path.join(inventoryDir, directory, 'inventory.json'), 'utf8')).files,
-    baseline
+    calls.live[0].files,
+    baseline.map(file => file.path)
   );
 });
 
@@ -767,7 +735,7 @@ test('实际上传副本重新扫密钥，命中即停止且不回显匹配值',
 });
 
 test('Wrangler 上传失败时也移除副本，不继续对账', async t => {
-  const { deps, calls, inventoryDir } = await uploadFixture(t);
+  const { deps, calls } = await uploadFixture(t);
   let snapshot;
   deps.wranglerDeploy = async args => {
     snapshot = args[2];
@@ -777,7 +745,6 @@ test('Wrangler 上传失败时也移除副本，不继续对账', async t => {
   assert.ok(snapshot);
   await assert.rejects(stat(snapshot), { code: 'ENOENT' });
   assert.deepEqual(calls.live, []);
-  assert.equal((await readdir(inventoryDir)).length, 1);
 });
 
 test('项目不存在：先带 --force 新建，再发布；没有上一版可回滚', async () => {
@@ -851,7 +818,7 @@ test('别名还在传播时告诉用户在等什么与轮询窗口；等到一�
   );
 });
 
-test('生产别名失败时，复核命令使用本次上传的摘要，不把边缘改写说成尚未传播', async () => {
+test('只有生产别名核对失败时提示检查部署指向和边缘改写', async () => {
   const failures = [{ path: 'index.html', reason: '内容与构建产物不一致；已等待 120 秒仍未指向本次部署' }];
   const alias = fakeDeps({
     projects: [project('aiao-desktop', 'aiao-desktop.pages.dev, desktop.aiao.io')],
@@ -860,13 +827,8 @@ test('生产别名失败时，复核命令使用本次上传的摘要，不把�
   });
   assert.equal((await runDeploy(productionOptions, alias.deps)).ok, false);
   const summary = alias.calls.log.join('\n');
-  assert.match(summary, /部署地址已逐文件核对通过.*边缘改写/u);
-  assert.ok(
-    summary.includes(
-      `verify-upload -- '${inventoryReceipt.path}' ${inventoryReceipt.sha256} 'https://abc12345.aiao-desktop.pages.dev' --aliases`
-    )
-  );
-  assert.doesNotMatch(summary, /多半是边缘节点的传播/u);
+  assert.match(summary, /部署地址已逐文件核对通过.*部署指向和边缘改写/u);
+  assert.doesNotMatch(summary, /verify-upload|多半是边缘节点的传播/u);
 
   const deployed = fakeDeps({
     projects: [project('aiao-desktop', 'aiao-desktop.pages.dev')],
@@ -886,8 +848,7 @@ test('Preview 别名失败时不建议用默认的线上生产入口巡检', asy
   });
   assert.equal((await runDeploy({ dryRun: false, preview: true }, deps)).ok, false);
   assert.match(calls.log.join('\n'), /Preview 别名.*preview\.aiao-desktop\.pages\.dev/u);
-  assert.doesNotMatch(calls.log.join('\n'), /inspect-live/u);
-  assert.match(calls.log.join('\n'), /verify-upload -- .*--aliases/u);
+  assert.doesNotMatch(calls.log.join('\n'), /inspect-live|verify-upload/u);
 });
 
 test('核对每个地址前先等它连得上：新项目的子域名证书要几分钟才签发', async () => {

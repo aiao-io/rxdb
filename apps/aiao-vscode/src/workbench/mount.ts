@@ -6,7 +6,6 @@ import {
   type WorkbenchProjectState
 } from './catalog.js';
 import { createCompiler, type WorkbenchCompiler } from './compiler-client.js';
-import type { ProjectTemplate } from './compiler/compiler-types.js';
 import { CompilationError, type WorkbenchDiagnostic } from './compiler/compiler-types.js';
 import type { WorkbenchDesktopFiles } from './desktop-files.js';
 import type { WorkbenchEditorCommand, WorkbenchEditorHandle, WorkbenchEditorMount } from './editor.js';
@@ -45,8 +44,6 @@ import {
   type WorkbenchState,
   type WorkbenchStatus
 } from './session.js';
-import { angularTemplate } from './templates-angular.js';
-import { frontendTemplates, type WorkbenchTemplate } from './templates.js';
 import {
   createHostedRuntimeAdapter,
   isHostedRuntime,
@@ -68,7 +65,7 @@ import {
   requestWorkbenchChoice,
   requestWorkbenchProject
 } from './workbench-dialog.js';
-import { createWorkbenchDiff, type WorkbenchDiffHandle } from './workbench-diff.js';
+import type { WorkbenchDiffHandle } from './workbench-diff.js';
 import { createWorkbenchDockview } from './workbench-dockview.js';
 import {
   buildExplorerRows,
@@ -160,10 +157,6 @@ type MenuEntry =
 
 const SEPARATOR = { separator: true } as const;
 
-const templates: Record<ProjectTemplate, WorkbenchTemplate> = {
-  ...frontendTemplates,
-  angular: { ...angularTemplate, title: 'Angular standalone' }
-};
 const languages: Record<string, string> = {
   ts: 'typescript',
   tsx: 'tsx',
@@ -778,7 +771,10 @@ export function mountWorkbench(
     if (!entry) return;
     const request = ++entry.request;
     try {
-      const model = await backend.readDiff(entry.projectId, entry.path, entry.kind);
+      const [model, { createWorkbenchDiff }] = await Promise.all([
+        backend.readDiff(entry.projectId, entry.path, entry.kind),
+        import('./workbench-diff.js')
+      ]);
       if (
         disposed ||
         session.state.projectId !== entry.projectId ||
@@ -1188,7 +1184,7 @@ export function mountWorkbench(
     renderProjects();
     focusEditor(session.state.activePath);
     if (options.desktopProject?.id !== id) {
-      if (!next.remote) void savePreview.runSaved().catch(report);
+      runVisibleSavedPreview();
       await catalog.put(opened).catch(report);
     }
     void refreshGit().catch(report);
@@ -2302,8 +2298,12 @@ export function mountWorkbench(
   async function newProject(): Promise<void> {
     requireIndependentProject();
     const request = await requestWorkbenchProject(root);
-    if (!request) return;
-    const template = templates[request.template];
+    if (!request || disposed) return;
+    const template =
+      request.template === 'angular' ?
+        { ...(await import('./templates-angular.js')).angularTemplate, title: 'Angular standalone' }
+      : (await import('./templates.js')).frontendTemplates[request.template];
+    if (disposed) return;
     const id = crypto.randomUUID();
     const info: WorkbenchProjectInfo = {
       id,
@@ -2363,6 +2363,12 @@ export function mountWorkbench(
     docking.showPreview();
     await savePreview.run();
     await refreshGit();
+  }
+  function runVisibleSavedPreview(): void {
+    if (!docking.isPreviewOpen() || session.state.preview || previewPhase !== 'idle') return;
+    const id = session.state.projectId;
+    if (!project || project.id !== id || project.remote || options.desktopProject?.id === id) return;
+    void savePreview.runSaved().catch(report);
   }
   function ensureSavePreview(): void {
     if (docking.isPreviewOpen()) return;
@@ -2675,6 +2681,7 @@ export function mountWorkbench(
     preview: () => {
       docking.showPreview();
       render(session.state);
+      runVisibleSavedPreview();
     },
     'command-center': () => commands.showCommandCenter(),
     'navigate-back': () => navigateEditor('back'),
@@ -2724,6 +2731,7 @@ export function mountWorkbench(
     'reset-layout': () => {
       docking.resetLayout();
       render(session.state);
+      runVisibleSavedPreview();
     }
   };
   /** 侧栏标题「视图和更多操作」菜单：条目随当前视图切换，对齐 VS Code 的标题栏 … 按钮。 */

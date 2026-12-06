@@ -123,7 +123,7 @@ describe('被 Aiao Desktop 嵌入时向桌面报告（US-410）', () => {
     const client = desktop();
     const fixture = embeddedFixture(client);
     fixture.detectChanges();
-    await fixture.whenStable();
+    expect(fixture.isStable()).toBe(false);
     expect(client.ready).not.toHaveBeenCalled();
     connected.next(true);
     await vi.waitFor(() => expect(client.ready).toHaveBeenCalledOnce());
@@ -222,14 +222,22 @@ describe('AppComponent workbench mount', () => {
     fixture.destroy();
   });
 
-  it('waits for the database connection before mounting the workbench', async () => {
+  it('等连库和工作区恢复后才允许 Angular 注册 Service Worker', async () => {
+    const restored = Promise.withResolvers<void>();
+    mocks.mount.mockReturnValueOnce({ ready: restored.promise, dispose: vi.fn() });
     const fixture = createComponentFixture();
     fixture.detectChanges();
-    await fixture.whenStable();
+    expect(fixture.isStable()).toBe(false);
     expect(mocks.mount).not.toHaveBeenCalled();
+
     connected.next(true);
     await vi.waitFor(() => expect(mocks.mount).toHaveBeenCalledOnce());
     expect(mocks.mount.mock.calls[0][0]).toBe(fixture.nativeElement);
+    expect(fixture.isStable()).toBe(false);
+    restored.resolve();
+
+    await fixture.whenStable();
+    expect(fixture.isStable()).toBe(true);
     fixture.destroy();
   });
 

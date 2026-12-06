@@ -2,11 +2,30 @@
   "$schema": "../../node_modules/@angular/service-worker/config/schema.json",
   "assetGroups": [
     {
-      "name": "app",
+      "name": "shell",
       "installMode": "prefetch",
       "resources": {
-        "files": ["/favicon.ico", "/index.html", "/manifest.webmanifest", "/*.css", "/*.js"]
+        "files": [
+          "/index.html",
+          "/favicon.ico",
+          "/manifest.webmanifest",
+          "/icons/**",
+          "/main-*.js",
+          "/styles-*.css",
+          "/worker-*.js",
+          "/sqlite-wasm/wa-sqlite.wasm",
+          "/browser-workbench-assets/styles/**",
+          "/browser-workbench-assets/fonts/codicon.ttf"
+        ]
       }
+    },
+    {
+      "name": "app",
+      "installMode": "lazy",
+      "resources": {
+        "files": ["/*.css", "/*.js"]
+      },
+      "updateMode": "prefetch"
     },
     {
       "name": "vscode-extensions",
@@ -34,10 +53,11 @@
     },
     {
       "name": "browser-workbench",
-      "installMode": "prefetch",
+      "installMode": "lazy",
       "resources": {
         "files": ["/browser-workbench-assets/**"]
-      }
+      },
+      "updateMode": "prefetch"
     }
   ],
   "index": "/index.html",

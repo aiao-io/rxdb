@@ -73,8 +73,9 @@ WASM 响应使用 `application/wasm`，JS 使用 `text/javascript`，CSS 使用 
 这类 308 不带 `Cache-Control`，浏览器会当永久重定向长期缓存：被重定向过的固定地址要换新，扩展宿主页因此带
 `channel` 查询参数。
 
-离线重开依赖 Service Worker 缓存应用外壳与完整资源目录。首次访问缺少资源时不承诺离线启动；
-缺资源或摘要不符会明确报错。
+离线重开使用 Service Worker 缓存应用外壳、SQLite 启动资源和已经使用的编辑、预览资源。
+普通标签页按需下载工具。安装为独立应用后，工作台在后台缓存编辑器、四种模板和受控预览资源。
+重新打开已完整缓存的项目可以继续编辑和预览。缺资源或摘要不符会明确报错。
 
 ## 数据与恢复
 
@@ -237,7 +238,7 @@ pnpm nx run aiao-vscode:verify-runtimes --url=http://localhost:4320/
 ```
 
 `verify-export` 检查四类模板的仓外冻结锁安装、生产构建与 Chromium 交互；`verify-offline`
-检查生产构建缓存后的断网重开；`verify-commands` 检查键盘和标签生命周期；`verify-scm` 检查
+检查正式构建首次访问的请求、安装后缓存和四种模板的断网重开；`verify-commands` 检查键盘和标签生命周期；`verify-scm` 检查
 暂存、提交、差异和丢弃；`verify-save-preview` 检查保存预览的功能与耗时，可用
 `--functional-only` 仅跑功能；`verify-docking` 检查真实拖拽、保活与字体摘要。
 原始报告保存在 `apps/aiao-vscode/benchmarks/browser-workbench-*.json`。
