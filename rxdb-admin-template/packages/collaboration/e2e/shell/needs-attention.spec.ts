@@ -294,6 +294,17 @@ test('放弃本机修改并跟上：确认框逐条列出将丢失的 3 条记�
   );
 });
 
+/**
+ * 在变更请求列表里打开某条分支的变更请求。列表项的名称是「分支名 · 状态」，按名称开头匹配：分支芯片的名称「分支：分支名 · …」
+ * 同样含分支名，列表还没渲染出来时只按包含匹配会点到芯片。
+ */
+async function openPrOf(page: Page, branch: string) {
+  await page
+    .getByRole('button', { name: new RegExp(`^${branch} · `) })
+    .first()
+    .click();
+}
+
 test('结果不确定的推送与评论都不停用任何命令（D-29）：再发表评论、另一条分支推送都照常；回到分支甲推送，发出之前先按原幂等键核对那次推送——服务端没有收到，条目消失并写明这一点，送出的仍是原来那个版本、云端只多出 1 个版本；需要处理只剩评论那一条，带「确认结果」与「重试」（AC#4）', async ({
   page
 }) => {
@@ -320,10 +331,7 @@ test('结果不确定的推送与评论都不停用任何命令（D-29）：再�
   await page.unroute('**/collaboration-api/workspaces/*/*/commands');
   // 一条评论的回执丢失：结果不确定的评论，不带分支
   await openView(page, '变更请求');
-  await page
-    .getByRole('button', { name: /分支甲/ })
-    .first()
-    .click();
+  await openPrOf(page, '分支甲');
   await loseReceipts(page.context(), 4);
   await page.getByLabel(t('新评论'), { exact: true }).fill('第一条');
   await page.getByRole('button', { name: t('发表评论'), exact: true }).click();
@@ -331,10 +339,7 @@ test('结果不确定的推送与评论都不停用任何命令（D-29）：再�
   await expect(itemOf(page, 'uncertain')).toHaveCount(2, { timeout: 30_000 });
   // 再发表一条评论照常
   await openView(page, '变更请求');
-  await page
-    .getByRole('button', { name: /分支甲/ })
-    .first()
-    .click();
+  await openPrOf(page, '分支甲');
   await page.getByLabel(t('新评论'), { exact: true }).fill('看一下');
   await page.getByRole('button', { name: t('发表评论'), exact: true }).click();
   await expect(page.getByText('看一下', { exact: true }).first()).toBeVisible();

@@ -251,7 +251,14 @@ test('PostgREST 与 Realtime 上的 RLS：只读投影、读取函数、写入�
       'admin_commit_exchange',
       { p_team_id: own.teamId, p_app_id: own.appId, p_ref: 'shared', p_known: null, p_limit: 10 }
     ],
-    ['admin_audit_page', { p_team_id: own.teamId, p_app_id: own.appId, p_before: null, p_limit: 10 }]
+    ['admin_audit_page', { p_team_id: own.teamId, p_app_id: own.appId, p_before: null, p_limit: 10 }],
+    // 团队页三个窗口（ADMIN-US-248 AC#1）：成员读到数组（可以为空），其余身份得到 null
+    ['admin_pr_page', { p_team_id: own.teamId, p_app_id: own.appId, p_before: null, p_limit: 10 }],
+    [
+      'admin_task_page',
+      { p_team_id: own.teamId, p_app_id: own.appId, p_owner_id: 'rls-owner', p_before: null, p_limit: 10 }
+    ],
+    ['admin_notice_page', { p_team_id: own.teamId, p_app_id: own.appId, p_before: null, p_limit: 10 }]
   ];
   for (const [fn, args] of calls) {
     const mine = await rest(identities.member, `rpc/${fn}`, { method: 'POST', body: args });

@@ -1,11 +1,11 @@
 /**
- * 工作台目录（ADMIN-US-237，D-25 改写）：工作台路由清单、旧地址的重定向、页签清理与本机数据子树。
+ * 工作台目录（ADMIN-US-237，D-25 改写）：工作台路由清单、旧地址的重定向与页签清理。
  *
  * @remarks
  * 一个部署一个工作台（契约 C12「一个工作台」）：工作台占用站点根下的业务路由，工作台标识不进地址。三端的路由表与侧栏都从
  * {@link spaceRoutes} 生成，清单一次登记信息架构里的全部段，页面与侧栏入口随各自的故事交付（`page`）。旧地址 `/s`、
- * `/s/:空间/<段>` 与 `/collaboration` 重定向到工作台的同名页面（{@link legacyWorkbenchPath}）。分支不进地址（C08）：恢复的是
- * 工作台库里当前激活的分支。本机数据（未同步）在 `/local/…` 子树（{@link localDataPath}），本机工作台库下线时连同子树删去。
+ * `/s/:空间/<段>`、`/collaboration` 与已下线的本机数据子树 `/local/…`（ADMIN-US-267）重定向到工作台的同名页面
+ * （{@link legacyWorkbenchPath}）。分支不进地址（C08）：恢复的是工作台库里当前激活的分支。
  * 服务端的工作区维度保留：工作台仍是「团队标识 × 应用标识」一行，{@link SpaceKey} 是它的稳定键；工作区标识的编码只为旧地址与
  * 存储键保留。
  */
@@ -251,49 +251,6 @@ export function workbenchPath(path: string = spaceRoutes[0].path): string {
 /** 站点根落到的工作台页面：概览（ADMIN-US-247 AC#10）。 */
 export const workbenchHome = '/dashboard';
 
-/** 本机数据（未同步）子树的前缀。 */
-export const localDataRoot = '/local';
-
-/**
- * 本机数据子树里的地址（ADMIN-US-237 步骤二）。
- *
- * @param path - 子树里的段（不带前导斜杠）；缺省为开始页
- * @returns 站内地址，如 `/local/entities`
- */
-export function localDataPath(path = ''): string {
-  return path ? `${localDataRoot}/${path}` : localDataRoot;
-}
-
-/**
- * 地址是否在本机数据子树里。
- *
- * @param pathname - 站内地址（不带查询与片段）
- * @returns 是 `/local` 或 `/local/…`
- */
-export function isLocalDataPath(pathname: string): boolean {
-  return pathname === localDataRoot || pathname.startsWith(`${localDataRoot}/`);
-}
-
-/**
- * 进入这个地址时外壳是否替页面把本机数据的库连上（用于准备离线外壳，ADMIN-US-237 AC#10）。
- *
- * @remarks
- * 本机数据子树里的页面几乎都要库，由外壳在进入时统一连上；本机数据首页与备份页除外——它们提供「从备份恢复」，
- * 恢复只支持还没连接的空库（`BackupController.restore()` 看到已连接就拒绝），外壳抢先连上会让每次恢复都被拒。
- * 这两页自己在恢复完成后连库，进入别的页面时外壳再连。
- *
- * @param pathname - 站内地址（不带查询与片段）
- * @returns 在本机数据子树里，且不是首页与备份页
- */
-export function opensLocalLibraryOnEntry(pathname: string): boolean {
-  if (!isLocalDataPath(pathname)) return false;
-  // 末尾的斜杠不改变页面：不用正则去除，免得长串斜杠触发回溯（js/polynomial-redos）
-  let end = pathname.length;
-  while (end > 0 && pathname[end - 1] === '/') end -= 1;
-  const path = pathname.slice(0, end);
-  return path !== localDataRoot && path !== `${localDataRoot}/backup`;
-}
-
 /** 清单里各段的第一级（含未交付的段）。 */
 const workbenchSegments = new Set(spaceRoutes.map(route => route.path.split('/')[0]));
 
@@ -324,18 +281,28 @@ function routeOf(path: string): SpaceRoute | undefined {
   });
 }
 
+/** 已下线的本机数据（未同步）子树的前缀（ADMIN-US-267）：旧地址只剩重定向。 */
+const retiredLocalRoot = '/local';
+
 /**
- * 旧地址的去向（ADMIN-US-237 AC#6）：`/collaboration`、`/s` 与 `/s/:空间` 到站点根，`/s/:空间/<段>` 到工作台的同名段
- * （空间标识不再解析）。调用方保留查询参数与邀请片段。
+ * 旧地址的去向：`/collaboration`、`/s` 与 `/s/:空间` 到站点根，`/s/:空间/<段>` 到工作台的同名段（空间标识不再解析，ADMIN-US-237
+ * AC#6）；已下线的本机数据子树 `/local` 到站点根，`/local/<段>` 到工作台的同名页面（`/local/dashboard` → `/dashboard`、
+ * `/local/entities/…` → `/entities/…`、`/local/search` → `/search`、`/local/backup` → `/backup`，ADMIN-US-267 AC#3）。调用方保留
+ * 查询参数与邀请片段。
  *
  * @param pathname - 站内地址（不带查询与片段）
  * @returns 新地址；不是旧地址时为 null
  */
 export function legacyWorkbenchPath(pathname: string): string | null {
   if (pathname === '/collaboration' || pathname === '/collaboration/') return '/';
-  if (pathname !== '/s' && !pathname.startsWith('/s/')) return null;
-  // 去掉 `/s` 与空间标识两段，剩下的就是工作台里的段
-  const rest = pathname.split('/').filter(Boolean).slice(2).join('/');
+  const parts = pathname.split('/').filter(Boolean);
+  // 本机数据子树：去掉 `/local` 一段；`/s` 子树：去掉 `/s` 与空间标识两段；剩下的就是工作台里的段
+  const dropped =
+    pathname === retiredLocalRoot || pathname.startsWith(`${retiredLocalRoot}/`) ? 1
+    : pathname === '/s' || pathname.startsWith('/s/') ? 2
+    : 0;
+  if (!dropped) return null;
+  const rest = parts.slice(dropped).join('/');
   return rest ? `/${rest}` : '/';
 }
 
@@ -423,7 +390,7 @@ export function pickWorkbench<T extends SpaceKey>(workspaces: readonly T[]): T |
 /**
  * 登记进工作台的自定义页面（ADMIN-US-242 AC#6）的描述：站点根下的段名与侧栏菜单项。三端应用把要在工作台里出现的自定义页面写在
  * `app/space-pages.ts`（不依赖路由表与框架组件，页面以懒加载函数给出），路由、侧栏、门与启动期校验都从它取；没有登记的自定义页面在
- * 本机工作台库下线之前只在本机数据子树（`/local/…`）里出现。
+ * 不在工作台里出现（本机工作台库已下线，ADMIN-US-267）。
  */
 export interface WorkbenchPageEntry {
   /** 地址段：站点根下的 `/<段名>`，不能与路由清单里的段重名 */

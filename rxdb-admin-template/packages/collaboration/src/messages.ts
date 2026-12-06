@@ -2268,7 +2268,14 @@ export const collaborationEnglish: Record<string, string> = {
   '配额由部署方设置，请联系部署方提高': 'Quotas are set by the deployer; contact the deployer to raise them',
   '请联系管理员：{v0}': 'Contact an admin: {v0}',
   '工作台的{v0}已用到配额的 {v1}%，超过配额后推送会被拒绝':
-    'The workbench {v0} is at {v1}% of its quota; pushes are rejected once the quota is exceeded'
+    'The workbench {v0} is at {v1}% of its quota; pushes are rejected once the quota is exceeded',
+  数据库已连接: 'Database connected',
+  '正在连接数据库…': 'Connecting to database…',
+  '记录总数：{v0}': 'Total records: {v0}',
+  当前分支还没有记录: 'The current branch has no records yet',
+  '在实体页用「+ 新增」录入，统计卡会随数据变化自动更新':
+    'Add records with “+ New” on an entity page; the cards update as the data changes',
+  快捷操作: 'Quick actions'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(

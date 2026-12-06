@@ -36,7 +36,7 @@ export async function freshOtp<T extends Account>(request: APIRequestContext, ac
 }
 /**
  * 经偏好抽屉「通用」页签的语言选择切换界面语言（D-26：语言部件默认不在顶栏，ADMIN-US-227），等 `<html lang>` 跟上、抽屉关上。
- * 页签按位置取（第四个是「通用」），中英文界面下都能用；与 `apps/react-e2e` 的同名助手一致。
+ * 页签按位置取（第四个是「通用」），中英文界面下都能用；与 `e2e/app/app-support.ts` 的同名助手一致。
  */
 export async function chooseLocale(page: Page, locale: 'zh-Hans' | 'en') {
   await page.getByTestId('admin-widget-preferences').click();
@@ -52,7 +52,7 @@ export async function chooseLocale(page: Page, locale: 'zh-Hans' | 'en') {
  * 当前 Playwright 项目对应应用的外壳偏好存储键：`<storagePrefix>.preferences`，前缀取该应用的 `app.config.json`
  * （三端各不相同；英文项目与中文项目是同一个应用）。
  */
-function preferencesKey(): string {
+export function preferencesKey(): string {
   const app = test.info().project.name.replace(/-en$/, '');
   const config = JSON.parse(
     readFileSync(fileURLToPath(new URL(`../../../../apps/${app}/app.config.json`, import.meta.url)), 'utf8')

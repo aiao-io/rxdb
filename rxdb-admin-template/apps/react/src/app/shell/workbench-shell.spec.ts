@@ -42,7 +42,7 @@ describe('workbench-shell', () => {
       expect(shell.preferences.importJson('{"app":{"locale":"en_US"}}')).toEqual({ ok: true });
       expect(shell.preferences.value.app.locale).toBe('');
       expect(shell.i18n.locale).toBe('zh-Hans');
-      expect(shell.i18n.t('start.title')).toBe('开始使用工作台');
+      expect(shell.i18n.t('entity.none')).toBe('没有可见实体');
     } finally {
       shell.destroy();
     }
@@ -54,7 +54,7 @@ describe('workbench-shell', () => {
       shell.preferences.update({ app: { locale: 'EN-us' } });
       expect(shell.preferences.value.app.locale).toBe('en');
       expect(shell.i18n.locale).toBe('en');
-      expect(shell.i18n.t('start.title')).toBe('Get started with your workbench');
+      expect(shell.i18n.t('entity.none')).toBe('No visible entities');
       shell.preferences.setPath('app.locale', 'en-US-US');
       expect(shell.preferences.value.app.locale).toBe('');
       expect(shell.i18n.locale).toBe('zh-Hans');
@@ -98,9 +98,9 @@ describe('workbench-shell', () => {
   it('应用、模型和外壳共用语言，品牌与扩展偏好即时翻译', async () => {
     const shell = createWorkbenchShell(undefined, { host: {} });
     try {
-      expect(shell.i18n.t('start.title')).toBe('开始使用工作台');
+      expect(shell.i18n.t('entity.none')).toBe('没有可见实体');
       await shell.i18n.setLocale('en');
-      expect(shell.i18n.t('start.title')).toBe('Get started with your workbench');
+      expect(shell.i18n.t('entity.none')).toBe('No visible entities');
       expect(shell.brandTitle).toBe('Workbench');
       expect(shell.i18n.t('common.save', undefined, 'rxdb-model')).toBe('Save');
       expect(shell.t('widget.language')).toBe('Switch language');
@@ -122,7 +122,7 @@ describe('workbench-shell', () => {
     const shell = createWorkbenchShell(undefined, { storage: { local }, host: {} });
     try {
       expect(shell.i18n.locale).toBe('en');
-      expect(shell.i18n.t('start.title')).toBe('Get started with your workbench');
+      expect(shell.i18n.t('entity.none')).toBe('No visible entities');
     } finally {
       shell.destroy();
     }

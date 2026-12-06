@@ -240,6 +240,119 @@ export const prOf = (row: PrRow): PullRequest => ({
       null
     : { by: row.auto_merge_by, generation: row.auto_merge_generation!, source: row.auto_merge_source! }
 });
+/**
+ * 团队页窗口的读取函数（迁移 `202612090248_team_page_windows.sql`）交回的一行的写入顺序：读取层按它续读下一页、与按标识补读的行合并排序。
+ */
+export interface PageSequence {
+  seq: number;
+}
+/**
+ * 读取函数 `admin_pr_page` 交回的一行变更请求（紧凑写法，团队页体积，ADMIN-US-248 AC#1）：列名同只读投影 `admin_prs`；值为空的列不写，
+ * 目标恒为 `shared` 不写，说明为空串时不写，订阅名单正好只有作者时不写。{@link prRowOf} 按同一份约定还原。
+ */
+export type PrPageRow = Omit<
+  PrRow,
+  | 'description'
+  | 'target'
+  | 'candidate_id'
+  | 'subscribers'
+  | 'auto_merge_by'
+  | 'auto_merge_generation'
+  | 'auto_merge_source'
+> &
+  Partial<
+    Pick<
+      PrRow,
+      'description' | 'candidate_id' | 'subscribers' | 'auto_merge_by' | 'auto_merge_generation' | 'auto_merge_source'
+    >
+  > &
+  PageSequence;
+/**
+ * 把 {@link PrPageRow} 还原成投影的行：省去的列按读取函数的约定补回（这是读取函数的输出约定，不是读不到时的兜底）。
+ *
+ * @param row - 读取函数交回的一行
+ * @returns 与只读投影 `admin_prs` 同形的行，带写入顺序
+ */
+export const prRowOf = (row: PrPageRow): PrRow & PageSequence => ({
+  id: row.id,
+  task_id: row.task_id,
+  author_id: row.author_id,
+  title: row.title,
+  description: row.description ?? '',
+  target: 'shared',
+  status: row.status,
+  revision: row.revision,
+  candidate_id: row.candidate_id ?? null,
+  subscribers: row.subscribers ?? [row.author_id],
+  auto_merge_by: row.auto_merge_by ?? null,
+  auto_merge_generation: row.auto_merge_generation ?? null,
+  auto_merge_source: row.auto_merge_source ?? null,
+  seq: row.seq
+});
+/** 分支行里一定有值的列（{@link TaskPageRow} 照写）。 */
+type TaskPageRequired = 'id' | 'name' | 'base' | 'head' | 'state_revision';
+/**
+ * 读取函数 `admin_task_page` 交回的一行分支（紧凑写法，团队页体积，ADMIN-US-248 AC#1）：列名同只读投影 `admin_tasks`；值为空的列不写，
+ * 所有者就是入参（当前所有者）不写，历任所有者与版本作者名单正好只有当前所有者时不写。{@link taskRowOf} 按同一份约定还原。
+ */
+export type TaskPageRow = Pick<TaskRow, TaskPageRequired> &
+  Partial<Omit<SucceededTaskRow, TaskPageRequired | 'owner_id'>> &
+  PageSequence;
+/**
+ * 把 {@link TaskPageRow} 还原成投影的行：所有者取读取时的入参，省去的列按读取函数的约定补回。
+ *
+ * @param row - 读取函数交回的一行
+ * @param ownerId - 读取函数的入参：这一窗分支的当前所有者
+ * @returns 与只读投影 `admin_tasks` 同形的行（带被谁接替），带写入顺序
+ */
+export const taskRowOf = (row: TaskPageRow, ownerId: string): SucceededTaskRow & PageSequence => ({
+  id: row.id,
+  name: row.name,
+  owner_id: ownerId,
+  base: row.base,
+  origin_task_id: row.origin_task_id ?? null,
+  head: row.head,
+  succeeded_from: row.succeeded_from ?? null,
+  origin_base: row.origin_base ?? null,
+  succeeded_by: row.succeeded_by ?? null,
+  archived_at: row.archived_at ?? null,
+  deleted_at: row.deleted_at ?? null,
+  state_revision: row.state_revision,
+  state_changed_at: row.state_changed_at ?? null,
+  state_changed_by: row.state_changed_by ?? null,
+  past_owners: row.past_owners ?? [ownerId],
+  version_authors: row.version_authors ?? [ownerId],
+  transfer_to: row.transfer_to ?? null,
+  transfer_by: row.transfer_by ?? null,
+  transfer_at: row.transfer_at ?? null,
+  seq: row.seq
+});
+/**
+ * 读取函数 `admin_notice_page` 交回的一行通知（紧凑写法，团队页体积，ADMIN-US-248 AC#1）：列名同只读投影 `admin_notifications`；顶层值为空
+ * 的列不写（详情原样），收件人就是调用者不写。{@link noticeRowOf} 按同一份约定还原。
+ */
+export type NoticePageRow = Omit<NoticeRow, 'user_id' | 'pr_id' | 'thread_id' | 'candidate_id'> &
+  Partial<Pick<NoticeRow, 'pr_id' | 'thread_id' | 'candidate_id'>> &
+  PageSequence;
+/**
+ * 把 {@link NoticePageRow} 还原成投影的行：收件人取调用者，省去的列按读取函数的约定补回。
+ *
+ * @param row - 读取函数交回的一行
+ * @param userId - 调用者（读取函数只交回他本人的通知）
+ * @returns 与只读投影 `admin_notifications` 同形的行，带写入顺序
+ */
+export const noticeRowOf = (row: NoticePageRow, userId: string): NoticeRow & PageSequence => ({
+  id: row.id,
+  user_id: userId,
+  pr_id: row.pr_id ?? null,
+  thread_id: row.thread_id ?? null,
+  candidate_id: row.candidate_id ?? null,
+  read: row.read,
+  at: row.at,
+  kind: row.kind,
+  details: row.details,
+  seq: row.seq
+});
 /** 可空的毫秒时间列转数字。 */
 const optionalTime = (value: string | number | null) => (value === null ? null : asNumber(value));
 /**

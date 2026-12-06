@@ -36,7 +36,13 @@ export function checks(report) {
     gate(`拉取落后 ${lag} 个版本 单次调用 p95`, report[`pull${lag}`].ms.p95, budgets.pullMs, 'ms');
   gate('起点落后 100 个版本 生成合并预览并合并 服务端 p95', report.behind100.serverMs.p95, budgets.behindMs, 'ms');
   gate('起点落后 100 个版本 生成合并预览并合并 Edge CPU p95', report.behind100.cpuMs.p95, budgets.cpuMs, 'ms');
-  gate('团队页体积', Math.max(report.teamPage.bytes, report.teamPage.after?.bytes ?? 0), budgets.teamPageBytes, 'B');
+  // 团队页体积按浏览器下载的响应体判定（预算出自 ADMIN-US-217 AC#6，retention-check 同样按 responseBytes 判定）
+  gate(
+    '团队页体积（响应体）',
+    Math.max(report.teamPage.responseBytes, report.teamPage.after?.responseBytes ?? 0),
+    budgets.teamPageBytes,
+    'B'
+  );
   return rows;
 }
 
@@ -99,7 +105,14 @@ export function render(target, baseline) {
     `首次载入：第二页起首末各 ${target.firstLoad.window} 页均值与相差（门槛 20%，不判定）`,
     r => `${r.firstLoad.firstPagesMeanMs} / ${r.firstLoad.lastPagesMeanMs} ms，${Math.round(r.firstLoad.drift * 100)}%`
   );
-  record('团队页体积：造数之后 / 全部合并之后', r => `${r.teamPage.bytes} B / ${r.teamPage.after?.bytes ?? '—'} B`);
+  record(
+    '团队页体积（响应体）：造数之后 / 全部合并之后',
+    r => `${r.teamPage.responseBytes} B / ${r.teamPage.after?.responseBytes ?? '—'} B`
+  );
+  record(
+    '团队页对象序列化（不判定）：造数之后 / 全部合并之后',
+    r => `${r.teamPage.bytes} B / ${r.teamPage.after?.bytes ?? '—'} B`
+  );
   record(
     '一次推送并合并（改 5 条）的存储增量：配额口径 / 数据库',
     r => `${r.storagePerMerge.quotaBytes} B / ${r.storagePerMerge.databaseBytes} B`

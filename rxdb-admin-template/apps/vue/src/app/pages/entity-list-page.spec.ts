@@ -43,7 +43,7 @@ vi.mock('@aiao/rxdb-model-vue', async () => {
   };
 });
 
-/** 离开实体页要去的页面：工作台里的 `/changes`、本机数据子树里的 `/local/backup`。 */
+/** 离开实体页要去的页面：工作台里的 `/changes`。 */
 const Elsewhere = defineComponent(() => () => h('p', { 'data-testid': 'elsewhere' }));
 
 /** 400 个记录标识：编码后超过放进地址的阈值。 */
@@ -65,16 +65,14 @@ describe('实体页的记录清单与筛选入参（ADMIN-US-238 AC#5、AC#10）
     container?.remove();
   }
 
-  /** 导航到实体页并挂载：工作台的 `/entities/…` 与本机数据子树的 `/local/entities/…` 是同一个页面。 */
+  /** 导航到工作台的实体页 `/entities/…` 并挂载。 */
   async function page(url: string) {
     container = document.body.appendChild(document.createElement('div'));
     router = createRouter({
       history: createMemoryHistory(),
       routes: [
         { path: '/entities/:namespace/:name', component: EntityListPage },
-        { path: '/changes', component: Elsewhere },
-        { path: '/local/entities/:namespace/:name', component: EntityListPage },
-        { path: '/local/backup', component: Elsewhere }
+        { path: '/changes', component: Elsewhere }
       ]
     });
     await router.push(url);
@@ -130,7 +128,7 @@ describe('实体页的记录清单与筛选入参（ADMIN-US-238 AC#5、AC#10）
     expect(container.querySelector('[data-testid="space-entity-show-all"]')).toBeNull();
   });
 
-  describe('工作台与本机数据子树（ADMIN-US-237）', () => {
+  describe('工作台路由（ADMIN-US-237；本机工作台库已下线，ADMIN-US-267）', () => {
     it('工作台路由里：授权已知且没有编辑权时常驻只读说明，有编辑权时没有', async () => {
       enterWorkbench('viewer', ['read']);
       await page('/entities/assets/Asset');
@@ -159,27 +157,6 @@ describe('实体页的记录清单与筛选入参（ADMIN-US-238 AC#5、AC#10）
         await nextTick();
         expect(container.querySelector('[data-testid="elsewhere"]')).not.toBeNull();
         expect(sink).toHaveBeenLastCalledWith(false);
-      } finally {
-        unregister();
-      }
-    });
-
-    it('本机数据子树里：不报未保存状态，也没有只读说明（位置信号是工作台也一样）', async () => {
-      enterWorkbench('viewer', ['read']);
-      const sink = vi.fn<(dirty: boolean) => void>();
-      const unregister = registerSpaceUnsavedSink(sink);
-      try {
-        await page('/local/entities/assets/Asset');
-        container.querySelector<HTMLButtonElement>('[data-testid="entity-list-dirty"]')?.click();
-        await nextTick();
-        expect(container.querySelector('[data-unsaved-input]')).toBeNull();
-        expect(container.querySelector('[data-testid="space-entity-readonly"]')).toBeNull();
-
-        // 离开页面也不报：本机数据子树里没有协作界面可报
-        await router.push('/local/backup');
-        await nextTick();
-        expect(container.querySelector('[data-testid="elsewhere"]')).not.toBeNull();
-        expect(sink).not.toHaveBeenCalled();
       } finally {
         unregister();
       }
@@ -217,7 +194,7 @@ describe('实体页的记录清单与筛选入参（ADMIN-US-238 AC#5、AC#10）
     it.each([
       { case: '有记录', total: 2, inWorkbench: true, url: '/entities/assets/Asset' },
       { case: '还没数完', total: null, inWorkbench: true, url: '/entities/assets/Asset' },
-      { case: '本机数据子树里', total: 0, inWorkbench: false, url: '/local/entities/assets/Asset' }
+      { case: '位置信号不在工作台里', total: 0, inWorkbench: false, url: '/entities/assets/Asset' }
     ])('$case时没有空态', async ({ total, inWorkbench, url }) => {
       if (inWorkbench) enterWorkbench('editor', ['read', 'edit']);
       counting.total = total;

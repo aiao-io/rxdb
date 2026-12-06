@@ -75,15 +75,12 @@ async function page(url: string) {
   return { harness, root, probe };
 }
 
-/** 工作台的实体页在站点根下，本机数据的在 `/local` 子树里（ADMIN-US-237）；两处是同一个页面，实体列表换成替身。 */
+/** 工作台的实体页在站点根下（ADMIN-US-237；本机工作台库已下线，没有 `/local` 子树，ADMIN-US-267），实体列表换成替身。 */
 function configureEntityRoutes(): void {
   TestBed.configureTestingModule({
     providers: [
       provideZonelessChangeDetection(),
-      provideRouter([
-        { path: 'entities/:namespace/:name', component: EntityListPage },
-        { path: 'local/entities/:namespace/:name', component: EntityListPage }
-      ])
+      provideRouter([{ path: 'entities/:namespace/:name', component: EntityListPage }])
     ]
   });
   TestBed.overrideComponent(EntityListPage, {
@@ -126,7 +123,7 @@ describe('实体页的记录清单与筛选入参（ADMIN-US-238 AC#5、AC#10）
   });
 });
 
-describe('工作台路由与本机数据子树里的同一个页面（ADMIN-US-237、ADMIN-US-238 AC#4）', () => {
+describe('工作台路由里的实体页（ADMIN-US-237、ADMIN-US-238 AC#4）', () => {
   beforeEach(configureEntityRoutes);
   afterEach(() => {
     shellLocation.set({ kind: 'local' });
@@ -160,30 +157,6 @@ describe('工作台路由与本机数据子树里的同一个页面（ADMIN-US-2
       await harness.fixture.whenStable();
       expect(root.querySelector('.page-host')?.getAttribute('data-unsaved-input')).toBe('true');
       expect(sink).toHaveBeenLastCalledWith(true);
-    } finally {
-      unregister();
-    }
-  });
-
-  it('本机数据子树（/local/entities）里：不标未保存、不报给协作界面，也没有只读说明（不读工作台的授权快照）', async () => {
-    const sink = vi.fn<(dirty: boolean) => void>();
-    const unregister = registerSpaceUnsavedSink(sink);
-    shellLocation.set({
-      kind: 'space',
-      teamId: 'team',
-      appId: 'app',
-      name: '工作台',
-      role: 'viewer',
-      permissions: ['read'],
-      loading: false
-    });
-    try {
-      const { harness, root } = await page('/local/entities/assets/Asset');
-      reportDirty(harness, true);
-      await harness.fixture.whenStable();
-      expect(root.querySelector('.page-host')?.hasAttribute('data-unsaved-input')).toBe(false);
-      expect(root.querySelector('[data-testid="space-entity-readonly"]')).toBeNull();
-      expect(sink).not.toHaveBeenCalled();
     } finally {
       unregister();
     }
@@ -238,7 +211,7 @@ describe('工作台实体页的空态（ADMIN-US-240 AC#2）', () => {
   it.each([
     { case: '有记录', total: 2, inWorkbench: true, url: '/entities/assets/Asset' },
     { case: '还没数完', total: null, inWorkbench: true, url: '/entities/assets/Asset' },
-    { case: '本机数据子树里', total: 0, inWorkbench: false, url: '/local/entities/assets/Asset' }
+    { case: '位置信号还不是工作台', total: 0, inWorkbench: false, url: '/entities/assets/Asset' }
   ])('$case时没有空态', async ({ total, inWorkbench, url }) => {
     if (inWorkbench) enterWorkbench('editor', ['read', 'edit']);
     counting.total = total;

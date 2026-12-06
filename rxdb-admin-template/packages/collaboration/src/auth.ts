@@ -2,9 +2,9 @@
  * 全局认证的轻量入口（`@rxdb-admin-template/collaboration/auth`）：全局登录会话、登录页、顶栏账号菜单与回跳地址校验。
  * 三端应用的外壳（路由守卫、顶栏）在首屏就要用到它们，从这里导入不会把团队协作的其余代码带进首屏。
  */
+export { followSessionAccount, type AccountFollowHandlers, type FollowedSession } from './client/account-follow.js';
 export { mountAccount, type AccountMenuOptions } from './client/account-menu.js';
 export { carriesInvitation } from './client/invitation-link.js';
-export { mountLocalDataBanner, type LocalDataBannerOptions } from './client/local-data-banner.js';
 export { mountLogin, type LoginPageOptions } from './client/login-page.js';
 export { loginUrl } from './client/login-url.js';
 export { mountPushableBadge, type PushableBadgeModule, type PushableBadgeOptions } from './client/pushable-badge.js';
@@ -34,12 +34,8 @@ export {
   deliveredSpaceRoutes,
   encodeSpaceId,
   filterSpaceMenu,
-  isLocalDataPath,
   isWorkbenchPath,
   legacyWorkbenchPath,
-  localDataPath,
-  localDataRoot,
-  opensLocalLibraryOnEntry,
   pickWorkbench,
   retiredSpaceRoutes,
   sameSpace,

@@ -69,8 +69,8 @@ export interface WorkbenchSearchOptions {
   readonly remember: (query: string) => void;
   /** 搜索暂不可用时的重试：带搜索插件重开工作台副本 */
   readonly retry: () => void;
-  /** 每页条数，默认 20 */
-  readonly pageSize?: number;
+  /** 每页条数（宿主的「搜索每页条数」偏好），默认 20；变了即按同一关键词重查（经 `subscribe` 通知） */
+  readonly pageSize?: () => number;
   readonly translate?: Translate;
   readonly subscribeLanguage?: (listener: () => void) => () => void;
 }
@@ -82,6 +82,9 @@ interface Live {
   readonly position: string;
   readonly subscription: Subscription;
 }
+
+/** 默认每页条数。 */
+const defaultPageSize = 20;
 
 /**
  * 挂载工作台的搜索页。
@@ -126,7 +129,8 @@ export function mountWorkbenchSearch(host: HTMLElement, options: WorkbenchSearch
     hasMore = false;
   };
   const attach = (engine: WorkbenchSearchEngine, position: string) => {
-    const handle = engine.search('', { debounce: 300, pageSize: options.pageSize ?? 20, snippetLength: 64 });
+    const pageSize = options.pageSize?.() ?? defaultPageSize;
+    const handle = engine.search('', { debounce: 300, pageSize, snippetLength: 64 });
     const subscription = handle.results$.subscribe(next => {
       hits = next;
       renderResults();
@@ -156,7 +160,8 @@ export function mountWorkbenchSearch(host: HTMLElement, options: WorkbenchSearch
   const follow = () => {
     const availability = options.availability();
     const engine = availability.state === 'ready' ? availability.engine : null;
-    const position = engine ? options.position() : '';
+    // 每页条数并进位置：偏好变了同样换一个句柄、按同一关键词重查
+    const position = engine ? `${options.position()}|${options.pageSize?.() ?? defaultPageSize}` : '';
     if (live?.engine === engine && live?.position === position) {
       renderStatic();
       return;

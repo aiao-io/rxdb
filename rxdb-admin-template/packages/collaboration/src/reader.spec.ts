@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
 import { readPageSize, supabaseReadSource, type Filter, type ReadSource, type RowQuery } from './read-source.js';
 import { CollaborationReader } from './reader.js';
+import { noticeOf, prOf, taskOf, type NoticeRow, type PrRow, type SucceededTaskRow } from './rows.js';
 
 type Row = Record<string, unknown>;
 const matches = (row: Row, where: Readonly<Record<string, Filter>>) =>
@@ -10,12 +11,73 @@ const matches = (row: Row, where: Readonly<Record<string, Filter>>) =>
     : 'in' in filter ? filter.in.includes(String(row[column]))
     : Number(row[column]) < filter.lt
   );
+/** 两个字符串数组逐项相同。 */
+const sameList = (value: unknown, expected: readonly unknown[]) =>
+  Array.isArray(value) && value.length === expected.length && value.every((item, index) => item === expected[index]);
+/**
+ * 团队页三个窗口的读取函数（迁移 `202612090248_team_page_windows.sql`）的内存替身：与 SQL 同一个口径从投影行里按 seq 倒序取游标之前的
+ * 一窗，并按同一份紧凑约定省去列——顶层为空的列、团队与应用；变更请求的目标、空说明与正好只有作者的订阅名单；分支的所有者与正好只有
+ * 当前所有者的两份名单；通知的收件人。分支按当前所有者（入参）取，通知只取调用者 `caller` 的。
+ */
+function windowFunctions(tables: Record<string, Row[]>, caller: string): Record<string, (args: Row) => unknown> {
+  const page = (rows: readonly Row[], args: Row) =>
+    rows
+      .filter(row => args['p_before'] === null || Number(row['seq']) < Number(args['p_before']))
+      .sort((a, b) => Number(b['seq']) - Number(a['seq']))
+      .slice(0, Number(args['p_limit']));
+  const compact = (row: Row, omitted: (key: string, value: unknown) => boolean) =>
+    Object.fromEntries(
+      Object.entries(row).filter(
+        ([key, value]) =>
+          value !== null && value !== undefined && !['team_id', 'app_id'].includes(key) && !omitted(key, value)
+      )
+    );
+  return {
+    admin_pr_page: args =>
+      page(tables['admin_prs'] ?? [], args).map(row =>
+        compact(
+          row,
+          (key, value) =>
+            key === 'target' ||
+            (key === 'description' && value === '') ||
+            (key === 'subscribers' && sameList(value, [row['author_id']]))
+        )
+      ),
+    admin_task_page: args =>
+      page(
+        (tables['admin_tasks'] ?? []).filter(row => row['owner_id'] === args['p_owner_id']),
+        args
+      ).map(row =>
+        compact(
+          row,
+          (key, value) =>
+            key === 'owner_id' ||
+            ((key === 'past_owners' || key === 'version_authors') && sameList(value, [row['owner_id']]))
+        )
+      ),
+    admin_notice_page: args =>
+      page(
+        (tables['admin_notifications'] ?? []).filter(row => row['user_id'] === caller),
+        args
+      ).map(row => compact(row, key => key === 'user_id'))
+  };
+}
 /**
  * 内存里的只读投影：按与 PostgREST 相同的语义执行筛选、排序、偏移与条数上限（上限取 {@link readPageSize}），
- * 并记下每次查询，用来断言读取的顺序、范围与分页。读取函数按名字给出固定结果。
+ * 并记下每次查询（读取函数连同入参），用来断言读取的顺序、范围与分页。读取函数按名字给出固定结果；团队页三个窗口的读取函数缺省按
+ * {@link windowFunctions} 从同一份投影行里取（通知的调用者为 `caller`）。
  */
-function memorySource(tables: Record<string, Row[]>, functions: Record<string, (args: Row) => unknown> = {}) {
-  const queries: { view: string; query: RowQuery | { count: Readonly<Record<string, Filter>> } }[] = [];
+function memorySource(
+  tables: Record<string, Row[]>,
+  functions: Record<string, (args: Row) => unknown> = {},
+  caller = 'alice'
+) {
+  const queries: {
+    view: string;
+    query: RowQuery | { count: Readonly<Record<string, Filter>> };
+    args?: Row;
+  }[] = [];
+  const answers = { ...windowFunctions(tables, caller), ...functions };
   const source: ReadSource = {
     async rows<T extends object>(view: string, query: RowQuery) {
       queries.push({ view, query });
@@ -36,13 +98,17 @@ function memorySource(tables: Record<string, Row[]>, functions: Record<string, (
       return (tables[view] ?? []).filter(row => matches(row, where)).length;
     },
     async call<T>(fn: string, args: Readonly<Record<string, unknown>>) {
-      queries.push({ view: fn, query: { columns: [], where: {} } });
-      return (functions[fn]?.({ ...args }) ?? null) as T | null;
+      queries.push({ view: fn, query: { columns: [], where: {} }, args: { ...args } });
+      return (answers[fn]?.({ ...args }) ?? null) as T | null;
     }
   };
   return { source, queries };
 }
+/** 某个读取函数被调用时的入参，按调用顺序。 */
+const callsOf = (queries: ReturnType<typeof memorySource>['queries'], fn: string) =>
+  queries.filter(entry => entry.view === fn).map(entry => entry.args);
 const scope = { team_id: 'team', app_id: 'assets' };
+const scopeFilter = { team_id: { eq: 'team' }, app_id: { eq: 'assets' } };
 const workspace = { teamId: 'team', appId: 'assets', name: 'Team' };
 const workspaceRow = {
   ...scope,
@@ -84,7 +150,7 @@ const task = (id: string, seq: number, owner = 'alice') => ({
   id,
   name: id,
   owner_id: owner,
-  base: null,
+  base: `${id}-base`,
   origin_task_id: null,
   head: `${id}-head`,
   seq,
@@ -176,9 +242,18 @@ describe('团队页只读取团队页需要的元数据，窗口外的不读', (
       earlier: true,
       unread: 2
     });
+    // 三个窗口经读取函数取（迁移 202612090248）：各多取一条判断窗口之外还有没有；分支按当前所有者取
+    const args = { p_team_id: 'team', p_app_id: 'assets', p_before: null };
+    expect(callsOf(queries, 'admin_pr_page')).toEqual([{ ...args, p_limit: 3 }]);
+    expect(callsOf(queries, 'admin_task_page')).toEqual([{ ...args, p_owner_id: 'alice', p_limit: 2 }]);
+    expect(callsOf(queries, 'admin_notice_page')).toEqual([{ ...args, p_limit: 3 }]);
+    // 投影只用来按标识补读窗口之外的来源任务与给未读计数，不再经投影取窗口
     const tasks = queries.filter(entry => entry.view === 'admin_tasks').map(entry => entry.query as RowQuery);
-    expect(tasks[0].where).toMatchObject({ owner_id: { eq: 'alice' } });
-    expect(tasks[1].where).toMatchObject({ id: { in: ['task-a', 'task-c'] } });
+    expect(tasks.map(query => query.where)).toEqual([{ ...scopeFilter, id: { in: ['task-a', 'task-c'] } }]);
+    expect(queries.filter(entry => entry.view === 'admin_prs')).toEqual([]);
+    expect(queries.filter(entry => entry.view === 'admin_notifications').map(entry => entry.query)).toEqual([
+      { count: { ...scopeFilter, read: { eq: false } } }
+    ]);
   });
   it('工作区行读不到（不是成员、被撤权或工作区不存在）即按无权访问处理', async () => {
     const reader = new CollaborationReader(() => memorySource({ admin_workspaces: [] }).source);
@@ -250,13 +325,12 @@ describe('团队页只读取团队页需要的元数据，窗口外的不读', (
         String(window)
       ).toEqual(expected);
       expect(team.earlier.prs, String(window)).toBe(earlier);
-      const pages = queries.filter(entry => entry.view === 'admin_prs').map(entry => entry.query as RowQuery);
       expect(
-        pages.map(query => [query.where['seq'], query.limit]),
+        callsOf(queries, 'admin_pr_page').map(args => [args?.['p_before'], args?.['p_limit']]),
         String(window)
       ).toEqual([
-        [undefined, readPageSize],
-        [{ lt: 5 }, Math.min(readPageSize, window + 1 - readPageSize)]
+        [null, readPageSize],
+        [5, Math.min(readPageSize, window + 1 - readPageSize)]
       ]);
     }
   });
@@ -297,6 +371,109 @@ describe('团队页只读取团队页需要的元数据，窗口外的不读', (
     });
     expect(inWindow.prs.map(item => item.id)).toEqual(['pr-3', 'pr-4']);
     expect(byId()).toEqual([]);
+  });
+  it('三个窗口的读取函数省去的列按约定还原（ADMIN-US-248 AC#1 团队页体积）：模型与按投影行转出的逐项相同，空值、空说明、只有作者的订阅名单、只有所有者的两份名单、所有者与收件人都还原；不是缺省值的照原样', async () => {
+    const prs = [
+      pr('plain', 1, 'mine'),
+      {
+        ...pr('busy', 2, 'moved'),
+        author_id: 'bob',
+        description: '说明\n第二行',
+        candidate_id: 'cand',
+        subscribers: ['bob', 'alice'],
+        auto_merge_by: 'carol',
+        auto_merge_generation: 3,
+        auto_merge_source: 'moved-head'
+      },
+      { ...pr('quiet', 3, 'mine'), subscribers: [] }
+    ];
+    const tasks = [
+      task('mine', 1),
+      {
+        ...task('moved', 2),
+        past_owners: ['alice', 'bob'],
+        version_authors: ['bob'],
+        succeeded_from: 'old',
+        origin_base: 'root',
+        succeeded_by: 'next',
+        archived_at: '10',
+        deleted_at: 20,
+        state_revision: 4,
+        state_changed_at: '30',
+        state_changed_by: 'bob',
+        transfer_to: 'carol',
+        transfer_by: 'alice',
+        transfer_at: '40'
+      },
+      { ...task('empty', 3), version_authors: [] }
+    ];
+    const notices = [
+      {
+        ...scope,
+        id: 'n1',
+        user_id: 'alice',
+        pr_id: 'busy',
+        thread_id: 't',
+        candidate_id: 'cand',
+        read: false,
+        at: 5,
+        kind: 'mentioned',
+        details: { actorId: 'bob' },
+        seq: 1
+      },
+      {
+        ...scope,
+        id: 'n2',
+        user_id: 'alice',
+        pr_id: null,
+        thread_id: null,
+        candidate_id: null,
+        read: true,
+        at: '6',
+        kind: 'member-left',
+        details: { userId: 'dan', email: 'd***@example.test', branches: 1, requests: 0, removedBy: null },
+        seq: 2
+      }
+    ];
+    const { source } = memorySource({
+      admin_workspaces: [workspaceRow],
+      admin_members: [member('alice', 1)],
+      admin_invitations: [],
+      admin_prs: prs,
+      admin_tasks: tasks,
+      admin_notifications: notices
+    });
+    const team = await new CollaborationReader(() => source).team(workspace, 'alice', {
+      prs: 10,
+      tasks: 10,
+      notices: 10,
+      taskIds: [],
+      prIds: []
+    });
+    expect(team.prs).toEqual(prs.map(row => prOf(row as PrRow)));
+    expect(team.tasks).toEqual(tasks.map(row => taskOf(row as SucceededTaskRow)));
+    expect(team.notices.notices).toEqual(notices.map(row => noticeOf(row as NoticeRow)));
+    // 详情原样带上：详情里的空值不当作省去的列
+    expect(team.notices.notices[1].details).toHaveProperty('removedBy', null);
+  });
+  it('窗口的读取函数返回 NULL（不是成员或已被撤权）即按无权访问处理，不当作空窗口', async () => {
+    for (const fn of ['admin_pr_page', 'admin_task_page', 'admin_notice_page']) {
+      const { source } = memorySource({ admin_workspaces: [workspaceRow] }, { [fn]: () => null });
+      await expect(
+        new CollaborationReader(() => source).team(workspace, 'alice', {
+          prs: 1,
+          tasks: 1,
+          notices: 1,
+          taskIds: [],
+          prIds: []
+        }),
+        fn
+      ).rejects.toMatchObject({ code: 'forbidden' });
+    }
+    const { source } = memorySource({}, { admin_notice_page: () => null });
+    await expect(new CollaborationReader(() => source).notices(workspace, 'alice', 1)).rejects.toMatchObject({
+      code: 'forbidden'
+    });
   });
 });
 
@@ -1639,7 +1816,7 @@ describe('变更请求分页读取（ADMIN-US-265「我发起的」「全部」�
       code: 'invalid'
     });
     expect(calls).toEqual([]);
-    const denied = new CollaborationReader(() => memorySource({}).source);
+    const denied = new CollaborationReader(() => memorySource({}, { admin_pr_page: () => null }).source);
     await expect(denied.prPage(workspace, { authorId: null, before: null, limit: 10 })).rejects.toMatchObject({
       code: 'forbidden'
     });

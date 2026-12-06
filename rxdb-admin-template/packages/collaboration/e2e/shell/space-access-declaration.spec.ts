@@ -52,7 +52,7 @@ async function expectDirect(page: Page, path: string, role: RoleId, allowed: boo
 
 for (const role of ['viewer', 'reviewer', 'editor', 'merger', 'admin'] as const satisfies readonly RoleId[])
   test(
-    `${roleLabel(role)}：为实体菜单「里程碑」与登记的自定义页面声明合并权之后，侧栏与直达按声明显隐，无权时写明需要合并者；本机库子树不读声明（AC#6，按 D-30 只在 React 上验收）`,
+    `${roleLabel(role)}：为实体菜单「里程碑」与登记的自定义页面声明合并权之后，侧栏与直达按声明显隐，无权时写明需要合并者；原本机库地址落到工作台、同样按声明（AC#6，按 D-30 只在 React 上验收）`,
     bilingual,
     async ({ page, request }) => {
       test.slow();
@@ -72,16 +72,15 @@ for (const role of ['viewer', 'reviewer', 'editor', 'merger', 'admin'] as const 
       await expectDirect(page, pagePath, role, allowed, () =>
         expect(page.getByTestId('e2e-fixture-page')).toBeVisible({ timeout: 20_000 })
       );
-      // 本机库子树（本机工作台库下线之前）：不读声明，「里程碑」的菜单与实体页照常
+      // 本机工作台库已下线（ADMIN-US-267）：账号菜单没有本机数据的入口，原本机库的实体页地址落到工作台的同名页面、照样按声明放行或拦下
       await accountMenu(page).click();
-      await page.getByTestId('account-local-data').click();
-      await expect(page).toHaveURL(/\/local(\/|$)/);
-      const localEntity = page.locator('[data-testid="entity-nav-link"][href$="/local/entities/planning/Milestone"]');
-      await expect(localEntity).toHaveCount(1);
-      await localEntity.click();
-      await expect(page).toHaveURL(/\/local\/entities\/planning\/Milestone$/);
-      await expect(page.getByRole('button', { name: t('+ 新增'), exact: true })).toBeVisible({ timeout: 20_000 });
-      await expect(deniedPage(page)).toHaveCount(0);
+      await expect(page.getByTestId('account-local-data')).toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await page.goto(`/local${entityPath}`);
+      await expect.poll(() => new URL(page.url()).pathname).toBe(entityPath);
+      await enterWorkbench(page);
+      if (allowed) await expect(deniedPage(page)).toHaveCount(0);
+      else await expect(deniedPage(page)).toHaveAttribute('data-reason', 'missing-permission', { timeout: 20_000 });
     }
   );
 

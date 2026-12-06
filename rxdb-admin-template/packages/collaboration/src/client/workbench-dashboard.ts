@@ -36,7 +36,15 @@ export interface WorkbenchDashboardData {
   readonly pendingReview: number | null;
   /** 「待我审核」一项随功能权限表的「浏览变更请求」行显隐 */
   readonly reviewVisible: boolean;
+  /** 快捷操作里的「备份」随功能权限表的「备份」行显隐（ADMIN-US-268 的导出页） */
+  readonly backupVisible: boolean;
   readonly online: boolean;
+}
+
+/** 快捷操作里宿主给出的一个入口（如样例应用的「管理资产」）：文案已按当前语言翻译，地址是站点根下的工作台页面。 */
+export interface DashboardLink {
+  readonly label: string;
+  readonly path: string;
 }
 
 /** 挂载概览的选项。 */
@@ -48,6 +56,8 @@ export interface WorkbenchDashboardOptions {
   readonly position: () => string;
   readonly subscribe: (listener: () => void) => () => void;
   readonly navigate: (path: string) => void;
+  /** 宿主给出的快捷入口，排在「搜索记录」之前；每次重绘重新读取（语言切换后文案跟着换） */
+  readonly links?: () => readonly DashboardLink[];
   readonly translate?: Translate;
   readonly subscribeLanguage?: (listener: () => void) => () => void;
 }
@@ -94,9 +104,58 @@ export function mountWorkbenchDashboard(host: HTMLElement, options: WorkbenchDas
     const focused = host.querySelector<HTMLElement>(':focus')?.dataset['focusKey'];
     const page = element('div', '', 'flex flex-col gap-6');
     page.dataset['testid'] = 'dashboard-page';
-    page.append(element('h1', '概览', 'text-xl font-semibold'), metrics(data), statusSection(data));
+    page.append(header(data), metrics(data), statusSection(data), quickActions(data));
     host.replaceChildren(page);
     if (focused) host.querySelector<HTMLElement>(`[data-focus-key="${focused}"]`)?.focus();
+  }
+  /** 标题与工作台副本的连接状态（副本打开即已连接）。 */
+  function header(data: WorkbenchDashboardData): HTMLElement {
+    const node = element('div', '', 'flex flex-wrap items-center justify-between gap-3');
+    const status = element('span', data.entities ? '数据库已连接' : '正在连接数据库…', 'text-sm text-base-content/70');
+    status.dataset['testid'] = 'dashboard-connection-status';
+    status.setAttribute('role', 'status');
+    node.append(element('h1', '概览', 'text-xl font-semibold'), status);
+    return node;
+  }
+  /** 统计卡之下的记录总数与空态：各实体的计数都到齐之后才给出。 */
+  function totals(entities: readonly WorkbenchEntity[]): HTMLElement[] {
+    const values = entities.map(entity => counts.get(keyOf(entity)));
+    if (values.some(value => value === undefined)) return [];
+    const total = values.reduce<number>((sum, value) => sum + (value ?? 0), 0);
+    const line = element('p', tx('记录总数：{v0}', { v0: total }), 'text-sm text-base-content/70', true);
+    line.dataset['testid'] = 'dashboard-total';
+    if (total > 0) return [line];
+    const empty = element('section', '', 'flex flex-col gap-2 rounded-box bg-base-200 p-5');
+    empty.dataset['testid'] = 'dashboard-empty';
+    empty.append(
+      element('h2', '当前分支还没有记录', 'font-semibold'),
+      element('p', '在实体页用「+ 新增」录入，统计卡会随数据变化自动更新', 'text-sm text-base-content/70')
+    );
+    return [line, empty];
+  }
+  /** 快捷操作：宿主给出的入口、「搜索记录」与「备份」（有备份权限时，ADMIN-US-268 的导出页）。 */
+  function quickActions(data: WorkbenchDashboardData): HTMLElement {
+    const node = element('section', '', 'flex flex-col gap-3');
+    node.dataset['testid'] = 'dashboard-quick-actions';
+    const row = element('div', '', 'flex flex-wrap gap-2');
+    const entries = [
+      ...(options.links?.() ?? []).map(link => ({ ...link, literal: true })),
+      { label: '搜索记录', path: workbenchPath('search'), literal: false },
+      ...(data.backupVisible ? [{ label: '备份', path: workbenchPath('backup'), literal: false }] : [])
+    ];
+    row.append(...entries.map(entry => quickLink(entry.label, entry.path, entry.literal)));
+    node.append(element('h2', '快捷操作', 'text-base font-semibold'), row);
+    return node;
+  }
+  function quickLink(label: string, path: string, literal: boolean): HTMLElement {
+    const link = element('a', label, 'btn btn-sm', literal);
+    link.href = path;
+    link.dataset['focusKey'] = `quick-${path}`;
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      options.navigate(path);
+    });
+    return link;
   }
   function metrics(data: WorkbenchDashboardData): HTMLElement {
     const node = element('section', '', 'flex flex-col gap-3');
@@ -111,7 +170,7 @@ export function mountWorkbenchDashboard(host: HTMLElement, options: WorkbenchDas
     }
     const grid = element('div', '', 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3');
     grid.append(...data.entities.map(card));
-    node.append(grid);
+    node.append(grid, ...totals(data.entities));
     return node;
   }
   function opening(data: WorkbenchDashboardData): HTMLElement {

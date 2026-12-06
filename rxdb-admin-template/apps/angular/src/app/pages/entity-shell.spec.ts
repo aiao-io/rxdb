@@ -22,7 +22,7 @@ class EntityListStub {}
 @Component({ selector: 'app-other-stub', template: '' })
 class OtherStub {}
 
-describe('实体壳页的重定向（ADMIN-US-238；ADMIN-US-237 站点根与 /local 子树）', () => {
+describe('实体壳页的重定向（ADMIN-US-238；ADMIN-US-237 站点根）', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -33,11 +33,6 @@ describe('实体壳页的重定向（ADMIN-US-238；ADMIN-US-237 站点根与 /l
             component: EntityShell,
             children: [{ path: ':namespace/:name', component: EntityListStub }]
           },
-          {
-            path: 'local/entities',
-            component: EntityShell,
-            children: [{ path: ':namespace/:name', component: EntityListStub }]
-          },
           { path: 'other', component: OtherStub }
         ])
       ]
@@ -45,14 +40,11 @@ describe('实体壳页的重定向（ADMIN-US-238；ADMIN-US-237 站点根与 /l
   });
   afterEach(() => TestBed.resetTestingModule());
 
-  it('没有子路由时去第一个可见实体；工作台在 /entities，本机数据在 /local/entities', async () => {
+  it('没有子路由时去工作台 /entities 下的第一个可见实体', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/entities');
     await harness.fixture.whenStable();
     expect(TestBed.inject(Router).url).toBe('/entities/assets/Asset');
-    await harness.navigateByUrl('/local/entities');
-    await harness.fixture.whenStable();
-    expect(TestBed.inject(Router).url).toBe('/local/entities/assets/Asset');
   });
 
   it('壳页沿用同一个实例时（从实体列表回到 /entities，如接受邀请后回到站点根）照样去第一个实体，保留查询与片段', async () => {

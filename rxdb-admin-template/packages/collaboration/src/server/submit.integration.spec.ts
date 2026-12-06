@@ -316,7 +316,7 @@ describe('一步送审：并发与同一事务内重算（ADMIN-US-262 步骤一
     const asEditor = (data: Record<string, unknown>) =>
       repository.operation(editor, seed.teamId, seed.appId, command(data));
     const notices = async (who: Identity) =>
-      (await new CollaborationReader(() => pgReadSource(pool, who.id)).notices(workspace, 50)).notices.map(notice => ({
+      (await new CollaborationReader(() => pgReadSource(pool, who.id)).notices(workspace, who.id, 50)).notices.map(notice => ({
         kind: notice.kind,
         prId: notice.prId,
         userId: notice.userId

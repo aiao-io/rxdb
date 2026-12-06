@@ -15,6 +15,20 @@ import { taskCommit, unitsOf } from '../commit.testing.js';
 import type { Command, Commit, Identity, Permission, Records, Resolution, Stage } from '../model.js';
 import { CollaborationReader, type ExchangeBranch } from '../reader.js';
 import { rolePresets } from '../roles.js';
+import {
+  noticeOf,
+  noticeRowOf,
+  prOf,
+  prRowOf,
+  taskOf,
+  taskRowOf,
+  type NoticePageRow,
+  type NoticeRow,
+  type PrPageRow,
+  type PrRow,
+  type SucceededTaskRow,
+  type TaskPageRow
+} from '../rows.js';
 import { recordKeys } from '../schema.js';
 import { assetSchema, diffAssets } from '../schema.testing.js';
 import { mergeMessage } from './governance.js';
@@ -189,7 +203,11 @@ const functions: [name: string, args: (head: string) => string][] = [
   ['admin_audit_page', () => 'NULL, 10'],
   ['admin_audit_page', () => `NULL, 10, NULL, NULL, ARRAY['invite', 'accept_invite']`],
   ['admin_audit_page', () => `NULL, 10, NULL, NULL, NULL, '${admin.id}'`],
-  ['admin_audit_page', () => `NULL, 10, NULL, NULL, ARRAY['policy'], '${admin.id}'`]
+  ['admin_audit_page', () => `NULL, 10, NULL, NULL, ARRAY['policy'], '${admin.id}'`],
+  // 团队页三个窗口（迁移 202612090248，ADMIN-US-248 AC#1）：先判定成员资格，再按 seq 倒序带上限地走索引
+  ['admin_pr_page', () => 'NULL, 10'],
+  ['admin_task_page', () => `'${admin.id}', NULL, 10`],
+  ['admin_notice_page', () => 'NULL, 10']
 ];
 let sharedHead = '';
 /** 共享分支的根（初始化时写下的 baseline 提交）。 */
@@ -1703,7 +1721,7 @@ describe('ADMIN-US-265 待我审核的读取函数（admin_review_inbox）与 ap
     const call = 'SELECT public.admin_pr_page($1, $2, NULL, $3, NULL) AS value';
     expect(await attempt('anon', call, [...scoped, 10])).toMatch(/permission denied/);
     await expect(
-      as(people.reviewer, client => client.query(call, [...scoped, 102]))
+      as(people.reviewer, client => client.query(call, [...scoped, 501]))
     ).rejects.toMatchObject({ code: '22023' });
   }, 60000);
 
@@ -1725,4 +1743,147 @@ describe('ADMIN-US-265 待我审核的读取函数（admin_review_inbox）与 ap
     expect(await value(people.viewer)).toBeNull();
     expect(await reader(people.viewer).reviewInbox(entry)).toEqual([]);
   }, 60000);
+});
+
+describe('ADMIN-US-248 AC#1 团队页三个窗口的读取函数（admin_pr_page、admin_task_page、admin_notice_page）', () => {
+  const args = [own.teamId, own.appId];
+  /** 投影的全部列（与读取函数交回的列名相同），按 seq 倒序；比对用，不经读取层。 */
+  const viewRows = async <T extends pg.QueryResultRow>(who: Identity, relation: string, extra = '') =>
+    as(
+      who,
+      async client =>
+        (
+          await client.query<T>(
+            `SELECT * FROM public.${relation} WHERE team_id = $1 AND app_id = $2 ${extra} ORDER BY seq DESC`,
+            args
+          )
+        ).rows
+    );
+  /** 投影行去掉团队、应用与投影另算的列，bigint 统一成数字（驱动把 bigint 读成字符串，读取函数交回 JSON 数字）。 */
+  const comparable = (row: object, drop: readonly string[] = []) =>
+    Object.fromEntries(
+      Object.entries(row)
+        .filter(([key]) => !['team_id', 'app_id', ...drop].includes(key))
+        .map(([key, value]) => [key, typeof value === 'string' && /^(seq|.*_at|at)$/.test(key) ? Number(value) : value])
+    );
+  const page = <T>(who: Identity, sql: string, params: unknown[]) =>
+    as(who, async client => (await client.query<{ value: T[] | null }>(sql, params)).rows[0].value);
+
+  it('变更请求：成员与只读成员读到与投影相同的行（按约定还原），按 seq 倒序、游标之前、带上限；目标、空说明与只有作者的订阅名单省去', async () => {
+    const sql = 'SELECT public.admin_pr_page($1, $2, $3, $4) AS value';
+    for (const who of [admin, reviewer]) {
+      const expected = (await viewRows<PrRow & { seq: string }>(who, 'admin_prs')).map(row => comparable(row));
+      const rows = (await page<PrPageRow>(who, sql, [...args, null, 500]))!;
+      expect(rows.map(row => comparable(prRowOf(row)))).toEqual(expected);
+      expect(rows.every(row => !('target' in row) && !('team_id' in row) && !('auto_merge_by' in row))).toBe(true);
+      const [newest] = rows;
+      expect(await page<PrPageRow>(who, sql, [...args, newest.seq, 500])).toEqual(rows.slice(1));
+      expect(await page<PrPageRow>(who, sql, [...args, null, 1])).toEqual(rows.slice(0, 1));
+    }
+  });
+
+  it('分支：按当前所有者取，移交来的分支（当前所有者不是登记所有者）也在、移交走的不在，与投影按 owner_id 筛的相同；两份名单只有当前所有者时省去', async () => {
+    const sql = 'SELECT public.admin_task_page($1, $2, $3, $4, $5) AS value';
+    const owned = async (who: Identity, owner: Identity) =>
+      (await page<TaskPageRow>(who, sql, [...args, owner.id, null, 500]))!.map(row =>
+        comparable(taskRowOf(row, owner.id))
+      );
+    const expected = async (who: Identity, owner: Identity) =>
+      (await viewRows<SucceededTaskRow & { seq: string }>(who, 'admin_tasks', `AND owner_id = '${owner.id}'`)).map(
+        row => comparable(row, ['deleted', 'in_archive'])
+      );
+    expect(await owned(reviewer, admin)).toEqual(await expected(reviewer, admin));
+    expect((await owned(reviewer, admin)).map(row => row['id'])).toEqual(expect.arrayContaining(['task-2', 'task']));
+    const raw = (await page<TaskPageRow>(admin, sql, [...args, admin.id, null, 500]))!;
+    const plain = raw.filter(row => row.id === 'task' || row.id === 'task-2');
+    expect(plain.every(row => !('owner_id' in row) && !('past_owners' in row) && !('archived_at' in row))).toBe(true);
+    // 「task」移交给审核者（与接收移交写下的一样：当前所有者换人、历任所有者并入接收方），在同一个事务里读完即回滚
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query(
+        `UPDATE admin_private.task_states SET owner_id = $3,
+           past_owners = ARRAY(SELECT DISTINCT unnest(past_owners || ARRAY[$3]) ORDER BY 1)
+         WHERE team_id = $1 AND app_id = $2 AND task_id = 'task'`,
+        [...args, reviewer.id]
+      );
+      await client.query('SET LOCAL ROLE authenticated');
+      await client.query(
+        "SELECT set_config('request.jwt.claims', $1, true), set_config('request.jwt.claim.sub', $2, true)",
+        [JSON.stringify({ sub: admin.id, role: 'authenticated', aud: 'authenticated' }), admin.id]
+      );
+      const read = async (owner: Identity) =>
+        (await client.query<{ value: TaskPageRow[] }>(sql, [...args, owner.id, null, 500])).rows[0].value.map(row =>
+          taskRowOf(row, owner.id)
+        );
+      const view = async (owner: Identity) =>
+        (
+          await client.query<{ id: string }>(
+            'SELECT id FROM public.admin_tasks WHERE team_id = $1 AND app_id = $2 AND owner_id = $3 ORDER BY seq DESC',
+            [...args, owner.id]
+          )
+        ).rows.map(row => row.id);
+      const moved = await read(reviewer);
+      expect(moved.map(row => row.id)).toEqual(await view(reviewer));
+      expect(moved.find(row => row.id === 'task')).toMatchObject({ owner_id: reviewer.id });
+      expect([...moved.find(row => row.id === 'task')!.past_owners].sort()).toEqual([admin.id, reviewer.id].sort());
+      const kept = (await read(admin)).map(row => row.id);
+      expect(kept).toEqual(await view(admin));
+      expect(kept).toContain('task-2');
+      expect(kept).not.toContain('task');
+    } finally {
+      await client.query('ROLLBACK');
+      client.release();
+    }
+  });
+
+  it('通知：只读本人的，与投影相同（按约定还原，收件人取调用者）；详情原样', async () => {
+    const sql = 'SELECT public.admin_notice_page($1, $2, $3, $4) AS value';
+    for (const who of [admin, reviewer]) {
+      const expected = (await viewRows<NoticeRow & { seq: string }>(who, 'admin_notifications')).map(row =>
+        comparable(row)
+      );
+      expect(expected.length).toBeGreaterThan(0);
+      const rows = (await page<NoticePageRow>(who, sql, [...args, null, 500]))!;
+      expect(rows.map(row => comparable(noticeRowOf(row, who.id)))).toEqual(expected);
+      expect(rows.every(row => !('user_id' in row) && 'details' in row)).toBe(true);
+    }
+  });
+
+  it('入参不合法报 22023（每页 1～500 行、分支要给所有者）；不可读的身份先读到 NULL，入参不合法也一样', async () => {
+    for (const [sql, params] of [
+      ['SELECT public.admin_pr_page($1, $2, NULL, $3)', [0]],
+      ['SELECT public.admin_pr_page($1, $2, NULL, $3)', [501]],
+      ['SELECT public.admin_notice_page($1, $2, NULL, $3)', [0]],
+      ['SELECT public.admin_task_page($1, $2, $3, NULL, $4)', [admin.id, 501]],
+      ['SELECT public.admin_task_page($1, $2, $3, NULL, $4)', [null, 10]]
+    ] as const) {
+      expect(await attempt(admin, sql, [...args, ...params]), sql).toMatch(/reads 1 to 500/);
+      expect(await attempt(outsider, sql, [...args, ...params]), sql).toBe('ok');
+      expect(await page(outsider, `${sql} AS value`, [...args, ...params]), sql).toBeNull();
+    }
+  });
+
+  it('团队页经读取层读到的窗口与投影一致：同一份夹具上 team() 的变更请求、本人的分支与通知逐项等于投影行转出的模型', async () => {
+    const entry = { ...own, name: 'Matrix' };
+    const team = await new CollaborationReader(() => pgReadSource(pool, admin.id)).team(entry, admin.id, {
+      prs: 50,
+      tasks: 50,
+      notices: 50,
+      taskIds: [],
+      prIds: []
+    });
+    const prs = await viewRows<PrRow & { seq: string }>(admin, 'admin_prs');
+    const notices = await viewRows<NoticeRow & { seq: string }>(admin, 'admin_notifications');
+    const tasks = await viewRows<SucceededTaskRow & { seq: string }>(
+      admin,
+      'admin_tasks',
+      `AND owner_id = '${admin.id}'`
+    );
+    expect(prs.length).toBeLessThan(50);
+    expect(team.prs).toEqual(prs.map(prOf).reverse());
+    expect(team.notices.notices).toEqual(notices.slice(0, 50).map(noticeOf).reverse());
+    expect(team.tasks).toEqual(expect.arrayContaining(tasks.slice(0, 50).map(taskOf)));
+    expect(team.tasks.find(task => task.id === 'task')).toMatchObject({ ownerId: admin.id, pastOwners: [admin.id] });
+  });
 });

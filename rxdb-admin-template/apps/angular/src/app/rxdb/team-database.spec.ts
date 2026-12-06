@@ -17,7 +17,6 @@ import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { appConfig } from '../app-config';
 import { ENTITIES } from '../entities/workbench-entities';
-import { createWorkbenchDatabase } from './setup_rxdb';
 import { createTeamDatabase } from './team-database';
 
 /** 一个团队任务场景的作用域：用户是 UUID，团队与应用是不含冒号的短标识。 */
@@ -117,12 +116,12 @@ describe('团队库工厂', () => {
     });
   });
 
-  it('装 history 与全文搜索插件（ADMIN-US-247），不装 working-tree 与活动索引', () => {
+  it('装 history 与全文搜索插件（ADMIN-US-247），不装 working-tree', () => {
     const database = create();
     expect(database.getPlugins('history')).toHaveLength(1);
     expect(database.getPlugins('search')).toHaveLength(1);
-    // working-tree 由协作包在连接前装上；活动索引只在本机库里（工作台的概览不显示最近活动）
-    for (const name of ['workingTree', 'workbench-activity-index']) expect(database.getPlugins(name)).toEqual([]);
+    // working-tree 由协作包在连接前装上；工作台的概览不显示最近活动，不装活动索引
+    expect(database.getPlugins('workingTree')).toEqual([]);
   });
 
   it('协作包要求不装搜索时（搜索的安装失败后重开，ADMIN-US-247 AC#6）：不装搜索插件，其余照旧', () => {
@@ -138,23 +137,14 @@ describe('团队库工厂', () => {
     expect(await firstValueFrom(database.adapterConnected$('sqlite-wasm'))).toBe(false);
   });
 
-  it('适配器与匿名工作台完全相同：主线程 + IndexedDB，取得适配器不会提前连接空库', async () => {
+  it('适配器是主线程 + IndexedDB（sqlite-wasm，FTS5 可用），取得适配器不会提前连接空库', async () => {
     const team = create();
-    const workbench = createWorkbenchDatabase(appConfig, identityOf(scope));
-    try {
-      const [teamAdapter, workbenchAdapter] = await Promise.all([
-        team.getAdapter('sqlite-wasm'),
-        workbench.getAdapter('sqlite-wasm')
-      ]);
-      expect(teamAdapter.options).toEqual(workbenchAdapter.options);
-      expect(teamAdapter.options.vfs).toBe('idb');
-      expect(teamAdapter.options.wasmUrl).toBe(new URL('sqlite-wasm/wa-sqlite-async.wasm', document.baseURI).href);
-      expect(teamAdapter.options.worker).not.toBe(true);
-      expect(teamAdapter.options.sharedWorker).not.toBe(true);
-      expect(await firstValueFrom(team.adapterConnected$(teamAdapter.name))).toBe(false);
-    } finally {
-      await workbench.destroy();
-    }
+    const teamAdapter = await team.getAdapter('sqlite-wasm');
+    expect(teamAdapter.options.vfs).toBe('idb');
+    expect(teamAdapter.options.wasmUrl).toBe(new URL('sqlite-wasm/wa-sqlite-async.wasm', document.baseURI).href);
+    expect(teamAdapter.options.worker).not.toBe(true);
+    expect(teamAdapter.options.sharedWorker).not.toBe(true);
+    expect(await firstValueFrom(team.adapterConnected$(teamAdapter.name))).toBe(false);
     // 取得适配器会冷导入 SQLite 后端模块（按需加载本身就是设计），全量并行跑时可能超过默认的 5 秒用例时限
   }, 30_000);
 });

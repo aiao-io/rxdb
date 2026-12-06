@@ -2811,7 +2811,7 @@ export class CollaborationController extends EventTarget {
       Promise.all([
         teamChanged ? this.loadTeamRequest(workspace, epoch) : undefined,
         teamChanged ? undefined : this.reader.version(workspace),
-        !teamChanged && noticed ? this.reader.notices(workspace, this.windows.notices) : undefined
+        !teamChanged && noticed ? this.reader.notices(workspace, user.id, this.windows.notices) : undefined
       ]),
       epoch
     );

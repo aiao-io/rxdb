@@ -81,7 +81,7 @@ export const caseMigrations: Readonly<Record<string, CaseFate>> = {
     fate: 'keep',
     file: 'e2e/collaboration.spec.ts',
     title:
-      '工作台与本机数据之间往返：本机数据看不到工作台的修改、没有同步组与 ↑N；回到工作台未推送的修改都在；另一个标签页始终停在工作台；离开工作台后在线成员不显示过期位置；跨团队读取经 RLS 返回空（ADMIN-US-237 AC#3）',
+      '留在工作台（本机数据已下线，ADMIN-US-267）：账号菜单没有本机数据入口，未推送的修改都在；另一个标签页始终停在工作台；关闭工作台的标签页后在线成员不显示过期位置；跨团队读取经 RLS 返回空（ADMIN-US-237 AC#3）',
     by: 'ADMIN-US-237'
   },
   '六项权限独立生效，指定审核人与并行人数门槛不能绕过': {

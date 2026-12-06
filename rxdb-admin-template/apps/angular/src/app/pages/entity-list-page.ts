@@ -5,7 +5,6 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
-  isLocalDataPath,
   locationGrants,
   recordFilterParam,
   recordListOf,
@@ -23,7 +22,7 @@ import { SpaceEmptyStateComponent } from './space-empty-state';
  * 实体列表页：路由参数命名的实体经 rxdb-model 的实体列表渲染，未注册或不可见的实体给出失败态。
  *
  * @remarks
- * 工作台路由里（ADMIN-US-238）同一个页面读写工作台库：列表按实体重建；未保存状态报给协作界面（拦下推送、切换与离开工作台，
+ * 页面读写工作台库（ADMIN-US-238；本机工作台库已下线，ADMIN-US-267）：列表按实体重建；未保存状态报给协作界面（拦下推送、切换与离开工作台，
  * 离开页面前提示），根元素带 `data-unsaved-input`；授权已知且没有编辑权时，列表上方常驻一句只读说明。
  * 地址的 `filter` 参数原样作为初始筛选（用户可以清除）；`records` 参数是暂存的记录清单的键，只列出清单里的记录、写明并给出「显示全部」，
  * 清单已失效（刷新过）时列出全部并提示。该实体一条记录都没有时列表上方有产品空态（ADMIN-US-240）。
@@ -33,7 +32,7 @@ import { SpaceEmptyStateComponent } from './space-empty-state';
   host: { style: 'display: contents' },
   imports: [AssetCategoryCreateComponent, EntityListComponent, SpaceEmptyStateComponent],
   template: ` @if (found()) {
-      <div class="page-host" [attr.data-unsaved-input]="inSpace() && dirty() ? 'true' : null">
+      <div class="page-host" [attr.data-unsaved-input]="dirty() ? 'true' : null">
         @switch (records().kind) {
           @case ('list') {
             <p
@@ -77,27 +76,17 @@ import { SpaceEmptyStateComponent } from './space-empty-state';
           }
         </ng-template>
         @let relationFieldAction = namespace() === 'assets' && name() === 'Asset' ? categoryAction : undefined;
-        @if (inSpace()) {
-          @for (entity of [key()]; track entity) {
-            @if (space(); as here) {
-              <app-space-empty-state [entity]="found()!" [here]="here" />
-            }
-            <rxdb-entity-list
-              [fixedQuery]="fixedQuery()"
-              [initialFilter]="initialFilter()"
-              [name]="name()"
-              [namespace]="namespace()"
-              [relationFieldAction]="relationFieldAction"
-              (dirtyChange)="report($event)"
-            />
+        @for (entity of [key()]; track entity) {
+          @if (space(); as here) {
+            <app-space-empty-state [entity]="found()!" [here]="here" />
           }
-        } @else {
           <rxdb-entity-list
             [fixedQuery]="fixedQuery()"
             [initialFilter]="initialFilter()"
             [name]="name()"
             [namespace]="namespace()"
             [relationFieldAction]="relationFieldAction"
+            (dirtyChange)="report($event)"
           />
         }
       </div>
@@ -135,22 +124,17 @@ export default class EntityListPage {
   });
   readonly t = useI18n().t;
   readonly roleLabel = roleLabel;
-  /** 当前地址在不在工作台路由里（不在本机数据子树里）：未保存状态报给协作界面，只读说明按工作台的授权快照。 */
-  readonly inSpace = computed(() => {
-    this.params();
-    return !isLocalDataPath(this.router.url.split(/[?#]/, 1)[0]);
-  });
-  /** 工作台里的位置（ADMIN-US-240 的空态按它判定有没有编辑权）；本机数据子树里与不在工作台时为 null。 */
+  /** 工作台里的位置（ADMIN-US-240 的空态按它判定有没有编辑权）；不在工作台时为 null。 */
   readonly space = computed(() => {
     const here = this.here();
-    return this.inSpace() && here.kind === 'space' ? here : null;
+    return here.kind === 'space' ? here : null;
   });
   /**
    * 「写数据」行判为缺权限时的角色（ADMIN-US-242：查功能权限表）：常驻只读说明；授权未知时由实体列表的「还没取到授权」提示条负责。
    */
   readonly readonly = computed(() => {
     const here = this.here();
-    if (!this.inSpace() || here.kind !== 'space') return null;
+    if (here.kind !== 'space') return null;
     const write = spaceFeatureState('write', locationGrants(here));
     return write.state !== 'available' && write.reason === 'missing-permission' ? here.role : null;
   });
@@ -158,9 +142,7 @@ export default class EntityListPage {
     const destroy = inject(DestroyRef);
     destroy.onDestroy(shellLocation.subscribe(() => this.here.set(shellLocation.value)));
     // 离开这个页面：未保存的输入随页面一起作废
-    destroy.onDestroy(() => {
-      if (this.inSpace()) reportSpaceUnsaved(false);
-    });
+    destroy.onDestroy(() => reportSpaceUnsaved(false));
   }
   /** 「显示全部」：去掉地址里记录清单的键，其余参数保留。 */
   showAll(): void {

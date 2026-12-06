@@ -18,7 +18,7 @@ import {
   workbenchPath
 } from '@rxdb-admin-template/collaboration/auth';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { legacySpaceMatcher, routes, workbenchIndex } from './app.routes';
+import { legacyLocalMatcher, legacySpaceMatcher, routes, workbenchIndex } from './app.routes';
 import { requireLogin, requireSpaceLeave } from './shell/auth-gate';
 
 /** 路由占位页：重定向的目标只需要能匹配到路由。 */
@@ -58,14 +58,12 @@ async function componentName(route: Route | undefined): Promise<string | undefin
   return loaded?.default?.name;
 }
 
-describe('应用路由表（ADMIN-US-237：站点根是工作台，本机数据在 /local 子树）', () => {
+describe('应用路由表（ADMIN-US-237：站点根是工作台；本机工作台库已下线，ADMIN-US-267）', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('登录门禁与离开拦截挂在外壳路由上，工作台与本机数据两个子树都经过它', () => {
+  it('登录门禁与离开拦截挂在外壳路由上，工作台经过它', () => {
     expect(shellRoute().canActivateChild).toEqual([requireLogin, requireSpaceLeave]);
-    const shellChildren = shellRoute().children ?? [];
-    expect(shellChildren).toContain(workbenchRoute());
-    expect(shellChildren).toContain(childOf('local'));
+    expect(shellRoute().children ?? []).toContain(workbenchRoute());
   });
 
   it('工作台布局挂在站点根（无路径的父路由）：站点根重定向，实体页，其余段来自路由清单里页面已交付的段', () => {
@@ -86,12 +84,13 @@ describe('应用路由表（ADMIN-US-237：站点根是工作台，本机数据�
     expect(paths(workbench.children)).toContain('branches');
   });
 
-  it('本机数据子树 /local：本机数据的布局（横幅）下是开始页、dashboard、实体页、search、backup，不经过工作台布局', async () => {
-    const local = childOf('local');
-    expect(await componentName(local)).toBe('LocalLayout');
-    expect(paths(local.children)).toEqual(['', 'dashboard', 'entities', 'search', 'backup']);
-    expect(paths(childOf('entities', local).children)).toEqual([':namespace/:name']);
-    expect(workbenchRoute().children).not.toContain(local);
+  it('路由表里没有本机数据子树（ADMIN-US-267 AC#3）：/local 与 /local/… 只剩旧地址重定向页，没有子路由', async () => {
+    const children = shellRoute().children ?? [];
+    expect(children.some(route => route.path === 'local')).toBe(false);
+    const local = children.filter(route => route.matcher === legacyLocalMatcher);
+    expect(local).toHaveLength(1);
+    expect(local[0]?.children).toBeUndefined();
+    expect(await componentName(local[0])).toBe('LegacyRedirect');
   });
 
   it('过渡重定向已全部下线（概览、搜索与备份都是工作台的页面，ADMIN-US-247、ADMIN-US-268）；/s、/s/…、/collaboration 到旧地址重定向页；原来的空间子树与空间列表页没有了', async () => {
@@ -102,7 +101,7 @@ describe('应用路由表（ADMIN-US-237：站点根是工作台，本机数据�
     expect(children.some(route => route.path === 's' || route.path?.startsWith('s/'))).toBe(false);
   });
 
-  it('兜底 ** 在外壳路由的最后，回到工作台的第一个页面；排在 /local 子树、过渡重定向与旧地址之后，不吞掉它们', () => {
+  it('兜底 ** 在外壳路由的最后，回到工作台的第一个页面；排在旧地址之后，不吞掉它们', () => {
     const children = shellRoute().children ?? [];
     expect(children.at(-1)).toMatchObject({ path: '**', redirectTo: workbenchIndex });
     expect(children.filter(route => route.path === '**')).toHaveLength(1);
@@ -155,6 +154,15 @@ describe('旧地址的匹配（ADMIN-US-237 AC#6）', () => {
     expect(match()).toBeNull();
     expect(match('settings')).toBeNull();
     expect(match('changes', 's')).toBeNull();
+  });
+
+  it('已下线的本机数据子树（ADMIN-US-267 AC#3）：第一段是 local 就整条消费，其他地址不匹配', () => {
+    const local = (...parts: string[]) => legacyLocalMatcher(segments(...parts), new UrlSegmentGroup([], {}), {});
+    expect(local('local')?.consumed).toHaveLength(1);
+    expect(local('local', 'entities', 'assets', 'Asset')?.consumed).toHaveLength(4);
+    expect(local()).toBeNull();
+    expect(local('locale')).toBeNull();
+    expect(local('entities', 'local')).toBeNull();
   });
 });
 
@@ -215,12 +223,13 @@ describe('真实路由表的匹配（页面换成占位，重定向页保持真�
     ['/?view=x#join=abc', '/dashboard?view=x#join=abc', ['', '', 'dashboard']],
     ['/dashboard?q=1#x', '/dashboard?q=1#x', ['', '', 'dashboard']],
     ['/search', '/search', ['', '', 'search']],
-    // 本机数据子树：不经过工作台布局
-    ['/local', '/local', ['', 'local', '']],
-    ['/local/dashboard', '/local/dashboard', ['', 'local', 'dashboard']],
-    ['/local/entities/assets/Asset', '/local/entities/assets/Asset', ['', 'local', 'entities', ':namespace/:name']],
-    ['/local/search?q=1', '/local/search?q=1', ['', 'local', 'search']],
-    ['/local/backup', '/local/backup', ['', 'local', 'backup']],
+    // 已下线的本机数据子树（ADMIN-US-267 AC#3）：/local 到站点根，/local/<段> 到工作台的同名页面，保留查询与片段
+    ['/local', '/dashboard', ['', '', 'dashboard']],
+    ['/local/', '/dashboard', ['', '', 'dashboard']],
+    ['/local/dashboard', '/dashboard', ['', '', 'dashboard']],
+    ['/local/entities/assets/Asset', '/entities/assets/Asset', ['', '', 'entities', ':namespace/:name']],
+    ['/local/search?q=1', '/search?q=1', ['', '', 'search']],
+    ['/local/backup#top', '/backup#top', ['', '', 'backup']],
     // 概览、搜索（ADMIN-US-247）与备份（ADMIN-US-268）都是工作台的页面
     ['/backup', '/backup', ['', '', 'backup']],
     // 旧地址：到站点根或工作台的同名页面，保留查询与邀请片段

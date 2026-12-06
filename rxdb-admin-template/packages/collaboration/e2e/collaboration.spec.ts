@@ -666,7 +666,7 @@ test('两阶段审批、在线成员和越权合并拒绝', async ({ page, reque
   await context.close();
 });
 
-test('工作台与本机数据之间往返：本机数据看不到工作台的修改、没有同步组与 ↑N；回到工作台未推送的修改都在；另一个标签页始终停在工作台；离开工作台后在线成员不显示过期位置；跨团队读取经 RLS 返回空（ADMIN-US-237 AC#3）', async ({
+test('留在工作台（本机数据已下线，ADMIN-US-267）：账号菜单没有本机数据入口，未推送的修改都在；另一个标签页始终停在工作台；关闭工作台的标签页后在线成员不显示过期位置；跨团队读取经 RLS 返回空（ADMIN-US-237 AC#3）', async ({
   page,
   request,
   browser,
@@ -683,31 +683,11 @@ test('工作台与本机数据之间往返：本机数据看不到工作台的�
   const other = await page.context().newPage();
   await other.goto(workbenchAddress);
   await enterWorkbench(other);
-  // 经账号菜单进入本机数据：地址、侧栏与数据都是本机数据的，页面上没有同步组与 ↑N
+  // 本机数据已下线：账号菜单里没有离开工作台去本机数据的入口
   await accountMenu(page).click();
-  await page.getByTestId('account-local-data').click();
-  await expect(page).toHaveURL(/\/local$/);
-  await expect(page.getByTestId('local-data-banner')).toBeVisible();
-  await page.goto('/local/entities/assets/AssetCategory');
-  await expect(page.getByRole('button', { name: '+ 新增', exact: true })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByTestId('workbench-sync-group')).toHaveCount(0);
-  await expect(page.getByTestId('branch-chip')).toHaveCount(0);
-  // 本机数据的列表在本机数据的实体壳里（不在工作台的实体页容器里）：直接读它的表格
-  await expect
-    .poll(() =>
-      page
-        .getByTestId('entity-shell')
-        .locator('canvas')
-        .first()
-        .evaluate(canvas => {
-          const table = (canvas as HTMLCanvasElement & { __vtable__?: { records?: { name?: string }[] } }).__vtable__;
-          return table?.records?.map(record => record.name) ?? null;
-        })
-    )
-    .toEqual([]);
-  // 回到工作台：两条未推送的修改都在，分支仍是原来那条
-  await page.getByTestId('local-data-back').click();
-  await enterWorkbench(page);
+  await expect(page.getByTestId('account-local-data')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  // 两条未推送的修改都在，分支仍是原来那条
   await expect(branchChip(page)).toContainText('分支：往返草稿');
   await expectUnpushed(page, 2);
   await expectList(page, '资产分类', 'name', ['工作台里的甲', '工作台里的乙']);
@@ -721,29 +701,31 @@ test('工作台与本机数据之间往返：本机数据看不到工作台的�
   await login(reviewer, fixture.reviewer);
   await accept(reviewer, fixture, baseURL);
   await enterWorkbench(reviewer);
-  // 在线状态经 Realtime Presence：受邀者进入工作台即上报；离开工作台（去本机数据）后不再显示过期位置（ADMIN-US-215 AC#2）。
-  // 在线成员在变更请求页的页头里（D-28：实体页上方没有页头）
+  // 在线状态经 Realtime Presence：受邀者进入工作台即上报；离开工作台后不再显示过期位置（ADMIN-US-215 AC#2）。本机数据已下线
+  // （ADMIN-US-267），登录后的页面都在工作台里，离开工作台就是关闭它的标签页。在线成员在变更请求页的页头里（D-28：实体页上方没有页头）
   await openView(page, '变更请求');
   await expect(presence(page)).toContainText(fixture.reviewer.email, { timeout: 20_000 });
-  await reviewer.goto('/local');
-  await expect(reviewer.getByTestId('local-data-banner')).toBeVisible();
+  await reviewer.close();
   await expect(presence(page)).not.toContainText(fixture.reviewer.email, { timeout: 20_000 });
+  // 绕过界面的读取在同一浏览器上下文的新页面里发出（会话在本机存储里）
+  const reader = await context.newPage();
+  await reader.goto('/');
   for (const view of ['admin_workspaces', 'admin_tasks', 'admin_prs', 'admin_audit', 'shared_records']) {
-    const denied = await rest(reviewer, fixture, `${view}?${scope(fixture.secondary)}&select=*`);
+    const denied = await rest(reader, fixture, `${view}?${scope(fixture.secondary)}&select=*`);
     expect(denied, view).toEqual({ status: 200, body: [] });
   }
   const commits = await rest(
-    reviewer,
+    reader,
     fixture,
     `rpc/admin_commit_history?p_team_id=${fixture.secondary.teamId}&p_app_id=assets&p_from=x&p_until=y&p_limit=10`
   );
   expect(commits).toEqual({ status: 200, body: null });
   expect(
-    await rest(reviewer, fixture, `admin_workspaces?${scope({ teamId: fixture.teamId, appId: 'other-app' })}&select=*`)
+    await rest(reader, fixture, `admin_workspaces?${scope({ teamId: fixture.teamId, appId: 'other-app' })}&select=*`)
   ).toEqual({ status: 200, body: [] });
   // 在线状态经 Realtime Presence：命令接口里没有 presence 命令
   expect(
-    (await api(reviewer, fixture, { type: 'presence', sessionId: 'scoped', prId: null, recordId: null, leave: false }))
+    (await api(reader, fixture, { type: 'presence', sessionId: 'scoped', prId: null, recordId: null, leave: false }))
       .status
   ).toBe(409);
   await context.close();
@@ -1527,6 +1509,8 @@ test('授权快照还没取到时写入口全关、联网取到即放开；断�
   });
   await login(page, fixture.admin);
   await enterWorkbench(page);
+  // 站点根落到概览（ADMIN-US-247 AC#10）：经侧栏进入第一个实体页
+  await openView(page, '分支');
   await expect(editor(page)).toBeVisible();
   await expect(writeBlocked(page)).toHaveText('还没取到授权：暂时不能新增、编辑或删除');
   await expect(addButton(page)).toHaveCount(0);

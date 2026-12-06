@@ -8,8 +8,8 @@
 | -------------- | ---: |
 | ✅ Done        |   40 |
 | 🚧 In Progress |   18 |
-| 👀 In Review   |   12 |
-| 📝 Backlog     |    6 |
+| 👀 In Review   |   13 |
+| 📝 Backlog     |    5 |
 | 🚫 Blocked     |    5 |
 | **合计**       |   81 |
 
@@ -33,12 +33,13 @@
 - [ADMIN-US-257 接替已送审的分支并留痕](stories/collaboration/ADMIN-US-257-succeed-reviewed-branch-with-trace.md)：三步都已实现：接替时并入审核资格名单；审核中的分支可以更新、变更请求改指接替分支；留痕（合并预览随存覆盖标注、接替比对表与「与更新前相比」、差异表标注与只看带标注的筛选），有单测与集成测试；React 两个项目的浏览器用例通过但只覆盖各 AC 的一部分（更新经命令入口，界面冲突处理与两次更新未在真栈上跑）；AC#6 历史评论与 AC#9 三端走查未做（✅ 0 / ⚠️ 7 / ⬜ 2）
 - [ADMIN-US-259 审计日志](stories/collaboration/ADMIN-US-259-space-audit-log.md)：审计日志用例按 D-30 在 React 中英文项目通过，AC#1（C07 用词走查）与 AC#4（真实 PostgreSQL 跨热表与归档表分页）已收口；AC#2 还差移交、设置配额与接替条目的逐处覆盖项的浏览器断言（ADMIN-US-254、248、257）（✅ 9 / ⚠️ 1 / ⬜ 0）
 - [ADMIN-US-268 工作台的导出与云端重建](stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)：步骤一：备份页 /backup（说明、导出修改清单、云端重建的步骤）、侧栏「备份」、功能权限表一行与移除确认补写的那句话，只有单测；React 浏览器用例已写、未运行；人工补回、重建中断、请求记录与既有备份用例的去向未开工（✅ 0 / ⚠️ 4 / ⬜ 5）
-- [ADMIN-US-247 工作台的搜索、概览与命令面板](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)：概览与搜索页（协作包原生 DOM，站点根落到概览）、工作台副本装搜索与安装失败后不带搜索重开、命令面板的数据记录来源已在协作包与 React 宿主实现，单测通过；React 中英文浏览器用例在 CI 通过，AC#10 已 ✅，其余 AC 的用例只覆盖一部分；待我审核改读 ADMIN-US-265 的变更请求收件箱；AC#2 后三步、AC#5、AC#6 的浏览器用例未写（✅ 1 / ⚠️ 9 / ⬜ 0）
+- [ADMIN-US-247 工作台的搜索、概览与命令面板](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)：概览与搜索页（协作包原生 DOM，站点根落到概览）、工作台副本装搜索与安装失败后不带搜索重开、命令面板的数据记录来源已实现；放弃、拉取与更新分支后的重查、待拉取版本数、中止、建立索引与失败重试、离线不发云端请求、被隐藏实体的浏览器用例按 D-30 在 React 中英文项目通过；待我审核已改读 ADMIN-US-265 的收件箱，变更请求页的「待我审核」分组随 265 交付（✅ 8 / ⚠️ 2 / ⬜ 0）
 - [ADMIN-US-265 变更请求收件箱、通知与在线成员进入外壳](stories/collaboration/ADMIN-US-265-review-inbox-notifications-presence-in-shell.md)：顶栏铃铛（三个筛选、按类别的去向、无权时展开详情、离线与冷启动）、待我审核读取函数（真实 PostgreSQL 上与 approval.ts 对照）与变更请求列表三组、在线成员的人数头像与所在分支、通知分区下线、「我发起的」「全部」按作者分页读取、窄屏页眉只写人数与按路由上报位置已实现，单测与集成测试通过，按 D-30 React 中英文浏览器用例在 CI 通过；只差 AC#1 遗留通知的行内移交与关闭（随 ADMIN-US-254 AC#16）（✅ 9 / ⚠️ 1 / ⬜ 0）
 
-## 待评审（12 条）
+## 待评审（13 条）
 
-- [ADMIN-US-248 工作台规模、配额与保留](stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)：九条 AC 都已有证据：配额、份额与用量、「用量与配额」页与通知、推送确认条提示、主干位置序号与按序号增量下发（浏览器用例按 D-30 在 React 上通过）；目标规模复测（AC#1）在 GitHub Actions「Admin scale benchmark」运行 47668393572 上做完，门槛项里团队页体积约 58 KB 超出 50 KB，处置待产品负责人确认（见 workbench-scale-verification.md）；停在待评审是因为硬依赖 ADMIN-US-229、230、232、233、239、243 尚未 Done（✅ 9 / ⚠️ 0 / ⬜ 0）
+- [ADMIN-US-267 本机工作台库下线](stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)：三端应用的既有用例搬进全栈基座、模拟认证服务退役；`/local/…` 子树、账号菜单与「此设备上的数据」里的本机数据入口删去，旧地址落到工作台，外壳不再打开本机库、旧库原样保留；下线用例 `e2e/shell/local-decommission.spec.ts` 与搬来的用例按 D-30 在 React 中英文项目通过；停在待评审是因为硬依赖 ADMIN-US-234、242、246、250、268 尚未 Done（✅ 9 / ⚠️ 0 / ⬜ 0）
+- [ADMIN-US-248 工作台规模、配额与保留](stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)：九条 AC 都已有证据：配额、份额与用量、「用量与配额」页与通知、推送确认条提示、主干位置序号与按序号增量下发（浏览器用例按 D-30 在 React 上通过）；目标规模复测（AC#1）在 GitHub Actions「Admin scale benchmark」运行 47676757675 上复测：团队页改经读取函数之后响应体 39170 B（门槛 50 KB）、读取耗时不再随历史增长；起点落后 100 个版本的合并服务端 p95 这一次超标，原因未查明，登记为待处置项（见 workbench-scale-verification.md）；停在待评审是因为硬依赖 ADMIN-US-229、230、232、233、239、243 尚未 Done（✅ 9 / ⚠️ 0 / ⬜ 0）
 - [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)：十八条 AC 都已有浏览器层证据（e2e/shell/branches.spec.ts 在 react 与 react-en 上通过，按 D-30 只在 React 上验收）；跑通时修正了用例并修了仅在此设备的分支改名、归档不通知其他标签页的缺陷；等硬依赖 ADMIN-US-229、230、232、235、242、256 Done（✅ 18 / ⚠️ 0 / ⬜ 0）
 - [ADMIN-US-256 更新分支：把主干新版本并进仅在此设备或未送审的分支](stories/collaboration/ADMIN-US-256-update-branch-local-or-unreviewed.md)：九条 AC 都已有证据（浏览器层按 D-30 只在 React 上验收）：步骤三补上超限分批、D-29 的发出前核对之后再更新、分叉时入口停用与只用键盘走完；等硬依赖 ADMIN-US-230、232、235、242 Done（✅ 9 / ⚠️ 0 / ⬜ 0）
 - [ADMIN-US-272 退出工作台与接任](stories/collaboration/ADMIN-US-272-leave-space-succession.md)：账号菜单里的「退出工作台」已合入，退出、跨标签页拦截、待确认请求的核对、接任、只剩一人、各角色入口、离线与响应丢失的用例 `e2e/shell/leave-workbench.spec.ts` 按 D-30 在 React 中英文项目通过；修掉成员退出后停着的变更请求页仍计入他此前批准的缺陷；停在待评审是因为硬依赖 ADMIN-US-233、234 尚未 Done（✅ 9 / ⚠️ 0 / ⬜ 0）
@@ -161,5 +162,5 @@
 ### ADMIN-EPIC-010 本机工作台库下线
 
 - 🚫 [ADMIN-US-266 个人空间：每个账号自带、推送即上云](stories/collaboration/ADMIN-US-266-personal-space.md)（Blocked：D-25 不交付）
-- ⬜ [ADMIN-US-267 本机工作台库下线](stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)
+- 👀 [ADMIN-US-267 本机工作台库下线](stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)
 - 🚧 [ADMIN-US-268 工作台的导出与云端重建](stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)
