@@ -85,6 +85,11 @@ async function succeed(loader: WorkspaceLoader, command: Extract<Command, { type
   await loader.task(command.taskId, 'update');
   await loader.task(command.id, 'none');
   if (!sameIds(locked, await loader.taskPrIds(command.taskId))) throw new RetryCommand('PRs of the task changed');
+  // 名下进行中的变更请求随接替改指（ADMIN-US-257）：另读它的审核记录，给过结论的审核者收到通知（改审核记录的命令都先锁变更请求行）
+  const ongoing = Object.values(loader.state.prs).find(
+    pr => pr.taskId === command.taskId && (pr.status === 'draft' || pr.status === 'review')
+  );
+  if (ongoing) await loader.prReviews(ongoing.id);
 }
 /**
  * 改名、归档、恢复与删除分支（ADMIN-US-253）：锁定分支引用（与同一分支上的推送、送审、建与重开变更请求、接替登记串行，一键合并与合并对它

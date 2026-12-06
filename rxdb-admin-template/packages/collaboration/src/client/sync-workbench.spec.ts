@@ -3625,7 +3625,7 @@ describe('更新分支（ADMIN-US-256 步骤二、三）', () => {
     return { ...context, controller, resolveConflicts, confirmUpdate };
   }
 
-  it('入口：有编辑权、落后主干的分支才有；仅在此设备的离线照常可用、已推送的离线停用；审核中与带未送审变更请求的已推送停用为 change-request-open；没有编辑权时不出现（AC#6、AC#8）', async () => {
+  it('入口：有编辑权、落后主干的分支才有；仅在此设备的离线照常可用、已推送的离线停用；审核中与带未送审变更请求的已推送照常可用（ADMIN-US-257）；没有编辑权时不出现（AC#6、AC#8）', async () => {
     const { workbench, controller } = await behindBranch({ behind: 0 });
     expect(workbench.state.branch?.state).toBe('local');
     expect(workbench.state.branch).not.toHaveProperty('update');
@@ -3651,15 +3651,10 @@ describe('更新分支（ADMIN-US-256 步骤二、三）', () => {
     expect(await show(pushed)).toEqual({ disabledReason: null });
     const review = await show(pushed, [{ taskId: 'task-1', status: 'review' }]);
     expect(workbench.state.branch?.state).toBe('in-review');
-    expect(review?.disabledReason).toEqual({
-      code: 'change-request-open',
-      reason: '这条分支有进行中的变更请求',
-      next: '在变更请求里处理冲突，或先撤回变更请求后再更新'
-    });
-    expect(workbench.state.branch?.state).toBe('in-review');
+    expect(review).toEqual({ disabledReason: null });
     const draft = await show(pushed, [{ taskId: 'task-1', status: 'draft' }]);
     expect(workbench.state.branch?.state).toBe('pushed');
-    expect(draft?.disabledReason?.code).toBe('change-request-open');
+    expect(draft).toEqual({ disabledReason: null });
     controller.database!.grants = ['read', 'comment', 'review'];
     expect(await show(pushed)).toBeUndefined();
     expect(workbench.state.branch).not.toHaveProperty('update');
@@ -3681,7 +3676,8 @@ describe('更新分支（ADMIN-US-256 步骤二、三）', () => {
       empty: true,
       offline: false,
       unpushed: 1,
-      pushedVersions: 0
+      pushedVersions: 0,
+      request: false
     });
     expect(controller.applyUpdate).toHaveBeenLastCalledWith(plan, [{ key: plan.conflicts[0].key, choice: 'target' }]);
     expect(confirmUpdate.mock.invocationCallOrder[0]).toBeGreaterThan(resolveConflicts.mock.invocationCallOrder[0]);

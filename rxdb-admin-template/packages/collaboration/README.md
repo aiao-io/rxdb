@@ -383,7 +383,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 ### 更新分支的标识（ADMIN-US-256）
 
-- 分支菜单里的「更新分支」`branch-update`（`role="menuitem"`，`data-position="branch"`）：当前位置是仅在此设备、已推送或审核中的我的分支并且落后主干、功能权限表判为可用（没有编辑权时不出现）时才有；做不了时保留、可聚焦，`aria-disabled` 并经 `aria-description` 读出原因，原因码在 `data-disabled-reason`（停用原因表，例如 `offline`、`change-request-open`）。
+- 分支菜单里的「更新分支」`branch-update`（`role="menuitem"`，`data-position="branch"`）：当前位置是仅在此设备、已推送或审核中的我的分支并且落后主干、功能权限表判为可用（没有编辑权时不出现）时才有；做不了时保留、可聚焦，`aria-disabled` 并经 `aria-description` 读出原因，原因码在 `data-disabled-reason`（停用原因表，例如 `offline`；ADMIN-US-257 起审核中的分支照常可用，不再有 `change-request-open`）。
 - 有冲突时先打开冲突处理对话框 `conflict-dialog`，带 `data-scene="update"`（变更请求里是 `change-request`），里面的标识同 ADMIN-US-255 的冲突面板（`conflict-item`、`conflict-use-source`、`conflict-use-target`、`conflict-confirm`、`conflict-cancel` 等），确认按钮写作「按所选更新分支」；取消与 Esc 零变化。
 - 确认框 `branch-update-confirm`（`data-kind`：`local` 仅在此设备、`pushed` 已推送）：`branch-update-lines` 里每行一个 `li`，逐行写明会发生什么；`branch-update-cancel` 与 `branch-update-accept`（已推送时写作「更新并推送」）。
 - 结果提示 `branch-update-result`（不是一轮、不带轮次，下一轮开始时清除）：`data-outcome` 取 `done`、`refused`，`data-kind` 同上；被定向检查拦下时每一项是 `branch-update-problem`（`data-record-id`）。接替状态与「更新前的历史」等其余标识随故事的后续步骤交付，登记见 ADMIN-US-227 的表。

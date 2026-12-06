@@ -390,6 +390,8 @@ export interface UpdateCopyInput {
   readonly unpushed: number;
   /** 原分支起点之后的版本数 */
   readonly pushedVersions: number;
+  /** 分支名下有进行中的变更请求（审核中，或升级前留下的未送审，ADMIN-US-257）：它会跟到更新后的分支 */
+  readonly request: boolean;
 }
 
 /**
@@ -416,7 +418,10 @@ export function updateConfirmLines(input: UpdateCopyInput): string[] {
     input.empty ?
       tx('原来的 {v0} 个版本收进「更新前的历史」', { v0: input.pushedVersions })
     : tx('原来的 {v0} 个版本收进「更新前的历史」，更新后的分支从 1 个版本开始', { v0: input.pushedVersions }),
-    ...(input.empty ? [tx('更新后这条分支没有修改')] : [])
+    ...(input.empty ? [tx('更新后这条分支没有修改')] : []),
+    // 审核中的分支（ADMIN-US-257 AC#1）：变更请求跟到接替分支，原来的批准不再计入；更新后没有修改时还要撤回
+    ...(input.request ? [tx('变更请求会跟到更新后的分支，已有的批准需要重新给出')] : []),
+    ...(input.request && input.empty ? [tx('审核中的变更请求需要撤回')] : [])
   ];
 }
 

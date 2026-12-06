@@ -1174,7 +1174,10 @@ export class SyncWorkbench {
         resolutions = chosen;
       } else resolutions = [];
       const empty = !mergeUpdate(schema, plan.records, plan.current, resolutions).changes.length;
-      const accepted = await (this.#deps.confirmUpdate ?? confirmBranchUpdate)(updateCopy(plan, empty));
+      const request = !!controller.snapshot?.prs.some(
+        pr => pr.taskId === plan.taskId && (pr.status === 'draft' || pr.status === 'review')
+      );
+      const accepted = await (this.#deps.confirmUpdate ?? confirmBranchUpdate)(updateCopy(plan, empty, request));
       if (!accepted) return null;
       try {
         const result = await controller.applyUpdate(plan, resolutions);
@@ -2398,8 +2401,8 @@ function attendFailure(error: unknown): string {
 
 /**
  * 当前位置加上「更新分支」入口（ADMIN-US-256，C08）：功能权限表判定有编辑权（分支本来就是我的，没有编辑权时入口不出现）、分支仅在此设备、
- * 已推送或审核中、而且落后主干时才有。停用原因按停用原因表判定：仅在此设备的分支离线照常可用；审核中与带未送审变更请求的已推送为
- * `change-request-open`（冲突仍在变更请求里处理，ADMIN-US-257 交付时放开）。
+ * 已推送或审核中、而且落后主干时才有。停用原因按停用原因表判定：仅在此设备的分支离线照常可用；审核中与带未送审变更请求的已推送照常可用
+ * （ADMIN-US-257：变更请求跟到接替分支，确认框写明）。
  */
 function withUpdate(
   controller: CollaborationController | undefined,
@@ -2410,19 +2413,20 @@ function withUpdate(
   const task = controller?.task;
   if (!controller || !task || !branch?.behind || !updatable.includes(branch.state)) return branch;
   if (access.feature(updateFeature).state !== 'available') return branch;
-  const changeRequestOpen =
-    branch.state === 'in-review' ||
-    !!controller.snapshot?.prs.some(pr => pr.taskId === branch.id && (pr.status === 'draft' || pr.status === 'review'));
   // 一批版本记下了待上传还没推送完：写明先推送
-  const update = { registered: task.registered, changeRequestOpen, unfinishedUpload: task.uploads.length > 0 };
+  const update = { registered: task.registered, unfinishedUpload: task.uploads.length > 0 };
   return { ...branch, update: { disabledReason: syncDisabledReason('update', { ...reasons, update }) } };
 }
 /** 「更新分支」入口出现的分支状态（ADMIN-US-256）：仅在此设备、已推送、审核中。 */
 const updatable: readonly SyncBranchState[] = ['local', 'pushed', 'in-review'];
 
-/** 确认框要写明的几项（{@link updateConfirmLines}）：重放为空按这一轮的选择算。 */
-function updateCopy(plan: UpdatePlan, empty: boolean): UpdateCopyInput {
+/**
+ * 确认框要写明的几项（{@link updateConfirmLines}）：重放为空按这一轮的选择算；分支名下有进行中的变更请求时（ADMIN-US-257）另写明它会跟到
+ * 更新后的分支。
+ */
+function updateCopy(plan: UpdatePlan, empty: boolean, request: boolean): UpdateCopyInput {
   return {
+    request,
     kind: plan.kind,
     name: plan.name,
     mainVersions: plan.mainVersions,

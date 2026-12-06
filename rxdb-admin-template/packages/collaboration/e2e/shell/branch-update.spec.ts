@@ -475,7 +475,7 @@ test.describe('已推送的分支（ADMIN-US-256 步骤二后半）', () => {
     }
   );
 
-  test('更新入口停用并读出原因：已推送而离线、有进行中的变更请求；失去编辑权后入口不出现（AC#6、AC#8）', async ({
+  test('更新入口停用并读出原因：已推送而离线；审核中的分支照常更新、变更请求跟到接替分支（ADMIN-US-257 AC#1）；失去编辑权后入口不出现（AC#6、AC#8）', async ({
     page,
     browser,
     baseURL
@@ -492,12 +492,14 @@ test.describe('已推送的分支（ADMIN-US-256 步骤二后半）', () => {
       await expect(updateConfirm(page)).toHaveCount(0);
       await closeBranchMenu(page);
     });
-    // 有进行中的变更请求（审核中）：change-request-open，点击不发请求
+    // 有进行中的变更请求（审核中）：ADMIN-US-257 起入口照常可用，确认框另写明变更请求会跟到更新后的分支；更新之后变更请求改指接替分支、
+    // 合并预览清空（原来的批准不再计入）
     const current = await state(page, fixture, fixture.workbench);
     const branch = current.tasks.find(task => task.name === '调价')!;
+    const prId = randomUUID();
     await act(page, fixture.workbench, {
       type: 'submit',
-      id: randomUUID(),
+      id: prId,
       taskId: branch.id,
       title: '调价',
       description: '',
@@ -505,28 +507,24 @@ test.describe('已推送的分支（ADMIN-US-256 步骤二后半）', () => {
     });
     await expect(async () => {
       const entry = await updateEntry(page);
-      await expect(entry).toHaveAttribute('data-disabled-reason', 'change-request-open', { timeout: 2_000 });
+      await expect(entry).not.toHaveAttribute('aria-disabled', 'true', { timeout: 2_000 });
+      await expect(entry).not.toHaveAttribute('data-disabled-reason', /.+/, { timeout: 2_000 });
+      await closeBranchMenu(page);
     }).toPass({ timeout: 30_000 });
-    await expect(await updateEntry(page)).toHaveAttribute(
-      'aria-description',
-      literal(t('在变更请求里处理冲突，或先撤回变更请求后再更新'))
+    await updateBranch(page);
+    expect(await updateConfirmLines(page)).toContain(t('变更请求会跟到更新后的分支，已有的批准需要重新给出'));
+    await expect(await confirmUpdate(page)).toHaveAttribute('data-outcome', 'done');
+    const [moved] = await rows<{ task_id: string; candidate_id: string | null; status: string }>(
+      page,
+      fixture,
+      `admin_prs?${scope(fixture.workbench)}&id=eq.${prId}&select=task_id,candidate_id,status`
     );
-    await closeBranchMenu(page);
-    // 绕过界面以有效会话直接调用接替登记：服务端以 state 拒绝，云端没有新分支，变更请求仍指向原分支
-    const head = (await state(page, fixture, fixture.workbench)).head;
-    const refused = await api(page, fixture.workbench, {
-      type: 'succeed',
-      id: randomUUID(),
-      taskId: branch.id,
-      expectedHead: branch.head,
-      base: head,
-      commits: []
-    });
-    expect(refused.status, JSON.stringify(refused.body)).toBe(409);
-    expect(refused.body['error']).toBe('state');
-    const afterRefusal = await state(page, fixture, fixture.workbench);
-    expect(afterRefusal.tasks.map(task => task.id)).toEqual(current.tasks.map(task => task.id));
-    expect(afterRefusal.prs.at(-1)?.taskId).toBe(branch.id);
+    const [successor] = await rows<{ id: string }>(
+      page,
+      fixture,
+      `admin_tasks?${scope(fixture.workbench)}&succeeded_from=eq.${branch.id}&select=id`
+    );
+    expect(moved).toEqual({ task_id: successor.id, candidate_id: null, status: 'review' });
     // 失去编辑权：管理员把编辑者降为只读成员，入口不出现（管理员在准备主干时已登录过一次，验证码用过即失效，再登录要新的）
     const admin = await accountContext(browser, baseURL, await freshOtp(page.request, fixture.accounts.admin));
     const [member] = await rows<{ generation: number }>(

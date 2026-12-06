@@ -2195,6 +2195,10 @@ export const collaborationEnglish: Record<string, string> = {
   这条移交已失效: 'This handover is no longer valid',
   这条分支已不再由你管理: 'You no longer manage this branch',
   接收后你不能审核这条分支的变更请求: 'Once you accept, you cannot review this branch’s change request',
+  // 接替已送审的分支（ADMIN-US-257）
+  '变更请求会跟到更新后的分支，已有的批准需要重新给出':
+    'The change request moves to the updated branch; existing approvals must be given again',
+  审核中的变更请求需要撤回: 'The change request under review needs to be withdrawn',
   答复移交: 'handover answer'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */

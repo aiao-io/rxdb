@@ -269,6 +269,7 @@ describe('更新分支的确认框文案与版本说明（ADMIN-US-256）', () =
       offline: false,
       unpushed: 1,
       pushedVersions: 2,
+      request: false,
       ...change
     });
 
@@ -300,6 +301,17 @@ describe('更新分支的确认框文案与版本说明（ADMIN-US-256）', () =
       '本工作台有查看权的成员都能看到',
       '原来的 2 个版本收进「更新前的历史」',
       '更新后这条分支没有修改'
+    ]);
+  });
+
+  it('审核中的分支（ADMIN-US-257 AC#1）：另写明变更请求会跟到更新后的分支、已有的批准需要重新给出；更新后没有修改时再写明审核中的变更请求需要撤回', () => {
+    expect(copy({ kind: 'pushed', request: true }).slice(-1)).toEqual([
+      '变更请求会跟到更新后的分支，已有的批准需要重新给出'
+    ]);
+    expect(copy({ kind: 'pushed', request: true, empty: true }).slice(-3)).toEqual([
+      '更新后这条分支没有修改',
+      '变更请求会跟到更新后的分支，已有的批准需要重新给出',
+      '审核中的变更请求需要撤回'
     ]);
   });
 

@@ -282,6 +282,32 @@ function autoMergeChange(value: unknown): { prId: string; by: string; reason: Au
   if (typeof value !== 'object' || value === null) return null;
   return value as { prId: string; by: string; reason: AutoMergeLapse };
 }
+/**
+ * 接替改指之后的通知（ADMIN-US-257 AC#1）：变更请求的订阅者与在这条变更请求上给过结论（批准或退回修改）的审核者各一条通用的变更请求通知，
+ * 操作者本人与已不是有效成员的人除外。不新增通知类别（ADMIN-US-262 的「有新版本」交付后由它改写入点）。
+ *
+ * @param state - 局部状态（含这条变更请求的审核记录）
+ * @param actorId - 执行更新的所有者
+ * @param pr - 改指之后的变更请求
+ * @param env - 当前时间与标识生成器
+ */
+export function notifySucceeded(state: Workspace, actorId: string, pr: PullRequest, env: Environment): void {
+  const recipients = new Set([...pr.subscribers, ...concludedReviewers(state.members, state.reviews, pr.id)]);
+  for (const id of recipients) {
+    if (!reachable(state, actorId, id)) continue;
+    state.notifications.push({
+      id: env.id(),
+      userId: id,
+      prId: pr.id,
+      threadId: null,
+      candidateId: null,
+      read: false,
+      at: env.now,
+      kind: 'change-request',
+      details: {}
+    });
+  }
+}
 /** 被退回修改与已合并的收件人：变更请求作者与来源分支的当前所有者（ADMIN-US-254 移交之后两者可能不同）。 */
 const concerned = (state: Workspace, pr: PullRequest) => [pr.authorId, taskFor(state, pr.taskId).ownerId];
 /** 评论锚点需要预加载的数据：锚定的那条记录在候选结果、来源与目标三处的取值；其余讨论命令不需要。 */

@@ -310,7 +310,7 @@ export function auditThread(event: Audit): string | null {
 }
 /**
  * 审计事件所属的 PR：带 `prId` 的命令、PR 创建本身与送审（`id`，ADMIN-US-262）、一键合并到主干（变更请求由服务端新建，标识在结果里，
- * ADMIN-US-262 步骤四）、关闭了自动合并的推送（结果的 `autoMergeCleared`，ADMIN-US-263），以及属于某个 PR 的线程上的事件（`threadPr` 给出线程所属的 PR）；与 PR 无关的事件为 null。审计分页的 PR 筛选
+ * ADMIN-US-262 步骤四）、关闭了自动合并的推送（结果的 `autoMergeCleared`，ADMIN-US-263）、接替登记改指的变更请求（结果里，ADMIN-US-257），以及属于某个 PR 的线程上的事件（`threadPr` 给出线程所属的 PR）；与 PR 无关的事件为 null。审计分页的 PR 筛选
  * 与仓储写入审计时登记的 PR 列都以它为准。
  */
 export function auditPr(event: Audit, threadPr: (threadId: string) => string | undefined): string | null {
@@ -318,6 +318,8 @@ export function auditPr(event: Audit, threadPr: (threadId: string) => string | u
   if (prId !== null) return prId;
   if (event.action === 'pr' || event.action === 'submit') return text(event.details['id']);
   if (event.action === 'merge_branch') return resultPr(event.details['result']);
+  // 接替登记改指的变更请求只在结果里（ADMIN-US-257）：接替记录归到它名下，按变更请求分页的审计读得到
+  if (event.action === 'succeed') return resultPr(event.details['result']);
   const cleared = clearedPr(event.details['result']);
   if (cleared !== null) return cleared;
   const threadId = text(event.details['threadId']);

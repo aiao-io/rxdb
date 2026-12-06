@@ -1816,13 +1816,13 @@ describe('PostgreSQL transaction and RLS boundary', () => {
     }
   }, 60000);
 
-  it('接替登记与送审同时到达：只成一方，送审成功时接替以 state 被拒，变更请求仍指向原分支', async () => {
+  it('接替登记与送审同时到达（ADMIN-US-257 起）：送审先提交时接替整体重来、照常登记并把审核中的变更请求改指接替分支；接替先提交时送审以 state 被拒', async () => {
     const { seed, op } = await freshWorkspace('succeed-submit');
     try {
       const submit = (id: string, taskId: string, expectedSource: string) =>
         op({ type: 'submit', id, taskId, title: taskId, description: '', expectedSource });
       // 1. 送审停在事务中途（新的变更请求已写、未提交，接替在锁定变更请求时看不到它）：接替等在原分支引用上；送审提交之后接替发现
-      //    名下的变更请求变了，整体重来，看到审核中的变更请求，以 state 拒绝
+      //    名下的变更请求变了，整体重来，锁住审核中的变更请求，把它改指接替分支（修订号加一、合并预览清空）
       const first = await seededTask(seed, op, 'first');
       const submits = await suspend('pause_submit', `NEW.action = 'submit'`);
       try {
@@ -1832,19 +1832,16 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         await expect(outcomeWithin(succeeding, 500)).resolves.toBe('pending');
         await submits.release();
         await expect(submitting).resolves.toMatchObject({ prId: 'pr-first' });
-        await expect(succeeding).rejects.toMatchObject({
-          code: 'state',
-          message: '分支有进行中的变更请求：在变更请求里处理冲突，或先撤回'
-        });
+        await expect(succeeding).resolves.toMatchObject({ taskId: 'first-next', prId: 'pr-first' });
       } finally {
         await submits.drop();
       }
-      expect(await branchOf(seed, 'first')).toEqual({ head: first, successors: [] });
-      const prs = await pool.query<{ id: string; task_id: string; status: string }>(
-        'SELECT id, task_id, status FROM admin_private.prs WHERE team_id = $1 AND app_id = $2 ORDER BY id',
+      expect(await branchOf(seed, 'first')).toEqual({ head: first, successors: ['first-next'] });
+      const prs = await pool.query<{ id: string; task_id: string; status: string; candidate_id: string | null }>(
+        'SELECT id, task_id, status, candidate_id FROM admin_private.prs WHERE team_id = $1 AND app_id = $2 ORDER BY id',
         [seed.teamId, seed.appId]
       );
-      expect(prs.rows).toEqual([{ id: 'pr-first', task_id: 'first', status: 'review' }]);
+      expect(prs.rows).toEqual([{ id: 'pr-first', task_id: 'first-next', status: 'review', candidate_id: null }]);
 
       // 2. 接替停在事务中途：送审等在原分支引用上；接替提交之后送审读到「已被接替」，以 state 拒绝并带接替分支，没有新的变更请求
       const second = await seededTask(seed, op, 'second');

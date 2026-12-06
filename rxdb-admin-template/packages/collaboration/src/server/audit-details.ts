@@ -148,7 +148,7 @@ export const auditFields: { readonly [T in AuditedCommand]: AuditFieldSpec<T> } 
   fork: { command: ['id', 'name', 'taskId', 'expectedHead'], result: ['taskId', 'head'], counts: commitCount },
   succeed: {
     command: ['id', 'taskId', 'expectedHead', 'base'],
-    result: ['taskId', 'head', 'succeededFrom', 'base', 'previousBase', 'originBase']
+    result: ['taskId', 'head', 'succeededFrom', 'base', 'previousBase', 'originBase', 'prId']
   },
   rename_task: { command: ['taskId', 'name', 'expectedRevision'], result: branchStateResult },
   archive_task: { command: ['taskId', 'expectedRevision'], result: branchStateResult },
