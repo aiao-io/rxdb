@@ -126,7 +126,7 @@ owner 已授权把工作台升为 `aiao-vscode` 应用实现本故事，不再�
   编译输出与依赖缓存不写回工作树；RxDB 保存项目目录与会话设置，不虚构跨 OPFS / DB 的原子事务。
 - 推荐受控编译路线，具体转译器和模块实现由 A 的证据确定。Angular JIT 已由固定模板和普通 AOT 导出分别验证；
   不能把其运行时模板编译全部宣称发生在后台 Worker，也不能用单纯 TS 转译代替 Angular 语义处理。
-- 预览使用 opaque origin 与 credentialless iframe，和 IDE 的存储 / 凭据隔离。此边界不宣称阻断任意 JavaScript 的导航或 WebRTC 网络访问。若 sandbox 开启 `allow-same-origin`，
+- 预览使用 opaque origin iframe，和 IDE 的存储 / 凭据隔离。支持 `credentialless` 时启用无凭据上下文，否则用外层文档的 CSP 禁止内层预览发起导航请求，并打包全部运行时依赖。此边界不宣称阻断任意 JavaScript 的导航或 WebRTC 网络访问。若 sandbox 开启 `allow-same-origin`，
   它指向独立预览 origin；不允许把 IDE 同源 `srcdoc` 配上 `allow-scripts + allow-same-origin`。
   项目之间采用 opaque origin 或经实测的逐项目 origin 隔离；不能让同一预览 origin 的存储遗留供下一项目读取。
 - 依赖与编译器资源自托管或镜像到可控站点，按模板锁定版本与摘要。安装发生在模板制作 / 导出验证时，

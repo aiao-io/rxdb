@@ -1,4 +1,4 @@
-import { chromium, type Browser, type Page } from '@playwright/test';
+import { chromium, devices, webkit, type Browser, type Page } from '@playwright/test';
 import { build } from 'esbuild';
 import { readFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
@@ -48,11 +48,12 @@ describe('真实浏览器编译与 opaque 预览', () => {
     assets.set('/main.js', {
       type: 'text/javascript',
       body: await bundle(`import { mountPreview, prepareProjectHTML } from '../workbench/preview/preview-sandbox.ts';
-      window.probe = { events: [], dispose: undefined, run(input, imports, extra) {
+      window.probe = { events: [], dispose: undefined, run(input, imports) {
         this.dispose?.(); const prepared=prepareProjectHTML(input); const worker=new Worker('/compiler.js',{type:'module'});
         return new Promise((resolve,reject)=>{ worker.onmessage=event=>{ worker.terminate(); if(event.data.error){reject(new Error(event.data.error));return;}
           this.events=[]; const options={...event.data.result,html:prepared.html,sessionId:crypto.randomUUID(),projectId:'project',revision:1,imports};
-          const mounted=mountPreview(document.getElementById('preview'),options,event=>this.events.push(event)); this.dispose=mounted.dispose;resolve(options);
+          try { const mounted=mountPreview(document.getElementById('preview'),options,event=>this.events.push(event)); this.dispose=mounted.dispose;resolve(options); }
+          catch (error) { reject(error); }
         }; worker.onerror=reject;worker.postMessage({...input,styles:prepared.styles,inlineCSS:prepared.inlineCSS}); });
       } };`)
     });
@@ -111,7 +112,9 @@ describe('真实浏览器编译与 opaque 预览', () => {
       if (request.url === '/') {
         response.setHeader('Content-Type', 'text/html');
         response.setHeader('Set-Cookie', 'ide=private; HttpOnly; SameSite=Lax');
-        response.end('<!doctype html><div id="preview"></div><script type="module" src="/main.js"></script>');
+        response.end(`<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">
+          <style>#preview > iframe { display: block; width: 100%; height: 400px; border: 0 }</style>
+          <div id="preview"></div><script type="module" src="/main.js"></script>`);
         return;
       }
       if (request.url?.startsWith('/private')) {
@@ -281,6 +284,46 @@ describe('真实浏览器编译与 opaque 预览', () => {
     await expect.poll(() => navigationCookies, { timeout: 5000 }).toEqual(['']);
     expect(navigationCookies).toEqual(['']);
     expect(await page.locator('iframe').getAttribute('credentialless')).toBe('');
+  }, 30000);
+
+  it('缺少 credentialless 的浏览器能运行编译产物，预览导航不发送宿主请求', async () => {
+    const nativeWebKit = process.env['AIAO_PREVIEW_WEBKIT'] === '1' ? await webkit.launch() : undefined;
+    const context = await (nativeWebKit ?? browser).newContext(devices['iPhone 13']);
+    try {
+      if (!nativeWebKit) {
+        await context.addInitScript(() => Reflect.deleteProperty(HTMLIFrameElement.prototype, 'credentialless'));
+      }
+      const mobile = await context.newPage();
+      await mobile.goto(origin);
+      await mobile.waitForFunction('!!window.probe');
+      expect(await mobile.evaluate(() => 'credentialless' in document.createElement('iframe'))).toBe(false);
+      const fixture = frontendTemplates.vanilla;
+      await mobile.evaluate(
+        fixture =>
+          (window as unknown as { probe: { run: (fixture: unknown, imports: unknown) => Promise<unknown> } }).probe.run(
+            fixture,
+            {}
+          ),
+        fixture
+      );
+
+      const preview = mobile.frameLocator('iframe').frameLocator('iframe');
+      await preview.getByRole('button', { name: '次数 0' }).click({ timeout: 8000 });
+      expect(await preview.getByRole('button').textContent()).toBe('次数 1');
+      const counts = navigationCookies.length;
+      const blocked = mobile.waitForEvent('console', {
+        predicate: message => message.type() === 'error' && message.text().includes('frame-src'),
+        timeout: 8000
+      });
+      await Promise.all([
+        blocked,
+        preview.locator('body').evaluate((_body, url) => location.replace(url), `${origin}/navigation-probe`)
+      ]);
+      expect(navigationCookies).toHaveLength(counts);
+    } finally {
+      await context.close();
+      await nativeWebKit?.close();
+    }
   }, 30000);
 
   it('预览内按工作台快捷键被拦截转发给宿主，页面不会被浏览器关闭', async () => {

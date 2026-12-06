@@ -34,11 +34,29 @@ describe('预览挂载的消息来源与释放', () => {
     delete (HTMLIFrameElement.prototype as unknown as Record<string, unknown>)['credentialless'];
   });
 
-  it('没有无凭据预览能力时明确拒绝', () => {
+  it('缺少 credentialless 时用父级 CSP 限制预览导航', () => {
     delete (HTMLIFrameElement.prototype as unknown as Record<string, unknown>)['credentialless'];
-    expect(() =>
-      mountPreview(document.createElement('div'), { ...identity, js: '', css: '' }, () => undefined)
-    ).toThrow('无凭据');
+    const host = document.createElement('div');
+    const preview = mountPreview(host, { ...identity, js: '', css: '', html: '<div id="test">"&</div>' }, vi.fn());
+    const wrapper = new DOMParser().parseFromString(preview.iframe.srcdoc, 'text/html');
+    const inner = wrapper.querySelector('iframe');
+
+    expect(wrapper.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content')).toBe(
+      "frame-src 'none'"
+    );
+    expect(preview.iframe.getAttribute('sandbox')).toBe('allow-scripts');
+    expect(inner?.getAttribute('sandbox')).toBe('allow-scripts');
+    expect(inner?.srcdoc).toContain('<div id="test">"&</div>');
+    expect(wrapper.querySelector('script')).toBeNull();
+    preview.dispose();
+    expect(host.children).toHaveLength(0);
+  });
+
+  it('缺少 credentialless 时要求运行时依赖已打包', () => {
+    delete (HTMLIFrameElement.prototype as unknown as Record<string, unknown>)['credentialless'];
+    const options = { ...identity, js: '', css: '', imports: { vue: 'https://ide.test/runtime/vue.js' } };
+
+    expect(() => mountPreview(document.createElement('div'), options, vi.fn())).toThrow('需要打包全部依赖');
   });
 
   it('未握手的预览也能释放，不残留 iframe', () => {

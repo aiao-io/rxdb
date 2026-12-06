@@ -139,10 +139,11 @@ function scriptJSON(value: unknown): string {
     .replace(/\u2029/g, '\\u2029');
 }
 
-/** 为 opaque origin 的 iframe 生成带会话握手的预览文档。 */
-export function buildPreviewDocument(options: PreviewDocumentOptions): string {
+/** 为 opaque origin 的 iframe 生成预览文档。嵌套时与外层 iframe 的父页面直接握手。 */
+export function buildPreviewDocument(options: PreviewDocumentOptions, nested = false): string {
   const nonce = crypto.randomUUID().replaceAll('-', '');
   const imports = options.imports ?? {};
+  if (nested && Object.keys(imports).length) throw new Error('此浏览器的预览需要打包全部依赖');
   const sources = [
     ...new Set(
       Object.values(imports).map(value => {
@@ -180,6 +181,7 @@ export function buildPreviewDocument(options: PreviewDocumentOptions): string {
   const identity = { sessionId: options.sessionId, projectId: options.projectId, revision: options.revision };
   const bootstrap = `(() => {
     const identity = ${scriptJSON(identity)};
+    const workbench = ${nested ? 'parent.parent' : 'parent'};
     let port;
     const send = event => port && port.postMessage({...identity, ...event});
     const shortcuts = new Set(${scriptJSON(WORKBENCH_PREVIEW_SHORTCUT_KEYS)});
@@ -199,7 +201,7 @@ export function buildPreviewDocument(options: PreviewDocumentOptions): string {
     addEventListener('error', event => send({type:'error',message:event.message,stack:String(event.error?.stack ?? event.filename + ':' + event.lineno + ':' + event.colno)}));
     addEventListener('unhandledrejection', event => send({type:'error',message:stringify(event.reason),stack:String(event.reason?.stack ?? '')}));
     const accept = async event => {
-      if (event.source !== parent || event.data?.type !== 'workbench-connect' || event.data?.sessionId !== identity.sessionId || event.ports.length !== 1) return;
+      if (event.source !== workbench || event.data?.type !== 'workbench-connect' || event.data?.sessionId !== identity.sessionId || event.ports.length !== 1) return;
       removeEventListener('message', accept);
       port = event.ports[0]; port.start();
       const style = document.createElement('style'); style.textContent = ${scriptJSON(options.css)}; document.head.append(style);
@@ -209,7 +211,7 @@ export function buildPreviewDocument(options: PreviewDocumentOptions): string {
       finally { URL.revokeObjectURL(blob); }
     };
     addEventListener('message', accept);
-    parent.postMessage({...identity, type:'workbench-awaiting-port'}, '*');
+    workbench.postMessage({...identity, type:'workbench-awaiting-port'}, '*');
   })();`;
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><script type="importmap" nonce="${nonce}">${scriptJSON({ imports })}</script></head><body>${options.html ?? '<div id="app"></div>'}<script nonce="${nonce}">${bootstrap}</script></body></html>`;
 }
@@ -242,22 +244,38 @@ export function isPreviewEvent(value: unknown, identity: PreviewIdentity): value
   );
 }
 
+/** 用外层文档的 CSP 在浏览器发出请求前限制内层预览导航。 */
+function wrapPreviewDocument(outer: HTMLIFrameElement, html: string): string {
+  const inner = outer.ownerDocument.createElement('iframe');
+  inner.title = outer.title;
+  inner.setAttribute('sandbox', 'allow-scripts');
+  inner.referrerPolicy = 'no-referrer';
+  inner.srcdoc = html;
+  return `<!doctype html>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="frame-src 'none'">
+    <style>html,body{margin:0;height:100%}iframe{display:block;width:100%;height:100%;border:0}</style>
+    ${inner.outerHTML}`;
+}
+
 /** 挂载仅允许脚本的预览，并在释放时切断消息与 DOM。 */
 export function mountPreview(
   container: HTMLElement,
   options: PreviewDocumentOptions,
   onEvent: (event: PreviewEvent) => void
 ): { iframe: HTMLIFrameElement; dispose: () => void } {
-  const iframe = document.createElement('iframe');
-  if (!('credentialless' in iframe)) throw new Error('浏览器缺少无凭据预览能力');
+  const iframe = container.ownerDocument.createElement('iframe');
+  const credentialless = 'credentialless' in iframe;
   iframe.title = '项目隔离预览';
   iframe.setAttribute('sandbox', 'allow-scripts');
-  iframe.setAttribute('credentialless', '');
   iframe.setAttribute('referrerpolicy', 'no-referrer');
-  iframe.srcdoc = buildPreviewDocument(options);
+  if (credentialless) iframe.setAttribute('credentialless', '');
+  const html = buildPreviewDocument(options, !credentialless);
+  iframe.srcdoc = credentialless ? html : wrapPreviewDocument(iframe, html);
   let channel: MessageChannel | undefined;
   const connect = (event: MessageEvent<unknown>) => {
-    if (event.source !== iframe.contentWindow || !event.data || typeof event.data !== 'object') return;
+    const target = credentialless ? iframe.contentWindow : iframe.contentWindow?.frames[0];
+    if (!target || event.source !== target || !event.data || typeof event.data !== 'object') return;
     const message = event.data as Record<string, unknown>;
     if (
       message['type'] !== 'workbench-awaiting-port' ||
@@ -272,9 +290,7 @@ export function mountPreview(
       if (isPreviewEvent(event.data, options)) onEvent(event.data);
     };
     channel.port1.start();
-    iframe.contentWindow?.postMessage({ type: 'workbench-connect', sessionId: options.sessionId }, '*', [
-      channel.port2
-    ]);
+    target.postMessage({ type: 'workbench-connect', sessionId: options.sessionId }, '*', [channel.port2]);
   };
   window.addEventListener('message', connect);
   container.replaceChildren(iframe);

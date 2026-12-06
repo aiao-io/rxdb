@@ -119,8 +119,9 @@ OPFS 按站点隔离，清除站点数据会删除项目；数据库保存项目
 
 ## 支持范围
 
-当前验收宿主为桌面 Chromium，要求安全上下文、OPFS、Web Locks、WebAssembly JSPI 和
-credentialless iframe。缺少能力时明确失败，没有内存存储替代路径。
+工作台要求安全上下文、OPFS、Web Locks 和 WebAssembly JSPI，完整功能以桌面 Chromium 验收。
+即时编译预览也覆盖 WebKit。浏览器支持 `credentialless` 时使用无凭据 iframe，其他浏览器使用
+外层 CSP 禁止内层预览发起导航请求，且依赖须打包到编译产物中。
 
 受控编译预览运行在 `sandbox="allow-scripts"` 的 opaque origin iframe，无法读取 IDE 或其他项目的 DOM、
 OPFS、数据库和登录凭据；消息通道只回传当前会话的诊断，不提供宿主文件写入接口。这个边界
