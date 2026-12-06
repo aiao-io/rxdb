@@ -24,8 +24,12 @@
           "projects": ["admin-collaboration"]
         },
         {
+          "target": "build-e2e",
+          "projects": ["rxdb-admin-template-react"]
+        },
+        {
           "target": "build",
-          "projects": ["rxdb-admin-template-react", "rxdb-admin-template-angular", "rxdb-admin-template-vue"]
+          "projects": ["rxdb-admin-template-angular", "rxdb-admin-template-vue"]
         }
       ],
       "options": {
@@ -59,8 +63,12 @@
           "projects": ["admin-collaboration"]
         },
         {
+          "target": "build-e2e",
+          "projects": ["rxdb-admin-template-react"]
+        },
+        {
           "target": "build",
-          "projects": ["rxdb-admin-template-react", "rxdb-admin-template-angular", "rxdb-admin-template-vue"]
+          "projects": ["rxdb-admin-template-angular", "rxdb-admin-template-vue"]
         },
         {
           "target": "build-validation-page",

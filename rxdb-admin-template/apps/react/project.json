@@ -58,6 +58,17 @@
         "command": "node ../../../node_modules/vite/bin/vite.js build"
       }
     },
+    "build-e2e": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/apps/rxdb-admin-template-react-e2e"],
+      "options": {
+        "cwd": "rxdb-admin-template/apps/react",
+        "command": "node ../../../node_modules/vite/bin/vite.js build --mode e2e --outDir ../../../dist/apps/rxdb-admin-template-react-e2e"
+      },
+      "metadata": {
+        "description": "Full-stack e2e build (ADMIN-US-242 AC#6): same app plus the src/e2e-fixture/ modules (a custom workbench page and spaceAccess declarations switched on per spec via localStorage), served by rxdb-admin-template-fullstack-e2e; never deployed"
+      }
+    },
     "test-profile": {
       "executor": "nx:run-commands",
       "cache": false,

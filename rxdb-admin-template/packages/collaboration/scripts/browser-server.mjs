@@ -88,6 +88,15 @@ const ports = {
   commands: portBase + 4,
   validation: portBase + 5
 };
+/**
+ * 三端托管的产物。React 用用例构建（`rxdb-admin-template-react:build-e2e`）：多一份由用例按需打开的夹具（登记进工作台的自定义页面与
+ * 所需权限的声明，ADMIN-US-242 AC#6），夹具没打开时与正式产物相同。
+ */
+const frontendDirectories = {
+  react: path.join(root, 'dist/apps/rxdb-admin-template-react-e2e'),
+  angular: path.join(root, 'dist/apps/rxdb-admin-template-angular/browser'),
+  vue: path.join(root, 'rxdb-admin-template/apps/vue/dist')
+};
 /** ADMIN-US-226 的验证项目（`ADMIN_E2E_VALIDATION=1`）：另开验证页端口托管测试专用页（`dist/validation-page`），不进三端产物。 */
 const validation = process.env['ADMIN_E2E_VALIDATION'] === '1';
 const origins = [ports.react, ports.angular, ports.vue, ...(validation ? [ports.validation] : [])]
@@ -251,10 +260,7 @@ try {
     ['angular', ports.angular],
     ['vue', ports.vue]
   ]) {
-    const directory =
-      framework === 'angular' ?
-        path.join(root, 'dist/apps/rxdb-admin-template-angular/browser')
-      : path.join(root, `rxdb-admin-template/apps/${framework}/dist`);
+    const directory = frontendDirectories[framework];
     const server = createServer((request, response) => {
       void serve(request, response, directory);
     });
