@@ -35,7 +35,8 @@ const workbenchSegments = [
   'protection',
   'dashboard',
   'search',
-  'backup'
+  'backup',
+  'usage'
 ];
 const under = (pathname, root) => pathname === root || pathname.startsWith(`${root}/`);
 const navigable = url =>

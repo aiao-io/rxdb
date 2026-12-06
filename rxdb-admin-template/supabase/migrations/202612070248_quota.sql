@@ -2,7 +2,7 @@ BEGIN;
 -- 工作台的配额、用量与成员份额（ADMIN-US-248，契约 C10）：
 --   1. 工作区行 admin_private.workspaces 加两项配额覆盖值 quota_versions（主干版本数）与 quota_storage（存储字节），可空：没有覆盖时取命令入口
 --      环境里的部署级默认值。只由部署命令（迁移所有者连接，`bootstrap.ts --set-quota`）设置；专用角色对工作区行只有 schema_version、policy_version
---      两列的 UPDATE（202611180001），新列不加授权，命令入口改不了配额。
+--      两列的 UPDATE（202611180001），新列只授列级 SELECT（命令路径要读），命令入口改不了配额。
 --   2. 版本行 public.admin_workspace_versions 加用量两列：mainline_versions（主干版本数，只随合并加一）与 storage_bytes（已接受版本的修改单元
 --      字节数累计）。每个写事务的最后一步本来就更新版本行，用量在同一条语句里条件累加（`server/pg-workspace.ts` 的 publish()）；专用角色补上这
 --      两列的列级 UPDATE。
@@ -17,6 +17,8 @@ BEGIN;
 -- 1. 配额覆盖值
 ALTER TABLE admin_private.workspaces ADD COLUMN IF NOT EXISTS quota_versions bigint;
 ALTER TABLE admin_private.workspaces ADD COLUMN IF NOT EXISTS quota_storage bigint;
+-- 命令路径读覆盖值判定配额：专用角色只读这两列（列级 SELECT），不授 UPDATE
+GRANT SELECT (quota_versions, quota_storage) ON admin_private.workspaces TO admin_collaboration;
 DO $$ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint WHERE conname = 'workspaces_quota_positive' AND conrelid = 'admin_private.workspaces'::regclass
