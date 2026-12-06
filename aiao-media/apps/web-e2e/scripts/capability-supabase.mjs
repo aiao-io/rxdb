@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
+import sharp from 'sharp';
 import {
   buildSupabaseConfig,
   fingerprintSupabaseConfig,
@@ -62,6 +63,9 @@ try {
   const config = JSON.parse(await readFile(join(media, 'apps/api/wrangler.json'), 'utf8'));
   const asr = randomBytes(24).toString('hex');
   const tts = randomBytes(24).toString('hex');
+  const color = { width: 96, height: 54, channels: 3, background: '#527482' };
+  const png = (await sharp({ create: color }).png().toBuffer()).toString('base64');
+  const jpeg = (await sharp({ create: color }).jpeg().toBuffer()).toString('base64');
   const localConfig = {
     ...config.env['local-first'],
     name: project,
@@ -71,6 +75,8 @@ try {
     assets: { ...config.assets, directory: assets },
     define: {
       FIXTURE_SUPABASE_ORIGIN: JSON.stringify(local.url),
+      FIXTURE_IMAGE_PNG: JSON.stringify(png),
+      FIXTURE_IMAGE_JPEG: JSON.stringify(jpeg),
       ASR_CREDENTIAL_HASH: JSON.stringify(digest(asr)),
       TTS_CREDENTIAL_HASH: JSON.stringify(digest(tts))
     }
@@ -124,6 +130,8 @@ try {
     AIAO_FIXTURE_SERVICE: local.env.SERVICE_ROLE_KEY,
     AIAO_FIXTURE_ORIGIN: origin,
     AIAO_FIXTURE_RESULTS: join(temporary, 'results'),
+    AIAO_FIXTURE_PNG: png,
+    AIAO_FIXTURE_JPEG: jpeg,
     AIAO_FIXTURE_ASR: asr,
     AIAO_FIXTURE_TTS: tts
   }).done;

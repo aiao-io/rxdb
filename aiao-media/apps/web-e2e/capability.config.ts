@@ -6,7 +6,8 @@ export default defineConfig({
   projects: [
     { name: 'catalog-preview', testMatch: 'product-local.spec.mts', grep: /目录预览/ },
     { name: 'admin-boundary', testMatch: 'product-local.spec.mts', grep: /后台直连与兼容/ },
-    { name: 'capability', testMatch: 'capability-supabase.spec.mts', dependencies: ['catalog-preview'] }
+    { name: 'capability', testMatch: 'capability-supabase.spec.mts', dependencies: ['catalog-preview'] },
+    { name: 'image-generation', testMatch: 'image-generation-supabase.spec.mts', dependencies: ['capability'] }
   ],
   timeout: 120000,
   workers: 1,

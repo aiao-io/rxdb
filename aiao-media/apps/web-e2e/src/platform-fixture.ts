@@ -24,7 +24,7 @@ interface PlatformFixture {
 }
 export async function setupPlatform(
   context: BrowserContext,
-  options: { signedIn?: boolean; balance?: number; protocol?: 'openai' | 'minimax' } = {}
+  options: { signedIn?: boolean; balance?: number; counts?: number[]; protocol?: 'openai' | 'minimax' } = {}
 ) {
   const existing = accounts.get(context);
   const exp = existing?.expiresAt ?? Math.floor(Date.now() / 1000) + 3600;
@@ -72,7 +72,9 @@ export async function setupPlatform(
     throw new Error(`未授权的同步请求：${path}`);
   });
   await context.route('**/api/models', route =>
-    route.fulfill({ json: { models: [{ ...platformModel, protocol: options.protocol ?? 'openai' }] } })
+    route.fulfill({
+      json: { models: [{ ...platformModel, counts: options.counts ?? [1], protocol: options.protocol ?? 'openai' }] }
+    })
   );
   await context.route('**/api/credits', route => {
     expect(route.request().headers()['authorization']).toBe(`Bearer ${token}`);

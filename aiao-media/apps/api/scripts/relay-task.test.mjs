@@ -592,6 +592,10 @@ test('GPT 图生图使用服务端构造的 multipart 请求', async context => 
   assert.ok(file instanceof Blob);
   assert.equal(file.type, 'image/png');
   assert.deepEqual(Buffer.from(await file.arrayBuffer()), png);
+  const rows = t.env.RELAY_TASKS.rows(t.name, 'SELECT * FROM relay_task');
+  assert.equal(rows.length, 1);
+  assert.ok(!JSON.stringify(rows).includes(image));
+  assert.ok(!JSON.stringify(await t.view()).includes(image));
 });
 
 test('平台任务校验非法参数、未知模型与失效会话，上游零调用', async context => {
@@ -601,6 +605,7 @@ test('平台任务校验非法参数、未知模型与失效会话，上游零�
     [{ ...image, prompt: 'x'.repeat(2001) }, {}, 400],
     [{ ...image, prompt: 'x'.repeat(17000) }, {}, 400],
     [{ ...image, model: 'other' }, {}, 400],
+    [{ ...image, model: 'gpt-edit', quality: 'xhigh' }, {}, 400],
     [image, { authorization: 'Basic nope' }, 401],
     [image, { 'x-relay-task-token': 'malformed' }, 400]
   ])

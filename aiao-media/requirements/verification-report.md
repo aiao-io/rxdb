@@ -1,5 +1,7 @@
 # 验收记录
 
+2026-12-06，MEDIA-US-102 补齐 AC1、7、8、9。隔离任务服务实际发送 GPT Image 生成、multipart 编辑和 Gemini Interactions 请求，6 张原图的任务与积分流水逐笔对应。浏览器另验总预算不足、第二张失败和首张关页重开。9/9 条 AC 通过，等待评审。见[图片生成隔离验收](stories/generation/MEDIA-US-102-image-generation.md#2026-12-06-隔离验收)。
+
 2026-12-06，在一次性 Supabase 上对照生产版 Admin 和旧 Worker。本人积分 51 条分两页取回，跨账号查询经 Edge，模板、策略、任务和用量读数一致。生产包凭据扫描通过，隔离浏览器 5/5 通过。MEDIA-US-208 进入 In Review，双区域切换另行验收。见[故事验收证据](stories/account/MEDIA-US-208-supabase-admin-boundary.md#当前实现证据)。
 
 2026-12-06 MEDIA-US-308 进入 In Review。9 条 AC 已验，隔离浏览器补验覆盖配置分支合并、模板显式发布、访客读取，以及回滚应答丢失后的重试和刷新恢复。见[配置同步交付记录](plans/config-sync-delivery-20261116.md#2026-12-06-分支发布与回滚验收)。

@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createClient } from '@supabase/supabase-js';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
+import { fixtureAccount, isolatedDatabase, login } from './capability-fixture.mts';
 import { asrWav } from './multimodal-fixture.ts';
 
 const transcript = '隔离环境识别成功';
@@ -14,39 +14,14 @@ async function sensitiveFill(page: Page, key: string) {
   }, key);
 }
 
-async function login(page: Page, credentials: { email: string; password: string }, admin: boolean) {
-  await page.goto(admin ? '/admin/platforms' : '/images');
-  if (!admin) await page.getByRole('button', { name: '登录账号', exact: true }).click();
-  await page.getByLabel('邮箱', { exact: true }).fill(credentials.email);
-  await page.getByLabel('密码', { exact: true }).fill(credentials.password);
-  await page.getByRole('button', { name: admin ? '登录后台' : '登录', exact: true }).click();
-  if (admin) {
-    await page.waitForURL('**/admin/users');
-    await page.goto('/admin/platforms');
-  } else {
-    await expect(page.getByRole('heading', { name: '已登录', exact: true })).toBeVisible();
-    await page.getByRole('button', { name: '关闭账号窗口' }).click();
-  }
-}
-
 test('从已有 TTS 逐条维护 MiniMax ASR，生成文本、找回作品并核对单次扣费', async ({
   page,
   browser,
   baseURL,
   request
 }) => {
-  const url = process.env['AIAO_FIXTURE_SUPABASE'];
-  if (url !== 'http://127.0.0.1:55321') throw new Error('需要隔离 Supabase。');
-  const db = createClient(url, process.env['AIAO_FIXTURE_SERVICE']!, {
-    auth: { persistSession: false, autoRefreshToken: false }
-  });
-  const account = async () => {
-    const credentials = { email: `ability-${randomUUID()}@example.test`, password: randomBytes(24).toString('hex') };
-    const user = await db.auth.admin.createUser({ ...credentials, email_confirm: true });
-    if (!user.data.user || user.error) throw new Error('无法创建隔离测试用户。');
-    return { credentials, id: user.data.user.id };
-  };
-  const [administrator, member] = await Promise.all([account(), account()]);
+  const db = isolatedDatabase();
+  const [administrator, member] = await Promise.all([fixtureAccount(db), fixtureAccount(db)]);
   const baseUrl = 'https://fixture-media.example.test/v1';
   const tts = {
     providerInstanceId: randomUUID(),
@@ -162,9 +137,7 @@ test('从已有 TTS 逐条维护 MiniMax ASR，生成文本、找回作品并核
   await expect(web.getByRole('article').filter({ hasText: transcript })).toBeVisible();
   expect(await charges()).toEqual([-3]);
 
-  const session = createClient(url, process.env['AIAO_FIXTURE_ANON']!, {
-    auth: { persistSession: false, autoRefreshToken: false }
-  });
+  const session = isolatedDatabase('AIAO_FIXTURE_ANON');
   expect((await session.auth.signInWithPassword(administrator.credentials)).error === null).toBe(true);
   const current = await session.rpc('media_admin_platform_configuration_self_read');
   expect(current.error === null).toBe(true);

@@ -111,8 +111,8 @@ test('校验失败释放预占，不扣积分、不保存假图片', async ({ co
   expect(relay.calls).toBe(1);
 });
 
-test('接单后关闭页面，新页面只凭原令牌恢复一次扣费与原图', async ({ context, page }) => {
-  await setupPlatform(context, { balance: 10 });
+test('三张生成在首张已接单时关页，重开只取回这一张', async ({ context, page }) => {
+  await setupPlatform(context, { balance: 10, counts: [1, 3] });
   const png = await pngFixture();
   let release!: () => void;
   const pending = new Promise<void>(resolve => {
@@ -124,6 +124,8 @@ test('接单后关闭页面，新页面只凭原令牌恢复一次扣费与原�
   });
   await platformAccount(page);
   await prompt(page);
+  await page.locator('#image-count').selectOption('3');
+  await expect(page.getByText(/本次最多预占 9 积分/)).toBeVisible();
   await page.getByRole('button', { name: '✧ 生成图片' }).click();
   await expect.poll(() => relay.calls).toBe(1);
   expect(relay.account.balance).toBe(10);
@@ -175,4 +177,35 @@ test('同一工作区两个标签页只允许一个平台生图任务', async ({
   } finally {
     await second.close();
   }
+});
+
+test('批量生成先验总预算，第二张失败时保留首张并停止第三张', async ({ context, page }) => {
+  const account = await setupPlatform(context, { balance: 8, counts: [1, 3] });
+  const png = await pngFixture();
+  const attempts: string[] = [];
+  const relay = await taskFixture(context, request => {
+    attempts.push(new URL(request.url()).pathname);
+    return attempts.length === 1 ?
+        { json: { data: [{ b64_json: png.toString('base64') }] } }
+      : { status: 400, json: { error: 'fixture rejection' } };
+  });
+  await platformAccount(page);
+  await prompt(page);
+  await page.locator('#image-count').selectOption('3');
+  await expect(page.getByText(/本次最多预占 9 积分/)).toBeVisible();
+  await page.getByRole('button', { name: '✧ 生成图片' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: '本次最多需要 9' })).toBeVisible();
+  expect(relay.calls).toBe(0);
+  account.balance = 10;
+  await page.getByRole('button', { name: '✧ 生成图片' }).click();
+  await expect(page.getByRole('heading', { name: '这次图片没有生成成功' })).toBeVisible();
+  await page.reload();
+  await page.goto('/library');
+  await expect(page.locator('.library-card')).toHaveCount(1);
+  await verifyImageDownload(page, page.locator('.library-card'), png);
+  expect(new Set(attempts).size).toBe(2);
+  expect(relay.calls).toBe(2);
+  expect(account.balance).toBe(7);
+  expect(account.reserved).toBe(0);
+  expect(account.entries.map(entry => entry.delta)).toEqual([-3]);
 });
