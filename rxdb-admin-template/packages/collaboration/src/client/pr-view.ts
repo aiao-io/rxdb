@@ -746,7 +746,7 @@ export class PullRequestView {
     const prior = this.controller.snapshot?.tasks.find(task => task.id === pr.taskId)?.succeededFrom ?? null;
     if (prior !== null)
       title.append(
-        button('更新前的历史', () => priorHistoryDialog(this.controller, prior), false, {
+        button('更新前的历史', () => void priorHistoryDialog(this.controller, prior), false, {
           tone: 'ghost',
           size: 'xs',
           icon: 'history',
