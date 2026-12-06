@@ -13,6 +13,7 @@ import {
   createTask,
   enterWorkbench,
   entityTab,
+  expectList,
   expectUnpushed,
   insertCategory,
   listRecords,
@@ -475,11 +476,7 @@ test(
     await page.getByTestId('space-dashboard').first().click();
     await expect(syncItem(page, 'pushable')).toHaveAttribute('data-value', '2');
     await expect(metricCard(page, 'assets/AssetCategory')).toHaveAttribute('data-count', '2');
-    await entityTab(page, '资产分类');
-    expect(((await listRecords(page, ['name'])) ?? []).map(row => row['name']).sort()).toEqual([
-      '索引词一',
-      '索引词二'
-    ]);
+    await expectList(page, '资产分类', 'name', ['索引词一', '索引词二']);
     await pushBranch(page);
     // 重试：重新载入页面、带搜索插件重开（注入点这次放行），可搜到既有记录
     await page.getByTestId('space-search').first().click();
@@ -527,7 +524,9 @@ test(
     await search(page, '可见项目检索词');
     await expectResults(page, ['可见项目检索词']);
     await searchInput(page).fill('隐藏里程碑检索词');
-    await expect(page.getByTestId('search-state')).toContainText(t('没有找到匹配的记录'), { timeout: 30_000 });
+    // 命中只有被隐藏实体的记录：页面不列出（状态行不写「没有找到」，因为搜索本身有命中，只是不在可见范围里）
+    await expect(results(page)).toHaveCount(0, { timeout: 30_000 });
+    await expect(page.getByTestId('search-state')).not.toContainText(t('正在搜索…'));
     await expect(results(page)).toHaveCount(0);
     // 概览：没有「里程碑」的统计卡，「项目」照常
     await page.getByTestId('space-dashboard').first().click();
