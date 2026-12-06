@@ -4,10 +4,8 @@ import {
   actionIcon,
   bilingual,
   branchChip,
-  chipName,
   createRecord,
   directWrite,
-  enterWorkbench,
   entityTab,
   expectList,
   field,
@@ -45,15 +43,12 @@ async function offerTestPoints(page: Page) {
 type BranchCheck = (names: string[]) => void;
 
 /**
- * 逐分支读实际记录并核对：在 `page` 上依次停到「调价」「补货」与「主干」，每停到一处先重新载入页面，列表是新开的库连接从库里读出的，
- * 不是切换之前那份列表跟着切换增量改出来的（另一个标签页改过的记录在切换后可能留在旧列表上，见验收证据）；再重读到通过为止。
+ * 逐分支读实际记录并核对：在 `page` 上依次停到「调价」「补货」与「主干」，不重新载入——列表就是切换之前那份活查询跟着切换增量改出来的，
+ * 插入之后又被另一个标签页改过的记录切走之后同样要离开列表（平台切换时撤回插入的删除带着删除前的整行，不被当成迟到的删除丢掉）。
+ * 切换之后列表的查询随后才换成新位置的结果，每条分支的核对都重读到通过为止（上限 15 秒）。
  */
 async function landed(page: Page, checks: { pricing: BranchCheck; restock: BranchCheck; trunk: BranchCheck }) {
   const settle = async (check: BranchCheck) => {
-    const here = await chipName(page);
-    await page.reload();
-    await enterWorkbench(page);
-    await expect.poll(() => chipName(page), { timeout: 30_000 }).toBe(here);
     await expect(async () => {
       await entityTab(page, '资产分类');
       const names = await page
