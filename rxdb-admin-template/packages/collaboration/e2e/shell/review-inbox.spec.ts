@@ -481,6 +481,10 @@ test(
     // 恢复：不需任何点击，未读数与列表补齐那 2 条
     yi.realtime.unmute();
     await expect(bell).toHaveAttribute('data-unread', '3', caughtUp);
+    // 未读数的变化经不打断的读屏区域读出（AC#9）
+    const announcer = yi.page.getByTestId('notification-live');
+    await expect(announcer).toHaveAttribute('aria-live', 'polite');
+    await expect(announcer).toHaveText(t('{v0} 条未读通知', { v0: 3 }));
     await filter(yi.page, 'unread').click();
     await expect(noticeRows(yi.page)).toHaveCount(3);
     for (const request of missed) await expect(notificationPanel(yi.page)).toContainText(request.title);
@@ -694,7 +698,7 @@ test(
   async ({ page, browser, baseURL }) => {
     test.slow();
     const fixture = await roleFixture(page.request);
-    const { admin, editor, merger } = fixture.accounts;
+    const { admin, editor, merger, reviewer } = fixture.accounts;
     await page.setViewportSize({ width: 1280, height: 900 });
     await login(page, admin);
     await enterWorkbench(page);
@@ -706,15 +710,20 @@ test(
     const bing = await accountContext(browser, baseURL, merger);
     await enterWorkbench(bing.page);
     await createTask(bing.page, '丙的本机分支');
+    // 庚刚进入，在主干位置
+    const geng = await accountContext(browser, baseURL, reviewer);
+    await enterWorkbench(geng.page);
     await openView(page, '变更请求');
     const header = page.locator('details[data-disclosure-key="presence"]');
-    await expect(header).toHaveAttribute('data-count', '3', live);
+    await expect(header).toHaveAttribute('data-count', '4', live);
     await header.locator('summary').click();
     await expect(presenceOf(page, editor.id)).toHaveAttribute('data-branch-id', p.taskId, live);
     await expect(presenceOf(page, merger.id)).toBeVisible();
     await expect(presenceOf(page, merger.id)).not.toHaveAttribute('data-branch-id', /.*/);
     await expect(presenceOf(page, merger.id)).not.toContainText('丙的本机分支');
     await expect(presenceOf(page, merger.id)).toContainText(t('在线'));
+    await expect(presenceOf(page, reviewer.id)).toContainText(t('在线'));
+    await expect(presenceOf(page, reviewer.id)).not.toHaveAttribute('data-branch-id', /.*/);
     // 位置只是提示：名单行上没有操作入口，我的分支里没有甲的分支
     await expect(presence(page).locator('a, button, input, select')).toHaveCount(0);
     expect(await branchMenuNames(page)).not.toContain('甲的已推送分支');
@@ -726,12 +735,12 @@ test(
     // 760 像素（外壳移动端判定）：页眉只写人数，展开仍是同一份名单；铃铛仍在顶栏
     await page.setViewportSize({ width: 760, height: 900 });
     await expect(header).toHaveAttribute('data-compact', 'true', live);
-    await expect(header.locator('summary')).toHaveText(t('{v0} 人在线', { v0: 3 }));
+    await expect(header.locator('summary')).toHaveText(t('{v0} 人在线', { v0: 4 }));
     await expect(page.locator('details[data-disclosure-key="presence"]')).toHaveCount(1);
     await expect(notificationBell(page)).toBeVisible();
     if (!(await presence(page).isVisible())) await header.locator('summary').click();
-    await expect(presence(page).locator('li[data-user-id]')).toHaveCount(3);
+    await expect(presence(page).locator('li[data-user-id]')).toHaveCount(4);
     await expect(presenceOf(page, editor.id)).toHaveAttribute('data-branch-id', p.taskId);
-    for (const side of [jia, bing]) await side.context.close();
+    for (const side of [jia, bing, geng]) await side.context.close();
   }
 );
