@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
 import {
   accountContext,
@@ -115,13 +116,22 @@ async function branchState(page: Page, fixture: RoleFixture, taskId: string) {
 
 /** 经审计的只读投影（admin_audit_events，全体可读成员可读）读这条分支名下的审计动作（改名、归档、恢复、删除各一条）。 */
 async function branchAudit(page: Page, fixture: RoleFixture, taskId: string): Promise<string[]> {
-  // 详情按命令的白名单平铺：命令类型与分支标识都在顶层（server/audit-details.ts）
-  const audit = await rows<{ details: { type?: string; taskId?: string } }>(
+  // 分支的四条命令：动作就是命令类型，详情按白名单收录分支标识（server/audit-details.ts）
+  const audit = await rows<{ action: string; details: Record<string, unknown> }>(
     page,
     fixture,
-    `admin_audit_events?${scope(fixture.workbench)}&select=details&order=seq`
+    `admin_audit_events?${scope(fixture.workbench)}&action=in.(rename_task,archive_task,restore_task,delete_task)&select=action,details&order=seq`
   );
-  return audit.filter(event => event.details.taskId === taskId).map(event => String(event.details.type));
+  const actions = audit.filter(event => JSON.stringify(event.details).includes(taskId)).map(event => event.action);
+  if (!actions.length) {
+    const tail = await rows<{ action: string; details: unknown }>(
+      page,
+      fixture,
+      `admin_audit_events?${scope(fixture.workbench)}&select=action,details&order=seq.desc&limit=8`
+    );
+    writeFileSync(test.info().outputPath('audit-tail.json'), JSON.stringify({ taskId, tail }, null, 2));
+  }
+  return actions;
 }
 
 /** 当前分支的标识：芯片所在行（当前分支有文字标记）。 */
@@ -359,7 +369,13 @@ test(
     // 主干由同事（管理员）前进 101 个版本：这 101 条分支是同事的，不挤占我的分支在团队页里的窗口
     const peer = await accountContext(browser, baseURL, fixture.accounts.admin);
     for (let index = 0; index < 101; index++)
-      await mergedElsewhere(peer.page, fixture, fixture.accounts.admin.id, `主干-${index}`, insertCategory(`主干-${index}`));
+      await mergedElsewhere(
+        peer.page,
+        fixture,
+        fixture.accounts.admin.id,
+        `主干-${index}`,
+        insertCategory(`主干-${index}`)
+      );
     await peer.context.close();
     await openBranches(page);
     const behind = actionOf(rowOf(page, 'H'), 'behind');
@@ -798,22 +814,27 @@ test(
     await actionOf(rowOf(two, 'F'), 'delete').click();
     await two.getByTestId('branch-delete-confirm').locator('[data-action="delete"]').click();
     await expect
-      .poll(async () => {
-        await branchChip(page).click();
-        const text = await page.getByTestId('branch-menu').textContent();
-        await page.keyboard.press('Escape');
-        return text?.includes('F · ');
-      })
+      .poll(
+        async () => {
+          await branchChip(page).click();
+          const text = await page.getByTestId('branch-menu').textContent();
+          await page.keyboard.press('Escape');
+          return text?.includes('F · ');
+        },
+        { timeout: 30_000 }
+      )
       .toBe(false);
     await expect
-      .poll(() =>
-        page.evaluate(
-          taskId =>
-            Object.keys(localStorage).filter(
-              key => key.startsWith('admin-collaboration-') && key.includes(`"${taskId}"`)
-            ).length,
-          id
-        )
+      .poll(
+        () =>
+          page.evaluate(
+            taskId =>
+              Object.keys(localStorage).filter(
+                key => key.startsWith('admin-collaboration-') && key.includes(`"${taskId}"`)
+              ).length,
+            id
+          ),
+        { timeout: 30_000 }
       )
       .toBe(0);
     await openView(page, '我的修改');

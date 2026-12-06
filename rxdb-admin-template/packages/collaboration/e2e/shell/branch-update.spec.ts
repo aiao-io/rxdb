@@ -1,4 +1,12 @@
-import { expect, test, type Browser, type BrowserContext, type Locator, type Page, type Request } from '@playwright/test';
+import {
+  expect,
+  test,
+  type Browser,
+  type BrowserContext,
+  type Locator,
+  type Page,
+  type Request
+} from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { diffRecords } from '../../src/changes.js';
 import type { Records } from '../../src/model.js';
