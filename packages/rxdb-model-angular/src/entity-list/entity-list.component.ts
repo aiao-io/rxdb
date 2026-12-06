@@ -577,6 +577,8 @@ export class EntityListComponent implements OnDestroy {
   readonly m2mSelectTpl = viewChild<TemplateRef<void>>('m2mSelectTpl');
   /** 最近一次删除被存储层拒绝的原因（如仍被其他记录引用）；重新删除或切换实体时清除，`null` 为无错误 */
   readonly deleteError = signal<string | null>(null);
+  /** 给读屏的行级播报（删除成功，US-546）。 */
+  readonly rowAnnouncement = signal('');
   /** 保存成功 toast（2 秒自动消失）。 */
   readonly saveToast = signal(false);
 
@@ -765,28 +767,35 @@ export class EntityListComponent implements OnDestroy {
     // 弹层与确认状态在 await 前清空：二次点击被早退挡掉，恢复后也不会误关之后打开的新弹层
     this.#deleteConfirmRecord.set(null);
     this.deleteError.set(null);
+    this.rowAnnouncement.set('');
     const id = record['id'] as string;
 
     const draftInst = this.#localDraftItems().find(i => i.id === id);
     if (draftInst) {
       this.#localDraftItems.update(items => items.filter(i => i.id !== id));
-    } else {
-      const inst = this.#instances().find(i => i.id === id);
-      if (inst) {
-        try {
-          await inst.remove();
-        } catch (e) {
-          // 确认弹层已关：存储层拒绝的原因（如仍被引用时外键 RESTRICT）留在列表上
-          this.deleteError.set(errorMessage(e));
-          this.#errorHandler.handleError(e);
-        }
-      }
+      this.#afterRowRemoved();
+      return;
+    }
+    const inst = this.#instances().find(i => i.id === id);
+    if (!inst) return;
+    try {
+      await inst.remove();
+      this.#afterRowRemoved();
+    } catch (e) {
+      // 确认弹层已关：存储层拒绝的原因（如仍被引用时外键 RESTRICT）留在列表上
+      this.deleteError.set(errorMessage(e));
+      this.queryTable()?.restoreRowFocus();
+      this.#errorHandler.handleError(e);
     }
   }
 
+  /** 取消删除确认：键盘触发时焦点回到原行（确认后弹层关闭不再走这里）。 */
   cancelDelete(): void {
+    if (this.#deleteConfirmRecord() === null) return;
     this.#deleteConfirmRecord.set(null);
+    this.queryTable()?.restoreRowFocus();
   }
+
 
   async onRowDeleted(event: EntityTableRecord): Promise<void> {
     await this.onIconClicked({ name: 'delete-action', record: event });
@@ -943,6 +952,12 @@ export class EntityListComponent implements OnDestroy {
     this.#saveToastTimer = setTimeout(() => this.saveToast.set(false), 2000);
   }
 
+  /** 删除成功：读屏播报，键盘触发的删除把焦点落到相邻行（US-546）。 */
+  #afterRowRemoved(): void {
+    this.rowAnnouncement.set(this.t('list.row.deleted'));
+    this.queryTable()?.restoreRowFocus({ removed: true });
+  }
+
   /** 打开删除确认弹层。 */
   #openDeleteConfirm(record: EntityTableRecord): void {
     if (this.#deleteConfirmRecord() === null) this.#deleteConfirmRecord.set(record);
@@ -985,6 +1000,7 @@ export class EntityListComponent implements OnDestroy {
 
     dialogRef.closed.subscribe(result => {
       this.#dirty.setSource('view', false);
+      this.queryTable()?.restoreRowFocus();
       if (result === 'saved') {
         this.#currentList()?.refresh();
         this.#showSaveToast();

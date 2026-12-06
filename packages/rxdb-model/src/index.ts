@@ -57,6 +57,7 @@ export * from './entity-table/vtable/table-clipboard.js';
 export * from './entity-table/vtable/table-factory.js';
 export * from './entity-table/vtable/table-keyboard.js';
 export * from './entity-table/vtable/table-operations.js';
+export * from './entity-table/vtable/row-navigator.js';
 export * from './entity-table/vtable/table-row-move.js';
 export * from './entity-table/vtable/table-theme.js';
 export * from './entity-table/vtable/table-tooltip.js';

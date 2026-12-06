@@ -10,8 +10,8 @@
 | :------------- | :--- |
 | ✅ Done        | 124  |
 | 🚧 In Progress | 14   |
-| 👀 In Review   | 3    |
-| 📝 Backlog     | 53   |
+| 👀 In Review   | 4    |
+| 📝 Backlog     | 52   |
 | 🚫 Blocked     | 0    |
 | **合计**       | 194  |
 
@@ -35,10 +35,11 @@ Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关
 - [US-706 服务器兜底与认证](stories/future/US-706-p2p-fallback-auth.md)：未通过 AC#3～#5（3/6）
 - [US-707 跨运行时 demo 与多实例 e2e](stories/future/US-707-p2p-cross-runtime-e2e.md)：未通过 AC#4～#8（5/8）
 
-## 待评审（3 条）
+## 待评审（4 条）
 
 - [US-018 生成器元数据序列化管线与 default 语义](stories/core/US-018-generator-default-serialization.md)：未通过 AC#10（1/10）
 - [US-219 Taro 插件一行接入小程序 adapter 的构建配置](stories/adapter/US-219-taro-plugin.md)：未通过 AC#9、#10、#17（3/17）
+- [US-546 EntityList 行内操作的键盘入口：只用键盘定位记录、打开详情、删除，焦点回到原来那一行](stories/domain/US-546-entity-list-row-actions-keyboard.md)：未通过 AC#3、#8、#11（3/11）
 - [US-713 P2P demo 管理后台：管理员总览并处置账号与服务](stories/future/US-713-p2p-admin-console.md)：未通过 AC#11（1/11）
 
 ## 阻塞（0 条）
@@ -218,7 +219,7 @@ Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关
 - ⬜ [US-543 AdminLayout 顶栏在弹性占位之前的扩展位：位置标识与面包屑同侧常驻](stories/domain/US-543-admin-layout-header-leading-slot.md)
 - ⬜ [US-544 外壳右侧面板插槽：宽屏是一栏，窄屏是带遮罩的抽屉](stories/domain/US-544-admin-shell-right-panel-slot.md)
 - 🚧 [US-545 AdminLayout 底部状态栏插槽：所有布局下常驻的位置与状态信息](stories/domain/US-545-admin-layout-status-bar-slot.md)
-- ⬜ [US-546 EntityList 行内操作的键盘入口：只用键盘定位记录、打开详情、删除，焦点回到原来那一行](stories/domain/US-546-entity-list-row-actions-keyboard.md)
+- 👀 [US-546 EntityList 行内操作的键盘入口：只用键盘定位记录、打开详情、删除，焦点回到原来那一行](stories/domain/US-546-entity-list-row-actions-keyboard.md)
 - ⬜ [US-547 实体表单的写入冲突：保存被拒时保留输入，按字段并排给出原值、当前值与我的修改](stories/domain/US-547-entity-form-write-conflict.md)
 
 ### [任务看板领域模型](epics/epic-011-task-board-domain-model.md)

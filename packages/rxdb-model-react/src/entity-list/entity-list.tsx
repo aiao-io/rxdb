@@ -302,6 +302,8 @@ export function EntityList({
   const [deleteConfirm, setDeleteConfirm] = useState<EntityTableRecord | null>(null);
   /** 最近一次删除被存储层拒绝的原因（如仍被其他记录引用）；重新删除或切换实体时清除。 */
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  /** 给读屏的行级播报（删除成功）。 */
+  const [rowAnnouncement, setRowAnnouncement] = useState('');
   /** 保存成功 toast（2 秒自动消失）。 */
   const [saveToastVisible, setSaveToastVisible] = useState(false);
   const saveToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -848,17 +850,31 @@ export function EntityList({
     [onViewEntity, openViewDialog]
   );
 
+  /** 删除成功：读屏播报，键盘触发的删除把焦点落到相邻行（US-546）。 */
+  const afterRowRemoved = useCallback((): void => {
+    setRowAnnouncement(t('list.row.deleted'));
+    queryTableRef.current?.restoreRowFocus({ removed: true });
+  }, [t]);
+
+  /** 取消删除确认：键盘触发时焦点回到原行。 */
+  const cancelDelete = useCallback((): void => {
+    setDeleteConfirm(null);
+    queryTableRef.current?.restoreRowFocus();
+  }, []);
+
   /** 确认弹层里的删除执行（与删除图标同一条路径）。 */
   const confirmDelete = useCallback(async (): Promise<void> => {
     const record = deleteConfirm;
     setDeleteConfirm(null);
     if (!record) return;
     setDeleteError(null);
+    setRowAnnouncement('');
     const id = record['id'] as string;
 
     const draftInst = localDraftItemsRef.current.find(i => i.id === id);
     if (draftInst) {
       setLocalDraftItems(items => items.filter(i => i.id !== id));
+      afterRowRemoved();
       return;
     }
 
@@ -866,12 +882,14 @@ export function EntityList({
     if (!inst) return;
     try {
       await inst.remove();
+      afterRowRemoved();
     } catch (error) {
       // 确认弹层已关：存储层拒绝的原因（如仍被引用时外键 RESTRICT）留在列表上
       setDeleteError(errorMessage(error));
+      queryTableRef.current?.restoreRowFocus();
       console.error(error);
     }
-  }, [deleteConfirm]);
+  }, [deleteConfirm, afterRowRemoved]);
 
   const onRowDeleted = useCallback(
     async (record: EntityTableRecord): Promise<void> => {
@@ -1292,6 +1310,7 @@ export function EntityList({
           onClose={result => {
             setOpenDialog(null);
             dirtyTracker.setSource('view', false);
+            queryTableRef.current?.restoreRowFocus();
             if (result === 'saved') {
               refreshCurrentList();
               showSaveToast();
@@ -1314,7 +1333,7 @@ export function EntityList({
       <AlertDialog
         open={deleteConfirm !== null}
         onOpenChange={open => {
-          if (!open) setDeleteConfirm(null);
+          if (!open) cancelDelete();
         }}
       >
         <AlertDialogBackdrop className='rxdb-dialog-backdrop' />
@@ -1329,7 +1348,7 @@ export function EntityList({
             {t('text.7de9eb2080')}
           </AlertDialogDescription>
           <div className='flex justify-end gap-2 pt-3'>
-            <button className='btn btn-sm' data-delete-cancel onClick={() => setDeleteConfirm(null)} type='button'>
+            <button className='btn btn-sm' data-delete-cancel onClick={cancelDelete} type='button'>
               {t('common.cancel')}
             </button>
             <button
@@ -1343,6 +1362,11 @@ export function EntityList({
           </div>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* 行级播报（删除成功），读屏收到、不占视觉 */}
+      <div className='sr-only' role='status' data-testid='entity-row-announcement'>
+        {rowAnnouncement}
+      </div>
 
       {/* 保存成功 toast */}
       {saveToastVisible && (

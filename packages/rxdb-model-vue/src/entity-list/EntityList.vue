@@ -694,6 +694,8 @@ const onIconClicked = async (event: { name: string; record: EntityTableRecord })
 
 /** 待确认删除的行；非空即弹层打开。 */
 const deleteConfirmRecord = ref<EntityTableRecord | null>(null);
+/** 给读屏的行级播报（删除成功，US-546）。 */
+const rowAnnouncement = ref('');
 
 // 切实体时重置只属于旧实体的交互状态。
 watch(entityKey, () => {
@@ -717,11 +719,13 @@ const confirmDelete = async (): Promise<void> => {
   deleteConfirmRecord.value = null;
   if (!record) return;
   deleteError.value = null;
+  rowAnnouncement.value = '';
   const id = record['id'] as string;
 
   const draftInst = localDraftItems.value.find(i => i.id === id);
   if (draftInst) {
     localDraftItems.value = localDraftItems.value.filter(i => i.id !== id);
+    afterRowRemoved();
     return;
   }
 
@@ -729,15 +733,26 @@ const confirmDelete = async (): Promise<void> => {
   if (!inst) return;
   try {
     await inst.remove();
+    afterRowRemoved();
   } catch (e) {
     // 确认弹层已关：存储层拒绝的原因（如仍被引用时外键 RESTRICT）留在列表上
     deleteError.value = errorMessage(e);
+    queryTableRef.value?.restoreRowFocus();
     handleError(e);
   }
 };
 
+/** 删除成功：读屏播报，键盘触发的删除把焦点落到相邻行（US-546）。 */
+const afterRowRemoved = (): void => {
+  rowAnnouncement.value = t('list.row.deleted');
+  queryTableRef.value?.restoreRowFocus({ removed: true });
+};
+
+/** 取消删除确认：键盘触发时焦点回到原行（确认后弹层关闭不再走这里）。 */
 const cancelDelete = (): void => {
+  if (deleteConfirmRecord.value === null) return;
   deleteConfirmRecord.value = null;
+  queryTableRef.value?.restoreRowFocus();
 };
 
 const onRowDeleted = async (event: EntityTableRecord): Promise<void> => {
@@ -904,6 +919,7 @@ const openViewDialog = (record: EntityTableRecord): void => {
 
 const onViewDialogClosed = (result?: unknown): void => {
   dirtyTracker.setSource('view', false);
+  queryTableRef.value?.restoreRowFocus();
   if (result === 'saved') {
     currentList.value?.refresh();
     showSaveToast();
@@ -1118,6 +1134,15 @@ defineExpose({
       role="status"
     >
       <div class="alert alert-success py-2 text-sm">{{ t('text.1bd91a7d0c') }}</div>
+    </div>
+
+    <!-- 行级播报（删除成功），读屏收到、不占视觉 -->
+    <div
+      class="sr-only"
+      data-testid="entity-row-announcement"
+      role="status"
+    >
+      {{ rowAnnouncement }}
     </div>
 
     <!-- 顶栏：实体名称 + 计数 + 筛选按钮 + 新增按钮 -->

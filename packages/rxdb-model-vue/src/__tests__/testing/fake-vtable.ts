@@ -44,6 +44,11 @@ export class FakeListTable {
   /** 最近一次 updateSortState 记下的列头排序状态（`undefined` 表示从未调用）。 */
   sortState: { field: string; order: string } | null | undefined = undefined;
 
+  /** 表头行数（数据行从这一行之后开始）。 */
+  readonly columnHeaderLevelCount = 1;
+  /** scrollToCell 依次滚到过的行（行级键盘入口断言用）。 */
+  readonly scrolledRows: number[] = [];
+
   get colCount(): number {
     return this.#columns.length + 1;
   }
@@ -140,6 +145,16 @@ export class FakeListTable {
   setColWidth(col: number, width: number): void {
     const column = this.#columns[col - 1];
     if (column) column['width'] = width;
+  }
+
+  scrollToCell(cell: { col?: number; row?: number }): void {
+    if (cell.row !== undefined) this.scrolledRows.push(cell.row);
+  }
+
+  /** 行在视口里的位置：按固定行高 40 摆放。 */
+  getCellRelativeRect(_col: number, row: number): { top: number; height: number } {
+    void _col;
+    return { top: row * 40, height: 40 };
   }
 
   getRowHeight(_row: number): number {

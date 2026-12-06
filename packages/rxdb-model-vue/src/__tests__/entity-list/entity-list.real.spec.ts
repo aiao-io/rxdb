@@ -739,6 +739,133 @@ describe('EntityList（真实组件）', () => {
     void child;
   });
 
+  describe('US-546 行级键盘入口：只用键盘定位记录、打开详情、删除，焦点回到原来那一行', () => {
+    const rowEl = (): HTMLElement => document.querySelector<HTMLElement>('[data-testid="entity-row"]')!;
+    const press = (target: Element, key: string): void => {
+      target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    };
+    const escape = (): void => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    };
+    const dialogEl = (): HTMLElement | null => document.body.querySelector('.rxdb-dialog-pane');
+
+    it('AC#2 / AC#4：Enter 打开与指针同一个详情对话框（同一条记录、edit 模式），Esc 关闭后焦点回到该行', async () => {
+      await seedTodo('kb-first');
+      await seedTodo('kb-second');
+      const { child, viewed } = await renderList({ attachTo: document.body });
+      await vi.waitFor(() => expect(tableOf(child).records).toHaveLength(2));
+      const target = tableOf(child).records[1]!;
+
+      const row = rowEl();
+      row.focus();
+      press(row, 'ArrowDown');
+      expect(row.dataset['recordId']).toBe(target['id']);
+      press(row, 'Enter');
+
+      await vi.waitFor(() => {
+        expect(dialogEl()?.textContent).toContain('保存');
+        const inputs = [...document.body.querySelectorAll<HTMLInputElement>('.rxdb-dialog-pane input')];
+        expect(inputs.some(i => i.value === target['title'])).toBe(true);
+      });
+      expect(viewed()).toEqual([expect.objectContaining({ id: target['id'] })]);
+
+      escape();
+      await vi.waitFor(() => expect(dialogEl()).toBeNull());
+      await vi.waitFor(() => {
+        expect(document.activeElement).toBe(rowEl());
+        expect(rowEl().dataset['recordId']).toBe(target['id']);
+      });
+    });
+
+    it('AC#4：对话框打开期间列表重排（新记录插到前面），关闭后仍回到同一条记录所在的行', async () => {
+      await seedTodo('stay-a');
+      await seedTodo('stay-b');
+      const { child } = await renderList({ attachTo: document.body });
+      await vi.waitFor(() => expect(tableOf(child).records).toHaveLength(2));
+      const target = tableOf(child).records[1]!;
+
+      const row = rowEl();
+      row.focus();
+      press(row, 'ArrowDown');
+      press(row, 'Enter');
+      await vi.waitFor(() => expect(dialogEl()).not.toBeNull());
+      await seedTodo('stay-new');
+      await vi.waitFor(() => expect(tableOf(child).records).toHaveLength(3));
+      const expectedIndex = tableOf(child).records.findIndex(r => r['id'] === target['id']) + 1;
+
+      escape();
+      await vi.waitFor(() => expect(dialogEl()).toBeNull());
+      await vi.waitFor(() => expect(document.activeElement).toBe(rowEl()));
+      expect(rowEl().dataset['recordId']).toBe(target['id']);
+      expect(rowEl().getAttribute('aria-rowindex')).toBe(String(expectedIndex));
+    });
+
+    it('AC#3 / AC#6：只读行以查看方式打开（无保存入口、字段只读），没有删除入口；点关闭后焦点回到该行', async () => {
+      const { child } = await renderList({ namespace: 'rxdb', name: 'RxDBBranch', attachTo: document.body });
+      await vi.waitFor(() => expect(tableOf(child).records.length).toBeGreaterThan(0));
+      const record = tableOf(child).records[0]!;
+      expect(record['_readonly']).toBe(true);
+
+      const row = rowEl();
+      row.focus();
+      expect(document.querySelector('[data-testid="entity-row-delete"]')).toBeNull();
+      expect(document.querySelector('[data-testid="entity-row-view"]')).not.toBeNull();
+      press(row, 'Enter');
+
+      await vi.waitFor(() => {
+        const form = document.body.querySelector('.rxdb-dialog-pane form');
+        expect(form?.textContent).toContain(record['id'] as string);
+        expect(form?.querySelectorAll('input, select, textarea')).toHaveLength(0);
+        expect(form?.textContent).not.toContain('保存');
+      });
+      document.body.querySelector<HTMLButtonElement>('.rxdb-dialog-pane button[aria-label="关闭"]')!.click();
+      await vi.waitFor(() => expect(dialogEl()).toBeNull());
+      await vi.waitFor(() => expect(document.activeElement).toBe(rowEl()));
+      expect(rowEl().dataset['recordId']).toBe(record['id']);
+    });
+
+    it('AC#5：键盘删除走同一个确认弹层；取消回到原行，确认后焦点落到相邻行并播报删除成功', async () => {
+      await seedTodo('del-a');
+      await seedTodo('del-b');
+      await seedTodo('del-c');
+      const { child } = await renderList({ attachTo: document.body });
+      await vi.waitFor(() => expect(tableOf(child).records).toHaveLength(3));
+      const [, victim, next] = tableOf(child).records;
+
+      const openDeleteConfirm = async (): Promise<void> => {
+        press(rowEl(), 'ArrowRight');
+        press(document.activeElement!, 'ArrowRight');
+        expect(document.activeElement?.getAttribute('data-testid')).toBe('entity-row-delete');
+        (document.activeElement as HTMLButtonElement).click();
+        await vi.waitFor(() => expect(document.querySelector('[data-testid="delete-confirm-submit"]')).not.toBeNull());
+      };
+
+      const row = rowEl();
+      row.focus();
+      press(row, 'ArrowDown');
+      await openDeleteConfirm();
+      await vi.waitFor(() => {
+        const dialog = document.querySelector('.entity-delete-confirm-dialog')!;
+        expect(dialog.contains(document.activeElement)).toBe(true);
+      });
+      document.querySelector<HTMLButtonElement>('[data-delete-cancel]')!.click();
+      await vi.waitFor(() => expect(document.querySelector('[data-testid="delete-confirm-submit"]')).toBeNull());
+      await vi.waitFor(() => expect(document.activeElement).toBe(rowEl()));
+      expect(rowEl().dataset['recordId']).toBe(victim!['id']);
+
+      await openDeleteConfirm();
+      document.querySelector<HTMLButtonElement>('[data-testid="delete-confirm-submit"]')!.click();
+      await vi.waitFor(() => expect(tableOf(child).records).toHaveLength(2));
+      await vi.waitFor(() => {
+        expect(document.activeElement).toBe(rowEl());
+        expect(rowEl().dataset['recordId']).toBe(next!['id']);
+      });
+      expect(document.querySelector('[data-testid="entity-row-announcement"]')?.textContent?.trim()).toBe(
+        '已删除一条记录'
+      );
+    });
+  });
+
   it('列头排序驱动 cursor orderBy 重查（默认 id desc，点列头切换字段序）', async () => {
     await seedTodo('sort-b');
     await seedTodo('sort-c');

@@ -183,6 +183,9 @@
   </div>
 }
 
+<!-- 行级播报（删除成功），读屏收到、不占视觉 -->
+<div class="sr-only" data-testid="entity-row-announcement" role="status">{{ rowAnnouncement() }}</div>
+
 <!-- M2M Selection Dialog Template -->
 <ng-container [open]="deleting()" (openChange)="!$event && cancelDelete()" uiAlertDialog>
   <div class="fixed inset-0 bg-black/40" uiAlertDialogBackdrop></div>

@@ -674,6 +674,35 @@ export const switchDisabledForReadonly: SwitchDisableCallback = (args: StyleProp
  */
 export type RecordDeletePredicate = (record: Readonly<Record<string, unknown>>) => boolean;
 
+/** 行内操作：查看（打开详情）与删除，名字与画布图标 `view-action` / `delete-action` 一一对应。 */
+export type EntityRowAction = 'view' | 'delete';
+
+/** 操作列上登记的行内操作判定（键盘入口读它，与画布图标同一份判定）。 */
+interface RowActionsSpec {
+  readonly view: boolean;
+  readonly canDelete: RecordDeletePredicate;
+}
+
+/** 操作列定义上存放 {@link RowActionsSpec} 的键。 */
+const ROW_ACTIONS_KEY = '__rowActions';
+
+/**
+ * 某一行可用的行内操作：与操作列给这一行画出的图标同一判定。
+ *
+ * @param columns 表格列定义
+ * @param record 行记录
+ * @returns 按画布图标顺序排列的行内操作；表格没有操作列时为空
+ */
+export function getRowActions(
+  columns: readonly Record<string, unknown>[],
+  record: Readonly<Record<string, unknown>>
+): EntityRowAction[] {
+  const spec = columns.find(column => ROW_ACTIONS_KEY in column)?.[ROW_ACTIONS_KEY] as RowActionsSpec | undefined;
+  if (!spec) return [];
+  const actions: EntityRowAction[] = spec.view ? ['view'] : [];
+  return spec.canDelete(record) ? [...actions, 'delete'] : actions;
+}
+
 /**
  * 操作列：可选包含查看（view）和删除按钮
  *
@@ -707,5 +736,6 @@ export function actionsColumn(
     }) as ColumnDefine['icon']
   };
   col[COLUMN_READONLY_KEY] = true;
+  col[ROW_ACTIONS_KEY] = { view: Boolean(viewLabel), canDelete } satisfies RowActionsSpec;
   return col;
 }

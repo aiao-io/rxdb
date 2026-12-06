@@ -186,6 +186,10 @@
         "kind": "value"
       },
       {
+        "name": "createEntityRowNavigator",
+        "kind": "value"
+      },
+      {
         "name": "createFieldNodeMap",
         "kind": "value"
       },
@@ -295,6 +299,10 @@
       },
       {
         "name": "deriveWriteBlockedReason",
+        "kind": "value"
+      },
+      {
+        "name": "describeEntityRow",
         "kind": "value"
       },
       {
@@ -491,6 +499,22 @@
       },
       {
         "name": "EntityListSnapshot",
+        "kind": "type"
+      },
+      {
+        "name": "EntityRowAction",
+        "kind": "type"
+      },
+      {
+        "name": "EntityRowActionIcon",
+        "kind": "type"
+      },
+      {
+        "name": "EntityRowNavigator",
+        "kind": "both"
+      },
+      {
+        "name": "EntityRowNavigatorOptions",
         "kind": "type"
       },
       {
@@ -699,6 +723,10 @@
       },
       {
         "name": "getRelationIgnoreKeys",
+        "kind": "value"
+      },
+      {
+        "name": "getRowActions",
         "kind": "value"
       },
       {
@@ -1155,6 +1183,10 @@
       },
       {
         "name": "RelationFieldActionContext",
+        "kind": "type"
+      },
+      {
+        "name": "RestoreRowFocusOptions",
         "kind": "type"
       },
       {

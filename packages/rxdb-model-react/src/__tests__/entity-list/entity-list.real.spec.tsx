@@ -696,6 +696,132 @@ describe('EntityList（真实组件）', () => {
     void container;
   });
 
+  describe('US-546 行级键盘入口：只用键盘定位记录、打开详情、删除，焦点回到原来那一行', () => {
+    const rowEl = (): HTMLElement => document.querySelector<HTMLElement>('[data-testid="entity-row"]')!;
+    const press = (target: Element, key: string): void => {
+      act(() => {
+        target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      });
+    };
+    const focusRow = (): HTMLElement => {
+      const row = rowEl();
+      act(() => row.focus());
+      return row;
+    };
+
+    it('AC#2 / AC#4：Enter 打开与指针同一个详情对话框（同一条记录、edit 模式），Esc 关闭后焦点回到该行', async () => {
+      await seedTodo('kb-first');
+      await seedTodo('kb-second');
+      const { viewed } = await renderList();
+      await waitFor(() => expect(tableOf().records).toHaveLength(2));
+      const target = tableOf().records[1]!;
+
+      const row = focusRow();
+      press(row, 'ArrowDown');
+      expect(row.dataset['recordId']).toBe(target['id']);
+      press(row, 'Enter');
+
+      await waitFor(() => {
+        const dialog = document.querySelector('.rxdb-dialog-pane');
+        expect(dialog?.textContent).toContain('保存');
+        const inputs = [...document.querySelectorAll('.rxdb-dialog-pane input')];
+        expect(inputs.some(i => (i as HTMLInputElement).value === target['title'])).toBe(true);
+      });
+      expect(viewed).toEqual([expect.objectContaining({ id: target['id'] })]);
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+      await waitFor(() => expect(document.querySelector('.rxdb-dialog-pane')).toBeNull());
+      await waitFor(() => {
+        expect(document.activeElement).toBe(rowEl());
+        expect(rowEl().dataset['recordId']).toBe(target['id']);
+      });
+    });
+
+    it('AC#4：对话框打开期间列表重排（新记录插到前面），关闭后仍回到同一条记录所在的行', async () => {
+      await seedTodo('stay-a');
+      await seedTodo('stay-b');
+      await renderList();
+      await waitFor(() => expect(tableOf().records).toHaveLength(2));
+      const target = tableOf().records[1]!;
+
+      const row = focusRow();
+      press(row, 'ArrowDown');
+      press(row, 'Enter');
+      await waitFor(() => expect(document.querySelector('.rxdb-dialog-pane')).not.toBeNull());
+      await seedTodo('stay-new');
+      await waitFor(() => expect(tableOf().records).toHaveLength(3));
+      const expectedIndex = tableOf().records.findIndex(r => r['id'] === target['id']) + 1;
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+      await waitFor(() => expect(document.querySelector('.rxdb-dialog-pane')).toBeNull());
+      await waitFor(() => expect(document.activeElement).toBe(rowEl()));
+      expect(rowEl().dataset['recordId']).toBe(target['id']);
+      expect(rowEl().getAttribute('aria-rowindex')).toBe(String(expectedIndex));
+    });
+
+    it('AC#3 / AC#6：只读行以查看方式打开（无保存入口、字段只读），没有删除入口；点关闭后焦点回到该行', async () => {
+      await renderList({ namespace: 'rxdb', name: 'RxDBBranch' });
+      await waitFor(() => expect(tableOf().records.length).toBeGreaterThan(0));
+      const record = tableOf().records[0]!;
+      expect(record['_readonly']).toBe(true);
+
+      const row = focusRow();
+      expect(document.querySelector('[data-testid="entity-row-delete"]')).toBeNull();
+      expect(document.querySelector('[data-testid="entity-row-view"]')).not.toBeNull();
+      press(row, 'Enter');
+
+      await waitFor(() => {
+        const form = document.querySelector('.rxdb-dialog-pane form');
+        expect(form?.textContent).toContain(record['id'] as string);
+        expect(form?.querySelectorAll('input, select, textarea')).toHaveLength(0);
+        expect(form?.textContent).not.toContain('保存');
+      });
+      fireEvent.click(document.querySelector('.rxdb-dialog-pane button[aria-label="关闭"]')!);
+      await waitFor(() => expect(document.querySelector('.rxdb-dialog-pane')).toBeNull());
+      await waitFor(() => expect(document.activeElement).toBe(rowEl()));
+      expect(rowEl().dataset['recordId']).toBe(record['id']);
+    });
+
+    it('AC#5：键盘删除走同一个确认弹层；取消回到原行，确认后焦点落到相邻行并播报删除成功', async () => {
+      await seedTodo('del-a');
+      await seedTodo('del-b');
+      await seedTodo('del-c');
+      await renderList();
+      await waitFor(() => expect(tableOf().records).toHaveLength(3));
+      const [, victim, next] = tableOf().records;
+
+      const openDeleteConfirm = async (): Promise<void> => {
+        const row = rowEl();
+        press(row, 'ArrowRight');
+        press(document.activeElement!, 'ArrowRight');
+        expect(document.activeElement?.getAttribute('data-testid')).toBe('entity-row-delete');
+        act(() => (document.activeElement as HTMLButtonElement).click());
+        await waitFor(() => expect(document.querySelector('[data-testid="delete-confirm-submit"]')).not.toBeNull());
+      };
+
+      const row = focusRow();
+      press(row, 'ArrowDown');
+      await openDeleteConfirm();
+      const dialog = document.querySelector('.entity-delete-confirm-dialog')!;
+      await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+      fireEvent.click(document.querySelector('[data-delete-cancel]')!);
+      await waitFor(() => expect(document.querySelector('[data-testid="delete-confirm-submit"]')).toBeNull());
+      await waitFor(() => expect(document.activeElement).toBe(rowEl()));
+      expect(rowEl().dataset['recordId']).toBe(victim!['id']);
+
+      await openDeleteConfirm();
+      fireEvent.click(document.querySelector('[data-testid="delete-confirm-submit"]')!);
+      await waitFor(() => expect(tableOf().records).toHaveLength(2));
+      await waitFor(() => {
+        expect(document.activeElement).toBe(rowEl());
+        expect(rowEl().dataset['recordId']).toBe(next!['id']);
+      });
+      expect(document.querySelector('[data-testid="entity-row-announcement"]')?.textContent?.trim()).toBe(
+        '已删除一条记录'
+      );
+    });
+  });
+
   it('列头排序驱动 cursor orderBy 重查（默认 id desc，点列头切换字段序）', async () => {
     await seedTodo('sort-b');
     await seedTodo('sort-c');
