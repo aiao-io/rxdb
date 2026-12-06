@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 10:34 最新生产入口只读复验
+
+Pages 部署列表仍报 `fc005f99`（`main`，源 `06f9bc3`）。用独立留存的旧入口摘要，普通 HTTP 的两个生产域及 Pages 域的 Chromium 请求头版本都匹配；只有 `desktop.aiao.io` 的 Chromium 请求头版本仍返回与此前相同的改写字节。`preflight-production` 和 `inspect-live` 均退出 **1**。本轮只有读取，没有改边缘或上传，也没有把请求头检查记为真实浏览器通过。[复验原始摘要](evidence/2026-12-06/web-production-entry-current-readonly.json)。
+
 ## 2026-12-06 Mac 整机断网交接的只读预检
 
 新增 `aiao-desktop-tauri:check-offline-kit`。当前 Mac 的 `0.1.2` 套件验证通过；对照同版本旧指纹和非套件目录均退出 1。包指纹、取证脚本、目录内容及空 HOME 没变，未启动应用、未断网。同步修正 US-010/012 和状态总览里的当前候选链接。Tauri 工具 **94/94**、lint 与需求门禁通过。[实际回执及对照](evidence/2026-12-06/macos-offline-handoff-preflight.json)。
