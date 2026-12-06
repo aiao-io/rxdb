@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 Windows 原生交接包的只读核对
+
+新增 `aiao-desktop-tauri:verify-windows-transfer`，用独立仓库回执核对已锁定的 **327728870 字节** ZIP；临时解压后 **12/12** 文件与锁定值一致。只在临时副本交换两份同名 `0.1.1` 安装器时，门禁拒绝；交换还原后再次通过，原 ZIP 不变。Tauri 工具 **101/101**、lint 通过。只验证传输字节，未运行安装器，不计 Windows 实机或正式分发。[实测和负例](evidence/2026-12-06/windows-native-transfer-verifier.json)。
+
 ## 2026-12-06 Mac 整机断网回执绑定到交接原件
 
 最终验收和预检现在使用同一预锁定的 `candidateReceiptSha256`。新增两项回归起初为红；修复后缺失或错误的摘要、JSON 内容相同但字节不同的副本都被拒绝，Tauri 工具 **96/96**、lint 与需求门禁通过。实际预留套件验签通过，HOME 仍为空；实跑最终验证在缺失首轮网络回执处退出 **1**。未启动应用、未断网，不计实机验收。[测试与实际留空回执](evidence/2026-12-06/macos-offline-final-receipt-binding.json)。
