@@ -13,6 +13,7 @@ import {
   createTask,
   directWrite,
   editRecord,
+  editor,
   enterWorkbench,
   expectList,
   firstOpenOnNewDevice,
@@ -160,6 +161,11 @@ async function expectGateRecords(page: Page, names: readonly string[]) {
 /** 遮罩上「搬到新分支」并确认：确认里写明搬 2 条、新分支名含「找回」；交回新分支的名称。 */
 async function moveToNewBranch(page: Page): Promise<string> {
   await gate(page).getByTestId('mirror-gate-move').click();
+  return acceptMove(page);
+}
+
+/** 遮罩上「搬到新分支」的确认这一步：核对新分支名（「找回」加日期时间）后确认，等遮罩撤掉；交回新分支的名称。 */
+async function acceptMove(page: Page): Promise<string> {
   const confirm = gate(page).getByTestId('mirror-move-confirm');
   await expect(confirm).toContainText(t('找回 {v0}', { v0: '' }).trim());
   const name = (await confirm.locator('[data-user-content]').first().innerText()).trim();
@@ -248,6 +254,43 @@ test('设备离线时制造同样的情形：遮罩照样起、「搬到新分�
   await pullBranch(page);
   await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveCount(0);
   await expectList(page, '资产分类', 'name', ['调价上的修改']);
+});
+
+test('同一工作台开着两个标签页甲、乙，误写把两页都拦在遮罩上：甲搬到新分支，修复期间乙一直被遮住、保存与命令被挡；完成后乙不刷新即恢复到「调价」，需要处理里不再有条目，两页都能推送与拉取；修复全程没有发出命令（AC#8 误写的那一次）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  await installPoints(page);
+  const fixture = await editorOnPricing(page, true);
+  await misplacedWrites(page, browser, baseURL, fixture);
+  await releasePull(page);
+  await expect(gate(page)).toHaveAttribute('data-reason', 'mirror-dirty', { timeout: 30_000 });
+  await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'failure', { timeout: 30_000 });
+  // 乙：同一浏览器上下文里再开一页，进入时被位置自检拦在同一张遮罩上
+  const other = await page.context().newPage();
+  await other.goto(page.url());
+  await expect(gate(other)).toHaveAttribute('data-reason', 'mirror-dirty', firstOpenOnNewDevice);
+  await expectGateRecords(other, ['误写甲', '误写乙']);
+  const commands = commandRequests(page.context());
+  // 修复之前与期间乙被遮住，保存与同步按钮点不到；甲搬完之前乙的遮罩不撤
+  await blocked(syncAction(other));
+  await blocked(editor(other).getByRole('button', { name: t('+ 新增'), exact: true }));
+  await gate(page).getByTestId('mirror-gate-move').click();
+  await expect(gate(other)).toHaveCount(1);
+  const name = await acceptMove(page);
+  await expect(gate(other)).toHaveCount(0, { timeout: 30_000 });
+  expect(commands).toHaveLength(0);
+  await expect(branchChip(other)).toContainText(t('分支：{v0}', { v0: '调价' }), { timeout: 30_000 });
+  await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: '调价' }));
+  expect(await storedLocalCopy(other)).toEqual([]);
+  await openView(other, '我的修改');
+  await expect(localCopyEntry(other, 'mirror')).toHaveCount(0);
+  // 两页都能拉取与推送：乙推送「调价」，甲拉取主干
+  await pushBranch(other);
+  await pullBranch(page);
+  await openBranch(page, name);
+  await expect(pushableBadge(page)).toHaveText('2');
 });
 
 /** 合并者在自己的上下文里把「货架」改名为 `next` 并合并进主干。 */
