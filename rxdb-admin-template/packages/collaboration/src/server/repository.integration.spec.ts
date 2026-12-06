@@ -1107,6 +1107,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         'initial_admin_id',
         'name',
         'policy_version',
+        // 配额覆盖值（ADMIN-US-248，202612070248）
         'quota_storage',
         'quota_versions',
         'schema_version',
