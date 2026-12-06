@@ -617,6 +617,11 @@ export interface Presence {
   sessionId: string;
   prId: string | null;
   recordId: string | null;
+  /**
+   * 所在的分支（ADMIN-US-254 AC#2）：只上报云端已登记的分支；在主干位置或在仅在此设备的分支上为 null（C09：仅在此设备的分支对其他成员
+   * 不可见，名称不进载荷）。显示端用自己读到的分支列表把标识换成名称，读不到的不显示。
+   */
+  branchId: string | null;
 }
 /**
  * 审计事件：操作者、动作与详情。详情按命令的白名单收录（ADMIN-US-259，`server/audit-details.ts`），不含评论正文、说明、令牌摘要、邮箱、

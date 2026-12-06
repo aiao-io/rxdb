@@ -838,6 +838,8 @@ export const collaborationEnglish: Record<string, string> = {
   暂无成员在线: 'No one is online',
   '正在查看变更请求：{v0}': 'Viewing change request: {v0}',
   '正在查看记录：{v0}': 'Viewing record: {v0}',
+  '在分支「{v0}」上': 'On branch “{v0}”',
+  离线时无法显示在线成员: 'Online members are unavailable while offline',
   没有数据变化: 'No data changes',
   关闭提示: 'Dismiss',
   主干历史: 'Main history',

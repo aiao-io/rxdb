@@ -182,7 +182,9 @@ const teamReadRetryPolicy = { attempts: 4, baseDelayMs: 500, maxDelayMs: 10_000 
 /** 一组在线会话的比较键：与顺序无关，会话、成员或查看位置任一变化都会改变它。 */
 const presenceKey = (sessions: readonly Presence[]) =>
   sessions
-    .map(session => JSON.stringify([session.sessionId, session.userId, session.prId, session.recordId]))
+    .map(session =>
+      JSON.stringify([session.sessionId, session.userId, session.prId, session.recordId, session.branchId])
+    )
     .sort()
     .join('\n');
 
@@ -363,6 +365,8 @@ export class CollaborationController extends EventTarget {
   private readonly sessionId = crypto.randomUUID();
   /** 频道上最近一次 Presence 全集（未按成员过滤）。 */
   private sessions: Presence[] = [];
+  /** 本页面当前查看的变更请求与记录（{@link CollaborationController.trackPresence}）。 */
+  private viewing: { prId: string | null; recordId: string | null } = { prId: null, recordId: null };
   /**
    * 撤权事件里已失去读权限的成员与撤权时的修订号：立即从在线列表移除，不等成员列表重读；
    * 修订号晚于撤权的团队页里他又有读权限（重新加入）时解除。
@@ -377,6 +381,11 @@ export class CollaborationController extends EventTarget {
    * 带上它，切换团队或锁定时清空。
    */
   private taskIds: readonly string[] = [];
+  /**
+   * 在线成员所在、团队页窗口里没有的已登记分支（ADMIN-US-254 AC#2）：之后的团队页按标识带上它们，在线成员的位置据此写出分支名；
+   * 读不到的（已删除或无权访问）照旧不显示。随 {@link CollaborationController.taskIds} 一并清空。
+   */
+  private presenceTaskIds: readonly string[] = [];
   /** 待处理的失效通知（按到达顺序）与正在处理它们的任务。 */
   private signals: WorkspaceSignal[] = [];
   private draining?: Promise<void>;
@@ -592,6 +601,19 @@ export class CollaborationController extends EventTarget {
    */
   appSchemaVersion: number | null = null;
   /** Supabase 认证客户端（全局会话的）；会话初始化完成后才存在。 */
+  /**
+   * 本页面所在的分支（ADMIN-US-254 AC#2，契约 C09）：打开着的分支已在云端登记时为它的标识；在主干位置或在仅在此设备的分支上为 null，
+   * 名称与标识都不进载荷。
+   */
+  get presenceBranch(): string | null {
+    return this.task?.registered ? this.task.context.taskId : null;
+  }
+  /**
+   * 实时频道此刻可信（ADMIN-US-265 AC#7）：频道处于已订阅状态。不在时在线成员写明离线时无法显示，不显示成 0 人在线。
+   */
+  get feedLive(): boolean {
+    return this.live;
+  }
   get auth(): SupabaseClient | undefined {
     return this.session.auth;
   }
@@ -659,6 +681,8 @@ export class CollaborationController extends EventTarget {
   changed() {
     this.followMerged();
     this.followArchived();
+    // 所在分支随切换与首次推送登记而变（ADMIN-US-254 AC#2）：与上次上报相同时频道不重发
+    this.reportPresence();
     this.dispatchEvent(new Event('change'));
   }
   /** 设置提示与语气（不派发 `change`，调用方随后重绘）；传空串即清除提示。 */
@@ -777,6 +801,7 @@ export class CollaborationController extends EventTarget {
     this.windows = { prs: teamWindowSize, tasks: teamWindowSize, notices: teamWindowSize };
     this.prIds = [];
     this.taskIds = [];
+    this.presenceTaskIds = [];
     this.closeTask();
     const data = await this.current(this.loadTeamRequest(workspace, epoch), epoch);
     if (epoch !== this.generation) return;
@@ -810,6 +835,7 @@ export class CollaborationController extends EventTarget {
     this.signals = [];
     this.prIds = [];
     this.taskIds = [];
+    this.presenceTaskIds = [];
     this.closeTask();
     this.workspace = null;
     this.snapshot = null;
@@ -830,6 +856,7 @@ export class CollaborationController extends EventTarget {
     this.signals = [];
     this.prIds = [];
     this.taskIds = [];
+    this.presenceTaskIds = [];
     this.closeTask();
     this.workspace = null;
     this.snapshot = null;
@@ -967,9 +994,13 @@ export class CollaborationController extends EventTarget {
     await this.loadPr(prId);
     return prId;
   }
-  /** 上报本页面当前查看的 PR 与记录（Realtime Presence）；与上次相同时不发送。只是协作提示，不授予任何权限。 */
+  /**
+   * 上报本页面当前查看的 PR 与记录（Realtime Presence），连同所在的已登记分支（ADMIN-US-254 AC#2，{@link presenceBranch}）；与上次相同时
+   * 不发送。之后每次重绘（切换分支、首次推送登记之后）按同一份查看位置重新核对所在分支。只是协作提示，不授予任何权限。
+   */
   trackPresence(prId: string | null, recordId: string | null): void {
-    this.feed?.view(prId, recordId);
+    this.viewing = { prId, recordId };
+    this.reportPresence();
   }
   /** 当前工作台的待确认请求（ADMIN-US-232），按首次发出时间排列；没登录或没进入工作台时为空。 */
   pendingRequests(): PendingRequest[] {
@@ -1750,6 +1781,7 @@ export class CollaborationController extends EventTarget {
     this.signals = [];
     this.prIds = [];
     this.taskIds = [];
+    this.presenceTaskIds = [];
     this.live = false;
     this.changed();
     await this.tasks.logout();
@@ -1774,6 +1806,7 @@ export class CollaborationController extends EventTarget {
     this.signals = [];
     this.prIds = [];
     this.taskIds = [];
+    this.presenceTaskIds = [];
     this.live = false;
     this.changed();
     await this.tasks.logout();
@@ -2527,7 +2560,7 @@ export class CollaborationController extends EventTarget {
     const successors = taskId && this.snapshot ? successorIds(this.snapshot.tasks, taskId) : [];
     return {
       ...this.windows,
-      taskIds: [...new Set([...(taskId ? [taskId, ...successors] : []), ...this.taskIds])],
+      taskIds: [...new Set([...(taskId ? [taskId, ...successors] : []), ...this.taskIds, ...this.presenceTaskIds])],
       prIds: this.prIds
     };
   }
@@ -2768,7 +2801,23 @@ export class CollaborationController extends EventTarget {
     const presence = this.visibleSessions(this.snapshot);
     if (presenceKey(presence) === presenceKey(this.snapshot.presence)) return;
     this.snapshot = { ...this.snapshot, presence };
+    this.pinPresenceBranches(presence);
     this.changed();
+  }
+  /** 按本页面的查看位置与所在分支上报在线状态（{@link CollaborationController.trackPresence}）。 */
+  private reportPresence(): void {
+    this.feed?.view({ ...this.viewing, branchId: this.presenceBranch });
+  }
+  /**
+   * 在线成员所在的分支不在团队页里时按标识补读一次（ADMIN-US-254 AC#2）：记进 {@link presenceTaskIds}，整页重读带上它们；同一标识只读
+   * 一次，之后的改名随失效通知的整页重读跟上。
+   */
+  private pinPresenceBranches(presence: readonly Presence[]): void {
+    const known = new Set([...this.snapshot!.tasks.map(task => task.id), ...this.presenceTaskIds]);
+    const missing = [...new Set(presence.flatMap(session => session.branchId ?? []))].filter(id => !known.has(id));
+    if (!missing.length) return;
+    this.presenceTaskIds = [...this.presenceTaskIds, ...missing];
+    void this.refresh().catch(error => this.failure(error));
   }
   /**
    * 频道状态：订阅成功（首次或断线重连后）时按修订号补齐；从已订阅变为失败、超时或被服务端关闭时提示并补齐一次——

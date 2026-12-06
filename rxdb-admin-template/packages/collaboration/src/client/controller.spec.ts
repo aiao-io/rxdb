@@ -3601,28 +3601,45 @@ describe('Realtime Presence 与撤权（ADMIN-US-219 AC#3、AC#4）', () => {
       head: root
     });
     status('SUBSCRIBED');
-    expect(channel.track).toHaveBeenCalledWith({ userId: 'alice', prId: 'pr', recordId: null });
+    expect(channel.track).toHaveBeenCalledWith({ userId: 'alice', prId: 'pr', recordId: null, branchId: 'task' });
     presence({
-      s1: [{ userId: 'alice', prId: 'pr', recordId: null }],
-      s2: [{ userId: 'stranger', prId: null, recordId: null }]
+      s1: [{ userId: 'alice', prId: 'pr', recordId: null, branchId: null }],
+      s2: [{ userId: 'stranger', prId: null, recordId: null, branchId: null }]
     });
-    expect(controller.snapshot!.presence).toEqual([{ userId: 'alice', sessionId: 's1', prId: 'pr', recordId: null }]);
+    expect(controller.snapshot!.presence).toEqual([{ userId: 'alice', sessionId: 's1', prId: 'pr', recordId: null, branchId: null }]);
+  });
+  it('在线成员所在的分支不在团队页里时按标识补读一次（ADMIN-US-254 AC#2）：之后的团队页带上它，同一标识不再重读；打开着的已登记分支随位置上报', async () => {
+    const { controller, presence, status, channel, team } = await joined();
+    vi.spyOn(controller.reader, 'version').mockResolvedValue({
+      revision: controller.snapshot!.revision,
+      auditCount: 1,
+      head: root
+    });
+    status('SUBSCRIBED');
+    expect(channel.track).toHaveBeenLastCalledWith({ userId: 'alice', prId: null, recordId: null, branchId: 'task' });
+    team.mockClear();
+    presence({ s1: [{ userId: 'alice', prId: null, recordId: null, branchId: 'task-colleague' }] });
+    await vi.waitFor(() => expect(team).toHaveBeenCalledTimes(1));
+    expect(team.mock.calls[0][2].taskIds).toContain('task-colleague');
+    presence({ s1: [{ userId: 'alice', prId: 'pr', recordId: null, branchId: 'task-colleague' }] });
+    await Promise.resolve();
+    expect(team).toHaveBeenCalledTimes(1);
   });
   it('Presence 同步只在可见的在线列表变化时重绘：重复同步与非成员会话进出不重绘', async () => {
     const { controller, presence } = await joined();
     const redraws = vi.fn();
     controller.addEventListener('change', redraws);
-    presence({ s1: [{ userId: 'alice', prId: 'pr', recordId: null }] });
+    presence({ s1: [{ userId: 'alice', prId: 'pr', recordId: null, branchId: null }] });
     expect(redraws).toHaveBeenCalledTimes(1);
-    presence({ s1: [{ userId: 'alice', prId: 'pr', recordId: null }] });
+    presence({ s1: [{ userId: 'alice', prId: 'pr', recordId: null, branchId: null }] });
     presence({
-      s1: [{ userId: 'alice', prId: 'pr', recordId: null }],
-      s2: [{ userId: 'stranger', prId: null, recordId: null }]
+      s1: [{ userId: 'alice', prId: 'pr', recordId: null, branchId: null }],
+      s2: [{ userId: 'stranger', prId: null, recordId: null, branchId: null }]
     });
     expect(redraws).toHaveBeenCalledTimes(1);
-    presence({ s1: [{ userId: 'alice', prId: 'pr', recordId: 'r1' }] });
+    presence({ s1: [{ userId: 'alice', prId: 'pr', recordId: 'r1', branchId: null }] });
     expect(redraws).toHaveBeenCalledTimes(2);
-    expect(controller.snapshot!.presence).toEqual([{ userId: 'alice', sessionId: 's1', prId: 'pr', recordId: 'r1' }]);
+    expect(controller.snapshot!.presence).toEqual([{ userId: 'alice', sessionId: 's1', prId: 'pr', recordId: 'r1', branchId: null }]);
   });
   it('他人被撤权时立即移出在线列表；自己被撤权时立即锁定团队并离开频道，账号保持登录（不退出全局会话）', async () => {
     const { controller, presence, revoke, auth } = await joined();
@@ -3634,8 +3651,8 @@ describe('Realtime Presence 与撤权（ADMIN-US-219 AC#3、AC#4）', () => {
       ]
     };
     presence({
-      s1: [{ userId: 'alice', prId: null, recordId: null }],
-      s2: [{ userId: 'bob', prId: null, recordId: null }]
+      s1: [{ userId: 'alice', prId: null, recordId: null, branchId: null }],
+      s2: [{ userId: 'bob', prId: null, recordId: null, branchId: null }]
     });
     expect(controller.snapshot!.presence.map(item => item.userId)).toEqual(['alice', 'bob']);
     revoke(['bob']);
@@ -3895,8 +3912,8 @@ describe('评审回归：同步、回执、离线读取、通知修订号、撤�
     const members = [...controller.snapshot!.members, bob];
     controller.snapshot = { ...controller.snapshot!, members };
     presence({
-      s1: [{ userId: 'alice', prId: null, recordId: null }],
-      s2: [{ userId: 'bob', prId: null, recordId: null }]
+      s1: [{ userId: 'alice', prId: null, recordId: null, branchId: null }],
+      s2: [{ userId: 'bob', prId: null, recordId: null, branchId: null }]
     });
     revoke(['bob']);
     const online = () => controller.snapshot!.presence.map(item => item.userId);
