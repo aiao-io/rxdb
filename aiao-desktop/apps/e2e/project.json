@@ -167,6 +167,12 @@
       "dependsOn": [{ "projects": ["aiao-desktop-web"], "target": "build" }],
       "options": { "cwd": "aiao-desktop/apps/e2e", "command": "node src/verify-initial-workspace.mjs" }
     },
+    "stage-native-browser-backup": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [{ "projects": ["aiao-desktop-web"], "target": "build" }],
+      "options": { "cwd": "aiao-desktop/apps/e2e", "command": "node src/stage-native-browser-backup.mjs" }
+    },
     "generate-initial-workspace": {
       "executor": "nx:run-commands",
       "cache": false,
