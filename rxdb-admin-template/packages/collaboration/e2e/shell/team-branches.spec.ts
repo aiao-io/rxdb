@@ -453,6 +453,9 @@ test(
     await expectUnpushed(page, 2);
     const tab = await secondTab(page);
     await enterWorkbench(tab);
+    // 两个标签页都已停在 P、各有 2 项未推送修改之后才移交（第二个标签页进入工作台期间同步按钮另有停用原因）
+    await expectUnpushed(tab, 2);
+    await expect(syncAction(tab)).toHaveAttribute('data-action', 'push', { timeout: 30_000 });
     const [task] = await rows<{ id: string; head: string; state_revision: number }>(
       page,
       fixture,
@@ -474,13 +477,14 @@ test(
       expectedRevision: task.state_revision + 1
     });
     for (const view of [page, tab]) {
-      await expect(syncAction(view)).toHaveAttribute('aria-disabled', 'true', { timeout: 30_000 });
       await expect(syncAction(view)).toHaveAttribute(
         'title',
         new RegExp(
           t('分支已移交给 {v0}，此后的修改不能推送到它', { v0: yi.email }).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-        )
+        ),
+        { timeout: 30_000 }
       );
+      await expect(syncAction(view)).toHaveAttribute('aria-disabled', 'true');
       await expectUnpushed(view, 2);
       await expect(branchChip(view)).toContainText('P');
     }
