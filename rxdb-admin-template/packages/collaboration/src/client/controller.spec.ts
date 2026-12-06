@@ -5759,3 +5759,19 @@ describe('另一台设备：已被接替的分支（ADMIN-US-256 步骤三，AC#
     ]);
   });
 });
+
+describe('已登记分支在云端的落后数（ADMIN-US-252 AC#4）', () => {
+  it('没打开已登记分支时为 null；推送登记之后读 admin_branch_overview 的 behind', async () => {
+    const { controller } = await setup();
+    const overview = vi.spyOn(controller.reader, 'branchOverview');
+    controller.task = { ...controller.task!, registered: false };
+    expect(await controller.cloudBehind()).toBeNull();
+    expect(overview).not.toHaveBeenCalled();
+    controller.task = { ...controller.task!, registered: true };
+    overview.mockResolvedValue(new Map([['task', { ahead: 1, behind: 2, pushedAt: null, request: null }]]));
+    expect(await controller.cloudBehind()).toEqual({ taskId: 'task', behind: 2 });
+    expect(overview).toHaveBeenCalledWith(expect.objectContaining({ teamId: expect.any(String) }), ['task']);
+    overview.mockResolvedValue(new Map());
+    expect(await controller.cloudBehind()).toBeNull();
+  });
+});

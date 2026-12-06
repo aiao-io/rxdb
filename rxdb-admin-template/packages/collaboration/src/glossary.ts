@@ -70,6 +70,36 @@ export const branchStateWords: readonly string[] = ['仅在此设备', '已推�
 /** 变更请求状态的四个固定词（C07）。 */
 export const changeRequestStateWords: readonly string[] = ['未送审', '审核中', '已关闭', '已合并'];
 
+/** 修改在本机的标识（ADMIN-US-228 AC#2）：只有这一种写法，后面可以接说明。 */
+export const unpushedLabelZh = '未推送 {v0} 项，只存在于此设备';
+
+/** 一处用词不合约定的词条：哪条，违反哪一条。 */
+export interface WordingHit {
+  readonly key: string;
+  readonly rule: 'device-only-not-branch' | 'unpushed-label';
+}
+
+/** 带条数的「未推送 n 项」与「只在此设备」两种说法（{@link wordingHits}）。 */
+const unpushedCount = /未推送 ?\{v\d+\} ?项/;
+const deviceOnly = /只(存在于|在)此设备/;
+
+/**
+ * 核对词条目录里两处只允许一种用法的说法（ADMIN-US-228 AC#2）：「仅在此设备」只作分支状态（词条就是这个状态词，或在写分支）；
+ * 带条数的「未推送 n 项」又写明只在此设备的修改标识只有 {@link unpushedLabelZh} 一种写法（不带条数的说明句不在此列）。
+ *
+ * @param keys - 词条目录的中文键
+ * @returns 每一条违规
+ */
+export function wordingHits(keys: readonly string[]): WordingHit[] {
+  return keys.flatMap((key): WordingHit[] => {
+    if (key.includes('仅在此设备') && key !== '仅在此设备' && !key.includes('分支'))
+      return [{ key, rule: 'device-only-not-branch' }];
+    if (unpushedCount.test(key) && deviceOnly.test(key) && !key.startsWith(unpushedLabelZh))
+      return [{ key, rule: 'unpushed-label' }];
+    return [];
+  });
+}
+
 /** 一处违规：哪个停用说法，在文本的哪个位置。 */
 export interface RetiredTermHit {
   readonly retired: string;

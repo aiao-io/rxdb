@@ -503,9 +503,14 @@ test(
     await expect(mainAction(page)).not.toHaveAttribute('data-disabled-reason', 'pending-request');
     await expect(page.getByTestId('my-changes-main-action-reason')).not.toHaveText(/确认结果|confirm the result/i);
     expect((await state(page, fixture, space)).head).not.toBe(before.head);
-    // 点拉取：发出之前先核对那次合并，服务端已写下，按成功处理、条目消失；拉取落地的主干含这次合并，只落地一次
-    await pullBranch(page);
+    // 点拉取：发出之前先核对那次合并，服务端已写下，按成功处理、条目消失；落地按 ADMIN-US-235 AC#6（结果提示是合并的落地），
+    // 又保存的 1 项搬到一条新分支，拉取落地的主干含这次合并，只落地一次
+    const round = Number(await syncGroup(page).getAttribute('data-sync-round'));
+    await syncAction(page).click();
+    await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
     await expect(uncertain).toHaveCount(0);
+    await expect(page.getByText(t('已合并到主干，本机已在这次合并上'))).toBeVisible();
+    await expectUnpushed(page, 1);
     const after = await state(page, fixture, space);
     await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
     expect((await state(page, fixture, space)).head).toBe(after.head);

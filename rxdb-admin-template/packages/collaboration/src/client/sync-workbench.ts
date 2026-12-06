@@ -540,6 +540,8 @@ export class SyncWorkbench {
   #pushableSaved = 0;
   /** ↓N 与算它时的依据（空间、云端主干头、本机主干头）；依据不变不重算。 */
   #pullable: number | null = null;
+  /** 当前已登记分支在云端的落后数（ADMIN-US-252 AC#4）：随 ↓N 一起读；没读到、或不是已登记分支时为 null。 */
+  #cloudBehind: { readonly taskId: string; readonly behind: number } | null = null;
   /** ↓N 最近一次从服务端取得的时间（离线时保留上次的数值与时间）。 */
   #checkedAt: number | null = null;
   /** ↓N 属于哪个空间：换空间时清掉上一个空间的数值与时间。 */
@@ -1792,6 +1794,7 @@ export class SyncWorkbench {
     if (space !== this.#pullableSpace) {
       this.#pullableSpace = space;
       this.#pullable = null;
+      this.#cloudBehind = null;
       this.#checkedAt = null;
       this.#publish();
     }
@@ -1803,7 +1806,13 @@ export class SyncWorkbench {
       value => ({ value }),
       () => null
     );
+    // 已登记分支的落后数按云端算（不先拉取就推送之后芯片照样写明落后几个，ADMIN-US-252 AC#4）；读不出来时保留上一次的值
+    const behind = await controller.cloudBehind().then(
+      value => ({ value }),
+      () => null
+    );
     if (generation !== this.#generation || key !== this.#pullableKey || !checked) return;
+    if (behind) this.#cloudBehind = behind.value;
     this.#pullable = checked.value;
     if (checked.value !== null) this.#checkedAt = (this.#deps.now ?? Date.now)();
     this.#publish();
@@ -1893,7 +1902,7 @@ export class SyncWorkbench {
     const merging = !!controller
       ?.pendingRequests()
       .some(item => item.type === 'merge_branch' && item.branchId === here);
-    const branch = branchOf(controller, this.#pushable, merging);
+    const branch = branchOf(controller, this.#pushable, merging, this.#cloudBehind);
     // 当前分支的分叉（ADMIN-US-232：按分支判定）；待确认请求随 D-29 只作提示、不停用命令（契约 C13）
     const attention = this.#attentionItems(controller, access, now);
     const diverged = attention.some(item => item.kind === 'diverged' && item.branchId === here);
@@ -2478,12 +2487,14 @@ function knownDiverged(controller: CollaborationController): boolean {
 /**
  * 当前位置（ADMIN-US-249 的「状态与计数的来源」）：未命名的工作分支是「主干」；已命名、云端未登记是「仅在此设备」；
  * 已登记的按它最近的变更请求：待审核是「审核中」，已合并是「已合并」，其余（没有、草稿、已关闭）是「已推送」。
- * 未推送条数与 ↑N 同口径，落后数取本机记录（ADMIN-US-230 拉取落地时累加）。一键合并到主干的结果还没确认时按 {@link branchPrs}。
+ * 未推送条数与 ↑N 同口径。落后数：仅在此设备的分支取本机记录（ADMIN-US-230 拉取落地时累加）；已登记的分支取云端主干头回到分支起点的
+ * 版本数（`admin_branch_overview`，ADMIN-US-252 AC#4），还没读到时取本机记录。一键合并到主干的结果还没确认时按 {@link branchPrs}。
  */
 function branchOf(
   controller: CollaborationController | undefined,
   pushable: number,
-  merging: boolean
+  merging: boolean,
+  cloud: { readonly taskId: string; readonly behind: number } | null
 ): SyncBranch | null {
   const task = controller?.task;
   if (!controller || !task) return null;
@@ -2498,7 +2509,8 @@ function branchOf(
     : latest?.status === 'review' ? 'in-review'
     : latest?.status === 'merged' ? 'merged'
     : 'pushed';
-  const branch = { id, name: task.name, state, unpushed: pushable, behind: task.behind };
+  const behind = task.registered && cloud?.taskId === id ? cloud.behind : task.behind;
+  const branch = { id, name: task.name, state, unpushed: pushable, behind };
   return state === 'succeeded' && successorMerged(controller, id) ? { ...branch, successorMerged: true } : branch;
 }
 

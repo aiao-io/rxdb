@@ -344,6 +344,7 @@ class FakeController extends EventTarget {
   readonly remoteAhead = vi.fn(async () => 1);
   readonly pullMain = vi.fn(async (): Promise<PullSummary> => pulled(0));
   readonly pendingPull = vi.fn(async (): Promise<number | null> => null);
+  readonly cloudBehind = vi.fn(async (): Promise<{ taskId: string; behind: number } | null> => null);
   readonly localMainHead = vi.fn(() => 'local-main');
   readonly failure = vi.fn(async () => undefined);
   readonly initialize = vi.fn(async () => undefined);
@@ -541,6 +542,26 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     controllers[0].changed();
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(workbench.state.pushable).toBe(4);
+  });
+
+  it('已登记分支的落后数按云端算（ADMIN-US-252 AC#4）：不先拉取就推送之后，本机记录的落后数是 0，芯片写云端的 2；读不出来时保留上一次的值；仅在此设备的分支仍取本机记录', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, []);
+    controller.cloudBehind.mockResolvedValue({ taskId: 'task-1', behind: 2 });
+    controller.task = { ...controller.task!, name: '盘点', nameSource: 'user', registered: true, behind: 0 };
+    controller.snapshot = { tasks: [], prs: [], head: 'cloud-1' } as never;
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.branch).toMatchObject({ state: 'pushed', behind: 2 }));
+    controller.cloudBehind.mockRejectedValueOnce(new Error('unavailable'));
+    controller.snapshot = { tasks: [], prs: [], head: 'cloud-2' } as never;
+    controller.changed();
+    await vi.waitFor(() => expect(controller.cloudBehind).toHaveBeenCalledTimes(2));
+    expect(workbench.state.branch?.behind).toBe(2);
+    controller.task = { ...controller.task!, registered: false, behind: 1 };
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.branch).toMatchObject({ state: 'local', behind: 1 }));
   });
 
   it('↓N：空间里云端主干头或本机主干头变了才重算一次；读不出来时保留上一次的值（ADMIN-US-230 AC#1）', async () => {

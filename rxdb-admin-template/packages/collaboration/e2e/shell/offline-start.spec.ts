@@ -375,7 +375,7 @@ test(
 );
 
 test(
-  '离线期间主干前进 2 个版本、不拉取直接推送（AC#4）：提示同时写明 2 项待推送与主干有 2 个新版本，「拉取」排在「推送」之前、不替我选择；推送成功，分支的起点是离线时此设备上的主干版本，主干不变，↓2 待拉取',
+  '离线期间主干前进 2 个版本、不拉取直接推送（AC#4）：提示同时写明 2 项待推送与主干有 2 个新版本，「拉取」排在「推送」之前、不替我选择；推送成功，分支的起点是离线时此设备上的主干版本，芯片为「已推送 · 落后 2」，主干不变，↓2 待拉取',
   bilingual,
   async ({ page, request, browser, baseURL }) => {
     test.slow();
@@ -403,6 +403,10 @@ test(
     await pushFromNotice(offline);
     await expect(branchChip(offline)).toHaveAttribute('data-branch-state', 'pushed');
     await expectUnpushed(offline, 0);
+    // 芯片写明「已推送 · 落后 2」：已登记分支的落后数按云端算（admin_branch_overview），不先拉取也照样写
+    await expect(offline.getByTestId('branch-chip-behind')).toContainText(t('落后 {v0}', { v0: 2 }), {
+      timeout: 30_000
+    });
     const [registered] = await cloudBranches(admin.page, fixture, '盘点');
     expect(registered?.base).toBe(offlineMain);
     expect(registered?.owner_id).toBe(fixture.accounts.editor.id);

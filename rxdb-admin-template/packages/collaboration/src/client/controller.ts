@@ -1821,6 +1821,19 @@ export class CollaborationController extends EventTarget {
     return main + (await this.remoteAhead(remote.head));
   }
   /**
+   * 当前已登记分支在云端的落后数（ADMIN-US-252 AC#4、ADMIN-US-229 AC#4）：云端主干头沿第一父链回到分支起点经过的版本数，读
+   * `admin_branch_overview`。不先拉取就推送之后，本机主干还停在离线时的版本，落后数只有云端算得出。
+   * @returns 分支标识与落后数；没有打开着的已登记分支、或概览里没有它时为 null
+   */
+  async cloudBehind(): Promise<{ readonly taskId: string; readonly behind: number } | null> {
+    const task = this.task;
+    const workspace = this.workspace;
+    if (!task || !workspace || !task.registered || task.nameSource === 'unnamed') return null;
+    const taskId = task.context.taskId;
+    const overview = (await this.reader.branchOverview(workspace, [taskId])).get(taskId);
+    return overview ? { taskId, behind: overview.behind } : null;
+  }
+  /**
    * 当前分支在云端领先本机记录的版本数（ADMIN-US-230 的分叉说明）：云端分支头沿第一父链走到本机记下的远端头，最多数到 100。
    * @param head - 团队页里这条分支的云端头
    */
