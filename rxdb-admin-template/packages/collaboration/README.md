@@ -346,6 +346,19 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 - 改动：检查未通过的标记 `diff-check-issue`（落在对应字段行上，不在改动字段里的落在记录行上），锚点 `id="diff:<key>:<record>[:<field>]"`。
 - 通知：被提及（`mentioned`，打开时定位到那条讨论）、被退回修改（`returned`）与已合并（`merged`）的通知行带对应的 `data-notice-kind`。
 
+### 批准并合并与通过后自动合并（ADMIN-US-263 步骤三）
+
+两条命令：`approve_merge`（批准与合并的并集：`prId`、`candidateId`、`expectedSource`、`expectedTarget`、`reason`、`expectedRevision`，服务端在同一
+事务里先批准再合并，审计写 `review` 与 `merge` 两条、带同一个操作标识，合并的结果带 `trigger: 'approve_merge'`）与 `auto_merge`（`prId`、
+`enabled`、`expectedRevision`，开启要合并权、变更请求在审核中、主干保护至少有一个审批阶段）。自动合并记在变更请求行的 `auto_merge_by`、
+`auto_merge_generation`、`auto_merge_source` 三列（迁移 `202612060263_auto_merge.sql`，投影 `admin_prs` 带出），批准到位时复核开启者与来源头后以开启者
+的身份合并（合并审计 `trigger: 'auto_merge'`、`mergedBy` 是开启者）；复核不过、来源有新版本、撤回或关闭时清掉，结果带 `autoMergeLapsed` 或
+`autoMergeCleared`，开启者（批准时复核不过另有作者）收到 `auto-merge-lapsed` 通知。
+
+- `pr-approve-merge`：「批准并合并」，只在同时持有审核与合并权、可以批准、且只差自己这一个批准（`merge-conditions.ts` 的 `onlyMyApproval()`）时出现；离线时保留停用。
+- `auto-merge`：变更请求在审核中、主干保护有审批阶段时的一块；`auto-merge-status`（带 `data-enabled`，写明开启者）、`auto-merge-toggle`（只对持有合并权的成员，带 `data-enabled`）、`auto-merge-lapsed`（开启者已失去合并权或来源已变，提前写明已失效）、`auto-merge-manual`（已开启且条件全部满足：只在批准时触发，需手动合并）。
+- 通知行 `data-notice-kind="auto-merge-lapsed"`，按原因（`permission`、`source-updated`、`withdrawn`、`closed`、`disabled`）各有一句。
+
 ### 邀请落地卡片与邀请页的标识（ADMIN-US-245）
 
 落地卡片（`src/client/invitation-card.ts`，三端同一份原生 DOM）出现在「还不是成员」页与无权访问页（曾是成员、此设备留有锁定副本）的说明上方，已是成员时出现在落地页面的内容区上方；

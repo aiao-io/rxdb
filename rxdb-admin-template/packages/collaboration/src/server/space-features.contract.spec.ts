@@ -163,6 +163,8 @@ async function world(granted: readonly Permission[]): Promise<World> {
   await pushedBranch(value, actor, 'actor-states');
   await submitted(value, author, 'author-pr');
   await submitted(value, author, 'merge-pr');
+  // 批准并合并与自动合并开关的探针用的变更请求（ADMIN-US-263 步骤三）：作者的、还没有任何批准
+  await submitted(value, author, 'ready-pr');
   const reviewOf = (prId: string, decision: 'approve' | 'request_changes') => ({
     type: 'review',
     prId,
@@ -336,6 +338,28 @@ const probes: Readonly<Record<string, Probe>> = {
       expectedTarget: candidate.target
     };
   },
+  // 批准并合并（ADMIN-US-263 AC#5）：排在合并之后，作者先按此刻的主干重新生成 ready-pr 的合并预览，受测成员的批准是唯一缺的那一个
+  'approve-and-merge › approve_merge': async world => {
+    const ready = state(world).prs['ready-pr'];
+    await world.act(author, { type: 'candidate', prId: ready.id, expectedRevision: ready.revision, resolutions: [] });
+    const candidate = state(world).candidates[state(world).prs['ready-pr'].candidateId!];
+    return {
+      type: 'approve_merge',
+      prId: 'ready-pr',
+      candidateId: candidate.id,
+      expectedSource: candidate.source,
+      expectedTarget: candidate.target,
+      reason: '',
+      expectedRevision: reviewRevision(state(world), 'ready-pr', actor.id)
+    };
+  },
+  // 通过后自动合并的开关（ADMIN-US-263 AC#6）：在 ready-pr 上开启
+  'auto-merge › auto_merge': world => ({
+    type: 'auto_merge',
+    prId: 'ready-pr',
+    enabled: true,
+    expectedRevision: state(world).prs['ready-pr'].revision
+  }),
   'members › member': world => ({
     type: 'member',
     userId: target.id,
@@ -407,7 +431,13 @@ const readProbes: Readonly<Record<string, (world: World) => Promise<boolean>>> =
  * （全部合并预览随之过期），一键合并到主干先改为无需审核再合并，退出工作台之后受测成员不再是成员（最后一个）。
  */
 const order = (key: string) =>
-  ['merge › merge', 'protection › policy', 'merge-to-main › merge_branch', 'leave-workbench › leave'].indexOf(key) + 1;
+  [
+    'merge › merge',
+    'approve-and-merge › approve_merge',
+    'protection › policy',
+    'merge-to-main › merge_branch',
+    'leave-workbench › leave'
+  ].indexOf(key) + 1;
 
 /**
  * 表里每一行的每条命令与读取投影都要有探针（登记完整）。

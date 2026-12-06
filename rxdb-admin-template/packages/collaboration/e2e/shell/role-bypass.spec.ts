@@ -233,6 +233,27 @@ const bypassProbes: Readonly<Record<string, Probe>> = {
       expectedTarget: current.head
     };
   },
+  // 批准并合并（ADMIN-US-263 AC#7）：缺审核权或合并权的角色都以无权限拒绝（合并权在触发时先核对，D-19）；编辑者是作者，同样被拒
+  'approve-and-merge › approve_merge': async (scene, side) => {
+    const { pr, current } = await prState(side.page, scene);
+    const candidate = current.candidates[pr.candidateId!];
+    return {
+      type: 'approve_merge',
+      prId: pr.id,
+      candidateId: candidate.id,
+      expectedSource: candidate.source,
+      expectedTarget: current.head,
+      reason: '',
+      expectedRevision: 0
+    };
+  },
+  // 通过后自动合并的开关（ADMIN-US-263 AC#7）：没有合并权的角色都以无权限拒绝
+  'auto-merge › auto_merge': async (scene, side) => ({
+    type: 'auto_merge',
+    prId: scene.prId,
+    enabled: true,
+    expectedRevision: (await prState(side.page, scene)).pr.revision
+  }),
   'members › member': async scene => ({
     type: 'member',
     userId: scene.viewerId,

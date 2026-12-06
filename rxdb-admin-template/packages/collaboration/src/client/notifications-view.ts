@@ -1,4 +1,4 @@
-import type { Notice, PrNoticeKind } from '../model.js';
+import type { AutoMergeLapse, Notice, PrNoticeKind } from '../model.js';
 import { roleLabel } from '../roles.js';
 import type { CollaborationController } from './controller.js';
 import {
@@ -41,6 +41,18 @@ const actorNoticeTexts: Readonly<Record<ActorNotice['kind'], { text: string; ico
   mentioned: { text: '{v0} 在讨论里提及了你', icon: 'at-sign' },
   returned: { text: '{v0} 退回了修改', icon: 'circle-alert' },
   merged: { text: '{v0} 合并了这条变更请求', icon: 'git-merge' }
+};
+
+/**
+ * 「自动合并已失效」按原因的说法（ADMIN-US-263 AC#6，契约 C07）：批准到位时开启者已没有合并权、来源有新版本、被撤回、被关闭，或被别人关闭
+ * （`{v0}` 是关闭人的邮箱）。中文原文，经词条表翻译。
+ */
+const lapsedNoticeTexts: Readonly<Record<AutoMergeLapse, string>> = {
+  permission: '自动合并已失效：批准到位时开启者已没有合并权，需重新开启或由有合并权的成员手动合并',
+  'source-updated': '自动合并已关闭：来源分支有了新版本',
+  withdrawn: '自动合并已关闭：变更请求被撤回',
+  closed: '自动合并已关闭：变更请求被关闭',
+  disabled: '{v0} 关闭了你开启的自动合并'
 };
 
 /**
@@ -289,11 +301,22 @@ function requestReason(
 ): { node: HTMLElement; icon: IconName } {
   if (notice.kind === 'mentioned' || notice.kind === 'returned' || notice.kind === 'merged')
     return actorReason(controller, notice);
+  if (notice.kind === 'auto-merge-lapsed') return lapsedReason(controller, notice);
   const { text, icon } =
     notice.kind !== 'change-request' ? requestNoticeTexts[notice.kind]
     : notice.threadId ? { text: '讨论里有新的意见', icon: 'message-square' as const }
     : { text: '你订阅的变更请求有新动态', icon: 'git-pull-request' as const };
   return { node: element('span', text), icon };
+}
+/** 「自动合并已失效」的一句（{@link lapsedNoticeTexts}）：被别人关闭时写明关闭人。 */
+function lapsedReason(
+  controller: CollaborationController,
+  notice: Extract<RequestNotice, { kind: 'auto-merge-lapsed' }>
+): { node: HTMLElement; icon: IconName } {
+  const text = lapsedNoticeTexts[notice.details.reason];
+  if (notice.details.reason !== 'disabled') return { node: element('span', text), icon: 'circle-alert' };
+  const name = personName(controller.snapshot!.members, notice.details.actorId, controller.user);
+  return { node: withUserContent(text, { v0: name }, 'v0'), icon: 'circle-alert' };
 }
 /** 写明操作者的一句（{@link actorNoticeTexts}）：被提及、被退回修改写操作者，已合并写合并人。 */
 function actorReason(controller: CollaborationController, notice: ActorNotice): { node: HTMLElement; icon: IconName } {

@@ -2162,7 +2162,8 @@ describe('commit history pages', () => {
     status: 'review' as const,
     revision: 1,
     candidateId: null,
-    subscribers: []
+    subscribers: [],
+    autoMerge: null
   });
   const shared = { branch: 'shared' } as const;
   const ids = (controller: CollaborationController, branch: Parameters<CollaborationController['commitHistory']>[0]) =>
@@ -2494,7 +2495,8 @@ describe('已合并的分支：遮罩与拉取回到主干（ADMIN-US-235 步骤
     status: 'merged' as const,
     revision: 2,
     candidateId: 'c',
-    subscribers: []
+    subscribers: [],
+    autoMerge: null
   };
   /** 停在已命名的分支 `task` 上（芯片里的分支，不是「主干」位置）。 */
   async function onBranch() {
@@ -2977,7 +2979,8 @@ describe('待确认记录按分支（ADMIN-US-232）', () => {
       status: 'merged',
       revision: 1,
       candidateId: null,
-      subscribers: ['alice']
+      subscribers: ['alice'],
+      autoMerge: null
     };
     controller.snapshot = { ...controller.snapshot!, prs: [...controller.snapshot!.prs, merged] };
     expect(controller.branchMenu().find(item => item.id === 'task')).toMatchObject({ state: 'pushed' });
@@ -3175,7 +3178,8 @@ const openPr = (id: string, candidateId: string | null = null) => ({
   status: 'review' as const,
   revision: 1,
   candidateId,
-  subscribers: []
+  subscribers: [],
+  autoMerge: null
 });
 
 describe('Realtime 失效通知按修订号推进，只重读变化的部分（ADMIN-US-219 AC#2、AC#7）', () => {
@@ -5676,7 +5680,8 @@ describe('另一台设备：已被接替的分支（ADMIN-US-256 步骤三，AC#
               status: 'merged' as const,
               revision: 2,
               candidateId: 'c',
-              subscribers: []
+              subscribers: [],
+              autoMerge: null
             }
           ]
         : []

@@ -6,6 +6,7 @@ import {
   detailConditions,
   firstUnmet,
   mergeConditions,
+  onlyMyApproval,
   type MergeCondition,
   type MergeConditionInput
 } from './merge-conditions.js';
@@ -37,7 +38,8 @@ const pr: PullRequest = {
   status: 'review',
   revision: 1,
   candidateId: 'cand',
-  subscribers: []
+  subscribers: [],
+  autoMerge: null
 };
 const candidate: CandidateSummary = {
   id: 'cand',
@@ -312,5 +314,37 @@ describe('按读到的团队页与变更请求详情拼入参（ADMIN-US-263 步
       state: 'unmet',
       params: { reason: 'missing' }
     });
+  });
+});
+
+describe('只差我这一个批准（ADMIN-US-263 AC#5：「批准并合并」出现的条件）', () => {
+  const detail = (reviews: Review[]) => ({
+    candidates: { cand: candidate },
+    reviews,
+    governance: { prId: 'cr', blockers: [], threads: [], requests: [], stages: [] }
+  });
+  const merger = member('bing', ['read', 'edit', 'comment', 'review', 'merge']);
+  const input = (reviews: Review[]) => ({
+    pr,
+    detail: detail(reviews),
+    changeCount: 3,
+    now: ready.now,
+    policy,
+    members: [...Object.values(members), merger]
+  });
+  it('现在只差审批阶段、把我的批准算进去之后全部满足时为 true；已经满足、还差别人、或前面的条件没满足时为 false', () => {
+    expect(onlyMyApproval(input([]), merger, 'later')).toBe(true);
+    // 已经全部满足：直接合并，不需要「批准并合并」
+    expect(onlyMyApproval(input([approval]), merger, 'later')).toBe(false);
+    // 要 2 人：算上我仍差 1 人
+    const pair = { ...policy, stages: [{ ...policy.stages[0], minimum: 2 }] };
+    expect(onlyMyApproval({ ...input([]), policy: pair }, merger, 'later')).toBe(false);
+    // 有改动数还没读到（等待中）或有冲突：不出现
+    expect(onlyMyApproval({ ...input([]), changeCount: null }, merger, 'later')).toBe(false);
+    const conflicted = {
+      ...input([]),
+      detail: { ...detail([]), candidates: { cand: { ...candidate, conflicts: [conflict] } } }
+    };
+    expect(onlyMyApproval(conflicted, merger, 'later')).toBe(false);
   });
 });

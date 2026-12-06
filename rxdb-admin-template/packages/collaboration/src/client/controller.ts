@@ -167,8 +167,11 @@ const offlineBlocked = '当前离线：联网后再试，离线时不会发出�
 export const updateFeature: SpaceFeatureKey = 'update-branch';
 /** 受邀人发出的命令：发起人还不是成员，读不到回执，也没有工作台要刷新。 */
 const inviteeCommands = ['accept_invite', 'decline_invite'];
-/** 本人的合并（合并到主干、一键合并到主干）：成功后本机主干快进到这次合并（ADMIN-US-235，契约 C07 显式边界的例外）。 */
-const mergeCommands = ['merge', 'merge_branch'];
+/**
+ * 本人的合并（合并到主干、一键合并到主干、批准并合并）：成功后本机主干快进到这次合并（ADMIN-US-235，契约 C07 显式边界的例外；批准并合并
+ * 见 ADMIN-US-263 AC#5）。批准时触发的自动合并不在此列：开启者与批准人的本机都不快进。
+ */
+const mergeCommands = ['merge', 'merge_branch', 'approve_merge'];
 const realtimeUnavailable = '实时连接暂不可用，可点「拉取」查看最新状态';
 const teamReadRetryPolicy = { attempts: 4, baseDelayMs: 500, maxDelayMs: 10_000 };
 /** 一组在线会话的比较键：与顺序无关，会话、成员或查看位置任一变化都会改变它。 */
@@ -3341,7 +3344,8 @@ export class CollaborationController extends EventTarget {
         request.type === 'delete_task'
       ) ?
         request.taskId
-      : request.type === 'merge' ? (this.snapshot?.prs.find(pr => pr.id === request.prId)?.taskId ?? null)
+      : request.type === 'merge' || request.type === 'approve_merge' ?
+        (this.snapshot?.prs.find(pr => pr.id === request.prId)?.taskId ?? null)
       : null;
     if (!taskId) return { id: null, name: null };
     const name = this.snapshot?.tasks.find(task => task.id === taskId)?.name ?? this.task?.name ?? null;

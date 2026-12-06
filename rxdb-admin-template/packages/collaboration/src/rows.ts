@@ -31,6 +31,10 @@ export interface PrRow {
   revision: number;
   candidate_id: string | null;
   subscribers: string[];
+  /** 通过后自动合并的开启者、开启时他的授权代次与来源分支头（ADMIN-US-263）；没有开启时三列都为空 */
+  auto_merge_by: string | null;
+  auto_merge_generation: number | null;
+  auto_merge_source: string | null;
 }
 /**
  * 任务行（含引用表里的任务头；共享分支有根，共同起点与任务头都不为空）。名称、所有者与后五列取自分支状态行（ADMIN-US-253，只读投影
@@ -151,7 +155,10 @@ export const prColumns = [
   'status',
   'revision',
   'candidate_id',
-  'subscribers'
+  'subscribers',
+  'auto_merge_by',
+  'auto_merge_generation',
+  'auto_merge_source'
 ] as const;
 /** 候选行的列（不含变更）。 */
 export const candidateSummaryColumns = [
@@ -214,7 +221,11 @@ export const prOf = (row: PrRow): PullRequest => ({
   status: row.status,
   revision: row.revision,
   candidateId: row.candidate_id,
-  subscribers: row.subscribers
+  subscribers: row.subscribers,
+  autoMerge:
+    row.auto_merge_by === null ?
+      null
+    : { by: row.auto_merge_by, generation: row.auto_merge_generation!, source: row.auto_merge_source! }
 });
 /** 可空的毫秒时间列转数字。 */
 const optionalTime = (value: string | number | null) => (value === null ? null : asNumber(value));

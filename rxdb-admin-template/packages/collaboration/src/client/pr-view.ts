@@ -13,6 +13,7 @@ import {
   conditionRefusals,
   detailConditions,
   firstUnmet,
+  onlyMyApproval,
   type BlockingPlace,
   type ConditionKey,
   type ConditionState,
@@ -1229,7 +1230,104 @@ export class PullRequestView {
     }
     if (candidate && this.allows('merge') && pr.status === 'review')
       view.append(...this.mergeButton(pr, candidate, conditions));
+    view.append(...this.autoMergeControls(pr, conditions));
     return view;
+  }
+  /**
+   * 「批准并合并」（ADMIN-US-263 AC#5，`pr-approve-merge`）：功能可用（同时持有审核与合并权），我此刻可以批准（批准没有停用的原因，`gate` 为
+   * null；作者、名单外与第四类在调用方就没有批准），而且只差我这一个批准（`merge-conditions.ts` 的 `onlyMyApproval()`）。否则不出现，只有
+   * 「批准」。一次请求：服务端在同一事务里先批准再合并，成功后本机按合并落地（ADMIN-US-235，控制器把它当作合并命令）。
+   */
+  private approveMergeButton(
+    pr: PullRequest,
+    detail: PullRequestDetail,
+    reason: HTMLInputElement,
+    candidate: CandidateSummary | null,
+    gate: GateCode | null
+  ): HTMLButtonElement[] {
+    const data = this.controller.snapshot!;
+    const userId = this.controller.user!.id;
+    const me = data.members.find(member => member.id === userId);
+    if (!candidate || gate !== null || !me || !this.allows('approve-and-merge')) return [];
+    const input = {
+      pr,
+      detail,
+      changeCount: this.changeCount(candidate),
+      now: this.now(this.taskOf(pr)),
+      policy: data.policy,
+      members: data.members
+    };
+    if (!onlyMyApproval(input, me, `pending:${userId}`)) return [];
+    const [node] = this.gated(
+      pr,
+      '批准并合并',
+      () =>
+        this.run({
+          type: 'approve_merge',
+          prId: pr.id,
+          candidateId: candidate.id,
+          expectedSource: candidate.source,
+          expectedTarget: candidate.target,
+          reason: reason.value,
+          expectedRevision: reviewRevision(detail.reviews, pr.id, userId)
+        }),
+      null,
+      { tone: 'primary', icon: 'git-merge', testid: 'pr-approve-merge' }
+    );
+    return [node];
+  }
+  /**
+   * 「通过后自动合并」（ADMIN-US-263 AC#6，`auto-merge`）：变更请求在审核中、主干保护有审批阶段时出现。人人看得到是否已开启与开启者
+   * （`auto-merge-status`）；持有合并权的成员另有开关（`auto-merge-toggle`，带 `data-enabled`）。已开启时：开启者已不在成员列表里、失去
+   * 合并权或授权代次变了，提前写明已失效（`auto-merge-lapsed`，下一次批准时服务端按同一条件清掉它）；条件已全部满足时写明自动合并只在批准
+   * 时触发、需由有合并权的成员手动合并（`auto-merge-manual`）。离线时开关保留、停用（AC#1）。
+   */
+  private autoMergeControls(pr: PullRequest, conditions: readonly MergeCondition[]): HTMLElement[] {
+    const data = this.controller.snapshot!;
+    if (pr.status !== 'review' || protectionOf(data.policy.stages) === 'none') return [];
+    const box = element('div', '', 'space-y-1 rounded-box bg-base-200/60 p-3 text-sm');
+    box.dataset['testid'] = 'auto-merge';
+    const flag = pr.autoMerge;
+    const status =
+      flag === null ?
+        element('p', '未开启通过后自动合并', 'break-words')
+      : element('p', tx('已开启通过后自动合并（{v0} 开启）', { v0: this.who(flag.by) }), 'break-words', true);
+    status.dataset['testid'] = 'auto-merge-status';
+    status.dataset['enabled'] = String(flag !== null);
+    box.append(status);
+    if (flag !== null) box.append(...this.autoMergeNotes(pr, flag, conditions));
+    if (!this.allows('auto-merge')) return [box];
+    const enabled = flag !== null;
+    const [toggle] = this.gated(
+      pr,
+      enabled ? '关闭自动合并' : '通过后自动合并',
+      () => this.run({ type: 'auto_merge', prId: pr.id, enabled: !enabled, expectedRevision: pr.revision }),
+      null,
+      { tone: 'ghost', icon: enabled ? 'x' : 'git-merge', size: 'sm', testid: 'auto-merge-toggle' }
+    );
+    toggle.dataset['enabled'] = String(enabled);
+    box.append(toggle);
+    return [box];
+  }
+  /** 已开启的自动合并的两种说明：提前看出的失效（{@link PullRequestView.autoMergeControls}），与条件已满足却不会自动触发。 */
+  private autoMergeNotes(
+    pr: PullRequest,
+    flag: NonNullable<PullRequest['autoMerge']>,
+    conditions: readonly MergeCondition[]
+  ): HTMLElement[] {
+    const muted = 'text-xs text-base-content/70 break-words';
+    const enabler = this.controller.snapshot!.members.find(member => member.id === flag.by);
+    const entitled = !!enabler && enabler.generation === flag.generation && enabler.permissions.includes('merge');
+    if (!entitled || this.taskOf(pr).head !== flag.source) {
+      const text = entitled ? '自动合并已失效：来源分支有了新版本' : '自动合并已失效：开启者已没有合并权，需重新开启';
+      const node = element('p', text, 'text-xs text-warning break-words');
+      node.dataset['testid'] = 'auto-merge-lapsed';
+      return [node];
+    }
+    if (!conditions.every(condition => condition.state === 'met')) return [];
+    const node = element('p', '条件已全部满足，但自动合并只在批准时触发：需由有合并权的成员手动合并', muted);
+    node.dataset['testid'] = 'auto-merge-manual';
+    return [node];
   }
   /**
    * 此刻的合并条件（`merge-conditions.ts` 的 `detailConditions()`，与服务端拒绝合并同一份规则与拼装）：「有改动」按读到的预览内容推导
@@ -1639,7 +1737,11 @@ export class PullRequestView {
       },
       () => focusCondition(gate?.key)
     );
-    actions.append(approve, back);
+    actions.append(
+      approve,
+      ...this.approveMergeButton(pr, detail, reason, current ? candidate : null, gate?.code ?? null),
+      back
+    );
     if (!why) return actions;
     const box = element('div', '', 'space-y-1');
     box.append(actions, why);

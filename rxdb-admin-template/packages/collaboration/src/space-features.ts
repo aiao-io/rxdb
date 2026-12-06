@@ -42,6 +42,8 @@ export type SpaceFeatureKey =
   | 'review'
   | 'dismiss-blocker'
   | 'merge'
+  | 'approve-and-merge'
+  | 'auto-merge'
   | 'members'
   | 'invite'
   | 'invitations'
@@ -413,6 +415,29 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     reads: [],
     layers: ['page'],
     entries: ['pr-merge']
+  },
+  {
+    // 批准并合并（ADMIN-US-263 AC#5，C05 修订第 ④ 项）：同时持有审核与合并权、不是作者、在阶段名单内、不在排除名单上（含第四类），且把我的
+    // 批准算进去之后合并条件全部满足时，变更请求页的清单旁出现；服务端在同一事务里先批准再合并，合并权在触发时核对（D-19）
+    key: 'approve-and-merge',
+    requires: [r('review', 'merge')],
+    objects: ['not-author', 'stage-reviewer', 'not-excluded'],
+    denied: hidden,
+    commands: ['approve_merge'],
+    reads: [],
+    layers: ['page'],
+    entries: ['pr-approve-merge']
+  },
+  {
+    // 通过后自动合并的开关（ADMIN-US-263 AC#6，C05 修订第 ⑤ 项）：持有合并权的成员按变更请求开启与关闭；没有合并权的成员只看得到是否已开启
+    key: 'auto-merge',
+    requires: [r('merge')],
+    objects: [],
+    denied: hidden,
+    commands: ['auto_merge'],
+    reads: [],
+    layers: ['page'],
+    entries: ['auto-merge-toggle']
   },
   {
     // 成员与权限：侧栏「设置」组、`/members`

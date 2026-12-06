@@ -46,7 +46,8 @@ const pr: PullRequest = {
   status: 'review',
   revision: 0,
   candidateId: 'cand',
-  subscribers: ['jia']
+  subscribers: ['jia'],
+  autoMerge: null
 };
 const stage = (id: string, reviewers: string[] = [], after: string[] = []): Stage => ({
   id,

@@ -49,6 +49,8 @@ export const branchCommands: readonly string[] = [
   'upload',
   'fork',
   'merge',
+  // 批准并合并（ADMIN-US-263 AC#5）：同合并
+  'approve_merge',
   'submit',
   'merge_branch',
   'succeed',
@@ -108,6 +110,8 @@ const commandNames: Readonly<Record<string, string>> = {
   upload: '推送',
   fork: '另存为新分支',
   merge: '合并',
+  approve_merge: '批准并合并',
+  auto_merge: '自动合并的开关',
   thread: '评论',
   reply: '评论',
   edit_comment: '评论的修改',

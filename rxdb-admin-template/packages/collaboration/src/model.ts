@@ -194,7 +194,31 @@ export interface PullRequest {
   revision: number;
   candidateId: string | null;
   subscribers: string[];
+  /** 通过后自动合并（ADMIN-US-263 AC#6，C05 修订第 ⑤ 项）：开启者、开启时他的授权代次与来源分支头；没有开启时为 null */
+  autoMerge: AutoMerge | null;
 }
+/**
+ * 变更请求上开启的「通过后自动合并」（ADMIN-US-263）：开启者、开启时他的授权代次与开启时的来源分支头。最后一个批准到位时服务端先复核
+ * 开启者仍是有效成员、持有合并权、授权代次未变，来源分支头未变，才以开启者的身份合并（`server/governance.ts`）。
+ */
+export interface AutoMerge {
+  by: string;
+  generation: number;
+  source: string;
+}
+/**
+ * 自动合并失效或被关闭的原因（ADMIN-US-263，「自动合并已失效」通知与审计）：`permission` 开启者在批准到位时已失去合并权（或授权代次变了、
+ * 不再是有效成员），`source-updated` 来源有新版本，`withdrawn` 被撤回，`closed` 被关闭，`disabled` 被他人关闭。
+ */
+export type AutoMergeLapse = 'permission' | 'source-updated' | 'withdrawn' | 'closed' | 'disabled';
+/** 自动合并失效的原因，见 {@link AutoMergeLapse}。 */
+export const autoMergeLapses: readonly AutoMergeLapse[] = Object.freeze([
+  'permission',
+  'source-updated',
+  'withdrawn',
+  'closed',
+  'disabled'
+]);
 /**
  * 对一个冲突的处理。`key` 是冲突位置（`记录/字段` 或 `记录/$record`）；
  * 选择自定义时必须带 `value`，其中 null 表示删除整条记录或清空字段。
@@ -325,7 +349,8 @@ export interface Invitation {
  * 写的同一类别沿用它）。`stage-ready` 是后续阶段可以审核了（ADMIN-US-263，一次批准使前置阶段完成时给后续阶段里还能批准的成员，带变更
  * 请求标识，详情见 {@link StageReadyNoticeDetails}）。审核与讨论另有三类（ADMIN-US-263 AC#8，契约 C07）：`mentioned` 被提及（发起讨论或
  * 回复时给被提及人，带讨论标识，详情见 {@link MentionedNoticeDetails}）、`returned` 被退回修改与 `merged` 已合并（给变更请求作者与来源分支的
- * 当前所有者，详情见 {@link ReturnedNoticeDetails}、{@link MergedNoticeDetails}），都带变更请求标识。
+ * 当前所有者，详情见 {@link ReturnedNoticeDetails}、{@link MergedNoticeDetails}），都带变更请求标识。`auto-merge-lapsed` 是自动合并已失效
+（ADMIN-US-263 AC#6：给开启者，批准时复核不过另给作者，详情见 {@link AutoMergeLapsedNoticeDetails}），带变更请求标识。
  */
 export const noticeKinds = [
   'change-request',
@@ -339,7 +364,8 @@ export const noticeKinds = [
   'stage-ready',
   'mentioned',
   'returned',
-  'merged'
+  'merged',
+  'auto-merge-lapsed'
 ] as const;
 /** 通知的类别，见 {@link noticeKinds}。 */
 export type NoticeKind = (typeof noticeKinds)[number];
@@ -377,6 +403,14 @@ export type ReturnedNoticeDetails = {
  */
 export type MergedNoticeDetails = {
   readonly mergedBy: string;
+};
+/**
+ * 「自动合并已失效」的详情（ADMIN-US-263 AC#6，契约 C07）：原因码与引起它的操作者（批准人、推送者、撤回或关闭的人、关闭开关的人）。
+ * 不含标题与记录内容。
+ */
+export type AutoMergeLapsedNoticeDetails = {
+  readonly reason: AutoMergeLapse;
+  readonly actorId: string;
 };
 /** 各类通知共有的字段。 */
 interface NoticeBase {
@@ -443,6 +477,7 @@ export type Notice =
   | (NoticeBase & { kind: 'mentioned'; prId: string; threadId: string; details: MentionedNoticeDetails })
   | (NoticeBase & { kind: 'returned'; prId: string; details: ReturnedNoticeDetails })
   | (NoticeBase & { kind: 'merged'; prId: string; details: MergedNoticeDetails })
+  | (NoticeBase & { kind: 'auto-merge-lapsed'; prId: string; details: AutoMergeLapsedNoticeDetails })
   | (NoticeBase & { kind: 'invite-declined'; prId: null })
   | (NoticeBase & { kind: 'protection'; prId: null; details: ProtectionNoticeDetails })
   | (NoticeBase & { kind: 'role-changed'; prId: null; details: RoleNoticeDetails })
@@ -887,6 +922,25 @@ export type Command = Operation &
     | { type: 'subscribe'; prId: string; subscribed: boolean }
     | { type: 'read_notice'; id: string }
     | { type: 'merge'; prId: string; candidateId: string; expectedSource: string; expectedTarget: string }
+    | {
+        /**
+         * 批准并合并（ADMIN-US-263 AC#5，C05 修订第 ④ 项）：字段是批准与合并的并集，在同一份状态副本上先批准、再合并，任一步拒绝整条拒绝
+         */
+        type: 'approve_merge';
+        prId: string;
+        candidateId: string;
+        expectedSource: string;
+        expectedTarget: string;
+        reason: string;
+        expectedRevision: number;
+      }
+    | {
+        /** 开启或关闭「通过后自动合并」（ADMIN-US-263 AC#6，C05 修订第 ⑤ 项）：`expectedRevision` 是变更请求的修订号 */
+        type: 'auto_merge';
+        prId: string;
+        enabled: boolean;
+        expectedRevision: number;
+      }
   );
 /** 命令执行环境：当前时间与标识生成器，由调用方注入以便测试与保证同一事务内时间一致。 */
 export interface Environment {

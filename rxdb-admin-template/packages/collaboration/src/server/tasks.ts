@@ -3,6 +3,7 @@ import { applyVerified } from '../changes.js';
 import { commitBatchLimit } from '../commit.js';
 import {
   demand,
+  type AutoMergeLapse,
   type Command,
   type Commit,
   type Environment,
@@ -205,7 +206,8 @@ export function taskCommand(
       status: 'draft',
       revision: 0,
       candidateId: null,
-      subscribers: [user.id]
+      subscribers: [user.id],
+      autoMerge: null
     };
     return { prId: command.id, head: task.head };
   }
@@ -315,7 +317,8 @@ function mergeBranch(state: Workspace, user: Identity, command: MergeBranch, env
     status: 'review',
     revision: 0,
     candidateId: null,
-    subscribers: [user.id]
+    subscribers: [user.id],
+    autoMerge: null
   };
   state.prs[pr.id] = pr;
   return mergeIntoMain(state, user, pr, env, run);
@@ -332,7 +335,8 @@ function opened(state: Workspace, user: Identity, command: Submit, task: Task): 
     status: 'review',
     revision: 0,
     candidateId: null,
-    subscribers: [user.id]
+    subscribers: [user.id],
+    autoMerge: null
   };
   state.prs[pr.id] = pr;
   return pr;
@@ -370,7 +374,13 @@ function prState(state: Workspace, user: Identity, command: PrState, env: Enviro
   pr.status = command.status;
   pr.revision++;
   pr.candidateId = null;
-  if (command.status !== 'review') return { prId: pr.id, revision: pr.revision, at: env.now };
+  if (command.status !== 'review')
+    return {
+      prId: pr.id,
+      revision: pr.revision,
+      at: env.now,
+      ...clearAutoMerge(pr, command.status === 'closed' ? 'closed' : 'withdrawn')
+    };
   const preview = generatePreview(state, user, pr, [], env, run);
   notifyRequested(state, user.id, pr, preview.candidate, env);
   return { prId: pr.id, revision: pr.revision, at: env.now, ...previewSummary(preview) };
@@ -445,7 +455,27 @@ function upload(state: Workspace, user: Identity, command: Upload, env: Environm
   if (!reviewing) return { taskId: task.id, head, preview: null };
   const preview = generatePreview(state, user, reviewing, [], env, run);
   notifyNewVersion(state, user.id, reviewing, env);
-  return { taskId: task.id, head, preview: { prId: reviewing.id, ...previewSummary(preview) } };
+  return {
+    taskId: task.id,
+    head,
+    preview: { prId: reviewing.id, ...previewSummary(preview) },
+    ...clearAutoMerge(reviewing, 'source-updated')
+  };
+}
+/**
+ * 清掉变更请求上的自动合并（ADMIN-US-263 AC#6，C05 修订第 ⑤ 项）：来源有新版本（上传）、被撤回或被关闭（`pr_state`）时。之后重新进入审核中
+ * 不恢复。结果里的 `autoMergeCleared`（变更请求、开启者与原因）进审计，引擎据它给开启者写「自动合并已失效」（`discussion.ts` 的
+ * `notifyOutcome()`）；没有开启时什么都不加。
+ *
+ * @param pr - 变更请求（引擎的副本）
+ * @param reason - 原因
+ * @returns 要并进命令结果的一项
+ */
+function clearAutoMerge(pr: PullRequest, reason: Extract<AutoMergeLapse, 'source-updated' | 'withdrawn' | 'closed'>) {
+  const flag = pr.autoMerge;
+  if (flag === null) return {};
+  pr.autoMerge = null;
+  return { autoMergeCleared: { prId: pr.id, by: flag.by, reason } };
 }
 /**
  * 另存为新分支（C03）：已被接替的分支照样可以另存（ADMIN-US-256 AC#4 的出路之一），已归档、已删除的分支同样可以（ADMIN-US-253 AC#16 的

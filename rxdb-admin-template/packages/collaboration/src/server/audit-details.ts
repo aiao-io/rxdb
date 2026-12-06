@@ -83,6 +83,8 @@ const branchStateResult: AuditPick = [
 /** 合并进主干的结果（变更请求的合并与一键合并共用 `landPreview()`）：新的主干头、变更请求、来源分支与来源头、合并预览与当时的主干保护。 */
 const landedResult: AuditPick = ['head', 'prId', 'taskId', 'candidateId', 'source', ['policy', policyPick]];
 const commitCount = (command: { commits: readonly unknown[] }) => ({ commitCount: command.commits.length });
+/** 自动合并失效或被清掉（ADMIN-US-263）：变更请求、开启者与原因码。 */
+const autoMergePick: AuditPick = ['prId', 'by', 'reason'];
 
 /** 局部状态里的一行；这条命令没有加载它时为 undefined（标识取自 `Object.hasOwn`，原型上的键不算）。 */
 const own = <T>(rows: Readonly<Record<string, T>>, id: string | null | undefined): T | undefined =>
@@ -140,7 +142,7 @@ export const auditFields: { readonly [T in AuditedCommand]: AuditFieldSpec<T> } 
   task: { command: ['id', 'name', 'expectedHead'], result: ['taskId', 'head'] },
   upload: {
     command: ['taskId', 'expectedHead', ['register', ['name', 'base', 'originBase']]],
-    result: ['taskId', 'head', ['preview', ['prId', ...previewPick]]],
+    result: ['taskId', 'head', ['preview', ['prId', ...previewPick]], ['autoMergeCleared', autoMergePick]],
     counts: commitCount
   },
   fork: { command: ['id', 'name', 'taskId', 'expectedHead'], result: ['taskId', 'head'], counts: commitCount },
@@ -158,7 +160,10 @@ export const auditFields: { readonly [T in AuditedCommand]: AuditFieldSpec<T> } 
     result: ['prId', 'revision', 'head', ...previewPick]
   },
   merge_branch: { command: ['taskId', 'title', 'expectedSource'], result: landedResult },
-  pr_state: { command: ['prId', 'status', 'expectedRevision'], result: ['prId', 'revision', 'at', ...previewPick] },
+  pr_state: {
+    command: ['prId', 'status', 'expectedRevision'],
+    result: ['prId', 'revision', 'at', ...previewPick, ['autoMergeCleared', autoMergePick]]
+  },
   candidate: {
     command: ['prId', 'expectedRevision'],
     result: ['candidateId', 'revision', 'reopenedThreads'],
@@ -166,7 +171,7 @@ export const auditFields: { readonly [T in AuditedCommand]: AuditFieldSpec<T> } 
   },
   review: {
     command: ['prId', 'candidateId', 'expectedSource', 'decision', 'reason', 'expectedRevision'],
-    result: ['reviewId', 'revision']
+    result: ['reviewId', 'revision', ['autoMergeLapsed', autoMergePick]]
   },
   dismiss: { command: ['prId', 'reviewerId', 'reason', 'expectedRevision'], result: ['reviewId'] },
   // 评论类只收讨论、评论与变更请求的标识、是否删除、是否必须处理与被提及人：正文是作者可以删除的内容，删除后不应还留在全员可读的审计里
@@ -177,9 +182,17 @@ export const auditFields: { readonly [T in AuditedCommand]: AuditFieldSpec<T> } 
   // `approvals` 是合并时这条变更请求上的全部审核记录（已有的读取方用它）；谁的批准算数看 `approvedBy`
   merge: {
     command: ['prId', 'candidateId', 'expectedSource', 'expectedTarget'],
-    result: [...landedResult, 'approvals', 'mergedBy'],
+    result: [...landedResult, 'approvals', 'mergedBy', 'trigger'],
     derived: (state, command) => ({ approvedBy: mergeApprovers(state, command) })
-  }
+  },
+  // 批准并合并（ADMIN-US-263 AC#5）：引擎按 `review` 与 `merge` 两条审计写下（`engine.ts` 的 `auditedSteps()`），这一项只在两步的白名单之外
+  // 有人直接按它取详情时用，取法同两者的并集
+  approve_merge: {
+    command: ['prId', 'candidateId', 'expectedSource', 'expectedTarget', 'reason', 'expectedRevision'],
+    result: ['reviewId', 'revision', ...landedResult, 'mergedBy', 'trigger']
+  },
+  // 通过后自动合并的开关（ADMIN-US-263 AC#6）：开启或关闭、开启者（关闭时是被关掉的那一位）与新的修订号
+  auto_merge: { command: ['prId', 'enabled', 'expectedRevision'], result: ['prId', 'enabled', 'by', 'revision'] }
 } satisfies { readonly [T in AuditedCommand]: AuditFieldSpec<T> });
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

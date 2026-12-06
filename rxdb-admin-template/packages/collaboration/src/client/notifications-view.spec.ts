@@ -59,7 +59,8 @@ const pullRequest = (id: string, title: string, status: PullRequest['status'] = 
   status,
   revision: 1,
   candidateId: null,
-  subscribers: ['alice']
+  subscribers: ['alice'],
+  autoMerge: null
 });
 function setup(
   notifications: Notice[],

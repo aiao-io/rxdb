@@ -451,7 +451,10 @@ const prWrite: [string, string][] = [
   ['status', 'text'],
   ['revision', 'int'],
   ['candidate_id', 'text'],
-  ['subscribers', 'text[]']
+  ['subscribers', 'text[]'],
+  ['auto_merge_by', 'text'],
+  ['auto_merge_generation', 'int'],
+  ['auto_merge_source', 'text']
 ];
 const prRow = (pr: PullRequest) => ({
   id: pr.id,
@@ -463,7 +466,10 @@ const prRow = (pr: PullRequest) => ({
   status: pr.status,
   revision: pr.revision,
   candidate_id: pr.candidateId,
-  subscribers: pr.subscribers
+  subscribers: pr.subscribers,
+  auto_merge_by: pr.autoMerge?.by ?? null,
+  auto_merge_generation: pr.autoMerge?.generation ?? null,
+  auto_merge_source: pr.autoMerge?.source ?? null
 });
 const threadWrite: [string, string][] = [
   ['candidate_id', 'text'],

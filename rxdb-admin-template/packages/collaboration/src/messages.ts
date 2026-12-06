@@ -2067,7 +2067,43 @@ export const collaborationEnglish: Record<string, string> = {
   此分支已在另一台设备删除: 'This branch was deleted on another device',
   '在「我的修改」页的需要处理里另存为新分支或放弃修改':
     'Save as a new branch or discard the changes under Needs attention on the My changes page',
-  已推送的分支不能在这里归档: 'A pushed branch cannot be archived here'
+  已推送的分支不能在这里归档: 'A pushed branch cannot be archived here',
+  '{v0} 关闭了你开启的自动合并': '{v0} turned off the auto-merge you enabled',
+  '为变更请求 {v0} 开启了通过后自动合并': 'Enabled auto-merge on approval for change request {v0}',
+  主干保护为无需审核时没有自动合并: 'Auto-merge is not available when main protection is set to no review',
+  '关闭了 {v1} 为变更请求 {v0} 开启的自动合并': 'Turned off the auto-merge {v1} enabled on change request {v0}',
+  '关闭了变更请求 {v0} 的自动合并': 'Turned off auto-merge on change request {v0}',
+  '关闭了变更请求 {v0}，{v1} 开启的自动合并随之关闭':
+    'Closed change request {v0}; the auto-merge {v1} enabled was turned off with it',
+  关闭自动合并: 'Turn off auto-merge',
+  '向分支 {v0} 推送了新版本，{v1} 开启的自动合并因来源有新版本而关闭':
+    'Pushed new versions to branch {v0}; the auto-merge {v1} enabled was turned off because the source has new versions',
+  '已开启通过后自动合并（{v0} 开启）': 'Auto-merge on approval is on (enabled by {v0})',
+  '批准了变更请求 {v0}，{v1} 开启的自动合并因开启者已没有合并权而失效':
+    'Approved change request {v0}; the auto-merge {v1} enabled lapsed because they no longer have merge permission',
+  '批准了变更请求 {v0}，{v1} 开启的自动合并因来源有新版本而失效':
+    'Approved change request {v0}; the auto-merge {v1} enabled lapsed because the source has new versions',
+  '批准到位，按 {v1} 开启的自动合并把变更请求 {v0} 合并到主干':
+    'Approvals complete: merged change request {v0} into main through the auto-merge {v1} enabled',
+  批准并合并: 'Approve and merge',
+  '批准并合并了变更请求 {v0}': 'Approved and merged change request {v0}',
+  '撤回了变更请求 {v0} 的送审，{v1} 开启的自动合并随之关闭':
+    'Withdrew change request {v0} from review; the auto-merge {v1} enabled was turned off with it',
+  未开启通过后自动合并: 'Auto-merge on approval is off',
+  '条件已全部满足，但自动合并只在批准时触发：需由有合并权的成员手动合并':
+    'All conditions are met, but auto-merge only runs on approval: a member with merge permission needs to merge manually',
+  '自动合并已关闭：变更请求被关闭': 'Auto-merge turned off: the change request was closed',
+  '自动合并已关闭：变更请求被撤回': 'Auto-merge turned off: the change request was withdrawn',
+  '自动合并已关闭：来源分支有了新版本': 'Auto-merge turned off: the source branch has new versions',
+  '自动合并已失效：开启者已没有合并权，需重新开启':
+    'Auto-merge lapsed: the member who enabled it no longer has merge permission; enable it again',
+  '自动合并已失效：批准到位时开启者已没有合并权，需重新开启或由有合并权的成员手动合并':
+    'Auto-merge lapsed: when approvals completed, the member who enabled it no longer had merge permission; enable it again or have a member with merge permission merge manually',
+  '自动合并已失效：来源分支有了新版本': 'Auto-merge lapsed: the source branch has new versions',
+  自动合并已开启: 'Auto-merge is already on',
+  自动合并没有开启: 'Auto-merge is not on',
+  自动合并的开关: 'auto-merge toggle',
+  通过后自动合并: 'Auto-merge on approval'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(

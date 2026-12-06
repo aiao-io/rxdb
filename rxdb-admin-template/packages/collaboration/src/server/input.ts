@@ -155,7 +155,18 @@ const shapes: Record<Command['type'], Record<string, Rule>> = {
   resolve_thread: { threadId: id, resolved: boolean, expectedRevision: integer },
   subscribe: { prId: id, subscribed: boolean },
   read_notice: { id },
-  merge: { prId: id, candidateId: id, expectedSource: id, expectedTarget: id }
+  merge: { prId: id, candidateId: id, expectedSource: id, expectedTarget: id },
+  // 批准并合并（ADMIN-US-263 AC#5）：批准与合并的并集；不选阶段，带阶段标识即是多余字段
+  approve_merge: {
+    prId: id,
+    candidateId: id,
+    expectedSource: id,
+    expectedTarget: id,
+    reason: text,
+    expectedRevision: integer
+  },
+  // 通过后自动合并的开关（ADMIN-US-263 AC#6）：变更请求与它的修订号
+  auto_merge: { prId: id, enabled: boolean, expectedRevision: integer }
 };
 /**
  * 解析器认得的全部命令类型（ADMIN-US-259）：审计事件文案登记表的完备性测试由它取全集，新增命令而不登记文案即失败。

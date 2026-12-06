@@ -15,9 +15,9 @@ import { canonical } from '../records.js';
 import { rolePresets } from '../roles.js';
 import { parseSchemaManifest } from '../schema.js';
 import { authorize, editTask, taskFor } from './access.js';
-import { auditDetails, bootstrapDetails, isAudited } from './audit-details.js';
+import { auditDetails, bootstrapDetails, isAudited, type AuditedCommand } from './audit-details.js';
 import { discussionCommand, discussionPlan, notify, notifyOutcome } from './discussion.js';
-import { governanceCommand, governancePlan } from './governance.js';
+import { approveMergeSteps, governanceCommand, governancePlan } from './governance.js';
 import { membershipCommand, stateReplay } from './membership.js';
 import { noEffects, noFacts, type Effects, type Facts, type Plan } from './plan.js';
 import { schemaCommand, schemaPlan } from './schemas.js';
@@ -177,14 +177,15 @@ export function execute(
   if (noticed !== null) notify(next, user.id, noticed, null, env, specific);
   // 订阅与标记通知已读不写审计（ADMIN-US-259）：回执、修订号与通知照常。详情按命令的白名单收录，快照从执行之后的局部状态算出
   if (isAudited(command))
-    next.audit.push({
-      id: env.id(),
-      actorId: user.id,
-      action: command.type,
-      operationId: command.operationId,
-      at: env.now,
-      details: auditDetails(next, user, command, result)
-    });
+    for (const [step, outcome] of auditedSteps(next, command, result))
+      next.audit.push({
+        id: env.id(),
+        actorId: user.id,
+        action: step.type,
+        operationId: command.operationId,
+        at: env.now,
+        details: auditDetails(next, user, step, outcome)
+      });
   next.receipts[command.operationId] = {
     operationId: command.operationId,
     actorId: user.id,
@@ -202,7 +203,7 @@ export function execute(
  * （ADMIN-US-262 步骤三，`discussion.ts`），收到了类别通知的人不再收这一条。
  */
 function noticePr(command: Command): string | null {
-  if (command.type === 'review' || command.type === 'merge' || command.type === 'pr_state') return command.prId;
+  if (prNoticed.includes(command.type)) return (command as { prId: string }).prId;
   return command.type === 'submit' ? command.id : null;
 }
 /**
@@ -210,6 +211,43 @@ function noticePr(command: Command): string | null {
  */
 function byDeployment(user: Identity, command: Command): boolean {
   return !!user.deploy && command.type === 'schema';
+}
+/** 给订阅者写通用通知、带 `prId` 的命令：审核结论、合并、改状态、批准并合并与自动合并的开关（ADMIN-US-263）。 */
+const prNoticed: readonly Command['type'][] = ['review', 'merge', 'pr_state', 'approve_merge', 'auto_merge'];
+type Audited = Extract<Command, { type: AuditedCommand }>;
+/**
+ * 一条命令写下的审计事件：多数命令一条。批准并合并写两条——动作仍是 `review` 与 `merge`，带同一个幂等键，各按自己的白名单从同一份结果里取
+ * 字段（ADMIN-US-263 AC#5）；批准时触发了自动合并的同样另写一条 `merge`，结果取 `autoMerged`（合并人是开启者，`trigger` 为 `auto_merge`，
+ * AC#6）。操作者都是发出命令的人。
+ */
+function auditedSteps(
+  state: Workspace,
+  command: Audited,
+  result: Record<string, unknown>
+): [Audited, Record<string, unknown>][] {
+  if (command.type === 'approve_merge') {
+    const { review, merge } = approveMergeSteps(command);
+    return [
+      [review, result],
+      [merge, result]
+    ];
+  }
+  const merged = command.type === 'review' ? result['autoMerged'] : undefined;
+  if (command.type !== 'review' || typeof merged !== 'object' || merged === null) return [[command, result]];
+  const outcome = merged as Record<string, unknown>;
+  const candidate = state.candidates[String(outcome['candidateId'])];
+  const merge: Audited = {
+    type: 'merge',
+    operationId: command.operationId,
+    prId: command.prId,
+    candidateId: candidate.id,
+    expectedSource: candidate.source,
+    expectedTarget: candidate.target
+  };
+  return [
+    [command, result],
+    [merge, outcome]
+  ];
 }
 function receipt(state: Workspace, user: Identity, command: Command, previous: Workspace['receipts'][string]) {
   // 拒绝邀请的人不是成员：重放只核对操作者与请求指纹，不要求查看权；其余命令的回执只给仍有查看权的成员。退出工作台（ADMIN-US-272）
@@ -243,6 +281,11 @@ function registrationPrint(register: Extract<Command, { type: 'upload' }>['regis
 }
 const threadActions = ['thread', 'reply', 'resolve_thread', 'edit_comment'];
 const text = (value: unknown) => (typeof value === 'string' ? value : null);
+/** 推送关闭了自动合并时它所在的变更请求（ADMIN-US-263：结果的 `autoMergeCleared`，按变更请求筛选审计时找得到这次关闭）。 */
+const clearedPr = (result: unknown) =>
+  typeof result === 'object' && result !== null ?
+    resultPr((result as Record<string, unknown>)['autoMergeCleared'])
+  : null;
 /** 命令结果里的变更请求标识（一键合并到主干的变更请求由服务端新建，只在结果里）。 */
 const resultPr = (result: unknown) =>
   typeof result === 'object' && result !== null ? text((result as Record<string, unknown>)['prId']) : null;
@@ -256,7 +299,7 @@ export function auditThread(event: Audit): string | null {
 }
 /**
  * 审计事件所属的 PR：带 `prId` 的命令、PR 创建本身与送审（`id`，ADMIN-US-262）、一键合并到主干（变更请求由服务端新建，标识在结果里，
- * ADMIN-US-262 步骤四），以及属于某个 PR 的线程上的事件（`threadPr` 给出线程所属的 PR）；与 PR 无关的事件为 null。审计分页的 PR 筛选
+ * ADMIN-US-262 步骤四）、关闭了自动合并的推送（结果的 `autoMergeCleared`，ADMIN-US-263），以及属于某个 PR 的线程上的事件（`threadPr` 给出线程所属的 PR）；与 PR 无关的事件为 null。审计分页的 PR 筛选
  * 与仓储写入审计时登记的 PR 列都以它为准。
  */
 export function auditPr(event: Audit, threadPr: (threadId: string) => string | undefined): string | null {
@@ -264,6 +307,8 @@ export function auditPr(event: Audit, threadPr: (threadId: string) => string | u
   if (prId !== null) return prId;
   if (event.action === 'pr' || event.action === 'submit') return text(event.details['id']);
   if (event.action === 'merge_branch') return resultPr(event.details['result']);
+  const cleared = clearedPr(event.details['result']);
+  if (cleared !== null) return cleared;
   const threadId = text(event.details['threadId']);
   return threadId === null ? null : (threadPr(threadId) ?? null);
 }

@@ -74,6 +74,9 @@ const pr = (id: string, seq: number, task: string) => ({
   revision: 1,
   candidate_id: null,
   subscribers: ['alice'],
+  auto_merge_by: null,
+  auto_merge_generation: null,
+  auto_merge_source: null,
   seq
 });
 const task = (id: string, seq: number, owner = 'alice') => ({
@@ -439,7 +442,8 @@ describe('PR 详情与内容推导', () => {
         status: 'review',
         revision: 2,
         candidateId: 'cand',
-        subscribers: []
+        subscribers: [],
+        autoMerge: null
       },
       {
         members,
@@ -528,7 +532,8 @@ describe('PR 详情与内容推导', () => {
         status: 'review',
         revision: 1,
         candidateId: null,
-        subscribers: []
+        subscribers: [],
+        autoMerge: null
       },
       { members, policy: { version: 2, stages: [] } }
     );
@@ -618,7 +623,8 @@ describe('PR 详情与内容推导', () => {
         status: 'review',
         revision: 1,
         candidateId: null,
-        subscribers: []
+        subscribers: [],
+        autoMerge: null
       },
       { members, policy: { version: 2, stages: [] } }
     );
@@ -683,7 +689,8 @@ describe('PR 详情与内容推导', () => {
         status: 'review',
         revision: 1,
         candidateId: null,
-        subscribers: []
+        subscribers: [],
+        autoMerge: null
       },
       { members, policy: { version: 2, stages: [] } }
     );
@@ -764,7 +771,8 @@ describe('PR 详情与内容推导', () => {
           status: 'review',
           revision: 1,
           candidateId: null,
-          subscribers: []
+          subscribers: [],
+          autoMerge: null
         },
         { members, policy: { version: 2, stages: [] } }
       );
