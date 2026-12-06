@@ -99,8 +99,11 @@ test('字段配置、排序和空值分组在真实表格中可操作，分组�
   const placeholder = page.locator('[data-list-view-fields] > [data-rxdb-drop-placeholder]');
   await expect(placeholder).toBeVisible();
   await expect(placeholder).toHaveCSS('height', '40px');
+  await expect(page.locator('[data-rxdb-drag-preview]')).toHaveText(/分类名/);
+  await expect(page.locator('[data-list-view-field]').first()).toBeVisible();
   await page.mouse.up();
   await expect(placeholder).toHaveCount(0);
+  await expect(page.locator('[data-rxdb-drag-preview]')).toHaveCount(0);
   await expectSnapshot(page, value => expect(value.fields[1]).toBe('name'));
 
   await page.getByText('排序', { exact: true }).click();

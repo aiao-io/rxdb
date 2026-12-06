@@ -16,6 +16,12 @@ import { StatusBar } from './status-bar.js';
 export interface AdminLayoutProps {
   /** 导航菜单。 */
   readonly menu: readonly MenuNode<ReactNode>[];
+  /** 可见导航树，缺省使用完整菜单。完整菜单仍用于页签标题与命令面板。 */
+  readonly navigationMenu?: readonly MenuNode<ReactNode>[];
+  /** 侧栏菜单上方的内容，替代品牌。 */
+  readonly sidebarStart?: ReactNode;
+  /** 侧栏底部的内容。传入后，折叠开关移到顶栏。 */
+  readonly sidebarEnd?: ReactNode;
   /** 当前路由地址（路径 + 查询串），路由变化时外壳据此同步页签、标题与面包屑。 */
   readonly url: string;
   /** 路由出口。 */
@@ -50,6 +56,9 @@ function restartEnterAnimation(element: HTMLElement): void {
  */
 export function AdminLayout({
   menu,
+  navigationMenu = menu,
+  sidebarStart,
+  sidebarEnd,
   url,
   children,
   navigating = false,
@@ -92,10 +101,17 @@ export function AdminLayout({
       <a className='btn btn-primary btn-sm admin-skip-link' href='#layout-content'>
         {t('layout.skipToContent')}
       </a>
-      <Sidebar menu={menu} {...(brandIcon ? { brandIcon } : {})} {...(renderMenuExtra ? { renderMenuExtra } : {})} />
+      <Sidebar
+        menu={navigationMenu}
+        start={sidebarStart}
+        end={sidebarEnd}
+        {...(brandIcon ? { brandIcon } : {})}
+        {...(renderMenuExtra ? { renderMenuExtra } : {})}
+      />
       <div id='layout-container' className='admin-main'>
         <Header
-          menu={menu}
+          menu={navigationMenu}
+          alwaysToggleSidebar={sidebarEnd != null}
           {...(brandIcon ? { brandIcon } : {})}
           {...(headerStart ? { start: headerStart } : {})}
           {...(headerEnd ? { end: headerEnd } : {})}

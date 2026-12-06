@@ -106,18 +106,12 @@ describe('工作台实体页的空态（ADMIN-US-240 AC#2）', () => {
     });
   }
 
-  it('编辑者：一条记录都没有时列表上方写明还没有记录、可以用「+ 新增」录入，没有「从本机数据导入…」（D-28 已移除）；数的是不带条件的记录数', async () => {
+  it('编辑者的空列表只显示列表自带的引导，不在列表上方重复提醒', () => {
     enterWorkbench('editor', ['read', 'edit']);
     counting.total = 0;
     const { view } = page('/entities/assets/Asset');
-    const empty = view.getByTestId('space-empty-state');
-    expect(empty.getAttribute('role')).toBe('status');
-    expect(empty.textContent).toContain(i18n.t('space.emptyTitle'));
-    expect(empty.textContent).toContain(i18n.t('space.emptyAdd'));
-    expect(empty.textContent).not.toContain(i18n.t('space.emptyReadonly'));
-    expect(view.queryByTestId('space-empty-import')).toBeNull();
-    expect(empty.querySelector('button')).toBeNull();
-    expect(counting.queries.at(-1)).toEqual({ where: { combinator: 'and', rules: [] } });
+    expect(view.queryByTestId('space-empty-state')).toBeNull();
+    expect(view.getByTestId('entity-list-probe')).toBeTruthy();
   });
 
   it('只读成员：写明有编辑权的成员可以添加，没有动作', () => {

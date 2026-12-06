@@ -28,3 +28,32 @@ body,
 #root {
   height: 100%;
 }
+
+.workbench-sidebar-account {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.workbench-sidebar-account .workbench-sidebar-action,
+.admin-sidebar > .workbench-sidebar-action {
+  justify-content: flex-start;
+}
+
+.admin-sidebar > .workbench-sidebar-action {
+  margin: 0.5rem;
+}
+
+.admin-sidebar[data-collapsed='true']:not([data-hover-expanded='true']) :is(.workbench-sidebar-action, .workbench-account-trigger summary) {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.admin-sidebar[data-collapsed='true']:not([data-hover-expanded='true']) .workbench-account-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  clip-path: inset(50%);
+}

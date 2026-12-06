@@ -1,6 +1,6 @@
 import type { EntityType } from '@aiao/rxdb';
 import type { MenuNode } from '@aiao/rxdb-admin';
-import { AdminLayout, AdminShellProvider } from '@aiao/rxdb-admin-react';
+import { AdminLayout, AdminShellProvider, useAdminStore } from '@aiao/rxdb-admin-react';
 import { I18nProvider, useI18n } from '@aiao/rxdb-i18n-react';
 import { RxDBProvider, useCount, useRxDB } from '@aiao/rxdb-react';
 import {
@@ -12,7 +12,7 @@ import {
   shellLocation
 } from '@rxdb-admin-template/collaboration/auth';
 import { prepareOfflineShell } from '@rxdb-admin-template/collaboration/offline-shell';
-import { Database } from 'lucide-react';
+import { ArrowLeft, Database, Settings, SlidersHorizontal } from 'lucide-react';
 import { Suspense, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom';
 import { findWorkbenchEntity, visibleEntityEntries, type WorkbenchEntityEntry } from './entities/entity-registry';
@@ -63,6 +63,52 @@ function AppLayout() {
   const local = isLocalDataPath(location.pathname);
   const menu: MenuNode<ReactNode>[] =
     local ? buildLocalMenu(rxdb.config.entities, t) : buildSpaceMenu(locationGrants(here), t);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const { showSidebar } = useAdminStore(workbenchShell.layout);
+  const settings = menu.find(node => node.id === (local ? 'data' : 'space-settings'))?.children ?? [];
+  const navigationMenu = settingsOpen ? settings.filter(node => node.id !== 'search') : menu.flatMap(node => {
+    if (['space-settings', 'space-search'].includes(node.id) || (local && node.id === 'data')) return [];
+    return [node];
+  });
+  const back = (
+    <button
+      type='button'
+      className='workbench-sidebar-action btn btn-ghost btn-sm'
+      aria-label={t('shell.backToMenu')}
+      title={t('shell.backToMenu')}
+      data-testid='workbench-settings-back'
+      onClick={() => setSettingsOpen(false)}
+    >
+      <ArrowLeft size={16} aria-hidden='true' />
+      <span className='admin-menu-label'>{t('shell.backToMenu')}</span>
+    </button>
+  );
+  const settingsButton = (
+    <button
+      type='button'
+      className='workbench-sidebar-action btn btn-ghost btn-sm'
+      aria-label={t('shell.settings')}
+      title={t('shell.settings')}
+      data-testid='workbench-settings'
+      onClick={() => setSettingsOpen(true)}
+    >
+      <Settings size={16} aria-hidden='true' />
+      <span className='admin-menu-label'>{t('shell.settings')}</span>
+    </button>
+  );
+  const preferencesButton = (
+    <button
+      type='button'
+      className='workbench-sidebar-action btn btn-ghost btn-sm'
+      aria-label={t('prefs.title')}
+      title={t('prefs.title')}
+      data-testid='workbench-preferences'
+      onClick={() => workbenchShell.ui.setPreferencesOpen(true)}
+    >
+      <SlidersHorizontal size={16} aria-hidden='true' />
+      <span className='admin-menu-label'>{t('prefs.title')}</span>
+    </button>
+  );
   const entries = useMemo(() => visibleEntityEntries(rxdb.config.entities), [rxdb]);
 
   // 命令面板的记录搜索查的是本机数据库：只在本机数据子树里登记（工作台的搜索归 ADMIN-US-247）
@@ -105,6 +151,14 @@ function AppLayout() {
   return (
     <AdminLayout
       menu={menu}
+      navigationMenu={navigationMenu}
+      sidebarStart={settingsOpen ? back : undefined}
+      sidebarEnd={
+        <div className='workbench-sidebar-account'>
+          <AccountMenu sidebar />
+          {settingsOpen ? preferencesButton : settingsButton}
+        </div>
+      }
       url={`${location.pathname}${location.search}`}
       navigating={navigation.state !== 'idle'}
       brandIcon={<Database size={16} />}
@@ -114,7 +168,12 @@ function AppLayout() {
           {!local && <SyncSlot />}
           {/* 通知铃铛（ADMIN-US-265）：槽位按位置信号只在工作台的页面上挂 */}
           <SyncSlot part='bell' />
-          <AccountMenu />
+          {!showSidebar && (
+            <>
+              <AccountMenu />
+              {settingsOpen ? <>{back}{preferencesButton}</> : settingsButton}
+            </>
+          )}
         </>
       }
       // 底部状态栏（ADMIN-US-249 候选阶段 D）：左侧分支芯片，右侧状态标识与上次检查时间；本机数据子树里没有

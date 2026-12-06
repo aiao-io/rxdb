@@ -21,7 +21,7 @@ export const WORKBENCH_STORAGE_PREFIX = appConfig.storagePrefix;
  * 顶栏默认收起的平台部件（D-26 第 1 项，ADMIN-US-227）：顶栏只留全局入口（搜索、同步按钮、偏好与账号头像），语言、时区、主题、
  * 全屏、刷新、锁屏在模板的默认偏好里收起，用户仍可在偏好里打开；主题改在偏好里切换。
  */
-export const HIDDEN_WIDGETS: readonly WidgetKey[] = ['language', 'timezone', 'theme', 'fullscreen', 'refresh', 'lock'];
+export const HIDDEN_WIDGETS: readonly WidgetKey[] = ['language', 'timezone', 'theme', 'fullscreen', 'refresh', 'lock', 'preferences'];
 
 /** 全文搜索页的每页条数：作为「拓展」偏好注册，演示应用如何接入自己的设置项。 */
 export const SEARCH_PAGE_SIZE_KEY = 'searchPageSize';

@@ -4,7 +4,7 @@ import { appConfig } from '../app-config';
 import { workbenchShell } from './workbench-shell';
 
 /** 外壳顶栏右侧的全局账号菜单（只显示头像，D-26）：邮箱与登录状态、「本机数据（未同步）」入口（ADMIN-US-237）、「此设备上的数据」（ADMIN-US-234）与退出账号。 */
-export function AccountMenu() {
+export function AccountMenu({ sidebar = false }: { readonly sidebar?: boolean }) {
   const host = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (!host.current) return;
@@ -16,6 +16,7 @@ export function AccountMenu() {
       },
       navigate: url => workbenchShell.navigate(url),
       currentUrl: () => `${window.location.pathname}${window.location.search}${window.location.hash}`,
+      placement: sidebar ? 'sidebar' : 'header',
       localDataPath: localDataPath(),
       // 长期未推送提醒的阈值天数（ADMIN-US-234 AC#8）
       staleDays: appConfig.staleUnpushedDays,
@@ -25,6 +26,6 @@ export function AccountMenu() {
         dropLocalData: () => import('../rxdb/setup_rxdb').then(module => module.dropWorkbenchDatabase())
       }
     });
-  }, []);
-  return <span ref={host} />;
+  }, [sidebar]);
+  return <span ref={host} className={sidebar ? 'workbench-account-trigger' : undefined} />;
 }

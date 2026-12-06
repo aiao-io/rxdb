@@ -27,15 +27,12 @@ const renderAssetCategoryAction = ({ field, select }: RelationFieldActionContext
 /** 不带条件的计数：因筛选而没有结果时不算空。 */
 const ALL_RECORDS = { where: { combinator: 'and' as const, rules: [] } };
 
-/**
- * 工作台实体页的空态（ADMIN-US-240 AC#2）：该实体一条记录都没有时在列表上方写明还没有记录；编辑者写明用列表的「+ 新增」录入，
- * 只读成员写明有编辑权的成员可以添加（「从本机数据导入…」随 D-28 移除）。判定见 `spaceEmptyState()`。
- */
-function SpaceEmptyState({ entity, here }: { readonly entity: EntityType; readonly here: ShellLocation }) {
+/** 只读成员看到可由谁添加记录，编辑者使用列表内的空态。 */
+function ReadonlyEmptyState({ entity, here }: { readonly entity: EntityType; readonly here: ShellLocation }) {
   const { t } = useI18n();
   const count = useCount(entity, ALL_RECORDS);
   const empty = spaceEmptyState(here, count.hasValue ? count.value : null);
-  if (!empty) return null;
+  if (!empty || empty.canAdd) return null;
   return (
     <div
       className='alert alert-soft mx-4 mt-2 flex flex-wrap items-center text-sm'
@@ -43,7 +40,7 @@ function SpaceEmptyState({ entity, here }: { readonly entity: EntityType; readon
       data-testid='space-empty-state'
     >
       <span className='font-medium'>{t('space.emptyTitle')}</span>
-      <span>{t(empty.canAdd ? 'space.emptyAdd' : 'space.emptyReadonly')}</span>
+      <span>{t('space.emptyReadonly')}</span>
     </div>
   );
 }
@@ -129,7 +126,7 @@ export default function EntityListPage() {
           {t('space.entityReadonly', { role: t(`collaboration.${roleLabel(readonly)}`) })}
         </p>
       )}
-      {space && <SpaceEmptyState entity={found} here={space} />}
+      {space && readonly && <ReadonlyEmptyState entity={found} here={space} />}
       <EntityList
         key={inSpace ? `${namespace}/${name}?${initialFilter ?? ''}` : undefined}
         namespace={namespace}

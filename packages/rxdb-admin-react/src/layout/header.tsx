@@ -129,6 +129,8 @@ export function Breadcrumb(): ReactElement | null {
 
 /** {@link Header} 的属性。 */
 export interface HeaderProps {
+  /** 只要显示侧栏，就在顶栏保留开关。 */
+  readonly alwaysToggleSidebar?: boolean;
   /** 菜单树（顶部导航模式渲染为水平菜单）。 */
   readonly menu: readonly Node[];
   /** 品牌图标。 */
@@ -144,7 +146,7 @@ export interface HeaderProps {
  * @param props - 菜单与扩展槽。
  * @returns 顶栏元素；内容最大化时为空。
  */
-export function Header({ menu, brandIcon, start, end }: HeaderProps): ReactElement | null {
+export function Header({ menu, brandIcon, start, end, alwaysToggleSidebar }: HeaderProps): ReactElement | null {
   const shell = useAdminShell();
   const t = useAdminText();
   const layout = useAdminStore(shell.layout);
@@ -162,7 +164,7 @@ export function Header({ menu, brandIcon, start, end }: HeaderProps): ReactEleme
       data-theme={semiDark}
       data-testid='admin-header'
     >
-      {layout.showMenuToggle && (
+      {(layout.showMenuToggle || (alwaysToggleSidebar && layout.showSidebar)) && (
         <button
           type='button'
           className='btn btn-ghost btn-sm btn-square'

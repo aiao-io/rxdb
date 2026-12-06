@@ -20,6 +20,8 @@ import { subscribeUnpushedExporter } from './unpushed-exporter.js';
 
 /** 挂载顶栏账号菜单时的选项；三端应用传入的内容对称。 */
 export interface AccountMenuOptions {
+  /** 顶栏使用圆形头像；侧栏显示当前账号，菜单向上展开。 */
+  readonly placement?: 'header' | 'sidebar';
   /** 全局登录会话，默认 {@link authSession}。 */
   session?: AuthSession;
   /** 应用的翻译函数，约定同 `mountCollaboration`。 */
@@ -144,22 +146,27 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
   }
   function menu(open: boolean): HTMLElement {
     const email = session.user!.email;
+    const sidebar = options.placement === 'sidebar';
     const { details, summary, panel } = dropdown(
-      'btn btn-ghost btn-sm gap-2 text-sm font-medium',
+      sidebar ? 'btn btn-ghost btn-sm w-full min-w-0 justify-start gap-2' : 'btn btn-ghost btn-sm btn-circle',
       'div',
       'z-50 w-72 space-y-2 rounded-box border border-base-300 bg-base-100 p-2 text-base-content shadow-lg',
-      'end'
+      sidebar ? 'start' : 'end'
     );
+    if (sidebar) {
+      details.classList.add('block');
+      panel.classList.remove('top-full', 'mt-2');
+      panel.classList.add('bottom-full', 'mb-2', 'max-w-[calc(100vw-1rem)]');
+    }
     details.setAttribute('data-testid', 'account-menu');
     details.open = open;
     // 顶栏只显示头像（D-26 第 2 项）：可访问名称由内容给出（「账号：」+ 邮箱，后者只给读屏），不用 aria-label，
     // 免得与头像首字母这样的可见文字对不上；悬停提示是邮箱
-    summary.className = 'btn btn-ghost btn-sm btn-circle';
     summary.title = email;
     summary.append(
       element('span', tx('账号：{v0}', { v0: '' }), 'sr-only', true),
       avatar(email, 'xs'),
-      element('span', email, 'sr-only', true)
+      element('span', email, sidebar ? 'workbench-account-name min-w-0 truncate' : 'sr-only', true)
     );
     const identity = element('div', '', 'flex items-center gap-3 px-2 py-2');
     const text = element('div', '', 'min-w-0');
