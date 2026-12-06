@@ -135,7 +135,11 @@ export class BranchManagement implements BranchesSource {
     demand(!this.#names(row.id).includes(label), 'conflict', '与我已有的分支重名');
     if (!row.registered) {
       if (row.current) await controller.renameBranch(label);
-      else controller.tasks.renameLocal(this.#context(row.id), label, this.#names(row.id));
+      else {
+        controller.tasks.renameLocal(this.#context(row.id), label, this.#names(row.id));
+        // 只写了本机记录、没进独占段：告诉同一浏览器里的其他标签页重绘（AC#2 第二个标签页不刷新即跟上）
+        controller.tasks.announceChange();
+      }
       controller.changed();
       return;
     }
@@ -149,7 +153,10 @@ export class BranchManagement implements BranchesSource {
     const controller = this.#controller;
     demand(!row.current, 'state', '这是当前所在的分支：先切到别的分支');
     if (row.registered) await controller.run({ type: 'archive_task', taskId: row.id, expectedRevision: row.revision });
-    else controller.tasks.archiveLocal(this.#context(row.id), true, null);
+    else {
+      controller.tasks.archiveLocal(this.#context(row.id), true, null);
+      controller.tasks.announceChange();
+    }
     controller.changed();
   }
 
@@ -159,7 +166,10 @@ export class BranchManagement implements BranchesSource {
       await controller.run({ type: 'restore_task', taskId: row.id, expectedRevision: row.revision });
       // 恢复之后清掉这台设备的 archived 遮罩记号：再次被归档时重新起一次（AC#15）
       this.#writeEntry(row.id, entry => ({ ...entry, archivedSeen: undefined }));
-    } else controller.tasks.archiveLocal(this.#context(row.id), false, null);
+    } else {
+      controller.tasks.archiveLocal(this.#context(row.id), false, null);
+      controller.tasks.announceChange();
+    }
     controller.changed();
   }
 

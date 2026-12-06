@@ -64,6 +64,7 @@ function controllerWith(
   const changed = vi.fn(() => void events.dispatchEvent(new Event('change')));
   const tasks = {
     ledger,
+    announceChange: vi.fn(),
     renameLocal: vi.fn((context: { taskId: string }, name: string) =>
       ledger.write(contextOf(context.taskId), value => ({ ...value!, name }))
     ),
@@ -148,6 +149,8 @@ describe('分支管理的数据来源（ADMIN-US-253）', () => {
     const [a, c] = management.rows().mine;
     await management.rename(a!, '  新名 ');
     expect(controller.tasks.renameLocal).toHaveBeenCalledWith(contextOf('a'), '新名', ['c', '云端的']);
+    // 只写了本机记录：告诉同一浏览器里的其他标签页重绘（第二个标签页不刷新即跟上）
+    expect(controller.tasks.announceChange).toHaveBeenCalledTimes(1);
     await management.rename(c!, '当前的新名');
     expect(controller.renameBranch).toHaveBeenCalledWith('当前的新名');
     await expect(management.rename(a!, '   ')).rejects.toMatchObject({ code: 'invalid' });
