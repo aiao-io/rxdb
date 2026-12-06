@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { access, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { access, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -44,3 +45,45 @@ test('缺少 index 的目录不能作为正式桌面产物', async t => {
   t.after(() => rm(dist, { recursive: true, force: true }));
   await assert.rejects(snapshotDesktopArtifact(dist), { code: 'ENOENT' });
 });
+
+const sha256 = value => createHash('sha256').update(value).digest('hex');
+
+test('验收报告按发布清单口径锁定全部字节；同一首页但 PWA 版本不同，摘要必须不同', async t => {
+  const dist = await mkdtemp(join(tmpdir(), 'desktop-artifact-spec-'));
+  t.after(() => rm(dist, { recursive: true, force: true }));
+  const entries = [
+    ['index.html', '<main>desktop</main>'],
+    ['ngsw.json', '{"timestamp":1}']
+  ];
+  for (const [path, content] of entries) await writeFile(join(dist, path), content);
+  await using first = await snapshotDesktopArtifact(dist);
+  assert.deepEqual(first.identity, {
+    files: 2,
+    indexSha256: sha256(entries[0][1]),
+    inventorySha256: sha256(
+      JSON.stringify(
+        entries.map(([path, content]) => ({
+          path,
+          size: Buffer.byteLength(content),
+          sha256: sha256(content)
+        }))
+      )
+    )
+  });
+  await writeFile(join(dist, 'ngsw.json'), '{"timestamp":2}');
+  await using second = await snapshotDesktopArtifact(dist);
+  assert.equal(second.identity.indexSha256, first.identity.indexSha256);
+  assert.notEqual(second.identity.inventorySha256, first.identity.inventorySha256);
+});
+
+test(
+  '产物中的符号链接不属于可发布的常规文件，拒绝而不复制链接目标',
+  { skip: process.platform === 'win32' },
+  async t => {
+    const dist = await mkdtemp(join(tmpdir(), 'desktop-artifact-spec-'));
+    t.after(() => rm(dist, { recursive: true, force: true }));
+    await writeFile(join(dist, 'index.html'), '<main>desktop</main>');
+    await symlink('index.html', join(dist, 'linked.html'));
+    await assert.rejects(snapshotDesktopArtifact(dist), /非普通文件：linked\.html/u);
+  }
+);

@@ -2,13 +2,13 @@
 //   pnpm nx run aiao-desktop:deploy
 // Nx 先完成正式构建与密钥扫描；本脚本再检查产物、必要时新建 Pages 项目、上传，并把线上文件与实际交给上传工具的产物逐个对账。
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { setDefaultResultOrder } from 'node:dns';
 import { copyFile, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { inventorySha256 } from '../artifact-inventory.mjs';
 import { scanBuild } from '../check-web-secrets.mjs';
 import { deployConfig } from './config.mjs';
 import { checkDist } from './dist-check.mjs';
@@ -429,7 +429,7 @@ export async function runDeploy(options, deps) {
     for (const problem of problems) log(`❌ ${problem}`);
     return { ok: false };
   }
-  const artifactSha256 = createHash('sha256').update(JSON.stringify(files)).digest('hex');
+  const artifactSha256 = inventorySha256(files);
   if (options.expectedArtifactSha256 !== undefined && artifactSha256 !== options.expectedArtifactSha256) {
     log(
       `❌ 已验产物摘要不一致：期望 ${options.expectedArtifactSha256}，实际 ${artifactSha256}。不查询 Pages、不上传。`

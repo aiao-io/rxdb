@@ -14,7 +14,6 @@
  * 输出：stdout 一行 JSON（全部检查项，键集合见 baseline/smoke-keys-*.json），stderr 是每组的耗时与问题。
  */
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { arch, cpus, platform, release } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -101,12 +100,7 @@ try {
         headless: !options.headed,
         virtualAudioOutput: options.virtualAudioOutput
       },
-      artifact: {
-        root: sourceRoot,
-        indexSha256: createHash('sha256')
-          .update(readFileSync(join(root, 'index.html')))
-          .digest('hex')
-      },
+      artifact: { root: sourceRoot, ...artifact.identity },
       method: {
         previousBuild: process.env.AIAO_DESKTOP_PREVIOUS_URL ?? process.env.AIAO_DESKTOP_PREVIOUS_DIST ?? null,
         parallel: options.parallel,

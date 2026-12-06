@@ -1,8 +1,9 @@
 // 发布前的产物检查：只读、不联网。在碰任何 wrangler 命令之前，先确认要上传的东西是对的。
 import { createHash } from 'node:crypto';
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { inventoryFiles } from '../artifact-inventory.mjs';
 import { VENDOR_TOOLS, validateVendorPack } from '../vivari/prepare.mjs';
 import { runtimeProblems } from '../vivari/runtimes.mjs';
 import { missingReleaseVersionPaths } from './live-check.mjs';
@@ -36,30 +37,18 @@ export function parseHeadersFile(text) {
 
 const pagesConfigFiles = new Set(['_headers', '_redirects']);
 
-async function scanDist(distDir, includePwa = false) {
-  const entries = await readdir(distDir, { recursive: true, withFileTypes: true });
-  const files = [];
+async function scanDist(distDir) {
   const pwaFiles = new Map();
   let manifest;
-  for (const entry of entries) {
-    if (!entry.isFile()) continue;
-    const absolute = path.join(entry.parentPath, entry.name);
-    const relative = path.relative(distDir, absolute).split(path.sep).join('/');
-    const bytes = await readFile(absolute);
-    files.push({ path: relative, size: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
-    if (!includePwa) continue;
+  const files = await inventoryFiles(distDir, (relative, bytes) => {
     if (relative === 'ngsw.json') manifest = bytes;
     else if (!pagesConfigFiles.has(relative))
       pwaFiles.set(`/${relative}`, createHash('sha1').update(bytes).digest('hex'));
-  }
-  files.sort((a, b) => (a.path < b.path ? -1 : Number(a.path > b.path)));
+  });
   return { files, pwaFiles, manifest };
 }
 
-/** 返回按路径排序的文件指纹：相对路径、字节数、SHA-256。 */
-export async function listDistFiles(distDir) {
-  return (await scanDist(distDir)).files;
-}
+export { inventoryFiles as listDistFiles };
 
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -164,7 +153,7 @@ async function vendorProblems(distDir, names) {
 export async function checkDist({ distDir, requiredHeaders, runtimeAssets }) {
   let distribution;
   try {
-    distribution = await scanDist(distDir, true);
+    distribution = await scanDist(distDir);
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
     return {
