@@ -87,7 +87,8 @@ function mount(initial: { availability?: WorkbenchSearchAvailability; query?: st
       initial.availability ??
       ({ state: 'ready', engine: searchEngine.source, entities } as WorkbenchSearchAvailability),
     position: 'branch-a|0',
-    query: initial.query ?? ''
+    query: initial.query ?? '',
+    pageSize: 20
   };
   const retry = vi.fn();
   const dispose = mountWorkbenchSearch(host, {
@@ -101,7 +102,8 @@ function mount(initial: { availability?: WorkbenchSearchAvailability; query?: st
     remember: query => {
       state.query = query;
     },
-    retry
+    retry,
+    pageSize: () => state.pageSize
   });
   const changed = () => listeners.forEach(listener => listener());
   const input = () => host.querySelector<HTMLInputElement>('[data-testid="search-input"]')!;
@@ -151,6 +153,18 @@ describe('工作台的搜索页 /search（ADMIN-US-247）', () => {
     expect(page.results()).toEqual([]);
     after.settle([hit('Asset', 'b1', '新分支的办公桌')]);
     expect(page.results()).toEqual(['资产 · 名称新分支的办公桌']);
+  });
+
+  it('ADMIN-US-267 既有用例：每页条数取宿主的偏好；偏好变了不重新输入，按同一关键词以新的每页条数重查', () => {
+    const page = mount();
+    page.type('资产');
+    expect(page.engine.source.search).toHaveBeenLastCalledWith('', expect.objectContaining({ pageSize: 20 }));
+    const first = page.engine.last();
+    page.state.pageSize = 5;
+    page.changed();
+    expect(first.destroyed).toBe(true);
+    expect(page.engine.source.search).toHaveBeenLastCalledWith('', expect.objectContaining({ pageSize: 5 }));
+    expect(page.engine.last().queries).toEqual(['资产']);
   });
 
   it('位置没变的通知不重建句柄', () => {

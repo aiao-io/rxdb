@@ -47,10 +47,12 @@ function mount(patch: Partial<WorkbenchDashboardData> = {}) {
       checkedAt: Date.UTC(2026, 0, 2, 3, 4),
       pendingReview: 1,
       reviewVisible: true,
+      backupVisible: true,
       online: true,
       ...patch
     } as WorkbenchDashboardData,
-    position: 'b1|0|2'
+    position: 'b1|0|2',
+    links: [{ label: '管理资产', path: '/entities/assets/Asset' }]
   };
   const navigate = vi.fn();
   const count = (entity: WorkbenchEntity): Observable<number> => {
@@ -67,7 +69,8 @@ function mount(patch: Partial<WorkbenchDashboardData> = {}) {
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },
-    navigate
+    navigate,
+    links: () => state.links
   });
   const changed = () => listeners.forEach(listener => listener());
   const item = (name: string) =>
@@ -78,6 +81,48 @@ function mount(patch: Partial<WorkbenchDashboardData> = {}) {
 }
 
 describe('工作台的概览 /dashboard（ADMIN-US-247）', () => {
+  it('ADMIN-US-267 既有用例：标题旁写明数据库已连接；统计卡下给出记录总数，副本打开前写明正在连接、不给总数', () => {
+    const page = mount();
+    const status = () => page.host.querySelector('[data-testid="dashboard-connection-status"]')?.textContent;
+    const total = () => page.host.querySelector('[data-testid="dashboard-total"]')?.textContent;
+    expect(status()).toBe('数据库已连接');
+    // 三个实体的初值是实体名的长度：Asset 5、AssetCategory 13、AssetEvent 10
+    expect(total()).toBe('记录总数：28');
+    page.counts.get('Asset')!.next(0);
+    expect(total()).toBe('记录总数：23');
+    expect(page.host.querySelector('[data-testid="dashboard-empty"]')).toBeNull();
+    page.state.data = { ...page.state.data, entities: null };
+    page.changed();
+    expect(status()).toBe('正在连接数据库…');
+    expect(total()).toBeUndefined();
+  });
+
+  it('ADMIN-US-267 既有用例：各实体的记录数都是 0 时给出空态', () => {
+    const page = mount();
+    for (const subject of page.counts.values()) subject.next(0);
+    expect(page.host.querySelector('[data-testid="dashboard-total"]')?.textContent).toBe('记录总数：0');
+    expect(page.host.querySelector('[data-testid="dashboard-empty"]')?.textContent).toContain('当前分支还没有记录');
+  });
+
+  it('快捷操作：宿主的入口、「搜索记录」与「备份」（ADMIN-US-268 的导出页）都是站点根下的链接，点开经导航进入；没有备份权限时不给「备份」', () => {
+    const page = mount();
+    const links = () =>
+      [...page.host.querySelectorAll<HTMLAnchorElement>('[data-testid="dashboard-quick-actions"] a')].map(link => [
+        link.textContent,
+        link.getAttribute('href')
+      ]);
+    expect(links()).toEqual([
+      ['管理资产', '/entities/assets/Asset'],
+      ['搜索记录', '/search'],
+      ['备份', '/backup']
+    ]);
+    page.host.querySelector<HTMLAnchorElement>('[data-testid="dashboard-quick-actions"] a[href="/backup"]')!.click();
+    expect(page.navigate).toHaveBeenCalledWith('/backup');
+    page.state.data = { ...page.state.data, backupVisible: false };
+    page.changed();
+    expect(links().map(([label]) => label)).toEqual(['管理资产', '搜索记录']);
+  });
+
   it('AC#3 每张统计卡是当前分支该实体的记录数（条），卡片区写明「当前分支」；点卡进入该实体在站点根下的页面', () => {
     const page = mount();
     expect(page.host.querySelector('[data-testid="dashboard-page"]')).not.toBeNull();

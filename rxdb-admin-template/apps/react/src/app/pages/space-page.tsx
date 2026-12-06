@@ -20,6 +20,7 @@ import { createTeamDatabase } from '../rxdb/team-database';
 import { loginUrl } from '../shell/auth-gate';
 import { SpaceAccessGate } from '../shell/space-access-gate';
 import { useSpaceAccess } from '../shell/sync-workbench';
+import { workbenchPageSettings } from '../shell/workbench-page-settings';
 import { workbenchShell } from '../shell/workbench-shell';
 import { SPACE_PAGES } from '../space-pages';
 
@@ -113,6 +114,8 @@ export default function SpacePage() {
       schemaVersion: WORKBENCH_SCHEMA_VERSION,
       route: bridge,
       entityVisibility: ENTITY_VISIBILITY,
+      // 概览与搜索页的宿主设置（ADMIN-US-247、ADMIN-US-267）：搜索每页条数偏好与概览快捷操作里本应用的入口
+      pageSettings: workbenchPageSettings(),
       // 「我的修改」页按外壳的移动端判定把左列表右详情改为上下切换（ADMIN-US-231）
       mobile: workbenchShell.isMobile,
       // 首次载入完成后预取工作台路由的懒加载页面（与路由表的工作台子树同一组导入），联网时没打开过的页面离线也打得开（ADMIN-US-239）；

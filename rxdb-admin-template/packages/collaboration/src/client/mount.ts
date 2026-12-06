@@ -55,7 +55,7 @@ import { UnsavedInput } from './unsaved-input.js';
 import { usagePage, type UsageInput } from './usage-view.js';
 import { workbenchBackupPage } from './workbench-backup.js';
 import type { WorkbenchEntityVisibility } from './workbench-overview.js';
-import { workbenchPages } from './workbench-pages.js';
+import { workbenchPages, type WorkbenchPageSettings } from './workbench-pages.js';
 /** 挂载协作界面时的选项；三端应用传入的内容对称。 */
 /** 本页自己的独占段：遮罩立即挡住，过这么久才显出来（ADMIN-US-250）。 */
 const ownGateRevealMs = 400;
@@ -100,6 +100,11 @@ export interface CollaborationOptions {
    * 实体都出现。
    */
   entityVisibility?: WorkbenchEntityVisibility;
+  /**
+   * 概览与搜索页读的宿主设置（ADMIN-US-247、ADMIN-US-267）：搜索每页条数取外壳偏好，概览快捷操作里宿主自己的入口。不给时每页 20 条、
+   * 快捷操作只有「搜索记录」与「备份」。
+   */
+  pageSettings?: WorkbenchPageSettings;
 }
 
 /** 地址解析出的位置（ADMIN-US-237）。 */
@@ -570,6 +575,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     navigate: path => options.route.navigate(path),
     visibility: options.entityVisibility,
     retrySearch: () => window.location.reload(),
+    settings: options.pageSettings,
     translate: options.translate,
     subscribeLanguage: options.subscribeLanguage
   });

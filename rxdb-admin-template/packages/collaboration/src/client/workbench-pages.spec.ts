@@ -99,11 +99,21 @@ function harness() {
   const controller = new FakeController() as unknown as CollaborationController;
   const navigate = vi.fn();
   const retrySearch = vi.fn();
+  const settingListeners = new Set<() => void>();
+  const settings = { pageSize: 20, links: [{ label: '管理资产', path: '/entities/assets/Asset' }] };
   const pages = workbenchPages({
     workbench,
     controller,
     navigate,
     retrySearch,
+    settings: {
+      searchPageSize: () => settings.pageSize,
+      dashboardLinks: () => settings.links,
+      subscribe: listener => {
+        settingListeners.add(listener);
+        return () => void settingListeners.delete(listener);
+      }
+    },
     visibility: { namespaces: ['assets'], access: { 'assets/AssetEvent': { requires: ['edit'] } } }
   });
   const kernel = () => kernelListeners.forEach(listener => listener());
@@ -111,7 +121,22 @@ function harness() {
     controllerState.database = { rxdb, search };
     controller.dispatchEvent(new Event('change'));
   };
-  return { pages, state, controllerState, controller, kernel, open, rxdb, plugins, counted, navigate, retrySearch };
+  const settingsChanged = () => settingListeners.forEach(listener => listener());
+  return {
+    pages,
+    state,
+    controllerState,
+    controller,
+    kernel,
+    open,
+    rxdb,
+    plugins,
+    counted,
+    navigate,
+    retrySearch,
+    settings,
+    settingsChanged
+  };
 }
 
 describe('协作界面里的概览与搜索页接线（ADMIN-US-247）', () => {
@@ -128,6 +153,24 @@ describe('协作界面里的概览与搜索页接线（ADMIN-US-247）', () => {
     // AC#8 维护记录的菜单声明了只读成员没有的 edit：统计卡不出现
     expect(cards.map(card => card.dataset['entity'])).toEqual(['assets/Asset', 'assets/AssetCategory']);
     expect(cards.every(card => card.dataset['count'] === '7')).toBe(true);
+  });
+
+  it('ADMIN-US-267 既有用例：宿主设置——快捷操作带上宿主的入口，有备份权限才给「备份」；搜索每页条数取宿主的偏好，变了按新条数重查', () => {
+    const h = harness();
+    h.open();
+    const labels = () =>
+      [...h.pages.dashboard().querySelectorAll('[data-testid="dashboard-quick-actions"] a')].map(
+        link => link.textContent
+      );
+    expect(labels()).toEqual(['管理资产', '搜索记录', '备份']);
+    h.controllerState.grants = { status: 'known', permissions: [] };
+    h.kernel();
+    expect(labels()).toEqual(['管理资产', '搜索记录']);
+    h.pages.search();
+    expect(h.rxdb.search).toHaveBeenLastCalledWith('', expect.objectContaining({ pageSize: 20 }));
+    h.settings.pageSize = 5;
+    h.settingsChanged();
+    expect(h.rxdb.search).toHaveBeenLastCalledWith('', expect.objectContaining({ pageSize: 5 }));
   });
 
   it('在主干上写「主干」；切换分支（位置变了）重新订阅计数，位置没变不重订', () => {

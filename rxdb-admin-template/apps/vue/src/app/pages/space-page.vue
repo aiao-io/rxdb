@@ -6,6 +6,7 @@
  * 实体页（ADMIN-US-238）：协作界面只渲染上方的上下文区，下面的路由出口在 `space-database.vue` 里，它提供工作台库，
  * 本机数据同一套实体壳与列表页读写工作台库。
  */
+import { workbenchPageSettings } from '../shell/workbench-page-settings';
 import { workbenchShell } from '../shell/workbench-shell';
 
 import type { RxDB } from '@aiao/rxdb';
@@ -76,6 +77,8 @@ onMounted(() => {
       route: bridge,
       // 「我的修改」页按外壳的移动端判定把左列表右详情改为上下切换（ADMIN-US-231）
       mobile: workbenchShell.isMobile,
+      // 概览与搜索页的宿主设置（ADMIN-US-247、ADMIN-US-267）：搜索每页条数偏好与概览快捷操作里本应用的入口
+      pageSettings: workbenchPageSettings(),
       // 首次载入完成后预取工作台路由的懒加载页面（与路由表的工作台子树同一组导入），联网时没打开过的页面离线也打得开（ADMIN-US-239）；
       // 账号菜单「此设备上的数据」按需加载的工作台库与本机库模块（与 account-menu 同一组导入）一并预取，离线时照样能移除副本
       // （ADMIN-US-234 AC#6）

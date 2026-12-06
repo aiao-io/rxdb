@@ -9,6 +9,7 @@ import { WORKBENCH_SCHEMA_VERSION } from '../entities/workbench-entities';
 import { createTeamDatabase } from '../rxdb/team-database';
 import { loginUrl } from '../shell/auth-gate';
 import { SpaceAccessGate } from '../shell/space-access-gate';
+import { workbenchPageSettings } from '../shell/workbench-page-settings';
 import { workbenchShell } from '../shell/workbench-shell';
 import { SPACE_PAGES } from '../space-pages';
 import { SpaceDatabase } from './space-database';
@@ -108,6 +109,8 @@ export default class SpacePage {
         route: bridge,
         // 「我的修改」页按外壳的移动端判定把左列表右详情改为上下切换（ADMIN-US-231）
         mobile: workbenchShell.isMobile,
+        // 概览与搜索页的宿主设置（ADMIN-US-247、ADMIN-US-267）：搜索每页条数偏好与概览快捷操作里本应用的入口
+        pageSettings: workbenchPageSettings(),
         // 首次载入完成后预取工作台路由的懒加载页面（与路由表的工作台子树同一组导入），联网时没打开过的页面离线也打得开（ADMIN-US-239）；
         // 账号菜单「此设备上的数据」按需加载的工作台库与本机库模块（与 account-menu 同一组导入）一并预取，离线时照样能移除副本
         // （ADMIN-US-234 AC#6）。Angular 的构建为每个 import() 的目标单独产出入口分包，模块已随别的分包载入也要再取这一个
