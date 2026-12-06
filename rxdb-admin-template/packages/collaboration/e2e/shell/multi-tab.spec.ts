@@ -46,8 +46,8 @@ import {
 
 /**
  * 本机一致性保护（ADMIN-US-250）的双标签页用例：同一账号在同一浏览器里开两个标签页，三个 Playwright 项目跑同一份文件（AC#15），
- * 带 `@bilingual` 的用例在英文项目里也跑一遍。多轮拉取与切换下的落点（AC#8、AC#9）在 `multi-tab-rounds.spec.ts`，撤销边界
- * （AC#10、AC#11）在 `multi-tab-undo.spec.ts`。
+ * 带 `@bilingual` 的用例在英文项目里也跑一遍。多轮拉取与切换下的落点（AC#8、AC#9、AC#16）按可控时序在 `multi-tab-preconditions.spec.ts`。
+ * 撤销边界（AC#10、AC#11）在 `multi-tab-undo.spec.ts`。
  */
 
 const branchText = (name: string) => t('分支：{v0}', { v0: name });
