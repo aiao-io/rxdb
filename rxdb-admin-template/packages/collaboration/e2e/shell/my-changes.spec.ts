@@ -473,7 +473,8 @@ test('分批载入（用例把每批调小到 3 行，按比例复验 100 行一
     Object.assign(globalThis, { [key]: { 'my-changes-page-size': 3 } });
   }, testPointsKey);
   const fixture = await editorOnBranch(page, '分批');
-  for (const name of ['分批一', '分批二', '分批三', '分批四', '分批五']) await createRecord(page, '资产分类', { 分类名: name });
+  for (const name of ['分批一', '分批二', '分批三', '分批四', '分批五'])
+    await createRecord(page, '资产分类', { 分类名: name });
   await expect(pushableBadge(page)).toHaveText('5');
   // 主干 4 个新版本：合并者绕过界面逐个合并到主干
   const merger = await mainMerger(browser, baseURL, fixture);

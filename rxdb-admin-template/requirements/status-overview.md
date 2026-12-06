@@ -7,21 +7,21 @@
 | 状态           | 数量 |
 | -------------- | ---: |
 | ✅ Done        |   40 |
-| 🚧 In Progress |    4 |
-| 👀 In Review   |   29 |
+| 🚧 In Progress |    2 |
+| 👀 In Review   |   31 |
 | 📝 Backlog     |    3 |
 | 🚫 Blocked     |    5 |
 | **合计**       |   81 |
 
-## 进行中（4 条）
+## 进行中（2 条）
 
 - [ADMIN-US-228 术语一次切换与协作用例迁移](stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)：步骤一已合入（术语表、停用词门禁、留存文案、种子与文档）；步骤二豁免清单已清空，历史分区接上主干版本格式化函数，用例与 testid 迁移清单及其校验已合入；停用词走查的英文一遍与 AC#5、AC#6 的浏览器用例按 D-30 在 React 上通过，撤权与锁定提示的走查、切换前已有的含旧词数据未做（✅ 7 / ⚠️ 1 / ⬜ 0）
 - [ADMIN-US-250 本机一致性保护：多标签页、切换与拉取期间不写错分支、撤销边界](stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)：锁、通道、遮罩、跟随与撤销边界已实现，双标签页浏览器用例三端通过；D-29 采纳评审：写到别的分支或主干镜像都是写入错误，保存只落在预期分支、不静默覆盖基线之后的修改，AC#8、AC#9 改为可控时序（含甲 → 乙 → 甲），AC#15 退回，新增 AC#16（同一记录的并发编辑与同字段冲突），都等平台根 US-333（写入前置条件）、US-547（表单冲突）与新的可控时序用例；不降级为单标签页编辑（✅ 14 / ⚠️ 2 / ⬜ 0）
-- [ADMIN-US-231 我的修改：未推送的记录、待拉取的版本与需要处理](stories/collaboration/ADMIN-US-231-sync-center.md)：页面、侧栏入口与徽标、两个页签、页底推送、放弃修改与最近活动都已实现，浏览器用例 `e2e/shell/my-changes.spec.ts` 已写，正在按 D-30 在 React 上复验（✅ 0 / ⚠️ 0 / ⬜ 17）
-- [ADMIN-US-232 需要处理：分叉、结果不确定与会话过期](stories/collaboration/ADMIN-US-232-needs-attention-divergence-uncertain-session.md)：条目卡片、分叉两条出路、按分支的待确认记录与发出前核对、会话与离线呈现都已实现，浏览器用例 `e2e/shell/needs-attention.spec.ts` 已写，正在补缺口并按 D-30 在 React 上复验（✅ 0 / ⚠️ 0 / ⬜ 15）
 
-## 待评审（29 条）
+## 待评审（31 条）
 
+- [ADMIN-US-231 我的修改：未推送的记录、待拉取的版本与需要处理](stories/collaboration/ADMIN-US-231-sync-center.md)：十七条 AC 都已有证据，浏览器层按 D-30 在 React 上通过（运行 47708667607）：页面、侧栏入口与徽标、两个页签、页底推送、放弃修改、最近活动与分批载入（浏览器里经测试时限按比例复验，100 行一批由单测按原数验证）；停在待评审是因为硬依赖 ADMIN-US-229、ADMIN-US-230 尚未 Done（✅ 17 / ⚠️ 0 / ⬜ 0）
+- [ADMIN-US-232 需要处理：分叉、结果不确定与会话过期](stories/collaboration/ADMIN-US-232-needs-attention-divergence-uncertain-session.md)：十五条 AC 都已有证据，浏览器层按 D-30 在 React 上通过（运行 47708667607）：补上多标签页下的另存与放弃并跟上、会话失效时各标签页回到登录页、发出前核对的三种情形与网络中断文案；修正另存落地被跟随的标签页挡住、会话失效被未保存输入的离开拦截挡住、核对连不上服务端误报结果未确认三处；停在待评审是因为硬依赖 ADMIN-US-229、ADMIN-US-230、ADMIN-US-231 尚未 Done（✅ 15 / ⚠️ 0 / ⬜ 0）
 - [ADMIN-US-247 工作台的搜索、概览与命令面板](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)：十条 AC 都已有证据：概览与搜索页（协作包原生 DOM，站点根落到概览）、工作台副本装搜索与安装失败后不带搜索重开、命令面板的数据记录来源；概览的待我审核读 ADMIN-US-265 的收件箱，点开进入变更请求页的「待我审核」分组（`/changes?group=review`），浏览器用例按 D-30 在 React 中英文项目通过（运行 47699880895）；停在待评审是因为硬依赖 ADMIN-US-231、242、250、256、265 尚未 Done（✅ 10 / ⚠️ 0 / ⬜ 0）
 - [ADMIN-US-246 实体接入工作台：声明、启动期校验与数据模式升级](stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md)：十条 AC 都已有证据：注册清单派生与启动校验、清单门禁与指纹表、部署的演练与登记（不满足时报前 100 条与总数、退出非零、不写审计）、绕过界面登记被拒、两种比对方向的只读与刷新提示（借测试时限 app-schema-version 模拟换过一版应用），planning 接入；浏览器层按 D-30 在 React 中英文项目通过（运行 47692659198），部署流水线第 4 步的演练与登记在运行 47688155534 跑通；停在待评审是因为硬依赖 ADMIN-US-239、242、250 等尚未 Done（✅ 10 / ⚠️ 0 / ⬜ 0）
 - [ADMIN-US-262 一步送审与请求合并](stories/collaboration/ADMIN-US-262-one-step-submit-request-merge.md)：十四条 AC 都已有证据：送审与同一事务重算、主动作与送审对话框、打开即重算与三类通知、一键合并到主干、按分支延续的拦截；AC#1 补上变更请求页上预览对应的分支版本、主干版本与生成者，AC#10 补上一并落地的他人版本逐条列出，浏览器层按 D-30 在 React 中英文项目通过（运行 47688127448、47692659198）；停在待评审是因为硬依赖 ADMIN-US-229、231、233、235 等尚未 Done（✅ 14 / ⚠️ 0 / ⬜ 0）
@@ -109,8 +109,8 @@
 - 🚧 [ADMIN-US-228 术语一次切换与协作用例迁移](stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)
 - 👀 [ADMIN-US-229 顶栏显式推送](stories/collaboration/ADMIN-US-229-explicit-push.md)
 - 👀 [ADMIN-US-230 顶栏显式拉取：主干落地并立即可见](stories/collaboration/ADMIN-US-230-explicit-pull-visible.md)
-- 🚧 [ADMIN-US-231 我的修改：未推送的记录、待拉取的版本与需要处理](stories/collaboration/ADMIN-US-231-sync-center.md)
-- 🚧 [ADMIN-US-232 需要处理：分叉、结果不确定与会话过期](stories/collaboration/ADMIN-US-232-needs-attention-divergence-uncertain-session.md)
+- 👀 [ADMIN-US-231 我的修改：未推送的记录、待拉取的版本与需要处理](stories/collaboration/ADMIN-US-231-sync-center.md)
+- 👀 [ADMIN-US-232 需要处理：分叉、结果不确定与会话过期](stories/collaboration/ADMIN-US-232-needs-attention-divergence-uncertain-session.md)
 - 👀 [ADMIN-US-233 权限变化的即时反馈](stories/collaboration/ADMIN-US-233-permission-change-feedback.md)
 - 👀 [ADMIN-US-234 只在此设备的内容：退出拦截、导出与移除](stories/collaboration/ADMIN-US-234-device-only-content-protection.md)
 - 👀 [ADMIN-US-235 合并之后的本机落地](stories/collaboration/ADMIN-US-235-after-merge-local-landing.md)

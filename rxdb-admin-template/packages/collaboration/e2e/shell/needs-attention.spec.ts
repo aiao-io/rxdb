@@ -883,9 +883,9 @@ test('发出之前核对，第三种：回执查询本身因网络失败（设�
   await page.unroute(receipts);
   await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('1');
   await expect(itemOf(page, 'uncertain')).toHaveCount(2);
-  await expect(attention(page).locator('[data-testid="attention-item"][data-kind="uncertain"][data-branch-id]')).toHaveCount(
-    1
-  );
+  await expect(
+    attention(page).locator('[data-testid="attention-item"][data-kind="uncertain"][data-branch-id]')
+  ).toHaveCount(1);
 });
 
 /** 实体页的撤销按钮（可访问名称是「撤销 (Ctrl+Z) n」，rxdb-model 的词条）。 */
@@ -949,7 +949,9 @@ async function divergedOnTwoTabs(page: Page, browser: Browser, baseURL: string |
 async function otherGatedWhile(other: Page, hold: Awaited<ReturnType<typeof holdExchange>>) {
   await hold.reached;
   await expect(gate(other)).toHaveAttribute('data-reason', 'busy', { timeout: 30_000 });
-  await expect(gate(other)).toContainText(t('{v0}正在{v1}，结束后自动恢复', { v0: t('另一个标签页'), v1: t('切换分支') }));
+  await expect(gate(other)).toContainText(
+    t('{v0}正在{v1}，结束后自动恢复', { v0: t('另一个标签页'), v1: t('切换分支') })
+  );
   await blocked(syncAction(other));
   await blocked(editor(other).getByRole('button', { name: t('+ 新增'), exact: true }));
   hold.release();
@@ -1044,7 +1046,9 @@ test('推送请求发出后服务端以会话失效拒绝：推送停止，两�
         if (new URL(page.url()).pathname === '/login') return 'login';
         const result = page.getByTestId('sync-result');
         const text = (await result.count()) ? await result.first().textContent() : 'none';
-        const round = await syncGroup(page).getAttribute('data-sync-round').catch(() => null);
+        const round = await syncGroup(page)
+          .getAttribute('data-sync-round')
+          .catch(() => null);
         const sheet = await page.getByTestId('push-confirm').count();
         return `${page.url()} round=${round} sheet=${sheet} result=${text} commands=${uploads.join(',')}`;
       },

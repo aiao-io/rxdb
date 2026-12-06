@@ -7,6 +7,7 @@ import {
   auditPageSize,
   CollaborationError,
   demand,
+  prPageSize,
   type Audit,
   type AuditPage,
   type Candidate,
@@ -19,7 +20,6 @@ import {
   type InvitationPreview,
   type Permission,
   type Presence,
-  prPageSize,
   type PullRequest,
   type PullRequestDetail,
   type QuotaSettings,
@@ -3053,7 +3053,8 @@ export class CollaborationController extends EventTarget {
       .pendingRequests(scope)
       .filter(request => request.operationId !== except && reconcilesBefore(request, branchId));
     for (const request of due) {
-      if ((await this.confirmRequest(request.operationId, true)) === 'missing') await this.dropUnreceived(scope, request);
+      if ((await this.confirmRequest(request.operationId, true)) === 'missing')
+        await this.dropUnreceived(scope, request);
       else if (request.type === 'succeed') this.notify(succeededNotice, 'success');
     }
   }

@@ -47,11 +47,7 @@ export type TestPoint =
  *   版本按比例复验分批载入）。
  */
 export type TestLimit =
-  | 'pull-stall-ms'
-  | 'push-max-changes'
-  | 'push-max-bytes'
-  | 'app-schema-version'
-  | 'my-changes-page-size';
+  'pull-stall-ms' | 'push-max-changes' | 'push-max-bytes' | 'app-schema-version' | 'my-changes-page-size';
 
 /** `commit-graph` 注入点收到的现场：要做的操作与它针对的平台分支（切入时是目标分支，其余是当前分支）。 */
 export interface CommitGraphTestDetail {
