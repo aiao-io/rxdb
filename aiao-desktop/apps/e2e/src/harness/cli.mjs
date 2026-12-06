@@ -12,6 +12,7 @@ export const USAGE = `用法：node src/smoke.mjs [选项]
   --retries=<数>        整组失败后自动重跑的次数（共 1+retries 次尝试），默认 2；慢机轮换式漂移用，真实回归会稳定失败
   --dist=<目录>         托管另一份 web 产物（默认 dist/aiao-desktop/apps/web/browser；也可用环境变量 AIAO_DESKTOP_DIST）
   --report=<文件>       保存环境、产物摘要、逐项结果与已知限制的 JSON 报告
+  --virtual-audio-output 无头 Chromium 使用虚拟音频输出，不验证实际扬声器
   --headed              显示浏览器窗口
   --help                显示本说明`;
 
@@ -32,6 +33,7 @@ export function parseArguments(argv) {
       retries: { type: 'string', default: '2' },
       dist: { type: 'string' },
       report: { type: 'string' },
+      'virtual-audio-output': { type: 'boolean', default: false },
       headed: { type: 'boolean', default: false },
       help: { type: 'boolean', default: false }
     },
@@ -44,6 +46,8 @@ export function parseArguments(argv) {
     (values.engine !== 'chromium' || !['chromium', 'chrome'].includes(values.channel))
   )
     throw new Error('--channel 只支持 chromium 引擎下的 chromium 或 chrome');
+  if (values['virtual-audio-output'] && (values.headed || values.engine !== 'chromium'))
+    throw new Error('--virtual-audio-output 仅支持无头 Chromium');
   const parallel = Number(values.parallel);
   if (!Number.isInteger(parallel) || parallel < 1 || parallel > 8)
     throw new Error(`--parallel 必须是 1～8 的整数，收到：${values.parallel}`);
@@ -60,6 +64,7 @@ export function parseArguments(argv) {
     parallel,
     retries,
     dist: values.dist,
+    virtualAudioOutput: values['virtual-audio-output'],
     headed: values.headed,
     report: values.report
   };

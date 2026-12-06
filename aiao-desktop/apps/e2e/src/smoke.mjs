@@ -47,7 +47,11 @@ const devtoolsBundled = productionScripts.filter(file =>
 );
 if (devtoolsBundled.length > 0) throw new Error(`生产构建包含 RxDB DevTools：${devtoolsBundled.join(', ')}`);
 
-const browser = await launchEngine(options.engine, { headless: !options.headed, channel: options.channel });
+const browser = await launchEngine(options.engine, {
+  headless: !options.headed,
+  channel: options.channel,
+  ...(options.virtualAudioOutput ? { args: ['--disable-audio-output'] } : {})
+});
 const startedAt = performance.now();
 try {
   const { outcomes, checks } = await runGroups({
@@ -94,7 +98,8 @@ try {
         browser: browser.version(),
         engine: options.engine,
         channel: options.channel ?? null,
-        headless: !options.headed
+        headless: !options.headed,
+        virtualAudioOutput: options.virtualAudioOutput
       },
       artifact: {
         root: sourceRoot,

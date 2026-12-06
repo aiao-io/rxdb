@@ -16,6 +16,7 @@ test('默认参数：全部默认检查组、chromium、并行 3、重试 2', ()
     parallel: 3,
     retries: 2,
     dist: undefined,
+    virtualAudioOutput: false,
     headed: false,
     report: undefined
   });
@@ -89,4 +90,11 @@ test('可明确选择 Playwright 自带的完整 Chromium，无通道仍保持�
   for (const engine of ['webkit', 'firefox']) {
     assert.throws(() => parseArguments([`--engine=${engine}`, '--channel=chromium']), /--channel.*chromium/);
   }
+});
+
+test('只允许无头 Chromium 冒烟显式使用虚拟音频输出', () => {
+  assert.equal(parseArguments(['--virtual-audio-output']).virtualAudioOutput, true);
+  assert.equal(parseArguments(['--virtual-audio-output', '--channel=chromium']).virtualAudioOutput, true);
+  assert.throws(() => parseArguments(['--virtual-audio-output', '--headed']), /仅支持无头 Chromium/);
+  assert.throws(() => parseArguments(['--virtual-audio-output', '--engine=webkit']), /仅支持无头 Chromium/);
 });
