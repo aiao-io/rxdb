@@ -47,11 +47,11 @@ import { PopoverService } from '../services/popover';
 import { SystemState } from '../services/system-state';
 import { Toast } from '../services/toast';
 import { WindowManager } from '../services/window-manager';
+import { ContextMenuTrigger } from '../shared/context-menu-trigger';
 import { fileTransfer } from '../shared/file-drop';
 import { clamp } from '../shared/format';
 import { Icon } from '../shared/icon';
 import type { ContextMenuRequest } from '../shared/touch-context-menu';
-import { ContextMenuTrigger } from '../shared/context-menu-trigger';
 
 /** 屏幕上的一格：应用图标（固定项、临时项或最小化窗口的 tile），或分隔线（`app` 为 `null`）。 */
 interface DockSlot {
@@ -400,55 +400,61 @@ export class Dock implements DockView, DockDropTarget {
   /** Dock 空白玻璃上的右键菜单。 */
   protected glassMenu(event: ContextMenuRequest): void {
     if ((event.target as Element).closest('.di')) return;
-    this.popover.contextMenu(event, [
-      {
-        id: 'mag',
-        label:
-          this.system.dockMagOn() ?
-            this.i18n.t('shell.dock.turnMagnificationOff')
-          : this.i18n.t('shell.dock.turnMagnificationOn'),
-        run: () => {
-          this.system.dockMagOn.update(on => !on);
-          this.measure();
-        }
-      },
-      {
-        id: 'hide',
-        label:
-          this.system.dockAutoHide() ? this.i18n.t('shell.dock.turnHidingOff') : this.i18n.t('shell.dock.turnHidingOn'),
-        run: () => this.system.dockAutoHide.update(on => !on)
-      },
-      {
-        id: 'pos',
-        label: this.i18n.t('shell.dock.positionOnScreen'),
-        submenu: [
-          {
-            id: 'pos-left',
-            label: this.i18n.t('shell.dock.positionLeft'),
-            checked: this.system.dockPosition() === 'left',
-            run: () => this.system.dockPosition.set('left')
-          },
-          {
-            id: 'pos-bottom',
-            label: this.i18n.t('shell.dock.positionBottom'),
-            checked: this.system.dockPosition() === 'bottom',
-            run: () => this.system.dockPosition.set('bottom')
-          },
-          {
-            id: 'pos-right',
-            label: this.i18n.t('shell.dock.positionRight'),
-            checked: this.system.dockPosition() === 'right',
-            run: () => this.system.dockPosition.set('right')
+    this.popover.contextMenu(
+      event,
+      [
+        {
+          id: 'mag',
+          label:
+            this.system.dockMagOn() ?
+              this.i18n.t('shell.dock.turnMagnificationOff')
+            : this.i18n.t('shell.dock.turnMagnificationOn'),
+          run: () => {
+            this.system.dockMagOn.update(on => !on);
+            this.measure();
           }
-        ]
-      },
-      '-',
-      {
-        id: 'pref',
-        label: this.i18n.t('shell.dock.settings'),
-        run: () => this.wm.open('settings', { section: 'dock' })
-      }
-    ]);
+        },
+        {
+          id: 'hide',
+          label:
+            this.system.dockAutoHide() ?
+              this.i18n.t('shell.dock.turnHidingOff')
+            : this.i18n.t('shell.dock.turnHidingOn'),
+          run: () => this.system.dockAutoHide.update(on => !on)
+        },
+        {
+          id: 'pos',
+          label: this.i18n.t('shell.dock.positionOnScreen'),
+          submenu: [
+            {
+              id: 'pos-left',
+              label: this.i18n.t('shell.dock.positionLeft'),
+              checked: this.system.dockPosition() === 'left',
+              run: () => this.system.dockPosition.set('left')
+            },
+            {
+              id: 'pos-bottom',
+              label: this.i18n.t('shell.dock.positionBottom'),
+              checked: this.system.dockPosition() === 'bottom',
+              run: () => this.system.dockPosition.set('bottom')
+            },
+            {
+              id: 'pos-right',
+              label: this.i18n.t('shell.dock.positionRight'),
+              checked: this.system.dockPosition() === 'right',
+              run: () => this.system.dockPosition.set('right')
+            }
+          ]
+        },
+        '-',
+        {
+          id: 'pref',
+          label: this.i18n.t('shell.dock.settings'),
+          run: () => this.wm.open('settings', { section: 'dock' })
+        }
+      ],
+      'kind' in event ? this.i18n.t('shell.dock.actions') : undefined
+    );
   }
 
   /** HTML5 文件拖过 Dock 图标：亮起目标图标，松手用该应用打开（与指针捕获式的应用拖动互不干扰）。 */

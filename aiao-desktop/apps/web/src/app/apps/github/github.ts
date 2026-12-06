@@ -86,9 +86,9 @@ import { PopoverService, RETURNS_FOCUS } from '../../services/popover';
 import { SystemState } from '../../services/system-state';
 import { WindowManager } from '../../services/window-manager';
 import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
-import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { FocusTrap } from '../../shared/focus-trap';
 import { Icon } from '../../shared/icon';
+import type { TouchContextMenuRequest } from '../../shared/touch-context-menu';
 import { TrafficLights } from '../../shared/traffic-lights';
 import {
   APPEARANCE_KEY,
@@ -905,7 +905,7 @@ export class GithubApp {
     return this.i18n.t(labels[kind]);
   }
 
-  protected openContextMenu(event: ContextMenuRequest | KeyboardEvent, menu: GithubContextMenuTarget): void {
+  protected openContextMenu(event: Event | TouchContextMenuRequest, menu: GithubContextMenuTarget): void {
     if ('kind' in event) {
       const touchAnchor = event.target.closest<HTMLElement>('[data-context-menu-target]') ?? event.currentTarget;
       this.contextMenu.set({ ...menu, x: null, y: null, touchAnchor });
@@ -931,7 +931,7 @@ export class GithubApp {
     if (anchor?.isConnected) anchor.focus({ preventScroll: true });
   }
 
-  protected openCommitMenu(event: ContextMenuRequest | KeyboardEvent, oid: string): void {
+  protected openCommitMenu(event: Event | TouchContextMenuRequest, oid: string): void {
     const anchor = event.currentTarget;
     if (!(anchor instanceof HTMLElement)) return;
     const items = [

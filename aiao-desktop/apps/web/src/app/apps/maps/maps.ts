@@ -22,9 +22,9 @@ import { PopoverService } from '../../services/popover';
 import { SystemState } from '../../services/system-state';
 import { Toast } from '../../services/toast';
 import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
-import { ContextMenuRequest, cancelPendingTouchContextMenu } from '../../shared/touch-context-menu';
 import { clamp } from '../../shared/format';
 import { Icon } from '../../shared/icon';
+import { ContextMenuRequest, cancelPendingTouchContextMenu } from '../../shared/touch-context-menu';
 import { TrafficLights } from '../../shared/traffic-lights';
 import {
   CUPERTINO,

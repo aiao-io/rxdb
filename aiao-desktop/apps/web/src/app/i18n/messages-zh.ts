@@ -1487,6 +1487,7 @@ export const DESKTOP_MESSAGES_ZH: Readonly<Record<string, string>> = {
   'shell.dock.options': '选项',
   'shell.dock.positionBottom': '底部',
   'shell.dock.positionLeft': '左边',
+  'shell.dock.actions': '程序坞操作',
   'shell.dock.positionOnScreen': '在屏幕上的位置',
   'shell.dock.positionRight': '右边',
   'shell.dock.quit': '退出',

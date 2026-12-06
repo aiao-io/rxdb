@@ -1,17 +1,11 @@
 diff --git a/dist/assets/fs-worker-BjcAtdl6.js b/dist/assets/fs-worker-BjcAtdl6.js
-index e029e9e26a3edc72f8a5937705ea48c1b08d627e..3489e694641ca7f3dfc5c0dca445fafa3090f510 100644
 --- a/dist/assets/fs-worker-BjcAtdl6.js
 +++ b/dist/assets/fs-worker-BjcAtdl6.js
-@@ -555,7 +555,8 @@ async function __wbg_load(module, imports) {
- 		return false;
- 	}
+@@ -557,2 +557,3 @@
  }
 -async function __wbg_init(module_or_path) {
 +const __wbg_init = (module_or_path) => __wbg_init_with_options({ module_or_path });
 +async function __wbg_init_with_options(module_or_path) {
- 	if (wasm !== void 0) return wasm;
- 	if (module_or_path !== void 0) if (Object.getPrototypeOf(module_or_path) === Object.prototype) ({module_or_path} = module_or_path);
- 	else console.warn("using deprecated parameters for the initialization function; pass a single object instead");
 diff --git a/dist/assets/kernel-worker-D2cnr00A.js b/dist/assets/kernel-worker-D2cnr00A.js
 index 512fa8622da8ec69f88258d97c0418cf1a7142f1..3581d06f95a1f7891320409bab0bb86fb6564990 100644
 --- a/dist/assets/kernel-worker-D2cnr00A.js

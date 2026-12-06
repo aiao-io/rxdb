@@ -13,3 +13,9 @@ app-root {
   display: block;
   height: 100%;
 }
+
+@media (any-pointer: coarse) {
+  :where(*) {
+    touch-action: pan-x pan-y;
+  }
+}

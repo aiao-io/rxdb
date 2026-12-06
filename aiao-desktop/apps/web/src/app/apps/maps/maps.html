@@ -119,8 +119,8 @@
   <div
     class="maps"
     #mapBox
-    [attr.aria-label]="i18n.t('apps.maps.map')"
     [appContextMenuExclude]="mapMenuExclusions"
+    [attr.aria-label]="i18n.t('apps.maps.map')"
     (appContextMenu)="menu($event)"
     (dblclick)="doubleClick($event)"
     (keydown)="key($event)"

@@ -10,9 +10,9 @@ import { PopoverService } from '../../services/popover';
 import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
 import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
-import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { Icon } from '../../shared/icon';
 import { ResizableSidebar } from '../../shared/resizable-sidebar';
+import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { TrafficLights } from '../../shared/traffic-lights';
 import {
   ContactDraftField,
@@ -58,8 +58,8 @@ type ContactField = readonly [label: string, value: string];
               [attr.data-ci2]="i"
               [attr.data-contact-id]="contact.id"
               [class.on]="contact.id === current()?.id"
-              (click)="select(contact.id)"
               (appContextMenu)="menu($event, contact.id)"
+              (click)="select(contact.id)"
               (keydown.enter)="select(contact.id)"
               (keydown)="rowKey($event)"
               style="height: 30px"

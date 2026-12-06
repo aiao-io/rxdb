@@ -46,9 +46,9 @@ import { Overlays } from '../../services/overlays';
 import { PopoverService } from '../../services/popover';
 import { Toast } from '../../services/toast';
 import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
-import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { clamp } from '../../shared/format';
 import { Icon } from '../../shared/icon';
+import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 
 const LAUNCHPAD_COLUMN_WIDTH = 90;
 
@@ -126,8 +126,8 @@ interface LaunchpadDrag {
           <div
             class="app"
             [attr.data-app]="entry"
-            (click)="launch(entry)"
             (appContextMenu)="menu($event, entry)"
+            (click)="launch(entry)"
             (keydown.enter)="launch(entry)"
             (keydown.space)="launchByKey($event, entry)"
             (keydown)="tileKey($event, entry)"

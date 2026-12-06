@@ -8,6 +8,35 @@ import {
   runWorkbenchCase
 } from './workbench-suite.mjs';
 
+test.describe('移动端页面缩放', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test('双指和双击手势后保持 100%', async ({ page, context }) => {
+    await page.goto('/');
+    const root = page.getByRole('region', { name: '浏览器开发工作台', exact: true });
+    await expect(root).toBeVisible();
+    const cdp = await context.newCDPSession(page);
+    const center = { x: 195, y: 422 };
+    const expectUnscaled = async (): Promise<void> => {
+      const { cssVisualViewport } = await cdp.send('Page.getLayoutMetrics');
+      expect(cssVisualViewport.scale).toBe(1);
+    };
+
+    await expectUnscaled();
+    for (const scaleFactor of [2, 0.5]) {
+      await cdp.send('Input.synthesizePinchGesture', { ...center, scaleFactor, gestureSourceType: 'touch' });
+      await expectUnscaled();
+    }
+    await cdp.send('Input.synthesizeTapGesture', { ...center, tapCount: 2, gestureSourceType: 'touch' });
+    await expectUnscaled();
+
+    await expect(root.locator('.wb-status')).toHaveCSS('touch-action', 'pan-x pan-y');
+    await root.getByRole('button', { name: '初始化 Demo 项目', exact: true }).tap();
+    await expect(page.getByRole('textbox', { name: '项目名称', exact: true })).toBeFocused();
+    await expectUnscaled();
+  });
+});
+
 test.describe('浏览器开发工作台：aiao-vscode 应用', () => {
   test.setTimeout(180000);
   for (const template of browserWorkbenchTemplates) {

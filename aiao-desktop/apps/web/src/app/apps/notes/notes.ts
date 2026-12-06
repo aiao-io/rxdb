@@ -23,9 +23,9 @@ import { isMenuCommand, type MenuEntry } from '../../services/menu';
 import { PopoverService, RETURNS_FOCUS } from '../../services/popover';
 import { WindowManager } from '../../services/window-manager';
 import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
-import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { Icon } from '../../shared/icon';
 import { ResizableSidebar } from '../../shared/resizable-sidebar';
+import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { TrafficLights } from '../../shared/traffic-lights';
 import {
   NoteDocument,
@@ -304,37 +304,41 @@ export class NotesApp {
     if (id !== this.selected() && !(await this.pick(id))) return;
     const note = this.current();
     if (!note) return;
-    this.popover.contextMenu(event, [
-      {
-        id: 'p',
-        label: this.i18n.t(note.pinned ? 'apps.notes.unpinNote' : 'apps.notes.pinNote'),
-        run: () => this.togglePin()
-      },
-      { id: 'd', label: this.i18n.t('apps.notes.duplicate'), run: () => this.duplicate() },
-      {
-        id: 'm',
-        label: this.i18n.t('apps.notes.moveToFolder'),
-        submenu: [
-          {
-            id: 'mn',
-            label: NOTES_FOLDER,
-            checked: note.folder === NOTES_FOLDER,
-            run: () => this.moveTo(NOTES_FOLDER)
-          },
-          ...this.noteFolders().map(folder => ({
-            id: `mf-${folder.name}`,
-            label: folder.name,
-            checked: note.folder === folder.name,
-            run: () => this.moveTo(folder.name)
-          }))
-        ]
-      },
-      '-',
-      ...(this.folder() === TRASH_FOLDER ?
-        ([{ id: 'r', label: this.i18n.t('apps.notes.recoverNote'), run: () => this.recover() }] as const)
-      : []),
-      { id: 'x', label: this.i18n.t('apps.notes.delete'), run: () => this.remove() }
-    ], 'kind' in event ? note.title : undefined);
+    this.popover.contextMenu(
+      event,
+      [
+        {
+          id: 'p',
+          label: this.i18n.t(note.pinned ? 'apps.notes.unpinNote' : 'apps.notes.pinNote'),
+          run: () => this.togglePin()
+        },
+        { id: 'd', label: this.i18n.t('apps.notes.duplicate'), run: () => this.duplicate() },
+        {
+          id: 'm',
+          label: this.i18n.t('apps.notes.moveToFolder'),
+          submenu: [
+            {
+              id: 'mn',
+              label: NOTES_FOLDER,
+              checked: note.folder === NOTES_FOLDER,
+              run: () => this.moveTo(NOTES_FOLDER)
+            },
+            ...this.noteFolders().map(folder => ({
+              id: `mf-${folder.name}`,
+              label: folder.name,
+              checked: note.folder === folder.name,
+              run: () => this.moveTo(folder.name)
+            }))
+          ]
+        },
+        '-',
+        ...(this.folder() === TRASH_FOLDER ?
+          ([{ id: 'r', label: this.i18n.t('apps.notes.recoverNote'), run: () => this.recover() }] as const)
+        : []),
+        { id: 'x', label: this.i18n.t('apps.notes.delete'), run: () => this.remove() }
+      ],
+      'kind' in event ? note.title : undefined
+    );
   }
 
   /** 列表方向键：上下移动选中项并把焦点带过去。 */

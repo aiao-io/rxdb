@@ -4,6 +4,7 @@ const FILE = 'Touch menu sample.txt';
 const FIXTURE = { name: FILE, mimeType: 'text/plain', buffer: Buffer.from('Touch context menu') };
 
 async function point(locator, align = 0.5) {
+  await expect(locator).toBeVisible();
   await locator.scrollIntoViewIfNeeded();
   await expect(locator).toBeInViewport();
   const box = await locator.boundingBox();
@@ -11,15 +12,15 @@ async function point(locator, align = 0.5) {
   return { x: box.x + box.width * align, y: box.y + box.height * align };
 }
 
-function blankDesktopPoint(desktop) {
-  return desktop.evaluate(node => {
+function surfacePoint(surface) {
+  return surface.evaluate(node => {
     const { left, top, right, bottom } = node.getBoundingClientRect();
-    for (let y = top + 20; y < bottom - 20; y += 24) {
-      for (let x = left + 20; x < right - 20; x += 24) {
+    for (let y = Math.max(top, 0) + 3; y < Math.min(bottom, innerHeight) - 3; y += 7) {
+      for (let x = Math.max(left, 0) + 3; x < Math.min(right, innerWidth) - 3; x += 7) {
         if (document.elementFromPoint(x, y) === node) return { x, y };
       }
     }
-    throw new Error('No uncovered desktop background');
+    throw new Error(`No uncovered point on ${node.id}`);
   });
 }
 
@@ -31,7 +32,10 @@ export const mobileContextMenus = {
     'mobileContextMenus.finderViews',
     'mobileContextMenus.fileActions',
     'mobileContextMenus.drag',
-    'mobileContextMenus.shell'
+    'mobileContextMenus.shell',
+    'mobileContextMenus.shellSurfaces',
+    'mobileContextMenus.appMenus',
+    'mobileContextMenus.github'
   ],
   async run(session) {
     const { page, context, helpers } = session;
@@ -39,13 +43,14 @@ export const mobileContextMenus = {
     const cdp = await context.newCDPSession(page);
     const send = (type, touchPoints = []) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
     const sheet = page.locator('.touch-menu-sheet:not(.out)');
-    const hold = async (location, name) => {
+    const hold = async (location, name, menu = sheet) => {
       await send('touchStart', [await location]);
-      await expect(sheet).toHaveAccessibleName(name);
-      await expect(sheet).toBeVisible();
+      await expect(menu).toBeVisible();
+      if (name) await expect(menu).toHaveAccessibleName(name);
       await send('touchEnd');
-      await expect(sheet).toHaveCount(1);
+      await expect(menu).toHaveCount(1);
     };
+    const command = id => sheet.locator(`[data-act="${id}"]`);
     const dismiss = async label => {
       await page.keyboard.press('Escape');
       await expect(sheet, `Esc 关闭 ${label} 的操作菜单`).toHaveCount(0);
@@ -125,7 +130,7 @@ export const mobileContextMenus = {
     await hold(point(desktop.locator(`[data-id="file:${FILE}"]`)), FILE);
     await expect(sheet.getByRole('menuitem', { name: 'Open', exact: true })).toBeVisible();
     await dismiss('桌面图标');
-    await hold(blankDesktopPoint(desktop), 'Desktop');
+    await hold(surfacePoint(desktop), 'Desktop');
     await expect(sheet.getByRole('menuitem', { name: 'New Folder', exact: true })).toBeVisible();
     await dismiss('桌面空白处');
     await hold(point(page.locator('#dock .di[data-app="finder"]')), 'Finder');
@@ -133,8 +138,122 @@ export const mobileContextMenus = {
     await sheet.getByRole('menuitem', { name: 'New Window', exact: true }).tap();
     await expect(finder).toBeVisible();
     await expect(sheet).toHaveCount(0);
+
+    await helpers.closeAll();
+    await hold(surfacePoint(page.locator('#menubar')), 'Menu bar');
+    await expect(command('a')).toBeVisible();
+    await dismiss('菜单栏');
+    await hold(surfacePoint(page.locator('#dock')), 'Dock actions');
+    await expect(command('pos')).toBeVisible();
+    await dismiss('Dock 空白处');
+    const widget = desktop.locator('[data-widget="calendar"]');
+    await hold(point(widget), 'Calendar');
+    await expect(command('ew')).toBeVisible();
+    await dismiss('桌面小组件');
+    await page.locator('#dock .di[data-app="launchpad"]').tap();
+    const launchpad = page.locator('#lpad:not(.out)');
+    await launchpad.locator('[data-lq]').fill('Notes');
+    await hold(point(launchpad.locator('[data-app="notes"]')), 'Notes');
+    await expect(sheet.locator('.mi').first()).toBeVisible();
+    await expect(helpers.win('notes')).toHaveCount(0);
+    await dismiss('启动台应用');
+    await page.keyboard.press('Escape');
+    await expect(launchpad).toHaveCount(0);
+
+    const appMenu = async (name, app, selector, action, prepare) => {
+      await helpers.closeAll();
+      await helpers.launch(name);
+      const window = helpers.win(app);
+      if (prepare) await prepare(window);
+      await hold(point(window.locator(selector).first()));
+      await expect(command(action), `${name} 的菜单项 ${action}`).toBeVisible();
+      await dismiss(name);
+      return window;
+    };
+
+    await appMenu('Notes', 'notes', '[data-id][data-touch-context-menu]', 'p');
+    await appMenu('Mail', 'mail', '[data-mail-id]', 'r');
+    await appMenu('Messages', 'messages', '[data-touch-context-menu]', 'd');
+    await appMenu('Contacts', 'contacts', '.sbar [data-touch-context-menu]', 'd');
+    const contacts = helpers.win('contacts');
+    await hold(point(contacts.locator('[data-cbody2]')));
+    await expect(command('d')).toBeVisible();
+    await dismiss('联系人卡片');
+    await appMenu('Stocks', 'stocks', '.si', 'sel');
+    await appMenu('Reminders', 'reminders', '[data-ri]', 'x');
+    await appMenu('Music', 'music', '.mu-song', 'p', window => window.locator('[data-mv="Songs"]').tap());
+    await appMenu('Photos', 'photos', '[data-pi]', 'f');
+    await helpers.closeAll();
+    await helpers.launch('Maps');
+    const mapWindow = helpers.win('maps');
+    const map = mapWindow.locator('[data-map]');
+    await expect(map).toBeVisible();
+    await expect(mapWindow).not.toHaveClass(/\bopening\b/);
+    const mapPoint = await surfacePoint(map);
+    await hold(mapPoint, 'Map actions');
+    await expect(command('pin')).toBeVisible();
+    await dismiss('地图');
+    await send('touchStart', [mapPoint]);
+    await send('touchMove', [{ x: mapPoint.x + 16, y: mapPoint.y }]);
+    await page.waitForTimeout(550);
+    await expect(sheet).toHaveCount(0);
+    await send('touchEnd');
+    const safari = await appMenu('Safari', 'safari', '.sf-tab', 'nt', window =>
+      window.getByRole('button', { name: 'New Tab', exact: true }).tap()
+    );
+    const address = safari.getByRole('combobox', { name: 'Search or enter website name' });
+    await send('touchStart', [await point(address)]);
+    await page.waitForTimeout(550);
+    await expect(sheet).toHaveCount(0);
+    await send('touchEnd');
+
+    await helpers.closeAll();
+    await helpers.openTerminal();
+    const terminal = helpers.win('terminal');
+    await hold(point(terminal.locator('.tm-tab').first()));
+    await expect(command('rn')).toBeVisible();
+    await dismiss('终端标签页');
+    await hold(point(terminal.locator('.xterm-screen').first()));
+    await expect(command('c')).toBeVisible();
+    await dismiss('终端内容');
+
+    const setup =
+      'mkdir -p menu-repo && cd menu-repo && git init && echo start > note.txt && git add note.txt && git commit -m initial && echo changed >> note.txt && open -a "GitHub Desktop" .';
+    expect(await helpers.runInShell(setup, /\[main [0-9a-f]+\] initial/)).toBe(true);
+    const github = helpers.win('github');
+    const changedFile = github.locator('[data-file-path="note.txt"]');
+    const githubSheet = page.getByRole('dialog', { name: 'note.txt', exact: true });
+    await hold(point(changedFile), 'note.txt', githubSheet);
+    await expect(githubSheet.getByRole('button', { name: 'Copy path', exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(githubSheet).toHaveCount(0);
+    await expect(changedFile).toBeFocused();
+    await github.locator('[data-github-branch-menu]').tap();
+    const branch = github.locator('.gh-branch-row button[data-touch-context-menu]').filter({ hasText: 'main' });
+    const branchSheet = page.getByRole('dialog', { name: 'main', exact: true });
+    await hold(point(branch), 'main', branchSheet);
+    await expect(branchSheet.getByRole('button', { name: 'Copy branch name', exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(branchSheet).toHaveCount(0);
+    await expect(branch).toBeFocused();
+    await github.getByRole('button', { name: 'Close branch menu', exact: true }).press('Escape');
+    await expect(github.locator('[data-github-branch-menu-popup]')).toHaveCount(0);
+    await github.getByRole('tab', { name: 'History' }).tap();
+    await hold(point(github.locator('.gh-commit-row').first()));
+    await expect(command('copy-sha')).toBeVisible();
+    await dismiss('GitHub 提交');
     await cdp.detach();
 
-    return { mobileContextMenus: { finderViews: true, fileActions: true, drag: true, shell: true } };
+    return {
+      mobileContextMenus: {
+        finderViews: true,
+        fileActions: true,
+        drag: true,
+        shell: true,
+        shellSurfaces: true,
+        appMenus: true,
+        github: true
+      }
+    };
   }
 };

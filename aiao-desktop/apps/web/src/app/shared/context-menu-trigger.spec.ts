@@ -11,7 +11,10 @@ describe('自定义右键菜单的触屏入口', () => {
         .filter(path => /\.(html|ts)$/.test(path) && !path.endsWith('.spec.ts'))
         .flatMap(path => {
           const source = readFileSync(new URL(path, root), 'utf8');
-          return Array.from(source.matchAll(/\(contextmenu\)="([^"]+)"/g), match => `${directory}/${path}: ${match[1]}`);
+          return Array.from(
+            source.matchAll(/\(contextmenu\)="([^"]+)"/g),
+            match => `${directory}/${path}: ${match[1]}`
+          );
         });
     });
     expect(directBindings).toEqual(['components/overlay-layer.html: shield($event)']);

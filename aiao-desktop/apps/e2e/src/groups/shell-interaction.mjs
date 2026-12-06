@@ -1,5 +1,6 @@
 /** 近似相等：像素取整与动画收尾会差一两个像素。 */
 const near = (a, b, tolerance = 3) => Math.abs(a - b) <= tolerance;
+const LOGIN_WALLPAPER = 'wallpapers/tahoe-thumb.webp';
 
 const hasAccountAvatar = locator =>
   locator
@@ -52,12 +53,14 @@ export const shellInteraction = {
     'shellInteraction.boot.endsAtLoginScreen',
     'shellInteraction.boot.accountName',
     'shellInteraction.boot.accountAvatar',
+    'shellInteraction.boot.loginWallpaperLoadsAtLowPriority',
     'shellInteraction.boot.loginEntersDesktop',
     'shellInteraction.boot.finderHomeName',
     'shellInteraction.boot.loginStartsWithoutFocusRing',
     'shellInteraction.boot.loginShowsKeyboardFocusRing',
     'shellInteraction.boot.loginWithKeyboardAfterReload',
     'shellInteraction.boot.earlyLoginWaitsForDesktop',
+    'shellInteraction.boot.earlyLoginWorksWhileWallpaperLoads',
     'shellInteraction.boot.queryParameterSkips',
     'shellInteraction.boot.hashSkips',
     'shellInteraction.boot.splashStaticCovers',
@@ -118,7 +121,13 @@ export const shellInteraction = {
         .locator('svg.bl path')
         .evaluate(path => getComputedStyle(path).fill === 'rgb(242, 242, 244)');
       boot.logoBeforeLogin =
-        (await splash.locator('.bar').count()) === 0 && (await splashPage.locator('#lock').count()) === 0;
+        (await splash.locator('.bar').count()) === 0 &&
+        (await splashPage.locator('#lock').count()) === 0 &&
+        (await splashPage.evaluate(() =>
+          performance
+            .getEntriesByType('resource')
+            .every(entry => !new URL(entry.name).pathname.startsWith('/wallpapers/'))
+        ));
     } finally {
       await noJs.close().catch(() => undefined);
     }
@@ -145,17 +154,31 @@ export const shellInteraction = {
       );
     const login = page.locator('#lock');
     const loginButton = login.getByRole('button', { name: 'Log in as Steve Jobs', exact: true });
+    const wallpaper = login.locator('.startup-wall img');
     boot.accountName =
-      (await login.locator('.lk-name').textContent()) === 'Steve Jobs' &&
-      (await loginButton.count()) === 1;
+      (await login.locator('.lk-name').textContent()) === 'Steve Jobs' && (await loginButton.count()) === 1;
     boot.accountAvatar = await hasAccountAvatar(login.locator('[data-av]'));
+    boot.loginWallpaperLoadsAtLowPriority = await wallpaper
+      .evaluate(
+        async (image, src) => {
+          await image.decode();
+          return (
+            image.currentSrc === new URL(src, document.baseURI).href && image.getAttribute('fetchpriority') === 'low'
+          );
+        },
+        LOGIN_WALLPAPER,
+        { timeout: 5_000 }
+      )
+      .catch(() => false);
     const homeFolder = win('finder').locator('[data-name="Documents"]');
     boot.finderPreloadedBeforeLogin = await homeFolder.waitFor({ state: 'attached', timeout: 10_000 }).then(
       () => true,
       () => false
     );
     boot.loginBeforeDesktop =
-      (await login.isVisible()) && (await page.locator('app-root[inert]').count()) === 1 && !(await homeFolder.isVisible());
+      (await login.isVisible()) &&
+      (await page.locator('app-root[inert]').count()) === 1 &&
+      !(await homeFolder.isVisible());
     boot.desktopShortcutsWaitForLogin = await login.evaluate(dialog =>
       dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'F4', bubbles: true, cancelable: true }))
     );
@@ -163,18 +186,17 @@ export const shellInteraction = {
     boot.loginEntersDesktop =
       (await disappears(page.locator('#boot'), 5_000)) && (await appears(win('finder'), 10_000));
     await login.waitFor({ state: 'hidden', timeout: 5_000 });
-    boot.finderHomeName = (await win('finder').getAttribute('aria-label')) === 'Steve Jobs' && (await homeFolder.isVisible());
+    boot.finderHomeName =
+      (await win('finder').getAttribute('aria-label')) === 'Steve Jobs' && (await homeFolder.isVisible());
 
-    const releaseDesktopStyles = Promise.withResolvers();
-    // 延后桌面样式，检查刷新后登录壳首屏的焦点环。
-    await page.route(
-      '**/desktop-shell.css',
-      async route => {
-        await releaseDesktopStyles.promise;
-        await route.fallback();
-      },
-      { times: 1 }
-    );
+    const releaseLoginResources = Promise.withResolvers();
+    // 延后背景和桌面样式，检查登录页在等待期间的焦点环与键盘操作。
+    const waitForLogin = async route => {
+      await releaseLoginResources.promise;
+      await route.fallback();
+    };
+    await page.route('**/desktop-shell.css', waitForLogin, { times: 1 });
+    await page.route(`**/${LOGIN_WALLPAPER}`, waitForLogin, { times: 1 });
     try {
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.locator('#boot-splash').waitFor({ state: 'detached', timeout: 5_000 });
@@ -189,10 +211,13 @@ export const shellInteraction = {
       });
       await page.keyboard.press('Enter');
       boot.earlyLoginWaitsForDesktop =
-        (await login.getByRole('status').textContent()) === 'Preparing your desktop…' &&
+        (await appears(login.getByRole('status').filter({ hasText: 'Preparing your desktop…' }), 5_000)) &&
         (await page.locator('app-root[inert]').count()) === 1;
+      boot.earlyLoginWorksWhileWallpaperLoads =
+        boot.earlyLoginWaitsForDesktop &&
+        (await wallpaper.evaluateAll(images => images.some(image => !image.complete)));
     } finally {
-      releaseDesktopStyles.resolve();
+      releaseLoginResources.resolve();
     }
     boot.loginWithKeyboardAfterReload =
       (await appears(win('finder'), 10_000)) && (await disappears(page.locator('app-startup-shell'), 5_000));

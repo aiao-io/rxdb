@@ -9,10 +9,10 @@ import { PopoverService } from '../../services/popover';
 import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
 import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
-import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { Icon } from '../../shared/icon';
 import { ResizableSidebar } from '../../shared/resizable-sidebar';
 import { Sparkline } from '../../shared/status-glyphs';
+import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { TrafficLights } from '../../shared/traffic-lights';
 import {
   filterTickers,

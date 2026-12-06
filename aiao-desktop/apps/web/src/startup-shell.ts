@@ -26,14 +26,18 @@ export const STARTUP_ERROR = new InjectionToken<Signal<boolean>>('Startup error'
       [attr.lang]="locale"
       (click)="logIn()"
       (keydown.enter)="logInFromDialog($event)"
-      (keydown.space)="logInFromDialog($event)"
       (keydown.escape)="logIn()"
+      (keydown.space)="logInFromDialog($event)"
       aria-modal="true"
       data-on="1"
       role="dialog"
       tabindex="-1"
     >
-      <div class="lk-wall startup-wall" aria-hidden="true"></div>
+      <div class="lk-wall startup-wall" aria-hidden="true">
+        @if (showWallpaper()) {
+          <img alt="" decoding="async" fetchpriority="low" src="wallpapers/tahoe-thumb.webp" />
+        }
+      </div>
       <div class="lk-top">
         <div class="lk-date">{{ date }}</div>
         <div class="lk-time">{{ time }}</div>
@@ -69,6 +73,13 @@ export const STARTUP_ERROR = new InjectionToken<Signal<boolean>>('Startup error'
     .startup-wall {
       background: radial-gradient(ellipse at 62% 20%, #65465f, #262c50 54%, #101b32 85%);
     }
+    .startup-wall img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
     #lock:focus-visible {
       outline: none;
     }
@@ -91,6 +102,7 @@ export class StartupShell {
   private readonly dialog = viewChild.required<ElementRef<HTMLElement>>('dialog');
   protected readonly failed = inject(STARTUP_ERROR);
   protected readonly submitted = signal(false);
+  protected readonly showWallpaper = signal(false);
   protected readonly profile = USER_PROFILE;
   protected readonly locale = /^zh(?:-|$)/iu.test(navigator.language) ? 'zh-Hans' : 'en';
   protected readonly labels =
@@ -124,6 +136,7 @@ export class StartupShell {
         requestAnimationFrame(() => {
           this.document.getElementById('boot-splash')?.remove();
           this.dialog().nativeElement.focus();
+          this.showWallpaper.set(true);
         })
       );
     });

@@ -207,8 +207,8 @@
             [style.justify-content]="item.pinned ? 'center' : null"
             [style.padding]="item.pinned ? '0' : null"
             [style.width]="item.pinned ? '27px' : null"
-            (click)="selectTab(i)"
             (appContextMenu)="tabMenu($event, i)"
+            (click)="selectTab(i)"
             (keydown.enter)="selectTab(i)"
             tabindex="-1"
           >

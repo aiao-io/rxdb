@@ -1,6 +1,7 @@
 import { DestroyRef, Directive, ElementRef, Injector, Renderer2, afterNextRender, inject, output } from '@angular/core';
 
 import { clamp } from '../../shared/format';
+import { cancelPendingTouchContextMenu } from '../../shared/touch-context-menu';
 
 export type TabReorder = readonly [from: number, insertion: number];
 
@@ -76,6 +77,7 @@ export class SafariTabDrag {
     if (!drag.moving && Math.abs(distance) < 5) return;
     const source = drag.slots[drag.from];
     if (!drag.moving) {
+      cancelPendingTouchContextMenu(this.strip.ownerDocument);
       drag.moving = true;
       this.strip.classList.add('is-reordering');
       source.element.classList.add('is-dragging');

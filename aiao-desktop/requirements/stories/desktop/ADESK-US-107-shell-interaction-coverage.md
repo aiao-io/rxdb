@@ -26,7 +26,7 @@ capabilities: []
 - 开机流程（boot-screen 的动画与跳过入口）、锁屏与解锁（lock-screen）、睡眠与唤醒（session 服务）：进正式构建的冒烟。
 - 菜单栏的状态栏面板（时钟、Wi-Fi 等）与控制中心：打开、切换与开关行为；开关与系统设置的持久化联动（[ADESK-US-102](ADESK-US-102-local-data-and-real-disk.md)）。
 - 窗口交互：标题栏拖动、边角缩放、绿色按钮缩放与还原、多窗口的层叠与聚焦、⌘` 循环切换。集成应用 iframe 不截拖动指针已由 [ADESK-US-202](../application/ADESK-US-202-integrated-app-runtime.md) 验过，这里补内置应用与多窗口排布。快捷键由脚本派发的按键事件验收；真实键盘（含被浏览器与系统占用的组合）见 AC#8。
-- 桌面图标、桌面空白处和 Dock 应用图标的触屏菜单。
+- 桌面外壳和内置应用的上下文菜单可用鼠标右键或触屏长按打开。长按打开底部菜单，拖动、滚动、编辑文本和操作内嵌控件保留各自的手势。
 - 验收暴露的问题在此故事内修复；验收全部落在正式构建的 Chromium 冒烟里（与现有冒烟同标准：外网拦截、无页面错误）。
 
 ### Out of Scope
@@ -57,6 +57,8 @@ capabilities: []
 
 `shellInteraction.boot.loginStartsWithoutFocusRing` 和 `shellInteraction.boot.loginShowsKeyboardFocusRing` 在延迟桌面样式的情况下验证刷新时没有焦点环，按 Tab 后显示焦点环。`shellInteraction.boot.loginWithKeyboardAfterReload` 验证按 Enter 登录。
 
+`shellInteraction.boot.logoBeforeLogin` 验证静态闪屏阶段没有壁纸请求。`shellInteraction.boot.loginWallpaperLoadsAtLowPriority` 验证登录页低优先级加载 Tahoe 缩略图。`shellInteraction.boot.earlyLoginWorksWhileWallpaperLoads` 验证背景图仍在加载时可以按 Enter 登录。
+
 `shellInteraction.boot.finderPreloadedBeforeLogin` 在点击前检查 Finder 已读取用户目录。`shellInteraction.boot.loginBeforeDesktop` 和 `shellInteraction.boot.desktopShortcutsWaitForLogin` 验证此时桌面仍不可见且不接收快捷键。`shellInteraction.boot.earlyLoginWaitsForDesktop` 验证桌面准备期间按 Enter 会保留登录页和准备提示。
 
 ## 技术笔记
@@ -86,9 +88,11 @@ AC#8 已于 2026-11-14～2026-11-15 由用户在本机 Chrome 普通标签页手
 
 `mobile-toolbars` 在 320 CSS 像素宽度逐个打开启动台应用，检查工具栏操作的裁切和遮挡。在 390 CSS 像素宽度验证 Finder 四种视图、Safari 标签页、日历视图、邮件搜索和文本编辑的格式工具。`a11y.compactToolbar.keyboard` 检查窄窗口中 Safari 的 Tab 顺序和菜单关闭后焦点返回。[触屏冒烟](../../../apps/e2e/src/groups/mobile-toolbars.mjs) · [键盘冒烟](../../../apps/e2e/src/groups/a11y.mjs)
 
-## 桌面与 Dock 触屏菜单
+## 上下文菜单的触屏入口
 
-长按桌面图标、桌面空白处或 Dock 应用图标会打开当前目标的操作菜单。`mobileContextMenus.shell` 用 Chromium 触控输入验证菜单目标及抬手后只保留一个菜单。 [桌面与 Dock 冒烟](../../../apps/e2e/src/groups/mobile-context-menus.mjs)
+长按桌面图标、桌面空白处、Dock、菜单栏、启动台和小组件可打开当前目标的操作菜单。Finder、通讯录、邮件、地图、信息、音乐、备忘录、照片、提醒事项、Safari、股市、终端和 GitHub Desktop 的现有右键入口同时支持触屏长按。
+
+Chromium 触屏冒烟覆盖文件操作、桌面外壳、内置应用、GitHub 文件和提交等路径，同时验证拖动和输入控件。 [触屏冒烟](../../../apps/e2e/src/groups/mobile-context-menus.mjs)
 
 ## References
 

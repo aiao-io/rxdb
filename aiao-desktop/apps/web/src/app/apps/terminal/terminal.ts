@@ -22,8 +22,8 @@ import { RemoteTargets } from '../../services/remote-targets';
 import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
 import { ContextMenuTrigger } from '../../shared/context-menu-trigger';
-import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { clamp } from '../../shared/format';
+import type { ContextMenuRequest } from '../../shared/touch-context-menu';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { SHELL_HOME } from '../../vm/virtual-machine';
 import { TerminalTab } from './terminal-tab';
@@ -70,9 +70,9 @@ const FONT_MAX = 24;
           @if (renaming() !== i) {
             <button
               class="tm-tab"
-              (appContextMenu)="termMenu($event)"
               [attr.data-ti]="i"
               [class.on]="i === activeIndex()"
+              (appContextMenu)="termMenu($event)"
               (click)="activeIndex.set(i)"
               (dblclick)="startRename(i)"
               type="button"

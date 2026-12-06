@@ -14,9 +14,9 @@ import { PopoverCloseReason, PopoverComponent, PopoverService } from '../service
 import { SystemState } from '../services/system-state';
 import { WindowManager } from '../services/window-manager';
 import { ContextMenuTrigger } from '../shared/context-menu-trigger';
-import type { ContextMenuRequest } from '../shared/touch-context-menu';
 import { Icon } from '../shared/icon';
 import { BatteryIcon } from '../shared/status-glyphs';
+import type { ContextMenuRequest } from '../shared/touch-context-menu';
 
 /** 鼠标按下之后这段时间（毫秒）内到达的同一个标题的 `click` 是同一次按下的尾声（读屏的「按下」会连发 mousedown 与 click）。 */
 const PRESS_ECHO_MS = 600;

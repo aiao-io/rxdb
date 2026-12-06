@@ -497,8 +497,8 @@
                   class="gd-menu-row"
                   [attr.aria-current]="branch.current ? 'true' : null"
                   [class.gh-branch-row-current]="branch.current"
-                  (click)="checkout(branch.name)"
                   (appContextMenu)="openContextMenu($event, { kind: 'branch', name: branch.name })"
+                  (click)="checkout(branch.name)"
                   (keydown.shift.f10)="openContextMenu($event, { kind: 'branch', name: branch.name })"
                   type="button"
                 >
@@ -690,9 +690,9 @@
                   <button
                     class="gh-file-select"
                     [attr.data-file-path]="file.path"
-                    data-context-menu-target
                     [class.selected]="selectedPath() === file.path"
                     (click)="selectFile(file.path, entry)"
+                    data-context-menu-target
                     type="button"
                   >
                     <span
@@ -856,8 +856,8 @@
                   <button
                     class="gh-history-select"
                     [attr.aria-current]="selectedCommit()?.oid === commit.oid"
-                    (click)="selectCommit(commit.oid)"
                     (appContextMenu)="openCommitMenu($event, commit.oid)"
+                    (click)="selectCommit(commit.oid)"
                     (keydown.shift.f10)="openCommitMenu($event, commit.oid)"
                     aria-haspopup="menu"
                     tabindex="0"
@@ -1389,6 +1389,7 @@
       role="button"
       tabindex="0"
     ></div>
+    <!-- 触屏面板没有可用命令时，由 FocusTrap 聚焦容器。 -->
     <div
       class="gd-menu gh-context-menu"
       [appFocusTrap]="!!menu.touchAnchor"
@@ -1398,7 +1399,8 @@
       [class.gh-context-sheet]="menu.touchAnchor"
       [style.left.px]="menu.x"
       [style.top.px]="menu.y"
-      (keydown.escape)="closeContextMenu()"
+      (keydown.escape)="$event.stopPropagation(); closeContextMenu()"
+      tabindex="-1"
     >
       @if (menu.kind === 'file') {
         @let entry = statusEntryForPath(menu.path);

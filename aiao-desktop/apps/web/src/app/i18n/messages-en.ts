@@ -1519,6 +1519,7 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'shell.dock.options': 'Options',
   'shell.dock.positionBottom': 'Bottom',
   'shell.dock.positionLeft': 'Left',
+  'shell.dock.actions': 'Dock actions',
   'shell.dock.positionOnScreen': 'Position on Screen',
   'shell.dock.positionRight': 'Right',
   'shell.dock.quit': 'Quit',
