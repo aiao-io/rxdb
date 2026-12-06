@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 游戏生命周期取证修正
+
+Chromium 冒烟不再直接向真实游戏或替身的 `saltlineDesktop.setVisible` 写入状态。只通过桌面控件操作，独立检测帧数、音频、采样期间的短暂恢复和原文档身份；报告区分真实帧路径与 CI 替身路径。E2E 工具测试 **113/113**、lint 零警告。固定 `main-KGZ43KY7.js` 的真实路径零重试：窗口行为 **12/12**，真实启动检查失败，未运行生命周期断言。启用替身的对照轮仍须先启动真游戏，超过 300 秒时未得到生命周期结果；不能计作替身或真实帧通过。旧逻辑对照也超过 300 秒。[逐轮回执及源码边界](evidence/2026-12-06/saltline-readonly-lifecycle-recheck.json)。
+
 ## 2026-12-06 登录壁纸合入后的定向复验与 Mac 拖出候选
 
 固定 `15ad5e31d` 并用独立依赖目录构建，Web 入口 `main-KGZ43KY7.js` 和本地 Aiao Code 入口 `main-C2TGMFQA.js` 均生成。冷缓存直接下载两份 Python wheel 时因 CDN 连接超时／DNS 查询失败中止；使用按同一清单核过摘要的本机缓存后，原资源准备任务和构建通过。Chromium 定向 **4/5**、零重试：壁纸及键盘提前登录、触屏菜单、文档与磁盘／终端通过；`game` 超过整组 300 秒门槛，未取得游戏断言结果。不能把这次超时归因于上一轮的 Apple 菜单，也不计作产品总门禁或全仓通过。[构建指纹及逐组结果](evidence/2026-12-06/wallpaper-merge-directed-product-smoke.json)。
