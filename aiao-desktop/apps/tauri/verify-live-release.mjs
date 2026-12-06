@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { releaseUrl } from './package.mjs';
+import { releaseManifestEndpoints, releaseUrl } from './package.mjs';
 import { manifestPairSha256, sha256 } from './release-manifest-fingerprint.mjs';
 
 const format = 'aiao-desktop.native-release-conformance';
@@ -33,6 +33,7 @@ function localPublication(latestBytes, installerBytes) {
   const installers = localManifest(installerBytes, 'installers');
   assert.equal(latest.version, installers.version, 'Versions differ between local manifests.');
   releaseUrl(installers.source);
+  const endpoints = releaseManifestEndpoints(installers.endpoints?.latest, installers.endpoints?.installers);
   const platforms = Object.keys(installers.platforms);
   assert(
     platforms.length > 0 &&
@@ -58,7 +59,7 @@ function localPublication(latestBytes, installerBytes) {
     );
     return { platform, url: releaseUrl(installer.url).href, bytes: installer.bytes, sha256: installer.sha256 };
   });
-  return { version: latest.version, assets };
+  return { version: latest.version, endpoints, assets };
 }
 
 async function compareResponse(fetchImpl, url, label, expected, timeout) {
@@ -99,24 +100,36 @@ export async function verifyLiveRelease({
   );
   const pair = manifestPairSha256(latest, installers);
   assert(pair === expectedManifestPairSha256, 'Local manifest pair SHA-256 does not match the release receipt.');
-  const endpoints = { latest: releaseUrl(latestUrl).href, installers: releaseUrl(installersUrl).href };
-  const { version, assets } = localPublication(latest, installers);
-  const manifests = {
-    latest: await compareResponse(fetchImpl, endpoints.latest, 'latest manifest', fingerprint(latest), manifestTimeout),
-    installers: await compareResponse(
-      fetchImpl,
-      endpoints.installers,
-      'installers manifest',
-      fingerprint(installers),
-      manifestTimeout
-    )
-  };
+  const requested = releaseManifestEndpoints(latestUrl, installersUrl);
+  const { version, endpoints, assets } = localPublication(latest, installers);
+  assert(
+    requested.latest === endpoints.latest,
+    'The latest manifest URL does not match the approved publication endpoint.'
+  );
+  assert(
+    requested.installers === endpoints.installers,
+    'The installers manifest URL does not match the approved publication endpoint.'
+  );
+  const manifests = new Map();
+  for (const [label, body] of [
+    ['latest', latest],
+    ['installers', installers]
+  ]) {
+    const url = endpoints[label];
+    const result = await compareResponse(fetchImpl, url, `${label} manifest`, fingerprint(body), manifestTimeout);
+    manifests.set(label, { url, ...result });
+  }
   const verified = new Map();
   for (const { platform, url, bytes, sha256 } of assets) {
     const result = await compareResponse(fetchImpl, url, `${platform} installer`, { bytes, sha256 }, installerTimeout);
     verified.set(platform, result);
   }
-  return { version, manifestPairSha256: pair, manifests, installers: Object.fromEntries(verified) };
+  return {
+    version,
+    manifestPairSha256: pair,
+    manifests: Object.fromEntries(manifests),
+    installers: Object.fromEntries(verified)
+  };
 }
 
 if (import.meta.main) {

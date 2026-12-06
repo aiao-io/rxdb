@@ -22,11 +22,13 @@ async function fixture(t) {
   const file = join(root, 'Aiao-Desktop_0.2.0_arm64.dmg');
   const source = 'https://download.example.test/desktop';
   const url = `${source}/${basename(file)}`;
+  const latestUrl = `${source}/latest.json`;
   await writeFile(file, installer);
   await writeFile(`${file}.sig`, ` ${signature}\n`);
   const input = {
     version: '0.2.0',
     source,
+    installersUrl: `${source}/installers.json`,
     platforms: { 'darwin-aarch64': { file: basename(file), url, approvedSha256 } }
   };
   const inputPath = join(root, 'release-input.json');
@@ -35,10 +37,11 @@ async function fixture(t) {
     input,
     file,
     output,
-    async generate(key = publicKey, destination = output) {
+    latestUrl,
+    async generate(key = publicKey, destination = output, endpoint = latestUrl) {
       await writeFile(inputPath, JSON.stringify(input));
       return exec(process.execPath, [script, inputPath, destination], {
-        env: { ...process.env, AIAO_DESKTOP_UPDATE_PUBLIC_KEY: key }
+        env: { ...process.env, AIAO_DESKTOP_UPDATE_PUBLIC_KEY: key, AIAO_DESKTOP_UPDATE_ENDPOINT: endpoint }
       });
     }
   };
@@ -66,6 +69,7 @@ test('验签成功后为同一安装器生成更新清单和公开完整性信�
   assert.deepEqual(installers, {
     version: '0.2.0',
     source: release.input.source,
+    endpoints: { latest: release.latestUrl, installers: release.input.installersUrl },
     platforms: {
       'darwin-aarch64': { url, sha256: '8f656532054be444809b855027a4c0bd6f58df5e07ec0877d9796ff41cf96018', bytes: 38 }
     }
@@ -210,4 +214,18 @@ test('拒绝带空片段的发布页与安装器 URL，不写出清单', async t
     asset.url += '#';
     await rejectRelease(release, /fragment/u);
   });
+});
+
+test('官方清单地址缺失、不安全或指向同一资源时，在验签产物之前失败', async t => {
+  const release = await fixture(t);
+  const installersUrl = release.input.installersUrl;
+  await rm(`${release.file}.sig`);
+  for (const endpoint of ['', 'http://download.example.test/latest.json', `${release.latestUrl}#`]) {
+    await assert.rejects(release.generate(publicKey, release.output, endpoint), /update endpoint|HTTPS/iu);
+    await assert.rejects(access(release.output), { code: 'ENOENT' });
+  }
+  for (const url of [undefined, installersUrl.replace('https:', 'http:'), `${installersUrl}#`, release.latestUrl]) {
+    release.input.installersUrl = url;
+    await rejectRelease(release, /installers.*(URL|required|endpoint)|HTTPS|distinct/iu);
+  }
 });

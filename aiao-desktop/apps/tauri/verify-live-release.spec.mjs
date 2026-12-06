@@ -15,7 +15,12 @@ function publication() {
   const files = new Map();
   const requests = [];
   const latest = { version: '0.2.0', platforms: {} };
-  const installers = { version: latest.version, source: base, platforms: {} };
+  const installers = {
+    version: latest.version,
+    source: base,
+    endpoints: { latest: latestUrl, installers: installersUrl },
+    platforms: {}
+  };
   for (const [platform, filename] of Object.entries(platforms)) {
     const url = `${base}/${latest.version}/${filename}`;
     const body = Buffer.from(`${platform} fixture`);
@@ -47,8 +52,8 @@ test('对账两份线上清单和所有安装包，只读下载并锁定摘要�
   assert.equal(receipt.version, '0.2.0');
   assert.equal(receipt.manifestPairSha256, input.expectedManifestPairSha256);
   assert.deepEqual(receipt.manifests, {
-    latest: { bytes: input.latest.length, sha256: sha256(input.latest) },
-    installers: { bytes: input.installers.length, sha256: sha256(input.installers) }
+    latest: { url: latestUrl, bytes: input.latest.length, sha256: sha256(input.latest) },
+    installers: { url: installersUrl, bytes: input.installers.length, sha256: sha256(input.installers) }
   });
   assert.deepEqual(
     receipt.installers,
@@ -128,6 +133,30 @@ test('未提供准确的生成阶段摘要时，在任何网络请求前失败',
     const { input, requests } = publication();
     input.expectedManifestPairSha256 = value;
     await assert.rejects(verifyLiveRelease(input), /manifest pair SHA-256.*(does not match|invalid)/iu);
+    assert.deepEqual(requests, []);
+  }
+});
+
+test('即使替代地址提供完全相同的文件，也不发请求：更新地址及公开清单地址都必须等于批准值', async () => {
+  for (const [field, replacement] of [
+    ['latestUrl', 'https://mirror.example.test/desktop/latest.json'],
+    ['installersUrl', `${base}/archive/installers.json`],
+    ['latestUrl', `${latestUrl}?channel=rehearsal`]
+  ]) {
+    const { input, files, requests } = publication();
+    files.set(replacement, files.get(input[field]));
+    input[field] = replacement;
+    await assert.rejects(verifyLiveRelease(input), /does not match the approved publication endpoint/iu);
+    assert.deepEqual(requests, []);
+  }
+});
+
+test('没有绑定地址的历史清单或配置同一地址的清单，不能用于正式更新源验收', async () => {
+  for (const endpoints of [undefined, { latest: latestUrl }, { latest: latestUrl, installers: latestUrl }]) {
+    const { input, installers, requests } = publication();
+    input.installers = json({ ...installers, endpoints });
+    input.expectedManifestPairSha256 = pin(input);
+    await assert.rejects(verifyLiveRelease(input), /endpoint/iu);
     assert.deepEqual(requests, []);
   }
 });

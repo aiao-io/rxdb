@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { lstat, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { releaseUrl } from './package.mjs';
+import { releaseManifestEndpoints, releaseUrl } from './package.mjs';
 import { manifestPairSha256 } from './release-manifest-fingerprint.mjs';
 
 const extensions = new Map([
@@ -44,12 +44,13 @@ async function packageEntry(platform, artifact, version, directory) {
   return { platform, asset: { url: url.href, signature }, installer: { url: url.href, ...checks } };
 }
 
-async function assembleRelease({ version, source, platforms }, directory) {
+async function assembleRelease({ version, source, installersUrl, platforms }, directory) {
   if (!process.env.AIAO_DESKTOP_UPDATE_PUBLIC_KEY?.trim())
     throw new Error('Set AIAO_DESKTOP_UPDATE_PUBLIC_KEY to the Tauri signer public key used by the app.');
   if (typeof version !== 'string' || !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/u.test(version))
     throw new Error('Set the stable installer version as major.minor.patch.');
   releaseUrl(source);
+  const endpoints = releaseManifestEndpoints(process.env.AIAO_DESKTOP_UPDATE_ENDPOINT?.trim(), installersUrl);
   const entries = Object.entries(platforms ?? {});
   if (!entries.length) throw new Error('Provide at least one signed installer.');
   const items = [];
@@ -59,6 +60,7 @@ async function assembleRelease({ version, source, platforms }, directory) {
     installers: {
       version,
       source,
+      endpoints,
       platforms: Object.fromEntries(items.map(({ platform, installer }) => [platform, installer]))
     }
   };

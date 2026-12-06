@@ -11,6 +11,15 @@ export function releaseUrl(value) {
   return url;
 }
 
+/** 正式发布的两个清单地址必须锁定为不同的 HTTPS 资源。 */
+export function releaseManifestEndpoints(latest, installers) {
+  if (!latest || !installers)
+    throw new Error('Both the update endpoint and the installers manifest endpoint are required.');
+  const endpoints = { latest: releaseUrl(latest).href, installers: releaseUrl(installers).href };
+  if (endpoints.latest === endpoints.installers) throw new Error('The two publication endpoints must be distinct.');
+  return endpoints;
+}
+
 function isUpdatePublicKey(key) {
   const wrapped = Buffer.from(key, 'base64');
   if (wrapped.toString('base64') !== key || !isUtf8(wrapped)) return false;
