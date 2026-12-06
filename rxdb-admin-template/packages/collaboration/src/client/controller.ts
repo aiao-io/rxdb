@@ -3797,7 +3797,11 @@ export class CollaborationController extends EventTarget {
     this.changed();
   }
   /** 需要重新载入的条目事实：此设备上这个工作台各分支本机记录里的 ↑N 之和与有修改的分支名；损坏的是当前分支时带上它。 */
-  private reloadFacts(fault: LocalCopyFault, userId: string, workspace: SpaceKey): LocalCopyFacts {
+  private reloadFacts(
+    fault: LocalCopyFault,
+    userId: string,
+    workspace: SpaceKey
+  ): Extract<LocalCopyFacts, { subkind: 'reload' }> {
     const entries = this.tasks.ledger.list(userId).filter(entry => sameSpace(entry.context, workspace));
     const pending = entries.filter(entry => entry.unpushed > 0);
     const open = this.task;
