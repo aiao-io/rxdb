@@ -2677,8 +2677,12 @@ export class CollaborationController extends EventTarget {
     const team = shared && shared.revision < revision ? await this.current(this.loadTeam(workspace), epoch) : shared;
     const now = this.snapshot;
     if (!now || epoch !== this.generation || now.revision >= revision) return;
-    if (team) this.adopt({ ...team, revision });
-    else
+    if (team) {
+      this.adopt({ ...team, revision });
+      // 详情的审批进度按团队页里的成员与策略推导：团队页重读期间按旧团队页读到的详情再过期一次，下次读取按新团队页重算
+      // （ADMIN-US-272 AC#2：成员退出后，他此前的批准在停着的变更请求页上不再计数）
+      if (detailKinds.some(kind => kinds.has(kind))) this.details.invalidate();
+    } else
       this.adopt({
         ...now,
         revision,

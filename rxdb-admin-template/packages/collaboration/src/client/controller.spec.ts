@@ -3378,6 +3378,47 @@ describe('Realtime 失效通知按修订号推进，只重读变化的部分（A
     detail.mockResolvedValue(detailFor('pr', ['cand', 'newer']));
     await vi.waitFor(() => expect(controller.prDetail('pr')?.candidates).toHaveProperty('newer'));
   });
+  it('成员变化时，团队页重读期间按旧成员读到的详情在新团队页落地后再过期一次，审批进度按新成员重算（ADMIN-US-272 AC#2：退出者此前的批准不再计数）', async () => {
+    const { controller, signal, revision, team } = await joined();
+    const alice = controller.snapshot!.members[0];
+    controller.snapshot = {
+      ...controller.snapshot!,
+      prs: [openPr('pr')],
+      members: [alice, { ...alice, id: 'bob', email: 'bob@example.com' }]
+    };
+    const memberIds: string[][] = [];
+    vi.spyOn(controller.reader, 'prDetail').mockImplementation(async (_, pr, data) => {
+      memberIds.push(data.members.map(member => member.id));
+      return detailFor(pr.id);
+    });
+    controller.prDetail('pr');
+    await vi.waitFor(() => expect(memberIds).toHaveLength(1));
+    await vi.waitFor(() => expect(controller.prDetail('pr')).toBeDefined());
+    const leaver = 'bob';
+    // 团队页晚到：通知到达后、新团队页落地之前，界面重绘读到的详情仍按旧成员推导
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => (release = resolve));
+    team.mockImplementation(async () => {
+      await gate;
+      return teamPageOf({
+        ...controller.snapshot!,
+        revision: revision + 1,
+        members: controller.snapshot!.members.filter(member => member.id !== leaver)
+      });
+    });
+    signal({ revision: revision + 1, kinds: ['members', 'audit'] });
+    await vi.waitFor(() => expect(team).toHaveBeenCalled());
+    controller.prDetail('pr');
+    await vi.waitFor(() => expect(memberIds).toHaveLength(2));
+    expect(memberIds[1]).toContain(leaver);
+    release();
+    await vi.waitFor(() => expect(controller.snapshot!.revision).toBe(revision + 1));
+    // 新团队页落地之后：详情按新成员重读一次（界面重绘时读取）
+    await vi.waitFor(() => {
+      controller.prDetail('pr');
+      expect(memberIds.at(-1)).not.toContain(leaver);
+    });
+  });
   it('通知点到一条变更请求时，同一条分支上其余各条的详情一并过期、下次读取时在后台重读（ADMIN-US-262 AC#13：拦截项按分支判定）；别的分支上的不动', async () => {
     const { controller, signal, revision } = await joined();
     controller.snapshot = {
