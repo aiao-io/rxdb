@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 更新指引候选合并后的全仓 affected
+
+`4887ea308` 相对已拉取的 `origin/main` `39ad3a50b` 串行执行 `pnpm test-all`，退出 **0**，通过，覆盖 113 个项目、33 个依赖任务，本机缓存 415/462 项；桌面 Chromium **77/77**，1 次组内重试。[实际终态与日志摘要](evidence/2026-12-06/workspace-affected-update-guidance-candidate.json)。只绑定这对提交，不替代产品聚合、正式发行或原生和异机实测。 验证结束后快进到远端产品分支 `f84bcf24a`，没有冲突；其变更另验。
+
 ## 2026-12-06 更新指引候选的本机双来源隔离
 
 `main-2EYMPIV3.js` 在同一 Chromium 上验证两个隔离回环来源，通过（退出 **0**）。实际导航响应 **6/6** 与冻结入口摘要一致；文件夹、文件正文、备忘录和外观的归属与隔离检查 **14/14**。此测试阻止 Service Worker，只验证来源存储边界，不冒充线上双域、PWA 或原生／异机验收；没有上传。[请求与存储实测](evidence/2026-12-06/web-update-guidance-local-domains.json)。
