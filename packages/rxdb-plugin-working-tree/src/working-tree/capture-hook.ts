@@ -35,6 +35,7 @@ import type {
   TransactionExecutor,
   TransactionFun,
   WorkingTreeCaptureHook,
+  WorkingTreeWritePreconditionCheck,
   WorkingTreeCaptureMountTarget,
   WorkingTreeWriteHost,
   WriteEntrance
@@ -61,6 +62,8 @@ import { buildDatabaseVersionedDomain, type PhysicalTableNameSource } from './da
 import { gateExternalNotify } from './external-notify-gate.js';
 import { applyRawWriteJudgment } from './raw-write-judgment.js';
 import type { VersionedDomain } from './versioned-domain.js';
+import type { ActiveBranchToken } from './write-entry.js';
+import { assertWorkingTreeWritePreconditions } from './write-preconditions.js';
 import {
   classifyWriteEntrance,
   WorkingTreeWriteRejectedError,
@@ -271,6 +274,16 @@ const recordConsumedChanges = async (executor: TransactionExecutor, watermark: n
   const rows = await readChangesAfter(executor, watermark);
   for (const row of rows) consumed.add(row.id);
 };
+
+/**
+ * 写入前置条件核对时读到的激活令牌，按事务分格（US-333）
+ *
+ * @remarks
+ * 核对与捕获在同一个事务里：核对排在业务写之前读一次令牌，捕获在业务写之后要的正是同一个令牌。
+ * 事务独占期间切换插不进来，两次读必然相等，第二次纯属多余——AC#12 要求令牌只读一次。
+ * 键是事务身份本身，格子随事务对象一起消失；没带预期分支的写不登记，捕获照旧现读。
+ */
+const CHECKED_BRANCH_TOKENS = new WeakMap<TransactionExecutor, ActiveBranchToken>();
 
 /**
  * 拆 `namespace:entity` 形式的限定名
@@ -528,6 +541,17 @@ export class WorkingTreeCaptureRuntime implements WorkingTreeCaptureHook {
   }
 
   /**
+   * @inheritDoc
+   *
+   * @remarks
+   * 判据整段在 `write-preconditions.ts`。核对预期分支时读到的令牌登记给本事务，{@link #capture} 复用它，不再二次现读。
+   */
+  async assertWritePreconditions(executor: TransactionExecutor, check: WorkingTreeWritePreconditionCheck): Promise<void> {
+    const token = await assertWorkingTreeWritePreconditions(executor, check);
+    if (token) CHECKED_BRANCH_TOKENS.set(executor, token);
+  }
+
+  /**
    * 取出本次写的入口，没有声明就拒绝
    *
    * @param executor - 事务内调用时的作用域键；适配器级调用传 `undefined`
@@ -593,7 +617,7 @@ export class WorkingTreeCaptureRuntime implements WorkingTreeCaptureHook {
     const capturing = decided.filter(item => item.decision.kind === 'capture');
     const first = capturing[0];
     if (!first || first.decision.kind !== 'capture') return 0;
-    const token = await readActiveBranchToken(executor);
+    const token = CHECKED_BRANCH_TOKENS.get(executor) ?? (await readActiveBranchToken(executor));
     // 本事务的变更都该记在本实例的当前分支上（US-314 B1.4）。记在别的分支名下，说明有写落到了不属于本实例
     // 那套表的表里（比如可写检出位的表集漏登记了版本化实体）：捕获进本分支的工作树就是一笔错账，只能拒绝。
     const foreign = capturing.find(

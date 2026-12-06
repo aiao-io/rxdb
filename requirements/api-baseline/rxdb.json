@@ -2850,7 +2850,31 @@
         "kind": "type"
       },
       {
+        "name": "WorkingTreeExpectedBranch",
+        "kind": "type"
+      },
+      {
+        "name": "WorkingTreePreconditionedWrite",
+        "kind": "type"
+      },
+      {
+        "name": "WorkingTreeRecordBaseline",
+        "kind": "type"
+      },
+      {
         "name": "WorkingTreeWriteHost",
+        "kind": "type"
+      },
+      {
+        "name": "WorkingTreeWriteOperation",
+        "kind": "type"
+      },
+      {
+        "name": "WorkingTreeWritePreconditionCheck",
+        "kind": "type"
+      },
+      {
+        "name": "WorkingTreeWritePreconditions",
         "kind": "type"
       },
       {

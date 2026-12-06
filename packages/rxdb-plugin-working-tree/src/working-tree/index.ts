@@ -93,3 +93,4 @@ export * from './working-tree-commands.js';
 export * from './working-tree-commit-event.js';
 export * from './write-entry-matrix.js';
 export * from './write-entry.js';
+export * from './write-preconditions.js';

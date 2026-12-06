@@ -38,6 +38,10 @@
         "kind": "value"
       },
       {
+        "name": "assertWorkingTreeWritePreconditions",
+        "kind": "value"
+      },
+      {
         "name": "BranchNotMaterializedError",
         "kind": "both"
       },
@@ -72,6 +76,10 @@
       {
         "name": "CapturedWrite",
         "kind": "type"
+      },
+      {
+        "name": "captureWorkingTreeWriteBaseline",
+        "kind": "value"
       },
       {
         "name": "ChangeCaptureSource",
@@ -690,6 +698,22 @@
         "kind": "type"
       },
       {
+        "name": "WorkingTreeRecordBaselineChangedError",
+        "kind": "both"
+      },
+      {
+        "name": "WorkingTreeRecordConflict",
+        "kind": "type"
+      },
+      {
+        "name": "WorkingTreeRecordConflictReason",
+        "kind": "type"
+      },
+      {
+        "name": "WorkingTreeRecordFieldConflict",
+        "kind": "type"
+      },
+      {
         "name": "WorkingTreeReplayCorruptionError",
         "kind": "both"
       },
@@ -1055,6 +1079,10 @@
       },
       {
         "name": "workingTreeSwitchWindowConformanceSuite",
+        "kind": "value"
+      },
+      {
+        "name": "workingTreeWritePreconditionsConformanceSuite",
         "kind": "value"
       },
       {
