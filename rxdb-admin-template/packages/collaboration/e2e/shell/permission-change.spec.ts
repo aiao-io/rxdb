@@ -633,8 +633,8 @@ test('降为只读后绕过界面：推送、合并与改角色命令逐一被�
   await createRecord(page, '资产分类', { 分类名: '已推送' });
   await pushBranch(page);
   await createRecord(page, '资产分类', { 分类名: '未推送' });
-  // 本页不知道已被降权，照常发出推送
-  realtime.mute();
+  // 本页不知道已被降权，照常发出推送：连周期核对的工作区行一起钉住，否则整轮负载下本页先查到降权、推送按钮停用，推送发不出去
+  realtime.mute({ pinWorkspaceRow: true });
   await setEditorPermissions(browser, baseURL, fixture, ['read']);
   const before = await spaceSnapshot(page, stack, space);
   await expect(await pushRound(page)).toHaveAttribute('data-kind', 'failure');

@@ -386,6 +386,8 @@ test(
     ] as const) {
       await login(page, fixture.accounts[role]);
       await enterWorkbench(page);
+      // 站点根落到概览（ADMIN-US-247 AC#10）：经侧栏进入第一个实体页
+      await openView(page, '分支');
       await expect(editor(page).locator('canvas').first()).toBeVisible();
       const notice = page.getByTestId('space-entity-readonly');
       await expect(notice).toContainText(t(label));
@@ -601,6 +603,8 @@ test(
     const release = await failGrants(page);
     await login(page, fixture.accounts.editor);
     await enterWorkbench(page);
+    // 站点根落到概览（ADMIN-US-247 AC#10）：经侧栏进入第一个实体页
+    await openView(page, '分支');
     await expect(editor(page).locator('canvas').first()).toBeVisible();
     await expect(writeBlocked(page)).toHaveText(t('还没取到授权：暂时不能新增、编辑或删除'));
     await expect(page.getByTestId('space-entity-readonly')).toHaveCount(0);

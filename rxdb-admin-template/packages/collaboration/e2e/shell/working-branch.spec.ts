@@ -131,6 +131,8 @@ test('只读成员：芯片只显示「主干」，实体页没有写入口，�
   await login(page, fixture.accounts.viewer);
   await enterWorkbench(page);
   await expect(chip(page)).toHaveAttribute('data-branch-state', 'trunk');
+  // 站点根落到概览（ADMIN-US-247 AC#10）：经侧栏进入第一个实体页
+  await openView(page, '分支');
   await expect(editor(page).locator('canvas').first()).toBeVisible();
   await expect(editor(page).getByRole('button', { name: t('+ 新增'), exact: true })).toHaveCount(0);
   await expect(badge(page)).toHaveCount(0);
