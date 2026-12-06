@@ -64,6 +64,11 @@ export function verifyOfflineEvidence(directory, pinnedEvidence) {
   const bundle = read('candidate.json');
   const pinned = readReceipt(pinnedEvidence);
   validateCandidate(bundle, pinned.data?.bundle);
+  assert.equal(
+    receiptSha256['candidate.json'],
+    pinned.data.candidateReceiptSha256,
+    'The candidate receipt digest does not match the pin.'
+  );
   const windows = ['first', 'reopen'].map(phase => {
     const start = networkTime(read(`${phase}.start-network.json`));
     const end = networkTime(read(`${phase}.end-network.json`));

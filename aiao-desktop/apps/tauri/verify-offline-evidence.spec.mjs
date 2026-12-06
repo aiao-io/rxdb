@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -13,6 +14,8 @@ const candidate = {
   binarySha256: 'a'.repeat(64),
   codeResourcesSha256: 'b'.repeat(64)
 };
+const candidateBytes = bundle => `${JSON.stringify(bundle, null, 2)}\n`;
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const at = seconds => new Date(Date.UTC(2026, 11, 5, 12, 0, seconds)).toISOString();
 const network = seconds => ({
   at: at(seconds),
@@ -37,9 +40,12 @@ function fixture(t) {
   const receipt = join(root, 'bundle-evidence.json');
   const run = join(root, 'run');
   const put = (name, data) => writeFileSync(join(run, name), JSON.stringify(data));
-  writeFileSync(receipt, JSON.stringify({ bundle: candidate }));
+  const candidateReceiptSha256 = sha256(candidateBytes(candidate));
+  const pin = digest => writeFileSync(receipt, JSON.stringify({ bundle: candidate, candidateReceiptSha256: digest }));
+  pin(candidateReceiptSha256);
   mkdirSync(run);
-  put('candidate.json', candidate);
+  const putCandidate = bundle => writeFileSync(join(run, 'candidate.json'), candidateBytes(bundle));
+  putCandidate(candidate);
   for (const [phase, start, end] of [
     ['first', 1, 3],
     ['reopen', 4, 6]
@@ -49,11 +55,11 @@ function fixture(t) {
     put(`${phase}.exit.json`, { code: 0, signal: null });
     put(`${phase}.workspace.json`, snapshot);
   }
-  return { run, receipt, put };
+  return { run, receipt, put, putCandidate, pin, candidateReceiptSha256 };
 }
 
 test('将两轮完整回执绑定到指定候选，只确认自动证据，不声明真实界面验收', t => {
-  const { run, receipt, put } = fixture(t);
+  const { run, receipt, put, candidateReceiptSha256 } = fixture(t);
   put('first.app.log', 'Not a receipt; do not read or include.');
   const report = verifyOfflineEvidence(run, receipt);
   assert.deepEqual(report.bundle, candidate);
@@ -63,7 +69,7 @@ test('将两轮完整回执绑定到指定候选，只确认自动证据，不�
     { start: at(4), end: at(6) }
   ]);
   assert.equal(Object.keys(report.receiptSha256).length, 9);
-  assert.match(report.receiptSha256['candidate.json'], /^[\da-f]{64}$/u);
+  assert.equal(report.receiptSha256['candidate.json'], candidateReceiptSha256);
   assert.equal(report.receiptSha256['first.app.log'], undefined);
   assert.equal(report.manualAcceptance, 'not-verified');
 });
@@ -73,15 +79,30 @@ test('白窗修复版的离线交接使用当前 Mach-O 指纹，拒绝同版本
     fileURLToPath(new URL(`../../requirements/evidence/2026-12-06/${name}.json`, import.meta.url));
   const recent = evidence('macos-offline-kit-inactive-window-candidate');
   const historical = evidence('macos-offline-kit-maps-streamline-candidate');
-  const { run, put } = fixture(t);
+  const { run, putCandidate } = fixture(t);
   const currentBundle = {
     ...candidate,
     binarySha256: 'dbf4294b57ae79f16473a39df715318e3210feb52b746ff8091ee2a584893462',
     codeResourcesSha256: 'c746a51fae4cbb89cf2ff7a713f8a0368bb33f6c446ec3a059bf2453a120c263'
   };
-  put('candidate.json', currentBundle);
+  putCandidate(currentBundle);
   assert.deepEqual(verifyOfflineEvidence(run, recent).bundle, currentBundle);
   assert.throws(() => verifyOfflineEvidence(run, historical), /pinned bundle evidence/u);
+});
+
+test('拒绝缺失或错误的候选回执摘要', t => {
+  const { run, receipt, pin } = fixture(t);
+  const verify = () => verifyOfflineEvidence(run, receipt);
+  for (const digest of [undefined, '', '0'.repeat(64)]) {
+    pin(digest);
+    assert.throws(verify, /candidate receipt digest/iu);
+  }
+});
+
+test('拒绝内容相同但原始字节不同的候选回执', t => {
+  const { run, receipt, put } = fixture(t);
+  put('candidate.json', candidate);
+  assert.throws(() => verifyOfflineEvidence(run, receipt), /candidate receipt digest/iu);
 });
 
 test('拒绝候选摘要不同、回执缺失、联网、时间倒序以及异常退出', t => {

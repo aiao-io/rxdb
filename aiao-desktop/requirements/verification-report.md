@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 Mac 整机断网回执绑定到交接原件
+
+最终验收和预检现在使用同一预锁定的 `candidateReceiptSha256`。新增两项回归起初为红；修复后缺失或错误的摘要、JSON 内容相同但字节不同的副本都被拒绝，Tauri 工具 **96/96**、lint 与需求门禁通过。实际预留套件验签通过，HOME 仍为空；实跑最终验证在缺失首轮网络回执处退出 **1**。未启动应用、未断网，不计实机验收。[测试与实际留空回执](evidence/2026-12-06/macos-offline-final-receipt-binding.json)。
+
 ## 2026-12-06 备忘录与 Dock 合并候选嵌入真实 Aiao Code
 
 冻结 `ea0300d89` 的 `main-PAKCHRAE.js` 用无头 Chromium 嵌入 `https://vscode.aiao.io`：**9/9**，工作台、终端、窗口操作及重开项目均通过，无桌面、应用控制台或页面错误。回环桌面入口返回 200，无重定向，响应摘要与 638 文件的锁定候选一致。[实测回执](evidence/2026-12-06/web-notes-dock-live-aiao-code.json)。未发布桌面，不代替发布后的双域验收、产品聚合、原生或 Windows 验收。
