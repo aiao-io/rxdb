@@ -66,6 +66,7 @@ function source(initial: Partial<SyncReasonState> = {}) {
         pushDisabledReason: syncDisabledReason('push', reasons),
         pullDisabledReason: syncDisabledReason('pull', reasons),
         mainAction: null,
+        quotaNearLimit: [],
         push,
         pull,
         check,

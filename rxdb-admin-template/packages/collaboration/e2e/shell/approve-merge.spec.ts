@@ -693,7 +693,8 @@ test('排除名单的第四类与管理员作者（ADMIN-US-263 AC#7）：在甲
         prId: ding.id,
         reviewerId: reviewer.id,
         reason: '自己撤销',
-        expectedRevision: (await prRow(adminSide.page, fixture, ding.id)).revision
+        // 审核者在丁上的意见只有一条：撤销按那名审核者的意见修订号核对
+        expectedRevision: 1
       }
     ]
   ];

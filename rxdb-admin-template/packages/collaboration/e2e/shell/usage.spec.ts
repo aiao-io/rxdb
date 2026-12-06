@@ -402,6 +402,8 @@ test(
     expect(audit.length).toBeGreaterThanOrEqual(2);
     expect(audit.every(event => event.actor_id.startsWith('deploy:'))).toBe(true);
     await expect(quotaItem(bing.page)).toHaveCount(0, live);
+    // 主干在合并之后前进过：顶栏先是拉取时先拉取（D-26），再推送
+    await pullBranch(bing.page);
     await pushBranch(bing.page);
     await expect(quotaItem(tab)).toHaveCount(0, live);
     for (const side of [bing, mergerSide, reviewerSide]) await side.context.close();

@@ -141,6 +141,7 @@ function fakeWorkbench(initial: Partial<Scene> = {}) {
       pushDisabledReason: syncDisabledReason('push', scene),
       pullDisabledReason: syncDisabledReason('pull', scene),
       mainAction: null,
+      quotaNearLimit: [],
       push: commands.push,
       pull: commands.pull,
       check: async () => undefined,
