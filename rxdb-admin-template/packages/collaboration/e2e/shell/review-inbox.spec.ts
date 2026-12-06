@@ -795,7 +795,8 @@ test(
     const quota = Math.floor((used + 1) / 0.8);
     expect(used < quota * 0.8 && used + 1 >= quota * 0.8 && used + 1 < quota).toBe(true);
     await setQuota(page.request, space, { versions: quota, storage: null });
-    await mergedElsewhere(other.page, fixture, merger.id, '越线', insertCategory(`越线-${randomUUID().slice(0, 8)}`));
+    // 越线的这一次由丁合并：铺底都记在另一名管理员名下，个人份额（配额的 20%）留给丁
+    await mergedElsewhere(page, fixture, admin.id, '越线', insertCategory(`越线-${randomUUID().slice(0, 8)}`));
     // 丁发出的一份邀请被受邀人拒绝
     const invitation = await issueInvitation(page, space, invitee!.email);
     const guest = await accountContext(browser, baseURL, invitee!);
