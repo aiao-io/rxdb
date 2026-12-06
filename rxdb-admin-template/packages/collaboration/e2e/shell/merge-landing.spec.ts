@@ -524,7 +524,8 @@ test(
     await gate.getByTestId('merged-gate-continue').click();
     await expect(gate).toHaveCount(0);
     await expect(field(page, '分类名').locator('input')).toHaveValue('还没保存');
-    await syncGroup(page).getByTestId('sync-action').click();
+    // 表单是模态对话框：拉取被拦下——同步按钮在对话框之外、点不到，没有发起拉取，输入仍在、焦点留在表单里
+    await expect(syncGroup(page).getByTestId('sync-action').click({ timeout: 1000 })).rejects.toThrow();
     await expect(field(page, '分类名').locator('input')).toHaveValue('还没保存');
     await expect
       .poll(() => page.evaluate(() => !!document.activeElement?.closest('[role="dialog"], dialog')))

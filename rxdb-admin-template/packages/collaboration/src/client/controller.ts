@@ -1,4 +1,5 @@
 import { isNetworkError } from '@aiao/rxdb';
+import { renewEntityWriteExpectations } from '@aiao/rxdb-model';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { lineageOf } from '../approval.js';
 import type { SharedBranch, VersionDiff } from '../derive.js';
@@ -3261,6 +3262,9 @@ export class CollaborationController extends EventTarget {
     const task = this.task;
     // 遮罩在的期间离开了那条分支（切换、回到主干）：遮罩随之撤下
     if (this.gate?.reason === 'merged' && task?.context.taskId !== this.gate.branchId) this.gate = null;
+    // 遮罩在的期间这条分支上又存了修改（或推送、放弃清零了）：去向跟着此刻的未推送修改改写（AC#5、AC#7）
+    if (this.gate?.reason === 'merged' && task && this.gate.unpushed === settled(task))
+      this.gate = { ...this.gate, unpushed: !settled(task) };
     if (this.gate || this.spaceLoading || !task || task.nameSource === 'unnamed') return;
     const taskId = task.context.taskId;
     if (!this.branchMerged(taskId) || this.mergingHere.has(taskId)) return;
@@ -3597,7 +3601,7 @@ export class CollaborationController extends EventTarget {
     if (!user || !workspace) return;
     await this.loadSpace(workspace, user, ++this.generation);
   }
-  /** 重新载入的导出：编辑界面先卸载（导出要逐条切换分支），读完回到原分支再交回编辑界面。 */
+  /** 重新载入的导出：编辑界面先卸载（导出要逐条切换分支），读完回到原分支（导出自己切回）再交回编辑界面。 */
   private async exportForReload(scope: SpaceScope): Promise<ReloadExport> {
     const open = this.task;
     const schema = await this.loadSchema();
@@ -3606,7 +3610,8 @@ export class CollaborationController extends EventTarget {
     try {
       return await this.tasks.exportReload(scope, { schema, mirrorName: () => mirrorMoveName(Date.now()) });
     } finally {
-      if (open) this.showTask(await this.tasks.resume(open.context));
+      // 导出读完已回到原分支：只重读，不再切一次（再切会让另一个标签页里开着的表单按激活次数变了被拒）
+      if (open) this.showTask(await this.tasks.view(open.context));
     }
   }
   /**
@@ -3756,7 +3761,7 @@ export class CollaborationController extends EventTarget {
     if (this.gate?.reason === 'busy' && this.gate.remote) this.gate = null;
     if (stranded) return this.followStranded(stranded, turn?.branchId);
     // 没收到发起页的 `end`（被关掉或崩溃）时不知道它写没写过：按撤销边界推进了处理
-    await this.followSpace(turn?.branchId, turn ? turn.advanced : true);
+    await this.followSpace(turn?.branchId, turn ? turn.advanced : true, message.operation === 'repair');
     if (misplaced && !this.gate) {
       this.gate = misplaced;
       this.changed();
@@ -3791,8 +3796,11 @@ export class CollaborationController extends EventTarget {
    * 就关库重开、停到新位置并常驻提示；本页有未保存的输入就不动，遮罩换成 `moved`，给出切回与放弃输入并跟随两个出路。
    * @param position - 发起页结束时所在的平台分支；没收到它的 `end` 时为 undefined
    * @param advanced - 发起页的撤销边界推进了没有（`end` 里带来的；不是跟随另一页的独占段时为 true）
+   * @param repaired - 那一段是本机副本修复（ADMIN-US-236 的导出与搬到新分支）：它逐条切换分支读出或搬走误写，结束时回到原位置，本页的
+   *   表单就是为这条分支填的；位置没变时打开着的表单按此刻的激活次数重新记下预期分支，保存照常计入这条分支（AC#8）。用户的切换与往返
+   *   切换不算（ADMIN-US-250 AC#8，照样被写入前置条件拒绝）
    */
-  private async followSpace(position: string | null | undefined, advanced = true): Promise<void> {
+  private async followSpace(position: string | null | undefined, advanced = true, repaired = false): Promise<void> {
     const open = this.task;
     const database = this.tasks.database;
     const user = this.user;
@@ -3802,6 +3810,7 @@ export class CollaborationController extends EventTarget {
     // 否则下面关库重开、在新连接上读真实位置
     if (position === open.branchId || (position === undefined && this.unsavedInput)) {
       if (advanced) database.resetSessionState();
+      if (repaired && position === open.branchId) await renewEntityWriteExpectations(database.rxdb);
       // 位置没变，但另一页的独占段可能推进了这条分支之外的东西（拉取落地了主干版本，落后数变了）：重读任务状态，芯片与计数跟发起页
       // 一致（ADMIN-US-250 AC#3）
       if (position === open.branchId) await this.refreshTask();

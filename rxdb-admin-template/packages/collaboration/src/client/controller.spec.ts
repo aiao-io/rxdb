@@ -2447,6 +2447,16 @@ describe('已合并的分支：遮罩与拉取回到主干（ADMIN-US-235 步骤
     controller.changed();
     expect(controller.gate).toBeNull();
   });
+  it('遮罩起时还没有未推送的修改、之后在这条分支上存了一项：遮罩的去向随之改写为拉取时搬走（AC#5、AC#7）', async () => {
+    const { controller, database } = await onBranch();
+    controller.snapshot = { ...controller.snapshot!, prs: [mergedPr] };
+    controller.changed();
+    expect(controller.gate).toEqual({ reason: 'merged', branchId: 'task', branch: '调价', unpushed: false });
+    database.edit('saved-under-gate');
+    controller.task = await controller.tasks.view(controller.task!.context);
+    controller.changed();
+    expect(controller.gate).toEqual({ reason: 'merged', branchId: 'task', branch: '调价', unpushed: true });
+  });
   it('一键合并到主干的结果还没确认、或在「主干」位置时不起遮罩；遮罩在的期间离开这条分支，遮罩随之撤下', async () => {
     const { controller, ledger } = await onBranch();
     const scope = { userId: 'alice', teamId: 'team', appId: 'assets' };

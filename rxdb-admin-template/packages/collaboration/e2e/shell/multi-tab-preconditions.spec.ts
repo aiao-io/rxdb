@@ -39,29 +39,36 @@ async function offerTestPoints(page: Page) {
   }, testPointsKey);
 }
 
-/** 逐分支读实际记录：在 `page` 上依次停到「调价」「补货」与「主干」，交回各自的分类名。 */
-async function landed(page: Page) {
-  const read = async () => {
-    await entityTab(page, '资产分类');
-    return page
-      .getByTestId('entity-shell')
-      .locator('canvas')
-      .first()
-      .evaluate(canvas => {
-        const table = (canvas as HTMLCanvasElement & { __vtable__?: { records?: { name?: string }[] } }).__vtable__;
-        return (table?.records ?? []).map(record => String(record.name)).sort();
-      });
-  };
+/** 一条分支上实际记录的核对：拿到这条分支上的分类名（已排序）。 */
+type BranchCheck = (names: string[]) => void;
+
+/**
+ * 逐分支读实际记录并核对：在 `page` 上依次停到「调价」「补货」与「主干」。切换之后列表的查询随后才换成新位置的结果，每条分支的核对
+ * 都重读到通过为止（上限 15 秒），不拿切换瞬间画布上还是上一条分支的记录下结论。
+ */
+async function landed(page: Page, checks: { pricing: BranchCheck; restock: BranchCheck; trunk: BranchCheck }) {
+  const settle = (check: BranchCheck) =>
+    expect(async () => {
+      await entityTab(page, '资产分类');
+      const names = await page
+        .getByTestId('entity-shell')
+        .locator('canvas')
+        .first()
+        .evaluate(canvas => {
+          const table = (canvas as HTMLCanvasElement & { __vtable__?: { records?: { name?: string }[] } }).__vtable__;
+          return (table?.records ?? []).map(record => String(record.name)).sort();
+        });
+      check(names);
+    }).toPass({ timeout: 15_000 });
   await openBranch(page, '调价');
-  const pricing = await read();
+  await settle(checks.pricing);
   await openBranch(page, '补货');
-  const restock = await read();
+  await settle(checks.restock);
   const menu = await branchChip(page);
   await menu.click();
   await page.getByTestId('branch-menu').locator('[data-testid="branch-menu-item"][data-branch-state="trunk"]').click();
   await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');
-  const trunk = await read();
-  return { pricing, restock, trunk };
+  await settle(checks.trunk);
 }
 
 /** 两页都没有起落错位置或本机副本需要修复的遮罩。 */
@@ -108,15 +115,15 @@ test('乙在受控时刻直接写入、带写入时预期的「调价」：甲�
   await merger.close();
   await noMisplacedGate(page, other);
   await other.close();
-  const records = await landed(page);
-  expect(records.pricing).toEqual(['写入一', '调价上的修改']);
-  expect(records.restock).not.toContain('写入一');
-  for (const name of ['写入二', '写入三', '写入四']) {
-    expect(records.pricing).not.toContain(name);
-    expect(records.restock).not.toContain(name);
-    expect(records.trunk).not.toContain(name);
-  }
-  expect(records.trunk).not.toContain('写入一');
+  const rejected = ['写入二', '写入三', '写入四'];
+  const absent = (names: string[], missing: readonly string[]) => {
+    for (const name of missing) expect(names).not.toContain(name);
+  };
+  await landed(page, {
+    pricing: names => expect(names).toEqual(['写入一', '调价上的修改']),
+    restock: names => absent(names, ['写入一', ...rejected]),
+    trunk: names => absent(names, ['写入一', ...rejected])
+  });
 });
 
 /**
@@ -166,11 +173,11 @@ for (const round of ['pull', 'round-trip'] as const) {
     await noMisplacedGate(page, other);
     if (outcome === 'rejected') await expect(other.getByTestId('entity-detail-errors')).toContainText(/分支|branch/i);
     await other.close();
-    const records = await landed(page);
-    expect(records.restock).not.toContain(name);
-    expect(records.trunk).not.toContain(name);
-    if (outcome === 'saved') expect(records.pricing).toContain(name);
-    else expect(records.pricing).not.toContain(name);
+    await landed(page, {
+      pricing: names => expect(names.includes(name)).toBe(outcome === 'saved'),
+      restock: names => expect(names).not.toContain(name),
+      trunk: names => expect(names).not.toContain(name)
+    });
   });
 }
 
@@ -243,11 +250,14 @@ test(
     await expect(other.getByRole('tab', { name: t('基本信息'), exact: true })).toHaveCount(0);
     await other.close();
     expect(await recordValue(page, '资产分类', ['name', 'R4'], '说明')).toBe('20');
-    const records = await landed(page);
-    expect(records.pricing).toEqual(['R1', 'R2', 'R3 乙改名', 'R4', '调价上的修改'].sort());
-    for (const name of ['R1', 'R2', 'R3 乙改名', 'R4']) {
-      expect(records.restock).not.toContain(name);
-      expect(records.trunk).not.toContain(name);
-    }
+    const saved = ['R1', 'R2', 'R3 乙改名', 'R4'];
+    const none = (names: string[]) => {
+      for (const name of saved) expect(names).not.toContain(name);
+    };
+    await landed(page, {
+      pricing: names => expect(names).toEqual([...saved, '调价上的修改'].sort()),
+      restock: none,
+      trunk: none
+    });
   }
 );
