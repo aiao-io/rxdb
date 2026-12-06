@@ -2327,6 +2327,28 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     expect(controller.openTask).toHaveBeenCalledOnce();
   });
 
+  it('「先去推送」的意图等进入工作台时的定位置结束（打开着分支或主干）才读：载入刚结束、位置还没定时不切，免得两次切换在本页的独占段里互相拒绝（ADMIN-US-234 AC#1、AC#8）', async () => {
+    const intents = new Map<string, string>([['admin-collaboration-goto-push:u1', 'task-2']]);
+    const { workbench, controllers } = setup({
+      intents: { getItem: key => intents.get(key) ?? null, removeItem: key => void intents.delete(key) }
+    });
+    workbench.controller();
+    const controller = controllers[0];
+    controller.spaceLoading = true;
+    controller.snapshot = { tasks: [], prs: [] };
+    await enterWithEdits(controller, []);
+    const located = controller.task;
+    controller.task = null;
+    controller.spaceLoading = false;
+    controller.changed();
+    expect(controller.openTask).not.toHaveBeenCalled();
+    expect(intents.size).toBe(1);
+    controller.task = located;
+    controller.changed();
+    expect(controller.openTask).toHaveBeenCalledWith('task-2');
+    expect(intents.size).toBe(0);
+  });
+
   it('结果不确定的条目由待确认请求现算，都计入需要处理；D-29 起都只作提示，同一条分支上的推送也不拦推送（AC#4）', async () => {
     const { workbench, controllers } = setup();
     workbench.controller();

@@ -2228,13 +2228,15 @@ export class SyncWorkbench {
   }
 
   /**
-   * 退出确认里点了「先去推送」（ADMIN-US-234 AC#1）：进入工作台、首次载入结束之后切到记下的那条分支（「我的修改」页只列当前分支）；
-   * 读一次即清，已在那条分支上时不切。
+   * 退出确认里点了「先去推送」（ADMIN-US-234 AC#1）：进入工作台、首次载入与定位置都结束之后切到记下的那条分支（「我的修改」页只列当前
+   * 分支）；读一次即清，已在那条分支上时不切。位置还没定（`task` 为空）时不读：进入时的定位置与这次切换都要进独占段，同时发起会在本页
+   * 互相拒绝（「另一个标签页正在切换分支」），工作台停在进入中（ADMIN-US-234 AC#8 的「去推送」）。
    */
   #followGotoPush(controller: CollaborationController): void {
     const userId = controller.user?.id;
     const intents = this.#deps.intents;
     if (!intents || !userId || !controller.workspace || !controller.snapshot || controller.spaceLoading) return;
+    if (!controller.task) return;
     const taskId = takeGotoPush(intents, userId);
     if (!taskId || controller.task?.context.taskId === taskId) return;
     void controller.openTask(taskId).catch(error => controller.failure(error));

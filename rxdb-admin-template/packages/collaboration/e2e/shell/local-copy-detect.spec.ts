@@ -150,6 +150,13 @@ async function misplacedWrites(page: Page, browser: Browser, baseURL: string | u
   expect((await directWrite(page, ['误写甲', '误写乙'])).ids).toHaveLength(2);
 }
 
+/** 遮罩列出的记录显示名（顺序不限）。 */
+async function expectGateRecords(page: Page, names: readonly string[]) {
+  await expect
+    .poll(async () => (await gate(page).getByTestId('mirror-gate-record').allTextContents()).sort())
+    .toEqual([...names].sort());
+}
+
 /** 遮罩上「搬到新分支」并确认：确认里写明搬 2 条、新分支名含「找回」；交回新分支的名称。 */
 async function moveToNewBranch(page: Page): Promise<string> {
   await gate(page).getByTestId('mirror-gate-move').click();
@@ -179,7 +186,7 @@ test(
     await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'failure', { timeout: 30_000 });
     await expect(gate(page)).toContainText(t('本机副本需要修复，修改没有丢'));
     await expect(gate(page)).toContainText(t('有 {v0} 条修改存到了不该存的位置', { v0: 2 }));
-    await expect(gate(page).getByTestId('mirror-gate-record')).toHaveText(['误写甲', '误写乙']);
+    await expectGateRecords(page, ['误写甲', '误写乙']);
     await expect(gate(page)).not.toContainText('mirror-write');
     await expect(gate(page)).not.toContainText('dirty_working_tree');
     await expect(gate(page).getByTestId('mirror-gate-move')).toHaveCount(1);
@@ -203,8 +210,9 @@ test(
     expect(await storedLocalCopy(page)).toEqual([]);
     expect(await branchMenuNames(page)).toEqual(expect.arrayContaining(['调价', name]));
     await page.keyboard.press('Escape');
+    // 再拉取成功：主干落地、↓N 归零（「调价」从拉取前的主干开出，它自己的数据不随主干变）
     await pullBranch(page);
-    await expectList(page, '资产分类', 'name', ['主干的新分类']);
+    await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveCount(0);
     await openBranch(page, name);
     await expect(pushableBadge(page)).toHaveText('2');
     await expectList(page, '资产分类', 'name', ['误写甲', '误写乙']);
@@ -226,7 +234,7 @@ test('设备离线时制造同样的情形：遮罩照样起、「搬到新分�
   await releasePull(page);
   await expect(gate(page)).toHaveAttribute('data-reason', 'mirror-dirty', { timeout: 30_000 });
   await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'failure', { timeout: 30_000 });
-  await expect(gate(page).getByTestId('mirror-gate-record')).toHaveText(['误写甲', '误写乙']);
+  await expectGateRecords(page, ['误写甲', '误写乙']);
   const name = await moveToNewBranch(page);
   expect(downloads()).toBe(sent);
   await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: '调价' }));
@@ -238,7 +246,8 @@ test('设备离线时制造同样的情形：遮罩照样起、「搬到新分�
   await page.context().setOffline(false);
   await openBranch(page, '调价');
   await pullBranch(page);
-  await expectList(page, '资产分类', 'name', ['主干的新分类', '调价上的修改']);
+  await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveCount(0);
+  await expectList(page, '资产分类', 'name', ['调价上的修改']);
 });
 
 /** 合并者在自己的上下文里把「货架」改名为 `next` 并合并进主干。 */
