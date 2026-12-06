@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-248
 title: 工作台规模、配额与保留
-status: In Review
+status: Done
 priority: High
 epic: ADMIN-EPIC-007
 created: 2026-11-29

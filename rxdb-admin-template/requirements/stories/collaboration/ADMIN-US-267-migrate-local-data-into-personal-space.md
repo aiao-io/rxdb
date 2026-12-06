@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-267
 title: 本机工作台库下线
-status: In Review
+status: Done
 priority: Medium
 epic: ADMIN-EPIC-010
 created: 2026-11-29

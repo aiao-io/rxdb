@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-247
 title: 工作台的搜索、概览与命令面板
-status: In Review
+status: Done
 priority: Medium
 epic: ADMIN-EPIC-007
 created: 2026-11-29

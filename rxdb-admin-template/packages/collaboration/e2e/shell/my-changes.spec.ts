@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Request } from '@playwright/test';
+import { testPointsKey } from '../../src/client/test-points.js';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
 import {
   act,
@@ -18,6 +19,7 @@ import {
   fillSettled,
   listRecords,
   login,
+  mainMerger,
   mergeToMain,
   openBranch,
   openView,
@@ -460,6 +462,47 @@ test('最近活动：刷新之后仍在，只读列出最近 20 轮，最新的�
   await expect(failed.locator('time')).toHaveAttribute('datetime', /T/);
   // 失败的那一轮之前只剩 0 轮：最早的那次检查已不在列表里
   await expect(activity.last()).toHaveAttribute('data-kind', 'failure');
+});
+
+test('分批载入（用例把每批调小到 3 行，按比例复验 100 行一批）：同一实体 5 条修改首批 3 行、继续载入后 5 行，分组标题、侧栏入口与顶栏都是 5；主干 4 个待拉取的版本首批 3 行并写明另有 1 个更早的版本，继续载入后 4 行，等于 ↓4（AC#7）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  await page.addInitScript(key => {
+    Object.assign(globalThis, { [key]: { 'my-changes-page-size': 3 } });
+  }, testPointsKey);
+  const fixture = await editorOnBranch(page, '分批');
+  for (const name of ['分批一', '分批二', '分批三', '分批四', '分批五'])
+    await createRecord(page, '资产分类', { 分类名: name });
+  await expect(pushableBadge(page)).toHaveText('5');
+  // 主干 4 个新版本：合并者绕过界面逐个合并到主干
+  const merger = await mainMerger(browser, baseURL, fixture);
+  for (let index = 0; index < 4; index++) await merger.next();
+  await merger.close();
+  await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
+  await expect(pullableBadge(page)).toHaveText('4');
+  await openMyChanges(page);
+  // 修改页签：首批 3 行，组标题、侧栏入口与顶栏都是 5
+  await expect(rowsOf(page)).toHaveCount(3);
+  await expect(page$(page).getByTestId('my-changes-list').locator('[role="presentation"]').first()).toContainText(
+    '（5）'
+  );
+  await expect(navCount(page)).toHaveText('5');
+  const pendingMore = page$(page).locator('[data-testid="my-changes-load-more"][data-list="pending"]');
+  await pendingMore.click();
+  await expect(rowsOf(page)).toHaveCount(5);
+  await expect(pendingMore).toHaveCount(0);
+  await expect(pushableBadge(page)).toHaveText('5');
+  // 历史页签：待拉取首批 3 行并写明另有 1 个更早的版本，继续载入后 4 行，等于 ↓4
+  await tabOf(page, 'history').click();
+  const incoming = page$(page).getByTestId('my-changes-incoming');
+  await expect(incoming.getByTestId('my-changes-incoming-row')).toHaveCount(3, { timeout: 30_000 });
+  await expect(incoming).toContainText('另有 1 个更早的版本');
+  await page$(page).locator('[data-testid="my-changes-load-more"][data-list="incoming"]').click();
+  await expect(incoming.getByTestId('my-changes-incoming-row')).toHaveCount(4, { timeout: 30_000 });
+  await expect(pullableBadge(page)).toHaveText('4');
+  await expect(incoming).not.toContainText('更早的版本');
 });
 
 test('放弃修改：确认框写明将丢失 3 条记录的修改并逐条列出，写明上次未完成上传的版本不受影响；取消后零变化，确认后 ↑ 从 5 变为 2，侧栏徽标随之变化，未完成上传的版本与芯片上的分支名不变，不发云端请求（AC#8）', async ({

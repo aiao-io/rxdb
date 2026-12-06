@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-234
 title: 只在此设备的内容：退出拦截、导出与移除
-status: In Review
+status: Done
 priority: High
 epic: ADMIN-EPIC-006
 created: 2026-11-29

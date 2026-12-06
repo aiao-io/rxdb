@@ -81,7 +81,7 @@ export type InviteOutcome =
 
 /** 结果不确定的错误码：回执可能丢了，命令可能已经生效。 */
 const isUncertain = (error: unknown): boolean =>
-  error instanceof CollaborationError && ['uncertain', 'unavailable', 'internal'].includes(error.code);
+  error instanceof CollaborationError && ['uncertain', 'unavailable', 'internal', 'network'].includes(error.code);
 
 /**
  * 创建（或重发）邀请：令牌、幂等键与到期时间只存在这次调用的内存里，不写本机存储（创建命令不写待确认记录）。

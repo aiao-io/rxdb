@@ -23,6 +23,7 @@ import {
   type SyncWorkbenchState
 } from './sync-workbench.js';
 import { MemoryTeamDatabase } from './team.testing.js';
+import { testPointsKey } from './test-points.js';
 import { useTranslation } from './translate.js';
 
 let window: Window;
@@ -865,6 +866,36 @@ describe('分批载入（AC#7）', () => {
     await vi.waitFor(() => expect(all('my-changes-incoming-row')).toHaveLength(120));
     expect(controller.history.mock.lastCall?.[2]).toEqual({ before: 'm99', limit: 100 });
     expect(q('my-changes-load-more')).toBeNull();
+  });
+
+  it('用例可经测试时限 my-changes-page-size 调小每批的行数（浏览器用例按比例复验 AC#7）：两份清单都按它分批', async () => {
+    Object.assign(globalThis, { [testPointsKey]: { 'my-changes-page-size': 2 } });
+    try {
+      const entries = Array.from({ length: 3 }, (_, index) =>
+        entry('Asset', `a${index}`, 'insert', { name: `资产 ${index}` }, null)
+      );
+      const { q, all, settle } = setup({ entries, scene: { pushable: 3 } });
+      await settle();
+      expect(all('my-changes-row')).toHaveLength(2);
+      q('my-changes-load-more')!.click();
+      await vi.waitFor(() => expect(all('my-changes-row')).toHaveLength(3));
+      document.body.replaceChildren();
+      const versions = Array.from({ length: 3 }, (_, index) => version(`m${index}`, 'merge', `Merge 标题 ${index}`));
+      const history = setup({
+        tab: 'history',
+        scene: { pullable: 3, pushable: 0 },
+        entries: [],
+        controller: fake => {
+          fake.mainHead = 'local-main';
+          fake.versions.set('main-head..local-main', versions);
+        }
+      });
+      await vi.waitFor(() => expect(history.all('my-changes-incoming-row')).toHaveLength(2));
+      expect(history.q('my-changes-incoming')?.textContent).toContain('另有 1 个更早的版本');
+      expect(history.controller.history.mock.lastCall?.[2]).toEqual({ limit: 2 });
+    } finally {
+      Reflect.deleteProperty(globalThis, testPointsKey);
+    }
   });
 });
 

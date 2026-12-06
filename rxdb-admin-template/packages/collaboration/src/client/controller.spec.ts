@@ -840,6 +840,46 @@ describe('client concurrency and recovery', () => {
     expect(controller.task).toMatchObject({ context: { taskId: forkId }, localHead: head, remoteHead: head });
     expect(Object.values(space.state.tasks).filter(task => task.originTaskId === 'task')).toHaveLength(1);
   });
+  it('另存落地时另一个标签页正跟随原分支跟上云端、重新进入工作台：切到新分支先等它那一段结束再切，不按「另一个标签页正在进入工作台」失败（ADMIN-US-232 AC#11）', async () => {
+    const { controller, space, database } = await setup();
+    database.edit('preserved');
+    const send = vi.spyOn(controller.api, 'command').mockImplementationOnce(async (_workspace, command) => {
+      const fork = command as unknown as { id: string; name: string; commits: { commitId: string }[] };
+      const head = fork.commits.at(-1)!.commitId;
+      space.state.tasks[fork.id] = {
+        id: fork.id,
+        name: fork.name,
+        ownerId: 'alice',
+        base: root,
+        head,
+        originTaskId: 'task',
+        succeededFrom: null,
+        originBase: null,
+        archivedAt: null,
+        deletedAt: null,
+        stateRevision: 0,
+        stateChangedAt: null,
+        stateChangedBy: null,
+        pastOwners: [],
+        versionAuthors: [],
+        transfer: null
+      };
+      return { taskId: fork.id, head };
+    });
+    vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
+    const open = controller.openTask.bind(controller);
+    const opened = vi
+      .spyOn(controller, 'openTask')
+      .mockRejectedValueOnce(new CollaborationError('running', '另一个标签页正在进入工作台', { operation: 'enter' }))
+      .mockImplementation(open);
+    const waited = vi.spyOn(controller.tasks, 'waitTurn').mockResolvedValue(undefined);
+    await controller.fork('Saved fork');
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(waited).toHaveBeenCalledTimes(1);
+    expect(opened).toHaveBeenCalledTimes(2);
+    expect(controller.task?.context.taskId).toBe(opened.mock.calls[1][0]);
+    expect(controller.task?.name).toBe('Saved fork');
+  });
   it('刷新页面之后待确认的另存仍在（本机记录在 localStorage）：进入工作台后确认结果，原分支先解锁再落地新分支（ADMIN-US-232 AC#5）', async () => {
     const { controller, storage, space, database, databases } = await setup();
     database.edit('preserved');
@@ -2953,8 +2993,15 @@ describe('待确认记录按分支（ADMIN-US-232）', () => {
     const send = vi.spyOn(controller.api, 'command').mockRejectedValueOnce(new TypeError('network'));
     await expect(push(controller)).rejects.toThrow('network');
     const upload = pendingUpload(ledger);
-    vi.mocked(controller.reader.receipt).mockRejectedValueOnce(new TypeError('network'));
-    await expect(controller.uploadVersions()).rejects.toBeInstanceOf(TypeError);
+    // 浏览器里 fetch 抛 TypeError；经 supabase-js 读回执时断网是读取失败（unavailable）：两种都按「这次没有发出」报出，不说结果未确认
+    vi.mocked(controller.reader.receipt)
+      .mockRejectedValueOnce(new TypeError('network'))
+      .mockRejectedValueOnce(new CollaborationError('unavailable', '读取工作台数据失败，请稍后重试'));
+    for (let attempt = 0; attempt < 2; attempt++)
+      await expect(controller.uploadVersions()).rejects.toMatchObject({
+        code: 'unreachable',
+        message: '核对上次请求的结果时连不上服务端：这次没有发出，本机什么都没改'
+      });
     expect(send).toHaveBeenCalledTimes(1);
     expect(controller.pendingRequests()).toEqual([expect.objectContaining({ operationId: upload.operationId })]);
     expect(ledger.read(aliceTask)?.uploads).toEqual([expect.objectContaining({ operationId: upload.operationId })]);
@@ -5348,7 +5395,7 @@ describe('更新分支的控制器入口（ADMIN-US-256 步骤二、四）', () 
     });
     // D-29：待确认请求不拦，先按原幂等键核对；核对因网络失败做不成时这次更新按网络失败处理，不进独占段、记录还在
     vi.mocked(controller.reader.receipt).mockRejectedValueOnce(new TypeError('network'));
-    await expect(controller.prepareUpdate()).rejects.toBeInstanceOf(TypeError);
+    await expect(controller.prepareUpdate()).rejects.toMatchObject({ code: 'unreachable' });
     expect(ledger.pendingRequests(scope)).toHaveLength(1);
     ledger.removePending(scope, 'op-upload');
     controller.online = false;
@@ -5597,7 +5644,7 @@ describe('更新分支的控制器入口（ADMIN-US-256 步骤二、四）', () 
     await controller.refreshTask();
     expect(controller.task!.saved).toBe(saved + 1);
     vi.mocked(controller.reader.receipt).mockRejectedValueOnce(new TypeError('network'));
-    await expect(push(controller)).rejects.toBeInstanceOf(TypeError);
+    await expect(push(controller)).rejects.toMatchObject({ code: 'unreachable' });
     expect(api).toHaveBeenCalledTimes(1);
     expect(ledger.pendingRequests(scope)).toHaveLength(1);
   });
@@ -5997,7 +6044,7 @@ describe('另一台设备：已被接替的分支（ADMIN-US-256 步骤三，AC#
     // 此设备自己的接替登记结果还没确认：拉取先按原幂等键核对（D-29），核对因网络失败做不成时拉取按网络失败处理，不跟、记录还在
     ledger.writePending(scope, held);
     vi.mocked(controller.reader.receipt).mockRejectedValueOnce(new TypeError('network'));
-    await expect(controller.pullMain()).rejects.toBeInstanceOf(TypeError);
+    await expect(controller.pullMain()).rejects.toMatchObject({ code: 'unreachable' });
     expect(follow).not.toHaveBeenCalled();
     expect(ledger.pendingRequests(scope)).toHaveLength(1);
     ledger.removePending(scope, held.operationId);
@@ -6115,7 +6162,7 @@ describe('另一台设备：已被接替的分支（ADMIN-US-256 步骤三，AC#
     database.grants = grants;
     ledger.writePending(scope, { ...held, type: 'upload', command: null, range: { expectedHead: root, head: 'v1' } });
     vi.mocked(controller.reader.receipt).mockRejectedValueOnce(new TypeError('network'));
-    await expect(controller.prepareMoveToSuccessor('task')).rejects.toBeInstanceOf(TypeError);
+    await expect(controller.prepareMoveToSuccessor('task')).rejects.toMatchObject({ code: 'unreachable' });
     ledger.removePending(scope, held.operationId);
     controller.online = false;
     await expect(controller.prepareMoveToSuccessor('task')).rejects.toMatchObject({ code: 'offline' });

@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-258
 title: 版本历史、对比与恢复
-status: In Review
+status: Done
 priority: Medium
 epic: ADMIN-EPIC-008
 created: 2026-11-29

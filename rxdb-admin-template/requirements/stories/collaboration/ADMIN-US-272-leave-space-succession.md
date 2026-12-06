@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-272
 title: 退出工作台与接任
-status: In Review
+status: Done
 priority: High
 epic: ADMIN-EPIC-007
 created: 2026-11-30

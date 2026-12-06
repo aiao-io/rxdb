@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-257
 title: 接替已送审的分支并留痕
-status: In Review
+status: Done
 priority: Medium
 epic: ADMIN-EPIC-008
 created: 2026-11-29

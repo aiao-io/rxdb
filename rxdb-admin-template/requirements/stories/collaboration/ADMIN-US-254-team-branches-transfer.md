@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-254
 title: 团队分支：看见同事在改什么，并能移交
-status: In Review
+status: Done
 priority: Medium
 epic: ADMIN-EPIC-008
 created: 2026-11-29

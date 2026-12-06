@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-245
 title: 邀请：按角色、落地卡片一键加入
-status: In Review
+status: Done
 priority: Medium
 epic: ADMIN-EPIC-007
 created: 2026-11-29

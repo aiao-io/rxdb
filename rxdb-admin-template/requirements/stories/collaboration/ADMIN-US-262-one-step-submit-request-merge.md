@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-262
 title: 一步送审与请求合并
-status: In Review
+status: Done
 priority: High
 epic: ADMIN-EPIC-009
 created: 2026-11-29

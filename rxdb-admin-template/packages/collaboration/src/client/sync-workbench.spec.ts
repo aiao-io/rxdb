@@ -931,6 +931,14 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     expect(workbench.state.lastResult).toMatchObject({ round: 2, kind: 'failure', branchHead: null });
     expect(workbench.state.lastResult?.message).toContain('另存为新分支，或放弃本机修改并跟上');
     expect(controllers[0].database!.sessionResets).toBe(0);
+    // 发出之前的核对连不上服务端（D-29，ADMIN-US-232 AC#15 第三种）：这次没有发出，按网络失败写明，不说结果未确认
+    controllers[0].uploadVersions.mockRejectedValueOnce(
+      new CollaborationError('unreachable', '核对上次请求的结果时连不上服务端：这次没有发出，本机什么都没改')
+    );
+    await workbench.state.push();
+    expect(workbench.state.lastResult?.message).toBe(
+      '推送没有完成：核对上次请求的结果时连不上服务端：这次没有发出，本机什么都没改。修改仍保留在此设备，可以再推送一次'
+    );
   });
 
   it('推送因超过工作台的配额被拒（ADMIN-US-248 AC#5）：结果写明哪一项超限、用量与配额，联系对象是管理员名单；需要处理里登记一条可导出修改清单、不拦命令的条目；配额提高后条目移除', async () => {

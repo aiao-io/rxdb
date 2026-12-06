@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-265
 title: 变更请求收件箱、通知与在线成员进入外壳
-status: In Review
+status: Done
 priority: Medium
 epic: ADMIN-EPIC-009
 created: 2026-11-29

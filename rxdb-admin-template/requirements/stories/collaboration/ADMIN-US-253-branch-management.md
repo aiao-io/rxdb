@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-253
 title: 分支管理：列表、改名、归档、恢复与删除
-status: In Review
+status: Done
 priority: High
 epic: ADMIN-EPIC-008
 created: 2026-11-29

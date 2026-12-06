@@ -11,6 +11,7 @@ import type { CollaborationController } from './controller.js';
 import { versionLabel, type VersionLabel } from './format.js';
 import { foldPending, type PendingRow } from './pending-rows.js';
 import type { TreeStatus } from './team-database.js';
+import { testLimit } from './test-points.js';
 
 /** 读清单用到的控制器成员（单测换替身）。 */
 export type MyChangesSource = Pick<
@@ -102,6 +103,9 @@ export interface IncomingVersions {
 /** 每组首批与每次「继续载入」读多少个版本。 */
 export const incomingPageSize = 100;
 
+/** 此刻生效的每批版本数：生产里是 {@link incomingPageSize}，用例可经测试时限 `my-changes-page-size` 调小（ADMIN-US-231 AC#7）。 */
+const incomingLimit = () => testLimit('my-changes-page-size', incomingPageSize);
+
 /** 上一次在线读到的待拉取版本，按控制器（内核持有，页面卸载后仍在）缓存：离线时显示它。 */
 const lastIncoming = new WeakMap<object, IncomingVersions>();
 
@@ -139,7 +143,7 @@ export async function readIncoming(source: MyChangesSource): Promise<IncomingVer
 export async function readIncomingMore(source: MyChangesSource, group: IncomingGroup): Promise<IncomingGroup> {
   const workspace = source.workspace;
   if (!workspace || group.before === null) return group;
-  const page = await source.reader.history(workspace, group.range, { before: group.before, limit: incomingPageSize });
+  const page = await source.reader.history(workspace, group.range, { before: group.before, limit: incomingLimit() });
   return {
     ...group,
     versions: [...group.versions, ...page.commits.map(commit => incomingVersion(source, commit))],
@@ -152,7 +156,7 @@ async function readGroup(
   kind: IncomingGroup['kind'],
   range: IncomingGroup['range']
 ): Promise<IncomingGroup> {
-  const page = await source.reader.history(source.workspace!, range, { limit: incomingPageSize });
+  const page = await source.reader.history(source.workspace!, range, { limit: incomingLimit() });
   return {
     kind,
     versions: page.commits.map(commit => incomingVersion(source, commit)),

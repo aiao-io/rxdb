@@ -46,8 +46,11 @@ export type TestPoint =
  * - `push-max-changes`、`push-max-bytes`：单个版本最多多少项变更、多少字节（ADMIN-US-229 AC#7：调小之后修改要分几批推送）。
  * - `app-schema-version`：本页作数的应用内置数据模式编号（ADMIN-US-246 AC#6、AC#7：同一份构建里模拟换过一版应用，见 `schema-gate.ts` 的
  *   `appSchemaVersion()`）。
+ * - `my-changes-page-size`：「我的修改」页两份清单（待推送的记录、待拉取的版本）每批多少行（ADMIN-US-231 AC#7：调小之后用几条修改与几个
+ *   版本按比例复验分批载入）。
  */
-export type TestLimit = 'pull-stall-ms' | 'push-max-changes' | 'push-max-bytes' | 'app-schema-version';
+export type TestLimit =
+  'pull-stall-ms' | 'push-max-changes' | 'push-max-bytes' | 'app-schema-version' | 'my-changes-page-size';
 
 /** `commit-graph` 注入点收到的现场：要做的操作与它针对的平台分支（切入时是目标分支，其余是当前分支）。 */
 export interface CommitGraphTestDetail {

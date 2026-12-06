@@ -54,7 +54,7 @@ capabilities: [rxdb:US-203, rxdb:US-218]
 
 验收证据：协作包单元 `src/client/controller.spec.ts`、`team-tasks.spec.ts`、`task-ledger.spec.ts` 与 `workspace-feed.spec.ts` 验证不可变提交、回执恢复、冷热离线、分叉保全、后续编辑和迟到回调隔离；PostgreSQL 集成验证并发上传仅一个合法头推进；三端浏览器 `e2e/collaboration.spec.ts` 覆盖离线重连、双设备分叉另存后拉取原任务、双团队隔离及真实 Realtime 刷新。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`。
 
-接替注记（去向与证据入口以[旧 AC 连续性对照表](../../ac-continuity.md#admin-us-206-草稿云同步跨设备续作与离线恢复)为准）：AC#3 由 [ADMIN-US-252](ADMIN-US-252-offline-start.md) AC#1、AC#7 接替（[共享契约](../../collaboration-contract.md#下一版规则) C01 修订第 ⑤ 项、C02 修订第 ② 项）：本地保存、显示离线、冷启动与退出遵守 C01、不伪报云端成功照旧成立；「提交排队可完成」作废，离线时推送入口停用，不存版本、不排队，联网后不自动推送（D-15）。
+接替注记（去向与证据入口以[旧 AC 连续性对照表](../../ac-continuity.md#admin-us-206-草稿云同步跨设备续作与离线恢复)为准）：AC#3 由 [ADMIN-US-252](ADMIN-US-252-offline-start.md) AC#1、AC#7 接替（[共享契约](../../collaboration-contract.md#下一版规则) C01 修订第 ⑤ 项、C02 修订第 ② 项）：本地保存、显示离线、冷启动与退出遵守 C01、不伪报云端成功照旧成立；「提交排队可完成」作废，离线时推送入口停用，不存版本、不排队，联网后不自动推送（D-15）。AC#8、AC#9 分别由 [ADMIN-US-232](ADMIN-US-232-needs-attention-divergence-uncertain-session.md) AC#1、AC#2 接替：分叉时服务端拒绝、云端与本机内容都保留，出路改为「我的修改」页需要处理里分叉条目上的「另存为新分支」与「放弃本机修改并跟上」。AC#5 只被接替一部分（对照表记为保留）：会话过期与服务端拒绝的一半由 ADMIN-US-232 AC#6 接替（推送停止、各标签页回到登录页，重新登录后在「我的修改」页重试），撤权的一半归 ADMIN-US-233 AC#4；「尝试自动重试」改为联网后只自动查询回执。
 
 ## 技术笔记
 

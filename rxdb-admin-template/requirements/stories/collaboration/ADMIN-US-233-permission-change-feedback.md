@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-233
 title: 权限变化的即时反馈
-status: In Review
+status: Done
 priority: Medium
 epic: ADMIN-EPIC-006
 created: 2026-11-29

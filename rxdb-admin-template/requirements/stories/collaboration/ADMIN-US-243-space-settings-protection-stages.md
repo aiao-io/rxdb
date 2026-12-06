@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-243
 title: 主干保护：三档与审批阶段配置
-status: In Review
+status: Done
 priority: High
 epic: ADMIN-EPIC-007
 created: 2026-11-29
