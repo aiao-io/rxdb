@@ -1271,6 +1271,8 @@ export const collaborationEnglish: Record<string, string> = {
     'The server never received this request ({v0}). You can retry the original request',
   '{v0}还没收到结果：可能已生效，也可能没有送到。确认结果，或按原请求重试':
     'No result yet for {v0}: it may have taken effect, or it may not have arrived. Confirm the result, or retry the original request',
+  '核对上次请求的结果时连不上服务端：这次没有发出，本机什么都没改':
+    'Could not reach the server to check the previous request: nothing was sent and nothing changed on this device',
   '网络中断：请求没有送到，联网后可以重试':
     'Network interrupted: the request did not get through. You can retry once you are online',
   '操作没有完成：发生了未预期的错误，可以再试一次':

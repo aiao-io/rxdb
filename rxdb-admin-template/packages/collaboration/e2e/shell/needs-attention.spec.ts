@@ -6,18 +6,24 @@ import {
   anotherDevice,
   api,
   bilingual,
+  branchChip,
+  checkUpdates,
   countCommands,
   createPr,
   createRecord,
   createTask,
+  editor,
   enterWorkbench,
+  entityTab,
   exchangeCommit,
   expectList,
   failNextCommands,
   freshOtp,
+  gate,
   holdRealtime,
   login,
   loseReceipts,
+  mainMerger,
   openBranch,
   openView,
   pullBranch,
@@ -29,7 +35,8 @@ import {
   state,
   syncAction,
   syncGroup,
-  t
+  t,
+  unsavedForm
 } from '../support/index.js';
 
 /**
@@ -40,6 +47,8 @@ import {
  */
 
 const keys = (fixture: RoleFixture) => ({ supabaseUrl: fixture.supabaseUrl, supabaseKey: fixture.supabaseKey });
+/** 命令入口（拦截用）。 */
+const commandsPattern = '**/collaboration-api/workspaces/*/*/commands';
 const myChanges = (page: Page) => page.getByTestId('my-changes');
 const attention = (page: Page) => myChanges(page).getByTestId('my-changes-attention');
 const items = (page: Page) => attention(page).getByTestId('attention-item');
@@ -446,9 +455,29 @@ test(
     await details.locator('summary').click();
     await expect(details).toContainText('unavailable');
     await expect(details).toContainText(t('版本标识'));
-    // 重试送达后再造一次分叉
+    // 重试送达后再造一次网络中断：命令请求连同自动重发都在发出时断网
     await actionOf(page, 'uncertain', 'retry').click();
     await expect(items(page)).toHaveCount(0);
+    await openView(page, '分支');
+    await createRecord(page, '资产分类', { 分类名: '断网' });
+    await dropCommands(page);
+    const interrupted = await pushRound(page);
+    await page.unroute(commandsPattern);
+    await expect(interrupted).toHaveAttribute('data-kind', 'failure');
+    await expect(interrupted).toHaveText(
+      t('推送结果未确认：{v0}。修改都在此设备；在「我的修改」页的需要处理里确认结果或重试', {
+        v0: t('网络中断：请求没有送到，联网后可以重试')
+      })
+    );
+    await expect(page.locator('body')).not.toContainText(/Failed to fetch|TypeError|net::ERR/);
+    await openMyChanges(page);
+    const offlineDetails = itemOf(page, 'uncertain').getByTestId('attention-details');
+    await expect(offlineDetails).not.toHaveAttribute('open', /.*/);
+    await offlineDetails.locator('summary').click();
+    await expect(offlineDetails).toContainText('network');
+    await actionOf(page, 'uncertain', 'retry').click();
+    await expect(items(page)).toHaveCount(0, { timeout: 30_000 });
+    // 再造一次分叉
     realtime.mute({ pinWorkspaceRow: true });
     await pushFromAnotherDevice(browser, page, baseURL, '文案');
     await openView(page, '分支');
@@ -530,9 +559,7 @@ async function ageUpload(page: Page, branchId: string, days: number) {
 
 /** 让接下来 `count` 次命令请求都在发出时断网（服务端收不到）。 */
 async function dropCommands(page: Page, count = 4) {
-  await page.route('**/collaboration-api/workspaces/*/*/commands', route => route.abort('internetdisconnected'), {
-    times: count
-  });
+  await page.route(commandsPattern, route => route.abort('internetdisconnected'), { times: count });
 }
 
 /** 这条分支在云端的版本数（起点之后，沿第一父链）。 */
@@ -710,4 +737,314 @@ test('离线期间会话到期、留在页面上保存了 1 条修改；联网�
   await expect(page.getByTestId('branch-chip')).toContainText(t('分支：{v0}', { v0: '续期被拒' }));
   await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('1');
   expect(sent()).toBe(0);
+});
+
+/** 记下这一页发出的上传命令的幂等键（不拦截）。 */
+function uploadsSent(page: Page): string[] {
+  const sent: string[] = [];
+  page.on('request', request => {
+    if (request.method() !== 'POST' || !request.url().includes('/commands')) return;
+    const body = request.postDataJSON() as { type?: string; operationId?: string } | null;
+    if (body?.type === 'upload') sent.push(body.operationId ?? '');
+  });
+  return sent;
+}
+
+/**
+ * 编辑者（主干保护：无需审核）在「分支甲」上推送并请求合并，变更请求上一条评论的回执丢失（结果不确定、不带分支）；之后分支甲
+ * 再保存一条，等着推送。
+ */
+async function uncertainCommentOnBranch(page: Page) {
+  const fixture = await roleFixture(page.request, 0, 'none');
+  await login(page, fixture.accounts.editor);
+  await enterWorkbench(page);
+  await createTask(page, '分支甲');
+  await createRecord(page, '资产分类', { 分类名: '甲' });
+  await pushBranch(page);
+  await createPr(page);
+  await openView(page, '变更请求');
+  await openPrOf(page, '分支甲');
+  await loseReceipts(page.context(), 4);
+  await page.getByLabel(t('新评论'), { exact: true }).fill('结果不确定的评论');
+  await page.getByRole('button', { name: t('发表评论'), exact: true }).click();
+  await openMyChanges(page);
+  await expect(itemOf(page, 'uncertain')).toHaveCount(1, { timeout: 30_000 });
+  await openView(page, '分支');
+  await createRecord(page, '资产分类', { 分类名: '甲二' });
+  return fixture;
+}
+
+/** 合并者绕过界面向主干合并 1 个版本：本机检查之后同步按钮是「拉取 ↓1」。 */
+async function oneMainVersion(page: Page, browser: Browser, baseURL: string | undefined, fixture: RoleFixture) {
+  const merger = await mainMerger(browser, baseURL, fixture);
+  await merger.next();
+  await merger.close();
+  await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
+  await expect(syncAction(page)).toHaveAttribute('data-action', 'pull');
+}
+
+/** 同步按钮不停用、读屏里没有「先确认结果」之类的停用原因（D-29，C13）。 */
+async function notHeldByPending(page: Page) {
+  await expect(syncAction(page)).not.toHaveAttribute('aria-disabled', 'true');
+  expect((await describedReason(page, syncAction(page))) ?? '').not.toMatch(/确认结果|confirm the result/i);
+}
+
+/** 需要处理只剩那条评论：不带分支，动作是「确认结果」与「重试」。 */
+async function onlyCommentLeft(page: Page) {
+  await openMyChanges(page);
+  await expect(itemOf(page, 'uncertain')).toHaveCount(1);
+  await expect(itemOf(page, 'uncertain')).not.toHaveAttribute('data-branch-id');
+  expect(
+    await itemOf(page, 'uncertain')
+      .getByTestId('attention-action')
+      .evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['action']))
+  ).toEqual(['confirm', 'retry']);
+}
+
+test('发出之前核对，第一种：服务端其实已接受那次推送（只是回执丢失），主干有 1 个待拉取的版本——拉取入口不停用；拉取发出之前按原幂等键核对，按成功处理，条目消失，不再上传，云端那个版本只有一份，↑N 不再计它；拉取落地后再拉取同一状态不重复落地；评论那条不被核对、仍可确认与重试（AC#15）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  const fixture = await uncertainCommentOnBranch(page);
+  const before = await cloudVersions(page, fixture, '分支甲');
+  await loseReceipts(page.context(), 4);
+  await expect(await pushRound(page)).toHaveAttribute('data-kind', 'failure', { timeout: 30_000 });
+  await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('1');
+  // 服务端其实收到了那次推送
+  expect((await cloudVersions(page, fixture, '分支甲')).count).toBe(before.count + 1);
+  await oneMainVersion(page, browser, baseURL, fixture);
+  await notHeldByPending(page);
+  const sent = uploadsSent(page);
+  await pullBranch(page);
+  // 核对到已被接受：按已推送记账，不再上传；云端这个版本只有一份
+  await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveCount(0);
+  await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveCount(0);
+  expect(sent).toEqual([]);
+  expect((await cloudVersions(page, fixture, '分支甲')).count).toBe(before.count + 1);
+  // 再拉取同一状态：已是最新，不重复落地
+  await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
+  await expect(syncAction(page)).toHaveAttribute('data-action', 'check');
+  expect(sent).toEqual([]);
+  await onlyCommentLeft(page);
+});
+
+test('发出之前核对，第二种：服务端没有收到那次推送，主干有 1 个待拉取的版本——拉取入口不停用；拉取发出之前核对到服务端没有收到，条目消失并写明这一点，版本与修改留在分支甲；随后的推送照常发出，送出的仍是原来那个版本，云端只多出这 1 个版本；评论那条不被核对（AC#15）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  const fixture = await uncertainCommentOnBranch(page);
+  const before = await cloudVersions(page, fixture, '分支甲');
+  const sent = uploadsSent(page);
+  await dropCommands(page);
+  await expect(await pushRound(page)).toHaveAttribute('data-kind', 'failure', { timeout: 30_000 });
+  await page.unroute(commandsPattern);
+  const first = sent[0];
+  expect(first).toBeTruthy();
+  await oneMainVersion(page, browser, baseURL, fixture);
+  await notHeldByPending(page);
+  await pullBranch(page);
+  await expect(
+    page.getByText(t('服务端没有收到上次的{v0}：修改仍在这条分支上，这次照常发出', { v0: t('推送') }))
+  ).toBeVisible();
+  // 版本与修改留在分支甲：仍计入 ↑N，推送照常发出，送出的仍是原来那个版本
+  await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('1');
+  await onlyCommentLeft(page);
+  await expect(await pushRound(page)).toHaveAttribute('data-kind', 'success');
+  expect(sent.at(-1)).toBe(first);
+  expect((await cloudVersions(page, fixture, '分支甲')).count).toBe(before.count + 1);
+  await onlyCommentLeft(page);
+});
+
+test('发出之前核对，第三种：回执查询本身因网络失败（设备仍显示在线）——推送入口不停用；这次推送按网络失败处理并写明原因，不发出上传，本机什么都不改，条目与修改都在；评论那条不被核对（AC#15）', async ({
+  page
+}) => {
+  await uncertainCommentOnBranch(page);
+  await dropCommands(page);
+  await expect(await pushRound(page)).toHaveAttribute('data-kind', 'failure', { timeout: 30_000 });
+  await page.unroute(commandsPattern);
+  await openMyChanges(page);
+  await expect(itemOf(page, 'uncertain')).toHaveCount(2);
+  const receipts = /\/rest\/v1\/admin_receipts\?/;
+  await page.route(receipts, route => route.abort('internetdisconnected'));
+  await expect(syncStatus(page)).toHaveText(t('在线'));
+  await notHeldByPending(page);
+  const commands = countCommands(page.context());
+  const result = await pushRound(page);
+  await expect(result).toHaveAttribute('data-kind', 'failure');
+  await expect(result).toHaveText(
+    t('推送没有完成：{v0}。修改仍保留在此设备，可以再推送一次', {
+      v0: t('核对上次请求的结果时连不上服务端：这次没有发出，本机什么都没改')
+    })
+  );
+  expect(commands()).toBe(0);
+  await page.unroute(receipts);
+  await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('1');
+  await expect(itemOf(page, 'uncertain')).toHaveCount(2);
+  await expect(attention(page).locator('[data-testid="attention-item"][data-kind="uncertain"][data-branch-id]')).toHaveCount(
+    1
+  );
+});
+
+/** 实体页的撤销按钮（可访问名称是「撤销 (Ctrl+Z) n」，rxdb-model 的词条）。 */
+const undoButton = (page: Page) =>
+  editor(page).getByRole('button', { name: t('撤销 (Ctrl+Z) {p0}').split('{p0}')[0]!.trim() });
+
+/** 一个遮罩出现时记下的样子。 */
+interface SeenGate {
+  readonly reason: string;
+  readonly text: string;
+  readonly modal: boolean;
+}
+
+/** 这一页上出现过的遮罩：在页面载入之前挂一个观察者，记下每个遮罩出现时的原因、文字与是不是模态（挡住其余内容）。 */
+async function watchGates(page: Page) {
+  await page.addInitScript(() => {
+    const seen: SeenGate[] = [];
+    const known = new WeakSet<Element>();
+    Object.assign(globalThis, { __seenGates: seen });
+    new MutationObserver(() => {
+      const node = document.querySelector<HTMLDialogElement>('[data-testid="space-gate"]');
+      if (!node || known.has(node)) return;
+      known.add(node);
+      seen.push({ reason: node.dataset['reason'] ?? '', text: node.textContent ?? '', modal: node.matches(':modal') });
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  });
+}
+const seenGates = (page: Page) =>
+  page.evaluate(() => (Reflect.get(globalThis, '__seenGates') as SeenGate[] | undefined) ?? []);
+
+/**
+ * AC#11 的现场：推送被服务端以分叉拒绝之后，同一分支另开一个标签页乙（先挂上遮罩观察者），两页各保存一条（撤销栈里都有可撤销的
+ * 保存）；本页表单里有未保存的输入时进不了「我的修改」页（离开拦截），两个出路都点不到；放弃输入后进入「我的修改」页。
+ */
+async function divergedOnTwoTabs(page: Page, browser: Browser, baseURL: string | undefined, name: string) {
+  const realtime = await holdRealtime(page);
+  await pushedBranch(page, name);
+  realtime.mute({ pinWorkspaceRow: true });
+  await pushFromAnotherDevice(browser, page, baseURL, name);
+  await createRecord(page, '资产分类', { 分类名: '本机的修改' });
+  await pushRound(page);
+  realtime.unmute();
+  const other = await page.context().newPage();
+  await watchGates(other);
+  await other.goto(page.url());
+  await expect(branchChip(other)).toContainText(t('分支：{v0}', { v0: name }), { timeout: 20_000 });
+  await createRecord(page, '资产分类', { 分类名: '本页的' });
+  await createRecord(other, '资产分类', { 分类名: '乙页的' });
+  await expect(undoButton(page)).toBeEnabled();
+  await expect(undoButton(other)).toBeEnabled();
+  // 本页有未保存的输入：点侧栏「我的修改」被拦下（对话框是模态的，直接派发点击），出路所在的页面进不去
+  await unsavedForm(page, '还没保存');
+  await page.getByTestId('space-my-changes').first().dispatchEvent('click');
+  await expect(page.getByText(t('先在编辑界面里保存或取消未保存的输入'), { exact: true }).first()).toBeVisible();
+  await expect(myChanges(page)).toHaveCount(0);
+  await expect(page.getByTestId('attention-fork-dialog')).toHaveCount(0);
+  await page.getByRole('button', { name: t('取消'), exact: true }).click();
+  await openMyChanges(page);
+  await expect(itemOf(page, 'diverged')).toHaveCount(1);
+  return other;
+}
+
+/** 另一个标签页乙在动作执行期间被遮住：遮罩写明另一个标签页正在切换与新建分支，是模态的（保存与命令都点不到）。 */
+async function otherWasGated(other: Page) {
+  const gates = await seenGates(other);
+  expect(gates.length).toBeGreaterThan(0);
+  expect(gates[0]).toMatchObject({ reason: 'busy', modal: true });
+  expect(gates[0]!.text).toContain(t('{v0}正在{v1}，结束后自动恢复', { v0: t('另一个标签页'), v1: t('切换分支') }));
+}
+
+/** 两个标签页的撤销按钮都不可用：动作结束时撤销栈已清空。 */
+async function undoCleared(tabs: readonly Page[]) {
+  for (const tab of tabs) {
+    await entityTab(tab, '资产分类');
+    await expect(undoButton(tab)).toBeDisabled();
+  }
+}
+
+test('多标签页下另存为新分支：本页有未保存的输入时进不了出路所在的页面；确认后执行期间另一个标签页乙被遮罩、写明正在进行的动作，保存与命令被挡住；结束后乙不刷新即跟到新分支，两个标签页的撤销栈都已清空（AC#11）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  const other = await divergedOnTwoTabs(page, browser, baseURL, '多页另存');
+  await actionOf(page, 'diverged', 'fork').click();
+  const dialog = page.getByTestId('attention-fork-dialog');
+  await dialog.getByTestId('attention-fork-name').fill('另存到这里');
+  await dialog.getByTestId('attention-fork-confirm').click();
+  await expect(myChanges(page).getByTestId('attention-result')).toHaveAttribute('data-kind', 'success', {
+    timeout: 30_000
+  });
+  await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: '另存到这里' }));
+  await expect(gate(other)).toHaveCount(0, { timeout: 30_000 });
+  await expect(branchChip(other)).toContainText(t('分支：{v0}', { v0: '另存到这里' }), { timeout: 30_000 });
+  await otherWasGated(other);
+  await undoCleared([page, other]);
+  await other.close();
+});
+
+test('多标签页下放弃本机修改并跟上：本页有未保存的输入时进不了出路所在的页面；确认后执行期间另一个标签页乙被遮罩、写明正在进行的动作，保存与命令被挡住；结束后乙不刷新即跟上云端的这条分支，两个标签页的撤销栈都已清空（AC#11）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  const other = await divergedOnTwoTabs(page, browser, baseURL, '多页跟上');
+  await actionOf(page, 'diverged', 'discard-follow').click();
+  await page.getByTestId('attention-discard-confirm').click();
+  await expect(myChanges(page).getByTestId('attention-result')).toHaveAttribute('data-kind', 'success', {
+    timeout: 30_000
+  });
+  await expect(itemOf(page, 'diverged')).toHaveCount(0);
+  await expect(gate(other)).toHaveCount(0, { timeout: 30_000 });
+  await expect(branchChip(other)).toContainText(t('分支：{v0}', { v0: '多页跟上' }));
+  await otherWasGated(other);
+  // 乙不刷新即读到跟上之后的数据：云端这条分支上的两条，本页与乙页保存的都已放弃
+  await expectList(other, '资产分类', 'name', ['另一台设备的', '起点']);
+  await undoCleared([page, other]);
+  await other.close();
+});
+
+test('推送请求发出后服务端以会话失效拒绝：推送停止，两个标签页都回到登录页（D-10），另一页表单里未保存的输入随页面丢失；再登录回到原页面与分支，结果提示写明上次推送没有完成、可以在「我的修改」页重试，该版本列在「上次未完成上传的版本」，重试后云端只多出这 1 个版本（AC#6 前一种）', async ({
+  page
+}) => {
+  const { fixture } = await pushedBranch(page, '登录失效');
+  const before = await cloudVersions(page, fixture, '登录失效');
+  await createRecord(page, '资产分类', { 分类名: '失效前保存的' });
+  const other = await secondTab(page);
+  await expect(branchChip(other)).toContainText(t('分支：{v0}', { v0: '登录失效' }), { timeout: 20_000 });
+  await entityTab(other, '资产分类');
+  await unsavedForm(other, '乙页未保存的输入');
+  const here = new URL(page.url());
+  await page.route(commandsPattern, async route => {
+    const body = route.request().postDataJSON() as { type?: string } | null;
+    if (body?.type !== 'upload') return route.fallback();
+    await route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'unauthenticated', message: '会话已失效，请重新登录', details: {} })
+    });
+  });
+  await syncAction(page).click();
+  await page.getByTestId('push-confirm').getByTestId('push-confirm-submit').click();
+  await expect(page).toHaveURL(/\/login/, { timeout: 30_000 });
+  await expect(other).toHaveURL(/\/login/, { timeout: 30_000 });
+  await page.unroute(commandsPattern);
+  await other.close();
+  await login(page, await freshOtp(page.request, fixture.accounts.editor), `${here.pathname}${here.search}`);
+  await enterWorkbench(page);
+  expect(new URL(page.url()).pathname).toBe(here.pathname);
+  await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: '登录失效' }));
+  await expect(page.getByTestId('sync-result')).toHaveText(
+    t('上次推送没有完成：修改都在此设备，可以在「我的修改」页的「上次未完成上传的版本」里重试'),
+    { timeout: 30_000 }
+  );
+  await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('1');
+  await openMyChanges(page);
+  const unfinished = myChanges(page).getByTestId('my-changes-unfinished');
+  await expect(unfinished).toBeVisible();
+  await unfinished.getByTestId('my-changes-retry').click();
+  await expect(unfinished).toHaveCount(0, { timeout: 30_000 });
+  await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveCount(0);
+  expect((await cloudVersions(page, fixture, '登录失效')).count).toBe(before.count + 1);
 });

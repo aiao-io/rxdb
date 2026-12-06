@@ -73,6 +73,7 @@ import type {
   SyncWorkbench,
   SyncWorkbenchState
 } from './sync-workbench.js';
+import { testLimit } from './test-points.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 import { downloadUnpushed } from './unpushed-export.js';
 
@@ -139,6 +140,9 @@ export interface MyChangesOptions {
 
 /** 修改页签的清单里每个实体分组首批渲染的行数，「继续载入」每次再多这么多行。 */
 export const myChangesPageSize = 100;
+
+/** 此刻生效的每批行数：生产里是 {@link myChangesPageSize}，用例可经测试时限 `my-changes-page-size` 调小（AC#7）。 */
+const pageSize = () => testLimit('my-changes-page-size', myChangesPageSize);
 
 /** 记录的操作在界面上的写法。 */
 const operations: Readonly<Record<PendingOperation, { readonly label: string; readonly tone: BadgeTone }>> = {
@@ -250,7 +254,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     selectedRow: null,
     selectedVersion: null,
     detailOpen: false,
-    shown: myChangesPageSize,
+    shown: pageSize(),
     stale: false,
     attentionResult: null,
     attending: null
@@ -754,7 +758,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     if (more)
       wrapper.append(
         loadMore('pending', () => {
-          view.shown += myChangesPageSize;
+          view.shown += pageSize();
           render();
         })
       );

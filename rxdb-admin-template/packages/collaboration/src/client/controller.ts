@@ -172,6 +172,15 @@ const uncertainCodes = ['internal', 'uncertain', 'unavailable', 'cancelled', 'ne
  * 发出之前核对到上一条没有送到服务端时的说法（D-29，契约 C13）：条目随这条新命令消失，修改与已存成的版本留在原分支，这次照常发出。
  */
 const unreceivedNotice = '服务端没有收到上次的{v0}：修改仍在这条分支上，这次照常发出';
+/**
+ * 发出之前的核对因连不上服务端做不成时的说法（D-29，ADMIN-US-232 AC#15 第三种）：这次命令没有发出，本机什么都没改。不用结果不确定的
+ * 错误码：核对只读回执，新命令还没发出去，不是「推送结果未确认」。
+ */
+const unreachableReconcile = '核对上次请求的结果时连不上服务端：这次没有发出，本机什么都没改';
+/** 回执读取失败是不是连不上服务端：浏览器 fetch 抛的 TypeError、经 supabase-js 读取时的读取失败（`unavailable`）或已归一的网络异常。 */
+function unreachable(error: unknown): boolean {
+  return error instanceof TypeError || (error instanceof CollaborationError && uncertainCodes.includes(error.code));
+}
 /** 发出之前核对到上一次更新分支已经生效时的说法（ADMIN-US-256 AC#5，D-29）：已改指并停到接替分支上，这次不再更新原分支。 */
 const succeededNotice = '上一次的更新分支已经生效：已停到更新后的分支上';
 /** 此设备上还没确认的接替分支被直接打开时的说法（ADMIN-US-256 AC#5）：经需要处理里的「确认结果」「重试」改指过去。 */
@@ -1083,12 +1092,16 @@ export class CollaborationController extends EventTarget {
    * 「确认结果」（ADMIN-US-232）：只按原幂等键查回执，不重发。已被接受的按成功处理（推送按已推送记账，另存在本机落地并跟上），
    * 记录清掉；查不到时记录保留并写明服务端没有收到。离线时不查（`offline`）。接替登记（ADMIN-US-256）被接受时先按接替标记改指
    * （{@link CollaborationController.landSuccession}），改指成功之后才清记录，失败时记录留着并改写为服务端已接受、本机还没落地。
+   * @param operationId - 待确认请求的幂等键
+   * @param reconciling - 是不是新命令发出之前的核对（D-29）：是时读回执连不上服务端按 `unreachable` 抛出（这次没有发出），不按结果不确定
    * @returns `accepted` 或 `missing`
    */
-  async confirmRequest(operationId: string): Promise<'accepted' | 'missing'> {
+  async confirmRequest(operationId: string, reconciling = false): Promise<'accepted' | 'missing'> {
     const { scope, workspace, request } = this.pendingOf(operationId);
     demand(this.online, 'offline', offlineBlocked);
-    const receipt = await this.reader.receipt(workspace, operationId);
+    const receipt = await this.reader.receipt(workspace, operationId).catch((error: unknown) => {
+      throw reconciling && unreachable(error) ? new CollaborationError('unreachable', unreachableReconcile) : error;
+    });
     if (receipt.status !== 'accepted' || !('value' in receipt) || !receipt.value) {
       this.tasks.ledger.writePending(scope, { ...request, missing: true });
       this.changed();
@@ -3028,7 +3041,7 @@ export class CollaborationController extends EventTarget {
   /**
    * 拉取或某条分支上的下一条云端命令发出之前，按原幂等键核对这条分支上结果不确定的请求（D-29，契约 C13「待确认请求不停用命令」）：
    * 以云端状态为准，已生效的按「确认结果」的成功路径处理、只落地一次；服务端没有收到的，条目随这条新命令消失并写明这一点，修改与已存成的
-   * 版本留在原分支。核对因网络失败做不成时原样抛出，这次拉取或命令按网络失败处理，本机什么都不改。不带分支的记录与超过回执保留期的
+   * 版本留在原分支。核对因网络失败做不成时按 `unreachable` 抛出（这次没有发出），这次拉取或命令按网络失败处理，本机什么都不改。不带分支的记录与超过回执保留期的
    * 不参与（{@link reconcilesBefore}）；离线时不核对（云端入口另由离线原因拦下）。
    * @param branchId 拉取所在、或新命令所在的分支；不带分支时为 null，什么都不核对
    * @param except 这条新命令自己的幂等键（重试同一请求时不核对它自己）
@@ -3040,7 +3053,7 @@ export class CollaborationController extends EventTarget {
       .pendingRequests(scope)
       .filter(request => request.operationId !== except && reconcilesBefore(request, branchId));
     for (const request of due) {
-      if ((await this.confirmRequest(request.operationId)) === 'missing') await this.dropUnreceived(scope, request);
+      if ((await this.confirmRequest(request.operationId, true)) === 'missing') await this.dropUnreceived(scope, request);
       else if (request.type === 'succeed') this.notify(succeededNotice, 'success');
     }
   }
