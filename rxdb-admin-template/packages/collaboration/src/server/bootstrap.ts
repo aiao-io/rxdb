@@ -5,7 +5,7 @@ import pg from 'pg';
 import { demand } from '../model.js';
 import { parseSchemaManifest } from '../schema.js';
 import { archiveAudit, auditArchivePolicy } from './audit-archive.js';
-import { bootstrapTask, initialProtection } from './bootstrap-task.js';
+import { bootstrapTask, initialProtection, schemaExitCode } from './bootstrap-task.js';
 import { quotaSettings } from './config.js';
 import { applyMigrations } from './migrate.js';
 import { CollaborationRepository } from './repository.js';
@@ -50,7 +50,7 @@ try {
       dryRun: task === 'schema-dry-run'
     });
     console.info(JSON.stringify(report, null, 2));
-    if (report.status === 'rejected') process.exitCode = 1;
+    process.exitCode = schemaExitCode(report);
   } else if (task === 'set-quota') {
     // 设置工作台的配额覆盖值（ADMIN-US-248）：ADMIN_QUOTA_MAIN_VERSIONS、ADMIN_QUOTA_STORAGE_BYTES 给出新值，空串或不给表示取部署级默认值；
     // 执行者是部署身份 deploy:<ADMIN_RELEASE_ID>，单独运行没有发布标识时生成一个并打印

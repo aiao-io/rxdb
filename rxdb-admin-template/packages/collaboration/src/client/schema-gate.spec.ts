@@ -1,7 +1,15 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { collaborationEnglish } from '../messages.js';
-import { schemaDirection, schemaNotice, schemaReloadPrompt, SchemaTabs, type SchemaTabChannel } from './schema-gate.js';
+import {
+  appSchemaVersion,
+  schemaDirection,
+  schemaNotice,
+  schemaReloadPrompt,
+  SchemaTabs,
+  type SchemaTabChannel
+} from './schema-gate.js';
+import { testPointsKey } from './test-points.js';
 import { useTranslation } from './translate.js';
 
 beforeEach(() => {
@@ -108,5 +116,17 @@ describe('标签页之间广播内置编号（ADMIN-US-246 AC#7 的旧标签页�
     new SchemaTabs(5, channel());
     expect(first.newer).toBeNull();
     expect(second.newer).toBe(5);
+  });
+});
+
+describe('应用内置编号的测试替身（ADMIN-US-246 AC#6、AC#7 的浏览器用例）', () => {
+  afterEach(() => Reflect.deleteProperty(globalThis, testPointsKey));
+
+  it('生产页面取应用声明的编号；用例在页面加载之前挂上 app-schema-version 时取它，模拟同一设备上换过一版应用', () => {
+    expect(appSchemaVersion(2)).toBe(2);
+    Reflect.set(globalThis, testPointsKey, { 'app-schema-version': 1 });
+    expect(appSchemaVersion(2)).toBe(1);
+    Reflect.set(globalThis, testPointsKey, { 'app-schema-version': 0 });
+    expect(appSchemaVersion(2)).toBe(2);
   });
 });

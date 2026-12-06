@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bootstrapTask } from './bootstrap-task.js';
+import { bootstrapTask, schemaExitCode } from './bootstrap-task.js';
 
 describe('部署命令行的任务分发', () => {
   it('每个任务旗标对应一个任务，不带参数才是初始化工作区', () => {
@@ -18,5 +18,12 @@ describe('部署命令行的任务分发', () => {
   });
   it('同时给出两个任务旗标时报错，而不是按先后静默只执行其中一个', () => {
     expect(() => bootstrapTask(['--archive-audit', '--migrate'])).toThrow(/one bootstrap task/);
+  });
+});
+
+describe('数据模式演练与登记的退出状态（ADMIN-US-246 AC#3、AC#4）', () => {
+  it('不能升级时退出状态非零，流水线停在这一步；会升级、已升级与已是最新时为零', () => {
+    expect(schemaExitCode({ status: 'rejected' })).toBe(1);
+    for (const status of ['upgradable', 'upgraded', 'current'] as const) expect(schemaExitCode({ status })).toBe(0);
   });
 });

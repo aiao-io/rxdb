@@ -1,4 +1,5 @@
 import type { ProtectionLevel } from '../protection.js';
+import type { SchemaRegistration } from './repository.js';
 
 /** 部署命令行（`bootstrap.ts`）的任务：执行迁移、设置专用角色口令、归档审计、数据模式的演练与登记（ADMIN-US-246），或初始化一个团队工作区。 */
 export type BootstrapTask =
@@ -38,4 +39,15 @@ export function bootstrapTask(args: readonly string[]): BootstrapTask {
   const tasks = [...new Set(args.map(arg => flags[arg]))];
   if (tasks.length > 1) throw new Error(`Choose one bootstrap task, got: ${args.join(' ')}`);
   return tasks[0] ?? 'initialize';
+}
+
+/**
+ * 数据模式演练与登记（`--schema-dry-run` / `--schema-register`，ADMIN-US-246 AC#3、AC#4）的退出状态：不能升级时为 1，发布流水线
+ * 停在这一步；会升级、已升级与已是最新时为 0。编号相同而内容不同时登记直接抛错，由命令行的出错路径以非零退出。
+ *
+ * @param report - 演练或登记的报告
+ * @returns 进程的退出状态
+ */
+export function schemaExitCode(report: Pick<SchemaRegistration, 'status'>): 0 | 1 {
+  return report.status === 'rejected' ? 1 : 0;
 }

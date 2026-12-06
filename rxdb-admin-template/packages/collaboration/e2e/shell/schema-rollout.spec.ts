@@ -1,23 +1,36 @@
 import { expect, test, type Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { diffRecords } from '../../src/changes.js';
+import { testPointsKey } from '../../src/client/test-points.js';
 import { registerSchema, roleFixture } from '../fixtures.js';
 import {
   accountContext,
+  act,
+  api,
   bilingual,
   chooseRelation,
   createPr,
   createTask,
   editor,
   enterWorkbench,
+  exchangeCommit,
   fillField,
   listRecords,
   login,
   mainRecords,
+  mergedElsewhere,
   mergeToMain,
   offlineShellCached,
   openPr,
   openView,
+  pullBranch,
   pushBranch,
+  rows,
+  scope,
   secondTab,
+  spaceSnapshot,
+  state,
   syncAction,
   syncGroup,
   t,
@@ -56,6 +69,42 @@ async function addRecord(page: Page, values: Record<string, string>, relations: 
   for (const [label, option] of Object.entries(relations)) await chooseRelation(page, label, option);
   await page.getByRole('button', { name: t('保存'), exact: true }).click();
   await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toHaveCount(0);
+}
+
+/** 部署清单（产品根 `schema/collaboration-schema.json`）；夹具 `older` 让工作台比它低一个编号。 */
+const deployManifest = () =>
+  JSON.parse(readFileSync(new URL('../../../../schema/collaboration-schema.json', import.meta.url), 'utf8')) as {
+    schemaVersion: number;
+  };
+/** sessionStorage 里记「本页是旧应用」的键：值是旧应用内置的数据模式编号；清掉再刷新即载入新应用。 */
+const oldAppKey = 'admin-e2e-old-app-schema';
+/**
+ * 同一份构建里模拟「先是旧应用、刷新后载入新应用」（ADMIN-US-246 AC#6、AC#7）：每次载入之前按 sessionStorage 里记的编号挂上测试时限
+ * `app-schema-version`（`schema-gate.ts` 的 `appSchemaVersion()`），没有记就按构建声明的编号。
+ */
+async function asOldApp(page: Page, version: number) {
+  await page.addInitScript(
+    ({ key, store }) => {
+      const value = Number(sessionStorage.getItem(store));
+      if (!value) return;
+      const points: unknown = Reflect.get(globalThis, key);
+      Reflect.set(globalThis, key, {
+        ...(typeof points === 'object' && points ? points : {}),
+        'app-schema-version': value
+      });
+    },
+    { key: testPointsKey, store: oldAppKey }
+  );
+  await page.evaluate(({ store, value }) => sessionStorage.setItem(store, String(value)), {
+    store: oldAppKey,
+    value: version
+  });
+  await page.reload();
+}
+/** 刷新页面载入新应用（清掉旧应用的编号）。 */
+async function reloadAsNewApp(page: Page) {
+  await page.evaluate(store => sessionStorage.removeItem(store), oldAppKey);
+  await page.reload();
 }
 
 /** 当前实体页列出的记录的某个字段（排好序）。 */
@@ -234,5 +283,168 @@ test(
     await expect(unique).toContainText('重名项目');
     const main = await mainRecords(page, fixture, fixture.workbench);
     expect(main.split('重名项目')).toHaveLength(2);
+  }
+);
+
+test('绕过界面登记数据模式：只读成员与管理员各发一次部署清单本身、管理员再发一份编号更高的不同清单，三次都被服务端拒绝并写明数据模式只由部署登记；工作台的数据模式与进行中变更请求的合并预览都不变（AC#5，按 D-30 只在 React 上验收）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  const fixture = await roleFixture(page.request, 0, 'review', 'older');
+  const space = fixture.workbench;
+  const where = scope(space);
+  // 部署清单（产品根 schema/collaboration-schema.json）；工作台比它低一个编号
+  const manifest = deployManifest();
+  const schemaOf = async () => {
+    const [row] = await rows<{ schema_version: number }>(
+      page,
+      fixture,
+      `admin_workspaces?${where}&select=schema_version`
+    );
+    return row!.schema_version;
+  };
+  // 编辑者经命令入口送审一条变更请求：带合并预览
+  const author = await accountContext(browser, baseURL, fixture.accounts.editor);
+  const id = `cr-${randomUUID()}`;
+  const { head } = await state(author.page, fixture, space);
+  await act(author.page, space, { type: 'task', id, name: '登记之前', expectedHead: head });
+  await act(author.page, space, {
+    type: 'upload',
+    register: null,
+    taskId: id,
+    expectedHead: head,
+    commits: [
+      exchangeCommit(
+        `commit-${id}`,
+        head,
+        fixture.accounts.editor.id,
+        '登记之前',
+        diffRecords(
+          {},
+          { [`category-${id}`]: { entity: 'AssetCategory', fields: { name: '登记之前' } } },
+          () => 'assets'
+        )
+      )
+    ]
+  });
+  await act(author.page, space, {
+    type: 'submit',
+    id,
+    taskId: id,
+    title: '登记之前',
+    description: '',
+    expectedSource: `commit-${id}`
+  });
+  await login(page, fixture.accounts.viewer);
+  await enterWorkbench(page);
+  const before = { schema: await schemaOf(), space: await spaceSnapshot(page, fixture, space) };
+  expect(before.schema).toBe(manifest.schemaVersion - 1);
+  const attempt = async (who: Page, schema: { schemaVersion: number }) => {
+    const refused = await api(who, space, { type: 'schema', schema, expectedVersion: before.schema });
+    expect(refused.status, JSON.stringify(refused.body)).toBe(403);
+    expect(refused.body['error']).toBe('forbidden');
+    expect(refused.body['message']).toBe('数据模式只由部署登记');
+    expect(await schemaOf()).toBe(before.schema);
+    expect(await spaceSnapshot(page, fixture, space)).toEqual(before.space);
+  };
+  await attempt(page, manifest);
+  const admin = await accountContext(browser, baseURL, fixture.accounts.admin);
+  await attempt(admin.page, manifest);
+  await attempt(admin.page, { ...manifest, schemaVersion: manifest.schemaVersion + 1 });
+  await admin.context.close();
+  await author.context.close();
+});
+
+test(
+  '升级前就有 2 条未推送修改的设备载入新应用（AC#6 的前置）：应用比工作台新，只能浏览，2 条修改仍在并计入 ↑N，推送读出「等部署方升级工作台」；离线重开不变；部署方登记之后不刷新即恢复写入口与推送，↑N 仍是 2（按 D-30 只在 React 上验收）',
+  bilingual,
+  async ({ page }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request, 0, 'review', 'older');
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    // 旧应用（内置编号与工作台相同）：照常保存 2 条
+    await asOldApp(page, deployManifest().schemaVersion - 1);
+    await enterWorkbench(page);
+    await expect(schemaNotice(page)).toHaveCount(0);
+    await createTask(page, '升级前的修改');
+    await openEntity(page, 'assets/AssetCategory');
+    await addRecord(page, { 分类名: '升级前甲' });
+    await addRecord(page, { 分类名: '升级前乙' });
+    await expect(badge(page)).toHaveText('2');
+    // 新应用发布、工作台还没登记：刷新载入新应用
+    await reloadAsNewApp(page);
+    await expect(schemaNotice(page)).toHaveAttribute('data-direction', 'app-newer', { timeout: 30_000 });
+    await expect(badge(page)).toHaveText('2');
+    await openEntity(page, 'assets/AssetCategory');
+    await expect(addButton(page)).toHaveCount(0);
+    expect(await listed(page, 'name')).toEqual(['升级前乙', '升级前甲'].sort());
+    await openView(page, '我的修改');
+    const push = page.getByTestId('my-changes-action');
+    await expect(push).toHaveAttribute('data-action', 'push');
+    await expect(push).toHaveAttribute('aria-disabled', 'true');
+    await expect(push).toHaveAttribute('data-disabled-reason', 'schema-mismatch');
+    // 离线重开：状态与提示不变，2 条仍在
+    await offlineShellCached(page);
+    await whileOffline(page, async () => {
+      await page.reload();
+      await expect(schemaNotice(page)).toHaveAttribute('data-direction', 'app-newer', { timeout: 20_000 });
+      await expect(badge(page)).toHaveText('2');
+    });
+    // 部署方登记：不刷新即恢复写入口与推送，↑N 仍是 2
+    await expect(syncGroup(page)).toBeVisible({ timeout: 20_000 });
+    await registerSchema(page.request, fixture.workbench, 'current');
+    await expect(schemaNotice(page)).toHaveCount(0, { timeout: 30_000 });
+    await expect(syncAction(page)).not.toHaveAttribute('aria-disabled', 'true', { timeout: 20_000 });
+    await expect(badge(page)).toHaveText('2');
+    await openEntity(page, 'assets/AssetCategory');
+    await expect(addButton(page)).toBeVisible({ timeout: 20_000 });
+  }
+);
+
+test(
+  '旧应用的页面在工作台登记新数据模式后拉取停用，刷新载入新应用再拉取（AC#7 的刷新一段、AC#8 的升级前已有本机副本的设备）：含新实体的主干版本落地、新实体的记录出现在列表里，未推送的修改仍在原分支上（按 D-30 只在 React 上验收）',
+  bilingual,
+  async ({ page }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request, 0, 'none', 'older');
+    const { admin } = fixture.accounts;
+    await login(page, admin);
+    await enterWorkbench(page);
+    // 旧应用（内置编号与工作台相同）：此设备有工作台的本机副本，分支上 1 条未推送修改
+    await asOldApp(page, deployManifest().schemaVersion - 1);
+    await enterWorkbench(page);
+    await expect(schemaNotice(page)).toHaveCount(0);
+    await createTask(page, '升级前的分支');
+    await openEntity(page, 'assets/AssetCategory');
+    await addRecord(page, { 分类名: '旧应用里的分类' });
+    await expect(badge(page)).toHaveText('1');
+    // 部署方登记新数据模式（带 planning），主干随即多出一个含项目的版本
+    await registerSchema(page.request, fixture.workbench, 'current');
+    await expect(schemaNotice(page)).toHaveAttribute('data-direction', 'app-older', { timeout: 30_000 });
+    await mergedElsewhere(
+      page,
+      fixture,
+      admin.id,
+      '新实体的版本',
+      diffRecords(
+        {},
+        { [`project-${randomUUID()}`]: { entity: 'Project', fields: { title: '升级后的项目' } } },
+        () => 'planning'
+      )
+    );
+    // 刷新载入新应用：拉取成功，项目出现在列表里；未推送的修改仍在原分支上
+    await reloadAsNewApp(page);
+    await expect(schemaNotice(page)).toHaveCount(0, { timeout: 30_000 });
+    await expect(badge(page)).toHaveText('1');
+    await pullBranch(page);
+    await expect(entityLink(page, 'planning/Project')).toHaveCount(1);
+    await openEntity(page, 'planning/Project');
+    await expect.poll(() => listed(page, 'title'), { timeout: 30_000 }).toEqual(['升级后的项目']);
+    await expect(badge(page)).toHaveText('1');
+    await expect(page.getByTestId('branch-chip')).toContainText('升级前的分支');
+    await openEntity(page, 'assets/AssetCategory');
+    expect(await listed(page, 'name')).toContain('旧应用里的分类');
   }
 );

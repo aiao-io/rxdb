@@ -17,6 +17,7 @@ import {
 } from '../model.js';
 import { planningNamespaces, planningSchema } from '../planning.testing.js';
 import { assetSchema, diffAssets } from '../schema.testing.js';
+import { schemaExitCode } from './bootstrap-task.js';
 import { rootMessage } from './engine.js';
 import { historyAdmin, replayHistory, type HistoryDriver } from './history.testing.js';
 import { applyMigrations, readMigrations } from './migrate.js';
@@ -3198,6 +3199,69 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         await errorOf(repository.registerSchema({ ...base, schema: { ...narrowed, schemaVersion: 2 }, dryRun: false }))
       ).toMatchObject({ code: 'idempotency', details: { workspace: `${seed.teamId}/${seed.appId}` } });
       expect(narrowed.entities.length).toBeGreaterThan(0);
+    } finally {
+      await removeWorkspace(seed);
+    }
+  }, 120000);
+
+  it('主干有记录不满足新数据模式时（ADMIN-US-246 AC#3、AC#4 的不满足情形）：演练与登记都报出不能升级，列出前 100 条违规与总数，工作台保持原编号、不写审计', async () => {
+    const { seed, op } = await planningWorkspace('planning-deploy-reject');
+    const root = (await projected.read(admin, seed.teamId, seed.appId)).head;
+    try {
+      await op({ type: 'policy', stages: [], expectedVersion: 1 });
+      await op({ type: 'task', id: 'seed', name: 'Seed', expectedHead: root });
+      // 101 个没有编码的项目进入主干：新数据模式把编码改为必填，101 条都不满足
+      const shared: Records = Object.fromEntries(
+        Array.from({ length: 101 }, (_, index) => [`p${index}`, project(`项目 ${index}`)])
+      );
+      await op({
+        type: 'upload',
+        register: null,
+        taskId: 'seed',
+        expectedHead: root,
+        commits: [planned('seed-1', root, {}, shared)]
+      });
+      const seedCandidate = await plannedCandidate(seed, op, 'seed', 1);
+      await op({
+        type: 'merge',
+        prId: 'pr-seed',
+        candidateId: seedCandidate.id,
+        expectedSource: 'seed-1',
+        expectedTarget: root
+      });
+      const audits = async () =>
+        Number(
+          (
+            await pool.query('SELECT count(*) AS n FROM public.admin_audit WHERE team_id = $1 AND app_id = $2', [
+              seed.teamId,
+              seed.appId
+            ])
+          ).rows[0]['n']
+        );
+      const before = await audits();
+      const required = structuredClone({ ...planningSchema, schemaVersion: 2 });
+      Object.assign(
+        required.entities[0].fields.find(field => field.field === 'code')!,
+        { required: true }
+      );
+      for (const dryRun of [true, false]) {
+        const report = await repository.registerSchema({
+          teamId: seed.teamId,
+          appId: seed.appId,
+          schema: required,
+          releaseId: 'release-8',
+          dryRun
+        });
+        expect(report).toMatchObject({ status: 'rejected', schemaVersion: 1, total: 101 });
+        expect(report.status === 'rejected' && report.checks).toHaveLength(100);
+        expect(report.status === 'rejected' && report.checks[0]).toMatchObject({
+          field: 'code',
+          message: '必填文本不能为空'
+        });
+        expect(schemaExitCode(report)).toBe(1);
+        expect((await projected.read(admin, seed.teamId, seed.appId)).schemaVersion).toBe(1);
+        expect(await audits()).toBe(before);
+      }
     } finally {
       await removeWorkspace(seed);
     }

@@ -37,8 +37,10 @@ export type TestPoint =
  * 内核里可由用例调小的时限与上限：页面加载之前在 {@link testPointsKey} 的对象上以同名的键挂一个正数。
  * - `pull-stall-ms`：拉取时一页版本下载多久没有进展就按中途失败结束（ADMIN-US-250 AC#13）。
  * - `push-max-changes`、`push-max-bytes`：单个版本最多多少项变更、多少字节（ADMIN-US-229 AC#7：调小之后修改要分几批推送）。
+ * - `app-schema-version`：本页作数的应用内置数据模式编号（ADMIN-US-246 AC#6、AC#7：同一份构建里模拟换过一版应用，见 `schema-gate.ts` 的
+ *   `appSchemaVersion()`）。
  */
-export type TestLimit = 'pull-stall-ms' | 'push-max-changes' | 'push-max-bytes';
+export type TestLimit = 'pull-stall-ms' | 'push-max-changes' | 'push-max-bytes' | 'app-schema-version';
 
 /**
  * 走到一个测试注入点：页面上挂了同名的函数时调用它并等它结束，没有挂就立即结束。

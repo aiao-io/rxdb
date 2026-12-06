@@ -30,7 +30,7 @@ import { appVersion, markOfflineReady, offlineReadyFor, prepareOfflineShell } fr
 import { PullRequestView } from './pr-view.js';
 import { protectionView } from './protection-view.js';
 import { mirrorMoveConfirm, mirrorMoveName, openReloadDialog } from './repair-dialog.js';
-import { reloadPage, schemaNotice, schemaReloadPrompt } from './schema-gate.js';
+import { appSchemaVersion, reloadPage, schemaNotice, schemaReloadPrompt } from './schema-gate.js';
 import { authSession, type AuthSession } from './session.js';
 import { unpushedBranches } from './sign-out-confirm.js';
 import { encodeSpaceId, sameSpace, spaceRouteGate, workbenchPath, type SpaceSection } from './space-directory.js';
@@ -198,7 +198,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   // 授权快照经全局会话的同一个客户端读（ADMIN-US-224）。
   const workbench = defaultSyncWorkbench(apiBase, session);
   workbench.registerTeamDatabaseFactory(options.createTeamDatabase);
-  workbench.registerAppSchemaVersion(options.schemaVersion);
+  workbench.registerAppSchemaVersion(appSchemaVersion(options.schemaVersion));
   const controller = workbench.controller();
   const formDrafts = new FormDrafts(host);
   host.addEventListener('input', formDrafts.remember);

@@ -8,6 +8,18 @@
  * `schema-mismatch` 一行（`sync-reasons.ts`），这里只给方向与两处说明。
  */
 import { alert, button, element } from './elements.js';
+import { testLimit } from './test-points.js';
+
+/**
+ * 本页作数的应用内置编号：生产页面就是应用声明的编号。浏览器用例在页面加载之前挂上测试时限 `app-schema-version` 时取它——同一份构建
+ * 里换不了内置编号，用例借它模拟「同一设备上先是旧应用、刷新后载入新应用」（ADMIN-US-246 AC#6、AC#7）。
+ *
+ * @param declared - 应用声明的编号（三端 `WORKBENCH_SCHEMA_VERSION`）
+ * @returns 本页参与比对与广播的编号
+ */
+export function appSchemaVersion(declared: number): number {
+  return testLimit('app-schema-version', declared);
+}
 
 /** 数据模式的比对结果：一致（或还不知道工作台的编号），应用比工作台新，应用比工作台旧。 */
 export type SchemaDirection = 'ok' | 'app-newer' | 'app-older';
