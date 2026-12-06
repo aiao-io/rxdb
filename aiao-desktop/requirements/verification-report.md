@@ -22,6 +22,8 @@
 
 其余三组用同候选、通道与断言定向复跑：批准应用目录和 Safari 外部内容未复现；无障碍无页面错误，但反向 Tab 多记录了浏览器绕回的起始图标，仍失败。`6412ee486` 修复走查终点，不跳过中途真正多出的停靠点；红测 2 条，修后工具测试 **133/133**、lint 通过，真实浏览器仍须复验。[定向失败与对照](evidence/2026-12-06/frozen-web-chromium-failure-recheck.json)。
 
+修后单组用同一 652 文件、固定 `5a414d373` 和完整 Chromium，`a11y` 零重试通过（97.7 秒、零页面错误），`shiftTabReverses` 无差异。该轮未运行 VoiceOver，不改原聚合结果。[修后逐项回执](evidence/2026-12-06/frozen-web-a11y-focus-fix.json)。
+
 冻结 `15ad5e31d` 的 `rxdb-plugin-replay:coverage` 独立复验 **149 通过、1 跳过**，行覆盖率 **98.43%**；原两处超时未复现，仍不记原全仓通过。[原 affected 与定向回执](evidence/2026-12-06/workspace-affected-frozen-15ad5e31d.json)。
 
 ## 2026-12-06 同产物 Pull 回显复验
