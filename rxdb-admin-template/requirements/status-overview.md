@@ -39,7 +39,7 @@
 - [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)：服务端与客户端（分支页、行内动作、功能权限表四行、跨设备的归档与删除）都已交付并有单测，三端浏览器用例已写、尚未运行（✅ 0 / ⚠️ 18 / ⬜ 0）
 - [ADMIN-US-259 审计日志](stories/collaboration/ADMIN-US-259-space-audit-log.md)：审计日志三端中英文用例通过；升级前旧行类前置只有单测层证据，合并追溯、实时、离线、隔离等 AC 已通过（✅ 7 / ⚠️ 3 / ⬜ 0）
 - [ADMIN-US-268 工作台的导出与云端重建](stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)：步骤一：备份页 /backup（说明、导出修改清单、云端重建的步骤）、侧栏「备份」、功能权限表一行与移除确认补写的那句话，只有单测；React 浏览器用例已写、未运行；人工补回、重建中断、请求记录与既有备份用例的去向未开工（✅ 0 / ⚠️ 4 / ⬜ 5）
-- [ADMIN-US-247 工作台的搜索、概览与命令面板](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)：概览与搜索页（协作包原生 DOM，站点根落到概览）、工作台副本装搜索与安装失败后不带搜索重开、命令面板的数据记录来源已在协作包与 React 宿主实现，单测通过；浏览器用例已写进 `e2e/shell/search-dashboard.spec.ts`，尚未运行；待我审核暂由变更请求清单推导（ADMIN-US-265 未交付）；AC#2 后三步、AC#5、AC#6 的浏览器用例未写（✅ 0 / ⚠️ 10 / ⬜ 0）
+- [ADMIN-US-247 工作台的搜索、概览与命令面板](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)：概览与搜索页（协作包原生 DOM，站点根落到概览）、工作台副本装搜索与安装失败后不带搜索重开、命令面板的数据记录来源已在协作包与 React 宿主实现，单测通过；React 中英文浏览器用例在 CI 通过，AC#10 已 ✅，其余 AC 的用例只覆盖一部分；待我审核暂由变更请求清单推导（ADMIN-US-265 未交付）；AC#2 后三步、AC#5、AC#6 的浏览器用例未写（✅ 1 / ⚠️ 9 / ⬜ 0）
 
 ## 待评审（4 条）
 
