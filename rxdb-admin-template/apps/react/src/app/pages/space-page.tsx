@@ -6,6 +6,7 @@ import { authSession, canLeaveSpace, spaceRouteOf } from '@rxdb-admin-template/c
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Outlet, useBlocker, useLocation, useNavigate } from 'react-router-dom';
 import { collaborationLabels } from '../entities/collaboration-labels';
+import { WORKBENCH_SCHEMA_VERSION } from '../entities/workbench-entities';
 import { createTeamDatabase } from '../rxdb/team-database';
 import { loginUrl } from '../shell/auth-gate';
 import { SpaceAccessGate } from '../shell/space-access-gate';
@@ -75,6 +76,8 @@ export default function SpacePage() {
       },
       labels: collaborationLabels,
       createTeamDatabase,
+      // 应用内置的数据模式编号（ADMIN-US-246 步骤二）：与工作台登记的编号比对
+      schemaVersion: WORKBENCH_SCHEMA_VERSION,
       route: bridge,
       // 「我的修改」页按外壳的移动端判定把左列表右详情改为上下切换（ADMIN-US-231）
       mobile: workbenchShell.isMobile,

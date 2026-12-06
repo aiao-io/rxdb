@@ -83,6 +83,7 @@ import {
 import type { PullSummary } from './pull-summary.js';
 import { mirrorMoveName } from './repair-dialog.js';
 import { indexedDbRepairStore, type RepairStore } from './repair-store.js';
+import { schemaDirection, type SchemaDirection } from './schema-gate.js';
 import { AuthSession, type MessageTone } from './session.js';
 import { pickWorkbench, sameSpace, type SpaceKey } from './space-directory.js';
 import { browserSpaceLock, spaceLocksSupported, type SpaceOperation } from './space-lock.js';
@@ -538,6 +539,11 @@ export class CollaborationController extends EventTarget {
    * 会话失效引起的锁定不受它拦（安全优先），挂载方另外说明输入已随编辑界面丢弃。
    */
   unsavedInput = false;
+  /**
+   * 应用内置的数据模式编号（ADMIN-US-246 步骤二）：同步工作台内核在挂载时交进来（三端 `WORKBENCH_SCHEMA_VERSION`）；没交时为 null，
+   * 不比对。
+   */
+  appSchemaVersion: number | null = null;
   /** Supabase 认证客户端（全局会话的）；会话初始化完成后才存在。 */
   get auth(): SupabaseClient | undefined {
     return this.session.auth;
@@ -2130,6 +2136,34 @@ export class CollaborationController extends EventTarget {
     return this.schemas.load(String(version));
   }
   /**
+   * 应用与工作台的数据模式比对（ADMIN-US-246 AC#6、AC#7）：应用内置的编号对工作台当前的编号（离线时是上次在线读到的）。任一边未知时为
+   * `ok`。
+   */
+  schemaDirection(): SchemaDirection {
+    return schemaDirection(this.appSchemaVersion, this.currentSchemaVersion());
+  }
+  /**
+   * 重开工作台副本（ADMIN-US-246 AC#6）：内核发现副本的只读与数据模式比对不符时调用——关掉打开着的分支与团队库，再按当前位置重新进入，
+   * 打开时内核按新的比对结果交出只读开关。本机副本已载入过，不重新下发。
+   */
+  async reopenSpace(): Promise<void> {
+    demand(this.workspace && this.user, 'missing', '先进入工作台');
+    const workspace = this.workspace;
+    const user = this.user;
+    const epoch = this.generation;
+    this.closeTask();
+    this.changed();
+    await this.tasks.detach();
+    await this.loadSpace(workspace, user, epoch);
+  }
+  /**
+   * 当前数据模式版本：有摘要时取摘要里的；离线进入（还没有摘要）时取上次在线读到的（ADMIN-US-239），此设备没读到过时为 null。
+   */
+  currentSchemaVersion(): number | null {
+    if (this.snapshot) return this.snapshot.schemaVersion;
+    return this.workspace ? this.tasks.ledger.schemaVersion(this.schemaScope()) : null;
+  }
+  /**
    * 读取讨论线程的处理历史（同步，时间正序）；工作区修订号变化后重新读取。还没有团队页（离线打开任务）时为 undefined，
    * 与其他只读入口一样不发请求。
    */
@@ -2995,13 +3029,6 @@ export class CollaborationController extends EventTarget {
     };
     return next;
   }
-  /**
-   * 当前数据模式版本：有摘要时取摘要里的；离线进入（还没有摘要）时取上次在线读到的（ADMIN-US-239），此设备没读到过时为 null。
-   */
-  private currentSchemaVersion(): number | null {
-    if (this.snapshot) return this.snapshot.schemaVersion;
-    return this.workspace ? this.tasks.ledger.schemaVersion(this.schemaScope()) : null;
-  }
   /** 落盘清单所属的 用户 × 工作台。 */
   private schemaScope(): SpaceScope {
     demand(this.user, 'locked', '请联网验证身份后再打开工作台里的修改');
@@ -3397,6 +3424,12 @@ export class CollaborationController extends EventTarget {
         }, 500)
       : undefined;
     try {
+      // 应用比工作台旧时首次载入同样停下，不导入部分版本（ADMIN-US-246 AC#7）：刷新载入新应用后重试
+      demand(
+        !this.spaceLoading || this.schemaDirection() !== 'app-older',
+        'schema-mismatch',
+        '应用有更新，刷新页面后可用'
+      );
       await this.current(this.tasks.enterSpace(scope, this.download(workspace), report, { resume }), epoch);
       this.spaceLoad = null;
     } catch (error) {

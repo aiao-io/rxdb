@@ -69,6 +69,7 @@ import { foldPending, type PendingRow, type PendingUnit } from './pending-rows.j
 import type { PullSummary } from './pull-summary.js';
 import { confirmPush, pushSummary, type PushConfirmInput } from './push-confirm.js';
 import { batchCount, currentPushLimits, oversizeReason, type PushLimits } from './push-limits.js';
+import { browserSchemaTabChannel, SchemaTabs, type SchemaDirection, type SchemaTabChannel } from './schema-gate.js';
 import { authSession, type AuthSession } from './session.js';
 import { shellLocation, type ShellLocationSignal } from './shell-location.js';
 import { takeGotoPush, unpushedBranches } from './sign-out-confirm.js';
@@ -423,6 +424,11 @@ export interface SyncWorkbenchDependencies {
   readonly accountChannel?: (userId: string) => AccountChannel | undefined;
   /** 本页的地址（回执里指出是哪个页面）；缺省为空串 */
   readonly path?: () => string;
+  /**
+   * 标签页之间广播应用内置数据模式编号的通道（ADMIN-US-246 AC#7 的旧标签页，浏览器里是 BroadcastChannel）；缺省时不广播，旧标签页的刷新
+   * 提示随之不出现
+   */
+  readonly schemaTabChannel?: () => SchemaTabChannel | undefined;
   /** 把导出的清单交给浏览器下载（ADMIN-US-234）；缺省生成 CSV 并下载，单测换成替身 */
   readonly download?: (
     branches: readonly ExportBranch[],
@@ -513,6 +519,10 @@ export class SyncWorkbench {
   readonly #listeners = new Set<() => void>();
   #factory: TeamDatabaseFactory | undefined;
   #controller: CollaborationController | undefined;
+  /** 应用内置的数据模式编号与标签页之间的广播（ADMIN-US-246）；挂载时登记 */
+  #appSchema: { readonly version: number; readonly tabs: SchemaTabs | undefined } | undefined;
+  /** 正按数据模式比对重开工作台副本（ADMIN-US-246 AC#6） */
+  #reopening = false;
   /** 分支管理（ADMIN-US-253），随控制器换 */
   #branches: { readonly controller: CollaborationController; readonly management: BranchManagement } | undefined;
   #detach: (() => void) | undefined;
@@ -642,6 +652,17 @@ export class SyncWorkbench {
     return !!this.#controller?.task;
   }
 
+  /**
+   * 应用与工作台的数据模式比对（ADMIN-US-246 AC#6、AC#7）：方向（工作台布局的常驻说明条 `workbench-schema-notice` 读它），以及另一个
+   * 标签页载入的更高编号（旧标签页的刷新提示 `schema-reload-prompt` 读它，没听到过时为 null）。
+   */
+  get schema(): { readonly direction: SchemaDirection; readonly newer: number | null } {
+    return {
+      direction: this.#controller ? this.#controller.schemaDirection() : 'ok',
+      newer: this.#appSchema?.tabs?.newer ?? null
+    };
+  }
+
   constructor(deps: SyncWorkbenchDependencies) {
     this.#deps = deps;
     this.#userId = deps.session.user?.id ?? null;
@@ -660,6 +681,22 @@ export class SyncWorkbench {
   }
 
   /**
+   * 登记应用内置的数据模式编号（ADMIN-US-246 步骤二）：控制器据它与工作台登记的编号比对；本页同时在标签页之间广播它，听到更高的编号时
+   * 快照的 {@link SyncWorkbench.schema} 带上，界面显示旧标签页的刷新提示。重复登记同一编号不重建广播。
+   *
+   * @param version - 三端 `entities/workbench-entities.ts` 的 `WORKBENCH_SCHEMA_VERSION`
+   */
+  registerAppSchemaVersion(version: number): void {
+    if (this.#controller) this.#controller.appSchemaVersion = version;
+    if (this.#appSchema?.version === version) return;
+    this.#appSchema?.tabs?.close();
+    const channel = this.#deps.schemaTabChannel?.();
+    const tabs = channel ? new SchemaTabs(version, channel) : undefined;
+    tabs?.subscribe(() => this.#publish());
+    this.#appSchema = { version, tabs };
+  }
+
+  /**
    * 内核持有的控制器；第一次取时建立、初始化并接上联网监听与退出拦截。
    *
    * @returns 控制器
@@ -670,10 +707,14 @@ export class SyncWorkbench {
     const factory = this.#factory;
     if (!factory) throw new Error('syncWorkbench: register the team database factory before mounting');
     const session = this.#deps.session;
+    // 应用的数据模式比工作台新时以只读打开工作台副本（ADMIN-US-246 AC#6）：写入口停用，导入与切分支照常
     const controller = this.#deps.createController(scope =>
-      openTeamDatabase(factory, scope, session.databaseIdentityFor(scope.userId), session)
+      openTeamDatabase(factory, scope, session.databaseIdentityFor(scope.userId), session, {
+        readOnly: this.#controller?.schemaDirection() === 'app-newer'
+      })
     );
     this.#controller = controller;
+    controller.appSchemaVersion = this.#appSchema?.version ?? null;
     this.#detach = this.#attach(controller);
     void controller.initialize().catch(error => controller.failure(error));
     return controller;
@@ -722,6 +763,8 @@ export class SyncWorkbench {
   /** 释放控制器与全部监听（测试与换接口前缀时用）。 */
   dispose(): void {
     clearTimeout(this.#expiryTimer);
+    this.#appSchema?.tabs?.close();
+    this.#appSchema = undefined;
     this.#deps.session.removeEventListener('identity', this.#identityChanged);
     this.#reset();
     this.#listeners.clear();
@@ -1558,6 +1601,24 @@ export class SyncWorkbench {
     this.#queueRecount();
   }
 
+  /**
+   * 工作台副本的只读与数据模式比对不符时重开一次（ADMIN-US-246 AC#6）：应用较新时副本应是只读的，其余可写。部署方登记完成、团队页带来
+   * 新编号之后不刷新即以可写方式重开，写入口随之恢复；离线进入之后才读到更高的工作台编号时反过来重开为只读。重开进行中不重复发起。
+   */
+  #followSchema(controller: CollaborationController): void {
+    const database = controller.teamDatabase();
+    if (!database || !controller.workspace || this.#reopening) return;
+    const readOnly = controller.schemaDirection() === 'app-newer';
+    if ((database.rxdb.readOnly === true) === readOnly) return;
+    this.#reopening = true;
+    void controller
+      .reopenSpace()
+      .catch(error => controller.failure(error))
+      .finally(() => {
+        this.#reopening = false;
+      });
+  }
+
   /** 接上控制器：变化重绘、联网监听、回到前台与本机写入时重算、退出拦截。 */
   #attach(controller: CollaborationController): () => void {
     const { events, visibility, session } = this.#deps;
@@ -1568,6 +1629,7 @@ export class SyncWorkbench {
       this.#followGotoPush(controller);
       this.#followPersistence(controller);
       this.#followOpened(controller);
+      this.#followSchema(controller);
       this.#announceUnfinished(controller);
       this.#publish();
       this.#queueRecount();
@@ -1963,7 +2025,7 @@ export class SyncWorkbench {
       // 推送的权限判定查功能权限表的「推送」行（ADMIN-US-242），原因码与文案不变
       canEdit: access.feature('push').state === 'available',
       role: access.role ?? 'custom',
-      schema: 'ok' as const,
+      schema: controller ? controller.schemaDirection() : 'ok',
       running: this.#running,
       diverged,
       // 分支已合并：推送停用并写明出路（ADMIN-US-249 AC#17）；已被接替同样停用（ADMIN-US-256 AC#4）；已归档与已删除（ADMIN-US-253）
@@ -2897,6 +2959,7 @@ export function defaultSyncWorkbench(base = '/collaboration-api', session?: Auth
       intents: window.sessionStorage,
       persistence: navigator.storage,
       accountChannel: browserAccountChannel,
+      schemaTabChannel: browserSchemaTabChannel,
       path: () => window.location.pathname,
       events: window,
       visibility: document,

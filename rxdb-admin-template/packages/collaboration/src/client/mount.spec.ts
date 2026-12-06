@@ -7,6 +7,7 @@ import { modal } from './elements.js';
 import { firstSaveHint, type SyncHint } from './hints.js';
 import { createInvitationLink } from './invitation-link.js';
 import { mountCollaboration, type CollaborationOptions, type SpaceRouteState } from './mount.js';
+import { schemaTabChannelName } from './schema-gate.js';
 import type { AuthSession } from './session.js';
 import { pickWorkbench, sameSpace, spaceRouteOf } from './space-directory.js';
 import { canLeaveSpace, reportSpaceUnsaved } from './space-leave.js';
@@ -154,6 +155,8 @@ const h = vi.hoisted(() => {
       if (!this.workspace) return undefined;
       // 同真实控制器：同一个工作台库是同一个对象
       this.spaceDatabase ??= {
+        // 按数据模式比对的只读开关打开（ADMIN-US-246）：替身照比对结果给，内核不重开
+        rxdb: { readOnly: this.direction === 'app-newer' },
         grantsStatus: () => state.grants.status,
         permits: (permission: string) =>
           state.grants.status === 'known' && state.grants.permissions.includes(permission),
@@ -167,9 +170,17 @@ const h = vi.hoisted(() => {
     grants = vi.fn(() => judge.snapshotGrants(this.teamDatabase() as never));
     feature = vi.fn((key: string) => judge.spaceFeatureState(key as never, this.grants()));
     dispose = vi.fn();
+    /** 应用与工作台的数据模式比对（ADMIN-US-246）：缺省一致 */
+    direction: 'ok' | 'app-newer' | 'app-older' = 'ok';
+    /** 内核交进来的应用内置编号 */
+    appSchemaVersion: number | null = null;
+    reopenSpace = vi.fn(async () => undefined);
     constructor() {
       super();
       controllers.push(this);
+    }
+    schemaDirection() {
+      return this.direction;
     }
     changed() {
       this.dispatchEvent(new Event('change'));
@@ -447,6 +458,7 @@ function setup(
     session,
     signIn: vi.fn(),
     createTeamDatabase: vi.fn(),
+    schemaVersion: 2,
     route,
     ...extra
   });
@@ -1806,5 +1818,49 @@ describe('此设备从未进入过的工作台（ADMIN-US-252 AC#5，D-25 之后
     await settle();
     expect(page.controller.selectWorkspace).toHaveBeenCalledWith(teamA);
     expect(page.host.querySelector('[data-testid="space-unavailable"]')).toBeNull();
+  });
+});
+
+describe('应用与工作台的数据模式比对（ADMIN-US-246 AC#6、AC#7）', () => {
+  /** 已登录并进入工作台 A，比对结果为 `direction`。 */
+  async function entered(direction: 'ok' | 'app-newer' | 'app-older') {
+    const page = setup(controller => {
+      member(controller);
+      controller.direction = direction;
+    });
+    await settle();
+    return page;
+  }
+
+  it('挂载时把应用内置的编号交给控制器', async () => {
+    const { controller } = await entered('ok');
+    expect(controller.appSchemaVersion).toBe(2);
+  });
+
+  it('应用较新：工作台布局常驻说明条，写明只能浏览、自动恢复与修改保留；一致时没有说明条', async () => {
+    const { host, controller } = await entered('app-newer');
+    const notice = host.querySelector<HTMLElement>('[data-testid="workbench-schema-notice"]')!;
+    expect(notice.dataset['direction']).toBe('app-newer');
+    expect(notice.textContent).toContain('暂时只能浏览');
+    controller.direction = 'ok';
+    controller.changed();
+    await settle();
+    expect(host.querySelector('[data-testid="workbench-schema-notice"]')).toBeNull();
+  });
+
+  it('应用较旧：说明条的方向为 app-older，写明刷新页面后可以拉取', async () => {
+    const { host } = await entered('app-older');
+    const notice = host.querySelector<HTMLElement>('[data-testid="workbench-schema-notice"]')!;
+    expect(notice.dataset['direction']).toBe('app-older');
+    expect(notice.textContent).toContain('刷新页面后可以拉取');
+  });
+
+  it('另一个标签页载入了内置编号更高的应用：不刷新即出现刷新提示（旧标签页，AC#7）', async () => {
+    const { host } = await entered('ok');
+    expect(host.querySelector('[data-testid="schema-reload-prompt"]')).toBeNull();
+    const other = new BroadcastChannel(schemaTabChannelName);
+    other.postMessage({ type: 'schema-version', version: 3 });
+    await vi.waitFor(() => expect(host.querySelector('[data-testid="schema-reload-prompt"]')).not.toBeNull());
+    other.close();
   });
 });

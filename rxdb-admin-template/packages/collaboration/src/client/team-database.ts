@@ -366,19 +366,21 @@ export interface TeamDatabase {
  * （平台 US-029），快照还没有时写入口全关，下一次刷新再连。授权函数没部署这类配置错误让打开失败。
  * @param identity 本机库的身份（ADMIN-US-222），主体必须是 `scope.userId`。
  * @param session 全局会话：交出 Supabase 客户端与在线状态（见 {@link TeamGrantsSession}）。
+ * @param options 只读开关与迁移脚本（ADMIN-US-246），原样交给工厂；内核按应用与工作台的数据模式比对给出只读开关。
  */
 export async function openTeamDatabase(
   factory: TeamDatabaseFactory,
   scope: TeamScope,
   identity: RxDBIdentity,
-  session: TeamGrantsSession
+  session: TeamGrantsSession,
+  options: TeamDatabaseOpenOptions = {}
 ): Promise<TeamDatabase> {
   demand(identity.subject === scope.userId, 'configuration', '工作台副本配置不正确');
   const client = session.auth;
   demand(client, 'configuration', '认证未配置');
   // 另一个标签页的连接正在写（同一个工作台库两条连接，ADMIN-US-250）：连接时迁移系统表、按当前分支重建捕获触发器都要写锁，
   // 撞上就稍后整体重来；每次由工厂新建实例，撞锁的那次已在 openOnce 里关闭
-  return retryBusy(() => openOnce(factory, scope, identity, session, client));
+  return retryBusy(() => openOnce(factory, scope, identity, session, client, options));
 }
 
 /** 打开一次团队库（见 {@link openTeamDatabase}）：失败时关闭已建立的连接再抛出。 */
@@ -387,9 +389,10 @@ async function openOnce(
   scope: TeamScope,
   identity: RxDBIdentity,
   session: TeamGrantsSession,
-  client: NonNullable<TeamGrantsSession['auth']>
+  client: NonNullable<TeamGrantsSession['auth']>,
+  options: TeamDatabaseOpenOptions
 ): Promise<TeamDatabase> {
-  const rxdb = factory(scope, identity);
+  const rxdb = factory(scope, identity, options);
   const adapter = assertTeamContract(rxdb, scope, identity);
   rxdb.use(rxDBPluginWorkingTree);
   rxdb.adapter(TEAM_GRANTS_ADAPTER, db => new RxDBAdapterSupabase(db, { client }));
@@ -513,7 +516,8 @@ function rxdbTeamDatabase(
       }
       // 删除按写入顺序的相反顺序：引用方先删，被引用的记录后删
       batch.remove = new Map([...batch.remove].reverse());
-      if (changes.length) await rxdb.entityManager.mutations(batch, expected ? { expectedBranch: expected } : undefined);
+      if (changes.length)
+        await rxdb.entityManager.mutations(batch, expected ? { expectedBranch: expected } : undefined);
     },
     onWrite(listener) {
       const relay = (event: { readonly entities: readonly { entity: string; id: unknown; origin?: string }[] }) => {

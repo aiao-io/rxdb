@@ -1654,6 +1654,55 @@ describe('进入空间即开库（ADMIN-US-237）', () => {
   });
 });
 
+describe('应用与工作台的数据模式比对（ADMIN-US-246 步骤二）', () => {
+  it('内置编号对工作台当前的编号：没交内置编号时不比对；较大为应用较新、较小为应用较旧；离开工作台后不比对', async () => {
+    const { controller } = await setup();
+    const workbench = controller.currentSchemaVersion()!;
+    expect(workbench).toBe(controller.snapshot!.schemaVersion);
+    expect(controller.schemaDirection()).toBe('ok');
+    controller.appSchemaVersion = workbench + 1;
+    expect(controller.schemaDirection()).toBe('app-newer');
+    controller.appSchemaVersion = workbench - 1;
+    expect(controller.schemaDirection()).toBe('app-older');
+    controller.appSchemaVersion = workbench;
+    expect(controller.schemaDirection()).toBe('ok');
+    controller.appSchemaVersion = workbench + 1;
+    await controller.leaveWorkspace();
+    expect(controller.schemaDirection()).toBe('ok');
+  });
+
+  it('应用较旧时首次载入停下、不导入任何版本，载入页写明刷新后可用；本机已载入过的工作台照常进入（AC#7）', async () => {
+    const { controller, exchange } = await setup();
+    controller.appSchemaVersion = controller.snapshot!.schemaVersion - 1;
+    vi.mocked(controller.reader.team).mockResolvedValue({
+      ...teamPageOf(controller.snapshot!),
+      teamId: 'other',
+      name: 'Other'
+    });
+    exchange.mockClear();
+    await controller.selectWorkspace({ teamId: 'other', appId: 'assets', name: 'Other' });
+    expect(controller.spaceLoad).toMatchObject({ state: 'failed', reason: '应用有更新，刷新页面后可用' });
+    expect(controller.teamDatabase()).toBeUndefined();
+    expect(exchange).not.toHaveBeenCalled();
+  });
+
+  it('重开工作台副本：关掉团队库再按原位置进入，回到原分支、修改都在，不重新下发（AC#6 登记完成后恢复写入口）', async () => {
+    const { controller, exchange, database, ledger } = await setup();
+    ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    database.edit('kept');
+    await vi.waitFor(() => expect(controller.task).toMatchObject({ saved: 1 }));
+    const branchId = controller.task!.branchId;
+    exchange.mockClear();
+    const close = vi.spyOn(database, 'close');
+    await controller.reopenSpace();
+    expect(close).toHaveBeenCalledOnce();
+    expect(controller.teamDatabase()).toBe(database);
+    expect(controller.task).toMatchObject({ branchId, saved: 1 });
+    expect(exchange).not.toHaveBeenCalled();
+  });
+});
+
 describe('首次载入的进度页状态（ADMIN-US-239 步骤一）', () => {
   /** 进入另一个从未载入过的工作台（团队页换成它）。 */
   async function enterOther(controller: Awaited<ReturnType<typeof setup>>['controller']) {

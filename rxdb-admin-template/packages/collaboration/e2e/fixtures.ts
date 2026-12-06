@@ -42,12 +42,27 @@ export async function roleFixture(
     ): Promise<{ ok(): boolean; status(): number; json(): Promise<unknown> }>;
   },
   extra = 0,
-  protection: Protection = 'review'
+  protection: Protection = 'review',
+  schema: 'current' | 'older' = 'current'
 ): Promise<RoleFixture> {
   // 五个账号、一个工作台与四次邀请和接受是一串串行的命令，整轮负载下会超过请求的默认时限
-  const response = await request.get(`${fixtures}/__roles?extra=${extra}&protection=${protection}`, {
+  const response = await request.get(`${fixtures}/__roles?extra=${extra}&protection=${protection}&schema=${schema}`, {
     timeout: 60_000
   });
   if (!response.ok()) throw new Error(`Role fixture failed: ${response.status()}`);
   return (await response.json()) as RoleFixture;
+}
+
+/**
+ * 部署方登记数据模式（`/__schema-register`，ADMIN-US-246 AC#6、AC#7）：与发布流水线第 4 步同一个入口，执行者是部署身份。`current` 是产品
+ * 清单本身（落后一个编号的工作台升上来），`newer` 比产品清单多一个实体、编号加一（工作台领先页面上的应用）。
+ */
+export async function registerSchema(
+  request: { get(url: string, options?: { timeout?: number }): Promise<{ ok(): boolean; status(): number }> },
+  workbench: RoleSpace,
+  schema: 'current' | 'newer'
+): Promise<void> {
+  const query = new URLSearchParams({ teamId: workbench.teamId, appId: workbench.appId, schema });
+  const response = await request.get(`${fixtures}/__schema-register?${query.toString()}`, { timeout: 60_000 });
+  if (!response.ok()) throw new Error(`Schema register failed: ${response.status()}`);
 }

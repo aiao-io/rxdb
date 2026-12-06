@@ -30,6 +30,7 @@ import { appVersion, markOfflineReady, offlineReadyFor, prepareOfflineShell } fr
 import { PullRequestView } from './pr-view.js';
 import { protectionView } from './protection-view.js';
 import { mirrorMoveConfirm, mirrorMoveName, openReloadDialog } from './repair-dialog.js';
+import { reloadPage, schemaNotice, schemaReloadPrompt } from './schema-gate.js';
 import { authSession, type AuthSession } from './session.js';
 import { unpushedBranches } from './sign-out-confirm.js';
 import {
@@ -74,6 +75,11 @@ export interface CollaborationOptions {
    * 协作包在第一次打开任务时打开它（装上 working-tree 并在空库上启用），切换团队、退出或锁定时关闭。
    */
   createTeamDatabase: TeamDatabaseFactory;
+  /**
+   * 应用内置的数据模式编号（ADMIN-US-246 步骤二）：三端 `entities/workbench-entities.ts` 的 `WORKBENCH_SCHEMA_VERSION`。与工作台登记的编号
+   * 比对：应用较新时工作台副本只读、推送停用，应用较旧时拉取停用；工作台布局常驻说明条，另一个标签页载入了更高编号的应用时提示刷新。
+   */
+  schemaVersion: number;
   /**
    * 路由（ADMIN-US-237）：分区来自工作台路由（站点根下的段）。界面里换分区与选中变更请求都经它导航，地址变了再按新地址重绘；
    * 工作台不进地址（D-25），挂载即进入部署里唯一的工作台。
@@ -188,6 +194,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   // 授权快照经全局会话的同一个客户端读（ADMIN-US-224）。
   const workbench = defaultSyncWorkbench(apiBase, session);
   workbench.registerTeamDatabaseFactory(options.createTeamDatabase);
+  workbench.registerAppSchemaVersion(options.schemaVersion);
   const controller = workbench.controller();
   const formDrafts = new FormDrafts(host);
   host.addEventListener('input', formDrafts.remember);
@@ -596,11 +603,15 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   // 变更请求的修订先于它到达时，页面上的说明会留下，所以 ↑N 变了也重绘
   let shownHint = workbench.state.hint;
   let shownUnpushed = workbench.state.branch?.unpushed;
+  // 另一个标签页载入了更高编号的应用（ADMIN-US-246 AC#7）：只改内核的比对快照，控制器不派发变化，换了才重绘
+  let shownNewer = workbench.schema.newer;
   const unsubscribeHint = workbench.subscribe(() => {
     const { hint, branch } = workbench.state;
-    if (hint === shownHint && branch?.unpushed === shownUnpushed) return;
+    const { newer } = workbench.schema;
+    if (hint === shownHint && branch?.unpushed === shownUnpushed && newer === shownNewer) return;
     shownHint = hint;
     shownUnpushed = branch?.unpushed;
+    shownNewer = newer;
     if (controller.user && !busy && typing()) {
       stale = true;
       return;
@@ -937,6 +948,11 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
    */
   function notices(): HTMLElement[] {
     const list: HTMLElement[] = [];
+    // 数据模式比对（ADMIN-US-246 AC#6、AC#7）：工作台布局里的常驻说明条与旧标签页的刷新提示
+    const schema = workbench.schema;
+    const notice = schemaNotice(schema.direction);
+    if (notice) list.push(notice);
+    if (schema.newer !== null) list.push(schemaReloadPrompt(reloadPage));
     if (controller.followed !== null) list.push(followedNotice(controller.followed));
     if (controller.message) list.push(messageNotice());
     return list;
