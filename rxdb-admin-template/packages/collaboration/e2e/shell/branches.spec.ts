@@ -198,7 +198,10 @@ test(
     const cRow = rowOf(page, 'C');
     await expect(cRow).toHaveAttribute('data-branch-state', 'in-review');
     await expect(actionOf(cRow, 'request')).toHaveAttribute('data-request-status', 'review');
-    await expect(rowOf(page, '同事的')).toHaveCount(0);
+    // 同事的分支不在「我的分支」这个分区（ADMIN-US-254 起它在「团队分支」分区里）
+    await expect(mine(page).filter({ has: page.locator('[data-user-content]', { hasText: /^同事的$/ }) })).toHaveCount(
+      0
+    );
     await actionOf(cRow, 'request').click();
     await expect(page).toHaveURL(/\/changes\/[^/]+$/);
 
