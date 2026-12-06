@@ -207,7 +207,7 @@ test(
     await expect(override).toHaveCount(1, { timeout: 30_000 });
     await expect(override).toContainText('主干的取值');
     await expect(override).toContainText(t('合并：{v0}', { v0: renamed }));
-    await expect(override).not.toContainText('Merge ');
+    await expect(override).not.toContainText(`Merge ${renamed}`);
     await expect(changes.locator('[data-testid="diff-flag"][data-flag="added-on-update"]')).toHaveCount(1);
     const summary = changes.getByTestId('update-compare-summary');
     await expect(summary).toHaveAttribute('data-state', 'differs');

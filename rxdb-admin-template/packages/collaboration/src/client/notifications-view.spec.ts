@@ -222,18 +222,22 @@ describe('通知', () => {
       tasks: [{ id: 't1', name: '调价', ownerId: 'editor-1', stateRevision: 0 }],
       prs: [{ id: 'p9', title: '调价送审', revision: 3 }]
     }));
-    const { view, controller } = setup([removed], false, undefined, [], {
+    const { view, controller, render } = setup([removed], false, undefined, [], {
       feature: vi.fn(() => ({ state: 'available' })),
       online: true,
       workspace: { teamId: 'team', appId: 'assets' },
-      reader: { leftover }
+      reader: { leftover },
+      changed: vi.fn()
     });
     expect(view.textContent).toContain('editor@example.test 已被移出工作台');
     view.querySelector<HTMLButtonElement>('[data-testid="notice-leftover-open"]')!.click();
-    await vi.waitFor(() => expect(view.querySelector('[data-testid="notice-leftover"]')).not.toBeNull());
+    await vi.waitFor(() => expect(controller.changed).toHaveBeenCalled());
     expect(leftover).toHaveBeenCalledWith({ teamId: 'team', appId: 'assets' }, 'editor-1');
-    expect(view.querySelector('[data-testid="notice-leftover-transfer"]')).not.toBeNull();
-    view.querySelector<HTMLButtonElement>('[data-testid="notice-leftover-close"]')!.click();
+    // 整页重绘之后列表仍在（读到的遗留按通知记下）
+    const again = render();
+    expect(again.querySelector('[data-testid="notice-leftover"]')).not.toBeNull();
+    expect(again.querySelector('[data-testid="notice-leftover-transfer"]')).not.toBeNull();
+    again.querySelector<HTMLButtonElement>('[data-testid="notice-leftover-close"]')!.click();
     await vi.waitFor(() => expect(leftover).toHaveBeenCalledTimes(2));
     expect(controller.run).toHaveBeenCalledWith({
       type: 'pr_state',

@@ -238,23 +238,30 @@ function memberLeftRow(
   if (controller.feature('members').state !== 'available') return node;
   const wrapper = element('div', '', 'flex flex-col');
   const list = element('div', '', 'px-4 pb-3 ps-11');
+  // 读到的遗留按通知记下：处置动作之后整页重绘，列表从这里重画，不随重绘丢失
   const load = () =>
     perform(async () => {
       const workspace = controller.workspace;
       if (!workspace) return;
-      const found = await controller.reader.leftover(workspace, notice.details.userId);
-      list.replaceChildren(leftoverList(controller, perform, found, load));
+      leftovers.set(notice.id, await controller.reader.leftover(workspace, notice.details.userId));
+      controller.changed();
     });
+  const found = leftovers.get(notice.id);
   list.append(
-    button('逐条处置', () => void load(), !controller.online, {
-      tone: 'ghost',
-      size: 'xs',
-      testid: 'notice-leftover-open'
-    })
+    found ?
+      leftoverList(controller, perform, found, load)
+    : button('逐条处置', () => void load(), !controller.online, {
+        tone: 'ghost',
+        size: 'xs',
+        testid: 'notice-leftover-open'
+      })
   );
   wrapper.append(node, list);
   return wrapper;
 }
+
+/** 已展开的遗留通知读到的分支与变更请求，按通知标识（本次会话内，不落盘）。 */
+const leftovers = new Map<string, { readonly tasks: readonly Task[]; readonly prs: readonly PullRequest[] }>();
 
 /**
  * 遗留的分支与变更请求（ADMIN-US-254 AC#16）：每条分支一行带「移交」（`notice-leftover-transfer`，打开分支页同一个移交对话框；没有移交权时
