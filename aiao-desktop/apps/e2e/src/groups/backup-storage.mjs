@@ -37,6 +37,11 @@ async function restoreAndWaitForReload(page, panel) {
   expect(generation).toMatch(/^[a-f0-9]{12}$/);
 }
 
+function prepareBackupPicker(page) {
+  // 页面从加载起保持 chooser 拦截；键盘激活不和 Playwright 的异步订阅竞速。
+  page.on('filechooser', () => undefined);
+}
+
 async function selectBackup(page, openPicker, buffer) {
   const [picker] = await Promise.all([page.waitForEvent('filechooser', { timeout: 10_000 }), openPicker()]);
   await picker.setFiles({ name: 'desktop.aiao-backup', mimeType: 'application/vnd.aiao.desktop-backup', buffer });
@@ -64,6 +69,7 @@ export const backupStorage = {
   ],
   async run(session) {
     const { page, helpers } = session;
+    prepareBackupPicker(page);
     const result = traced('backup-storage');
     await session.openDesktop();
     const readSelection = () => page.evaluate(() => localStorage.getItem('aiao-desktop:data-location'));
@@ -272,6 +278,7 @@ export const backupStorage = {
       distRoot: session.distRoot
     });
     try {
+      prepareBackupPicker(other.page);
       await other.openDesktop();
       await other.helpers.closeAll();
       await other.helpers.launch('Disk Utility');
