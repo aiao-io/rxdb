@@ -59,7 +59,7 @@ function plist(app, key) {
   return exec('/usr/libexec/PlistBuddy', ['-c', `Print :${key}`, join(app, 'Contents/Info.plist')]);
 }
 
-function bundleFingerprint(app) {
+export function bundleFingerprint(app) {
   exec('/usr/bin/codesign', ['--verify', '--deep', '--strict', app]);
   const identifier = plist(app, 'CFBundleIdentifier');
   assert.equal(identifier, bundleId, 'Use the separate --isolated candidate, not a production or normal test bundle.');

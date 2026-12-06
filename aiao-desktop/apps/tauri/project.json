@@ -47,6 +47,14 @@
         "command": "node aiao-desktop/apps/tauri/migration-fixture.mjs verify-mac-cross-schema"
       }
     },
+    "macos-migration-acceptance": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [],
+      "options": {
+        "command": "node aiao-desktop/apps/tauri/macos-migration-acceptance.mjs"
+      }
+    },
     "macos-offline-kit": {
       "executor": "nx:run-commands",
       "cache": false,
