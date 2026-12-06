@@ -326,7 +326,7 @@ export function generationDispatch(settings, mode, ratio, prompt) {
   return {
     url: `${settings.origin}/api/relay/tasks/`,
     method: 'PUT',
-    body: { model: settings.model, prompt, n: 1, size: ratio.size, aspectRatio: ratio.label }
+    body: { model: settings.model, prompt, n: 1, size: ratio.size }
   };
 }
 
