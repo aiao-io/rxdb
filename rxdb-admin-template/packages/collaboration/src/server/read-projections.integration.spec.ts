@@ -1209,6 +1209,54 @@ describe('ADMIN-US-256 branch succession on the branch projection', () => {
       { id: 'succession-old', succeeded_from: null, origin_base: null, succeeded_by: 'side-new' }
     ]);
   });
+
+  it('admin_task_comparisons（ADMIN-US-257 步骤三）：接替比对行对成员与只读成员可见、带全部列，被移出成员与其他工作台读不到，匿名角色读不了，任何人都写不了', async () => {
+    /** 某个身份经投影读到的、这个工作区里这几条接替分支的比对行。 */
+    const comparisons = (who: Identity, workspace: { teamId: string; appId: string }, ids: string[]) =>
+      as(
+        who,
+        async client =>
+          (
+            await client.query(
+              `SELECT task_id, from_id, pr_id, previous_base, base, overrides, counts, marks, actor_id
+               FROM public.admin_task_comparisons
+               WHERE team_id = $1 AND app_id = $2 AND task_id = ANY($3::text[]) ORDER BY task_id`,
+              [workspace.teamId, workspace.appId, ids]
+            )
+          ).rows
+      );
+    // 上一条用例在两个工作区各登记了一次接替（版本链为空、与更新前一致）
+    const expected = [
+      {
+        task_id: 'succession-new',
+        from_id: 'succession-old',
+        pr_id: null,
+        previous_base: sharedHead,
+        base: sharedHead,
+        overrides: 0,
+        counts: { added: 0, missing: 0, changed: 0 },
+        marks: [],
+        actor_id: admin.id
+      }
+    ];
+    for (const who of [admin, reviewer])
+      expect(await comparisons(who, own, ['succession-new', 'side-new']), who.email).toEqual(expected);
+    for (const who of [revoked, outsider, sideApp])
+      expect(await comparisons(who, own, ['succession-new']), who.email).toEqual([]);
+    expect(await comparisons(sideApp, otherApp, ['succession-new', 'side-new'])).toEqual([
+      expect.objectContaining({ task_id: 'side-new', from_id: 'succession-old', actor_id: sideApp.id })
+    ]);
+    expect(await attempt('anon', 'SELECT task_id FROM public.admin_task_comparisons')).toMatch(/permission denied/);
+    // 投影只读：管理员对它的插入、修改与删除都被拒，比对行不变
+    for (const statement of [
+      `INSERT INTO public.admin_task_comparisons (team_id, app_id, task_id, from_id, previous_base, base, overrides, counts, marks, actor_id, at)
+       VALUES ('${own.teamId}', '${own.appId}', 'forged', 'x', 'x', 'x', 0, '{}', '[]', '${admin.id}', 0)`,
+      `UPDATE public.admin_task_comparisons SET overrides = 9 WHERE task_id = 'succession-new'`,
+      `DELETE FROM public.admin_task_comparisons WHERE task_id = 'succession-new'`
+    ])
+      expect(await attempt(admin, statement), statement).toMatch(/permission denied|cannot (insert|update|delete)/);
+    expect(await comparisons(admin, own, ['succession-new', 'forged'])).toEqual(expected);
+  });
 });
 
 describe('ADMIN-US-253 branch management reads: the per-branch overview and the mutable state on the branch projection', () => {
