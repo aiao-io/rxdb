@@ -77,7 +77,7 @@ capabilities: [rxdb:US-306, rxdb:US-702]
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据（进行中：AC#1、AC#2、AC#4～AC#8、AC#10 已 ✅；AC#3 等 ADMIN-US-265 的收件箱来源与「待我审核」分组，AC#9 随它保持 ⚠️。本故事的验证层级是浏览器用例，单测只作支撑；按 D-30 浏览器层只在 React 的中英文项目上验收。浏览器用例 `e2e/shell/search-dashboard.spec.ts`（全部带 `@bilingual`）在 CI 的「Admin React e2e」工作流定向运行 47675265215 的 `react`、`react-en` 两个项目上全部通过（同一分支的全量运行 47670616555 里其余用例同样通过）；本机工作台库随 ADMIN-US-267 下线之后，各 AC 里「本机库子树（下线之前）」的部分改为断言原地址落到工作台的同名页面，旧库含同一关键词的内容不出现由 ADMIN-US-267 的 `e2e/shell/local-decommission.spec.ts` 断言）：
+验收证据（进行中：AC#1、AC#2、AC#4～AC#8、AC#10 已 ✅；AC#3 等 ADMIN-US-265 的收件箱来源与「待我审核」分组，AC#9 随它保持 ⚠️。本故事的验证层级是浏览器用例，单测只作支撑；按 D-30 浏览器层只在 React 的中英文项目上验收。浏览器用例 `e2e/shell/search-dashboard.spec.ts`（全部带 `@bilingual`）在 CI 的「Admin React e2e」工作流定向运行 47675265215 的 `react`、`react-en` 两个项目上全部通过（同一分支的全量运行 47677265380 里其余用例同样通过）；本机工作台库随 ADMIN-US-267 下线之后，各 AC 里「本机库子树（下线之前）」的部分改为断言原地址落到工作台的同名页面，旧库含同一关键词的内容不出现由 ADMIN-US-267 的 `e2e/shell/local-decommission.spec.ts` 断言）：
 
 - 实现与技术笔记的出入：概览与搜索页按用户的指示做成协作包里的一份原生 DOM（`client/workbench-dashboard.ts`、`client/workbench-search.ts`，由 `client/workbench-pages.ts` 接到内核、控制器与工作台副本），与 `/my-changes`、`/branches` 一样由工作台宿主按路由清单的 `dashboard`、`search` 段挂载；三端原来的 `pages/search-page.*`、`pages/dashboard-page.*` 随 ADMIN-US-267 删去。概览另有连接状态、记录总数、空态与快捷操作（宿主的入口、「搜索记录」与有备份权限时的「备份」，备份即 Out of Scope 里由后交付一方接上的快捷入口，指向 ADMIN-US-268 的导出页 `/backup`）；搜索每页条数取外壳的「搜索每页条数」偏好（三端 `shell/workbench-page-settings.ts` 经 `mountCollaboration()` 的 `pageSettings` 交给协作界面），这几项随 ADMIN-US-267 步骤一把三端应用的既有用例搬到工作台时补上。testid 已登记进 ADMIN-US-227 的契约表与协作包 README「概览与搜索页的标识」。
 - 待我审核的来源：概览的「待我审核」已改读 ADMIN-US-265 的待我审核收件箱（控制器的 `reviewInbox`，`client/workbench-overview.ts` 的 `pendingReviewCount()`，与铃铛的「待我审核」筛选同一口径）；ADMIN-US-265 仍在进行中，点开进入变更请求页 `/changes`，变更请求页的「待我审核」分组随 265 交付。

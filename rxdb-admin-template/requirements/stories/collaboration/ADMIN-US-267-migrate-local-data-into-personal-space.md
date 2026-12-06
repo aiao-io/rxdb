@@ -86,7 +86,7 @@ capabilities: []
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据（In Review：AC 全部 ✅，硬依赖 ADMIN-US-234、ADMIN-US-242、ADMIN-US-246、ADMIN-US-250、ADMIN-US-268 尚未 Done。按 D-30 浏览器层只在 React 的中英文项目上验收；浏览器用例在 CI 的「Admin React e2e」工作流全量运行 47670616555 的 `react`、`react-en` 两个项目上通过）：
+验收证据（In Review：AC 全部 ✅，硬依赖 ADMIN-US-234、ADMIN-US-242、ADMIN-US-246、ADMIN-US-250、ADMIN-US-268 尚未 Done。按 D-30 浏览器层只在 React 的中英文项目上验收；浏览器用例在 CI 的「Admin React e2e」工作流全量运行 47677265380 的 `react`、`react-en` 两个项目上通过）：
 
 - 步骤一，用例基座：`apps/react-e2e/src/` 的既有用例搬到全栈基座 `rxdb-admin-template/packages/collaboration/e2e/app/`（`workbench.spec.ts`、`list-view.spec.ts`、`entity-table-layout.spec.ts`、`planning-domain.spec.ts`、`dashboard.spec.ts`、`i18n.spec.ts`、`admin-shell.spec.ts`、两份无障碍用例与 `account-isolation.spec.ts`），共享助手 `e2e/app/app-support.ts` 以 worker 级角色夹具的编辑者经全局登录页登录（每次签出新的验证码），在工作台的同名地址上跑，断言不变、只换地址与定位；`apps/{react,angular,vue}-e2e` 三个项目与模拟认证服务 `e2e-auth-server.mjs` 删去（D-10 第 5 条失效，决策记录已注明），用例由 `rxdb-admin-template-fullstack-e2e` 与「Admin React e2e」工作流运行（工作流跑协作包 `e2e/` 下的全部用例，`e2e/app/` 随之进入）。
 - 搬家时工作台缺的行为一并补上（断言不改）：概览的连接状态、记录总数、空态与快捷操作，搜索每页条数跟随外壳偏好（ADMIN-US-247 的证据有详情）；同步按钮里看得见的上次检查时间移出按钮，满足 axe 的 label-content-name-mismatch。定位上的改动：工作台的侧栏标识（`space-*`）、实体标签按协作界面的写法（「分类 · 名称」）、只看实体页里的「N 条记录」（侧栏的未推送徽标也这样写）。
@@ -101,7 +101,7 @@ capabilities: []
 - AC#6 ✅：用例「AC#1、AC#2、AC#6」：命令面板与搜索页只返回工作台的那条记录（旧库里有同一关键词），侧栏实体菜单的徽标是工作台当前分支的未推送数；同一浏览器两个标签页，一个退出甲、登录乙，另一个回到登录页、再打开时是乙的工作台副本。单测：协作包 `src/client/account-follow.spec.ts`，React `src/app/shell/auth-gate.spec.ts`。
 - AC#7 ✅：用例「AC#3、AC#7、AC#8」：原地址落到工作台的对应页面，在实体页录入的记录计入 ↑N，此设备上不新建本机库；离线载入过工作台时原地址可打开并可编辑。从没载入过工作台的设备离线打开时显示首次进入需要联网（`space-unavailable` 的 `offline-first-entry`），由 `e2e/shell/offline-start.spec.ts` 与 `e2e/shell/space-session.spec.ts` 的 AC#5 用例覆盖，同一全量运行通过。
 - AC#8 ✅：用例「AC#3、AC#7、AC#8」：侧栏「备份」进入站点根下的 `/backup`（工作台的导出页），`/local/backup` 落到同一页，备份页与「此设备上的数据」都没有文件输入、没有 `restore-input`，也没有对旧备份文件的提示；全程旧库没有被打开。
-- AC#9 ✅（按 D-30 只在 React 上验收）：下线用例与 `e2e/app/` 的既有用例在全量运行 47670616555 的 `react`（既有用例与下线用例）、`react-en`（下线用例）上通过；用例项目不再引用模拟认证服务；ADMIN-US-001、ADMIN-US-004 的需求门禁（`node rxdb-admin-template/scripts/check-requirements.mjs`）照常通过。Angular、Vue 的宿主做了对称的删改，单测与生产构建通过，不作放行条件。
+- AC#9 ✅（按 D-30 只在 React 上验收）：下线用例与 `e2e/app/` 的既有用例在全量运行 47677265380 的 `react`（既有用例与下线用例）、`react-en`（下线用例）上通过；用例项目不再引用模拟认证服务；ADMIN-US-001、ADMIN-US-004 的需求门禁（`node rxdb-admin-template/scripts/check-requirements.mjs`）照常通过。Angular、Vue 的宿主做了对称的删改，单测与生产构建通过，不作放行条件。
 - 依赖 `/local` 的既有外壳用例已随下线改写（入口删去、旧地址落到工作台）：`device-data.spec.ts`、`local-import-removed.spec.ts`、`multi-tab.spec.ts`、`offline-start.spec.ts`、`permission-change.spec.ts`、`pull-landing.spec.ts`、`role-visibility.spec.ts`、`space-session.spec.ts`、`space-routes.spec.ts`、`sync-group.spec.ts`、`collaboration.spec.ts`；对应故事（ADMIN-US-234、ADMIN-US-237、ADMIN-US-239、ADMIN-US-230 等）里本机数据入口与横幅的断言由本故事接替。
 
 ## 交付阶段
