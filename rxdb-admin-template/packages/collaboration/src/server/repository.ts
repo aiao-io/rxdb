@@ -4,17 +4,20 @@ import {
   channelTopic,
   CollaborationError,
   demand,
+  signalKinds,
   type Command,
   type Commit,
   type Identity,
   type QuotaOverride,
   type Workspace
 } from '../model.js';
+import { nearLimitRatio, quotaLimits } from '../quota-limits.js';
 import { unavailable, unavailableReason } from './availability.js';
 import { bootstrap, type EngineOptions } from './engine.js';
 import { setQuotaAction } from './input.js';
 import { PgCommitStore } from './pg-store.js';
 import { PgWorkspaceLoader, PgWorkspaceWriter, type Queryable } from './pg-workspace.js';
+import { defaultQuota } from './quota.js';
 import { RetryCommand } from './scope.js';
 import { runCommand } from './service.js';
 import type { CommandStore } from './store.js';
@@ -164,7 +167,8 @@ export class CollaborationRepository {
    * 部署时设置工作台的配额覆盖值（ADMIN-US-248 AC#5、AC#6）：只由部署命令行以迁移所有者的连接调用（`bootstrap.ts --set-quota`），命令入口
    * 没有这条命令，专用角色也改不了工作区行上的这两列。同一事务里：锁住工作区行、写两项覆盖值（null 表示取部署级默认值）、写一条审计
    * （动作 `set_quota`，执行者是部署身份 `deploy:<运行标识>`，详情带改前与改后）、版本行修订号与审计条数各加一，并以新修订号广播
-   * `changed`（类别 `audit` 与 `workspace`），在线客户端随之重读工作区行，用量区与超过配额的出路不刷新即更新。
+   * `changed`（类别 `audit` 与 `workspace`），在线客户端随之重读工作区行，用量区与超过配额的出路不刷新即更新。调低配额使某一项越过 80% 时
+   * 同一事务里给持有 manage 的有效成员写「用量接近上限」，广播随之带上通知类别与收件人。
    *
    * @returns 改前与改后的覆盖值
    */
@@ -206,6 +210,10 @@ export class CollaborationRepository {
          VALUES ($1, $2, $3, $4, $5, $6, to_timestamp($7 / 1000.0))`,
         [...scope, id, event.actorId, event.action, event, now]
       );
+      const noticed = await this.nearLimitAfterQuota(client, scope, before, after, now);
+      const kinds = signalKinds.filter(
+        kind => kind === 'audit' || kind === 'workspace' || (noticed.length > 0 && kind === 'notices')
+      );
       await client.query(
         `WITH version AS (
            UPDATE public.admin_workspace_versions SET revision = revision + 1, audit_count = audit_count + 1
@@ -215,7 +223,7 @@ export class CollaborationRepository {
          FROM version`,
         [
           ...scope,
-          JSON.stringify({ kinds: ['audit', 'workspace'], prIds: [], noticeUserIds: [] }),
+          JSON.stringify({ kinds, prIds: [], noticeUserIds: [...new Set(noticed)].sort() }),
           channelTopic({ teamId: input.teamId, appId: input.appId })
         ]
       );
@@ -235,6 +243,43 @@ export class CollaborationRepository {
         if (attempt >= attempts || !retryable(error)) throw surfaced(error);
       }
     }
+  }
+  /**
+   * 部署命令调低配额使某一项越过 80% 时同样写「用量接近上限」（ADMIN-US-248 AC#4，技术笔记「接近上限的通知」）：用量不变，按改前与改后
+   * 生效的配额判定（没有覆盖值时取部署级默认值），由低于 80% 变为不低于 80% 的项给持有 manage 的有效成员各写一条；提高配额不发。
+   *
+   * @returns 收到通知的成员
+   */
+  private async nearLimitAfterQuota(
+    client: Queryable,
+    scope: string[],
+    before: QuotaOverride,
+    after: QuotaOverride,
+    now: number
+  ): Promise<string[]> {
+    const settings = this.options.quota ?? defaultQuota;
+    const { rows } = await client.query<{ mainline_versions: string; storage_bytes: string }>(
+      'SELECT mainline_versions, storage_bytes FROM public.admin_workspace_versions WHERE team_id = $1 AND app_id = $2',
+      scope
+    );
+    const usage = { versions: Number(rows[0].mainline_versions), storage: Number(rows[0].storage_bytes) };
+    const was = quotaLimits({ quota: before }, settings);
+    const lowered = quotaLimits({ quota: after }, settings);
+    const crossed = (['versions', 'storage'] as const).filter(
+      item => usage[item] < was[item] * nearLimitRatio && usage[item] >= lowered[item] * nearLimitRatio
+    );
+    if (!crossed.length) return [];
+    const inserted = await client.query<{ user_id: string }>(
+      `INSERT INTO admin_private.notifications(team_id, app_id, id, user_id, pr_id, thread_id, candidate_id, read, at, kind, details)
+       SELECT $1, $2, gen_random_uuid()::text, m.user_id, NULL, NULL, NULL, false, $3, 'quota-near-limit',
+         jsonb_build_object('item', item.name, 'used', item.used, 'quota', item.quota)
+       FROM jsonb_to_recordset($4::jsonb) AS item(name text, used bigint, quota bigint)
+       JOIN admin_private.memberships m ON m.team_id = $1 AND m.app_id = $2
+       WHERE m.can_read AND 'manage' = ANY(m.permissions)
+       RETURNING user_id`,
+      [...scope, now, JSON.stringify(crossed.map(item => ({ name: item, used: usage[item], quota: lowered[item] })))]
+    );
+    return inserted.rows.map(row => row.user_id);
   }
   private async execute(client: PoolClient, user: Identity, teamId: string, appId: string, command: Command) {
     const writer = new PgWorkspaceWriter(client, teamId, appId);

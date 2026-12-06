@@ -6,6 +6,7 @@ import { demand } from '../model.js';
 import { parseSchemaManifest } from '../schema.js';
 import { archiveAudit, auditArchivePolicy } from './audit-archive.js';
 import { bootstrapTask, initialProtection } from './bootstrap-task.js';
+import { quotaSettings } from './config.js';
 import { applyMigrations } from './migrate.js';
 import { CollaborationRepository } from './repository.js';
 import { servicePasswordStatement } from './service-role.js';
@@ -58,7 +59,8 @@ try {
       const raw = process.env[name];
       return raw === undefined || raw === '' ? null : Number(raw);
     };
-    const result = await new CollaborationRepository(pool).setQuota({
+    // 部署级默认值按同一份环境读出：调低配额使某一项越过 80% 时判定要用改前与改后生效的配额
+    const result = await new CollaborationRepository(pool, { quota: quotaSettings(process.env) }).setQuota({
       teamId: required('ADMIN_TEAM_ID'),
       appId: required('ADMIN_APP_ID'),
       quota: { versions: override('ADMIN_QUOTA_MAIN_VERSIONS'), storage: override('ADMIN_QUOTA_STORAGE_BYTES') },

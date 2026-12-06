@@ -206,6 +206,31 @@ describe('配额与用量在 PostgreSQL 上（ADMIN-US-248）', () => {
     expect(notices[0].details.used).toBeLessThanOrEqual(Number((await usage(bench.space)).storage_bytes));
   });
 
+  it('部署命令调低配额使某一项越过 80% 时同样给持有 manage 的成员写「用量接近上限」；提高配额不发（AC#4）', async () => {
+    const bench = await workbench({ share: 100 });
+    await pushNew(bench, bench.editor);
+    const storage = Number((await usage(bench.space)).storage_bytes);
+    const near = async () =>
+      (
+        await pool.query<{ user_id: string; details: { item: string; used: number; quota: number } }>(
+          "SELECT user_id, details FROM admin_private.notifications WHERE team_id = $1 AND app_id = $2 AND kind = 'quota-near-limit'",
+          scoped(bench.space)
+        )
+      ).rows;
+    // 调到用量的 1.1 倍：存储从远低于 80% 越到 80% 以上
+    const lowered = Math.ceil(storage * 1.1);
+    await bench.repository.setQuota({ ...bench.space, quota: { versions: null, storage: lowered }, runId: 'lower' });
+    expect(await near()).toEqual([
+      { user_id: bench.admin.id, details: { item: 'storage', used: storage, quota: lowered } }
+    ]);
+    await bench.repository.setQuota({
+      ...bench.space,
+      quota: { versions: null, storage: lowered * 10 },
+      runId: 'raise'
+    });
+    expect(await near()).toHaveLength(1);
+  });
+
   it('部署命令设置配额覆盖值：以部署身份写审计、修订号加一，之后的判定按新值；投影带出用量与覆盖值', async () => {
     const bench = await workbench({});
     await pushNew(bench, bench.editor);

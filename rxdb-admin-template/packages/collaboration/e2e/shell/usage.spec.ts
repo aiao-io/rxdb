@@ -22,6 +22,7 @@ import {
   rows,
   scope,
   secondTab,
+  spaceSnapshot,
   state,
   syncAction,
   syncGroup,
@@ -339,14 +340,15 @@ test(
     for (const name of ['甲', '乙', '丙']) await createRecord(bing.page, '资产分类', { 分类名: `超额-${name}` });
     const tab = await secondTab(bing.page);
     await enterWorkbench(tab);
-    const tasksBefore = (await state(page, fixture, space)).tasks.length;
+    const cloudBefore = await spaceSnapshot(page, fixture, space);
     const result = await pushRound(bing.page);
     await expect(result).toHaveAttribute('data-kind', 'failure');
     await expect(result).toContainText(workbenchRefusal(used, used));
     const contact = result.getByTestId('quota-contact');
     await expect(contact).toHaveAttribute('data-contact', 'admins');
     await expect(contact).toContainText(admin.email);
-    expect((await state(page, fixture, space)).tasks.length).toBe(tasksBefore);
+    // 云端没有新增分支、版本或变更请求
+    expect(await spaceSnapshot(page, fixture, space)).toEqual(cloudBefore);
     await expect(syncGroup(bing.page).getByTestId('sync-pushable-count')).toHaveText('3');
     await openView(bing.page, '我的修改');
     const item = quotaItem(bing.page);
