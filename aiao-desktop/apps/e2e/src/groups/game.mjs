@@ -133,7 +133,7 @@ export const game = {
     /* 真游戏：随桌面发布的入口在桌面的跨源隔离下启动到标题画面，没有启动错误。 */
     gameControl.enabled = false;
     await launch('几猫3A大作');
-    const realGame = await page
+    const bootSettled = await page
       .waitForFunction(
         () => {
           const view = document.querySelector('[data-saltline-frame]')?.contentWindow;
@@ -143,21 +143,35 @@ export const game = {
         { timeout: 120_000, polling: 1_000 }
       )
       .then(
-        () =>
-          gameFrame().evaluate(() => ({
-            ready: window.__ready,
-            fatal: window.__fatal,
-            errors: window.__errors.length,
-            isolated: window.crossOriginIsolated,
-            screen: document.querySelector('.menu')?.dataset.screen
-          })),
-        () => ({})
+        () => true,
+        () => false
       );
+    const realGame = await gameElement.evaluate(
+      frame => {
+        const view = frame.contentWindow;
+        return {
+          ready: view?.__ready === true,
+          fatal: view?.__fatal ?? null,
+          errors: view?.__errors?.slice(0, 3) ?? null,
+          isolated: view?.crossOriginIsolated === true,
+          screen: frame.contentDocument?.querySelector('.menu')?.dataset.screen ?? null,
+          frames: view?.__frames ?? null,
+          lifecycle: view?.saltlineDesktop?.state ?? null,
+          lifecycleError: view?.saltlineDesktop?.error ?? null,
+          stage: frame.contentDocument?.querySelector('#boot-msg')?.textContent ?? null
+        };
+      },
+      undefined,
+      { timeout: 10_000 }
+    );
+    const boot = traced('game-boot');
+    boot.snapshot = { bootSettled, ...realGame };
     game.realGameBoots =
-      realGame.ready === true &&
+      bootSettled &&
+      realGame.ready &&
       realGame.fatal === null &&
-      realGame.errors === 0 &&
-      realGame.isolated === true &&
+      realGame.errors?.length === 0 &&
+      realGame.isolated &&
       realGame.screen === 'title';
     if (!game.realGameBoots) return { game };
     /* CI 始终启动真游戏；之后用替身观察宿主信号，不把替身计时器计作真帧证据。 */
