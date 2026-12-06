@@ -52,9 +52,9 @@ Bun 可在终端执行 `bun app.ts`、`bun run <script>`、`bun add <package>` �
 pnpm nx run aiao-desktop:verify
 ```
 
-它会跑需求门禁及其测试、密钥扫描及其测试、web 的 lint / typecheck / build / 逐文件覆盖率，以及 e2e 的 lint / 脚本测试 / 夹具自检 / Chromium 冒烟。单独跑冒烟用 `pnpm nx run aiao-desktop-e2e:e2e`，首次运行前要装好 Playwright 的 Chromium。冒烟覆盖的行为见 [ADESK-US-101](requirements/stories/desktop/ADESK-US-101-desktop-shell-baseline.md)。
+它会跑需求门禁及其测试、密钥扫描及其测试、web 的 lint / typecheck / build / 逐文件覆盖率，以及 e2e 的 lint / 脚本测试 / 夹具自检 / Chromium 冒烟。单独跑冒烟用 `pnpm nx run aiao-desktop-e2e:e2e`。首次运行前用 `pnpm exec playwright install chromium` 安装完整浏览器和无头 Shell，不要只装 Shell。冒烟覆盖的行为见 [ADESK-US-101](requirements/stories/desktop/ADESK-US-101-desktop-shell-baseline.md)。
 
-默认自动门禁串行使用完整的无头 Chromium 和虚拟音频输出，仍跑全部默认检查组，包括真实游戏以及播放进度、波形、录音编码和工作区读回。它不验证扬声器发声或物理麦克风。要用旧的无头 Shell 对照，或打开本机 Chrome 检查真实设备，使用 `diagnostic` 配置：
+默认自动门禁串行使用完整的无头 Chromium 和虚拟音频输出，仍跑全部默认检查组，包括播放进度、波形、录音编码和工作区读回。直接运行默认使用真实游戏；CI 仍通过 `E2E_GAME_STANDIN=1` 走原有的生命周期替身，不算真帧验收。虚拟音频输出不验证扬声器发声或物理麦克风。要用无头 Shell 对照，或打开本机 Chrome 检查真实设备，使用 `diagnostic` 配置：
 
 ```bash
 pnpm nx run aiao-desktop-e2e:e2e -- --group=music-playback,media-shelves,voice-recording --retries=0
