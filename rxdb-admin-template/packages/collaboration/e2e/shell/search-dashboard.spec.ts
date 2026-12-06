@@ -78,11 +78,20 @@ test(
       await expect(row).toContainText(`${t('分类')} · ${t('名称')}`);
     }
     // 刷新后停在原页；/dashboard、/search 不再重定向到本机库子树
-    for (const address of ['/dashboard', '/search']) {
+    // 刷新后停在原页，侧栏对应项高亮；侧栏「概览」「搜索」进入的是工作台的这两页
+    for (const [address, menu, root] of [
+      ['/dashboard', 'space-dashboard', 'dashboard-page'],
+      ['/search', 'space-search', 'search-page']
+    ] as const) {
       await page.goto(address);
       await enterWorkbench(page);
       await expect(page).toHaveURL(new RegExp(`${address}$`));
+      await expect(page.getByTestId(root)).toBeVisible();
+      await expect(page.getByTestId(menu).first()).toHaveAttribute('aria-current', 'page');
     }
+    await page.getByTestId('space-dashboard').first().click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page.getByTestId('dashboard-sync-status')).toBeVisible();
     // 本机库子树的同名页面仍是本机库的：工作台的记录不在那里
     await page.goto('/local/search');
     await expect(page).toHaveURL(/\/local\/search$/);
@@ -91,6 +100,9 @@ test(
     await expect(results(page)).toHaveCount(0);
     await page.goto('/local/dashboard');
     await expect(page).toHaveURL(/\/local\/dashboard$/);
+    // 本机库的概览：没有工作台的分支状态区
+    await expect(page.getByTestId('dashboard-metrics')).toBeVisible();
+    await expect(page.getByTestId('dashboard-sync-status')).toHaveCount(0);
   }
 );
 
