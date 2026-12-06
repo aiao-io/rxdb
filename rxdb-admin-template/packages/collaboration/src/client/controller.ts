@@ -43,6 +43,7 @@ import {
   type SpaceFeatureState,
   type SpaceGrants
 } from '../space-features.js';
+import { previousOwnerOf } from '../transfer.js';
 import { askTabs, browserAccountChannel, holdTabs, keepTabs, pageId, type AccountChannel } from './account-channel.js';
 import { CollaborationApi } from './api.js';
 import {
@@ -2499,9 +2500,8 @@ export class CollaborationController extends EventTarget {
    */
   /** 我接收移交得到的分支的上一任所有者（ADMIN-US-254 AC#4）：历任所有者名单按追加顺序，取我最后一次出现之前的那一位；不是移交来的为 undefined。 */
   private previousOwner(taskId: string, userId: string): string | undefined {
-    const owners = this.snapshot?.tasks.find(task => task.id === taskId)?.pastOwners ?? [];
-    const at = owners.lastIndexOf(userId);
-    return at > 0 ? owners[at - 1] : undefined;
+    const task = this.snapshot?.tasks.find(item => item.id === taskId);
+    return task ? previousOwnerOf(task, userId) : undefined;
   }
   private remoteBranches(userId: string, space: SpaceKey): RemoteBranch[] {
     const data = this.snapshot;

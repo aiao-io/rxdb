@@ -65,6 +65,7 @@ import {
   textarea,
   userElement,
   valueText,
+  withParts,
   withUserContent,
   type BadgeTone,
   type ButtonOptions,
@@ -80,6 +81,15 @@ import { confirmSubmit } from './submit-dialog.js';
 import type { SyncBranch } from './sync-workbench.js';
 import { tx } from './translate.js';
 import { compareSummaryNode, flagFilter, latestComparison, traceFlags } from './update-trace.js';
+
+/** 改动行上评论入口的读屏文字的序号（`aria-labelledby` 指向它，页内唯一）。 */
+let commentLabels = 0;
+/** 把现成的行内节点包进一个块（段落、行内块），样式同原来直接写文字时。 */
+function wrap<K extends 'p' | 'span'>(tag: K, content: Node, className: string): HTMLElementTagNameMap[K] {
+  const node = element(tag, '', className, true);
+  node.append(content);
+  return node;
+}
 
 /** 变更请求列表的三组（ADMIN-US-265）：待我审核、我发起的、全部。 */
 export const changeRequestGroups = ['review', 'mine', 'all'] as const;
@@ -621,7 +631,7 @@ export class PullRequestView {
     kind: 'conflict' | 'check'
   ): HTMLElement {
     const list = element('ul', '', 'space-y-2');
-    const issue = (kind: 'conflict' | 'check', where: string, outlet: string, actions: HTMLElement[] = []) => {
+    const issue = (kind: 'conflict' | 'check', where: HTMLElement, outlet: string, actions: HTMLElement[] = []) => {
       const item = element(
         'li',
         '',
@@ -631,7 +641,7 @@ export class PullRequestView {
       item.dataset['issue'] = kind;
       const text = element('div', '', 'min-w-0 space-y-0.5');
       text.append(
-        element('p', where, 'break-words font-medium', true),
+        wrap('p', where, 'break-words font-medium'),
         element('p', tx('出路：{v0}', { v0: tx(outlet) }), 'text-base-content/70', true)
       );
       if (actions.length) {
@@ -646,7 +656,7 @@ export class PullRequestView {
       for (const conflict of candidate.conflicts)
         issue(
           'conflict',
-          tx('冲突：{v0}', { v0: this.place(candidate, conflict.recordId, conflict.field) }),
+          withParts('冲突：{v0}', {}, { v0: this.place(candidate, conflict.recordId, conflict.field) }),
           conflictOutlet
         );
     if (kind === 'check') this.checkIssues(pr, detail, candidate, issue);
@@ -657,7 +667,7 @@ export class PullRequestView {
     pr: PullRequest,
     detail: PullRequestDetail,
     candidate: CandidateSummary,
-    issue: (kind: 'conflict' | 'check', where: string, outlet: string, actions?: HTMLElement[]) => void
+    issue: (kind: 'conflict' | 'check', where: HTMLElement, outlet: string, actions?: HTMLElement[]) => void
   ): void {
     for (const check of candidate.checks) {
       const locate = button('在改动里查看', () => this.locate(pr, check.recordId, check.field), false, {
@@ -671,7 +681,11 @@ export class PullRequestView {
       const actions = chosen && this.managesPr(pr) ? [locate, this.reopenButton(pr, detail, key)] : [locate];
       issue(
         'check',
-        tx('检查不通过：{v0}：{v1}', { v0: this.place(candidate, check.recordId, check.field), v1: tx(check.message) }),
+        withParts(
+          '检查不通过：{v0}：{v1}',
+          { v1: tx(check.message) },
+          { v0: this.place(candidate, check.recordId, check.field) }
+        ),
         chosen ? resolutionOutlet : checkOutlet,
         actions
       );
@@ -693,13 +707,19 @@ export class PullRequestView {
   }
   /**
    * 一处冲突或检查在界面上的位置：「记录显示名 · 字段标签」（AC#3），整条记录的冲突写「整条记录」。记录取合并预览的结果，结果里没有时
-   * （被删除）取主干上的；都没读到时写正在读取，读到之后重绘。不写记录标识（ADMIN-US-255 AC#7）。
+   * （被删除）取主干上的；都没读到时写正在读取，读到之后重绘。不写记录标识（ADMIN-US-255 AC#7）。记录显示名是用户内容，标
+   * `data-user-content`，英文界面的未翻译文字走查不把它当作漏翻的文案。
    */
-  private place(candidate: CandidateSummary, recordId: string, field: string | null): string {
+  private place(candidate: CandidateSummary, recordId: string, field: string | null): HTMLElement {
     const schema = this.controller.schema();
     const found = this.recordName(candidate, recordId);
-    if (!schema || !found) return tx('正在读取记录…');
-    return [found.name, field === null ? tx('整条记录') : tx(fieldText(schema, found.entity, field))].join(' · ');
+    if (!schema || !found) return element('span', '正在读取记录…');
+    const node = element('span');
+    node.append(
+      userElement('span', found.name),
+      ` · ${field === null ? tx('整条记录') : tx(fieldText(schema, found.entity, field))}`
+    );
+    return node;
   }
   /** 一条记录的显示名与实体（取法同 {@link PullRequestView.place}）；记录或数据模式没读到时为 null。 */
   private recordName(candidate: CandidateSummary, recordId: string): { name: string; entity: string } | null {
@@ -715,15 +735,16 @@ export class PullRequestView {
    * 讨论的定位在界面上的写法（ADMIN-US-263 AC#8）：字段讨论写「记录显示名 · 字段标签」，记录讨论写记录显示名，整条变更请求的写「整条变更
    * 请求」；不写记录标识与字段名。记录取讨论锚定的那份合并预览的结果（没有时取主干上的），没读到时写正在读取。
    */
-  private threadPlace(detail: PullRequestDetail, thread: Thread): string {
-    if (thread.recordId === null) return tx('整条变更请求');
+  private threadPlace(detail: PullRequestDetail, thread: Thread): HTMLElement {
+    if (thread.recordId === null) return element('span', '整条变更请求');
     const candidate =
       thread.candidateId !== null && Object.hasOwn(detail.candidates, thread.candidateId) ?
         detail.candidates[thread.candidateId]
       : null;
-    if (candidate === null) return tx('正在读取记录…');
+    if (candidate === null) return element('span', '正在读取记录…');
     if (thread.field !== null) return this.place(candidate, thread.recordId, thread.field);
-    return this.recordName(candidate, thread.recordId)?.name ?? tx('正在读取记录…');
+    const name = this.recordName(candidate, thread.recordId)?.name;
+    return name === undefined ? element('span', '正在读取记录…') : userElement('span', name);
   }
   /**
    * 「版本与历史合并预览」（ADMIN-US-263 AC#1，原「版本」页签）：一个默认收起的可展开区（`pr-history`），展开时才读取版本与历史合并预览，
@@ -1285,15 +1306,16 @@ export class PullRequestView {
     schema: SchemaManifest | undefined,
     sources: readonly (Records | undefined)[],
     mark: CompareMark
-  ): string {
+  ): HTMLElement {
     const { recordId, entity, field } = mark;
     const before = typeof mark.before === 'object' && mark.before !== null ? mark.before : undefined;
     const row = sources.map(records => (records ? rowAt(records, recordId) : undefined)).find(Boolean) ?? before;
     const model = schema ? schemaModel(schema).entity(entity) : undefined;
-    const title = row ? titleOf(model, recordId, row) : shortId(recordId);
+    const title =
+      row ? userElement('span', titleOf(model, recordId, row)) : element('span', shortId(recordId), '', true);
     return field === null || !schema ?
         title
-      : tx('{v0} 的「{v1}」', { v0: title, v1: tx(fieldText(schema, entity, field)) });
+      : withParts('{v0} 的「{v1}」', { v1: tx(fieldText(schema, entity, field)) }, { v0: title });
   }
   /**
    * 记录定位：选一条记录作为当前查看的位置（在线状态里上报，新评论默认锚定到它）；候选内容到齐之后才出现。
@@ -1312,7 +1334,8 @@ export class PullRequestView {
         { value: '', label: tx('（不指定）') },
         ...Object.entries(records).map(([id, row]) => ({
           value: id,
-          label: titleOf(model.entity(row.entity), id, row)
+          label: titleOf(model.entity(row.entity), id, row),
+          user: true
         }))
       ],
       this.selectedRecord ?? ''
@@ -2224,7 +2247,7 @@ export class PullRequestView {
       badge(thread.resolved ? '已解决' : '未解决', thread.resolved ? 'success' : 'warning'),
       badge(thread.candidateId === pr.candidateId ? '当前版本' : '历史位置', 'ghost')
     );
-    const anchor = element('span', this.threadPlace(detail, thread), 'text-xs text-base-content/70 break-words', true);
+    const anchor = wrap('span', this.threadPlace(detail, thread), 'text-xs text-base-content/70 break-words');
     anchor.dataset['testid'] = 'thread-anchor';
     flags.append(anchor);
     const recordId = thread.recordId;
@@ -2349,7 +2372,11 @@ export class PullRequestView {
         null,
         { size: 'xs', tone: 'ghost', icon: 'message-square', testid: 'change-comment' }
       );
-      node.setAttribute('aria-label', tx('评论：{v0}', { v0: this.place(candidate, recordId, field) }));
+      // 无障碍名称「评论：记录显示名 · 字段标签」由按钮里的读屏文字给出：记录显示名标为用户内容（ADMIN-US-255），不写进 aria-label
+      const label = withParts('评论：{v0}', {}, { v0: this.place(candidate, recordId, field) }, 'sr-only');
+      label.id = `change-comment-label-${++commentLabels}`;
+      node.append(label);
+      node.setAttribute('aria-labelledby', label.id);
       node.dataset['recordId'] = recordId;
       if (field !== null) node.dataset['field'] = field;
       return node;
@@ -2404,7 +2431,7 @@ export class PullRequestView {
       )
     );
     box.append(
-      element('p', tx('评论 {v0}', { v0: this.place(candidate, recordId, field) }), 'text-sm font-medium', true),
+      wrap('p', withParts('评论 {v0}', {}, { v0: this.place(candidate, recordId, field) }), 'text-sm font-medium'),
       body.wrapper,
       ...mention.nodes,
       actions

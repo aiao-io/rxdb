@@ -137,6 +137,7 @@ export class BranchManagement implements BranchesSource {
       prs: controller.snapshot?.prs ?? [],
       overview: this.#overview,
       unpushed: new Map(registered.map(entry => [entry.context.taskId, entry.unpushed])),
+      fetched: new Set(registered.map(entry => entry.context.taskId)),
       current,
       ...(current && { currentUnpushed: this.#pushable() }),
       online: controller.online,

@@ -62,3 +62,16 @@ export function transferRecipients<T extends Pick<Member, 'id' | 'active' | 'per
 ): T[] {
   return members.filter(member => member.id !== ownerId && canReceive(member));
 }
+
+/**
+ * 我接收移交得到的分支的上一任所有者（ADMIN-US-254 AC#4）：历任所有者名单按追加顺序，取我最后一次出现之前的那一位；分支页的行与分支菜单
+ * 共用。
+ *
+ * @param task - 分支（只读历任所有者名单）
+ * @param userId - 我
+ * @returns 上一任所有者；不是移交来的为 undefined
+ */
+export function previousOwnerOf(task: Pick<Task, 'pastOwners'>, userId: string): string | undefined {
+  const at = task.pastOwners.lastIndexOf(userId);
+  return at > 0 ? task.pastOwners[at - 1] : undefined;
+}

@@ -194,6 +194,23 @@ describe('接替已送审的分支（ADMIN-US-257 步骤一、步骤二的服务
       )
     );
     expect(error.code).toBe('stale');
+    // 停在页面上没刷新的审核者带着原分支头与原合并预览批准：同样写明合并预览已过期，而不是笼统的版本已变化
+    const unrefreshed = await refusal(
+      act(
+        state,
+        {
+          type: 'review',
+          prId: 'pr',
+          candidateId,
+          expectedSource: state.tasks['tiaojia'].head,
+          decision: 'approve',
+          reason: '',
+          expectedRevision: 1
+        },
+        reviewer
+      )
+    );
+    expect([unrefreshed.code, unrefreshed.message]).toEqual(['stale', '合并预览已过期，请重新预览、检查和审核']);
     expect(state.reviews.filter(item => item.prId === 'pr')).toHaveLength(1);
     const [event] = audited(state, 'succeed');
     expect(auditPr(event, () => undefined)).toBe('pr');

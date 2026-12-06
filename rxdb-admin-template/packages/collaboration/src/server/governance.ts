@@ -593,6 +593,9 @@ function recordReview(
   const member = authorize(state, user, 'review');
   const pr = openPr(state, command.prId);
   demand(pr.status === 'review', 'state', '先送审');
+  // 对已不是当前的那份合并预览的审核（接替登记或重新生成之后，ADMIN-US-257 AC#1）：先写明合并预览已过期，而不是笼统的版本已变化
+  if (command.candidateId !== null && command.candidateId !== pr.candidateId)
+    currentCandidate(state, pr, command.candidateId);
   const task = taskFor(state, pr.taskId);
   const source = task.head;
   expected(source, command.expectedSource);

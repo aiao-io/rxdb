@@ -62,6 +62,7 @@ const facts = (patch: Partial<BranchListFacts> = {}): BranchListFacts => ({
   transfer: new Set(),
   manager: false,
   members: {},
+  fetched: new Set(),
   ...patch
 });
 
@@ -286,6 +287,29 @@ describe('团队分支与移交（ADMIN-US-254）', () => {
     expect(actionsOf(free)).toMatchObject({ transfer: null });
     expect(rows.team[0].transferPending).toBe('incoming');
     expect(actionsOf(rows.team[0])).toEqual({ changes: null, 'transfer-accept': null, 'transfer-decline': null });
+  });
+
+  it('AC#4：我接收移交得到的分支在「我的分支」里带上一任所有者；此设备还没有它时标未取回，取回之后不标', () => {
+    const rows = branchRows(
+      facts({
+        members,
+        fetched: new Set(['own']),
+        tasks: [
+          task('handed', { pastOwners: ['jia', me] }),
+          task('back', { pastOwners: [me, 'yi', me] }),
+          task('own', { pastOwners: [me] })
+        ]
+      })
+    );
+    const byId = Object.fromEntries(rows.mine.map(row => [row.id, row]));
+    expect(byId['handed']).toMatchObject({ transferredFrom: 'jia', fetched: false });
+    expect(byId['back']).toMatchObject({ transferredFrom: 'yi', fetched: false });
+    expect(byId['own']).toMatchObject({ transferredFrom: null, fetched: true });
+    // 仅在此设备的分支总在此设备上；同事的分支不标
+    const local = branchRows(
+      facts({ local: [{ id: 'l', name: 'L', createdAt: 1, unpushed: 0, behind: 0, archivedAt: null }] })
+    );
+    expect(local.mine[0]).toMatchObject({ transferredFrom: null, fetched: true });
   });
 
   it('AC#8：接收方失去编辑权后移交作废，行上不再标待接收，所有者可以重新发起；管理员可以替同事发起', () => {

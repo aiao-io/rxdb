@@ -307,10 +307,33 @@ export function mountBranches(host: HTMLElement, options: BranchesViewOptions): 
     }
     const state = element('span', branchStateLabels[row.state], 'text-xs text-base-content/70');
     state.dataset['testid'] = 'branch-row-state';
-    cell.append(title, state);
+    cell.append(title, state, ...handoverNotes(row));
     const pending = pendingNote(row);
     if (pending) cell.append(pending);
     return cell;
+  }
+  /**
+   * 我的分支行上移交来的标注（ADMIN-US-254 AC#4，同分支菜单）：移交自谁（`branch-row-transferred-from`），此设备还没有它时「未取回」
+   * （`branch-row-unfetched`，切过去时先取回它的云端版本）。
+   */
+  function handoverNotes(row: BranchRow): HTMLElement[] {
+    const notes: HTMLElement[] = [];
+    if (row.transferredFrom) {
+      const from = withUserContent(
+        '移交自 {v0}',
+        { v0: source.personName(row.transferredFrom) },
+        'v0',
+        'text-xs text-base-content/70'
+      );
+      from.dataset['testid'] = 'branch-row-transferred-from';
+      notes.push(from);
+    }
+    if (row.registered && !row.fetched && row.partition === 'mine') {
+      const unfetched = element('span', '未取回', 'text-xs text-base-content/70');
+      unfetched.dataset['testid'] = 'branch-row-unfetched';
+      notes.push(unfetched);
+    }
+    return notes;
   }
   /** 待接收的移交在行上的说明（ADMIN-US-254 AC#4）：我发起的写「待某人接收」，待我接收的写「待你接收」。 */
   function pendingNote(row: BranchRow): HTMLElement | null {
