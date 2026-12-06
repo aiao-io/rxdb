@@ -1,12 +1,15 @@
 import type { MenuNode } from '@aiao/rxdb-admin';
 import type { I18n } from '@aiao/rxdb-i18n';
+import { useI18n } from '@aiao/rxdb-i18n-react';
 import {
   deliveredSpaceRoutes,
   filterSpaceMenu,
+  locationGrants,
   spaceEntityMenuPrefix,
   spaceMenuGroupLabels,
   spaceRoutes,
   workbenchPath,
+  type ShellLocation,
   type SpaceGrants,
   type SpaceMenuGroup
 } from '@rxdb-admin-template/collaboration/auth';
@@ -31,7 +34,7 @@ import {
   Users,
   Wrench
 } from 'lucide-react';
-import type { JSX, ReactNode } from 'react';
+import { useMemo, type JSX, type ReactNode } from 'react';
 import { entityDisplayName } from '../entities/entity-labels';
 import { visibleEntityEntries } from '../entities/entity-registry';
 import { ENTITIES, SPACE_ACCESS } from '../entities/workbench-entities';
@@ -146,4 +149,20 @@ export function buildSpaceMenu(grants: SpaceGrants, translate?: I18n['t']): Menu
   ];
   // 交给外壳之前按功能权限表与所需权限的声明过滤（ADMIN-US-242）：三端同一个函数，空分组一并去掉
   return filterSpaceMenu(menu, grants, SPACE_ACCESS);
+}
+
+/**
+ * 外壳读的工作台菜单（侧栏、页签标题、文档标题与命令面板都读它）：按位置信号的当前值与界面语言记忆。
+ * 翻译函数的引用不随语言变化，记忆键带上当前语言，切换语言后菜单按新语言重建。
+ * @param location - 位置信号的当前值（`shellLocation.value`）。
+ * @returns 菜单树，同 {@link buildSpaceMenu}。
+ */
+export function useSpaceMenu(location: ShellLocation): MenuNode<ReactNode>[] {
+  const { t, locale } = useI18n();
+  // 记忆的结果带上建它时的语言：语言是记忆键的一部分
+  const built = useMemo(
+    () => ({ locale, menu: buildSpaceMenu(locationGrants(location), t) }),
+    [location, t, locale]
+  );
+  return built.menu;
 }
