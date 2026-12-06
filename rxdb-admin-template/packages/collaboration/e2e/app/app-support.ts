@@ -199,7 +199,8 @@ export async function selectRelationOption(page: Page, groupName: string, label:
 
 /** 应用筛选后的计数徽标文案（如「1 条记录」）。 */
 export async function expectFilteredCount(page: Page, count: number): Promise<void> {
-  await expect(page.getByText(`${count} 条记录`)).toBeVisible();
+  // 只看实体页里的计数：工作台侧栏的未推送徽标也写作「N 条记录」
+  await expect(page.getByTestId('entity-shell').getByText(`${count} 条记录`)).toBeVisible();
 }
 
 /** 读取已持久化的偏好差异（只含与默认值不同的部分）；没有写过时为 `null`。 */
@@ -304,9 +305,11 @@ export async function openAppInEnglish(
  * @param page - 停在工作台概览上的页面
  */
 export async function dashboardRecordTotal(page: Page): Promise<number | null> {
+  // 刷新或重新进入工作台时页面在导航，读到一半的执行上下文被销毁：当作还没读到，交给轮询再读
   const counts = await page
     .getByTestId('dashboard-metric-card')
-    .evaluateAll(cards => cards.map(card => (card as HTMLElement).dataset['count']));
+    .evaluateAll(cards => cards.map(card => (card as HTMLElement).dataset['count']))
+    .catch(() => [undefined]);
   if (counts.length === 0 || counts.some(count => count === undefined)) return null;
   return counts.reduce((sum, count) => sum + Number(count), 0);
 }

@@ -31,6 +31,7 @@ import {
   login,
   logout,
   mergedElsewhere,
+  offlineShellCached,
   openBranch,
   openBranchMenu,
   openView,
@@ -422,21 +423,14 @@ test(
   bilingual,
   async ({ page, browser, baseURL }) => {
     const fixture = await roleFixture(page.request);
-    // 干净的浏览器上下文：登录但不进入工作台（停在本机数据），等离线外壳缓存好外壳文档。落在本机数据的分类页而不是首页：
-    // 首页与备份页不由外壳抢先连库（opensLocalLibraryOnEntry），不连库就不准备离线外壳
+    // 干净的浏览器上下文。本机工作台库下线之后（ADMIN-US-267）登录后的页面都进入工作台：断掉主干版本的下载，首次载入完成不了；
+    // 外壳挂载即缓存外壳文档，等离线外壳缓存好本页之后离线打开
     const context = await browser.newContext({ baseURL });
+    const download = '**/rest/v1/rpc/admin_commit_exchange';
+    await context.route(download, route => route.abort('internetdisconnected'));
     const fresh = await context.newPage();
-    await login(fresh, fixture.accounts.editor, '/local/entities/assets/AssetCategory');
-    await expect(fresh.getByTestId('local-data-banner')).toBeVisible();
-    await expect
-      .poll(() =>
-        fresh.evaluate(async () => {
-          const name = (await caches.keys()).filter(key => key.startsWith('admin-collaboration-shell-v4:')).at(-1);
-          if (!name) return false;
-          return !!(await (await caches.open(name)).match(new URL('/', location.origin).href));
-        })
-      )
-      .toBe(true);
+    await login(fresh, fixture.accounts.editor);
+    await offlineShellCached(fresh);
     await context.setOffline(true);
     await fresh.goto('/');
     const unavailable = fresh.getByTestId('space-unavailable');
@@ -444,6 +438,7 @@ test(
     await expect(unavailable).toContainText(t('首次进入需要联网'));
     await expect(editor(fresh)).toHaveCount(0);
     await expect(syncGroup(fresh)).toHaveCount(0);
+    await context.unroute(download);
     await context.setOffline(false);
     await fresh.goto('/');
     await enterWorkbench(fresh);

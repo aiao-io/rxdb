@@ -324,7 +324,7 @@ test.describe('模型驱动数据工作台', () => {
     // 快捷清除筛选：工具栏一键还原
     await page.getByTestId('clear-filter').click();
     await expectListHasRows(page, { name: '家具' });
-    await expect(page.getByText('2 条记录')).toHaveCount(0);
+    await expect(page.getByTestId('entity-shell').getByText('2 条记录')).toHaveCount(0);
   });
 
   test('AC#6 查询筛选：通过关联分类名定位资产', async ({ page, workbench }) => {

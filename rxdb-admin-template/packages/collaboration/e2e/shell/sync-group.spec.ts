@@ -431,37 +431,30 @@ test(
 );
 
 test(
-  '本机库页面没有同步组，也没有请求内核与同步组所在的脚本；经「回到工作台」进入后同步按钮出现，从账号菜单回到本机库后同步组移除；任何时候顶栏都没有位置标识（ADMIN-US-227 AC#2）',
+  '本机库已下线（ADMIN-US-267）：整页打开旧地址 /local/dashboard 落到工作台的概览，地址变为 /dashboard，没有本机库横幅，同步按钮出现、内核与同步组所在的脚本随之被请求；账号菜单没有回到本机库的入口；任何时候顶栏都没有位置标识（ADMIN-US-227 AC#2）',
   bilingual,
   async ({ page }) => {
     const fixture = await roleFixture(page.request);
     await login(page, fixture.accounts.editor);
-    // 此设备完成过工作台的首次载入；之后整页载入本机库的页面，本次载入没有打开过工作台的页面
+    // 此设备完成过工作台的首次载入；之后整页载入本机库的旧地址
     await enterWorkbench(page);
     const scripts = watchScripts(page);
     await page.goto('/local/dashboard');
-    await expect(page.getByTestId('local-data-banner')).toBeVisible();
-    await page.waitForLoadState('networkidle');
-    await expect(group(page)).toHaveCount(0);
-    await expect(page.getByTestId('shell-location')).toHaveCount(0);
-    const markers = ['workbench-sync-group', 'syncRound'];
-    expect(scripts.urls().length, '本次载入请求过脚本').toBeGreaterThan(0);
-    for (const marker of markers) expect(await scripts.containing(marker), `含 ${marker} 的脚本`).toEqual([]);
-
-    // 进入工作台：同步按钮出现，它的实现随之被请求（对照：同样的检测在这里找得到）
-    await page.getByTestId('local-data-back').click();
+    await expect(page).toHaveURL(/\/dashboard$/);
     await enterWorkbench(page);
+    await expect(page.getByTestId('local-data-banner')).toHaveCount(0);
     await expect(action(page)).toBeVisible();
     await expect(page.getByTestId('shell-location')).toHaveCount(0);
-    for (const marker of markers)
+    expect(scripts.urls().length, '本次载入请求过脚本').toBeGreaterThan(0);
+    for (const marker of ['workbench-sync-group', 'syncRound'])
       expect((await scripts.containing(marker)).length, `含 ${marker} 的脚本`).toBeGreaterThan(0);
 
-    // 回到本机库：同步组从页面移除
+    // 账号菜单里没有去本机库的入口：同步组一直在
     await accountMenu(page).click();
-    await page.getByTestId('account-local-data').click();
-    await expect(page).toHaveURL(/\/local$/);
-    await expect(page.getByTestId('local-data-banner')).toBeVisible();
-    await expect(group(page)).toHaveCount(0);
+    await expect(page.getByTestId('account-device-data')).toBeVisible();
+    await expect(page.getByTestId('account-local-data')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(group(page)).toBeVisible();
     await expect(page.getByTestId('shell-location')).toHaveCount(0);
   }
 );

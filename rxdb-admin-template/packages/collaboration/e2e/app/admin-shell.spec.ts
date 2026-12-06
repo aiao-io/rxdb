@@ -749,7 +749,8 @@ test.describe('后台外壳：命令面板', () => {
     await page.getByTestId('admin-palette-input').fill('面板检索样本');
     const records = page.getByRole('group', { name: '数据记录' });
     await expect(records.getByTestId('admin-palette-option')).toContainText('面板检索样本');
-    await expect(records.getByTestId('admin-palette-option')).toContainText('资产分类');
+    // 工作台的记录来源按协作界面的实体标签写明实体与命中字段（「分类 · 名称」，ADMIN-US-247）
+    await expect(records.getByTestId('admin-palette-option')).toContainText('分类 · 名称');
     await records.getByTestId('admin-palette-option').click();
     await page.waitForURL('**/entities/assets/AssetCategory');
   });
@@ -833,6 +834,8 @@ test.describe('后台外壳：锁屏', () => {
 
     await page.reload();
     await expect(lock).toBeVisible();
+    // 刷新之后工作台重新进入、外壳随之重绘：等进入完成再输入，免得输入落在重绘前的元素上
+    await enterWorkbench(page);
     await input.fill('s3cret-pass');
     await submit.click();
     await expect(lock).toBeHidden();

@@ -155,13 +155,16 @@ export async function pullBranch(page: Page) {
   await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
   await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success');
 }
-/** 地址是否在工作台里（站点根下的业务路由，不是本机数据子树与登录页）。 */
+/**
+ * 地址是否在工作台里（站点根下的业务路由，不是登录页与旧地址）。本机工作台库下线之后（ADMIN-US-267）登录后的页面都进入工作台，
+ * `/local/…` 与 `/s/…`、`/collaboration` 一样只是落到工作台同名页面的旧地址。
+ */
 const inWorkbench = (url: string) => {
   const { pathname } = new URL(url);
-  return !/^\/(local|login)(\/|$)/.test(pathname) && !/^\/(s|collaboration)(\/|$)/.test(pathname);
+  return !/^\/(login|s|collaboration|local)(\/|$)/.test(pathname);
 };
 /**
- * 进入工作台（ADMIN-US-237，D-25：一个部署一个工作台，登录后直接进入，没有空间切换器）：不在工作台的地址上（本机数据、登录页）
+ * 进入工作台（ADMIN-US-237，D-25：一个部署一个工作台，登录后直接进入，没有空间切换器）：不在工作台的地址上（登录页、旧地址）
  * 时打开站点根；已经在工作台里时留在原页面。等进入完成：首次载入与开库结束之后顶栏才出现同步组（ADMIN-US-237 AC#2），
  * 位置确定之后才有分支芯片（ADMIN-US-249）；之前就开始填表会被随后的重绘清空。
  */

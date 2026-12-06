@@ -81,7 +81,7 @@ test.describe('英文浏览器的语言偏好', () => {
     await openAppInEnglish(page, workbench, '/');
     const language = page.locator('html');
     const description = page.locator('meta[name="description"]');
-    const englishHeading = page.getByRole('heading', { name: 'Overview', exact: true });
+    const englishHeading = page.getByTestId('dashboard-page').getByRole('heading', { name: 'Overview', exact: true });
     const englishDescription =
       'A local-first, model-driven RxDB workbench for creating, editing, filtering, backing up and restoring data.';
     await expect(englishHeading).toBeVisible();
@@ -91,7 +91,7 @@ test.describe('英文浏览器的语言偏好', () => {
 
     await setLocale(page, 'zh-Hans');
     await page.reload();
-    await expect(page.getByRole('heading', { name: '概览', exact: true })).toBeVisible();
+    await expect(page.getByTestId('dashboard-page').getByRole('heading', { name: '概览', exact: true })).toBeVisible();
     await expect(language).toHaveAttribute('lang', 'zh-Hans');
     await expect(page).toHaveTitle('概览 · 工作台');
     await expect(description).toHaveAttribute('content', /模型驱动本地数据工作台/);
@@ -112,10 +112,10 @@ test.describe('英文浏览器的语言偏好', () => {
 test.describe('工作台完整国际化', () => {
   test('同一语言切换更新首页、品牌、导航、模型字段和扩展偏好', async ({ page, workbench }) => {
     await openApp(page, workbench, '/');
-    await expect(page.getByRole('heading', { name: '概览', exact: true })).toBeVisible();
+    await expect(page.getByTestId('dashboard-page').getByRole('heading', { name: '概览', exact: true })).toBeVisible();
     const origin = await page.evaluate(() => performance.timeOrigin);
     await setLocale(page, 'en');
-    await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+    await expect(page.getByTestId('dashboard-page').getByRole('heading', { name: 'Overview' })).toBeVisible();
     await expect(page).toHaveTitle('Overview · Workbench');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       'content',
@@ -204,7 +204,9 @@ test.describe('工作台完整国际化', () => {
     await expect(page.getByTestId('admin-tabbar')).toContainText('Search');
     await expect(page.getByTestId('admin-tabbar')).toContainText('Backup');
     await expect(page.getByTestId('admin-tabbar')).not.toContainText('备份');
-    await expect(page.getByRole('heading', { name: 'Backup', exact: true })).toBeVisible();
+    await expect(
+      page.getByTestId('workbench-backup').getByRole('heading', { name: 'Backup', exact: true })
+    ).toBeVisible();
 
     await page.getByTestId('space-search').first().click();
     await expect(page.getByTestId('search-input')).toHaveAttribute('placeholder', 'Type a keyword to search records');

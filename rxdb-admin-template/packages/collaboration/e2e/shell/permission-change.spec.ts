@@ -377,7 +377,7 @@ test('合并者在一条分支上有 2 项未推送修改：管理员把我改�
   await expect(syncAction(page)).not.toHaveAttribute('aria-disabled', 'true');
 });
 
-test('同一账号三个标签页（两个在工作台、一个在本机数据）时被改为只读成员：工作台的两个都不刷新即停用写入口与推送，需要处理各只有同一条；在其中一个放弃修改后另一个随之消失；本机数据的标签页没有变化（AC#7）', async ({
+test('同一账号两个工作台标签页时被改为只读成员：两个都不刷新即停用写入口与推送，需要处理各只有同一条；在其中一个放弃修改后另一个随之消失（AC#7；本机数据已下线，ADMIN-US-267 之后没有停在本机数据的第三个标签页）', async ({
   page,
   browser,
   baseURL
@@ -385,9 +385,6 @@ test('同一账号三个标签页（两个在工作台、一个在本机数据�
   const fixture = await threeUnpushed(page, '三个标签页');
   const second = await secondTab(page);
   await expect(pushableBadge(second)).toHaveText('3', { timeout: 20_000 });
-  const local = await secondTab(page, '/local/entities/assets/AssetCategory');
-  const localAdd = local.getByRole('button', { name: t('+ 新增'), exact: true });
-  await expect(localAdd).toBeVisible({ timeout: 20_000 });
   await setEditorPermissions(browser, baseURL, fixture, ['read']);
   for (const tab of [page, second]) {
     await expect(async () => {
@@ -403,10 +400,6 @@ test('同一账号三个标签页（两个在工作台、一个在本机数据�
   await page.getByTestId('attention-discard-dialog').getByTestId('attention-discard-confirm').click();
   await expect(permissionItem(page)).toHaveCount(0);
   await expect(permissionItem(second)).toHaveCount(0, { timeout: 30_000 });
-  // 本机数据的标签页：写入口照常，没有需要处理、没有无权访问页
-  await expect(localAdd).toBeVisible();
-  await expect(local.getByTestId('space-unavailable')).toHaveCount(0);
-  await expect(local.getByTestId('attention-item')).toHaveCount(0);
 });
 
 test('实时连接中断期间被改为只读成员、又保存了 2 项（共 5 项）：直接推送被服务端拒绝，页面不跳走、工作台不被锁定，随即出现同样的条目并计入这 5 项；在条目上放弃修改后 ↑N 归零（AC#6）', async ({
