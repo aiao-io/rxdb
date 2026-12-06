@@ -1111,11 +1111,12 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   }
   /**
    * `merged` 遮罩（ADMIN-US-235 AC#2）：当前分支已被别人合并，写明去向；「拉取」与同步按钮的拉取是同一轮，本页有未保存的输入时停用并
-   * 写明原因（AC#5）；「继续编辑」撤遮罩。两个动作都记下这条分支已确认，这台设备不再为它起遮罩。
+   * 写明原因，去向写的是继续保存的修改在拉取时搬到新分支（AC#5）；「继续编辑」撤遮罩。两个动作都记下这条分支已确认，这台设备不再为它
+   * 起遮罩。
    */
   function mergedGate(gate: Extract<SpaceGate, { reason: 'merged' }>): HTMLElement[] {
     const next =
-      gate.unpushed ?
+      gate.unpushed || controller.unsavedInput ?
         tx('未推送的修改将在拉取时搬到一条以最新主干为起点的新分支')
       : tx('拉取后回到主干，看到合并后的数据');
     const pull = gateAction(tx('拉取'), 'pull', async () => {

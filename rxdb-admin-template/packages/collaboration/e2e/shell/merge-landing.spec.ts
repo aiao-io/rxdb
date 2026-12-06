@@ -560,6 +560,12 @@ test(
     await expectUnpushed(page, 1);
     await page.context().setOffline(false);
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged', { timeout: 30_000 });
+    // 联网后不自动拉取：遮罩同 AC#3 的拉取前，写明修改将在拉取时搬走；点「继续编辑」撤遮罩、留在这条分支上
+    const gate = page.getByTestId('space-gate');
+    await expect(gate).toHaveAttribute('data-reason', 'merged', { timeout: 30_000 });
+    await expect(gate).toContainText(t('未推送的修改将在拉取时搬到一条以最新主干为起点的新分支'));
+    await gate.getByTestId('merged-gate-continue').click();
+    await expect(gate).toHaveCount(0);
     await expect(pullable(page)).toHaveText('1', { timeout: 30_000 });
     await expectList(page, '资产分类', 'name', ['已推送的', '离线时保存的']);
     await openView(page, '我的修改');

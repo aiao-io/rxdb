@@ -1,3 +1,4 @@
+import { renewEntityWriteExpectations } from '@aiao/rxdb-model';
 import {
   CommitErrorCode,
   type CommitImportResult,
@@ -815,12 +816,17 @@ export class TeamTasks {
       this.enter(await this.attach(scopeOf(context)), this.entryOf(context), false)
     );
   }
-  /** 离线打开一个已解锁的任务：切到它的分支。 */
-  resume(context: Context): Promise<TaskView> {
+  /**
+   * 离线打开一个已解锁的任务：切到它的分支。
+   * @param options.renewForms 用户明确选了切回表单打开时的这条分支（ADMIN-US-250 AC#2）：切过去之后、放锁之前，打开在这条分支上的
+   *   表单按切回之后的激活次数重新记下预期分支（`renewEntityWriteExpectations`），另一个标签页跟随之前就已记下
+   */
+  resume(context: Context, options: { readonly renewForms?: boolean } = {}): Promise<TaskView> {
     this.assert(context);
     return this.guarded(scopeOf(context), 'switch', async () => {
       const database = await this.attach(scopeOf(context));
       await database.switchBranch(this.entryOf(context).branchId);
+      if (options.renewForms) await renewEntityWriteExpectations(database.rxdb);
       return this.read(database, context);
     });
   }

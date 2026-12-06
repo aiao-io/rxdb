@@ -1542,9 +1542,9 @@ describe('已合并的遮罩（ADMIN-US-235 AC#2、AC#5）', () => {
     gate.querySelector<HTMLElement>('[data-testid="merged-gate-continue"]')!.click();
     await settle();
     expect(page.controller.acknowledgeMergedGate).toHaveBeenCalledOnce();
-    // 有未推送的修改与未保存的输入
+    // 没有未推送的修改、只有未保存的输入（AC#5）：继续保存的修改在拉取时搬走
     page.controller.unsavedInput = true;
-    page.controller.gate = { reason: 'merged', branchId: 't', branch: '调价', unpushed: true };
+    page.controller.gate = { reason: 'merged', branchId: 't', branch: '调价', unpushed: false };
     page.controller.changed();
     await settle();
     const again = document.querySelector<HTMLElement>('[data-testid="space-gate"]')!;

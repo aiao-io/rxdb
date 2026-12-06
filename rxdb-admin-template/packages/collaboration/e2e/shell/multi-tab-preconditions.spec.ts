@@ -17,6 +17,7 @@ import {
   recordValue,
   rowOf,
   startPull,
+  syncGroup,
   t,
   twoTabs,
   unsavedForm,
@@ -28,6 +29,8 @@ import {
  * 核对写入时预期的分支（含激活次数）与记录基线（根 US-333、US-547）。按可控时序验收：在甲的拉取、切换与「调价」→「补货」→「调价」
  * 往返切换的各个时刻放行乙的写入，再逐分支读实际记录核对落点，不看提示是否出现。三个 Playwright 项目跑同一份文件（AC#15）。
  */
+
+const branchText = (name: string) => t('分支：{v0}', { v0: name });
 
 /** 页面加载之前在这个浏览器上下文的每一页挂上注入对象（直接写入与预期分支两个口子由控制器放上去）。 */
 async function offerTestPoints(page: Page) {
@@ -92,12 +95,14 @@ test('乙在受控时刻直接写入、带写入时预期的「调价」：甲�
   await expect(page.getByTestId('workbench-sync-group')).toHaveAttribute('data-sync-round', String(syncRound + 1), {
     timeout: 30_000
   });
-  // 甲切到「补货」之后
+  // 甲切到「补货」之后：乙没有未保存的输入，跟随完（关库重开、停到「补货」）再写——跟随途中库正在重开，写入按还没打开分支被拒，不是本条要验的
   await openBranch(page, '补货');
+  await expect(branchChip(other)).toContainText(branchText('补货'), { timeout: 20_000 });
   const afterSwitch = await directWrite(other, ['写入三'], expected);
   expect(afterSwitch.rejected).toBe('StaleActiveBranchError');
   // 甲往返切回「调价」之后：当前分支看似没变，激活次数变了
   await openBranch(page, '调价');
+  await expect(branchChip(other)).toContainText(branchText('调价'), { timeout: 20_000 });
   const afterRoundTrip = await directWrite(other, ['写入四'], expected);
   expect(afterRoundTrip.rejected).toBe('StaleActiveBranchError');
   await merger.close();
@@ -114,12 +119,14 @@ test('乙在受控时刻直接写入、带写入时预期的「调价」：甲�
   expect(records.trunk).not.toContain('写入一');
 });
 
-/** 乙在实体表单里点保存，交回它的结果：保存成功（对话框关闭）或被拒（对话框还在、输入保留、写明原因）。 */
+/**
+ * 乙在实体表单里点保存，交回它的结果：保存成功（对话框关闭）或被拒（对话框还在、输入保留、写明原因）。保存可能在点下之后立刻完成、
+ * 对话框随即关闭，不先断言对话框还在。
+ */
 async function saveForm(page: Page, value: string): Promise<'saved' | 'rejected'> {
   await page.getByRole('button', { name: t('保存'), exact: true }).click();
   const dialog = page.getByRole('tab', { name: t('基本信息'), exact: true });
   const errors = page.getByTestId('entity-detail-errors');
-  await expect(dialog.or(errors).first()).toBeVisible();
   await expect(async () => {
     const open = await dialog.count();
     const failed = await errors.count();
@@ -148,11 +155,13 @@ for (const round of ['pull', 'round-trip'] as const) {
       await startPullAndFinish(page);
     } else {
       await openBranch(page, '补货');
+      // 乙有未保存的输入、不跟随：先起 moved 遮罩；甲切回「调价」之后乙的位置没变，遮罩自动撤下
+      await expect(gate(other)).toHaveAttribute('data-reason', 'moved', { timeout: 20_000 });
       await openBranch(page, '调价');
     }
-    // 乙停在「调价」上（往返之后位置看似没变），没有遮罩挡着就点保存
-    if (await gate(other).count())
-      await gate(other).locator('[data-testid="space-gate-action"][data-action="switch-back"]').click();
+    // 乙停在「调价」上（往返之后位置看似没变）：等甲的独占段在乙这边走完、遮罩撤下，不点任何出路，直接保存
+    await expect(gate(other)).toHaveCount(0, { timeout: 30_000 });
+    await expect(syncGroup(other).getByTestId('sync-pullable-count')).toHaveCount(0, { timeout: 30_000 });
     const outcome = await saveForm(other, name);
     await noMisplacedGate(page, other);
     if (outcome === 'rejected') await expect(other.getByTestId('entity-detail-errors')).toContainText(/分支|branch/i);
@@ -182,6 +191,8 @@ async function openCategory(page: Page, name: string) {
   const view = await actionIcon(page, 'view-action', await rowOf(page, '资产分类', 'name', name));
   await page.mouse.click(view.x, view.y);
   await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toBeVisible();
+  // 记录是异步灌进表单的：先等原值出现再改，否则填的值会被随后灌进来的原值盖掉
+  await expect(field(page, '分类名').locator('input')).toHaveValue(name);
 }
 
 test(

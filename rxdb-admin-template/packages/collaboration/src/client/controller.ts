@@ -1774,14 +1774,15 @@ export class CollaborationController extends EventTarget {
   }
   /**
    * 另一个标签页换了位置、本页有未保存的输入时的两个出路（ADMIN-US-250 AC#2）：`back` 把库切回本页的分支，`follow` 放弃输入
-   * 并跟随（调用方已二次确认并让编辑界面放弃了输入）。
+   * 并跟随（调用方已二次确认并让编辑界面放弃了输入）。切回本身是一次激活：用户明确选了回到表单打开时的这条分支，打开着的表单按切回
+   * 之后的激活次数重新记下预期分支，保存计入这条分支；没有这一步的往返切换照样被写入前置条件拒绝（AC#8、C13）。
    */
   async resolveMoved(choice: 'back' | 'follow'): Promise<void> {
     const open = this.task;
     demand(this.gate?.reason === 'moved' && open && this.user && this.workspace, 'missing', '先打开分支');
     if (choice === 'back') {
       this.gate = null;
-      this.showTask(await this.current(this.tasks.resume(open.context)));
+      this.showTask(await this.current(this.tasks.resume(open.context, { renewForms: true })));
       return;
     }
     this.unsavedInput = false;

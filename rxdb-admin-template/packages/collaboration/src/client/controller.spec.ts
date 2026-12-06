@@ -1,3 +1,4 @@
+import { renewEntityWriteExpectations } from '@aiao/rxdb-model';
 import { computeCommitExchangeRecordFingerprint } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { createClient, type Session } from '@supabase/supabase-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -39,6 +40,10 @@ import { accountHub, legacyTaskBranch, memoryStorage, MemoryTeamDatabase } from 
 import { testPointsKey } from './test-points.js';
 import { teamPageOf, teamSummary } from './view.testing.js';
 vi.mock('@supabase/supabase-js', () => ({ createClient: vi.fn() }));
+vi.mock('@aiao/rxdb-model', async importOriginal => {
+  const original = await importOriginal<typeof import('@aiao/rxdb-model')>();
+  return { ...original, renewEntityWriteExpectations: vi.fn(original.renewEntityWriteExpectations) };
+});
 const controllers: CollaborationController[] = [];
 /** 夹具工作区的共享分支根（共享头的初值）：初始化时的标识生成器恒给 'id'。 */
 const root = 'id';
@@ -3791,10 +3796,12 @@ describe('多标签页的锁与跟随（ADMIN-US-250）', () => {
     await a.switchBranch('task', 0);
     await vi.waitFor(() => expect(b.gate).toEqual({ reason: 'moved', from: '主干', to: 'Task' }));
     expect(b.task?.nameSource).toBe('unnamed');
-    // 切回：本页把库切回自己的位置，另一个标签页随之跟随
+    // 切回：本页把库切回自己的位置，打开着的表单按切回之后的位置重新记下预期分支，另一个标签页随之跟随
+    vi.mocked(renewEntityWriteExpectations).mockClear();
     await b.resolveMoved('back');
     expect(b.gate).toBeNull();
     expect(await databases.of().currentBranch()).toBe(b.task!.branchId);
+    expect(renewEntityWriteExpectations).toHaveBeenCalledExactlyOnceWith(b.tasks.database!.rxdb);
     await vi.waitFor(() => expect(a.task?.nameSource).toBe('unnamed'));
   });
   it('本页已起 misplaced 遮罩时另一个标签页开始独占段：遮罩不被 busy 盖掉，跟随完之后放回，写明哪条记录存到了哪条分支（ADMIN-US-250 AC#9）', async () => {

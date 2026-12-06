@@ -9,13 +9,14 @@
  * - 基线已变（`WorkingTreeRecordBaselineChangedError`）：进入冲突选择，逐字段选「保留当前值」或「使用我的修改」，
  *   全部选定后以拒绝时读到的记录为新基线再保存；其间又被改了，再次被拒、回到冲突选择，已有的选择保留。
  * - 预期分支不符（`StaleActiveBranchError`）：不进冲突选择，由 {@link formatEntitySaveError} 写明原因，输入原样保留。
+ * - 用户明确切回表单打开时的那条分支（宿主的「切回」出路）：宿主调 {@link renewEntityWriteExpectations}，打开在这条分支上的表单
+ *   按切回之后的激活次数重新记下预期分支；没有这一步的往返切换照样被拒。
  *
  * 库没启用提交能力（没有捕获钩子）时不带前置条件，保存与没有本功能时一致。
  *
  * 错误类按 `name` 认：本包只以类型引用能力插件（可选 peer），不在运行时依赖它。
  */
 
-import { isEqual } from '@aiao/utils';
 import { getEntityStatus, type RxDB, type WorkingTreeExpectedBranch, type WorkingTreeRecordBaseline } from '@aiao/rxdb';
 import type {
   StaleActiveBranchError,
@@ -23,6 +24,7 @@ import type {
   WorkingTreeRecordConflict,
   WorkingTreeRecordFieldConflict
 } from '@aiao/rxdb-plugin-working-tree';
+import { isEqual } from '@aiao/utils';
 import type { FormFieldConfig } from '../entity-form/interfaces.js';
 import { formatEntityFieldValue } from '../entity-value.utils.js';
 import { modelText, type ModelI18n } from '../i18n.js';
@@ -103,9 +105,7 @@ export interface EntityWriteConflictView {
  * @public
  */
 export type EntityWriteOutcome =
-  | { readonly kind: 'saved' }
-  | { readonly kind: 'conflict' }
-  | { readonly kind: 'rejected'; readonly error: unknown };
+  { readonly kind: 'saved' } | { readonly kind: 'conflict' } | { readonly kind: 'rejected'; readonly error: unknown };
 
 /** 拒绝时这条记录的冲突现场 */
 interface ConflictState {
@@ -148,6 +148,36 @@ interface SavableEntity {
   save(): Promise<unknown>;
 }
 
+/** 每个库上打开着的守卫（弱引用：表单关掉、守卫被回收之后自然消失），供 {@link renewEntityWriteExpectations} 逐个重新记下预期分支 */
+const openGuards = new WeakMap<RxDB, Set<WeakRef<EntityWriteGuard>>>();
+
+/**
+ * 用户明确切回表单打开时的那条分支之后，重新记下打开着的表单的预期分支
+ *
+ * @param rxdb - 表单所在的库
+ *
+ * @remarks
+ * 另一个标签页切走、本页有未保存的输入时，宿主给出「切回原分支」的出路（ADMIN-US-250 AC#2）。切回本身是一次激活，激活次数随之变了，
+ * 打开时记下的预期分支按 C13 核对不过；用户既然明确选了回到这条分支，表单就是为它填的，切回之后的位置就是它的预期位置。
+ * 只动打开在此刻这条分支上的表单：在别的分支上打开的照旧按预期分支不符被拒。没有用户这一步的往返切换（甲 → 乙 → 甲）不调用本函数，
+ * 保存照旧被拒。记录基线不动：切走期间这条记录被改了，保存照样进冲突选择。
+ *
+ * @example
+ * ```ts
+ * await tasks.resume(context); // 宿主切回原分支
+ * await renewEntityWriteExpectations(rxdb);
+ * ```
+ *
+ * @public
+ */
+export async function renewEntityWriteExpectations(rxdb: RxDB): Promise<void> {
+  const guards = openGuards.get(rxdb);
+  const alive = [...(guards ?? [])].flatMap(ref => ref.deref() ?? []);
+  if (!alive.length) return;
+  const position = await readExpectedBranch(rxdb);
+  await Promise.all(alive.map(guard => guard.renewExpectedBranch(position)));
+}
+
 /**
  * 一个表单会话的写入守卫
  *
@@ -168,7 +198,7 @@ export class EntityWriteGuard {
   readonly #rxdb: RxDB;
   readonly #entity: object;
   /** 打开时的预期分支；库没启用提交能力时为 `undefined`，保存走实体自带的 `save()`，与没有本功能时一致 */
-  readonly #expected: Promise<WorkingTreeExpectedBranch> | undefined;
+  #expected: Promise<WorkingTreeExpectedBranch> | undefined;
   #baseline: WorkingTreeRecordBaseline | undefined;
   #conflict: ConflictState | null = null;
   readonly #choices = new Map<string, EntityWriteConflictChoice>();
@@ -194,6 +224,25 @@ export class EntityWriteGuard {
     const capability = rxdb.workingTreeCaptureHook !== undefined;
     this.#expected = capability ? readExpectedBranch(rxdb) : undefined;
     this.#baseline = mode === 'edit' && capability ? baselineOf(entity) : undefined;
+    if (!capability) return;
+    const guards = openGuards.get(rxdb) ?? new Set<WeakRef<EntityWriteGuard>>();
+    for (const ref of guards) if (!ref.deref()) guards.delete(ref);
+    guards.add(new WeakRef(this));
+    openGuards.set(rxdb, guards);
+  }
+
+  /**
+   * 库回到这张表单打开时的那条分支之后，按此刻的激活次数重新记下预期分支（{@link renewEntityWriteExpectations} 调用）
+   *
+   * @param position - 库此刻的位置
+   *
+   * @remarks
+   * 打开时记下的分支与此刻的不是同一条时不动：表单不是为这条分支填的。
+   */
+  async renewExpectedBranch(position: WorkingTreeExpectedBranch): Promise<void> {
+    const expected = this.#expected;
+    if (!expected || (await expected).branchId !== position.branchId) return;
+    this.#expected = Promise.resolve(position);
   }
 
   /**

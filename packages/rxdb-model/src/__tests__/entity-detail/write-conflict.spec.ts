@@ -15,7 +15,7 @@ import {
 } from '@aiao/rxdb-plugin-working-tree';
 import { describe, expect, it, vi } from 'vitest';
 import { formatEntitySaveError } from '../../entity-detail/save-error.js';
-import { EntityWriteGuard } from '../../entity-detail/write-conflict.js';
+import { EntityWriteGuard, renewEntityWriteExpectations } from '../../entity-detail/write-conflict.js';
 import type { FormFieldConfig } from '../../entity-form/interfaces.js';
 import { modelEnMessages, modelMessages } from '../../messages.js';
 
@@ -106,7 +106,9 @@ describe('记录基线已变：冲突选择', () => {
     const entity = storedEntity({ id: 'n1', title: 'X', count: 1 });
     const { rxdb } = fakeDatabase({
       capability: true,
-      saves: [rejected([{ field: 'title', baseline: 'X', current: 'Y1', mine: 'Y2' }], { id: 'n1', title: 'Y1', count: 1 })]
+      saves: [
+        rejected([{ field: 'title', baseline: 'X', current: 'Y1', mine: 'Y2' }], { id: 'n1', title: 'Y1', count: 1 })
+      ]
     });
     const guard = new EntityWriteGuard(rxdb, entity, 'edit');
     entity.title = 'Y2';
@@ -121,7 +123,13 @@ describe('记录基线已变：冲突选择', () => {
       pendingMessage: '还有 1 个字段待选',
       canSave: false,
       firstPendingField: 'title',
-      labels: { original: '原值', current: '当前值', mine: '我的修改', keepCurrent: '保留当前值', useMine: '使用我的修改' }
+      labels: {
+        original: '原值',
+        current: '当前值',
+        mine: '我的修改',
+        keepCurrent: '保留当前值',
+        useMine: '使用我的修改'
+      }
     });
   });
 
@@ -270,7 +278,13 @@ describe('记录基线已变：冲突选择', () => {
     expect(guard.view(FIELDS, runtime)).toMatchObject({
       title: 'This record changed while you were editing. Choose a value for each field, then save.',
       pendingMessage: '1 field(s) still need a choice',
-      labels: { original: 'Original', current: 'Current', mine: 'Mine', keepCurrent: 'Keep current value', useMine: 'Use my change' }
+      labels: {
+        original: 'Original',
+        current: 'Current',
+        mine: 'Mine',
+        keepCurrent: 'Keep current value',
+        useMine: 'Use my change'
+      }
     });
     runtime.destroy();
   });
@@ -308,5 +322,45 @@ describe('预期分支不符：写明原因，不进冲突选择', () => {
     expect(formatEntitySaveError(stale, undefined, FIELDS)).toBe(
       '保存失败：分支 feature 在编辑期间被切换过，不能安全保存，输入已保留'
     );
+  });
+});
+
+describe('用户明确切回表单打开时的分支：重新记下预期分支', () => {
+  /** 库此刻所在的位置可变的替身 */
+  const movableDatabase = () => {
+    const fake = fakeDatabase({ capability: true });
+    let position = { ...TOKEN };
+    vi.mocked(fake.rxdb.workingTree.status).mockImplementation(async () => ({ ...position, entryCount: 0 }) as never);
+    return { ...fake, moveTo: (next: typeof TOKEN) => (position = next) };
+  };
+
+  it('同一条分支往返之后切回：打开着的表单按切回之后的激活次数保存', async () => {
+    const { rxdb, calls, moveTo } = movableDatabase();
+    const guard = new EntityWriteGuard(rxdb, { id: 'n2', title: 'new' }, 'create');
+    await Promise.resolve();
+    moveTo({ branchId: 'feature', activationRevision: 5 });
+
+    await renewEntityWriteExpectations(rxdb);
+    await guard.save();
+
+    expect(calls[0]?.expectedBranch).toEqual({ branchId: 'feature', activationRevision: 5 });
+  });
+
+  it('表单是在别的分支上打开的：不动它的预期分支，保存照样按预期分支不符被拒', async () => {
+    const { rxdb, calls, moveTo } = movableDatabase();
+    const guard = new EntityWriteGuard(rxdb, { id: 'n2', title: 'new' }, 'create');
+    await Promise.resolve();
+    moveTo({ branchId: 'main', activationRevision: 9 });
+
+    await renewEntityWriteExpectations(rxdb);
+    await guard.save();
+
+    expect(calls[0]?.expectedBranch).toEqual(TOKEN);
+  });
+
+  it('没有打开着的表单：不读工作树', async () => {
+    const { rxdb } = fakeDatabase({ capability: true });
+    await renewEntityWriteExpectations(rxdb);
+    expect(rxdb.workingTree.status).not.toHaveBeenCalled();
   });
 });

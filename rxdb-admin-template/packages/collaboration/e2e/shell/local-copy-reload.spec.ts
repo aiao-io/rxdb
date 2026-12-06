@@ -12,6 +12,7 @@ import {
   createTask,
   editRecord,
   enterWorkbench,
+  entityTab,
   freshOtp,
   gate,
   login,
@@ -206,11 +207,14 @@ test(
     const other = await page.context().newPage();
     await other.goto(page.url());
     await expect(branchChip(other)).toContainText(t('分支：{v0}', { v0: '甲' }), { timeout: 20_000 });
+    // 进入工作台停在首页的实体（资产）上：乙的表单开在资产分类上
+    await entityTab(other, '资产分类');
     await unsavedForm(other, '乙标签页的输入');
     await startReload(page);
     await expect(repair(page).getByTestId('repair-blocked')).toBeVisible({ timeout: 30_000 });
     await expect(repair(page).getByTestId('repair-start')).toHaveCount(0);
     await other.getByRole('button', { name: t('保存'), exact: true }).click();
+    await expect(other.getByRole('tab', { name: t('基本信息'), exact: true })).toHaveCount(0);
     await repair(page).getByTestId('repair-precheck-retry').click();
     await expect(repair(page).getByTestId('repair-confirm-tabs')).toHaveAttribute('data-tabs', '1');
     await repair(page).getByTestId('repair-start').click();
