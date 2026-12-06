@@ -24,6 +24,8 @@
 
 修后单组用同一 652 文件、固定 `5a414d373` 和完整 Chromium，`a11y` 零重试通过（97.7 秒、零页面错误），`shiftTabReverses` 无差异。该轮未运行 VoiceOver，不改原聚合结果。[修后逐项回执](evidence/2026-12-06/frozen-web-a11y-focus-fix.json)。
 
+固定同一 `5a414d373`，对同一冻结 Web 复跑完整 Chromium、虚拟音频及真实游戏：**79/80**、全部单次、零页面错误，退出 **1**（24 分 15 秒）。原四个失败组本轮均通过；唯一失败是备份组 10 秒内没有收到浏览器文件选择器事件，无法从原日志区分是哪次打开，不能认定产品根因。工具源码与 652 个产物文件前后一致；不把两份报告的通过项拼成全绿。[修后完整回执](evidence/2026-12-06/frozen-web-complete-chromium-after-focus-fix.json)。
+
 冻结 `15ad5e31d` 的 `rxdb-plugin-replay:coverage` 独立复验 **149 通过、1 跳过**，行覆盖率 **98.43%**；原两处超时未复现，仍不记原全仓通过。[原 affected 与定向回执](evidence/2026-12-06/workspace-affected-frozen-15ad5e31d.json)。
 
 ## 2026-12-06 同产物 Pull 回显复验
