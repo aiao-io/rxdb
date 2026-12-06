@@ -69,7 +69,7 @@ capabilities: [rxdb:US-035, rxdb:US-040]
 验收证据：
 
 - AC#1：三端 `apps/{react,angular,vue}/src/app/rxdb/setup_rxdb.spec.ts` 的「工作台库按账号隔离（ADMIN-US-222）」：库名是应用库名加身份摘要、库声明这份身份，名字里没有账号 id，sqlite-wasm 的 idb 文件系统打得开；默认按全局会话本机记下的身份建库，首屏之前不联网。
-- AC#2、#6：三端 e2e [`account-isolation.spec.ts`](../../../apps/react-e2e/src/account-isolation.spec.ts) 的 AC#1/#2/#6：B 登录后工作台列表、搜索与 Dashboard 都是空库，A 换回来数据都在；本上下文里只有两个按身份派生的库，没有以基础名本身命名的库。`setup_rxdb.spec.ts` 另证不是自动化测试时基础名就是应用配置的库名、未登录时的占位实例也不用旧的设备共用库名；代码里没有打开、迁移或删除旧库的路径。
+- AC#2、#6：三端 e2e [`account-isolation.spec.ts`](../../../packages/collaboration/e2e/app/account-isolation.spec.ts) 的 AC#1/#2/#6：B 登录后工作台列表、搜索与 Dashboard 都是空库，A 换回来数据都在；本上下文里只有两个按身份派生的库，没有以基础名本身命名的库。`setup_rxdb.spec.ts` 另证不是自动化测试时基础名就是应用配置的库名、未登录时的占位实例也不用旧的设备共用库名；代码里没有打开、迁移或删除旧库的路径。
 - AC#3：协作包 [`team-database.spec.ts`](../../../packages/collaboration/src/client/team-database.spec.ts)「以别的身份打开已绑定的团队库」：连接报 `RxDBIdentityMismatchError`，草稿原样保留；工作台库声明同一份身份（AC#1 的用例），核对由平台 US-035 承担。
 - AC#4：三端 e2e `account-isolation.spec.ts` 的 AC#4：一个标签页退出，另一个随之回到登录页；换成 B 之后另一个标签页打开的也是 B 的库，A 的数据只在 A 的库里。三端根组件发现会话换了人就重新载入页面。
 - AC#5：`team-database.spec.ts`「每个账号一个团队库」与「身份的主体不是作用域里的用户时不打开」；[`session.spec.ts`](../../../packages/collaboration/src/client/session.spec.ts)「按用户取库身份」：会话换了人或已退出时按会话失效拒绝，协作界面不替别人打开团队库。

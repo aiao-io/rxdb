@@ -1380,7 +1380,7 @@ describe('空间的遮罩与跟随提示（ADMIN-US-250）', () => {
     await settle();
     expect(page.host.querySelector('[data-testid="space-notice"]')).toBeNull();
   });
-  it('mirror-dirty：写明本机副本需要修复、修改没有丢；没有「离开此空间」，出路是本机数据（ADMIN-US-250 AC#7，D-25）', async () => {
+  it('mirror-dirty：写明本机副本需要修复、修改没有丢；没有「离开此空间」，本机工作台库下线之后也没有本机数据，出路只有「搬到新分支」（ADMIN-US-250 AC#7，D-25，ADMIN-US-267）', async () => {
     window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
       this.setAttribute('open', '');
     };
@@ -1392,11 +1392,9 @@ describe('空间的遮罩与跟随提示（ADMIN-US-250）', () => {
     const gate = document.querySelector<HTMLElement>('[data-testid="space-gate"]')!;
     expect(gate.textContent).toContain('本机副本需要修复，修改没有丢');
     const actions = [...gate.querySelectorAll<HTMLElement>('[data-testid="space-gate-action"]')];
-    expect(actions.map(node => node.dataset['action'])).toEqual(['local-data']);
-    expect(actions[0]!.textContent).toBe('本机数据（未同步）');
-    actions[0]!.click();
-    await settle();
-    expect(page.route.navigate).toHaveBeenLastCalledWith('/local');
+    expect(actions).toEqual([]);
+    expect(gate.querySelector('[data-testid="mirror-gate-move"]')).not.toBeNull();
+    expect(gate.textContent).not.toContain('本机数据');
   });
   it('mirror-dirty（ADMIN-US-236 AC#1、AC#2）：写明几条修改存到了不该存的位置并列出记录显示名，不带错误码；「搬到新分支」先在遮罩上确认，返回回到第一步，确认后以「找回」加日期时间的名称交给控制器', async () => {
     window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
@@ -1457,7 +1455,7 @@ describe('空间的遮罩与跟随提示（ADMIN-US-250）', () => {
     await settle();
     expect(gate().querySelector('[data-testid="mirror-gate-move"]')!.hasAttribute('aria-disabled')).toBe(false);
   });
-  it('repairing（ADMIN-US-236 AC#6）：写明修复未完成、导出的修改仍在此设备上；「继续修复」打开修复对话框从记下的那一步继续；离线或不能修复时停用并读出原因；出路另有本机数据', async () => {
+  it('repairing（ADMIN-US-236 AC#6）：写明修复未完成、导出的修改仍在此设备上；「继续修复」打开修复对话框从记下的那一步继续；离线或不能修复时停用并读出原因；本机工作台库下线之后没有本机数据这条出路（ADMIN-US-267）', async () => {
     window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
       this.setAttribute('open', '');
     };
@@ -1480,7 +1478,7 @@ describe('空间的遮罩与跟随提示（ADMIN-US-250）', () => {
     resume().click();
     await settle();
     expect(page.controller.reloadCopy).not.toHaveBeenCalled();
-    expect(gate().querySelector('[data-action="local-data"]')).not.toBeNull();
+    expect(gate().querySelector('[data-action="local-data"]')).toBeNull();
     page.controller.online = true;
     page.controller.changed();
     await settle();

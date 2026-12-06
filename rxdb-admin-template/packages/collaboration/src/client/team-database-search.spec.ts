@@ -10,6 +10,7 @@ import {
 } from './team-database.js';
 import { assetEntities } from './team-entities.testing.js';
 import { grantsSession, pgliteTeamFactory, teamIdentity } from './team-fixture.testing.js';
+import { testPointsKey } from './test-points.js';
 
 /**
  * 工作台副本装上全文搜索（ADMIN-US-247 AC#6）：工厂默认装搜索插件，搜索的安装与存量回填在连接之内完成；安装失败时不带搜索重开，
@@ -69,6 +70,22 @@ describe('工作台副本装上全文搜索（ADMIN-US-247）', () => {
     expect(database.rxdb.getPlugins('search')).toHaveLength(0);
     expect(await database.currentBranch()).toBe('main');
     expect(await database.tree.status()).toMatchObject({ branchId: 'main', entryCount: 0 });
+  });
+
+  it('AC#6 浏览器用例的注入点 search-install 抛错：按索引建立失败处理，不带搜索重开并写明原因；重开那次不经过注入点', async () => {
+    const hook = vi.fn(() => {
+      throw new Error('注入的索引建立失败');
+    });
+    Reflect.set(globalThis, testPointsKey, { 'search-install': hook });
+    try {
+      const { create, calls } = searchFactory(rxDBPluginSearch);
+      const database = await open(create);
+      expect(hook).toHaveBeenCalledOnce();
+      expect(calls).toEqual([{}, { search: false }]);
+      expect(database.search).toEqual({ state: 'unavailable', reason: '注入的索引建立失败' });
+    } finally {
+      Reflect.deleteProperty(globalThis, testPointsKey);
+    }
   });
 
   it('不带搜索重开也失败：抛出原来的错误，不吞掉', async () => {

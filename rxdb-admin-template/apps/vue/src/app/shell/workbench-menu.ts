@@ -1,8 +1,6 @@
-import type { EntityType } from '@aiao/rxdb';
 import type { MenuNode } from '@aiao/rxdb-admin';
 import type { I18n } from '@aiao/rxdb-i18n';
 import {
-  ArchiveRestore,
   Bell,
   Boxes,
   Database,
@@ -26,7 +24,6 @@ import {
 import {
   deliveredSpaceRoutes,
   filterSpaceMenu,
-  localDataPath,
   spaceEntityMenuPrefix,
   spaceMenuGroupLabels,
   spaceRoutes,
@@ -36,7 +33,7 @@ import {
 } from '@rxdb-admin-template/collaboration/auth';
 import type { Component as AdminIcon } from 'vue';
 import { entityDisplayName } from '../entities/entity-labels';
-import { visibleEntityEntries, type WorkbenchEntityEntry } from '../entities/entity-registry';
+import { visibleEntityEntries } from '../entities/entity-registry';
 import { ENTITIES, SPACE_ACCESS } from '../entities/workbench-entities';
 import { domainZhMessages } from '../i18n/domain-messages';
 import { SPACE_PAGES } from '../space-pages';
@@ -49,81 +46,6 @@ const ENTITY_ICONS: Record<string, AdminIcon> = {
   Project: FolderKanban,
   Milestone: Flag
 };
-
-/** 实体菜单项 id 的前缀：用于从菜单项还原实体，给计数徽标定位。 */
-export const ENTITY_MENU_PREFIX = 'entity:';
-
-/**
- * 本机数据（未同步）的导航（ADMIN-US-237：本机数据移到 `/local/…` 子树）：概览分组 + 实体分组（由实体注册表派生）+
- * 数据分组（搜索、备份 / 恢复），链接都在 `/local/…` 下。实体可见性的唯一真相源仍是 entity-registry，不另建菜单配置表。
- * @param entities - RxDB 实例注册的实体。
- * @param translate - 当前应用的翻译函数。
- * @returns 菜单树。
- */
-export function buildLocalMenu(entities: readonly EntityType[], translate?: I18n['t']): MenuNode<AdminIcon>[] {
-  const label = (key: keyof typeof domainZhMessages): string => translate?.(key) ?? domainZhMessages[key];
-  return [
-    {
-      id: 'overview',
-      label: label('nav.overview'),
-      expanded: true,
-      children: [
-        {
-          id: 'dashboard',
-          label: label('nav.dashboard'),
-          icon: LayoutDashboard,
-          route: localDataPath('dashboard'),
-          testId: 'dashboard-nav-link'
-        }
-      ]
-    },
-    {
-      id: 'entities',
-      label: label('nav.entities'),
-      expanded: true,
-      children: visibleEntityEntries(entities).map(entry => ({
-        id: `${ENTITY_MENU_PREFIX}${entry.namespace}/${entry.name}`,
-        label: entityDisplayName(entry, translate),
-        icon: ENTITY_ICONS[entry.name] ?? Boxes,
-        route: localDataPath(`entities/${entry.namespace}/${entry.name}`),
-        testId: 'entity-nav-link'
-      }))
-    },
-    {
-      id: 'data',
-      label: label('nav.data'),
-      expanded: true,
-      children: [
-        {
-          id: 'search',
-          label: label('nav.search'),
-          icon: Search,
-          route: localDataPath('search'),
-          testId: 'search-nav-link'
-        },
-        {
-          id: 'backup',
-          label: label('nav.backup'),
-          icon: ArchiveRestore,
-          route: localDataPath('backup'),
-          testId: 'backup-nav-link'
-        }
-      ]
-    }
-  ];
-}
-
-/**
- * 从实体菜单项 id 还原实体条目。
- * @param entries - 可见实体条目。
- * @param id - 菜单项 id。
- * @returns 对应条目；不是实体菜单项时为 `undefined`。
- */
-export function entryOfMenuId(entries: readonly WorkbenchEntityEntry[], id: string): WorkbenchEntityEntry | undefined {
-  if (!id.startsWith(ENTITY_MENU_PREFIX)) return undefined;
-  const key = id.slice(ENTITY_MENU_PREFIX.length);
-  return entries.find(entry => `${entry.namespace}/${entry.name}` === key);
-}
 
 /** 工作台「数据」组实体菜单项 id 的前缀（ADMIN-US-238）：协作包的同一个常量（所需权限声明按它找到实体）。 */
 export const SPACE_ENTITY_MENU_PREFIX = spaceEntityMenuPrefix;
@@ -206,7 +128,7 @@ export function buildSpaceMenu(grants: SpaceGrants, translate?: I18n['t']): Menu
       : [];
   });
   const menu: MenuNode<AdminIcon>[] = [
-    // 「数据」组（ADMIN-US-238）：工作台库里注册的实体，各一个工作台的实体页地址；不带记录数徽标（徽标数的是本机库）
+    // 「数据」组（ADMIN-US-238）：工作台库里注册的实体，各一个工作台的实体页地址；徽标是该实体在当前分支上的未推送条数（ADMIN-US-231）
     {
       id: 'space-data',
       label: domain('nav.data'),

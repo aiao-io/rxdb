@@ -1,21 +1,9 @@
 export const domainZhMessages = {
-  'nav.overview': '概览',
-  'nav.dashboard': 'Dashboard',
-  'nav.entities': '实体',
-  'nav.data': '数据',
-  'nav.search': '搜索',
-  'nav.backup': '备份 / 恢复',
-  'search.recordFailed': '数据记录搜索失败'
+  'nav.data': '数据'
 };
 
 export const domainEnMessages: Record<keyof typeof domainZhMessages, string> = {
-  'nav.overview': 'Overview',
-  'nav.dashboard': 'Dashboard',
-  'nav.entities': 'Entities',
-  'nav.data': 'Data',
-  'nav.search': 'Search',
-  'nav.backup': 'Backup / Restore',
-  'search.recordFailed': 'Record search failed'
+  'nav.data': 'Data'
 };
 
 export const domainModelZhMessages = {

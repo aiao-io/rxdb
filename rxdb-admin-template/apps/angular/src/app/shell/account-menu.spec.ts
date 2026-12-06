@@ -44,9 +44,11 @@ describe('顶栏的账号菜单（ADMIN-US-237 AC#12）', () => {
     return fixture;
   }
 
-  it('把本机数据子树的地址交给账号菜单：菜单里的「本机数据（未同步）」入口到 /local', async () => {
+  it('本机工作台库已下线（ADMIN-US-267）：「此设备上的数据」只给工作台库的移除入口，没有本机数据的入口', async () => {
     await render();
-    expect(lastMount().options.localDataPath).toBe('/local');
+    const { options } = lastMount();
+    expect(Object.keys(options)).not.toContain('localDataPath');
+    expect(Object.keys(options.deviceData ?? {})).toEqual(['teamDatabase']);
   });
 
   it('跳转经外壳，当前地址取浏览器的路径、查询与片段', async () => {

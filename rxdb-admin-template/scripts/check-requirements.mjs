@@ -14,11 +14,11 @@ import {
 
 const STORY_ID = /^ADMIN-US-\d{3}$/;
 const EPIC_ID = /^ADMIN-EPIC-\d{3}$/;
-/** 产品成员：三端应用、三端应用用例，以及三端全栈用例项目（ADMIN-US-225，入口在协作包的 e2e/）。 */
-const PRODUCT_MEMBERS = [
-  ...['angular', 'react', 'vue'].flatMap(framework => [framework, `${framework}-e2e`]),
-  'fullstack-e2e'
-];
+/**
+ * 产品成员：三端应用与三端全栈用例项目（ADMIN-US-225，入口在协作包的 e2e/）。三端应用的既有用例已随 ADMIN-US-267 步骤一搬进全栈基座
+ * （`packages/collaboration/e2e/app/`），不再有单独的应用用例项目。
+ */
+const PRODUCT_MEMBERS = ['angular', 'react', 'vue', 'fullstack-e2e'];
 
 async function markdownFiles(dir) {
   const entries = await readdir(dir, { withFileTypes: true });

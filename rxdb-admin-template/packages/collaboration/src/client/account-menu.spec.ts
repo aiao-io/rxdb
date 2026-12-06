@@ -34,7 +34,6 @@ class FakeSession extends EventTarget {
 }
 function setup(
   fake = new FakeSession(),
-  localDataPath: string | null = '/local',
   location = new ShellLocationSignal(),
   current = '/dashboard?tab=1#top',
   storage = { ledger: memoryStorage(), intents: memoryStorage() },
@@ -48,7 +47,6 @@ function setup(
     location,
     navigate,
     currentUrl: () => current,
-    localDataPath: localDataPath ?? undefined,
     storage,
     ...extra
   });
@@ -69,14 +67,14 @@ describe('顶栏账号菜单', () => {
   it('当前地址带邀请片段时点「登录」：令牌只在登录页地址的片段里，不进查询参数（ADMIN-US-245，RV-01a2355815957495acce9fc833226e2d）', () => {
     const fake = new FakeSession();
     fake.user = null;
-    const { item, navigate } = setup(fake, '/local', undefined, '/space#join=%7B%22token%22%3A%22secret%22%7D');
+    const { item, navigate } = setup(fake, undefined, '/space#join=%7B%22token%22%3A%22secret%22%7D');
     item('登录').click();
     const url = navigate.mock.calls[0]![0] as string;
     expect(url.split('#')[0]).toBe('/login?redirect=%2Fspace');
     expect(url.split('#')[0]).not.toMatch(/join|secret/);
     expect(url).toContain('#join=');
   });
-  it('登录后顶栏只显示头像：可访问名称与悬停提示带邮箱，邮箱只给读屏；展开后有邮箱、本机数据入口与退出账号，没有空间清单（D-26、D-25）', () => {
+  it('登录后顶栏只显示头像：可访问名称与悬停提示带邮箱，邮箱只给读屏；展开后有邮箱与退出账号，没有空间清单（D-26、D-25）', () => {
     const { details, item } = setup();
     const summary = details()!.querySelector('summary')!;
     expect(summary.getAttribute('aria-label')).toBeNull();
@@ -93,16 +91,11 @@ describe('顶栏账号菜单', () => {
     expect(item('团队协作')).toBeUndefined();
     expect(item('退出账号')).toBeDefined();
   });
-  it('「本机数据（未同步）」到本机数据子树并收起菜单；不给出子树地址时没有这一项（ADMIN-US-237 AC#12、ADMIN-US-267）', () => {
-    const { details, item, navigate, host } = setup();
+  it('没有本机数据的入口：本机工作台库已下线（ADMIN-US-267 AC#2）', () => {
+    const { details, item, host } = setup();
     details()!.open = true;
-    const entry = host.querySelector<HTMLButtonElement>('[data-testid="account-local-data"]')!;
-    expect(entry.textContent).toBe('本机数据（未同步）');
-    entry.click();
-    expect(navigate).toHaveBeenCalledWith('/local');
-    expect(details()!.open).toBe(false);
-    const without = setup(new FakeSession(), null);
-    expect(without.host.querySelector('[data-testid="account-local-data"]')).toBeNull();
+    expect(host.querySelector('[data-testid="account-local-data"]')).toBeNull();
+    expect(details()!.textContent).not.toContain('本机数据');
     expect(item('退出账号')).toBeDefined();
   });
   it('离线时说明正在使用上次验证过的身份', () => {
@@ -130,7 +123,7 @@ describe('顶栏账号菜单', () => {
     });
     ledger.write(entry('a', 3, 1).context, () => entry('a', 3, 1));
     ledger.write(entry('b', 1, 2).context, () => entry('b', 1, 2));
-    const { item, fake, navigate } = setup(undefined, '/local', undefined, undefined, storage);
+    const { item, fake, navigate } = setup(undefined, undefined, undefined, storage);
     const dialog = () => document.querySelector<HTMLDialogElement>('[data-testid="sign-out-confirm"]');
     const press = (testid: string) => dialog()!.querySelector<HTMLButtonElement>(`[data-testid="${testid}"]`)!.click();
     item('退出账号').click();
@@ -170,7 +163,7 @@ describe('顶栏账号菜单', () => {
       verifiedAt: 1
     };
     ledger.write(entry.context, () => entry);
-    const { item } = setup(undefined, '/local', undefined, undefined, storage);
+    const { item } = setup(undefined, undefined, undefined, storage);
     item('退出账号').click();
     const dialog = () => document.querySelector<HTMLDialogElement>('[data-testid="sign-out-confirm"]');
     await vi.waitFor(() => expect(dialog()).not.toBeNull());
@@ -243,7 +236,7 @@ describe('账号菜单里的「我的角色」（ADMIN-US-241、契约 C12）', 
   it('在工作台里显示我的角色，读位置信号里的授权快照；角色行在邮箱与登录状态之后，邮箱仍是菜单里第一行文字', () => {
     const signal = new ShellLocationSignal();
     signal.set(workbench('editor'));
-    const { host, details } = setup(new FakeSession(), '/local', signal);
+    const { host, details } = setup(new FakeSession(), signal);
     expect(roleRow(host)?.textContent).toBe('我的角色：编辑者');
     expect(roleRow(host)?.dataset['role']).toBe('editor');
     expect(details()!.querySelector('p')?.textContent).toBe('alice@example.test');
@@ -253,7 +246,7 @@ describe('账号菜单里的「我的角色」（ADMIN-US-241、契约 C12）', 
   it('另一个标签页的表单有未保存的输入：退出被拦下并指出是哪个页面，不弹确认、不退出（ADMIN-US-234 AC#2）', async () => {
     const hub = accountHub();
     answerTabs(hub.open(), 'tab-2', { state: () => ({ workbench: true, unsaved: true, path: '/workbench/entities' }) });
-    const { item, fake, details } = setup(undefined, '/local', undefined, undefined, undefined, {
+    const { item, fake, details } = setup(undefined, undefined, undefined, undefined, {
       channel: () => hub.open(),
       askWait: 20
     });
@@ -264,7 +257,7 @@ describe('账号菜单里的「我的角色」（ADMIN-US-241、契约 C12）', 
     expect(document.querySelector('[data-testid="sign-out-confirm"]')).toBeNull();
   });
   it('「此设备上的数据」：给出移除入口时菜单里有这一项，点它收起菜单并按需打开对话框（ADMIN-US-234 AC#5）', async () => {
-    const { host, details } = setup(undefined, '/local', undefined, undefined, undefined, {
+    const { host, details } = setup(undefined, undefined, undefined, undefined, {
       deviceData: { teamDatabase: async () => (() => undefined) as never }
     });
     details()!.open = true;
@@ -275,7 +268,7 @@ describe('账号菜单里的「我的角色」（ADMIN-US-241、契约 C12）', 
     expect(plain.querySelector('[data-testid="account-device-data"]')).toBeNull();
   });
   it('给出移除入口时登记移除工作台副本的入口（ADMIN-US-236 重新载入本机副本经它删库），卸载时撤销', () => {
-    const { dispose } = setup(undefined, '/local', undefined, undefined, undefined, {
+    const { dispose } = setup(undefined, undefined, undefined, undefined, {
       deviceData: { teamDatabase: async () => (() => undefined) as never }
     });
     expect(workbenchDropper()).toBeTypeOf('function');
@@ -303,15 +296,15 @@ describe('账号菜单里的「我的角色」（ADMIN-US-241、契约 C12）', 
       verifiedAt: 1
     }));
     const bar = () => document.querySelector<HTMLElement>('[data-placement="banner"] [data-testid="stale-reminder"]');
-    const first = setup(undefined, '/local', undefined, undefined, storage, { now: () => at });
+    const first = setup(undefined, undefined, undefined, storage, { now: () => at });
     expect(bar()?.textContent).toContain('有 2 项修改已在此设备上停留 8 天未推送');
     bar()!.querySelector<HTMLElement>('[data-testid="stale-reminder-later"]')!.click();
     expect(bar()).toBeNull();
     first.dispose();
-    const again = setup(undefined, '/local', undefined, undefined, storage, { now: () => at + 3_600_000 });
+    const again = setup(undefined, undefined, undefined, storage, { now: () => at + 3_600_000 });
     expect(bar()).toBeNull();
     again.dispose();
-    const tomorrow = setup(undefined, '/local', undefined, undefined, storage, { now: () => at + 86_400_000 });
+    const tomorrow = setup(undefined, undefined, undefined, storage, { now: () => at + 86_400_000 });
     expect(bar()).not.toBeNull();
     // 去推送：记下最早的那条分支、到「我的修改」页
     bar()!.querySelector<HTMLElement>('[data-testid="stale-reminder-push"]')!.click();
@@ -320,7 +313,7 @@ describe('账号菜单里的「我的角色」（ADMIN-US-241、契约 C12）', 
     expect(bar()).toBeNull();
     tomorrow.dispose();
     // 阈值配置为 30 天：停留 10 天的不提醒
-    const strict = setup(undefined, '/local', undefined, undefined, storage, {
+    const strict = setup(undefined, undefined, undefined, storage, {
       now: () => at + 2 * 86_400_000,
       staleDays: 30
     });
@@ -330,7 +323,7 @@ describe('账号菜单里的「我的角色」（ADMIN-US-241、契约 C12）', 
   it('授权快照变化时不刷新即重绘：编辑者被改为只读成员，角色行随之变化，菜单的展开状态不变', () => {
     const signal = new ShellLocationSignal();
     signal.set(workbench('editor'));
-    const { host, details } = setup(new FakeSession(), '/local', signal);
+    const { host, details } = setup(new FakeSession(), signal);
     details()!.open = true;
     signal.set(workbench('viewer'));
     expect(roleRow(host)?.textContent).toBe('我的角色：只读成员');
@@ -343,7 +336,7 @@ describe('账号菜单里的「我的角色」（ADMIN-US-241、契约 C12）', 
   it('授权未知（角色为空）时显示「角色未知」，不臆造角色', () => {
     const signal = new ShellLocationSignal();
     signal.set(workbench(null));
-    const { host } = setup(new FakeSession(), '/local', signal);
+    const { host } = setup(new FakeSession(), signal);
     expect(roleRow(host)?.textContent).toBe('角色未知');
     expect(roleRow(host)?.dataset['role']).toBe('unknown');
     signal.set(workbench('admin'));
@@ -352,7 +345,7 @@ describe('账号菜单里的「我的角色」（ADMIN-US-241、契约 C12）', 
 
   it('在本机数据（不在工作台）时没有角色行；回到工作台后出现', () => {
     const signal = new ShellLocationSignal();
-    const { host } = setup(new FakeSession(), '/local', signal);
+    const { host } = setup(new FakeSession(), signal);
     expect(roleRow(host)).toBeNull();
     signal.set(workbench('merger'));
     expect(roleRow(host)?.textContent).toBe('我的角色：合并者');
@@ -365,9 +358,9 @@ describe('账号菜单里的「我的角色」（ADMIN-US-241、契约 C12）', 
     signal.set(workbench('editor'));
     const fake = new FakeSession();
     fake.user = null;
-    const signedOut = setup(fake, '/local', signal);
+    const signedOut = setup(fake, signal);
     expect(roleRow(signedOut.host)).toBeNull();
-    const { host, dispose } = setup(new FakeSession(), '/local', signal);
+    const { host, dispose } = setup(new FakeSession(), signal);
     expect(roleRow(host)?.textContent).toBe('我的角色：编辑者');
     dispose();
     expect(() => signal.set(workbench('viewer'))).not.toThrow();
@@ -390,7 +383,7 @@ describe('账号菜单里的「退出工作台」（ADMIN-US-272 AC#7、AC#8）'
   it('在工作台里、内核登记了退出流程时出现，排在「我的角色」之下、「退出账号」之上；不在工作台或没有登记时没有这一项', () => {
     const signal = new ShellLocationSignal();
     signal.set(workbench);
-    const { host } = setup(new FakeSession(), '/local', signal);
+    const { host } = setup(new FakeSession(), signal);
     expect(leaveItem(host)).toBeNull();
     const unregister = registerWorkbenchLeaver(vi.fn().mockResolvedValue(null));
     const buttons = [...host.querySelectorAll('button')].map(node => node.textContent);
@@ -409,7 +402,7 @@ describe('账号菜单里的「退出工作台」（ADMIN-US-272 AC#7、AC#8）'
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce('标签页「/entities」有未保存的输入：先在那里保存或取消，再退出');
     const unregister = registerWorkbenchLeaver(leaver);
-    const { host, details, navigate } = setup(new FakeSession(), '/local', signal);
+    const { host, details, navigate } = setup(new FakeSession(), signal);
     details()!.open = true;
     leaveItem(host)!.click();
     await vi.waitFor(() => expect(details()!.open).toBe(false));
@@ -428,7 +421,7 @@ describe('账号菜单里的「退出工作台」（ADMIN-US-272 AC#7、AC#8）'
     const unregister = registerWorkbenchLeaver(leaver);
     const fake = new FakeSession();
     fake.online = false;
-    const { host } = setup(fake, '/local', signal);
+    const { host } = setup(fake, signal);
     const item = leaveItem(host)!;
     expect(item.getAttribute('aria-disabled')).toBe('true');
     expect(item.dataset['disabledReason']).toBe('offline');

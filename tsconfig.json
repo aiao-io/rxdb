@@ -259,9 +259,6 @@
       "path": "./apps/dev-rxdb-board"
     },
     {
-      "path": "./rxdb-admin-template/apps/react-e2e"
-    },
-    {
       "path": "./rxdb-admin-template/apps/react"
     },
     {
@@ -302,12 +299,6 @@
     },
     {
       "path": "./rxdb-admin-template/apps/angular"
-    },
-    {
-      "path": "./rxdb-admin-template/apps/angular-e2e"
-    },
-    {
-      "path": "./rxdb-admin-template/apps/vue-e2e"
     },
     {
       "path": "./rxdb-admin-template/packages/collaboration"

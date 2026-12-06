@@ -21,11 +21,10 @@ description: React Admin 应用模板（US-528）的源码基线、依赖、样�
 [`createWorkbenchDatabase`](https://github.com/aiao-io/rxdb/blob/main/rxdb-admin-template/apps/react/src/app/rxdb/setup_rxdb.ts)
 使用 sqlite-wasm 主线程 IndexedDB，以满足当前搜索和备份组合。
 
-仓库内浏览器闭环由 `rxdb-admin-template-react-e2e` 覆盖：
+仓库内浏览器闭环由全栈用例项目 `rxdb-admin-template-fullstack-e2e` 覆盖（一次性 Supabase 栈，需要 Docker）：
 
 ```bash
-pnpm nx run rxdb-admin-template-react:build
-pnpm nx run rxdb-admin-template-react-e2e:e2e --workers=2
+pnpm nx run rxdb-admin-template-fullstack-e2e:e2e:react
 ```
 
 这些命令通过 workspace 源码与本仓库依赖验证模板接线，不证明发布 tarball 能在仓库外安装运行。

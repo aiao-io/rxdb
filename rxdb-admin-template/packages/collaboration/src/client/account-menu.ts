@@ -32,11 +32,6 @@ export interface AccountMenuOptions {
   navigate: (url: string) => void;
   /** 当前地址（路径 + 查询 + 片段）：未登录时点「登录」，登录后回到这里；片段只进登录页地址的片段（{@link loginUrl}）。 */
   currentUrl: () => string;
-  /**
-   * 本机数据（未同步）子树的地址（ADMIN-US-237 AC#12）：给出时菜单里有「本机数据（未同步）」，点它到这里；
-   * ADMIN-US-267 下线本机工作台库时不再给出。
-   */
-  localDataPath?: string;
   /** 外壳的位置信号（ADMIN-US-227），默认是全应用共用的 {@link shellLocation}：「我的角色」读其中工作台的角色。 */
   location?: ShellLocationSignal;
   /**
@@ -45,12 +40,11 @@ export interface AccountMenuOptions {
    */
   storage?: { readonly ledger: LedgerStorage; readonly intents: Pick<Storage, 'setItem'> };
   /**
-   * 「此设备上的数据」（ADMIN-US-234 AC#5～AC#7）：工作台库的移除入口（应用的团队库工厂，按需加载）与本机数据的移除入口（本机库
-   * 下线之前）。给出时菜单里有「此设备上的数据」，退出确认里有前往它的入口；对话框代码按需加载
+   * 「此设备上的数据」（ADMIN-US-234 AC#5～AC#7）：工作台库的移除入口（应用的团队库工厂，按需加载）。给出时菜单里有「此设备上的数据」，
+   * 退出确认里有前往它的入口；对话框代码按需加载。本机工作台库已下线（ADMIN-US-267），对话框只列工作台副本
    */
   deviceData?: {
     readonly teamDatabase: () => Promise<TeamDatabaseFactory>;
-    readonly dropLocalData?: () => Promise<void>;
   };
   /** 按账号派生的标签页通道（ADMIN-US-234 AC#2），默认 BroadcastChannel；单测替换 */
   channel?: (userId: string) => AccountChannel | undefined;
@@ -180,7 +174,6 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
     if (here.kind === 'space') text.append(roleRow(here.role));
     identity.append(avatar(email, 'md'), text);
     const list = element('ul', '', 'menu w-full p-0');
-    if (options.localDataPath) list.append(localData(options.localDataPath));
     if (options.deviceData) list.append(deviceDataItem());
     // 退出工作台（ADMIN-US-272）：在工作台里、内核登记了退出流程时出现；离线时保留、停用并写明需要联网
     const leaver = workbenchLeaver();
@@ -289,20 +282,16 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
     }
     const { openDeviceData: open } = loaded;
     const storage = options.storage?.ledger ?? localStorage;
-    const local = removal.dropLocalData;
-    const path = options.localDataPath;
     await open({
       userId: user.id,
       identity: () => session.databaseIdentityFor(user.id),
       storage,
       session: sessionStorage,
       teamDatabase: removal.teamDatabase,
-      localData: local ? { drop: local } : undefined,
       channel: () => (options.channel ?? browserAccountChannel)(user.id),
       estimate: typeof navigator.storage?.estimate === 'function' ? () => navigator.storage.estimate() : undefined,
       online,
       logout: () => session.logout(),
-      backup: path ? () => options.navigate(path) : undefined,
       askWait: options.askWait
     });
   }
@@ -317,21 +306,6 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
     row.dataset['testid'] = 'account-role';
     row.dataset['role'] = role ?? 'unknown';
     return row;
-  }
-  /** 「本机数据（未同步）」：到本机数据子树，收起菜单（ADMIN-US-237 AC#12）。 */
-  function localData(path: string): HTMLLIElement {
-    const item = element('li');
-    const link = element('button', '');
-    link.type = 'button';
-    link.dataset['testid'] = 'account-local-data';
-    link.append(icon('hard-drive'), element('span', '本机数据（未同步）'));
-    link.addEventListener('click', () => {
-      const details = host.querySelector('details');
-      if (details) details.open = false;
-      options.navigate(path);
-    });
-    item.append(link);
-    return item;
   }
   const close = (event: Event) => {
     const details = host.querySelector('details');

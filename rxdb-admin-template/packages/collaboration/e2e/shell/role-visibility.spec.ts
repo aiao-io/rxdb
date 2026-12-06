@@ -188,7 +188,7 @@ async function enterAs(browser: Browser, baseURL: string | undefined, account: A
 }
 
 test(
-  '只读成员：侧栏没有「设置」组；实体页没有新增、行只读并写明原因；分支菜单没有新建分支；变更请求页没有评论、批准、退回修改与合并到主干；「我的修改」页的推送保留、可聚焦但不可用并读出没有编辑权；同步按钮不出现推送；本机库子树里菜单与写入口照常完整（AC#1）',
+  '只读成员：侧栏没有「设置」组；实体页没有新增、行只读并写明原因；分支菜单没有新建分支；变更请求页没有评论、批准、退回修改与合并到主干；「我的修改」页的推送保留、可聚焦但不可用并读出没有编辑权；同步按钮不出现推送；账号菜单没有本机库的入口（ADMIN-US-267 已下线本机库子树）（AC#1）',
   bilingual,
   async ({ page, browser, baseURL, request }) => {
     test.slow();
@@ -214,13 +214,10 @@ test(
     await expect(push).toBeFocused();
     const reason = page.locator(`[id="${await push.getAttribute('aria-describedby')}"]`);
     await expect(reason).toContainText(t('你在工作台是{v0}，没有编辑权', { v0: t('只读成员') }));
-    // 本机库子树（本机工作台库下线之前）：菜单与写入口照常完整
+    // 本机库子树已下线（ADMIN-US-267）：账号菜单里没有它的入口
     await accountMenu(page).click();
-    await page.getByTestId('account-local-data').click();
-    await expect(page).toHaveURL(/\/local(\/|$)/);
-    await page.getByTestId('entity-nav-link').first().click();
-    await expect(page.getByRole('button', { name: t('+ 新增'), exact: true })).toBeVisible();
-    await expect(page.getByTestId('space-entity-readonly')).toHaveCount(0);
+    await expect(page.getByTestId('account-device-data')).toBeVisible();
+    await expect(page.getByTestId('account-local-data')).toHaveCount(0);
     await author.context.close();
   }
 );

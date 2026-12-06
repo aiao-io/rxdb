@@ -10,13 +10,8 @@ import { routes } from './router';
 
 /** 路由表里的页面都是懒加载的，这里换成占位页：路由表的结构与重定向不依赖真实页面（它们各有各的用例）。 */
 vi.mock('./pages/space-page.vue', () => ({ default: { render: () => null } }));
-vi.mock('./pages/local-layout.vue', () => ({ default: { render: () => null } }));
-vi.mock('./pages/start-page.vue', () => ({ default: { render: () => null } }));
-vi.mock('./pages/dashboard-page.vue', () => ({ default: { render: () => null } }));
 vi.mock('./pages/entity-shell.vue', () => ({ default: { render: () => null } }));
 vi.mock('./pages/entity-list-page.vue', () => ({ default: { render: () => null } }));
-vi.mock('./pages/search-page.vue', () => ({ default: { render: () => null } }));
-vi.mock('./pages/backup-page.vue', () => ({ default: { render: () => null } }));
 
 /** 用应用的路由表建一个内存路由器（不含登录门禁与离开守卫，它们在 `router.ts` 里挂在应用的路由器上）。 */
 function memoryRouter(): Router {
@@ -79,32 +74,30 @@ describe('工作台的路由（ADMIN-US-237，D-25：占用站点根下的业务
     expect(landed.matched).toEqual(['/', '/dashboard']);
   });
 
-  it('实体页：工作台的 /entities/:namespace/:name 在工作台布局下，本机数据的在 /local 下，各自一套实体壳与列表页', async () => {
+  it('实体页：工作台的 /entities/:namespace/:name 在工作台布局下', async () => {
     expect(await visit('/entities/assets/Asset')).toMatchObject({
       fullPath: '/entities/assets/Asset',
       matched: ['/', '/entities', '/entities/:namespace/:name']
     });
-    expect(await visit('/local/entities/assets/Asset')).toMatchObject({
-      fullPath: '/local/entities/assets/Asset',
-      matched: ['/local', '/local/entities', '/local/entities/:namespace/:name']
-    });
   });
 });
 
-describe('本机数据（未同步）子树 /local（ADMIN-US-237 步骤二）', () => {
-  it.each([
-    ['/local', ['/local', '/local']],
-    ['/local/dashboard', ['/local', '/local/dashboard']],
-    ['/local/search', ['/local', '/local/search']],
-    ['/local/backup', ['/local', '/local/backup']]
-  ])('%s 在本机数据的布局下，不经过工作台布局', async (address, matched) => {
-    expect(await visit(address)).toMatchObject({ fullPath: address, matched });
+describe('本机工作台库下线（ADMIN-US-267 AC#3）：/local 子树删去，旧地址落到工作台的同名页面，保留查询与片段', () => {
+  it('路由表里没有本机数据子树：/local 与 /local/… 只剩重定向，不经过工作台布局之外的任何页面', () => {
+    const local = routes.filter(route => route.path === '/local' || route.path.startsWith('/local/'));
+    expect(local).toHaveLength(2);
+    expect(local.every(route => !route.children && !route.component)).toBe(true);
   });
 
-  it('开始页是 /local 的索引页，不是站点根', async () => {
-    const local = routes.find(route => route.path === '/local');
-    expect(local?.children?.map(route => route.path)).toEqual(['', 'dashboard', 'entities', 'search', 'backup']);
-    expect(routes.find(route => route.path === '/')?.children?.map(route => route.path)).not.toContain('local');
+  it.each([
+    ['/local', '/dashboard'],
+    ['/local/', '/dashboard'],
+    ['/local/dashboard', '/dashboard'],
+    ['/local/entities/assets/Asset', '/entities/assets/Asset'],
+    ['/local/search?q=1', '/search?q=1'],
+    ['/local/backup#top', '/backup#top']
+  ])('%s 到 %s', async (legacy, expected) => {
+    expect((await visit(legacy)).fullPath).toBe(expected);
   });
 });
 
