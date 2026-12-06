@@ -430,7 +430,8 @@ test(
     // 乙批准新的合并预览、丙合并：甲收到已合并，写明合并人
     const current = (await state(people.bing, fixture, space)).prs.find(item => item.id === pr.id)!;
     const approved = { ...pr, candidateId: String(current.candidateId), source: again };
-    await act(people.yi, space, conclude(approved, 'approve'));
+    // 乙之前退回过一次：他在这条上的结论修订号是 1
+    await act(people.yi, space, { ...conclude(approved, 'approve'), expectedRevision: 1 });
     await step(
       async () =>
         act(people.bing, space, {
