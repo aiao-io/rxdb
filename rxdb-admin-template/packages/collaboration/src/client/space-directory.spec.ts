@@ -14,6 +14,7 @@ import {
   localDataPath,
   opensLocalLibraryOnEntry,
   pickWorkbench,
+  retiredSpaceRoutes,
   spaceEntityMenuPrefix,
   spaceMenuVisible,
   spaceRouteGate,
@@ -69,7 +70,6 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       'branches',
       'history',
       'audit',
-      'notifications',
       'backup',
       'members',
       'invite',
@@ -89,7 +89,6 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       'branches',
       'history',
       'audit',
-      'notifications',
       'backup',
       'members',
       'invite',
@@ -98,6 +97,8 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       'usage'
     ]);
     expect(spaceRoutes.filter(route => route.path.includes(':')).every(route => route.menu === null)).toBe(true);
+    // 通知分区并进顶栏铃铛（ADMIN-US-265）：侧栏少一项，旧地址由三端路由按下线清单转到变更请求页
+    expect(retiredSpaceRoutes).toEqual([{ path: 'notifications', redirect: '/changes' }]);
     // 信息架构的「协作：变更请求、分支、历史、审计」：历史页只剩版本历史，审计是单独一页（ADMIN-US-259）
     expect(spaceRoutes.find(route => route.path === 'history')?.menu?.label).toBe('历史');
     expect(spaceRoutes.find(route => route.path === 'audit')?.menu).toEqual({
@@ -116,7 +117,6 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       'space-branches': 'collaboration',
       'space-history': 'collaboration',
       'space-audit': 'collaboration',
-      'space-notifications': 'collaboration',
       'space-backup': 'collaboration',
       'space-members': 'settings',
       'space-invite': 'settings',
@@ -136,7 +136,6 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       branches: 'browse',
       history: 'browse',
       audit: 'browse',
-      notifications: 'browse',
       backup: 'backup',
       members: 'members',
       invite: 'invite',
@@ -351,7 +350,7 @@ describe('路由的门（ADMIN-US-242 AC#3、AC#4）', () => {
       reason: 'grants-unknown',
       requiredRoles: []
     });
-    for (const path of ['/my-changes', '/changes', '/changes/pr-1', '/history', '/notifications'])
+    for (const path of ['/my-changes', '/changes', '/changes/pr-1', '/history'])
       expect(spaceRouteGate(path, access(null), noSpaceAccess), path).toMatchObject({ open: true, notice: true });
     for (const path of ['/', '/entities', '/entities/assets/Thing'])
       expect(spaceRouteGate(path, access(null), noSpaceAccess), path).toMatchObject({ open: true, notice: false });

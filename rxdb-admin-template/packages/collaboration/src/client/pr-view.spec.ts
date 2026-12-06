@@ -2503,3 +2503,57 @@ describe('批准并合并与通过后自动合并（ADMIN-US-263 步骤三，AC#
     expect(testid(met.root, 'auto-merge-lapsed')).toBeNull();
   });
 });
+
+describe('变更请求列表分三组（ADMIN-US-265 AC#2）', () => {
+  const pr = (id: string, authorId: string, status: PullRequest['status']): PullRequest => ({
+    id,
+    taskId: 't',
+    authorId,
+    title: id,
+    description: '',
+    target: 'shared',
+    status,
+    revision: 1,
+    candidateId: null,
+    subscribers: [],
+    autoMerge: null
+  });
+  const groups = (root: Element) =>
+    Object.fromEntries(
+      [...root.querySelectorAll<HTMLElement>('[data-testid="change-request-group"]')].map(node => [
+        node.dataset['group'],
+        node.dataset['count']
+      ])
+    );
+  const listed = (root: Element) =>
+    [...root.querySelectorAll<HTMLElement>('ul[data-group] > li > button')].map(
+      node => node.textContent?.split(' · ')[0]
+    );
+  it('待我审核取收件箱、我发起的按作者、全部按时间倒序；分组按钮写各组条数，点哪组列哪组', () => {
+    const { draw, controller, snapshot, view } = setup();
+    snapshot.prs = [
+      pr('a', 'u2', 'review'),
+      pr('mine', 'u1', 'review'),
+      pr('merged-by-one-click', 'u1', 'merged'),
+      pr('b', 'u2', 'review')
+    ];
+    Object.assign(controller, { reviewInbox: { ids: ['a', 'b'], readAt: 1 } });
+    let root = draw();
+    expect(groups(root)).toEqual({ review: '2', mine: '2', all: '4' });
+    expect(listed(root)).toEqual(['b', 'merged-by-one-click', 'mine', 'a']);
+    root.querySelector<HTMLButtonElement>('[data-group="review"]')!.click();
+    expect(view.group).toBe('review');
+    root = draw();
+    expect(root.querySelector('[data-group="review"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(listed(root)).toEqual(['b', 'a']);
+    view.group = 'mine';
+    expect(listed(draw())).toEqual(['merged-by-one-click', 'mine']);
+  });
+  it('收件箱还没读到时「待我审核」不写数字、写明正在读取', () => {
+    const { draw, view } = setup();
+    view.group = 'review';
+    const root = draw();
+    expect(root.querySelector<HTMLElement>('[data-group="review"]')!.dataset['count']).toBe('');
+    expect(root.textContent).toContain('正在读取待我审核的变更请求…');
+  });
+});

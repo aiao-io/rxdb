@@ -6,7 +6,8 @@
  * 三个槽位各挂一处（D-26：顶栏只留全局入口，分支与状态进底部状态栏）：
  * - {@link mountSyncSlot}：顶栏 `headerEnd`、账号菜单之前，挂同步组（唯一的同步按钮与下拉）；
  * - {@link mountBranchSlot}：底部状态栏左侧扩展位，挂分支芯片（ADMIN-US-249）；
- * - {@link mountStatusSlot}：底部状态栏右侧扩展位，挂状态标识与上次检查时间。
+ * - {@link mountStatusSlot}：底部状态栏右侧扩展位，挂状态标识与上次检查时间；
+ * - {@link mountNotificationsSlot}：顶栏 `headerEnd`、同步组之后与账号菜单之前，挂通知铃铛（ADMIN-US-265）。
  */
 import { shellLocation, showsSyncGroup, type ShellLocationSignal } from './shell-location.js';
 import type { MobileSignal } from './sync-group.js';
@@ -17,6 +18,7 @@ export interface SyncSlotModule {
   mountSyncGroup: typeof import('./sync-group.js').mountSyncGroup;
   mountBranchChip: typeof import('./branch-chip.js').mountBranchChip;
   mountSyncStatus: typeof import('./sync-status.js').mountSyncStatus;
+  mountNotifications: typeof import('./notification-bell.js').mountNotifications;
   defaultSyncWorkbench: typeof import('./sync-workbench.js').defaultSyncWorkbench;
 }
 
@@ -80,6 +82,25 @@ export function mountStatusSlot(host: HTMLElement, options: SyncSlotOptions = {}
   return lazySlot(host, options, (module, target, { translate, subscribeLanguage }) =>
     module.mountSyncStatus(target, { workbench: module.defaultSyncWorkbench(), translate, subscribeLanguage })
   );
+}
+
+/**
+ * 挂载顶栏的通知铃铛槽位（ADMIN-US-265）：只在工作台的页面上、首次载入完成之后挂上，本机数据的页面上没有铃铛。
+ *
+ * @param host - 容器元素（外壳顶栏 `headerEnd`，同步组之后、账号菜单之前）
+ * @param options - 翻译、语言订阅与导航（点开通知到达去向）
+ * @returns 卸载函数
+ */
+export function mountNotificationsSlot(host: HTMLElement, options: SyncSlotOptions = {}): () => void {
+  return lazySlot(host, options, (module, target, { translate, subscribeLanguage, navigate }) => {
+    const workbench = module.defaultSyncWorkbench();
+    return module.mountNotifications(target, {
+      workbench: { controller: () => workbench.controller(), subscribe: listener => workbench.subscribe(listener) },
+      translate,
+      subscribeLanguage,
+      navigate
+    });
+  });
 }
 
 /**

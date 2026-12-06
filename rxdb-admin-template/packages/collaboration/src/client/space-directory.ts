@@ -74,7 +74,6 @@ export type SpaceSection =
   | 'branches'
   | 'history'
   | 'audit'
-  | 'notifications'
   | 'members'
   | 'invite'
   | 'invitations'
@@ -177,13 +176,6 @@ export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
     page: true
   },
   {
-    path: 'notifications',
-    section: 'notifications',
-    menu: { key: 'space-notifications', label: '通知', icon: 'bell', group: 'collaboration' },
-    feature: 'browse',
-    page: true
-  },
-  {
     path: 'backup',
     section: 'backup',
     // ADMIN-US-268：工作台的备份页（导出未推送修改的清单与云端重建的说明）；此前 /backup 重定向到本机数据的备份页
@@ -228,6 +220,20 @@ export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
     page: true
   }
 ] satisfies SpaceRoute[]);
+
+/** 下线的工作台段与它重定向到的地址：三端路由表各按这份清单重定向，不另写一份。 */
+export interface RetiredSpaceRoute {
+  /** 旧地址段（相对站点根，不带前导斜杠） */
+  readonly path: string;
+  /** 重定向到的站内地址 */
+  readonly redirect: string;
+}
+/**
+ * 下线的工作台段（ADMIN-US-265）：通知分区并进顶栏铃铛，旧地址 `/notifications` 转到变更请求页（侧栏随清单少一项）。
+ */
+export const retiredSpaceRoutes: readonly RetiredSpaceRoute[] = Object.freeze([
+  { path: 'notifications', redirect: '/changes' }
+]);
 
 /** 已交付页面的段（三端路由表与侧栏的来源）。 */
 export const deliveredSpaceRoutes: readonly SpaceRoute[] = Object.freeze(spaceRoutes.filter(route => route.page));

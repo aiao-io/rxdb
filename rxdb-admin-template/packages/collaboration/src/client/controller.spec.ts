@@ -1,7 +1,7 @@
 import { renewEntityWriteExpectations } from '@aiao/rxdb-model';
 import { computeCommitExchangeRecordFingerprint } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { createClient, type Session } from '@supabase/supabase-js';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { taskCommit } from '../commit.testing.js';
 import {
   CollaborationError,
@@ -16,6 +16,7 @@ import {
   type Records,
   type WorkspaceSummary
 } from '../model.js';
+import { CollaborationReader } from '../reader.js';
 import { assetSchema, diffAssets } from '../schema.testing.js';
 import { legacyMerge } from '../server/legacy-merge.testing.js';
 import { MemoryWorkspace } from '../server/memory.testing.js';
@@ -151,6 +152,10 @@ async function setup(coordinate?: SpaceCoordinator, opts: { readonly noDocument?
   await controller.openTask('task');
   return { controller, storage, ledger, space, exchange, databases, database: databases.of() };
 }
+// 待我审核（ADMIN-US-265）随每份团队页重读：多数用例的团队页是替身，读取函数同样给替身（空），专门的用例另行改写
+beforeEach(() => {
+  vi.spyOn(CollaborationReader.prototype, 'reviewInbox').mockResolvedValue([]);
+});
 afterEach(() => {
   vi.useRealTimers();
   controllers.splice(0).forEach(c => c.dispose());
@@ -3624,6 +3629,28 @@ describe('Realtime Presence 与撤权（ADMIN-US-219 AC#3、AC#4）', () => {
     presence({ s1: [{ userId: 'alice', prId: 'pr', recordId: null, branchId: 'task-colleague' }] });
     await Promise.resolve();
     expect(team).toHaveBeenCalledTimes(1);
+  });
+  it('待我审核（ADMIN-US-265）：每份新的团队页之后读一次读取函数，窗口之外的按标识带进团队页；离线时不读、保留上次的结果与读取时间', async () => {
+    const inbox = vi.mocked(CollaborationReader.prototype.reviewInbox);
+    inbox.mockResolvedValue(['pr-far']);
+    const { controller, team, signal, revision } = await joined();
+    await vi.waitFor(() => expect(controller.reviewInbox?.ids).toEqual(['pr-far']));
+    const readAt = controller.reviewInbox!.readAt;
+    await controller.refresh();
+    expect(team.mock.calls.at(-1)![2].prIds).toContain('pr-far');
+    // 修订号前进（例如有人批准）之后重读
+    inbox.mockClear();
+    inbox.mockResolvedValue([]);
+    vi.spyOn(controller.reader, 'version').mockResolvedValue({ revision: revision + 1, auditCount: 1, head: root });
+    signal({ revision: revision + 1, kinds: ['details'], prIds: ['pr-far'] });
+    await vi.waitFor(() => expect(controller.reviewInbox?.ids).toEqual([]));
+    // 离线：不读，结果与读取时间保留
+    inbox.mockClear();
+    controller.online = false;
+    signal({ revision: revision + 2, kinds: ['details'], prIds: [] });
+    await Promise.resolve();
+    expect(inbox).not.toHaveBeenCalled();
+    expect(controller.reviewInbox!.readAt).toBeGreaterThanOrEqual(readAt);
   });
   it('Presence 同步只在可见的在线列表变化时重绘：重复同步与非成员会话进出不重绘', async () => {
     const { controller, presence } = await joined();

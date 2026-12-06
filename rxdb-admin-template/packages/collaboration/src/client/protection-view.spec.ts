@@ -8,7 +8,7 @@ import { CollaborationReader } from '../reader.js';
 import { rolePresets } from '../roles.js';
 import type { CollaborationController } from './controller.js';
 import { element, type Perform } from './elements.js';
-import { notificationsView } from './notifications-view.js';
+import { noticeRow } from './notifications-view.js';
 import { protectionView } from './protection-view.js';
 import { TaskLedger } from './task-ledger.js';
 import { memoryStorage } from './team.testing.js';
@@ -643,10 +643,12 @@ describe('主干保护变更的通知（ADMIN-US-243 AC#9）', () => {
       snapshot,
       user: { id: 'carol', email: 'carol@example.test' },
       heldNotices: new Set(),
+      online: true,
       run: vi.fn(async () => ({}))
     };
     const open = vi.fn();
-    const view = notificationsView(controller as unknown as CollaborationController, strict, open);
+    const view = document.createElement('div');
+    view.append(noticeRow(controller as unknown as CollaborationController, strict, async () => open(notice), notice));
     const row = view.querySelector<HTMLButtonElement>('[data-notice-kind="protection"]')!;
     expect(row.textContent).toContain('主干保护已调整');
     expect(row.textContent).toContain('alice@example.test 把主干保护由「需要审核」改为「无需审核」（修订 2）');

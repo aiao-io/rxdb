@@ -196,7 +196,8 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
       'space-search',
       'space-my-changes',
       'space-history',
-      'space-notifications',
+      // 顶栏通知铃铛（ADMIN-US-265）：取代侧栏的「通知」项
+      'shell-notifications',
       'space-entity-nav-link',
       'space-audit',
       'space-branches'

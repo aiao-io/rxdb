@@ -687,6 +687,21 @@ export class CollaborationReader {
     ]);
     return { notices: page.rows.map(noticeOf), earlier: page.earlier, unread };
   }
+  /**
+   * 待我审核（ADMIN-US-265，读取函数 `admin_review_inbox`）：调用者在工作台里待审核的变更请求标识，按写入顺序。口径见迁移
+   * `202612080265_review_inbox.sql`：有审批阶段时按审核资格、排除名单与最近一次结论是否仍针对当前内容，无需审核时是持有合并权的成员等着合并的。
+   * 这是呈现用的读模型，能不能批准仍由引擎裁决。读取函数对不可读的工作区返回 null：没有任何可见的变更请求，按空处理。
+   *
+   * @param workspace - 工作台
+   * @returns 变更请求标识
+   */
+  async reviewInbox(workspace: WorkspaceEntry): Promise<string[]> {
+    const ids = await this.source().call<string[]>('admin_review_inbox', {
+      p_team_id: workspace.teamId,
+      p_app_id: workspace.appId
+    });
+    return ids ?? [];
+  }
   /** 最近的一窗审计事件（{@link auditSummarySize} 条，时间正序），含已归档的事件（经 {@link auditPageFunction}）。 */
   async recentAudit(workspace: WorkspaceEntry): Promise<Audit[]> {
     const rows = await this.auditRows(workspace, {

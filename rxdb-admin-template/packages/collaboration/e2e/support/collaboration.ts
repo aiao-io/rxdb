@@ -181,7 +181,6 @@ const sections = {
   // 历史页只剩版本历史（ADMIN-US-258）；审计是单独一页（ADMIN-US-259）
   历史: { testid: 'space-history', segment: 'history' },
   审计: { testid: 'space-audit', segment: 'audit' },
-  通知: { testid: 'space-notifications', segment: 'notifications' },
   // 工作台的备份页（ADMIN-US-268）
   备份: { testid: 'space-backup', segment: 'backup' },
   // 侧栏「设置」组的四页（只对持有 manage 的成员显示）
@@ -190,8 +189,23 @@ const sections = {
   邀请记录: { testid: 'space-invitations', segment: 'invitations' },
   主干保护: { testid: 'space-protection', segment: 'protection' }
 } as const;
-/** 经侧栏的工作台菜单切到一个分区，等地址换过去。 */
-export async function openView(page: Page, name: keyof typeof sections) {
+/** 顶栏通知铃铛（ADMIN-US-265）：按钮带 `data-unread`。 */
+export const notificationBell = (page: Page) => page.getByTestId('shell-notifications');
+/** 铃铛展开的通知面板。 */
+export const notificationPanel = (page: Page) => page.getByTestId('notification-panel');
+/**
+ * 打开顶栏的通知面板（ADMIN-US-265：侧栏的「通知」项与通知分区下线，旧地址 `/notifications` 转到变更请求页）：先像旧地址一样到变更请求页
+ * （没有选中的变更请求，之后打开一条照常算「打开」），再展开铃铛；面板已展开时不再点（再点会收起）。
+ */
+export async function openNotifications(page: Page) {
+  await page.getByTestId('space-changes').first().click();
+  await expect(page).toHaveURL(/\/changes$/);
+  if (!(await notificationPanel(page).isVisible())) await notificationBell(page).click();
+  await expect(notificationPanel(page)).toBeVisible();
+}
+/** 经侧栏的工作台菜单切到一个分区，等地址换过去；`通知` 是顶栏的通知面板（{@link openNotifications}）。 */
+export async function openView(page: Page, name: keyof typeof sections | '通知') {
+  if (name === '通知') return openNotifications(page);
   const { testid, segment } = sections[name];
   await page.getByTestId(testid).first().click();
   await expect(page).toHaveURL(new RegExp(`/${segment}(/|$)`));

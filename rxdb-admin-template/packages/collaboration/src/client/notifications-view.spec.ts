@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Notice, PullRequest, WorkspaceSummary } from '../model.js';
 import type { CollaborationController } from './controller.js';
 import type { Perform } from './elements.js';
-import { notificationsView } from './notifications-view.js';
+import { noticeRow } from './notifications-view.js';
 
 beforeEach(() => {
   vi.stubGlobal('document', new Window().document);
@@ -81,6 +81,7 @@ function setup(
   const controller = {
     snapshot,
     heldNotices: new Set(held),
+    online: true,
     run: vi.fn(async (command: { type: string; id: string }) => {
       calls.push(`${command.type}:${command.id}`);
       return {};
@@ -96,14 +97,23 @@ function setup(
     await work();
   };
   const open = vi.fn((item: Notice) => calls.push(`open:${item.id}`));
-  const render = () => notificationsView(controller as unknown as CollaborationController, perform, open);
+  // 铃铛面板（ADMIN-US-265）按同一份行渲染：新的在上，「需要处理」承接的不列出
+  const render = () => {
+    const list = document.createElement('ul');
+    const shown = controller.snapshot.notifications.filter(item => !controller.heldNotices.has(item.id)).reverse();
+    for (const item of shown) {
+      const li = document.createElement('li');
+      li.append(noticeRow(controller as unknown as CollaborationController, perform, async () => open(item), item));
+      list.append(li);
+    }
+    return list;
+  };
   return { view: render(), render, controller, open, calls };
 }
 
 describe('通知', () => {
   it('标题显示未读数；新的在上；未读的另有读屏文字与圆点；每条显示 PR 标题与状态', () => {
     const { view } = setup([notice('n1', { read: true, at: 1 }), notice('n2', { threadId: 'th', at: 2 })]);
-    expect(view.querySelector('h2')?.textContent).toBe('通知（1 条未读）');
     const items = [...view.querySelectorAll<HTMLButtonElement>('ul button')];
     expect(items.map(item => item.dataset['noticeId'])).toEqual(['n2', 'n1']);
     expect(items[0].textContent).toContain('采购电脑');
@@ -263,7 +273,6 @@ describe('通知', () => {
   });
   it('需要处理条目承接的通知（ADMIN-US-233 AC#1，同一事件只进一个入口）：不进列表，也不计入未读数', () => {
     const { view } = setup([roleChanged('n1', 'editor', 'viewer'), notice('n2', { at: 1 })], false, undefined, ['n1']);
-    expect(view.querySelector('h2')?.textContent).toBe('通知（1 条未读）');
     expect([...view.querySelectorAll<HTMLButtonElement>('ul button')].map(item => item.dataset['noticeId'])).toEqual([
       'n2'
     ]);
@@ -344,13 +353,6 @@ describe('通知', () => {
     expect(generic).toContain('讨论里有新的意见');
     expect(generic).not.toContain('提及');
   });
-
-  it('没有通知时显示空状态；窗口之外还有更早的通知时提供加载入口', async () => {
-    expect(setup([]).view.textContent).toContain('暂无通知');
-    const { view, controller } = setup([notice('n1')], true);
-    [...view.querySelectorAll('button')].find(node => node.textContent === '加载更早的通知')!.click();
-    await vi.waitFor(() => expect(controller.loadEarlierNotices).toHaveBeenCalledTimes(1));
-  });
 });
 
 describe('移交通知（ADMIN-US-254）', () => {
@@ -392,11 +394,18 @@ describe('移交通知（ADMIN-US-254）', () => {
       snapshot,
       user: { id: 'alice', email: 'alice@example.test', verified: true },
       heldNotices: new Set<string>(),
+      online: true,
       run,
       feature: () => ({ state: edit ? 'available' : 'hidden' })
     };
     const perform: Perform = async work => void (await work());
-    return { view: notificationsView(controller as unknown as CollaborationController, perform, vi.fn()), run };
+    const view = document.createElement('ul');
+    for (const item of [...notifications].reverse()) {
+      const li = document.createElement('li');
+      li.append(noticeRow(controller as unknown as CollaborationController, perform, async () => undefined, item));
+      view.append(li);
+    }
+    return { view, run };
   }
 
   it('AC#4：待答复时写明谁要移交哪条分支与接收后的后果，行下有接收与拒绝，发答复命令（带状态修订号）并标为已读', async () => {

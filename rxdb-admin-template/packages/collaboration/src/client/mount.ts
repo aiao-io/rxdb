@@ -1,5 +1,5 @@
 import { bindPersistentLayer } from '@ui-sdk/core';
-import { CollaborationError, type Notice } from '../model.js';
+import { CollaborationError } from '../model.js';
 import { quotaLimits } from '../quota-limits.js';
 import { noSpaceAccess } from '../space-features.js';
 import { auditView } from './audit-view.js';
@@ -26,7 +26,6 @@ import { useLabels, type CollaborationLabels } from './labels.js';
 import { mountMainAction } from './main-action.js';
 import { membersView } from './members-view.js';
 import { mountMyChanges, myChangesPath } from './my-changes.js';
-import { notificationsView } from './notifications-view.js';
 import { appVersion, markOfflineReady, offlineReadyFor, prepareOfflineShell } from './offline-shell.js';
 import { PullRequestView } from './pr-view.js';
 import { protectionView } from './protection-view.js';
@@ -149,7 +148,6 @@ const sectionViews: Readonly<Partial<Record<SpaceSection, CollaborationView>>> =
   branches: 'branches',
   history: 'history',
   audit: 'audit',
-  notifications: 'notifications',
   members: 'members',
   invite: 'invite',
   invitations: 'invitations',
@@ -165,13 +163,7 @@ const viewOf = (section: SpaceSection): CollaborationView => sectionViews[sectio
  * 内容只从云端读取的视图：离线冷启动（没有云端的工作区快照）时显示统一的「需要联网」说明（ADMIN-US-239）。邀请成员与邀请记录读的
  * 也是云端快照（ADMIN-US-245）。成员页与主干保护页离线时自己写明原因或只读显示，不在其中。
  */
-const cloudViews: ReadonlySet<CollaborationView> = new Set([
-  'prs',
-  'history',
-  'notifications',
-  'invite',
-  'invitations'
-]);
+const cloudViews: ReadonlySet<CollaborationView> = new Set(['prs', 'history', 'invite', 'invitations']);
 
 /** 一次重绘里各区域的内容：顶栏、提示、左栏与主栏。 */
 interface Regions {
@@ -440,6 +432,13 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   const fromRoute = () => {
     view = viewOf(route.section);
     const id = route.section === 'changes' ? route.changeId : null;
+    // 通知的去向带讨论标识（ADMIN-US-265：`/changes/:id?thread=<讨论>`）：定位到那条讨论，刷新后按地址再定位一次
+    const thread = id ? new URLSearchParams(route.search).get('thread') : null;
+    if (id && thread) {
+      prs.focusThread = thread;
+      focusPr = id;
+      prs.filter = 'all';
+    }
     if (id === prs.selected) return;
     if (id) prs.show(id);
     else {
@@ -799,7 +798,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
           pull: () => workbench.state.pull(),
           unpushed: () => workbench.state.pushable
         }),
-      notifications: () => notificationsView(controller, perform, openNotice),
       members: () => membersView(controller, perform, { navigate: path => options.route.navigate(path) }),
       invite: () => {
         const focusRole = inviteFocusRole;
@@ -842,10 +840,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       readAt: controller.readAt,
       online: controller.online
     };
-  }
-  /** 一个入口此刻可不可用：查功能权限表（ADMIN-US-242），读工作台本机库的授权快照。 */
-  function allows(key: Parameters<typeof controller.feature>[0]): boolean {
-    return controller.feature(key).state === 'available';
   }
   /**
    * 当前分区过不过得了路由的门（ADMIN-US-242）：与三端的门组件同一个判定（`spaceRouteGate()`）。不放行时协作界面不渲染分区的内容
@@ -950,36 +944,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     prs.show(prId, 'history');
     view = 'prs';
     render();
-  }
-  /**
-   * 点开一条通知：邀请被拒绝的进入「邀请记录」（ADMIN-US-245）；主干保护变更的，管理员进入「主干保护」页（ADMIN-US-243）；
-   * 角色变更的留在通知页（ADMIN-US-233）；其余切到 PR 分区并选中它（一屏，没有页签，ADMIN-US-263），有讨论线程时（被提及、讨论里的
-   * 新意见）定位到那条讨论。
-   */
-  function openNotice(notice: Notice) {
-    if (notice.kind === 'invite-declined') {
-      view = 'invitations';
-      return;
-    }
-    // 主干保护变更（ADMIN-US-243）：管理员进入「主干保护」页，其他成员留在通知页
-    if (notice.kind === 'protection') {
-      if (allows('protection')) view = 'protection';
-      return;
-    }
-    // 用量接近上限（ADMIN-US-248）：进入「用量与配额」页（通知只写给持有 manage 的成员）
-    if (notice.kind === 'quota-near-limit') {
-      if (allows('usage')) view = 'usage';
-      return;
-    }
-    // 角色变更（ADMIN-US-233）与成员离开后的遗留（ADMIN-US-272，动作随 ADMIN-US-254 加上）：留在通知页
-    if (notice.kind === 'role-changed' || notice.kind === 'member-left') return;
-    // 移交通知（ADMIN-US-254）：留在通知页，接收与拒绝在行内
-    if (notice.prId === null) return;
-    prs.show(notice.prId);
-    prs.focusThread = notice.threadId;
-    focusPr = notice.prId;
-    prs.filter = 'all';
-    view = 'prs';
   }
   /**
    * 滚动到通知要定位的讨论线程并把焦点移到它上面（通知列表已被替换，键盘与读屏从这条讨论接着读）。线程要等 PR 详情加载完才出现在

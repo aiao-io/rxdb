@@ -465,7 +465,7 @@ test('同一账号在第二个标签页打开工作台：两个标签页的菜�
   await enterWorkbench(tab);
   const entries = async (target: Page) => {
     const present: string[] = [];
-    for (const key of [...settingsMenu, 'space-my-changes', 'space-changes', 'space-history', 'space-notifications'])
+    for (const key of [...settingsMenu, 'space-my-changes', 'space-changes', 'space-history', 'shell-notifications'])
       if (await target.getByTestId(key).count()) present.push(key);
     await branchChip(target).click();
     if (await target.getByTestId('branch-new').count()) present.push('branch-new');

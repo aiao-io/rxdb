@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import type { PullRequest } from '../model.js';
 import { assetEntities } from './team-entities.testing.js';
 import {
   entityPagePath,
@@ -38,33 +37,13 @@ describe('工作台概览、搜索与命令面板里的实体（ADMIN-US-247）�
   });
 });
 
-describe('待我审核（ADMIN-US-247 AC#3）：变更请求收件箱（ADMIN-US-265）交付之前从已读到的变更请求清单推导', () => {
-  const pr = (patch: Partial<PullRequest> & Pick<PullRequest, 'id'>): PullRequest => ({
-    taskId: 't',
-    authorId: 'other',
-    title: patch.id,
-    description: '',
-    target: 'shared',
-    status: 'review',
-    revision: 1,
-    candidateId: null,
-    subscribers: [],
-    autoMerge: null,
-    ...patch
-  });
-  const prs = [
-    pr({ id: 'a' }),
-    pr({ id: 'mine', authorId: 'me' }),
-    pr({ id: 'draft', status: 'draft' }),
-    pr({ id: 'merged', status: 'merged' }),
-    pr({ id: 'b' })
-  ];
-
-  it('审核中、作者不是我的变更请求，我持有审核权时计入', () => {
-    expect(pendingReviewCount(prs, 'me', true)).toBe(2);
+describe('待我审核（ADMIN-US-247 AC#3）：取变更请求收件箱（ADMIN-US-265）', () => {
+  it('取变更请求收件箱的条数（ADMIN-US-265）：与变更请求页的「待我审核」分组、铃铛的筛选同一份', () => {
+    expect(pendingReviewCount({ ids: ['a', 'b'] })).toBe(2);
+    expect(pendingReviewCount({ ids: [] })).toBe(0);
   });
 
-  it('没有审核权时为 0：不能审核任何变更请求', () => {
-    expect(pendingReviewCount(prs, 'me', false)).toBe(0);
+  it('还没读到收件箱时为 null（概览写「尚未读到」）', () => {
+    expect(pendingReviewCount(null)).toBeNull();
   });
 });

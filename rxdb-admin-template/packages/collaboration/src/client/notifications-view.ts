@@ -7,8 +7,6 @@ import {
   badge,
   button,
   element,
-  emptyState,
-  section,
   statusDot,
   userElement,
   withUserContent,
@@ -59,50 +57,16 @@ const lapsedNoticeTexts: Readonly<Record<AutoMergeLapse, string>> = {
 };
 
 /**
- * 「通知」分区：本人的站内通知（订阅的 PR 有新动态、或在讨论里被提及；管理员另有受邀人拒绝了邀请），新的在上；未读的带圆点与加粗。
- * 点一条通知即标为已读并打开对应的 PR——有讨论线程时打开讨论并定位到它，否则打开检查；邀请被拒绝的通知打开「邀请记录」。
- * 通知与 PR 分开分页：通知指向已加载窗口之外的 PR 时，标题显示「较早的数据 PR」加短标识；点开时按标识把它读进团队页
- * （{@link CollaborationController.loadPr}，不放大 PR 窗口），之后重绘显示它的真实标题与状态。读不到（已删除或无权访问）时照常打开。
- * @param open 打开通知对应的 PR（挂载方切到 PR 分区并选中它）。
+ * 按类别取一行通知（ADMIN-US-265：顶栏铃铛的面板按同一份行渲染）：各类别的说法、图标与行内动作见各自的行；点开先标为已读（离线时不标、
+ * 不排队），再做 `open` 给出的去向。
+ *
+ * @param controller - 控制器
+ * @param perform - 执行一次操作（失败由调用方处理）
+ * @param open - 点开之后的去向：跳转或在面板里展开详情
+ * @param notice - 通知
+ * @returns 这一行
  */
-export function notificationsView(
-  controller: CollaborationController,
-  perform: Perform,
-  open: (notice: Notice) => void
-): HTMLElement {
-  const data = controller.snapshot!;
-  // 需要处理条目承接的通知（ADMIN-US-233 AC#1，同一事件只进一个入口）：本机不列出、不计未读，条目消失时由内核标为已读
-  const held = controller.heldNotices;
-  const shown = data.notifications.filter(notice => !held.has(notice.id));
-  const unread = data.unread - data.notifications.filter(notice => held.has(notice.id) && !notice.read).length;
-  const view = section(tx('通知（{v0} 条未读）', { v0: unread }), {
-    icon: 'bell',
-    description:
-      '有人请你审核或合并、你审核过的变更请求有了新版本、订阅的变更请求有新动态，或有人在讨论里提及你时收到通知'
-  });
-  if (!shown.length) {
-    view.append(emptyState('inbox', '暂无通知', '订阅一条变更请求，或等其他成员在讨论里提及你'));
-    return view;
-  }
-  const list = element('ul', '', 'divide-y divide-base-300 rounded-box border border-base-300');
-  for (const notice of [...shown].reverse()) {
-    const item = element('li');
-    item.append(rowOf(controller, perform, open, notice));
-    list.append(item);
-  }
-  view.append(list);
-  if (data.earlier.notices)
-    view.append(
-      button('加载更早的通知', () => perform(() => controller.loadEarlierNotices()), false, {
-        tone: 'ghost',
-        size: 'xs'
-      })
-    );
-  return view;
-}
-
-/** 按类别取一行通知。 */
-function rowOf(
+export function noticeRow(
   controller: CollaborationController,
   perform: Perform,
   open: (notice: Notice) => void,
@@ -447,11 +411,14 @@ function row(
     element('span', notice.read ? '已读' : '未读', notice.read ? 'text-xs text-base-content/70' : 'sr-only')
   );
   if (!notice.read) node.append(statusDot('info'));
+  node.dataset['testid'] = 'notification-row';
+  node.dataset['unread'] = String(!notice.read);
+  // 离线时点开照常到达去向，但不标为已读、不排队（ADMIN-US-265 AC#7）
   node.addEventListener(
     'click',
     () =>
       void perform(async () => {
-        await controller.run({ type: 'read_notice', id: notice.id });
+        if (!notice.read && controller.online) await controller.run({ type: 'read_notice', id: notice.id });
         await follow();
       })
   );

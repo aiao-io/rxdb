@@ -12,7 +12,6 @@ export type CollaborationView =
   | 'prs'
   | 'history'
   | 'audit'
-  | 'notifications'
   | 'members'
   | 'invite'
   | 'invitations'

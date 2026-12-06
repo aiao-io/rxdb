@@ -1,9 +1,22 @@
 import { afterNextRender, Component, DestroyRef, ElementRef, inject, input, viewChild } from '@angular/core';
-import { mountBranchSlot, mountStatusSlot, mountSyncSlot } from '@rxdb-admin-template/collaboration/auth';
+import {
+  mountBranchSlot,
+  mountNotificationsSlot,
+  mountStatusSlot,
+  mountSyncSlot
+} from '@rxdb-admin-template/collaboration/auth';
 import { workbenchShell } from './workbench-shell';
 
-/** 三处槽位各挂什么：顶栏的同步组、底部状态栏左侧的分支芯片、右侧的状态标识与上次检查时间。 */
-const mounts = { header: mountSyncSlot, branch: mountBranchSlot, status: mountStatusSlot } as const;
+/**
+ * 各槽位挂什么：顶栏的同步组、底部状态栏左侧的分支芯片、右侧的状态标识与上次检查时间，以及顶栏的通知铃铛（ADMIN-US-265，同步组之后、
+ * 账号菜单之前）。
+ */
+const mounts = {
+  header: mountSyncSlot,
+  branch: mountBranchSlot,
+  status: mountStatusSlot,
+  bell: mountNotificationsSlot
+} as const;
 
 /**
  * 同步部件的宿主（ADMIN-US-227；ADMIN-US-249 候选阶段 D）：在工作台且首次载入完成时才动态挂上部件。顶栏的同步组排在账号菜单

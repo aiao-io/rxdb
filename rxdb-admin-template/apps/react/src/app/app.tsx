@@ -112,6 +112,8 @@ function AppLayout() {
         <>
           {/* 本机数据（未同步）的页面上没有同步组（ADMIN-US-237 AC#3、AC#12）；内核仍留在工作台，回执与通知照收 */}
           {!local && <SyncSlot />}
+          {/* 通知铃铛（ADMIN-US-265）：槽位按位置信号只在工作台的页面上挂 */}
+          <SyncSlot part='bell' />
           <AccountMenu />
         </>
       }

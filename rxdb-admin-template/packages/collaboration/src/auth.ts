@@ -41,6 +41,7 @@ export {
   localDataRoot,
   opensLocalLibraryOnEntry,
   pickWorkbench,
+  retiredSpaceRoutes,
   sameSpace,
   spaceEntityMenuPrefix,
   spaceMenuGroupLabels,
@@ -51,6 +52,7 @@ export {
   validateWorkbenchPages,
   workbenchHome,
   workbenchPath,
+  type RetiredSpaceRoute,
   type SpaceKey,
   type SpaceMenuGroup,
   type SpaceMenuNode,
@@ -72,6 +74,7 @@ export {
 } from './client/space-leave.js';
 export {
   mountBranchSlot,
+  mountNotificationsSlot,
   mountStatusSlot,
   mountSyncSlot,
   type SyncSlotModule,

@@ -124,6 +124,11 @@ import { downloadUnpushed, type ExportBranch } from './unpushed-export.js';
 import { VersionFacts, type VersionFact } from './version-facts.js';
 import { WorkspaceFeed, type FeedStatus } from './workspace-feed.js';
 
+/** 待我审核（ADMIN-US-265）：变更请求标识（按写入顺序）与读取时间。 */
+export interface ReviewInbox {
+  readonly ids: readonly string[];
+  readonly readAt: number;
+}
 export type { WorkspaceEntry } from '../reader.js';
 
 export type { MessageTone } from './session.js';
@@ -386,6 +391,10 @@ export class CollaborationController extends EventTarget {
    * 读不到的（已删除或无权访问）照旧不显示。随 {@link CollaborationController.taskIds} 一并清空。
    */
   private presenceTaskIds: readonly string[] = [];
+  /** 待我审核的最近一次读取结果与读它时的代次（{@link CollaborationController.reviewInbox}）。 */
+  private inbox: { readonly value: ReviewInbox; readonly generation: number } | undefined;
+  /** 待我审核的读取序号：只认最后一次发出的读取。 */
+  private inboxTicket = 0;
   /** 待处理的失效通知（按到达顺序）与正在处理它们的任务。 */
   private signals: WorkspaceSignal[] = [];
   private draining?: Promise<void>;
@@ -601,6 +610,14 @@ export class CollaborationController extends EventTarget {
    */
   appSchemaVersion: number | null = null;
   /** Supabase 认证客户端（全局会话的）；会话初始化完成后才存在。 */
+  /**
+   * 待我审核（ADMIN-US-265，服务端读取函数 `admin_review_inbox` 的结果）：变更请求标识与读取时间。变更请求页的「待我审核」分组、铃铛的
+   * 「待我审核」筛选与概览的待我审核数读同一份。每份新的团队页（修订号变化：变更请求、审核、成员与主干保护的变化都会推进它）之后重读；
+   * 离线时保留上次读到的结果与读取时间；还没读到、或换了账号与工作台之后为 null。
+   */
+  get reviewInbox(): ReviewInbox | null {
+    return this.inbox?.generation === this.generation ? this.inbox.value : null;
+  }
   /**
    * 本页面所在的分支（ADMIN-US-254 AC#2，契约 C09）：打开着的分支已在云端登记时为它的标识；在主干位置或在仅在此设备的分支上为 null，
    * 名称与标识都不进载荷。
@@ -2633,6 +2650,8 @@ export class CollaborationController extends EventTarget {
     this.forgetRejoined(data);
     this.snapshot = { ...data, presence: this.visibleSessions(data) };
     this.readAt = Date.now();
+    // 待我审核随团队页重读（ADMIN-US-265）：修订号变了或还没读过时
+    if (previous?.revision !== data.revision || !this.reviewInbox) void this.readReviewInbox();
     // 主干保护进此设备的缓存（ADMIN-US-243）：离线时「主干保护」页只读显示上次读到的配置与读取时间
     if (this.user) {
       const scope = { userId: this.user.id, teamId: data.teamId, appId: data.appId };
@@ -2803,6 +2822,28 @@ export class CollaborationController extends EventTarget {
     this.snapshot = { ...this.snapshot, presence };
     this.pinPresenceBranches(presence);
     this.changed();
+  }
+  /** 读一次待我审核（{@link CollaborationController.reviewInbox}）：离线时不读，保留上次的结果；只认最后一次发出的读取。 */
+  private async readReviewInbox(): Promise<void> {
+    const workspace = this.workspace;
+    if (!workspace || !this.online) return;
+    const ticket = ++this.inboxTicket;
+    const generation = this.generation;
+    try {
+      const ids = await this.reader.reviewInbox(workspace);
+      if (ticket !== this.inboxTicket || generation !== this.generation) return;
+      this.inbox = { value: { ids, readAt: Date.now() }, generation };
+      // 团队页窗口之外的待我审核按标识带上（同 loadPr），列表与铃铛照常写出它们的标题
+      const known = new Set(this.snapshot?.prs.map(pr => pr.id) ?? []);
+      const missing = ids.filter(id => !known.has(id) && !this.prIds.includes(id));
+      if (missing.length) {
+        this.prIds = [...this.prIds, ...missing];
+        void this.refresh().catch(error => this.failure(error));
+      }
+      this.changed();
+    } catch (error) {
+      if (ticket === this.inboxTicket && generation === this.generation) this.contentFailed(error);
+    }
   }
   /** 按本页面的查看位置与所在分支上报在线状态（{@link CollaborationController.trackPresence}）。 */
   private reportPresence(): void {

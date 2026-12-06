@@ -107,6 +107,12 @@ describe('过渡重定向已全部下线：概览、搜索（ADMIN-US-247）与�
   });
 });
 
+describe('通知并进顶栏铃铛（ADMIN-US-265）：旧的通知地址转到变更请求页', () => {
+  it('/notifications 到 /changes', async () => {
+    expect((await visit('/notifications')).fullPath).toBe('/changes');
+  });
+});
+
 describe('旧地址（ADMIN-US-237 AC#6）：到站点根下的同名页面，保留查询参数与邀请片段', () => {
   it.each([
     ['/s', '/dashboard'],

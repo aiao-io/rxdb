@@ -112,7 +112,7 @@ export function workbenchPages(input: WorkbenchPagesInput): WorkbenchPages {
       pushable: state.pushable,
       pullable: state.pullable,
       checkedAt: state.checkedAt,
-      pendingReview: user && snapshot ? pendingReviewCount(snapshot.prs, user.id, allows('review')) : null,
+      pendingReview: user && snapshot ? pendingReviewCount(controller.reviewInbox) : null,
       reviewVisible: allows('browse-changes'),
       online: state.online
     };

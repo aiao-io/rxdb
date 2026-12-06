@@ -204,7 +204,8 @@ describe('真实路由表的匹配（页面换成占位，重定向页保持真�
     ['/changes', '/changes', ['', '', 'changes']],
     ['/changes/p1', '/changes/p1', ['', '', 'changes/:id']],
     ['/history', '/history', ['', '', 'history']],
-    ['/notifications', '/notifications', ['', '', 'notifications']],
+    // 通知并进顶栏铃铛（ADMIN-US-265）：旧地址转到变更请求页
+    ['/notifications', '/changes', ['', '', 'changes']],
     ['/members', '/members', ['', '', 'members']],
     // 站点根落到工作台的概览（ADMIN-US-247 AC#10），保留查询与片段；概览与搜索是工作台的页面
     ['/', '/dashboard', ['', '', 'dashboard']],
