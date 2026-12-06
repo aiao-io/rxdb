@@ -62,6 +62,19 @@
       "attempts": 1,
       "passed": true,
       "receiptSha256": "f416d820173660260ab7d02f8941b6bf8c400c79314548f584066750ffbc25fc"
+    },
+    "cleanHeadFocusedChromium": {
+      "head": "df47cc0913aa0e99c2a73e5bee1912cad65f2e32",
+      "exitCode": 0,
+      "browser": "159.0.8154.6",
+      "groupNames": [
+        "backup-storage",
+        "pwa"
+      ],
+      "retriesEnabled": false,
+      "seconds": 51.34,
+      "indexSha256": "c2c1c3fa370f6bb4a540afba1c3089426042d3d6ae4245e560a370a244e68ef3",
+      "receiptSha256": "436dc3a1a72501352203139c647ea85af192e8851a2c0f0e2bf1c2c622b5169e"
     }
   },
   "limits": [
