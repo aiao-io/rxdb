@@ -232,6 +232,15 @@
         "command": "node scripts/deploy/deploy.mjs"
       }
     },
+    "preflight-production": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [],
+      "options": {
+        "cwd": "aiao-desktop",
+        "command": "node scripts/deploy/deploy.mjs --preflight-production"
+      }
+    },
     "deploy-test": {
       "executor": "nx:run-commands",
       "cache": false,

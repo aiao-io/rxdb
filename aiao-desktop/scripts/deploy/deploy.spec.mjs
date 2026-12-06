@@ -377,6 +377,135 @@ test('三处首页相同但自定义域仍返回旧 Service Worker 清单时不�
   assert.match(calls.log.join('\n'), /verify-upload -- .*--aliases/u);
 });
 
+const preflightFlag = '--preflight-production';
+const preflightOptions = { ...productionOptions, preflightProduction: true };
+const oldEntryFlag = `--previous-index-sha256=${previousIndexSha256}`;
+const listProjectsArgs = ['pages', 'project', 'list', '--json'];
+const listProductionArgs = [
+  'pages',
+  'deployment',
+  'list',
+  '--project-name',
+  'aiao-desktop',
+  '--environment',
+  'production',
+  '--json'
+];
+const productionProject = project('aiao-desktop', 'aiao-desktop-2.pages.dev, desktop.aiao.io, second.example.test');
+const productionDeployment = {
+  ...deployment(previousDeploymentId),
+  Deployment: 'https://11111111.aiao-desktop-2.pages.dev'
+};
+
+function readonlyDeps(overrides = {}) {
+  const { deps, calls } = fakeDeps({
+    projects: [productionProject],
+    deployments: [productionDeployment],
+    ...overrides
+  });
+  for (const name of [
+    'checkDist',
+    'withUploadSnapshot',
+    'scanBuild',
+    'recordUploadInventory',
+    'wranglerDeploy',
+    'checkLive',
+    'waitReachable',
+    'git'
+  ]) {
+    deps[name] = () => assert.fail(`只读预检不应调用 ${name}`);
+  }
+  const wrangler = deps.wrangler;
+  deps.wrangler = args => {
+    assert.deepEqual(args, calls.wrangler.length === 0 ? listProjectsArgs : listProductionArgs);
+    assert.ok(calls.wrangler.length < 2, '只允许两次列表查询');
+    return wrangler(args);
+  };
+  return { deps: { ...deps, config: { ...CONFIG, customDomains: ['desktop.aiao.io'] } }, calls };
+}
+
+test('生产只读预检要求独立摘要，且拒绝混用 Preview 或产物 dry-run（命令行和直接调用均适用）', async () => {
+  assert.deepEqual(parseArgs([preflightFlag, oldEntryFlag]), preflightOptions);
+  const scenarios = [
+    [[preflightFlag], { previousIndexSha256: undefined }, /previous-index-sha256/u],
+    [[preflightFlag, '--previous-index-sha256=bad'], { previousIndexSha256: 'bad' }, /SHA-256/u],
+    [[preflightFlag, oldEntryFlag, '--preview'], { preview: true }, /Preview/u],
+    [[preflightFlag, oldEntryFlag, '--dry-run'], { dryRun: true }, /dry-run/u]
+  ];
+  for (const [argv, options, error] of scenarios) {
+    const { deps, calls } = readonlyDeps();
+    assert.throws(() => parseArgs(argv), error);
+    await assert.rejects(runDeploy({ ...preflightOptions, ...options }, deps), error);
+    assert.deepEqual(calls.wrangler, []);
+    assert.deepEqual(calls.preflight, []);
+  }
+});
+
+test('只读预检通过：只查项目与生产列表，两类请求均验证该部署的独立地址、生产别名与全部绑定域名', async () => {
+  const { deps, calls } = readonlyDeps();
+  assert.deepEqual(await runDeploy(preflightOptions, deps), { ok: true, previousDeploymentId });
+  assert.deepEqual(calls.wrangler, [listProjectsArgs, listProductionArgs]);
+  assert.deepEqual(
+    calls.preflight,
+    [false, true].flatMap(chromium =>
+      [
+        'https://11111111.aiao-desktop-2.pages.dev/',
+        'https://aiao-desktop-2.pages.dev/',
+        'https://desktop.aiao.io/',
+        'https://second.example.test/'
+      ].map(url => ({ url, chromium }))
+    )
+  );
+});
+
+test('只读预检找不到项目或旧生产版本时不新建；域名解绑或部署身份不符时不请求任何入口', async () => {
+  const scenarios = [
+    [{ projects: [project('other', 'other.pages.dev')] }, [listProjectsArgs], /未找到.*aiao-desktop/u],
+    [{ deployments: [] }, [listProjectsArgs, listProductionArgs], /未找到上一版生产部署/u],
+    [
+      { projects: [project('aiao-desktop', 'aiao-desktop.pages.dev')] },
+      [listProjectsArgs, listProductionArgs],
+      /未绑定.*desktop\.aiao\.io/u
+    ],
+    [
+      { deployments: [{ ...productionDeployment, Environment: 'Preview' }] },
+      [listProjectsArgs, listProductionArgs],
+      /环境或分支/u
+    ],
+    [
+      { deployments: [{ ...productionDeployment, Branch: 'preview' }] },
+      [listProjectsArgs, listProductionArgs],
+      /环境或分支/u
+    ],
+    [
+      { deployments: [{ ...productionDeployment, Deployment: 'https://22222222.aiao-desktop-2.pages.dev' }] },
+      [listProjectsArgs, listProductionArgs],
+      /部署编号与独立地址不一致/u
+    ],
+    [
+      { deployments: [{ ...productionDeployment, Deployment: 'https://11111111.aiao-desktop-other.pages.dev' }] },
+      [listProjectsArgs, listProductionArgs],
+      /独立地址不属于.*Pages 项目/u
+    ]
+  ];
+  for (const [fixture, queries, error] of scenarios) {
+    const { deps, calls } = readonlyDeps(fixture);
+    await assert.rejects(runDeploy(preflightOptions, deps), error);
+    assert.deepEqual(calls.wrangler, queries);
+    assert.deepEqual(calls.preflight, []);
+  }
+});
+
+test('只读预检发现仅 Chromium 请求头收到改写的 HTML 时失败，不尝试修复或上传', async () => {
+  const { deps, calls } = readonlyDeps({
+    preflightBody: (url, chromium) =>
+      url === 'https://desktop.aiao.io/' && chromium ? previousEntry + '<script></script>' : previousEntry
+  });
+  await assert.rejects(runDeploy(preflightOptions, deps), /Chromium 请求头.*desktop\.aiao\.io.*基准 SHA-256/u);
+  assert.deepEqual(calls.wrangler, [listProjectsArgs, listProductionArgs]);
+  assert.equal(calls.preflight.length, 8);
+});
+
 test('已有生产部署但未传入独立留存的入口摘要时不读线上入口、不上传', async () => {
   const { deps, calls } = fakeDeps({
     projects: [project('aiao-desktop', 'aiao-desktop.pages.dev, desktop.aiao.io')],

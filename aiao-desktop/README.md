@@ -143,6 +143,7 @@ orbit?.ready();
 发布到 Cloudflare Pages 项目 `aiao-desktop`（[D-16](requirements/decisions.md#d-16发布到-cloudflare-pages一键发布命令)），生产地址 <https://aiao-desktop.pages.dev>。在仓库根执行，先切 Node 26：
 
 ```bash
+pnpm nx run aiao-desktop:preflight-production -- --previous-index-sha256="$PREVIOUS_ENTRY_SHA256" # 只读核对旧版线上环境
 pnpm nx run aiao-desktop:deploy -- --previous-index-sha256="$PREVIOUS_ENTRY_SHA256" # 已有生产部署：先预检旧版再上传
 pnpm nx run aiao-desktop:deploy --dry-run   # 只构建并检查产物，打印将执行的命令，不发布
 pnpm nx run aiao-desktop:deploy --preview   # 发布到 Preview 分支（https://preview.aiao-desktop.pages.dev），不动生产
@@ -151,6 +152,8 @@ pnpm nx run aiao-desktop:deploy --preview   # 发布到 Preview 分支（https:/
 首次使用要在本机登录 Cloudflare：`pnpm dlx wrangler@4.158.0 login`（账号需要 Pages 权限）。凭据只在本机，不进仓库，也不进构建产物；项目还不存在时命令会自动新建。
 
 命令按顺序做这些事，任何一步失败就停下并以非零退出：
+
+`preflight-production` 与真正上传前共用旧版门禁：读取 Pages 项目及当前生产部署，确认部署编号、独立地址与项目域名、生产分支和绑定域名，再比较入口字节与响应头。它要求独立留存的旧版入口摘要，不构建、不扫产物、不新建项目、不上传；没有既有生产部署也不是通过。它不替代真实 Chromium 验收，运行 `deploy` 时还会重新预检，不复用旧结果。
 
 1. Nx 先完成 web 的正式构建与 `audit-secrets`。
 2. 检查产物：有 `index.html`、`ngsw.json`、`ngsw-worker.js` 与 `_headers`。PWA 版本清单必须覆盖入口，每个缓存分组列出的相对站点路径都须存在于产物，缓存摘要与其实际字节一致。此检查不改写清单或时间戳。`_headers` 的 `/*` 规则里 COOP / COEP / X-Frame-Options 各恰好一次。实际发布前，把清单内文件复制到私有临时目录，核对全部字节数与 SHA-256，并重新扫描副本的密钥；有差异则不查询项目、不上传。副本通过后，在 `dist/aiao-desktop/release-inventories/` 保存本次完整指纹并打印该文件的 SHA-256；写入失败不接触线上，后续上传超时也保留这份文件。dry-run 不创建副本或指纹。
