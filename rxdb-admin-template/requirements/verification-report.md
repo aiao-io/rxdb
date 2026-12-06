@@ -22,11 +22,11 @@
 
 ## 现有能力的复验入口
 
-| 层级       | 证据入口                                                                                                                                                                                                                             | 证明范围                             |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
+| 层级       | 证据入口                                                                                                                                                                         | 证明范围                             |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | 本地单测   | [entity-registry.spec.ts](../apps/react/src/app/entities/entity-registry.spec.ts)、`backup-ops.spec.ts`（随 ADMIN-US-267 删除）、`record-search.spec.ts`（随 ADMIN-US-267 删除） | 对应模块契约，不替代浏览器闭环       |
-| 浏览器业务 | [workbench.spec.ts](../packages/collaboration/e2e/app/workbench.spec.ts)、`backup-restore.spec.ts`（随 ADMIN-US-267 删除：D-29 之后工作台没有备份恢复）                                                                              | 默认资产、本机持久化与恢复           |
-| 浏览器外壳 | [admin-shell.spec.ts](../packages/collaboration/e2e/app/admin-shell.spec.ts)、[admin-shell.a11y.spec.ts](../packages/collaboration/e2e/app/admin-shell.a11y.spec.ts)                                                                 | 页面、主题、布局、页签等对应测试场景 |
+| 浏览器业务 | [workbench.spec.ts](../packages/collaboration/e2e/app/workbench.spec.ts)、`backup-restore.spec.ts`（随 ADMIN-US-267 删除：D-29 之后工作台没有备份恢复）                          | 默认资产、本机持久化与恢复           |
+| 浏览器外壳 | [admin-shell.spec.ts](../packages/collaboration/e2e/app/admin-shell.spec.ts)、[admin-shell.a11y.spec.ts](../packages/collaboration/e2e/app/admin-shell.a11y.spec.ts)             | 页面、主题、布局、页签等对应测试场景 |
 
 ## 协作、部署与示例实体替换
 

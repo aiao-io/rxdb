@@ -78,7 +78,7 @@ owner 于 2026-11-06 批准，是 [US-530](US-530-admin-shell-preferences-appear
 - 核心单测：[部件、锁屏、水印、时区](../../../packages/rxdb-admin/src/__tests__/widgets/widgets.spec.ts)、[外壳装配](../../../packages/rxdb-admin/src/__tests__/shell/shell.spec.ts)。
 - 三端组件单测：[React 部件与上下文](../../../packages/rxdb-admin-react/src/__tests__/widgets-context.spec.tsx)和[锁屏](../../../packages/rxdb-admin-react/src/__tests__/palette-lock.spec.tsx)，
   [Vue](../../../packages/rxdb-admin-vue/src/__tests__/widgets-context.spec.ts)，[Angular](../../../packages/rxdb-admin-angular/src/__tests__/widgets-context.spec.ts)。
-- 真实工作台：[外壳验收](../../../rxdb-admin-template/apps/react-e2e/src/admin-shell.spec.ts)（锁屏、忘记密码、语言、水印与页脚）与 [a11y 走查](../../../rxdb-admin-template/apps/react-e2e/src/admin-shell.a11y.spec.ts)。
+- 真实工作台：[外壳验收](../../../rxdb-admin-template/packages/collaboration/e2e/app/admin-shell.spec.ts)（锁屏、忘记密码、语言、水印与页脚）与 [a11y 走查](../../../rxdb-admin-template/packages/collaboration/e2e/app/admin-shell.a11y.spec.ts)。
 
 ## References
 
