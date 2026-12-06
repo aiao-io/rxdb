@@ -45,7 +45,17 @@ async function fixture() {
     await runtime.flush();
     runtime.dispose();
   });
-  const view = { write: vi.fn(), focus: vi.fn(), fit: vi.fn(), clear: vi.fn(), dispose: vi.fn(), cols: 80, rows: 24 };
+  const makeView = () => ({
+    write: vi.fn(),
+    getOutput: vi.fn(() => ''),
+    focus: vi.fn(),
+    fit: vi.fn(),
+    clear: vi.fn(),
+    dispose: vi.fn(),
+    cols: 80,
+    rows: 24
+  });
+  const view = makeView();
   const views: (typeof view)[] = [];
   let runtimeOptions: TerminalRuntimeOptions;
   let viewOptions: { onData(data: string): void; onResize(size: { cols: number; rows: number }): void };
@@ -57,10 +67,7 @@ async function fixture() {
   const createView = vi.fn(async (_host: HTMLElement, options: typeof viewOptions) => {
     viewOptions = options;
     viewCallbacks.push(options);
-    const next =
-      _host.dataset['terminalSessionView'] === 'project' ?
-        { write: vi.fn(), focus: vi.fn(), fit: vi.fn(), clear: vi.fn(), dispose: vi.fn(), cols: 80, rows: 24 }
-      : view;
+    const next = _host.dataset['terminalSessionView'] === 'project' ? makeView() : view;
     views.push(next);
     return next;
   });
@@ -127,6 +134,41 @@ async function projectFixture() {
 }
 
 describe('工作台交互终端', () => {
+  it('从点击事件直接复制当前终端页签的完整输出', async () => {
+    const f = await projectFixture();
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
+    disposers.push(() => writeText.mockRestore());
+    await f.terminal.runProject();
+    f.view.getOutput.mockReturnValue('Shell output');
+    f.views[1]!.getOutput.mockReturnValue('安装失败\nCommand failed with exit code 1');
+    const copy = f.host.querySelector<HTMLButtonElement>('[data-terminal-action="copy"]')!;
+
+    copy.click();
+    expect(writeText).toHaveBeenCalledExactlyOnceWith('安装失败\nCommand failed with exit code 1');
+    await vi.waitFor(() => expect(copy.textContent).toBe('已复制'));
+    f.host.querySelector<HTMLButtonElement>('[data-terminal-session="shell"]')!.click();
+    expect(copy.textContent).toBe('复制');
+    copy.click();
+    expect(writeText).toHaveBeenLastCalledWith('Shell output');
+  });
+
+  it('无输出时提示，剪贴板拒绝时报告原始错误', async () => {
+    const f = await fixture();
+    await f.terminal.show();
+    const denied = new DOMException('Write not allowed', 'NotAllowedError');
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(denied);
+    disposers.push(() => writeText.mockRestore());
+    const copy = f.host.querySelector<HTMLButtonElement>('[data-terminal-action="copy"]')!;
+
+    copy.click();
+    expect(copy.textContent).toBe('无输出');
+    expect(writeText).not.toHaveBeenCalled();
+    f.view.getOutput.mockReturnValue('Error details');
+    copy.click();
+    await vi.waitFor(() => expect(copy.textContent).toBe('复制失败'));
+    expect(f.onError).toHaveBeenCalledExactlyOnceWith(denied);
+  });
+
   it('仅在打开时启动，并只挂载已保存文件；输入输出与尺寸连接真实进程接口', async () => {
     const f = await fixture();
     f.session.edit('main.js', 'draft');

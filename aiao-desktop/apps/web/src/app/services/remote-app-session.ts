@@ -15,7 +15,6 @@ import type { Subscription } from 'rxjs';
 import { failureReason } from '../apps/web-app/web-app-failure';
 import type { AppContextChrome, BindOptions, DesktopAppContext, DesktopNotice } from './app-context';
 import type { ApplicationRuntime } from './application-runtime';
-import type { AppCapabilityRestriction } from './browser-app-support';
 import { WebAppManifest, orbitAllow } from './desktop-apps';
 import type { DesktopWindow } from './desktop-window';
 import { serveGitHubOAuth, supportsGitHubOAuth } from './github-oauth';
@@ -75,8 +74,6 @@ export class RemoteAppSession {
   readonly dragRegions = signal<readonly OrbitDragRegion[]>([]);
   /** 窗口里的提示条：未声明能力、参数非法、超时。 */
   readonly notice = signal<DesktopNotice | null>(null);
-  /** 入口处持续显示的浏览器限制；应用重试仍按当前上下文重新取得。 */
-  readonly restrictions = signal<readonly AppCapabilityRestriction[]>([]);
   /** 桌面画标题栏：应用没隐藏它，或实例还没就绪（加载中与失败时始终画，能拖、能关）。 */
   readonly chrome: Signal<boolean>;
 
@@ -143,7 +140,6 @@ export class RemoteAppSession {
     });
     this.current = context;
     const capabilities = context.capabilities;
-    this.restrictions.set(context.restrictions);
     const { projectId, workspaceName, workspacePath } = win.options;
     if (projectId && !capabilities.includes('workspace')) {
       this.fail(instanceId, new OrbitError('APP_ERROR', '此窗口没有打开指定工作区的权限。'));
@@ -250,7 +246,6 @@ export class RemoteAppSession {
     for (const server of this.servers.splice(0)) server.dispose();
     this.current?.dispose();
     this.current = undefined;
-    this.restrictions.set([]);
     this.binding?.unmount();
     this.binding = undefined;
     if (!reset) return;

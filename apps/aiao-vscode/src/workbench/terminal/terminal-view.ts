@@ -9,6 +9,8 @@ export interface TerminalView {
   readonly cols: number;
   readonly rows: number;
   write(data: string): void;
+  /** 读取当前缓冲区与滚动历史的纯文本。 */
+  getOutput(): string;
   focus(): void;
   fit(): void;
   clear(): void;
@@ -111,6 +113,18 @@ export async function createTerminalView(host: HTMLElement, options: TerminalVie
     },
     write(data) {
       if (!disposed) terminal.write(data);
+    },
+    getOutput() {
+      if (disposed) return '';
+      const buffer = terminal.buffer.active;
+      const parts: string[] = [];
+      for (let row = 0; row < buffer.length; row++) {
+        const line = buffer.getLine(row);
+        if (!line) continue;
+        if (row > 0 && !line.isWrapped) parts.push('\n');
+        parts.push(line.translateToString(true, 0, terminal.cols));
+      }
+      return parts.join('').trimEnd();
     },
     focus() {
       if (!disposed) terminal.focus();

@@ -1322,7 +1322,6 @@ export const DESKTOP_MESSAGES_ZH: Readonly<Record<string, string>> = {
   'error.weather.noCity': '未配置天气城市。',
   'error.weather.timeout': '天气请求超时，请重试。',
   'error.weather.unavailable': '天气设置不可用。',
-  'error.webapp.clipboardReadBlocked': '通过 Aiao Desktop 读取剪贴板已停用：Safari 和 WebKit 会阻止这些请求。',
   'general.about': '关于本机',
   'general.airdrop': '隔空投送与接力',
   'general.dateTime': '日期与时间',

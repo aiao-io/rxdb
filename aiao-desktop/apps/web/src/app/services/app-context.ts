@@ -35,7 +35,7 @@ import { mimeTypeOf } from '../disk/disk-kinds';
 import type { DiskPath } from '../disk/disk-path';
 import { AppContextFiles, FileStamp, appFilesOver, parseVersion, versionOf } from './app-files';
 import { AppNotifications, NotificationContent, NotificationPost, NotificationSource } from './app-notifications';
-import { AppCapabilityRestriction, appCapabilitySupport } from './browser-app-support';
+import { supportedAppCapabilities } from './browser-app-support';
 import { AppContextClipboard, browserClipboard } from './browser-clipboard';
 import { DesktopAppServices } from './desktop-app-services';
 import { DesktopAppId, DesktopAppRegistry } from './desktop-apps';
@@ -127,8 +127,6 @@ export interface AppContextOptions {
   readonly win: DesktopWindow;
   /** 清单与浏览器支持共同决定的实际能力；没有列出的一律 `CAPABILITY_DENIED`。 */
   readonly capabilities: readonly DesktopCapability[];
-  /** 当前浏览器禁用的能力；远程应用入口持续显示其原因。 */
-  readonly restrictions?: readonly AppCapabilityRestriction[];
   /** 应用登记表，`app.open` 只接受其中登记的应用。 */
   readonly apps: DesktopAppRegistry;
   /** 窗口管理。 */
@@ -224,8 +222,6 @@ export class DesktopAppContext implements DesktopHost {
   readonly appId: DesktopAppId;
   /** 实际授予的能力，握手公告与请求授权共用这一份。 */
   readonly capabilities: readonly DesktopCapability[];
-  /** 浏览器的能力限制，独立于短时错误提示。 */
-  readonly restrictions: readonly AppCapabilityRestriction[];
   /** 当前窗口状态；读它的 effect 会随缩放、最小化、前台与标题栏显示变化而重算。 */
   readonly windowState: Signal<DesktopWindowState>;
   /** 当前系统外观；读它的 effect 会随主题、显示模式与强调色变化而重算。 */
@@ -306,7 +302,6 @@ export class DesktopAppContext implements DesktopHost {
     this.appId = win.appId;
     this.instanceId = win.instanceId;
     this.capabilities = options.capabilities;
-    this.restrictions = options.restrictions ?? [];
     this.granted = new Set(this.capabilities);
     this.windowState = computed(() => ({
       platform: PLATFORM,
@@ -751,7 +746,7 @@ export class DesktopAppContexts {
     const apps = this.apps;
     const context = new DesktopAppContext({
       win,
-      ...appCapabilitySupport(win.app),
+      capabilities: supportedAppCapabilities(win.app),
       get apps() {
         return apps();
       },

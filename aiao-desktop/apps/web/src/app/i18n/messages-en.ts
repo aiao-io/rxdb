@@ -1350,8 +1350,6 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'error.weather.noCity': 'No weather city is configured.',
   'error.weather.timeout': 'Weather request timed out. Try again.',
   'error.weather.unavailable': 'Weather settings are unavailable.',
-  'error.webapp.clipboardReadBlocked':
-    'Clipboard reading through Aiao Desktop is disabled: Safari and WebKit block these requests.',
   'general.about': 'About',
   'general.airdrop': 'AirDrop & Handoff',
   'general.dateTime': 'Date & Time',

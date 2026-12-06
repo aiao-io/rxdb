@@ -656,9 +656,6 @@ describe('DesktopAppContexts：创建上下文并把窗口状态与外观的变�
     const { contexts, win } = bound({ capabilities: ['window', 'clipboard:read', 'clipboard:write'], web: true });
     const context = contexts.bind(win);
     expect(context.capabilities).toEqual(['window', 'clipboard:write']);
-    expect(context.restrictions).toEqual([
-      { capability: 'clipboard:read', reason: expect.stringMatching(/disabled.*Safari.*WebKit/) }
-    ]);
     expect(await codeOf(() => context.clipboard.readText())).toBe('CAPABILITY_DENIED');
     expect(readText).not.toHaveBeenCalled();
   });

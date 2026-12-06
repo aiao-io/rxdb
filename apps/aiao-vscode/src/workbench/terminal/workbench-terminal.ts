@@ -35,8 +35,20 @@ export function createWorkbenchTerminal(host: HTMLElement, options: WorkbenchTer
   const { session } = options;
   const document = host.ownerDocument;
   host.classList.add('wb-terminal');
-  host.innerHTML =
-    '<div class="wb-panel-toolbar"><button data-terminal-session="shell" aria-pressed="true">Shell</button><button data-terminal-session="project" aria-pressed="false">项目</button><span data-terminal-status role="status">尚未启动</span><span class="wb-spacer"></span><span data-terminal-servers></span><button data-terminal-action="start" title="启动或重新连接终端" aria-label="启动终端">启动</button><button data-terminal-action="clear" title="清空终端显示" aria-label="清空终端">清空</button><button data-terminal-action="stop" title="停止终端与项目进程" aria-label="停止终端">停止</button></div><div class="wb-terminal-message">打开终端，运行 node、npm 或 pnpm 命令。编辑器保存后同步到终端。</div><div class="wb-terminal-content" data-workbench-terminal></div>';
+  host.innerHTML = `
+    <div class="wb-panel-toolbar">
+      <button data-terminal-session="shell" aria-pressed="true">Shell</button>
+      <button data-terminal-session="project" aria-pressed="false">项目</button>
+      <span data-terminal-status role="status">尚未启动</span>
+      <span class="wb-spacer"></span>
+      <span data-terminal-servers></span>
+      <button data-terminal-action="start" title="启动或重新连接终端" aria-label="启动终端">启动</button>
+      <button type="button" data-terminal-action="copy" title="复制当前终端输出" aria-label="复制终端输出"><span data-terminal-copy-label aria-live="polite">复制</span></button>
+      <button data-terminal-action="clear" title="清空终端显示" aria-label="清空终端">清空</button>
+      <button data-terminal-action="stop" title="停止终端与项目进程" aria-label="停止终端">停止</button>
+    </div>
+    <div class="wb-terminal-message">打开终端，运行 node、npm 或 pnpm 命令。编辑器保存后同步到终端。</div>
+    <div class="wb-terminal-content" data-workbench-terminal></div>`;
   const required = <T extends HTMLElement>(selector: string): T => {
     const element = host.querySelector<T>(selector);
     if (!element) throw new Error(`终端布局缺少 ${selector}`);
@@ -46,6 +58,7 @@ export function createWorkbenchTerminal(host: HTMLElement, options: WorkbenchTer
   const message = required('.wb-terminal-message');
   const content = required('.wb-terminal-content');
   const servers = required('[data-terminal-servers]');
+  const copyLabel = required('[data-terminal-copy-label]');
   let runtime: TerminalRuntime | undefined;
   let view: TerminalView | undefined;
   let projectView: TerminalView | undefined;
@@ -57,6 +70,7 @@ export function createWorkbenchTerminal(host: HTMLElement, options: WorkbenchTer
   let epoch = 0;
   let generation = 0;
   let projectRequest = 0;
+  let copyRequest = 0;
   let disposed = false;
   let exited = false;
   let projectBusy = false;
@@ -84,8 +98,38 @@ export function createWorkbenchTerminal(host: HTMLElement, options: WorkbenchTer
     selectedView()?.focus();
   };
 
+  function resetCopyLabel(): void {
+    copyRequest++;
+    copyLabel.textContent = '复制';
+  }
+
+  async function copyOutput(): Promise<void> {
+    const request = ++copyRequest;
+    try {
+      const text = selectedView()?.getOutput() || (message.hidden ? '' : message.textContent);
+      if (!text) {
+        copyLabel.textContent = '无输出';
+        return;
+      }
+      const clipboard = document.defaultView?.navigator.clipboard;
+      if (!clipboard) throw new Error('当前浏览器无法访问剪贴板');
+      await clipboard.writeText(text);
+      if (request === copyRequest) copyLabel.textContent = '已复制';
+    } catch (cause) {
+      if (request !== copyRequest) return;
+      copyLabel.textContent = '复制失败';
+      options.onError(cause);
+    }
+  }
+
+  function clear(): void {
+    selectedView()?.clear();
+    resetCopyLabel();
+  }
+
   function select(next: TerminalSession): void {
     selected = next;
+    resetCopyLabel();
     for (const button of host.querySelectorAll<HTMLElement>('[data-terminal-session]'))
       button.setAttribute('aria-pressed', String(button.dataset['terminalSession'] === next));
     for (const screen of content.querySelectorAll<HTMLElement>('[data-terminal-session-view]'))
@@ -106,6 +150,7 @@ export function createWorkbenchTerminal(host: HTMLElement, options: WorkbenchTer
   function reset(): void {
     epoch++;
     projectRequest++;
+    resetCopyLabel();
     runtime?.dispose();
     runtime = undefined;
     view?.dispose();
@@ -492,7 +537,8 @@ export function createWorkbenchTerminal(host: HTMLElement, options: WorkbenchTer
     const action = event.target.closest<HTMLElement>('[data-terminal-action]')?.dataset['terminalAction'];
     const current = epoch;
     if (action === 'start') void show().catch(cause => report(current, cause));
-    if (action === 'clear') selectedView()?.clear();
+    if (action === 'copy') void copyOutput();
+    if (action === 'clear') clear();
     if (action === 'stop') void stop().catch(cause => report(current, cause));
   };
   host.addEventListener('click', click);
@@ -506,7 +552,7 @@ export function createWorkbenchTerminal(host: HTMLElement, options: WorkbenchTer
       await runtime?.flush();
     },
     stop,
-    clear: () => selectedView()?.clear(),
+    clear,
     fit: () => selectedView()?.fit(),
     dispose() {
       if (disposed) return;

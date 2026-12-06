@@ -2,10 +2,12 @@ import type { DesktopCapability } from '@aiao/orbit/desktop';
 import { describe, expect, it, vi } from 'vitest';
 
 import { testApps } from '../testing/desktop-apps';
-import { appCapabilitySupport } from './browser-app-support';
+import { supportedAppCapabilities } from './browser-app-support';
 import type { DesktopAppManifest } from './desktop-apps';
 
 const SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/27.2 Safari/605.1.15';
+const SAFARI_IOS = 'Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 Version/27.2 Mobile/15E148 Safari/604.1';
+const CHROME_IOS = 'Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 CriOS/149.0 Mobile/15E148 Safari/604.1';
 const CHROMIUM = 'Mozilla/5.0 AppleWebKit/537.36 Chrome/149.0.0.0 Safari/537.36';
 const FIREFOX = 'Mozilla/5.0 Gecko/20100101 Firefox/149.0';
 
@@ -25,46 +27,36 @@ function remote(
   } as DesktopAppManifest;
 }
 
-describe('appCapabilitySupport', () => {
+describe('supportedAppCapabilities', () => {
   it.each([CHROMIUM, `${CHROMIUM} Edg/149.0`, FIREFOX])('已验证的其他引擎保留清单全部能力：%s', userAgent => {
-    const app = remote();
-    expect(appCapabilitySupport(app, userAgent)).toEqual({
-      capabilities: ['window', 'clipboard:read', 'clipboard:write'],
-      restrictions: []
-    });
+    expect(supportedAppCapabilities(remote(), userAgent)).toEqual(['window', 'clipboard:read', 'clipboard:write']);
   });
 
-  it('WebKit 在集成应用握手前撤下读取能力，保留写入与窗口，并给出可见原因的数据', () => {
-    const app = remote();
-    const support = appCapabilitySupport(app, SAFARI);
-    expect(support.capabilities).toEqual(['window', 'clipboard:write']);
-    expect(support.restrictions).toEqual([
-      { capability: 'clipboard:read', reason: expect.stringMatching(/clipboard reading.*is disabled.*Safari.*WebKit/i) }
-    ]);
-    expect(app.kind === 'web' && app.capabilities).toEqual(['window', 'clipboard:read', 'clipboard:write']);
+  it.each([SAFARI, SAFARI_IOS, CHROME_IOS])(
+    'WebKit 在集成应用握手前撤下读取能力，保留写入与窗口：%s',
+    userAgent => {
+      const app = remote();
+      expect(supportedAppCapabilities(app, userAgent)).toEqual(['window', 'clipboard:write']);
+      expect(app.kind === 'web' && app.capabilities).toEqual(['window', 'clipboard:read', 'clipboard:write']);
+    }
+  );
+
+  it('按清单授予其余能力，空清单默认拒绝', () => {
+    expect(supportedAppCapabilities(remote(['window']), SAFARI)).toEqual(['window']);
+    expect(supportedAppCapabilities(remote([]), SAFARI)).toEqual([]);
   });
 
-  it('同样使用 WebKit 的 iOS 浏览器遵守同一个读取限制', () => {
-    const userAgent = 'Mozilla/5.0 (iPhone) AppleWebKit/605.1.15 CriOS/149.0 Mobile/15E148 Safari/604.1';
-    expect(appCapabilitySupport(remote(), userAgent).capabilities).toEqual(['window', 'clipboard:write']);
-  });
-
-  it('不声明读取的应用没有无关的限制提示，空清单仍然默认拒绝', () => {
-    expect(appCapabilitySupport(remote(['window']), SAFARI)).toEqual({ capabilities: ['window'], restrictions: [] });
-    expect(appCapabilitySupport(remote([]), SAFARI)).toEqual({ capabilities: [], restrictions: [] });
-  });
-
-  it('限制只针对集成应用的宿主读取，不撤销内置应用能力，也不给系统入口授予能力', () => {
+  it('内置应用保留清单能力，系统入口的能力列表为空', () => {
     const apps = testApps();
     const builtin = { ...apps.notes, capabilities: ['clipboard:read'] } as DesktopAppManifest;
-    expect(appCapabilitySupport(builtin, SAFARI)).toEqual({ capabilities: ['clipboard:read'], restrictions: [] });
-    expect(appCapabilitySupport(apps.launchpad, SAFARI)).toEqual({ capabilities: [], restrictions: [] });
+    expect(supportedAppCapabilities(builtin, SAFARI)).toEqual(['clipboard:read']);
+    expect(supportedAppCapabilities(apps.launchpad, SAFARI)).toEqual([]);
   });
 
   it('默认从当前 navigator 识别环境，不尝试读取或探测用户剪贴板', () => {
     const readText = vi.fn();
     vi.stubGlobal('navigator', { userAgent: SAFARI, clipboard: { readText } });
-    expect(appCapabilitySupport(remote()).capabilities).not.toContain('clipboard:read');
+    expect(supportedAppCapabilities(remote())).toEqual(['window', 'clipboard:write']);
     expect(readText).not.toHaveBeenCalled();
   });
 });

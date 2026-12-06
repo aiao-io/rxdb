@@ -9,6 +9,7 @@ const fake = vi.hoisted(() => ({
   dispose: vi.fn(),
   fit: vi.fn(),
   disposeAddon: vi.fn(),
+  lines: [] as { text: string; wrapped?: boolean }[],
   cols: 80,
   rows: 24,
   input: undefined as ((data: string) => void) | undefined,
@@ -21,6 +22,17 @@ vi.mock('@xterm/xterm', () => ({
     write = fake.write;
     focus = fake.focus;
     clear = fake.clear;
+    buffer = {
+      active: {
+        get length() {
+          return fake.lines.length;
+        },
+        getLine(row: number) {
+          const line = fake.lines[row];
+          return line ? { isWrapped: line.wrapped ?? false, translateToString: () => line.text } : undefined;
+        }
+      }
+    };
     get cols() {
       return fake.cols;
     }
@@ -70,6 +82,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   fake.cols = 80;
   fake.rows = 24;
+  fake.lines = [];
   fake.input = undefined;
   fake.resize = undefined;
   disconnected = vi.fn();
@@ -106,6 +119,23 @@ async function fixture(width = 640, height = 180) {
 }
 
 describe('交互终端视图', () => {
+  it('读取纯文本和滚动历史，拼回自动换行并保留命令输出中的空行和缩进', async () => {
+    fake.lines = [
+      { text: '$ pnpm run dev' },
+      { text: '' },
+      { text: 'Error: Cannot find ' },
+      { text: 'module @rolldown/binding-', wrapped: true },
+      { text: 'wasm32-wasi', wrapped: true },
+      { text: '    at 启动' },
+      { text: '' },
+      { text: '' }
+    ];
+    const { view } = await fixture();
+    expect(view.getOutput()).toBe('$ pnpm run dev\n\nError: Cannot find module @rolldown/binding-wasm32-wasi\n    at 启动');
+    view.dispose();
+    expect(view.getOutput()).toBe('');
+  });
+
   it('原样转发 ANSI 输出、中文输入与 Ctrl+C，不解释命令', async () => {
     const { host, view, onData } = await fixture();
     view.write('\u001b[31mfailed\u001b[0m\r\n');
