@@ -11,3 +11,5 @@
 2026-12-05 将 LAN 终端探针改为 xterm `Terminal.onRender`，等待远程 shell 就绪并分别配对 30 个按键与 30 行命令输出。真实 Docker PTY 同机回环 P95 为 34.33／21.02 ms，通过 300 ms 门槛。故意将输出起算点提前 400 ms 的对照中，输出 P95 为 419.88 ms，命令退出 1。AC#7 仍需异机局域网实测。[原始样本与校时](../evidence/2026-12-05/lan-latency-loopback-onrender.json)
 
 2026-12-05 聚合失败后对齐浏览器发出的 WebSocket 帧与实际 PTY 回显：命令发送完整，Alpine BusyBox 1.37.0 在标准光标位置应答与 Ctrl+方向键共用前缀时误丢首段。对照用等价坐标 `CSI 01;5R` 保住首条命令；只对远程终端这一个坐标接管应答。旧包浏览器断言失败、真实 xterm 与会话单测已通过。新版 `main-PXDCIVA2.js` 对实际本机 Docker PTY 连续三轮复验，每轮三个测试均过；重启后旧容器被回收、新配对可输入。每轮各 30 次样本，按键／输出到 xterm 渲染的 P95 分别为 33.93/16.65；33.84/17.83；33.17/16.84 ms。按键从浏览器 keydown 算起，输出从网关接收原始字节算起（包含浏览器接收前的本机传输）。不替代异机验收。[定位与红绿证据](../evidence/2026-12-05/terminal-cursor-and-dock-focus-regression.json)
+
+2026-12-06 用当前入口 `main-6JRYQMC3.js` 复验，包含真实 Docker 的浏览器终端测试 3/3、无跳过；30 次按键／输出样本的渲染 P95 为 47.81/33.98 ms，旧容器回收且原地址可重新配对。不是异机结果。[当前候选回执](../evidence/2026-12-06/current-web-candidate-targeted-verification.json)。

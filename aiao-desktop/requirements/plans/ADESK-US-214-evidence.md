@@ -35,3 +35,5 @@ AC#17 已验证本地工作树入口、克隆窗口和两个登记分支的离�
 `main-5RXSB3KH.js` 的实际工作树复验也通过 AC#14：等待提示可见，仅 Fetch 后仍在原 HEAD 并保留两条回显；Pull 后本地提交树的修改摘要、删除与干净工作树均匹配，桌面行与编辑器注入归属清空，README 草稿保留。验收行已关闭，AC#12 双机计时和阶段 C 依赖不因此关闭。[同指纹复验](../evidence/2026-12-05/aiao-code-lan-editor-phase-trace.json)
 
 AC#14 已用桌面和 Aiao Code 的正式构建、真实网关与独立的 Git 工作树复验：看到等待提示后仅 Fetch，本地 HEAD 与回显不变；手动 Pull 后，按本地提交树核对修改与删除，清理覆盖行和编辑器注入，不影响无关草稿。[双构建复验](../evidence/2026-12-05/aiao-code-lan-editor-phase-trace.json)。AC#12 仍需真实双机校时采样，阶段 C 的依赖保持不变。
+
+2026-12-06 用当前入口 `main-6JRYQMC3.js` 与正式 Workbench 构建重新执行，宿主页联验 5/5。仅 Fetch 的两个回显路径与原 HEAD、手动 Pull 后的新 HEAD 均已留存；桌面行、编辑器回显归属和无关未保存草稿分别核对。不关闭 AC#12 或阶段 C 的依赖。[当前候选回执](../evidence/2026-12-06/current-web-candidate-targeted-verification.json)。
