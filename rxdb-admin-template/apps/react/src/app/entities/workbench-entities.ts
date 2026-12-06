@@ -36,8 +36,8 @@ export const SPACE_ACCESS = validateWorkbenchDeclarations(REGISTERED, appConfig.
  * 注册清单：工作台实体的唯一声明（ADMIN-US-246），注册即进工作台，没有「仅本机」。资产样例与 planning 夹具（ADMIN-US-101）。
  *
  * @remarks 工作台副本（`rxdb/team-database.ts`）注册的实体、数据模式清单 `schema/collaboration-schema.json`（三端
- * `schema-manifest.spec.ts` 核对）与工作台侧栏的实体菜单都从这份清单派生；本机工作台库（`rxdb/setup_rxdb.ts`，下线之前）
- * 同样注册它们。导航只给出 `app.config.json` 的 `visibleNamespaces` 里的命名空间，按命名空间与名称排序（见 `entity-registry.ts`）。
+ * `schema-manifest.spec.ts` 核对）、工作台侧栏的实体菜单与概览的统计卡都从这份清单派生（本机工作台库已下线，ADMIN-US-267）。
+ * 导航只给出 `app.config.json` 的 `visibleNamespaces` 里的命名空间，按命名空间与名称排序（见 `entity-registry.ts`）。
  * 接入一组新业务见产品 README「接入一组新业务」。
  */
 export const ENTITIES = REGISTERED;

@@ -18,7 +18,7 @@
 
 保留各端的默认数据库名、偏好前缀和旧偏好迁移。三端沿用迁入产品前各自的数据标识（D-07），取值在各端 `app.config.json`：React 为 `admin-workbench` / `aiao.workbench`，Angular 为 `admin-workbench-ng` / `aiao.workbench.angular`，Vue 为 `admin-workbench-vue` / `aiao.workbench.vue`；三端部署在同一站点时互不读写对方的本机库与偏好。下文的 `admin-workbench` 泛指各端的默认库名。新业务改名意味着使用另一份本机数据，不自动迁移原库。更换既有数据标识须另设迁移故事。ADMIN-US-222 起，`admin-workbench` 是按账号身份派生库名的基础名，旧的设备共用库直接弃用（见 [D-11](#d-11supabase-接入走平台标准层) 第 4 条）。
 
-当前数据库组合固定为 sqlite-wasm 主线程 + IndexedDB，见 [setup_rxdb](../apps/react/src/app/rxdb/setup_rxdb.ts)。搜索依赖 FTS5，备份恢复有后端组合限制；适配器选择不是本批次模板配置选项。
+当前数据库组合固定为 sqlite-wasm 主线程 + IndexedDB，见 `setup_rxdb`（随 ADMIN-US-267 删除）。搜索依赖 FTS5，备份恢复有后端组合限制；适配器选择不是本批次模板配置选项。
 
 ## D-04：模板扩展先验证实际路径
 

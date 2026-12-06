@@ -48,7 +48,7 @@
 
 ### T04 · P1 · 最近活动的大日志量查询成本
 
-原实现：[dashboard-activity-source.ts](../../apps/react/src/app/pages/dashboard-activity-source.ts) 通过 `findAll` 全量读取，再由 [dashboard-model.ts](../../apps/react/src/app/pages/dashboard-model.ts) 聚合后取五项。现已使用覆盖索引与 SQLite 操作单元聚合，只向 JS 返回五行；数据库内部仍扫描匹配索引，不代表只扫描五条日志。
+原实现：`dashboard-activity-source.ts`（随 ADMIN-US-267 删除） 通过 `findAll` 全量读取，再由 `dashboard-model.ts`（随 ADMIN-US-267 删除） 聚合后取五项。现已使用覆盖索引与 SQLite 操作单元聚合，只向 JS 返回五行；数据库内部仍扫描匹配索引，不代表只扫描五条日志。
 
 - [x] 先测量千条、万条、十万条日志下的读取行数、查询与聚合耗时、页面可交互时间和内存，建立三端可比较的基线，再确定预算及优化方案。
 - [x] 评估按操作单元读取或分批读取的方案；必须保留事务边界、同毫秒排序、当前分支隔离、撤销及重做失效状态。

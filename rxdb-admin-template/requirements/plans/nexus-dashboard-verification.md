@@ -8,9 +8,9 @@
 
 | 行为                                                                 | 实现或测试入口                                                                                                                                | 证据层级       |
 | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| 三类真实资产统计、总数、空库和快捷跳转                               | [数据契约](../../apps/react/src/app/pages/dashboard-model.ts)、[Dashboard 浏览器场景](../../packages/collaboration/e2e/app/dashboard.spec.ts) | 单测 / 浏览器  |
-| 最近五个操作单元、时间与 changeId 排序、事务聚合、撤销及重做失效状态 | [数据契约测试](../../apps/react/src/app/pages/dashboard-model.spec.ts)                                                                        | 单测           |
-| 当前分支与资产实体过滤、分支变更重查、加载和错误、取消订阅           | [持久化活动查询测试](../../apps/react/src/app/pages/dashboard-activity-source.spec.ts)                                                        | 单测           |
+| 三类真实资产统计、总数、空库和快捷跳转                               | `数据契约`（随 ADMIN-US-267 删除）、[Dashboard 浏览器场景](../../packages/collaboration/e2e/app/dashboard.spec.ts) | 单测 / 浏览器  |
+| 最近五个操作单元、时间与 changeId 排序、事务聚合、撤销及重做失效状态 | `数据契约测试`（随 ADMIN-US-267 删除）                                                                        | 单测           |
+| 当前分支与资产实体过滤、分支变更重查、加载和错误、取消订阅           | `持久化活动查询测试`（随 ADMIN-US-267 删除）                                                        | 单测           |
 | 创建、更新、删除活动及刷新保留                                       | [Dashboard 浏览器场景](../../packages/collaboration/e2e/app/dashboard.spec.ts)                                                                | 浏览器         |
 | 英文操作与实体显示名、日期格式、375px 无横向溢出                     | [Dashboard 浏览器场景](../../packages/collaboration/e2e/app/dashboard.spec.ts)                                                                | 浏览器         |
 | 空库及有活动数据时 axe 零违规                                        | [工作台无障碍测试](../../packages/collaboration/e2e/app/workbench.a11y.spec.ts)                                                               | 浏览器         |
