@@ -4,6 +4,8 @@
 
 **当前 Mac 实机交接**：使用 `6ecd2ebc3` 的 Web 入口 `main-RPPY4NCI.js` 打包的 [macOS arm64 `0.1.2`](../evidence/2026-12-06/macos-offline-kit-maps-streamline-candidate.json)。已通过严格 ad-hoc 整包校验及内嵌资源核对，测试 HOME 仍为空。[Mac 整机断网步骤](macos-native-acceptance-kit.md) · [Windows 实机步骤及对应安装器指纹](windows-native-acceptance-kit.md)。不要混用同版本的历史候选。
 
+2026-12-06 补齐 AC#4 的启动资源故障分支：入口脚本或原生后端模块无法加载时，中英文提示可用键盘重试。Chromium 以安装版来源和原生 CSP 复验，恢复资源后原地址重试，不进入浏览器工作区、不提供擦除入口；普通 Web 不显示安装版提示。本机独立系统 WKWebView 在 `tauri://localhost` 也复现两条故障与同地址重试；探针没有 Tauri IPC，资源恢复后按预期显示安装版工作区不可用。预留安装包未替换，后台白窗、整机离线和正式安装仍待实测。[正反例与构建指纹](../evidence/2026-12-06/native-startup-resource-recovery.json)
+
 2026-12-02 在 macOS 27.2.1 的系统 WKWebView 中，通过回环 HTTP 和 `tauri://localhost` 分别加载同一份正式网页。两个来源都能在 Finder 新建文件夹并改名，退出宿主后重开能够读回。自定义协议缺少终端所需的 `SharedArrayBuffer`。安装包、签名与 macOS / Windows 安装冒烟待验收。[回环 HTTP 结果](../evidence/2026-12-02/native-wk-desktop.json) · [自定义协议结果](../evidence/2026-12-02/native-wk-desktop-custom-scheme.json)
 
 同日将上述正式构建打入 Tauri 调试 `.app`，从应用包启动两次。首次启动在 Finder 创建 `Native Tauri Probe`，第二次进程启动后读回，两个进程均以 0 退出。实测 Tauri 2.12.5、CLI 2.12.6、macOS arm64。正式签名、公证和 Windows 实机安装继续验收。[Tauri 应用包实测](../evidence/2026-12-02/native-tauri-app-launch.json)

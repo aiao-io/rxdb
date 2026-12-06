@@ -66,6 +66,8 @@ macOS 发行构建已隔离每次运行的 Cargo 缓存，并在编译与打包�
 
 [真实旧库落盘复核](../evidence/2026-12-06/macos-real-cross-schema-directory-preservation.json)还核对了迁移前后的 186 条原文件及目录记录；[文件体对账](../evidence/2026-12-06/macos-real-cross-schema-file-body-preservation.json)核对了 95 个非出厂例外的旧文件体。两次复核使用历史停机副本，没有证明界面读回及正常退出。随后用另一份真实旧库完成了[本机原生升级、界面读回和两次正常退出](../evidence/2026-12-06/macos-real-cross-schema-gui-and-clean-exit.json)：原库与两份旧文稿保留，重开仍在同一代际，浅色未变。重开窗口在后台曾白屏，激活后才显示登录；不是无条件首启通过，也未触碰独立的空白离线 HOME。
 
+[安装版启动资源故障回放](../evidence/2026-12-06/native-startup-resource-recovery.json)通过 Chromium 和本机独立系统 WKWebView：入口脚本或原生后端模块加载失败时，可以在原地址重试，不切到网页版。没有更换现有安装候选，也没有把这项回归计为后台白窗修复或整机离线首启。
+
 ## 剩余验收顺序
 
 1. **当前 Mac**：用已暂存的 arm64 `0.1.2` 候选，在整机断网下从空工作区首启、保存文稿、正常退出，再断网重开并读回。同机即可，不要求第二台 Mac。Web 回环和主进程禁网是另外两项证据，不能替代这里的整机断网。已通过的跨 schema 读回与退出使用另一份 HOME，不占用空工作区。
