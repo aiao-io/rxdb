@@ -177,6 +177,8 @@ test(
       expect(visible).not.toContain(merger.email);
       await expect(role.getByTestId('audit-entry-details')).not.toHaveAttribute('open', '');
       await expect(role.getByTestId('audit-entry-details').locator('dl')).toHaveCount(0);
+      // 用词与契约 C07「词汇」一致：上面逐条核对了分支、主干、首次推送、退出工作台与角色名的写法，整页再按术语表走查一遍停用说法
+      await expectNoRetiredTerms(side, uiLanguage());
     }
     // 一键合并的合并追溯：合并人、主干版本的合并人与他在分支上的版本同样写写入时记下的脱敏邮箱并标「已离开」，不写短标识
     const landed = entryOf(page, 'merge_branch');
@@ -773,6 +775,154 @@ test(
       await expect(page.locator('[data-testid="audit-entry"][data-registered="false"]')).toHaveCount(0);
       if (key === 'workbench' || key === 'members') await expect(auditEntries(page)).not.toHaveCount(0);
     }
+    await expectNoRetiredTerms(page, uiLanguage());
+  }
+);
+
+/** 一条分支此刻的状态修订号（改名、归档、恢复与删除要带它）。 */
+async function branchRevisionOf(page: Page, fixture: RoleFixture, taskId: string) {
+  const [row] = await rows<{ state_revision: number }>(
+    page,
+    fixture,
+    `admin_tasks?${scope(fixture.workbench)}&id=eq.${taskId}&select=state_revision`
+  );
+  expect(row, `分支 ${taskId}`).toBeDefined();
+  return row!.state_revision;
+}
+
+test(
+  '主干保护、分支状态与审核（AC#2）：主干保护由需要审核改为多级审批写明改前与改后的档；分支的归档、恢复与删除写明分支名；送审、退回修改（写明理由）、撤销阻塞意见（写明审核者与理由）与批准写明变更请求；逐个类别筛选，这些条目都归在所选类别下、都是可读的句子而不是内部动作名',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request);
+    const { admin, editor: author, reviewer } = fixture.accounts;
+    const space = fixture.workbench;
+    await login(page, admin);
+    await enterWorkbench(page);
+    const authorSide = await accountContext(browser, baseURL, author);
+    await enterWorkbench(authorSide.page);
+    // 作者推送一条分支，归档、恢复后删除（ADMIN-US-253 的三条状态命令，只有所有者能发）
+    const shelved = '审计用的旧分支';
+    const { taskId } = await pushedElsewhere(authorSide.page, fixture, author.id, shelved, insertCategory('旧分支'));
+    for (const type of ['archive_task', 'restore_task', 'delete_task'] as const)
+      await act(authorSide.page, space, {
+        type,
+        taskId,
+        expectedRevision: await branchRevisionOf(authorSide.page, fixture, taskId)
+      });
+    // 作者推送另一条分支并送审；审核者退回修改，管理员撤销这条阻塞意见，审核者随后批准
+    const title = '审计用的送审';
+    const submitted = await pushedElsewhere(authorSide.page, fixture, author.id, title, insertCategory('送审'));
+    const prId = randomUUID();
+    const receipt = await act(authorSide.page, space, {
+      type: 'submit',
+      id: prId,
+      taskId: submitted.taskId,
+      title,
+      description: '',
+      expectedSource: submitted.source
+    });
+    await authorSide.context.close();
+    const reviewerSide = await accountContext(browser, baseURL, reviewer);
+    await enterWorkbench(reviewerSide.page);
+    const verdict = async (decision: 'approve' | 'request_changes', reason: string) =>
+      act(reviewerSide.page, space, {
+        type: 'review',
+        prId,
+        candidateId: String(receipt['candidateId']),
+        expectedSource: submitted.source,
+        decision,
+        reason,
+        expectedRevision: await reviewRevisionOf(page, fixture, prId, reviewer.id)
+      });
+    await verdict('request_changes', '数量要再核对');
+    await act(page, space, {
+      type: 'dismiss',
+      prId,
+      reviewerId: reviewer.id,
+      reason: '已与作者核对数量',
+      expectedRevision: await reviewRevisionOf(page, fixture, prId, reviewer.id)
+    });
+    await verdict('approve', '');
+    await reviewerSide.context.close();
+    // 管理员把主干保护由需要审核（夹具的初始档）改为多级审批
+    const { policy } = await state(page, fixture, space);
+    await act(page, space, {
+      type: 'policy',
+      stages: [
+        { id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] },
+        { id: 'second', name: '复核', minimum: 1, reviewers: [], after: ['review'] }
+      ],
+      expectedVersion: policy.version
+    });
+
+    await openAudit(page);
+    // 主干保护变更：工作台类别，写明改前与改后的档
+    const protection = entryOf(page, 'policy');
+    await expect(protection).toHaveCount(1);
+    await expect(protection).toHaveAttribute('data-category', 'workbench');
+    const change = `${t('需要审核')} → ${t('多级审批')}`;
+    await expect(protection.getByTestId('audit-entry-change')).toHaveText(change);
+    await expect(protection).toContainText(t('{v0}：{v1}', { v0: t('修改了主干保护'), v1: change }));
+    await expect(protection.getByTestId('audit-entry-actor')).toHaveText(admin.email);
+    // 分支的归档、恢复与删除：分支类别，写明分支名，操作者是所有者
+    const expected = {
+      archive_task: { category: 'branches', text: t('归档了分支 {v0}', { v0: shelved }), actor: author.email },
+      restore_task: { category: 'branches', text: t('恢复了分支 {v0}', { v0: shelved }), actor: author.email },
+      delete_task: { category: 'branches', text: t('删除了分支 {v0}', { v0: shelved }), actor: author.email },
+      // 送审与撤销阻塞意见：变更请求与审核类别
+      submit: { category: 'requests', text: t('送审了变更请求 {v0}', { v0: title }), actor: author.email },
+      dismiss: {
+        category: 'requests',
+        text: t('撤销了 {v1} 在变更请求 {v0} 上的阻塞意见，理由：{v2}', {
+          v0: title,
+          v1: reviewer.email,
+          v2: '已与作者核对数量'
+        }),
+        actor: admin.email
+      }
+    } as const;
+    for (const [action, entry] of Object.entries(expected)) {
+      const shown = entryOf(page, action);
+      await expect(shown, action).toHaveCount(1);
+      await expect(shown, action).toHaveAttribute('data-registered', 'true');
+      await expect(shown, action).toHaveAttribute('data-category', entry.category);
+      await expect(shown, action).toContainText(entry.text);
+      await expect(shown.getByTestId('audit-entry-actor'), action).toHaveText(entry.actor);
+    }
+    // 审核结论（新的在上）：先批准，再是退回修改（写明理由），都由审核者给出
+    const reviews = entryOf(page, 'review');
+    await expect(reviews).toHaveCount(2);
+    await expect(reviews).toContainText([
+      t('批准了变更请求 {v0}', { v0: title }),
+      t('把变更请求 {v0} 退回修改，理由：{v1}', { v0: title, v1: '数量要再核对' })
+    ]);
+    for (const review of await reviews.all()) {
+      await expect(review).toHaveAttribute('data-category', 'requests');
+      await expect(review.getByTestId('audit-entry-actor')).toHaveText(reviewer.email);
+    }
+    // 没有一条只显示内部动作名（未登记的事件才把动作名放在 code 里）
+    for (const action of [...Object.keys(expected), 'policy', 'review'])
+      await expect(entryOf(page, action).locator('code'), action).toHaveCount(0);
+    await expect(page.locator('[data-testid="audit-entry"][data-registered="false"]')).toHaveCount(0);
+    // 逐个类别筛选：这些条目都在所选类别下出现，列表里没有别的类别的条目
+    const within = {
+      workbench: ['policy', 'bootstrap'],
+      branches: ['archive_task', 'restore_task', 'delete_task'],
+      requests: ['submit', 'review', 'dismiss']
+    } as const;
+    const { category } = auditFilters(page);
+    for (const [key, actions] of Object.entries(within)) {
+      await category.selectOption(key);
+      await expect(page).toHaveURL(new RegExp(`[?&]category=${key}`));
+      await expect(page.locator(`[data-testid="audit-entry"]:not([data-category="${key}"])`)).toHaveCount(0, {
+        timeout: 15_000
+      });
+      for (const action of actions) await expect(entryOf(page, action).first(), `${key} ${action}`).toBeVisible();
+    }
+    await expect(entryOf(page, 'review')).toHaveCount(2);
+    await expect(entryOf(page, 'dismiss')).toContainText(expected.dismiss.text);
     await expectNoRetiredTerms(page, uiLanguage());
   }
 );
