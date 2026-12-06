@@ -126,19 +126,23 @@ async function approvalsOn(page: Page, fixture: RoleFixture, prId: string) {
   );
 }
 /**
- * 变更请求页上没有翻译的界面文字：用户录入的内容（`data-user-content`）不算；英文界面里不能有汉字，两种语言里都不能留下 `{v0}` 这样的占位符。
+ * 变更请求页上没有翻译的界面文字：用户录入的内容（`data-user-content`）不算，与界面文案拼在同一个文字节点里的用户数据（`data`：分支名、
+ * 标题、评论，以及主干保护里的阶段名——阶段名是管理员录入的配置）先去掉；英文界面里不能有汉字，两种语言里都不能留下 `{v0}` 这样的占位符。
  */
-async function untranslated(page: Page, english: boolean): Promise<string[]> {
-  return page.getByTestId('pr-detail').evaluate((root, english) => {
-    const texts: string[] = [];
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const text = node.textContent?.trim() ?? '';
-      if (!text || node.parentElement?.closest('[data-user-content]')) continue;
-      if (/\{v\d+\}/.test(text) || (english && /[\u4e00-\u9fff]/.test(text))) texts.push(text);
-    }
-    return texts;
-  }, english);
+async function untranslated(page: Page, english: boolean, data: readonly string[]): Promise<string[]> {
+  return page.getByTestId('pr-detail').evaluate(
+    (root, { english, data }) => {
+      const texts: string[] = [];
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = data.reduce((rest, value) => rest.split(value).join(''), node.textContent?.trim() ?? '');
+        if (!text || node.parentElement?.closest('[data-user-content]')) continue;
+        if (/\{v\d+\}/.test(text) || (english && /[\u4e00-\u9fff]/.test(text))) texts.push(text);
+      }
+      return texts;
+    },
+    { english, data }
+  );
 }
 /** 列表与页面上「标题 · 待审核」那一项。 */
 const reviewing = (title: string) => `${title} · ${t('待审核')}`;
@@ -430,7 +434,8 @@ test(
     await page.keyboard.press('Enter');
     await expect(merge).not.toHaveAttribute('aria-disabled', 'true', live);
     await expect(page.locator('#merge-condition-stages')).toHaveAttribute('data-state', 'met');
-    expect(await untranslated(page, testInfo.project.name.endsWith('-en'))).toEqual([]);
+    const english = testInfo.project.name.endsWith('-en');
+    expect(await untranslated(page, english, [request.title, '请补上采购单号', '审核'])).toEqual([]);
     expect((await prRow(page, fixture, request.id)).status).toBe('review');
     await authorSide.context.close();
   }
