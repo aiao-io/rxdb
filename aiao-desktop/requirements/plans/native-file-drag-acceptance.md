@@ -20,6 +20,12 @@ codesign --verify --deep --strict "$APP" && \
 env -i HOME="$TEST_HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin "$APP/Contents/MacOS/aiao-desktop"
 ```
 
+Windows 使用同一 Web 构建的[独立 x64 NSIS 候选](../evidence/2026-12-06/windows-native-drag-candidate.json)。安装器、解包应用和包内拖出模块已核对，未在 Windows 执行，候选不带 Authenticode。把本地 `dist/aiao-desktop/windows-native-drag-15ad5e31d/` 中的安装器复制到已获准的 Windows x64 测试机。在独立测试账户的 PowerShell 对照仓库回执中的 `installer.sha256`，一致才进入安装和系统拖放验收；不要用它替换旧的生命周期 ZIP，不改系统签名或执行策略。
+
+```powershell
+Get-FileHash -LiteralPath '.\Aiao Desktop Workspace Test_0.1.2_x64-setup.exe' -Algorithm SHA256
+```
+
 ## 操作和预期
 
 | 场景         | 操作                                                                                                     | 通过条件                                                                                   |

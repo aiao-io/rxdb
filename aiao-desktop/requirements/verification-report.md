@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 Windows 原生拖出候选包体核验
+
+从固定 `15ad5e31d` 的 `main-KGZ43KY7.js` 交叉构建了[独立 Windows x64 拖出候选](evidence/2026-12-06/windows-native-drag-candidate.json)，已存放到仓库本地 `dist/aiao-desktop/windows-native-drag-15ad5e31d/`。核对 NSIS 安装器摘要和解包后的 x64 应用，确认存在拖出 IPC 标识，内嵌 Web 入口、样式和按需拖出块 `chunk-FwmZu8aO.js` 与 Mac 候选同源且已核对字节；旧生命周期 ZIP 摘要未变。此次仅构建及核验包体，不代表 Windows 安装、文件资源管理器实测、签名或正式分发通过。
+
 ## 2026-12-06 本机 Chrome 真游戏与 CI 信号路径复验
 
 固定 `15ad5e31d` 的 Web 入口 `main-KGZ43KY7.js`，使用干净提交 `77db7ca47` 与本机安装的无头 Chrome `158.0.8127.108`：`game` 真实路径 **17/17**、零重试（61.8 秒）。确认真实游戏进入标题画面；最小化、还原、锁屏和睡眠由桌面控件触发，脚本只读取游戏桥和帧计数。另一次同通道以 `E2E_GAME_STANDIN=1` 先启动真游戏、再用替身读宿主生命周期信号，**17/17**、零重试；替身结果不计真帧证据。E2E 工具 lint 零警告，测试串行 **120/120**；首次并行跑有一个未修改的冷启动 CLI 子进程超时，未改超时限制。没有改变默认浏览器或游戏资源，不代表 Playwright 自带 Chromium 或完整产品门禁通过，也未验收物理 GPU 或指针锁定。[逐轮取证](evidence/2026-12-06/saltline-installed-chrome-acceptance.json)。
