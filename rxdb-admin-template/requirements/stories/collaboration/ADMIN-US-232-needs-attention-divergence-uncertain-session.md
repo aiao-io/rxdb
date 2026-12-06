@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-232
 title: 需要处理：分叉、结果不确定与会话过期
-status: Backlog
+status: In Progress
 priority: High
 epic: ADMIN-EPIC-006
 created: 2026-11-29

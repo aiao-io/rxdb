@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-231
 title: 我的修改：未推送的记录、待拉取的版本与需要处理
-status: Backlog
+status: In Progress
 priority: High
 epic: ADMIN-EPIC-006
 created: 2026-11-29
