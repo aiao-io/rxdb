@@ -1,5 +1,11 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 完整 Chromium 定向回归与 Finder 隐藏复验
+
+固定同一 Web 与 Aiao Code 产物，干净 `326e432c5` 在完整 Chromium 定向 **4/5**、零重试：文档、磁盘终端、触屏菜单和真实游戏通过；唯一失败是外壳的「隐藏 Finder 的所有窗口」。原检查在固定等待后只取一次快照，未证明隐藏的是原来的两扇窗口。
+
+`f662385f1` 改为等待两扇窗口就绪、记录身份，点击真实菜单后等待同一对窗口都进入最小化并实际隐藏；缺失、替换或多出的窗口不能通过。用同一 Web 产物单组复验，完整 Chromium 与默认无头 Shell 的 `shell-interaction` 均零重试通过，无页面错误；工具单测 **125/125**、lint 零警告。未用单组复验改写原五组的失败回执，不代表产品总门禁。[逐轮取证](evidence/2026-12-06/full-chromium-finder-hide-recheck.json)。
+
 ## 2026-12-06 同版本 Playwright 两种无头浏览器对照
 
 冻结 `15ad5e31d` 的 `main-KGZ43KY7.js` 与真游戏文件。Playwright 默认无头 Shell `159.0.8154.6` 在独立游戏诊断的 **180 秒**启动等待也未完成：桌面页面可见且聚焦，日志有 `ReadPixels` 停顿及并行着色器编译扩展不可用的警告，GPU 进程采样见 SwiftShader；不能由此认定某个着色器是根因。使用同版本完整 Chromium（`--channel=chromium`）和干净 `929a36245` 运行同一个 `game` 冒烟检查组，真游戏 **17/17**、零重试（90.7 秒），进入标题且观察到真实帧，四项桌面生命周期检查通过。未改游戏字节、等待门限、默认浏览器或断言；不是完整产品门禁、物理 GPU 或指针锁定验收。E2E 工具测试 **121/121**、lint 零警告。[对照取证](evidence/2026-12-06/saltline-playwright-browser-comparison.json)。
