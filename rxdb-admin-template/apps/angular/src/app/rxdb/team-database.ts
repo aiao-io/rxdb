@@ -1,6 +1,7 @@
 import { RxDB, type RxDBIdentity } from '@aiao/rxdb';
 import type { SqliteOptions } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
+import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
 import { teamDatabaseOptions, type TeamDatabaseOpenOptions, type TeamScope } from '@rxdb-admin-template/collaboration';
 import { appConfig } from '../app-config';
 import { ENTITIES } from '../entities/workbench-entities';
@@ -19,8 +20,8 @@ import { ENTITIES } from '../entities/workbench-entities';
  *   所以每次调用都克隆一份新的；
  * - 本地适配器与匿名工作台相同（sqlite-wasm，主线程 + IndexedDB），库级同步关闭、实体只存本地：团队库的数据只经协作命令交换，
  *   远端（Supabase）只用来核对身份、读授权快照，由协作包以全局会话的客户端登记；
- * - 只装 history 插件（切分支与从提交建分支依赖它）。working-tree 由协作包在连接前装上；搜索与活动索引是匿名工作台
- *   自己的功能，团队库不装。
+ * - 装 history 插件（切分支与从提交建分支依赖它）与全文搜索插件（ADMIN-US-247，参数与本机库相同；协作包要求不装时不装，见
+ *   `TeamDatabaseOpenOptions.search`）。working-tree 由协作包在连接前装上；活动索引只在本机库里，工作台的概览不显示最近活动。
  *
  * 这里既不调用 `init()` 也不调用 `connect()`：带系统贡献的插件必须在 `init()` 之前登记，协作包要先装上 working-tree。
  *
@@ -31,7 +32,9 @@ import { ENTITIES } from '../entities/workbench-entities';
  */
 export function createTeamDatabase(scope: TeamScope, identity: RxDBIdentity, options?: TeamDatabaseOpenOptions): RxDB {
   const database = new RxDB(teamDatabaseOptions(appConfig.dbName, scope, identity, ENTITIES, 'sqlite-wasm', options));
-  return database.use(rxDBPluginHistory).adapter('sqlite-wasm', async db => {
+  database.use(rxDBPluginHistory);
+  if (options?.search !== false) database.use(rxDBPluginSearch, { debounce: 300, pageSize: 20, snippetLength: 64 });
+  return database.adapter('sqlite-wasm', async db => {
     const { RxDBAdapterSqlite } = await import('@aiao/rxdb-adapter-sqlite-wasm');
     const options: SqliteOptions = {
       // 与匿名工作台的适配器选项完全相同（见 setup_rxdb.ts）：主线程 + IndexedDB

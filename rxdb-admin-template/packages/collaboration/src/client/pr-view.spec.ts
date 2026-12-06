@@ -143,7 +143,19 @@ function setup(
       candidates: options.candidate ? { cand: { ...candidateSummary, base, target } } : {},
       reviews: [],
       threads: [thread],
-      governance: { prId: 'pr', blockers: [], threads: [], requests: [], stages: [] }
+      governance: {
+        prId: 'pr',
+        blockers: [],
+        threads: [],
+        requests: [],
+        stages: [],
+        // 来源分支的当前所有者与两份名单（ADMIN-US-254）：夹具里分支归变更请求作者所有，也只有他推送过版本
+        branch: {
+          ownerId: options.author ?? 'u1',
+          pastOwners: [options.author ?? 'u1'],
+          versionAuthors: [options.author ?? 'u1']
+        }
+      }
     } as PullRequestDetail | undefined
   };
   const open = new Set<string>();
@@ -199,7 +211,7 @@ function setup(
       members: [
         { id: 'u1', email: 'u1@example.test', permissions: ['read', 'edit', 'merge', 'comment'], generation: 1 }
       ],
-      tasks: [{ id: 't', name: 'Task', ownerId: 'u1', base, head: 'source', originTaskId: null }],
+      tasks: [{ id: 't', name: 'Task', ownerId: options.author ?? 'u1', base, head: 'source', originTaskId: null }],
       prs: [
         {
           id: 'pr',
@@ -211,7 +223,8 @@ function setup(
           status: options.status ?? 'review',
           revision: 3,
           candidateId: options.candidate ? 'cand' : null,
-          subscribers: []
+          subscribers: [],
+          autoMerge: null
         }
       ],
       // 团队页补读的预览摘要（ADMIN-US-262 步骤三）：列表据此显示「预览待刷新」
@@ -759,7 +772,8 @@ describe('PR 列表、创建与审核区', () => {
         blockers: [{ prId: 'pr', reviewerId: 'r1', reason: '请先确认采购范围' }],
         threads: [],
         requests: [],
-        stages: [{ id: 'review', name: '审核', minimum: 1, approved: 0, complete: false, approverIds: [] }]
+        stages: [{ id: 'review', name: '审核', minimum: 1, approved: 0, complete: false, approverIds: [] }],
+        branch: store.detail!.governance.branch
       } as unknown as PullRequestDetail['governance']
     };
     const root = draw();
@@ -864,6 +878,42 @@ describe('变更请求页的入口按功能权限表显隐（ADMIN-US-242 AC#1�
     expect(note?.textContent).toBe('你不在任何审批阶段的审核人名单里');
   });
 
+  it('来源分支的当前或历任所有者、写过分支上版本的人（ADMIN-US-254 AC#10、AC#11、AC#12）：不出现批准与退回修改，写明原因；与分支无关的审核者照常', () => {
+    const lists = (branch: PullRequestDetail['governance']['branch']) => {
+      const value = setup({
+        candidate: true,
+        permissions: ['read', 'comment', 'review'],
+        author: 'u2',
+        stages: stagesFor('review')
+      });
+      value.loadAll();
+      value.store.detail = { ...value.store.detail!, governance: { ...value.store.detail!.governance, branch } };
+      return value.draw();
+    };
+    const reasonOf = (root: HTMLElement) =>
+      root.querySelector<HTMLElement>('[data-testid="pr-review-ineligible"]')?.dataset['reason'];
+    const owner = lists({ ownerId: 'u3', pastOwners: ['u2', 'u1', 'u3'], versionAuthors: ['u2'] });
+    expect(count(owner, 'pr-approve')).toBe(0);
+    expect(reasonOf(owner)).toBe('owner');
+    expect(owner.querySelector('[data-testid="pr-review-ineligible"]')!.textContent).toBe(
+      '你是这条分支的当前或历任所有者，不能审核它的变更请求'
+    );
+    expect(reasonOf(lists({ ownerId: 'u2', pastOwners: ['u2'], versionAuthors: ['u2', 'u1'] }))).toBe('version-author');
+    const clear = lists({ ownerId: 'u2', pastOwners: ['u2'], versionAuthors: ['u2'] });
+    expect(reasonOf(clear)).toBeUndefined();
+    expect(count(clear, 'pr-approve')).toBe(1);
+  });
+
+  it('移交之后由来源分支的当前所有者管理（ADMIN-US-254 AC#11）：作者不再是所有者时没有撤回，当前所有者有', () => {
+    const withdraw = (root: Element) => count(root, 'change-request-withdraw');
+    const author = setup({ candidate: true, stages: stagesFor('review'), permissions: ['read', 'edit', 'comment'] });
+    author.snapshot.tasks[0] = { ...author.snapshot.tasks[0], ownerId: 'u2' } as (typeof author.snapshot.tasks)[0];
+    expect(withdraw(author.draw())).toBe(0);
+    const owner = setup({ candidate: true, stages: stagesFor('review'), author: 'u2', permissions: ['read', 'edit'] });
+    owner.snapshot.tasks[0] = { ...owner.snapshot.tasks[0], ownerId: 'u1' } as (typeof owner.snapshot.tasks)[0];
+    expect(withdraw(owner.draw())).toBe(1);
+  });
+
   it('自定义成员（查看、评论、合并权）：有评论与合并到主干，没有批准；有合并权可以管理别人的变更请求', () => {
     const { review, discussion } = draw({ permissions: ['read', 'comment', 'merge'], author: 'u2' });
     expect(count(review, 'pr-merge')).toBe(1);
@@ -883,7 +933,8 @@ describe('变更请求页的入口按功能权限表显隐（ADMIN-US-242 AC#1�
           blockers: [{ prId: 'pr', reviewerId: 'r1', reason: '再看看' }],
           threads: [],
           requests: [],
-          stages: []
+          stages: [],
+          branch: value.store.detail!.governance.branch
         }
       } as unknown as PullRequestDetail;
       return value.draw();
@@ -1303,7 +1354,8 @@ describe('退回修改与必须处理的讨论按分支列出（ADMIN-US-262 步
     status: 'closed' as const,
     revision: 2,
     candidateId: null,
-    subscribers: []
+    subscribers: [],
+    autoMerge: null
   };
   /** 详情里拦截项所在的 A（同一条分支 t 上）。 */
   const onA = { id: 'a', title: '调价 A', status: 'closed' as const, taskId: 't', branch: 'Task' };
@@ -2267,5 +2319,134 @@ describe('审核一屏完成：一屏布局、合并条件清单、离线、改�
     expect(summary()).toBe('合并预览 cand · 主干保护修订号 1 · 当前版本');
     value.snapshot.tasks[0].head = 'newer';
     expect(summary()).toBe('合并预览 cand · 主干保护修订号 1 · 预览待刷新');
+  });
+});
+
+describe('批准并合并与通过后自动合并（ADMIN-US-263 步骤三，AC#5、AC#6、AC#7）', () => {
+  const merger: Permission[] = ['read', 'edit', 'comment', 'review', 'merge'];
+  const reviewerOnly: Permission[] = ['read', 'comment', 'review'];
+  const editorOnly: Permission[] = ['read', 'edit', 'comment'];
+  const review = [{ id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] }];
+  const testid = (root: Element, id: string) => root.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+  type Value = ReturnType<typeof setup>;
+  const membersOf = (value: Value) =>
+    (value.controller.snapshot as unknown as { members: Record<string, unknown>[] }).members;
+  const person = (id: string, permissions: Permission[], generation = 1) => ({
+    id,
+    email: `${id}@example.test`,
+    permissions,
+    generation,
+    active: true
+  });
+  const approvalBy = (reviewerId: string) => ({
+    id: `review-${reviewerId}`,
+    prId: 'pr',
+    reviewerId,
+    source: 'source',
+    candidateId: 'cand',
+    stageId: '',
+    decision: 'approve' as const,
+    generation: 1,
+    revision: 1,
+    reason: '',
+    at: 1
+  });
+  /** 我（u1）以 `permissions` 打开作者 u2 的变更请求；团队页的成员行与授权快照一致。 */
+  const open = (permissions: Permission[], edit: (value: Value) => void = () => undefined) => {
+    const value = setup({ candidate: true, permissions, author: 'u2', stages: review });
+    value.loadAll();
+    membersOf(value).splice(0, membersOf(value).length, person('u1', permissions), person('u2', merger));
+    value.store.detail!.governance = {
+      ...value.store.detail!.governance,
+      stages: [{ id: 'review', name: '审核', minimum: 1, approved: 0, approverIds: [], complete: false }]
+    };
+    edit(value);
+    return { value, root: value.draw() };
+  };
+  const autoMerge = (value: Value, by = 'u2', generation = 1) => {
+    value.snapshot.prs[0].autoMerge = { by, generation, source: 'source' };
+  };
+  /** 另一名审核者已批准、条件全部满足。 */
+  const approvedByOther = (value: Value) => {
+    value.store.detail!.reviews = [approvalBy('u3')];
+    value.store.detail!.governance = {
+      ...value.store.detail!.governance,
+      stages: [{ id: 'review', name: '审核', minimum: 1, approved: 1, approverIds: ['u3'], complete: true }]
+    };
+    membersOf(value).push(person('u3', reviewerOnly));
+  };
+
+  it('只差我这一个批准、我同时持有审核与合并权时出现「批准并合并」，一次请求带批准与合并的并集，不带阶段标识（AC#5）', async () => {
+    const { value, root } = open(merger);
+    const node = testid(root, 'pr-approve-merge')!;
+    expect(node.textContent).toBe('批准并合并');
+    node.click();
+    await flush();
+    expect(value.run).toHaveBeenCalledWith({
+      type: 'approve_merge',
+      prId: 'pr',
+      candidateId: 'cand',
+      expectedSource: 'source',
+      expectedTarget: 'target',
+      reason: '',
+      expectedRevision: 0
+    });
+  });
+
+  it('没有合并权的审核者只有批准；条件已全部满足时不出现（直接合并）；离线时保留停用（AC#7、AC#1）', () => {
+    const reviewer = open(reviewerOnly).root;
+    expect(testid(reviewer, 'pr-approve-merge')).toBeNull();
+    expect(testid(reviewer, 'pr-approve')).not.toBeNull();
+    expect(testid(open(merger, approvedByOther).root, 'pr-approve-merge')).toBeNull();
+    const offline = open(merger, value => {
+      (value.controller as unknown as { online: boolean }).online = false;
+    });
+    expect(testid(offline.root, 'pr-approve-merge')?.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('作者看不到批准、批准并合并与自动合并开关，只看得到自动合并是否已开启（AC#7）', () => {
+    const { root } = open(editorOnly, value => {
+      value.snapshot.prs[0].authorId = 'u1';
+      autoMerge(value);
+    });
+    expect(testid(root, 'pr-approve')).toBeNull();
+    expect(testid(root, 'pr-approve-merge')).toBeNull();
+    expect(testid(root, 'auto-merge-toggle')).toBeNull();
+    expect(testid(root, 'auto-merge-status')?.textContent).toBe('已开启通过后自动合并（u2@example.test 开启）');
+    expect(testid(root, 'auto-merge-status')?.dataset['enabled']).toBe('true');
+  });
+
+  it('持有合并权的成员开启与关闭自动合并：命令带变更请求的修订号；无需审核时没有这一块（AC#6）', async () => {
+    const off = open(merger);
+    const toggle = testid(off.root, 'auto-merge-toggle')!;
+    expect([toggle.textContent, toggle.dataset['enabled']]).toEqual(['通过后自动合并', 'false']);
+    toggle.click();
+    await flush();
+    expect(off.value.run).toHaveBeenCalledWith({ type: 'auto_merge', prId: 'pr', enabled: true, expectedRevision: 3 });
+    const on = open(merger, value => autoMerge(value, 'u1'));
+    const close = testid(on.root, 'auto-merge-toggle')!;
+    expect([close.textContent, close.dataset['enabled']]).toEqual(['关闭自动合并', 'true']);
+    close.click();
+    await flush();
+    expect(on.value.run).toHaveBeenCalledWith({ type: 'auto_merge', prId: 'pr', enabled: false, expectedRevision: 3 });
+    const none = open(merger, value => {
+      (value.controller.snapshot as unknown as { policy: { stages: unknown[] } }).policy.stages = [];
+    });
+    expect(testid(none.root, 'auto-merge')).toBeNull();
+  });
+
+  it('开启者已没有合并权（授权代次变了）时提前写明已失效；条件全部满足时写明只在批准时触发、需手动合并（AC#6 场景二、四）', () => {
+    const lapsed = open(merger, value => autoMerge(value, 'u2', 0));
+    expect(testid(lapsed.root, 'auto-merge-lapsed')?.textContent).toBe(
+      '自动合并已失效：开启者已没有合并权，需重新开启'
+    );
+    const met = open(merger, value => {
+      autoMerge(value);
+      approvedByOther(value);
+    });
+    expect(testid(met.root, 'auto-merge-manual')?.textContent).toBe(
+      '条件已全部满足，但自动合并只在批准时触发：需由有合并权的成员手动合并'
+    );
+    expect(testid(met.root, 'auto-merge-lapsed')).toBeNull();
   });
 });

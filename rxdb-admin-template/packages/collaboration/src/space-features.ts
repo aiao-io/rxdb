@@ -32,6 +32,9 @@ export type SpaceFeatureKey =
   | 'archive-branch'
   | 'restore-branch'
   | 'delete-branch'
+  | 'transfer-branch'
+  | 'answer-transfer'
+  | 'cancel-transfer'
   | 'merge-to-main'
   | 'refresh-preview'
   | 'manage-change-request'
@@ -42,12 +45,15 @@ export type SpaceFeatureKey =
   | 'review'
   | 'dismiss-blocker'
   | 'merge'
+  | 'approve-and-merge'
+  | 'auto-merge'
   | 'members'
   | 'invite'
   | 'invitations'
   | 'protection'
   | 'leave-workbench'
-  | 'backup';
+  | 'backup'
+  | 'usage';
 
 /** 对应的服务端命令类型。 */
 export type SpaceCommand = Command['type'];
@@ -59,7 +65,10 @@ export type SpaceLayer = 'menu' | 'route' | 'header' | 'page';
  * 对象级条件的代号（不进判定纯函数；页面在纯函数判为可用之后叠加判断，契约矩阵用夹具满足）：
  *
  * - `branch-owner`：是分支所有者
- * - `author-unless-merge`：只有编辑权、没有合并权时须是变更请求的作者（ADMIN-US-254 引入移交后改为来源分支的当前所有者）
+ * - `author-unless-merge`：只有编辑权、没有合并权时须是来源分支的当前所有者（ADMIN-US-254 引入移交后由作者改为当前所有者；代号沿用）
+ * - `owner-unless-manage`：只有编辑权、没有成员管理权时须是分支的当前所有者（ADMIN-US-254 的发起移交）
+ * - `transfer-recipient`：是这条待接收移交的接收方（ADMIN-US-254 的接收与拒绝）
+ * - `transfer-party-unless-manage`：没有成员管理权时须是这条移交的发起人或分支的当前所有者（ADMIN-US-254 的撤回）
  * - `comment-author`：编辑评论时须是评论的作者
  * - `initiator-unless-moderator`：没有审核权与合并权时须是讨论的发起者
  * - `not-author`：不是变更请求的作者（不能审核自己的变更请求）
@@ -75,6 +84,9 @@ export type SpaceLayer = 'menu' | 'route' | 'header' | 'page';
 export type SpaceObjectCondition =
   | 'branch-owner'
   | 'author-unless-merge'
+  | 'owner-unless-manage'
+  | 'transfer-recipient'
+  | 'transfer-party-unless-manage'
   | 'comment-author'
   | 'initiator-unless-moderator'
   | 'not-author'
@@ -180,6 +192,8 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     reads: [],
     layers: ['menu', 'route', 'page'],
     entries: [
+      'space-dashboard',
+      'space-search',
       'space-my-changes',
       'space-history',
       'space-notifications',
@@ -301,6 +315,45 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     entries: ['branch-row-delete']
   },
   {
+    // 发起移交（ADMIN-US-254，C09「移交」）：分支页行内的「移交」与移交对话框；分支的当前所有者有编辑权，或持有成员管理权（管理员替离开的
+    // 成员处置），两组任一满足。命令在 server/transfer.ts 里按同样两组裁决
+    key: 'transfer-branch',
+    requires: [r('edit'), r('manage')],
+    objects: ['owner-unless-manage'],
+    denied: hidden,
+    commands: ['transfer_task'],
+    reads: [],
+    layers: ['page'],
+    entries: ['branch-row-transfer', 'branch-transfer-dialog']
+  },
+  {
+    // 接收与拒绝移交（ADMIN-US-254）：「团队分支」行内与通知行上的两个动作；只有接收方本人、答复时仍有编辑权
+    key: 'answer-transfer',
+    requires: [r('edit')],
+    objects: ['transfer-recipient'],
+    denied: hidden,
+    commands: ['answer_transfer'],
+    reads: [],
+    layers: ['page'],
+    entries: [
+      'branch-row-transfer-accept',
+      'branch-row-transfer-decline',
+      'notice-transfer-accept',
+      'notice-transfer-decline'
+    ]
+  },
+  {
+    // 撤回移交（ADMIN-US-254）：「我的分支」行内的「撤回移交」；发起人或当前所有者有编辑权，或持有成员管理权
+    key: 'cancel-transfer',
+    requires: [r('edit'), r('manage')],
+    objects: ['transfer-party-unless-manage'],
+    denied: hidden,
+    commands: ['cancel_transfer'],
+    reads: [],
+    layers: ['page'],
+    entries: ['branch-row-transfer-cancel']
+  },
+  {
     // 合并到主干（ADMIN-US-262 步骤四，C12「主干保护与一键合并」）：主干保护为无需审核时，同时持有 edit 与 merge 的分支所有者对自己已推送的
     // 分支一键合并，入口是「我的修改」页与分支菜单里的主动作；没有合并权的成员看到的是上一行的「请求合并」。`merge_branch` 在事务内重新授权，
     // 按事务内读到的主干保护裁决
@@ -415,6 +468,29 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     entries: ['pr-merge']
   },
   {
+    // 批准并合并（ADMIN-US-263 AC#5，C05 修订第 ④ 项）：同时持有审核与合并权、不是作者、在阶段名单内、不在排除名单上（含第四类），且把我的
+    // 批准算进去之后合并条件全部满足时，变更请求页的清单旁出现；服务端在同一事务里先批准再合并，合并权在触发时核对（D-19）
+    key: 'approve-and-merge',
+    requires: [r('review', 'merge')],
+    objects: ['not-author', 'stage-reviewer', 'not-excluded'],
+    denied: hidden,
+    commands: ['approve_merge'],
+    reads: [],
+    layers: ['page'],
+    entries: ['pr-approve-merge']
+  },
+  {
+    // 通过后自动合并的开关（ADMIN-US-263 AC#6，C05 修订第 ⑤ 项）：持有合并权的成员按变更请求开启与关闭；没有合并权的成员只看得到是否已开启
+    key: 'auto-merge',
+    requires: [r('merge')],
+    objects: [],
+    denied: hidden,
+    commands: ['auto_merge'],
+    reads: [],
+    layers: ['page'],
+    entries: ['auto-merge-toggle']
+  },
+  {
     // 成员与权限：侧栏「设置」组、`/members`
     key: 'members',
     requires: [r('manage')],
@@ -457,6 +533,17 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     reads: [],
     layers: ['menu', 'route'],
     entries: ['space-protection']
+  },
+  {
+    // 用量与配额（页面由 ADMIN-US-248 登记）：侧栏「设置」组第五项、`/usage`；页面只读，没有命令
+    key: 'usage',
+    requires: [r('manage')],
+    objects: [],
+    denied: page,
+    commands: [],
+    reads: [],
+    layers: ['menu', 'route'],
+    entries: ['space-usage']
   },
   {
     // 退出工作台（ADMIN-US-272，C08 功能权限表「有效成员」）：账号菜单里的入口，每个角色都有；命令只要求是有效成员。退出之后仍要

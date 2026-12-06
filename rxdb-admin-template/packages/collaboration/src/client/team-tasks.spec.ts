@@ -11,7 +11,7 @@ import { assetSchema } from '../schema.testing.js';
 import { legacyMerge } from '../server/legacy-merge.testing.js';
 import { MemoryWorkspace } from '../server/memory.testing.js';
 import type { UpdatePlan } from './branch-update.js';
-import { localCopyOf } from './local-copy-repair.js';
+import { localCopyOf, type MirrorPackage } from './local-copy-repair.js';
 import { memoryRepairStore } from './repair-store.js';
 import { SpaceLock } from './space-lock.js';
 import { MemoryChannelHub, MemoryLocks } from './space-lock.testing.js';
@@ -2287,7 +2287,7 @@ describe('轻修复的边界（ADMIN-US-236 步骤二，内存团队库）', () 
     void tasks.moveMirror(scope, { schema: assetSchema, name: '找回', verified: true });
     await vi.waitFor(() => expect(writing).toHaveBeenCalled());
     writing.mockRestore();
-    const pending = (await repairs.get(scope))!;
+    const pending = (await repairs.get(scope)) as MirrorPackage;
     expect(pending.step).toBe('captured');
     expect(await database.branchIds()).toContain(pending.branchId);
     tasks.dispose();
@@ -2317,7 +2317,7 @@ describe('轻修复的边界（ADMIN-US-236 步骤二，内存团队库）', () 
     void tasks.moveMirror(scope, { schema: assetSchema, name: '找回', verified: true });
     await vi.waitFor(() => expect(discard).toHaveBeenCalled());
     discard.mockRestore();
-    const pending = (await repairs.get(scope))!;
+    const pending = (await repairs.get(scope)) as MirrorPackage;
     expect(pending.step).toBe('written');
     tasks.dispose();
     opened.splice(opened.indexOf(tasks), 1);

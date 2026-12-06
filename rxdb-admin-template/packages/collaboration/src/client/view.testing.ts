@@ -26,6 +26,8 @@ export function teamSummary(state: Workspace, user: Identity): WorkspaceSummary 
     invitations: view.invitations,
     presence: [],
     auditCount: view.auditCount,
+    usage: state.usage,
+    quota: state.quota,
     // 与读取路径一样只带审核中变更请求的当前预览（ADMIN-US-262 的「预览待刷新」）
     previews: Object.fromEntries(
       view.prs
@@ -56,6 +58,8 @@ export function teamPageOf(summary: WorkspaceSummary): TeamPage {
     earlier: { prs: summary.earlier.prs, tasks: summary.earlier.tasks },
     notices: { notices: summary.notifications, earlier: summary.earlier.notices, unread: summary.unread },
     auditCount: summary.auditCount,
+    usage: summary.usage,
+    quota: summary.quota,
     previews: summary.previews
   };
 }

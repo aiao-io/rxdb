@@ -6,7 +6,7 @@ import { Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rxdb';
  * @remarks 与协作包测试里「换一套业务实体」的夹具（`team-entities.testing.ts` 的 `planningEntities`）同一组字段，
  * 验证资产样例之外的业务按同一条路径接入：实体声明在这里，{@link PLANNING_ENTITIES} 并进 `workbench-entities.ts` 的 `ENTITIES`，
  * 命名空间加进 `app.config.json` 的 `visibleNamespaces`，显示名补进 `domain-messages.ts`，图标补进工作台菜单，
- * Dashboard 的统计卡与活动查询补进 `dashboard-model.ts`。只在本机工作台里，不参与团队协作（见 `workbench-entities.ts`）。
+ * Dashboard 的统计卡与活动查询补进 `dashboard-model.ts`。注册即进工作台（ADMIN-US-246 AC#8，数据模式编号 2），见 `workbench-entities.ts`。
  *
  * 显示用的字段叫 `name`（夹具里是 `title` / `label`）：关联下拉与关联字段按被引用记录的 `name`（或 `displayName`）显示，
  * 没有这个字段时显示记录 id。

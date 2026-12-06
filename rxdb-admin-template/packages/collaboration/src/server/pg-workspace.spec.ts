@@ -93,6 +93,11 @@ describe('命令路径读写分支的接替关系（ADMIN-US-256）', () => {
     state_revision: 2,
     state_changed_at: '1700000000000',
     state_changed_by: 'u',
+    past_owners: ['u'],
+    version_authors: ['u'],
+    transfer_to: 'v',
+    transfer_by: 'u',
+    transfer_at: '1700000000001',
     succeeded_by: 's'
   };
 
@@ -126,7 +131,11 @@ describe('命令路径读写分支的接替关系（ADMIN-US-256）', () => {
       deletedAt: null,
       stateRevision: 2,
       stateChangedAt: 1700000000000,
-      stateChangedBy: 'u'
+      stateChangedBy: 'u',
+      // 两份审核资格名单与待接收的移交（ADMIN-US-254）：时间列换成毫秒数
+      pastOwners: ['u'],
+      versionAuthors: ['u'],
+      transfer: { toId: 'v', byId: 'u', at: 1700000000001 }
     });
   });
 
@@ -162,7 +171,12 @@ describe('命令路径读写分支的接替关系（ADMIN-US-256）', () => {
       deleted_at: stateRow.deleted_at,
       state_revision: stateRow.state_revision,
       state_changed_at: stateRow.state_changed_at,
-      state_changed_by: stateRow.state_changed_by
+      state_changed_by: stateRow.state_changed_by,
+      past_owners: stateRow.past_owners,
+      version_authors: stateRow.version_authors,
+      transfer_to: null,
+      transfer_by: null,
+      transfer_at: null
     };
     const { client, statements } = recording([['WITH RECURSIVE chain', one({ ...row, ...states })]]);
     const loader = new PgWorkspaceLoader(client, 'team', 'app');
@@ -201,7 +215,10 @@ describe('命令路径读写分支的接替关系（ADMIN-US-256）', () => {
           deletedAt: null,
           stateRevision: 0,
           stateChangedAt: null,
-          stateChangedBy: null
+          stateChangedBy: null,
+          pastOwners: ['u'],
+          versionAuthors: [],
+          transfer: null
         }
       }
     };
@@ -250,7 +267,10 @@ describe('命令路径写回分支的可变状态（ADMIN-US-253）', () => {
     deletedAt: null,
     stateRevision: 3,
     stateChangedAt: 900,
-    stateChangedBy: 'u'
+    stateChangedBy: 'u',
+    pastOwners: ['u'],
+    versionAuthors: ['u'],
+    transfer: null
   };
   const before = { ...emptyState('team', 'app'), revision: 4, tasks: { t: task } };
   const after = {
@@ -275,10 +295,49 @@ describe('命令路径写回分支的可变状态（ADMIN-US-253）', () => {
         deleted_at: null,
         revision: 4,
         changed_at: 1000,
-        changed_by: 'u'
+        changed_by: 'u',
+        transfer_to: null,
+        transfer_by: null,
+        transfer_at: null
       }
     ]);
     expect(statements.some(statement => /admin_private\.(tasks|refs)/.test(statement.sql))).toBe(false);
+    // 名单没有变化时不写名单（ADMIN-US-254）
+    expect(statements.some(statement => statement.sql.includes('past_owners ='))).toBe(false);
+  });
+
+  it('接收移交：状态行按旧修订号写新所有者与清掉的待接收，名单另取库里现有名单与这次名单的并集（ADMIN-US-254）', async () => {
+    const offered = { ...task, transfer: { toId: 'v', byId: 'u', at: 950 } };
+    const accepted = {
+      ...task,
+      ownerId: 'v',
+      pastOwners: ['u', 'v'],
+      stateRevision: 4,
+      stateChangedAt: 1000,
+      stateChangedBy: 'v'
+    };
+    const changes = stateChanges({ ...before, tasks: { t: offered } }, { ...after, tasks: { t: accepted } });
+    expect(changes.lists).toEqual({ t: { pastOwners: ['u', 'v'], versionAuthors: ['u'] } });
+    const { client, statements } = recording([
+      ...present,
+      ['UPDATE admin_private.task_states AS s SET name', one()],
+      ['past_owners = ARRAY', one()]
+    ]);
+    await new PgWorkspaceWriter(client, 'team', 'app').save(changes, noEffects(), 1000);
+    const state = statements.find(statement => statement.sql.includes('SET name'));
+    expect(JSON.parse(String(state?.params[2]))[0]).toMatchObject({ owner_id: 'v', transfer_to: null, expected: 3 });
+    const lists = statements.find(statement => statement.sql.includes('past_owners = ARRAY'));
+    expect(lists?.sql).toContain('unnest(s.past_owners || x.past_owners)');
+    expect(lists?.sql).not.toContain('s.revision');
+    expect(JSON.parse(String(lists?.params[2]))).toEqual([
+      { task_id: 't', past_owners: ['u', 'v'], version_authors: ['u'] }
+    ]);
+  });
+
+  it('名单只许变长：缩短说明引擎与存储约定不一致，按内部错误处理（ADMIN-US-254）', () => {
+    expect(() => stateChanges(before, { ...before, tasks: { t: { ...task, versionAuthors: [] } } })).toThrow(
+      'The review lists of task t may only grow'
+    );
   });
 
   it('比较交换落空（状态行此间被别的命令改过）时以 stale 拒绝，整条命令回滚', async () => {

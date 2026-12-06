@@ -49,6 +49,7 @@ export {
   spaceRouteOf,
   spaceRoutes,
   validateWorkbenchPages,
+  workbenchHome,
   workbenchPath,
   type SpaceKey,
   type SpaceMenuGroup,

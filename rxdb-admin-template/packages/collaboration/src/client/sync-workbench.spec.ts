@@ -28,6 +28,7 @@ import type { MergedBranch, MergedMovePlan } from './merged-branch.js';
 import type { PendingRequest } from './pending-requests.js';
 import type { PulledVersion, PullSummary } from './pull-summary.js';
 import type { PushConfirmInput } from './push-confirm.js';
+import type { SchemaDirection, SchemaTabChannel } from './schema-gate.js';
 import type { AuthSession } from './session.js';
 import { ShellLocationSignal } from './shell-location.js';
 import type { SubmitDialogInput } from './submit-dialog.js';
@@ -45,6 +46,7 @@ import {
 } from './sync-workbench.js';
 import type { MergedMove, TaskEntry } from './task-ledger.js';
 import { TaskLedger } from './task-ledger.js';
+import type { TeamOpener } from './team-tasks.js';
 import { accountHub, memoryStorage, MemoryTeamDatabase } from './team.testing.js';
 
 const unit = (entityId: string): CommitChangeUnitContent => ({
@@ -365,6 +367,12 @@ class FakeController extends EventTarget {
   readonly notify = vi.fn<(message: string, tone?: string) => void>();
   /** 芯片下拉的分支清单（离线时据它取已登记分支上次在线的状态，ADMIN-US-252） */
   branches: { id: string; state: 'local' | 'pushed' | 'in-review' | 'merged' }[] = [];
+  /** 应用与工作台的数据模式比对（ADMIN-US-246）：缺省一致 */
+  direction: SchemaDirection = 'ok';
+  /** 内核交进来的应用内置编号（ADMIN-US-246） */
+  appSchemaVersion: number | null = null;
+  /** 按比对结果重开工作台副本（ADMIN-US-246 AC#6） */
+  readonly reopenSpace = vi.fn(async () => undefined);
   /** 团队页：没写主干保护时按需要审核（真实团队页总带着策略）。 */
   get snapshot(): FakeSnapshot | null {
     return this.#snapshot;
@@ -389,6 +397,12 @@ class FakeController extends EventTarget {
   }
   teamDatabase() {
     return this.database;
+  }
+  schemaDirection(): SchemaDirection {
+    return this.direction;
+  }
+  schemaDirectionFor(): SchemaDirection {
+    return this.direction;
   }
 }
 
@@ -3611,6 +3625,7 @@ describe('更新分支（ADMIN-US-256 步骤二、三）', () => {
     return { ...context, controller, resolveConflicts, confirmUpdate };
   }
 
+<<<<<<< HEAD
   it('已推送的分支净变更超过单个版本的上限：确认框按这一轮的选择写明拆成几个版本；仅在此设备的分支不推送、不算批数（C02 修订第 ④ 项）', async () => {
     const { workbench, controller, confirmUpdate } = await behindBranch({
       deps: { limits: { changes: 1, bytes: 1024 * 1024 } }
@@ -3635,6 +3650,9 @@ describe('更新分支（ADMIN-US-256 步骤二、三）', () => {
   });
 
   it('入口：有编辑权、落后主干的分支才有；仅在此设备的离线照常可用、已推送的离线停用；审核中与带未送审变更请求的已推送停用为 change-request-open；没有编辑权时不出现（AC#6、AC#8）', async () => {
+=======
+  it('入口：有编辑权、落后主干的分支才有；仅在此设备的离线照常可用、已推送的离线停用；审核中与带未送审变更请求的已推送照常可用（ADMIN-US-257）；没有编辑权时不出现（AC#6、AC#8）', async () => {
+>>>>>>> origin/admin-template
     const { workbench, controller } = await behindBranch({ behind: 0 });
     expect(workbench.state.branch?.state).toBe('local');
     expect(workbench.state.branch).not.toHaveProperty('update');
@@ -3660,15 +3678,10 @@ describe('更新分支（ADMIN-US-256 步骤二、三）', () => {
     expect(await show(pushed)).toEqual({ disabledReason: null });
     const review = await show(pushed, [{ taskId: 'task-1', status: 'review' }]);
     expect(workbench.state.branch?.state).toBe('in-review');
-    expect(review?.disabledReason).toEqual({
-      code: 'change-request-open',
-      reason: '这条分支有进行中的变更请求',
-      next: '在变更请求里处理冲突，或先撤回变更请求后再更新'
-    });
-    expect(workbench.state.branch?.state).toBe('in-review');
+    expect(review).toEqual({ disabledReason: null });
     const draft = await show(pushed, [{ taskId: 'task-1', status: 'draft' }]);
     expect(workbench.state.branch?.state).toBe('pushed');
-    expect(draft?.disabledReason?.code).toBe('change-request-open');
+    expect(draft).toEqual({ disabledReason: null });
     controller.database!.grants = ['read', 'comment', 'review'];
     expect(await show(pushed)).toBeUndefined();
     expect(workbench.state.branch).not.toHaveProperty('update');
@@ -3691,7 +3704,11 @@ describe('更新分支（ADMIN-US-256 步骤二、三）', () => {
       offline: false,
       unpushed: 1,
       pushedVersions: 0,
+<<<<<<< HEAD
       batches: 0
+=======
+      request: false
+>>>>>>> origin/admin-template
     });
     expect(controller.applyUpdate).toHaveBeenLastCalledWith(plan, [{ key: plan.conflicts[0].key, choice: 'target' }]);
     expect(confirmUpdate.mock.invocationCallOrder[0]).toBeGreaterThan(resolveConflicts.mock.invocationCallOrder[0]);
@@ -3866,5 +3883,147 @@ describe('更新分支（ADMIN-US-256 步骤二、三）', () => {
     expect(controller.failure).toHaveBeenLastCalledWith(error);
     expect(resolveConflicts).not.toHaveBeenCalled();
     expect(workbench.state.branchUpdate).toBeNull();
+  });
+});
+
+describe('应用与工作台的数据模式比对接入内核（ADMIN-US-246 步骤二，AC#6、AC#7）', () => {
+  /** 进入工作台、分支上有两条未推送的修改，再按给定方向重算。 */
+  async function entered(direction: SchemaDirection) {
+    const context = setup();
+    context.workbench.controller();
+    const controller = context.controllers[0];
+    await enterWithEdits(controller, ['a', 'b']);
+    controller.direction = direction;
+    controller.changed();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    return { ...context, controller };
+  }
+
+  it('应用较新：推送停用并写明「等部署方升级工作台，完成后自动恢复」，拉取与检查更新不因它停用，2 条修改仍计入 ↑N；快照给出方向（AC#6）', async () => {
+    const { workbench } = await entered('app-newer');
+    expect(workbench.state.pushDisabledReason).toMatchObject({
+      code: 'schema-mismatch',
+      next: '等部署方升级工作台，完成后自动恢复'
+    });
+    expect(workbench.state.pullDisabledReason?.code).not.toBe('schema-mismatch');
+    expect(workbench.state.pushable).toBe(2);
+    expect(workbench.schema).toEqual({ direction: 'app-newer', newer: null });
+  });
+
+  it('应用较旧：拉取停用并写明「应用有更新，刷新页面后可用」，推送不因它停用，本机修改与 ↑N 不变（AC#7）', async () => {
+    const { workbench } = await entered('app-older');
+    expect(workbench.state.pullDisabledReason).toMatchObject({
+      code: 'schema-mismatch',
+      next: '应用有更新，刷新页面后可用'
+    });
+    expect(workbench.state.pushDisabledReason).toBeNull();
+    expect(workbench.state.pushable).toBe(2);
+    expect(workbench.schema.direction).toBe('app-older');
+  });
+
+  it('部署方登记完成（方向回到一致）：不刷新即恢复推送', async () => {
+    const { workbench, controller } = await entered('app-newer');
+    controller.direction = 'ok';
+    controller.changed();
+    expect(workbench.state.pushDisabledReason).toBeNull();
+    expect(workbench.schema.direction).toBe('ok');
+  });
+
+  it('登记应用内置的编号：交给控制器（它据此比对），重复登记同一编号不重建广播', () => {
+    const channels: SchemaTabChannel[] = [];
+    const channel = (): SchemaTabChannel => {
+      const made = {
+        postMessage: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        close: vi.fn()
+      };
+      channels.push(made);
+      return made;
+    };
+    const { workbench, controllers } = setup({ schemaTabChannel: channel });
+    workbench.registerAppSchemaVersion(3);
+    workbench.controller();
+    expect(controllers[0].appSchemaVersion).toBe(3);
+    workbench.registerAppSchemaVersion(3);
+    expect(channels).toHaveLength(1);
+    expect(channels[0].postMessage).toHaveBeenCalledWith({ type: 'schema-version', version: 3 });
+  });
+
+  it('另一个标签页载入了内置编号更高的应用：快照带上它，订阅者收到通知（旧标签页的刷新提示，AC#7）', () => {
+    const listeners = new Set<(event: MessageEvent) => void>();
+    const channel = (): SchemaTabChannel => ({
+      postMessage: vi.fn(),
+      addEventListener: (_type, listener) => void listeners.add(listener),
+      removeEventListener: (_type, listener) => void listeners.delete(listener),
+      close: vi.fn()
+    });
+    const { workbench } = setup({ schemaTabChannel: channel });
+    workbench.registerAppSchemaVersion(2);
+    workbench.controller();
+    const heard = vi.fn();
+    workbench.subscribe(heard);
+    for (const listener of listeners) listener({ data: { type: 'schema-version', version: 3 } } as MessageEvent);
+    expect(workbench.schema.newer).toBe(3);
+    expect(heard).toHaveBeenCalled();
+  });
+
+  it('工作台副本的只读与比对结果不符时重开一次：只读打开之后方向回到一致（登记完成）即以可写方式重开，重开进行中不重复发起（AC#6）', async () => {
+    const { controller } = await entered('app-newer');
+    const rxdb = controller.database!.rxdb as unknown as { readOnly?: boolean };
+    // 进入时副本还是可写的：内核已重开过一次为只读（下一条用例核对），这里换成只读的副本
+    rxdb.readOnly = true;
+    controller.reopenSpace.mockClear();
+    controller.changed();
+    expect(controller.reopenSpace).not.toHaveBeenCalled();
+    let finish: () => void = () => undefined;
+    controller.reopenSpace.mockImplementationOnce(
+      () => new Promise<undefined>(resolve => (finish = () => resolve(undefined)))
+    );
+    controller.direction = 'ok';
+    controller.changed();
+    controller.changed();
+    expect(controller.reopenSpace).toHaveBeenCalledOnce();
+    rxdb.readOnly = false;
+    finish();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    controller.changed();
+    expect(controller.reopenSpace).toHaveBeenCalledOnce();
+  });
+
+  it('可写打开着、比对结果却是应用较新（离线进入之后才读到工作台的编号）：同样重开为只读；没进工作台时不重开', async () => {
+    const { controller } = await entered('ok');
+    controller.direction = 'app-newer';
+    controller.changed();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(controller.reopenSpace).toHaveBeenCalledOnce();
+    controller.reopenSpace.mockClear();
+    controller.workspace = null;
+    controller.changed();
+    expect(controller.reopenSpace).not.toHaveBeenCalled();
+  });
+
+  it('打开工作台副本时按比对结果交出只读开关：应用较新时只读，其余可写', async () => {
+    const opens: TeamOpener[] = [];
+    const fake = new FakeController();
+    const { workbench, session } = setup({
+      createController: open => {
+        opens.push(open);
+        return fake as unknown as CollaborationController;
+      }
+    });
+    Object.assign(session, { auth: {} });
+    const factory = vi.fn(() => {
+      throw new Error('stop');
+    });
+    workbench.registerTeamDatabaseFactory(factory as never);
+    workbench.controller();
+    const scope = { userId: 'u1', teamId: 't1', appId: 'assets' };
+    fake.direction = 'app-newer';
+    await expect(opens[0](scope)).rejects.toThrow('stop');
+    expect(factory).toHaveBeenLastCalledWith(scope, { subject: 'u1' }, { readOnly: true });
+    fake.direction = 'app-older';
+    await expect(opens[0](scope)).rejects.toThrow('stop');
+    expect(factory).toHaveBeenLastCalledWith(scope, { subject: 'u1' }, { readOnly: false });
   });
 });

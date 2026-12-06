@@ -43,7 +43,7 @@ export const auditCategoryLabels: Readonly<Record<AuditCategory, string>> = Obje
 });
 
 /** 要登记文案的审计动作：写审计的命令（订阅与标记通知已读之外的全部命令）与初始化。 */
-export type AuditAction = Exclude<Command['type'], 'subscribe' | 'read_notice'> | 'bootstrap';
+export type AuditAction = Exclude<Command['type'], 'subscribe' | 'read_notice'> | 'bootstrap' | 'set_quota';
 
 /** 渲染所需的上下文：成员（解析人名）、当前用户，以及当前已读到的变更请求与分支（解析对象名称）。 */
 export interface AuditContext {
@@ -275,6 +275,10 @@ const stateTaskOf = (event: Audit, context: AuditContext) =>
     textOf(recordOf(resultOf(event), 'before'), 'name') ?? recorded(event, 'branch')
   );
 
+/** 移交结果里记下的某个人（原所有者或接收方，ADMIN-US-254）。 */
+const transferPerson = (event: Audit, context: AuditContext, key: 'fromId' | 'toId') =>
+  personValue(context, textOf(resultOf(event), key), null);
+
 const workbench = (render: AuditEntryText['render']): AuditEntryText => ({ category: 'workbench', render });
 const people = (render: AuditEntryText['render']): AuditEntryText => ({ category: 'members', render });
 const branches = (render: AuditEntryText['render']): AuditEntryText => ({ category: 'branches', render });
@@ -293,18 +297,60 @@ function memberSentence(event: Audit, context: AuditContext): AuditRendered {
     return said('重新启用了 {v0}', { v0: target }, change ? { from: null, to: change.to } : undefined);
   return said('调整了 {v0} 的角色', { v0: target }, change);
 }
-/** 变更请求状态：送审、撤回送审或关闭。 */
+/** 变更请求状态：送审、撤回送审或关闭；撤回与关闭带走了自动合并时写明是谁开启的（ADMIN-US-263）。 */
 function stateSentence(event: Audit, context: AuditContext): AuditRendered {
   const status = textOf(event.details, 'status');
   const values = { v0: prOf(event, context) };
+  const cleared = clearedBy(event, context, 'autoMergeCleared');
   if (status === 'review') return said('送审了变更请求 {v0}', values);
+  if (status === 'draft' && cleared)
+    return said('撤回了变更请求 {v0} 的送审，{v1} 开启的自动合并随之关闭', { ...values, v1: cleared });
   if (status === 'draft') return said('撤回了变更请求 {v0} 的送审', values);
+  if (status === 'closed' && cleared)
+    return said('关闭了变更请求 {v0}，{v1} 开启的自动合并随之关闭', { ...values, v1: cleared });
   if (status === 'closed') return said('关闭了变更请求 {v0}', values);
   return said('更改了变更请求 {v0} 的状态', values);
+}
+/** 结果里记下的自动合并失效或关闭（ADMIN-US-263）的开启者；没有时为 null。 */
+function clearedBy(
+  event: Audit,
+  context: AuditContext,
+  key: 'autoMergeCleared' | 'autoMergeLapsed'
+): AuditValue | null {
+  const change = recordOf(resultOf(event), key);
+  return change === null ? null : personValue(context, textOf(change, 'by'), null);
+}
+/** 批准时复核不过的自动合并（ADMIN-US-263 AC#6）：开启者已没有合并权，或来源有新版本。 */
+function lapsedSentence(event: Audit, context: AuditContext, values: Record<string, AuditValue>): AuditRendered | null {
+  const by = clearedBy(event, context, 'autoMergeLapsed');
+  if (by === null) return null;
+  const reason = textOf(recordOf(resultOf(event), 'autoMergeLapsed'), 'reason');
+  return reason === 'source-updated' ?
+      said('批准了变更请求 {v0}，{v1} 开启的自动合并因来源有新版本而失效', { ...values, v1: by })
+    : said('批准了变更请求 {v0}，{v1} 开启的自动合并因开启者已没有合并权而失效', { ...values, v1: by });
+}
+/** 合并：普通合并、批准并合并，或批准到位时按开启者的自动合并（ADMIN-US-263，结果的 `trigger` 与合并人）。 */
+function mergeSentence(event: Audit, context: AuditContext): AuditRendered {
+  const values = { v0: prOf(event, context) };
+  const trigger = textOf(resultOf(event), 'trigger');
+  if (trigger === 'approve_merge') return said('批准并合并了变更请求 {v0}', values);
+  if (trigger !== 'auto_merge') return said('把变更请求 {v0} 合并到主干', values);
+  const by = personValue(context, textOf(resultOf(event), 'mergedBy'), null);
+  return said('批准到位，按 {v1} 开启的自动合并把变更请求 {v0} 合并到主干', { ...values, v1: by });
+}
+/** 自动合并的开关（ADMIN-US-263 AC#6）：开启、关闭自己开启的，或关闭别人开启的（写明开启者）。 */
+function autoMergeSentence(event: Audit, context: AuditContext): AuditRendered {
+  const values = { v0: prOf(event, context) };
+  if (event.details['enabled'] === true) return said('为变更请求 {v0} 开启了通过后自动合并', values);
+  const by = textOf(resultOf(event), 'by');
+  if (by === null || by === event.actorId) return said('关闭了变更请求 {v0} 的自动合并', values);
+  return said('关闭了 {v1} 为变更请求 {v0} 开启的自动合并', { ...values, v1: personValue(context, by, null) });
 }
 /** 审核结论：批准，或退回修改（有理由时写明）。 */
 function reviewSentence(event: Audit, context: AuditContext): AuditRendered {
   const values = { v0: prOf(event, context) };
+  const lapsed = lapsedSentence(event, context, values);
+  if (lapsed) return lapsed;
   if (event.details['decision'] === 'approve') return said('批准了变更请求 {v0}', values);
   const reason = textOf(event.details, 'reason');
   return reason ?
@@ -322,6 +368,8 @@ export const auditRegistry: Readonly<Record<AuditAction, AuditEntryText>> = Obje
     const level = levelValue(textOf(event.details, 'protection'));
     return level ? said('初始化了工作台，主干保护为 {v0}', { v0: level }) : said('初始化了工作台');
   }),
+  // 部署方设置工作台的配额（ADMIN-US-248，不经命令产生）：执行者是部署身份，显示为「部署方」
+  set_quota: workbench(() => said('设置了工作台的配额')),
   policy: workbench(event => {
     const result = resultOf(event);
     const to = levelValue(textOf(result, 'to')) ?? stagesValue(event.details['stages']);
@@ -359,7 +407,11 @@ export const auditRegistry: Readonly<Record<AuditAction, AuditEntryText>> = Obje
       textOf(event.details, 'taskId'),
       textOf(register, 'name') ?? recorded(event, 'branch')
     );
-    return register ? said('首次推送了分支 {v0}', { v0: name }) : said('向分支 {v0} 推送了新版本', { v0: name });
+    if (register) return said('首次推送了分支 {v0}', { v0: name });
+    const cleared = clearedBy(event, context, 'autoMergeCleared');
+    return cleared ?
+        said('向分支 {v0} 推送了新版本，{v1} 开启的自动合并因来源有新版本而关闭', { v0: name, v1: cleared })
+      : said('向分支 {v0} 推送了新版本', { v0: name });
   }),
   fork: branches((event, context) =>
     said('把分支 {v1} 另存为新分支 {v0}', {
@@ -380,6 +432,21 @@ export const auditRegistry: Readonly<Record<AuditAction, AuditEntryText>> = Obje
   archive_task: branches((event, context) => said('归档了分支 {v0}', { v0: stateTaskOf(event, context) })),
   restore_task: branches((event, context) => said('恢复了分支 {v0}', { v0: stateTaskOf(event, context) })),
   delete_task: branches((event, context) => said('删除了分支 {v0}', { v0: stateTaskOf(event, context) })),
+  // 移交（ADMIN-US-254）：可读文案的细化归 ADMIN-US-259，这里写明分支与原所有者、接收方
+  transfer_task: branches((event, context) =>
+    resultOf(event)?.['accepted'] === true ?
+      said('把分支 {v0} 从 {v1} 移交给了自己', {
+        v0: taskOf(event, context),
+        v1: transferPerson(event, context, 'fromId')
+      })
+    : said('发起把分支 {v0} 移交给 {v1}', { v0: taskOf(event, context), v1: transferPerson(event, context, 'toId') })
+  ),
+  answer_transfer: branches((event, context) =>
+    event.details['accept'] === true ?
+      said('接收了 {v1} 移交的分支 {v0}', { v0: taskOf(event, context), v1: transferPerson(event, context, 'fromId') })
+    : said('拒绝了分支 {v0} 的移交', { v0: taskOf(event, context) })
+  ),
+  cancel_transfer: branches((event, context) => said('撤回了分支 {v0} 的移交', { v0: taskOf(event, context) })),
   pr: requests((event, context) =>
     said('创建了变更请求 {v0}', {
       v0: requestValue(context, textOf(event.details, 'id'), textOf(event.details, 'title'))
@@ -400,7 +467,9 @@ export const auditRegistry: Readonly<Record<AuditAction, AuditEntryText>> = Obje
       v2: user(textOf(event.details, 'reason') ?? '')
     })
   ),
-  merge: main((event, context) => said('把变更请求 {v0} 合并到主干', { v0: prOf(event, context) })),
+  merge: main(mergeSentence),
+  approve_merge: main((event, context) => said('批准并合并了变更请求 {v0}', { v0: prOf(event, context) })),
+  auto_merge: requests(autoMergeSentence),
   merge_branch: main((event, context) => said('一键把分支 {v0} 合并到主干', { v0: taskOf(event, context) })),
   thread: discussion((event, context) =>
     event.details['required'] === true ?

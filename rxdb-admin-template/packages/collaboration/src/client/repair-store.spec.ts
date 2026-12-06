@@ -36,10 +36,10 @@ describe('修复包的存储（ADMIN-US-236 步骤二）', () => {
     const value = structuredClone(pack('captured'));
     await store.put(scope, value);
     (value.changes as unknown[]).length = 0;
-    const read = (await store.get(scope))!;
+    const read = (await store.get(scope)) as MirrorPackage;
     expect(read.changes).toHaveLength(1);
     (read.changes as unknown[]).length = 0;
-    expect((await store.get(scope))!.changes).toHaveLength(1);
+    expect(((await store.get(scope)) as MirrorPackage).changes).toHaveLength(1);
   });
 
   it('键是身份、工作台、应用三项的 JSON 数组；库名与团队库不同（移除团队库副本删不到它）', () => {

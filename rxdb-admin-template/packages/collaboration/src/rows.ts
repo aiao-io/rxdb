@@ -31,6 +31,10 @@ export interface PrRow {
   revision: number;
   candidate_id: string | null;
   subscribers: string[];
+  /** 通过后自动合并的开启者、开启时他的授权代次与来源分支头（ADMIN-US-263）；没有开启时三列都为空 */
+  auto_merge_by: string | null;
+  auto_merge_generation: number | null;
+  auto_merge_source: string | null;
 }
 /**
  * 任务行（含引用表里的任务头；共享分支有根，共同起点与任务头都不为空）。名称、所有者与后五列取自分支状态行（ADMIN-US-253，只读投影
@@ -57,6 +61,16 @@ export interface TaskRow {
   state_changed_at: string | number | null;
   /** 状态最后一次变化的操作者（ADMIN-US-253） */
   state_changed_by: string | null;
+  /** 历任所有者（ADMIN-US-254） */
+  past_owners: string[];
+  /** 版本作者（ADMIN-US-254） */
+  version_authors: string[];
+  /** 待接收移交的接收方（ADMIN-US-254）：没有待接收的移交时为 null，下两列同 */
+  transfer_to: string | null;
+  /** 待接收移交的发起人（ADMIN-US-254） */
+  transfer_by: string | null;
+  /** 待接收移交的发起时间（ADMIN-US-254） */
+  transfer_at: string | number | null;
 }
 /**
  * 带「被谁接替」的任务行（ADMIN-US-256）：只读投影 `admin_tasks` 现算的列；命令路径在取得行锁之后另发一条查询读它
@@ -151,7 +165,10 @@ export const prColumns = [
   'status',
   'revision',
   'candidate_id',
-  'subscribers'
+  'subscribers',
+  'auto_merge_by',
+  'auto_merge_generation',
+  'auto_merge_source'
 ] as const;
 /** 候选行的列（不含变更）。 */
 export const candidateSummaryColumns = [
@@ -214,7 +231,11 @@ export const prOf = (row: PrRow): PullRequest => ({
   status: row.status,
   revision: row.revision,
   candidateId: row.candidate_id,
-  subscribers: row.subscribers
+  subscribers: row.subscribers,
+  autoMerge:
+    row.auto_merge_by === null ?
+      null
+    : { by: row.auto_merge_by, generation: row.auto_merge_generation!, source: row.auto_merge_source! }
 });
 /** 可空的毫秒时间列转数字。 */
 const optionalTime = (value: string | number | null) => (value === null ? null : asNumber(value));
@@ -236,8 +257,16 @@ export const taskOf = (row: TaskRow | SucceededTaskRow): Task => ({
   deletedAt: optionalTime(row.deleted_at),
   stateRevision: row.state_revision,
   stateChangedAt: optionalTime(row.state_changed_at),
-  stateChangedBy: row.state_changed_by
+  stateChangedBy: row.state_changed_by,
+  pastOwners: row.past_owners,
+  versionAuthors: row.version_authors,
+  transfer: transferOf(row)
 });
+/** 待接收的移交（ADMIN-US-254）：三列同为空或同不为空，由表上的检查约束保证。 */
+const transferOf = (row: TaskRow) =>
+  row.transfer_to === null || row.transfer_by === null || row.transfer_at === null ?
+    null
+  : { toId: row.transfer_to, byId: row.transfer_by, at: asNumber(row.transfer_at) };
 /** 候选行转模型（存储形态，含相对目标版本的变更）。 */
 export const candidateOf = (row: CandidateRow): StoredCandidate => ({
   id: row.id,

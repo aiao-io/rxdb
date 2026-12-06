@@ -1,6 +1,7 @@
 import { RxDB, SyncType } from '@aiao/rxdb';
 import type { I18n } from '@aiao/rxdb-i18n';
 import { I18nProvider } from '@aiao/rxdb-i18n-react';
+import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
 import { useRxDB } from '@aiao/rxdb-react';
 import {
   spaceAccessOf,
@@ -14,6 +15,7 @@ import { StrictMode, type ReactNode } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { collaborationLabels } from '../entities/collaboration-labels';
+import { WORKBENCH_SCHEMA_VERSION } from '../entities/workbench-entities';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';
 import SpacePage from './space-page';
 
@@ -24,11 +26,16 @@ const mocks = vi.hoisted(() => ({
     spaceDatabase: undefined as unknown,
     branchOpen: false,
     canEdit: false,
+    /** 内核快照里本页读的部分：当前分支（命令面板的数据记录来源随它重新登记，ADMIN-US-247） */
+    state: { branch: null as { id: string } | null },
     listeners: new Set<() => void>()
   },
   /** 授权快照的替身（ADMIN-US-242：写数据与路由的门都查功能权限表），载入模块之后装上。 */
   access: undefined as unknown as (canEdit: boolean) => unknown,
-  shell: { i18n: undefined as unknown as I18n },
+  shell: {
+    i18n: undefined as unknown as I18n,
+    palette: { registerSource: vi.fn<(source: { id: string; search?: unknown }) => () => void>() }
+  },
   dispose: vi.fn<() => void>(),
   mount: vi.fn<typeof mountCollaboration>(),
   createTeamDatabase: vi.fn<TeamDatabaseFactory>()
@@ -46,6 +53,9 @@ vi.mock('@rxdb-admin-template/collaboration', async importOriginal => ({
     },
     get access() {
       return mocks.access(mocks.workbench.canEdit);
+    },
+    get state() {
+      return mocks.workbench.state;
     },
     subscribe: (listener: () => void) => {
       mocks.workbench.listeners.add(listener);
@@ -225,6 +235,10 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     page();
     expect(lastMount().options.createTeamDatabase).toBe(mocks.createTeamDatabase);
   });
+  it('把应用内置的数据模式编号交给协作界面（ADMIN-US-246 步骤二，三端同名用例）', () => {
+    page();
+    expect(lastMount().options.schemaVersion).toBe(WORKBENCH_SCHEMA_VERSION);
+  });
 
   it('预取（ADMIN-US-239）也取账号菜单按需加载的工作台库与本机库模块：离线时「此设备上的数据」照样能移除副本（ADMIN-US-234 AC#6）', async () => {
     page();
@@ -261,6 +275,59 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     } finally {
       mocks.workbench.spaceDatabase = undefined;
       await database.destroy();
+    }
+  });
+
+  it('把实体的可见范围交给协作界面：与侧栏同一口径（ADMIN-US-247）', () => {
+    page();
+    expect(lastMount().options.entityVisibility).toEqual({
+      namespaces: expect.arrayContaining(['assets']),
+      access: expect.any(Object)
+    });
+  });
+
+  it('命令面板的数据记录来源（ADMIN-US-247 AC#4、AC#5）：工作台副本装了搜索才登记；切换分支后注销再登记；离开工作台时注销', async () => {
+    const unregister = vi.fn();
+    mocks.shell.palette.registerSource.mockReset().mockReturnValue(unregister);
+    const plain = new RxDB({
+      dbName: 'space-page-spec-plain',
+      entities: [],
+      sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
+    });
+    const searchable = new RxDB({
+      dbName: 'space-page-spec-search',
+      entities: [],
+      sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
+    }).use(rxDBPluginSearch);
+    try {
+      mocks.workbench.spaceDatabase = plain;
+      cleanup();
+      page('/dashboard');
+      expect(mocks.shell.palette.registerSource).not.toHaveBeenCalled();
+      cleanup();
+      mocks.workbench.spaceDatabase = searchable;
+      const view = page('/dashboard');
+      expect(mocks.shell.palette.registerSource).toHaveBeenCalledTimes(1);
+      expect(mocks.shell.palette.registerSource.mock.lastCall?.[0]).toMatchObject({
+        id: 'records',
+        groupLabelKey: 'palette.group.records'
+      });
+      // 内核的其他变化（保存后 ↑N 变了）交出新的、内容相同的授权快照对象：不重新登记，面板里进行中的查询不被中止
+      accessSnapshots.clear();
+      await act(async () => mocks.workbench.listeners.forEach(listener => listener()));
+      expect(unregister).not.toHaveBeenCalled();
+      expect(mocks.shell.palette.registerSource).toHaveBeenCalledTimes(1);
+      mocks.workbench.state = { branch: { id: 'branch-b' } };
+      await act(async () => mocks.workbench.listeners.forEach(listener => listener()));
+      expect(unregister).toHaveBeenCalledTimes(1);
+      expect(mocks.shell.palette.registerSource).toHaveBeenCalledTimes(2);
+      view.unmount();
+      expect(unregister).toHaveBeenCalledTimes(2);
+    } finally {
+      mocks.workbench.spaceDatabase = undefined;
+      mocks.workbench.state = { branch: null };
+      await plain.destroy();
+      await searchable.destroy();
     }
   });
 

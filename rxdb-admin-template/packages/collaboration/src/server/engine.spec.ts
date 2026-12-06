@@ -1024,7 +1024,9 @@ describe('workspace summary', () => {
         blockers: [],
         threads: [],
         requests: [],
-        stages: [{ id: 'review', name: '审核', minimum: 1, approved: 1, approverIds: ['reviewer'], complete: true }]
+        stages: [{ id: 'review', name: '审核', minimum: 1, approved: 1, approverIds: ['reviewer'], complete: true }],
+        // 来源分支的当前所有者与两份审核资格名单（ADMIN-US-254）
+        branch: { ownerId: 'admin', pastOwners: ['admin'], versionAuthors: ['admin'] }
       }
     ]);
   });

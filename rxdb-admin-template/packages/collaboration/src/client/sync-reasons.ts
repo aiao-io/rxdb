@@ -9,7 +9,8 @@
  * ADMIN-US-262 加了主动作的两个命令（送审与请求合并 `submit`、步骤四的一键合并 `merge-to-main`），在表末登记 `push-first`、
  * `nothing-to-merge` 与 `nothing-to-submit`，并让会话过期、离线、授权未知与进行中同样适用于它们。
  * ADMIN-US-256 加了「更新分支」（`update`）：沿用表中已有原因码的位置（会话过期与离线只对已登记的分支，本机副本需要修复同拉取，
- * 没推送完的一批版本借 `push-first` 写明先推送），在分叉之后登记 `change-request-open`，并让 `branch-closed` 写明已被接替的分支。
+ * 没推送完的一批版本借 `push-first` 写明先推送），并让 `branch-closed` 写明已被接替的分支；它在分叉之后登记的 `change-request-open`（分支有进行中的
+ * 变更请求）随 ADMIN-US-257 删除：审核中的分支也能更新，变更请求跟到接替分支。
  * ADMIN-US-253 在 `branch-closed` 之前登记 `branch-deleted`（分支已在另一台设备删除），`branch-closed` 的「已归档」一条由它接入。
  */
 import { demand } from '../model.js';
@@ -67,12 +68,11 @@ export interface SyncReasonState {
    */
   readonly localCopy?: { readonly pull: boolean; readonly push: boolean };
   /**
-   * 判定「更新分支」要用的现场（ADMIN-US-256）：当前分支是否已在云端登记（仅在此设备的分支离线也能更新）、有没有进行中的变更请求
-   * （审核中，或升级前留下的未送审），以及有没有一批版本记下了待上传还没推送完（由 `push-first` 写明先推送）。只在判定 `update` 时需要；判定 `update` 却没给时按内部错误拒绝
+   * 判定「更新分支」要用的现场（ADMIN-US-256）：当前分支是否已在云端登记（仅在此设备的分支离线也能更新），以及有没有一批版本记下了待上传
+   * 还没推送完（由 `push-first` 写明先推送）。只在判定 `update` 时需要；判定 `update` 却没给时按内部错误拒绝
    */
   readonly update?: {
     readonly registered: boolean;
-    readonly changeRequestOpen: boolean;
     readonly unfinishedUpload: boolean;
   };
 }
@@ -193,15 +193,6 @@ const table = [
     text: () => ({
       reason: tx('此分支已分叉'),
       next: tx('在「我的修改」页的需要处理里另存为新分支，或放弃本机修改并跟上')
-    })
-  },
-  {
-    // 分支有进行中的变更请求（ADMIN-US-256）：审核中，或升级前留下的未送审；冲突仍在变更请求里处理。ADMIN-US-257 交付时删
-    code: 'change-request-open',
-    applies: (command, state) => command === 'update' && updateFacts(state).changeRequestOpen,
-    text: () => ({
-      reason: tx('这条分支有进行中的变更请求'),
-      next: tx('在变更请求里处理冲突，或先撤回变更请求后再更新')
     })
   },
   {

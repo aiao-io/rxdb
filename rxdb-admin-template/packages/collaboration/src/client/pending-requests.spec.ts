@@ -12,7 +12,6 @@ import {
 } from './pending-requests.js';
 import { autoRetryWindowMs } from './task-ledger.js';
 
-
 const now = Date.UTC(2026, 11, 2, 9, 0);
 const request = (overrides: Partial<PendingRequest> = {}): PendingRequest => ({
   operationId: 'op-1',

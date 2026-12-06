@@ -879,9 +879,18 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         .filter(row => row.kind === 'column' && row.name.startsWith('admin_private.workspaces.'))
         .map(row => row.name)
     ).toEqual(
-      ['app_id', 'bootstrap_key', 'initial_admin_id', 'name', 'policy_version', 'schema_version', 'team_id'].map(
-        column => `admin_private.workspaces.${column}`
-      )
+      // 配额覆盖值（ADMIN-US-248，202612070248）
+      [
+        'app_id',
+        'bootstrap_key',
+        'initial_admin_id',
+        'name',
+        'policy_version',
+        'quota_storage',
+        'quota_versions',
+        'schema_version',
+        'team_id'
+      ].map(column => `admin_private.workspaces.${column}`)
     );
     for (const index of [
       'admin_private.memberships_user',
@@ -918,7 +927,9 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       expect.arrayContaining(['succeeded_from', 'origin_base', 'succeeded_by'])
     );
     // 分支的可变状态（ADMIN-US-253，202612050253）：按分支一行的状态表（主键、指向分支的外键、两个检查、按所有者的索引），
-    // 投影已有列的名字与顺序不变、末尾追加七列；分支表的插入后触发器只有一个——重跑与倒序重跑都不把追加的列删掉、不多建触发器
+    // 投影已有列的名字与顺序不变、末尾追加七列；分支表的插入后触发器只有一个——重跑与倒序重跑都不把追加的列删掉、不多建触发器。
+    // 分支移交（ADMIN-US-254，202612060254）在状态行上加两份名单与待接收移交的三列（同空同不空的检查），投影末尾再追加这五列，状态行的
+    // 插入前触发器同样只有一个
     expect(columns('admin_private.task_states')).toEqual([
       'app_id',
       'archived_at',
@@ -927,15 +938,21 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       'deleted_at',
       'name',
       'owner_id',
+      'past_owners',
       'revision',
       'task_id',
-      'team_id'
+      'team_id',
+      'transfer_at',
+      'transfer_by',
+      'transfer_to',
+      'version_authors'
     ]);
     for (const constraint of [
       'task_states_pkey',
       'task_states_team_id_app_id_task_id_fkey',
       'task_states_revision',
-      'task_states_changed'
+      'task_states_changed',
+      'task_states_transfer'
     ])
       expect(before, constraint).toContainEqual(
         expect.objectContaining({ kind: 'constraint', name: `admin_private.task_states.${constraint}` })
@@ -974,10 +991,23 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       'state_changed_at',
       'state_changed_by',
       'deleted',
-      'in_archive'
+      'in_archive',
+      'past_owners',
+      'version_authors',
+      'transfer_to',
+      'transfer_by',
+      'transfer_at'
     ];
+    const pastOwnerTriggers = async () =>
+      (
+        await pool.query<{ count: number }>(
+          `SELECT count(*)::int AS count FROM pg_trigger
+           WHERE tgrelid = 'admin_private.task_states'::regclass AND tgname = 'task_state_past_owner'`
+        )
+      ).rows[0].count;
     expect(await projection()).toEqual(projected253);
     expect(await triggers()).toBe(1);
+    expect(await pastOwnerTriggers()).toBe(1);
     expect(await applyMigrations(pool)).toEqual(migrations.map(migration => migration.name));
     expect(await schemaSignature()).toEqual(before);
     expect(await projection()).toEqual(projected253);
@@ -986,6 +1016,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
     expect(await schemaSignature()).toEqual(before);
     expect(await projection()).toEqual(projected253);
     expect(await triggers()).toBe(1);
+    expect(await pastOwnerTriggers()).toBe(1);
     expect(
       (await pool.query('SELECT count(*)::int AS count FROM admin_private.workspaces')).rows[0].count
     ).toBeGreaterThan(0);
@@ -1785,13 +1816,13 @@ describe('PostgreSQL transaction and RLS boundary', () => {
     }
   }, 60000);
 
-  it('接替登记与送审同时到达：只成一方，送审成功时接替以 state 被拒，变更请求仍指向原分支', async () => {
+  it('接替登记与送审同时到达（ADMIN-US-257 起）：送审先提交时接替整体重来、照常登记并把审核中的变更请求改指接替分支；接替先提交时送审以 state 被拒', async () => {
     const { seed, op } = await freshWorkspace('succeed-submit');
     try {
       const submit = (id: string, taskId: string, expectedSource: string) =>
         op({ type: 'submit', id, taskId, title: taskId, description: '', expectedSource });
       // 1. 送审停在事务中途（新的变更请求已写、未提交，接替在锁定变更请求时看不到它）：接替等在原分支引用上；送审提交之后接替发现
-      //    名下的变更请求变了，整体重来，看到审核中的变更请求，以 state 拒绝
+      //    名下的变更请求变了，整体重来，锁住审核中的变更请求，把它改指接替分支（修订号加一、合并预览清空）
       const first = await seededTask(seed, op, 'first');
       const submits = await suspend('pause_submit', `NEW.action = 'submit'`);
       try {
@@ -1801,19 +1832,16 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         await expect(outcomeWithin(succeeding, 500)).resolves.toBe('pending');
         await submits.release();
         await expect(submitting).resolves.toMatchObject({ prId: 'pr-first' });
-        await expect(succeeding).rejects.toMatchObject({
-          code: 'state',
-          message: '分支有进行中的变更请求：在变更请求里处理冲突，或先撤回'
-        });
+        await expect(succeeding).resolves.toMatchObject({ taskId: 'first-next', prId: 'pr-first' });
       } finally {
         await submits.drop();
       }
-      expect(await branchOf(seed, 'first')).toEqual({ head: first, successors: [] });
-      const prs = await pool.query<{ id: string; task_id: string; status: string }>(
-        'SELECT id, task_id, status FROM admin_private.prs WHERE team_id = $1 AND app_id = $2 ORDER BY id',
+      expect(await branchOf(seed, 'first')).toEqual({ head: first, successors: ['first-next'] });
+      const prs = await pool.query<{ id: string; task_id: string; status: string; candidate_id: string | null }>(
+        'SELECT id, task_id, status, candidate_id FROM admin_private.prs WHERE team_id = $1 AND app_id = $2 ORDER BY id',
         [seed.teamId, seed.appId]
       );
-      expect(prs.rows).toEqual([{ id: 'pr-first', task_id: 'first', status: 'review' }]);
+      expect(prs.rows).toEqual([{ id: 'pr-first', task_id: 'first-next', status: 'review', candidate_id: null }]);
 
       // 2. 接替停在事务中途：送审等在原分支引用上；接替提交之后送审读到「已被接替」，以 state 拒绝并带接替分支，没有新的变更请求
       const second = await seededTask(seed, op, 'second');
@@ -2064,6 +2092,112 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       }
       expect(await branchOf(seed, 'open')).toEqual({ head: 'open-2', successors: [] });
       expect(await stateOf(seed, 'open')).toEqual({ name: 'open', archived: true, deleted: false, revision: 1 });
+    } finally {
+      await removeWorkspace(seed);
+    }
+  }, 60000);
+
+  /** 状态行上的所有者、两份名单与待接收的接收方（ADMIN-US-254）。 */
+  async function transferOf(seed: { teamId: string; appId: string }, taskId: string) {
+    const found = await pool.query<{
+      owner_id: string;
+      past_owners: string[];
+      version_authors: string[];
+      transfer_to: string | null;
+      revision: number;
+    }>(
+      `SELECT owner_id, past_owners, version_authors, transfer_to, revision
+       FROM admin_private.task_states WHERE team_id = $1 AND app_id = $2 AND task_id = $3`,
+      [seed.teamId, seed.appId, taskId]
+    );
+    return found.rows[0];
+  }
+
+  it('分支移交（ADMIN-US-254）：新登记的分支由插入前触发器得到历任所有者，上传以并集追加版本作者、修订号不变；接收与上传同时到达只有一种结果——上传先提交时多出那个版本，接收先提交时上传以 forbidden 被拒、没有新版本（AC#14）', async () => {
+    const { seed, op } = await freshWorkspace('branch-transfer');
+    const next = (taskId: string, id: string, parent: string) =>
+      signed(
+        id,
+        parent,
+        { [taskId]: { entity: 'AssetCategory', fields: { name: taskId } } },
+        { [taskId]: { entity: 'AssetCategory', fields: { name: id } } }
+      );
+    try {
+      const yi: Identity = { id: randomUUID(), email: 'yi@example.test', verified: true };
+      await op({
+        type: 'invite',
+        id: 'invite',
+        email: yi.email,
+        permissions: ['read', 'edit', 'comment'],
+        tokenHash: 'token',
+        expiresAt: Date.now() + 60000,
+        expectedVersion: 0
+      });
+      await op({ type: 'accept_invite', id: 'invite', tokenHash: 'token' }, yi);
+      // 1. 名单：触发器写下历任所有者；上传追加版本作者，状态修订号不变
+      const first = await seededTask(seed, op, 'first');
+      expect(await transferOf(seed, 'first')).toEqual({
+        owner_id: admin.id,
+        past_owners: [admin.id],
+        version_authors: [admin.id],
+        transfer_to: null,
+        revision: 0
+      });
+
+      // 2. 接收停在事务中途：上传等在分支引用上；接收提交之后上传按新所有者裁决，以 forbidden 拒绝，分支头不动
+      await op({ type: 'transfer_task', taskId: 'first', toId: yi.id, expectedRevision: 0 });
+      const pause = await suspend('pause_answer_transfer', `NEW.action = 'answer_transfer'`);
+      try {
+        const accept = op({ type: 'answer_transfer', taskId: 'first', accept: true, expectedRevision: 1 }, yi);
+        await expect(outcomeWithin(accept, 300)).resolves.toBe('pending');
+        const upload = op({
+          type: 'upload',
+          register: null,
+          taskId: 'first',
+          expectedHead: first,
+          commits: [next('first', 'first-2', first)]
+        });
+        await expect(outcomeWithin(upload, 500)).resolves.toBe('pending');
+        await pause.release();
+        await expect(accept).resolves.toMatchObject({ accepted: true, fromId: admin.id, toId: yi.id });
+        await expect(upload).rejects.toMatchObject({ code: 'forbidden' });
+      } finally {
+        await pause.drop();
+      }
+      expect(await branchOf(seed, 'first')).toEqual({ head: first, successors: [] });
+      expect(await transferOf(seed, 'first')).toMatchObject({
+        owner_id: yi.id,
+        past_owners: [admin.id, yi.id].sort(),
+        transfer_to: null,
+        revision: 2
+      });
+
+      // 3. 上传停在事务中途：接收等在分支引用上；上传提交之后接收照常，分支多出那个版本
+      const second = await seededTask(seed, op, 'second');
+      await op({ type: 'transfer_task', taskId: 'second', toId: yi.id, expectedRevision: 0 });
+      const uploads = await suspend(
+        'pause_upload_second',
+        `NEW.action = 'upload' AND NEW.details->'details'->>'taskId' = 'second'`
+      );
+      try {
+        const upload = op({
+          type: 'upload',
+          register: null,
+          taskId: 'second',
+          expectedHead: second,
+          commits: [next('second', 'second-2', second)]
+        });
+        await expect(outcomeWithin(upload, 300)).resolves.toBe('pending');
+        const accept = op({ type: 'answer_transfer', taskId: 'second', accept: true, expectedRevision: 1 }, yi);
+        await expect(outcomeWithin(accept, 500)).resolves.toBe('pending');
+        await uploads.release();
+        await expect(upload).resolves.toMatchObject({ taskId: 'second', head: 'second-2' });
+        await expect(accept).resolves.toMatchObject({ accepted: true });
+      } finally {
+        await uploads.drop();
+      }
+      expect(await branchOf(seed, 'second')).toEqual({ head: 'second-2', successors: [] });
+      expect(await transferOf(seed, 'second')).toMatchObject({ owner_id: yi.id, transfer_to: null });
     } finally {
       await removeWorkspace(seed);
     }

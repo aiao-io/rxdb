@@ -6,6 +6,7 @@ import {
   detailConditions,
   firstUnmet,
   mergeConditions,
+  onlyMyApproval,
   type MergeCondition,
   type MergeConditionInput
 } from './merge-conditions.js';
@@ -37,7 +38,8 @@ const pr: PullRequest = {
   status: 'review',
   revision: 1,
   candidateId: 'cand',
-  subscribers: []
+  subscribers: [],
+  autoMerge: null
 };
 const candidate: CandidateSummary = {
   id: 'cand',
@@ -80,7 +82,8 @@ const ready: MergeConditionInput = {
   reviews: [approval],
   blocking: { reviews: [], threads: [] },
   requests: [],
-  lineageTooLong: false
+  lineageTooLong: false,
+  branch: { ownerId: 'jia', pastOwners: ['jia'], versionAuthors: ['jia'] }
 };
 const states = (conditions: readonly MergeCondition[]) =>
   Object.fromEntries(conditions.map(condition => [condition.key, condition.state]));
@@ -151,7 +154,7 @@ describe('合并条件：一份规则，服务端与浏览器共用（ADMIN-US-2
       {
         key: 'stages',
         state: 'unmet',
-        params: { stages: stageProgress(policy, members, blocked.reviews, pr, candidate) }
+        params: { stages: stageProgress(policy, members, blocked.reviews, pr, candidate, ready.branch) }
       }
     ]);
     // 变更请求不在审核中时报的就是第一项
@@ -282,7 +285,8 @@ describe('按读到的团队页与变更请求详情拼入参（ADMIN-US-263 步
       blockers: [review('returned', 'other', 'request_changes')],
       threads: [{ id: 't', prId: 'cr' }],
       requests: [{ id: 'other', taskId: 'tiaojia', title: '上一条', status: 'closed' as const, branch: '调价' }],
-      stages: []
+      stages: [],
+      branch: ready.branch
     }
   };
   it('当前合并预览取详情里 pr.candidateId 那一份，审核记录、拦截项、所在的变更请求与来源链是否过长取详情的治理状态，成员取团队页的列表', () => {
@@ -312,5 +316,37 @@ describe('按读到的团队页与变更请求详情拼入参（ADMIN-US-263 步
       state: 'unmet',
       params: { reason: 'missing' }
     });
+  });
+});
+
+describe('只差我这一个批准（ADMIN-US-263 AC#5：「批准并合并」出现的条件）', () => {
+  const detail = (reviews: Review[]) => ({
+    candidates: { cand: candidate },
+    reviews,
+    governance: { prId: 'cr', blockers: [], threads: [], requests: [], stages: [], branch: ready.branch }
+  });
+  const merger = member('bing', ['read', 'edit', 'comment', 'review', 'merge']);
+  const input = (reviews: Review[]) => ({
+    pr,
+    detail: detail(reviews),
+    changeCount: 3,
+    now: ready.now,
+    policy,
+    members: [...Object.values(members), merger]
+  });
+  it('现在只差审批阶段、把我的批准算进去之后全部满足时为 true；已经满足、还差别人、或前面的条件没满足时为 false', () => {
+    expect(onlyMyApproval(input([]), merger, 'later')).toBe(true);
+    // 已经全部满足：直接合并，不需要「批准并合并」
+    expect(onlyMyApproval(input([approval]), merger, 'later')).toBe(false);
+    // 要 2 人：算上我仍差 1 人
+    const pair = { ...policy, stages: [{ ...policy.stages[0], minimum: 2 }] };
+    expect(onlyMyApproval({ ...input([]), policy: pair }, merger, 'later')).toBe(false);
+    // 有改动数还没读到（等待中）或有冲突：不出现
+    expect(onlyMyApproval({ ...input([]), changeCount: null }, merger, 'later')).toBe(false);
+    const conflicted = {
+      ...input([]),
+      detail: { ...detail([]), candidates: { cand: { ...candidate, conflicts: [conflict] } } }
+    };
+    expect(onlyMyApproval(conflicted, merger, 'later')).toBe(false);
   });
 });

@@ -506,12 +506,18 @@ describe('登记新的数据模式版本', () => {
     expect(await codeOf(act(workspace, { type: 'schema', schema: version(2), expectedVersion: 1 }, editor))).toBe(
       'forbidden'
     );
-    await expect(act(workspace, { type: 'schema', schema: version(2), expectedVersion: 1 }, admin)).rejects.toMatchObject({
+    await expect(
+      act(workspace, { type: 'schema', schema: version(2), expectedVersion: 1 }, admin)
+    ).rejects.toMatchObject({
       code: 'forbidden',
       message: '数据模式只由部署登记'
     });
-    expect(await codeOf(act(workspace, { type: 'schema', schema: version(1), expectedVersion: 1 }, deploy))).toBe('invalid');
-    expect(await codeOf(act(workspace, { type: 'schema', schema: version(3), expectedVersion: 2 }, deploy))).toBe('stale');
+    expect(await codeOf(act(workspace, { type: 'schema', schema: version(1), expectedVersion: 1 }, deploy))).toBe(
+      'invalid'
+    );
+    expect(await codeOf(act(workspace, { type: 'schema', schema: version(3), expectedVersion: 2 }, deploy))).toBe(
+      'stale'
+    );
     expect(await act(workspace, { type: 'schema', schema: version(3), expectedVersion: 1 }, deploy)).toEqual({
       schemaVersion: 3
     });
@@ -544,7 +550,9 @@ describe('登记新的数据模式版本', () => {
     withoutTags.entities = withoutTags.entities
       .filter(entity => entity.entity !== 'Tag')
       .map(entity => ({ ...entity, fields: entity.fields.filter(field => field.field !== 'tag') }));
-    await expect(act(workspace, { type: 'schema', schema: withoutTags, expectedVersion: 1 }, deploy)).rejects.toMatchObject({
+    await expect(
+      act(workspace, { type: 'schema', schema: withoutTags, expectedVersion: 1 }, deploy)
+    ).rejects.toMatchObject({
       code: 'checks',
       message: '主干数据不符合新的数据模式',
       details: { checks: [{ recordId: 't1', field: '$record', message: '实体不受支持' }], total: 1 }
@@ -553,7 +561,9 @@ describe('登记新的数据模式版本', () => {
     const required = structuredClone(version(2));
     const code = required.entities[0].fields.find(field => field.field === 'code')!;
     Object.assign(code, { required: true });
-    await expect(act(workspace, { type: 'schema', schema: required, expectedVersion: 1 }, deploy)).rejects.toMatchObject({
+    await expect(
+      act(workspace, { type: 'schema', schema: required, expectedVersion: 1 }, deploy)
+    ).rejects.toMatchObject({
       details: {
         checks: [
           { recordId: 'p1', field: 'code', message: '必填文本不能为空' },
@@ -604,9 +614,9 @@ describe('登记新的数据模式版本', () => {
   });
   it('清单的格式严格解析，资产清单与非资产清单都能登记', async () => {
     const workspace = await open();
-    expect(await codeOf(act(workspace, { type: 'schema', schema: { schemaVersion: 2 }, expectedVersion: 1 }, deploy))).toBe(
-      'invalid'
-    );
+    expect(
+      await codeOf(act(workspace, { type: 'schema', schema: { schemaVersion: 2 }, expectedVersion: 1 }, deploy))
+    ).toBe('invalid');
     await act(workspace, { type: 'schema', schema: { ...assetSchema, schemaVersion: 2 }, expectedVersion: 1 }, deploy);
     expect(workspace.state.schema.entities.map(entity => entity.entity)).toEqual([
       'AssetCategory',

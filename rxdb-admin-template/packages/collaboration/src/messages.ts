@@ -280,6 +280,13 @@ export const collaborationEnglish: Record<string, string> = {
   '应用有更新，刷新页面后可用': 'An app update is available; reload the page to continue',
   工作台的数据还没升级到应用的版本: 'The data in the workbench has not been upgraded to this app version yet',
   '等部署方升级工作台，完成后自动恢复': 'Wait for the deployer to upgrade the workbench; it resumes automatically',
+  '工作台的数据模式待升级，暂时只能浏览：部署方升级完成后自动恢复，未推送的修改会保留':
+    'The workbench data schema is waiting for an upgrade, so you can only browse for now. It resumes automatically once the deployer finishes the upgrade; your unpushed changes are kept',
+  '工作台的数据模式已升级，这个页面载入的还是旧版应用：刷新页面后可以拉取，未推送的修改会保留':
+    'The workbench data schema has been upgraded but this page is still running the old app. Reload the page to pull; your unpushed changes are kept',
+  '另一个标签页已载入新版应用：请先刷新本页再继续编辑':
+    'Another tab has loaded a newer version of the app. Reload this page before you continue editing',
+  刷新页面: 'Reload page',
   正在推送: 'Pushing',
   正在拉取: 'Pulling',
   结束后可用: 'Available when it finishes',
@@ -2066,7 +2073,142 @@ export const collaborationEnglish: Record<string, string> = {
   此分支已在另一台设备删除: 'This branch was deleted on another device',
   '在「我的修改」页的需要处理里另存为新分支或放弃修改':
     'Save as a new branch or discard the changes under Needs attention on the My changes page',
-  已推送的分支不能在这里归档: 'A pushed branch cannot be archived here'
+  已推送的分支不能在这里归档: 'A pushed branch cannot be archived here',
+  '{v0} 关闭了你开启的自动合并': '{v0} turned off the auto-merge you enabled',
+  '为变更请求 {v0} 开启了通过后自动合并': 'Enabled auto-merge on approval for change request {v0}',
+  主干保护为无需审核时没有自动合并: 'Auto-merge is not available when main protection is set to no review',
+  '关闭了 {v1} 为变更请求 {v0} 开启的自动合并': 'Turned off the auto-merge {v1} enabled on change request {v0}',
+  '关闭了变更请求 {v0} 的自动合并': 'Turned off auto-merge on change request {v0}',
+  '关闭了变更请求 {v0}，{v1} 开启的自动合并随之关闭':
+    'Closed change request {v0}; the auto-merge {v1} enabled was turned off with it',
+  关闭自动合并: 'Turn off auto-merge',
+  '向分支 {v0} 推送了新版本，{v1} 开启的自动合并因来源有新版本而关闭':
+    'Pushed new versions to branch {v0}; the auto-merge {v1} enabled was turned off because the source has new versions',
+  '已开启通过后自动合并（{v0} 开启）': 'Auto-merge on approval is on (enabled by {v0})',
+  '批准了变更请求 {v0}，{v1} 开启的自动合并因开启者已没有合并权而失效':
+    'Approved change request {v0}; the auto-merge {v1} enabled lapsed because they no longer have merge permission',
+  '批准了变更请求 {v0}，{v1} 开启的自动合并因来源有新版本而失效':
+    'Approved change request {v0}; the auto-merge {v1} enabled lapsed because the source has new versions',
+  '批准到位，按 {v1} 开启的自动合并把变更请求 {v0} 合并到主干':
+    'Approvals complete: merged change request {v0} into main through the auto-merge {v1} enabled',
+  批准并合并: 'Approve and merge',
+  '批准并合并了变更请求 {v0}': 'Approved and merged change request {v0}',
+  '撤回了变更请求 {v0} 的送审，{v1} 开启的自动合并随之关闭':
+    'Withdrew change request {v0} from review; the auto-merge {v1} enabled was turned off with it',
+  未开启通过后自动合并: 'Auto-merge on approval is off',
+  '条件已全部满足，但自动合并只在批准时触发：需由有合并权的成员手动合并':
+    'All conditions are met, but auto-merge only runs on approval: a member with merge permission needs to merge manually',
+  '自动合并已关闭：变更请求被关闭': 'Auto-merge turned off: the change request was closed',
+  '自动合并已关闭：变更请求被撤回': 'Auto-merge turned off: the change request was withdrawn',
+  '自动合并已关闭：来源分支有了新版本': 'Auto-merge turned off: the source branch has new versions',
+  '自动合并已失效：开启者已没有合并权，需重新开启':
+    'Auto-merge lapsed: the member who enabled it no longer has merge permission; enable it again',
+  '自动合并已失效：批准到位时开启者已没有合并权，需重新开启或由有合并权的成员手动合并':
+    'Auto-merge lapsed: when approvals completed, the member who enabled it no longer had merge permission; enable it again or have a member with merge permission merge manually',
+  '自动合并已失效：来源分支有了新版本': 'Auto-merge lapsed: the source branch has new versions',
+  自动合并已开启: 'Auto-merge is already on',
+  自动合并没有开启: 'Auto-merge is not on',
+  自动合并的开关: 'auto-merge toggle',
+  通过后自动合并: 'Auto-merge on approval',
+  '主干版本数已用 {v0} / {v1} 个版本': 'Main versions used: {v0} / {v1}',
+  '存储已用 {v0} / {v1}': 'Storage used: {v0} / {v1}',
+  '当前离线，显示的是上次读到的值（{v0}）': 'Offline: showing the values last read ({v0})',
+  接近上限: 'Near limit',
+  '正在读取用量…': 'Reading usage…',
+  用量与配额: 'Usage and quota',
+  用量接近上限: 'Usage near limit',
+  设置了工作台的配额: 'Set the workbench quota',
+  超过工作台的配额: 'Workbench quota exceeded',
+  配额必须是正整数: 'Quotas must be positive integers',
+  '配额由部署方设置；需要提高时联系部署方': 'Quotas are set by the deployer; contact the deployer to raise them',
+  '主干版本数：{v0} / {v1} 个版本（{v2}%）': 'Main versions: {v0} / {v1} ({v2}%)',
+  '存储：{v0} / {v1}（{v2}%）': 'Storage: {v0} / {v1} ({v2}%)',
+  '上次读取：{v0}': 'Last read: {v0}',
+  '配额设置不合法：必须是正整数，份额在 1～100 之间':
+    'Invalid quota setting: must be a positive integer, and the share must be 1–100',
+  '主干已有 {v0} 个版本：新设备首次进入需要下载全部历史':
+    'Main has {v0} versions: a new device downloads the full history on first entry',
+  // 工作台的概览、搜索与命令面板（ADMIN-US-247）
+  概览: 'Overview',
+  搜索: 'Search',
+  记录数: 'Records',
+  '当前分支（{v0}）的记录数，含未推送的修改': 'Records on the current branch ({v0}), including unpushed changes',
+  '正在打开工作台副本…': 'Opening the workbench copy…',
+  '正在为搜索建立索引，完成后即可搜索': 'Building the search index. You can search once it finishes',
+  '{v0} 条': '{v0} records',
+  未推送: 'Unpushed',
+  分支状态: 'Branch status',
+  尚未检查: 'Not checked yet',
+  待拉取: 'To pull',
+  尚未读到: 'Not loaded yet',
+  待我审核: 'Awaiting my review',
+  记录搜索失败: 'Record search failed',
+  '范围是当前分支在此设备上的数据，含未推送的修改':
+    'Searches this device’s data on the current branch, including unpushed changes',
+  输入关键词搜索记录: 'Type a keyword to search records',
+  搜索记录: 'Search records',
+  '搜索暂不可用：此工作台副本没有装上搜索': 'Search is unavailable: search is not installed in this workbench copy',
+  '搜索暂不可用：为搜索建立索引失败（{v0}）。实体页、概览、推送与拉取照常可用':
+    'Search is unavailable: building the search index failed ({v0}). Entity pages, the overview, push and pull still work',
+  加载更多: 'Load more',
+  '正在搜索…': 'Searching…',
+  '搜索失败：{v0}': 'Search failed: {v0}',
+  没有找到匹配的记录: 'No matching records',
+  // 分支移交与审核资格（ADMIN-US-254）
+  只有分支所有者或管理员可以移交这条分支: 'Only the branch owner or an administrator can hand over this branch',
+  只能移交给有编辑权的其他成员: 'You can only hand a branch over to another member who can edit',
+  这条分支已有待接收的移交: 'This branch already has a handover waiting to be accepted',
+  这条移交已撤回或已失效: 'This handover was withdrawn or is no longer valid',
+  只有接收方本人可以答复这条移交: 'Only the recipient can answer this handover',
+  '你没有编辑权，不能接收移交': 'You cannot accept a handover without edit permission',
+  '只有发起人、分支所有者或管理员可以撤回这条移交':
+    'Only the person who started it, the branch owner or an administrator can withdraw this handover',
+  '已合并的分支只读留档，不能移交': 'A merged branch is kept read-only and cannot be handed over',
+  只有分支的当前或历任所有者可以另存这条分支:
+    'Only a current or former owner of this branch can save it as a new branch',
+  '你持有过或写过这条分支，不能撤销阻塞意见':
+    'You have owned or written to this branch, so you cannot dismiss blocking feedback',
+  '你是这条分支的当前或历任所有者，不能审核它的变更请求':
+    'You are a current or former owner of this branch, so you cannot review its change request',
+  '你写过这条分支上的版本，不能审核它的变更请求':
+    'You wrote versions on this branch, so you cannot review its change request',
+  '把分支 {v0} 从 {v1} 移交给了自己': 'took over branch {v0} from {v1}',
+  '发起把分支 {v0} 移交给 {v1}': 'offered branch {v0} to {v1}',
+  '接收了 {v1} 移交的分支 {v0}': 'accepted branch {v0} from {v1}',
+  '拒绝了分支 {v0} 的移交': 'declined the handover of branch {v0}',
+  '撤回了分支 {v0} 的移交': 'withdrew the handover of branch {v0}',
+  '移交…': 'Hand over…',
+  撤回移交: 'Withdraw handover',
+  接收: 'Accept',
+  团队分支: 'Team branches',
+  同事还没有已推送的分支: 'Your colleagues have no pushed branches yet',
+  需要联网才能刷新团队分支: 'Connect to the internet to refresh team branches',
+  '需要联网才能刷新团队分支；下面是 {v0} 读到的':
+    'Connect to the internet to refresh team branches; shown below as read at {v0}',
+  已归档的筛选: 'Archived filter',
+  待你接收: 'Waiting for you to accept',
+  '待 {v0} 接收': 'Waiting for {v0} to accept',
+  '所有者：{v0}': 'Owner: {v0}',
+  移交分支: 'Hand over branch',
+  '把分支「{v0}」交给另一名有编辑权的成员': 'Hand branch “{v0}” over to another member who can edit',
+  '接收方接收之后才生效。对方会看到：接收后你不能审核这条分支的变更请求':
+    'It takes effect once the recipient accepts. They will see: once you accept, you cannot review this branch’s change request',
+  接收方: 'Recipient',
+  移交: 'Hand over',
+  '工作台里没有其他有编辑权的成员，暂时不能移交':
+    'No other member of the workbench can edit, so the branch cannot be handed over yet',
+  '{v1} 要把分支「{v0}」移交给你': '{v1} wants to hand branch “{v0}” over to you',
+  '{v1} 接收了分支「{v0}」': '{v1} accepted branch “{v0}”',
+  '{v1} 拒绝接收分支「{v0}」': '{v1} declined branch “{v0}”',
+  这条移交已撤回或已答复: 'This handover was withdrawn or already answered',
+  这条移交已失效: 'This handover is no longer valid',
+  这条分支已不再由你管理: 'You no longer manage this branch',
+  接收后你不能审核这条分支的变更请求: 'Once you accept, you cannot review this branch’s change request',
+  // 接替已送审的分支（ADMIN-US-257）
+  '变更请求会跟到更新后的分支，已有的批准需要重新给出':
+    'The change request moves to the updated branch; existing approvals must be given again',
+  审核中的变更请求需要撤回: 'The change request under review needs to be withdrawn',
+  答复移交: 'handover answer'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(

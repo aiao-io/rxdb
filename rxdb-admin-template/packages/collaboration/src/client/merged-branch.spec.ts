@@ -13,7 +13,8 @@ const pr: PullRequest = {
   status: 'merged',
   revision: 3,
   candidateId: 'c1',
-  subscribers: ['alice']
+  subscribers: ['alice'],
+  autoMerge: null
 };
 
 function branch(unpushed: number, mergedMove?: MergedMove, taskId = 't1'): MergedBranch {

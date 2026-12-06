@@ -155,6 +155,15 @@
       "forwardFix": "表与索引 IF NOT EXISTS、授权先收回再授予、策略先删后建、回填 ON CONFLICT DO NOTHING、函数与触发器 CREATE OR REPLACE、投影 CREATE OR REPLACE 只追加列，修正后重跑迁移即可；投影的列要改时与 src/reader.ts 的 taskColumns、src/rows.ts 的 taskOf() 一起改，状态的裁决与 src/server/tasks.ts 一起改"
     },
     {
+      "name": "202612060254_branch_transfer.sql",
+      "summary": "分支移交与审核资格名单（ADMIN-US-254）：分支状态行加历任所有者 past_owners、版本作者 version_authors（只增不减的 text[]）与待接收移交的接收方、发起人、发起时间三列（同空同不空的检查约束），专用角色照旧只有 SELECT、INSERT 与可变列的 UPDATE；存量回填两份名单（历任所有者取登记所有者，版本作者沿分支头到起点的第一父链取作者）；状态行加插入前触发器，新登记的分支历任所有者取所有者本人；只读投影 admin_tasks 末尾追加这五列；202612050253 的投影语句改为只在投影还没有 in_archive 时执行",
+      "reversible": true,
+      "previousRelease": "兼容（有保留）：上一版服务端不读这五列，照旧只认当前所有者——函数回到上一版之后，移交过的分支由新所有者照常推送，但前任所有者与只写过版本的人重新能批准，待接收的移交停在状态行上无人能答复（再发布本版即恢复）。上一版前端按列名读投影，多出的列被忽略",
+      "dataImpact": "不改已有数据的含义：只新增列并按分支表与提交表回填名单；此后移交只写状态行，名单只增不减",
+      "rollback": "通常不回滚。必须撤销时：投影按 202612050253 的写法 DROP 后重建（去掉末尾五列，重新 GRANT SELECT 给 authenticated），DROP TRIGGER task_state_past_owner ON admin_private.task_states、DROP FUNCTION admin_private.task_state_past_owner()，再 ALTER TABLE admin_private.task_states DROP CONSTRAINT task_states_transfer 并 DROP 五列；撤销后移交过的分支所有者保持移交后的人，名单与待接收的移交丢失",
+      "forwardFix": "列 ADD COLUMN IF NOT EXISTS、检查约束按名判重、授权先收回再授予、回填只动两份名单都为空的行、函数与触发器 CREATE OR REPLACE、投影只在缺列时追加，修正后重跑迁移即可；投影的列要改时与 src/reader.ts 的 taskColumns、src/rows.ts 的 taskOf() 一起改，移交的裁决与 src/server/transfer.ts 一起改"
+    },
+    {
       "name": "202612060259_audit_log.sql",
       "summary": "审计日志的服务端筛选（ADMIN-US-259 步骤二）：热表与归档表各加四个索引——按动作、按操作者（排除订阅与标记通知已读的部分索引）、按操作者加动作，与不带筛选时沿用的部分索引；只读投影 admin_audit_events 两支排除升级前写下的订阅与标记通知已读；审计分页的读取函数 admin_audit_page() 换成多带动作名数组 p_actions（1～32 个）与操作者 p_actor_id 两个缺省为空的参数的签名，先删六参数的旧签名（两个重载并存时 PostgREST 按参数名调用无法裁决），任何条件下都不返回这两种动作，按动作筛选时对每个动作各自带上限地逆序取再合并，入参不合法报 22023，非成员仍只得到 NULL；授权不变（只给 authenticated）。投影与读取函数从 202611180003 移到这里。存量评论类事件的正文清除（ADMIN-US-259 步骤三，AC#9）：两张表里发起讨论、回复与编辑评论三种事件详情的 details.body 一个键删去，其余不动（自步骤三起审计详情按命令的白名单收录，不再写正文）",
       "reversible": false,
@@ -162,6 +171,24 @@
       "dataImpact": "改数据（一次、不可恢复）：存量的发起讨论、回复与编辑评论事件，热表与归档表里详情的评论正文（details.body）删去，删去的正文不能恢复，评论本身仍在讨论表里（作者删除过的除外）；其余列与其余键不动，只动还带正文的行，重跑时一行不动。另新增索引、替换投影与读取函数；存量的订阅与标记通知已读行留在两张表里，只是不再经读取函数与投影读出；热表 admin_audit 的行级策略未改，登录成员直接读热表仍读得到热表里的这些行（那条策略在 202611160001 先删后建，要排除须在那里改）。建索引与清除正文在迁移事务里短暂锁住两张表的写入",
       "rollback": "正文清除不回滚、也回滚不了（删去的正文不能恢复；需要原文时只能从执行前的备份另库查阅，不写回审计）。其余部分通常不回滚（上一版兼容）。必须撤销时：DROP FUNCTION public.admin_audit_page(text, text, bigint, integer, text, text, text[], text)，按上一版 202611180003_audit_archive.sql 的写法重建六参数的读取函数与不排除这两类的投影（重新 REVOKE ALL FROM PUBLIC, anon, authenticated, admin_collaboration，再 GRANT 给 authenticated），然后 DROP INDEX public.admin_audit_action、public.admin_audit_actor、public.admin_audit_actor_action、public.admin_audit_visible、admin_private.audit_archive_action、admin_private.audit_archive_actor、admin_private.audit_archive_actor_action、admin_private.audit_archive_visible；撤销后审计页的筛选读取失败。函数回到上一版之后旧引擎又会把评论正文写进新的审计，下次部署这条迁移时再清",
       "forwardFix": "投影与函数 CREATE OR REPLACE、索引 IF NOT EXISTS、旧签名 DROP IF EXISTS，修正后重跑迁移即可；读取函数的参数表要改时先删旧签名再建（同这里的做法），并与 src/reader.ts 的 auditRows() 一起改；正文清除只删 details.body、只动还带它的行，重跑无害；要清的键改了时与 src/server/audit-details.ts 的白名单一起改"
+    },
+    {
+      "name": "202612060263_auto_merge.sql",
+      "summary": "通过后自动合并（ADMIN-US-263 步骤三）：变更请求表 admin_private.prs 新增可空的开启者 auto_merge_by、开启时的授权代次 auto_merge_generation 与开启时的来源头 auto_merge_source，检查约束 prs_auto_merge_complete 要求三列同空同非空；只读投影 admin_prs 末尾追加这三列，可见范围不变；202611170004 的 admin_prs 投影改为只在投影不存在时创建",
+      "reversible": true,
+      "previousRelease": "兼容：上一版服务端不读不写三列，新建与改动的变更请求三列为空，自动合并不会被触发；上一版前端按列名读投影，多出的三列被忽略",
+      "dataImpact": "不改已有数据：已有变更请求的三列为空；只新增列、检查约束，投影只追加列",
+      "rollback": "通常不回滚。必须撤销时：投影按 202611170004 的写法 DROP 后重建（去掉末尾三列，重新 GRANT SELECT 给 authenticated），再 ALTER TABLE admin_private.prs DROP CONSTRAINT prs_auto_merge_complete 与三列；撤销后已开启的自动合并全部丢失（批准到位时不再自动合并，由有合并权的成员手动合并）",
+      "forwardFix": "列 ADD COLUMN IF NOT EXISTS、约束按目录判断后才加、投影 CREATE OR REPLACE 只追加列，修正后重跑迁移即可；投影的列要改时与 src/rows.ts 的 prColumns、prOf() 与 src/server/pg-workspace.ts 的 prWrite 一起改"
+    },
+    {
+      "name": "202612070248_quota.sql",
+      "summary": "工作台的配额、用量与成员份额（ADMIN-US-248）：工作区行新增可空的配额覆盖值 quota_versions、quota_storage（检查约束 workspaces_quota_positive），只由部署命令设置、专用角色不可写；版本行 admin_workspace_versions 新增 mainline_versions、storage_bytes 并授专用角色这两列的 UPDATE；成员行新增 branch_versions、branch_bytes；存量回填（只动仍为 0 的行：主干版本数沿共享头第一父链计数，存储与成员分支用量按变更行 JSON 字节数近似）；只读投影 admin_workspaces 末尾追加四列，202611180002 的投影语句改为只在投影还没有 root 列时建",
+      "reversible": true,
+      "previousRelease": "兼容（有保留）：上一版服务端不读不写新列，用量在它运行期间不累加、配额不判定；上一版前端按列名读投影，多出的列被忽略",
+      "dataImpact": "不改已有业务数据：只新增列、约束与授权，存量回填只写新列；投影只追加列",
+      "rollback": "通常不回滚。必须撤销时：投影按 202611180002 的写法 DROP 后重建（去掉末尾四列，重新 GRANT SELECT 给 authenticated），REVOKE UPDATE (mainline_versions, storage_bytes) ON public.admin_workspace_versions FROM admin_collaboration，再删约束与六列；撤销后用量与配额覆盖值丢失，推送不再判定配额",
+      "forwardFix": "列 ADD COLUMN IF NOT EXISTS、约束按目录判断后才加、回填只动仍为 0 的行、投影 CREATE OR REPLACE 只追加列，修正后重跑迁移即可；投影的列要改时与 src/reader.ts 的 workspaceColumns 一起改，用量的写回与 src/server/pg-workspace.ts 的 publish()、memberUsage() 一起改"
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { CollaborationError, demand, type Command } from '../model.js';
+import { CollaborationError, demand, type Command, type QuotaSettings } from '../model.js';
 import type { WorkspaceEntry } from '../reader.js';
 
 export type { WorkspaceEntry } from '../reader.js';
@@ -74,7 +74,7 @@ export class CollaborationApi {
   ) {}
   /** 读取公开配置（Supabase 地址与公开密钥），无需登录。 */
   async config() {
-    return this.request<{ supabaseUrl: string; supabaseKey: string }>('/config', false);
+    return this.request<{ supabaseUrl: string; supabaseKey: string; quota: QuotaSettings }>('/config', false);
   }
   /**
    * 提交一条命令。命令入口暂时不可用时自动用同一个请求重发；重发用尽仍不可用时抛出 `unavailable`。

@@ -51,6 +51,7 @@ const context: AuditContext = {
 /** 每种审计动作一条写法真实的详情（命令字段加结果，与服务端 `auditDetails()` 写下的形状相同）。 */
 const samples: Record<string, Record<string, unknown>> = {
   bootstrap: { initialAdminId: 'u-admin', protection: 'review' },
+  set_quota: { before: { versions: null, storage: null }, after: { versions: 60000, storage: null } },
   invite: {
     id: 'inv-1',
     permissions: rolePresets.editor,
@@ -128,6 +129,24 @@ const samples: Record<string, Record<string, unknown>> = {
       after: { name: '三季度报价', archived: false, deleted: true }
     }
   },
+  // 移交（ADMIN-US-254）：结果带原所有者、接收方与发起人
+  transfer_task: {
+    taskId: 'task-1',
+    toId: 'u-yi',
+    expectedRevision: 0,
+    result: { taskId: 'task-1', revision: 1, fromId: 'u-admin', toId: 'u-yi', byId: 'u-admin', accepted: false }
+  },
+  answer_transfer: {
+    taskId: 'task-1',
+    accept: true,
+    expectedRevision: 1,
+    result: { taskId: 'task-1', revision: 2, fromId: 'u-admin', toId: 'u-yi', byId: 'u-admin', accepted: true }
+  },
+  cancel_transfer: {
+    taskId: 'task-1',
+    expectedRevision: 1,
+    result: { taskId: 'task-1', revision: 2, fromId: 'u-admin', toId: 'u-yi', byId: 'u-admin' }
+  },
   pr: { id: 'pr-1', taskId: 'task-1', title: '三季度报价', description: '说明', target: 'shared' },
   submit: { id: 'pr-1', taskId: 'task-1', title: '三季度报价', description: '说明', expectedSource: 'c1' },
   merge_branch: {
@@ -167,6 +186,21 @@ const samples: Record<string, Record<string, unknown>> = {
     expectedSource: 'c1',
     expectedTarget: 'm1',
     result: { head: 'm2', prId: 'pr-1', taskId: 'task-1', candidateId: 'cand-1' }
+  },
+  approve_merge: {
+    prId: 'pr-1',
+    candidateId: 'cand-1',
+    expectedSource: 'c1',
+    expectedTarget: 'm1',
+    reason: '',
+    expectedRevision: 0,
+    result: { head: 'm2', prId: 'pr-1', taskId: 'task-1', candidateId: 'cand-1', mergedBy: 'u-admin' }
+  },
+  auto_merge: {
+    prId: 'pr-1',
+    enabled: true,
+    expectedRevision: 2,
+    result: { prId: 'pr-1', enabled: true, by: 'u-admin', revision: 3 }
   }
 };
 /** 样例里出现过的全部标识：渲染出的句子里一个都不能有。 */
@@ -251,7 +285,7 @@ describe('六个类别（ADMIN-US-259 技术笔记「类别是客户端概念」
   });
 
   it('归类：工作台是初始化、主干保护与数据模式；成员与邀请是邀请四种、角色调整与退出；进入主干是两种合并；讨论是评论四种', () => {
-    expect(auditActionsOf('workbench')).toEqual(['bootstrap', 'policy', 'schema']);
+    expect(auditActionsOf('workbench')).toEqual(['bootstrap', 'set_quota', 'policy', 'schema']);
     expect(auditActionsOf('members')).toEqual([
       'invite',
       'revoke_invite',
@@ -268,10 +302,21 @@ describe('六个类别（ADMIN-US-259 技术笔记「类别是客户端概念」
       'rename_task',
       'archive_task',
       'restore_task',
-      'delete_task'
+      'delete_task',
+      'transfer_task',
+      'answer_transfer',
+      'cancel_transfer'
     ]);
-    expect(auditActionsOf('requests')).toEqual(['pr', 'submit', 'pr_state', 'candidate', 'review', 'dismiss']);
-    expect(auditActionsOf('main')).toEqual(['merge', 'merge_branch']);
+    expect(auditActionsOf('requests')).toEqual([
+      'pr',
+      'submit',
+      'pr_state',
+      'candidate',
+      'review',
+      'dismiss',
+      'auto_merge'
+    ]);
+    expect(auditActionsOf('main')).toEqual(['merge', 'approve_merge', 'merge_branch']);
     expect(auditActionsOf('discussion')).toEqual(['thread', 'reply', 'edit_comment', 'resolve_thread']);
   });
 });
@@ -416,6 +461,48 @@ describe('各事件的句子（ADMIN-US-259 AC#1、AC#2）', () => {
     expect(textOf('merge_branch')).toBe('一键把分支 三季度报价 合并到主干');
   });
 
+  it('批准并合并与自动合并（ADMIN-US-263 步骤三）：合并读作批准并合并或按开启者的自动合并；开关、失效与随推送、撤回、关闭的关闭各一句', () => {
+    const merge = samples['merge'];
+    const mergeResult = merge['result'] as Record<string, unknown>;
+    expect(
+      textOf('merge', { ...merge, result: { ...mergeResult, mergedBy: 'u-admin', trigger: 'approve_merge' } })
+    ).toBe('批准并合并了变更请求 三季度报价');
+    expect(textOf('merge', { ...merge, result: { ...mergeResult, mergedBy: 'u-yi', trigger: 'auto_merge' } })).toBe(
+      '批准到位，按 yi@example.test 开启的自动合并把变更请求 三季度报价 合并到主干'
+    );
+    expect(textOf('approve_merge')).toBe('批准并合并了变更请求 三季度报价');
+    expect(textOf('auto_merge')).toBe('为变更请求 三季度报价 开启了通过后自动合并');
+    const off = { prId: 'pr-1', enabled: false, expectedRevision: 3 };
+    expect(textOf('auto_merge', { ...off, result: { prId: 'pr-1', enabled: false, by: 'u-admin' } })).toBe(
+      '关闭了变更请求 三季度报价 的自动合并'
+    );
+    expect(textOf('auto_merge', { ...off, result: { prId: 'pr-1', enabled: false, by: 'u-yi' } })).toBe(
+      '关闭了 yi@example.test 为变更请求 三季度报价 开启的自动合并'
+    );
+    const cleared = (reason: string) => ({ prId: 'pr-1', by: 'u-yi', reason });
+    expect(
+      textOf('upload', {
+        taskId: 'task-1',
+        expectedHead: 'c1',
+        register: null,
+        result: { autoMergeCleared: cleared('source-updated') }
+      })
+    ).toBe('向分支 三季度报价 推送了新版本，yi@example.test 开启的自动合并因来源有新版本而关闭');
+    expect(
+      textOf('pr_state', { prId: 'pr-1', status: 'draft', result: { autoMergeCleared: cleared('withdrawn') } })
+    ).toBe('撤回了变更请求 三季度报价 的送审，yi@example.test 开启的自动合并随之关闭');
+    expect(
+      textOf('pr_state', { prId: 'pr-1', status: 'closed', result: { autoMergeCleared: cleared('closed') } })
+    ).toBe('关闭了变更请求 三季度报价，yi@example.test 开启的自动合并随之关闭');
+    const approval = { prId: 'pr-1', decision: 'approve' };
+    expect(textOf('review', { ...approval, result: { autoMergeLapsed: cleared('permission') } })).toBe(
+      '批准了变更请求 三季度报价，yi@example.test 开启的自动合并因开启者已没有合并权而失效'
+    );
+    expect(textOf('review', { ...approval, result: { autoMergeLapsed: cleared('source-updated') } })).toBe(
+      '批准了变更请求 三季度报价，yi@example.test 开启的自动合并因来源有新版本而失效'
+    );
+  });
+
   it('讨论：只写谁在哪条讨论里发表、回复、编辑或删除了评论，不写正文；处理与重新打开各一句', () => {
     expect(textOf('thread')).toBe('在变更请求 三季度报价 里发表了评论');
     expect(textOf('thread', { ...samples['thread'], required: true })).toBe(
@@ -431,8 +518,8 @@ describe('各事件的句子（ADMIN-US-259 AC#1、AC#2）', () => {
   });
 
   it('登记表里没有的事件原样呈现：「未登记的事件」加动作名，没有类别，不丢条目', () => {
-    const unknown = describeAudit(event('set_quota', { versions: 3 }), context);
-    expect(unknown).toMatchObject({ registered: false, category: null, text: '未登记的事件 set_quota' });
+    const unknown = describeAudit(event('rename_space', { name: '新名' }), context);
+    expect(unknown).toMatchObject({ registered: false, category: null, text: '未登记的事件 rename_space' });
   });
 
   it('文案经词条表翻译：句子模板与类别名都是词条键，用户内容不经翻译；句子与改前改后之间的连接也经词条表（英文不留全角冒号）', () => {

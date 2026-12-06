@@ -7,7 +7,7 @@
  * 服务端取引擎的局部状态，浏览器取团队页与变更请求详情。拦截项（退回修改与必须处理的讨论）两边各按自己的读取推导（服务端
  * `branchBlocking()`，浏览器 `reader.ts` 的治理状态），规则都在 `approval.ts` 的 `lineageBlockers()`。
  */
-import { lineageLimit, stageProgress, type BranchBlockers } from './approval.js';
+import { lineageLimit, stageProgress, type BranchBlockers, type ReviewBranch } from './approval.js';
 import type {
   BlockingRequest,
   BlockingThread,
@@ -100,6 +100,8 @@ export interface MergeConditionInput {
   readonly requests: readonly Pick<BlockingRequest, 'id' | 'taskId'>[];
   /** 来源链是否超过了深度上限（`approval.ts` 的 `lineageTooLong()`） */
   readonly lineageTooLong: boolean;
+  /** 来源分支的当前所有者与两份审核资格名单（ADMIN-US-254，`approval.ts` 的 `reviewExclusion()`） */
+  readonly branch: ReviewBranch;
 }
 
 /**
@@ -138,7 +140,7 @@ function placeOf(pr: PullRequest, requests: MergeConditionInput['requests']) {
 function currentConditions(input: MergeConditionInput, candidate: CandidateSummary): MergeCondition[] {
   const { pr, blocking, changeCount } = input;
   const place = placeOf(pr, input.requests);
-  const stages = stageProgress(input.policy, input.members, input.reviews, pr, candidate);
+  const stages = stageProgress(input.policy, input.members, input.reviews, pr, candidate, input.branch);
   return [
     evaluated('conflicts', !candidate.conflicts.length, { count: candidate.conflicts.length }),
     evaluated('checks', !candidate.checks.length, { checks: candidate.checks }),
@@ -227,6 +229,39 @@ export function detailConditions(input: DetailConditionInput): MergeCondition[] 
     reviews: detail.reviews,
     blocking: { reviews: detail.governance.blockers, threads: detail.governance.threads },
     requests: detail.governance.requests,
-    lineageTooLong: detail.governance.lineageTooLong === true
+    lineageTooLong: detail.governance.lineageTooLong === true,
+    branch: detail.governance.branch
   });
+}
+
+/**
+ * 只差我这一个批准（ADMIN-US-263 AC#5，变更请求页「批准并合并」出现的条件之一）：此刻第一项未满足的条件是审批阶段，而把我对当前合并预览的
+ * 一条批准算进去之后全部条件满足（没有等待中的项）。归入与服务端同一份规则（`stageProgress()`），我的批准排在已有审核记录之后。我是否合格
+ * （不是作者、在名单内、不在排除名单上）与是否持有审核与合并权由调用方另行判定；服务端在同一事务里先批准再合并，判定以服务端为准。
+ *
+ * @param input - 详情与团队页的几项（同 {@link detailConditions}）
+ * @param me - 我（团队页的成员行：授权代次随批准记下）
+ * @param reviewId - 假设的批准的标识（不与已有审核记录重复即可）
+ * @returns 是否只差我这一个批准
+ */
+export function onlyMyApproval(input: DetailConditionInput, me: Member, reviewId: string): boolean {
+  const { pr, detail } = input;
+  if (firstUnmet(detailConditions(input))?.key !== 'stages') return false;
+  const candidate = pr.candidateId !== null ? detail.candidates[pr.candidateId] : undefined;
+  if (candidate === undefined) return false;
+  const mine: Review = {
+    id: reviewId,
+    prId: pr.id,
+    reviewerId: me.id,
+    source: candidate.source,
+    candidateId: candidate.id,
+    stageId: '',
+    decision: 'approve',
+    generation: me.generation,
+    revision: Number.MAX_SAFE_INTEGER,
+    reason: '',
+    at: Number.MAX_SAFE_INTEGER
+  };
+  const after = detailConditions({ ...input, detail: { ...detail, reviews: [...detail.reviews, mine] } });
+  return after.every(condition => condition.state === 'met');
 }

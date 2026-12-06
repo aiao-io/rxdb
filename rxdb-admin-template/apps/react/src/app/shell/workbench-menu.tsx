@@ -16,6 +16,7 @@ import {
   ArchiveRestore,
   Bell,
   Boxes,
+  Database,
   Download,
   FileDiff,
   Flag,
@@ -143,6 +144,7 @@ export function pushableBadgeOf(id: string): { readonly entity?: string } | unde
 /** 工作台菜单项的图标：按路由清单里的图标名映射。 */
 const SPACE_ICONS: Record<string, JSX.Element> = {
   'layout-dashboard': <LayoutDashboard size={16} />,
+  search: <Search size={16} />,
   'file-diff': <FileDiff size={16} />,
   'git-pull-request': <GitPullRequest size={16} />,
   'git-branch': <GitBranch size={16} />,
@@ -153,12 +155,13 @@ const SPACE_ICONS: Record<string, JSX.Element> = {
   'user-plus': <UserPlus size={16} />,
   mail: <Mail size={16} />,
   shield: <Shield size={16} />,
+  database: <Database size={16} />,
   download: <Download size={16} />
 };
 
 /**
  * 工作台的侧栏（ADMIN-US-237，D-25 改写）：「数据」组是工作台库里的实体（ADMIN-US-238），其后按协作包的路由清单生成——
- * 只收录页面已交付的段，顶层的项（我的修改）直接列出，其余按「协作」「设置」分组，菜单项的标识与顺序和清单相同；登记进工作台的
+ * 只收录页面已交付的段，顶层的项（概览、搜索与我的修改，ADMIN-US-247、ADMIN-US-231）直接列出，其余按「协作」「设置」分组，菜单项的标识与顺序和清单相同；登记进工作台的
  * 自定义页面（`space-pages.ts`）接在各自的分组末尾。交给外壳之前经协作包的同一个过滤函数按功能权限表与所需权限的声明去掉无权的项，
  * 空分组一并去掉（ADMIN-US-242）：没有 manage 的成员「设置」组整组不出现，命令面板读的是同一份菜单。
  * @param grants - 我在工作台的授权（位置信号里的授权快照，`locationGrants()`）。

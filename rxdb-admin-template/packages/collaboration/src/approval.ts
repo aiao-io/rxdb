@@ -140,27 +140,31 @@ export function lineageBlockers<T extends Pick<Thread, 'prId' | 'required' | 're
   return { reviews: found.flatMap(item => item.reviews), threads: found.flatMap(item => item.threads) };
 }
 /**
- * 审核资格排除名单上的类别（契约 C05 修订第 ① 项）：`author` 是变更请求作者（第一类），`manual-value` 是当前合并预览带手动填写取值时
- * 它的生成者（第四类，只对这份预览）。第二、三类（分支的当前与历任所有者、来源版本的作者）由 ADMIN-US-254 经名单参数补上（默认做法，
- * 待产品确认：ADMIN-US-263 先落接缝与第一、四类，见故事的技术笔记）。
+ * 审核资格排除名单上的类别（契约 C05 修订第 ① 项）：`author` 是变更请求作者（第一类）；`owner` 是来源分支的当前或历任所有者（第二类，
+ * ADMIN-US-254，含它接替的各条原分支——接替时并入名单，ADMIN-US-257）；`version-author` 是来源分支上任一版本的作者（第三类，同上）；
+ * `manual-value` 是当前合并预览带手动填写取值时它的生成者（第四类，只对这份预览）。
  */
-export type ExclusionCategory = 'author' | 'manual-value';
+export type ExclusionCategory = 'author' | 'owner' | 'version-author' | 'manual-value';
 /** 成员在排除名单上的类别（{@link reviewExclusion} 的结果）；不在名单上为 null。 */
 export type Exclusion = (memberId: string) => ExclusionCategory | null;
+/** 审核资格要读的来源分支的三项（ADMIN-US-254）：当前所有者与状态行上的两份名单。 */
+export type ReviewBranch = Pick<Task, 'ownerId' | 'pastOwners' | 'versionAuthors'>;
 /**
- * 一条变更请求此刻的审核资格排除名单（ADMIN-US-263，契约 C05 修订第 ①、⑥ 项），服务端与浏览器共用同一份：变更请求作者；当前合并预览的
- * 冲突选择里有手动填写（`custom`）时，这份预览的生成者（`CandidateSummary.actorId`）——只做了「用主干的」「用分支的」二选一的预览不排除
- * 任何人。第四类只对这份预览：再次推送、惰性重算或重新提交冲突选择产生新预览后，按新预览的生成者与取值重新判定。名单上的人的批准不计入
- * 任何阶段、批准被拒（退回修改只拒第一至三类）、不在「还能批准的成员」与被请求审核的收件人里、不能撤销阻塞意见。作者自己生成了带手动
- * 填写的预览时按第一类记。
+ * 一条变更请求此刻的审核资格排除名单（ADMIN-US-254、ADMIN-US-263，契约 C05 修订第 ①、⑥ 项），服务端与浏览器共用同一份：变更请求作者；
+ * 来源分支的当前与历任所有者；来源分支上任一版本的作者；当前合并预览的冲突选择里有手动填写（`custom`）时，这份预览的生成者
+ * （`CandidateSummary.actorId`）——只做了「用主干的」「用分支的」二选一的预览不排除任何人。待接收的移交在接收之前不算所有者。第四类只对
+ * 这份预览：再次推送、惰性重算或重新提交冲突选择产生新预览后，按新预览的生成者与取值重新判定。名单上的人的批准不计入任何阶段、批准被拒
+ * （退回修改只拒第一至三类）、不在「还能批准的成员」与被请求审核的收件人里、不能撤销阻塞意见。同一人落在几类里时按类别的先后取第一类。
  *
  * @param pr - 变更请求
- * @param candidate - 它的当前合并预览；还没有时为 null（只有作者在名单上）
+ * @param candidate - 它的当前合并预览；还没有时为 null（第四类为空）
+ * @param branch - 来源分支
  * @returns 按成员给出类别的判定
  */
 export function reviewExclusion(
   pr: Pick<PullRequest, 'authorId'>,
-  candidate: Pick<CandidateSummary, 'resolutions' | 'actorId'> | null
+  candidate: Pick<CandidateSummary, 'resolutions' | 'actorId'> | null,
+  branch: ReviewBranch
 ): Exclusion {
   const manual =
     candidate !== null && candidate.resolutions.some(resolution => resolution.choice === 'custom') ?
@@ -168,6 +172,8 @@ export function reviewExclusion(
     : null;
   return memberId => {
     if (memberId === pr.authorId) return 'author';
+    if (memberId === branch.ownerId || branch.pastOwners.includes(memberId)) return 'owner';
+    if (branch.versionAuthors.includes(memberId)) return 'version-author';
     return memberId === manual ? 'manual-value' : null;
   };
 }
@@ -474,6 +480,7 @@ export function stageCoverage(stages: readonly Stage[], members: Readonly<Record
  * @param reviews - 这条变更请求的审核记录（按写入顺序）
  * @param pr - 变更请求
  * @param candidate - 它的当前预览：前置阶段是否完成按针对这份预览的有效批准算，第四类按它的冲突选择与生成者判定
+ * @param branch - 来源分支（第二、三类）
  * @returns 成员标识，按成员的顺序
  */
 export function approversNow(
@@ -481,9 +488,10 @@ export function approversNow(
   members: Readonly<Record<string, Member>>,
   reviews: readonly Review[],
   pr: PullRequest,
-  candidate: Pick<CandidateSummary, 'id' | 'resolutions' | 'actorId'>
+  candidate: Pick<CandidateSummary, 'id' | 'resolutions' | 'actorId'>,
+  branch: ReviewBranch
 ): string[] {
-  const excluded = reviewExclusion(pr, candidate);
+  const excluded = reviewExclusion(pr, candidate, branch);
   const complete = new Set(
     stageAssignment(policy, members, reviews, pr, candidate, excluded)
       .stages.filter(stage => stage.complete)
@@ -522,6 +530,7 @@ export function concludedReviewers(
  * @param reviews - 审核记录，按写入顺序（可含别的变更请求的）
  * @param pr - 变更请求
  * @param candidate - 它的当前候选
+ * @param branch - 来源分支（第二、三类）
  * @returns 各阶段进度，按策略顺序
  */
 export function stageProgress(
@@ -529,7 +538,8 @@ export function stageProgress(
   members: Readonly<Record<string, Member>>,
   reviews: readonly Review[],
   pr: PullRequest,
-  candidate: Pick<CandidateSummary, 'id' | 'resolutions' | 'actorId'>
+  candidate: Pick<CandidateSummary, 'id' | 'resolutions' | 'actorId'>,
+  branch: ReviewBranch
 ): StageProgress[] {
-  return stageAssignment(policy, members, reviews, pr, candidate, reviewExclusion(pr, candidate)).stages;
+  return stageAssignment(policy, members, reviews, pr, candidate, reviewExclusion(pr, candidate, branch)).stages;
 }

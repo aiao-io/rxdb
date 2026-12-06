@@ -1,7 +1,7 @@
 import pg from 'pg';
 import { demand } from '../model.js';
 import { authLookup } from './auth.js';
-import { assertPublicKey, assertServiceConnection } from './config.js';
+import { assertPublicKey, assertServiceConnection, quotaSettings } from './config.js';
 import type { EngineOptions } from './engine.js';
 import { commandHandler, type CommandHandler } from './handler.js';
 import { authProbe, databaseProbe, healthCheck } from './health.js';
@@ -102,6 +102,8 @@ export function collaborationRuntime(
   const origins = required('ADMIN_ALLOWED_ORIGINS')
     .split(',')
     .map(value => value.trim());
+  // 配额设置（ADMIN-US-248 AC#8）：取值不合法时启动即报配置错误
+  const quota = quotaSettings(env);
   const release = env['ADMIN_RELEASE'] || null;
   const reporter = options.reporter ?? reporterFromEnv(env, options.fetch);
   const report = (error: unknown, source: ErrorSource, request: RequestContext | null) =>
@@ -110,14 +112,14 @@ export function collaborationRuntime(
   // 空闲连接被对端断开（数据库重启、连接池回收空闲连接）只上报：下一次取连接时自动新建，不让进程或 worker 崩溃
   pool.on('error', error => void report(error, 'pool', null));
   const handler = commandHandler({
-    repository: new CollaborationRepository(pool, options.engine),
+    repository: new CollaborationRepository(pool, { ...options.engine, quota }),
     identities: createIdentities({
       rules,
       auth: authLookup({ url: supabaseUrl, key: supabaseKey, fetch: options.fetch }),
       fetch: options.fetch
     }),
     origins,
-    publicConfig: { supabaseUrl: publicUrl, supabaseKey },
+    publicConfig: { supabaseUrl: publicUrl, supabaseKey, quota },
     basePath: entry.basePath,
     onError: (error, request) => report(error, 'request', request),
     health: healthCheck({

@@ -7,18 +7,18 @@ import {
   type Routes,
   type UrlMatcher
 } from '@angular/router';
-import { deliveredSpaceRoutes, workbenchPath } from '@rxdb-admin-template/collaboration/auth';
+import { deliveredSpaceRoutes, workbenchHome } from '@rxdb-admin-template/collaboration/auth';
 import LoginPage from './pages/login-page';
 import { requireLogin, requireSpaceLeave } from './shell/auth-gate';
 import { orUnreachable } from './shell/workbench-unreachable';
 import { SPACE_PAGES } from './space-pages';
 
 /**
- * 回到工作台的第一个页面：站点根与兜底共用。工作台的概览（ADMIN-US-247）交付之前是第一个实体页，保留查询与片段
+ * 回到工作台的首页：站点根与兜底共用，落到工作台的概览（ADMIN-US-247 AC#10），保留查询与片段
  * （邀请链接 `/#join=…` 要带到「还不是成员」页）。`redirectTo` 的字符串写法不带原地址的查询与片段，所以用函数返回完整的地址树。
  */
 export const workbenchIndex: RedirectFunction = ({ queryParams, fragment }) =>
-  inject(Router).createUrlTree([workbenchPath('entities')], { queryParams, fragment: fragment ?? undefined });
+  inject(Router).createUrlTree([workbenchHome], { queryParams, fragment: fragment ?? undefined });
 
 /** 旧地址 `/s` 与 `/s/:空间/<段>`（任意深度）：第一段是 `s` 就整条消费，交给旧地址重定向页。 */
 export const legacySpaceMatcher: UrlMatcher = segments => (segments[0]?.path === 's' ? { consumed: segments } : null);
@@ -55,7 +55,7 @@ export const routes: Routes = [
         path: '',
         loadComponent: orUnreachable(() => import('./pages/space-page')),
         children: [
-          // 站点根在概览（ADMIN-US-247）交付之前落到第一个实体页；保留查询与片段（邀请链接 `/#join=…` 要带到「还不是成员」页）
+          // 站点根落到概览（ADMIN-US-247 AC#10）；保留查询与片段（邀请链接 `/#join=…` 要带到「还不是成员」页）
           { path: '', pathMatch: 'full', redirectTo: workbenchIndex },
           // 实体页（ADMIN-US-238）：与本机数据同一套实体壳与列表页，库由工作台布局的出口组件重新提供（工作台库）
           entityRoutes(orUnreachable),
@@ -79,11 +79,7 @@ export const routes: Routes = [
           { path: 'backup', loadComponent: () => import('./pages/backup-page') }
         ]
       },
-      // 过渡重定向：工作台的概览与搜索（ADMIN-US-247）交付之前到本机数据的同名页面；/backup 已是工作台的备份页（ADMIN-US-268）
-      ...['dashboard', 'search'].map(path => ({
-        path,
-        loadComponent: () => import('./pages/local-redirect')
-      })),
+      // 概览、搜索（ADMIN-US-247）与备份（ADMIN-US-268）都已是工作台的页面，不再有到本机数据的过渡重定向
       // 旧地址（ADMIN-US-237 AC#6）：/s、/s/:空间/<段> 与 /collaboration 到工作台的同名页面，保留查询参数与邀请片段
       { matcher: legacySpaceMatcher, loadComponent: () => import('./pages/legacy-redirect') },
       { path: 'collaboration', loadComponent: () => import('./pages/legacy-redirect') },

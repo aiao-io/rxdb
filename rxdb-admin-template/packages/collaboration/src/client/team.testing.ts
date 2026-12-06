@@ -25,6 +25,7 @@ import type {
   RecordChange,
   TeamDatabase,
   TeamScope,
+  TeamSearchStatus,
   TeamWorkingTree,
   TreeStatus,
   WriteExpectation
@@ -126,6 +127,8 @@ export class MemoryTeamDatabase implements TeamDatabase {
   private readonly corrupted = new Set<string>();
   /** 只交给编辑界面，控制器不读它。 */
   readonly rxdb = { name: 'team-database-stub' } as unknown as RxDB;
+  /** 全文搜索（ADMIN-US-247）：测试改它模拟搜索的安装失败后不带搜索重开。 */
+  search: TeamSearchStatus = { state: 'ready' };
   readonly commits = new Map<string, CommitExchangeRecord>();
   readonly branches = new Map<string, StubBranch>();
   /** 按变更写入的批次（带到新分支）。 */

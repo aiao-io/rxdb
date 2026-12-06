@@ -244,9 +244,21 @@ describe('协作专用数据库角色只拥有协作所需的权限（ADMIN-US-2
     };
     const expected = {
       table: [`${serviceRole}:INSERT`, `${serviceRole}:SELECT`],
-      update: ['archived_at', 'changed_at', 'changed_by', 'deleted_at', 'name', 'owner_id', 'revision'].map(
-        column => `${serviceRole}:${column}`
-      )
+      // 分支移交（ADMIN-US-254）加的两份名单与待接收移交的三列同样只授 UPDATE
+      update: [
+        'archived_at',
+        'changed_at',
+        'changed_by',
+        'deleted_at',
+        'name',
+        'owner_id',
+        'past_owners',
+        'revision',
+        'transfer_at',
+        'transfer_by',
+        'transfer_to',
+        'version_authors'
+      ].map(column => `${serviceRole}:${column}`)
     };
     expect(await grants()).toEqual(expected);
     for (const sql of [

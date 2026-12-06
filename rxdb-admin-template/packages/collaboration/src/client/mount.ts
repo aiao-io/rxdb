@@ -1,5 +1,6 @@
 import { bindPersistentLayer } from '@ui-sdk/core';
 import { CollaborationError, type Notice } from '../model.js';
+import { quotaLimits } from '../quota-limits.js';
 import { noSpaceAccess } from '../space-features.js';
 import { auditView } from './audit-view.js';
 import { mountBranches } from './branches-view.js';
@@ -30,6 +31,7 @@ import { appVersion, markOfflineReady, offlineReadyFor, prepareOfflineShell } fr
 import { PullRequestView } from './pr-view.js';
 import { protectionView } from './protection-view.js';
 import { mirrorMoveConfirm, mirrorMoveName, openReloadDialog } from './repair-dialog.js';
+import { reloadPage, schemaNotice, schemaReloadPrompt } from './schema-gate.js';
 import { authSession, type AuthSession } from './session.js';
 import { unpushedBranches } from './sign-out-confirm.js';
 import {
@@ -51,7 +53,10 @@ import type { TeamDatabaseFactory } from './team-database.js';
 import { invitationEntry } from './team-picker.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 import { UnsavedInput } from './unsaved-input.js';
+import { usagePage, type UsageInput } from './usage-view.js';
 import { workbenchBackupPage } from './workbench-backup.js';
+import type { WorkbenchEntityVisibility } from './workbench-overview.js';
+import { workbenchPages } from './workbench-pages.js';
 /** 挂载协作界面时的选项；三端应用传入的内容对称。 */
 /** 本页自己的独占段：遮罩立即挡住，过这么久才显出来（ADMIN-US-250）。 */
 const ownGateRevealMs = 400;
@@ -75,6 +80,11 @@ export interface CollaborationOptions {
    */
   createTeamDatabase: TeamDatabaseFactory;
   /**
+   * 应用内置的数据模式编号（ADMIN-US-246 步骤二）：三端 `entities/workbench-entities.ts` 的 `WORKBENCH_SCHEMA_VERSION`。与工作台登记的编号
+   * 比对：应用较新时工作台副本只读、推送停用，应用较旧时拉取停用；工作台布局常驻说明条，另一个标签页载入了更高编号的应用时提示刷新。
+   */
+  schemaVersion: number;
+  /**
    * 路由（ADMIN-US-237）：分区来自工作台路由（站点根下的段）。界面里换分区与选中变更请求都经它导航，地址变了再按新地址重绘；
    * 工作台不进地址（D-25），挂载即进入部署里唯一的工作台。
    */
@@ -86,6 +96,11 @@ export interface CollaborationOptions {
    * 联网时没打开过的页面离线也打得开。三端各自列出自己的懒加载路由；不给时只缓存已加载的资源。
    */
   prefetch?: () => Promise<unknown>;
+  /**
+   * 概览、搜索与命令面板里实体的可见范围（ADMIN-US-247）：侧栏列出的命名空间与所需权限的声明，与侧栏同一口径。不给时工作台副本注册的
+   * 实体都出现。
+   */
+  entityVisibility?: WorkbenchEntityVisibility;
 }
 
 /** 地址解析出的位置（ADMIN-US-237）。 */
@@ -125,6 +140,9 @@ const gateOperations: Readonly<Record<SpaceOperation | 'push', string>> = {
 const sectionViews: Readonly<Partial<Record<SpaceSection, CollaborationView>>> = {
   // 实体页：协作界面只渲染实体页上方的上下文区（ADMIN-US-238）
   entities: 'workspace',
+  // ADMIN-US-247：工作台的概览与搜索页
+  dashboard: 'dashboard',
+  search: 'search',
   'my-changes': 'my-changes',
   changes: 'prs',
   // ADMIN-US-253：分支页
@@ -137,7 +155,9 @@ const sectionViews: Readonly<Partial<Record<SpaceSection, CollaborationView>>> =
   invitations: 'invitations',
   protection: 'protection',
   // ADMIN-US-268：工作台的备份页
-  backup: 'backup'
+  backup: 'backup',
+  // ADMIN-US-248：「用量与配额」页
+  usage: 'usage'
 };
 /** 分区对应的界面内视图；没有页面的分区按实体页。 */
 const viewOf = (section: SpaceSection): CollaborationView => sectionViews[section] ?? 'workspace';
@@ -188,6 +208,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   // 授权快照经全局会话的同一个客户端读（ADMIN-US-224）。
   const workbench = defaultSyncWorkbench(apiBase, session);
   workbench.registerTeamDatabaseFactory(options.createTeamDatabase);
+  workbench.registerAppSchemaVersion(options.schemaVersion);
   const controller = workbench.controller();
   const formDrafts = new FormDrafts(host);
   host.addEventListener('input', formDrafts.remember);
@@ -541,6 +562,16 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     branches?.dispose();
     branches = undefined;
   };
+  /** 概览与搜索页（ADMIN-US-247）：同分支页，在重绘之间复用同一个元素；搜索暂不可用时的重试重新载入页面，带搜索插件重开工作台副本。 */
+  const overview = workbenchPages({
+    workbench,
+    controller,
+    navigate: path => options.route.navigate(path),
+    visibility: options.entityVisibility,
+    retrySearch: () => window.location.reload(),
+    translate: options.translate,
+    subscribeLanguage: options.subscribeLanguage
+  });
   /** 已交给离线外壳缓存过的工作台库：库打开之后才懒加载的资源（sqlite-wasm 等）也要缓存，离线冷启动才打得开。 */
   let offlinePrepared: unknown;
   const prepareOffline = () => {
@@ -596,11 +627,15 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   // 变更请求的修订先于它到达时，页面上的说明会留下，所以 ↑N 变了也重绘
   let shownHint = workbench.state.hint;
   let shownUnpushed = workbench.state.branch?.unpushed;
+  // 另一个标签页载入了更高编号的应用（ADMIN-US-246 AC#7）：只改内核的比对快照，控制器不派发变化，换了才重绘
+  let shownNewer = workbench.schema.newer;
   const unsubscribeHint = workbench.subscribe(() => {
     const { hint, branch } = workbench.state;
-    if (hint === shownHint && branch?.unpushed === shownUnpushed) return;
+    const { newer } = workbench.schema;
+    if (hint === shownHint && branch?.unpushed === shownUnpushed && newer === shownNewer) return;
     shownHint = hint;
     shownUnpushed = branch?.unpushed;
+    shownNewer = newer;
     if (controller.user && !busy && typing()) {
       stale = true;
       return;
@@ -677,6 +712,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     frame.hidden = !!layout.context && !layout.main.length && !alerts.childElementCount && !hint;
     if (myChanges && !layout.main.includes(myChanges.node)) dropMyChanges();
     if (branches && !layout.main.includes(branches.node)) dropBranches();
+    overview.sweep(layout.main);
     aside.hidden = !layout.aside.length;
     body.className =
       layout.aside.length ? 'grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]' : 'flex flex-col gap-4';
@@ -752,6 +788,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     if (view === 'workspace') return entityContext();
     if (view === 'my-changes') return myChangesRegions();
     if (view === 'branches') return branchesRegions();
+    if (view === 'dashboard' || view === 'search') return overviewRegions(view);
     const content = {
       prs: () => prs.view(),
       history: () =>
@@ -777,6 +814,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
           search: route.search
         }),
       protection: () => protectionView(controller, perform, { navigate: path => options.route.navigate(path) }),
+      usage: () => usagePage(usageInput()),
       // 备份页（ADMIN-US-268）：导出修改清单与云端重建的说明；导出失败的原因进提示条
       backup: () =>
         workbenchBackupPage({
@@ -786,8 +824,24 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
             controller.changed();
           }
         })
-    }[view as Exclude<CollaborationView, 'workspace' | 'my-changes' | 'branches'>]();
+    }[view as Exclude<CollaborationView, 'workspace' | 'my-changes' | 'branches' | 'dashboard' | 'search'>]();
     return { ...empty, top, main: [...landed(), content] };
+  }
+  /**
+   * 「用量与配额」页的数据（ADMIN-US-248）：团队页里的用量与配额覆盖值，加上命令入口公开配置里的部署级默认值；两样都读到之前为 null。
+   * 离线时团队页是上次读到的那一份，页面写明显示的是上次读到的值。
+   */
+  function usageInput(): UsageInput | null {
+    const data = controller.snapshot;
+    const settings = controller.quotaSettings();
+    if (!data || !settings) return null;
+    return {
+      usage: data.usage,
+      limits: quotaLimits(data, settings),
+      settings,
+      readAt: controller.readAt,
+      online: controller.online
+    };
   }
   /** 一个入口此刻可不可用：查功能权限表（ADMIN-US-242），读工作台本机库的授权快照。 */
   function allows(key: Parameters<typeof controller.feature>[0]): boolean {
@@ -820,6 +874,10 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   /** 分支页（ADMIN-US-253）：自带标题，自己订阅、自己重绘；离线状态在它之上。 */
   function branchesRegions(): Regions {
     return { aside: [], top: [], main: [offlineStatus(), ...landed(), branchesPage()] };
+  }
+  /** 概览与搜索页（ADMIN-US-247）：自带标题，自己订阅、自己重绘；离线状态在它之上。离线照常打开，只读本机。 */
+  function overviewRegions(page: 'dashboard' | 'search'): Regions {
+    return { aside: [], top: [], main: [offlineStatus(), ...landed(), overview[page]()] };
   }
   /**
    * 离线时（ADMIN-US-237 AC#5）：此设备上这个身份载入过的工作台不联网进入；没载入过（或首次载入没有完成）时说明首次进入需要联网。
@@ -860,6 +918,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     if (entered && view === 'my-changes') return myChangesRegions();
     // 分支页离线照常打开（AC#13）：仅在此设备的分支照常管理，云端入口写明需要联网
     if (entered && view === 'branches') return branchesRegions();
+    // 概览与搜索离线照常（ADMIN-US-247 AC#7）：只读本机，不发云端请求
+    if (entered && (view === 'dashboard' || view === 'search')) return overviewRegions(view);
     return { aside: [], top, main: [emptyState('refresh-cw', '正在进入工作台…')] };
   }
   /** 依赖云端的页面在离线时的说明（`space-online-required`，ADMIN-US-239）：这几个页面同一份，恢复联网后照常进入。 */
@@ -906,8 +966,15 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       if (allows('protection')) view = 'protection';
       return;
     }
+    // 用量接近上限（ADMIN-US-248）：进入「用量与配额」页（通知只写给持有 manage 的成员）
+    if (notice.kind === 'quota-near-limit') {
+      if (allows('usage')) view = 'usage';
+      return;
+    }
     // 角色变更（ADMIN-US-233）与成员离开后的遗留（ADMIN-US-272，动作随 ADMIN-US-254 加上）：留在通知页
     if (notice.kind === 'role-changed' || notice.kind === 'member-left') return;
+    // 移交通知（ADMIN-US-254）：留在通知页，接收与拒绝在行内
+    if (notice.prId === null) return;
     prs.show(notice.prId);
     prs.focusThread = notice.threadId;
     focusPr = notice.prId;
@@ -937,6 +1004,11 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
    */
   function notices(): HTMLElement[] {
     const list: HTMLElement[] = [];
+    // 数据模式比对（ADMIN-US-246 AC#6、AC#7）：工作台布局里的常驻说明条与旧标签页的刷新提示
+    const schema = workbench.schema;
+    const notice = schemaNotice(schema.direction);
+    if (notice) list.push(notice);
+    if (schema.newer !== null) list.push(schemaReloadPrompt(reloadPage));
     if (controller.followed !== null) list.push(followedNotice(controller.followed));
     if (controller.message) list.push(messageNotice());
     return list;
@@ -1336,6 +1408,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     dropUnavailable();
     dropMyChanges();
     dropBranches();
+    overview.dispose();
     controller.removeEventListener('change', sweepBranches);
     document.removeEventListener('click', closeMenus);
     host.removeEventListener('keydown', escapeMenus);

@@ -67,6 +67,8 @@ export function decodeSpaceId(segment: string): SpaceKey | null {
 export type SpaceSection =
   | 'page'
   | 'entities'
+  | 'dashboard'
+  | 'search'
   | 'my-changes'
   | 'changes'
   | 'branches'
@@ -77,7 +79,8 @@ export type SpaceSection =
   | 'invite'
   | 'invitations'
   | 'protection'
-  | 'backup';
+  | 'backup'
+  | 'usage';
 
 /** 侧栏里的分组（改动清单「信息架构」）：顶层（我的修改）、协作、设置。 */
 export type SpaceMenuGroup = 'top' | 'collaboration' | 'settings';
@@ -112,11 +115,27 @@ export interface SpaceRoute {
   readonly page: boolean;
 }
 
-/** 工作台路由清单，按侧栏顺序；`/` 不是清单里的段（ADMIN-US-247 交付前落到第一个实体页）。 */
+/** 工作台路由清单，按侧栏顺序；`/` 不是清单里的段，落到概览（{@link workbenchHome}，ADMIN-US-247 AC#10）。 */
 export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
   // 实体页（ADMIN-US-238）：菜单项由应用按工作台库里的实体生成（侧栏的「数据」组），这里不带菜单项
   { path: 'entities', section: 'entities', menu: null, feature: 'browse', page: true },
   { path: 'entities/:namespace/:name', section: 'entities', menu: null, feature: 'browse', page: true },
+  {
+    // ADMIN-US-247：工作台的概览，站点根落到这里
+    path: 'dashboard',
+    section: 'dashboard',
+    menu: { key: 'space-dashboard', label: '概览', icon: 'layout-dashboard', group: 'top' },
+    feature: 'browse',
+    page: true
+  },
+  {
+    // ADMIN-US-247：工作台的搜索页，范围是当前分支
+    path: 'search',
+    section: 'search',
+    menu: { key: 'space-search', label: '搜索', icon: 'search', group: 'top' },
+    feature: 'browse',
+    page: true
+  },
   {
     path: 'my-changes',
     section: 'my-changes',
@@ -199,6 +218,14 @@ export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
     menu: { key: 'space-protection', label: '主干保护', icon: 'shield', group: 'settings' },
     feature: 'protection',
     page: true
+  },
+  {
+    // ADMIN-US-248：设置组第五项「用量与配额」，只对持有 manage 的成员显示
+    path: 'usage',
+    section: 'usage',
+    menu: { key: 'space-usage', label: '用量与配额', icon: 'database', group: 'settings' },
+    feature: 'usage',
+    page: true
   }
 ] satisfies SpaceRoute[]);
 
@@ -214,6 +241,9 @@ export const deliveredSpaceRoutes: readonly SpaceRoute[] = Object.freeze(spaceRo
 export function workbenchPath(path: string = spaceRoutes[0].path): string {
   return `/${path}`;
 }
+
+/** 站点根落到的工作台页面：概览（ADMIN-US-247 AC#10）。 */
+export const workbenchHome = '/dashboard';
 
 /** 本机数据（未同步）子树的前缀。 */
 export const localDataRoot = '/local';
@@ -484,8 +514,8 @@ function pageOf(path: string, pages: readonly WorkbenchPageEntry[]): WorkbenchPa
   return pages.find(page => page.segment === segment);
 }
 
-/** 工作台之外已被占用的第一段：本机数据子树、登录页、旧地址与过渡重定向。 */
-const reservedSegments = ['local', 'login', 's', 'collaboration', 'dashboard', 'search', 'backup'];
+/** 工作台之外已被占用的第一段：本机数据子树、登录页与旧地址。 */
+const reservedSegments = ['local', 'login', 's', 'collaboration'];
 
 /**
  * 启动期校验登记进工作台的自定义页面（ADMIN-US-242 AC#6）：段名是一个路径段、不与工作台路由清单和站点里已占用的段重名，菜单标识

@@ -25,6 +25,8 @@ import {
 import {
   CollaborationError,
   demand,
+  type AutoMerge,
+  type AutoMergeLapse,
   type ChangeSet,
   type Check,
   type Command,
@@ -42,6 +44,7 @@ import {
   type Workspace
 } from '../model.js';
 import { previewCurrent } from '../preview.js';
+import { protectionOf } from '../protection.js';
 import { canonical, maxChanges, mergeRecords, rowAt } from '../records.js';
 import { assertRecordsFit, namespaceOf, recordKeys, schemaModel, systemFieldOf } from '../schema.js';
 import { authorize, expected, mayManagePr, openPr, prFor, taskFor, unmergedPr } from './access.js';
@@ -55,6 +58,7 @@ import {
   type Reopen,
   type Run
 } from './plan.js';
+import { recordUsage } from './quota.js';
 
 /**
  * 预览 `id` 对变更请求是否仍是当前的：就是它的当前预览，记下的来源头、主干头、策略修订与数据模式修订都与现值相同。
@@ -166,7 +170,7 @@ export function assertBranchClear(state: Workspace, taskId: string): void {
 }
 /** 当前候选在各审批阶段的进度，规则见 `approval.ts`。 */
 export function progress(state: Workspace, pr: PullRequest, candidate: StoredCandidate): StageProgress[] {
-  return stageProgress(state.policy, state.members, state.reviews, pr, candidate);
+  return stageProgress(state.policy, state.members, state.reviews, pr, candidate, taskFor(state, pr.taskId));
 }
 /**
  * 为变更请求生成合并预览要预加载的三方输入（契约 C04）：分支的共同起点与已入库的头、此刻的主干，已解决的必须处理线程所锚定的
@@ -205,8 +209,13 @@ export function governancePlan(state: Workspace, user: Identity, command: Comman
     const { pr, task } = candidateGuards(state, user, command);
     return { type: 'inputs', ...previewInputs(state, task, pr, command.resolutions) };
   }
+  if (command.type === 'review') return autoMergePlan(state, command);
+  if (command.type === 'approve_merge') return mergePlan(state, approveMergeTrial(state, user, command));
   if (command.type !== 'merge') return undefined;
-  const { candidate } = mergeGuards(state, user, command);
+  return mergePlan(state, mergeGuards(state, user, command).candidate);
+}
+/** 合并要预加载的三方输入：按合并预览记下的起点、来源与冲突选择重算（合并、批准并合并与自动合并共用）。 */
+function mergePlan(state: Workspace, candidate: StoredCandidate): Plan {
   return {
     type: 'inputs',
     shared: { head: state.head, root: state.root },
@@ -217,6 +226,28 @@ export function governancePlan(state: Workspace, user: Identity, command: Comman
     resolutions: candidate.resolutions,
     schema: state.schema
   };
+}
+/**
+ * 批准时可能由服务端自动合并（ADMIN-US-263 AC#6）：变更请求开启了自动合并、这是对当前合并预览的批准时，按合并的写法预加载三方输入；
+ * 执行时复核不过或条件不全就不用它。其余批准与退回修改不需要数据。
+ */
+function autoMergePlan(state: Workspace, command: Extract<Command, { type: 'review' }>): Plan | undefined {
+  const pr = Object.hasOwn(state.prs, command.prId) ? state.prs[command.prId] : undefined;
+  if (!pr?.autoMerge || command.decision !== 'approve' || command.candidateId === null) return undefined;
+  if (!Object.hasOwn(state.candidates, command.candidateId)) return undefined;
+  return mergePlan(state, state.candidates[command.candidateId]);
+}
+/** 规划时用的环境：批准写在局部状态的副本上，只为算出合并的校验结果，时间与标识不落地。 */
+const planEnv: Environment = { now: 0, id: () => 'plan' };
+/**
+ * 批准并合并的规划：在局部状态的副本上依次做与执行相同的授权、批准与合并校验（任一项不过即以同样的错误拒绝），返回要合并的那份预览。
+ */
+function approveMergeTrial(state: Workspace, user: Identity, command: ApproveMerge): StoredCandidate {
+  const trial = structuredClone(state);
+  const steps = approveMergeSteps(command);
+  authorize(trial, user, 'merge');
+  recordReview(trial, user, steps.review, planEnv);
+  return mergeGuards(trial, user, steps.merge).candidate;
 }
 /** 扩展检查返回的必须是可存进候选的检查（记录、字段与文案都是文本）；不是说明部署注入的扩展有误，按内部错误处理。 */
 function extensionChecks(hook: RecordCheck, schema: SchemaManifest, inputs: MergeInputs, merged: Records): Check[] {
@@ -245,10 +276,80 @@ export function governanceCommand(
   run: Run
 ): Record<string, unknown> | undefined {
   if (command.type === 'candidate') return makeCandidate(state, user, command, env, run);
-  if (command.type === 'review') return review(state, user, command, env);
+  if (command.type === 'review') return review(state, user, command, env, run);
   if (command.type === 'dismiss') return dismiss(state, user, command, env);
   if (command.type === 'merge') return merge(state, user, command, env, run);
+  if (command.type === 'approve_merge') return approveMerge(state, user, command, env, run);
+  if (command.type === 'auto_merge') return autoMerge(state, user, command);
   return undefined;
+}
+type ApproveMerge = Extract<Command, { type: 'approve_merge' }>;
+/**
+ * 批准并合并拆成的两步（ADMIN-US-263 AC#5，C05 修订第 ④ 项）：对当前合并预览的批准，与合并同一份预览；带同一个幂等键，引擎据此写两条
+ * 审计（动作仍是 `review` 与 `merge`）。
+ *
+ * @param command - 批准并合并
+ * @returns 批准与合并两条命令
+ */
+export function approveMergeSteps(command: ApproveMerge): {
+  review: Extract<Command, { type: 'review' }>;
+  merge: Extract<Command, { type: 'merge' }>;
+} {
+  const { operationId, prId, candidateId, expectedSource, expectedTarget, reason, expectedRevision } = command;
+  return {
+    review: {
+      type: 'review',
+      operationId,
+      prId,
+      candidateId,
+      expectedSource,
+      decision: 'approve',
+      reason,
+      expectedRevision
+    },
+    merge: { type: 'merge', operationId, prId, candidateId, expectedSource, expectedTarget }
+  };
+}
+/**
+ * 批准并合并（ADMIN-US-263 AC#5，C05 修订第 ④ 项、C06 补充第 ② 项）：先核对调用者此刻持有合并权（D-19：合并权在触发时核对，不被便捷入口
+ * 放宽），再在同一份状态副本上依次执行批准（{@link recordReview}，含作者、阶段名单、批准的门与第四类）与合并（{@link mergeGuards} 与
+ * {@link mergeCandidate}，按合并条件拒绝第一项未满足的）；任一步拒绝都抛出，引擎丢弃副本，批准也不记下。开启着的自动合并不在这里触发：
+ * 合并本身就清掉它。合并人是调用者。
+ *
+ * @returns 合并的结果，另带这次批准的审核记录与修订号，`trigger` 为 `approve_merge`
+ */
+function approveMerge(state: Workspace, user: Identity, command: ApproveMerge, env: Environment, run: Run) {
+  authorize(state, user, 'merge');
+  const steps = approveMergeSteps(command);
+  const approved = recordReview(state, user, steps.review, env);
+  const { pr, candidate } = mergeGuards(state, user, steps.merge);
+  return { ...mergeCandidate(state, user, pr, candidate, env, run), ...approved, trigger: 'approve_merge' };
+}
+/**
+ * 开启或关闭「通过后自动合并」（ADMIN-US-263 AC#6，C05 修订第 ⑤ 项）：调用者持有合并权，变更请求未关闭、修订号一致。开启要求变更请求在审核中、
+ * 主干保护至少有一个审批阶段（无需审核时没有批准可等）、还没有开启；记下开启者、他此刻的授权代次与来源分支头。关闭可以是开启者本人或任一
+ * 持有合并权的成员；别人关闭时引擎给开启者写「自动合并已失效」（`discussion.ts` 的 `notifyOutcome()`，结果里的 `by` 是开启者）。
+ * 修订号加一。
+ *
+ * @returns 变更请求、开关、开启者与新的修订号
+ */
+function autoMerge(state: Workspace, user: Identity, command: Extract<Command, { type: 'auto_merge' }>) {
+  const member = authorize(state, user, 'merge');
+  const pr = openPr(state, command.prId);
+  expected(pr.revision, command.expectedRevision);
+  const previous = pr.autoMerge;
+  if (command.enabled) {
+    demand(pr.status === 'review', 'state', '先送审');
+    demand(protectionOf(state.policy.stages) !== 'none', 'state', '主干保护为无需审核时没有自动合并');
+    demand(previous === null, 'state', '自动合并已开启');
+    pr.autoMerge = { by: user.id, generation: member.generation, source: taskFor(state, pr.taskId).head };
+  } else {
+    demand(previous !== null, 'state', '自动合并没有开启');
+    pr.autoMerge = null;
+  }
+  pr.revision++;
+  const by = command.enabled ? user.id : previous!.by;
+  return { prId: pr.id, enabled: command.enabled, by, revision: pr.revision };
 }
 /**
  * 撤销阻塞意见（契约 C05）：要 manage 与 review、写理由并留审计，不产生批准。变更请求进行中，或已关闭而分支还没合并（ADMIN-US-262 AC#13：
@@ -273,8 +374,13 @@ function dismiss(state: Workspace, user: Identity, command: Extract<Command, { t
   );
   const excluded = branchPrs(state, pr.taskId)
     .filter(other => other.status !== 'merged')
-    .map(other => reviewExclusion(other, currentPreview(state, other))(user.id));
+    .map(other => reviewExclusion(other, currentPreview(state, other), taskFor(state, other.taskId))(user.id));
   demand(!excluded.includes('author'), 'forbidden', '不能撤销自己变更请求上的阻塞意见');
+  demand(
+    !excluded.includes('owner') && !excluded.includes('version-author'),
+    'forbidden',
+    '你持有过或写过这条分支，不能撤销阻塞意见'
+  );
   demand(!excluded.includes('manual-value'), 'forbidden', '你在当前合并预览上手动填写过取值，不能撤销阻塞意见');
   const entry: Review = {
     id: env.id(),
@@ -453,15 +559,42 @@ function mergeInputs(facts: Facts): MergeInputs {
  * {@link approvalGate}；退回修改不绑定阶段，带预览时核对它是当前的，要写原因。审核行的 `stage_id` 写空串（归入是推导，不写在行上）。
  * 批准写入后若使前置阶段完成，给后续阶段里还能批准的成员写「后续阶段可以审核了」（`discussion.ts` 的 `notifyStageReady()`）。
  * 同一条变更请求上的审核按变更请求行锁串行（`scope.ts`），归入只取决于审核记录的先后，两人同时批准时按提交顺序归入。
+ * 批准写入之后，变更请求开启了自动合并时由 {@link autoMergeAfter} 复核并在同一事务里合并（ADMIN-US-263 AC#6）。
  */
-function review(state: Workspace, user: Identity, command: Extract<Command, { type: 'review' }>, env: Environment) {
+function review(
+  state: Workspace,
+  user: Identity,
+  command: Extract<Command, { type: 'review' }>,
+  env: Environment,
+  run: Run
+) {
+  const recorded = recordReview(state, user, command, env);
+  if (command.decision !== 'approve') return recorded;
+  return { ...recorded, ...autoMergeAfter(state, user, prFor(state, command.prId), env, run) };
+}
+/**
+ * 写下一条批准或退回修改（{@link review} 与批准并合并共用），校验见 {@link review}；不触发自动合并。
+ *
+ * @returns 审核记录与本人新的审核修订号
+ */
+function recordReview(
+  state: Workspace,
+  user: Identity,
+  command: Extract<Command, { type: 'review' }>,
+  env: Environment
+) {
   const member = authorize(state, user, 'review');
   const pr = openPr(state, command.prId);
   demand(pr.status === 'review', 'state', '先送审');
-  const source = taskFor(state, pr.taskId).head;
+  const task = taskFor(state, pr.taskId);
+  const source = task.head;
   expected(source, command.expectedSource);
   expected(reviewRevision(state, pr.id, user.id), command.expectedRevision);
-  demand(pr.authorId !== user.id, 'forbidden', '不能审核自己的变更请求');
+  // 排除名单的前三类（C05 修订第 ① 项，ADMIN-US-254）批准与退回修改都不能给；第四类只拦批准，见 approvalGate()
+  const excluded = reviewExclusion(pr, null, task)(user.id);
+  demand(excluded !== 'author', 'forbidden', '不能审核自己的变更请求');
+  demand(excluded !== 'owner', 'forbidden', '你是这条分支的当前或历任所有者，不能审核它的变更请求');
+  demand(excluded !== 'version-author', 'forbidden', '你写过这条分支上的版本，不能审核它的变更请求');
   demand(listedInStages(state.policy, user.id), 'forbidden', '你不在任何审批阶段的审核人名单里');
   const approval = command.decision === 'approve' ? approvalGate(state, pr, command, user) : null;
   if (approval === null) {
@@ -501,7 +634,11 @@ function approvalGate(
 ): { candidate: StoredCandidate; before: StageProgress[] } {
   demand(command.candidateId, 'candidate', '尚未生成最终合并预览，检查未通过');
   const candidate = checkedCandidate(state, pr, command.candidateId);
-  demand(reviewExclusion(pr, candidate)(user.id) === null, 'forbidden', '你在当前合并预览上手动填写过取值，不能批准它');
+  demand(
+    reviewExclusion(pr, candidate, taskFor(state, pr.taskId))(user.id) === null,
+    'forbidden',
+    '你在当前合并预览上手动填写过取值，不能批准它'
+  );
   const before = progress(state, pr, candidate);
   const waiting = stageWaiting(state.policy, before, user.id);
   demand(!waiting.length, 'stage', '前置审批阶段尚未完成', {
@@ -539,7 +676,8 @@ function mergeState(state: Workspace, pr: PullRequest) {
     reviews: state.reviews,
     blocking,
     requests: Object.values(state.prs),
-    lineageTooLong: lineageTooLong(lineageOf(state.tasks, pr.taskId))
+    lineageTooLong: lineageTooLong(lineageOf(state.tasks, pr.taskId)),
+    branch: taskFor(state, pr.taskId)
   });
   return { candidate, blocking, conditions };
 }
@@ -630,6 +768,56 @@ function merge(
   run: Run
 ) {
   const { pr, candidate } = mergeGuards(state, user, command);
+  return mergeCandidate(state, user, pr, candidate, env, run);
+}
+/**
+ * 自动合并在批准到位时的复核（ADMIN-US-263 AC#6，C05 修订第 ⑤ 项）：开启者仍是有效成员、持有查看与合并权、授权代次与开启时相同——任何针对
+ * 他的成员命令都会让代次变化，所以改回合并者也不恢复；来源分支头与开启时相同。复核通过时为 null，否则是失效的原因。
+ */
+function autoMergeLapse(state: Workspace, pr: PullRequest, flag: AutoMerge): AutoMergeLapse | null {
+  const member = Object.hasOwn(state.members, flag.by) ? state.members[flag.by] : undefined;
+  const entitled =
+    member !== undefined &&
+    member.active &&
+    member.generation === flag.generation &&
+    member.permissions.includes('read') &&
+    member.permissions.includes('merge');
+  if (!entitled) return 'permission';
+  return taskFor(state, pr.taskId).head === flag.source ? null : 'source-updated';
+}
+/**
+ * 批准写入之后的自动合并（ADMIN-US-263 AC#6）：变更请求没有开启时什么都不做。复核不过（{@link autoMergeLapse}）则只记批准、不合并，清掉标记，
+ * 结果带 `autoMergeLapsed`（引擎据此给开启者与作者写「自动合并已失效」）。复核通过且合并条件全部满足（{@link mergeState}，与手动合并同一份
+ * 规则）时，在同一事务里以开启者的身份合并（{@link mergeCandidate}：主干版本的作者与合并人都是开启者），结果带 `autoMerged`；条件不全时
+ * 标记留着、什么都不做——自动合并只在批准时触发，之后别的命令让条件凑齐也不触发。
+ *
+ * @returns 要并进批准结果的一项
+ */
+function autoMergeAfter(state: Workspace, user: Identity, pr: PullRequest, env: Environment, run: Run) {
+  const flag = pr.autoMerge;
+  if (flag === null) return {};
+  const lapse = autoMergeLapse(state, pr, flag);
+  if (lapse !== null) {
+    pr.autoMerge = null;
+    return { autoMergeLapsed: { prId: pr.id, by: flag.by, reason: lapse } };
+  }
+  const { candidate, conditions } = mergeState(state, pr);
+  if (candidate === null || conditions.some(condition => condition.state !== 'met')) return {};
+  const enabler: Identity = { id: flag.by, email: state.members[flag.by].email, verified: true };
+  return { autoMerged: { ...mergeCandidate(state, enabler, pr, candidate, env, run), trigger: 'auto_merge' } };
+}
+/**
+ * 把已核对过的合并预览合进主干（合并、批准并合并与自动合并共用）：服务端重算并核对预览，再压缩合并（{@link landPreview}）。结果带这条变更请求
+ * 上的审核记录与合并人。
+ */
+function mergeCandidate(
+  state: Workspace,
+  user: Identity,
+  pr: PullRequest,
+  candidate: StoredCandidate,
+  env: Environment,
+  run: Run
+) {
   const inputs = mergeInputs(run.facts);
   const target = inputs.target;
   // 服务端重算并核对候选：重新得到的结果与候选存储的变更应用到 T 之后必须完全一致，不能在事务里换用新的冲突值。
@@ -679,7 +867,10 @@ export function landPreview(
   const changes = changedIds.map(id => ({ id, before: rowAt(target, id) ?? null, after: rowAt(final, id) ?? null }));
   // 逐记录的前后值只进变更日志（admin_changes），命令结果、回执与审计详情不再带它们
   run.effects.log = { head, records: structuredClone(changes) };
-  run.effects.commits.push({ record: mergeCommit(state, user, pr, candidate, head, env), candidateId: candidate.id });
+  const record = mergeCommit(state, user, pr, candidate, head, env);
+  run.effects.commits.push({ record, candidateId: candidate.id });
+  // 主干版本数加一、存储加上合并版本的字节数（ADMIN-US-248）；合并不判定配额，用量可以略超 100%
+  recordUsage(state, [record], null);
   const upsert = Object.fromEntries(changes.filter(change => change.after).map(change => [change.id, change.after!]));
   run.effects.shared = {
     upsert,
@@ -692,6 +883,8 @@ export function landPreview(
   state.head = head;
   pr.status = 'merged';
   pr.revision++;
+  // 合并之后自动合并不再有意义（ADMIN-US-263）：手动合并、批准并合并与自动合并都清掉标记
+  pr.autoMerge = null;
   // 结果即审计详情：来源分支、合并时的来源头与合并预览，历史与审计经它们追溯分支上的版本（ADMIN-US-275 AC#2）
   return {
     head,

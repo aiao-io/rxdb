@@ -40,7 +40,8 @@ export const workspaceTables = [
  * 建一个夹具服务。
  * @param {object} options
  * @param {import('@supabase/supabase-js').SupabaseClient} options.auth service key 的 Supabase 客户端（只用 Auth 管理接口）
- * @param {{ initialize(input: object): Promise<unknown> }} options.repository 以迁移所有者连接的仓储（初始化工作区）
+ * @param {{ initialize(input: object): Promise<unknown>, registerSchema(input: object): Promise<unknown> }} options.repository
+ *   以迁移所有者连接的仓储（初始化工作区；部署方登记数据模式，ADMIN-US-246）
  * @param {string} options.commandBase 命令入口的地址（其后接 `/workspaces/:team/:app/commands`）
  * @param {unknown} options.schema 产品的数据模式清单
  * @param {string} options.supabaseUrl 浏览器使用的 Supabase 地址
@@ -54,6 +55,32 @@ export const workspaceTables = [
 export function fixtureService(options) {
   const users = [];
   const teams = [];
+  /**
+   * 数据模式夹具（ADMIN-US-246 AC#6、AC#7）：`current` 是产品清单本身；`older` 去掉 planning 两个实体、编号减一（新应用已发布、工作台还没
+   * 登记）；`newer` 多一个 planning 实体、编号加一（工作台已登记新数据模式、页面还是旧应用）。浏览器里换不了应用内置的编号，只能让工作台
+   * 落后或领先一个编号。
+   * @param {string | null} kind
+   */
+  function schemaOf(kind) {
+    const schema = /** @type {{ schemaVersion: number, entities: { namespace: string, entity: string }[] }} */ (
+      options.schema
+    );
+    if (!kind || kind === 'current') return schema;
+    if (kind === 'older')
+      return {
+        ...schema,
+        schemaVersion: schema.schemaVersion - 1,
+        entities: schema.entities.filter(entity => entity.namespace !== 'planning')
+      };
+    if (kind !== 'newer') throw new Error(`Fixture schema must be current, older or newer, got ${kind}`);
+    const project = schema.entities.find(entity => entity.namespace === 'planning' && entity.entity === 'Project');
+    if (!project) throw new Error('Fixture newer schema needs planning/Project');
+    return {
+      ...schema,
+      schemaVersion: schema.schemaVersion + 1,
+      entities: [...schema.entities, { ...project, entity: 'Program' }]
+    };
+  }
   /** 签出一个新的一次性验证码（同一账号的旧验证码随之作废）。 */
   async function newOtp(email) {
     const link = await options.auth.auth.admin.generateLink({ type: 'magiclink', email });
@@ -159,7 +186,7 @@ export function fixtureService(options) {
    * 的角色预设）与一个工作台（一个部署一个工作台，C12）。主干保护默认需要审核（初始化的默认策略：一个审核阶段）；
    * `?protection=none` 时为无需审核（可信初始化的初始档，修订 1，ADMIN-US-243 AC#14），两种进入主干的流程靠切换主干保护覆盖，
    * 不再靠两个空间。管理员是初始管理员，其余四个账号经 `invite` 与 `accept_invite` 两条命令加入（与界面上邀请、接受同一条
-   * 写路径）。`?extra=n` 另建 n 个不属于任何工作台的账号（新账号、非成员与邮箱不匹配的受邀人）。
+   * 写路径）。`?schema=older` 时工作台按落后一个编号的清单初始化（ADMIN-US-246 AC#6）。`?extra=n` 另建 n 个不属于任何工作台的账号（新账号、非成员与邮箱不匹配的受邀人）。
    * 只用现有入口，不新增服务端命令与迁移；验证码最后签出，保证交给测试的都还有效。
    * @param {string} url 请求路径（带查询串）
    */
@@ -171,6 +198,7 @@ export function fixtureService(options) {
     const protection = params.get('protection') ?? 'review';
     if (!['review', 'none'].includes(protection))
       throw new Error(`Fixture protection must be review or none, got ${protection}`);
+    const schema = schemaOf(params.get('schema'));
     const suffix = randomUUID();
     const accounts = {};
     for (const role of Object.keys(rolePresets)) accounts[role] = await createAccount(`${role}-${suffix}@example.test`);
@@ -184,7 +212,7 @@ export function fixtureService(options) {
       ...workbench,
       bootstrapKey: randomUUID(),
       admin: accounts.admin,
-      schema: options.schema,
+      schema,
       protection
     });
     for (const role of Object.keys(rolePresets).filter(item => item !== 'admin')) {
@@ -242,7 +270,25 @@ export function fixtureService(options) {
     return { inserted: events.length };
   }
   /**
-   * 夹具的 HTTP 路由：`/__fixture`、`/__roles?extra=n`（角色夹具）、`/__otp?email=…`、`/__legacy-merge?…`、`/__legacy-audit?…`（只有提供改写的目标），
+   * 部署方登记数据模式（`/__schema-register?teamId=…&appId=…&schema=current|newer`，ADMIN-US-246 AC#6、AC#7）：与发布流水线第 4 步同一个
+   * 入口（`CollaborationRepository.registerSchema()`，执行者是部署身份），用例借它模拟「部署方完成登记」。
+   * @param {string} url 请求路径（带查询串）
+   */
+  async function registerSchema(url) {
+    const params = new URL(url, 'http://localhost').searchParams;
+    const [teamId, appId] = ['teamId', 'appId'].map(name => params.get(name));
+    if (!teamId || !appId) throw new Error('Schema register needs teamId and appId');
+    if (!teams.includes(teamId)) throw new Error('Schema register only upgrades teams this fixture created');
+    return options.repository.registerSchema({
+      teamId,
+      appId,
+      schema: schemaOf(params.get('schema')),
+      releaseId: `e2e-${randomUUID()}`,
+      dryRun: false
+    });
+  }
+  /**
+   * 夹具的 HTTP 路由：`/__fixture`、`/__roles?extra=n`（角色夹具）、`/__otp?email=…`、`/__schema-register?…`、`/__legacy-merge?…`、`/__legacy-audit?…`（只有提供改写的目标），
    * 以及给 Playwright 判断就绪的 `/__ready`。
    * @param {import('node:http').IncomingMessage} request
    * @param {import('node:http').ServerResponse} response
@@ -256,6 +302,7 @@ export function fixtureService(options) {
       request.url === '/__fixture' || request.url?.startsWith('/__fixture?') ? fixture(request.url)
       : request.url === '/__roles' || request.url?.startsWith('/__roles?') ? roles(request.url)
       : request.url?.startsWith('/__otp?') ? otp(request.url)
+      : request.url?.startsWith('/__schema-register?') ? registerSchema(request.url)
       : options.legacyMerge && request.url?.startsWith('/__legacy-merge?') ? legacyMerge(request.url)
       : options.legacyAudit && request.url?.startsWith('/__legacy-audit?') ? legacyAudit(request.url)
       : undefined;

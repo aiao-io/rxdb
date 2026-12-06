@@ -86,7 +86,7 @@ NX_NO_CLOUD=true pnpm nx run-many -p rxdb-admin-template \
 **4 项全部通过，均非缓存命中。** 这能验证结构、显式依赖和旧证据入口，不能证明正文中的交付顺序或行为一致。本次未重跑三端全栈 E2E，未执行升级、部署或回滚演练。
 
 - **候选 AC 口径**：[249 AC#26](../stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md#交付阶段) 明确不参与关闭，但 `rxdb-admin-template/scripts/check-requirements.mjs:156-177` 仍按所有验收行判定 Done。建议先补回归夹具，再让门禁按当前承诺判定。
-- **派生状态漂移**：[状态总览](../status-overview.md#进行中19-条) 仍称 227 的单同步按钮未做，[227 已登记三端证据](../stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md#验收标准)。优先从故事派生 AC 统计，人工摘要只写还缺的证据及阻塞项。
+- **派生状态漂移**：[状态总览](../status-overview.md#进行中23-条) 仍称 227 的单同步按钮未做，[227 已登记三端证据](../stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md#验收标准)。优先从故事派生 AC 统计，人工摘要只写还缺的证据及阻塞项。
 
 ## 建议处理顺序
 

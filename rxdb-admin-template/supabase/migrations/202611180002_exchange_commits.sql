@@ -75,17 +75,25 @@ CREATE UNIQUE INDEX IF NOT EXISTS commits_root ON admin_private.commits (team_id
 
 -- 2. 只读投影（视图以所有者身份读私有表，可见范围写在条件里，security_barrier 防止调用方的筛选先于条件求值）。
 -- 工作区行：在 202611170004 的列之后加上共享分支根 root（还没有合并时共享头就是根，界面按「空分支」显示）
-CREATE OR REPLACE VIEW public.admin_workspaces WITH (security_barrier = true) AS
-  SELECT w.team_id, w.app_id, w.name, w.schema_version, w.policy_version, p.stages AS policy_stages, r.head,
-    v.revision, v.audit_count,
-    (SELECT c.id FROM admin_private.commits c
-      WHERE c.team_id = w.team_id AND c.app_id = w.app_id AND c.kind = 'baseline') AS root
-  FROM admin_private.memberships m
-  JOIN admin_private.workspaces w ON w.team_id = m.team_id AND w.app_id = m.app_id
-  JOIN admin_private.policies p ON p.team_id = w.team_id AND p.app_id = w.app_id AND p.version = w.policy_version
-  JOIN admin_private.refs r ON r.team_id = w.team_id AND r.app_id = w.app_id AND r.ref = 'shared'
-  JOIN public.admin_workspace_versions v ON v.team_id = w.team_id AND v.app_id = w.app_id
-  WHERE m.user_id = auth.uid()::text AND m.can_read;
+-- 202612070248 在末尾追加用量与配额覆盖值：这里只在投影还没有 root 列时（不存在或仍是 202611170004 的形状）建，按名称顺序重跑时不删掉追加的列
+DO $$ BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'admin_workspaces' AND column_name = 'root'
+  ) THEN
+    CREATE OR REPLACE VIEW public.admin_workspaces WITH (security_barrier = true) AS
+      SELECT w.team_id, w.app_id, w.name, w.schema_version, w.policy_version, p.stages AS policy_stages, r.head,
+        v.revision, v.audit_count,
+        (SELECT c.id FROM admin_private.commits c
+          WHERE c.team_id = w.team_id AND c.app_id = w.app_id AND c.kind = 'baseline') AS root
+      FROM admin_private.memberships m
+      JOIN admin_private.workspaces w ON w.team_id = m.team_id AND w.app_id = m.app_id
+      JOIN admin_private.policies p ON p.team_id = w.team_id AND p.app_id = w.app_id AND p.version = w.policy_version
+      JOIN admin_private.refs r ON r.team_id = w.team_id AND r.app_id = w.app_id AND r.ref = 'shared'
+      JOIN public.admin_workspace_versions v ON v.team_id = w.team_id AND v.app_id = w.app_id
+      WHERE m.user_id = auth.uid()::text AND m.can_read;
+  END IF;
+END $$;
 -- 提交元数据：交换记录去掉单元与内容指纹（指纹只随下发接口交出）；created_at 按 toISOString() 的写法（UTC、毫秒）
 CREATE OR REPLACE VIEW public.admin_commits WITH (security_barrier = true) AS
   SELECT c.team_id, c.app_id, c.id, c.parent_ids, c.kind, c.author_id, c.message, c.candidate_id,

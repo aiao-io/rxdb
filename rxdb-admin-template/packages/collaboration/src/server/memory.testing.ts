@@ -555,7 +555,14 @@ export class MemoryWorkspace {
     }
     for (const task of changes.tasks) state.tasks[task.id] = structuredClone(task);
     for (const [taskId, move] of Object.entries(changes.heads)) state.tasks[taskId].head = move.to;
-    for (const [taskId, move] of Object.entries(changes.states)) Object.assign(state.tasks[taskId], move.to);
+    for (const [taskId, move] of Object.entries(changes.states))
+      Object.assign(state.tasks[taskId], structuredClone(move.to));
+    // 两份审核资格名单取并集（ADMIN-US-254），同 PostgreSQL 的写回
+    for (const [taskId, lists] of Object.entries(changes.lists)) {
+      const task = state.tasks[taskId];
+      task.pastOwners = [...new Set([...task.pastOwners, ...lists.pastOwners])];
+      task.versionAuthors = [...new Set([...task.versionAuthors, ...lists.versionAuthors])];
+    }
     if (changes.shared) state.head = changes.shared.to;
     for (const pr of [...changes.prs.created, ...changes.prs.updated]) state.prs[pr.id] = structuredClone(pr);
     for (const candidate of changes.candidates) state.candidates[candidate.id] = structuredClone(candidate);
@@ -567,6 +574,14 @@ export class MemoryWorkspace {
     if (effects.log) this.changeLog.push(structuredClone(effects.log));
     state.audit.push(...structuredClone(changes.audit.map(entry => entry.event)));
     for (const receipt of changes.receipts) state.receipts[receipt.operationId] = structuredClone(receipt);
+    state.usage = {
+      versions: state.usage.versions + changes.usage.versions,
+      storage: state.usage.storage + changes.usage.storage
+    };
+    for (const [id, delta] of Object.entries(changes.memberUsage)) {
+      const usage = state.memberUsage[id] ?? { versions: 0, bytes: 0 };
+      state.memberUsage[id] = { versions: usage.versions + delta.versions, bytes: usage.bytes + delta.bytes };
+    }
     if (!changes.revised) return;
     this.sweepReceipts(now);
     state.revision++;

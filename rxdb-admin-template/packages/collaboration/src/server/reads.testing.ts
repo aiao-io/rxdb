@@ -32,7 +32,12 @@ export function pgReads(pool: Pool) {
         'deleted_at',
         'state_revision',
         'state_changed_at',
-        'state_changed_by'
+        'state_changed_by',
+        'past_owners',
+        'version_authors',
+        'transfer_to',
+        'transfer_by',
+        'transfer_at'
       ],
       where: { team_id: { eq: teamId }, app_id: { eq: appId } },
       order: [['seq', 'asc']],

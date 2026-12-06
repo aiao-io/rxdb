@@ -127,7 +127,10 @@ async function setup(coordinate?: SpaceCoordinator, opts: { readonly noDocument?
     deletedAt: null,
     stateRevision: 0,
     stateChangedAt: null,
-    stateChangedBy: null
+    stateChangedBy: null,
+    pastOwners: [],
+    versionAuthors: [],
+    transfer: null
   };
   controller.user = alice;
   controller.workspace = { teamId: 'team', appId: 'assets', name: 'Team' };
@@ -238,7 +241,8 @@ async function initialized(userId = 'alice', opts: { readonly noDocument?: boole
   const fixture = authFixture(userId);
   vi.spyOn(setupValue.controller.api, 'config').mockResolvedValue({
     supabaseUrl: 'http://auth.test',
-    supabaseKey: 'public-key'
+    supabaseKey: 'public-key',
+    quota: { versions: 100_000, storage: 1_000_000_000, share: 100, historyHint: 10_000 }
   });
   vi.spyOn(setupValue.controller.reader, 'workspaces').mockResolvedValue([
     { teamId: 'team', appId: 'assets', name: 'Team' }
@@ -761,7 +765,10 @@ describe('client concurrency and recovery', () => {
       deletedAt: null,
       stateRevision: 0,
       stateChangedAt: null,
-      stateChangedBy: null
+      stateChangedBy: null,
+      pastOwners: [],
+      versionAuthors: [],
+      transfer: null
     };
     vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
     vi.mocked(controller.reader.receipt).mockResolvedValue({ status: 'accepted', value: { taskId: forkId, head } });
@@ -805,7 +812,10 @@ describe('client concurrency and recovery', () => {
         deletedAt: null,
         stateRevision: 0,
         stateChangedAt: null,
-        stateChangedBy: null
+        stateChangedBy: null,
+        pastOwners: [],
+        versionAuthors: [],
+        transfer: null
       };
       return { taskId: forkId, head };
     });
@@ -841,7 +851,10 @@ describe('client concurrency and recovery', () => {
       deletedAt: null,
       stateRevision: 0,
       stateChangedAt: null,
-      stateChangedBy: null
+      stateChangedBy: null,
+      pastOwners: [],
+      versionAuthors: [],
+      transfer: null
     };
     const ledger = new TaskLedger(storage);
     const reloaded = await reload(controller, space, databases.open, ledger);
@@ -1103,7 +1116,10 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
       deletedAt: null,
       stateRevision: 0,
       stateChangedAt: null,
-      stateChangedBy: null
+      stateChangedBy: null,
+      pastOwners: [],
+      versionAuthors: [],
+      transfer: null
     };
     const second = await uploadFromAnotherDevice(space, 'task2', '第二个任务');
     vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
@@ -1140,7 +1156,10 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
       deletedAt: null,
       stateRevision: 0,
       stateChangedAt: null,
-      stateChangedBy: null
+      stateChangedBy: null,
+      pastOwners: [],
+      versionAuthors: [],
+      transfer: null
     };
     vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
     const scope = { userId: 'alice', teamId: 'team', appId: 'assets' };
@@ -1182,7 +1201,10 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
       deletedAt: null,
       stateRevision: 0,
       stateChangedAt: null,
-      stateChangedBy: null
+      stateChangedBy: null,
+      pastOwners: [],
+      versionAuthors: [],
+      transfer: null
     };
     vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
     exchange.mockRejectedValue(new CollaborationError('unavailable', '读取工作台数据失败，请稍后重试'));
@@ -1292,7 +1314,10 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
       deletedAt: null,
       stateRevision: 0,
       stateChangedAt: null,
-      stateChangedBy: null
+      stateChangedBy: null,
+      pastOwners: [],
+      versionAuthors: [],
+      transfer: null
     };
     const branches = vi.spyOn(controller.reader, 'branches').mockResolvedValue({ tasks: [colleague], earlier: false });
     const compare = vi.spyOn(controller.reader, 'compare').mockResolvedValue({ before: {}, after: {}, changed: 0 });
@@ -1597,7 +1622,10 @@ describe('进入空间即开库（ADMIN-US-237）', () => {
       deletedAt: null,
       stateRevision: 0,
       stateChangedAt: null,
-      stateChangedBy: null
+      stateChangedBy: null,
+      pastOwners: [],
+      versionAuthors: [],
+      transfer: null
     };
     // 团队页只带本人最近的一窗：「很早的分支」在窗口之外，只有按标识要它时才带上
     const team = vi.mocked(controller.reader.team).mockImplementation(async (_workspace, _userId, window) => {
@@ -1651,6 +1679,80 @@ describe('进入空间即开库（ADMIN-US-237）', () => {
     await controller.retrySpaceLoad();
     expect(controller.spaceLoadFailed).toBe(false);
     expect(controller.teamDatabase()?.scope).toMatchObject({ teamId: 'other', appId: 'assets' });
+  });
+});
+
+describe('应用与工作台的数据模式比对（ADMIN-US-246 步骤二）', () => {
+  it('内置编号对工作台当前的编号：没交内置编号时不比对；较大为应用较新、较小为应用较旧；离开工作台后不比对', async () => {
+    const { controller } = await setup();
+    const workbench = controller.currentSchemaVersion()!;
+    expect(workbench).toBe(controller.snapshot!.schemaVersion);
+    expect(controller.schemaDirection()).toBe('ok');
+    controller.appSchemaVersion = workbench + 1;
+    expect(controller.schemaDirection()).toBe('app-newer');
+    controller.appSchemaVersion = workbench - 1;
+    expect(controller.schemaDirection()).toBe('app-older');
+    controller.appSchemaVersion = workbench;
+    expect(controller.schemaDirection()).toBe('ok');
+    controller.appSchemaVersion = workbench + 1;
+    await controller.leaveWorkspace();
+    expect(controller.schemaDirection()).toBe('ok');
+    // 打开副本时按作用域比对：没有团队页（离线进入、库在工作台写入之前打开）时取此设备上次在线读到的编号
+    expect(controller.schemaDirectionFor({ userId: 'alice', teamId: 'team', appId: 'assets' })).toBe('app-newer');
+    expect(controller.schemaDirectionFor({ userId: 'alice', teamId: 'never', appId: 'assets' })).toBe('ok');
+  });
+
+  it('应用较旧时首次载入停下、不导入任何版本，载入页写明刷新后可用；本机已载入过的工作台照常进入（AC#7）', async () => {
+    const { controller, exchange } = await setup();
+    controller.appSchemaVersion = controller.snapshot!.schemaVersion - 1;
+    vi.mocked(controller.reader.team).mockResolvedValue({
+      ...teamPageOf(controller.snapshot!),
+      teamId: 'other',
+      name: 'Other'
+    });
+    exchange.mockClear();
+    await controller.selectWorkspace({ teamId: 'other', appId: 'assets', name: 'Other' });
+    expect(controller.spaceLoad).toMatchObject({ state: 'failed', reason: '应用有更新，刷新页面后可用' });
+    expect(controller.teamDatabase()).toBeUndefined();
+    expect(exchange).not.toHaveBeenCalled();
+  });
+
+  it('重开工作台副本：关掉团队库再按原位置进入，回到原分支、修改都在，不重新下发（AC#6 登记完成后恢复写入口）', async () => {
+    const { controller, exchange, database, ledger } = await setup();
+    ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    database.edit('kept');
+    await vi.waitFor(() => expect(controller.task).toMatchObject({ saved: 1 }));
+    const branchId = controller.task!.branchId;
+    exchange.mockClear();
+    const close = vi.spyOn(database, 'close');
+    await controller.reopenSpace();
+    expect(close).toHaveBeenCalledOnce();
+    expect(controller.teamDatabase()).toBe(database);
+    expect(controller.task).toMatchObject({ branchId, saved: 1 });
+    expect(exchange).not.toHaveBeenCalled();
+  });
+
+  it('离线进入之后重开：还没有团队页时按离线进入的路径重开，不读团队页、不下发', async () => {
+    const { controller, storage, databases, ledger } = await initialized();
+    await controller.selectWorkspace(controller.workbench()!);
+    ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
+    controller.dispose();
+    vi.stubGlobal('navigator', { onLine: false });
+    const cold = new CollaborationController('/test', databases.open, new TaskLedger(storage));
+    controllers.push(cold);
+    await cold.initialize();
+    await cold.enterSpaceOffline({ teamId: 'team', appId: 'assets' });
+    const database = cold.teamDatabase()!;
+    const close = vi.spyOn(database, 'close');
+    const team = vi.spyOn(cold.reader, 'team');
+    const exchange = vi.spyOn(cold.reader, 'exchange');
+    await cold.reopenSpace();
+    expect(close).toHaveBeenCalledOnce();
+    expect(cold.teamDatabase()).toBe(database);
+    expect(cold.snapshot).toBeNull();
+    expect(team).not.toHaveBeenCalled();
+    expect(exchange).not.toHaveBeenCalled();
   });
 });
 
@@ -2088,7 +2190,8 @@ describe('commit history pages', () => {
     status: 'review' as const,
     revision: 1,
     candidateId: null,
-    subscribers: []
+    subscribers: [],
+    autoMerge: null
   });
   const shared = { branch: 'shared' } as const;
   const ids = (controller: CollaborationController, branch: Parameters<CollaborationController['commitHistory']>[0]) =>
@@ -2420,7 +2523,8 @@ describe('已合并的分支：遮罩与拉取回到主干（ADMIN-US-235 步骤
     status: 'merged' as const,
     revision: 2,
     candidateId: 'c',
-    subscribers: []
+    subscribers: [],
+    autoMerge: null
   };
   /** 停在已命名的分支 `task` 上（芯片里的分支，不是「主干」位置）。 */
   async function onBranch() {
@@ -2903,7 +3007,8 @@ describe('待确认记录按分支（ADMIN-US-232）', () => {
       status: 'merged',
       revision: 1,
       candidateId: null,
-      subscribers: ['alice']
+      subscribers: ['alice'],
+      autoMerge: null
     };
     controller.snapshot = { ...controller.snapshot!, prs: [...controller.snapshot!.prs, merged] };
     expect(controller.branchMenu().find(item => item.id === 'task')).toMatchObject({ state: 'pushed' });
@@ -3089,7 +3194,14 @@ const detailFor = (prId: string, candidates: string[] = []): PullRequestDetail =
   ),
   reviews: [],
   threads: [],
-  governance: { prId, blockers: [], threads: [], requests: [], stages: [] }
+  governance: {
+    prId,
+    blockers: [],
+    threads: [],
+    requests: [],
+    stages: [],
+    branch: { ownerId: 'alice', pastOwners: ['alice'], versionAuthors: ['alice'] }
+  }
 });
 const openPr = (id: string, candidateId: string | null = null) => ({
   id,
@@ -3101,7 +3213,8 @@ const openPr = (id: string, candidateId: string | null = null) => ({
   status: 'review' as const,
   revision: 1,
   candidateId,
-  subscribers: []
+  subscribers: [],
+  autoMerge: null
 });
 
 describe('Realtime 失效通知按修订号推进，只重读变化的部分（ADMIN-US-219 AC#2、AC#7）', () => {
@@ -3281,7 +3394,10 @@ describe('Realtime 失效通知按修订号推进，只重读变化的部分（A
       deletedAt: null,
       stateRevision: 0,
       stateChangedAt: null,
-      stateChangedBy: null
+      stateChangedBy: null,
+      pastOwners: [],
+      versionAuthors: [],
+      transfer: null
     });
     controller.snapshot = {
       ...controller.snapshot!,
@@ -4421,7 +4537,10 @@ describe('离线开工（ADMIN-US-252）', () => {
       deletedAt: null,
       stateRevision: 0,
       stateChangedAt: null,
-      stateChangedBy: null
+      stateChangedBy: null,
+      pastOwners: [],
+      versionAuthors: [],
+      transfer: null
     };
     const send = live(controller, space);
     await controller.refresh();
@@ -5629,7 +5748,8 @@ describe('另一台设备：已被接替的分支（ADMIN-US-256 步骤三，AC#
               status: 'merged' as const,
               revision: 2,
               candidateId: 'c',
-              subscribers: []
+              subscribers: [],
+              autoMerge: null
             }
           ]
         : []

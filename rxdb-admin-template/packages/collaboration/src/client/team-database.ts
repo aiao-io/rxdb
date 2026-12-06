@@ -75,7 +75,8 @@ export interface TeamScope {
  *   远端是授权来源 {@link TEAM_GRANTS_ADAPTER}；每个实体经 `syncOverrides` 显式只存本地（继承「None + 两端」会被判成全量同步，
  *   而导入远端提交拒绝写走通用同步的实体）：团队库的数据只经协作命令交换，远端只用来核对身份、读授权快照（平台 US-238）。
  *
- * 工厂自己要装上 `@aiao/rxdb-plugin-history`（切分支与从提交建分支依赖它的 `versionManager`）并登记本地适配器。
+ * 工厂自己要装上 `@aiao/rxdb-plugin-history`（切分支与从提交建分支依赖它的 `versionManager`）并登记本地适配器；全文搜索插件
+ * `@aiao/rxdb-plugin-search` 也由工厂装（ADMIN-US-247，参数与本机库相同），`options.search` 为 false 时不装（搜索的安装失败后重开用）。
  * working-tree 插件与授权来源的适配器由协作包在连接前装上（{@link openTeamDatabase}），工厂不要装，也不要调用 `init()`：
  * 带系统贡献的插件必须在 `init()` 之前登记，而 `enable()` 是库级、不可逆的开关，因此团队库与匿名工作台分库。
  */
@@ -105,7 +106,58 @@ export interface TeamDatabaseOpenOptions {
   readonly readOnly?: boolean;
   /** 接入方迁移（`RxDBOptions.migrations`）：给已有工作台实体加字段时用；本轮不支持这类变更，清单门禁拦下，留给平台加列能力验证之后。 */
   readonly migrations?: RxDBOptions['migrations'];
+  /**
+   * 为 false 时工厂不装全文搜索插件（ADMIN-US-247 AC#6）：带搜索打开时搜索的安装失败，{@link openTeamDatabase} 以它不带搜索重开。
+   * 不给时工厂照常装搜索。只给工厂读，{@link teamDatabaseOptions} 不读它。
+   */
+  readonly search?: false;
 }
+
+/**
+ * 工作台副本里的全文搜索（ADMIN-US-247）：可用，或暂不可用。暂不可用时 `reason` 是搜索安装失败的原始原因（不带搜索重开之后），
+ * 工厂没装搜索插件时为 null。
+ */
+export type TeamSearchStatus =
+  { readonly state: 'ready' } | { readonly state: 'unavailable'; readonly reason: string | null };
+
+/** 可订阅的布尔信号。 */
+export class TeamSearchIndexing {
+  #value = false;
+  readonly #listeners = new Set<() => void>();
+
+  /** 带搜索插件的工作台副本正在连接（搜索的安装与存量回填在连接之内完成）。 */
+  get value(): boolean {
+    return this.#value;
+  }
+
+  /**
+   * 写入；与当前相同时不通知。
+   *
+   * @param next - 新值
+   */
+  set(next: boolean): void {
+    if (next === this.#value) return;
+    this.#value = next;
+    for (const listener of [...this.#listeners]) listener();
+  }
+
+  /**
+   * 订阅变化。
+   *
+   * @param listener - 变化时调用
+   * @returns 取消订阅
+   */
+  subscribe(listener: () => void): () => void {
+    this.#listeners.add(listener);
+    return () => void this.#listeners.delete(listener);
+  }
+}
+
+/**
+ * 正在为搜索建立索引（ADMIN-US-247 AC#6）：带搜索插件的工作台副本连接期间为 true。升级之后第一次打开时存量回填在这段里完成，
+ * 搜索页与概览据此写明正在为搜索建立索引，不出现空白页。
+ */
+export const teamSearchIndexing = new TeamSearchIndexing();
 
 /**
  * 团队库的 RxDB 配置（ADMIN-US-224）：三端应用的工厂与协作包的测试共用这一份，约定逐条见 {@link TeamDatabaseFactory}。
@@ -306,6 +358,8 @@ export interface TeamDatabase {
   readonly rxdb: RxDB;
   /** working-tree 的提交与工作树。 */
   readonly tree: TeamWorkingTree;
+  /** 全文搜索可不可用（ADMIN-US-247）：搜索的安装失败后不带搜索重开时为暂不可用。 */
+  readonly search: TeamSearchStatus;
   /** 当前分支 ID。 */
   currentBranch(): Promise<string>;
   /** 切到另一条分支；不要求当前分支干净（工作树属于分支，切回来时原样还在）。 */
@@ -366,46 +420,96 @@ export interface TeamDatabase {
  * （平台 US-029），快照还没有时写入口全关，下一次刷新再连。授权函数没部署这类配置错误让打开失败。
  * @param identity 本机库的身份（ADMIN-US-222），主体必须是 `scope.userId`。
  * @param session 全局会话：交出 Supabase 客户端与在线状态（见 {@link TeamGrantsSession}）。
+ * @param options 只读开关与迁移脚本（ADMIN-US-246），原样交给工厂；内核按应用与工作台的数据模式比对给出只读开关。
  */
 export async function openTeamDatabase(
   factory: TeamDatabaseFactory,
   scope: TeamScope,
   identity: RxDBIdentity,
-  session: TeamGrantsSession
+  session: TeamGrantsSession,
+  options: TeamDatabaseOpenOptions = {}
 ): Promise<TeamDatabase> {
   demand(identity.subject === scope.userId, 'configuration', '工作台副本配置不正确');
   const client = session.auth;
   demand(client, 'configuration', '认证未配置');
   // 另一个标签页的连接正在写（同一个工作台库两条连接，ADMIN-US-250）：连接时迁移系统表、按当前分支重建捕获触发器都要写锁，
   // 撞上就稍后整体重来；每次由工厂新建实例，撞锁的那次已在 openOnce 里关闭
-  return retryBusy(() => openOnce(factory, scope, identity, session, client));
+  const open = (failed: string | null) =>
+    retryBusy(() => openOnce(factory, scope, identity, session, client, options, failed));
+  try {
+    return await open(null);
+  } catch (error) {
+    if (!(error instanceof SearchInstallAttempt)) throw error;
+    // 搜索的安装失败（ADMIN-US-247 AC#6）：不带搜索重开，实体页、概览与推拉照常；重开也失败时抛出原来的错误
+    return open(error.message).catch(() => Promise.reject(error.cause));
+  }
 }
 
-/** 打开一次团队库（见 {@link openTeamDatabase}）：失败时关闭已建立的连接再抛出。 */
+/**
+ * 带搜索插件的那次打开失败了：原始错误在 `cause` 里。{@link openTeamDatabase} 据此不带搜索重开一次（两次只差搜索插件）；
+ * 重开也失败时抛出原始错误。
+ */
+class SearchInstallAttempt extends Error {
+  constructor(override readonly cause: unknown) {
+    super(messageOf(cause));
+  }
+}
+
+const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+/**
+ * 打开一次团队库（见 {@link openTeamDatabase}）：失败时关闭已建立的连接再抛出。
+ * @param searchFailed 上一次带搜索打开时搜索的安装失败的原因：给出时这次不带搜索打开；为 null 时工厂照常装搜索
+ */
 async function openOnce(
   factory: TeamDatabaseFactory,
   scope: TeamScope,
   identity: RxDBIdentity,
   session: TeamGrantsSession,
-  client: NonNullable<TeamGrantsSession['auth']>
+  client: NonNullable<TeamGrantsSession['auth']>,
+  options: TeamDatabaseOpenOptions,
+  searchFailed: string | null
 ): Promise<TeamDatabase> {
-  const rxdb = factory(scope, identity);
+  const search = searchFailed === null;
+  const rxdb = factory(scope, identity, search ? options : { ...options, search: false });
   const adapter = assertTeamContract(rxdb, scope, identity);
   rxdb.use(rxDBPluginWorkingTree);
   rxdb.adapter(TEAM_GRANTS_ADAPTER, db => new RxDBAdapterSupabase(db, { client }));
   const remoteConnected = session.online;
+  const searching = search && rxdb.getPlugins('search').length > 0;
   try {
-    await rxdb.connect(adapter);
+    await connectLocal(rxdb, adapter, searching);
     // history 插件在连接纪元内挂载 versionManager；没装时读到的是 undefined（核心不做兜底）
     const versions: VersionManager | undefined = rxdb.versionManager;
     demand(versions, 'configuration', '工作台副本配置不正确');
     const enabled = await rxdb.workingTree.enableIfEmpty();
     demand(enabled.kind !== 'not_empty', 'configuration', '工作台副本配置不正确');
     const connected = remoteConnected && (await connectGrants(rxdb));
-    return rxdbTeamDatabase(rxdb, scope, session, connected);
+    const status: TeamSearchStatus = searching ? { state: 'ready' } : { state: 'unavailable', reason: searchFailed };
+    return rxdbTeamDatabase(rxdb, scope, session, connected, status);
   } catch (error) {
     await rxdb.destroy();
     throw error;
+  }
+}
+
+/**
+ * 连上本地适配器。带搜索插件时搜索的安装与存量回填在连接之内完成（`RxDB.connect()` 等全部插件装完）：期间
+ * {@link teamSearchIndexing} 为 true；连接失败包成 {@link SearchInstallAttempt}，由 {@link openTeamDatabase} 不带搜索重开。
+ * 撞上另一条连接的写锁照原样抛出，交给 {@link retryBusy} 整体重来。
+ */
+async function connectLocal(rxdb: RxDB, adapter: string, searching: boolean): Promise<void> {
+  if (!searching) {
+    await rxdb.connect(adapter);
+    return;
+  }
+  teamSearchIndexing.set(true);
+  try {
+    await rxdb.connect(adapter);
+  } catch (error) {
+    throw isBusy(error) ? error : new SearchInstallAttempt(error);
+  } finally {
+    teamSearchIndexing.set(false);
   }
 }
 
@@ -470,7 +574,8 @@ function rxdbTeamDatabase(
   rxdb: RxDB,
   scope: TeamScope,
   session: TeamGrantsSession,
-  remoteConnected: boolean
+  remoteConnected: boolean,
+  search: TeamSearchStatus
 ): TeamDatabase {
   const accessScope = teamAccessScope(scope);
   let connected = remoteConnected;
@@ -478,6 +583,7 @@ function rxdbTeamDatabase(
     scope,
     rxdb,
     tree: rxdb.workingTree,
+    search,
     // 位置读库里的真实值（工作树摘要），不读本连接的分支缓存：另一个标签页切走之后，这条连接缓存的当前分支可能还是旧值
     // （ADMIN-US-250 AC#2，V3 的补充观测）
     currentBranch: async () => (await rxdb.workingTree.status()).branchId,
@@ -513,7 +619,8 @@ function rxdbTeamDatabase(
       }
       // 删除按写入顺序的相反顺序：引用方先删，被引用的记录后删
       batch.remove = new Map([...batch.remove].reverse());
-      if (changes.length) await rxdb.entityManager.mutations(batch, expected ? { expectedBranch: expected } : undefined);
+      if (changes.length)
+        await rxdb.entityManager.mutations(batch, expected ? { expectedBranch: expected } : undefined);
     },
     onWrite(listener) {
       const relay = (event: { readonly entities: readonly { entity: string; id: unknown; origin?: string }[] }) => {

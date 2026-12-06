@@ -45,10 +45,12 @@ import {
   type PreviewStamp,
   type PullRequest,
   type PullRequestDetail,
+  type QuotaOverride,
   type Records,
   type SchemaManifest,
   type SharedRecords,
-  type Task
+  type Task,
+  type WorkspaceUsage
 } from './model.js';
 import { readPageSize, type Filter, type ReadSource } from './read-source.js';
 import { sortRecords } from './records.js';
@@ -78,6 +80,7 @@ import {
   type ThreadRow
 } from './rows.js';
 import { parseSchemaManifest } from './schema.js';
+import { isTransferNotice } from './transfer.js';
 
 /** 一个可访问的团队与应用；`name` 是展示名。 */
 export type WorkspaceEntry = { teamId: string; appId: string; name: string };
@@ -116,6 +119,10 @@ export interface TeamPage {
   earlier: { prs: boolean; tasks: boolean };
   notices: NoticeWindow;
   auditCount: number;
+  /** 工作台的用量（ADMIN-US-248） */
+  usage: WorkspaceUsage;
+  /** 工作区行上的配额覆盖值（ADMIN-US-248） */
+  quota: QuotaOverride;
 }
 /**
  * 一条已登记分支的概览（ADMIN-US-253 分支页的一行）：只读读取函数 `admin_branch_overview` 现算，两个计数各自最多数到 101（超过 100 时
@@ -164,6 +171,11 @@ interface WorkspaceRow {
   root: string;
   revision: string | number;
   audit_count: string | number;
+  /** 用量与配额覆盖值（ADMIN-US-248，迁移 202612070248）；bigint，驱动读成字符串 */
+  mainline_versions: string | number;
+  storage_bytes: string | number;
+  quota_versions: string | number | null;
+  quota_storage: string | number | null;
 }
 interface MemberRow {
   user_id: string;
@@ -201,7 +213,11 @@ const workspaceColumns = [
   'head',
   'revision',
   'audit_count',
-  'root'
+  'root',
+  'mainline_versions',
+  'storage_bytes',
+  'quota_versions',
+  'quota_storage'
 ];
 /**
  * 分支投影读的列：接替自、原起点与现算的被谁接替（ADMIN-US-256）随登记行一起读；名称、所有者与可变状态（归档、删除、状态修订号与最后一次
@@ -222,7 +238,12 @@ const taskColumns = [
   'deleted_at',
   'state_revision',
   'state_changed_at',
-  'state_changed_by'
+  'state_changed_by',
+  'past_owners',
+  'version_authors',
+  'transfer_to',
+  'transfer_by',
+  'transfer_at'
 ];
 const commitColumns = ['id', 'parent_ids', 'kind', 'author_id', 'message', 'candidate_id', 'created_at'];
 const threadColumns = [
@@ -318,8 +339,16 @@ const branchPrColumns = ['id', 'title', 'status', 'task_id', 'seq'];
  * 来源链上的一条分支（读的列，ADMIN-US-262 AC#14）：标识、名称与它另存所依据的分支，以及被它接替的分支（ADMIN-US-256，与 `approval.ts`
  * 的 `originOf()` 同一口径）。
  */
-type LineageRow = { id: string; name: string; origin_task_id: string | null; succeeded_from: string | null };
-const lineageColumns = ['id', 'name', 'origin_task_id', 'succeeded_from'];
+type LineageRow = {
+  id: string;
+  name: string;
+  origin_task_id: string | null;
+  succeeded_from: string | null;
+  owner_id: string;
+  past_owners: string[];
+  version_authors: string[];
+};
+const lineageColumns = ['id', 'name', 'origin_task_id', 'succeeded_from', 'owner_id', 'past_owners', 'version_authors'];
 /** 来源链上的上一条：另存所依据的分支，或被它接替的分支。 */
 const lineageOrigin = (row: LineageRow): string | null => row.origin_task_id ?? row.succeeded_from;
 const bySeq = (a: Sequenced, b: Sequenced) => Number(a.seq) - Number(b.seq);
@@ -343,7 +372,7 @@ function branchGovernance(
   others: readonly BranchPrRow[],
   reviews: readonly (ReviewRow & Sequenced)[],
   threads: readonly (ThreadRow & Sequenced)[]
-): Omit<Governance, 'stages'> {
+): Omit<Governance, 'stages' | 'branch'> {
   const branches = lineage.map(task => {
     const rows = others.filter(row => row.task_id === task.id);
     return task.id === pr.taskId ? [pr, ...rows] : rows;
@@ -507,7 +536,11 @@ export class CollaborationReader {
     );
     const prRows = [...prs.rows, ...pinned].sort((a, b) => Number(a.seq) - Number(b.seq));
     const known = new Set(mine.rows.map(task => task.id));
-    const wanted = [...new Set([...prRows.map(pr => pr.task_id), ...window.taskIds])].filter(id => !known.has(id));
+    // 移交通知（ADMIN-US-254）指向的分支一并读进团队页：通知行按它此刻的待接收移交写明待答复、已撤回或已失效
+    const noticed = notices.notices.flatMap(notice => (isTransferNotice(notice) ? [notice.details.taskId] : []));
+    const wanted = [...new Set([...prRows.map(pr => pr.task_id), ...window.taskIds, ...noticed])].filter(
+      id => !known.has(id)
+    );
     const reviewing = prRows.flatMap(pr =>
       pr.status === 'review' && pr.candidate_id !== null ? [pr.candidate_id] : []
     );
@@ -538,7 +571,12 @@ export class CollaborationReader {
       previews: Object.fromEntries(previews.map(row => [row.id, previewOf(row)])),
       earlier: { prs: prs.earlier, tasks: mine.earlier },
       notices,
-      auditCount: Number(row.audit_count)
+      auditCount: Number(row.audit_count),
+      usage: { versions: Number(row.mainline_versions), storage: Number(row.storage_bytes) },
+      quota: {
+        versions: row.quota_versions === null ? null : Number(row.quota_versions),
+        storage: row.quota_storage === null ? null : Number(row.quota_storage)
+      }
     };
   }
   /** 工作区行里的修订号、审计总数与共享头：失效通知只改动了通知、审计或讨论时，团队页只需重读这一行。 */
@@ -573,6 +611,7 @@ export class CollaborationReader {
     for (const row of candidates) summaries[row.id] = candidateSummary(candidateOf({ ...row, changes: [] }));
     const list = reviews.map(reviewOf);
     const members = Object.fromEntries(team.members.map(member => [member.id, member]));
+    const reviewBranch = { ownerId: own.owner_id, pastOwners: own.past_owners, versionAuthors: own.version_authors };
     const current = pr.candidateId === null ? undefined : summaries[pr.candidateId];
     return {
       prId: pr.id,
@@ -591,7 +630,8 @@ export class CollaborationReader {
           [...threads, ...elsewhere.threads]
         ),
         ...(tooLong ? { lineageTooLong: true as const } : {}),
-        stages: current ? stageProgress(team.policy, members, list, pr, current) : []
+        stages: current ? stageProgress(team.policy, members, list, pr, current, reviewBranch) : [],
+        branch: reviewBranch
       }
     };
   }

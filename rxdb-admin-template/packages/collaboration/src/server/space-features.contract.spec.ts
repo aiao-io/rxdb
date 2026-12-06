@@ -161,8 +161,17 @@ async function world(granted: readonly Permission[]): Promise<World> {
   await pushedBranch(value, actor, 'actor-update');
   // 改名、归档、恢复与删除的探针用的分支（ADMIN-US-253）：已推送、没有变更请求，别的探针都不碰它
   await pushedBranch(value, actor, 'actor-states');
+  // 分支移交的探针用的分支（ADMIN-US-254）：`actor-transfer` 已推送、没有移交；`actor-offered` 由受测成员发起移交给作者、尚未答复（撤回的
+  // 探针）；`author-offer` 由作者发起移交给受测成员、尚未答复（答复的探针）。别的探针都不碰它们
+  await pushedBranch(value, actor, 'actor-transfer');
+  await pushedBranch(value, actor, 'actor-offered');
+  await value.act(actor, { type: 'transfer_task', taskId: 'actor-offered', toId: author.id, expectedRevision: 0 });
+  await pushedBranch(value, author, 'author-offer');
+  await value.act(author, { type: 'transfer_task', taskId: 'author-offer', toId: actor.id, expectedRevision: 0 });
   await submitted(value, author, 'author-pr');
   await submitted(value, author, 'merge-pr');
+  // 批准并合并与自动合并开关的探针用的变更请求（ADMIN-US-263 步骤三）：作者的、还没有任何批准
+  await submitted(value, author, 'ready-pr');
   const reviewOf = (prId: string, decision: 'approve' | 'request_changes') => ({
     type: 'review',
     prId,
@@ -336,6 +345,28 @@ const probes: Readonly<Record<string, Probe>> = {
       expectedTarget: candidate.target
     };
   },
+  // 批准并合并（ADMIN-US-263 AC#5）：排在合并之后，作者先按此刻的主干重新生成 ready-pr 的合并预览，受测成员的批准是唯一缺的那一个
+  'approve-and-merge › approve_merge': async world => {
+    const ready = state(world).prs['ready-pr'];
+    await world.act(author, { type: 'candidate', prId: ready.id, expectedRevision: ready.revision, resolutions: [] });
+    const candidate = state(world).candidates[state(world).prs['ready-pr'].candidateId!];
+    return {
+      type: 'approve_merge',
+      prId: 'ready-pr',
+      candidateId: candidate.id,
+      expectedSource: candidate.source,
+      expectedTarget: candidate.target,
+      reason: '',
+      expectedRevision: reviewRevision(state(world), 'ready-pr', actor.id)
+    };
+  },
+  // 通过后自动合并的开关（ADMIN-US-263 AC#6）：在 ready-pr 上开启
+  'auto-merge › auto_merge': world => ({
+    type: 'auto_merge',
+    prId: 'ready-pr',
+    enabled: true,
+    expectedRevision: state(world).prs['ready-pr'].revision
+  }),
   'members › member': world => ({
     type: 'member',
     userId: target.id,
@@ -387,6 +418,23 @@ const probes: Readonly<Record<string, Probe>> = {
     taskId: 'actor-states',
     expectedRevision: state(world).tasks['actor-states'].stateRevision
   }),
+  'transfer-branch › transfer_task': world => ({
+    type: 'transfer_task',
+    taskId: 'actor-transfer',
+    toId: author.id,
+    expectedRevision: state(world).tasks['actor-transfer'].stateRevision
+  }),
+  'answer-transfer › answer_transfer': world => ({
+    type: 'answer_transfer',
+    taskId: 'author-offer',
+    accept: false,
+    expectedRevision: state(world).tasks['author-offer'].stateRevision
+  }),
+  'cancel-transfer › cancel_transfer': world => ({
+    type: 'cancel_transfer',
+    taskId: 'actor-offered',
+    expectedRevision: state(world).tasks['actor-offered'].stateRevision
+  }),
   // 退出工作台（ADMIN-US-272）：受测成员退出，管理员仍是六项俱全的有效成员（不变式满足）；退出之后受测成员不再是成员，所以排在最后
   'leave-workbench › leave': () => ({ type: 'leave' })
 };
@@ -407,7 +455,13 @@ const readProbes: Readonly<Record<string, (world: World) => Promise<boolean>>> =
  * （全部合并预览随之过期），一键合并到主干先改为无需审核再合并，退出工作台之后受测成员不再是成员（最后一个）。
  */
 const order = (key: string) =>
-  ['merge › merge', 'protection › policy', 'merge-to-main › merge_branch', 'leave-workbench › leave'].indexOf(key) + 1;
+  [
+    'merge › merge',
+    'approve-and-merge › approve_merge',
+    'protection › policy',
+    'merge-to-main › merge_branch',
+    'leave-workbench › leave'
+  ].indexOf(key) + 1;
 
 /**
  * 表里每一行的每条命令与读取投影都要有探针（登记完整）。
@@ -505,6 +559,12 @@ describe('功能权限表与引擎授权逐项一致（ADMIN-US-242 AC#7）', ()
     });
     expect(unprobed([updateBranch])).toEqual([]);
     expect(await matrix([updateBranch], combinations, judgedByTable)).toEqual([]);
+  }, 120_000);
+
+  it('分支移交的三条命令（ADMIN-US-254，C09「移交」）：32 种权限组合里发起与撤回放行当且仅当持有编辑权或成员管理权，答复放行当且仅当持有编辑权，其余以 forbidden 拒绝', async () => {
+    const rows = (['transfer-branch', 'answer-transfer', 'cancel-transfer'] as const).map(spaceFeature);
+    expect(unprobed(rows)).toEqual([]);
+    expect(await matrix(rows, combinations, judgedByTable)).toEqual([]);
   }, 120_000);
 
   it('分支的改名、归档、恢复与删除（ADMIN-US-253 步骤二，C08：需要 edit 且是分支所有者）：32 种权限组合里四条命令放行当且仅当持有编辑权，没有编辑权的以 forbidden 拒绝', async () => {

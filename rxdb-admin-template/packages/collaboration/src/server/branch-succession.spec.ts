@@ -15,6 +15,7 @@ import {
 } from '../model.js';
 import { rolePresets } from '../roles.js';
 import { assetSchema, diffAssets } from '../schema.testing.js';
+import { auditPr } from './engine.js';
 import { parseCommand } from './input.js';
 import { MemoryWorkspace } from './memory.testing.js';
 
@@ -121,6 +122,152 @@ const successorsOf = (state: Workspace, taskId: string) =>
   Object.values(state.tasks).filter(task => task.succeededFrom === taskId);
 const audited = (state: Workspace, action: string) => state.audit.filter(event => event.action === action);
 
+describe('接替已送审的分支（ADMIN-US-257 步骤一、步骤二的服务端部分）', () => {
+  /** 主干保护为需要审核：所有者送审「调价」，审核者批准当前合并预览；主干随后前进一个版本。 */
+  async function reviewed(state: Workspace) {
+    const head = await pushed(state, 'tiaojia', '调价');
+    await act(state, {
+      type: 'submit',
+      id: 'pr',
+      taskId: 'tiaojia',
+      title: '调价',
+      description: '',
+      expectedSource: head
+    });
+    const candidateId = state.prs.pr.candidateId;
+    await act(
+      state,
+      {
+        type: 'review',
+        prId: 'pr',
+        candidateId,
+        expectedSource: head,
+        decision: 'approve',
+        reason: '',
+        expectedRevision: 0
+      },
+      reviewer
+    );
+    return { head, candidateId };
+  }
+  /** 主干前进一个版本（需要审核时管理员先改成无需审核再改回）。 */
+  async function advanceReviewed(state: Workspace, name: string) {
+    await act(state, { type: 'policy', stages: [], expectedVersion: state.policy.version }, admin);
+    await advanceMain(state, name);
+    const stages = [{ id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] }];
+    await act(state, { type: 'policy', stages, expectedVersion: state.policy.version }, admin);
+  }
+
+  it('AC#1：变更请求还是同一条，改指接替分支、修订号加一、合并预览清空；原来的批准不再计入，对原合并预览的批准被拒；订阅者与给过结论的审核者各收到一条通知；接替记录归到这条变更请求名下', async () => {
+    const state = await create('review');
+    const { candidateId } = await reviewed(state);
+    await advanceReviewed(state, 'a');
+    const before = structuredClone(state.prs.pr);
+    const notices = state.notifications.length;
+    const result = await act(state, succeed(state, { id: 'tiaojia-next', taskId: 'tiaojia' }));
+    expect(result).toMatchObject({ prId: 'pr', succeededFrom: 'tiaojia' });
+    expect(state.prs.pr).toEqual({
+      ...before,
+      taskId: 'tiaojia-next',
+      revision: before.revision + 1,
+      candidateId: null
+    });
+    expect(
+      state.notifications
+        .slice(notices)
+        .map(notice => [notice.userId, notice.kind, notice.prId])
+        .sort()
+    ).toEqual([[reviewer.id, 'change-request', 'pr']]);
+    const error = await refusal(
+      act(
+        state,
+        {
+          type: 'review',
+          prId: 'pr',
+          candidateId,
+          expectedSource: state.tasks['tiaojia-next'].head,
+          decision: 'approve',
+          reason: '',
+          expectedRevision: 1
+        },
+        reviewer
+      )
+    );
+    expect(error.code).toBe('stale');
+    expect(state.reviews.filter(item => item.prId === 'pr')).toHaveLength(1);
+    const [event] = audited(state, 'succeed');
+    expect(auditPr(event, () => undefined)).toBe('pr');
+  });
+
+  it('AC#8：审核资格名单并入接替分支——移交来的分支更新之后，推送过版本的原所有者仍不能批准；作者在接替之后批准自己的变更请求被拒；被接替分支上已关闭的旧变更请求不能重新打开', async () => {
+    const state = await create('review');
+    const head = await pushed(state, 'tiaojia', '调价');
+    // 所有者把分支移交给编辑者，编辑者接收后送审；主干前进后编辑者更新分支
+    await act(state, { type: 'transfer_task', taskId: 'tiaojia', toId: editor.id, expectedRevision: 0 });
+    await act(state, { type: 'answer_transfer', taskId: 'tiaojia', accept: true, expectedRevision: 1 }, editor);
+    await act(
+      state,
+      { type: 'submit', id: 'pr', taskId: 'tiaojia', title: '调价', description: '', expectedSource: head },
+      editor
+    );
+    await advanceReviewed(state, 'b');
+    // 编辑者重放出的版本只记在他名下；原所有者推送过的版本靠名单并入带过来
+    const replay = await version(state, 'tiaojia-replay', state.head, category('tiaojia'), editor);
+    await act(state, succeed(state, { id: 'tiaojia-next', taskId: 'tiaojia', commits: [replay] }), editor);
+    expect(state.tasks['tiaojia-next']).toMatchObject({ ownerId: editor.id });
+    expect(state.tasks['tiaojia-next'].pastOwners.toSorted()).toEqual([editor.id, owner.id].toSorted());
+    expect(state.tasks['tiaojia-next'].versionAuthors.toSorted()).toEqual([editor.id, owner.id].toSorted());
+    await act(
+      state,
+      { type: 'candidate', prId: 'pr', expectedRevision: state.prs.pr.revision, resolutions: [] },
+      editor
+    );
+    const approve = (by: Identity) =>
+      act(
+        state,
+        {
+          type: 'review',
+          prId: 'pr',
+          candidateId: state.prs.pr.candidateId,
+          expectedSource: state.tasks['tiaojia-next'].head,
+          decision: 'approve',
+          reason: '',
+          expectedRevision: state.reviews.filter(item => item.prId === 'pr' && item.reviewerId === by.id).length
+        },
+        by
+      );
+    // 原所有者（合并者）推送过版本，从未持有接替分支，仍不能批准
+    expect((await refusal(approve(owner))).code).toBe('forbidden');
+    await approve(reviewer);
+    // 被接替分支上不能再新建或重开变更请求
+    const reopen = await refusal(
+      act(
+        state,
+        { type: 'pr', id: 'again', taskId: 'tiaojia', title: '再来', description: '', target: 'shared' },
+        editor
+      )
+    );
+    expect(reopen.code).toBe('state');
+  });
+
+  it('AC#7（回归）：另存为新分支不改指，原变更请求仍指向原分支，原分支不是已被接替', async () => {
+    const state = await create('review');
+    const { head } = await reviewed(state);
+    const commit = await version(state, 'copy-1', head, category('copy'));
+    await act(state, {
+      type: 'fork',
+      id: 'copy',
+      name: '副本',
+      taskId: 'tiaojia',
+      expectedHead: head,
+      commits: [commit]
+    });
+    expect(state.prs.pr.taskId).toBe('tiaojia');
+    expect(successorsOf(state, 'tiaojia')).toEqual([]);
+    expect(Object.values(state.prs).filter(pr => pr.taskId === 'copy')).toEqual([]);
+  });
+});
+
 describe('接替登记（ADMIN-US-256 步骤一）', () => {
   it('只读成员、审核者、不是所有者的编辑者与管理员调用接替登记一律 forbidden，分支、版本与审计不变（AC#8）', async () => {
     const state = await create();
@@ -187,7 +334,7 @@ describe('接替登记（ADMIN-US-256 步骤一）', () => {
     expect(state.tasks['tiaojia-next']).toBeUndefined();
   });
 
-  it('名下有审核中或未送审的变更请求以 state 拒绝，变更请求仍指向原分支；撤回之后可以接替（AC#6）', async () => {
+  it('名下有审核中或未送审的变更请求时照常接替，变更请求改指接替分支（ADMIN-US-257 步骤二取代 ADMIN-US-256 AC#6 的拒绝）；已关闭的不改指', async () => {
     const state = await create();
     const head = await pushed(state, 'tiaojia', '调价');
     await act(state, {
@@ -200,20 +347,21 @@ describe('接替登记（ADMIN-US-256 步骤一）', () => {
     });
     await pushed(state, 'legacy', '升级前的草稿');
     await act(state, { type: 'pr', id: 'draft', taskId: 'legacy', title: '草稿', description: '', target: 'shared' });
+    await pushed(state, 'closed', '撤回过的');
+    await act(state, { type: 'pr', id: 'old', taskId: 'closed', title: '旧的', description: '', target: 'shared' });
+    await act(state, { type: 'pr_state', prId: 'old', status: 'closed', expectedRevision: state.prs.old.revision });
     await advanceMain(state, 'a');
     for (const [taskId, prId] of [
       ['tiaojia', 'pr'],
       ['legacy', 'draft']
     ]) {
-      const error = await refusal(act(state, succeed(state, { id: `${taskId}-next`, taskId })));
-      expect(error.code, taskId).toBe('state');
-      expect(state.prs[prId].taskId).toBe(taskId);
-      expect(successorsOf(state, taskId)).toEqual([]);
+      const result = await act(state, succeed(state, { id: `${taskId}-next`, taskId }));
+      expect(result, taskId).toMatchObject({ prId });
+      expect(state.prs[prId].taskId).toBe(`${taskId}-next`);
+      expect(successorsOf(state, taskId).map(task => task.id)).toEqual([`${taskId}-next`]);
     }
-    await act(state, { type: 'pr_state', prId: 'pr', status: 'closed', expectedRevision: state.prs.pr.revision });
-    await act(state, succeed(state, { id: 'tiaojia-next', taskId: 'tiaojia' }));
-    expect(state.prs.pr.taskId).toBe('tiaojia');
-    expect(successorsOf(state, 'tiaojia').map(task => task.id)).toEqual(['tiaojia-next']);
+    expect(await act(state, succeed(state, { id: 'closed-next', taskId: 'closed' }))).toMatchObject({ prId: null });
+    expect(state.prs.old.taskId).toBe('closed');
   });
 
   it('版本链为空时接替分支的头等于新起点，名称与所有者继承，原起点取被接替分支的原起点或起点；原分支的登记行不变（AC#1）', async () => {
@@ -230,7 +378,8 @@ describe('接替登记（ADMIN-US-256 步骤一）', () => {
       succeededFrom: 'tiaojia',
       base: second,
       previousBase: root,
-      originBase: root
+      originBase: root,
+      prId: null
     });
     expect(state.tasks['tiaojia-next']).toEqual({
       id: 'tiaojia-next',
@@ -246,7 +395,11 @@ describe('接替登记（ADMIN-US-256 步骤一）', () => {
       deletedAt: null,
       stateRevision: 0,
       stateChangedAt: null,
-      stateChangedBy: null
+      stateChangedBy: null,
+      // 审核资格名单并入接替分支（ADMIN-US-257 步骤一）：版本链为空，名单与被接替分支相同
+      pastOwners: [owner.id],
+      versionAuthors: [owner.id],
+      transfer: null
     });
     // 接替只插新行：原分支的登记行与引用都不动，「被谁接替」只在读取时带出
     expect(state.tasks.tiaojia).toEqual(original);
@@ -399,7 +552,10 @@ describe('接替登记（ADMIN-US-256 步骤一）', () => {
       deletedAt: null,
       stateRevision: 0,
       stateChangedAt: null,
-      stateChangedBy: null
+      stateChangedBy: null,
+      pastOwners: [owner.id],
+      versionAuthors: [owner.id],
+      transfer: null
     });
   });
 
@@ -479,7 +635,9 @@ describe('接替登记（ADMIN-US-256 步骤一）', () => {
         succeededFrom: 'tiaojia',
         base: main,
         previousBase: root,
-        originBase: root
+        originBase: root,
+        // 没有改指的变更请求（ADMIN-US-257）
+        prId: null
       },
       snapshot: {
         actor: 'o***@example.test',
