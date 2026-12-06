@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 Finder 修复与托管配置合入后的产品门禁
+
+`b7bae3226` 的 `main-ACHPFC2I.js` 产品总门禁未通过（退出 **1**）；Chromium 主冒烟 **77/80**，7 次组内重试，真实 Docker 网关 **10/10**（0 跳过）。失败目标：`aiao-desktop-e2e:e2e`。前后冻结副本与实际构建一致。[逐组结果](evidence/2026-12-06/finder-and-release-sync-product-gate.json)。没有发布，不代替全仓、原生实机或异机验收。
+
 ## 2026-12-06 Finder 修复后的启动、编辑器离线与新发布配置预检
 
 `0fb8e4307` 的 Brotli 冷启动 P95 **2555 ms**（30 次，门槛 3000 ms），双回环入口 **6/6**、隔离 **14/14**，实际嵌入线上 Aiao Code **9/9**。独立 Aiao Code 单测 **1368/1368**，本机 Service Worker 断网重载与 4 个项目模板通过。
