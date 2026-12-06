@@ -60,6 +60,9 @@
     },
     "build-e2e": {
       "executor": "nx:run-commands",
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["production", "^production"],
       "outputs": ["{workspaceRoot}/dist/apps/rxdb-admin-template-react-e2e"],
       "options": {
         "cwd": "rxdb-admin-template/apps/react",
