@@ -3666,6 +3666,60 @@ describe('Realtime Presence 与撤权（ADMIN-US-219 AC#3、AC#4）', () => {
     expect(inbox).not.toHaveBeenCalled();
     expect(controller.reviewInbox!.readAt).toBeGreaterThanOrEqual(readAt);
   });
+  it('「我发起的」「全部」（ADMIN-US-265）：第一次要列表时按作者（「全部」不筛）经读取函数分页读，不放大团队页窗口；「加载更早的」多读一页；修订号前进后按已读的页数重读；离线不读、保留上次的结果；换了工作台作废', async () => {
+    const page = vi.spyOn(CollaborationReader.prototype, 'prPage');
+    const prOf = (id: string): PullRequest => ({
+      id,
+      taskId: `task-${id}`,
+      authorId: 'alice',
+      title: id,
+      description: '',
+      target: 'shared',
+      status: 'review',
+      revision: 1,
+      candidateId: null,
+      subscribers: [],
+      autoMerge: null
+    });
+    page.mockImplementation(async (_workspace, query) =>
+      query.before === null ?
+        { prs: [prOf(query.authorId === null ? 'p-all' : 'p-mine')], nextBefore: 7 }
+      : { prs: [prOf('p-old')], nextBefore: null }
+    );
+    const { controller, team, signal, revision } = await joined();
+    expect(controller.changeRequestList('mine')).toBeNull();
+    await vi.waitFor(() => expect(controller.changeRequestList('mine')?.prs.map(item => item.id)).toEqual(['p-mine']));
+    expect(page).toHaveBeenLastCalledWith(expect.anything(), { authorId: 'alice', before: null, limit: 50 });
+    expect(controller.changeRequestList('mine')).toMatchObject({ earlier: true });
+    expect(controller.changeRequestList('all')).toBeNull();
+    await vi.waitFor(() => expect(controller.changeRequestList('all')?.prs.map(item => item.id)).toEqual(['p-all']));
+    expect(page).toHaveBeenLastCalledWith(expect.anything(), { authorId: null, before: null, limit: 50 });
+    // 不经团队页的窗口
+    expect(team).not.toHaveBeenCalled();
+    // 加载更早的：接着游标多读一页
+    await controller.loadEarlierChangeRequests('mine');
+    expect(controller.changeRequestList('mine')).toMatchObject({ earlier: false });
+    expect(controller.changeRequestList('mine')!.prs.map(item => item.id)).toEqual(['p-mine', 'p-old']);
+    expect(page).toHaveBeenLastCalledWith(expect.anything(), { authorId: 'alice', before: 7, limit: 50 });
+    // 修订号前进：两组按各自已读的页数重读
+    page.mockClear();
+    vi.spyOn(controller.reader, 'version').mockResolvedValue({ revision: revision + 1, auditCount: 1, head: root });
+    signal({ revision: revision + 1, kinds: ['prs'], prIds: ['p-mine'] });
+    await vi.waitFor(() => expect(page).toHaveBeenCalledTimes(3));
+    const readAt = controller.changeRequestList('mine')!.readAt;
+    // 离线：不读，保留上次的结果与读取时间
+    page.mockClear();
+    controller.online = false;
+    signal({ revision: revision + 2, kinds: ['prs'], prIds: [] });
+    await Promise.resolve();
+    expect(page).not.toHaveBeenCalled();
+    expect(controller.changeRequestList('mine')!.readAt).toBe(readAt);
+    // 换了工作台：上一个工作台的列表作废
+    controller.online = true;
+    await controller.selectWorkspace({ teamId: 'other', appId: 'assets', name: 'Other' });
+    page.mockClear();
+    expect(controller.changeRequestList('mine')).toBeNull();
+  });
   it('Presence 同步只在可见的在线列表变化时重绘：重复同步与非成员会话进出不重绘', async () => {
     const { controller, presence } = await joined();
     const redraws = vi.fn();

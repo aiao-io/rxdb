@@ -219,12 +219,12 @@
     },
     {
       "name": "202612090248_team_page_windows.sql",
-      "summary": "团队页三个窗口的读取函数（ADMIN-US-248 AC#1 目标规模复测的处置）：新增只读读取函数 public.admin_pr_page(p_team_id, p_app_id, p_before, p_limit)、public.admin_task_page(p_team_id, p_app_id, p_owner_id, p_before, p_limit)、public.admin_notice_page(p_team_id, p_app_id, p_before, p_limit)，先判定一次成员资格（不可读返回 NULL），再在函数里按 seq 倒序、带上限（每页 1～500 行）地走索引取团队页的变更请求、某人当前名下的分支与本人的通知，可见范围与投影 admin_prs、admin_tasks、admin_notifications 相同；行是紧凑写法（列名同投影，空值、恒为 shared 的目标、空说明、只有作者的订阅名单、所有者、只有当前所有者的两份名单与收件人不写，读取层按约定还原）；分支状态表 admin_private.task_states 新增部分索引 task_states_moved（工作区 + 当前所有者，只含历任所有者多于一人的行）。只授权给 authenticated",
+      "summary": "团队页三个窗口的读取函数（ADMIN-US-248 AC#1 目标规模复测的处置）：新增只读读取函数 public.admin_pr_page(p_team_id, p_app_id, p_before, p_limit, p_author_id)（p_author_id 缺省 NULL；给出时只列这名作者发起的，供 ADMIN-US-265 变更请求页「我发起的」「全部」分页，走新增索引 prs_author）、public.admin_task_page(p_team_id, p_app_id, p_owner_id, p_before, p_limit)、public.admin_notice_page(p_team_id, p_app_id, p_before, p_limit)，先判定一次成员资格（不可读返回 NULL），再在函数里按 seq 倒序、带上限（每页 1～500 行）地走索引取团队页的变更请求、某人当前名下的分支与本人的通知，可见范围与投影 admin_prs、admin_tasks、admin_notifications 相同；行是紧凑写法（列名同投影，空值、恒为 shared 的目标、空说明、只有作者的订阅名单、所有者、只有当前所有者的两份名单与收件人不写，读取层按约定还原）；分支状态表 admin_private.task_states 新增部分索引 task_states_moved（工作区 + 当前所有者，只含历任所有者多于一人的行）。只授权给 authenticated",
       "reversible": true,
       "previousRelease": "兼容：上一版前端经投影读团队页的窗口，不调用这三个函数；投影照旧保留；新增的部分索引对上一版的读写透明",
       "dataImpact": "不改数据：只新增读取函数、授权与部分索引；建索引在迁移事务里短暂锁住分支状态表的写入",
-      "rollback": "通常不回滚。必须撤销时：DROP FUNCTION public.admin_pr_page(text, text, bigint, integer)、public.admin_task_page(text, text, text, bigint, integer)、public.admin_notice_page(text, text, bigint, integer)，DROP INDEX admin_private.task_states_moved；撤销后新前端的团队页读取失败，须同时回退到经投影读窗口的前端",
-      "forwardFix": "函数 CREATE OR REPLACE、索引 IF NOT EXISTS，修正后重跑迁移即可；行的紧凑约定要改时与 src/rows.ts 的 prRowOf()、taskRowOf()、noticeRowOf() 一起改，参数表要改时先删旧签名再建，并与 src/reader.ts 的 team()、notices() 一起改"
+      "rollback": "通常不回滚。必须撤销时：DROP FUNCTION public.admin_pr_page(text, text, bigint, integer, text)、public.admin_task_page(text, text, text, bigint, integer)、public.admin_notice_page(text, text, bigint, integer)，DROP INDEX admin_private.task_states_moved、admin_private.prs_author；撤销后新前端的团队页读取失败，须同时回退到经投影读窗口的前端",
+      "forwardFix": "函数 CREATE OR REPLACE、索引 IF NOT EXISTS，修正后重跑迁移即可；行的紧凑约定要改时与 src/rows.ts 的 prRowOf()、taskRowOf()、noticeRowOf() 一起改，参数表要改时先删旧签名再建，并与 src/reader.ts 的 team()、notices()、prPage() 一起改"
     },
     {
       "name": "202612090254_branch_changes_page.sql",

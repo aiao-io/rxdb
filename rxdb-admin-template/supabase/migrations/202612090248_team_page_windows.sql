@@ -6,7 +6,9 @@ BEGIN;
 --   1. 三个只读读取函数，写法同 admin_audit_page()：STABLE、SECURITY DEFINER、search_path 为空，先判定一次成员资格（不可读返回 NULL，
 --      入参不合法也一样），再在函数里按 seq 倒序、带上限地走索引；p_before 是游标（不含，NULL 为从最新的取），p_limit 为 1～500
 --      （与读取层每页的行数 readPageSize 相同），不合法时报 22023。返回按 seq 倒序的 jsonb 数组，每行是一个对象：
---      - public.admin_pr_page(p_team_id, p_app_id, p_before, p_limit)：工作区的变更请求，走 prs_order（工作区 + seq）。
+--      - public.admin_pr_page(p_team_id, p_app_id, p_before, p_limit, p_author_id)：工作区的变更请求，走 prs_order（工作区 + seq）。
+--        可选的 p_author_id（缺省 NULL 不筛）只列这名作者发起的，走 prs_author（工作区 + 作者 + seq）：变更请求页「我发起的」
+--        「全部」两组（ADMIN-US-265）经它按写入顺序分页，团队页的窗口不带这个参数。两路各是一支 UNION ALL，按参数是否为空只有一支取行。
 --      - public.admin_task_page(p_team_id, p_app_id, p_owner_id, p_before, p_limit)：当前所有者（状态行的 owner_id，与投影的
 --        owner_id 同一列）是 p_owner_id 的分支。两路各自带上限地取再合并：登记所有者也是他的，走 tasks_owner（工作区 + 登记所有者 +
 --        seq）；移交来的（当前所有者不是登记所有者），走下面新建的部分索引 task_states_moved。后一路成立的依据：登记时历任所有者名单
@@ -27,9 +29,15 @@ BEGIN;
 
 CREATE INDEX IF NOT EXISTS task_states_moved ON admin_private.task_states (team_id, app_id, owner_id)
   WHERE cardinality(past_owners) > 1;
+-- 按作者分页（ADMIN-US-265「我发起的」）
+CREATE INDEX IF NOT EXISTS prs_author ON admin_private.prs (team_id, app_id, author_id, seq);
 
-CREATE OR REPLACE FUNCTION public.admin_pr_page(p_team_id text, p_app_id text, p_before bigint, p_limit integer)
-RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
+-- admin_pr_page 只有一个签名（带缺省值的 p_author_id）：先删掉不带作者的旧签名，两个重载并存时 PostgREST 按参数名调用无法裁决（PGRST203）。
+-- 团队页按参数名只传前四个，照常解析到这个签名。
+DROP FUNCTION IF EXISTS public.admin_pr_page(text, text, bigint, integer);
+CREATE OR REPLACE FUNCTION public.admin_pr_page(
+  p_team_id text, p_app_id text, p_before bigint, p_limit integer, p_author_id text DEFAULT NULL
+) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
 BEGIN
   IF NOT admin_private.can_read(p_team_id, p_app_id) THEN
     RETURN NULL;
@@ -47,9 +55,15 @@ BEGIN
       'auto_merge_source', p.auto_merge_source, 'seq', p.seq
     )) ORDER BY p.seq DESC), '[]'::jsonb)
     FROM (
-      SELECT * FROM admin_private.prs x
-      WHERE x.team_id = p_team_id AND x.app_id = p_app_id AND x.seq < coalesce(p_before, 9223372036854775807)
-      ORDER BY x.seq DESC LIMIT p_limit
+      (SELECT * FROM admin_private.prs x
+        WHERE p_author_id IS NULL AND x.team_id = p_team_id AND x.app_id = p_app_id
+          AND x.seq < coalesce(p_before, 9223372036854775807)
+        ORDER BY x.seq DESC LIMIT p_limit)
+      UNION ALL
+      (SELECT * FROM admin_private.prs x
+        WHERE x.team_id = p_team_id AND x.app_id = p_app_id AND x.author_id = p_author_id
+          AND x.seq < coalesce(p_before, 9223372036854775807)
+        ORDER BY x.seq DESC LIMIT p_limit)
     ) p
   );
 END $$;
@@ -123,8 +137,8 @@ BEGIN
 END $$;
 
 -- 授权同其余读取函数：只给登录用户执行；匿名与 PUBLIC 不能调用
-REVOKE ALL ON FUNCTION public.admin_pr_page(text, text, bigint, integer) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.admin_pr_page(text, text, bigint, integer) TO authenticated;
+REVOKE ALL ON FUNCTION public.admin_pr_page(text, text, bigint, integer, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_pr_page(text, text, bigint, integer, text) TO authenticated;
 REVOKE ALL ON FUNCTION public.admin_task_page(text, text, text, bigint, integer) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_task_page(text, text, text, bigint, integer) TO authenticated;
 REVOKE ALL ON FUNCTION public.admin_notice_page(text, text, bigint, integer) FROM PUBLIC, anon;

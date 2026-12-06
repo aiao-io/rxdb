@@ -19,6 +19,8 @@ import {
   type InvitationPreview,
   type Permission,
   type Presence,
+  prPageSize,
+  type PullRequest,
   type PullRequestDetail,
   type QuotaSettings,
   type Records,
@@ -127,6 +129,14 @@ import { WorkspaceFeed, type FeedStatus } from './workspace-feed.js';
 /** 待我审核（ADMIN-US-265）：变更请求标识（按写入顺序）与读取时间。 */
 export interface ReviewInbox {
   readonly ids: readonly string[];
+  readonly readAt: number;
+}
+/** 变更请求页里按服务端分页读取的两组（ADMIN-US-265）：我发起的（按作者）、全部（不筛）。 */
+export type ChangeRequestListKey = 'mine' | 'all';
+/** 一组变更请求的分页读取结果（ADMIN-US-265）：已读到的变更请求（新的在前）、还有没有更早的、读取时间。 */
+export interface ChangeRequestList {
+  readonly prs: readonly PullRequest[];
+  readonly earlier: boolean;
   readonly readAt: number;
 }
 export type { WorkspaceEntry } from '../reader.js';
@@ -395,6 +405,14 @@ export class CollaborationController extends EventTarget {
   private inbox: { readonly value: ReviewInbox; readonly generation: number } | undefined;
   /** 待我审核的读取序号：只认最后一次发出的读取。 */
   private inboxTicket = 0;
+  /**
+   * 「我发起的」「全部」两组（{@link CollaborationController.changeRequestList}）：每组读了几页、最近一次读取结果、读它时的代次与读取序号。
+   * 第一次要列表时建立，之后随修订号前进按同样的页数重读。
+   */
+  private readonly requestLists = new Map<
+    ChangeRequestListKey,
+    { pages: number; ticket: number; generation: number; value: ChangeRequestList | null }
+  >();
   /** 待处理的失效通知（按到达顺序）与正在处理它们的任务。 */
   private signals: WorkspaceSignal[] = [];
   private draining?: Promise<void>;
@@ -971,6 +989,32 @@ export class CollaborationController extends EventTarget {
     this.startRevisionWatch();
     await this.refreshGrants(epoch);
     this.changed();
+  }
+  /**
+   * 变更请求页「我发起的」「全部」两组（ADMIN-US-265）：经读取函数 `admin_pr_page` 按作者（「全部」不筛）、按写入顺序分页读取，不在团队页
+   * 窗口的最近 {@link teamWindowSize} 条里筛选。同 {@link CollaborationController.prDetail}：同步返回最近一次读到的结果，还没读过（或换了账号与
+   * 工作台之后）时返回 null 并在后台读第一页。之后每份修订号前进的团队页按已读的页数重读；离线时不读，保留上次的结果与读取时间。
+   *
+   * @param key - 哪一组
+   * @returns 已读到的变更请求（新的在前）、还有没有更早的与读取时间；还没读到时为 null
+   */
+  changeRequestList(key: ChangeRequestListKey): ChangeRequestList | null {
+    const known = this.requestLists.get(key);
+    if (known?.generation === this.generation) return known.value;
+    this.requestLists.set(key, { pages: 1, ticket: 0, generation: this.generation, value: null });
+    void this.readChangeRequests(key);
+    return null;
+  }
+  /**
+   * 「我发起的」「全部」多读一页更早的（ADMIN-US-265）：页数加一，从头按页数重读（翻页之间有新的变更请求时不漏不重）。
+   *
+   * @param key - 哪一组
+   */
+  async loadEarlierChangeRequests(key: ChangeRequestListKey): Promise<void> {
+    const known = this.requestLists.get(key);
+    if (known?.generation !== this.generation) return;
+    known.pages++;
+    await this.readChangeRequests(key);
   }
   /** 多读一窗更早的 PR。 */
   async loadEarlierPrs(): Promise<void> {
@@ -2649,8 +2693,10 @@ export class CollaborationController extends EventTarget {
     this.forgetRejoined(data);
     this.snapshot = { ...data, presence: this.visibleSessions(data) };
     this.readAt = Date.now();
-    // 待我审核随团队页重读（ADMIN-US-265）：修订号变了或还没读过时
+    // 待我审核随团队页重读（ADMIN-US-265）：修订号变了或还没读过时；「我发起的」「全部」读过的组在修订号变了时按已读的页数重读
     if (previous?.revision !== data.revision || !this.reviewInbox) void this.readReviewInbox();
+    if (previous && previous.revision !== data.revision)
+      for (const key of this.requestLists.keys()) void this.readChangeRequests(key);
     // 主干保护进此设备的缓存（ADMIN-US-243）：离线时「主干保护」页只读显示上次读到的配置与读取时间
     if (this.user) {
       const scope = { userId: this.user.id, teamId: data.teamId, appId: data.appId };
@@ -2831,6 +2877,33 @@ export class CollaborationController extends EventTarget {
       this.changed();
     } catch (error) {
       if (ticket === this.inboxTicket && generation === this.generation) this.contentFailed(error);
+    }
+  }
+  /**
+   * 按已读的页数读一组变更请求（{@link CollaborationController.changeRequestList}）：离线、没有工作台或这一组不属于当前代次时不读；只认最后一次
+   * 发出的读取，换了账号与工作台之后读到的作废。
+   */
+  private async readChangeRequests(key: ChangeRequestListKey): Promise<void> {
+    const workspace = this.workspace;
+    const known = this.requestLists.get(key);
+    if (!workspace || !this.online || known?.generation !== this.generation) return;
+    const ticket = ++known.ticket;
+    const authorId = key === 'mine' ? (this.user?.id ?? null) : null;
+    if (key === 'mine' && authorId === null) return;
+    try {
+      const prs: PullRequest[] = [];
+      let before: number | null = null;
+      for (let page = 0; page < known.pages; page++) {
+        const read = await this.reader.prPage(workspace, { authorId, before, limit: prPageSize.default });
+        prs.push(...read.prs);
+        before = read.nextBefore;
+        if (before === null) break;
+      }
+      if (ticket !== known.ticket || known.generation !== this.generation) return;
+      known.value = { prs, earlier: before !== null, readAt: Date.now() };
+      this.changed();
+    } catch (error) {
+      if (ticket === known.ticket && known.generation === this.generation) this.contentFailed(error);
     }
   }
   /** 按本页面的查看位置与所在分支上报在线状态（{@link CollaborationController.trackPresence}）。 */

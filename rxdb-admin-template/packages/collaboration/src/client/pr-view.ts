@@ -91,6 +91,12 @@ const changeRequestGroupLabels: Readonly<Record<ChangeRequestGroup, string>> = {
   mine: '我发起的',
   all: '全部'
 };
+/** 分组还没读到时的说明。 */
+const changeRequestGroupLoading: Readonly<Record<ChangeRequestGroup, string>> = {
+  review: '正在读取待我审核的变更请求…',
+  mine: '正在读取变更请求…',
+  all: '正在读取变更请求…'
+};
 /** 分组为空时的说明。 */
 const changeRequestGroupEmpty: Readonly<Record<ChangeRequestGroup, string>> = {
   review: '没有待你审核的变更请求',
@@ -254,6 +260,10 @@ export class PullRequestView {
     private readonly navigate: (path: string) => void,
     private readonly localBranch: () => Pick<SyncBranch, 'id' | 'unpushed'> | null = () => null
   ) {}
+  /**
+   * 选中记录变了（ADMIN-US-265 AC#5）：协作界面挂载时换成上报在线位置。在线位置只在路由与选中记录变化时上报，不随每次重绘。
+   */
+  viewingChanged: () => void = () => undefined;
   view() {
     const layout = element('div', '', 'grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]');
     const pr = this.controller.snapshot!.prs.find(item => item.id === this.selected);
@@ -286,8 +296,10 @@ export class PullRequestView {
   }
   /**
    * 列表（ADMIN-US-265）：分三组——待我审核（服务端读取函数的结果，与铃铛的筛选、概览的数量同一份）、我发起的、全部，分组按钮上写各组的
-   * 条数（`change-request-group`，`data-group`、`data-count`、`aria-pressed`）。「全部」按时间倒序；无需审核档一键合并产生的变更请求照常列在
-   * 「我发起的」「全部」里。待我审核还没读到时写明正在读取，离线时显示上次读到的结果。
+   * 条数（`change-request-group`，`data-group`、`data-count`、`aria-pressed`）。「我发起的」「全部」经读取函数按作者（「全部」不筛）、按写入
+   * 顺序分页读取（{@link CollaborationController.changeRequestList}），不在团队页窗口里筛：新的在上，窗口之外的照常列出，还有更早的时给
+   * 「加载更早的变更请求」多读这一组的一页；无需审核档一键合并产生的变更请求照常列在这两组里。某组还没读到时写明正在读取，离线时显示上次
+   * 读到的结果。
    */
   private list(): HTMLElement {
     const data = this.controller.snapshot!;
@@ -303,32 +315,37 @@ export class PullRequestView {
     for (const key of changeRequestGroups) tabs.append(this.groupButton(key, groups[key]));
     view.append(tabs);
     const shown = groups[this.group];
-    if (shown === null) view.append(element('p', '正在读取待我审核的变更请求…', 'text-sm text-base-content/70'));
+    if (shown === null) view.append(element('p', changeRequestGroupLoading[this.group], 'text-sm text-base-content/70'));
     else if (!shown.length && data.prs.length)
       view.append(element('p', changeRequestGroupEmpty[this.group], 'text-sm text-base-content/70'));
     const list = element('ul', '', 'menu w-full gap-1 p-0');
     list.dataset['group'] = this.group;
     for (const pr of shown ?? []) list.append(this.listItem(pr));
     view.append(list);
-    if (data.earlier.prs && this.group !== 'review')
+    const group = this.group;
+    if (group !== 'review' && this.controller.changeRequestList(group)?.earlier)
       view.append(
-        button('加载更早的变更请求', () => this.perform(() => this.controller.loadEarlierPrs()), false, {
-          tone: 'ghost',
-          size: 'xs'
-        })
+        button(
+          '加载更早的变更请求',
+          () => this.perform(() => this.controller.loadEarlierChangeRequests(group)),
+          false,
+          { tone: 'ghost', size: 'xs' }
+        )
       );
     return view;
   }
-  /** 三组各自的变更请求（新的在上）；待我审核还没读到时为 null。 */
-  private groups(): Record<ChangeRequestGroup, PullRequest[] | null> {
-    const data = this.controller.snapshot!;
-    const all = [...data.prs].reverse();
+  /**
+   * 三组各自的变更请求（新的在上）；某组还没读到时为 null。待我审核按收件箱的标识取团队页里的行（窗口之外的已由控制器按标识带进团队页）；
+   * 「我发起的」「全部」取服务端分页读到的行。
+   */
+  private groups(): Record<ChangeRequestGroup, readonly PullRequest[] | null> {
+    const all = [...this.controller.snapshot!.prs].reverse();
     const inbox = this.controller.reviewInbox;
     const pending = inbox ? new Set(inbox.ids) : null;
     return {
       review: pending ? all.filter(pr => pending.has(pr.id)) : null,
-      mine: all.filter(pr => pr.authorId === this.controller.user?.id),
-      all
+      mine: this.controller.changeRequestList('mine')?.prs ?? null,
+      all: this.controller.changeRequestList('all')?.prs ?? null
     };
   }
   private groupButton(key: ChangeRequestGroup, items: readonly PullRequest[] | null): HTMLButtonElement {
@@ -359,11 +376,15 @@ export class PullRequestView {
       element('span', ' · ', 'sr-only', true),
       badge(status.label, status.tone)
     );
-    node.addEventListener('click', () => {
-      this.selected = pr.id;
-      this.selectedRecord = null;
-      this.render();
-    });
+    // 分页读到的变更请求可能在团队页窗口之外：先按标识读进团队页（详情、合并条件与讨论都从团队页里取），再选中
+    node.addEventListener('click', () =>
+      this.perform(async () => {
+        if (!this.controller.snapshot!.prs.some(item => item.id === pr.id)) await this.controller.loadPr(pr.id);
+        this.selected = pr.id;
+        this.selectedRecord = null;
+        this.render();
+      })
+    );
     const item = element('li');
     item.append(node);
     // 预览待刷新（ADMIN-US-262）：标记放在列表项按钮之外，名称仍是「标题 · 状态」，读屏经 aria-describedby 读出
@@ -1299,6 +1320,7 @@ export class PullRequestView {
     picker.control.dataset['formKey'] = `record:${pr.id}`;
     picker.control.onchange = () => {
       this.selectedRecord = picker.control.value || null;
+      this.viewingChanged();
       this.render();
     };
     const box = element('div', '', 'grid gap-2 sm:max-w-md');
