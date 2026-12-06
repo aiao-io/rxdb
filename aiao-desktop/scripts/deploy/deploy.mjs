@@ -251,12 +251,38 @@ function checkHasPrevious(previous, previousIndexSha256) {
   }
 }
 
+function boundDeploymentOrigin({ url, id }, config) {
+  const origin = deploymentOrigin(url, config.projectName);
+  const label = new URL(origin).hostname.split('.')[0];
+  if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u.test(id) || id.slice(0, 8) !== label) {
+    throw new Error('部署编号与独立地址不一致。');
+  }
+  return origin;
+}
+
+function verifyUploadedIdentity(deployed, previous, config) {
+  try {
+    const url = boundDeploymentOrigin({ url: deployed.url, id: deployed.deploymentId }, config);
+    if (previous?.id === deployed.deploymentId || (previous && new URL(previous.url).origin === url)) {
+      throw new Error('上传结果仍指向上一版生产部署。');
+    }
+    return { ...deployed, url };
+  } catch (cause) {
+    throw new Error(`${cause.message} 上传可能已经完成，先到 Pages 面板核对，不要直接重试。`, { cause });
+  }
+}
+
 /** 使用发布者独立留存的旧入口摘要预检，不从线上取预期值。 */
 async function verifyPreviousProduction(previous, domains, previousIndexSha256, deps) {
   if (previousIndexSha256 === undefined)
     throw new Error(`已有生产部署，请用 ${previousPinFlag}=<摘要> 提供上一版上传时另存的入口 SHA-256；未上传。`);
   const { config } = deps;
-  const deploymentUrl = deploymentOrigin(previous.url, config.projectName);
+  let deploymentUrl;
+  try {
+    deploymentUrl = boundDeploymentOrigin(previous, config);
+  } catch (cause) {
+    throw new Error(`上一版：${cause.message} 未上传。`, { cause });
+  }
   const targets = liveTargets({
     deploymentUrl,
     customDomains: domains,
@@ -345,7 +371,8 @@ async function uploadSnapshot({ config, files, branch, production, previousIndex
     deps.log(`   上传指纹（上传前保存）：${inventory.path}（SHA-256 ${inventory.sha256}）`);
     const { domains, previous } = await prepareProject({ config, production, previousIndexSha256, deps });
     const args = deployArgs({ ...config, distDir, branch, dirty: source.dirty });
-    return { domains, previous, inventory, deployed: parseDeployOutput(await deps.wranglerDeploy(args)) };
+    const deployed = verifyUploadedIdentity(parseDeployOutput(await deps.wranglerDeploy(args)), previous, config);
+    return { domains, previous, inventory, deployed };
   });
 }
 

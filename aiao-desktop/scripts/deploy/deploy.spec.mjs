@@ -50,6 +50,7 @@ const deployOutput = environment =>
   ].join('\n');
 const DEPLOY_OUTPUT = deployOutput('production');
 const inventoryReceipt = { path: '/release/inventory.json', sha256: 'a'.repeat(64) };
+const previousDeploymentId = '11111111-aaaa-4000-8000-000000000000';
 const previousEntry = 'immutable prior production HTML';
 const previousIndexSha256 = createHash('sha256').update(previousEntry).digest('hex');
 const productionOptions = { dryRun: false, preview: false, previousIndexSha256 };
@@ -321,12 +322,12 @@ test('项目已存在：不新建，记下上一版生产部署，发布到 main
       project('aiao-vscode', 'aiao-vscode.pages.dev'),
       project('aiao-desktop', 'aiao-desktop.pages.dev, desktop.aiao.io')
     ],
-    deployments: [deployment('11111111-aaaa'), deployment('22222222-bbbb')]
+    deployments: [deployment(previousDeploymentId), deployment('22222222-bbbb-4000-8000-000000000000')]
   });
   const result = await runDeploy(productionOptions, deps);
   assert.equal(result.ok, true);
   assert.equal(result.deploymentId, 'abc12345-0000-4000-8000-000000000000');
-  assert.equal(result.previousDeploymentId, '11111111-aaaa');
+  assert.equal(result.previousDeploymentId, previousDeploymentId);
   assert.ok(!calls.wrangler.some(args => args.includes('create')), '项目已存在，不应新建');
   assert.deepEqual(calls.deploy, [deployArgs({ ...CONFIG, branch: 'main', dirty: true })]);
   assert.deepEqual(calls.live, [
@@ -338,7 +339,7 @@ test('项目已存在：不新建，记下上一版生产部署，发布到 main
     { baseUrl: 'https://desktop.aiao.io', files: ['index.html', 'ngsw-worker.js', 'ngsw.json'] }
   ]);
   const log = calls.log.join('\n');
-  assert.match(log, /11111111-aaaa/);
+  assert.ok(log.includes(previousDeploymentId));
   assert.match(log, /f00dbab/);
   assert.match(log, /未提交/);
 });
@@ -379,7 +380,7 @@ test('三处首页相同但自定义域仍返回旧 Service Worker 清单时不�
 test('已有生产部署但未传入独立留存的入口摘要时不读线上入口、不上传', async () => {
   const { deps, calls } = fakeDeps({
     projects: [project('aiao-desktop', 'aiao-desktop.pages.dev, desktop.aiao.io')],
-    deployments: [deployment('11111111-aaaa')]
+    deployments: [deployment(previousDeploymentId)]
   });
   await assert.rejects(runDeploy({ dryRun: false, preview: false }, deps), /previous-index-sha256/u);
   assert.deepEqual(calls.preflight, []);
@@ -389,7 +390,7 @@ test('已有生产部署但未传入独立留存的入口摘要时不读线上�
 test('已有生产部署时，入口内容必须符合上一版摘要，两个客户端均核对独立地址和所有生产域名', async () => {
   const { deps, calls } = fakeDeps({
     projects: [project('aiao-desktop', 'aiao-desktop-2.pages.dev, desktop.aiao.io, second.example.test')],
-    deployments: [{ ...deployment('11111111-aaaa'), Deployment: 'https://11111111.aiao-desktop-2.pages.dev' }]
+    deployments: [{ ...deployment(previousDeploymentId), Deployment: 'https://11111111.aiao-desktop-2.pages.dev' }]
   });
   assert.equal((await runDeploy(productionOptions, deps)).ok, true);
   assert.deepEqual(
@@ -417,7 +418,7 @@ test('自定义域仅改写 Chromium 响应，或发布者填错旧版摘要，�
   ]) {
     const { deps, calls } = fakeDeps({
       projects: [project('aiao-desktop', 'aiao-desktop.pages.dev, desktop.aiao.io')],
-      deployments: [deployment('11111111-aaaa')],
+      deployments: [deployment(previousDeploymentId)],
       preflightBody
     });
     await assert.rejects(runDeploy(options, deps), error);
@@ -430,7 +431,7 @@ test('自定义域仅改写 Chromium 响应，或发布者填错旧版摘要，�
 test('配置中登记的生产域名若解绑，不能默默少验一个生产入口', async () => {
   const { deps, calls } = fakeDeps({
     projects: [project('aiao-desktop', 'aiao-desktop.pages.dev, other.example.test')],
-    deployments: [deployment('11111111-aaaa')]
+    deployments: [deployment(previousDeploymentId)]
   });
   deps.config = { ...CONFIG, customDomains: ['desktop.aiao.io'] };
   await assert.rejects(runDeploy(productionOptions, deps), /未绑定.*desktop\.aiao\.io/u);
@@ -449,7 +450,7 @@ test('提供上一版入口摘要时，未查到生产部署必须拒绝，不�
 });
 
 test('上一版记录不是本项目的独立生产部署时不发起入口请求或上传', async () => {
-  const previous = deployment('11111111-aaaa');
+  const previous = deployment(previousDeploymentId);
   for (const row of [
     { ...previous, Environment: 'Preview' },
     { ...previous, Branch: 'preview' },
@@ -464,6 +465,49 @@ test('上一版记录不是本项目的独立生产部署时不发起入口请�
     assert.deepEqual(calls.preflight, []);
     assert.deepEqual(calls.deploy, []);
   }
+});
+
+test('上一版独立地址必须与回滚部署编号一一对应，拒绝对另一部署的同字节首页取证', async () => {
+  const previous = {
+    ...deployment(previousDeploymentId),
+    Deployment: 'https://22222222.aiao-desktop.pages.dev'
+  };
+  const { deps, calls } = fakeDeps({
+    projects: [project('aiao-desktop', 'aiao-desktop.pages.dev, desktop.aiao.io')],
+    deployments: [previous]
+  });
+  await assert.rejects(runDeploy(productionOptions, deps), /部署编号与独立地址不一致.*未上传/u);
+  assert.deepEqual(calls.preflight, []);
+  assert.deepEqual(calls.deploy, []);
+});
+
+test('上传后结构化编号与独立地址不一致、或返回另一项目时，不核对线上且提示先查面板', async () => {
+  for (const url of [
+    'https://22222222.aiao-desktop.pages.dev',
+    'https://abc12345.aiao-vscode.pages.dev',
+    'https://aiao-desktop.pages.dev'
+  ]) {
+    const { deps, calls } = fakeDeps({ projects: [project('aiao-desktop', 'aiao-desktop.pages.dev')] });
+    const upload = deps.wranglerDeploy;
+    deps.wranglerDeploy = async args => (await upload(args)).replaceAll('https://abc12345.aiao-desktop.pages.dev', url);
+    await assert.rejects(runDeploy({ dryRun: false, preview: false }, deps), /上传可能已经完成.*先到 Pages 面板/u);
+    assert.equal(calls.deploy.length, 1);
+    assert.deepEqual(calls.reachable, []);
+    assert.deepEqual(calls.live, []);
+    assert.doesNotMatch(calls.log.join('\n'), /已上传：|独立部署只读复验/u);
+  }
+});
+
+test('上传结果若重新指向发布前已存在的回滚点，即使字节相同也不算新部署', async () => {
+  const previous = deployment('abc12345-0000-4000-8000-000000000000');
+  const { deps, calls } = fakeDeps({
+    projects: [project('aiao-desktop', 'aiao-desktop.pages.dev, desktop.aiao.io')],
+    deployments: [previous]
+  });
+  await assert.rejects(runDeploy(productionOptions, deps), /上传结果仍指向上一版.*先到 Pages 面板/u);
+  assert.equal(calls.deploy.length, 1);
+  assert.deepEqual(calls.reachable, []);
+  assert.deepEqual(calls.live, []);
 });
 
 test('上传前固定私有副本，并把快照而非原目录交给 Wrangler', async () => {
@@ -624,7 +668,7 @@ test('项目不存在：先带 --force 新建，再发布；没有上一版可�
 test('--preview 发布到 Preview 分支，不核对自定义域名', async () => {
   const { deps, calls } = fakeDeps({
     projects: [project('aiao-desktop', 'aiao-desktop.pages.dev, desktop.aiao.io')],
-    deployments: [deployment('11111111-aaaa')]
+    deployments: [deployment(previousDeploymentId)]
   });
   const result = await runDeploy({ dryRun: false, preview: true }, deps);
   assert.equal(result.ok, true);
@@ -639,20 +683,20 @@ test('--preview 发布到 Preview 分支，不核对自定义域名', async () =
 test('线上对账失败：整体失败，列出失败原因，并给出回滚点', async () => {
   const { deps, calls } = fakeDeps({
     projects: [project('aiao-desktop', 'aiao-desktop.pages.dev, desktop.aiao.io')],
-    deployments: [deployment('11111111-aaaa')],
+    deployments: [deployment(previousDeploymentId)],
     failures: [{ path: 'index.html', reason: '内容与构建产物不一致' }]
   });
   const result = await runDeploy(productionOptions, deps);
   assert.equal(result.ok, false);
   const log = calls.log.join('\n');
   assert.match(log, /index\.html.*内容与构建产物不一致/);
-  assert.match(log, /回滚.*11111111-aaaa/s);
+  assert.match(log, new RegExp(`回滚.*${previousDeploymentId}`, 's'));
 });
 
 test('别名与自定义域名带传播等待，本次部署独有的部署地址要求立即一致', async () => {
   const { deps, calls } = fakeDeps({
     projects: [project('aiao-desktop', 'aiao-desktop.pages.dev, desktop.aiao.io')],
-    deployments: [deployment('11111111-aaaa')]
+    deployments: [deployment(previousDeploymentId)]
   });
   await runDeploy(productionOptions, deps);
   assert.deepEqual(calls.propagation, {
@@ -682,7 +726,7 @@ test('生产别名失败时，复核命令使用本次上传的摘要，不把�
   const failures = [{ path: 'index.html', reason: '内容与构建产物不一致；已等待 120 秒仍未指向本次部署' }];
   const alias = fakeDeps({
     projects: [project('aiao-desktop', 'aiao-desktop.pages.dev, desktop.aiao.io')],
-    deployments: [deployment('11111111-aaaa')],
+    deployments: [deployment(previousDeploymentId)],
     failures
   });
   assert.equal((await runDeploy(productionOptions, alias.deps)).ok, false);
@@ -697,7 +741,7 @@ test('生产别名失败时，复核命令使用本次上传的摘要，不把�
 
   const deployed = fakeDeps({
     projects: [project('aiao-desktop', 'aiao-desktop.pages.dev')],
-    deployments: [deployment('11111111-aaaa')],
+    deployments: [deployment(previousDeploymentId)],
     failures,
     failingHosts: ['abc12345.aiao-desktop.pages.dev']
   });
