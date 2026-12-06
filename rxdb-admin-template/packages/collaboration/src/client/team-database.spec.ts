@@ -31,6 +31,7 @@ import {
 import { assetEntities } from './team-entities.testing.js';
 import { grantsSession, pgliteTeamFactory, teamIdentity } from './team-fixture.testing.js';
 import { allRecords, insertRecords, MemoryTeamDatabase } from './team.testing.js';
+import { testPointsKey } from './test-points.js';
 
 const scope: TeamScope = { userId: crypto.randomUUID(), teamId: 'team', appId: 'assets' };
 const identity = teamIdentity(scope);
@@ -352,6 +353,56 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
     await database.removeBranch('task/t/orphan');
     expect(await branches()).not.toContain('task/t/orphan');
     await expect(database.removeBranch(await database.currentBranch())).rejects.toThrow();
+  });
+});
+
+describe('版本图损坏的测试注入点 commit-graph（ADMIN-US-236 AC#3、AC#7）', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(globalThis, testPointsKey);
+  });
+
+  it('挂了注入点时：切入、存版本、放弃与导出之前都带着操作与目标分支调用它，它抛出的错误原样交回、操作不执行；读状态与差异不经过它；没挂时照常', async () => {
+    const database = await open();
+    opened.push(database);
+    const { headCommitId } = await database.tree.listCommits({ limit: 1 });
+    expect(await database.tree.createBranchFromCommit('task/t/broken', headCommitId!)).toMatchObject({ ok: true });
+    const main = await database.currentBranch();
+    const calls: unknown[] = [];
+    const corrupted = Object.assign(new Error('commit graph corrupted'), {
+      code: 'commit_graph_corrupted',
+      branchId: 'task/t/broken'
+    });
+    Reflect.set(globalThis, testPointsKey, {
+      'commit-graph': (detail: { operation: string; branchId: string }) => {
+        calls.push(detail);
+        if (detail.branchId === 'task/t/broken') throw corrupted;
+      }
+    });
+    await expect(database.switchBranch('task/t/broken')).rejects.toBe(corrupted);
+    expect(await database.currentBranch()).toBe(main);
+    await database.tree.exportCommits({ afterCommitId: headCommitId! });
+    await database.tree.status();
+    await database.tree.diff();
+    expect(calls).toEqual([
+      { operation: 'switch', branchId: 'task/t/broken' },
+      { operation: 'export', branchId: main }
+    ]);
+    // 当前分支损坏：存版本与放弃同样被拒
+    Reflect.set(globalThis, testPointsKey, {
+      'commit-graph': (detail: { operation: string; branchId: string }) => {
+        calls.push(detail);
+        throw corrupted;
+      }
+    });
+    await expect(database.tree.commit('m', { allowEmpty: true } as never)).rejects.toBe(corrupted);
+    await expect(database.tree.discard({} as never)).rejects.toBe(corrupted);
+    expect(calls.slice(-2)).toEqual([
+      { operation: 'commit', branchId: main },
+      { operation: 'discard', branchId: main }
+    ]);
+    Reflect.deleteProperty(globalThis, testPointsKey);
+    await database.switchBranch('task/t/broken');
+    expect(await database.currentBranch()).toBe('task/t/broken');
   });
 });
 

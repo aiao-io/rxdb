@@ -30,6 +30,8 @@ describe('工作台的备份页（ADMIN-US-268）', () => {
     const page = workbenchBackupPage({ openDeviceData: undefined, failed });
     byTestid(page, 'unpushed-export')!.click();
     await vi.waitFor(() => expect(exporter).toHaveBeenCalledOnce());
+    // 这一次导出结束（按钮恢复可用）之后才能再导出
+    await vi.waitFor(() => expect((byTestid(page, 'unpushed-export') as HTMLButtonElement).disabled).toBe(false));
     undo();
     const failing = registerUnpushedExporter(async () => {
       throw new Error('导出失败');
