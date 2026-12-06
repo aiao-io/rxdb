@@ -327,11 +327,9 @@ export class ProductClient {
   ): Promise<unknown | undefined> {
     const url = new URL(`https://admin.local/${path}`);
     const route = url.pathname.replace(/^\//, '');
-    if (route === 'session' && method === 'GET') {
-      const allowed = await this.remote(access, '/rpc/media_admin_authorized', {});
-      if (allowed !== true) throw new ProductRequestError(403, this.errorMessage(403));
-      return { actorId: access.userId };
-    }
+    if (route === 'session' && method === 'GET') return this.adminSession(access);
+    if (route === `users/${access.userId}/credits` && method === 'GET')
+      return this.ownCredits(access, url.searchParams.get('before'));
     if (route === 'platform-config' && method === 'GET') {
       return this.remote(access, '/rpc/media_admin_platform_configuration_self_read', {});
     }
@@ -376,6 +374,39 @@ export class ProductClient {
     if (route === 'tasks' && method === 'GET') return this.directReports(access, path, false);
     if (route === 'usage' && method === 'GET') return this.directReports(access, path, true);
     return undefined;
+  }
+
+  private async adminSession(access: ProductAuthorization) {
+    const allowed = await this.remote(access, '/rpc/media_admin_authorized', {});
+    if (allowed !== true) throw new ProductRequestError(403, this.errorMessage(403));
+    return { actorId: access.userId };
+  }
+
+  private async ownCredits(access: ProductAuthorization, before: string | null) {
+    if (before !== null && (!/^[1-9]\d*$/.test(before) || !Number.isSafeInteger(Number(before))))
+      throw new ProductRequestError(400, '流水分页标识无效。');
+    await this.adminSession(access);
+    const owner = `user_id=eq.${access.userId}`;
+    const cursor = before === null ? '' : `&id=lt.${before}`;
+    const [accounts, entries] = await Promise.all([
+      this.remote(access, `/media_credit_accounts?select=balance,reserved&${owner}&limit=1`),
+      this.remote(
+        access,
+        `/media_credit_ledger?select=id,user_id,actor_id,delta,balance_after,reason,source,request_id,created_at&${owner}&order=id.desc&limit=50${cursor}`
+      )
+    ]);
+    if (!Array.isArray(accounts) || accounts.length > 1 || !Array.isArray(entries)) throw new Error('积分账本不可读。');
+    const row: unknown = accounts.length ? accounts[0] : { balance: 0, reserved: 0 };
+    if (!isRecordValue(row)) throw new Error('积分余额不可读。');
+    const { balance, reserved } = row;
+    if (
+      typeof balance !== 'number' ||
+      !Number.isSafeInteger(balance) ||
+      typeof reserved !== 'number' ||
+      !Number.isSafeInteger(reserved)
+    )
+      throw new Error('积分余额不可读。');
+    return { account: { balance, reserved, available: balance - reserved }, entries };
   }
 
   private async directContent(

@@ -2,11 +2,11 @@
 id: MEDIA-US-208
 product: aiao-media
 title: Supabase 后台直连与特权 Edge Function 边界
-status: In Progress
+status: In Review
 priority: High
 epic: MEDIA-EPIC-003
 created: 2026-11-15
-updated: 2026-12-01
+updated: 2026-12-06
 dependsOn: [MEDIA-US-201, MEDIA-US-203]
 tags: [supabase, auth, admin, edge-function, rls]
 ---
@@ -46,17 +46,17 @@ tags: [supabase, auth, admin, edge-function, rls]
 | #   | 前置条件                                      | 操作                                   | 预期结果                                                                         | 状态 |
 | --- | --------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------- | ---- |
 | 1   | Admin 使用有效 Supabase 账号                  | 登录、刷新页面、退出并重新登录         | 全流程由 Supabase Auth 完成；不再调用 `/api/admin/login` 交换密码                | ✅   |
-| 2   | 管理员已登录                                  | 查询模板、策略、任务、用量或积分业务表 | 请求直接访问 PostgREST/RPC；响应受 RLS 和管理员授权约束                          | ⚠️   |
+| 2   | 管理员已登录                                  | 查询模板、策略、任务、用量或积分业务表 | 请求直接访问 PostgREST/RPC；响应受 RLS 和管理员授权约束                          | ✅   |
 | 3   | 普通用户或匿名用户调用管理员 RPC              | 伪造 `p_actor`、`userId` 或管理员字段  | RPC 使用 `auth.uid()` 和数据库权限判断，伪造字段不能提升权限                     | ✅   |
 | 4   | 有效管理员调用 Edge Function                  | 查询 Auth 用户或封禁/解禁用户          | Edge Function 验证 JWT 和管理员 membership 后执行；Auth Admin API 不暴露给浏览器 | ✅   |
 | 5   | 匿名、普通用户、已撤权管理员调用特权 Function | 请求用户列表、封禁或 service role 操作 | 返回明确的 401/403；不执行任何特权写入                                           | ✅   |
 | 6   | 管理员重复提交同一写操作                      | 使用相同 `request_id` 重放请求         | 业务结果只生效一次，审计记录不重复                                               | ✅   |
-| 7   | 构建 Admin 生产包                             | 搜索浏览器 bundle 和网络请求           | 不包含 secret/service role；浏览器只使用 publishable/anon 兼容 key 和用户 JWT    | ⚠️   |
-| 8   | 迁移切换期间旧 Admin 仍在线                   | 同时使用旧路径和新直连路径             | 旧路径可按兼容策略工作；新路径结果与旧路径一致，切换完成后旧路径可删除           | ⚠️   |
+| 7   | 构建 Admin 生产包                             | 搜索浏览器 bundle 和网络请求           | 不包含 secret/service role；浏览器只使用 publishable/anon 兼容 key 和用户 JWT    | ✅   |
+| 8   | 迁移切换期间旧 Admin 仍在线                   | 同时使用旧路径和新直连路径             | 旧路径可按兼容策略工作；新路径结果与旧路径一致，切换完成后旧路径可删除           | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过。
 
-验收证据：AC1 使用 `aiao-media-admin` 测试验证；AC2–AC6 使用 Admin、Edge Function 与 migration contract tests 验证。当前 `aiao-media/apps/admin` 没有 `/api/admin/*` 调用方，Admin 已使用 Supabase Auth、PostgREST/RPC 和 `admin-api` Edge Function；旧 Worker 兼容入口与旧 Web `ProductClient` 仍由测试覆盖并保留，不能据此删除。AC7 的正式 bundle 扫描、AC8 的切换对照和正式 Supabase 验收仍待完成。
+2026-12-06，8 条 AC 已通过，故事进入 In Review。AC2 中的积分直连限于当前管理员本人的账本。读取其他账号的积分、调整任意账号的积分及查询 Auth 用户目录均经过特权 Edge Function。国内与海外正式项目的切换、旧入口下线仍待发布验收。
 
 ## 交付阶段
 
@@ -72,9 +72,11 @@ Admin 已通过 [app.ts](../../../apps/admin/src/app/app.ts) 和 [admin-auth.ts]
 
 ## 当前实现证据
 
-- Admin Auth、ProductClient、Edge Function 相关测试：`pnpm nx run aiao-media-admin:test` 与 `pnpm nx run aiao-media-supabase-functions:test` 已通过；本轮 Admin 回归为 195/195。
-- 迁移与 RLS 契约：`pnpm nx run aiao-media:production-bundle-test`（15/15），覆盖 16 → 20 升级、幂等、parent、revision、部分回滚和跨 workspace 拒绝。
-- 旧 `/api/admin/*` 在当前 Admin 产品没有调用方，但 API 兼容入口和旧 Web 客户端仍存在。正式 Supabase 项目登录、生产 bundle 扫描、旧路径切换对照和双区域验收仍是关闭本故事前的待办。
+- **AC2、AC8**。在一次性 Supabase 上运行生产版 Admin 和旧 Worker。两种入口读取同一管理员的 51 条积分流水，两页分别为 50 条和 1 条，余额 51，完整流水字段与顺序一致。浏览器查另一账号的空账本走 Edge。模板和策略页读到同一组已保存草稿；按模型筛选后，两个入口返回同一条任务，应用上报计数均为 3，供应商用量均标为未知。
+- **用量上限回归**。旧 Worker 和 Edge 的兼容入口原先将恰好 10,000 条误报为截断，并漏填单币种核验费用。两者现在探测是否有第 10,001 条再标记截断。单元测试覆盖两个边界，均断言已汇总的 10,000 条保留单币种费用。
+- **AC7**。`pnpm nx run aiao-media-admin:bundle-security` 扫描生产静态产物，发现 0 个疑似凭据和 0 个旧登录调用方。隔离 Chrome 验证登录使用公开 anon key，受测 PostgREST/RPC 和 Edge 请求使用同一公开 key 及当前管理员的 authenticated JWT。该流程中浏览器没有访问旧 Worker 管理路径。
+- **复验入口**。[隔离浏览器用例](../../../apps/web-e2e/src/product-local.spec.mts)由 `pnpm nx run aiao-media-e2e:capability-supabase-e2e` 执行，5/5 通过，其中 3 项覆盖本故事。Admin、Worker、Edge 的单元和脚本测试覆盖本人读取、管理员撤权、游标校验与用量上限。既有迁移验收见 `aiao-media:production-bundle-test`。
+- **发布待验**。旧 Web 客户端仍保有兼容调用。两个正式区域需在切换后核实登录、业务读取与旧路径实际流量，再判断下线时间。
 
 ## 实现文件
 

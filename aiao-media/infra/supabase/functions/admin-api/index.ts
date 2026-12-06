@@ -309,6 +309,7 @@ async function reports(env: EdgeEnvironment, path: string, usage: boolean): Prom
     ])
   );
   let offset = 0;
+  let partial = false;
   while (true) {
     query.set('offset', String(offset));
     const rows = await call<Array<{ payload: Record<string, unknown> }>>(env, `/rest/v1/media_task_reports?${query}`, {
@@ -336,11 +337,18 @@ async function reports(env: EdgeEnvironment, path: string, usage: boolean): Prom
     }
     offset += rows.length;
     if (rows.length < 100) break;
-    if (offset >= 10000) return { sources, partial: true, receivedRecords: offset };
+    if (offset >= 10000) {
+      query.set('offset', String(offset));
+      query.set('limit', '1');
+      query.set('select', 'id');
+      const extra = await call<{ id: string }[]>(env, `/rest/v1/media_task_reports?${query}`, { token });
+      partial = extra.length > 0;
+      break;
+    }
   }
   for (const bucket of Object.values(sources))
     if (Object.keys(bucket.currencies).length === 1) bucket.verifiedCost = Object.values(bucket.currencies)[0];
-  return { sources, partial: false, receivedRecords: offset };
+  return { sources, partial, receivedRecords: offset };
 }
 
 async function credits(

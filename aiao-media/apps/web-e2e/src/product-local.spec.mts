@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { localEnvironment } from '../../../scripts/supabase/supabase-local.mjs';
@@ -9,17 +9,25 @@ import { seedRemoteImagePreviews } from './remote-image-preview.fixture.mts';
 import { storageObjectFixture } from './storage-object.fixture.mts';
 
 let admin: SupabaseClient;
+let anonKey: string;
 const ids = new Set<string>();
 const adminDrafts = new Set<string>();
 const storageFixtures = new Set<Awaited<ReturnType<typeof storageObjectFixture>>>();
 test.beforeAll(async () => {
   const fixture = process.env['AIAO_FIXTURE_SUPABASE'];
-  if ((test.info().project.name === 'catalog-preview' || fixture) && fixture !== 'http://127.0.0.1:55321')
+  if (
+    (['catalog-preview', 'admin-boundary'].includes(test.info().project.name) || fixture) &&
+    fixture !== 'http://127.0.0.1:55321'
+  )
     throw new Error('隔离场景需要本地测试库。');
   const local =
     fixture ?
-      { url: fixture, env: { SERVICE_ROLE_KEY: process.env['AIAO_FIXTURE_SERVICE']! } }
+      {
+        url: fixture,
+        env: { SERVICE_ROLE_KEY: process.env['AIAO_FIXTURE_SERVICE']!, ANON_KEY: process.env['AIAO_FIXTURE_ANON']! }
+      }
     : await localEnvironment();
+  anonKey = local.env['ANON_KEY'];
   admin = createClient(local.url, local.env['SERVICE_ROLE_KEY'], {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
   });
@@ -1163,8 +1171,41 @@ test('后台 P0 回归：时间选择器同时约束任务列表与用量请求'
   );
 });
 
-test('后台 P0 回归：51 条真实积分流水连续分页并返回最新', async ({ page }) => {
+async function legacyAdmin(request: APIRequestContext, origin: string, user: { email: string; password: string }) {
+  const login = await request.post('/api/admin/login', {
+    headers: { origin },
+    data: { email: user.email, password: user.password }
+  });
+  expect(login.status()).toBe(200);
+  const session = await login.json();
+  return async (path: string) => {
+    const response = await request.get('/api/admin/' + path, {
+      headers: { authorization: 'Bearer ' + session.accessToken }
+    });
+    expect(response.status()).toBe(200);
+    expect(response.headers()['deprecation']).toBe('true');
+    return response.json();
+  };
+}
+
+test('后台直连与兼容：生产后台使用公开凭据，51 条本人积分与旧入口逐页一致', async ({ page, request }) => {
+  const observed: { path: string; publicKey: boolean; role?: string; subject?: string; edgePath?: string }[] = [];
+  page.on('request', req => {
+    const path = new URL(req.url()).pathname;
+    if (req.method() === 'OPTIONS' || !/^\/(?:auth|rest|functions)\/v1\/|^\/api\/admin\//.test(path)) return;
+    const headers = req.headers();
+    const payload = headers['authorization']?.split('.')[1];
+    const jwt = payload ? JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) : {};
+    observed.push({
+      path,
+      publicKey: headers['apikey'] === anonKey,
+      role: jwt.role,
+      subject: jwt.sub,
+      edgePath: path === '/functions/v1/admin-api' ? req.postDataJSON()?.path : undefined
+    });
+  });
   const user = await signInAdmin(page, 'users');
+  const legacy = await legacyAdmin(request, new URL(page.url()).origin, user);
   for (let index = 1; index <= 51; index++) {
     const adjustment = await admin.rpc('media_admin_adjust_credits', {
       p_actor: user.id,
@@ -1177,17 +1218,136 @@ test('后台 P0 回归：51 条真实积分流水连续分页并返回最新', a
   }
   await page.locator('input[name="userSearch"]').fill(user.email);
   await page.getByRole('button', { name: '查找用户', exact: true }).click();
+  const ledger = () =>
+    page.waitForResponse(response => new URL(response.url()).pathname === '/rest/v1/media_credit_ledger');
+  const first = ledger();
   await page.getByRole('button', { name: user.email, exact: true }).click();
+  const recent = await (await first).json();
+  const path = `users/${user.id}/credits`;
+  expect(await legacy(path)).toEqual({ account: { balance: 51, reserved: 0, available: 51 }, entries: recent });
   const detail = page.locator('aside.detail-card');
   await expect(detail.locator('tbody tr')).toHaveCount(50);
   await expect(detail).toContainText('余额 51');
   await expect(detail.locator('tbody tr').first()).toContainText('回归流水 51');
+  const second = ledger();
   await detail.getByRole('button', { name: '更早的流水', exact: true }).click();
+  const older = await (await second).json();
+  expect((await legacy(path + '?before=' + recent.at(-1).id)).entries).toEqual(older);
   await expect(detail.locator('tbody tr')).toHaveCount(1);
   await expect(detail.locator('tbody tr').first()).toContainText('回归流水 1');
   await detail.getByRole('button', { name: '返回最新流水', exact: true }).click();
   await expect(detail.locator('tbody tr')).toHaveCount(50);
   await expect(detail.locator('tbody tr').first()).toContainText('回归流水 51');
+  const other = await account();
+  await page.locator('input[name="userSearch"]').fill(other.email);
+  await page.getByRole('button', { name: '查找用户', exact: true }).click();
+  await page.getByRole('button', { name: other.email, exact: true }).click();
+  await expect(detail).toContainText('余额 0');
+  const otherPath = `users/${other.id}/credits`;
+  expect(await legacy(otherPath)).toEqual({ account: { balance: 0, reserved: 0, available: 0 }, entries: [] });
+  expect(observed.some(r => r.edgePath === otherPath)).toBe(true);
+  expect(observed.filter(r => r.path.startsWith('/api/admin/'))).toEqual([]);
+  expect(observed.some(r => r.path === '/auth/v1/token' && r.publicKey)).toBe(true);
+  const business = observed.filter(r => /^\/(rest|functions)\/v1\//.test(r.path));
+  expect(business.some(r => r.path.endsWith('/media_credit_accounts'))).toBe(true);
+  expect(business.some(r => r.edgePath?.split('?')[0] === 'users')).toBe(true);
+  expect(business.some(r => r.edgePath?.split('?')[0] === path)).toBe(false);
+  expect(business.every(r => r.publicKey && r.role === 'authenticated' && r.subject === user.id)).toBe(true);
+});
+
+test('后台直连与兼容：模板与策略页面读取同一组已保存草稿', async ({ page, request }) => {
+  const actor = await signInAdmin(page, 'users');
+  const legacy = await legacyAdmin(request, new URL(page.url()).origin, actor);
+  const key = 'boundary-' + randomUUID();
+  const fixtures = [
+    {
+      kind: 'template',
+      tab: 'templates',
+      payload: { title: '边界验收模板', prompt: '已保存的正文', tags: [], enabled: true }
+    },
+    { kind: 'provider-policy', tab: 'policies', payload: { version: 1, providers: [], enabled: true } }
+  ];
+  const seeded = await admin
+    .from('media_content_drafts')
+    .insert(fixtures.map(({ kind, payload }) => ({ kind, key, revision: 1, payload })));
+  expect(seeded.error).toBeNull();
+  try {
+    const old = await legacy('content');
+    for (const { kind, tab, payload } of fixtures) {
+      const drafts = page.waitForResponse(r => new URL(r.url()).pathname === '/rest/v1/media_content_drafts');
+      await page.goto('/admin/' + tab);
+      const rows = await (await drafts).json();
+      expect(rows).toContainEqual(expect.objectContaining({ kind, key, payload }));
+      expect(rows).toEqual(old.drafts);
+      await expect(page.locator('app-admin-config-model rxdb-entity-list')).toBeVisible();
+    }
+  } finally {
+    const cleaned = await admin.from('media_content_drafts').delete().eq('key', key);
+    expect(cleaned.error).toBeNull();
+  }
+});
+
+test('后台直连与兼容：按模型查询同一条真实任务与用量', async ({ page, request }) => {
+  const actor = await signInAdmin(page, 'tasks');
+  const owner = await account();
+  const workspace = await admin
+    .from('media_workspaces')
+    .insert({ owner_id: owner.id, request_id: randomUUID() })
+    .select('id')
+    .single();
+  expect(workspace.error).toBeNull();
+  const model = 'acceptance-' + randomUUID();
+  const payload = {
+    id: randomUUID(),
+    taskId: randomUUID(),
+    workspaceId: workspace.data!.id,
+    providerId: randomUUID(),
+    startedAt: new Date().toISOString(),
+    model,
+    channel: 'proxy',
+    status: 'completed',
+    source: 'application',
+    requestCount: 3,
+    providerUnits: null,
+    verifiedCost: null,
+    currency: null
+  };
+  const seeded = await admin.from('media_task_reports').insert({
+    id: payload.id,
+    workspace_id: payload.workspaceId,
+    owner_id: owner.id,
+    task_id: payload.taskId,
+    model,
+    channel: payload.channel,
+    status: payload.status,
+    started_at: payload.startedAt,
+    payload
+  });
+  expect(seeded.error).toBeNull();
+  const legacy = await legacyAdmin(request, new URL(page.url()).origin, actor);
+  const form = page.locator('form.filter-card');
+  await form.locator('input[name="model"]').fill(model);
+  const direct = page.waitForResponse(res => {
+    const url = new URL(res.url());
+    return url.pathname === '/rest/v1/media_task_reports' && url.searchParams.get('model') === 'eq.' + model;
+  });
+  await form.getByRole('button', { name: '应用筛选', exact: true }).click();
+  const rows = await (await direct).json();
+  expect(rows).toMatchObject([{ id: payload.id, owner_id: owner.id, payload }]);
+  expect((await legacy('tasks?model=' + model)).reports).toEqual(rows);
+  await expect(page.getByRole('row').filter({ hasText: model })).toContainText(owner.id);
+  const usage = await legacy('usage?model=' + model);
+  expect(usage).toMatchObject({
+    receivedRecords: 1,
+    partial: false,
+    sources: { application: { records: 1, requestCount: 3, unknown: { providerUnits: 1, verifiedCost: 1 } } }
+  });
+  await expect(page.getByRole('status').filter({ hasText: '当前筛选已汇总' })).toContainText(
+    `汇总 ${usage.receivedRecords} 条`
+  );
+  const card = page.locator('.usage-card').filter({ hasText: '应用上报' });
+  await expect(card.locator('dd').first()).toHaveText(String(usage.sources.application.requestCount));
+  await expect(card.locator('dd').nth(1)).toContainText('1条未知');
 });
 
 test('后台账户：身份下拉、名称保存、直接刷新和重新登录保持一致', async ({ page }, testInfo) => {

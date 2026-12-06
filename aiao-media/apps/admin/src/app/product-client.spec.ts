@@ -55,6 +55,61 @@ describe('product authorization and response boundaries', () => {
     );
   });
 
+  it('查本人积分时验证管理员身份并直读余额和流水，保留分页游标', async () => {
+    const client = new ProductClient(async () => access);
+    const paths: string[] = [];
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      const url = new URL(String(input));
+      paths.push(url.pathname);
+      expect(init?.headers).toMatchObject({ apikey: access.config.anonKey, authorization: 'Bearer fixture-session' });
+      if (url.pathname.endsWith('/media_admin_authorized')) return Response.json(true);
+      expect(url.searchParams.get('user_id')).toBe('eq.' + userId);
+      if (url.pathname.endsWith('/media_credit_accounts')) return Response.json([{ balance: 7, reserved: 2 }]);
+      expect(url.searchParams.get('id')).toBe('lt.51');
+      return Response.json([]);
+    });
+    expect(await client.admin(`users/${userId}/credits?before=51`)).toEqual({
+      account: { balance: 7, reserved: 2, available: 5 },
+      entries: []
+    });
+    expect(paths).toEqual([
+      '/rest/v1/rpc/media_admin_authorized',
+      '/rest/v1/media_credit_accounts',
+      '/rest/v1/media_credit_ledger'
+    ]);
+  });
+
+  it('本人账户尚未产生积分时显示零余额和空流水', async () => {
+    vi.mocked(fetch).mockImplementation(async url =>
+      Response.json(String(url).endsWith('/rpc/media_admin_authorized') ? true : [])
+    );
+    expect(await new ProductClient(async () => access).admin(`users/${userId}/credits`)).toEqual({
+      account: { balance: 0, reserved: 0, available: 0 },
+      entries: []
+    });
+  });
+
+  it('调整本人积分仍经过特权函数', async () => {
+    const client = new ProductClient(async () => edgeAccess);
+    const payload = { delta: 2, reason: '测试调整', requestId: crypto.randomUUID() };
+    const path = `users/${userId}/credits`;
+    await client.admin(path, 'POST', payload);
+    expect(invoke).toHaveBeenCalledWith('admin-api', {
+      body: { path, method: 'POST', payload },
+      headers: { authorization: 'Bearer fixture-session' }
+    });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('管理员撤权后停止本人账本查询，非法游标不触发读取', async () => {
+    const client = new ProductClient(async () => access);
+    await expect(client.admin(`users/${userId}/credits?before=-1`)).rejects.toMatchObject({ status: 400 });
+    expect(fetch).not.toHaveBeenCalled();
+    respond(false);
+    await expect(client.admin(`users/${userId}/credits`)).rejects.toMatchObject({ status: 403 });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it('单条操作直接提交给已登录管理员 RPC', async () => {
     respond({ revision: 2 });
     const requestId = crypto.randomUUID();

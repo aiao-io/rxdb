@@ -5,6 +5,7 @@ export default defineConfig({
   outputDir: process.env['AIAO_FIXTURE_RESULTS'],
   projects: [
     { name: 'catalog-preview', testMatch: 'product-local.spec.mts', grep: /目录预览/ },
+    { name: 'admin-boundary', testMatch: 'product-local.spec.mts', grep: /后台直连与兼容/ },
     { name: 'capability', testMatch: 'capability-supabase.spec.mts', dependencies: ['catalog-preview'] }
   ],
   timeout: 120000,

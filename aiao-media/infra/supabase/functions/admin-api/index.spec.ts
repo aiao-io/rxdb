@@ -113,6 +113,27 @@ describe('admin-api privileged executor', () => {
     ).toBe(true);
   });
 
+  it.each([10000, 10001])('兼容用量入口按实际总数 %i 判断截断并保留费用', async count => {
+    const payload = { source: 'verified', requestCount: 1, providerUnits: 2, verifiedCost: 3, currency: 'CNY' };
+    vi.stubGlobal('fetch', async (url: string) => {
+      const query = new URL(url).searchParams;
+      return response(
+        Array(Math.min(Number(query.get('limit')), count - Number(query.get('offset')))).fill({ payload })
+      );
+    });
+    const result = await createAdminApiExecutor(env)({
+      actorId: userId,
+      path: 'usage',
+      method: 'GET',
+      requestId: operationId
+    });
+    expect(result).toMatchObject({
+      receivedRecords: 10000,
+      partial: count > 10000,
+      sources: { verified: { verifiedCost: 30000 } }
+    });
+  });
+
   it('rejects invalid credit mutations before calling Supabase', async () => {
     const fetchMock = vi.fn(async () => response({}));
     vi.stubGlobal('fetch', fetchMock);

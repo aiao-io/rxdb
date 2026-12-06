@@ -1,5 +1,7 @@
 # 验收记录
 
+2026-12-06，在一次性 Supabase 上对照生产版 Admin 和旧 Worker。本人积分 51 条分两页取回，跨账号查询经 Edge，模板、策略、任务和用量读数一致。生产包凭据扫描通过，隔离浏览器 5/5 通过。MEDIA-US-208 进入 In Review，双区域切换另行验收。见[故事验收证据](stories/account/MEDIA-US-208-supabase-admin-boundary.md#当前实现证据)。
+
 2026-12-06 MEDIA-US-308 进入 In Review。9 条 AC 已验，隔离浏览器补验覆盖配置分支合并、模板显式发布、访客读取，以及回滚应答丢失后的重试和刷新恢复。见[配置同步交付记录](plans/config-sync-delivery-20261116.md#2026-12-06-分支发布与回滚验收)。
 
 2026-11-16 后台配置同步与提交工作流通过本地真实验收：配置实体经 RxDB 变更日志按工作区双向同步，提交投影改用 RxDB 形状的新表与查询缓存（迁移 023）；真实 RxDB 工作树、真实本地 Supabase 与真实浏览器 e2e 覆盖断网编辑、刷新恢复、提交、应用、冲突、回滚与 WCAG 2.1 AA，修复父提交指向系统基线、指纹含状态、UUID v7、CAS 预期值与冲突码重试等缺陷。MEDIA-US-307 进入 In Review，MEDIA-US-308 通过 8/9 AC，见[配置同步交付记录](plans/config-sync-delivery-20261116.md)。

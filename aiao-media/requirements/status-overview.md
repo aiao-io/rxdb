@@ -7,8 +7,8 @@
 | 状态           |   数量 | 说明                                                                                                   |
 | -------------- | -----: | ------------------------------------------------------------------------------------------------------ |
 | ✅ Done        |      8 | 工作区骨架，以及全部 AC 已验、按 [D-11](decisions.md) 结项的七条                                       |
-| 🚧 In Progress |      5 | 桌面、同步、Supabase 边界与 PGMQ PoC 剩余验收                                            |
-| 👀 In Review   |     11 | 本机交付、灵感库、国内部署、首次安装、平台生图、积分、账户资料、模型驱动配置编辑、配置分支发布与多模态媒体待评审合入 |
+| 🚧 In Progress |      4 | 桌面、同步与 PGMQ PoC 剩余验收                                            |
+| 👀 In Review   |     12 | 本机交付、灵感库、国内部署、首次安装、平台生图、积分、账户资料、Supabase 后台权限边界、模型驱动配置编辑、配置分支发布与多模态媒体待评审合入 |
 | ⬜ Backlog     |      2 | 移动与支付仍待排期                                                                                     |
 | 🚫 Blocked     |      1 | 305 等待正式平台与双物理设备验收                                                                                                      |
 | **合计**       | **27** | 不含模板和上游故事                                                                                     |
@@ -41,7 +41,7 @@
 - ✅ [MEDIA-US-204 本地作品检索与按需预览](stories/account/MEDIA-US-204-library-search.md)
 - 👀 [MEDIA-US-206 后台积分管理](stories/account/MEDIA-US-206-credit-admin.md)
 - 👀 [MEDIA-US-207 后台管理员账户资料与身份菜单](stories/account/MEDIA-US-207-admin-account-profile.md)
-- 🚧 [MEDIA-US-208 Supabase 后台直连与特权 Edge Function 边界](stories/account/MEDIA-US-208-supabase-admin-boundary.md)
+- 👀 [MEDIA-US-208 Supabase 后台直连与特权 Edge Function 边界](stories/account/MEDIA-US-208-supabase-admin-boundary.md)
 - ⬜ [MEDIA-US-205 平台支付、退款与生产运维](stories/account/MEDIA-US-205-platform-billing.md)（D-17 暂缓）
 
 ### [本地优先与跨设备同步](epics/MEDIA-EPIC-004.md)
@@ -64,7 +64,7 @@
 
 ## 未完成验收与关闭条件
 
-27 条故事共 209 条 AC，162 条已通过（✅）、35 条部分通过（⚠️）、12 条待验（⬜）；MEDIA-US-205 随 D-17 暂缓，MEDIA-US-108 全部 7 条、MEDIA-US-206 全部 5 条均已通过，双区域真实发放/回收、三画幅消费与精确原图交付已验，MEDIA-US-108 与 MEDIA-US-206 进入 In Review，见[积分交付证据](plans/credits-delivery-20261113.md)。MEDIA-US-111 的本地与 fixture 链路已完成，12 条 AC 中 8 条通过、4 条保留正式 provider 验收，故事进入 In Review；T065 所需正式账号、release 和离线资源摘要仍待提供。既有实施清单已完成：[本地交付](plans/local-delivery-tasks.md) 17/17、[作品检索](plans/library-search-tasks.md) 10/10、[分支收尾](plans/branch-completion-20261029.md)。既有缺证项现仅余 MEDIA-US-107 的 3 条（D-04 暂缓）；MEDIA-US-106 的全部 9 条已验并进入 In Review；MEDIA-US-109 的 12 条 AC 已通过，进入 In Review；真实刷新、关页后结果完成五分钟续接、三画幅及 R2 领取即删已验，真实实例重置与 4/24 MiB 加密 CPU 另已通过，2026-11-16 真实 alarm 在 24 小时期满后 304 ms 删除任务行与 R2 对象（AC9），双标签页已通过本地 fixture 浏览器验收，macOS 安装版已在正式任务中验证重开续接与单次扣费，分阶段关闭条件见[实施计划](plans/relay-durable-tasks.md)和[真实 Cloudflare 实测](plans/relay-cloudflare-verification-20261115.md)。MEDIA-US-305 的 14 条 AC 中 11 条通过，3 条部分通过。托管续传自然过期、实际平台配额或只读、正式双物理设备联验仍待外部条件，见[305 验收对账](plans/desktop-sync-production-follow-up-20261204.md#305-验收对账)。撤销的自有项目接入需求不再计入当前故事或 AC。用户自配供应商、直连与按请求 Key 代理随 D-19 出范围。这些不计入下表既有缺证项：
+27 条故事共 209 条 AC，165 条已通过（✅）、32 条部分通过（⚠️）、12 条待验（⬜）；MEDIA-US-205 随 D-17 暂缓，MEDIA-US-108 全部 7 条、MEDIA-US-206 全部 5 条均已通过，双区域真实发放/回收、三画幅消费与精确原图交付已验，MEDIA-US-108 与 MEDIA-US-206 进入 In Review，见[积分交付证据](plans/credits-delivery-20261113.md)。MEDIA-US-111 的本地与 fixture 链路已完成，12 条 AC 中 8 条通过、4 条保留正式 provider 验收，故事进入 In Review；T065 所需正式账号、release 和离线资源摘要仍待提供。既有实施清单已完成：[本地交付](plans/local-delivery-tasks.md) 17/17、[作品检索](plans/library-search-tasks.md) 10/10、[分支收尾](plans/branch-completion-20261029.md)。既有缺证项现仅余 MEDIA-US-107 的 3 条（D-04 暂缓）；MEDIA-US-106 的全部 9 条已验并进入 In Review；MEDIA-US-109 的 12 条 AC 已通过，进入 In Review；真实刷新、关页后结果完成五分钟续接、三画幅及 R2 领取即删已验，真实实例重置与 4/24 MiB 加密 CPU 另已通过，2026-11-16 真实 alarm 在 24 小时期满后 304 ms 删除任务行与 R2 对象（AC9），双标签页已通过本地 fixture 浏览器验收，macOS 安装版已在正式任务中验证重开续接与单次扣费，分阶段关闭条件见[实施计划](plans/relay-durable-tasks.md)和[真实 Cloudflare 实测](plans/relay-cloudflare-verification-20261115.md)。MEDIA-US-305 的 14 条 AC 中 11 条通过，3 条部分通过。托管续传自然过期、实际平台配额或只读、正式双物理设备联验仍待外部条件，见[305 验收对账](plans/desktop-sync-production-follow-up-20261204.md#305-验收对账)。撤销的自有项目接入需求不再计入当前故事或 AC。用户自配供应商、直连与按请求 Key 代理随 D-19 出范围。这些不计入下表既有缺证项：
 
 | 故事 / AC                                                                  | 当前进展     | 关闭所需证据                                                  |
 | -------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------- |

@@ -206,6 +206,26 @@ test('用量汇总保留已知小计和每个指标的未知条数', async () =>
   assert.equal(result.partial, false);
 });
 
+test('旧后台用量达到一万条时核对下一条，保留已汇总的单币种费用', async () => {
+  const { reports } = await import('../src/product-reports.ts');
+  const payload = { source: 'verified', requestCount: 1, providerUnits: 2, verifiedCost: 3, currency: 'CNY' };
+  for (const count of [10000, 10001]) {
+    const result = await reports(
+      {
+        call: async path => {
+          const query = new URL(path, 'http://localhost').searchParams;
+          return Array(Math.min(Number(query.get('limit')), count - Number(query.get('offset')))).fill({ payload });
+        }
+      },
+      new URL('http://localhost/api/admin/usage'),
+      true
+    );
+    assert.equal(result.partial, count > 10000);
+    assert.equal(result.receivedRecords, 10000);
+    assert.equal(result.sources.verified.verifiedCost, 30000);
+  }
+});
+
 test('同一账号的封禁和解禁按顺序执行，不让迟到请求覆盖最终登录状态', async () => {
   const previous = globalThis.fetch;
   let revision = 1;
