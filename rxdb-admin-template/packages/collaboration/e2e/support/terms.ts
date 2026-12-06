@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { retiredTermsEn, retiredTermsZh, type RetiredTermHit } from '../../src/glossary.js';
+import { uiLanguage } from './i18n.js';
 
 /**
  * 停用词走查（ADMIN-US-228 AC#1）：页面上可见的文字与可访问名称里不出现术语表登记的停用说法。
@@ -7,8 +8,9 @@ import { retiredTermsEn, retiredTermsZh, type RetiredTermHit } from '../../src/g
  * @remarks
  * 跳过用户录入的内容：带 `data-user-content` 的节点不查；可访问名称与悬停提示里嵌着的用户内容（如芯片的「分支：〈名称〉」）
  * 按页面上出现过的用户内容逐段剔除后再查。只查团队空间的界面：本机数据页面的文案不在范围内（ADMIN-US-228 范围边界）。
+ * 不给语言时按当前 Playwright 项目的界面语言查（中文项目查中文停用说法，`-en` 项目查英文停用说法）。
  */
-export async function expectNoRetiredTerms(page: Page, language: 'zh' | 'en' = 'zh') {
+export async function expectNoRetiredTerms(page: Page, language: 'zh' | 'en' = uiLanguage()) {
   const { texts, names, user } = await page.evaluate(() => {
     const hidden = (element: Element) => {
       const style = getComputedStyle(element);
