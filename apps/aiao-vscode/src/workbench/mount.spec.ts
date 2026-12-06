@@ -2750,7 +2750,7 @@ describe('移动端界面', () => {
     if (!root) throw new Error('工作台外壳缺失');
     expect(root.classList.contains('wb-side-overlay')).toBe(true);
     const side = host.querySelector<HTMLElement>('.wb-side');
-    expect(side?.parentElement).toBe(root);
+    expect(side?.parentElement).toBe(root.querySelector('[data-slot="dockview"]'));
     expect(side?.classList.contains('wb-side-open')).toBe(true);
     await click(host, '[data-action="explorer"]');
     expect(side?.classList.contains('wb-side-open')).toBe(false);

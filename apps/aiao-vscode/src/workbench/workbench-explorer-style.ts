@@ -9,7 +9,14 @@ export const workbenchExplorerStyle = `
 .wb-side-actions{display:flex;align-items:center;height:32px;padding-left:4px}
 .wb-side-actions button{width:22px;height:22px;padding:3px;border-radius:4px;color:var(--wb-text)}
 .ao-workbench .wb-side-actions button:hover{background:var(--wb-toolbar-hover)}
-.wb-tree,[data-slot=git-view],[data-slot=search-view]{flex:1;min-height:0;overflow:auto}
+.wb-tree,
+[data-slot=git-view],
+[data-slot=search-view],
+[data-slot=extensions-view] {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
 .wb-tree{position:relative;padding:0 0 8px;outline:none;font-size:13px;line-height:22px}
 .wb-tree,.wb-scm,.wb-search-results{scrollbar-width:thin;scrollbar-color:#79797966 transparent}
 .wb-pane{display:flex;flex-direction:column}

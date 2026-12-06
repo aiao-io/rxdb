@@ -416,8 +416,9 @@ export function createWorkbenchDockview(root: HTMLElement, callbacks: WorkbenchD
   const container = required(root, '[data-slot="dockview"]');
   const staging = required(root, '[data-slot="panel-staging"]');
   const welcomeTemplate = required<HTMLTemplateElement>(root, '[data-slot="welcome"]');
+  const sidebar = required(root, '.wb-side');
   const hosts = new Map<string, HTMLElement>([
-    ['sidebar', required(root, '.wb-side')],
+    ['sidebar', sidebar],
     ['preview', required(root, '.wb-preview')],
     ...tools.map(kind => [kind, required(root, `.wb-panel[data-log="${kind}"]`)] as [string, HTMLElement])
   ]);
@@ -464,7 +465,7 @@ export function createWorkbenchDockview(root: HTMLElement, callbacks: WorkbenchD
   }
 
   function renderSidebarState(): void {
-    hosts.get('sidebar')?.classList.toggle('wb-side-open', overlayVisible);
+    sidebar.classList.toggle('wb-side-open', overlayVisible);
     scrim.classList.toggle('wb-side-scrim-open', overlayVisible);
   }
 
@@ -472,7 +473,6 @@ export function createWorkbenchDockview(root: HTMLElement, callbacks: WorkbenchD
     if (overlayMode === overlay) return;
     overlayMode = overlay;
     const panel = api.getPanel('sidebar');
-    const host = hosts.get('sidebar');
     if (overlay) {
       overlayVisible = panel ? api.isEdgeGroupVisible('left') : false;
       program(() => {
@@ -480,18 +480,15 @@ export function createWorkbenchDockview(root: HTMLElement, callbacks: WorkbenchD
         // 空边缘组会塌成收起条仍占宽度，抽屉模式下把槽位一并回收
         if (api.getEdgeGroup('left')) api.removeEdgeGroup('left');
       });
-      if (host) root.append(host);
-      root.append(scrim);
+      container.append(scrim, sidebar);
       root.classList.add('wb-side-overlay');
       renderSidebarState();
       return;
     }
     const visible = overlayVisible;
     overlayVisible = false;
-    if (host) {
-      host.classList.remove('wb-side-open');
-      staging.append(host);
-    }
+    sidebar.classList.remove('wb-side-open');
+    staging.append(sidebar);
     scrim.remove();
     root.classList.remove('wb-side-overlay');
     program(() => {

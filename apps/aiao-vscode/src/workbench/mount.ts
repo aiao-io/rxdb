@@ -2259,19 +2259,22 @@ export function mountWorkbench(
     icon?.classList.toggle(`codicon-${pair[0]}`, pressed);
     icon?.classList.toggle(`codicon-${pair[1]}`, !pressed);
   }
+  function renderSidebarActions(): void {
+    const visible = docking.isSidebarVisible();
+    for (const button of root.querySelectorAll<HTMLButtonElement>('.wb-activity button[aria-pressed]')) {
+      button.setAttribute('aria-pressed', String(visible && button.dataset['action'] === sideView));
+    }
+    setPressed(element('[data-action="toggle-sidebar"]'), visible);
+  }
   function renderActionState(): void {
     element<HTMLButtonElement>('[data-action="navigate-back"]').disabled = !navigation.canGoBack;
     element<HTMLButtonElement>('[data-action="navigate-forward"]').disabled = !navigation.canGoForward;
-    for (const button of root.querySelectorAll<HTMLElement>('[data-action="explorer"],[data-action="git"]')) {
-      button.setAttribute('aria-pressed', String(docking.isSidebarVisible() && button.dataset['action'] === sideView));
-    }
+    renderSidebarActions();
     for (const button of root.querySelectorAll<HTMLButtonElement>('[data-action="git"], [data-action="commit"]'))
       button.hidden = options.desktopFolder === true;
     const toolsVisible = docking.isToolsVisible();
     for (const button of root.querySelectorAll<HTMLElement>('.wb-title-actions [data-action="panel"]'))
       setPressed(button, toolsVisible);
-    const sidebarButton = root.querySelector<HTMLElement>('[data-action="toggle-sidebar"]');
-    if (sidebarButton) setPressed(sidebarButton, docking.isSidebarVisible());
     const previewVisible = docking.isPreviewOpen();
     for (const button of root.querySelectorAll<HTMLElement>('.wb-title-actions [data-action="preview"]'))
       button.setAttribute('aria-pressed', String(previewVisible));
@@ -2803,12 +2806,7 @@ export function mountWorkbench(
       : '源代码管理';
     element('[data-slot="side-title"]').textContent = title;
     element('.wb-side').setAttribute('aria-label', title);
-    for (const button of root.querySelectorAll<HTMLElement>(
-      '[data-action="explorer"],[data-action="search"],[data-action="git"],[data-action="extensions"]'
-    ))
-      button.setAttribute('aria-pressed', String(visible && button.dataset['action'] === view));
-    const sidebarButton = root.querySelector<HTMLElement>('[data-action="toggle-sidebar"]');
-    if (sidebarButton) setPressed(sidebarButton, visible);
+    renderSidebarActions();
     if (view === 'git') action(refreshGit);
     // 快捷键强制显示时把焦点送进对应视图（对齐 VS Code 的 Ctrl/⌘+Shift+E / F / G）
     if (force && visible) {

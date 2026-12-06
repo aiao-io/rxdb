@@ -815,13 +815,15 @@ describe('底部工具面板标签', () => {
 });
 
 describe('移动端侧栏抽屉', () => {
-  it('抽屉模式把侧栏挂到工作台根，可见状态随抽屉切换', () => {
+  it('抽屉模式把侧栏和遮罩挂到编辑区，可见状态随抽屉切换', () => {
     const { root, dock } = fixture();
     expect(dock.isSidebarVisible()).toBe(true);
     dock.setSidebarOverlay(true);
     expect(root.classList.contains('wb-side-overlay')).toBe(true);
     const side = root.querySelector<HTMLElement>('.wb-side');
-    expect(side?.parentElement).toBe(root);
+    const editorArea = root.querySelector('[data-slot="dockview"]');
+    expect(side?.parentElement).toBe(editorArea);
+    expect(root.querySelector('.wb-side-scrim')?.parentElement).toBe(editorArea);
     expect(side?.classList.contains('wb-side-open')).toBe(true);
     expect(dock.isSidebarVisible()).toBe(true);
     dock.setSidebarVisible(false);
@@ -863,7 +865,7 @@ describe('移动端侧栏抽屉', () => {
     dock.resetLayout();
     expect(root.classList.contains('wb-side-overlay')).toBe(true);
     expect(dock.isSidebarVisible()).toBe(false);
-    expect(root.querySelector<HTMLElement>('.wb-side')?.parentElement).toBe(root);
+    expect(root.querySelector('.wb-side')?.parentElement).toBe(root.querySelector('[data-slot="dockview"]'));
   });
 });
 
@@ -1093,7 +1095,9 @@ describe('布局持久化', () => {
     narrow.dock.setSidebarOverlay(true);
     expect(narrow.dock.applyLayout(desktop)).toBe(true);
     expect(narrow.dock.api.getEdgeGroup('left')).toBeUndefined();
-    expect(narrow.root.querySelector('.wb-side')?.parentElement).toBe(narrow.root);
+    expect(narrow.root.querySelector('.wb-side')?.parentElement).toBe(
+      narrow.root.querySelector('[data-slot="dockview"]')
+    );
 
     const wide = fixture();
     expect(wide.dock.applyLayout(overlay)).toBe(true);

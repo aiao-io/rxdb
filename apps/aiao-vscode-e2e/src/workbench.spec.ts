@@ -8,7 +8,7 @@ import {
   runWorkbenchCase
 } from './workbench-suite.mjs';
 
-test.describe('移动端页面缩放', () => {
+test.describe('移动端工作台', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
   test('双指和双击手势后保持 100%', async ({ page, context }) => {
@@ -34,6 +34,85 @@ test.describe('移动端页面缩放', () => {
     await root.getByRole('button', { name: '初始化 Demo 项目', exact: true }).tap();
     await expect(page.getByRole('textbox', { name: '项目名称', exact: true })).toBeFocused();
     await expectUnscaled();
+  });
+
+  test('活动栏抽屉留出状态栏，搜索结果可触摸滚动到底并打开', async ({ page, context }) => {
+    await page.goto('/');
+    const root = page.getByRole('region', { name: '浏览器开发工作台', exact: true });
+    await root.getByRole('button', { name: '初始化 Demo 项目', exact: true }).tap();
+    const dialog = page.getByRole('dialog', { name: '新建项目', exact: true });
+    await dialog.locator('input[name="template"][value="vanilla"]').check();
+    await dialog.getByRole('button', { name: '创建项目', exact: true }).tap();
+
+    const editor = root.getByRole('textbox', { name: '项目源码', exact: true });
+    await expect(editor).toBeVisible();
+    const source = (await editor.locator('.cm-line').allTextContents()).join('\n');
+    const marker = 'mobile-scroll-match';
+    const matches = Array.from({ length: 42 }, (_, index) => `// ${marker} ${index + 1}`);
+    await editor.focus();
+    await page.keyboard.press('ControlOrMeta+A');
+    await page.keyboard.insertText([...matches, source].join('\n'));
+    await expect(root.locator('[data-slot="save-status"]')).toContainText('未保存');
+
+    const search = root.getByRole('button', { name: '切换搜索', exact: true });
+    await search.tap();
+    await expect(search).toHaveAttribute('aria-pressed', 'true');
+    const drawer = root.getByRole('complementary', { name: '搜索', exact: true });
+    const verticalBounds = (element: Locator) =>
+      element.evaluate(node => {
+        const { top, bottom } = node.getBoundingClientRect();
+        return { top, bottom };
+      });
+    const editorBounds = await verticalBounds(root.getByRole('main', { name: '工作区布局', exact: true }));
+    expect(await verticalBounds(drawer)).toEqual(editorBounds);
+    expect(await verticalBounds(root.locator('.wb-side-scrim'))).toEqual(editorBounds);
+    await root.locator('.wb-status').getByRole('button', { name: '打开问题面板', exact: true }).tap();
+    await expect(search).toHaveAttribute('aria-pressed', 'true');
+
+    await drawer.getByRole('textbox', { name: '搜索', exact: true }).fill(marker);
+    const results = drawer.locator('.wb-search-results');
+    const rows = results.getByRole('button', { name: /mobile-scroll-match/ });
+    await expect(rows).toHaveCount(matches.length);
+    const start = await results.evaluate(node => {
+      const { left, width, bottom } = node.getBoundingClientRect();
+      return { x: left + width / 2, y: bottom - 40 };
+    });
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Input.synthesizeScrollGesture', {
+      ...start,
+      yDistance: -400,
+      repeatCount: 2,
+      gestureSourceType: 'touch'
+    });
+    await expect
+      .poll(() => results.evaluate(node => node.scrollHeight - node.clientHeight - node.scrollTop))
+      .toBeLessThanOrEqual(1);
+    await expect(rows.last()).toBeInViewport({ ratio: 1 });
+    await rows.last().tap();
+    await expect(search).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('短屏上的扩展面板可以滚到说明末尾', async ({ page, context }) => {
+    await page.setViewportSize({ width: 320, height: 360 });
+    await page.goto('/');
+    const root = page.getByRole('region', { name: '浏览器开发工作台', exact: true });
+    await root.getByRole('button', { name: '扩展', exact: true }).tap();
+    const drawer = root.getByRole('complementary', { name: '扩展', exact: true });
+    await expect(drawer.getByRole('searchbox', { name: '搜索扩展', exact: true })).toBeInViewport({ ratio: 1 });
+    const description = drawer.getByText(/^打开 Markdown 文件，使用编辑器标题栏预览按钮/);
+    await expect(description).not.toBeInViewport({ ratio: 1 });
+    const start = await drawer.locator('[data-slot="extensions-view"]').evaluate(node => {
+      const { left, width, bottom } = node.getBoundingClientRect();
+      return { x: left + width / 2, y: bottom - 24 };
+    });
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Input.synthesizeScrollGesture', {
+      ...start,
+      yDistance: -150,
+      repeatCount: 1,
+      gestureSourceType: 'touch'
+    });
+    await expect(description).toBeInViewport({ ratio: 1 });
   });
 });
 
