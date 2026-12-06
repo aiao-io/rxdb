@@ -495,7 +495,7 @@ test(
       await expect(transfer).toBeFocused();
       // 点停用的入口不执行，不发出云端请求
       const sent = cloudRequests(page);
-      await transfer.click();
+      await page.keyboard.press('Enter');
       await expect(page.getByTestId('branch-transfer-dialog')).toHaveCount(0);
       expect(sent).toEqual([]);
     });
@@ -840,12 +840,19 @@ test(
     await dialog.getByTestId('attention-fork-confirm').click();
     await expect(item).toHaveCount(0, { timeout: 30_000 });
     expect(await branchOf(page, fixture, task.id)).toMatchObject({ owner_id: yi.id });
-    const [forked] = await rows<{ id: string; owner_id: string }>(
-      page,
-      fixture,
-      `admin_tasks?${scope(fixture.workbench)}&name=eq.${encodeURIComponent('离线后另存')}&select=id,owner_id`
-    );
-    expect(forked.owner_id).toBe(jia.id);
+    await expect
+      .poll(
+        async () =>
+          (
+            await rows<{ owner_id: string; origin_task_id: string | null }>(
+              page,
+              fixture,
+              `admin_tasks?${scope(fixture.workbench)}&origin_task_id=eq.${task.id}&select=owner_id,origin_task_id`
+            )
+          ).map(row => row.owner_id),
+        { timeout: 30_000 }
+      )
+      .toEqual([jia.id]);
     await host.context.close();
     await heir.context.close();
   }

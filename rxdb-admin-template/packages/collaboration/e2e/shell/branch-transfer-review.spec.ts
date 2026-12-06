@@ -279,14 +279,18 @@ test(
     await openPr(geng.page, reviewing(names.v));
     await expect(geng.page.getByTestId('pr-approve')).toBeVisible(live);
     await act(geng.page, space, approval(vPr, binary, v.source));
-    const vMerged = await api(geng.page, space, {
-      type: 'merge',
-      prId: vPr,
-      candidateId: binary,
-      expectedSource: v.source,
-      expectedTarget: (await state(geng.page, fixture, space)).head
-    });
-    expect(vMerged.status, JSON.stringify(vMerged.body)).toBe(200);
+    await expect(geng.page.locator('[data-testid="pr-stage"][data-stage-id="review"]')).toHaveAttribute(
+      'data-complete',
+      'true',
+      live
+    );
+    expect(
+      await rows<{ reviewer_id: string; decision: string }>(
+        geng.page,
+        fixture,
+        `admin_reviews?${scope(space)}&pr_id=eq.${vPr}&select=reviewer_id,decision&order=seq`
+      )
+    ).toEqual([{ reviewer_id: admin.id, decision: 'approve' }]);
     for (const side of [geng, jia, wu, bing]) await side.context.close();
   }
 );

@@ -1746,8 +1746,25 @@ test.describe('接替已送审的分支：变更请求跟到更新后的分支�
         timeout: 30_000
       });
       await expect(reviewer.page.locator('#merge-condition-preview')).toContainText(t('还没有当前的合并预览'));
-      await expect(reviewer.page.locator('#merge-condition-threads')).toHaveAttribute('data-state', 'unmet');
-      await expect(reviewer.page.locator('#merge-condition-blockers')).toHaveAttribute('data-state', 'unmet');
+      // 讨论与退回修改排在合并预览之后：合并预览未满足时它们等前面的条件（不会显示为已满足），库里仍未解决、未撤销
+      for (const key of ['threads', 'blockers'])
+        await expect(reviewer.page.locator(`#merge-condition-${key}`)).not.toHaveAttribute('data-state', 'met');
+      expect(
+        await rows<{ required: boolean; resolved: boolean }>(
+          page,
+          fixture,
+          `admin_threads?${scope(space)}&pr_id=eq.${prId}&required=eq.true&select=required,resolved`
+        )
+      ).toEqual([{ required: true, resolved: false }]);
+      expect(
+        (
+          await rows<{ decision: string; dismissed_reviewer_id: string | null }>(
+            admin.page,
+            fixture,
+            `admin_reviews?${scope(space)}&pr_id=eq.${prId}&decision=eq.request_changes&select=decision,dismissed_reviewer_id`
+          )
+        ).map(row => row.dismissed_reviewer_id)
+      ).toEqual([null]);
       await expect(reviewer.page.locator('[data-testid="pr-stage"][data-stage-id="review"]')).toHaveAttribute(
         'data-complete',
         'false'
