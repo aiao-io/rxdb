@@ -60,7 +60,8 @@
   "peerDependencies": {
     "@aiao/rxdb": "workspace:^",
     "@visactor/vtable": "~1.26.9",
-    "@visactor/vtable-editors": "~1.26.9"
+    "@visactor/vtable-editors": "~1.26.9",
+    "@aiao/rxdb-plugin-working-tree": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@visactor/vtable": {
@@ -68,6 +69,12 @@
     },
     "@visactor/vtable-editors": {
       "optional": true
+    },
+    "@aiao/rxdb-plugin-working-tree": {
+      "optional": true
     }
+  },
+  "devDependencies": {
+    "@aiao/rxdb-plugin-working-tree": "workspace:*"
   }
 }

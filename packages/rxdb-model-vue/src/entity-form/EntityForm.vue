@@ -40,8 +40,10 @@ const props = withDefaults(
     relatedEntityProvider?: RelatedEntityProvider;
     /** 是否渲染保存/取消操作按钮 */
     showActions?: boolean;
+    /** 保存按钮不可用（如写入冲突还有字段待选，US-547）；为真时回车也不提交 */
+    submitDisabled?: boolean;
   }>(),
-  { mode: 'view', showActions: true, relatedEntityProvider: undefined, fieldErrors: undefined }
+  { mode: 'view', showActions: true, submitDisabled: false, relatedEntityProvider: undefined, fieldErrors: undefined }
 );
 
 const formId = useId();
@@ -141,6 +143,7 @@ const onFieldChange = (field: FormFieldConfig, rawValue: unknown): void => {
 
 /** 表单提交：校验通过才 emit formSubmitted */
 const onSubmit = (): void => {
+  if (props.submitDisabled) return;
   const result = controller.submit();
   if (!result.valid) emit('validationErrors', result.result);
   else emit('formSubmitted', result.data);
@@ -353,6 +356,7 @@ defineExpose({
       :key="field.field"
       class="fieldset"
       :class="{ 'md:col-span-2': isWideField(field) }"
+      :data-field="field.field"
     >
       <legend class="fieldset-legend">
         {{ field.displayName
@@ -618,6 +622,7 @@ defineExpose({
       </button>
       <button
         class="btn btn-primary"
+        :disabled="submitDisabled"
         type="submit"
       >
         {{ t('common.save') }}

@@ -31,6 +31,7 @@
             [relatedEntityProvider]="relatedEntityProviderValue"
             [relationFieldAction]="relationFieldActionValue"
             [showActions]="!isCreateMode() && !isEditPending()"
+            [submitDisabled]="conflictPending()"
             (fieldChanged)="onFieldChanged($event)"
             (formCancelled)="onFormCancelled()"
             (formSubmitted)="onFormSubmitted($event)"
@@ -56,6 +57,10 @@
     }
   </div>
 
+  @if (conflictView(); as conflict) {
+    <rxdb-entity-write-conflict [view]="conflict" (choose)="chooseConflict($event.field, $event.choice)" />
+  }
+
   @if (saveError() !== null || loadError() !== null) {
     <div
       class="border-base-300 flex shrink-0 flex-col gap-1 border-t px-4 py-3 text-sm"
@@ -76,7 +81,9 @@
     <div class="border-base-300 flex shrink-0 justify-end gap-2 border-t px-4 py-3">
       <button class="btn" (click)="onCancel()" type="button">{{ t('common.cancel') }}</button>
       @if (isCreateMode()) {
-        <button class="btn btn-primary" (click)="onSave()" type="button">{{ t('common.save') }}</button>
+        <button class="btn btn-primary" [disabled]="conflictPending()" (click)="onSave()" type="button">
+          {{ t('common.save') }}
+        </button>
       }
     </div>
   }

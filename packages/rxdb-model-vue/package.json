@@ -73,7 +73,8 @@
     "@aiao/rxdb-test": "workspace:*",
     "@aiao/rxdb-vue": "workspace:*",
     "vitest": "4.1.11",
-    "vue": "^3.5.44"
+    "vue": "^3.5.44",
+    "@aiao/rxdb-plugin-working-tree": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

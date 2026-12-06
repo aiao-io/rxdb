@@ -93,7 +93,7 @@ tags: [collaboration, working-tree, branch, write-precondition, concurrency, adm
 | 10  | 不带任何前置条件的写入（单条与批量）                                                                                | 跑 US-323 的切换窗口用例与现有写入套件                                                       | 行为与今天逐字节一致：不新增读、不新增拒绝；现有用例不改断言仍通过                                                                                               | ✅ |
 | 11  | 任一被拒绝的写入                                                                                                    | 逐项读业务表、变更日志、工作树条目与 `workingTreeRevision`、撤销栈                           | 都与调用前相同；没有自动重试；其他分支与主干镜像不受影响                                                                                                         | ⚠️ 业务表、变更日志、工作树条目与 `workingTreeRevision`、其他分支已逐项核对；撤销栈未断言 |
 | 12  | 批量写 500 行，带前置条件                                                                                           | 数事务里为核对发出的查询                                                                     | 预期分支的令牌读一次、记录基线按批读一次，查询数与批内行数无关                                                                                                   | ✅ |
-| 13  | Angular / React / Vue                                                                                               | 经三端绑定带前置条件写入，接住两类错误                                                       | 前置条件与错误类型用插件包同一份类型，三端同名同断言                                                                                                             | ⬜ 待 US-547 的三端表单用例接住两类错误 |
+| 13  | Angular / React / Vue                                                                                               | 经三端绑定带前置条件写入，接住两类错误                                                       | 前置条件与错误类型用插件包同一份类型，三端同名同断言                                                                                                             | ✅ |
 | 14  | 六个后端（sqlite、sqlite-wasm、wa-sqlite、sqliteai、electron、pglite）；sqlite-wasm 主线程 + IndexedDB 另开两个页面 | 六个后端跑 AC#1～AC#9 的确定时序用例；两个页面各持一个连接，一方切分支，另一方带预期分支保存 | 各后端结论一致；浏览器层没有写进预期之外的分支，也没有既未写入也未报错                                                                                           | ⚠️ 六个后端跑通 AC#1～AC#6、AC#8～AC#12 的确定时序套件；sqlite-wasm 主线程 + IndexedDB 两个页面的浏览器用例未做 |
 | 15  | Admin 的 ADMIN-US-250 AC#8、AC#9 的可控时序用例（含甲 → 乙 → 甲）                                                   | 三端各跑一遍                                                                                 | 每次写入要么落在预期分支、要么被拒；用例逐分支读实际记录核对落点，不以事后检测与随机复跑为通过条件                                                               | ⬜ Admin 产品侧用例，不在平台仓库内 |
 
@@ -105,6 +105,7 @@ tags: [collaboration, working-tree, branch, write-precondition, concurrency, adm
 - 判据的每条分支（分支标识与激活次数、`branchId: null`、同值不算冲突、簿记字段不比、删除比全部字段、`missing`、按实体一次读）：[`write-preconditions.spec.ts`](../../../packages/rxdb-plugin-working-tree/src/__tests__/working-tree/write-preconditions.spec.ts)，`pnpm nx test rxdb-plugin-working-tree`
 - 核心写入口（不表态不开事务、核对排在业务写之前且同一个 executor、没启用提交能力时拒绝）：[`write-preconditions.spec.ts`](../../../packages/rxdb/src/__tests__/entity/write-preconditions.spec.ts)，`pnpm nx test rxdb`
 - AC#10 另由既有提交、捕获、切换窗口套件不改断言在六个后端通过。
+- AC#13：三端 `EntityDetail` 经 `@aiao/rxdb-model` 的 `EntityWriteGuard` 带前置条件写入，接住两类错误；错误类型取自本插件（`import type`，运行时按 `name` 判别），三端同名同断言的组件用例见 [US-547](../domain/US-547-entity-form-write-conflict.md) 的验收证据。
 
 ## 技术笔记
 

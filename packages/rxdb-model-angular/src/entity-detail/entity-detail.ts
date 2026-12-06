@@ -4,6 +4,8 @@ import type {
   DetailTableTab,
   EntityFormData,
   EntityInstance,
+  EntityWriteConflictChoice,
+  EntityWriteOutcome,
   FormFieldChangeEvent,
   FormFieldConfig,
   FormMode,
@@ -16,6 +18,7 @@ import {
   buildFormFields,
   createEntityDirtyTracker,
   entityToFormData,
+  EntityWriteGuard,
   formatEntitySaveError,
   formDataToEntityChanges,
   localizeEntityFormFields,
@@ -48,6 +51,7 @@ import { entityDialogContainer } from '../entity-dialog/entity-dialog-container'
 import { EntityDialogComponent } from '../entity-dialog/entity-dialog.component';
 import { EntityFormComponent } from '../entity-form/rxdb-entity-form-angular';
 import { EntityListComponent } from '../entity-list/entity-list.component';
+import { EntityWriteConflictComponent } from './entity-write-conflict';
 import { useModelI18n } from '../i18n';
 
 /** CDK Dialog 传入的数据结构 */
@@ -106,6 +110,7 @@ const loadErrorMessage = (error: unknown): string =>
     // 实体列表静态引用本组件（打开详情与新建对话框），两者互相引用
     forwardRef(() => EntityListComponent),
     EntityDialogComponent,
+    EntityWriteConflictComponent,
     Tabs,
     TabsList,
     TabsPanel,
@@ -191,6 +196,21 @@ export class EntityDetailComponent implements OnDestroy {
   readonly #entityInstance = computed<EntityInstance | null>(() => this.#currentLoad()?.instance ?? null);
 
   /**
+   * 写入守卫（US-547）：实例加载出来、草稿建出来的那一刻记下预期分支与基线，保存一律经它带前置条件。
+   * 实例与草稿换了就换一个守卫，旧的冲突现场随之作废。
+   */
+  readonly #editGuard = computed(() => {
+    const inst = this.#entityInstance();
+    return this.#rxdb && inst ? new EntityWriteGuard(this.#rxdb, inst, 'edit') : null;
+  });
+  readonly #draftGuard = computed(() => {
+    const draft = this.draftEntitySignal();
+    return this.#rxdb && draft ? new EntityWriteGuard(this.#rxdb, draft, 'create') : null;
+  });
+  /** 守卫是可变对象：选定、被拒之后递增，冲突区随之重算 */
+  readonly #conflictRevision = signal(0);
+
+  /**
    * 交给 EntityForm 的表单数据。
    *
    * @remarks
@@ -230,6 +250,18 @@ export class EntityDetailComponent implements OnDestroy {
   protected readonly isEditPending = computed(
     () => this.#rxdb !== null && !this.isCreateMode() && !!this.#editTarget().id && this.#entityInstance() === null
   );
+
+  /** 写入冲突区：没有冲突时为 `null` */
+  protected readonly conflictView = computed(() => {
+    this.#conflictRevision();
+    const guard = this.isCreateMode() ? this.#draftGuard() : this.#editGuard();
+    return guard?.view(this.formFieldsValue, this.modelI18n) ?? null;
+  });
+  /** 还有冲突字段待选：保存不可用 */
+  protected readonly conflictPending = computed(() => {
+    const view = this.conflictView();
+    return view !== null && !view.canSave;
+  });
 
   // 路由参数输入（与 namespace/name/entityId 路由参数绑定）
   readonly namespace = input<string>();
@@ -469,7 +501,8 @@ export class EntityDetailComponent implements OnDestroy {
       return;
     }
     const inst = this.#entityInstance();
-    if (!inst) {
+    const guard = this.#editGuard();
+    if (!inst || !guard) {
       this.#dirty.reset();
       this.formSubmitted.emit(data);
       return;
@@ -480,19 +513,24 @@ export class EntityDetailComponent implements OnDestroy {
     const generation = this.#editGeneration;
     // 保存期间切了目标、取消或销毁：迟到的结果属于旧视图，不再关闭对话框、发事件或写错误面板
     const isCurrent = (): boolean => generation === this.#editGeneration && this.#entityInstance() === inst;
-    inst
-      .save()
-      .then(() => {
-        if (!isCurrent()) return;
-        this.#dirty.reset();
-        // 先通知再关闭：CDK 对话框关闭即销毁组件，之后的 emit 落在已销毁的 OutputRef 上（NG0953）、宿主收不到。
-        this.formSubmitted.emit(data);
-        this.#dialogRef?.close('saved');
-      })
-      .catch(e => {
-        if (!isCurrent()) return;
-        this.saveError.set(this.#saveErrorMessage(e));
-      });
+    void guard.save().then(outcome => {
+      if (!isCurrent()) return;
+      if (outcome.kind !== 'saved') {
+        this.#settleRejection(outcome);
+        return;
+      }
+      this.#dirty.reset();
+      // 先通知再关闭：CDK 对话框关闭即销毁组件，之后的 emit 落在已销毁的 OutputRef 上（NG0953）、宿主收不到。
+      this.formSubmitted.emit(data);
+      this.#dialogRef?.close('saved');
+    });
+  }
+
+  /** 冲突区里选定一个字段 */
+  chooseConflict(field: string, choice: EntityWriteConflictChoice): void {
+    const guard = this.isCreateMode() ? this.#draftGuard() : this.#editGuard();
+    guard?.choose(field, choice);
+    this.#conflictRevision.update(revision => revision + 1);
   }
 
   onFormCancelled(): void {
@@ -530,26 +568,25 @@ export class EntityDetailComponent implements OnDestroy {
       this.onValidationErrors(result);
       return;
     }
-    if (this.#draftEntity) {
+    const draftGuard = this.#draftGuard();
+    if (this.#draftEntity && draftGuard) {
       this.#syncDraftEntity();
       const draft = this.#draftEntity;
       const generation = this.#editGeneration;
       // 保存期间取消、换了草稿或销毁：迟到的结果属于旧草稿，不再清草稿、关闭对话框或写错误面板
       const isCurrent = (): boolean => generation === this.#editGeneration && this.#draftEntity === draft;
-      draft
-        .save()
-        .then(() => {
-          if (!isCurrent()) return;
-          this.#draftEntity = null;
-          this.draftEntitySignal.set(null);
-          this.#dirty.reset();
-          this.formCreated.emit(String(draft.id));
-          this.#dialogRef?.close('saved');
-        })
-        .catch(e => {
-          if (!isCurrent()) return;
-          this.saveError.set(this.#saveErrorMessage(e));
-        });
+      void draftGuard.save().then(outcome => {
+        if (!isCurrent()) return;
+        if (outcome.kind !== 'saved') {
+          this.#settleRejection(outcome);
+          return;
+        }
+        this.#draftEntity = null;
+        this.draftEntitySignal.set(null);
+        this.#dirty.reset();
+        this.formCreated.emit(String(draft.id));
+        this.#dialogRef?.close('saved');
+      });
     } else {
       this.#dirty.reset();
       this.formSubmitted.emit(merged);
@@ -662,6 +699,12 @@ export class EntityDetailComponent implements OnDestroy {
     this.#rxdb.entityManager.removeEntityCache(this.#draftEntity);
     this.#draftEntity = null;
     this.draftEntitySignal.set(null);
+  }
+
+  /** 保存被拒：基线已变进入冲突区（不写错误行），其余进错误行 */
+  #settleRejection(outcome: Exclude<EntityWriteOutcome, { kind: 'saved' }>): void {
+    this.saveError.set(outcome.kind === 'rejected' ? this.#saveErrorMessage(outcome.error) : null);
+    this.#conflictRevision.update(revision => revision + 1);
   }
 
   /** 落库失败：可读原因进错误面板（不再只进 ErrorHandler，US-104）。 */

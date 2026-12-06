@@ -30,7 +30,7 @@ let nextFormId = 0;
     @for (field of editableFields(); track field.field) {
       @let error = errorMessages().get(field.field);
       @let errorId = error ? formId + '-error-' + field.field : null;
-      <fieldset class="fieldset" [class.md:col-span-2]="isWideField(field)">
+      <fieldset class="fieldset" [class.md:col-span-2]="isWideField(field)" [attr.data-field]="field.field">
         <legend class="fieldset-legend">
           {{ field.displayName }}
           @if (field.required) {
@@ -274,7 +274,7 @@ let nextFormId = 0;
     @if (!isReadonly() && showActions()) {
       <div class="flex justify-end gap-2 pt-2 md:col-span-2">
         <button class="btn" (click)="onCancel()" type="button">{{ t('common.cancel') }}</button>
-        <button class="btn btn-primary" type="submit">{{ t('common.save') }}</button>
+        <button class="btn btn-primary" [disabled]="submitDisabled()" type="submit">{{ t('common.save') }}</button>
       </div>
     }
   </form>`,
@@ -297,6 +297,8 @@ export class EntityFormComponent {
   /** 渲染可编辑关联字段的扩展操作。 */
   readonly relationFieldAction = input<TemplateRef<RelationFieldActionContext>>();
   readonly showActions = input(true);
+  /** 保存按钮不可用（如写入冲突还有字段待选，US-547）；为真时回车也不提交 */
+  readonly submitDisabled = input(false);
 
   readonly fieldChanged = output<FormFieldChangeEvent>();
   readonly formSubmitted = output<EntityFormData>();
@@ -364,6 +366,7 @@ export class EntityFormComponent {
   }
 
   onSubmit(): void {
+    if (this.submitDisabled()) return;
     const result = this.formBinding.controller.submit();
     if (!result.valid) this.validationErrors.emit(result.result);
     else this.formSubmitted.emit(result.data);

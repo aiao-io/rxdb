@@ -47,6 +47,8 @@ export interface EntityFormProps {
   relationFieldAction?: (context: RelationFieldActionContext) => ReactNode;
   /** 是否渲染保存 / 取消按钮，缺省 `true`。 */
   showActions?: boolean;
+  /** 保存按钮不可用（如写入冲突还有字段待选，US-547）；为真时回车也不提交。缺省 `false`。 */
+  submitDisabled?: boolean;
   /** 字段值变更。 */
   onFieldChanged?: (event: FormFieldChangeEvent) => void;
   /** 校验通过后的提交。 */
@@ -173,6 +175,7 @@ export function EntityForm({
   relatedEntityProvider,
   relationFieldAction,
   showActions = true,
+  submitDisabled = false,
   onFieldChanged,
   onFormSubmitted,
   onFormCancelled,
@@ -250,6 +253,7 @@ export function EntityForm({
   };
 
   const onSubmit = (): void => {
+    if (submitDisabled) return;
     const result = formController.submit();
     if (!result.valid) {
       onValidationErrors?.(result.result);
@@ -553,7 +557,7 @@ export function EntityForm({
           <button className='btn' onClick={onCancel} type='button'>
             {t('common.cancel')}
           </button>
-          <button className='btn btn-primary' type='submit'>
+          <button className='btn btn-primary' disabled={submitDisabled} type='submit'>
             {t('common.save')}
           </button>
         </div>

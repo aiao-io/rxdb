@@ -1,0 +1,316 @@
+/**
+ * @fileoverview 实体表单的写入冲突（US-547）：保存被拒时保留输入，按字段并排给出原值、当前值与我的修改。
+ *
+ * @remarks
+ * 判定与文案只在这里一份，三端 `EntityDetail` 只渲染。写入前置条件本身在 `@aiao/rxdb-plugin-working-tree`（US-333）：
+ *
+ * - 打开表单时记下预期分支（`workingTree.status()` 的分支与激活次数）；编辑模式另拍下这条记录的基线。
+ * - 保存带着两者走 `entityManager.save(entity, preconditions)`；落库事务里对不上整笔拒绝。
+ * - 基线已变（`WorkingTreeRecordBaselineChangedError`）：进入冲突选择，逐字段选「保留当前值」或「使用我的修改」，
+ *   全部选定后以拒绝时读到的记录为新基线再保存；其间又被改了，再次被拒、回到冲突选择，已有的选择保留。
+ * - 预期分支不符（`StaleActiveBranchError`）：不进冲突选择，由 {@link formatEntitySaveError} 写明原因，输入原样保留。
+ *
+ * 库没启用提交能力（没有捕获钩子）时不带前置条件，保存与没有本功能时一致。
+ *
+ * 错误类按 `name` 认：本包只以类型引用能力插件（可选 peer），不在运行时依赖它。
+ */
+
+import { getEntityStatus, type RxDB, type WorkingTreeExpectedBranch, type WorkingTreeRecordBaseline } from '@aiao/rxdb';
+import type {
+  StaleActiveBranchError,
+  WorkingTreeRecordBaselineChangedError,
+  WorkingTreeRecordFieldConflict
+} from '@aiao/rxdb-plugin-working-tree';
+import type { FormFieldConfig } from '../entity-form/interfaces.js';
+import { formatEntityFieldValue } from '../entity-value.utils.js';
+import { modelText, type ModelI18n } from '../i18n.js';
+
+/**
+ * 冲突字段上的选择：`current` 保留库里此刻的值，`mine` 使用我的修改
+ *
+ * @public
+ */
+export type EntityWriteConflictChoice = 'current' | 'mine';
+
+/**
+ * 冲突区里一个字段的呈现
+ *
+ * @public
+ */
+export interface EntityWriteConflictField {
+  /** 字段名，与表单字段配置的 `field` 相同 */
+  readonly field: string;
+
+  /** 字段显示名；表单里没有这个字段时为字段名 */
+  readonly displayName: string;
+
+  /** 打开表单（或上次选定）时读出的值，已按字段类型格式化 */
+  readonly original: string;
+
+  /** 库里此刻的值，已格式化 */
+  readonly current: string;
+
+  /** 我的修改，已格式化 */
+  readonly mine: string;
+
+  /** 已选定的一项；还没选为 `null` */
+  readonly choice: EntityWriteConflictChoice | null;
+}
+
+/**
+ * 冲突区的整体呈现
+ *
+ * @public
+ */
+export interface EntityWriteConflictView {
+  /** 冲突区标题 */
+  readonly title: string;
+
+  /** 冲突字段，按库返回的顺序 */
+  readonly fields: readonly EntityWriteConflictField[];
+
+  /** 还没选定的字段数 */
+  readonly pendingCount: number;
+
+  /** 「还有 N 个字段待选」；全部选定后为空串 */
+  readonly pendingMessage: string;
+
+  /** 全部选定后才能保存 */
+  readonly canSave: boolean;
+
+  /** 第一个待选字段；全部选定后为 `null`。冲突区出现时焦点移到这里 */
+  readonly firstPendingField: string | null;
+
+  /** 各项标签 */
+  readonly labels: {
+    readonly original: string;
+    readonly current: string;
+    readonly mine: string;
+    readonly keepCurrent: string;
+    readonly useMine: string;
+  };
+}
+
+/**
+ * 一次保存的结局
+ *
+ * - `saved`：落库成功
+ * - `conflict`：记录基线已变，冲突区待选（{@link EntityWriteGuard.view}）
+ * - `rejected`：其余拒绝（预期分支不符、唯一键、校验、权限、记录已被删……），`error` 交给 {@link formatEntitySaveError}
+ *
+ * @public
+ */
+export type EntityWriteOutcome =
+  | { readonly kind: 'saved' }
+  | { readonly kind: 'conflict' }
+  | { readonly kind: 'rejected'; readonly error: unknown };
+
+/** 拒绝时这条记录的冲突现场 */
+interface ConflictState {
+  readonly fields: readonly WorkingTreeRecordFieldConflict[];
+  readonly current: WorkingTreeRecordBaseline;
+}
+
+/**
+ * 是不是能力插件的「记录基线已变」
+ *
+ * @param error - 保存抛出的错误
+ *
+ * @public
+ */
+export const isRecordBaselineChangedError = (error: unknown): error is WorkingTreeRecordBaselineChangedError =>
+  error instanceof Error && error.name === 'WorkingTreeRecordBaselineChangedError';
+
+/**
+ * 是不是能力插件的「预期分支不符」
+ *
+ * @param error - 保存抛出的错误
+ *
+ * @public
+ */
+export const isStaleActiveBranchError = (error: unknown): error is StaleActiveBranchError =>
+  error instanceof Error && error.name === 'StaleActiveBranchError';
+
+/** 读出时的基线：落库值的深拷贝（与插件的 `captureWorkingTreeWriteBaseline()` 同口径） */
+const baselineOf = (entity: object): WorkingTreeRecordBaseline =>
+  structuredClone({ ...(getEntityStatus(entity).origin as Record<string, unknown>) });
+
+/** 此刻的预期分支 */
+const readExpectedBranch = async (rxdb: RxDB): Promise<WorkingTreeExpectedBranch> => {
+  const status = await rxdb.workingTree.status();
+  return { branchId: status.branchId, activationRevision: status.activationRevision };
+};
+
+/** 实体实例自带的保存（`EntityBase.save`） */
+interface SavableEntity {
+  save(): Promise<unknown>;
+}
+
+/**
+ * 一个表单会话的写入守卫
+ *
+ * @remarks
+ * 打开表单（建草稿或加载出实例）时造一个，保存一律经 {@link save}。守卫记住打开时的预期分支与基线，
+ * 被拒之后保留冲突现场与已有的选择，直到保存成功。
+ *
+ * @example
+ * ```ts
+ * const guard = new EntityWriteGuard(rxdb, instance, 'edit');
+ * const outcome = await guard.save();
+ * if (outcome.kind === 'conflict') render(guard.view(fields, i18n));
+ * ```
+ *
+ * @public
+ */
+export class EntityWriteGuard {
+  readonly #rxdb: RxDB;
+  readonly #entity: object;
+  /** 打开时的预期分支；库没启用提交能力时为 `undefined`，保存走实体自带的 `save()`，与没有本功能时一致 */
+  readonly #expected: Promise<WorkingTreeExpectedBranch> | undefined;
+  #baseline: WorkingTreeRecordBaseline | undefined;
+  #conflict: ConflictState | null = null;
+  readonly #choices = new Map<string, EntityWriteConflictChoice>();
+
+  /** 有待处理的冲突 */
+  get hasConflict(): boolean {
+    return this.#conflict !== null;
+  }
+
+  /** 冲突字段都已选定（没有冲突时为 `true`） */
+  get canSave(): boolean {
+    return this.#conflict === null || this.#conflict.fields.every(field => this.#choices.has(field.field));
+  }
+
+  /**
+   * @param rxdb - 实体所在的库
+   * @param entity - 表单编辑的实体（草稿或已加载的实例）
+   * @param mode - `edit` 拍下基线；`create` 只核对预期分支
+   */
+  constructor(rxdb: RxDB, entity: object, mode: 'create' | 'edit') {
+    this.#rxdb = rxdb;
+    this.#entity = entity;
+    const capability = rxdb.workingTreeCaptureHook !== undefined;
+    this.#expected = capability ? readExpectedBranch(rxdb) : undefined;
+    this.#baseline = mode === 'edit' && capability ? baselineOf(entity) : undefined;
+  }
+
+  /**
+   * 选定一个冲突字段
+   *
+   * @param field - 字段名
+   * @param choice - 保留当前值或使用我的修改
+   *
+   * @remarks
+   * 选择只记下，保存时才落到实体上：选错了可以改，取消表单时实体不会被半截改动污染。
+   */
+  choose(field: string, choice: EntityWriteConflictChoice): void {
+    this.#choices.set(field, choice);
+  }
+
+  /**
+   * 冲突区的呈现
+   *
+   * @param formFields - 表单字段配置（取显示名、类型与格式）
+   * @param i18n - 文案运行时
+   * @returns 没有冲突时为 `null`
+   */
+  view(formFields: readonly FormFieldConfig[], i18n?: ModelI18n): EntityWriteConflictView | null {
+    const conflict = this.#conflict;
+    if (!conflict) return null;
+    const empty = modelText('detail.conflict.empty', undefined, i18n);
+    const fields = conflict.fields.map(item => {
+      const config = formFields.find(candidate => candidate.field === item.field);
+      const format = (value: unknown): string =>
+        formatEntityFieldValue(config?.type ?? 'string', value, config?.format) || empty;
+      return {
+        field: item.field,
+        displayName: config?.displayName ?? item.field,
+        original: format(item.baseline),
+        current: format(item.current),
+        mine: format(item.mine),
+        choice: this.#choices.get(item.field) ?? null
+      };
+    });
+    const pending = fields.filter(field => field.choice === null);
+    return {
+      title: modelText('detail.conflict.title', undefined, i18n),
+      fields,
+      pendingCount: pending.length,
+      pendingMessage: pending.length > 0 ? modelText('detail.conflict.pending', { count: pending.length }, i18n) : '',
+      canSave: pending.length === 0,
+      firstPendingField: pending[0]?.field ?? null,
+      labels: {
+        original: modelText('detail.conflict.original', undefined, i18n),
+        current: modelText('detail.conflict.current', undefined, i18n),
+        mine: modelText('detail.conflict.mine', undefined, i18n),
+        keepCurrent: modelText('detail.conflict.keepCurrent', undefined, i18n),
+        useMine: modelText('detail.conflict.useMine', undefined, i18n)
+      }
+    };
+  }
+
+  /**
+   * 带前置条件保存
+   *
+   * @returns 见 {@link EntityWriteOutcome}；冲突还没全部选定时直接回 `conflict`，不发写
+   *
+   * @remarks
+   * 有冲突时先把选择落到实体上：「保留当前值」把字段改回拒绝时读到的值，「使用我的修改」不动；
+   * 基线换成拒绝时读到的整条记录。两种都还走同一条前置条件，所以选定之后记录又被改了会再次被拒，不会静默覆盖。
+   */
+  async save(): Promise<EntityWriteOutcome> {
+    if (!this.canSave) return { kind: 'conflict' };
+    this.#applyChoices();
+    try {
+      await this.#write();
+    } catch (error) {
+      return this.#reject(error);
+    }
+    this.#conflict = null;
+    this.#choices.clear();
+    if (this.#baseline) this.#baseline = baselineOf(this.#entity);
+    return { kind: 'saved' };
+  }
+
+  /** 把冲突区的选择落到实体上，基线前移到拒绝时读到的记录 */
+  #applyChoices(): void {
+    const conflict = this.#conflict;
+    if (!conflict) return;
+    const target = this.#entity as Record<string, unknown>;
+    for (const item of conflict.fields) {
+      if (this.#choices.get(item.field) === 'current') target[item.field] = item.current;
+    }
+    this.#baseline = conflict.current;
+  }
+
+  /**
+   * 发出这次写
+   *
+   * @remarks
+   * 没启用提交能力时同步调实体自带的 `save()`，不先等一轮：保存的时点与没有本功能时逐字一致。
+   */
+  #write(): Promise<unknown> {
+    const expected = this.#expected;
+    if (!expected) return (this.#entity as SavableEntity).save();
+    return expected.then(expectedBranch =>
+      this.#rxdb.entityManager.save(this.#entity as never, {
+        expectedBranch,
+        baselines: this.#baseline ? new Map([[this.#entity, this.#baseline]]) : undefined
+      })
+    );
+  }
+
+  /** 拒绝分流：本条记录的基线已变进入冲突选择，其余原样交回 */
+  #reject(error: unknown): EntityWriteOutcome {
+    const id = (this.#entity as { id?: unknown }).id;
+    const conflict =
+      isRecordBaselineChangedError(error) ?
+        error.conflicts.find(item => item.entityId === id && item.reason === 'changed')
+      : undefined;
+    if (!conflict?.current) return { kind: 'rejected', error };
+    const fields = new Set(conflict.fields.map(field => field.field));
+    for (const field of [...this.#choices.keys()]) if (!fields.has(field)) this.#choices.delete(field);
+    this.#conflict = { fields: conflict.fields, current: conflict.current };
+    return { kind: 'conflict' };
+  }
+}

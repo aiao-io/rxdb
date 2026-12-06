@@ -19,6 +19,8 @@ import type {
   DetailTableTab,
   EntityFormData,
   EntityInstance,
+  EntityWriteConflictChoice,
+  EntityWriteOutcome,
   FormFieldChangeEvent,
   FormFieldConfig,
   FormMode,
@@ -31,6 +33,7 @@ import {
   buildFormFields,
   createEntityDirtyTracker,
   entityToFormData,
+  EntityWriteGuard,
   formDataToEntityChanges,
   formatEntitySaveError,
   localizeEntityFormFields,
@@ -47,6 +50,7 @@ import { ENTITY_DIALOG_CONTEXT } from '../entity-dialog/dialog-context';
 import EntityDialog from '../entity-dialog/EntityDialog.vue';
 import EntityForm from '../entity-form/EntityForm.vue';
 import EntityList from '../entity-list/EntityList.vue';
+import EntityWriteConflict from './EntityWriteConflict.vue';
 
 let nextDetailId = 0;
 
@@ -306,6 +310,43 @@ const formFieldsValue = computed<FormFieldConfig[]>(() => {
   return fields.map(f => (f.field in fixed ? { ...f, readonly: true } : f));
 });
 
+/**
+ * 写入守卫（US-547）：实例加载出来、草稿建出来的那一刻记下预期分支与基线，保存一律经它带前置条件。
+ * 实例与草稿换了就换一个守卫，旧的冲突现场随之作废。
+ */
+const editGuard = computed(() => {
+  const inst = entityInstance.value;
+  const database = rxdb.value;
+  return database && inst ? new EntityWriteGuard(database, inst, 'edit') : null;
+});
+const draftGuard = computed(() => {
+  const draft = draftEntity.value;
+  return draftDatabase && draft ? new EntityWriteGuard(draftDatabase, draft, 'create') : null;
+});
+/** 守卫是可变对象：选定、被拒之后递增，冲突区随之重算 */
+const conflictRevision = ref(0);
+/** 写入冲突区：没有冲突时为 `null` */
+const conflictView = computed(() => {
+  void conflictRevision.value;
+  const guard = isCreateMode.value ? draftGuard.value : editGuard.value;
+  return guard?.view(formFieldsValue.value, modelI18n) ?? null;
+});
+/** 还有冲突字段待选：保存不可用 */
+const conflictPending = computed(() => conflictView.value !== null && !conflictView.value.canSave);
+
+/** 冲突区里选定一个字段 */
+const chooseConflict = (field: string, choice: EntityWriteConflictChoice): void => {
+  const guard = isCreateMode.value ? draftGuard.value : editGuard.value;
+  guard?.choose(field, choice);
+  conflictRevision.value++;
+};
+
+/** 保存被拒：基线已变进入冲突区（不写错误行），其余进错误行 */
+const settleRejection = (outcome: Exclude<EntityWriteOutcome, { kind: 'saved' }>): void => {
+  saveError.value = outcome.kind === 'rejected' ? saveErrorMessage(outcome.error) : null;
+  conflictRevision.value++;
+};
+
 const formDataValue = computed<EntityFormData>(() => {
   if (isCreateMode.value) {
     // 等待数据库期间草稿尚未建出，宿主初始值先于草稿显示；其余情况界面与提交都只用 draftFormData
@@ -418,7 +459,8 @@ const onFormSubmitted = (data: EntityFormData): void => {
     return;
   }
   const inst = entityInstance.value;
-  if (!inst) {
+  const guard = editGuard.value;
+  if (!inst || !guard) {
     dirtyTracker.reset();
     emit('formSubmitted', data);
     return;
@@ -431,20 +473,18 @@ const onFormSubmitted = (data: EntityFormData): void => {
   const submitted = editFormChanges.value;
   const isCurrent = (): boolean =>
     generation === editGeneration && entityInstance.value === inst && rxdb.value === database;
-  inst
-    .save()
-    .then(() => {
-      if (!isCurrent()) return;
-      settleEditChanges(submitted);
-      dirtyTracker.reset();
-      // 先通知再关闭：对话框关闭会卸载本组件，Vue 对已卸载实例的 emit 直接丢弃，宿主就收不到这次保存。
-      emit('formSubmitted', data);
-      dialogContext?.close('saved');
-    })
-    .catch(e => {
-      if (!isCurrent()) return;
-      saveError.value = saveErrorMessage(e);
-    });
+  void guard.save().then(outcome => {
+    if (!isCurrent()) return;
+    if (outcome.kind !== 'saved') {
+      settleRejection(outcome);
+      return;
+    }
+    settleEditChanges(submitted);
+    dirtyTracker.reset();
+    // 先通知再关闭：对话框关闭会卸载本组件，Vue 对已卸载实例的 emit 直接丢弃，宿主就收不到这次保存。
+    emit('formSubmitted', data);
+    dialogContext?.close('saved');
+  });
 };
 
 const onFormCancelled = (): void => {
@@ -483,27 +523,26 @@ const onSave = (): void => {
     onValidationErrors(result);
     return;
   }
-  if (draftEntity.value) {
+  const guard = draftGuard.value;
+  if (draftEntity.value && guard) {
     syncDraftEntity();
     const draft = draftEntity.value;
     const database = rxdb.value;
     const generation = editGeneration;
     const isCurrent = (): boolean =>
       generation === editGeneration && draftEntity.value === draft && rxdb.value === database;
-    draft
-      .save()
-      .then(() => {
-        if (!isCurrent()) return;
-        draftEntity.value = null;
-        draftDatabase = undefined;
-        dirtyTracker.reset();
-        emit('formCreated', String(draft.id));
-        dialogContext?.close('saved');
-      })
-      .catch(e => {
-        if (!isCurrent()) return;
-        saveError.value = saveErrorMessage(e);
-      });
+    void guard.save().then(outcome => {
+      if (!isCurrent()) return;
+      if (outcome.kind !== 'saved') {
+        settleRejection(outcome);
+        return;
+      }
+      draftEntity.value = null;
+      draftDatabase = undefined;
+      dirtyTracker.reset();
+      emit('formCreated', String(draft.id));
+      dialogContext?.close('saved');
+    });
   } else {
     dirtyTracker.reset();
     emit('formSubmitted', merged);
@@ -633,6 +672,7 @@ defineExpose({
             :mode="formModeValue"
             :related-entity-provider="relatedEntityProviderValue"
             :show-actions="!isCreateMode && !isEditPending"
+            :submit-disabled="conflictPending"
             @field-changed="onFieldChanged"
             @form-cancelled="onFormCancelled"
             @form-submitted="onFormSubmitted"
@@ -665,6 +705,12 @@ defineExpose({
           />
         </TabsPanel>
       </Tabs>
+
+      <EntityWriteConflict
+        v-if="conflictView"
+        :view="conflictView"
+        @choose="chooseConflict"
+      />
 
       <div
         v-if="saveError !== null || loadError !== null"
@@ -699,7 +745,7 @@ defineExpose({
         <button
           v-if="isCreateMode"
           class="btn btn-primary"
-          :disabled="isCreatePending"
+          :disabled="isCreatePending || conflictPending"
           type="button"
           @click="onSave"
         >

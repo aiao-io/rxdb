@@ -550,6 +550,26 @@
         "kind": "type"
       },
       {
+        "name": "EntityWriteConflictChoice",
+        "kind": "type"
+      },
+      {
+        "name": "EntityWriteConflictField",
+        "kind": "type"
+      },
+      {
+        "name": "EntityWriteConflictView",
+        "kind": "type"
+      },
+      {
+        "name": "EntityWriteGuard",
+        "kind": "both"
+      },
+      {
+        "name": "EntityWriteOutcome",
+        "kind": "type"
+      },
+      {
         "name": "EnumEditor",
         "kind": "both"
       },
@@ -774,6 +794,10 @@
         "kind": "value"
       },
       {
+        "name": "isRecordBaselineChangedError",
+        "kind": "value"
+      },
+      {
         "name": "isRowDragEnabled",
         "kind": "value"
       },
@@ -783,6 +807,10 @@
       },
       {
         "name": "isRuleGroup",
+        "kind": "value"
+      },
+      {
+        "name": "isStaleActiveBranchError",
         "kind": "value"
       },
       {

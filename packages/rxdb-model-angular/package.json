@@ -57,7 +57,8 @@
     "@aiao/rxdb-plugin-history": "workspace:*",
     "@aiao/rxdb-test": "workspace:*",
     "@angular/compiler": "22.2.4",
-    "vitest": "4.1.11"
+    "vitest": "4.1.11",
+    "@aiao/rxdb-plugin-working-tree": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

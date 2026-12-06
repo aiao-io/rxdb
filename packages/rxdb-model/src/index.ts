@@ -18,6 +18,7 @@ export * from './entity-detail/detail-tabs.js';
 export * from './entity-detail/headless.js';
 export * from './entity-detail/interfaces.js';
 export * from './entity-detail/save-error.js';
+export * from './entity-detail/write-conflict.js';
 export * from './entity-dialog/headless.js';
 export * from './entity-table/headless.js';
 

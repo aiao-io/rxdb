@@ -2106,6 +2106,10 @@ importers:
       uuid:
         specifier: ^14.0.3
         version: 14.0.3
+    devDependencies:
+      '@aiao/rxdb-plugin-working-tree':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-working-tree
 
   packages/rxdb-model-angular:
     dependencies:
@@ -2155,6 +2159,9 @@ importers:
       '@aiao/rxdb-plugin-history':
         specifier: workspace:*
         version: link:../rxdb-plugin-history
+      '@aiao/rxdb-plugin-working-tree':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-working-tree
       '@aiao/rxdb-test':
         specifier: workspace:*
         version: link:../rxdb-test
@@ -2195,6 +2202,9 @@ importers:
       '@aiao/rxdb-plugin-history':
         specifier: workspace:*
         version: link:../rxdb-plugin-history
+      '@aiao/rxdb-plugin-working-tree':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-working-tree
       '@aiao/rxdb-react':
         specifier: workspace:*
         version: link:../rxdb-react
@@ -2238,6 +2248,9 @@ importers:
       '@aiao/rxdb-plugin-history':
         specifier: workspace:*
         version: link:../rxdb-plugin-history
+      '@aiao/rxdb-plugin-working-tree':
+        specifier: workspace:*
+        version: link:../rxdb-plugin-working-tree
       '@aiao/rxdb-test':
         specifier: workspace:*
         version: link:../rxdb-test

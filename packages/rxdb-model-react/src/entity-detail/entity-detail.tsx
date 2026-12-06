@@ -18,6 +18,8 @@ import { getEntityMetadata, RelationKind, type EntityMetadata, type EntityType, 
 import type {
   DetailTableTab,
   EntityFormData,
+  EntityWriteConflictChoice,
+  EntityWriteOutcome,
   FormFieldChangeEvent,
   FormFieldConfig,
   FormMode,
@@ -30,6 +32,7 @@ import {
   cn,
   createEntityDirtyTracker,
   entityToFormData,
+  EntityWriteGuard,
   formatEntitySaveError,
   formDataToEntityChanges,
   localizeEntityFormFields,
@@ -45,6 +48,7 @@ import { Dialog, DialogContext } from '../dialog/dialog';
 import { EntityDialog } from '../entity-dialog/entity-dialog';
 import { EntityForm, type EntityFormProps } from '../entity-form/entity-form';
 import { EntityList, type EntityInstance } from '../entity-list/entity-list';
+import { EntityWriteConflict } from './entity-write-conflict';
 import './entity-detail.css';
 
 /** 编辑目标：数据库、实体类、id、表单模式任一变化都是新目标。 */
@@ -328,6 +332,34 @@ export function EntityDetail({
   /** 取消代次：取消之后，进行中的保存迟到的结果同样不再关闭对话框或发事件。 */
   const cancelGenerationRef = useRef(0);
 
+  /**
+   * 写入守卫（US-547）：实例加载出来、草稿建出来的那一刻记下预期分支与基线，保存一律经它带前置条件。
+   * 实例与草稿换了就换一个守卫，旧的冲突现场随之作废。
+   */
+  const editGuard = useMemo(
+    () => (editTarget.rxdb && entityInstance ? new EntityWriteGuard(editTarget.rxdb, entityInstance, 'edit') : null),
+    [editTarget.rxdb, entityInstance]
+  );
+  const draftGuard = useMemo(
+    () => (draftSession ? new EntityWriteGuard(draftSession.database, draftSession.entity, 'create') : null),
+    [draftSession]
+  );
+  const writeGuard = isCreateMode ? draftGuard : editGuard;
+  /** 守卫是可变对象：选定、被拒之后递增，触发重渲染 */
+  const [, setConflictRevision] = useState(0);
+  const chooseConflict = useCallback(
+    (field: string, choice: EntityWriteConflictChoice): void => {
+      writeGuard?.choose(field, choice);
+      setConflictRevision(revision => revision + 1);
+    },
+    [writeGuard]
+  );
+  /** 保存被拒：基线已变进入冲突区（不写错误行），其余进错误行 */
+  const settleRejection = useCallback((outcome: Exclude<EntityWriteOutcome, { kind: 'saved' }>): void => {
+    setSaveError(outcome.kind === 'rejected' ? { cause: outcome.error } : null);
+    setConflictRevision(revision => revision + 1);
+  }, []);
+
   const [activeTabKey, setActiveTabKey] = useState('basic');
 
   const metadataValue = useMemo<EntityMetadata | undefined>(() => {
@@ -364,6 +396,9 @@ export function EntityDetail({
   }, [isCreateMode, isCreatePending, draftFormData, fixedFormData, entityInstance, formFieldsValue, formData]);
 
   const displayedFormErrors = formErrors ? refreshFormValidationResult(formErrors, formFieldsValue, modelI18n) : null;
+  /** 写入冲突区（US-547）：没有冲突时为 `null`；还有字段待选时保存不可用 */
+  const conflictView = writeGuard?.view(formFieldsValue, modelI18n) ?? null;
+  const conflictPending = conflictView !== null && !conflictView.canSave;
 
   /** 弹框标题。 */
   const dialogTitle = (() => {
@@ -469,7 +504,8 @@ export function EntityDetail({
         return;
       }
       const inst = entityInstance;
-      if (!inst) {
+      const guard = editGuard;
+      if (!inst || !guard) {
         dirtyTracker.reset();
         onFormSubmitted?.(data);
         return;
@@ -482,21 +518,30 @@ export function EntityDetail({
         cancels === cancelGenerationRef.current &&
         shownEditRef.current?.target === editTarget &&
         shownEditRef.current.instance === inst;
-      inst
-        .save()
-        .then(() => {
-          if (!isCurrent()) return;
-          dirtyTracker.reset();
-          // 先通知再关闭，与 Angular / Vue 同序：那两端关闭即卸载组件，之后的输出会被丢弃；三端的宿主看到同一个先后。
-          onFormSubmitted?.(data);
-          dialog?.close('saved');
-        })
-        .catch(error => {
-          if (!isCurrent()) return;
-          setSaveError({ cause: error });
-        });
+      void guard.save().then(outcome => {
+        if (!isCurrent()) return;
+        if (outcome.kind !== 'saved') {
+          settleRejection(outcome);
+          return;
+        }
+        dirtyTracker.reset();
+        // 先通知再关闭，与 Angular / Vue 同序：那两端关闭即卸载组件，之后的输出会被丢弃；三端的宿主看到同一个先后。
+        onFormSubmitted?.(data);
+        dialog?.close('saved');
+      });
     },
-    [isEditPending, isCreateMode, entityInstance, editTarget, formFieldsValue, dialog, dirtyTracker, onFormSubmitted]
+    [
+      isEditPending,
+      isCreateMode,
+      entityInstance,
+      editGuard,
+      editTarget,
+      formFieldsValue,
+      dialog,
+      dirtyTracker,
+      onFormSubmitted,
+      settleRejection
+    ]
   );
 
   /** 表单取消：作废进行中的保存，清理草稿缓存并 emit formCancelled；输入随之作废。 */
@@ -531,7 +576,7 @@ export function EntityDetail({
       handleValidationErrors(result);
       return;
     }
-    if (draftEntity) {
+    if (draftEntity && draftGuard) {
       syncDraftEntityRef.current();
       const cancels = cancelGenerationRef.current;
       // 与编辑保存同一套判据：保存期间取消、换库、草稿被换或卸载，迟到的结果属于旧草稿，
@@ -540,19 +585,17 @@ export function EntityDetail({
         cancels === cancelGenerationRef.current &&
         shownEditRef.current?.target === editTarget &&
         shownEditRef.current.draft === draftEntity;
-      draftEntity
-        .save()
-        .then(() => {
-          if (!isCurrent()) return;
-          setDraftSession(null);
-          dirtyTracker.reset();
-          onFormCreated?.(String(draftEntity.id));
-          dialog?.close('saved');
-        })
-        .catch(error => {
-          if (!isCurrent()) return;
-          setSaveError({ cause: error });
-        });
+      void draftGuard.save().then(outcome => {
+        if (!isCurrent()) return;
+        if (outcome.kind !== 'saved') {
+          settleRejection(outcome);
+          return;
+        }
+        setDraftSession(null);
+        dirtyTracker.reset();
+        onFormCreated?.(String(draftEntity.id));
+        dialog?.close('saved');
+      });
     } else {
       dirtyTracker.reset();
       onFormSubmitted?.(merged);
@@ -563,12 +606,14 @@ export function EntityDetail({
     formFieldsValue,
     formDataValue,
     draftEntity,
+    draftGuard,
     editTarget,
     dialog,
     dirtyTracker,
     onFormSubmitted,
     onFormCreated,
     handleValidationErrors,
+    settleRejection,
     modelI18n
   ]);
 
@@ -653,6 +698,7 @@ export function EntityDetail({
                   relatedEntityProvider={relatedEntityProvider}
                   relationFieldAction={relationFieldAction}
                   showActions={!isCreateMode && !isEditPending}
+                  submitDisabled={conflictPending}
                   onFieldChanged={handleFieldChanged}
                   onFormCancelled={handleFormCancelled}
                   onFormSubmitted={handleFormSubmitted}
@@ -679,6 +725,8 @@ export function EntityDetail({
           ))}
         </Tabs>
 
+        {conflictView !== null && <EntityWriteConflict view={conflictView} onChoose={chooseConflict} />}
+
         {(saveError !== null || loadError !== null) && (
           <div
             className='border-base-300 flex shrink-0 flex-col gap-1 border-t px-4 py-3 text-sm'
@@ -704,7 +752,7 @@ export function EntityDetail({
               <button
                 className='btn btn-primary'
                 data-detail-save='true'
-                disabled={isCreatePending}
+                disabled={isCreatePending || conflictPending}
                 onClick={handleSave}
                 type='button'
               >

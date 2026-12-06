@@ -1,7 +1,7 @@
 ---
 id: US-547
 title: 实体表单的写入冲突：保存被拒时保留输入，按字段并排给出原值、当前值与我的修改
-status: Backlog
+status: In Review
 priority: High
 epic: epic-010-model-driven-admin-framework
 created: 2026-12-06
@@ -61,21 +61,25 @@ tags: [domain, admin-framework, rxdb-model, entity-detail, write-conflict, tri-f
 
 | #   | 前置条件                                                                                                           | 操作                                                         | 预期结果                                                                                                                                            | 状态 |
 | --- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 1   | 三端 `EntityDetail` 编辑模式，甲、乙两个标签页都打开了同一条记录；乙先把字段 F 由 X 改成 Y1 并保存；甲把 F 改成 Y2 | 甲点保存                                                     | 保存被拒，对话框不关闭，甲的输入还在；表单出现冲突区，字段 F 并排显示「原值 X、当前值 Y1、我的修改 Y2」；库里 F 仍是 Y1                             | ⬜   |
-| 2   | 接 AC#1，冲突区里字段 F 待选                                                                                       | 甲选「使用我的修改」后保存；另做一遍：选「保留当前值」后保存 | 前一遍带新基线再保存成功，F 是 Y2，对话框关闭；后一遍 F 保持 Y1，甲在其余字段上的修改照常保存                                                       | ⬜   |
-| 3   | 甲改了两个字段 F、H，都与乙的修改冲突                                                                              | 只选定 F，不选 H                                             | 保存不可用，并指出还有一个字段待选；选定 F 不影响 H 的选择；两个都选定后保存可用                                                                    | ⬜   |
-| 4   | 接 AC#2：甲已选定，保存之前乙又把 F 改成 Y3                                                                        | 甲点保存                                                     | 再次被拒，回到冲突选择，当前值显示 Y3，甲的输入与已有的选择不丢；库里 F 仍是 Y3                                                                     | ⬜   |
-| 5   | 甲改了字段 F，乙在甲打开之后保存了另一个字段 G                                                                     | 甲点保存                                                     | 保存成功，不出现冲突区；记录里 F 是甲的值、G 是乙的值                                                                                               | ⬜   |
-| 6   | 表单打开时库在分支 A；表单打开期间库被切到分支 B。编辑与新建各一遍                                                 | 点保存                                                       | 保存被拒；提示写明原因：提交时预期的分支是 A，此刻所在的分支是 B；表单与输入原样保留，不出现冲突选择；A、B 与主干镜像上都没有这条修改，没有自动重试 | ⬜   |
-| 7   | 表单打开期间库经甲 → 乙 → 甲切换，此刻的分支标识与打开时相同，激活次数已变                                         | 点保存                                                       | 同 AC#6：被拒、保留输入、不进入冲突选择；提示写明分支在此期间被切换过，不被当作可以安全保存                                                         | ⬜   |
-| 8   | 保存因唯一键冲突、字段校验失败或没有写权限被拒                                                                     | 点保存                                                       | 沿用现有呈现（唯一键译成字段显示名，其余按原文），不进入冲突区，也不被误判成分支不符                                                                | ⬜   |
-| 9   | 冲突区出现，中文与英文界面各一遍                                                                                   | 只用键盘与读屏操作；运行 axe                                 | 焦点移到第一个待选的字段；每个字段组读出字段显示名与三个值的标签；选项可用键盘选定；中文与英文词条齐全；axe 零违规                                  | ⬜   |
-| 10  | Angular / React / Vue                                                                                              | 跑同名同断言的用例；运行三端对称检查                         | 三端结论一致，冲突区的结构、文案与 testid 一致，判定只有 `packages/rxdb-model` 无头层一份                                                           | ⬜   |
-| 11  | Admin 的 ADMIN-US-250 AC#16（同一分支两个标签页同时编辑）的三端双标签页用例                                        | 三端各跑一遍，含同字段冲突与不同字段合并                     | 后保存的一方被拒、输入保留、并排显示原值、当前值与我的修改，选定后保存成功，先保存一方的修改没有被静默覆盖；不同字段都在                            | ⬜   |
+| 1   | 三端 `EntityDetail` 编辑模式，甲、乙两个标签页都打开了同一条记录；乙先把字段 F 由 X 改成 Y1 并保存；甲把 F 改成 Y2 | 甲点保存                                                     | 保存被拒，对话框不关闭，甲的输入还在；表单出现冲突区，字段 F 并排显示「原值 X、当前值 Y1、我的修改 Y2」；库里 F 仍是 Y1                             | ✅ |
+| 2   | 接 AC#1，冲突区里字段 F 待选                                                                                       | 甲选「使用我的修改」后保存；另做一遍：选「保留当前值」后保存 | 前一遍带新基线再保存成功，F 是 Y2，对话框关闭；后一遍 F 保持 Y1，甲在其余字段上的修改照常保存                                                       | ✅ |
+| 3   | 甲改了两个字段 F、H，都与乙的修改冲突                                                                              | 只选定 F，不选 H                                             | 保存不可用，并指出还有一个字段待选；选定 F 不影响 H 的选择；两个都选定后保存可用                                                                    | ✅ |
+| 4   | 接 AC#2：甲已选定，保存之前乙又把 F 改成 Y3                                                                        | 甲点保存                                                     | 再次被拒，回到冲突选择，当前值显示 Y3，甲的输入与已有的选择不丢；库里 F 仍是 Y3                                                                     | ✅ |
+| 5   | 甲改了字段 F，乙在甲打开之后保存了另一个字段 G                                                                     | 甲点保存                                                     | 保存成功，不出现冲突区；记录里 F 是甲的值、G 是乙的值                                                                                               | ✅ |
+| 6   | 表单打开时库在分支 A；表单打开期间库被切到分支 B。编辑与新建各一遍                                                 | 点保存                                                       | 保存被拒；提示写明原因：提交时预期的分支是 A，此刻所在的分支是 B；表单与输入原样保留，不出现冲突选择；A、B 与主干镜像上都没有这条修改，没有自动重试 | ✅ |
+| 7   | 表单打开期间库经甲 → 乙 → 甲切换，此刻的分支标识与打开时相同，激活次数已变                                         | 点保存                                                       | 同 AC#6：被拒、保留输入、不进入冲突选择；提示写明分支在此期间被切换过，不被当作可以安全保存                                                         | ✅ |
+| 8   | 保存因唯一键冲突、字段校验失败或没有写权限被拒                                                                     | 点保存                                                       | 沿用现有呈现（唯一键译成字段显示名，其余按原文），不进入冲突区，也不被误判成分支不符                                                                | ✅ |
+| 9   | 冲突区出现，中文与英文界面各一遍                                                                                   | 只用键盘与读屏操作；运行 axe                                 | 焦点移到第一个待选的字段；每个字段组读出字段显示名与三个值的标签；选项可用键盘选定；中文与英文词条齐全；axe 零违规                                  | ⚠️ 焦点移到第一个待选字段、每组的字段显示名与三个值的标签、键盘可选、中英文词条已在三端组件用例断言；axe 没有接进组件用例，零违规未验 |
+| 10  | Angular / React / Vue                                                                                              | 跑同名同断言的用例；运行三端对称检查                         | 三端结论一致，冲突区的结构、文案与 testid 一致，判定只有 `packages/rxdb-model` 无头层一份                                                           | ✅ |
+| 11  | Admin 的 ADMIN-US-250 AC#16（同一分支两个标签页同时编辑）的三端双标签页用例                                        | 三端各跑一遍，含同字段冲突与不同字段合并                     | 后保存的一方被拒、输入保留、并排显示原值、当前值与我的修改，选定后保存成功，先保存一方的修改没有被静默覆盖；不同字段都在                            | ⬜ Admin 模板的三端双标签页浏览器用例，不在平台仓库内 |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：尚未实现。交付时按 AC 编号补测试文件与复验命令，AC#1～AC#10 用三端 `EntityDetail` 的真实 RxDB 组件用例（`entity-detail.real.spec.*`）关闭，AC#11 用 Admin 模板的三端浏览器用例关闭。
+验收证据：
+
+- AC#1～AC#9：三端同名同断言的真实组件用例 `rxdb-model-{react,angular,vue}/src/__tests__/entity-detail/entity-detail.write-conflict.real.spec.*`。库是内存适配器，写入前置条件能力由同目录 `testing/write-precondition-capability.ts` 装上：预期分支是一枚可切换的令牌，记录基线交给能力插件真实的 `assertWorkingTreeWritePreconditions` 判；「另一个标签页」直接改内存表里的那一行。真实后端上的落库核对由 US-333 的六后端一致性套件覆盖。复验：`pnpm nx test rxdb-model-react`、`pnpm nx test rxdb-model-angular`、`pnpm nx test rxdb-model-vue`
+- 判定与词条的无头层（带什么前置条件、拒绝怎么分流、冲突区呈现、选定后带新基线、再次被拒保留选择、分支不符的两种提示）：[`write-conflict.spec.ts`](../../../packages/rxdb-model/src/__tests__/entity-detail/write-conflict.spec.ts)，`pnpm nx test rxdb-model`
+- AC#10：判定只有 [`EntityWriteGuard`](../../../packages/rxdb-model/src/entity-detail/write-conflict.ts) 一份；三端冲突区组件结构、文案与 testid 一致（`entity-write-conflict.tsx`、`entity-write-conflict.ts`、`EntityWriteConflict.vue`），用例名与断言逐条相同。
 
 ## 技术笔记
 
@@ -84,6 +88,12 @@ tags: [domain, admin-framework, rxdb-model, entity-detail, write-conflict, tri-f
 - **预期分支不符不进入冲突选择**：它不是字段上的分歧，用户没有可选的字段值。出路（切回原分支后再保存、放弃输入）由宿主页面决定；表单只写明原因并保留输入，宿主可以经入参接管出路的呈现。
 - **词条**：新增的冲突区、字段选项与原因提示进 `packages/rxdb-model` 的消息表，中文与英文各一份，与已有的 `modelText()` 走同一条国际化路径。
 - 已有的真实 RxDB 组件用例（`rxdb-model-{react,angular,vue}/src/__tests__/entity-detail/entity-detail.real.spec.*`）是 AC#1～AC#10 的落点；双标签页用两个实例共用一个库模拟，不另起浏览器。
+
+## 公开面
+
+- `@aiao/rxdb-model`：`EntityWriteGuard(rxdb, entity, mode: 'create' | 'edit')`（`save(): Promise<EntityWriteOutcome>`、`choose(field, choice)`、`view(formFields, i18n?): EntityWriteConflictView | null`、`hasConflict`、`canSave`）；类型 `EntityWriteOutcome`（`saved` / `conflict` / `rejected`）、`EntityWriteConflictView`、`EntityWriteConflictField`、`EntityWriteConflictChoice`（`'current' | 'mine'`）；判别 `isRecordBaselineChangedError(error)`、`isStaleActiveBranchError(error)`；`formatEntitySaveError()` 增加分支不符与记录已删除的译文。库没启用提交能力时守卫同步调实体自带的 `save()`，与没有本功能时一致。
+- 三端 `EntityForm` 多一个输入 `submitDisabled`（冲突还有字段待选时保存不可用，回车也不提交），字段组带 `data-field`；`EntityDetail` 的外部 API 不变。
+- 词条（中英文）：`detail.conflict.*`、`detail.branchChanged`、`detail.branchSwitched`、`detail.recordMissing`。
 
 ## 实现文件
 
