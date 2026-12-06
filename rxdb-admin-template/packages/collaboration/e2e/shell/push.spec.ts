@@ -388,3 +388,57 @@ test('推送时本机存版本失败（注入）：不存版本、不发上传�
   await expect(badge(page)).toHaveCount(0);
   expect((await branchVersions(page, fixture, space, taskId)).versions).toHaveLength(before.versions.length + 1);
 });
+
+test('修改超过单个版本的上限（用例把上限调小，使修改需要分 3 批）：确认条写明将分 3 批推送；拆成 3 个版本后逐批上传；第二批断网时写明已推送 1 批、还剩 2 批，已上传的不重复上传、未上传的仍计入 ↑N；再推送从剩下的批次继续，云端多出 3 个版本、记录与确认条清单相同（ADMIN-US-229 AC#7）', async ({
+  page
+}) => {
+  await page.addInitScript(key => {
+    // 每个版本最多 2 项；请求上限调到只装得下一个这样的版本，一批就是一个版本
+    Object.assign(globalThis, { [key]: { 'push-max-changes': 2, 'push-max-bytes': 4096 + 1800 } });
+  }, testPointsKey);
+  const sent = uploads(page);
+  const { fixture, space, taskId } = await editorOnBranch(page, '分批');
+  const before = await branchVersions(page, fixture, space, taskId);
+  for (const name of ['批一', '批二', '批三', '批四', '批五']) await createRecord(page, '资产分类', { 分类名: name });
+  await expect(badge(page)).toHaveText('5');
+  await pushButton(page).click();
+  await expect(sheet(page)).toBeVisible();
+  await expect(sheet(page).getByTestId('push-confirm-batches')).toHaveAttribute('data-batches', '3');
+  // 第二批的上传断网：第一批照常上传
+  let uploadsSeen = 0;
+  await page.route('**/collaboration-api/workspaces/*/*/commands', async route => {
+    const body = route.request().postDataJSON() as { type?: string } | null;
+    if (body?.type !== 'upload') return route.fallback();
+    uploadsSeen += 1;
+    if (uploadsSeen >= 2) return route.abort('internetdisconnected');
+    return route.fallback();
+  });
+  const start = await round(page);
+  await sheet(page).getByTestId('push-confirm-submit').click();
+  await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(start + 1), { timeout: 60_000 });
+  const result = page.getByTestId('sync-result');
+  await expect(result).toHaveAttribute('data-kind', 'failure');
+  await expect(result).toHaveText(
+    tPattern(
+      '推送没有完成：已推送 {v0} 批，还剩 {v1} 批（{v2}）。修改都在此设备，联网后再点推送从剩下的批次继续',
+      { v2: '.+' },
+      { v0: 1, v1: 2 }
+    )
+  );
+  await page.unroute('**/collaboration-api/workspaces/*/*/commands');
+  expect((await branchVersions(page, fixture, space, taskId)).versions).toHaveLength(before.versions.length + 1);
+  await expect(badge(page)).not.toHaveCount(0);
+  const firstBatch = sent[0]!.commits;
+  await expect(await pushRound(page)).toHaveAttribute('data-kind', 'success');
+  const after = await branchVersions(page, fixture, space, taskId);
+  expect(after.versions).toHaveLength(before.versions.length + 3);
+  // 已上传的批次不重复上传：之后的上传里没有第一批的版本
+  expect(
+    sent
+      .slice(1)
+      .flatMap(item => item.commits)
+      .filter(id => firstBatch.includes(id))
+  ).toEqual([]);
+  await expect(badge(page)).toHaveCount(0);
+  await expectList(page, '资产分类', 'name', ['办公', '旧分类', '批一', '批二', '批三', '批四', '批五']);
+});

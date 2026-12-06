@@ -276,6 +276,15 @@ export type RecordChange =
     }
   | { readonly operation: 'delete'; readonly entity: string; readonly id: string };
 
+/**
+ * 写入时预期的分支（ADMIN-US-250，契约 C13，根 US-333）：分支与它的激活次数。带上时写入在落库的同一个事务里核对，库已不在这条分支、或
+ * 经甲 → 乙 → 甲切换过（激活次数变了）时整笔拒绝、什么都不写（平台抛 `StaleActiveBranchError`）。
+ */
+export interface WriteExpectation {
+  readonly branchId: string;
+  readonly activationRevision: number;
+}
+
 /** 一次本地写入的摘要（{@link TeamDatabase.onWrite}）。 */
 export interface LocalWrite {
   /** 本页写的；另一个标签页的写入经跨标签页网关转发过来时为 false */
@@ -319,8 +328,9 @@ export interface TeamDatabase {
    * 按变更写入当前分支（ADMIN-US-229 技术笔记「重放用的写入口」，ADMIN-US-273 首个交付）：新增、按字段修改与删除在同一个事务里
    * 写完，经 RxDB 写入因此进入工作树。`order` 给出实体的写入顺序（被引用的实体在前，删除按相反的顺序）。有变更的实体不在
    * `order` 里时按请求不合法拒绝（`invalid`），要改或要删的记录不在当前分支上时按记录不存在拒绝（`missing`），都是一条都不写。
+   * 带 `expected` 时按 {@link WriteExpectation} 在落库事务里核对预期分支，对不上整笔拒绝（ADMIN-US-250）。
    */
-  writeChanges(changes: readonly RecordChange[], order: readonly string[]): Promise<void>;
+  writeChanges(changes: readonly RecordChange[], order: readonly string[], expected?: WriteExpectation): Promise<void>;
   /**
    * 订阅本地写入（新建、修改、删除记录）；返回取消订阅函数。工作树没有变更流，界面靠它重读状态。监听函数收到这次写入的第一条记录与
    * 它是不是本页写的（另一个标签页的写入经跨标签页网关转发过来时 `own` 为 false），供事后核对（ADMIN-US-250 AC#9）。
@@ -490,7 +500,7 @@ function rxdbTeamDatabase(
     async readRecords(entity, ids, fields) {
       return asRecords(entity, await findByIds(rxdb, entityType(rxdb, entity), ids), fields);
     },
-    async writeChanges(changes, order) {
+    async writeChanges(changes, order, expected) {
       demand(
         changes.every(change => order.includes(change.entity)),
         'invalid',
@@ -503,7 +513,7 @@ function rxdbTeamDatabase(
       }
       // 删除按写入顺序的相反顺序：引用方先删，被引用的记录后删
       batch.remove = new Map([...batch.remove].reverse());
-      if (changes.length) await rxdb.entityManager.mutations(batch);
+      if (changes.length) await rxdb.entityManager.mutations(batch, expected ? { expectedBranch: expected } : undefined);
     },
     onWrite(listener) {
       const relay = (event: { readonly entities: readonly { entity: string; id: unknown; origin?: string }[] }) => {

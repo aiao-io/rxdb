@@ -1,0 +1,239 @@
+import { expect, test, type Page } from '@playwright/test';
+import { testPointsKey } from '../../src/client/test-points.js';
+import {
+  actionIcon,
+  bilingual,
+  branchChip,
+  createRecord,
+  directWrite,
+  entityTab,
+  expectList,
+  field,
+  fillField,
+  gate,
+  holdPullLanding,
+  mainMerger,
+  openBranch,
+  recordValue,
+  rowOf,
+  startPull,
+  t,
+  twoTabs,
+  unsavedForm,
+  writeExpectation
+} from '../support/index.js';
+
+/**
+ * 多标签页写入只落在预期的位置（ADMIN-US-250 AC#8、AC#9、AC#16，D-29，契约 C13）：两个标签页共用一个库，乙的写入在落库的同一个事务里
+ * 核对写入时预期的分支（含激活次数）与记录基线（根 US-333、US-547）。按可控时序验收：在甲的拉取、切换与「调价」→「补货」→「调价」
+ * 往返切换的各个时刻放行乙的写入，再逐分支读实际记录核对落点，不看提示是否出现。三个 Playwright 项目跑同一份文件（AC#15）。
+ */
+
+/** 页面加载之前在这个浏览器上下文的每一页挂上注入对象（直接写入与预期分支两个口子由控制器放上去）。 */
+async function offerTestPoints(page: Page) {
+  await page.context().addInitScript(key => {
+    if (!Reflect.get(globalThis, key)) Reflect.set(globalThis, key, {});
+  }, testPointsKey);
+}
+
+/** 逐分支读实际记录：在 `page` 上依次停到「调价」「补货」与「主干」，交回各自的分类名。 */
+async function landed(page: Page) {
+  const read = async () => {
+    await entityTab(page, '资产分类');
+    return page
+      .getByTestId('entity-shell')
+      .locator('canvas')
+      .first()
+      .evaluate(canvas => {
+        const table = (canvas as HTMLCanvasElement & { __vtable__?: { records?: { name?: string }[] } }).__vtable__;
+        return (table?.records ?? []).map(record => String(record.name)).sort();
+      });
+  };
+  await openBranch(page, '调价');
+  const pricing = await read();
+  await openBranch(page, '补货');
+  const restock = await read();
+  const menu = await branchChip(page);
+  await menu.click();
+  await page.getByTestId('branch-menu').locator('[data-testid="branch-menu-item"][data-branch-state="trunk"]').click();
+  await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');
+  const trunk = await read();
+  return { pricing, restock, trunk };
+}
+
+/** 两页都没有起落错位置或本机副本需要修复的遮罩。 */
+async function noMisplacedGate(...pages: Page[]) {
+  for (const page of pages) {
+    const shown = gate(page);
+    if (await shown.count()) await expect(shown).not.toHaveAttribute('data-reason', /misplaced|mirror/);
+  }
+}
+
+test('乙在受控时刻直接写入、带写入时预期的「调价」：甲开始之前写进「调价」；甲的拉取落地期间、切到「补货」之后、往返切回「调价」之后都被写入前置条件拒绝、什么都不写；各分支与主干上只有成功的那一条，没有落错位置的遮罩（AC#9）', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  await offerTestPoints(page);
+  await holdPullLanding(page, true);
+  const { other, fixture } = await twoTabs(page, 'none');
+  const merger = await mainMerger(browser, baseURL, fixture);
+  const expected = await writeExpectation(other);
+  // 甲开始操作之前
+  const before = await directWrite(other, ['写入一'], expected);
+  expect(before.rejected).toBeNull();
+  // 甲的拉取落地期间（库在主干镜像上）
+  await merger.next();
+  await startPull(page);
+  const duringPull = await directWrite(other, ['写入二'], expected);
+  expect(duringPull.rejected).toBe('StaleActiveBranchError');
+  await page.evaluate(() => (globalThis as unknown as { __releasePullLanding: () => void }).__releasePullLanding());
+  await expect(page.locator('html')).not.toHaveAttribute('data-test-point', 'pull-landing', { timeout: 30_000 });
+  // 甲切到「补货」之后
+  await openBranch(page, '补货');
+  const afterSwitch = await directWrite(other, ['写入三'], expected);
+  expect(afterSwitch.rejected).toBe('StaleActiveBranchError');
+  // 甲往返切回「调价」之后：当前分支看似没变，激活次数变了
+  await openBranch(page, '调价');
+  const afterRoundTrip = await directWrite(other, ['写入四'], expected);
+  expect(afterRoundTrip.rejected).toBe('StaleActiveBranchError');
+  await merger.close();
+  await noMisplacedGate(page, other);
+  await other.close();
+  const records = await landed(page);
+  expect(records.pricing).toEqual(['写入一', '调价上的修改']);
+  expect(records.restock).not.toContain('写入一');
+  for (const name of ['写入二', '写入三', '写入四']) {
+    expect(records.pricing).not.toContain(name);
+    expect(records.restock).not.toContain(name);
+    expect(records.trunk).not.toContain(name);
+  }
+  expect(records.trunk).not.toContain('写入一');
+});
+
+/** 乙在实体表单里点保存，交回它的结果：保存成功（对话框关闭）或被拒（对话框还在、输入保留、写明原因）。 */
+async function saveForm(page: Page, value: string): Promise<'saved' | 'rejected'> {
+  await page.getByRole('button', { name: t('保存'), exact: true }).click();
+  const dialog = page.getByRole('tab', { name: t('基本信息'), exact: true });
+  const errors = page.getByTestId('entity-detail-errors');
+  await expect(dialog.or(errors).first()).toBeVisible();
+  await expect(async () => {
+    const open = await dialog.count();
+    const failed = await errors.count();
+    expect(open === 0 || failed > 0).toBe(true);
+  }).toPass({ timeout: 15_000 });
+  if (!(await dialog.count())) return 'saved';
+  await expect(field(page, '分类名').locator('input')).toHaveValue(value);
+  return 'rejected';
+}
+
+for (const round of ['pull', 'round-trip'] as const) {
+  test(`乙的表单在甲${round === 'pull' ? '拉取' : '「调价」→「补货」→「调价」往返切换'}之前打开、之后保存：要么只落在「调价」上，要么被拒且输入原样保留并写明原因；各分支与主干上都没有落错的记录，没有落错位置的遮罩（AC#8）`, async ({
+    page,
+    browser,
+    baseURL
+  }) => {
+    test.slow();
+    await offerTestPoints(page);
+    const { other, fixture } = await twoTabs(page, 'none');
+    const name = round === 'pull' ? '乙在拉取时的' : '乙在往返时的';
+    await unsavedForm(other, name);
+    if (round === 'pull') {
+      const merger = await mainMerger(browser, baseURL, fixture);
+      await merger.next();
+      await merger.close();
+      await startPullAndFinish(page);
+    } else {
+      await openBranch(page, '补货');
+      await openBranch(page, '调价');
+    }
+    // 乙停在「调价」上（往返之后位置看似没变），没有遮罩挡着就点保存
+    if (await gate(other).count())
+      await gate(other).locator('[data-testid="space-gate-action"][data-action="switch-back"]').click();
+    const outcome = await saveForm(other, name);
+    await noMisplacedGate(page, other);
+    if (outcome === 'rejected') await expect(other.getByTestId('entity-detail-errors')).toContainText(/分支|branch/i);
+    await other.close();
+    const records = await landed(page);
+    expect(records.restock).not.toContain(name);
+    expect(records.trunk).not.toContain(name);
+    if (outcome === 'saved') expect(records.pricing).toContain(name);
+    else expect(records.pricing).not.toContain(name);
+  });
+}
+
+/** 点拉取并等它结束（不挂注入点）。 */
+async function startPullAndFinish(page: Page) {
+  const action = page.getByTestId('workbench-sync-group').getByTestId('sync-action');
+  await expect(action).toHaveAttribute('data-action', 'pull', { timeout: 30_000 });
+  const round = Number(await page.getByTestId('workbench-sync-group').getAttribute('data-sync-round'));
+  await action.click();
+  await expect(page.getByTestId('workbench-sync-group')).toHaveAttribute('data-sync-round', String(round + 1), {
+    timeout: 30_000
+  });
+}
+
+/** 打开列表里某条分类的详情（编辑者是编辑方式），不保存。 */
+async function openCategory(page: Page, name: string) {
+  await entityTab(page, '资产分类');
+  const view = await actionIcon(page, 'view-action', await rowOf(page, '资产分类', 'name', name));
+  await page.mouse.click(view.x, view.y);
+  await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toBeVisible();
+}
+
+test(
+  '同一分支上两个标签页并行编辑：不同记录各自保存成功；同一记录的不同字段都保留；同一字段改成不同的值时后保存的被拒、输入保留，表单并排给出原值、当前值与我的修改，选定后保存成功；这些记录都只在「调价」上（AC#16）',
+  bilingual,
+  async ({ page }) => {
+    test.slow();
+    await offerTestPoints(page);
+    const { other } = await twoTabs(page, 'none');
+    for (const [name, note] of [
+      ['R1', '一'],
+      ['R2', '二'],
+      ['R3', '三'],
+      ['R4', '5']
+    ] as const)
+      await createRecord(page, '资产分类', { 分类名: name, 说明: note });
+    await expectList(other, '资产分类', 'name', ['R1', 'R2', 'R3', 'R4', '调价上的修改']);
+    // （一）不同记录
+    await openCategory(page, 'R1');
+    await openCategory(other, 'R2');
+    await fillField(page, '说明', '甲改的一');
+    await fillField(other, '说明', '乙改的二');
+    expect(await saveForm(page, 'R1')).toBe('saved');
+    expect(await saveForm(other, 'R2')).toBe('saved');
+    // （二）同一记录的不同字段
+    await openCategory(page, 'R3');
+    await openCategory(other, 'R3');
+    await fillField(page, '说明', '甲改的三');
+    await fillField(other, '分类名', 'R3 乙改名');
+    expect(await saveForm(page, 'R3')).toBe('saved');
+    expect(await saveForm(other, 'R3 乙改名')).toBe('saved');
+    await expect(other.getByTestId('entity-detail-conflict')).toHaveCount(0);
+    // （三）同一字段改成不同的值
+    await openCategory(page, 'R4');
+    await openCategory(other, 'R4');
+    await fillField(page, '说明', '10');
+    await fillField(other, '说明', '20');
+    expect(await saveForm(page, 'R4')).toBe('saved');
+    await other.getByRole('button', { name: t('保存'), exact: true }).click();
+    const conflict = other.getByTestId('entity-detail-conflict');
+    await expect(conflict).toBeVisible();
+    const field = conflict.getByTestId('entity-detail-conflict-field');
+    await expect(field.getByTestId('entity-detail-conflict-original')).toHaveText('5');
+    await expect(field.getByTestId('entity-detail-conflict-current')).toHaveText('10');
+    await expect(field.getByTestId('entity-detail-conflict-mine')).toHaveText('20');
+    await field.getByTestId('entity-detail-conflict-use-mine').click();
+    await other.getByRole('button', { name: t('保存'), exact: true }).click();
+    await expect(other.getByRole('tab', { name: t('基本信息'), exact: true })).toHaveCount(0);
+    await other.close();
+    expect(await recordValue(page, '资产分类', ['name', 'R4'], '说明')).toBe('20');
+    const records = await landed(page);
+    expect(records.pricing).toEqual(['R1', 'R2', 'R3 乙改名', 'R4', '调价上的修改'].sort());
+    for (const name of ['R1', 'R2', 'R3 乙改名', 'R4']) {
+      expect(records.restock).not.toContain(name);
+      expect(records.trunk).not.toContain(name);
+    }
+  }
+);

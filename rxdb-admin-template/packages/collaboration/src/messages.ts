@@ -322,10 +322,6 @@ export const collaborationEnglish: Record<string, string> = {
   '{v0}（{v1}）': '{v0} ({v1})',
   '{v0}：{v1} → {v2}': '{v0}: {v1} → {v2}',
   '{v0} {v1}': '{v0} {v1}',
-  '修改超过单次推送的上限（{v0} 项，最多 {v1} 项），这次没有推送；修改都在此设备':
-    'The changes exceed the limit for one push ({v0} changes, at most {v1}); nothing was pushed and the changes stay on this device',
-  '修改超过单次推送的上限（约 {v0} KiB，最多 {v1} KiB），这次没有推送；修改都在此设备':
-    'The changes exceed the limit for one push (about {v0} KiB, at most {v1} KiB); nothing was pushed and the changes stay on this device',
   '推送结果未确认：{v0}。修改都在此设备，可以再推送一次':
     'The push result is unconfirmed: {v0}. The changes are on this device; you can push again',
   '推送没有完成：这条分支在另一台设备上已有新版本。修改都在此设备，可以在分支信息里「另存为新分支…」':
@@ -1167,6 +1163,13 @@ export const collaborationEnglish: Record<string, string> = {
     'Network interrupted: the request did not get through. You can retry once you are online',
   '操作没有完成：发生了未预期的错误，可以再试一次':
     'The operation did not finish because of an unexpected error. You can try again',
+  '推送没有完成：已推送 {v0} 批，还剩 {v1} 批（{v2}）。修改都在此设备，联网后再点推送从剩下的批次继续':
+    'Push not finished: {v0} batches pushed, {v1} remaining ({v2}). Your changes are safe on this device; push again once online to continue with the remaining batches',
+  '第 {v0} 批，共 {v1} 批': 'Batch {v0} of {v1}',
+  '修改超过单个版本的上限，将分 {v0} 批推送：先在此设备上拆成 {v0} 个版本，再逐批上传':
+    'Your changes exceed the limit of one version and will be pushed in {v0} batches: they are split into {v0} versions on this device first, then uploaded one batch at a time',
+  '有一条修改超过单次推送的上限（约 {v0} KiB，最多 {v1} KiB），这次没有推送；修改都在此设备':
+    'One change exceeds the push limit (about {v0} KiB, at most {v1} KiB). Nothing was pushed; your changes are safe on this device',
   '服务端没有收到上次的{v0}：修改仍在这条分支上，这次照常发出':
     'The server never received the last {v0}. Your changes are still on this branch, and this request goes ahead',
   '这条分支的更新结果还没确认：先在「我的修改」页的需要处理里确认结果或重试':

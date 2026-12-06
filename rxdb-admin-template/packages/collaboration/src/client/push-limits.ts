@@ -7,6 +7,7 @@
  */
 import { requestBodyLimit } from '../commit.js';
 import { maxChanges } from '../records.js';
+import { testLimit } from './test-points.js';
 import { tx } from './translate.js';
 
 /** 单个版本的两条上限。 */
@@ -20,28 +21,68 @@ export interface PushLimits {
 /** 生产里的上限：10000 项变更、4 MiB。 */
 export const pushLimits: PushLimits = { changes: maxChanges, bytes: requestBodyLimit };
 
+/** 此刻生效的上限：生产里是 {@link pushLimits}，用例可经测试时限 `push-max-changes`、`push-max-bytes` 调小（ADMIN-US-229 AC#7）。 */
+export function currentPushLimits(): PushLimits {
+  return {
+    changes: testLimit('push-max-changes', pushLimits.changes),
+    bytes: testLimit('push-max-bytes', pushLimits.bytes)
+  };
+}
+
+/**
+ * 存版本时交给平台的拆分上限（根 US-324）：每个版本最多 `changes` 项、变更单元合计不超过请求上限减去信封。
+ *
+ * @param limits - 上限
+ * @returns 平台 `commit()` 的 `limit`
+ */
+export function commitLimit(limits: PushLimits): { readonly maxEntries: number; readonly maxBytes: number } {
+  return { maxEntries: limits.changes, maxBytes: limits.bytes - envelopeBytes };
+}
+
+/**
+ * 工作树要拆成几个版本（ADMIN-US-229 AC#7，确认条写明「将分 n 批推送」）：按明细的先后贪心装箱，每批不超过两条上限，口径与平台的
+ * 拆分相同（条数，以及单元按 UTF-8 JSON 估算的字节数）。
+ *
+ * @param entries - 工作树明细
+ * @param limits - 上限
+ * @returns 批数；没有明细时为 0
+ */
+export function batchCount(entries: readonly unknown[], limits: PushLimits): number {
+  const { maxEntries, maxBytes } = commitLimit(limits);
+  let batches = entries.length ? 1 : 0;
+  let count = 0;
+  let bytes = 0;
+  for (const entry of entries) {
+    const size = utf8.encode(JSON.stringify(entry)).length;
+    if (count + 1 > maxEntries || bytes + size > maxBytes) {
+      batches += 1;
+      count = 0;
+      bytes = 0;
+    }
+    count += 1;
+    bytes += size;
+  }
+  return batches;
+}
+
 /** 请求信封与版本头的预留字节，与 `uploadChunk()` 的信封同值。 */
 const envelopeBytes = 4096;
 const utf8 = new TextEncoder();
 
 /**
- * 工作树能否存成一个可上传的版本。
+ * 工作树能否拆成可上传的版本（ADMIN-US-229 AC#7 起超限的修改按上限拆成几批）：只有单条修改本身就超过单个版本的字节上限时拆不开，
+ * 在存版本之前拦下。
  *
  * @param entries - 工作树明细（`diff()` 的条目）
  * @param limits - 上限
- * @returns 超限时为已翻译的原因；不超限为 null
+ * @returns 拆不开时为已翻译的原因；拆得开为 null
  */
 export function oversizeReason(entries: readonly unknown[], limits: PushLimits): string | null {
-  if (entries.length > limits.changes)
-    return tx('修改超过单次推送的上限（{v0} 项，最多 {v1} 项），这次没有推送；修改都在此设备', {
-      v0: entries.length,
-      v1: limits.changes
-    });
-  let bytes = envelopeBytes;
-  for (const entry of entries) bytes += utf8.encode(JSON.stringify(entry)).length + 1;
-  if (bytes <= limits.bytes) return null;
-  return tx('修改超过单次推送的上限（约 {v0} KiB，最多 {v1} KiB），这次没有推送；修改都在此设备', {
-    v0: Math.ceil(bytes / 1024),
-    v1: Math.floor(limits.bytes / 1024)
+  const { maxBytes } = commitLimit(limits);
+  const largest = Math.max(0, ...entries.map(entry => utf8.encode(JSON.stringify(entry)).length));
+  if (largest <= maxBytes) return null;
+  return tx('有一条修改超过单次推送的上限（约 {v0} KiB，最多 {v1} KiB），这次没有推送；修改都在此设备', {
+    v0: Math.ceil(largest / 1024),
+    v1: Math.floor(maxBytes / 1024)
   });
 }

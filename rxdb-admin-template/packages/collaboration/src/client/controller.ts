@@ -111,7 +111,7 @@ import {
   type TaskView,
   type TeamOpener
 } from './team-tasks.js';
-import { offerTestWrite, type TestWriteResult } from './test-points.js';
+import { offerTestWrite, type TestWriteExpectation, type TestWriteResult } from './test-points.js';
 import { tx } from './translate.js';
 import { VersionFacts, type VersionFact } from './version-facts.js';
 import { WorkspaceFeed, type FeedStatus } from './workspace-feed.js';
@@ -477,6 +477,11 @@ export class CollaborationController extends EventTarget {
   snapshot: WorkspaceSummary | null = null;
   /** 当前打开的团队任务：团队库已切到它的分支，编辑界面读写它。 */
   task: TaskView | null = null;
+  /**
+   * 推送这一轮逐批上传的进度（ADMIN-US-229 AC#7）：已传上去与这一轮要传的版本数；还没推送过时为 null。中途失败时保留，结果提示据此写明
+   * 已推送几批、还剩几批。
+   */
+  uploadProgress: { readonly done: number; readonly total: number } | null = null;
   /** 离线冷启动时按缓存授权恢复出的可解锁任务。 */
   offlineDrafts: TaskEntry[] = [];
   /**
@@ -543,7 +548,10 @@ export class CollaborationController extends EventTarget {
     this.tasks = new TeamTasks(ledger, open, coordinate, repairs);
     this.spaceLocksMissing = coordinate === browserSpaceLock && !spaceLocksSupported();
     this.tasks.onSpace(event => void this.onSpaceEvent(event).catch(error => this.failure(error)));
-    offerTestWrite((entity, records) => this.directWrite(entity, records));
+    offerTestWrite(
+      (entity, records, expected) => this.directWrite(entity, records, expected),
+      () => this.writeExpectation()
+    );
     this.api = new CollaborationApi(
       base,
       async () => {
@@ -3599,11 +3607,18 @@ export class CollaborationController extends EventTarget {
     const epoch = this.tasks.epoch;
     const viewEpoch = this.generation;
     await this.current(this.refresh(), viewEpoch);
+    // 逐批上传的进度（ADMIN-US-229 AC#7）：这一轮开始时还没传上去的版本数，每传完一批加上这批的版本数
+    const pending = await this.tasks.database?.tree.exportCommits({ afterCommitId: this.task.remoteHead });
+    this.uploadProgress = { done: 0, total: pending?.commits.length ?? 0 };
     for (;;) {
       this.tasks.assert(context, epoch);
       const next = await this.current(this.tasks.nextUpload(context), viewEpoch);
       if (!next) break;
       const result = await this.sendTracked(workspace, context, next, confirmExpired, viewEpoch);
+      this.uploadProgress = {
+        done: this.uploadProgress.done + next.commits.length,
+        total: Math.max(this.uploadProgress.total, this.uploadProgress.done + next.commits.length)
+      };
       const head = result?.['head'];
       demand(typeof head === 'string', 'invalid', '推送回执缺少版本');
       this.task = await this.current(this.tasks.acknowledge(context, next.upload.operationId, head, epoch), viewEpoch);
@@ -3810,11 +3825,13 @@ export class CollaborationController extends EventTarget {
   }
   /**
    * 测试注入的直接写入（{@link offerTestWrite}，ADMIN-US-250 AC#7、AC#9）：不经界面与遮罩，按实体名与字段值在打开着的库里各写一条记录，
-   * 写入前后各记下本页记住的分支，并读库里的真实位置，供用例核对「落在记住的分支上，或者被发现」。
+   * 写入前后各记下本页记住的分支，并读库里的真实位置，供用例核对落点。带预期分支时按它在落库边界内核对（根 US-333，C13）：被拒时
+   * 什么都没写，交回平台错误的名字。
    */
   private async directWrite(
     entity: string,
-    records: readonly Readonly<Record<string, Value>>[]
+    records: readonly Readonly<Record<string, Value>>[],
+    expected?: TestWriteExpectation
   ): Promise<TestWriteResult> {
     const database = this.tasks.database;
     demand(database, 'missing', '先打开分支');
@@ -3825,19 +3842,38 @@ export class CollaborationController extends EventTarget {
       id: crypto.randomUUID(),
       fields
     }));
-    await database.writeChanges(changes, [entity]);
+    const rejected = await database.writeChanges(changes, [entity], expected).then(
+      () => null,
+      (error: unknown) => {
+        if (expected && error instanceof Error && error.name === 'StaleActiveBranchError') return error.name;
+        throw error;
+      }
+    );
     const { branchId } = await database.tree.status();
     const result = {
       ids: changes.map(change => change.id),
       before,
       after: this.task?.branchId ?? null,
-      landed: branchId
+      landed: branchId,
+      rejected
     };
+    if (rejected) return result;
     // 绕过界面的写入照样核对落点：本页正在执行自己的动作（跟随、切换）时界面的写入监听不核对（那期间的写入是动作自己写的），这里不受此限
     const first = changes[0];
     if (first) this.ownWrite = { own: true, entity, id: first.id };
     await this.misplaced();
     return result;
+  }
+  /**
+   * 此刻本页记住的位置作为写入时的预期分支（测试注入点 `expected`，ADMIN-US-250 AC#9）：打开着的平台分支与库里它此刻的激活次数；库已不在
+   * 本页记住的分支上时交回本页记住的分支与 -1（之后的写入按预期分支不符被拒）。没有打开分支时为 null。
+   */
+  private async writeExpectation(): Promise<TestWriteExpectation | null> {
+    const database = this.tasks.database;
+    const branchId = this.task?.branchId;
+    if (!database || !branchId) return null;
+    const status = await database.tree.status();
+    return { branchId, activationRevision: status.branchId === branchId ? status.activationRevision : -1 };
   }
   /**
    * 落点的事后核对（ADMIN-US-250 AC#9）：本页界面写入之后读库的真实位置，与本页记住的分支不同说明这次保存落错了地方——

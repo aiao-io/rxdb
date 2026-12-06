@@ -1,6 +1,6 @@
 import type { CommitImportResult, WorkingTreeRestoreResult } from '@aiao/rxdb-plugin-working-tree';
 import { serializeCommitExchangeRecord, type CommitExchangeRecord } from '@aiao/rxdb-plugin-working-tree/exchange';
-import { commitBatchLimit, parseCommits, requestBodyLimit } from '../commit.js';
+import { commitBatchLimit, parseCommits } from '../commit.js';
 import {
   CollaborationError,
   demand,
@@ -70,6 +70,7 @@ import {
   type TaskLedger
 } from './task-ledger.js';
 import type { RecordChange, TeamDatabase, TeamScope, TreeLogEntry, TreeStatus } from './team-database.js';
+import { commitLimit, currentPushLimits } from './push-limits.js';
 import { reachTestPoint, testLimit } from './test-points.js';
 import { tx } from './translate.js';
 import { writeOrder } from './write-order.js';
@@ -819,10 +820,12 @@ export class TeamTasks {
       const database = this.databaseOf(context);
       if (captured.entryCount === 0) return { kind: 'empty' as const };
       await reachTestPoint('push-commit');
+      // 超过单个版本的上限时由平台按序拆成几个连续版本（根 US-324，ADMIN-US-229 AC#7），每个都单独可上传
       const result = await database.tree.commit(message, {
         ...credentials(captured),
         authorId: context.userId,
-        operationId: crypto.randomUUID()
+        operationId: crypto.randomUUID(),
+        limit: commitLimit(currentPushLimits())
       });
       return result.ok ? { kind: 'committed' as const, commitId: result.commitId } : { kind: 'stale' as const };
     });
@@ -2936,9 +2939,11 @@ function successionChain(commits: readonly CommitExchangeRecord[]): Commit[] {
 function uploadChunk(commits: readonly CommitExchangeRecord[]): CommitExchangeRecord[] {
   const chunk: CommitExchangeRecord[] = [];
   let bytes = envelopeBytes;
+  // 请求上限与存版本时的拆分同一个口径（用例可经测试时限调小，ADMIN-US-229 AC#7）
+  const limit = currentPushLimits().bytes;
   for (const commit of commits.slice(0, commitBatchLimit)) {
     bytes += utf8.encode(JSON.stringify(serializeCommitExchangeRecord(commit))).length + 1;
-    if (bytes > requestBodyLimit) break;
+    if (bytes > limit) break;
     chunk.push(commit);
   }
   demand(chunk.length, 'limit', '请求不能超过 4 MiB');

@@ -33,8 +33,9 @@ export type TestPoint =
 /**
  * 内核里可由用例调小的时限与上限：页面加载之前在 {@link testPointsKey} 的对象上以同名的键挂一个正数。
  * - `pull-stall-ms`：拉取时一页版本下载多久没有进展就按中途失败结束（ADMIN-US-250 AC#13）。
+ * - `push-max-changes`、`push-max-bytes`：单个版本最多多少项变更、多少字节（ADMIN-US-229 AC#7：调小之后修改要分几批推送）。
  */
-export type TestLimit = 'pull-stall-ms';
+export type TestLimit = 'pull-stall-ms' | 'push-max-changes' | 'push-max-bytes';
 
 /**
  * 走到一个测试注入点：页面上挂了同名的函数时调用它并等它结束，没有挂就立即结束。
@@ -70,18 +71,35 @@ export interface TestWriteResult {
   readonly after: string | null;
   /** 写入之后库里的真实位置 */
   readonly landed: string;
+  /** 带了预期分支、被落库边界内的核对拒绝时是平台错误的名字（什么都没写，`ids` 里的记录不存在）；写进去了为 null */
+  readonly rejected: string | null;
+}
+
+/** 写入时预期的分支（同 `team-database.ts` 的 `WriteExpectation`，这里不引用它，免得注入点依赖团队库）。 */
+export interface TestWriteExpectation {
+  readonly branchId: string;
+  readonly activationRevision: number;
 }
 
 /**
  * 把「直接写入」交给用例：页面加载之前挂了 {@link testPointsKey} 的对象时，在它的 `write` 键上放一个函数，用例（`page.evaluate`）调它按实体名与
  * 字段值各写一条记录，不经界面、不经遮罩的任何拦截（ADMIN-US-250 AC#7、AC#9：模拟绕过界面的写入与停在主干镜像上的本机修改）。
- * 生产页面没有挂那个对象，什么都不放。
+ * 第三个参数是写入时预期的分支（先在 `expected` 键上取得）：带上时写入在落库边界内核对它（根 US-333），对不上整笔拒绝、交回
+ * `rejected`。生产页面没有挂那个对象，什么都不放。
  *
  * @param write - 按实体名与各条记录的字段值写入的函数
+ * @param expected - 交回此刻本页记住的位置作为预期分支的函数
  */
 export function offerTestWrite(
-  write: (entity: string, records: readonly Readonly<Record<string, Value>>[]) => Promise<TestWriteResult>
+  write: (
+    entity: string,
+    records: readonly Readonly<Record<string, Value>>[],
+    expected?: TestWriteExpectation
+  ) => Promise<TestWriteResult>,
+  expected: () => Promise<TestWriteExpectation | null>
 ): void {
   const points: unknown = Reflect.get(globalThis, testPointsKey);
-  if (typeof points === 'object' && points !== null) Reflect.set(points, 'write', write);
+  if (typeof points !== 'object' || points === null) return;
+  Reflect.set(points, 'write', write);
+  Reflect.set(points, 'expected', expected);
 }

@@ -72,7 +72,7 @@ import { commandName, operationIdOf, uncertainItem } from './pending-requests.js
 import { foldPending, type PendingRow, type PendingUnit } from './pending-rows.js';
 import type { PullSummary } from './pull-summary.js';
 import { confirmPush, pushSummary, type PushConfirmInput } from './push-confirm.js';
-import { oversizeReason, pushLimits, type PushLimits } from './push-limits.js';
+import { batchCount, currentPushLimits, oversizeReason, type PushLimits } from './push-limits.js';
 import { authSession, type AuthSession } from './session.js';
 import { shellLocation, type ShellLocationSignal } from './shell-location.js';
 import { takeGotoPush, unpushedBranches } from './sign-out-confirm.js';
@@ -109,6 +109,7 @@ export const syncWorkbenchKeys = [
   'online',
   'session',
   'running',
+  'uploadProgress',
   'round',
   'pushable',
   'pushableByEntity',
@@ -251,6 +252,10 @@ export interface SyncWorkbenchState {
   readonly online: boolean;
   readonly session: 'active' | 'expired';
   readonly running: SyncCommand | null;
+  /**
+   * 推送进行中逐批上传的进度（ADMIN-US-229 AC#7）：这一轮要传几批、已传几批；只有一批或不在推送时为 null
+   */
+  readonly uploadProgress: { readonly done: number; readonly total: number } | null;
   /** 已结束的轮数（推送或拉取，成功或失败），每个标签页从 0 起 */
   readonly round: number;
   /** ↑N：当前分支尚未推送的修改涉及的记录数，同一条记录计 1 */
@@ -790,7 +795,7 @@ export class SyncWorkbench {
     if (!(await this.#saved(controller))) return 'blocked';
     const database = controller.teamDatabase();
     if (!database || !controller.task) return 'blocked';
-    const rows = await this.#pushableRows(controller, database);
+    const rows = (await this.#pushableRows(controller, database))?.rows;
     if (!rows) return 'done';
     if (!rows.length) return 'blocked';
     const message = request.message.trim() || pushSummary(rows);
@@ -1125,7 +1130,7 @@ export class SyncWorkbench {
     if (main.action === 'merge-to-main') return this.#mergeOnce(controller, task, database, notice);
     const pushing = main.action === 'push-and-submit' || main.action === 'push-and-request-merge';
     const captured = await database.tree.status();
-    const rows = pushing ? await this.#pushableRows(controller, database) : [];
+    const rows = pushing ? (await this.#pushableRows(controller, database))?.rows : [];
     if (!rows) return submitStopped;
     const draft = main.prId ? data.prs.find(pr => pr.id === main.prId) : undefined;
     const head = cloudHead(controller, task);
@@ -1236,12 +1241,14 @@ export class SyncWorkbench {
     const task = controller.task;
     if (!database || !task) return false;
     const captured = await database.tree.status();
-    const rows = await this.#pushableRows(controller, database);
+    const pushable = await this.#pushableRows(controller, database);
+    const rows = pushable?.rows;
     if (!rows?.length) return false;
     const expired = controller.uploadExpired();
     this.#confirming = true;
     const answer = await (this.#deps.confirmPush ?? confirmPush)({
       rows,
+      batches: pushable?.batches,
       branchName: task.name,
       schema: controller.schema(),
       messageLocked: captured.entryCount === 0,
@@ -1257,10 +1264,14 @@ export class SyncWorkbench {
    * 推送前读待推送清单：超过单个版本的上限时在存版本之前拦下（计一轮失败），返回 undefined。
    * @returns 待推送清单（一条记录一行）
    */
-  async #pushableRows(controller: CollaborationController, database: TeamDatabase): Promise<PendingRow[] | undefined> {
+  async #pushableRows(
+    controller: CollaborationController,
+    database: TeamDatabase
+  ): Promise<{ rows: PendingRow[]; batches: number } | undefined> {
     const { entries } = await database.tree.diff();
-    const tooLarge = oversizeReason(entries, this.#deps.limits ?? pushLimits);
-    if (!tooLarge) return readPending(controller);
+    const limits = this.#deps.limits ?? currentPushLimits();
+    const tooLarge = oversizeReason(entries, limits);
+    if (!tooLarge) return { rows: await readPending(controller), batches: batchCount(entries, limits) };
     await this.#run('push', () => Promise.reject(new CollaborationError('limit', tooLarge)));
     return undefined;
   }
@@ -1493,7 +1504,12 @@ export class SyncWorkbench {
       }
     } catch (error) {
       if (generation === this.#generation) await controller.failure(error);
-      result = { command, kind: 'failure', message: failureMessage(command, error), branchHead: null };
+      result = {
+        command,
+        kind: 'failure',
+        message: failureMessage(command, error, command === 'push' ? controller.uploadProgress : null),
+        branchHead: null
+      };
     } finally {
       if (generation === this.#generation) this.#running = null;
     }
@@ -1937,6 +1953,7 @@ export class SyncWorkbench {
       online,
       session: sessionExpired ? 'expired' : 'active',
       running: this.#running,
+      uploadProgress: uploadProgressOf(controller, this.#running),
       round: this.#round,
       pushable: this.#pushable,
       pushableByEntity: this.#pushableByEntity,
@@ -2230,13 +2247,33 @@ export class SyncWorkbench {
   }
 }
 
+/** 推送进行中、要传不止一批时的上传进度（{@link SyncWorkbenchState.uploadProgress}）。 */
+function uploadProgressOf(
+  controller: CollaborationController | undefined,
+  running: SyncCommand | null
+): SyncWorkbenchState['uploadProgress'] {
+  const progress = controller?.uploadProgress;
+  return running === 'push' && progress && progress.total > 1 ? progress : null;
+}
+
 /**
  * 一轮失败的结果文案：原因与下一步（ADMIN-US-229 AC#6，ADMIN-US-232 改写）。原因一律是可读的说法，不出现浏览器或平台的原始消息；
  * 结果不确定写明去需要处理里确认结果或重试（D-29 起再推送不停用，发出之前先按原幂等键核对），分叉指向需要处理里的两条出路；超限只写原因。
  */
-function failureMessage(command: SyncCommand, error: unknown): string {
+function failureMessage(
+  command: SyncCommand,
+  error: unknown,
+  progress: { readonly done: number; readonly total: number } | null = null
+): string {
   const { code, message } = readableError(error);
   const reason = tx(message);
+  // 分批推送到一半断了（ADMIN-US-229 AC#7）：写明已推送几批、还剩几批，已上传的批次不重复上传
+  if (progress && progress.done > 0 && progress.done < progress.total)
+    return tx('推送没有完成：已推送 {v0} 批，还剩 {v1} 批（{v2}）。修改都在此设备，联网后再点推送从剩下的批次继续', {
+      v0: progress.done,
+      v1: progress.total - progress.done,
+      v2: reason
+    });
   if (command === 'pull') return tx('拉取没有完成：{v0}。可以再拉取一次', { v0: reason });
   if (command === 'check') return tx('检查更新没有完成：{v0}。可以再检查一次', { v0: reason });
   if (code === 'limit') return reason;

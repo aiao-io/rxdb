@@ -4081,6 +4081,36 @@ describe('多标签页的锁与跟随（ADMIN-US-250）', () => {
     expect(second).toMatchObject({ before: own, landed: restock });
     await vi.waitFor(() => expect(controller.gate).toMatchObject({ reason: 'misplaced', branchId: restock }));
   });
+  it('测试注入的直接写入带写入时预期的分支（根 US-333，C13）：库被切走、或经甲 → 乙 → 甲往返切换过（当前分支看似没变、激活次数变了）时整笔拒绝，什么都不写，不起遮罩；预期对得上时照常写进（ADMIN-US-250 AC#9）', async () => {
+    const points: Record<string, unknown> = {};
+    vi.stubGlobal(testPointsKey, points);
+    const { controller, database } = await setup();
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    await controller.createTask('补货');
+    const restock = controller.task!.branchId;
+    await controller.switchBranch('task', 0);
+    const own = controller.task!.branchId;
+    type Expectation = { branchId: string; activationRevision: number };
+    const expected = points['expected'] as () => Promise<Expectation | null>;
+    const write = points['write'] as (
+      entity: string,
+      records: readonly Record<string, string>[],
+      expected?: Expectation
+    ) => Promise<{ ids: string[]; landed: string; rejected: string | null }>;
+    const remembered = (await expected())!;
+    expect(remembered.branchId).toBe(own);
+    const ok = await write('Item', [{ name: '甲' }], remembered);
+    expect(ok).toMatchObject({ landed: own, rejected: null });
+    // 往返切换：库回到原分支，激活次数变了
+    await database.switchBranch(restock);
+    const elsewhere = await write('Item', [{ name: '乙' }], remembered);
+    expect(elsewhere).toMatchObject({ landed: restock, rejected: 'StaleActiveBranchError' });
+    await database.switchBranch(own);
+    const roundTrip = await write('Item', [{ name: '丙' }], remembered);
+    expect(roundTrip).toMatchObject({ landed: own, rejected: 'StaleActiveBranchError' });
+    expect(database.branch().entries.map(entry => entry.entityId)).toEqual(ok.ids);
+    expect(controller.gate).toBeNull();
+  });
   it('本页的写入落在主干镜像上：起本机副本需要修复的遮罩；另一个标签页转发来的写入与本页动作自己的写入不核对（ADMIN-US-250 AC#9）', async () => {
     const { controller, database } = await setup();
     await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });

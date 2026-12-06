@@ -1,5 +1,5 @@
 import { expect, type Browser, type Locator, type Page } from '@playwright/test';
-import { testPointsKey, type TestWriteResult } from '../../src/client/test-points.js';
+import { testPointsKey, type TestWriteExpectation, type TestWriteResult } from '../../src/client/test-points.js';
 import { roleFixture, type Protection, type RoleFixture } from '../fixtures.js';
 import {
   branchChip,
@@ -110,20 +110,38 @@ export async function holdPullLanding(page: Page, release: boolean) {
   );
 }
 
-/** 经测试注入点在这一页的库里各写一条分类（不经界面、不经遮罩的任何拦截），交回写入前后本页记住的分支与库里的真实位置。 */
-export async function directWrite(page: Page, names: readonly string[]): Promise<TestWriteResult> {
+/**
+ * 经测试注入点在这一页的库里各写一条分类（不经界面、不经遮罩的任何拦截），交回写入前后本页记住的分支与库里的真实位置。带 `expected`
+ * （{@link writeExpectation} 取得）时写入在落库边界内核对它（根 US-333），对不上整笔拒绝，`rejected` 是平台错误的名字。
+ */
+export async function directWrite(
+  page: Page,
+  names: readonly string[],
+  expected?: TestWriteExpectation
+): Promise<TestWriteResult> {
   return page.evaluate(
-    ({ key, names }) => {
+    ({ key, names, expected }) => {
       const points = Reflect.get(globalThis, key) as {
-        write(entity: string, records: { name: string }[]): Promise<TestWriteResult>;
+        write(entity: string, records: { name: string }[], expected?: TestWriteExpectation): Promise<TestWriteResult>;
       };
       return points.write(
         'AssetCategory',
-        names.map(name => ({ name }))
+        names.map(name => ({ name })),
+        expected ?? undefined
       );
     },
-    { key: testPointsKey, names: [...names] }
+    { key: testPointsKey, names: [...names], expected: expected ?? null }
   );
+}
+
+/** 这一页此刻记住的位置作为写入时的预期分支（测试注入点 `expected`，ADMIN-US-250 AC#9）。 */
+export async function writeExpectation(page: Page): Promise<TestWriteExpectation> {
+  const expected = await page.evaluate(key => {
+    const points = Reflect.get(globalThis, key) as { expected(): Promise<TestWriteExpectation | null> };
+    return points.expected();
+  }, testPointsKey);
+  if (!expected) throw new Error('这一页没有打开的分支');
+  return expected;
 }
 
 /** 点同步按钮的「拉取」（同步按钮还不是拉取时先检查更新），等内核停在 `pull-landing` 注入点上。 */

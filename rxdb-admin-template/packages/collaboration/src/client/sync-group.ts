@@ -160,6 +160,18 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
       node.setAttribute('aria-busy', 'true');
       node.append(element('span', '', 'loading loading-spinner loading-xs'));
     }
+    // 分批推送（ADMIN-US-229 AC#7）：正在传第几批、共几批
+    if (state.uploadProgress) {
+      const { done, total } = state.uploadProgress;
+      const progress = element(
+        'span',
+        tx('第 {v0} 批，共 {v1} 批', { v0: Math.min(done + 1, total), v1: total }),
+        'text-xs font-normal',
+        true
+      );
+      progress.dataset['testid'] = 'sync-upload-progress';
+      node.append(progress);
+    }
     if (state.pullable) node.append(countBadge('↓', state.pullable, 'sync-pullable-count'));
     if (state.pushable) node.append(countBadge('↑', state.pushable, 'sync-pushable-count'));
     if (state.action === 'check' && state.checkedAt !== null && !compact)

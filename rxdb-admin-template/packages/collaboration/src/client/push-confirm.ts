@@ -34,6 +34,8 @@ export interface PushConfirmInput {
    * 分支有审核中的变更请求：确认条写明推送会更新它——服务端在上传的同一事务里重新生成合并预览，已有的批准不再计入（ADMIN-US-262 AC#5）
    */
   readonly reviewing?: boolean;
+  /** 修改超过单个版本的上限时要拆成几批（ADMIN-US-229 AC#7）；不给或 1 时不写 */
+  readonly batches?: number;
 }
 
 /** 摘要里操作的先后：新增、修改、删除、新增后删除（与记录标识的顺序无关）。 */
@@ -97,6 +99,17 @@ export function confirmPush(input: PushConfirmInput): Promise<{ message: string 
     );
     review.dataset['testid'] = 'push-confirm-review';
     box.append(review);
+  }
+  if (input.batches && input.batches > 1) {
+    const split = element(
+      'p',
+      tx('修改超过单个版本的上限，将分 {v0} 批推送：先在此设备上拆成 {v0} 个版本，再逐批上传', { v0: input.batches }),
+      'text-sm text-info',
+      true
+    );
+    split.dataset['testid'] = 'push-confirm-batches';
+    split.dataset['batches'] = String(input.batches);
+    box.append(split);
   }
   if (input.expired) {
     const notice = element(

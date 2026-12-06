@@ -848,15 +848,21 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     expect(workbench.state.round).toBe(0);
   });
 
-  it('超过单个版本的上限：存版本之前拦下，不打开确认条，结果写明上限', async () => {
+  it('超过单个版本的条数上限（ADMIN-US-229 AC#7）：不再拦下，确认条写明将分几批推送；只有单条修改本身就超过字节上限时存版本之前拦下', async () => {
     const { workbench, controllers, confirmPush } = setup({ limits: { changes: 2, bytes: 4 * 1024 * 1024 } });
     workbench.controller();
     await enterWithEdits(controllers[0], ['a', 'b', 'c']);
     await workbench.state.push();
-    expect(confirmPush).not.toHaveBeenCalled();
-    expect(controllers[0].commitConfirmed).not.toHaveBeenCalled();
-    expect(workbench.state.lastResult).toMatchObject({ round: 1, kind: 'failure' });
-    expect(workbench.state.lastResult?.message).toContain('修改超过单次推送的上限（3 项，最多 2 项）');
+    expect(confirmPush).toHaveBeenCalledOnce();
+    expect(confirmPush.mock.calls[0][0]).toMatchObject({ batches: 2 });
+    const tiny = setup({ limits: { changes: 100, bytes: 4096 + 10 } });
+    tiny.workbench.controller();
+    await enterWithEdits(tiny.controllers[0], ['a']);
+    await tiny.workbench.state.push();
+    expect(tiny.confirmPush).not.toHaveBeenCalled();
+    expect(tiny.controllers[0].commitConfirmed).not.toHaveBeenCalled();
+    expect(tiny.workbench.state.lastResult).toMatchObject({ round: 1, kind: 'failure' });
+    expect(tiny.workbench.state.lastResult?.message).toContain('有一条修改超过单次推送的上限');
   });
 
   it('只剩上次没传完的版本：说明只读；过期的上传在确认条里确认后按原请求发送', async () => {

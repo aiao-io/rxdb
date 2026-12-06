@@ -26,7 +26,8 @@ import type {
   TeamDatabase,
   TeamScope,
   TeamWorkingTree,
-  TreeStatus
+  TreeStatus,
+  WriteExpectation
 } from './team-database.js';
 import type { ExchangeDownload, RemoteTask } from './team-tasks.js';
 
@@ -254,9 +255,12 @@ export class MemoryTeamDatabase implements TeamDatabase {
     return found;
   }
   /** 像真实库一样整批写进工作树（新增、按字段修改、删除各记一条未提交单元）并通知本地写入；实体或记录对不上时一条都不写。 */
-  async writeChanges(changes: readonly RecordChange[], order: readonly string[]) {
+  async writeChanges(changes: readonly RecordChange[], order: readonly string[], expected?: WriteExpectation) {
     if (!changes.every(change => order.includes(change.entity)))
       throw new CollaborationError('invalid', '实体不受支持');
+    // 像平台一样在落库时核对预期分支（根 US-333）：分支或激活次数对不上整笔拒绝
+    if (expected && (expected.branchId !== this.active || expected.activationRevision !== this.branch().activation))
+      throw Object.assign(new Error('stale active branch'), { name: 'StaleActiveBranchError' });
     const rows = this.rows();
     if (changes.some(change => change.operation !== 'insert' && !rows.has(change.id)))
       throw new CollaborationError('missing', '记录不存在');
