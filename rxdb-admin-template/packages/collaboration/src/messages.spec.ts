@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
-import { retiredTermsEn, retiredTermsZh } from './glossary.js';
+import { retiredTermsEn, retiredTermsZh, wordingHits } from './glossary.js';
 import { collaborationEnglish, collaborationEnMessages, collaborationZhMessages } from './messages.js';
 import { retiredTermExemptions } from './retired-term-exemptions.js';
 
@@ -155,7 +155,65 @@ function retiredEntries(catalog: Record<string, string>): string[] {
     .map(([zh]) => zh);
 }
 
+/**
+ * 读词条目录源码，把每条词条定位到「文件:行」（ADMIN-US-228 AC#2：门禁失败时指出文件与词条）。
+ *
+ * @param source - `messages.ts` 的源码
+ * @returns 目录对象里每条词条的中文键、英文值与所在行
+ */
+function catalogEntries(source: string): { key: string; value: string; line: number }[] {
+  const sourceFile = ts.createSourceFile('messages.ts', source, ts.ScriptTarget.Latest, true);
+  const entries: { key: string; value: string; line: number }[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isPropertyAssignment(node) && (ts.isStringLiteral(node.name) || ts.isIdentifier(node.name)))
+      entries.push({
+        key: node.name.text,
+        value: ts.isStringLiteral(node.initializer) ? node.initializer.text : '',
+        line: sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1
+      });
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return entries;
+}
+
+/**
+ * 词条目录的用词报告：每条含停用说法（豁免清单之外）或违反 {@link wordingHits} 两条约定的词条一行，格式为
+ * 「messages.ts:行 词条「键」：原因」。
+ *
+ * @param source - `messages.ts` 的源码
+ */
+function wordingReport(source: string): string[] {
+  return catalogEntries(source).flatMap(({ key, value, line }) => {
+    const where = `messages.ts:${line} 词条「${key}」`;
+    const retired = Object.hasOwn(retiredTermExemptions, key) ? [] : [...retiredTermsZh(key), ...retiredTermsEn(value)];
+    return [
+      ...retired.map(hit => `${where}：含停用说法「${hit.retired}」`),
+      ...wordingHits([key]).map(hit => `${where}：违反用词约定 ${hit.rule}`)
+    ];
+  });
+}
+
+const catalogSource = readFileSync(`${sourceRoot}messages.ts`, 'utf8');
+
 describe('停用词门禁（ADMIN-US-228）', () => {
+  it('门禁报告逐条写明文件、行与词条：词条目录通过；加回含停用说法或另一种写法的词条即指出它在 messages.ts 的哪一行（AC#2）', () => {
+    expect(wordingReport(catalogSource)).toEqual([]);
+    const anchor = "  'JSON 格式错误': 'Invalid JSON',\n";
+    const at = catalogSource.slice(0, catalogSource.indexOf(anchor)).split('\n').length + 1;
+    const tainted = catalogSource.replace(
+      anchor,
+      `${anchor}  新建任务并同步: 'Create a task and sync',\n  '这些修改仅在此设备': 'These changes are only on this device',\n`
+    );
+    expect(wordingReport(tainted)).toEqual([
+      `messages.ts:${at} 词条「新建任务并同步」：含停用说法「任务」`,
+      `messages.ts:${at} 词条「新建任务并同步」：含停用说法「同步」`,
+      `messages.ts:${at} 词条「新建任务并同步」：含停用说法「task」`,
+      `messages.ts:${at} 词条「新建任务并同步」：含停用说法「sync」`,
+      `messages.ts:${at + 1} 词条「这些修改仅在此设备」：违反用词约定 device-only-not-branch`
+    ]);
+  });
+
   it('目录里的词条都不含停用说法，豁免清单里登记的除外', () => {
     const offenders = retiredEntries(collaborationEnglish).filter(key => !Object.hasOwn(retiredTermExemptions, key));
     expect(offenders).toEqual([]);
