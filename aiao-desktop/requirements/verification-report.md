@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-06 更新指引候选的本机双来源隔离
+
+`main-2EYMPIV3.js` 在同一 Chromium 上验证两个隔离回环来源，通过（退出 **0**）。实际导航响应 **6/6** 与冻结入口摘要一致；文件夹、文件正文、备忘录和外观的归属与隔离检查 **14/14**。此测试阻止 Service Worker，只验证来源存储边界，不冒充线上双域、PWA 或原生／异机验收；没有上传。[请求与存储实测](evidence/2026-12-06/web-update-guidance-local-domains.json)。
+
 ## 2026-12-06 更新指引候选产品总门禁与本机冷启动
 
 固定提交 `328700ec2` 的 `main-2EYMPIV3.js` 串行产品门禁**通过**（退出 **0**），Chromium 主冒烟 **77/77**。主冒烟共 1 次组内重试，涉及 `backup-storage`。网关浏览器 **10/10**、0 跳过。同一指纹的独立 Brotli 门禁**通过**；冷启动 P95 **2773 ms**，热打开 P95 **53 ms**（各 30 次）。[逐组结果、指纹与原始样本](evidence/2026-12-06/product-verify-update-guidance-candidate.json)。仅为本机 Web 证据，不替代正式发布、原生实机或异机验收。
