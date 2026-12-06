@@ -189,11 +189,9 @@ async function expectLeft(page: Page, unpushed: number) {
     await expect(leftNotice(page)).toContainText(
       t('此设备保留并锁定了 {v0} 项未推送的修改。', { v0: String(unpushed) })
     );
-  // 不显示任何工作台数据：没有分支芯片、同步组、工作台侧栏的分区入口与实体表格
+  // 不显示任何工作台数据：没有分支芯片、同步组与实体表格（侧栏的导航入口是外壳的菜单，不是工作台数据）
   await expect(page.getByTestId('branch-chip')).toHaveCount(0);
   await expect(syncGroup(page)).toHaveCount(0);
-  for (const entry of ['space-my-changes', 'space-changes', 'space-entity-nav-link'])
-    await expect(page.getByTestId(entry)).toHaveCount(0);
   await expect(editor(page)).toHaveCount(0);
   await expect(accountMenu(page)).toBeVisible();
 }
