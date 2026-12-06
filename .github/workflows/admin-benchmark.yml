@@ -9,14 +9,6 @@ name: Admin scale benchmark
 # 触发：gh workflow run admin-benchmark.yml --ref <分支> [-f samples=200] [-f cap_tiers=10000,5000]
 # workflow_dispatch 要求默认分支上有本文件：合入默认分支之前在工作分支上验证时，临时加一个只针对该分支的 push 触发。
 on:
-  push:
-    branches: ['admin/team-page-perf']
-    paths:
-      - .github/workflows/admin-benchmark.yml
-      - rxdb-admin-template/packages/collaboration/scripts/workbench-scale-*.mjs
-      - rxdb-admin-template/packages/collaboration/src/reader.ts
-      - rxdb-admin-template/packages/collaboration/src/rows.ts
-      - rxdb-admin-template/supabase/migrations/**
   workflow_dispatch:
     inputs:
       versions:
@@ -57,7 +49,7 @@ jobs:
     env:
       TARGET_VERSIONS: ${{ inputs.versions || '50000' }}
       BENCH_SCALE_SAMPLES: ${{ inputs.samples || '200' }}
-      BENCH_SCALE_CAP_TIERS: ${{ inputs.cap_tiers || '10000,5000' }}
+      BENCH_SCALE_CAP_TIERS: ${{ inputs.cap_tiers || '10000' }}
       BENCH_SCALE_CAP_SAMPLES: ${{ inputs.cap_samples || '200' }}
       BENCH_LABEL: ${{ github.sha }} run ${{ github.run_id }}
     steps:
