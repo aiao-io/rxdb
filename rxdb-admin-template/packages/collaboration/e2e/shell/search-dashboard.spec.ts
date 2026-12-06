@@ -490,3 +490,57 @@ test(
     await expectResults(page, ['索引词一', '索引词二']);
   }
 );
+
+/** 夹具开关（`apps/react/src/e2e-fixture/`，用例构建才有）：为实体菜单「里程碑」声明 `requires: ["merge"]`。 */
+const spaceAccessFixtureKey = 'admin-e2e.space-access-fixture';
+
+test(
+  'AC#8：实体菜单「里程碑」声明了只读成员没有的合并权：它的记录与统计卡不出现在只读成员的搜索结果、命令面板与概览里，其余实体照常',
+  bilingual,
+  async ({ page, browser, baseURL, request }) => {
+    const fixture = await roleFixture(request, 0, 'none');
+    const merger = await accountContext(browser, baseURL, fixture.accounts.merger);
+    const projectId = randomUUID();
+    await mergedElsewhere(merger.page, fixture, fixture.accounts.merger.id, '起点', [
+      {
+        namespace: 'planning',
+        entity: 'Project',
+        entityId: projectId,
+        operation: 'insert',
+        patch: { name: '可见项目检索词' },
+        inversePatch: null
+      },
+      {
+        namespace: 'planning',
+        entity: 'Milestone',
+        entityId: randomUUID(),
+        operation: 'insert',
+        patch: { name: '隐藏里程碑检索词', projectId },
+        inversePatch: null
+      }
+    ]);
+    await merger.context.close();
+    await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [spaceAccessFixtureKey, 'declared']);
+    await login(page, fixture.accounts.viewer);
+    await enterWorkbench(page);
+    // 搜索：可见实体的记录照常命中，被隐藏实体的记录不出现
+    await search(page, '可见项目检索词');
+    await expectResults(page, ['可见项目检索词']);
+    await searchInput(page).fill('隐藏里程碑检索词');
+    await expect(page.getByTestId('search-state')).toContainText(t('没有找到匹配的记录'), { timeout: 30_000 });
+    await expect(results(page)).toHaveCount(0);
+    // 概览：没有「里程碑」的统计卡，「项目」照常
+    await page.getByTestId('space-dashboard').first().click();
+    await expect(metricCard(page, 'planning/Project')).toHaveAttribute('data-count', '1');
+    await expect(metricCard(page, 'planning/Milestone')).toHaveCount(0);
+    // 命令面板：数据记录分组里没有被隐藏实体的记录
+    await page.getByTestId('admin-widget-search').click();
+    await page.getByTestId('admin-palette-input').fill('可见项目检索词');
+    await expect(page.getByTestId('admin-palette-option').filter({ hasText: '可见项目检索词' })).toHaveCount(1, {
+      timeout: 30_000
+    });
+    await page.getByTestId('admin-palette-input').fill('隐藏里程碑检索词');
+    await expect(page.getByTestId('admin-palette')).toBeVisible();
+    await expect(page.getByTestId('admin-palette-option').filter({ hasText: '隐藏里程碑检索词' })).toHaveCount(0);
+  }
+);
