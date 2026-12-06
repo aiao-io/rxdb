@@ -7,13 +7,13 @@
 | 状态           | 数量 |
 | -------------- | ---: |
 | ✅ Done        |   40 |
-| 🚧 In Progress |   21 |
+| 🚧 In Progress |   22 |
 | 👀 In Review   |    4 |
-| 📝 Backlog     |   11 |
+| 📝 Backlog     |   10 |
 | 🚫 Blocked     |    5 |
 | **合计**       |   81 |
 
-## 进行中（21 条）
+## 进行中（22 条）
 
 每条末尾括号里是当前承诺 AC 的计数（候选不计），由产品门禁按故事核对；摘要只写还缺的证据与阻塞项。
 
@@ -30,6 +30,7 @@
 - [ADMIN-US-256 更新分支：把主干新版本并进仅在此设备或未送审的分支](stories/collaboration/ADMIN-US-256-update-branch-local-or-unreviewed.md)：步骤一（服务端接替登记与投影）已合入，客户端更新（步骤二至四）已实现，三端用例通过；D-29 后结果待确认时不再停用更新分支、先按原幂等键核对，AC#5、AC#6 退回待补用例；AC#9（只用键盘走完）与步骤三的超限分批未开始（✅ 6 / ⚠️ 2 / ⬜ 1）
 - [ADMIN-US-258 版本历史、对比与恢复](stories/collaboration/ADMIN-US-258-version-history-compare-restore.md)：三步都已实现（历史页的合并人、来源分支与记录数，两个版本的净差异对比，纯本机恢复，「我的修改」页的历史页签），单测、真库集成测试与三端用例通过；AC#12 有已拍板的偏差（保持现状，见故事证据）；旧用例 `collaboration.spec.ts` 的两条恢复用例待改到新入口（✅ 11 / ⚠️ 1 / ⬜ 0）
 - [ADMIN-US-263 审核一屏完成：合并条件清单、批准并合并与自动合并](stories/collaboration/ADMIN-US-263-single-screen-review-merge-checklist.md)：步骤一与步骤二已实现（服务端与客户端共用一份合并条件规则，批准由服务端归入阶段，一屏布局、合并条件清单与结论动作，三类通知），真栈三端用例通过；第 3 步（批准并合并与自动合并）已在服务端、PostgreSQL 集成层与浏览器单测层交付，AC#5、AC#6、AC#7 的其余部分与 AC#9（只用键盘与读屏）的浏览器用例已写、未运行（按 D-30 只在 React 上验收）；AC#3 场景一等 ADMIN-US-254（✅ 4 / ⚠️ 5 / ⬜ 0）
+- [ADMIN-US-248 工作台规模、配额与保留](stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)：配额、份额与用量的服务端判定与条件累加写回、部署配置校验、部署命令设置配额、「用量与配额」页与「用量接近上限」通知已实现，单测与 PostgreSQL 集成层通过，浏览器用例已写、未运行（按 D-30 只在 React 上验收）；目标规模复测（AC#1）、主干位置序号与增量下发（AC#2、AC#3）、推送确认条提示、超限的结果提示与「需要处理」条目、侧栏标记未做（✅ 0 / ⚠️ 6 / ⬜ 3）
 - [ADMIN-US-272 退出工作台与接任](stories/collaboration/ADMIN-US-272-leave-space-succession.md)：退出命令（六项俱全不变式按 D-29 只拦从有到无、名下计数、给管理员的成员离开通知）、退出确认框与接任、退出前的拦截与待确认请求核对、退出后的无权访问页已实现，单测与集成测试通过；三端浏览器用例 `e2e/shell/leave-workbench.spec.ts` 已写成待运行；账号菜单里的入口以补丁形式待合入（✅ 0 / ⚠️ 9 / ⬜ 0）
 - [ADMIN-US-233 权限变化的即时反馈](stories/collaboration/ADMIN-US-233-permission-change-feedback.md)：三端用例 permission-change、leave-workbench 大部分通过；Vue 的实时中断用例未过，AC#9 无浏览器用例（✅ 4 / ⚠️ 7 / ⬜ 0）
 - [ADMIN-US-234 只在此设备的内容：退出拦截、导出与移除](stories/collaboration/ADMIN-US-234-device-only-content-protection.md)：设备数据的导出与移除用例通过；退出拦截里先去推送的用例与 React 的持久存储申请次数、「我的修改」页详情字段数仍有失败；移除确认里「可先导出」已写明，D-29 后它是找回未推送修改的唯一出路（✅ 8 / ⚠️ 2 / ⬜ 0）
@@ -123,7 +124,7 @@
 - 🚧 [ADMIN-US-245 邀请：按角色、落地卡片一键加入](stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md)
 - 🚧 [ADMIN-US-246 实体接入工作台：声明、启动期校验与数据模式升级](stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md)
 - ⬜ [ADMIN-US-247 工作台的搜索、概览与命令面板](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)
-- ⬜ [ADMIN-US-248 工作台规模、配额与保留](stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)
+- 🚧 [ADMIN-US-248 工作台规模、配额与保留](stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)
 - 🚧 [ADMIN-US-259 审计日志](stories/collaboration/ADMIN-US-259-space-audit-log.md)
 - 🚫 [ADMIN-US-271 空间改名、归档与恢复](stories/collaboration/ADMIN-US-271-space-rename-archive-restore.md)（Blocked：D-25 不交付）
 - 🚧 [ADMIN-US-272 退出工作台与接任](stories/collaboration/ADMIN-US-272-leave-space-succession.md)

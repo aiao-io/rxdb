@@ -6,6 +6,8 @@ import {
   LucideArchiveRestore as ArchiveRestore,
   LucideBell as Bell,
   LucideBoxes as Boxes,
+  LucideDatabase as Database,
+  LucideDownload as Download,
   LucideFileDiff as FileDiff,
   LucideFlag as Flag,
   LucideFolderKanban as FolderKanban,
@@ -17,7 +19,6 @@ import {
   LucideScrollText as ScrollText,
   LucideSearch as Search,
   LucideShield as Shield,
-  LucideDownload as Download,
   LucideTags as Tags,
   LucideUserPlus as UserPlus,
   LucideUsers as Users,
@@ -153,6 +154,7 @@ const SPACE_ICONS: Record<string, AdminIcon> = {
   'user-plus': UserPlus,
   mail: Mail,
   shield: Shield,
+  database: Database,
   download: Download
 };
 

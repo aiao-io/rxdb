@@ -17,6 +17,7 @@ export type CollaborationView =
   | 'invite'
   | 'invitations'
   | 'protection'
+  | 'usage'
   | 'backup';
 
 /**

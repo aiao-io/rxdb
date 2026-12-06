@@ -1,5 +1,6 @@
 import { bindPersistentLayer } from '@ui-sdk/core';
 import { CollaborationError, type Notice } from '../model.js';
+import { quotaLimits } from '../quota-limits.js';
 import { noSpaceAccess } from '../space-features.js';
 import { auditView } from './audit-view.js';
 import { mountBranches } from './branches-view.js';
@@ -52,6 +53,7 @@ import type { TeamDatabaseFactory } from './team-database.js';
 import { invitationEntry } from './team-picker.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 import { UnsavedInput } from './unsaved-input.js';
+import { usagePage, type UsageInput } from './usage-view.js';
 import { workbenchBackupPage } from './workbench-backup.js';
 /** 挂载协作界面时的选项；三端应用传入的内容对称。 */
 /** 本页自己的独占段：遮罩立即挡住，过这么久才显出来（ADMIN-US-250）。 */
@@ -143,7 +145,9 @@ const sectionViews: Readonly<Partial<Record<SpaceSection, CollaborationView>>> =
   invitations: 'invitations',
   protection: 'protection',
   // ADMIN-US-268：工作台的备份页
-  backup: 'backup'
+  backup: 'backup',
+  // ADMIN-US-248：「用量与配额」页
+  usage: 'usage'
 };
 /** 分区对应的界面内视图；没有页面的分区按实体页。 */
 const viewOf = (section: SpaceSection): CollaborationView => sectionViews[section] ?? 'workspace';
@@ -788,6 +792,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
           search: route.search
         }),
       protection: () => protectionView(controller, perform, { navigate: path => options.route.navigate(path) }),
+      usage: () => usagePage(usageInput()),
       // 备份页（ADMIN-US-268）：导出修改清单与云端重建的说明；导出失败的原因进提示条
       backup: () =>
         workbenchBackupPage({
@@ -799,6 +804,22 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
         })
     }[view as Exclude<CollaborationView, 'workspace' | 'my-changes' | 'branches'>]();
     return { ...empty, top, main: [...landed(), content] };
+  }
+  /**
+   * 「用量与配额」页的数据（ADMIN-US-248）：团队页里的用量与配额覆盖值，加上命令入口公开配置里的部署级默认值；两样都读到之前为 null。
+   * 离线时团队页是上次读到的那一份，页面写明显示的是上次读到的值。
+   */
+  function usageInput(): UsageInput | null {
+    const data = controller.snapshot;
+    const settings = controller.quotaSettings();
+    if (!data || !settings) return null;
+    return {
+      usage: data.usage,
+      limits: quotaLimits(data, settings),
+      settings,
+      readAt: controller.readAt,
+      online: controller.online
+    };
   }
   /** 一个入口此刻可不可用：查功能权限表（ADMIN-US-242），读工作台本机库的授权快照。 */
   function allows(key: Parameters<typeof controller.feature>[0]): boolean {
@@ -915,6 +936,11 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     // 主干保护变更（ADMIN-US-243）：管理员进入「主干保护」页，其他成员留在通知页
     if (notice.kind === 'protection') {
       if (allows('protection')) view = 'protection';
+      return;
+    }
+    // 用量接近上限（ADMIN-US-248）：进入「用量与配额」页（通知只写给持有 manage 的成员）
+    if (notice.kind === 'quota-near-limit') {
+      if (allows('usage')) view = 'usage';
       return;
     }
     // 角色变更（ADMIN-US-233）与成员离开后的遗留（ADMIN-US-272，动作随 ADMIN-US-254 加上）：留在通知页

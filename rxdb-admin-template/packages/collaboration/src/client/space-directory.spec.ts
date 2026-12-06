@@ -72,7 +72,8 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       'members',
       'invite',
       'invitations',
-      'protection'
+      'protection',
+      'usage'
     ]);
     expect(deliveredSpaceRoutes.map(route => route.path)).toEqual([
       'entities',
@@ -89,7 +90,8 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       'members',
       'invite',
       'invitations',
-      'protection'
+      'protection',
+      'usage'
     ]);
     expect(spaceRoutes.filter(route => route.path.includes(':')).every(route => route.menu === null)).toBe(true);
     // 信息架构的「协作：变更请求、分支、历史、审计」：历史页只剩版本历史，审计是单独一页（ADMIN-US-259）
@@ -113,7 +115,8 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       'space-members': 'settings',
       'space-invite': 'settings',
       'space-invitations': 'settings',
-      'space-protection': 'settings'
+      'space-protection': 'settings',
+      'space-usage': 'settings'
     });
     // 每一项都带功能键（ADMIN-US-242）：设置组的四项各对应功能权限表里的一行（都要 manage），其余是浏览
     expect(Object.fromEntries(spaceRoutes.map(route => [route.path, route.feature]))).toEqual({
@@ -130,7 +133,8 @@ describe('工作台路由清单（ADMIN-US-237，D-25 改写）', () => {
       members: 'members',
       invite: 'invite',
       invitations: 'invitations',
-      protection: 'protection'
+      protection: 'protection',
+      usage: 'usage'
     });
     for (const route of spaceRoutes.filter(item => item.menu?.group === 'settings'))
       expect(spaceFeature(route.feature).requires, route.path).toEqual([['read', 'manage']]);

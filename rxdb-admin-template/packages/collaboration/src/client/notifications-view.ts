@@ -17,6 +17,7 @@ import { icon, type IconName } from './icons.js';
 import { prStatus } from './pr-view.js';
 import { protectionLevelDescriptions, protectionLevelNames } from './protection-view.js';
 import { tx } from './translate.js';
+import { byteText } from './usage-view.js';
 
 /** 变更请求类的通知（带变更请求标识）：订阅的变更请求有新动态、被提及，以及一步送审的三类。 */
 type RequestNotice = Extract<Notice, { prId: string }>;
@@ -109,6 +110,7 @@ function rowOf(
   if (notice.kind === 'protection') return protectionRow(controller, perform, open, notice);
   if (notice.kind === 'role-changed') return roleRow(controller, perform, open, notice);
   if (notice.kind === 'member-left') return memberLeftRow(controller, perform, open, notice);
+  if (notice.kind === 'quota-near-limit') return quotaRow(controller, perform, open, notice);
   return requestRow(controller, perform, open, notice);
 }
 
@@ -218,6 +220,34 @@ function protectionRow(
   text.append(title, change, meta);
   const node = row(controller, perform, notice, { icon: 'shield-check', text }, async () => open(notice));
   node.dataset['noticeKind'] = 'protection';
+  return node;
+}
+
+/**
+ * 「用量接近上限」的一行（ADMIN-US-248 AC#4）：写明哪一项、用量与配额；点开进入「用量与配额」页（挂载方按类别打开）。
+ */
+function quotaRow(
+  controller: CollaborationController,
+  perform: Perform,
+  open: (notice: Notice) => void,
+  notice: Extract<Notice, { kind: 'quota-near-limit' }>
+): HTMLButtonElement {
+  const { item, used, quota } = notice.details;
+  const text = element('span', '', 'min-w-0 flex-1 space-y-0.5');
+  text.append(
+    element('span', '用量接近上限', notice.read ? 'break-words' : 'break-words font-semibold'),
+    element(
+      'span',
+      item === 'versions' ?
+        tx('主干版本数已用 {v0} / {v1} 个版本', { v0: used, v1: quota })
+      : tx('存储已用 {v0} / {v1}', { v0: byteText(used), v1: byteText(quota) }),
+      'block text-sm',
+      true
+    ),
+    timeElement(notice.at)
+  );
+  const node = row(controller, perform, notice, { icon: 'circle-alert', text }, async () => open(notice));
+  node.dataset['noticeKind'] = 'quota-near-limit';
   return node;
 }
 

@@ -84,6 +84,20 @@ export interface WorkspaceChanges {
   receipts: Receipt[];
   /** 修订号是否前进（命令改变了状态）。 */
   revised: boolean;
+  /** 工作台用量的增量（ADMIN-US-248）：主干版本数与存储字节数；写回时累加，不覆盖并发写入的增量。 */
+  usage: { versions: number; storage: number };
+  /** 各成员分支用量的增量，以成员标识为键（ADMIN-US-248）；只列有变化的成员。 */
+  memberUsage: Record<string, { versions: number; bytes: number }>;
+}
+/** 各成员分支用量的增量：只列有变化的成员（引擎只增不减）。 */
+function memberUsageChanges(before: Workspace, after: Workspace): WorkspaceChanges['memberUsage'] {
+  const deltas: WorkspaceChanges['memberUsage'] = {};
+  for (const [id, usage] of Object.entries(after.memberUsage)) {
+    const previous = Object.hasOwn(before.memberUsage, id) ? before.memberUsage[id] : { versions: 0, bytes: 0 };
+    const delta = { versions: usage.versions - previous.versions, bytes: usage.bytes - previous.bytes };
+    if (delta.versions || delta.bytes) deltas[id] = delta;
+  }
+  return deltas;
 }
 
 /** 引擎只新增、改动行，从不删除；删除说明引擎与存储约定不一致，按内部错误处理。 */
@@ -194,6 +208,11 @@ export function stateChanges(before: Workspace, after: Workspace): WorkspaceChan
       threadId: auditThread(event)
     })),
     receipts: appended(keyed(before.receipts, after.receipts, 'receipt'), 'receipt'),
-    revised: before.revision !== after.revision
+    revised: before.revision !== after.revision,
+    usage: {
+      versions: after.usage.versions - before.usage.versions,
+      storage: after.usage.storage - before.usage.storage
+    },
+    memberUsage: memberUsageChanges(before, after)
   };
 }

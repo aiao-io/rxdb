@@ -51,6 +51,7 @@ const context: AuditContext = {
 /** 每种审计动作一条写法真实的详情（命令字段加结果，与服务端 `auditDetails()` 写下的形状相同）。 */
 const samples: Record<string, Record<string, unknown>> = {
   bootstrap: { initialAdminId: 'u-admin', protection: 'review' },
+  set_quota: { before: { versions: null, storage: null }, after: { versions: 60000, storage: null } },
   invite: {
     id: 'inv-1',
     permissions: rolePresets.editor,
@@ -266,7 +267,7 @@ describe('六个类别（ADMIN-US-259 技术笔记「类别是客户端概念」
   });
 
   it('归类：工作台是初始化、主干保护与数据模式；成员与邀请是邀请四种、角色调整与退出；进入主干是两种合并；讨论是评论四种', () => {
-    expect(auditActionsOf('workbench')).toEqual(['bootstrap', 'policy', 'schema']);
+    expect(auditActionsOf('workbench')).toEqual(['bootstrap', 'set_quota', 'policy', 'schema']);
     expect(auditActionsOf('members')).toEqual([
       'invite',
       'revoke_invite',
@@ -496,8 +497,8 @@ describe('各事件的句子（ADMIN-US-259 AC#1、AC#2）', () => {
   });
 
   it('登记表里没有的事件原样呈现：「未登记的事件」加动作名，没有类别，不丢条目', () => {
-    const unknown = describeAudit(event('set_quota', { versions: 3 }), context);
-    expect(unknown).toMatchObject({ registered: false, category: null, text: '未登记的事件 set_quota' });
+    const unknown = describeAudit(event('rename_space', { name: '新名' }), context);
+    expect(unknown).toMatchObject({ registered: false, category: null, text: '未登记的事件 rename_space' });
   });
 
   it('文案经词条表翻译：句子模板与类别名都是词条键，用户内容不经翻译；句子与改前改后之间的连接也经词条表（英文不留全角冒号）', () => {

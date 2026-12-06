@@ -57,13 +57,14 @@ describe('功能权限表（ADMIN-US-242 AC#7、AC#9）', () => {
     expect(spaceFeature('browse').requires).toEqual([['read']]);
   });
 
-  it('「设置」组在表里有四行：成员与权限、邀请成员、邀请记录、主干保护，所需权限都是 manage，菜单不出现、直达显示无权访问页（AC#9）', () => {
+  it('「设置」组在表里有五行：成员与权限、邀请成员、邀请记录、主干保护、用量与配额（ADMIN-US-248），所需权限都是 manage，菜单不出现、直达显示无权访问页（AC#9）', () => {
     const settings = spaceFeatures.filter(feature => feature.denied.kind === 'page');
     expect(settings.map(feature => [feature.key, feature.entries])).toEqual([
       ['members', ['space-members']],
       ['invite', ['space-invite']],
       ['invitations', ['space-invitations']],
-      ['protection', ['space-protection']]
+      ['protection', ['space-protection']],
+      ['usage', ['space-usage']]
     ]);
     for (const feature of settings) expect(feature.requires).toEqual([['read', 'manage']]);
     // 与对应的服务端命令及邀请投影一一对应
@@ -72,7 +73,8 @@ describe('功能权限表（ADMIN-US-242 AC#7、AC#9）', () => {
         members: ['member'],
         invite: ['invite'],
         invitations: ['invite', 'revoke_invite', 'admin_invitations'],
-        protection: ['policy']
+        protection: ['policy'],
+        usage: []
       }
     );
   });
@@ -170,7 +172,7 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
     expect(merger).toEqual(
       spaceFeatures
         .map(f => f.key)
-        .filter(key => !['dismiss-blocker', 'members', 'invite', 'invitations', 'protection'].includes(key))
+        .filter(key => !['dismiss-blocker', 'members', 'invite', 'invitations', 'protection', 'usage'].includes(key))
     );
     expect(availableFor(preset('admin'))).toEqual(spaceFeatures.map(feature => feature.key));
     // 自定义成员：有评论与合并到主干，没有写入口与批准（AC#2）

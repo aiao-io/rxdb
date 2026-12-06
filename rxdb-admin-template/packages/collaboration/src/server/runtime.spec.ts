@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CollaborationError } from '../model.js';
 import type { ErrorReport } from './monitor.js';
+import { defaultQuota } from './quota.js';
 import { collaborationRuntime, edgeEntry, nodeEntry, type CollaborationRuntime } from './runtime.js';
 
 /** 公开 anon key 的形状（载荷 role 为 anon），签名与测试无关。 */
@@ -94,16 +95,25 @@ describe('两个入口共用一份装配，只是变量名与连接池不同（A
     });
     const { handler } = build(watched, edgeEntry);
     const config = await handler(new Request('https://edge.test/admin-collaboration/config'));
-    expect(await config.json()).toEqual({ supabaseUrl: 'https://project.supabase.test', supabaseKey: anonKey });
+    // 公开配置另带部署级的配额设置（ADMIN-US-248：用量区按它显示没有覆盖时生效的配额）
+    expect(await config.json()).toEqual({
+      supabaseUrl: 'https://project.supabase.test',
+      supabaseKey: anonKey,
+      quota: defaultQuota
+    });
     expect([...read].sort()).toEqual(
       [
         'ADMIN_ALLOWED_ORIGINS',
         'ADMIN_DATABASE_URL',
         'ADMIN_ERROR_REPORT_URL',
+        'ADMIN_FIRST_LOAD_HINT_VERSIONS',
         'ADMIN_JWKS_URL',
         'ADMIN_JWT_ISSUER',
         'ADMIN_JWT_SECRET',
         'ADMIN_PUBLIC_SUPABASE_URL',
+        'ADMIN_QUOTA_MAIN_VERSIONS',
+        'ADMIN_QUOTA_MEMBER_SHARE',
+        'ADMIN_QUOTA_STORAGE_BYTES',
         'ADMIN_RELEASE',
         'SUPABASE_ANON_KEY',
         'SUPABASE_URL'

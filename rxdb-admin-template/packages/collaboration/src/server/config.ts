@@ -1,5 +1,6 @@
-import { demand } from '../model.js';
+import { demand, type QuotaSettings } from '../model.js';
 import { base64UrlJson } from './encoding.js';
+import { defaultQuota } from './quota.js';
 import { isServiceRoleUser } from './service-role.js';
 
 /** 防止部署配置误把服务端凭据暴露到浏览器的公开配置接口。 */
@@ -28,6 +29,35 @@ export function assertServiceConnection(connection: string): void {
       variables: ['ADMIN_DATABASE_URL']
     }
   );
+}
+/** 配额设置的环境变量（ADMIN-US-248 AC#8）与对应的设置项。 */
+const quotaVariables = {
+  ADMIN_QUOTA_MAIN_VERSIONS: 'versions',
+  ADMIN_QUOTA_STORAGE_BYTES: 'storage',
+  ADMIN_QUOTA_MEMBER_SHARE: 'share',
+  ADMIN_FIRST_LOAD_HINT_VERSIONS: 'historyHint'
+} as const satisfies Record<string, keyof QuotaSettings>;
+/**
+ * 命令入口启动时读取并校验配额设置（ADMIN-US-248 AC#8）：主干版本数配额 `ADMIN_QUOTA_MAIN_VERSIONS`、存储配额（字节）
+ * `ADMIN_QUOTA_STORAGE_BYTES`、每名成员的分支用量份额百分比 `ADMIN_QUOTA_MEMBER_SHARE`（1～100）与首次载入提示阈值
+ * `ADMIN_FIRST_LOAD_HINT_VERSIONS`。都是正整数（写成十进制数字）；没有给出（缺省或空串）时取部署手册写明的默认值（`quota.ts` 的
+ * `defaultQuota`）。取值不合法时抛出配置错误并在详情里指出变量名，入口不带着错误取值运行。
+ *
+ * @param env - 环境变量
+ * @returns 配额设置
+ */
+export function quotaSettings(env: Readonly<Record<string, string | undefined>>): QuotaSettings {
+  const settings: Record<keyof QuotaSettings, number> = { ...defaultQuota };
+  for (const [name, key] of Object.entries(quotaVariables) as [keyof typeof quotaVariables, keyof QuotaSettings][]) {
+    const raw = env[name];
+    if (raw === undefined || raw === '') continue;
+    const value = Number(raw);
+    const valid = /^[1-9][0-9]*$/.test(raw) && Number.isSafeInteger(value) && (key !== 'share' || value <= 100);
+    // 变量名只放在错误详情里（同 assertServiceConnection）
+    demand(valid, 'configuration', '配额设置不合法：必须是正整数，份额在 1～100 之间', { variables: [name] });
+    settings[key] = value;
+  }
+  return settings;
 }
 /** 连接串里的用户名；连接串格式不合法时为空。 */
 function connectionUser(connection: string): string {

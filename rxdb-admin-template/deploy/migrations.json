@@ -171,6 +171,15 @@
       "dataImpact": "不改已有数据：已有变更请求的三列为空；只新增列、检查约束，投影只追加列",
       "rollback": "通常不回滚。必须撤销时：投影按 202611170004 的写法 DROP 后重建（去掉末尾三列，重新 GRANT SELECT 给 authenticated），再 ALTER TABLE admin_private.prs DROP CONSTRAINT prs_auto_merge_complete 与三列；撤销后已开启的自动合并全部丢失（批准到位时不再自动合并，由有合并权的成员手动合并）",
       "forwardFix": "列 ADD COLUMN IF NOT EXISTS、约束按目录判断后才加、投影 CREATE OR REPLACE 只追加列，修正后重跑迁移即可；投影的列要改时与 src/rows.ts 的 prColumns、prOf() 与 src/server/pg-workspace.ts 的 prWrite 一起改"
+    },
+    {
+      "name": "202612070248_quota.sql",
+      "summary": "工作台的配额、用量与成员份额（ADMIN-US-248）：工作区行新增可空的配额覆盖值 quota_versions、quota_storage（检查约束 workspaces_quota_positive），只由部署命令设置、专用角色不可写；版本行 admin_workspace_versions 新增 mainline_versions、storage_bytes 并授专用角色这两列的 UPDATE；成员行新增 branch_versions、branch_bytes；存量回填（只动仍为 0 的行：主干版本数沿共享头第一父链计数，存储与成员分支用量按变更行 JSON 字节数近似）；只读投影 admin_workspaces 末尾追加四列，202611180002 的投影语句改为只在投影还没有 root 列时建",
+      "reversible": true,
+      "previousRelease": "兼容（有保留）：上一版服务端不读不写新列，用量在它运行期间不累加、配额不判定；上一版前端按列名读投影，多出的列被忽略",
+      "dataImpact": "不改已有业务数据：只新增列、约束与授权，存量回填只写新列；投影只追加列",
+      "rollback": "通常不回滚。必须撤销时：投影按 202611180002 的写法 DROP 后重建（去掉末尾四列，重新 GRANT SELECT 给 authenticated），REVOKE UPDATE (mainline_versions, storage_bytes) ON public.admin_workspace_versions FROM admin_collaboration，再删约束与六列；撤销后用量与配额覆盖值丢失，推送不再判定配额",
+      "forwardFix": "列 ADD COLUMN IF NOT EXISTS、约束按目录判断后才加、回填只动仍为 0 的行、投影 CREATE OR REPLACE 只追加列，修正后重跑迁移即可；投影的列要改时与 src/reader.ts 的 workspaceColumns 一起改，用量的写回与 src/server/pg-workspace.ts 的 publish()、memberUsage() 一起改"
     }
   ]
 }

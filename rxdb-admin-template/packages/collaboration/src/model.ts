@@ -365,7 +365,8 @@ export const noticeKinds = [
   'mentioned',
   'returned',
   'merged',
-  'auto-merge-lapsed'
+  'auto-merge-lapsed',
+  'quota-near-limit'
 ] as const;
 /** 通知的类别，见 {@link noticeKinds}。 */
 export type NoticeKind = (typeof noticeKinds)[number];
@@ -412,6 +413,50 @@ export type AutoMergeLapsedNoticeDetails = {
   readonly reason: AutoMergeLapse;
   readonly actorId: string;
 };
+/**
+ * 工作台配额里的一项（ADMIN-US-248，契约 C10）：主干版本数、存储，以及写入者本人的分支用量份额（版本数、字节数）。
+ */
+export type QuotaItem = 'versions' | 'storage' | 'member-versions' | 'member-bytes';
+/**
+ * 「用量接近上限」的详情（ADMIN-US-248 AC#4，契约 C07）：越过 80% 的那一项、越线之后的用量与生效的配额。不含业务内容。
+ */
+export type QuotaNoticeDetails = {
+  readonly item: Extract<QuotaItem, 'versions' | 'storage'>;
+  readonly used: number;
+  readonly quota: number;
+};
+/**
+ * 部署级的配额设置（ADMIN-US-248，命令入口启动时从环境读取并校验，`server/config.ts` 的 `quotaSettings()`）：主干版本数与存储（字节）
+ * 两项默认配额、每名成员分支用量份额的百分比（1～100 的整数），以及首次载入提示的主干版本数阈值。
+ */
+export interface QuotaSettings {
+  readonly versions: number;
+  readonly storage: number;
+  readonly share: number;
+  readonly historyHint: number;
+}
+/** 工作台此刻生效的上限：两项配额与每名成员的分支用量份额（版本数、字节数）。 */
+export interface QuotaLimits {
+  readonly versions: number;
+  readonly storage: number;
+  readonly memberVersions: number;
+  readonly memberBytes: number;
+}
+/** 工作区行上的配额覆盖值（由部署命令设置，ADMIN-US-248）；没有覆盖时为 null，取部署级默认值。 */
+export interface QuotaOverride {
+  versions: number | null;
+  storage: number | null;
+}
+/** 工作台的用量（ADMIN-US-248）：主干版本数（只经合并增长）与已接受版本的修改单元字节数累计。用量只增不减。 */
+export interface WorkspaceUsage {
+  versions: number;
+  storage: number;
+}
+/** 一名成员写入的分支版本的个数与字节数（ADMIN-US-248，分支用量份额按它判定）。 */
+export interface MemberUsage {
+  versions: number;
+  bytes: number;
+}
 /** 各类通知共有的字段。 */
 interface NoticeBase {
   id: string;
@@ -478,6 +523,7 @@ export type Notice =
   | (NoticeBase & { kind: 'returned'; prId: string; details: ReturnedNoticeDetails })
   | (NoticeBase & { kind: 'merged'; prId: string; details: MergedNoticeDetails })
   | (NoticeBase & { kind: 'auto-merge-lapsed'; prId: string; details: AutoMergeLapsedNoticeDetails })
+  | (NoticeBase & { kind: 'quota-near-limit'; prId: null; details: QuotaNoticeDetails })
   | (NoticeBase & { kind: 'invite-declined'; prId: null })
   | (NoticeBase & { kind: 'protection'; prId: null; details: ProtectionNoticeDetails })
   | (NoticeBase & { kind: 'role-changed'; prId: null; details: RoleNoticeDetails })
@@ -610,6 +656,12 @@ export interface Workspace {
   notifications: Notice[];
   receipts: Record<string, Receipt>;
   audit: Audit[];
+  /** 工作区行上的配额覆盖值（ADMIN-US-248） */
+  quota: QuotaOverride;
+  /** 工作台的用量（ADMIN-US-248） */
+  usage: WorkspaceUsage;
+  /** 各成员的分支用量，以成员标识为键（ADMIN-US-248）；没有写入过分支版本的成员没有这一项，按零计 */
+  memberUsage: Record<string, MemberUsage>;
   /**
    * 成员名下进行中的工作，以成员标识为键（ADMIN-US-272）：只在退出命令的局部状态里，由加载器按成员计数读出（`ownedWork()`，
    * 不把整批分支与变更请求载入状态）；完整状态与其余命令的局部状态里没有。
@@ -707,6 +759,10 @@ export interface WorkspaceSummary {
    * `prs` 里审核中变更请求的当前预览的五列摘要，以预览标识为键（ADMIN-US-262）：列表据此显示「预览待刷新」，不读变更内容。
    */
   previews: Record<string, PreviewStamp>;
+  /** 工作台的用量（ADMIN-US-248，用量区与接近上限的标记读它） */
+  usage: WorkspaceUsage;
+  /** 工作区行上的配额覆盖值（ADMIN-US-248）；生效的配额另需命令入口公开配置里的部署级默认值 */
+  quota: QuotaOverride;
 }
 /** 一个 PR 的详情：打开 PR 时读取，失效通知点到这个 PR 时重读。 */
 export interface PullRequestDetail {
@@ -734,7 +790,8 @@ export const signalKinds = [
   'details',
   'shared',
   'notices',
-  'audit'
+  'audit',
+  'workspace'
 ] as const;
 /** 单个失效类别，见 {@link signalKinds}。 */
 export type SignalKind = (typeof signalKinds)[number];

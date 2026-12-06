@@ -34,8 +34,8 @@ import {
  * （`spaceFeatureState()`）对它的权限算出来，逐项比对——不在用例里另写一份口径。
  */
 
-/** 侧栏「设置」组的四个菜单项（功能权限表的四行）。 */
-const settingsMenu = ['space-members', 'space-invite', 'space-invitations', 'space-protection'] as const;
+/** 侧栏「设置」组的五个菜单项（功能权限表的五行；第五项「用量与配额」由 ADMIN-US-248 登记）。 */
+const settingsMenu = ['space-members', 'space-invite', 'space-invitations', 'space-protection', 'space-usage'] as const;
 /** 变更请求页里按角色显隐的入口与它们的功能键。 */
 const prEntries: readonly (readonly [string, SpaceFeatureKey])[] = [
   ['pr-approve', 'review'],
@@ -374,7 +374,8 @@ test(
       ['space-members', '成员与权限'],
       ['space-invite', '邀请成员'],
       ['space-invitations', '邀请记录'],
-      ['space-protection', '主干保护']
+      ['space-protection', '主干保护'],
+      ['space-usage', '用量与配额']
     ] as const)
       await expect(page.getByTestId(key)).toContainText(t(label));
     const editor = await enterAs(browser, baseURL, fixture.accounts.editor);

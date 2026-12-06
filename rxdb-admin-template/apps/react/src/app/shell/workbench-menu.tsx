@@ -16,6 +16,7 @@ import {
   ArchiveRestore,
   Bell,
   Boxes,
+  Database,
   Download,
   FileDiff,
   Flag,
@@ -153,6 +154,7 @@ const SPACE_ICONS: Record<string, JSX.Element> = {
   'user-plus': <UserPlus size={16} />,
   mail: <Mail size={16} />,
   shield: <Shield size={16} />,
+  database: <Database size={16} />,
   download: <Download size={16} />
 };
 

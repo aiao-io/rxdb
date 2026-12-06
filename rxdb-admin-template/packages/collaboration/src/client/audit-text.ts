@@ -43,7 +43,7 @@ export const auditCategoryLabels: Readonly<Record<AuditCategory, string>> = Obje
 });
 
 /** 要登记文案的审计动作：写审计的命令（订阅与标记通知已读之外的全部命令）与初始化。 */
-export type AuditAction = Exclude<Command['type'], 'subscribe' | 'read_notice'> | 'bootstrap';
+export type AuditAction = Exclude<Command['type'], 'subscribe' | 'read_notice'> | 'bootstrap' | 'set_quota';
 
 /** 渲染所需的上下文：成员（解析人名）、当前用户，以及当前已读到的变更请求与分支（解析对象名称）。 */
 export interface AuditContext {
@@ -364,6 +364,8 @@ export const auditRegistry: Readonly<Record<AuditAction, AuditEntryText>> = Obje
     const level = levelValue(textOf(event.details, 'protection'));
     return level ? said('初始化了工作台，主干保护为 {v0}', { v0: level }) : said('初始化了工作台');
   }),
+  // 部署方设置工作台的配额（ADMIN-US-248，不经命令产生）：执行者是部署身份，显示为「部署方」
+  set_quota: workbench(() => said('设置了工作台的配额')),
   policy: workbench(event => {
     const result = resultOf(event);
     const to = levelValue(textOf(result, 'to')) ?? stagesValue(event.details['stages']);

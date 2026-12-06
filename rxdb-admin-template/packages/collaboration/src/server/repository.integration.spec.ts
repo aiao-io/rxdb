@@ -879,9 +879,18 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         .filter(row => row.kind === 'column' && row.name.startsWith('admin_private.workspaces.'))
         .map(row => row.name)
     ).toEqual(
-      ['app_id', 'bootstrap_key', 'initial_admin_id', 'name', 'policy_version', 'schema_version', 'team_id'].map(
-        column => `admin_private.workspaces.${column}`
-      )
+      // 配额覆盖值（ADMIN-US-248，202612070248）
+      [
+        'app_id',
+        'bootstrap_key',
+        'initial_admin_id',
+        'name',
+        'policy_version',
+        'quota_storage',
+        'quota_versions',
+        'schema_version',
+        'team_id'
+      ].map(column => `admin_private.workspaces.${column}`)
     );
     for (const index of [
       'admin_private.memberships_user',

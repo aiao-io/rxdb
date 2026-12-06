@@ -19,6 +19,7 @@ import {
   type Permission,
   type Presence,
   type PullRequestDetail,
+  type QuotaSettings,
   type Records,
   type Resolution,
   type RevocationSignal,
@@ -130,7 +131,7 @@ export type { PendingRequest } from './pending-requests.js';
 /** 团队页里 PR、本人任务与通知的窗口大小；「加载更早的…」每次再多读这么多。 */
 export const teamWindowSize = 50;
 /** 改动团队页内容的失效类别：收到它们时重读团队页，否则只读工作区行（修订号与审计总数）。 */
-const teamKinds: readonly SignalKind[] = ['members', 'policy', 'schema', 'tasks', 'prs', 'shared'];
+const teamKinds: readonly SignalKind[] = ['members', 'policy', 'schema', 'tasks', 'prs', 'shared', 'workspace'];
 /** 读工作台被拒、说明成员关系已没有的错误码（核对访问时据此锁定，ADMIN-US-233）。 */
 const lockingCodes: readonly string[] = ['forbidden', 'locked', 'revoked'];
 /** 改动全部 PR 详情推导依据的类别：成员与策略影响阶段进度，数据模式与共享头影响候选是否当前。 */
@@ -310,6 +311,9 @@ export class CollaborationController extends EventTarget {
   };
   /** 正在跟随的全局身份变化（{@link CollaborationController.adoptIdentity}）：重连、登录之后等它落定。 */
   private identity: Promise<void> = Promise.resolve();
+  /** 部署级的配额设置（ADMIN-US-248，命令入口公开配置里的 `quota`），见 {@link CollaborationController.quotaSettings} */
+  private quotaConfig: QuotaSettings | null = null;
+  private quotaRead: Promise<void> | null = null;
   /** 会话是本控制器自己建的（没有传入全局会话）：释放控制器时一并释放。 */
   private readonly ownsSession: boolean;
   /** 取消订阅团队库的本地写入（打开着的任务）。 */
@@ -529,6 +533,8 @@ export class CollaborationController extends EventTarget {
   followed: string | null = null;
   /** 是否在线：随浏览器网络状态与最近一次云端请求更新。 */
   online = navigator.onLine;
+  /** 团队页上一次读到的时间（毫秒，ADMIN-US-248：「用量与配额」页写明上次读取时间，离线时显示的就是这一份） */
+  readAt = Date.now();
   /** 最近一条提示，通常是中文词条原文，由界面经词条表翻译后显示。 */
   message = '';
   /** 最近一条提示的语气：界面据此选提示条的图标与颜色。 */
@@ -647,6 +653,23 @@ export class CollaborationController extends EventTarget {
    * @param key - 功能键
    * @returns 可用、停用及原因码或隐藏
    */
+  /**
+   * 部署级的配额设置（ADMIN-US-248，命令入口公开配置里的 `quota`）：用量区按它算没有覆盖时生效的配额。第一次要时读一次公开配置、读到后重绘，
+   * 之后用这一份（部署者改环境要重新部署，页面重新载入即读到新的）；还没读到或读不到（离线）时为 null。
+   */
+  quotaSettings(): QuotaSettings | null {
+    if (this.quotaRead === null && this.online)
+      this.quotaRead = this.api.config().then(
+        config => {
+          this.quotaConfig = config.quota;
+          this.changed();
+        },
+        () => {
+          this.quotaRead = null;
+        }
+      );
+    return this.quotaConfig;
+  }
   feature(key: SpaceFeatureKey): SpaceFeatureState {
     return spaceFeatureState(key, this.grants());
   }
@@ -2494,7 +2517,9 @@ export class CollaborationController extends EventTarget {
       invitations: team.invitations,
       presence: [],
       auditCount: team.auditCount,
-      previews: team.previews
+      previews: team.previews,
+      usage: team.usage,
+      quota: team.quota
     };
   }
   /**
@@ -2523,6 +2548,7 @@ export class CollaborationController extends EventTarget {
       cache.retry();
     this.forgetRejoined(data);
     this.snapshot = { ...data, presence: this.visibleSessions(data) };
+    this.readAt = Date.now();
     // 主干保护进此设备的缓存（ADMIN-US-243）：离线时「主干保护」页只读显示上次读到的配置与读取时间
     if (this.user) {
       const scope = { userId: this.user.id, teamId: data.teamId, appId: data.appId };

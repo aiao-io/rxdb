@@ -567,6 +567,14 @@ export class MemoryWorkspace {
     if (effects.log) this.changeLog.push(structuredClone(effects.log));
     state.audit.push(...structuredClone(changes.audit.map(entry => entry.event)));
     for (const receipt of changes.receipts) state.receipts[receipt.operationId] = structuredClone(receipt);
+    state.usage = {
+      versions: state.usage.versions + changes.usage.versions,
+      storage: state.usage.storage + changes.usage.storage
+    };
+    for (const [id, delta] of Object.entries(changes.memberUsage)) {
+      const usage = state.memberUsage[id] ?? { versions: 0, bytes: 0 };
+      state.memberUsage[id] = { versions: usage.versions + delta.versions, bytes: usage.bytes + delta.bytes };
+    }
     if (!changes.revised) return;
     this.sweepReceipts(now);
     state.revision++;

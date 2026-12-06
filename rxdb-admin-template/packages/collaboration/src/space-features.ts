@@ -49,7 +49,8 @@ export type SpaceFeatureKey =
   | 'invitations'
   | 'protection'
   | 'leave-workbench'
-  | 'backup';
+  | 'backup'
+  | 'usage';
 
 /** 对应的服务端命令类型。 */
 export type SpaceCommand = Command['type'];
@@ -482,6 +483,17 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     reads: [],
     layers: ['menu', 'route'],
     entries: ['space-protection']
+  },
+  {
+    // 用量与配额（页面由 ADMIN-US-248 登记）：侧栏「设置」组第五项、`/usage`；页面只读，没有命令
+    key: 'usage',
+    requires: [r('manage')],
+    objects: [],
+    denied: page,
+    commands: [],
+    reads: [],
+    layers: ['menu', 'route'],
+    entries: ['space-usage']
   },
   {
     // 退出工作台（ADMIN-US-272，C08 功能权限表「有效成员」）：账号菜单里的入口，每个角色都有；命令只要求是有效成员。退出之后仍要

@@ -19,6 +19,7 @@
     "src/submission.ts",
     "src/preview.ts",
     "src/merge-conditions.ts",
+    "src/quota-limits.ts",
     "src/roles.ts",
     "src/protection.ts",
     "src/reader.ts",

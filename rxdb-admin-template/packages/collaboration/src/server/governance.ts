@@ -58,6 +58,7 @@ import {
   type Reopen,
   type Run
 } from './plan.js';
+import { recordUsage } from './quota.js';
 
 /**
  * 预览 `id` 对变更请求是否仍是当前的：就是它的当前预览，记下的来源头、主干头、策略修订与数据模式修订都与现值相同。
@@ -851,7 +852,10 @@ export function landPreview(
   const changes = changedIds.map(id => ({ id, before: rowAt(target, id) ?? null, after: rowAt(final, id) ?? null }));
   // 逐记录的前后值只进变更日志（admin_changes），命令结果、回执与审计详情不再带它们
   run.effects.log = { head, records: structuredClone(changes) };
-  run.effects.commits.push({ record: mergeCommit(state, user, pr, candidate, head, env), candidateId: candidate.id });
+  const record = mergeCommit(state, user, pr, candidate, head, env);
+  run.effects.commits.push({ record, candidateId: candidate.id });
+  // 主干版本数加一、存储加上合并版本的字节数（ADMIN-US-248）；合并不判定配额，用量可以略超 100%
+  recordUsage(state, [record], null);
   const upsert = Object.fromEntries(changes.filter(change => change.after).map(change => [change.id, change.after!]));
   run.effects.shared = {
     upsert,

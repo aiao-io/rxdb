@@ -45,10 +45,12 @@ import {
   type PreviewStamp,
   type PullRequest,
   type PullRequestDetail,
+  type QuotaOverride,
   type Records,
   type SchemaManifest,
   type SharedRecords,
-  type Task
+  type Task,
+  type WorkspaceUsage
 } from './model.js';
 import { readPageSize, type Filter, type ReadSource } from './read-source.js';
 import { sortRecords } from './records.js';
@@ -116,6 +118,10 @@ export interface TeamPage {
   earlier: { prs: boolean; tasks: boolean };
   notices: NoticeWindow;
   auditCount: number;
+  /** 工作台的用量（ADMIN-US-248） */
+  usage: WorkspaceUsage;
+  /** 工作区行上的配额覆盖值（ADMIN-US-248） */
+  quota: QuotaOverride;
 }
 /**
  * 一条已登记分支的概览（ADMIN-US-253 分支页的一行）：只读读取函数 `admin_branch_overview` 现算，两个计数各自最多数到 101（超过 100 时
@@ -164,6 +170,11 @@ interface WorkspaceRow {
   root: string;
   revision: string | number;
   audit_count: string | number;
+  /** 用量与配额覆盖值（ADMIN-US-248，迁移 202612070248）；bigint，驱动读成字符串 */
+  mainline_versions: string | number;
+  storage_bytes: string | number;
+  quota_versions: string | number | null;
+  quota_storage: string | number | null;
 }
 interface MemberRow {
   user_id: string;
@@ -201,7 +212,11 @@ const workspaceColumns = [
   'head',
   'revision',
   'audit_count',
-  'root'
+  'root',
+  'mainline_versions',
+  'storage_bytes',
+  'quota_versions',
+  'quota_storage'
 ];
 /**
  * 分支投影读的列：接替自、原起点与现算的被谁接替（ADMIN-US-256）随登记行一起读；名称、所有者与可变状态（归档、删除、状态修订号与最后一次
@@ -538,7 +553,12 @@ export class CollaborationReader {
       previews: Object.fromEntries(previews.map(row => [row.id, previewOf(row)])),
       earlier: { prs: prs.earlier, tasks: mine.earlier },
       notices,
-      auditCount: Number(row.audit_count)
+      auditCount: Number(row.audit_count),
+      usage: { versions: Number(row.mainline_versions), storage: Number(row.storage_bytes) },
+      quota: {
+        versions: row.quota_versions === null ? null : Number(row.quota_versions),
+        storage: row.quota_storage === null ? null : Number(row.quota_storage)
+      }
     };
   }
   /** 工作区行里的修订号、审计总数与共享头：失效通知只改动了通知、审计或讨论时，团队页只需重读这一行。 */

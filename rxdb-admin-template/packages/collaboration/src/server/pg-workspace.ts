@@ -2,6 +2,7 @@ import type { PoolClient } from 'pg';
 import { lineageLimit } from '../approval.js';
 import {
   channelTopic,
+  CollaborationError,
   demand,
   receiptRetentionMs,
   type Comment,
@@ -78,16 +79,23 @@ export function emptyState(teamId: string, appId: string): Workspace {
     threads: {},
     notifications: [],
     receipts: {},
-    audit: []
+    audit: [],
+    quota: { versions: null, storage: null },
+    usage: { versions: 0, storage: 0 },
+    memberUsage: {}
   };
 }
 
+/** 可空的 bigint 计数列（驱动读成字符串）。 */
+const optionalCount = (value: string | number | null) => (value === null ? null : Number(value));
 /** 治理行里命令路径读的列：不含初始化密钥（专用数据库角色没有读它的权限，命令也用不到它）。 */
 interface GovernanceRow {
   name: string;
   initial_admin_id: string;
   schema_version: number;
   policy_version: number;
+  quota_versions: string | number | null;
+  quota_storage: string | number | null;
 }
 /** 命令路径读的线程：线程行加上按写入顺序聚合好的评论。 */
 type ThreadRowData = ThreadRecord & { comments: Comment[] };
@@ -193,7 +201,7 @@ class PgWorkspaceRows {
   async governance(lock: GovernanceLock): Promise<boolean> {
     // 治理行单独加锁：锁等待之后的读取都是新语句，必然看到在此之前提交的成员与策略变更
     const found = await this.query<GovernanceRow>(
-      `SELECT name, initial_admin_id, schema_version, policy_version
+      `SELECT name, initial_admin_id, schema_version, policy_version, quota_versions, quota_storage
        FROM admin_private.workspaces WHERE team_id = $1 AND app_id = $2${lockClause[lock]}`
     );
     const row = found.rows[0];
@@ -204,6 +212,8 @@ class PgWorkspaceRows {
       head: string | null;
       root: string | null;
       members: Member[];
+      usage: { versions: string | number; storage: string | number } | null;
+      member_usage: { id: string; versions: string | number; bytes: string | number }[];
     }>(
       `SELECT
          (SELECT stages FROM admin_private.policies WHERE team_id = $1 AND app_id = $2 AND version = $3) AS stages,
@@ -212,15 +222,21 @@ class PgWorkspaceRows {
          (SELECT id FROM admin_private.commits WHERE team_id = $1 AND app_id = $2 AND kind = 'baseline') AS root,
          (SELECT coalesce(json_agg(json_build_object('id', user_id, 'email', email, 'permissions', permissions,
              'generation', generation, 'active', active) ORDER BY seq), '[]'::json)
-          FROM admin_private.memberships WHERE team_id = $1 AND app_id = $2) AS members`,
+          FROM admin_private.memberships WHERE team_id = $1 AND app_id = $2) AS members,
+         (SELECT json_build_object('versions', mainline_versions, 'storage', storage_bytes)
+          FROM public.admin_workspace_versions WHERE team_id = $1 AND app_id = $2) AS usage,
+         (SELECT coalesce(json_agg(json_build_object('id', user_id, 'versions', branch_versions, 'bytes', branch_bytes)), '[]'::json)
+          FROM admin_private.memberships WHERE team_id = $1 AND app_id = $2
+            AND (branch_versions > 0 OR branch_bytes > 0)) AS member_usage`,
       [row.policy_version, row.schema_version]
     );
-    const { stages, schema, head, root, members } = rest.rows[0];
+    const { stages, schema, head, root, members, usage, member_usage: memberUsage } = rest.rows[0];
     // 当前版本的策略与清单、共享引用与共享分支根都随初始化写入，缺了说明数据已损坏，按内部错误处理
     if (stages === null) throw new Error(`The policy ${row.policy_version} of ${this.teamId}/${this.appId} is missing`);
     if (schema === null) throw new Error(`The schema ${row.schema_version} of ${this.teamId}/${this.appId} is missing`);
     if (head === null || root === null)
       throw new Error(`The shared branch of ${this.teamId}/${this.appId} has no head or root`);
+    if (usage === null) throw new Error(`The workspace version of ${this.teamId}/${this.appId} is missing`);
     Object.assign(this.state, {
       name: row.name,
       initialAdminId: row.initial_admin_id,
@@ -229,7 +245,12 @@ class PgWorkspaceRows {
       policy: { version: row.policy_version, stages },
       head,
       root,
-      members: Object.fromEntries(members.map(member => [member.id, member]))
+      members: Object.fromEntries(members.map(member => [member.id, member])),
+      quota: { versions: optionalCount(row.quota_versions), storage: optionalCount(row.quota_storage) },
+      usage: { versions: Number(usage.versions), storage: Number(usage.storage) },
+      memberUsage: Object.fromEntries(
+        memberUsage.map(item => [item.id, { versions: Number(item.versions), bytes: Number(item.bytes) }])
+      )
     });
     return true;
   }
@@ -541,22 +562,28 @@ export class PgWorkspaceWriter {
     if (effects.log) await this.changeLog(effects.log);
     await this.audit(changes);
     await this.receipts(changes.receipts);
+    await this.memberUsage(changes, effects);
     if (!changes.revised) return;
     await this.sweep(now);
-    await this.publish(changes);
+    await this.publish(changes, effects);
   }
   /**
    * 写事务的最后一条语句：版本行加一，并以新的修订号广播失效通知；有成员失去读权限时同一条语句再广播撤权事件。
    * 广播只是往 realtime.messages 插一行（Realtime 提交后从 WAL 读取），不另开往返，版本行的持锁时间因此不变。
    * 版本行随初始化写入，缺了说明数据已损坏：语句不产出行（不加修订号也不广播），按内部错误回滚整个事务。
    */
-  private async publish(changes: WorkspaceChanges): Promise<void> {
+  private async publish(changes: WorkspaceChanges, effects: Effects): Promise<void> {
     const { changed, revoked } = broadcastOf(changes);
     const [teamId, appId] = this.scope;
+    const cap = effects.quota?.storage ?? null;
+    const usage = [changes.usage.versions, changes.usage.storage, cap];
+    const at = revoked.length ? 10 : 9;
     const published = await this.client.query(
       `WITH version AS (
-         UPDATE public.admin_workspace_versions SET revision = revision + 1, audit_count = audit_count + $3
-         WHERE team_id = $1 AND app_id = $2 RETURNING revision
+         UPDATE public.admin_workspace_versions SET revision = revision + 1, audit_count = audit_count + $3,
+           mainline_versions = mainline_versions + $${at - 3}, storage_bytes = storage_bytes + $${at - 2}
+         WHERE team_id = $1 AND app_id = $2 AND ($${at - 1}::bigint IS NULL OR storage_bytes + $${at - 2} <= $${at - 1})
+         RETURNING revision
        )
        SELECT admin_private.broadcast(jsonb_build_object('revision', version.revision) || $4::jsonb, 'changed', $5)${
          revoked.length ?
@@ -571,10 +598,56 @@ export class PgWorkspaceWriter {
         changes.audit.length,
         JSON.stringify(changed),
         channelTopic({ teamId, appId }),
-        ...(revoked.length ? [JSON.stringify(revoked)] : [])
+        ...(revoked.length ? [JSON.stringify(revoked)] : []),
+        ...usage
       ]
     );
-    if (!published.rows.length) throw new Error(`The workspace version of ${teamId}/${appId} is missing`);
+    if (!published.rows.length) await this.refuseStorage(cap);
+  }
+  /**
+   * 版本行的条件累加没有命中（ADMIN-US-248）：并发写入先提交、这次累加之后会超过存储配额，以 `limit` 整笔回滚；版本行根本不在说明数据
+   * 已损坏，按内部错误处理。
+   */
+  private async refuseStorage(cap: number | null): Promise<never> {
+    const [teamId, appId] = this.scope;
+    const found = await this.client.query<{ storage_bytes: string }>(
+      'SELECT storage_bytes FROM public.admin_workspace_versions WHERE team_id = $1 AND app_id = $2',
+      [teamId, appId]
+    );
+    const row = found.rows[0];
+    if (!row || cap === null) throw new Error(`The workspace version of ${teamId}/${appId} is missing`);
+    throw new CollaborationError('limit', '超过工作台的配额', {
+      item: 'storage',
+      used: Number(row.storage_bytes),
+      quota: cap
+    });
+  }
+  /**
+   * 成员的分支用量（ADMIN-US-248）：同一事务里条件累加，累加之后超过本人份额即不命中、以 `limit` 整笔回滚（并发写入同一成员时只有先提交的
+   * 成功）。不写入新版本的命令没有上限（`effects.quota` 为 null）。成员行在版本行之前更新，都排在任务引用之后。
+   */
+  private async memberUsage(changes: WorkspaceChanges, effects: Effects): Promise<void> {
+    const limits = effects.quota;
+    for (const [userId, delta] of Object.entries(changes.memberUsage)) {
+      const updated = await this.client.query(
+        `UPDATE admin_private.memberships SET branch_versions = branch_versions + $4, branch_bytes = branch_bytes + $5
+         WHERE team_id = $1 AND app_id = $2 AND user_id = $3
+           AND ($6::bigint IS NULL OR branch_versions + $4 <= $6) AND ($7::bigint IS NULL OR branch_bytes + $5 <= $7)`,
+        [
+          ...this.scope,
+          userId,
+          delta.versions,
+          delta.bytes,
+          limits?.memberVersions ?? null,
+          limits?.memberBytes ?? null
+        ]
+      );
+      if (!updated.rowCount)
+        throw new CollaborationError('limit', '超过工作台的配额', {
+          item: 'member-versions',
+          quota: limits?.memberVersions ?? null
+        });
+    }
   }
   /** 成员变更：写回成员行。失去读权限的成员由撤权事件通知各端移出在线列表（见 {@link PgWorkspaceWriter.publish}）。 */
   private async members(members: Member[]): Promise<void> {

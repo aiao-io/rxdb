@@ -2103,7 +2103,25 @@ export const collaborationEnglish: Record<string, string> = {
   自动合并已开启: 'Auto-merge is already on',
   自动合并没有开启: 'Auto-merge is not on',
   自动合并的开关: 'auto-merge toggle',
-  通过后自动合并: 'Auto-merge on approval'
+  通过后自动合并: 'Auto-merge on approval',
+  '主干版本数已用 {v0} / {v1} 个版本': 'Main versions used: {v0} / {v1}',
+  '存储已用 {v0} / {v1}': 'Storage used: {v0} / {v1}',
+  '当前离线，显示的是上次读到的值（{v0}）': 'Offline: showing the values last read ({v0})',
+  接近上限: 'Near limit',
+  '正在读取用量…': 'Reading usage…',
+  用量与配额: 'Usage and quota',
+  用量接近上限: 'Usage near limit',
+  设置了工作台的配额: 'Set the workbench quota',
+  超过工作台的配额: 'Workbench quota exceeded',
+  配额必须是正整数: 'Quotas must be positive integers',
+  '配额由部署方设置；需要提高时联系部署方': 'Quotas are set by the deployer; contact the deployer to raise them',
+  '主干版本数：{v0} / {v1} 个版本（{v2}%）': 'Main versions: {v0} / {v1} ({v2}%)',
+  '存储：{v0} / {v1}（{v2}%）': 'Storage: {v0} / {v1} ({v2}%)',
+  '上次读取：{v0}': 'Last read: {v0}',
+  '配额设置不合法：必须是正整数，份额在 1～100 之间':
+    'Invalid quota setting: must be a positive integer, and the share must be 1–100',
+  '主干已有 {v0} 个版本：新设备首次进入需要下载全部历史':
+    'Main has {v0} versions: a new device downloads the full history on first entry'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(

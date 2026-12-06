@@ -5,6 +5,7 @@ import {
   ArchiveRestore,
   Bell,
   Boxes,
+  Database,
   Download,
   FileDiff,
   Flag,
@@ -153,6 +154,7 @@ const SPACE_ICONS: Record<string, AdminIcon> = {
   'user-plus': UserPlus,
   mail: Mail,
   shield: Shield,
+  database: Database,
   download: Download
 };
 

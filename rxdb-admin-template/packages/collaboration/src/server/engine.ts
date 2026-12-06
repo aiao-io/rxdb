@@ -7,6 +7,7 @@ import {
   type Commit,
   type Environment,
   type Identity,
+  type QuotaSettings,
   type SchemaManifest,
   type Workspace
 } from '../model.js';
@@ -20,6 +21,7 @@ import { discussionCommand, discussionPlan, notify, notifyOutcome } from './disc
 import { approveMergeSteps, governanceCommand, governancePlan } from './governance.js';
 import { membershipCommand, stateReplay } from './membership.js';
 import { noEffects, noFacts, type Effects, type Facts, type Plan } from './plan.js';
+import { defaultQuota, notifyNearLimit } from './quota.js';
 import { schemaCommand, schemaPlan } from './schemas.js';
 import { taskCommand, taskPlan } from './tasks.js';
 
@@ -90,6 +92,9 @@ export function bootstrap(
     threads: {},
     notifications: [],
     receipts: {},
+    quota: { versions: null, storage: null },
+    usage: { versions: 0, storage: 0 },
+    memberUsage: {},
     audit: [
       {
         id: env.id(),
@@ -118,9 +123,13 @@ export interface Outcome {
   result: Record<string, unknown>;
   effects: Effects;
 }
-/** 部署入口注入引擎的扩展：`checks` 是特殊业务检查（见 `checks.ts` 的 {@link RecordCheck}），默认没有。 */
+/**
+ * 部署入口注入引擎的扩展：`checks` 是特殊业务检查（见 `checks.ts` 的 {@link RecordCheck}），默认没有；`quota` 是部署级的配额设置
+ * （ADMIN-US-248，命令入口启动时从环境读取，`config.ts` 的 `quotaSettings()`），缺省为部署手册的默认值。
+ */
 export interface EngineOptions {
   checks?: RecordCheck;
+  quota?: QuotaSettings;
 }
 
 /**
@@ -154,7 +163,7 @@ export function execute(
 ): Outcome {
   demand(user.verified, 'forbidden', '需要已验证的用户身份');
   const effects = noEffects();
-  const run = { facts, effects, checks: options.checks };
+  const run = { facts, effects, checks: options.checks, quota: options.quota ?? defaultQuota };
   if (!fromInvitee(command) && !byDeployment(user, command)) authorize(state, user, 'read');
   const previous = state.receipts[command.operationId];
   if (previous) return { result: receipt(state, user, command, previous), effects };
@@ -169,6 +178,8 @@ export function execute(
   demand(result, 'invalid', '不支持的操作');
   // 状态重放是纯读：副本不提交，不追加审计与回执、不推进修订号（RV-01a23558153a7b788b7716c64697eb6b）
   if (stateReplay(result)) return { result: structuredClone(result), effects };
+  // 用量越过 80% 时给持有 manage 的成员写「用量接近上限」（ADMIN-US-248 AC#4），含操作者本人
+  notifyNearLimit(next, state.usage, run.quota, env);
   const noticed = noticePr(command);
   // 审核结论与合并的结果：审核者加进订阅者，退回修改与合并给作者与来源分支所有者写具体类别（ADMIN-US-263 AC#8），先于下面的去重
   notifyOutcome(next, user.id, command, result, env);

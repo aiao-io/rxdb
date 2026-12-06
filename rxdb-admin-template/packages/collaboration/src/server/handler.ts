@@ -1,4 +1,5 @@
 import { requestBodyLimit } from '../commit.js';
+import type { QuotaSettings } from '../model.js';
 import { CollaborationError, demand, type Command, type Identity } from '../model.js';
 import { fromUtf8, sha256Hex } from './encoding.js';
 import type { HealthReport } from './health.js';
@@ -19,7 +20,8 @@ export interface HandlerOptions {
   /** 允许的工作台来源（含协议与端口）。 */
   origins: readonly string[];
   /** 浏览器经 `GET /config` 读取的公开配置。 */
-  publicConfig: { supabaseUrl: string; supabaseKey: string };
+  /** 公开配置：Supabase 地址与公开密钥，以及部署级的配额设置（ADMIN-US-248：用量区按它显示没有覆盖时生效的配额） */
+  publicConfig: { supabaseUrl: string; supabaseKey: string; quota: QuotaSettings };
   /**
    * 入口自身的路径前缀：Supabase 把函数名作为第一段路径交给 Edge Function（`/admin-collaboration/...`），Node 入口没有前缀。
    * 去掉它之后，开发代理带来的 `/collaboration-api` 前缀同样可有可无。

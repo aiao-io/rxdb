@@ -77,7 +77,8 @@ export type SpaceSection =
   | 'invite'
   | 'invitations'
   | 'protection'
-  | 'backup';
+  | 'backup'
+  | 'usage';
 
 /** 侧栏里的分组（改动清单「信息架构」）：顶层（我的修改）、协作、设置。 */
 export type SpaceMenuGroup = 'top' | 'collaboration' | 'settings';
@@ -198,6 +199,14 @@ export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
     section: 'protection',
     menu: { key: 'space-protection', label: '主干保护', icon: 'shield', group: 'settings' },
     feature: 'protection',
+    page: true
+  },
+  {
+    // ADMIN-US-248：设置组第五项「用量与配额」，只对持有 manage 的成员显示
+    path: 'usage',
+    section: 'usage',
+    menu: { key: 'space-usage', label: '用量与配额', icon: 'database', group: 'settings' },
+    feature: 'usage',
     page: true
   }
 ] satisfies SpaceRoute[]);

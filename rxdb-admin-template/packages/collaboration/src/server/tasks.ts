@@ -19,6 +19,7 @@ import { authorize, branchMerged, editTask, expected, managePr, prFor, taskFor }
 import { notifyNewVersion, notifyRequested } from './discussion.js';
 import { assertBranchClear, generatePreview, mergeIntoMain, previewInputs, previewSummary } from './governance.js';
 import { preloaded, type MergeDeclaration, type Plan, type Run } from './plan.js';
+import { assertQuota, recordUsage } from './quota.js';
 
 type Submit = Extract<Command, { type: 'submit' }>;
 type MergeBranch = Extract<Command, { type: 'merge_branch' }>;
@@ -444,7 +445,7 @@ function upload(state: Workspace, user: Identity, command: Upload, env: Environm
   demand(task.head === command.expectedHead, 'diverged', '此分支已分叉，请另存为新分支', { remoteHead: task.head });
   demand(!merged(state, task), 'state', '此分支已合并，请新建分支');
   // 起点就是任务头，而任务头沿父链必然回到共同起点（建任务与每次上传都保持这一点），无需再回溯整条链
-  const head = acceptChain(state, user, command.expectedHead, command.commits, run);
+  const head = acceptWithinQuota(state, user, command.expectedHead, command.commits, run);
   task.head = head;
   const prs = Object.values(state.prs).filter(item => item.taskId === task.id);
   for (const pr of prs) {
@@ -488,7 +489,7 @@ function fork(state: Workspace, user: Identity, command: Extract<Command, { type
   demand(!state.tasks[command.id], 'exists', '分支标识已存在');
   // 分叉起点必须落在原任务头到共同起点（含）之间
   demand(preloaded(run.facts.path, 'fork path').has(command.expectedHead), 'ancestry', '无法确认分叉起点');
-  const head = acceptChain(state, user, command.expectedHead, command.commits, run);
+  const head = acceptWithinQuota(state, user, command.expectedHead, command.commits, run);
   state.tasks[command.id] = {
     id: command.id,
     name: command.name,
@@ -546,7 +547,8 @@ function succeed(state: Workspace, user: Identity, command: Succeed, run: Run) {
   const original = succeedGuards(state, user, command);
   demand(run.facts.onMain === true, 'ancestry', '新起点不在主干的历史上');
   demand(run.facts.descends === true, 'ancestry', '新起点早于分支原来的起点');
-  const head = command.commits.length ? acceptChain(state, user, command.base, command.commits, run) : command.base;
+  const head =
+    command.commits.length ? acceptWithinQuota(state, user, command.base, command.commits, run) : command.base;
   const originBase = original.originBase ?? original.base;
   state.tasks[command.id] = {
     id: command.id,
@@ -632,6 +634,25 @@ function transition(state: Workspace, task: Task, command: StateCommand, now: nu
  * 父内容只含新提交改动到的记录，由仓储按任务分叉以来的变更推导，成本与历史长度无关。
  * 新 ID 的提交不可能成环（此前没有任何提交引用它），所以不需要沿祖先链回溯环检测。
  */
+/**
+ * 写入新版本的三处（上传、另存为新分支、接替登记）共用：先按配额判定这次真正新增的版本（ADMIN-US-248，`quota.ts` 的 `assertQuota()`：
+ * 存储、写入者的分支用量、主干版本数，超限整笔以 `limit` 拒绝），再接受版本链（{@link acceptChain}），最后记下用量。重发已接受的版本
+ * 不重复计。
+ */
+function acceptWithinQuota(
+  state: Workspace,
+  user: Identity,
+  start: string,
+  commits: readonly Commit[],
+  run: Run
+): string {
+  const known = preloaded(run.facts.existing, 'existing commits');
+  const fresh = commits.filter(commit => !known.has(commit.commitId));
+  assertQuota(state, user.id, fresh, run.quota, run.effects);
+  const head = acceptChain(state, user, start, commits, run);
+  recordUsage(state, fresh, user.id);
+  return head;
+}
 function acceptChain(state: Workspace, user: Identity, start: string, commits: readonly Commit[], run: Run): string {
   demand(commits.length > 0 && commits.length <= commitBatchLimit, 'invalid', '一次推送需要 1～100 个版本');
   const known = new Map(preloaded(run.facts.existing, 'existing commits'));
