@@ -82,7 +82,8 @@ const ready: MergeConditionInput = {
   reviews: [approval],
   blocking: { reviews: [], threads: [] },
   requests: [],
-  lineageTooLong: false
+  lineageTooLong: false,
+  branch: { ownerId: 'jia', pastOwners: ['jia'], versionAuthors: ['jia'] }
 };
 const states = (conditions: readonly MergeCondition[]) =>
   Object.fromEntries(conditions.map(condition => [condition.key, condition.state]));
@@ -153,7 +154,7 @@ describe('合并条件：一份规则，服务端与浏览器共用（ADMIN-US-2
       {
         key: 'stages',
         state: 'unmet',
-        params: { stages: stageProgress(policy, members, blocked.reviews, pr, candidate) }
+        params: { stages: stageProgress(policy, members, blocked.reviews, pr, candidate, ready.branch) }
       }
     ]);
     // 变更请求不在审核中时报的就是第一项
@@ -284,7 +285,8 @@ describe('按读到的团队页与变更请求详情拼入参（ADMIN-US-263 步
       blockers: [review('returned', 'other', 'request_changes')],
       threads: [{ id: 't', prId: 'cr' }],
       requests: [{ id: 'other', taskId: 'tiaojia', title: '上一条', status: 'closed' as const, branch: '调价' }],
-      stages: []
+      stages: [],
+      branch: ready.branch
     }
   };
   it('当前合并预览取详情里 pr.candidateId 那一份，审核记录、拦截项、所在的变更请求与来源链是否过长取详情的治理状态，成员取团队页的列表', () => {

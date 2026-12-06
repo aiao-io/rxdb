@@ -134,6 +134,24 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
     expect(availableFor(preset('viewer'))).not.toContain('rename-branch');
   });
 
+  it('分支移交的三行（ADMIN-US-254，C09「移交」）：发起与撤回要编辑权或成员管理权（两组任一），接收与拒绝要编辑权；对象级条件由分支页与通知行按行判定，无权时隐藏', () => {
+    const rows = (['transfer-branch', 'answer-transfer', 'cancel-transfer'] as const).map(spaceFeature);
+    expect(rows.map(row => [row.key, row.requires, row.objects, row.denied, row.commands])).toEqual([
+      ['transfer-branch', [['read', 'edit'], ['read', 'manage']], ['owner-unless-manage'], { kind: 'hidden' }, ['transfer_task']],
+      ['answer-transfer', [['read', 'edit']], ['transfer-recipient'], { kind: 'hidden' }, ['answer_transfer']],
+      [
+        'cancel-transfer',
+        [['read', 'edit'], ['read', 'manage']],
+        ['transfer-party-unless-manage'],
+        { kind: 'hidden' },
+        ['cancel_transfer']
+      ]
+    ]);
+    expect(availableFor(preset('viewer'))).not.toContain('transfer-branch');
+    expect(availableFor(known('read', 'manage'))).toEqual(expect.arrayContaining(['transfer-branch', 'cancel-transfer']));
+    expect(availableFor(known('read', 'manage'))).not.toContain('answer-transfer');
+  });
+
   it('五个预设与一名自定义成员（查看、评论、合并权）可用的功能逐项与表相符（AC#2）', () => {
     // 退出工作台（ADMIN-US-272）只要求是有效成员：每个角色都有
     expect(availableFor(preset('viewer'))).toEqual(['browse', 'browse-changes', 'leave-workbench', 'backup']);
@@ -160,6 +178,9 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
       'archive-branch',
       'restore-branch',
       'delete-branch',
+      'transfer-branch',
+      'answer-transfer',
+      'cancel-transfer',
       'refresh-preview',
       'manage-change-request',
       'restore-version',

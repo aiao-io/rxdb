@@ -555,7 +555,13 @@ export class MemoryWorkspace {
     }
     for (const task of changes.tasks) state.tasks[task.id] = structuredClone(task);
     for (const [taskId, move] of Object.entries(changes.heads)) state.tasks[taskId].head = move.to;
-    for (const [taskId, move] of Object.entries(changes.states)) Object.assign(state.tasks[taskId], move.to);
+    for (const [taskId, move] of Object.entries(changes.states)) Object.assign(state.tasks[taskId], structuredClone(move.to));
+    // 两份审核资格名单取并集（ADMIN-US-254），同 PostgreSQL 的写回
+    for (const [taskId, lists] of Object.entries(changes.lists)) {
+      const task = state.tasks[taskId];
+      task.pastOwners = [...new Set([...task.pastOwners, ...lists.pastOwners])];
+      task.versionAuthors = [...new Set([...task.versionAuthors, ...lists.versionAuthors])];
+    }
     if (changes.shared) state.head = changes.shared.to;
     for (const pr of [...changes.prs.created, ...changes.prs.updated]) state.prs[pr.id] = structuredClone(pr);
     for (const candidate of changes.candidates) state.candidates[candidate.id] = structuredClone(candidate);

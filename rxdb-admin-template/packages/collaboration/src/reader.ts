@@ -80,6 +80,7 @@ import {
   type ThreadRow
 } from './rows.js';
 import { parseSchemaManifest } from './schema.js';
+import { isTransferNotice } from './transfer.js';
 
 /** 一个可访问的团队与应用；`name` 是展示名。 */
 export type WorkspaceEntry = { teamId: string; appId: string; name: string };
@@ -237,7 +238,12 @@ const taskColumns = [
   'deleted_at',
   'state_revision',
   'state_changed_at',
-  'state_changed_by'
+  'state_changed_by',
+  'past_owners',
+  'version_authors',
+  'transfer_to',
+  'transfer_by',
+  'transfer_at'
 ];
 const commitColumns = ['id', 'parent_ids', 'kind', 'author_id', 'message', 'candidate_id', 'created_at'];
 const threadColumns = [
@@ -333,8 +339,16 @@ const branchPrColumns = ['id', 'title', 'status', 'task_id', 'seq'];
  * 来源链上的一条分支（读的列，ADMIN-US-262 AC#14）：标识、名称与它另存所依据的分支，以及被它接替的分支（ADMIN-US-256，与 `approval.ts`
  * 的 `originOf()` 同一口径）。
  */
-type LineageRow = { id: string; name: string; origin_task_id: string | null; succeeded_from: string | null };
-const lineageColumns = ['id', 'name', 'origin_task_id', 'succeeded_from'];
+type LineageRow = {
+  id: string;
+  name: string;
+  origin_task_id: string | null;
+  succeeded_from: string | null;
+  owner_id: string;
+  past_owners: string[];
+  version_authors: string[];
+};
+const lineageColumns = ['id', 'name', 'origin_task_id', 'succeeded_from', 'owner_id', 'past_owners', 'version_authors'];
 /** 来源链上的上一条：另存所依据的分支，或被它接替的分支。 */
 const lineageOrigin = (row: LineageRow): string | null => row.origin_task_id ?? row.succeeded_from;
 const bySeq = (a: Sequenced, b: Sequenced) => Number(a.seq) - Number(b.seq);
@@ -358,7 +372,7 @@ function branchGovernance(
   others: readonly BranchPrRow[],
   reviews: readonly (ReviewRow & Sequenced)[],
   threads: readonly (ThreadRow & Sequenced)[]
-): Omit<Governance, 'stages'> {
+): Omit<Governance, 'stages' | 'branch'> {
   const branches = lineage.map(task => {
     const rows = others.filter(row => row.task_id === task.id);
     return task.id === pr.taskId ? [pr, ...rows] : rows;
@@ -522,7 +536,11 @@ export class CollaborationReader {
     );
     const prRows = [...prs.rows, ...pinned].sort((a, b) => Number(a.seq) - Number(b.seq));
     const known = new Set(mine.rows.map(task => task.id));
-    const wanted = [...new Set([...prRows.map(pr => pr.task_id), ...window.taskIds])].filter(id => !known.has(id));
+    // 移交通知（ADMIN-US-254）指向的分支一并读进团队页：通知行按它此刻的待接收移交写明待答复、已撤回或已失效
+    const noticed = notices.notices.flatMap(notice => (isTransferNotice(notice) ? [notice.details.taskId] : []));
+    const wanted = [...new Set([...prRows.map(pr => pr.task_id), ...window.taskIds, ...noticed])].filter(
+      id => !known.has(id)
+    );
     const reviewing = prRows.flatMap(pr =>
       pr.status === 'review' && pr.candidate_id !== null ? [pr.candidate_id] : []
     );
@@ -593,6 +611,7 @@ export class CollaborationReader {
     for (const row of candidates) summaries[row.id] = candidateSummary(candidateOf({ ...row, changes: [] }));
     const list = reviews.map(reviewOf);
     const members = Object.fromEntries(team.members.map(member => [member.id, member]));
+    const reviewBranch = { ownerId: own.owner_id, pastOwners: own.past_owners, versionAuthors: own.version_authors };
     const current = pr.candidateId === null ? undefined : summaries[pr.candidateId];
     return {
       prId: pr.id,
@@ -611,7 +630,8 @@ export class CollaborationReader {
           [...threads, ...elsewhere.threads]
         ),
         ...(tooLong ? { lineageTooLong: true as const } : {}),
-        stages: current ? stageProgress(team.policy, members, list, pr, current) : []
+        stages: current ? stageProgress(team.policy, members, list, pr, current, reviewBranch) : [],
+        branch: reviewBranch
       }
     };
   }

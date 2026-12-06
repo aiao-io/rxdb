@@ -973,6 +973,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     }
     // 角色变更（ADMIN-US-233）与成员离开后的遗留（ADMIN-US-272，动作随 ADMIN-US-254 加上）：留在通知页
     if (notice.kind === 'role-changed' || notice.kind === 'member-left') return;
+    // 移交通知（ADMIN-US-254）：留在通知页，接收与拒绝在行内
+    if (notice.prId === null) return;
     prs.show(notice.prId);
     prs.focusThread = notice.threadId;
     focusPr = notice.prId;

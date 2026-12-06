@@ -15,7 +15,7 @@ import { stagesFor, type ProtectionLevel } from '../protection.js';
 import { canonical } from '../records.js';
 import { rolePresets } from '../roles.js';
 import { parseSchemaManifest } from '../schema.js';
-import { authorize, editTask, taskFor } from './access.js';
+import { authorize, editTask, forkTask, taskFor } from './access.js';
 import { auditDetails, bootstrapDetails, isAudited, type AuditedCommand } from './audit-details.js';
 import { discussionCommand, discussionPlan, notify, notifyOutcome } from './discussion.js';
 import { approveMergeSteps, governanceCommand, governancePlan } from './governance.js';
@@ -269,8 +269,8 @@ function receipt(state: Workspace, user: Identity, command: Command, previous: W
     'idempotency',
     '幂等键已绑定其他请求或参数'
   );
-  if (command.type === 'upload' || command.type === 'fork' || command.type === 'succeed')
-    editTask(state, user, taskFor(state, command.taskId));
+  if (command.type === 'fork') forkTask(state, user, taskFor(state, command.taskId));
+  if (command.type === 'upload' || command.type === 'succeed') editTask(state, user, taskFor(state, command.taskId));
   return structuredClone(previous.value);
 }
 /**

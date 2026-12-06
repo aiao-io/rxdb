@@ -170,7 +170,7 @@ export function assertBranchClear(state: Workspace, taskId: string): void {
 }
 /** 当前候选在各审批阶段的进度，规则见 `approval.ts`。 */
 export function progress(state: Workspace, pr: PullRequest, candidate: StoredCandidate): StageProgress[] {
-  return stageProgress(state.policy, state.members, state.reviews, pr, candidate);
+  return stageProgress(state.policy, state.members, state.reviews, pr, candidate, taskFor(state, pr.taskId));
 }
 /**
  * 为变更请求生成合并预览要预加载的三方输入（契约 C04）：分支的共同起点与已入库的头、此刻的主干，已解决的必须处理线程所锚定的
@@ -374,8 +374,13 @@ function dismiss(state: Workspace, user: Identity, command: Extract<Command, { t
   );
   const excluded = branchPrs(state, pr.taskId)
     .filter(other => other.status !== 'merged')
-    .map(other => reviewExclusion(other, currentPreview(state, other))(user.id));
+    .map(other => reviewExclusion(other, currentPreview(state, other), taskFor(state, other.taskId))(user.id));
   demand(!excluded.includes('author'), 'forbidden', '不能撤销自己变更请求上的阻塞意见');
+  demand(
+    !excluded.includes('owner') && !excluded.includes('version-author'),
+    'forbidden',
+    '你持有过或写过这条分支，不能撤销阻塞意见'
+  );
   demand(!excluded.includes('manual-value'), 'forbidden', '你在当前合并预览上手动填写过取值，不能撤销阻塞意见');
   const entry: Review = {
     id: env.id(),
@@ -581,10 +586,15 @@ function recordReview(
   const member = authorize(state, user, 'review');
   const pr = openPr(state, command.prId);
   demand(pr.status === 'review', 'state', '先送审');
-  const source = taskFor(state, pr.taskId).head;
+  const task = taskFor(state, pr.taskId);
+  const source = task.head;
   expected(source, command.expectedSource);
   expected(reviewRevision(state, pr.id, user.id), command.expectedRevision);
-  demand(pr.authorId !== user.id, 'forbidden', '不能审核自己的变更请求');
+  // 排除名单的前三类（C05 修订第 ① 项，ADMIN-US-254）批准与退回修改都不能给；第四类只拦批准，见 approvalGate()
+  const excluded = reviewExclusion(pr, null, task)(user.id);
+  demand(excluded !== 'author', 'forbidden', '不能审核自己的变更请求');
+  demand(excluded !== 'owner', 'forbidden', '你是这条分支的当前或历任所有者，不能审核它的变更请求');
+  demand(excluded !== 'version-author', 'forbidden', '你写过这条分支上的版本，不能审核它的变更请求');
   demand(listedInStages(state.policy, user.id), 'forbidden', '你不在任何审批阶段的审核人名单里');
   const approval = command.decision === 'approve' ? approvalGate(state, pr, command, user) : null;
   if (approval === null) {
@@ -624,7 +634,11 @@ function approvalGate(
 ): { candidate: StoredCandidate; before: StageProgress[] } {
   demand(command.candidateId, 'candidate', '尚未生成最终合并预览，检查未通过');
   const candidate = checkedCandidate(state, pr, command.candidateId);
-  demand(reviewExclusion(pr, candidate)(user.id) === null, 'forbidden', '你在当前合并预览上手动填写过取值，不能批准它');
+  demand(
+    reviewExclusion(pr, candidate, taskFor(state, pr.taskId))(user.id) === null,
+    'forbidden',
+    '你在当前合并预览上手动填写过取值，不能批准它'
+  );
   const before = progress(state, pr, candidate);
   const waiting = stageWaiting(state.policy, before, user.id);
   demand(!waiting.length, 'stage', '前置审批阶段尚未完成', {
@@ -662,7 +676,8 @@ function mergeState(state: Workspace, pr: PullRequest) {
     reviews: state.reviews,
     blocking,
     requests: Object.values(state.prs),
-    lineageTooLong: lineageTooLong(lineageOf(state.tasks, pr.taskId))
+    lineageTooLong: lineageTooLong(lineageOf(state.tasks, pr.taskId)),
+    branch: taskFor(state, pr.taskId)
   });
   return { candidate, blocking, conditions };
 }

@@ -88,9 +88,10 @@ export const prStatus: Record<PullRequest['status'], { label: string; tone: Badg
 /** 检查清单一项的状态：通过、需要处理、等待中。 */
 type CheckState = 'ok' | 'bad' | 'pending';
 /**
- * 有审核权但不合格的原因（ADMIN-US-242、ADMIN-US-263）：作者本人、不在任何审批阶段的名单内、在当前合并预览上手动填写过取值（只不能批准）。
+ * 有审核权但不合格的原因（ADMIN-US-242、ADMIN-US-263、ADMIN-US-254）：作者本人、来源分支的当前或历任所有者、写过来源分支上的版本、不在任何
+ * 审批阶段的名单内、在当前合并预览上手动填写过取值（只不能批准）。
  */
-type ReviewIneligible = 'author' | 'not-assigned' | 'manual-value';
+type ReviewIneligible = 'author' | 'owner' | 'version-author' | 'not-assigned' | 'manual-value';
 const checkIcons: Record<CheckState, { name: IconName; color: string }> = {
   ok: { name: 'circle-check', color: 'text-success' },
   bad: { name: 'circle-x', color: 'text-error' },
@@ -801,9 +802,13 @@ export class PullRequestView {
   private holds(permission: Permission): boolean {
     return this.controller.grants().permissions.includes(permission);
   }
-  /** 生成合并预览、撤回或关闭、重新打开（`managePr()`）：功能可用，且没有合并权时须是作者（对象级条件）。 */
+  /**
+   * 生成合并预览、撤回或关闭、重新打开（`managePr()`）：功能可用，且没有合并权时须是来源分支的当前所有者（对象级条件，ADMIN-US-254：移交
+   * 之后由新所有者管理）。
+   */
   private managesPr(pr: PullRequest): boolean {
-    return this.allows('manage-change-request') && (pr.authorId === this.controller.user!.id || this.holds('merge'));
+    const task = this.controller.snapshot!.tasks.find(item => item.id === pr.taskId);
+    return this.allows('manage-change-request') && (task?.ownerId === this.controller.user!.id || this.holds('merge'));
   }
   /** 送审未送审的那一条（送审命令的 `editTask()`）：功能可用，且是来源分支的所有者（对象级条件）。 */
   private submitsDraft(pr: PullRequest): boolean {
@@ -822,17 +827,23 @@ export class PullRequestView {
     return pr.status === 'draft' || pr.status === 'review' || (pr.status === 'closed' && !this.branchMerged(pr));
   }
   /**
-   * 有审核权但不合格的原因（C08、ADMIN-US-242）：作者本人不能审核自己的变更请求；有审批阶段时不在任何阶段的审核人名单里也不行；在当前
-   * 合并预览上手动填写过取值的人不能批准它（ADMIN-US-263，C05 修订第 ① 项第四类，`approval.ts` 的 `reviewExclusion()`），退回修改照常。
-   * 合格时为 null。
+   * 有审核权但不合格的原因（C08、ADMIN-US-242）：作者本人、来源分支的当前或历任所有者、写过来源分支上版本的人不能审核（ADMIN-US-254，
+   * C05 修订第 ① 项前三类）；有审批阶段时不在任何阶段的审核人名单里也不行；在当前合并预览上手动填写过取值的人不能批准它（ADMIN-US-263，
+   * 第四类），退回修改照常。判定与服务端同一个函数（`approval.ts` 的 `reviewExclusion()`），名单读自变更请求详情。合格时为 null。
    *
+   * @param detail - 变更请求详情（来源分支的两份名单）
    * @param candidate - 当前合并预览；还没有或还没读到时为 null
    */
-  private reviewIneligible(pr: PullRequest, candidate: CandidateSummary | null): ReviewIneligible | null {
+  private reviewIneligible(
+    pr: PullRequest,
+    detail: PullRequestDetail,
+    candidate: CandidateSummary | null
+  ): ReviewIneligible | null {
     const userId = this.controller.user!.id;
-    if (pr.authorId === userId) return 'author';
+    const excluded = reviewExclusion(pr, candidate, detail.governance.branch)(userId);
+    if (excluded !== null && excluded !== 'manual-value') return excluded;
     if (!listedInStages(this.controller.snapshot!.policy, userId)) return 'not-assigned';
-    return reviewExclusion(pr, candidate)(userId) === 'manual-value' ? 'manual-value' : null;
+    return excluded;
   }
   /** 候选是否仍是当前版本：来源、目标、策略与数据模式都没有变（与服务端同一份口径，`preview.ts`）。 */
   private isCurrent(candidate: CandidateSummary, task: Task): boolean {
@@ -1208,7 +1219,7 @@ export class PullRequestView {
     // 撤销阻塞意见：功能可用，这一条进行中、或已关闭而分支还没合并（ADMIN-US-262 AC#13），且我不在排除名单上——作者、在当前合并预览上
     // 手动填写过取值的人都没有这个入口（ADMIN-US-263，C05 修订第 ⑥ 项；服务端同样拒绝）
     const canDismiss =
-      this.allows('dismiss-blocker') && this.unblockable(pr) && reviewExclusion(pr, candidate)(userId) === null;
+      this.allows('dismiss-blocker') && this.unblockable(pr) && reviewExclusion(pr, candidate, detail.governance.branch)(userId) === null;
     const reason = input('审核或撤销理由', '', 'text', { placeholder: '写给作者与其他审核者' });
     const context: ChecklistContext = { pr, detail, candidate, conditions, reason: reason.control, canDismiss };
     const list = element('ul', '', 'space-y-2 text-sm');
@@ -1216,7 +1227,7 @@ export class PullRequestView {
     view.append(list);
     // 批准、退回修改：有审核权且合格（不是作者、在审批阶段的名单内）；有审核权但不合格时写明原因（ADMIN-US-242）。在当前合并预览上手动
     // 填写过取值的人只有退回修改（ADMIN-US-263 AC#7）
-    const ineligible = this.allows('review') && pr.status === 'review' ? this.reviewIneligible(pr, candidate) : null;
+    const ineligible = this.allows('review') && pr.status === 'review' ? this.reviewIneligible(pr, detail, candidate) : null;
     const canReview =
       this.allows('review') && pr.status === 'review' && (ineligible === null || ineligible === 'manual-value');
     if (ineligible) view.append(ineligibleNote(ineligible));
@@ -1804,7 +1815,7 @@ export class PullRequestView {
     if (!candidate || !this.controller.online) return null;
     const data = this.controller.snapshot!;
     const members = Object.fromEntries(data.members.map(member => [member.id, member]));
-    const excluded = reviewExclusion(pr, candidate);
+    const excluded = reviewExclusion(pr, candidate, detail.governance.branch);
     const assignment = stageAssignment(data.policy, members, detail.reviews, pr, candidate, excluded);
     return approvableBy(data.policy, members, assignment, excluded);
   }
@@ -1869,7 +1880,7 @@ export class PullRequestView {
     if (!candidate) return [];
     const data = this.controller.snapshot!;
     const members = Object.fromEntries(data.members.map(member => [member.id, member]));
-    const excluded = reviewExclusion(pr, candidate);
+    const excluded = reviewExclusion(pr, candidate, detail.governance.branch);
     const { uncounted } = stageAssignment(data.policy, members, detail.reviews, pr, candidate, excluded);
     const stages = detail.governance.stages;
     const hints: { stageId: string; node: HTMLElement }[] = [];
@@ -2518,6 +2529,8 @@ const reassignmentTexts: Readonly<Record<Reassignment | 'none', string>> = {
 /** 不合格原因的说明文案（中文原文）。 */
 const ineligibleTexts: Readonly<Record<ReviewIneligible, string>> = {
   author: '不能审核自己的变更请求',
+  owner: '你是这条分支的当前或历任所有者，不能审核它的变更请求',
+  'version-author': '你写过这条分支上的版本，不能审核它的变更请求',
   'not-assigned': '你不在任何审批阶段的审核人名单里',
   'manual-value': '你在当前合并预览上手动填写过取值，不能批准它'
 };

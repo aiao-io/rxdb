@@ -246,7 +246,11 @@ describe('接替登记（ADMIN-US-256 步骤一）', () => {
       deletedAt: null,
       stateRevision: 0,
       stateChangedAt: null,
-      stateChangedBy: null
+      stateChangedBy: null,
+      // 审核资格名单并入接替分支（ADMIN-US-257 步骤一）：版本链为空，名单与被接替分支相同
+      pastOwners: [owner.id],
+      versionAuthors: [owner.id],
+      transfer: null
     });
     // 接替只插新行：原分支的登记行与引用都不动，「被谁接替」只在读取时带出
     expect(state.tasks.tiaojia).toEqual(original);
@@ -399,7 +403,10 @@ describe('接替登记（ADMIN-US-256 步骤一）', () => {
       deletedAt: null,
       stateRevision: 0,
       stateChangedAt: null,
-      stateChangedBy: null
+      stateChangedBy: null,
+      pastOwners: [owner.id],
+      versionAuthors: [owner.id],
+      transfer: null
     });
   });
 

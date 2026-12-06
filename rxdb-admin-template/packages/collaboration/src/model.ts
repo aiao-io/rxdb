@@ -168,6 +168,27 @@ export interface Task {
   stateChangedAt: number | null;
   /** 状态最后一次变化的操作者：从未变化为 null */
   stateChangedBy: string | null;
+  /**
+   * 历任所有者（ADMIN-US-254，契约 C05 修订第 ① 项第二类）：登记时是所有者本人，每次接收移交追加接收方，只增不减；接替时并入被接替分支
+   * 的名单（ADMIN-US-257）。名单上的人不能审核这条分支的变更请求
+   */
+  pastOwners: string[];
+  /**
+   * 版本作者（ADMIN-US-254，C05 修订第 ① 项第三类）：分支在起点之后的版本（含另存时带来的原分支版本）的作者，上传时追加调用者，另存与
+   * 接替时并入原分支的名单（ADMIN-US-257），只增不减
+   */
+  versionAuthors: string[];
+  /** 尚未答复的移交（ADMIN-US-254）：没有时为 null；接收、拒绝或撤回后回到 null，状态修订号随之加一 */
+  transfer: TaskTransfer | null;
+}
+/**
+ * 一条尚未答复的移交（ADMIN-US-254，契约 C09「移交」）：接收方、发起人与发起时间。接收之前所有者不变。接收方失去查看权或编辑权、被停用，
+ * 或分支被合并、删除、接替之后，移交作废（`transfer.ts` 的 `transferState()` 按此刻的状态判定，不另写一次变化）。
+ */
+export interface TaskTransfer {
+  toId: string;
+  byId: string;
+  at: number;
 }
 /** 审批阶段：所需批准人数、限定审核人（空表示所有审核者）与前置阶段（`after`，空表示可与其他阶段并行）。 */
 export interface Stage {
@@ -366,8 +387,31 @@ export const noticeKinds = [
   'returned',
   'merged',
   'auto-merge-lapsed',
-  'quota-near-limit'
+  'quota-near-limit',
+  'branch-transfer-offered',
+  'branch-transferred',
+  'branch-transfer-declined'
 ] as const;
+/**
+ * 移交的三类通知（ADMIN-US-254，契约 C07「需要处理与通知」）：`branch-transfer-offered` 有人要把分支移交给你（收件人是接收方，行内带接收与
+ * 拒绝；移交被撤回或作废后这一行写明已撤回或已失效）、`branch-transferred` 移交已被接收（收件人是发起人，发起人不是原所有者时原所有者也
+ * 收到；管理员移交给自己时只写给原所有者）、`branch-transfer-declined` 移交已被拒绝（收件人是发起人）。都不写给操作者自己。
+ */
+export type TransferNoticeKind = Extract<
+  NoticeKind,
+  'branch-transfer-offered' | 'branch-transferred' | 'branch-transfer-declined'
+>;
+/**
+ * 移交通知的详情：分支、原所有者、接收方、发起人与这次移交的发起时间（同一条分支可以先后有几次移交，按发起时间认出是哪一次）。只有标识，
+ * 不含分支名与记录内容。
+ */
+export type TransferNoticeDetails = {
+  readonly taskId: string;
+  readonly fromId: string;
+  readonly toId: string;
+  readonly byId: string;
+  readonly offeredAt: number;
+};
 /** 通知的类别，见 {@link noticeKinds}。 */
 export type NoticeKind = (typeof noticeKinds)[number];
 /**
@@ -527,7 +571,8 @@ export type Notice =
   | (NoticeBase & { kind: 'invite-declined'; prId: null })
   | (NoticeBase & { kind: 'protection'; prId: null; details: ProtectionNoticeDetails })
   | (NoticeBase & { kind: 'role-changed'; prId: null; details: RoleNoticeDetails })
-  | (NoticeBase & { kind: 'member-left'; prId: null; details: MemberLeftNoticeDetails });
+  | (NoticeBase & { kind: 'member-left'; prId: null; details: MemberLeftNoticeDetails })
+  | (NoticeBase & { kind: TransferNoticeKind; prId: null; details: TransferNoticeDetails });
 /**
  * 邀请预览（`public.admin_invitation_preview()` 的返回，ADMIN-US-245）：受邀人还不是成员时看到的落地卡片内容。
  * 只有两种状态带内容——`joinable`（待接受、未过期、邀请人当下仍有权发出它）与 `member`（调用者已是有效成员）；
@@ -716,6 +761,11 @@ export interface Governance {
    */
   lineageTooLong?: true;
   stages: StageProgress[];
+  /**
+   * 来源分支的当前所有者与两份审核资格名单（ADMIN-US-254，C05 修订第 ① 项第二、三类）：读自同一条分支投影，浏览器按 `approval.ts` 的
+   * `reviewExclusion()` 判定批准入口，与服务端同一份数据
+   */
+  branch: Pick<Task, 'ownerId' | 'pastOwners' | 'versionAuthors'>;
 }
 /** 管理者可见的邀请视图：不含令牌摘要，受邀邮箱以小写保存。 */
 export type InvitationSummary = Omit<Invitation, 'tokenHash'>;
@@ -911,6 +961,16 @@ export type Command = Operation &
     | { type: 'archive_task'; taskId: string; expectedRevision: number }
     | { type: 'restore_task'; taskId: string; expectedRevision: number }
     | { type: 'delete_task'; taskId: string; expectedRevision: number }
+    /**
+     * 发起移交（ADMIN-US-254，契约 C09「移交」）：分支的当前所有者（有编辑权）或持有 manage 的成员把已登记、未删除、未合并、未被接替的
+     * 分支交给另一名同时有查看权与编辑权的有效成员；先进入待接收，所有者不变。接收方就是调用者本人（管理员移交给自己）时不进入待接收，
+     * 立即生效。`expectedRevision` 是分支的状态修订号
+     */
+    | { type: 'transfer_task'; taskId: string; toId: string; expectedRevision: number }
+    /** 答复移交（ADMIN-US-254）：只有待接收的接收方本人能答复，答复时仍须同时有查看权与编辑权；接收即换所有者并追加进历任所有者 */
+    | { type: 'answer_transfer'; taskId: string; accept: boolean; expectedRevision: number }
+    /** 撤回尚未答复的移交（ADMIN-US-254）：发起人、当前所有者或持有 manage 的成员 */
+    | { type: 'cancel_transfer'; taskId: string; expectedRevision: number }
     | { type: 'pr'; id: string; taskId: string; title: string; description: string; target: 'shared' }
     | {
         /**

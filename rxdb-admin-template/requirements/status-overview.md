@@ -37,6 +37,7 @@
 - [ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](stories/collaboration/ADMIN-US-242-role-based-visibility.md)：按角色显隐的三端用例通过；AC#2、AC#8 的「我的修改」入口只核对了只读成员，AC#6 只有单测层证据（✅ 6 / ⚠️ 3 / ⬜ 0）
 - [ADMIN-US-243 主干保护：三档与审批阶段配置](stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md)：主干保护三档与审批阶段的三端用例通过；AC#3 已按 ADMIN-US-262 的打开即重算改写，还差变更请求页上批准与合并同时停用并写明原因的断言；AC#12 缺真实库并发验证（✅ 12 / ⚠️ 2 / ⬜ 0）
 - [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)：服务端与客户端（分支页、行内动作、功能权限表四行、跨设备的归档与删除）都已交付并有单测，三端浏览器用例已写、尚未运行（✅ 0 / ⚠️ 18 / ⬜ 0）
+- [ADMIN-US-254 团队分支：看见同事在改什么，并能移交](stories/collaboration/ADMIN-US-254-team-branches-transfer.md)：步骤二的服务端（迁移、三条移交命令、审核资格的前三类）与分支页的团队分区、移交对话框、移交通知已实现，有单测；接收与上传的并发裁决在真实 PostgreSQL 上通过；在线位置带分支、原所有者设备上的未推送修改与成员被移出后的遗留未实现；按 D-30 只在 React 上验收的浏览器用例已写、尚未运行（✅ 1 / ⚠️ 13 / ⬜ 3）
 - [ADMIN-US-259 审计日志](stories/collaboration/ADMIN-US-259-space-audit-log.md)：审计日志三端中英文用例通过；升级前旧行类前置只有单测层证据，合并追溯、实时、离线、隔离等 AC 已通过（✅ 7 / ⚠️ 3 / ⬜ 0）
 - [ADMIN-US-268 工作台的导出与云端重建](stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)：步骤一：备份页 /backup（说明、导出修改清单、云端重建的步骤）、侧栏「备份」、功能权限表一行与移除确认补写的那句话，只有单测；React 浏览器用例已写、未运行；人工补回、重建中断、请求记录与既有备份用例的去向未开工（✅ 0 / ⚠️ 4 / ⬜ 5）
 - [ADMIN-US-247 工作台的搜索、概览与命令面板](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)：概览与搜索页（协作包原生 DOM，站点根落到概览）、工作台副本装搜索与安装失败后不带搜索重开、命令面板的数据记录来源已在协作包与 React 宿主实现，单测通过；React 中英文浏览器用例在 CI 通过，AC#10 已 ✅，其余 AC 的用例只覆盖一部分；待我审核暂由变更请求清单推导（ADMIN-US-265 未交付）；AC#2 后三步、AC#5、AC#6 的浏览器用例未写（✅ 1 / ⚠️ 9 / ⬜ 0）
@@ -137,7 +138,7 @@
 - 👀 [ADMIN-US-251 升级后存量分支与变更请求照常可用](stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)
 - 🚧 [ADMIN-US-252 离线开工](stories/collaboration/ADMIN-US-252-offline-start.md)
 - 🚧 [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)
-- ⬜ [ADMIN-US-254 团队分支：看见同事在改什么，并能移交](stories/collaboration/ADMIN-US-254-team-branches-transfer.md)
+- 🚧 [ADMIN-US-254 团队分支：看见同事在改什么，并能移交](stories/collaboration/ADMIN-US-254-team-branches-transfer.md)
 - ✅ [ADMIN-US-255 看得懂的差异与冲突处理](stories/collaboration/ADMIN-US-255-readable-diff-conflict-resolution.md)
 - 🚧 [ADMIN-US-256 更新分支：把主干新版本并进仅在此设备或未送审的分支](stories/collaboration/ADMIN-US-256-update-branch-local-or-unreviewed.md)
 - ⬜ [ADMIN-US-257 接替已送审的分支并留痕](stories/collaboration/ADMIN-US-257-succeed-reviewed-branch-with-trace.md)

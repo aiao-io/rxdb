@@ -123,6 +123,10 @@ const shapes: Record<Command['type'], Record<string, Rule>> = {
   archive_task: { taskId: id, expectedRevision: integer },
   restore_task: { taskId: id, expectedRevision: integer },
   delete_task: { taskId: id, expectedRevision: integer },
+  // 分支移交（ADMIN-US-254）：分支标识、预期的状态修订号；发起另带接收方，答复另带接收或拒绝
+  transfer_task: { taskId: id, toId: id, expectedRevision: integer },
+  answer_transfer: { taskId: id, accept: boolean, expectedRevision: integer },
+  cancel_transfer: { taskId: id, expectedRevision: integer },
   pr: { id, taskId: id, title, description: text, target: oneOf('shared') },
   // 送审（ADMIN-US-262）：标题与说明的校验同 pr；变更请求的目标只有主干，请求里不接受目标（C12）
   submit: { id, taskId: id, title, description: text, expectedSource: id },

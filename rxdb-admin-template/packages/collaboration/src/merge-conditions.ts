@@ -7,7 +7,7 @@
  * 服务端取引擎的局部状态，浏览器取团队页与变更请求详情。拦截项（退回修改与必须处理的讨论）两边各按自己的读取推导（服务端
  * `branchBlocking()`，浏览器 `reader.ts` 的治理状态），规则都在 `approval.ts` 的 `lineageBlockers()`。
  */
-import { lineageLimit, stageProgress, type BranchBlockers } from './approval.js';
+import { lineageLimit, stageProgress, type BranchBlockers, type ReviewBranch } from './approval.js';
 import type {
   BlockingRequest,
   BlockingThread,
@@ -100,6 +100,8 @@ export interface MergeConditionInput {
   readonly requests: readonly Pick<BlockingRequest, 'id' | 'taskId'>[];
   /** 来源链是否超过了深度上限（`approval.ts` 的 `lineageTooLong()`） */
   readonly lineageTooLong: boolean;
+  /** 来源分支的当前所有者与两份审核资格名单（ADMIN-US-254，`approval.ts` 的 `reviewExclusion()`） */
+  readonly branch: ReviewBranch;
 }
 
 /**
@@ -138,7 +140,7 @@ function placeOf(pr: PullRequest, requests: MergeConditionInput['requests']) {
 function currentConditions(input: MergeConditionInput, candidate: CandidateSummary): MergeCondition[] {
   const { pr, blocking, changeCount } = input;
   const place = placeOf(pr, input.requests);
-  const stages = stageProgress(input.policy, input.members, input.reviews, pr, candidate);
+  const stages = stageProgress(input.policy, input.members, input.reviews, pr, candidate, input.branch);
   return [
     evaluated('conflicts', !candidate.conflicts.length, { count: candidate.conflicts.length }),
     evaluated('checks', !candidate.checks.length, { checks: candidate.checks }),
@@ -227,7 +229,8 @@ export function detailConditions(input: DetailConditionInput): MergeCondition[] 
     reviews: detail.reviews,
     blocking: { reviews: detail.governance.blockers, threads: detail.governance.threads },
     requests: detail.governance.requests,
-    lineageTooLong: detail.governance.lineageTooLong === true
+    lineageTooLong: detail.governance.lineageTooLong === true,
+    branch: detail.governance.branch
   });
 }
 

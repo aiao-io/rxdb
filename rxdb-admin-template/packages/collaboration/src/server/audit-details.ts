@@ -115,7 +115,7 @@ export function mergeApprovers(state: Workspace, command: CommandOf<'merge'>): s
     state.reviews,
     pr,
     candidate,
-    reviewExclusion(pr, candidate)
+    reviewExclusion(pr, candidate, loaded(state.tasks, pr.taskId, 'source branch'))
   );
   return [...assigned.keys(), ...uncounted];
 }
@@ -154,6 +154,16 @@ export const auditFields: { readonly [T in AuditedCommand]: AuditFieldSpec<T> } 
   archive_task: { command: ['taskId', 'expectedRevision'], result: branchStateResult },
   restore_task: { command: ['taskId', 'expectedRevision'], result: branchStateResult },
   delete_task: { command: ['taskId', 'expectedRevision'], result: branchStateResult },
+  // 移交（ADMIN-US-254）：结果带原所有者、接收方与发起人，审计自足
+  transfer_task: {
+    command: ['taskId', 'toId', 'expectedRevision'],
+    result: ['taskId', 'revision', 'fromId', 'toId', 'byId', 'accepted']
+  },
+  answer_transfer: {
+    command: ['taskId', 'accept', 'expectedRevision'],
+    result: ['taskId', 'revision', 'fromId', 'toId', 'byId', 'accepted']
+  },
+  cancel_transfer: { command: ['taskId', 'expectedRevision'], result: ['taskId', 'revision', 'fromId', 'toId', 'byId'] },
   pr: { command: ['id', 'taskId', 'title', 'target'], result: ['prId', 'head'] },
   submit: {
     command: ['id', 'taskId', 'title', 'expectedSource'],

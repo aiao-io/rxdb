@@ -58,7 +58,11 @@ export const branchCommands: readonly string[] = [
   'rename_task',
   'archive_task',
   'restore_task',
-  'delete_task'
+  'delete_task',
+  // 分支移交（ADMIN-US-254 AC#15）：结果不确定时同样先按原幂等键核对，重试复用同一幂等键，只留一条待接收的移交
+  'transfer_task',
+  'answer_transfer',
+  'cancel_transfer'
 ];
 
 /** 带版本的命令：记录里不存版本内容。接替登记（ADMIN-US-256）的版本链同样从本机库重新导出。 */
@@ -132,7 +136,10 @@ const commandNames: Readonly<Record<string, string>> = {
   rename_task: '分支改名',
   archive_task: '归档分支',
   restore_task: '恢复分支',
-  delete_task: '删除分支'
+  delete_task: '删除分支',
+  transfer_task: '移交分支',
+  answer_transfer: '答复移交',
+  cancel_transfer: '撤回移交'
 };
 
 /**

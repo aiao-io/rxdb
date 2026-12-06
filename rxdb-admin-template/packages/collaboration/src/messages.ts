@@ -2148,6 +2148,54 @@ export const collaborationEnglish: Record<string, string> = {
   '正在搜索…': 'Searching…',
   '搜索失败：{v0}': 'Search failed: {v0}',
   没有找到匹配的记录: 'No matching records'
+  // 分支移交与审核资格（ADMIN-US-254）
+  只有分支所有者或管理员可以移交这条分支: 'Only the branch owner or an administrator can hand over this branch',
+  只能移交给有编辑权的其他成员: 'You can only hand a branch over to another member who can edit',
+  这条分支已有待接收的移交: 'This branch already has a handover waiting to be accepted',
+  这条移交已撤回或已失效: 'This handover was withdrawn or is no longer valid',
+  只有接收方本人可以答复这条移交: 'Only the recipient can answer this handover',
+  '你没有编辑权，不能接收移交': 'You cannot accept a handover without edit permission',
+  '只有发起人、分支所有者或管理员可以撤回这条移交':
+    'Only the person who started it, the branch owner or an administrator can withdraw this handover',
+  '已合并的分支只读留档，不能移交': 'A merged branch is kept read-only and cannot be handed over',
+  只有分支的当前或历任所有者可以另存这条分支: 'Only a current or former owner of this branch can save it as a new branch',
+  '你持有过或写过这条分支，不能撤销阻塞意见':
+    'You have owned or written to this branch, so you cannot dismiss blocking feedback',
+  '你是这条分支的当前或历任所有者，不能审核它的变更请求':
+    'You are a current or former owner of this branch, so you cannot review its change request',
+  '你写过这条分支上的版本，不能审核它的变更请求':
+    'You wrote versions on this branch, so you cannot review its change request',
+  '把分支 {v0} 从 {v1} 移交给了自己': 'took over branch {v0} from {v1}',
+  '发起把分支 {v0} 移交给 {v1}': 'offered branch {v0} to {v1}',
+  '接收了 {v1} 移交的分支 {v0}': 'accepted branch {v0} from {v1}',
+  '拒绝了分支 {v0} 的移交': 'declined the handover of branch {v0}',
+  '撤回了分支 {v0} 的移交': 'withdrew the handover of branch {v0}',
+  '移交…': 'Hand over…',
+  撤回移交: 'Withdraw handover',
+  接收: 'Accept',
+  团队分支: 'Team branches',
+  同事还没有已推送的分支: 'Your colleagues have no pushed branches yet',
+  需要联网才能刷新团队分支: 'Connect to the internet to refresh team branches',
+  '需要联网才能刷新团队分支；下面是 {v0} 读到的': 'Connect to the internet to refresh team branches; shown below as read at {v0}',
+  已归档的筛选: 'Archived filter',
+  待你接收: 'Waiting for you to accept',
+  '待 {v0} 接收': 'Waiting for {v0} to accept',
+  '所有者：{v0}': 'Owner: {v0}',
+  移交分支: 'Hand over branch',
+  '把分支「{v0}」交给另一名有编辑权的成员': 'Hand branch “{v0}” over to another member who can edit',
+  '接收方接收之后才生效。对方会看到：接收后你不能审核这条分支的变更请求':
+    'It takes effect once the recipient accepts. They will see: once you accept, you cannot review this branch’s change request',
+  接收方: 'Recipient',
+  移交: 'Hand over',
+  '工作台里没有其他有编辑权的成员，暂时不能移交': 'No other member of the workbench can edit, so the branch cannot be handed over yet',
+  '{v1} 要把分支「{v0}」移交给你': '{v1} wants to hand branch “{v0}” over to you',
+  '{v1} 接收了分支「{v0}」': '{v1} accepted branch “{v0}”',
+  '{v1} 拒绝接收分支「{v0}」': '{v1} declined branch “{v0}”',
+  这条移交已撤回或已答复: 'This handover was withdrawn or already answered',
+  这条移交已失效: 'This handover is no longer valid',
+  这条分支已不再由你管理: 'You no longer manage this branch',
+  接收后你不能审核这条分支的变更请求: 'Once you accept, you cannot review this branch’s change request',
+  答复移交: 'handover answer'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(

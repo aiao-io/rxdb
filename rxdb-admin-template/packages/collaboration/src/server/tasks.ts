@@ -15,11 +15,12 @@ import {
 import { protectionOf } from '../protection.js';
 import { assertChangesFit, schemaModel } from '../schema.js';
 import { mainActionOf } from '../submission.js';
-import { authorize, branchMerged, editTask, expected, managePr, prFor, taskFor } from './access.js';
+import { authorize, branchMerged, editTask, expected, forkTask, managePr, prFor, taskFor } from './access.js';
 import { notifyNewVersion, notifyRequested } from './discussion.js';
 import { assertBranchClear, generatePreview, mergeIntoMain, previewInputs, previewSummary } from './governance.js';
 import { preloaded, type MergeDeclaration, type Plan, type Run } from './plan.js';
 import { assertQuota, recordUsage } from './quota.js';
+import { isTransferCommand, transferCommand } from './transfer.js';
 
 type Submit = Extract<Command, { type: 'submit' }>;
 type MergeBranch = Extract<Command, { type: 'merge_branch' }>;
@@ -35,8 +36,20 @@ const isStateCommand = (command: Command): command is StateCommand => stateComma
  * （迁移 `202612050253_branch_states.sql`），内存存储随分支行一起存下。
  */
 const initialState: Readonly<
-  Pick<Task, 'archivedAt' | 'deletedAt' | 'stateRevision' | 'stateChangedAt' | 'stateChangedBy'>
-> = { archivedAt: null, deletedAt: null, stateRevision: 0, stateChangedAt: null, stateChangedBy: null };
+  Pick<Task, 'archivedAt' | 'deletedAt' | 'stateRevision' | 'stateChangedAt' | 'stateChangedBy' | 'transfer'>
+> = { archivedAt: null, deletedAt: null, stateRevision: 0, stateChangedAt: null, stateChangedBy: null, transfer: null };
+/**
+ * 新登记的分支的两份审核资格名单（ADMIN-US-254）：历任所有者是所有者本人，版本作者先为空、由接受的版本链补上。PostgreSQL 上插入触发器以
+ * 同样的初值写入状态行，另有的作者由写回按名单的并集补上。
+ */
+const initialLists = (ownerId: string, authors: readonly string[] = []) => ({
+  pastOwners: [ownerId],
+  versionAuthors: [...new Set(authors)]
+});
+/** 版本链里的作者（去重，按先后）。 */
+const authorsOf = (commits: readonly Commit[]) => [
+  ...new Set(commits.flatMap(commit => (commit.authorId === null ? [] : [commit.authorId])))
+];
 
 /** 分支是否已合并，见 `access.ts` 的 {@link branchMerged}。 */
 const merged = (state: Workspace, task: Task) => branchMerged(state, task.id);
@@ -93,7 +106,8 @@ export function taskPlan(state: Workspace, user: Identity, command: Command): Pl
   }
   if (command.type !== 'upload' && command.type !== 'fork') return undefined;
   const task = command.type === 'upload' ? registeredTask(state, user, command) : taskFor(state, command.taskId);
-  if (task) editTask(state, user, task);
+  if (task && command.type === 'upload') editTask(state, user, task);
+  if (task && command.type === 'fork') forkTask(state, user, task);
   const { ids, touched } = chainScope(command.commits);
   const shared = { head: state.head, root: state.root };
   if (command.type === 'upload') {
@@ -174,11 +188,13 @@ export function taskCommand(
       originTaskId: null,
       succeededFrom: null,
       originBase: null,
-      ...initialState
+      ...initialState,
+      ...initialLists(user.id)
     };
     return { taskId: command.id, head: state.head };
   }
   if (isStateCommand(command)) return branchState(state, user, command, env);
+  if (isTransferCommand(command)) return transferCommand(state, user, command, env);
   if (command.type === 'upload') return upload(state, user, command, env, run);
   if (command.type === 'fork') return fork(state, user, command, run);
   if (command.type === 'succeed') return succeed(state, user, command, run);
@@ -430,7 +446,8 @@ function register(state: Workspace, user: Identity, command: Extract<Command, { 
     originTaskId: null,
     succeededFrom: null,
     originBase,
-    ...initialState
+    ...initialState,
+    ...initialLists(user.id)
   };
 }
 /**
@@ -447,6 +464,8 @@ function upload(state: Workspace, user: Identity, command: Upload, env: Environm
   // 起点就是任务头，而任务头沿父链必然回到共同起点（建任务与每次上传都保持这一点），无需再回溯整条链
   const head = acceptWithinQuota(state, user, command.expectedHead, command.commits, run);
   task.head = head;
+  // 版本作者（ADMIN-US-254）：上传的版本作者都是调用者
+  if (!task.versionAuthors.includes(user.id)) task.versionAuthors.push(user.id);
   const prs = Object.values(state.prs).filter(item => item.taskId === task.id);
   for (const pr of prs) {
     pr.revision++;
@@ -485,7 +504,7 @@ function clearAutoMerge(pr: PullRequest, reason: Extract<AutoMergeLapse, 'source
  */
 function fork(state: Workspace, user: Identity, command: Extract<Command, { type: 'fork' }>, run: Run) {
   const original = taskFor(state, command.taskId);
-  editTask(state, user, original);
+  forkTask(state, user, original);
   demand(!state.tasks[command.id], 'exists', '分支标识已存在');
   // 分叉起点必须落在原任务头到共同起点（含）之间
   demand(preloaded(run.facts.path, 'fork path').has(command.expectedHead), 'ancestry', '无法确认分叉起点');
@@ -499,7 +518,9 @@ function fork(state: Workspace, user: Identity, command: Extract<Command, { type
     originTaskId: original.id,
     succeededFrom: null,
     originBase: original.originBase,
-    ...initialState
+    ...initialState,
+    // 另存出来的分支带着原分支的版本：版本作者并入原分支的名单（ADMIN-US-254）
+    ...initialLists(user.id, [...original.versionAuthors, ...authorsOf(command.commits)])
   };
   return { taskId: command.id, head };
 }
@@ -559,7 +580,11 @@ function succeed(state: Workspace, user: Identity, command: Succeed, run: Run) {
     originTaskId: null,
     succeededFrom: original.id,
     originBase,
-    ...initialState
+    ...initialState,
+    // 审核资格名单并入接替分支（ADMIN-US-257 步骤一，C05 修订第 ① 项）：重放出的版本只记在接替者名下，原分支的历任所有者与版本作者
+    // 靠这一步带过来；连续接替时逐次并入，名单覆盖整条接替链
+    pastOwners: [...new Set([...original.pastOwners, original.ownerId])],
+    versionAuthors: [...new Set([...original.versionAuthors, ...authorsOf(command.commits)])]
   };
   return {
     taskId: command.id,

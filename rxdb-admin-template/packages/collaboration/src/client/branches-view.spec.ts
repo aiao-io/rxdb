@@ -26,15 +26,22 @@ const row = (patch: Partial<BranchRow> & Pick<BranchRow, 'id'>): BranchRow => ({
   request: null,
   unsubmitted: false,
   revision: 0,
+  ownerId: 'me',
+  transferPending: null,
+  transferTo: null,
   actions: [],
   ...patch
 });
 
 /** 数据来源的替身：行可换，动作记下调用。 */
-function stub(rows: { mine: BranchRow[]; archived: BranchRow[] }) {
+function stub(
+  given: { mine: BranchRow[]; archived: BranchRow[]; team?: BranchRow[]; teamArchived?: BranchRow[] },
+  online = true
+) {
   const listeners = new Set<() => void>();
   const calls: string[] = [];
-  let current = rows;
+  const full = (value: typeof given) => ({ team: [], teamArchived: [], ...value });
+  let current = full(given);
   const source: BranchesSource = {
     rows: () => current,
     subscribe: listener => {
@@ -52,10 +59,19 @@ function stub(rows: { mine: BranchRow[]; archived: BranchRow[] }) {
     remove: vi.fn(async (target: BranchRow) => void calls.push(`remove:${target.id}`)),
     switchTo: vi.fn(async (target: BranchRow) => void calls.push(`switch:${target.id}`)),
     changesPath: target => `/history?branch=${target.id}`,
-    requestPath: target => (target.request ? `/changes/${target.request.id}` : null)
+    requestPath: target => (target.request ? `/changes/${target.request.id}` : null),
+    teamReadAt: () => (online ? null : Date.UTC(2026, 11, 6, 2, 0)),
+    online: () => online,
+    personName: id => (id === 'gone' ? `已离开的成员 ${id}` : `${id}@example.test`),
+    recipients: () => [
+      { id: 'yi', email: 'yi@example.test', permissions: ['read', 'edit'], generation: 1, active: true }
+    ],
+    transfer: vi.fn(async (target: BranchRow, toId: string) => void calls.push(`transfer:${target.id}:${toId}`)),
+    cancelTransfer: vi.fn(async (target: BranchRow) => void calls.push(`cancel:${target.id}`)),
+    answerTransfer: vi.fn(async (target: BranchRow, accept: boolean) => void calls.push(`answer:${target.id}:${accept}`))
   };
-  const set = (next: typeof rows) => {
-    current = next;
+  const set = (next: typeof given) => {
+    current = full(next);
     listeners.forEach(listener => listener());
   };
   return { source, calls, set, listeners };
@@ -68,6 +84,100 @@ const rowsOf = (node: HTMLElement, partition: string) => [
 ];
 const action = (node: HTMLElement, id: string, name: string) =>
   node.querySelector<HTMLButtonElement>(`[data-branch-id="${id}"] [data-testid="branch-row-${name}"]`)!;
+
+describe('团队分支与移交（ADMIN-US-254）', () => {
+  it('AC#1：团队分支分区列出同事的行，带所有者与 data-owner-id，只有查看改动；已归档切到全部成员时列出同事的已归档分支', async () => {
+    const { source } = stub({
+      mine: [],
+      archived: [row({ id: 'mine-old', state: 'archived', partition: 'archived', registered: true })],
+      team: [
+        row({
+          id: 'p',
+          state: 'pushed',
+          partition: 'team',
+          registered: true,
+          ownerId: 'jia',
+          actions: [{ action: 'changes', blocked: null }]
+        })
+      ],
+      teamArchived: [row({ id: 's', state: 'archived', partition: 'team-archived', registered: true, ownerId: 'jia' })]
+    });
+    const host = document.createElement('div');
+    mountBranches(host as unknown as HTMLElement, { source, navigate: vi.fn() });
+    const team = host.querySelector('[data-testid="branches-team"]')!;
+    const peer = team.querySelector<HTMLElement>('[data-testid="branch-row"]')!;
+    expect(peer.dataset['ownerId']).toBe('jia');
+    expect(peer.querySelector('[data-testid="branch-row-owner"]')!.textContent).toBe('所有者：jia@example.test');
+    expect([...peer.querySelectorAll<HTMLElement>('[data-action]')].map(node => node.dataset['action'])).toEqual(['changes']);
+    const archived = () =>
+      [...host.querySelectorAll<HTMLElement>('[data-testid="branches-archived"] [data-testid="branch-row"]')].map(
+        node => node.dataset['branchId']
+      );
+    expect(archived()).toEqual(['mine-old']);
+    host.querySelector<HTMLElement>('[data-testid="branches-archived-filter"] [data-filter="all"]')!.click();
+    expect(archived()).toEqual(['mine-old', 's']);
+  });
+
+  it('AC#4：待接收的移交在行上标 data-transfer-pending 并写明待谁接收；移交对话框只列可选的成员、写明接收后的后果，确认后发移交；接收、拒绝与撤回各调一次', async () => {
+    const { source, calls } = stub({
+      mine: [
+        row({
+          id: 'out',
+          state: 'pushed',
+          registered: true,
+          transferPending: 'outgoing',
+          transferTo: 'yi',
+          actions: [{ action: 'transfer-cancel', blocked: null }]
+        }),
+        row({ id: 'free', state: 'pushed', registered: true, actions: [{ action: 'transfer', blocked: null }] })
+      ],
+      archived: [],
+      team: [
+        row({
+          id: 'in',
+          state: 'pushed',
+          partition: 'team',
+          registered: true,
+          ownerId: 'jia',
+          transferPending: 'incoming',
+          transferTo: 'me',
+          actions: [
+            { action: 'transfer-accept', blocked: null },
+            { action: 'transfer-decline', blocked: null }
+          ]
+        })
+      ]
+    });
+    const host = document.createElement('div');
+    document.body.append(host);
+    mountBranches(host as unknown as HTMLElement, { source, navigate: vi.fn() });
+    const rowOf = (id: string) => host.querySelector<HTMLElement>(`[data-testid="branch-row"][data-branch-id="${id}"]`)!;
+    expect(rowOf('out').dataset['transferPending']).toBe('outgoing');
+    expect(rowOf('out').querySelector('[data-testid="branch-row-transfer-state"]')!.textContent).toBe('待 yi@example.test 接收');
+    expect(rowOf('in').querySelector('[data-testid="branch-row-transfer-state"]')!.textContent).toBe('待你接收');
+    rowOf('free').querySelector<HTMLElement>('[data-testid="branch-row-transfer"]')!.click();
+    const dialog = document.querySelector<HTMLElement>('[data-testid="branch-transfer-dialog"]')!;
+    expect(dialog.querySelector('[data-testid="branch-transfer-consequence"]')!.textContent).toContain(
+      '接收后你不能审核这条分支的变更请求'
+    );
+    const options = [...dialog.querySelectorAll('option')].map(option => option.getAttribute('value'));
+    expect(options).toEqual(['yi']);
+    dialog.querySelector<HTMLElement>('[data-action="transfer"]')!.click();
+    rowOf('out').querySelector<HTMLElement>('[data-testid="branch-row-transfer-cancel"]')!.click();
+    rowOf('in').querySelector<HTMLElement>('[data-testid="branch-row-transfer-accept"]')!.click();
+    rowOf('in').querySelector<HTMLElement>('[data-testid="branch-row-transfer-decline"]')!.click();
+    await vi.waitFor(() => expect(calls).toEqual(['transfer:free:yi', 'cancel:out', 'answer:in:true', 'answer:in:false']));
+  });
+
+  it('AC#3：离线时团队分支写明需要联网才能刷新，读到过的标明读取时间', () => {
+    const { source } = stub({ mine: [], archived: [] }, false);
+    const host = document.createElement('div');
+    mountBranches(host as unknown as HTMLElement, { source, navigate: vi.fn() });
+    const note = host.querySelector('[data-testid="branches-team-offline"]')!;
+    expect(note.getAttribute('role')).toBe('note');
+    expect(note.textContent).toContain('需要联网才能刷新团队分支；下面是');
+  });
+});
 
 describe('分支页（ADMIN-US-253）', () => {
   it('AC#1：两个分区按给定顺序列出行，每行带标识、状态与当前标记，列出名称、状态词、未推送、领先、落后、最近推送与变更请求；数字的完整说法带单位', () => {

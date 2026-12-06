@@ -42,6 +42,9 @@ const task = (id: string, patch: Partial<Task> = {}): Task => ({
   stateRevision: 0,
   stateChangedAt: null,
   stateChangedBy: null,
+  pastOwners: [patch.ownerId ?? user.id],
+  versionAuthors: [patch.ownerId ?? user.id],
+  transfer: null,
   ...patch
 });
 
@@ -55,6 +58,10 @@ function controllerWith(
     online?: boolean;
     granted?: boolean;
     overview?: Map<string, BranchOverview>;
+    /** 工作台里最近登记的分支（团队分支，ADMIN-US-254） */
+    team?: Task[];
+    /** 持有成员管理权、没有编辑权 */
+    manager?: boolean;
   } = {}
 ) {
   const ledger = new TaskLedger(memoryStorage());
@@ -83,7 +90,8 @@ function controllerWith(
     snapshot: options.tasks === null ? null : { head: 'm1', tasks: options.tasks ?? [], prs: options.prs ?? [] },
     task: options.current ? { context: contextOf(options.current), nameSource: 'user', name: options.current } : null,
     tasks,
-    reader: { branchOverview },
+    reader: { branchOverview, branches: vi.fn(async () => ({ tasks: options.team ?? [], earlier: false })) },
+    grants: () => ({ status: 'known' as const, permissions: options.manager ? ['read', 'manage'] : ['read', 'edit'] }),
     run,
     changed,
     feature: () => ({ state: options.granted === false ? 'hidden' : 'available' }),
@@ -125,7 +133,7 @@ describe('分支管理的数据来源（ADMIN-US-253）', () => {
     expect(b?.actions.find(item => item.action === 'rename')?.blocked).toBe('需要联网：恢复联网后可用');
   });
 
-  it('概览：只读我名下没删除的分支，分支头或主干头不变时不重读；读到后通知重绘', async () => {
+  it('概览：读没删除的分支（我的与同事的，ADMIN-US-254 的团队分支同样要领先与落后），分支头或主干头不变时不重读；读到后通知重绘', async () => {
     const overview = new Map([['b', { ahead: 2, behind: 1, pushedAt: null, request: null }]]);
     const { management, controller } = controllerWith({
       tasks: [task('b'), task('peer', { ownerId: 'other' }), task('gone', { deletedAt: 1 })],
@@ -134,9 +142,32 @@ describe('分支管理的数据来源（ADMIN-US-253）', () => {
     await management.refreshOverview();
     await management.refreshOverview();
     expect(controller.reader.branchOverview).toHaveBeenCalledTimes(1);
-    expect(controller.reader.branchOverview).toHaveBeenCalledWith(workspace, ['b']);
+    expect(controller.reader.branchOverview).toHaveBeenCalledWith(workspace, ['b', 'peer']);
     expect(controller.changed).toHaveBeenCalled();
     expect(management.rows().mine[0]).toMatchObject({ ahead: 2, behind: 1 });
+  });
+
+  it('团队分支（ADMIN-US-254）：联网时读工作台里最近登记的分支，同事名下的进团队分区并带读取时间；移交、撤回与答复各发一条命令（带状态修订号），之后重读', async () => {
+    const { management, controller } = controllerWith({
+      tasks: [task('b')],
+      team: [task('b'), task('peer', { ownerId: 'other', transfer: { toId: user.id, byId: 'other', at: 1 } })]
+    });
+    expect(management.teamReadAt()).toBeNull();
+    await management.refreshOverview();
+    expect(controller.reader.branches).toHaveBeenCalledWith(workspace, { limit: 200, ids: [] });
+    expect(management.teamReadAt()).not.toBeNull();
+    const rows = management.rows();
+    expect(rows.team.map(row => [row.id, row.ownerId])).toEqual([['peer', 'other']]);
+    expect(management.personName('other')).toBe('已离开的成员 other');
+    await management.transfer(rows.mine[0], 'yi');
+    await management.cancelTransfer(rows.mine[0]);
+    await management.answerTransfer(rows.team[0], true);
+    expect(controller.run.mock.calls.map(([command]) => command)).toEqual([
+      { type: 'transfer_task', taskId: 'b', toId: 'yi', expectedRevision: 0 },
+      { type: 'cancel_transfer', taskId: 'b', expectedRevision: 0 },
+      { type: 'answer_transfer', taskId: 'peer', accept: true, expectedRevision: 0 }
+    ]);
+    expect(controller.reader.branches).toHaveBeenCalledTimes(4);
   });
 
   it('AC#2：仅在此设备的分支改名只写本机记录、不发命令；当前分支经控制器改名；空白与和我已有的分支（含已登记的）重名都拒绝', async () => {

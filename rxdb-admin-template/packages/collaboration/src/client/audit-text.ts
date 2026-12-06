@@ -275,6 +275,10 @@ const stateTaskOf = (event: Audit, context: AuditContext) =>
     textOf(recordOf(resultOf(event), 'before'), 'name') ?? recorded(event, 'branch')
   );
 
+/** 移交结果里记下的某个人（原所有者或接收方，ADMIN-US-254）。 */
+const transferPerson = (event: Audit, context: AuditContext, key: 'fromId' | 'toId') =>
+  personValue(context, textOf(resultOf(event), key), null);
+
 const workbench = (render: AuditEntryText['render']): AuditEntryText => ({ category: 'workbench', render });
 const people = (render: AuditEntryText['render']): AuditEntryText => ({ category: 'members', render });
 const branches = (render: AuditEntryText['render']): AuditEntryText => ({ category: 'branches', render });
@@ -428,6 +432,18 @@ export const auditRegistry: Readonly<Record<AuditAction, AuditEntryText>> = Obje
   archive_task: branches((event, context) => said('归档了分支 {v0}', { v0: stateTaskOf(event, context) })),
   restore_task: branches((event, context) => said('恢复了分支 {v0}', { v0: stateTaskOf(event, context) })),
   delete_task: branches((event, context) => said('删除了分支 {v0}', { v0: stateTaskOf(event, context) })),
+  // 移交（ADMIN-US-254）：可读文案的细化归 ADMIN-US-259，这里写明分支与原所有者、接收方
+  transfer_task: branches((event, context) =>
+    resultOf(event)?.['accepted'] === true ?
+      said('把分支 {v0} 从 {v1} 移交给了自己', { v0: taskOf(event, context), v1: transferPerson(event, context, 'fromId') })
+    : said('发起把分支 {v0} 移交给 {v1}', { v0: taskOf(event, context), v1: transferPerson(event, context, 'toId') })
+  ),
+  answer_transfer: branches((event, context) =>
+    event.details['accept'] === true ?
+      said('接收了 {v1} 移交的分支 {v0}', { v0: taskOf(event, context), v1: transferPerson(event, context, 'fromId') })
+    : said('拒绝了分支 {v0} 的移交', { v0: taskOf(event, context) })
+  ),
+  cancel_transfer: branches((event, context) => said('撤回了分支 {v0} 的移交', { v0: taskOf(event, context) })),
   pr: requests((event, context) =>
     said('创建了变更请求 {v0}', {
       v0: requestValue(context, textOf(event.details, 'id'), textOf(event.details, 'title'))

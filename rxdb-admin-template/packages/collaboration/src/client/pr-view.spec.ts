@@ -143,7 +143,19 @@ function setup(
       candidates: options.candidate ? { cand: { ...candidateSummary, base, target } } : {},
       reviews: [],
       threads: [thread],
-      governance: { prId: 'pr', blockers: [], threads: [], requests: [], stages: [] }
+      governance: {
+        prId: 'pr',
+        blockers: [],
+        threads: [],
+        requests: [],
+        stages: [],
+        // 来源分支的当前所有者与两份名单（ADMIN-US-254）：夹具里分支归变更请求作者所有，也只有他推送过版本
+        branch: {
+          ownerId: options.author ?? 'u1',
+          pastOwners: [options.author ?? 'u1'],
+          versionAuthors: [options.author ?? 'u1']
+        }
+      }
     } as PullRequestDetail | undefined
   };
   const open = new Set<string>();
@@ -199,7 +211,7 @@ function setup(
       members: [
         { id: 'u1', email: 'u1@example.test', permissions: ['read', 'edit', 'merge', 'comment'], generation: 1 }
       ],
-      tasks: [{ id: 't', name: 'Task', ownerId: 'u1', base, head: 'source', originTaskId: null }],
+      tasks: [{ id: 't', name: 'Task', ownerId: options.author ?? 'u1', base, head: 'source', originTaskId: null }],
       prs: [
         {
           id: 'pr',
@@ -760,7 +772,8 @@ describe('PR 列表、创建与审核区', () => {
         blockers: [{ prId: 'pr', reviewerId: 'r1', reason: '请先确认采购范围' }],
         threads: [],
         requests: [],
-        stages: [{ id: 'review', name: '审核', minimum: 1, approved: 0, complete: false, approverIds: [] }]
+        stages: [{ id: 'review', name: '审核', minimum: 1, approved: 0, complete: false, approverIds: [] }],
+        branch: store.detail!.governance.branch
       } as unknown as PullRequestDetail['governance']
     };
     const root = draw();
@@ -865,6 +878,42 @@ describe('变更请求页的入口按功能权限表显隐（ADMIN-US-242 AC#1�
     expect(note?.textContent).toBe('你不在任何审批阶段的审核人名单里');
   });
 
+  it('来源分支的当前或历任所有者、写过分支上版本的人（ADMIN-US-254 AC#10、AC#11、AC#12）：不出现批准与退回修改，写明原因；与分支无关的审核者照常', () => {
+    const lists = (branch: PullRequestDetail['governance']['branch']) => {
+      const value = setup({
+        candidate: true,
+        permissions: ['read', 'comment', 'review'],
+        author: 'u2',
+        stages: stagesFor('review')
+      });
+      value.loadAll();
+      value.store.detail = { ...value.store.detail!, governance: { ...value.store.detail!.governance, branch } };
+      return value.draw();
+    };
+    const reasonOf = (root: HTMLElement) =>
+      root.querySelector<HTMLElement>('[data-testid="pr-review-ineligible"]')?.dataset['reason'];
+    const owner = lists({ ownerId: 'u3', pastOwners: ['u2', 'u1', 'u3'], versionAuthors: ['u2'] });
+    expect(count(owner, 'pr-approve')).toBe(0);
+    expect(reasonOf(owner)).toBe('owner');
+    expect(owner.querySelector('[data-testid="pr-review-ineligible"]')!.textContent).toBe(
+      '你是这条分支的当前或历任所有者，不能审核它的变更请求'
+    );
+    expect(reasonOf(lists({ ownerId: 'u2', pastOwners: ['u2'], versionAuthors: ['u2', 'u1'] }))).toBe('version-author');
+    const clear = lists({ ownerId: 'u2', pastOwners: ['u2'], versionAuthors: ['u2'] });
+    expect(reasonOf(clear)).toBeUndefined();
+    expect(count(clear, 'pr-approve')).toBe(1);
+  });
+
+  it('移交之后由来源分支的当前所有者管理（ADMIN-US-254 AC#11）：作者不再是所有者时没有撤回，当前所有者有', () => {
+    const withdraw = (root: Element) => count(root, 'change-request-withdraw');
+    const author = setup({ candidate: true, stages: stagesFor('review'), permissions: ['read', 'edit', 'comment'] });
+    author.snapshot.tasks[0] = { ...author.snapshot.tasks[0], ownerId: 'u2' } as (typeof author.snapshot.tasks)[0];
+    expect(withdraw(author.draw())).toBe(0);
+    const owner = setup({ candidate: true, stages: stagesFor('review'), author: 'u2', permissions: ['read', 'edit'] });
+    owner.snapshot.tasks[0] = { ...owner.snapshot.tasks[0], ownerId: 'u1' } as (typeof owner.snapshot.tasks)[0];
+    expect(withdraw(owner.draw())).toBe(1);
+  });
+
   it('自定义成员（查看、评论、合并权）：有评论与合并到主干，没有批准；有合并权可以管理别人的变更请求', () => {
     const { review, discussion } = draw({ permissions: ['read', 'comment', 'merge'], author: 'u2' });
     expect(count(review, 'pr-merge')).toBe(1);
@@ -884,7 +933,8 @@ describe('变更请求页的入口按功能权限表显隐（ADMIN-US-242 AC#1�
           blockers: [{ prId: 'pr', reviewerId: 'r1', reason: '再看看' }],
           threads: [],
           requests: [],
-          stages: []
+          stages: [],
+          branch: value.store.detail!.governance.branch
         }
       } as unknown as PullRequestDetail;
       return value.draw();

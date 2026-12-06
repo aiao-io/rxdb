@@ -3367,7 +3367,10 @@ export class CollaborationController extends EventTarget {
         request.type === 'rename_task' ||
         request.type === 'archive_task' ||
         request.type === 'restore_task' ||
-        request.type === 'delete_task'
+        request.type === 'delete_task' ||
+        request.type === 'transfer_task' ||
+        request.type === 'answer_transfer' ||
+        request.type === 'cancel_transfer'
       ) ?
         request.taskId
       : request.type === 'merge' || request.type === 'approve_merge' ?

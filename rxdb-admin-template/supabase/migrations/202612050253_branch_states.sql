@@ -64,21 +64,27 @@ CREATE OR REPLACE TRIGGER task_state_on_insert AFTER INSERT ON admin_private.tas
   FOR EACH ROW EXECUTE FUNCTION admin_private.task_state_on_insert();
 
 -- 5. 投影：名称与所有者取自状态行，末尾追加可变状态与两个现算列（in_archive 的已合并按 prs_task 判，已被接替按唯一部分索引判）
-CREATE OR REPLACE VIEW public.admin_tasks WITH (security_barrier = true) AS
-  SELECT t.team_id, t.app_id, t.id, st.name, st.owner_id, t.base, t.origin_task_id, r.head, t.seq,
-    t.succeeded_from, t.origin_base, n.id AS succeeded_by,
-    st.archived_at, st.deleted_at, st.revision AS state_revision, st.changed_at AS state_changed_at,
-    st.changed_by AS state_changed_by,
-    st.deleted_at IS NOT NULL AS deleted,
-    (st.archived_at IS NOT NULL OR n.id IS NOT NULL OR EXISTS (
-      SELECT 1 FROM admin_private.prs p
-      WHERE p.team_id = t.team_id AND p.app_id = t.app_id AND p.task_id = t.id AND p.status = 'merged'
-    )) AS in_archive
-  FROM admin_private.tasks t
-  JOIN admin_private.task_states st ON st.team_id = t.team_id AND st.app_id = t.app_id AND st.task_id = t.id
-  JOIN admin_private.refs r ON r.team_id = t.team_id AND r.app_id = t.app_id AND r.ref = 'tasks/' || t.id
-  LEFT JOIN admin_private.tasks n ON n.team_id = t.team_id AND n.app_id = t.app_id AND n.succeeded_from = t.id
-  WHERE admin_private.can_read(t.team_id, t.app_id);
+--    只在投影还没有 in_archive 时执行：分支移交（202612060254）在这之后又追加了列，按名称顺序重跑时这里不能把那些列删掉
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_attribute
+      WHERE attrelid = 'public.admin_tasks'::regclass AND attname = 'in_archive' AND NOT attisdropped) THEN
+    CREATE OR REPLACE VIEW public.admin_tasks WITH (security_barrier = true) AS
+      SELECT t.team_id, t.app_id, t.id, st.name, st.owner_id, t.base, t.origin_task_id, r.head, t.seq,
+        t.succeeded_from, t.origin_base, n.id AS succeeded_by,
+        st.archived_at, st.deleted_at, st.revision AS state_revision, st.changed_at AS state_changed_at,
+        st.changed_by AS state_changed_by,
+        st.deleted_at IS NOT NULL AS deleted,
+        (st.archived_at IS NOT NULL OR n.id IS NOT NULL OR EXISTS (
+          SELECT 1 FROM admin_private.prs p
+          WHERE p.team_id = t.team_id AND p.app_id = t.app_id AND p.task_id = t.id AND p.status = 'merged'
+        )) AS in_archive
+      FROM admin_private.tasks t
+      JOIN admin_private.task_states st ON st.team_id = t.team_id AND st.app_id = t.app_id AND st.task_id = t.id
+      JOIN admin_private.refs r ON r.team_id = t.team_id AND r.app_id = t.app_id AND r.ref = 'tasks/' || t.id
+      LEFT JOIN admin_private.tasks n ON n.team_id = t.team_id AND n.app_id = t.app_id AND n.succeeded_from = t.id
+      WHERE admin_private.can_read(t.team_id, t.app_id);
+  END IF;
+END $$;
 
 -- PostgREST 重新加载结构缓存
 NOTIFY pgrst, 'reload schema';

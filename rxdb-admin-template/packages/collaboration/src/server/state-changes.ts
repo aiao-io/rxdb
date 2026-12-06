@@ -32,11 +32,15 @@ export interface HeadMove {
   from: string;
   to: string;
 }
-/** 分支的可变状态（ADMIN-US-253）：存在分支状态行里，登记行只追加不变。 */
+/** 分支的可变状态（ADMIN-US-253；待接收的移交随 ADMIN-US-254）：存在分支状态行里，登记行只追加不变。 */
 export type TaskState = Pick<
   Task,
-  'name' | 'ownerId' | 'archivedAt' | 'deletedAt' | 'stateRevision' | 'stateChangedAt' | 'stateChangedBy'
+  'name' | 'ownerId' | 'archivedAt' | 'deletedAt' | 'stateRevision' | 'stateChangedAt' | 'stateChangedBy' | 'transfer'
 >;
+/**
+ * 分支状态行上的两份审核资格名单（ADMIN-US-254）：只增不减，不按修订号比较交换——写回取库里现有名单与这里的并集，并发的两次追加都留下。
+ */
+export type TaskLists = Pick<Task, 'pastOwners' | 'versionAuthors'>;
 /** 分支状态行的一次变化：期望的旧修订号与变化之后的状态，写回时按旧修订号比较交换。 */
 export interface TaskStateMove {
   from: number;
@@ -67,6 +71,11 @@ export interface WorkspaceChanges {
   heads: Record<string, HeadMove>;
   /** 已有分支的可变状态变化（ADMIN-US-253），键为分支 ID；新建的分支由插入触发器写初始状态，不在这里。 */
   states: Record<string, TaskStateMove>;
+  /**
+   * 两份审核资格名单的增长（ADMIN-US-254），键为分支 ID，值是变化之后的完整名单：已有分支的名单变长时，以及新建分支的名单不是插入触发器
+   * 写下的初值（历任所有者只有所有者本人、版本作者为空）时。
+   */
+  lists: Record<string, TaskLists>;
   /** 共享头的推进；没有变化时为 null。 */
   shared: HeadMove | null;
   prs: RowChanges<PullRequest>;
@@ -132,8 +141,15 @@ const stateOf = (task: Task): TaskState => ({
   deletedAt: task.deletedAt,
   stateRevision: task.stateRevision,
   stateChangedAt: task.stateChangedAt,
-  stateChangedBy: task.stateChangedBy
+  stateChangedBy: task.stateChangedBy,
+  transfer: task.transfer
 });
+const listsOf = (task: Task): TaskLists => ({ pastOwners: task.pastOwners, versionAuthors: task.versionAuthors });
+/** 名单只增不减：`after` 必须包含 `before` 的每一项。 */
+const grows = (before: readonly string[], after: readonly string[]) => before.every(id => after.includes(id));
+/** 新建分支的名单是不是插入触发器写下的初值。 */
+const initialLists = (task: Task) =>
+  task.versionAuthors.length === 0 && task.pastOwners.length === 1 && task.pastOwners[0] === task.ownerId;
 /**
  * 已有分支只许两类变化：头的推进与可变状态的变化（ADMIN-US-253），后者的修订号必须恰好加一。起点、另存来源、接替自与原起点等登记时写定的
  * 字段变化，或状态变了修订号却没恰好加一，都说明引擎与存储约定不一致，按内部错误处理。
@@ -142,18 +158,27 @@ function taskChanges(before: Workspace, after: Workspace) {
   const changes = keyed(before.tasks, after.tasks, 'task');
   const heads: Record<string, HeadMove> = {};
   const states: Record<string, TaskStateMove> = {};
+  const lists: Record<string, TaskLists> = {};
+  for (const task of changes.created) if (!initialLists(task)) lists[task.id] = listsOf(task);
   for (const task of changes.updated) {
     const previous = before.tasks[task.id];
     const state = stateOf(task);
-    if (canonical({ ...previous, head: task.head, ...state }) !== canonical(task))
+    if (canonical({ ...previous, head: task.head, ...state, ...listsOf(task) }) !== canonical(task))
       throw new Error(`Only the head and the state of task ${task.id} may change`);
     if (previous.head !== task.head) heads[task.id] = { from: previous.head, to: task.head };
+    if (canonical(listsOf(previous)) !== canonical(listsOf(task))) lists[task.id] = grown(previous, task);
     if (canonical(stateOf(previous)) === canonical(state)) continue;
     if (task.stateRevision !== previous.stateRevision + 1)
       throw new Error(`The state revision of task ${task.id} must grow by exactly one`);
     states[task.id] = { from: previous.stateRevision, to: state };
   }
-  return { tasks: changes.created, heads, states };
+  return { tasks: changes.created, heads, states, lists };
+}
+/** 已有分支的名单变化：只许变长，缩短说明引擎与存储约定不一致，按内部错误处理。 */
+function grown(previous: Task, task: Task): TaskLists {
+  if (!grows(previous.pastOwners, task.pastOwners) || !grows(previous.versionAuthors, task.versionAuthors))
+    throw new Error(`The review lists of task ${task.id} may only grow`);
+  return listsOf(task);
 }
 function threadChanges(before: Workspace, after: Workspace) {
   const threads: RowChanges<ThreadRow> = { created: [], updated: [] };

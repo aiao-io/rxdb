@@ -17,6 +17,21 @@ export function editTask(state: Workspace, user: Identity, task: Task): void {
   authorize(state, user, 'edit');
   demand(task.ownerId === user.id, 'forbidden', '只有分支所有者可以编辑这条分支');
 }
+/**
+ * 另存为新分支的资格（ADMIN-US-254）：有编辑权，且是原分支的当前或历任所有者——分支移交走之后，原所有者要能把本机未推送的修改另存出去。
+ *
+ * @param state - 局部状态
+ * @param user - 调用者
+ * @param task - 原分支
+ */
+export function forkTask(state: Workspace, user: Identity, task: Task): void {
+  authorize(state, user, 'edit');
+  demand(
+    task.ownerId === user.id || task.pastOwners.includes(user.id),
+    'forbidden',
+    '只有分支的当前或历任所有者可以另存这条分支'
+  );
+}
 export function prFor(state: Workspace, id: string): PullRequest {
   const pr = state.prs[id];
   demand(pr, 'not_found', '变更请求不存在');
@@ -57,16 +72,17 @@ export function unmergedPr(state: Workspace, id: string): PullRequest {
   return pr;
 }
 /**
- * 能否管理这条变更请求（生成合并预览并选择冲突取值、改状态）：作者且持有 edit，或持有 merge。不是成员时为否。
+ * 能否管理这条变更请求（生成合并预览并选择冲突取值、改状态）：来源分支的当前所有者且持有 edit，或持有 merge（ADMIN-US-254：分支移交之后
+ * 由新所有者管理，变更请求的作者字段不变）。不是成员时为否。
  *
- * @param state - 局部状态（含全部成员）
+ * @param state - 局部状态（含全部成员与来源分支）
  * @param user - 调用者
  * @param pr - 变更请求
  * @returns 能管理时为 true
  */
 export function mayManagePr(state: Workspace, user: Pick<Identity, 'id'>, pr: PullRequest): boolean {
   const permissions = Object.hasOwn(state.members, user.id) ? state.members[user.id].permissions : [];
-  return (pr.authorId === user.id && permissions.includes('edit')) || permissions.includes('merge');
+  return (taskFor(state, pr.taskId).ownerId === user.id && permissions.includes('edit')) || permissions.includes('merge');
 }
 export function managePr(state: Workspace, user: Identity, pr: PullRequest): void {
   authorize(state, user, 'read');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PullRequest, Task } from '../model.js';
+import type { Member, PullRequest, Task } from '../model.js';
 import type { BranchOverview } from '../reader.js';
 import {
   behindLabel,
@@ -28,6 +28,9 @@ const task = (id: string, patch: Partial<Task> = {}): Task => ({
   stateRevision: 0,
   stateChangedAt: null,
   stateChangedBy: null,
+  pastOwners: [patch.ownerId ?? me],
+  versionAuthors: [patch.ownerId ?? me],
+  transfer: null,
   ...patch
 });
 
@@ -55,6 +58,10 @@ const facts = (patch: Partial<BranchListFacts> = {}): BranchListFacts => ({
   current: null,
   online: true,
   manage: new Set(all),
+  team: null,
+  transfer: new Set(),
+  manager: false,
+  members: {},
   ...patch
 });
 
@@ -220,6 +227,88 @@ describe('分支页的行（ADMIN-US-253）', () => {
       })
     );
     expect(ids(rows.mine)).toEqual(['f']);
+  });
+});
+
+describe('团队分支与移交（ADMIN-US-254）', () => {
+  const member = (id: string, permissions: Member['permissions'] = ['read', 'edit']): Member => ({
+    id,
+    email: `${id}@example.test`,
+    permissions,
+    generation: 1,
+    active: true
+  });
+  const members = Object.fromEntries([member(me), member('jia'), member('yi'), member('viewer', ['read'])].map(m => [m.id, m]));
+  const transfers = new Set(['transfer', 'transfer-cancel', 'transfer-accept'] as const);
+
+  it('AC#1：同事名下已推送、审核中的进「团队分支」，带所有者，只有查看改动；已归档、已合并、已被接替的只在全部成员筛选里；已删除的与我自己的不列', () => {
+    const rows = branchRows(
+      facts({
+        members,
+        prs: [pr('q', 'review'), pr('m', 'merged')],
+        tasks: [task('mine')],
+        team: [
+          task('p', { ownerId: 'jia' }),
+          task('q', { ownerId: 'jia' }),
+          task('s', { ownerId: 'jia', archivedAt: 1 }),
+          task('m', { ownerId: 'jia' }),
+          task('gone', { ownerId: 'jia', deletedAt: 1 }),
+          task('mine')
+        ]
+      })
+    );
+    expect(ids(rows.mine)).toEqual(['mine']);
+    expect(ids(rows.team)).toEqual(['q', 'p']);
+    expect(rows.team.map(row => [row.state, row.ownerId, row.partition])).toEqual([
+      ['in-review', 'jia', 'team'],
+      ['pushed', 'jia', 'team']
+    ]);
+    expect(actionsOf(rows.team[1])).toEqual({ changes: null });
+    expect(ids(rows.teamArchived)).toEqual(['m', 's']);
+    expect(rows.archived).toEqual([]);
+  });
+
+  it('AC#4：我发起、待对方接收的行标 outgoing，有撤回；待我接收的同事分支标 incoming，有接收与拒绝；没有移交时所有者可以发起', () => {
+    const rows = branchRows(
+      facts({
+        members,
+        transfer: transfers,
+        tasks: [task('out', { transfer: { toId: 'yi', byId: me, at: 1 } }), task('free')],
+        team: [task('in', { ownerId: 'jia', transfer: { toId: me, byId: 'jia', at: 2 } })]
+      })
+    );
+    const [free, out] = rows.mine;
+    expect([out.transferPending, out.transferTo]).toEqual(['outgoing', 'yi']);
+    expect(actionsOf(out)).toMatchObject({ 'transfer-cancel': null });
+    expect(actionsOf(out)).not.toHaveProperty('transfer');
+    expect(actionsOf(free)).toMatchObject({ transfer: null });
+    expect(rows.team[0].transferPending).toBe('incoming');
+    expect(actionsOf(rows.team[0])).toEqual({ changes: null, 'transfer-accept': null, 'transfer-decline': null });
+  });
+
+  it('AC#8：接收方失去编辑权后移交作废，行上不再标待接收，所有者可以重新发起；管理员可以替同事发起', () => {
+    const demoted = { ...members, yi: member('yi', ['read']) };
+    const rows = branchRows(
+      facts({
+        members: demoted,
+        transfer: transfers,
+        manager: true,
+        tasks: [task('out', { transfer: { toId: 'yi', byId: me, at: 1 } })],
+        team: [task('p', { ownerId: 'jia' })]
+      })
+    );
+    expect(rows.mine[0].transferPending).toBeNull();
+    expect(actionsOf(rows.mine[0])).toMatchObject({ transfer: null });
+    expect(actionsOf(rows.team[0])).toEqual({ changes: null, transfer: null });
+  });
+
+  it('AC#3：离线时移交的动作保留、停用并写明需要联网；功能权限表不放行时不出现', () => {
+    const offline = branchRows(
+      facts({ members, transfer: transfers, online: false, team: [task('in', { ownerId: 'jia', transfer: { toId: me, byId: 'jia', at: 2 } })] })
+    );
+    expect(actionsOf(offline.team[0])).toMatchObject({ 'transfer-accept': '需要联网：恢复联网后可用' });
+    const hidden = branchRows(facts({ members, tasks: [task('free')] }));
+    expect(actionsOf(hidden.mine[0])).not.toHaveProperty('transfer');
   });
 });
 

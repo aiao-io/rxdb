@@ -18,7 +18,10 @@ const successor: Task = {
   deletedAt: null,
   stateRevision: 0,
   stateChangedAt: null,
-  stateChangedBy: null
+  stateChangedBy: null,
+  pastOwners: [],
+  versionAuthors: [],
+  transfer: null
 };
 
 function branch(unpushed: number, uploads: PendingUpload[] = [], taskId = 't1', merged = false): SucceededBranch {

@@ -16,6 +16,7 @@
     "src/derive.ts",
     "src/rows.ts",
     "src/approval.ts",
+    "src/transfer.ts",
     "src/submission.ts",
     "src/preview.ts",
     "src/merge-conditions.ts",

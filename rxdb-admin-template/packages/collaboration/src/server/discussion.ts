@@ -129,7 +129,7 @@ export function notifyStageReady(
   before: readonly StageProgress[],
   env: Environment
 ): void {
-  const excluded = reviewExclusion(pr, candidate);
+  const excluded = reviewExclusion(pr, candidate, taskFor(state, pr.taskId));
   const after = stageAssignment(state.policy, state.members, state.reviews, pr, candidate, excluded);
   const opened = (progress: readonly StageProgress[]) => {
     const complete = new Set(progress.filter(stage => stage.complete).map(stage => stage.id));
@@ -168,7 +168,7 @@ export function notifyRequested(
   env: Environment
 ): void {
   if (protectionOf(state.policy.stages) !== 'none') {
-    const approvers = approversNow(state.policy, state.members, state.reviews, pr, candidate);
+    const approvers = approversNow(state.policy, state.members, state.reviews, pr, candidate, taskFor(state, pr.taskId));
     notifyMembers(state, actorId, pr, { kind: 'review-requested', details: {} }, approvers, env);
     return;
   }

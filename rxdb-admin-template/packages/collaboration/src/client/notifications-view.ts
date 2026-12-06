@@ -1,5 +1,6 @@
-import type { AutoMergeLapse, Notice, PrNoticeKind } from '../model.js';
+import type { AutoMergeLapse, Notice, PrNoticeKind, TransferNoticeKind } from '../model.js';
 import { roleLabel } from '../roles.js';
+import { transferState } from '../transfer.js';
 import type { CollaborationController } from './controller.js';
 import {
   badge,
@@ -105,13 +106,95 @@ function rowOf(
   perform: Perform,
   open: (notice: Notice) => void,
   notice: Notice
-): HTMLButtonElement {
+): HTMLElement {
   if (notice.kind === 'invite-declined') return declinedRow(controller, perform, open, notice);
   if (notice.kind === 'protection') return protectionRow(controller, perform, open, notice);
   if (notice.kind === 'role-changed') return roleRow(controller, perform, open, notice);
   if (notice.kind === 'member-left') return memberLeftRow(controller, perform, open, notice);
   if (notice.kind === 'quota-near-limit') return quotaRow(controller, perform, open, notice);
+  if (notice.prId === null) return transferRow(controller, perform, notice);
   return requestRow(controller, perform, open, notice);
+}
+
+/** 移交通知（ADMIN-US-254）。 */
+type TransferNotice = Extract<Notice, { kind: TransferNoticeKind }>;
+/** 三类移交通知在一行上的说法（`{v0}` 是分支名，`{v1}` 是对方的邮箱；都是用户内容，原样显示）。 */
+const transferTexts: Readonly<Record<TransferNoticeKind, { text: string; icon: IconName }>> = {
+  'branch-transfer-offered': { text: '{v1} 要把分支「{v0}」移交给你', icon: 'git-branch' },
+  'branch-transferred': { text: '{v1} 接收了分支「{v0}」', icon: 'git-branch' },
+  'branch-transfer-declined': { text: '{v1} 拒绝接收分支「{v0}」', icon: 'git-branch' }
+};
+/** 「有人要把分支移交给你」此刻的情形：待答复（行内有接收与拒绝）、已撤回（或已答复过）、已失效。 */
+type OfferState = 'pending' | 'withdrawn' | 'expired';
+/** 已撤回与已失效的说法。 */
+const offerStateTexts: Readonly<Record<Exclude<OfferState, 'pending'>, string>> = {
+  withdrawn: '这条移交已撤回或已答复',
+  expired: '这条移交已失效'
+};
+
+/**
+ * 「有人要把分支移交给你」此刻的情形：按团队页里这条分支此刻的待接收移交判定（同一次发起按发起时间认）。分支已读不到时按已失效。
+ */
+function offerState(controller: CollaborationController, notice: TransferNotice): OfferState {
+  const data = controller.snapshot!;
+  const task = data.tasks.find(item => item.id === notice.details.taskId);
+  if (!task) return 'expired';
+  const members = Object.fromEntries(data.members.map(member => [member.id, member]));
+  const merged = data.prs.some(pr => pr.taskId === task.id && pr.status === 'merged');
+  const found = transferState(task, members, merged);
+  if (found.state === 'none' || found.transfer.at !== notice.details.offeredAt) return 'withdrawn';
+  return found.state === 'pending' ? 'pending' : 'expired';
+}
+
+/**
+ * 移交通知的一行（ADMIN-US-254 AC#4、AC#5、AC#8）：写明分支与对方。「有人要把分支移交给你」另写明接收后的后果；待答复时行下有「接收」
+ * 「拒绝」（`notice-transfer-accept`、`notice-transfer-decline`），已撤回或已失效时写明、不再有这两个动作。点开即标为已读，留在通知页。
+ */
+function transferRow(controller: CollaborationController, perform: Perform, notice: TransferNotice): HTMLElement {
+  const data = controller.snapshot!;
+  const { taskId, fromId, toId, byId } = notice.details;
+  const task = data.tasks.find(item => item.id === taskId);
+  const branch = task?.name ?? shortId(taskId);
+  const other = notice.kind === 'branch-transfer-offered' ? byId : toId;
+  const text = element('span', '', 'min-w-0 flex-1 space-y-0.5');
+  text.append(
+    withUserContent(
+      transferTexts[notice.kind].text,
+      { v0: branch, v1: personName(data.members, other, controller.user) },
+      ['v0', 'v1'],
+      notice.read ? 'block break-words' : 'block break-words font-semibold'
+    )
+  );
+  if (notice.kind === 'branch-transferred' && fromId !== byId && controller.user?.id === fromId)
+    text.append(element('span', '这条分支已不再由你管理', 'block text-sm'));
+  const state = notice.kind === 'branch-transfer-offered' ? offerState(controller, notice) : null;
+  if (state !== null) text.append(element('span', '接收后你不能审核这条分支的变更请求', 'block text-sm'));
+  if (state !== null && state !== 'pending') {
+    const note = element('span', offerStateTexts[state], 'block text-sm text-base-content/70');
+    note.dataset['testid'] = 'notice-transfer-state';
+    note.dataset['state'] = state;
+    text.append(note);
+  }
+  const meta = element('span', '', 'flex flex-wrap items-center gap-x-2 text-xs text-base-content/70');
+  meta.append(timeElement(notice.at));
+  text.append(meta);
+  const node = row(controller, perform, notice, { icon: transferTexts[notice.kind].icon, text }, async () => undefined);
+  node.dataset['noticeKind'] = notice.kind;
+  node.dataset['branchId'] = taskId;
+  if (state !== 'pending' || !task || controller.feature('answer-transfer').state !== 'available') return node;
+  const wrapper = element('div', '', 'flex flex-col');
+  const actions = element('div', '', 'flex gap-2 px-4 pb-3 ps-11');
+  const answer = (accept: boolean) => () =>
+    void perform(async () => {
+      await controller.run({ type: 'answer_transfer', taskId, accept, expectedRevision: task.stateRevision });
+      if (!notice.read) await controller.run({ type: 'read_notice', id: notice.id });
+    });
+  actions.append(
+    button('接收', answer(true), false, { tone: 'primary', size: 'xs', testid: 'notice-transfer-accept' }),
+    button('拒绝', answer(false), false, { tone: 'ghost', size: 'xs', testid: 'notice-transfer-decline' })
+  );
+  wrapper.append(node, actions);
+  return wrapper;
 }
 
 /**

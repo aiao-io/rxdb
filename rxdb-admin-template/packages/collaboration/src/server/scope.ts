@@ -97,6 +97,17 @@ async function branchState(loader: WorkspaceLoader, command: { taskId: string })
   await loader.taskPrs([command.taskId]);
 }
 /**
+ * 接收移交（ADMIN-US-254）：接收要把新所有者加进名下进行中变更请求的订阅者，锁顺序照上传而不是 {@link branchState}——锁定分支名下的全部
+ * 变更请求 → 锁定分支引用 → 确认这期间没有新建变更请求，否则整笔重试。先锁分支引用再改变更请求行，会与先锁变更请求再锁分支引用的
+ * `pr_state` 互相等待。接收因此与同一分支的上传、建变更请求、撤回与送审串行（AC#14）。发起、拒绝与撤回不改所有者，沿用 {@link branchState}；
+ * 答复要等到读出分支之后才知道是接收还是拒绝，统一按这一种取锁，多锁的几行只在拒绝时用不上。
+ */
+async function answerTransfer(loader: WorkspaceLoader, command: { taskId: string }) {
+  const locked = await loader.lockTaskPrs(command.taskId);
+  await loader.task(command.taskId, 'update');
+  if (!sameIds(locked, await loader.taskPrIds(command.taskId))) throw new RetryCommand('PRs of the task changed');
+}
+/**
  * 送审（ADMIN-US-262）：照上传的写法，锁定任务名下的全部 PR → 共享引用加共享锁（读主干内容期间不许合并推进）→ 锁定任务引用 →
  * 确认这期间没有新建 PR（两个标签页同时送审因此只成一条，后到的重来一次，看到已有的那条）→ 读请求里的标识（判重）；
  * 送审升级前的草稿时另读它的讨论、历史预览与审核记录（「被请求审核」的收件人按审批阶段的进度算）。
@@ -291,6 +302,9 @@ const gatherers: Gatherers = {
   archive_task: branchState,
   restore_task: branchState,
   delete_task: branchState,
+  transfer_task: branchState,
+  answer_transfer: answerTransfer,
+  cancel_transfer: branchState,
   pr: async (loader, command) => {
     // 锁定任务引用后再读任务名下的 PR：建 PR 与重开 PR 都先锁任务引用，「每个任务至多一个打开的 PR」因此不会被并发打破
     await loader.task(command.taskId, 'update');

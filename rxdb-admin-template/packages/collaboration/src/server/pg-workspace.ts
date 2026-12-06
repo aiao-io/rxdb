@@ -115,7 +115,8 @@ const taskSelect = `SELECT t.id, t.base, t.origin_task_id, t.succeeded_from, t.o
   JOIN admin_private.refs r ON r.team_id = t.team_id AND r.app_id = t.app_id AND r.ref = 'tasks/' || t.id`;
 /** 状态行（别名 `s`）里的名称、所有者与可变状态，列名同只读投影 `admin_tasks`（ADMIN-US-253）。 */
 const stateColumns = `s.name, s.owner_id, s.archived_at, s.deleted_at, s.revision AS state_revision,
-  s.changed_at AS state_changed_at, s.changed_by AS state_changed_by`;
+  s.changed_at AS state_changed_at, s.changed_by AS state_changed_by, s.past_owners, s.version_authors, s.transfer_to,
+  s.transfer_by, s.transfer_at`;
 /**
  * 这些分支（`$3`，数组）的状态行（ADMIN-US-253：名称、所有者、归档、删除与修订号）连同被谁接替（ADMIN-US-256：接替自指向它的登记行，走唯一
  * 的部分索引 `tasks_succeeded_once`）。必须是加锁读分支之后的另一条语句：READ COMMITTED 下等在分支引用行锁上的推送、送审若在加锁的那条
@@ -170,7 +171,18 @@ type RegistrationRow = Pick<TaskRow, 'id' | 'base' | 'origin_task_id' | 'succeed
 /** 状态行连同被谁接替（{@link stateSelect} 读出的列）。 */
 type StateRow = Pick<
   SucceededTaskRow,
-  'name' | 'owner_id' | 'archived_at' | 'deleted_at' | 'state_revision' | 'state_changed_at' | 'state_changed_by'
+  | 'name'
+  | 'owner_id'
+  | 'archived_at'
+  | 'deleted_at'
+  | 'state_revision'
+  | 'state_changed_at'
+  | 'state_changed_by'
+  | 'past_owners'
+  | 'version_authors'
+  | 'transfer_to'
+  | 'transfer_by'
+  | 'transfer_at'
 > & { task_id: string; succeeded_by: string | null };
 
 const privateInvitationOf = (row: PrivateInvitationRow): Invitation => ({
@@ -553,6 +565,7 @@ export class PgWorkspaceWriter {
     await this.tasks(changes.tasks);
     for (const [taskId, move] of Object.entries(changes.heads)) await this.advanceTask(taskId, move);
     await this.taskStates(changes.states);
+    await this.taskLists(changes.lists);
     await this.prs(changes.prs);
     await this.candidates(changes.candidates);
     await this.reviews(changes.reviews);
@@ -772,18 +785,45 @@ export class PgWorkspaceWriter {
       deleted_at: move.to.deletedAt,
       revision: move.to.stateRevision,
       changed_at: move.to.stateChangedAt,
-      changed_by: move.to.stateChangedBy
+      changed_by: move.to.stateChangedBy,
+      transfer_to: move.to.transfer?.toId ?? null,
+      transfer_by: move.to.transfer?.byId ?? null,
+      transfer_at: move.to.transfer?.at ?? null
     }));
     if (!rows.length) return;
     const updated = await this.client.query(
       `UPDATE admin_private.task_states AS s SET name = x.name, owner_id = x.owner_id, archived_at = x.archived_at,
-         deleted_at = x.deleted_at, revision = x.revision, changed_at = x.changed_at, changed_by = x.changed_by
+         deleted_at = x.deleted_at, revision = x.revision, changed_at = x.changed_at, changed_by = x.changed_by,
+         transfer_to = x.transfer_to, transfer_by = x.transfer_by, transfer_at = x.transfer_at
        FROM jsonb_to_recordset($3::jsonb) AS x(task_id text, expected int, name text, owner_id text, archived_at bigint,
-         deleted_at bigint, revision int, changed_at bigint, changed_by text)
+         deleted_at bigint, revision int, changed_at bigint, changed_by text, transfer_to text, transfer_by text,
+         transfer_at bigint)
        WHERE s.team_id = $1 AND s.app_id = $2 AND s.task_id = x.task_id AND s.revision = x.expected`,
       [...this.scope, JSON.stringify(rows)]
     );
     demand(updated.rowCount === rows.length, 'stale', '版本已变化，请刷新后重试');
+  }
+  /**
+   * 写回两份审核资格名单（ADMIN-US-254）：取库里现有名单与这次名单的并集，一条语句写完。名单只增不减，不按修订号比较交换：上传追加版本作者
+   * 时状态行的修订号不变，改名、归档用的修订号因此不受推送影响；并发的两次追加取并集都留下。新登记的分支由插入触发器先写初值，这里再补上。
+   */
+  private async taskLists(lists: WorkspaceChanges['lists']): Promise<void> {
+    const rows = Object.entries(lists).map(([taskId, value]) => ({
+      task_id: taskId,
+      past_owners: value.pastOwners,
+      version_authors: value.versionAuthors
+    }));
+    if (!rows.length) return;
+    const updated = await this.client.query(
+      `UPDATE admin_private.task_states AS s
+       SET past_owners = ARRAY(SELECT DISTINCT unnest(s.past_owners || x.past_owners) ORDER BY 1),
+         version_authors = ARRAY(SELECT DISTINCT unnest(s.version_authors || x.version_authors) ORDER BY 1)
+       FROM jsonb_to_recordset($3::jsonb) AS x(task_id text, past_owners text[], version_authors text[])
+       WHERE s.team_id = $1 AND s.app_id = $2 AND s.task_id = x.task_id`,
+      [...this.scope, JSON.stringify(rows)]
+    );
+    // 每条分支都有状态行（插入触发器，迁移 202612050253），落空说明数据已损坏
+    if (updated.rowCount !== rows.length) throw new Error('The state rows of the tasks are missing');
   }
   /** 推进任务引用：按期望的旧头比较交换，失败时给出与「任务已分叉」相同的冲突错误和远端头。 */
   private async advanceTask(taskId: string, move: HeadMove): Promise<void> {

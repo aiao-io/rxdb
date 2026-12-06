@@ -129,6 +129,24 @@ const samples: Record<string, Record<string, unknown>> = {
       after: { name: '三季度报价', archived: false, deleted: true }
     }
   },
+  // 移交（ADMIN-US-254）：结果带原所有者、接收方与发起人
+  transfer_task: {
+    taskId: 'task-1',
+    toId: 'u-yi',
+    expectedRevision: 0,
+    result: { taskId: 'task-1', revision: 1, fromId: 'u-admin', toId: 'u-yi', byId: 'u-admin', accepted: false }
+  },
+  answer_transfer: {
+    taskId: 'task-1',
+    accept: true,
+    expectedRevision: 1,
+    result: { taskId: 'task-1', revision: 2, fromId: 'u-admin', toId: 'u-yi', byId: 'u-admin', accepted: true }
+  },
+  cancel_transfer: {
+    taskId: 'task-1',
+    expectedRevision: 1,
+    result: { taskId: 'task-1', revision: 2, fromId: 'u-admin', toId: 'u-yi', byId: 'u-admin' }
+  },
   pr: { id: 'pr-1', taskId: 'task-1', title: '三季度报价', description: '说明', target: 'shared' },
   submit: { id: 'pr-1', taskId: 'task-1', title: '三季度报价', description: '说明', expectedSource: 'c1' },
   merge_branch: {
@@ -284,7 +302,10 @@ describe('六个类别（ADMIN-US-259 技术笔记「类别是客户端概念」
       'rename_task',
       'archive_task',
       'restore_task',
-      'delete_task'
+      'delete_task',
+      'transfer_task',
+      'answer_transfer',
+      'cancel_transfer'
     ]);
     expect(auditActionsOf('requests')).toEqual([
       'pr',

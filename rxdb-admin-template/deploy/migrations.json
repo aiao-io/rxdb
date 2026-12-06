@@ -155,6 +155,15 @@
       "forwardFix": "表与索引 IF NOT EXISTS、授权先收回再授予、策略先删后建、回填 ON CONFLICT DO NOTHING、函数与触发器 CREATE OR REPLACE、投影 CREATE OR REPLACE 只追加列，修正后重跑迁移即可；投影的列要改时与 src/reader.ts 的 taskColumns、src/rows.ts 的 taskOf() 一起改，状态的裁决与 src/server/tasks.ts 一起改"
     },
     {
+      "name": "202612060254_branch_transfer.sql",
+      "summary": "分支移交与审核资格名单（ADMIN-US-254）：分支状态行加历任所有者 past_owners、版本作者 version_authors（只增不减的 text[]）与待接收移交的接收方、发起人、发起时间三列（同空同不空的检查约束），专用角色照旧只有 SELECT、INSERT 与可变列的 UPDATE；存量回填两份名单（历任所有者取登记所有者，版本作者沿分支头到起点的第一父链取作者）；状态行加插入前触发器，新登记的分支历任所有者取所有者本人；只读投影 admin_tasks 末尾追加这五列；202612050253 的投影语句改为只在投影还没有 in_archive 时执行",
+      "reversible": true,
+      "previousRelease": "兼容（有保留）：上一版服务端不读这五列，照旧只认当前所有者——函数回到上一版之后，移交过的分支由新所有者照常推送，但前任所有者与只写过版本的人重新能批准，待接收的移交停在状态行上无人能答复（再发布本版即恢复）。上一版前端按列名读投影，多出的列被忽略",
+      "dataImpact": "不改已有数据的含义：只新增列并按分支表与提交表回填名单；此后移交只写状态行，名单只增不减",
+      "rollback": "通常不回滚。必须撤销时：投影按 202612050253 的写法 DROP 后重建（去掉末尾五列，重新 GRANT SELECT 给 authenticated），DROP TRIGGER task_state_past_owner ON admin_private.task_states、DROP FUNCTION admin_private.task_state_past_owner()，再 ALTER TABLE admin_private.task_states DROP CONSTRAINT task_states_transfer 并 DROP 五列；撤销后移交过的分支所有者保持移交后的人，名单与待接收的移交丢失",
+      "forwardFix": "列 ADD COLUMN IF NOT EXISTS、检查约束按名判重、授权先收回再授予、回填只动两份名单都为空的行、函数与触发器 CREATE OR REPLACE、投影只在缺列时追加，修正后重跑迁移即可；投影的列要改时与 src/reader.ts 的 taskColumns、src/rows.ts 的 taskOf() 一起改，移交的裁决与 src/server/transfer.ts 一起改"
+    },
+    {
       "name": "202612060259_audit_log.sql",
       "summary": "审计日志的服务端筛选（ADMIN-US-259 步骤二）：热表与归档表各加四个索引——按动作、按操作者（排除订阅与标记通知已读的部分索引）、按操作者加动作，与不带筛选时沿用的部分索引；只读投影 admin_audit_events 两支排除升级前写下的订阅与标记通知已读；审计分页的读取函数 admin_audit_page() 换成多带动作名数组 p_actions（1～32 个）与操作者 p_actor_id 两个缺省为空的参数的签名，先删六参数的旧签名（两个重载并存时 PostgREST 按参数名调用无法裁决），任何条件下都不返回这两种动作，按动作筛选时对每个动作各自带上限地逆序取再合并，入参不合法报 22023，非成员仍只得到 NULL；授权不变（只给 authenticated）。投影与读取函数从 202611180003 移到这里。存量评论类事件的正文清除（ADMIN-US-259 步骤三，AC#9）：两张表里发起讨论、回复与编辑评论三种事件详情的 details.body 一个键删去，其余不动（自步骤三起审计详情按命令的白名单收录，不再写正文）",
       "reversible": false,

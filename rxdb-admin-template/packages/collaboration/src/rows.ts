@@ -61,6 +61,16 @@ export interface TaskRow {
   state_changed_at: string | number | null;
   /** 状态最后一次变化的操作者（ADMIN-US-253） */
   state_changed_by: string | null;
+  /** 历任所有者（ADMIN-US-254） */
+  past_owners: string[];
+  /** 版本作者（ADMIN-US-254） */
+  version_authors: string[];
+  /** 待接收移交的接收方（ADMIN-US-254）：没有待接收的移交时为 null，下两列同 */
+  transfer_to: string | null;
+  /** 待接收移交的发起人（ADMIN-US-254） */
+  transfer_by: string | null;
+  /** 待接收移交的发起时间（ADMIN-US-254） */
+  transfer_at: string | number | null;
 }
 /**
  * 带「被谁接替」的任务行（ADMIN-US-256）：只读投影 `admin_tasks` 现算的列；命令路径在取得行锁之后另发一条查询读它
@@ -247,8 +257,16 @@ export const taskOf = (row: TaskRow | SucceededTaskRow): Task => ({
   deletedAt: optionalTime(row.deleted_at),
   stateRevision: row.state_revision,
   stateChangedAt: optionalTime(row.state_changed_at),
-  stateChangedBy: row.state_changed_by
+  stateChangedBy: row.state_changed_by,
+  pastOwners: row.past_owners,
+  versionAuthors: row.version_authors,
+  transfer: transferOf(row)
 });
+/** 待接收的移交（ADMIN-US-254）：三列同为空或同不为空，由表上的检查约束保证。 */
+const transferOf = (row: TaskRow) =>
+  row.transfer_to === null || row.transfer_by === null || row.transfer_at === null ?
+    null
+  : { toId: row.transfer_to, byId: row.transfer_by, at: asNumber(row.transfer_at) };
 /** 候选行转模型（存储形态，含相对目标版本的变更）。 */
 export const candidateOf = (row: CandidateRow): StoredCandidate => ({
   id: row.id,

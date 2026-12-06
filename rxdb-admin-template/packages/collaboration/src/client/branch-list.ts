@@ -7,22 +7,32 @@
  * 标记的都进「已归档」分区，状态依次是 `succeeded`、`merged`、`archived`；其余按待审核的变更请求分「审核中」与「已推送」（升级前遗留、
  * 未送审的变更请求不改变已推送，只让归档与删除停用）。排序两个分区同一规则：仅在此设备的在前、按建分支时间新的在上，已登记的按登记先后
  * 新的在上。
+ *
+ * 团队分支（ADMIN-US-254）：同事名下已推送、审核中的分支进「团队分支」分区，只读，带所有者与待接收的移交；同事的已归档、已合并、已被接替的
+ * 分支只在「已归档」分区切到「全部成员」时列出。待接收的移交在行上标出：我发起、待对方接收的为 `outgoing`，待我接收的为 `incoming`。
  */
-import type { PullRequest, Task } from '../model.js';
+import type { Member, PullRequest, Task } from '../model.js';
 import type { BranchOverview } from '../reader.js';
+import { transferState } from '../transfer.js';
 import { tx } from './translate.js';
 
 /** 一行的状态（`branch-row` 的 `data-branch-state`）：沿用芯片的取值，新增 `archived`。 */
 export type BranchRowState = 'local' | 'pushed' | 'in-review' | 'merged' | 'succeeded' | 'archived';
 
-/** 行所在的分区：「我的分支」与「已归档」。 */
-export type BranchPartition = 'mine' | 'archived';
+/** 行所在的分区：「我的分支」「已归档」与「团队分支」（ADMIN-US-254）；同事的已归档分支为 `team-archived`。 */
+export type BranchPartition = 'mine' | 'archived' | 'team' | 'team-archived';
 
 /** 四个管理动作：各对应功能权限表的一行（`rename-branch` 等）。 */
 export type BranchManageAction = 'rename' | 'archive' | 'restore' | 'delete';
 
-/** 行内动作（`branch-row-<动作>`）：切换、四个管理动作与查看改动。 */
-export type BranchRowAction = 'switch' | BranchManageAction | 'changes';
+/** 移交的四个动作（ADMIN-US-254）：发起、撤回、接收与拒绝，各对应功能权限表的一行（`transfer-branch` 等）。 */
+export type BranchTransferAction = 'transfer' | 'transfer-cancel' | 'transfer-accept' | 'transfer-decline';
+
+/** 行内动作（`branch-row-<动作>`）：切换、四个管理动作、查看改动与移交的四个动作。 */
+export type BranchRowAction = 'switch' | BranchManageAction | 'changes' | BranchTransferAction;
+
+/** 行上待接收的移交（`data-transfer-pending`）：我发起、待对方接收的，或待我接收的。 */
+export type TransferPending = 'outgoing' | 'incoming';
 
 /** 一个行内动作与它此刻停用的原因（中文原文，写明原因与出路）；可用时为 null。 */
 export interface BranchRowEntry {
@@ -56,6 +66,12 @@ export interface BranchRow {
   readonly unsubmitted: boolean;
   /** 状态修订号（服务端命令的 `expectedRevision`）；仅在此设备的为 0 */
   readonly revision: number;
+  /** 所有者（`data-owner-id`）：仅在此设备的是我 */
+  readonly ownerId: string;
+  /** 待接收的移交（ADMIN-US-254）；没有、或已作废时为 null */
+  readonly transferPending: TransferPending | null;
+  /** 待接收移交的接收方；没有时为 null */
+  readonly transferTo: string | null;
   /** 行内动作，按显示顺序；不出现的动作不在其中 */
   readonly actions: readonly BranchRowEntry[];
 }
@@ -83,6 +99,8 @@ export interface BranchListFacts {
   readonly local: readonly LocalBranchFact[];
   /** 团队页里的分支（按登记先后） */
   readonly tasks: readonly Task[];
+  /** 这一次会话读到的团队分支（ADMIN-US-254，按登记先后，不落盘）；还没读到过为 null */
+  readonly team: readonly Task[] | null;
   /** 团队页里的变更请求（判定审核中、已合并与进行中的变更请求） */
   readonly prs: readonly Pick<PullRequest, 'id' | 'taskId' | 'status'>[];
   /** 已登记分支的概览（`admin_branch_overview`） */
@@ -96,6 +114,12 @@ export interface BranchListFacts {
   readonly online: boolean;
   /** 功能权限表判为可用的管理动作（无权时隐藏） */
   readonly manage: ReadonlySet<BranchManageAction>;
+  /** 功能权限表判为可用的移交动作（ADMIN-US-254，无权时隐藏）：`transfer` 发起、`transfer-cancel` 撤回、`transfer-accept` 接收与拒绝 */
+  readonly transfer: ReadonlySet<'transfer' | 'transfer-cancel' | 'transfer-accept'>;
+  /** 持有成员管理权（管理员可以替同事移交，ADMIN-US-254） */
+  readonly manager: boolean;
+  /** 有效成员，以成员标识为键（判定待接收的移交是否作废） */
+  readonly members: Readonly<Record<string, Member>>;
 }
 
 /** 停用原因（中文原文，显示前经 `tx()`）。 */
@@ -104,6 +128,9 @@ export const branchBlocks = {
   request: '这条分支有进行中的变更请求：先撤回变更请求',
   offline: '需要联网：恢复联网后可用'
 } as const;
+
+/** 移交在每种状态下能不能发起（C09：已登记、未删除、未合并、未被接替；已归档的可以）。 */
+const transferable: ReadonlySet<BranchRowState> = new Set(['pushed', 'in-review', 'archived']);
 
 /** 已登记分支的状态：已被接替、已合并、已归档进「已归档」分区，其余按待审核的变更请求。 */
 function registeredState(task: Task, prs: BranchListFacts['prs']): BranchRowState {
@@ -133,12 +160,18 @@ interface RowFacts {
 }
 
 const manageActions: ReadonlySet<BranchRowAction> = new Set(['rename', 'archive', 'restore', 'delete']);
+const transferActions: ReadonlySet<BranchRowAction> = new Set([
+  'transfer',
+  'transfer-cancel',
+  'transfer-accept',
+  'transfer-decline'
+]);
 
 /** 一个动作此刻停用的原因：当前分支不能归档与删除；已登记分支的管理动作要联网；有进行中的变更请求时不能归档与删除。 */
 function blockOf(action: BranchRowAction, row: RowFacts, online: boolean): string | null {
   const closing = action === 'archive' || action === 'delete';
   if (closing && row.current) return branchBlocks.current;
-  if (manageActions.has(action) && row.registered && !online) return branchBlocks.offline;
+  if ((manageActions.has(action) || transferActions.has(action)) && row.registered && !online) return branchBlocks.offline;
   return closing && row.requestOpen ? branchBlocks.request : null;
 }
 
@@ -173,8 +206,37 @@ function localRow(entry: LocalBranchFact, facts: BranchListFacts): BranchRow {
     request: null,
     unsubmitted: false,
     revision: 0,
+    ownerId: facts.userId,
+    transferPending: null,
+    transferTo: null,
     actions: actionsOf({ state, registered: false, current, requestOpen: false }, facts)
   };
+}
+
+/** 分支此刻待接收的移交，按我是发起一侧还是接收一侧（作废的不算）。 */
+function pendingOf(task: Task, facts: BranchListFacts): { pending: TransferPending | null; to: string | null } {
+  const merged = facts.prs.some(pr => pr.taskId === task.id && pr.status === 'merged');
+  const found = transferState(task, facts.members, merged);
+  if (found.state !== 'pending') return { pending: null, to: null };
+  return { pending: found.transfer.toId === facts.userId ? 'incoming' : 'outgoing', to: found.transfer.toId };
+}
+
+/**
+ * 移交的行内动作（ADMIN-US-254）：待我接收时有接收与拒绝；有待接收的移交时，发起人、所有者与管理员有撤回；没有时，所有者与管理员在可以
+ * 移交的状态下有发起。功能权限表不放行的不出现；已登记分支的移交要联网。
+ */
+function transferEntries(task: Task, state: BranchRowState, facts: BranchListFacts): BranchRowEntry[] {
+  const { pending } = pendingOf(task, facts);
+  const owner = task.ownerId === facts.userId;
+  const byMe = task.transfer?.byId === facts.userId;
+  const allowed = (action: 'transfer' | 'transfer-cancel' | 'transfer-accept') => facts.transfer.has(action);
+  let actions: BranchTransferAction[] = [];
+  if (pending === 'incoming' && allowed('transfer-accept')) actions = ['transfer-accept', 'transfer-decline'];
+  else if (pending === 'outgoing' && (owner || byMe || facts.manager) && allowed('transfer-cancel'))
+    actions = ['transfer-cancel'];
+  else if (pending === null && transferable.has(state) && (owner || facts.manager) && allowed('transfer'))
+    actions = ['transfer'];
+  return actions.map(action => ({ action, blocked: facts.online ? null : branchBlocks.offline }));
 }
 
 function registeredRow(task: Task, facts: BranchListFacts): BranchRow {
@@ -198,7 +260,40 @@ function registeredRow(task: Task, facts: BranchListFacts): BranchRow {
     request: overview?.request ?? null,
     unsubmitted,
     revision: task.stateRevision,
-    actions: actionsOf({ state, registered: true, current, requestOpen }, facts)
+    ownerId: task.ownerId,
+    transferPending: pendingOf(task, facts).pending,
+    transferTo: pendingOf(task, facts).to,
+    actions: [...actionsOf({ state, registered: true, current, requestOpen }, facts), ...transferEntries(task, state, facts)]
+  };
+}
+
+/**
+ * 同事的一条分支（ADMIN-US-254 AC#1）：只读——查看改动，加上移交的动作（待我接收时接收与拒绝；管理员替同事发起或撤回）。没有切换、改名、
+ * 归档、恢复与删除。进行中的进「团队分支」，已归档、已合并与已被接替的进「已归档」的「全部成员」筛选。
+ */
+function teamRow(task: Task, facts: BranchListFacts): BranchRow {
+  const state = registeredState(task, facts.prs);
+  const overview = facts.overview.get(task.id);
+  const { pending, to } = pendingOf(task, facts);
+  const open = state === 'pushed' || state === 'in-review';
+  return {
+    id: task.id,
+    name: task.name,
+    state,
+    partition: open ? 'team' : 'team-archived',
+    current: false,
+    registered: true,
+    unpushed: 0,
+    ahead: overview?.ahead ?? null,
+    behind: overview?.behind ?? null,
+    pushedAt: overview?.pushedAt ?? null,
+    request: overview?.request ?? null,
+    unsubmitted: facts.prs.some(pr => pr.taskId === task.id && pr.status === 'draft'),
+    revision: task.stateRevision,
+    ownerId: task.ownerId,
+    transferPending: pending,
+    transferTo: to,
+    actions: [{ action: 'changes', blocked: null }, ...transferEntries(task, state, facts)]
   };
 }
 
@@ -208,7 +303,7 @@ function registeredRow(task: Task, facts: BranchListFacts): BranchRow {
  * @param facts - 本机记录、团队页、概览与此刻的现场
  * @returns 「我的分支」与「已归档」两个分区的行，各按排序规则
  */
-export function branchRows(facts: BranchListFacts): { mine: BranchRow[]; archived: BranchRow[] } {
+export function branchRows(facts: BranchListFacts): BranchRows {
   const local = facts.local
     .filter(entry => !entry.deleted)
     .toSorted((a, b) => b.createdAt - a.createdAt)
@@ -218,10 +313,27 @@ export function branchRows(facts: BranchListFacts): { mine: BranchRow[]; archive
     .toReversed()
     .map(task => registeredRow(task, facts));
   const rows = [...local, ...registered];
+  // 同事的分支（ADMIN-US-254）：团队页里同事名下、未删除的，连同这一次会话读到的团队分支，按登记先后新的在上
+  const known = new Set(registered.map(row => row.id));
+  const team = [...facts.tasks, ...(facts.team ?? [])]
+    .filter(task => task.ownerId !== facts.userId && !task.deletedAt && !known.has(task.id))
+    .filter((task, index, all) => all.findIndex(other => other.id === task.id) === index)
+    .toReversed()
+    .map(task => teamRow(task, facts));
   return {
     mine: rows.filter(row => row.partition === 'mine'),
-    archived: rows.filter(row => row.partition === 'archived')
+    archived: rows.filter(row => row.partition === 'archived'),
+    team: team.filter(row => row.partition === 'team'),
+    teamArchived: team.filter(row => row.partition === 'team-archived')
   };
+}
+
+/** 分支页的四组行：「我的分支」「已归档」（我的）、「团队分支」与同事的已归档分支（ADMIN-US-254）。 */
+export interface BranchRows {
+  readonly mine: BranchRow[];
+  readonly archived: BranchRow[];
+  readonly team: BranchRow[];
+  readonly teamArchived: BranchRow[];
 }
 
 /** 计数封顶的写法（AC#6）：超过 100 时显示「100+」。 */
