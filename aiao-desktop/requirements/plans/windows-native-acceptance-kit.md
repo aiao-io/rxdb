@@ -14,6 +14,15 @@ Get-FileHash -LiteralPath '.\Aiao Desktop Workspace Test_0.1.1_x64-setup.exe', '
 
 逐项与上面的证据比对，不匹配则不运行。哈希只核对传输字节，不能使未签名候选成为可信发行物。
 
+### 单个离线传输包
+
+这台 Mac 已将本轮 Windows x64 测试材料暂存在 `dist/aiao-desktop/windows-native-acceptance-2e67cc95f.zip`（本地文件，未发布）。在授权设备上解压前，用 `Get-FileHash -LiteralPath '.\windows-native-acceptance-2e67cc95f.zip' -Algorithm SHA256` 对照[仓库里的独立交接回执](../evidence/2026-12-06/windows-native-acceptance-transfer.json)。解压后仍按该回执的 `members` 与四份原始证据核对安装器和夹具；包内 `SHA256SUMS.txt` 方便检查，不替代仓库锁定值。
+
+- `same-schema/` 和 `cross-schema/` 各有一份不同的 `0.1.1`：前者的 schema 是 `2026120502`，后者是 `2026120101`。两套都使用 `current/` 下唯一一份 `0.1.2`，勿混用旧包或复用已升级工作区作为起点。
+- `browser-backup/` 提供真实网页界面生成的合成数据备份；`migration-fault/` 提供独立的故障与重试夹具。`docs/` 是打包时的清单和原始摘要快照，实际验收以仓库当前清单为准。
+
+ZIP 的完整性已在 Mac 逐文件读回核对；此结果不证明 Windows、WebView2 或正式分发通过。
+
 ## 开始前
 
 - 使用授权的 Windows x64 测试设备和独立测试账户，只在隔离应用标识 `io.aiao.desktop.workspace-test` 下写入合成数据。记录 Windows 版本及构建号、架构、WebView2 版本、测试时间和安装包 SHA-256。候选包不是可信发行版；遇到签名或系统安全策略拦截时记为未通过该路径，不更改设备安全策略。
