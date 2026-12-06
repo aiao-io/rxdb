@@ -2,6 +2,8 @@
 
 [用户故事](../stories/platform/ADESK-US-010-tauri-install-and-launch.md)
 
+2026-12-06 补验后台重开：在本机 macOS 27.2.1 arm64 上用已迁移工作区的独立副本启动签名隔离候选。默认策略 **4/4**、`throttle` **3/3** 持续白窗；仅 macOS 主窗口禁用节流后，**4/4** 未激活仍进入可见登录页。取样来自真实系统窗口，不是 DOM 截图；其中直接执行、系统启动及后台启动均已覆盖。没有改变快捷键、权限、安全策略或 Windows 配置。本轮不算跨 schema 迁移、整机离线或正式分发。[回执和截图](../evidence/2026-12-06/macos-inactive-window-paint.json)
+
 **当前 Mac 实机交接**：使用 `6ecd2ebc3` 的 Web 入口 `main-RPPY4NCI.js` 打包的 [macOS arm64 `0.1.2`](../evidence/2026-12-06/macos-offline-kit-maps-streamline-candidate.json)。已通过严格 ad-hoc 整包校验及内嵌资源核对，测试 HOME 仍为空。[Mac 整机断网步骤](macos-native-acceptance-kit.md) · [Windows 实机步骤及对应安装器指纹](windows-native-acceptance-kit.md)。不要混用同版本的历史候选。
 
 2026-12-06 补齐 AC#4 的启动资源故障分支：入口脚本或原生后端模块无法加载时，中英文提示可用键盘重试。Chromium 以安装版来源和原生 CSP 复验，恢复资源后原地址重试，不进入浏览器工作区、不提供擦除入口；普通 Web 不显示安装版提示。本机独立系统 WKWebView 在 `tauri://localhost` 也复现两条故障与同地址重试；探针没有 Tauri IPC，资源恢复后按预期显示安装版工作区不可用。预留安装包未替换，后台白窗、整机离线和正式安装仍待实测。[正反例与构建指纹](../evidence/2026-12-06/native-startup-resource-recovery.json)
