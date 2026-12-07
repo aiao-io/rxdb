@@ -8,18 +8,18 @@
 
 ## 1. 映射规则（本轮已全量执行）
 
-| 家族     | 旧                                 | 新                                  |
-| -------- | ---------------------------------- | ----------------------------------- |
-| 包名     | `@aiao/rx` / `@aiao/rx-*`          | `@aiao/rxio` / `@aiao/rxio-*`       |
-| 目录     | `packages/rx*`、`apps/dev-rx-*`    | `packages/rxio*`、`apps/dev-rxio-*` |
-| 域名     | `rx.aiao.io`                       | `rxio.aiao.io`                      |
-| 仓库     | `aiao-io/rx`（GitHub 实为 `rxdb`） | `aiao-io/rxio`                      |
-| skill    | `aiao-rx`                          | `aiao-rxio`                         |
-| 大写常量 | `RX_*`                             | `RXIO_*`（含 `__AIAO_RXIO_DEVTOOLS__`） |
-| 能力命名 | `rx:US-*`                          | `rxio:US-*`                         |
-| 运行名   | CSS `.rx-*`、选择器 `<rx-*`、i18n namespace `rx-*`、窗口标签 `rxio-devtools` | 同步 rxio 化 |
-| 文件名   | docker/sql `rx-*.sql`、api-baseline `rx*.json`、reviews 子目录、i18n en api 树目录、`setup_rx*`、`rx.interface.ts` 等 | 同步 rxio 化 |
-| 品牌展示 | 文档/站点/界面文案 `RxDB`           | `rxio`（代码内类名与上游引用除外）  |
+| 家族     | 旧                                                                                                                    | 新                                      |
+| -------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| 包名     | `@aiao/rx` / `@aiao/rx-*`                                                                                             | `@aiao/rxio` / `@aiao/rxio-*`           |
+| 目录     | `packages/rx*`、`apps/dev-rx-*`                                                                                       | `packages/rxio*`、`apps/dev-rxio-*`     |
+| 域名     | `rx.aiao.io`                                                                                                          | `rxio.aiao.io`                          |
+| 仓库     | `aiao-io/rx`（GitHub 实为 `rxdb`）                                                                                    | `aiao-io/rxio`                          |
+| skill    | `aiao-rx`                                                                                                             | `aiao-rxio`                             |
+| 大写常量 | `RX_*`                                                                                                                | `RXIO_*`（含 `__AIAO_RXIO_DEVTOOLS__`） |
+| 能力命名 | `rx:US-*`                                                                                                             | `rxio:US-*`                             |
+| 运行名   | CSS `.rx-*`、选择器 `<rx-*`、i18n namespace `rx-*`、窗口标签 `rxio-devtools`                                          | 同步 rxio 化                            |
+| 文件名   | docker/sql `rx-*.sql`、api-baseline `rx*.json`、reviews 子目录、i18n en api 树目录、`setup_rx*`、`rx.interface.ts` 等 | 同步 rxio 化                            |
+| 品牌展示 | 文档/站点/界面文案 `RxDB`                                                                                             | `rxio`（代码内类名与上游引用除外）      |
 
 ## 2. 豁免（验收 grep 白名单）
 
