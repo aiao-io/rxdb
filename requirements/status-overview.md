@@ -8,10 +8,10 @@
 
 | 状态           | 数量 |
 | :------------- | :--- |
-| ✅ Done        | 129  |
+| ✅ Done        | 130  |
 | 🚧 In Progress | 13   |
 | 👀 In Review   | 3    |
-| 📝 Backlog     | 49   |
+| 📝 Backlog     | 48   |
 | 🚫 Blocked     | 0    |
 | **合计**       | 194  |
 
@@ -149,7 +149,7 @@ Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关
 
 - ⬜ [US-106 三端绑定包装分支命令：建分支、删分支、对比分支与分支列表](stories/framework/US-106-tri-framework-branch-hooks.md)
 - ✅ [US-222 删分支之后按活查询列分支的地方不刷新：`log: false` 的实体删行派不出本地事件](stories/adapter/US-222-unlogged-entity-delete-live-query.md)
-- ⬜ [US-241 sqlite-wasm 主线程 + IndexedDB 上同一个库的多条连接争写锁时等待或串行，不以 database is locked 失败](stories/adapter/US-241-sqlite-wasm-cross-connection-write-wait.md)
+- ✅ [US-241 sqlite-wasm 主线程 + IndexedDB 上同一个库的多条连接争写锁时等待或串行，不以 database is locked 失败](stories/adapter/US-241-sqlite-wasm-cross-connection-write-wait.md)
 - ✅ [US-305 提交图与 HEAD 持久化](stories/collaboration/US-305-commit-graph-head.md)
 - ✅ [US-306 工作树与提交操作](stories/collaboration/US-306-working-tree-commits.md)
 - ✅ [US-307 历史恢复会话](stories/collaboration/US-307-restore-session.md)

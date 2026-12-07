@@ -1605,6 +1605,11 @@ export abstract class RxDBAdapterSqliteBase extends RxDBAdapterLocalBase impleme
     return undefined;
   }
 
+  /** 写事务序幕的 SQLite 忙重试耗尽时，由适配器提供对应的错误。 */
+  protected transactionBusyError(error: unknown): unknown {
+    return error;
+  }
+
   /**
    * 把一批远端行 UPSERT 进缓存表（按 SQLite 绑定上限分块）。
    *
@@ -2110,7 +2115,8 @@ export abstract class RxDBAdapterSqliteBase extends RxDBAdapterLocalBase impleme
           break;
         } catch (error: unknown) {
           const delay = PRELUDE_BUSY_BACKOFF_MS[attempt];
-          if (delay === undefined || !is_sqlite_busy(error)) throw error;
+          if (!is_sqlite_busy(error)) throw error;
+          if (delay === undefined) throw this.transactionBusyError(error);
           if (transactionMayBeActive) await client.execute('ROLLBACK');
           transactionMayBeActive = false;
           await new Promise(resolve => setTimeout(resolve, delay));

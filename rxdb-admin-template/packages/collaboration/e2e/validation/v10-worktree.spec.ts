@@ -1,24 +1,11 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test';
 import { fixtures, roleFixture } from '../fixtures.js';
 import { saveEvidence } from './evidence.js';
 import type { ValidationApi } from './page/main.js';
 
 declare const validation: ValidationApi;
 
-/**
- * 2026-12-01 结论：第三项通过（检出位里导出的版本被服务端接受）；第二项不通过——两个页面同时操作时，sqlite-wasm 主线程 +
- * IndexedDB 的两个连接争同一个库文件的写锁，主检出位 20 轮里 10 轮、可写检出位 20 轮里 17 轮以 `database is locked` 失败（成功的写入
- * 都留在各自的分支上，互不改动）。用例按已登记的失败标注，平台补上跨连接的写入等待或串行化后会以意外通过报红。
- *
- * V10（ADMIN-US-226 AC#10）的第二、三项：同一浏览器上下文的两个页面，一个挂主检出位、一个挂新开的可写检出位，各自写入、存版本、
- * 切分支，主检出位同时拉取，互不改动对方的数据与所在分支；在可写检出位里导出的版本以真实会话上传，被服务端接受。
- * 第一项（根 epic-006 的准入评审）是治理评审，结论另记在验证记录里。数据写进 `v10-worktree.json`。
- */
-test('V10：主检出位与可写检出位两个页面互不改动对方，检出位里导出的版本被服务端接受（ADMIN-US-226 AC#10 第二、三项）', async ({
-  context,
-  request
-}) => {
-  test.setTimeout(600_000);
+async function validationSession(context: BrowserContext, request: APIRequestContext) {
   const fixture = await roleFixture(request);
   const space = fixture.workbench;
   const admin = fixture.accounts.admin;
@@ -37,12 +24,32 @@ test('V10：主检出位与可写检出位两个页面互不改动对方，检�
     });
     return page;
   };
-  const main = await open(admin.otp);
-  await main.evaluate(() => validation.v10Setup());
-  const fresh = (await (await request.get(`${fixtures}/__otp?email=${encodeURIComponent(admin.email)}`)).json()) as {
-    otp: string;
+  const openAgain = async () => {
+    const response = await request.get(`${fixtures}/__otp?email=${encodeURIComponent(admin.email)}`);
+    const { otp } = (await response.json()) as { otp: string };
+    return open(otp);
   };
-  const worktree = await open(fresh.otp);
+  return { space, initialPage: () => open(admin.otp), openAgain };
+}
+
+/**
+ * 2026-12-01 结论：第三项通过（检出位里导出的版本被服务端接受）；第二项不通过——两个页面同时操作时，sqlite-wasm 主线程 +
+ * IndexedDB 的两个连接争同一个库文件的写锁，主检出位 20 轮里 10 轮、可写检出位 20 轮里 17 轮以 `database is locked` 失败（成功的写入
+ * 都留在各自的分支上，互不改动）。2026-12-07 复验通过，详见阶段 0 验证记录。
+ *
+ * V10（ADMIN-US-226 AC#10）的第二、三项：同一浏览器上下文的两个页面，一个挂主检出位、一个挂新开的可写检出位，各自写入、存版本、
+ * 切分支，主检出位同时拉取，互不改动对方的数据与所在分支；在可写检出位里导出的版本以真实会话上传，被服务端接受。
+ * 第一项（根 epic-006 的准入评审）是治理评审，结论另记在验证记录里。数据写进 `v10-worktree.json`。
+ */
+test('V10：主检出位与可写检出位两个页面互不改动对方，检出位里导出的版本被服务端接受（ADMIN-US-226 AC#10 第二、三项）', async ({
+  context,
+  request
+}) => {
+  test.setTimeout(600_000);
+  const { space, initialPage, openAgain } = await validationSession(context, request);
+  const main = await initialPage();
+  await main.evaluate(() => validation.v10Setup());
+  const worktree = await openAgain();
   const mounted = await worktree.evaluate(() => validation.v10Mount());
   const [mainResult, worktreeResult] =
     'error' in mounted ?
@@ -76,4 +83,55 @@ test('V10：主检出位与可写检出位两个页面互不改动对方，检�
   expect(mainResult!.errors, 'main checkout errors while the worktree tab writes').toEqual([]);
   expect(worktreeResult!.errors, 'worktree errors while the main checkout writes and pulls').toEqual([]);
   expect(upload!.upload, JSON.stringify(upload)).toBe(200);
+});
+
+test('US-241：两个页面共用主检出位同时保存，记录全部保留', async ({ context, request }) => {
+  const { initialPage, openAgain } = await validationSession(context, request);
+  const first = await initialPage();
+  await first.evaluate(() => validation.v10Setup());
+  const second = await openAgain();
+  const rounds = 20;
+  await Promise.all([
+    first.evaluate(count => validation.v10WriteSharedMain('甲', count), rounds),
+    second.evaluate(count => validation.v10WriteSharedMain('乙', count), rounds)
+  ]);
+  const expected = ['甲', '乙']
+    .flatMap(prefix => Array.from({ length: rounds }, (_, index) => `资产-${prefix}-${index}`))
+    .sort();
+  expect(await first.evaluate(() => validation.v10SharedMainNames())).toEqual(expected);
+  expect(await second.evaluate(() => validation.v10SharedMainNames())).toEqual(expected);
+  await second.evaluate(() => validation.v10Close());
+  await first.evaluate(() => validation.v10Close());
+});
+
+test('US-241：另一页持有写事务时有界超时，无半笔写入，释放后可重试', async ({ context, request }) => {
+  const { initialPage, openAgain } = await validationSession(context, request);
+  const first = await initialPage();
+  await first.evaluate(() => validation.v10Setup());
+  const second = await openAgain();
+  const before = await first.evaluate(() => validation.v10WriteFootprint());
+  await first.evaluate(() => validation.v10HoldWrite());
+  try {
+    const result = await second.evaluate(async () => {
+      try {
+        await validation.v10WriteSharedMain('等待超时', 1);
+        return 'written';
+      } catch (error) {
+        if (typeof error === 'object' && error !== null && 'code' in error) return error.code;
+        return String(error);
+      }
+    });
+    expect(result).toBe('lock_timeout');
+  } finally {
+    await first.evaluate(() => validation.v10ReleaseWrite());
+  }
+  expect(await second.evaluate(() => validation.v10SharedMainNames())).toEqual(['资产-持锁者']);
+  expect(await second.evaluate(() => validation.v10WriteFootprint())).toEqual({
+    entries: before.entries + 2,
+    changes: before.changes + 2
+  });
+  await second.evaluate(() => validation.v10WriteSharedMain('重试', 1));
+  expect(await first.evaluate(() => validation.v10SharedMainNames())).toEqual(['资产-持锁者', '资产-重试-0']);
+  await second.evaluate(() => validation.v10Close());
+  await first.evaluate(() => validation.v10Close());
 });

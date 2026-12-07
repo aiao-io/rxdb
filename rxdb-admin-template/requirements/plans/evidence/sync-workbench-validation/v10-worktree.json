@@ -1,7 +1,7 @@
 {
   "data": {
     "mounted": {
-      "id": "01a24e94-7ac6-7628-84ed-50dc7dc0ee1a"
+      "id": "01a24eaa-3efa-7033-9ea6-6095affc7159"
     },
     "main": {
       "expected": {
@@ -121,11 +121,11 @@
       "task": 200,
       "upload": 200,
       "body": {
-        "taskId": "006ffe52-64c1-473d-bf08-d3bb453f9f30",
-        "head": "01a24e94-8e4e-7785-8364-4146476771db",
+        "taskId": "ed9722ea-58f3-44db-9365-8e0aff2bb1ce",
+        "head": "01a24eaa-5537-74ad-9e10-d6a70df2c422",
         "preview": null
       }
     }
   },
-  "measuredAt": "2026-12-07T03:38:11.961Z"
+  "measuredAt": "2026-12-07T04:02:05.160Z"
 }

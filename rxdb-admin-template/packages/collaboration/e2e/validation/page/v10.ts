@@ -5,7 +5,7 @@
  * （切到主干镜像导入、切回）。结束后核对两边互不改动对方的数据与所在分支。再在乙的检出位里 `exportCommits()`，以真实会话经命令入口
  * 上传：服务端接受（前像与指纹核对通过）。第一项（向根 epic-006 发起 Admin 场景的准入评审）是治理评审，不在这里。
  */
-import { getEntityMetadata, type EntityType } from '@aiao/rxdb';
+import { getEntityMetadata, RxDBChange, type EntityType } from '@aiao/rxdb';
 import { parseCommitExchangeRecord, serializeCommitExchangeRecord } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { createClient } from '@supabase/supabase-js';
 import { firstValueFrom } from 'rxjs';
@@ -17,19 +17,26 @@ let space: TeamDatabase | undefined;
 let token = '';
 let serverHead = '';
 let scope: TeamScope | undefined;
+let heldWrite: { release: () => void; done: Promise<unknown> } | undefined;
 
 const typeOf = (database: TeamDatabase, entity: string): EntityType =>
   database.rxdb.config.entities.find(type => getEntityMetadata(type).name === entity) as EntityType;
 
-/** 在当前位置新建一个分类与一条资产（标记 `label`），返回资产标识。 */
-async function create(database: TeamDatabase, label: string): Promise<string> {
+/** 构造一组有关联的分类与资产。 */
+function assetRows(database: TeamDatabase, label: string) {
   const manager = database.rxdb.entityManager;
   const category = manager.instantiate(typeOf(database, 'AssetCategory'), { name: `分类-${label}` } as never);
   const asset = manager.instantiate(typeOf(database, 'Asset'), {
     name: `资产-${label}`,
     categoryId: (category as unknown as { id: string }).id
   } as never);
-  await manager.saveMany([category, asset] as never[]);
+  return [category, asset] as const;
+}
+
+/** 在当前位置新建一个分类与一条资产，返回资产标识。 */
+async function create(database: TeamDatabase, label: string): Promise<string> {
+  const [category, asset] = assetRows(database, label);
+  await database.rxdb.entityManager.saveMany([category, asset] as never[]);
   return (asset as unknown as { id: string }).id;
 }
 
@@ -202,6 +209,49 @@ export async function v10Upload(options: { teamId: string; appId: string }) {
   });
   return { exported: commits.length, task: task.status, upload: upload.status, body: upload.body };
 }
+
+/** 在当前位置连续保存一组记录，供两个页面共用主检出位的复验使用。 */
+export async function v10WriteSharedMain(prefix: string, rounds: number): Promise<void> {
+  for (let round = 0; round < rounds; round++) await create(space!, `${prefix}-${round}`);
+}
+
+/** 在主检出位写入一行后保持事务开启，直到另一个页面完成等待测试。 */
+export async function v10HoldWrite(): Promise<void> {
+  const database = space!.rxdb;
+  const ready = Promise.withResolvers<void>();
+  const release = Promise.withResolvers<void>();
+  const adapter = await firstValueFrom(database.localAdapter$);
+  const rows = [...assetRows(space!, '持锁者')];
+  const done = adapter.transaction(async executor => {
+    await executor.saveMany(rows);
+    ready.resolve();
+    await release.promise;
+  });
+  heldWrite = { release: release.resolve, done };
+  void done.catch(ready.reject);
+  await ready.promise;
+}
+
+/** 结束正在持锁的写事务。 */
+export async function v10ReleaseWrite(): Promise<void> {
+  const current = heldWrite;
+  heldWrite = undefined;
+  current?.release();
+  await current?.done;
+}
+
+/** 统计写入留下的工作树条目与变更日志。 */
+export async function v10WriteFootprint(): Promise<{ entries: number; changes: number }> {
+  const adapter = await firstValueFrom(space!.rxdb.localAdapter$);
+  const changes = await adapter.transaction(
+    executor => executor.getRepository(RxDBChange).count({ where: { combinator: 'and', rules: [] } }),
+    false
+  );
+  return { entries: (await space!.tree.status()).entryCount, changes };
+}
+
+/** 读出主检出位上所有资产名称。 */
+export const v10SharedMainNames = (): Promise<string[]> => names(space!);
 
 export async function v10Close(): Promise<void> {
   await space?.close();

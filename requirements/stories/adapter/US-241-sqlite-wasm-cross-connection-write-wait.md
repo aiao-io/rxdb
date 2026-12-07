@@ -1,11 +1,11 @@
 ---
 id: US-241
 title: sqlite-wasm 主线程 + IndexedDB 上同一个库的多条连接争写锁时等待或串行，不以 database is locked 失败
-status: Backlog
+status: Done
 priority: Medium
 epic: epic-006-working-tree-commits
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-07
 tags: [adapter, sqlite-wasm, indexeddb, multi-tab, worktree, admin]
 ---
 
@@ -63,25 +63,28 @@ tags: [adapter, sqlite-wasm, indexeddb, multi-tab, worktree, admin]
 
 | #   | 前置条件                                                                             | 操作                                                    | 预期结果                                                                     | 状态 |
 | --- | ------------------------------------------------------------------------------------ | ------------------------------------------------------- | ---------------------------------------------------------------------------- | ---- |
-| 1   | sqlite-wasm 主线程 + IndexedDB；两个页面开同一个库，一个挂主检出位、一个挂可写检出位 | 各自写入、提交、切分支，20 轮；主检出位同时导入远端提交 | 零次 `database is locked`；两边的数据与激活分支互不改动（同 US-314 AC#9）    | ⬜   |
-| 2   | 同一个组合，两个页面共用主检出位                                                     | 两边同时持续写入                                        | 零次 `database is locked`；每条写入要么成功、要么以带类型的超时错误失败      | ⬜   |
-| 3   | 一方长时间持有写事务，超过等待上限                                                   | 另一方写入                                              | 以带类型的错误失败，错误码写进文档；这笔写入不留业务行、工作树条目与变更日志 | ⬜   |
-| 4   | 适配器文档                                                                           | 读多连接一节                                            | 写明等待上限、错误码，以及与 wa-sqlite 重试语义的异同                        | ⬜   |
+| 1   | sqlite-wasm 主线程 + IndexedDB；两个页面开同一个库，一个挂主检出位、一个挂可写检出位 | 各自写入、提交、切分支，20 轮；主检出位同时导入远端提交 | 零次 `database is locked`；两边的数据与激活分支互不改动（同 US-314 AC#9）    | ✅   |
+| 2   | 同一个组合，两个页面共用主检出位                                                     | 两边同时持续写入                                        | 零次 `database is locked`；每条写入要么成功、要么以带类型的超时错误失败      | ✅   |
+| 3   | 一方长时间持有写事务，超过等待上限                                                   | 另一方写入                                              | 以带类型的错误失败，错误码写进文档；这笔写入不留业务行、工作树条目与变更日志 | ✅   |
+| 4   | 适配器文档                                                                           | 读多连接一节                                            | 写明等待上限、错误码，以及与 wa-sqlite 重试语义的异同                        | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：待实现。
+验收入口为 `pnpm nx run rxdb-admin-template-fullstack-e2e:validation --args='e2e/validation/v10-worktree.spec.ts'` 与 `pnpm nx test rxdb-adapter-sqlite-wasm`。
+
+- AC#1、AC#2 覆盖两个页面分别挂主检出位与可写检出位、以及两个页面共用主检出位。两类同时写入各跑 20 轮，分支与业务行按预期保存。
+- AC#3 在一页开启写事务并写入关联数据，另一页请求在等待结束后收到 `lock_timeout`。释放后检查业务数据、工作树条目和变更日志仅包含持锁方的修改，重试能写入。
+- AC#4 的等待和错误码见[适配器文档](../../../packages/rxdb-adapter-sqlite-wasm/README.md#主线程-indexeddb-的多连接写入)。完整适配器套件通过 1,111 例，分支覆盖率 87.09%。
 
 ## 技术笔记
 
-- 两种做法实现前先定：主线程传输也给出按库名的 Web Lock，让每个事务在锁里跑（与 SharedWorker 共用连接同一套 `#withSharedClientLock()`，但每个标签页仍是自己的连接）；或在执行层对 `SQLITE_BUSY` 做有界等待重试（与 wa-sqlite 同思路）。前者把跨标签页的写全部串行，吞吐受限但不会撞锁；后者保留并发读，但要处理事务中途撞锁时的整笔重来。
-- IndexedDB VFS 的锁语义与 OPFS 不同，用例必须跑在真实浏览器的 `vfs: 'idb'` 上。
+主线程 IndexedDB 用 VFS 每次等待控制底层锁请求，默认 250 毫秒。事务序幕遇到 `SQLITE_BUSY` 时复用 SQLite Core 的 7 次退避，总退避 2775 毫秒。耗尽后在业务回调开始前交回 `RxDBAdapterSqliteError` 的 `lock_timeout`。适配器保留显式的 `idbLockTimeout`。用例在 Chromium 内真实打开 `vfs: 'idb'` 的独立连接。
 
 ## 实现文件
 
-- `packages/rxdb-adapter-sqlite-wasm/src/RxDBAdapterSqlite.ts`、`execute_helper.ts` — 主线程传输的串行或撞锁等待
-- `packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts` — `#withSharedClientLock()`（若选按库名的 Web Lock）
-- `packages/rxdb-adapter-sqlite-wasm/src/__tests__/` — 两个页面的浏览器层用例
+- `packages/rxdb-adapter-sqlite-wasm/src/RxDBAdapterSqlite.ts` — 主线程 IndexedDB 的锁等待配置和类型化错误
+- `packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts` — 事务序幕重试
+- `rxdb-admin-template/packages/collaboration/e2e/validation/v10-worktree.spec.ts` — 两页并发与超时的浏览器验证
 
 ## References
 
