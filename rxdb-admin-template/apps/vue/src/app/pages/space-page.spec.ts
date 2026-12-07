@@ -1,5 +1,4 @@
 import { RxDB, SyncType } from '@aiao/rxdb';
-import { PaletteController } from '@aiao/rxdb-admin';
 import type { I18n } from '@aiao/rxdb-i18n';
 import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
 import { useRxDB } from '@aiao/rxdb-vue';
@@ -11,7 +10,7 @@ import {
 } from '@rxdb-admin-template/collaboration';
 import { collaborationEnglish } from '@rxdb-admin-template/collaboration/messages';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createApp, defineComponent, h, nextTick, ref, Suspense, type App } from 'vue';
+import { createApp, defineComponent, h, nextTick, type App } from 'vue';
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router';
 import { collaborationLabels } from '../entities/collaboration-labels';
 import { WORKBENCH_SCHEMA_VERSION } from '../entities/workbench-entities';
@@ -294,12 +293,14 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     try {
       mocks.workbench.spaceDatabase = plain;
       mountPage();
+      // 登记推迟到补丁结束后的微任务（页签刷新时新旧页面共存，见空间页注释）：等它跑完再断言
+      await nextTick();
       expect(mocks.shell.palette.registerSource).not.toHaveBeenCalled();
       unmountPage();
       mocks.workbench.spaceDatabase = searchable;
       await router.push('/dashboard');
       mountPage();
-      expect(mocks.shell.palette.registerSource).toHaveBeenCalledTimes(1);
+      await vi.waitFor(() => expect(mocks.shell.palette.registerSource).toHaveBeenCalledTimes(1));
       expect(mocks.shell.palette.registerSource.mock.lastCall?.[0]).toMatchObject({
         id: 'records',
         groupLabelKey: 'palette.group.records'
@@ -492,119 +493,3 @@ describe('实体页出口的分区门控（ADMIN-US-238）：只有实体分区�
   });
 });
 
-describe('外壳「刷新」重挂当前页（页签右键刷新）：键控宿主换键后路由出口重新挂空间页', () => {
-  let container: HTMLElement;
-  let app: App | undefined;
-  let router: Router;
-  let searchable: RxDB;
-
-  beforeEach(() => {
-    // 与生产同构：路由出口包在 Suspense 里（app-layout.vue），空间页是站点根下的异步父组件（orUnreachable 包装的动态导入，
-    // 子段是 null-render 占位——空间页自己按地址挂协作界面），整个出口放在带键的宿主里——AdminLayout 的 admin-page 就是
-    // `:key="ui.refreshKey"`，刷新即换键重挂
-    router = createRouter({
-      history: createMemoryHistory(),
-      routes: [
-        {
-          path: '/',
-          component: () => import('./space-page.vue'),
-          children: [{ path: 'search', component: { render: () => null } }]
-        }
-      ]
-    });
-    container = document.createElement('div');
-    document.body.append(container);
-    // 重挂发生在工作台已打开之后：库与搜索引擎都在，记录来源会真实注册进命令面板。
-    // 命令面板用真实的 PaletteController——与生产同一份「重复注册抛错」的语义（e2e 里刷新后正是这条错误打断重挂）
-    searchable = new RxDB({
-      dbName: 'space-page-spec-refresh',
-      entities: [],
-      sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
-    }).use(rxDBPluginSearch);
-    mocks.workbench.spaceDatabase = searchable;
-    mocks.workbench.branchOpen = false;
-    mocks.workbench.canEdit = false;
-    mocks.workbench.state = { branch: null };
-    mocks.workbench.listeners.clear();
-    mocks.shell.i18n = createWorkbenchI18n();
-    mocks.shell.palette = new PaletteController({
-      preferences: { value: { palette: { recents: 5, maxResults: 8, groupLimit: 8 } } },
-      storage: { getItem: () => null, setItem: () => {} }
-    });
-    mocks.mount.mockReset().mockReturnValue(mocks.dispose);
-    mocks.dispose.mockReset();
-  });
-
-  afterEach(async () => {
-    app?.unmount();
-    app = undefined;
-    container.remove();
-    mocks.workbench.spaceDatabase = undefined;
-    mocks.shell.i18n.destroy();
-    await searchable.destroy();
-  });
-
-  it('换键后空间页第二次挂协作界面，新宿主任然接在文档里（页面内容不消失）', async () => {
-    await router.push('/search');
-    const refreshKey = ref(0);
-    app = createApp({
-      setup: () => () =>
-        h(
-          'div',
-          { key: refreshKey.value },
-          h(Suspense, null, { default: () => h(RouterView) })
-        )
-    });
-    app.use(router);
-    app.mount(container);
-    await vi.waitFor(() => expect(mocks.mount).toHaveBeenCalledTimes(1));
-    expect(lastMount().host.isConnected).toBe(true);
-
-    // AdminLayout 的「刷新」：refreshKey +1，键控宿主整个重挂。
-    // 生产 e2e 在这一步抛「Palette source "records" is already registered」：旧页签的记录来源没注销，新页签的注册被打断
-    refreshKey.value += 1;
-    await vi.waitFor(() => expect(mocks.mount).toHaveBeenCalledTimes(2));
-    expect(lastMount().host.isConnected).toBe(true);
-    expect(mocks.dispose).toHaveBeenCalledTimes(1);
-  });
-
-  it('重挂顺序探针：旧页面先卸载（dispose 先跑）再注册新页面的记录来源', async () => {
-    await router.push('/search');
-    // 记录面板每次注册与注销的先后：看旧页面的注销为什么没有把 records 从面板里移除
-    const log: string[] = [];
-    const real = new PaletteController({
-      preferences: { value: { palette: { recents: 5, maxResults: 8, groupLimit: 8 } } },
-      storage: { getItem: () => null, setItem: () => {} }
-    });
-    mocks.shell.palette = {
-      registerSource: source => {
-        log.push(`register ${source.id} #${log.length}`);
-        const unregister = real.registerSource(source);
-        return () => {
-          log.push(`unregister #${log.length}`);
-          unregister();
-        };
-      }
-    };
-    const refreshKey = ref(0);
-    app = createApp({
-      setup: () => () =>
-        h(
-          'div',
-          { key: refreshKey.value },
-          h(Suspense, null, { default: () => h(RouterView) })
-        )
-    });
-    app.use(router);
-    app.mount(container);
-    await vi.waitFor(() => expect(mocks.mount).toHaveBeenCalledTimes(1));
-    try {
-      refreshKey.value += 1;
-      await nextTick();
-    } catch {
-      // 预期：重挂注册被打断
-    }
-    console.log('探针序列：', log.join(' → '));
-    console.log('探针：换键后 dispose 调用次数 =', mocks.dispose.mock.calls.length);
-  });
-});

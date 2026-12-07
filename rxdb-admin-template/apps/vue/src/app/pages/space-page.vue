@@ -61,8 +61,19 @@ const follow = () => {
   blocked.value = workbench.access.feature('write').state === 'available' && !workbench.branchOpen;
 };
 const unsubscribe = workbench.subscribe(follow);
-const unbindRecordSource = bindWorkbenchRecordSource(workbench, ENTITY_VISIBILITY, workbenchShell, path => {
-  void router.push(path);
+// 记录来源（ADMIN-US-247）的登记推迟到本轮补丁结束：页签「刷新」用键控宿主重挂页面，Vue 先挂新树、后卸旧树，
+// 新旧页面在新页面接线时短暂共存。setup 里立刻登记会撞上旧页面还没注销的同标识来源（面板对重复标识抛错），新页面的接线被
+// 这条错误打断——旧页面随后卸载，内容区只剩空壳（e2e「右键菜单刷新」里搜索输入消失）。补丁结束后旧页面已经卸载，
+// 此时登记不会再撞。React 端经 useEffect 天然在提交之后登记，时序与此对齐。
+let unbindRecordSource: (() => void) | undefined;
+let unmounted = false;
+onMounted(() => {
+  queueMicrotask(() => {
+    if (unmounted) return;
+    unbindRecordSource = bindWorkbenchRecordSource(workbench, ENTITY_VISIBILITY, workbenchShell, path => {
+      void router.push(path);
+    });
+  });
 });
 /** 库实例的页面键：重新打开工作台库之后，实体页整体重建（ADMIN-US-237）。 */
 const keys = new WeakMap<RxDB, number>();
@@ -112,8 +123,9 @@ onMounted(() => {
   follow();
 });
 onUnmounted(() => {
+  unmounted = true;
   unsubscribe();
-  unbindRecordSource();
+  unbindRecordSource?.();
   dispose?.();
 });
 </script>
