@@ -43,7 +43,7 @@ const expanded = computed(() => (mobile.value ? ui.value.drawerOpen : !layout.va
     data-testid="admin-header"
   >
     <button
-      v-if="layout.showMenuToggle"
+      v-if="layout.showMenuToggle || (alwaysToggleSidebar && layout.showSidebar)"
       type="button"
       class="btn btn-ghost btn-sm btn-square"
       :aria-label="t('layout.toggleMenu')"
@@ -69,7 +69,7 @@ const expanded = computed(() => (mobile.value ? ui.value.drawerOpen : !layout.va
     <Breadcrumb v-if="layout.showBreadcrumb" />
     <div class="admin-header-spacer" />
     <slot name="start" />
-    <HeaderWidgets />
+    <HeaderWidgets :hidden="hiddenWidgets" />
     <slot name="end" />
   </header>
 </template>

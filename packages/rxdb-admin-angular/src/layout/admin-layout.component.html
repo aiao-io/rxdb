@@ -18,9 +18,22 @@
     (click)="skipToContent($event)"
     href="#layout-content"
   ></a>
-  <rxdb-admin-sidebar [brandIcon]="brandIconSlot" [menu]="menu()" [menuExtra]="menuExtra()" />
+  <rxdb-admin-sidebar
+    [brandIcon]="brandIconSlot"
+    [end]="sidebarEnd()"
+    [menu]="navigationMenu() ?? menu()"
+    [menuExtra]="menuExtra()"
+    [start]="sidebarStart()"
+  />
   <div class="admin-main" id="layout-container">
-    <rxdb-admin-header [brandIcon]="brandIconSlot" [end]="headerEndSlot" [menu]="menu()" [start]="headerStartSlot" />
+    <rxdb-admin-header
+      [alwaysToggleSidebar]="alwaysToggleSidebar()"
+      [brandIcon]="brandIconSlot"
+      [end]="headerEndSlot"
+      [hiddenWidgets]="hiddenHeaderWidgets()"
+      [menu]="navigationMenu() ?? menu()"
+      [start]="headerStartSlot"
+    />
     <rxdb-admin-tabbar />
     <main class="admin-content" id="layout-content" #content tabindex="-1">
       <h1 class="admin-sr-only" [textContent]="pageTitle()" data-testid="admin-page-title"></h1>

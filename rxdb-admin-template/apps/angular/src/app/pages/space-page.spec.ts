@@ -1,8 +1,16 @@
+import { RxDB, SyncType } from '@aiao/rxdb';
 import type { I18n } from '@aiao/rxdb-i18n';
-import { provideZonelessChangeDetection } from '@angular/core';
+import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
+import { Component, inject, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import type { CollaborationOptions, mountCollaboration, TeamDatabaseFactory } from '@rxdb-admin-template/collaboration';
+import { RouterTestingHarness } from '@angular/router/testing';
+import {
+  spaceAccessOf,
+  type CollaborationOptions,
+  type mountCollaboration,
+  type TeamDatabaseFactory
+} from '@rxdb-admin-template/collaboration';
 import { collaborationEnglish } from '@rxdb-admin-template/collaboration/messages';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { collaborationLabels } from '../entities/collaboration-labels';
@@ -12,7 +20,21 @@ import SpacePage from './space-page';
 
 const mocks = vi.hoisted(() => ({
   database: { name: 'workbench-database' },
-  shell: { i18n: undefined as unknown as I18n },
+  /** 同步工作台内核的替身：空间库、能否编辑、分支与有没有打开着的分支，随用例调整。 */
+  workbench: {
+    spaceDatabase: undefined as unknown,
+    branchOpen: false,
+    canEdit: false,
+    /** 内核快照里命令面板读的部分：当前分支（数据记录来源随它重新登记，ADMIN-US-247） */
+    state: { branch: null as { id: string } | null },
+    listeners: new Set<() => void>()
+  },
+  /** 授权快照的替身（ADMIN-US-242：写数据与路由的门都查功能权限表），载入模块之后装上。 */
+  access: undefined as unknown as (canEdit: boolean) => unknown,
+  shell: {
+    i18n: undefined as unknown as I18n,
+    palette: { registerSource: vi.fn<(source: { id: string; search?: unknown }) => () => void>() }
+  },
   dispose: vi.fn<() => void>(),
   mount: vi.fn<typeof mountCollaboration>(),
   createTeamDatabase: vi.fn<TeamDatabaseFactory>()
@@ -20,21 +42,43 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@rxdb-admin-template/collaboration', async importOriginal => {
   const original = await importOriginal<typeof import('@rxdb-admin-template/collaboration')>();
-  // 授权快照的替身与内核同形（ADMIN-US-242：写数据与路由的门都查功能权限表）；还没进工作台，授权未知
-  const access = original.spaceAccessOf(null, { status: 'unknown', permissions: [] });
   return {
     ...original,
     mountCollaboration: mocks.mount,
-    // 同步工作台内核的替身：还没进空间，没有空间库
+    // 同步工作台内核的替身：还没进空间，没有空间库；订阅者交出来由用例通知
     defaultSyncWorkbench: () => ({
-      spaceDatabase: undefined,
-      branchOpen: false,
-      access,
-      subscribe: () => () => undefined
+      get spaceDatabase() {
+        return mocks.workbench.spaceDatabase;
+      },
+      get branchOpen() {
+        return mocks.workbench.branchOpen;
+      },
+      get access() {
+        return mocks.access(mocks.workbench.canEdit);
+      },
+      get state() {
+        return mocks.workbench.state;
+      },
+      subscribe: (listener: () => void) => {
+        mocks.workbench.listeners.add(listener);
+        return () => mocks.workbench.listeners.delete(listener);
+      }
     })
   };
 });
+// 同内核：授权没变时交出同一个快照（保持稳定的对象引用）
+const accessSnapshots = new Map<boolean, unknown>();
+mocks.access = canEdit => {
+  if (!accessSnapshots.has(canEdit))
+    accessSnapshots.set(
+      canEdit,
+      spaceAccessOf(null, { status: 'known', permissions: canEdit ? ['read', 'edit'] : ['read'] })
+    );
+  return accessSnapshots.get(canEdit);
+};
 vi.mock('@aiao/rxdb-angular', () => ({ useRxDB: () => mocks.database }));
+// 实体页出口（SpaceDatabase）渲染时用：只翻译出口自己的提示
+vi.mock('@aiao/rxdb-i18n-angular', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 vi.mock('../rxdb/team-database', () => ({ createTeamDatabase: mocks.createTeamDatabase }));
 vi.mock('../shell/workbench-shell', () => ({ workbenchShell: mocks.shell }));
 // 预取只 import()、不渲染：实体壳与列表页换成空模块，单测不拉进实体页的依赖
@@ -106,7 +150,13 @@ async function renderPage() {
 
 describe('工作台布局接线（ADMIN-US-237）', () => {
   beforeEach(() => {
+    mocks.workbench.spaceDatabase = undefined;
+    mocks.workbench.branchOpen = false;
+    mocks.workbench.canEdit = false;
+    mocks.workbench.state = { branch: null };
+    mocks.workbench.listeners.clear();
     mocks.shell.i18n = createWorkbenchI18n();
+    mocks.shell.palette.registerSource.mockReset();
     mocks.mount.mockReset().mockReturnValue(mocks.dispose);
     mocks.dispose.mockReset();
     TestBed.configureTestingModule({
@@ -187,6 +237,73 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
   it('把应用内置的数据模式编号交给协作界面（ADMIN-US-246 步骤二，三端同名用例）', async () => {
     await renderPage();
     expect(lastMount().options.schemaVersion).toBe(WORKBENCH_SCHEMA_VERSION);
+  });
+
+  it('把实体的可见范围交给协作界面：与侧栏同一口径（ADMIN-US-247）', async () => {
+    await renderPage();
+    expect(lastMount().options.entityVisibility).toEqual({
+      namespaces: expect.arrayContaining(['assets']),
+      access: expect.any(Object)
+    });
+  });
+
+  it('命令面板的数据记录来源（ADMIN-US-247 AC#4、AC#5）：工作台副本装了搜索才登记；切换分支、权限或语言后重新登记；离开时注销', async () => {
+    const unregister = vi.fn();
+    mocks.shell.palette.registerSource.mockReset().mockReturnValue(unregister);
+    const plain = new RxDB({
+      dbName: 'space-page-spec-plain',
+      entities: [],
+      sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
+    });
+    const searchable = new RxDB({
+      dbName: 'space-page-spec-search',
+      entities: [],
+      sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
+    }).use(rxDBPluginSearch);
+    const router = TestBed.inject(Router);
+    try {
+      mocks.workbench.spaceDatabase = plain;
+      let fixture = await renderPage();
+      expect(mocks.shell.palette.registerSource).not.toHaveBeenCalled();
+      fixture.destroy();
+      mocks.workbench.spaceDatabase = searchable;
+      await router.navigateByUrl('/dashboard');
+      fixture = await renderPage();
+      expect(mocks.shell.palette.registerSource).toHaveBeenCalledTimes(1);
+      expect(mocks.shell.palette.registerSource.mock.lastCall?.[0]).toMatchObject({
+        id: 'records',
+        groupLabelKey: 'palette.group.records'
+      });
+      // 内核的其他变化（保存后 ↑N 变了）交出新的、内容相同的授权快照对象：不重新登记，面板里进行中的查询不被中止
+      accessSnapshots.clear();
+      mocks.workbench.listeners.forEach(listener => listener());
+      expect(unregister).not.toHaveBeenCalled();
+      expect(mocks.shell.palette.registerSource).toHaveBeenCalledTimes(1);
+      mocks.workbench.state = { branch: { id: 'branch-b' } };
+      mocks.workbench.listeners.forEach(listener => listener());
+      expect(unregister).toHaveBeenCalledTimes(1);
+      expect(mocks.shell.palette.registerSource).toHaveBeenCalledTimes(2);
+      mocks.workbench.canEdit = true;
+      mocks.workbench.listeners.forEach(listener => listener());
+      await mocks.shell.i18n.setLocale('en');
+      expect(unregister).toHaveBeenCalledTimes(3);
+      expect(mocks.shell.palette.registerSource).toHaveBeenCalledTimes(4);
+      mocks.workbench.spaceDatabase = undefined;
+      mocks.workbench.listeners.forEach(listener => listener());
+      expect(unregister).toHaveBeenCalledTimes(4);
+      mocks.workbench.spaceDatabase = searchable;
+      mocks.workbench.listeners.forEach(listener => listener());
+      expect(mocks.shell.palette.registerSource).toHaveBeenCalledTimes(5);
+      fixture.destroy();
+      expect(unregister).toHaveBeenCalledTimes(5);
+      expect(mocks.workbench.listeners.size).toBe(0);
+      expect(mocks.shell.i18n.changes$.observed).toBe(false);
+    } finally {
+      mocks.workbench.spaceDatabase = undefined;
+      mocks.workbench.state = { branch: null };
+      await plain.destroy();
+      await searchable.destroy();
+    }
   });
 
   it('预取（ADMIN-US-239）也取账号菜单按需加载的工作台库模块与旧地址的重定向页：离线时「此设备上的数据」照样能移除副本（ADMIN-US-234 AC#6），离线打开 /local/… 照样落到工作台（ADMIN-US-267 AC#3）', async () => {
@@ -289,5 +406,59 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     route.navigate('/audit');
     await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(2));
     expect(route.current()).toEqual({ section: 'audit', changeId: null, search: '' });
+  });
+});
+
+/** 实体页出口里的探针：读出最近的注入器交给它的库名。 */
+@Component({ selector: 'app-entity-probe', template: '<p data-testid="entity-probe">{{ name }}</p>' })
+class EntityProbe {
+  readonly name = inject(RxDB).config.dbName;
+}
+
+describe('实体页出口的分区门控（ADMIN-US-238）：只有实体分区渲染出口', () => {
+  let harness: RouterTestingHarness;
+  let database: RxDB;
+  beforeEach(async () => {
+    database = new RxDB({
+      dbName: 'space-page-spec-team',
+      entities: [],
+      sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
+    });
+    mocks.workbench.spaceDatabase = database;
+    mocks.workbench.branchOpen = false;
+    mocks.workbench.canEdit = false;
+    mocks.workbench.state = { branch: null };
+    mocks.workbench.listeners.clear();
+    mocks.shell.i18n = createWorkbenchI18n();
+    mocks.shell.palette.registerSource.mockReset();
+    mocks.mount.mockReset().mockReturnValue(mocks.dispose);
+    mocks.dispose.mockReset();
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        provideRouter([
+          { path: 'entities', component: SpacePage, children: [{ path: ':namespace/:name', component: EntityProbe }] },
+          { path: '**', component: SpacePage }
+        ])
+      ]
+    });
+    harness = await RouterTestingHarness.create();
+  });
+  afterEach(async () => {
+    TestBed.resetTestingModule();
+    mocks.workbench.spaceDatabase = undefined;
+    mocks.shell.i18n.destroy();
+    await database.destroy();
+  });
+
+  it('实体分区渲染出口并提供工作台库；变更请求等其他分区不渲染出口', async () => {
+    await harness.navigateByUrl('/entities/assets/Asset');
+    await harness.fixture.whenStable();
+    expect(harness.routeNativeElement?.querySelector('[data-testid="entity-probe"]')?.textContent).toContain(
+      'space-page-spec-team'
+    );
+    await harness.navigateByUrl('/changes');
+    await harness.fixture.whenStable();
+    expect(harness.routeNativeElement?.querySelector('[data-testid="entity-probe"]')).toBeNull();
   });
 });

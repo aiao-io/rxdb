@@ -18,9 +18,14 @@ export default class LoginPage {
   private readonly host = viewChild.required<ElementRef<HTMLDivElement>>('host');
   constructor() {
     const destroy = inject(DestroyRef);
-    const target = redirectTarget(inject(ActivatedRoute).snapshot.queryParamMap.get('redirect'));
-    afterNextRender(() => {
-      const dispose = mountLogin(this.host().nativeElement, {
+    const route = inject(ActivatedRoute);
+    // redirect 参数变化时释放旧实例、按新目标重建挂载（照 React 的 useEffect [target]，login-page.tsx）。
+    // 首次挂载要等首帧渲染（宿主元素还没生成，沿用 afterNextRender）；之后的参数变化宿主已在文档里，立即重挂。
+    let dispose: (() => void) | undefined;
+    const mount = (): void => {
+      const target = redirectTarget(route.snapshot.queryParamMap.get('redirect'));
+      dispose?.();
+      dispose = mountLogin(this.host().nativeElement, {
         translate: (key, values) => workbenchShell.i18n.t(key, values),
         subscribeLanguage: listener => {
           const sub = workbenchShell.i18n.changes$.subscribe(listener);
@@ -30,7 +35,18 @@ export default class LoginPage {
         invited: carriesInvitation(window.location.href),
         brand: () => workbenchShell.i18n.t('app.brandTitle')
       });
-      destroy.onDestroy(dispose);
+    };
+    let mounted = false;
+    afterNextRender(() => {
+      mounted = true;
+      mount();
+      destroy.onDestroy(() => dispose?.());
     });
+    // 订阅时立即发射一次当前值：首帧之前那次跳过（上面的 afterNextRender 已按当时的快照挂载）
+    destroy.onDestroy(
+      route.queryParamMap.subscribe(() => {
+        if (mounted) mount();
+      }).unsubscribe
+    );
   }
 }

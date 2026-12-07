@@ -1,4 +1,4 @@
-import type { AdminShell, AdminShellOptions, MenuNode, PasswordHasher } from '@aiao/rxdb-admin';
+import type { AdminShell, AdminShellOptions, MenuNode, PasswordHasher, WidgetKey } from '@aiao/rxdb-admin';
 import { createTestShell, type FakeWindowOptions, type TestShell } from '@aiao/rxdb-admin/testing';
 import { mount as mountVue, type VueWrapper } from '@vue/test-utils';
 import { defineComponent, h, nextTick, shallowReactive, type Component, type VNodeChild } from 'vue';
@@ -32,6 +32,8 @@ export const menu: MenuNode<Component>[] = [
 export interface LayoutSlots {
   'brand-icon'?: () => VNodeChild;
   'menu-extra'?: (props: { node: MenuNode<Component> }) => VNodeChild;
+  'sidebar-start'?: () => VNodeChild;
+  'sidebar-end'?: () => VNodeChild;
   'header-start'?: () => VNodeChild;
   'header-end'?: () => VNodeChild;
   'status-bar-start'?: () => VNodeChild;
@@ -41,8 +43,12 @@ export interface LayoutSlots {
 /** 挂载时可改的布局输入，`rerender` 传入同样的形状。 */
 export interface LayoutInput {
   menu: readonly MenuNode<Component>[];
+  /** 可见导航树，缺省使用完整菜单。 */
+  navigationMenu?: readonly MenuNode<Component>[];
   url: string;
   navigating: boolean;
+  /** 已移到其他区域的顶栏部件。 */
+  hiddenHeaderWidgets?: readonly WidgetKey[];
   slots: LayoutSlots;
 }
 
@@ -116,7 +122,13 @@ export function mount(
           default: () =>
             h(
               AdminLayout,
-              { menu: state.menu, url: state.url, navigating: state.navigating },
+              {
+                menu: state.menu,
+                navigationMenu: state.navigationMenu,
+                url: state.url,
+                navigating: state.navigating,
+                hiddenHeaderWidgets: state.hiddenHeaderWidgets
+              },
               { default: () => h('p', { 'data-testid': 'page' }, '页面内容'), ...state.slots }
             )
         }

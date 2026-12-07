@@ -1,15 +1,19 @@
 <script setup lang="ts">
 import { carriesInvitation, mountLogin, redirectTarget } from '@rxdb-admin-template/collaboration/auth';
-import { onMounted, onUnmounted, useTemplateRef } from 'vue';
+import { onMounted, onUnmounted, useTemplateRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { returnTo } from '../shell/auth-gate';
 import { workbenchShell } from '../shell/workbench-shell';
 
 const host = useTemplateRef<HTMLDivElement>('host');
-const redirect = useRoute().query['redirect'];
-const target = redirectTarget(typeof redirect === 'string' ? redirect : null);
+const route = useRoute();
 let dispose: (() => void) | undefined;
-onMounted(() => {
+let stop: (() => void) | undefined;
+// redirect 参数变化时释放旧实例、按新目标重建挂载（照 React 的 useEffect [target]，login-page.tsx）
+const mount = (): void => {
+  const redirect = route.query['redirect'];
+  const target = redirectTarget(typeof redirect === 'string' ? redirect : null);
+  dispose?.();
   if (host.value)
     dispose = mountLogin(host.value, {
       translate: (key, values) => workbenchShell.i18n.t(key, values),
@@ -23,8 +27,15 @@ onMounted(() => {
       invited: carriesInvitation(window.location.href),
       brand: () => workbenchShell.i18n.t('app.brandTitle')
     });
+};
+onMounted(() => {
+  mount();
+  stop = watch(() => route.query['redirect'], mount);
 });
-onUnmounted(() => dispose?.());
+onUnmounted(() => {
+  stop?.();
+  dispose?.();
+});
 </script>
 <template>
   <div

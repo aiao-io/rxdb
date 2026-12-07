@@ -1510,3 +1510,43 @@
     }
   }
 }
+
+/*
+ * 侧栏底部账号/设置区（三端应用外壳共用）：账号块是单列网格，操作按钮左对齐、留 0.5rem 边距；
+ * 折叠成图标轨时按钮居中、去横向内边距，账号名视觉隐藏；带账号块时侧栏允许溢出，
+ * 让向上弹出的账号面板不被 overflow 裁掉。
+ */
+.workbench-sidebar-account {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.workbench-sidebar-account .workbench-sidebar-action,
+.admin-sidebar > .workbench-sidebar-action {
+  justify-content: flex-start;
+}
+
+.admin-sidebar > .workbench-sidebar-action {
+  margin: 0.5rem;
+}
+
+.admin-sidebar[data-collapsed='true']:not([data-hover-expanded='true'])
+  :is(.workbench-sidebar-action, .workbench-account-trigger summary) {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.admin-sidebar[data-collapsed='true']:not([data-hover-expanded='true']) .workbench-account-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  clip-path: inset(50%);
+}
+
+.admin-sidebar:has(.workbench-sidebar-account) {
+  overflow: visible;
+}

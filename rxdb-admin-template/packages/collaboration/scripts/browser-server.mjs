@@ -89,13 +89,14 @@ const ports = {
   validation: portBase + 5
 };
 /**
- * 三端托管的产物。React 用用例构建（`rxdb-admin-template-react:build-e2e`）：多一份由用例按需打开的夹具（登记进工作台的自定义页面与
- * 所需权限的声明，ADMIN-US-242 AC#6），夹具没打开时与正式产物相同。
+ * 三端托管的产物，三端都用用例构建（`rxdb-admin-template-{react,angular,vue}:build-e2e`）：多一份由用例按需打开的夹具（登记进工作台的
+ * 自定义页面与所需权限的声明，ADMIN-US-242 AC#6），夹具没打开时与正式产物相同。Angular 的产物是 `@angular/build` 的
+ * `outputPath` 下的 `browser` 子目录。
  */
 const frontendDirectories = {
   react: path.join(root, 'dist/apps/rxdb-admin-template-react-e2e'),
-  angular: path.join(root, 'dist/apps/rxdb-admin-template-angular/browser'),
-  vue: path.join(root, 'rxdb-admin-template/apps/vue/dist')
+  angular: path.join(root, 'dist/apps/rxdb-admin-template-angular-e2e/browser'),
+  vue: path.join(root, 'dist/apps/rxdb-admin-template-vue-e2e')
 };
 /** ADMIN-US-226 的验证项目（`ADMIN_E2E_VALIDATION=1`）：另开验证页端口托管测试专用页（`dist/validation-page`），不进三端产物。 */
 const validation = process.env['ADMIN_E2E_VALIDATION'] === '1';

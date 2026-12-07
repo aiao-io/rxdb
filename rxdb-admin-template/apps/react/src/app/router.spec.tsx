@@ -143,6 +143,7 @@ describe('旧地址（ADMIN-US-237 AC#6）：到站点根下的同名页面，�
     ['/s/', '/dashboard'],
     ['/s/a~app', '/dashboard'],
     ['/collaboration', '/dashboard'],
+    ['/collaboration/', '/dashboard'],
     ['/s#join=token', '/dashboard#join=token'],
     ['/collaboration#join=token', '/dashboard#join=token'],
     ['/s/a~app/changes', '/changes'],

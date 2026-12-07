@@ -170,25 +170,23 @@ describe('实体页的记录清单与筛选入参（ADMIN-US-238 AC#5、AC#10）
     });
     const empty = () => container.querySelector<HTMLElement>('[data-testid="space-empty-state"]');
 
-    it('编辑者：一条记录都没有时列表上方写明还没有记录、可以用「+ 新增」录入，没有「从本机数据导入…」（D-28 已移除）；数的是不带条件的记录数', async () => {
+    it('编辑者：空列表只显示列表自带的引导，不在列表上方重复提醒', async () => {
       enterWorkbench('editor', ['read', 'edit']);
+      counting.total = 0;
+      await page('/entities/assets/Asset');
+      expect(container.querySelector('[data-testid="entity-list-probe"]')).not.toBeNull();
+      expect(empty()).toBeNull();
+    });
+
+    it('只读成员：写明有编辑权的成员可以添加，没有动作；数的是不带条件的记录数', async () => {
+      enterWorkbench('viewer', ['read']);
       counting.total = 0;
       await page('/entities/assets/Asset');
       expect(empty()?.getAttribute('role')).toBe('status');
       expect(empty()?.textContent).toContain('space.emptyTitle');
-      expect(empty()?.textContent).toContain('space.emptyAdd');
-      expect(empty()?.textContent).not.toContain('space.emptyReadonly');
-      expect(container.querySelector('[data-testid="space-empty-import"]')).toBeNull();
-      expect(empty()?.querySelector('button')).toBeNull();
-      expect(counting.queries.at(-1)).toEqual({ where: { combinator: 'and', rules: [] } });
-    });
-
-    it('只读成员：写明有编辑权的成员可以添加，没有动作', async () => {
-      enterWorkbench('viewer', ['read']);
-      counting.total = 0;
-      await page('/entities/assets/Asset');
       expect(empty()?.textContent).toContain('space.emptyReadonly');
       expect(empty()?.querySelector('button')).toBeNull();
+      expect(counting.queries.at(-1)).toEqual({ where: { combinator: 'and', rules: [] } });
     });
 
     it.each([
@@ -196,7 +194,7 @@ describe('实体页的记录清单与筛选入参（ADMIN-US-238 AC#5、AC#10）
       { case: '还没数完', total: null, inWorkbench: true, url: '/entities/assets/Asset' },
       { case: '位置信号不在工作台里', total: 0, inWorkbench: false, url: '/entities/assets/Asset' }
     ])('$case时没有空态', async ({ total, inWorkbench, url }) => {
-      if (inWorkbench) enterWorkbench('editor', ['read', 'edit']);
+      if (inWorkbench) enterWorkbench('viewer', ['read']);
       counting.total = total;
       await page(url);
       expect(container.querySelector('[data-testid="entity-list-probe"]')).not.toBeNull();

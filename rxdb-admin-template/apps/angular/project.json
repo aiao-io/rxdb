@@ -79,7 +79,86 @@
           "define": {
             "import.meta.env.DEV": "true"
           }
+        },
+        "e2e": {
+          "outputPath": "dist/apps/rxdb-admin-template-angular-e2e",
+          "outputHashing": "all",
+          "fileReplacements": [
+            {
+              "replace": "rxdb-admin-template/apps/angular/src/app/app-config.ts",
+              "with": "rxdb-admin-template/apps/angular/src/e2e-fixture/app-config.ts"
+            },
+            {
+              "replace": "rxdb-admin-template/apps/angular/src/app/space-pages.ts",
+              "with": "rxdb-admin-template/apps/angular/src/e2e-fixture/space-pages.ts"
+            }
+          ]
         }
+      }
+    },
+    "build-e2e": {
+      "executor": "@angular/build:application",
+      "cache": true,
+      "dependsOn": ["^build", "prepare-html"],
+      "inputs": ["production", "^production"],
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/rxdb-admin-template-angular-e2e",
+        "browser": "rxdb-admin-template/apps/angular/src/main.ts",
+        "tsConfig": "rxdb-admin-template/apps/angular/tsconfig.app.json",
+        "fileReplacements": [
+          {
+            "replace": "rxdb-admin-template/apps/angular/src/app/app-config.ts",
+            "with": "rxdb-admin-template/apps/angular/src/e2e-fixture/app-config.ts"
+          },
+          {
+            "replace": "rxdb-admin-template/apps/angular/src/app/space-pages.ts",
+            "with": "rxdb-admin-template/apps/angular/src/e2e-fixture/space-pages.ts"
+          }
+        ],
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "rxdb-admin-template/apps/angular/public"
+          },
+          {
+            "glob": "*.wasm",
+            "input": "packages/rxdb-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist",
+            "output": "sqlite-wasm/",
+            "followSymlinks": true
+          },
+          {
+            "glob": "collaboration-sw.js",
+            "input": "rxdb-admin-template/packages/collaboration/public",
+            "output": "/"
+          }
+        ],
+        "styles": ["rxdb-admin-template/apps/angular/src/styles.css"],
+        "index": {
+          "input": "rxdb-admin-template/apps/angular/.generated/index.html",
+          "output": "index.html"
+        },
+        "allowedCommonJsDependencies": [
+          "earcut",
+          "eventemitter3",
+          "lodash",
+          "path-browserify",
+          "reflect-metadata",
+          "ts-morph",
+          "mousetrap",
+          "simplify-geojson",
+          "pbf",
+          "point-in-polygon",
+          "@babel/runtime/regenerator"
+        ],
+        "externalDependencies": ["node:crypto"],
+        "define": {
+          "import.meta.env.DEV": "false"
+        },
+        "outputHashing": "all"
+      },
+      "metadata": {
+        "description": "Full-stack e2e build (ADMIN-US-242 AC#6): same app with src/app/app-config.ts and src/app/space-pages.ts replaced by the src/e2e-fixture/ modules via fileReplacements (a custom workbench page and spaceAccess declarations switched on per spec via localStorage), served by rxdb-admin-template-fullstack-e2e; never deployed"
       }
     },
     "serve": {
@@ -178,17 +257,6 @@
       "options": {
         "command": "tsc --build tsconfig.app.json tsconfig.spec.json --emitDeclarationOnly",
         "cwd": "rxdb-admin-template/apps/angular"
-      }
-    },
-    "serve-e2e": {
-      "executor": "@nx/web:file-server",
-      "continuous": true,
-      "options": {
-        "port": 8213,
-        "host": "127.0.0.1",
-        "spa": true,
-        "staticFilePath": "dist/apps/rxdb-admin-template-angular/browser",
-        "watch": false
       }
     }
   }

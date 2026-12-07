@@ -6,6 +6,7 @@ import { createApp, nextTick, type App } from 'vue';
 import { createMemoryHistory, createRouter, type Router } from 'vue-router';
 import AppLayout from './app-layout.vue';
 import { createWorkbenchI18n } from './i18n/workbench-i18n';
+import { workbenchShell as shellMock } from './shell/workbench-shell';
 
 const mocks = vi.hoisted(() => ({
   session: {
@@ -19,7 +20,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@aiao/rxdb-admin-vue', async () => {
   const { defineComponent: define, h: render } = await import('vue');
   const AdminLayout = define({
-    props: ['menu', 'url', 'navigating'],
+    props: ['menu', 'navigationMenu', 'hiddenHeaderWidgets', 'url', 'navigating'],
     setup:
       (props, { slots }) =>
       () =>
@@ -32,13 +33,29 @@ vi.mock('@aiao/rxdb-admin-vue', async () => {
               .flatMap((group: { children?: { route?: string }[] }) => group.children ?? [])
               .map((item: { route?: string }) => item.route)
               .join(','),
+            'data-navigation-groups': (props['navigationMenu'] ?? props['menu'])
+              .map((group: { id: string }) => group.id)
+              .join(','),
+            'data-navigation-routes': (props['navigationMenu'] ?? props['menu'])
+              .flatMap((group: { children?: { route?: string }[] }) => group.children ?? [])
+              .map((item: { route?: string }) => item.route)
+              .join(','),
+            'data-settings-children': (
+              (props['menu'].find((group: { id: string }) => group.id === 'space-settings')?.children ?? []) as {
+                id: string;
+              }[]
+            )
+              .map(item => item.id)
+              .join(','),
+            'data-hidden-widgets': (props['hiddenHeaderWidgets'] ?? []).join(','),
             'data-slots': Object.keys(slots).sort().join(','),
             'data-url': props['url']
           },
-          [slots['header-end']?.(), slots['default']?.()]
+          [slots['sidebar-start']?.(), slots['sidebar-end']?.(), slots['header-end']?.(), slots['default']?.()]
         )
   });
-  return { AdminLayout };
+  // useAdminStore 替身：原样返回存储，值由测试里的响应式对象驱动
+  return { AdminLayout, useAdminStore: <T>(store: { readonly value: T }): { readonly value: T } => store };
 });
 vi.mock('@rxdb-admin-template/collaboration/auth', async importOriginal => ({
   ...(await importOriginal<typeof import('@rxdb-admin-template/collaboration/auth')>()),
@@ -46,9 +63,16 @@ vi.mock('@rxdb-admin-template/collaboration/auth', async importOriginal => ({
 }));
 vi.mock('./router', async () => ({ navigating: (await import('vue')).ref(false) }));
 vi.mock('./shell/auth-gate', () => ({ loginUrl: (target: string) => `/login?redirect=${encodeURIComponent(target)}` }));
-vi.mock('./shell/workbench-shell', () => ({
-  workbenchShell: { tabs: { value: { tabs: [] }, close: vi.fn(), togglePin: vi.fn() } }
-}));
+vi.mock('./shell/workbench-shell', async () => {
+  const { reactive } = await import('vue');
+  return {
+    workbenchShell: {
+      tabs: { value: { tabs: [] }, close: vi.fn(), togglePin: vi.fn() },
+      ui: { setPreferencesOpen: vi.fn() },
+      layout: { value: reactive({ showSidebar: true }) }
+    }
+  };
+});
 vi.mock('./shell/account-menu.vue', async () => ({
   default: (await import('vue')).defineComponent({ render: () => null })
 }));
@@ -86,6 +110,9 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
   const layout = (): HTMLElement | null => container.querySelector('[data-testid="admin-layout"]');
   const groups = (): string[] => (layout()?.dataset['menuGroups'] ?? '').split(',');
   const routes = (): string[] => (layout()?.dataset['menuRoutes'] ?? '').split(',');
+  const navigationGroups = (): string[] => (layout()?.dataset['navigationGroups'] ?? '').split(',');
+  const navigationRoutes = (): string[] => (layout()?.dataset['navigationRoutes'] ?? '').split(',');
+  const settingsChildren = (): string[] => (layout()?.dataset['settingsChildren'] ?? '').split(',');
 
   /** 把位置信号设为工作台，授权用给定的权限。 */
   function enterWorkbench(permissions: readonly string[]): void {
@@ -105,6 +132,7 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
     mocks.session.user = { id: 'u1' };
     mocks.session.addEventListener.mockReset();
     mocks.session.removeEventListener.mockReset();
+    shellMock.layout.value.showSidebar = true;
   });
 
   afterEach(() => {
@@ -122,9 +150,9 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
   });
 
   describe('侧栏', () => {
-    it('侧栏是工作台的菜单，链接在站点根下；设置组按位置信号里的授权出现', async () => {
+    it('侧栏主菜单不含设置组与搜索；完整菜单（页签标题与命令面板用）按授权带设置组', async () => {
       await mountAt('/entities/assets/Asset');
-      // 顶层的「我的修改」（ADMIN-US-231）在「数据」组之后
+      // 完整菜单里顶层的「我的修改」（ADMIN-US-231）在「数据」组之后
       expect(groups()).toEqual([
         'space-data',
         'space-dashboard',
@@ -134,6 +162,10 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
       ]);
       expect(routes().every(route => !route.startsWith('/local'))).toBe(true);
       expect(routes()).toContain('/changes');
+      // 侧栏的导航菜单不含设置组与搜索页，两者只在完整菜单里
+      expect(navigationGroups()).toEqual(['space-data', 'space-dashboard', 'space-my-changes', 'space-collaboration']);
+      expect(navigationRoutes()).not.toContain('/search');
+      expect(navigationRoutes()).toContain('/changes');
 
       enterWorkbench(['read', 'edit', 'manage']);
       await nextTick();
@@ -146,6 +178,8 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
         'space-settings'
       ]);
       expect(routes()).toContain('/members');
+      expect(navigationGroups()).toEqual(['space-data', 'space-dashboard', 'space-my-changes', 'space-collaboration']);
+      expect(navigationRoutes()).not.toContain('/members');
 
       enterWorkbench(['read']);
       await nextTick();
@@ -156,6 +190,50 @@ describe('外壳布局：工作台（ADMIN-US-237；本机工作台库已下线�
         'space-my-changes',
         'space-collaboration'
       ]);
+      expect(navigationGroups()).toEqual(['space-data', 'space-dashboard', 'space-my-changes', 'space-collaboration']);
+    });
+
+    it('设置按钮切到设置子菜单：返回按钮回到主菜单，偏好按钮顶替设置按钮；偏好部件移出顶栏（D-26）', async () => {
+      await mountAt('/entities/assets/Asset');
+      enterWorkbench(['read', 'edit', 'manage']);
+      await nextTick();
+      expect(layout()?.dataset['hiddenWidgets']).toBe('preferences');
+      // 账号块在侧栏底部，未打开设置时没有返回按钮的插槽
+      expect(layout()?.dataset['slots']).toContain('sidebar-end');
+      expect(layout()?.dataset['slots']).not.toContain('sidebar-start');
+      expect(container.querySelector('.workbench-sidebar-account')).not.toBeNull();
+      const settingsButton = container.querySelector('[data-testid="workbench-settings"]') as HTMLButtonElement;
+      expect(settingsButton).not.toBeNull();
+      expect(settingsButton.textContent).toContain('设置');
+      expect(container.querySelector('[data-testid="workbench-preferences"]')).toBeNull();
+
+      settingsButton.click();
+      await nextTick();
+      // 子菜单是设置组的子项，返回按钮出现在侧栏顶部，偏好按钮顶替设置按钮
+      expect(navigationGroups()).toEqual(settingsChildren());
+      expect(navigationGroups()).toContain('space-members');
+      expect(layout()?.dataset['slots']).toContain('sidebar-start');
+      expect(container.querySelector('[data-testid="workbench-settings-back"]')?.textContent).toContain('返回主菜单');
+      expect(container.querySelector('[data-testid="workbench-preferences"]')).not.toBeNull();
+      expect(container.querySelector('[data-testid="workbench-settings"]')).toBeNull();
+
+      (container.querySelector('[data-testid="workbench-settings-back"]') as HTMLButtonElement).click();
+      await nextTick();
+      expect(navigationGroups()).toEqual(['space-data', 'space-dashboard', 'space-my-changes', 'space-collaboration']);
+      expect(layout()?.dataset['slots']).not.toContain('sidebar-start');
+      expect(container.querySelector('[data-testid="workbench-settings-back"]')).toBeNull();
+      expect(container.querySelector('[data-testid="workbench-settings"]')).not.toBeNull();
+    });
+
+    it('没有侧栏时设置按钮与账号菜单补进顶栏', async () => {
+      await mountAt('/entities/assets/Asset');
+      expect(container.querySelectorAll('[data-testid="workbench-settings"]')).toHaveLength(1);
+      shellMock.layout.value.showSidebar = false;
+      await nextTick();
+      expect(container.querySelectorAll('[data-testid="workbench-settings"]')).toHaveLength(2);
+      shellMock.layout.value.showSidebar = true;
+      await nextTick();
+      expect(container.querySelectorAll('[data-testid="workbench-settings"]')).toHaveLength(1);
     });
 
     it('同步组、分支芯片与状态标识都在：外壳里没有不挂同步组的本机数据页面', async () => {

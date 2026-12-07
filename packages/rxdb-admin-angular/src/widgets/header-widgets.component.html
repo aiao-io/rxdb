@@ -1,5 +1,5 @@
 <div class="admin-widgets" data-testid="admin-widgets">
-  @for (key of keys(); track key) {
+  @for (key of visibleKeys(); track key) {
     <span class="admin-widget" [attr.data-widget]="key">
       @switch (key) {
         @case ('search') {

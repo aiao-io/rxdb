@@ -5,7 +5,8 @@
  * 页面读写工作台库（ADMIN-US-238；本机工作台库已下线，ADMIN-US-267）：未保存状态报给协作界面（拦下推送、切换与离开空间，离开页面前提示），
  * 根元素带 `data-unsaved-input`；授权已知且没有编辑权时，列表上方常驻一句只读说明。
  * 地址的 `filter` 参数原样作为初始筛选（用户可以清除）；`records` 参数是暂存的记录清单的键，只列出清单里的记录、写明并给出「显示全部」，
- * 清单已失效（刷新过）时列出全部并提示。该实体一条记录都没有时列表上方有产品空态（ADMIN-US-240）。
+ * 清单已失效（刷新过）时列出全部并提示。只读成员（缺编辑权）且该实体一条记录都没有时列表上方有产品空态（ADMIN-US-240），
+ * 编辑者的空态由列表内置引导承担。
  */
 import { useI18n } from '@aiao/rxdb-i18n-vue';
 import { EntityList } from '@aiao/rxdb-model-vue';
@@ -105,7 +106,7 @@ onUnmounted(() => {
       data-testid="space-entity-readonly"
       >{{ t('space.entityReadonly', { role: t(`collaboration.${roleLabel(readonly)}`) }) }}</p
     ><SpaceEmptyState
-      v-if="space"
+      v-if="readonly && space"
       :key="`${namespace}/${name}`"
       :entity="found"
       :here="space" /><EntityList

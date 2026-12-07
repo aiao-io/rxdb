@@ -27,6 +27,10 @@ defineSlots<{
   'brand-icon'?(): unknown;
   /** 菜单项右侧附加内容，如数量徽标；参数是菜单节点。 */
   'menu-extra'?: RenderMenuExtra;
+  /** 侧栏菜单上方的内容，替代品牌。 */
+  'sidebar-start'?(): unknown;
+  /** 侧栏底部的内容。传入后，折叠开关移到顶栏。 */
+  'sidebar-end'?(): unknown;
   /** 顶栏部件区之前的扩展内容。 */
   'header-start'?(): unknown;
   /** 顶栏部件区之后的扩展内容。 */
@@ -44,6 +48,8 @@ const ui = useAdminStore(shell.ui);
 const prefs = useAdminStore(shell.preferences);
 const mobile = useAdminStore(shell.isMobile);
 const textRevision = useAdminStore(shell.text);
+// 可见导航树：缺省是完整菜单；完整菜单仍用于页签标题与命令面板
+const navigationMenu = computed(() => props.navigationMenu ?? props.menu);
 // 品牌名可能按宿主目录翻译（brand.titleKey），读文案修订号使语言切换后重新计算
 const pageTitle = computed(() => {
   void textRevision.value;
@@ -101,7 +107,19 @@ watch(
       href="#layout-content"
       >{{ t('layout.skipToContent') }}</a
     >
-    <Sidebar :menu="menu">
+    <Sidebar :menu="navigationMenu">
+      <template
+        v-if="$slots['sidebar-start']"
+        #start
+      >
+        <slot name="sidebar-start" />
+      </template>
+      <template
+        v-if="$slots['sidebar-end']"
+        #end
+      >
+        <slot name="sidebar-end" />
+      </template>
       <template
         v-if="$slots['brand-icon']"
         #brand-icon
@@ -122,7 +140,11 @@ watch(
       id="layout-container"
       class="admin-main"
     >
-      <Header :menu="menu">
+      <Header
+        :menu="navigationMenu"
+        :always-toggle-sidebar="$slots['sidebar-end'] != null"
+        :hidden-widgets="hiddenHeaderWidgets"
+      >
         <template
           v-if="$slots['brand-icon']"
           #brand-icon

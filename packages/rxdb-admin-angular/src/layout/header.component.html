@@ -5,7 +5,7 @@
     [attr.data-theme]="semiDark()"
     data-testid="admin-header"
   >
-    @if (layout().showMenuToggle) {
+    @if (layout().showMenuToggle || (alwaysToggleSidebar() && layout().showSidebar)) {
       <button
         class="btn btn-ghost btn-sm btn-square"
         [attr.aria-expanded]="expanded()"
@@ -31,7 +31,7 @@
     @if (start(); as startSlot) {
       <ng-container [ngTemplateOutlet]="startSlot" />
     }
-    <rxdb-admin-header-widgets />
+    <rxdb-admin-header-widgets [hidden]="hiddenWidgets()" />
     @if (end(); as endSlot) {
       <ng-container [ngTemplateOutlet]="endSlot" />
     }

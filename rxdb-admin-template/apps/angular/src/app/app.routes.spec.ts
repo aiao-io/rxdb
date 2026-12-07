@@ -1,3 +1,5 @@
+import { Location } from '@angular/common';
+import { provideLocationMocks } from '@angular/common/testing';
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
@@ -234,12 +236,27 @@ describe('真实路由表的匹配（页面换成占位，重定向页保持真�
     ['/backup', '/backup', ['', '', 'backup']],
     // 旧地址：到站点根或工作台的同名页面，保留查询与邀请片段
     ['/s', '/dashboard', ['', '', 'dashboard']],
+    ['/s/', '/dashboard', ['', '', 'dashboard']],
+    ['/s/a~app', '/dashboard', ['', '', 'dashboard']],
+    ['/s#join=token', '/dashboard#join=token', ['', '', 'dashboard']],
+    ['/collaboration', '/dashboard', ['', '', 'dashboard']],
+    ['/collaboration/', '/dashboard', ['', '', 'dashboard']],
     ['/s/a~app/changes/p1?view=x#frag', '/changes/p1?view=x#frag', ['', '', 'changes/:id']],
     ['/collaboration#join=abc', '/dashboard#join=abc', ['', '', 'dashboard']],
     // 登录页在外壳之外，兜底不吞掉它
     ['/login', '/login', ['login']]
   ])('%s → %s', async (from, to, chain) => {
     expect(await open(from)).toEqual({ url: to, chain });
+  });
+
+  it('已交付的段都打得开、不被重定向（无重定向循环）', async () => {
+    for (const route of deliveredSpaceRoutes) {
+      const address = workbenchPath(
+        route.path.replace(':namespace', 'assets').replace(':name', 'Asset').replace(':id', 'p1')
+      );
+      const { url } = await open(address);
+      expect(url, route.path).toBe(address);
+    }
   });
 
   it('路由清单里登记的段都已交付（分支页随 ADMIN-US-253 交付）：没有要回到第一个页面的未交付段', () => {
@@ -261,5 +278,27 @@ describe('真实路由表的匹配（页面换成占位，重定向页保持真�
       url: '/dashboard?view=x#frag',
       chain: ['', '', 'dashboard']
     });
+  });
+});
+
+describe('旧地址重定向替换历史（ADMIN-US-237 AC#6）：后退回不到旧地址', () => {
+  let harness: RouterTestingHarness;
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [provideZonelessChangeDetection(), provideRouter(matchingRoutes()), provideLocationMocks()]
+    });
+    harness = await RouterTestingHarness.create();
+  });
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('重定向替换当前历史记录：后退落到旧地址之前的那一页', async () => {
+    const router = TestBed.inject(Router);
+    await harness.navigateByUrl('/history');
+    await harness.navigateByUrl('/s/a~app/changes/p1');
+    await harness.fixture.whenStable();
+    expect(router.url).toBe('/changes/p1');
+    TestBed.inject(Location).back();
+    await harness.fixture.whenStable();
+    expect(router.url).toBe('/history');
   });
 });

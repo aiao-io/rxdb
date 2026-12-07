@@ -1,4 +1,4 @@
-import type { MenuNode } from '@aiao/rxdb-admin';
+import type { MenuNode, WidgetKey } from '@aiao/rxdb-admin';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, type TemplateRef } from '@angular/core';
 import { LucideDynamicIcon, LucideMenu } from '@lucide/angular';
@@ -52,4 +52,10 @@ export class AdminHeaderComponent {
 
   /** 顶栏部件区之后的扩展内容模板。 */
   readonly end = input<TemplateRef<unknown>>();
+
+  /** 只要显示侧栏，就在顶栏保留开关（侧栏底部被扩展位替换时由布局传入）。 */
+  readonly alwaysToggleSidebar = input(false);
+
+  /** 已移到其他区域的部件。 */
+  readonly hiddenWidgets = input<readonly WidgetKey[]>();
 }

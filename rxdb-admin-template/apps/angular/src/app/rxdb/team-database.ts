@@ -20,6 +20,9 @@ import { ENTITIES } from '../entities/workbench-entities';
  *   所以每次调用都克隆一份新的；
  * - 本地适配器是 sqlite-wasm（主线程 + IndexedDB，FTS5 可用），库级同步关闭、实体只存本地：团队库的数据只经协作命令交换，
  *   远端（Supabase）只用来核对身份、读授权快照，由协作包以全局会话的客户端登记；
+ *   与 React/Vue 相比多传 `wasmUrl`：不传时适配器交给 @subframe7536/sqlite-wasm 的默认地址（相对打进 bundle 的分包模块按
+ *   `import.meta.url` 解析 `wa-sqlite-async.wasm`），Angular 的构建不为它产出资产；本应用的构建把 wasm 拷到站点根的
+ *   `sqlite-wasm/`（project.json assets），这里显式指向该地址（见下方注释）；
  * - 装 history 插件（切分支与从提交建分支依赖它）与全文搜索插件（ADMIN-US-247；协作包要求不装时不装，见
  *   `TeamDatabaseOpenOptions.search`）。working-tree 由协作包在连接前装上；工作台的概览不显示最近活动，不装活动索引。
  *
@@ -39,6 +42,9 @@ export function createTeamDatabase(scope: TeamScope, identity: RxDBIdentity, opt
     const options: SqliteOptions = {
       // 主线程 + IndexedDB：sqlite-wasm 构建自带 FTS5，全文搜索可用
       vfs: 'idb',
+      // Angular 构建方式的必要差异（React/Vue 不传）：不传时 @subframe7536/sqlite-wasm 按 `new URL('wa-sqlite-async.wasm', import.meta.url)`
+      // 相对打进 bundle 的分包解析，Angular 的构建不会把它改写成产出的资产地址；构建把 wasm 拷到站点根的 sqlite-wasm/
+      // （project.json assets），这里显式指向该地址。删除它的安全性本阶段无法用生产构建与端到端验证确认，保留（spec 保留断言）。
       wasmUrl: new URL('sqlite-wasm/wa-sqlite-async.wasm', document.baseURI).href
     };
     return new RxDBAdapterSqlite(db, options);

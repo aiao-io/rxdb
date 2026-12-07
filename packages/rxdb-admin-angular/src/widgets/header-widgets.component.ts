@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+import type { WidgetKey } from '@aiao/rxdb-admin';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import {
   LucideDynamicIcon,
   LucideLockKeyhole,
@@ -58,4 +59,10 @@ export class AdminHeaderWidgetsComponent {
   protected readonly RotateCw = LucideRotateCw;
   protected readonly LockKeyhole = LucideLockKeyhole;
   protected readonly Settings2 = LucideSettings2;
+
+  /** 按偏好顺序渲染的可见部件键。 */
+  protected readonly visibleKeys = computed(() => this.keys().filter(key => !this.hidden()?.includes(key)));
+
+  /** 已移到其他区域的部件（布局经顶栏传入）；在偏好的顺序与显隐之上再过滤掉。 */
+  readonly hidden = input<readonly WidgetKey[]>();
 }

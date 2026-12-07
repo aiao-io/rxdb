@@ -256,6 +256,48 @@ describe('AdminLayout', () => {
     });
   });
 
+  describe('导航树与侧栏扩展位', () => {
+    it('navigationMenu 只换侧栏与顶栏的可见导航：页签标题与命令面板仍用完整菜单', async () => {
+      const navigation = [{ id: 'search', label: '搜索', route: '/search', testId: 'nav-search' }];
+      const { shell } = await mount({}, { navigationMenu: navigation });
+      const sidebarMenu = within(screen.getByTestId('admin-sidebar')).getByTestId('admin-menu');
+      expect(sidebarMenu.textContent).toContain('搜索');
+      expect(sidebarMenu.textContent).not.toContain('实体');
+      expect(screen.getByTestId('admin-page-title').textContent).toBe('资产');
+      expect(shell.menu.value.map(node => node.id)).toEqual(['entities', 'data']);
+    });
+
+    it('hiddenHeaderWidgets 隐藏指定的顶栏部件，其余照常', async () => {
+      await mount({}, { hiddenHeaderWidgets: ['preferences'] });
+      expect(screen.queryByTestId('admin-widget-preferences')).toBeNull();
+      expect(screen.getByTestId('admin-widget-search')).toBeTruthy();
+    });
+
+    it('sidebarStart 替代品牌区；撤走后品牌恢复', async () => {
+      const { rerender } = await mount({}, { withSidebarStart: true });
+      const sidebar = screen.getByTestId('admin-sidebar');
+      expect(within(sidebar).getByTestId('sidebar-start')).toBeTruthy();
+      expect(within(sidebar).queryByText('工作台')).toBeNull();
+      await rerender({ withSidebarStart: false });
+      expect(within(sidebar).queryByTestId('sidebar-start')).toBeNull();
+      expect(within(sidebar).getByText('工作台')).toBeTruthy();
+    });
+
+    it('sidebarEnd 替换折叠开关：侧栏底部是传入内容，折叠开关移到顶栏；撤走后恢复', async () => {
+      const { shell, rerender } = await mount({}, { withSidebarEnd: true });
+      const sidebar = screen.getByTestId('admin-sidebar');
+      expect(within(sidebar).getByTestId('sidebar-end')).toBeTruthy();
+      expect(screen.queryByTestId('admin-sidebar-toggle')).toBeNull();
+      const toggle = screen.getByTestId('admin-menu-toggle');
+      expect(toggle).toBeTruthy();
+      await fire.click(toggle);
+      expect(shell.preferences.value.sidebar.collapsed).toBe(true);
+      await rerender({ withSidebarEnd: false });
+      expect(screen.queryByTestId('admin-sidebar-toggle')).toBeTruthy();
+      expect(screen.queryByTestId('admin-menu-toggle')).toBeNull();
+    });
+  });
+
   describe('其他布局模式', () => {
     it('顶栏只高亮最精确的路由，查询参数不影响匹配', async () => {
       const nodes = [

@@ -12,8 +12,12 @@ const router = useRouter();
 watchEffect(() => {
   const first = entries[0];
   // 保留查询与片段：邀请链接的 `#join=…` 要一路带到「还不是成员」页（ADMIN-US-237 AC#6）
-  if (!route.params['namespace'] && first)
-    void router.replace({ path: `${workbenchPath('entities')}/${first.namespace}/${first.name}`, query: route.query, hash: route.hash });
+  if (!route.params['namespace'] && !route.params['name'] && first)
+    void router.replace({
+      path: `${workbenchPath('entities')}/${first.namespace}/${first.name}`,
+      query: route.query,
+      hash: route.hash
+    });
 });
 </script>
 <template>

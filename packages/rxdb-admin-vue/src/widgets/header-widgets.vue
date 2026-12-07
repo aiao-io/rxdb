@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { WidgetKey } from '@aiao/rxdb-admin';
-import type { Component } from 'vue';
+import { computed, type Component } from 'vue';
 import { useAdminShell, useAdminStore } from '../context.js';
 import FullscreenWidget from './fullscreen-widget.vue';
 import LanguageWidget from './language-widget.vue';
@@ -25,8 +25,14 @@ const WIDGETS: Record<WidgetKey, Component> = {
   preferences: PreferencesWidget
 };
 
+const props = defineProps<{
+  /** 已移到其他区域的部件。 */
+  readonly hidden?: readonly WidgetKey[];
+}>();
+
 const shell = useAdminShell();
 const keys = useAdminStore(shell.widgets);
+const visible = computed(() => keys.value.filter(key => !props.hidden?.includes(key)));
 </script>
 
 <template>
@@ -35,7 +41,7 @@ const keys = useAdminStore(shell.widgets);
     data-testid="admin-widgets"
   >
     <span
-      v-for="key in keys"
+      v-for="key in visible"
       :key="key"
       class="admin-widget"
       :data-widget="key"

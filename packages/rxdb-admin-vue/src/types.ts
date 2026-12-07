@@ -1,4 +1,4 @@
-import type { AdminShell, MenuNode } from '@aiao/rxdb-admin';
+import type { AdminShell, MenuNode, WidgetKey } from '@aiao/rxdb-admin';
 import type { Component } from 'vue';
 
 /** {@link AdminShellProvider} 的属性。 */
@@ -15,10 +15,14 @@ export interface AdminShellProviderProps {
 export interface AdminLayoutProps {
   /** 导航菜单。 */
   readonly menu: readonly MenuNode<Component>[];
+  /** 可见导航树，缺省使用完整菜单。完整菜单仍用于页签标题与命令面板。 */
+  readonly navigationMenu?: readonly MenuNode<Component>[];
   /** 当前路由地址（路径 + 查询串），路由变化时外壳据此同步页签、标题与面包屑。 */
   readonly url: string;
   /** 导航进行中（懒加载路由、loader），驱动顶部进度条与加载遮罩。 */
   readonly navigating?: boolean;
+  /** 已移到其他区域的顶栏部件。 */
+  readonly hiddenHeaderWidgets?: readonly WidgetKey[];
 }
 
 /**
@@ -48,4 +52,8 @@ export interface MenuTreeProps {
 export interface HeaderProps {
   /** 菜单树（顶部导航模式渲染为水平菜单）。 */
   readonly menu: readonly MenuNode<Component>[];
+  /** 只要显示侧栏，就在顶栏保留开关。 */
+  readonly alwaysToggleSidebar?: boolean;
+  /** 已移到其他区域的部件。 */
+  readonly hiddenWidgets?: readonly WidgetKey[];
 }

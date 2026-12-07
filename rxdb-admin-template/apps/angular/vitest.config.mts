@@ -35,7 +35,7 @@ export default defineConfig({
     coverage: {
       reportsDirectory: '../../../coverage/apps/rxdb-admin-template-angular',
       provider: 'v8',
-      include: ['src/**/*.{ts,vue}'],
+      include: ['src/**/*.ts'],
       exclude: ['src/**/*.spec.ts', 'src/test-setup.ts']
     }
   }

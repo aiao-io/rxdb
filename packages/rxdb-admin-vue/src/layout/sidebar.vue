@@ -17,6 +17,10 @@ defineSlots<{
   'brand-icon'?(): unknown;
   /** 菜单项右侧附加内容（徽标、计数）。 */
   'menu-extra'?: RenderMenuExtra;
+  /** 替代品牌区的内容。 */
+  start?(): unknown;
+  /** 替代侧栏底部折叠开关的内容。 */
+  end?(): unknown;
 }>();
 
 const shell = useAdminShell();
@@ -53,7 +57,10 @@ const onEnter = (): void => {
         @mouseenter="onEnter"
         @mouseleave="shell.ui.setHoverExpanded(false)"
       >
-        <Brand v-if="!layout.brandInHeader">
+        <template v-if="$slots.start">
+          <slot name="start" />
+        </template>
+        <Brand v-else-if="!layout.brandInHeader">
           <template
             v-if="$slots['brand-icon']"
             #icon
@@ -77,8 +84,13 @@ const onEnter = (): void => {
             </template>
           </MenuTree>
         </div>
+        <template v-if="$slots.end">
+          <div class="admin-sidebar-footer">
+            <slot name="end" />
+          </div>
+        </template>
         <div
-          v-if="!mobile"
+          v-else-if="!mobile"
           class="admin-sidebar-footer"
         >
           <button

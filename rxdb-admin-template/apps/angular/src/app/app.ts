@@ -1,5 +1,7 @@
-import { AdminLayoutComponent, AdminPageDirective } from '@aiao/rxdb-admin-angular';
+import type { WidgetKey } from '@aiao/rxdb-admin';
+import { AdminLayoutComponent, AdminPageDirective, injectAdminStore } from '@aiao/rxdb-admin-angular';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -10,7 +12,13 @@ import {
   Router,
   RouterOutlet
 } from '@angular/router';
-import { LucideDatabase as Database, LucideDynamicIcon } from '@lucide/angular';
+import {
+  LucideArrowLeft as ArrowLeft,
+  LucideDatabase as Database,
+  LucideDynamicIcon,
+  LucideSettings as Settings,
+  LucideSlidersHorizontal as SlidersHorizontal
+} from '@lucide/angular';
 import {
   authSession,
   closeSpaceTabs,
@@ -40,6 +48,7 @@ import { bindWorkbenchNavigator, workbenchShell } from './shell/workbench-shell'
     AdminPageDirective,
     RouterOutlet,
     LucideDynamicIcon,
+    NgTemplateOutlet,
     AccountMenu,
     SyncSlot,
     PushableBadge
@@ -47,7 +56,65 @@ import { bindWorkbenchNavigator, workbenchShell } from './shell/workbench-shell'
   template: `@if (loginPage()) {
       <router-outlet />
     } @else {
-      <rxdb-admin-layout [menu]="menu()" [menuExtra]="menuExtra" [navigating]="navigating()" [url]="layoutUrl()">
+      <!-- 侧栏设置子菜单（ADMIN-US-237）：打开时侧栏只显示设置组子项，顶部是返回主菜单的按钮 -->
+      <ng-template #back>
+        <button
+          class="workbench-sidebar-action btn btn-ghost btn-sm"
+          [attr.aria-label]="t('shell.backToMenu')"
+          [attr.title]="t('shell.backToMenu')"
+          (click)="settingsOpen.set(false)"
+          data-testid="workbench-settings-back"
+          type="button"
+        >
+          <svg [lucideIcon]="ArrowLeft" [size]="16" aria-hidden="true"></svg>
+          <span class="admin-menu-label">{{ t('shell.backToMenu') }}</span>
+        </button>
+      </ng-template>
+      <!-- 设置 / 偏好按钮：侧栏底部与（无侧栏时的）顶栏共用同一份 -->
+      <ng-template #settingsAction>
+        @if (settingsOpen()) {
+          <button
+            class="workbench-sidebar-action btn btn-ghost btn-sm"
+            [attr.aria-label]="t('prefs.title')"
+            [attr.title]="t('prefs.title')"
+            (click)="workbenchShell.ui.setPreferencesOpen(true)"
+            data-testid="workbench-preferences"
+            type="button"
+          >
+            <svg [lucideIcon]="SlidersHorizontal" [size]="16" aria-hidden="true"></svg>
+            <span class="admin-menu-label">{{ t('prefs.title') }}</span>
+          </button>
+        } @else {
+          <button
+            class="workbench-sidebar-action btn btn-ghost btn-sm"
+            [attr.aria-label]="t('shell.settings')"
+            [attr.title]="t('shell.settings')"
+            (click)="settingsOpen.set(true)"
+            data-testid="workbench-settings"
+            type="button"
+          >
+            <svg [lucideIcon]="Settings" [size]="16" aria-hidden="true"></svg>
+            <span class="admin-menu-label">{{ t('shell.settings') }}</span>
+          </button>
+        }
+      </ng-template>
+      <!-- 侧栏底部的账号块：账号菜单 + 设置 / 偏好按钮；传入后折叠开关移到顶栏 -->
+      <ng-template #sidebarEnd>
+        <div class="workbench-sidebar-account">
+          <app-account-menu [sidebar]="true" />
+          <ng-container [ngTemplateOutlet]="settingsAction" />
+        </div>
+      </ng-template>
+      <rxdb-admin-layout
+        [hiddenHeaderWidgets]="hiddenHeaderWidgets"
+        [menu]="menu()"
+        [menuExtra]="menuExtra"
+        [navigating]="navigating()"
+        [navigationMenu]="navigationMenu()"
+        [sidebarEnd]="sidebarEnd"
+        [sidebarStart]="settingsOpen() ? back : undefined"
+        [url]="layoutUrl()"
+      >
         <svg [lucideIcon]="Database" [size]="16" aria-hidden="true" brandIcon></svg>
         <ng-template #menuExtra let-node>
           <!-- 工作台菜单（ADMIN-US-231）：「我的修改」入口与「数据」组各实体上的未推送条数；「用量与配额」入口上的接近上限标记（ADMIN-US-248） -->
@@ -56,13 +123,33 @@ import { bindWorkbenchNavigator, workbenchShell } from './shell/workbench-shell'
           }
         </ng-template>
         <app-sync-slot headerEnd />
+        <!-- 通知铃铛（ADMIN-US-265）：槽位按位置信号只在工作台的页面上挂 -->
+        <app-sync-slot headerEnd part="bell" />
+        <!-- 侧栏收起时，返回按钮、设置 / 偏好按钮与账号菜单移到顶栏 -->
+        <ng-container headerEnd>
+          @if (!showSidebar()) {
+            @if (settingsOpen()) {
+              <ng-container [ngTemplateOutlet]="back" />
+            }
+            <ng-container [ngTemplateOutlet]="settingsAction" />
+            <app-account-menu />
+          }
+        </ng-container>
         <!-- 底部状态栏（ADMIN-US-249 候选阶段 D）：左侧分支芯片，右侧状态标识与上次检查时间 -->
         <app-sync-slot part="branch" statusBarStart />
         <app-sync-slot part="status" statusBarEnd />
-        <!-- 通知铃铛（ADMIN-US-265）：槽位按位置信号只在工作台的页面上挂 -->
-        <app-sync-slot headerEnd part="bell" />
-        <app-account-menu headerEnd />
-        <router-outlet *rxdbAdminPage />
+        <!-- 加载兜底：路由懒加载期间用与 React 相同的加载占位代替路由出口 -->
+        @if (navigating()) {
+          <div
+            class="flex h-full items-center justify-center"
+            [attr.aria-label]="t('app.loading')"
+            data-testid="loading-fallback"
+          >
+            <span class="loading loading-spinner loading-lg"></span>
+          </div>
+        } @else {
+          <router-outlet *rxdbAdminPage />
+        }
       </rxdb-admin-layout>
     }`
 })
@@ -71,8 +158,20 @@ export class App {
   private readonly i18n = useI18n();
   /** 外壳的位置信号（ADMIN-US-227）：侧栏的工作台菜单按它里面的权限决定成员页等（ADMIN-US-237）。 */
   private readonly here = signal(shellLocation.value);
+  private readonly layout = injectAdminStore(workbenchShell.layout);
   readonly Database = Database;
+  readonly ArrowLeft = ArrowLeft;
+  readonly Settings = Settings;
+  readonly SlidersHorizontal = SlidersHorizontal;
+  readonly workbenchShell = workbenchShell;
+  readonly t = this.i18n.t;
   readonly pushableBadgeOf = pushableBadgeOf;
+  /** 侧栏设置子菜单是否展开（ADMIN-US-237）：打开时侧栏只显示设置组子项，顶部是返回按钮。 */
+  readonly settingsOpen = signal(false);
+  /** 已移到其他区域的顶栏部件：偏好按钮在侧栏底部，不再在顶栏部件区。 */
+  readonly hiddenHeaderWidgets: readonly WidgetKey[] = ['preferences'];
+  /** 侧栏是否显示：收起时返回按钮、设置按钮与账号菜单移到顶栏。 */
+  readonly showSidebar = computed(() => this.layout().showSidebar);
   readonly url = toSignal(
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
@@ -82,6 +181,14 @@ export class App {
   );
   /** 侧栏（ADMIN-US-237）：工作台的菜单按位置信号里的授权快照查功能权限表（ADMIN-US-242），命令面板读同一份菜单。 */
   readonly menu = computed(() => buildSpaceMenu(locationGrants(this.here()), this.i18n.t));
+  /** 设置组的子项；打开设置子菜单时侧栏只显示它们。 */
+  readonly settings = computed(() => this.menu().find(node => node.id === 'space-settings')?.children ?? []);
+  /** 可见导航树：设置子菜单打开时是设置组子项，否则过滤掉设置与搜索组；完整菜单仍用于页签标题与命令面板。 */
+  readonly navigationMenu = computed(() =>
+    this.settingsOpen() ?
+      this.settings()
+    : this.menu().filter(node => node.id !== 'space-settings' && node.id !== 'space-search')
+  );
   /**
    * 交给外壳页签栏的地址：不含片段。页签栏把地址存进本机存储，邀请链接的片段（`#join=…`）里是明文令牌，
    * 不能留在那里（ADMIN-US-245）。

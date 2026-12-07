@@ -26,6 +26,51 @@ describe('AdminLayout', () => {
       ).toBeNull();
     });
 
+    it('侧栏自定义导航隐藏搜索页入口，顶栏保留搜索且页签仍有搜索页标题', async () => {
+      const { shell, rerender } = mount(
+        {},
+        {
+          navigationMenu: menu.slice(0, 1),
+          hiddenHeaderWidgets: ['preferences'],
+          slots: { 'sidebar-end': () => h('button', { type: 'button' }, '设置') }
+        }
+      );
+      expect(screen.queryByTestId('nav-search')).toBeNull();
+      expect(screen.getByTestId('admin-widget-search')).toBeTruthy();
+      expect(screen.queryByTestId('admin-widget-preferences')).toBeNull();
+      // 侧栏底部交给调用方后，折叠开关移到顶栏
+      expect(screen.queryByTestId('admin-sidebar-toggle')).toBeNull();
+      expect(screen.getByTestId('admin-menu-toggle')).toBeTruthy();
+      expect(within(screen.getByTestId('admin-sidebar')).getByRole('button', { name: '设置' })).toBeTruthy();
+      await rerender({ url: '/search' });
+      expect(shell.tabs.value.tabs.at(-1)?.title).toBe('搜索');
+    });
+
+    it('sidebar-start 替代品牌区；撤走插槽后品牌恢复', async () => {
+      const { rerender } = mount(
+        {},
+        { slots: { 'sidebar-start': () => h('span', { 'data-testid': 'sidebar-start-content' }, '自定义头') } }
+      );
+      const sidebar = screen.getByTestId('admin-sidebar');
+      expect(screen.getByTestId('sidebar-start-content').textContent).toBe('自定义头');
+      expect(within(sidebar).queryByText('工作台')).toBeNull();
+      await rerender({ slots: {} });
+      expect(within(sidebar).getByText('工作台')).toBeTruthy();
+      expect(screen.queryByTestId('sidebar-start-content')).toBeNull();
+    });
+
+    it('sidebar-end 替代折叠开关：开关移到顶栏仍能折叠侧栏', async () => {
+      const { shell } = mount(
+        {},
+        { slots: { 'sidebar-end': () => h('span', { 'data-testid': 'sidebar-end-content' }, '账号') } }
+      );
+      expect(screen.getByTestId('sidebar-end-content')).toBeTruthy();
+      expect(screen.queryByTestId('admin-sidebar-toggle')).toBeNull();
+      await fireEvent.click(screen.getByTestId('admin-menu-toggle'));
+      expect(shell.preferences.value.sidebar.collapsed).toBe(true);
+      expect(screen.getByTestId('admin-sidebar').getAttribute('data-collapsed')).toBe('true');
+    });
+
     it('菜单项的 testId 与分组按菜单声明展开', () => {
       mount();
       expect(screen.getByTestId('nav-category')).toBeTruthy();

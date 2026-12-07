@@ -1,4 +1,4 @@
-import type { AdminShellOptions, MenuNode, PasswordHasher } from '@aiao/rxdb-admin';
+import type { AdminShellOptions, MenuNode, PasswordHasher, WidgetKey } from '@aiao/rxdb-admin';
 import { createTestShell, type FakeWindowOptions, type TestShell } from '@aiao/rxdb-admin/testing';
 import { ChangeDetectionStrategy, Component, input, type Type } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
@@ -30,20 +30,27 @@ export const menu: MenuNode<AdminIcon>[] = [
 
 /**
  * {@link mount} 默认挂载的宿主：`AdminLayout` + `*rxdbAdminPage` 页面内容（刷新时重建）。
- * `withStatusBarStart` / `withStatusBarEnd` 控制是否投影状态栏左右扩展位，对应 React 的 `statusBarStart` / `statusBarEnd`。
+ * `withStatusBarStart` / `withStatusBarEnd` 控制是否投影状态栏左右扩展位，对应 React 的 `statusBarStart` / `statusBarEnd`；
+ * `withSidebarStart` / `withSidebarEnd` 控制是否传入侧栏上 / 下的模板输入，对应 React 的 `sidebarStart` / `sidebarEnd`。
  */
 @Component({
   selector: 'rxdb-admin-test-host',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdminLayoutComponent, AdminPageDirective],
   template: `
+    <ng-template #sidebarStartTpl><b data-testid="sidebar-start">开始</b></ng-template>
+    <ng-template #sidebarEndTpl><b data-testid="sidebar-end">结束</b></ng-template>
     <ng-template #extra let-node>
       <b [attr.data-testid]="'badge-' + node.id">3</b>
     </ng-template>
     <rxdb-admin-layout
+      [hiddenHeaderWidgets]="hiddenHeaderWidgets()"
       [menu]="menu()"
       [menuExtra]="withMenuExtra() ? extra : undefined"
       [navigating]="navigating()"
+      [navigationMenu]="navigationMenu()"
+      [sidebarEnd]="withSidebarEnd() ? sidebarEndTpl : undefined"
+      [sidebarStart]="withSidebarStart() ? sidebarStartTpl : undefined"
       [url]="url()"
     >
       @if (withStatusBarStart()) {
@@ -58,6 +65,10 @@ export const menu: MenuNode<AdminIcon>[] = [
 })
 export class TestHostComponent {
   readonly menu = input<readonly MenuNode<AdminIcon>[]>(menu);
+  readonly navigationMenu = input<readonly MenuNode<AdminIcon>[]>();
+  readonly hiddenHeaderWidgets = input<readonly WidgetKey[]>();
+  readonly withSidebarStart = input(false);
+  readonly withSidebarEnd = input(false);
   readonly url = input('/entities/assets/Asset');
   readonly navigating = input(false);
   readonly withMenuExtra = input(false);
@@ -68,6 +79,10 @@ export class TestHostComponent {
 /** 宿主输入（对应 React 的 `AdminLayoutProps`；`withMenuExtra` 对应 `renderMenuExtra`，`withStatusBar*` 对应 `statusBar*`）。 */
 export interface HostProps {
   readonly menu: readonly MenuNode<AdminIcon>[];
+  readonly navigationMenu?: readonly MenuNode<AdminIcon>[];
+  readonly hiddenHeaderWidgets?: readonly WidgetKey[];
+  readonly withSidebarStart?: boolean;
+  readonly withSidebarEnd?: boolean;
   readonly url: string;
   readonly navigating: boolean;
   readonly withMenuExtra: boolean;

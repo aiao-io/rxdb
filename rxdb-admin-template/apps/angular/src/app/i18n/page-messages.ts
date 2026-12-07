@@ -10,6 +10,8 @@ export const pageZhMessages = {
   'space.recordList': '正在只看 {count} 条记录',
   'space.recordListExpired': '这份记录清单已失效，正在显示全部记录',
   'space.showAll': '显示全部',
+  'shell.settings': '设置',
+  'shell.backToMenu': '返回主菜单',
   'space.emptyTitle': '这个实体还没有记录',
   'space.emptyAdd': '可以用列表的「+ 新增」录入第一条',
   'space.emptyReadonly': '有编辑权的成员可以添加记录'
@@ -29,6 +31,8 @@ export const pageEnMessages: Record<keyof typeof pageZhMessages, string> = {
   'space.recordList': 'Showing only {count} records',
   'space.recordListExpired': 'This record list has expired; showing all records',
   'space.showAll': 'Show all',
+  'shell.settings': 'Settings',
+  'shell.backToMenu': 'Back to main menu',
   'space.emptyTitle': 'This entity has no records yet',
   'space.emptyAdd': 'Use “+ New” in the list to add the first one',
   'space.emptyReadonly': 'Members with edit permission can add records'

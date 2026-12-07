@@ -1,5 +1,8 @@
 import { I18n } from '@aiao/rxdb-i18n';
+import { provideI18n, useI18n } from '@aiao/rxdb-i18n-angular';
 import '@angular/compiler';
+import { Component, computed, provideZonelessChangeDetection } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { LucideFlag, LucideFolderKanban } from '@lucide/angular';
 import type { Permission } from '@rxdb-admin-template/collaboration';
 import { deliveredSpaceRoutes, spaceMenuGroupLabels, workbenchPath } from '@rxdb-admin-template/collaboration/auth';
@@ -11,6 +14,7 @@ import {
   domainModelZhMessages,
   domainZhMessages
 } from '../i18n/domain-messages';
+import { createWorkbenchI18n } from '../i18n/workbench-i18n';
 import { buildSpaceMenu, pushableBadgeOf } from './workbench-menu';
 
 /** 已知授权：查看权加给出的权限（ADMIN-US-242：菜单按授权快照查功能权限表）。 */
@@ -116,6 +120,51 @@ describe('工作台的侧栏（ADMIN-US-237；本机工作台库已下线，没�
     expect(settings?.label).toBe(`t(collaboration.${spaceMenuGroupLabels.settings})`);
     expect(collaboration?.children?.[0]?.label).toBe('t(collaboration.变更请求)');
     expect(settings?.children?.[0]?.label).toBe('t(collaboration.成员与权限)');
+  });
+
+  it('菜单随界面语言切换重建（ADMIN-US-237）：rxdb-i18n-angular 的语言绑定在切换后重算菜单，词条换语言、链接不变', async () => {
+    const runtime = createWorkbenchI18n();
+    @Component({ selector: 'app-menu-probe', template: '' })
+    class MenuProbe {
+      readonly i18n = useI18n();
+      // 照 app.ts 的 menu computed：翻译函数跟踪语言信号，切换语言后重算
+      readonly menu = computed(() => buildSpaceMenu(grants('manage'), this.i18n.t));
+    }
+    TestBed.configureTestingModule({ providers: [provideI18n(runtime), provideZonelessChangeDetection()] });
+    const fixture = TestBed.createComponent(MenuProbe);
+    try {
+      const chinese = fixture.componentInstance.menu();
+      expect(chinese.map(group => group.label)).toEqual(['数据', '概览', '搜索', '我的修改', '协作', '设置']);
+      /** 清单里某个分组的菜单项名称：协作包的中文原文经 `collaboration.` 前缀翻译。 */
+      const names = (group: string) =>
+        deliveredSpaceRoutes.flatMap(route =>
+          route.menu?.group === group ? [runtime.t(`collaboration.${route.menu.label}`)] : []
+        );
+      expect(chinese[4]?.children?.map(item => item.label)).toEqual(names('collaboration'));
+      expect(chinese[5]?.children?.map(item => item.label)).toEqual(names('settings'));
+      const chineseNames = chinese.flatMap(group => group.children?.map(item => item.label) ?? []);
+
+      await runtime.setLocale('en');
+      await fixture.whenStable();
+      const english = fixture.componentInstance.menu();
+      expect(english.map(group => group.label)).toEqual([
+        'Data',
+        'Overview',
+        'Search',
+        'My changes',
+        'Collaboration',
+        'Settings'
+      ]);
+      expect(english[4]?.children?.map(item => item.label)).toEqual(names('collaboration'));
+      expect(english[5]?.children?.map(item => item.label)).toEqual(names('settings'));
+      expect(english.flatMap(group => group.children?.map(item => item.label) ?? [])).not.toEqual(chineseNames);
+      expect(english.flatMap(group => group.children?.map(item => item.route) ?? [])).toEqual(
+        chinese.flatMap(group => group.children?.map(item => item.route) ?? [])
+      );
+    } finally {
+      fixture.destroy();
+      runtime.destroy();
+    }
   });
 
   it('按功能权限表过滤：五个预设、一名自定义成员与授权未知下的菜单标识与协作包的参照逐项相同，多出或缺少一项即失败（ADMIN-US-242 AC#7、AC#8）', () => {

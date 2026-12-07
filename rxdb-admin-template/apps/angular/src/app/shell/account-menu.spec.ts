@@ -51,6 +51,20 @@ describe('顶栏的账号菜单（ADMIN-US-237 AC#12）', () => {
     expect(Object.keys(options.deviceData ?? {})).toEqual(['teamDatabase']);
   });
 
+  it('侧栏模式：placement 是 sidebar，触发器带侧栏样式', async () => {
+    const fixture = TestBed.createComponent(AccountMenu);
+    fixture.componentRef.setInput('sidebar', true);
+    await fixture.whenStable();
+    expect(lastMount().options.placement).toBe('sidebar');
+    expect(lastMount().host.classList.contains('workbench-account-trigger')).toBe(true);
+  });
+
+  it('顶栏模式（缺省）：placement 是 header，触发器没有侧栏样式', async () => {
+    await render();
+    expect(lastMount().options.placement).toBe('header');
+    expect(lastMount().host.classList.contains('workbench-account-trigger')).toBe(false);
+  });
+
   it('跳转经外壳，当前地址取浏览器的路径、查询与片段', async () => {
     await render();
     const { options } = lastMount();

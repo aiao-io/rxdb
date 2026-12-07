@@ -1,6 +1,11 @@
 import { I18nProvider } from '@aiao/rxdb-i18n-react';
 import type { EntityListProps } from '@aiao/rxdb-model-react';
-import { recordIdsFilter, recordListSearch, shellLocation } from '@rxdb-admin-template/collaboration/auth';
+import {
+  recordIdsFilter,
+  recordListSearch,
+  registerSpaceUnsavedSink,
+  shellLocation
+} from '@rxdb-admin-template/collaboration/auth';
 import { act, cleanup, render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -17,12 +22,15 @@ vi.mock('@aiao/rxdb-react', () => ({
   }
 }));
 vi.mock('../entities/entity-registry', () => ({ findWorkbenchEntity: () => ({}) }));
-/** 实体列表的替身：把收到的初始筛选与固定条件写出来。 */
+/** 实体列表的替身：把收到的初始筛选与固定条件写出来；按钮发出一次「有未保存的输入」。 */
 vi.mock('@aiao/rxdb-model-react', () => ({
   EntityList: (props: EntityListProps) => (
-    <pre data-testid='entity-list-probe'>
-      {JSON.stringify({ initialFilter: props.initialFilter ?? null, fixedQuery: props.fixedQuery ?? null })}
-    </pre>
+    <>
+      <pre data-testid='entity-list-probe'>
+        {JSON.stringify({ initialFilter: props.initialFilter ?? null, fixedQuery: props.fixedQuery ?? null })}
+      </pre>
+      <button type='button' data-testid='entity-list-dirty' onClick={() => props.onDirtyChange?.(true)} />
+    </>
   )
 }));
 
@@ -33,7 +41,8 @@ function page(path: string) {
   const router = createMemoryRouter(
     [
       { path: '/s/:space/entities/:namespace/:name', element: <EntityListPage /> },
-      { path: '/entities/:namespace/:name', element: <EntityListPage /> }
+      { path: '/entities/:namespace/:name', element: <EntityListPage /> },
+      { path: '/changes', element: <div data-testid='elsewhere' /> }
     ],
     { initialEntries: [path] }
   );
@@ -85,6 +94,58 @@ describe('实体页的记录清单与筛选入参（ADMIN-US-238 AC#5、AC#10）
   });
 });
 
+describe('工作台路由里的实体页（ADMIN-US-237、ADMIN-US-238 AC#4）', () => {
+  afterEach(() => {
+    cleanup();
+    shellLocation.set({ kind: 'local' });
+  });
+
+  /** 把位置信号设为工作台，授权用给定的角色与权限。 */
+  function enterWorkbench(role: 'viewer' | 'editor', permissions: readonly string[]) {
+    shellLocation.set({
+      kind: 'space',
+      teamId: 'team',
+      appId: 'assets',
+      name: '工作台',
+      role,
+      permissions,
+      loading: false
+    });
+  }
+
+  it('工作台路由里：授权已知且没有编辑权时常驻只读说明，有编辑权时没有', () => {
+    enterWorkbench('viewer', ['read']);
+    const { view } = page('/entities/assets/Asset');
+    expect(view.getByTestId('space-entity-readonly').textContent).toBe(
+      i18n.t('space.entityReadonly', { role: i18n.t('collaboration.只读成员') })
+    );
+
+    cleanup();
+    enterWorkbench('editor', ['read', 'edit', 'comment']);
+    expect(page('/entities/assets/Asset').view.queryByTestId('space-entity-readonly')).toBeNull();
+  });
+
+  it('工作台路由里：未保存状态报给协作界面，根元素带 data-unsaved-input；离开页面时报一次 false', async () => {
+    const sink = vi.fn<(dirty: boolean) => void>();
+    const unregister = registerSpaceUnsavedSink(sink);
+    try {
+      const { view, router } = page('/entities/assets/Asset');
+      expect(view.container.querySelector('[data-unsaved-input]')).toBeNull();
+      await act(async () => view.getByTestId('entity-list-dirty').click());
+      expect(sink).toHaveBeenLastCalledWith(true);
+      expect(view.container.querySelector('[data-unsaved-input]')?.getAttribute('data-unsaved-input')).toBe('true');
+
+      await act(async () => {
+        await router.navigate('/changes');
+      });
+      expect(view.getByTestId('elsewhere')).toBeTruthy();
+      expect(sink).toHaveBeenLastCalledWith(false);
+    } finally {
+      unregister();
+    }
+  });
+});
+
 describe('工作台实体页的空态（ADMIN-US-240 AC#2）', () => {
   afterEach(() => {
     cleanup();
@@ -119,6 +180,8 @@ describe('工作台实体页的空态（ADMIN-US-240 AC#2）', () => {
     counting.total = 0;
     const { view } = page('/entities/assets/Asset');
     const empty = view.getByTestId('space-empty-state');
+    expect(empty.getAttribute('role')).toBe('status');
+    expect(empty.textContent).toContain(i18n.t('space.emptyTitle'));
     expect(empty.textContent).toContain(i18n.t('space.emptyReadonly'));
     expect(empty.querySelector('button')).toBeNull();
   });
