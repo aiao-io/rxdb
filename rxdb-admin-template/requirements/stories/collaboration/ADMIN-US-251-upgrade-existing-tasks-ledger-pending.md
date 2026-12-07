@@ -49,6 +49,8 @@ capabilities: []
 - 存量审批策略显示为主干保护的哪一档（[ADMIN-US-243](ADMIN-US-243-space-settings-protection-stages.md)）；存量界面与用例的换词（[ADMIN-US-228](ADMIN-US-228-terminology-switch-e2e-migration.md)）
 - 降回旧版本：不支持
 
+ADMIN-US-274 接替旧账本和全局待确认槽的处理。原验收继续保护云端分支、变更请求和修改记录的连续性。见 [ADMIN-US-274](ADMIN-US-274-upgrade-convert-local-ledger-pending.md)。
+
 ## 验收标准
 
 | #   | 前置条件                                                                                                                                              | 操作                                                                                 | 预期结果                                                                                                                                                                                                                                                                                  | 状态 |

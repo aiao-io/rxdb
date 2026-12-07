@@ -64,6 +64,7 @@ import { clearWorkbenchStorage, workbenchDropper } from './device-copy.js';
 import { readableError } from './error-text.js';
 import { personName } from './format.js';
 import { tokenDigest, type InvitationTicket } from './invitation-link.js';
+import { legacyPendingPrIds, migrateLegacyPending } from './legacy-pending.js';
 import { localCopyItem, type LocalCopyFacts } from './local-copy-item.js';
 import { LocalCopyReload, reloadRemovalMissing, type ReloadExport, type ReloadPrecheck } from './local-copy-reload.js';
 import {
@@ -92,7 +93,7 @@ import { mirrorMoveName } from './repair-dialog.js';
 import { indexedDbRepairStore, type RepairStore } from './repair-store.js';
 import { schemaDirection, type SchemaDirection } from './schema-gate.js';
 import { AuthSession, type MessageTone } from './session.js';
-import { pickWorkbench, sameSpace, type SpaceKey } from './space-directory.js';
+import { encodeSpaceId, pickWorkbench, sameSpace, type SpaceKey } from './space-directory.js';
 import { browserSpaceLock, spaceLocksSupported, type SpaceOperation } from './space-lock.js';
 import { finalSuccessor, successorIds, type SucceededBranch, type SuccessorMovePlan } from './succeeded-branch.js';
 import {
@@ -299,6 +300,10 @@ export interface BranchMenuItem {
   readonly name: string;
   readonly state: 'local' | 'pushed' | 'in-review' | 'merged' | 'succeeded';
   readonly unpushed: number;
+  /** 这条云端分支有多份未认领的本机副本。 */
+  readonly unclaimedCopies?: number;
+  /** 旧版已合并分支的修改项数尚未核对。 */
+  readonly countPending?: true;
   /** 此设备有没有这条分支（没有的点选时取回） */
   readonly fetched: boolean;
   /**
@@ -798,7 +803,15 @@ export class CollaborationController extends EventTarget {
   }
   /** 此设备上当前身份进入过的工作台（离线进入取它）；没有登录或没有进入过时为 null。 */
   rememberedWorkbench(): WorkspaceEntry | null {
-    return this.user ? this.tasks.ledger.workbench(this.user.id) : null;
+    if (!this.user) return null;
+    const remembered = this.tasks.ledger.workbench(this.user.id);
+    if (remembered || this.online) return remembered;
+    const scopes = new Map(
+      this.tasks.ledger.list(this.user.id)
+        .filter(entry => entry.legacyCountPending && openableOffline(entry))
+        .map(({ context }) => [encodeSpaceId(context), { ...pick(context), name: context.teamId }])
+    );
+    return scopes.size === 1 ? scopes.values().next().value ?? null : null;
   }
   /**
    * 此设备留有当前身份的工作台副本（完成过首次载入）：在线读不到工作区时据此区分「无权访问」（曾是成员）与「还不是成员」
@@ -1083,6 +1096,13 @@ export class CollaborationController extends EventTarget {
     demand(scope, 'locked', '先进入工作台');
     return this.tasks.branchRows({ ...scope, taskId });
   }
+  /** 导出当前工作台里所有无法自动认领的本机版本与工作树修改。 */
+  async exportLegacyChanges() {
+    this.assertSaved();
+    const scope = this.pendingScope();
+    demand(scope, 'locked', '先进入工作台');
+    return this.current(this.tasks.exportLegacyChanges(scope));
+  }
   /** 当前工作台的待确认请求（ADMIN-US-232），按首次发出时间排列；没登录或没进入工作台时为空。 */
   pendingRequests(): PendingRequest[] {
     const scope = this.pendingScope();
@@ -1256,6 +1276,7 @@ export class CollaborationController extends EventTarget {
     await this.current(this.refresh());
     const workspace = this.workspace;
     const context = { userId: this.user.id, teamId: workspace.teamId, appId: workspace.appId, taskId: id };
+    demand(!this.tasks.unclaimedLegacyCount(context, id), 'conflict', '本机有多份未认领的分支，请先导出修改');
     // 本机记录里的分支（含还没登记的）照常打开；云端的分支要是本人的
     const local = this.tasks.ledger.read(context);
     const remote = this.snapshot.tasks.find(t => t.id === id);
@@ -1308,14 +1329,18 @@ export class CollaborationController extends EventTarget {
       }));
     const archived = new Set(this.snapshot?.tasks.filter(task => !!task.archivedAt).map(task => task.id));
     const remote = this.remoteBranches(user.id, workspace)
-      .filter(branch => !archived.has(branch.id) || branch.id === current)
+      .filter(branch => !archived.has(branch.id) || branch.id === current ||
+        entries.some(entry => entry.context.taskId === branch.id && entry.legacyCountPending))
       .map(branch => {
         const entry = entries.find(item => item.context.taskId === branch.id);
         const from = this.previousOwner(branch.id, user.id);
+        const unclaimedCopies = this.tasks.unclaimedLegacyCount({ userId: user.id, ...pick(workspace) }, branch.id);
         return {
           ...branch,
           unpushed: entry?.unpushed ?? 0,
-          fetched: !!entry,
+          fetched: !!entry || unclaimedCopies > 0,
+          ...(unclaimedCopies && { unclaimedCopies }),
+          ...(entry?.legacyCountPending && { countPending: true as const }),
           ...(entry && !openableOffline(entry) && { locked: true }),
           ...(from !== undefined && { transferredFrom: personName(this.snapshot?.members ?? [], from, user) })
         };
@@ -1547,7 +1572,9 @@ export class CollaborationController extends EventTarget {
   }
   /** 此设备有没有完成过这个空间的首次载入（ADMIN-US-237）：离线时只有完成过的空间能进入。 */
   spaceLoadedOnDevice(space: SpaceKey): boolean {
-    return !!this.user && this.tasks.ledger.spaceLoaded({ userId: this.user.id, ...pick(space) });
+    if (!this.user) return false;
+    const scope = { userId: this.user.id, ...pick(space) };
+    return this.tasks.ledger.spaceLoaded(scope) || (!this.online && this.tasks.hasOfflineLegacyBranches(scope));
   }
   /**
    * 离线进入工作台（ADMIN-US-237 AC#5）：此设备完成过它的首次载入时打开它的团队库，不访问网络，实体页按本机库浏览；
@@ -1571,8 +1598,12 @@ export class CollaborationController extends EventTarget {
       ...pick(space),
       name: remembered && sameSpace(remembered, space) ? remembered.name : space.teamId
     };
-    await this.current(this.tasks.enterSpace({ userId: user.id, ...pick(space) }, this.download(workspace)), epoch);
+    await this.current(
+      this.tasks.enterSpace({ userId: user.id, ...pick(space) }, this.download(workspace), undefined, { offline: true }),
+      epoch
+    );
     this.workspace = workspace;
+    this.migrateLegacyPending({ userId: user.id, ...pick(space) });
     this.changed();
     // 续做完中断的「搬到新分支」时同样登记误写条目已解决（ADMIN-US-236）：恢复联网只重读团队页、不再定位置，这里不取就要等到下次定位置
     this.showTask(
@@ -2619,6 +2650,11 @@ export class CollaborationController extends EventTarget {
     force = false
   ): Promise<WorkspaceSummary> {
     const window = this.teamWindow();
+    if (this.user && typeof sessionStorage !== 'undefined') {
+      const scope = { userId: this.user.id, ...pick(workspace) };
+      const pendingPrIds = legacyPendingPrIds(sessionStorage, this.tasks.ledger, scope);
+      window.prIds = [...new Set([...window.prIds, ...pendingPrIds])];
+    }
     const key = JSON.stringify(window);
     const current = this.teamLoad;
     if (current?.epoch === epoch && current.workspace === workspace && current.key === key && (!force || current.force))
@@ -2737,7 +2773,19 @@ export class CollaborationController extends EventTarget {
       this.schemas.peek(String(data.schemaVersion));
       // 我名下的云端分支（ADMIN-US-252 AC#2）：离线时芯片下拉照此列出
       this.tasks.ledger.rememberRemoteBranches(scope, this.remoteBranches(this.user.id, data));
+      this.migrateLegacyPending(scope);
     }
+  }
+  /** 用已读到的工作台投影归属旧待确认请求。 */
+  private migrateLegacyPending(scope: SpaceScope): void {
+    if (typeof sessionStorage === 'undefined') return;
+    migrateLegacyPending(sessionStorage, this.tasks.ledger, scope, {
+      sourceBranch: prId => this.snapshot?.prs.find(pr => pr.id === prId)?.taskId,
+      branchName: id =>
+        this.snapshot?.tasks.find(task => task.id === id)?.name ??
+        this.tasks.ledger.read({ ...scope, taskId: id })?.name ??
+        null
+    });
   }
   /** 修订号晚于撤权的团队页里又是有读权限的成员：已重新加入，不再从在线列表里扣掉。 */
   private forgetRejoined(data: Pick<WorkspaceSummary, 'members' | 'revision'>): void {

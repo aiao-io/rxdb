@@ -18,7 +18,9 @@ import {
   login,
   openBranch,
   openPr,
+  openView,
   pushBranch,
+  pushRound,
   rows,
   scope,
   spaceSnapshot,
@@ -135,9 +137,16 @@ async function upgradeFrom(page: Page, account: Account, flag: string): Promise<
   const entries = recorded
     .map(text => JSON.parse(text) as TaskEntry)
     .filter(entry => entry.context.userId === account.id && entry.registered)
-    .map(entry =>
-      legacyTaskEntry(entry.context, { name: entry.name, base: entry.base, head: entry.remoteHead }, entry.branchId)
-    );
+    .map(entry => ({
+      ...legacyTaskEntry(
+        entry.context,
+        { name: entry.name, base: entry.base, head: entry.remoteHead },
+        entry.branchId,
+        entry.uploads.map(({ operationId, expectedHead, head, createdAt }) => ({ operationId, expectedHead, head, createdAt }))
+      ),
+      locked: entry.locked,
+      verifiedAt: entry.verifiedAt
+    }));
   const value = legacyLedgerValue(entries);
   const pending = JSON.stringify({
     command: { type: 'policy', stages: [], expectedVersion: 1, operationId: `legacy-${flag}` },
@@ -192,7 +201,7 @@ async function actAs(
 }
 
 test(
-  '升级前停在甲（2 条已保存未同步的修改），乙审核中、丙已推送：升级后停在甲、修改都在，乙丙标未取回；切到丙取回云端版本，切回甲推送只多一个版本、不分叉（AC#1、AC#2、AC#5）',
+  '升级保留甲的工作树、乙未上传的版本和丙的本机分支（ADMIN-US-274 AC#1、AC#2）',
   bilingual,
   async ({ page }) => {
     test.setTimeout(240_000);
@@ -206,8 +215,23 @@ test(
     await legacyPr(page, fixture, yi, 'review');
     const bing = await legacyTask(page, fixture, account.id, '丙');
     await reenter(page);
-    // 旧版本打开过丙与甲，最后停在甲、保存了两条修改
     await openBranch(page, '丙');
+    await openBranch(page, '乙');
+    for (const name of ['乙一', '乙二', '乙三']) await createRecord(page, '资产分类', { 分类名: name });
+    const pattern = '**/collaboration-api/workspaces/*/*/commands';
+    let oldUpload: { operationId: string; commits: { commitId: string }[] } | undefined;
+    await page.route(pattern, async route => {
+      const body = route.request().postDataJSON();
+      if (body?.type !== 'upload' || body.taskId !== yi.id) return route.fallback();
+      oldUpload = body;
+      await route.fulfill({
+        status: 409,
+        json: { error: 'stale', message: '版本已变化，请刷新后重试', details: {} }
+      });
+    });
+    await expect(await pushRound(page, '旧版乙的改动')).toHaveAttribute('data-kind', 'failure');
+    await page.unroute(pattern);
+    if (!oldUpload) throw new Error('未记录旧版乙的上传请求');
     await openBranch(page, '甲');
     await createRecord(page, '资产分类', { 分类名: '甲的修改一' });
     await createRecord(page, '资产分类', { 分类名: '甲的修改二' });
@@ -215,49 +239,55 @@ test(
     const before = await spaceSnapshot(page, keys(fixture), space);
     const sent = commandLog(page);
 
-    const ledger = await upgradeFrom(page, account, 'ac1');
+    await upgradeFrom(page, account, 'ac1');
     // AC#1：停在甲，2 条修改都在、取值不变
     await expect(chip(page)).toHaveAttribute('data-branch-state', 'pushed');
     await expect(chip(page)).toHaveText(branchText('甲', t('已推送'), t('未推送 {v0}', { v0: 2 })));
     await expectList(page, '资产分类', 'name', ['甲的分类', '甲的修改一', '甲的修改二']);
     await chip(page).click();
     await expect(menuItem(page, yi.id)).toHaveAttribute('data-branch-state', 'in-review');
-    await expect(menuItem(page, yi.id)).toHaveText(itemText('乙', t('审核中'), t('未取回')));
+    await expect(menuItem(page, yi.id)).toHaveText(itemText('乙', t('审核中'), t('未推送 {v0}', { v0: 3 })));
     await expect(menuItem(page, bing.id)).toHaveAttribute('data-branch-state', 'pushed');
-    await expect(menuItem(page, bing.id)).toHaveText(itemText('丙', t('已推送'), t('未取回')));
+    await expect(menuItem(page, bing.id)).toHaveText(itemText('丙', t('已推送')));
     await expect(menuItem(page, jia.id)).toHaveAttribute('aria-current', 'true');
     // 我名下的分支数与云端一致：下拉里除「主干」之外的分支
     const listed = menu(page).locator('[data-testid="branch-menu-item"]:not([data-branch-id="trunk"])');
     await expect(listed).toHaveCount(await ownedBranches(page, fixture, account));
     await page.keyboard.press('Escape');
-    // 没有任何修改被自动推送（旧的全局待确认请求也没有被重放），云端各分支的头不变；旧账本原样
+    // 升级期间的云端版本与分支头均与进入前相同。
     expect(sent).toEqual([]);
     expect(await spaceSnapshot(page, keys(fixture), space)).toEqual(before);
-    expect(await legacyLedgerOf(page, account)).toBe(ledger);
+    expect(await legacyLedgerOf(page, account)).toBeNull();
 
-    // AC#2：切到丙，取回它的云端版本，未推送 0
+    // 丙原有的数据仍在，未推送数为 0。
     await openBranch(page, '丙');
     await expect(chip(page)).toHaveText(branchText('丙', t('已推送')));
     await expectUnpushed(page, 0);
     await expectList(page, '资产分类', 'name', ['丙的分类']);
     expect(await spaceSnapshot(page, keys(fixture), space)).toEqual(before);
-    // 切回甲推送：2 条修改存成一个新版本，接在云端甲的头上，不出现分叉提示
+    await openBranch(page, '乙');
+    await expectList(page, '资产分类', 'name', ['乙的分类', '乙一', '乙二', '乙三']);
+    const replay = page.waitForRequest(request => request.url().includes('/commands') && request.postDataJSON()?.operationId === oldUpload?.operationId);
+    const yiHead = await pushBranch(page);
+    expect((await replay).postDataJSON()).toEqual(oldUpload);
+    expect(yiHead).toBe(oldUpload.commits.at(-1)?.commitId);
+    await expectUnpushed(page, 0);
+
     await openBranch(page, '甲');
     await expectList(page, '资产分类', 'name', ['甲的分类', '甲的修改一', '甲的修改二']);
     const head = await pushBranch(page);
     await expect(chip(page)).toHaveText(branchText('甲', t('已推送')));
     expect((await commitOf(page, { ...keys(fixture), ...space }, head)).parentIds).toEqual([jia.head]);
     const after = await spaceSnapshot(page, keys(fixture), space);
-    expect(after.versions.filter(id => !before.versions.includes(id))).toEqual([head]);
+    expect(after.versions.filter(id => !before.versions.includes(id)).sort()).toEqual([head, yiHead].sort());
     expect(after.branches.find(branch => branch.id === jia.id)?.head).toBe(head);
-    expect(after.branches.filter(branch => branch.id !== jia.id)).toEqual(
-      before.branches.filter(branch => branch.id !== jia.id)
-    );
+    expect(after.branches.find(branch => branch.id === yi.id)?.head).toBe(yiHead);
+    expect(after.branches.find(branch => branch.id === bing.id)).toEqual(before.branches.find(branch => branch.id === bing.id));
   }
 );
 
 test(
-  '升级前停在已合并的丁或已推送的丙、此设备没有它们的未同步修改：两种情形下升级后都在「主干」，读到本机主干；丁不在分支菜单里、在分支页的「已归档」分区（ADMIN-US-253 接替 AC#3 的这一句，契约 C09），丙标未取回（AC#3、AC#5）',
+  '升级后空的已合并分支回到主干，干净的未合并分支保持原位置',
   bilingual,
   async ({ page }) => {
     test.setTimeout(240_000);
@@ -277,16 +307,20 @@ test(
       { stopAt: bing, flag: 'ac3-bing' }
     ];
     for (const { stopAt, flag } of cases) {
-      // 停在丙的情形：先回到丙（升级后它未取回，取回之后再升级一次）
+      // 第二次升级从仍在进行的丙分支开始。
       if (stopAt === bing) await openBranch(page, '丙');
       await upgradeFrom(page, account, flag);
-      await expect(chip(page), flag).toHaveAttribute('data-branch-state', 'trunk');
-      await expect(chip(page), flag).toHaveText(t('主干'));
-      await expectList(page, '资产分类', 'name', ['丁的分类']);
+      if (stopAt === ding) {
+        await expect(chip(page), flag).toHaveAttribute('data-branch-state', 'trunk');
+        await expectList(page, '资产分类', 'name', ['丁的分类']);
+      } else {
+        await expect(chip(page), flag).toHaveText(branchText('丙', t('已推送'), t('落后 {v0}', { v0: 1 })));
+        await expectList(page, '资产分类', 'name', ['丙的分类']);
+      }
       await chip(page).click();
       // 已合并的丁（ADMIN-US-253 接替 AC#3 的这一句）：分支菜单不再列出，在分支页的「已归档」分区
-      await expect(menuItem(page, ding.id), flag).toHaveCount(0);
-      await expect(menuItem(page, bing.id), flag).toHaveText(itemText('丙', t('已推送'), t('未取回')));
+      if (stopAt === ding) await expect(menuItem(page, ding.id), flag).toHaveCount(0);
+      await expect(menuItem(page, bing.id), flag).toHaveText(itemText('丙', t('已推送')));
       await page.keyboard.press('Escape');
       await page.goto('/branches');
       await expect(
@@ -360,7 +394,7 @@ test(
     await chip(page).click();
     await expect(menuItem(page, wu.id)).toHaveText(itemText('戊', t('已推送'), t('未取回')));
     await expect(menuItem(page, ji.id)).toHaveAttribute('data-branch-state', 'in-review');
-    await expect(menuItem(page, ji.id)).toHaveText(itemText('己', t('审核中'), t('未取回')));
+    await expect(menuItem(page, ji.id)).toHaveText(itemText('己', t('审核中')));
     await page.keyboard.press('Escape');
     // 两条变更请求：草稿显示为「未送审」，待审核的照常可用，讨论还在
     await openPr(page, itemText('戊', t('未送审')));
@@ -390,3 +424,89 @@ test(
     expect(reviewsAfter).toEqual(expect.arrayContaining(reviewsBefore));
   }
 );
+
+
+async function reenterWithLegacyRequest(
+  page: Page,
+  account: Account,
+  fixture: RoleFixture,
+  command: { readonly operationId: string }
+): Promise<void> {
+  const key = `admin-collaboration-pending:${account.id}`;
+  await page.addInitScript(({ key, raw, operationId }) => {
+    const seeded = `seeded-legacy-request:${operationId}`;
+    if (sessionStorage.getItem(seeded)) return;
+    sessionStorage.setItem(seeded, 'true');
+    sessionStorage.setItem(key, raw);
+  }, { key, operationId: command.operationId, raw: JSON.stringify({ workspace: fixture.workbench, command, createdAt: Date.now() }) });
+  await reenter(page);
+  expect(await page.evaluate(name => sessionStorage.getItem(name), key)).toBeNull();
+}
+
+const legacyAttention = (page: Page) => page.locator('[data-testid="attention-item"][data-kind="uncertain"]');
+
+const pendingAction = (page: Page, action: string) =>
+  legacyAttention(page).locator(`[data-testid="attention-action"][data-action="${action}"]`);
+
+test('升级迁移旧合并请求，推送前核对原幂等键（ADMIN-US-274 AC#3）', bilingual, async ({ page }) => {
+  const fixture = await roleFixture(page.request, 0, 'none');
+  const account = fixture.accounts.editor;
+  await login(page, account);
+  await enterWorkbench(page);
+  const branch = await legacyTask(page, fixture, account.id, '迁移甲');
+  const other = await legacyTask(page, fixture, account.id, '迁移乙');
+  const prId = await legacyPr(page, fixture, branch, 'review');
+  const [{ candidate_id: candidateId }] = await rows<{ candidate_id: string }>(
+    page, keys(fixture), `admin_prs?${scope(fixture.workbench)}&id=eq.${prId}&select=candidate_id`
+  );
+  const { head } = await state(page, keys(fixture), fixture.workbench);
+  await reenter(page);
+  await openBranch(page, branch.name);
+  await createRecord(page, '资产分类', { 分类名: '甲的新改动' });
+  const operationId = randomUUID();
+  const command = { type: 'merge', prId, candidateId, expectedSource: branch.head, expectedTarget: head, operationId };
+  await reenterWithLegacyRequest(page, account, fixture, command);
+  await reenter(page);
+  await openView(page, '我的修改');
+  await expect(legacyAttention(page)).toHaveCount(1);
+  await expect(legacyAttention(page)).toHaveAttribute('data-branch-id', branch.id);
+  await expect(pendingAction(page, 'confirm')).toBeVisible();
+  await expect(pendingAction(page, 'retry')).toBeVisible();
+
+  const receipt = page.waitForRequest(request => {
+    const url = new URL(request.url());
+    return url.pathname.endsWith('/admin_receipts') && url.searchParams.get('operation_id') === `eq.${operationId}`;
+  });
+  expect(await pushBranch(page)).not.toBe(branch.head);
+  await receipt;
+  await expect(legacyAttention(page)).toHaveCount(0);
+  await openBranch(page, other.name);
+  await createRecord(page, '资产分类', { 分类名: '乙的新改动' });
+  expect(await pushBranch(page)).not.toBe(other.head);
+  expect((await state(page, keys(fixture), fixture.workbench)).head).toBe(head);
+});
+
+test('升级迁移旧评论为工作台待确认请求，重试沿用原幂等键（ADMIN-US-274 AC#4）', bilingual, async ({ page }) => {
+  const fixture = await roleFixture(page.request, 0, 'none');
+  const account = fixture.accounts.editor;
+  await login(page, account);
+  await enterWorkbench(page);
+  const branch = await legacyTask(page, fixture, account.id, '原来的评论');
+  const prId = await legacyPr(page, fixture, branch, 'draft');
+  const id = randomUUID();
+  const operationId = randomUUID();
+  const command = { type: 'thread', id, prId, candidateId: null, recordId: null, field: null,
+    body: '升级前保留的评论', required: false, mentions: [], operationId };
+  await reenterWithLegacyRequest(page, account, fixture, command);
+  await openView(page, '我的修改');
+  await expect(legacyAttention(page)).toHaveCount(1);
+  await expect(legacyAttention(page)).not.toHaveAttribute('data-branch-id');
+  await expect(pendingAction(page, 'confirm')).toBeVisible();
+  const sent = page.waitForRequest(request => request.url().includes('/commands') && request.postDataJSON()?.operationId === operationId);
+  await pendingAction(page, 'retry').click();
+  expect((await sent).postDataJSON()).toEqual(command);
+  await expect(legacyAttention(page)).toHaveCount(0);
+  const comments = await rows<{ body: string }>(page, keys(fixture),
+    `admin_comments?${scope(fixture.workbench)}&thread_id=eq.${id}&select=body`);
+  expect(comments).toEqual([{ body: '升级前保留的评论' }]);
+});

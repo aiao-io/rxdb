@@ -7,13 +7,15 @@
 | 状态           | 数量 |
 | -------------- | ---: |
 | ✅ Done        |   73 |
-| 🚧 In Progress |    0 |
+| 🚧 In Progress |    1 |
 | 👀 In Review   |    0 |
-| 📝 Backlog     |    3 |
+| 📝 Backlog     |    2 |
 | 🚫 Blocked     |    5 |
 | **合计**       |   81 |
 
-## 进行中（0 条）
+## 进行中（1 条）
+
+- [ADMIN-US-274 升级不丢本机工作：旧记录转换与待确认请求](stories/collaboration/ADMIN-US-274-upgrade-convert-local-ledger-pending.md) 已验证旧待确认请求迁移，继续验收旧账本与分支恢复（✅ 2 / ⚠️ 0 / ⬜ 10）
 
 ## 待评审（0 条）
 
@@ -113,7 +115,7 @@
 - ✅ [ADMIN-US-258 版本历史、对比与恢复](stories/collaboration/ADMIN-US-258-version-history-compare-restore.md)
 - 🚫 [ADMIN-US-260 工作树：为另一条分支开独立编辑位并集中管理](stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)（V10 与 US-241 的浏览器验收已通过，待平台准入评审）
 - ✅ [ADMIN-US-273 新建分支时带走已推送分支上的未推送修改](stories/collaboration/ADMIN-US-273-carry-pushed-branch-changes-to-new-branch.md)
-- ⬜ [ADMIN-US-274 升级不丢本机工作：旧记录转换与待确认请求](stories/collaboration/ADMIN-US-274-upgrade-convert-local-ledger-pending.md)（价值待证，出现需要保留未推送修改的真实用户时解锁）
+- 🚧 [ADMIN-US-274 升级不丢本机工作：旧记录转换与待确认请求](stories/collaboration/ADMIN-US-274-upgrade-convert-local-ledger-pending.md)
 
 ### ADMIN-EPIC-009 主干保护与审核精简
 

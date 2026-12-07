@@ -150,18 +150,21 @@ async function legacyDevice(download: ExchangeDownload, opened: readonly Opened[
   const local: Record<string, string> = {};
   for (const { task } of opened) branches[task.id] = await legacyTaskBranch(database, task, download);
   const stop = opened.find(item => item.task.id === stopAt)!;
-  await database.switchBranch(branches[stopAt]);
-  for (const name of stop.commit ?? []) await saveCategory(database.rxdb, name);
-  if (stop.commit?.length) {
-    const committed = await database.tree.commit(stopAt, {
-      ...(await credentials(database)),
-      authorId: admin.id,
-      operationId: crypto.randomUUID()
-    });
-    if (!committed.ok) throw new Error(`Cannot commit on ${stopAt}`);
-    local[stopAt] = committed.commitId;
+  for (const item of opened) {
+    await database.switchBranch(branches[item.task.id]);
+    for (const name of item.commit ?? []) await saveCategory(database.rxdb, name);
+    if (item.commit?.length) {
+      const committed = await database.tree.commit(item.task.id, {
+        ...(await credentials(database)),
+        authorId: admin.id,
+        operationId: crypto.randomUUID()
+      });
+      if (!committed.ok) throw new Error(`Cannot commit on ${item.task.id}`);
+      local[item.task.id] = committed.commitId;
+    }
+    for (const name of item.saved ?? []) await saveCategory(database.rxdb, name);
   }
-  for (const name of stop.saved ?? []) await saveCategory(database.rxdb, name);
+  await database.switchBranch(branches[stopAt]);
   const records = await categories(database);
   const exported = stop.commit?.length ? await database.tree.exportCommits({ afterCommitId: stop.task.head }) : null;
   await database.close();
@@ -190,16 +193,21 @@ async function upgraded(factory: ReturnType<typeof pgliteTeamFactory>, storage: 
 }
 
 describe('升级后进入空间：上次停着的分支与回到「主干」（内核，真实 working-tree）', () => {
-  it('上次停在已推送的甲、甲有 2 条已保存未同步的修改：留在甲上，名称与状态取云端、记为已登记，未推送的版本 0，两条记录的取值不变；不发命令，旧账本原样（AC#1）', async () => {
+  it('升级后在甲继续修改，乙保留未上传版本，丙保持干净（ADMIN-US-274 AC#1）', async () => {
     const { space, act, download } = await workspace();
     const jia = await legacyTask(space, act, 'jia', '甲');
-    await legacyTask(space, act, 'yi', '乙');
+    const yi = await legacyTask(space, act, 'yi', '乙');
     await legacyPr(act, 'yi', 'review');
     const bing = await legacyTask(space, act, 'bing', '丙');
-    const opened = [{ task: jia, saved: ['甲的修改一', '甲的修改二'] }, { task: bing }];
+    const opened = [
+      { task: jia, saved: ['甲的修改一', '甲的修改二'] },
+      { task: yi, commit: ['乙一', '乙二', '乙三'] },
+      { task: bing }
+    ];
     const device = await legacyDevice(download, opened, 'jia');
     const storage = memoryStorage();
-    const ledger = legacyLedger(storage, opened, device.branches);
+    const oldUpload = { operationId: 'old-yi', expectedHead: yi.head, head: device.local['yi'], createdAt: Date.now() };
+    legacyLedger(storage, opened, device.branches, { yi: [oldUpload] });
     const before = cloud(space);
 
     const tasks = await upgraded(device.factory, storage);
@@ -222,10 +230,16 @@ describe('升级后进入空间：上次停着的分支与回到「主干」（�
       { id: jia.head, parentId: jia.base, authorId: admin.id, message: '甲', synced: true }
     ]);
     expect(await categories(tasks.database!)).toEqual(device.records);
-    // 只补了停着的那一条：其余旧任务的平台分支不再引用，原样留在本机库里
-    expect(tasks.ledger.list(admin.id).map(entry => entry.context.taskId)).toEqual(['jia']);
+    expect(tasks.ledger.list(admin.id).map(entry => [entry.context.taskId, entry.unpushed])).toEqual([
+      ['bing', 0], ['jia', 2], ['yi', 3]
+    ]);
     expect(await tasks.database!.branchIds()).toEqual(expect.arrayContaining(Object.values(device.branches)));
-    expect(storage.getItem(legacyLedgerKey(admin.id))).toBe(ledger);
+    expect(storage.getItem(legacyLedgerKey(admin.id))).toBeNull();
+    await tasks.prepare(contextOf('yi'), yi, download);
+    expect(Object.values(await categories(tasks.database!)).map(row => row.fields['name'])).toEqual(
+      expect.arrayContaining(['乙一', '乙二', '乙三'])
+    );
+    expect((await tasks.nextUpload(contextOf('yi')))?.upload).toEqual({ ...oldUpload, register: null });
     expect(cloud(space)).toEqual(before);
   });
 
@@ -309,8 +323,7 @@ describe('升级后进入空间：上次停着的分支与回到「主干」（�
         synced: true
       }
     ]);
-    // 取回在起点新建一条平台分支：旧的那条原样留着
-    expect(fetched.branchId).not.toBe(device.branches['bing']);
+    expect(fetched.branchId).toBe(device.branches['bing']);
     expect(await tasks.database!.branchIds()).toContain(device.branches['bing']);
 
     const back = await tasks.prepare(contextOf('jia'), space.state.tasks['jia'], download);
@@ -331,7 +344,7 @@ describe('升级后进入空间：上次停着的分支与回到「主干」（�
     expect(space.store.record(jia.head)!.parentIds).toEqual([jia.base]);
   });
 
-  it('上次停在已合并的丁或已推送的丙、此设备都没有它们的未同步修改：两种情形下位置都是「主干」，读到本机主干（含丁合并进去的数据）（AC#3）', async () => {
+  it('升级后空的已合并分支回主干，未合并分支保持原位置（ADMIN-US-274）', async () => {
     const { space, act, download } = await workspace();
     const ding = await legacyTask(space, act, 'ding', '丁');
     const bing = await legacyTask(space, act, 'bing', '丙');
@@ -345,22 +358,25 @@ describe('升级后进入空间：上次停着的分支与回到「主干」（�
       legacyLedger(storage, opened, device.branches);
       const tasks = await upgraded(device.factory, storage);
       await tasks.enterSpace(scope, download);
+      tasks.ledger.rememberRemoteBranches(scope, [
+        { id: 'ding', name: '丁', state: 'merged' },
+        { id: 'bing', name: '丙', state: 'pushed' }
+      ]);
       const view = await tasks.locate(scope, { remote: mine(space) });
-      expect(view, stopAt).toMatchObject({ name: '', nameSource: 'unnamed', registered: false, saved: 0, unpushed: 0 });
-      expect(view.base, stopAt).toBe(space.state.head);
-      expect(Object.values(device.branches), stopAt).not.toContain(view.branchId);
-      expect(Object.values(await categories(tasks.database!)).map(row => row.fields['name'])).toEqual(shared);
-      expect(
-        tasks.ledger.list(admin.id).map(entry => entry.nameSource),
-        stopAt
-      ).toEqual(['unnamed']);
+      if (stopAt === 'ding') {
+        expect(view).toMatchObject({ nameSource: 'unnamed', registered: false, base: space.state.head, saved: 0 });
+        expect(Object.values(await categories(tasks.database!)).map(row => row.fields['name'])).toEqual(shared);
+      } else {
+        expect(view).toMatchObject({ branchId: device.branches['bing'], name: '丙', registered: true, saved: 0 });
+        expect(tasks.ledger.read(contextOf('ding'))?.legacyCountPending).toBe(true);
+      }
       await tasks.logout();
     }
   });
 });
 
 describe('找回的分支上已存成、未上传的版本（旧账本 uploads 里的那批）', () => {
-  it('还没发出：↑N 里与工作树条目一起算，推送用新的幂等键、不带登记信息，从云端头接上；旧的幂等键随旧账本留在原处', async () => {
+  it('旧版尚未发出的上传保留原幂等键与版本（ADMIN-US-274 AC#2）', async () => {
     const { space, act, download } = await workspace();
     const jia = await legacyTask(space, act, 'jia', '甲');
     const opened = [{ task: jia, commit: ['存成的版本'], saved: ['之后的修改'] }];
@@ -372,21 +388,21 @@ describe('找回的分支上已存成、未上传的版本（旧账本 uploads �
       head: device.local['jia'],
       createdAt: 1
     };
-    const ledger = legacyLedger(storage, opened, device.branches, { jia: [old] });
+    legacyLedger(storage, opened, device.branches, { jia: [old] });
     const tasks = await upgraded(device.factory, storage);
     await tasks.enterSpace(scope, download);
     const view = await tasks.locate(scope, { remote: mine(space) });
-    expect(view).toMatchObject({ registered: true, remoteHead: jia.head, saved: 1, unpushed: 1, uploads: [] });
+    expect(view).toMatchObject({ registered: true, remoteHead: jia.head, saved: 1, unpushed: 1, uploads: [{ ...old, register: null }] });
     expect(view.commits.map(commit => [commit.id, commit.synced])).toEqual([
       [device.local['jia'], false],
       [jia.head, true]
     ]);
     const next = await tasks.nextUpload(contextOf('jia'));
     expect(next?.upload).toMatchObject({ expectedHead: jia.head, head: device.local['jia'], register: null });
-    expect(next?.upload.operationId).not.toBe('old-op');
+    expect(next?.upload.operationId).toBe('old-op');
     await act(admin, { ...uploadCommand('jia', next!.upload, next!.commits) });
     expect(space.state.tasks['jia'].head).toBe(device.local['jia']);
-    expect(storage.getItem(legacyLedgerKey(admin.id))).toBe(ledger);
+    expect(storage.getItem(legacyLedgerKey(admin.id))).toBeNull();
   });
 
   it('旧版本发出过、服务端已接受、回执没确认：云端头就是本机的那个版本，未推送 0，不再上传、不多出版本', async () => {
@@ -414,7 +430,7 @@ describe('找回的分支上已存成、未上传的版本（旧账本 uploads �
     expect(next?.commits).toHaveLength(1);
   });
 
-  it('云端头不在本机分支上（升级前另一台设备又推送过）：仍记为已登记，云端已确认的只认起点，由推送前的分叉判断接手', async () => {
+  it('云端头不在本机分支上时保留旧账本已确认的头，推送仍做分叉校验', async () => {
     const { space, act, download } = await workspace();
     const jia = await legacyTask(space, act, 'jia', '甲');
     const opened = [{ task: jia, saved: ['本机的修改'] }];
@@ -432,7 +448,7 @@ describe('找回的分支上已存成、未上传的版本（旧账本 uploads �
     const tasks = await upgraded(device.factory, storage);
     await tasks.enterSpace(scope, download);
     const view = await tasks.locate(scope, { remote: mine(space) });
-    expect(view).toMatchObject({ name: '甲', registered: true, base: jia.base, remoteHead: jia.base, saved: 1 });
+    expect(view).toMatchObject({ name: '甲', registered: true, base: jia.base, remoteHead: jia.head, saved: 1 });
   });
 });
 
@@ -543,6 +559,61 @@ describe('升级后的芯片下拉：存量分支的名称与状态取自云端�
     expect(device.send).not.toHaveBeenCalled();
     expect(cloud(space)).toEqual(before);
     expect(device.storage.getItem(legacyLedgerKey(alice.id))).toBe(ledger);
+  });
+
+  it('损坏的旧账本只挂回唯一匹配的分支，导出两份歧义副本而不重新取回（ADMIN-US-274 AC#7）', async () => {
+    const { space, act } = await workspace(alice);
+    const jia = await legacyTask(space, act, 'jia', '甲', alice);
+    const yi = await legacyTask(space, act, 'yi', '乙', alice);
+    const bing = await legacyTask(space, act, 'bing', '丙', alice);
+    await legacyTask(space, act, 'ding', '丁', alice);
+    const device = await controllerOn(space);
+    const first = await legacyTaskBranch(device.database, jia, device.download);
+    await device.database.switchBranch(first);
+    saveInMemory(device.database, '甲保留');
+    await legacyTaskBranch(device.database, yi, device.download);
+    for (const name of ['丙一', '丙二']) {
+      const branch = await legacyTaskBranch(device.database, bing, device.download);
+      await device.database.switchBranch(branch);
+      saveInMemory(device.database, name);
+    }
+    const broken = '[{"context":';
+    const key = legacyLedgerKey(alice.id);
+    device.storage.setItem(key, broken);
+    await device.controller.tasks.login(alice.id);
+    await device.controller.selectWorkspace(space0);
+    expect(device.controller.branchMenu()).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: 'jia', fetched: true, unpushed: 1 }),
+      expect.objectContaining({ id: 'yi', fetched: true, unpushed: 0 }),
+      expect.objectContaining({ id: 'bing', fetched: true, unclaimedCopies: 2 }),
+      expect.objectContaining({ id: 'ding', fetched: false })
+    ]));
+    const active = await device.database.currentBranch();
+    const exportRows = await device.controller.exportLegacyChanges();
+    expect(exportRows.map(branch => branch.rows[0]?.after?.['name']).sort()).toEqual(['丙一', '丙二']);
+    await expect(device.controller.openTask('bing')).rejects.toMatchObject({ code: 'conflict' });
+    expect(await device.database.currentBranch()).toBe(active);
+    expect(device.storage.getItem(key)).toBe(broken);
+    expect([...device.storage.keys()].some(name => name.startsWith(`${key}:damaged:`))).toBe(true);
+  });
+
+  it('已有 15 条已合并分支时只核对另外 5 条分支（ADMIN-US-274 AC#11）', async () => {
+    const { space, act } = await workspace(alice);
+    const tasks = [];
+    for (let index = 0; index < 20; index++) {
+      const task = await legacyTask(space, act, `legacy-${index}`, `旧分支 ${index}`, alice);
+      tasks.push(task);
+      if (index < 15) await legacyMerged(space, act, task.id, alice);
+    }
+    const device = await controllerOn(space);
+    const { branches } = await legacyMemory(device, tasks, tasks[19].id);
+    await device.controller.tasks.login(alice.id);
+    const switched = vi.spyOn(device.database, 'switchBranch');
+    await device.controller.selectWorkspace(space0);
+    const checked = device.controller.tasks.ledger.list(alice.id).filter(entry => !entry.legacyCountPending);
+    expect(checked.map(entry => entry.context.taskId).sort()).toEqual(tasks.slice(15).map(task => task.id));
+    for (const task of tasks.slice(0, 15)) expect(switched).not.toHaveBeenCalledWith(branches[task.id]);
+    expect(device.controller.branchMenu().filter(branch => branch.countPending)).toHaveLength(15);
   });
 
   it('停在已合并的丁：位置是「主干」，丁在下拉里是已合并（只读、进「已合并」分组），丙标未取回（AC#3）', async () => {

@@ -1,3 +1,5 @@
+import { unclaimedLegacyReason } from './team-tasks.js';
+import { downloadUnpushed } from './unpushed-export.js';
 import { CollaborationError } from '../model.js';
 import { branchBehind, branchContext, unpushedDeviceOnly } from './branch-context.js';
 import { carryAdvice, carryRefusedLead, problemParts, type CarryProblem } from './carry.js';
@@ -231,9 +233,9 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
     // 分支菜单只列进行中的分支（ADMIN-US-253）：已合并、已归档的在分支页的「已归档」分区；已合并而还留着未推送修改的、当前所在的照列
     const active = controller
       .branchMenu()
-      .filter(entry => entry.state !== 'merged' || entry.unpushed || entry.id === branch.id);
+      .filter(entry => entry.state !== 'merged' || entry.unpushed || entry.id === branch.id || entry.countPending || entry.unclaimedCopies);
     for (const entry of active) {
-      const blocked = (offline ? offlineBlock(entry) : '') || busy;
+      const blocked = (entry.unclaimedCopies ? tx(unclaimedLegacyReason) : '') || (offline ? offlineBlock(entry) : '') || busy;
       list.append(
         item(label(entry), entry.id, entry.state, entry.id === branch.id, blocked, () =>
           act(c => c.switchBranch(entry.id, branch.unpushed))
@@ -266,6 +268,11 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
           'branch-fork'
         )
       );
+    if (active.some(entry => entry.unclaimedCopies)) list.append(item(
+      '导出未认领分支的修改', 'export-legacy', '', false, busy, () => act(async controller => {
+        downloadUnpushed(await controller.exportLegacyChanges(), controller.schema());
+      }), 'branch-export-legacy'
+    ));
     const main = workbench.state.mainAction;
     if (main) list.append(...mainActionItem(main));
     // 「管理分支…」（ADMIN-US-253）：菜单底部，通到分支页
@@ -494,7 +501,9 @@ function offlineBlock(entry: BranchMenuItem): string {
 /** 下拉里一条分支的文字：名称（用户内容）、状态、未推送条数、「未取回」与「移交自某人」。 */
 function label(entry: BranchMenuItem): HTMLElement {
   const parts = [tx(stateLabels[entry.state])];
-  if (entry.unpushed) parts.push(tx('未推送 {v0}', { v0: entry.unpushed }));
+  if (entry.unclaimedCopies) parts.push(tx('{v0} 份未认领副本', { v0: entry.unclaimedCopies }));
+  else if (entry.countPending) parts.push(tx('未核对'));
+  else if (entry.unpushed) parts.push(tx('未推送 {v0}', { v0: entry.unpushed }));
   if (!entry.fetched) parts.push(tx('未取回'));
   // 移交来的分支（ADMIN-US-254 AC#4）：写明移交自谁
   if (entry.transferredFrom !== undefined) parts.push(tx('移交自 {v0}', { v0: entry.transferredFrom }));

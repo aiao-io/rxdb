@@ -698,6 +698,10 @@ export const collaborationEnglish: Record<string, string> = {
   已推送: 'Pushed',
   审核中: 'In review',
   '未推送 {v0}': 'Unpushed {v0}',
+  未核对: 'Not checked',
+  '本机有多份未认领的分支，请先导出修改': 'Export your changes from the unclaimed copies on this device first',
+  '导出未认领分支的修改': 'Export changes from unclaimed branches',
+  '{v0} 份未认领副本': '{v0} unclaimed copies',
   '落后 {v0}': 'Behind {v0}',
   // 芯片的可访问名称（WCAG 2.5.3）：可见文字「Unpushed {v0}」「Behind {v0}」须原样出现在名称里，单位只能接在后面
   '未推送 {v0} 条记录': 'Unpushed {v0} records',

@@ -552,18 +552,48 @@ describe('client concurrency and recovery', () => {
     expect(controller.user).toBeNull();
   });
 
-  it('升级前留在全局单槽（sessionStorage）里的待确认请求被忽略：不转换、不拦新命令（ADMIN-US-232，ADMIN-US-251）', async () => {
+  it('升级时把旧评论请求按原幂等键迁移，刷新后只出现一次（ADMIN-US-274 AC#4）', async () => {
     const { controller } = await setup();
-    const workspace = { teamId: 'team', appId: 'assets', name: 'Team' };
-    const command = { type: 'policy', stages: [], expectedVersion: 1, operationId: 'old-op' };
-    sessionStorage.setItem(
-      `admin-collaboration-pending:${controller.user!.id}`,
-      JSON.stringify({ workspace, command, createdAt: Date.now() })
-    );
-    expect(controller.pendingRequests()).toEqual([]);
+    const key = `admin-collaboration-pending:${controller.user!.id}`;
+    const command = { type: 'reply', threadId: 'thread', body: '原评论', mentions: [], operationId: 'old-op' };
+    const createdAt = Date.now();
+    sessionStorage.setItem(key, JSON.stringify({ workspace: controller.workspace, command, createdAt }));
+    await controller.refresh(true);
+    expect(sessionStorage.getItem(key)).toBeNull();
+    expect(controller.pendingRequests()).toEqual([
+      expect.objectContaining({ type: 'reply', branchId: null, operationId: 'old-op', createdAt })
+    ]);
+    await controller.refresh(true);
+    expect(controller.pendingRequests()).toHaveLength(1);
     const send = vi.spyOn(controller.api, 'command').mockResolvedValue({ policyVersion: 2 });
     await controller.run({ type: 'policy', stages: [], expectedVersion: 1 }, 'new-op');
     expect(send.mock.calls.map(([, sent]) => sent.operationId)).toEqual(['new-op']);
+    expect(controller.pendingRequests()).toHaveLength(1);
+  });
+
+  it('升级时把旧合并请求归给投影中的来源分支，下一次命令核对原幂等键（ADMIN-US-274 AC#3）', async () => {
+    const { controller } = await setup();
+    const pr: PullRequest = { id: 'legacy-pr', taskId: 'task', authorId: 'alice', title: '甲', description: '',
+      target: 'shared', status: 'review', revision: 1, candidateId: 'candidate', subscribers: [], autoMerge: null };
+    const snapshot = { ...controller.snapshot!, prs: [pr] };
+    vi.mocked(controller.reader.team).mockResolvedValue(teamPageOf(snapshot));
+    const key = `admin-collaboration-pending:${controller.user!.id}`;
+    const command = { type: 'merge', prId: 'legacy-pr', candidateId: 'candidate', expectedSource: root, expectedTarget: root, operationId: 'old-merge' };
+    sessionStorage.setItem(key, JSON.stringify({ workspace: controller.workspace, command, createdAt: Date.now() }));
+    await controller.refresh(true);
+    expect(controller.reader.team).toHaveBeenLastCalledWith(
+      controller.workspace,
+      'alice',
+      expect.objectContaining({ prIds: ['legacy-pr'] })
+    );
+    expect(sessionStorage.getItem(key)).toBeNull();
+    expect(controller.pendingRequests()).toEqual([
+      expect.objectContaining({ type: 'merge', branchId: 'task', branchName: 'Task', operationId: 'old-merge' })
+    ]);
+    const send = vi.spyOn(controller.api, 'command').mockResolvedValue({});
+    await controller.run({ type: 'rename_task', taskId: 'task', name: '甲', expectedRevision: 0 }, 'new-rename');
+    expect(controller.reader.receipt).toHaveBeenCalledWith(controller.workspace, 'old-merge');
+    expect(send.mock.calls.map(([, sent]) => sent.operationId)).toEqual(['new-rename']);
   });
 
   it('accepts an invitation without reading the members-only receipt before membership exists', async () => {

@@ -1,8 +1,10 @@
+import { legacyLedgerKey } from './legacy-task-ledger.js';
 import type { Context, LedgerStorage } from './task-ledger.js';
+export { legacyLedgerKey };
 
 /**
  * 升级前的本机任务账本（ADMIN-US-251，只给测试用）：旧版本每个用户一个 `localStorage` 键，值是这个用户全部任务条目的 JSON 数组。
- * 新版本不读、不写、不删它（ADMIN-US-274 若准入才从它转换）；用例用这里的助手写出升级前的样子，再断言升级之后它原样还在。
+ * 用例用这里的助手写出当时的形状，复验 ADMIN-US-251 的位置找回与 ADMIN-US-274 的旧账本转换。
  * 形状取自升级前最后一版 `task-ledger.ts`，不依赖新版本的类型。
  */
 
@@ -29,12 +31,6 @@ export interface LegacyTaskEntry {
   readonly locked: boolean;
   readonly verifiedAt: number;
 }
-
-/**
- * 旧账本的存储键：格式版本加用户（用户标识原样拼接，不是 JSON）。
- * @param userId - 账号标识
- */
-export const legacyLedgerKey = (userId: string): string => `admin-collaboration-tasks-v1:${userId}`;
 
 /**
  * 旧账本的存储值：条目按写入顺序组成的 JSON 数组。
