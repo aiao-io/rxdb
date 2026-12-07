@@ -296,7 +296,7 @@ pnpm nx run rxdb-admin-template:migration-check
 
 1. 建 staging 与 production 两个 Supabase 项目，启用非对称 JWT 签名密钥，access token 有效期设为 10～15 分钟，`db-max-rows` ≥ 500，配置真实 SMTP 与验证码模板，评估 Realtime「只允许私有频道」。
 2. 把本手册的 8 步接进真实的发布流水线（CI 里执行同样的 Nx 命令，静态托管用预览部署 + promote 实现第 6～8 步），发布记录写到 CI 的制品或发布系统里。
-3. 在干净的 staging 项目上跑 `migration-check` 的等价检查（两次迁移、结构导出比对，可与本地的 `product-schema.sql` 比对）。
+3. 在干净的 staging 项目上按发布顺序执行两次产品迁移并比对结构导出。按迁移文件及其 SHA-256 核对所用基线。提交 `c2f99c8c4` 的 CI 预演已验证 27 个迁移。[产品结构快照](evidence/local-preview-2026-12-07/ac1-product-schema.sql) · [迁移清单与验收摘要](evidence/local-preview-2026-12-07/ac1-migration-check.json) · [CI 发布验收](https://github.com/aiao-io/rxdb/actions/runs/47773404302)
 4. 对 staging 跑 `env-check` 的等价检查（产物扫描 + 托管平台的函数密钥清单）与 `secrets-check`。
 5. 用**真实邮箱**完成 AC#4：请求验证码、登录，另取一码等它按真实有效期自然过期后再用它登录被拒，重新请求可用（同时补齐 ADMIN-US-201 AC#2 / #3 的真实邮箱证据）。
 6. 对 staging 的部署地址跑 `e2e-deployed`（三端 + `rls`），结果与发布 ID 关联；复测托管 Edge Function 的冷启动与 CPU 计量（`benchmark-edge` 的规模）。
