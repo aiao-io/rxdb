@@ -1890,6 +1890,10 @@
         "kind": "value"
       },
       {
+        "name": "RxDB",
+        "kind": "both"
+      },
+      {
         "name": "RxDBAdapterBase",
         "kind": "both"
       },
@@ -2324,10 +2328,6 @@
       {
         "name": "RxDBSystemVersionState",
         "kind": "type"
-      },
-      {
-        "name": "rxio",
-        "kind": "both"
       },
       {
         "name": "RXIO_ANONYMOUS_SUBJECT",
