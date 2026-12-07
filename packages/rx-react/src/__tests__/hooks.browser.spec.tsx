@@ -63,7 +63,7 @@ type NoteType = EntityType<object, NoteLike> & (new (init?: Partial<NoteLike>) =
  * 每套夹具一个**全新的实体类**。
  *
  * 核心把 `EntityManager` 挂在实体原型上，同一个类注册进第二个 `RxDB` 之后再 `new`
- * 会直接抛 `Entity 'Note' is registered with multiple RxDB instances`。
+ * 会直接抛 `Entity 'Note' is registered with multiple AiaoRX instances`。
  * 元数据里的 `namespace:name` 保持一致，跨夹具的 schema 才是同一张表。
  */
 const defineNote = (): NoteType => {

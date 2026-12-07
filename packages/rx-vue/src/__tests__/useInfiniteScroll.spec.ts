@@ -744,7 +744,7 @@ describe('useInfiniteScroll', () => {
       database.findByCursor.mockReturnValue(of([]));
 
       expect(() => mountResource(database.database, withCursor(broken))).toThrow(
-        /RxDB query options must contain serializable values/
+        /AiaoRX query options must contain serializable values/
       );
     });
   });

@@ -92,7 +92,7 @@ describe('EntityManager.destroy() 按 init() 时的绑定解绑', () => {
     await first.disconnectAll();
 
     expect(first.config.entities).not.toContain(PluginContributedNote);
-    expect(() => new PluginContributedNote()).toThrow(/needs an initialized RxDB/);
+    expect(() => new PluginContributedNote()).toThrow(/needs an initialized AiaoRX/);
   });
 
   it('旧实例断连后，另一个实例可以独占同一实体类', async () => {

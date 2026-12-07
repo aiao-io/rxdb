@@ -573,7 +573,7 @@ describe('AiaoRX Vue repository hooks', () => {
       const options = { key: 'bad', mode: (() => 'value') as unknown as QueryMode };
 
       expect(() => inScope(() => useFind(TestEntity, options))).toThrow(
-        /RxDB query options must contain serializable values/
+        /AiaoRX query options must contain serializable values/
       );
     });
   });

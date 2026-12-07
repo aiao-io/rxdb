@@ -178,6 +178,6 @@ describe('useSyncState', () => {
   // 没有库就没有同步状态可言。这里不返回一份「一切正常」的默认值：
   // 那会把「面板没接上」伪装成「没有待推变更」，恰好是最需要出声的时候不出声。
   it('没有 Provider 时抛错，不返回伪造的正常态', () => {
-    expect(() => renderHook(() => useSyncState())).toThrow(/No RxDB instance found/);
+    expect(() => renderHook(() => useSyncState())).toThrow(/No AiaoRX instance found/);
   });
 });

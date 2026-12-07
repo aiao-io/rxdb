@@ -128,7 +128,7 @@ describe('createQueryOptionsKey', () => {
     }
 
     expect(() => createQueryOptionsKey(cursorOptions(wrap(new BadEntity())), LABEL)).toThrow(
-      /RxDB query options must contain serializable values/
+      /AiaoRX query options must contain serializable values/
     );
   });
 
