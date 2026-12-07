@@ -13,6 +13,8 @@ capabilities: [rxdb:US-306]
 
 # 用户故事：升级不丢本机工作：旧记录转换与待确认请求
 
+> 2026-12-07 归档。产品尚未上线，首发从当前格式初始化。正文记录预演版本曾考虑的升级需求与当时的证据。见 [D-31](../../decisions.md#d-31首发无需旧版本升级)。
+
 ## 作为/我想要/以便
 
 **作为** 升级前在多条任务上都留有未同步修改的成员
@@ -32,7 +34,7 @@ capabilities: [rxdb:US-306]
 
 - **D-29 改写（2026-12-06）**：待确认请求不再停用命令（[D-29](../../decisions.md#d-29多标签页写入待确认请求与本机库下线按-git-的做法收口) 第 2 项，[C13](../../collaboration-contract.md#待确认请求不停用命令)）：旧全局槽转换出的记录同样只作提示，不再「拦」该分支后续的推送、另存为新分支、放弃本机修改并跟上与合并，而是同一分支的下一条云端命令发出之前先按原幂等键核对它。AC#3 里「甲上的推送被拦下」改成不拦下的反向断言，技术笔记转换表的「拦什么」一列改成「之后的作用」；升级前遗留请求按种类转换、对应哪条分支的口径不变。当时 274 保留为价值待证。
 - 本机的存量有三处（协作包 `rxdb-admin-template/packages/collaboration/src/`，本节路径同此前缀）：团队库里每个任务一条平台分支；`localStorage` 的旧账本 `admin-collaboration-tasks-v1:<用户>`（`client/task-ledger.ts` 的 `TaskEntry`：名称、起点、平台分支、云端已确认的头、未完成的上传、能否离线解锁）；`sessionStorage` 的全局待确认槽 `admin-collaboration-pending:<用户>`（`client/controller.ts` 的 `pending()`）。ADMIN-US-251 交付后旧账本与旧槽原样留着，本故事从它们转换。
-- 新格式分别由 [ADMIN-US-249](ADMIN-US-249-working-branch-and-branch-chip.md)（每条分支一个键）、[ADMIN-US-237](ADMIN-US-237-space-switcher-routes-restore.md)（空间级的验证时间与锁定）、[ADMIN-US-232](ADMIN-US-232-needs-attention-divergence-uncertain-session.md)（按分支的待确认记录）定义。
+- 新格式分别由 [ADMIN-US-249](../../stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)（每条分支一个键）、[ADMIN-US-237](../../stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)（空间级的验证时间与锁定）、[ADMIN-US-232](../../stories/collaboration/ADMIN-US-232-needs-attention-divergence-uncertain-session.md)（按分支的待确认记录）定义。
 - 规则依据：[共享契约的下一版规则](../../collaboration-contract.md#下一版规则)中 C07「待确认请求」末条（升级前遗留的全局待确认请求按种类转换）与「需要处理」的定义（不带分支的待确认请求也记为一条、不拦任何命令，D-15）；待确认请求不再停用任何命令（[C13](../../collaboration-contract.md#待确认请求不停用命令)，D-29）；[D-14～D-24](../../decisions.md#d-14单一数据通道) 中的 D-15、D-16。
 
 ## 范围边界
@@ -50,7 +52,7 @@ capabilities: [rxdb:US-306]
 ### Out of Scope
 
 - 云端存量的呈现、上次停着的分支原地找回（ADMIN-US-251、ADMIN-US-249）
-- 旧本机工作台数据搬入个人空间（[ADMIN-US-267](ADMIN-US-267-migrate-local-data-into-personal-space.md)）
+- 旧本机工作台数据搬入个人空间（[ADMIN-US-267](../../stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)）
 - 降回旧版本：不支持；转换后的本机记录旧版本读不了，团队库里的数据不受影响
 
 ## 验收标准
@@ -158,6 +160,6 @@ capabilities: [rxdb:US-306]
 - [Admin 产品决策](../../decisions.md)：D-09 第 6 条、D-12、D-15、D-16
 - [ADMIN-EPIC-008](../../epics/ADMIN-EPIC-008.md)
 - 前置：[ADMIN-US-251 升级后存量分支与变更请求照常可用](ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)（云端存量的呈现、升级前数据的测试助手）
-- 前置：[ADMIN-US-232 需要处理：分叉、结果不确定与会话过期](ADMIN-US-232-needs-attention-divergence-uncertain-session.md)（待确认记录的新格式）、[ADMIN-US-237 进入共享工作台、路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)（空间级解锁记录）、[ADMIN-US-250 本机一致性保护](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（独占段与遮罩）
-- 相关：[ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](ADMIN-US-249-working-branch-and-branch-chip.md)（本机记录的新格式、记录缺失时的找回）、[ADMIN-US-229 顶栏显式推送](ADMIN-US-229-explicit-push.md)（按记录折叠、未完成上传的入口）、[ADMIN-US-234 只在此设备的内容：退出拦截、导出与移除](ADMIN-US-234-device-only-content-protection.md)（可读导出）、[ADMIN-US-236 本机副本自检与修复](ADMIN-US-236-local-copy-self-check-repair.md)
+- 前置：[ADMIN-US-232 需要处理：分叉、结果不确定与会话过期](../../stories/collaboration/ADMIN-US-232-needs-attention-divergence-uncertain-session.md)（待确认记录的新格式）、[ADMIN-US-237 进入共享工作台、路由与上下文恢复](../../stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)（空间级解锁记录）、[ADMIN-US-250 本机一致性保护](../../stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（独占段与遮罩）
+- 相关：[ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](../../stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)（本机记录的新格式、记录缺失时的找回）、[ADMIN-US-229 顶栏显式推送](../../stories/collaboration/ADMIN-US-229-explicit-push.md)（按记录折叠、未完成上传的入口）、[ADMIN-US-234 只在此设备的内容：退出拦截、导出与移除](../../stories/collaboration/ADMIN-US-234-device-only-content-protection.md)（可读导出）、[ADMIN-US-236 本机副本自检与修复](../../stories/collaboration/ADMIN-US-236-local-copy-self-check-repair.md)
 - 平台能力：[US-306 工作树与提交操作](../../../../requirements/stories/collaboration/US-306-working-tree-commits.md)

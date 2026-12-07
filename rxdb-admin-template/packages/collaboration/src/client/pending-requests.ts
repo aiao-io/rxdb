@@ -1,6 +1,6 @@
 /**
  * 待确认请求（ADMIN-US-232）：已经发出、没有收到回执的云端命令。按幂等键每条单独记在本机记录里（用户 × 工作台，`localStorage`，
- * 存取在 `task-ledger.ts`），跨标签页共享、关页不丢；升级前保存在 `sessionStorage` 的全局单槽在工作台载入时转换（ADMIN-US-274）。
+ * 存取在 `task-ledger.ts`），跨标签页共享、关页不丢。
  *
  * @remarks
  * - D-29（契约 C13「待确认请求不停用命令」）：待确认请求不停用任何命令，需要处理里的条目只作提示。拉取与同一条分支的下一条云端命令
@@ -31,8 +31,6 @@ export interface PendingRequest {
   readonly command: Readonly<Record<string, unknown>> | null;
   /** 带版本的命令的版本范围：预期头与这次的最后一个版本；不带版本时为 null */
   readonly range: { readonly expectedHead: string; readonly head: string } | null;
-  /** 旧合并等命令的变更请求标识。来源分支读到后清除此字段。 */
-  readonly legacyPrId?: string;
   /** 最近一次失败的错误码（技术详情） */
   readonly code: string;
   /** 最近一次「确认结果」查到服务端没有收到这次请求 */
@@ -49,9 +47,6 @@ const uncertainPrefix = 'uncertain:';
 export const branchCommands: readonly string[] = [
   'upload',
   'fork',
-  'pr',
-  'pr_state',
-  'candidate',
   'merge',
   // 批准并合并（ADMIN-US-263 AC#5）：同合并
   'approve_merge',

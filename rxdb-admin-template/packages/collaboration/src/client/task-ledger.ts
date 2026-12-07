@@ -106,8 +106,6 @@ export interface TaskEntry {
    * 当前分支在另一台设备被归档之后，这台设备的 `archived` 遮罩已起过（ADMIN-US-253 AC#15）：每台设备每条分支一次，恢复之后清除
    */
   archivedSeen?: true;
-  /** 旧账本转换后，进入工作台还要从版本和工作树核对未推送项数。 */
-  legacyCountPending?: true;
   locked: boolean;
   verifiedAt: number;
 }
@@ -335,7 +333,6 @@ export function uploadCommand(
  * 本机分支记录（ADMIN-US-249）：每条分支一个存储键（格式版本、用户、空间与分支的云端标识），读改写只碰这一条，
  * 列出时按键前缀枚举、按建分支时间排序。两个标签页交错改写不同分支不会盖掉对方；同一条分支的并发写以后写者为准，
  * 每一项都能从团队库与服务端重新得到（远端头可重读，上传按幂等键与提交 ID 去重），不会因此丢失已保存的编辑。
- * 已确认账号的旧账本由升级流程转换（ADMIN-US-274）。
  */
 export class TaskLedger {
   /** @param storage - 本机记录所在的存储；重新载入本机副本（ADMIN-US-236）按工作台清理本机存储时用同一份 */
@@ -384,9 +381,9 @@ export class TaskLedger {
     this.storage.removeItem(loadOriginKey(scope));
   }
   /**
-   * 首次载入进行中的标记（ADMIN-US-251）：载入切到主干镜像之前记下载入前激活的平台分支（升级前停着的旧任务分支），载入结束切回它之后
+   * 首次载入进行中的标记（ADMIN-US-239）：载入切到主干镜像之前记下载入前激活的平台分支，载入结束切回它之后
    * 清除，载入完成时一并清除。载入途中被打断（标签页被关、崩溃）时库停在主干镜像上，下次进入的载入据它切回那条分支，而不是落到「主干」
-   * 位置、让那条分支上的修改找不到。升级前的本机记录里没有这个键，按没有进行中的载入处理。
+   * 位置、让那条分支上的修改找不到。
    * @returns 载入前所在的平台分支；没有进行中的载入时为 null
    */
   loadOrigin(scope: SpaceScope): string | null {
@@ -396,15 +393,6 @@ export class TaskLedger {
   setLoadOrigin(scope: SpaceScope, branchId: string | null): void {
     if (branchId === null) this.storage.removeItem(loadOriginKey(scope));
     else this.storage.setItem(loadOriginKey(scope), branchId);
-  }
-  /** 为旧分支核对修改数之前所在的位置，供页面中断后找回。 */
-  legacyUpgradeOrigin(scope: SpaceScope): string | null {
-    return this.storage.getItem(legacyUpgradeOriginKey(scope));
-  }
-  /** 记下或清除核对旧分支时的原位置。 */
-  setLegacyUpgradeOrigin(scope: SpaceScope, branchId: string | null): void {
-    if (branchId === null) this.storage.removeItem(legacyUpgradeOriginKey(scope));
-    else this.storage.setItem(legacyUpgradeOriginKey(scope), branchId);
   }
   /**
    * 首次载入进行到哪里（ADMIN-US-239）：已载入的版本数与总数（总数未知时为 null），与「已载入完成」同一个键。续传不靠它（以本机主干头
@@ -628,7 +616,6 @@ export class TaskLedger {
     const exact = new Set([
       spaceKey(scope),
       loadOriginKey(scope),
-      legacyUpgradeOriginKey(scope),
       mainHeadKey(scope),
       schemaVersionKey(scope),
       pullOriginKey(scope),
@@ -781,12 +768,9 @@ const schemaVersionKey = (scope: SpaceScope) =>
 /** 空间级首次载入标记的存储键。 */
 const spaceKey = (scope: SpaceScope) =>
   `admin-collaboration-space-loaded-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;
-/** 空间级首次载入进行中标记（载入前激活的分支，ADMIN-US-251）的存储键。 */
+/** 空间级首次载入进行中标记（载入前激活的分支，ADMIN-US-239）的存储键。 */
 const loadOriginKey = (scope: SpaceScope) =>
   `admin-collaboration-load-origin-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;
-
-const legacyUpgradeOriginKey = (scope: SpaceScope) =>
-  `admin-collaboration-legacy-upgrade-origin-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;
 
 /** 分支条目的键前缀（格式版本）。 */
 const entryPrefix = 'admin-collaboration-branch-v1:';

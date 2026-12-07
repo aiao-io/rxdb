@@ -234,6 +234,15 @@
       "dataImpact": "不改数据：只新增读取函数与授权",
       "rollback": "通常不回滚。必须撤销时：DROP FUNCTION public.admin_commit_path_page(text, text, text, text, integer)；撤销后分支页的查看改动面板读取失败",
       "forwardFix": "函数 CREATE OR REPLACE，修正后重跑迁移即可；参数表要改时先删旧签名再建，并与 src/reader.ts 的 branchChanges() 一起改"
+    },
+    {
+      "name": "202612090264_approval_retention.sql",
+      "summary": "ADMIN-US-264：审批策略保存 keep_approvals，合并预览保存 approval_base_id。两个只读投影在末尾增加相应字段。",
+      "reversible": false,
+      "previousRelease": "部署端与浏览器使用同一发布版本。回退前先关闭保留批准，使活动预览按新的策略修订重新审核。",
+      "dataImpact": "开关初始为关闭，批准基准为空时使用当前预览。分支、版本和已有审核记录不改写。",
+      "rollback": "保留新增列。由管理员关闭保留批准以生成新的策略修订，之后按发布回滚流程切换服务端和浏览器。",
+      "forwardFix": "修正后重跑迁移。投影字段与 reader.ts、rows.ts 同步，写入字段与 server/pg-workspace.ts 同步。"
     }
   ]
 }

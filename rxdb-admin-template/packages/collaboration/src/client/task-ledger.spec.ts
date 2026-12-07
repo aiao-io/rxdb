@@ -117,12 +117,6 @@ describe('本机分支记录：只记同步与解锁需要的元数据，记录�
       expect(ledger.list('alice'), broken).toEqual([entry('a')]);
     }
   });
-
-  it('升级前的旧账本（每个用户一个键）不转换、不读（ADMIN-US-251）', () => {
-    const storage = memoryStorage();
-    storage.setItem('admin-collaboration-tasks-v1:alice', JSON.stringify([entry('old')]));
-    expect(new TaskLedger(storage).list('alice')).toEqual([]);
-  });
 });
 
 describe('身份进入过的工作台（ADMIN-US-237，C12「一个工作台」）', () => {
@@ -175,7 +169,7 @@ describe('工作台级记录：上次打开时间与按工作台删除（ADMIN-U
     expect(ledger.spaceLoaded(scope)).toBe(false);
   });
 
-  it('首次载入进行中的标记（ADMIN-US-251）：记下载入前的分支，跨实例可读、换账号各自独立；清除、载入完成与按工作台删除之后为 null；升级前的本机记录没有它时为 null', () => {
+  it('首次载入进行中的标记（ADMIN-US-239）：记下载入前的分支，跨实例可读、换账号各自独立；清除、载入完成与按工作台删除之后为 null；首次载入前为 null', () => {
     const storage = memoryStorage();
     const ledger = new TaskLedger(storage);
     // 升级前留下的本机记录：只有旧的键，没有这个标记

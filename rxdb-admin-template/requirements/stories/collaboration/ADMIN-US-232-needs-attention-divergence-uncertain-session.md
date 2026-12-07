@@ -53,7 +53,6 @@ capabilities: [rxdb:US-306, rxdb:US-319]
 - 把主干新版本并进分支时的冲突选择：归 [ADMIN-US-255](ADMIN-US-255-readable-diff-conflict-resolution.md)、[ADMIN-US-256](ADMIN-US-256-update-branch-local-or-unreviewed.md)
 - 同一条分支上两台设备各自版本的自动合并：不在本轮，出路只有另存与放弃
 - 强制覆盖云端：不提供，服务端继续按预期头拒绝
-- 升级前留下的全局待确认请求的转换：不在本轮，归价值待证的 [ADMIN-US-274](ADMIN-US-274-upgrade-convert-local-ledger-pending.md)；本故事交付后新版本只读按分支的记录，旧的全局单槽被忽略（[ADMIN-US-251](ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md) 的升级说明写明升级前先确认或放弃）
 - 同步按钮的判定顺序与停用原因表本身：归 [ADMIN-US-227](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)；`pending-request` 不再使用（D-29，C13：待确认请求不停用命令，227 的表里已取消这一行）；本故事给 `session-expired` 接上恢复入口，并新增原因码 `diverged`（此分支已分叉，适用于推送；在表中位于 `running` 之后、`branch-closed` 之前，227 的追加表已登记）
 - 会话矩阵本身（登录、退出、换号、撤权锁定）：契约 C01 会话矩阵的第 1、3、4 行与第 5 行对退出、换号的处理保持现文，第 5 行的撤权按 C01 修订第 ⑥ 项只指失去查看权、归 ADMIN-US-233；本故事只改第 2 行的「重试」（联网后只自动查询回执，重发由用户在需要处理条目上发起，见背景），旧验收对照表把 [ADMIN-US-201](ADMIN-US-201-supabase-email-otp-session.md) AC#8 记为保留、去向列写明本故事接替的部分
 
@@ -170,7 +169,6 @@ capabilities: [rxdb:US-306, rxdb:US-319]
 - 前置：[ADMIN-US-230 顶栏显式拉取：主干落地并立即可见](ADMIN-US-230-explicit-pull-visible.md)
 - 同批：[ADMIN-US-231 我的修改](ADMIN-US-231-sync-center.md)（需要处理区块的容器与侧栏入口）
 - 相关：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（条目的最小形状与存储、停用原因表）
-- 相关：[ADMIN-US-251 升级后存量分支与变更请求照常可用](ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)（旧的全局待确认请求不转换）、[ADMIN-US-274 升级不丢本机工作：旧记录转换与待确认请求](ADMIN-US-274-upgrade-convert-local-ledger-pending.md)（价值待证，旧槽的转换）
 - 相关：[ADMIN-US-233 权限变化的即时反馈](ADMIN-US-233-permission-change-feedback.md)（派生条目）
 - 相关：[ADMIN-US-235 合并之后的本机落地](ADMIN-US-235-after-merge-local-landing.md)（通知扣除、已合并分支的条目）
 - 相关：[ADMIN-US-237 进入共享工作台、路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)（重新登录后回到原页面，重放在工作台路由下）

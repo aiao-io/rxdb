@@ -23,6 +23,8 @@
 
 文件名与上表的 ID 保持一致，不使用字母后缀子故事。大故事在正文内分交付阶段，计划与验收记录放 `plans/`，辅助文件不带 story frontmatter、不计入状态统计。
 
+经产品决策撤回的故事移入 `archive/<domain>/`，保留编号与历史验收记录。状态总览统计 `stories/` 中的在册故事。
+
 ## 状态定义
 
 故事五态 `Backlog` / `In Progress` / `In Review` / `Done` / `Blocked` 与根相同，YAML 是唯一真相源。`Done` 表示当前承诺 AC 均有同层证据、硬依赖均已 `Done`，在实现 PR 内直接标，合并即生效。`In Review` 只有两种理由：自己仍有未 ✅ 的 AC，或硬依赖尚未 `Done`；两者都没有时门禁要求改成 `Done`。

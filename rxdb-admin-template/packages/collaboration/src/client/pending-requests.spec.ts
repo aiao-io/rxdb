@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { legacyPendingPrIds, migrateLegacyPending } from './legacy-pending.js';
 import {
   branchCommands,
   commandName,
@@ -11,8 +10,7 @@ import {
   uncertainItem,
   type PendingRequest
 } from './pending-requests.js';
-import { autoRetryWindowMs, TaskLedger } from './task-ledger.js';
-import { memoryStorage } from './team.testing.js';
+import { autoRetryWindowMs } from './task-ledger.js';
 
 const now = Date.UTC(2026, 11, 2, 9, 0);
 const request = (overrides: Partial<PendingRequest> = {}): PendingRequest => ({
@@ -201,73 +199,5 @@ describe('待确认请求（ADMIN-US-232）', () => {
     expect(
       pendingRecord({ ...sent, commits: [] } as never, { id: 'branch-a', name: '调价' }, 7, 'network').range
     ).toBeNull();
-  });
-});
-
-describe('旧待确认槽的命令转换（ADMIN-US-274）', () => {
-  const scope = { userId: 'alice', teamId: 'team', appId: 'assets' };
-  const key = 'admin-collaboration-pending:alice';
-  const lookup = { sourceBranch: () => 'draft-task', branchName: (id: string) => id };
-
-  it.each([
-    [{ type: 'fork', taskId: 'task', expectedHead: 'head', commits: [{ commitId: 'last' }] }, 'task'],
-    [{ type: 'upload', taskId: 'task', expectedHead: 'head', commits: [{ commitId: 'last' }] }, 'task'],
-    [{ type: 'pr', taskId: 'task' }, 'task'],
-    [{ type: 'task', id: 'task' }, 'task'],
-    [{ type: 'candidate', prId: 'pending-pr' }, 'draft-task'],
-    [{ type: 'pr_state', prId: 'pending-pr' }, 'draft-task'],
-    [{ type: 'merge', prId: 'pending-pr' }, 'draft-task'],
-    [{ type: 'reply', threadId: 'thread' }, null]
-  ])('为旧命令 %j 保存原键、时间、适用分支与版本范围', (command, branchId) => {
-    const session = memoryStorage();
-    const ledger = new TaskLedger(memoryStorage());
-    session.setItem(
-      key,
-      JSON.stringify({ workspace: scope, command: { ...command, operationId: 'original' }, createdAt: now })
-    );
-    migrateLegacyPending(session, ledger, scope, lookup);
-    expect(session.getItem(key)).toBeNull();
-    const converted = ledger.pendingRequest(scope, 'original');
-    expect(converted).toMatchObject({ operationId: 'original', type: command.type, createdAt: now, branchId });
-    expect(converted?.command).not.toHaveProperty('operationId');
-    expect(converted?.command).not.toHaveProperty('commits');
-    if ('commits' in command) expect(converted?.range).toEqual({ expectedHead: 'head', head: 'last' });
-    else expect(converted?.range).toBeNull();
-  });
-
-  it('离线时记下未定位的 PR，联网按它读到原分支再归属', () => {
-    const session = memoryStorage();
-    const ledger = new TaskLedger(memoryStorage());
-    session.setItem(
-      key,
-      JSON.stringify({
-        workspace: scope,
-        command: { type: 'merge', prId: 'older-pr', operationId: 'original' },
-        createdAt: now
-      })
-    );
-    expect(legacyPendingPrIds(session, ledger, scope)).toEqual(['older-pr']);
-    migrateLegacyPending(session, ledger, scope, { ...lookup, sourceBranch: () => undefined });
-    expect(session.getItem(key)).toBeNull();
-    expect(legacyPendingPrIds(session, ledger, scope)).toEqual(['older-pr']);
-    expect(ledger.pendingRequest(scope, 'original')).toMatchObject({ branchId: null, legacyPrId: 'older-pr' });
-    migrateLegacyPending(session, ledger, scope, lookup);
-    expect(ledger.pendingRequest(scope, 'original')).toMatchObject({ branchId: 'draft-task' });
-    expect(legacyPendingPrIds(session, ledger, scope)).toEqual([]);
-  });
-
-  it('另一工作台的旧记录与持有令牌的命令保持在原槽', () => {
-    const session = memoryStorage();
-    const ledger = new TaskLedger(memoryStorage());
-    for (const input of [
-      { workspace: { ...scope, teamId: 'another' }, command: { type: 'reply', operationId: 'original' } },
-      { workspace: scope, command: { type: 'accept_invite', operationId: 'original', token: 'token' } }
-    ]) {
-      const raw = JSON.stringify({ ...input, createdAt: now });
-      session.setItem(key, raw);
-      migrateLegacyPending(session, ledger, scope, lookup);
-      expect(session.getItem(key)).toBe(raw);
-      expect(ledger.pendingRequests(scope)).toEqual([]);
-    }
   });
 });

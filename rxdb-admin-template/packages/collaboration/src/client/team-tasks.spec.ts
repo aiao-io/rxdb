@@ -693,10 +693,10 @@ describe('进入空间即开库（ADMIN-US-237）', () => {
   });
 });
 
-describe('首次载入前停着的分支（ADMIN-US-251）', () => {
+describe('首次载入过程保留当前分支（ADMIN-US-239）', () => {
   const scope = { userId: admin.id, teamId: 'team', appId: 'assets' };
   const parked = 'task/jia/0001';
-  /** 升级前停在旧任务分支上的本机库（内存桩）：主干镜像还没载入，分支上有 2 条已保存未同步的修改。 */
+  /** 当前分支有本机修改的库（内存桩）：主干镜像还没载入，分支上有 2 条已保存未同步的修改。 */
   async function parkedDatabase(): Promise<MemoryTeamDatabase> {
     const database = new MemoryTeamDatabase(scope);
     await database.tree.createBranchFromCommit(parked, database.branch().head);

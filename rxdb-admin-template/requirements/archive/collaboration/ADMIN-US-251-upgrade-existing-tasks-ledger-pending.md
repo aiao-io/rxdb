@@ -13,6 +13,8 @@ capabilities: []
 
 # 用户故事：升级后存量分支与变更请求照常可用
 
+> 2026-12-07 归档。产品尚未上线，首发从当前格式初始化。正文记录预演版本曾考虑的升级需求与当时的证据。见 [D-31](../../decisions.md#d-31首发无需旧版本升级)。
+
 ## 作为/我想要/以便
 
 **作为** 升级前就在用团队协作的成员
@@ -23,9 +25,9 @@ capabilities: []
 
 - 交付阶段：阶段 2，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-008](../../epics/ADMIN-EPIC-008.md)。不承接旧验收。阶段 2 出口演示的「存量分支与变更请求升级后照常列出，数量与云端一致」对应 AC#1。
 - 本故事按缩减范围承诺。产品尚未上云：D-09 第 6 条写明产品尚未部署、存储重构不涉及线上数据迁移；D-12 把部署验收放在本机的自托管预演栈上，云上上线不是关闭条件（[决策](../../decisions.md)）。没有线上用户，存量只存在于团队成员自己的开发与预演环境，以及他们浏览器里的本机副本。所以云端存量照常显示，本机的旧记录不转换；本机旧记录的逐条转换、其他分支上未同步修改的保留与旧的待确认请求的转换另立 [ADMIN-US-274](ADMIN-US-274-upgrade-convert-local-ledger-pending.md)，标价值待证，出现需要保留未推送修改的真实用户时再准入。
-- 服务端的存量不需要迁移。任务行（`rxdb-admin-template/supabase/migrations/202611170002_workspace_tables.sql` 的 `admin_private.tasks`：标识、名称、所有者、起点、另存来源）、任务头与变更请求在新模型里原样使用；[ADMIN-US-229](ADMIN-US-229-explicit-push.md) 放宽登记起点也不改表。存量任务都是从当时的主干头建的，起点本来就在主干历史上。
+- 服务端的存量不需要迁移。任务行（`rxdb-admin-template/supabase/migrations/202611170002_workspace_tables.sql` 的 `admin_private.tasks`：标识、名称、所有者、起点、另存来源）、任务头与变更请求在新模型里原样使用；[ADMIN-US-229](../../stories/collaboration/ADMIN-US-229-explicit-push.md) 放宽登记起点也不改表。存量任务都是从当时的主干头建的，起点本来就在主干历史上。
 - 本机的存量有三处（协作包 `rxdb-admin-template/packages/collaboration/src/`，本节路径同此前缀）。一是团队库：每个任务一条平台分支（`task/<云端标识>/<随机后缀>`），已保存未同步的修改在它的工作树里，已存成、未上传的版本在它的版本链上（`client/team-tasks.ts`）。二是本机任务账本：`localStorage` 的 `admin-collaboration-tasks-v1:<用户>`，每个任务一条，记着名称、起点、平台分支、云端已确认的头、未完成的上传、能否离线解锁（`client/task-ledger.ts` 的 `TaskEntry`）。三是待确认请求：`sessionStorage` 的 `admin-collaboration-pending:<用户>`，每个账号一个槽，按标签页保存，关掉标签页即丢（`client/controller.ts` 的 `pending()`）。
-- 新模型改了这三处的读法：[ADMIN-US-249](ADMIN-US-249-working-branch-and-branch-chip.md) 的本机分支记录改为每条分支一个键，[ADMIN-US-237](ADMIN-US-237-space-switcher-routes-restore.md) 把能否离线解锁改为按空间记，[ADMIN-US-232](ADMIN-US-232-needs-attention-divergence-uncertain-session.md) 把待确认请求改为按分支的多条记录。本故事不读旧格式：团队库里的数据格式不变，上次停着的那条分支由 249 的「记录缺失时的找回」接住，其余旧记录原样留在本机。
+- 新模型改了这三处的读法：[ADMIN-US-249](../../stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md) 的本机分支记录改为每条分支一个键，[ADMIN-US-237](../../stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md) 把能否离线解锁改为按空间记，[ADMIN-US-232](../../stories/collaboration/ADMIN-US-232-needs-attention-divergence-uncertain-session.md) 把待确认请求改为按分支的多条记录。本故事不读旧格式：团队库里的数据格式不变，上次停着的那条分支由 249 的「记录缺失时的找回」接住，其余旧记录原样留在本机。
 - 规则依据：[共享契约的下一版规则](../../collaboration-contract.md#下一版规则)中的 C09（升级前遗留、尚未送审的变更请求显示为「未送审」；升级前已合并的存量分支同样自动收起）；[D-14～D-24](../../decisions.md#d-14单一数据通道) 中的 D-16、D-23。
 
 ## 范围边界
@@ -41,12 +43,12 @@ capabilities: []
 ### Out of Scope
 
 - 旧账本的逐条转换、其他分支上未同步修改与未上传版本的保留、未完成上传按原幂等键续传、全局待确认请求的转换、按空间汇总离线解锁、本机记录损坏时的重建（[ADMIN-US-274](ADMIN-US-274-upgrade-convert-local-ledger-pending.md)，价值待证）
-- 旧本机工作台数据搬入个人空间（[ADMIN-US-267](ADMIN-US-267-migrate-local-data-into-personal-space.md)）
+- 旧本机工作台数据搬入个人空间（[ADMIN-US-267](../../stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)）
 - 旧的设备共用库：不打开、不迁移、不删除（D-11 第 4 条，ADMIN-US-222 AC#6）
 - 服务端数据迁移与历史数据清洗：不需要，不做
-- 已合并存量分支收进「已归档」分区（[ADMIN-US-253](ADMIN-US-253-branch-management.md)）；253 交付之前它们在芯片下拉的「已合并」分组里，交付后不再出现在下拉里
-- 已合并分支上未推送修改的搬迁（[ADMIN-US-235](ADMIN-US-235-after-merge-local-landing.md)）
-- 存量审批策略显示为主干保护的哪一档（[ADMIN-US-243](ADMIN-US-243-space-settings-protection-stages.md)）；存量界面与用例的换词（[ADMIN-US-228](ADMIN-US-228-terminology-switch-e2e-migration.md)）
+- 已合并存量分支收进「已归档」分区（[ADMIN-US-253](../../stories/collaboration/ADMIN-US-253-branch-management.md)）；253 交付之前它们在芯片下拉的「已合并」分组里，交付后不再出现在下拉里
+- 已合并分支上未推送修改的搬迁（[ADMIN-US-235](../../stories/collaboration/ADMIN-US-235-after-merge-local-landing.md)）
+- 存量审批策略显示为主干保护的哪一档（[ADMIN-US-243](../../stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md)）；存量界面与用例的换词（[ADMIN-US-228](../../stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)）
 - 降回旧版本：不支持
 
 ADMIN-US-274 接替旧账本和全局待确认槽的处理。原验收继续保护云端分支、变更请求和修改记录的连续性。见 [ADMIN-US-274](ADMIN-US-274-upgrade-convert-local-ledger-pending.md)。
@@ -97,7 +99,7 @@ ADMIN-US-274 接替旧账本和全局待确认槽的处理。原验收继续保�
 - 由 ADMIN-US-249 的进入步骤处理，本故事不另写进入逻辑。激活的是一条旧任务的平台分支，新格式的本机记录里没有它：249 的「记录缺失时的找回」读它的 `status()`，有工作树条目就补一条记录、留在这条分支上，云端标识取自分支 ID，空间页投影里有这个标识，所以记为已登记，名称与状态取投影（AC#1）；没有工作树条目就在本机主干头新建工作分支，界面显示「主干」（AC#3）。
 - 找回的分支上已存成、未上传的版本（旧账本 `uploads` 里的那批）在 ↑N 里与工作树条目按记录合并计数，推送时按 ADMIN-US-229 的现有路径上传：旧的幂等键随旧账本留在原处，这次用新的幂等键，服务端按版本标识去重，不会多出版本。
 - 其余旧任务的平台分支不再引用，原样留在本机库里。云端我名下的分支从空间页投影读出，在下拉里标「未取回」；切换时走 249 的取回，在起点新建一条平台分支并导入云端版本（AC#2）。
-- 状态词由 ADMIN-US-249 的推导给出，数据来自空间页投影：有待审核的变更请求为审核中，变更请求已合并为已合并，其余为已推送。存量的草稿变更请求（服务端状态 `draft`）显示为「未送审」，不是待审核，所属分支按 C09 显示已推送；它只能送审或撤回，由 [ADMIN-US-262](ADMIN-US-262-one-step-submit-request-merge.md) 交付送审入口。变更请求的状态词（未送审、审核中、已关闭、已合并）按计划的推荐写，待产品负责人确认，改词时同步 AC#4。
+- 状态词由 ADMIN-US-249 的推导给出，数据来自空间页投影：有待审核的变更请求为审核中，变更请求已合并为已合并，其余为已推送。存量的草稿变更请求（服务端状态 `draft`）显示为「未送审」，不是待审核，所属分支按 C09 显示已推送；它只能送审或撤回，由 [ADMIN-US-262](../../stories/collaboration/ADMIN-US-262-one-step-submit-request-merge.md) 交付送审入口。变更请求的状态词（未送审、审核中、已关闭、已合并）按计划的推荐写，待产品负责人确认，改词时同步 AC#4。
 - 已合并的存量分支：服务端对已合并分支的上传继续拒绝（`server/tasks.ts` 的 `upload()`：「已合并任务请开始新任务」）。AC#3 的「丁在下拉的『已合并』分组里」是 ADMIN-US-253 交付之前的呈现；253 交付后这个分组下线，丁收进分支页的「已归档」分区（状态标签仍为「已合并」），由 253 在交付的同一个 PR 里把这一句改为在分支页断言，并在 AC#3 旁注明接替。
 
 **不转换的本机内容**
@@ -131,8 +133,8 @@ ADMIN-US-274 接替旧账本和全局待确认槽的处理。原验收继续保�
 - [协作共享契约](../../collaboration-contract.md)：C09
 - [Admin 产品决策](../../decisions.md)：D-09 第 6 条、D-12、D-16、D-23
 - [ADMIN-EPIC-008](../../epics/ADMIN-EPIC-008.md)
-- 前置：[ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](ADMIN-US-249-working-branch-and-branch-chip.md)（记录缺失时的找回、取回、状态推导）
-- 前置：[ADMIN-US-229 顶栏显式推送](ADMIN-US-229-explicit-push.md)（找回的分支再推送）
+- 前置：[ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](../../stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)（记录缺失时的找回、取回、状态推导）
+- 前置：[ADMIN-US-229 顶栏显式推送](../../stories/collaboration/ADMIN-US-229-explicit-push.md)（找回的分支再推送）
 - 价值待证的后续：[ADMIN-US-274 升级不丢本机工作：旧记录转换与待确认请求](ADMIN-US-274-upgrade-convert-local-ledger-pending.md)
-- 相关：[ADMIN-US-237 进入共享工作台、路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)（空间级解锁记录）、[ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](ADMIN-US-253-branch-management.md)（存量已合并分支自动归档）、[ADMIN-US-262 一步送审与请求合并](ADMIN-US-262-one-step-submit-request-merge.md)（未送审变更请求的送审入口）、[ADMIN-US-235 合并之后的本机落地](ADMIN-US-235-after-merge-local-landing.md)、[ADMIN-US-267 本机工作台库下线](ADMIN-US-267-migrate-local-data-into-personal-space.md)
-- 旧故事：[ADMIN-US-205 任务草稿与连续编辑](ADMIN-US-205-task-draft-continuous-editing.md)、[ADMIN-US-206 草稿云同步、跨设备续作与离线恢复](ADMIN-US-206-draft-sync-offline-recovery.md)、[ADMIN-US-221 团队任务草稿落在 RxDB 工作树](ADMIN-US-221-task-drafts-on-working-tree.md)、[ADMIN-US-222 本机库按账号隔离：工作台库与团队库按身份命名并绑定](ADMIN-US-222-identity-bound-local-databases.md)
+- 相关：[ADMIN-US-237 进入共享工作台、路由与上下文恢复](../../stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)（空间级解锁记录）、[ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](../../stories/collaboration/ADMIN-US-253-branch-management.md)（存量已合并分支自动归档）、[ADMIN-US-262 一步送审与请求合并](../../stories/collaboration/ADMIN-US-262-one-step-submit-request-merge.md)（未送审变更请求的送审入口）、[ADMIN-US-235 合并之后的本机落地](../../stories/collaboration/ADMIN-US-235-after-merge-local-landing.md)、[ADMIN-US-267 本机工作台库下线](../../stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)
+- 旧故事：[ADMIN-US-205 任务草稿与连续编辑](../../stories/collaboration/ADMIN-US-205-task-draft-continuous-editing.md)、[ADMIN-US-206 草稿云同步、跨设备续作与离线恢复](../../stories/collaboration/ADMIN-US-206-draft-sync-offline-recovery.md)、[ADMIN-US-221 团队任务草稿落在 RxDB 工作树](../../stories/collaboration/ADMIN-US-221-task-drafts-on-working-tree.md)、[ADMIN-US-222 本机库按账号隔离：工作台库与团队库按身份命名并绑定](../../stories/collaboration/ADMIN-US-222-identity-bound-local-databases.md)

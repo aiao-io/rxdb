@@ -870,16 +870,25 @@ test('可信初始化的初始档：不指定时为需要审核（一个阶段�
 test('保留批准开关默认关闭，保存后入策略与审计，无需审核时自动关闭（ADMIN-US-264 AC#1）', bilingual, async ({ page }) => {
   const fixture = await roleFixture(page.request);
   await login(page, fixture.accounts.admin);
+  await enterWorkbench(page);
+  await openRequest({ page, id: fixture.accounts.admin.id }, fixture, '待审核的变更请求');
   await openProtection(page);
   const toggle = page.getByTestId('keep-approvals-toggle');
   await expect(toggle).not.toBeChecked();
-  await toggle.check();
+  await expect(toggle).toHaveAccessibleName(t('主干前进但没有冲突时保留已有批准'));
+  await toggle.focus();
+  await toggle.press('Space');
   const save = async (revisionNumber: number, enabled: boolean) => {
     await saveButton(page).click();
     const dialog = page.getByTestId('settings-confirm');
     await expect(dialog.locator('[data-effect="keep-approvals"]')).toContainText(
       t(enabled ? '保存后开启保留已有批准' : '保存后关闭保留已有批准')
     );
+    await expect(dialog.locator('[data-effect="requests"]')).toHaveAttribute('data-count', '1');
+    await expect(dialog.locator('[data-effect="requests"]')).toHaveText(t(
+      '{v0} 条进行中的变更请求的合并预览与已有批准会过期，之后由分支所有者或有合并权的成员重新生成合并预览',
+      { v0: 1 }
+    ));
     await dialog.getByTestId('settings-confirm-submit').click();
     await expect(revision(page)).toHaveText(t('修订 {v0}', { v0: revisionNumber }), { timeout: 30_000 });
   };
@@ -897,6 +906,16 @@ test('保留批准开关默认关闭，保存后入策略与审计，无需审�
   await expect(toggle).not.toBeChecked();
   await save(3, false);
   expect(await persisted()).toBe(false);
+  await openView(page, '审计');
+  await expect(page.getByText(t('修改了主干保护，并关闭保留批准'))).toBeVisible();
+  await openProtection(page);
+  await radio(page, 'review').check();
+  await expect(toggle).toBeEnabled();
+  await expect(toggle).not.toBeChecked();
+  await saveButton(page).click();
+  await page.getByTestId('settings-confirm-submit').click();
+  await expect(revision(page)).toHaveText(t('修订 {v0}', { v0: 4 }), { timeout: 30_000 });
+  expect(await persisted()).toBe(false);
 });
 
 test('主干前进沿用批准并列出原先预览，合并时审计可追溯（ADMIN-US-264 AC#2）', bilingual, async ({ page, browser, baseURL }) => {
@@ -910,7 +929,9 @@ test('主干前进沿用批准并列出原先预览，合并时审计可追溯�
     const author = { page: editor.page, id: fixture.accounts.editor.id };
     const original = await openRequest(author, fixture, '先批准的记录');
     await openPr(reviewer.page, /先批准的记录/);
-    await expect(reviewer.page.getByTestId('approval-retention-note')).toBeVisible();
+    await expect(reviewer.page.getByTestId('approval-retention-note')).toHaveText(
+      t('工作台已开启保留批准，主干前进后本次批准可能继续有效')
+    );
     await reviewer.page.getByTestId('pr-approve').click();
     await expect(reviewer.page.getByTestId('pr-stage').first()).toHaveAttribute('data-complete', 'true');
     const other = await openRequest(author, fixture, '对无关记录的修改');

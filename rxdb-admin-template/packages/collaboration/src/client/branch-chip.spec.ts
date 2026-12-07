@@ -103,7 +103,6 @@ describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
   ) {
     const controller = {
       snapshot: { earlier: { tasks: true } },
-      legacyBranchListWaiting: () => false,
       branchMenu: vi.fn(() => [
         { id: 'b', name: '调价', state: 'local', unpushed: 2, fetched: true },
         // 移交来的分支（ADMIN-US-254 AC#4）带上一任所有者
@@ -230,7 +229,6 @@ describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
     let finish: () => void = () => undefined;
     const controller = {
       snapshot: { earlier: { tasks: true } },
-      legacyBranchListWaiting: () => false,
       branchMenu: () => [{ id: 'b', name: '调价', state: 'local', unpushed: 2, fetched: true }],
       switchBranch: vi.fn(
         () =>
@@ -306,7 +304,6 @@ describe('D-28：分支菜单承接实体页上方旧面板里的上下文条、
   function menuFor(branch: SyncBranch, options: { canPush?: boolean; online?: boolean } = {}) {
     const controller = {
       snapshot: { earlier: { tasks: false } },
-      legacyBranchListWaiting: () => false,
       branchMenu: vi.fn(() => [{ id: 'b', name: '调价', state: 'local', unpushed: branch.unpushed, fetched: true }]),
       switchBranch: vi.fn(async () => undefined),
       fork: vi.fn(async () => undefined),
@@ -442,7 +439,6 @@ describe('新建分支：把已推送分支上的修改带过去（ADMIN-US-273�
   function dialogFor(blocked: string | null, createBranch: () => Promise<void> = async () => undefined) {
     const controller = {
       snapshot: { earlier: { tasks: false } },
-      legacyBranchListWaiting: () => false,
       branchMenu: () => [],
       unsavedInput: false,
       carryBlocker: vi.fn(() => blocked),
@@ -536,7 +532,6 @@ describe('分支菜单里的主动作（ADMIN-US-262）', () => {
     const listeners = new Set<() => void>();
     const controller = {
       snapshot: { earlier: { tasks: false } },
-      legacyBranchListWaiting: () => false,
       branchMenu: vi.fn(() => [{ id: 'b', name: '调价', state: 'pushed', unpushed: 0, fetched: true }]),
       failure: vi.fn(async () => undefined)
     };
@@ -596,7 +591,6 @@ describe('离线时的芯片下拉（ADMIN-US-252 AC#2）', () => {
     };
     const controller = {
       snapshot: null,
-      legacyBranchListWaiting: () => false,
       branchMenu: vi.fn(() => [
         { id: 'p', name: '盘点', state: 'local', unpushed: 2, fetched: true },
         { id: 'a', name: '甲', state: 'pushed', unpushed: 1, fetched: true },
@@ -654,7 +648,6 @@ describe('离线时的芯片下拉（ADMIN-US-252 AC#2）', () => {
   it('此设备上已锁定的分支（退出账号时锁定、还没联网重新验证）：离线时保留、停用、可聚焦并写明要联网重新验证身份，点了不切换；联网后照常可点；离线说明随菜单的描述读出', async () => {
     const controller = {
       snapshot: null,
-      legacyBranchListWaiting: () => false,
       branchMenu: vi.fn(() => [
         { id: 'p', name: '盘点', state: 'local', unpushed: 0, fetched: true },
         { id: 'a', name: '甲', state: 'pushed', unpushed: 0, fetched: true, locked: true }
@@ -712,7 +705,6 @@ describe('分支菜单里的更新分支（ADMIN-US-256）', () => {
   function menuWith(branch: SyncBranch, updateBranch = vi.fn(async () => undefined)) {
     const controller = {
       snapshot: { earlier: { tasks: false } },
-      legacyBranchListWaiting: () => false,
       branchMenu: vi.fn(() => [
         { id: 'b', name: '调价', state: branch.state, unpushed: branch.unpushed, fetched: true }
       ]),
@@ -776,7 +768,6 @@ describe('分支菜单：已被接替的分支与更新前的历史（ADMIN-US-2
     const priorHistory = vi.fn();
     const controller = {
       snapshot: { earlier: { tasks: false }, tasks },
-      legacyBranchListWaiting: () => false,
       branchMenu: vi.fn(() => [
         { id: branch.id, name: '调价', state: branch.state, unpushed: branch.unpushed, fetched: true }
       ]),

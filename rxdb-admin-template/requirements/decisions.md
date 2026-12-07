@@ -312,3 +312,9 @@ D-29 修订：备份文件恢复的取舍已定（不提供，见 D-29 第 3 项
 
 - 修订或取代：本轮内各故事 AC 里的三端判定（按第 1 项读）；ADMIN-US-225 AC#7 的三端比对在本轮不作为放行条件；收口计划「工作方式」里「受影响用例的三端全栈运行（中文与英文）」改为只跑 React。
 - 理由：用例时间约减到三分之一，收口预计从 3～5 天缩到 2～3 天；Angular 与 Vue 的宿主代码不删，之后补验即可恢复三端放行。
+
+## D-31：首发无需旧版本升级
+
+2026-12-07 产品负责人确认产品尚未上线。首发按当前格式创建工作台与本机记录。预演版本的任务账本、全局待确认请求与原位置迁移退出交付范围，旧记录的自动转换代码随之移除。原方案见 [ADMIN-US-251](archive/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md) 与 [ADMIN-US-274](archive/collaboration/ADMIN-US-274-upgrade-convert-local-ledger-pending.md)。
+
+当前版本的离线重开、分支与未推送修改恢复、待确认请求、首次载入续传依照 ADMIN-US-249、252、232、239 验收。

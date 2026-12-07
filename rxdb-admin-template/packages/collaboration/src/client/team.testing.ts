@@ -513,7 +513,7 @@ function firstParentsIn(commits: ReadonlyMap<string, CommitExchangeRecord>, head
 }
 
 /**
- * 升级前的团队库里一个任务的平台分支（ADMIN-US-251）：照旧版本打开任务的做法造出来，不经新版本的进入与取回——先把主干镜像
+ * 为缺失本机记录的恢复用例直接构建团队库里的分支（ADMIN-US-249）。先把主干镜像
  * 跟到云端主干头，再在任务的共同起点建 `task/<云端标识>/<随机后缀>`、切过去，导入任务在云端已有的版本（提交标识、父链与作者
  * 与云端一致）。结束时停在这条分支上，之后写入的记录进它的工作树。真实库与内存桩都能用。
  * @param database - 团队库
@@ -521,7 +521,7 @@ function firstParentsIn(commits: ReadonlyMap<string, CommitExchangeRecord>, head
  * @param download - 下发接口
  * @returns 平台分支标识
  */
-export async function legacyTaskBranch(
+export async function seedTaskBranch(
   database: TeamDatabase,
   task: Pick<RemoteTask, 'id' | 'base'>,
   download: ExchangeDownload

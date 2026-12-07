@@ -19,9 +19,7 @@ import { mainActionLabels, mainActionReasonText, runMainAction } from './main-ac
 import { workbenchPath } from './space-directory.js';
 import { focusOpenForm } from './space-leave.js';
 import type { SpaceAccessState, SyncBranch, SyncBranchState, SyncMainAction, SyncWorkbench } from './sync-workbench.js';
-import { unclaimedLegacyReason } from './team-tasks.js';
 import { tx, useTranslation, type Translate } from './translate.js';
-import { downloadUnpushed } from './unpushed-export.js';
 
 /** 挂载顶栏分支芯片的选项；约定同顶栏账号菜单（`mountAccount`）。 */
 export interface BranchChipOptions {
@@ -215,7 +213,6 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
     // 已被接替（ADMIN-US-256 步骤三）：说明另写（不能再推送、修改的两条出路），不写落后说明——拉取后跟到更新后的分支，不在这条上合并主干
     const notes = [
       offline ? offlineNote() : null,
-      offline && controller.legacyBranchListWaiting() ? legacyOfflineNote() : null,
       branch.state === 'succeeded' ? succeededContext(branch) : branchContext(branch),
       branch.state === 'succeeded' ? null : branchBehind(branch, canPush())
     ].filter(note => !!note);
@@ -234,17 +231,9 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
     // 分支菜单只列进行中的分支（ADMIN-US-253）：已合并、已归档的在分支页的「已归档」分区；已合并而还留着未推送修改的、当前所在的照列
     const active = controller
       .branchMenu()
-      .filter(
-        entry =>
-          entry.state !== 'merged' ||
-          entry.unpushed ||
-          entry.id === branch.id ||
-          entry.countPending ||
-          entry.unclaimedCopies
-      );
+      .filter(entry => entry.state !== 'merged' || entry.unpushed || entry.id === branch.id);
     for (const entry of active) {
-      const blocked =
-        (entry.unclaimedCopies ? tx(unclaimedLegacyReason) : '') || (offline ? offlineBlock(entry) : '') || busy;
+      const blocked = (offline ? offlineBlock(entry) : '') || busy;
       list.append(
         item(label(entry), entry.id, entry.state, entry.id === branch.id, blocked, () =>
           act(c => c.switchBranch(entry.id, branch.unpushed))
@@ -275,21 +264,6 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
             forkDialog(controller, work => act(async () => void (await work())));
           },
           'branch-fork'
-        )
-      );
-    if (active.some(entry => entry.unclaimedCopies))
-      list.append(
-        item(
-          '导出未认领分支的修改',
-          'export-legacy',
-          '',
-          false,
-          busy,
-          () =>
-            act(async controller => {
-              downloadUnpushed(await controller.exportLegacyChanges(), controller.schema());
-            }),
-          'branch-export-legacy'
         )
       );
     const main = workbench.state.mainAction;
@@ -508,12 +482,6 @@ function offlineNote(): HTMLElement {
   return note;
 }
 
-function legacyOfflineNote(): HTMLElement {
-  const note = element('p', '联网后恢复旧分支列表', 'text-sm');
-  note.dataset['testid'] = 'branch-menu-legacy-offline';
-  return note;
-}
-
 /**
  * 离线时点不了的一条分支的原因（ADMIN-US-252 AC#2）：此设备没有取回的要联网取回；此设备上已锁定的（退出账号时锁定、还没联网重新验证）
  * 要联网重新验证身份。能离线打开时为空串。
@@ -526,9 +494,7 @@ function offlineBlock(entry: BranchMenuItem): string {
 /** 下拉里一条分支的文字：名称（用户内容）、状态、未推送条数、「未取回」与「移交自某人」。 */
 function label(entry: BranchMenuItem): HTMLElement {
   const parts = [tx(stateLabels[entry.state])];
-  if (entry.unclaimedCopies) parts.push(tx('{v0} 份未认领副本', { v0: entry.unclaimedCopies }));
-  else if (entry.countPending) parts.push(tx('未核对'));
-  else if (entry.unpushed) parts.push(tx('未推送 {v0}', { v0: entry.unpushed }));
+  if (entry.unpushed) parts.push(tx('未推送 {v0}', { v0: entry.unpushed }));
   if (!entry.fetched) parts.push(tx('未取回'));
   // 移交来的分支（ADMIN-US-254 AC#4）：写明移交自谁
   if (entry.transferredFrom !== undefined) parts.push(tx('移交自 {v0}', { v0: entry.transferredFrom }));

@@ -57,7 +57,7 @@ capabilities: [rxdb:US-306, rxdb:US-308, rxdb:US-314, rxdb:US-545]
 - 上下文区里阶段 1 保留的三个旧入口（创建或查看变更请求、另存为新分支、放弃修改）：由 ADMIN-US-238 挂入，分别由 [ADMIN-US-262](ADMIN-US-262-one-step-submit-request-merge.md)、[ADMIN-US-232](ADMIN-US-232-needs-attention-divergence-uncertain-session.md)、[ADMIN-US-231](ADMIN-US-231-sync-center.md) 接替；本故事不改它们的行为
 - 「未推送 n 项，只存在于此设备」的常驻标识、导出与退出拦截（[ADMIN-US-234](ADMIN-US-234-device-only-content-protection.md)）；本故事的芯片与上下文条给它留位置
 - 已合并分支上未推送修改的搬迁（[ADMIN-US-235](ADMIN-US-235-after-merge-local-landing.md)）
-- 云端存量分支与变更请求在升级后的呈现（[ADMIN-US-251](ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)）；离线场景的验收（[ADMIN-US-252](ADMIN-US-252-offline-start.md)）
+- 离线场景的验收（[ADMIN-US-252](ADMIN-US-252-offline-start.md)）
 - 为另一条分支开独立编辑位（[ADMIN-US-260](ADMIN-US-260-worktree-parallel-editing-management.md)）
 - 以同事的分支或自己的另一条分支为起点建分支：不提供，起点只能是主干（C09）
 - 新建分支时把已登记分支上的未推送修改带到新分支（[ADMIN-US-273](ADMIN-US-273-carry-pushed-branch-changes-to-new-branch.md)）；本故事里这个选项停用并写明原因
@@ -144,7 +144,7 @@ A、B、C、D 四个阶段都是当前承诺，可以分开合入，每个阶段
 
 **本机分支记录**
 
-- 沿用 `client/task-ledger.ts` 的条目（`TaskEntry`），语义按下表调整；「是否已登记」与待确认上传里的登记信息由 ADMIN-US-229 增加，空间级的验证时间与锁定由 ADMIN-US-237 增加。升级前的旧记录不转换（ADMIN-US-251）；旧记录的逐条转换归价值待证的 [ADMIN-US-274](ADMIN-US-274-upgrade-convert-local-ledger-pending.md)。
+- 沿用 `client/task-ledger.ts` 的条目（`TaskEntry`），语义按下表调整；「是否已登记」与待确认上传里的登记信息由 ADMIN-US-229 增加，空间级的验证时间与锁定由 ADMIN-US-237 增加。
 
 | 字段                   | 今天                           | 本故事之后                                                                               |
 | ---------------------- | ------------------------------ | ---------------------------------------------------------------------------------------- |
@@ -290,7 +290,7 @@ A、B、C、D 四个阶段都是当前承诺，可以分开合入，每个阶段
 - 同批：[ADMIN-US-250 本机一致性保护：多标签页、切换与拉取期间不写错分支、撤销边界](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（独占段、遮罩、清撤销栈）。不写进 dependsOn：250 的跟随与位置自检要用本故事的芯片与进入步骤，已声明 250 → 249，反向再加一条边即成环；本故事的切换、新建与取回要用的独占段在 250 的步骤一交付，两条同在阶段 1 交付。
 - 同批：[ADMIN-US-229 顶栏显式推送](ADMIN-US-229-explicit-push.md)（云端登记）、[ADMIN-US-230 顶栏显式拉取：主干落地并立即可见](ADMIN-US-230-explicit-pull-visible.md)（落后数、工作分支的重建）、[ADMIN-US-237 进入共享工作台、路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)（进入工作台、解锁）
 - 旧故事：[ADMIN-US-205 任务草稿与连续编辑](ADMIN-US-205-task-draft-continuous-editing.md)（AC#2、AC#4、AC#7 由本故事接替）、[ADMIN-US-221 团队任务草稿落在 RxDB 工作树](ADMIN-US-221-task-drafts-on-working-tree.md)（AC#6 由本故事接替）、[ADMIN-US-206 草稿云同步、跨设备续作与离线恢复](ADMIN-US-206-draft-sync-offline-recovery.md)（取回分支沿用其 AC#2 的行为）
-- 后续：[ADMIN-US-273 新建分支时带走已推送分支上的未推送修改](ADMIN-US-273-carry-pushed-branch-changes-to-new-branch.md)、[ADMIN-US-251 升级后存量分支与变更请求照常可用](ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)、[ADMIN-US-252 离线开工](ADMIN-US-252-offline-start.md)、[ADMIN-US-253 分支管理](ADMIN-US-253-branch-management.md)（「已合并」分组下线、删除仅在此设备的分支）、[ADMIN-US-235 合并之后的本机落地](ADMIN-US-235-after-merge-local-landing.md)、[ADMIN-US-262 一步送审与请求合并](ADMIN-US-262-one-step-submit-request-merge.md)（分支菜单里的送审、请求合并与合并到主干）
+- 后续：[ADMIN-US-273 新建分支时带走已推送分支上的未推送修改](ADMIN-US-273-carry-pushed-branch-changes-to-new-branch.md)、[ADMIN-US-252 离线开工](ADMIN-US-252-offline-start.md)、[ADMIN-US-253 分支管理](ADMIN-US-253-branch-management.md)（「已合并」分组下线、删除仅在此设备的分支）、[ADMIN-US-235 合并之后的本机落地](ADMIN-US-235-after-merge-local-landing.md)、[ADMIN-US-262 一步送审与请求合并](ADMIN-US-262-one-step-submit-request-merge.md)（分支菜单里的送审、请求合并与合并到主干）
 - 相邻：[ADMIN-US-234 只在此设备的内容：退出拦截、导出与移除](ADMIN-US-234-device-only-content-protection.md)（「未推送 n 项，只存在于此设备」的标识）、[ADMIN-US-231「我的修改」页](ADMIN-US-231-sync-center.md)（放弃修改的新入口）、[ADMIN-US-232 需要处理：分叉、结果不确定与会话过期](ADMIN-US-232-needs-attention-divergence-uncertain-session.md)（待确认上传的处置）、[ADMIN-US-260 工作树：为另一条分支开独立编辑位并集中管理](ADMIN-US-260-worktree-parallel-editing-management.md)（本机记录按条目分键）
 - 验证：[ADMIN-US-226 阶段 0 技术验证与平台缺口立项](ADMIN-US-226-tech-validation-platform-gap-stories.md)
 - 平台能力：[US-306 工作树与提交操作](../../../../requirements/stories/collaboration/US-306-working-tree-commits.md)

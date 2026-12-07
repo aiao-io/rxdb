@@ -5,7 +5,7 @@
  */
 export const collaborationEnglish: Record<string, string> = {
   '批准所针对的预览 {v0}': 'Approved preview {v0}',
-  '工作台已开启保留批准，主干前进后本次批准可能继续有效': 'This workspace keeps eligible approvals when main advances',
+  '工作台已开启保留批准，主干前进后本次批准可能继续有效': 'This workbench keeps eligible approvals when main advances',
   '{v0} 的批准沿用自预览 {v1}': '{v0}’s approval carried forward from preview {v1}',
   '沿用预览 {v1} 上的批准，以预览 {v2} 合并变更请求 {v0}': 'Merged change request {v0} using preview {v2}, with approvals carried from {v1}',
   '修改了主干保护，并开启保留批准': 'Changed main protection and enabled approval retention',
@@ -711,11 +711,6 @@ export const collaborationEnglish: Record<string, string> = {
   已推送: 'Pushed',
   审核中: 'In review',
   '未推送 {v0}': 'Unpushed {v0}',
-  未核对: 'Not checked',
-  联网后恢复旧分支列表: 'Connect to restore the legacy branch list',
-  '本机有多份未认领的分支，请先导出修改': 'Export your changes from the unclaimed copies on this device first',
-  导出未认领分支的修改: 'Export changes from unclaimed branches',
-  '{v0} 份未认领副本': '{v0} unclaimed copies',
   '落后 {v0}': 'Behind {v0}',
   // 芯片的可访问名称（WCAG 2.5.3）：可见文字「Unpushed {v0}」「Behind {v0}」须原样出现在名称里，单位只能接在后面
   '未推送 {v0} 条记录': 'Unpushed {v0} records',

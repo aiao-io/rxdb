@@ -92,6 +92,19 @@ const manual = (actorId: string): Pick<CandidateSummary, 'id' | 'resolutions' | 
 });
 
 describe('沿用批准仍受当前资格约束（ADMIN-US-264）', () => {
+  it('两级审批的第一人沿用后仍占第一阶段，重新生成独立基准时两级均归零', () => {
+    const configured = { ...policy(stage('one', ['yi']), stage('two', ['geng'], ['one'])), keepApprovals: true };
+    const first = review('yi', 'approve', 1, { candidateId: 'initial' });
+    const refreshed = { id: 'next', approvalBaseId: 'initial' };
+    const bases = { initial: {} };
+    const count = (reviews: Review[], candidate: Pick<CandidateSummary, 'id' | 'approvalBaseId'>) =>
+      stageAssignment(configured, members, reviews, pr, candidate, () => null, bases).stages.map(stage => stage.approved);
+    expect(count([first], refreshed)).toEqual([1, 0]);
+    const second = review('geng', 'approve', 1, { candidateId: 'next' });
+    expect(count([first, second], refreshed)).toEqual([1, 1]);
+    expect(count([first, second], { id: 'independent' })).toEqual([0, 0]);
+  });
+
   it('同一批准基准计入一次，授权代次、当前排除名单与关掉开关都会取消计入', () => {
     const configured = { ...policy(stage('review')), keepApprovals: true };
     const next = { id: 'third', approvalBaseId: 'first' };

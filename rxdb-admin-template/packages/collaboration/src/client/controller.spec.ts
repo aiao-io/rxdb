@@ -37,7 +37,7 @@ import { autoRetryWindowMs, pendingPrefix, TaskLedger, type Context } from './ta
 import type { TeamScope } from './team-database.js';
 import { memoryDownload } from './team-server.testing.js';
 import { sharedBranchId, type SpaceCoordinator } from './team-tasks.js';
-import { accountHub, legacyTaskBranch, memoryStorage, MemoryTeamDatabase } from './team.testing.js';
+import { accountHub, seedTaskBranch, memoryStorage, MemoryTeamDatabase } from './team.testing.js';
 import { testPointsKey } from './test-points.js';
 import { teamPageOf, teamSummary } from './view.testing.js';
 vi.mock('@supabase/supabase-js', () => ({ createClient: vi.fn() }));
@@ -550,50 +550,6 @@ describe('client concurrency and recovery', () => {
     expect(seen[0]).toEqual({ task: null, closed: false });
     expect(database.closed).toBe(true);
     expect(controller.user).toBeNull();
-  });
-
-  it('升级时把旧评论请求按原幂等键迁移，刷新后只出现一次（ADMIN-US-274 AC#4）', async () => {
-    const { controller } = await setup();
-    const key = `admin-collaboration-pending:${controller.user!.id}`;
-    const command = { type: 'reply', threadId: 'thread', body: '原评论', mentions: [], operationId: 'old-op' };
-    const createdAt = Date.now();
-    sessionStorage.setItem(key, JSON.stringify({ workspace: controller.workspace, command, createdAt }));
-    await controller.refresh(true);
-    expect(sessionStorage.getItem(key)).toBeNull();
-    expect(controller.pendingRequests()).toEqual([
-      expect.objectContaining({ type: 'reply', branchId: null, operationId: 'old-op', createdAt })
-    ]);
-    await controller.refresh(true);
-    expect(controller.pendingRequests()).toHaveLength(1);
-    const send = vi.spyOn(controller.api, 'command').mockResolvedValue({ policyVersion: 2 });
-    await controller.run({ type: 'policy', stages: [], expectedVersion: 1 }, 'new-op');
-    expect(send.mock.calls.map(([, sent]) => sent.operationId)).toEqual(['new-op']);
-    expect(controller.pendingRequests()).toHaveLength(1);
-  });
-
-  it('升级时把旧合并请求归给投影中的来源分支，下一次命令核对原幂等键（ADMIN-US-274 AC#3）', async () => {
-    const { controller } = await setup();
-    const pr: PullRequest = { id: 'legacy-pr', taskId: 'task', authorId: 'alice', title: '甲', description: '',
-      target: 'shared', status: 'review', revision: 1, candidateId: 'candidate', subscribers: [], autoMerge: null };
-    const snapshot = { ...controller.snapshot!, prs: [pr] };
-    vi.mocked(controller.reader.team).mockResolvedValue(teamPageOf(snapshot));
-    const key = `admin-collaboration-pending:${controller.user!.id}`;
-    const command = { type: 'merge', prId: 'legacy-pr', candidateId: 'candidate', expectedSource: root, expectedTarget: root, operationId: 'old-merge' };
-    sessionStorage.setItem(key, JSON.stringify({ workspace: controller.workspace, command, createdAt: Date.now() }));
-    await controller.refresh(true);
-    expect(controller.reader.team).toHaveBeenLastCalledWith(
-      controller.workspace,
-      'alice',
-      expect.objectContaining({ prIds: ['legacy-pr'] })
-    );
-    expect(sessionStorage.getItem(key)).toBeNull();
-    expect(controller.pendingRequests()).toEqual([
-      expect.objectContaining({ type: 'merge', branchId: 'task', branchName: 'Task', operationId: 'old-merge' })
-    ]);
-    const send = vi.spyOn(controller.api, 'command').mockResolvedValue({});
-    await controller.run({ type: 'rename_task', taskId: 'task', name: '甲', expectedRevision: 0 }, 'new-rename');
-    expect(controller.reader.receipt).toHaveBeenCalledWith(controller.workspace, 'old-merge');
-    expect(send.mock.calls.map(([, sent]) => sent.operationId)).toEqual(['new-rename']);
   });
 
   it('accepts an invitation without reading the members-only receipt before membership exists', async () => {
@@ -1686,7 +1642,7 @@ describe('进入空间即开库（ADMIN-US-237）', () => {
       { limit: 100 }
     );
   });
-  it('升级前停着的旧任务分支在本人最近一窗之外：按标识带进团队页再定位置，记为已登记、名称取云端，不当作「找回的修改」；之后的重读一直带着它（ADMIN-US-251）', async () => {
+  it('当前分支的本机记录缺失且不在本人最近一窗：按标识查回登记状态和名称，后续重读保留这条分支（ADMIN-US-249）', async () => {
     const { controller, space, database, ledger } = await setup();
     ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
     space.state.tasks['old'] = {
@@ -1712,7 +1668,7 @@ describe('进入空间即开库（ADMIN-US-237）', () => {
       const page = teamPageOf(teamSummary(space.state, alice));
       return { ...page, tasks: page.tasks.filter(task => task.id !== 'old' || window.taskIds.includes('old')) };
     });
-    const branchId = await legacyTaskBranch(database, space.state.tasks['old'], memoryDownload(space));
+    const branchId = await seedTaskBranch(database, space.state.tasks['old'], memoryDownload(space));
     database.edit('旧版本里没推送的修改');
     await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
     expect(controller.task).toMatchObject({

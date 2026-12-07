@@ -4,16 +4,20 @@
 
 ## 状态汇总
 
+总数按 `stories/` 中的故事统计。已归档的首发前升级故事见 [D-31](decisions.md#d-31首发无需旧版本升级)。
+
 | 状态           | 数量 |
 | -------------- | ---: |
-| ✅ Done        |   74 |
-| 🚧 In Progress |    0 |
+| ✅ Done        |   72 |
+| 🚧 In Progress |    1 |
 | 👀 In Review   |    0 |
-| 📝 Backlog     |    2 |
+| 📝 Backlog     |    1 |
 | 🚫 Blocked     |    5 |
-| **合计**       |   81 |
+| **合计**       |   79 |
 
-## 进行中（0 条）
+## 进行中（1 条）
+
+- [ADMIN-US-264 主干无冲突前进时保留已有批准（空间开关）](stories/collaboration/ADMIN-US-264-keep-approvals-on-clean-advance.md) 三端主要场景已验证，继续补齐边界用例与独立复核（✅ 1 / ⚠️ 7 / ⬜ 0）
 
 ## 待评审（0 条）
 
@@ -103,7 +107,6 @@
 
 - ✅ [ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)
 - ✅ [ADMIN-US-250 本机一致性保护：多标签页、切换与拉取期间不写错分支、撤销边界](stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)
-- ✅ [ADMIN-US-251 升级后存量分支与变更请求照常可用](stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)
 - ✅ [ADMIN-US-252 离线开工](stories/collaboration/ADMIN-US-252-offline-start.md)
 - ✅ [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)
 - ✅ [ADMIN-US-254 团队分支：看见同事在改什么，并能移交](stories/collaboration/ADMIN-US-254-team-branches-transfer.md)
@@ -113,14 +116,13 @@
 - ✅ [ADMIN-US-258 版本历史、对比与恢复](stories/collaboration/ADMIN-US-258-version-history-compare-restore.md)
 - 🚫 [ADMIN-US-260 工作树：为另一条分支开独立编辑位并集中管理](stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)（V10 与 US-241 的浏览器验收已通过，待平台准入评审）
 - ✅ [ADMIN-US-273 新建分支时带走已推送分支上的未推送修改](stories/collaboration/ADMIN-US-273-carry-pushed-branch-changes-to-new-branch.md)
-- ✅ [ADMIN-US-274 升级不丢本机工作：旧记录转换与待确认请求](stories/collaboration/ADMIN-US-274-upgrade-convert-local-ledger-pending.md)
 
 ### ADMIN-EPIC-009 主干保护与审核精简
 
 - 🚫 [ADMIN-US-261 直接推送到主干](stories/collaboration/ADMIN-US-261-direct-push-to-main.md)（Blocked：D-25 不交付，一键合并并入 ADMIN-US-262）
 - ✅ [ADMIN-US-262 一步送审与请求合并](stories/collaboration/ADMIN-US-262-one-step-submit-request-merge.md)
 - ✅ [ADMIN-US-263 审核一屏完成：合并条件清单、批准并合并与自动合并](stories/collaboration/ADMIN-US-263-single-screen-review-merge-checklist.md)
-- ⬜ [ADMIN-US-264 主干无冲突前进时保留已有批准（空间开关）](stories/collaboration/ADMIN-US-264-keep-approvals-on-clean-advance.md)（价值待证）
+- 🚧 [ADMIN-US-264 主干无冲突前进时保留已有批准（空间开关）](stories/collaboration/ADMIN-US-264-keep-approvals-on-clean-advance.md)
 - ✅ [ADMIN-US-275 压缩合并：每次合并在主干上只留一个单父版本](stories/collaboration/ADMIN-US-275-squash-merge-single-parent-main.md)
 - ✅ [ADMIN-US-265 变更请求收件箱、通知与在线成员进入外壳](stories/collaboration/ADMIN-US-265-review-inbox-notifications-presence-in-shell.md)
 

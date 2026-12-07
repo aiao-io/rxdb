@@ -41,7 +41,6 @@ import {
   readMain,
   type CarryEntry
 } from './carry.js';
-import { damagedLegacyLedger, migrateLegacyTaskLedger } from './legacy-task-ledger.js';
 import {
   planRestore,
   reloadRecords,
@@ -87,7 +86,6 @@ import {
 import type { RecordChange, TeamDatabase, TeamScope, TreeLogEntry, TreeStatus } from './team-database.js';
 import { injectedOutcome, reachTestPoint, testLimit } from './test-points.js';
 import { tx } from './translate.js';
-import type { ExportBranch } from './unpushed-export.js';
 import { writeOrder } from './write-order.js';
 
 /** 打开团队库的函数：生产里是 `scope => openTeamDatabase(应用的工厂, scope, 身份, 全局会话)`，单测里交出内存桩。 */
@@ -279,11 +277,6 @@ export class TeamTasks {
   private readonly unlocked = new Set<string>();
   private generation = 0;
   private current?: TeamDatabase;
-  /** 无法在同一工作台自动认领的旧平台分支。 */
-  private unclaimedLegacy?: {
-    readonly scope: TeamScope;
-    readonly candidates: ReadonlyMap<string, { readonly task: RemoteTask; readonly branches: readonly string[] }>;
-  };
   /** 放开当前库的「库开着」锁（{@link SpaceLock.holdOpen}，ADMIN-US-234 AC#6）：关库之后调用。 */
   private releaseOpen?: () => void;
   private queue: Promise<unknown> = Promise.resolve();
@@ -360,7 +353,6 @@ export class TeamTasks {
   /** 以某个用户登录；换用户时先按退出处理（锁定原用户的任务、关库）。 */
   async login(userId: string): Promise<void> {
     if (this.userId && this.userId !== userId) await this.logout();
-    migrateLegacyTaskLedger(this.ledger, userId);
     this.userId = userId;
   }
   /** 退出：锁定该用户账本里的全部任务，清空解锁状态并关闭团队库；团队库里的数据保留。 */
@@ -377,7 +369,6 @@ export class TeamTasks {
   dispose(): void {
     this.userId = null;
     this.unlocked.clear();
-    this.unclaimedLegacy = undefined;
     this.generation++;
     this.closeSpace();
     void this.detach();
@@ -393,12 +384,6 @@ export class TeamTasks {
     entries.forEach(entry => this.unlocked.add(contextKey(entry.context)));
     return entries;
   }
-  /** 旧账本已确认过的分支仍需用打开的团队库核对。 */
-  hasOfflineLegacyBranches(scope: TeamScope): boolean {
-    return this.entriesOf(scope).some(
-      entry => entry.legacyCountPending && this.unlocked.has(contextKey(entry.context))
-    );
-  }
   /** 任务必须属于当前用户、已在本会话解锁，且纪元未变，否则按已锁定拒绝。 */
   assert(context: Context, epoch = this.generation): void {
     demand(
@@ -411,7 +396,7 @@ export class TeamTasks {
    * 进入空间（ADMIN-US-237）：打开这个空间的团队库（持有查看权的成员都会进来）；此设备还没完成首次载入时把主干载入
    * 本机主干镜像，逐页导入，最后一页导入成功之后才记下「已载入完成」。之后再进入不再下载，只由用户点拉取（C07）。
    * 中途失败时不记标记，下次进入按首次处理，已导入的版本不重下（以本机主干头为已知版本）。载入在主干镜像上导入，结束（含中途失败）
-   * 时切回载入前激活的分支：升级前停着的旧任务分支由之后的定位置找回（ADMIN-US-251），不在这里丢掉位置。载入前的分支切到主干镜像之前
+   * 时切回载入前激活的分支，再由定位置恢复工作状态。载入前的分支切到主干镜像之前
    * 就记进本机记录、切回之后清除：载入途中标签页被关或崩溃（收尾没有执行、库停在主干镜像上）时，下次进入续完载入之后据它切回那条分支。
    *
    * 进度（ADMIN-US-239）：开始时报一次（已载入的数量取本机记录，总数未知），之后每导入一页报一次，总数是「这一页之前已载入的 +
@@ -427,7 +412,7 @@ export class TeamTasks {
     scope: TeamScope,
     download: ExchangeDownload,
     onProgress?: (progress: SpaceLoadProgress) => void,
-    options: { readonly resume?: boolean; readonly offline?: boolean } = {}
+    options: { readonly resume?: boolean } = {}
   ): Promise<{ readonly firstLoad: boolean }> {
     let waited = false;
     // 排队的独占段（ADMIN-US-250 AC#14）：两个标签页同时首次进入时只有一页下载，另一页等它结束、读到已载入的标记
@@ -437,7 +422,6 @@ export class TeamTasks {
       async () => {
         const database = await this.attach(scope);
         if (this.ledger.spaceLoaded(scope)) return { firstLoad: false };
-        if (options.offline) return this.enterLegacyOffline(database, scope);
         const progress = this.ledger.spaceLoadProgress(scope);
         // 等过锁、而载入停在中途：另一个标签页载到一半中断了，等用户点重试
         demand(options.resume || !waited || progress === null, 'network', '另一个标签页的首次载入已中断');
@@ -448,7 +432,7 @@ export class TeamTasks {
           onProgress?.(progress);
         };
         report(null);
-        // 载入前激活的分支（ADMIN-US-251：升级前停着的旧任务分支）：载入完（或中途失败）切回它，位置由之后的定位置决定
+        // 载入完或中途失败后切回载入前激活的分支，再由定位置恢复工作状态
         const current = await database.currentBranch();
         const origin = await this.loadOrigin(database, scope, current);
         if (current !== sharedBranchId) await database.switchBranch(sharedBranchId);
@@ -488,7 +472,6 @@ export class TeamTasks {
    */
   async release(): Promise<void> {
     this.unlocked.clear();
-    this.unclaimedLegacy = undefined;
     this.generation++;
     this.closeSpace();
     await this.detach();
@@ -509,7 +492,6 @@ export class TeamTasks {
    */
   prepare(context: Context, task: RemoteTask, download: ExchangeDownload): Promise<TaskView> {
     demand(context.userId === this.userId, 'locked', '账号不匹配');
-    demand(!this.unclaimedLegacyCount(scopeOf(context), context.taskId), 'conflict', unclaimedLegacyReason);
     const epoch = this.generation;
     const current = (): void => {
       demand(epoch === this.generation && context.userId === this.userId, 'cancelled', '上下文已切换');
@@ -523,9 +505,7 @@ export class TeamTasks {
         await database.switchBranch(existing.branchId);
       }
       current();
-      if (entry.legacyCountPending) await this.countLegacyBranch(database, entry, task.head);
-      current();
-      this.ledger.write(context, previous => ({ ...(previous ?? entry), locked: false, verifiedAt: Date.now() }));
+      this.ledger.write(context, () => ({ ...entry, locked: false, verifiedAt: Date.now() }));
       this.unlocked.add(contextKey(context));
       return this.read(database, context);
     });
@@ -537,7 +517,7 @@ export class TeamTasks {
    * @param options.verified 身份刚联网确认过（默认）；离线进入时为 false，已命名的分支要在本会话解锁过（离线冷启动）才能停上去，
    *   退出时锁定的分支要等联网重新验证。
    * @param options.editable 有编辑权（默认）；没有时只停在未命名的「主干」位置，不停在自己以前的分支上（ADMIN-US-249 AC#11）。
-   * @param options.remote 云端登记的、我的分支（空间页投影）：找回的分支是其中一条时记为已登记（ADMIN-US-251）；默认没有。
+   * @param options.remote 云端登记的、我的分支（空间页投影）：找回的分支是其中一条时记为已登记（ADMIN-US-249）；默认没有。
    */
   locate(
     scope: TeamScope,
@@ -570,17 +550,12 @@ export class TeamTasks {
         const { entryCount } = await database.tree.status();
         if (current === sharedBranchId && entryCount)
           throw new CollaborationError('mirror-dirty', '本机副本需要修复，修改没有丢', { entryCount });
-        current = await this.resumeInterruptedPull(database, scope, current, this.entriesOf(scope), existing);
-        if (verified) this.recoverDamagedLedger(scope, existing, remote);
-        const legacy = await this.recountLegacyBranches(database, scope, current, verified, existing, remote);
-        current = legacy.branchId;
         const mine = this.entriesOf(scope);
-        const here = legacy.mergedClean ? undefined : mine.find(item => item.branchId === current);
+        current = await this.resumeInterruptedPull(database, scope, current, mine, existing);
+        const here = mine.find(item => item.branchId === current);
         const entry =
           (here && (editable || here.nameSource === 'unnamed') ? here : undefined) ??
-          (editable && !this.unclaimedLegacyHas(scope, current) ?
-            await this.recover(database, scope, current, remote)
-          : undefined) ??
+          (editable ? await this.recover(database, scope, current, remote) : undefined) ??
           mine.find(item => item.nameSource === 'unnamed') ??
           (await this.createWorkingBranch(database, scope, '', 'unnamed'));
         demand(
@@ -593,36 +568,6 @@ export class TeamTasks {
       true
     );
   }
-  /** 一条云端分支上有几份无法认领的本机副本。 */
-  unclaimedLegacyCount(scope: TeamScope, taskId: string): number {
-    return this.unclaimedFor(scope)?.get(taskId)?.branches.length ?? 0;
-  }
-
-  /** 逐份读出无法认领的修改，导出后恢复原位置。 */
-  exportLegacyChanges(scope: TeamScope): Promise<ExportBranch[]> {
-    demand(scope.userId === this.userId, 'locked', '账号不匹配');
-    return this.inspected(scope, 'switch', async () => {
-      const database = this.databaseOf(scope);
-      const origin = await database.currentBranch();
-      const changes: ExportBranch[] = [];
-      try {
-        for (const { task, branches } of this.unclaimedFor(scope)?.values() ?? []) {
-          for (const branchId of branches) {
-            await database.switchBranch(branchId);
-            const entry = await legacyConfirmedEntry(database, legacyRecoveredEntry(scope, task, branchId), task.head);
-            changes.push({
-              name: `${task.name} (${branchId})`,
-              rows: foldPending(await unpushedUnits(database, entry))
-            });
-          }
-        }
-        return changes;
-      } finally {
-        if ((await database.currentBranch()) !== origin) await database.switchBranch(origin);
-      }
-    });
-  }
-
   /**
    * 定位置（{@link TeamTasks.locate}）或「搬到新分支」（{@link TeamTasks.moveMirror}，开头先续做）续做完了这个工作台一次中断的轻修复
    * （ADMIN-US-236）：修改已在新分支上、主干镜像已放弃干净，误写条目已解决。读一次即清；撤回的（新分支没写完，或修改都还在镜像上）与续做
@@ -1871,118 +1816,6 @@ export class TeamTasks {
    * 把修复包里的修改写到新分支上（可重入）：没有记录就先写记录（找回、系统起名、未登记），分支不在就回到主干镜像在本机主干头建它，
    * 切过去，还没写过就按变更写入；最后核对条目数等于修改数。修复包里没有可写回的修改（只改了系统字段）时什么都不建。
    */
-  private async enterLegacyOffline(database: TeamDatabase, scope: TeamScope): Promise<{ firstLoad: false }> {
-    const branches = new Set(await database.branchIds());
-    const previouslyOpened = this.entriesOf(scope).some(
-      entry => entry.legacyCountPending && this.unlocked.has(contextKey(entry.context)) && branches.has(entry.branchId)
-    );
-    demand(previouslyOpened, 'offline', '首次进入需要联网');
-    this.ledger.markSpaceLoaded(scope);
-    return { firstLoad: false };
-  }
-  /** 旧记录损坏时，只有唯一对应的本机分支才挂回原云端标识。 */
-  private recoverDamagedLedger(scope: TeamScope, existing: ReadonlySet<string>, remote: readonly RemoteTask[]): void {
-    this.unclaimedLegacy = undefined;
-    if (!damagedLegacyLedger(this.ledger, scope.userId)) return;
-    const byTask = new Map<string, string[]>();
-    for (const branchId of existing) {
-      const taskId = /^task\/([^/]+)\//.exec(branchId)?.[1];
-      if (taskId) byTask.set(taskId, [...(byTask.get(taskId) ?? []), branchId]);
-    }
-    const candidates = new Map<string, { task: RemoteTask; branches: readonly string[] }>();
-    for (const task of remote) {
-      const context = { ...scope, taskId: task.id };
-      if (this.ledger.read(context)) continue;
-      const branches = byTask.get(task.id) ?? [];
-      if (branches.length > 1) candidates.set(task.id, { task, branches });
-      if (branches.length === 1)
-        this.ledger.write(context, current => current ?? legacyRecoveredEntry(scope, task, branches[0]));
-    }
-    this.unclaimedLegacy = { scope, candidates };
-  }
-
-  private unclaimedFor(scope: TeamScope) {
-    return this.unclaimedLegacy && sameScope(this.unclaimedLegacy.scope, scope) ?
-        this.unclaimedLegacy.candidates
-      : undefined;
-  }
-
-  private unclaimedLegacyHas(scope: TeamScope, platformBranch: string): boolean {
-    return [...(this.unclaimedFor(scope)?.values() ?? [])].some(({ branches }) => branches.includes(platformBranch));
-  }
-
-  /** 在进入工作台的独占段里核对旧账本的未推送项数。记录原位置供页面中途退出后续做。 */
-  private async recountLegacyBranches(
-    database: TeamDatabase,
-    scope: TeamScope,
-    current: string,
-    verified: boolean,
-    existing: ReadonlySet<string>,
-    remote: readonly RemoteTask[]
-  ): Promise<{ branchId: string; mergedClean: boolean }> {
-    const resume = this.ledger.legacyUpgradeOrigin(scope);
-    const origin = resume && existing.has(resume) ? resume : current;
-    const legacy = this.entriesOf(scope).filter(entry => entry.legacyCountPending && existing.has(entry.branchId));
-    const merged = new Set(
-      this.ledger
-        .remoteBranches(scope)
-        .filter(branch => branch.state === 'merged')
-        .map(branch => branch.id)
-    );
-    const candidates = legacy.filter(
-      entry =>
-        (verified || this.unlocked.has(contextKey(entry.context))) &&
-        (entry.branchId === origin || entry.uploads.length > 0 || !merged.has(entry.context.taskId))
-    );
-    if (!resume && !candidates.length) return { branchId: current, mergedClean: false };
-    this.ledger.setLegacyUpgradeOrigin(scope, origin);
-    try {
-      const heads = new Map(remote.map(task => [task.id, task.head]));
-      for (const entry of candidates) {
-        await this.countLegacyBranch(database, entry, heads.get(entry.context.taskId));
-        await reachTestPoint('legacy-upgrade-counted');
-      }
-    } finally {
-      if ((await database.currentBranch()) !== origin) await database.switchBranch(origin);
-      this.ledger.setLegacyUpgradeOrigin(scope, null);
-    }
-    const entry = this.entriesOf(scope).find(record => record.branchId === origin);
-    const mergedClean =
-      !!entry &&
-      merged.has(entry.context.taskId) &&
-      !entry.legacyCountPending &&
-      entry.unpushed === 0 &&
-      !entry.uploads.length;
-    return { branchId: origin, mergedClean };
-  }
-
-  private async countLegacyBranch(database: TeamDatabase, entry: TaskEntry, remoteHead?: string): Promise<void> {
-    try {
-      if ((await database.currentBranch()) !== entry.branchId) await database.switchBranch(entry.branchId);
-      const confirmed = await legacyConfirmedEntry(database, entry, remoteHead);
-      const count = foldPending(await unpushedUnits(database, confirmed)).length;
-      this.ledger.write(entry.context, current => {
-        if (
-          current &&
-          (!current.legacyCountPending ||
-            current.branchId !== entry.branchId ||
-            current.remoteHead !== entry.remoteHead)
-        )
-          return current;
-        const counted = {
-          ...(current ?? entry),
-          remoteHead: confirmed.remoteHead,
-          uploads: confirmed.uploads,
-          unpushed: count
-        };
-        delete counted.legacyCountPending;
-        return counted;
-      });
-    } catch (error) {
-      if (!localCopyOf(error)) throw error;
-    }
-  }
-
   /**
    * 读出一条分支的净变化（重修复的导出）：切过去，云端已确认头之后的本机版本加工作树条目折叠成一条记录一行，改后取读出的当前值。
    * 切不进去（版本记录损坏）时为 `unreadable`；其余错误原样抛出。
@@ -2602,7 +2435,7 @@ export class TeamTasks {
     return origin;
   }
   /**
-   * 首次载入前激活的分支（ADMIN-US-251），切到主干镜像之前记进本机记录（主干镜像本身不记）。上一次载入在途中被打断（标签页被关、崩溃）时
+   * 首次载入前激活的分支（ADMIN-US-239），切到主干镜像之前记进本机记录（主干镜像本身不记）。上一次载入在途中被打断（标签页被关、崩溃）时
    * 库停在主干镜像上、本机记录里还记着那次载入前的分支：它还在库里就是它，载入结束切回它；否则（没有记着、它已不在、库已不在主干镜像上）
    * 是库里当前激活的分支。
    * @param current - 库里当前激活的分支
@@ -2824,7 +2657,7 @@ export class TeamTasks {
   }
   /**
    * 找回记录缺失的分支（ADMIN-US-249 AC#9）：激活的平台分支不是主干镜像、工作树有修改时补一条记录留在上面；云端标识取自分支标识
-   * （`task/<云端标识>/<后缀>`）。云端我名下有这个标识（升级前的任务分支，ADMIN-US-251）时记为已登记，名称与起点取云端
+   * （`task/<云端标识>/<后缀>`）。云端我名下有这个标识时记为已登记，名称与起点取云端
    * （{@link adoptedEntry}）；否则是「找回的修改」（系统起名、未登记），起点取它的头。没有修改的不找回。
    * @param remote - 云端登记的、我的分支（空间页投影）
    */
@@ -3002,7 +2835,6 @@ export class TeamTasks {
     const epoch = this.generation;
     if ((await database.currentBranch()) !== entry.branchId) await database.switchBranch(entry.branchId);
     demand(epoch === this.generation && entry.context.userId === this.userId, 'cancelled', '上下文已切换');
-    if (entry.legacyCountPending) await this.countLegacyBranch(database, entry);
     if (verified) this.ledger.write(entry.context, current => ({ ...current!, locked: false, verifiedAt: Date.now() }));
     this.unlocked.add(contextKey(entry.context));
     return this.read(database, entry.context);
@@ -3094,9 +2926,13 @@ export class TeamTasks {
     );
   }
   /** 当前团队库，且它正是任务所在的作用域。 */
-  private databaseOf(context: TeamScope): TeamDatabase {
+  private databaseOf(context: Context): TeamDatabase {
     const database = this.current;
-    demand(database && sameScope(database.scope, context), 'locked', '工作台里的修改已锁定，请重新验证身份与权限');
+    demand(
+      database && sameScope(database.scope, scopeOf(context)),
+      'locked',
+      '工作台里的修改已锁定，请重新验证身份与权限'
+    );
     return database;
   }
   /** 串行执行：前一个动作结束（成功或失败）之后才开始下一个。 */
@@ -3147,25 +2983,6 @@ const moveBusy = '这条分支上还有没结束的更新分支：先在「我�
 const followBehind = '先拉取主干的新版本，再跟到更新后的分支';
 /** 本机主干还没有接替分支的起点：搬过去之前先拉取（ADMIN-US-256 AC#4）。 */
 const moveBehind = '先拉取主干的新版本，再把修改搬到更新后的分支';
-const legacyRecoveredEntry = (scope: TeamScope, task: RemoteTask, branchId: string): TaskEntry => ({
-  ...localEntry({ ...scope, taskId: task.id }, branchId, task.base, task.name, 'user'),
-  registered: true,
-  legacyCountPending: true
-});
-
-export const unclaimedLegacyReason = '本机有多份未认领的分支，请先导出修改';
-
-/** 服务端头已在这条分支上时，收下本机历史能证明的上传结果。 */
-async function legacyConfirmedEntry(database: TeamDatabase, entry: TaskEntry, remoteHead?: string): Promise<TaskEntry> {
-  if (!remoteHead || remoteHead === entry.remoteHead) return entry;
-  const { entries } = await database.tree.listCommits();
-  const index = entries.findIndex(commit => commit.commitId === remoteHead);
-  const previous = entries.findIndex(commit => commit.commitId === entry.remoteHead);
-  if (index < 0 || previous < 0 || index >= previous) return entry;
-  const accepted = new Set(entries.slice(index).map(commit => commit.commitId));
-  return { ...entry, remoteHead, uploads: entry.uploads.filter(upload => !accepted.has(upload.head)) };
-}
-
 /**
  * 此设备上还没推送的改动（ADMIN-US-256 AC#4 搬到更新后的分支）：云端已确认头之后的本机版本的单元，再是工作树条目，旧到新；停在这条分支上读。
  */
@@ -3212,9 +3029,9 @@ const localEntry = (context: Context, branchId: string, head: string, name: stri
   verifiedAt: Date.now()
 });
 /**
- * 找回的分支在云端已登记（ADMIN-US-251：升级前的任务分支，本机记录里没有它）：名称与起点取云端，记为已登记、用户起名。云端头在本机
- * 这条分支的历史上时它就是云端已确认的头，之后的本机版本算未推送（旧账本里还没上传的那批；已被接受、回执没确认的，云端头就是它们）；
- * 不在时（升级前另一台设备又推送过）只认起点，由推送前的分叉判断接手。
+ * 找回的分支在云端已登记（ADMIN-US-249）：名称与起点取云端，记为已登记、用户起名。云端头在本机
+ * 这条分支的历史上时它就是云端已确认的头，之后的本机版本算未推送（已被接受但未收到回执的版本按云端头确认）；
+ * 不在时（例如另一台设备推送后）只认起点，由推送前的分叉判断接手。
  */
 async function adoptedEntry(
   database: TeamDatabase,
