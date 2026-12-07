@@ -12,9 +12,7 @@
 
 [English](README.md)
 
-> **命名说明：** `@aiao/rxio` 是临时的 npm 包名。过渡期间会继续使用这个名称，之后会更换。正式名称尚未确定。
->
-> **致谢：** 感谢 Daniel Meyer 创建了 [rxio](https://rxdb.info)（在 npm 上以 `rxdb` 发布）。这是一个很棒的项目，本项目的许多想法都受到了它的启发。本项目独立开发，与 RxDB 没有隶属关系，也不是它的 fork 或插件。
+> **致谢：** 感谢 Daniel Meyer 创建了 [RxDB](https://rxdb.info)（在 npm 上以 `rxdb` 发布）。这是一个很棒的项目，本项目的许多想法都受到了它的启发。本项目独立开发，与 RxDB 没有隶属关系，也不是它的 fork 或插件。
 
 本项目是面向 Local-first 应用的 TypeScript 全栈数据层，提供 SQL 存储、响应式查询、实体管理 UI 与 Angular / React / Vue 三端集成。当前登记的已发布基线为 `v0.0.28`，仍处于 0.x 演进阶段；发布范围与下一次迁移发布见[发布计划](requirements/release-plan.md)。
 
@@ -162,7 +160,7 @@ rxdb/
 | 能力                       | 包族 / 目录                                                            |
 | -------------------------- | ---------------------------------------------------------------------- |
 | Web 应用隔离运行           | [`@aiao/orbit`](packages/orbit/README.md)，含 Angular、React、Vue 适配 |
-| 核心与框架绑定             | `rxdb`、`rxio-{angular,react,vue}`                                     |
+| 核心与框架绑定             | `rxio`、`rxio-{angular,react,vue}`                                     |
 | 存储与加密                 | `rxio-adapter-*`，选择见[适配器文档](website/docs/adapters/README.md)  |
 | 实体 UI 与 Headless        | `rxio-model`、`rxio-model-{angular,react,vue}`                         |
 | 后台外壳                   | `rxio-admin`、`rxio-admin-{angular,react,vue}`                         |

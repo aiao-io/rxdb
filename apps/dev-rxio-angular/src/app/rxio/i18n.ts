@@ -59,7 +59,7 @@ const zhMessages: Readonly<Record<string, string>> = {
   'nav.i18nDemo': '国际化演示',
   'nav.section.security': '安全',
   'nav.encrypted': '字段加密',
-  'home.title': 'Aiao RxDB',
+  'home.title': 'Aiao rxio',
   'home.subtitle': 'Local-first 应用与 rxio 的真实演示',
   'home.angularTitle': 'Angular 客户端',
   'home.angularDescription': '当前演示运行在 Angular 上',
@@ -220,8 +220,8 @@ const enMessages: Readonly<Record<string, string>> = {
   'nav.i18nDemo': 'I18n Playground',
   'nav.section.security': 'Security',
   'nav.encrypted': 'Field Encryption',
-  'home.title': 'Aiao RxDB',
-  'home.subtitle': 'A real local-first application demo powered by RxDB',
+  'home.title': 'Aiao rxio',
+  'home.subtitle': 'A real local-first application demo powered by rxio',
   'home.angularTitle': 'Angular client',
   'home.angularDescription': 'This demo is running on Angular',
   'home.openI18nDemo': 'Open the i18n playground',
@@ -260,7 +260,7 @@ const enMessages: Readonly<Record<string, string>> = {
   'page.i18n.persistenceTitle': 'Local-first persistence',
   'page.i18n.persistenceDescription':
     'The language preference is stored in the device rxio settings table and survives refreshes and second tabs.',
-  'page.i18n.persistenceStatus': 'Language preference is persisted by RxDB',
+  'page.i18n.persistenceStatus': 'Language preference is persisted by rxio',
   'page.i18n.openModel': 'Verify with the entity model',
   'page.failureArchive.title': 'Import failure archive',
   'page.replay.title': 'Session replay',
@@ -339,7 +339,7 @@ const enMessages: Readonly<Record<string, string>> = {
   'i18n.greeting': 'Hello, {name}! This message comes from the application catalog.',
   'i18n.items': '{count, plural, =0 {No records} one {# record} other {# records}}',
   'i18n.role': '{role, select, admin {Administrator} developer {Developer} other {Reader}}',
-  'i18n.persisted': 'The language preference is saved to the local RxDB.',
+  'i18n.persisted': 'The language preference is saved to the local rxio.',
   'i18n.locale.zh': '简体中文',
   'i18n.locale.en': 'English'
 };

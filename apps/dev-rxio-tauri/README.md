@@ -227,7 +227,7 @@ apps/dev-rxio-tauri/
 packages/rxio-adapter-tauri/
 ├── src/                       # renderer 侧的 TS（适配器 + Tauri transport）
 ├── rust/                      # 宿主实现（engine / session / protocol / paths / value / script / file）
-│   └── src/bin/rxdb_host_stdio.rs  # 一致性测试专用二进制（不进产品包）
+│   └── src/bin/rxio_host_stdio.rs  # 一致性测试专用二进制（不进产品包）
 ├── conformance/               # Rust 宿主一致性套件（Vitest，node 环境，驱动上面那个二进制）
 └── vitest.conformance.mts
 ```

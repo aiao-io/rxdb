@@ -138,7 +138,7 @@ export function renderLlms({ siteUrl, knowledge, docs, limits = LLMS_LIMITS }) {
   const releaseNames = new Set(knowledge.delivery.packages.map(packageInfo => packageInfo.name));
   const developmentOnly = knowledge.development.packages.filter(packageInfo => !releaseNames.has(packageInfo.name));
   const indexLines = [
-    '# Aiao RxDB',
+    '# Aiao rxio',
     '',
     `> 面向 AI 助手的 Aiao rxio 发布包、组合情景与离线样例索引。发布版本：\`${knowledge.version}\`。`,
     '',

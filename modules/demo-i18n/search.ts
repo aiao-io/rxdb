@@ -69,7 +69,7 @@ export type SearchMessageKey = keyof typeof searchZhMessages;
 /** 全局搜索演示页的英文文案目录；键集合必须与简体中文目录一致。 */
 export const searchEnMessages = {
   'page.search.title': 'Global Search',
-  'page.search.subtitle': 'Search only the data created in the current RxDB',
+  'page.search.subtitle': 'Search only the data created in the current rxio',
   'page.search.inputLabel': 'Global search',
   'page.search.placeholder': 'Search… (⌘K or /)',
   'page.search.scope': 'Scope',

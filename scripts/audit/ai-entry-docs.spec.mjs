@@ -9,7 +9,7 @@ test('入口声明包含完整初始化、事务正反例与交叉提示', () =>
   assert.deepEqual(auditEntryDocs(source, 'fixture/index.d.ts'), []);
 });
 
-test('缺少三类插件说明会定位 rxio.use', () => {
+test('缺少三类插件说明会定位 RxDB.use', () => {
   const errors = auditEntryDocs(source.replace('系统贡献', '其他'), 'fixture/index.d.ts');
   assert.ok(errors.some(error => error.includes('RxDB.use') && error.includes('fixture/index.d.ts')));
 });

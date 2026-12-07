@@ -92,7 +92,7 @@ interface RxDBSlot<T extends RxDB> {
   readonly pending: boolean;
 }
 
-/** 组件树中没有 Provider 时的文案；与改动前逐字相同。 */
+/** 组件树中没有 Provider 时的文案（品牌名已随 rx→rxio 改名调整）。 */
 const NO_PROVIDER_MESSAGE = 'No rxio instance found, use RxDBProvider to provide one';
 
 /** 有 Provider 但没拿到 `db` 时的文案（类型上必填，只有绕过类型检查才会走到）。 */

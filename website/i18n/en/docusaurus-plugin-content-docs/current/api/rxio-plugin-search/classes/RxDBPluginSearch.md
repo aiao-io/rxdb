@@ -9,7 +9,7 @@ Defined in: [rxio-plugin-search/src/plugin.ts:181](https://github.com/aiao-io/rx
 - `createRxDatabase` 阶段校验 adapter（fail-fast）
 - `install()` 阶段安装 FTS5 + backfill + 缓存 searchable 索引（时机由宿主按
   [RxDBPluginSearch.inject](#inject) 决定，插件自己不等依赖）
-- 在 [rxio](/api/rxio/classes/RxDB.md) 上挂载 `search` / `searchCollection` 入口
+- 在 [RxDB](/api/rxio/classes/RxDB.md) 上挂载 `search` / `searchCollection` 入口
 - 订阅 `ENTITY_LOCAL_CREATE/UPDATE/REMOVE_EVENT` 向注册的 handle 派发静默重查
 - 可写检出位的影子表各有一份全文索引（US-314 B2.5）：建表集时在同一笔事务里建，挂上一套还没有的表时补建；
   查询按本实例挂着的那套表解析表名，换挂之后已注册的 handle 重查

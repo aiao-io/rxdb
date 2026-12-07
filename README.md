@@ -10,9 +10,7 @@
 
 </div>
 
-> **Naming notice:** `@aiao/rxio` is a temporary npm package name. We’ll continue using it for a transition period before switching to a new name. We haven’t chosen a permanent name yet.
->
-> **Acknowledgment:** Daniel Meyer’s [rxio](https://rxdb.info), published as `rxdb` on npm, is a great project that inspired many of our ideas. Thank you, Daniel, for creating it. Our project is developed independently and is not affiliated with RxDB. It is neither a fork of RxDB nor a plugin for it.
+> **Acknowledgment:** Daniel Meyer’s [RxDB](https://rxdb.info), published as `rxdb` on npm, is a great project that inspired many of our ideas. Thank you, Daniel, for creating it. Our project is developed independently and is not affiliated with RxDB. It is neither a fork of RxDB nor a plugin for it.
 
 This project is a TypeScript data layer for local-first applications. It combines SQL storage, reactive queries, entity management, and Angular, React, and Vue integrations. The current published baseline is `v0.0.28`, and the project is still evolving in the 0.x series. See the [release plan](requirements/release-plan.md) for the published scope and the next migration release.
 

@@ -14,7 +14,7 @@ Defined in: [rxio/src/rxio-adapter.ts:122](https://github.com/aiao-io/rxio/blob/
 仓储子类也能赋值进来（那些子类的构造参数与第二条并不精确相同），第二条声明真正的调用形态。
 参数是 `never[]` 而不是 `any[]`，因此它只放宽赋值、不放宽调用——没人能真的按第一条构造。
 
-与 [AdapterRepositoryConstructor](/api/rxio/type-aliases/AdapterRepositoryConstructor.md) 的区别在于**第一个参数**：门面仓储拿 [rxio](/api/rxio/classes/RxDB.md)，
+与 [AdapterRepositoryConstructor](/api/rxio/type-aliases/AdapterRepositoryConstructor.md) 的区别在于**第一个参数**：门面仓储拿 [RxDB](/api/rxio/classes/RxDB.md)，
 适配器仓储拿适配器实例。两条轴各自注册，不要混用。
 
 ## Type Parameters

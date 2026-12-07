@@ -286,7 +286,7 @@ describe('rxio.provider', () => {
       });
     });
 
-    it('should access entityManager from injected RxDB', () => {
+    it('should access entityManager from injected rxio', () => {
       const mockRxDB = createMockRxDB();
 
       TestBed.configureTestingModule({

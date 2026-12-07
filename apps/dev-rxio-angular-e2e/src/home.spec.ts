@@ -7,7 +7,7 @@ test.describe('Home Page', () => {
   });
 
   test('should display home page with title', async ({ page }) => {
-    await expect(page.locator('app-home')).toContainText('Aiao RxDB');
+    await expect(page.locator('app-home')).toContainText('Aiao rxio');
   });
 
   test('should navigate to different pages from home', async ({ page }) => {
