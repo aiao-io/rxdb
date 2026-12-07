@@ -1,0 +1,14 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "// targets": "to see all targets run: nx show project dev-rxio-react-e2e --web",
+  "implicitDependencies": ["dev-rxio-react"],
+  "name": "dev-rxio-react-e2e",
+  "projectType": "application",
+  "sourceRoot": "apps/dev-rxio-react-e2e/src",
+  "tags": [],
+  "targets": {
+    "e2e": {
+      "dependsOn": ["dev-rxio-react:build"]
+    }
+  }
+}

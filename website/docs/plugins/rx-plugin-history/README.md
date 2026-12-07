@@ -1,24 +1,24 @@
-# @aiao/rx-plugin-history
+# @aiao/rxio-plugin-history
 
-> Implements: [US-025 核心插件化外移](https://github.com/aiao-io/rx/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
+> Implements: [US-025 核心插件化外移](https://github.com/aiao-io/rxio/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
 
 历史、撤销重做与分支。装上它，`rxdb.versionManager` 才存在。
 
-核心 `@aiao/rx` 保留的是**原语**：三张系统表（`RxDBBranch` / `RxDBChange` / `RxDBSync`）、变更编解码、冲突模型、同步资格判定，以及 `getCurrentBranch()`。这些东西并不专属历史子系统——变更日志触发器直接写 `branchId`，`RxDBChange.branch` 会生成真实的 `REFERENCES rxdb$rxdb_branch(id)` 外键，整条响应式增量链路都跑在 `rxdb_change` 上。搬进本包的是**消费者**：读历史、撤销重做、建/切/合/删分支。
+核心 `@aiao/rxio` 保留的是**原语**：三张系统表（`RxDBBranch` / `RxDBChange` / `RxDBSync`）、变更编解码、冲突模型、同步资格判定，以及 `getCurrentBranch()`。这些东西并不专属历史子系统——变更日志触发器直接写 `branchId`，`RxDBChange.branch` 会生成真实的 `REFERENCES rxdb$rxdb_branch(id)` 外键，整条响应式增量链路都跑在 `rxdb_change` 上。搬进本包的是**消费者**：读历史、撤销重做、建/切/合/删分支。
 
-推拉同步的调度**不在这里**，它住在 [@aiao/rx-plugin-sync](../rx-plugin-sync/README.md)：`rxdb.syncManager.push()` / `.pull()` / `.sync()`。那个插件 `inject: ['plugin:history']`，反向没有依赖——本包不认识同步包。
+推拉同步的调度**不在这里**，它住在 [@aiao/rxio-plugin-sync](../rxio-plugin-sync/README.md)：`rxdb.syncManager.push()` / `.pull()` / `.sync()`。那个插件 `inject: ['plugin:history']`，反向没有依赖——本包不认识同步包。
 
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rx-plugin-history
+npm install @aiao/rxio @aiao/rxio-plugin-history
 ```
 
 ## 使用
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { RxDB, SyncType } from '@aiao/rxio';
+import { rxDBPluginHistory } from '@aiao/rxio-plugin-history';
 
 const rxdb = new RxDB({
   dbName: 'notes',
@@ -68,14 +68,14 @@ await rxdb.versionManager.mergeBranch('feature-a');
 `rxdb.versionManager` **不存在**（读到 `undefined`），核心不给一个什么都不做的空壳。这对下游是可见的契约而非退化路径：
 
 - **DevTools**：`DevToolsRxDB.versionManager` 是可选成员，连接器据实报「分支能力不可用」，不会把它谎报成「一个分支都没有」。
-- **同步状态枢纽**：`SyncStateHub` 留在核心，但可推送计数由本插件经 `bindPushableCount()` 接上。没装插件，那个读数就是无人维护——这正是实情。待拉数归 `@aiao/rx-plugin-sync`：它接住远端适配器发出的 `requestPullableRefresh()`。
-- **类型**：`versionManager` 由本包的 `declare module '@aiao/rx'` 声明。只消费、不负责安装的模块（框架组件、共享 UI）应写 `import type {} from '@aiao/rx-plugin-history';`——它把类型声明拉进编译单元，同时在 emit 时整句擦除，不产生运行时依赖。
+- **同步状态枢纽**：`SyncStateHub` 留在核心，但可推送计数由本插件经 `bindPushableCount()` 接上。没装插件，那个读数就是无人维护——这正是实情。待拉数归 `@aiao/rxio-plugin-sync`：它接住远端适配器发出的 `requestPullableRefresh()`。
+- **类型**：`versionManager` 由本包的 `declare module '@aiao/rxio'` 声明。只消费、不负责安装的模块（框架组件、共享 UI）应写 `import type {} from '@aiao/rxio-plugin-history';`——它把类型声明拉进编译单元，同时在 emit 时整句擦除，不产生运行时依赖。
 
 ## 连接纪元
 
 插件声明 `lifecycle: 'scoped'`，三处宿主改动全部登记在 `install(scope)` 收到的作用域上，`disconnectAll()` 时逆序释放，宿主不调用 `destroy()`：`VersionManager` 实例本身（连同 `destroy()`）、`rxdb.versionManager` 槽位、`syncState.bindPushableCount()` 订阅。重新 `connect()` 装的是一个全新的管理器，而不是复活上一纪元那个——后者指向的事件总线已经拆了。
 
-本包**不声明 `inject`**，所以它在 `init()` 里就装完；`@aiao/rx-plugin-sync` 声明了 `inject: ['plugin:history']`，要等本包装好才轮到它，那个槽位得 `await connect()` 之后才在。
+本包**不声明 `inject`**，所以它在 `init()` 里就装完；`@aiao/rxio-plugin-sync` 声明了 `inject: ['plugin:history']`，要等本包装好才轮到它，那个槽位得 `await connect()` 之后才在。
 
 插件**不声明 `inject`**：`VersionManager.init()` 只挂监听与订阅，一条适配器读写都不发。声明 `adapter:local` 会把安装推到引导链之后，而分支流必须在第一条 `rxdb_change` 事件到达之前就订阅上。
 

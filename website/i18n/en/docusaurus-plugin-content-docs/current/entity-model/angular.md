@@ -1,28 +1,28 @@
 # Angular usage
 
-`@aiao/rx-model-angular` provides the entity list, detail, form, dialog, table, and query builder components as Angular components (standalone, signal inputs / outputs). Components locate entity metadata by `namespace` + `name`; queries and writes go through the entity class's Repository path.
+`@aiao/rxio-model-angular` provides the entity list, detail, form, dialog, table, and query builder components as Angular components (standalone, signal inputs / outputs). Components locate entity metadata by `namespace` + `name`; queries and writes go through the entity class's Repository path.
 
 ## Install and integrate
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rx-model @aiao/rx-model-angular
+npm install @aiao/rxio @aiao/rxio-model @aiao/rxio-model-angular
 ```
 
 Components read `RxDB` through dependency injection; the app must provide the instance with `provideRxDB` first (see [Angular integration](/frameworks/angular.md)). `provideRxDB` resolves the database during app initialization, so pages themselves do not need to inject `RxDB`.
 
 ## Entity list
 
-`EntityListComponent` (selector `rx-entity-list`): infinite-scroll editable table, inline editing, undo/redo, filter popover, cascading creation, many-to-many selection mode, column-header sorting, and row drag-and-drop for manual-order entities.
+`EntityListComponent` (selector `rxio-entity-list`): infinite-scroll editable table, inline editing, undo/redo, filter popover, cascading creation, many-to-many selection mode, column-header sorting, and row drag-and-drop for manual-order entities.
 
 ```typescript
-import { EntityListComponent } from '@aiao/rx-model-angular';
+import { EntityListComponent } from '@aiao/rxio-model-angular';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 @Component({
   selector: 'app-entity-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [EntityListComponent],
-  template: ` <rx-entity-list
+  template: ` <rxio-entity-list
     class="block h-full"
     [fixedQuery]="fixedQuery()"
     [name]="name()"
@@ -56,7 +56,7 @@ Main inputs:
 `EntityDetailComponent` (selector `rxdb-entity-detail`): tabbed detail with a basic form plus relation tables. In create mode, when `metadata` is passed (via the DIALOG_DATA / direct input channel), a draft entity is generated in memory first and persisted only on save; with route inputs only (`namespace` + `name`) no draft is created and the save is handed to the caller through `(formSubmitted)`.
 
 ```typescript
-import { EntityDetailComponent, type EntityFormData } from '@aiao/rx-model-angular';
+import { EntityDetailComponent, type EntityFormData } from '@aiao/rxio-model-angular';
 
 @Component({
   selector: 'app-entity-detail-page',
@@ -118,10 +118,10 @@ Inputs: `fields` (`FormFieldConfig[]`, usually produced by `buildFormFields(meta
 
 ## Query builder
 
-`QueryBuilderComponent` (selector `rx-query-builder`): AND/OR groups, rule add/remove, drag reorder, field/operator/value pickers, sub-queries, nesting depth limit. The `EntityList` filter popover embeds the query builder already — just use the list; standalone usage:
+`QueryBuilderComponent` (selector `rxio-query-builder`): AND/OR groups, rule add/remove, drag reorder, field/operator/value pickers, sub-queries, nesting depth limit. The `EntityList` filter popover embeds the query builder already — just use the list; standalone usage:
 
 ```html
-<rx-query-builder
+<rxio-query-builder
   (queryChange)="onQueryChange($event)"
   (validationChange)="onValidationChange($event)"
   [fields]="fields()"

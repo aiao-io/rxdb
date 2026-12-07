@@ -1,6 +1,6 @@
 # GraphEntity 与图结构建模
 
-包入口说明见 [@aiao/rx-plugin-graph](./README.md)。
+包入口说明见 [@aiao/rxio-plugin-graph](./README.md)。
 
 图结构用于“节点 + 边”场景，例如关注关系、社交图、依赖图、路径搜索。
 
@@ -11,13 +11,13 @@
 
 ## 这不是核心包功能
 
-图实体相关 API 来自独立包 `@aiao/rx-plugin-graph`，不是 `@aiao/rx` 本体导出。
+图实体相关 API 来自独立包 `@aiao/rxio-plugin-graph`，不是 `@aiao/rxio` 本体导出。
 
 最少要有这几个导入：
 
 ```ts
-import { PropertyType } from '@aiao/rx';
-import { GraphEntity, GraphEntityBase } from '@aiao/rx-plugin-graph';
+import { PropertyType } from '@aiao/rxio';
+import { GraphEntity, GraphEntityBase } from '@aiao/rxio-plugin-graph';
 ```
 
 如果你要真的跑图查询，还需要把图插件接入到 `RxDB` 运行时。
@@ -25,8 +25,8 @@ import { GraphEntity, GraphEntityBase } from '@aiao/rx-plugin-graph';
 ## 定义图实体
 
 ```ts
-import { PropertyType } from '@aiao/rx';
-import { GraphEntity, GraphEntityBase } from '@aiao/rx-plugin-graph';
+import { PropertyType } from '@aiao/rxio';
+import { GraphEntity, GraphEntityBase } from '@aiao/rxio-plugin-graph';
 
 @GraphEntity({
   name: 'Person',

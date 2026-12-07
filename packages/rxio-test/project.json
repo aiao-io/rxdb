@@ -1,0 +1,38 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "rxio-test",
+  "tags": ["js-lib"],
+  "targets": {
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "syncGenerators": [],
+      "cache": true,
+      "options": {
+        "cwd": "packages/rxio-test",
+        "command": "tsc --project tsconfig.check.json"
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "syncGenerators": [],
+      "outputs": ["{projectRoot}/dist"],
+      "options": {
+        "cwd": "packages/rxio-test",
+        "command": "vite build && node scripts/verify-public-contract.mjs && tsc --build tsconfig.publish.json"
+      }
+    },
+    "test": {
+      "outputs": ["{workspaceRoot}/coverage/packages/rxio-test"]
+    },
+    "coverage-acceptance": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "outputs": ["{workspaceRoot}/coverage/packages/rxio-test"],
+      "options": {
+        "cwd": "packages/rxio-test",
+        "command": "node scripts/run-coverage-acceptance.mjs"
+      }
+    }
+  }
+}

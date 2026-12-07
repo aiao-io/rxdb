@@ -39,20 +39,20 @@
 
 import { createHash } from 'node:crypto';
 
-import type { UUID } from '@aiao/rx';
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
-import type { CommitOptions, WorkingTreeCredentials } from '@aiao/rx-plugin-working-tree';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import type { UUID } from '@aiao/rxio';
+import { RxDB, SyncType } from '@aiao/rxio';
+import { RxDBAdapterPGlite } from '@aiao/rxio-adapter-pglite';
+import { rxDBPluginHistory } from '@aiao/rxio-plugin-history';
+import { rxDBPluginQueryCache } from '@aiao/rxio-plugin-querycache';
+import { rxDBPluginSync } from '@aiao/rxio-plugin-sync';
+import type { CommitOptions, WorkingTreeCredentials } from '@aiao/rxio-plugin-working-tree';
+import { rxDBPluginWorkingTree } from '@aiao/rxio-plugin-working-tree';
 import {
   ConformanceNote,
   WORKING_TREE_CONFORMANCE_ENTITIES,
   WORKING_TREE_CONFORMANCE_REMOTE_ADAPTER,
   WORKING_TREE_CONFORMANCE_USER_ID
-} from '@aiao/rx-plugin-working-tree/testing';
+} from '@aiao/rxio-plugin-working-tree/testing';
 import { firstValueFrom } from 'rxjs';
 
 // ---------------------------------------------------------------------------
@@ -351,10 +351,10 @@ export const buildWorkingTreeFixturePlan = (): WorkingTreeFixturePlan => {
  * @returns 已 `connect()` 且 `workingTree.enable()` 过的实例
  *
  * @remarks
- * 实体清单、远端占位适配器名与 `context.userId` 全部复用 `@aiao/rx-plugin-working-tree/testing` 那一份：
+ * 实体清单、远端占位适配器名与 `context.userId` 全部复用 `@aiao/rxio-plugin-working-tree/testing` 那一份：
  * benchmark 自己再声明一套实体的话，测的就不是一致性套件跑过的那条路径了。
  *
- * **四个 `use()` 与捕获侧调用点逐条对齐**（`rx-adapter-pglite/src/__tests__/working-tree-capture-conformance.spec.ts`），
+ * **四个 `use()` 与捕获侧调用点逐条对齐**（`rxio-adapter-pglite/src/__tests__/working-tree-capture-conformance.spec.ts`），
  * 顺序也一样。它们不是「顺手多装几个」：`WORKING_TREE_CONFORMANCE_ENTITIES` 里的
  * `ConformanceCache` 声明了 `SyncType.QueryCache`，核心的护栏查的是**注册清单**而不是
  * 运行期有没有真的走到，缺 querycache 引擎时 `connect()` 当场抛 `RxDBMissingPluginError`；

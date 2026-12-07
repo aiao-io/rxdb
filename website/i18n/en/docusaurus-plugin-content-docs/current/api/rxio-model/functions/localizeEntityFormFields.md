@@ -1,0 +1,23 @@
+# localizeEntityFormFields()
+
+```ts
+function localizeEntityFormFields(metadata, fields, i18n?): FormFieldConfig[];
+```
+
+Defined in: [rxio-model/src/localized-metadata.ts:94](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/localized-metadata.ts#L94)
+
+更新已打开表单中的显示标签，保留字段配置与调用方的数据状态。
+
+## Parameters
+
+| Parameter  | Type                                                               | Description              |
+| ---------- | ------------------------------------------------------------------ | ------------------------ |
+| `metadata` | [`EntityMetadata`](/api/rxio/type-aliases/EntityMetadata.md)         | 表单所属的原实体元数据。 |
+| `fields`   | [`FormFieldConfig`](/api/rxio-model/interfaces/FormFieldConfig.md)[] | 已构造的表单字段。       |
+| `i18n?`    | [`ModelI18n`](/api/rxio-model/interfaces/ModelI18n.md)               | 可检视目录的组件运行时。 |
+
+## Returns
+
+[`FormFieldConfig`](/api/rxio-model/interfaces/FormFieldConfig.md)[]
+
+仅命中目录的字段会被克隆并替换显示名。

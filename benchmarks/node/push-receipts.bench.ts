@@ -45,11 +45,11 @@ import type {
   RemoteChangeResult,
   RemoteMergeResult,
   SwitchVersionActions
-} from '@aiao/rx';
-import { Entity, EntityBase, PropertyType, RxDB, RxDBAdapterRemoteBase, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+} from '@aiao/rxio';
+import { Entity, EntityBase, PropertyType, RxDB, RxDBAdapterRemoteBase, SyncType } from '@aiao/rxio';
+import { RxDBAdapterPGlite } from '@aiao/rxio-adapter-pglite';
+import { rxDBPluginHistory } from '@aiao/rxio-plugin-history';
+import { rxDBPluginSync } from '@aiao/rxio-plugin-sync';
 import { Observable, of } from 'rxjs';
 
 import { percentile, summarise } from './bench-stats.ts';

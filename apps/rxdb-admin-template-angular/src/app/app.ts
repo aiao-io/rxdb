@@ -1,7 +1,7 @@
-import type { EntityType } from '@aiao/rx';
-import { AdminLayoutComponent, AdminPageDirective } from '@aiao/rx-admin-angular';
-import { useCount, useRxDB, type RxDBResource } from '@aiao/rx-angular';
-import { useI18n } from '@aiao/rx-i18n-angular';
+import type { EntityType } from '@aiao/rxio';
+import { AdminLayoutComponent, AdminPageDirective } from '@aiao/rxio-admin-angular';
+import { useCount, useRxDB, type RxDBResource } from '@aiao/rxio-angular';
+import { useI18n } from '@aiao/rxio-i18n-angular';
 import {
   Component,
   computed,
@@ -67,7 +67,7 @@ export class EntityCount {
 @Component({
   selector: 'app-root',
   imports: [AdminLayoutComponent, AdminPageDirective, RouterOutlet, LucideDynamicIcon, EntityCount],
-  template: ` <rx-admin-layout [menu]="menu()" [menuExtra]="menuExtra" [navigating]="navigating()" [url]="url()">
+  template: ` <rxio-admin-layout [menu]="menu()" [menuExtra]="menuExtra" [navigating]="navigating()" [url]="url()">
     <svg [lucideIcon]="Database" [size]="16" aria-hidden="true" brandIcon></svg>
     <ng-template #menuExtra let-node>
       @if (entryOfMenuId(entries, node.id); as entry) {
@@ -75,7 +75,7 @@ export class EntityCount {
       }
     </ng-template>
     <router-outlet *rxdbAdminPage />
-  </rx-admin-layout>`
+  </rxio-admin-layout>`
 })
 export class App {
   private readonly db = useRxDB();

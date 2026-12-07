@@ -1,1 +1,1 @@
-["@aiao/rx", "@aiao/rx-adapter-pglite", "@aiao/rx-plugin-history"]
+["@aiao/rxio", "@aiao/rxio-adapter-pglite", "@aiao/rxio-plugin-history"]

@@ -1,5 +1,5 @@
-import { RxDB } from '@aiao/rx';
-import { Todo } from '@aiao/rx-test/entities';
+import { RxDB } from '@aiao/rxio';
+import { Todo } from '@aiao/rxio-test/entities';
 import { CdkVirtualScrollableElement } from '@angular/cdk/scrolling';
 import { NO_ERRORS_SCHEMA, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -45,8 +45,8 @@ const entityMocks = vi.hoisted(() => {
   return { MockTodo, save };
 });
 
-vi.mock('@aiao/rx-angular', async importOriginal => {
-  const actual = await importOriginal<typeof import('@aiao/rx-angular')>();
+vi.mock('@aiao/rxio-angular', async importOriginal => {
+  const actual = await importOriginal<typeof import('@aiao/rxio-angular')>();
   return {
     ...actual,
     InfiniteScrollingList: angularMocks.MockInfiniteScrollingList,
@@ -54,8 +54,8 @@ vi.mock('@aiao/rx-angular', async importOriginal => {
   };
 });
 
-vi.mock('@aiao/rx-test/entities', async importOriginal => {
-  const actual = await importOriginal<typeof import('@aiao/rx-test/entities')>();
+vi.mock('@aiao/rxio-test/entities', async importOriginal => {
+  const actual = await importOriginal<typeof import('@aiao/rxio-test/entities')>();
   return { ...actual, Todo: entityMocks.MockTodo };
 });
 

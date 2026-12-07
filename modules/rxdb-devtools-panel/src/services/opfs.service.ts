@@ -1,4 +1,4 @@
-import type { DevToolsErrorPayload } from '@aiao/rx-devtools';
+import type { DevToolsErrorPayload } from '@aiao/rxio-devtools';
 import { inject, Injectable, signal } from '@angular/core';
 import { ToastService } from '../components/toast.component';
 import type { PanelMessageKey } from '../i18n/messages';

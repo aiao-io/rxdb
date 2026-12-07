@@ -1,11 +1,11 @@
-# @aiao/rx-plugin-storage
+# @aiao/rxio-plugin-storage
 
-`@aiao/rx-plugin-storage` 提供了在浏览器中管理文件的能力，使用 [OPFS (Origin Private File System)](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system) 存储文件内容，配合 RxDB 管理文件元数据（名称、大小、类型、路径等）。
+`@aiao/rxio-plugin-storage` 提供了在浏览器中管理文件的能力，使用 [OPFS (Origin Private File System)](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system) 存储文件内容，配合 RxDB 管理文件元数据（名称、大小、类型、路径等）。
 
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rx-plugin-storage
+npm install @aiao/rxio @aiao/rxio-plugin-storage
 ```
 
 ## 核心概念
@@ -24,8 +24,8 @@ Storage 插件实现 `IRxDBPlugin` 接口，通过 `rxdb.use()` 注册，安装�
 ### 注册插件
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxdbStorage } from '@aiao/rx-plugin-storage';
+import { RxDB, SyncType } from '@aiao/rxio';
+import { rxdbStorage } from '@aiao/rxio-plugin-storage';
 
 const rxdb = new RxDB({
   dbName: 'myapp',
@@ -53,11 +53,11 @@ rxdb.use(rxdbStorage, {
 
 ### 启用
 
-从 `@aiao/rx-plugin-storage/desktop` 子路径导入工厂，经插件选项 `filesystem` 注入：
+从 `@aiao/rxio-plugin-storage/desktop` 子路径导入工厂，经插件选项 `filesystem` 注入：
 
 ```typescript
-import { rxdbStorage } from '@aiao/rx-plugin-storage';
-import { createDesktopStorageFilesystem } from '@aiao/rx-plugin-storage/desktop';
+import { rxdbStorage } from '@aiao/rxio-plugin-storage';
+import { createDesktopStorageFilesystem } from '@aiao/rxio-plugin-storage/desktop';
 
 rxdb.use(rxdbStorage, {
   rootDir: 'uploads',
@@ -68,7 +68,7 @@ rxdb.use(rxdbStorage, {
 - Electron 侧**不传** `transport`：与桌面适配器共用 preload 暴露的同一条 host 通道（`__aiaoRxdbDesktopHost__` 的 `request` / `subscribe`），不新增 preload 方法；Tauri 侧传入应用自己的 transport（`createDesktopStorageFilesystem({ transport })`）。
 - `./desktop` 只经子路径导出，**不从主入口再导出**：主入口要能安全打进浏览器 bundle，而桌面后端依赖 host 传输层。
 - 工厂被调用时立刻校验本地适配器：`sync.local.adapter` 不是桌面适配器（`sqlite-electron` / `sqlite-tauri`）时抛 `StorageBackendError('adapter_mismatch', …)` 拒绝启用，**不降级回 OPFS**——「文件在原生目录、meta 在 webview 存储」的备份域撕裂组合被禁止。
-- 物理文件位于应用数据目录内的专用存储根（Tauri 侧为 `<appDataDir>/rx-files/`，与 SQLite 的 `rx-data/` 同级）。
+- 物理文件位于应用数据目录内的专用存储根（Tauri 侧为 `<appDataDir>/rxio-files/`，与 SQLite 的 `rxio-data/` 同级）。
 
 ### 与浏览器 OPFS 档的差异
 
@@ -258,7 +258,7 @@ rxdb.storage
 ### Angular
 
 ```typescript
-import { useRxDB } from '@aiao/rx-angular';
+import { useRxDB } from '@aiao/rxio-angular';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -283,7 +283,7 @@ export class FileUploadComponent {
 ### React
 
 ```tsx
-import { useRxDB } from '@aiao/rx-react';
+import { useRxDB } from '@aiao/rxio-react';
 import { useState } from 'react';
 
 function FileUpload() {
@@ -311,7 +311,7 @@ function FileUpload() {
 
 ```vue
 <script setup>
-import { useRxDB } from '@aiao/rx-vue';
+import { useRxDB } from '@aiao/rxio-vue';
 import { ref } from 'vue';
 
 const rxdb = useRxDB();

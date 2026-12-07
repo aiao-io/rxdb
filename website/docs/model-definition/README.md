@@ -2,14 +2,14 @@
 
 模型定义决定实体长什么样、怎么关联、怎么被查询。三条建模入口按场景选:
 
-- `@Entity()` — 普通实体,来自 `@aiao/rx`
-- `@TreeEntity()` — 树结构实体，来自 `@aiao/rx-plugin-tree`
-- `@GraphEntity()` — 图结构实体,来自 `@aiao/rx-plugin-graph`
+- `@Entity()` — 普通实体,来自 `@aiao/rxio`
+- `@TreeEntity()` — 树结构实体，来自 `@aiao/rxio-plugin-tree`
+- `@GraphEntity()` — 图结构实体,来自 `@aiao/rxio-plugin-graph`
 
 日常业务最常用的是普通实体:
 
 ```ts
-import { Entity, EntityBase, PropertyType } from '@aiao/rx';
+import { Entity, EntityBase, PropertyType } from '@aiao/rxio';
 
 @Entity({
   name: 'Todo',
@@ -57,7 +57,7 @@ export class Todo extends EntityBase {}
 ## 先记住两个边界
 
 1. 实体静态查询方法返回 `Observable`,不是 `Promise`
-2. 图结构能力不在核心包里,用 `@GraphEntity` 需要额外装 `@aiao/rx-plugin-graph`
+2. 图结构能力不在核心包里,用 `@GraphEntity` 需要额外装 `@aiao/rxio-plugin-graph`
 
 ## 建模建议
 
@@ -74,4 +74,4 @@ export class Todo extends EntityBase {}
 - [索引定义](./indexes.md)
 - [级联操作](./cascade.md)
 - [树形结构](./structure-tree.md)
-- [图结构(rx-plugin-graph)](../plugins/rx-plugin-graph/graph-entity.md)
+- [图结构(rxio-plugin-graph)](../plugins/rxio-plugin-graph/graph-entity.md)

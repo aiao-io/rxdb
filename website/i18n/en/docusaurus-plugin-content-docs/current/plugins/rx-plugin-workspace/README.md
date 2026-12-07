@@ -1,6 +1,6 @@
-# @aiao/rx-plugin-workspace
+# @aiao/rxio-plugin-workspace
 
-`@aiao/rx-plugin-workspace` is a workspace plugin that keeps **NEW entity drafts that are not in the database yet** in memory and IndexedDB, and syncs them between same-origin tabs through BroadcastChannel. After a refresh or reopening the page, drafts recover automatically and can be edited, saved, or discarded.
+`@aiao/rxio-plugin-workspace` is a workspace plugin that keeps **NEW entity drafts that are not in the database yet** in memory and IndexedDB, and syncs them between same-origin tabs through BroadcastChannel. After a refresh or reopening the page, drafts recover automatically and can be edited, saved, or discarded.
 
 ## Current status
 
@@ -23,13 +23,13 @@ Available:
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rx-plugin-workspace
+npm install @aiao/rxio @aiao/rxio-plugin-workspace
 ```
 
 ## Usage
 
 ```ts
-import { rxDBPluginWorkspace } from '@aiao/rx-plugin-workspace';
+import { rxDBPluginWorkspace } from '@aiao/rxio-plugin-workspace';
 
 // db is already configured per the chosen adapter's documentation.
 db.use(rxDBPluginWorkspace, { autoSave: true });
@@ -72,6 +72,6 @@ For these reasons, the current version is not yet a complete Git-style entity wo
 
 ## Next steps
 
-- For the complete API, see the [API reference](/api/rx-plugin-workspace/README.md)
+- For the complete API, see the [API reference](/api/rxio-plugin-workspace/README.md)
 - If you only need stable capabilities, prefer core entities and a local adapter
-- If you need file storage, see [@aiao/rx-plugin-storage](../rx-plugin-storage/README.md)
+- If you need file storage, see [@aiao/rxio-plugin-storage](../rxio-plugin-storage/README.md)

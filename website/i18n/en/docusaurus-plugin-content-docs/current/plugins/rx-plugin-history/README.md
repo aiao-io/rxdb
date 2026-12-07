@@ -1,24 +1,24 @@
-# @aiao/rx-plugin-history
+# @aiao/rxio-plugin-history
 
-> Implements: [US-025 core plugin extraction](https://github.com/aiao-io/rx/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
+> Implements: [US-025 core plugin extraction](https://github.com/aiao-io/rxio/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
 
 History, undo/redo, and branches. Install it and `rxdb.versionManager` exists.
 
-Core `@aiao/rx` keeps the **primitives**: three system tables (`RxDBBranch` / `RxDBChange` / `RxDBSync`), change encoding, the conflict model, sync eligibility checks, and `getCurrentBranch()`. These are not exclusive to the history subsystem — change log triggers write `branchId` directly, `RxDBChange.branch` generates a real `REFERENCES rxdb$rxdb_branch(id)` foreign key, and the whole reactive incremental pipeline runs on `rxdb_change`. What moved into this package are the **consumers**: reading history, undo/redo, and creating / switching / merging / removing branches.
+Core `@aiao/rxio` keeps the **primitives**: three system tables (`RxDBBranch` / `RxDBChange` / `RxDBSync`), change encoding, the conflict model, sync eligibility checks, and `getCurrentBranch()`. These are not exclusive to the history subsystem — change log triggers write `branchId` directly, `RxDBChange.branch` generates a real `REFERENCES rxdb$rxdb_branch(id)` foreign key, and the whole reactive incremental pipeline runs on `rxdb_change`. What moved into this package are the **consumers**: reading history, undo/redo, and creating / switching / merging / removing branches.
 
-Push-pull sync scheduling is **not here** — it lives in [@aiao/rx-plugin-sync](../rx-plugin-sync/README.md): `rxdb.syncManager.push()` / `.pull()` / `.sync()`. That plugin declares `inject: ['plugin:history']`, and the dependency is one-directional — this package does not know about the sync package.
+Push-pull sync scheduling is **not here** — it lives in [@aiao/rxio-plugin-sync](../rxio-plugin-sync/README.md): `rxdb.syncManager.push()` / `.pull()` / `.sync()`. That plugin declares `inject: ['plugin:history']`, and the dependency is one-directional — this package does not know about the sync package.
 
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rx-plugin-history
+npm install @aiao/rxio @aiao/rxio-plugin-history
 ```
 
 ## Usage
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { RxDB, SyncType } from '@aiao/rxio';
+import { rxDBPluginHistory } from '@aiao/rxio-plugin-history';
 
 const rxdb = new RxDB({
   dbName: 'notes',
@@ -66,14 +66,14 @@ When the instance is mounted on a writable checkout (the working-tree plugin's `
 `rxdb.versionManager` **does not exist** (it reads `undefined`); core does not provide a do-nothing shell. This is a visible contract for downstream consumers, not a degraded path:
 
 - **DevTools**: `DevToolsRxDB.versionManager` is an optional member; the connector honestly reports "branch capability unavailable" instead of pretending there are "no branches".
-- **Sync state hub**: `SyncStateHub` stays in core, but the pushable count is wired by this plugin through `bindPushableCount()`. Without the plugin, that reading is simply unmaintained — which is the truth. The pullable count belongs to `@aiao/rx-plugin-sync`: it picks up the `requestPullableRefresh()` calls that remote adapters emit.
-- **Types**: `versionManager` is declared by this package's `declare module '@aiao/rx'`. Modules that only consume it without installing it (framework components, shared UI) should write `import type {} from '@aiao/rx-plugin-history';` — it pulls the type declarations into the compilation unit and is fully erased at emit time, so it creates no runtime dependency.
+- **Sync state hub**: `SyncStateHub` stays in core, but the pushable count is wired by this plugin through `bindPushableCount()`. Without the plugin, that reading is simply unmaintained — which is the truth. The pullable count belongs to `@aiao/rxio-plugin-sync`: it picks up the `requestPullableRefresh()` calls that remote adapters emit.
+- **Types**: `versionManager` is declared by this package's `declare module '@aiao/rxio'`. Modules that only consume it without installing it (framework components, shared UI) should write `import type {} from '@aiao/rxio-plugin-history';` — it pulls the type declarations into the compilation unit and is fully erased at emit time, so it creates no runtime dependency.
 
 ## Connection epochs
 
 The plugin declares `lifecycle: 'scoped'`; all three host mutations are registered on the scope received by `install(scope)` and released in reverse order on `disconnectAll()` — the host never calls `destroy()`: the `VersionManager` instance itself (with its `destroy()`), the `rxdb.versionManager` slot, and the `syncState.bindPushableCount()` subscription. A new `connect()` installs a brand-new manager instead of reviving the previous epoch's — the event bus the latter points to has been torn down.
 
-This package declares **no `inject`**, so it finishes installing during `init()`; `@aiao/rx-plugin-sync` declares `inject: ['plugin:history']` and waits for this package — that slot only exists after `await connect()`.
+This package declares **no `inject`**, so it finishes installing during `init()`; `@aiao/rxio-plugin-sync` declares `inject: ['plugin:history']` and waits for this package — that slot only exists after `await connect()`.
 
 The plugin declares **no `inject`**: `VersionManager.init()` only attaches listeners and subscriptions and issues not a single adapter read or write. Declaring `adapter:local` would push installation behind the bootstrap chain, but the branch stream must be subscribed before the first `rxdb_change` event arrives.
 

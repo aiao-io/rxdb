@@ -11,28 +11,28 @@ const knowledge = {
   delivery: {
     packages: [
       {
-        name: '@aiao/rx',
+        name: '@aiao/rxio',
         description: '核心',
         role: 'core',
         slots: [],
         hosts: ['node'],
         framework: null,
         version: '1.2.3',
-        homepage: 'https://rx.aiao.io/docs/getting-started'
+        homepage: 'https://rxio.aiao.io/docs/getting-started'
       },
       {
-        name: '@aiao/rx-adapter-pglite',
+        name: '@aiao/rxio-adapter-pglite',
         description: '本地后端',
         role: 'backend',
         slots: ['local'],
         hosts: ['node'],
         framework: null,
         version: '1.2.3',
-        homepage: 'https://rx.aiao.io/docs/adapters/pglite',
+        homepage: 'https://rxio.aiao.io/docs/adapters/pglite',
         notes: '仅 memory 存储'
       },
       {
-        name: '@aiao/rx-react',
+        name: '@aiao/rxio-react',
         description: 'React 绑定',
         role: 'binding',
         slots: [],
@@ -56,14 +56,14 @@ const knowledge = {
     scenarios: [
       {
         description: '纯本地',
-        packages: ['@aiao/rx', '@aiao/rx-adapter-pglite'],
-        slots: { local: '@aiao/rx-adapter-pglite' },
+        packages: ['@aiao/rxio', '@aiao/rxio-adapter-pglite'],
+        slots: { local: '@aiao/rxio-adapter-pglite' },
         plugins: [],
         timing: ['use-before-connect']
       },
       {
         description: 'HTTP QueryCache',
-        packages: ['@aiao/rx'],
+        packages: ['@aiao/rxio'],
         slots: {},
         plugins: [{ factory: 'rxDBPluginHistory' }, { factory: 'rxDBPluginQueryCache' }],
         timing: []
@@ -72,13 +72,13 @@ const knowledge = {
   },
   development: {
     packages: [
-      { name: '@aiao/rx-model', description: '开发包' },
-      { name: '@aiao/rx', description: '核心' },
-      { name: '@aiao/rx-adapter-pglite', description: '本地后端' }
+      { name: '@aiao/rxio-model', description: '开发包' },
+      { name: '@aiao/rxio', description: '核心' },
+      { name: '@aiao/rxio-adapter-pglite', description: '本地后端' }
     ]
   },
   sample: {
-    install: 'pnpm add @aiao/rx@^1.2.3 @aiao/rx-adapter-pglite@^1.2.3',
+    install: 'pnpm add @aiao/rxio@^1.2.3 @aiao/rxio-adapter-pglite@^1.2.3',
     devInstall: 'pnpm add -D typescript@~6.0.3',
     source: 'console.log("offline");'
   }
@@ -98,8 +98,8 @@ test('links use the configured site and keep only the homepage path; unpublished
   assert.match(rendered.index, /https:\/\/docs\.example\.test\/docs\/adapters\/desktop/);
   assert.match(rendered.index, /完整文档：https:\/\/docs\.example\.test\/llms-full\.txt/);
   assert.doesNotMatch(rendered.index, /rxdb\.netlify\.app/);
-  assert.match(rendered.index, /@aiao\/rx-model.*未发布/);
-  assert.doesNotMatch(rendered.index, /pnpm add @aiao\/rx-model/);
+  assert.match(rendered.index, /@aiao\/rxio-model.*未发布/);
+  assert.doesNotMatch(rendered.index, /pnpm add @aiao\/rxio-model/);
   assert.match(rendered.index, /只为发布标签 `v1\.2\.3` 中的包/);
   assert.match(rendered.full, /# 安装/);
   assert.match(rendered.full, /const x = 1;/);
@@ -108,15 +108,15 @@ test('links use the configured site and keep only the homepage path; unpublished
 });
 
 test('baseUrl prefixes every site link', () => {
-  const rendered = render({ siteUrl: 'https://docs.example.test/rx/' });
-  assert.match(rendered.index, /https:\/\/docs.example.test\/rx\/docs\/adapters\/pglite/);
-  assert.match(rendered.index, /https:\/\/docs.example.test\/rx\/llms-full\.txt/);
+  const rendered = render({ siteUrl: 'https://docs.example.test/rxio/' });
+  assert.match(rendered.index, /https:\/\/docs.example.test\/rxio\/docs\/adapters\/pglite/);
+  assert.match(rendered.index, /https:\/\/docs.example.test\/rxio\/llms-full\.txt/);
 });
 
 test('retired packages and notes are marked; plugins render as an unordered set', () => {
   const rendered = render();
   assert.match(rendered.index, /rxdb-adapter-desktop[\s\S]*?状态：已从仓库移除，`v1\.2\.3` 之后不再发布/);
-  assert.match(rendered.index, /rx-adapter-pglite[\s\S]*?备注：仅 memory 存储/);
+  assert.match(rendered.index, /rxio-adapter-pglite[\s\S]*?备注：仅 memory 存储/);
   assert.match(rendered.index, /插件（顺序不限）：`rxDBPluginHistory`、`rxDBPluginQueryCache`/);
   assert.doesNotMatch(rendered.index, /→/);
 });
@@ -124,7 +124,7 @@ test('retired packages and notes are marked; plugins render as an unordered set'
 test('unknown roles fail instead of falling back', () => {
   const broken = structuredClone(knowledge);
   broken.delivery.packages[0].role = 'mystery';
-  assert.throws(() => render({ knowledge: broken }), /@aiao\/rx: 未知角色 mystery/);
+  assert.throws(() => render({ knowledge: broken }), /@aiao\/rxio: 未知角色 mystery/);
 });
 
 test('UTF-8 byte limits fail instead of truncating Chinese or code blocks', () => {

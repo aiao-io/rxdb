@@ -1,0 +1,42 @@
+{
+  "appId": "com.aiao.dev-rxio-electron",
+  "asar": true,
+  "asarUnpack": ["node_modules/@electric-sql/pglite/**/*"],
+  "buildDependenciesFromSource": false,
+  "directories": {
+    "app": "../../dist/apps/dev-rxio-electron",
+    "output": "../../dist/apps/dev-rxio-electron/release/",
+    "buildResources": "public"
+  },
+  "electronDist": "../../node_modules/electron/dist",
+  "extraResources": [
+    {
+      "from": "../../dist/apps/dev-rxio-electron/browser",
+      "to": "browser",
+      "filter": ["**/*"]
+    }
+  ],
+  "files": [
+    "!node_modules",
+    "package.json",
+    "src-electron/**/*.js",
+    "src-electron/**/*.js.map",
+    "node_modules/@electric-sql/pglite/**/*"
+  ],
+  "linux": {
+    "icon": "../../dist/apps/dev-rxio-electron/browser/icons/favicon.ico",
+    "target": ["dir"]
+  },
+  "mac": {
+    "icon": "../../dist/apps/dev-rxio-electron/browser/icons/favicon.icns",
+    "identity": null,
+    "target": ["dir"]
+  },
+  "nodeGypRebuild": false,
+  "npmRebuild": false,
+  "productName": "DevRxDBElectron",
+  "win": {
+    "icon": "../../dist/apps/dev-rxio-electron/browser/icons/favicon.ico",
+    "target": ["dir"]
+  }
+}

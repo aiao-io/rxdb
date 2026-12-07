@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "emitDeclarationOnly": false,
+    "outDir": "../../dist/out-tsc/rxio-model-angular/spec",
+    "types": ["vitest/globals"],
+    "rootDir": "."
+  },
+  "extends": "./tsconfig.json",
+  "include": ["src/**/*.ts", "src/**/*.d.ts"],
+  "references": [
+    {
+      "path": "../rxio-i18n-angular/tsconfig.lib.json"
+    },
+    {
+      "path": "../rxio-test/tsconfig.lib.json"
+    },
+    {
+      "path": "../rxio/tsconfig.lib.json"
+    },
+    {
+      "path": "../rxio-angular/tsconfig.lib.json"
+    },
+    {
+      "path": "../rxio-model/tsconfig.lib.json"
+    }
+  ]
+}

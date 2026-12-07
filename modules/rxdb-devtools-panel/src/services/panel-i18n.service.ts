@@ -1,4 +1,4 @@
-import { I18n, resolveUiLocale } from '@aiao/rx-i18n';
+import { I18n, resolveUiLocale } from '@aiao/rxio-i18n';
 import { Injectable } from '@angular/core';
 import { panelCatalogs, type PanelMessageKey } from '../i18n/messages';
 

@@ -1,7 +1,7 @@
-import type { RxDB } from '@aiao/rx';
-import type { PaletteItem, PaletteSource } from '@aiao/rx-admin';
-import { I18n } from '@aiao/rx-i18n';
-import type { SearchResult } from '@aiao/rx-plugin-search';
+import type { RxDB } from '@aiao/rxio';
+import type { PaletteItem, PaletteSource } from '@aiao/rxio-admin';
+import { I18n } from '@aiao/rxio-i18n';
+import type { SearchResult } from '@aiao/rxio-plugin-search';
 import { BehaviorSubject, distinctUntilChanged, map, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { ENTITIES } from '../entities/asset-entities';
@@ -73,8 +73,8 @@ describe('record-search', () => {
     const runtime = new I18n({
       locale: 'en',
       catalogs: [
-        { locale: 'en', namespace: 'rx-model', messages: domainModelEnMessages },
-        { locale: 'zh-Hans', namespace: 'rx-model', messages: domainModelZhMessages }
+        { locale: 'en', namespace: 'rxio-model', messages: domainModelEnMessages },
+        { locale: 'zh-Hans', namespace: 'rxio-model', messages: domainModelZhMessages }
       ]
     });
     const source = createRecordSearchSource(createRxdb(true, handle).rxdb, () => undefined, runtime.t);

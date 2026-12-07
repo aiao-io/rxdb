@@ -1,5 +1,5 @@
-import { useI18n } from '@aiao/rx-i18n-react';
-import { useRxDB } from '@aiao/rx-react';
+import { useI18n } from '@aiao/rxio-i18n-react';
+import { useRxDB } from '@aiao/rxio-react';
 import { Navigate, Outlet, useParams } from 'react-router-dom';
 import { visibleEntityEntries } from '../entities/entity-registry';
 

@@ -204,8 +204,8 @@ overrides:
   brace-expansion@5: ^5.0.12
   cacheable-request@2>http-cache-semantics: ^4.2.0
   compression@1: ^1.8.2
-  dev-rx-miniprogram>react: ^18.3.1
-  dev-rx-miniprogram>react-dom: ^18.3.1
+  dev-rxio-miniprogram>react: ^18.3.1
+  dev-rxio-miniprogram>react-dom: ^18.3.1
   dompurify@3: ^3.4.16
   fast-uri@3: ^3.1.8
   geojson-flatten>minimist: ^1.2.8
@@ -447,21 +447,21 @@ importers:
         specifier: https://codeload.github.com/rhashimoto/wa-sqlite/tar.gz/2bf1c59d89eb6497535a4217bc62fec68a0bb994
         version: https://codeload.github.com/rhashimoto/wa-sqlite/tar.gz/2bf1c59d89eb6497535a4217bc62fec68a0bb994
     devDependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:packages/rx
-      '@aiao/rx-adapter-pglite':
+        version: link:packages/rxio
+      '@aiao/rxio-adapter-pglite':
         specifier: workspace:*
-        version: link:packages/rx-adapter-pglite
-      '@aiao/rx-i18n':
+        version: link:packages/rxio-adapter-pglite
+      '@aiao/rxio-i18n':
         specifier: workspace:*
-        version: link:packages/rx-i18n
-      '@aiao/rx-i18n-angular':
+        version: link:packages/rxio-i18n
+      '@aiao/rxio-i18n-angular':
         specifier: workspace:*
-        version: link:packages/rx-i18n-angular
-      '@aiao/rx-plugin-history':
+        version: link:packages/rxio-i18n-angular
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:packages/rx-plugin-history
+        version: link:packages/rxio-plugin-history
       '@analogjs/vite-plugin-angular':
         specifier: ^3.0.0
         version: 3.0.0(@angular/build@22.2.6(01aab21c1d548e77427dd4bc5c2e6a73))(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
@@ -775,79 +775,79 @@ importers:
         specifier: 4.168.0
         version: 4.168.0(@types/node@26.6.11)(vitest@4.1.11)
 
-  apps/dev-rx-angular-e2e: {}
+  apps/dev-rxio-angular-e2e: {}
 
-  apps/dev-rx-electron:
+  apps/dev-rxio-electron:
     dependencies:
       '@electric-sql/pglite':
         specifier: 0.5.12
         version: 0.5.12
     devDependencies:
-      '@aiao/rx-adapter-electron':
+      '@aiao/rxio-adapter-electron':
         specifier: workspace:*
-        version: link:../../packages/rx-adapter-electron
-      '@aiao/rx-devtools':
+        version: link:../../packages/rxio-adapter-electron
+      '@aiao/rxio-devtools':
         specifier: workspace:*
-        version: link:../../packages/rx-devtools
-      '@aiao/rx-i18n':
+        version: link:../../packages/rxio-devtools
+      '@aiao/rxio-i18n':
         specifier: workspace:*
-        version: link:../../packages/rx-i18n
-      '@aiao/rx-plugin-history':
+        version: link:../../packages/rxio-i18n
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-history
-      '@aiao/rx-plugin-tree':
+        version: link:../../packages/rxio-plugin-history
+      '@aiao/rxio-plugin-tree':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-tree
-      '@aiao/rx-test':
+        version: link:../../packages/rxio-plugin-tree
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../../packages/rx-test
+        version: link:../../packages/rxio-test
       electron:
         specifier: 44.10.2
         version: 44.10.2(supports-color@10.2.2)
 
-  apps/dev-rx-electron-e2e: {}
+  apps/dev-rxio-electron-e2e: {}
 
-  apps/dev-rx-http-e2e: {}
+  apps/dev-rxio-http-e2e: {}
 
-  apps/dev-rx-http-server:
+  apps/dev-rxio-http-server:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../../packages/rx
-      '@aiao/rx-adapter-pglite':
+        version: link:../../packages/rxio
+      '@aiao/rxio-adapter-pglite':
         specifier: workspace:*
-        version: link:../../packages/rx-adapter-pglite
-      '@aiao/rx-i18n':
+        version: link:../../packages/rxio-adapter-pglite
+      '@aiao/rxio-i18n':
         specifier: workspace:*
-        version: link:../../packages/rx-i18n
+        version: link:../../packages/rxio-i18n
       '@modules/recipes-domain':
         specifier: workspace:*
         version: link:../../modules/recipes-domain
     devDependencies:
-      '@aiao/rx-adapter-electron':
+      '@aiao/rxio-adapter-electron':
         specifier: workspace:*
-        version: link:../../packages/rx-adapter-electron
-      '@aiao/rx-adapter-http':
+        version: link:../../packages/rxio-adapter-electron
+      '@aiao/rxio-adapter-http':
         specifier: workspace:*
-        version: link:../../packages/rx-adapter-http
-      '@aiao/rx-plugin-history':
+        version: link:../../packages/rxio-adapter-http
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-history
-      '@aiao/rx-plugin-querycache':
+        version: link:../../packages/rxio-plugin-history
+      '@aiao/rxio-plugin-querycache':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-querycache
-      '@aiao/rx-plugin-sync':
+        version: link:../../packages/rxio-plugin-querycache
+      '@aiao/rxio-plugin-sync':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-sync
+        version: link:../../packages/rxio-plugin-sync
 
-  apps/dev-rx-miniprogram:
+  apps/dev-rxio-miniprogram:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../../packages/rx
-      '@aiao/rx-adapter-miniprogram':
+        version: link:../../packages/rxio
+      '@aiao/rxio-adapter-miniprogram':
         specifier: workspace:*
-        version: link:../../packages/rx-adapter-miniprogram
+        version: link:../../packages/rxio-adapter-miniprogram
       '@subframe7536/sqlite-wasm':
         specifier: 1.3.1
         version: 1.3.1
@@ -903,9 +903,9 @@ importers:
         specifier: ^18.3.1
         version: 18.3.1(react@18.3.1)
     devDependencies:
-      '@aiao/rx-taro':
+      '@aiao/rxio-taro':
         specifier: workspace:*
-        version: link:../../packages/rx-taro
+        version: link:../../packages/rxio-taro
       '@tarojs/cli':
         specifier: 4.3.3
         version: 4.3.3(@swc/helpers@0.5.24)(@types/node@26.6.11)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
@@ -937,26 +937,26 @@ importers:
         specifier: ^6.4.5
         version: 6.4.5(@types/node@26.6.11)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(lightningcss@1.33.0)(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
 
-  apps/dev-rx-miniprogram-alipay-probe-e2e: {}
+  apps/dev-rxio-miniprogram-alipay-probe-e2e: {}
 
-  apps/dev-rx-miniprogram-e2e: {}
+  apps/dev-rxio-miniprogram-e2e: {}
 
-  apps/dev-rx-p2p:
+  apps/dev-rxio-p2p:
     devDependencies:
       wrangler:
         specifier: ^4.165.0
         version: 4.168.0(@types/node@26.6.11)(vitest@4.1.11)
 
-  apps/dev-rx-p2p-e2e:
+  apps/dev-rxio-p2p-e2e:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../../packages/rx
-      '@aiao/rx-plugin-p2p':
+        version: link:../../packages/rxio
+      '@aiao/rxio-plugin-p2p':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-p2p
+        version: link:../../packages/rxio-plugin-p2p
 
-  apps/dev-rx-react:
+  apps/dev-rxio-react:
     dependencies:
       '@aiao/code-editor-react':
         specifier: workspace:*
@@ -964,66 +964,66 @@ importers:
       '@aiao/orbit':
         specifier: workspace:*
         version: link:../../packages/orbit
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../../packages/rx
-      '@aiao/rx-adapter-sqlite-wasm':
+        version: link:../../packages/rxio
+      '@aiao/rxio-adapter-sqlite-wasm':
         specifier: workspace:*
-        version: link:../../packages/rx-adapter-sqlite-wasm
-      '@aiao/rx-adapter-wa-sqlite':
+        version: link:../../packages/rxio-adapter-sqlite-wasm
+      '@aiao/rxio-adapter-wa-sqlite':
         specifier: workspace:*
-        version: link:../../packages/rx-adapter-wa-sqlite
-      '@aiao/rx-client-generator':
+        version: link:../../packages/rxio-adapter-wa-sqlite
+      '@aiao/rxio-client-generator':
         specifier: workspace:*
-        version: link:../../packages/rx-client-generator
-      '@aiao/rx-devtools':
+        version: link:../../packages/rxio-client-generator
+      '@aiao/rxio-devtools':
         specifier: workspace:*
-        version: link:../../packages/rx-devtools
-      '@aiao/rx-i18n':
+        version: link:../../packages/rxio-devtools
+      '@aiao/rxio-i18n':
         specifier: workspace:^
-        version: link:../../packages/rx-i18n
-      '@aiao/rx-i18n-react':
+        version: link:../../packages/rxio-i18n
+      '@aiao/rxio-i18n-react':
         specifier: workspace:^
-        version: link:../../packages/rx-i18n-react
-      '@aiao/rx-model':
+        version: link:../../packages/rxio-i18n-react
+      '@aiao/rxio-model':
         specifier: workspace:*
-        version: link:../../packages/rx-model
-      '@aiao/rx-model-react':
+        version: link:../../packages/rxio-model
+      '@aiao/rxio-model-react':
         specifier: workspace:*
-        version: link:../../packages/rx-model-react
-      '@aiao/rx-plugin-graph':
+        version: link:../../packages/rxio-model-react
+      '@aiao/rxio-plugin-graph':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-graph
-      '@aiao/rx-plugin-history':
+        version: link:../../packages/rxio-plugin-graph
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-history
-      '@aiao/rx-plugin-search':
+        version: link:../../packages/rxio-plugin-history
+      '@aiao/rxio-plugin-search':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-search
-      '@aiao/rx-plugin-search-react':
+        version: link:../../packages/rxio-plugin-search
+      '@aiao/rxio-plugin-search-react':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-search-react
-      '@aiao/rx-plugin-storage':
+        version: link:../../packages/rxio-plugin-search-react
+      '@aiao/rxio-plugin-storage':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-storage
-      '@aiao/rx-plugin-tree':
+        version: link:../../packages/rxio-plugin-storage
+      '@aiao/rxio-plugin-tree':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-tree
-      '@aiao/rx-plugin-working-tree':
+        version: link:../../packages/rxio-plugin-tree
+      '@aiao/rxio-plugin-working-tree':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-working-tree
-      '@aiao/rx-plugin-working-tree-react':
+        version: link:../../packages/rxio-plugin-working-tree
+      '@aiao/rxio-plugin-working-tree-react':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-working-tree-react
-      '@aiao/rx-plugin-workspace':
+        version: link:../../packages/rxio-plugin-working-tree-react
+      '@aiao/rxio-plugin-workspace':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-workspace
-      '@aiao/rx-react':
+        version: link:../../packages/rxio-plugin-workspace
+      '@aiao/rxio-react':
         specifier: workspace:*
-        version: link:../../packages/rx-react
-      '@aiao/rx-test':
+        version: link:../../packages/rxio-react
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../../packages/rx-test
+        version: link:../../packages/rxio-test
       '@aiao/utils':
         specifier: workspace:*
         version: link:../../packages/utils
@@ -1053,13 +1053,13 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
 
-  apps/dev-rx-react-e2e: {}
+  apps/dev-rxio-react-e2e: {}
 
-  apps/dev-rx-supabase-e2e: {}
+  apps/dev-rxio-supabase-e2e: {}
 
-  apps/dev-rx-tauri-e2e: {}
+  apps/dev-rxio-tauri-e2e: {}
 
-  apps/dev-rx-vue:
+  apps/dev-rxio-vue:
     dependencies:
       '@aiao/code-editor-vue':
         specifier: workspace:*
@@ -1067,63 +1067,63 @@ importers:
       '@aiao/orbit':
         specifier: workspace:*
         version: link:../../packages/orbit
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../../packages/rx
-      '@aiao/rx-adapter-sqlite-wasm':
+        version: link:../../packages/rxio
+      '@aiao/rxio-adapter-sqlite-wasm':
         specifier: workspace:*
-        version: link:../../packages/rx-adapter-sqlite-wasm
-      '@aiao/rx-client-generator':
+        version: link:../../packages/rxio-adapter-sqlite-wasm
+      '@aiao/rxio-client-generator':
         specifier: workspace:*
-        version: link:../../packages/rx-client-generator
-      '@aiao/rx-devtools':
+        version: link:../../packages/rxio-client-generator
+      '@aiao/rxio-devtools':
         specifier: workspace:*
-        version: link:../../packages/rx-devtools
-      '@aiao/rx-i18n':
+        version: link:../../packages/rxio-devtools
+      '@aiao/rxio-i18n':
         specifier: workspace:^
-        version: link:../../packages/rx-i18n
-      '@aiao/rx-i18n-vue':
+        version: link:../../packages/rxio-i18n
+      '@aiao/rxio-i18n-vue':
         specifier: workspace:^
-        version: link:../../packages/rx-i18n-vue
-      '@aiao/rx-model':
+        version: link:../../packages/rxio-i18n-vue
+      '@aiao/rxio-model':
         specifier: workspace:*
-        version: link:../../packages/rx-model
-      '@aiao/rx-model-vue':
+        version: link:../../packages/rxio-model
+      '@aiao/rxio-model-vue':
         specifier: workspace:*
-        version: link:../../packages/rx-model-vue
-      '@aiao/rx-plugin-graph':
+        version: link:../../packages/rxio-model-vue
+      '@aiao/rxio-plugin-graph':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-graph
-      '@aiao/rx-plugin-history':
+        version: link:../../packages/rxio-plugin-graph
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-history
-      '@aiao/rx-plugin-search':
+        version: link:../../packages/rxio-plugin-history
+      '@aiao/rxio-plugin-search':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-search
-      '@aiao/rx-plugin-search-vue':
+        version: link:../../packages/rxio-plugin-search
+      '@aiao/rxio-plugin-search-vue':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-search-vue
-      '@aiao/rx-plugin-storage':
+        version: link:../../packages/rxio-plugin-search-vue
+      '@aiao/rxio-plugin-storage':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-storage
-      '@aiao/rx-plugin-tree':
+        version: link:../../packages/rxio-plugin-storage
+      '@aiao/rxio-plugin-tree':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-tree
-      '@aiao/rx-plugin-working-tree':
+        version: link:../../packages/rxio-plugin-tree
+      '@aiao/rxio-plugin-working-tree':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-working-tree
-      '@aiao/rx-plugin-working-tree-vue':
+        version: link:../../packages/rxio-plugin-working-tree
+      '@aiao/rxio-plugin-working-tree-vue':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-working-tree-vue
-      '@aiao/rx-plugin-workspace':
+        version: link:../../packages/rxio-plugin-working-tree-vue
+      '@aiao/rxio-plugin-workspace':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-workspace
-      '@aiao/rx-test':
+        version: link:../../packages/rxio-plugin-workspace
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../../packages/rx-test
-      '@aiao/rx-vue':
+        version: link:../../packages/rxio-test
+      '@aiao/rxio-vue':
         specifier: workspace:*
-        version: link:../../packages/rx-vue
+        version: link:../../packages/rxio-vue
       '@aiao/utils':
         specifier: workspace:*
         version: link:../../packages/utils
@@ -1159,52 +1159,52 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
 
-  apps/dev-rx-vue-e2e: {}
+  apps/dev-rxio-vue-e2e: {}
 
   apps/rxdb-admin-template-angular:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../../packages/rx
-      '@aiao/rx-adapter-sqlite-wasm':
+        version: link:../../packages/rxio
+      '@aiao/rxio-adapter-sqlite-wasm':
         specifier: workspace:*
-        version: link:../../packages/rx-adapter-sqlite-wasm
-      '@aiao/rx-admin':
+        version: link:../../packages/rxio-adapter-sqlite-wasm
+      '@aiao/rxio-admin':
         specifier: workspace:*
-        version: link:../../packages/rx-admin
-      '@aiao/rx-admin-angular':
+        version: link:../../packages/rxio-admin
+      '@aiao/rxio-admin-angular':
         specifier: workspace:*
-        version: link:../../packages/rx-admin-angular
-      '@aiao/rx-angular':
+        version: link:../../packages/rxio-admin-angular
+      '@aiao/rxio-angular':
         specifier: workspace:*
-        version: link:../../packages/rx-angular
-      '@aiao/rx-devtools':
+        version: link:../../packages/rxio-angular
+      '@aiao/rxio-devtools':
         specifier: workspace:*
-        version: link:../../packages/rx-devtools
-      '@aiao/rx-i18n':
+        version: link:../../packages/rxio-devtools
+      '@aiao/rxio-i18n':
         specifier: workspace:*
-        version: link:../../packages/rx-i18n
-      '@aiao/rx-i18n-angular':
+        version: link:../../packages/rxio-i18n
+      '@aiao/rxio-i18n-angular':
         specifier: workspace:*
-        version: link:../../packages/rx-i18n-angular
-      '@aiao/rx-model':
+        version: link:../../packages/rxio-i18n-angular
+      '@aiao/rxio-model':
         specifier: workspace:*
-        version: link:../../packages/rx-model
-      '@aiao/rx-model-angular':
+        version: link:../../packages/rxio-model
+      '@aiao/rxio-model-angular':
         specifier: workspace:*
-        version: link:../../packages/rx-model-angular
-      '@aiao/rx-plugin-history':
+        version: link:../../packages/rxio-model-angular
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-history
-      '@aiao/rx-plugin-search':
+        version: link:../../packages/rxio-plugin-history
+      '@aiao/rxio-plugin-search':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-search
-      '@aiao/rx-plugin-search-angular':
+        version: link:../../packages/rxio-plugin-search
+      '@aiao/rxio-plugin-search-angular':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-search-angular
-      '@aiao/rx-test':
+        version: link:../../packages/rxio-plugin-search-angular
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../../packages/rx-test
+        version: link:../../packages/rxio-test
       '@angular/common':
         specifier: 22.2.4
         version: 22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2)
@@ -1241,48 +1241,48 @@ importers:
 
   apps/rxdb-admin-template-react:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../../packages/rx
-      '@aiao/rx-adapter-sqlite-wasm':
+        version: link:../../packages/rxio
+      '@aiao/rxio-adapter-sqlite-wasm':
         specifier: workspace:*
-        version: link:../../packages/rx-adapter-sqlite-wasm
-      '@aiao/rx-admin':
+        version: link:../../packages/rxio-adapter-sqlite-wasm
+      '@aiao/rxio-admin':
         specifier: workspace:*
-        version: link:../../packages/rx-admin
-      '@aiao/rx-admin-react':
+        version: link:../../packages/rxio-admin
+      '@aiao/rxio-admin-react':
         specifier: workspace:*
-        version: link:../../packages/rx-admin-react
-      '@aiao/rx-devtools':
+        version: link:../../packages/rxio-admin-react
+      '@aiao/rxio-devtools':
         specifier: workspace:*
-        version: link:../../packages/rx-devtools
-      '@aiao/rx-i18n':
+        version: link:../../packages/rxio-devtools
+      '@aiao/rxio-i18n':
         specifier: workspace:*
-        version: link:../../packages/rx-i18n
-      '@aiao/rx-i18n-react':
+        version: link:../../packages/rxio-i18n
+      '@aiao/rxio-i18n-react':
         specifier: workspace:*
-        version: link:../../packages/rx-i18n-react
-      '@aiao/rx-model':
+        version: link:../../packages/rxio-i18n-react
+      '@aiao/rxio-model':
         specifier: workspace:*
-        version: link:../../packages/rx-model
-      '@aiao/rx-model-react':
+        version: link:../../packages/rxio-model
+      '@aiao/rxio-model-react':
         specifier: workspace:*
-        version: link:../../packages/rx-model-react
-      '@aiao/rx-plugin-history':
+        version: link:../../packages/rxio-model-react
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-history
-      '@aiao/rx-plugin-search':
+        version: link:../../packages/rxio-plugin-history
+      '@aiao/rxio-plugin-search':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-search
-      '@aiao/rx-plugin-search-react':
+        version: link:../../packages/rxio-plugin-search
+      '@aiao/rxio-plugin-search-react':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-search-react
-      '@aiao/rx-react':
+        version: link:../../packages/rxio-plugin-search-react
+      '@aiao/rxio-react':
         specifier: workspace:*
-        version: link:../../packages/rx-react
-      '@aiao/rx-test':
+        version: link:../../packages/rxio-react
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../../packages/rx-test
+        version: link:../../packages/rxio-test
       lucide-react:
         specifier: ^1.82.0
         version: 1.82.0(@types/react@19.3.3)(react@19.3.1)
@@ -1304,48 +1304,48 @@ importers:
 
   apps/rxdb-admin-template-vue:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../../packages/rx
-      '@aiao/rx-adapter-sqlite-wasm':
+        version: link:../../packages/rxio
+      '@aiao/rxio-adapter-sqlite-wasm':
         specifier: workspace:*
-        version: link:../../packages/rx-adapter-sqlite-wasm
-      '@aiao/rx-admin':
+        version: link:../../packages/rxio-adapter-sqlite-wasm
+      '@aiao/rxio-admin':
         specifier: workspace:*
-        version: link:../../packages/rx-admin
-      '@aiao/rx-admin-vue':
+        version: link:../../packages/rxio-admin
+      '@aiao/rxio-admin-vue':
         specifier: workspace:*
-        version: link:../../packages/rx-admin-vue
-      '@aiao/rx-devtools':
+        version: link:../../packages/rxio-admin-vue
+      '@aiao/rxio-devtools':
         specifier: workspace:*
-        version: link:../../packages/rx-devtools
-      '@aiao/rx-i18n':
+        version: link:../../packages/rxio-devtools
+      '@aiao/rxio-i18n':
         specifier: workspace:*
-        version: link:../../packages/rx-i18n
-      '@aiao/rx-i18n-vue':
+        version: link:../../packages/rxio-i18n
+      '@aiao/rxio-i18n-vue':
         specifier: workspace:*
-        version: link:../../packages/rx-i18n-vue
-      '@aiao/rx-model':
+        version: link:../../packages/rxio-i18n-vue
+      '@aiao/rxio-model':
         specifier: workspace:*
-        version: link:../../packages/rx-model
-      '@aiao/rx-model-vue':
+        version: link:../../packages/rxio-model
+      '@aiao/rxio-model-vue':
         specifier: workspace:*
-        version: link:../../packages/rx-model-vue
-      '@aiao/rx-plugin-history':
+        version: link:../../packages/rxio-model-vue
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-history
-      '@aiao/rx-plugin-search':
+        version: link:../../packages/rxio-plugin-history
+      '@aiao/rxio-plugin-search':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-search
-      '@aiao/rx-plugin-search-vue':
+        version: link:../../packages/rxio-plugin-search
+      '@aiao/rxio-plugin-search-vue':
         specifier: workspace:*
-        version: link:../../packages/rx-plugin-search-vue
-      '@aiao/rx-test':
+        version: link:../../packages/rxio-plugin-search-vue
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../../packages/rx-test
-      '@aiao/rx-vue':
+        version: link:../../packages/rxio-test
+      '@aiao/rxio-vue':
         specifier: workspace:*
-        version: link:../../packages/rx-vue
+        version: link:../../packages/rxio-vue
       '@lucide/vue':
         specifier: ^1.82.0
         version: 1.82.0(vue@3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb)))
@@ -1376,9 +1376,9 @@ importers:
 
   apps/rxdb-devtools-extension:
     dependencies:
-      '@aiao/rx-devtools':
+      '@aiao/rxio-devtools':
         specifier: workspace:*
-        version: link:../../packages/rx-devtools
+        version: link:../../packages/rxio-devtools
       '@angular/cdk':
         specifier: 22.2.6
         version: 22.2.6(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(@angular/forms@22.2.4(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(@angular/platform-browser@22.2.4(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2)))(rxjs@7.8.2))(@angular/platform-browser@22.2.4(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2)))(rxjs@7.8.2)
@@ -1442,51 +1442,51 @@ importers:
       '@aiao/orbit':
         specifier: workspace:*
         version: link:../packages/orbit
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../packages/rx
-      '@aiao/rx-adapter-pglite':
+        version: link:../packages/rxio
+      '@aiao/rxio-adapter-pglite':
         specifier: workspace:*
-        version: link:../packages/rx-adapter-pglite
-      '@aiao/rx-adapter-sqlite':
+        version: link:../packages/rxio-adapter-pglite
+      '@aiao/rxio-adapter-sqlite':
         specifier: workspace:*
-        version: link:../packages/rx-adapter-sqlite
-      '@aiao/rx-adapter-sqlite-wasm':
+        version: link:../packages/rxio-adapter-sqlite
+      '@aiao/rxio-adapter-sqlite-wasm':
         specifier: workspace:*
-        version: link:../packages/rx-adapter-sqlite-wasm
-      '@aiao/rx-adapter-sqliteai':
+        version: link:../packages/rxio-adapter-sqlite-wasm
+      '@aiao/rxio-adapter-sqliteai':
         specifier: workspace:*
-        version: link:../packages/rx-adapter-sqliteai
-      '@aiao/rx-adapter-wa-sqlite':
+        version: link:../packages/rxio-adapter-sqliteai
+      '@aiao/rxio-adapter-wa-sqlite':
         specifier: workspace:*
-        version: link:../packages/rx-adapter-wa-sqlite
-      '@aiao/rx-devtools':
+        version: link:../packages/rxio-adapter-wa-sqlite
+      '@aiao/rxio-devtools':
         specifier: workspace:*
-        version: link:../packages/rx-devtools
-      '@aiao/rx-i18n':
+        version: link:../packages/rxio-devtools
+      '@aiao/rxio-i18n':
         specifier: workspace:*
-        version: link:../packages/rx-i18n
-      '@aiao/rx-i18n-react':
+        version: link:../packages/rxio-i18n
+      '@aiao/rxio-i18n-react':
         specifier: workspace:*
-        version: link:../packages/rx-i18n-react
-      '@aiao/rx-plugin-history':
+        version: link:../packages/rxio-i18n-react
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../packages/rx-plugin-history
-      '@aiao/rx-plugin-querycache':
+        version: link:../packages/rxio-plugin-history
+      '@aiao/rxio-plugin-querycache':
         specifier: workspace:*
-        version: link:../packages/rx-plugin-querycache
-      '@aiao/rx-plugin-search':
+        version: link:../packages/rxio-plugin-querycache
+      '@aiao/rxio-plugin-search':
         specifier: workspace:*
-        version: link:../packages/rx-plugin-search
-      '@aiao/rx-plugin-sync':
+        version: link:../packages/rxio-plugin-search
+      '@aiao/rxio-plugin-sync':
         specifier: workspace:*
-        version: link:../packages/rx-plugin-sync
-      '@aiao/rx-plugin-working-tree':
+        version: link:../packages/rxio-plugin-sync
+      '@aiao/rxio-plugin-working-tree':
         specifier: workspace:*
-        version: link:../packages/rx-plugin-working-tree
-      '@aiao/rx-test':
+        version: link:../packages/rxio-plugin-working-tree
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../packages/rx-test
+        version: link:../packages/rxio-test
       '@aiao/utils':
         specifier: workspace:*
         version: link:../packages/utils
@@ -1550,9 +1550,9 @@ importers:
 
   modules/recipes-domain:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../../packages/rx
+        version: link:../../packages/rxio
 
   packages/code-editor:
     dependencies:
@@ -1704,7 +1704,7 @@ importers:
         specifier: ^3.5.43
         version: 3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb))
 
-  packages/rx:
+  packages/rxio:
     dependencies:
       '@aiao/utils':
         specifier: workspace:^
@@ -1723,82 +1723,82 @@ importers:
         specifier: 4.1.11
         version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/rx-adapter-electron:
+  packages/rxio-adapter-electron:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
-      '@aiao/rx-adapter-sqlite-core':
+        version: link:../rxio
+      '@aiao/rxio-adapter-sqlite-core':
         specifier: workspace:^
-        version: link:../rx-adapter-sqlite-core
+        version: link:../rxio-adapter-sqlite-core
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
     devDependencies:
-      '@aiao/rx-adapter-pglite':
+      '@aiao/rxio-adapter-pglite':
         specifier: workspace:*
-        version: link:../rx-adapter-pglite
-      '@aiao/rx-plugin-history':
+        version: link:../rxio-adapter-pglite
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../rx-plugin-history
-      '@aiao/rx-plugin-querycache':
+        version: link:../rxio-plugin-history
+      '@aiao/rxio-plugin-querycache':
         specifier: workspace:*
-        version: link:../rx-plugin-querycache
-      '@aiao/rx-plugin-sync':
+        version: link:../rxio-plugin-querycache
+      '@aiao/rxio-plugin-sync':
         specifier: workspace:*
-        version: link:../rx-plugin-sync
-      '@aiao/rx-plugin-working-tree':
+        version: link:../rxio-plugin-sync
+      '@aiao/rxio-plugin-working-tree':
         specifier: workspace:*
-        version: link:../rx-plugin-working-tree
-      '@aiao/rx-test':
+        version: link:../rxio-plugin-working-tree
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../rx-test
+        version: link:../rxio-test
       '@electric-sql/pglite':
         specifier: 0.5.12
         version: 0.5.12
 
-  packages/rx-adapter-encrypted:
+  packages/rxio-adapter-encrypted:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
+        version: link:../rxio
       rxjs:
         specifier: ^7.8.0
         version: 7.8.2
 
-  packages/rx-adapter-http:
+  packages/rxio-adapter-http:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
+        version: link:../rxio
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx-plugin-history':
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../rx-plugin-history
-      '@aiao/rx-plugin-querycache':
+        version: link:../rxio-plugin-history
+      '@aiao/rxio-plugin-querycache':
         specifier: workspace:*
-        version: link:../rx-plugin-querycache
-      '@aiao/rx-plugin-sync':
+        version: link:../rxio-plugin-querycache
+      '@aiao/rxio-plugin-sync':
         specifier: workspace:*
-        version: link:../rx-plugin-sync
-      '@aiao/rx-test':
+        version: link:../rxio-plugin-sync
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../rx-test
+        version: link:../rxio-test
 
-  packages/rx-adapter-miniprogram:
+  packages/rxio-adapter-miniprogram:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
-      '@aiao/rx-adapter-sqlite-core':
+        version: link:../rxio
+      '@aiao/rxio-adapter-sqlite-core':
         specifier: workspace:^
-        version: link:../rx-adapter-sqlite-core
-      '@aiao/rx-adapter-wa-sqlite':
+        version: link:../rxio-adapter-sqlite-core
+      '@aiao/rxio-adapter-wa-sqlite':
         specifier: workspace:^
-        version: link:../rx-adapter-wa-sqlite
+        version: link:../rxio-adapter-wa-sqlite
       '@subframe7536/sqlite-wasm':
         specifier: 1.3.1
         version: 1.3.1
@@ -1809,14 +1809,14 @@ importers:
         specifier: https://codeload.github.com/rhashimoto/wa-sqlite/tar.gz/2bf1c59d89eb6497535a4217bc62fec68a0bb994
         version: https://codeload.github.com/rhashimoto/wa-sqlite/tar.gz/2bf1c59d89eb6497535a4217bc62fec68a0bb994
 
-  packages/rx-adapter-pglite:
+  packages/rxio-adapter-pglite:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
-      '@aiao/rx-adapter-encrypted':
+        version: link:../rxio
+      '@aiao/rxio-adapter-encrypted':
         specifier: workspace:^
-        version: link:../rx-adapter-encrypted
+        version: link:../rxio-adapter-encrypted
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -1830,33 +1830,33 @@ importers:
         specifier: ^5.10.0
         version: 5.10.0
     devDependencies:
-      '@aiao/rx-plugin-history':
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../rx-plugin-history
-      '@aiao/rx-plugin-querycache':
+        version: link:../rxio-plugin-history
+      '@aiao/rxio-plugin-querycache':
         specifier: workspace:*
-        version: link:../rx-plugin-querycache
-      '@aiao/rx-plugin-sync':
+        version: link:../rxio-plugin-querycache
+      '@aiao/rxio-plugin-sync':
         specifier: workspace:*
-        version: link:../rx-plugin-sync
-      '@aiao/rx-plugin-tree':
+        version: link:../rxio-plugin-sync
+      '@aiao/rxio-plugin-tree':
         specifier: workspace:*
-        version: link:../rx-plugin-tree
-      '@aiao/rx-plugin-working-tree':
+        version: link:../rxio-plugin-tree
+      '@aiao/rxio-plugin-working-tree':
         specifier: workspace:*
-        version: link:../rx-plugin-working-tree
-      '@aiao/rx-test':
+        version: link:../rxio-plugin-working-tree
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../rx-test
+        version: link:../rxio-test
 
-  packages/rx-adapter-sqlite:
+  packages/rxio-adapter-sqlite:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
-      '@aiao/rx-adapter-sqlite-core':
+        version: link:../rxio
+      '@aiao/rxio-adapter-sqlite-core':
         specifier: workspace:^
-        version: link:../rx-adapter-sqlite-core
+        version: link:../rxio-adapter-sqlite-core
       '@sqlite.org/sqlite-wasm':
         specifier: 3.54.1-build1
         version: 3.54.1-build1
@@ -1867,36 +1867,36 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx-plugin-history':
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../rx-plugin-history
-      '@aiao/rx-plugin-querycache':
+        version: link:../rxio-plugin-history
+      '@aiao/rxio-plugin-querycache':
         specifier: workspace:*
-        version: link:../rx-plugin-querycache
-      '@aiao/rx-plugin-sync':
+        version: link:../rxio-plugin-querycache
+      '@aiao/rxio-plugin-sync':
         specifier: workspace:*
-        version: link:../rx-plugin-sync
-      '@aiao/rx-plugin-tree':
+        version: link:../rxio-plugin-sync
+      '@aiao/rxio-plugin-tree':
         specifier: workspace:*
-        version: link:../rx-plugin-tree
-      '@aiao/rx-plugin-working-tree':
+        version: link:../rxio-plugin-tree
+      '@aiao/rxio-plugin-working-tree':
         specifier: workspace:*
-        version: link:../rx-plugin-working-tree
-      '@aiao/rx-test':
+        version: link:../rxio-plugin-working-tree
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../rx-test
+        version: link:../rxio-test
       ms:
         specifier: ^2.1.3
         version: 2.1.3
 
-  packages/rx-adapter-sqlite-core:
+  packages/rxio-adapter-sqlite-core:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
-      '@aiao/rx-adapter-encrypted':
+        version: link:../rxio
+      '@aiao/rxio-adapter-encrypted':
         specifier: workspace:^
-        version: link:../rx-adapter-encrypted
+        version: link:../rxio-adapter-encrypted
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -1907,15 +1907,15 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx-plugin-history':
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../rx-plugin-history
-      '@aiao/rx-plugin-tree':
+        version: link:../rxio-plugin-history
+      '@aiao/rxio-plugin-tree':
         specifier: workspace:*
-        version: link:../rx-plugin-tree
-      '@aiao/rx-test':
+        version: link:../rxio-plugin-tree
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../rx-test
+        version: link:../rxio-test
       '@sqlite.org/sqlite-wasm':
         specifier: 3.54.1-build1
         version: 3.54.1-build1
@@ -1924,16 +1924,16 @@ importers:
         version: 2.1.3
       vitest:
         specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/rx-adapter-sqlite-wasm:
+  packages/rxio-adapter-sqlite-wasm:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
-      '@aiao/rx-adapter-sqlite-core':
+        version: link:../rxio
+      '@aiao/rxio-adapter-sqlite-core':
         specifier: workspace:^
-        version: link:../rx-adapter-sqlite-core
+        version: link:../rxio-adapter-sqlite-core
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -1944,55 +1944,55 @@ importers:
         specifier: ^4.4.2
         version: 4.4.2
     devDependencies:
-      '@aiao/rx-plugin-history':
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../rx-plugin-history
-      '@aiao/rx-plugin-querycache':
+        version: link:../rxio-plugin-history
+      '@aiao/rxio-plugin-querycache':
         specifier: workspace:*
-        version: link:../rx-plugin-querycache
-      '@aiao/rx-plugin-sync':
+        version: link:../rxio-plugin-querycache
+      '@aiao/rxio-plugin-sync':
         specifier: workspace:*
-        version: link:../rx-plugin-sync
-      '@aiao/rx-plugin-tree':
+        version: link:../rxio-plugin-sync
+      '@aiao/rxio-plugin-tree':
         specifier: workspace:*
-        version: link:../rx-plugin-tree
-      '@aiao/rx-plugin-working-tree':
+        version: link:../rxio-plugin-tree
+      '@aiao/rxio-plugin-working-tree':
         specifier: workspace:*
-        version: link:../rx-plugin-working-tree
-      '@aiao/rx-test':
+        version: link:../rxio-plugin-working-tree
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../rx-test
+        version: link:../rxio-test
       ms:
         specifier: ^2.1.3
         version: 2.1.3
 
-  packages/rx-adapter-sqliteai:
+  packages/rxio-adapter-sqliteai:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
-      '@aiao/rx-adapter-sqlite-core':
+        version: link:../rxio
+      '@aiao/rxio-adapter-sqlite-core':
         specifier: workspace:^
-        version: link:../rx-adapter-sqlite-core
+        version: link:../rxio-adapter-sqlite-core
       '@sqliteai/sqlite-wasm':
         specifier: 3.50.4-wasm.1.0.0-sync.1.2.3-vector.1.2.0-memory.1.3.6
         version: 3.50.4-wasm.1.0.0-sync.1.2.3-vector.1.2.0-memory.1.3.6
     devDependencies:
-      '@aiao/rx-plugin-history':
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../rx-plugin-history
-      '@aiao/rx-plugin-querycache':
+        version: link:../rxio-plugin-history
+      '@aiao/rxio-plugin-querycache':
         specifier: workspace:*
-        version: link:../rx-plugin-querycache
-      '@aiao/rx-plugin-sync':
+        version: link:../rxio-plugin-querycache
+      '@aiao/rxio-plugin-sync':
         specifier: workspace:*
-        version: link:../rx-plugin-sync
-      '@aiao/rx-plugin-working-tree':
+        version: link:../rxio-plugin-sync
+      '@aiao/rxio-plugin-working-tree':
         specifier: workspace:*
-        version: link:../rx-plugin-working-tree
-      '@aiao/rx-test':
+        version: link:../rxio-plugin-working-tree
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../rx-test
+        version: link:../rxio-test
       comlink:
         specifier: ^4.4.2
         version: 4.4.2
@@ -2000,11 +2000,11 @@ importers:
         specifier: ^2.1.3
         version: 2.1.3
 
-  packages/rx-adapter-supabase:
+  packages/rxio-adapter-supabase:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
+        version: link:../rxio
       '@supabase/supabase-js':
         specifier: ^2.119.2
         version: 2.119.2
@@ -2012,52 +2012,52 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx-adapter-wa-sqlite':
+      '@aiao/rxio-adapter-wa-sqlite':
         specifier: workspace:*
-        version: link:../rx-adapter-wa-sqlite
-      '@aiao/rx-plugin-history':
+        version: link:../rxio-adapter-wa-sqlite
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../rx-plugin-history
-      '@aiao/rx-plugin-querycache':
+        version: link:../rxio-plugin-history
+      '@aiao/rxio-plugin-querycache':
         specifier: workspace:*
-        version: link:../rx-plugin-querycache
-      '@aiao/rx-plugin-sync':
+        version: link:../rxio-plugin-querycache
+      '@aiao/rxio-plugin-sync':
         specifier: workspace:*
-        version: link:../rx-plugin-sync
-      '@aiao/rx-plugin-tree':
+        version: link:../rxio-plugin-sync
+      '@aiao/rxio-plugin-tree':
         specifier: workspace:*
-        version: link:../rx-plugin-tree
-      '@aiao/rx-test':
+        version: link:../rxio-plugin-tree
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../rx-test
+        version: link:../rxio-test
       dotenv:
         specifier: ^18.0.10
         version: 18.0.10
 
-  packages/rx-adapter-tauri:
+  packages/rxio-adapter-tauri:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
-      '@aiao/rx-adapter-sqlite-core':
+        version: link:../rxio
+      '@aiao/rxio-adapter-sqlite-core':
         specifier: workspace:^
-        version: link:../rx-adapter-sqlite-core
+        version: link:../rxio-adapter-sqlite-core
     devDependencies:
-      '@aiao/rx-plugin-history':
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../rx-plugin-history
-      '@aiao/rx-test':
+        version: link:../rxio-plugin-history
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../rx-test
+        version: link:../rxio-test
 
-  packages/rx-adapter-wa-sqlite:
+  packages/rxio-adapter-wa-sqlite:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
-      '@aiao/rx-adapter-sqlite-core':
+        version: link:../rxio
+      '@aiao/rxio-adapter-sqlite-core':
         specifier: workspace:^
-        version: link:../rx-adapter-sqlite-core
+        version: link:../rxio-adapter-sqlite-core
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -2065,35 +2065,35 @@ importers:
         specifier: https://codeload.github.com/rhashimoto/wa-sqlite/tar.gz/2bf1c59d89eb6497535a4217bc62fec68a0bb994
         version: https://codeload.github.com/rhashimoto/wa-sqlite/tar.gz/2bf1c59d89eb6497535a4217bc62fec68a0bb994
     devDependencies:
-      '@aiao/rx-plugin-history':
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../rx-plugin-history
-      '@aiao/rx-plugin-querycache':
+        version: link:../rxio-plugin-history
+      '@aiao/rxio-plugin-querycache':
         specifier: workspace:*
-        version: link:../rx-plugin-querycache
-      '@aiao/rx-plugin-sync':
+        version: link:../rxio-plugin-querycache
+      '@aiao/rxio-plugin-sync':
         specifier: workspace:*
-        version: link:../rx-plugin-sync
-      '@aiao/rx-plugin-working-tree':
+        version: link:../rxio-plugin-sync
+      '@aiao/rxio-plugin-working-tree':
         specifier: workspace:*
-        version: link:../rx-plugin-working-tree
-      '@aiao/rx-test':
+        version: link:../rxio-plugin-working-tree
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../rx-test
+        version: link:../rxio-test
       ms:
         specifier: ^2.1.3
         version: 2.1.3
 
-  packages/rx-admin:
+  packages/rxio-admin:
     dependencies:
-      '@aiao/rx-i18n':
+      '@aiao/rxio-i18n':
         specifier: workspace:^
-        version: link:../rx-i18n
+        version: link:../rxio-i18n
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
 
-  packages/rx-admin-angular:
+  packages/rxio-admin-angular:
     dependencies:
       '@angular/common':
         specifier: 22.2.4
@@ -2111,17 +2111,17 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx-admin':
+      '@aiao/rxio-admin':
         specifier: workspace:*
-        version: link:../rx-admin
+        version: link:../rxio-admin
       '@angular/compiler':
         specifier: 22.2.4
         version: 22.2.4
       vitest:
         specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/rx-admin-react:
+  packages/rxio-admin-react:
     dependencies:
       lucide-react:
         specifier: ^1.77.0
@@ -2130,9 +2130,9 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx-admin':
+      '@aiao/rxio-admin':
         specifier: workspace:*
-        version: link:../rx-admin
+        version: link:../rxio-admin
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
@@ -2140,7 +2140,7 @@ importers:
         specifier: ^19.3.0
         version: 19.3.1
 
-  packages/rx-admin-vue:
+  packages/rxio-admin-vue:
     dependencies:
       '@lucide/vue':
         specifier: ^1.77.0
@@ -2149,18 +2149,18 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx-admin':
+      '@aiao/rxio-admin':
         specifier: workspace:*
-        version: link:../rx-admin
+        version: link:../rxio-admin
       vue:
         specifier: ^3.5.43
         version: 3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb))
 
-  packages/rx-angular:
+  packages/rxio-angular:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
+        version: link:../rxio
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -2177,12 +2177,12 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx-plugin-graph':
+      '@aiao/rxio-plugin-graph':
         specifier: workspace:*
-        version: link:../rx-plugin-graph
-      '@aiao/rx-test':
+        version: link:../rxio-plugin-graph
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../rx-test
+        version: link:../rxio-test
       '@angular/compiler':
         specifier: 22.2.4
         version: 22.2.4
@@ -2190,11 +2190,11 @@ importers:
         specifier: 4.1.11
         version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/rx-client-generator:
+  packages/rxio-client-generator:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
+        version: link:../rxio
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -2208,22 +2208,22 @@ importers:
         specifier: ^28.0.0
         version: 28.0.0
 
-  packages/rx-devtools:
+  packages/rxio-devtools:
     devDependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../rx
-      '@aiao/rx-adapter-encrypted':
+        version: link:../rxio
+      '@aiao/rxio-adapter-encrypted':
         specifier: workspace:*
-        version: link:../rx-adapter-encrypted
-      '@aiao/rx-plugin-history':
+        version: link:../rxio-adapter-encrypted
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../rx-plugin-history
+        version: link:../rxio-plugin-history
       vitest:
         specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/rx-i18n:
+  packages/rxio-i18n:
     dependencies:
       intl-messageformat:
         specifier: ^12.2.1
@@ -2232,34 +2232,34 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../rx
-      '@aiao/rx-adapter-electron':
+        version: link:../rxio
+      '@aiao/rxio-adapter-electron':
         specifier: workspace:*
-        version: link:../rx-adapter-electron
-      '@aiao/rx-adapter-pglite':
+        version: link:../rxio-adapter-electron
+      '@aiao/rxio-adapter-pglite':
         specifier: workspace:*
-        version: link:../rx-adapter-pglite
-      '@aiao/rx-plugin-history':
+        version: link:../rxio-adapter-pglite
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../rx-plugin-history
-      '@aiao/rx-plugin-working-tree':
+        version: link:../rxio-plugin-history
+      '@aiao/rxio-plugin-working-tree':
         specifier: workspace:*
-        version: link:../rx-plugin-working-tree
+        version: link:../rxio-plugin-working-tree
       vitest:
         specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/rx-i18n-angular:
+  packages/rxio-i18n-angular:
     dependencies:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx-i18n':
+      '@aiao/rxio-i18n':
         specifier: workspace:*
-        version: link:../rx-i18n
+        version: link:../rxio-i18n
       '@angular/common':
         specifier: 22.2.4
         version: 22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2)
@@ -2274,42 +2274,42 @@ importers:
         version: 22.2.4(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))
       vitest:
         specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/rx-i18n-react:
+  packages/rxio-i18n-react:
     dependencies:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx-i18n':
+      '@aiao/rxio-i18n':
         specifier: workspace:*
-        version: link:../rx-i18n
+        version: link:../rxio-i18n
       react:
         specifier: ^19.3.0
         version: 19.3.1
 
-  packages/rx-i18n-vue:
+  packages/rxio-i18n-vue:
     dependencies:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx-i18n':
+      '@aiao/rxio-i18n':
         specifier: workspace:*
-        version: link:../rx-i18n
+        version: link:../rxio-i18n
       vue:
         specifier: ^3.5.43
         version: 3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb))
 
-  packages/rx-model:
+  packages/rxio-model:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
-      '@aiao/rx-i18n':
+        version: link:../rxio
+      '@aiao/rxio-i18n':
         specifier: workspace:^
-        version: link:../rx-i18n
+        version: link:../rxio-i18n
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -2329,7 +2329,7 @@ importers:
         specifier: ^14.0.3
         version: 14.0.3
 
-  packages/rx-model-angular:
+  packages/rxio-model-angular:
     dependencies:
       '@angular/cdk':
         specifier: 22.2.6
@@ -2356,36 +2356,36 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../rx
-      '@aiao/rx-angular':
+        version: link:../rxio
+      '@aiao/rxio-angular':
         specifier: workspace:*
-        version: link:../rx-angular
-      '@aiao/rx-i18n-angular':
+        version: link:../rxio-angular
+      '@aiao/rxio-i18n-angular':
         specifier: workspace:*
-        version: link:../rx-i18n-angular
-      '@aiao/rx-model':
+        version: link:../rxio-i18n-angular
+      '@aiao/rxio-model':
         specifier: workspace:*
-        version: link:../rx-model
-      '@aiao/rx-plugin-history':
+        version: link:../rxio-model
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../rx-plugin-history
-      '@aiao/rx-test':
+        version: link:../rxio-plugin-history
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../rx-test
+        version: link:../rxio-test
       '@angular/compiler':
         specifier: 22.2.4
         version: 22.2.4
       vitest:
         specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/rx-model-react:
+  packages/rxio-model-react:
     dependencies:
-      '@aiao/rx-i18n-react':
+      '@aiao/rxio-i18n-react':
         specifier: workspace:^
-        version: link:../rx-i18n-react
+        version: link:../rxio-i18n-react
       '@visactor/vtable':
         specifier: ~1.26.9
         version: 1.26.9
@@ -2396,33 +2396,33 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../rx
-      '@aiao/rx-model':
+        version: link:../rxio
+      '@aiao/rxio-model':
         specifier: workspace:*
-        version: link:../rx-model
-      '@aiao/rx-plugin-history':
+        version: link:../rxio-model
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../rx-plugin-history
-      '@aiao/rx-react':
+        version: link:../rxio-plugin-history
+      '@aiao/rxio-react':
         specifier: workspace:*
-        version: link:../rx-react
-      '@aiao/rx-test':
+        version: link:../rxio-react
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../rx-test
+        version: link:../rxio-test
       react:
         specifier: ^19.3.0
         version: 19.3.1
       vitest:
         specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/rx-model-vue:
+  packages/rxio-model-vue:
     dependencies:
-      '@aiao/rx-i18n-vue':
+      '@aiao/rxio-i18n-vue':
         specifier: workspace:^
-        version: link:../rx-i18n-vue
+        version: link:../rxio-i18n-vue
       '@lucide/vue':
         specifier: ^1.77.0
         version: 1.82.0(vue@3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb)))
@@ -2433,36 +2433,36 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../rx
-      '@aiao/rx-model':
+        version: link:../rxio
+      '@aiao/rxio-model':
         specifier: workspace:*
-        version: link:../rx-model
-      '@aiao/rx-plugin-history':
+        version: link:../rxio-model
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../rx-plugin-history
-      '@aiao/rx-test':
+        version: link:../rxio-plugin-history
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../rx-test
-      '@aiao/rx-vue':
+        version: link:../rxio-test
+      '@aiao/rxio-vue':
         specifier: workspace:*
-        version: link:../rx-vue
+        version: link:../rxio-vue
       vitest:
         specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
       vue:
         specifier: ^3.5.43
         version: 3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb))
 
-  packages/rx-plugin-board:
+  packages/rxio-plugin-board:
     dependencies:
-      '@aiao/rx-i18n':
+      '@aiao/rxio-i18n':
         specifier: workspace:^
-        version: link:../rx-i18n
-      '@aiao/rx-plugin-search':
+        version: link:../rxio-i18n
+      '@aiao/rxio-plugin-search':
         specifier: workspace:^
-        version: link:../rx-plugin-search
+        version: link:../rxio-plugin-search
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -2470,37 +2470,37 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../rx
-      '@aiao/rx-adapter-pglite':
+        version: link:../rxio
+      '@aiao/rxio-adapter-pglite':
         specifier: workspace:*
-        version: link:../rx-adapter-pglite
-      '@aiao/rx-adapter-sqlite-wasm':
+        version: link:../rxio-adapter-pglite
+      '@aiao/rxio-adapter-sqlite-wasm':
         specifier: workspace:*
-        version: link:../rx-adapter-sqlite-wasm
-      '@aiao/rx-plugin-history':
+        version: link:../rxio-adapter-sqlite-wasm
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../rx-plugin-history
+        version: link:../rxio-plugin-history
 
-  packages/rx-plugin-board-angular:
+  packages/rxio-plugin-board-angular:
     dependencies:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../rx
-      '@aiao/rx-adapter-pglite':
+        version: link:../rxio
+      '@aiao/rxio-adapter-pglite':
         specifier: workspace:*
-        version: link:../rx-adapter-pglite
-      '@aiao/rx-plugin-board':
+        version: link:../rxio-adapter-pglite
+      '@aiao/rxio-plugin-board':
         specifier: workspace:*
-        version: link:../rx-plugin-board
-      '@aiao/rx-plugin-history':
+        version: link:../rxio-plugin-board
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../rx-plugin-history
+        version: link:../rxio-plugin-history
       '@angular/common':
         specifier: 22.2.4
         version: 22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2)
@@ -2518,29 +2518,29 @@ importers:
         version: 22.2.4(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))
       vitest:
         specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/rx-plugin-board-react:
+  packages/rxio-plugin-board-react:
     dependencies:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../rx
-      '@aiao/rx-adapter-pglite':
+        version: link:../rxio
+      '@aiao/rxio-adapter-pglite':
         specifier: workspace:*
-        version: link:../rx-adapter-pglite
-      '@aiao/rx-plugin-board':
+        version: link:../rxio-adapter-pglite
+      '@aiao/rxio-plugin-board':
         specifier: workspace:*
-        version: link:../rx-plugin-board
-      '@aiao/rx-plugin-history':
+        version: link:../rxio-plugin-board
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../rx-plugin-history
-      '@aiao/rx-plugin-search':
+        version: link:../rxio-plugin-history
+      '@aiao/rxio-plugin-search':
         specifier: workspace:*
-        version: link:../rx-plugin-search
+        version: link:../rxio-plugin-search
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
@@ -2549,47 +2549,47 @@ importers:
         version: 19.3.1
       vitest:
         specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/rx-plugin-board-vue:
+  packages/rxio-plugin-board-vue:
     dependencies:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../rx
-      '@aiao/rx-adapter-pglite':
+        version: link:../rxio
+      '@aiao/rxio-adapter-pglite':
         specifier: workspace:*
-        version: link:../rx-adapter-pglite
-      '@aiao/rx-plugin-board':
+        version: link:../rxio-adapter-pglite
+      '@aiao/rxio-plugin-board':
         specifier: workspace:*
-        version: link:../rx-plugin-board
-      '@aiao/rx-plugin-history':
+        version: link:../rxio-plugin-board
+      '@aiao/rxio-plugin-history':
         specifier: workspace:*
-        version: link:../rx-plugin-history
+        version: link:../rxio-plugin-history
       '@vue/test-utils':
         specifier: ^2.6.0
         version: 2.6.0(@vue/compiler-dom@3.5.46)(@vue/server-renderer@3.5.46)(vue@3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb)))
       vitest:
         specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
       vue:
         specifier: ^3.5.43
         version: 3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb))
 
-  packages/rx-plugin-graph:
+  packages/rxio-plugin-graph:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
-      '@aiao/rx-adapter-sqlite-core':
+        version: link:../rxio
+      '@aiao/rxio-adapter-sqlite-core':
         specifier: workspace:^
-        version: link:../rx-adapter-sqlite-core
-      '@aiao/rx-client-generator':
+        version: link:../rxio-adapter-sqlite-core
+      '@aiao/rxio-client-generator':
         specifier: workspace:^
-        version: link:../rx-client-generator
+        version: link:../rxio-client-generator
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -2597,15 +2597,15 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx-adapter-wa-sqlite':
+      '@aiao/rxio-adapter-wa-sqlite':
         specifier: workspace:*
-        version: link:../rx-adapter-wa-sqlite
+        version: link:../rxio-adapter-wa-sqlite
 
-  packages/rx-plugin-history:
+  packages/rxio-plugin-history:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
+        version: link:../rxio
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -2613,30 +2613,30 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
 
-  packages/rx-plugin-p2p:
+  packages/rxio-plugin-p2p:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
+        version: link:../rxio
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
       vitest:
         specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/rx-plugin-querycache:
+  packages/rxio-plugin-querycache:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
-      '@aiao/rx-plugin-history':
+        version: link:../rxio
+      '@aiao/rxio-plugin-history':
         specifier: workspace:^
-        version: link:../rx-plugin-history
-      '@aiao/rx-plugin-sync':
+        version: link:../rxio-plugin-history
+      '@aiao/rxio-plugin-sync':
         specifier: workspace:^
-        version: link:../rx-plugin-sync
+        version: link:../rxio-plugin-sync
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -2644,11 +2644,11 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
 
-  packages/rx-plugin-replay:
+  packages/rxio-plugin-replay:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
+        version: link:../rxio
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -2662,18 +2662,18 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx-adapter-pglite':
+      '@aiao/rxio-adapter-pglite':
         specifier: workspace:*
-        version: link:../rx-adapter-pglite
-      '@aiao/rx-plugin-working-tree':
+        version: link:../rxio-adapter-pglite
+      '@aiao/rxio-plugin-working-tree':
         specifier: workspace:*
-        version: link:../rx-plugin-working-tree
+        version: link:../rxio-plugin-working-tree
 
-  packages/rx-plugin-replay-angular:
+  packages/rxio-plugin-replay-angular:
     devDependencies:
-      '@aiao/rx-plugin-replay':
+      '@aiao/rxio-plugin-replay':
         specifier: workspace:*
-        version: link:../rx-plugin-replay
+        version: link:../rxio-plugin-replay
       '@angular/common':
         specifier: 22.2.4
         version: 22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2)
@@ -2688,34 +2688,34 @@ importers:
         version: 22.2.4(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))
       vitest:
         specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/rx-plugin-replay-react:
+  packages/rxio-plugin-replay-react:
     devDependencies:
-      '@aiao/rx-plugin-replay':
+      '@aiao/rxio-plugin-replay':
         specifier: workspace:*
-        version: link:../rx-plugin-replay
+        version: link:../rxio-plugin-replay
       react:
         specifier: ^19.3.0
         version: 19.3.1
 
-  packages/rx-plugin-replay-vue:
+  packages/rxio-plugin-replay-vue:
     devDependencies:
-      '@aiao/rx-plugin-replay':
+      '@aiao/rxio-plugin-replay':
         specifier: workspace:*
-        version: link:../rx-plugin-replay
+        version: link:../rxio-plugin-replay
       vue:
         specifier: ^3.5.43
         version: 3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb))
 
-  packages/rx-plugin-search:
+  packages/rxio-plugin-search:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
-      '@aiao/rx-adapter-sqlite-core':
+        version: link:../rxio
+      '@aiao/rxio-adapter-sqlite-core':
         specifier: workspace:^
-        version: link:../rx-adapter-sqlite-core
+        version: link:../rxio-adapter-sqlite-core
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -2723,34 +2723,34 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx-adapter-pglite':
+      '@aiao/rxio-adapter-pglite':
         specifier: workspace:*
-        version: link:../rx-adapter-pglite
-      '@aiao/rx-adapter-sqlite':
+        version: link:../rxio-adapter-pglite
+      '@aiao/rxio-adapter-sqlite':
         specifier: workspace:*
-        version: link:../rx-adapter-sqlite
-      '@aiao/rx-adapter-sqlite-wasm':
+        version: link:../rxio-adapter-sqlite
+      '@aiao/rxio-adapter-sqlite-wasm':
         specifier: workspace:*
-        version: link:../rx-adapter-sqlite-wasm
-      '@aiao/rx-adapter-sqliteai':
+        version: link:../rxio-adapter-sqlite-wasm
+      '@aiao/rxio-adapter-sqliteai':
         specifier: workspace:*
-        version: link:../rx-adapter-sqliteai
-      '@aiao/rx-adapter-wa-sqlite':
+        version: link:../rxio-adapter-sqliteai
+      '@aiao/rxio-adapter-wa-sqlite':
         specifier: workspace:*
-        version: link:../rx-adapter-wa-sqlite
+        version: link:../rxio-adapter-wa-sqlite
 
-  packages/rx-plugin-search-angular:
+  packages/rxio-plugin-search-angular:
     dependencies:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../rx
-      '@aiao/rx-plugin-search':
+        version: link:../rxio
+      '@aiao/rxio-plugin-search':
         specifier: workspace:*
-        version: link:../rx-plugin-search
+        version: link:../rxio-plugin-search
       '@angular/common':
         specifier: 22.2.4
         version: 22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2)
@@ -2765,45 +2765,45 @@ importers:
         version: 22.2.4(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))
       vitest:
         specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/rx-plugin-search-react:
+  packages/rxio-plugin-search-react:
     dependencies:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../rx
-      '@aiao/rx-plugin-search':
+        version: link:../rxio
+      '@aiao/rxio-plugin-search':
         specifier: workspace:*
-        version: link:../rx-plugin-search
+        version: link:../rxio-plugin-search
       react:
         specifier: ^19.3.0
         version: 19.3.1
 
-  packages/rx-plugin-search-vue:
+  packages/rxio-plugin-search-vue:
     dependencies:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../rx
-      '@aiao/rx-plugin-search':
+        version: link:../rxio
+      '@aiao/rxio-plugin-search':
         specifier: workspace:*
-        version: link:../rx-plugin-search
+        version: link:../rxio-plugin-search
       vue:
         specifier: ^3.5.43
         version: 3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb))
 
-  packages/rx-plugin-storage:
+  packages/rxio-plugin-storage:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
+        version: link:../rxio
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -2811,30 +2811,30 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx-adapter-electron':
+      '@aiao/rxio-adapter-electron':
         specifier: workspace:*
-        version: link:../rx-adapter-electron
-      '@aiao/rx-adapter-sqlite-core':
+        version: link:../rxio-adapter-electron
+      '@aiao/rxio-adapter-sqlite-core':
         specifier: workspace:*
-        version: link:../rx-adapter-sqlite-core
-      '@aiao/rx-adapter-wa-sqlite':
+        version: link:../rxio-adapter-sqlite-core
+      '@aiao/rxio-adapter-wa-sqlite':
         specifier: workspace:*
-        version: link:../rx-adapter-wa-sqlite
-      '@aiao/rx-devtools':
+        version: link:../rxio-adapter-wa-sqlite
+      '@aiao/rxio-devtools':
         specifier: workspace:*
-        version: link:../rx-devtools
+        version: link:../rxio-devtools
       vitest:
         specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/rx-plugin-sync:
+  packages/rxio-plugin-sync:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
-      '@aiao/rx-plugin-history':
+        version: link:../rxio
+      '@aiao/rxio-plugin-history':
         specifier: workspace:^
-        version: link:../rx-plugin-history
+        version: link:../rxio-plugin-history
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -2842,14 +2842,14 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
 
-  packages/rx-plugin-tree:
+  packages/rxio-plugin-tree:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
-      '@aiao/rx-client-generator':
+        version: link:../rxio
+      '@aiao/rxio-client-generator':
         specifier: workspace:^
-        version: link:../rx-client-generator
+        version: link:../rxio-client-generator
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -2857,21 +2857,21 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
 
-  packages/rx-plugin-tree-angular:
+  packages/rxio-plugin-tree-angular:
     dependencies:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../rx
-      '@aiao/rx-angular':
+        version: link:../rxio
+      '@aiao/rxio-angular':
         specifier: workspace:*
-        version: link:../rx-angular
-      '@aiao/rx-plugin-tree':
+        version: link:../rxio-angular
+      '@aiao/rxio-plugin-tree':
         specifier: workspace:*
-        version: link:../rx-plugin-tree
+        version: link:../rxio-plugin-tree
       '@angular/common':
         specifier: 22.2.4
         version: 22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2)
@@ -2886,54 +2886,54 @@ importers:
         version: 22.2.4(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))
       vitest:
         specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/rx-plugin-tree-react:
+  packages/rxio-plugin-tree-react:
     dependencies:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../rx
-      '@aiao/rx-plugin-tree':
+        version: link:../rxio
+      '@aiao/rxio-plugin-tree':
         specifier: workspace:*
-        version: link:../rx-plugin-tree
-      '@aiao/rx-react':
+        version: link:../rxio-plugin-tree
+      '@aiao/rxio-react':
         specifier: workspace:*
-        version: link:../rx-react
+        version: link:../rxio-react
       react:
         specifier: ^19.3.0
         version: 19.3.1
 
-  packages/rx-plugin-tree-vue:
+  packages/rxio-plugin-tree-vue:
     dependencies:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../rx
-      '@aiao/rx-plugin-tree':
+        version: link:../rxio
+      '@aiao/rxio-plugin-tree':
         specifier: workspace:*
-        version: link:../rx-plugin-tree
-      '@aiao/rx-vue':
+        version: link:../rxio-plugin-tree
+      '@aiao/rxio-vue':
         specifier: workspace:*
-        version: link:../rx-vue
+        version: link:../rxio-vue
       vue:
         specifier: ^3.5.43
         version: 3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb))
 
-  packages/rx-plugin-working-tree:
+  packages/rxio-plugin-working-tree:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
-      '@aiao/rx-plugin-history':
+        version: link:../rxio
+      '@aiao/rxio-plugin-history':
         specifier: workspace:^
-        version: link:../rx-plugin-history
+        version: link:../rxio-plugin-history
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -2943,23 +2943,23 @@ importers:
     devDependencies:
       vitest:
         specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/rx-plugin-working-tree-angular:
+  packages/rxio-plugin-working-tree-angular:
     dependencies:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../rx
-      '@aiao/rx-angular':
+        version: link:../rxio
+      '@aiao/rxio-angular':
         specifier: workspace:*
-        version: link:../rx-angular
-      '@aiao/rx-plugin-working-tree':
+        version: link:../rxio-angular
+      '@aiao/rxio-plugin-working-tree':
         specifier: workspace:*
-        version: link:../rx-plugin-working-tree
+        version: link:../rxio-plugin-working-tree
       '@angular/common':
         specifier: 22.2.4
         version: 22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2)
@@ -2974,51 +2974,51 @@ importers:
         version: 22.2.4(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))
       vitest:
         specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
 
-  packages/rx-plugin-working-tree-react:
+  packages/rxio-plugin-working-tree-react:
     dependencies:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../rx
-      '@aiao/rx-plugin-working-tree':
+        version: link:../rxio
+      '@aiao/rxio-plugin-working-tree':
         specifier: workspace:*
-        version: link:../rx-plugin-working-tree
-      '@aiao/rx-react':
+        version: link:../rxio-plugin-working-tree
+      '@aiao/rxio-react':
         specifier: workspace:*
-        version: link:../rx-react
+        version: link:../rxio-react
       react:
         specifier: ^19.3.0
         version: 19.3.1
 
-  packages/rx-plugin-working-tree-vue:
+  packages/rxio-plugin-working-tree-vue:
     dependencies:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:*
-        version: link:../rx
-      '@aiao/rx-plugin-working-tree':
+        version: link:../rxio
+      '@aiao/rxio-plugin-working-tree':
         specifier: workspace:*
-        version: link:../rx-plugin-working-tree
-      '@aiao/rx-vue':
+        version: link:../rxio-plugin-working-tree
+      '@aiao/rxio-vue':
         specifier: workspace:*
-        version: link:../rx-vue
+        version: link:../rxio-vue
       vue:
         specifier: ^3.5.43
         version: 3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb))
 
-  packages/rx-plugin-workspace:
+  packages/rxio-plugin-workspace:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
+        version: link:../rxio
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -3029,15 +3029,15 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
     devDependencies:
-      '@aiao/rx-adapter-wa-sqlite':
+      '@aiao/rxio-adapter-wa-sqlite':
         specifier: workspace:*
-        version: link:../rx-adapter-wa-sqlite
+        version: link:../rxio-adapter-wa-sqlite
 
-  packages/rx-react:
+  packages/rxio-react:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
+        version: link:../rxio
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -3045,15 +3045,15 @@ importers:
         specifier: ^7.8.0
         version: 7.8.2
     devDependencies:
-      '@aiao/rx-adapter-wa-sqlite':
+      '@aiao/rxio-adapter-wa-sqlite':
         specifier: workspace:*
-        version: link:../rx-adapter-wa-sqlite
-      '@aiao/rx-plugin-graph':
+        version: link:../rxio-adapter-wa-sqlite
+      '@aiao/rxio-plugin-graph':
         specifier: workspace:*
-        version: link:../rx-plugin-graph
-      '@aiao/rx-test':
+        version: link:../rxio-plugin-graph
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../rx-test
+        version: link:../rxio-test
       react:
         specifier: ^19.3.0
         version: 19.3.1
@@ -3061,43 +3061,43 @@ importers:
         specifier: ^19.3.0
         version: 19.3.1(react@19.3.1)
 
-  packages/rx-taro:
+  packages/rxio-taro:
     dependencies:
       '@tarojs/cli':
         specifier: ~4.3.0
-        version: 4.3.3(@swc/helpers@0.5.24)(@types/node@26.6.11)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+        version: 4.3.3(@swc/helpers@0.5.24)(@types/node@26.6.11)(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
     devDependencies:
-      '@aiao/rx-adapter-miniprogram':
+      '@aiao/rxio-adapter-miniprogram':
         specifier: workspace:*
-        version: link:../rx-adapter-miniprogram
+        version: link:../rxio-adapter-miniprogram
       vite:
         specifier: 8.3.8
-        version: 8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
+        version: 8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
 
-  packages/rx-test:
+  packages/rxio-test:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
-      '@aiao/rx-plugin-tree':
+        version: link:../rxio
+      '@aiao/rxio-plugin-tree':
         specifier: workspace:^
-        version: link:../rx-plugin-tree
+        version: link:../rxio-plugin-tree
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
       vitest:
         specifier: 4.1.11
-        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 4.1.11(@types/node@26.6.11)(@vitest/browser-playwright@4.1.11)(@vitest/coverage-istanbul@4.1.11)(@vitest/coverage-v8@4.1.11)(@vitest/ui@4.1.11)(happy-dom@21.0.4)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
     devDependencies:
-      '@aiao/rx-client-generator':
+      '@aiao/rxio-client-generator':
         specifier: workspace:*
-        version: link:../rx-client-generator
+        version: link:../rxio-client-generator
 
-  packages/rx-vue:
+  packages/rxio-vue:
     dependencies:
-      '@aiao/rx':
+      '@aiao/rxio':
         specifier: workspace:^
-        version: link:../rx
+        version: link:../rxio
       '@aiao/utils':
         specifier: workspace:^
         version: link:../utils
@@ -3105,12 +3105,12 @@ importers:
         specifier: ^7.8.0
         version: 7.8.2
     devDependencies:
-      '@aiao/rx-plugin-graph':
+      '@aiao/rxio-plugin-graph':
         specifier: workspace:*
-        version: link:../rx-plugin-graph
-      '@aiao/rx-test':
+        version: link:../rxio-plugin-graph
+      '@aiao/rxio-test':
         specifier: workspace:*
-        version: link:../rx-test
+        version: link:../rxio-test
       vue:
         specifier: ^3.5.43
         version: 3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb))
@@ -3138,9 +3138,9 @@ importers:
       '@aiao/orbit':
         specifier: workspace:*
         version: link:../packages/orbit
-      '@aiao/rx-adapter-wa-sqlite':
+      '@aiao/rxio-adapter-wa-sqlite':
         specifier: workspace:*
-        version: link:../packages/rx-adapter-wa-sqlite
+        version: link:../packages/rxio-adapter-wa-sqlite
       '@docusaurus/core':
         specifier: ^3.10.2
         version: 3.10.2(3903f965ccad1f0c8db732a4f3bcabb4)
@@ -9774,7 +9774,7 @@ packages:
     engines: {node: '>= 18'}
     peerDependencies:
       '@types/react': '*'
-      vue: ^3.5.43
+      vue: '*'
     peerDependenciesMeta:
       '@types/react':
         optional: true
@@ -25644,11 +25644,6 @@ snapshots:
       eslint: 8.41.0(supports-color@10.2.2)
       eslint-visitor-keys: 3.4.3
 
-  '@eslint-community/eslint-utils@4.10.1(eslint@8.41.0(supports-color@8.1.1))':
-    dependencies:
-      eslint: 8.41.0(supports-color@8.1.1)
-      eslint-visitor-keys: 3.4.3
-
   '@eslint-community/regexpp@4.12.2': {}
 
   '@eslint/compat@2.1.1(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))':
@@ -25677,20 +25672,6 @@ snapshots:
     dependencies:
       ajv: 6.15.0
       debug: 4.4.3(supports-color@10.2.2)
-      espree: 9.6.1
-      globals: 13.24.0
-      ignore: 5.3.2
-      import-fresh: 3.3.1
-      js-yaml: 4.3.2
-      minimatch: 3.1.5
-      strip-json-comments: 3.1.1
-    transitivePeerDependencies:
-      - supports-color
-
-  '@eslint/eslintrc@2.1.4(supports-color@8.1.1)':
-    dependencies:
-      ajv: 6.15.0
-      debug: 4.4.3(supports-color@8.1.1)
       espree: 9.6.1
       globals: 13.24.0
       ignore: 5.3.2
@@ -25781,14 +25762,6 @@ snapshots:
     dependencies:
       '@humanwhocodes/object-schema': 2.0.3
       debug: 4.4.3(supports-color@10.2.2)
-      minimatch: 3.1.5
-    transitivePeerDependencies:
-      - supports-color
-
-  '@humanwhocodes/config-array@0.11.14(supports-color@8.1.1)':
-    dependencies:
-      '@humanwhocodes/object-schema': 2.0.3
-      debug: 4.4.3(supports-color@8.1.1)
       minimatch: 3.1.5
     transitivePeerDependencies:
       - supports-color
@@ -29341,30 +29314,6 @@ snapshots:
       - debug
       - supports-color
 
-  '@tarojs/cli@4.3.3(@swc/helpers@0.5.24)(@types/node@26.6.11)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)':
-    dependencies:
-      '@tarojs/binding': 4.3.3
-      '@tarojs/helper': 4.3.3(@swc/helpers@0.5.24)(supports-color@8.1.1)
-      '@tarojs/plugin-doctor': 0.0.13(supports-color@8.1.1)
-      '@tarojs/service': 4.3.3(@swc/helpers@0.5.24)(supports-color@8.1.1)
-      '@tarojs/shared': 4.3.3
-      adm-zip: 0.6.1
-      axios: 1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
-      cli-highlight: 2.1.11
-      download-git-repo: 3.0.2
-      envinfo: 7.21.0
-      inquirer: 8.2.7(@types/node@26.6.11)
-      latest-version: 5.1.0
-      minimist: 1.2.8
-      ora: 5.4.1
-      semver: 7.8.6
-      validate-npm-package-name: 5.0.1
-    transitivePeerDependencies:
-      - '@swc/helpers'
-      - '@types/node'
-      - debug
-      - supports-color
-
   '@tarojs/components-react@4.3.3(@tarojs/helper@4.3.3(@swc/helpers@0.5.24)(supports-color@10.2.2))(@types/react@18.3.32)(html-webpack-plugin@5.6.8(@rspack/core@1.7.12(@swc/helpers@0.5.24))(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/html@1.16.22)(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.33))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.33)(sharp@0.35.5(@types/node@26.6.11))(svgo@3.3.5)(uglify-js@3.19.3)))(postcss@8.5.33)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rollup@3.30.0)(solid-js@1.9.18)(vue@3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb)))(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/html@1.16.22)(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.33))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.33)(sharp@0.35.5(@types/node@26.6.11))(svgo@3.3.5)(uglify-js@3.19.3))':
     dependencies:
       '@babel/runtime': 7.29.13
@@ -29466,33 +29415,6 @@ snapshots:
       - '@swc/helpers'
       - supports-color
 
-  '@tarojs/helper@4.3.3(@swc/helpers@0.5.24)(supports-color@8.1.1)':
-    dependencies:
-      '@babel/core': 7.29.13(supports-color@8.1.1)
-      '@babel/generator': 7.29.13
-      '@babel/parser': 7.29.13
-      '@babel/traverse': 7.29.13(supports-color@8.1.1)
-      '@babel/types': 7.29.11
-      '@swc/core': 1.3.96(@swc/helpers@0.5.24)
-      '@swc/register': 0.1.10(@swc/core@1.3.96(@swc/helpers@0.5.24))
-      ansi-escapes: 4.3.2
-      chalk: 4.1.2
-      chokidar: 3.6.0
-      cross-spawn: 7.0.6
-      debug: 4.4.3(supports-color@8.1.1)
-      dotenv: 16.6.1
-      dotenv-expand: 11.0.7
-      esbuild: 0.25.12
-      find-yarn-workspace-root: 2.0.0
-      fs-extra: 11.4.1
-      lodash: 4.18.1
-      require-from-string: 2.0.2
-      resolve: 1.22.14
-      supports-hyperlinks: 3.2.0
-    transitivePeerDependencies:
-      - '@swc/helpers'
-      - supports-color
-
   '@tarojs/parse-css-to-stylesheet-android-arm-eabi@0.0.69':
     optional: true
 
@@ -29573,24 +29495,6 @@ snapshots:
   '@tarojs/plugin-doctor@0.0.13(supports-color@10.2.2)':
     dependencies:
       eslint: 8.41.0(supports-color@10.2.2)
-      glob: 10.5.0
-    optionalDependencies:
-      '@tarojs/plugin-doctor-darwin-arm64': 0.0.13
-      '@tarojs/plugin-doctor-darwin-universal': 0.0.13
-      '@tarojs/plugin-doctor-darwin-x64': 0.0.13
-      '@tarojs/plugin-doctor-linux-arm-gnueabihf': 0.0.13
-      '@tarojs/plugin-doctor-linux-arm64-gnu': 0.0.13
-      '@tarojs/plugin-doctor-linux-arm64-musl': 0.0.13
-      '@tarojs/plugin-doctor-linux-x64-gnu': 0.0.13
-      '@tarojs/plugin-doctor-linux-x64-musl': 0.0.13
-      '@tarojs/plugin-doctor-win32-ia32-msvc': 0.0.13
-      '@tarojs/plugin-doctor-win32-x64-msvc': 0.0.13
-    transitivePeerDependencies:
-      - supports-color
-
-  '@tarojs/plugin-doctor@0.0.13(supports-color@8.1.1)':
-    dependencies:
-      eslint: 8.41.0(supports-color@8.1.1)
       glob: 10.5.0
     optionalDependencies:
       '@tarojs/plugin-doctor-darwin-arm64': 0.0.13
@@ -29795,15 +29699,6 @@ snapshots:
       - '@swc/helpers'
       - supports-color
 
-  '@tarojs/runner-utils@4.3.3(@swc/helpers@0.5.24)(supports-color@8.1.1)':
-    dependencies:
-      '@tarojs/helper': 4.3.3(@swc/helpers@0.5.24)(supports-color@8.1.1)
-      rollup: 3.30.0
-      scss-bundle: 3.1.2
-    transitivePeerDependencies:
-      - '@swc/helpers'
-      - supports-color
-
   '@tarojs/runtime@4.3.3':
     dependencies:
       '@tarojs/shared': 4.3.3
@@ -29813,21 +29708,6 @@ snapshots:
     dependencies:
       '@tarojs/helper': 4.3.3(@swc/helpers@0.5.24)(supports-color@10.2.2)
       '@tarojs/runner-utils': 4.3.3(@swc/helpers@0.5.24)(supports-color@10.2.2)
-      '@tarojs/shared': 4.3.3
-      joi: 17.13.9
-      lodash: 4.18.1
-      ora: 5.4.1
-      resolve: 1.22.14
-      tapable: 2.3.3
-      webpack-merge: 5.10.0
-    transitivePeerDependencies:
-      - '@swc/helpers'
-      - supports-color
-
-  '@tarojs/service@4.3.3(@swc/helpers@0.5.24)(supports-color@8.1.1)':
-    dependencies:
-      '@tarojs/helper': 4.3.3(@swc/helpers@0.5.24)(supports-color@8.1.1)
-      '@tarojs/runner-utils': 4.3.3(@swc/helpers@0.5.24)(supports-color@8.1.1)
       '@tarojs/shared': 4.3.3
       joi: 17.13.9
       lodash: 4.18.1
@@ -34563,50 +34443,6 @@ snapshots:
       chalk: 4.1.2
       cross-spawn: 7.0.6
       debug: 4.4.3(supports-color@10.2.2)
-      doctrine: 3.0.0
-      escape-string-regexp: 4.0.0
-      eslint-scope: 7.2.2
-      eslint-visitor-keys: 3.4.3
-      espree: 9.6.1
-      esquery: 1.7.0
-      esutils: 2.0.3
-      fast-deep-equal: 3.1.3
-      file-entry-cache: 6.0.1
-      find-up: 5.0.0
-      glob-parent: 6.0.2
-      globals: 13.24.0
-      graphemer: 1.4.0
-      ignore: 5.3.2
-      import-fresh: 3.3.1
-      imurmurhash: 0.1.4
-      is-glob: 4.0.3
-      is-path-inside: 3.0.3
-      js-yaml: 4.3.2
-      json-stable-stringify-without-jsonify: 1.0.1
-      levn: 0.4.1
-      lodash.merge: 4.6.2
-      minimatch: 3.1.5
-      natural-compare: 1.4.0
-      optionator: 0.9.4
-      strip-ansi: 6.0.1
-      strip-json-comments: 3.1.1
-      text-table: 0.2.0
-    transitivePeerDependencies:
-      - supports-color
-
-  eslint@8.41.0(supports-color@8.1.1):
-    dependencies:
-      '@eslint-community/eslint-utils': 4.10.1(eslint@8.41.0(supports-color@8.1.1))
-      '@eslint-community/regexpp': 4.12.2
-      '@eslint/eslintrc': 2.1.4(supports-color@8.1.1)
-      '@eslint/js': 8.41.0
-      '@humanwhocodes/config-array': 0.11.14(supports-color@8.1.1)
-      '@humanwhocodes/module-importer': 1.0.1
-      '@nodelib/fs.walk': 1.2.8
-      ajv: 6.15.0
-      chalk: 4.1.2
-      cross-spawn: 7.0.6
-      debug: 4.4.3(supports-color@8.1.1)
       doctrine: 3.0.0
       escape-string-regexp: 4.0.0
       eslint-scope: 7.2.2
@@ -42611,6 +42447,24 @@ snapshots:
       jiti: 2.7.0
       less: 4.9.1(supports-color@8.1.1)
       sass: 1.104.1
+      sass-embedded: 1.104.1
+      terser: 5.51.4
+      yaml: 2.9.1
+
+  vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.104.1)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1):
+    dependencies:
+      lightningcss: 1.33.0
+      picomatch: 4.0.7
+      postcss: 8.5.33
+      rolldown: 1.2.19
+      tinyglobby: 0.2.17
+    optionalDependencies:
+      '@types/node': 26.6.11
+      esbuild: 0.28.2
+      fsevents: 2.3.3
+      jiti: 2.7.0
+      less: 4.9.1(supports-color@10.2.2)
+      sass: 1.108.2
       sass-embedded: 1.104.1
       terser: 5.51.4
       yaml: 2.9.1

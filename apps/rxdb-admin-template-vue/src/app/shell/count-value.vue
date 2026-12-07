@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { EntityType } from '@aiao/rx';
-import { useCount, useRxDB } from '@aiao/rx-vue';
+import type { EntityType } from '@aiao/rxio';
+import { useCount, useRxDB } from '@aiao/rxio-vue';
 import { findWorkbenchEntity, type WorkbenchEntityEntry } from '../entities/entity-registry';
 const props = defineProps<{ entry: WorkbenchEntityEntry }>();
 const db = useRxDB();

@@ -27,11 +27,11 @@ description: 本仓库的持久化代码评审：按项目或分支做全量或�
 
 ```text
 ai-code-review incremental
-ai-code-review full --project=rx
-ai-code-review incremental --branch=codex/feature-x --project=rx-angular
-ai-code-review full --branch=codex/feature-x --project=rx --range=branch --base=origin/main
-ai-code-review incremental --project=rx --worktree
-ai-code-review full --project=rx --independent
+ai-code-review full --project=rxio
+ai-code-review incremental --branch=codex/feature-x --project=rxio-angular
+ai-code-review full --branch=codex/feature-x --project=rxio --range=branch --base=origin/main
+ai-code-review incremental --project=rxio --worktree
+ai-code-review full --project=rxio --independent
 ai-code-review fix --issue=RV-<id>
 ai-code-review verify --issue=RV-<id>
 ai-code-review dispute --issue=RV-<id> 原调用有上游约束，核对是否误报

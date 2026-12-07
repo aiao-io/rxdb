@@ -71,7 +71,7 @@ await rxdb.entityManager.saveMany(todos);
 ## Status before and after
 
 ```ts
-import { getEntityStatus } from '@aiao/rx';
+import { getEntityStatus } from '@aiao/rxio';
 
 const todo = new Todo({ title: 'Task' });
 

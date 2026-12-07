@@ -1,0 +1,95 @@
+{
+  "compilerOptions": {
+    "outDir": "./out-tsc/vitest",
+    "types": ["vitest/globals", "vitest/importMeta", "vite/client", "node", "vitest"],
+    "jsx": "react-jsx",
+    "module": "preserve",
+    "moduleResolution": "bundler"
+  },
+  "extends": "../../tsconfig.base.json",
+  "include": [
+    "vite.config.ts",
+    "vite.config.mts",
+    "vitest.config.ts",
+    "vitest.config.mts",
+    "src/**/*.test.ts",
+    "src/**/*.spec.ts",
+    "src/**/*.test.tsx",
+    "src/**/*.spec.tsx",
+    "src/**/*.test.js",
+    "src/**/*.spec.js",
+    "src/**/*.test.jsx",
+    "src/**/*.spec.jsx",
+    "src/**/*.d.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx"
+  ],
+  "references": [
+    {
+      "path": "../../modules/demo-i18n/tsconfig.lib.json"
+    },
+    {
+      "path": "../../modules/orbit/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/code-editor-react/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-adapter-sqlite-core/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-adapter-sqlite-wasm/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-adapter-wa-sqlite/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-client-generator/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-devtools/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-model-react/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-board-react/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-board/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-graph/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-search-react/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-search/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-storage/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-working-tree-react/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-working-tree/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-workspace/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-react/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-test/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/utils/tsconfig.lib.json"
+    }
+  ]
+}

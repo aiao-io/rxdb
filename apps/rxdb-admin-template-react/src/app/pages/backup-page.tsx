@@ -1,8 +1,8 @@
-import { isRxDBBackupError } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import type { I18n } from '@aiao/rx-i18n';
-import { useI18n } from '@aiao/rx-i18n-react';
-import { useRxDB } from '@aiao/rx-react';
+import { isRxDBBackupError } from '@aiao/rxio';
+import { RxDBAdapterSqlite } from '@aiao/rxio-adapter-sqlite-wasm';
+import type { I18n } from '@aiao/rxio-i18n';
+import { useI18n } from '@aiao/rxio-i18n-react';
+import { useRxDB } from '@aiao/rxio-react';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { firstValueFrom } from 'rxjs';

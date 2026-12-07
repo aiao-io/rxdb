@@ -1,18 +1,18 @@
 # React integration
 
-`@aiao/rx-react` connects RxDB to React through a provider and reactive Hooks.
+`@aiao/rxio-react` connects RxDB to React through a provider and reactive Hooks.
 
 ## Install
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rx-react
+npm install @aiao/rxio @aiao/rxio-react
 ```
 
 ## Provide the database
 
 ```tsx
-import type { RxDB } from '@aiao/rx';
-import { RxDBProvider } from '@aiao/rx-react';
+import type { RxDB } from '@aiao/rxio';
+import { RxDBProvider } from '@aiao/rxio-react';
 
 export function AppRoot({ rxdb }: { rxdb: RxDB }) {
   return (
@@ -28,7 +28,7 @@ export function AppRoot({ rxdb }: { rxdb: RxDB }) {
 Use the query Hooks from the package inside a component below the provider. The query result follows RxDB changes and is cleaned up with the component lifecycle.
 
 ```tsx
-import { useFind } from '@aiao/rx-react';
+import { useFind } from '@aiao/rxio-react';
 
 export function TodoList() {
   const todos = useFind(Todo, {
@@ -46,4 +46,4 @@ export function TodoList() {
 }
 ```
 
-See the [React API reference](/api/rx-react/README.md) and the runnable React example for the complete Hook set.
+See the [React API reference](/api/rxio-react/README.md) and the runnable React example for the complete Hook set.

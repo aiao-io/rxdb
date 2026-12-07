@@ -1,0 +1,94 @@
+{
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "out-tsc/tsconfig.lib.tsbuildinfo",
+    "emitDeclarationOnly": true,
+    "forceConsistentCasingInFileNames": true,
+    "types": ["node", "vite/client"],
+    "paths": {
+      "@aiao/code-editor": ["../../packages/code-editor/src/index.ts"],
+      "@aiao/code-editor-angular": ["../../packages/code-editor-angular/src/index.ts"],
+      "@aiao/code-editor-react": ["../../packages/code-editor-react/src/index.ts"],
+      "@aiao/code-editor-vue": ["../../packages/code-editor-vue/src/index.ts"],
+      "@aiao/rxio": ["../../packages/rxio/src/index.ts"],
+      "@aiao/rxio-devtools": ["../../packages/rxio-devtools/src/index.ts"],
+      "@aiao/rxio-adapter-pglite": ["../../packages/rxio-adapter-pglite/src/index.ts"],
+      "@aiao/rxio-adapter-pglite/testing": ["../../packages/rxio-adapter-pglite/src/testing.ts"],
+      "@aiao/rxio-adapter-wa-sqlite": ["../../packages/rxio-adapter-wa-sqlite/src/index.ts"],
+      "@aiao/rxio-adapter-sqlite-wasm": ["../../packages/rxio-adapter-sqlite-wasm/src/index.ts"],
+      "@aiao/rxio-adapter-sqlite-core": ["../../packages/rxio-adapter-sqlite-core/src/index.ts"],
+      "@aiao/rxio-adapter-sqlite-core/testing": ["../../packages/rxio-adapter-sqlite-core/src/testing.ts"],
+      "@aiao/rxio-adapter-sqlite": ["../../packages/rxio-adapter-sqlite/src/index.ts"],
+      "@aiao/rxio-adapter-sqliteai": ["../../packages/rxio-adapter-sqliteai/src/index.ts"],
+      "@aiao/rxio-adapter-supabase": ["../../packages/rxio-adapter-supabase/src/index.ts"],
+      "@aiao/rxio-angular": ["../../packages/rxio-angular/src/index.ts"],
+      "@aiao/rxio-client-generator": ["../../packages/rxio-client-generator/src/index.ts"],
+      "@aiao/rxio-plugin-graph": ["../../packages/rxio-plugin-graph/src/index.ts"],
+      "@aiao/rxio-plugin-graph/sqlite": ["../../packages/rxio-plugin-graph/src/sqlite.ts"],
+      "@aiao/rxio-plugin-search": ["../../packages/rxio-plugin-search/src/index.ts"],
+      "@aiao/rxio-plugin-search-angular": ["../../packages/rxio-plugin-search-angular/src/index.ts"],
+      "@aiao/rxio-plugin-search-react": ["../../packages/rxio-plugin-search-react/src/index.ts"],
+      "@aiao/rxio-plugin-search-vue": ["../../packages/rxio-plugin-search-vue/src/index.ts"],
+      "@aiao/rxio-plugin-storage": ["../../packages/rxio-plugin-storage/src/index.ts"],
+      "@aiao/rxio-plugin-workspace": ["../../packages/rxio-plugin-workspace/src/index.ts"],
+      "@aiao/rxio-react": ["../../packages/rxio-react/src/index.ts"],
+      "@aiao/rxio-test": ["../../packages/rxio-test/src/index.ts"],
+      "@aiao/rxio-test/encrypted": ["../../packages/rxio-test/src/encrypted/index.ts"],
+      "@aiao/rxio-test/entities": ["../../packages/rxio-test/entities/index.ts"],
+      "@aiao/rxio-test/shop": ["../../packages/rxio-test/shop/index.ts"],
+      "@aiao/rxio-vue": ["../../packages/rxio-vue/src/index.ts"],
+      "@aiao/utils": ["../../packages/utils/src/index.ts"],
+      "@modules/angular": ["../../modules/angular/src/index.ts"],
+      "@modules/angular-todo": ["../../modules/angular-todo/src/index.ts"],
+      "@modules/angular-todo/todo-page": ["../../modules/angular-todo/todo-page/index.ts"],
+      "@modules/angular-todo/todo-cursor-page": ["../../modules/angular-todo/todo-cursor-page/index.ts"]
+    }
+  },
+  "exclude": [
+    "vite.config.ts",
+    "vite.config.mts",
+    "vitest.config.ts",
+    "vitest.config.mts",
+    "src/**/__tests__/**",
+    "src/**/*.test.ts",
+    "src/**/*.spec.ts",
+    "src/**/*.test.tsx",
+    "src/**/*.spec.tsx",
+    "src/**/*.test.js",
+    "src/**/*.spec.js",
+    "src/**/*.test.jsx",
+    "src/**/*.spec.jsx"
+  ],
+  "extends": "../../tsconfig.base.json",
+  "include": ["src/**/*.ts"],
+  "references": [
+    {
+      "path": "../utils/tsconfig.lib.json"
+    },
+    {
+      "path": "../rxio-plugin-tree/tsconfig.lib.json"
+    },
+    {
+      "path": "../rxio-adapter-encrypted/tsconfig.lib.json"
+    },
+    {
+      "path": "../rxio/tsconfig.lib.json"
+    },
+    {
+      "path": "../rxio-plugin-sync/tsconfig.lib.json"
+    },
+    {
+      "path": "../rxio-test/tsconfig.lib.json"
+    },
+    {
+      "path": "../rxio-plugin-working-tree/tsconfig.lib.json"
+    },
+    {
+      "path": "../rxio-plugin-querycache/tsconfig.lib.json"
+    },
+    {
+      "path": "../rxio-plugin-history/tsconfig.lib.json"
+    }
+  ]
+}

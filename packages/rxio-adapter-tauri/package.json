@@ -1,0 +1,50 @@
+{
+  "name": "@aiao/rxio-adapter-tauri",
+  "version": "0.0.28",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aiao-io/rxio.git",
+    "directory": "packages/rxio-adapter-tauri"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.spec.*",
+    "!src/**/*.test.*",
+    "!src/**/__tests__/**",
+    "!**/*.tsbuildinfo"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "nx": {
+    "name": "rxio-adapter-tauri",
+    "tags": [
+      "js-lib"
+    ]
+  },
+  "dependencies": {
+    "@aiao/rxio-adapter-sqlite-core": "workspace:^"
+  },
+  "devDependencies": {
+    "@aiao/rxio-plugin-history": "workspace:*",
+    "@aiao/rxio-test": "workspace:*"
+  },
+  "peerDependencies": {
+    "@aiao/rxio": "workspace:^"
+  }
+}

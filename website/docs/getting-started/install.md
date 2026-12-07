@@ -5,7 +5,7 @@
 ## 核心依赖
 
 ```bash npm2yarn
-npm install @aiao/rx rxjs
+npm install @aiao/rxio rxjs
 ```
 
 ## 数据库适配器
@@ -17,7 +17,7 @@ npm install @aiao/rx rxjs
 提供 SQLite 的事务、索引与查询能力，适合多数浏览器端结构化数据场景：
 
 ```bash npm2yarn
-npm install @aiao/rx-adapter-wa-sqlite
+npm install @aiao/rxio-adapter-wa-sqlite
 ```
 
 ### PGlite 适配器
@@ -25,7 +25,7 @@ npm install @aiao/rx-adapter-wa-sqlite
 在浏览器内运行 PostgreSQL，适合复杂查询与扩展需求：
 
 ```bash npm2yarn
-npm install @aiao/rx-adapter-pglite @electric-sql/pglite
+npm install @aiao/rxio-adapter-pglite @electric-sql/pglite
 ```
 
 能力对比与选型建议见 [SQLite 适配器](../adapters/sqlite.md) 与 [PGlite 适配器](../adapters/pglite.md)。
@@ -34,13 +34,13 @@ npm install @aiao/rx-adapter-pglite @electric-sql/pglite
 
 ```bash npm2yarn
 # React
-npm install @aiao/rx-react
+npm install @aiao/rxio-react
 
 # Vue 3
-npm install @aiao/rx-vue
+npm install @aiao/rxio-vue
 
 # Angular
-npm install @aiao/rx-angular
+npm install @aiao/rxio-angular
 ```
 
 验证最小链路时，无需安装测试包或示例实体包。
@@ -50,8 +50,8 @@ npm install @aiao/rx-angular
 ### SQLite 适配器
 
 ```typescript
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxio';
+import { RxDBAdapterWaSqlite } from '@aiao/rxio-adapter-wa-sqlite';
 
 @Entity({
   name: 'Todo',
@@ -87,8 +87,8 @@ export async function createRxdb() {
 ### PGlite 适配器
 
 ```typescript
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxio';
+import { RxDBAdapterPGlite } from '@aiao/rxio-adapter-pglite';
 import { PGlite } from '@electric-sql/pglite';
 
 @Entity({
@@ -132,7 +132,7 @@ npm install comlink
 ```typescript
 /// <reference lib="webworker" />
 
-import { WaSqliteClient } from '@aiao/rx-adapter-wa-sqlite';
+import { WaSqliteClient } from '@aiao/rxio-adapter-wa-sqlite';
 import { expose } from 'comlink';
 
 const client = new WaSqliteClient();
@@ -143,7 +143,7 @@ expose(client);
 #### sqlite-shared.worker.ts（用于 IDB）
 
 ```typescript
-import { WaSqliteClient } from '@aiao/rx-adapter-wa-sqlite';
+import { WaSqliteClient } from '@aiao/rxio-adapter-wa-sqlite';
 import { expose } from 'comlink';
 
 declare let self: SharedWorkerGlobalScope;
@@ -169,7 +169,7 @@ public/
     wa-sqlite-async.wasm     # 用于 IDB
 ```
 
-WASM 必须来自适配器实际依赖的同一份 `wa-sqlite` 构建，不能混用上游最新 release。仓库把依赖固定到提交 `2bf1c59d89eb6497535a4217bc62fec68a0bb994`；消费方从安装后的依赖复制 `dist/wa-sqlite-async.wasm`，显式选择同步 OPFS 组合时再复制 `dist/wa-sqlite.wasm`。使用 pnpm 时可从 `node_modules/@aiao/rx-adapter-wa-sqlite/node_modules/wa-sqlite/dist/` 取文件；仓库示例从根 `node_modules/wa-sqlite/dist/` 复制。
+WASM 必须来自适配器实际依赖的同一份 `wa-sqlite` 构建，不能混用上游最新 release。仓库把依赖固定到提交 `2bf1c59d89eb6497535a4217bc62fec68a0bb994`；消费方从安装后的依赖复制 `dist/wa-sqlite-async.wasm`，显式选择同步 OPFS 组合时再复制 `dist/wa-sqlite.wasm`。使用 pnpm 时可从 `node_modules/@aiao/rxio-adapter-wa-sqlite/node_modules/wa-sqlite/dist/` 取文件；仓库示例从根 `node_modules/wa-sqlite/dist/` 复制。
 
 ### Vite 配置
 
@@ -192,7 +192,7 @@ export default defineConfig({
   },
 
   optimizeDeps: {
-    exclude: ['@aiao/rx-adapter-wa-sqlite', '@aiao/rx-adapter-pglite']
+    exclude: ['@aiao/rxio-adapter-wa-sqlite', '@aiao/rxio-adapter-pglite']
   }
 });
 ```
@@ -220,9 +220,9 @@ Cross-Origin-Embedder-Policy: require-corp
 
 完整配置可参考仓库内的三个演示：
 
-- `apps/dev-rx-angular`
-- `apps/dev-rx-react`
-- `apps/dev-rx-vue`
+- `apps/dev-rxio-angular`
+- `apps/dev-rxio-react`
+- `apps/dev-rxio-vue`
 
 ## 下一步
 

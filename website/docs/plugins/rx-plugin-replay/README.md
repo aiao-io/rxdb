@@ -1,6 +1,6 @@
-# @aiao/rx-plugin-replay
+# @aiao/rxio-plugin-replay
 
-`@aiao/rx-plugin-replay` 给 `@aiao/rx` 加上**会话录制与回放**。它用 [rrweb](https://github.com/rrweb-io/rrweb) 录下页面 DOM 的变化，把事件写进一个**独立的录制库**；回放时，时间轴上会标出工作树的每次提交，点一下标记就能把工作树恢复到那次提交。
+`@aiao/rxio-plugin-replay` 给 `@aiao/rxio` 加上**会话录制与回放**。它用 [rrweb](https://github.com/rrweb-io/rrweb) 录下页面 DOM 的变化，把事件写进一个**独立的录制库**；回放时，时间轴上会标出工作树的每次提交，点一下标记就能把工作树恢复到那次提交。
 
 用途是复现问题：用户操作出错时，把那段录像连同当时的数据状态一起拿回来。
 
@@ -10,8 +10,8 @@
 - **独立录制库**：事件写进你通过工厂提供的另一个 RxDB，被录的应用库里不多一行；工作树、同步看不见录像
 - **刷新续录**：页面刷新后续上同一个会话，未冲刷的事件不丢
 - **体积上限**：单会话与总量各有上限，可配置；插件从不自动删除录像
-- **默认脱敏**：输入框只录成同长度的 `*`，标了 `data-rx-replay-block` 的区块只录占位
-- **commit 标记**：装了 `@aiao/rx-plugin-working-tree` 时，录制中的每次提交都会落一条标记，回放时可一键恢复
+- **默认脱敏**：输入框只录成同长度的 `*`，标了 `data-rxio-replay-block` 的区块只录占位
+- **commit 标记**：装了 `@aiao/rxio-plugin-working-tree` 时，录制中的每次提交都会落一条标记，回放时可一键恢复
 - **三框架回放组件**：Angular `ao-replayer` / React `Replayer` / Vue `Replayer`，输入、事件、命令一一对应
 
 rrweb 钉在精确版本 `2.1.7`。录制端随插件加载；回放端在第一次打开回放视图时才按需 `import('rrweb')`。
@@ -19,13 +19,13 @@ rrweb 钉在精确版本 `2.1.7`。录制端随插件加载；回放端在第一
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rx-plugin-replay
+npm install @aiao/rxio-plugin-replay
 # 需要 commit 标记与恢复时（可选 peer）
-npm install @aiao/rx-plugin-working-tree
+npm install @aiao/rxio-plugin-working-tree
 # 回放组件（按需选其一）
-npm install @aiao/rx-plugin-replay-angular
-npm install @aiao/rx-plugin-replay-react
-npm install @aiao/rx-plugin-replay-vue
+npm install @aiao/rxio-plugin-replay-angular
+npm install @aiao/rxio-plugin-replay-react
+npm install @aiao/rxio-plugin-replay-vue
 ```
 
 ## 注册插件
@@ -33,9 +33,9 @@ npm install @aiao/rx-plugin-replay-vue
 插件只有一个必填选项：录制库工厂 `createRecordingDb`。它收到录制实体，返回**另一个 RxDB**（是否已 `init()` 都可以）。不要返回被录的应用库。
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { rxDBPluginReplay } from '@aiao/rx-plugin-replay';
+import { RxDB, SyncType } from '@aiao/rxio';
+import { RxDBAdapterSqlite } from '@aiao/rxio-adapter-sqlite-wasm';
+import { rxDBPluginReplay } from '@aiao/rxio-plugin-replay';
 
 db.use(rxDBPluginReplay, {
   createRecordingDb: entities =>
@@ -99,22 +99,22 @@ await db.replay.deleteSession(sessionId); // 释放空间的唯一途径
 ## 脱敏
 
 - `maskAllInputs` 默认为 `true`：输入框的值只录成同样长度的 `*`。
-- 给元素加上 `data-rx-replay-block` 属性（常量 `REPLAY_BLOCK_SELECTOR`），它在录像里只剩一个同尺寸的占位块，内部文字不进录像。这个选择器总会并入你传的 `record.blockSelector`。
+- 给元素加上 `data-rxio-replay-block` 属性（常量 `REPLAY_BLOCK_SELECTOR`），它在录像里只剩一个同尺寸的占位块，内部文字不进录像。这个选择器总会并入你传的 `record.blockSelector`。
 - `record` 还透传 rrweb 的 `maskInputOptions`、`maskTextSelector`、`maskTextClass`、`blockSelector`、`blockClass`、`ignoreSelector`，含义以 rrweb 文档为准。
 
 ```html
 <input type="password" />
 <!-- 录成 ******** -->
-<div data-rx-replay-block>身份证号：…</div>
+<div data-rxio-replay-block>身份证号：…</div>
 <!-- 录成同尺寸占位 -->
 ```
 
 ## commit 标记与恢复
 
-被录的库装了 [`@aiao/rx-plugin-working-tree`](../rx-plugin-working-tree/README.md) 时，插件订阅工作树门面的 `commits$`。录制中每次提交都会写一条 commit 标记（rrweb Custom 事件，`tag` 为 `rx-replay:commit`）。
+被录的库装了 [`@aiao/rxio-plugin-working-tree`](../rxio-plugin-working-tree/README.md) 时，插件订阅工作树门面的 `commits$`。录制中每次提交都会写一条 commit 标记（rrweb Custom 事件，`tag` 为 `rxio-replay:commit`）。
 
 ```typescript
-import { replayRestoreHint } from '@aiao/rx-plugin-replay';
+import { replayRestoreHint } from '@aiao/rxio-plugin-replay';
 
 const markers = await db.replay.listCommitMarkers(sessionId); // { seq, timestamp, commitId, branchId }[]
 const result = await db.replay.restoreToCommit(markers[0].commitId);
@@ -150,7 +150,7 @@ if (!result.ok) console.warn(replayRestoreHint(result.reason));
 ### Angular
 
 ```typescript
-import { ReplayerComponent } from '@aiao/rx-plugin-replay-angular';
+import { ReplayerComponent } from '@aiao/rxio-plugin-replay-angular';
 
 @Component({
   imports: [ReplayerComponent],
@@ -169,7 +169,7 @@ export class SessionPlayer {
 ### React
 
 ```tsx
-import { Replayer, type ReplayerRef } from '@aiao/rx-plugin-replay-react';
+import { Replayer, type ReplayerRef } from '@aiao/rxio-plugin-replay-react';
 
 export function SessionPlayer({ replay, sessionId }: { replay: ReplayManager; sessionId: string }) {
   const player = useRef<ReplayerRef>(null);
@@ -186,7 +186,7 @@ export function SessionPlayer({ replay, sessionId }: { replay: ReplayManager; se
 
 ```vue
 <script lang="ts" setup>
-import { Replayer, type ReplayerRef } from '@aiao/rx-plugin-replay-vue';
+import { Replayer, type ReplayerRef } from '@aiao/rxio-plugin-replay-vue';
 
 defineProps<{ replay: ReplayManager; sessionId: string }>();
 const player = useTemplateRef<ReplayerRef>('player');
@@ -216,4 +216,4 @@ const player = useTemplateRef<ReplayerRef>('player');
 
 ## 示例
 
-`apps/dev-rx-angular` 带一个默认关闭的演示：在 `/replay` 页打开录制开关后重新加载，录制模块与 rrweb 才会加载。录制库是主线程 IDB 上的 `<dbName>-replay`。
+`apps/dev-rxio-angular` 带一个默认关闭的演示：在 `/replay` 页打开录制开关后重新加载，录制模块与 rrweb 才会加载。录制库是主线程 IDB 上的 `<dbName>-replay`。

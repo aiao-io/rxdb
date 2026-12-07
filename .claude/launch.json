@@ -1,29 +1,29 @@
 {
   "configurations": [
     {
-      "name": "dev-rx-angular",
+      "name": "dev-rxio-angular",
       "runtimeExecutable": "sh",
       "runtimeArgs": [
         "-c",
-        "pnpm nx serve dev-rx-angular --port=${PORT:-4200}"
+        "pnpm nx serve dev-rxio-angular --port=${PORT:-4200}"
       ],
       "autoPort": true
     },
     {
-      "name": "dev-rx-react",
+      "name": "dev-rxio-react",
       "runtimeExecutable": "sh",
       "runtimeArgs": [
         "-c",
-        "pnpm nx serve dev-rx-react --port=${PORT:-4201}"
+        "pnpm nx serve dev-rxio-react --port=${PORT:-4201}"
       ],
       "autoPort": true
     },
     {
-      "name": "dev-rx-vue",
+      "name": "dev-rxio-vue",
       "runtimeExecutable": "sh",
       "runtimeArgs": [
         "-c",
-        "pnpm nx serve dev-rx-vue --port=${PORT:-4203}"
+        "pnpm nx serve dev-rxio-vue --port=${PORT:-4203}"
       ],
       "autoPort": true
     },
@@ -47,31 +47,31 @@
       "autoPort": true
     },
     {
-      "name": "dev-rx-angular-e2e-static",
+      "name": "dev-rxio-angular-e2e-static",
       "runtimeExecutable": "node",
       "runtimeArgs": [
         "scripts/e2e-static-server.mjs",
         "--root",
-        "dist/apps/dev-rx-angular/browser",
+        "dist/apps/dev-rxio-angular/browser",
         "--port",
         "8200"
       ],
       "port": 8200
     },
     {
-      "name": "dev-rx-angular-static-4206",
+      "name": "dev-rxio-angular-static-4206",
       "runtimeExecutable": "node",
       "runtimeArgs": [
         "scripts/e2e-static-server.mjs",
         "--root",
-        "dist/apps/dev-rx-angular/browser",
+        "dist/apps/dev-rxio-angular/browser",
         "--port",
         "4206"
       ],
       "port": 4206
     },
     {
-      "name": "dev-rx-angular-attach",
+      "name": "dev-rxio-angular-attach",
       "url": "http://localhost:4200",
       "port": 4200
     }

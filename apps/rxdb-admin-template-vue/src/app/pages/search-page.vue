@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useI18n } from '@aiao/rx-i18n-vue';
-import { useRxDB } from '@aiao/rx-vue';
+import { useI18n } from '@aiao/rxio-i18n-vue';
+import { useRxDB } from '@aiao/rxio-vue';
 import { ref } from 'vue';
 import SearchResults from './search-results.vue';
 const { t } = useI18n();

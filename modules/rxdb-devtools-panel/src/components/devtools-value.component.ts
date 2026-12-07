@@ -1,4 +1,4 @@
-import { DEVTOOLS_WIRE_VERSION, type DevToolsBigIntValue, type DevToolsBinaryValue } from '@aiao/rx-devtools';
+import { DEVTOOLS_WIRE_VERSION, type DevToolsBigIntValue, type DevToolsBinaryValue } from '@aiao/rxio-devtools';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 /** Visual type labels used by the read-only wire value viewer. */

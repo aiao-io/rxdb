@@ -1,8 +1,8 @@
-import { createDevToolsV2Message } from '@aiao/rx-devtools';
+import { createDevToolsV2Message } from '@aiao/rxio-devtools';
 import {
   isDevToolsMessage,
   isRelayFrameTowards,
-  RX_DEVTOOLS_MESSAGE,
+  RXIO_DEVTOOLS_MESSAGE,
   type DevToolsMessage,
   type DevToolsRelayFrame,
   type InitMessage
@@ -38,7 +38,7 @@ interface BackgroundDependencies {
  */
 function pingMessage(): DevToolsMessage {
   return {
-    source: RX_DEVTOOLS_MESSAGE,
+    source: RXIO_DEVTOOLS_MESSAGE,
     direction: 'devtools-to-page',
     type: 'PING',
     payload: null,

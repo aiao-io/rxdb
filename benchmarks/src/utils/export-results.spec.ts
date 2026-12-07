@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { escapeCsvCell, sanitizeForFormula } from './export-results';
 
 describe('sanitizeForFormula', () => {
-  it.each(['=1+1', '+1', '-1', '@SUM(A1)', '\tx', '\rx'])('prefixes a quote for dangerous lead char %j', value => {
+  it.each(['=1+1', '+1', '-1', '@SUM(A1)', '\tx', '\rxio'])('prefixes a quote for dangerous lead char %j', value => {
     expect(sanitizeForFormula(value)).toBe(`'${value}`);
   });
 

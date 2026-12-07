@@ -1,6 +1,6 @@
 # CodeEditorLanguageSupport
 
-Defined in: [languages.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/languages.ts#L12)
+Defined in: [languages.ts:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/languages.ts#L12)
 
 ## Properties
 
@@ -10,4 +10,4 @@ Defined in: [languages.ts:12](https://github.com/aiao-io/rx/blob/167a80d18ca1984
 readonly extension: CodeEditorExtension;
 ```
 
-Defined in: [languages.ts:13](https://github.com/aiao-io/rx/blob/167a80d18ca198420019dc8763fe1830c1472443/languages.ts#L13)
+Defined in: [languages.ts:13](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/languages.ts#L13)

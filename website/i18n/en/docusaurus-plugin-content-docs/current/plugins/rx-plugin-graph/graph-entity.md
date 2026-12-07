@@ -1,6 +1,6 @@
 # GraphEntity and graph modeling
 
-Package entry points are described in [@aiao/rx-plugin-graph](./README.md).
+Package entry points are described in [@aiao/rxio-plugin-graph](./README.md).
 
 Graph structure is for "node + edge" scenarios such as follow relationships, social graphs, dependency graphs, and path search.
 
@@ -11,13 +11,13 @@ The current implementation has two layers:
 
 ## This is not core package functionality
 
-Graph entity APIs come from the separate package `@aiao/rx-plugin-graph`; they are not exported by `@aiao/rx` itself.
+Graph entity APIs come from the separate package `@aiao/rxio-plugin-graph`; they are not exported by `@aiao/rxio` itself.
 
 You need at least these imports:
 
 ```ts
-import { PropertyType } from '@aiao/rx';
-import { GraphEntity, GraphEntityBase } from '@aiao/rx-plugin-graph';
+import { PropertyType } from '@aiao/rxio';
+import { GraphEntity, GraphEntityBase } from '@aiao/rxio-plugin-graph';
 ```
 
 To actually run graph queries, you also need to register the graph plugin with the `RxDB` runtime.
@@ -25,8 +25,8 @@ To actually run graph queries, you also need to register the graph plugin with t
 ## Define a graph entity
 
 ```ts
-import { PropertyType } from '@aiao/rx';
-import { GraphEntity, GraphEntityBase } from '@aiao/rx-plugin-graph';
+import { PropertyType } from '@aiao/rxio';
+import { GraphEntity, GraphEntityBase } from '@aiao/rxio-plugin-graph';
 
 @GraphEntity({
   name: 'Person',

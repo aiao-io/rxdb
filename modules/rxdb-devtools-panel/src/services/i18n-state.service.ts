@@ -1,4 +1,4 @@
-import { isDevToolsI18nSnapshot, type DevToolsI18nSnapshot, type DevToolsPanelEndpoint } from '@aiao/rx-devtools';
+import { isDevToolsI18nSnapshot, type DevToolsI18nSnapshot, type DevToolsPanelEndpoint } from '@aiao/rxio-devtools';
 import { effect, inject, Injectable, signal } from '@angular/core';
 import { DevToolsEndpointService } from './devtools-endpoint.service';
 

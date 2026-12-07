@@ -1,6 +1,6 @@
-# @aiao/rx-plugin-working-tree
+# @aiao/rxio-plugin-working-tree
 
-`@aiao/rx-plugin-working-tree` 为 `@aiao/rx` 提供**本地工作树与提交历史**：把「未提交的改动」与「提交历史」作为一等概念加进数据库——用户的编辑先落进工作树而不是直接改主数据，`status()` / `diff()` 查看摘要与逐条改动，`commit()` 一次性提交成快照，`discard()` 整体退回，`listCommits()` 读取当前分支的提交历史，`restore()` 把历史版本的内容搬回工作树。
+`@aiao/rxio-plugin-working-tree` 为 `@aiao/rxio` 提供**本地工作树与提交历史**：把「未提交的改动」与「提交历史」作为一等概念加进数据库——用户的编辑先落进工作树而不是直接改主数据，`status()` / `diff()` 查看摘要与逐条改动，`commit()` 一次性提交成快照，`discard()` 整体退回，`listCommits()` 读取当前分支的提交历史，`restore()` 把历史版本的内容搬回工作树。
 
 未装本包的库**零成本**——十二张系统表、写捕获、提交图编解码全部随包走，核心侧只留下装卸口与两道转交门。
 
@@ -17,7 +17,7 @@
 | `restore()`                | 把一个可达历史提交的内容作为**新的未提交变更**写回工作树；不移动 HEAD、不删历史                                                                      |
 | `restoreSession()`         | 当前分支那个尚未结束的恢复会话                                                                                                                       |
 | `commits$`                 | 每次 `commit()` **确实写入了新 commit** 时发一次 `{ commitId, branchId }`，供录制回放等订阅方关联提交                                                |
-| `switchBranch()`           | 切分支时可以要求「当前分支必须干净」「激活代际必须对得上」；挂在 `@aiao/rx-plugin-history` 的 `db.versionManager` 上                                 |
+| `switchBranch()`           | 切分支时可以要求「当前分支必须干净」「激活代际必须对得上」；挂在 `@aiao/rxio-plugin-history` 的 `db.versionManager` 上                                 |
 | `checkouts`                | 只读检出位：不切换分支、不动工作树，以只读方式打开另一条分支或当前分支上一个可达提交的完整数据（见[只读检出位](#只读检出位)）                        |
 | `createBranchFromCommit()` | 从当前分支历史里的一个提交建分支：HEAD 就是那个提交、工作树为空，不切换；`checkBranchFromCommit()` 先问建不建得了（见[从提交建分支](#从提交建分支)） |
 
@@ -29,11 +29,11 @@
 
 `db.workingTree.enable()` 一次，整个库从此按工作树语义运行——所有实体、所有分支。没有「只让 `Article` 走工作树」，也没有「只在 `feature` 分支上启用」。
 
-启用会在 `rxdb_migration` 里留下一行能力水位，**没装本插件的客户端从此拒绝连接这个库**（见下文「未认领能力守卫」）。因此这不是一个可以「先打开试试」的开关：库一旦启用，所有访问它的客户端都必须装上 `@aiao/rx-plugin-working-tree`，包括别人的、旧版本的、你控制不到的那些。v1 **没有 `disable()`**。
+启用会在 `rxdb_migration` 里留下一行能力水位，**没装本插件的客户端从此拒绝连接这个库**（见下文「未认领能力守卫」）。因此这不是一个可以「先打开试试」的开关：库一旦启用，所有访问它的客户端都必须装上 `@aiao/rxio-plugin-working-tree`，包括别人的、旧版本的、你控制不到的那些。v1 **没有 `disable()`**。
 
 ### 2. 工作树 ≠ 草稿缓存，两者不是同一层，也不互相替代
 
-|          | 工作树（本包）                             | 草稿缓存（`@aiao/rx-plugin-workspace`） |
+|          | 工作树（本包）                             | 草稿缓存（`@aiao/rxio-plugin-workspace`） |
 | -------- | ------------------------------------------ | --------------------------------------- |
 | 内容     | **已经写进数据库**、但还没提交成快照的变更 | 编辑器里那份**还没保存**的 buffer       |
 | 存放位置 | 主库的系统表，参与事务                     | 插件自己的 IndexedDB，**根本没进主库**  |
@@ -117,7 +117,7 @@
 - 另一个进程直接打开同一个 SQLite 文件写入；
 - 另起一个 PGlite 实例指向同一份数据；
 - DevTools 里手写 SQL；
-- 任何绕过 `@aiao/rx` 的外部数据库句柄。
+- 任何绕过 `@aiao/rxio` 的外部数据库句柄。
 
 这类写入不进工作树、不进历史、不会被 `status()` 看见，而且会让工作树与主数据之间的关系**静默失真**。
 
@@ -128,24 +128,24 @@
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rx-plugin-working-tree
+npm install @aiao/rxio-plugin-working-tree
 # 框架绑定（按需选其一）
-npm install @aiao/rx-plugin-working-tree-angular
-npm install @aiao/rx-plugin-working-tree-react
-npm install @aiao/rx-plugin-working-tree-vue
+npm install @aiao/rxio-plugin-working-tree-angular
+npm install @aiao/rxio-plugin-working-tree-react
+npm install @aiao/rxio-plugin-working-tree-vue
 ```
 
-peer dependencies：`@aiao/rx`、`rxjs`；框架绑定另需对应的 `@aiao/rx-angular` / `@aiao/rx-react` / `@aiao/rx-vue`。
+peer dependencies：`@aiao/rxio`、`rxjs`；框架绑定另需对应的 `@aiao/rxio-angular` / `@aiao/rxio-react` / `@aiao/rxio-vue`。
 
 :::info `switchBranch()` 还要装历史插件
 下文「切分支的前置条件」用的 `db.versionManager` **不是本包挂的**，也不在 core 里——它由
-`@aiao/rx-plugin-history` 在连接纪元内挂载（见[分支管理](../../collaboration/branch.md)与[历史与同步拆包](../../migration/history-sync-plugins.md)）。
+`@aiao/rxio-plugin-history` 在连接纪元内挂载（见[分支管理](../../collaboration/branch.md)与[历史与同步拆包](../../migration/history-sync-plugins.md)）。
 
 只用工作树与提交（`status()` / `diff()` / `commit()` / `discard()` / `listCommits()` / `restore()`）**不需要**它；
 要用 `switchBranch()` 的那两道前置，就得把它一起装上、一起 `use()`：
 
 ```bash npm2yarn
-npm install @aiao/rx-plugin-history
+npm install @aiao/rxio-plugin-history
 ```
 
 没装时 `db.versionManager` 是 `undefined`——core 不做 fallback 兜底。
@@ -154,8 +154,8 @@ npm install @aiao/rx-plugin-history
 ## 注册插件
 
 ```typescript
-import { RxDB } from '@aiao/rx';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { RxDB } from '@aiao/rxio';
+import { rxDBPluginWorkingTree } from '@aiao/rxio-plugin-working-tree';
 
 const db = new RxDB(config);
 db.use(rxDBPluginWorkingTree); // ← 必须在 connect() 之前
@@ -167,7 +167,7 @@ await db.workingTree.enable(); // 既有库上是一次迁移，新库上是一�
 要用 `switchBranch()` 的两道前置，再把历史插件一起 `use()` 上——`db.versionManager` 由它挂载，本包只往上加前置：
 
 ```typescript
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginHistory } from '@aiao/rxio-plugin-history';
 
 db.use(rxDBPluginWorkingTree);
 db.use(rxDBPluginHistory);
@@ -179,7 +179,7 @@ db.use(rxDBPluginHistory);
 核心会当场抛错而不是静默跳过。
 :::
 
-`db.workingTree` 是**非可选**成员，由 `declare module '@aiao/rx'` 增广而来：装了本包才存在这个入口，没装时 `db.workingTree` 是编译错误，而不是运行期的 `undefined`。能力未启用时它照样在，但每个方法以 `commit_capability_disabled` 拒绝。
+`db.workingTree` 是**非可选**成员，由 `declare module '@aiao/rxio'` 增广而来：装了本包才存在这个入口，没装时 `db.workingTree` 是编译错误，而不是运行期的 `undefined`。能力未启用时它照样在，但每个方法以 `commit_capability_disabled` 拒绝。
 
 ## 启用能力
 
@@ -347,7 +347,7 @@ db.workingTree.commits$.subscribe(({ commitId, branchId }) => console.log(branch
 - 订阅者抛错不影响 `commit()` 的返回值，也不影响其他订阅者。
 - 不经启用门禁：未启用提交能力的库上也能订阅，只是永远不发。流不 `error`、不 `complete`。
 
-[`@aiao/rx-plugin-replay`](../rx-plugin-replay/README.md) 靠它在录像时间轴上写 commit 标记。
+[`@aiao/rxio-plugin-replay`](../rxio-plugin-replay/README.md) 靠它在录像时间轴上写 commit 标记。
 
 ## 恢复历史版本
 
@@ -409,7 +409,7 @@ const session = await db.workingTree.restoreSession();
 
 ### `db.versionManager.switchBranch(branchId, options?)`
 
-切分支挂在 `db.versionManager` 上，不在 `db.workingTree` 上——分支属于 `@aiao/rx-plugin-history`，工作树只是给它**加了两道可选前置**。
+切分支挂在 `db.versionManager` 上，不在 `db.workingTree` 上——分支属于 `@aiao/rxio-plugin-history`，工作树只是给它**加了两道可选前置**。
 
 因此本小节的每一行都以「装了历史插件」为前提：没 `use(rxDBPluginHistory)` 时 `db.versionManager` 是 `undefined`，报错报在读槽位那一行，与前置条件无关。
 
@@ -436,7 +436,7 @@ await db.versionManager.switchBranch('feature', {
 **被拒走异常，不走返回值**——这与 `commit()` / `restore()` 恰好相反，理由是那一刻分支**根本没切**，没有任何结果可以交给调用方：
 
 ```typescript
-import { WorkingTreeDirtyError } from '@aiao/rx-plugin-working-tree';
+import { WorkingTreeDirtyError } from '@aiao/rxio-plugin-working-tree';
 
 try {
   await db.versionManager.switchBranch('feature', { requireClean: true });
@@ -502,8 +502,8 @@ if (result.ok) {
 快照库与主库是**同一种后端**、各用各的库名。插件选项 `worktrees.adapter` 给出快照实例的适配器工厂，存储位置按快照实例自己的 `db.config.dbName` 定（`wt-` 加一串散列，每个检出位一个）：
 
 ```typescript
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { RxDBAdapterSqlite } from '@aiao/rxio-adapter-sqlite-wasm';
+import { rxDBPluginTree } from '@aiao/rxio-plugin-tree';
 
 db.use(rxDBPluginWorkingTree, {
   worktrees: {
@@ -536,7 +536,7 @@ await view.close(); // 断开只读实例，删快照库与登记
 
 | 成员              | 说明                                                                                         |
 | ----------------- | -------------------------------------------------------------------------------------------- |
-| `view.rxdb`       | 只读的第二个实例；交给各端的 Provider，现有查询 hook 与 rx-model 的实体列表照用              |
+| `view.rxdb`       | 只读的第二个实例；交给各端的 Provider，现有查询 hook 与 rxio-model 的实体列表照用              |
 | `view.entityOf()` | 主实例的实体类在快照实例上的对应类（同命名空间、同名）；快照里没有时抛 `incomplete_entities` |
 | `view.refresh()`  | 按同一个目标重建快照，交回新视图，旧的随之关闭                                               |
 | `view.close()`    | 断开、删快照库、撤销登记                                                                     |
@@ -607,8 +607,8 @@ await checkouts.remove(worktree.id); // 删那套表、放开分支、删登记�
 - **图**：边表与节点一样进这套影子表，邻居与路径查询只看这套表。节点与边只有一个进影子表时（例如节点走 QueryCache 同步、边没有），图查询直接拒绝。边实体随节点继承 `log: false`。
 - **切分支**：`switchBranch()` 在检出位里切：放开原来持有的分支、持有目标分支，这套表按增量改过去，改动留在原分支（GitHub Desktop 的「Leave my changes」），登记行的 `branchId` 跟着走。目标被主检出位或另一个检出位持有时抛 `WorktreeBranchHeldError`，本地只有元数据的远端分支报 `branch_not_materialized`（先在主检出位上切过去一次）。每套表有自己的激活版本号：检出位里切分支只推进它自己的，主检出位手上的提交凭据照样有效。
 - **多个标签页**：每个标签页挂自己的那一套，可以一个挂主检出位、一个挂可写检出位。实体事件带上写在哪套表上（`tableSetSuffix`，主表集不带），跨标签页转发之后，活查询与全文检索只合进挂着同一套表的那几个标签页；同一行在两套表里各有一份时，一边改它不会改到另一边的活查询与实体缓存。
-- **草稿缓存**（`@aiao/rx-plugin-workspace`）按检出位分区：挂在检出位上新建的草稿只在这个检出位上看得到，换挂时先落盘再换成新挂那一套的草稿（见草稿缓存插件的文档）。换挂之前拿到的实体对象（含没存的草稿）在另一套表上保存抛 `WorktreeTableSetMismatchError`：照存的话主检出位上新建的实体会落进检出位的影子表。
-- **全文检索**（`@aiao/rx-plugin-search`）每套表各有一份索引：`add()` 在建表的同一笔事务里给检出位的表建好并回填，搜的是挂着的那套表，换挂之后已有的搜索句柄自动重查。检出位开的时候还没装搜索插件的，挂上之后头一次搜时补建。删检出位时它的索引一起删。
+- **草稿缓存**（`@aiao/rxio-plugin-workspace`）按检出位分区：挂在检出位上新建的草稿只在这个检出位上看得到，换挂时先落盘再换成新挂那一套的草稿（见草稿缓存插件的文档）。换挂之前拿到的实体对象（含没存的草稿）在另一套表上保存抛 `WorktreeTableSetMismatchError`：照存的话主检出位上新建的实体会落进检出位的影子表。
+- **全文检索**（`@aiao/rxio-plugin-search`）每套表各有一份索引：`add()` 在建表的同一笔事务里给检出位的表建好并回填，搜的是挂着的那套表，换挂之后已有的搜索句柄自动重查。检出位开的时候还没装搜索插件的，挂上之后头一次搜时补建。删检出位时它的索引一起删。
 
 插件要在每套影子表上各有一份附属对象（索引这类）时，声明 `worktreeTableSet`（核心的 `WorktreeTableSetHooks`）：`created(executor, tableSet)` 在 `add()` 建完表、播完种之后、同一笔事务里按 `use()` 的顺序调，抛错整笔回滚；`fingerprint(tableSet)` 交回附属对象的形状，并进检出位的指纹，变了检出位挂上时整套重建、`created` 随之重跑。
 
@@ -632,14 +632,14 @@ PGlite 与 SQLite 系（wa-sqlite、sqlite-wasm、sqlite、sqliteai、Electron�
 
 ## 未认领能力守卫
 
-`enable()` 过的库会在 `rxdb_migration` 里留下一行能力水位（`__rxdb_capability__:workingTree:1:@aiao/rx-plugin-working-tree`）。**没装本包的客户端再打开这个库时，核心拒绝连接**并把该装的包名原样报出来：
+`enable()` 过的库会在 `rxdb_migration` 里留下一行能力水位（`__rxdb_capability__:workingTree:1:@aiao/rxio-plugin-working-tree`）。**没装本包的客户端再打开这个库时，核心拒绝连接**并把该装的包名原样报出来：
 
 ```
 这个数据库启用了当前进程未认领的 RxDB 能力，缺少对应插件时写入不受该能力管辖，因此拒绝连接：
-  - workingTree v1 —— 安装 @aiao/rx-plugin-working-tree
+  - workingTree v1 —— 安装 @aiao/rxio-plugin-working-tree
 ```
 
-这道守卫是本包从核心抽出来之后的核心收益：它接替了原先靠抬升 `RX_SYSTEM_SCHEMA_VERSION` 来锁旧客户端的做法，且**对第三方插件同样有效**——包名是插件自己写进水位行的，核心不需要认识它。
+这道守卫是本包从核心抽出来之后的核心收益：它接替了原先靠抬升 `RXIO_SYSTEM_SCHEMA_VERSION` 来锁旧客户端的做法，且**对第三方插件同样有效**——包名是插件自己写进水位行的，核心不需要认识它。
 
 ## 系统表
 
@@ -650,7 +650,7 @@ PGlite 与 SQLite 系（wa-sqlite、sqlite-wasm、sqlite、sqliteai、Electron�
 `WorkingTreeMaterializationPage`、`Worktree`（只读检出位登记表，`rxdb_worktree`）、`CommitForkPoint`
 （提交的分叉点，`rxdb_commit_fork_point`）。都不记变更日志。
 
-它们经 `registerSystemEntities()` 进入核心的系统表身份集，因此 `isSystemEntity()` 认得它们——`@aiao/rx-adapter-http` 等跨包消费者不会把它们当接入方数据推上远端。
+它们经 `registerSystemEntities()` 进入核心的系统表身份集，因此 `isSystemEntity()` 认得它们——`@aiao/rxio-adapter-http` 等跨包消费者不会把它们当接入方数据推上远端。
 
 ## 框架绑定
 
@@ -660,7 +660,7 @@ PGlite 与 SQLite 系（wa-sqlite、sqlite-wasm、sqlite、sqliteai、Electron�
 
 ```typescript
 import { Component } from '@angular/core';
-import { useWorkingTree } from '@aiao/rx-plugin-working-tree-angular';
+import { useWorkingTree } from '@aiao/rxio-plugin-working-tree-angular';
 
 @Component({
   selector: 'app-commit-bar',
@@ -704,7 +704,7 @@ export class CommitBar {
 ### React
 
 ```tsx
-import { useWorkingTree } from '@aiao/rx-plugin-working-tree-react';
+import { useWorkingTree } from '@aiao/rxio-plugin-working-tree-react';
 
 export function CommitBar() {
   const tree = useWorkingTree();
@@ -742,7 +742,7 @@ export function CommitBar() {
 
 ```vue
 <script lang="ts" setup>
-import { useWorkingTree } from '@aiao/rx-plugin-working-tree-vue';
+import { useWorkingTree } from '@aiao/rxio-plugin-working-tree-vue';
 
 const tree = useWorkingTree();
 
@@ -810,8 +810,8 @@ const save = async (): Promise<void> => {
 - `commit()` / `discard()` / `restore()` / `checkBranchFromCommit()` / `createBranchFromCommit()` 的被拒走返回值（`result.ok === false`），不是异常；`switchBranch()` 的被拒**走异常**。
 - `createBranchFromCommit()` 不切换，也不重读 `status()`：当前分支的工作树一格都没动，切过去那一步的 `switchBranch()` 会重读。
 - `enable()` / `discard()` / `restore()` / `switchBranch()` 成功之后自动重读一次 `status()`——`switchBranch()` 重读回来的那份摘要属于**另一条**分支。
-- `switchBranch()` 挂在历史插件（`@aiao/rx-plugin-history`）的 `versionManager` 上而不是 `workingTree` 上，因此三端入口取的是整个 `RxDB`，不是只取 `db.workingTree`。
-- 类型与错误类一律从 `@aiao/rx-plugin-working-tree` 直接 import，绑定包**不重定义、也不再导出**。
+- `switchBranch()` 挂在历史插件（`@aiao/rxio-plugin-history`）的 `versionManager` 上而不是 `workingTree` 上，因此三端入口取的是整个 `RxDB`，不是只取 `db.workingTree`。
+- 类型与错误类一律从 `@aiao/rxio-plugin-working-tree` 直接 import，绑定包**不重定义、也不再导出**。
 
 ### 检出位：`useWorktrees()`
 
@@ -835,7 +835,7 @@ const save = async (): Promise<void> => {
 - 换挂之后 `useWorkingTree()` 的十四格**不会自己重读**（它没有变更流，见上）。要跟着换的组件订阅 `mounted` 再重读：React `useEffect(() => …, [worktrees.mounted])`、Angular `effect()` 读 `worktrees.mounted()`、Vue `watch(worktrees.mounted, …)`，跳过第一次的初值。
 - `mounted` 从流取初值，订阅时流没交出当前那一套就抛；Angular 在注入器销毁、Vue 在作用域销毁、React 在卸载时退订。Vue 的 `useWorktrees()` 要在 `setup()` 或 `effectScope` 里调。
 
-打开只读检出位得到的视图把 `view.rxdb` 交给各端现成的 Provider，里面的查询 hook 与 rx-model 的实体列表照用（只读实例上列表不出写控件）：
+打开只读检出位得到的视图把 `view.rxdb` 交给各端现成的 Provider，里面的查询 hook 与 rxio-model 的实体列表照用（只读实例上列表不出写控件）：
 
 - React：`<RxDBProvider db={view.rxdb}>…</RxDBProvider>`
 - Vue：在子组件里 `provideRxDB(view.rxdb)`；视图放 `shallowRef`，RxDB 实例的私有字段过不了深层响应式代理
@@ -860,7 +860,7 @@ const save = async (): Promise<void> => {
 
 ## 一致性套件
 
-`@aiao/rx-plugin-working-tree/testing` 导出跨后端一致性套件（capture + commit + worktree），六个适配器包（electron / sqlite / sqlite-wasm / pglite / sqliteai / wa-sqlite）各引三条。新增适配器时接上这三条，才能拿到「捕获不漏、提交不错、只读检出位与切过去读到的一致」的跨后端保证。
+`@aiao/rxio-plugin-working-tree/testing` 导出跨后端一致性套件（capture + commit + worktree），六个适配器包（electron / sqlite / sqlite-wasm / pglite / sqliteai / wa-sqlite）各引三条。新增适配器时接上这三条，才能拿到「捕获不漏、提交不错、只读检出位与切过去读到的一致」的跨后端保证。
 
 只读检出位套件的上下文比另外两套多一个可选的 `createDatabaseWithPersistentSnapshots`：只有「持久归属的检出位放开之后原样再打开」那条用例要求快照库落在持久存储上。快照库开在持久存储上很贵的后端（比如 OPFS 只能在专用 Worker 里开、一个快照库一个 Worker），`createDatabase` 给内存档快照、这一项给持久档；不给就用 `createDatabase`，那时它的快照库要落在持久存储上。
 
@@ -868,4 +868,4 @@ const save = async (): Promise<void> => {
 
 - [数据协作](../../collaboration/README.md)——分支、同步、撤销重做的工作流视角
 - [版本与 API 稳定性策略](../../versioning.md)
-- API 参考：`api/rx-plugin-working-tree`（本包）、`api/rx-plugin-working-tree-angular` / `-react` / `-vue`（绑定包）
+- API 参考：`api/rxio-plugin-working-tree`（本包）、`api/rxio-plugin-working-tree-angular` / `-react` / `-vue`（绑定包）

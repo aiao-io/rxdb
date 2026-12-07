@@ -1,0 +1,77 @@
+{
+  "compilerOptions": {
+    "outDir": "dist/test",
+    "types": ["vitest/globals", "vite/client", "node"],
+    "rootDir": "src",
+    "tsBuildInfoFile": "dist/tsconfig.spec.tsbuildinfo",
+    "module": "preserve",
+    "moduleResolution": "bundler"
+  },
+  "extends": "../../tsconfig.base.json",
+  "include": ["src/**/*.spec.ts", "src/**/*.test.ts", "src/**/*.d.ts", "src/**/*.ts", "src/**/*.vue"],
+  "references": [
+    {
+      "path": "../../modules/demo-i18n/tsconfig.lib.json"
+    },
+    {
+      "path": "../../modules/orbit/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/code-editor-vue/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-adapter-sqlite-core/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-adapter-sqlite-wasm/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-client-generator/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-devtools/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-model-vue/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-board-vue/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-board/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-graph/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-search-vue/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-search/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-storage/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-working-tree-vue/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-working-tree/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-workspace/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-test/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-vue/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/utils/tsconfig.lib.json"
+    }
+  ]
+}

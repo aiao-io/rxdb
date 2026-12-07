@@ -1,4 +1,4 @@
-import { createBootstrapScript, createMemoryStorage } from '@aiao/rx-admin';
+import { createBootstrapScript, createMemoryStorage } from '@aiao/rxio-admin';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
@@ -6,7 +6,7 @@ import { createServer } from 'vite';
 import { describe, expect, it, vi } from 'vitest';
 import { appHtmlPlugin } from '../../app-html-plugin';
 import { appConfig, type AppConfig } from './app-config';
-import { createWorkbenchDatabase } from './rx/setup_rx';
+import { createWorkbenchDatabase } from './rxio/setup_rxio';
 import { createWorkbenchShell } from './shell/workbench-shell';
 
 const customConfig: AppConfig = {

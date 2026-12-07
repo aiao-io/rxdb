@@ -1,4 +1,4 @@
-import type { RxDBBackupErrorCode } from '@aiao/rx';
+import type { RxDBBackupErrorCode } from '@aiao/rxio';
 
 /** 应用页面与备份操作的默认中文目录。 */
 export const pageZhMessages = {

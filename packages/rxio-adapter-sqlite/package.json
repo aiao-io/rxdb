@@ -1,0 +1,77 @@
+{
+  "name": "@aiao/rxio-adapter-sqlite",
+  "version": "0.0.28",
+  "description": "Official SQLite WASM adapter for Aiao RxDB.",
+  "homepage": "https://rxio.aiao.io/docs/adapters/sqlite",
+  "bugs": {
+    "url": "https://github.com/aiao-io/rxio/issues"
+  },
+  "keywords": [
+    "aiao",
+    "rxio",
+    "sqlite",
+    "wasm",
+    "opfs",
+    "local-first"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aiao-io/rxio.git",
+    "directory": "packages/rxio-adapter-sqlite"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    "./testing": {
+      "@aiao/source": "./src/testing.ts",
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js",
+      "default": "./dist/testing.js"
+    },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.spec.*",
+    "!src/**/*.test.*",
+    "!src/**/__tests__/**",
+    "!**/*.tsbuildinfo"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "nx": {
+    "name": "rxio-adapter-sqlite",
+    "tags": [
+      "js-lib"
+    ]
+  },
+  "dependencies": {
+    "@aiao/rxio-adapter-sqlite-core": "workspace:^",
+    "@sqlite.org/sqlite-wasm": "3.54.1-build1",
+    "comlink": "^4.4.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@aiao/rxio-plugin-history": "workspace:*",
+    "@aiao/rxio-plugin-querycache": "workspace:*",
+    "@aiao/rxio-plugin-sync": "workspace:*",
+    "@aiao/rxio-plugin-tree": "workspace:*",
+    "@aiao/rxio-plugin-working-tree": "workspace:*",
+    "@aiao/rxio-test": "workspace:*",
+    "ms": "^2.1.3"
+  },
+  "peerDependencies": {
+    "@aiao/rxio": "workspace:^"
+  }
+}

@@ -1,7 +1,7 @@
-import { useI18n } from '@aiao/rx-i18n-react';
+import { useI18n } from '@aiao/rxio-i18n-react';
 import { useRouteError, type LazyRouteFunction, type RouteObject } from 'react-router-dom';
 import AppLayout from './app';
-import setup_rx from './rx/setup_rx';
+import setup_rxio from './rxio/setup_rxio';
 
 interface RouteModule {
   default: React.ComponentType;
@@ -44,7 +44,7 @@ export const routes: RouteObject[] = [
         loader: async (): Promise<null> => {
           // search 插件声明 inject: ['adapter:local']，渲染期同步调用 db.search()
           // 需要本地适配器先连上（深链直进时连接尚未建立会抛 plugin is not installed）
-          const db = setup_rx();
+          const db = setup_rxio();
           const adapterName = db.config.sync.local?.adapter;
           if (adapterName) await db.connect(adapterName);
           return null;

@@ -5,9 +5,9 @@ The repository contains complete examples for Angular, React, and Vue. Each appl
 ## Start a framework example
 
 ```bash
-pnpm nx serve dev-rx-angular
-pnpm nx serve dev-rx-react
-pnpm nx serve dev-rx-vue
+pnpm nx serve dev-rxio-angular
+pnpm nx serve dev-rxio-react
+pnpm nx serve dev-rxio-vue
 ```
 
 The examples include entity forms, reactive queries, file management, history, client internationalization, and the Admin shell integration.
@@ -23,4 +23,4 @@ pnpm nx typecheck <project>
 pnpm test-all
 ```
 
-The final command runs the affected workspace gates. See the repository [contribution guide](https://github.com/aiao-io/rx/blob/main/CONTRIBUTING.md) for the complete review and quality rules.
+The final command runs the affected workspace gates. See the repository [contribution guide](https://github.com/aiao-io/rxio/blob/main/CONTRIBUTING.md) for the complete review and quality rules.

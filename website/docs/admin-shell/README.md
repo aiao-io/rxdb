@@ -1,6 +1,6 @@
-# 后台外壳（rx-admin）
+# 后台外壳（rxio-admin）
 
-`@aiao/rx-admin` 系列是**后台管理的外壳层**：布局（侧栏 / 顶栏 / 页签栏 / 页脚）、偏好抽屉、主题、快捷键、命令面板、锁屏、水印、时区与语言切换，一次实现，Angular / React / Vue 三端 DOM 契约一致。它和 [实体模型（rx-model）](../entity-model/README.md) 配合：外壳管"壳"，模型管"页面里的实体列表 / 详情 / 表单"。
+`@aiao/rxio-admin` 系列是**后台管理的外壳层**：布局（侧栏 / 顶栏 / 页签栏 / 页脚）、偏好抽屉、主题、快捷键、命令面板、锁屏、水印、时区与语言切换，一次实现，Angular / React / Vue 三端 DOM 契约一致。它和 [实体模型（rxio-model）](../entity-model/README.md) 配合：外壳管"壳"，模型管"页面里的实体列表 / 详情 / 表单"。
 
 核心库零框架依赖，与路由库无关——应用只负责把当前地址告诉外壳、在 `navigate` 回调里跳转。三端壳只做渲染。
 
@@ -8,10 +8,10 @@
 
 | 包                       | 说明                                                                                                     |
 | ------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `@aiao/rx-admin`         | 框架无关核心：偏好 schema 与存储、主题、布局推导、页签、快捷键、命令面板、锁屏、水印、时区、外壳文案目录 |
-| `@aiao/rx-admin-angular` | Angular 壳：`AdminLayoutComponent`、偏好抽屉、命令面板、锁屏等独立组件                                   |
-| `@aiao/rx-admin-react`   | React 壳：`AdminLayout`、`AdminShellProvider` 与 hooks                                                   |
-| `@aiao/rx-admin-vue`     | Vue 3 壳：`AdminLayout`、`AdminShellProvider` 与 composables                                             |
+| `@aiao/rxio-admin`         | 框架无关核心：偏好 schema 与存储、主题、布局推导、页签、快捷键、命令面板、锁屏、水印、时区、外壳文案目录 |
+| `@aiao/rxio-admin-angular` | Angular 壳：`AdminLayoutComponent`、偏好抽屉、命令面板、锁屏等独立组件                                   |
+| `@aiao/rxio-admin-react`   | React 壳：`AdminLayout`、`AdminShellProvider` 与 hooks                                                   |
+| `@aiao/rxio-admin-vue`     | Vue 3 壳：`AdminLayout`、`AdminShellProvider` 与 composables                                             |
 
 ## 接入状态
 

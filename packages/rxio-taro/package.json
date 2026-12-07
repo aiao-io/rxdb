@@ -1,0 +1,85 @@
+{
+  "name": "@aiao/rxio-taro",
+  "version": "0.0.28",
+  "description": "Experimental Taro plugin and runtime entry that wire @aiao/rxio-adapter-miniprogram into WeChat and Douyin mini program builds.",
+  "homepage": "https://rxio.aiao.io/docs/adapters",
+  "bugs": {
+    "url": "https://github.com/aiao-io/rxio/issues"
+  },
+  "keywords": [
+    "aiao",
+    "rxio",
+    "taro",
+    "taro-plugin",
+    "wechat",
+    "douyin",
+    "mini-program",
+    "vite"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aiao-io/rxio.git",
+    "directory": "packages/rxio-taro"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.19"
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "@aiao/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./vite": {
+      "@aiao/source": "./src/vite.ts",
+      "types": "./dist/vite.d.ts",
+      "import": "./dist/vite.js",
+      "default": "./dist/vite.js"
+    },
+    "./runtime": {
+      "@aiao/source": "./src/runtime.ts",
+      "types": "./dist/runtime.d.ts",
+      "import": "./dist/runtime.js",
+      "default": "./dist/runtime.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.spec.*",
+    "!src/**/*.test.*",
+    "!src/**/__tests__/**",
+    "!**/*.tsbuildinfo"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "nx": {
+    "name": "rxio-taro",
+    "tags": [
+      "js-lib"
+    ]
+  },
+  "peerDependencies": {
+    "@aiao/rxio-adapter-miniprogram": "workspace:^",
+    "@tarojs/cli": "~4.3.0",
+    "vite": ">=4.2.0"
+  },
+  "devDependencies": {
+    "@aiao/rxio-adapter-miniprogram": "workspace:*",
+    "vite": "8.3.8"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  }
+}

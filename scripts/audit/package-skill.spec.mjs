@@ -21,14 +21,14 @@ const here = dirname(fileURLToPath(import.meta.url));
 const fixture = new URL('./__fixtures__/package-graph/pass/', import.meta.url);
 const facts = JSON.parse(await readFile(new URL('facts.json', fixture), 'utf8'));
 const records = scanPackages(new URL('packages/', fixture));
-const release = { tag: 'v1.2.3', version: '1.2.3', packages: records.filter(p => p.name !== '@aiao/rx-plugin-tree') };
+const release = { tag: 'v1.2.3', version: '1.2.3', packages: records.filter(p => p.name !== '@aiao/rxio-plugin-tree') };
 const input = {
   compilerDependencies: { typescript: '~6.0.3', '@types/node': '^26.0.0', '@types/emscripten': '^1.41.6' },
   template: await readFile(new URL('template.md', fixture), 'utf8'),
   skillTemplate: await readFile(new URL('skill-template.md', fixture), 'utf8'),
   sample: await readFile(new URL('sample.ts', fixture), 'utf8'),
   compilerOptions: { strict: true },
-  install: ['@aiao/rx', '@aiao/rx-adapter-pglite']
+  install: ['@aiao/rxio', '@aiao/rxio-adapter-pglite']
 };
 const knowledge = () => buildKnowledge(analyzePackageGraph(facts, records), release, input);
 const render = () => renderSkill(knowledge(), input.skillTemplate);
@@ -37,74 +37,74 @@ const render = () => renderSkill(knowledge(), input.skillTemplate);
 function releaseScaleKnowledge() {
   const allHosts = ['browser', 'node', 'electron', 'tauri', 'miniprogram'];
   const groups = [
-    { names: ['rx'], role: 'core', hosts: allHosts, slots: [] },
+    { names: ['rxio'], role: 'core', hosts: allHosts, slots: [] },
     { names: ['utils'], role: 'standalone', hosts: allHosts, slots: [] },
     { names: ['code-editor'], role: 'standalone', hosts: ['browser'], slots: [] },
-    { names: ['rx-model'], role: 'model', hosts: ['browser', 'node'], slots: [] },
-    { names: ['rx-client-generator'], role: 'tool', hosts: ['node'], slots: [] },
-    { names: ['rx-devtools'], role: 'tool', hosts: ['browser'], slots: [] },
-    { names: ['rx-taro'], role: 'tool', hosts: ['node', 'miniprogram'], slots: [] },
-    { names: ['rx-test'], role: 'tool', hosts: ['browser', 'node'], slots: [] },
-    { names: ['rx-adapter-sqlite-core'], role: 'shared-impl', hosts: allHosts, slots: [] },
+    { names: ['rxio-model'], role: 'model', hosts: ['browser', 'node'], slots: [] },
+    { names: ['rxio-client-generator'], role: 'tool', hosts: ['node'], slots: [] },
+    { names: ['rxio-devtools'], role: 'tool', hosts: ['browser'], slots: [] },
+    { names: ['rxio-taro'], role: 'tool', hosts: ['node', 'miniprogram'], slots: [] },
+    { names: ['rxio-test'], role: 'tool', hosts: ['browser', 'node'], slots: [] },
+    { names: ['rxio-adapter-sqlite-core'], role: 'shared-impl', hosts: allHosts, slots: [] },
     {
-      names: ['rx-adapter-encrypted'],
+      names: ['rxio-adapter-encrypted'],
       role: 'capability',
       hosts: ['browser', 'node', 'electron', 'tauri'],
       slots: [],
       notes:
         '依赖 WebCrypto（crypto.subtle）。小程序宿主会随 sqlite-core 加载本包，但没有 crypto.subtle，加密能力不可用。'
     },
-    { names: ['rx-adapter-electron'], role: 'backend', hosts: ['electron'], slots: ['local'] },
-    { names: ['rx-adapter-tauri'], role: 'backend', hosts: ['tauri'], slots: ['local'] },
+    { names: ['rxio-adapter-electron'], role: 'backend', hosts: ['electron'], slots: ['local'] },
+    { names: ['rxio-adapter-tauri'], role: 'backend', hosts: ['tauri'], slots: ['local'] },
     {
-      names: ['rx-adapter-miniprogram'],
+      names: ['rxio-adapter-miniprogram'],
       role: 'backend',
       hosts: ['miniprogram'],
       slots: ['local'],
       notes: '实验性；仅已登记平台；单连接，不承诺崩溃恢复；Android 验证状态见兼容性矩阵。'
     },
     {
-      names: ['rx-adapter-sqlite', 'rx-adapter-sqlite-wasm', 'rx-adapter-sqliteai', 'rx-adapter-wa-sqlite'],
+      names: ['rxio-adapter-sqlite', 'rxio-adapter-sqlite-wasm', 'rxio-adapter-sqliteai', 'rxio-adapter-wa-sqlite'],
       role: 'backend',
       hosts: ['browser'],
       slots: ['local']
     },
-    { names: ['rx-adapter-pglite'], role: 'backend', hosts: ['browser', 'node'], slots: ['local'] },
+    { names: ['rxio-adapter-pglite'], role: 'backend', hosts: ['browser', 'node'], slots: ['local'] },
     {
-      names: ['rx-adapter-http', 'rx-adapter-supabase'],
+      names: ['rxio-adapter-http', 'rxio-adapter-supabase'],
       role: 'backend',
       hosts: ['browser', 'node'],
       slots: ['remote']
     },
     {
       names: [
-        'rx-plugin-graph',
-        'rx-plugin-history',
-        'rx-plugin-querycache',
-        'rx-plugin-replay',
-        'rx-plugin-search',
-        'rx-plugin-storage',
-        'rx-plugin-sync',
-        'rx-plugin-tree',
-        'rx-plugin-working-tree'
+        'rxio-plugin-graph',
+        'rxio-plugin-history',
+        'rxio-plugin-querycache',
+        'rxio-plugin-replay',
+        'rxio-plugin-search',
+        'rxio-plugin-storage',
+        'rxio-plugin-sync',
+        'rxio-plugin-tree',
+        'rxio-plugin-working-tree'
       ],
       role: 'plugin',
       hosts: ['browser', 'node'],
       slots: []
     },
-    { names: ['rx-plugin-workspace'], role: 'plugin', hosts: ['browser'], slots: [] }
+    { names: ['rxio-plugin-workspace'], role: 'plugin', hosts: ['browser'], slots: [] }
   ];
   const packages = groups.flatMap(({ names, ...metadata }) =>
     names.map(name => ({ name: `@aiao/${name}`, framework: null, ...metadata }))
   );
   const bindingFamilies = [
     'code-editor',
-    'rx',
-    'rx-model',
-    'rx-plugin-replay',
-    'rx-plugin-search',
-    'rx-plugin-tree',
-    'rx-plugin-working-tree'
+    'rxio',
+    'rxio-model',
+    'rxio-plugin-replay',
+    'rxio-plugin-search',
+    'rxio-plugin-tree',
+    'rxio-plugin-working-tree'
   ];
   for (const family of bindingFamilies) {
     packages.push(
@@ -134,7 +134,7 @@ function releaseScaleKnowledge() {
     ].includes(scenario.id)
   );
   value.sample = {
-    install: 'pnpm add @aiao/rx@^0.0.28 @aiao/rx-adapter-pglite@^0.0.28 @aiao/rx-plugin-history@^0.0.28',
+    install: 'pnpm add @aiao/rxio@^0.0.28 @aiao/rxio-adapter-pglite@^0.0.28 @aiao/rxio-plugin-history@^0.0.28',
     devInstall: 'pnpm add -D typescript@~6.0.3 @types/node@^26.0.0 @types/emscripten@^1.41.6',
     compilerOptions: {
       target: 'ES2022',
@@ -145,9 +145,9 @@ function releaseScaleKnowledge() {
       skipLibCheck: false,
       types: ['node', 'emscripten']
     },
-    source: `import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+    source: `import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxio';
+import { RxDBAdapterPGlite } from '@aiao/rxio-adapter-pglite';
+import { rxDBPluginHistory } from '@aiao/rxio-plugin-history';
 import assert from 'node:assert/strict';
 
 @Entity({
@@ -218,7 +218,7 @@ async function materializeRoot(withSnapshot) {
     const snapshotRelease = {
       tag: 'v1.2.3',
       version: '1.2.3',
-      packages: recordsInRoot.filter(record => record.name !== '@aiao/rx-plugin-tree')
+      packages: recordsInRoot.filter(record => record.name !== '@aiao/rxio-plugin-tree')
     };
     const snapshotKnowledge = buildKnowledge(
       analyzePackageGraph(factsInRoot, recordsInRoot, join(root, 'requirements/package-graph.json')),
@@ -236,7 +236,7 @@ async function materializeRoot(withSnapshot) {
 
 test('SKILL.md 渲染带 frontmatter name/description、版本与事实摘要', () => {
   const skill = render();
-  assert.match(skill, /^---\nname: aiao-rx\n/);
+  assert.match(skill, /^---\nname: aiao-rxio\n/);
   assert.match(skill, /^description: .+$/m);
   const value = knowledge();
   assert.ok(skill.includes(value.version));
@@ -245,11 +245,11 @@ test('SKILL.md 渲染带 frontmatter name/description、版本与事实摘要', 
 
 test('正文只覆盖投递范围：未发布树插件与情景不出现，发布包与样例在列', () => {
   const skill = render();
-  assert.ok(!skill.includes('rx-plugin-tree'));
+  assert.ok(!skill.includes('rxio-plugin-tree'));
   assert.ok(!skill.includes('树插件'));
   const packageTable = skill.match(/## 投递范围安装清单\n\n([\s\S]*?)\n\n## 组合情景/)?.[1];
   assert.ok(packageTable?.includes('包名省略 `@aiao/`，安装时补全'));
-  assert.ok(packageTable?.includes('|rx-adapter-pglite|'));
+  assert.ok(packageTable?.includes('|rxio-adapter-pglite|'));
   assert.ok(packageTable?.includes('|browser,node|'));
   assert.ok(skill.includes('pnpm add'));
   assert.ok(skill.includes('"strict"'));
@@ -271,7 +271,7 @@ test('同一输入渲染两次逐字节一致', () => {
 
 test('固定 51 包压力夹具保留框架族、宿主、槽位、情景与完整样例，且不超过体积预算', async t => {
   const value = releaseScaleKnowledge();
-  const template = await readFile(new URL('./templates/skill-aiao-rx.md', import.meta.url), 'utf8');
+  const template = await readFile(new URL('./templates/skill-aiao-rxio.md', import.meta.url), 'utf8');
   assert.equal(value.delivery.packages.length, 51);
   assert.deepEqual([...new Set(value.delivery.packages.flatMap(pkg => pkg.hosts))].sort(), [
     'browser',
@@ -280,7 +280,7 @@ test('固定 51 包压力夹具保留框架族、宿主、槽位、情景与完�
     'node',
     'tauri'
   ]);
-  for (const family of ['rx', 'rx-model', 'rx-plugin-working-tree', 'code-editor']) {
+  for (const family of ['rxio', 'rxio-model', 'rxio-plugin-working-tree', 'code-editor']) {
     for (const framework of ['angular', 'react', 'vue']) {
       assert.ok(value.delivery.packages.some(pkg => pkg.name === `@aiao/${family}-${framework}`));
     }
@@ -356,12 +356,12 @@ test('模板引用未知字段报错', () => {
 });
 
 test('超出 8192 字节上限时报错而非截断', () => {
-  const oversize = `---\nname: aiao-rx\ndescription: oversize fixture\n---\n${'x'.repeat(SKILL_MAX_BYTES + 1)}`;
+  const oversize = `---\nname: aiao-rxio\ndescription: oversize fixture\n---\n${'x'.repeat(SKILL_MAX_BYTES + 1)}`;
   assert.throws(() => renderSkill(knowledge(), oversize), /8192/);
 });
 
 test('8192 字节上限包含自动追加的结尾换行', () => {
-  const prefix = '---\nname: aiao-rx\ndescription: exact fixture\n---\n';
+  const prefix = '---\nname: aiao-rxio\ndescription: exact fixture\n---\n';
   const withoutNewline = `${prefix}${'x'.repeat(SKILL_MAX_BYTES - Buffer.byteLength(prefix))}`;
   assert.throws(() => renderSkill(knowledge(), withoutNewline), /8192/);
   const exact = `${prefix}${'x'.repeat(SKILL_MAX_BYTES - Buffer.byteLength(prefix) - 1)}\n`;
@@ -371,8 +371,8 @@ test('8192 字节上限包含自动追加的结尾换行', () => {
 test('frontmatter 缺 name 或 description 时报错', () => {
   for (const template of [
     `---\ndescription: missing name\n---\nbody`,
-    `---\nname: aiao-rx\n---\nbody`,
-    `name: aiao-rx\ndescription: no fence\n`
+    `---\nname: aiao-rxio\n---\nbody`,
+    `name: aiao-rxio\ndescription: no fence\n`
   ]) {
     assert.throws(() => renderSkill(knowledge(), template), /frontmatter|name|description/);
   }
@@ -381,18 +381,18 @@ test('frontmatter 缺 name 或 description 时报错', () => {
 test('投递快照提取发布标签与已发布版本', () => {
   const snapshot = snapshotFromKnowledgeJson(JSON.parse(renderKnowledge(knowledge(), input.template).json));
   assert.equal(snapshot.tag, 'v1.2.3');
-  assert.ok(snapshot.packages.some(pkg => pkg.name === '@aiao/rx' && pkg.version === '1.2.3'));
-  assert.ok(!snapshot.packages.some(pkg => pkg.name === '@aiao/rx-plugin-tree'));
+  assert.ok(snapshot.packages.some(pkg => pkg.name === '@aiao/rxio' && pkg.version === '1.2.3'));
+  assert.ok(!snapshot.packages.some(pkg => pkg.name === '@aiao/rxio-plugin-tree'));
 });
 
 test('快照构造的发布对象：manifest 版本取快照、tag 不一致或包不存在时报错', () => {
   const snapshot = snapshotFromKnowledgeJson(JSON.parse(renderKnowledge(knowledge(), input.template).json));
   const bumped = records.map(record =>
-    record.name === '@aiao/rx' ? { ...record, manifest: { ...record.manifest, version: '9.9.9' } } : record
+    record.name === '@aiao/rxio' ? { ...record, manifest: { ...record.manifest, version: '9.9.9' } } : record
   );
   const fromSnapshot = releaseFromSnapshot(facts, bumped, snapshot);
   assert.equal(fromSnapshot.version, '1.2.3');
-  assert.equal(fromSnapshot.packages.find(pkg => pkg.name === '@aiao/rx').manifest.version, '1.2.3');
+  assert.equal(fromSnapshot.packages.find(pkg => pkg.name === '@aiao/rxio').manifest.version, '1.2.3');
   assert.throws(() => releaseFromSnapshot(facts, records, { ...snapshot, tag: 'v9.9.9' }), /v9\.9\.9.*v1\.2\.3/);
   assert.throws(
     () => releaseFromSnapshot(facts, records, { ...snapshot, packages: [{ name: '@aiao/removed', version: '1.2.3' }] }),
@@ -402,18 +402,18 @@ test('快照构造的发布对象：manifest 版本取快照、tag 不一致或�
 
 test('已发布包按退役流程删目录、事实源标 retired 后，快照渲染 Skill 照常并标出已退役', () => {
   const retiredFacts = structuredClone(facts);
-  retiredFacts.packages.find(pkg => pkg.name === '@aiao/rx-test').retired = true;
-  const remaining = records.filter(record => record.name !== '@aiao/rx-test');
+  retiredFacts.packages.find(pkg => pkg.name === '@aiao/rxio-test').retired = true;
+  const remaining = records.filter(record => record.name !== '@aiao/rxio-test');
   const graph = analyzePackageGraph(retiredFacts, remaining);
   assert.deepEqual(graph.errors, []);
   const snapshotJson = JSON.parse(renderKnowledge(buildKnowledge(graph, release, input), input.template).json);
-  assert.ok(snapshotJson.delivery.packages.some(pkg => pkg.name === '@aiao/rx-test' && pkg.retired));
+  assert.ok(snapshotJson.delivery.packages.some(pkg => pkg.name === '@aiao/rxio-test' && pkg.retired));
 
   const skill = renderSkillFromSnapshot(null, graph, retiredFacts, input, snapshotJson);
-  assert.match(skill, /\|rx-test（已退役）\|/);
+  assert.match(skill, /\|rxio-test（已退役）\|/);
   const fromSnapshot = releaseFromSnapshot(retiredFacts, remaining, snapshotFromKnowledgeJson(snapshotJson));
-  assert.equal(fromSnapshot.packages.find(pkg => pkg.name === '@aiao/rx-test').manifest.version, '1.2.3');
-  assert.throws(() => releaseFromSnapshot(facts, remaining, snapshotFromKnowledgeJson(snapshotJson)), /@aiao\/rx-test/);
+  assert.equal(fromSnapshot.packages.find(pkg => pkg.name === '@aiao/rxio-test').manifest.version, '1.2.3');
+  assert.throws(() => releaseFromSnapshot(facts, remaining, snapshotFromKnowledgeJson(snapshotJson)), /@aiao\/rxio-test/);
 });
 
 test('生成入口把 SKILL.md 写进主包 skills 目录，内容与渲染一致', async () => {
@@ -423,7 +423,7 @@ test('生成入口把 SKILL.md 写进主包 skills 目录，内容与渲染一�
       encoding: 'utf8'
     });
     assert.match(output, /SKILL\.md/);
-    const written = readFileSync(join(root, 'packages/rx/skills/aiao-rx/SKILL.md'), 'utf8');
+    const written = readFileSync(join(root, 'packages/rxio/skills/aiao-rxio/SKILL.md'), 'utf8');
     const factsInRoot = JSON.parse(readFileSync(join(root, 'requirements/package-graph.json'), 'utf8'));
     const recordsInRoot = scanPackages(join(root, 'packages'));
     const snapshot = snapshotFromKnowledgeJson(

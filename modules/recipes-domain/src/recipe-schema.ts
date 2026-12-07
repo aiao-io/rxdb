@@ -1,5 +1,5 @@
-import type { EntityMetadataOptions } from '@aiao/rx';
-import { PropertyType, uuid } from '@aiao/rx';
+import type { EntityMetadataOptions } from '@aiao/rxio';
+import { PropertyType, uuid } from '@aiao/rxio';
 
 /**
  * Recipe 实体 schema 的单一来源。

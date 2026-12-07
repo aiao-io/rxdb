@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useRxDB } from '@aiao/rx-vue';
+import { useRxDB } from '@aiao/rxio-vue';
 import { onScopeDispose, ref } from 'vue';
 import type { WorkbenchEntityEntry } from '../entities/entity-registry';
 import CountValue from './count-value.vue';

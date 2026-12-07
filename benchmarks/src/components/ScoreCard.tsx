@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rx-i18n-react';
+import { useI18n } from '@aiao/rxio-i18n-react';
 import { computeScoreReport } from '../analysis/score-engine';
 import type { BenchmarkSection } from '../hooks/useBenchmark';
 import type { BenchmarksMessageKey } from '../i18n/messages';

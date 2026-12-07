@@ -2,13 +2,13 @@
   "name": "@aiao/code-editor-vue",
   "version": "0.0.28",
   "description": "Vue integration for the Aiao CodeMirror 6 editor.",
-  "homepage": "https://rx.aiao.io/docs/code-editor",
+  "homepage": "https://rxio.aiao.io/docs/code-editor",
   "bugs": {
-    "url": "https://github.com/aiao-io/rx/issues"
+    "url": "https://github.com/aiao-io/rxio/issues"
   },
   "keywords": [
     "aiao",
-    "rx",
+    "rxio",
     "vue",
     "codemirror",
     "code-editor",
@@ -17,7 +17,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aiao-io/rx.git",
+    "url": "git+https://github.com/aiao-io/rxio.git",
     "directory": "packages/code-editor-vue"
   },
   "type": "module",

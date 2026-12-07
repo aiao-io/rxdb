@@ -4,7 +4,7 @@ Generates type-safe client code from your entity models — entity types, query/
 
 ## What this page covers
 
-- Reads entity decorator definitions (`@Entity` from `@aiao/rx`, `@TreeEntity` from `@aiao/rx-plugin-tree`, `@GraphEntity` from `@aiao/rx-plugin-graph`)
+- Reads entity decorator definitions (`@Entity` from `@aiao/rxio`, `@TreeEntity` from `@aiao/rxio-plugin-tree`, `@GraphEntity` from `@aiao/rxio-plugin-graph`)
 - Generates entity types and static type mappings
 - Generates `Repository` query method signatures (`get/find/findAll/findByCursor/...`)
 - Generates rule types for relation fields, enabling dot-notation relation queries
@@ -13,12 +13,12 @@ Generates type-safe client code from your entity models — entity types, query/
 ## Install
 
 ```bash npm2yarn
-npm i -D @aiao/rx-client-generator
+npm i -D @aiao/rxio-client-generator
 ```
 
 ## Usage 1: CLI
 
-1. Create a config file `rx.config.ts`
+1. Create a config file `rxio.config.ts`
 
 ```ts
 import path from 'node:path';
@@ -39,13 +39,13 @@ export default [
 
 ```bash
 # node / bun / pnpm scripts all work
-node node_modules/@aiao/rx-client-generator/dist/cli.js ./rx.config.ts
+node node_modules/@aiao/rxio-client-generator/dist/cli.js ./rxio.config.ts
 
 # or use the package CLI directly (shebang exposed)
-npx @aiao/rx-client-generator ./rx.config.ts
+npx @aiao/rxio-client-generator ./rxio.config.ts
 ```
 
-Reference example: `packages/rx-test/rx.config.ts`.
+Reference example: `packages/rxio-test/rxio.config.ts`.
 
 ## Usage 2: Vite plugin
 
@@ -54,7 +54,7 @@ Generate automatically after the build finishes:
 ```ts
 // vite.config.ts
 import { defineConfig } from 'vite';
-import { rxdbClientGeneratorVitePlugin } from '@aiao/rx-client-generator/vite';
+import { rxdbClientGeneratorVitePlugin } from '@aiao/rxio-client-generator/vite';
 
 export default defineConfig({
   plugins: [
@@ -114,5 +114,5 @@ Todo.find({
 
 ## References
 
-- Package source: `packages/rx-client-generator`
-- Example config: `packages/rx-test/rx.config.ts`
+- Package source: `packages/rxio-client-generator`
+- Example config: `packages/rxio-test/rxio.config.ts`

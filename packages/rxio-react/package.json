@@ -1,0 +1,70 @@
+{
+  "name": "@aiao/rxio-react",
+  "version": "0.0.28",
+  "description": "React integration for Aiao RxDB reactive data.",
+  "homepage": "https://rxio.aiao.io/docs/frameworks/react",
+  "bugs": {
+    "url": "https://github.com/aiao-io/rxio/issues"
+  },
+  "keywords": [
+    "aiao",
+    "rxio",
+    "react",
+    "rxjs",
+    "hooks",
+    "local-first"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aiao-io/rxio.git",
+    "directory": "packages/rxio-react"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@aiao/utils": "workspace:^"
+  },
+  "devDependencies": {
+    "@aiao/rxio-adapter-wa-sqlite": "workspace:*",
+    "@aiao/rxio-plugin-graph": "workspace:*",
+    "@aiao/rxio-test": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "peerDependencies": {
+    "@aiao/rxio": "workspace:^",
+    "@aiao/rxio-plugin-graph": "workspace:^",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "rxjs": "^7.8.0"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.spec.*",
+    "!src/**/*.test.*",
+    "!src/**/__tests__/**",
+    "!**/*.tsbuildinfo"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "nx": {
+    "name": "rxio-react",
+    "tags": [
+      "react-lib"
+    ]
+  }
+}

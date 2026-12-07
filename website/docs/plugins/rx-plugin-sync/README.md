@@ -1,25 +1,25 @@
-# @aiao/rx-plugin-sync
+# @aiao/rxio-plugin-sync
 
-> Implements: [US-025 核心插件化外移](https://github.com/aiao-io/rx/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
+> Implements: [US-025 核心插件化外移](https://github.com/aiao-io/rxio/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
 
 推拉同步、冲突落地与仓库依赖序。装上它，`rxdb.syncManager` 才存在。
 
-核心 `@aiao/rx` 保留的是**原语**：`RxDBSync` 水位表、变更编解码、冲突模型（`ConflictResolution` / `RxDBConflictError`）与同步资格判定。搬进本包的是**消费者**：整库与单仓库两个粒度的 push / pull / sync、冲突落地、依赖拓扑序、过期清理与 QueryCache 出站队列。
+核心 `@aiao/rxio` 保留的是**原语**：`RxDBSync` 水位表、变更编解码、冲突模型（`ConflictResolution` / `RxDBConflictError`）与同步资格判定。搬进本包的是**消费者**：整库与单仓库两个粒度的 push / pull / sync、冲突落地、依赖拓扑序、过期清理与 QueryCache 出站队列。
 
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rx-plugin-history @aiao/rx-plugin-sync
+npm install @aiao/rxio @aiao/rxio-plugin-history @aiao/rxio-plugin-sync
 ```
 
-`@aiao/rx-plugin-history` 不是可选的：本包声明 `inject: ['plugin:history']`。
+`@aiao/rxio-plugin-history` 不是可选的：本包声明 `inject: ['plugin:history']`。
 
 ## 使用
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { RxDB, SyncType } from '@aiao/rxio';
+import { rxDBPluginHistory } from '@aiao/rxio-plugin-history';
+import { rxDBPluginSync } from '@aiao/rxio-plugin-sync';
 
 const rxdb = new RxDB({
   dbName: 'notes',
@@ -61,7 +61,7 @@ await rxdb.syncManager.pushRepository('public', 'note');
 
 ## 与 QueryCache 插件的关系
 
-只有 `import type { QueryCacheRemoteAdapter }`，**不产生** `inject` 运行期依赖。装了本包、没装 `@aiao/rx-plugin-querycache` 且没有 QueryCache 实体的工作区照常运行。
+只有 `import type { QueryCacheRemoteAdapter }`，**不产生** `inject` 运行期依赖。装了本包、没装 `@aiao/rxio-plugin-querycache` 且没有 QueryCache 实体的工作区照常运行。
 
 QueryCache 的实体标识 `queryCacheEntityIdentifier(namespace, entity)` 由本包导出：`public` 用裸实体名，其余命名空间写成 `namespace:entity`。读引擎包的在线读写与本包的出站重放共用它——远端资源映射（如 HTTP 适配器的 `resources`）与本地缓存表都按这个标识定位，两边各拼一份，非 public 实体的离线写就会被重放到同名的公共实体上。读引擎包本就依赖本包，标识只能从这一侧出。
 
@@ -99,7 +99,7 @@ QueryCache 的实体标识 `queryCacheEntityIdentifier(namespace, entity)` 由�
 `lastRejections` 只在内存里，重启即空。跨重启要查被拒的变更，直接查 `RxDBChange` 中 `rejectedAt` 不为空的行：
 
 ```ts
-import { RxDBChange } from '@aiao/rx';
+import { RxDBChange } from '@aiao/rxio';
 
 rxdb.entityManager
   .getRepository(RxDBChange)

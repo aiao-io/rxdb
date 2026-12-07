@@ -1,6 +1,6 @@
-import { adminMessages } from '@aiao/rx-admin';
-import { I18n, resolveUiLocale, type MessageCatalog } from '@aiao/rx-i18n';
-import { modelEnMessages, modelMessages } from '@aiao/rx-model';
+import { adminMessages } from '@aiao/rxio-admin';
+import { I18n, resolveUiLocale, type MessageCatalog } from '@aiao/rxio-i18n';
+import { modelEnMessages, modelMessages } from '@aiao/rxio-model';
 import { appConfig, type AppConfig } from '../app-config';
 import { domainEnMessages, domainModelEnMessages, domainModelZhMessages, domainZhMessages } from './domain-messages';
 import { pageEnMessages, pageZhMessages } from './page-messages';
@@ -31,7 +31,7 @@ const applicationMessages = [
 const extensionMessages: MessageCatalog[] = [
   {
     locale: 'zh-Hans',
-    namespace: 'rx-admin',
+    namespace: 'rxio-admin',
     messages: {
       'workbench.search.label': '全文搜索每页条数',
       'workbench.search.hint': '搜索页每次加载的结果数，修改后立即生效',
@@ -40,7 +40,7 @@ const extensionMessages: MessageCatalog[] = [
   },
   {
     locale: 'en',
-    namespace: 'rx-admin',
+    namespace: 'rxio-admin',
     messages: {
       'workbench.search.label': 'Results per page',
       'workbench.search.hint': 'Number of results loaded at a time. Changes apply immediately.',
@@ -75,9 +75,9 @@ export function createWorkbenchI18n(
       ...adminMessages,
       ...extensionMessages,
       ...modelMessages,
-      { locale: 'en', namespace: 'rx-model', messages: modelEnMessages },
-      { locale: 'zh-Hans', namespace: 'rx-model', messages: domainModelZhMessages },
-      { locale: 'en', namespace: 'rx-model', messages: domainModelEnMessages },
+      { locale: 'en', namespace: 'rxio-model', messages: modelEnMessages },
+      { locale: 'zh-Hans', namespace: 'rxio-model', messages: domainModelZhMessages },
+      { locale: 'en', namespace: 'rxio-model', messages: domainModelEnMessages },
       ...catalogs
     ]
   });

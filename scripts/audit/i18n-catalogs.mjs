@@ -14,10 +14,10 @@ const checks = [
     ]
   },
   {
-    name: 'rx-admin',
+    name: 'rxio-admin',
     entries: [
-      ['packages/rx-admin/src/i18n/zh-hans.ts', 'adminZhHansMessages'],
-      ['packages/rx-admin/src/i18n/en.ts', 'adminEnMessages']
+      ['packages/rxio-admin/src/i18n/zh-hans.ts', 'adminZhHansMessages'],
+      ['packages/rxio-admin/src/i18n/en.ts', 'adminEnMessages']
     ]
   },
   {
@@ -28,17 +28,17 @@ const checks = [
     ]
   },
   {
-    name: 'rx-model',
+    name: 'rxio-model',
     entries: [
-      ['packages/rx-model/src/messages.ts', 'modelZhHansMessages'],
-      ['packages/rx-model/src/messages.ts', 'modelEnMessages']
+      ['packages/rxio-model/src/messages.ts', 'modelZhHansMessages'],
+      ['packages/rxio-model/src/messages.ts', 'modelEnMessages']
     ]
   },
   {
-    name: 'rx-plugin-board',
+    name: 'rxio-plugin-board',
     entries: [
-      ['packages/rx-plugin-board/src/i18n/messages.ts', 'boardZhMessages'],
-      ['packages/rx-plugin-board/src/i18n/messages.ts', 'boardEnMessages']
+      ['packages/rxio-plugin-board/src/i18n/messages.ts', 'boardZhMessages'],
+      ['packages/rxio-plugin-board/src/i18n/messages.ts', 'boardEnMessages']
     ]
   },
   {

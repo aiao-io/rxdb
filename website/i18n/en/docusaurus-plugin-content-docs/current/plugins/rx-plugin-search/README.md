@@ -1,8 +1,8 @@
-# @aiao/rx-plugin-search
+# @aiao/rxio-plugin-search
 
-`@aiao/rx-plugin-search` provides a **unified global full-text search entry** for `@aiao/rx`, built on SQLite FTS5 external content tables and sync triggers: fields marked `searchable: true` stay index-consistent after any INSERT/UPDATE/DELETE, and a single `rxDB.search(query)` / `collection.search(query)` API exposes a reactive result stream.
+`@aiao/rxio-plugin-search` provides a **unified global full-text search entry** for `@aiao/rxio`, built on SQLite FTS5 external content tables and sync triggers: fields marked `searchable: true` stay index-consistent after any INSERT/UPDATE/DELETE, and a single `rxDB.search(query)` / `collection.search(query)` API exposes a reactive result stream.
 
-> The adapter allowlist is the registry in [backend-registry.ts](https://github.com/aiao-io/rx/blob/main/packages/rx-plugin-search/src/backend/backend-registry.ts): `sqlite-wasm` / `sqlite` / `sqliteai` use the SQLite FTS5 backend, `pglite` uses the `pg-tsvector` backend; `wa-sqlite` and `wa-sqlite-miniprogram` are registered as `unverified` (not cleared by real testing). Other adapters have no local SQL connection, and unallowed adapters fail fast with `SearchUnsupportedAdapterError` at plugin registration.
+> The adapter allowlist is the registry in [backend-registry.ts](https://github.com/aiao-io/rxio/blob/main/packages/rxio-plugin-search/src/backend/backend-registry.ts): `sqlite-wasm` / `sqlite` / `sqliteai` use the SQLite FTS5 backend, `pglite` uses the `pg-tsvector` backend; `wa-sqlite` and `wa-sqlite-miniprogram` are registered as `unverified` (not cleared by real testing). Other adapters have no local SQL connection, and unallowed adapters fail fast with `SearchUnsupportedAdapterError` at plugin registration.
 
 ## Core features
 
@@ -17,14 +17,14 @@
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rx-plugin-search
+npm install @aiao/rxio-plugin-search
 # framework bindings (pick the one you need)
-npm install @aiao/rx-plugin-search-angular
-npm install @aiao/rx-plugin-search-react
-npm install @aiao/rx-plugin-search-vue
+npm install @aiao/rxio-plugin-search-angular
+npm install @aiao/rxio-plugin-search-react
+npm install @aiao/rxio-plugin-search-vue
 ```
 
-Peer dependencies: `@aiao/rx-adapter-pglite`, `@aiao/rx-adapter-sqlite-wasm` (both optional); `@aiao/rx` / `@aiao/rx-adapter-sqlite-core` / `rxjs` are regular dependencies.
+Peer dependencies: `@aiao/rxio-adapter-pglite`, `@aiao/rxio-adapter-sqlite-wasm` (both optional); `@aiao/rxio` / `@aiao/rxio-adapter-sqlite-core` / `rxjs` are regular dependencies.
 
 ## Schema annotation
 
@@ -35,7 +35,7 @@ Only the following field interfaces support `searchable: true`:
 - `StringArrayProperty` (array elements are joined with `\n` before indexing)
 
 ```typescript
-import { Entity, EntityBase, PropertyType } from '@aiao/rx';
+import { Entity, EntityBase, PropertyType } from '@aiao/rxio';
 
 @Entity({
   name: 'Article',
@@ -57,8 +57,8 @@ An entity needs at least one `searchable` field for an FTS5 table to be created;
 ## Register the plugin
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { RxDB, SyncType } from '@aiao/rxio';
+import { rxDBPluginSearch } from '@aiao/rxio-plugin-search';
 
 const rxdb = new RxDB({
   dbName: 'myapp',
@@ -78,8 +78,8 @@ await rxdb.connect('sqlite-wasm');
 
 ```typescript
 import { Component, inject } from '@angular/core';
-import { RxDB } from '@aiao/rx';
-import { useSearch } from '@aiao/rx-plugin-search-angular';
+import { RxDB } from '@aiao/rxio';
+import { useSearch } from '@aiao/rxio-plugin-search-angular';
 
 @Component({
   selector: 'app-search',
@@ -132,8 +132,8 @@ export class SearchComponent {
 
 ```tsx
 'use client';
-import { useSearch } from '@aiao/rx-plugin-search-react';
-import { useRxDB } from '@aiao/rx-react';
+import { useSearch } from '@aiao/rxio-plugin-search-react';
+import { useRxDB } from '@aiao/rxio-react';
 
 export function SearchPage() {
   const db = useRxDB();
@@ -166,8 +166,8 @@ export function SearchPage() {
 
 ```vue
 <script lang="ts" setup>
-import { useRxDB } from '@aiao/rx-vue';
-import { useSearch } from '@aiao/rx-plugin-search-vue';
+import { useRxDB } from '@aiao/rxio-vue';
+import { useSearch } from '@aiao/rxio-plugin-search-vue';
 
 const db = useRxDB();
 const { query, results, state, error, retry } = useSearch(db);
@@ -266,7 +266,7 @@ After cleanup, the next database connection runs install + backfill again agains
 
 ## Writable checkouts
 
-A writable checkout of [`@aiao/rx-plugin-working-tree`](../rx-plugin-working-tree/README.md) owns one set of business tables (shadow tables) in the same database, and each table set has its own full-text index:
+A writable checkout of [`@aiao/rxio-plugin-working-tree`](../rxio-plugin-working-tree/README.md) owns one set of business tables (shadow tables) in the same database, and each table set has its own full-text index:
 
 - `checkouts.add()` builds and backfills the checkout's table indexes in the same transaction that creates the tables (this plugin's declared `worktreeTableSet.created` hook). SQLite: the shadow table's own `_fts_<physical table name>` virtual table and triggers; PostgreSQL: the `_fts` column, GIN index, and triggers on that table in the shadow schema.
 - Queries follow whichever table set the instance is currently mounted on: mounted on a checkout, you only search its tables; back on the main checkout, you only search the main tables. Existing `SearchHandle`s requery automatically after a remount.
@@ -305,7 +305,7 @@ db.search('rxdb', { collections: ['Article'] });
 
 A collection without any mounted `searchable` field does not expose `collection.search()`; calling `(collection as any).search` yields `undefined`, usable as a capability probe.
 
-> The resolution logic is implemented as a pure function in [resolveSearchScope](https://github.com/aiao-io/rx/blob/main/packages/rx-plugin-search/src/core/scope-resolver.ts) and can be unit-tested independently.
+> The resolution logic is implemented as a pure function in [resolveSearchScope](https://github.com/aiao-io/rxio/blob/main/packages/rxio-plugin-search/src/core/scope-resolver.ts) and can be unit-tested independently.
 
 ## Reactive updates and retry
 

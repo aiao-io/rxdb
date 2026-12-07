@@ -5,9 +5,9 @@
   "private": true,
   "type": "module",
   "peerDependencies": {
-    "@aiao/rx-devtools": "workspace:*",
-    "@aiao/rx-model": "workspace:*",
-    "@aiao/rx-model-angular": "workspace:*",
+    "@aiao/rxio-devtools": "workspace:*",
+    "@aiao/rxio-model": "workspace:*",
+    "@aiao/rxio-model-angular": "workspace:*",
     "@angular/cdk": ">=22.0.0",
     "@angular/common": "^22.0.0",
     "@angular/core": "^22.0.0",

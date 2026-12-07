@@ -1,5 +1,5 @@
-import { useRxDB } from '@aiao/rx-angular';
-import { useI18n } from '@aiao/rx-i18n-angular';
+import { useRxDB } from '@aiao/rxio-angular';
+import { useI18n } from '@aiao/rxio-i18n-angular';
 import { Component, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { visibleEntityEntries } from '../entities/entity-registry';

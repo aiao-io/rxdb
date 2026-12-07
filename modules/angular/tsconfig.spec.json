@@ -9,7 +9,7 @@
   "include": ["src/**/*.ts", "src/**/*.d.ts"],
   "references": [
     {
-      "path": "../../packages/rx/tsconfig.lib.json"
+      "path": "../../packages/rxio/tsconfig.lib.json"
     },
     {
       "path": "../orbit/tsconfig.lib.json"

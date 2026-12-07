@@ -25,44 +25,44 @@ const HTML_ENTITY_DECODE_MAP = {
 };
 
 const apiPackageDescriptions = {
-  rx: '核心 Local-first 数据库、实体模型与查询能力',
-  'rx-model': '元数据驱动的实体模型层',
-  'rx-model-angular': '实体模型 Angular 组件层',
-  'rx-model-react': '实体模型 React 组件层',
-  'rx-model-vue': '实体模型 Vue 组件层',
-  'rx-test': '共享测试套件与夹具',
-  'rx-client-generator': '模型驱动客户端代码生成器',
-  'rx-angular': 'Angular 集成层',
-  'rx-react': 'React 集成层',
-  'rx-vue': 'Vue 集成层',
-  'rx-adapter-pglite': '浏览器内 PGlite 适配器',
-  'rx-adapter-wa-sqlite': '浏览器内 SQLite 适配器',
-  'rx-adapter-supabase': 'Supabase 同步适配器',
-  'rx-adapter-sqlite': '官方 SQLite WASM 适配器',
-  'rx-adapter-sqlite-core': 'SQLite 适配器共享内核',
-  'rx-adapter-sqlite-wasm': 'sqlite-wasm 适配器（支持 FTS5 搜索）',
-  'rx-adapter-sqliteai': 'sqliteai 运行时适配器',
-  'rx-adapter-encrypted': '透明加密适配器封装',
-  'rx-plugin-graph': '图结构实体与查询插件',
-  'rx-plugin-workspace': '工作区与协作相关插件能力',
-  'rx-plugin-storage': '存储管理与配额插件',
-  'rx-plugin-replay': '基于 rrweb 的会话录制与回放插件（commit 标记、恢复到提交）',
-  'rx-plugin-replay-angular': '回放插件 Angular 组件（ao-replayer）',
-  'rx-plugin-replay-react': '回放插件 React 组件（Replayer）',
-  'rx-plugin-replay-vue': '回放插件 Vue 组件（Replayer）',
-  'rx-plugin-search': '基于 FTS5 的响应式全文检索插件',
-  'rx-plugin-search-angular': '搜索插件 Angular 集成（injectSearch）',
-  'rx-plugin-search-react': '搜索插件 React 集成（useSearch）',
-  'rx-plugin-search-vue': '搜索插件 Vue 集成（useSearch）',
-  'rx-plugin-tree': '树形结构实体、仓储与增量 merge 插件',
-  'rx-plugin-tree-angular': '树插件 Angular 集成（四个树查询函数）',
-  'rx-plugin-tree-react': '树插件 React 集成（四个树查询 hook）',
-  'rx-plugin-tree-vue': '树插件 Vue 集成（四个树查询 composable）',
+  rxio: '核心 Local-first 数据库、实体模型与查询能力',
+  'rxio-model': '元数据驱动的实体模型层',
+  'rxio-model-angular': '实体模型 Angular 组件层',
+  'rxio-model-react': '实体模型 React 组件层',
+  'rxio-model-vue': '实体模型 Vue 组件层',
+  'rxio-test': '共享测试套件与夹具',
+  'rxio-client-generator': '模型驱动客户端代码生成器',
+  'rxio-angular': 'Angular 集成层',
+  'rxio-react': 'React 集成层',
+  'rxio-vue': 'Vue 集成层',
+  'rxio-adapter-pglite': '浏览器内 PGlite 适配器',
+  'rxio-adapter-wa-sqlite': '浏览器内 SQLite 适配器',
+  'rxio-adapter-supabase': 'Supabase 同步适配器',
+  'rxio-adapter-sqlite': '官方 SQLite WASM 适配器',
+  'rxio-adapter-sqlite-core': 'SQLite 适配器共享内核',
+  'rxio-adapter-sqlite-wasm': 'sqlite-wasm 适配器（支持 FTS5 搜索）',
+  'rxio-adapter-sqliteai': 'sqliteai 运行时适配器',
+  'rxio-adapter-encrypted': '透明加密适配器封装',
+  'rxio-plugin-graph': '图结构实体与查询插件',
+  'rxio-plugin-workspace': '工作区与协作相关插件能力',
+  'rxio-plugin-storage': '存储管理与配额插件',
+  'rxio-plugin-replay': '基于 rrweb 的会话录制与回放插件（commit 标记、恢复到提交）',
+  'rxio-plugin-replay-angular': '回放插件 Angular 组件（ao-replayer）',
+  'rxio-plugin-replay-react': '回放插件 React 组件（Replayer）',
+  'rxio-plugin-replay-vue': '回放插件 Vue 组件（Replayer）',
+  'rxio-plugin-search': '基于 FTS5 的响应式全文检索插件',
+  'rxio-plugin-search-angular': '搜索插件 Angular 集成（injectSearch）',
+  'rxio-plugin-search-react': '搜索插件 React 集成（useSearch）',
+  'rxio-plugin-search-vue': '搜索插件 Vue 集成（useSearch）',
+  'rxio-plugin-tree': '树形结构实体、仓储与增量 merge 插件',
+  'rxio-plugin-tree-angular': '树插件 Angular 集成（四个树查询函数）',
+  'rxio-plugin-tree-react': '树插件 React 集成（四个树查询 hook）',
+  'rxio-plugin-tree-vue': '树插件 Vue 集成（四个树查询 composable）',
   'code-editor': '框架无关的代码编辑器核心',
   'code-editor-angular': '代码编辑器 Angular 集成',
   'code-editor-react': '代码编辑器 React 集成',
   'code-editor-vue': '代码编辑器 Vue 集成',
-  'rx-devtools': '开发者调试工具',
+  'rxio-devtools': '开发者调试工具',
   utils: '浏览器能力检测与通用工具'
 };
 
@@ -74,7 +74,7 @@ function escapeRegExp(value) {
  * 把「typedoc 当 media 复制的包目录链接」重写为扁平化后的兄弟包页链接。
  *
  * @remarks
- * 源 README 里指向兄弟包目录的相对链接（如 `../rx-plugin-history`）会被
+ * 源 README 里指向兄弟包目录的相对链接（如 `../rxio-plugin-history`）会被
  * typedoc-plugin-markdown 当作 media 处理：把目标目录整包复制进 `docs/api/_media/`，
  * href 改成 `../_media/<name>`。扁平化后从包 README 页解析这个 href 会落到
  * `/docs/_media/`（少一层），Docusaurus 判为坏链。而兄弟包在 `docs/api/<name>`
@@ -154,7 +154,7 @@ export function rewriteMediaFileLinks(content) {
  * @remarks
  * Docusaurus 对相对链接只按源文件所在目录解析（markdownLinks 的 `resolveMarkdownLinkPathname`），
  * 不做跨语言树回退；en 构建把 zh 的 api 文档当回退内容编译时，回退文件里的相对链接
- * （包内 `type-aliases/X.md`、跨包 `../../rx/…`）在 en 树里解析不到目标页，被判为坏链。
+ * （包内 `type-aliases/X.md`、跨包 `../../rxio/…`）在 en 树里解析不到目标页，被判为坏链。
  * 绝对路径从 contentPaths（en 树 → zh 树）逐树查找，两种语言的构建都能命中——
  * 与 `MEDIA_FILE_LINK_MAP` 把 history-sync-plugins 改成绝对路径是同一个机制。
  *

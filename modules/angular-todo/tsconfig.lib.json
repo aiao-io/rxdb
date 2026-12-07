@@ -18,16 +18,16 @@
       "path": "../../packages/utils/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rx-test/tsconfig.lib.json"
+      "path": "../../packages/rxio-test/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rx-plugin-history/tsconfig.lib.json"
+      "path": "../../packages/rxio-plugin-history/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rx-angular/tsconfig.lib.json"
+      "path": "../../packages/rxio-angular/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rx/tsconfig.lib.json"
+      "path": "../../packages/rxio/tsconfig.lib.json"
     }
   ]
 }

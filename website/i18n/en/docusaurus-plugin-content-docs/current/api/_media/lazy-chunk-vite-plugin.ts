@@ -66,7 +66,7 @@ export function lazyManualChunks(original: GetManualChunk): GetManualChunk {
  */
 export function lazyChunkVitePlugin(): Plugin {
   return {
-    name: 'dev-rx-miniprogram:lazy-chunk',
+    name: 'dev-rxio-miniprogram:lazy-chunk',
     apply: 'build',
     outputOptions(options) {
       const original = options.manualChunks;

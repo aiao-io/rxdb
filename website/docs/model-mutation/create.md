@@ -71,7 +71,7 @@ await rxdb.entityManager.saveMany(todos);
 ## 创建前后状态
 
 ```ts
-import { getEntityStatus } from '@aiao/rx';
+import { getEntityStatus } from '@aiao/rxio';
 
 const todo = new Todo({ title: '任务' });
 

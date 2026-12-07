@@ -1,5 +1,5 @@
-import { isRxDBBackupError, type RxDB } from '@aiao/rx';
-import type { I18n } from '@aiao/rx-i18n';
+import { isRxDBBackupError, type RxDB } from '@aiao/rxio';
+import type { I18n } from '@aiao/rxio-i18n';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import {
   backupDownloadName,

@@ -39,8 +39,8 @@ tags: [adapter, supabase, sync]
 
 ## 实现文件
 
-- `packages/rx-adapter-supabase/` — Supabase 适配器完整实现
-- `apps/dev-rx-supabase/` — Supabase 演示应用
+- `packages/rxio-adapter-supabase/` — Supabase 适配器完整实现
+- `apps/dev-rxio-supabase/` — Supabase 演示应用
 
 ## 参考
 

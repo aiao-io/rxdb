@@ -1,15 +1,15 @@
 # 单人任务看板
 
-`@aiao/rx-plugin-board` 提供看板领域模型与服务，Angular、React、Vue 绑定提供视图和应用外壳。当前范围是单人、本地优先的任务管理，包括多看板与列、任务详情、标签、到期日、筛选、拖放、键盘移动、历史和备份恢复。
+`@aiao/rxio-plugin-board` 提供看板领域模型与服务，Angular、React、Vue 绑定提供视图和应用外壳。当前范围是单人、本地优先的任务管理，包括多看板与列、任务详情、标签、到期日、筛选、拖放、键盘移动、历史和备份恢复。
 
 ## 包与入口
 
 | 包                              | 主要入口                                                                                |
 | :------------------------------ | :-------------------------------------------------------------------------------------- |
-| `@aiao/rx-plugin-board`         | `Board`、`Column`、`Task`、`BoardLabel`、`TaskLabel`，领域服务与 `BoardShellController` |
-| `@aiao/rx-plugin-board-angular` | `BoardViewComponent`、`BoardShellComponent`、`useBoard`                                 |
-| `@aiao/rx-plugin-board-react`   | `BoardView`、`BoardShell`、`useBoard`                                                   |
-| `@aiao/rx-plugin-board-vue`     | `BoardView`、`BoardShell`、`useBoard`                                                   |
+| `@aiao/rxio-plugin-board`         | `Board`、`Column`、`Task`、`BoardLabel`、`TaskLabel`，领域服务与 `BoardShellController` |
+| `@aiao/rxio-plugin-board-angular` | `BoardViewComponent`、`BoardShellComponent`、`useBoard`                                 |
+| `@aiao/rxio-plugin-board-react`   | `BoardView`、`BoardShell`、`useBoard`                                                   |
+| `@aiao/rxio-plugin-board-vue`     | `BoardView`、`BoardShell`、`useBoard`                                                   |
 
 当前包族尚未进入 npm 发布集合，先从仓库工作区验证。包名与代码示例描述当前 main 的接入方式，不能把工作区的 `0.0.28` 当作这些包已经发布的证明。本地运行入口见[能力与示例](/getting-started/capabilities.md)。
 
@@ -20,11 +20,11 @@
 把五个实体加入同一 RxDB，在连接前安装历史、搜索插件并注册本地适配器。完整 `BoardShell` 的首轮支持组合是 **sqlite-wasm 主线程 `vfs: 'idb'`**；实例工厂返回未连接的数据库，库名由外壳分配：
 
 ```ts
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { Board, BoardLabel, Column, Task, TaskLabel } from '@aiao/rx-plugin-board';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { RxDB, SyncType } from '@aiao/rxio';
+import { RxDBAdapterSqlite } from '@aiao/rxio-adapter-sqlite-wasm';
+import { Board, BoardLabel, Column, Task, TaskLabel } from '@aiao/rxio-plugin-board';
+import { rxDBPluginHistory } from '@aiao/rxio-plugin-history';
+import { rxDBPluginSearch } from '@aiao/rxio-plugin-search';
 
 export function createRxdb(dbName: string): RxDB {
   const db = new RxDB({
@@ -53,10 +53,10 @@ WASM 来自适配器依赖的 `@subframe7536/sqlite-wasm`，复制方式见 [sql
 React 示例，`options` 在组件外保持稳定引用：
 
 ```tsx
-import type { BoardShellOptions } from '@aiao/rx-plugin-board';
-import { BoardShell } from '@aiao/rx-plugin-board-react';
-import '@aiao/rx-plugin-board-react/board-view.css';
-import { createRxdb } from './board-rx';
+import type { BoardShellOptions } from '@aiao/rxio-plugin-board';
+import { BoardShell } from '@aiao/rxio-plugin-board-react';
+import '@aiao/rxio-plugin-board-react/board-view.css';
+import { createRxdb } from './board-rxio';
 
 const options: BoardShellOptions = { createRxdb, adapterName: 'sqlite-wasm' };
 
@@ -71,10 +71,10 @@ Angular 使用 `<board-shell [options]="options" />` 与 `BoardShellComponent`�
 
 ## 搜索、历史与运行示例
 
-看板通过实体仓储与领域服务维护归属、手动排序和操作权限。搜索使用 [全文搜索插件](/plugins/rx-plugin-search/README.md)，历史使用 [history 插件](/plugins/rx-plugin-history/README.md)；不能据此推断全部数据库适配器都支持完整看板外壳。
+看板通过实体仓储与领域服务维护归属、手动排序和操作权限。搜索使用 [全文搜索插件](/plugins/rxio-plugin-search/README.md)，历史使用 [history 插件](/plugins/rxio-plugin-history/README.md)；不能据此推断全部数据库适配器都支持完整看板外壳。
 
 ```bash
-pnpm nx serve dev-rx-board
+pnpm nx serve dev-rxio-board
 ```
 
-独立示例位于 `apps/dev-rx-board`。三框架综合演示中也有看板页面，便于对照绑定实现。多人实时协同与 P2P 文件共享不在单人看板的默认接入范围内。
+独立示例位于 `apps/dev-rxio-board`。三框架综合演示中也有看板页面，便于对照绑定实现。多人实时协同与 P2P 文件共享不在单人看板的默认接入范围内。

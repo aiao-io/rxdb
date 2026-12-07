@@ -132,7 +132,7 @@ export function hoistLabeledVars(code: string): string {
  */
 export function labeledVarHoistVitePlugin(): Plugin {
   return {
-    name: 'dev-rx-miniprogram:labeled-var-hoist',
+    name: 'dev-rxio-miniprogram:labeled-var-hoist',
     apply: 'build',
     generateBundle(_options, bundle) {
       for (const output of Object.values(bundle)) {

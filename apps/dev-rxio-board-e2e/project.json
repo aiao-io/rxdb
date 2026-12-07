@@ -1,0 +1,12 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "implicitDependencies": ["dev-rxio-board"],
+  "name": "dev-rxio-board-e2e",
+  "projectType": "application",
+  "sourceRoot": "apps/dev-rxio-board-e2e/src",
+  "targets": {
+    "e2e": {
+      "dependsOn": ["dev-rxio-board:build"]
+    }
+  }
+}

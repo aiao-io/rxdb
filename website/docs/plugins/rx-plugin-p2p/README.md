@@ -1,6 +1,6 @@
 # P2P 会话与文件共享
 
-`@aiao/rx-plugin-p2p` 提供框架无关的局域网 P2P 服务。一对设备复用一条已认证会话，文件字节经 WebRTC DataChannel 或宿主接入的 TLS TCP 直传。文件持有声明可通过 RxDB 同步，字节传输与数据库同步分别配置。
+`@aiao/rxio-plugin-p2p` 提供框架无关的局域网 P2P 服务。一对设备复用一条已认证会话，文件字节经 WebRTC DataChannel 或宿主接入的 TLS TCP 直传。文件持有声明可通过 RxDB 同步，字节传输与数据库同步分别配置。
 
 ## 接入职责
 
@@ -9,7 +9,7 @@
 应用负责设备发现、信令、认证与字节存储，并把通道接到 `P2PByteTransport`。插件不提供托管信令服务，也不会在 `use()` 或 `connect()` 时自动联网。
 
 ```ts
-import { rxDBPluginP2PFiles } from '@aiao/rx-plugin-p2p';
+import { rxDBPluginP2PFiles } from '@aiao/rxio-plugin-p2p';
 
 rxdb.use(rxDBPluginP2PFiles);
 await rxdb.connect('local');
@@ -29,7 +29,7 @@ import {
   downloadP2PFile,
   openP2PSession,
   P2PSessionRegistry
-} from '@aiao/rx-plugin-p2p';
+} from '@aiao/rxio-plugin-p2p';
 
 const registry = new P2PSessionRegistry();
 
@@ -62,7 +62,7 @@ await downloadP2PFile({ manifest, sources: [createP2PFilesSource(session, holder
 ## 本地验证
 
 ```bash
-pnpm nx serve dev-rx-p2p
+pnpm nx serve dev-rxio-p2p
 ```
 
 该应用验证会话与文件传输。生产接入仍需配置实际的发现、信令和认证宿主。数据库的分支与 push / pull 接入见[数据协作](/collaboration/README.md)。

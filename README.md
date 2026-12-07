@@ -2,15 +2,15 @@
 
 # RxDB
 
-[![PR CI](https://github.com/aiao-io/rx/actions/workflows/pr.yml/badge.svg?branch=main)](https://github.com/aiao-io/rx/actions/workflows/pr.yml)
-[![npm](https://img.shields.io/npm/v/@aiao/rx)](https://www.npmjs.com/package/@aiao/rx)
-[![codecov](https://codecov.io/gh/aiao-io/rx/graph/badge.svg?token=VJW8U2PNBG)](https://codecov.io/gh/aiao-io/rx)
+[![PR CI](https://github.com/aiao-io/rxio/actions/workflows/pr.yml/badge.svg?branch=main)](https://github.com/aiao-io/rxio/actions/workflows/pr.yml)
+[![npm](https://img.shields.io/npm/v/@aiao/rxio)](https://www.npmjs.com/package/@aiao/rxio)
+[![codecov](https://codecov.io/gh/aiao-io/rxio/graph/badge.svg?token=VJW8U2PNBG)](https://codecov.io/gh/aiao-io/rxio)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Docs](https://img.shields.io/badge/docs-rx.aiao.io-0ea5e9)](https://rx.aiao.io/en/)
+[![Docs](https://img.shields.io/badge/docs-rxio.aiao.io-0ea5e9)](https://rxio.aiao.io/en/)
 
 </div>
 
-> **Naming notice:** `@aiao/rx` is a temporary npm package name. We’ll continue using it for a transition period before switching to a new name. We haven’t chosen a permanent name yet.
+> **Naming notice:** `@aiao/rxio` is a temporary npm package name. We’ll continue using it for a transition period before switching to a new name. We haven’t chosen a permanent name yet.
 >
 > **Acknowledgment:** Daniel Meyer’s [RxDB](https://rxdb.info), published as `rxdb` on npm, is a great project that inspired many of our ideas. Thank you, Daniel, for creating it. Our project is developed independently and is not affiliated with RxDB. It is neither a fork of RxDB nor a plugin for it.
 
@@ -20,7 +20,7 @@ This project is a TypeScript data layer for local-first applications. It combine
 - Use one model declaration for database schemas, TypeScript types, and reactive data flows.
 - Run SQLite directly in the browser to build offline-first applications with app-like behavior.
 
-> The capability summary follows the current `main` branch. Admin, I18n, Board, and P2P packages are not yet part of the npm release set. Run examples from this workspace and check the [compatibility matrix](https://rx.aiao.io/en/docs/compatibility) before consuming published packages.
+> The capability summary follows the current `main` branch. Admin, I18n, Board, and P2P packages are not yet part of the npm release set. Run examples from this workspace and check the [compatibility matrix](https://rxio.aiao.io/en/docs/compatibility) before consuming published packages.
 
 Chinese readers can use the [简体中文 README](README.zh-CN.md).
 
@@ -28,9 +28,9 @@ Chinese readers can use the [简体中文 README](README.zh-CN.md).
 
 | Framework | URL                                                        |
 | --------- | ---------------------------------------------------------- |
-| Angular   | [rx.aiao.io/demo/angular](https://rx.aiao.io/demo/angular) |
-| React     | [rx.aiao.io/demo/react](https://rx.aiao.io/demo/react)     |
-| Vue       | [rx.aiao.io/demo/vue](https://rx.aiao.io/demo/vue)         |
+| Angular   | [rxio.aiao.io/demo/angular](https://rxio.aiao.io/demo/angular) |
+| React     | [rxio.aiao.io/demo/react](https://rxio.aiao.io/demo/react)     |
+| Vue       | [rxio.aiao.io/demo/vue](https://rxio.aiao.io/demo/vue)         |
 
 ## What problem does RxDB solve?
 
@@ -64,22 +64,22 @@ Related projects include [Jazz](https://jazz.tools/), [LiveStore](https://github
 | Hosts            | Browser, Node.js 26+, Electron, and Tauri                                         |
 
 > [!NOTE]
-> The API is still evolving. Pin versions before production use and follow the [migration guide](https://rx.aiao.io/en/docs/migration/). The status overview tracks progress ([100/160 delivered](requirements/status-overview.md)).
+> The API is still evolving. Pin versions before production use and follow the [migration guide](https://rxio.aiao.io/en/docs/migration/). The status overview tracks progress ([100/160 delivered](requirements/status-overview.md)).
 
-Support and feedback are welcome. Use the [bug report](https://github.com/aiao-io/rx/issues/new?template=bug_report.yml), [feature request](https://github.com/aiao-io/rx/issues/new?template=feature_request.yml), or [question form](https://github.com/aiao-io/rx/issues/new?template=question.yml).
+Support and feedback are welcome. Use the [bug report](https://github.com/aiao-io/rxio/issues/new?template=bug_report.yml), [feature request](https://github.com/aiao-io/rxio/issues/new?template=feature_request.yml), or [question form](https://github.com/aiao-io/rxio/issues/new?template=question.yml).
 
 ## Install
 
 The published core packages can be installed with pnpm.
 
 ```sh
-pnpm add @aiao/rx
+pnpm add @aiao/rxio
 ```
 
 Choose the framework binding and storage adapter required by your application.
 
 ```sh
-pnpm add @aiao/rx-react @aiao/rx-adapter-pglite
+pnpm add @aiao/rxio-react @aiao/rxio-adapter-pglite
 ```
 
 The Admin, I18n, Board, and P2P packages currently require this repository workspace. Use the corresponding workspace example until those packages are published.
@@ -87,7 +87,7 @@ The Admin, I18n, Board, and P2P packages currently require this repository works
 ## Minimal model example
 
 ```ts
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxio';
 
 @Entity({
   name: 'Todo',
@@ -109,7 +109,7 @@ const database = new RxDB({
 });
 ```
 
-The [Getting Started documentation](https://rx.aiao.io/en/docs/getting-started/) contains the complete setup for adapters, repositories, and framework bindings.
+The [Getting Started documentation](https://rxio.aiao.io/en/docs/getting-started/) contains the complete setup for adapters, repositories, and framework bindings.
 
 ## Workspace development
 
@@ -118,9 +118,9 @@ This repository uses Nx and pnpm. Install Node.js 26 or newer and the pnpm versi
 ```sh
 pnpm install
 
-pnpm nx serve dev-rx-angular
-pnpm nx serve dev-rx-react
-pnpm nx serve dev-rx-vue
+pnpm nx serve dev-rxio-angular
+pnpm nx serve dev-rxio-react
+pnpm nx serve dev-rxio-vue
 ```
 
 Other useful examples include the Admin templates, the Board demo, the P2P demo, the HTTP and Supabase demos, the Electron and Tauri hosts, and the DevTools extension.
@@ -135,9 +135,9 @@ pnpm nx serve website
 Run a focused test while developing and the full repository gate before opening a pull request.
 
 ```sh
-pnpm nx test rx --watch
-pnpm nx run rx:typecheck
-pnpm nx run rx:lint
+pnpm nx test rxio --watch
+pnpm nx run rxio:typecheck
+pnpm nx run rxio:lint
 pnpm test-all
 ```
 
@@ -147,14 +147,14 @@ The [contribution guide](CONTRIBUTING.md) explains TDD, framework symmetry, Nx t
 
 | Path                              | Purpose                                                                                 |
 | --------------------------------- | --------------------------------------------------------------------------------------- |
-| `packages/rx`                     | Core entities, repositories, queries, storage contracts, and synchronization primitives |
-| `packages/rx-model`               | Model metadata, generated labels, and model-driven UI contracts                         |
-| `packages/rx-{angular,react,vue}` | Framework bindings                                                                      |
-| `packages/rx-adapter-*`           | Storage and synchronization adapters                                                    |
-| `packages/rx-plugin-*`            | Optional plugins for search, history, tree, board, sync, and other capabilities         |
-| `packages/rx-admin*`              | Framework-agnostic Admin shell and framework bindings                                   |
-| `packages/rx-i18n*`               | Runtime internationalization and framework bindings                                     |
-| `apps/dev-rx-*`                   | Framework and host demonstrations                                                       |
+| `packages/rxio`                     | Core entities, repositories, queries, storage contracts, and synchronization primitives |
+| `packages/rxio-model`               | Model metadata, generated labels, and model-driven UI contracts                         |
+| `packages/rxio-{angular,react,vue}` | Framework bindings                                                                      |
+| `packages/rxio-adapter-*`           | Storage and synchronization adapters                                                    |
+| `packages/rxio-plugin-*`            | Optional plugins for search, history, tree, board, sync, and other capabilities         |
+| `packages/rxio-admin*`              | Framework-agnostic Admin shell and framework bindings                                   |
+| `packages/rxio-i18n*`               | Runtime internationalization and framework bindings                                     |
+| `apps/dev-rxio-*`                   | Framework and host demonstrations                                                       |
 | `website`                         | Docusaurus documentation site                                                           |
 | `requirements`                    | Stories, epics, plans, acceptance records, and delivery governance                      |
 
@@ -165,7 +165,7 @@ The project is working toward a stable 1.0 release. Current work focuses on publ
 - [Status overview](requirements/status-overview.md)
 - [Roadmap](requirements/roadmap.md)
 - [Release plan](requirements/release-plan.md)
-- [Compatibility matrix](https://rx.aiao.io/en/docs/compatibility)
+- [Compatibility matrix](https://rxio.aiao.io/en/docs/compatibility)
 - [English support plan](requirements/english-support-plan.md)
 
 ## Contributing

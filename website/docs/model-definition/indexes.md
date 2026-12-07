@@ -22,7 +22,7 @@
 ## 组合索引
 
 ```ts
-import { Entity, EntityBase, PropertyType } from '@aiao/rx';
+import { Entity, EntityBase, PropertyType } from '@aiao/rxio';
 
 @Entity({
   name: 'Order',

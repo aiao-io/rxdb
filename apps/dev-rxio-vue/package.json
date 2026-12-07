@@ -1,0 +1,48 @@
+{
+  "name": "@aiao/dev-rxio-vue",
+  "version": "0.0.1",
+  "type": "module",
+  "sideEffects": false,
+  "nx": {
+    "name": "dev-rxio-vue",
+    "tags": [
+      "vue-app"
+    ]
+  },
+  "dependencies": {
+    "@aiao/code-editor-vue": "workspace:*",
+    "@aiao/orbit": "workspace:*",
+    "@aiao/rxio": "workspace:*",
+    "@aiao/rxio-adapter-sqlite-wasm": "workspace:*",
+    "@aiao/rxio-client-generator": "workspace:*",
+    "@aiao/rxio-devtools": "workspace:*",
+    "@aiao/rxio-i18n": "workspace:^",
+    "@aiao/rxio-i18n-vue": "workspace:^",
+    "@aiao/rxio-model": "workspace:*",
+    "@aiao/rxio-model-vue": "workspace:*",
+    "@aiao/rxio-plugin-graph": "workspace:*",
+    "@aiao/rxio-plugin-history": "workspace:*",
+    "@aiao/rxio-plugin-search": "workspace:*",
+    "@aiao/rxio-plugin-search-vue": "workspace:*",
+    "@aiao/rxio-plugin-storage": "workspace:*",
+    "@aiao/rxio-plugin-tree": "workspace:*",
+    "@aiao/rxio-plugin-working-tree": "workspace:*",
+    "@aiao/rxio-plugin-working-tree-vue": "workspace:*",
+    "@aiao/rxio-plugin-workspace": "workspace:*",
+    "@aiao/rxio-test": "workspace:*",
+    "@aiao/rxio-vue": "workspace:*",
+    "@aiao/utils": "workspace:*",
+    "@lucide/vue": "^1.82.0",
+    "@modules/orbit": "workspace:*",
+    "@tanstack/vue-virtual": "^3.13.54",
+    "@vueuse/rxjs": "^15.1.0",
+    "ag-grid-community": "^36.3.0",
+    "ag-grid-enterprise": "^36.3.0",
+    "clsx": "^2.1.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "daisyui": "^5.8.3",
+    "tailwindcss": "^4.3.5"
+  }
+}

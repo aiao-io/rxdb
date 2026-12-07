@@ -1,0 +1,24 @@
+{
+  "name": "dev-rxio-electron",
+  "productName": "DevRxDBElectron",
+  "version": "0.1.0",
+  "description": "Aiao RxDB Electron Development App",
+  "main": "src-electron/main.js",
+  "author": {
+    "name": "Aiao Team"
+  },
+  "license": "MIT",
+  "private": true,
+  "dependencies": {
+    "@electric-sql/pglite": "^0.5.12"
+  },
+  "devDependencies": {
+    "@aiao/rxio-adapter-electron": "workspace:*",
+    "@aiao/rxio-devtools": "workspace:*",
+    "@aiao/rxio-i18n": "workspace:*",
+    "@aiao/rxio-plugin-history": "workspace:*",
+    "@aiao/rxio-plugin-tree": "workspace:*",
+    "@aiao/rxio-test": "workspace:*",
+    "electron": "44.10.2"
+  }
+}

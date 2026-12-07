@@ -1,11 +1,11 @@
 # Vue integration
 
-`@aiao/rx-vue` provides Vue 3 Composables backed by Vue provide/inject and reactive subscriptions.
+`@aiao/rxio-vue` provides Vue 3 Composables backed by Vue provide/inject and reactive subscriptions.
 
 ## Install
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rx-vue
+npm install @aiao/rxio @aiao/rxio-vue
 ```
 
 ## Provide the database
@@ -14,7 +14,7 @@ Call `provideRxDB` from a component setup function that is an ancestor of the co
 
 ```vue
 <script lang="ts" setup>
-import { provideRxDB } from '@aiao/rx-vue';
+import { provideRxDB } from '@aiao/rxio-vue';
 
 provideRxDB(rxdb);
 </script>
@@ -28,7 +28,7 @@ provideRxDB(rxdb);
 
 ```vue
 <script lang="ts" setup>
-import { useFind } from '@aiao/rx-vue';
+import { useFind } from '@aiao/rxio-vue';
 
 const todos = useFind(Todo, {
   where: { combinator: 'and', rules: [] },
@@ -43,4 +43,4 @@ const todos = useFind(Todo, {
 </template>
 ```
 
-See the [Vue API reference](/api/rx-vue/README.md) and the runnable Vue example for lifecycle and query details.
+See the [Vue API reference](/api/rxio-vue/README.md) and the runnable Vue example for lifecycle and query details.

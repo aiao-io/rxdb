@@ -1,4 +1,4 @@
-import type { DevToolsErrorPayload } from '@aiao/rx-devtools';
+import type { DevToolsErrorPayload } from '@aiao/rxio-devtools';
 import { InjectionToken } from '@angular/core';
 
 /**

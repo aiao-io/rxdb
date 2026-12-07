@@ -1,4 +1,4 @@
-import type { I18n, MessageCatalog } from '@aiao/rx-i18n';
+import type { I18n, MessageCatalog } from '@aiao/rxio-i18n';
 
 export const fileZhMessages = {
   'file.downloadedEmptyFolder': '已下载空文件夹 {name}',

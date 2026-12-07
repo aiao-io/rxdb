@@ -1,4 +1,4 @@
-import { getEntityMetadata, type EntityType } from '@aiao/rx';
+import { getEntityMetadata, type EntityType } from '@aiao/rxio';
 import { appConfig } from '../app-config';
 
 /**

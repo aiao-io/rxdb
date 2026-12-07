@@ -3,7 +3,7 @@ import type { DevToolsTransport } from '@modules/rxdb-devtools-panel';
 import {
   isDevToolsMessage,
   logger,
-  RX_DEVTOOLS_MESSAGE,
+  RXIO_DEVTOOLS_MESSAGE,
   type DevToolsMessage,
   type ExtensionMessageType
 } from '@modules/rxdb-devtools-panel/wire';
@@ -133,7 +133,7 @@ export class PortService implements DevToolsTransport, OnDestroy {
     }
 
     const message: DevToolsMessage = {
-      source: RX_DEVTOOLS_MESSAGE,
+      source: RXIO_DEVTOOLS_MESSAGE,
       direction: 'devtools-to-page',
       type,
       payload: payload ?? null,
@@ -225,7 +225,7 @@ export class PortService implements DevToolsTransport, OnDestroy {
   private postInit(): void {
     if (!this.port) return;
     this.port.postMessage({
-      source: RX_DEVTOOLS_MESSAGE,
+      source: RXIO_DEVTOOLS_MESSAGE,
       direction: 'devtools-to-page',
       type: 'INIT',
       payload: null,
@@ -237,7 +237,7 @@ export class PortService implements DevToolsTransport, OnDestroy {
 
   private notifyDisconnect(): void {
     this.notifyListeners({
-      source: RX_DEVTOOLS_MESSAGE,
+      source: RXIO_DEVTOOLS_MESSAGE,
       direction: 'page-to-devtools',
       type: 'DISCONNECT',
       payload: null,

@@ -1,0 +1,71 @@
+{
+  "name": "@aiao/rxio-plugin-board-vue",
+  "version": "0.0.28",
+  "description": "Vue bindings for the Aiao RxDB board plugin.",
+  "homepage": "https://rxio.aiao.io/docs/plugins",
+  "bugs": {
+    "url": "https://github.com/aiao-io/rxio/issues"
+  },
+  "keywords": [
+    "aiao",
+    "rxio",
+    "vue",
+    "board",
+    "kanban",
+    "composables"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aiao-io/rxio.git",
+    "directory": "packages/rxio-plugin-board-vue"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.spec.*",
+    "!src/**/*.test.*",
+    "!src/**/__tests__/**",
+    "!**/*.tsbuildinfo"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./board-view.css": "./dist/board-view.css"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "nx": {
+    "name": "rxio-plugin-board-vue",
+    "tags": [
+      "vue-lib"
+    ]
+  },
+  "peerDependencies": {
+    "@aiao/rxio": "workspace:^",
+    "@aiao/rxio-plugin-board": "workspace:^",
+    "rxjs": "^7.8.2",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@aiao/rxio": "workspace:*",
+    "@aiao/rxio-adapter-pglite": "workspace:*",
+    "@aiao/rxio-plugin-board": "workspace:*",
+    "@aiao/rxio-plugin-history": "workspace:*",
+    "@vue/test-utils": "^2.6.0",
+    "vitest": "4.1.11",
+    "vue": "^3.5.0"
+  }
+}

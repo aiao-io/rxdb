@@ -1,4 +1,4 @@
-import { createBootstrapScript } from '@aiao/rx-admin';
+import { createBootstrapScript } from '@aiao/rxio-admin';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { renderAppHtml } from './app-html-plugin.ts';
 const template = await readFile(new URL('./index.html', import.meta.url), 'utf8');

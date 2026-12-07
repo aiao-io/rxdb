@@ -23,7 +23,7 @@ INVEST 检查清单:
 
 ## 作为/我想要/以便
 
-**作为** 按 `website/docs/adapters/http-protocol.md` 实现后端、并把 `@aiao/rx-adapter-http` 当 QueryCache 远端接入的开发者
+**作为** 按 `website/docs/adapters/http-protocol.md` 实现后端、并把 `@aiao/rxio-adapter-http` 当 QueryCache 远端接入的开发者
 **我想要** 一份**真实 node HTTP 后端 + 真实 fetch** 的端到端集成测试（不是 `vi.stubGlobal('fetch')` 的内存桩），
 把「后端照协议实现、前端照协议消费」这条链路用可执行用例冻结
 **以便** 协议文档不是一纸空文——后端与前端任何一方偏离 `http-protocol.md`（RuleGroup 求值、翻页形状、`Content-Type`、状态码、ETag、快照语义），测试当场变红，而不是等真实用户踩到「假孤儿 / 静默截断 / 拿陈旧缓存当最新」。
@@ -51,7 +51,7 @@ INVEST 检查清单:
 - 改 `src/` 生产代码（`transport.ts` / `RxDBAdapterHttp.ts` 等）。本故事是纯测试资产；若参考后端暴露「协议文档无法实现」，那是协议缺陷，另开 bug 处理，不在本故事内修
 - **动 `src/__tests__/` 下任何文件**，包括「把 `createLocalAdapter` 抽成共享 fixture」。理由见[「本地适配器 fixture 自带一份」](#本地适配器-fixture-自带一份)
 - 为 transport 增加可注入的 `fetch` / 客户端覆盖点（US-212 阶段 A 明确「不提供 transport 覆盖点」）
-- 真实 sqlite 本地适配器。本地行缓存用 `tests/` 自带的内存替身——wire 层是本故事重点，本地落盘已有 `@aiao/rx-plugin-querycache` 的套件覆盖
+- 真实 sqlite 本地适配器。本地行缓存用 `tests/` 自带的内存替身——wire 层是本故事重点，本地落盘已有 `@aiao/rxio-plugin-querycache` 的套件覆盖
 - 多语言后端的对照实现（Go / Python / Java 各写一个 server）。参考后端只写 node 一版，多语言是协议文档的阅读验收，不在此落地
 - 非 QueryCache 的 Full / Filter 变更流同步测试
 - 把参考后端作为公开 API / 发布产物（它只活在测试目录，不进 `dist`）
@@ -72,12 +72,12 @@ INVEST 检查清单:
 拿不到分块行为。
 
 **`offlineFallback` 的降级行为不在本故事的验收面内**，AC#13 / #15 因此落在方式 ①。
-[`FindOptions.offlineFallback`](../../../packages/rx/src/repository/query-options.interface.ts) 是公开字段，
-[`QueryCachePrimaryRepository.find()`](../../../packages/rx-plugin-querycache/src/query-cache-primary.ts)
+[`FindOptions.offlineFallback`](../../../packages/rxio/src/repository/query-options.interface.ts) 是公开字段，
+[`QueryCachePrimaryRepository.find()`](../../../packages/rxio-plugin-querycache/src/query-cache-primary.ts)
 把它透传给引擎；但降级发生在引擎的 `QueryCacheEngine#wrapWithOfflineFallback()`，而本故事的断言主体是
 wire 层与适配器 transport。于是本故事只断言**降级判据本身**（`HttpResponseError` 带数字 `status`、
 `isNetworkError` 判 `false` / `true`），「吞不吞成缓存命中」由 core 侧的
-[US-020 AC#16](../core/US-020-querycache-repository.md) 与 dev-rx-http-e2e 的 `offline-fallback.spec.ts`
+[US-020 AC#16](../core/US-020-querycache-repository.md) 与 dev-rxio-http-e2e 的 `offline-fallback.spec.ts`
 （[US-214](./US-214-http-browser-demo.md) AC#13）覆盖。
 
 `local-adapter.fixture.ts` 的**最小契约**不止三个写 duck。`createQueryCachePrimary()` 还会调
@@ -110,7 +110,7 @@ wire 层与适配器 transport。于是本故事只断言**降级判据本身**�
 | 14  | 后端主动 `destroy` socket / 目标端口拒连                                                                                                                                                                                                          | 任意请求                                                             | 抛 core 的 `NetworkOfflineError`（undici 的真实 `fetch failed` 被归类，`isNetworkError` 判 `true`），**不得**原样上抛 `TypeError`；与 AC#13 两条路径可区分                                                                                                                                                                                                                     | ✅   |
 | 15  | 后端 `faults.hang` 挂起，`requestTimeoutMs` 配小（**方式 ①**）                                                                                                                                                                                    | `fetchMetadata` / `findByIds` 各一条                                 | 真实超时：请求被 abort、抛 `NetworkOfflineError`、不永久挂起；对照 `disconnect()` 一例抛 `HttpDisconnectedError`。两者的 `isNetworkError` 判值必须**可区分**（超时 `true`、主动断开 `false`），断言止于判值                                                                                                                                                                    | ✅   |
 | 16  | 后端按 `http-protocol.md`「[条件请求（可选）](../../../website/docs/adapters/http-protocol.md)」一节发 `ETag` 并认 `If-None-Match`，客户端 `conditionalRequests: true`                                                                            | 重复 `fetchMetadata` / `findByIds`                                   | 后端实收的第二个请求头含 `if-none-match`，回 `304`（无 body）；客户端还原上次 200 结果**而非空集**；内容变更后回 `200` + 新 `ETag`（对照 US-212 AC#28 的客户端契约）                                                                                                                                                                                                           | ✅   |
-| 17  | 全套用例绿                                                                                                                                                                                                                                        | `pnpm nx test rx-adapter-http` + `pnpm nx typecheck rx-adapter-http` | 两者皆绿（typecheck 必须真的覆盖 `tests/**`，见[四处纳管](#tests-目录的四处纳管)）；新增的 `tests/**` 内**零** `vi.stubGlobal('fetch')`（`src/__tests__/**` 的既有桩原样保留）；`tests/**` 不计入覆盖率分母；**若存在 `it.fails` / `describe.skip`**，每一条都必须在用例注释里写明另开故事的 id，并在本故事关闭说明里列出条数——否则「全绿」被 expected-fail 撑起来了却看不出来 | ✅   |
+| 17  | 全套用例绿                                                                                                                                                                                                                                        | `pnpm nx test rxio-adapter-http` + `pnpm nx typecheck rxio-adapter-http` | 两者皆绿（typecheck 必须真的覆盖 `tests/**`，见[四处纳管](#tests-目录的四处纳管)）；新增的 `tests/**` 内**零** `vi.stubGlobal('fetch')`（`src/__tests__/**` 的既有桩原样保留）；`tests/**` 不计入覆盖率分母；**若存在 `it.fails` / `describe.skip`**，每一条都必须在用例注释里写明另开故事的 id，并在本故事关闭说明里列出条数——否则「全绿」被 expected-fail 撑起来了却看不出来 | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -236,7 +236,7 @@ AC#3 存在的理由：`http-protocol.md` 里翻译风险最高的一节就是 R
 余行、各自演进，重复的代价低于跨目录耦合。
 
 不上真 sqlite 的理由：本故事证明「**远端到本地**这一段是真实网线」，本地落盘是 core 的账、已由
-`@aiao/rx-plugin-querycache` 的套件覆盖；再拉一份真 sqlite 只会让 `beforeAll` 变慢并引入无关的 IDB/OPFS 环境依赖。
+`@aiao/rxio-plugin-querycache` 的套件覆盖；再拉一份真 sqlite 只会让 `beforeAll` 变慢并引入无关的 IDB/OPFS 环境依赖。
 
 ### 端口分配与 CI 稳定性
 
@@ -287,13 +287,13 @@ AC#3 存在的理由：`http-protocol.md` 里翻译风险最高的一节就是 R
 
 | 文件                                                      | 改动                                                                                                                                                                               |
 | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/rx-adapter-http/tests/reference-server.ts`      | 新增：零依赖 `node:http` 参考后端，七个端点 + `received` 记录 + `faults`                                                                                                           |
-| `packages/rx-adapter-http/tests/local-adapter.fixture.ts` | 新增：内存本地适配器替身（自带，不从 `src/__tests__/` 抽）                                                                                                                         |
-| `packages/rx-adapter-http/tests/wire-integration.spec.ts` | 新增：真实网线端到端用例（AC#1～17）                                                                                                                                               |
-| `packages/rx-adapter-http/tsconfig.spec.json`             | `include` 加 `tests/**/*.ts`                                                                                                                                                       |
-| `packages/rx-adapter-http/project.json`                   | `typecheck` 追加 `tsc -p tsconfig.spec.json --noEmit`；否则 `tests/**` 只被执行、不被 TS 校验                                                                                      |
-| `packages/rx-adapter-http/eslint.config.mjs`              | `@nx/dependency-checks.ignoredFiles` 加 `{projectRoot}/tests/**`                                                                                                                   |
-| `packages/rx-adapter-http/vite.config.mts`                | `coverage.exclude` 加 `'**/tests/**'`（`test.include` 已含 `tests/**`）                                                                                                            |
+| `packages/rxio-adapter-http/tests/reference-server.ts`      | 新增：零依赖 `node:http` 参考后端，七个端点 + `received` 记录 + `faults`                                                                                                           |
+| `packages/rxio-adapter-http/tests/local-adapter.fixture.ts` | 新增：内存本地适配器替身（自带，不从 `src/__tests__/` 抽）                                                                                                                         |
+| `packages/rxio-adapter-http/tests/wire-integration.spec.ts` | 新增：真实网线端到端用例（AC#1～17）                                                                                                                                               |
+| `packages/rxio-adapter-http/tsconfig.spec.json`             | `include` 加 `tests/**/*.ts`                                                                                                                                                       |
+| `packages/rxio-adapter-http/project.json`                   | `typecheck` 追加 `tsc -p tsconfig.spec.json --noEmit`；否则 `tests/**` 只被执行、不被 TS 校验                                                                                      |
+| `packages/rxio-adapter-http/eslint.config.mjs`              | `@nx/dependency-checks.ignoredFiles` 加 `{projectRoot}/tests/**`                                                                                                                   |
+| `packages/rxio-adapter-http/vite.config.mts`                | `coverage.exclude` 加 `'**/tests/**'`（`test.include` 已含 `tests/**`）                                                                                                            |
 | `website/docs/adapters/http-protocol.md`                  | 「条件请求（可选）」一节：服务端 `ETag` / `If-None-Match` / `304` 语义 + 验收清单一条。**本故事允许的唯一 docs 改动**，AC#16 的协议锚点（见 In Scope）；**已落地，开工时无需再改** |
 | `requirements/epics/epic-004-future-features.md`          | 故事清单条目 + 「另起故事不重开 US-212」理由（**已随本文件落地**）                                                                                                                 |
 | `requirements/roadmap.md`                                 | 批次 3 排期行 + 约束 13「禁止改 `src/`」（**已随本文件落地**）                                                                                                                     |
@@ -303,6 +303,6 @@ AC#3 存在的理由：`http-protocol.md` 里翻译风险最高的一节就是 R
 
 - 协议规范：[website/docs/adapters/http-protocol.md](../../../website/docs/adapters/http-protocol.md)
 - 上游故事：[US-212 HTTP 远程适配器](./US-212-http-adapter.md)
-- 桩测试（handler 输出层）：[integration.spec.ts](../../../packages/rx-adapter-http/src/__tests__/integration.spec.ts)
-- 少行不补空的桩用例（US-212 AC#9）：[chunking.spec.ts](../../../packages/rx-adapter-http/src/__tests__/chunking.spec.ts) 的 `describe('失败与少行是两件事（AC#9）')`
-- transport 实现：[transport.ts](../../../packages/rx-adapter-http/src/transport.ts) 的 `HttpTransport.#send` / `HttpTransport.classify`
+- 桩测试（handler 输出层）：[integration.spec.ts](../../../packages/rxio-adapter-http/src/__tests__/integration.spec.ts)
+- 少行不补空的桩用例（US-212 AC#9）：[chunking.spec.ts](../../../packages/rxio-adapter-http/src/__tests__/chunking.spec.ts) 的 `describe('失败与少行是两件事（AC#9）')`
+- transport 实现：[transport.ts](../../../packages/rxio-adapter-http/src/transport.ts) 的 `HttpTransport.#send` / `HttpTransport.classify`

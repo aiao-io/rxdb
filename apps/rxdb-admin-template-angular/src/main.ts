@@ -1,12 +1,12 @@
-import { provideAdminShell } from '@aiao/rx-admin-angular';
-import { provideRxDB } from '@aiao/rx-angular';
-import { provideI18n } from '@aiao/rx-i18n-angular';
+import { provideAdminShell } from '@aiao/rxio-admin-angular';
+import { provideRxDB } from '@aiao/rxio-angular';
+import { provideI18n } from '@aiao/rxio-i18n-angular';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, withEnabledBlockingInitialNavigation } from '@angular/router';
 import { App } from './app/app';
 import { routes } from './app/app.routes';
 import { bindWorkbenchDescription } from './app/i18n/workbench-i18n';
-import setupRxdb from './app/rx/setup_rx';
+import setupRxdb from './app/rxio/setup_rxio';
 import { workbenchShell } from './app/shell/workbench-shell';
 
 const stopDescription = bindWorkbenchDescription(workbenchShell.i18n, document);

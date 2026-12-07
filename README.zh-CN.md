@@ -2,17 +2,17 @@
 
 # RxDB
 
-[![PR CI](https://github.com/aiao-io/rx/actions/workflows/pr.yml/badge.svg?branch=main)](https://github.com/aiao-io/rx/actions/workflows/pr.yml)
-[![npm](https://img.shields.io/npm/v/@aiao/rx)](https://www.npmjs.com/package/@aiao/rx)
-[![codecov](https://codecov.io/gh/aiao-io/rx/graph/badge.svg?token=VJW8U2PNBG)](https://codecov.io/gh/aiao-io/rx)
+[![PR CI](https://github.com/aiao-io/rxio/actions/workflows/pr.yml/badge.svg?branch=main)](https://github.com/aiao-io/rxio/actions/workflows/pr.yml)
+[![npm](https://img.shields.io/npm/v/@aiao/rxio)](https://www.npmjs.com/package/@aiao/rxio)
+[![codecov](https://codecov.io/gh/aiao-io/rxio/graph/badge.svg?token=VJW8U2PNBG)](https://codecov.io/gh/aiao-io/rxio)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Docs](https://img.shields.io/badge/docs-rx.aiao.io-0ea5e9)](https://rx.aiao.io)
+[![Docs](https://img.shields.io/badge/docs-rxio.aiao.io-0ea5e9)](https://rxio.aiao.io)
 
 </div>
 
 [English](README.md)
 
-> **命名说明：** `@aiao/rx` 是临时的 npm 包名。过渡期间会继续使用这个名称，之后会更换。正式名称尚未确定。
+> **命名说明：** `@aiao/rxio` 是临时的 npm 包名。过渡期间会继续使用这个名称，之后会更换。正式名称尚未确定。
 >
 > **致谢：** 感谢 Daniel Meyer 创建了 [RxDB](https://rxdb.info)（在 npm 上以 `rxdb` 发布）。这是一个很棒的项目，本项目的许多想法都受到了它的启发。本项目独立开发，与 RxDB 没有隶属关系，也不是它的 fork 或插件。
 
@@ -28,9 +28,9 @@
 
 | 框架    | 地址                                                       |
 | ------- | ---------------------------------------------------------- |
-| Angular | [rx.aiao.io/demo/angular](https://rx.aiao.io/demo/angular) |
-| React   | [rx.aiao.io/demo/react](https://rx.aiao.io/demo/react)     |
-| Vue     | [rx.aiao.io/demo/vue](https://rx.aiao.io/demo/vue)         |
+| Angular | [rxio.aiao.io/demo/angular](https://rxio.aiao.io/demo/angular) |
+| React   | [rxio.aiao.io/demo/react](https://rxio.aiao.io/demo/react)     |
+| Vue     | [rxio.aiao.io/demo/vue](https://rxio.aiao.io/demo/vue)         |
 
 ## 技术栈
 
@@ -45,9 +45,9 @@
 | 运行时 | 浏览器 (OPFS/IDB) + Node 26+ + Electron + Tauri               |
 
 > [!NOTE]
-> ⚠️ API 仍在演进中，生产使用前请锁定版本并关注 [迁移指南](https://rx.aiao.io/docs/migration/)。当前交付状态 [100/160 已交付](requirements/status-overview.md)；需求交付状态以状态概览与各 story 的 YAML 为准。
+> ⚠️ API 仍在演进中，生产使用前请锁定版本并关注 [迁移指南](https://rxio.aiao.io/docs/migration/)。当前交付状态 [100/160 已交付](requirements/status-overview.md)；需求交付状态以状态概览与各 story 的 YAML 为准。
 
-支持与反馈：可复现的 bug 请提交 [Bug Issue](https://github.com/aiao-io/rx/issues/new?template=bug_report.yml)，功能建议提交 [Feature Issue](https://github.com/aiao-io/rx/issues/new?template=feature_request.yml)，使用问题请提交 [Question Issue](https://github.com/aiao-io/rx/issues/new?template=question.yml)。
+支持与反馈：可复现的 bug 请提交 [Bug Issue](https://github.com/aiao-io/rxio/issues/new?template=bug_report.yml)，功能建议提交 [Feature Issue](https://github.com/aiao-io/rxio/issues/new?template=feature_request.yml)，使用问题请提交 [Question Issue](https://github.com/aiao-io/rxio/issues/new?template=question.yml)。
 
 ## RxDB 解决什么问题？
 
@@ -77,15 +77,15 @@ RxDB 把这些能力统一到一份模型声明里：同一份实体定义，同
 
 不用装环境，直接在浏览器里打开一个可编辑的最小 Todo（wa-sqlite · 装饰器实体 · 响应式查询 · IndexedDB 持久化）：
 
-- [React](https://stackblitz.com/~/github.com/aiao-io/rx-todo-react)
-- [Vue](https://stackblitz.com/~/github.com/aiao-io/rx-todo-vue)
-- [Angular](https://stackblitz.com/~/github.com/aiao-io/rx-todo-angular)
+- [React](https://stackblitz.com/~/github.com/aiao-io/rxio-todo-react)
+- [Vue](https://stackblitz.com/~/github.com/aiao-io/rxio-todo-vue)
+- [Angular](https://stackblitz.com/~/github.com/aiao-io/rxio-todo-angular)
 
 核心代码如下（Vite 的 WASM 资源导入写法）——同一份声明同时生成表、类型与 Repository：
 
 ```ts
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxio';
+import { RxDBAdapterWaSqlite } from '@aiao/rxio-adapter-wa-sqlite';
 import waSqliteAsync from 'wa-sqlite/dist/wa-sqlite-async.wasm?url';
 
 @Entity({
@@ -110,7 +110,7 @@ await rxdb.connect('wa-sqlite');
 await new Todo({ title: '读完 README' }).save();
 ```
 
-完整安装、三框架 `useFind` 响应式查询与 Worker / WASM 接线见[快速开始](https://rx.aiao.io/docs/getting-started/)。 wa-sqlite 默认使用 IndexedDB；OPFS VFS 仍为实验性，支持边界见[适配器说明](packages/rx-adapter-wa-sqlite/README.zh-CN.md)。
+完整安装、三框架 `useFind` 响应式查询与 Worker / WASM 接线见[快速开始](https://rxio.aiao.io/docs/getting-started/)。 wa-sqlite 默认使用 IndexedDB；OPFS VFS 仍为实验性，支持边界见[适配器说明](packages/rxio-adapter-wa-sqlite/README.zh-CN.md)。
 
 ## 现在有什么？
 
@@ -125,23 +125,23 @@ await new Todo({ title: '读完 README' }).save();
 - **P2P 会话与文件共享**：已认证会话、分块校验、断点续传与多源下载；应用负责发现、信令、认证与字节存储，桌面真实宿主仍有验收范围。
 - **开发工具**：CodeMirror 6 编辑器三端组件、DevTools 面板与浏览器扩展、Electron / Tauri 原生存储调试。
 
-对应文档（线上站：[rx.aiao.io](https://rx.aiao.io)）：
+对应文档（线上站：[rxio.aiao.io](https://rxio.aiao.io)）：
 
-- [快速开始](https://rx.aiao.io/docs/getting-started/)
-- [模型定义](https://rx.aiao.io/docs/model-definition/)
-- [客户端生成](https://rx.aiao.io/docs/client-generator)
-- [数据查询](https://rx.aiao.io/docs/model-query/)
-- [数据变更](https://rx.aiao.io/docs/model-mutation/)
-- [数据协作](https://rx.aiao.io/docs/collaboration/branch)
-- [框架集成](https://rx.aiao.io/docs/frameworks/)
+- [快速开始](https://rxio.aiao.io/docs/getting-started/)
+- [模型定义](https://rxio.aiao.io/docs/model-definition/)
+- [客户端生成](https://rxio.aiao.io/docs/client-generator)
+- [数据查询](https://rxio.aiao.io/docs/model-query/)
+- [数据变更](https://rxio.aiao.io/docs/model-mutation/)
+- [数据协作](https://rxio.aiao.io/docs/collaboration/branch)
+- [框架集成](https://rxio.aiao.io/docs/frameworks/)
 - [实体模型 UI](website/docs/entity-model/README.md)与[Headless 实体能力](website/docs/entity-model/headless.md)
 - [后台外壳](website/docs/admin-shell/README.md)与[客户端国际化](website/docs/i18n/README.md)
-- [任务看板](website/docs/plugins/rx-plugin-board/README.md)与[P2P 会话及文件共享](website/docs/plugins/rx-plugin-p2p/README.md)
-- [数据库适配器](https://rx.aiao.io/docs/adapters/)
-- [code-editor](https://rx.aiao.io/docs/code-editor/)
-- [迁移指南](https://rx.aiao.io/docs/migration/)
-- [版本兼容矩阵](https://rx.aiao.io/docs/compatibility)
-- [版本与 API 稳定性策略](https://rx.aiao.io/docs/versioning)
+- [任务看板](website/docs/plugins/rxio-plugin-board/README.md)与[P2P 会话及文件共享](website/docs/plugins/rxio-plugin-p2p/README.md)
+- [数据库适配器](https://rxio.aiao.io/docs/adapters/)
+- [code-editor](https://rxio.aiao.io/docs/code-editor/)
+- [迁移指南](https://rxio.aiao.io/docs/migration/)
+- [版本兼容矩阵](https://rxio.aiao.io/docs/compatibility)
+- [版本与 API 稳定性策略](https://rxio.aiao.io/docs/versioning)
 
 ## 架构一览
 
@@ -162,16 +162,16 @@ rxdb/
 | 能力                       | 包族 / 目录                                                            |
 | -------------------------- | ---------------------------------------------------------------------- |
 | Web 应用隔离运行           | [`@aiao/orbit`](packages/orbit/README.md)，含 Angular、React、Vue 适配 |
-| 核心与框架绑定             | `rxdb`、`rx-{angular,react,vue}`                                       |
-| 存储与加密                 | `rx-adapter-*`，选择见[适配器文档](website/docs/adapters/README.md)    |
-| 实体 UI 与 Headless        | `rx-model`、`rx-model-{angular,react,vue}`                             |
-| 后台外壳                   | `rx-admin`、`rx-admin-{angular,react,vue}`                             |
-| 客户端国际化               | `rx-i18n`、`rx-i18n-{angular,react,vue}`                               |
-| 任务看板                   | `rx-plugin-board`、`rx-plugin-board-{angular,react,vue}`               |
-| P2P 会话与文件共享         | `rx-plugin-p2p`                                                        |
-| 历史、同步、搜索与其他插件 | `rx-plugin-*`，入口见[插件文档](website/docs/plugins/README.md)        |
+| 核心与框架绑定             | `rxdb`、`rxio-{angular,react,vue}`                                       |
+| 存储与加密                 | `rxio-adapter-*`，选择见[适配器文档](website/docs/adapters/README.md)    |
+| 实体 UI 与 Headless        | `rxio-model`、`rxio-model-{angular,react,vue}`                             |
+| 后台外壳                   | `rxio-admin`、`rxio-admin-{angular,react,vue}`                             |
+| 客户端国际化               | `rxio-i18n`、`rxio-i18n-{angular,react,vue}`                               |
+| 任务看板                   | `rxio-plugin-board`、`rxio-plugin-board-{angular,react,vue}`               |
+| P2P 会话与文件共享         | `rxio-plugin-p2p`                                                        |
+| 历史、同步、搜索与其他插件 | `rxio-plugin-*`，入口见[插件文档](website/docs/plugins/README.md)        |
 | 编辑器                     | `code-editor`、`code-editor-{angular,react,vue}`                       |
-| 开发与测试工具             | `rx-client-generator`、`rx-devtools`、`rx-test`                        |
+| 开发与测试工具             | `rxio-client-generator`、`rxio-devtools`、`rxio-test`                        |
 
 完整包清单见 [packages/](packages/)，发布组合见[包关系登记](requirements/package-graph.json)。
 
@@ -232,23 +232,23 @@ rxdb/
 pnpm install
 
 # 按框架选一个综合演示
-pnpm nx serve dev-rx-angular
-pnpm nx serve dev-rx-react
-pnpm nx serve dev-rx-vue
+pnpm nx serve dev-rxio-angular
+pnpm nx serve dev-rxio-react
+pnpm nx serve dev-rxio-vue
 ```
 
 其他工作区示例：
 
 | 示例               | 启动方式                                                                                  |
 | ------------------ | ----------------------------------------------------------------------------------------- |
-| 单人任务看板       | `pnpm nx serve dev-rx-board`                                                              |
+| 单人任务看板       | `pnpm nx serve dev-rxio-board`                                                              |
 | Angular 后台模板   | `pnpm nx serve rxdb-admin-template-angular`                                               |
 | React 后台模板     | `pnpm nx serve rxdb-admin-template-react`                                                 |
 | Vue 后台模板       | `pnpm nx serve rxdb-admin-template-vue`                                                   |
-| P2P 会话与文件共享 | `pnpm nx serve dev-rx-p2p`，认证与本地服务配置见[应用说明](apps/dev-rx-p2p/README.md)     |
-| HTTP 同步          | 分别运行 `pnpm nx serve dev-rx-http-server` 与 `pnpm nx serve dev-rx-http`                |
-| Supabase 同步      | `pnpm nx serve dev-rx-supabase`，服务配置见[应用说明](apps/dev-rx-supabase/README.md)     |
-| Electron / Tauri   | `pnpm nx serve dev-rx-electron` / `pnpm nx serve dev-rx-tauri`，宿主要求见对应应用 README |
+| P2P 会话与文件共享 | `pnpm nx serve dev-rxio-p2p`，认证与本地服务配置见[应用说明](apps/dev-rxio-p2p/README.md)     |
+| HTTP 同步          | 分别运行 `pnpm nx serve dev-rxio-http-server` 与 `pnpm nx serve dev-rxio-http`                |
+| Supabase 同步      | `pnpm nx serve dev-rxio-supabase`，服务配置见[应用说明](apps/dev-rxio-supabase/README.md)     |
+| Electron / Tauri   | `pnpm nx serve dev-rxio-electron` / `pnpm nx serve dev-rxio-tauri`，宿主要求见对应应用 README |
 | 浏览器调试扩展     | `pnpm nx serve rxdb-devtools-extension`                                                   |
 | 文档站             | `pnpm nx serve website`                                                                   |
 

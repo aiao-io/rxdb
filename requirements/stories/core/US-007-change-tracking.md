@@ -37,10 +37,10 @@ tags: [core, sync, change-tracking]
 
 ## 实现文件
 
-- `packages/rx/src/system/change.ts` — 变更记录
-- `packages/rx/src/sync-contract/compact-changes.ts` — Push 变更压缩
-- `packages/rx-plugin-sync/src/cleanup-expired.ts` — 过期清理
-- `packages/rx/src/rx-events.ts` — 事件类 + `RxDBEventMap`
+- `packages/rxio/src/system/change.ts` — 变更记录
+- `packages/rxio/src/sync-contract/compact-changes.ts` — Push 变更压缩
+- `packages/rxio-plugin-sync/src/cleanup-expired.ts` — 过期清理
+- `packages/rxio/src/rxio-events.ts` — 事件类 + `RxDBEventMap`
 
 ## 参考
 

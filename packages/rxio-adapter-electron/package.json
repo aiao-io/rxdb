@@ -1,0 +1,97 @@
+{
+  "name": "@aiao/rxio-adapter-electron",
+  "version": "0.0.28",
+  "description": "Desktop host adapter for local SQLite files in Electron and Tauri applications.",
+  "homepage": "https://rxio.aiao.io/docs/adapters",
+  "bugs": {
+    "url": "https://github.com/aiao-io/rxio/issues"
+  },
+  "keywords": [
+    "aiao",
+    "rxio",
+    "sqlite",
+    "electron",
+    "tauri",
+    "desktop"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aiao-io/rxio.git",
+    "directory": "packages/rxio-adapter-electron"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./host": {
+      "@aiao/source": "./src/host.ts",
+      "types": "./dist/host.d.ts",
+      "import": "./dist/host.js",
+      "default": "./dist/host.js"
+    },
+    "./pglite": {
+      "@aiao/source": "./src/pglite.ts",
+      "types": "./dist/pglite.d.ts",
+      "import": "./dist/pglite.js",
+      "default": "./dist/pglite.js"
+    },
+    "./pglite-host": {
+      "@aiao/source": "./src/pglite-host.ts",
+      "types": "./dist/pglite-host.d.ts",
+      "import": "./dist/pglite-host.js",
+      "default": "./dist/pglite-host.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.spec.*",
+    "!src/**/*.test.*",
+    "!src/**/__tests__/**",
+    "!**/*.tsbuildinfo"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "nx": {
+    "name": "rxio-adapter-electron",
+    "tags": [
+      "js-lib"
+    ]
+  },
+  "dependencies": {
+    "@aiao/rxio-adapter-sqlite-core": "workspace:^",
+    "@aiao/utils": "workspace:^"
+  },
+  "peerDependencies": {
+    "@aiao/rxio": "workspace:^",
+    "@aiao/rxio-adapter-pglite": "workspace:^",
+    "@electric-sql/pglite": "^0.5.8"
+  },
+  "peerDependenciesMeta": {
+    "@aiao/rxio-adapter-pglite": {
+      "optional": true
+    },
+    "@electric-sql/pglite": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@aiao/rxio-adapter-pglite": "workspace:*",
+    "@aiao/rxio-plugin-history": "workspace:*",
+    "@aiao/rxio-plugin-querycache": "workspace:*",
+    "@aiao/rxio-plugin-sync": "workspace:*",
+    "@aiao/rxio-plugin-working-tree": "workspace:*",
+    "@aiao/rxio-test": "workspace:*",
+    "@electric-sql/pglite": "^0.5.12"
+  }
+}

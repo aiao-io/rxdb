@@ -2,13 +2,13 @@
   "name": "@aiao/utils",
   "version": "0.0.28",
   "description": "Shared TypeScript utilities for Aiao packages.",
-  "homepage": "https://rx.aiao.io/docs/",
+  "homepage": "https://rxio.aiao.io/docs/",
   "bugs": {
-    "url": "https://github.com/aiao-io/rx/issues"
+    "url": "https://github.com/aiao-io/rxio/issues"
   },
   "keywords": [
     "aiao",
-    "rx",
+    "rxio",
     "typescript",
     "utilities",
     "library"
@@ -16,7 +16,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aiao-io/rx.git",
+    "url": "git+https://github.com/aiao-io/rxio.git",
     "directory": "packages/utils"
   },
   "type": "module",

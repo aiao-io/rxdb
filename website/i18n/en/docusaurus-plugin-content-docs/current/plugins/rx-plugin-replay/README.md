@@ -1,6 +1,6 @@
-# @aiao/rx-plugin-replay
+# @aiao/rxio-plugin-replay
 
-`@aiao/rx-plugin-replay` adds **session recording and replay** to `@aiao/rx`. It records page DOM changes with [rrweb](https://github.com/rrweb-io/rrweb) and writes events into a **separate recording database**. During replay, every working-tree commit is marked on the timeline; clicking a marker restores the working tree to that commit.
+`@aiao/rxio-plugin-replay` adds **session recording and replay** to `@aiao/rxio`. It records page DOM changes with [rrweb](https://github.com/rrweb-io/rrweb) and writes events into a **separate recording database**. During replay, every working-tree commit is marked on the timeline; clicking a marker restores the working tree to that commit.
 
 Its purpose is issue reproduction: when a user hits an error, bring back that recording together with the data state at the time.
 
@@ -10,8 +10,8 @@ Its purpose is issue reproduction: when a user hits an error, bring back that re
 - **Separate recording database**: events go to another RxDB you provide through a factory; the recorded application database gains not a single row, and the working tree and sync never see the recordings.
 - **Survives reloads**: after a page reload the session continues with the same id, and unflushed events are not lost.
 - **Size limits**: per-session and total limits, both configurable; the plugin never deletes recordings on its own.
-- **Masking by default**: inputs are recorded only as `*` of the same length; blocks marked `data-rx-replay-block` are recorded only as a placeholder.
-- **Commit markers**: when `@aiao/rx-plugin-working-tree` is installed, every commit made while recording writes one marker, and replay can restore to it in one click.
+- **Masking by default**: inputs are recorded only as `*` of the same length; blocks marked `data-rxio-replay-block` are recorded only as a placeholder.
+- **Commit markers**: when `@aiao/rxio-plugin-working-tree` is installed, every commit made while recording writes one marker, and replay can restore to it in one click.
 - **Replay components for all three frameworks**: Angular `ao-replayer` / React `Replayer` / Vue `Replayer`, with matching inputs, events, and commands.
 
 rrweb is pinned to the exact version `2.1.7`. The recording side loads with the plugin; the replay side loads `import('rrweb')` on demand the first time a replay view opens.
@@ -19,13 +19,13 @@ rrweb is pinned to the exact version `2.1.7`. The recording side loads with the 
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rx-plugin-replay
+npm install @aiao/rxio-plugin-replay
 # for commit markers and restore (optional peer)
-npm install @aiao/rx-plugin-working-tree
+npm install @aiao/rxio-plugin-working-tree
 # replay components (pick the one you need)
-npm install @aiao/rx-plugin-replay-angular
-npm install @aiao/rx-plugin-replay-react
-npm install @aiao/rx-plugin-replay-vue
+npm install @aiao/rxio-plugin-replay-angular
+npm install @aiao/rxio-plugin-replay-react
+npm install @aiao/rxio-plugin-replay-vue
 ```
 
 ## Register the plugin
@@ -33,9 +33,9 @@ npm install @aiao/rx-plugin-replay-vue
 The plugin has exactly one required option: the recording database factory `createRecordingDb`. It receives the recording entities and returns **another RxDB** (whether or not it has been `init()`ed). Do not return the application database being recorded.
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { rxDBPluginReplay } from '@aiao/rx-plugin-replay';
+import { RxDB, SyncType } from '@aiao/rxio';
+import { RxDBAdapterSqlite } from '@aiao/rxio-adapter-sqlite-wasm';
+import { rxDBPluginReplay } from '@aiao/rxio-plugin-replay';
 
 db.use(rxDBPluginReplay, {
   createRecordingDb: entities =>
@@ -99,22 +99,22 @@ The plugin **never deletes** old recordings on its own. To free space, call `del
 ## Masking
 
 - `maskAllInputs` defaults to `true`: input values are recorded only as `*` of the same length.
-- Add the `data-rx-replay-block` attribute (the `REPLAY_BLOCK_SELECTOR` constant) to an element, and the recording keeps only a same-size placeholder block; the text inside never enters the recording. This selector is always merged into the `record.blockSelector` you pass.
+- Add the `data-rxio-replay-block` attribute (the `REPLAY_BLOCK_SELECTOR` constant) to an element, and the recording keeps only a same-size placeholder block; the text inside never enters the recording. This selector is always merged into the `record.blockSelector` you pass.
 - `record` also passes through rrweb's `maskInputOptions`, `maskTextSelector`, `maskTextClass`, `blockSelector`, `blockClass`, and `ignoreSelector`; their meanings follow the rrweb documentation.
 
 ```html
 <input type="password" />
 <!-- recorded as ******** -->
-<div data-rx-replay-block>ID number: …</div>
+<div data-rxio-replay-block>ID number: …</div>
 <!-- recorded as a same-size placeholder -->
 ```
 
 ## Commit markers and restore
 
-When the recorded database has [`@aiao/rx-plugin-working-tree`](../rx-plugin-working-tree/README.md) installed, the plugin subscribes to the working tree facade's `commits$`. Every commit made while recording writes one commit marker (an rrweb Custom event with `tag` `rx-replay:commit`).
+When the recorded database has [`@aiao/rxio-plugin-working-tree`](../rxio-plugin-working-tree/README.md) installed, the plugin subscribes to the working tree facade's `commits$`. Every commit made while recording writes one commit marker (an rrweb Custom event with `tag` `rxio-replay:commit`).
 
 ```typescript
-import { replayRestoreHint } from '@aiao/rx-plugin-replay';
+import { replayRestoreHint } from '@aiao/rxio-plugin-replay';
 
 const markers = await db.replay.listCommitMarkers(sessionId); // { seq, timestamp, commitId, branchId }[]
 const result = await db.replay.restoreToCommit(markers[0].commitId);
@@ -150,7 +150,7 @@ The three framework components wrap the same replayer with symmetric APIs:
 ### Angular
 
 ```typescript
-import { ReplayerComponent } from '@aiao/rx-plugin-replay-angular';
+import { ReplayerComponent } from '@aiao/rxio-plugin-replay-angular';
 
 @Component({
   imports: [ReplayerComponent],
@@ -169,7 +169,7 @@ export class SessionPlayer {
 ### React
 
 ```tsx
-import { Replayer, type ReplayerRef } from '@aiao/rx-plugin-replay-react';
+import { Replayer, type ReplayerRef } from '@aiao/rxio-plugin-replay-react';
 
 export function SessionPlayer({ replay, sessionId }: { replay: ReplayManager; sessionId: string }) {
   const player = useRef<ReplayerRef>(null);
@@ -186,7 +186,7 @@ export function SessionPlayer({ replay, sessionId }: { replay: ReplayManager; se
 
 ```vue
 <script lang="ts" setup>
-import { Replayer, type ReplayerRef } from '@aiao/rx-plugin-replay-vue';
+import { Replayer, type ReplayerRef } from '@aiao/rxio-plugin-replay-vue';
 
 defineProps<{ replay: ReplayManager; sessionId: string }>();
 const player = useTemplateRef<ReplayerRef>('player');
@@ -216,4 +216,4 @@ Business errors are uniformly thrown as `RxDBReplayError`; branch on `code`, nev
 
 ## Example
 
-`apps/dev-rx-angular` includes an off-by-default demo: the recording module and rrweb only load after you enable the recording toggle on the `/replay` page and reload. The recording database is `<dbName>-replay` on main-thread IDB.
+`apps/dev-rxio-angular` includes an off-by-default demo: the recording module and rrweb only load after you enable the recording toggle on the `/replay` page and reload. The recording database is `<dbName>-replay` on main-thread IDB.

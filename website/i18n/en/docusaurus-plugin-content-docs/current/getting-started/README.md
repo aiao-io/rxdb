@@ -16,9 +16,9 @@ Start with **model definition → local database → query → write → UI bind
 The repository includes runnable applications for all three frameworks.
 
 ```bash
-pnpm nx serve dev-rx-angular
-pnpm nx serve dev-rx-react
-pnpm nx serve dev-rx-vue
+pnpm nx serve dev-rxio-angular
+pnpm nx serve dev-rxio-react
+pnpm nx serve dev-rxio-vue
 ```
 
 See [capabilities and examples](/getting-started/capabilities.md) for the complete local entry points.
@@ -26,20 +26,20 @@ See [capabilities and examples](/getting-started/capabilities.md) for the comple
 ## Install the core packages
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rx-adapter-wa-sqlite rxjs
+npm install @aiao/rxio @aiao/rxio-adapter-wa-sqlite rxjs
 ```
 
 Add a framework binding when needed.
 
 ```bash npm2yarn
 # React
-npm install @aiao/rx-react
+npm install @aiao/rxio-react
 
 # Vue 3
-npm install @aiao/rx-vue
+npm install @aiao/rxio-vue
 
 # Angular
-npm install @aiao/rx-angular
+npm install @aiao/rxio-angular
 ```
 
 The full WASM and Vite setup is documented in [installation and initialization](/getting-started/install.md).
@@ -47,7 +47,7 @@ The full WASM and Vite setup is documented in [installation and initialization](
 ## Define an entity
 
 ```typescript
-import { Entity, EntityBase, PropertyType } from '@aiao/rx';
+import { Entity, EntityBase, PropertyType } from '@aiao/rxio';
 
 @Entity({
   name: 'Todo',
@@ -67,8 +67,8 @@ Queries, writes, and type inference use this model as their shared boundary.
 ## Initialize a database
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { RxDB, SyncType } from '@aiao/rxio';
+import { RxDBAdapterWaSqlite } from '@aiao/rxio-adapter-wa-sqlite';
 
 const rxdb = new RxDB({
   dbName: 'myapp',

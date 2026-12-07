@@ -1,4 +1,4 @@
-import type { DevToolsEntityModel } from '@aiao/rx-devtools';
+import type { DevToolsEntityModel } from '@aiao/rxio-devtools';
 import { describe, expect, it } from 'vitest';
 import {
   buildEntityDataAccessibilityRows,

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "// targets": "to see all targets run: nx show project dev-rxio-vue-e2e --web",
+  "implicitDependencies": ["dev-rxio-vue"],
+  "name": "dev-rxio-vue-e2e",
+  "projectType": "application",
+  "sourceRoot": "apps/dev-rxio-vue-e2e/src",
+  "targets": {
+    "e2e": {
+      "dependsOn": ["dev-rxio-vue:build"]
+    }
+  }
+}

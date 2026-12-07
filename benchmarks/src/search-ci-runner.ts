@@ -1,4 +1,4 @@
-import { runSearchBenchmark } from './suites/rx-plugin-search.bench';
+import { runSearchBenchmark } from './suites/rxio-plugin-search.bench';
 
 declare global {
   interface Window {

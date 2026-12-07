@@ -122,9 +122,9 @@ function validatePeerConventions(records, releaseRecords) {
   for (const record of records) {
     const { manifest } = record;
     for (const field of ['dependencies', 'optionalDependencies']) {
-      if (manifest[field]?.['@aiao/rx'] !== undefined)
+      if (manifest[field]?.['@aiao/rxio'] !== undefined)
         errors.push(
-          `${record.source}: @aiao/rx 必须放 peerDependencies（现处于 ${field}，范围 ${manifest[field]['@aiao/rx']}）`
+          `${record.source}: @aiao/rxio 必须放 peerDependencies（现处于 ${field}，范围 ${manifest[field]['@aiao/rxio']}）`
         );
     }
     for (const [name, range] of Object.entries(manifest.peerDependencies ?? {})) {

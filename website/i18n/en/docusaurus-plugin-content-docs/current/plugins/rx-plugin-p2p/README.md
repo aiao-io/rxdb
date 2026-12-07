@@ -1,6 +1,6 @@
 # P2P sessions and file sharing
 
-`@aiao/rx-plugin-p2p` provides framework-agnostic LAN peer-to-peer services. A pair of devices reuses one authenticated session; file bytes travel directly over a WebRTC DataChannel or a host-provided TLS TCP connection. File holding declarations can sync through RxDB; byte transfer and database sync are configured separately.
+`@aiao/rxio-plugin-p2p` provides framework-agnostic LAN peer-to-peer services. A pair of devices reuses one authenticated session; file bytes travel directly over a WebRTC DataChannel or a host-provided TLS TCP connection. File holding declarations can sync through RxDB; byte transfer and database sync are configured separately.
 
 ## Integration responsibilities
 
@@ -9,7 +9,7 @@ This package family is not yet part of the npm release set; verify it from the r
 The application owns device discovery, signaling, authentication, and byte storage, and connects its channel to `P2PByteTransport`. The plugin provides no hosted signaling service and never contacts the network on its own during `use()` or `connect()`.
 
 ```ts
-import { rxDBPluginP2PFiles } from '@aiao/rx-plugin-p2p';
+import { rxDBPluginP2PFiles } from '@aiao/rxio-plugin-p2p';
 
 rxdb.use(rxDBPluginP2PFiles);
 await rxdb.connect('local');
@@ -29,7 +29,7 @@ import {
   downloadP2PFile,
   openP2PSession,
   P2PSessionRegistry
-} from '@aiao/rx-plugin-p2p';
+} from '@aiao/rxio-plugin-p2p';
 
 const registry = new P2PSessionRegistry();
 
@@ -62,7 +62,7 @@ The dialing side must serialize connection attempts to the same peer — never o
 ## Local verification
 
 ```bash
-pnpm nx serve dev-rx-p2p
+pnpm nx serve dev-rxio-p2p
 ```
 
 This app verifies sessions and file transfer. A production integration still needs to configure the actual discovery, signaling, and authentication host. For database branches and push / pull, see [Data collaboration](/collaboration/README.md).

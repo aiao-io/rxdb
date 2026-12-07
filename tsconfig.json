@@ -10,43 +10,43 @@
       "path": "./packages/utils"
     },
     {
-      "path": "./packages/rx"
+      "path": "./packages/rxio"
     },
     {
-      "path": "./packages/rx-adapter-pglite"
+      "path": "./packages/rxio-adapter-pglite"
     },
     {
-      "path": "./packages/rx-adapter-wa-sqlite"
+      "path": "./packages/rxio-adapter-wa-sqlite"
     },
     {
-      "path": "./packages/rx-adapter-sqlite-wasm"
+      "path": "./packages/rxio-adapter-sqlite-wasm"
     },
     {
-      "path": "./packages/rx-client-generator"
+      "path": "./packages/rxio-client-generator"
     },
     {
-      "path": "./packages/rx-plugin-workspace"
+      "path": "./packages/rxio-plugin-workspace"
     },
     {
-      "path": "./packages/rx-plugin-graph"
+      "path": "./packages/rxio-plugin-graph"
     },
     {
-      "path": "./packages/rx-test"
+      "path": "./packages/rxio-test"
     },
     {
-      "path": "./packages/rx-react"
+      "path": "./packages/rxio-react"
     },
     {
-      "path": "./packages/rx-devtools"
+      "path": "./packages/rxio-devtools"
     },
     {
-      "path": "./packages/rx-vue"
+      "path": "./packages/rxio-vue"
     },
     {
       "path": "./packages/code-editor"
     },
     {
-      "path": "./packages/rx-adapter-supabase"
+      "path": "./packages/rxio-adapter-supabase"
     },
     {
       "path": "./packages/code-editor-react"
@@ -58,37 +58,37 @@
       "path": "./packages/code-editor-angular"
     },
     {
-      "path": "./apps/dev-rx-http-server"
+      "path": "./apps/dev-rxio-http-server"
     },
     {
-      "path": "./apps/dev-rx-http"
+      "path": "./apps/dev-rxio-http"
     },
     {
-      "path": "./apps/dev-rx-http-e2e"
+      "path": "./apps/dev-rxio-http-e2e"
     },
     {
-      "path": "./apps/dev-rx-supabase-e2e"
+      "path": "./apps/dev-rxio-supabase-e2e"
     },
     {
-      "path": "./apps/dev-rx-angular-e2e"
+      "path": "./apps/dev-rxio-angular-e2e"
     },
     {
-      "path": "./apps/dev-rx-electron"
+      "path": "./apps/dev-rxio-electron"
     },
     {
-      "path": "./apps/dev-rx-supabase"
+      "path": "./apps/dev-rxio-supabase"
     },
     {
-      "path": "./apps/dev-rx-angular"
+      "path": "./apps/dev-rxio-angular"
     },
     {
-      "path": "./packages/rx-angular"
+      "path": "./packages/rxio-angular"
     },
     {
       "path": "./modules/angular-todo"
     },
     {
-      "path": "./apps/dev-rx-tauri"
+      "path": "./apps/dev-rxio-tauri"
     },
     {
       "path": "./modules/angular"
@@ -97,82 +97,82 @@
       "path": "./benchmarks"
     },
     {
-      "path": "./packages/rx-plugin-storage"
+      "path": "./packages/rxio-plugin-storage"
     },
     {
       "path": "./apps/rxdb-devtools-extension"
     },
     {
-      "path": "./packages/rx-adapter-sqlite-core"
+      "path": "./packages/rxio-adapter-sqlite-core"
     },
     {
-      "path": "./packages/rx-adapter-sqliteai"
+      "path": "./packages/rxio-adapter-sqliteai"
     },
     {
-      "path": "./packages/rx-adapter-sqlite"
+      "path": "./packages/rxio-adapter-sqlite"
     },
     {
-      "path": "./packages/rx-plugin-replay"
+      "path": "./packages/rxio-plugin-replay"
     },
     {
-      "path": "./packages/rx-plugin-replay-angular"
+      "path": "./packages/rxio-plugin-replay-angular"
     },
     {
-      "path": "./packages/rx-plugin-replay-react"
+      "path": "./packages/rxio-plugin-replay-react"
     },
     {
-      "path": "./packages/rx-plugin-replay-vue"
+      "path": "./packages/rxio-plugin-replay-vue"
     },
     {
-      "path": "./packages/rx-plugin-search-angular"
+      "path": "./packages/rxio-plugin-search-angular"
     },
     {
-      "path": "./packages/rx-plugin-search-react"
+      "path": "./packages/rxio-plugin-search-react"
     },
     {
-      "path": "./packages/rx-plugin-search-vue"
+      "path": "./packages/rxio-plugin-search-vue"
     },
     {
-      "path": "./packages/rx-plugin-search"
+      "path": "./packages/rxio-plugin-search"
     },
     {
-      "path": "./apps/dev-rx-react-e2e"
+      "path": "./apps/dev-rxio-react-e2e"
     },
     {
-      "path": "./apps/dev-rx-vue-e2e"
+      "path": "./apps/dev-rxio-vue-e2e"
     },
     {
-      "path": "./apps/dev-rx-react"
+      "path": "./apps/dev-rxio-react"
     },
     {
-      "path": "./apps/dev-rx-vue"
+      "path": "./apps/dev-rxio-vue"
     },
     {
-      "path": "./packages/rx-adapter-encrypted"
+      "path": "./packages/rxio-adapter-encrypted"
     },
     {
-      "path": "./apps/dev-rx-electron-e2e"
+      "path": "./apps/dev-rxio-electron-e2e"
     },
     {
-      "path": "./packages/rx-adapter-miniprogram"
+      "path": "./packages/rxio-adapter-miniprogram"
     },
     {
-      "path": "./packages/rx-taro"
+      "path": "./packages/rxio-taro"
     },
     {
-      "path": "./packages/rx-adapter-electron"
+      "path": "./packages/rxio-adapter-electron"
     },
     {
-      "path": "./apps/dev-rx-tauri-e2e"
+      "path": "./apps/dev-rxio-tauri-e2e"
     },
     {
-      "path": "./packages/rx-adapter-tauri"
+      "path": "./packages/rxio-adapter-tauri"
     },
     {
       "path": "./modules/orbit"
     },
     {
-      "path": "./packages/rx-adapter-http"
+      "path": "./packages/rxio-adapter-http"
     },
     {
       "path": "./modules/rxdb-devtools-panel"
@@ -184,79 +184,79 @@
       "path": "./modules/recipes-domain"
     },
     {
-      "path": "./apps/dev-rx-miniprogram-e2e"
+      "path": "./apps/dev-rxio-miniprogram-e2e"
     },
     {
-      "path": "./apps/dev-rx-miniprogram-douyin-spike"
+      "path": "./apps/dev-rxio-miniprogram-douyin-spike"
     },
     {
-      "path": "./apps/dev-rx-miniprogram-alipay-probe"
+      "path": "./apps/dev-rxio-miniprogram-alipay-probe"
     },
     {
-      "path": "./apps/dev-rx-miniprogram-alipay-probe-e2e"
+      "path": "./apps/dev-rxio-miniprogram-alipay-probe-e2e"
     },
     {
-      "path": "./packages/rx-plugin-working-tree"
+      "path": "./packages/rxio-plugin-working-tree"
     },
     {
-      "path": "./packages/rx-plugin-working-tree-angular"
+      "path": "./packages/rxio-plugin-working-tree-angular"
     },
     {
-      "path": "./packages/rx-plugin-working-tree-react"
+      "path": "./packages/rxio-plugin-working-tree-react"
     },
     {
-      "path": "./packages/rx-plugin-working-tree-vue"
+      "path": "./packages/rxio-plugin-working-tree-vue"
     },
     {
-      "path": "./packages/rx-plugin-querycache"
+      "path": "./packages/rxio-plugin-querycache"
     },
     {
-      "path": "./packages/rx-plugin-history"
+      "path": "./packages/rxio-plugin-history"
     },
     {
-      "path": "./packages/rx-plugin-p2p"
+      "path": "./packages/rxio-plugin-p2p"
     },
     {
-      "path": "./packages/rx-plugin-sync"
+      "path": "./packages/rxio-plugin-sync"
     },
     {
-      "path": "./packages/rx-model-angular"
+      "path": "./packages/rxio-model-angular"
     },
     {
-      "path": "./packages/rx-model"
+      "path": "./packages/rxio-model"
     },
     {
-      "path": "./packages/rx-model-react"
+      "path": "./packages/rxio-model-react"
     },
     {
-      "path": "./packages/rx-model-vue"
+      "path": "./packages/rxio-model-vue"
     },
     {
-      "path": "./packages/rx-plugin-tree"
+      "path": "./packages/rxio-plugin-tree"
     },
     {
-      "path": "./packages/rx-plugin-tree-angular"
+      "path": "./packages/rxio-plugin-tree-angular"
     },
     {
-      "path": "./packages/rx-plugin-tree-react"
+      "path": "./packages/rxio-plugin-tree-react"
     },
     {
-      "path": "./packages/rx-plugin-tree-vue"
+      "path": "./packages/rxio-plugin-tree-vue"
     },
     {
-      "path": "./packages/rx-plugin-board"
+      "path": "./packages/rxio-plugin-board"
     },
     {
-      "path": "./packages/rx-plugin-board-angular"
+      "path": "./packages/rxio-plugin-board-angular"
     },
     {
-      "path": "./packages/rx-plugin-board-react"
+      "path": "./packages/rxio-plugin-board-react"
     },
     {
-      "path": "./packages/rx-plugin-board-vue"
+      "path": "./packages/rxio-plugin-board-vue"
     },
     {
-      "path": "./apps/dev-rx-board"
+      "path": "./apps/dev-rxio-board"
     },
     {
       "path": "./apps/rxdb-admin-template-react-e2e"
@@ -265,37 +265,37 @@
       "path": "./apps/rxdb-admin-template-react"
     },
     {
-      "path": "./packages/rx-i18n"
+      "path": "./packages/rxio-i18n"
     },
     {
-      "path": "./packages/rx-i18n-angular"
+      "path": "./packages/rxio-i18n-angular"
     },
     {
-      "path": "./packages/rx-i18n-react"
+      "path": "./packages/rxio-i18n-react"
     },
     {
-      "path": "./packages/rx-i18n-vue"
+      "path": "./packages/rxio-i18n-vue"
     },
     {
       "path": "./packages/orbit"
     },
     {
-      "path": "./packages/rx-admin"
+      "path": "./packages/rxio-admin"
     },
     {
-      "path": "./packages/rx-admin-angular"
+      "path": "./packages/rxio-admin-angular"
     },
     {
-      "path": "./packages/rx-admin-react"
+      "path": "./packages/rxio-admin-react"
     },
     {
-      "path": "./packages/rx-admin-vue"
+      "path": "./packages/rxio-admin-vue"
     },
     {
-      "path": "./apps/dev-rx-p2p-e2e"
+      "path": "./apps/dev-rxio-p2p-e2e"
     },
     {
-      "path": "./apps/dev-rx-p2p"
+      "path": "./apps/dev-rxio-p2p"
     },
     {
       "path": "./apps/rxdb-admin-template-vue"

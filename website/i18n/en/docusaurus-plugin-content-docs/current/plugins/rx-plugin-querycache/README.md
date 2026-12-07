@@ -1,26 +1,26 @@
-# @aiao/rx-plugin-querycache
+# @aiao/rxio-plugin-querycache
 
-> Implements: [US-025 core plugin extraction](https://github.com/aiao-io/rx/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
+> Implements: [US-025 core plugin extraction](https://github.com/aiao-io/rxio/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
 
 The read engine for `SyncType.QueryCache`: fetch from the remote by `where`, compare `updatedAt` metadata, write results into a local disposable cache, and deduplicate concurrent identical queries.
 
-The `SyncType.QueryCache` value and the primitive contracts adapters implement (`QueryCacheRemoteAdapter` / `QueryCacheLocalAdapter` and so on) stay in `@aiao/rx`; this package provides the read path that consumes those primitives. Applications that do not use this strategy do not install this package, and core does not contain this code.
+The `SyncType.QueryCache` value and the primitive contracts adapters implement (`QueryCacheRemoteAdapter` / `QueryCacheLocalAdapter` and so on) stay in `@aiao/rxio`; this package provides the read path that consumes those primitives. Applications that do not use this strategy do not install this package, and core does not contain this code.
 
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rx-plugin-history @aiao/rx-plugin-sync @aiao/rx-plugin-querycache
+npm install @aiao/rxio @aiao/rxio-plugin-history @aiao/rxio-plugin-sync @aiao/rxio-plugin-querycache
 ```
 
-The QueryCache **write** path depends on the outbound queue provided by `@aiao/rx-plugin-sync`, and the sync plugin declares `inject: ['plugin:history']`. Missing any of the three plugin packages makes `connect()` throw `RxDBMissingPluginError`.
+The QueryCache **write** path depends on the outbound queue provided by `@aiao/rxio-plugin-sync`, and the sync plugin declares `inject: ['plugin:history']`. Missing any of the three plugin packages makes `connect()` throw `RxDBMissingPluginError`.
 
 ## Usage
 
 ```typescript
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxio';
+import { rxDBPluginHistory } from '@aiao/rxio-plugin-history';
+import { rxDBPluginQueryCache } from '@aiao/rxio-plugin-querycache';
+import { rxDBPluginSync } from '@aiao/rxio-plugin-sync';
 
 @Entity({
   name: 'CachedProduct',
@@ -58,8 +58,8 @@ When any `use()` is missing, `connect()` throws `RxDBMissingPluginError` with a 
 - **Reads**: first ask the remote for `(id, updatedAt)` metadata matching the `where`, compare against the local cache, and only re-fetch rows that actually changed; everything else uses the local copy.
 - **Deduplication**: identical queries within `syncStaleTime` (default 1000ms) share one remote fetch; set `0` to disable this memory.
 - **`localCacheFirst`**: when enabled, emit the local copy first and follow up with the refreshed result, trading a first-screen wait for one content update.
-- **Offline**: when the remote is unreachable, reads fall back to the local cache; writes land locally and enter the outbound queue, replayed by `@aiao/rx-plugin-sync`'s write-back path after recovery.
-- **Entity identity**: remote resources and the local cache table are located by `@aiao/rx-plugin-sync`'s `queryCacheEntityIdentifier` (`public` uses the bare entity name, other namespaces are written `namespace:entity`); online reads/writes and offline replay use the same identifier.
+- **Offline**: when the remote is unreachable, reads fall back to the local cache; writes land locally and enter the outbound queue, replayed by `@aiao/rxio-plugin-sync`'s write-back path after recovery.
+- **Entity identity**: remote resources and the local cache table are located by `@aiao/rxio-plugin-sync`'s `queryCacheEntityIdentifier` (`public` uses the bare entity name, other namespaces are written `namespace:entity`); online reads/writes and offline replay use the same identifier.
 - **Write acknowledgment order**: acknowledgments for several writes to the same row may arrive out of order. Cache writes are judged by send order — when a later-sent write (including offline writes) has already landed in the cache, a late acknowledgment is still returned to the caller but no longer written locally. The local cache reflects the last write that was sent; drift caused by the server executing in a different order than sent converges on the next read sync via remote metadata.
 - **The cache is a disposable projection**: cache writes and orphan cleanup do not enter the change log, and do not interact with the versioned write path of `SyncType.Full`. Mixing both entity kinds in one `saveMany()` batch is rejected (`RxDBMixedVersionedCacheTransactionError`); split the batches.
 
@@ -75,7 +75,7 @@ QueryCache pulls land through **raw SQL writes that bypass the repository** (`up
 
 ### The PGlite half's contract differences (US-024)
 
-The two local row-cache backends (`rx-adapter-sqlite-core` and `rx-adapter-pglite`) **judge by their own table DDL rules**, each with its own error class but the same `name` of `'RxDBQueryCacheRowContractError'` and the same message skeleton (cross-backend recognition uses `name`). Two deliberate divergences:
+The two local row-cache backends (`rxio-adapter-sqlite-core` and `rxio-adapter-pglite`) **judge by their own table DDL rules**, each with its own error class but the same `name` of `'RxDBQueryCacheRowContractError'` and the same message skeleton (cross-backend recognition uses `name`). Two deliberate divergences:
 
 | Case                                              | SQLite family                                           | PGlite                                                                |
 | ------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------- |

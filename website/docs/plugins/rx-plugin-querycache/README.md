@@ -1,26 +1,26 @@
-# @aiao/rx-plugin-querycache
+# @aiao/rxio-plugin-querycache
 
-> Implements: [US-025 核心插件化外移](https://github.com/aiao-io/rx/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
+> Implements: [US-025 核心插件化外移](https://github.com/aiao-io/rxio/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
 
 `SyncType.QueryCache` 的读引擎：按 `where` 回源远端、比对 `updatedAt` 元数据、把结果写进本地可丢弃缓存，并在并发相同查询之间去重。
 
-`SyncType.QueryCache` 这个取值、以及适配器要实现的原语契约（`QueryCacheRemoteAdapter` / `QueryCacheLocalAdapter` 等）仍在 `@aiao/rx`；本包提供的是消费这些原语的那条读路径。用不到该策略的应用不装本包，core 里也就不含这段代码。
+`SyncType.QueryCache` 这个取值、以及适配器要实现的原语契约（`QueryCacheRemoteAdapter` / `QueryCacheLocalAdapter` 等）仍在 `@aiao/rxio`；本包提供的是消费这些原语的那条读路径。用不到该策略的应用不装本包，core 里也就不含这段代码。
 
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rx-plugin-history @aiao/rx-plugin-sync @aiao/rx-plugin-querycache
+npm install @aiao/rxio @aiao/rxio-plugin-history @aiao/rxio-plugin-sync @aiao/rxio-plugin-querycache
 ```
 
-QueryCache 的**写**路径靠 `@aiao/rx-plugin-sync` 提供的出站队列，而 sync 插件 `inject: ['plugin:history']`。三个插件包缺任何一个，`connect()` 都会抛 `RxDBMissingPluginError`。
+QueryCache 的**写**路径靠 `@aiao/rxio-plugin-sync` 提供的出站队列，而 sync 插件 `inject: ['plugin:history']`。三个插件包缺任何一个，`connect()` 都会抛 `RxDBMissingPluginError`。
 
 ## 使用
 
 ```typescript
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxio';
+import { rxDBPluginHistory } from '@aiao/rxio-plugin-history';
+import { rxDBPluginQueryCache } from '@aiao/rxio-plugin-querycache';
+import { rxDBPluginSync } from '@aiao/rxio-plugin-sync';
 
 @Entity({
   name: 'CachedProduct',
@@ -58,8 +58,8 @@ rxdb.init();
 - **读**：先按 `where` 向远端要一份 `(id, updatedAt)` 元数据，与本地缓存比对后只回源真正变新的行，其余直接用本地副本。
 - **去重**：`syncStaleTime`（默认 1000ms）内的相同查询共用同一次回源；配 `0` 关闭这层记忆。
 - **`localCacheFirst`**：开启后先发本地副本、回源结果随后补发，用于把首屏等待换成一次内容更新。
-- **离线**：远端不可达时读回落到本地缓存，写落本地并进出站队列，由 `@aiao/rx-plugin-sync` 的写回路径在恢复后重放。
-- **实体标识**：远端资源与本地缓存表按 `@aiao/rx-plugin-sync` 的 `queryCacheEntityIdentifier` 定位（`public` 用裸实体名，其余命名空间写成 `namespace:entity`），在线读写与离线重放用的是同一个。
+- **离线**：远端不可达时读回落到本地缓存，写落本地并进出站队列，由 `@aiao/rxio-plugin-sync` 的写回路径在恢复后重放。
+- **实体标识**：远端资源与本地缓存表按 `@aiao/rxio-plugin-sync` 的 `queryCacheEntityIdentifier` 定位（`public` 用裸实体名，其余命名空间写成 `namespace:entity`），在线读写与离线重放用的是同一个。
 - **写回执次序**：同一行先后几次写的回执可能反序到达。落缓存按发出顺序判定——更晚发出的写（含离线写）已经落过缓存时，迟到的回执照常返回给调用方，但不再写本地。本地以最后发出的那次写为准；服务端实际执行顺序与发出顺序不一致造成的偏差，由下一次读同步按远端元数据收敛。
 - **缓存是可丢弃投影**：写缓存与孤儿清理都不进 changelog，与 `SyncType.Full` 的版本化写路径互不相通。同一批 `saveMany()` 里混入两类实体会被拒绝（`RxDBMixedVersionedCacheTransactionError`），请分批。
 
@@ -75,7 +75,7 @@ QueryCache 的拉取落地是**绕开仓储的裸 SQL 写**（`upsertMany`），
 
 ### PGlite 半边的契约差异（US-024）
 
-两个本地行缓存后端（`rx-adapter-sqlite-core` 与 `rx-adapter-pglite`）的**判据按各自的建表 DDL 规则各自实现**，错误类各有一份但 `name` 同为 `'RxDBQueryCacheRowContractError'`、消息骨架同形（跨后端识别靠 `name`）。两处故意不同的分歧：
+两个本地行缓存后端（`rxio-adapter-sqlite-core` 与 `rxio-adapter-pglite`）的**判据按各自的建表 DDL 规则各自实现**，错误类各有一份但 `name` 同为 `'RxDBQueryCacheRowContractError'`、消息骨架同形（跨后端识别靠 `name`）。两处故意不同的分歧：
 
 | 情形                                   | SQLite 系                                             | PGlite                                             |
 | -------------------------------------- | ----------------------------------------------------- | -------------------------------------------------- |

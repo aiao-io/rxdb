@@ -1,6 +1,6 @@
-# @aiao/rx-plugin-workspace
+# @aiao/rxio-plugin-workspace
 
-`@aiao/rx-plugin-workspace` 是工作区插件，把**尚未入库的 NEW 实体草稿**保存在内存和 IndexedDB 中，并通过 BroadcastChannel 在同源标签页之间同步。刷新或重开页面后草稿自动恢复，可以继续编辑、保存或丢弃。
+`@aiao/rxio-plugin-workspace` 是工作区插件，把**尚未入库的 NEW 实体草稿**保存在内存和 IndexedDB 中，并通过 BroadcastChannel 在同源标签页之间同步。刷新或重开页面后草稿自动恢复，可以继续编辑、保存或丢弃。
 
 ## 当前状态
 
@@ -23,13 +23,13 @@
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rx-plugin-workspace
+npm install @aiao/rxio @aiao/rxio-plugin-workspace
 ```
 
 ## 使用
 
 ```ts
-import { rxDBPluginWorkspace } from '@aiao/rx-plugin-workspace';
+import { rxDBPluginWorkspace } from '@aiao/rxio-plugin-workspace';
 
 // db 已按所选 adapter 的文档完成配置。
 db.use(rxDBPluginWorkspace, { autoSave: true });
@@ -72,6 +72,6 @@ await db.workspace.flush(); // 显式等待 IndexedDB 写入
 
 ## 下一步
 
-- 完整 API 说明见 [API 文档](../../api/rx-plugin-workspace/README.md)
+- 完整 API 说明见 [API 文档](../../api/rxio-plugin-workspace/README.md)
 - 如果你只需要稳定能力，优先使用核心实体与本地适配器
-- 如果你需要文件存储，看 [@aiao/rx-plugin-storage](../rx-plugin-storage/README.md)
+- 如果你需要文件存储，看 [@aiao/rxio-plugin-storage](../rxio-plugin-storage/README.md)

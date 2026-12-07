@@ -1,6 +1,6 @@
-# @aiao/rx-plugin-working-tree
+# @aiao/rxio-plugin-working-tree
 
-`@aiao/rx-plugin-working-tree` adds **a local working tree and commit history** to `@aiao/rx`: "uncommitted changes" and "commit history" become first-class concepts in the database — user edits land in the working tree instead of directly mutating the main data; `status()` / `diff()` view the summary and per-unit changes; `commit()` turns them into one snapshot; `discard()` resets everything; `listCommits()` reads the current branch's commit history; `restore()` moves a historical version's content back into the working tree.
+`@aiao/rxio-plugin-working-tree` adds **a local working tree and commit history** to `@aiao/rxio`: "uncommitted changes" and "commit history" become first-class concepts in the database — user edits land in the working tree instead of directly mutating the main data; `status()` / `diff()` view the summary and per-unit changes; `commit()` turns them into one snapshot; `discard()` resets everything; `listCommits()` reads the current branch's commit history; `restore()` moves a historical version's content back into the working tree.
 
 A database without this package installed costs **zero** — the twelve system tables, write capture, and commit graph encoding all ship with the package; core keeps only the mount/unmount ports and two handoff gates.
 
@@ -17,7 +17,7 @@ A database without this package installed costs **zero** — the twelve system t
 | `restore()`                | Write the content of a reachable historical commit back into the working tree as **new uncommitted changes**; does not move HEAD, does not delete history                                                                                                      |
 | `restoreSession()`         | The current branch's unfinished restore session                                                                                                                                                                                                                |
 | `commits$`                 | Emits `{ commitId, branchId }` once whenever `commit()` **actually wrote a new commit**, for recording/replay and other subscribers to correlate commits                                                                                                       |
-| `switchBranch()`           | Switching branches can require "the current branch must be clean" and "the activation generation must match"; lives on `@aiao/rx-plugin-history`'s `db.versionManager`                                                                                         |
+| `switchBranch()`           | Switching branches can require "the current branch must be clean" and "the activation generation must match"; lives on `@aiao/rxio-plugin-history`'s `db.versionManager`                                                                                         |
 | `checkouts`                | Read-only checkouts: without switching branches or touching the working tree, open the complete data of another branch or a reachable commit on the current branch read-only (see [Read-only checkouts](#read-only-checkouts))                                 |
 | `createBranchFromCommit()` | Create a branch from a commit in the current branch's history: HEAD is that commit, the working tree is empty, no switch; `checkBranchFromCommit()` asks first whether it can be created (see [Create a branch from a commit](#create-a-branch-from-a-commit)) |
 
@@ -29,11 +29,11 @@ These six are not a collection of caveats — they are **six places where people
 
 `db.workingTree.enable()` once, and the whole database runs with working-tree semantics from then on — all entities, all branches. There is no "only `Article` goes through the working tree" and no "enable it only on the `feature` branch".
 
-Enabling leaves a capability watermark row in `rxdb_migration`, and **clients without this plugin refuse to connect to the database from then on** (see "The unclaimed capability guard" below). So this is not a switch you can "turn on to try": once the database is enabled, every client that accesses it must install `@aiao/rx-plugin-working-tree` — including other people's, older versions, and the ones you cannot control. v1 has **no `disable()`**.
+Enabling leaves a capability watermark row in `rxdb_migration`, and **clients without this plugin refuse to connect to the database from then on** (see "The unclaimed capability guard" below). So this is not a switch you can "turn on to try": once the database is enabled, every client that accesses it must install `@aiao/rxio-plugin-working-tree` — including other people's, older versions, and the ones you cannot control. v1 has **no `disable()`**.
 
 ### 2. The working tree ≠ the draft cache; they are different layers and do not replace each other
 
-|                 | Working tree (this package)                                                     | Draft cache (`@aiao/rx-plugin-workspace`)                  |
+|                 | Working tree (this package)                                                     | Draft cache (`@aiao/rxio-plugin-workspace`)                  |
 | --------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | Content         | Changes **already written to the database** but not yet committed as a snapshot | The editor's **not-yet-saved** buffer                      |
 | Storage         | System tables in the main database, participating in transactions               | The plugin's own IndexedDB, **never in the main database** |
@@ -117,7 +117,7 @@ Write capture only covers **the write paths that go through the adapter and the 
 - Another process opening the same SQLite file directly and writing;
 - Another PGlite instance pointed at the same data;
 - Hand-written SQL in DevTools;
-- Any external database handle that bypasses `@aiao/rx`.
+- Any external database handle that bypasses `@aiao/rxio`.
 
 Such writes do not enter the working tree, do not enter history, are not visible to `status()`, and will make the relationship between the working tree and the main data **silently drift**.
 
@@ -128,24 +128,24 @@ That sentence is not a disclaimer footnote — **not pretending to stop somethin
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rx-plugin-working-tree
+npm install @aiao/rxio-plugin-working-tree
 # framework bindings (pick the one you need)
-npm install @aiao/rx-plugin-working-tree-angular
-npm install @aiao/rx-plugin-working-tree-react
-npm install @aiao/rx-plugin-working-tree-vue
+npm install @aiao/rxio-plugin-working-tree-angular
+npm install @aiao/rxio-plugin-working-tree-react
+npm install @aiao/rxio-plugin-working-tree-vue
 ```
 
-Peer dependencies: `@aiao/rx`, `rxjs`; the framework bindings additionally need the matching `@aiao/rx-angular` / `@aiao/rx-react` / `@aiao/rx-vue`.
+Peer dependencies: `@aiao/rxio`, `rxjs`; the framework bindings additionally need the matching `@aiao/rxio-angular` / `@aiao/rxio-react` / `@aiao/rxio-vue`.
 
 :::info `switchBranch()` also needs the history plugin
 
-The `db.versionManager` used by "Preconditions for switching branches" below is **not mounted by this package**, and it is not in core either — `@aiao/rx-plugin-history` mounts it inside the connection epoch (see [Branch management](../../collaboration/branch.md) and [History and sync extraction](../../migration/history-sync-plugins.md)).
+The `db.versionManager` used by "Preconditions for switching branches" below is **not mounted by this package**, and it is not in core either — `@aiao/rxio-plugin-history` mounts it inside the connection epoch (see [Branch management](../../collaboration/branch.md) and [History and sync extraction](../../migration/history-sync-plugins.md)).
 
 Using only the working tree and commits (`status()` / `diff()` / `commit()` / `discard()` / `listCommits()` / `restore()`) does **not** need it;
 to use the two preconditions of `switchBranch()`, install it and `use()` it together:
 
 ```bash npm2yarn
-npm install @aiao/rx-plugin-history
+npm install @aiao/rxio-plugin-history
 ```
 
 Without it, `db.versionManager` is `undefined` — core provides no fallback.
@@ -154,8 +154,8 @@ Without it, `db.versionManager` is `undefined` — core provides no fallback.
 ## Register the plugin
 
 ```typescript
-import { RxDB } from '@aiao/rx';
-import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { RxDB } from '@aiao/rxio';
+import { rxDBPluginWorkingTree } from '@aiao/rxio-plugin-working-tree';
 
 const db = new RxDB(config);
 db.use(rxDBPluginWorkingTree); // ← must run before connect()
@@ -167,7 +167,7 @@ await db.workingTree.enable(); // a migration on an existing database, an idempo
 To use the two `switchBranch()` preconditions, `use()` the history plugin together — it mounts `db.versionManager`, and this package only adds preconditions on top:
 
 ```typescript
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginHistory } from '@aiao/rxio-plugin-history';
 
 db.use(rxDBPluginWorkingTree);
 db.use(rxDBPluginHistory);
@@ -179,7 +179,7 @@ so the host must read its entities, initial rows, and migrations before creating
 and core throws on the spot instead of silently skipping.
 :::
 
-`db.workingTree` is a **non-optional** member, augmented through `declare module '@aiao/rx'`: this entry only exists when the package is installed; without it, `db.workingTree` is a compile error rather than a runtime `undefined`. When the capability is not enabled it still exists, but every method rejects with `commit_capability_disabled`.
+`db.workingTree` is a **non-optional** member, augmented through `declare module '@aiao/rxio'`: this entry only exists when the package is installed; without it, `db.workingTree` is a compile error rather than a runtime `undefined`. When the capability is not enabled it still exists, but every method rejects with `commit_capability_disabled`.
 
 ## Enable the capability
 
@@ -347,7 +347,7 @@ db.workingTree.commits$.subscribe(({ commitId, branchId }) => console.log(branch
 - A subscriber that throws does not affect `commit()`'s return value or other subscribers.
 - Not gated by the capability gate: you can subscribe on a database without commit capability enabled; it just never emits. The stream never `error`s and never `complete`s.
 
-[`@aiao/rx-plugin-replay`](../rx-plugin-replay/README.md) relies on it to write commit markers on the recording timeline.
+[`@aiao/rxio-plugin-replay`](../rxio-plugin-replay/README.md) relies on it to write commit markers on the recording timeline.
 
 ## Restore a historical version
 
@@ -409,7 +409,7 @@ A `conflicted` session is **not** an empty session: it still occupies the unique
 
 ### `db.versionManager.switchBranch(branchId, options?)`
 
-Switching branches lives on `db.versionManager`, not on `db.workingTree` — branches belong to `@aiao/rx-plugin-history`, and the working tree only **adds two optional preconditions** on top.
+Switching branches lives on `db.versionManager`, not on `db.workingTree` — branches belong to `@aiao/rxio-plugin-history`, and the working tree only **adds two optional preconditions** on top.
 
 Therefore every line of this section assumes the history plugin is installed: without `use(rxDBPluginHistory)`, `db.versionManager` is `undefined`, and the error is reported on the line reading that slot — unrelated to the preconditions.
 
@@ -436,7 +436,7 @@ Both fields are **optional**, and **not passing means not passing**: when no con
 **Rejection goes through an exception, not a return value** — exactly the opposite of `commit()` / `restore()`, because at that moment the branch **did not switch at all**, and there is no result to hand to the caller:
 
 ```typescript
-import { WorkingTreeDirtyError } from '@aiao/rx-plugin-working-tree';
+import { WorkingTreeDirtyError } from '@aiao/rxio-plugin-working-tree';
 
 try {
   await db.versionManager.switchBranch('feature', { requireClean: true });
@@ -502,8 +502,8 @@ A snapshot is the data **at build time**, not live; `view.refresh()` rebuilds on
 The snapshot database uses the **same backend** as the main database, each with its own database name. The plugin option `worktrees.adapter` supplies the snapshot instance's adapter factory; the storage location follows the snapshot instance's own `db.config.dbName` (`wt-` plus a hash, one per checkout):
 
 ```typescript
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { RxDBAdapterSqlite } from '@aiao/rxio-adapter-sqlite-wasm';
+import { rxDBPluginTree } from '@aiao/rxio-plugin-tree';
 
 db.use(rxDBPluginWorkingTree, {
   worktrees: {
@@ -536,7 +536,7 @@ await view.close(); // disconnect the read-only instance, delete the snapshot da
 
 | Member            | Description                                                                                                                                                                       |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `view.rxdb`       | The read-only second instance; hand it to each framework's Provider, and existing query hooks and rx-model entity lists work as usual                                             |
+| `view.rxdb`       | The read-only second instance; hand it to each framework's Provider, and existing query hooks and rxio-model entity lists work as usual                                             |
 | `view.entityOf()` | The corresponding class of the main instance's entity class on the snapshot instance (same namespace, same name); throws `incomplete_entities` when the snapshot does not have it |
 | `view.refresh()`  | Rebuild the snapshot against the same target, returning a new view; the old one closes with it                                                                                    |
 | `view.close()`    | Disconnect, delete the snapshot database, revoke the registration                                                                                                                 |
@@ -607,8 +607,8 @@ Branches the main checkout is currently sitting on, or branches already held by 
 - **Graph**: edge tables enter that shadow table set just like nodes; neighbor and path queries only look at that table set. When only one of a node and its edges is in the shadow set (for example the node is QueryCache-synced but the edges are not), graph queries refuse outright. Edge entities inherit `log: false` from their nodes.
 - **Switching branches**: `switchBranch()` switches within the checkout: release the previously held branch, hold the target branch, change that table set over by deltas, and leave the changes on the original branch (GitHub Desktop's "Leave my changes"); the registry row's `branchId` follows. If the target is held by the main checkout or another checkout, it throws `WorktreeBranchHeldError`; a remote branch that is metadata-only locally reports `branch_not_materialized` (switch to it on the main checkout once first). Each table set has its own activation version: switching branches inside a checkout only advances its own, and the commit credentials the main checkout holds stay valid.
 - **Multiple tabs**: each tab mounts its own table set — one can mount the main checkout while another mounts a writable checkout. Entity events carry which table set the write landed on (`tableSetSuffix`, absent for the main table set); after cross-tab forwarding, live queries and full-text search only merge into tabs mounted on the same table set. When one row has a copy in each of two table sets, changing it on one side does not touch the other side's live queries and entity caches.
-- **The draft cache** (`@aiao/rx-plugin-workspace`) is partitioned by checkout: drafts created while mounted on a checkout are only visible on that checkout, and remounting lands them on disk first, then switches to the newly mounted table set's drafts (see the draft cache plugin's documentation). Entity objects obtained before a remount (including unsaved drafts) throw `WorktreeTableSetMismatchError` when saved onto another table set: saved as-is, an entity created on the main checkout would land in the checkout's shadow tables.
-- **Full-text search** (`@aiao/rx-plugin-search`) has one index per table set: `add()` builds and backfills the checkout's table indexes in the same transaction that creates the tables; searches hit the mounted table set, and existing search handles requery automatically after a remount. If the search plugin was not installed when the checkout was created, the first search after mounting builds them. Deleting a checkout deletes its indexes with it.
+- **The draft cache** (`@aiao/rxio-plugin-workspace`) is partitioned by checkout: drafts created while mounted on a checkout are only visible on that checkout, and remounting lands them on disk first, then switches to the newly mounted table set's drafts (see the draft cache plugin's documentation). Entity objects obtained before a remount (including unsaved drafts) throw `WorktreeTableSetMismatchError` when saved onto another table set: saved as-is, an entity created on the main checkout would land in the checkout's shadow tables.
+- **Full-text search** (`@aiao/rxio-plugin-search`) has one index per table set: `add()` builds and backfills the checkout's table indexes in the same transaction that creates the tables; searches hit the mounted table set, and existing search handles requery automatically after a remount. If the search plugin was not installed when the checkout was created, the first search after mounting builds them. Deleting a checkout deletes its indexes with it.
 
 When a plugin needs its own attached objects (such as indexes) per shadow table set, declare `worktreeTableSet` (core's `WorktreeTableSetHooks`): `created(executor, tableSet)` runs in `use()` order, inside the same transaction, after `add()` creates and seeds the tables — a throw rolls back the whole transaction; `fingerprint(tableSet)` returns the shape of the attached objects and joins the checkout's fingerprint — when it changes, mounting the checkout rebuilds the whole set and reruns `created`.
 
@@ -632,14 +632,14 @@ PGlite and the SQLite family (wa-sqlite, sqlite-wasm, sqlite, sqliteai, Electron
 
 ## The unclaimed capability guard
 
-A database that has been `enable()`d leaves a capability watermark row in `rxdb_migration` (`__rxdb_capability__:workingTree:1:@aiao/rx-plugin-working-tree`). **When a client without this package opens the database again, core refuses the connection** and reports the package name to install, verbatim:
+A database that has been `enable()`d leaves a capability watermark row in `rxdb_migration` (`__rxdb_capability__:workingTree:1:@aiao/rxio-plugin-working-tree`). **When a client without this package opens the database again, core refuses the connection** and reports the package name to install, verbatim:
 
 ```
 This database enables an RxDB capability the current process has not claimed; without the matching plugin, writes would not be governed by that capability, so the connection is refused:
-  - workingTree v1 —— install @aiao/rx-plugin-working-tree
+  - workingTree v1 —— install @aiao/rxio-plugin-working-tree
 ```
 
-This guard is the core benefit of extracting this package from core: it replaces the old practice of locking out old clients by raising `RX_SYSTEM_SCHEMA_VERSION`, and it **works for third-party plugins too** — the package name is written into the watermark row by the plugin itself, and core does not need to know it.
+This guard is the core benefit of extracting this package from core: it replaces the old practice of locking out old clients by raising `RXIO_SYSTEM_SCHEMA_VERSION`, and it **works for third-party plugins too** — the package name is written into the watermark row by the plugin itself, and core does not need to know it.
 
 ## System tables
 
@@ -650,7 +650,7 @@ Twelve, in creation order:
 `WorkingTreeMaterializationPage`, `Worktree` (the read-only checkout registry, `rxdb_worktree`), `CommitForkPoint`
 (the commit's fork point, `rxdb_commit_fork_point`). None of them writes a change log.
 
-They enter core's system entity identity set through `registerSystemEntities()`, so `isSystemEntity()` recognizes them — cross-package consumers like `@aiao/rx-adapter-http` will not push them to the remote as integration-side data.
+They enter core's system entity identity set through `registerSystemEntities()`, so `isSystemEntity()` recognizes them — cross-package consumers like `@aiao/rxio-adapter-http` will not push them to the remote as integration-side data.
 
 ## Framework bindings
 
@@ -660,7 +660,7 @@ The three frameworks' `useWorkingTree()` have the **same name, same fields, same
 
 ```typescript
 import { Component } from '@angular/core';
-import { useWorkingTree } from '@aiao/rx-plugin-working-tree-angular';
+import { useWorkingTree } from '@aiao/rxio-plugin-working-tree-angular';
 
 @Component({
   selector: 'app-commit-bar',
@@ -704,7 +704,7 @@ export class CommitBar {
 ### React
 
 ```tsx
-import { useWorkingTree } from '@aiao/rx-plugin-working-tree-react';
+import { useWorkingTree } from '@aiao/rxio-plugin-working-tree-react';
 
 export function CommitBar() {
   const tree = useWorkingTree();
@@ -742,7 +742,7 @@ export function CommitBar() {
 
 ```vue
 <script lang="ts" setup>
-import { useWorkingTree } from '@aiao/rx-plugin-working-tree-vue';
+import { useWorkingTree } from '@aiao/rxio-plugin-working-tree-vue';
 
 const tree = useWorkingTree();
 
@@ -810,8 +810,8 @@ The error state keeps the `error` (the `Error` instance passed through untouched
 - Rejections of `commit()` / `discard()` / `restore()` / `checkBranchFromCommit()` / `createBranchFromCommit()` go through return values (`result.ok === false`), not exceptions; `switchBranch()` rejections go through **exceptions**.
 - `createBranchFromCommit()` does not switch and does not re-read `status()`: the current branch's working tree has not moved by one cell, and the `switchBranch()` that switches over re-reads.
 - After `enable()` / `discard()` / `restore()` / `switchBranch()` succeed, `status()` is re-read once automatically — the summary `switchBranch()` re-reads belongs to **another** branch.
-- `switchBranch()` lives on the history plugin (`@aiao/rx-plugin-history`)'s `versionManager`, not on `workingTree`, so the three framework entry points take the whole `RxDB`, not just `db.workingTree`.
-- Types and error classes are always imported directly from `@aiao/rx-plugin-working-tree`; the binding packages **do not redefine and do not re-export** them.
+- `switchBranch()` lives on the history plugin (`@aiao/rxio-plugin-history`)'s `versionManager`, not on `workingTree`, so the three framework entry points take the whole `RxDB`, not just `db.workingTree`.
+- Types and error classes are always imported directly from `@aiao/rxio-plugin-working-tree`; the binding packages **do not redefine and do not re-export** them.
 
 ### Checkouts: `useWorktrees()`
 
@@ -835,7 +835,7 @@ There is also `mounted`: the table set this instance is currently mounted on (`d
 - After a remount, `useWorkingTree()`'s fourteen cells **do not re-read on their own** (it has no change stream, see above). Components that must follow the switch subscribe to `mounted` and re-read: React `useEffect(() => …, [worktrees.mounted])`, Angular `effect()` reading `worktrees.mounted()`, Vue `watch(worktrees.mounted, …)`, skipping the first initial value.
 - `mounted` takes its initial value from the stream, and throws if the stream has not delivered the current table set when subscribed; Angular unsubscribes at injector destruction, Vue at scope destruction, React at unmount. Vue's `useWorktrees()` must be called in `setup()` or an `effectScope`.
 
-The view obtained from opening a read-only checkout hands `view.rxdb` to each framework's existing Provider, and the query hooks and rx-model entity lists inside work as usual (on a read-only instance, lists render no write controls):
+The view obtained from opening a read-only checkout hands `view.rxdb` to each framework's existing Provider, and the query hooks and rxio-model entity lists inside work as usual (on a read-only instance, lists render no write controls):
 
 - React: `<RxDBProvider db={view.rxdb}>…</RxDBProvider>`
 - Vue: `provideRxDB(view.rxdb)` in a child component; keep the view in a `shallowRef` — an RxDB instance's private fields cannot survive a deep reactive proxy
@@ -860,7 +860,7 @@ The view obtained from opening a read-only checkout hands `view.rxdb` to each fr
 
 ## Conformance suite
 
-`@aiao/rx-plugin-working-tree/testing` exports a cross-backend conformance suite (capture + commit + worktree), and the six adapter packages (electron / sqlite / sqlite-wasm / pglite / sqliteai / wa-sqlite) each pull three suites. When adding an adapter, wire up these three to earn the cross-backend guarantee "capture misses nothing, commits are correct, and read-only checkouts match what switching reads".
+`@aiao/rxio-plugin-working-tree/testing` exports a cross-backend conformance suite (capture + commit + worktree), and the six adapter packages (electron / sqlite / sqlite-wasm / pglite / sqliteai / wa-sqlite) each pull three suites. When adding an adapter, wire up these three to earn the cross-backend guarantee "capture misses nothing, commits are correct, and read-only checkouts match what switching reads".
 
 The read-only checkout suite's context has one more optional item than the other two: `createDatabaseWithPersistentSnapshots` — only the "a persistent-owned checkout reopens as-is after release" case requires the snapshot database on persistent storage. For backends where a snapshot database on persistent storage is expensive (for example, OPFS can only open in a dedicated Worker, one Worker per snapshot database), give `createDatabase` an in-memory-tier snapshot and this item a persistent-tier one; without it, `createDatabase` is used, in which case its snapshot database must land on persistent storage.
 
@@ -868,4 +868,4 @@ The read-only checkout suite's context has one more optional item than the other
 
 - [Data collaboration](../../collaboration/README.md) — the workflow view of branches, sync, and undo/redo
 - [Versioning and API stability policy](../../versioning.md)
-- API reference: `api/rx-plugin-working-tree` (this package), `api/rx-plugin-working-tree-angular` / `-react` / `-vue` (the binding packages)
+- API reference: `api/rxio-plugin-working-tree` (this package), `api/rxio-plugin-working-tree-angular` / `-react` / `-vue` (the binding packages)

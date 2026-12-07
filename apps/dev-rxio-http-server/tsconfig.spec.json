@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/apps/dev-rxio-http-server/spec",
+    "types": ["node", "vitest/globals", "vitest/importMeta", "vitest"]
+  },
+  "extends": "./tsconfig.json",
+  "files": [],
+  "include": ["vite.config.mts", "src/**/*.ts"],
+  "references": [
+    {
+      "path": "../../modules/recipes-domain/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-adapter-pglite/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-adapter-electron/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-adapter-http/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-history/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-querycache/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-sync/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-i18n/tsconfig.lib.json"
+    }
+  ]
+}

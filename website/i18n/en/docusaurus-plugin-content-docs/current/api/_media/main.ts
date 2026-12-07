@@ -1,6 +1,6 @@
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxio';
+import { RxDBAdapterPGlite } from '@aiao/rxio-adapter-pglite';
+import { rxDBPluginHistory } from '@aiao/rxio-plugin-history';
 import assert from 'node:assert/strict';
 
 @Entity({

@@ -23,9 +23,9 @@
 
 | 框架    | 核心包             |
 | ------- | ------------------ |
-| Angular | `@aiao/rx-angular` |
-| React   | `@aiao/rx-react`   |
-| Vue     | `@aiao/rx-vue`     |
+| Angular | `@aiao/rxio-angular` |
+| React   | `@aiao/rxio-react`   |
+| Vue     | `@aiao/rxio-vue`     |
 
 ## 建议阅读顺序
 

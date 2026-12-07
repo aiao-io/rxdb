@@ -1,4 +1,4 @@
-import type { MessageCatalog } from '@aiao/rx-i18n';
+import type { MessageCatalog } from '@aiao/rxio-i18n';
 
 /** Headless 实体演示页的简体中文文案目录。 */
 export const headlessZhMessages = {

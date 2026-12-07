@@ -90,9 +90,9 @@ async function createHarness(t) {
   await cp(join(repoRoot, 'docker', 'sql'), join(dockerDir, 'sql'), { recursive: true });
   // init-db.sh 在 docker/sql 之外还加载三个 demo 自带的 SQL
   for (const demoSql of [
-    ['apps', 'dev-rx-p2p', 'supabase', 'p2p-schema.sql'],
-    ['apps', 'dev-rx-supabase', 'supabase', 'catalog-demo.sql'],
-    ['apps', 'dev-rx-supabase', 'supabase', 'orders-demo.sql']
+    ['apps', 'dev-rxio-p2p', 'supabase', 'p2p-schema.sql'],
+    ['apps', 'dev-rxio-supabase', 'supabase', 'catalog-demo.sql'],
+    ['apps', 'dev-rxio-supabase', 'supabase', 'orders-demo.sql']
   ]) {
     const target = join(root, ...demoSql);
     await mkdir(dirname(target), { recursive: true });

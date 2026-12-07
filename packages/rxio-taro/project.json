@@ -1,0 +1,22 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "rxio-taro",
+  "projectType": "library",
+  "sourceRoot": "packages/rxio-taro/src",
+  "tags": ["js-lib"],
+  "targets": {
+    "typecheck": {
+      "dependsOn": ["build", "^typecheck"]
+    },
+    "lint": {
+      "options": {
+        "command": "eslint . --max-warnings=0"
+      }
+    },
+    "build": {
+      "options": {
+        "command": "vite build && node ../../scripts/audit/package-api-docs.mjs ."
+      }
+    }
+  }
+}

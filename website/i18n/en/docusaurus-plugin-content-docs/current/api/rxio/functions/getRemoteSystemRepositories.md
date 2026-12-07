@@ -1,0 +1,31 @@
+# getRemoteSystemRepositories()
+
+```ts
+function getRemoteSystemRepositories(
+  rxdb,
+  until?
+): Promise<{
+  adapter: RemoteRxDBAdapter;
+  branchRepository: RemoteRxDBBranchRepository;
+  changeRepository: RemoteRxDBChangeRepository;
+}>;
+```
+
+Defined in: [rxio/src/system/system-repositories.ts:127](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/system-repositories.ts#L127)
+
+取远端适配器上的系统表仓库。
+
+## Parameters
+
+| Parameter | Type                              | Description                                                                                        |
+| --------- | --------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `rxdb`    | [`RxDB`](/api/rxio/classes/RxDB.md) | RxDB 实例                                                                                          |
+| `until?`  | `Observable`&lt;`unknown`&gt;     | 可选：发出时放弃等待并抛 [RxDBError](/api/rxio/classes/RxDBError.md)（例如调用方的连接纪元已经结束） |
+
+## Returns
+
+`Promise`&lt;\{
+`adapter`: [`RemoteRxDBAdapter`](/api/rxio/type-aliases/RemoteRxDBAdapter.md);
+`branchRepository`: [`RemoteRxDBBranchRepository`](/api/rxio/interfaces/RemoteRxDBBranchRepository.md);
+`changeRepository`: [`RemoteRxDBChangeRepository`](/api/rxio/interfaces/RemoteRxDBChangeRepository.md);
+\}&gt;

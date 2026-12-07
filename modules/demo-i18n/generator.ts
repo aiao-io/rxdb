@@ -1,4 +1,4 @@
-import type { MessageCatalog } from '@aiao/rx-i18n';
+import type { MessageCatalog } from '@aiao/rxio-i18n';
 
 /** 代码生成器演示页的简体中文文案目录。 */
 export const generatorZhMessages = {

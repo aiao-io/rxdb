@@ -22,7 +22,7 @@ export {
   type DevToolsRelayFrame
 } from './relay';
 export {
-  RX_DEVTOOLS_MESSAGE,
+  RXIO_DEVTOOLS_MESSAGE,
   isDevToolsMessage,
   type DevToolsMessage,
   type ExtensionMessageType,

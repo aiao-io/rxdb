@@ -7,8 +7,8 @@ import {
   type DeepPartial,
   type PreferenceExtension,
   type StorageLike
-} from '@aiao/rx-admin';
-import { resolveUiLocale } from '@aiao/rx-i18n';
+} from '@aiao/rxio-admin';
+import { resolveUiLocale } from '@aiao/rxio-i18n';
 import type { Component as AdminIcon } from 'vue';
 import { appConfig, type AppConfig } from '../app-config';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';

@@ -1,0 +1,18 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "// targets": "to see all targets run: nx show project dev-rxio-react --web",
+  "name": "dev-rxio-react",
+  "projectType": "application",
+  "sourceRoot": "apps/dev-rxio-react/src",
+  "tags": ["react-app"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{projectRoot}/dist"],
+      "options": {
+        "cwd": "apps/dev-rxio-react",
+        "command": "node ../../node_modules/vite/bin/vite.js build"
+      }
+    }
+  }
+}

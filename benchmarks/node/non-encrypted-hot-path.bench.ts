@@ -24,10 +24,10 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { EncryptedUser } from '@aiao/rx-test/encrypted';
-import { Todo } from '@aiao/rx-test/entities';
+import { RxDB, SyncType } from '@aiao/rxio';
+import { RxDBAdapterPGlite } from '@aiao/rxio-adapter-pglite';
+import { EncryptedUser } from '@aiao/rxio-test/encrypted';
+import { Todo } from '@aiao/rxio-test/entities';
 import { firstValueFrom } from 'rxjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));

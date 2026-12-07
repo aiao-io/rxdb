@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useI18n } from '@aiao/rx-i18n-vue';
-import { useRxDB } from '@aiao/rx-vue';
+import { useI18n } from '@aiao/rxio-i18n-vue';
+import { useRxDB } from '@aiao/rxio-vue';
 import { watchEffect } from 'vue';
 import { RouterView, useRoute, useRouter } from 'vue-router';
 import { visibleEntityEntries } from '../entities/entity-registry';

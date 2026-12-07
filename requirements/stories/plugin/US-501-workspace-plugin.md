@@ -54,25 +54,25 @@ tags: [plugin, workspace, draft-recovery]
 
 ## 后续清理
 
-- `stagedChange()` / `unstageChange()` / `commit()` / `stagedCount` 与 `WorkspaceCacheEntry.staged`（早期 Git 式暂存流程）在 `v0.0.24` 的公开表面中已不存在，见 [包 README](../../../packages/rx-plugin-workspace/README.md)。
+- `stagedChange()` / `unstageChange()` / `commit()` / `stagedCount` 与 `WorkspaceCacheEntry.staged`（早期 Git 式暂存流程）在 `v0.0.24` 的公开表面中已不存在，见 [包 README](../../../packages/rxio-plugin-workspace/README.md)。
 
 ## 实现文件
 
-- `packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts` — 插件实现与 `rxDBPluginWorkspace` factory
-- `packages/rx-plugin-workspace/src/index.ts` — 公开导出（factory + `RxDBPluginWorkspaceOptions` / `WorkspaceCacheEntry` / `WorkspaceCacheId` / `WorkspaceCorruptedEntry` / `WorkspaceFlushError`）
-- `packages/rx-plugin-workspace/src/workspace-store.ts` — `createWorkspaceStore`，可显式关闭的 IndexedDB 连接持有者
+- `packages/rxio-plugin-workspace/src/RxDBPluginWorkspace.ts` — 插件实现与 `rxDBPluginWorkspace` factory
+- `packages/rxio-plugin-workspace/src/index.ts` — 公开导出（factory + `RxDBPluginWorkspaceOptions` / `WorkspaceCacheEntry` / `WorkspaceCacheId` / `WorkspaceCorruptedEntry` / `WorkspaceFlushError`）
+- `packages/rxio-plugin-workspace/src/workspace-store.ts` — `createWorkspaceStore`，可显式关闭的 IndexedDB 连接持有者
 
 ### 演示用例
 
-- `apps/dev-rx-angular/src/app/pages/workspace/workspace.page.ts`
-- `apps/dev-rx-react/src/app/pages/workspace.tsx`
-- `apps/dev-rx-vue/src/pages/WorkspacePage.vue`
+- `apps/dev-rxio-angular/src/app/pages/workspace/workspace.page.ts`
+- `apps/dev-rxio-react/src/app/pages/workspace.tsx`
+- `apps/dev-rxio-vue/src/pages/WorkspacePage.vue`
 
 ## 测试文件
 
-- `packages/rx-plugin-workspace/src/__tests__/RxDBPluginWorkspace.spec.ts` — 事件处理、草稿缓存、flush、安装与生命周期、跨标签页同步
+- `packages/rxio-plugin-workspace/src/__tests__/RxDBPluginWorkspace.spec.ts` — 事件处理、草稿缓存、flush、安装与生命周期、跨标签页同步
 
 ## 参考
 
-- [包 README](../../../packages/rx-plugin-workspace/README.md)
-- [网站文档: Workspace 插件](../../../website/docs/plugins/rx-plugin-workspace/README.md)
+- [包 README](../../../packages/rxio-plugin-workspace/README.md)
+- [网站文档: Workspace 插件](../../../website/docs/plugins/rxio-plugin-workspace/README.md)

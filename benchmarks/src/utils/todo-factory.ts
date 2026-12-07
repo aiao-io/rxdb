@@ -1,4 +1,4 @@
-import { Todo } from '@aiao/rx-test/entities';
+import { Todo } from '@aiao/rxio-test/entities';
 
 /**
  * 生成测试用的 Todo 实体数组

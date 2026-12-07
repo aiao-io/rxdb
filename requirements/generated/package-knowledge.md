@@ -15,88 +15,88 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Rx
 | @aiao/code-editor-angular | binding |  | browser | angular |
 | @aiao/code-editor-react | binding |  | browser | react |
 | @aiao/code-editor-vue | binding |  | browser | vue |
-| @aiao/rx | core |  | browser, node, electron, tauri, miniprogram |  |
-| @aiao/rx-adapter-electron | backend | local | electron |  |
-| @aiao/rx-adapter-encrypted | capability |  | browser, node, electron, tauri |  |
-| @aiao/rx-adapter-http | backend | remote | browser, node |  |
-| @aiao/rx-adapter-miniprogram | backend | local | miniprogram |  |
-| @aiao/rx-adapter-pglite | backend | local | browser, node |  |
-| @aiao/rx-adapter-sqlite | backend | local | browser |  |
-| @aiao/rx-adapter-sqlite-core | shared-impl |  | browser, node, electron, tauri, miniprogram |  |
-| @aiao/rx-adapter-sqlite-wasm | backend | local | browser |  |
-| @aiao/rx-adapter-sqliteai | backend | local | browser |  |
-| @aiao/rx-adapter-supabase | backend | remote | browser, node |  |
-| @aiao/rx-adapter-tauri | backend | local | tauri |  |
-| @aiao/rx-adapter-wa-sqlite | backend | local | browser |  |
-| @aiao/rx-angular | binding |  | browser | angular |
-| @aiao/rx-client-generator | tool |  | node |  |
-| @aiao/rx-devtools | tool |  | browser |  |
-| @aiao/rx-model | model |  | browser, node |  |
-| @aiao/rx-model-angular | binding |  | browser | angular |
-| @aiao/rx-model-react | binding |  | browser | react |
-| @aiao/rx-model-vue | binding |  | browser | vue |
-| @aiao/rx-plugin-graph | plugin |  | browser, node |  |
-| @aiao/rx-plugin-history | plugin |  | browser, node |  |
-| @aiao/rx-plugin-querycache | plugin |  | browser, node |  |
-| @aiao/rx-plugin-replay | plugin |  | browser, node |  |
-| @aiao/rx-plugin-replay-angular | binding |  | browser | angular |
-| @aiao/rx-plugin-replay-react | binding |  | browser | react |
-| @aiao/rx-plugin-replay-vue | binding |  | browser | vue |
-| @aiao/rx-plugin-search | plugin |  | browser, node |  |
-| @aiao/rx-plugin-search-angular | binding |  | browser | angular |
-| @aiao/rx-plugin-search-react | binding |  | browser | react |
-| @aiao/rx-plugin-search-vue | binding |  | browser | vue |
-| @aiao/rx-plugin-storage | plugin |  | browser, node |  |
-| @aiao/rx-plugin-sync | plugin |  | browser, node |  |
-| @aiao/rx-plugin-tree | plugin |  | browser, node |  |
-| @aiao/rx-plugin-tree-angular | binding |  | browser | angular |
-| @aiao/rx-plugin-tree-react | binding |  | browser | react |
-| @aiao/rx-plugin-tree-vue | binding |  | browser | vue |
-| @aiao/rx-plugin-working-tree | plugin |  | browser, node |  |
-| @aiao/rx-plugin-working-tree-angular | binding |  | browser | angular |
-| @aiao/rx-plugin-working-tree-react | binding |  | browser | react |
-| @aiao/rx-plugin-working-tree-vue | binding |  | browser | vue |
-| @aiao/rx-plugin-workspace | plugin |  | browser |  |
-| @aiao/rx-react | binding |  | browser | react |
-| @aiao/rx-taro | tool |  | node, miniprogram |  |
-| @aiao/rx-test | tool |  | browser, node |  |
-| @aiao/rx-vue | binding |  | browser | vue |
+| @aiao/rxio | core |  | browser, node, electron, tauri, miniprogram |  |
+| @aiao/rxio-adapter-electron | backend | local | electron |  |
+| @aiao/rxio-adapter-encrypted | capability |  | browser, node, electron, tauri |  |
+| @aiao/rxio-adapter-http | backend | remote | browser, node |  |
+| @aiao/rxio-adapter-miniprogram | backend | local | miniprogram |  |
+| @aiao/rxio-adapter-pglite | backend | local | browser, node |  |
+| @aiao/rxio-adapter-sqlite | backend | local | browser |  |
+| @aiao/rxio-adapter-sqlite-core | shared-impl |  | browser, node, electron, tauri, miniprogram |  |
+| @aiao/rxio-adapter-sqlite-wasm | backend | local | browser |  |
+| @aiao/rxio-adapter-sqliteai | backend | local | browser |  |
+| @aiao/rxio-adapter-supabase | backend | remote | browser, node |  |
+| @aiao/rxio-adapter-tauri | backend | local | tauri |  |
+| @aiao/rxio-adapter-wa-sqlite | backend | local | browser |  |
+| @aiao/rxio-angular | binding |  | browser | angular |
+| @aiao/rxio-client-generator | tool |  | node |  |
+| @aiao/rxio-devtools | tool |  | browser |  |
+| @aiao/rxio-model | model |  | browser, node |  |
+| @aiao/rxio-model-angular | binding |  | browser | angular |
+| @aiao/rxio-model-react | binding |  | browser | react |
+| @aiao/rxio-model-vue | binding |  | browser | vue |
+| @aiao/rxio-plugin-graph | plugin |  | browser, node |  |
+| @aiao/rxio-plugin-history | plugin |  | browser, node |  |
+| @aiao/rxio-plugin-querycache | plugin |  | browser, node |  |
+| @aiao/rxio-plugin-replay | plugin |  | browser, node |  |
+| @aiao/rxio-plugin-replay-angular | binding |  | browser | angular |
+| @aiao/rxio-plugin-replay-react | binding |  | browser | react |
+| @aiao/rxio-plugin-replay-vue | binding |  | browser | vue |
+| @aiao/rxio-plugin-search | plugin |  | browser, node |  |
+| @aiao/rxio-plugin-search-angular | binding |  | browser | angular |
+| @aiao/rxio-plugin-search-react | binding |  | browser | react |
+| @aiao/rxio-plugin-search-vue | binding |  | browser | vue |
+| @aiao/rxio-plugin-storage | plugin |  | browser, node |  |
+| @aiao/rxio-plugin-sync | plugin |  | browser, node |  |
+| @aiao/rxio-plugin-tree | plugin |  | browser, node |  |
+| @aiao/rxio-plugin-tree-angular | binding |  | browser | angular |
+| @aiao/rxio-plugin-tree-react | binding |  | browser | react |
+| @aiao/rxio-plugin-tree-vue | binding |  | browser | vue |
+| @aiao/rxio-plugin-working-tree | plugin |  | browser, node |  |
+| @aiao/rxio-plugin-working-tree-angular | binding |  | browser | angular |
+| @aiao/rxio-plugin-working-tree-react | binding |  | browser | react |
+| @aiao/rxio-plugin-working-tree-vue | binding |  | browser | vue |
+| @aiao/rxio-plugin-workspace | plugin |  | browser |  |
+| @aiao/rxio-react | binding |  | browser | react |
+| @aiao/rxio-taro | tool |  | node, miniprogram |  |
+| @aiao/rxio-test | tool |  | browser, node |  |
+| @aiao/rxio-vue | binding |  | browser | vue |
 | @aiao/utils | standalone |  | browser, node, electron, tauri, miniprogram |  |
 
 ## 组合情景
 
 ### angular
 
-必需包：@aiao/rx、@aiao/rx-adapter-wa-sqlite、@aiao/rx-angular
+必需包：@aiao/rxio、@aiao/rxio-adapter-wa-sqlite、@aiao/rxio-angular
 
 插件（顺序不限）：无
 
 槽位：{
-  "local": "@aiao/rx-adapter-wa-sqlite"
+  "local": "@aiao/rxio-adapter-wa-sqlite"
 }
 
 时序：use-before-connect
 
 ### react
 
-必需包：@aiao/rx、@aiao/rx-adapter-wa-sqlite、@aiao/rx-react
+必需包：@aiao/rxio、@aiao/rxio-adapter-wa-sqlite、@aiao/rxio-react
 
 插件（顺序不限）：无
 
 槽位：{
-  "local": "@aiao/rx-adapter-wa-sqlite"
+  "local": "@aiao/rxio-adapter-wa-sqlite"
 }
 
 时序：use-before-connect
 
 ### vue
 
-必需包：@aiao/rx、@aiao/rx-adapter-wa-sqlite、@aiao/rx-vue
+必需包：@aiao/rxio、@aiao/rxio-adapter-wa-sqlite、@aiao/rxio-vue
 
 插件（顺序不限）：无
 
 槽位：{
-  "local": "@aiao/rx-adapter-wa-sqlite"
+  "local": "@aiao/rxio-adapter-wa-sqlite"
 }
 
 时序：use-before-connect
@@ -113,62 +113,62 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Rx
 
 ### 图插件
 
-必需包：@aiao/rx、@aiao/rx-adapter-wa-sqlite、@aiao/rx-plugin-graph
+必需包：@aiao/rxio、@aiao/rxio-adapter-wa-sqlite、@aiao/rxio-plugin-graph
 
 插件（顺序不限）：rxDBPluginGraph
 
 槽位：{
-  "local": "@aiao/rx-adapter-wa-sqlite"
+  "local": "@aiao/rxio-adapter-wa-sqlite"
 }
 
 时序：use-before-init
 
 ### HTTP QueryCache
 
-必需包：@aiao/rx、@aiao/rx-adapter-http、@aiao/rx-adapter-wa-sqlite、@aiao/rx-plugin-history、@aiao/rx-plugin-querycache、@aiao/rx-plugin-sync
+必需包：@aiao/rxio、@aiao/rxio-adapter-http、@aiao/rxio-adapter-wa-sqlite、@aiao/rxio-plugin-history、@aiao/rxio-plugin-querycache、@aiao/rxio-plugin-sync
 
 插件（顺序不限）：rxDBPluginHistory、rxDBPluginQueryCache、rxDBPluginSync
 
 槽位：{
-  "local": "@aiao/rx-adapter-wa-sqlite",
-  "remote": "@aiao/rx-adapter-http"
+  "local": "@aiao/rxio-adapter-wa-sqlite",
+  "remote": "@aiao/rxio-adapter-http"
 }
 
 时序：use-before-connect
 
 ### 纯本地
 
-必需包：@aiao/rx、@aiao/rx-adapter-pglite
+必需包：@aiao/rxio、@aiao/rxio-adapter-pglite
 
 插件（顺序不限）：无
 
 槽位：{
-  "local": "@aiao/rx-adapter-pglite"
+  "local": "@aiao/rxio-adapter-pglite"
 }
 
 时序：use-before-connect
 
 ### 双向同步
 
-必需包：@aiao/rx、@aiao/rx-adapter-supabase、@aiao/rx-adapter-wa-sqlite、@aiao/rx-plugin-history、@aiao/rx-plugin-sync
+必需包：@aiao/rxio、@aiao/rxio-adapter-supabase、@aiao/rxio-adapter-wa-sqlite、@aiao/rxio-plugin-history、@aiao/rxio-plugin-sync
 
 插件（顺序不限）：rxDBPluginHistory、rxDBPluginSync
 
 槽位：{
-  "local": "@aiao/rx-adapter-wa-sqlite",
-  "remote": "@aiao/rx-adapter-supabase"
+  "local": "@aiao/rxio-adapter-wa-sqlite",
+  "remote": "@aiao/rxio-adapter-supabase"
 }
 
 时序：use-before-connect
 
 ### 树插件
 
-必需包：@aiao/rx、@aiao/rx-adapter-wa-sqlite、@aiao/rx-plugin-tree
+必需包：@aiao/rxio、@aiao/rxio-adapter-wa-sqlite、@aiao/rxio-plugin-tree
 
 插件（顺序不限）：rxDBPluginTree
 
 槽位：{
-  "local": "@aiao/rx-adapter-wa-sqlite"
+  "local": "@aiao/rxio-adapter-wa-sqlite"
 }
 
 时序：use-before-init
@@ -179,7 +179,7 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Rx
 下方开发依赖包含 TypeScript、Node 与 PGlite 公共声明所需的 Emscripten 类型。执行 `tsc` 后用 `node` 运行输出文件。
 
 ```sh
-pnpm add @aiao/rx@^0.0.28 @aiao/rx-adapter-pglite@^0.0.28 @aiao/rx-plugin-history@^0.0.28
+pnpm add @aiao/rxio@^0.0.28 @aiao/rxio-adapter-pglite@^0.0.28 @aiao/rxio-plugin-history@^0.0.28
 pnpm add -D typescript@~6.0.3 @types/node@^26.6.11 @types/emscripten@^1.41.6
 ```
 
@@ -199,9 +199,9 @@ pnpm add -D typescript@~6.0.3 @types/node@^26.6.11 @types/emscripten@^1.41.6
 ```
 
 ```ts
-import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rxio';
+import { RxDBAdapterPGlite } from '@aiao/rxio-adapter-pglite';
+import { rxDBPluginHistory } from '@aiao/rxio-plugin-history';
 import assert from 'node:assert/strict';
 
 @Entity({

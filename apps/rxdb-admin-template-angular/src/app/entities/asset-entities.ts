@@ -1,4 +1,4 @@
-import { Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rx';
+import { Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rxio';
 
 /**
  * 工作台预置的轻量资产数据场景：分类 → 资产 → 维护记录。

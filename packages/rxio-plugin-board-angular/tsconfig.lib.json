@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "emitDeclarationOnly": false,
+    "outDir": "../../dist/out-tsc/rxio-plugin-board-angular/lib",
+    "declaration": true,
+    "declarationMap": true,
+    "types": [],
+    "rootDir": "."
+  },
+  "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"],
+  "extends": "./tsconfig.json",
+  "include": ["src/**/*.ts"],
+  "references": [
+    {
+      "path": "../rxio-plugin-history/tsconfig.lib.json"
+    },
+    {
+      "path": "../rxio-adapter-pglite/tsconfig.lib.json"
+    },
+    {
+      "path": "../rxio-plugin-board/tsconfig.lib.json"
+    },
+    {
+      "path": "../rxio/tsconfig.lib.json"
+    }
+  ]
+}

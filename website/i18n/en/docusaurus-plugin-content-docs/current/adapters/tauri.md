@@ -1,38 +1,38 @@
 # Tauri adapter
 
-`@aiao/rx-adapter-tauri` lands data in **real SQLite files inside the Tauri app's private directory**: data is read and written directly by the Rust side using `rusqlite`, and the WebView only sends protocol requests through `invoke` / `listen` — so it gets neither file system handles nor physical paths, and the app does **not** need to be granted any `sql` / `fs` / `shell` plugin permissions.
+`@aiao/rxio-adapter-tauri` lands data in **real SQLite files inside the Tauri app's private directory**: data is read and written directly by the Rust side using `rusqlite`, and the WebView only sends protocol requests through `invoke` / `listen` — so it gets neither file system handles nor physical paths, and the app does **not** need to be granted any `sql` / `fs` / `shell` plugin permissions.
 
 ## Positioning
 
 From npm, this package is **only the WebView side**: `createTauriHostTransport` is a pipe connecting `invoke` / `listen` to the protocol, plus `RxDBAdapterTauri` the adapter itself (with JSON tag codec). The `rusqlite` host that actually opens the database on the other end of the pipe is a Rust crate shipped with the app binary — npm cannot install it.
 
-The protocol, renderer client, storage union, and error types **share one implementation with the Electron side** (in `@aiao/rx-adapter-sqlite-core/desktop-host`); the only difference is whether the privileged side is Rust or `node:sqlite`. Queries, transactions, and branch switching all come from `@aiao/rx-adapter-sqlite-core`, with the same semantics as wa-sqlite / sqlite-wasm.
+The protocol, renderer client, storage union, and error types **share one implementation with the Electron side** (in `@aiao/rxio-adapter-sqlite-core/desktop-host`); the only difference is whether the privileged side is Rust or `node:sqlite`. Queries, transactions, and branch switching all come from `@aiao/rxio-adapter-sqlite-core`, with the same semantics as wa-sqlite / sqlite-wasm.
 
 :::warning Rust host: the same project, but not distributed via npm
 
-The host crate lives in [`rust/`](https://github.com/aiao-io/rx/tree/main/packages/rx-adapter-tauri/rust) under this package's directory (crate name `aiao-rx-tauri`) — the two ends of the wire protocol live in the same project; changing one always sees the other.
+The host crate lives in [`rust/`](https://github.com/aiao-io/rxio/tree/main/packages/rxio-adapter-tauri/rust) under this package's directory (crate name `aiao-rxio-tauri`) — the two ends of the wire protocol live in the same project; changing one always sees the other.
 
 **The crate is not yet published to crates.io**, so today it can only be referenced as a git dependency:
 
 ```toml
 # src-tauri/Cargo.toml
 [dependencies]
-aiao-rx-tauri = { git = "https://github.com/aiao-io/rx", tag = "v0.0.28" }
+aiao-rxio-tauri = { git = "https://github.com/aiao-io/rxio", tag = "v0.0.28" }
 ```
 
-See [`rust/README.md`](https://github.com/aiao-io/rx/blob/main/packages/rx-adapter-tauri/rust/README.md) for the limitations and plans.
+See [`rust/README.md`](https://github.com/aiao-io/rxio/blob/main/packages/rxio-adapter-tauri/rust/README.md) for the limitations and plans.
 
 :::
 
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rx-adapter-tauri
+npm install @aiao/rxio-adapter-tauri
 ```
 
 ## Rust side: register the command, manage the host, hook the two cleanups
 
-`aiao-rx-tauri` is an **ordinary crate, not a Tauri plugin**, so commands are registered by the app itself with `generate_handler!`:
+`aiao-rxio-tauri` is an **ordinary crate, not a Tauri plugin**, so commands are registered by the app itself with `generate_handler!`:
 
 ```rust
 use aiao_rxdb_tauri::commands::{rxdb_desktop_request, DesktopHost};
@@ -75,8 +75,8 @@ Key points:
 ## WebView side: use it like any other adapter
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { createTauriHostTransport, RxDBAdapterTauri, TAURI_ADAPTER_NAME } from '@aiao/rx-adapter-tauri';
+import { RxDB, SyncType } from '@aiao/rxio';
+import { createTauriHostTransport, RxDBAdapterTauri, TAURI_ADAPTER_NAME } from '@aiao/rxio-adapter-tauri';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
@@ -115,11 +115,11 @@ Key points:
 | SQLite single file    | ✅ adapter name `sqlite-tauri`, Rust host ships itself                                  |
 | PGlite data directory | ❌ never supported: PGlite's synchronous file system contract needs a Node main process |
 
-Combinations outside the matrix are rejected by `assertDesktopSqliteStorage` with `unsupported_runtime_engine` — no silent degradation. Full-text search is likewise unavailable: `sqlite-tauri` is not in `@aiao/rx-plugin-search`'s allowlist, and `createRxDatabase` throws `SearchUnsupportedAdapterError`. Error codes are **shared verbatim with the Electron side** (`RxDBAdapterDesktopErrorCode`, defined in `@aiao/rx-adapter-sqlite-core/desktop-host`); program branches should read `error.code`, never match message text.
+Combinations outside the matrix are rejected by `assertDesktopSqliteStorage` with `unsupported_runtime_engine` — no silent degradation. Full-text search is likewise unavailable: `sqlite-tauri` is not in `@aiao/rxio-plugin-search`'s allowlist, and `createRxDatabase` throws `SearchUnsupportedAdapterError`. Error codes are **shared verbatim with the Electron side** (`RxDBAdapterDesktopErrorCode`, defined in `@aiao/rxio-adapter-sqlite-core/desktop-host`); program branches should read `error.code`, never match message text.
 
 ## DevTools debug window
 
-Tauri WebView does not support installing Chrome extensions, so `@aiao/rx-devtools` on Tauri takes the form of a **development-mode debug window** (US-905): under explicit development configuration it creates a `rx-devtools` window with a fixed label, speaking a versioned, bidirectional, strictly validated directed transport with the main WebView's connector. The debug window is **not a second RxDB writer** — it does not open SQLite directly; it only uses restricted debugging capabilities through the main WebView's connector, via the narrow seams of the US-210 host and the file host; release artifacts statically exclude the debug window bootstrap, its dedicated command, and the capability that serves only that label. In the DevTools forced VFS tiers, the idb tier and the opfs tier run in a dedicated Worker in the same shape (the production path still keeps the SharedWorker so multiple tabs share one connection). See [DevTools](../devtools/README.md) for how to wire it in.
+Tauri WebView does not support installing Chrome extensions, so `@aiao/rxio-devtools` on Tauri takes the form of a **development-mode debug window** (US-905): under explicit development configuration it creates a `rxio-devtools` window with a fixed label, speaking a versioned, bidirectional, strictly validated directed transport with the main WebView's connector. The debug window is **not a second RxDB writer** — it does not open SQLite directly; it only uses restricted debugging capabilities through the main WebView's connector, via the narrow seams of the US-210 host and the file host; release artifacts statically exclude the debug window bootstrap, its dedicated command, and the capability that serves only that label. In the DevTools forced VFS tiers, the idb tier and the opfs tier run in a dedicated Worker in the same shape (the production path still keeps the SharedWorker so multiple tabs share one connection). See [DevTools](../devtools/README.md) for how to wire it in.
 
 ## Choosing between Electron and Tauri
 
@@ -136,6 +136,6 @@ When you need the PostgreSQL dialect or cross-window change events, Electron + P
 
 ## Reference
 
-- [Package README](https://github.com/aiao-io/rx/tree/main/packages/rx-adapter-tauri)
-- [rust/README.md](https://github.com/aiao-io/rx/blob/main/packages/rx-adapter-tauri/rust/README.md) (crate reference style and limitations)
-- [dev-rx-tauri complete example](https://github.com/aiao-io/rx/tree/main/apps/dev-rx-tauri): `src-tauri/src/lib.rs` (Rust-side wiring), `src/app/setup_rx_desktop.ts` (WebView-side wiring)
+- [Package README](https://github.com/aiao-io/rxio/tree/main/packages/rxio-adapter-tauri)
+- [rust/README.md](https://github.com/aiao-io/rxio/blob/main/packages/rxio-adapter-tauri/rust/README.md) (crate reference style and limitations)
+- [dev-rxio-tauri complete example](https://github.com/aiao-io/rxio/tree/main/apps/dev-rxio-tauri): `src-tauri/src/lib.rs` (Rust-side wiring), `src/app/setup_rxio_desktop.ts` (WebView-side wiring)

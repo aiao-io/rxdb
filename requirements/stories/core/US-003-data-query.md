@@ -40,9 +40,9 @@ tags: [core, query, dsl]
 
 ## 实现文件
 
-- `packages/rx/src/repository/Repository.ts` — 仓库核心 CRUD
-- `packages/rx/src/repository/QueryManager.ts` — 查询缓存管理
-- `packages/rx/src/repository/QueryTask.ts` — 查询任务封装
+- `packages/rxio/src/repository/Repository.ts` — 仓库核心 CRUD
+- `packages/rxio/src/repository/QueryManager.ts` — 查询缓存管理
+- `packages/rxio/src/repository/QueryTask.ts` — 查询任务封装
 
 ## 参考
 

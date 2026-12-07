@@ -1,11 +1,11 @@
-# @aiao/rx-plugin-storage
+# @aiao/rxio-plugin-storage
 
-`@aiao/rx-plugin-storage` brings file management to the browser: file contents live in [OPFS (Origin Private File System)](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system), while RxDB manages file metadata (name, size, type, path, and so on).
+`@aiao/rxio-plugin-storage` brings file management to the browser: file contents live in [OPFS (Origin Private File System)](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system), while RxDB manages file metadata (name, size, type, path, and so on).
 
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rx-plugin-storage
+npm install @aiao/rxio @aiao/rxio-plugin-storage
 ```
 
 ## Core concepts
@@ -24,8 +24,8 @@ The Storage plugin implements the `IRxDBPlugin` interface and registers through 
 ### Register the plugin
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxdbStorage } from '@aiao/rx-plugin-storage';
+import { RxDB, SyncType } from '@aiao/rxio';
+import { rxdbStorage } from '@aiao/rxio-plugin-storage';
 
 const rxdb = new RxDB({
   dbName: 'myapp',
@@ -53,11 +53,11 @@ In desktop scenarios (US-504 Electron / US-505 Tauri), the plugin can write file
 
 ### Enable it
 
-Import the factory from the `@aiao/rx-plugin-storage/desktop` subpath and inject it through the plugin option `filesystem`:
+Import the factory from the `@aiao/rxio-plugin-storage/desktop` subpath and inject it through the plugin option `filesystem`:
 
 ```typescript
-import { rxdbStorage } from '@aiao/rx-plugin-storage';
-import { createDesktopStorageFilesystem } from '@aiao/rx-plugin-storage/desktop';
+import { rxdbStorage } from '@aiao/rxio-plugin-storage';
+import { createDesktopStorageFilesystem } from '@aiao/rxio-plugin-storage/desktop';
 
 rxdb.use(rxdbStorage, {
   rootDir: 'uploads',
@@ -68,7 +68,7 @@ rxdb.use(rxdbStorage, {
 - On Electron, do **not** pass `transport`: it shares the same host channel the desktop adapter exposes through preload (`request` / `subscribe` of `__aiaoRxdbDesktopHost__`) and adds no new preload methods. On Tauri, pass your application's own transport (`createDesktopStorageFilesystem({ transport })`).
 - `./desktop` is exported only through the subpath, **never re-exported from the main entry**: the main entry must be safe to bundle into a browser, while the desktop backend depends on the host transport layer.
 - The factory validates the local adapter the moment it is called: when `sync.local.adapter` is not a desktop adapter (`sqlite-electron` / `sqlite-tauri`), it throws `StorageBackendError('adapter_mismatch', …)` and refuses to enable — **no fallback to OPFS**. The torn-backup-domain combination "files in a native directory, metadata in webview storage" is forbidden.
-- Physical files live under a dedicated storage root inside the application data directory (on Tauri: `<appDataDir>/rx-files/`, sibling to SQLite's `rx-data/`).
+- Physical files live under a dedicated storage root inside the application data directory (on Tauri: `<appDataDir>/rxio-files/`, sibling to SQLite's `rxio-data/`).
 
 ### Differences from the browser OPFS tier
 
@@ -258,7 +258,7 @@ That way, rows in historical commits and other branches keep referencing the con
 ### Angular
 
 ```typescript
-import { useRxDB } from '@aiao/rx-angular';
+import { useRxDB } from '@aiao/rxio-angular';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -283,7 +283,7 @@ export class FileUploadComponent {
 ### React
 
 ```tsx
-import { useRxDB } from '@aiao/rx-react';
+import { useRxDB } from '@aiao/rxio-react';
 import { useState } from 'react';
 
 function FileUpload() {
@@ -311,7 +311,7 @@ function FileUpload() {
 
 ```vue
 <script setup>
-import { useRxDB } from '@aiao/rx-vue';
+import { useRxDB } from '@aiao/rxio-vue';
 import { ref } from 'vue';
 
 const rxdb = useRxDB();

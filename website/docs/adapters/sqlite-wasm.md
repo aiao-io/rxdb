@@ -1,13 +1,13 @@
 # SQLite WASM 适配器
 
-`@aiao/rx-adapter-sqlite-wasm` 基于 [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm) 提供跨平台 SQLite 支持，内置 FTS5 / UPDATE DELETE LIMIT 扩展，并提供类型安全的 VFS 预设。
+`@aiao/rxio-adapter-sqlite-wasm` 基于 [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm) 提供跨平台 SQLite 支持，内置 FTS5 / UPDATE DELETE LIMIT 扩展，并提供类型安全的 VFS 预设。
 
-与 `@aiao/rx-adapter-wa-sqlite` 共享 `@aiao/rx-adapter-sqlite-core` 核心；差异在于底层 WASM 由 subframe 包提供，VFS 预设更丰富，是 `@aiao/rx-plugin-search` **FTS5 后端的适配器之一**（sqlite / sqliteai 亦兼容，PGlite 走 pg-tsvector 后端）。
+与 `@aiao/rxio-adapter-wa-sqlite` 共享 `@aiao/rxio-adapter-sqlite-core` 核心；差异在于底层 WASM 由 subframe 包提供，VFS 预设更丰富，是 `@aiao/rxio-plugin-search` **FTS5 后端的适配器之一**（sqlite / sqliteai 亦兼容，PGlite 走 pg-tsvector 后端）。
 
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rx-adapter-sqlite-wasm @subframe7536/sqlite-wasm@1.4.0
+npm install @aiao/rxio @aiao/rxio-adapter-sqlite-wasm @subframe7536/sqlite-wasm@1.4.0
 ```
 
 下面的 Vite 示例直接导入底层 WASM 资源，因此安装命令显式声明与当前适配器一致的 `@subframe7536/sqlite-wasm@1.4.0`。适配器升级后，应按其 `dependencies` 中固定的版本同步更新；也可改用后文复制到 `public` 的方式。
@@ -25,8 +25,8 @@ npm install @aiao/rx @aiao/rx-adapter-sqlite-wasm @subframe7536/sqlite-wasm@1.4.
 ## 基础使用
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { RxDB, SyncType } from '@aiao/rxio';
+import { RxDBAdapterSqlite } from '@aiao/rxio-adapter-sqlite-wasm';
 import wasmUrl from '@subframe7536/sqlite-wasm/wasm-async?url';
 
 const rxdb = new RxDB({
@@ -51,7 +51,7 @@ await rxdb.connect('sqlite-wasm');
 
 `wasmUrl` 必须指向本适配器实际安装的 `@subframe7536/sqlite-wasm` 产物。主线程 IDB 示例与看板外壳使用 `dist/wa-sqlite-async.wasm`，OPFS 预设使用 `dist/wa-sqlite.wasm`。Vite 使用上面的 `?url` 导入解析包内资源；也可把对应文件复制到应用的 public 目录，再传入 `/sqlite-wasm/wa-sqlite-async.wasm` 等部署路径。
 
-仓库从 `packages/rx-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist/` 复制资源，确保取到适配器的实际依赖。不要用官方 SQLite WASM 或另一份 wa-sqlite 的同名文件替代。
+仓库从 `packages/rxio-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist/` 复制资源，确保取到适配器的实际依赖。不要用官方 SQLite WASM 或另一份 wa-sqlite 的同名文件替代。
 
 ## OPFS 模式
 
@@ -59,7 +59,7 @@ await rxdb.connect('sqlite-wasm');
 
 ```typescript
 // sqlite.worker.ts
-import { SqliteClient } from '@aiao/rx-adapter-sqlite-wasm';
+import { SqliteClient } from '@aiao/rxio-adapter-sqlite-wasm';
 import { expose } from 'comlink';
 
 expose(new SqliteClient());
@@ -86,7 +86,7 @@ SharedWorker 里放一个客户端，每个连上来的标签页都 `expose` 同
 
 ```typescript
 // sqlite-shared.worker.ts
-import { SqliteClient } from '@aiao/rx-adapter-sqlite-wasm';
+import { SqliteClient } from '@aiao/rxio-adapter-sqlite-wasm';
 import { expose } from 'comlink';
 
 declare let self: SharedWorkerGlobalScope;
@@ -120,12 +120,12 @@ rxdb.adapter(
 
 ## 与全文搜索插件配合
 
-`@aiao/rx-plugin-search` 支持 FTS5 与 pg-tsvector 两种后端：SQLite 家族放行 sqlite-wasm / sqlite / sqliteai，PGlite 走 pg-tsvector；wa-sqlite 与小程序适配器尚未放行。本适配器（FTS5 后端）的用法：
+`@aiao/rxio-plugin-search` 支持 FTS5 与 pg-tsvector 两种后端：SQLite 家族放行 sqlite-wasm / sqlite / sqliteai，PGlite 走 pg-tsvector；wa-sqlite 与小程序适配器尚未放行。本适配器（FTS5 后端）的用法：
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { RxDB, SyncType } from '@aiao/rxio';
+import { RxDBAdapterSqlite } from '@aiao/rxio-adapter-sqlite-wasm';
+import { rxDBPluginSearch } from '@aiao/rxio-plugin-search';
 
 const rxdb = new RxDB({
   dbName: 'demo',
@@ -159,14 +159,14 @@ export default defineConfig({
     }
   },
   optimizeDeps: {
-    exclude: ['@aiao/rx-adapter-sqlite-wasm']
+    exclude: ['@aiao/rxio-adapter-sqlite-wasm']
   }
 });
 ```
 
 ## 与 wa-sqlite 对比
 
-| 维度         | `rx-adapter-sqlite-wasm`     | `rx-adapter-wa-sqlite` |
+| 维度         | `rxio-adapter-sqlite-wasm`     | `rxio-adapter-wa-sqlite` |
 | ------------ | ---------------------------- | ---------------------- |
 | 底层 WASM    | @subframe7536/sqlite-wasm    | wa-sqlite              |
 | FTS5 支持    | ✅ 内置                      | ❌ 不支持              |
@@ -177,5 +177,5 @@ export default defineConfig({
 ## 参考
 
 - [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm)
-- [全文搜索插件](../plugins/rx-plugin-search/README.md)
+- [全文搜索插件](../plugins/rxio-plugin-search/README.md)
 - [SQLite 适配器（wa-sqlite）](./sqlite.md)

@@ -44,9 +44,9 @@ The recommended editor extensions are listed in [.vscode/extensions.json](.vscod
 Choose an example application when you need a browser entry point.
 
 ```sh
-pnpm nx serve dev-rx-angular
-pnpm nx serve dev-rx-react
-pnpm nx serve dev-rx-vue
+pnpm nx serve dev-rxio-angular
+pnpm nx serve dev-rxio-react
+pnpm nx serve dev-rxio-vue
 ```
 
 Other useful targets include the Admin templates, the Board and P2P demos, the HTTP and Supabase examples, the Electron and Tauri hosts, and the documentation site.
@@ -70,15 +70,15 @@ pnpm nx show project <project-name>
 Run the smallest affected target during development.
 
 ```sh
-pnpm nx test rx --watch
-pnpm nx run rx:lint
-pnpm nx run rx:typecheck
+pnpm nx test rxio --watch
+pnpm nx run rxio:lint
+pnpm nx run rxio:typecheck
 ```
 
 Run coverage for a package when the change affects its public behavior.
 
 ```sh
-pnpm nx test rx --coverage
+pnpm nx test rxio --coverage
 ```
 
 Install the Playwright browser dependencies before running browser or E2E targets.
@@ -135,7 +135,7 @@ pnpm publish-local
 Install a local package from the registry in another project.
 
 ```sh
-pnpm add @aiao/rx --registry http://localhost:4873
+pnpm add @aiao/rxio --registry http://localhost:4873
 ```
 
 The registry is stopped with `Ctrl+C`. Restore any project-level registry configuration after testing.
@@ -166,9 +166,9 @@ pnpm nx show project <project-name>
 
 ## Getting help
 
-- Read the [documentation](https://rx.aiao.io/en/).
-- Search [existing issues](https://github.com/aiao-io/rx/issues).
-- Use the [bug report](https://github.com/aiao-io/rx/issues/new?template=bug_report.yml), [feature request](https://github.com/aiao-io/rx/issues/new?template=feature_request.yml), or [question form](https://github.com/aiao-io/rx/issues/new?template=question.yml).
+- Read the [documentation](https://rxio.aiao.io/en/).
+- Search [existing issues](https://github.com/aiao-io/rxio/issues).
+- Use the [bug report](https://github.com/aiao-io/rxio/issues/new?template=bug_report.yml), [feature request](https://github.com/aiao-io/rxio/issues/new?template=feature_request.yml), or [question form](https://github.com/aiao-io/rxio/issues/new?template=question.yml).
 
 ## License
 

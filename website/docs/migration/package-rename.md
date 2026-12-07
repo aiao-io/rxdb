@@ -1,17 +1,17 @@
-# @aiao/rxdb-* → @aiao/rx-* 包改名迁移
+# @aiao/rxdb-* → @aiao/rxio-* 包改名迁移
 
-1.0 发布起，`@aiao` 作用域下所有 `rxdb` 前缀的包统一改名为 `rx` 前缀：
+1.0 发布起，`@aiao` 作用域下所有 `rxdb` 前缀的包统一改名为 `rxio` 前缀：
 
 | 旧包名                                              | 新包名                                            |
 | --------------------------------------------------- | ------------------------------------------------- |
-| `@aiao/rxdb`                                        | `@aiao/rx`                                        |
-| `@aiao/rxdb-angular` / `-react` / `-vue`            | `@aiao/rx-angular` / `-react` / `-vue`            |
-| `@aiao/rxdb-adapter-*`                              | `@aiao/rx-adapter-*`                              |
-| `@aiao/rxdb-plugin-*`                               | `@aiao/rx-plugin-*`                               |
-| `@aiao/rxdb-model` / `-angular` / `-react` / `-vue` | `@aiao/rx-model` / `-angular` / `-react` / `-vue` |
-| `@aiao/rxdb-admin` / `-angular` / `-react` / `-vue` | `@aiao/rx-admin` / `-angular` / `-react` / `-vue` |
-| `@aiao/rxdb-client-generator`                       | `@aiao/rx-client-generator`                       |
-| `@aiao/rxdb-test`                                   | `@aiao/rx-test`                                   |
+| `@aiao/rxdb`                                        | `@aiao/rxio`                                        |
+| `@aiao/rxdb-angular` / `-react` / `-vue`            | `@aiao/rxio-angular` / `-react` / `-vue`            |
+| `@aiao/rxdb-adapter-*`                              | `@aiao/rxio-adapter-*`                              |
+| `@aiao/rxdb-plugin-*`                               | `@aiao/rxio-plugin-*`                               |
+| `@aiao/rxdb-model` / `-angular` / `-react` / `-vue` | `@aiao/rxio-model` / `-angular` / `-react` / `-vue` |
+| `@aiao/rxdb-admin` / `-angular` / `-react` / `-vue` | `@aiao/rxio-admin` / `-angular` / `-react` / `-vue` |
+| `@aiao/rxdb-client-generator`                       | `@aiao/rxio-client-generator`                       |
+| `@aiao/rxdb-test`                                   | `@aiao/rxio-test`                                   |
 
 旧包名不再发布新版本；`rxdb-devtools-panel`、`rxdb-devtools-extension`、`rxdb-admin-template-*` 保持原名。
 
@@ -24,10 +24,10 @@
 ## 迁移步骤
 
 1. 把 `package.json` 里的依赖从旧包名改成新包名（对照上表）。
-2. 把源码里 `from '@aiao/rxdb...'` 的 import 改成 `'@aiao/rx...'`。一次性替换可用：
+2. 把源码里 `from '@aiao/rxdb...'` 的 import 改成 `'@aiao/rxio...'`。一次性替换可用：
 
    ```bash
-   grep -rl "@aiao/rxdb" src | xargs sed -i '' 's/@aiao\/rxdb/@aiao\/rx/g'
+   grep -rl "@aiao/rxdb" src | xargs sed -i '' 's/@aiao\/rxdb/@aiao\/rxio/g'
    ```
 
    注意保留 `@aiao/rxdb-devtools-panel`、`@aiao/rxdb-devtools-extension` 与 `@aiao/rxdb-admin-template-*`（这三个包未改名）。

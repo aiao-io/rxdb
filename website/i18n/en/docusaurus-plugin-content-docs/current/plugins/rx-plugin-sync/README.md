@@ -1,25 +1,25 @@
-# @aiao/rx-plugin-sync
+# @aiao/rxio-plugin-sync
 
-> Implements: [US-025 core plugin extraction](https://github.com/aiao-io/rx/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
+> Implements: [US-025 core plugin extraction](https://github.com/aiao-io/rxio/blob/main/requirements/stories/core/US-025-core-plugin-extraction.md)
 
 Push-pull sync, conflict landing, and repository dependency ordering. Install it and `rxdb.syncManager` exists.
 
-Core `@aiao/rx` keeps the **primitives**: the `RxDBSync` watermark table, change encoding, the conflict model (`ConflictResolution` / `RxDBConflictError`), and sync eligibility checks. What moved into this package are the **consumers**: push / pull / sync at both whole-database and single-repository granularity, conflict landing, dependency topological ordering, expiry cleanup, and the QueryCache outbound queue.
+Core `@aiao/rxio` keeps the **primitives**: the `RxDBSync` watermark table, change encoding, the conflict model (`ConflictResolution` / `RxDBConflictError`), and sync eligibility checks. What moved into this package are the **consumers**: push / pull / sync at both whole-database and single-repository granularity, conflict landing, dependency topological ordering, expiry cleanup, and the QueryCache outbound queue.
 
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rx-plugin-history @aiao/rx-plugin-sync
+npm install @aiao/rxio @aiao/rxio-plugin-history @aiao/rxio-plugin-sync
 ```
 
-`@aiao/rx-plugin-history` is not optional: this package declares `inject: ['plugin:history']`.
+`@aiao/rxio-plugin-history` is not optional: this package declares `inject: ['plugin:history']`.
 
 ## Usage
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { RxDB, SyncType } from '@aiao/rxio';
+import { rxDBPluginHistory } from '@aiao/rxio-plugin-history';
+import { rxDBPluginSync } from '@aiao/rxio-plugin-sync';
 
 const rxdb = new RxDB({
   dbName: 'notes',
@@ -61,7 +61,7 @@ The two have different lifecycles, which is why they are separate packages: undo
 
 ## Relationship with the QueryCache plugin
 
-Only `import type { QueryCacheRemoteAdapter }` — **no** `inject` runtime dependency. A workspace that installs this package without `@aiao/rx-plugin-querycache` and has no QueryCache entities runs fine.
+Only `import type { QueryCacheRemoteAdapter }` — **no** `inject` runtime dependency. A workspace that installs this package without `@aiao/rxio-plugin-querycache` and has no QueryCache entities runs fine.
 
 The QueryCache entity identifier `queryCacheEntityIdentifier(namespace, entity)` is exported by this package: `public` uses the bare entity name, other namespaces are written `namespace:entity`. The read engine package's online reads/writes and this package's outbound replay share it — remote resource mappings (such as the HTTP adapter's `resources`) and the local cache table are both located by this identifier, and each side assembles its own; otherwise, offline writes for non-public entities would be replayed onto same-named public entities. The read engine package already depends on this package, so the identifier can only come from this side.
 
@@ -99,7 +99,7 @@ All three frameworks read it through `useSyncState().lastRejections` (Angular `S
 `lastRejections` lives only in memory and is empty after a restart. To inspect rejected changes across restarts, query `RxDBChange` rows with a non-null `rejectedAt`:
 
 ```ts
-import { RxDBChange } from '@aiao/rx';
+import { RxDBChange } from '@aiao/rxio';
 
 rxdb.entityManager
   .getRepository(RxDBChange)

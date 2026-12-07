@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/apps/dev-rxio-p2p/app",
+    "types": []
+  },
+  "exclude": ["src/**/*.spec.ts", "shared/**/*.spec.ts", "src/test-setup.ts", "src/**/*.worker.ts"],
+  "extends": "./tsconfig.json",
+  "include": ["src/**/*.ts", "shared/**/*.ts"],
+  "references": [
+    {
+      "path": "../../packages/rxio-plugin-p2p/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-devtools/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-sync/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-history/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-adapter-supabase/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-adapter-wa-sqlite/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/utils/tsconfig.lib.json"
+    }
+  ]
+}

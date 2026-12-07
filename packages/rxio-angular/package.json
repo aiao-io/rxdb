@@ -1,0 +1,43 @@
+{
+  "name": "@aiao/rxio-angular",
+  "version": "0.0.28",
+  "description": "Angular integration for Aiao RxDB reactive data.",
+  "homepage": "https://rxio.aiao.io/docs/frameworks/angular",
+  "bugs": {
+    "url": "https://github.com/aiao-io/rxio/issues"
+  },
+  "keywords": [
+    "aiao",
+    "rxio",
+    "angular",
+    "rxjs",
+    "signals",
+    "local-first"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aiao-io/rxio.git",
+    "directory": "packages/rxio-angular"
+  },
+  "type": "module",
+  "peerDependencies": {
+    "@aiao/rxio": "workspace:^",
+    "@aiao/rxio-plugin-graph": "workspace:^",
+    "@aiao/utils": "workspace:^",
+    "@angular/core": "22.2.4",
+    "@angular/platform-browser": "22.2.4",
+    "ngxtension": "^7.0.1",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@aiao/rxio-plugin-graph": "workspace:*",
+    "@aiao/rxio-test": "workspace:*",
+    "@angular/compiler": "22.2.4",
+    "vitest": "4.1.11"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false
+}

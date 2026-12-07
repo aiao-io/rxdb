@@ -44,7 +44,7 @@ $ARGUMENTS
 
    ```
    模式：full
-   受影响项目（N 个）：rx, rx-angular, dev-rx-angular, ...
+   受影响项目（N 个）：rxio, rxio-angular, dev-rxio-angular, ...
    即将执行：pnpm test-all
    ```
 

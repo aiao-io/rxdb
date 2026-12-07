@@ -1,15 +1,15 @@
 # Single-player task board
 
-`@aiao/rx-plugin-board` provides the board domain model and services; the Angular, React, and Vue bindings provide views and an application shell. The current scope is single-player, local-first task management: multiple boards and columns, task details, labels, due dates, filtering, drag and drop, keyboard navigation, history, and backup restore.
+`@aiao/rxio-plugin-board` provides the board domain model and services; the Angular, React, and Vue bindings provide views and an application shell. The current scope is single-player, local-first task management: multiple boards and columns, task details, labels, due dates, filtering, drag and drop, keyboard navigation, history, and backup restore.
 
 ## Packages and entry points
 
 | Package                         | Main entry points                                                                             |
 | :------------------------------ | :-------------------------------------------------------------------------------------------- |
-| `@aiao/rx-plugin-board`         | `Board`, `Column`, `Task`, `BoardLabel`, `TaskLabel`, domain services, `BoardShellController` |
-| `@aiao/rx-plugin-board-angular` | `BoardViewComponent`, `BoardShellComponent`, `useBoard`                                       |
-| `@aiao/rx-plugin-board-react`   | `BoardView`, `BoardShell`, `useBoard`                                                         |
-| `@aiao/rx-plugin-board-vue`     | `BoardView`, `BoardShell`, `useBoard`                                                         |
+| `@aiao/rxio-plugin-board`         | `Board`, `Column`, `Task`, `BoardLabel`, `TaskLabel`, domain services, `BoardShellController` |
+| `@aiao/rxio-plugin-board-angular` | `BoardViewComponent`, `BoardShellComponent`, `useBoard`                                       |
+| `@aiao/rxio-plugin-board-react`   | `BoardView`, `BoardShell`, `useBoard`                                                         |
+| `@aiao/rxio-plugin-board-vue`     | `BoardView`, `BoardShell`, `useBoard`                                                         |
 
 This package family is not yet part of the npm release set; verify it from the repository workspace first. The package names and code examples describe the current `main` integration — do not treat the workspace version `0.0.28` as proof that these packages are published. For local run entry points, see [Capabilities and examples](/getting-started/capabilities.md).
 
@@ -20,11 +20,11 @@ A full view requires loading the corresponding binding's `board-view.css` subpat
 Add the five entities to the same RxDB. Install the history and search plugins and register the local adapter before connecting. The first supported combination for the full `BoardShell` is **sqlite-wasm on the main thread with `vfs: 'idb'`**; the instance factory returns an unconnected database and the shell assigns the database name:
 
 ```ts
-import { RxDB, SyncType } from '@aiao/rx';
-import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { Board, BoardLabel, Column, Task, TaskLabel } from '@aiao/rx-plugin-board';
-import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { RxDB, SyncType } from '@aiao/rxio';
+import { RxDBAdapterSqlite } from '@aiao/rxio-adapter-sqlite-wasm';
+import { Board, BoardLabel, Column, Task, TaskLabel } from '@aiao/rxio-plugin-board';
+import { rxDBPluginHistory } from '@aiao/rxio-plugin-history';
+import { rxDBPluginSearch } from '@aiao/rxio-plugin-search';
 
 export function createRxdb(dbName: string): RxDB {
   const db = new RxDB({
@@ -53,10 +53,10 @@ The WASM comes from the adapter's dependency `@subframe7536/sqlite-wasm`; see th
 React example. Keep `options` as a stable reference outside the component:
 
 ```tsx
-import type { BoardShellOptions } from '@aiao/rx-plugin-board';
-import { BoardShell } from '@aiao/rx-plugin-board-react';
-import '@aiao/rx-plugin-board-react/board-view.css';
-import { createRxdb } from './board-rx';
+import type { BoardShellOptions } from '@aiao/rxio-plugin-board';
+import { BoardShell } from '@aiao/rxio-plugin-board-react';
+import '@aiao/rxio-plugin-board-react/board-view.css';
+import { createRxdb } from './board-rxio';
 
 const options: BoardShellOptions = { createRxdb, adapterName: 'sqlite-wasm' };
 
@@ -71,10 +71,10 @@ The shell first shows a create-or-recover entry and does not connect the databas
 
 ## Search, history, and a runnable example
 
-The board maintains ownership, manual ordering, and operation permissions through entity repositories and domain services. Search uses the [search plugin](/plugins/rx-plugin-search/README.md) and history uses the [history plugin](/plugins/rx-plugin-history/README.md); do not infer from this that every database adapter supports the full board shell.
+The board maintains ownership, manual ordering, and operation permissions through entity repositories and domain services. Search uses the [search plugin](/plugins/rxio-plugin-search/README.md) and history uses the [history plugin](/plugins/rxio-plugin-history/README.md); do not infer from this that every database adapter supports the full board shell.
 
 ```bash
-pnpm nx serve dev-rx-board
+pnpm nx serve dev-rxio-board
 ```
 
-The standalone example lives in `apps/dev-rx-board`. The combined three-framework demos also include a board page, making it easy to compare binding implementations. Multi-player real-time collaboration and P2P file sharing are outside the default scope of the single-player board.
+The standalone example lives in `apps/dev-rxio-board`. The combined three-framework demos also include a board page, making it easy to compare binding implementations. Multi-player real-time collaboration and P2P file sharing are outside the default scope of the single-player board.

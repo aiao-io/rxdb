@@ -7,10 +7,10 @@
   "tags": ["react-app"],
   "targets": {
     "serve": {
-      "dependsOn": [{ "target": "build", "projects": ["rx-admin"] }]
+      "dependsOn": [{ "target": "build", "projects": ["rxio-admin"] }]
     },
     "dev": {
-      "dependsOn": [{ "target": "build", "projects": ["rx-admin"] }]
+      "dependsOn": [{ "target": "build", "projects": ["rxio-admin"] }]
     },
     "test": {
       "dependsOn": ["^build", "requirements-check", "requirements-test"]

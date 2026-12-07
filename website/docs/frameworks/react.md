@@ -1,11 +1,11 @@
 # React 集成
 
-`@aiao/rx-react` 提供了 React 集成，包括 Context Provider 和一系列响应式 Hooks，让你在 React 应用中轻松使用 RxDB。
+`@aiao/rxio-react` 提供了 React 集成，包括 Context Provider 和一系列响应式 Hooks，让你在 React 应用中轻松使用 RxDB。
 
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rx-react
+npm install @aiao/rxio @aiao/rxio-react
 ```
 
 ## 核心概念
@@ -15,8 +15,8 @@ npm install @aiao/rx @aiao/rx-react
 使用 `RxDBProvider` 将 RxDB 实例注入到 React 组件树中：
 
 ```tsx
-import { RxDBProvider } from '@aiao/rx-react';
-import { RxDB } from '@aiao/rx';
+import { RxDBProvider } from '@aiao/rxio-react';
+import { RxDB } from '@aiao/rxio';
 
 // 创建 RxDB 实例
 const rxdb = new RxDB({
@@ -76,8 +76,8 @@ const maybe = useRxDBOptional(); // 无 Provider 或未就绪时返回 undefined
 如果需要更强的类型安全性，可以创建自定义的 Provider：
 
 ```tsx
-import { makeRxDBProvider } from '@aiao/rx-react';
-import { RxDB } from '@aiao/rx';
+import { makeRxDBProvider } from '@aiao/rxio-react';
+import { RxDB } from '@aiao/rxio';
 
 // 创建类型安全的 Provider 和 Hook
 const { RxDBProvider, useRxDB } = makeRxDBProvider<RxDB>();
@@ -87,7 +87,7 @@ export { RxDBProvider, useRxDB };
 
 ## Hooks API
 
-`@aiao/rx-react` 提供了一系列响应式 Hooks，自动管理订阅生命周期。
+`@aiao/rxio-react` 提供了一系列响应式 Hooks，自动管理订阅生命周期。
 
 ### RxDBResource 接口
 
@@ -110,7 +110,7 @@ interface RxDBResource<T> {
 根据 ID 获取单个实体：
 
 ```tsx
-import { useGet } from '@aiao/rx-react';
+import { useGet } from '@aiao/rxio-react';
 
 function TodoDetail({ id }: { id: string }) {
   const { value: todo, isLoading, error } = useGet(Todo, { id });
@@ -128,7 +128,7 @@ function TodoDetail({ id }: { id: string }) {
 查找符合条件的第一个实体：
 
 ```tsx
-import { useFindOne } from '@aiao/rx-react';
+import { useFindOne } from '@aiao/rxio-react';
 
 function LatestTodoComponent() {
   const { value: todo, isLoading } = useFindOne(Todo, {
@@ -146,7 +146,7 @@ function LatestTodoComponent() {
 类似 `useFindOne`，但找不到时会抛出错误：
 
 ```tsx
-import { useFindOneOrFail } from '@aiao/rx-react';
+import { useFindOneOrFail } from '@aiao/rxio-react';
 
 type TodoFilter = {
   completed?: boolean;
@@ -166,7 +166,7 @@ function RequiredTodo({ filter }: { filter: TodoFilter }) {
 查找多个符合条件的实体：
 
 ```tsx
-import { useFind } from '@aiao/rx-react';
+import { useFind } from '@aiao/rxio-react';
 
 function TodoListComponent() {
   const {
@@ -200,7 +200,7 @@ function TodoListComponent() {
 查找所有实体：
 
 ```tsx
-import { useFindAll } from '@aiao/rx-react';
+import { useFindAll } from '@aiao/rxio-react';
 
 function AllTodos() {
   const { value: todos, isLoading } = useFindAll(Todo, {
@@ -224,7 +224,7 @@ function AllTodos() {
 统计符合条件的实体数量：
 
 ```tsx
-import { useCount } from '@aiao/rx-react';
+import { useCount } from '@aiao/rxio-react';
 
 function TodoStatsComponent() {
   const { value: totalCount } = useCount(Todo, {});
@@ -250,7 +250,7 @@ function TodoStatsComponent() {
 基于游标的分页查询，适合无限滚动与稳定翻页（不依赖 `offset`，而是以某条实体作为游标定位）：
 
 ```tsx
-import { useFindByCursor } from '@aiao/rx-react';
+import { useFindByCursor } from '@aiao/rxio-react';
 
 function TodoPage({ after }: { after?: Todo }) {
   const { value: todos, isLoading } = useFindByCursor(Todo, {
@@ -277,7 +277,7 @@ function TodoPage({ after }: { after?: Todo }) {
 底层通用查询 hook：其他查询 hook（`useFind`、`useCount` 等）都构建于其上。当内建 hook 不能覆盖某个仓库方法时，用它直接驱动任意仓库查询方法并订阅结果：
 
 ```tsx
-import { useRepositoryQuery } from '@aiao/rx-react';
+import { useRepositoryQuery } from '@aiao/rxio-react';
 
 function CustomQuery() {
   // 参数：实体、仓库方法名、默认值、查询选项
@@ -296,7 +296,7 @@ function CustomQuery() {
 `useInfiniteScroll` 通过仓库的 `findByCursor` 加载页面，返回 `{ value, error, isLoading, isEmpty, hasMore, loadMore, refresh }`：
 
 ```tsx
-import { useInfiniteScroll } from '@aiao/rx-react';
+import { useInfiniteScroll } from '@aiao/rxio-react';
 
 function TodoList() {
   const todos = useInfiniteScroll(Todo, {
@@ -329,14 +329,14 @@ function TodoList() {
 
 用于查询树形结构的实体（使用 `@TreeEntity` 定义）。
 
-> 这四个来自独立包 `@aiao/rx-plugin-tree-react`，不在 `@aiao/rx-react` 里。库侧还需 `rxdb.use(rxDBPluginTree)`，见[树结构拆包](../migration/tree-split.md)。
+> 这四个来自独立包 `@aiao/rxio-plugin-tree-react`，不在 `@aiao/rxio-react` 里。库侧还需 `rxdb.use(rxDBPluginTree)`，见[树结构拆包](../migration/tree-split.md)。
 
 #### useFindDescendants
 
 查找所有后代节点：
 
 ```tsx
-import { useFindDescendants } from '@aiao/rx-plugin-tree-react';
+import { useFindDescendants } from '@aiao/rxio-plugin-tree-react';
 
 function MenuTree({ rootId }: { rootId: string }) {
   const { value: descendants, isLoading } = useFindDescendants(Menu, {
@@ -361,7 +361,7 @@ function MenuTree({ rootId }: { rootId: string }) {
 统计后代节点数量：
 
 ```tsx
-import { useCountDescendants } from '@aiao/rx-plugin-tree-react';
+import { useCountDescendants } from '@aiao/rxio-plugin-tree-react';
 
 function MenuItemCount({ id }: { id: string }) {
   const { value: count } = useCountDescendants(Menu, { id });
@@ -374,7 +374,7 @@ function MenuItemCount({ id }: { id: string }) {
 查找所有祖先节点：
 
 ```tsx
-import { useFindAncestors } from '@aiao/rx-plugin-tree-react';
+import { useFindAncestors } from '@aiao/rxio-plugin-tree-react';
 
 function Breadcrumb({ currentId }: { currentId: string }) {
   const { value: ancestors } = useFindAncestors(Menu, { id: currentId });
@@ -397,7 +397,7 @@ function Breadcrumb({ currentId }: { currentId: string }) {
 统计祖先节点数量：
 
 ```tsx
-import { useCountAncestors } from '@aiao/rx-plugin-tree-react';
+import { useCountAncestors } from '@aiao/rxio-plugin-tree-react';
 
 function MenuLevel({ id }: { id: string }) {
   const { value: level } = useCountAncestors(Menu, { id });
@@ -414,7 +414,7 @@ function MenuLevel({ id }: { id: string }) {
 查找图结构中的邻接节点：
 
 ```tsx
-import { useGraphNeighbors } from '@aiao/rx-react';
+import { useGraphNeighbors } from '@aiao/rxio-react';
 
 function FriendsList({ userId }: { userId: string }) {
   const {
@@ -447,7 +447,7 @@ function FriendsList({ userId }: { userId: string }) {
 统计邻接节点数量：
 
 ```tsx
-import { useCountNeighbors } from '@aiao/rx-react';
+import { useCountNeighbors } from '@aiao/rxio-react';
 
 function FriendCount({ id }: { id: string }) {
   const { value: count } = useCountNeighbors(UserNode, {
@@ -465,7 +465,7 @@ function FriendCount({ id }: { id: string }) {
 查找图结构中两个节点之间的路径：
 
 ```tsx
-import { useGraphPaths } from '@aiao/rx-react';
+import { useGraphPaths } from '@aiao/rxio-react';
 
 function ConnectionPaths({ fromId, toId }: { fromId: string; toId: string }) {
   const {
@@ -563,8 +563,8 @@ function LiveTodoList() {
 
 ```tsx
 import React, { useState } from 'react';
-import { RxDBProvider, useFind, useCount } from '@aiao/rx-react';
-import { RxDB, SyncType } from '@aiao/rx';
+import { RxDBProvider, useFind, useCount } from '@aiao/rxio-react';
+import { RxDB, SyncType } from '@aiao/rxio';
 import { Todo } from './entities/Todo';
 
 // 初始化数据库

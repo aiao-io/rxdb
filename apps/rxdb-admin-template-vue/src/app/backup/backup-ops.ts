@@ -1,5 +1,5 @@
-import { isRxDBBackupError } from '@aiao/rx';
-import type { I18n } from '@aiao/rx-i18n';
+import { isRxDBBackupError } from '@aiao/rxio';
+import type { I18n } from '@aiao/rxio-i18n';
 import { pageZhMessages } from '../i18n/page-messages';
 
 /**
@@ -37,11 +37,11 @@ export async function collectBackup(adapter: BackupAdapterLike): Promise<Collect
   return { blob: new Blob(chunks), sha256: result.sha256, bytes: result.bytes };
 }
 
-/** 归档下载文件名：`工作台备份-YYYYMMDD-HHmm.rx-backup`。 */
+/** 归档下载文件名：`工作台备份-YYYYMMDD-HHmm.rxio-backup`。 */
 export function backupDownloadName(now: Date = new Date(), prefix = pageZhMessages['backup.filePrefix']): string {
   const pad = (n: number): string => String(n).padStart(2, '0');
   const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
-  return `${prefix}-${stamp}.rx-backup`;
+  return `${prefix}-${stamp}.rxio-backup`;
 }
 
 /** 把 Blob 交给浏览器下载。 */

@@ -1,0 +1,85 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "dev-rxio-board",
+  "prefix": "app",
+  "projectType": "application",
+  "sourceRoot": "apps/dev-rxio-board/src",
+  "tags": ["angular-app"],
+  "targets": {
+    "build": {
+      "defaultConfiguration": "production",
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/dev-rxio-board/public"
+          },
+          {
+            "glob": "wa-sqlite.wasm",
+            "input": "./packages/rxio-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist",
+            "output": "./sqlite-wasm/",
+            "followSymlinks": true
+          },
+          {
+            "glob": "wa-sqlite-async.wasm",
+            "input": "./packages/rxio-adapter-sqlite-wasm/node_modules/@subframe7536/sqlite-wasm/dist",
+            "output": "./sqlite-wasm/",
+            "followSymlinks": true
+          }
+        ],
+        "browser": "apps/dev-rxio-board/src/main.ts",
+        "inlineStyleLanguage": "scss",
+        "outputPath": "dist/apps/dev-rxio-board",
+        "polyfills": [],
+        "styles": ["apps/dev-rxio-board/src/styles.scss"],
+        "tsConfig": "apps/dev-rxio-board/tsconfig.app.json"
+      },
+      "configurations": {
+        "development": {
+          "extractLicenses": false,
+          "optimization": false,
+          "sourceMap": true
+        },
+        "production": {}
+      },
+      "defaultConfiguration": "production"
+    },
+    "serve": {
+      "executor": "@angular/build:dev-server",
+      "configurations": {
+        "production": {
+          "buildTarget": "dev-rxio-board:build:production"
+        },
+        "development": {
+          "buildTarget": "dev-rxio-board:build:development"
+        }
+      },
+      "defaultConfiguration": "development",
+      "options": {
+        "port": 4312
+      }
+    },
+    "serve-static": {
+      "executor": "@nx/web:file-server",
+      "options": {
+        "buildTarget": "dev-rxio-board:build",
+        "port": 4312,
+        "spa": true
+      }
+    },
+    "serve-e2e": {
+      "executor": "@nx/web:file-server",
+      "options": {
+        "buildTarget": "dev-rxio-board:build",
+        "port": 4312,
+        "spa": true,
+        "staticFilePath": "dist/apps/dev-rxio-board/browser"
+      }
+    },
+    "extract-i18n": {
+      "executor": "@angular/build:extract-i18n"
+    }
+  }
+}

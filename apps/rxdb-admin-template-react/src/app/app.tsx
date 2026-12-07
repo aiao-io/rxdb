@@ -1,18 +1,18 @@
-import type { EntityType } from '@aiao/rx';
-import type { MenuNode } from '@aiao/rx-admin';
-import { AdminLayout, AdminShellProvider } from '@aiao/rx-admin-react';
-import { I18nProvider, useI18n } from '@aiao/rx-i18n-react';
-import { RxDBProvider, useCount, useRxDB } from '@aiao/rx-react';
+import type { EntityType } from '@aiao/rxio';
+import type { MenuNode } from '@aiao/rxio-admin';
+import { AdminLayout, AdminShellProvider } from '@aiao/rxio-admin-react';
+import { I18nProvider, useI18n } from '@aiao/rxio-i18n-react';
+import { RxDBProvider, useCount, useRxDB } from '@aiao/rxio-react';
 import { Database } from 'lucide-react';
 import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom';
 import { findWorkbenchEntity, visibleEntityEntries, type WorkbenchEntityEntry } from './entities/entity-registry';
-import setup_rx from './rx/setup_rx';
+import setup_rxio from './rxio/setup_rxio';
 import { createRecordSearchSource } from './shell/record-search';
 import { buildWorkbenchMenu, entryOfMenuId } from './shell/workbench-menu';
 import { workbenchShell } from './shell/workbench-shell';
 
-const db = setup_rx();
+const db = setup_rxio();
 
 /**
  * 实体计数徽标：只在本地适配器已连接后挂载查询——查询会触发自动连接，

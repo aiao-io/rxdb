@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/nx/schemas/project-schema.json",
   "// implicitDependencies": "headless-consumer 读这四个包的构建产物，根 package.json 却不依赖它们：缺了这条边，只改模型包的 PR 不会让根项目进 affected，CI extras 也就不跑这道门禁。target 的 inputs 只管缓存哈希，不参与 affected 判定。",
-  "implicitDependencies": ["rx-model", "rx-model-angular", "rx-model-react", "rx-model-vue"],
+  "implicitDependencies": ["rxio-model", "rxio-model-angular", "rxio-model-react", "rxio-model-vue"],
   "name": "@aiao/source",
   "targets": {
     "local-registry": {
@@ -46,13 +46,13 @@
       "inputs": [
         "{workspaceRoot}/scripts/audit/ai-*.mjs",
         "{workspaceRoot}/scripts/examples/ai-local/**/*",
-        "{workspaceRoot}/packages/rx-adapter-*/src/**/*",
+        "{workspaceRoot}/packages/rxio-adapter-*/src/**/*",
         "^production"
       ],
       "dependsOn": [
         {
           "target": "build",
-          "projects": ["rx", "rx-adapter-pglite", "rx-plugin-history"]
+          "projects": ["rxio", "rxio-adapter-pglite", "rxio-plugin-history"]
         }
       ],
       "options": {
@@ -76,31 +76,31 @@
           "target": "build",
           "projects": [
             "utils",
-            "rx",
-            "rx-adapter-sqlite-core",
-            "rx-adapter-encrypted",
-            "rx-adapter-http",
-            "rx-plugin-history",
-            "rx-plugin-querycache",
-            "rx-plugin-sync",
-            "rx-client-generator",
-            "rx-plugin-graph",
-            "rx-angular",
-            "rx-react",
-            "rx-vue",
-            "rx-adapter-pglite",
-            "rx-adapter-sqlite-wasm",
-            "rx-plugin-replay",
-            "rx-plugin-search",
-            "rx-plugin-board",
-            "rx-plugin-board-angular",
-            "rx-plugin-board-react",
-            "rx-plugin-board-vue",
-            "rx-i18n",
-            "rx-admin",
-            "rx-admin-angular",
-            "rx-admin-react",
-            "rx-admin-vue"
+            "rxio",
+            "rxio-adapter-sqlite-core",
+            "rxio-adapter-encrypted",
+            "rxio-adapter-http",
+            "rxio-plugin-history",
+            "rxio-plugin-querycache",
+            "rxio-plugin-sync",
+            "rxio-client-generator",
+            "rxio-plugin-graph",
+            "rxio-angular",
+            "rxio-react",
+            "rxio-vue",
+            "rxio-adapter-pglite",
+            "rxio-adapter-sqlite-wasm",
+            "rxio-plugin-replay",
+            "rxio-plugin-search",
+            "rxio-plugin-board",
+            "rxio-plugin-board-angular",
+            "rxio-plugin-board-react",
+            "rxio-plugin-board-vue",
+            "rxio-i18n",
+            "rxio-admin",
+            "rxio-admin-angular",
+            "rxio-admin-react",
+            "rxio-admin-vue"
           ]
         }
       ],
@@ -115,7 +115,7 @@
       "dependsOn": [
         {
           "target": "build",
-          "projects": ["rx-model", "rx-model-angular", "rx-model-react", "rx-model-vue"]
+          "projects": ["rxio-model", "rxio-model-angular", "rxio-model-react", "rxio-model-vue"]
         }
       ],
       "options": {
@@ -136,12 +136,12 @@
       "inputs": [
         "{workspaceRoot}/scripts/audit/i18n-catalogs.mjs",
         "{workspaceRoot}/modules/demo-i18n/*.ts",
-        "{workspaceRoot}/packages/rx-admin/src/i18n/**/*",
-        "{workspaceRoot}/packages/rx-model/src/messages.ts",
+        "{workspaceRoot}/packages/rxio-admin/src/i18n/**/*",
+        "{workspaceRoot}/packages/rxio-model/src/messages.ts",
         "{workspaceRoot}/apps/rxdb-admin-template-*/src/app/i18n/**/*",
         "{workspaceRoot}/benchmarks/src/i18n/messages.ts",
         "{workspaceRoot}/modules/rxdb-devtools-panel/src/i18n/messages.ts",
-        "{workspaceRoot}/packages/rx-plugin-board/src/i18n/messages.ts"
+        "{workspaceRoot}/packages/rxio-plugin-board/src/i18n/messages.ts"
       ],
       "options": {
         "command": "node scripts/audit/i18n-catalogs.mjs"

@@ -24,17 +24,17 @@ const predecessorsOf = (dependencies, task) => {
 };
 
 test('Angular 模型类型检查必须等引用项目完成类型声明写入', () => {
-  const temporary = mkdtempSync(path.join(tmpdir(), 'rx-typecheck-order-'));
+  const temporary = mkdtempSync(path.join(tmpdir(), 'rxio-typecheck-order-'));
   const graphPath = path.join(temporary, 'tasks.json');
   try {
-    execFileSync(process.execPath, [nxCli, 'run', 'rx-model-angular:typecheck', `--graph=${graphPath}`], {
+    execFileSync(process.execPath, [nxCli, 'run', 'rxio-model-angular:typecheck', `--graph=${graphPath}`], {
       cwd: workspaceRoot,
       env: { ...process.env, NX_DAEMON: 'false', NX_NO_CLOUD: 'true' },
       stdio: 'pipe'
     });
     const { dependencies } = JSON.parse(readFileSync(graphPath, 'utf8')).tasks;
-    const predecessors = predecessorsOf(dependencies, 'rx-model-angular:typecheck');
-    const referencedChecks = ['rx:typecheck', 'rx-model:typecheck', 'rx-angular:typecheck', 'rx-test:typecheck'];
+    const predecessors = predecessorsOf(dependencies, 'rxio-model-angular:typecheck');
+    const referencedChecks = ['rxio:typecheck', 'rxio-model:typecheck', 'rxio-angular:typecheck', 'rxio-test:typecheck'];
     assert.deepEqual(
       referencedChecks.filter(task => !predecessors.has(task)),
       []

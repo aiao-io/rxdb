@@ -1,0 +1,44 @@
+{
+  "compilerOptions": {
+    "outDir": "./out-tsc/vitest",
+    "emitDeclarationOnly": false,
+    "types": ["vitest/globals", "vitest/importMeta", "vite/client", "node", "vitest"],
+    "module": "preserve",
+    "moduleResolution": "bundler"
+  },
+  "extends": "../../tsconfig.base.json",
+  "files": ["src/test-setup.ts"],
+  "include": ["vite.config.mts", "src/**/*.test.ts", "src/**/*.spec.ts", "src/**/*.d.ts", "src/**/*.ts"],
+  "references": [
+    {
+      "path": "../../packages/rxio-test/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-model/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-plugin-graph/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-devtools/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-adapter-supabase/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-adapter-wa-sqlite/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/utils/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/rxio-angular/tsconfig.lib.json"
+    },
+    {
+      "path": "../../modules/angular/tsconfig.lib.json"
+    }
+  ]
+}

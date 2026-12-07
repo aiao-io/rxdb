@@ -1,0 +1,25 @@
+# SqliteData
+
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:19](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L19)
+
+单个结果集，包含列名与行数据
+
+## Properties
+
+### columns \{#columns\}
+
+```ts
+columns: string[];
+```
+
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L20)
+
+---
+
+### rows \{#rows\}
+
+```ts
+rows: SQLiteCompatibleType[][];
+```
+
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:21](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L21)

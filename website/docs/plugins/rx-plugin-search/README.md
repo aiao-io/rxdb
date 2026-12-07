@@ -1,8 +1,8 @@
-# @aiao/rx-plugin-search
+# @aiao/rxio-plugin-search
 
-`@aiao/rx-plugin-search` 为 `@aiao/rx` 提供**统一的全局全文搜索入口**，基于 SQLite FTS5 的外部内容表与同步 trigger，让带 `searchable: true` 标注的字段在任意 INSERT/UPDATE/DELETE 后保持索引一致，并通过单一 `rxDB.search(query)` / `collection.search(query)` API 暴露响应式结果流。
+`@aiao/rxio-plugin-search` 为 `@aiao/rxio` 提供**统一的全局全文搜索入口**，基于 SQLite FTS5 的外部内容表与同步 trigger，让带 `searchable: true` 标注的字段在任意 INSERT/UPDATE/DELETE 后保持索引一致，并通过单一 `rxDB.search(query)` / `collection.search(query)` API 暴露响应式结果流。
 
-> 适配器放行名单以 [backend-registry.ts](https://github.com/aiao-io/rx/blob/main/packages/rx-plugin-search/src/backend/backend-registry.ts) 的登记表为准：`sqlite-wasm` / `sqlite` / `sqliteai` 走 SQLite FTS5 后端，`pglite` 走 `pg-tsvector` 后端；`wa-sqlite` 与 `wa-sqlite-miniprogram` 登记为 `unverified`（未实测放行）。其余适配器无本地 SQL 连接，未放行的适配器在插件注册阶段抛 `SearchUnsupportedAdapterError` fail-fast。
+> 适配器放行名单以 [backend-registry.ts](https://github.com/aiao-io/rxio/blob/main/packages/rxio-plugin-search/src/backend/backend-registry.ts) 的登记表为准：`sqlite-wasm` / `sqlite` / `sqliteai` 走 SQLite FTS5 后端，`pglite` 走 `pg-tsvector` 后端；`wa-sqlite` 与 `wa-sqlite-miniprogram` 登记为 `unverified`（未实测放行）。其余适配器无本地 SQL 连接，未放行的适配器在插件注册阶段抛 `SearchUnsupportedAdapterError` fail-fast。
 
 ## 核心特性
 
@@ -17,14 +17,14 @@
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rx-plugin-search
+npm install @aiao/rxio-plugin-search
 # 框架绑定（按需选其一）
-npm install @aiao/rx-plugin-search-angular
-npm install @aiao/rx-plugin-search-react
-npm install @aiao/rx-plugin-search-vue
+npm install @aiao/rxio-plugin-search-angular
+npm install @aiao/rxio-plugin-search-react
+npm install @aiao/rxio-plugin-search-vue
 ```
 
-peer dependencies：`@aiao/rx-adapter-pglite`、`@aiao/rx-adapter-sqlite-wasm`（均为可选）；`@aiao/rx` / `@aiao/rx-adapter-sqlite-core` / `rxjs` 为常规依赖。
+peer dependencies：`@aiao/rxio-adapter-pglite`、`@aiao/rxio-adapter-sqlite-wasm`（均为可选）；`@aiao/rxio` / `@aiao/rxio-adapter-sqlite-core` / `rxjs` 为常规依赖。
 
 ## Schema 标注
 
@@ -35,7 +35,7 @@ peer dependencies：`@aiao/rx-adapter-pglite`、`@aiao/rx-adapter-sqlite-wasm`�
 - `StringArrayProperty`（数组元素按 `\n` join 后索引）
 
 ```typescript
-import { Entity, EntityBase, PropertyType } from '@aiao/rx';
+import { Entity, EntityBase, PropertyType } from '@aiao/rxio';
 
 @Entity({
   name: 'Article',
@@ -57,8 +57,8 @@ class Article extends EntityBase {}
 ## 注册插件
 
 ```typescript
-import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { RxDB, SyncType } from '@aiao/rxio';
+import { rxDBPluginSearch } from '@aiao/rxio-plugin-search';
 
 const rxdb = new RxDB({
   dbName: 'myapp',
@@ -78,8 +78,8 @@ await rxdb.connect('sqlite-wasm');
 
 ```typescript
 import { Component, inject } from '@angular/core';
-import { RxDB } from '@aiao/rx';
-import { useSearch } from '@aiao/rx-plugin-search-angular';
+import { RxDB } from '@aiao/rxio';
+import { useSearch } from '@aiao/rxio-plugin-search-angular';
 
 @Component({
   selector: 'app-search',
@@ -132,8 +132,8 @@ export class SearchComponent {
 
 ```tsx
 'use client';
-import { useSearch } from '@aiao/rx-plugin-search-react';
-import { useRxDB } from '@aiao/rx-react';
+import { useSearch } from '@aiao/rxio-plugin-search-react';
+import { useRxDB } from '@aiao/rxio-react';
 
 export function SearchPage() {
   const db = useRxDB();
@@ -160,8 +160,8 @@ export function SearchPage() {
 
 ```vue
 <script lang="ts" setup>
-import { useRxDB } from '@aiao/rx-vue';
-import { useSearch } from '@aiao/rx-plugin-search-vue';
+import { useRxDB } from '@aiao/rxio-vue';
+import { useSearch } from '@aiao/rxio-plugin-search-vue';
 
 const db = useRxDB();
 const { query, results, state, error, retry } = useSearch(db);
@@ -260,7 +260,7 @@ DELETE FROM rxdb_migration WHERE name IN (
 
 ## 可写检出位
 
-[`@aiao/rx-plugin-working-tree`](../rx-plugin-working-tree/README.md) 的可写检出位在同一个库里各有一套业务表（影子表），每套表各有一份全文索引：
+[`@aiao/rxio-plugin-working-tree`](../rxio-plugin-working-tree/README.md) 的可写检出位在同一个库里各有一套业务表（影子表），每套表各有一份全文索引：
 
 - `checkouts.add()` 在建表的同一笔事务里给检出位的表建索引并回填（本插件声明的 `worktreeTableSet.created` 钩子）。SQLite 是影子表自己的 `_fts_<物理表名>` 虚拟表与触发器，PostgreSQL 是影子 schema 里那张表上的 `_fts` 列、GIN 索引与触发器。
 - 查询按实例此刻挂着的那套表走：挂上检出位只搜得到它的表，挂回主检出位只搜得到主表；换挂之后已有的 `SearchHandle` 自动重查。
@@ -299,7 +299,7 @@ db.search('rxdb', { collections: ['Article'] });
 
 未挂载 `searchable` 字段的 collection 不会暴露 `collection.search()`，调用 `(collection as any).search` 会得到 `undefined`，可用作能力探测。
 
-> 该解析逻辑由 [resolveSearchScope](https://github.com/aiao-io/rx/blob/main/packages/rx-plugin-search/src/core/scope-resolver.ts) 纯函数实现，可独立单测。
+> 该解析逻辑由 [resolveSearchScope](https://github.com/aiao-io/rxio/blob/main/packages/rxio-plugin-search/src/core/scope-resolver.ts) 纯函数实现，可独立单测。
 
 ## 响应式更新与 retry
 

@@ -1,6 +1,6 @@
-# @aiao/rx-plugin-graph
+# @aiao/rxio-plugin-graph
 
-`@aiao/rx-plugin-graph` adds graph modeling, edge storage, and neighbor and path queries to RxDB.
+`@aiao/rxio-plugin-graph` adds graph modeling, edge storage, and neighbor and path queries to RxDB.
 
 It fits these scenarios:
 
@@ -19,17 +19,17 @@ It fits these scenarios:
 ## Installation
 
 ```bash npm2yarn
-npm install @aiao/rx @aiao/rx-plugin-graph
+npm install @aiao/rxio @aiao/rxio-plugin-graph
 ```
 
 ## When to use it
 
 - Plain associations are enough: prefer the relation definitions in the core package.
-- You need neighbor queries, path search, edge weights, or edge properties: add `@aiao/rx-plugin-graph`.
+- You need neighbor queries, path search, edge weights, or edge properties: add `@aiao/rxio-plugin-graph`.
 
 ## Further reading
 
-- [GraphEntity and graph modeling](/plugins/rx-plugin-graph/graph-entity.md)
+- [GraphEntity and graph modeling](/plugins/rxio-plugin-graph/graph-entity.md)
 - [Neighbor queries](/model-query/findNeighbors.md)
 - [Path queries](/model-query/findPaths.md)
 - [API reference](/api/README.md)
