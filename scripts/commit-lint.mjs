@@ -147,7 +147,7 @@ export const parseRange = argv => parseOption(argv, '--range', '--range=main..HE
  * @param {string[]} argv 完整 argv
  * @returns {string | null} 待校验文案；未传返回 null
  */
-export const parseMessage = argv => parseOption(argv, '--message', '--message="feat(rxdb): 标题"');
+export const parseMessage = argv => parseOption(argv, '--message', '--message="feat(rxio): 标题"');
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
 
@@ -225,7 +225,7 @@ function reportFailure(firstLine, message, allowedTypes, allowedScopes) {
   console.log(`✅ Allowed prefixes: ${ALLOWED_PREFIXES.join(' / ')}`);
   console.log(
     '\n📝 EXAMPLES:\n' +
-      '  feat(rxdb): add an option to generate lazy-loadable modules\n' +
+      '  feat(rxio): add an option to generate lazy-loadable modules\n' +
       '  fix(aiao)!: breaking change should have exclamation mark\n'
   );
 }
