@@ -4,6 +4,9 @@ import { DatabaseSync } from 'node:sqlite';
 
 const file = cwd => join(cwd, '.aiao-delivery.sqlite');
 
+/** 增量先合并进内存批次，按时窗整体提交：逐帧 autocommit 会让思考洪流在网关主线程上串行 fsync。 */
+const DELIVERY_FLUSH_MS = 200;
+
 /** SDK 写入最终转录前，保存已经发给桌面的部分回复。 */
 export function beginDelivery(cwd, turn, prompt) {
   const db = new DatabaseSync(file(cwd));
@@ -31,14 +34,41 @@ export function beginDelivery(cwd, turn, prompt) {
       Date.now()
     );
     const append = db.prepare('INSERT INTO deltas(turn, text, thinking_block) VALUES (?, ?, ?)');
+    const pending = [];
     let block = -1;
+    let timer;
+    const flush = () => {
+      if (timer) {
+        clearTimeout(timer);
+        timer = undefined;
+      }
+      if (!pending.length) return;
+      db.exec('BEGIN');
+      try {
+        for (const [turnId, text, thinking] of pending) append.run(turnId, text, thinking);
+        db.exec('COMMIT');
+        pending.length = 0;
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+    };
+    const queue = (text, thinking) => {
+      pending.push([turn.id, text, thinking]);
+      if (!timer) {
+        timer = setTimeout(flush, DELIVERY_FLUSH_MS);
+        timer.unref?.();
+      }
+    };
     return {
-      append: text => append.run(turn.id, text, null),
+      append: text => queue(text, null),
       appendThinking(text, start) {
         if (start) block++;
-        append.run(turn.id, text, block);
+        queue(text, block);
       },
+      flush,
       tool(event) {
+        flush();
         if (event.kind === 'tool_use') {
           db.prepare('INSERT INTO tools(turn, id, name, input, status) VALUES (?, ?, ?, ?, ?)').run(
             turn.id,
@@ -57,10 +87,12 @@ export function beginDelivery(cwd, turn, prompt) {
         }
       },
       finish(outcome, terminal = {}) {
-        const detail = JSON.stringify({ reason: terminal.reason, usage: terminal.usage });
+        flush();
+        const detail = JSON.stringify({ reason: terminal.reason, usage: terminal.usage, detail: terminal.detail });
         db.prepare('UPDATE turns SET outcome = ?, detail = ? WHERE id = ?').run(outcome, detail, turn.id);
       },
       complete(terminal) {
+        flush();
         db.exec('BEGIN');
         try {
           if (terminal) {
@@ -75,7 +107,13 @@ export function beginDelivery(cwd, turn, prompt) {
           throw error;
         }
       },
-      close: () => db.close()
+      close: () => {
+        try {
+          flush();
+        } finally {
+          db.close();
+        }
+      }
     };
   } catch (error) {
     db.close();

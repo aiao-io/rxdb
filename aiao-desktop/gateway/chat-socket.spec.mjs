@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import WebSocket from 'ws';
 import { startLoopback } from './loopback.mjs';
 import { operatorGateway } from './operator.mjs';
-import { modelFixture, modelGateway, questionReply, textReply } from './test-support/model-fixture.mjs';
+import { modelFixture, modelGateway, questionReply, startReply, textReply } from './test-support/model-fixture.mjs';
 
 const origin = 'http://127.0.0.1:4411';
 
@@ -258,4 +258,40 @@ test('control frames are scoped to the active turn and prompt; bad frames never 
   const closed = once(client.socket, 'close');
   client.socket.send('not json');
   assert.equal((await closed)[0], 1008);
+});
+
+test('写者席位被占用时第二连接收到 writer_busy 并以 1013 关闭', async t => {
+  const { gateway } = await modelGateway(t, origin, textReply);
+  const token = await pair(gateway);
+  const first = await open(t, gateway);
+  first.send({ kind: 'auth', token });
+  assert.deepEqual(await first.read(), { kind: 'ready' });
+  const second = await open(t, gateway);
+  const closed = once(second.socket, 'close', { signal: AbortSignal.timeout(5000) });
+  second.send({ kind: 'auth', token });
+  assert.deepEqual(await second.read(), { kind: 'error', reason: 'writer_busy' });
+  assert.equal((await closed)[0], 1013);
+});
+
+test('客户端停顿导致出站缓冲超限时以 1013 关闭，会话凭据仍可重新使用', async t => {
+  const cutAtModel = Promise.withResolvers();
+  const { gateway } = await modelGateway(t, origin, (body, res) => {
+    res.on('close', () => cutAtModel.resolve());
+    const send = startReply(body, res);
+    send({ type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } });
+    for (let i = 0; i < 8192; i++)
+      send({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'x'.repeat(1024) } });
+    send({ type: 'content_block_stop', index: 0 });
+    send({ type: 'message_delta', delta: { stop_reason: 'end_turn', stop_sequence: null }, usage: { output_tokens: 2 } });
+    send({ type: 'message_stop' });
+    res.end();
+  });
+  const client = await accept(t, gateway);
+  client.socket.pause();
+  client.send({ kind: 'prompt', text: 'Flood me.' });
+  /* 客户端停读，出站洪流在网关侧累积超限并中止 SDK；模型连接被网关关闭即是停止信号。 */
+  await cutAtModel.promise;
+  client.socket.resume();
+  const closed = once(client.socket, 'close', { signal: AbortSignal.timeout(15_000) });
+  assert.equal((await closed)[0], 1013);
 });

@@ -5,7 +5,8 @@ import { operatorWorkspace } from './operator-workspace.mjs';
 import { overlayCapture } from './overlay-capture.mjs';
 import { readOverlayRepository } from './overlay-repository.mjs';
 
-function modelBase(value) {
+/** 校验模型基地址：仅接受 HTTPS 或 HTTP 回环地址，且不得携带凭据、查询或片段。 */
+export function modelBase(value) {
   if (!value) return undefined;
   const url = URL.parse(value);
   const loopback = url?.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);

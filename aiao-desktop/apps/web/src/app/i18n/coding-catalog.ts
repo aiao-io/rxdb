@@ -79,7 +79,11 @@ export const CODING_EN = {
   'apps.coding.decline': 'Decline',
   'apps.coding.message': 'Message',
   'apps.coding.send': 'Send',
-  'apps.coding.cancel': 'Cancel'
+  'apps.coding.cancel': 'Cancel',
+  'apps.coding.selectOption': 'Select at least one option.',
+  'apps.coding.fileNameInvalid':
+    'File names must start with a letter or digit and use only letters, digits, dots, underscores and hyphens.',
+  'apps.coding.fileContentTooLarge': 'File contents exceed 8192 bytes.'
 };
 
 export const CODING_ZH = {
@@ -157,7 +161,10 @@ export const CODING_ZH = {
   'apps.coding.decline': '拒绝',
   'apps.coding.message': '消息',
   'apps.coding.send': '发送',
-  'apps.coding.cancel': '取消'
+  'apps.coding.cancel': '取消',
+  'apps.coding.selectOption': '请选择至少一个选项。',
+  'apps.coding.fileNameInvalid': '文件名须以字母或数字开头，且只含字母、数字、点、下划线与连字符。',
+  'apps.coding.fileContentTooLarge': '文件内容超过 8192 字节。'
 } satisfies Record<keyof typeof CODING_EN, string>;
 
 export const useCodingI18n = featureCatalog(CODING_EN, CODING_ZH);

@@ -20,6 +20,7 @@ interface Reply {
   readonly thinking?: readonly string[];
   readonly sessionId?: string;
   readonly reason?: string;
+  readonly detail?: string;
   readonly prompt: string;
   readonly text: string;
   readonly usage?: { input: number; output: number };
@@ -66,6 +67,7 @@ const question = (v: unknown): v is Question =>
   typeof v['question'] === 'string' &&
   typeof v['multiSelect'] === 'boolean' &&
   Array.isArray(v['options']) &&
+  v['options'].length > 0 &&
   v['options'].every(choice);
 
 const failureReasons = new Set([
@@ -314,7 +316,8 @@ export class CodingSession {
 
   private lost(reason: GatewayLoss): void {
     const target = this.targetId();
-    if (target && this.liveSession) this.recovery = { target, session: this.liveSession };
+    const session = this.liveSession ?? this.replies().at(-1)?.sessionId;
+    if (target && session) this.recovery = { target, session };
     this.disconnect(this.ready() && reason === 'rejected' ? 'disconnected' : reason);
   }
 
@@ -381,7 +384,16 @@ export class CodingSession {
     }
     if (kind === 'sessions' || kind === 'messages' || kind === 'history_error') return this.receiveHistory(frame);
     if (kind === 'error') {
-      this.disconnect('failed');
+      const reason = typeof frame['reason'] === 'string' ? frame['reason'] : undefined;
+      if (reason === 'coding_disabled') return this.disconnect('targetDenied');
+      /* 回合级错误不拆除连接：取消/完成竞态与过期回答直接忽略，其余把当前回合标失败。 */
+      if (reason === 'unknown_turn' || reason === 'unknown_question' || reason === 'invalid_answers' || reason === 'turn_active')
+        return;
+      if (this.busy()) {
+        this.update({ result: 'failed' });
+        this.clearTurn();
+        this.status.set('failed');
+      }
       return;
     }
     if (!this.busy() || typeof frame['turnId'] !== 'string') return;
@@ -408,10 +420,14 @@ export class CodingSession {
       this.update({ text: (this.replies().at(-1)?.text ?? '') + frame['text'] });
     if (kind === 'failed' || kind === 'cancelled') {
       const reason = frame['reason'];
+      const sessionId = typeof frame['sessionId'] === 'string' ? frame['sessionId'] : undefined;
+      const detail = typeof frame['detail'] === 'string' && frame['detail'] ? frame['detail'] : undefined;
       this.update({
         result: kind,
         reason: kind === 'failed' && typeof reason === 'string' && failureReasons.has(reason) ? reason : undefined,
-        usage: readUsage(frame['usage'])
+        usage: readUsage(frame['usage']),
+        ...(sessionId && { sessionId }),
+        ...(detail && { detail })
       });
       this.clearTurn();
       this.status.set(kind);
@@ -496,8 +512,12 @@ export class CodingSession {
 
   private showQuestion(frame: Record<string, unknown>): void {
     const questions = frame['questions'];
-    if (typeof frame['questionId'] !== 'string' || !Array.isArray(questions) || !questions.every(question))
-      return this.disconnect('failed');
+    const questionId = frame['questionId'];
+    if (typeof questionId !== 'string' || !Array.isArray(questions) || !questions.every(question)) {
+      /* 形状异常的提问直接婉拒，不因一张坏卡拆掉整条连接；网关 60 秒超时是兜底。 */
+      if (typeof questionId === 'string') this.send({ kind: 'answer', turnId: this.turnId, questionId, answers: null });
+      return;
+    }
     const file = frame['file'];
     if (file !== undefined) {
       if (!record(file) || typeof file['name'] !== 'string') return this.disconnect('failed');

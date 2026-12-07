@@ -8,11 +8,22 @@ import { summaryOf, toolDescription } from './tool-description.mjs';
 
 const textDelta = channel('aiao.desktop.gateway.text-delta');
 
+/** 思考增量在网关侧按窗口合并：真机端点逐 token 流式思考时会刷出每秒数十帧，逐帧转发会压垮日志与客户端渲染。 */
+const THINKING_WINDOW_MS = 100;
+
 function resultEvent(message) {
   const { input_tokens: input, output_tokens: output } = message.usage;
   const usage = { input, output };
   if (message.subtype !== 'success' || message.is_error) {
-    return { kind: 'failed', reason: message.subtype === 'success' ? 'model_error' : message.subtype, usage };
+    const detail = [message.result, ...(message.errors ?? []).map(error => error.message)].find(
+      value => typeof value === 'string' && value.trim() !== ''
+    );
+    return {
+      kind: 'failed',
+      reason: message.subtype === 'success' ? 'model_error' : message.subtype,
+      usage,
+      ...(detail !== undefined && { detail })
+    };
   }
   return { kind: 'complete', text: message.result, usage };
 }
@@ -65,12 +76,10 @@ export async function* runTextTurn({ cwd, env, prompt, controller, ask, rules, c
         tools: ['AskUserQuestion'],
         permissionMode: 'default',
         canUseTool: workspace.canUseTool,
-        maxTurns: 2
+        maxTurns: 3
       }
     : { tools: [], permissionMode: 'dontAsk', maxTurns: 1 };
   const pendingTools = new Set();
-  let thinkingIndex;
-  let firstThinkingDelta;
   let session;
   try {
     session = query({
@@ -91,35 +100,93 @@ export async function* runTextTurn({ cwd, env, prompt, controller, ask, rules, c
         systemPrompt: 'Respond to the user with text. Ask a question only if a question tool is available.'
       }
     });
-    for await (const message of session) {
-      if (controller.signal.aborted) break;
-      if (message.type === 'result') {
-        yield resultEvent(message);
-        return;
+    /* 输出队列保持事件顺序：思考增量先合并进窗口，其余事件经队列与思考批次交替产出。 */
+    const queue = [];
+    const emit = event => queue.push(event);
+    let thinkingText = '';
+    let thinkingStart = false;
+    let thinkingTimer;
+    const armThinkingTimer = () => {
+      thinkingTimer = setTimeout(() => {
+        thinkingTimer = undefined;
+        if (!thinkingText) return;
+        emit({ kind: 'thinking', text: thinkingText, start: thinkingStart });
+        thinkingText = '';
+        thinkingStart = false;
+      }, THINKING_WINDOW_MS);
+      thinkingTimer.unref?.();
+    };
+    const flushThinking = () => {
+      if (thinkingTimer) {
+        clearTimeout(thinkingTimer);
+        thinkingTimer = undefined;
       }
-      yield* toolEvents(message, pendingTools);
-      if (message.type !== 'stream_event' || message.parent_tool_use_id !== null) continue;
+      if (!thinkingText) return;
+      emit({ kind: 'thinking', text: thinkingText, start: thinkingStart });
+      thinkingText = '';
+      thinkingStart = false;
+    };
+    const stream = session[Symbol.asyncIterator]();
+    let ended = false;
+    let thinkingIndex;
+    let firstThinkingDelta;
+    for (;;) {
+      while (queue.length) yield queue.shift();
+      if (controller.signal.aborted) break;
+      const { value: message, done } = await stream.next();
+      if (done) break;
+      if (message.type === 'result') {
+        ended = true;
+        flushThinking();
+        emit(resultEvent(message));
+        break;
+      }
+      if (message.type !== 'stream_event' || message.parent_tool_use_id !== null) {
+        const events = [...toolEvents(message, pendingTools)];
+        if (events.length) flushThinking();
+        for (const event of events) emit(event);
+        continue;
+      }
       const event = message.event;
       if (event.type === 'content_block_start' && event.content_block.type === 'thinking') {
         thinkingIndex = event.index;
         firstThinkingDelta = !event.content_block.thinking;
-        if (!firstThinkingDelta) yield { kind: 'thinking', text: event.content_block.thinking, start: true };
+        if (!firstThinkingDelta) {
+          flushThinking();
+          thinkingText = event.content_block.thinking;
+          thinkingStart = true;
+          armThinkingTimer();
+        }
+        continue;
       }
-      if (event.type === 'content_block_stop' && event.index === thinkingIndex) thinkingIndex = undefined;
+      if (event.type === 'content_block_stop' && event.index === thinkingIndex) {
+        thinkingIndex = undefined;
+        flushThinking();
+        continue;
+      }
       if (
         event.type === 'content_block_delta' &&
         event.index === thinkingIndex &&
         event.delta.type === 'thinking_delta' &&
         event.delta.thinking
       ) {
-        yield { kind: 'thinking', text: event.delta.thinking, start: firstThinkingDelta };
+        if (!thinkingText) {
+          thinkingStart = firstThinkingDelta;
+          armThinkingTimer();
+        }
+        thinkingText += event.delta.thinking;
         firstThinkingDelta = false;
+        continue;
       }
       if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
+        flushThinking();
         if (textDelta.hasSubscribers) textDelta.publish();
-        yield { kind: 'text', text: event.delta.text };
+        emit({ kind: 'text', text: event.delta.text });
       }
     }
+    flushThinking();
+    while (queue.length) yield queue.shift();
+    if (ended) return;
   } catch {
     yield controller.signal.aborted ? { kind: 'cancelled' } : { kind: 'failed', reason: 'driver_error' };
     return;

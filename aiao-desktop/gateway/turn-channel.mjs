@@ -71,8 +71,8 @@ export function turnChannel({ cwd, env, readRepository, capture, mintHostTicket 
     }
     if (terminal?.kind === 'complete') {
       resumable.add(turn.sessionId);
-      send({ ...terminal, sessionId: turn.sessionId });
-    } else if (terminal) send(terminal);
+    }
+    if (terminal) send({ ...terminal, sessionId: turn.sessionId });
   }
 
   function prompt(text, resume) {

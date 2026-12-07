@@ -8,6 +8,7 @@ import { Transform } from 'node:stream';
 import { OVERLAY_HOST_SEND_CHANNEL } from '../chat-socket.mjs';
 import { connectDockerShell } from '../docker-shell-runtime.mjs';
 import { startGateway } from '../loopback.mjs';
+import { modelBase } from '../operator.mjs';
 import { operatorWorkspace } from '../operator-workspace.mjs';
 import { overlayCapture } from '../overlay-capture.mjs';
 import { readOverlayRepository } from '../overlay-repository.mjs';
@@ -145,16 +146,17 @@ async function startTimestampServer(hub, { overlayRoot, editFile, host }) {
 }
 
 async function main() {
-  const { stdin: input, stdout: output } = process;
-  if (!input.isTTY || !output.isTTY) throw new Error('Run the gateway in an interactive terminal without redirects.');
   const origin = process.env.AIAO_DESKTOP_ORIGIN ?? 'http://127.0.0.1:4411';
   const historyRoot = process.env.AIAO_CODING_HISTORY_ROOT;
   const tls = tlsListenerOptions(process.env);
   const overlayRoot = process.env.AIAO_OVERLAY_WORKTREE;
   const apiKey = process.env.ANTHROPIC_API_KEY;
+  const endpoint = apiKey ? modelBase(process.env.ANTHROPIC_BASE_URL) : undefined;
   const socketPath = process.env.AIAO_SHELL_DOCKER_SOCKET;
   const imageId = process.env.AIAO_SHELL_IMAGE_ID;
   const shell = socketPath || imageId ? { socketPath, imageId } : undefined;
+  const { stdin: input, stdout: output } = process;
+  if (!input.isTTY || !output.isTTY) throw new Error('Run the gateway in an interactive terminal without redirects.');
   if (!apiKey && !shell) throw new Error('Set ANTHROPIC_API_KEY in the operator terminal.');
 
   const hub = eventHub();
@@ -186,7 +188,7 @@ async function main() {
         ...(process.platform === 'win32' && { SystemRoot: process.env.SystemRoot, TEMP: directory, TMP: directory }),
         CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
         ANTHROPIC_API_KEY: apiKey,
-        ...(process.env.ANTHROPIC_BASE_URL ? { ANTHROPIC_BASE_URL: process.env.ANTHROPIC_BASE_URL } : {})
+        ...(endpoint && { ANTHROPIC_BASE_URL: endpoint })
       };
       const readRepository = overlayRoot ? () => readOverlayRepository(overlayRoot) : undefined;
       const capture = overlayRoot ? instrumentCapture(overlayCapture(overlayRoot), hub.publish) : undefined;

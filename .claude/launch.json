@@ -97,6 +97,18 @@
       "port": 4414
     },
     {
+      "name": "aiao-desktop-real-machine-4417",
+      "runtimeExecutable": "/Users/jimmy/.nvm/versions/node/v26.12.0/bin/node",
+      "runtimeArgs": [
+        "/Users/jimmy/Documents/aiao/rxdb-012-web-desktop-product/scripts/e2e-static-server.mjs",
+        "--root",
+        "/Users/jimmy/Documents/aiao/rxdb-012-web-desktop-product/dist/aiao-desktop/apps/web/browser",
+        "--port",
+        "4417"
+      ],
+      "port": 4417
+    },
+    {
       "name": "aiao-desktop-4411-attach",
       "url": "http://localhost:4411",
       "port": 4411

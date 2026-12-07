@@ -31,7 +31,7 @@ function connect(socket, authorize, config, writer, terminal) {
   let hostLease;
   function send(event) {
     if (socket.readyState !== WebSocket.OPEN || lease?.aborted || hostLease?.aborted) return;
-    if (socket.bufferedAmount > 128 * 1024) return stop();
+    if (socket.bufferedAmount > 128 * 1024) return stop(1013);
     const payload = JSON.stringify(event);
     const trace =
       hostLease &&
@@ -67,10 +67,10 @@ function connect(socket, authorize, config, writer, terminal) {
       () => retiring.delete(done)
     );
   }
-  function stop() {
+  function stop(code = 1008) {
     if (writer.socket === socket) writer.socket = null;
     void cancel(false);
-    socket.close(1008);
+    socket.close(code);
   }
   function stopHost() {
     socket.close(1008);
@@ -111,11 +111,15 @@ function connect(socket, authorize, config, writer, terminal) {
       return;
     }
     lease = frame.kind === 'auth' && authorize(frame.token);
-    if (!lease || writer.socket) return stop();
+    if (!lease) return stop();
+    if (writer.socket) {
+      socket.send(JSON.stringify({ kind: 'error', reason: 'writer_busy' }));
+      return stop(1013);
+    }
     writer.socket = socket;
     shell = terminal.connect(send, lease);
     clearTimeout(timeout);
-    listener = addAbortListener(lease, stop);
+    listener = addAbortListener(lease, () => stop());
     socket.send(
       JSON.stringify({
         kind: 'ready',

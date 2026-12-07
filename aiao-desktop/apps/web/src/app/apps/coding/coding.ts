@@ -24,6 +24,7 @@ import { committedOverlayVersions } from './overlay-cleanup';
 import { OVERLAY_PREVIEW_BYTES, readOverlayContent } from './overlay-content';
 import { overlayChanges } from './overlay-protocol';
 import { overlayDatabase, type OverlayRow, type SavedCheckout } from './overlay-store';
+import { workspaceNameIssue } from './workspace-name';
 
 @Component({
   selector: 'app-remote-coding',
@@ -71,6 +72,8 @@ export class RemoteCodingApp {
   protected readonly selectedTarget = signal('');
   protected readonly i18n = useCodingI18n();
   protected readonly chat = inject(CODING_SESSION);
+  protected readonly questionHint = signal(false);
+  protected readonly fileHint = signal<'fileNameInvalid' | 'fileContentTooLarge' | null>(null);
 
   protected readonly target = computed(() =>
     this.registry.entries().find(target => target.id === this.chat.targetId())
@@ -130,6 +133,12 @@ export class RemoteCodingApp {
     });
     effect(() => {
       if (!this.chat.ready()) this.stopOverlayBinding();
+    });
+    effect(() => {
+      if (!this.chat.pending()) {
+        this.questionHint.set(false);
+        this.fileHint.set(null);
+      }
     });
     afterRenderEffect(() => this.choices()?.nativeElement.scrollIntoView({ block: 'nearest' }));
     inject(DestroyRef).onDestroy(() => {
@@ -234,7 +243,24 @@ export class RemoteCodingApp {
     const answers = Object.fromEntries(
       (this.chat.pending()?.questions ?? []).map((q, i) => [q.question, data.getAll(`q${i}`).join(', ')])
     );
-    if (Object.values(answers).every(Boolean)) this.chat.answer(answers);
+    if (Object.values(answers).every(Boolean)) {
+      this.questionHint.set(false);
+      this.chat.answer(answers);
+    } else this.questionHint.set(true);
+  }
+
+  /** 文件确认卡在提交前按网关同口径校验文件名与内容字节数，避免「允许」被静默拒绝。 */
+  protected submitFile(form: HTMLFormElement): void {
+    const data = new FormData(form);
+    const name = String(data.get('filename') ?? '');
+    const content = String(data.get('content') ?? '');
+    const issue = workspaceNameIssue(name, content);
+    if (issue) {
+      this.fileHint.set(issue);
+      return;
+    }
+    this.fileHint.set(null);
+    this.chat.answer({ action: 'allow', name, content, remember: data.get('remember') === 'on' });
   }
 
   private stopOverlayBinding(): void {

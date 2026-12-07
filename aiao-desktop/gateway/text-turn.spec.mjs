@@ -38,7 +38,7 @@ test('real SDK emits ordered text and separate terminal usage without exposing t
   assert.deepEqual(events.at(-1), { kind: 'complete', text: '桌面', usage: { input: 17, output: 2 } });
 });
 
-test('只发送模型提供的可见思考摘要，签名和密文不会成为桌面事件', async t => {
+test('窗口内的思考增量合并为一个事件，签名和密文不会成为桌面事件', async t => {
   const config = await modelFixture(t, (body, response) => {
     const send = startReply(body, response);
     thinkingSummary(send);
@@ -59,10 +59,7 @@ test('只发送模型提供的可见思考摘要，签名和密文不会成为�
   );
   assert.deepEqual(
     events.filter(event => event.kind === 'thinking'),
-    [
-      { kind: 'thinking', text: 'Comparing ', start: true },
-      { kind: 'thinking', text: 'the options.', start: false }
-    ]
+    [{ kind: 'thinking', text: 'Comparing the options.', start: true }]
   );
   assert.equal(events.at(-1).text, 'Done');
   assert.doesNotMatch(JSON.stringify(events), /fixture-opaque/u);
@@ -74,6 +71,36 @@ test('只发送模型提供的可见思考摘要，签名和密文不会成为�
   assert.doesNotMatch(JSON.stringify(rows), /fixture-opaque/u);
 });
 
+test('间隔超过合并窗口的思考增量分开发送，后续块不带 start', async t => {
+  const config = await modelFixture(t, async (body, response) => {
+    const send = startReply(body, response);
+    send({ type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '', signature: '' } });
+    send({ type: 'content_block_delta', index: 0, delta: { type: 'thinking_delta', thinking: 'First ' } });
+    await new Promise(resolve => setTimeout(resolve, 180));
+    send({ type: 'content_block_delta', index: 0, delta: { type: 'thinking_delta', thinking: 'second.' } });
+    send({ type: 'content_block_stop', index: 0 });
+    send({ type: 'content_block_start', index: 1, content_block: { type: 'text', text: '' } });
+    send({ type: 'content_block_delta', index: 1, delta: { type: 'text_delta', text: 'Done' } });
+    send({ type: 'content_block_stop', index: 1 });
+    send({
+      type: 'message_delta',
+      delta: { stop_reason: 'end_turn', stop_sequence: null },
+      usage: { output_tokens: 8 }
+    });
+    send({ type: 'message_stop' });
+    response.end();
+  });
+  const events = await Array.fromAsync(runTextTurn({ ...config, controller: new AbortController(), prompt: 'Compare.' }));
+  assert.deepEqual(
+    events.filter(event => event.kind === 'thinking'),
+    [
+      { kind: 'thinking', text: 'First ', start: true },
+      { kind: 'thinking', text: 'second.', start: false }
+    ]
+  );
+  assert.equal(events.at(-1).text, 'Done');
+});
+
 test('real SDK reports a model rejection as failed rather than successful assistant text', async t => {
   const { events, requests } = await observe(t, (_body, res) =>
     res
@@ -81,11 +108,39 @@ test('real SDK reports a model rejection as failed rather than successful assist
       .end(JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: 'fixture rejection' } }))
   );
   assert.ok(requests.length > 0);
-  assert.deepEqual(events.at(-1), { kind: 'failed', reason: 'model_error', usage: { input: 0, output: 0 } });
+  assert.equal(events.at(-1).kind, 'failed');
+  assert.equal(events.at(-1).reason, 'model_error');
+  assert.deepEqual(events.at(-1).usage, { input: 0, output: 0 });
+  assert.match(events.at(-1).detail ?? '', /fixture rejection/u);
   assert.equal(
     events.some(e => e.kind === 'complete'),
     false
   );
+});
+
+test('连续追问一次后回合仍能完成，答案都回传给模型', async t => {
+  let questions = 0;
+  const reply = (body, res) => {
+    const results = body.messages
+      .flatMap(msg => (Array.isArray(msg.content) ? msg.content : []))
+      .filter(block => block.type === 'tool_result').length;
+    if (results >= 2) return textReply(body, res);
+    questions++;
+    return toolReply(
+      body,
+      res,
+      'AskUserQuestion',
+      { questions: [{ header: `Q${questions}`, question: `Which theme (${questions})?`, multiSelect: false, options: [{ label: 'Dark', description: 'Dark theme' }, { label: 'Light', description: 'Light theme' }] }] },
+      `toolu_theme_${questions}`
+    );
+  };
+  let asked = 0;
+  const { events } = await observe(t, reply, undefined, async questions => {
+    asked++;
+    return { [questions[0].question]: 'Dark' };
+  });
+  assert.equal(asked, 2, JSON.stringify(events.map(event => [event.kind, event.reason, event.detail])));
+  assert.equal(events.at(-1).kind, 'complete');
 });
 
 test('cancelling a live partial reply stops the SDK process without a success event', async t => {

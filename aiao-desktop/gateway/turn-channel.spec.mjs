@@ -89,3 +89,28 @@ test('配对通道只读取操作者选择的工作树身份，不能由客户�
     { kind: 'repository', error: 'disabled' }
   ]);
 });
+
+test('失败与取消的终帧同样携带 sessionId，客户端可保留会话句柄', { timeout: 20000 }, async t => {
+  const config = await modelFixture(t, (_body, res) =>
+    res
+      .writeHead(400, { 'Content-Type': 'application/json' })
+      .end(JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: 'fixture rejection' } }))
+  );
+  const events = [];
+  let startedSession;
+  const done = Promise.withResolvers();
+  const channel = turnChannel(config, frame => {
+    events.push(frame);
+    if (frame.kind === 'started') startedSession = frame.sessionId;
+    if (frame.kind === 'failed') done.resolve(frame);
+  });
+  try {
+    channel.command({ kind: 'prompt', text: 'Will fail' });
+    const failed = await done.promise;
+    assert.equal(typeof startedSession, 'string');
+    assert.equal(failed.sessionId, startedSession);
+    assert.equal(failed.reason, 'model_error');
+  } finally {
+    await channel.cancel();
+  }
+});

@@ -162,8 +162,11 @@
       }
       @if (reply.result) {
         <small>{{ statusText(reply.reason ?? reply.result) }}</small>
+        @if (reply.detail) {
+          <pre data-failure-detail>{{ reply.detail }}</pre>
+        }
       }
-      @if (reply.sessionId && chat.ready()) {
+      @if (reply.sessionId && reply.result === 'complete' && chat.ready()) {
         <button
           [attr.aria-pressed]="chat.continuation() === reply.sessionId"
           [disabled]="chat.busy()"
@@ -179,10 +182,7 @@
     @if (pending.file; as file) {
       <form
         #choices
-        (submit)="
-          $event.preventDefault();
-          chat.answer({ action: 'allow', name: filename.value, content: content.value, remember: remember.checked })
-        "
+        (submit)="$event.preventDefault(); submitFile(choices)"
       >
         <fieldset>
           <legend>
@@ -190,7 +190,7 @@
           </legend>
           <label>
             {{ i18n.t('apps.coding.filename') }}
-            <input #filename [value]="file.name" maxlength="120" required />
+            <input #filename [value]="file.name" maxlength="120" pattern="[a-zA-Z0-9][a-zA-Z0-9_.-]*" required />
           </label>
           <label [hidden]="file.operation === 'check'">
             {{ i18n.t('apps.coding.fileContent') }}
@@ -205,6 +205,9 @@
             <input #reason maxlength="512" />
           </label>
           <p>{{ i18n.t('apps.coding.questionTimeout') }}</p>
+          @if (fileHint(); as hint) {
+            <p role="alert">{{ i18n.t(hint) }}</p>
+          }
           <button type="submit">
             {{ i18n.t(file.operation === 'check' ? 'apps.coding.allowCheck' : 'apps.coding.allow') }}
           </button>
@@ -234,6 +237,9 @@
         }
         <button type="submit">{{ i18n.t('apps.coding.answer') }}</button>
         <button (click)="chat.answer(null)" type="button">{{ i18n.t('apps.coding.decline') }}</button>
+        @if (questionHint()) {
+          <p role="alert">{{ i18n.t('apps.coding.selectOption') }}</p>
+        }
       </form>
     }
   }

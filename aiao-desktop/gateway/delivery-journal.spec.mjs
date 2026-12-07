@@ -14,9 +14,11 @@ test('已完成回合移交转录；未完成回合按会话读取，活跃回�
   t.after(() => first.close());
   first.append('前');
   first.append('后');
+  first.flush();
   const second = beginDelivery(cwd, { id: 'two', sessionId: 'other' }, 'Two');
   t.after(() => second.close());
   second.append('另一条');
+  second.flush();
   assert.deepEqual(
     interruptedTurns(cwd, null, 'two').map(turn => turn.id),
     ['one']
@@ -31,6 +33,28 @@ test('已完成回合移交转录；未完成回合按会话读取，活跃回�
   assert.deepEqual(
     interruptedTurns(cwd, 'other').map(turn => turn.text),
     ['另一条']
+  );
+});
+
+test('增量先留在内存批次，flush 后才对其它连接可见，close 也会落盘', async t => {
+  const cwd = await mkdtemp(join(tmpdir(), 'adesk-batch-'));
+  t.after(() => rm(cwd, { force: true, recursive: true }));
+  const journal = beginDelivery(cwd, { id: 'one', sessionId: 'session' }, 'Prompt');
+  journal.append('缓冲中');
+  assert.deepEqual(
+    interruptedTurns(cwd, 'session').map(turn => turn.text),
+    ['']
+  );
+  journal.flush();
+  assert.deepEqual(
+    interruptedTurns(cwd, 'session').map(turn => turn.text),
+    ['缓冲中']
+  );
+  journal.append('关闭时落盘');
+  journal.close();
+  assert.deepEqual(
+    interruptedTurns(cwd, 'session').map(turn => turn.text),
+    ['缓冲中关闭时落盘']
   );
 });
 

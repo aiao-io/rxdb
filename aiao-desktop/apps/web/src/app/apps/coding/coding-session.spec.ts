@@ -138,21 +138,67 @@ it('非法消息不能成为成功或可回答的问题', async () => {
   vi.stubGlobal('fetch', vi.fn().mockImplementation(tokenReply));
   vi.stubGlobal('WebSocket', Socket);
   const session = new CodingSession();
-  for (const frame of [
-    { kind: 'question', questions: [{}] },
-    { kind: 'complete', text: 'fake', usage: {} },
-    { kind: 'error' }
-  ]) {
-    await session.connect('1234', 'code');
-    const ws = Socket.latest;
-    ws.frame({ kind: 'ready' });
-    session.submit('ask');
-    ws.frame({ kind: 'started', turnId: 'one' });
-    ws.frame({ ...frame, turnId: 'one' });
-    expect(session.status()).toBe('failed');
-    expect(session.pending()).toBeNull();
-    expect(session.busy()).toBe(false);
-  }
+  await session.connect('1234', 'code');
+  const ws = Socket.latest;
+  ws.frame({ kind: 'ready' });
+  session.submit('ask');
+  ws.frame({ kind: 'started', turnId: 'one' });
+  ws.frame({ kind: 'question', turnId: 'one', questions: [{}] });
+  /* 形状异常的提问不拆除连接：回合继续，等待终帧。 */
+  expect(session.status()).toBe('running');
+  expect(session.pending()).toBeNull();
+  expect(session.busy()).toBe(true);
+  ws.frame({ kind: 'complete', turnId: 'one', text: 'fake', usage: {} });
+  /* 成功帧形状异常属于协议损坏，整条连接拆除。 */
+  expect(session.status()).toBe('failed');
+  expect(session.busy()).toBe(false);
+});
+
+it('未知错误帧把当前回合标失败，但保留连接与配对', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockImplementation(tokenReply));
+  vi.stubGlobal('WebSocket', Socket);
+  const session = new CodingSession();
+  await session.connect('1234', 'code');
+  const ws = Socket.latest;
+  ws.frame({ kind: 'ready' });
+  session.submit('ask');
+  ws.frame({ kind: 'started', turnId: 'two' });
+  ws.frame({ kind: 'error', turnId: 'two' });
+  expect(session.status()).toBe('failed');
+  expect(session.busy()).toBe(false);
+  expect(session.pending()).toBeNull();
+  expect(session.ready()).toBe(true);
+});
+
+it('取消/完成竞态的过期错误帧不会拆掉连接', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockImplementation(tokenReply));
+  vi.stubGlobal('WebSocket', Socket);
+  const session = new CodingSession();
+  await session.connect('1234', 'code');
+  const ws = Socket.latest;
+  ws.frame({ kind: 'ready' });
+  session.submit('ask');
+  ws.frame({ kind: 'started', turnId: 'one' });
+  ws.frame({ kind: 'complete', turnId: 'one', text: 'done', usage: { input: 1, output: 1 }, sessionId: 's1' });
+  ws.frame({ kind: 'error', reason: 'unknown_turn' });
+  expect(session.status()).toBe('connected');
+  expect(session.ready()).toBe(true);
+  expect(session.replies().at(-1)?.result).toBe('complete');
+});
+
+it('失败终帧保留会话句柄与供应商错误详情', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockImplementation(tokenReply));
+  vi.stubGlobal('WebSocket', Socket);
+  const session = new CodingSession();
+  await session.connect('1234', 'code');
+  const ws = Socket.latest;
+  ws.frame({ kind: 'ready' });
+  session.submit('ask');
+  ws.frame({ kind: 'started', turnId: 'one', sessionId: 's1' });
+  ws.frame({ kind: 'failed', turnId: 'one', reason: 'model_error', usage: { input: 5, output: 0 }, sessionId: 's1', detail: 'provider says no' });
+  expect(session.status()).toBe('failed');
+  expect(session.replies().at(-1)?.sessionId).toBe('s1');
+  expect(session.replies().at(-1)?.detail).toBe('provider says no');
 });
 
 it('关联每条工具调用的结果；未知和重复的结果不能覆盖已完成的调用', async () => {
