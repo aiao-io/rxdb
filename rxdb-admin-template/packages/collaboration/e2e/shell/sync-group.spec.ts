@@ -8,6 +8,7 @@ import {
   branchChip,
   branchMenuNames,
   checkUpdates,
+  syncCheckedAt,
   createRecord,
   createTask,
   enterWorkbench,
@@ -120,7 +121,7 @@ test(
     const order = await header
       .locator('[data-testid]')
       .evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['testid']));
-    expect(order).toEqual(['sync-action', 'sync-pushable-count', 'sync-action-menu']);
+    expect(order).toEqual(['sync-action', 'sync-pushable-count']);
     await expect(action(page)).toHaveAttribute('data-action', 'push');
     // 状态标识与分支芯片在底部状态栏，顶栏里没有
     await expect(status(page)).toHaveText(t('在线'));
@@ -152,17 +153,15 @@ test(
     await expect(group(page)).toHaveAttribute('data-sync-round', round!);
     expect(commands.slice(before).filter(type => type === 'upload' || type === 'download')).toEqual([]);
 
-    // 推送一轮：点「推送 ↑1」打开确认条，确认后才推送；结束后轮次加一，结果写明推送与数量，徽标消失，按钮变为「已是最新」
+    // 推送一轮：点「推送 ↑1」打开确认条，确认后才推送；结束后轮次加一，徽标消失，按钮变为「同步」
     await action(page).click();
     await page.getByTestId('push-confirm-submit').click();
     await expect(group(page)).toHaveAttribute('data-sync-round', String(Number(round) + 1));
-    const result = page.getByTestId('sync-result');
-    await expect(result).toHaveAttribute('data-kind', 'success');
-    await expect(result).toHaveAttribute('data-source', `sync-round-${Number(round) + 1}`);
-    await expect(result).toContainText('1');
+    await expect(group(page)).toHaveAttribute('data-kind', 'success');
+    await expect(page.getByTestId('sync-result')).toHaveCount(0);
     await expect(part(page, 'sync-pushable-count')).toHaveCount(0);
     await expect(action(page)).toHaveAttribute('data-action', 'check');
-    await expect(action(page)).toContainText(t('已是最新'));
+    await expect(action(page)).toContainText(t('同步'));
 
     // 新标签页的轮次号从 0 起（按地址直接进入工作台，ADMIN-US-237）
     const tab = await secondTab(page, '/');
@@ -173,24 +172,20 @@ test(
 );
 
 test(
-  '检查更新：下拉里只有这一项；只重读元数据，不上传、不下载版本，轮次加一并更新上次检查时间；失败的一轮写明原因，待推送数不变（ADMIN-US-227 AC#7、AC#12）',
+  '同步核对元数据并更新页脚时间，失败时写明原因（ADMIN-US-227 AC#7、AC#12）',
   bilingual,
   async ({ page }) => {
     const commands = commandLog(page);
     await editorWithOneEdit(page);
-    await part(page, 'sync-action-menu').click();
-    await expect(page.getByRole('menuitem')).toHaveCount(1);
-    await expect(part(page, 'sync-check')).toHaveText(t('检查更新'));
-    await page.keyboard.press('Escape');
-    await expect(part(page, 'sync-check')).toHaveCount(0);
-    await expect(part(page, 'sync-action-menu')).toBeFocused();
+    await expect(part(page, 'sync-action-menu')).toHaveCount(0);
+    await expect(part(page, 'sync-checked-time')).toHaveCount(0);
 
-    const checkedBefore = await action(page).getAttribute('data-checked-at');
+    const checkedBefore = await syncCheckedAt(page).getAttribute('data-checked-at');
     const before = commands.length;
     const result = await checkUpdates(page);
     await expect(result).toHaveAttribute('data-kind', 'success');
-    await expect(result).toContainText(t('已是最新'));
-    await expect.poll(async () => (await action(page).getAttribute('data-checked-at')) !== checkedBefore).toBe(true);
+    await expect(page.getByTestId('sync-result')).toHaveCount(0);
+    await expect.poll(async () => (await syncCheckedAt(page).getAttribute('data-checked-at')) !== checkedBefore).toBe(true);
     expect(commands.slice(before).filter(type => type === 'upload' || type === 'download')).toEqual([]);
     await expect(part(page, 'sync-pushable-count')).toHaveText('1');
     await expect(action(page)).toHaveAttribute('data-action', 'push');
@@ -210,7 +205,7 @@ test(
 );
 
 test(
-  '三种视口宽下同步组里都只有一个同步按钮；760 像素时只显示图标与徽标，可访问名称带单位读出待推送与待拉取；同步按钮与下拉开关都能用键盘到达，不出现横向滚动（ADMIN-US-227 AC#3）',
+  '三种视口宽下同步组里都只有一个同步按钮；760 像素时只显示图标与徽标，可访问名称带单位读出待推送与待拉取；同步按钮能用键盘到达，不出现横向滚动（ADMIN-US-227 AC#3）',
   bilingual,
   async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -234,13 +229,12 @@ test(
     expect(names).toContain(await action(page).getAttribute('aria-label'));
     await action(page).focus();
     await expect(action(page)).toBeFocused();
-    await page.keyboard.press('Tab');
-    await expect(part(page, 'sync-action-menu')).toBeFocused();
+    await expect(part(page, 'sync-action-menu')).toHaveCount(0);
   }
 );
 
 test(
-  '停用情形：离线时按钮保留在原位、可聚焦并读出原因，回车不发请求、轮次不变；没有可推送的修改时不是停用的推送，而是「已是最新」（ADMIN-US-227 AC#4 浏览器层）',
+  '停用情形：离线时按钮保留在原位、可聚焦并读出原因，回车不发请求、轮次不变；没有可推送的修改时不是停用的推送，而是「同步」（ADMIN-US-227 AC#4 浏览器层）',
   bilingual,
   async ({ page }) => {
     const commands = commandLog(page);
@@ -250,7 +244,7 @@ test(
     await createTask(page, '停用情形');
     await expect(action(page)).toHaveAttribute('data-action', 'check');
     await expect(action(page)).not.toHaveAttribute('aria-disabled', 'true');
-    await expect(action(page)).toContainText(t('已是最新'));
+    await expect(action(page)).toContainText(t('同步'));
     await createRecord(page, '资产分类', { 分类名: '停用情形的分类' });
     await expect(action(page)).toHaveAttribute('data-action', 'push');
     const round = await group(page).getAttribute('data-sync-round');
@@ -351,7 +345,7 @@ test(
     await expect(sheet).toBeVisible();
     await sheet.getByTestId('push-confirm-submit').click();
     await expect(group(page)).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
-    await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success');
+    await expect(group(page)).toHaveAttribute('data-kind', 'success');
     await expectUnpushed(page, 0);
     expect(commands.slice(before)).toContain('upload');
   }
@@ -529,7 +523,7 @@ test(
 );
 
 test(
-  '拉取一轮：拉取失败的一轮写明原因、按钮仍为「拉取 ↓1」、待推送数不变；再点一次，进行中按钮带 aria-busy 与进度、不可再点，完成后变为「推送 ↑2」；推送成功后变为「已是最新」，轮次逐轮加一（ADMIN-US-227 AC#4 正在拉取、AC#7）',
+  '拉取一轮：拉取失败的一轮写明原因、按钮仍为「拉取 ↓1」、待推送数不变；再点一次，进行中按钮带 aria-busy 与进度、不可再点，完成后变为「推送 ↑2」；推送成功后变为「同步」，轮次逐轮加一（ADMIN-US-227 AC#4 正在拉取、AC#7）',
   bilingual,
   async ({ page, browser, baseURL }) => {
     const commands = commandLog(page);
@@ -595,12 +589,12 @@ test(
     await expect(part(page, 'sync-pushable-count')).toHaveText('2');
     await expect(part(page, 'sync-pullable-count')).toHaveCount(0);
 
-    // 推送一轮：成功后变为「已是最新」，待推送徽标消失
+    // 推送一轮：成功后变为「同步」，待推送徽标消失
     const pushed = await pushRound(page);
     await expect(pushed).toHaveAttribute('data-kind', 'success');
     await expect(pushed).toHaveAttribute('data-source', `sync-round-${first + 3}`);
     await expect(action(page)).toHaveAttribute('data-action', 'check');
-    await expect(action(page)).toContainText(t('已是最新'));
+    await expect(action(page)).toContainText(t('同步'));
     await expect(part(page, 'sync-pushable-count')).toHaveCount(0);
 
     // 新标签页的轮次号从 0 起，两页互不影响
@@ -613,7 +607,7 @@ test(
 );
 
 test(
-  '同步按钮的四种状态：只有 ↓2 时是「拉取 ↓2」，点击拉取；没有任何待拉取时是「已是最新」，点击检查一次；只有 ↑3 时是「推送 ↑3」，点击打开确认条；同时有 ↓2 与 ↑3 时先拉取（点击执行拉取而不是推送），拉取完成后才变为「推送 ↑3」；四种情形下同步组里都只有这一个按钮（ADMIN-US-227 AC#11）',
+  '同步按钮的四种状态：只有 ↓2 时是「拉取 ↓2」，点击拉取；没有任何待拉取时是「同步」，点击检查一次；只有 ↑3 时是「推送 ↑3」，点击打开确认条；同时有 ↓2 与 ↑3 时先拉取（点击执行拉取而不是推送），拉取完成后才变为「推送 ↑3」；四种情形下同步组里都只有这一个按钮（ADMIN-US-227 AC#11）',
   bilingual,
   async ({ page, browser, baseURL }) => {
     const commands = commandLog(page);
@@ -639,17 +633,18 @@ test(
     await expect(group(page)).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
     await expect(page.getByTestId('sync-result')).toContainText(t('已拉取 {v0} 个主干版本', { v0: 2 }));
 
-    // 都没有：「已是最新」并显示上次检查时间；点击检查一次，轮次加一
+    // 点击空闲的同步按钮，页脚更新时间
     await oneAction('check');
-    await expect(action(page)).toContainText(t('已是最新'));
-    await expect(action(page)).toHaveAttribute('data-checked-at', /T/);
+    await expect(action(page)).toContainText(t('同步'));
+    await expect(syncCheckedAt(page)).toHaveAttribute('data-checked-at', /T/);
     await expect(part(page, 'sync-pullable-count')).toHaveCount(0);
     await expect(part(page, 'sync-pushable-count')).toHaveCount(0);
     const beforeCheck = await action(page).boundingBox();
     round = await roundNow();
     await action(page).click();
     await expect(group(page)).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
-    await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success');
+    await expect(group(page)).toHaveAttribute('data-kind', 'success');
+    await expect(page.getByTestId('sync-result')).toHaveCount(0);
     await oneAction('check');
     expect(await action(page).boundingBox()).toEqual(beforeCheck);
 
@@ -687,7 +682,7 @@ test(
 );
 
 test(
-  '检查更新发现主干多了 1 个版本：结果写明有 1 个待拉取的版本，不导入、不推送，轮次加一并更新上次检查时间；随后按钮变为「拉取 ↓1」并一并显示 ↑3，列表数据与 ↑3 不变（ADMIN-US-227 AC#12）',
+  '同步发现主干多了 1 个版本，按钮显示「拉取 ↓1」与 ↑3，列表保留原数据（ADMIN-US-227 AC#12）',
   bilingual,
   async ({ page, browser, baseURL }) => {
     const commands = commandLog(page);
@@ -700,7 +695,7 @@ test(
     for (const name of names) await createRecord(page, '资产分类', { 分类名: name });
     await expect(part(page, 'sync-pushable-count')).toHaveText('3');
     // ↓N 上次检查为 0：按钮是「推送 ↑3」
-    await expect(await checkUpdates(page)).toContainText(t('已是最新'));
+    await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
     await expect(action(page)).toHaveAttribute('data-action', 'push');
     await expect(part(page, 'sync-pullable-count')).toHaveCount(0);
     // 之后云端主干又多了 1 个版本，实时通知与周期核对都被拦下：页面还不知道
@@ -709,7 +704,7 @@ test(
     await expect(action(page)).toHaveAttribute('data-action', 'push');
     await expect(part(page, 'sync-pullable-count')).toHaveCount(0);
     const round = Number(await group(page).getAttribute('data-sync-round'));
-    const checkedBefore = await action(page).getAttribute('data-checked-at');
+    const checkedBefore = await syncCheckedAt(page).getAttribute('data-checked-at');
     const before = commands.length;
     realtime.unmute();
 
@@ -717,8 +712,8 @@ test(
     await expect(group(page)).toHaveAttribute('data-sync-round', String(round + 1));
     await expect(result).toHaveAttribute('data-kind', 'success');
     await expect(result).toHaveAttribute('data-source', `sync-round-${round + 1}`);
-    await expect(result).toContainText(t('有 {v0} 个待拉取的版本', { v0: 1 }));
-    await expect.poll(async () => (await action(page).getAttribute('data-checked-at')) !== checkedBefore).toBe(true);
+    await expect(page.getByTestId('sync-result')).toHaveCount(0);
+    await expect.poll(async () => (await syncCheckedAt(page).getAttribute('data-checked-at')) !== checkedBefore).toBe(true);
     // 只重读元数据：不上传、不下载版本
     expect(commands.slice(before).filter(type => type === 'upload' || type === 'download')).toEqual([]);
     // 随后按钮变为「拉取 ↓1」并一并显示 ↑3，列表数据与 ↑3 不变
@@ -803,10 +798,8 @@ test(
       await route.continue();
       delivered += 1;
     });
-    await part(page, 'sync-action-menu').focus();
-    await page.keyboard.press('Enter');
-    await expect(part(page, 'sync-check')).toBeFocused();
-    await page.keyboard.press('Enter');
+    await expect(part(page, 'sync-action-menu')).toHaveCount(0);
+    await checkUpdates(page);
     await expect(action(page)).toHaveAttribute('aria-busy', 'true');
 
     // 甲退出：同步组从页面移除；放行那条回应，它落在已退出的页面上

@@ -1,9 +1,10 @@
-import { findMenuPath } from '@aiao/rxdb-admin';
+import { bindTabbarDrag, findMenuPath } from '@aiao/rxdb-admin';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   Injector,
@@ -51,11 +52,16 @@ export class AdminTabbarComponent {
     () => new Map(this.tabsState().tabs.map(tab => [tab.key, findMenuPath(this.menu(), tab.url).at(-1)?.icon] as const))
   );
   protected readonly anchor = signal<TabMenuAnchor | null>(null);
-  protected readonly dragKey = signal<string | null>(null);
-  protected readonly dropKey = signal<string | null>(null);
   protected readonly History = LucideHistory;
   protected readonly Pin = LucidePin;
   protected readonly X = LucideX;
+
+  constructor() {
+    effect(onCleanup => {
+      const list = this.scroller()?.nativeElement;
+      if (list) onCleanup(bindTabbarDrag(list, this.#shell.tabs, this.#shell.preferences));
+    });
+  }
 
   protected closeMenu(): void {
     this.anchor.set(null);
@@ -95,31 +101,6 @@ export class AdminTabbarComponent {
       event.preventDefault();
       this.#shell.closeTab(key);
     }
-  }
-
-  protected onDragStart(event: DragEvent, key: string): void {
-    event.dataTransfer?.setData('text/plain', key);
-    this.dragKey.set(key);
-  }
-
-  protected onDragOver(event: DragEvent, key: string): void {
-    if (this.dragKey() === null) return;
-    event.preventDefault();
-    this.dropKey.set(key);
-  }
-
-  protected onDrop(event: DragEvent, target: string): void {
-    event.preventDefault();
-    const source = this.dragKey();
-    this.dragKey.set(null);
-    this.dropKey.set(null);
-    const to = this.tabsState().tabs.findIndex(tab => tab.key === target);
-    if (source && source !== target && to >= 0) this.#shell.tabs.reorder(source, to);
-  }
-
-  protected onDragEnd(): void {
-    this.dragKey.set(null);
-    this.dropKey.set(null);
   }
 
   protected onWheel(event: WheelEvent): void {

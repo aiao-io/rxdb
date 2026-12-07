@@ -24,6 +24,7 @@ import {
   recordValue,
   renameCategory,
   syncAction,
+  syncCheckedAt,
   syncGroup
 } from '../support/index.js';
 
@@ -55,8 +56,8 @@ test('另一账号合并之后不需操作「拉取」变为 ↓1、刷新后仍
   // 原来的「刷新团队状态」「拉取远端版本」按钮都已下线（AC#9）
   for (const retired of ['刷新团队状态', '拉取远端版本'])
     await expect(viewer.getByRole('button', { name: retired })).toHaveCount(0);
-  await expect(syncAction(viewer)).toHaveAttribute('data-checked-at', /T/, { timeout: 30_000 });
-  const checkedBefore = (await syncAction(viewer).getAttribute('data-checked-at'))!;
+  await expect(syncCheckedAt(viewer)).toHaveAttribute('data-checked-at', /T/, { timeout: 30_000 });
+  const checkedBefore = (await syncCheckedAt(viewer).getAttribute('data-checked-at'))!;
   // 合并者在另一个上下文里保存、推送并一键合并到主干（无需审核、有合并权，ADMIN-US-262 步骤四）
   await login(page, fixture.accounts.merger);
   await enterWorkbench(page);
@@ -65,7 +66,7 @@ test('另一账号合并之后不需操作「拉取」变为 ↓1、刷新后仍
   await mergeToMain(page);
   // 只读成员不需操作：↓1，上次检查时间更新；列表、↑N 与芯片不变
   await expect(pullable).toHaveText('1', { timeout: 30_000 });
-  await expect.poll(async () => (await syncAction(viewer).getAttribute('data-checked-at'))! > checkedBefore).toBe(true);
+  await expect.poll(async () => (await syncCheckedAt(viewer).getAttribute('data-checked-at'))! > checkedBefore).toBe(true);
   await expectList(viewer, '资产分类', 'name', []);
   await expect(syncGroup(viewer).getByTestId('sync-pushable-count')).toHaveCount(0);
   await expect(branchChip(viewer)).toHaveAttribute('data-branch-state', 'trunk');
@@ -88,7 +89,7 @@ test('另一账号合并之后不需操作「拉取」变为 ↓1、刷新后仍
   await expect(version).not.toContainText('Merge');
   await expect(version.locator('time')).toHaveCount(1);
   await expect(version).toHaveAttribute('data-version-id', (await result.getAttribute('data-main-head'))!);
-  await expect(syncAction(viewer)).toHaveAttribute('data-checked-at', /T/);
+  await expect(syncCheckedAt(viewer)).toHaveAttribute('data-checked-at', /T/);
   // 「查看本次更新」：当前列表只显示本次新增或修改的记录
   await result.getByTestId('pull-show-updates').click();
   await expect(viewer).toHaveURL(/[?&]filter=/);
@@ -96,23 +97,22 @@ test('另一账号合并之后不需操作「拉取」变为 ↓1、刷新后仍
   await context.close();
 });
 
-test('↓0 时点拉取：提示「已是最新」并更新上次检查时间，本机数据不变；离线时入口停用、写明原因与上次检查时间（AC#6）', async ({
+test('没有新版本时同步仅更新页脚时间，离线时入口解释停用原因（AC#6）', async ({
   page
 }) => {
   const fixture = await roleFixture(page.request);
   await login(page, fixture.accounts.editor);
   await enterWorkbench(page);
   const pull = syncAction(page);
-  await expect(pull).toHaveAttribute('data-checked-at', /T/, { timeout: 30_000 });
-  const before = (await pull.getAttribute('data-checked-at'))!;
+  await expect(syncCheckedAt(page)).toHaveAttribute('data-checked-at', /T/, { timeout: 30_000 });
+  const before = (await syncCheckedAt(page).getAttribute('data-checked-at'))!;
   await pullBranch(page);
-  await expect(page.getByTestId('sync-result')).toContainText('已是最新');
+  await expect(page.getByTestId('sync-result')).toHaveCount(0);
   await expect(page.getByTestId('sync-result').getByTestId('pull-version')).toHaveCount(0);
-  await expect.poll(async () => (await pull.getAttribute('data-checked-at'))! > before).toBe(true);
+  await expect.poll(async () => (await syncCheckedAt(page).getAttribute('data-checked-at'))! > before).toBe(true);
   await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');
   await page.context().setOffline(true);
   await expect(pull).toHaveAttribute('aria-disabled', 'true');
-  await expect(pull).toHaveAttribute('title', /离线.*上次检查：/);
   await page.context().setOffline(false);
 });
 

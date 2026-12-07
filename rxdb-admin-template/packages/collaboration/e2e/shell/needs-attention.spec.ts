@@ -509,8 +509,7 @@ test('同步按钮先拉取：本机已检查到云端这条分支的新版本�
   await createRecord(page, '资产分类', { 分类名: '本机的修改' });
   // 另一台设备推送了这条分支，本机检查到它：↓1 是这条分支在云端领先的版本
   await pushFromAnotherDevice(browser, page, baseURL, '先拉取');
-  await syncGroup(page).getByTestId('sync-action-menu').click();
-  await syncGroup(page).getByTestId('sync-check').click();
+  await checkUpdates(page);
   await expect(syncAction(page)).toHaveAttribute('data-action', 'pull');
   await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveText('1');
   await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('2');

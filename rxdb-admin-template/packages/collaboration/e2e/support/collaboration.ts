@@ -89,13 +89,14 @@ export async function closeBranchMenu(page: Page) {
 export const syncGroup = (page: Page) => page.getByTestId('workbench-sync-group');
 /** 同步组里唯一的同步按钮（ADMIN-US-227，D-26）：`data-action` 为 `pull`、`push` 或 `check`。 */
 export const syncAction = (page: Page) => syncGroup(page).getByTestId('sync-action');
+export const syncCheckedAt = (page: Page) => page.getByTestId('sync-checked-at');
 /** 主动核对远端状态。测试入口也能在主按钮显示推送或拉取时刷新元数据。 */
 export async function checkUpdates(page: Page) {
   const group = syncGroup(page);
   const round = Number(await group.getAttribute('data-sync-round'));
   await expect.poll(() => runSyncCheck(page), { timeout: 30_000 }).toBe(true);
   await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
-  return page.getByTestId('sync-result');
+  return (await group.getAttribute('data-kind')) === 'failure' ? page.getByTestId('sync-result') : group;
 }
 
 /** 尝试主动核对一次。同步不可用时返回 false。 */
@@ -151,7 +152,7 @@ export async function pullBranch(page: Page) {
   const round = Number(await group.getAttribute('data-sync-round'));
   await action.click();
   await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
-  await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success');
+  await expect(group).toHaveAttribute('data-kind', 'success');
 }
 /**
  * 地址是否在工作台里（站点根下的业务路由，不是登录页与旧地址）。本机工作台库下线之后（ADMIN-US-267）登录后的页面都进入工作台，

@@ -173,24 +173,40 @@ describe('Tabbar', () => {
       expect(titles()).toEqual(['资产', '搜索']);
     });
 
-    it('HTML5 拖放重排，拖到自己或没有拖起时忽略', async () => {
+    it('从链接拖起完整页签，预览落点并在放下时提交排序', async () => {
       const { shell } = mount();
       await open(shell, '/search', '/entities/assets/AssetCategory');
-      const dataTransfer = { setData: vi.fn() };
-      await fireEvent.dragStart(tabs()[2], { dataTransfer });
-      expect(tabs()[2].getAttribute('data-dragging')).toBe('true');
-      await fireEvent.dragOver(tabs()[0]);
-      expect(tabs()[0].getAttribute('data-drop-target')).toBe('true');
-      await fireEvent.drop(tabs()[0]);
+      const [assets, , category] = tabs();
+      tabs().forEach((tab, index) => {
+        vi.spyOn(tab, 'getBoundingClientRect').mockReturnValue(new DOMRect(index * 100, 10, 100, 32));
+      });
+      const dataTransfer = new DataTransfer();
+      const dragImage = vi.spyOn(dataTransfer, 'setDragImage').mockImplementation(() => undefined);
+      const drag = (target: HTMLElement, type: string, clientX: number) =>
+        fireEvent(
+          target,
+          Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, clientX, clientY: 22 }), { dataTransfer })
+        );
+      const link = within(category).getByRole('link');
+      await drag(link, 'dragstart', 220);
+      expect(dragImage).toHaveBeenCalledWith(category, 20, 12);
+      expect(category.hasAttribute('data-reorder-placeholder')).toBe(false);
+      await drag(assets, 'dragover', 20);
+      expect(category.hasAttribute('data-reorder-placeholder')).toBe(true);
+      expect(category.style.getPropertyValue('--admin-tab-offset')).toBe('-200px');
+      expect(assets.style.getPropertyValue('--admin-tab-offset')).toBe('100px');
+      expect(titles()).toEqual(['资产', '搜索', '资产分类']);
+      await drag(category, 'dragend', 20);
+      expect(category.hasAttribute('data-reorder-placeholder')).toBe(false);
+      expect(assets.style.getPropertyValue('--admin-tab-offset')).toBe('');
+      expect(titles()).toEqual(['资产', '搜索', '资产分类']);
+
+      await drag(link, 'dragstart', 220);
+      await drag(assets, 'dragover', 20);
+      await drag(assets, 'drop', 20);
       expect(titles()).toEqual(['资产分类', '资产', '搜索']);
-      await fireEvent.dragStart(tabs()[0], { dataTransfer });
-      await fireEvent.drop(tabs()[0]);
-      expect(titles()).toEqual(['资产分类', '资产', '搜索']);
-      await fireEvent.dragOver(tabs()[1]);
-      await fireEvent.dragEnd(tabs()[0]);
-      expect(tabs()[0].getAttribute('data-dragging')).toBe('false');
-      await fireEvent.dragOver(tabs()[1]);
-      expect(tabs()[1].getAttribute('data-drop-target')).toBe('false');
+      expect(category.hasAttribute('data-reorder-placeholder')).toBe(false);
+      expect(assets.style.getPropertyValue('--admin-tab-offset')).toBe('');
     });
   });
 

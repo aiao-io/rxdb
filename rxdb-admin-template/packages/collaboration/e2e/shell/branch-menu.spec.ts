@@ -97,7 +97,7 @@ test(
     await expect(branchChip(page)).toBeFocused();
     await expectList(page, '资产分类', 'name', ['乙已推送', '乙未推送']);
     const pushed = (await openBranchMenu(page)).getByTestId('branch-context');
-    await expect(pushed).toContainText(t('已推送的版本成员可见'));
+    await expect(pushed).toHaveCount(0);
     await closeBranchMenu(page);
 
     await switchByKeyboard(page, null);
@@ -111,9 +111,7 @@ test(
     await expect(branchChip(page)).toHaveText(branchText('甲', t('仅在此设备'), t('未推送 {v0}', { v0: 2 })));
     await expect(branchChip(page)).toBeFocused();
     await expectList(page, '资产分类', 'name', ['甲一', '甲二']);
-    await expect((await openBranchMenu(page)).getByTestId('branch-context')).toContainText(
-      t('修改保存在此设备；推送后工作台有查看权的成员可以看到，合并后才进入主干')
-    );
+    await expect((await openBranchMenu(page)).getByTestId('branch-context')).toHaveCount(0);
     await closeBranchMenu(page);
   }
 );

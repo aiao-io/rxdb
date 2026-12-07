@@ -132,7 +132,7 @@ test.describe('第二组业务：planning 夹具（ADMIN-US-101）', () => {
 
     // Dashboard：planning 的两张统计卡（工作台的概览，统计卡按 `命名空间/实体名` 定位）
     await page.getByTestId('space-dashboard').first().click();
-    await expect(page.getByTestId('dashboard-connection-status')).toHaveText('数据库已连接');
+    await expect(page.getByTestId('database-connection-status')).toHaveAttribute('title', '数据库已连接');
     await expect(page.locator('[data-testid="dashboard-metric-card"][data-entity="planning/Project"]')).toContainText(
       '2'
     );

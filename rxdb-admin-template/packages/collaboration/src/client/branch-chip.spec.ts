@@ -339,9 +339,9 @@ describe('D-28：分支菜单承接实体页上方旧面板里的上下文条、
   });
 
   it('上下文条在菜单第一行之后（不是可选的一项）；主干位置没有', () => {
-    const { menu } = menuFor({ id: 'b', name: '调价', state: 'pushed', unpushed: 2, behind: 0 });
+    const { menu } = menuFor({ id: 'b', name: '调价', state: 'in-review', unpushed: 2, behind: 0 });
     const context = menu.querySelector<HTMLElement>('[data-testid="branch-context"]')!;
-    expect(context.dataset['branchState']).toBe('pushed');
+    expect(context.dataset['branchState']).toBe('in-review');
     expect(context.textContent).toContain('未推送 2 项，只存在于此设备');
     expect(context.closest('li')?.getAttribute('role')).toBe('none');
     expect(context.closest('[role="menuitem"]')).toBeNull();
@@ -402,7 +402,7 @@ describe('D-28：分支菜单承接实体页上方旧面板里的上下文条、
   });
   it('读屏：上下文条与落后说明经 aria-describedby 作为菜单的描述读出；标识在重绘之间不变；主干位置没有说明时菜单不带描述', () => {
     const { host, menu } = menuFor(
-      { id: 'b', name: '调价', state: 'local', unpushed: 1, behind: 2 },
+      { id: 'b', name: '调价', state: 'in-review', unpushed: 1, behind: 2 },
       { canPush: false }
     );
     const ids = menu.getAttribute('aria-describedby')!.split(' ');
@@ -416,7 +416,7 @@ describe('D-28：分支菜单承接实体页上方旧面板里的上下文条、
     const again = host.querySelector<HTMLElement>('[data-testid="branch-menu"]')!;
     expect(again).not.toBe(menu);
     expect(again.getAttribute('aria-describedby')).toBe(ids.join(' '));
-    const other = menuFor({ id: 'c', name: '盘点', state: 'pushed', unpushed: 0, behind: 0 }).menu;
+    const other = menuFor({ id: 'c', name: '盘点', state: 'in-review', unpushed: 0, behind: 0 }).menu;
     expect(other.getAttribute('aria-describedby')!.split(' ')).toHaveLength(1);
     expect(other.getAttribute('aria-describedby')).not.toBe(ids[0]);
     expect(
@@ -689,7 +689,7 @@ describe('离线时的芯片下拉（ADMIN-US-252 AC#2）', () => {
       .getAttribute('aria-describedby')!
       .split(' ')
       .map(id => menu.querySelector<HTMLElement>(`[id="${id}"]`)?.dataset['testid']);
-    expect(described).toEqual(['branch-menu-offline', 'branch-context']);
+    expect(described).toEqual(['branch-menu-offline']);
     // 停用的一项点了不收起下拉：联网之后下拉随内核重绘
     workbench.state = { ...workbench.state, online: true };
     listeners.forEach(listener => listener());

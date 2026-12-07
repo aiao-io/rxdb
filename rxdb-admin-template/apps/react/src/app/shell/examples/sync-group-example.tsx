@@ -9,9 +9,9 @@
  */
 import { useAdminStore } from '@aiao/rxdb-admin-react';
 import { useI18n } from '@aiao/rxdb-i18n-react';
-import { syncActionReason, type SyncAction, type SyncDisabledReason } from '@rxdb-admin-template/collaboration';
-import { Check, ChevronDown, CloudDownload, CloudUpload, X } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { showsSyncRoundResult, syncActionReason, type SyncAction, type SyncDisabledReason } from '@rxdb-admin-template/collaboration';
+import { CloudDownload, CloudUpload, RefreshCw, X } from 'lucide-react';
+import { useId, useState } from 'react';
 import { useSyncWorkbench } from '../sync-workbench';
 import { workbenchShell } from '../workbench-shell';
 
@@ -19,11 +19,11 @@ import { workbenchShell } from '../workbench-shell';
 const faces = {
   pull: { text: '拉取', Icon: CloudDownload },
   push: { text: '推送', Icon: CloudUpload },
-  check: { text: '已是最新', Icon: Check }
+  check: { text: '同步', Icon: RefreshCw }
 } as const satisfies Record<SyncAction, unknown>;
 
 /**
- * 顶栏同步组的 React 替换示例：唯一的同步按钮与只有「检查更新」的下拉，以及每轮的结果提示（状态标识在底部状态栏）。
+ * 顶栏同步组的 React 替换示例：单个同步按钮与操作结果（状态标识在底部状态栏）。
  *
  * @returns 同步组容器与结果提示
  */
@@ -32,14 +32,7 @@ export function SyncGroupExample() {
   const compact = useAdminStore(workbenchShell.isMobile);
   const { t } = useI18n();
   const id = useId();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [dismissedRound, setDismissedRound] = useState(0);
-  const toggleRef = useRef<HTMLButtonElement>(null);
-  const checkRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (menuOpen) checkRef.current?.focus();
-  }, [menuOpen]);
 
   const label = (text: string, values: Record<string, unknown> = {}): string => t(`collaboration.${text}`, values);
   const reasonText = (reason: SyncDisabledReason): string =>
@@ -55,11 +48,8 @@ export function SyncGroupExample() {
   const run = (): void => {
     if (!reason) void sync[sync.action]();
   };
-  const closeMenu = (): void => {
-    setMenuOpen(false);
-    toggleRef.current?.focus();
-  };
-  const result = sync.lastResult && !sync.running && sync.lastResult.round > dismissedRound ? sync.lastResult : null;
+  const current = sync.lastResult;
+  const result = current && !sync.running && current.round > dismissedRound && showsSyncRoundResult(current) ? current : null;
   const reasonId = `${id}-reason`;
 
   return (
@@ -71,12 +61,6 @@ export function SyncGroupExample() {
         aria-label={label('推送与拉取')}
         data-sync-round={sync.round}
         className='relative flex items-center gap-1.5'
-        onKeyDown={event => {
-          if (event.key === 'Escape' && menuOpen) {
-            event.preventDefault();
-            closeMenu();
-          }
-        }}
       >
         <button
           type='button'
@@ -104,46 +88,10 @@ export function SyncGroupExample() {
             </span>
           )}
         </button>
-        <button
-          ref={toggleRef}
-          type='button'
-          data-testid='sync-action-menu'
-          className='btn btn-sm btn-ghost btn-square'
-          aria-label={label('更多操作')}
-          title={label('更多操作')}
-          aria-haspopup='menu'
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen(open => !open)}
-        >
-          <ChevronDown className='size-4' aria-hidden='true' />
-        </button>
         {reason && (
           <span id={reasonId} className='sr-only'>
             {reasonText(reason)}
           </span>
-        )}
-        {menuOpen && (
-          <ul
-            role='menu'
-            className='menu dropdown-content rounded-box bg-base-100 absolute top-full right-0 z-50 mt-1 w-56 p-1 shadow-lg'
-          >
-            <li role='none'>
-              <button
-                ref={checkRef}
-                type='button'
-                role='menuitem'
-                data-testid='sync-check'
-                aria-disabled={sync.pullDisabledReason ? true : undefined}
-                title={sync.pullDisabledReason ? reasonText(sync.pullDisabledReason) : undefined}
-                onClick={() => {
-                  closeMenu();
-                  if (!sync.pullDisabledReason) void sync.check();
-                }}
-              >
-                {label('检查更新')}
-              </button>
-            </li>
-          </ul>
         )}
       </div>
       {result && (

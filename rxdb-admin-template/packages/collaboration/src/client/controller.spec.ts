@@ -1,3 +1,4 @@
+import type { WorkspaceEntry } from '../reader.js';
 import { renewEntityWriteExpectations } from '@aiao/rxdb-model';
 import { computeCommitExchangeRecordFingerprint } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { createClient, type Session } from '@supabase/supabase-js';
@@ -422,6 +423,38 @@ describe('session verification and access recovery', () => {
     expect(expired.user).toBeNull();
     expect(expired.offlineDrafts).toEqual([]);
   });
+  it('云端目录和团队页仍未返回时打开本机副本，云端响应回来后保留已打开的分支', async () => {
+    const { controller, storage, space, databases, database, ledger } = await initialized();
+    const workspace = { teamId: 'team', appId: 'assets', name: 'Team' };
+    ledger.markSpaceLoaded({ userId: alice.id, teamId: 'team', appId: 'assets' });
+    ledger.rememberWorkbench(alice.id, workspace);
+    database.edit();
+    controller.dispose();
+    const local = new CollaborationController('/test', databases.open, new TaskLedger(storage));
+    controllers.push(local);
+    const directory = Promise.withResolvers<WorkspaceEntry[]>();
+    const team = Promise.withResolvers<ReturnType<typeof teamPageOf>>();
+    vi.spyOn(local.reader, 'workspaces').mockReturnValue(directory.promise);
+    vi.spyOn(local.reader, 'team').mockReturnValue(team.promise);
+    const exchange = vi.spyOn(local.reader, 'exchange');
+    const opening = local.initialize();
+    await vi.waitFor(() => expect(local.cachedWorkbench()).toEqual(workspace));
+    await local.selectWorkspace(workspace, { localFirst: true });
+    expect(local.directoryLoaded).toBe(false);
+    expect(local.snapshot).toBeNull();
+    expect(local.teamDatabase()).toBe(database);
+    expect(local.task).toMatchObject({ saved: 1, branchId: database.active });
+    const branch = local.task?.branchId;
+    directory.resolve([workspace]);
+    team.resolve(teamPageOf(teamSummary(space.state, alice)));
+    await opening;
+    await vi.waitFor(() => expect(local.snapshot).not.toBeNull());
+    expect(local.directoryLoaded).toBe(true);
+    expect(local.teamDatabase()).toBe(database);
+    expect(local.task?.branchId).toBe(branch);
+    expect(exchange).not.toHaveBeenCalled();
+  });
+
   it('离线进入载入过的工作台：不发请求打开团队库、回到库里当前的分支，工作台名取在线进入时记下的；没载入过的要求联网（ADMIN-US-237 AC#5）', async () => {
     const { controller, storage, databases, database, ledger } = await initialized();
     ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });

@@ -76,6 +76,7 @@ export {
 export { describe as describeBranch, mountBranchChip, type BranchChipOptions } from './client/branch-chip.js';
 export {
   mountSyncGroup,
+  showsSyncRoundResult,
   syncActionName,
   syncActionReason,
   type MobileSignal,

@@ -179,13 +179,7 @@ test(
     const pushedHead = (await state(page, fixture, space)).head;
     const result = await pushRound(page);
     await expect(result).toHaveAttribute('data-kind', 'success');
-    await expect(result).toContainText(
-      t('已推送 {v0} 项到分支「{v1}」，主干未变。{v2}', {
-        v0: 1,
-        v1: '调价',
-        v2: t('下一步：{v0}', { v0: t('合并到主干') })
-      })
-    );
+    await expect(page.getByTestId('sync-result')).toHaveCount(0);
     await expectUnpushed(page, 0);
     expect((await state(page, fixture, space)).head).toBe(pushedHead);
     // 推送之后两处的主动作都是合并到主干，顶栏没有这个按钮

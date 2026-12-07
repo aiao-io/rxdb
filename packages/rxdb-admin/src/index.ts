@@ -22,6 +22,7 @@ export * from './shortcuts/combo.js';
 export * from './shortcuts/registry.js';
 export * from './storage.js';
 export * from './store.js';
+export { bindTabbarDrag } from './tabs/tabbar-drag.js';
 export * from './tabs/tabs-ops.js';
 export * from './tabs/tabs-store.js';
 export * from './theme/style.js';

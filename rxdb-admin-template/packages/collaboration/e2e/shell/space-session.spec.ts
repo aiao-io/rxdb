@@ -160,7 +160,7 @@ test(
       .getByRole('button', { name: t('+ 新增'), exact: true })
       .click();
     await fillField(page, '分类名', '没保存的分类');
-    await expect(unsavedInput(page)).toBeVisible();
+    await expect(unsavedInput(page)).toHaveCount(0);
     const here = page.url();
     // 本机数据入口已删去
     await accountMenu(page).dispatchEvent('click');

@@ -164,20 +164,20 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     expect(button.dataset['action']).toBe('check');
     expect(button.textContent).toContain('同步');
     expect(button.getAttribute('aria-disabled')).toBeNull();
-    expect(button.getAttribute('aria-description')).toContain('上次检查：');
     button.click();
     expect(workbench.check).toHaveBeenCalledOnce();
   });
 
-  it('检查前后保留时间槽，进行中用同尺寸图标显示进度', () => {
+  it('检查前后都不占用时间显示槽，进行中用同尺寸图标显示进度', () => {
     const { q, workbench } = mount({ pushable: 0 });
-    expect(q('sync-checked-time')?.textContent).toBe('');
+    expect(q('sync-checked-time')).toBeNull();
     expect(q('sync-action')?.childElementCount).toBe(1);
     workbench.fake.set({ running: 'check' });
     expect(q('sync-action')?.firstElementChild?.classList.contains('size-4')).toBe(true);
     expect(q('sync-action')?.childElementCount).toBe(1);
     workbench.fake.set({ running: null }, { checkedAt: Date.now() });
-    expect(q('sync-checked-time')?.textContent).not.toBe('');
+    expect(q('sync-checked-time')).toBeNull();
+    expect(q('sync-action')?.getAttribute('aria-description')).toBeNull();
     expect(q('sync-action')?.childElementCount).toBe(1);
   });
 
@@ -279,7 +279,14 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
       {},
       {
         round: 2,
-        lastResult: { round: 2, command: 'push', kind: 'success', message: '已推送 3 条记录的修改', branchHead: null }
+        lastResult: {
+          round: 2,
+          command: 'pull',
+          kind: 'success',
+          message: '已拉取 1 个主干版本',
+          branchHead: null,
+          pull: { versions: [], more: 1, added: 0, modified: 0, removed: 0, updated: new Map() }
+        }
       }
     );
     expect(q('sync-result')!.getAttribute('role')).toBe('status');
@@ -339,16 +346,15 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     expect(bare.q('pull-show-updates')).toBeNull();
   });
 
-  it('离线停用时原因与上次检查时间都在，徽标保留上次的数值（ADMIN-US-230 AC#6）', () => {
+  it('离线停用时显示原因，徽标保留上次的数值（ADMIN-US-230 AC#6）', () => {
     const { q, workbench } = mount();
     expect(q('sync-action')!.dataset['checkedAt']).toBeUndefined();
     const at = Date.now() - 120_000;
     workbench.fake.set({ online: false }, { pullable: 2, checkedAt: at });
     const button = q('sync-action')!;
     expect(button.dataset['action']).toBe('pull');
-    expect(button.dataset['checkedAt']).toBe(new Date(at).toISOString());
+    expect(button.dataset['checkedAt']).toBeUndefined();
     expect(button.title).toContain('离线');
-    expect(button.getAttribute('aria-description')).toContain('上次检查：');
     expect(q('sync-pullable-count')!.textContent).toBe('2');
   });
 
@@ -389,49 +395,43 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     expect(q('sync-result')).toBeNull();
   });
 
-  it('首次推送与首次拉取的说明（ADMIN-US-240 AC#4、AC#5、AC#7）：追加在结果提示里、同一个活动区域，「知道了」只关闭说明', () => {
+  it('检查更新成功或拉取不到新版本时只更新状态', () => {
     const { q, workbench } = mount();
-    workbench.fake.set(
-      {},
-      {
+    for (const command of ['check', 'pull'] as const) {
+      workbench.fake.set({}, {
         round: 1,
-        lastResult: {
-          round: 1,
-          command: 'push',
-          kind: 'success',
-          message: '已推送 1 项到分支「调价」，主干未变。下一步：送审',
-          branchHead: 'h1',
-          hint: {
-            id: 'first-push',
-            message: '已推送到云端的同一条分支，工作台的成员现在可以看到；送审并合并进主干后才成为正式数据'
-          }
-        }
+        lastResult: { round: 1, command, kind: 'success', message: '已是最新', branchHead: null }
+      });
+      expect(q('sync-result')).toBeNull();
+      expect(q('workbench-sync-group')?.dataset['kind']).toBe('success');
+    }
+  });
+
+  it('首次拉取仅显示实际更新摘要', () => {
+    const { q, workbench } = mount();
+    workbench.fake.set({}, {
+      round: 1,
+      lastResult: {
+        round: 1,
+        command: 'pull',
+        kind: 'success',
+        message: '已拉取 1 个主干版本',
+        branchHead: null,
+        pull: { versions: [], more: 1, added: 0, modified: 0, removed: 0, updated: new Map() },
+        hint: { id: 'first-pull', message: '主干版本已拉取' }
       }
-    );
+    });
     const notice = q('sync-result')!;
-    const hint = notice.querySelector<HTMLElement>('[data-testid="hint-first-push"]')!;
-    expect(hint.textContent).toContain('工作台的成员现在可以看到');
-    // 同一个活动区域：说明里不再有自己的 role
-    expect(hint.getAttribute('role')).toBeNull();
     expect(notice.getAttribute('role')).toBe('status');
-    // 不抢焦点
-    expect(document.activeElement).not.toBe(hint.querySelector('button'));
-    hint.querySelector<HTMLButtonElement>('[data-testid="hint-dismiss"]')!.click();
-    expect(workbench.dismissHint).toHaveBeenCalledWith('first-push');
-    // 没有说明的结果提示里没有它
-    workbench.fake.set(
-      {},
-      { round: 2, lastResult: { round: 2, command: 'pull', kind: 'success', message: '已是最新', branchHead: null } }
-    );
-    expect(q('sync-result')!.querySelector('[data-testid^="hint-"]')).toBeNull();
+    expect(notice.querySelector('[data-testid="hint-first-pull"]')).toBeNull();
   });
 
   it('下一轮开始时上一轮的结果提示消失', () => {
     const { q, workbench } = mount();
-    workbench.fake.set(
-      {},
-      { round: 1, lastResult: { round: 1, command: 'push', kind: 'success', message: '已推送', branchHead: null } }
-    );
+    workbench.fake.set({}, {
+      round: 1,
+      lastResult: { round: 1, command: 'push', kind: 'failure', message: '推送失败', branchHead: null }
+    });
     expect(q('sync-result')).not.toBeNull();
     workbench.fake.set({ running: 'pull' });
     expect(q('sync-result')).toBeNull();
@@ -685,7 +685,14 @@ describe('联网提示（ADMIN-US-252）', () => {
       {},
       {
         round: 1,
-        lastResult: { round: 1, command: 'pull', kind: 'success', message: '已拉取 2 个主干版本', branchHead: null }
+        lastResult: {
+          round: 1,
+          command: 'pull',
+          kind: 'success',
+          message: '已拉取 2 个主干版本',
+          branchHead: null,
+          pull: { versions: [], more: 2, added: 0, modified: 0, removed: 0, updated: new Map() }
+        }
       }
     );
     const order = [...q('workbench-sync-group')!.parentElement!.querySelectorAll<HTMLElement>('[role="status"]')].map(

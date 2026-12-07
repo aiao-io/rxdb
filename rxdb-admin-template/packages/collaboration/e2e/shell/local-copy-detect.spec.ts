@@ -9,6 +9,7 @@ import {
   branchChip,
   branchMenuNames,
   checkUpdates,
+  runSyncCheck,
   createRecord,
   createTask,
   directWrite,
@@ -306,13 +307,12 @@ async function renameOnMain(browser: Browser, baseURL: string | undefined, fixtu
   await context.close();
 }
 
-/** 「检查更新」停用并读出「本机副本需要修复」（下拉里的那一项）。 */
+/** 本机副本需要修复时阻止刷新。 */
 async function expectPullBlocked(page: Page) {
-  await syncGroup(page).getByTestId('sync-action-menu').press('Enter');
-  const check = syncGroup(page).getByTestId('sync-check');
-  await expect(check).toHaveAttribute('aria-disabled', 'true');
-  await expect(check).toHaveAttribute('aria-description', new RegExp(t('本机副本需要修复')));
-  await page.keyboard.press('Escape');
+  const group = syncGroup(page);
+  const round = await group.getAttribute('data-sync-round');
+  expect(await runSyncCheck(page)).toBe(false);
+  await expect(group).toHaveAttribute('data-sync-round', round!);
 }
 
 /**

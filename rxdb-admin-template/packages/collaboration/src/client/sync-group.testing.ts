@@ -170,8 +170,8 @@ export async function assertSyncGroupContract(subject: SyncGroupUnderTest): Prom
   expectTrue(!!group, '标识与属性：没有 workbench-sync-group');
   expectTrue(group!.getAttribute('role') === 'group', '标识与属性：容器不是 role="group"');
   expectTrue(group!.getAttribute('aria-label') === '推送与拉取', '标识与属性：容器的可访问名称不是「推送与拉取」');
-  for (const testid of ['sync-action', 'sync-action-menu']) expectTrue(!!q(testid), `标识与属性：没有 ${testid}`);
-  for (const testid of ['sync-pull', 'sync-push', 'sync-center-toggle', 'sync-collapsed'])
+  expectTrue(!!action(), '缺少同步按钮');
+  for (const testid of ['sync-pull', 'sync-push', 'sync-center-toggle', 'sync-collapsed', 'sync-action-menu', 'sync-check', 'sync-checked-time'])
     expectTrue(!q(testid), `标识与属性：取消的 ${testid} 还在`);
   // 状态标识随分支芯片改挂底部状态栏（ADMIN-US-249 候选阶段 D），不在同步组里
   expectTrue(!q('sync-status'), '标识与属性：状态标识 sync-status 应在底部状态栏，不在同步组里');
@@ -197,10 +197,11 @@ export async function assertSyncGroupContract(subject: SyncGroupUnderTest): Prom
   await settle();
   expectTrue(fixture.calls.push === 1, '判定顺序：推送时点击没有调用推送');
   await expectAction({ pullable: 0, pushable: 0 }, 'check', '都没有');
-  expectTrue(action()?.getAttribute('aria-disabled') !== 'true', '判定顺序：「已是最新」不该是停用的推送');
+  expectTrue(action()?.textContent?.trim() === '同步', '空闲时按钮显示同步');
+  expectTrue(action()?.getAttribute('aria-disabled') !== 'true', '空闲时同步按钮可用');
   action()!.click();
   await settle();
-  expectTrue(fixture.calls.check === 1, '判定顺序：「已是最新」时点击没有执行检查');
+  expectTrue(fixture.calls.check === 1, '判定顺序：「同步」时点击没有执行检查');
 
   // 三、停用标记与原因
   fixture.set({ pullable: 0, pushable: 3, online: false });
@@ -226,11 +227,17 @@ export async function assertSyncGroupContract(subject: SyncGroupUnderTest): Prom
   });
   await settle();
   expectTrue(q('workbench-sync-group')?.dataset['syncRound'] === '2', '轮次：data-sync-round 没有跟随轮次');
+  expectTrue(!q('sync-result'), '推送成功时不弹提示');
+  fixture.set({
+    round: 3,
+    lastResult: { round: 3, command: 'pull', kind: 'failure', message: '拉取失败', branchHead: null }
+  });
+  await settle();
   expectTrue(
-    q('sync-result')?.dataset['source'] === 'sync-round-2',
-    '轮次：sync-result 的 data-source 不是 sync-round-2'
+    q('sync-result')?.dataset['source'] === 'sync-round-3',
+    '轮次：sync-result 的 data-source 不是 sync-round-3'
   );
-  expectTrue(q('sync-result')?.dataset['kind'] === 'success', '轮次：sync-result 的 data-kind 不是 success');
+  expectTrue(q('sync-result')?.dataset['kind'] === 'failure', '轮次：sync-result 的 data-kind 不是 failure');
 
   // 五、紧凑形态：只剩图标与徽标，可访问名称带单位
   fixture.set({ pullable: null, pushable: 3 });
@@ -247,19 +254,7 @@ export async function assertSyncGroupContract(subject: SyncGroupUnderTest): Prom
   await settle();
   expectTrue(!!action()?.textContent?.includes('推送'), '紧凑形态：离开紧凑形态后按钮上没有文字');
 
-  // 六、键盘可达：同步按钮与下拉开关能聚焦，下拉里的「检查更新」能聚焦
-  for (const testid of ['sync-action', 'sync-action-menu']) {
-    const node = q(testid)!;
-    node.focus();
-    expectTrue(host.ownerDocument.activeElement === node, `键盘可达：${testid} 不能聚焦`);
-  }
-  q('sync-action-menu')!.click();
-  await settle();
-  const check = q('sync-check');
-  expectTrue(!!check && check.getAttribute('role') === 'menuitem', '键盘可达：下拉里没有菜单项 sync-check');
-  check!.focus();
-  expectTrue(host.ownerDocument.activeElement === check, '键盘可达：sync-check 不能聚焦');
-  check!.click();
-  await settle();
-  expectTrue(fixture.calls.check === 2, '键盘可达：「检查更新」没有执行检查');
+  const button = action()!;
+  button.focus();
+  expectTrue(host.ownerDocument.activeElement === button, '键盘可达：同步按钮不能聚焦');
 }

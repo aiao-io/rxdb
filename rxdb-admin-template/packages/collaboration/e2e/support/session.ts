@@ -23,7 +23,7 @@ export async function login(page: Page, account: Account, target = '/') {
  * 登录页已经在眼前，只差这一步。
  */
 export async function submitLogin(page: Page, account: Account) {
-  await page.addInitScript(key => {
+  await page.context().addInitScript(key => {
     if (!Reflect.has(globalThis, key)) Reflect.set(globalThis, key, {});
   }, testPointsKey);
   await page.getByLabel(t('邮箱'), { exact: true }).fill(account.email);

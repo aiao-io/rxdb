@@ -3,7 +3,7 @@
  *
  * @remarks
  * 顶栏只有一个同步按钮。优先拉取，其次推送，空闲时「同步」读取远端状态。状态与上次检查时间在底部状态栏。
- * 不可用的按钮经 `aria-describedby` 读出原因。每轮结束更新 `data-sync-round`，推送成功时从分支状态与同步记录查看结果。
+ * 不可用的按钮经 `aria-describedby` 读出原因。每轮结束更新 `data-sync-round`，成功的检查与推送只更新状态，拉到新版本时显示摘要。
  * 当前分支分叉时（原因码 `diverged`，ADMIN-US-232），按钮旁给出前往「我的修改」页需要处理的入口 `sync-attention-link`；结果不确定的
  * 请求随 D-29 不停用按钮，也不给这个入口。
  * 恢复联网之后的联网提示 `sync-reconnect`（ADMIN-US-252）与结果提示在同一区域、排在它之后：不是一轮，不带轮次。
@@ -11,15 +11,14 @@
  */
 import { branchUpdateResult, type BranchUpdateResult, type UpdateProblem } from './branch-update.js';
 import { button, element, withUserContent } from './elements.js';
-import { relativeTime, timeElement, versionTitle } from './format.js';
-import { hintNode } from './hints.js';
+import { timeElement, versionTitle } from './format.js';
 import type { IconName } from './icons.js';
 import { updatesPath } from './pull-summary.js';
 import { quotaContactNode } from './quota-refusal.js';
 import { recordListSearch } from './record-filter.js';
 import { workbenchPath } from './space-directory.js';
 import type { SyncDisabledReason } from './sync-reasons.js';
-import type { SyncAction, SyncLanding, SyncPullDetail, SyncWorkbench, SyncWorkbenchState } from './sync-workbench.js';
+import type { SyncAction, SyncLanding, SyncPullDetail, SyncRoundResult, SyncWorkbench, SyncWorkbenchState } from './sync-workbench.js';
 import { offerSyncCheck } from './test-points.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 
@@ -84,6 +83,11 @@ export function syncActionName(state: Pick<SyncWorkbenchState, 'action' | 'pusha
   return tx('{v0}：{v1}', { v0: tx(actionFaces[state.action].label), v1: counts });
 }
 
+/** 同步失败或拉取带来新版本时显示结果。 */
+export function showsSyncRoundResult(result: SyncRoundResult): boolean {
+  return result.kind === 'failure' || (result.command === 'pull' && !!result.pull);
+}
+
 /**
  * 挂载顶栏同步组。
  *
@@ -109,11 +113,11 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', tx('推送与拉取'));
     group.dataset['syncRound'] = String(state.round);
-    if (!state.running && state.lastResult?.command === 'push' && state.lastResult.kind === 'success') {
+    if (!state.running && state.lastResult) {
       group.dataset['kind'] = state.lastResult.kind;
       if (state.lastResult.branchHead) group.dataset['branchHead'] = state.lastResult.branchHead;
     }
-    group.append(actionButton(state), ...checkedTime(state), ...reasons(state), ...attentionLink(state));
+    group.append(actionButton(state), ...reasons(state), ...attentionLink(state));
     const notices = [updateNotice(state) ?? landingNotice(state) ?? resultNotice(state), reconnectNotice(state)].filter(
       (node): node is HTMLElement => !!node
     );
@@ -178,39 +182,14 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     }
     if (state.pullable) node.append(countBadge('↓', state.pullable, 'sync-pullable-count'));
     if (state.pushable) node.append(countBadge('↑', state.pushable, 'sync-pushable-count'));
-    const checked = state.checkedAt === null ? null : tx('上次检查：{v0}', { v0: relativeTime(state.checkedAt) });
-    if (state.checkedAt !== null && checked) {
-      node.dataset['checkedAt'] = new Date(state.checkedAt).toISOString();
-      node.setAttribute('aria-description', checked);
-    }
     const reason = syncActionReason(state);
     if (reason) {
       node.setAttribute('aria-disabled', 'true');
       node.setAttribute('aria-describedby', `${id}-reason`);
       node.classList.add('btn-disabled', 'pointer-events-auto');
+      node.title = reasonText(reason);
     }
-    // 悬停提示：停用原因在前，上次检查时间在后（离线停用时两者都要看得到，ADMIN-US-230 AC#6）
-    const tips = [...(reason ? [reasonText(reason)] : []), ...(checked ? [checked] : [])];
-    if (tips.length) node.title = tips.join(' ');
     return node;
-  };
-
-  /**
-   * 「已是最新」旁看得见的上次检查时间（紧凑形态下不显示）：放在按钮外、只给视觉，读屏从按钮的 aria-description 读到同一句；放进按钮里
-   * 会让可见文字超出可访问名称（axe label-content-name-mismatch）。
-   */
-  const checkedTime = (state: SyncWorkbenchState): HTMLElement[] => {
-    if (state.action !== 'check' || mobile?.value) return [];
-    const time = element(
-      'span',
-      state.checkedAt === null ? '' : relativeTime(state.checkedAt),
-      'w-[12ch] shrink-0 truncate text-xs text-base-content/70',
-      true
-    );
-    if (state.checkedAt !== null) time.title = time.textContent ?? '';
-    time.setAttribute('aria-hidden', 'true');
-    time.dataset['testid'] = 'sync-checked-time';
-    return [time];
   };
 
   /**
@@ -243,7 +222,7 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
   const resultNotice = (state: SyncWorkbenchState): HTMLElement | undefined => {
     const result = state.lastResult;
     if (!result || state.running || result.round <= dismissedRound) return undefined;
-    if (result.command === 'push' && result.kind === 'success') return undefined;
+    if (!showsSyncRoundResult(result)) return undefined;
     const node = floatingNotice(result.kind, [element('p', result.message, '', true)], () => {
       dismissedRound = result.round;
       render();
@@ -251,11 +230,6 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     if (result.pull) node.firstElementChild!.append(...pullDetail(result.pull, options.navigate));
     // 超过配额或本人份额被拒（ADMIN-US-248 AC#5、AC#7）：按角色给出的联系对象
     if (result.quota) node.firstElementChild!.append(quotaContactNode(result.quota.contact));
-    // 首次拉取的说明追加在本轮结果里（ADMIN-US-240）
-    if (result.hint) {
-      const hint = result.hint;
-      node.firstElementChild!.append(hintNode(hint, () => workbench.state.dismissHint(hint.id)));
-    }
     node.dataset['testid'] = 'sync-result';
     node.dataset['source'] = `sync-round-${result.round}`;
     node.dataset['kind'] = result.kind;

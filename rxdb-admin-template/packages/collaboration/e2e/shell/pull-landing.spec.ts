@@ -29,6 +29,7 @@ import {
   pushRound,
   renameCategory,
   syncAction,
+  syncCheckedAt,
   syncGroup,
   t,
   tPattern,
@@ -255,12 +256,12 @@ test('有未推送的修改时经下拉「检查更新」：执行一次检查�
   await enterWorkbench(page);
   await createTask(page, '检查更新');
   await createRecord(page, '资产分类', { 分类名: '未推送的' });
-  const before = (await syncAction(page).getAttribute('data-checked-at'))!;
+  const before = (await syncCheckedAt(page).getAttribute('data-checked-at'))!;
   await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
   await expect(page.getByTestId('sync-result')).toContainText(t('已是最新'));
   await expect(syncAction(page)).toHaveAttribute('data-action', 'push');
   await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('1');
-  await expect.poll(async () => (await syncAction(page).getAttribute('data-checked-at'))! > before).toBe(true);
+  await expect.poll(async () => (await syncCheckedAt(page).getAttribute('data-checked-at'))! > before).toBe(true);
   // 实时连接中断期间主干前进 2 个版本
   realtime.mute({ pinWorkspaceRow: true });
   const merger = await mergerSide(fixture, browser, baseURL);

@@ -50,7 +50,7 @@ test(
       .getByRole('button', { name: t('+ 新增'), exact: true })
       .click();
     await fillField(page, '分类名', '没保存的分类');
-    await expect(unsavedInput(page)).toBeVisible();
+    await expect(unsavedInput(page)).toHaveCount(0);
     // 对话框是模态的：鼠标点不到顶栏，这里直接派发点击
     await branchChip(page).dispatchEvent('click');
     await trunkItem(page).dispatchEvent('click');

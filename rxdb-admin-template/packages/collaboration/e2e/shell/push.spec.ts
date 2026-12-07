@@ -147,9 +147,7 @@ test('确认条按实体分组列出每条记录与字段的改前改后，取�
 
   // 确认：说明改成「调整报价」
   const head = await pushBranch(page, '调整报价');
-  const result = page.getByTestId('sync-result');
-  // 下一步指向主动作（ADMIN-US-262）：需要审核时是送审
-  await expect(result).toHaveText(/已推送 3 项到分支「调整报价」，主干未变。下一步：送审/);
+  await expect(page.getByTestId('sync-result')).toHaveCount(0);
   await expect(badge(page)).toHaveCount(0);
   await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'pushed');
   expect(await round(page)).toBe(start + 1);
@@ -187,7 +185,7 @@ test('推送已确认、上传未完成时再保存 1 条：这次只推确认�
   await createRecord(page, '资产分类', { 分类名: '推送期间新存的' });
   release();
   await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(start + 1));
-  await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success');
+  await expect(syncGroup(page)).toHaveAttribute('data-kind', 'success');
   await page.unroute('**/collaboration-api/workspaces/*/*/commands');
   await expect(badge(page)).toHaveText('1');
   // 第二次：确认条只列这 1 条，确认后生成新的版本
@@ -279,7 +277,7 @@ test('只用键盘：回车打开确认条，焦点在标题上；Esc 等同取�
   const start = await round(page);
   await page.keyboard.press('Enter');
   await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(start + 1));
-  await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success');
+  await expect(syncGroup(page)).toHaveAttribute('data-kind', 'success');
   await expect(pushButton(page)).toBeFocused();
 });
 

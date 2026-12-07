@@ -23,7 +23,10 @@ test.describe('资产工作台 Dashboard', () => {
       if (new URL(request.url()).pathname.endsWith('.wasm')) wasmRequests.push(request.url());
     });
     await openApp(page, workbench, '/dashboard');
-    await expect(page.getByTestId('dashboard-connection-status')).toHaveText('数据库已连接');
+    const connection = page.getByTestId('admin-status-bar').getByTestId('database-connection-status');
+    await expect(connection).toBeVisible();
+    await expect(connection).toHaveAttribute('title', '数据库已连接');
+    await expect(page.getByTestId('dashboard-connection-status')).toHaveCount(0);
     await expect(page.getByTestId('dashboard-empty')).toBeVisible();
     expect(wasmRequests).toHaveLength(1);
     // 资产样例三张、planning 夹具两张（ADMIN-US-101）
@@ -83,7 +86,10 @@ test.describe('资产工作台 Dashboard', () => {
     await expect(page.getByTestId('dashboard-empty')).toBeVisible();
     await page.reload();
     await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(page.getByTestId('dashboard-connection-status')).toHaveText('数据库已连接');
+    const connection = page.getByTestId('admin-status-bar').getByTestId('database-connection-status');
+    await expect(connection).toBeVisible();
+    await expect(connection).toHaveAttribute('title', '数据库已连接');
+    await expect(page.getByTestId('dashboard-connection-status')).toHaveCount(0);
     await expect(page.getByTestId('admin-tabbar').getByRole('link', { name: '概览', exact: true })).toHaveAttribute(
       'aria-current',
       'page'
@@ -102,7 +108,10 @@ test.describe('资产工作台 Dashboard', () => {
     await createCategory(page, 'Dashboard 分类');
 
     await gotoWorkbench(page, '/dashboard');
-    await expect(page.getByTestId('dashboard-connection-status')).toHaveText('数据库已连接');
+    const connection = page.getByTestId('admin-status-bar').getByTestId('database-connection-status');
+    await expect(connection).toBeVisible();
+    await expect(connection).toHaveAttribute('title', '数据库已连接');
+    await expect(page.getByTestId('dashboard-connection-status')).toHaveCount(0);
     await expect(metricCard(page, 'assets/AssetCategory')).toContainText('1');
     await expect(page.getByTestId('dashboard-total')).toContainText('记录总数：1');
     await expect(page.getByTestId('dashboard-empty')).toHaveCount(0);

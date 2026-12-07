@@ -34,6 +34,7 @@ import {
   state,
   syncAction,
   syncGroup,
+  runSyncCheck,
   t,
   whileOffline
 } from '../support/index.js';
@@ -43,7 +44,7 @@ import {
  * （`react`、`react-en`）上验收。
  *
  * 数据模式比对（AC#6、AC#7）依赖的 testid：工作台布局的常驻说明条 `workbench-schema-notice`（`data-direction` 为 `app-newer` 或
- * `app-older`），旧标签页的刷新提示 `schema-reload-prompt`；同步按钮 `sync-action`、下拉 `sync-action-menu` 与「检查更新」`sync-check`；
+ * `app-older`），旧标签页的刷新提示 `schema-reload-prompt`；同步按钮 `sync-action`；
  * 「我的修改」页底部的 `my-changes-action`（`data-disabled-reason`）。浏览器里换不了应用内置的编号，夹具让工作台落后一个编号
  * （`roleFixture(…, 'older')`）或领先一个编号（`registerSchema(…, 'newer')`），部署方的登记经 `/__schema-register`。
  */
@@ -219,11 +220,8 @@ test(
     // 「检查更新」停用并读出原因，不发起一轮
     const group = syncGroup(page);
     const round = await group.getAttribute('data-sync-round');
-    await group.getByTestId('sync-action-menu').press('Enter');
-    const check = group.getByTestId('sync-check');
-    await expect(check).toHaveAttribute('aria-disabled', 'true');
-    await expect(check).toHaveAccessibleDescription(new RegExp(t('应用有更新，刷新页面后可用')));
-    await check.press('Enter');
+    await expect(group.getByTestId('sync-action-menu')).toHaveCount(0);
+    expect(await runSyncCheck(page)).toBe(false);
     await expect(group).toHaveAttribute('data-sync-round', String(round));
     await expect(badge(page)).toHaveText('1');
     await other.close();

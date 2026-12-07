@@ -1,10 +1,8 @@
-import { findMenuPath } from '@aiao/rxdb-admin';
+import { bindTabbarDrag, findMenuPath } from '@aiao/rxdb-admin';
 import { History, Pin, X } from 'lucide-react';
 import {
   useCallback,
-  useRef,
   useState,
-  type DragEvent,
   type MouseEvent,
   type ReactElement,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -51,26 +49,6 @@ function HistoryMenu(): ReactElement | null {
   );
 }
 
-type TabDrag = {
-  key: string;
-  from: number;
-  pinned: boolean;
-  tabs: readonly { key: string; pinned: boolean }[];
-  positions: readonly { center: number; width: number }[];
-  direction: number;
-  gap: number;
-};
-
-function tabShift(drag: TabDrag, index: number, to: number): number {
-  const { from, positions, direction, gap } = drag;
-  if (from === to || index < Math.min(from, to) || index > Math.max(from, to)) return 0;
-  const step = Math.sign(to - from);
-  const width = positions[from].width;
-  if (index !== from) return -step * direction * (width + gap);
-  const target = positions[to];
-  return target.center - positions[from].center + (step * direction * (target.width - width)) / 2;
-}
-
 /**
  * 页签栏：多页签、固定、拖拽 / 键盘排序、右键菜单、中键关闭、滚轮横向滚动。
  * @returns 页签栏元素；偏好关闭或还没有页签时为空。
@@ -83,9 +61,10 @@ export function Tabbar(): ReactElement | null {
   const { tabs, activeKey } = useAdminStore(shell.tabs);
   const menu = useAdminStore(shell.menu);
   const [anchor, setAnchor] = useState<TabMenuAnchor | null>(null);
-  const [drag, setDrag] = useState<TabDrag | null>(null);
-  const [targetIndex, setTargetIndex] = useState(0);
-  const scroller = useRef<HTMLUListElement>(null);
+  const bindScroller = useCallback(
+    (list: HTMLUListElement | null) => (list ? bindTabbarDrag(list, shell.tabs, shell.preferences) : undefined),
+    [shell]
+  );
   const closeMenu = useCallback(() => setAnchor(null), []);
 
   if (!layout.showTabbar || tabs.length === 0) return null;
@@ -104,49 +83,6 @@ export function Tabbar(): ReactElement | null {
     }
   };
 
-  const dragActive = drag && tabbar.draggable && drag.tabs === tabs ? drag : null;
-  const startDrag = (event: DragEvent<HTMLLIElement>, index: number): void => {
-    const list = scroller.current;
-    if (!tabbar.draggable || !list) return;
-    event.dataTransfer?.setData('text/plain', tabs[index].key);
-    const style = getComputedStyle(list);
-    const positions = Array.from(list.children, child => {
-      const rect = child.getBoundingClientRect();
-      return { center: rect.left + rect.width / 2 + list.scrollLeft, width: rect.width };
-    });
-    setTargetIndex(index);
-    setDrag({
-      key: tabs[index].key,
-      pinned: tabs[index].pinned,
-      from: index,
-      tabs,
-      positions,
-      direction: style.direction === 'rtl' ? -1 : 1,
-      gap: Number.parseFloat(style.columnGap) || 0
-    });
-  };
-
-  const onDragOver = (event: DragEvent<HTMLUListElement>): void => {
-    if (!dragActive) return;
-    event.preventDefault();
-    const { direction, positions, from, pinned } = dragActive;
-    const x = (event.clientX + event.currentTarget.scrollLeft) * direction;
-    let to = from;
-    positions.forEach(({ center }, index) => {
-      if (tabs[index].pinned !== pinned) return;
-      if (index < from && x <= center * direction) to = Math.min(to, index);
-      if (index > from && x >= center * direction) to = Math.max(to, index);
-    });
-    setTargetIndex(to);
-  };
-
-  const onDrop = (event: DragEvent): void => {
-    if (!dragActive) return;
-    event.preventDefault();
-    move(dragActive.key, targetIndex);
-    setDrag(null);
-  };
-
   const onAuxClick = (event: MouseEvent, key: string, pinned: boolean): void => {
     if (event.button === 1 && tabbar.middleClickToClose && !pinned) {
       event.preventDefault();
@@ -155,7 +91,7 @@ export function Tabbar(): ReactElement | null {
   };
 
   const onWheel = (event: WheelEvent<HTMLUListElement>): void => {
-    if (tabbar.wheelable) scroller.current?.scrollBy?.({ left: event.deltaY });
+    if (tabbar.wheelable) event.currentTarget.scrollBy?.({ left: event.deltaY });
   };
 
   return (
@@ -165,27 +101,16 @@ export function Tabbar(): ReactElement | null {
       aria-label={t('tabbar.label')}
       data-testid='admin-tabbar'
     >
-      <ul ref={scroller} className='admin-tabbar-scroll' onWheel={onWheel} onDragOver={onDragOver} onDrop={onDrop}>
+      <ul ref={bindScroller} className='admin-tabbar-scroll' onWheel={onWheel}>
         {tabs.map((tab, index) => {
           const active = tab.key === activeKey;
-          const placeholder = dragActive?.key === tab.key;
           const icon = findMenuPath(menu, tab.url).at(-1)?.icon;
           return (
             <li
               key={tab.key}
-              className='admin-tab data-[reorder-placeholder]:ring-primary/60 data-[reorder-placeholder]:ring-1 data-[reorder-placeholder]:ring-inset motion-safe:transition-[translate,background] motion-safe:duration-150 data-[reorder-placeholder]:[&>*]:opacity-0'
-              style={
-                dragActive ?
-                  {
-                    translate: `${tabShift(dragActive, index, targetIndex)}px`,
-                    zIndex: placeholder ? 1 : undefined
-                  }
-                : undefined
-              }
+              className='admin-tab'
               data-active={active}
               data-pinned={tab.pinned}
-              data-dragging={placeholder}
-              data-reorder-placeholder={placeholder ? '' : undefined}
               data-testid='admin-tab'
               draggable={tabbar.draggable}
               onContextMenu={event => {
@@ -194,8 +119,6 @@ export function Tabbar(): ReactElement | null {
               }}
               onMouseDown={event => event.button === 1 && tabbar.middleClickToClose && event.preventDefault()}
               onAuxClick={event => onAuxClick(event, tab.key, tab.pinned)}
-              onDragStart={event => startDrag(event, index)}
-              onDragEnd={() => setDrag(null)}
             >
               <a
                 className='admin-tab-title'

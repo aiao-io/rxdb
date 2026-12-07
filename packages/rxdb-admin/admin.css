@@ -553,12 +553,29 @@
     background: var(--color-base-200);
   }
 
-  .admin-tab[data-dragging='true'] {
-    opacity: 0.5;
+  .admin-tabbar-scroll[data-reordering] > .admin-tab {
+    translate: var(--admin-tab-offset, 0px);
+    transition:
+      background var(--admin-motion) ease,
+      translate min(150ms, var(--admin-motion)) ease;
   }
 
-  .admin-tab[data-drop-target='true'] {
-    box-shadow: inset 2px 0 0 var(--color-primary);
+  .admin-tab[data-reorder-placeholder] {
+    z-index: 1;
+  }
+
+  .admin-tab[data-reorder-placeholder] > * {
+    opacity: 0;
+  }
+
+  .admin-tab[data-reorder-placeholder]::after {
+    position: absolute;
+    inset: 0;
+    border: 1px dashed color-mix(in oklab, var(--color-primary) 70%, transparent);
+    border-radius: inherit;
+    background: color-mix(in oklab, var(--color-primary) 12%, var(--color-base-100));
+    pointer-events: none;
+    content: '';
   }
 
   .admin-tab-title {

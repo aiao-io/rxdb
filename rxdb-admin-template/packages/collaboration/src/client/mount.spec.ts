@@ -1136,6 +1136,33 @@ describe('邀请的落地卡片', () => {
   });
 });
 
+describe('工作台启动', () => {
+  it('云端目录未返回时先进入已载入的本机副本，进入期间没有提示或模态框', async () => {
+    const opening = Promise.withResolvers<void>();
+    const page = setup(controller => {
+      controller.user = alice;
+      controller.rememberedWorkbench.mockReturnValue(teamA);
+      controller.spaceLoadedOnDevice.mockReturnValue(true);
+      Object.assign(controller, { cachedWorkbench: () => teamA });
+      controller.selectWorkspace.mockReturnValue(opening.promise);
+      controller.gate = { reason: 'busy', operation: 'enter', remote: false, startedAt: Date.now() };
+    }, '/entities/assets/Asset');
+    await settle();
+    expect(page.controller.selectWorkspace).toHaveBeenCalledWith(teamA, { localFirst: true });
+    expect(page.host.textContent).not.toContain('正在进入工作台');
+    expect(document.querySelector('[data-testid="space-gate"]')).toBeNull();
+    opening.resolve();
+    await settle();
+  });
+
+  it('已登录且还没有本机库和云端目录时不显示启动提示', async () => {
+    const page = setup(controller => { controller.user = alice; });
+    await settle();
+    expect(page.host.textContent).not.toContain('正在进入工作台');
+    expect(page.controller.selectWorkspace).not.toHaveBeenCalled();
+  });
+});
+
 describe('离线打开工作台地址（ADMIN-US-237 AC#5）', () => {
   /** 已登录（身份来自本机缓存）但离线；此设备上这个身份进入过工作台 A。 */
   const offline = (loaded: boolean) => (controller: FakeController) => {

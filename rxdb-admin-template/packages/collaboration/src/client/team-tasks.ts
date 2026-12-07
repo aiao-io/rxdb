@@ -89,7 +89,7 @@ import { tx } from './translate.js';
 import { writeOrder } from './write-order.js';
 
 /** 打开团队库的函数：生产里是 `scope => openTeamDatabase(应用的工厂, scope, 身份, 全局会话)`，单测里交出内存桩。 */
-export type TeamOpener = (scope: TeamScope) => Promise<TeamDatabase>;
+export type TeamOpener = (scope: TeamScope, options?: { readonly localFirst: boolean }) => Promise<TeamDatabase>;
 /** 按空间给出锁与通道（ADMIN-US-250）；运行时没有 Web Locks 与 BroadcastChannel 时返回 undefined，不协调。 */
 export type SpaceCoordinator = (scope: TeamScope) => SpaceLock | undefined;
 /** 空间级事件：本页进出独占段（`busy` / `idle`），或另一个标签页发来的消息（`remote`）。 */
@@ -518,6 +518,7 @@ export class TeamTasks {
    *   退出时锁定的分支要等联网重新验证。
    * @param options.editable 有编辑权（默认）；没有时只停在未命名的「主干」位置，不停在自己以前的分支上（ADMIN-US-249 AC#11）。
    * @param options.remote 云端登记的、我的分支（空间页投影）：找回的分支是其中一条时记为已登记（ADMIN-US-249）；默认没有。
+   * @param options.localFirst 只打开已载入的本机副本，按缓存权限定位到已验证的分支。
    */
   locate(
     scope: TeamScope,
@@ -525,16 +526,19 @@ export class TeamTasks {
       readonly verified?: boolean;
       readonly editable?: boolean;
       readonly remote?: readonly RemoteTask[];
+      readonly localFirst?: boolean;
     } = {}
   ): Promise<TaskView> {
-    const { verified = true, editable = true, remote = [] } = options;
+    const { verified = true, editable = true, remote = [], localFirst = false } = options;
     demand(scope.userId === this.userId, 'locked', '账号不匹配');
     // 进入时排队、不按 `running` 拒绝（ADMIN-US-250 AC#14）：另一个标签页正在建工作分支时等它，随后停到同一个位置
     return this.guarded(
       scope,
       'enter',
       async () => {
-        const database = await this.attach(scope);
+        if (localFirst) demand(this.ledger.spaceLoaded(scope), 'offline', '首次进入需要联网');
+        const database = await this.attach(scope, localFirst);
+        const canEdit = localFirst ? snapshotGrants(database).permissions.includes('edit') : editable;
         // 轻修复在中途被打断（ADMIN-US-236）：先做完或撤回，再照常定位置；做完了就记下（之后这次定位置出错也不丢），由控制器取走
         await this.settleMirrorMove(database, scope, verified);
         const existing = new Set(await database.branchIds());
@@ -553,9 +557,10 @@ export class TeamTasks {
         const mine = this.entriesOf(scope);
         current = await this.resumeInterruptedPull(database, scope, current, mine, existing);
         const here = mine.find(item => item.branchId === current);
+        const openable = here && (!localFirst || this.unlocked.has(contextKey(here.context)));
         const entry =
-          (here && (editable || here.nameSource === 'unnamed') ? here : undefined) ??
-          (editable ? await this.recover(database, scope, current, remote) : undefined) ??
+          (openable && (canEdit || here.nameSource === 'unnamed') ? here : undefined) ??
+          (canEdit && !localFirst ? await this.recover(database, scope, current, remote) : undefined) ??
           mine.find(item => item.nameSource === 'unnamed') ??
           (await this.createWorkingBranch(database, scope, '', 'unnamed'));
         demand(
@@ -2449,7 +2454,7 @@ export class TeamTasks {
     return origin;
   }
   /** 打开（或沿用）这个作用域的团队库；换作用域时先关旧库。只在排他段里调用。 */
-  private async attach(scope: TeamScope): Promise<TeamDatabase> {
+  private async attach(scope: TeamScope, localFirst = false): Promise<TeamDatabase> {
     demand(scope.userId === this.userId, 'locked', '账号不匹配');
     if (this.current && sameScope(this.current.scope, scope)) return this.current;
     const previous = this.current;
@@ -2457,7 +2462,7 @@ export class TeamTasks {
     await previous?.close();
     this.releaseOpenLock();
     const epoch = this.generation;
-    const database = await this.open(scope);
+    const database = await this.open(scope, { localFirst });
     if (epoch !== this.generation) {
       await database.close();
       throw new CollaborationError('cancelled', '上下文已切换');

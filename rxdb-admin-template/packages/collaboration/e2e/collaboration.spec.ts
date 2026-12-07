@@ -19,6 +19,7 @@ import {
   api,
   branchChip,
   checkUpdates,
+  runSyncCheck,
   chooseLocale,
   commitOf,
   createPr,
@@ -368,7 +369,7 @@ test('对话框里没保存的输入：单独标出、推送被拦下、离开�
   await entityTab(page, '资产分类');
   await editor(page).getByRole('button', { name: '+ 新增', exact: true }).click();
   await fillField(page, '分类名', '还没保存的分类');
-  await expect(unsavedInput(page)).toHaveText('有未保存的输入：先在编辑界面里保存或取消，才能推送或切换分支');
+  await expect(unsavedInput(page)).toHaveCount(0);
   await expectUnpushed(page, 1);
   // 推送被拦下并说明，确认条不打开（ADMIN-US-229 AC#5）：对话框是模态的，鼠标点不到顶栏，这里直接派发点击
   await syncAction(page).dispatchEvent('click');
@@ -493,7 +494,7 @@ test('语言切换保留未保存输入，产品文案与用户数据分离', as
   // 编辑界面的实体与字段标签来自实体元数据，随应用语言切换
   await expectList(page, 'Asset categories', 'name', ['同步']);
   await pushBranch(page);
-  await expect(page.getByTestId('sync-result')).toContainText('main is unchanged');
+  await expect(page.getByTestId('sync-result')).toHaveCount(0);
   // 送审对话框随应用语言切换（ADMIN-US-262）：标题一栏填的是用户数据，原样显示
   await branchChip(page).click();
   await expect(page.getByTestId('branch-main-action')).toHaveText('Submit for review');
@@ -505,7 +506,7 @@ test('语言切换保留未保存输入，产品文案与用户数据分离', as
   await expect(page.getByRole('heading', { name: '同步', exact: true })).toBeVisible({ timeout: 80_000 });
   await chooseLocale(page, 'zh-Hans');
   await openView(page, '分支');
-  await expect(syncAction(page)).toContainText('已是最新');
+  await expect(syncAction(page)).toContainText('同步');
   await expectList(page, '资产分类', 'name', ['同步']);
 });
 
@@ -980,11 +981,7 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
   // 撤权事务里广播撤权事件，被撤权方的页面收到即锁定并离开工作台（D-25：显示无权访问页），同步组随之消失；尚未锁定时再手动检查更新。
   // 账号保持登录：顶栏账号菜单还在
   await expect(async () => {
-    const menu = syncGroup(other).getByTestId('sync-action-menu');
-    if (await menu.isVisible()) {
-      await menu.click({ timeout: 1000 });
-      await syncGroup(other).getByTestId('sync-check').click({ timeout: 1000 });
-    }
+    if (await syncGroup(other).isVisible()) await runSyncCheck(other);
     await expect(other.getByTestId('space-unavailable')).toHaveAttribute('data-reason', 'no-access', { timeout: 1000 });
   }).toPass({ timeout: 15000 });
   // 无权访问页原地替换内容区、地址不变（D-25），布局的读屏标题仍是当前菜单名：断言变更请求的内容不在了

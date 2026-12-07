@@ -101,6 +101,8 @@ const teamWriteRules = {
  * 工作台副本的打开选项（ADMIN-US-246）：原样交给 `RxDBOptions`。
  */
 export interface TeamDatabaseOpenOptions {
+  /** 先从本机打开副本与授权快照，联网授权由后续的 `refreshGrants()` 更新。 */
+  readonly localFirst?: boolean;
   /**
    * 以只读实例打开（`RxDBOptions.readOnly`）：应用的数据模式比工作台新时用它，三端 EntityList 按 `rxdb.readOnly` 关掉新增、编辑与
    * 删除；导入、切分支与挂可写检出位照常（`read-only-copy.spec.ts` 核对）。工作台升级之后以可写方式重开。
@@ -478,7 +480,7 @@ async function openOnce(
   const adapter = assertTeamContract(rxdb, scope, identity);
   rxdb.use(rxDBPluginWorkingTree);
   rxdb.adapter(TEAM_GRANTS_ADAPTER, db => new RxDBAdapterSupabase(db, { client }));
-  const remoteConnected = session.online;
+  const remoteConnected = session.online && !options.localFirst;
   const searching = search && rxdb.getPlugins('search').length > 0;
   try {
     await connectLocal(rxdb, adapter, searching);

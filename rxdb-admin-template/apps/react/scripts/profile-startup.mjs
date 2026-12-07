@@ -31,7 +31,7 @@ try {
       const startResources = await collect();
       const dashboardStart = performance.now();
       await page.getByTestId('dashboard-nav-link').click();
-      await page.getByTestId('dashboard-connection-status').filter({ hasText: '数据库已连接' }).waitFor();
+      await page.locator('[data-testid="database-connection-status"].status-success').waitFor();
       await page.getByTestId('dashboard-recent-activity-empty').waitFor();
       trials.push({
         trial,

@@ -9,16 +9,15 @@
  */
 import { injectAdminStore } from '@aiao/rxdb-admin-angular';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
-import { Component, computed, ElementRef, signal, viewChild } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import {
-  LucideCheck,
-  LucideChevronDown,
   LucideCloudDownload,
   LucideCloudUpload,
   LucideDynamicIcon,
+  LucideRefreshCw,
   LucideX
 } from '@lucide/angular';
-import { syncActionReason, type SyncAction, type SyncDisabledReason } from '@rxdb-admin-template/collaboration';
+import { showsSyncRoundResult, syncActionReason, type SyncAction, type SyncDisabledReason } from '@rxdb-admin-template/collaboration';
 import { useSyncWorkbench } from '../sync-workbench';
 import { workbenchShell } from '../workbench-shell';
 
@@ -26,22 +25,21 @@ import { workbenchShell } from '../workbench-shell';
 const faces = {
   pull: { text: '拉取', icon: LucideCloudDownload },
   push: { text: '推送', icon: LucideCloudUpload },
-  check: { text: '已是最新', icon: LucideCheck }
+  check: { text: '同步', icon: LucideRefreshCw }
 } as const satisfies Record<SyncAction, unknown>;
 
 let sequence = 0;
 
-/** 顶栏同步组的 Angular 替换示例：唯一的同步按钮与只有「检查更新」的下拉，以及每轮的结果提示（状态标识在底部状态栏）。 */
+/** 顶栏同步组的 Angular 替换示例：单个同步按钮与操作结果（状态标识在底部状态栏）。 */
 @Component({
   selector: 'app-sync-group-example',
-  imports: [LucideDynamicIcon, LucideChevronDown, LucideX],
+  imports: [LucideDynamicIcon, LucideX],
   host: { style: 'display: contents' },
   template: `
     <div
       class="relative flex items-center gap-1.5"
       [attr.aria-label]="label('推送与拉取')"
       [attr.data-sync-round]="sync.round()"
-      (keydown.escape)="escape($event)"
       data-example="sync-group-example"
       data-testid="workbench-sync-group"
       role="group"
@@ -79,42 +77,8 @@ let sequence = 0;
           >
         }
       </button>
-      <button
-        class="btn btn-sm btn-ghost btn-square"
-        #toggle
-        [attr.aria-expanded]="menuOpen()"
-        [attr.aria-label]="label('更多操作')"
-        [title]="label('更多操作')"
-        (click)="setMenu(!menuOpen())"
-        aria-haspopup="menu"
-        data-testid="sync-action-menu"
-        type="button"
-      >
-        <svg class="size-4" aria-hidden="true" lucideChevronDown></svg>
-      </button>
       @if (current) {
         <span class="sr-only" [id]="id + '-reason'">{{ reasonText(current) }}</span>
-      }
-      @if (menuOpen()) {
-        @let checkReason = sync.pullDisabledReason();
-        <ul
-          class="menu dropdown-content rounded-box bg-base-100 absolute top-full right-0 z-50 mt-1 w-56 p-1 shadow-lg"
-          role="menu"
-        >
-          <li role="none">
-            <button
-              #check
-              [attr.aria-disabled]="checkReason ? 'true' : null"
-              [attr.title]="checkReason ? reasonText(checkReason) : null"
-              (click)="runCheck()"
-              data-testid="sync-check"
-              role="menuitem"
-              type="button"
-            >
-              {{ label('检查更新') }}
-            </button>
-          </li>
-        </ul>
       }
     </div>
     @if (result(); as current) {
@@ -143,12 +107,9 @@ let sequence = 0;
 })
 export class SyncGroupExample {
   private readonly t = useI18n().t;
-  private readonly toggle = viewChild<ElementRef<HTMLButtonElement>>('toggle');
-  private readonly check = viewChild<ElementRef<HTMLButtonElement>>('check');
   protected readonly compact = injectAdminStore(workbenchShell.isMobile);
   protected readonly sync: ReturnType<typeof useSyncWorkbench> = useSyncWorkbench();
   protected readonly id = `sync-group-example-${++sequence}`;
-  protected readonly menuOpen = signal(false);
   protected readonly dismissedRound = signal(0);
 
   protected readonly face = computed(() => faces[this.sync.action()]);
@@ -176,7 +137,7 @@ export class SyncGroupExample {
   /** 本轮的结果提示：保留到下一轮开始或被关闭。 */
   protected readonly result = computed(() => {
     const result = this.sync.lastResult();
-    return result && !this.sync.running() && result.round > this.dismissedRound() ? result : null;
+    return result && !this.sync.running() && result.round > this.dismissedRound() && showsSyncRoundResult(result) ? result : null;
   });
 
   /** 协作词条的译文。 */
@@ -194,20 +155,4 @@ export class SyncGroupExample {
     if (!this.reason()) void this.sync[this.sync.action()]();
   }
 
-  /** 展开或收起下拉；展开后焦点进「检查更新」，收起时焦点回到开关。 */
-  protected setMenu(open: boolean): void {
-    this.menuOpen.set(open);
-    queueMicrotask(() => (open ? this.check() : this.toggle())?.nativeElement.focus());
-  }
-
-  protected runCheck(): void {
-    this.setMenu(false);
-    if (!this.sync.pullDisabledReason()) void this.sync.check();
-  }
-
-  protected escape(event: Event): void {
-    if (!this.menuOpen()) return;
-    event.preventDefault();
-    this.setMenu(false);
-  }
 }

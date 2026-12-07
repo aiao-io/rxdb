@@ -34,16 +34,10 @@
         <li
           class="admin-tab"
           [attr.data-active]="tab.key === tabsState().activeKey"
-          [attr.data-dragging]="dragKey() === tab.key"
-          [attr.data-drop-target]="dropKey() === tab.key && dragKey() !== tab.key"
           [attr.data-pinned]="tab.pinned"
           [attr.draggable]="tabbar().draggable"
           (auxclick)="onAuxClick($event, tab.key, tab.pinned)"
           (contextmenu)="onContextMenu($event, tab.key)"
-          (dragend)="onDragEnd()"
-          (dragover)="onDragOver($event, tab.key)"
-          (dragstart)="onDragStart($event, tab.key)"
-          (drop)="onDrop($event, tab.key)"
           (mousedown)="onMouseDown($event)"
           data-testid="admin-tab"
         >

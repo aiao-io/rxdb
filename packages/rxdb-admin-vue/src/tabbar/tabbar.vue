@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { findMenuPath } from '@aiao/rxdb-admin';
+import { bindTabbarDrag, findMenuPath } from '@aiao/rxdb-admin';
 import { Pin as PinIcon, X as XIcon } from '@lucide/vue';
-import { computed, nextTick, ref, shallowRef, useTemplateRef } from 'vue';
+import { computed, nextTick, shallowRef, useTemplateRef, watch } from 'vue';
 import { useAdminShell, useAdminStore, useAdminText } from '../context.js';
 import { interceptNavigation } from '../layout/intercept-navigation.js';
 import HistoryMenu from './history-menu.vue';
@@ -19,9 +19,15 @@ const prefs = useAdminStore(shell.preferences);
 const tabsState = useAdminStore(shell.tabs);
 const menu = useAdminStore(shell.menu);
 const anchor = shallowRef<TabMenuAnchor | null>(null);
-const dragKey = ref<string | null>(null);
-const dropKey = ref<string | null>(null);
 const scroller = useTemplateRef<HTMLUListElement>('scroller');
+
+watch(
+  scroller,
+  (list, _previous, onCleanup) => {
+    if (list) onCleanup(bindTabbarDrag(list, shell.tabs, shell.preferences));
+  },
+  { flush: 'post' }
+);
 
 const rows = computed(() =>
   tabsState.value.tabs.map((tab, index) => ({
@@ -41,11 +47,6 @@ const openMenu = (key: string, x: number, y: number): void => {
 };
 
 const move = (key: string, toIndex: number): void => shell.tabs.reorder(key, toIndex);
-
-const clearDrag = (): void => {
-  dragKey.value = null;
-  dropKey.value = null;
-};
 
 const onKeyDown = (event: KeyboardEvent, key: string, index: number): void => {
   const { draggable } = prefs.value.tabbar;
@@ -78,25 +79,6 @@ const onAuxClick = (event: MouseEvent, key: string, pinned: boolean): void => {
   }
 };
 
-const onDragStart = (event: DragEvent, key: string): void => {
-  event.dataTransfer?.setData('text/plain', key);
-  dragKey.value = key;
-};
-
-const onDragOver = (event: DragEvent, key: string): void => {
-  if (dragKey.value === null) return;
-  event.preventDefault();
-  dropKey.value = key;
-};
-
-const onDrop = (event: DragEvent, target: string): void => {
-  event.preventDefault();
-  const source = dragKey.value;
-  clearDrag();
-  const to = tabsState.value.tabs.findIndex(tab => tab.key === target);
-  if (source && source !== target && to >= 0) move(source, to);
-};
-
 const onWheel = (event: WheelEvent): void => {
   if (prefs.value.tabbar.wheelable) scroller.value?.scrollBy?.({ left: event.deltaY });
 };
@@ -122,17 +104,11 @@ const onWheel = (event: WheelEvent): void => {
         class="admin-tab"
         :data-active="active"
         :data-pinned="tab.pinned"
-        :data-dragging="dragKey === tab.key"
-        :data-drop-target="dropKey === tab.key && dragKey !== tab.key"
         data-testid="admin-tab"
         :draggable="prefs.tabbar.draggable"
         @contextmenu="onContextMenu($event, tab.key)"
         @mousedown="onMouseDown"
         @auxclick="onAuxClick($event, tab.key, tab.pinned)"
-        @dragstart="onDragStart($event, tab.key)"
-        @dragover="onDragOver($event, tab.key)"
-        @drop="onDrop($event, tab.key)"
-        @dragend="clearDrag"
       >
         <a
           class="admin-tab-title"

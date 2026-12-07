@@ -808,6 +808,15 @@ export class CollaborationController extends EventTarget {
     const remembered = this.rememberedWorkbench();
     return !!remembered && this.spaceLoadedOnDevice(remembered);
   }
+  /** 本机已载入、且此身份留有已验证、未锁定分支的工作台。 */
+  cachedWorkbench(): WorkspaceEntry | null {
+    const user = this.user;
+    const workspace = this.rememberedWorkbench();
+    if (!user || !workspace || !this.spaceLoadedOnDevice(workspace)) return null;
+    return this.tasks.ledger.list(user.id).some(entry => sameSpace(entry.context, workspace) && openableOffline(entry)) ?
+        workspace
+      : null;
+  }
   async initialize(): Promise<void> {
     const epoch = ++this.authGeneration;
     await this.current(this.session.initialize(), this.generation, epoch);
@@ -834,8 +843,9 @@ export class CollaborationController extends EventTarget {
   /**
    * 切换到指定团队：读取团队页并加入它的私有频道，丢弃上一个团队的已加载内容与在线状态；关闭打开着的任务，
    * 换了团队或应用时关闭上一个团队库（编辑界面先卸载，之后才关库）。
+   * @param options.localFirst 优先打开已验证的本机副本，在后台读取团队页与授权。
    */
-  async selectWorkspace(workspace: WorkspaceEntry): Promise<void> {
+  async selectWorkspace(workspace: WorkspaceEntry, options: { readonly localFirst?: boolean } = {}): Promise<void> {
     this.assertSaved();
     demand(this.user, 'locked', '先登录');
     const user = this.user;
@@ -849,6 +859,11 @@ export class CollaborationController extends EventTarget {
     this.taskIds = [];
     this.presenceTaskIds = [];
     this.closeTask();
+    const cached = options.localFirst ? this.cachedWorkbench() : null;
+    if (cached && sameSpace(cached, workspace)) {
+      await this.openCachedWorkspace(workspace, user, epoch);
+      return;
+    }
     const data = await this.current(this.loadTeamRequest(workspace, epoch), epoch);
     if (epoch !== this.generation) return;
     this.workspace = workspace;
@@ -859,6 +874,24 @@ export class CollaborationController extends EventTarget {
     this.startRevisionWatch();
     this.changed();
     await this.loadSpace(workspace, user, epoch);
+  }
+  private async openCachedWorkspace(workspace: WorkspaceEntry, user: Identity, epoch: number): Promise<void> {
+    await this.current(this.tasks.coldRestore(user.id, this.session.expiresAt, Date.now()), epoch);
+    this.workspace = workspace;
+    this.snapshot = null;
+    this.resetContents();
+    const scope = { userId: user.id, ...pick(workspace) };
+    this.showTask(await this.current(this.locateOrGate(scope, { verified: false, localFirst: true }), epoch));
+    await this.current(this.noteRepairing(scope), epoch);
+    if (this.online) void this.refresh().catch(error => this.cachedWorkspaceFailure(error, epoch));
+  }
+  private async cachedWorkspaceFailure(error: unknown, epoch: number): Promise<void> {
+    if (epoch !== this.generation || this.disposed) return;
+    if (error instanceof CollaborationError && lockingCodes.includes(error.code)) {
+      await this.lockTeam(true);
+      return;
+    }
+    await this.failure(error);
   }
   /**
    * 首次载入失败之后重试（ADMIN-US-237）：只由用户点「重试」发起，重连与回到前台不自动重试（C07 不允许由重连导入版本）。
@@ -1877,7 +1910,7 @@ export class CollaborationController extends EventTarget {
    * 锁定团队上下文（团队访问被撤销或越权：`forbidden`、`locked`）：离开实时频道、关闭任务与团队库、清空团队状态并锁定本机草稿，
    * 账号保持登录，回到团队列表并重读可访问的团队。草稿要等联网验证身份与权限之后重新打开才解锁。
    */
-  async lockTeam(revoked = false): Promise<void> {
+  async lockTeam(revoked = false, directory?: WorkspaceEntry[]): Promise<void> {
     const user = this.user;
     const left = this.workspace;
     this.feed?.stop();
@@ -1887,7 +1920,11 @@ export class CollaborationController extends EventTarget {
     this.closeTask();
     this.workspace = null;
     // 被移出空间：在重读空间清单之前先把它从可访问的清单里去掉，界面随即回到空间列表，不再按地址重新进入它
-    if (revoked && left) this.workspaces = this.workspaces.filter(entry => !sameSpace(entry, left));
+    if (revoked && left) {
+      this.authGeneration++;
+      this.workspaces = this.workspaces.filter(entry => !sameSpace(entry, left));
+      this.directoryLoaded = true;
+    }
     this.offlineDrafts = [];
     this.sessions = [];
     this.signals = [];
@@ -1899,7 +1936,7 @@ export class CollaborationController extends EventTarget {
     await this.tasks.logout();
     if (!user) return;
     await this.tasks.login(user.id);
-    if (!navigator.onLine) return;
+    if (!navigator.onLine || directory) return;
     const epoch = this.generation;
     try {
       const workspaces = await this.reader.workspaces();
@@ -3701,10 +3738,15 @@ export class CollaborationController extends EventTarget {
     this.user = identity;
     await this.tasks.login(identity.id);
     if (epoch !== this.authGeneration) return;
-    const workspaces = await this.current(this.reader.workspaces(), this.generation, epoch);
+    this.online = true;
+    if (this.cachedWorkbench()) this.changed();
+    const workspaces = await this.current(this.reader.workspaces(), null, epoch);
     this.workspaces = workspaces;
     this.directoryLoaded = true;
-    this.online = true;
+    if (this.workspace && !workspaces.some(entry => sameSpace(entry, this.workspace!))) {
+      await this.lockTeam(true, workspaces);
+      return;
+    }
     this.changed();
   }
   /**
@@ -3805,11 +3847,11 @@ export class CollaborationController extends EventTarget {
    */
   private async locateOrGate(
     scope: { userId: string; teamId: string; appId: string },
-    options: { readonly editable?: boolean; readonly verified?: boolean }
+    options: { readonly editable?: boolean; readonly verified?: boolean; readonly localFirst?: boolean }
   ): Promise<TaskView> {
     // 没有编辑权时不找回（同 `TeamTasks.locate` 的默认：有编辑权）
     const { editable = true } = options;
-    if (editable) await this.pinParkedTask(scope);
+    if (editable && !options.localFirst) await this.pinParkedTask(scope);
     // 找回本机记录缺失的分支时，按当前身份名下的云端分支恢复登记状态与名称（ADMIN-US-249）
     const remote = (this.snapshot?.tasks ?? []).filter(task => task.ownerId === scope.userId);
     try {
@@ -4218,23 +4260,15 @@ export class CollaborationController extends EventTarget {
     await this.current(this.refresh(), viewEpoch);
     this.changed();
   }
-  private async current<T>(request: Promise<T>, epoch = this.generation, authEpoch?: number): Promise<T> {
-    try {
-      const value = await request;
+  private async current<T>(request: Promise<T>, epoch: number | null = this.generation, authEpoch?: number): Promise<T> {
+    const assertCurrent = () =>
       demand(
-        epoch === this.generation && (authEpoch === undefined || authEpoch === this.authGeneration) && !this.disposed,
+        (epoch === null || epoch === this.generation) &&
+          (authEpoch === undefined || authEpoch === this.authGeneration) && !this.disposed,
         'cancelled',
         '上下文已切换'
       );
-      return value;
-    } catch (error) {
-      demand(
-        epoch === this.generation && (authEpoch === undefined || authEpoch === this.authGeneration) && !this.disposed,
-        'cancelled',
-        '上下文已切换'
-      );
-      throw error;
-    }
+    return request.finally(assertCurrent);
   }
   /**
    * 「带到新分支」，当前分支已推送（ADMIN-US-273）：编辑界面先卸载（期间团队库要切到本机主干镜像与新分支），判定与重放都在内核里。

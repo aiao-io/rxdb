@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { recordListSearch } from '../../src/client/record-filter.js';
 import { roleFixture } from '../fixtures.js';
 import {
@@ -11,7 +11,6 @@ import {
   enterWorkbench,
   entityTab,
   firstOpenOnNewDevice,
-  freshOtp,
   insertCategory,
   inviteCard,
   issueInvitation,
@@ -28,16 +27,14 @@ import {
 } from '../support/index.js';
 
 /**
- * 首次使用引导与空态（ADMIN-US-240）的三端用例：「还不是成员」页、工作台实体页的空态与三条首次说明（首次保存、首次推送、首次拉取）。
+ * 首次使用引导与空态（ADMIN-US-240）的三端用例：「还不是成员」页、工作台实体页空态与首次同步。
  * 三个 Playwright 项目跑同一份文件，中文与英文各一遍（AC#8）。
  */
 
 const emptyState = (page: Page) => page.getByTestId('space-empty-state');
 const saveHint = (page: Page) => page.getByTestId('hint-first-save');
 const result = (page: Page) => page.getByTestId('sync-result');
-/** 首次推送与首次拉取的说明在结果提示里。 */
-const resultHint = (page: Page, id: 'first-push' | 'first-pull') => result(page).getByTestId(`hint-${id}`);
-const dismiss = (hint: Locator) => hint.getByTestId('hint-dismiss').click();
+const resultHint = (page: Page) => result(page).getByTestId('hint-first-pull');
 
 /**
  * 让下一次推送的上传得到明确的拒绝（409 `stale`，在浏览器里拦下、不转发）：版本已在本机存成、云端没有收到，这一轮推送失败，
@@ -138,67 +135,28 @@ test(
   }
 );
 
-test(
-  '首次保存与首次推送（AC#3、AC#4、AC#7）：首次保存说明按应用配置显示，关闭后不再出现；推送失败的那次没有说明，成功的那次结果里多一句，关闭后结果提示照旧、此后不再出现',
-  bilingual,
-  async ({ page }, testInfo) => {
-    const fixture = await roleFixture(page.request);
-    await login(page, fixture.accounts.editor);
-    await enterWorkbench(page);
-    await createRecord(page, '资产分类', { 分类名: '办公' });
-    const hint = saveHint(page);
-    const showSaveHint = !testInfo.project.name.startsWith('react');
-    if (showSaveHint) {
-      await expect(hint).toContainText(t('修改已保存在此设备的一条分支上（分支芯片显示它的名字），推送之前只有你能看到'));
-      await expect(page.getByTestId('hint-slot')).toHaveAttribute('role', 'status');
-      await expect(hint.getByTestId('hint-dismiss')).not.toBeFocused();
-      await expect
-        .poll(
-          async () => {
-            const [group, box] = await Promise.all([syncGroup(page).boundingBox(), hint.boundingBox()]);
-            return !!group && !!box && box.y >= group.y + group.height - 1;
-          },
-          { message: '首次保存的说明在同步组下方、不遮挡它' }
-        )
-        .toBe(true);
-    } else {
-      await expect(syncGroup(page).getByTestId('sync-pushable-count')).toBeVisible();
-      await expect(hint).toHaveCount(0);
-    }
-    await createRecord(page, '资产分类', { 分类名: '耗材' });
-    if (showSaveHint) {
-      await expect(hint).toBeVisible();
-      await hint.getByTestId('hint-dismiss').focus();
-      await page.keyboard.press('Enter');
-    }
-    await expect(hint).toHaveCount(0);
-    await createRecord(page, '资产分类', { 分类名: '家具' });
-    await expect(saveHint(page)).toHaveCount(0);
-    // 推送失败：没有说明，也不算看过
-    await rejectNextUpload(page);
-    const failed = await pushRound(page);
-    await expect(failed).toHaveAttribute('data-kind', 'failure');
-    await expect(failed.getByTestId('hint-first-push')).toHaveCount(0);
-    await pushBranch(page);
-    const pushHint = resultHint(page, 'first-push');
-    await expect(pushHint).toContainText(
-      t('已推送到云端的同一条分支，工作台的成员现在可以看到；送审并合并进主干后才成为正式数据')
-    );
-    await dismiss(pushHint);
-    await expect(resultHint(page, 'first-push')).toHaveCount(0);
-    await expect(result(page)).toHaveAttribute('data-kind', 'success');
-    // 刷新、换实体页再保存、再推送：都不再出现
-    await page.reload();
-    await enterWorkbench(page);
-    await createRecord(page, '项目', { 项目名: '新项目' });
-    await expect(saveHint(page)).toHaveCount(0);
-    await pushBranch(page);
-    await expect(resultHint(page, 'first-push')).toHaveCount(0);
-  }
-);
+test('首次保存、推送成功时安静更新同步状态，推送失败时显示原因', bilingual, async ({ page }) => {
+  const fixture = await roleFixture(page.request);
+  await login(page, fixture.accounts.editor);
+  await enterWorkbench(page);
+  await createRecord(page, '资产分类', { 分类名: '办公' });
+  await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('1');
+  await expect(saveHint(page)).toHaveCount(0);
+  await rejectNextUpload(page);
+  const failed = await pushRound(page);
+  await expect(failed).toHaveAttribute('data-kind', 'failure');
+  await pushBranch(page);
+  await expect(result(page)).toHaveCount(0);
+  await page.reload();
+  await enterWorkbench(page);
+  await createRecord(page, '项目', { 项目名: '新项目' });
+  await expect(saveHint(page)).toHaveCount(0);
+  await pushBranch(page);
+  await expect(result(page)).toHaveCount(0);
+});
 
 test(
-  '首次拉取（AC#5）：↓0 时只写已是最新；停在分支上、主干新版本没有并进列表的那次没有说明；在主干位置、主干新版本进了列表的那次结果里多一句，关闭后不再出现',
+  '首次拉取读取主干新版本时显示更新摘要',
   bilingual,
   async ({ page, browser, baseURL }) => {
     // 绕过界面一键合并（mergedElsewhere）要求主干无需审核
@@ -206,8 +164,8 @@ test(
     const admin = await accountContext(browser, baseURL, fixture.accounts.admin);
     await login(page, fixture.accounts.editor);
     await enterWorkbench(page);
-    const checked = await checkUpdates(page);
-    await expect(checked.getByTestId('hint-first-pull')).toHaveCount(0);
+    await checkUpdates(page);
+    await expect(result(page)).toHaveCount(0);
     // 停在分支上：主干版本只记落后数（常驻提示）
     await createRecord(page, '资产分类', { 分类名: '本机的分类' });
     await pushBranch(page);
@@ -216,49 +174,19 @@ test(
     // 落后说明在分支菜单里（D-28）
     await expect((await openBranchMenu(page)).getByTestId('branch-behind')).toBeVisible();
     await closeBranchMenu(page);
-    await expect(resultHint(page, 'first-pull')).toHaveCount(0);
+    await expect(resultHint(page)).toHaveCount(0);
     // 只读成员停在主干位置：主干新版本进了列表
     await logout(page);
     await login(page, fixture.accounts.viewer);
     await enterWorkbench(page);
     await mergedElsewhere(admin.page, fixture, fixture.accounts.admin.id, '他人二', insertCategory('他人二'));
     await pullBranch(page);
-    const pullHint = resultHint(page, 'first-pull');
-    await expect(pullHint).toContainText(t('这些是已进入主干的修改，拉取不会覆盖你未推送的修改'));
-    await dismiss(pullHint);
-    await expect(resultHint(page, 'first-pull')).toHaveCount(0);
+    await expect(result(page)).toHaveAttribute('data-kind', 'success');
+    await expect(resultHint(page)).toHaveCount(0);
     await mergedElsewhere(admin.page, fixture, fixture.accounts.admin.id, '他人三', insertCategory('他人三'));
     await pullBranch(page);
     await expect(result(page)).toHaveAttribute('data-kind', 'success');
-    await expect(resultHint(page, 'first-pull')).toHaveCount(0);
+    await expect(resultHint(page)).toHaveCount(0);
     await admin.context.close();
-  }
-);
-
-test(
-  '按账号记在此设备（AC#6）：甲关闭过首次保存的说明，同一设备换乙登录照样看到一次；换回甲不再看到',
-  bilingual,
-  async ({ page }) => {
-    const fixture = await roleFixture(page.request);
-    await login(page, fixture.accounts.editor);
-    await enterWorkbench(page);
-    await createRecord(page, '资产分类', { 分类名: '甲的分类' });
-    await dismiss(saveHint(page));
-    await expect(saveHint(page)).toHaveCount(0);
-    await pushBranch(page);
-    await logout(page);
-    await login(page, fixture.accounts.admin);
-    await enterWorkbench(page);
-    await createRecord(page, '资产分类', { 分类名: '乙的分类' });
-    await expect(saveHint(page)).toBeVisible();
-    await pushBranch(page);
-    await logout(page);
-    // 验证码用过即失效：换回甲要一个新的
-    await login(page, await freshOtp(page.request, fixture.accounts.editor));
-    await enterWorkbench(page);
-    await createRecord(page, '项目', { 项目名: '甲的项目' });
-    await expect((await openBranchMenu(page)).getByTestId('branch-context')).toBeVisible();
-    await closeBranchMenu(page);
-    await expect(saveHint(page)).toHaveCount(0);
   }
 );

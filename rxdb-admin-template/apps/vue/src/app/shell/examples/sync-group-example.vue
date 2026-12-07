@@ -10,9 +10,9 @@
  */
 import { useAdminStore } from '@aiao/rxdb-admin-vue';
 import { useI18n } from '@aiao/rxdb-i18n-vue';
-import { Check, ChevronDown, CloudDownload, CloudUpload, X } from '@lucide/vue';
-import { syncActionReason, type SyncAction, type SyncDisabledReason } from '@rxdb-admin-template/collaboration';
-import { computed, nextTick, ref, useId, useTemplateRef } from 'vue';
+import { CloudDownload, CloudUpload, RefreshCw, X } from '@lucide/vue';
+import { showsSyncRoundResult, syncActionReason, type SyncAction, type SyncDisabledReason } from '@rxdb-admin-template/collaboration';
+import { computed, ref, useId } from 'vue';
 import { useSyncWorkbench } from '../sync-workbench';
 import { workbenchShell } from '../workbench-shell';
 
@@ -20,7 +20,7 @@ import { workbenchShell } from '../workbench-shell';
 const faces = {
   pull: { text: '拉取', icon: CloudDownload },
   push: { text: '推送', icon: CloudUpload },
-  check: { text: '已是最新', icon: Check }
+  check: { text: '同步', icon: RefreshCw }
 } as const satisfies Record<SyncAction, unknown>;
 
 const {
@@ -39,10 +39,7 @@ const {
 const { t } = useI18n();
 const id = useId();
 const compact = useAdminStore(workbenchShell.isMobile);
-const menuOpen = ref(false);
 const dismissedRound = ref(0);
-const toggleButton = useTemplateRef<HTMLButtonElement>('toggle');
-const checkItem = useTemplateRef<HTMLButtonElement>('checkItem');
 
 /** 协作词条的译文。 */
 const label = (text: string, values: Record<string, unknown> = {}): string => t(`collaboration.${text}`, values);
@@ -68,7 +65,7 @@ const name = computed(() => {
 /** 本轮的结果提示：保留到下一轮开始或被关闭。 */
 const result = computed(() => {
   const current = lastResult.value;
-  return current && !running.value && current.round > dismissedRound.value ? current : null;
+  return current && !running.value && current.round > dismissedRound.value && showsSyncRoundResult(current) ? current : null;
 });
 
 /** 点击时再按停用原因判一次：被拦下不调用命令。 */
@@ -76,21 +73,6 @@ const run = (): void => {
   if (reason.value) return;
   const commands = { pull, push, check };
   void commands[action.value]();
-};
-/** 展开或收起下拉；展开后焦点进「检查更新」，收起时焦点回到开关。 */
-const setMenu = async (open: boolean): Promise<void> => {
-  menuOpen.value = open;
-  await nextTick();
-  (open ? checkItem.value : toggleButton.value)?.focus();
-};
-const runCheck = (): void => {
-  void setMenu(false);
-  if (!pullDisabledReason.value) void check();
-};
-const escape = (event: KeyboardEvent): void => {
-  if (!menuOpen.value) return;
-  event.preventDefault();
-  void setMenu(false);
 };
 </script>
 
@@ -102,7 +84,6 @@ const escape = (event: KeyboardEvent): void => {
     data-testid="workbench-sync-group"
     data-example="sync-group-example"
     role="group"
-    @keydown.esc="escape"
   >
     <button
       class="btn btn-sm btn-ghost gap-1.5 text-sm font-medium"
@@ -140,47 +121,12 @@ const escape = (event: KeyboardEvent): void => {
         >↑<span data-testid="sync-pushable-count">{{ pushable }}</span></span
       >
     </button>
-    <button
-      ref="toggle"
-      class="btn btn-sm btn-ghost btn-square"
-      :aria-expanded="menuOpen"
-      :aria-label="label('更多操作')"
-      :title="label('更多操作')"
-      aria-haspopup="menu"
-      data-testid="sync-action-menu"
-      type="button"
-      @click="setMenu(!menuOpen)"
-    >
-      <ChevronDown
-        class="size-4"
-        aria-hidden="true"
-      />
-    </button>
     <span
       v-if="reason"
       :id="`${id}-reason`"
       class="sr-only"
       >{{ reasonText(reason) }}</span
     >
-    <ul
-      v-if="menuOpen"
-      class="menu dropdown-content rounded-box bg-base-100 absolute top-full right-0 z-50 mt-1 w-56 p-1 shadow-lg"
-      role="menu"
-    >
-      <li role="none">
-        <button
-          ref="checkItem"
-          :aria-disabled="pullDisabledReason ? 'true' : undefined"
-          :title="pullDisabledReason ? reasonText(pullDisabledReason) : undefined"
-          data-testid="sync-check"
-          role="menuitem"
-          type="button"
-          @click="runCheck"
-        >
-          {{ label('检查更新') }}
-        </button>
-      </li>
-    </ul>
   </div>
   <div
     v-if="result"
