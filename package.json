@@ -179,7 +179,7 @@
     "@typescript-eslint/utils": "^8.74.0",
     "@visactor/vtable": "1.26.9",
     "@visactor/vtable-editors": "1.26.9",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "@vitejs/plugin-vue": "6.0.11",
     "@vitest/browser": "4.1.11",
     "@vitest/browser-playwright": "4.1.11",
