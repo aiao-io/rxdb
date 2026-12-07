@@ -17,7 +17,7 @@
     "@aiao/rxdb-plugin-search-react": "workspace:*",
     "@aiao/rxdb-react": "workspace:*",
     "@aiao/rxdb-test": "workspace:*",
-    "lucide-react": "^1.82.0",
+    "lucide-react": "^1.87.0",
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
