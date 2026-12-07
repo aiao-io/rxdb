@@ -4,7 +4,7 @@ sidebar_label: 'FindNeighborsOptions⟨T, U, V⟩'
 
 # FindNeighborsOptions`<T, U, V>`
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:153](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L153)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:153](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L153)
 
 图邻居查询选项（基础）
 
@@ -24,7 +24,7 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:153](https://gi
 direction?: "in" | "out" | "both";
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:170](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L170)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:170](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L170)
 
 查询方向
 
@@ -46,7 +46,7 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:170](https://gi
 edgeWhere?: V;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:224](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L224)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:224](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L224)
 
 边过滤条件
 应用于连接边的属性（权重、自定义属性等）
@@ -69,7 +69,7 @@ edgeWhere: `{ properties: { category: 'business' } }`;
 entityId: EntityStaticType<T, 'idType'>;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:161](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L161)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:161](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L161)
 
 起始节点 ID
 
@@ -81,7 +81,7 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:161](https://gi
 level?: number;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:203](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L203)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:203](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L203)
 
 最大跳数（不包含起始节点）
 
@@ -134,7 +134,7 @@ findNeighbors({ entityId: 'user1', level: 2 });
 limit?: number;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:231](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L231)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:231](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L231)
 
 findNeighbors 最多返回的节点数；countNeighbors 忽略此字段。
 
@@ -156,7 +156,7 @@ findNeighbors 最多返回的节点数；countNeighbors 忽略此字段。
 where?: U;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:209](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L209)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:209](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L209)
 
 节点过滤条件
 应用于邻居节点的属性

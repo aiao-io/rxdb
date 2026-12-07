@@ -4,7 +4,7 @@
 function rsaDecrypt(cipherText, privateKeyPem): Promise<string>;
 ```
 
-Defined in: [utils/src/crypto/rsaDecrypt.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/crypto/rsaDecrypt.ts#L27)
+Defined in: [utils/src/crypto/rsaDecrypt.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/utils/src/crypto/rsaDecrypt.ts#L27)
 
 RSA 解密
 

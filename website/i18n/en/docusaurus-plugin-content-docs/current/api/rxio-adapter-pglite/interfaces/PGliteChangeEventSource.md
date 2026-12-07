@@ -1,6 +1,6 @@
 # PGliteChangeEventSource
 
-Defined in: [rxio-adapter-pglite/src/PGliteClient.ts:350](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/PGliteClient.ts#L350)
+Defined in: [rxio-adapter-pglite/src/PGliteClient.ts:350](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/PGliteClient.ts#L350)
 
 变更事件源：能挂/摘 [PGliteChangeType](/api/rxio-adapter-pglite/enumerations/PGliteChangeType.md) 监听的客户端。
 
@@ -19,7 +19,7 @@ Defined in: [rxio-adapter-pglite/src/PGliteClient.ts:350](https://github.com/aia
 addEventListener<T>(type, listener): void;
 ```
 
-Defined in: [rxio-adapter-pglite/src/PGliteClient.ts:351](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/PGliteClient.ts#L351)
+Defined in: [rxio-adapter-pglite/src/PGliteClient.ts:351](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/PGliteClient.ts#L351)
 
 #### Type Parameters
 
@@ -46,7 +46,7 @@ Defined in: [rxio-adapter-pglite/src/PGliteClient.ts:351](https://github.com/aia
 removeEventListener<T>(type, listener): void;
 ```
 
-Defined in: [rxio-adapter-pglite/src/PGliteClient.ts:352](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/PGliteClient.ts#L352)
+Defined in: [rxio-adapter-pglite/src/PGliteClient.ts:352](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/PGliteClient.ts#L352)
 
 #### Type Parameters
 

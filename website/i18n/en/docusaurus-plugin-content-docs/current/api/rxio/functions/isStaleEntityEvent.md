@@ -4,7 +4,7 @@
 function isStaleEntityEvent<T>(rxdb, event): boolean;
 ```
 
-Defined in: [rxio/src/query/stale-event.utils.ts:62](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/query/stale-event.utils.ts#L62)
+Defined in: [rxio/src/query/stale-event.utils.ts:62](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/query/stale-event.utils.ts#L62)
 
 判断一条实体变更事件相对实体缓存是否陈旧。
 

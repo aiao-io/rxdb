@@ -8,7 +8,7 @@ sidebar_label: 'UseOptions⟨T⟩'
 type UseOptions<T> = T | (() => T);
 ```
 
-Defined in: [rxio-angular/src/hooks.ts:19](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/hooks.ts#L19)
+Defined in: [rxio-angular/src/hooks.ts:19](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/hooks.ts#L19)
 
 查询选项：可以是静态值，也可以是每次求值时调用的工厂函数。
 

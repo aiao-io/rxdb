@@ -4,7 +4,7 @@
 function createDevToolsConnectorEndpoint(ports): DevToolsConnectorEndpoint;
 ```
 
-Defined in: [v2/endpoint.ts:840](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/endpoint.ts#L840)
+Defined in: [v2/endpoint.ts:840](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/v2/endpoint.ts#L840)
 
 创建 connector 侧 v2 端点。
 

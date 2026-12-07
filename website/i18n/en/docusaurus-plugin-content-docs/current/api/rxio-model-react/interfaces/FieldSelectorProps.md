@@ -1,6 +1,6 @@
 # FieldSelectorProps
 
-Defined in: [rxio-model-react/src/query-builder/field-selector/field-selector.tsx:16](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/field-selector/field-selector.tsx#L16)
+Defined in: [rxio-model-react/src/query-builder/field-selector/field-selector.tsx:16](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/field-selector/field-selector.tsx#L16)
 
 [FieldSelector](/api/rxio-model-react/functions/FieldSelector.md) 的 props。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model-react/src/query-builder/field-selector/field-selector.ts
 fields: FieldMetadata[];
 ```
 
-Defined in: [rxio-model-react/src/query-builder/field-selector/field-selector.tsx:18](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/field-selector/field-selector.tsx#L18)
+Defined in: [rxio-model-react/src/query-builder/field-selector/field-selector.tsx:18](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/field-selector/field-selector.tsx#L18)
 
 可用字段列表。
 
@@ -24,7 +24,7 @@ Defined in: [rxio-model-react/src/query-builder/field-selector/field-selector.ts
 onFieldChange?: (field) => void;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/field-selector/field-selector.tsx:24](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/field-selector/field-selector.tsx#L24)
+Defined in: [rxio-model-react/src/query-builder/field-selector/field-selector.tsx:24](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/field-selector/field-selector.tsx#L24)
 
 选中回调。
 
@@ -46,7 +46,7 @@ Defined in: [rxio-model-react/src/query-builder/field-selector/field-selector.ts
 placeholder?: string;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/field-selector/field-selector.tsx:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/field-selector/field-selector.tsx#L22)
+Defined in: [rxio-model-react/src/query-builder/field-selector/field-selector.tsx:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/field-selector/field-selector.tsx#L22)
 
 占位文案，缺省 `'选择字段'`。
 
@@ -58,6 +58,6 @@ Defined in: [rxio-model-react/src/query-builder/field-selector/field-selector.ts
 selectedField?: string;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/field-selector/field-selector.tsx:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/field-selector/field-selector.tsx#L20)
+Defined in: [rxio-model-react/src/query-builder/field-selector/field-selector.tsx:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/field-selector/field-selector.tsx#L20)
 
 当前选中字段。

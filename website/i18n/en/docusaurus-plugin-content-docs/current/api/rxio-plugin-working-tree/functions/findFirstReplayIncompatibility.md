@@ -4,7 +4,7 @@
 function findFirstReplayIncompatibility(executor, codec, path): Promise<RestoreIncompatibility | undefined>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:259](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L259)
+Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:259](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L259)
 
 沿一条**已选定**的路径找首个不兼容节点。
 

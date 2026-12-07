@@ -1,6 +1,6 @@
 # RxDBIdentity
 
-Defined in: [rxio/src/system/identity-binding.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/identity-binding.ts#L30)
+Defined in: [rxio/src/system/identity-binding.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/identity-binding.ts#L30)
 
 本地库所属的身份
 
@@ -16,7 +16,7 @@ Defined in: [rxio/src/system/identity-binding.ts:30](https://github.com/aiao-io/
 readonly scope: string;
 ```
 
-Defined in: [rxio/src/system/identity-binding.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/identity-binding.ts#L41)
+Defined in: [rxio/src/system/identity-binding.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/identity-binding.ts#L41)
 
 后端标识：同一个身份在不同后端是不同的库
 
@@ -40,7 +40,7 @@ Defined in: [rxio/src/system/identity-binding.ts:41](https://github.com/aiao-io/
 readonly subject: string;
 ```
 
-Defined in: [rxio/src/system/identity-binding.ts:49](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/identity-binding.ts#L49)
+Defined in: [rxio/src/system/identity-binding.ts:49](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/identity-binding.ts#L49)
 
 身份：未登录用 [RXIO\_ANONYMOUS\_SUBJECT](/api/rxio/variables/RXIO_ANONYMOUS_SUBJECT.md)，登录用用户 id
 

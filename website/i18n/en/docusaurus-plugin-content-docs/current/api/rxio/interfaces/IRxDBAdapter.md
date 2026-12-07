@@ -1,6 +1,6 @@
 # IRxDBAdapter
 
-Defined in: [rxio/src/rxio-adapter.ts:269](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L269)
+Defined in: [rxio/src/rxio-adapter.ts:269](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L269)
 
 RxDB 数据库适配器接口
 
@@ -17,7 +17,7 @@ RxDB 数据库适配器接口
 readonly name: string;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:271](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L271)
+Defined in: [rxio/src/rxio-adapter.ts:271](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L271)
 
 适配器名，与 `RxDB.adapter()` 登记时用的键同值；错误消息与 `getAdapter()` 都按它认人
 
@@ -29,7 +29,7 @@ Defined in: [rxio/src/rxio-adapter.ts:271](https://github.com/aiao-io/rxio/blob/
 connect(): Promise<IRxDBAdapter>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:282](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L282)
+Defined in: [rxio/src/rxio-adapter.ts:282](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L282)
 
 建立连接并把系统表补到当前水位。
 
@@ -52,7 +52,7 @@ Defined in: [rxio/src/rxio-adapter.ts:282](https://github.com/aiao-io/rxio/blob/
 disconnect(): Promise<void>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:291](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L291)
+Defined in: [rxio/src/rxio-adapter.ts:291](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L291)
 
 断开连接并释放底层句柄。
 
@@ -73,7 +73,7 @@ Defined in: [rxio/src/rxio-adapter.ts:291](https://github.com/aiao-io/rxio/blob/
 getRepository<T, RT>(EntityType): RT;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:308](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L308)
+Defined in: [rxio/src/rxio-adapter.ts:308](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L308)
 
 取该实体在**本适配器**上的仓储实例。
 
@@ -107,7 +107,7 @@ Defined in: [rxio/src/rxio-adapter.ts:308](https://github.com/aiao-io/rxio/blob/
 isTableExisted(EntityType): Promise<boolean>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:335](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L335)
+Defined in: [rxio/src/rxio-adapter.ts:335](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L335)
 
 该实体对应的表在库里是否已存在。
 
@@ -133,7 +133,7 @@ Defined in: [rxio/src/rxio-adapter.ts:335](https://github.com/aiao-io/rxio/blob/
 mutations<T>(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:327](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L327)
+Defined in: [rxio/src/rxio-adapter.ts:327](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L327)
 
 批量修改实体（创建/更新/删除）
 
@@ -161,7 +161,7 @@ Defined in: [rxio/src/rxio-adapter.ts:327](https://github.com/aiao-io/rxio/blob/
 rawQuery?(sql, params?): Promise<RawQueryResult>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:349](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L349)
+Defined in: [rxio/src/rxio-adapter.ts:349](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L349)
 
 执行原始 SQL 查询（条件 UPDATE 等绕过 ORM 的场景）
 
@@ -194,7 +194,7 @@ Defined in: [rxio/src/rxio-adapter.ts:349](https://github.com/aiao-io/rxio/blob/
 removeMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:322](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L322)
+Defined in: [rxio/src/rxio-adapter.ts:322](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L322)
 
 批量删除实体。
 
@@ -224,7 +224,7 @@ Defined in: [rxio/src/rxio-adapter.ts:322](https://github.com/aiao-io/rxio/blob/
 saveMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:315](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L315)
+Defined in: [rxio/src/rxio-adapter.ts:315](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L315)
 
 批量写入实体（不存在则插入，存在则更新）。
 
@@ -254,7 +254,7 @@ Defined in: [rxio/src/rxio-adapter.ts:315](https://github.com/aiao-io/rxio/blob/
 version(): Promise<string>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:299](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L299)
+Defined in: [rxio/src/rxio-adapter.ts:299](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L299)
 
 底层数据库引擎的版本号（如 SQLite 的 `3.45.0`），用于诊断与能力判断。
 

@@ -1,6 +1,6 @@
 # NumberEditor
 
-Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/number-editor.d.ts#L20)
+Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/number-editor.d.ts#L20)
 
 数字输入编辑器
 
@@ -20,7 +20,7 @@ Enter / Tab 提交；Escape 恢复原值；点击外部提交，提交失败时�
 new NumberEditor(isInteger?, options?): NumberEditor;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/number-editor.d.ts#L30)
+Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/number-editor.d.ts#L30)
 
 创建数字编辑器
 
@@ -43,7 +43,7 @@ Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:30](https:/
 readonly editorType: string;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/number-editor.d.ts#L23)
+Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:23](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/number-editor.d.ts#L23)
 
 VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
@@ -55,7 +55,7 @@ VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 adjustPosition(rect): void;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/number-editor.d.ts#L40)
+Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:40](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/number-editor.d.ts#L40)
 
 按新的单元格矩形重新定位输入框与错误提示浮层
 
@@ -81,7 +81,7 @@ Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:40](https:/
 getValue(): number | bigint | null;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/number-editor.d.ts#L34)
+Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/number-editor.d.ts#L34)
 
 返回当前数值（bigint 模式下为 bigint），空值为 null
 
@@ -101,7 +101,7 @@ Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:34](https:/
 isEditorElement(el): boolean;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:38](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/number-editor.d.ts#L38)
+Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:38](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/number-editor.d.ts#L38)
 
 判断目标元素是否属于本编辑器（输入框或错误提示浮层）
 
@@ -127,7 +127,7 @@ Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:38](https:/
 onEnd(): void;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:36](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/number-editor.d.ts#L36)
+Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:36](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/number-editor.d.ts#L36)
 
 移除输入框与提示浮层，解绑全局点击事件
 
@@ -147,7 +147,7 @@ Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:36](https:/
 onStart(ctx): void;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/number-editor.d.ts#L32)
+Defined in: [rxio-model/dist/entity-table/editors/number-editor.d.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/number-editor.d.ts#L32)
 
 创建并显示输入框与错误提示浮层，绑定输入校验与提交逻辑
 

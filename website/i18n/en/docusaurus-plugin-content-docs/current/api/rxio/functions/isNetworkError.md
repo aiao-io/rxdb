@@ -4,7 +4,7 @@
 function isNetworkError(error): boolean;
 ```
 
-Defined in: [rxio/src/repository/network-error.ts:85](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/network-error.ts#L85)
+Defined in: [rxio/src/repository/network-error.ts:85](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/network-error.ts#L85)
 
 判断一个错误是否为网络故障（连不上远端），而非远端给出的业务结果。
 

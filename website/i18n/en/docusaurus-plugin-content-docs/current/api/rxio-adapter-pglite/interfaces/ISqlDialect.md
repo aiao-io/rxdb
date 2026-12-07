@@ -1,6 +1,6 @@
 # ISqlDialect
 
-Defined in: [rxio-adapter-pglite/src/sql\_dialect.ts:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/sql_dialect.ts#L12)
+Defined in: [rxio-adapter-pglite/src/sql\_dialect.ts:12](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/sql_dialect.ts#L12)
 
 SQL 方言接口
 定义数据库特定的 SQL 语法转换方法
@@ -13,7 +13,7 @@ SQL 方言接口
 escapeIdentifier(identifier): string;
 ```
 
-Defined in: [rxio-adapter-pglite/src/sql\_dialect.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/sql_dialect.ts#L31)
+Defined in: [rxio-adapter-pglite/src/sql\_dialect.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/sql_dialect.ts#L31)
 
 转义标识符（表名、列名等）
 
@@ -37,7 +37,7 @@ Defined in: [rxio-adapter-pglite/src/sql\_dialect.ts:31](https://github.com/aiao
 getConcatOperator(): string;
 ```
 
-Defined in: [rxio-adapter-pglite/src/sql\_dialect.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/sql_dialect.ts#L43)
+Defined in: [rxio-adapter-pglite/src/sql\_dialect.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/sql_dialect.ts#L43)
 
 获取字符串连接操作符
 
@@ -55,7 +55,7 @@ Defined in: [rxio-adapter-pglite/src/sql\_dialect.ts:43](https://github.com/aiao
 getJsonExtractOperator(): string;
 ```
 
-Defined in: [rxio-adapter-pglite/src/sql\_dialect.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/sql_dialect.ts#L37)
+Defined in: [rxio-adapter-pglite/src/sql\_dialect.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/sql_dialect.ts#L37)
 
 获取 JSON 提取操作符
 
@@ -73,7 +73,7 @@ JSON 提取操作符
 getParameterPlaceholder(index): string;
 ```
 
-Defined in: [rxio-adapter-pglite/src/sql\_dialect.ts:24](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/sql_dialect.ts#L24)
+Defined in: [rxio-adapter-pglite/src/sql\_dialect.ts:24](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/sql_dialect.ts#L24)
 
 获取参数占位符
 
@@ -97,7 +97,7 @@ Defined in: [rxio-adapter-pglite/src/sql\_dialect.ts:24](https://github.com/aiao
 getReturningClause(): string;
 ```
 
-Defined in: [rxio-adapter-pglite/src/sql\_dialect.ts:17](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/sql_dialect.ts#L17)
+Defined in: [rxio-adapter-pglite/src/sql\_dialect.ts:17](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/sql_dialect.ts#L17)
 
 获取自增主键的 RETURNING 子句
 

@@ -4,7 +4,7 @@
 const QUERY_BUILDER_THEME: InjectionKey<QueryBuilderTheme>;
 ```
 
-Defined in: [rxio-model-vue/src/query-builder/theme/query-builder-theme.ts:26](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-vue/src/query-builder/theme/query-builder-theme.ts#L26)
+Defined in: [rxio-model-vue/src/query-builder/theme/query-builder-theme.ts:26](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-vue/src/query-builder/theme/query-builder-theme.ts#L26)
 
 QueryBuilder 主题注入键（对齐 Angular 侧的 `QUERY_BUILDER_THEME` DI 令牌）。
 

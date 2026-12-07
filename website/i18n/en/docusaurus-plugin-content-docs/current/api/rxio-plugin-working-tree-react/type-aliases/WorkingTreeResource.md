@@ -4,7 +4,7 @@
 type WorkingTreeResource = Readonly<WorkingTreeAsyncStates> & WorkingTreeCommands;
 ```
 
-Defined in: [use-working-tree.ts:62](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/use-working-tree.ts#L62)
+Defined in: [use-working-tree.ts:62](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/use-working-tree.ts#L62)
 
 [useWorkingTree](/api/rxio-plugin-working-tree-react/functions/useWorkingTree.md) 在当前 render 返回的工作树入口。
 

@@ -4,4 +4,4 @@
 const ADAPTER_NAME: 'supabase' = 'supabase';
 ```
 
-Defined in: [rxio-adapter-supabase/src/supabase.helpers.ts:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/supabase.helpers.ts#L22)
+Defined in: [rxio-adapter-supabase/src/supabase.helpers.ts:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/supabase.helpers.ts#L22)

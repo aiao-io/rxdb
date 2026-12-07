@@ -4,7 +4,7 @@
 function assertCommitUnitsEncryptedAtRest(context, units): void;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/commit/commit-codec.ts:228](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/commit/commit-codec.ts#L228)
+Defined in: [rxio-plugin-working-tree/src/commit/commit-codec.ts:228](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/commit/commit-codec.ts#L228)
 
 校验一批变更单元的加密列都已处于落库形态（FR-038）。
 

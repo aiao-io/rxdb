@@ -4,7 +4,7 @@
 function isRegExp(value): value is RegExp;
 ```
 
-Defined in: [utils/src/types/isRegExp.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/types/isRegExp.ts#L23)
+Defined in: [utils/src/types/isRegExp.ts:23](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/utils/src/types/isRegExp.ts#L23)
 
 检查值是否为正则表达式类型
 使用instanceof运算符进行判断

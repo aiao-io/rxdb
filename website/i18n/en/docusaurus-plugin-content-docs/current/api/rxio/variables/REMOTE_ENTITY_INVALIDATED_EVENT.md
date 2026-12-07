@@ -4,7 +4,7 @@
 const REMOTE_ENTITY_INVALIDATED_EVENT: 'REMOTE_ENTITY_INVALIDATED';
 ```
 
-Defined in: [rxio/src/rxio-events.ts:149](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L149)
+Defined in: [rxio/src/rxio-events.ts:149](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L149)
 
 远端某个实体的数据已变，本地针对它的查询缓存不再可信（US-023）。
 

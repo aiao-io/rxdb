@@ -1,6 +1,6 @@
 # SupabaseEntitySyncInfo
 
-Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:93](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/supabase.interface.ts#L93)
+Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:93](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/supabase.interface.ts#L93)
 
 实体在远端的同步登记（`rxdb_entity_sync_info()` 的结果，US-033）
 
@@ -12,7 +12,7 @@ Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:93](https://github.
 bucketed: boolean;
 ```
 
-Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:104](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/supabase.interface.ts#L104)
+Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:104](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/supabase.interface.ts#L104)
 
 业务表有 `rxdb_bucket` 列、按授权分区同步时为 `true`
 
@@ -24,7 +24,7 @@ Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:104](https://github
 entity: string;
 ```
 
-Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:98](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/supabase.interface.ts#L98)
+Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:98](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/supabase.interface.ts#L98)
 
 实体名
 
@@ -36,7 +36,7 @@ Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:98](https://github.
 namespace: string;
 ```
 
-Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:95](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/supabase.interface.ts#L95)
+Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:95](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/supabase.interface.ts#L95)
 
 实体命名空间，即业务表所在 schema
 
@@ -48,6 +48,6 @@ Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:95](https://github.
 tableName: string | null;
 ```
 
-Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:101](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/supabase.interface.ts#L101)
+Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:101](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/supabase.interface.ts#L101)
 
 业务表名；实体没经 `rxdb_enable_sync_for_table` 登记过时为 `null`

@@ -4,6 +4,6 @@
 const REPOSITORY_TYPE_TREE_REPOSITORY: 'TreeRepository';
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L39)
+Defined in: [core/RxDBClientGenerator.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/core/RxDBClientGenerator.ts#L39)
 
 树 Repository 生成器的注册名称，供插件扩展使用。

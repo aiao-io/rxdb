@@ -6,7 +6,7 @@
 function __decorateClass<TTarget>(decorators, target, key?, kind?): TTarget;
 ```
 
-Defined in: [rxio/src/rxio-utils.ts:157](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-utils.ts#L157)
+Defined in: [rxio/src/rxio-utils.ts:157](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-utils.ts#L157)
 
 按装饰器语义依次（从后往前）应用装饰器，返回最终结果。
 
@@ -48,7 +48,7 @@ Todo = __decorateClass([Entity({ name: 'Todo', properties: [] })], Todo);
 function __decorateClass(decorators, target, key, kind): PropertyDescriptor | undefined;
 ```
 
-Defined in: [rxio/src/rxio-utils.ts:172](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-utils.ts#L172)
+Defined in: [rxio/src/rxio-utils.ts:172](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-utils.ts#L172)
 
 成员装饰器分支：初值是 `target` 上 `key` 的自有属性描述符。
 
@@ -73,7 +73,7 @@ Defined in: [rxio/src/rxio-utils.ts:172](https://github.com/aiao-io/rxio/blob/16
 function __decorateClass(decorators, target, key, kind): unknown;
 ```
 
-Defined in: [rxio/src/rxio-utils.ts:187](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-utils.ts#L187)
+Defined in: [rxio/src/rxio-utils.ts:187](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-utils.ts#L187)
 
 字段装饰器分支（`kind` 大于 1）：没有初值。
 

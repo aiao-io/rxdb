@@ -1,6 +1,6 @@
 # InspectDbMessage
 
-Defined in: [types.ts:198](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L198)
+Defined in: [types.ts:198](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/types.ts#L198)
 
 数据库检查命令。
 
@@ -16,7 +16,7 @@ Defined in: [types.ts:198](https://github.com/aiao-io/rxio/blob/167a80d18ca19842
 direction: 'devtools-to-page';
 ```
 
-Defined in: [types.ts:200](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L200)
+Defined in: [types.ts:200](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/types.ts#L200)
 
 #### Overrides
 
@@ -30,7 +30,7 @@ Defined in: [types.ts:200](https://github.com/aiao-io/rxio/blob/167a80d18ca19842
 payload: null;
 ```
 
-Defined in: [types.ts:93](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L93)
+Defined in: [types.ts:93](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/types.ts#L93)
 
 #### Inherited from
 
@@ -44,7 +44,7 @@ Defined in: [types.ts:93](https://github.com/aiao-io/rxio/blob/167a80d18ca198420
 sequence: number;
 ```
 
-Defined in: [types.ts:95](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L95)
+Defined in: [types.ts:95](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/types.ts#L95)
 
 #### Inherited from
 
@@ -58,7 +58,7 @@ Defined in: [types.ts:95](https://github.com/aiao-io/rxio/blob/167a80d18ca198420
 source: '@aiao/rxio-devtools';
 ```
 
-Defined in: [types.ts:90](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L90)
+Defined in: [types.ts:90](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/types.ts#L90)
 
 #### Inherited from
 
@@ -72,7 +72,7 @@ Defined in: [types.ts:90](https://github.com/aiao-io/rxio/blob/167a80d18ca198420
 tabId?: number;
 ```
 
-Defined in: [types.ts:96](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L96)
+Defined in: [types.ts:96](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/types.ts#L96)
 
 #### Inherited from
 
@@ -86,7 +86,7 @@ Defined in: [types.ts:96](https://github.com/aiao-io/rxio/blob/167a80d18ca198420
 timestamp: number;
 ```
 
-Defined in: [types.ts:94](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L94)
+Defined in: [types.ts:94](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/types.ts#L94)
 
 #### Inherited from
 
@@ -100,7 +100,7 @@ Defined in: [types.ts:94](https://github.com/aiao-io/rxio/blob/167a80d18ca198420
 type: 'INSPECT_DB';
 ```
 
-Defined in: [types.ts:199](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L199)
+Defined in: [types.ts:199](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/types.ts#L199)
 
 #### Overrides
 

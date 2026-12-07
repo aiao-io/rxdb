@@ -4,7 +4,7 @@
 function getInputType(fieldType, operator, enumOptions?, operatorRegistry?): string;
 ```
 
-Defined in: [rxio-model/dist/query-builder/utils/value-input.d.ts:14](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/utils/value-input.d.ts#L14)
+Defined in: [rxio-model/dist/query-builder/utils/value-input.d.ts:14](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/utils/value-input.d.ts#L14)
 
 根据字段类型和运算符确定查询条件值的输入控件类型。
 

@@ -1,6 +1,6 @@
 # RxDBSystemActivationContext
 
-Defined in: [rxio/src/rxio-plugin-system.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin-system.ts#L48)
+Defined in: [rxio/src/rxio-plugin-system.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin-system.ts#L48)
 
 既有库引导跑完、连接交还给调用方之前的上下文
 
@@ -18,6 +18,6 @@ Defined in: [rxio/src/rxio-plugin-system.ts:48](https://github.com/aiao-io/rxio/
 readonly adapter: RxDBAdapterLocalBase;
 ```
 
-Defined in: [rxio/src/rxio-plugin-system.ts:50](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin-system.ts#L50)
+Defined in: [rxio/src/rxio-plugin-system.ts:50](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin-system.ts#L50)
 
 本次引导的本地适配器；已建表、已迁移、已 `completeBootstrap()`

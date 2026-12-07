@@ -14,7 +14,7 @@ type CommitResult =
     };
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/commit-command.ts:74](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/commit-command.ts#L74)
+Defined in: [rxio-plugin-working-tree/src/working-tree/commit-command.ts:74](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/commit-command.ts#L74)
 
 一次 `commit()` 的结果。
 

@@ -8,7 +8,7 @@ sidebar_label: 'Rule⟨T, K, VT⟩'
 type Rule<T, K, VT> = DistributedRule<T, K, VT> | GenericRule<T, K, VT> | DynamicRuleForKey<K>;
 ```
 
-Defined in: [rxio/dist/repository/query.interface.d.ts:76](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/query.interface.d.ts#L76)
+Defined in: [rxio/dist/repository/query.interface.d.ts:76](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/query.interface.d.ts#L76)
 
 查询规则
 

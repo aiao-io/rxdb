@@ -1,6 +1,6 @@
 # RawWritePrimitives
 
-Defined in: [rxio/src/capture/capture-interceptor.ts:73](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/capture-interceptor.ts#L73)
+Defined in: [rxio/src/capture/capture-interceptor.ts:73](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/capture-interceptor.ts#L73)
 
 未经拦截的五个写原语
 
@@ -21,7 +21,7 @@ Defined in: [rxio/src/capture/capture-interceptor.ts:73](https://github.com/aiao
 deleteByIds(entityName, ids): Observable<void>;
 ```
 
-Defined in: [rxio/src/capture/capture-interceptor.ts:91](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/capture-interceptor.ts#L91)
+Defined in: [rxio/src/capture/capture-interceptor.ts:91](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/capture-interceptor.ts#L91)
 
 未拦截的 `deleteByIds`
 
@@ -48,7 +48,7 @@ mergeChanges(
 ): Promise<number | void>;
 ```
 
-Defined in: [rxio/src/capture/capture-interceptor.ts:78](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/capture-interceptor.ts#L78)
+Defined in: [rxio/src/capture/capture-interceptor.ts:78](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/capture-interceptor.ts#L78)
 
 未拦截的本地 `mergeChanges` 重载
 
@@ -72,7 +72,7 @@ Defined in: [rxio/src/capture/capture-interceptor.ts:78](https://github.com/aiao
 switchBranch(options): Promise<void>;
 ```
 
-Defined in: [rxio/src/capture/capture-interceptor.ts:85](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/capture-interceptor.ts#L85)
+Defined in: [rxio/src/capture/capture-interceptor.ts:85](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/capture-interceptor.ts#L85)
 
 未拦截的 `switchBranch`
 
@@ -94,7 +94,7 @@ Defined in: [rxio/src/capture/capture-interceptor.ts:85](https://github.com/aiao
 transaction(fun, transactionLog?): Promise<unknown>;
 ```
 
-Defined in: [rxio/src/capture/capture-interceptor.ts:75](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/capture-interceptor.ts#L75)
+Defined in: [rxio/src/capture/capture-interceptor.ts:75](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/capture-interceptor.ts#L75)
 
 未拦截的 [RxDBAdapterLocalBase.transaction](/api/rxio/classes/RxDBAdapterLocalBase.md#transaction)
 
@@ -117,7 +117,7 @@ Defined in: [rxio/src/capture/capture-interceptor.ts:75](https://github.com/aiao
 upsertMany<T>(entityName, data): Observable<void>;
 ```
 
-Defined in: [rxio/src/capture/capture-interceptor.ts:88](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/capture-interceptor.ts#L88)
+Defined in: [rxio/src/capture/capture-interceptor.ts:88](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/capture-interceptor.ts#L88)
 
 未拦截的 `upsertMany`
 

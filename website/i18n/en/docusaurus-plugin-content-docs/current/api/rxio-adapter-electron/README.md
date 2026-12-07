@@ -1,6 +1,6 @@
 # rxio-adapter-electron
 
-RxDB 适配器，把数据落到 **Electron 应用私有目录里的真实文件**。本包提供两个并列的适配器，可同时注册：
+rxio 适配器，把数据落到 **Electron 应用私有目录里的真实文件**。本包提供两个并列的适配器，可同时注册：
 
 | 适配器名          | 落盘形态                   | 入口                                            |
 | ----------------- | -------------------------- | ----------------------------------------------- |
@@ -87,7 +87,7 @@ import { app, ipcMain, type WebContents } from 'electron';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const root = join(app.getPath('userData'), 'rxio-data');
+const root = join(app.getPath('userData'), 'rxdb-data');
 
 // sessionId → 该会话归属的窗口。open 应答里带 sessionId，变更事件按它回送。
 const targets = new Map<string, WebContents>();
@@ -201,7 +201,7 @@ SQLite 那支是**兜底分支**（「不是 handshake/open/version/close/mute �
 
 `databaseName` 是**应用作用域内的逻辑名**。renderer 无从得知、也不需要得知物理根目录。
 
-省略时按 `${rxdb.config.dbName}.sqlite3` 推导；PGlite 侧的对应项是 `dataDirectoryName`，省略时按 `${rxdb.config.dbName}-pgdata` 推导（落盘的是 initdb 生成的**目录树**而不是单个文件，用 `.db` 之类的文件后缀命名只会误导运维）。只有接管一个已存在的库、或多个 RxDB 实例共用同一个文件时才需要显式指定。
+省略时按 `${rxdb.config.dbName}.sqlite3` 推导；PGlite 侧的对应项是 `dataDirectoryName`，省略时按 `${rxdb.config.dbName}-pgdata` 推导（落盘的是 initdb 生成的**目录树**而不是单个文件，用 `.db` 之类的文件后缀命名只会误导运维）。只有接管一个已存在的库、或多个 rxio 实例共用同一个文件时才需要显式指定。
 
 允许集是白名单 `/^[A-Za-z0-9][A-Za-z0-9._@-]*$/`（≤ 128 字符）而非黑名单：字符集里没有 `/`、`\`、`:`，也不允许以 `.` 开头，于是 `..`、绝对路径、盘符、`~` 展开、URL scheme 全部落在集合外，不需要逐一枚举攻击形态。违反时抛 `invalid_database_name`。
 
@@ -211,7 +211,7 @@ SQLite 那支是**兜底分支**（「不是 handshake/open/version/close/mute �
 
 在 Electron 的 `userData` 下选子目录名时，**避开 `databases`**：那是 Chromium 自己的 WebSQL 目录，它的存储层启动时会把目录里没有登记过的文件全部删掉——你的库文件正是「没登记过的」。
 
-实测（打包产物，macOS，同一个 `--user-data-dir` 连开两次）：第一次启动写入的数据在第二次启动时被整体清空，全程**没有任何报错**，应用照常显示已连接、照常写入，只是上一次的数据没了。同一层级另建的 `rxio-data/` 毫发无损。
+实测（打包产物，macOS，同一个 `--user-data-dir` 连开两次）：第一次启动写入的数据在第二次启动时被整体清空，全程**没有任何报错**，应用照常显示已连接、照常写入，只是上一次的数据没了。同一层级另建的 `rxdb-data/` 毫发无损。
 
 ## 错误码
 

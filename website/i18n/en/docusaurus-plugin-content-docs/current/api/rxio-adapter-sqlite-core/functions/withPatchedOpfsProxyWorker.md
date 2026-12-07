@@ -4,7 +4,7 @@
 function withPatchedOpfsProxyWorker<T>(options, run): Promise<T>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:189](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L189)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:189](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L189)
 
 用 Proxy 临时替换 `globalThis.Worker`，把 OPFS proxy worker 的脚本 URL 重写到 `opfsProxyPath`。
 

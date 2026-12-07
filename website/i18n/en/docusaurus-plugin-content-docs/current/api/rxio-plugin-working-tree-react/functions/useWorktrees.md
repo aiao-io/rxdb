@@ -4,7 +4,7 @@
 function useWorktrees(): WorktreesResource;
 ```
 
-Defined in: [use-worktrees.ts:101](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/use-worktrees.ts#L101)
+Defined in: [use-worktrees.ts:101](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/use-worktrees.ts#L101)
 
 读写当前数据库的检出位：只读检出位与可写检出位。
 

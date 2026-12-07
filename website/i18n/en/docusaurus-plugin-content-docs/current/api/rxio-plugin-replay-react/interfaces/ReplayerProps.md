@@ -1,6 +1,6 @@
 # ReplayerProps
 
-Defined in: [rxio-plugin-replay-react/src/replayer.tsx:10](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-replay-react/src/replayer.tsx#L10)
+Defined in: [rxio-plugin-replay-react/src/replayer.tsx:10](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-replay-react/src/replayer.tsx#L10)
 
 [Replayer](/api/rxio-plugin-replay-react/variables/Replayer.md) 的 props：输入与 `mountReplayer` 同名，两个回调对应核心视图的 `onTimeChange` / `onCommitRestore`。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-replay-react/src/replayer.tsx:10](https://github.com/ai
 readonly initialTime?: number;
 ```
 
-Defined in: [rxio-plugin-replay-react/src/replayer.tsx:16](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-replay-react/src/replayer.tsx#L16)
+Defined in: [rxio-plugin-replay-react/src/replayer.tsx:16](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-replay-react/src/replayer.tsx#L16)
 
 加载完成后落到的时刻（相对会话起点的 ms，默认 0）；之后再改等价于 `seek()`。
 
@@ -24,7 +24,7 @@ Defined in: [rxio-plugin-replay-react/src/replayer.tsx:16](https://github.com/ai
 readonly onCommitRestore?: (event) => void;
 ```
 
-Defined in: [rxio-plugin-replay-react/src/replayer.tsx:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-replay-react/src/replayer.tsx#L20)
+Defined in: [rxio-plugin-replay-react/src/replayer.tsx:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-replay-react/src/replayer.tsx#L20)
 
 点 commit 标记后的恢复结果（成功、四种拒绝或抛错）。
 
@@ -46,7 +46,7 @@ Defined in: [rxio-plugin-replay-react/src/replayer.tsx:20](https://github.com/ai
 readonly onTimeChange?: (timeMs) => void;
 ```
 
-Defined in: [rxio-plugin-replay-react/src/replayer.tsx:18](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-replay-react/src/replayer.tsx#L18)
+Defined in: [rxio-plugin-replay-react/src/replayer.tsx:18](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-replay-react/src/replayer.tsx#L18)
 
 播放 / 跳转导致回放时刻变化。
 
@@ -68,7 +68,7 @@ Defined in: [rxio-plugin-replay-react/src/replayer.tsx:18](https://github.com/ai
 readonly replay: ReplayManager;
 ```
 
-Defined in: [rxio-plugin-replay-react/src/replayer.tsx:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-replay-react/src/replayer.tsx#L12)
+Defined in: [rxio-plugin-replay-react/src/replayer.tsx:12](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-replay-react/src/replayer.tsx#L12)
 
 录制门面（`rxdb.replay`）。换实例会重新加载。
 
@@ -80,6 +80,6 @@ Defined in: [rxio-plugin-replay-react/src/replayer.tsx:12](https://github.com/ai
 readonly sessionId: string;
 ```
 
-Defined in: [rxio-plugin-replay-react/src/replayer.tsx:14](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-replay-react/src/replayer.tsx#L14)
+Defined in: [rxio-plugin-replay-react/src/replayer.tsx:14](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-replay-react/src/replayer.tsx#L14)
 
 要回放的会话。换会话会重新加载，不重建组件。

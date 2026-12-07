@@ -1,6 +1,6 @@
 # RxDBPluginQueryCache
 
-Defined in: [rxio-plugin-querycache/src/plugin.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-querycache/src/plugin.ts#L23)
+Defined in: [rxio-plugin-querycache/src/plugin.ts:23](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-querycache/src/plugin.ts#L23)
 
 QueryCache 读引擎插件。
 
@@ -26,7 +26,7 @@ QueryCache 读引擎插件。
 new RxDBPluginQueryCache(rxdb): RxDBPluginQueryCache;
 ```
 
-Defined in: [rxio/dist/rxio-plugin.d.ts:184](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio/dist/rxio-plugin.d.ts#L184)
+Defined in: [rxio/dist/rxio-plugin.d.ts:184](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio/dist/rxio-plugin.d.ts#L184)
 
 #### Parameters
 
@@ -50,7 +50,7 @@ Defined in: [rxio/dist/rxio-plugin.d.ts:184](https://github.com/aiao-io/rxio/blo
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [rxio-plugin-querycache/src/plugin.ts:24](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-querycache/src/plugin.ts#L24)
+Defined in: [rxio-plugin-querycache/src/plugin.ts:24](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-querycache/src/plugin.ts#L24)
 
 声明本插件已迁移到作用域拆卸。
 
@@ -75,7 +75,7 @@ Defined in: [rxio-plugin-querycache/src/plugin.ts:24](https://github.com/aiao-io
 name: Uncapitalize<string> = 'queryCache';
 ```
 
-Defined in: [rxio-plugin-querycache/src/plugin.ts:25](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-querycache/src/plugin.ts#L25)
+Defined in: [rxio-plugin-querycache/src/plugin.ts:25](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-querycache/src/plugin.ts#L25)
 
 插件名，用于日志与宿主侧的错误归因
 
@@ -91,7 +91,7 @@ Defined in: [rxio-plugin-querycache/src/plugin.ts:25](https://github.com/aiao-io
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [rxio/dist/rxio-plugin.d.ts:183](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio/dist/rxio-plugin.d.ts#L183)
+Defined in: [rxio/dist/rxio-plugin.d.ts:183](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio/dist/rxio-plugin.d.ts#L183)
 
 #### Inherited from
 
@@ -105,7 +105,7 @@ Defined in: [rxio/dist/rxio-plugin.d.ts:183](https://github.com/aiao-io/rxio/blo
 install(scope): void;
 ```
 
-Defined in: [rxio-plugin-querycache/src/plugin.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-querycache/src/plugin.ts#L27)
+Defined in: [rxio-plugin-querycache/src/plugin.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-querycache/src/plugin.ts#L27)
 
 安装插件。
 

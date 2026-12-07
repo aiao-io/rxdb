@@ -1,6 +1,6 @@
 # QueryCacheOutboxFailure
 
-Defined in: [rxio-plugin-sync/src/query-cache-outbox.ts:83](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/query-cache-outbox.ts#L83)
+Defined in: [rxio-plugin-sync/src/query-cache-outbox.ts:83](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/query-cache-outbox.ts#L83)
 
 一次重放失败。
 
@@ -17,7 +17,7 @@ Defined in: [rxio-plugin-sync/src/query-cache-outbox.ts:83](https://github.com/a
 entityId: string | null;
 ```
 
-Defined in: [rxio-plugin-sync/src/query-cache-outbox.ts:85](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/query-cache-outbox.ts#L85)
+Defined in: [rxio-plugin-sync/src/query-cache-outbox.ts:85](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/query-cache-outbox.ts#L85)
 
 失败的实体 id；整批性失败（例如元数据探测失败）时为 `null`
 
@@ -29,6 +29,6 @@ Defined in: [rxio-plugin-sync/src/query-cache-outbox.ts:85](https://github.com/a
 error: Error;
 ```
 
-Defined in: [rxio-plugin-sync/src/query-cache-outbox.ts:87](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/query-cache-outbox.ts#L87)
+Defined in: [rxio-plugin-sync/src/query-cache-outbox.ts:87](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/query-cache-outbox.ts#L87)
 
 失败原因，原样透传，不包装

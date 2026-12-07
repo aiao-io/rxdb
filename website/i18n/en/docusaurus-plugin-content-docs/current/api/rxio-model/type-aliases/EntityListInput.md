@@ -11,7 +11,7 @@ type EntityListInput<T> = Pick<
 >;
 ```
 
-Defined in: [rxio-model/src/entity-list/headless.ts:68](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-list/headless.ts#L68)
+Defined in: [rxio-model/src/entity-list/headless.ts:68](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-list/headless.ts#L68)
 
 列表可随宿主更新的输入，经 `syncInput` 同步；`load` 与写入回调只在构造时读取。
 

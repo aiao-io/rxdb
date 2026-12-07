@@ -1,6 +1,6 @@
 # MiniProgramFileSystemManager
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:5](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L5)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:5](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L5)
 
 微信小程序同步文件系统的最小契约。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:5](https://g
 accessSync(path): void;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:6](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L6)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:6](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L6)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:6](https://g
 mkdirSync(path, recursive?): void;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:7](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L7)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:7](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L7)
 
 #### Parameters
 
@@ -53,7 +53,7 @@ Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:7](https://g
 readFileSync(path, encoding): string;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:8](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L8)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:8](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L8)
 
 #### Parameters
 
@@ -74,7 +74,7 @@ Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:8](https://g
 unlinkSync(path): void;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:9](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L9)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:9](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L9)
 
 #### Parameters
 
@@ -94,7 +94,7 @@ Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:9](https://g
 writeFileSync(path, data): void;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:10](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L10)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:10](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L10)
 
 #### Parameters
 

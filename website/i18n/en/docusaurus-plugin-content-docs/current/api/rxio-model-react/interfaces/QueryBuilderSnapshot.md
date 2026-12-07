@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderSnapshot⟨T⟩'
 
 # QueryBuilderSnapshot`<T>`
 
-Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:6](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/headless.d.ts#L6)
+Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:6](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/headless.d.ts#L6)
 
 查询构建器快照。
 
@@ -22,7 +22,7 @@ Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:6](https://git
 readonly fields: readonly FieldMetadata[];
 ```
 
-Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:8](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/headless.d.ts#L8)
+Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:8](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/headless.d.ts#L8)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:8](https://git
 readonly query: RuleGroup<T>;
 ```
 
-Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:9](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/headless.d.ts#L9)
+Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:9](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/headless.d.ts#L9)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:9](https://git
 readonly readonly: boolean;
 ```
 
-Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/headless.d.ts#L12)
+Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:12](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/headless.d.ts#L12)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:12](https://gi
 readonly state: QueryBuilderState<T>;
 ```
 
-Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:7](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/headless.d.ts#L7)
+Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:7](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/headless.d.ts#L7)
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:7](https://git
 readonly valid: boolean;
 ```
 
-Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:11](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/headless.d.ts#L11)
+Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:11](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/headless.d.ts#L11)
 
 ---
 
@@ -72,4 +72,4 @@ Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:11](https://gi
 readonly validation: ValidationResult;
 ```
 
-Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:10](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/headless.d.ts#L10)
+Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:10](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/headless.d.ts#L10)

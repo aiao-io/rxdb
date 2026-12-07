@@ -1,6 +1,6 @@
 # SqliteBackend
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L55)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L55)
 
 SQLite WASM 后端实现的抽象接口。
 
@@ -17,7 +17,7 @@ SQLite WASM 后端实现的抽象接口。
 changes(): number;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:99](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L99)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:99](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L99)
 
 返回最近一次 INSERT/UPDATE/DELETE 影响的行数。
 
@@ -33,7 +33,7 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:99](https:
 close(): Promise<void>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:67](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L67)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:67](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L67)
 
 关闭数据库连接并释放资源。
 close() 之后调用其他方法必须抛错。
@@ -50,7 +50,7 @@ close() 之后调用其他方法必须抛错。
 createFunction(name, fn): void;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:89](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L89)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:89](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L89)
 
 注册自定义标量 SQL 函数。
 
@@ -73,7 +73,7 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:89](https:
 exec(sql, bindings?): Promise<SqliteExecResult>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:75](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L75)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:75](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L75)
 
 执行 SQL 语句并返回结果。
 
@@ -98,7 +98,7 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:75](https:
 open(filename, options?): Promise<void>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:61](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L61)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:61](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L61)
 
 初始化并打开 SQLite 数据库。
 
@@ -121,7 +121,7 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:61](https:
 setUpdateHook(callback): void;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:82](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L82)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:82](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L82)
 
 注册或注销数据变更通知回调。
 在 INSERT、UPDATE、DELETE 操作时调用。
@@ -144,7 +144,7 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:82](https:
 version(): Promise<string>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:94](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L94)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:94](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L94)
 
 返回 SQLite 版本字符串。
 

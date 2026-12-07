@@ -4,7 +4,7 @@
 type QueryCachePendingWriteIds = () => Promise<ReadonlySet<string>>;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:177](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L177)
+Defined in: [rxio/src/repository/query-cache.interface.ts:177](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L177)
 
 查询出站队列此刻占着哪些实体 id。
 

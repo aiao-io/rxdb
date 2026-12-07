@@ -1,6 +1,6 @@
 # RxDBBranchSwitchTakeoverContext
 
-Defined in: [rxio/src/rxio-plugin-system.ts:162](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin-system.ts#L162)
+Defined in: [rxio/src/rxio-plugin-system.ts:162](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin-system.ts#L162)
 
 [RxDBSystemContribution.takeOverBranchSwitch](/api/rxio/interfaces/RxDBSystemContribution.md#takeoverbranchswitch) 拿到的上下文
 
@@ -21,7 +21,7 @@ Defined in: [rxio/src/rxio-plugin-system.ts:162](https://github.com/aiao-io/rxio
 readonly currentBranchId: string | null;
 ```
 
-Defined in: [rxio/src/rxio-plugin-system.ts:164](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin-system.ts#L164)
+Defined in: [rxio/src/rxio-plugin-system.ts:164](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin-system.ts#L164)
 
 当前分支 id；一条 active 分支都没有时为 `null`
 
@@ -35,7 +35,7 @@ readonly preconditions:
   | undefined;
 ```
 
-Defined in: [rxio/src/rxio-plugin-system.ts:170](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin-system.ts#L170)
+Defined in: [rxio/src/rxio-plugin-system.ts:170](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin-system.ts#L170)
 
 调用方提出的前置条件；没提出时是 `undefined`，与空对象是同一件事
 
@@ -47,6 +47,6 @@ Defined in: [rxio/src/rxio-plugin-system.ts:170](https://github.com/aiao-io/rxio
 readonly targetBranchId: string;
 ```
 
-Defined in: [rxio/src/rxio-plugin-system.ts:167](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin-system.ts#L167)
+Defined in: [rxio/src/rxio-plugin-system.ts:167](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin-system.ts#L167)
 
 要切过去的分支 id

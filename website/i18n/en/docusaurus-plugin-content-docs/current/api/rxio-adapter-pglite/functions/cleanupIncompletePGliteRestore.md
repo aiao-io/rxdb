@@ -4,7 +4,7 @@
 function cleanupIncompletePGliteRestore(target): Promise<boolean>;
 ```
 
-Defined in: [rxio-adapter-pglite/src/backup/restore-pglite-database.ts:446](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/backup/restore-pglite-database.ts#L446)
+Defined in: [rxio-adapter-pglite/src/backup/restore-pglite-database.ts:446](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/backup/restore-pglite-database.ts#L446)
 
 清理一次没做完的恢复（页面在恢复中途关闭、或恢复失败后清理本身也失败）。
 

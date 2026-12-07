@@ -1,6 +1,6 @@
 # RxDBSyncInitData
 
-Defined in: [rxio/src/system/types.ts:507](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L507)
+Defined in: [rxio/src/system/types.ts:507](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L507)
 
 初始化数据
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/system/types.ts:507](https://github.com/aiao-io/rxio/blob/
 createdAt?: Date | null;
 ```
 
-Defined in: [rxio/src/system/types.ts:549](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L549)
+Defined in: [rxio/src/system/types.ts:549](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L549)
 
 创建时间
 
@@ -30,7 +30,7 @@ new Date();
 enabled?: boolean;
 ```
 
-Defined in: [rxio/src/system/types.ts:544](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L544)
+Defined in: [rxio/src/system/types.ts:544](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L544)
 
 是否启用
 
@@ -42,7 +42,7 @@ Defined in: [rxio/src/system/types.ts:544](https://github.com/aiao-io/rxio/blob/
 entity?: string;
 ```
 
-Defined in: [rxio/src/system/types.ts:519](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L519)
+Defined in: [rxio/src/system/types.ts:519](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L519)
 
 实体
 
@@ -54,7 +54,7 @@ Defined in: [rxio/src/system/types.ts:519](https://github.com/aiao-io/rxio/blob/
 id?: string;
 ```
 
-Defined in: [rxio/src/system/types.ts:511](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L511)
+Defined in: [rxio/src/system/types.ts:511](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L511)
 
 id
 
@@ -66,7 +66,7 @@ id
 lastPulledAt?: Date | null;
 ```
 
-Defined in: [rxio/src/system/types.ts:536](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L536)
+Defined in: [rxio/src/system/types.ts:536](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L536)
 
 最后拉取时间
 
@@ -78,7 +78,7 @@ Defined in: [rxio/src/system/types.ts:536](https://github.com/aiao-io/rxio/blob/
 lastPullRemoteChangeId?: number | null;
 ```
 
-Defined in: [rxio/src/system/types.ts:540](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L540)
+Defined in: [rxio/src/system/types.ts:540](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L540)
 
 最后拉取的远程变更 ID
 
@@ -90,7 +90,7 @@ Defined in: [rxio/src/system/types.ts:540](https://github.com/aiao-io/rxio/blob/
 lastPushedAt?: Date | null;
 ```
 
-Defined in: [rxio/src/system/types.ts:532](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L532)
+Defined in: [rxio/src/system/types.ts:532](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L532)
 
 最后推送时间
 
@@ -102,7 +102,7 @@ Defined in: [rxio/src/system/types.ts:532](https://github.com/aiao-io/rxio/blob/
 lastPushedChangeId?: number | null;
 ```
 
-Defined in: [rxio/src/system/types.ts:528](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L528)
+Defined in: [rxio/src/system/types.ts:528](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L528)
 
 最后推送的变更 ID
 
@@ -114,7 +114,7 @@ Defined in: [rxio/src/system/types.ts:528](https://github.com/aiao-io/rxio/blob/
 namespace?: string;
 ```
 
-Defined in: [rxio/src/system/types.ts:515](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L515)
+Defined in: [rxio/src/system/types.ts:515](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L515)
 
 命名空间
 
@@ -126,7 +126,7 @@ Defined in: [rxio/src/system/types.ts:515](https://github.com/aiao-io/rxio/blob/
 syncType?: "local" | "remote" | "filter" | "full" | "querycache" | "none";
 ```
 
-Defined in: [rxio/src/system/types.ts:524](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L524)
+Defined in: [rxio/src/system/types.ts:524](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L524)
 
 同步类型
 
@@ -144,7 +144,7 @@ Defined in: [rxio/src/system/types.ts:524](https://github.com/aiao-io/rxio/blob/
 updatedAt?: Date | null;
 ```
 
-Defined in: [rxio/src/system/types.ts:554](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L554)
+Defined in: [rxio/src/system/types.ts:554](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L554)
 
 更新时间
 

@@ -1,6 +1,6 @@
 # SearchBackendCapabilities
 
-Defined in: [rxio-plugin-search/src/backend/search-backend.ts:38](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/backend/search-backend.ts#L38)
+Defined in: [rxio-plugin-search/src/backend/search-backend.ts:38](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/backend/search-backend.ts#L38)
 
 后端**自我声明**的能力集合。
 
@@ -16,7 +16,7 @@ adapter 能不能用由这里决定，不由名字决定：注册表把 adapter 
 readonly arrayFields: boolean;
 ```
 
-Defined in: [rxio-plugin-search/src/backend/search-backend.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/backend/search-backend.ts#L46)
+Defined in: [rxio-plugin-search/src/backend/search-backend.ts:46](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/backend/search-backend.ts#L46)
 
 能把数组列展开成可索引文本
 
@@ -28,7 +28,7 @@ Defined in: [rxio-plugin-search/src/backend/search-backend.ts:46](https://github
 readonly containsFallback: boolean;
 ```
 
-Defined in: [rxio-plugin-search/src/backend/search-backend.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/backend/search-backend.ts#L44)
+Defined in: [rxio-plugin-search/src/backend/search-backend.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/backend/search-backend.ts#L44)
 
 全表零命中时支持无索引的中缀兜底扫描
 
@@ -40,7 +40,7 @@ Defined in: [rxio-plugin-search/src/backend/search-backend.ts:44](https://github
 readonly fullTextIndex: boolean;
 ```
 
-Defined in: [rxio-plugin-search/src/backend/search-backend.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/backend/search-backend.ts#L40)
+Defined in: [rxio-plugin-search/src/backend/search-backend.ts:40](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/backend/search-backend.ts#L40)
 
 具备可被索引加速的全文匹配（FTS5 虚拟表 / GIN + tsvector）
 
@@ -52,6 +52,6 @@ Defined in: [rxio-plugin-search/src/backend/search-backend.ts:40](https://github
 readonly snippet: boolean;
 ```
 
-Defined in: [rxio-plugin-search/src/backend/search-backend.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/backend/search-backend.ts#L42)
+Defined in: [rxio-plugin-search/src/backend/search-backend.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/backend/search-backend.ts#L42)
 
 能由存储层直接产出高亮片段（`snippet()` / `ts_headline()`）

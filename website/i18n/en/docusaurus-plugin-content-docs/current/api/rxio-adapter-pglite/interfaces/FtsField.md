@@ -1,6 +1,6 @@
 # FtsField
 
-Defined in: [rxio-adapter-pglite/src/fts/types.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/fts/types.ts#L27)
+Defined in: [rxio-adapter-pglite/src/fts/types.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/fts/types.ts#L27)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: [rxio-adapter-pglite/src/fts/types.ts:27](https://github.com/aiao-io
 readonly arrayKind?: FtsArrayKind;
 ```
 
-Defined in: [rxio-adapter-pglite/src/fts/types.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/fts/types.ts#L43)
+Defined in: [rxio-adapter-pglite/src/fts/types.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/fts/types.ts#L43)
 
 数组列的物理形态，仅在 `isArray === true` 时有意义。
 
@@ -26,7 +26,7 @@ Defined in: [rxio-adapter-pglite/src/fts/types.ts:43](https://github.com/aiao-io
 readonly isArray: boolean;
 ```
 
-Defined in: [rxio-adapter-pglite/src/fts/types.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/fts/types.ts#L35)
+Defined in: [rxio-adapter-pglite/src/fts/types.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/fts/types.ts#L35)
 
 是否为 `StringArrayProperty`：
 
@@ -41,6 +41,6 @@ Defined in: [rxio-adapter-pglite/src/fts/types.ts:35](https://github.com/aiao-io
 readonly name: string;
 ```
 
-Defined in: [rxio-adapter-pglite/src/fts/types.ts:29](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/fts/types.ts#L29)
+Defined in: [rxio-adapter-pglite/src/fts/types.ts:29](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/fts/types.ts#L29)
 
 字段列名（必须与原表列名一致）

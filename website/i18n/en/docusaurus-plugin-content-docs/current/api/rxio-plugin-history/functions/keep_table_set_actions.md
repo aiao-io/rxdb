@@ -4,7 +4,7 @@
 function keep_table_set_actions(rxdb, actions, tableSet): SwitchVersionActions;
 ```
 
-Defined in: [rxio-plugin-history/src/table-set-scope.ts:52](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/table-set-scope.ts#L52)
+Defined in: [rxio-plugin-history/src/table-set-scope.ts:52](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/table-set-scope.ts#L52)
 
 **`Internal`**
 

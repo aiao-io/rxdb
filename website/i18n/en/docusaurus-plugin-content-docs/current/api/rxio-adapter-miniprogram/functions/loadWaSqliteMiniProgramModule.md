@@ -4,7 +4,7 @@
 function loadWaSqliteMiniProgramModule(options, host): Promise<WaSqliteEmscriptenModule>;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/loader.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/loader.ts#L39)
+Defined in: [rxio-adapter-miniprogram/src/loader.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/loader.ts#L39)
 
 使用小程序 WASM 运行时加载同步 wa-sqlite Emscripten 模块。
 

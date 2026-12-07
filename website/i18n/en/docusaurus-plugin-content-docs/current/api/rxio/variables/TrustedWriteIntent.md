@@ -4,7 +4,7 @@
 const TrustedWriteIntent: object;
 ```
 
-Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/trusted-write/trusted-write-intent.ts#L60)
+Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/trusted-write/trusted-write-intent.ts#L60)
 
 受信路径声明的写意图
 

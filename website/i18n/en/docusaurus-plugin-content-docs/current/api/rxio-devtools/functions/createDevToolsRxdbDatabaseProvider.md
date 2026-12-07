@@ -4,7 +4,7 @@
 function createDevToolsRxdbDatabaseProvider(ports): DevToolsRxdbDatabaseProvider;
 ```
 
-Defined in: [rxio/database-provider.ts:164](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio/database-provider.ts#L164)
+Defined in: [rxio/database-provider.ts:164](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio/database-provider.ts#L164)
 
 建一个 RxDB `database` provider。
 

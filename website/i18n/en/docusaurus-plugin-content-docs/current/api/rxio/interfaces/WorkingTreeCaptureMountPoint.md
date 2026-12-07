@@ -1,6 +1,6 @@
 # WorkingTreeCaptureMountPoint
 
-Defined in: [rxio/src/capture/capture-mount-points.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/capture-mount-points.ts#L58)
+Defined in: [rxio/src/capture/capture-mount-points.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/capture-mount-points.ts#L58)
 
 一条必须挂载工作树捕获的写原语。
 
@@ -21,7 +21,7 @@ Defined in: [rxio/src/capture/capture-mount-points.ts:58](https://github.com/aia
 readonly host: string;
 ```
 
-Defined in: [rxio/src/capture/capture-mount-points.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/capture-mount-points.ts#L39)
+Defined in: [rxio/src/capture/capture-mount-points.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/capture-mount-points.ts#L39)
 
 声明该方法的抽象基类名
 
@@ -37,7 +37,7 @@ Defined in: [rxio/src/capture/capture-mount-points.ts:39](https://github.com/aia
 readonly method: keyof RawWritePrimitives;
 ```
 
-Defined in: [rxio/src/capture/capture-mount-points.ts:63](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/capture-mount-points.ts#L63)
+Defined in: [rxio/src/capture/capture-mount-points.ts:63](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/capture-mount-points.ts#L63)
 
 这一行挂的是哪个写原语
 
@@ -53,7 +53,7 @@ Defined in: [rxio/src/capture/capture-mount-points.ts:63](https://github.com/aia
 readonly ordinal: WorkingTreeCaptureMountPointOrdinal;
 ```
 
-Defined in: [rxio/src/capture/capture-mount-points.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/capture-mount-points.ts#L60)
+Defined in: [rxio/src/capture/capture-mount-points.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/capture-mount-points.ts#L60)
 
 对应契约 §1 表格的第几行
 
@@ -65,7 +65,7 @@ Defined in: [rxio/src/capture/capture-mount-points.ts:60](https://github.com/aia
 readonly parameters: readonly string[];
 ```
 
-Defined in: [rxio/src/capture/capture-mount-points.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/capture-mount-points.ts#L45)
+Defined in: [rxio/src/capture/capture-mount-points.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/capture-mount-points.ts#L45)
 
 形参名，按声明顺序；可选标记与类型不参与
 
@@ -81,6 +81,6 @@ Defined in: [rxio/src/capture/capture-mount-points.ts:45](https://github.com/aia
 readonly why: string;
 ```
 
-Defined in: [rxio/src/capture/capture-mount-points.ts:66](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/capture-mount-points.ts#L66)
+Defined in: [rxio/src/capture/capture-mount-points.ts:66](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/capture-mount-points.ts#L66)
 
 为什么必须挂——注册表本身要能当文档读

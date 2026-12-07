@@ -1,6 +1,6 @@
 # EntityListLoadContext
 
-Defined in: [rxio-model/dist/entity-list/headless.d.ts:52](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-list/headless.d.ts#L52)
+Defined in: [rxio-model/dist/entity-list/headless.d.ts:52](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-list/headless.d.ts#L52)
 
 查询数据源收到的请求上下文。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model/dist/entity-list/headless.d.ts:52](https://github.com/ai
 readonly page: number;
 ```
 
-Defined in: [rxio-model/dist/entity-list/headless.d.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-list/headless.d.ts#L55)
+Defined in: [rxio-model/dist/entity-list/headless.d.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-list/headless.d.ts#L55)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-model/dist/entity-list/headless.d.ts:55](https://github.com/ai
 readonly pageSize: number;
 ```
 
-Defined in: [rxio-model/dist/entity-list/headless.d.ts:56](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-list/headless.d.ts#L56)
+Defined in: [rxio-model/dist/entity-list/headless.d.ts:56](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-list/headless.d.ts#L56)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio-model/dist/entity-list/headless.d.ts:56](https://github.com/ai
 readonly query: unknown;
 ```
 
-Defined in: [rxio-model/dist/entity-list/headless.d.ts:53](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-list/headless.d.ts#L53)
+Defined in: [rxio-model/dist/entity-list/headless.d.ts:53](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-list/headless.d.ts#L53)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rxio-model/dist/entity-list/headless.d.ts:53](https://github.com/ai
 readonly signal: AbortSignal;
 ```
 
-Defined in: [rxio-model/dist/entity-list/headless.d.ts:57](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-list/headless.d.ts#L57)
+Defined in: [rxio-model/dist/entity-list/headless.d.ts:57](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-list/headless.d.ts#L57)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [rxio-model/dist/entity-list/headless.d.ts:57](https://github.com/ai
 readonly sorts: readonly OrderBy<string>[];
 ```
 
-Defined in: [rxio-model/dist/entity-list/headless.d.ts:54](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-list/headless.d.ts#L54)
+Defined in: [rxio-model/dist/entity-list/headless.d.ts:54](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-list/headless.d.ts#L54)

@@ -4,7 +4,7 @@ sidebar_label: 'QueryCachePrimary⟨T⟩'
 
 # QueryCachePrimary`<T>`
 
-Defined in: [rxio/src/repository/query-cache-engine.interface.ts:38](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache-engine.interface.ts#L38)
+Defined in: [rxio/src/repository/query-cache-engine.interface.ts:38](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache-engine.interface.ts#L38)
 
 QueryCache 策略下的主仓储。
 
@@ -32,7 +32,7 @@ QueryCache 策略下的主仓储。
 count(options): Promise<number>;
 ```
 
-Defined in: [rxio/src/repository/repository.interface.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/repository.interface.ts#L35)
+Defined in: [rxio/src/repository/repository.interface.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/repository.interface.ts#L35)
 
 查询实体数量
 
@@ -60,7 +60,7 @@ Defined in: [rxio/src/repository/repository.interface.ts:35](https://github.com/
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rxio/src/repository/repository.interface.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/repository.interface.ts#L43)
+Defined in: [rxio/src/repository/repository.interface.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/repository.interface.ts#L43)
 
 创建实体
 
@@ -88,7 +88,7 @@ Defined in: [rxio/src/repository/repository.interface.ts:43](https://github.com/
 find(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rxio/src/repository/repository.interface.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/repository.interface.ts#L27)
+Defined in: [rxio/src/repository/repository.interface.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/repository.interface.ts#L27)
 
 查询多个实体
 
@@ -121,7 +121,7 @@ Defined in: [rxio/src/repository/repository.interface.ts:27](https://github.com/
 invalidateInflight(): void;
 ```
 
-Defined in: [rxio/src/repository/query-cache-engine.interface.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache-engine.interface.ts#L46)
+Defined in: [rxio/src/repository/query-cache-engine.interface.ts:46](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache-engine.interface.ts#L46)
 
 作废此刻在飞的同步查询。
 
@@ -142,7 +142,7 @@ Defined in: [rxio/src/repository/query-cache-engine.interface.ts:46](https://git
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rxio/src/repository/repository.interface.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/repository.interface.ts#L60)
+Defined in: [rxio/src/repository/repository.interface.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/repository.interface.ts#L60)
 
 删除实体
 
@@ -170,7 +170,7 @@ Defined in: [rxio/src/repository/repository.interface.ts:60](https://github.com/
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rxio/src/repository/repository.interface.ts:52](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/repository.interface.ts#L52)
+Defined in: [rxio/src/repository/repository.interface.ts:52](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/repository.interface.ts#L52)
 
 更新实体
 

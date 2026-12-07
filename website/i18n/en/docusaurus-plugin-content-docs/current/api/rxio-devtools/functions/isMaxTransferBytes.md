@@ -4,7 +4,7 @@
 function isMaxTransferBytes(value): value is number;
 ```
 
-Defined in: [provider/limits.ts:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/limits.ts#L22)
+Defined in: [provider/limits.ts:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/provider/limits.ts#L22)
 
 判断值是否为合法的 `maxTransferBytes`（0～1 GiB 的非负 safe integer）。
 

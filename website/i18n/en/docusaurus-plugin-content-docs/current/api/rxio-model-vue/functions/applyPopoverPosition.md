@@ -4,7 +4,7 @@
 function applyPopoverPosition(el, triggerRect, gap?, minSpaceBelow?): void;
 ```
 
-Defined in: [rxio-model/dist/query-builder/utils/popover-position.d.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/utils/popover-position.d.ts#L23)
+Defined in: [rxio-model/dist/query-builder/utils/popover-position.d.ts:23](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/utils/popover-position.d.ts#L23)
 
 将 calcPopoverPosition 的结果直接应用到弹出层 DOM 元素。
 

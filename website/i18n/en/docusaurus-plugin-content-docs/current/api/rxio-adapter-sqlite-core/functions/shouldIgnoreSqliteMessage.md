@@ -4,7 +4,7 @@
 function shouldIgnoreSqliteMessage(args): boolean;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L39)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L39)
 
 判断 SQLite 输出是否属于已知可忽略噪音（如 OPFS 主线程降级提示）。
 

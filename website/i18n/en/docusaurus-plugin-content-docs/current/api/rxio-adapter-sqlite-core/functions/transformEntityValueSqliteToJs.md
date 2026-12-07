@@ -4,7 +4,7 @@
 function transformEntityValueSqliteToJs<T>(metadata, entity): T;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.utils.ts:780](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-core.utils.ts#L780)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.utils.ts:780](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-core.utils.ts#L780)
 
 将 SQLite 实体值转换为 JS 对象值
 

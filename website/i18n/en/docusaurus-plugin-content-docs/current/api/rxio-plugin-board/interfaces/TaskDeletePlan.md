@@ -1,6 +1,6 @@
 # TaskDeletePlan
 
-Defined in: [rxio-plugin-board/src/delete-service.ts:26](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/delete-service.ts#L26)
+Defined in: [rxio-plugin-board/src/delete-service.ts:26](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/delete-service.ts#L26)
 
 任务删除清单。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-board/src/delete-service.ts:26](https://github.com/aiao
 readonly kind: "task";
 ```
 
-Defined in: [rxio-plugin-board/src/delete-service.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/delete-service.ts#L27)
+Defined in: [rxio-plugin-board/src/delete-service.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/delete-service.ts#L27)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-plugin-board/src/delete-service.ts:27](https://github.com/aiao
 readonly taskId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rxio-plugin-board/src/delete-service.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/delete-service.ts#L28)
+Defined in: [rxio-plugin-board/src/delete-service.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/delete-service.ts#L28)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio-plugin-board/src/delete-service.ts:28](https://github.com/aiao
 readonly taskLabelIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [rxio-plugin-board/src/delete-service.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/delete-service.ts#L31)
+Defined in: [rxio-plugin-board/src/delete-service.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/delete-service.ts#L31)
 
 ---
 
@@ -42,6 +42,6 @@ Defined in: [rxio-plugin-board/src/delete-service.ts:31](https://github.com/aiao
 readonly taskTitle: string;
 ```
 
-Defined in: [rxio-plugin-board/src/delete-service.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/delete-service.ts#L30)
+Defined in: [rxio-plugin-board/src/delete-service.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/delete-service.ts#L30)
 
 确认时展示的任务标题。

@@ -1,6 +1,6 @@
 # P2PProtocol
 
-Defined in: [rxio-plugin-p2p/src/session/session.ts:59](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/session.ts#L59)
+Defined in: [rxio-plugin-p2p/src/session/session.ts:59](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/session.ts#L59)
 
 本端支持的一个协议。
 
@@ -14,7 +14,7 @@ readonly handle: (request) =>
   | Promise<P2PHandlerResult>;
 ```
 
-Defined in: [rxio-plugin-p2p/src/session/session.ts:67](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/session.ts#L67)
+Defined in: [rxio-plugin-p2p/src/session/session.ts:67](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/session.ts#L67)
 
 处理对端的请求；抛 [P2PRequestError](/api/rxio-plugin-p2p/classes/P2PRequestError.md) 时按其 code 应答，其它错误按 `internal` 应答。
 
@@ -37,7 +37,7 @@ Defined in: [rxio-plugin-p2p/src/session/session.ts:67](https://github.com/aiao-
 readonly maxConcurrentRequests?: number;
 ```
 
-Defined in: [rxio-plugin-p2p/src/session/session.ts:65](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/session.ts#L65)
+Defined in: [rxio-plugin-p2p/src/session/session.ts:65](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/session.ts#L65)
 
 同时处理的入站请求数，1～32，缺省 8；超出的排队，应答发不出去时名额一直占着。
 
@@ -49,7 +49,7 @@ Defined in: [rxio-plugin-p2p/src/session/session.ts:65](https://github.com/aiao-
 readonly name: string;
 ```
 
-Defined in: [rxio-plugin-p2p/src/session/session.ts:61](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/session.ts#L61)
+Defined in: [rxio-plugin-p2p/src/session/session.ts:61](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/session.ts#L61)
 
 协议名，例如 `p2p.files`；在 hello 里声明。
 
@@ -61,6 +61,6 @@ Defined in: [rxio-plugin-p2p/src/session/session.ts:61](https://github.com/aiao-
 readonly version: number;
 ```
 
-Defined in: [rxio-plugin-p2p/src/session/session.ts:63](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/session.ts#L63)
+Defined in: [rxio-plugin-p2p/src/session/session.ts:63](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/session.ts#L63)
 
 协议版本（正整数）；两端版本相同才算支持。

@@ -1,6 +1,6 @@
 # ResolvedWaSqliteClientOptions
 
-Defined in: [rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L40)
+Defined in: [rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts:40](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L40)
 
 wa-sqlite 客户端规范化后的运行参数。
 
@@ -12,7 +12,7 @@ wa-sqlite 客户端规范化后的运行参数。
 readonly batchTimeout: number;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L42)
+Defined in: [rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L42)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts:42](https://github
 readonly cacheSizeKb: number;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L43)
+Defined in: [rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L43)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts:43](https://github
 readonly identity: Readonly<Record<string, unknown>>;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L41)
+Defined in: [rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/src/WaSqliteClientBase.ts#L41)

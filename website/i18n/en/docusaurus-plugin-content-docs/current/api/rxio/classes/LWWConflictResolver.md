@@ -1,6 +1,6 @@
 # LWWConflictResolver
 
-Defined in: [rxio/src/sync-contract/LWWConflictResolver.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/LWWConflictResolver.ts#L27)
+Defined in: [rxio/src/sync-contract/LWWConflictResolver.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/LWWConflictResolver.ts#L27)
 
 Last-Write-Wins 冲突解决器
 
@@ -51,7 +51,7 @@ new LWWConflictResolver(): LWWConflictResolver;
 resolve(conflict): Promise<ConflictResolution>;
 ```
 
-Defined in: [rxio/src/sync-contract/LWWConflictResolver.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/LWWConflictResolver.ts#L41)
+Defined in: [rxio/src/sync-contract/LWWConflictResolver.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/LWWConflictResolver.ts#L41)
 
 解决单个冲突
 
@@ -86,7 +86,7 @@ Defined in: [rxio/src/sync-contract/LWWConflictResolver.ts:41](https://github.co
 resolveAll(conflicts): Promise<ConflictResolution[]>;
 ```
 
-Defined in: [rxio/src/sync-contract/LWWConflictResolver.ts:73](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/LWWConflictResolver.ts#L73)
+Defined in: [rxio/src/sync-contract/LWWConflictResolver.ts:73](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/LWWConflictResolver.ts#L73)
 
 批量解决冲突
 

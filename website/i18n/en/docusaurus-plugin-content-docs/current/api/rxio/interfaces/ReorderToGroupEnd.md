@@ -1,6 +1,6 @@
 # ReorderToGroupEnd
 
-Defined in: [rxio/src/sortable/sortable.interface.ts:91](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sortable/sortable.interface.ts#L91)
+Defined in: [rxio/src/sortable/sortable.interface.ts:91](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sortable/sortable.interface.ts#L91)
 
 重排目标：追加到某个排序域的末尾
 
@@ -18,6 +18,6 @@ Defined in: [rxio/src/sortable/sortable.interface.ts:91](https://github.com/aiao
 group: Readonly<Record<string, unknown>>;
 ```
 
-Defined in: [rxio/src/sortable/sortable.interface.ts:93](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sortable/sortable.interface.ts#L93)
+Defined in: [rxio/src/sortable/sortable.interface.ts:93](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sortable/sortable.interface.ts#L93)
 
 目标排序域的分组字段取值；整表排序为 `{}`

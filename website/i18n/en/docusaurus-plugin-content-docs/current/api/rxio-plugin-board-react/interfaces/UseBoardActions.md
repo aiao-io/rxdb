@@ -1,6 +1,6 @@
 # UseBoardActions
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:119](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L119)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:119](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L119)
 
 看板领域动作：逐个委托核心包领域服务，恢复中写门禁与校验在服务层复核。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:119](https://github.com/ai
 createBoard(input): Promise<Board>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:120](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L120)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:120](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L120)
 
 #### Parameters
 
@@ -34,7 +34,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:120](https://github.com/ai
 createColumn(input): Promise<Column>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:121](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L121)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:121](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L121)
 
 #### Parameters
 
@@ -55,7 +55,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:121](https://github.com/ai
 createLabel(input): Promise<BoardLabel>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:137](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L137)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:137](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L137)
 
 #### Parameters
 
@@ -77,7 +77,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:137](https://github.com/ai
 createTask(input): Promise<Task>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:122](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L122)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:122](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L122)
 
 #### Parameters
 
@@ -99,7 +99,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:122](https://github.com/ai
 executeDelete(plan): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:133](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L133)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:133](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L133)
 
 #### Parameters
 
@@ -119,7 +119,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:133](https://github.com/ai
 executeLabelDelete(plan): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:141](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L141)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:141](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L141)
 
 #### Parameters
 
@@ -139,7 +139,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:141](https://github.com/ai
 moveColumn(columnId, target): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:135](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L135)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:135](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L135)
 
 #### Parameters
 
@@ -162,7 +162,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:135](https://github.com/ai
 moveTask(taskId, target): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:134](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L134)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:134](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L134)
 
 #### Parameters
 
@@ -183,7 +183,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:134](https://github.com/ai
 openSnapshot(taskId): Promise<TaskDraftSnapshot>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:126](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L126)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:126](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L126)
 
 #### Parameters
 
@@ -203,7 +203,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:126](https://github.com/ai
 planBoardDelete(boardId): Promise<BoardDeletePlan>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:132](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L132)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:132](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L132)
 
 #### Parameters
 
@@ -223,7 +223,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:132](https://github.com/ai
 planColumnDelete(columnId): Promise<ColumnDeletePlan>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:131](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L131)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:131](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L131)
 
 #### Parameters
 
@@ -243,7 +243,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:131](https://github.com/ai
 planLabelDelete(labelId): Promise<LabelDeletePlan>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:140](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L140)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:140](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L140)
 
 #### Parameters
 
@@ -263,7 +263,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:140](https://github.com/ai
 planTaskDelete(taskId): Promise<TaskDeletePlan>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:130](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L130)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:130](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L130)
 
 #### Parameters
 
@@ -283,7 +283,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:130](https://github.com/ai
 recolorLabel(labelId, color): Promise<BoardLabel>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:139](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L139)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:139](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L139)
 
 #### Parameters
 
@@ -304,7 +304,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:139](https://github.com/ai
 redo(): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:143](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L143)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:143](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L143)
 
 #### Returns
 
@@ -318,7 +318,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:143](https://github.com/ai
 renameLabel(labelId, name): Promise<BoardLabel>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:138](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L138)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:138](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L138)
 
 #### Parameters
 
@@ -343,7 +343,7 @@ saveTaskDraft(
 ): Promise<SaveTaskDraftResult>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:127](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L127)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:127](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L127)
 
 #### Parameters
 
@@ -369,7 +369,7 @@ saveTaskFields(
 ): Promise<SaveTaskDraftResult>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:129](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L129)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:129](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L129)
 
 即改即存（看板 v2 详情侧栏）：只提交补丁里的字段，一次调用一个事务（一次 undo）。
 
@@ -395,7 +395,7 @@ sortColumn(columnId, mode): Promise<{
 }>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:136](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L136)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:136](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L136)
 
 #### Parameters
 
@@ -418,7 +418,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:136](https://github.com/ai
 undo(): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:142](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L142)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:142](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L142)
 
 #### Returns
 
@@ -432,7 +432,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:142](https://github.com/ai
 updateBoard(boardId, patch): Promise<Board>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:123](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L123)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:123](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L123)
 
 #### Parameters
 
@@ -455,7 +455,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:123](https://github.com/ai
 updateColumn(columnId, patch): Promise<Column>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:124](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L124)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:124](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L124)
 
 #### Parameters
 
@@ -477,7 +477,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:124](https://github.com/ai
 updateTaskTitle(taskId, title): Promise<Task>;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:125](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L125)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:125](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L125)
 
 #### Parameters
 

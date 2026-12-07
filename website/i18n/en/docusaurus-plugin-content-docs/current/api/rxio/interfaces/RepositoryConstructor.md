@@ -4,7 +4,7 @@ sidebar_label: 'RepositoryConstructor⟨RT⟩'
 
 # RepositoryConstructor`<RT>`
 
-Defined in: [rxio/src/rxio-adapter.ts:122](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L122)
+Defined in: [rxio/src/rxio-adapter.ts:122](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L122)
 
 门面仓储的构造器类型（由 `RxDB.repository()` 登记）
 
@@ -31,7 +31,7 @@ Defined in: [rxio/src/rxio-adapter.ts:122](https://github.com/aiao-io/rxio/blob/
 new RepositoryConstructor(...args): RT;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:123](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L123)
+Defined in: [rxio/src/rxio-adapter.ts:123](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L123)
 
 #### Parameters
 
@@ -49,7 +49,7 @@ Defined in: [rxio/src/rxio-adapter.ts:123](https://github.com/aiao-io/rxio/blob/
 new RepositoryConstructor(rxdb, EntityType): RT;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:124](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L124)
+Defined in: [rxio/src/rxio-adapter.ts:124](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L124)
 
 #### Parameters
 

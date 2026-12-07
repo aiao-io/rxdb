@@ -1,6 +1,6 @@
 # RxDBOptions
 
-Defined in: [rxio/src/rxio.interface.ts:84](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.interface.ts#L84)
+Defined in: [rxio/src/rxio.interface.ts:84](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.interface.ts#L84)
 
 RxDB 顶层配置
 
@@ -16,7 +16,7 @@ RxDB 顶层配置
 context?: RxDBContext;
 ```
 
-Defined in: [rxio/src/rxio.interface.ts:188](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.interface.ts#L188)
+Defined in: [rxio/src/rxio.interface.ts:188](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.interface.ts#L188)
 
 环境上下文
 
@@ -31,7 +31,7 @@ Defined in: [rxio/src/rxio.interface.ts:188](https://github.com/aiao-io/rxio/blo
 dbName: string;
 ```
 
-Defined in: [rxio/src/rxio.interface.ts:92](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.interface.ts#L92)
+Defined in: [rxio/src/rxio.interface.ts:92](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.interface.ts#L92)
 
 数据库名称
 
@@ -48,7 +48,7 @@ Defined in: [rxio/src/rxio.interface.ts:92](https://github.com/aiao-io/rxio/blob
 entities: EntityType[];
 ```
 
-Defined in: [rxio/src/rxio.interface.ts:101](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.interface.ts#L101)
+Defined in: [rxio/src/rxio.interface.ts:101](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.interface.ts#L101)
 
 所有实体
 
@@ -64,7 +64,7 @@ Defined in: [rxio/src/rxio.interface.ts:101](https://github.com/aiao-io/rxio/blo
 identity?: RxDBIdentity;
 ```
 
-Defined in: [rxio/src/rxio.interface.ts:180](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.interface.ts#L180)
+Defined in: [rxio/src/rxio.interface.ts:180](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.interface.ts#L180)
 
 本地库所属的身份（US-035）
 
@@ -92,7 +92,7 @@ Defined in: [rxio/src/rxio.interface.ts:180](https://github.com/aiao-io/rxio/blo
 migrations?: MigrationType[];
 ```
 
-Defined in: [rxio/src/rxio.interface.ts:135](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.interface.ts#L135)
+Defined in: [rxio/src/rxio.interface.ts:135](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.interface.ts#L135)
 
 升级脚本
 
@@ -107,7 +107,7 @@ Defined in: [rxio/src/rxio.interface.ts:135](https://github.com/aiao-io/rxio/blo
 multiInstance?: boolean;
 ```
 
-Defined in: [rxio/src/rxio.interface.ts:110](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.interface.ts#L110)
+Defined in: [rxio/src/rxio.interface.ts:110](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.interface.ts#L110)
 
 是否启用多个 JavaScript realm 之间的数据库事件协调。
 
@@ -124,7 +124,7 @@ Defined in: [rxio/src/rxio.interface.ts:110](https://github.com/aiao-io/rxio/blo
 readOnly?: boolean;
 ```
 
-Defined in: [rxio/src/rxio.interface.ts:127](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.interface.ts#L127)
+Defined in: [rxio/src/rxio.interface.ts:127](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.interface.ts#L127)
 
 只读实例
 
@@ -149,7 +149,7 @@ Defined in: [rxio/src/rxio.interface.ts:127](https://github.com/aiao-io/rxio/blo
 sync: SyncOptions;
 ```
 
-Defined in: [rxio/src/rxio.interface.ts:142](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.interface.ts#L142)
+Defined in: [rxio/src/rxio.interface.ts:142](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.interface.ts#L142)
 
 默认的同步配置
 
@@ -163,7 +163,7 @@ Defined in: [rxio/src/rxio.interface.ts:142](https://github.com/aiao-io/rxio/blo
 syncOverrides?: readonly EntitySyncOverride[];
 ```
 
-Defined in: [rxio/src/rxio.interface.ts:160](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.interface.ts#L160)
+Defined in: [rxio/src/rxio.interface.ts:160](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.interface.ts#L160)
 
 本实例对指定实体的同步配置覆盖
 

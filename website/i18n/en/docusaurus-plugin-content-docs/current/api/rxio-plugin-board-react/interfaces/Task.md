@@ -1,6 +1,6 @@
 # Task
 
-Defined in: [rxio-plugin-board/dist/entities/task.entity.d.ts:11](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/dist/entities/task.entity.d.ts#L11)
+Defined in: [rxio-plugin-board/dist/entities/task.entity.d.ts:11](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/dist/entities/task.entity.d.ts#L11)
 
 `Task` —— 看板任务：以 `columnId` 为分组字段的排序域（列内手动排序）。
 
@@ -27,7 +27,7 @@ Defined in: [rxio-plugin-board/dist/entities/task.entity.d.ts:11](https://github
 columnId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rxio-plugin-board/dist/entities/task.entity.d.ts:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/dist/entities/task.entity.d.ts#L12)
+Defined in: [rxio-plugin-board/dist/entities/task.entity.d.ts:12](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/dist/entities/task.entity.d.ts#L12)
 
 ---
 
@@ -37,7 +37,7 @@ Defined in: [rxio-plugin-board/dist/entities/task.entity.d.ts:12](https://github
 readonly createdAt: Date;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:36](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L36)
+Defined in: [rxio/dist/entity/entity-base.d.ts:36](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L36)
 
 创建时间
 实体创建时自动设置为当前时间
@@ -54,7 +54,7 @@ Defined in: [rxio/dist/entity/entity-base.d.ts:36](https://github.com/aiao-io/rx
 readonly createdBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L46)
+Defined in: [rxio/dist/entity/entity-base.d.ts:46](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L46)
 
 创建者ID
 记录创建此实体的用户ID
@@ -71,7 +71,7 @@ Defined in: [rxio/dist/entity/entity-base.d.ts:46](https://github.com/aiao-io/rx
 description: string | null;
 ```
 
-Defined in: [rxio-plugin-board/dist/entities/task.entity.d.ts:14](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/dist/entities/task.entity.d.ts#L14)
+Defined in: [rxio-plugin-board/dist/entities/task.entity.d.ts:14](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/dist/entities/task.entity.d.ts#L14)
 
 ---
 
@@ -81,7 +81,7 @@ Defined in: [rxio-plugin-board/dist/entities/task.entity.d.ts:14](https://github
 dueDate: string | null;
 ```
 
-Defined in: [rxio-plugin-board/dist/entities/task.entity.d.ts:15](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/dist/entities/task.entity.d.ts#L15)
+Defined in: [rxio-plugin-board/dist/entities/task.entity.d.ts:15](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/dist/entities/task.entity.d.ts#L15)
 
 ---
 
@@ -91,7 +91,7 @@ Defined in: [rxio-plugin-board/dist/entities/task.entity.d.ts:15](https://github
 readonly id: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L31)
+Defined in: [rxio/dist/entity/entity-base.d.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L31)
 
 实体唯一标识符
 自动生成的UUID，作为主键
@@ -108,7 +108,7 @@ Defined in: [rxio/dist/entity/entity-base.d.ts:31](https://github.com/aiao-io/rx
 remove: () => Promise<Task>;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:97](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L97)
+Defined in: [rxio/dist/entity/entity-base.d.ts:97](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L97)
 
 删除
 
@@ -128,7 +128,7 @@ Defined in: [rxio/dist/entity/entity-base.d.ts:97](https://github.com/aiao-io/rx
 reset: () => void;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:101](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L101)
+Defined in: [rxio/dist/entity/entity-base.d.ts:101](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L101)
 
 重置数据
 
@@ -148,7 +148,7 @@ Defined in: [rxio/dist/entity/entity-base.d.ts:101](https://github.com/aiao-io/r
 save: () => Promise<Task>;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:110](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L110)
+Defined in: [rxio/dist/entity/entity-base.d.ts:110](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L110)
 
 保存实体。
 
@@ -174,7 +174,7 @@ Defined in: [rxio/dist/entity/entity-base.d.ts:110](https://github.com/aiao-io/r
 sortOrder: string;
 ```
 
-Defined in: [rxio-plugin-board/dist/entities/task.entity.d.ts:16](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/dist/entities/task.entity.d.ts#L16)
+Defined in: [rxio-plugin-board/dist/entities/task.entity.d.ts:16](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/dist/entities/task.entity.d.ts#L16)
 
 排序键，非空
 
@@ -190,7 +190,7 @@ Defined in: [rxio-plugin-board/dist/entities/task.entity.d.ts:16](https://github
 title: string;
 ```
 
-Defined in: [rxio-plugin-board/dist/entities/task.entity.d.ts:13](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/dist/entities/task.entity.d.ts#L13)
+Defined in: [rxio-plugin-board/dist/entities/task.entity.d.ts:13](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/dist/entities/task.entity.d.ts#L13)
 
 ---
 
@@ -200,7 +200,7 @@ Defined in: [rxio-plugin-board/dist/entities/task.entity.d.ts:13](https://github
 readonly updatedAt: Date;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L41)
+Defined in: [rxio/dist/entity/entity-base.d.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L41)
 
 更新时间
 实体创建或更新时自动设置为当前时间
@@ -217,7 +217,7 @@ Defined in: [rxio/dist/entity/entity-base.d.ts:41](https://github.com/aiao-io/rx
 readonly updatedBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:51](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L51)
+Defined in: [rxio/dist/entity/entity-base.d.ts:51](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L51)
 
 更新者ID
 记录最后更新此实体的用户ID

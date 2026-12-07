@@ -102,7 +102,7 @@ pnpm nx test rxio --run
 
 Read the [English entity model and adapter documentation](https://rxio.aiao.io/en/docs/getting-started/) for the complete setup path. Chinese readers can use [README.zh-CN.md](https://github.com/aiao-io/rxio/blob/main/packages/rxio/README.zh-CN.md).
 
-Aiao RxDB 数据库核心。
+Aiao rxio 数据库核心。
 提供实体管理、仓储、响应式查询、事务、迁移和适配器契约。
 
 ## Enumerations

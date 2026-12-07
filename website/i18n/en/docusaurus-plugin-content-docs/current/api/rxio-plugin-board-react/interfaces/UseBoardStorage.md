@@ -1,6 +1,6 @@
 # UseBoardStorage
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:61](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L61)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:61](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L61)
 
 本地记录存储：记住上次打开的板（默认 localStorage，测试注入内存表）。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:61](https://github.com/aia
 get(key): string | null;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:62](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L62)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:62](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L62)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [rxio-plugin-board-react/src/use-board.ts:62](https://github.com/aia
 set(key, value): void;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:63](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L63)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:63](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L63)
 
 #### Parameters
 

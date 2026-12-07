@@ -1,6 +1,6 @@
 # RowMoveCommitHooks
 
-Defined in: [rxio-model/src/entity-list/manual-order-list.ts:118](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-list/manual-order-list.ts#L118)
+Defined in: [rxio-model/src/entity-list/manual-order-list.ts:118](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-list/manual-order-list.ts#L118)
 
 行拖放落库时与界面交互的钩子
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model/src/entity-list/manual-order-list.ts:118](https://github
 readonly enabled: boolean;
 ```
 
-Defined in: [rxio-model/src/entity-list/manual-order-list.ts:120](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-list/manual-order-list.ts#L120)
+Defined in: [rxio-model/src/entity-list/manual-order-list.ts:120](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-list/manual-order-list.ts#L120)
 
 放下这一刻列表是否允许拖拽排序（[canReorderEntityList](/api/rxio-model/functions/canReorderEntityList.md) 的结论）
 
@@ -24,7 +24,7 @@ Defined in: [rxio-model/src/entity-list/manual-order-list.ts:120](https://github
 reorder(move): Promise<unknown>;
 ```
 
-Defined in: [rxio-model/src/entity-list/manual-order-list.ts:122](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-list/manual-order-list.ts#L122)
+Defined in: [rxio-model/src/entity-list/manual-order-list.ts:122](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-list/manual-order-list.ts#L122)
 
 落库重排，通常是 `repository.reorder(move.id, { prevId, nextId })`
 
@@ -46,7 +46,7 @@ Defined in: [rxio-model/src/entity-list/manual-order-list.ts:122](https://github
 restore(): void;
 ```
 
-Defined in: [rxio-model/src/entity-list/manual-order-list.ts:124](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-list/manual-order-list.ts#L124)
+Defined in: [rxio-model/src/entity-list/manual-order-list.ts:124](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-list/manual-order-list.ts#L124)
 
 把表格行恢复成最近一次已提交的顺序
 
@@ -62,7 +62,7 @@ Defined in: [rxio-model/src/entity-list/manual-order-list.ts:124](https://github
 setError(error): void;
 ```
 
-Defined in: [rxio-model/src/entity-list/manual-order-list.ts:128](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-list/manual-order-list.ts#L128)
+Defined in: [rxio-model/src/entity-list/manual-order-list.ts:128](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-list/manual-order-list.ts#L128)
 
 显示（或用 `null` 清除）落库错误
 
@@ -84,7 +84,7 @@ Defined in: [rxio-model/src/entity-list/manual-order-list.ts:128](https://github
 setPending(pending): void;
 ```
 
-Defined in: [rxio-model/src/entity-list/manual-order-list.ts:126](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-list/manual-order-list.ts#L126)
+Defined in: [rxio-model/src/entity-list/manual-order-list.ts:126](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-list/manual-order-list.ts#L126)
 
 重排进行中状态变化
 

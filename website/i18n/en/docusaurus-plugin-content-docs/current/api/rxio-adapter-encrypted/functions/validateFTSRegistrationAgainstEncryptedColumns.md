@@ -4,7 +4,7 @@
 function validateFTSRegistrationAgainstEncryptedColumns(args): void;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:337](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L337)
+Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:337](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L337)
 
 拒绝把加密列注册进 FTS 索引。
 

@@ -4,7 +4,7 @@ sidebar_label: 'QueryManager⟨T⟩'
 
 # QueryManager`<T>`
 
-Defined in: [rxio/src/repository/QueryManager.ts:171](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/QueryManager.ts#L171)
+Defined in: [rxio/src/repository/QueryManager.ts:171](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/QueryManager.ts#L171)
 
 查询缓存管理器
 
@@ -35,7 +35,7 @@ Defined in: [rxio/src/repository/QueryManager.ts:171](https://github.com/aiao-io
 protected readonly EntityType: T;
 ```
 
-Defined in: [rxio/src/repository/QueryManager.ts:204](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/QueryManager.ts#L204)
+Defined in: [rxio/src/repository/QueryManager.ts:204](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/QueryManager.ts#L204)
 
 实体类型，用于标识当前管理的实体
 
@@ -47,7 +47,7 @@ Defined in: [rxio/src/repository/QueryManager.ts:204](https://github.com/aiao-io
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [rxio/src/repository/QueryManager.ts:203](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/QueryManager.ts#L203)
+Defined in: [rxio/src/repository/QueryManager.ts:203](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/QueryManager.ts#L203)
 
 RxDB 实例，用于访问数据库和事件系统
 
@@ -59,7 +59,7 @@ RxDB 实例，用于访问数据库和事件系统
 createTask<RT>(taskOptions): QueryTask<T, RT>;
 ```
 
-Defined in: [rxio/src/repository/QueryManager.ts:236](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/QueryManager.ts#L236)
+Defined in: [rxio/src/repository/QueryManager.ts:236](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/QueryManager.ts#L236)
 
 创建查询任务
 
@@ -95,7 +95,7 @@ Defined in: [rxio/src/repository/QueryManager.ts:236](https://github.com/aiao-io
 destroy(): void;
 ```
 
-Defined in: [rxio/src/repository/QueryManager.ts:211](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/QueryManager.ts#L211)
+Defined in: [rxio/src/repository/QueryManager.ts:211](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/QueryManager.ts#L211)
 
 #### Returns
 
@@ -109,7 +109,7 @@ Defined in: [rxio/src/repository/QueryManager.ts:211](https://github.com/aiao-io
 hasDependency(entityType): boolean;
 ```
 
-Defined in: [rxio/src/repository/QueryManager.ts:258](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/QueryManager.ts#L258)
+Defined in: [rxio/src/repository/QueryManager.ts:258](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/QueryManager.ts#L258)
 
 本管理器当前是否有查询依赖该实体类型（US-023）。
 
@@ -141,7 +141,7 @@ Defined in: [rxio/src/repository/QueryManager.ts:258](https://github.com/aiao-io
 refreshAllTasks(): void;
 ```
 
-Defined in: [rxio/src/repository/QueryManager.ts:292](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/QueryManager.ts#L292)
+Defined in: [rxio/src/repository/QueryManager.ts:292](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/QueryManager.ts#L292)
 
 重跑全部查询任务（US-314 B1.4）。
 
@@ -162,7 +162,7 @@ Defined in: [rxio/src/repository/QueryManager.ts:292](https://github.com/aiao-io
 refreshDependentTasks(entityTypes): void;
 ```
 
-Defined in: [rxio/src/repository/QueryManager.ts:274](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/QueryManager.ts#L274)
+Defined in: [rxio/src/repository/QueryManager.ts:274](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/QueryManager.ts#L274)
 
 重跑依赖了给定实体类型之一的查询任务（US-023）。
 
@@ -192,7 +192,7 @@ Defined in: [rxio/src/repository/QueryManager.ts:274](https://github.com/aiao-io
 registerMergeCreateFn(taskType, fn): void;
 ```
 
-Defined in: [rxio/src/repository/QueryManager.ts:296](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/QueryManager.ts#L296)
+Defined in: [rxio/src/repository/QueryManager.ts:296](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/QueryManager.ts#L296)
 
 #### Parameters
 
@@ -213,7 +213,7 @@ Defined in: [rxio/src/repository/QueryManager.ts:296](https://github.com/aiao-io
 registerMergeRemoveFn(taskType, fn): void;
 ```
 
-Defined in: [rxio/src/repository/QueryManager.ts:304](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/QueryManager.ts#L304)
+Defined in: [rxio/src/repository/QueryManager.ts:304](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/QueryManager.ts#L304)
 
 #### Parameters
 
@@ -234,7 +234,7 @@ Defined in: [rxio/src/repository/QueryManager.ts:304](https://github.com/aiao-io
 registerMergeUpdateFn(taskType, fn): void;
 ```
 
-Defined in: [rxio/src/repository/QueryManager.ts:300](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/QueryManager.ts#L300)
+Defined in: [rxio/src/repository/QueryManager.ts:300](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/QueryManager.ts#L300)
 
 #### Parameters
 

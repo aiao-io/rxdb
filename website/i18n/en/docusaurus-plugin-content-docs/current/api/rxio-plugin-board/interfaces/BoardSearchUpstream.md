@@ -1,6 +1,6 @@
 # BoardSearchUpstream
 
-Defined in: [rxio-plugin-board/src/search/board-search-source.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/search/board-search-source.ts#L41)
+Defined in: [rxio-plugin-board/src/search/board-search-source.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/search/board-search-source.ts#L41)
 
 上游全文源：取全部命中所需的单 collection 检索（插件实例或测试替身）。
 
@@ -16,7 +16,7 @@ searchCollection(
 ): SearchHandle;
 ```
 
-Defined in: [rxio-plugin-board/src/search/board-search-source.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/search/board-search-source.ts#L42)
+Defined in: [rxio-plugin-board/src/search/board-search-source.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/search/board-search-source.ts#L42)
 
 #### Parameters
 

@@ -1,6 +1,6 @@
 # RxDBSystemVersionState
 
-Defined in: [rxio/src/system/migration.ts:116](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/migration.ts#L116)
+Defined in: [rxio/src/system/migration.ts:117](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/migration.ts#L117)
 
 从迁移记录里读出来的两个版本号
 
@@ -19,7 +19,7 @@ Defined in: [rxio/src/system/migration.ts:116](https://github.com/aiao-io/rxio/b
 codecVersion: number;
 ```
 
-Defined in: [rxio/src/system/migration.ts:121](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/migration.ts#L121)
+Defined in: [rxio/src/system/migration.ts:122](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/migration.ts#L122)
 
 变更编解码版本，`0` 表示库里还没有水位行
 
@@ -31,6 +31,6 @@ Defined in: [rxio/src/system/migration.ts:121](https://github.com/aiao-io/rxio/b
 schemaVersion: number;
 ```
 
-Defined in: [rxio/src/system/migration.ts:118](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/migration.ts#L118)
+Defined in: [rxio/src/system/migration.ts:119](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/migration.ts#L119)
 
 系统表结构版本，`0` 表示库里还没有水位行

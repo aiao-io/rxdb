@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderServiceOptions⟨T⟩'
 
 # QueryBuilderServiceOptions`<T>`
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L28)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L28)
 
 QueryBuilderService 选项
 
@@ -26,7 +26,7 @@ QueryBuilderService 选项
 config?: QueryBuilderConfig<T>;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:49](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L49)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:49](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L49)
 
 配置选项
 
@@ -38,7 +38,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:49](
 fields?: FieldMetadata[];
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L44)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L44)
 
 字段元数据
 
@@ -50,7 +50,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:44](
 i18n?: ModelI18n;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L30)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L30)
 
 文案运行时。
 
@@ -62,7 +62,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:30](
 initialQuery?: RuleGroup<T>;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L39)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L39)
 
 初始 RxDB Query
 
@@ -74,7 +74,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:39](
 initialState?: QueryBuilderState<T>;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L34)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L34)
 
 初始查询状态
 
@@ -86,7 +86,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:34](
 operatorRegistry?: OperatorRegistry;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:54](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L54)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:54](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L54)
 
 自定义操作符注册表
 
@@ -98,7 +98,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:54](
 queryConverter?: QueryConverter<T>;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:64](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L64)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:64](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L64)
 
 自定义转换器
 
@@ -110,6 +110,6 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:64](
 validationService?: ValidationService;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:59](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L59)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:59](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L59)
 
 自定义校验服务

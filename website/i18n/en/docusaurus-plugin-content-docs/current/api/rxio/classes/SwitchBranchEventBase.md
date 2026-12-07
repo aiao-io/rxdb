@@ -1,6 +1,6 @@
 # SwitchBranchEventBase
 
-Defined in: [rxio/src/rxio-events.ts:422](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L422)
+Defined in: [rxio/src/rxio-events.ts:422](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L422)
 
 三个分支切换事件的共同载荷
 
@@ -23,7 +23,7 @@ Defined in: [rxio/src/rxio-events.ts:422](https://github.com/aiao-io/rxio/blob/1
 new SwitchBranchEventBase(branchName): SwitchBranchEventBase;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:423](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L423)
+Defined in: [rxio/src/rxio-events.ts:423](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L423)
 
 #### Parameters
 
@@ -43,6 +43,6 @@ Defined in: [rxio/src/rxio-events.ts:423](https://github.com/aiao-io/rxio/blob/1
 readonly branchName: string;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:425](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L425)
+Defined in: [rxio/src/rxio-events.ts:425](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L425)
 
 分支名称

@@ -1,6 +1,6 @@
 # CellTooltipManager
 
-Defined in: [rxio-model/dist/entity-table/vtable/table-tooltip.d.ts:14](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/vtable/table-tooltip.d.ts#L14)
+Defined in: [rxio-model/dist/entity-table/vtable/table-tooltip.d.ts:14](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/vtable/table-tooltip.d.ts#L14)
 
 单元格错误 tooltip 生命周期管理
 
@@ -24,7 +24,7 @@ new CellTooltipManager(): CellTooltipManager;
 cleanup(): void;
 ```
 
-Defined in: [rxio-model/dist/entity-table/vtable/table-tooltip.d.ts:25](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/vtable/table-tooltip.d.ts#L25)
+Defined in: [rxio-model/dist/entity-table/vtable/table-tooltip.d.ts:25](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/vtable/table-tooltip.d.ts#L25)
 
 销毁时清理定时器
 
@@ -40,7 +40,7 @@ Defined in: [rxio-model/dist/entity-table/vtable/table-tooltip.d.ts:25](https://
 hide(setTooltip): void;
 ```
 
-Defined in: [rxio-model/dist/entity-table/vtable/table-tooltip.d.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/vtable/table-tooltip.d.ts#L23)
+Defined in: [rxio-model/dist/entity-table/vtable/table-tooltip.d.ts:23](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/vtable/table-tooltip.d.ts#L23)
 
 隐藏 tooltip
 
@@ -69,7 +69,7 @@ showError(
 ): void;
 ```
 
-Defined in: [rxio-model/dist/entity-table/vtable/table-tooltip.d.ts:17](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/vtable/table-tooltip.d.ts#L17)
+Defined in: [rxio-model/dist/entity-table/vtable/table-tooltip.d.ts:17](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/vtable/table-tooltip.d.ts#L17)
 
 延迟显示错误 tooltip
 

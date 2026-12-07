@@ -1,6 +1,6 @@
 # CapabilityEnabledEvent
 
-Defined in: [rxio/src/rxio-events.ts:661](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L661)
+Defined in: [rxio/src/rxio-events.ts:661](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L661)
 
 能力启用事件（FR-037）。
 
@@ -17,7 +17,7 @@ Defined in: [rxio/src/rxio-events.ts:661](https://github.com/aiao-io/rxio/blob/1
 new CapabilityEnabledEvent(capability): CapabilityEnabledEvent;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:664](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L664)
+Defined in: [rxio/src/rxio-events.ts:664](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L664)
 
 #### Parameters
 
@@ -37,7 +37,7 @@ Defined in: [rxio/src/rxio-events.ts:664](https://github.com/aiao-io/rxio/blob/1
 readonly capability: string;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:666](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L666)
+Defined in: [rxio/src/rxio-events.ts:666](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L666)
 
 能力名，与 `RxDBSystemContribution.capability` 同值
 
@@ -49,4 +49,4 @@ Defined in: [rxio/src/rxio-events.ts:666](https://github.com/aiao-io/rxio/blob/1
 readonly type: "CAPABILITY_ENABLED" = CAPABILITY_ENABLED_EVENT;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:662](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L662)
+Defined in: [rxio/src/rxio-events.ts:662](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L662)

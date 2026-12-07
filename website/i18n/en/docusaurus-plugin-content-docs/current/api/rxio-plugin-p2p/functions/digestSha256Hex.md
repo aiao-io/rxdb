@@ -4,7 +4,7 @@
 function digestSha256Hex(bytes): Promise<string>;
 ```
 
-Defined in: [rxio-plugin-p2p/src/chunking.ts:73](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/chunking.ts#L73)
+Defined in: [rxio-plugin-p2p/src/chunking.ts:73](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/chunking.ts#L73)
 
 计算一段字节的 SHA-256，返回 64 位小写 hex。
 

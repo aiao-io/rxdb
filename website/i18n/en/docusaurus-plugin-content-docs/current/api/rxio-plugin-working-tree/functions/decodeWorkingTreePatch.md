@@ -4,7 +4,7 @@
 function decodeWorkingTreePatch(context, target, patch): Record<string, unknown> | null;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:145](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L145)
+Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:145](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L145)
 
 [encodeWorkingTreePatch](/api/rxio-plugin-working-tree/functions/encodeWorkingTreePatch.md) 的逆运算。
 

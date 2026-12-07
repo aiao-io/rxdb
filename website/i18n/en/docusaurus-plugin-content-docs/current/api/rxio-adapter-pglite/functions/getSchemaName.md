@@ -4,7 +4,7 @@
 function getSchemaName(metadata, tableSet): string;
 ```
 
-Defined in: [rxio-adapter-pglite/src/table-name-resolver.ts:65](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/table-name-resolver.ts#L65)
+Defined in: [rxio-adapter-pglite/src/table-name-resolver.ts:65](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/table-name-resolver.ts#L65)
 
 实体在给定表集里所在的 schema。
 

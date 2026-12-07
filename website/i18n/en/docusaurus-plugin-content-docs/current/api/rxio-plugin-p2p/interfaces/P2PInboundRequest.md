@@ -1,6 +1,6 @@
 # P2PInboundRequest
 
-Defined in: [rxio-plugin-p2p/src/session/session.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/session.ts#L45)
+Defined in: [rxio-plugin-p2p/src/session/session.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/session.ts#L45)
 
 传给协议处理函数的入站请求。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-p2p/src/session/session.ts:45](https://github.com/aiao-
 readonly method: string;
 ```
 
-Defined in: [rxio-plugin-p2p/src/session/session.ts:47](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/session.ts#L47)
+Defined in: [rxio-plugin-p2p/src/session/session.ts:47](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/session.ts#L47)
 
 协议内的方法名。
 
@@ -24,7 +24,7 @@ Defined in: [rxio-plugin-p2p/src/session/session.ts:47](https://github.com/aiao-
 readonly params: P2PJsonValue;
 ```
 
-Defined in: [rxio-plugin-p2p/src/session/session.ts:49](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/session.ts#L49)
+Defined in: [rxio-plugin-p2p/src/session/session.ts:49](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/session.ts#L49)
 
 JSON 参数。
 
@@ -36,7 +36,7 @@ JSON 参数。
 readonly payload: Uint8Array;
 ```
 
-Defined in: [rxio-plugin-p2p/src/session/session.ts:51](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/session.ts#L51)
+Defined in: [rxio-plugin-p2p/src/session/session.ts:51](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/session.ts#L51)
 
 二进制负载。
 
@@ -48,7 +48,7 @@ Defined in: [rxio-plugin-p2p/src/session/session.ts:51](https://github.com/aiao-
 readonly peer: P2PPeerIdentity;
 ```
 
-Defined in: [rxio-plugin-p2p/src/session/session.ts:53](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/session.ts#L53)
+Defined in: [rxio-plugin-p2p/src/session/session.ts:53](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/session.ts#L53)
 
 已认证的对端身份。
 
@@ -60,6 +60,6 @@ Defined in: [rxio-plugin-p2p/src/session/session.ts:53](https://github.com/aiao-
 readonly signal: AbortSignal;
 ```
 
-Defined in: [rxio-plugin-p2p/src/session/session.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/session.ts#L55)
+Defined in: [rxio-plugin-p2p/src/session/session.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/session.ts#L55)
 
 对端取消这次请求、或会话结束时中止。

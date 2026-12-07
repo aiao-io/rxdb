@@ -4,7 +4,7 @@
 function get_branch_max_change(changeRepository, branchId): Promise<RxDBChange | undefined>;
 ```
 
-Defined in: [rxio-plugin-history/src/switch-branch-actions.ts:382](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/switch-branch-actions.ts#L382)
+Defined in: [rxio-plugin-history/src/switch-branch-actions.ts:389](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/switch-branch-actions.ts#L389)
 
 **`Internal`**
 

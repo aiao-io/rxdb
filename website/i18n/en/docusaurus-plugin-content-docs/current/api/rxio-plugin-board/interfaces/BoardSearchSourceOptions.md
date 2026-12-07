@@ -1,6 +1,6 @@
 # BoardSearchSourceOptions
 
-Defined in: [rxio-plugin-board/src/search/board-search-source.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/search/board-search-source.ts#L46)
+Defined in: [rxio-plugin-board/src/search/board-search-source.ts:46](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/search/board-search-source.ts#L46)
 
 板级搜索源的可选参数（防抖、板内页大小、变更重查合并窗口）。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-board/src/search/board-search-source.ts:46](https://git
 readonly debounceMs?: number;
 ```
 
-Defined in: [rxio-plugin-board/src/search/board-search-source.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/search/board-search-source.ts#L48)
+Defined in: [rxio-plugin-board/src/search/board-search-source.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/search/board-search-source.ts#L48)
 
 查询防抖（默认沿用引擎 300ms）。
 
@@ -24,7 +24,7 @@ Defined in: [rxio-plugin-board/src/search/board-search-source.ts:48](https://git
 readonly pageSize?: number;
 ```
 
-Defined in: [rxio-plugin-board/src/search/board-search-source.ts:50](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/search/board-search-source.ts#L50)
+Defined in: [rxio-plugin-board/src/search/board-search-source.ts:50](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/search/board-search-source.ts#L50)
 
 板内页大小（固定，三端对拍同值）。
 
@@ -36,6 +36,6 @@ Defined in: [rxio-plugin-board/src/search/board-search-source.ts:50](https://git
 readonly refreshAuditMs?: number;
 ```
 
-Defined in: [rxio-plugin-board/src/search/board-search-source.ts:52](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/search/board-search-source.ts#L52)
+Defined in: [rxio-plugin-board/src/search/board-search-source.ts:52](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/search/board-search-source.ts#L52)
 
 变更重查合并窗口（默认沿用引擎 80ms）。

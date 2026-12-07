@@ -1,6 +1,6 @@
 # RxDBSync
 
-Defined in: [rxio/src/system/sync.ts:126](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L126)
+Defined in: [rxio/src/system/sync.ts:126](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L126)
 
 Repository 同步元数据表
 
@@ -32,7 +32,7 @@ new RxDBSync(): RxDBSync;
 branch?: RxDBBranch;
 ```
 
-Defined in: [rxio/src/system/sync.ts:210](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L210)
+Defined in: [rxio/src/system/sync.ts:210](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L210)
 
 关联分支
 
@@ -44,7 +44,7 @@ Defined in: [rxio/src/system/sync.ts:210](https://github.com/aiao-io/rxio/blob/1
 branchId: string;
 ```
 
-Defined in: [rxio/src/system/sync.ts:149](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L149)
+Defined in: [rxio/src/system/sync.ts:149](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L149)
 
 所属分支ID
 
@@ -56,7 +56,7 @@ Defined in: [rxio/src/system/sync.ts:149](https://github.com/aiao-io/rxio/blob/1
 createdAt: Date;
 ```
 
-Defined in: [rxio/src/system/sync.ts:200](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L200)
+Defined in: [rxio/src/system/sync.ts:200](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L200)
 
 创建时间
 
@@ -68,7 +68,7 @@ Defined in: [rxio/src/system/sync.ts:200](https://github.com/aiao-io/rxio/blob/1
 enabled: boolean;
 ```
 
-Defined in: [rxio/src/system/sync.ts:195](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L195)
+Defined in: [rxio/src/system/sync.ts:195](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L195)
 
 是否启用同步（手动禁用开关）
 
@@ -80,7 +80,7 @@ Defined in: [rxio/src/system/sync.ts:195](https://github.com/aiao-io/rxio/blob/1
 entity: string;
 ```
 
-Defined in: [rxio/src/system/sync.ts:144](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L144)
+Defined in: [rxio/src/system/sync.ts:144](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L144)
 
 实体名称
 
@@ -98,7 +98,7 @@ Defined in: [rxio/src/system/sync.ts:144](https://github.com/aiao-io/rxio/blob/1
 id: string;
 ```
 
-Defined in: [rxio/src/system/sync.ts:132](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L132)
+Defined in: [rxio/src/system/sync.ts:132](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L132)
 
 主键ID
 格式: \{namespace\}:\{entity\}:\{branchId\}
@@ -117,7 +117,7 @@ Defined in: [rxio/src/system/sync.ts:132](https://github.com/aiao-io/rxio/blob/1
 lastPulledAt: Date | null;
 ```
 
-Defined in: [rxio/src/system/sync.ts:175](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L175)
+Defined in: [rxio/src/system/sync.ts:175](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L175)
 
 最后拉取时间
 
@@ -129,7 +129,7 @@ Defined in: [rxio/src/system/sync.ts:175](https://github.com/aiao-io/rxio/blob/1
 lastPullRemoteChangeId: number | null;
 ```
 
-Defined in: [rxio/src/system/sync.ts:180](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L180)
+Defined in: [rxio/src/system/sync.ts:180](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L180)
 
 最后拉取的远程 changeId
 
@@ -141,7 +141,7 @@ Defined in: [rxio/src/system/sync.ts:180](https://github.com/aiao-io/rxio/blob/1
 lastPushedAt: Date | null;
 ```
 
-Defined in: [rxio/src/system/sync.ts:170](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L170)
+Defined in: [rxio/src/system/sync.ts:170](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L170)
 
 最后推送时间
 
@@ -153,7 +153,7 @@ Defined in: [rxio/src/system/sync.ts:170](https://github.com/aiao-io/rxio/blob/1
 lastPushedChangeId: number | null;
 ```
 
-Defined in: [rxio/src/system/sync.ts:165](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L165)
+Defined in: [rxio/src/system/sync.ts:165](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L165)
 
 最后推送的本地 changeId
 
@@ -165,7 +165,7 @@ Defined in: [rxio/src/system/sync.ts:165](https://github.com/aiao-io/rxio/blob/1
 namespace: string;
 ```
 
-Defined in: [rxio/src/system/sync.ts:138](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L138)
+Defined in: [rxio/src/system/sync.ts:138](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L138)
 
 实体命名空间
 
@@ -183,7 +183,7 @@ Defined in: [rxio/src/system/sync.ts:138](https://github.com/aiao-io/rxio/blob/1
 remoteBackendId: string | null;
 ```
 
-Defined in: [rxio/src/system/sync.ts:190](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L190)
+Defined in: [rxio/src/system/sync.ts:190](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L190)
 
 本行游标所属的远端身份（`RxDBAdapterRemoteBase.backendId()` 的返回值）
 
@@ -201,7 +201,7 @@ Defined in: [rxio/src/system/sync.ts:190](https://github.com/aiao-io/rxio/blob/1
 remove: () => Promise<RxDBSync>;
 ```
 
-Defined in: [rxio/src/system/sync.ts:238](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L238)
+Defined in: [rxio/src/system/sync.ts:238](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L238)
 
 删除
 
@@ -217,7 +217,7 @@ Defined in: [rxio/src/system/sync.ts:238](https://github.com/aiao-io/rxio/blob/1
 reset: () => void;
 ```
 
-Defined in: [rxio/src/system/sync.ts:242](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L242)
+Defined in: [rxio/src/system/sync.ts:242](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L242)
 
 重置数据
 
@@ -233,7 +233,7 @@ Defined in: [rxio/src/system/sync.ts:242](https://github.com/aiao-io/rxio/blob/1
 save: () => Promise<RxDBSync>;
 ```
 
-Defined in: [rxio/src/system/sync.ts:246](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L246)
+Defined in: [rxio/src/system/sync.ts:246](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L246)
 
 保存
 
@@ -249,7 +249,7 @@ Defined in: [rxio/src/system/sync.ts:246](https://github.com/aiao-io/rxio/blob/1
 syncType: 'local' | 'remote' | 'filter' | 'full' | 'querycache' | 'none';
 ```
 
-Defined in: [rxio/src/system/sync.ts:160](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L160)
+Defined in: [rxio/src/system/sync.ts:160](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L160)
 
 同步类型
 
@@ -268,7 +268,7 @@ Defined in: [rxio/src/system/sync.ts:160](https://github.com/aiao-io/rxio/blob/1
 updatedAt: Date;
 ```
 
-Defined in: [rxio/src/system/sync.ts:205](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L205)
+Defined in: [rxio/src/system/sync.ts:205](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L205)
 
 更新时间
 
@@ -280,7 +280,7 @@ Defined in: [rxio/src/system/sync.ts:205](https://github.com/aiao-io/rxio/blob/1
 static count: (options) => Observable<number>;
 ```
 
-Defined in: [rxio/src/system/sync.ts:233](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L233)
+Defined in: [rxio/src/system/sync.ts:233](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L233)
 
 #### Parameters
 
@@ -300,7 +300,7 @@ Defined in: [rxio/src/system/sync.ts:233](https://github.com/aiao-io/rxio/blob/1
 static find: (options) => Observable<RxDBSync[]>;
 ```
 
-Defined in: [rxio/src/system/sync.ts:213](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L213)
+Defined in: [rxio/src/system/sync.ts:213](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L213)
 
 #### Parameters
 
@@ -320,7 +320,7 @@ Defined in: [rxio/src/system/sync.ts:213](https://github.com/aiao-io/rxio/blob/1
 static findAll: (options) => Observable<RxDBSync[]>;
 ```
 
-Defined in: [rxio/src/system/sync.ts:217](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L217)
+Defined in: [rxio/src/system/sync.ts:217](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L217)
 
 #### Parameters
 
@@ -340,7 +340,7 @@ Defined in: [rxio/src/system/sync.ts:217](https://github.com/aiao-io/rxio/blob/1
 static findByCursor: (options) => Observable<RxDBSync[]>;
 ```
 
-Defined in: [rxio/src/system/sync.ts:229](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L229)
+Defined in: [rxio/src/system/sync.ts:229](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L229)
 
 #### Parameters
 
@@ -360,7 +360,7 @@ Defined in: [rxio/src/system/sync.ts:229](https://github.com/aiao-io/rxio/blob/1
 static findOne: (options) => Observable<RxDBSync | null>;
 ```
 
-Defined in: [rxio/src/system/sync.ts:221](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L221)
+Defined in: [rxio/src/system/sync.ts:221](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L221)
 
 #### Parameters
 
@@ -380,7 +380,7 @@ Defined in: [rxio/src/system/sync.ts:221](https://github.com/aiao-io/rxio/blob/1
 static findOneOrFail: (options) => Observable<RxDBSync>;
 ```
 
-Defined in: [rxio/src/system/sync.ts:225](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/sync.ts#L225)
+Defined in: [rxio/src/system/sync.ts:225](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/sync.ts#L225)
 
 #### Parameters
 

@@ -1,6 +1,6 @@
 # SwitchBranchPrepareContext
 
-Defined in: [rxio/src/rxio-adapter.ts:174](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L174)
+Defined in: [rxio/src/rxio-adapter.ts:174](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L174)
 
 [SwitchBranchOptions.prepare](/api/rxio/interfaces/SwitchBranchOptions.md#prepare) 拿到的上下文。
 
@@ -19,7 +19,7 @@ Defined in: [rxio/src/rxio-adapter.ts:174](https://github.com/aiao-io/rxio/blob/
 readonly executor: TransactionExecutor;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:176](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L176)
+Defined in: [rxio/src/rxio-adapter.ts:176](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L176)
 
 切换事务的执行器；回调在这里做的读写与本次切换在同一个事务内
 
@@ -31,6 +31,6 @@ Defined in: [rxio/src/rxio-adapter.ts:176](https://github.com/aiao-io/rxio/blob/
 readonly targetBranchId: string;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:178](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L178)
+Defined in: [rxio/src/rxio-adapter.ts:178](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L178)
 
 解析之后的目标分支 id；[SwitchBranchOptions.branchId](/api/rxio/interfaces/SwitchBranchOptions.md#branchid) 省略时是库里当前激活的那条

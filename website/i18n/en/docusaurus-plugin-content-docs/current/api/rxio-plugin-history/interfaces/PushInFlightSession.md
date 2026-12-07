@@ -1,6 +1,6 @@
 # PushInFlightSession
 
-Defined in: [rxio-plugin-history/src/push-inflight.ts:14](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/push-inflight.ts#L14)
+Defined in: [rxio-plugin-history/src/push-inflight.ts:14](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/push-inflight.ts#L14)
 
 一次 push 调用期间持有的认领句柄。
 
@@ -16,7 +16,7 @@ Defined in: [rxio-plugin-history/src/push-inflight.ts:14](https://github.com/aia
 claim(repositoryKey, maxChangeId): void;
 ```
 
-Defined in: [rxio-plugin-history/src/push-inflight.ts:25](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/push-inflight.ts#L25)
+Defined in: [rxio-plugin-history/src/push-inflight.ts:25](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/push-inflight.ts#L25)
 
 声明本轮正在把某仓库 id ≤ `maxChangeId` 的变更送往远端。
 
@@ -44,7 +44,7 @@ Defined in: [rxio-plugin-history/src/push-inflight.ts:25](https://github.com/aia
 release(): void;
 ```
 
-Defined in: [rxio-plugin-history/src/push-inflight.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/push-inflight.ts#L28)
+Defined in: [rxio-plugin-history/src/push-inflight.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/push-inflight.ts#L28)
 
 撤销本 session 的全部认领。重复调用是空操作。
 

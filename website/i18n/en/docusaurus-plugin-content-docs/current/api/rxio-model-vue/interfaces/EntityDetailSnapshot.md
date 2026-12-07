@@ -1,6 +1,6 @@
 # EntityDetailSnapshot
 
-Defined in: [rxio-model/dist/entity-detail/headless.d.ts:4](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-detail/headless.d.ts#L4)
+Defined in: [rxio-model/dist/entity-detail/headless.d.ts:4](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-detail/headless.d.ts#L4)
 
 详情页模式、Tab、表单草稿和保存生命周期快照。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model/dist/entity-detail/headless.d.ts:4](https://github.com/a
 readonly activeTab: string;
 ```
 
-Defined in: [rxio-model/dist/entity-detail/headless.d.ts:6](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-detail/headless.d.ts#L6)
+Defined in: [rxio-model/dist/entity-detail/headless.d.ts:6](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-detail/headless.d.ts#L6)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-model/dist/entity-detail/headless.d.ts:6](https://github.com/a
 readonly error: unknown;
 ```
 
-Defined in: [rxio-model/dist/entity-detail/headless.d.ts:11](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-detail/headless.d.ts#L11)
+Defined in: [rxio-model/dist/entity-detail/headless.d.ts:11](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-detail/headless.d.ts#L11)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio-model/dist/entity-detail/headless.d.ts:11](https://github.com/
 readonly form: EntityFormSnapshot;
 ```
 
-Defined in: [rxio-model/dist/entity-detail/headless.d.ts:9](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-detail/headless.d.ts#L9)
+Defined in: [rxio-model/dist/entity-detail/headless.d.ts:9](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-detail/headless.d.ts#L9)
 
 同一详情草稿的表单快照。
 
@@ -44,7 +44,7 @@ Defined in: [rxio-model/dist/entity-detail/headless.d.ts:9](https://github.com/a
 readonly mode: "view" | "edit" | "create";
 ```
 
-Defined in: [rxio-model/dist/entity-detail/headless.d.ts:5](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-detail/headless.d.ts#L5)
+Defined in: [rxio-model/dist/entity-detail/headless.d.ts:5](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-detail/headless.d.ts#L5)
 
 ---
 
@@ -54,7 +54,7 @@ Defined in: [rxio-model/dist/entity-detail/headless.d.ts:5](https://github.com/a
 readonly open: boolean;
 ```
 
-Defined in: [rxio-model/dist/entity-detail/headless.d.ts:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-detail/headless.d.ts#L12)
+Defined in: [rxio-model/dist/entity-detail/headless.d.ts:12](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-detail/headless.d.ts#L12)
 
 ---
 
@@ -64,7 +64,7 @@ Defined in: [rxio-model/dist/entity-detail/headless.d.ts:12](https://github.com/
 readonly saving: boolean;
 ```
 
-Defined in: [rxio-model/dist/entity-detail/headless.d.ts:10](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-detail/headless.d.ts#L10)
+Defined in: [rxio-model/dist/entity-detail/headless.d.ts:10](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-detail/headless.d.ts#L10)
 
 ---
 
@@ -74,4 +74,4 @@ Defined in: [rxio-model/dist/entity-detail/headless.d.ts:10](https://github.com/
 readonly tabs: readonly DetailTab[];
 ```
 
-Defined in: [rxio-model/dist/entity-detail/headless.d.ts:7](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-detail/headless.d.ts#L7)
+Defined in: [rxio-model/dist/entity-detail/headless.d.ts:7](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-detail/headless.d.ts#L7)

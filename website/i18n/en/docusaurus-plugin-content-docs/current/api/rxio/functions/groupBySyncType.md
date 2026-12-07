@@ -4,7 +4,7 @@
 function groupBySyncType(entities, globalSync?): Record<RepositorySyncType, EntityMetadata[]>;
 ```
 
-Defined in: [rxio/src/sync-contract/sync-type-utils.ts:376](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/sync-type-utils.ts#L376)
+Defined in: [rxio/src/sync-contract/sync-type-utils.ts:376](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/sync-type-utils.ts#L376)
 
 按同步类型分组 repositories
 

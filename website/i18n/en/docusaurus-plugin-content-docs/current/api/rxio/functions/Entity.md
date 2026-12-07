@@ -4,7 +4,7 @@
 function Entity(metadataOptions): <T>(target) => T;
 ```
 
-Defined in: [rxio/src/entity/entity.decorator.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity.decorator.ts#L48)
+Defined in: [rxio/src/entity/entity.decorator.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity.decorator.ts#L48)
 
 实体装饰器
 用于将类标记为 RxDB 实体，并处理元数据、代理和生命周期

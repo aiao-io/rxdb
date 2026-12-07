@@ -1,6 +1,6 @@
 # JoinContext
 
-Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/query/join_sql.ts#L32)
+Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/query/join_sql.ts#L32)
 
 JOIN 规划过程中的共享上下文：别名表、关系别名与字段别名映射。
 
@@ -12,7 +12,7 @@ JOIN 规划过程中的共享上下文：别名表、关系别名与字段别名
 baseAlias: string;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/query/join_sql.ts#L40)
+Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:40](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/query/join_sql.ts#L40)
 
 查询根表的别名
 
@@ -29,7 +29,7 @@ Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:40](https://github.
 fieldAliasMap: Map<string, string>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/query/join_sql.ts#L43)
+Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/query/join_sql.ts#L43)
 
 ---
 
@@ -39,7 +39,7 @@ Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:43](https://github.
 joinMap: Map<Readonly<EntityMetadataType>, JoinOptions[]>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/query/join_sql.ts#L41)
+Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/query/join_sql.ts#L41)
 
 ---
 
@@ -49,7 +49,7 @@ Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:41](https://github.
 relationAliasMap: Map<string, string>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/query/join_sql.ts#L44)
+Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/query/join_sql.ts#L44)
 
 ---
 
@@ -59,4 +59,4 @@ Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:44](https://github.
 usedAliases: Set<string>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/query/join_sql.ts#L42)
+Defined in: [rxio-adapter-sqlite-core/src/query/join\_sql.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/query/join_sql.ts#L42)

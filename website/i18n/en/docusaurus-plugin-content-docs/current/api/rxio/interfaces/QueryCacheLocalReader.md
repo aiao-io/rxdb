@@ -4,7 +4,7 @@ sidebar_label: 'QueryCacheLocalReader⟨T⟩'
 
 # QueryCacheLocalReader`<T>`
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:88](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L88)
+Defined in: [rxio/src/repository/query-cache.interface.ts:88](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L88)
 
 QueryCache 读侧的本地出口（US-020 D8）。
 
@@ -32,7 +32,7 @@ QueryCache 读侧的本地出口（US-020 D8）。
 find(options): Promise<T[]>;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:95](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L95)
+Defined in: [rxio/src/repository/query-cache.interface.ts:95](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L95)
 
 按查询条件读取本地行。
 

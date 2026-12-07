@@ -1,6 +1,6 @@
 # Oo1Database
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L44)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L44)
 
 `sqlite3.oo1.DB` / `OpfsDb` 的最小契约：执行 SQL、注册函数与关闭连接。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:44](https://github.com/ai
 pointer?: number;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L45)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L45)
 
 ## Methods
 
@@ -22,7 +22,7 @@ Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:45](https://github.com/ai
 changes(total?, sixtyFour?): number;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L55)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L55)
 
 #### Parameters
 
@@ -43,7 +43,7 @@ Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:55](https://github.com/ai
 close(): void;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:54](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L54)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:54](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L54)
 
 #### Returns
 
@@ -61,7 +61,7 @@ createFunction(
 ): this;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:56](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L56)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:56](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L56)
 
 #### Parameters
 
@@ -83,7 +83,7 @@ Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:56](https://github.com/ai
 exec(opts): this;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:47](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L47)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:47](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L47)
 
 #### Parameters
 
@@ -108,7 +108,7 @@ Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:47](https://github.com/ai
 prepare ? sql : Oo1PreparedStatement;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L46)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:46](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L46)
 
 #### Parameters
 

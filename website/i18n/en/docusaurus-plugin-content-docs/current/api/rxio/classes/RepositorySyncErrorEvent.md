@@ -1,6 +1,6 @@
 # RepositorySyncErrorEvent
 
-Defined in: [rxio/src/rxio-events.ts:620](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L620)
+Defined in: [rxio/src/rxio-events.ts:620](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L620)
 
 Repository 同步错误事件
 
@@ -19,7 +19,7 @@ new RepositorySyncErrorEvent(
 ): RepositorySyncErrorEvent;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:623](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L623)
+Defined in: [rxio/src/rxio-events.ts:623](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L623)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Defined in: [rxio/src/rxio-events.ts:623](https://github.com/aiao-io/rxio/blob/1
 readonly direction: RepositorySyncDirection;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:625](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L625)
+Defined in: [rxio/src/rxio-events.ts:625](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L625)
 
 同步方向
 
@@ -54,7 +54,7 @@ Defined in: [rxio/src/rxio-events.ts:625](https://github.com/aiao-io/rxio/blob/1
 readonly entity: string;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:629](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L629)
+Defined in: [rxio/src/rxio-events.ts:629](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L629)
 
 实体名称
 
@@ -66,7 +66,7 @@ Defined in: [rxio/src/rxio-events.ts:629](https://github.com/aiao-io/rxio/blob/1
 readonly error: Error;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:631](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L631)
+Defined in: [rxio/src/rxio-events.ts:631](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L631)
 
 错误信息
 
@@ -78,7 +78,7 @@ Defined in: [rxio/src/rxio-events.ts:631](https://github.com/aiao-io/rxio/blob/1
 readonly namespace: string;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:627](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L627)
+Defined in: [rxio/src/rxio-events.ts:627](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L627)
 
 命名空间
 
@@ -90,4 +90,4 @@ Defined in: [rxio/src/rxio-events.ts:627](https://github.com/aiao-io/rxio/blob/1
 readonly type: "REPOSITORY_SYNC_ERROR" = REPOSITORY_SYNC_ERROR_EVENT;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:621](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L621)
+Defined in: [rxio/src/rxio-events.ts:621](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L621)

@@ -1,6 +1,6 @@
 # PermissionRuleViolation
 
-Defined in: [rxio/src/entity/entity-permissions.ts:147](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-permissions.ts#L147)
+Defined in: [rxio/src/entity/entity-permissions.ts:147](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-permissions.ts#L147)
 
 一条规则形式的违规：哪一行在哪个作用域上缺哪项权限（US-029）
 
@@ -20,7 +20,7 @@ Defined in: [rxio/src/entity/entity-permissions.ts:147](https://github.com/aiao-
 readonly entity: string;
 ```
 
-Defined in: [rxio/src/entity/entity-permissions.ts:128](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-permissions.ts#L128)
+Defined in: [rxio/src/entity/entity-permissions.ts:128](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-permissions.ts#L128)
 
 实体名（元数据里的 `name`）
 
@@ -36,7 +36,7 @@ Defined in: [rxio/src/entity/entity-permissions.ts:128](https://github.com/aiao-
 readonly id: RxDBEntityId;
 ```
 
-Defined in: [rxio/src/entity/entity-permissions.ts:149](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-permissions.ts#L149)
+Defined in: [rxio/src/entity/entity-permissions.ts:149](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-permissions.ts#L149)
 
 被拒的行
 
@@ -48,7 +48,7 @@ Defined in: [rxio/src/entity/entity-permissions.ts:149](https://github.com/aiao-
 readonly namespace: string;
 ```
 
-Defined in: [rxio/src/entity/entity-permissions.ts:126](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-permissions.ts#L126)
+Defined in: [rxio/src/entity/entity-permissions.ts:126](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-permissions.ts#L126)
 
 实体所在命名空间
 
@@ -64,7 +64,7 @@ Defined in: [rxio/src/entity/entity-permissions.ts:126](https://github.com/aiao-
 readonly operation: EntityOperation;
 ```
 
-Defined in: [rxio/src/entity/entity-permissions.ts:130](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-permissions.ts#L130)
+Defined in: [rxio/src/entity/entity-permissions.ts:130](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-permissions.ts#L130)
 
 被拒绝的写操作
 
@@ -80,7 +80,7 @@ Defined in: [rxio/src/entity/entity-permissions.ts:130](https://github.com/aiao-
 readonly reason: PermissionRuleViolationReason;
 ```
 
-Defined in: [rxio/src/entity/entity-permissions.ts:155](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-permissions.ts#L155)
+Defined in: [rxio/src/entity/entity-permissions.ts:155](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-permissions.ts#L155)
 
 被拒的原因
 
@@ -92,7 +92,7 @@ Defined in: [rxio/src/entity/entity-permissions.ts:155](https://github.com/aiao-
 readonly requires: string;
 ```
 
-Defined in: [rxio/src/entity/entity-permissions.ts:153](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-permissions.ts#L153)
+Defined in: [rxio/src/entity/entity-permissions.ts:153](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-permissions.ts#L153)
 
 所需的成员权限
 
@@ -104,6 +104,6 @@ Defined in: [rxio/src/entity/entity-permissions.ts:153](https://github.com/aiao-
 readonly scope: string | null;
 ```
 
-Defined in: [rxio/src/entity/entity-permissions.ts:151](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-permissions.ts#L151)
+Defined in: [rxio/src/entity/entity-permissions.ts:151](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-permissions.ts#L151)
 
 行的作用域键；作用域属性没有值时为 `null`

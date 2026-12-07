@@ -1,6 +1,6 @@
 # WorktreeAsyncStates
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L28)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L28)
 
 检出位入口的各格异步状态。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:28](http
 readonly addState: WorkingTreeCommandState<Worktree>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:38](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L38)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:38](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L38)
 
 `add()` 的状态：建好的可写检出位的登记行
 
@@ -24,7 +24,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:38](http
 readonly attachState: WorkingTreeCommandState<WorktreeView>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L34)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L34)
 
 `attach()` 的状态；**没有 empty**
 
@@ -36,7 +36,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:34](http
 readonly listState: WorkingTreeQueryState<readonly Worktree[]>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L30)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L30)
 
 `list()` 的状态；空即「没有登记着的检出位」
 
@@ -48,7 +48,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:30](http
 readonly mountMainState: WorkingTreeCommandState<void>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L42)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L42)
 
 `mountMain()` 的状态
 
@@ -60,7 +60,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:42](http
 readonly mountState: WorkingTreeCommandState<void>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L40)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:40](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L40)
 
 `mount()` 的状态
 
@@ -72,7 +72,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:40](http
 readonly openState: WorkingTreeCommandState<WorktreeView>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L32)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L32)
 
 `open()` 的状态；**没有 empty**
 
@@ -84,7 +84,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:32](http
 readonly pruneState: WorkingTreeCommandState<readonly string[]>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:36](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L36)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:36](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L36)
 
 `prune()` 的状态；回收零个也是结果，不是 empty
 
@@ -96,7 +96,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:36](http
 readonly releaseState: WorkingTreeCommandState<void>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L44)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L44)
 
 `release()` 的状态
 
@@ -108,7 +108,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:44](http
 readonly removeState: WorkingTreeCommandState<void>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L46)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:46](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L46)
 
 `remove()` 的状态
 
@@ -120,6 +120,6 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:46](http
 readonly renameState: WorkingTreeCommandState<Worktree>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L48)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-commands.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-commands.ts#L48)
 
 `rename()` 的状态：改名之后的登记行

@@ -1,6 +1,6 @@
 # BoardKeyboardColumn
 
-Defined in: [rxio-plugin-board/src/keyboard.ts:25](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/keyboard.ts#L25)
+Defined in: [rxio-plugin-board/src/keyboard.ts:25](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/keyboard.ts#L25)
 
 键盘移动的列：完整任务序列 + 可见序列（筛选隐藏的卡片只在完整序列里）。
 
@@ -16,7 +16,7 @@ Defined in: [rxio-plugin-board/src/keyboard.ts:25](https://github.com/aiao-io/rx
 readonly columnId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rxio-plugin-board/src/drop-resolution.ts:139](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/drop-resolution.ts#L139)
+Defined in: [rxio-plugin-board/src/drop-resolution.ts:139](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/drop-resolution.ts#L139)
 
 #### Inherited from
 
@@ -30,7 +30,7 @@ Defined in: [rxio-plugin-board/src/drop-resolution.ts:139](https://github.com/ai
 readonly taskIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [rxio-plugin-board/src/drop-resolution.ts:140](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/drop-resolution.ts#L140)
+Defined in: [rxio-plugin-board/src/drop-resolution.ts:140](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/drop-resolution.ts#L140)
 
 #### Inherited from
 
@@ -44,4 +44,4 @@ Defined in: [rxio-plugin-board/src/drop-resolution.ts:140](https://github.com/ai
 readonly visibleIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [rxio-plugin-board/src/keyboard.ts:26](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/keyboard.ts#L26)
+Defined in: [rxio-plugin-board/src/keyboard.ts:26](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/keyboard.ts#L26)

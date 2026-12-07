@@ -4,7 +4,7 @@
 function getSyncType(metadata, globalSync?): RepositorySyncType;
 ```
 
-Defined in: [rxio/src/sync-contract/sync-type-utils.ts:84](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/sync-type-utils.ts#L84)
+Defined in: [rxio/src/sync-contract/sync-type-utils.ts:84](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/sync-type-utils.ts#L84)
 
 从 EntityMetadata 获取同步类型
 

@@ -4,7 +4,7 @@
 type BuildRuleGroupFn = (rg, fam, em?, ad?, queryParams?, scope?) => string;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/query/query\_sql.utils.ts:583](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/query/query_sql.utils.ts#L583)
+Defined in: [rxio-adapter-sqlite-core/src/query/query\_sql.utils.ts:583](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/query/query_sql.utils.ts#L583)
 
 `buildRuleGroup` 的函数形态：EXISTS 子查询递归编译 where 时回调它
 

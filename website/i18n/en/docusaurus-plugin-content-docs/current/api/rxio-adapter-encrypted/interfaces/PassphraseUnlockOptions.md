@@ -1,6 +1,6 @@
 # PassphraseUnlockOptions
 
-Defined in: [rxio-adapter-encrypted/src/keyring.ts:65](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/keyring.ts#L65)
+Defined in: [rxio-adapter-encrypted/src/keyring.ts:65](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/keyring.ts#L65)
 
 通过 PBKDF2 passphrase 派生并校验持久化 keyring 的解锁参数。
 
@@ -16,7 +16,7 @@ Defined in: [rxio-adapter-encrypted/src/keyring.ts:65](https://github.com/aiao-i
 idleTimeoutMs?: number;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/keyring.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/keyring.ts#L60)
+Defined in: [rxio-adapter-encrypted/src/keyring.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/keyring.ts#L60)
 
 #### Inherited from
 
@@ -30,7 +30,7 @@ Defined in: [rxio-adapter-encrypted/src/keyring.ts:60](https://github.com/aiao-i
 legacyEnvelopePolicy?: LegacyEnvelopePolicy;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/keyring.ts:61](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/keyring.ts#L61)
+Defined in: [rxio-adapter-encrypted/src/keyring.ts:61](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/keyring.ts#L61)
 
 #### Inherited from
 
@@ -44,4 +44,4 @@ Defined in: [rxio-adapter-encrypted/src/keyring.ts:61](https://github.com/aiao-i
 passphrase: string;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/keyring.ts:66](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/keyring.ts#L66)
+Defined in: [rxio-adapter-encrypted/src/keyring.ts:66](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/keyring.ts#L66)

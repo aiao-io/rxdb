@@ -4,7 +4,7 @@
 function exclusionRangeExpressionPG(range): string;
 ```
 
-Defined in: [rxio/src/entity/exclusion-constraint.ts:230](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/exclusion-constraint.ts#L230)
+Defined in: [rxio/src/entity/exclusion-constraint.ts:230](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/exclusion-constraint.ts#L230)
 
 PG 侧一维区间的 `EXCLUDE` 元素表达式。
 

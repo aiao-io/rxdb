@@ -1,6 +1,6 @@
 # P2PDownloadOptions
 
-Defined in: [rxio-plugin-p2p/src/fallback.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/fallback.ts#L23)
+Defined in: [rxio-plugin-p2p/src/fallback.ts:23](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/fallback.ts#L23)
 
 P2P 选路的输入。服务器只在没有可用 peer 或 P2P 可重试地失败时被调用。
 
@@ -12,7 +12,7 @@ P2P 选路的输入。服务器只在没有可用 peer 或 P2P 可重试地失�
 readonly completedChunks?: Iterable<number, any, any>;
 ```
 
-Defined in: [rxio-plugin-p2p/src/fallback.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/fallback.ts#L39)
+Defined in: [rxio-plugin-p2p/src/fallback.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/fallback.ts#L39)
 
 上次已完成的块；要求提供 `readChunk`。
 
@@ -24,7 +24,7 @@ Defined in: [rxio-plugin-p2p/src/fallback.ts:39](https://github.com/aiao-io/rxio
 readonly concurrency?: number;
 ```
 
-Defined in: [rxio-plugin-p2p/src/fallback.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/fallback.ts#L43)
+Defined in: [rxio-plugin-p2p/src/fallback.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/fallback.ts#L43)
 
 同时在途的块请求数，1～8。
 
@@ -36,7 +36,7 @@ Defined in: [rxio-plugin-p2p/src/fallback.ts:43](https://github.com/aiao-io/rxio
 readonly fallback?: P2PServerFallback;
 ```
 
-Defined in: [rxio-plugin-p2p/src/fallback.ts:29](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/fallback.ts#L29)
+Defined in: [rxio-plugin-p2p/src/fallback.ts:29](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/fallback.ts#L29)
 
 服务器回退下载器；不配置时 P2P 失败直接报错。
 
@@ -48,7 +48,7 @@ Defined in: [rxio-plugin-p2p/src/fallback.ts:29](https://github.com/aiao-io/rxio
 readonly manifest: P2PFileManifest;
 ```
 
-Defined in: [rxio-plugin-p2p/src/fallback.ts:25](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/fallback.ts#L25)
+Defined in: [rxio-plugin-p2p/src/fallback.ts:25](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/fallback.ts#L25)
 
 请求方信任的清单。
 
@@ -60,7 +60,7 @@ Defined in: [rxio-plugin-p2p/src/fallback.ts:25](https://github.com/aiao-io/rxio
 readonly onProgress?: (progress) => void;
 ```
 
-Defined in: [rxio-plugin-p2p/src/fallback.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/fallback.ts#L45)
+Defined in: [rxio-plugin-p2p/src/fallback.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/fallback.ts#L45)
 
 本地进度事件，`route` 标明当前走 P2P 还是服务器。
 
@@ -87,7 +87,7 @@ Defined in: [rxio-plugin-p2p/src/fallback.ts:45](https://github.com/aiao-io/rxio
 readonly readChunk?: (index) => Promise<Uint8Array<ArrayBufferLike>>;
 ```
 
-Defined in: [rxio-plugin-p2p/src/fallback.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/fallback.ts#L37)
+Defined in: [rxio-plugin-p2p/src/fallback.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/fallback.ts#L37)
 
 读回已落盘的块：续传、回退时跳过已校验的块，并复核落盘结果。
 
@@ -109,7 +109,7 @@ Defined in: [rxio-plugin-p2p/src/fallback.ts:37](https://github.com/aiao-io/rxio
 readonly requestTimeoutMs?: number;
 ```
 
-Defined in: [rxio-plugin-p2p/src/fallback.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/fallback.ts#L41)
+Defined in: [rxio-plugin-p2p/src/fallback.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/fallback.ts#L41)
 
 单次块请求超时（毫秒）。
 
@@ -121,7 +121,7 @@ Defined in: [rxio-plugin-p2p/src/fallback.ts:41](https://github.com/aiao-io/rxio
 readonly signal?: AbortSignal;
 ```
 
-Defined in: [rxio-plugin-p2p/src/fallback.ts:33](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/fallback.ts#L33)
+Defined in: [rxio-plugin-p2p/src/fallback.ts:33](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/fallback.ts#L33)
 
 取消整个下载。
 
@@ -133,7 +133,7 @@ Defined in: [rxio-plugin-p2p/src/fallback.ts:33](https://github.com/aiao-io/rxio
 readonly sources: readonly P2PChunkSource[];
 ```
 
-Defined in: [rxio-plugin-p2p/src/fallback.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/fallback.ts#L27)
+Defined in: [rxio-plugin-p2p/src/fallback.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/fallback.ts#L27)
 
 已认证的持有 peer；为空时直接走服务器。
 
@@ -145,7 +145,7 @@ Defined in: [rxio-plugin-p2p/src/fallback.ts:27](https://github.com/aiao-io/rxio
 readonly token?: string;
 ```
 
-Defined in: [rxio-plugin-p2p/src/fallback.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/fallback.ts#L31)
+Defined in: [rxio-plugin-p2p/src/fallback.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/fallback.ts#L31)
 
 服务器下载使用的认证凭据。
 
@@ -157,7 +157,7 @@ Defined in: [rxio-plugin-p2p/src/fallback.ts:31](https://github.com/aiao-io/rxio
 readonly writeChunk: (index, bytes) => Promise<void>;
 ```
 
-Defined in: [rxio-plugin-p2p/src/fallback.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/fallback.ts#L35)
+Defined in: [rxio-plugin-p2p/src/fallback.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/fallback.ts#L35)
 
 落盘一个已校验的块。
 

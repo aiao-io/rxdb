@@ -1,6 +1,6 @@
 # MiniProgramAlipayApi
 
-Defined in: [rxio-adapter-miniprogram/src/hosts/alipay-api.ts:33](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/hosts/alipay-api.ts#L33)
+Defined in: [rxio-adapter-miniprogram/src/hosts/alipay-api.ts:33](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/hosts/alipay-api.ts#L33)
 
 支付宝宿主需要的全局 `my` 成员。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-adapter-miniprogram/src/hosts/alipay-api.ts:33](https://github
 readonly env?: object;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/hosts/alipay-api.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/hosts/alipay-api.ts#L34)
+Defined in: [rxio-adapter-miniprogram/src/hosts/alipay-api.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/hosts/alipay-api.ts#L34)
 
 #### USER\_DATA\_PATH?
 
@@ -28,7 +28,7 @@ readonly USER_DATA_PATH?: string;
 arrayBufferToBase64(buffer): string;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/hosts/alipay-api.ts:36](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/hosts/alipay-api.ts#L36)
+Defined in: [rxio-adapter-miniprogram/src/hosts/alipay-api.ts:36](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/hosts/alipay-api.ts#L36)
 
 #### Parameters
 
@@ -48,7 +48,7 @@ Defined in: [rxio-adapter-miniprogram/src/hosts/alipay-api.ts:36](https://github
 base64ToArrayBuffer(base64): ArrayBuffer;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/hosts/alipay-api.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/hosts/alipay-api.ts#L37)
+Defined in: [rxio-adapter-miniprogram/src/hosts/alipay-api.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/hosts/alipay-api.ts#L37)
 
 #### Parameters
 
@@ -68,7 +68,7 @@ Defined in: [rxio-adapter-miniprogram/src/hosts/alipay-api.ts:37](https://github
 getFileSystemManager(): MiniProgramAlipayRawFileSystem;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/hosts/alipay-api.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/hosts/alipay-api.ts#L35)
+Defined in: [rxio-adapter-miniprogram/src/hosts/alipay-api.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/hosts/alipay-api.ts#L35)
 
 #### Returns
 

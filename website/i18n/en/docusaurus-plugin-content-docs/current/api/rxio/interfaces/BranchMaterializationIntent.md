@@ -1,6 +1,6 @@
 # BranchMaterializationIntent
 
-Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:24](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/branch-materialization-source.ts#L24)
+Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:24](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/branch-materialization-source.ts#L24)
 
 一次物化的意图：拉到哪为止、拉哪些东西。
 
@@ -19,7 +19,7 @@ Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:24](https:/
 readonly frozenRemoteWatermark: Record<string, unknown>;
 ```
 
-Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:26](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/branch-materialization-source.ts#L26)
+Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:26](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/branch-materialization-source.ts#L26)
 
 本次冻结的终止水位；形状由来源方定，工作树只做键序无关的比对
 
@@ -31,6 +31,6 @@ Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:26](https:/
 readonly syncScope: readonly string[];
 ```
 
-Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:29](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/branch-materialization-source.ts#L29)
+Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:29](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/branch-materialization-source.ts#L29)
 
 本次要物化的完整 sync scope（`namespace:entity`），顺序即分页顺序

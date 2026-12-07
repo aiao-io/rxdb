@@ -1,6 +1,6 @@
 # CommitConflict
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:53](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/commit-conflict.ts#L53)
+Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:53](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/commit-conflict.ts#L53)
 
 一次被拒的提交 / 丢弃给出的类型化诊断（contracts/core-api.md §4.1）。
 
@@ -21,7 +21,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:53](ht
 readonly actual: number;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:61](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/commit-conflict.ts#L61)
+Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:61](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/commit-conflict.ts#L61)
 
 事务里读到的当前值
 
@@ -33,7 +33,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:61](ht
 readonly branchId: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:64](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/commit-conflict.ts#L64)
+Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:64](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/commit-conflict.ts#L64)
 
 **当前** active 分支 id；与捕获的分支不同时，这就是调用方认错分支的证据
 
@@ -45,7 +45,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:64](ht
 readonly expected: number;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/commit-conflict.ts#L58)
+Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/commit-conflict.ts#L58)
 
 调用方捕获的值
 
@@ -57,6 +57,6 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:58](ht
 readonly kind: CommitConflictKind;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/commit-conflict.ts#L55)
+Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/commit-conflict.ts#L55)
 
 哪一次比较没通过；见 [CommitConflictKind](/api/rxio-plugin-working-tree/type-aliases/CommitConflictKind.md)

@@ -1,6 +1,6 @@
 # RemoteEntityInvalidatedEvent
 
-Defined in: [rxio/src/rxio-events.ts:643](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L643)
+Defined in: [rxio/src/rxio-events.ts:643](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L643)
 
 远端实体失效事件（US-023）。
 
@@ -18,7 +18,7 @@ Defined in: [rxio/src/rxio-events.ts:643](https://github.com/aiao-io/rxio/blob/1
 new RemoteEntityInvalidatedEvent(namespace, entity): RemoteEntityInvalidatedEvent;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:646](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L646)
+Defined in: [rxio/src/rxio-events.ts:646](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L646)
 
 #### Parameters
 
@@ -39,7 +39,7 @@ Defined in: [rxio/src/rxio-events.ts:646](https://github.com/aiao-io/rxio/blob/1
 readonly entity: string;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:650](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L650)
+Defined in: [rxio/src/rxio-events.ts:650](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L650)
 
 实体名称
 
@@ -51,7 +51,7 @@ Defined in: [rxio/src/rxio-events.ts:650](https://github.com/aiao-io/rxio/blob/1
 readonly namespace: string;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:648](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L648)
+Defined in: [rxio/src/rxio-events.ts:648](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L648)
 
 命名空间
 
@@ -63,4 +63,4 @@ Defined in: [rxio/src/rxio-events.ts:648](https://github.com/aiao-io/rxio/blob/1
 readonly type: "REMOTE_ENTITY_INVALIDATED" = REMOTE_ENTITY_INVALIDATED_EVENT;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:644](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L644)
+Defined in: [rxio/src/rxio-events.ts:644](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L644)

@@ -24,7 +24,7 @@ type WorktreeHeldBranchWhere =
     };
 ```
 
-Defined in: [rxio/src/system/worktree-table-set.ts:67](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/worktree-table-set.ts#L67)
+Defined in: [rxio/src/system/worktree-table-set.ts:67](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/worktree-table-set.ts#L67)
 
 [WorktreeTableSet.heldBranchWhere](/api/rxio/classes/WorktreeTableSet.md#heldbranchwhere) 的形状：只有一条规则的条件组
 

@@ -4,7 +4,7 @@
 function openOpfsWithRetry<T>(open, options): Promise<T>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/opfs-open-retry.ts:56](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/opfs-open-retry.ts#L56)
+Defined in: [rxio-adapter-sqlite-core/src/opfs-open-retry.ts:56](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/opfs-open-retry.ts#L56)
 
 打开 OPFS 库；打开失败码为 `SQLITE_CANTOPEN`、或新建 VFS 时撞上没关的临时句柄时，按退避序列重试。
 

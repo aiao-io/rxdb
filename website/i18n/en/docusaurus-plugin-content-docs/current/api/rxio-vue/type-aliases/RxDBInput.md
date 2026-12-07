@@ -8,7 +8,7 @@ sidebar_label: 'RxDBInput⟨T⟩'
 type RxDBInput<T> = RxDBSource<T> | Ref<T | undefined> | undefined;
 ```
 
-Defined in: [rxio-vue/src/rxio-vue.ts:33](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-vue/src/rxio-vue.ts#L33)
+Defined in: [rxio-vue/src/rxio-vue.ts:33](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-vue/src/rxio-vue.ts#L33)
 
 `provideRxDB` 接受的数据库形态（Vue 超集）。
 

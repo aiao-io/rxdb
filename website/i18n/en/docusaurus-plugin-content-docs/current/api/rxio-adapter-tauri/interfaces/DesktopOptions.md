@@ -1,6 +1,6 @@
 # DesktopOptions
 
-Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:13](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts#L13)
+Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:13](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts#L13)
 
 桌面适配器选项。
 
@@ -17,7 +17,7 @@ Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.t
 batchTimeout?: number;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:38](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts#L38)
+Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:38](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts#L38)
 
 变更事件的防抖窗口（毫秒），省略时用 host 的默认值。
 
@@ -34,7 +34,7 @@ Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.t
 databaseName?: string;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts#L30)
+Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts#L30)
 
 覆盖逻辑数据库名。
 
@@ -52,7 +52,7 @@ Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.t
 repositories?: Record<string, AdapterRepositoryConstructor<RxDBAdapterSqliteBase>>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/dist/sqlite-core.types.d.ts:92](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/sqlite-core.types.d.ts#L92)
+Defined in: [rxio-adapter-sqlite-core/dist/sqlite-core.types.d.ts:92](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/sqlite-core.types.d.ts#L92)
 
 #### Inherited from
 
@@ -66,7 +66,7 @@ Defined in: [rxio-adapter-sqlite-core/dist/sqlite-core.types.d.ts:92](https://gi
 transport?: DesktopHostTransport;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:21](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts#L21)
+Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts:21](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-options.interface.d.ts#L21)
 
 与 host 通信的传输层。
 

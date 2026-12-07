@@ -4,7 +4,7 @@
 function get_switch_version_actions(changes, isPatch, actions?): SwitchVersionActions;
 ```
 
-Defined in: [rxio-plugin-history/src/switch-branch-actions.ts:247](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/switch-branch-actions.ts#L247)
+Defined in: [rxio-plugin-history/src/switch-branch-actions.ts:254](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/switch-branch-actions.ts#L254)
 
 **`Internal`**
 

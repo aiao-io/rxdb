@@ -1,6 +1,6 @@
 # WorkingTreeWritePrimitiveSignature
 
-Defined in: [rxio/dist/capture/capture-mount-points.d.ts:16](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/capture/capture-mount-points.d.ts#L16)
+Defined in: [rxio/dist/capture/capture-mount-points.d.ts:16](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/capture/capture-mount-points.d.ts#L16)
 
 一个写原语的签名身份
 
@@ -28,7 +28,7 @@ Defined in: [rxio/dist/capture/capture-mount-points.d.ts:16](https://github.com/
 readonly host: string;
 ```
 
-Defined in: [rxio/dist/capture/capture-mount-points.d.ts:18](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/capture/capture-mount-points.d.ts#L18)
+Defined in: [rxio/dist/capture/capture-mount-points.d.ts:18](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/capture/capture-mount-points.d.ts#L18)
 
 声明该方法的抽象基类名
 
@@ -40,7 +40,7 @@ Defined in: [rxio/dist/capture/capture-mount-points.d.ts:18](https://github.com/
 readonly method: string;
 ```
 
-Defined in: [rxio/dist/capture/capture-mount-points.d.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/capture/capture-mount-points.d.ts#L20)
+Defined in: [rxio/dist/capture/capture-mount-points.d.ts:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/capture/capture-mount-points.d.ts#L20)
 
 方法名
 
@@ -52,6 +52,6 @@ Defined in: [rxio/dist/capture/capture-mount-points.d.ts:20](https://github.com/
 readonly parameters: readonly string[];
 ```
 
-Defined in: [rxio/dist/capture/capture-mount-points.d.ts:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/capture/capture-mount-points.d.ts#L22)
+Defined in: [rxio/dist/capture/capture-mount-points.d.ts:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/capture/capture-mount-points.d.ts#L22)
 
 形参名，按声明顺序；可选标记与类型不参与

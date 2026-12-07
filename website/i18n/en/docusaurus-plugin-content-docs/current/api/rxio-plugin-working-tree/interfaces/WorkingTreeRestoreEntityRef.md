@@ -1,6 +1,6 @@
 # WorkingTreeRestoreEntityRef
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:70](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L70)
+Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:70](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L70)
 
 一行的三段身份：命名空间、实体名、实体主键。
 
@@ -18,7 +18,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:70](h
 readonly entity: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:75](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L75)
+Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:75](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L75)
 
 目标实体名
 
@@ -30,7 +30,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:75](h
 readonly entityId: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:78](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L78)
+Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:78](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L78)
 
 目标行的主键值
 
@@ -42,6 +42,6 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:78](h
 readonly namespace: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:72](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L72)
+Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:72](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L72)
 
 目标实体所在的命名空间

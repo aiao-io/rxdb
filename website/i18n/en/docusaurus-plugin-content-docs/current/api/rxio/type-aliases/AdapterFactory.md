@@ -4,7 +4,7 @@
 type AdapterFactory = (rxDB) => Promise<IRxDBAdapter> | IRxDBAdapter;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:1217](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1217)
+Defined in: [rxio/src/rxio-adapter.ts:1217](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1217)
 
 适配器工厂：`RxDB.adapter()` 登记的就是它，而不是已经建好的适配器实例
 

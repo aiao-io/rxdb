@@ -1,6 +1,6 @@
 # EntityLocalRemovedEvent
 
-Defined in: [rxio/src/rxio-events.ts:361](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L361)
+Defined in: [rxio/src/rxio-events.ts:361](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L361)
 
 本地实体删除成功事件
 
@@ -14,7 +14,7 @@ Defined in: [rxio/src/rxio-events.ts:361](https://github.com/aiao-io/rxio/blob/1
 new EntityLocalRemovedEvent(entities): EntityLocalRemovedEvent;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:363](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L363)
+Defined in: [rxio/src/rxio-events.ts:363](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L363)
 
 #### Parameters
 
@@ -34,7 +34,7 @@ Defined in: [rxio/src/rxio-events.ts:363](https://github.com/aiao-io/rxio/blob/1
 readonly entities: RxDBEntityLocalRemovedEventData<EntityType>[];
 ```
 
-Defined in: [rxio/src/rxio-events.ts:363](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L363)
+Defined in: [rxio/src/rxio-events.ts:363](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L363)
 
 ---
 
@@ -44,4 +44,4 @@ Defined in: [rxio/src/rxio-events.ts:363](https://github.com/aiao-io/rxio/blob/1
 type: 'ENTITY_LOCAL_REMOVE' = ENTITY_LOCAL_REMOVE_EVENT;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:362](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L362)
+Defined in: [rxio/src/rxio-events.ts:362](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L362)

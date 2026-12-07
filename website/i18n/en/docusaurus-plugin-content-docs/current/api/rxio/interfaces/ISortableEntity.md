@@ -1,6 +1,6 @@
 # ISortableEntity
 
-Defined in: [rxio/src/sortable/sortable.interface.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sortable/sortable.interface.ts#L60)
+Defined in: [rxio/src/sortable/sortable.interface.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sortable/sortable.interface.ts#L60)
 
 可手动排序实体的形状
 
@@ -25,6 +25,6 @@ class Category extends EntityBase implements ISortableEntity {
 sortOrder: string;
 ```
 
-Defined in: [rxio/src/sortable/sortable.interface.ts:62](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sortable/sortable.interface.ts#L62)
+Defined in: [rxio/src/sortable/sortable.interface.ts:62](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sortable/sortable.interface.ts#L62)
 
 排序键，非空

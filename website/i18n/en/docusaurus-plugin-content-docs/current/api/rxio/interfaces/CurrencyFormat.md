@@ -1,6 +1,6 @@
 # CurrencyFormat
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:86](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L86)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:86](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L86)
 
 货币。`currency` 只校验 ISO 4217 的代码形状 `/^[A-Z]{3}$/`，不内置货币分配表。
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:86](https://github.com
 currency: string;
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:88](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L88)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:88](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L88)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:88](https://github.com
 kind: 'currency';
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:87](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L87)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:87](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L87)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:87](https://github.com
 max?: number;
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:90](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L90)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:90](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L90)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:90](https://github.com
 min?: number;
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:89](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L89)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:89](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L89)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:89](https://github.com
 step?: number;
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:91](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L91)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:91](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L91)

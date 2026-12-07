@@ -1,6 +1,6 @@
 # EntityFormControllerOptions
 
-Defined in: [rxio-model/src/entity-form/headless.ts:82](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L82)
+Defined in: [rxio-model/src/entity-form/headless.ts:82](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L82)
 
 创建 headless 表单所需的输入。
 
@@ -16,7 +16,7 @@ Defined in: [rxio-model/src/entity-form/headless.ts:82](https://github.com/aiao-
 readonly data?: EntityFormData;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:84](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L84)
+Defined in: [rxio-model/src/entity-form/headless.ts:84](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L84)
 
 ---
 
@@ -26,7 +26,7 @@ Defined in: [rxio-model/src/entity-form/headless.ts:84](https://github.com/aiao-
 readonly entity?: Record<string, unknown>;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:85](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L85)
+Defined in: [rxio-model/src/entity-form/headless.ts:85](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L85)
 
 ---
 
@@ -36,7 +36,7 @@ Defined in: [rxio-model/src/entity-form/headless.ts:85](https://github.com/aiao-
 readonly fields: readonly FormFieldConfig[];
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:83](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L83)
+Defined in: [rxio-model/src/entity-form/headless.ts:83](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L83)
 
 ---
 
@@ -46,7 +46,7 @@ Defined in: [rxio-model/src/entity-form/headless.ts:83](https://github.com/aiao-
 readonly i18n?: ModelI18n;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:87](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L87)
+Defined in: [rxio-model/src/entity-form/headless.ts:87](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L87)
 
 ---
 
@@ -56,7 +56,7 @@ Defined in: [rxio-model/src/entity-form/headless.ts:87](https://github.com/aiao-
 readonly mode?: FormMode;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:86](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L86)
+Defined in: [rxio-model/src/entity-form/headless.ts:86](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L86)
 
 ---
 
@@ -66,4 +66,4 @@ Defined in: [rxio-model/src/entity-form/headless.ts:86](https://github.com/aiao-
 readonly relatedEntityProvider?: RelatedEntityProvider;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:88](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L88)
+Defined in: [rxio-model/src/entity-form/headless.ts:88](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L88)

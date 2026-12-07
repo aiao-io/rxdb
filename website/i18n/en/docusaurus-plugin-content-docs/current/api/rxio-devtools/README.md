@@ -1,6 +1,6 @@
 # rxio-devtools
 
-RxDB 与浏览器 DevTools Extension 之间的开发期连接器。它通过当前页面的 `window.postMessage` 发送事件、数据库摘要、实体查询结果和分支操作结果。
+rxio 与浏览器 DevTools Extension 之间的开发期连接器。它通过当前页面的 `window.postMessage` 发送事件、数据库摘要、实体查询结果和分支操作结果。
 
 ## 只在开发环境启用
 
@@ -18,13 +18,13 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
 ## 生命周期
 
 - `getDevToolsConnector()` 返回页面级 connector 单例。
-- `init(rxdb, getEntityMetadata)` 注册 RxDB 实例、读取实体 metadata、监听 RxDB 事件并发送 `HANDSHAKE`。
+- `init(rxdb, getEntityMetadata)` 注册 rxio 实例、读取实体 metadata、监听 rxio 事件并发送 `HANDSHAKE`。
 - DevTools 返回 `HANDSHAKE_ACK` 后，connector 发送实时事件，并刷新握手前的内存事件缓冲区。
-- 对同一个 RxDB 对象重复 `init()` 是幂等操作，不会重复握手、读取 metadata 或注册监听。
+- 对同一个 rxio 对象重复 `init()` 是幂等操作，不会重复握手、读取 metadata 或注册监听。
 - `init()` 第三个参数可显式补充 `i18n` 与 `mutationPolicy`；同实例只有选项改变时才清理旧会话并重新握手。
-- 当前协议明确只支持一个 RxDB 实例。第二个不同实例会在读取其 metadata、修改映射或注册监听前抛错。
+- 当前协议明确只支持一个 rxio 实例。第二个不同实例会在读取其 metadata、修改映射或注册监听前抛错。
 - `disconnect()` 只断开 connector 通信、清理监听和缓冲区，不调用 `rxdb.disconnectAll()`。
-- `DISCONNECT_RXDB` 或 `window.__AIAO_RXIO_DEVTOOLS__.disconnectRxdb()` 会请求关闭 RxDB：
+- `DISCONNECT_RXDB` 或 `window.__AIAO_RXIO_DEVTOOLS__.disconnectRxdb()` 会请求关闭 rxio：
   - `graceful`：`disconnectAll()` 成功，随后清理实例和监听；
   - `forced`：graceful 失败，但本地 Worker 终止或 SharedWorker port 关闭成功，随后清理；
   - `failed`：关闭、超时或强制释放失败，保留实例、监听和全局 helper，允许重试；
@@ -64,7 +64,7 @@ connector 只接受：
 
 ### 危险命令
 
-- `DISCONNECT_RXDB`：关闭当前 RxDB 实例；
+- `DISCONNECT_RXDB`：关闭当前 rxio 实例；
 - `QUERY_ENTITY`：读取指定实体，`limit` 仅允许缺省或 `1..1000` 的安全整数；
 - `SWITCH_BRANCH`：切换分支；
 - `CREATE_BRANCH`：创建分支；
@@ -108,7 +108,7 @@ type DevToolsBinaryValue = {
 
 ## Fileoverview
 
-RxDB DevTools 集成包 —— 页面侧连接器与 `window.postMessage` 线协议。
+rxio DevTools 集成包 —— 页面侧连接器与 `window.postMessage` 线协议。
 
 ## Remarks
 
@@ -121,7 +121,7 @@ DevTools 扩展与本包共用这一套定义，任何一侧自己重写协议�
 
 | Class                                                                | Description                                             |
 | -------------------------------------------------------------------- | ------------------------------------------------------- |
-| [DevToolsConnector](/api/rxio-devtools/classes/DevToolsConnector.md) | RxDB DevTools 连接器。                                  |
+| [DevToolsConnector](/api/rxio-devtools/classes/DevToolsConnector.md) | rxio DevTools 连接器。                                  |
 | [EventBuffer](/api/rxio-devtools/classes/EventBuffer.md)             | 事件缓冲区 在 DevTools 断开连接时缓存事件，重连后 flush |
 | [SequenceGenerator](/api/rxio-devtools/classes/SequenceGenerator.md) | 序列号生成器类 生成单调递增的序列号，用于事件排序       |
 
@@ -176,7 +176,7 @@ DevTools 扩展与本包共用这一套定义，任何一侧自己重写协议�
 | [DevToolsNativeSnapshotPorts](/api/rxio-devtools/interfaces/DevToolsNativeSnapshotPorts.md)             | 原生快照来源的构造端口。                                                                                                                               |
 | [DevToolsOpfsFilesProvider](/api/rxio-devtools/interfaces/DevToolsOpfsFilesProvider.md)                 | OPFS `files` provider；额外暴露与 transferId 绑定的 sink 工厂。                                                                                        |
 | [DevToolsOpfsFilesProviderPorts](/api/rxio-devtools/interfaces/DevToolsOpfsFilesProviderPorts.md)       | OPFS provider 的构造端口。                                                                                                                             |
-| [DevToolsOptions](/api/rxio-devtools/interfaces/DevToolsOptions.md)                                     | RxDB DevTools 配置选项。                                                                                                                               |
+| [DevToolsOptions](/api/rxio-devtools/interfaces/DevToolsOptions.md)                                     | rxio DevTools 配置选项。                                                                                                                               |
 | [DevToolsPanelDownloadRequest](/api/rxio-devtools/interfaces/DevToolsPanelDownloadRequest.md)           | 一次下载调用的入参。                                                                                                                                   |
 | [DevToolsPanelEndpoint](/api/rxio-devtools/interfaces/DevToolsPanelEndpoint.md)                         | panel 数据面客户端。                                                                                                                                   |
 | [DevToolsPanelEndpointPorts](/api/rxio-devtools/interfaces/DevToolsPanelEndpointPorts.md)               | panel 数据面客户端的构造端口。                                                                                                                         |
@@ -232,7 +232,7 @@ DevTools 扩展与本包共用这一套定义，任何一侧自己重写协议�
 
 | Type Alias                                                                                                    | Description                                                                                                |
 | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| [AnyDevToolsMessage](/api/rxio-devtools/type-aliases/AnyDevToolsMessage.md)                                   | 所有合法 RxDB DevTools 消息。                                                                              |
+| [AnyDevToolsMessage](/api/rxio-devtools/type-aliases/AnyDevToolsMessage.md)                                   | 所有合法 rxio DevTools 消息。                                                                              |
 | [DevToolsAuthorization](/api/rxio-devtools/type-aliases/DevToolsAuthorization.md)                             | 授权结论。                                                                                                 |
 | [DevToolsCancelTimer](/api/rxio-devtools/type-aliases/DevToolsCancelTimer.md)                                 | 取消一个已登记的定时任务。                                                                                 |
 | [DevToolsCapability](/api/rxio-devtools/type-aliases/DevToolsCapability.md)                                   | 页面授予 DevTools 的命令能力档位。                                                                         |
@@ -271,9 +271,9 @@ DevTools 扩展与本包共用这一套定义，任何一侧自己重写协议�
 | [DisconnectMessage](/api/rxio-devtools/type-aliases/DisconnectMessage.md)                                     | 页面或 DevTools 发起的通信断开消息。                                                                       |
 | [DisconnectStatus](/api/rxio-devtools/type-aliases/DisconnectStatus.md)                                       | RxDB 断开结果状态。                                                                                        |
 | [GetEntityMetadataFn](/api/rxio-devtools/type-aliases/GetEntityMetadataFn.md)                                 | 实体元数据读取函数。                                                                                       |
-| [MessageDirection](/api/rxio-devtools/type-aliases/MessageDirection.md)                                       | RxDB DevTools 消息方向。                                                                                   |
+| [MessageDirection](/api/rxio-devtools/type-aliases/MessageDirection.md)                                       | rxio DevTools 消息方向。                                                                                   |
 | [MessageOfType](/api/rxio-devtools/type-aliases/MessageOfType.md)                                             | 按消息类型取出对应的消息定义。                                                                             |
-| [MessageType](/api/rxio-devtools/type-aliases/MessageType.md)                                                 | RxDB DevTools 消息类型。                                                                                   |
+| [MessageType](/api/rxio-devtools/type-aliases/MessageType.md)                                                 | rxio DevTools 消息类型。                                                                                   |
 
 ## Variables
 
@@ -323,7 +323,7 @@ DevTools 扩展与本包共用这一套定义，任何一侧自己重写协议�
 | [DEVTOOLS\_V2\_MESSAGE\_DIRECTIONS](/api/rxio-devtools/variables/DEVTOOLS_V2_MESSAGE_DIRECTIONS.md)                       | 每种消息允许的方向；`'both'` 表示双向。                                              |
 | [DEVTOOLS\_V2\_MESSAGE\_TYPES](/api/rxio-devtools/variables/DEVTOOLS_V2_MESSAGE_TYPES.md)                                 | v2 消息类型。                                                                        |
 | [DEVTOOLS\_WIRE\_VERSION](/api/rxio-devtools/variables/DEVTOOLS_WIRE_VERSION.md)                                          | DevTools wire value 契约版本。                                                       |
-| [RXIO\_DEVTOOLS\_MESSAGE](/api/rxio-devtools/variables/RXIO_DEVTOOLS_MESSAGE.md)                                          | RxDB DevTools 消息来源标识符。                                                       |
+| [RXIO\_DEVTOOLS\_MESSAGE](/api/rxio-devtools/variables/RXIO_DEVTOOLS_MESSAGE.md)                                          | rxio DevTools 消息来源标识符。                                                       |
 | [RXIO\_EVENT\_TYPES](/api/rxio-devtools/variables/RXIO_EVENT_TYPES.md)                                                    | 实际订阅的事件类型（RXIO\_EVENT\_SUBSCRIPTIONS 中值为 `true` 的键）。                |
 
 ## Functions
@@ -347,7 +347,7 @@ DevTools 扩展与本包共用这一套定义，任何一侧自己重写协议�
 | [createDevToolsRxdbDatabaseProvider](/api/rxio-devtools/functions/createDevToolsRxdbDatabaseProvider.md)           | 建一个 RxDB `database` provider。                                       |
 | [createDevToolsSnapshotStore](/api/rxio-devtools/functions/createDevToolsSnapshotStore.md)                         | 创建一个 session 级快照仓库。                                           |
 | [createDevToolsV2Message](/api/rxio-devtools/functions/createDevToolsV2Message.md)                                 | 构造一条 v2 消息。                                                      |
-| [createMessage](/api/rxio-devtools/functions/createMessage.md)                                                     | 创建 RxDB DevTools 消息。                                               |
+| [createMessage](/api/rxio-devtools/functions/createMessage.md)                                                     | 创建 rxio DevTools 消息。                                               |
 | [createPanelNegotiation](/api/rxio-devtools/functions/createPanelNegotiation.md)                                   | 创建 panel 侧协商机。                                                   |
 | [createProviderError](/api/rxio-devtools/functions/createProviderError.md)                                         | 按共享的可重试性表构造一个 provider 错误。                              |
 | [createSessionId](/api/rxio-devtools/functions/createSessionId.md)                                                 | 生成 canonical UUID v4 作为 `sessionId`。                               |
@@ -355,7 +355,7 @@ DevTools 扩展与本包共用这一套定义，任何一侧自己重写协议�
 | [createWindowConnectorTransport](/api/rxio-devtools/functions/createWindowConnectorTransport.md)                   | 浏览器实现：window 总线 + MessageChannel 私有端口。                     |
 | [decodeCanonicalBase64](/api/rxio-devtools/functions/decodeCanonicalBase64.md)                                     | 解码 RFC 4648 标准 base64，并要求输入是该字节序列的**规范**编码。       |
 | [encodeCanonicalBase64](/api/rxio-devtools/functions/encodeCanonicalBase64.md)                                     | 把字节序列编码为 RFC 4648 标准 base64（带规范 padding）。               |
-| [getDevToolsConnector](/api/rxio-devtools/functions/getDevToolsConnector.md)                                       | 获取或创建全局 RxDB DevTools 连接器。                                   |
+| [getDevToolsConnector](/api/rxio-devtools/functions/getDevToolsConnector.md)                                       | 获取或创建全局 rxio DevTools 连接器。                                   |
 | [isCanonicalUuidV4](/api/rxio-devtools/functions/isCanonicalUuidV4.md)                                             | 判断值是否为 canonical（小写、带连字符）UUID v4。                       |
 | [isControlPlaneErrorCode](/api/rxio-devtools/functions/isControlPlaneErrorCode.md)                                 | 判断值是否为控制面错误码。                                              |
 | [isDevToolsCapability](/api/rxio-devtools/functions/isDevToolsCapability.md)                                       | 判断值是否为合法的 capability 档位。                                    |
@@ -380,7 +380,7 @@ DevTools 扩展与本包共用这一套定义，任何一侧自己重写协议�
 | [joinLogicalPath](/api/rxio-devtools/functions/joinLogicalPath.md)                                                 | 把已校验的段拼回逻辑路径。                                              |
 | [mapPlatformError](/api/rxio-devtools/functions/mapPlatformError.md)                                               | 把一个平台异常映射成 provider 错误载荷。                                |
 | [parseLogicalPath](/api/rxio-devtools/functions/parseLogicalPath.md)                                               | 把 wire 上的路径切成已校验的段。                                        |
-| [resetDevToolsConnector](/api/rxio-devtools/functions/resetDevToolsConnector.md)                                   | 重置全局 RxDB DevTools 连接器。                                         |
+| [resetDevToolsConnector](/api/rxio-devtools/functions/resetDevToolsConnector.md)                                   | 重置全局 rxio DevTools 连接器。                                         |
 | [resolveBrowserOpfsRoot](/api/rxio-devtools/functions/resolveBrowserOpfsRoot.md)                                   | 探测本页是否具备 OPFS。                                                 |
 | [resolveNegotiatedTransferLimit](/api/rxio-devtools/functions/resolveNegotiatedTransferLimit.md)                   | 协商出实际生效的 transfer 上限。                                        |
 | [satisfiesCapability](/api/rxio-devtools/functions/satisfiesCapability.md)                                         | 判断实际档位是否达到所需档位。                                          |

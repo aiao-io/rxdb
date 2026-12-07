@@ -1,6 +1,6 @@
 # RxDBRepositories
 
-Defined in: [rxio/src/rxio-adapter.ts:1279](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1279)
+Defined in: [rxio/src/rxio-adapter.ts:1279](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1279)
 
 已注册门面仓储的类型注册表
 
@@ -36,4 +36,4 @@ declare module '@aiao/rxio' {
 Repository: typeof Repository;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:1280](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1280)
+Defined in: [rxio/src/rxio-adapter.ts:1280](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1280)

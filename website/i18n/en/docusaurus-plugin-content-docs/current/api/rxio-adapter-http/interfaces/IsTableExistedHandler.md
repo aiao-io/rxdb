@@ -1,6 +1,6 @@
 # IsTableExistedHandler
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:223](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L223)
+Defined in: [rxio-adapter-http/src/http.interface.ts:223](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L223)
 
 `isTableExisted()` 的协议 mapping。
 
@@ -18,7 +18,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:223](https://github.com/aia
 request(ctx): HttpRequestSpec;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:224](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L224)
+Defined in: [rxio-adapter-http/src/http.interface.ts:224](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L224)
 
 #### Parameters
 

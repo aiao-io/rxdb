@@ -1,6 +1,6 @@
 # SyncStateResource
 
-Defined in: [rxio-angular/src/use-sync-state.ts:24](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/use-sync-state.ts#L24)
+Defined in: [rxio-angular/src/use-sync-state.ts:24](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/use-sync-state.ts#L24)
 
 [useSyncState](/api/rxio-angular/functions/useSyncState.md) 的返回值。
 
@@ -20,7 +20,7 @@ Defined in: [rxio-angular/src/use-sync-state.ts:24](https://github.com/aiao-io/r
 readonly lastConflict: Signal<SyncConflict | null>;
 ```
 
-Defined in: [rxio-angular/src/use-sync-state.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/use-sync-state.ts#L34)
+Defined in: [rxio-angular/src/use-sync-state.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/use-sync-state.ts#L34)
 
 上一次冲突判定；**不会**被后续成功清空，它是历史事实。
 
@@ -32,7 +32,7 @@ Defined in: [rxio-angular/src/use-sync-state.ts:34](https://github.com/aiao-io/r
 readonly lastError: Signal<Error | null>;
 ```
 
-Defined in: [rxio-angular/src/use-sync-state.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/use-sync-state.ts#L32)
+Defined in: [rxio-angular/src/use-sync-state.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/use-sync-state.ts#L32)
 
 上一次回推失败；成功一轮后清空。
 
@@ -44,7 +44,7 @@ Defined in: [rxio-angular/src/use-sync-state.ts:32](https://github.com/aiao-io/r
 readonly lastRejections: Signal<readonly SyncRejection[]>;
 ```
 
-Defined in: [rxio-angular/src/use-sync-state.ts:36](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/use-sync-state.ts#L36)
+Defined in: [rxio-angular/src/use-sync-state.ts:36](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/use-sync-state.ts#L36)
 
 最近一轮有被拒的推送产生的被拒列表；**不会**被后续成功清空，下一轮有被拒时整体替换。
 
@@ -56,7 +56,7 @@ Defined in: [rxio-angular/src/use-sync-state.ts:36](https://github.com/aiao-io/r
 readonly online: Signal<boolean>;
 ```
 
-Defined in: [rxio-angular/src/use-sync-state.ts:26](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/use-sync-state.ts#L26)
+Defined in: [rxio-angular/src/use-sync-state.ts:26](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/use-sync-state.ts#L26)
 
 远端当前是否可达。
 
@@ -68,7 +68,7 @@ Defined in: [rxio-angular/src/use-sync-state.ts:26](https://github.com/aiao-io/r
 readonly pendingCount: Signal<number>;
 ```
 
-Defined in: [rxio-angular/src/use-sync-state.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/use-sync-state.ts#L28)
+Defined in: [rxio-angular/src/use-sync-state.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/use-sync-state.ts#L28)
 
 两条推送路径合计仍未推到远端的变更数（changelog 待推 + QueryCache 出站）。
 
@@ -80,6 +80,6 @@ Defined in: [rxio-angular/src/use-sync-state.ts:28](https://github.com/aiao-io/r
 readonly syncing: Signal<boolean>;
 ```
 
-Defined in: [rxio-angular/src/use-sync-state.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/use-sync-state.ts#L30)
+Defined in: [rxio-angular/src/use-sync-state.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/use-sync-state.ts#L30)
 
 是否有一轮回推正在进行。

@@ -1,6 +1,6 @@
 # MiniProgramHostCapabilityNames
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L58)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L58)
 
 host 能力在预检与报错里显示的名称，带平台前缀（如 `wx.getFileSystemManager`）。
 
@@ -12,7 +12,7 @@ host 能力在预检与报错里显示的名称，带平台前缀（如 `wx.getF
 readonly fileSystem: string;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L60)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L60)
 
 同步文件系统入口。
 
@@ -24,6 +24,6 @@ Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:60](https://
 readonly userDataPath: string;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:62](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L62)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:62](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L62)
 
 用户数据目录常量。

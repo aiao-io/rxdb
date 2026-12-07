@@ -4,7 +4,7 @@
 function openP2PSession(options): P2PPeerSession;
 ```
 
-Defined in: [rxio-plugin-p2p/src/session/session.ts:749](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/session.ts#L749)
+Defined in: [rxio-plugin-p2p/src/session/session.ts:749](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/session.ts#L749)
 
 在已建立的字节通道上打开会话：双方先交换 hello 并认证对端，之后多个协议在同一条通道上复用。
 

@@ -1,6 +1,6 @@
 # SqliteBackupInput
 
-Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:54](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts#L54)
+Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:54](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts#L54)
 
 备份一次需要的全部上下文。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:54](https://gi
 readonly adapterName: string;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:56](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts#L56)
+Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:56](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts#L56)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:56](https://gi
 readonly client: SqliteBackupExecutor;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:57](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts#L57)
+Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:57](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts#L57)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:57](https://gi
 readonly queue: AsyncQueueExecutor;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:59](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts#L59)
+Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:59](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts#L59)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:59](https://gi
 readonly rxdb: RxDB;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts#L55)
+Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts#L55)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:55](https://gi
 readonly shadowTablesWritable: boolean;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:61](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts#L61)
+Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:61](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts#L61)
 
 同一 adapter 恢复时能否写影子表；不能时含影子表的库在写出任何字节前被拒绝。
 
@@ -64,4 +64,4 @@ Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:61](https://gi
 readonly storage: SqliteSupportedBackupStorage;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts#L58)
+Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/backup/sqlite-backup.ts#L58)

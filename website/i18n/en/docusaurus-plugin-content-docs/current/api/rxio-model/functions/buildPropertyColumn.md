@@ -4,7 +4,7 @@
 function buildPropertyColumn(config): ColumnDefine;
 ```
 
-Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:241](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/columns/column-utils.ts#L241)
+Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:241](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/columns/column-utils.ts#L241)
 
 根据属性类型配置构建 VTable ColumnDefine
 

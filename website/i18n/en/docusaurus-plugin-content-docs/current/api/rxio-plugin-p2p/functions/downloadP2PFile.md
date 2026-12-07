@@ -4,7 +4,7 @@
 function downloadP2PFile(options): Promise<P2PTransferResult>;
 ```
 
-Defined in: [rxio-plugin-p2p/src/fallback.ts:203](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/fallback.ts#L203)
+Defined in: [rxio-plugin-p2p/src/fallback.ts:203](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/fallback.ts#L203)
 
 先尝试 peer；没有 peer 或 P2P 可重试地失败时显式走服务器回退。
 

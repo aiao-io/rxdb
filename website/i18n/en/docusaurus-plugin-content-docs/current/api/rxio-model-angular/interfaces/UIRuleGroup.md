@@ -1,6 +1,6 @@
 # UIRuleGroup
 
-Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.component.ts:10](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-angular/src/query-builder/query-group/query-group.component.ts#L10)
+Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.component.ts:10](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-angular/src/query-builder/query-group/query-group.component.ts#L10)
 
 UI 规则组（宽松类型）
 
@@ -12,7 +12,7 @@ UI 规则组（宽松类型）
 combinator: 'and' | 'or';
 ```
 
-Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.component.ts:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-angular/src/query-builder/query-group/query-group.component.ts#L12)
+Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.component.ts:12](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-angular/src/query-builder/query-group/query-group.component.ts#L12)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.compon
 id: string;
 ```
 
-Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.component.ts:11](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-angular/src/query-builder/query-group/query-group.component.ts#L11)
+Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.component.ts:11](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-angular/src/query-builder/query-group/query-group.component.ts#L11)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.compon
 rules: (UIRule | UIRuleGroup)[];
 ```
 
-Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.component.ts:13](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-angular/src/query-builder/query-group/query-group.component.ts#L13)
+Defined in: [rxio-model-angular/src/query-builder/query-group/query-group.component.ts:13](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-angular/src/query-builder/query-group/query-group.component.ts#L13)

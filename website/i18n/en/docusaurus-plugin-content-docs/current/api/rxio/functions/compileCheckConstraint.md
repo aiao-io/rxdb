@@ -4,7 +4,7 @@
 function compileCheckConstraint(metadata, check): CompiledCheckConstraint;
 ```
 
-Defined in: [rxio/src/entity/check-constraint.ts:468](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/check-constraint.ts#L468)
+Defined in: [rxio/src/entity/check-constraint.ts:468](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/check-constraint.ts#L468)
 
 编译实体级 CHECK。
 

@@ -4,7 +4,7 @@
 function encodeRxDBChangePatch(metadata, patch, resolveEntityMetadata?): Record<string, unknown> | null;
 ```
 
-Defined in: [rxio/src/system/change-codec.ts:302](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/change-codec.ts#L302)
+Defined in: [rxio/src/system/change-codec.ts:302](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/change-codec.ts#L302)
 
 把实体的字段变更包（`patch`）按列类型重新编码，让它在落盘 / 跨网络时仍是合法 JSON。
 

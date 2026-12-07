@@ -1,6 +1,6 @@
 # BoardSearchSource
 
-Defined in: [rxio-plugin-board/src/search/board-search-source.ts:79](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/search/board-search-source.ts#L79)
+Defined in: [rxio-plugin-board/src/search/board-search-source.ts:79](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/search/board-search-source.ts#L79)
 
 板级搜索源：符合 [SearchSourceLike](/api/rxio-plugin-search/interfaces/SearchSourceLike.md)，三端绑定消费同一实现。
 上游全文源由宿主注入（插件实例），未安装或 adapter 不支持由宿主在入口禁用
@@ -23,7 +23,7 @@ new BoardSearchSource(
 ): BoardSearchSource;
 ```
 
-Defined in: [rxio-plugin-board/src/search/board-search-source.ts:80](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/search/board-search-source.ts#L80)
+Defined in: [rxio-plugin-board/src/search/board-search-source.ts:80](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/search/board-search-source.ts#L80)
 
 #### Parameters
 
@@ -46,7 +46,7 @@ Defined in: [rxio-plugin-board/src/search/board-search-source.ts:80](https://git
 search(query): SearchHandle;
 ```
 
-Defined in: [rxio-plugin-board/src/search/board-search-source.ts:87](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/search/board-search-source.ts#L87)
+Defined in: [rxio-plugin-board/src/search/board-search-source.ts:87](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/search/board-search-source.ts#L87)
 
 #### Parameters
 

@@ -1,6 +1,6 @@
 # I18nBinding
 
-Defined in: [rxio-i18n-react/src/use-i18n.tsx:8](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-i18n-react/src/use-i18n.tsx#L8)
+Defined in: [rxio-i18n-react/src/use-i18n.tsx:8](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-i18n-react/src/use-i18n.tsx#L8)
 
 React 状态驱动的国际化绑定。
 
@@ -22,7 +22,7 @@ React 状态驱动的国际化绑定。
 readonly availableLocales: string[];
 ```
 
-Defined in: [rxio-i18n-react/src/use-i18n.tsx:15](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-i18n-react/src/use-i18n.tsx#L15)
+Defined in: [rxio-i18n-react/src/use-i18n.tsx:15](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-i18n-react/src/use-i18n.tsx#L15)
 
 已注册目录的语言集合。
 
@@ -34,7 +34,7 @@ Defined in: [rxio-i18n-react/src/use-i18n.tsx:15](https://github.com/aiao-io/rxi
 formatDate: (value, options?) => string;
 ```
 
-Defined in: [rxio-i18n/dist/i18n.d.ts:129](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-i18n/dist/i18n.d.ts#L129)
+Defined in: [rxio-i18n/dist/i18n.d.ts:129](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-i18n/dist/i18n.d.ts#L129)
 
 用当前语言格式化日期。
 
@@ -63,7 +63,7 @@ Defined in: [rxio-i18n/dist/i18n.d.ts:129](https://github.com/aiao-io/rxio/blob/
 formatNumber: (value, options?) => string;
 ```
 
-Defined in: [rxio-i18n/dist/i18n.d.ts:122](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-i18n/dist/i18n.d.ts#L122)
+Defined in: [rxio-i18n/dist/i18n.d.ts:122](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-i18n/dist/i18n.d.ts#L122)
 
 用当前语言格式化数字。
 
@@ -92,7 +92,7 @@ Defined in: [rxio-i18n/dist/i18n.d.ts:122](https://github.com/aiao-io/rxio/blob/
 formatRelativeTime: (value, unit, options?) => string;
 ```
 
-Defined in: [rxio-i18n/dist/i18n.d.ts:137](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-i18n/dist/i18n.d.ts#L137)
+Defined in: [rxio-i18n/dist/i18n.d.ts:137](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-i18n/dist/i18n.d.ts#L137)
 
 用当前语言格式化相对时间。
 
@@ -122,7 +122,7 @@ Defined in: [rxio-i18n/dist/i18n.d.ts:137](https://github.com/aiao-io/rxio/blob/
 readonly locale: string;
 ```
 
-Defined in: [rxio-i18n-react/src/use-i18n.tsx:13](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-i18n-react/src/use-i18n.tsx#L13)
+Defined in: [rxio-i18n-react/src/use-i18n.tsx:13](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-i18n-react/src/use-i18n.tsx#L13)
 
 当前生效语言。
 
@@ -134,7 +134,7 @@ Defined in: [rxio-i18n-react/src/use-i18n.tsx:13](https://github.com/aiao-io/rxi
 resolve: (key, namespace?) => ResolvedMessage;
 ```
 
-Defined in: [rxio-i18n/dist/i18n.d.ts:106](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-i18n/dist/i18n.d.ts#L106)
+Defined in: [rxio-i18n/dist/i18n.d.ts:106](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-i18n/dist/i18n.d.ts#L106)
 
 根据共享回退链解析源文案与来源。
 
@@ -163,7 +163,7 @@ Defined in: [rxio-i18n/dist/i18n.d.ts:106](https://github.com/aiao-io/rxio/blob/
 setLocale: locale => Promise<void>;
 ```
 
-Defined in: [rxio-i18n/dist/i18n.d.ts:71](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-i18n/dist/i18n.d.ts#L71)
+Defined in: [rxio-i18n/dist/i18n.d.ts:71](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-i18n/dist/i18n.d.ts#L71)
 
 将用户语言偏好写入一次本地事务；无库模式立即更新内存状态。
 
@@ -191,7 +191,7 @@ Defined in: [rxio-i18n/dist/i18n.d.ts:71](https://github.com/aiao-io/rxio/blob/1
 t: (key, params?, namespace?) => string;
 ```
 
-Defined in: [rxio-i18n/dist/i18n.d.ts:115](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-i18n/dist/i18n.d.ts#L115)
+Defined in: [rxio-i18n/dist/i18n.d.ts:115](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-i18n/dist/i18n.d.ts#L115)
 
 格式化 ICU 消息，全链缺失时返回 key 并记录本地诊断。
 

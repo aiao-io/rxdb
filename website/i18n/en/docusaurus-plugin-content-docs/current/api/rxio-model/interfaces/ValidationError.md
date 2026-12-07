@@ -1,6 +1,6 @@
 # ValidationError
 
-Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:72](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/models/validation.interface.ts#L72)
+Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:72](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/models/validation.interface.ts#L72)
 
 验证错误项
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:72](htt
 field: string;
 ```
 
-Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:76](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/models/validation.interface.ts#L76)
+Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:76](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/models/validation.interface.ts#L76)
 
 字段名
 
@@ -24,7 +24,7 @@ Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:76](htt
 message: string;
 ```
 
-Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:86](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/models/validation.interface.ts#L86)
+Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:86](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/models/validation.interface.ts#L86)
 
 错误消息
 
@@ -36,6 +36,6 @@ Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:86](htt
 rule: string;
 ```
 
-Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:81](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/models/validation.interface.ts#L81)
+Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:81](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/models/validation.interface.ts#L81)
 
 规则名

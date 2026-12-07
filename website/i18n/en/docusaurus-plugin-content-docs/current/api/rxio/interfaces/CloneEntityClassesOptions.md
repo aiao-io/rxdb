@@ -1,6 +1,6 @@
 # CloneEntityClassesOptions
 
-Defined in: [rxio/src/entity/clone-entity-classes.ts:114](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/clone-entity-classes.ts#L114)
+Defined in: [rxio/src/entity/clone-entity-classes.ts:114](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/clone-entity-classes.ts#L114)
 
 [cloneEntityClasses](/api/rxio/functions/cloneEntityClasses.md) 的选项。
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/entity/clone-entity-classes.ts:114](https://github.com/aia
 readonly log?: false;
 ```
 
-Defined in: [rxio/src/entity/clone-entity-classes.ts:121](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/clone-entity-classes.ts#L121)
+Defined in: [rxio/src/entity/clone-entity-classes.ts:121](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/clone-entity-classes.ts#L121)
 
 克隆体不写变更日志（元数据 `log: false`）：新实例的库不建变更日志触发器
 

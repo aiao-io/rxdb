@@ -1,6 +1,6 @@
 # RemoteBranchInfo
 
-Defined in: [rxio/src/rxio-adapter.ts:1194](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1194)
+Defined in: [rxio/src/rxio-adapter.ts:1194](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1194)
 
 远程分支信息
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/rxio-adapter.ts:1194](https://github.com/aiao-io/rxio/blob
 createdAt?: string | null;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:1198](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1198)
+Defined in: [rxio/src/rxio-adapter.ts:1198](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1198)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio/src/rxio-adapter.ts:1198](https://github.com/aiao-io/rxio/blob
 fromChangeId?: number | null;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:1196](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1196)
+Defined in: [rxio/src/rxio-adapter.ts:1196](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1196)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio/src/rxio-adapter.ts:1196](https://github.com/aiao-io/rxio/blob
 id: string;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:1195](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1195)
+Defined in: [rxio/src/rxio-adapter.ts:1195](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1195)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rxio/src/rxio-adapter.ts:1195](https://github.com/aiao-io/rxio/blob
 parentId?: string | null;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:1197](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1197)
+Defined in: [rxio/src/rxio-adapter.ts:1197](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1197)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [rxio/src/rxio-adapter.ts:1197](https://github.com/aiao-io/rxio/blob
 updatedAt?: string | null;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:1199](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1199)
+Defined in: [rxio/src/rxio-adapter.ts:1199](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1199)

@@ -4,7 +4,7 @@
 function encodeRxDBEntityIdentity(id): Uint8Array;
 ```
 
-Defined in: [rxio/src/system/change-codec.ts:433](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/change-codec.ts#L433)
+Defined in: [rxio/src/system/change-codec.ts:433](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/change-codec.ts#L433)
 
 为 AAD（Additional Authenticated Data）和身份键编码实体标识。
 

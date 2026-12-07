@@ -4,7 +4,7 @@
 function computeLayoutVars(layout): Record<string, string>;
 ```
 
-Defined in: [shell/root-binding.ts:21](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/shell/root-binding.ts#L21)
+Defined in: [shell/root-binding.ts:21](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/shell/root-binding.ts#L21)
 
 布局写入根节点的 CSS 变量，样式表与三端壳共用同一份数值。
 

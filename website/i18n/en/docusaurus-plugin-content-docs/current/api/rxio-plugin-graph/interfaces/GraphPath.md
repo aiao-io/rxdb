@@ -4,7 +4,7 @@ sidebar_label: 'GraphPath⟨T⟩'
 
 # GraphPath`<T>`
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:304](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L304)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:304](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L304)
 
 图路径结果
 
@@ -22,7 +22,7 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:304](https://gi
 edges: object[];
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:314](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L314)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:314](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L314)
 
 路径上的边数组（按顺序）
 
@@ -60,7 +60,7 @@ weight?: number | null;
 length: number;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:324](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L324)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:324](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L324)
 
 路径长度（跳数）
 
@@ -72,7 +72,7 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:324](https://gi
 nodes: (InstanceType < T) > [];
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:309](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L309)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:309](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L309)
 
 路径上的节点数组（按顺序）
 包括源节点和目标节点
@@ -85,6 +85,6 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:309](https://gi
 totalWeight?: number;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:329](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L329)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:329](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L329)
 
 总权重（如果启用了边权重）

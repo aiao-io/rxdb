@@ -1,6 +1,6 @@
 # EnumItem
 
-Defined in: [rxio-model/src/entity-table/editors/enum-editor.ts:6](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/editors/enum-editor.ts#L6)
+Defined in: [rxio-model/src/entity-table/editors/enum-editor.ts:6](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/editors/enum-editor.ts#L6)
 
 枚举选项配置
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model/src/entity-table/editors/enum-editor.ts:6](https://githu
 color?: string;
 ```
 
-Defined in: [rxio-model/src/entity-table/editors/enum-editor.ts:16](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/editors/enum-editor.ts#L16)
+Defined in: [rxio-model/src/entity-table/editors/enum-editor.ts:16](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/editors/enum-editor.ts#L16)
 
 图标描边颜色（可选，配合 icon 使用）
 
@@ -24,7 +24,7 @@ Defined in: [rxio-model/src/entity-table/editors/enum-editor.ts:16](https://gith
 disabled?: boolean;
 ```
 
-Defined in: [rxio-model/src/entity-table/editors/enum-editor.ts:18](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/editors/enum-editor.ts#L18)
+Defined in: [rxio-model/src/entity-table/editors/enum-editor.ts:18](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/editors/enum-editor.ts#L18)
 
 是否禁用（只影响展示与选择，不改变枚举合法性）
 
@@ -36,7 +36,7 @@ Defined in: [rxio-model/src/entity-table/editors/enum-editor.ts:18](https://gith
 icon?: IconData;
 ```
 
-Defined in: [rxio-model/src/entity-table/editors/enum-editor.ts:14](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/editors/enum-editor.ts#L14)
+Defined in: [rxio-model/src/entity-table/editors/enum-editor.ts:14](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/editors/enum-editor.ts#L14)
 
 Lucide 图标数据（可选，配合 color 使用）
 
@@ -48,7 +48,7 @@ Lucide 图标数据（可选，配合 color 使用）
 text?: string;
 ```
 
-Defined in: [rxio-model/src/entity-table/editors/enum-editor.ts:10](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/editors/enum-editor.ts#L10)
+Defined in: [rxio-model/src/entity-table/editors/enum-editor.ts:10](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/editors/enum-editor.ts#L10)
 
 显示文本（默认等于 value）
 
@@ -60,7 +60,7 @@ Defined in: [rxio-model/src/entity-table/editors/enum-editor.ts:10](https://gith
 textKey?: string;
 ```
 
-Defined in: [rxio-model/src/entity-table/editors/enum-editor.ts:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/editors/enum-editor.ts#L12)
+Defined in: [rxio-model/src/entity-table/editors/enum-editor.ts:12](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/editors/enum-editor.ts#L12)
 
 内置选项的目录键。
 
@@ -72,6 +72,6 @@ Defined in: [rxio-model/src/entity-table/editors/enum-editor.ts:12](https://gith
 value: string;
 ```
 
-Defined in: [rxio-model/src/entity-table/editors/enum-editor.ts:8](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/editors/enum-editor.ts#L8)
+Defined in: [rxio-model/src/entity-table/editors/enum-editor.ts:8](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/editors/enum-editor.ts#L8)
 
 存储值

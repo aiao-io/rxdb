@@ -4,7 +4,7 @@
 function cn(...inputs): string;
 ```
 
-Defined in: [rxio-model/dist/cn.d.ts:18](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/cn.d.ts#L18)
+Defined in: [rxio-model/dist/cn.d.ts:18](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/cn.d.ts#L18)
 
 拼接 CSS 类名（clsx 的薄封装）。
 

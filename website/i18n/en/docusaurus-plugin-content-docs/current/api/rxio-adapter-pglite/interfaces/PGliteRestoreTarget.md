@@ -1,6 +1,6 @@
 # PGliteRestoreTarget
 
-Defined in: [rxio-adapter-pglite/src/backup/restore-pglite-database.ts:47](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/backup/restore-pglite-database.ts#L47)
+Defined in: [rxio-adapter-pglite/src/backup/restore-pglite-database.ts:47](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/backup/restore-pglite-database.ts#L47)
 
 恢复目标：一个**尚未连接**的 RxDB 实例，加上它将来连接时使用的 adapter 选项。
 
@@ -17,7 +17,7 @@ Defined in: [rxio-adapter-pglite/src/backup/restore-pglite-database.ts:47](https
 readonly options: PGliteClientOptions;
 ```
 
-Defined in: [rxio-adapter-pglite/src/backup/restore-pglite-database.ts:49](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/backup/restore-pglite-database.ts#L49)
+Defined in: [rxio-adapter-pglite/src/backup/restore-pglite-database.ts:49](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/backup/restore-pglite-database.ts#L49)
 
 ---
 
@@ -27,4 +27,4 @@ Defined in: [rxio-adapter-pglite/src/backup/restore-pglite-database.ts:49](https
 readonly rxdb: RxDB;
 ```
 
-Defined in: [rxio-adapter-pglite/src/backup/restore-pglite-database.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/backup/restore-pglite-database.ts#L48)
+Defined in: [rxio-adapter-pglite/src/backup/restore-pglite-database.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/backup/restore-pglite-database.ts#L48)

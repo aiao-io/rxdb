@@ -1,6 +1,6 @@
 # RxDBBackupHeldLock
 
-Defined in: [rxio/src/backup/backup-lock.ts:2](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/backup/backup-lock.ts#L2)
+Defined in: [rxio/src/backup/backup-lock.ts:2](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/backup/backup-lock.ts#L2)
 
 已获得的 Web Lock。
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/backup/backup-lock.ts:2](https://github.com/aiao-io/rxio/b
 release(): Promise<void>;
 ```
 
-Defined in: [rxio/src/backup/backup-lock.ts:10](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/backup/backup-lock.ts#L10)
+Defined in: [rxio/src/backup/backup-lock.ts:10](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/backup/backup-lock.ts#L10)
 
 释放锁，幂等。
 

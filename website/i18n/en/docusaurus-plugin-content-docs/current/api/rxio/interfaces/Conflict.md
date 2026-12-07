@@ -1,6 +1,6 @@
 # Conflict
 
-Defined in: [rxio/src/sync-contract/conflict.ts:8](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/conflict.ts#L8)
+Defined in: [rxio/src/sync-contract/conflict.ts:8](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/conflict.ts#L8)
 
 冲突信息
 
@@ -14,7 +14,7 @@ Defined in: [rxio/src/sync-contract/conflict.ts:8](https://github.com/aiao-io/rx
 base?: Record<string, unknown>;
 ```
 
-Defined in: [rxio/src/sync-contract/conflict.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/conflict.ts#L27)
+Defined in: [rxio/src/sync-contract/conflict.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/conflict.ts#L27)
 
 共同祖先数据（用于三方合并，可选）
 
@@ -26,7 +26,7 @@ Defined in: [rxio/src/sync-contract/conflict.ts:27](https://github.com/aiao-io/r
 entityKey: string;
 ```
 
-Defined in: [rxio/src/sync-contract/conflict.ts:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/conflict.ts#L12)
+Defined in: [rxio/src/sync-contract/conflict.ts:12](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/conflict.ts#L12)
 
 实体键：`${namespace}:${entity}:${entityId}`
 
@@ -38,7 +38,7 @@ Defined in: [rxio/src/sync-contract/conflict.ts:12](https://github.com/aiao-io/r
 local: IRxDBChange;
 ```
 
-Defined in: [rxio/src/sync-contract/conflict.ts:17](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/conflict.ts#L17)
+Defined in: [rxio/src/sync-contract/conflict.ts:17](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/conflict.ts#L17)
 
 本地变更
 
@@ -50,6 +50,6 @@ Defined in: [rxio/src/sync-contract/conflict.ts:17](https://github.com/aiao-io/r
 remote: IRxDBChange;
 ```
 
-Defined in: [rxio/src/sync-contract/conflict.ts:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/conflict.ts#L22)
+Defined in: [rxio/src/sync-contract/conflict.ts:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/conflict.ts#L22)
 
 远程变更

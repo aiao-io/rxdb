@@ -1,6 +1,6 @@
 # CreateHandler
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:176](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L176)
+Defined in: [rxio-adapter-http/src/http.interface.ts:176](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L176)
 
 `create` 的协议 mapping。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:176](https://github.com/aia
 parse(body, ctx): unknown;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:188](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L188)
+Defined in: [rxio-adapter-http/src/http.interface.ts:188](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L188)
 
 解析响应体为**写入后**的完整实体（远端可能补了 id / updatedAt）。
 
@@ -43,7 +43,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:188](https://github.com/aia
 request(ctx): HttpRequestSpec;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:177](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L177)
+Defined in: [rxio-adapter-http/src/http.interface.ts:177](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L177)
 
 #### Parameters
 

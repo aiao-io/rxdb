@@ -1,6 +1,6 @@
 # WorkingTreePatchTarget
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L42)
+Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L42)
 
 一行工作树条目 / 提交变更集上用来定位目标实体的两列。
 
@@ -17,7 +17,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.
 readonly entity: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L46)
+Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:46](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L46)
 
 目标实体名
 
@@ -29,6 +29,6 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.
 readonly namespace: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L44)
+Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/working-tree-patch-codec.ts#L44)
 
 目标实体的命名空间

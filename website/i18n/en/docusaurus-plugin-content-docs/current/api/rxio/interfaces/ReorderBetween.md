@@ -4,7 +4,7 @@ sidebar_label: 'ReorderBetween⟨Id⟩'
 
 # ReorderBetween`<Id>`
 
-Defined in: [rxio/src/sortable/sortable.interface.ts:74](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sortable/sortable.interface.ts#L74)
+Defined in: [rxio/src/sortable/sortable.interface.ts:74](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sortable/sortable.interface.ts#L74)
 
 重排目标：移动到两个邻居之间
 
@@ -27,7 +27,7 @@ Defined in: [rxio/src/sortable/sortable.interface.ts:74](https://github.com/aiao
 expectedGroup?: Readonly<Record<string, unknown>>;
 ```
 
-Defined in: [rxio/src/sortable/sortable.interface.ts:80](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sortable/sortable.interface.ts#L80)
+Defined in: [rxio/src/sortable/sortable.interface.ts:80](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sortable/sortable.interface.ts#L80)
 
 可选的期望目标分组；键集合与分组字段一致，事务内发现邻居已换组时报 staleTarget。
 
@@ -39,7 +39,7 @@ Defined in: [rxio/src/sortable/sortable.interface.ts:80](https://github.com/aiao
 nextId: Id | null;
 ```
 
-Defined in: [rxio/src/sortable/sortable.interface.ts:78](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sortable/sortable.interface.ts#L78)
+Defined in: [rxio/src/sortable/sortable.interface.ts:78](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sortable/sortable.interface.ts#L78)
 
 目标位置之后的那一行；移到尾部时为 `null`
 
@@ -51,6 +51,6 @@ Defined in: [rxio/src/sortable/sortable.interface.ts:78](https://github.com/aiao
 prevId: Id | null;
 ```
 
-Defined in: [rxio/src/sortable/sortable.interface.ts:76](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sortable/sortable.interface.ts#L76)
+Defined in: [rxio/src/sortable/sortable.interface.ts:76](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sortable/sortable.interface.ts#L76)
 
 目标位置之前的那一行；移到首部时为 `null`

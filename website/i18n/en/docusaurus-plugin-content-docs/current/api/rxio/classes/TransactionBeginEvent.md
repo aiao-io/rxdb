@@ -1,6 +1,6 @@
 # TransactionBeginEvent
 
-Defined in: [rxio/src/rxio-events.ts:385](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L385)
+Defined in: [rxio/src/rxio-events.ts:385](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L385)
 
 事务开始事件
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/rxio-events.ts:385](https://github.com/aiao-io/rxio/blob/1
 new TransactionBeginEvent(transactionId?): TransactionBeginEvent;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:396](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L396)
+Defined in: [rxio/src/rxio-events.ts:396](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L396)
 
 #### Parameters
 
@@ -38,7 +38,7 @@ Defined in: [rxio/src/rxio-events.ts:396](https://github.com/aiao-io/rxio/blob/1
 readonly transactionId?: string;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:396](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L396)
+Defined in: [rxio/src/rxio-events.ts:396](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L396)
 
 本次事务的身份
 
@@ -50,4 +50,4 @@ Defined in: [rxio/src/rxio-events.ts:396](https://github.com/aiao-io/rxio/blob/1
 type: 'TRANSACTION_BEGIN' = TRANSACTION_BEGIN;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:386](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L386)
+Defined in: [rxio/src/rxio-events.ts:386](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L386)

@@ -1,6 +1,6 @@
 # CompiledExclusionRange
 
-Defined in: [rxio/src/entity/exclusion-constraint.ts:88](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/exclusion-constraint.ts#L88)
+Defined in: [rxio/src/entity/exclusion-constraint.ts:88](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/exclusion-constraint.ts#L88)
 
 编译后的一维区间。
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/entity/exclusion-constraint.ts:88](https://github.com/aiao
 bounds: '[)' | '[]';
 ```
 
-Defined in: [rxio/src/entity/exclusion-constraint.ts:94](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/exclusion-constraint.ts#L94)
+Defined in: [rxio/src/entity/exclusion-constraint.ts:94](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/exclusion-constraint.ts#L94)
 
 边界。
 
@@ -24,7 +24,7 @@ Defined in: [rxio/src/entity/exclusion-constraint.ts:94](https://github.com/aiao
 from: CompiledExclusionColumn;
 ```
 
-Defined in: [rxio/src/entity/exclusion-constraint.ts:90](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/exclusion-constraint.ts#L90)
+Defined in: [rxio/src/entity/exclusion-constraint.ts:90](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/exclusion-constraint.ts#L90)
 
 起点列。
 
@@ -36,7 +36,7 @@ Defined in: [rxio/src/entity/exclusion-constraint.ts:90](https://github.com/aiao
 kind: ExclusionRangeKind;
 ```
 
-Defined in: [rxio/src/entity/exclusion-constraint.ts:96](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/exclusion-constraint.ts#L96)
+Defined in: [rxio/src/entity/exclusion-constraint.ts:96](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/exclusion-constraint.ts#L96)
 
 值域。
 
@@ -48,6 +48,6 @@ Defined in: [rxio/src/entity/exclusion-constraint.ts:96](https://github.com/aiao
 to: CompiledExclusionColumn;
 ```
 
-Defined in: [rxio/src/entity/exclusion-constraint.ts:92](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/exclusion-constraint.ts#L92)
+Defined in: [rxio/src/entity/exclusion-constraint.ts:92](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/exclusion-constraint.ts#L92)
 
 终点列。

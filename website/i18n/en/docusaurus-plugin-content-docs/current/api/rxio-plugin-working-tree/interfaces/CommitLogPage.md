@@ -1,6 +1,6 @@
 # CommitLogPage
 
-Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:94](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L94)
+Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:94](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L94)
 
 一次 `listCommits()` 的结果。
 
@@ -18,7 +18,7 @@ Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:94](https://githu
 readonly branchId: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:96](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L96)
+Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:96](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L96)
 
 这一页读的是哪个分支；恒为读取时刻的 active 分支
 
@@ -30,7 +30,7 @@ Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:96](https://githu
 readonly entries: readonly CommitLogEntry[];
 ```
 
-Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:102](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L102)
+Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:102](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L102)
 
 提交节点，最新在前
 
@@ -42,6 +42,6 @@ Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:102](https://gith
 readonly headCommitId: string | null;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:99](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L99)
+Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:99](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L99)
 
 该分支当前的 HEAD；一次都没提交过时为 `null`

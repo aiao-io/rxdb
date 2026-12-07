@@ -8,7 +8,7 @@ type EntityRelationMetadataOptions =
   | EntityRelationManyToManyMetadataOptions;
 ```
 
-Defined in: [rxio/src/entity/relation-types.interface.ts:457](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/relation-types.interface.ts#L457)
+Defined in: [rxio/src/entity/relation-types.interface.ts:457](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/relation-types.interface.ts#L457)
 
 实体关系元数据联合类型
 包含所有可能的关系类型（一对一、一对多、多对一、多对多）

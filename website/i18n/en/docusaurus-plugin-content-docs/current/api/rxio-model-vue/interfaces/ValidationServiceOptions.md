@@ -1,6 +1,6 @@
 # ValidationServiceOptions
 
-Defined in: [rxio-model/dist/query-builder/services/validation.service.d.ts:29](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/validation.service.d.ts#L29)
+Defined in: [rxio-model/dist/query-builder/services/validation.service.d.ts:29](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/validation.service.d.ts#L29)
 
 校验服务选项
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model/dist/query-builder/services/validation.service.d.ts:29](
 customRules?: ValidationRule[];
 ```
 
-Defined in: [rxio-model/dist/query-builder/services/validation.service.d.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/validation.service.d.ts#L35)
+Defined in: [rxio-model/dist/query-builder/services/validation.service.d.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/validation.service.d.ts#L35)
 
 自定义校验规则
 
@@ -24,7 +24,7 @@ Defined in: [rxio-model/dist/query-builder/services/validation.service.d.ts:35](
 i18n?: ModelI18n;
 ```
 
-Defined in: [rxio-model/dist/query-builder/services/validation.service.d.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/validation.service.d.ts#L31)
+Defined in: [rxio-model/dist/query-builder/services/validation.service.d.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/validation.service.d.ts#L31)
 
 文案运行时。
 
@@ -36,7 +36,7 @@ Defined in: [rxio-model/dist/query-builder/services/validation.service.d.ts:31](
 operatorRegistry?: OperatorRegistry;
 ```
 
-Defined in: [rxio-model/dist/query-builder/services/validation.service.d.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/validation.service.d.ts#L39)
+Defined in: [rxio-model/dist/query-builder/services/validation.service.d.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/validation.service.d.ts#L39)
 
 操作符注册表
 
@@ -48,7 +48,7 @@ Defined in: [rxio-model/dist/query-builder/services/validation.service.d.ts:39](
 useBuiltinRules?: boolean;
 ```
 
-Defined in: [rxio-model/dist/query-builder/services/validation.service.d.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/validation.service.d.ts#L44)
+Defined in: [rxio-model/dist/query-builder/services/validation.service.d.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/validation.service.d.ts#L44)
 
 是否启用内置校验规则
 

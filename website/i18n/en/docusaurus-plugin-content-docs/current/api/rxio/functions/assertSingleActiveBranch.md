@@ -4,7 +4,7 @@
 function assertSingleActiveBranch(executor): Promise<RxDBBranch>;
 ```
 
-Defined in: [rxio/src/system/active-branch-guard.ts:372](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/active-branch-guard.ts#L372)
+Defined in: [rxio/src/system/active-branch-guard.ts:372](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/active-branch-guard.ts#L372)
 
 运行期校验：必须**恰好**一行 active；不修复任何东西。
 

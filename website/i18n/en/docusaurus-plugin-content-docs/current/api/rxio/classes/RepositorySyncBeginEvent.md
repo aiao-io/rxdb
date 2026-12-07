@@ -1,6 +1,6 @@
 # RepositorySyncBeginEvent
 
-Defined in: [rxio/src/rxio-events.ts:573](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L573)
+Defined in: [rxio/src/rxio-events.ts:573](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L573)
 
 Repository 同步开始事件
 
@@ -19,7 +19,7 @@ new RepositorySyncBeginEvent(
 ): RepositorySyncBeginEvent;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:576](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L576)
+Defined in: [rxio/src/rxio-events.ts:576](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L576)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Defined in: [rxio/src/rxio-events.ts:576](https://github.com/aiao-io/rxio/blob/1
 readonly direction: RepositorySyncDirection;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:578](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L578)
+Defined in: [rxio/src/rxio-events.ts:578](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L578)
 
 同步方向
 
@@ -54,7 +54,7 @@ Defined in: [rxio/src/rxio-events.ts:578](https://github.com/aiao-io/rxio/blob/1
 readonly entity: string;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:582](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L582)
+Defined in: [rxio/src/rxio-events.ts:582](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L582)
 
 实体名称
 
@@ -66,7 +66,7 @@ Defined in: [rxio/src/rxio-events.ts:582](https://github.com/aiao-io/rxio/blob/1
 readonly includeRelated: boolean;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:584](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L584)
+Defined in: [rxio/src/rxio-events.ts:584](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L584)
 
 是否包含关联实体
 
@@ -78,7 +78,7 @@ Defined in: [rxio/src/rxio-events.ts:584](https://github.com/aiao-io/rxio/blob/1
 readonly namespace: string;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:580](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L580)
+Defined in: [rxio/src/rxio-events.ts:580](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L580)
 
 命名空间
 
@@ -90,4 +90,4 @@ Defined in: [rxio/src/rxio-events.ts:580](https://github.com/aiao-io/rxio/blob/1
 readonly type: "REPOSITORY_SYNC_BEGIN" = REPOSITORY_SYNC_BEGIN_EVENT;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:574](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L574)
+Defined in: [rxio/src/rxio-events.ts:574](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L574)

@@ -4,7 +4,7 @@ sidebar_label: 'InfiniteScrollResource⟨T⟩'
 
 # InfiniteScrollResource`<T>`
 
-Defined in: [rxio-angular/src/use-infinite-scroll.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/use-infinite-scroll.ts#L20)
+Defined in: [rxio-angular/src/use-infinite-scroll.ts:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/use-infinite-scroll.ts#L20)
 
 Angular 无限滚动资源。
 
@@ -33,7 +33,7 @@ RAN-009：`isLoading` / `error` / `hasMore` 早先声明为 `WritableSignal`，
 readonly error: Signal<Error | undefined>;
 ```
 
-Defined in: [rxio-angular/src/use-infinite-scroll.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/use-infinite-scroll.ts#L28)
+Defined in: [rxio-angular/src/use-infinite-scroll.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/use-infinite-scroll.ts#L28)
 
 最近一次加载错误；下一次成功加载会清空它。
 
@@ -45,7 +45,7 @@ Defined in: [rxio-angular/src/use-infinite-scroll.ts:28](https://github.com/aiao
 readonly hasMore: Signal<boolean>;
 ```
 
-Defined in: [rxio-angular/src/use-infinite-scroll.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/use-infinite-scroll.ts#L30)
+Defined in: [rxio-angular/src/use-infinite-scroll.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/use-infinite-scroll.ts#L30)
 
 是否仍可能存在下一页。返回不足一页即置 `false`。
 
@@ -57,7 +57,7 @@ Defined in: [rxio-angular/src/use-infinite-scroll.ts:30](https://github.com/aiao
 readonly isEmpty: Signal<boolean>;
 ```
 
-Defined in: [rxio-angular/src/use-infinite-scroll.ts:24](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/use-infinite-scroll.ts#L24)
+Defined in: [rxio-angular/src/use-infinite-scroll.ts:24](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/use-infinite-scroll.ts#L24)
 
 已完成首次加载且结果为空。首次加载完成前恒为 `false`。
 
@@ -69,7 +69,7 @@ Defined in: [rxio-angular/src/use-infinite-scroll.ts:24](https://github.com/aiao
 readonly isLoading: Signal<boolean>;
 ```
 
-Defined in: [rxio-angular/src/use-infinite-scroll.ts:26](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/use-infinite-scroll.ts#L26)
+Defined in: [rxio-angular/src/use-infinite-scroll.ts:26](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/use-infinite-scroll.ts#L26)
 
 当前是否正在加载新页面。
 
@@ -81,7 +81,7 @@ Defined in: [rxio-angular/src/use-infinite-scroll.ts:26](https://github.com/aiao
 readonly loadMore: () => void;
 ```
 
-Defined in: [rxio-angular/src/use-infinite-scroll.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/use-infinite-scroll.ts#L32)
+Defined in: [rxio-angular/src/use-infinite-scroll.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/use-infinite-scroll.ts#L32)
 
 加载下一页。`isLoading` 为真或 `hasMore` 为假时为 no-op。
 
@@ -97,7 +97,7 @@ Defined in: [rxio-angular/src/use-infinite-scroll.ts:32](https://github.com/aiao
 readonly refresh: () => void;
 ```
 
-Defined in: [rxio-angular/src/use-infinite-scroll.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/use-infinite-scroll.ts#L34)
+Defined in: [rxio-angular/src/use-infinite-scroll.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/use-infinite-scroll.ts#L34)
 
 清空当前页面并重新加载第一页。
 
@@ -113,6 +113,6 @@ Defined in: [rxio-angular/src/use-infinite-scroll.ts:34](https://github.com/aiao
 readonly value: Signal<T[]>;
 ```
 
-Defined in: [rxio-angular/src/use-infinite-scroll.ts:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/use-infinite-scroll.ts#L22)
+Defined in: [rxio-angular/src/use-infinite-scroll.ts:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/use-infinite-scroll.ts#L22)
 
 已加载页面合并后的实体。

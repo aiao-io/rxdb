@@ -4,7 +4,7 @@ sidebar_label: 'InjectEntityListReturn⟨T⟩'
 
 # InjectEntityListReturn`<T>`
 
-Defined in: [rxio-model-angular/src/headless/bindings.ts:121](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-angular/src/headless/bindings.ts#L121)
+Defined in: [rxio-model-angular/src/headless/bindings.ts:121](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-angular/src/headless/bindings.ts#L121)
 
 InjectEntityListReturn 的控制器与响应式快照。
 
@@ -22,7 +22,7 @@ InjectEntityListReturn 的控制器与响应式快照。
 readonly controller: EntityListController<T>;
 ```
 
-Defined in: [rxio-model-angular/src/headless/bindings.ts:122](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-angular/src/headless/bindings.ts#L122)
+Defined in: [rxio-model-angular/src/headless/bindings.ts:122](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-angular/src/headless/bindings.ts#L122)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [rxio-model-angular/src/headless/bindings.ts:122](https://github.com
 readonly snapshot: Signal<EntityListSnapshot<T>>;
 ```
 
-Defined in: [rxio-model-angular/src/headless/bindings.ts:123](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-angular/src/headless/bindings.ts#L123)
+Defined in: [rxio-model-angular/src/headless/bindings.ts:123](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-angular/src/headless/bindings.ts#L123)

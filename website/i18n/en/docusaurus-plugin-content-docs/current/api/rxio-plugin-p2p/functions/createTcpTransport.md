@@ -4,7 +4,7 @@
 function createTcpTransport(socket, options?): P2PByteTransport;
 ```
 
-Defined in: [rxio-plugin-p2p/src/session/tcp-transport.ts:101](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/tcp-transport.ts#L101)
+Defined in: [rxio-plugin-p2p/src/session/tcp-transport.ts:101](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/tcp-transport.ts#L101)
 
 桌面 TCP/TLS 适配器：4 字节无符号大端长度前缀 + 帧，防止粘包/拆包。
 

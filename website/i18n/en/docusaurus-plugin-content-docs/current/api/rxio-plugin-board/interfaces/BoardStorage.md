@@ -1,6 +1,6 @@
 # BoardStorage
 
-Defined in: [rxio-plugin-board/src/board-storage.ts:10](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-storage.ts#L10)
+Defined in: [rxio-plugin-board/src/board-storage.ts:10](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-storage.ts#L10)
 
 键值存储接口（宿主注入：浏览器 `localStorage` / 测试内存表）。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-board/src/board-storage.ts:10](https://github.com/aiao-
 get(key): string | null;
 ```
 
-Defined in: [rxio-plugin-board/src/board-storage.ts:11](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-storage.ts#L11)
+Defined in: [rxio-plugin-board/src/board-storage.ts:11](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-storage.ts#L11)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [rxio-plugin-board/src/board-storage.ts:11](https://github.com/aiao-
 remove(key): void;
 ```
 
-Defined in: [rxio-plugin-board/src/board-storage.ts:13](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-storage.ts#L13)
+Defined in: [rxio-plugin-board/src/board-storage.ts:13](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-storage.ts#L13)
 
 #### Parameters
 
@@ -52,7 +52,7 @@ Defined in: [rxio-plugin-board/src/board-storage.ts:13](https://github.com/aiao-
 set(key, value): void;
 ```
 
-Defined in: [rxio-plugin-board/src/board-storage.ts:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-storage.ts#L12)
+Defined in: [rxio-plugin-board/src/board-storage.ts:12](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-storage.ts#L12)
 
 #### Parameters
 

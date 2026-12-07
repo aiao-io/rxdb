@@ -1,6 +1,6 @@
 # WorktreeAddOptions
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:85](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L85)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:89](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L89)
 
 [WorktreeManager.add](/api/rxio-plugin-working-tree/classes/WorktreeManager.md#add) 的选项。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:85](https
 readonly name?: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:87](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L87)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:91](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L91)
 
 名字（GitHub Desktop 的 Worktree name），缺省用分支 id
 
@@ -24,7 +24,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:87](https
 readonly owner?: WorktreeOwner;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:95](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L95)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:99](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L99)
 
 归属，缺省 `persistent`。
 

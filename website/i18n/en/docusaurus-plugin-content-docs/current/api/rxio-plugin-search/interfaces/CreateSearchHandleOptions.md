@@ -1,6 +1,6 @@
 # CreateSearchHandleOptions
 
-Defined in: [rxio-plugin-search/src/core/search-handle.ts:47](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/core/search-handle.ts#L47)
+Defined in: [rxio-plugin-search/src/core/search-handle.ts:47](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/core/search-handle.ts#L47)
 
 SearchHandle 工厂配置。
 
@@ -12,7 +12,7 @@ SearchHandle 工厂配置。
 readonly debounceMs?: number;
 ```
 
-Defined in: [rxio-plugin-search/src/core/search-handle.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/core/search-handle.ts#L55)
+Defined in: [rxio-plugin-search/src/core/search-handle.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/core/search-handle.ts#L55)
 
 防抖（ms），默认 300；0 → 直通
 
@@ -24,7 +24,7 @@ Defined in: [rxio-plugin-search/src/core/search-handle.ts:55](https://github.com
 readonly initialQuery?: string;
 ```
 
-Defined in: [rxio-plugin-search/src/core/search-handle.ts:57](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/core/search-handle.ts#L57)
+Defined in: [rxio-plugin-search/src/core/search-handle.ts:57](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/core/search-handle.ts#L57)
 
 初始查询；触发一次立即 loading
 
@@ -36,7 +36,7 @@ Defined in: [rxio-plugin-search/src/core/search-handle.ts:57](https://github.com
 readonly isSearchableQuery?: (query) => boolean;
 ```
 
-Defined in: [rxio-plugin-search/src/core/search-handle.ts:51](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/core/search-handle.ts#L51)
+Defined in: [rxio-plugin-search/src/core/search-handle.ts:51](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/core/search-handle.ts#L51)
 
 在进入 loading 前判定查询是否含有可索引 token；false 直接回到 idle。
 
@@ -58,7 +58,7 @@ Defined in: [rxio-plugin-search/src/core/search-handle.ts:51](https://github.com
 readonly performSearch: PerformSearch;
 ```
 
-Defined in: [rxio-plugin-search/src/core/search-handle.ts:49](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/core/search-handle.ts#L49)
+Defined in: [rxio-plugin-search/src/core/search-handle.ts:49](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/core/search-handle.ts#L49)
 
 底层搜索执行
 
@@ -70,7 +70,7 @@ Defined in: [rxio-plugin-search/src/core/search-handle.ts:49](https://github.com
 readonly querySource?: Observable<string>;
 ```
 
-Defined in: [rxio-plugin-search/src/core/search-handle.ts:53](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/core/search-handle.ts#L53)
+Defined in: [rxio-plugin-search/src/core/search-handle.ts:53](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/core/search-handle.ts#L53)
 
 外部查询词流；错误进入 [SearchHandle.error$](/api/rxio-plugin-search/interfaces/SearchHandle.md#error)，完成后句柄仍可命令式使用。
 
@@ -82,7 +82,7 @@ Defined in: [rxio-plugin-search/src/core/search-handle.ts:53](https://github.com
 readonly refreshAuditMs?: number;
 ```
 
-Defined in: [rxio-plugin-search/src/core/search-handle.ts:72](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/core/search-handle.ts#L72)
+Defined in: [rxio-plugin-search/src/core/search-handle.ts:72](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/core/search-handle.ts#L72)
 
 数据变更重查的合并窗口（ms），默认 80；`0` → 逐事件直通。
 
@@ -100,7 +100,7 @@ Defined in: [rxio-plugin-search/src/core/search-handle.ts:72](https://github.com
 readonly subscribeDataChanges?: (onChange) => () => void;
 ```
 
-Defined in: [rxio-plugin-search/src/core/search-handle.ts:63](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/core/search-handle.ts#L63)
+Defined in: [rxio-plugin-search/src/core/search-handle.ts:63](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/core/search-handle.ts#L63)
 
 订阅数据源变更通知（entity 事件）。返回解绑函数。
 

@@ -1,6 +1,6 @@
 # RxDBAdapterRemoteBase
 
-Defined in: [rxio/src/rxio-adapter.ts:974](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L974)
+Defined in: [rxio/src/rxio-adapter.ts:974](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L974)
 
 数据库适配器基类
 
@@ -22,7 +22,7 @@ Defined in: [rxio/src/rxio-adapter.ts:974](https://github.com/aiao-io/rxio/blob/
 new RxDBAdapterRemoteBase(rxdb): RxDBAdapterRemoteBase;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L383)
+Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L383)
 
 #### Parameters
 
@@ -46,7 +46,7 @@ Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/
 protected readonly repository_cache: Map<EntityType, RepositoryInstance<EntityType>>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:381](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L381)
+Defined in: [rxio/src/rxio-adapter.ts:381](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L381)
 
 #### Inherited from
 
@@ -60,7 +60,7 @@ Defined in: [rxio/src/rxio-adapter.ts:381](https://github.com/aiao-io/rxio/blob/
 protected readonly repository_map: Map<string, AdapterRepositoryConstructor<RxDBAdapterRemoteBase, RepositoryInstance<EntityType>>>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:380](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L380)
+Defined in: [rxio/src/rxio-adapter.ts:380](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L380)
 
 #### Inherited from
 
@@ -74,7 +74,7 @@ Defined in: [rxio/src/rxio-adapter.ts:380](https://github.com/aiao-io/rxio/blob/
 readonly rxdb: RxDB;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L383)
+Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L383)
 
 #### Inherited from
 
@@ -88,7 +88,7 @@ Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/
 readonly supportsDeferredForeignKeys: boolean = false;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:983](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L983)
+Defined in: [rxio/src/rxio-adapter.ts:983](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L983)
 
 能否在同一个请求里先把外键写空、再补写（[RemoteMergeOptions.deferredForeignKeys](/api/rxio/interfaces/RemoteMergeOptions.md#deferredforeignkeys)，US-038）
 
@@ -106,7 +106,7 @@ Defined in: [rxio/src/rxio-adapter.ts:983](https://github.com/aiao-io/rxio/blob/
 abstract backendId(): Promise<string>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:998](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L998)
+Defined in: [rxio/src/rxio-adapter.ts:998](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L998)
 
 远端身份：远端库建立时生成、重建后改变的标识
 
@@ -133,7 +133,7 @@ Defined in: [rxio/src/rxio-adapter.ts:998](https://github.com/aiao-io/rxio/blob/
 branchExists ? branchId : Promise<boolean>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:1186](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1186)
+Defined in: [rxio/src/rxio-adapter.ts:1186](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1186)
 
 #### Parameters
 
@@ -153,7 +153,7 @@ Defined in: [rxio/src/rxio-adapter.ts:1186](https://github.com/aiao-io/rxio/blob
 callerGrants?(): Promise<readonly RxDBGrant[]>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:1035](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1035)
+Defined in: [rxio/src/rxio-adapter.ts:1035](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1035)
 
 当前调用者在各作用域上的成员权限（US-029），可选能力
 
@@ -181,7 +181,7 @@ Defined in: [rxio/src/rxio-adapter.ts:1035](https://github.com/aiao-io/rxio/blob
 callerIdentity(): Promise<RxDBIdentity>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:1014](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1014)
+Defined in: [rxio/src/rxio-adapter.ts:1014](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1014)
 
 当前调用者的身份：这个适配器此刻是以谁的名义和远端说话
 
@@ -212,7 +212,7 @@ Defined in: [rxio/src/rxio-adapter.ts:1014](https://github.com/aiao-io/rxio/blob
 abstract fetchMetadata(entityName, query): Observable<QueryCacheEntityMetadata[]>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:1159](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1159)
+Defined in: [rxio/src/rxio-adapter.ts:1159](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1159)
 
 获取实体元数据，用于新鲜度比较（QueryCache 专用）
 
@@ -273,7 +273,7 @@ adapter.fetchMetadata('Product', { where: { status: 'active' } }).subscribe(meta
 abstract findByIds<T>(entityName, ids): Observable<T[]>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:1182](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1182)
+Defined in: [rxio/src/rxio-adapter.ts:1182](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1182)
 
 按 ID 列表批量获取完整数据（QueryCache 专用）
 
@@ -326,7 +326,7 @@ abstract getChangeCount(
 }>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:1070](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1070)
+Defined in: [rxio/src/rxio-adapter.ts:1070](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1070)
 
 获取远程变更数量（轻量级，不下载数据）
 
@@ -358,7 +358,7 @@ Defined in: [rxio/src/rxio-adapter.ts:1070](https://github.com/aiao-io/rxio/blob
 abstract getRepository<T, RT>(EntityType): RT;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:385](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L385)
+Defined in: [rxio/src/rxio-adapter.ts:385](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L385)
 
 #### Type Parameters
 
@@ -394,7 +394,7 @@ abstract mergeChanges(
 ): Promise<RemoteMergeResult>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:1098](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1098)
+Defined in: [rxio/src/rxio-adapter.ts:1098](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1098)
 
 应用压缩后的变更到远程实体表
 
@@ -433,7 +433,7 @@ Defined in: [rxio/src/rxio-adapter.ts:1098](https://github.com/aiao-io/rxio/blob
 pullBranches?(): Promise<RemoteBranchInfo[]>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:1188](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1188)
+Defined in: [rxio/src/rxio-adapter.ts:1188](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1188)
 
 #### Returns
 
@@ -453,7 +453,7 @@ abstract pullChanges(
 ): Promise<RemoteChange[]>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:1051](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1051)
+Defined in: [rxio/src/rxio-adapter.ts:1051](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1051)
 
 从远程拉取变更记录
 
@@ -490,7 +490,7 @@ pullChangesBatch?(
 ): Promise<RemoteChange[]>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:1116](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1116)
+Defined in: [rxio/src/rxio-adapter.ts:1116](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1116)
 
 批量拉取多个实体的变更记录（单次 HTTP 请求）
 
@@ -524,7 +524,7 @@ pushBranches ? branches : (
 );
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:1184](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L1184)
+Defined in: [rxio/src/rxio-adapter.ts:1184](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L1184)
 
 #### Parameters
 
@@ -547,7 +547,7 @@ Defined in: [rxio/src/rxio-adapter.ts:1184](https://github.com/aiao-io/rxio/blob
 protected repository<RT>(repositoryName, RepositoryClass): void;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:387](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L387)
+Defined in: [rxio/src/rxio-adapter.ts:387](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L387)
 
 #### Type Parameters
 

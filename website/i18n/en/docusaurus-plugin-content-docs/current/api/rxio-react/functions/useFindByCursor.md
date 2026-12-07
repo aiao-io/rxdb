@@ -4,7 +4,7 @@
 function useFindByCursor<T>(EntityType, options): RxDBResource<InstanceType<T>[]>;
 ```
 
-Defined in: [rxio-react/src/hooks.ts:235](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-react/src/hooks.ts#L235)
+Defined in: [rxio-react/src/hooks.ts:235](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-react/src/hooks.ts#L235)
 
 使用游标分页查找实体。
 

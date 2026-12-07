@@ -4,7 +4,7 @@
 function validateForm(fields, data, i18n?): FormValidationResult;
 ```
 
-Defined in: [rxio-model/src/entity-form/form-validation.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/form-validation.ts#L32)
+Defined in: [rxio-model/src/entity-form/form-validation.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/form-validation.ts#L32)
 
 校验整份表单数据
 

@@ -8,7 +8,7 @@ sidebar_label: 'UseOptions⟨T⟩'
 type UseOptions<T> = T | (() => T);
 ```
 
-Defined in: [rxio-react/src/query-options.ts:13](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-react/src/query-options.ts#L13)
+Defined in: [rxio-react/src/query-options.ts:13](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-react/src/query-options.ts#L13)
 
 React 查询 hook 接受的选项形态。
 

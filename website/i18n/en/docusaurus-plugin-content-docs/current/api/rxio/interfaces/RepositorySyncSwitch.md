@@ -1,6 +1,6 @@
 # RepositorySyncSwitch
 
-Defined in: [rxio/src/sync-contract/sync-type-utils.ts:213](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/sync-type-utils.ts#L213)
+Defined in: [rxio/src/sync-contract/sync-type-utils.ts:213](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/sync-type-utils.ts#L213)
 
 仓库同步开关：`RxDBSync` 中与资格判定相关的那一个字段
 
@@ -17,6 +17,6 @@ Defined in: [rxio/src/sync-contract/sync-type-utils.ts:213](https://github.com/a
 enabled?: boolean | null;
 ```
 
-Defined in: [rxio/src/sync-contract/sync-type-utils.ts:215](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/sync-type-utils.ts#L215)
+Defined in: [rxio/src/sync-contract/sync-type-utils.ts:215](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/sync-type-utils.ts#L215)
 
 该仓库在当前分支上的同步开关

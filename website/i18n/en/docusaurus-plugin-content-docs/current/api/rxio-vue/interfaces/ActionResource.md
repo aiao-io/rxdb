@@ -4,7 +4,7 @@ sidebar_label: 'ActionResource⟨Options, RT⟩'
 
 # ActionResource`<Options, RT>`
 
-Defined in: [rxio-vue/src/use-action.ts:11](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-vue/src/use-action.ts#L11)
+Defined in: [rxio-vue/src/use-action.ts:11](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-vue/src/use-action.ts#L11)
 
 被包装后的异步操作。
 
@@ -23,7 +23,7 @@ Defined in: [rxio-vue/src/use-action.ts:11](https://github.com/aiao-io/rxio/blob
 readonly execute: (options) => Promise<RT>;
 ```
 
-Defined in: [rxio-vue/src/use-action.ts:21](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-vue/src/use-action.ts#L21)
+Defined in: [rxio-vue/src/use-action.ts:21](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-vue/src/use-action.ts#L21)
 
 调用被包装的异步函数。
 
@@ -51,6 +51,6 @@ Defined in: [rxio-vue/src/use-action.ts:21](https://github.com/aiao-io/rxio/blob
 readonly isPending: ComputedRef<boolean>;
 ```
 
-Defined in: [rxio-vue/src/use-action.ts:13](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-vue/src/use-action.ts#L13)
+Defined in: [rxio-vue/src/use-action.ts:13](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-vue/src/use-action.ts#L13)
 
 是否**还有**调用在途；按未完成调用计数，不是布尔标志。

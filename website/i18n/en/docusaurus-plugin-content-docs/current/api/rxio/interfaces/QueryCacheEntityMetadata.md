@@ -1,6 +1,6 @@
 # QueryCacheEntityMetadata
 
-Defined in: [rxio/src/entity/sync-options.interface.ts:173](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/sync-options.interface.ts#L173)
+Defined in: [rxio/src/entity/sync-options.interface.ts:173](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/sync-options.interface.ts#L173)
 
 实体元数据，用于 QueryCache 新鲜度比较
 
@@ -24,7 +24,7 @@ const remoteMetadata: QueryCacheEntityMetadata[] = [
 id: string;
 ```
 
-Defined in: [rxio/src/entity/sync-options.interface.ts:175](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/sync-options.interface.ts#L175)
+Defined in: [rxio/src/entity/sync-options.interface.ts:175](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/sync-options.interface.ts#L175)
 
 实体唯一标识
 
@@ -36,6 +36,6 @@ Defined in: [rxio/src/entity/sync-options.interface.ts:175](https://github.com/a
 updatedAt: string;
 ```
 
-Defined in: [rxio/src/entity/sync-options.interface.ts:177](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/sync-options.interface.ts#L177)
+Defined in: [rxio/src/entity/sync-options.interface.ts:177](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/sync-options.interface.ts#L177)
 
 最后更新时间 (ISO 8601 字符串)

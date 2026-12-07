@@ -1,6 +1,6 @@
 # RxDBPluginReplay
 
-Defined in: [rxio-plugin-replay/src/plugin.ts:26](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/plugin.ts#L26)
+Defined in: [rxio-plugin-replay/src/plugin.ts:26](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/plugin.ts#L26)
 
 `@aiao/rxio-plugin-replay` 主类：每个连接纪元建一个 ReplayRuntime，纪元释放时停录制并销毁录制库。
 
@@ -25,7 +25,7 @@ Defined in: [rxio-plugin-replay/src/plugin.ts:26](https://github.com/aiao-io/rxi
 new RxDBPluginReplay(rxdb, options?): RxDBPluginReplay;
 ```
 
-Defined in: [rxio-plugin-replay/src/plugin.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/plugin.ts#L41)
+Defined in: [rxio-plugin-replay/src/plugin.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/plugin.ts#L41)
 
 #### Parameters
 
@@ -54,7 +54,7 @@ Defined in: [rxio-plugin-replay/src/plugin.ts:41](https://github.com/aiao-io/rxi
 readonly inject: readonly ["adapter:local"];
 ```
 
-Defined in: [rxio-plugin-replay/src/plugin.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/plugin.ts#L31)
+Defined in: [rxio-plugin-replay/src/plugin.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/plugin.ts#L31)
 
 只为与连接纪元对齐：插件从不读写被录的应用库。
 
@@ -70,7 +70,7 @@ Defined in: [rxio-plugin-replay/src/plugin.ts:31](https://github.com/aiao-io/rxi
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [rxio-plugin-replay/src/plugin.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/plugin.ts#L32)
+Defined in: [rxio-plugin-replay/src/plugin.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/plugin.ts#L32)
 
 声明本插件已迁移到作用域拆卸。
 
@@ -95,7 +95,7 @@ Defined in: [rxio-plugin-replay/src/plugin.ts:32](https://github.com/aiao-io/rxi
 readonly manager: ReplayManager;
 ```
 
-Defined in: [rxio-plugin-replay/src/plugin.ts:36](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/plugin.ts#L36)
+Defined in: [rxio-plugin-replay/src/plugin.ts:36](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/plugin.ts#L36)
 
 `rxdb.replay` 门面。
 
@@ -107,7 +107,7 @@ Defined in: [rxio-plugin-replay/src/plugin.ts:36](https://github.com/aiao-io/rxi
 readonly name: "replay" = 'replay';
 ```
 
-Defined in: [rxio-plugin-replay/src/plugin.ts:29](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/plugin.ts#L29)
+Defined in: [rxio-plugin-replay/src/plugin.ts:29](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/plugin.ts#L29)
 
 插件名，用于日志与宿主侧的错误归因
 
@@ -123,7 +123,7 @@ Defined in: [rxio-plugin-replay/src/plugin.ts:29](https://github.com/aiao-io/rxi
 readonly options: ResolvedReplayOptions;
 ```
 
-Defined in: [rxio-plugin-replay/src/plugin.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/plugin.ts#L34)
+Defined in: [rxio-plugin-replay/src/plugin.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/plugin.ts#L34)
 
 补齐默认值、校验过的选项。
 
@@ -135,7 +135,7 @@ Defined in: [rxio-plugin-replay/src/plugin.ts:34](https://github.com/aiao-io/rxi
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [rxio/dist/rxio-plugin.d.ts:183](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/rxio-plugin.d.ts#L183)
+Defined in: [rxio/dist/rxio-plugin.d.ts:183](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/rxio-plugin.d.ts#L183)
 
 #### Inherited from
 
@@ -149,7 +149,7 @@ Defined in: [rxio/dist/rxio-plugin.d.ts:183](https://github.com/aiao-io/rxio/blo
 install(scope): void;
 ```
 
-Defined in: [rxio-plugin-replay/src/plugin.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/plugin.ts#L48)
+Defined in: [rxio-plugin-replay/src/plugin.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/plugin.ts#L48)
 
 安装插件。
 

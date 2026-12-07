@@ -1,6 +1,6 @@
 # SyncCompleteEvent
 
-Defined in: [rxio/src/rxio-events.ts:504](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L504)
+Defined in: [rxio/src/rxio-events.ts:504](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L504)
 
 同步完成事件
 
@@ -14,7 +14,7 @@ Defined in: [rxio/src/rxio-events.ts:504](https://github.com/aiao-io/rxio/blob/1
 new SyncCompleteEvent(direction, result): SyncCompleteEvent;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:507](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L507)
+Defined in: [rxio/src/rxio-events.ts:507](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L507)
 
 #### Parameters
 
@@ -35,7 +35,7 @@ Defined in: [rxio/src/rxio-events.ts:507](https://github.com/aiao-io/rxio/blob/1
 readonly direction: SyncDirection;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:509](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L509)
+Defined in: [rxio/src/rxio-events.ts:509](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L509)
 
 同步方向
 
@@ -49,7 +49,7 @@ readonly result:
   | PushResult;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:511](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L511)
+Defined in: [rxio/src/rxio-events.ts:511](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L511)
 
 同步结果
 
@@ -61,4 +61,4 @@ Defined in: [rxio/src/rxio-events.ts:511](https://github.com/aiao-io/rxio/blob/1
 readonly type: "SYNC_COMPLETE" = SYNC_COMPLETE_EVENT;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:505](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L505)
+Defined in: [rxio/src/rxio-events.ts:505](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L505)

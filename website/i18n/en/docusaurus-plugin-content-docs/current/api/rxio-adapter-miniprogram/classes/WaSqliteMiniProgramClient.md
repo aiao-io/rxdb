@@ -1,6 +1,6 @@
 # WaSqliteMiniProgramClient
 
-Defined in: [rxio-adapter-miniprogram/src/create-client.ts:90](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/create-client.ts#L90)
+Defined in: [rxio-adapter-miniprogram/src/create-client.ts:90](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/create-client.ts#L90)
 
 小程序专用 wa-sqlite 客户端（宿主由 `wechat` 或 `host` 注入）。
 
@@ -16,7 +16,7 @@ Defined in: [rxio-adapter-miniprogram/src/create-client.ts:90](https://github.co
 new WaSqliteMiniProgramClient(): WaSqliteMiniProgramClient;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/create-client.ts:91](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/create-client.ts#L91)
+Defined in: [rxio-adapter-miniprogram/src/create-client.ts:91](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/create-client.ts#L91)
 
 #### Returns
 
@@ -38,7 +38,7 @@ addEventListener<T>(
 ): void;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:65](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L65)
+Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:65](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L65)
 
 登记变更监听。
 
@@ -72,7 +72,7 @@ Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:65](https://git
 beginSystemMigrationTransactionSql(): string;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:102](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L102)
+Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:102](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L102)
 
 获取系统迁移事务所需的最高强度锁语句。
 
@@ -92,7 +92,7 @@ Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:102](https://gi
 beginTransactionSql(): string;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:100](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L100)
+Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:100](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L100)
 
 获取当前 VFS 所需的事务开始语句。
 
@@ -112,7 +112,7 @@ Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:100](https://gi
 describeBlankDatabase(): Promise<SqliteBlankDatabase>;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:109](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L109)
+Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:109](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L109)
 
 在同一个模块上开一条临时 `:memory:` 连接，描述引擎新建空库本来的样子。
 
@@ -138,7 +138,7 @@ Error 客户端未就绪
 disconnect(): Promise<void>;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:111](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L111)
+Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:111](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L111)
 
 等待现有任务结束并关闭数据库与 VFS；不论持有者，关了就不能再用。
 
@@ -158,7 +158,7 @@ Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:111](https://gi
 dispatchEvent<T>(type, data): void;
 ```
 
-Defined in: [utils/dist/tools/event.d.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/dist/tools/event.d.ts#L60)
+Defined in: [utils/dist/tools/event.d.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/utils/dist/tools/event.d.ts#L60)
 
 同步派发事件。
 
@@ -198,7 +198,7 @@ Defined in: [utils/dist/tools/event.d.ts:60](https://github.com/aiao-io/rxio/blo
 execute(sql, bindings?): Promise<SqliteSuccessResult>;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:113](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L113)
+Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:113](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L113)
 
 串行执行 SQL。
 
@@ -225,7 +225,7 @@ Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:113](https://gi
 hasEventListener<T>(type, listener): boolean;
 ```
 
-Defined in: [utils/dist/tools/event.d.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/dist/tools/event.d.ts#L40)
+Defined in: [utils/dist/tools/event.d.ts:40](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/utils/dist/tools/event.d.ts#L40)
 
 查询监听器是否已注册。不会为未知事件名建立集合。
 
@@ -264,7 +264,7 @@ init(
 ): Promise<void>;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:57](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L57)
+Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:57](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L57)
 
 初始化数据库。相同 identity 可重复调用，冲突配置会明确拒绝。
 
@@ -292,7 +292,7 @@ Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:57](https://git
 release(owner): Promise<void>;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:76](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L76)
+Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:76](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L76)
 
 一个持有者退出：摘掉它带键登记的监听，交还它那一份持有；最后一份交还时关库，关完还能再 `init`（US-314 B2.3b）。
 
@@ -324,7 +324,7 @@ SharedWorker 里只有这一个客户端，每个标签页都连着它：一个�
 removeAllEventListeners(): void;
 ```
 
-Defined in: [utils/dist/tools/event.d.ts:62](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/dist/tools/event.d.ts#L62)
+Defined in: [utils/dist/tools/event.d.ts:62](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/utils/dist/tools/event.d.ts#L62)
 
 清空所有事件名下的全部监听器。
 
@@ -344,7 +344,7 @@ Defined in: [utils/dist/tools/event.d.ts:62](https://github.com/aiao-io/rxio/blo
 removeEventListener<T>(type, listener): void;
 ```
 
-Defined in: [utils/dist/tools/event.d.ts:49](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/dist/tools/event.d.ts#L49)
+Defined in: [utils/dist/tools/event.d.ts:49](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/utils/dist/tools/event.d.ts#L49)
 
 移除监听器。未知事件名或未注册的监听器都是无操作，且不会建立空集合。
 
@@ -379,7 +379,7 @@ Defined in: [utils/dist/tools/event.d.ts:49](https://github.com/aiao-io/rxio/blo
 rollbackOrphanTransaction(): Promise<boolean>;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:87](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L87)
+Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:87](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L87)
 
 连接上有没结束的事务就回滚它（US-314 B2.3b）。
 
@@ -410,7 +410,7 @@ Error 客户端未就绪
 setChangeEventsMuted(muted): void;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:98](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L98)
+Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:98](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L98)
 
 暂停 / 恢复变更事件采集。
 
@@ -440,7 +440,7 @@ Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:98](https://git
 version(): Promise<string>;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:89](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L89)
+Defined in: [rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts:89](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/dist/WaSqliteClientBase.d.ts#L89)
 
 获取 SQLite 版本号。
 

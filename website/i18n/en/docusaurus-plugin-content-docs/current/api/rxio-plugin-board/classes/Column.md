@@ -1,6 +1,6 @@
 # Column
 
-Defined in: [rxio-plugin-board/src/entities/column.entity.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/entities/column.entity.ts#L41)
+Defined in: [rxio-plugin-board/src/entities/column.entity.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/entities/column.entity.ts#L41)
 
 `Column` —— 看板的列：以 `boardId` 为分组字段的排序域（板内拖列）。
 
@@ -26,7 +26,7 @@ Defined in: [rxio-plugin-board/src/entities/column.entity.ts:41](https://github.
 new Column(initData?): Column;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:117](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L117)
+Defined in: [rxio/dist/entity/entity-base.d.ts:117](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L117)
 
 实体基类构造函数
 子类会通过 Entity 装饰器增强此构造函数
@@ -53,7 +53,7 @@ Defined in: [rxio/dist/entity/entity-base.d.ts:117](https://github.com/aiao-io/r
 boardId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rxio-plugin-board/src/entities/column.entity.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/entities/column.entity.ts#L42)
+Defined in: [rxio-plugin-board/src/entities/column.entity.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/entities/column.entity.ts#L42)
 
 ---
 
@@ -63,7 +63,7 @@ Defined in: [rxio-plugin-board/src/entities/column.entity.ts:42](https://github.
 readonly createdAt: Date;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:36](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L36)
+Defined in: [rxio/dist/entity/entity-base.d.ts:36](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L36)
 
 创建时间
 实体创建时自动设置为当前时间
@@ -80,7 +80,7 @@ Defined in: [rxio/dist/entity/entity-base.d.ts:36](https://github.com/aiao-io/rx
 readonly createdBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L46)
+Defined in: [rxio/dist/entity/entity-base.d.ts:46](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L46)
 
 创建者ID
 记录创建此实体的用户ID
@@ -97,7 +97,7 @@ Defined in: [rxio/dist/entity/entity-base.d.ts:46](https://github.com/aiao-io/rx
 readonly id: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L31)
+Defined in: [rxio/dist/entity/entity-base.d.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L31)
 
 实体唯一标识符
 自动生成的UUID，作为主键
@@ -114,7 +114,7 @@ Defined in: [rxio/dist/entity/entity-base.d.ts:31](https://github.com/aiao-io/rx
 remove: () => Promise<Column>;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:97](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L97)
+Defined in: [rxio/dist/entity/entity-base.d.ts:97](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L97)
 
 删除
 
@@ -134,7 +134,7 @@ Defined in: [rxio/dist/entity/entity-base.d.ts:97](https://github.com/aiao-io/rx
 reset: () => void;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:101](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L101)
+Defined in: [rxio/dist/entity/entity-base.d.ts:101](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L101)
 
 重置数据
 
@@ -154,7 +154,7 @@ Defined in: [rxio/dist/entity/entity-base.d.ts:101](https://github.com/aiao-io/r
 save: () => Promise<Column>;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:110](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L110)
+Defined in: [rxio/dist/entity/entity-base.d.ts:110](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L110)
 
 保存实体。
 
@@ -180,7 +180,7 @@ Defined in: [rxio/dist/entity/entity-base.d.ts:110](https://github.com/aiao-io/r
 sortOrder: string;
 ```
 
-Defined in: [rxio-plugin-board/src/entities/column.entity.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/entities/column.entity.ts#L44)
+Defined in: [rxio-plugin-board/src/entities/column.entity.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/entities/column.entity.ts#L44)
 
 排序键，非空
 
@@ -196,7 +196,7 @@ Defined in: [rxio-plugin-board/src/entities/column.entity.ts:44](https://github.
 title: string;
 ```
 
-Defined in: [rxio-plugin-board/src/entities/column.entity.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/entities/column.entity.ts#L43)
+Defined in: [rxio-plugin-board/src/entities/column.entity.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/entities/column.entity.ts#L43)
 
 ---
 
@@ -206,7 +206,7 @@ Defined in: [rxio-plugin-board/src/entities/column.entity.ts:43](https://github.
 readonly updatedAt: Date;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L41)
+Defined in: [rxio/dist/entity/entity-base.d.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L41)
 
 更新时间
 实体创建或更新时自动设置为当前时间
@@ -223,7 +223,7 @@ Defined in: [rxio/dist/entity/entity-base.d.ts:41](https://github.com/aiao-io/rx
 readonly updatedBy?: `${string}-${string}-${string}-${string}-${string}` | null;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:51](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L51)
+Defined in: [rxio/dist/entity/entity-base.d.ts:51](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L51)
 
 更新者ID
 记录最后更新此实体的用户ID
@@ -240,7 +240,7 @@ Defined in: [rxio/dist/entity/entity-base.d.ts:51](https://github.com/aiao-io/rx
 static count: <T>(this, options) => Observable<number>;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:93](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L93)
+Defined in: [rxio/dist/entity/entity-base.d.ts:93](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L93)
 
 查询实体数量
 
@@ -275,7 +275,7 @@ Observable 包装的数量
 static find: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:75](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L75)
+Defined in: [rxio/dist/entity/entity-base.d.ts:75](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L75)
 
 查询多个实体
 
@@ -310,7 +310,7 @@ Observable 包装的实体实例数组
 static findAll: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:81](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L81)
+Defined in: [rxio/dist/entity/entity-base.d.ts:81](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L81)
 
 查询所有实体
 
@@ -345,7 +345,7 @@ Observable 包装的实体实例数组
 static findByCursor: <T>(this, options) => Observable<T[]>;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:87](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L87)
+Defined in: [rxio/dist/entity/entity-base.d.ts:87](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L87)
 
 通过游标进行分页查询
 
@@ -380,7 +380,7 @@ Observable 包装的实体实例数组
 static findOne: <T>(this, options) => Observable<T | null>;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:63](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L63)
+Defined in: [rxio/dist/entity/entity-base.d.ts:63](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L63)
 
 查找一个实体
 
@@ -415,7 +415,7 @@ Observable 包装的实体实例或 null
 static findOneOrFail: <T>(this, options) => Observable<T>;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:69](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L69)
+Defined in: [rxio/dist/entity/entity-base.d.ts:69](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L69)
 
 查找一个实体，查不到就抛出错误
 
@@ -450,7 +450,7 @@ Observable 包装的实体实例
 static get: <T>(this, id) => Observable<T>;
 ```
 
-Defined in: [rxio/dist/entity/entity-base.d.ts:57](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/entity/entity-base.d.ts#L57)
+Defined in: [rxio/dist/entity/entity-base.d.ts:57](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/entity/entity-base.d.ts#L57)
 
 根据 id 获取实体
 

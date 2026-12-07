@@ -1,6 +1,6 @@
 # IRxDBPlugin
 
-Defined in: [rxio/src/rxio-plugin.ts:80](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin.ts#L80)
+Defined in: [rxio/src/rxio-plugin.ts:80](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin.ts#L80)
 
 RxDB 插件接口
 
@@ -38,7 +38,7 @@ class MyPlugin extends RxDBPluginBase implements IRxDBPlugin {
 readonly inject?: readonly RxDBPluginDependency[];
 ```
 
-Defined in: [rxio/src/rxio-plugin.ts:162](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin.ts#L162)
+Defined in: [rxio/src/rxio-plugin.ts:162](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin.ts#L162)
 
 声明本插件需要哪些依赖就绪之后才能安装。
 
@@ -80,7 +80,7 @@ async install(scope: LifecycleScope) {
 readonly instanceLifecycle?: object;
 ```
 
-Defined in: [rxio/src/rxio-plugin.ts:100](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin.ts#L100)
+Defined in: [rxio/src/rxio-plugin.ts:100](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin.ts#L100)
 
 跟随实例的资源，只在 `RxDB.destroy()` 时收尾，普通断连不调用。
 
@@ -119,7 +119,7 @@ stop(): void;
 readonly lifecycle?: "scoped";
 ```
 
-Defined in: [rxio/src/rxio-plugin.ts:92](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin.ts#L92)
+Defined in: [rxio/src/rxio-plugin.ts:92](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin.ts#L92)
 
 声明本插件已迁移到作用域拆卸。
 
@@ -140,7 +140,7 @@ Defined in: [rxio/src/rxio-plugin.ts:92](https://github.com/aiao-io/rxio/blob/16
 name: Uncapitalize<string>;
 ```
 
-Defined in: [rxio/src/rxio-plugin.ts:108](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin.ts#L108)
+Defined in: [rxio/src/rxio-plugin.ts:108](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin.ts#L108)
 
 插件名，用于日志与宿主侧的错误归因
 
@@ -152,7 +152,7 @@ Defined in: [rxio/src/rxio-plugin.ts:108](https://github.com/aiao-io/rxio/blob/1
 readonly system?: RxDBSystemContribution;
 ```
 
-Defined in: [rxio/src/rxio-plugin.ts:121](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin.ts#L121)
+Defined in: [rxio/src/rxio-plugin.ts:121](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin.ts#L121)
 
 本插件对系统层的贡献：系统实体、初始行、系统迁移与能力认领。
 
@@ -173,7 +173,7 @@ Defined in: [rxio/src/rxio-plugin.ts:121](https://github.com/aiao-io/rxio/blob/1
 readonly worktreeTableSet?: WorktreeTableSetHooks;
 ```
 
-Defined in: [rxio/src/rxio-plugin.ts:129](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin.ts#L129)
+Defined in: [rxio/src/rxio-plugin.ts:129](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin.ts#L129)
 
 本插件对可写检出位那套表的贡献（US-314 B2.5），见 [WorktreeTableSetHooks](/api/rxio/interfaces/WorktreeTableSetHooks.md)。
 
@@ -189,7 +189,7 @@ Defined in: [rxio/src/rxio-plugin.ts:129](https://github.com/aiao-io/rxio/blob/1
 destroy?(): void | Promise<void>;
 ```
 
-Defined in: [rxio/src/rxio-plugin.ts:188](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin.ts#L188)
+Defined in: [rxio/src/rxio-plugin.ts:188](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin.ts#L188)
 
 拆卸插件。
 
@@ -215,7 +215,7 @@ Defined in: [rxio/src/rxio-plugin.ts:188](https://github.com/aiao-io/rxio/blob/1
 install(scope): void | Promise<void>;
 ```
 
-Defined in: [rxio/src/rxio-plugin.ts:175](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin.ts#L175)
+Defined in: [rxio/src/rxio-plugin.ts:175](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin.ts#L175)
 
 安装插件。
 

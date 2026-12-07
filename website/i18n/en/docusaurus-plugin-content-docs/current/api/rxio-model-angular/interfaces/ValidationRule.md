@@ -1,6 +1,6 @@
 # ValidationRule
 
-Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:6](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L6)
+Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:6](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L6)
 
 验证规则
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:6](h
 appliesTo?: PropertyType[];
 ```
 
-Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:14](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L14)
+Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:14](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L14)
 
 适用的字段类型（可选，undefined 表示适用于所有类型）
 
@@ -24,7 +24,7 @@ Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:14](
 message: string;
 ```
 
-Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:18](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L18)
+Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:18](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L18)
 
 错误消息
 
@@ -36,7 +36,7 @@ Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:18](
 messageKey?: string;
 ```
 
-Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L20)
+Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L20)
 
 内置文案目录键。
 
@@ -48,7 +48,7 @@ Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:20](
 name: string;
 ```
 
-Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:10](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L10)
+Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:10](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L10)
 
 规则名称
 
@@ -60,7 +60,7 @@ Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:10](
 validate: context => boolean;
 ```
 
-Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:25](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L25)
+Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:25](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L25)
 
 验证函数
 

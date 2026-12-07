@@ -4,7 +4,7 @@ sidebar_label: 'UseQueryBuilderResult⟨T⟩'
 
 # UseQueryBuilderResult`<T>`
 
-Defined in: [rxio-model-react/src/headless.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/headless.ts#L43)
+Defined in: [rxio-model-react/src/headless.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/headless.ts#L43)
 
 UseQueryBuilderResult 的控制器与响应式快照。
 
@@ -22,7 +22,7 @@ UseQueryBuilderResult 的控制器与响应式快照。
 readonly controller: QueryBuilderController<T>;
 ```
 
-Defined in: [rxio-model-react/src/headless.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/headless.ts#L44)
+Defined in: [rxio-model-react/src/headless.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/headless.ts#L44)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [rxio-model-react/src/headless.ts:44](https://github.com/aiao-io/rxi
 readonly snapshot: QueryBuilderSnapshot<T>;
 ```
 
-Defined in: [rxio-model-react/src/headless.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/headless.ts#L45)
+Defined in: [rxio-model-react/src/headless.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/headless.ts#L45)

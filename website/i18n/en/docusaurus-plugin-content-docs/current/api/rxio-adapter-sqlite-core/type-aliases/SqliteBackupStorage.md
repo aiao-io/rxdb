@@ -18,7 +18,7 @@ type SqliteBackupStorage =
     };
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:25](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L25)
+Defined in: [rxio-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts:25](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/backup/sqlite-backup.interface.ts#L25)
 
 adapter 当前配置对应的存储后端，决定能否备份 / 恢复以及恢复走哪条路径。
 

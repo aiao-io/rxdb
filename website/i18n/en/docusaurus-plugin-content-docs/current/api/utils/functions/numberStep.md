@@ -4,7 +4,7 @@
 function numberStep(value, step): number;
 ```
 
-Defined in: [utils/src/number/numberStep.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/number/numberStep.ts#L30)
+Defined in: [utils/src/number/numberStep.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/utils/src/number/numberStep.ts#L30)
 
 将数值向上取整到最接近的步长倍数
 常用于表单控件、网格布局等需要按固定间隔取值的场景

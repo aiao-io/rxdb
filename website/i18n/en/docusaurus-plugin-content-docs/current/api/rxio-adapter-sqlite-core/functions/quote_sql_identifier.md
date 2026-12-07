@@ -4,7 +4,7 @@
 function quote_sql_identifier(name): string;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.utils.ts:526](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-core.utils.ts#L526)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.utils.ts:526](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-core.utils.ts#L526)
 
 将标识符（表名、列名、触发器名等）转义为双引号引用的 SQL 标识符。
 

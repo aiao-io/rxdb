@@ -1,6 +1,6 @@
 # RxDBContext
 
-Defined in: [rxio/src/rxio.interface.ts:56](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.interface.ts#L56)
+Defined in: [rxio/src/rxio.interface.ts:56](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.interface.ts#L56)
 
 RxDB 环境上下文
 
@@ -19,7 +19,7 @@ RxDB 环境上下文
 clientId?: string;
 ```
 
-Defined in: [rxio/src/rxio.interface.ts:74](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.interface.ts#L74)
+Defined in: [rxio/src/rxio.interface.ts:74](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.interface.ts#L74)
 
 客户端唯一 ID
 
@@ -38,7 +38,7 @@ tab 冲突，pull/push 的"自己消息过滤"会失效，导致本 tab 把自�
 userId?: string;
 ```
 
-Defined in: [rxio/src/rxio.interface.ts:63](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.interface.ts#L63)
+Defined in: [rxio/src/rxio.interface.ts:63](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.interface.ts#L63)
 
 当前登录用户 ID
 

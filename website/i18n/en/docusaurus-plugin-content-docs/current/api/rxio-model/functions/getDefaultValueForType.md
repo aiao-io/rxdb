@@ -4,7 +4,7 @@
 function getDefaultValueForType(type): unknown;
 ```
 
-Defined in: [rxio-model/src/query-builder/utils/value-input.ts:65](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/utils/value-input.ts#L65)
+Defined in: [rxio-model/src/query-builder/utils/value-input.ts:65](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/utils/value-input.ts#L65)
 
 返回指定输入控件类型的默认值。
 

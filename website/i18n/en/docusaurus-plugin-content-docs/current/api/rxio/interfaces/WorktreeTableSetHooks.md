@@ -1,6 +1,6 @@
 # WorktreeTableSetHooks
 
-Defined in: [rxio/src/rxio-plugin.ts:14](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin.ts#L14)
+Defined in: [rxio/src/rxio-plugin.ts:14](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin.ts#L14)
 
 插件对可写检出位那套表的贡献（US-314 B2.5）。
 
@@ -17,7 +17,7 @@ Defined in: [rxio/src/rxio-plugin.ts:14](https://github.com/aiao-io/rxio/blob/16
 created(executor, tableSet): Promise<void>;
 ```
 
-Defined in: [rxio/src/rxio-plugin.ts:21](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin.ts#L21)
+Defined in: [rxio/src/rxio-plugin.ts:21](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin.ts#L21)
 
 一套可写检出位的表刚建好、播完种，还在建它的那笔事务里。
 
@@ -40,7 +40,7 @@ Defined in: [rxio/src/rxio-plugin.ts:21](https://github.com/aiao-io/rxio/blob/16
 fingerprint(tableSet): string;
 ```
 
-Defined in: [rxio/src/rxio-plugin.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin.ts#L32)
+Defined in: [rxio/src/rxio-plugin.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin.ts#L32)
 
 本插件在这套表上建的附属对象长什么样（US-314 B2.6），并进检出位的指纹。
 

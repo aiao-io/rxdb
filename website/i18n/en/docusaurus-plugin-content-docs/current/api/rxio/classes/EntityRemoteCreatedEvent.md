@@ -1,6 +1,6 @@
 # EntityRemoteCreatedEvent
 
-Defined in: [rxio/src/rxio-events.ts:367](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L367)
+Defined in: [rxio/src/rxio-events.ts:367](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L367)
 
 远程实体创建事件
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/rxio-events.ts:367](https://github.com/aiao-io/rxio/blob/1
 new EntityRemoteCreatedEvent(entities): EntityRemoteCreatedEvent;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:369](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L369)
+Defined in: [rxio/src/rxio-events.ts:369](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L369)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [rxio/src/rxio-events.ts:369](https://github.com/aiao-io/rxio/blob/1
 readonly entities: RxDBEntityRemoteCreatedEventData<EntityType>[];
 ```
 
-Defined in: [rxio/src/rxio-events.ts:369](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L369)
+Defined in: [rxio/src/rxio-events.ts:369](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L369)
 
 ---
 
@@ -42,4 +42,4 @@ Defined in: [rxio/src/rxio-events.ts:369](https://github.com/aiao-io/rxio/blob/1
 type: 'ENTITY_REMOTE_CREATE' = ENTITY_REMOTE_CREATE_EVENT;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:368](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L368)
+Defined in: [rxio/src/rxio-events.ts:368](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L368)

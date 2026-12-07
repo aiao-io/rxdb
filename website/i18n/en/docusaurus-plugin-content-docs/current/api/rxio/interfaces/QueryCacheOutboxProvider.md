@@ -1,6 +1,6 @@
 # QueryCacheOutboxProvider
 
-Defined in: [rxio/src/repository/query-cache-outbox.interface.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache-outbox.interface.ts#L31)
+Defined in: [rxio/src/repository/query-cache-outbox.interface.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache-outbox.interface.ts#L31)
 
 查询出站队列提供者 —— 插件在 `install(scope)` 里经 `RxDB.queryCacheOutbox()` 登记。
 
@@ -17,7 +17,7 @@ Defined in: [rxio/src/repository/query-cache-outbox.interface.ts:31](https://git
 pendingWriteIds(namespace, entity): Promise<ReadonlySet<string>>;
 ```
 
-Defined in: [rxio/src/repository/query-cache-outbox.interface.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache-outbox.interface.ts#L39)
+Defined in: [rxio/src/repository/query-cache-outbox.interface.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache-outbox.interface.ts#L39)
 
 取某个 QueryCache 仓库当前**被出站队列占着**的实体 id。
 

@@ -1,6 +1,6 @@
 # ExternalNotifyGateRequest
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts:29](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts#L29)
+Defined in: [rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts:29](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts#L29)
 
 一次外部更新通知的判定输入
 
@@ -18,7 +18,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts:2
 readonly capabilityEnabled: boolean;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts#L37)
+Defined in: [rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts#L37)
 
 这个数据库启用提交能力了吗
 
@@ -30,7 +30,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts:3
 readonly entityName: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts#L31)
+Defined in: [rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts#L31)
 
 被通知的实体名；出现在拒绝信息里
 
@@ -42,6 +42,6 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts:3
 readonly targetClass: "system" | "versioned" | "untracked";
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts#L34)
+Defined in: [rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts#L34)
 
 该实体所属的表类别

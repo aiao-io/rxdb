@@ -1,6 +1,6 @@
 # EntityDetailProps
 
-Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:117](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L117)
+Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:117](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L117)
 
 [EntityDetail](/api/rxio-model-react/functions/EntityDetail.md) 的 props（对话框数据 + 路由输入 + 事件回调）。
 
@@ -16,7 +16,7 @@ Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:117](https://g
 creationChain?: string[];
 ```
 
-Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:113](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L113)
+Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:113](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L113)
 
 创建链路中的实体类型（namespace:name），用于阻断循环创建
 
@@ -32,7 +32,7 @@ Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:113](https://g
 delegateSave?: boolean;
 ```
 
-Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:111](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L111)
+Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:111](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L111)
 
 委托保存：不创建草稿实体，仅 emit formSubmitted 让调用方处理
 
@@ -48,7 +48,7 @@ Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:111](https://g
 editChain?: string[];
 ```
 
-Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:105](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L105)
+Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:105](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L105)
 
 已打开详情对话框的记录 id 栈（含当前记录），关系 tab 列表据此阻断无限套娃
 
@@ -64,7 +64,7 @@ Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:105](https://g
 entityId?: string;
 ```
 
-Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:103](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L103)
+Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:103](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L103)
 
 编辑模式：按 id 从 Repository 加载实体实例；缺省时表单数据为纯透传
 
@@ -80,7 +80,7 @@ Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:103](https://g
 fixedFormData?: EntityFormData;
 ```
 
-Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:109](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L109)
+Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:109](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L109)
 
 预填充的外键数据（不可编辑），用于级联新增场景
 
@@ -96,7 +96,7 @@ Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:109](https://g
 formData?: EntityFormData;
 ```
 
-Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:100](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L100)
+Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:100](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L100)
 
 #### Inherited from
 
@@ -110,7 +110,7 @@ Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:100](https://g
 formFields?: FormFieldConfig[];
 ```
 
-Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:99](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L99)
+Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:99](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L99)
 
 #### Inherited from
 
@@ -124,7 +124,7 @@ Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:99](https://gi
 formMode?: FormMode;
 ```
 
-Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:101](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L101)
+Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:101](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L101)
 
 #### Inherited from
 
@@ -138,7 +138,7 @@ Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:101](https://g
 metadata?: Readonly<EntityMetadataType>;
 ```
 
-Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:98](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L98)
+Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:98](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L98)
 
 #### Inherited from
 
@@ -152,7 +152,7 @@ Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:98](https://gi
 name?: string;
 ```
 
-Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:121](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L121)
+Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:121](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L121)
 
 实体名（路由输入通道）。
 
@@ -164,7 +164,7 @@ Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:121](https://g
 namespace?: string;
 ```
 
-Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:119](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L119)
+Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:119](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L119)
 
 实体命名空间（路由输入通道；与 metadata 二选一）。
 
@@ -176,7 +176,7 @@ Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:119](https://g
 onFieldChanged?: (event) => void;
 ```
 
-Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:127](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L127)
+Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:127](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L127)
 
 字段变更。
 
@@ -198,7 +198,7 @@ Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:127](https://g
 onFormCancelled?: () => void;
 ```
 
-Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:125](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L125)
+Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:125](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L125)
 
 表单取消。
 
@@ -214,7 +214,7 @@ Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:125](https://g
 onFormSubmitted?: (data) => void;
 ```
 
-Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:123](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L123)
+Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:123](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L123)
 
 表单提交。
 
@@ -236,7 +236,7 @@ Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:123](https://g
 onValidationErrors?: (result) => void;
 ```
 
-Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:129](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L129)
+Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:129](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L129)
 
 校验失败。
 
@@ -258,7 +258,7 @@ Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:129](https://g
 relatedEntityProvider?: RelatedEntityProvider;
 ```
 
-Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:107](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L107)
+Defined in: [rxio-model-react/src/entity-detail/entity-detail.tsx:107](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-detail/entity-detail.tsx#L107)
 
 关系字段下拉的候选来源；候选变化时传入新的 provider 才会重算（见 `EntityForm` 同名 prop）
 

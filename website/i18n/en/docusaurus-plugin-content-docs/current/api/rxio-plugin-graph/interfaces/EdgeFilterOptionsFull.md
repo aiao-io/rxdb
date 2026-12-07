@@ -4,7 +4,7 @@ sidebar_label: 'EdgeFilterOptionsFull⟨EdgeProperties⟩'
 
 # EdgeFilterOptionsFull`<EdgeProperties>`
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:66](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L66)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:66](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L66)
 
 边过滤条件（权重 + 属性）
 
@@ -27,7 +27,7 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:66](https://git
 properties?: EdgeProperties;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L60)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L60)
 
 边属性过滤（简单键值匹配）
 
@@ -53,7 +53,7 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:60](https://git
 weight?: object;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L46)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:46](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L46)
 
 权重范围过滤
 

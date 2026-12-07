@@ -1,6 +1,6 @@
 # Oo1PreparedStatement
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:19](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L19)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:19](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L19)
 
 `oo1` API 的结构化类型别名，被 `@sqlite.org/sqlite-wasm`
 与 `@sqliteai/sqlite-wasm` 共用。
@@ -27,7 +27,7 @@ Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:19](https://github.com/ai
 bind(binding): this;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L20)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L20)
 
 #### Parameters
 
@@ -47,7 +47,7 @@ Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:20](https://github.com/ai
 finalize(): number | undefined;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:24](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L24)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:24](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L24)
 
 #### Returns
 
@@ -61,7 +61,7 @@ Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:24](https://github.com/ai
 get(target): unknown[];
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:21](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L21)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:21](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L21)
 
 #### Parameters
 
@@ -81,7 +81,7 @@ Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:21](https://github.com/ai
 getColumnNames(target?): string[];
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L22)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L22)
 
 #### Parameters
 
@@ -101,7 +101,7 @@ Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:22](https://github.com/ai
 step(): boolean;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L23)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:23](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L23)
 
 #### Returns
 

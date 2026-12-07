@@ -1,6 +1,6 @@
 # Oo1Capi
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:62](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L62)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:62](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L62)
 
 `sqlite3.capi` 的最小契约：这里只保留注册更新钩子所需的那一部分。
 
@@ -16,7 +16,7 @@ sqlite3_update_hook(
 ): number;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:63](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L63)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:63](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L63)
 
 #### Parameters
 

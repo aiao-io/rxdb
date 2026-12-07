@@ -4,7 +4,7 @@
 const adminZhHansMessages: object;
 ```
 
-Defined in: [i18n/zh-hans.ts:2](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n/zh-hans.ts#L2)
+Defined in: [i18n/zh-hans.ts:2](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/i18n/zh-hans.ts#L2)
 
 外壳默认中文目录，键集合是 [AdminMessageKey](/api/rxio-admin/type-aliases/AdminMessageKey.md) 的唯一来源。
 

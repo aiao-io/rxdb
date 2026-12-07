@@ -1,6 +1,6 @@
 # AdapterEncryptionFacade
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:107](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-core.types.ts#L107)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:107](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-core.types.ts#L107)
 
 暴露在 `adapter.encryption` 上的开发者门面，内部转发给 `Keyring`。
 如果数据库中没有实体声明加密列，所有方法都会抛
@@ -14,7 +14,7 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:107](https://gith
 readonly isLocked: boolean;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:111](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-core.types.ts#L111)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:111](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-core.types.ts#L111)
 
 ---
 
@@ -24,7 +24,7 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:111](https://gith
 readonly lockChange$: Observable<boolean>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:112](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-core.types.ts#L112)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:112](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-core.types.ts#L112)
 
 ## Methods
 
@@ -34,7 +34,7 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:112](https://gith
 isInitialized(): Promise<boolean>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:110](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-core.types.ts#L110)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:110](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-core.types.ts#L110)
 
 #### Returns
 
@@ -48,7 +48,7 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:110](https://gith
 lock(): void;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:109](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-core.types.ts#L109)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:109](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-core.types.ts#L109)
 
 #### Returns
 
@@ -62,7 +62,7 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:109](https://gith
 unlock(opts): Promise<void>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:108](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-core.types.ts#L108)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:108](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-core.types.ts#L108)
 
 #### Parameters
 

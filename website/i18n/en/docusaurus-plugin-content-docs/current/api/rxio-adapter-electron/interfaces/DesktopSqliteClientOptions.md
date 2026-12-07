@@ -1,6 +1,6 @@
 # DesktopSqliteClientOptions
 
-Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:54](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L54)
+Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:54](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L54)
 
 [DesktopSqliteClient.connect](/api/rxio-adapter-electron/classes/DesktopSqliteClient.md#connect) 的可选行为参数。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:54
 readonly batchTimeout?: number;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:61](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L61)
+Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:61](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L61)
 
 变更事件的防抖窗口（毫秒），省略时用 host 的默认值 `DEFAULT_BATCH_TIMEOUT`。
 

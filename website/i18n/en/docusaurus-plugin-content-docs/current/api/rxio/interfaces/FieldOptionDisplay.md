@@ -1,6 +1,6 @@
 # FieldOptionDisplay
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:168](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L168)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:168](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L168)
 
 单个枚举选项的展示元数据。
 
@@ -17,7 +17,7 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:168](https://github.co
 color?: string;
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:170](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L170)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:170](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L170)
 
 ---
 
@@ -27,7 +27,7 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:170](https://github.co
 disabled?: boolean;
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:171](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L171)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:171](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L171)
 
 ---
 
@@ -37,4 +37,4 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:171](https://github.co
 label?: string;
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:169](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L169)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:169](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L169)

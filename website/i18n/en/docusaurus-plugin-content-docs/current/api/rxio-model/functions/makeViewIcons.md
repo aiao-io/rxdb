@@ -4,7 +4,7 @@
 function makeViewIcons(): unknown[];
 ```
 
-Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:598](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/columns/column-utils.ts#L598)
+Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:598](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/columns/column-utils.ts#L598)
 
 生成查看按钮的图标选项（仅 SVG，避免 text 撑满剩余宽度）
 

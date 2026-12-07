@@ -1,6 +1,6 @@
 # RxDBPluginGraph
 
-Defined in: [rxio-plugin-graph/src/plugin.ts:16](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/plugin.ts#L16)
+Defined in: [rxio-plugin-graph/src/plugin.ts:16](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/plugin.ts#L16)
 
 RxDB 插件接口
 
@@ -46,7 +46,7 @@ class MyPlugin extends RxDBPluginBase implements IRxDBPlugin {
 new RxDBPluginGraph(rxdb): RxDBPluginGraph;
 ```
 
-Defined in: [rxio/dist/rxio-plugin.d.ts:184](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio/dist/rxio-plugin.d.ts#L184)
+Defined in: [rxio/dist/rxio-plugin.d.ts:184](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio/dist/rxio-plugin.d.ts#L184)
 
 #### Parameters
 
@@ -70,7 +70,7 @@ Defined in: [rxio/dist/rxio-plugin.d.ts:184](https://github.com/aiao-io/rxio/blo
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [rxio-plugin-graph/src/plugin.ts:17](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/plugin.ts#L17)
+Defined in: [rxio-plugin-graph/src/plugin.ts:17](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/plugin.ts#L17)
 
 声明本插件已迁移到作用域拆卸。
 
@@ -95,7 +95,7 @@ Defined in: [rxio-plugin-graph/src/plugin.ts:17](https://github.com/aiao-io/rxio
 name: Uncapitalize<string> = 'graph';
 ```
 
-Defined in: [rxio-plugin-graph/src/plugin.ts:18](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/plugin.ts#L18)
+Defined in: [rxio-plugin-graph/src/plugin.ts:18](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/plugin.ts#L18)
 
 插件名，用于日志与宿主侧的错误归因
 
@@ -111,7 +111,7 @@ Defined in: [rxio-plugin-graph/src/plugin.ts:18](https://github.com/aiao-io/rxio
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [rxio/dist/rxio-plugin.d.ts:183](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio/dist/rxio-plugin.d.ts#L183)
+Defined in: [rxio/dist/rxio-plugin.d.ts:183](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio/dist/rxio-plugin.d.ts#L183)
 
 #### Inherited from
 
@@ -125,7 +125,7 @@ Defined in: [rxio/dist/rxio-plugin.d.ts:183](https://github.com/aiao-io/rxio/blo
 install(scope): void;
 ```
 
-Defined in: [rxio-plugin-graph/src/plugin.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/plugin.ts#L20)
+Defined in: [rxio-plugin-graph/src/plugin.ts:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/plugin.ts#L20)
 
 安装插件。
 

@@ -1,6 +1,6 @@
 # rxio-plugin-workspace
 
-RxDB Workspace 插件为**尚未入库的 NEW 实体草稿**提供本地恢复能力：草稿保存在内存和 IndexedDB 中，并通过 BroadcastChannel 同步同源标签页。刷新或重开页面后，草稿会自动恢复，可继续编辑、保存或丢弃。
+rxio Workspace 插件为**尚未入库的 NEW 实体草稿**提供本地恢复能力：草稿保存在内存和 IndexedDB 中，并通过 BroadcastChannel 同步同源标签页。刷新或重开页面后，草稿会自动恢复，可继续编辑、保存或丢弃。
 
 > 范围：只覆盖 NEW 草稿。已存在实体的未保存 UPDATE、回滚到编辑前状态、DELETE 撤销均**不在**本插件范围内，详见「已知限制」。
 
@@ -67,7 +67,7 @@ await db.workspace.flush();
 - 拆卸不隐式 `flush()`，未落盘变更会被丢弃，已挂起的 `flush()` 随之 reject。
 - `destroy()` 已废弃，仅作为释放同一作用域的手动入口保留；宿主不会调用它。
 
-正常使用应通过 `db.use(rxDBPluginWorkspace, options)` 让 RxDB 管理安装与拆卸。
+正常使用应通过 `db.use(rxDBPluginWorkspace, options)` 让 rxio 管理安装与拆卸。
 
 ## 浏览器、SSR 与持久化边界
 
@@ -79,14 +79,14 @@ IndexedDB 中的 workspace 数据是草稿副本，不是数据库事务日志�
 
 BroadcastChannel 不是鉴权或授权边界。任何同源执行上下文只要知道数据库名称，就可能向 workspace channel 发送 add/remove 消息。应用必须依赖可信 origin、CSP 和自身权限模型，不能把该通道当作安全控制。
 
-草稿无法结构化克隆时，插件会保留本地草稿、跳过该次广播并通过 `corruptedEntries` / `changes$` 报告，不会中断 RxDB 的后续事件监听器。
+草稿无法结构化克隆时，插件会保留本地草稿、跳过该次广播并通过 `corruptedEntries` / `changes$` 报告，不会中断 rxio 的后续事件监听器。
 
 插件不会加密草稿，也不会过滤敏感字段。草稿会以应用提供的结构写入 IndexedDB，并可能通过同源 BroadcastChannel 传输。不要把不应落盘或不应暴露给同源脚本的数据放入 workspace 草稿。
 
 ## 已知限制
 
 - **既有实体的未保存 UPDATE 暂存：未支持。** 插件只为 NEW 草稿订阅其 `EntityStatus.patches$`；实体成功 CREATE 后就退出 workspace，之后的未保存 UPDATE 不在本插件范围内。
-- **嵌套对象原地修改：不触发变更跟踪。** RxDB Entity Proxy 只拦截顶层属性赋值。`draft.meta.nested.value = 'x'` 不会重新排队；应构造新值并重新赋给顶层字段，例如 `draft.meta = { ...draft.meta, nested: { value: 'x' } }`。
+- **嵌套对象原地修改：不触发变更跟踪。** rxio Entity Proxy 只拦截顶层属性赋值。`draft.meta.nested.value = 'x'` 不会重新排队；应构造新值并重新赋给顶层字段，例如 `draft.meta = { ...draft.meta, nested: { value: 'x' } }`。
 - **公开 restore/rollback：未支持。** NEW 草稿会在安装时自动恢复，但现有实体的回滚需要完整 base/inverse patch 数据模型，并依赖上述未保存 UPDATE 入口。
 - **DELETE 撤销：未支持。** REMOVE/CREATE 目前只负责清理 NEW 草稿，不保存被删实体快照。
 

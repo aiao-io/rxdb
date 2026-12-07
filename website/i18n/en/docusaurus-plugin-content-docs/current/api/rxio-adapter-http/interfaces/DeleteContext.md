@@ -1,6 +1,6 @@
 # DeleteContext
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:170](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L170)
+Defined in: [rxio-adapter-http/src/http.interface.ts:170](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L170)
 
 `delete` 写入口的上下文。
 
@@ -17,7 +17,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:170](https://github.com/aia
 entityName: string;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:171](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L171)
+Defined in: [rxio-adapter-http/src/http.interface.ts:171](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L171)
 
 ---
 
@@ -27,4 +27,4 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:171](https://github.com/aia
 ids: string[];
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:172](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L172)
+Defined in: [rxio-adapter-http/src/http.interface.ts:172](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L172)

@@ -1,6 +1,6 @@
 # FetchRemoteOptions
 
-Defined in: [rxio-plugin-storage/src/storage.helpers.ts:100](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/storage.helpers.ts#L100)
+Defined in: [rxio-plugin-storage/src/storage.helpers.ts:100](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/storage.helpers.ts#L100)
 
 远程拉取选项。
 
@@ -14,7 +14,7 @@ Defined in: [rxio-plugin-storage/src/storage.helpers.ts:100](https://github.com/
 mimeType?: string;
 ```
 
-Defined in: [rxio-plugin-storage/src/storage.helpers.ts:109](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/storage.helpers.ts#L109)
+Defined in: [rxio-plugin-storage/src/storage.helpers.ts:109](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/storage.helpers.ts#L109)
 
 强制覆盖返回 Blob 的 MIME 类型。
 
@@ -29,7 +29,7 @@ Defined in: [rxio-plugin-storage/src/storage.helpers.ts:109](https://github.com/
 signal?: AbortSignal;
 ```
 
-Defined in: [rxio-plugin-storage/src/storage.helpers.ts:111](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/storage.helpers.ts#L111)
+Defined in: [rxio-plugin-storage/src/storage.helpers.ts:111](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/storage.helpers.ts#L111)
 
 透传给底层 fetch 的 AbortSignal；触发时抛 `AbortError`。
 
@@ -41,6 +41,6 @@ Defined in: [rxio-plugin-storage/src/storage.helpers.ts:111](https://github.com/
 url: string;
 ```
 
-Defined in: [rxio-plugin-storage/src/storage.helpers.ts:102](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/storage.helpers.ts#L102)
+Defined in: [rxio-plugin-storage/src/storage.helpers.ts:102](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/storage.helpers.ts#L102)
 
 远程资源 URL，需返回 2xx；非 2xx 抛 [StorageFetchError](/api/rxio-plugin-storage/classes/StorageFetchError.md)。

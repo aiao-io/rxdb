@@ -1,6 +1,6 @@
 # EntityDetailController
 
-Defined in: [rxio-model/src/entity-detail/headless.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-detail/headless.ts#L32)
+Defined in: [rxio-model/src/entity-detail/headless.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-detail/headless.ts#L32)
 
 详情页的 Tab、草稿、保存与取消状态。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model/src/entity-detail/headless.ts:32](https://github.com/aia
 new EntityDetailController(options): EntityDetailController;
 ```
 
-Defined in: [rxio-model/src/entity-detail/headless.ts:52](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-detail/headless.ts#L52)
+Defined in: [rxio-model/src/entity-detail/headless.ts:52](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-detail/headless.ts#L52)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [rxio-model/src/entity-detail/headless.ts:52](https://github.com/aia
 readonly form: EntityFormController;
 ```
 
-Defined in: [rxio-model/src/entity-detail/headless.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-detail/headless.ts#L45)
+Defined in: [rxio-model/src/entity-detail/headless.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-detail/headless.ts#L45)
 
 同一详情实例使用的共享表单控制器。
 
@@ -46,7 +46,7 @@ Defined in: [rxio-model/src/entity-detail/headless.ts:45](https://github.com/aia
 get snapshot(): EntityDetailSnapshot;
 ```
 
-Defined in: [rxio-model/src/entity-detail/headless.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-detail/headless.ts#L48)
+Defined in: [rxio-model/src/entity-detail/headless.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-detail/headless.ts#L48)
 
 读取详情页当前状态。
 
@@ -62,7 +62,7 @@ Defined in: [rxio-model/src/entity-detail/headless.ts:48](https://github.com/aia
 cancel(): void;
 ```
 
-Defined in: [rxio-model/src/entity-detail/headless.ts:88](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-detail/headless.ts#L88)
+Defined in: [rxio-model/src/entity-detail/headless.ts:88](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-detail/headless.ts#L88)
 
 恢复最近宿主输入，并使正在保存的旧会话失效。
 
@@ -78,7 +78,7 @@ Defined in: [rxio-model/src/entity-detail/headless.ts:88](https://github.com/aia
 close(): void;
 ```
 
-Defined in: [rxio-model/src/entity-detail/headless.ts:140](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-detail/headless.ts#L140)
+Defined in: [rxio-model/src/entity-detail/headless.ts:140](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-detail/headless.ts#L140)
 
 关闭当前详情会话，使迟到保存不能关闭后续会话。
 
@@ -94,7 +94,7 @@ Defined in: [rxio-model/src/entity-detail/headless.ts:140](https://github.com/ai
 dispose(): void;
 ```
 
-Defined in: [rxio-model/src/entity-detail/headless.ts:154](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-detail/headless.ts#L154)
+Defined in: [rxio-model/src/entity-detail/headless.ts:154](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-detail/headless.ts#L154)
 
 释放表单订阅和资源，阻止迟到任务更新。
 
@@ -110,7 +110,7 @@ Defined in: [rxio-model/src/entity-detail/headless.ts:154](https://github.com/ai
 open(): void;
 ```
 
-Defined in: [rxio-model/src/entity-detail/headless.ts:147](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-detail/headless.ts#L147)
+Defined in: [rxio-model/src/entity-detail/headless.ts:147](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-detail/headless.ts#L147)
 
 打开一个新的详情会话。
 
@@ -126,7 +126,7 @@ Defined in: [rxio-model/src/entity-detail/headless.ts:147](https://github.com/ai
 save(onSave?): Promise<EntityFormSubmitResult>;
 ```
 
-Defined in: [rxio-model/src/entity-detail/headless.ts:95](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-detail/headless.ts#L95)
+Defined in: [rxio-model/src/entity-detail/headless.ts:95](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-detail/headless.ts#L95)
 
 持久化当前草稿；重入、过期会话和销毁后的迟到结果均不会回写界面。
 
@@ -148,7 +148,7 @@ Defined in: [rxio-model/src/entity-detail/headless.ts:95](https://github.com/aia
 selectTab(key): void;
 ```
 
-Defined in: [rxio-model/src/entity-detail/headless.ts:71](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-detail/headless.ts#L71)
+Defined in: [rxio-model/src/entity-detail/headless.ts:71](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-detail/headless.ts#L71)
 
 激活已声明的 Tab，未知 key 会抛错。
 
@@ -178,7 +178,7 @@ setField(field, value):
 };
 ```
 
-Defined in: [rxio-model/src/entity-detail/headless.ts:78](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-detail/headless.ts#L78)
+Defined in: [rxio-model/src/entity-detail/headless.ts:78](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-detail/headless.ts#L78)
 
 沿用表单的严格解析和只读约束修改字段。
 
@@ -208,7 +208,7 @@ Defined in: [rxio-model/src/entity-detail/headless.ts:78](https://github.com/aia
 subscribe(listener): () => void;
 ```
 
-Defined in: [rxio-model/src/entity-detail/headless.ts:65](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-detail/headless.ts#L65)
+Defined in: [rxio-model/src/entity-detail/headless.ts:65](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-detail/headless.ts#L65)
 
 订阅详情状态事件，返回取消订阅函数。
 
@@ -230,7 +230,7 @@ Defined in: [rxio-model/src/entity-detail/headless.ts:65](https://github.com/aia
 validate(): FormValidationResult;
 ```
 
-Defined in: [rxio-model/src/entity-detail/headless.ts:83](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-detail/headless.ts#L83)
+Defined in: [rxio-model/src/entity-detail/headless.ts:83](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-detail/headless.ts#L83)
 
 校验当前草稿并同步字段错误。
 

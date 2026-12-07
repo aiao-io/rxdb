@@ -4,7 +4,7 @@ sidebar_label: 'PersistedState⟨T⟩'
 
 # PersistedState`<T>`
 
-Defined in: [rxio-vue/src/use-persisted-state.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-vue/src/use-persisted-state.ts#L55)
+Defined in: [rxio-vue/src/use-persisted-state.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-vue/src/use-persisted-state.ts#L55)
 
 某个 `namespace + name` 的持久化状态。
 
@@ -22,7 +22,7 @@ Defined in: [rxio-vue/src/use-persisted-state.ts:55](https://github.com/aiao-io/
 readonly persistError: ComputedRef<Error | undefined>;
 ```
 
-Defined in: [rxio-vue/src/use-persisted-state.ts:71](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-vue/src/use-persisted-state.ts#L71)
+Defined in: [rxio-vue/src/use-persisted-state.ts:71](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-vue/src/use-persisted-state.ts#L71)
 
 最近一次持久化失败；写盘成功后自动清空。
 
@@ -39,7 +39,7 @@ Defined in: [rxio-vue/src/use-persisted-state.ts:71](https://github.com/aiao-io/
 readonly value: Ref<T>;
 ```
 
-Defined in: [rxio-vue/src/use-persisted-state.ts:63](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-vue/src/use-persisted-state.ts#L63)
+Defined in: [rxio-vue/src/use-persisted-state.ts:63](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-vue/src/use-persisted-state.ts#L63)
 
 可读写的状态引用；同 `namespace + name` 始终是**同一个** `Ref`。
 

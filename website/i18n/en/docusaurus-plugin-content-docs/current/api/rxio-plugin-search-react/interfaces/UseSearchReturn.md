@@ -1,6 +1,6 @@
 # UseSearchReturn
 
-Defined in: [rxio-plugin-search-react/src/use-search.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search-react/src/use-search.ts#L31)
+Defined in: [rxio-plugin-search-react/src/use-search.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search-react/src/use-search.ts#L31)
 
 [useSearch](/api/rxio-plugin-search-react/functions/useSearch.md) 返回值。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-search-react/src/use-search.ts:31](https://github.com/a
 clear: () => void;
 ```
 
-Defined in: [rxio-plugin-search-react/src/use-search.ts:47](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search-react/src/use-search.ts#L47)
+Defined in: [rxio-plugin-search-react/src/use-search.ts:47](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search-react/src/use-search.ts#L47)
 
 清空查询与结果并回到 idle
 
@@ -30,7 +30,7 @@ error:
   | undefined;
 ```
 
-Defined in: [rxio-plugin-search-react/src/use-search.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search-react/src/use-search.ts#L41)
+Defined in: [rxio-plugin-search-react/src/use-search.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search-react/src/use-search.ts#L41)
 
 最近一次执行错误
 
@@ -42,7 +42,7 @@ Defined in: [rxio-plugin-search-react/src/use-search.ts:41](https://github.com/a
 hasMore: boolean;
 ```
 
-Defined in: [rxio-plugin-search-react/src/use-search.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search-react/src/use-search.ts#L43)
+Defined in: [rxio-plugin-search-react/src/use-search.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search-react/src/use-search.ts#L43)
 
 是否还有下一页
 
@@ -54,7 +54,7 @@ Defined in: [rxio-plugin-search-react/src/use-search.ts:43](https://github.com/a
 loadMore: () => Promise<void>;
 ```
 
-Defined in: [rxio-plugin-search-react/src/use-search.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search-react/src/use-search.ts#L45)
+Defined in: [rxio-plugin-search-react/src/use-search.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search-react/src/use-search.ts#L45)
 
 加载下一页；无更多时 no-op
 
@@ -70,7 +70,7 @@ Defined in: [rxio-plugin-search-react/src/use-search.ts:45](https://github.com/a
 query: string;
 ```
 
-Defined in: [rxio-plugin-search-react/src/use-search.ts:33](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search-react/src/use-search.ts#L33)
+Defined in: [rxio-plugin-search-react/src/use-search.ts:33](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search-react/src/use-search.ts#L33)
 
 当前查询词
 
@@ -82,7 +82,7 @@ Defined in: [rxio-plugin-search-react/src/use-search.ts:33](https://github.com/a
 results: readonly SearchResult[];
 ```
 
-Defined in: [rxio-plugin-search-react/src/use-search.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search-react/src/use-search.ts#L37)
+Defined in: [rxio-plugin-search-react/src/use-search.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search-react/src/use-search.ts#L37)
 
 当前结果
 
@@ -94,7 +94,7 @@ Defined in: [rxio-plugin-search-react/src/use-search.ts:37](https://github.com/a
 retry: () => void;
 ```
 
-Defined in: [rxio-plugin-search-react/src/use-search.ts:49](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search-react/src/use-search.ts#L49)
+Defined in: [rxio-plugin-search-react/src/use-search.ts:49](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search-react/src/use-search.ts#L49)
 
 在 error 状态下重试
 
@@ -110,7 +110,7 @@ Defined in: [rxio-plugin-search-react/src/use-search.ts:49](https://github.com/a
 setQuery: (q) => void;
 ```
 
-Defined in: [rxio-plugin-search-react/src/use-search.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search-react/src/use-search.ts#L35)
+Defined in: [rxio-plugin-search-react/src/use-search.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search-react/src/use-search.ts#L35)
 
 写入查询词；触发插件防抖
 
@@ -132,6 +132,6 @@ Defined in: [rxio-plugin-search-react/src/use-search.ts:35](https://github.com/a
 state: SearchState;
 ```
 
-Defined in: [rxio-plugin-search-react/src/use-search.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search-react/src/use-search.ts#L39)
+Defined in: [rxio-plugin-search-react/src/use-search.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search-react/src/use-search.ts#L39)
 
 当前状态

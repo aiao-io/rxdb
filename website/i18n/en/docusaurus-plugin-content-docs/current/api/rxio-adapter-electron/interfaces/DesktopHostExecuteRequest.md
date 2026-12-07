@@ -1,6 +1,6 @@
 # DesktopHostExecuteRequest
 
-Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:116](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L116)
+Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:116](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L116)
 
 在已打开的会话上执行 SQL。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:11
 readonly bindings: readonly SQLiteCompatibleType[];
 ```
 
-Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:120](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L120)
+Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:120](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L120)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:12
 readonly kind: "execute";
 ```
 
-Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:117](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L117)
+Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:117](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L117)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:11
 readonly sessionId: string;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:118](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L118)
+Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:118](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L118)
 
 ---
 
@@ -42,4 +42,4 @@ Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:11
 readonly sql: string;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:119](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L119)
+Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:119](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L119)

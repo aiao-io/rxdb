@@ -11,7 +11,7 @@ function buildPushableRepositoryRules(
 )[];
 ```
 
-Defined in: [rxio/src/sync-contract/pushable-repository-rules.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/pushable-repository-rules.ts#L23)
+Defined in: [rxio/src/sync-contract/pushable-repository-rules.ts:23](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/pushable-repository-rules.ts#L23)
 
 按「当前配置里有推送资格的仓库」构造 OR 组，同步记录只提供水位线。
 

@@ -4,7 +4,7 @@
 function default(ctx): void;
 ```
 
-Defined in: [index.ts:95](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/index.ts#L95)
+Defined in: [index.ts:95](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/index.ts#L95)
 
 **`Experimental`**
 

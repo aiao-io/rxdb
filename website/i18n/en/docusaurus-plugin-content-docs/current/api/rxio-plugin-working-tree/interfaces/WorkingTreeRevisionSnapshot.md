@@ -1,6 +1,6 @@
 # WorkingTreeRevisionSnapshot
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:96](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/commit-conflict.ts#L96)
+Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:96](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/commit-conflict.ts#L96)
 
 命令在自己的写事务里读到的三个位的当前值。
 
@@ -17,7 +17,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:96](ht
 readonly headRevision: number;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:101](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/commit-conflict.ts#L101)
+Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:101](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/commit-conflict.ts#L101)
 
 `CommitBranchRef.headRevision` 的当前值
 
@@ -29,7 +29,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:101](h
 readonly token: ActiveBranchToken;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:98](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/commit-conflict.ts#L98)
+Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:98](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/commit-conflict.ts#L98)
 
 事务里读到的 active 分支令牌
 
@@ -41,6 +41,6 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:98](ht
 readonly workingTreeRevision: number;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:104](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/commit-conflict.ts#L104)
+Defined in: [rxio-plugin-working-tree/src/working-tree/commit-conflict.ts:104](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/commit-conflict.ts#L104)
 
 `WorkingTreeState.workingTreeRevision` 的当前值

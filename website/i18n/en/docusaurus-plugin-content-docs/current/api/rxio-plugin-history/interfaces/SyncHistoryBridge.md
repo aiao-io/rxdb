@@ -1,6 +1,6 @@
 # SyncHistoryBridge
 
-Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:33](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/sync-history-bridge.ts#L33)
+Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:33](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/sync-history-bridge.ts#L33)
 
 **`Internal`**
 
@@ -18,7 +18,7 @@ Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:33](https://github.c
 readonly pushInFlight: PushInFlightRegistry;
 ```
 
-Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/sync-history-bridge.ts#L42)
+Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/sync-history-bridge.ts#L42)
 
 「哪些变更此刻正在飞往远端」的登记处。
 
@@ -36,7 +36,7 @@ push 与 undo 唯一的会合点，主人是 [VersionManager](/api/rxio-plugin-h
 beginPullableSettlement(): number;
 ```
 
-Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:72](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/sync-history-bridge.ts#L72)
+Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:72](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/sync-history-bridge.ts#L72)
 
 pull 开始前签发结算令牌。
 
@@ -60,7 +60,7 @@ pull 开始前签发结算令牌。
 captureUndoHistory(branchId): () => void;
 ```
 
-Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/sync-history-bridge.ts#L60)
+Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/sync-history-bridge.ts#L60)
 
 捕获来源分支当前撤销会话；回调在换挂后仍只使该代会话失效。
 
@@ -84,7 +84,7 @@ Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:60](https://github.c
 clearUndoHistory(): void;
 ```
 
-Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:52](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/sync-history-bridge.ts#L52)
+Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:52](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/sync-history-bridge.ts#L52)
 
 与远端合并之后清空当前分支的 undo/redo —— 合并前的内容已经 undo 不回去了
 
@@ -100,7 +100,7 @@ Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:52](https://github.c
 incrementPullableCount(count): void;
 ```
 
-Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:109](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/sync-history-bridge.ts#L109)
+Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:109](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/sync-history-bridge.ts#L109)
 
 远端事件到达时累加待拉计数。
 
@@ -122,7 +122,7 @@ Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:109](https://github.
 reconcilePullableCount(token, count): boolean;
 ```
 
-Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:102](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/sync-history-bridge.ts#L102)
+Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:102](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/sync-history-bridge.ts#L102)
 
 用远端水位线校准待拉计数。
 
@@ -148,7 +148,7 @@ Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:102](https://github.
 settleAbortedPull(token, pulled): void;
 ```
 
-Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:92](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/sync-history-bridge.ts#L92)
+Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:92](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/sync-history-bridge.ts#L92)
 
 按一次抛错 pull 已落库的部分结算待拉计数。
 
@@ -179,7 +179,7 @@ settlePull(
 ): void;
 ```
 
-Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:81](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/sync-history-bridge.ts#L81)
+Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:81](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/sync-history-bridge.ts#L81)
 
 按一次成功 pull 的实际覆盖范围结算待拉计数。
 
@@ -203,7 +203,7 @@ Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:81](https://github.c
 syncing<T>(fn): Promise<T>;
 ```
 
-Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:49](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/sync-history-bridge.ts#L49)
+Defined in: [rxio-plugin-history/src/sync-history-bridge.ts:49](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/sync-history-bridge.ts#L49)
 
 在可重入同步上下文中执行：期间产生的本地写入不进 undo/redo 栈。
 

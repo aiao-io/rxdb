@@ -1,6 +1,6 @@
 # EntityAccessScopeOptions
 
-Defined in: [rxio/src/entity/entity-options.interface.ts:90](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-options.interface.ts#L90)
+Defined in: [rxio/src/entity/entity-options.interface.ts:90](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-options.interface.ts#L90)
 
 行所属的作用域：作用域键 = `prefix` + 属性值（US-029）
 
@@ -20,7 +20,7 @@ Defined in: [rxio/src/entity/entity-options.interface.ts:90](https://github.com/
 readonly prefix?: string;
 ```
 
-Defined in: [rxio/src/entity/entity-options.interface.ts:98](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-options.interface.ts#L98)
+Defined in: [rxio/src/entity/entity-options.interface.ts:98](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-options.interface.ts#L98)
 
 作用域键前缀，如 `'tenant:'`
 
@@ -38,6 +38,6 @@ Defined in: [rxio/src/entity/entity-options.interface.ts:98](https://github.com/
 readonly property: string;
 ```
 
-Defined in: [rxio/src/entity/entity-options.interface.ts:92](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-options.interface.ts#L92)
+Defined in: [rxio/src/entity/entity-options.interface.ts:92](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-options.interface.ts#L92)
 
 作用域属性名，如 `'tenantId'`

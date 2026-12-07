@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderRuleGroup⟨T⟩'
 
 # QueryBuilderRuleGroup`<T>`
 
-Defined in: [rxio-model/dist/query-builder/models/query-builder-state.d.ts:73](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/query-builder-state.d.ts#L73)
+Defined in: [rxio-model/dist/query-builder/models/query-builder-state.d.ts:73](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/query-builder-state.d.ts#L73)
 
 规则组（复用 RxDB RuleGroup 类型 + UI 元数据）
 
@@ -22,7 +22,7 @@ Defined in: [rxio-model/dist/query-builder/models/query-builder-state.d.ts:73](h
 combinator: 'and' | 'or';
 ```
 
-Defined in: [rxio-model/dist/query-builder/models/query-builder-state.d.ts:81](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/query-builder-state.d.ts#L81)
+Defined in: [rxio-model/dist/query-builder/models/query-builder-state.d.ts:81](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/query-builder-state.d.ts#L81)
 
 逻辑组合符
 
@@ -34,7 +34,7 @@ Defined in: [rxio-model/dist/query-builder/models/query-builder-state.d.ts:81](h
 id: string;
 ```
 
-Defined in: [rxio-model/dist/query-builder/models/query-builder-state.d.ts:77](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/query-builder-state.d.ts#L77)
+Defined in: [rxio-model/dist/query-builder/models/query-builder-state.d.ts:77](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/query-builder-state.d.ts#L77)
 
 规则组唯一标识符
 
@@ -48,6 +48,6 @@ rules: (
   | QueryBuilderRule<T>)[];
 ```
 
-Defined in: [rxio-model/dist/query-builder/models/query-builder-state.d.ts:85](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/query-builder-state.d.ts#L85)
+Defined in: [rxio-model/dist/query-builder/models/query-builder-state.d.ts:85](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/query-builder-state.d.ts#L85)
 
 子规则列表（支持嵌套）

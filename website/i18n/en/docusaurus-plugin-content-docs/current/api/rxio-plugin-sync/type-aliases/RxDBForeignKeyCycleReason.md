@@ -4,7 +4,7 @@
 type RxDBForeignKeyCycleReason = 'unbreakable' | 'remote-unsupported' | 'pull-unsupported-member';
 ```
 
-Defined in: [rxio-plugin-sync/src/foreign-key-cycle-error.ts:13](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/foreign-key-cycle-error.ts#L13)
+Defined in: [rxio-plugin-sync/src/foreign-key-cycle-error.ts:13](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/foreign-key-cycle-error.ts#L13)
 
 外键成环的仓库推拉不了的原因（US-038）
 

@@ -4,7 +4,7 @@ sidebar_label: 'FindDescendantsQuery⟨T⟩'
 
 # FindDescendantsQuery`<T>`
 
-Defined in: [rxio-plugin-tree/src/query/tree-query.interface.ts:16](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-tree/src/query/tree-query.interface.ts#L16)
+Defined in: [rxio-plugin-tree/src/query/tree-query.interface.ts:16](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-tree/src/query/tree-query.interface.ts#L16)
 
 FindDescendants 查询任务
 查找指定实体的所有后代节点
@@ -23,7 +23,7 @@ FindDescendants 查询任务
 options: FindTreeOptions<T>;
 ```
 
-Defined in: [rxio-plugin-tree/src/query/tree-query.interface.ts:18](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-tree/src/query/tree-query.interface.ts#L18)
+Defined in: [rxio-plugin-tree/src/query/tree-query.interface.ts:18](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-tree/src/query/tree-query.interface.ts#L18)
 
 ---
 
@@ -33,4 +33,4 @@ Defined in: [rxio-plugin-tree/src/query/tree-query.interface.ts:18](https://gith
 type: 'findDescendants';
 ```
 
-Defined in: [rxio-plugin-tree/src/query/tree-query.interface.ts:17](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-tree/src/query/tree-query.interface.ts#L17)
+Defined in: [rxio-plugin-tree/src/query/tree-query.interface.ts:17](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-tree/src/query/tree-query.interface.ts#L17)

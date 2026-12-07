@@ -2,7 +2,7 @@
 
 > Implements: [US-502 Storage 插件](https://github.com/aiao-io/rxio/blob/main/requirements/stories/plugin/US-502-storage-plugin.md)、[US-504 Electron 本地文件存储](https://github.com/aiao-io/rxio/blob/main/requirements/stories/plugin/US-504-electron-local-file-storage.md)
 
-RxDB 文件存储插件：文件元数据写入 RxDB，文件内容写入可替换的文件系统后端。
+rxio 文件存储插件：文件元数据写入 rxio，文件内容写入可替换的文件系统后端。
 
 - **浏览器**（默认）—— 内容落在 Origin Private File System（OPFS）。
 - **Electron 桌面**（`@aiao/rxio-plugin-storage/desktop`）—— 内容落在应用数据目录下的原生文件，与桌面 SQLite 库（US-207）同属一个备份域。
@@ -14,7 +14,7 @@ RxDB 文件存储插件：文件元数据写入 RxDB，文件内容写入可替�
 - 重命名文件
 - 从远程 URL 拉取并永久缓存到 OPFS
 - 通过 `Blob` URL 预览或下载文件
-- 通过 RxDB 查询、监听文件元数据
+- 通过 rxio 查询、监听文件元数据
 - 对文件体与元数据的跨存储更新执行补偿回滚
 
 以下能力尚未实现：
@@ -197,7 +197,7 @@ rxdb.use(rxDBPluginStorage, {
 });
 ```
 
-- 文件内容落在主进程解析的应用数据目录下（示例应用为 `userData/rxio-files`），**不经过 OPFS**；拷贝该目录即完整带走文件与数据库。
+- 文件内容落在主进程解析的应用数据目录下（示例应用为 `userData/rxdb-files`），**不经过 OPFS**；拷贝该目录即完整带走文件与数据库。
 - 走 US-207 已有的那条 host 通道，**不新增 preload 方法**。读写按 4 MiB 分帧，内容不整块进 JS 堆。
 - 写入是原子的：临时文件 → `fsync` → `rename`。会话关闭或窗口销毁会中止未提交的写入并删掉临时文件。
 - 路径锁由 host 仲裁，跨窗口串行化不依赖 WebView 的 Web Locks。
@@ -219,7 +219,7 @@ rxdb.use(rxDBPluginStorage, {
 
 ## 一致性策略
 
-文件系统后端与 RxDB 不共享事务。插件采用补偿日志维持用户可见一致性：
+文件系统后端与 rxio 不共享事务。插件采用补偿日志维持用户可见一致性：
 
 - 写入失败：恢复旧文件，或删除本次新建的孤儿文件。
 - 元数据创建/更新失败：恢复对应文件体。
@@ -233,7 +233,7 @@ rxdb.use(rxDBPluginStorage, {
 
 ## 与数据库备份的关系
 
-数据库备份（[US-217](https://github.com/aiao-io/rxio/blob/main/requirements/stories/adapter/US-217-local-database-backup-restore.md) 的 `adapter.backup()` 与恢复）**不包含本插件存放的文件体**：归档只装数据库，结果与 manifest 的 `scope` 恒为 `{ database: 'included', externalFiles: 'excluded' }`。恢复一份归档只带回文件的元数据，文件体须另行备份与恢复——浏览器后端在 OPFS 的 `rootDir` 下，桌面后端在文件宿主根目录（示例应用为 `userData/rxio-files`）下。只恢复数据库时，元数据指向的文件体在新位置并不存在。
+数据库备份（[US-217](https://github.com/aiao-io/rxio/blob/main/requirements/stories/adapter/US-217-local-database-backup-restore.md) 的 `adapter.backup()` 与恢复）**不包含本插件存放的文件体**：归档只装数据库，结果与 manifest 的 `scope` 恒为 `{ database: 'included', externalFiles: 'excluded' }`。恢复一份归档只带回文件的元数据，文件体须另行备份与恢复——浏览器后端在 OPFS 的 `rootDir` 下，桌面后端在文件宿主根目录（示例应用为 `userData/rxdb-files`）下。只恢复数据库时，元数据指向的文件体在新位置并不存在。
 
 桌面后端「与桌面 SQLite 库同属一个备份域」说的是两者都落在应用数据目录里、可以一并处理，不是说数据库归档会带上文件。
 

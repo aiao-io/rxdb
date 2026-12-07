@@ -1,6 +1,6 @@
 # EntityAccessOptions
 
-Defined in: [rxio/src/entity/entity-options.interface.ts:123](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-options.interface.ts#L123)
+Defined in: [rxio/src/entity/entity-options.interface.ts:123](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-options.interface.ts#L123)
 
 实体的访问声明（US-029）
 
@@ -33,6 +33,6 @@ class CatalogItem extends EntityBase {}
 readonly scope: EntityAccessScopeOptions;
 ```
 
-Defined in: [rxio/src/entity/entity-options.interface.ts:125](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-options.interface.ts#L125)
+Defined in: [rxio/src/entity/entity-options.interface.ts:125](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-options.interface.ts#L125)
 
 行所属的作用域

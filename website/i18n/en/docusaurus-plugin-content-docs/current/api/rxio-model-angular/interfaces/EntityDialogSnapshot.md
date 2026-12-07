@@ -4,7 +4,7 @@ sidebar_label: 'EntityDialogSnapshot⟨TResult, TData⟩'
 
 # EntityDialogSnapshot`<TResult, TData>`
 
-Defined in: [rxio-model/dist/entity-dialog/headless.d.ts:2](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-dialog/headless.d.ts#L2)
+Defined in: [rxio-model/dist/entity-dialog/headless.d.ts:2](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-dialog/headless.d.ts#L2)
 
 无弹窗实现依赖的对话框生命周期状态。
 
@@ -23,7 +23,7 @@ Defined in: [rxio-model/dist/entity-dialog/headless.d.ts:2](https://github.com/a
 readonly data: TData | undefined;
 ```
 
-Defined in: [rxio-model/dist/entity-dialog/headless.d.ts:5](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-dialog/headless.d.ts#L5)
+Defined in: [rxio-model/dist/entity-dialog/headless.d.ts:5](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-dialog/headless.d.ts#L5)
 
 ---
 
@@ -33,7 +33,7 @@ Defined in: [rxio-model/dist/entity-dialog/headless.d.ts:5](https://github.com/a
 readonly open: boolean;
 ```
 
-Defined in: [rxio-model/dist/entity-dialog/headless.d.ts:3](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-dialog/headless.d.ts#L3)
+Defined in: [rxio-model/dist/entity-dialog/headless.d.ts:3](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-dialog/headless.d.ts#L3)
 
 ---
 
@@ -43,4 +43,4 @@ Defined in: [rxio-model/dist/entity-dialog/headless.d.ts:3](https://github.com/a
 readonly result: TResult | undefined;
 ```
 
-Defined in: [rxio-model/dist/entity-dialog/headless.d.ts:4](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-dialog/headless.d.ts#L4)
+Defined in: [rxio-model/dist/entity-dialog/headless.d.ts:4](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-dialog/headless.d.ts#L4)

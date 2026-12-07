@@ -1,6 +1,6 @@
 # EncryptionContext
 
-Defined in: [rxio-adapter-pglite/src/pglite.utils.ts:49](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/pglite.utils.ts#L49)
+Defined in: [rxio-adapter-pglite/src/pglite.utils.ts:49](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/pglite.utils.ts#L49)
 
 加密上下文，贯穿所有可能接触加密列的 PGlite 辅助函数。
 当数据库没有加密列时 keyring 为 `null`，辅助函数走明文分支。
@@ -14,7 +14,7 @@ Defined in: [rxio-adapter-pglite/src/pglite.utils.ts:49](https://github.com/aiao
 envelopePassthrough?: boolean;
 ```
 
-Defined in: [rxio-adapter-pglite/src/pglite.utils.ts:57](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/pglite.utils.ts#L57)
+Defined in: [rxio-adapter-pglite/src/pglite.utils.ts:57](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/pglite.utils.ts#L57)
 
 加密列的值已是信封：原样写下、不加密，遇到不是信封的值直接抛（只读检出位建快照，US-313）。
 打开时不碰密钥环。
@@ -27,7 +27,7 @@ Defined in: [rxio-adapter-pglite/src/pglite.utils.ts:57](https://github.com/aiao
 keyring: Keyring | null;
 ```
 
-Defined in: [rxio-adapter-pglite/src/pglite.utils.ts:50](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/pglite.utils.ts#L50)
+Defined in: [rxio-adapter-pglite/src/pglite.utils.ts:50](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/pglite.utils.ts#L50)
 
 ---
 
@@ -37,7 +37,7 @@ Defined in: [rxio-adapter-pglite/src/pglite.utils.ts:50](https://github.com/aiao
 namespace: string;
 ```
 
-Defined in: [rxio-adapter-pglite/src/pglite.utils.ts:51](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/pglite.utils.ts#L51)
+Defined in: [rxio-adapter-pglite/src/pglite.utils.ts:51](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/pglite.utils.ts#L51)
 
 ---
 
@@ -49,7 +49,7 @@ resolveEntityMetadata?: (entity, namespace) =>
   | undefined;
 ```
 
-Defined in: [rxio-adapter-pglite/src/pglite.utils.ts:52](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/pglite.utils.ts#L52)
+Defined in: [rxio-adapter-pglite/src/pglite.utils.ts:52](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/pglite.utils.ts#L52)
 
 #### Parameters
 

@@ -1,6 +1,6 @@
 # MiniProgramRuntimeCapability
 
-Defined in: [rxio-adapter-miniprogram/src/runtime-capabilities.ts:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/runtime-capabilities.ts#L12)
+Defined in: [rxio-adapter-miniprogram/src/runtime-capabilities.ts:12](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/runtime-capabilities.ts#L12)
 
 小程序运行 RxDB 所需的一项能力。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-adapter-miniprogram/src/runtime-capabilities.ts:12](https://gi
 readonly available: boolean;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/runtime-capabilities.ts:14](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/runtime-capabilities.ts#L14)
+Defined in: [rxio-adapter-miniprogram/src/runtime-capabilities.ts:14](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/runtime-capabilities.ts#L14)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-adapter-miniprogram/src/runtime-capabilities.ts:14](https://gi
 readonly name: string;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/runtime-capabilities.ts:13](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/runtime-capabilities.ts#L13)
+Defined in: [rxio-adapter-miniprogram/src/runtime-capabilities.ts:13](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/runtime-capabilities.ts#L13)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [rxio-adapter-miniprogram/src/runtime-capabilities.ts:13](https://gi
 readonly source?: MiniProgramRuntimeSource;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/runtime-capabilities.ts:15](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/runtime-capabilities.ts#L15)
+Defined in: [rxio-adapter-miniprogram/src/runtime-capabilities.ts:15](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/runtime-capabilities.ts#L15)

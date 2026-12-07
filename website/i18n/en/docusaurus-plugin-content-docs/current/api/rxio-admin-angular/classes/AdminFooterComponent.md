@@ -1,6 +1,6 @@
 # AdminFooterComponent
 
-Defined in: [rxio-admin-angular/src/layout/footer.component.ts:13](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/layout/footer.component.ts#L13)
+Defined in: [rxio-admin-angular/src/layout/footer.component.ts:13](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/layout/footer.component.ts#L13)
 
 页脚：版权信息与备案号。布局不显示页脚时不渲染。
 
@@ -31,7 +31,7 @@ protected readonly copyright: Signal<{
 }>;
 ```
 
-Defined in: [rxio-admin-angular/src/layout/footer.component.ts:19](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/layout/footer.component.ts#L19)
+Defined in: [rxio-admin-angular/src/layout/footer.component.ts:19](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/layout/footer.component.ts#L19)
 
 ---
 
@@ -41,7 +41,7 @@ Defined in: [rxio-admin-angular/src/layout/footer.component.ts:19](https://githu
 protected readonly copyrightText: Signal<string>;
 ```
 
-Defined in: [rxio-admin-angular/src/layout/footer.component.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/layout/footer.component.ts#L20)
+Defined in: [rxio-admin-angular/src/layout/footer.component.ts:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/layout/footer.component.ts#L20)
 
 ---
 
@@ -51,7 +51,7 @@ Defined in: [rxio-admin-angular/src/layout/footer.component.ts:20](https://githu
 protected readonly icpHref: Signal<string | undefined>;
 ```
 
-Defined in: [rxio-admin-angular/src/layout/footer.component.ts:24](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/layout/footer.component.ts#L24)
+Defined in: [rxio-admin-angular/src/layout/footer.component.ts:24](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/layout/footer.component.ts#L24)
 
 ---
 
@@ -61,7 +61,7 @@ Defined in: [rxio-admin-angular/src/layout/footer.component.ts:24](https://githu
 protected readonly layout: Signal<LayoutState>;
 ```
 
-Defined in: [rxio-admin-angular/src/layout/footer.component.ts:17](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/layout/footer.component.ts#L17)
+Defined in: [rxio-admin-angular/src/layout/footer.component.ts:17](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/layout/footer.component.ts#L17)
 
 ---
 
@@ -71,7 +71,7 @@ Defined in: [rxio-admin-angular/src/layout/footer.component.ts:17](https://githu
 protected readonly prefs: Signal<AdminPreferences>;
 ```
 
-Defined in: [rxio-admin-angular/src/layout/footer.component.ts:18](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/layout/footer.component.ts#L18)
+Defined in: [rxio-admin-angular/src/layout/footer.component.ts:18](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/layout/footer.component.ts#L18)
 
 ---
 
@@ -81,7 +81,7 @@ Defined in: [rxio-admin-angular/src/layout/footer.component.ts:18](https://githu
 protected readonly t: (key, params?) => string;
 ```
 
-Defined in: [rxio-admin-angular/src/layout/footer.component.ts:16](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/layout/footer.component.ts#L16)
+Defined in: [rxio-admin-angular/src/layout/footer.component.ts:16](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/layout/footer.component.ts#L16)
 
 翻译外壳文案。
 

@@ -4,7 +4,7 @@
 type MergeChangesNext = (host, actions, localChanges?, disableTriggers?) => Promise<number | void>;
 ```
 
-Defined in: [rxio/src/capture/capture-interceptor.ts:102](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/capture-interceptor.ts#L102)
+Defined in: [rxio/src/capture/capture-interceptor.ts:102](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/capture-interceptor.ts#L102)
 
 可重新绑定宿主的未拦截 `mergeChanges`
 

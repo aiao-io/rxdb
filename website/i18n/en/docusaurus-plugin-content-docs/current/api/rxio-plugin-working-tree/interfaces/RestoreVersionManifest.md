@@ -1,6 +1,6 @@
 # RestoreVersionManifest
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:99](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L99)
+Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:99](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L99)
 
 版本 manifest：用户比对「我这边是多少」的那两个值。
 
@@ -17,7 +17,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:99](h
 readonly codecVersion: number;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:101](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L101)
+Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:101](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L101)
 
 当前客户端的 change codec 版本；等于 `RXIO_CHANGE_CODEC_VERSION`
 
@@ -29,6 +29,6 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:101](
 readonly entityResolved: boolean;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:104](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L104)
+Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:104](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L104)
 
 该 ChangeSet 的目标实体在当前客户端解析得到吗

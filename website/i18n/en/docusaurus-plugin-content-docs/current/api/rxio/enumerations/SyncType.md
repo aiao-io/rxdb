@@ -1,6 +1,6 @@
 # SyncType
 
-Defined in: [rxio/src/entity/sync-options.interface.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/sync-options.interface.ts#L28)
+Defined in: [rxio/src/entity/sync-options.interface.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/sync-options.interface.ts#L28)
 
 同步类型枚举
 定义不同的数据同步策略，控制本地数据和远程数据之间的同步方式
@@ -19,7 +19,7 @@ Defined in: [rxio/src/entity/sync-options.interface.ts:28](https://github.com/ai
 Filter: 'filter';
 ```
 
-Defined in: [rxio/src/entity/sync-options.interface.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/sync-options.interface.ts#L37)
+Defined in: [rxio/src/entity/sync-options.interface.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/sync-options.interface.ts#L37)
 
 根据过滤条件同步
 
@@ -31,7 +31,7 @@ Defined in: [rxio/src/entity/sync-options.interface.ts:37](https://github.com/ai
 Full: 'full';
 ```
 
-Defined in: [rxio/src/entity/sync-options.interface.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/sync-options.interface.ts#L32)
+Defined in: [rxio/src/entity/sync-options.interface.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/sync-options.interface.ts#L32)
 
 全量同步
 
@@ -43,7 +43,7 @@ Defined in: [rxio/src/entity/sync-options.interface.ts:32](https://github.com/ai
 None: 'none';
 ```
 
-Defined in: [rxio/src/entity/sync-options.interface.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/sync-options.interface.ts#L58)
+Defined in: [rxio/src/entity/sync-options.interface.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/sync-options.interface.ts#L58)
 
 不同步
 
@@ -55,7 +55,7 @@ Defined in: [rxio/src/entity/sync-options.interface.ts:58](https://github.com/ai
 QueryCache: 'QueryCache';
 ```
 
-Defined in: [rxio/src/entity/sync-options.interface.ts:53](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/sync-options.interface.ts#L53)
+Defined in: [rxio/src/entity/sync-options.interface.ts:53](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/sync-options.interface.ts#L53)
 
 查询缓存同步模式：远端权威 + 本地行缓存，按查询 `where` 增量同步。
 

@@ -1,6 +1,6 @@
 # SyncConflict
 
-Defined in: [rxio/src/sync-state.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L35)
+Defined in: [rxio/src/sync-state.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L35)
 
 带发生时刻的冲突记录
 
@@ -16,7 +16,7 @@ Defined in: [rxio/src/sync-state.ts:35](https://github.com/aiao-io/rxio/blob/167
 at: Date;
 ```
 
-Defined in: [rxio/src/sync-state.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L37)
+Defined in: [rxio/src/sync-state.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L37)
 
 判定时刻
 
@@ -28,7 +28,7 @@ Defined in: [rxio/src/sync-state.ts:37](https://github.com/aiao-io/rxio/blob/167
 entity: string;
 ```
 
-Defined in: [rxio/src/sync-state.ts:25](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L25)
+Defined in: [rxio/src/sync-state.ts:25](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L25)
 
 实体名
 
@@ -44,7 +44,7 @@ Defined in: [rxio/src/sync-state.ts:25](https://github.com/aiao-io/rxio/blob/167
 entityId: string;
 ```
 
-Defined in: [rxio/src/sync-state.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L27)
+Defined in: [rxio/src/sync-state.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L27)
 
 判定涉及的实体主键
 
@@ -60,7 +60,7 @@ Defined in: [rxio/src/sync-state.ts:27](https://github.com/aiao-io/rxio/blob/167
 namespace: string;
 ```
 
-Defined in: [rxio/src/sync-state.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L23)
+Defined in: [rxio/src/sync-state.ts:23](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L23)
 
 实体命名空间
 
@@ -76,7 +76,7 @@ Defined in: [rxio/src/sync-state.ts:23](https://github.com/aiao-io/rxio/blob/167
 winner: 'local' | 'remote';
 ```
 
-Defined in: [rxio/src/sync-state.ts:29](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L29)
+Defined in: [rxio/src/sync-state.ts:29](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L29)
 
 谁赢了：`remote` 意味着离线期间的本地改动被丢弃
 

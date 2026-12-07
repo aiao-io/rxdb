@@ -4,7 +4,7 @@
 function isWithinTransferLimit(totalBytes, negotiatedLimit): boolean;
 ```
 
-Defined in: [provider/limits.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/limits.ts#L55)
+Defined in: [provider/limits.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/provider/limits.ts#L55)
 
 判断声明的总字节数是否在协商上限之内。
 

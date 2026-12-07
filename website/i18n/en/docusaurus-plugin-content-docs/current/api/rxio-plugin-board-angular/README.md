@@ -1,6 +1,6 @@
 # Angular 看板
 
-`BoardViewComponent`（`<board-view>`）消费已连接的看板 RxDB 实例。宿主在全局样式中加载发布包的样式，例如 `angular.json`：
+`BoardViewComponent`（`<board-view>`）消费已连接的看板 rxio 实例。宿主在全局样式中加载发布包的样式，例如 `angular.json`：
 
 ```json
 "styles": ["@aiao/rxio-plugin-board-angular/board-view.css", "src/styles.css"]

@@ -4,7 +4,7 @@
 function getRxDBIdentityDatabaseName(baseName, identity): string;
 ```
 
-Defined in: [rxio/src/system/identity-binding.ts:145](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/identity-binding.ts#L145)
+Defined in: [rxio/src/system/identity-binding.ts:145](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/identity-binding.ts#L145)
 
 按身份算本地库名
 

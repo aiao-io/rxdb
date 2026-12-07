@@ -4,7 +4,7 @@ sidebar_label: 'RxDBEntityLocalUpdatedEventData⟨T⟩'
 
 # RxDBEntityLocalUpdatedEventData`<T>`
 
-Defined in: [rxio/src/rxio-events.ts:260](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L260)
+Defined in: [rxio/src/rxio-events.ts:260](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L260)
 
 [ENTITY\_LOCAL\_UPDATE\_EVENT](/api/rxio/variables/ENTITY_LOCAL_UPDATE_EVENT.md) 的载荷
 
@@ -31,7 +31,7 @@ Defined in: [rxio/src/rxio-events.ts:260](https://github.com/aiao-io/rxio/blob/1
 branchId?: string;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:210](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L210)
+Defined in: [rxio/src/rxio-events.ts:210](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L210)
 
 分支 ID（远程事件）
 
@@ -47,7 +47,7 @@ Defined in: [rxio/src/rxio-events.ts:210](https://github.com/aiao-io/rxio/blob/1
 entity: string;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:204](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L204)
+Defined in: [rxio/src/rxio-events.ts:204](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L204)
 
 实体名称
 
@@ -63,7 +63,7 @@ Defined in: [rxio/src/rxio-events.ts:204](https://github.com/aiao-io/rxio/blob/1
 entityType?: T;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:208](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L208)
+Defined in: [rxio/src/rxio-events.ts:208](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L208)
 
 实体类型
 
@@ -79,7 +79,7 @@ Defined in: [rxio/src/rxio-events.ts:208](https://github.com/aiao-io/rxio/blob/1
 id: EntityStaticType<T, 'idType'>;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:206](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L206)
+Defined in: [rxio/src/rxio-events.ts:206](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L206)
 
 实体唯一标识符
 
@@ -95,7 +95,7 @@ Defined in: [rxio/src/rxio-events.ts:206](https://github.com/aiao-io/rxio/blob/1
 inversePatch: Readonly<Partial<InstanceType<T>>>;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:264](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L264)
+Defined in: [rxio/src/rxio-events.ts:264](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L264)
 
 ---
 
@@ -105,7 +105,7 @@ Defined in: [rxio/src/rxio-events.ts:264](https://github.com/aiao-io/rxio/blob/1
 namespace: string;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:202](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L202)
+Defined in: [rxio/src/rxio-events.ts:202](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L202)
 
 命名空间
 
@@ -121,7 +121,7 @@ Defined in: [rxio/src/rxio-events.ts:202](https://github.com/aiao-io/rxio/blob/1
 origin?: "cross-tab";
 ```
 
-Defined in: [rxio/src/rxio-events.ts:214](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L214)
+Defined in: [rxio/src/rxio-events.ts:214](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L214)
 
 事件来源：undefined = 本地当前 tab，'cross-tab' = 其他 tab 通过 BroadcastChannel 接收
 
@@ -137,7 +137,7 @@ Defined in: [rxio/src/rxio-events.ts:214](https://github.com/aiao-io/rxio/blob/1
 patch: Readonly<Partial<InstanceType<T>>>;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:263](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L263)
+Defined in: [rxio/src/rxio-events.ts:263](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L263)
 
 ---
 
@@ -147,7 +147,7 @@ Defined in: [rxio/src/rxio-events.ts:263](https://github.com/aiao-io/rxio/blob/1
 recordAt: Date;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:212](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L212)
+Defined in: [rxio/src/rxio-events.ts:212](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L212)
 
 变更记录时间
 
@@ -163,7 +163,7 @@ Defined in: [rxio/src/rxio-events.ts:212](https://github.com/aiao-io/rxio/blob/1
 tableSetSuffix?: string;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:222](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L222)
+Defined in: [rxio/src/rxio-events.ts:222](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L222)
 
 这一行写在哪套可写检出位的影子表上（US-314 B2.3）；缺省是主表集。
 
@@ -184,7 +184,7 @@ Defined in: [rxio/src/rxio-events.ts:222](https://github.com/aiao-io/rxio/blob/1
 type: 'INSERT' | 'UPDATE' | 'DELETE' | 'NEW';
 ```
 
-Defined in: [rxio/src/rxio-events.ts:200](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L200)
+Defined in: [rxio/src/rxio-events.ts:200](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L200)
 
 #### Inherited from
 

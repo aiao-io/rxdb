@@ -1,6 +1,6 @@
 # SearchSourceLike
 
-Defined in: [rxio-plugin-search/dist/types.d.ts:106](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/dist/types.d.ts#L106)
+Defined in: [rxio-plugin-search/dist/types.d.ts:106](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/dist/types.d.ts#L106)
 
 暴露 `search()` 方法的最小数据源形状（`RxDB` / `RxCollection`）。
 
@@ -15,7 +15,7 @@ Defined in: [rxio-plugin-search/dist/types.d.ts:106](https://github.com/aiao-io/
 search(query, options?): SearchHandle;
 ```
 
-Defined in: [rxio-plugin-search/dist/types.d.ts:107](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/dist/types.d.ts#L107)
+Defined in: [rxio-plugin-search/dist/types.d.ts:107](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/dist/types.d.ts#L107)
 
 #### Parameters
 

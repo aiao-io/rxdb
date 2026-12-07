@@ -1,6 +1,6 @@
 # RxDBSyncBucketProgress
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L42)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L42)
 
 一个分区的拉取进度：每个（实体、分支、分区、同步规则指纹）一行（US-033）
 
@@ -29,7 +29,7 @@ new RxDBSyncBucketProgress(): RxDBSyncBucketProgress;
 branchId: string;
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:50](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L50)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:50](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L50)
 
 本地分支
 
@@ -41,7 +41,7 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:50](https://github.com/a
 bucket: string;
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:52](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L52)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:52](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L52)
 
 远端分区
 
@@ -53,7 +53,7 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:52](https://github.com/a
 createdAt: Date;
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:70](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L70)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:70](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L70)
 
 创建时间
 
@@ -65,7 +65,7 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:70](https://github.com/a
 cursor: number;
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L60)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L60)
 
 增量日志的游标：已应用到的最大远端日志 id
 
@@ -77,7 +77,7 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:60](https://github.com/a
 entity: string;
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L48)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L48)
 
 实体名
 
@@ -89,7 +89,7 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:48](https://github.com/a
 filterFingerprint: string;
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:54](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L54)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:54](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L54)
 
 实体同步规则的指纹，见 `filterFingerprint()`
 
@@ -101,7 +101,7 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:54](https://github.com/a
 id: string;
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L44)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L44)
 
 由作用域各字段算出的稳定 id
 
@@ -113,7 +113,7 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:44](https://github.com/a
 lastPulledAt: Date | null;
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:68](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L68)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:68](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L68)
 
 最近一次拉取时间
 
@@ -125,7 +125,7 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:68](https://github.com/a
 namespace: string;
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L46)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:46](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L46)
 
 实体命名空间
 
@@ -137,7 +137,7 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:46](https://github.com/a
 remoteBackendId: string | null;
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:66](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L66)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:66](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L66)
 
 进度所属的远端身份；远端换了就作废
 
@@ -149,7 +149,7 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:66](https://github.com/a
 snapshotAfterId: string | null;
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L58)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L58)
 
 快照已读到的最后一行 id（`String(row.id)`）；还没读过时为 `null`
 
@@ -161,7 +161,7 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:58](https://github.com/a
 snapshotComplete: boolean;
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:62](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L62)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:62](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L62)
 
 快照是否已读完
 
@@ -173,7 +173,7 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:62](https://github.com/a
 snapshotPoint: number;
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:56](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L56)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:56](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L56)
 
 开始读快照时远端该分区的日志水位；快照读完后游标从这里接着拉增量
 
@@ -185,7 +185,7 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:56](https://github.com/a
 snapshotRunId: string;
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:64](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L64)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:64](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L64)
 
 本轮快照的标识；快照读完时没被这一轮碰到的映射行就是过期行
 
@@ -197,6 +197,6 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:64](https://github.com/a
 updatedAt: Date;
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:72](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L72)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:72](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L72)
 
 更新时间

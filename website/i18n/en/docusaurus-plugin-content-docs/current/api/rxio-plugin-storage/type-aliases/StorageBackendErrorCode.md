@@ -12,7 +12,7 @@ type StorageBackendErrorCode =
   | 'backend_internal_error';
 ```
 
-Defined in: [rxio-plugin-storage/src/errors.ts:170](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/errors.ts#L170)
+Defined in: [rxio-plugin-storage/src/errors.ts:170](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/errors.ts#L170)
 
 后端（含桌面 host）失败的稳定判别码。
 

@@ -1,6 +1,6 @@
 # HttpNumericConfig
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:494](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L494)
+Defined in: [rxio-adapter-http/src/http.interface.ts:494](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L494)
 
 六个数值配置，全部可覆盖、全部有默认。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:494](https://github.com/aia
 conditionalCacheSize: number;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:512](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L512)
+Defined in: [rxio-adapter-http/src/http.interface.ts:512](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L512)
 
 条件请求响应缓存的条目上限。默认 `256`；仅在 `conditionalRequests` 为 `true` 时生效。
 
@@ -29,7 +29,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:512](https://github.com/aia
 idChunkSize: number;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:498](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L498)
+Defined in: [rxio-adapter-http/src/http.interface.ts:498](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L498)
 
 `findByIds` 单块 id 数。默认 `100`（对标 `SUPABASE_IN_CHUNK_SIZE`）
 
@@ -41,7 +41,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:498](https://github.com/aia
 maxEmptyPages: number;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:500](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L500)
+Defined in: [rxio-adapter-http/src/http.interface.ts:500](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L500)
 
 token 形态下连续空页容忍上限。默认 `3`；`0` = 不容忍空页
 
@@ -53,7 +53,7 @@ token 形态下连续空页容忍上限。默认 `3`；`0` = 不容忍空页
 maxPages: number;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:502](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L502)
+Defined in: [rxio-adapter-http/src/http.interface.ts:502](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L502)
 
 单次 `fetchMetadata` 总页数上限。默认 `1000`；触顶是**抛错不是截断**
 
@@ -65,7 +65,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:502](https://github.com/aia
 pageSize: number;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:496](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L496)
+Defined in: [rxio-adapter-http/src/http.interface.ts:496](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L496)
 
 单页条数，透传为 handler 的 `ctx.limit`。默认 `1000`（对标 `SUPABASE_PAGE_SIZE`）
 
@@ -77,6 +77,6 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:496](https://github.com/aia
 requestTimeoutMs: number;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:504](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L504)
+Defined in: [rxio-adapter-http/src/http.interface.ts:504](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L504)
 
 **单个** HTTP 请求的超时上限（毫秒）。默认 `30000`

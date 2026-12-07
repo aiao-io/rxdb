@@ -1,6 +1,6 @@
 # RawQueryResult
 
-Defined in: [rxio/src/rxio-adapter.ts:260](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L260)
+Defined in: [rxio/src/rxio-adapter.ts:260](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L260)
 
 [IRxDBAdapter.rawQuery](/api/rxio/interfaces/IRxDBAdapter.md#rawquery) 的返回形态
 
@@ -19,7 +19,7 @@ Defined in: [rxio/src/rxio-adapter.ts:260](https://github.com/aiao-io/rxio/blob/
 columns: string[];
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:263](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L263)
+Defined in: [rxio/src/rxio-adapter.ts:263](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L263)
 
 ---
 
@@ -29,7 +29,7 @@ Defined in: [rxio/src/rxio-adapter.ts:263](https://github.com/aiao-io/rxio/blob/
 rows: unknown[][];
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:262](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L262)
+Defined in: [rxio/src/rxio-adapter.ts:262](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L262)
 
 ---
 
@@ -39,4 +39,4 @@ Defined in: [rxio/src/rxio-adapter.ts:262](https://github.com/aiao-io/rxio/blob/
 rowsAffected: number;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:261](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L261)
+Defined in: [rxio/src/rxio-adapter.ts:261](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L261)

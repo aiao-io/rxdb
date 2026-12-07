@@ -4,7 +4,7 @@
 function useBoard(rxdb, options?): UseBoardReturn;
 ```
 
-Defined in: [rxio-plugin-board-react/src/use-board.ts:222](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-react/src/use-board.ts#L222)
+Defined in: [rxio-plugin-board-react/src/use-board.ts:222](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-react/src/use-board.ts#L222)
 
 看板领域桥：React state + 动作集合。卸载时自动释放全部订阅。
 

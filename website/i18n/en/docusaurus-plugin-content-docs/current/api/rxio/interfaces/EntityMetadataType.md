@@ -1,6 +1,6 @@
 # EntityMetadataType
 
-Defined in: [rxio/src/entity/metadata.interface.ts:24](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L24)
+Defined in: [rxio/src/entity/metadata.interface.ts:24](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L24)
 
 实体元数据类型
 包含实体的所有元数据信息，如属性、关系、索引等
@@ -17,7 +17,7 @@ Defined in: [rxio/src/entity/metadata.interface.ts:24](https://github.com/aiao-i
 abstract?: boolean;
 ```
 
-Defined in: [rxio/src/entity/entity-options.interface.ts:263](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-options.interface.ts#L263)
+Defined in: [rxio/src/entity/entity-options.interface.ts:263](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-options.interface.ts#L263)
 
 是否为抽象实体
 抽象类是不能被实例化的
@@ -34,7 +34,7 @@ Defined in: [rxio/src/entity/entity-options.interface.ts:263](https://github.com
 access?: EntityAccessOptions;
 ```
 
-Defined in: [rxio/src/entity/entity-options.interface.ts:404](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-options.interface.ts#L404)
+Defined in: [rxio/src/entity/entity-options.interface.ts:404](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-options.interface.ts#L404)
 
 行所属的作用域，见 [EntityAccessOptions](/api/rxio/interfaces/EntityAccessOptions.md)；规则形式的写权限要求声明它
 
@@ -50,7 +50,7 @@ Defined in: [rxio/src/entity/entity-options.interface.ts:404](https://github.com
 checkMap: Map<string, EntityCheckMetadataOptions>;
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:107](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L107)
+Defined in: [rxio/src/entity/metadata.interface.ts:107](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L107)
 
 实体全部 CHECK 约束的映射（继承合并后的全集，含属性级 `check` 编译出的项）
 键为作者给的约束 `name`，值为 CHECK 元数据
@@ -63,7 +63,7 @@ Defined in: [rxio/src/entity/metadata.interface.ts:107](https://github.com/aiao-
 checks: EntityCheckMetadataOptions[];
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:33](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L33)
+Defined in: [rxio/src/entity/metadata.interface.ts:33](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L33)
 
 实体级 CHECK 约束（单行不变量，落在存储层）。
 
@@ -116,7 +116,7 @@ class Item extends EntityBase {}
 columnNameToPropertyName: Map<string, string>;
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:95](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L95)
+Defined in: [rxio/src/entity/metadata.interface.ts:95](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L95)
 
 列名到属性名的反向映射
 用于将数据库列名映射回 JS 属性名
@@ -129,7 +129,7 @@ Defined in: [rxio/src/entity/metadata.interface.ts:95](https://github.com/aiao-i
 computedProperties: EntityPropertyMetadata[];
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:29](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L29)
+Defined in: [rxio/src/entity/metadata.interface.ts:29](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L29)
 
 计算属性
 动态计算的只读属性，不存储在数据库中
@@ -166,7 +166,7 @@ computedProperties: [`{ name: 'hasChildren', type: PropertyType.boolean }`];
 computedPropertyMap: Map<string, EntityPropertyMetadata>;
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:54](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L54)
+Defined in: [rxio/src/entity/metadata.interface.ts:54](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L54)
 
 实体所有计算属性的映射
 键为属性名，值为属性元数据
@@ -179,7 +179,7 @@ Defined in: [rxio/src/entity/metadata.interface.ts:54](https://github.com/aiao-i
 defaultValueProperties: EntityPropertyMetadata[];
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L60)
+Defined in: [rxio/src/entity/metadata.interface.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L60)
 
 有默认值的属性列表
 包含所有设置了默认值的属性元数据
@@ -192,7 +192,7 @@ Defined in: [rxio/src/entity/metadata.interface.ts:60](https://github.com/aiao-i
 displayName: string;
 ```
 
-Defined in: [rxio/src/entity/entity-options.interface.ts:215](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-options.interface.ts#L215)
+Defined in: [rxio/src/entity/entity-options.interface.ts:215](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-options.interface.ts#L215)
 
 显示名称
 
@@ -214,7 +214,7 @@ Defined in: [rxio/src/entity/entity-options.interface.ts:215](https://github.com
 encryptedPropertyMap: Map<string, EntityPropertyMetadata>;
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:120](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L120)
+Defined in: [rxio/src/entity/metadata.interface.ts:120](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L120)
 
 加密属性映射 (新增于 004-local-field-encryption)
 仅包含 `encrypted: true` 的 property，键为属性名。
@@ -228,7 +228,7 @@ Defined in: [rxio/src/entity/metadata.interface.ts:120](https://github.com/aiao-
 exclusionMap: Map<string, EntityExclusionMetadataOptions>;
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:113](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L113)
+Defined in: [rxio/src/entity/metadata.interface.ts:113](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L113)
 
 实体全部区间排他约束的映射（继承合并后的全集）
 键为作者给的约束 `name`，值为区间排他元数据
@@ -241,7 +241,7 @@ Defined in: [rxio/src/entity/metadata.interface.ts:113](https://github.com/aiao-
 exclusions: EntityExclusionMetadataOptions[];
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L34)
+Defined in: [rxio/src/entity/metadata.interface.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L34)
 
 实体级区间排他约束：相等列全部相等、且每一维区间都相交的两行互斥（US-030 阶段 C）。
 
@@ -284,7 +284,7 @@ class BomLineOccurrence extends EntityBase {}
 extends: string[];
 ```
 
-Defined in: [rxio/src/entity/entity-options.interface.ts:221](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-options.interface.ts#L221)
+Defined in: [rxio/src/entity/entity-options.interface.ts:221](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-options.interface.ts#L221)
 
 继承的实体名称列表
 表示当前实体继承自哪些实体
@@ -301,7 +301,7 @@ Defined in: [rxio/src/entity/entity-options.interface.ts:221](https://github.com
 features?: EntityMetadataFeatures;
 ```
 
-Defined in: [rxio/src/entity/entity-options.interface.ts:392](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-options.interface.ts#L392)
+Defined in: [rxio/src/entity/entity-options.interface.ts:392](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-options.interface.ts#L392)
 
 功能特性
 
@@ -317,7 +317,7 @@ Defined in: [rxio/src/entity/entity-options.interface.ts:392](https://github.com
 foreignKeyColumnNames: string[];
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:89](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L89)
+Defined in: [rxio/src/entity/metadata.interface.ts:89](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L89)
 
 实体外键列名列表（数据库列名）
 包含所有外键字段的数据库列名
@@ -330,7 +330,7 @@ Defined in: [rxio/src/entity/metadata.interface.ts:89](https://github.com/aiao-i
 foreignKeyNames: string[];
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:83](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L83)
+Defined in: [rxio/src/entity/metadata.interface.ts:83](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L83)
 
 实体外键名称列表（JS 属性名）
 包含所有外键字段的 JS 属性名
@@ -343,7 +343,7 @@ Defined in: [rxio/src/entity/metadata.interface.ts:83](https://github.com/aiao-i
 foreignKeyRelationMap: Map<string, EntityRelationMetadata>;
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:71](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L71)
+Defined in: [rxio/src/entity/metadata.interface.ts:71](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L71)
 
 实体外键关系的映射
 
@@ -355,7 +355,7 @@ Defined in: [rxio/src/entity/metadata.interface.ts:71](https://github.com/aiao-i
 foreignKeyRelations: EntityRelationMetadata[];
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:77](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L77)
+Defined in: [rxio/src/entity/metadata.interface.ts:77](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L77)
 
 实体外键关系列表
 包含所有涉及外键的关系元数据
@@ -368,7 +368,7 @@ Defined in: [rxio/src/entity/metadata.interface.ts:77](https://github.com/aiao-i
 foreignKeys: object[];
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L32)
+Defined in: [rxio/src/entity/metadata.interface.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L32)
 
 实体级多列外键约束。
 
@@ -491,7 +491,7 @@ properties: [string, ...string[]];
 indexes: EntityIndexMetadataOptions[];
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L31)
+Defined in: [rxio/src/entity/metadata.interface.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L31)
 
 实体的索引配置
 自己定义的索引，不包括继承的
@@ -508,7 +508,7 @@ Defined in: [rxio/src/entity/metadata.interface.ts:31](https://github.com/aiao-i
 indexMap: Map<string, EntityIndexMetadataOptions>;
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:101](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L101)
+Defined in: [rxio/src/entity/metadata.interface.ts:101](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L101)
 
 实体所有索引的映射
 键为索引名，值为索引元数据
@@ -521,7 +521,7 @@ Defined in: [rxio/src/entity/metadata.interface.ts:101](https://github.com/aiao-
 log?: boolean;
 ```
 
-Defined in: [rxio/src/entity/entity-options.interface.ts:252](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-options.interface.ts#L252)
+Defined in: [rxio/src/entity/entity-options.interface.ts:252](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-options.interface.ts#L252)
 
 是否写变更日志（`rxdb_change`）
 
@@ -555,7 +555,7 @@ true;
 manualOrder?: boolean | ManualOrderOptions;
 ```
 
-Defined in: [rxio/src/entity/entity-options.interface.ts:440](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-options.interface.ts#L440)
+Defined in: [rxio/src/entity/entity-options.interface.ts:440](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-options.interface.ts#L440)
 
 手动排序：`true` 为整表一条序列，`{ groupBy }` 为按分组字段各自一条序列
 
@@ -608,7 +608,7 @@ class Todo extends EntityBase implements ISortableEntity {
 name: Capitalize<string>;
 ```
 
-Defined in: [rxio/src/entity/entity-options.interface.ts:202](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-options.interface.ts#L202)
+Defined in: [rxio/src/entity/entity-options.interface.ts:202](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-options.interface.ts#L202)
 
 名称
 
@@ -624,7 +624,7 @@ Defined in: [rxio/src/entity/entity-options.interface.ts:202](https://github.com
 namespace: Lowercase<string>;
 ```
 
-Defined in: [rxio/src/entity/entity-options.interface.ts:197](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-options.interface.ts#L197)
+Defined in: [rxio/src/entity/entity-options.interface.ts:197](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-options.interface.ts#L197)
 
 命名空间
 只能包含小写的英文字母
@@ -655,7 +655,7 @@ Defined in: [rxio/src/entity/entity-options.interface.ts:197](https://github.com
 permissions?: Readonly<Required<EntityPermissionOptions>>;
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L42)
+Defined in: [rxio/src/entity/metadata.interface.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L42)
 
 沿原型链按操作就近合并后的写操作权限
 
@@ -675,7 +675,7 @@ Defined in: [rxio/src/entity/metadata.interface.ts:42](https://github.com/aiao-i
 properties: EntityPropertyMetadata[];
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L28)
+Defined in: [rxio/src/entity/metadata.interface.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L28)
 
 实体的属性表
 自己定义的属性，不包括继承的
@@ -692,7 +692,7 @@ Defined in: [rxio/src/entity/metadata.interface.ts:28](https://github.com/aiao-i
 propertyMap: Map<string, EntityPropertyMetadata>;
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L48)
+Defined in: [rxio/src/entity/metadata.interface.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L48)
 
 实体所有属性的映射
 键为属性名，值为属性元数据
@@ -705,7 +705,7 @@ Defined in: [rxio/src/entity/metadata.interface.ts:48](https://github.com/aiao-i
 relationMap: Map<string, EntityRelationMetadata>;
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:66](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L66)
+Defined in: [rxio/src/entity/metadata.interface.ts:66](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L66)
 
 实体所有关系的映射
 键为关系属性名，值为关系元数据
@@ -718,7 +718,7 @@ Defined in: [rxio/src/entity/metadata.interface.ts:66](https://github.com/aiao-i
 relations: EntityRelationMetadata[];
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L30)
+Defined in: [rxio/src/entity/metadata.interface.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L30)
 
 实体的关系配置
 自己定义的关系，不包括继承的
@@ -744,7 +744,7 @@ Defined in: [rxio/src/entity/metadata.interface.ts:30](https://github.com/aiao-i
 repository: RxDBRepositoryName;
 ```
 
-Defined in: [rxio/src/entity/entity-options.interface.ts:234](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-options.interface.ts#L234)
+Defined in: [rxio/src/entity/entity-options.interface.ts:234](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-options.interface.ts#L234)
 
 自定义 repository
 
@@ -773,7 +773,7 @@ Defined in: [rxio/src/entity/entity-options.interface.ts:234](https://github.com
 sync?: SyncOptions;
 ```
 
-Defined in: [rxio/src/entity/entity-options.interface.ts:257](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-options.interface.ts#L257)
+Defined in: [rxio/src/entity/entity-options.interface.ts:257](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-options.interface.ts#L257)
 
 实体同步配置
 
@@ -789,7 +789,7 @@ Defined in: [rxio/src/entity/entity-options.interface.ts:257](https://github.com
 tableName: string;
 ```
 
-Defined in: [rxio/src/entity/entity-options.interface.ts:209](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-options.interface.ts#L209)
+Defined in: [rxio/src/entity/entity-options.interface.ts:209](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-options.interface.ts#L209)
 
 表名称
 数据库中的表名称
@@ -807,7 +807,7 @@ Defined in: [rxio/src/entity/entity-options.interface.ts:209](https://github.com
 isForeignKey(name): boolean;
 ```
 
-Defined in: [rxio/src/entity/metadata.interface.ts:127](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata.interface.ts#L127)
+Defined in: [rxio/src/entity/metadata.interface.ts:127](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata.interface.ts#L127)
 
 判断属性名是否是外键
 

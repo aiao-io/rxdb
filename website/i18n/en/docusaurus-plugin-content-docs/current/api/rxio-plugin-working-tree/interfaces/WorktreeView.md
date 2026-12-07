@@ -1,6 +1,6 @@
 # WorktreeView
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:99](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L99)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:103](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L103)
 
 一个打开着的只读检出位。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:99](https
 readonly id: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:101](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L101)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:105](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L105)
 
 检出位 id，即登记行的主键
 
@@ -24,7 +24,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:101](http
 readonly owner: WorktreeOwner;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:105](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L105)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:109](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L109)
 
 归属
 
@@ -36,7 +36,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:105](http
 readonly rxdb: RxDB;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:112](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L112)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:116](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L116)
 
 只读实例。
 
@@ -52,7 +52,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:112](http
 readonly target: WorktreeTarget;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:103](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L103)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:107](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L107)
 
 打开时给的 HEAD
 
@@ -64,7 +64,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:103](http
 close(): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:128](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L128)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:132](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L132)
 
 关闭只读实例、删快照库与登记行；重复调用无副作用
 
@@ -80,7 +80,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:128](http
 entityOf<T>(EntityClass): T;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:120](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L120)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:124](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L124)
 
 主实例的实体类在只读实例上的对应类。
 
@@ -114,7 +114,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:120](http
 refresh(): Promise<WorktreeView>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:126](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L126)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:130](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L130)
 
 按主库现状重建，归属不变。
 
@@ -132,7 +132,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:126](http
 release(): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:135](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L135)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:139](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L139)
 
 只关本处的只读实例、还锁，快照库与登记行留着。
 

@@ -4,7 +4,7 @@
 function captureChanges(executor, host, options): Promise<number>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:565](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L565)
+Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:565](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L565)
 
 把一批变更日志捕获成工作树单元（**整批共享一个 `unitId`**）
 

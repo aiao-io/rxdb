@@ -1,6 +1,6 @@
 # Oo1LoadFingerprint
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:268](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L268)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:268](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L268)
 
 决定「加载到哪个 WASM 模块」的配置指纹。
 
@@ -24,7 +24,7 @@ SQLI-001 / SQLAI-001：两个官方适配器都用模块级单例缓存 `Oo1Stat
 readonly hasLocateFile: boolean;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:272](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L272)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:272](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L272)
 
 ---
 
@@ -34,7 +34,7 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:272](https://
 readonly locateFile?: (name) => string;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:274](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L274)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:274](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L274)
 
 调用方给的 `locateFile` 回调本身，按引用比较；没给时为 `undefined`
 
@@ -56,7 +56,7 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:274](https://
 readonly opfs: boolean;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:269](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L269)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:269](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L269)
 
 ---
 
@@ -66,7 +66,7 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:269](https://
 readonly opfsProxyPath: string | undefined;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:271](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L271)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:271](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L271)
 
 ---
 
@@ -76,4 +76,4 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:271](https://
 readonly wasmPath: string | undefined;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:270](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L270)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:270](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts#L270)

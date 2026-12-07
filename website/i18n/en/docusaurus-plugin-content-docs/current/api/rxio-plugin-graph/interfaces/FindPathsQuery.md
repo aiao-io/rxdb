@@ -4,7 +4,7 @@ sidebar_label: 'FindPathsQuery⟨T⟩'
 
 # FindPathsQuery`<T>`
 
-Defined in: [rxio-plugin-graph/src/graph-query.interface.ts:26](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-query.interface.ts#L26)
+Defined in: [rxio-plugin-graph/src/graph-query.interface.ts:26](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-query.interface.ts#L26)
 
 FindPaths 查询任务
 查找两个节点之间的所有路径
@@ -23,7 +23,7 @@ FindPaths 查询任务
 options: FindPathsOptions<T>;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-query.interface.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-query.interface.ts#L28)
+Defined in: [rxio-plugin-graph/src/graph-query.interface.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-query.interface.ts#L28)
 
 ---
 
@@ -33,4 +33,4 @@ Defined in: [rxio-plugin-graph/src/graph-query.interface.ts:28](https://github.c
 type: 'findPaths';
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-query.interface.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-query.interface.ts#L27)
+Defined in: [rxio-plugin-graph/src/graph-query.interface.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-query.interface.ts#L27)

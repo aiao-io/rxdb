@@ -4,7 +4,7 @@
 function usePersistedState<T>(namespace, name, initialValue): PersistedState<T>;
 ```
 
-Defined in: [rxio-vue/src/use-persisted-state.ts:150](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-vue/src/use-persisted-state.ts#L150)
+Defined in: [rxio-vue/src/use-persisted-state.ts:150](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-vue/src/use-persisted-state.ts#L150)
 
 创建（或复用）一份持久化到 `localStorage` 的命名空间状态。
 

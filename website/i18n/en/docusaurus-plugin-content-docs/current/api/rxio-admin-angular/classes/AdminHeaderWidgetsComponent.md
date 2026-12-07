@@ -1,6 +1,6 @@
 # AdminHeaderWidgetsComponent
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L28)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L28)
 
 顶栏部件区：按偏好的顺序与显隐渲染搜索、主题、语言、时区、全屏、刷新、锁屏与设置入口。
 
@@ -24,7 +24,7 @@ new AdminHeaderWidgetsComponent(): AdminHeaderWidgetsComponent;
 protected readonly fullscreen: Signal<boolean>;
 ```
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L35)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L35)
 
 ---
 
@@ -34,7 +34,7 @@ Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:35](http
 protected readonly fullscreenUnsupported: Signal<boolean>;
 ```
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:36](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L36)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:36](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L36)
 
 ---
 
@@ -44,7 +44,7 @@ Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:36](http
 protected readonly hasDiff: Signal<boolean>;
 ```
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L37)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L37)
 
 ---
 
@@ -54,7 +54,7 @@ Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:37](http
 protected readonly isDark: Signal<boolean>;
 ```
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L34)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L34)
 
 ---
 
@@ -64,7 +64,7 @@ Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:34](http
 protected readonly keys: Signal<WidgetKey[]>;
 ```
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L31)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L31)
 
 ---
 
@@ -74,7 +74,7 @@ Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:31](http
 protected readonly LockKeyhole: typeof LucideLockKeyhole = LucideLockKeyhole;
 ```
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:59](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L59)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:59](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L59)
 
 ---
 
@@ -84,7 +84,7 @@ Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:59](http
 protected readonly Maximize2: typeof LucideMaximize2 = LucideMaximize2;
 ```
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:56](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L56)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:56](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L56)
 
 ---
 
@@ -94,7 +94,7 @@ Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:56](http
 protected readonly Minimize2: typeof LucideMinimize2 = LucideMinimize2;
 ```
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:57](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L57)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:57](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L57)
 
 ---
 
@@ -104,7 +104,7 @@ Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:57](http
 protected readonly prefs: Signal<AdminPreferences>;
 ```
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:33](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L33)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:33](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L33)
 
 ---
 
@@ -114,7 +114,7 @@ Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:33](http
 protected readonly RotateCw: typeof LucideRotateCw = LucideRotateCw;
 ```
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L58)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L58)
 
 ---
 
@@ -124,7 +124,7 @@ Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:58](http
 protected readonly Search: typeof LucideSearch = LucideSearch;
 ```
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L55)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L55)
 
 ---
 
@@ -134,7 +134,7 @@ Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:55](http
 protected readonly searchKeys: Signal<string[]>;
 ```
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L39)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L39)
 
 搜索按钮上显示的键帽；快捷键被关闭时为空。
 
@@ -146,7 +146,7 @@ Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:39](http
 protected readonly searchLabel: Signal<string>;
 ```
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L44)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L44)
 
 可访问名称必须包含按钮上可见的全部文字（含键帽），否则语音控制用户喊不出按钮名（WCAG 2.5.3）。
 
@@ -158,7 +158,7 @@ Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:44](http
 protected readonly Settings2: typeof LucideSettings2 = LucideSettings2;
 ```
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L60)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L60)
 
 ---
 
@@ -168,7 +168,7 @@ Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:60](http
 protected readonly shell: AdminShell<LucideIconInput>;
 ```
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:29](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L29)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:29](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L29)
 
 ---
 
@@ -178,7 +178,7 @@ Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:29](http
 protected readonly shortcuts: Signal<readonly ShortcutInfo[]>;
 ```
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L32)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L32)
 
 ---
 
@@ -188,7 +188,7 @@ Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:32](http
 protected readonly t: (key, params?) => string;
 ```
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L30)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L30)
 
 翻译外壳文案。
 
@@ -215,7 +215,7 @@ protected readonly themeIcon: Signal<
   | typeof LucidePalette>;
 ```
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L48)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L48)
 
 ---
 
@@ -225,4 +225,4 @@ Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:48](http
 protected readonly themeLabel: Signal<string>;
 ```
 
-Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/widgets/header-widgets.component.ts#L45)
+Defined in: [rxio-admin-angular/src/widgets/header-widgets.component.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/widgets/header-widgets.component.ts#L45)

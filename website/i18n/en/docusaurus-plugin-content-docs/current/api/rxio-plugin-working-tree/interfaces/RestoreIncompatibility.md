@@ -1,6 +1,6 @@
 # RestoreIncompatibility
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:117](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L117)
+Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:117](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L117)
 
 首个不兼容节点的稳定描述（FR-050）。
 
@@ -20,7 +20,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:117](
 readonly commitId: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:119](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L119)
+Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:119](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L119)
 
 重放顺序上**第一个**不兼容的 commit id
 
@@ -32,7 +32,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:119](
 readonly direction: "reverse";
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:122](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L122)
+Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:122](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L122)
 
 这一步的重放方向，见 [RestoreReplayDirection](/api/rxio-plugin-working-tree/type-aliases/RestoreReplayDirection.md)
 
@@ -44,7 +44,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:122](
 readonly entity: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:128](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L128)
+Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:128](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L128)
 
 该 ChangeSet 的目标实体名
 
@@ -56,7 +56,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:128](
 readonly manifest: RestoreVersionManifest;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:131](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L131)
+Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:131](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L131)
 
 版本 manifest，见 [RestoreVersionManifest](/api/rxio-plugin-working-tree/interfaces/RestoreVersionManifest.md)
 
@@ -68,6 +68,6 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:131](
 readonly namespace: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:125](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L125)
+Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:125](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L125)
 
 该 ChangeSet 的目标实体命名空间

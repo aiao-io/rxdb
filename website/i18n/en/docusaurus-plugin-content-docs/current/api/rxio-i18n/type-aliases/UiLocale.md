@@ -4,6 +4,6 @@
 type UiLocale = 'en' | 'zh-Hans';
 ```
 
-Defined in: [locale.ts:14](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/locale.ts#L14)
+Defined in: [locale.ts:14](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/locale.ts#L14)
 
 当前 UI 支持的语言。

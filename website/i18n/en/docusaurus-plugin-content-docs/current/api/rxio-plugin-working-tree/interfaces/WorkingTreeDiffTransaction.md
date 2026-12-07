@@ -1,6 +1,6 @@
 # WorkingTreeDiffTransaction
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:106](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L106)
+Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:106](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L106)
 
 事务粒度下的一组单元。
 
@@ -17,7 +17,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:106](https://gith
 readonly entries: readonly WorkingTreeDiffEntry[];
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:111](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L111)
+Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:111](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L111)
 
 组内单元，保持读出的顺序
 
@@ -29,6 +29,6 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:111](https://gith
 readonly transactionId: string | null;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:108](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L108)
+Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:108](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L108)
 
 这一组的事务 id；`null` 表示这一组只有一次独立的写

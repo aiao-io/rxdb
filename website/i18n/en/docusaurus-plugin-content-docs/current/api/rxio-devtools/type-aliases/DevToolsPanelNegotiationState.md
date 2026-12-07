@@ -4,7 +4,7 @@
 type DevToolsPanelNegotiationState = 'idle' | 'awaiting' | 'v2' | 'v1-facade';
 ```
 
-Defined in: [v2/negotiation-panel.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-panel.ts#L40)
+Defined in: [v2/negotiation-panel.ts:40](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/v2/negotiation-panel.ts#L40)
 
 panel 协商机的状态。
 

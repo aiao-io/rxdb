@@ -1,6 +1,6 @@
 # ChangeRecordEvent
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-client.utils.ts:8](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-client.utils.ts#L8)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-client.utils.ts:8](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-client.utils.ts#L8)
 
 SQLite update_hook 派发的单行变更事件载荷。
 由各后端 SqliteClient 收集后批量分发给 RxDB 上层。
@@ -13,7 +13,7 @@ SQLite update_hook 派发的单行变更事件载荷。
 dbName: string;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-client.utils.ts:10](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-client.utils.ts#L10)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-client.utils.ts:10](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-client.utils.ts#L10)
 
 ---
 
@@ -23,7 +23,7 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-client.utils.ts:10](https://git
 rowId: bigint;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-client.utils.ts:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-client.utils.ts#L12)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-client.utils.ts:12](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-client.utils.ts#L12)
 
 ---
 
@@ -33,7 +33,7 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-client.utils.ts:12](https://git
 tableName: string;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-client.utils.ts:11](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-client.utils.ts#L11)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-client.utils.ts:11](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-client.utils.ts#L11)
 
 ---
 
@@ -43,4 +43,4 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-client.utils.ts:11](https://git
 type: SQLiteChangeType;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-client.utils.ts:9](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-client.utils.ts#L9)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-client.utils.ts:9](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-client.utils.ts#L9)

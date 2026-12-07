@@ -1,6 +1,6 @@
 # OperatorDefinition
 
-Defined in: [rxio-model/dist/query-builder/models/operator.interface.d.ts:7](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/operator.interface.d.ts#L7)
+Defined in: [rxio-model/dist/query-builder/models/operator.interface.d.ts:7](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/operator.interface.d.ts#L7)
 
 操作符定义
 包含操作符的元数据和约束
@@ -13,7 +13,7 @@ Defined in: [rxio-model/dist/query-builder/models/operator.interface.d.ts:7](htt
 applicableTypes: PropertyType[];
 ```
 
-Defined in: [rxio-model/dist/query-builder/models/operator.interface.d.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/operator.interface.d.ts#L30)
+Defined in: [rxio-model/dist/query-builder/models/operator.interface.d.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/operator.interface.d.ts#L30)
 
 适用的字段类型
 
@@ -25,7 +25,7 @@ Defined in: [rxio-model/dist/query-builder/models/operator.interface.d.ts:30](ht
 key: OperatorName;
 ```
 
-Defined in: [rxio-model/dist/query-builder/models/operator.interface.d.ts:11](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/operator.interface.d.ts#L11)
+Defined in: [rxio-model/dist/query-builder/models/operator.interface.d.ts:11](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/operator.interface.d.ts#L11)
 
 操作符键值（使用 RxDB 的 OperatorName）
 
@@ -37,7 +37,7 @@ Defined in: [rxio-model/dist/query-builder/models/operator.interface.d.ts:11](ht
 label: string;
 ```
 
-Defined in: [rxio-model/dist/query-builder/models/operator.interface.d.ts:15](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/operator.interface.d.ts#L15)
+Defined in: [rxio-model/dist/query-builder/models/operator.interface.d.ts:15](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/operator.interface.d.ts#L15)
 
 显示标签（支持国际化）
 
@@ -49,7 +49,7 @@ Defined in: [rxio-model/dist/query-builder/models/operator.interface.d.ts:15](ht
 labelKey?: string;
 ```
 
-Defined in: [rxio-model/dist/query-builder/models/operator.interface.d.ts:17](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/operator.interface.d.ts#L17)
+Defined in: [rxio-model/dist/query-builder/models/operator.interface.d.ts:17](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/operator.interface.d.ts#L17)
 
 内置标签目录键；自定义 label 保持优先。
 
@@ -61,7 +61,7 @@ Defined in: [rxio-model/dist/query-builder/models/operator.interface.d.ts:17](ht
 valueType: 'array' | 'single' | 'range' | 'none' | 'subquery';
 ```
 
-Defined in: [rxio-model/dist/query-builder/models/operator.interface.d.ts:26](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/operator.interface.d.ts#L26)
+Defined in: [rxio-model/dist/query-builder/models/operator.interface.d.ts:26](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/operator.interface.d.ts#L26)
 
 值类型
 

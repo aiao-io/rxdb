@@ -4,7 +4,7 @@
 function encodeP2PFrame(frame): Uint8Array;
 ```
 
-Defined in: [rxio-plugin-p2p/src/session/frame.ts:124](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/frame.ts#L124)
+Defined in: [rxio-plugin-p2p/src/session/frame.ts:124](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/frame.ts#L124)
 
 编码一帧：4 字节无符号大端元数据长度 + JSON 元数据 + 负载；错误文本截断到协议上限。
 

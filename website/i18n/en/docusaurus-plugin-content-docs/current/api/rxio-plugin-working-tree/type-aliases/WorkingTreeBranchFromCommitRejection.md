@@ -4,7 +4,7 @@
 type WorkingTreeBranchFromCommitRejection = 'unreachable_target' | 'fork_point_unknown' | 'history_rewritten';
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/branch-from-commit.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/branch-from-commit.ts#L31)
+Defined in: [rxio-plugin-working-tree/src/working-tree/branch-from-commit.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/branch-from-commit.ts#L31)
 
 一个提交不能拿来建分支的成因
 

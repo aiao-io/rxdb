@@ -4,7 +4,7 @@
 const deserializeFromEnvelope: (bytes, property) => unknown;
 ```
 
-Defined in: [rxio-adapter-encrypted/dist/serialize.d.ts:25](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/dist/serialize.d.ts#L25)
+Defined in: [rxio-adapter-encrypted/dist/serialize.d.ts:25](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/dist/serialize.d.ts#L25)
 
 按持久化时的属性类型把已认证明文字节还原为业务值。
 

@@ -1,6 +1,6 @@
 # UploadOptions
 
-Defined in: [rxio-plugin-storage/src/storage.helpers.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/storage.helpers.ts#L45)
+Defined in: [rxio-plugin-storage/src/storage.helpers.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/storage.helpers.ts#L45)
 
 文件上传选项。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-storage/src/storage.helpers.ts:45](https://github.com/a
 overwrite?: boolean;
 ```
 
-Defined in: [rxio-plugin-storage/src/storage.helpers.ts:49](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/storage.helpers.ts#L49)
+Defined in: [rxio-plugin-storage/src/storage.helpers.ts:49](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/storage.helpers.ts#L49)
 
 同路径已存在时是否原位替换内容并递增 `contentVersion`。
 
@@ -24,6 +24,6 @@ Defined in: [rxio-plugin-storage/src/storage.helpers.ts:49](https://github.com/a
 path?: string;
 ```
 
-Defined in: [rxio-plugin-storage/src/storage.helpers.ts:47](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/storage.helpers.ts#L47)
+Defined in: [rxio-plugin-storage/src/storage.helpers.ts:47](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/storage.helpers.ts#L47)
 
 目标目录；默认值为根目录 `/`。

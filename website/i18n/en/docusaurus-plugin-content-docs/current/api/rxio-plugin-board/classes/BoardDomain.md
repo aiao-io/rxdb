@@ -1,6 +1,6 @@
 # BoardDomain
 
-Defined in: [rxio-plugin-board/src/board-domain.ts:21](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-domain.ts#L21)
+Defined in: [rxio-plugin-board/src/board-domain.ts:21](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-domain.ts#L21)
 
 看板领域服务（US-534）：建板 / 建列 / 建任务与改名入口。
 
@@ -20,7 +20,7 @@ Defined in: [rxio-plugin-board/src/board-domain.ts:21](https://github.com/aiao-i
 new BoardDomain(rxdb, ctx): BoardDomain;
 ```
 
-Defined in: [rxio-plugin-board/src/board-domain.ts:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-domain.ts#L22)
+Defined in: [rxio-plugin-board/src/board-domain.ts:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-domain.ts#L22)
 
 #### Parameters
 
@@ -41,7 +41,7 @@ Defined in: [rxio-plugin-board/src/board-domain.ts:22](https://github.com/aiao-i
 createBoard(input): Promise<Board>;
 ```
 
-Defined in: [rxio-plugin-board/src/board-domain.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-domain.ts#L28)
+Defined in: [rxio-plugin-board/src/board-domain.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-domain.ts#L28)
 
 建板：标题去首尾空白后必填，描述可选。
 
@@ -65,7 +65,7 @@ Defined in: [rxio-plugin-board/src/board-domain.ts:28](https://github.com/aiao-i
 createColumn(input): Promise<Column>;
 ```
 
-Defined in: [rxio-plugin-board/src/board-domain.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-domain.ts#L41)
+Defined in: [rxio-plugin-board/src/board-domain.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-domain.ts#L41)
 
 建列：列归属当前板，追加到板内列序末尾。
 
@@ -88,7 +88,7 @@ Defined in: [rxio-plugin-board/src/board-domain.ts:41](https://github.com/aiao-i
 createTask(input): Promise<Task>;
 ```
 
-Defined in: [rxio-plugin-board/src/board-domain.ts:51](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-domain.ts#L51)
+Defined in: [rxio-plugin-board/src/board-domain.ts:51](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-domain.ts#L51)
 
 建任务：目标列必须存在且属于当前板，追加到列尾。
 
@@ -112,7 +112,7 @@ Defined in: [rxio-plugin-board/src/board-domain.ts:51](https://github.com/aiao-i
 listTasksOfBoard(boardId): Promise<Task[]>;
 ```
 
-Defined in: [rxio-plugin-board/src/board-domain.ts:123](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-domain.ts#L123)
+Defined in: [rxio-plugin-board/src/board-domain.ts:123](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-domain.ts#L123)
 
 当前板全部任务（不分页）。
 
@@ -134,7 +134,7 @@ Defined in: [rxio-plugin-board/src/board-domain.ts:123](https://github.com/aiao-
 requireBoard(boardId): Promise<Board>;
 ```
 
-Defined in: [rxio-plugin-board/src/board-domain.ts:92](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-domain.ts#L92)
+Defined in: [rxio-plugin-board/src/board-domain.ts:92](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-domain.ts#L92)
 
 当前板是否存在。
 
@@ -156,7 +156,7 @@ Defined in: [rxio-plugin-board/src/board-domain.ts:92](https://github.com/aiao-i
 requireColumnInBoard(columnId, boardId): Promise<Column>;
 ```
 
-Defined in: [rxio-plugin-board/src/board-domain.ts:101](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-domain.ts#L101)
+Defined in: [rxio-plugin-board/src/board-domain.ts:101](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-domain.ts#L101)
 
 列存在且属于指定板（跨板任务归属与跨板移动都在这里拒绝）。
 
@@ -179,7 +179,7 @@ Defined in: [rxio-plugin-board/src/board-domain.ts:101](https://github.com/aiao-
 requireTaskInBoard(taskId, boardId): Promise<Task>;
 ```
 
-Defined in: [rxio-plugin-board/src/board-domain.ts:113](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-domain.ts#L113)
+Defined in: [rxio-plugin-board/src/board-domain.ts:113](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-domain.ts#L113)
 
 任务存在且经所属列推导属于指定板。
 
@@ -202,7 +202,7 @@ Defined in: [rxio-plugin-board/src/board-domain.ts:113](https://github.com/aiao-
 updateBoard(boardId, patch): Promise<Board>;
 ```
 
-Defined in: [rxio-plugin-board/src/board-domain.ts:61](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-domain.ts#L61)
+Defined in: [rxio-plugin-board/src/board-domain.ts:61](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-domain.ts#L61)
 
 改板标题 / 描述：只写给定字段，不接受归属字段。
 
@@ -227,7 +227,7 @@ Defined in: [rxio-plugin-board/src/board-domain.ts:61](https://github.com/aiao-i
 updateColumn(columnId, patch): Promise<Column>;
 ```
 
-Defined in: [rxio-plugin-board/src/board-domain.ts:78](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-domain.ts#L78)
+Defined in: [rxio-plugin-board/src/board-domain.ts:78](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-domain.ts#L78)
 
 改列标题：只写标题，不提供归属字段（`column.board_id` 创建后不可改）。
 
@@ -251,7 +251,7 @@ Defined in: [rxio-plugin-board/src/board-domain.ts:78](https://github.com/aiao-i
 updateTaskTitle(taskId, title): Promise<Task>;
 ```
 
-Defined in: [rxio-plugin-board/src/board-domain.ts:85](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-domain.ts#L85)
+Defined in: [rxio-plugin-board/src/board-domain.ts:85](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-domain.ts#L85)
 
 内联 / 详情共用：改任务标题，只写标题（US-536 内联编辑只提交标题）。
 

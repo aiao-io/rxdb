@@ -4,7 +4,7 @@
 function parseUpdatedAt(value, context): number;
 ```
 
-Defined in: [rxio/src/repository/updated-at.utils.ts:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/updated-at.utils.ts#L22)
+Defined in: [rxio/src/repository/updated-at.utils.ts:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/updated-at.utils.ts#L22)
 
 把 `updatedAt` 解析成毫秒时间点。
 

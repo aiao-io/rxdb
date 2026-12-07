@@ -1,6 +1,6 @@
 # RemoteDeferredForeignKey
 
-Defined in: [rxio/src/rxio-adapter.ts:954](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L954)
+Defined in: [rxio/src/rxio-adapter.ts:954](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L954)
 
 推送时先写空、同一个请求里再补写的外键属性（US-038）
 
@@ -17,7 +17,7 @@ Defined in: [rxio/src/rxio-adapter.ts:954](https://github.com/aiao-io/rxio/blob/
 readonly entity: string;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:958](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L958)
+Defined in: [rxio/src/rxio-adapter.ts:958](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L958)
 
 实体名
 
@@ -29,7 +29,7 @@ Defined in: [rxio/src/rxio-adapter.ts:958](https://github.com/aiao-io/rxio/blob/
 readonly namespace: string;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:956](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L956)
+Defined in: [rxio/src/rxio-adapter.ts:956](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L956)
 
 实体命名空间
 
@@ -41,6 +41,6 @@ Defined in: [rxio/src/rxio-adapter.ts:956](https://github.com/aiao-io/rxio/blob/
 readonly property: string;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:960](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L960)
+Defined in: [rxio/src/rxio-adapter.ts:960](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L960)
 
 外键属性名（不是列名，适配器按元数据换成列）

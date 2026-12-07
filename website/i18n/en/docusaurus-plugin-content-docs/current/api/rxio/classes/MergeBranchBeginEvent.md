@@ -1,6 +1,6 @@
 # MergeBranchBeginEvent
 
-Defined in: [rxio/src/rxio-events.ts:461](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L461)
+Defined in: [rxio/src/rxio-events.ts:461](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L461)
 
 分支合并开始事件
 
@@ -16,7 +16,7 @@ Defined in: [rxio/src/rxio-events.ts:461](https://github.com/aiao-io/rxio/blob/1
 new MergeBranchBeginEvent(sourceBranch, targetBranch): MergeBranchBeginEvent;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:452](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L452)
+Defined in: [rxio/src/rxio-events.ts:452](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L452)
 
 #### Parameters
 
@@ -41,7 +41,7 @@ Defined in: [rxio/src/rxio-events.ts:452](https://github.com/aiao-io/rxio/blob/1
 readonly sourceBranch: string;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:454](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L454)
+Defined in: [rxio/src/rxio-events.ts:454](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L454)
 
 源分支名称
 
@@ -57,7 +57,7 @@ Defined in: [rxio/src/rxio-events.ts:454](https://github.com/aiao-io/rxio/blob/1
 readonly targetBranch: string;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:456](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L456)
+Defined in: [rxio/src/rxio-events.ts:456](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L456)
 
 目标分支名称
 
@@ -73,4 +73,4 @@ Defined in: [rxio/src/rxio-events.ts:456](https://github.com/aiao-io/rxio/blob/1
 readonly type: "MERGE_BRANCH_BEGIN" = MERGE_BRANCH_BEGIN;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:462](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L462)
+Defined in: [rxio/src/rxio-events.ts:462](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L462)

@@ -4,6 +4,6 @@
 const NAMESPACE_PUBLIC: 'public';
 ```
 
-Defined in: [core/RxDBClientGenerator.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/core/RxDBClientGenerator.ts#L35)
+Defined in: [core/RxDBClientGenerator.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/core/RxDBClientGenerator.ts#L35)
 
 生成代码使用的默认 namespace。未提供 namespace 的实体归入此空间。

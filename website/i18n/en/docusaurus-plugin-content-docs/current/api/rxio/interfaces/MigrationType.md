@@ -1,6 +1,6 @@
 # MigrationType
 
-Defined in: [rxio/src/rxio.interface.ts:21](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.interface.ts#L21)
+Defined in: [rxio/src/rxio.interface.ts:21](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.interface.ts#L21)
 
 升级脚本
 
@@ -15,7 +15,7 @@ Defined in: [rxio/src/rxio.interface.ts:21](https://github.com/aiao-io/rxio/blob
 name: string;
 ```
 
-Defined in: [rxio/src/rxio.interface.ts:25](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.interface.ts#L25)
+Defined in: [rxio/src/rxio.interface.ts:25](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.interface.ts#L25)
 
 迁移名，全库唯一
 
@@ -27,7 +27,7 @@ Defined in: [rxio/src/rxio.interface.ts:25](https://github.com/aiao-io/rxio/blob
 down(): Promise<void>;
 ```
 
-Defined in: [rxio/src/rxio.interface.ts:47](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.interface.ts#L47)
+Defined in: [rxio/src/rxio.interface.ts:47](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.interface.ts#L47)
 
 向后回滚
 
@@ -48,7 +48,7 @@ Defined in: [rxio/src/rxio.interface.ts:47](https://github.com/aiao-io/rxio/blob
 up(executor): Promise<void>;
 ```
 
-Defined in: [rxio/src/rxio.interface.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.interface.ts#L39)
+Defined in: [rxio/src/rxio.interface.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.interface.ts#L39)
 
 向前迁移。
 

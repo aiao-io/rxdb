@@ -1,6 +1,6 @@
 # WorkingTreeActivationInfo
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/activation-state.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/activation-state.ts#L46)
+Defined in: [rxio-plugin-working-tree/src/working-tree/activation-state.ts:46](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/activation-state.ts#L46)
 
 激活态单行的只读视图。
 
@@ -19,7 +19,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/activation-state.ts:46](h
 readonly activationRevision: number;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/activation-state.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/activation-state.ts#L48)
+Defined in: [rxio-plugin-working-tree/src/working-tree/activation-state.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/activation-state.ts#L48)
 
 激活态 revision；switch branch CAS 成功后 +1（递增归 US-308）
 
@@ -31,6 +31,6 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/activation-state.ts:48](h
 readonly branchGenerationSeq: number;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/activation-state.ts:50](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/activation-state.ts#L50)
+Defined in: [rxio-plugin-working-tree/src/working-tree/activation-state.ts:50](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/activation-state.ts#L50)
 
 分支代际单调源；create branch 时 +1 并取用，因此首个签发的代际是 1

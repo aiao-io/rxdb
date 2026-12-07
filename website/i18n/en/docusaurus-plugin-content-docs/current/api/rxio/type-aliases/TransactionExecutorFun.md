@@ -8,7 +8,7 @@ sidebar_label: 'TransactionExecutorFun⟨T⟩'
 type TransactionExecutorFun<T> = (executor) => Promise<T>;
 ```
 
-Defined in: [rxio/src/transaction/transaction-executor.interface.ts:177](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/transaction/transaction-executor.interface.ts#L177)
+Defined in: [rxio/src/transaction/transaction-executor.interface.ts:177](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/transaction/transaction-executor.interface.ts#L177)
 
 事务回调：参数是本次事务的 executor。
 

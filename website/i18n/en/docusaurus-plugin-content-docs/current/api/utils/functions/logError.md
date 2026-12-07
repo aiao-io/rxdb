@@ -4,7 +4,7 @@
 function logError(err, ...args): void;
 ```
 
-Defined in: [utils/src/tools/log.ts:9](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/tools/log.ts#L9)
+Defined in: [utils/src/tools/log.ts:9](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/utils/src/tools/log.ts#L9)
 
 以表格形式打印错误信息
 

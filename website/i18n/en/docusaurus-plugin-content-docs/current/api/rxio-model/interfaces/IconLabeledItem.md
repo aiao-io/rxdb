@@ -1,6 +1,6 @@
 # ~~Interface: IconLabeledItem~~
 
-Defined in: [rxio-model/src/entity-table/editors/icon-list-editor.ts:8](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/editors/icon-list-editor.ts#L8)
+Defined in: [rxio-model/src/entity-table/editors/icon-list-editor.ts:8](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/editors/icon-list-editor.ts#L8)
 
 带图标的列表条目
 
@@ -16,7 +16,7 @@ Defined in: [rxio-model/src/entity-table/editors/icon-list-editor.ts:8](https://
 color?: string;
 ```
 
-Defined in: [rxio-model/src/entity-table/editors/icon-list-editor.ts:16](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/editors/icon-list-editor.ts#L16)
+Defined in: [rxio-model/src/entity-table/editors/icon-list-editor.ts:16](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/editors/icon-list-editor.ts#L16)
 
 图标描边颜色（可选，配合 icon 使用）
 
@@ -28,7 +28,7 @@ Defined in: [rxio-model/src/entity-table/editors/icon-list-editor.ts:16](https:/
 icon?: IconData;
 ```
 
-Defined in: [rxio-model/src/entity-table/editors/icon-list-editor.ts:14](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/editors/icon-list-editor.ts#L14)
+Defined in: [rxio-model/src/entity-table/editors/icon-list-editor.ts:14](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/editors/icon-list-editor.ts#L14)
 
 Lucide 图标数据（可选，配合 color 使用）
 
@@ -40,7 +40,7 @@ Lucide 图标数据（可选，配合 color 使用）
 text: string;
 ```
 
-Defined in: [rxio-model/src/entity-table/editors/icon-list-editor.ts:10](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/editors/icon-list-editor.ts#L10)
+Defined in: [rxio-model/src/entity-table/editors/icon-list-editor.ts:10](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/editors/icon-list-editor.ts#L10)
 
 显示文本
 
@@ -52,6 +52,6 @@ Defined in: [rxio-model/src/entity-table/editors/icon-list-editor.ts:10](https:/
 value: string;
 ```
 
-Defined in: [rxio-model/src/entity-table/editors/icon-list-editor.ts:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/editors/icon-list-editor.ts#L12)
+Defined in: [rxio-model/src/entity-table/editors/icon-list-editor.ts:12](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/editors/icon-list-editor.ts#L12)
 
 存储值

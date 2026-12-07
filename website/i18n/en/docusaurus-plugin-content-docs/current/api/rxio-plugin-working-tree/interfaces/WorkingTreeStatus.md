@@ -1,6 +1,6 @@
 # WorkingTreeStatus
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:49](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L49)
+Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:49](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L49)
 
 一次 `status()` 的全部回答（contracts/core-api.md §3）。
 
@@ -19,7 +19,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:49](https://git
 readonly activationRevision: number;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:69](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L69)
+Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:69](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L69)
 
 捕获位之一：分支激活 revision
 
@@ -31,7 +31,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:69](https://git
 readonly branchId: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:51](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L51)
+Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:51](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L51)
 
 当前 active 分支 id
 
@@ -43,7 +43,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:51](https://git
 readonly byOrigin: WorkingTreeOriginBreakdown;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:66](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L66)
+Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:66](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L66)
 
 未提交条目按来源的分布；`remote_sync` **不豁免**（硬裁决 6）
 
@@ -55,7 +55,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:66](https://git
 readonly clean: boolean;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:57](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L57)
+Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:57](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L57)
 
 没有未提交条目
 
@@ -67,7 +67,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:57](https://git
 readonly conflicted: boolean;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:63](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L63)
+Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:63](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L63)
 
 有未结束的恢复会话，但它捕获的 revision 已经分叉
 
@@ -79,7 +79,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:63](https://git
 readonly entryCount: number;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:54](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L54)
+Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:54](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L54)
 
 未提交条目数，取自冗余列
 
@@ -91,7 +91,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:54](https://git
 readonly headRevision: number;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:72](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L72)
+Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:72](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L72)
 
 捕获位之一：HEAD 推进 revision
 
@@ -103,7 +103,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:72](https://git
 readonly restoring: boolean;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L60)
+Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L60)
 
 有未结束的恢复会话，且它捕获的两个 revision 仍然对得上
 
@@ -115,6 +115,6 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:60](https://git
 readonly workingTreeRevision: number;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:75](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L75)
+Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:75](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L75)
 
 捕获位之一：工作树 revision

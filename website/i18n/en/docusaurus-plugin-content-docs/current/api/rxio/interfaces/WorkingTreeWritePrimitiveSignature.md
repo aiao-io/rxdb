@@ -1,6 +1,6 @@
 # WorkingTreeWritePrimitiveSignature
 
-Defined in: [rxio/src/capture/capture-mount-points.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/capture-mount-points.ts#L37)
+Defined in: [rxio/src/capture/capture-mount-points.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/capture-mount-points.ts#L37)
 
 一个写原语的签名身份
 
@@ -28,7 +28,7 @@ Defined in: [rxio/src/capture/capture-mount-points.ts:37](https://github.com/aia
 readonly host: string;
 ```
 
-Defined in: [rxio/src/capture/capture-mount-points.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/capture-mount-points.ts#L39)
+Defined in: [rxio/src/capture/capture-mount-points.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/capture-mount-points.ts#L39)
 
 声明该方法的抽象基类名
 
@@ -40,7 +40,7 @@ Defined in: [rxio/src/capture/capture-mount-points.ts:39](https://github.com/aia
 readonly method: string;
 ```
 
-Defined in: [rxio/src/capture/capture-mount-points.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/capture-mount-points.ts#L42)
+Defined in: [rxio/src/capture/capture-mount-points.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/capture-mount-points.ts#L42)
 
 方法名
 
@@ -52,6 +52,6 @@ Defined in: [rxio/src/capture/capture-mount-points.ts:42](https://github.com/aia
 readonly parameters: readonly string[];
 ```
 
-Defined in: [rxio/src/capture/capture-mount-points.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/capture-mount-points.ts#L45)
+Defined in: [rxio/src/capture/capture-mount-points.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/capture-mount-points.ts#L45)
 
 形参名，按声明顺序；可选标记与类型不参与

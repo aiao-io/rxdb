@@ -4,7 +4,7 @@
 function build_rule(rule, fieldAliasMap, entityMetadata?, adapter?, buildRuleGroupFn?, params?, scope?): string;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/query/query\_sql.utils.ts:636](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/query/query_sql.utils.ts#L636)
+Defined in: [rxio-adapter-sqlite-core/src/query/query\_sql.utils.ts:636](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/query/query_sql.utils.ts#L636)
 
 生成 rule sql 查询条件
 

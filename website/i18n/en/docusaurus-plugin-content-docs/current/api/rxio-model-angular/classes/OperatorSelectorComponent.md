@@ -1,6 +1,6 @@
 # OperatorSelectorComponent
 
-Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:33](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L33)
+Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:33](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L33)
 
 操作符选择器组件
 
@@ -35,7 +35,7 @@ new OperatorSelectorComponent(): OperatorSelectorComponent;
 readonly fieldMetadata: InputSignal<FieldMetadata | undefined>;
 ```
 
-Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L45)
+Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L45)
 
 ---
 
@@ -45,7 +45,7 @@ Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-sel
 readonly fieldType: InputSignal<string>;
 ```
 
-Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L46)
+Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:46](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L46)
 
 ---
 
@@ -55,7 +55,7 @@ Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-sel
 readonly operatorChange: OutputEmitterRef<string>;
 ```
 
-Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:53](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L53)
+Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:53](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L53)
 
 直接模板使用时的 output 事件
 
@@ -67,7 +67,7 @@ Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-sel
 readonly operatorChangeFn: InputSignal<((op) => void) | undefined>;
 ```
 
-Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:50](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L50)
+Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:50](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L50)
 
 通过 NgComponentOutlet 注入时使用的回调 input
 
@@ -79,7 +79,7 @@ Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-sel
 readonly operatorOptions: Signal<object[]>;
 ```
 
-Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:38](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L38)
+Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:38](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L38)
 
 ---
 
@@ -89,7 +89,7 @@ Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-sel
 readonly selectedOperator: InputSignal<string>;
 ```
 
-Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:47](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L47)
+Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:47](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L47)
 
 ## Accessors
 
@@ -101,7 +101,7 @@ Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-sel
 get modelI18n(): ModelI18n;
 ```
 
-Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L58)
+Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L58)
 
 ##### Returns
 
@@ -117,7 +117,7 @@ Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-sel
 get t(): (key, params?) => string;
 ```
 
-Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L55)
+Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L55)
 
 ##### Returns
 
@@ -131,7 +131,7 @@ Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-sel
 onOperatorChange(op): void;
 ```
 
-Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:62](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L62)
+Defined in: [rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts:62](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-angular/src/query-builder/operator-selector/operator-selector.component.ts#L62)
 
 #### Parameters
 

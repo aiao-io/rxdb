@@ -1,6 +1,6 @@
 # EntityFormController
 
-Defined in: [rxio-model/src/entity-form/headless.ts:113](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L113)
+Defined in: [rxio-model/src/entity-form/headless.ts:113](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L113)
 
 表单的共享状态和动作。
 
@@ -16,7 +16,7 @@ Defined in: [rxio-model/src/entity-form/headless.ts:113](https://github.com/aiao
 new EntityFormController(options): EntityFormController;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:132](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L132)
+Defined in: [rxio-model/src/entity-form/headless.ts:132](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L132)
 
 #### Parameters
 
@@ -38,7 +38,7 @@ Defined in: [rxio-model/src/entity-form/headless.ts:132](https://github.com/aiao
 get snapshot(): EntityFormSnapshot;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:128](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L128)
+Defined in: [rxio-model/src/entity-form/headless.ts:128](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L128)
 
 当前不可变快照；每次读取都会返回新的数据对象。
 
@@ -54,7 +54,7 @@ Defined in: [rxio-model/src/entity-form/headless.ts:128](https://github.com/aiao
 cancel(): EntityFormData;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:288](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L288)
+Defined in: [rxio-model/src/entity-form/headless.ts:288](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L288)
 
 恢复到最近一次 setData / setEntity 的输入并发出取消事件。
 
@@ -70,7 +70,7 @@ Defined in: [rxio-model/src/entity-form/headless.ts:288](https://github.com/aiao
 discardInput(fieldName): void;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:266](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L266)
+Defined in: [rxio-model/src/entity-form/headless.ts:266](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L266)
 
 丢弃字段尚未通过解析的输入，保留最近一次合法值。
 
@@ -97,7 +97,7 @@ Defined in: [rxio-model/src/entity-form/headless.ts:266](https://github.com/aiao
 dispose(): void;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:299](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L299)
+Defined in: [rxio-model/src/entity-form/headless.ts:299](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L299)
 
 解除订阅并阻止后续动作通知。
 
@@ -115,7 +115,7 @@ getFieldState(fieldName):
   | undefined;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:150](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L150)
+Defined in: [rxio-model/src/entity-form/headless.ts:150](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L150)
 
 读取单个字段的渲染状态。
 
@@ -138,7 +138,7 @@ Defined in: [rxio-model/src/entity-form/headless.ts:150](https://github.com/aiao
 setData(data): void;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:162](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L162)
+Defined in: [rxio-model/src/entity-form/headless.ts:162](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L162)
 
 替换宿主数据，并清除旧的输入与错误。
 
@@ -160,7 +160,7 @@ Defined in: [rxio-model/src/entity-form/headless.ts:162](https://github.com/aiao
 setEntity(entity): void;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:173](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L173)
+Defined in: [rxio-model/src/entity-form/headless.ts:173](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L173)
 
 将实体转换为表单数据后替换宿主数据。
 
@@ -190,7 +190,7 @@ setField(fieldName, rawValue):
 };
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:215](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L215)
+Defined in: [rxio-model/src/entity-form/headless.ts:215](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L215)
 
 解析并写入字段。
 
@@ -223,7 +223,7 @@ Defined in: [rxio-model/src/entity-form/headless.ts:215](https://github.com/aiao
 setFields(fields): void;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:178](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L178)
+Defined in: [rxio-model/src/entity-form/headless.ts:178](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L178)
 
 更新字段元数据并清理无法映射到新字段的错误。
 
@@ -245,7 +245,7 @@ Defined in: [rxio-model/src/entity-form/headless.ts:178](https://github.com/aiao
 setMode(mode): void;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:201](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L201)
+Defined in: [rxio-model/src/entity-form/headless.ts:201](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L201)
 
 切换模式；view 模式会阻止所有字段写入和提交。
 
@@ -267,7 +267,7 @@ Defined in: [rxio-model/src/entity-form/headless.ts:201](https://github.com/aiao
 setRelatedEntityProvider(provider): void;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:192](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L192)
+Defined in: [rxio-model/src/entity-form/headless.ts:192](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L192)
 
 更新关系候选提供者并刷新只读展示值。
 
@@ -289,7 +289,7 @@ Defined in: [rxio-model/src/entity-form/headless.ts:192](https://github.com/aiao
 submit(): EntityFormSubmitResult;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:273](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L273)
+Defined in: [rxio-model/src/entity-form/headless.ts:273](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L273)
 
 校验并返回数据及相对初始实体的变更集；尚未修正的解析错误同样使提交失败。
 
@@ -305,7 +305,7 @@ Defined in: [rxio-model/src/entity-form/headless.ts:273](https://github.com/aiao
 subscribe(listener): () => void;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:155](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L155)
+Defined in: [rxio-model/src/entity-form/headless.ts:155](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L155)
 
 订阅状态和动作事件，返回可安全重复调用的清理函数。
 
@@ -327,7 +327,7 @@ Defined in: [rxio-model/src/entity-form/headless.ts:155](https://github.com/aiao
 validate(): FormValidationResult;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:256](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L256)
+Defined in: [rxio-model/src/entity-form/headless.ts:256](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L256)
 
 校验当前数据，不产生提交副作用。
 

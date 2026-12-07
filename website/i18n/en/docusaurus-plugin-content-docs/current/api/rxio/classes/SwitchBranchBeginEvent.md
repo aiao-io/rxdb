@@ -1,6 +1,6 @@
 # SwitchBranchBeginEvent
 
-Defined in: [rxio/src/rxio-events.ts:430](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L430)
+Defined in: [rxio/src/rxio-events.ts:430](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L430)
 
 分支切换开始事件
 
@@ -16,7 +16,7 @@ Defined in: [rxio/src/rxio-events.ts:430](https://github.com/aiao-io/rxio/blob/1
 new SwitchBranchBeginEvent(branchName): SwitchBranchBeginEvent;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:423](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L423)
+Defined in: [rxio/src/rxio-events.ts:423](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L423)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [rxio/src/rxio-events.ts:423](https://github.com/aiao-io/rxio/blob/1
 readonly branchName: string;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:425](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L425)
+Defined in: [rxio/src/rxio-events.ts:425](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L425)
 
 分支名称
 
@@ -56,4 +56,4 @@ Defined in: [rxio/src/rxio-events.ts:425](https://github.com/aiao-io/rxio/blob/1
 type: 'SWITCH_BRANCH_BEGIN' = SWITCH_BRANCH_BEGIN;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:431](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L431)
+Defined in: [rxio/src/rxio-events.ts:431](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L431)

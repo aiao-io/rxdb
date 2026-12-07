@@ -1,6 +1,6 @@
 # SqliteBaseOptions
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:98](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-core.types.ts#L98)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:98](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-core.types.ts#L98)
 
 SQLite 适配器的基础选项（与后端无关）。
 
@@ -17,4 +17,4 @@ SQLite 适配器的基础选项（与后端无关）。
 repositories?: Record<string, AdapterRepositoryConstructor<RxDBAdapterSqliteBase>>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:99](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-core.types.ts#L99)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-core.types.ts:99](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-core.types.ts#L99)

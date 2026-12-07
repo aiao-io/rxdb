@@ -4,7 +4,7 @@
 function createConnectorNegotiation(ports): DevToolsConnectorNegotiation;
 ```
 
-Defined in: [v2/negotiation-connector.ts:254](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-connector.ts#L254)
+Defined in: [v2/negotiation-connector.ts:254](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/v2/negotiation-connector.ts#L254)
 
 创建 connector 侧协商机。
 

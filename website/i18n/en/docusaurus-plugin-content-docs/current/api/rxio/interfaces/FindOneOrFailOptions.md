@@ -4,7 +4,7 @@ sidebar_label: 'FindOneOrFailOptions⟨T, U, W⟩'
 
 # FindOneOrFailOptions`<T, U, W>`
 
-Defined in: [rxio/src/repository/query-options.interface.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-options.interface.ts#L35)
+Defined in: [rxio/src/repository/query-options.interface.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-options.interface.ts#L35)
 
 FindOneOrFail 查询选项
 
@@ -24,7 +24,7 @@ FindOneOrFail 查询选项
 orderBy?: OrderBy<W>[];
 ```
 
-Defined in: [rxio/src/repository/query-options.interface.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-options.interface.ts#L41)
+Defined in: [rxio/src/repository/query-options.interface.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-options.interface.ts#L41)
 
 ---
 
@@ -34,4 +34,4 @@ Defined in: [rxio/src/repository/query-options.interface.ts:41](https://github.c
 where: U;
 ```
 
-Defined in: [rxio/src/repository/query-options.interface.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-options.interface.ts#L40)
+Defined in: [rxio/src/repository/query-options.interface.ts:40](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-options.interface.ts#L40)

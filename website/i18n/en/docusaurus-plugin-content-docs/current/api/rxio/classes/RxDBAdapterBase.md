@@ -1,6 +1,6 @@
 # RxDBAdapterBase
 
-Defined in: [rxio/src/rxio-adapter.ts:379](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L379)
+Defined in: [rxio/src/rxio-adapter.ts:379](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L379)
 
 数据库适配器基类
 
@@ -17,7 +17,7 @@ Defined in: [rxio/src/rxio-adapter.ts:379](https://github.com/aiao-io/rxio/blob/
 new RxDBAdapterBase(rxdb): RxDBAdapterBase;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L383)
+Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L383)
 
 #### Parameters
 
@@ -37,7 +37,7 @@ Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/
 protected readonly repository_cache: Map<EntityType, RepositoryInstance<EntityType>>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:381](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L381)
+Defined in: [rxio/src/rxio-adapter.ts:381](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L381)
 
 ---
 
@@ -47,7 +47,7 @@ Defined in: [rxio/src/rxio-adapter.ts:381](https://github.com/aiao-io/rxio/blob/
 protected readonly repository_map: Map<string, AdapterRepositoryConstructor<RxDBAdapterBase, RepositoryInstance<EntityType>>>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:380](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L380)
+Defined in: [rxio/src/rxio-adapter.ts:380](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L380)
 
 ---
 
@@ -57,7 +57,7 @@ Defined in: [rxio/src/rxio-adapter.ts:380](https://github.com/aiao-io/rxio/blob/
 readonly rxdb: RxDB;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L383)
+Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L383)
 
 ## Methods
 
@@ -67,7 +67,7 @@ Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/
 abstract getRepository<T, RT>(EntityType): RT;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:385](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L385)
+Defined in: [rxio/src/rxio-adapter.ts:385](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L385)
 
 #### Type Parameters
 
@@ -94,7 +94,7 @@ Defined in: [rxio/src/rxio-adapter.ts:385](https://github.com/aiao-io/rxio/blob/
 protected repository<RT>(repositoryName, RepositoryClass): void;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:387](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L387)
+Defined in: [rxio/src/rxio-adapter.ts:387](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L387)
 
 #### Type Parameters
 

@@ -4,7 +4,7 @@
 function translateAdmin(i18n, key, params?): string;
 ```
 
-Defined in: [i18n/index.ts:38](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/i18n/index.ts#L38)
+Defined in: [i18n/index.ts:38](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/i18n/index.ts#L38)
 
 翻译外壳文案。
 

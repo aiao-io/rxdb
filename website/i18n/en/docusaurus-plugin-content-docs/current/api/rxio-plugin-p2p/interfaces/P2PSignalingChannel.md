@@ -1,6 +1,6 @@
 # P2PSignalingChannel
 
-Defined in: [rxio-plugin-p2p/src/discovery.ts:5](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/discovery.ts#L5)
+Defined in: [rxio-plugin-p2p/src/discovery.ts:5](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/discovery.ts#L5)
 
 服务器信令只转发已认证的 SDP/ICE，不参与字节传输。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-p2p/src/discovery.ts:5](https://github.com/aiao-io/rxio
 readonly close?: () => void | Promise<void>;
 ```
 
-Defined in: [rxio-plugin-p2p/src/discovery.ts:11](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/discovery.ts#L11)
+Defined in: [rxio-plugin-p2p/src/discovery.ts:11](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/discovery.ts#L11)
 
 关闭信令通道。
 
@@ -28,7 +28,7 @@ Defined in: [rxio-plugin-p2p/src/discovery.ts:11](https://github.com/aiao-io/rxi
 readonly receive: (signal?) => Promise<P2PSignalingMessage>;
 ```
 
-Defined in: [rxio-plugin-p2p/src/discovery.ts:9](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/discovery.ts#L9)
+Defined in: [rxio-plugin-p2p/src/discovery.ts:9](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/discovery.ts#L9)
 
 接收下一条信令消息。
 
@@ -50,7 +50,7 @@ Defined in: [rxio-plugin-p2p/src/discovery.ts:9](https://github.com/aiao-io/rxio
 readonly send: (message) => Promise<void>;
 ```
 
-Defined in: [rxio-plugin-p2p/src/discovery.ts:7](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/discovery.ts#L7)
+Defined in: [rxio-plugin-p2p/src/discovery.ts:7](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/discovery.ts#L7)
 
 发送一条信令消息。
 

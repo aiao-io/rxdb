@@ -11,7 +11,7 @@ type RawWriteContext =
     };
 ```
 
-Defined in: [rxio/src/capture/raw-write-gate.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/raw-write-gate.ts#L45)
+Defined in: [rxio/src/capture/raw-write-gate.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/raw-write-gate.ts#L45)
 
 某个适配器实例当前的 raw 写判定上下文（adapter-contract.md §2）
 

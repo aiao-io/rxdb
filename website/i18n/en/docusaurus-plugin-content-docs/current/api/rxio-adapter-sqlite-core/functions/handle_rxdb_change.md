@@ -4,7 +4,7 @@
 function handle_rxdb_change<T>(adapter, event): Promise<void>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/handle\_rxio\_change.ts:257](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/handle_rxio_change.ts#L257)
+Defined in: [rxio-adapter-sqlite-core/src/handle\_rxio\_change.ts:257](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/handle_rxio_change.ts#L257)
 
 处理 SQLite 变更事件，将 update_hook 触发的行变更转换为 RxDB 实体事件。
 

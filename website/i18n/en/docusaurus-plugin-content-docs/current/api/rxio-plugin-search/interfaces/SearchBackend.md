@@ -1,6 +1,6 @@
 # SearchBackend
 
-Defined in: [rxio-plugin-search/src/backend/search-backend.ts:54](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/backend/search-backend.ts#L54)
+Defined in: [rxio-plugin-search/src/backend/search-backend.ts:54](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/backend/search-backend.ts#L54)
 
 一种全文搜索后端的完整实现。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-search/src/backend/search-backend.ts:54](https://github
 readonly capabilities: SearchBackendCapabilities;
 ```
 
-Defined in: [rxio-plugin-search/src/backend/search-backend.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/backend/search-backend.ts#L58)
+Defined in: [rxio-plugin-search/src/backend/search-backend.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/backend/search-backend.ts#L58)
 
 后端声明的能力
 
@@ -24,7 +24,7 @@ Defined in: [rxio-plugin-search/src/backend/search-backend.ts:58](https://github
 readonly id: SearchBackendId;
 ```
 
-Defined in: [rxio-plugin-search/src/backend/search-backend.ts:56](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/backend/search-backend.ts#L56)
+Defined in: [rxio-plugin-search/src/backend/search-backend.ts:56](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/backend/search-backend.ts#L56)
 
 后端标识
 
@@ -36,7 +36,7 @@ Defined in: [rxio-plugin-search/src/backend/search-backend.ts:56](https://github
 assertCapabilities(executor, adapter): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-search/src/backend/search-backend.ts:90](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/backend/search-backend.ts#L90)
+Defined in: [rxio-plugin-search/src/backend/search-backend.ts:90](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/backend/search-backend.ts#L90)
 
 对着**活连接**实测后端所需的存储能力，缺失即抛。
 
@@ -70,7 +70,7 @@ bindPlan(
 ): Promise<FtsInstallPlan>;
 ```
 
-Defined in: [rxio-plugin-search/src/backend/search-backend.ts:116](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/backend/search-backend.ts#L116)
+Defined in: [rxio-plugin-search/src/backend/search-backend.ts:116](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/backend/search-backend.ts#L116)
 
 把计划绑到一套业务表上（US-314 B2.5）：物理位置按适配器的表名解析器换成那套表的。
 
@@ -100,7 +100,7 @@ Defined in: [rxio-plugin-search/src/backend/search-backend.ts:116](https://githu
 compile(query): CompiledQuery | null;
 ```
 
-Defined in: [rxio-plugin-search/src/backend/search-backend.ts:69](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/backend/search-backend.ts#L69)
+Defined in: [rxio-plugin-search/src/backend/search-backend.ts:69](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/backend/search-backend.ts#L69)
 
 把用户输入编译为该后端的匹配表达式。
 
@@ -127,7 +127,7 @@ Defined in: [rxio-plugin-search/src/backend/search-backend.ts:69](https://github
 createEngine(executor): SearchEngine;
 ```
 
-Defined in: [rxio-plugin-search/src/backend/search-backend.ts:135](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/backend/search-backend.ts#L135)
+Defined in: [rxio-plugin-search/src/backend/search-backend.ts:135](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/backend/search-backend.ts#L135)
 
 绑定查询执行器，产出与后端无关的 [SearchEngine](/api/rxio-plugin-search/interfaces/SearchEngine.md)。
 
@@ -153,7 +153,7 @@ install(
 ): Promise<InstallFtsResult>;
 ```
 
-Defined in: [rxio-plugin-search/src/backend/search-backend.ts:99](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/backend/search-backend.ts#L99)
+Defined in: [rxio-plugin-search/src/backend/search-backend.ts:99](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/backend/search-backend.ts#L99)
 
 安装单个实体的全文索引；幂等，且中断后可判定（US-703 AC#4 / AC#7）。
 
@@ -177,7 +177,7 @@ Defined in: [rxio-plugin-search/src/backend/search-backend.ts:99](https://github
 installForTableSet(plan, executor): Promise<InstallFtsResult>;
 ```
 
-Defined in: [rxio-plugin-search/src/backend/search-backend.ts:128](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/backend/search-backend.ts#L128)
+Defined in: [rxio-plugin-search/src/backend/search-backend.ts:128](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/backend/search-backend.ts#L128)
 
 给一套可写检出位的影子表装全文索引并回填（US-314 B2.5）；幂等，不写迁移记录。
 
@@ -205,7 +205,7 @@ Defined in: [rxio-plugin-search/src/backend/search-backend.ts:128](https://githu
 installMigrationPrefix(tableName): string;
 ```
 
-Defined in: [rxio-plugin-search/src/backend/search-backend.ts:78](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/backend/search-backend.ts#L78)
+Defined in: [rxio-plugin-search/src/backend/search-backend.ts:78](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/backend/search-backend.ts#L78)
 
 该后端在 `rxdb_migration` 表中使用的 install 记录前缀。
 

@@ -1,6 +1,6 @@
 # ReplaySessionRecord
 
-Defined in: [rxio-plugin-replay/src/entities.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/entities.ts#L32)
+Defined in: [rxio-plugin-replay/src/entities.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/entities.ts#L32)
 
 录制会话（表 `replay_session`），只存在于录制库。
 
@@ -29,7 +29,7 @@ new ReplaySessionRecord(): ReplaySessionRecord;
 bytes: number;
 ```
 
-Defined in: [rxio-plugin-replay/src/entities.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/entities.ts#L45)
+Defined in: [rxio-plugin-replay/src/entities.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/entities.ts#L45)
 
 已落库事件行 `bytes` 之和。
 
@@ -41,7 +41,7 @@ Defined in: [rxio-plugin-replay/src/entities.ts:45](https://github.com/aiao-io/r
 eventCount: number;
 ```
 
-Defined in: [rxio-plugin-replay/src/entities.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/entities.ts#L43)
+Defined in: [rxio-plugin-replay/src/entities.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/entities.ts#L43)
 
 已落库事件行数（含标记）。
 
@@ -53,7 +53,7 @@ Defined in: [rxio-plugin-replay/src/entities.ts:43](https://github.com/aiao-io/r
 id: string;
 ```
 
-Defined in: [rxio-plugin-replay/src/entities.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/entities.ts#L34)
+Defined in: [rxio-plugin-replay/src/entities.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/entities.ts#L34)
 
 主键，`start()` 时 `crypto.randomUUID()`。
 
@@ -65,7 +65,7 @@ Defined in: [rxio-plugin-replay/src/entities.ts:34](https://github.com/aiao-io/r
 lastEventAt: Date | null;
 ```
 
-Defined in: [rxio-plugin-replay/src/entities.ts:38](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/entities.ts#L38)
+Defined in: [rxio-plugin-replay/src/entities.ts:38](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/entities.ts#L38)
 
 最后一次成功落库那批里最大的事件时间戳；尚无事件时为 `null`。
 
@@ -77,7 +77,7 @@ Defined in: [rxio-plugin-replay/src/entities.ts:38](https://github.com/aiao-io/r
 nextSeq: number;
 ```
 
-Defined in: [rxio-plugin-replay/src/entities.ts:47](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/entities.ts#L47)
+Defined in: [rxio-plugin-replay/src/entities.ts:47](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/entities.ts#L47)
 
 下一条要落库事件的 `seq` 下界。
 
@@ -89,7 +89,7 @@ Defined in: [rxio-plugin-replay/src/entities.ts:47](https://github.com/aiao-io/r
 startedAt: Date;
 ```
 
-Defined in: [rxio-plugin-replay/src/entities.ts:36](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/entities.ts#L36)
+Defined in: [rxio-plugin-replay/src/entities.ts:36](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/entities.ts#L36)
 
 `start()` 时刻。
 
@@ -101,7 +101,7 @@ Defined in: [rxio-plugin-replay/src/entities.ts:36](https://github.com/aiao-io/r
 status: ReplaySessionStatus;
 ```
 
-Defined in: [rxio-plugin-replay/src/entities.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/entities.ts#L39)
+Defined in: [rxio-plugin-replay/src/entities.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/entities.ts#L39)
 
 ---
 
@@ -111,6 +111,6 @@ Defined in: [rxio-plugin-replay/src/entities.ts:39](https://github.com/aiao-io/r
 truncatedCode: ReplayTruncatedCode | null;
 ```
 
-Defined in: [rxio-plugin-replay/src/entities.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/entities.ts#L41)
+Defined in: [rxio-plugin-replay/src/entities.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/entities.ts#L41)
 
 `status === 'truncated'` 时必有，否则 `null`。

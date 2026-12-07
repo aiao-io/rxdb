@@ -1,6 +1,6 @@
 # RxDBBranchStaticTypes
 
-Defined in: [rxio/src/system/types.ts:719](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L719)
+Defined in: [rxio/src/system/types.ts:719](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L719)
 
 静态类型
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/system/types.ts:719](https://github.com/aiao-io/rxio/blob/
 countOptions: CountOptions<typeof RxDBBranch, RxDBBranchRuleGroup>;
 ```
 
-Defined in: [rxio/src/system/types.ts:751](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L751)
+Defined in: [rxio/src/system/types.ts:751](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L751)
 
 查询选项
 
@@ -24,7 +24,7 @@ Defined in: [rxio/src/system/types.ts:751](https://github.com/aiao-io/rxio/blob/
 entity: RxDBBranch;
 ```
 
-Defined in: [rxio/src/system/types.ts:755](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L755)
+Defined in: [rxio/src/system/types.ts:755](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L755)
 
 查询的实体
 
@@ -36,7 +36,7 @@ Defined in: [rxio/src/system/types.ts:755](https://github.com/aiao-io/rxio/blob/
 findAllOptions: FindAllOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>;
 ```
 
-Defined in: [rxio/src/system/types.ts:743](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L743)
+Defined in: [rxio/src/system/types.ts:743](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L743)
 
 查询选项
 
@@ -48,7 +48,7 @@ Defined in: [rxio/src/system/types.ts:743](https://github.com/aiao-io/rxio/blob/
 findByCursorOptions: FindByCursorOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>;
 ```
 
-Defined in: [rxio/src/system/types.ts:747](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L747)
+Defined in: [rxio/src/system/types.ts:747](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L747)
 
 查询选项
 
@@ -60,7 +60,7 @@ Defined in: [rxio/src/system/types.ts:747](https://github.com/aiao-io/rxio/blob/
 findOneOptions: FindOneOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>;
 ```
 
-Defined in: [rxio/src/system/types.ts:739](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L739)
+Defined in: [rxio/src/system/types.ts:739](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L739)
 
 查询选项
 
@@ -72,7 +72,7 @@ Defined in: [rxio/src/system/types.ts:739](https://github.com/aiao-io/rxio/blob/
 findOneOrFailOptions: FindOneOrFailOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>;
 ```
 
-Defined in: [rxio/src/system/types.ts:731](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L731)
+Defined in: [rxio/src/system/types.ts:731](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L731)
 
 查询选项
 
@@ -84,7 +84,7 @@ Defined in: [rxio/src/system/types.ts:731](https://github.com/aiao-io/rxio/blob/
 findOptions: FindOptions<typeof RxDBBranch, RxDBBranchRuleGroup, RxDBBranchOrderByField>;
 ```
 
-Defined in: [rxio/src/system/types.ts:735](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L735)
+Defined in: [rxio/src/system/types.ts:735](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L735)
 
 查询选项
 
@@ -96,7 +96,7 @@ Defined in: [rxio/src/system/types.ts:735](https://github.com/aiao-io/rxio/blob/
 getOptions: string;
 ```
 
-Defined in: [rxio/src/system/types.ts:727](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L727)
+Defined in: [rxio/src/system/types.ts:727](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L727)
 
 查询选项
 
@@ -108,6 +108,6 @@ Defined in: [rxio/src/system/types.ts:727](https://github.com/aiao-io/rxio/blob/
 idType: string;
 ```
 
-Defined in: [rxio/src/system/types.ts:723](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L723)
+Defined in: [rxio/src/system/types.ts:723](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L723)
 
 id 类型

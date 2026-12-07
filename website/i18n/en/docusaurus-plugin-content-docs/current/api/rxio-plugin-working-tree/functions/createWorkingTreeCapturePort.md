@@ -4,7 +4,7 @@
 function createWorkingTreeCapturePort(executor, host, token, key): WorkingTreeCapturePort;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:526](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L526)
+Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:526](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L526)
 
 把一个事务执行器包成**单个身份**的 [WorkingTreeCapturePort](/api/rxio-plugin-working-tree/interfaces/WorkingTreeCapturePort.md)
 

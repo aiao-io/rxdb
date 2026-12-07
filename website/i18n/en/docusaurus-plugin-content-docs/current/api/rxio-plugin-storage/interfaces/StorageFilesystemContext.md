@@ -1,6 +1,6 @@
 # StorageFilesystemContext
 
-Defined in: [rxio-plugin-storage/src/filesystem/storage-filesystem.ts:155](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/filesystem/storage-filesystem.ts#L155)
+Defined in: [rxio-plugin-storage/src/filesystem/storage-filesystem.ts:155](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/filesystem/storage-filesystem.ts#L155)
 
 创建后端实例时可见的宿主信息。
 
@@ -17,7 +17,7 @@ Defined in: [rxio-plugin-storage/src/filesystem/storage-filesystem.ts:155](https
 readonly localAdapterName: string | undefined;
 ```
 
-Defined in: [rxio-plugin-storage/src/filesystem/storage-filesystem.ts:163](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/filesystem/storage-filesystem.ts#L163)
+Defined in: [rxio-plugin-storage/src/filesystem/storage-filesystem.ts:163](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/filesystem/storage-filesystem.ts#L163)
 
 `sync.local` 配置的适配器名；未配置本地适配器时为 `undefined`。
 

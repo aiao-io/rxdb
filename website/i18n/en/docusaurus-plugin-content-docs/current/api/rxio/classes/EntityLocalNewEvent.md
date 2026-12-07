@@ -1,6 +1,6 @@
 # EntityLocalNewEvent
 
-Defined in: [rxio/src/rxio-events.ts:331](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L331)
+Defined in: [rxio/src/rxio-events.ts:331](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L331)
 
 本地实体初始化事件
 
@@ -15,7 +15,7 @@ Defined in: [rxio/src/rxio-events.ts:331](https://github.com/aiao-io/rxio/blob/1
 new EntityLocalNewEvent(entities): EntityLocalNewEvent;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:333](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L333)
+Defined in: [rxio/src/rxio-events.ts:333](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L333)
 
 #### Parameters
 
@@ -35,7 +35,7 @@ Defined in: [rxio/src/rxio-events.ts:333](https://github.com/aiao-io/rxio/blob/1
 readonly entities: RxDBEntityLocalNewEventData<EntityType>[];
 ```
 
-Defined in: [rxio/src/rxio-events.ts:333](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L333)
+Defined in: [rxio/src/rxio-events.ts:333](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L333)
 
 ---
 
@@ -45,4 +45,4 @@ Defined in: [rxio/src/rxio-events.ts:333](https://github.com/aiao-io/rxio/blob/1
 type: 'ENTITY_LOCAL_NEW' = ENTITY_LOCAL_NEW_EVENT;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:332](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L332)
+Defined in: [rxio/src/rxio-events.ts:332](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L332)

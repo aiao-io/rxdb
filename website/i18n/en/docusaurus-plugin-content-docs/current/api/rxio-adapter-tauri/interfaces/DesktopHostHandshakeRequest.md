@@ -1,6 +1,6 @@
 # DesktopHostHandshakeRequest
 
-Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:99](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L99)
+Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:99](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L99)
 
 协商线协议版本。
 
@@ -24,4 +24,4 @@ Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:99
 readonly kind: "handshake";
 ```
 
-Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:100](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L100)
+Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:100](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L100)

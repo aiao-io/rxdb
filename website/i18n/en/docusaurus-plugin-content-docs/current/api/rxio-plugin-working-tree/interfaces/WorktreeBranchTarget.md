@@ -1,6 +1,6 @@
 # WorktreeBranchTarget
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-target.ts:6](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-target.ts#L6)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-target.ts:6](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-target.ts#L6)
 
 分支视图：目标分支此刻的完整数据，含它的未提交变更。
 
@@ -12,6 +12,6 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-target.ts:6](https:/
 readonly branchId: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-target.ts:8](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-target.ts#L8)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-target.ts:8](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-target.ts#L8)
 
 目标分支 id；可以是 active 分支自己

@@ -4,7 +4,7 @@
 function createLocalManifestDiscovery(store): P2PPeerDiscovery;
 ```
 
-Defined in: [rxio-plugin-p2p/src/discovery.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/discovery.ts#L48)
+Defined in: [rxio-plugin-p2p/src/discovery.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/discovery.ts#L48)
 
 由本地清单仓库创建离线可用的发现实现。
 

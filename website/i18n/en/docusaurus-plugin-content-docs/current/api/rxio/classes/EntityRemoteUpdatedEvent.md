@@ -1,6 +1,6 @@
 # EntityRemoteUpdatedEvent
 
-Defined in: [rxio/src/rxio-events.ts:373](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L373)
+Defined in: [rxio/src/rxio-events.ts:373](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L373)
 
 远程实体更新事件
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/rxio-events.ts:373](https://github.com/aiao-io/rxio/blob/1
 new EntityRemoteUpdatedEvent(entities): EntityRemoteUpdatedEvent;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:375](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L375)
+Defined in: [rxio/src/rxio-events.ts:375](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L375)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [rxio/src/rxio-events.ts:375](https://github.com/aiao-io/rxio/blob/1
 readonly entities: RxDBEntityRemoteUpdatedEventData<EntityType>[];
 ```
 
-Defined in: [rxio/src/rxio-events.ts:375](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L375)
+Defined in: [rxio/src/rxio-events.ts:375](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L375)
 
 ---
 
@@ -42,4 +42,4 @@ Defined in: [rxio/src/rxio-events.ts:375](https://github.com/aiao-io/rxio/blob/1
 type: 'ENTITY_REMOTE_UPDATE' = ENTITY_REMOTE_UPDATE_EVENT;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:374](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L374)
+Defined in: [rxio/src/rxio-events.ts:374](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L374)

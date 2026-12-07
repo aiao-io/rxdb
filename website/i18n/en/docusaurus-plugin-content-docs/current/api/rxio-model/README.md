@@ -1,6 +1,6 @@
 # rxio-model
 
-Framework-independent entity-model utilities for Aiao RxDB. The package derives form fields, detail layouts, editable table columns, validation, formatting, and query-builder state from `EntityMetadata`.
+Framework-independent entity-model utilities for Aiao rxio. The package derives form fields, detail layouts, editable table columns, validation, formatting, and query-builder state from `EntityMetadata`.
 
 It has no Angular, React, or Vue runtime dependency. Use the framework bindings in `@aiao/rxio-model-angular`, `@aiao/rxio-model-react`, or `@aiao/rxio-model-vue` when you need ready-made components.
 
@@ -66,7 +66,7 @@ pnpm nx test rxio-model --run
 
 Read the [English entity model guide](https://rxio.aiao.io/en/docs/entity-model/) and the [Chinese mirror](https://github.com/aiao-io/rxio/blob/main/packages/rxio-model/README.zh-CN.md) for the full API examples.
 
-Aiao RxDB 的实体模型工具，供各框架共用。
+Aiao rxio 的实体模型工具，供各框架共用。
 
 ## Classes
 

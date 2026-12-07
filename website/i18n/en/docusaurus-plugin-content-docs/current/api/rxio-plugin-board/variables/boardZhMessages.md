@@ -4,7 +4,7 @@
 const boardZhMessages: object;
 ```
 
-Defined in: [rxio-plugin-board/src/i18n/messages.ts:13](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/i18n/messages.ts#L13)
+Defined in: [rxio-plugin-board/src/i18n/messages.ts:13](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/i18n/messages.ts#L13)
 
 看板简体中文文案目录；键集合是 [BoardMessageKey](/api/rxio-plugin-board/type-aliases/BoardMessageKey.md) 的唯一来源。
 
@@ -235,7 +235,7 @@ readonly "shell.startup.emptyTitle": "新建空看板" = '新建空看板';
 #### shell.startup.eyebrow \{#shellstartupeyebrow\}
 
 ```ts
-readonly "shell.startup.eyebrow": "RxDB 本地优先看板" = 'RxDB 本地优先看板';
+readonly "shell.startup.eyebrow": "rxio 本地优先看板" = 'rxio 本地优先看板';
 ```
 
 #### shell.startup.fileLabel \{#shellstartupfilelabel\}

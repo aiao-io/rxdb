@@ -4,7 +4,7 @@
 function parseLogicalPath(path): readonly string[] | undefined;
 ```
 
-Defined in: [provider/logical-path.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/provider/logical-path.ts#L46)
+Defined in: [provider/logical-path.ts:46](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/provider/logical-path.ts#L46)
 
 把 wire 上的路径切成已校验的段。
 

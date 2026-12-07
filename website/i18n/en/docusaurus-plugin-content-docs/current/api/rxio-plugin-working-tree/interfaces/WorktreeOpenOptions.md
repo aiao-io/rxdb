@@ -1,6 +1,6 @@
 # WorktreeOpenOptions
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:73](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L73)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:77](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L77)
 
 [WorktreeManager.open](/api/rxio-plugin-working-tree/classes/WorktreeManager.md#open) 的选项。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:73](https
 readonly owner?: WorktreeOwner;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:81](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L81)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:85](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L85)
 
 归属，缺省 `session`。
 

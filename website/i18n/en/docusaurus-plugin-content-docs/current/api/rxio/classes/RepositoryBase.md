@@ -4,7 +4,7 @@ sidebar_label: 'RepositoryBase⟨T⟩'
 
 # RepositoryBase`<T>`
 
-Defined in: [rxio/src/repository/RepositoryBase.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/RepositoryBase.ts#L20)
+Defined in: [rxio/src/repository/RepositoryBase.ts:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/RepositoryBase.ts#L20)
 
 数据仓库
 
@@ -38,7 +38,7 @@ Defined in: [rxio/src/repository/RepositoryBase.ts:20](https://github.com/aiao-i
 new RepositoryBase<T>(rxdb, EntityType): RepositoryBase<T>;
 ```
 
-Defined in: [rxio/src/repository/RepositoryBase.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/RepositoryBase.ts#L42)
+Defined in: [rxio/src/repository/RepositoryBase.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/RepositoryBase.ts#L42)
 
 #### Parameters
 
@@ -59,7 +59,7 @@ Defined in: [rxio/src/repository/RepositoryBase.ts:42](https://github.com/aiao-i
 readonly EntityType: T;
 ```
 
-Defined in: [rxio/src/repository/RepositoryBase.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/RepositoryBase.ts#L44)
+Defined in: [rxio/src/repository/RepositoryBase.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/RepositoryBase.ts#L44)
 
 ---
 
@@ -69,7 +69,7 @@ Defined in: [rxio/src/repository/RepositoryBase.ts:44](https://github.com/aiao-i
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [rxio/src/repository/RepositoryBase.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/RepositoryBase.ts#L43)
+Defined in: [rxio/src/repository/RepositoryBase.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/RepositoryBase.ts#L43)
 
 ---
 
@@ -79,7 +79,7 @@ Defined in: [rxio/src/repository/RepositoryBase.ts:43](https://github.com/aiao-i
 protected static _STATIC_METHODS: string[] = [];
 ```
 
-Defined in: [rxio/src/repository/RepositoryBase.ts:29](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/RepositoryBase.ts#L29)
+Defined in: [rxio/src/repository/RepositoryBase.ts:29](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/RepositoryBase.ts#L29)
 
 子类声明的"静态方法名"清单，用于把 `User.findOne(...)` 这样的方法
 注入到实体类上（[EntityManager.init](/api/rxio/interfaces/EntityManager.md#init) 时挂）。
@@ -99,7 +99,7 @@ Defined in: [rxio/src/repository/RepositoryBase.ts:29](https://github.com/aiao-i
 get static staticMethods(): string[];
 ```
 
-Defined in: [rxio/src/repository/RepositoryBase.ts:38](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/RepositoryBase.ts#L38)
+Defined in: [rxio/src/repository/RepositoryBase.ts:38](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/RepositoryBase.ts#L38)
 
 当前类（含继承链上各层）声明的全部静态方法名
 
@@ -120,7 +120,7 @@ Defined in: [rxio/src/repository/RepositoryBase.ts:38](https://github.com/aiao-i
 createEntityRef(data): EntityInstanceType<T>;
 ```
 
-Defined in: [rxio/src/repository/RepositoryBase.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/RepositoryBase.ts#L58)
+Defined in: [rxio/src/repository/RepositoryBase.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/RepositoryBase.ts#L58)
 
 创建（或复用）一个实体引用
 
@@ -152,7 +152,7 @@ getEntityRef(id):
   | undefined;
 ```
 
-Defined in: [rxio/src/repository/RepositoryBase.ts:68](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/RepositoryBase.ts#L68)
+Defined in: [rxio/src/repository/RepositoryBase.ts:68](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/RepositoryBase.ts#L68)
 
 按 ID 在当前进程的实体缓存中查找实体
 
@@ -177,7 +177,7 @@ Defined in: [rxio/src/repository/RepositoryBase.ts:68](https://github.com/aiao-i
 hasEntityRef(id): boolean;
 ```
 
-Defined in: [rxio/src/repository/RepositoryBase.ts:82](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/RepositoryBase.ts#L82)
+Defined in: [rxio/src/repository/RepositoryBase.ts:82](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/RepositoryBase.ts#L82)
 
 判定当前进程的实体缓存里是否有指定 ID
 
@@ -206,7 +206,7 @@ Defined in: [rxio/src/repository/RepositoryBase.ts:82](https://github.com/aiao-i
 updateEntity(entity, update): void;
 ```
 
-Defined in: [rxio/src/repository/RepositoryBase.ts:97](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/RepositoryBase.ts#L97)
+Defined in: [rxio/src/repository/RepositoryBase.ts:97](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/RepositoryBase.ts#L97)
 
 用 `update` 覆盖实体字段
 

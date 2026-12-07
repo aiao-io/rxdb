@@ -1,6 +1,6 @@
 # RxDBBackupOptions
 
-Defined in: [rxio/src/backup/backup.interface.ts:129](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/backup/backup.interface.ts#L129)
+Defined in: [rxio/src/backup/backup.interface.ts:129](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/backup/backup.interface.ts#L129)
 
 备份选项。
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/backup/backup.interface.ts:129](https://github.com/aiao-io
 readonly lockTimeoutMs?: number;
 ```
 
-Defined in: [rxio/src/backup/backup.interface.ts:140](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/backup/backup.interface.ts#L140)
+Defined in: [rxio/src/backup/backup.interface.ts:140](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/backup/backup.interface.ts#L140)
 
 等待一致性锁的上限（毫秒），超时抛 `lock_timeout`。
 
@@ -34,6 +34,6 @@ Defined in: [rxio/src/backup/backup.interface.ts:140](https://github.com/aiao-io
 readonly signal?: AbortSignal;
 ```
 
-Defined in: [rxio/src/backup/backup.interface.ts:131](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/backup/backup.interface.ts#L131)
+Defined in: [rxio/src/backup/backup.interface.ts:131](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/backup/backup.interface.ts#L131)
 
 在成功提交边界之前取消；之后的取消不回退已完成的备份。

@@ -1,6 +1,6 @@
 # CommitLogEntry
 
-Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L60)
+Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L60)
 
 历史里的一个提交节点。
 
@@ -19,7 +19,7 @@ CommitResult.commitId 和 [CommitOptions.authorId](/api/rxio-plugin-working-tree
 readonly authorId: string | null;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:77](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L77)
+Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:77](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L77)
 
 提交者；未记录时为 `null`
 
@@ -31,7 +31,7 @@ Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:77](https://githu
 readonly changeSetCount: number;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:83](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L83)
+Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:83](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L83)
 
 本次提交的变更单元数
 
@@ -43,7 +43,7 @@ Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:83](https://githu
 readonly commitId: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:62](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L62)
+Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:62](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L62)
 
 提交 id
 
@@ -55,7 +55,7 @@ Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:62](https://githu
 readonly createdAt: Date;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:80](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L80)
+Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:80](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L80)
 
 数据库时间
 
@@ -67,7 +67,7 @@ Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:80](https://githu
 readonly firstParentId: string | null;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:68](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L68)
+Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:68](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L68)
 
 第一父；根节点为 `null`
 
@@ -79,7 +79,7 @@ Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:68](https://githu
 readonly kind: CommitKind;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:71](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L71)
+Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:71](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L71)
 
 提交种类；`baseline` / `branch_baseline` 是系统根节点，不是用户提交
 
@@ -91,7 +91,7 @@ Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:71](https://githu
 readonly message: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:74](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L74)
+Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:74](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L74)
 
 提交消息
 
@@ -103,6 +103,6 @@ Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:74](https://githu
 readonly parentIds: readonly string[];
 ```
 
-Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:65](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L65)
+Defined in: [rxio-plugin-working-tree/src/commit/commit-log.ts:65](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/commit/commit-log.ts#L65)
 
 全部父节点，顺序即写入顺序；根节点是空数组，merge 有多个

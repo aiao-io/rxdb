@@ -1,6 +1,6 @@
 # IEntity
 
-Defined in: [rxio/src/entity/entity.interface.ts:164](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity.interface.ts#L164)
+Defined in: [rxio/src/entity/entity.interface.ts:164](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity.interface.ts#L164)
 
 实体基础接口
 定义所有实体共有的基本属性，为了能更好地与远程数据同步
@@ -18,7 +18,7 @@ Defined in: [rxio/src/entity/entity.interface.ts:164](https://github.com/aiao-io
 createdAt: Date;
 ```
 
-Defined in: [rxio/src/entity/entity.interface.ts:173](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity.interface.ts#L173)
+Defined in: [rxio/src/entity/entity.interface.ts:173](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity.interface.ts#L173)
 
 创建时间
 
@@ -30,7 +30,7 @@ Defined in: [rxio/src/entity/entity.interface.ts:173](https://github.com/aiao-io
 createdBy?: string | null;
 ```
 
-Defined in: [rxio/src/entity/entity.interface.ts:183](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity.interface.ts#L183)
+Defined in: [rxio/src/entity/entity.interface.ts:183](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity.interface.ts#L183)
 
 创建人
 
@@ -42,7 +42,7 @@ Defined in: [rxio/src/entity/entity.interface.ts:183](https://github.com/aiao-io
 id: RxDBEntityId;
 ```
 
-Defined in: [rxio/src/entity/entity.interface.ts:168](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity.interface.ts#L168)
+Defined in: [rxio/src/entity/entity.interface.ts:168](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity.interface.ts#L168)
 
 id
 
@@ -54,7 +54,7 @@ id
 updatedAt: Date;
 ```
 
-Defined in: [rxio/src/entity/entity.interface.ts:178](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity.interface.ts#L178)
+Defined in: [rxio/src/entity/entity.interface.ts:178](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity.interface.ts#L178)
 
 更新时间
 
@@ -66,6 +66,6 @@ Defined in: [rxio/src/entity/entity.interface.ts:178](https://github.com/aiao-io
 updatedBy?: string | null;
 ```
 
-Defined in: [rxio/src/entity/entity.interface.ts:188](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity.interface.ts#L188)
+Defined in: [rxio/src/entity/entity.interface.ts:188](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity.interface.ts#L188)
 
 更新人

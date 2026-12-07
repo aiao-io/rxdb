@@ -1,6 +1,6 @@
 # P2PSessionRegistry
 
-Defined in: [rxio-plugin-p2p/src/session/registry.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/registry.ts#L28)
+Defined in: [rxio-plugin-p2p/src/session/registry.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/registry.ts#L28)
 
 已就绪会话的登记处：一个对端（用户 + 设备 + 实例）只留一条会话。
 
@@ -28,7 +28,7 @@ new P2PSessionRegistry(): P2PSessionRegistry;
 readonly sessions$: Observable<readonly P2PPeerSession[]>;
 ```
 
-Defined in: [rxio-plugin-p2p/src/session/registry.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/registry.ts#L32)
+Defined in: [rxio-plugin-p2p/src/session/registry.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/registry.ts#L32)
 
 当前会话列表：订阅时先给出当前值，之后每次增删推送一次。
 
@@ -42,7 +42,7 @@ Defined in: [rxio-plugin-p2p/src/session/registry.ts:32](https://github.com/aiao
 get sessions(): readonly P2PPeerSession[];
 ```
 
-Defined in: [rxio-plugin-p2p/src/session/registry.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/registry.ts#L35)
+Defined in: [rxio-plugin-p2p/src/session/registry.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/registry.ts#L35)
 
 当前会话列表的快照。
 
@@ -58,7 +58,7 @@ readonly [`P2PPeerSession`](/api/rxio-plugin-p2p/interfaces/P2PPeerSession.md)[]
 add(session): Promise<P2PPeerSession>;
 ```
 
-Defined in: [rxio-plugin-p2p/src/session/registry.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/registry.ts#L45)
+Defined in: [rxio-plugin-p2p/src/session/registry.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/registry.ts#L45)
 
 登记一条会话：等它就绪后按对端身份去重。
 
@@ -86,7 +86,7 @@ P2PSessionClosedError 会话在就绪前结束
 close(): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-p2p/src/session/registry.ts:67](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/registry.ts#L67)
+Defined in: [rxio-plugin-p2p/src/session/registry.ts:67](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/registry.ts#L67)
 
 关闭全部登记的会话。
 
@@ -102,7 +102,7 @@ Defined in: [rxio-plugin-p2p/src/session/registry.ts:67](https://github.com/aiao
 get(peer): P2PPeerSession | undefined;
 ```
 
-Defined in: [rxio-plugin-p2p/src/session/registry.ts:62](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/registry.ts#L62)
+Defined in: [rxio-plugin-p2p/src/session/registry.ts:62](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/registry.ts#L62)
 
 某个对端当前登记的会话。
 

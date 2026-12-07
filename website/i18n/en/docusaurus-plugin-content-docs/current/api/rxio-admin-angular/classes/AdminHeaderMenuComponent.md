@@ -1,6 +1,6 @@
 # AdminHeaderMenuComponent
 
-Defined in: [rxio-admin-angular/src/layout/header-menu.component.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/layout/header-menu.component.ts#L20)
+Defined in: [rxio-admin-angular/src/layout/header-menu.component.ts:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/layout/header-menu.component.ts#L20)
 
 顶部导航的水平菜单：分组悬停展开子项，当前页高亮。
 
@@ -24,7 +24,7 @@ new AdminHeaderMenuComponent(): AdminHeaderMenuComponent;
 protected readonly activeId: Signal<string | undefined>;
 ```
 
-Defined in: [rxio-admin-angular/src/layout/header-menu.component.ts:26](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/layout/header-menu.component.ts#L26)
+Defined in: [rxio-admin-angular/src/layout/header-menu.component.ts:26](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/layout/header-menu.component.ts#L26)
 
 ---
 
@@ -34,7 +34,7 @@ Defined in: [rxio-admin-angular/src/layout/header-menu.component.ts:26](https://
 protected readonly ChevronDown: typeof LucideChevronDown = LucideChevronDown;
 ```
 
-Defined in: [rxio-admin-angular/src/layout/header-menu.component.ts:25](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/layout/header-menu.component.ts#L25)
+Defined in: [rxio-admin-angular/src/layout/header-menu.component.ts:25](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/layout/header-menu.component.ts#L25)
 
 ---
 
@@ -44,7 +44,7 @@ Defined in: [rxio-admin-angular/src/layout/header-menu.component.ts:25](https://
 readonly nodes: InputSignal<readonly Node[]>;
 ```
 
-Defined in: [rxio-admin-angular/src/layout/header-menu.component.ts:29](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/layout/header-menu.component.ts#L29)
+Defined in: [rxio-admin-angular/src/layout/header-menu.component.ts:29](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/layout/header-menu.component.ts#L29)
 
 菜单树。
 
@@ -56,7 +56,7 @@ Defined in: [rxio-admin-angular/src/layout/header-menu.component.ts:29](https://
 protected readonly t: (key, params?) => string;
 ```
 
-Defined in: [rxio-admin-angular/src/layout/header-menu.component.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/layout/header-menu.component.ts#L23)
+Defined in: [rxio-admin-angular/src/layout/header-menu.component.ts:23](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/layout/header-menu.component.ts#L23)
 
 翻译外壳文案。
 
@@ -79,7 +79,7 @@ Defined in: [rxio-admin-angular/src/layout/header-menu.component.ts:23](https://
 protected readonly url: Signal<string>;
 ```
 
-Defined in: [rxio-admin-angular/src/layout/header-menu.component.ts:24](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/layout/header-menu.component.ts#L24)
+Defined in: [rxio-admin-angular/src/layout/header-menu.component.ts:24](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/layout/header-menu.component.ts#L24)
 
 ## Methods
 
@@ -89,7 +89,7 @@ Defined in: [rxio-admin-angular/src/layout/header-menu.component.ts:24](https://
 protected go(event, node): void;
 ```
 
-Defined in: [rxio-admin-angular/src/layout/header-menu.component.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/layout/header-menu.component.ts#L31)
+Defined in: [rxio-admin-angular/src/layout/header-menu.component.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/layout/header-menu.component.ts#L31)
 
 #### Parameters
 

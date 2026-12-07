@@ -1,6 +1,6 @@
 # EntityMetadataValidationError
 
-Defined in: [rxio/src/entity/metadata-validate.ts:79](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata-validate.ts#L79)
+Defined in: [rxio/src/entity/metadata-validate.ts:79](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata-validate.ts#L79)
 
 单条元数据违规。
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/entity/metadata-validate.ts:79](https://github.com/aiao-io
 entity: string;
 ```
 
-Defined in: [rxio/src/entity/metadata-validate.ts:81](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata-validate.ts#L81)
+Defined in: [rxio/src/entity/metadata-validate.ts:81](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata-validate.ts#L81)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio/src/entity/metadata-validate.ts:81](https://github.com/aiao-io
 field: string;
 ```
 
-Defined in: [rxio/src/entity/metadata-validate.ts:82](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata-validate.ts#L82)
+Defined in: [rxio/src/entity/metadata-validate.ts:82](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata-validate.ts#L82)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio/src/entity/metadata-validate.ts:82](https://github.com/aiao-io
 message: string;
 ```
 
-Defined in: [rxio/src/entity/metadata-validate.ts:84](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata-validate.ts#L84)
+Defined in: [rxio/src/entity/metadata-validate.ts:84](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata-validate.ts#L84)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rxio/src/entity/metadata-validate.ts:84](https://github.com/aiao-io
 namespace: string;
 ```
 
-Defined in: [rxio/src/entity/metadata-validate.ts:80](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata-validate.ts#L80)
+Defined in: [rxio/src/entity/metadata-validate.ts:80](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata-validate.ts#L80)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [rxio/src/entity/metadata-validate.ts:80](https://github.com/aiao-io
 rule: MetadataValidationRule;
 ```
 
-Defined in: [rxio/src/entity/metadata-validate.ts:83](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata-validate.ts#L83)
+Defined in: [rxio/src/entity/metadata-validate.ts:83](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata-validate.ts#L83)

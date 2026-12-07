@@ -1,6 +1,6 @@
 # QueryEntityPayload
 
-Defined in: [types.ts:298](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L298)
+Defined in: [types.ts:298](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/types.ts#L298)
 
 实体查询命令参数。
 
@@ -12,7 +12,7 @@ Defined in: [types.ts:298](https://github.com/aiao-io/rxio/blob/167a80d18ca19842
 entityName: string;
 ```
 
-Defined in: [types.ts:299](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L299)
+Defined in: [types.ts:299](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/types.ts#L299)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [types.ts:299](https://github.com/aiao-io/rxio/blob/167a80d18ca19842
 limit?: number;
 ```
 
-Defined in: [types.ts:312](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L312)
+Defined in: [types.ts:312](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/types.ts#L312)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [types.ts:312](https://github.com/aiao-io/rxio/blob/167a80d18ca19842
 namespace?: string;
 ```
 
-Defined in: [types.ts:311](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L311)
+Defined in: [types.ts:311](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/types.ts#L311)
 
 实体所属 namespace。
 

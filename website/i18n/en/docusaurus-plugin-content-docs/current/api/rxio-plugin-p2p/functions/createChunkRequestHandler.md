@@ -4,7 +4,7 @@
 function createChunkRequestHandler(manifest, readRange): (request, signal?) => Promise<Uint8Array<ArrayBufferLike>>;
 ```
 
-Defined in: [rxio-plugin-p2p/src/transfer.ts:497](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/transfer.ts#L497)
+Defined in: [rxio-plugin-p2p/src/transfer.ts:497](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/transfer.ts#L497)
 
 建立只服务本清单内容的块请求处理器。
 

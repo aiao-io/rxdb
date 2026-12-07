@@ -4,7 +4,7 @@
 const RXIO_BACKUP_CHUNK_SIZE: number;
 ```
 
-Defined in: [rxio/src/backup/backup-archive.ts:13](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/backup/backup-archive.ts#L13)
+Defined in: [rxio/src/backup/backup-archive.ts:13](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/backup/backup-archive.ts#L13)
 
 单个数据帧的最大载荷（64 KiB）。
 

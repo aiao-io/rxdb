@@ -1,6 +1,6 @@
 # ConflictPendingEvent
 
-Defined in: [rxio/src/rxio-events.ts:554](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L554)
+Defined in: [rxio/src/rxio-events.ts:554](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L554)
 
 冲突待处理事件
 
@@ -14,7 +14,7 @@ Defined in: [rxio/src/rxio-events.ts:554](https://github.com/aiao-io/rxio/blob/1
 new ConflictPendingEvent(conflicts): ConflictPendingEvent;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:557](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L557)
+Defined in: [rxio/src/rxio-events.ts:557](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L557)
 
 #### Parameters
 
@@ -34,7 +34,7 @@ Defined in: [rxio/src/rxio-events.ts:557](https://github.com/aiao-io/rxio/blob/1
 readonly conflicts: Conflict[];
 ```
 
-Defined in: [rxio/src/rxio-events.ts:559](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L559)
+Defined in: [rxio/src/rxio-events.ts:559](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L559)
 
 待处理的冲突列表
 
@@ -46,4 +46,4 @@ Defined in: [rxio/src/rxio-events.ts:559](https://github.com/aiao-io/rxio/blob/1
 readonly type: "CONFLICT_PENDING" = CONFLICT_PENDING_EVENT;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:555](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L555)
+Defined in: [rxio/src/rxio-events.ts:555](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L555)

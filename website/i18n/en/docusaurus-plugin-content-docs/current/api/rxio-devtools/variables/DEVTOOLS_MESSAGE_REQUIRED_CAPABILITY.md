@@ -4,7 +4,7 @@
 const DEVTOOLS_MESSAGE_REQUIRED_CAPABILITY: object;
 ```
 
-Defined in: [v2/authorization.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/authorization.ts#L42)
+Defined in: [v2/authorization.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/v2/authorization.ts#L42)
 
 每种消息类型所需的最低档位。
 

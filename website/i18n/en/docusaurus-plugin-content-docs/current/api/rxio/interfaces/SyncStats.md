@@ -1,6 +1,6 @@
 # SyncStats
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:142](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L142)
+Defined in: [rxio/src/repository/query-cache.interface.ts:142](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L142)
 
 同步统计信息
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/repository/query-cache.interface.ts:142](https://github.co
 durationMs: number;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:164](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L164)
+Defined in: [rxio/src/repository/query-cache.interface.ts:164](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L164)
 
 耗时（毫秒）
 
@@ -24,7 +24,7 @@ Defined in: [rxio/src/repository/query-cache.interface.ts:164](https://github.co
 freshCount: number;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:150](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L150)
+Defined in: [rxio/src/repository/query-cache.interface.ts:150](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L150)
 
 新鲜数量（无需同步）
 
@@ -36,7 +36,7 @@ Defined in: [rxio/src/repository/query-cache.interface.ts:150](https://github.co
 heldCount: number;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:160](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L160)
+Defined in: [rxio/src/repository/query-cache.interface.ts:160](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L160)
 
 因为还压在出站队列里而被本轮跳过的行数。
 
@@ -53,7 +53,7 @@ Defined in: [rxio/src/repository/query-cache.interface.ts:160](https://github.co
 missingCount: number;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:146](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L146)
+Defined in: [rxio/src/repository/query-cache.interface.ts:146](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L146)
 
 缺失数量（需要拉取）
 
@@ -65,7 +65,7 @@ Defined in: [rxio/src/repository/query-cache.interface.ts:146](https://github.co
 orphanCount: number;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:152](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L152)
+Defined in: [rxio/src/repository/query-cache.interface.ts:152](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L152)
 
 孤儿数量（本地有远程无），已扣掉被出站队列占着、本轮没删的那些
 
@@ -77,7 +77,7 @@ Defined in: [rxio/src/repository/query-cache.interface.ts:152](https://github.co
 pulledCount: number;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:162](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L162)
+Defined in: [rxio/src/repository/query-cache.interface.ts:162](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L162)
 
 实际拉取数量
 
@@ -89,7 +89,7 @@ Defined in: [rxio/src/repository/query-cache.interface.ts:162](https://github.co
 remoteCount: number;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:144](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L144)
+Defined in: [rxio/src/repository/query-cache.interface.ts:144](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L144)
 
 远程元数据数量
 
@@ -101,6 +101,6 @@ Defined in: [rxio/src/repository/query-cache.interface.ts:144](https://github.co
 staleCount: number;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:148](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L148)
+Defined in: [rxio/src/repository/query-cache.interface.ts:148](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L148)
 
 过时数量（需要更新）

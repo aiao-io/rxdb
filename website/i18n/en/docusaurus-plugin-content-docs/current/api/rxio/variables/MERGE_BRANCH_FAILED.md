@@ -4,7 +4,7 @@
 const MERGE_BRANCH_FAILED: 'MERGE_BRANCH_FAILED';
 ```
 
-Defined in: [rxio/src/rxio-events.ts:94](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L94)
+Defined in: [rxio/src/rxio-events.ts:94](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L94)
 
 分支合并失败事件类型
 

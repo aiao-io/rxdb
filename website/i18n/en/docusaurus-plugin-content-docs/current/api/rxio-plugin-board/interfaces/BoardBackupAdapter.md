@@ -1,6 +1,6 @@
 # BoardBackupAdapter
 
-Defined in: [rxio-plugin-board/src/board-shell.ts:63](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-shell.ts#L63)
+Defined in: [rxio-plugin-board/src/board-shell.ts:63](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-shell.ts#L63)
 
 支持备份 / 恢复的本地适配器（US-217 公开方法的子集；sqlite 系适配器都有）。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-board/src/board-shell.ts:63](https://github.com/aiao-io
 backup(sink): Promise<unknown>;
 ```
 
-Defined in: [rxio-plugin-board/src/board-shell.ts:65](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-shell.ts#L65)
+Defined in: [rxio-plugin-board/src/board-shell.ts:65](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-shell.ts#L65)
 
 生成完整归档写进 `sink`；归档完整写出、输出端关闭后才返回。
 
@@ -34,7 +34,7 @@ Defined in: [rxio-plugin-board/src/board-shell.ts:65](https://github.com/aiao-io
 cleanupIncompleteRestore(): Promise<boolean>;
 ```
 
-Defined in: [rxio-plugin-board/src/board-shell.ts:69](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-shell.ts#L69)
+Defined in: [rxio-plugin-board/src/board-shell.ts:69](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-shell.ts#L69)
 
 清理没做完的恢复；确实清理了残留时为 `true`。
 
@@ -50,7 +50,7 @@ Defined in: [rxio-plugin-board/src/board-shell.ts:69](https://github.com/aiao-io
 dropStorage(): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-board/src/board-shell.ts:71](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-shell.ts#L71)
+Defined in: [rxio-plugin-board/src/board-shell.ts:71](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-shell.ts#L71)
 
 删除本库的持久存储（未连接时）。
 
@@ -66,7 +66,7 @@ Defined in: [rxio-plugin-board/src/board-shell.ts:71](https://github.com/aiao-io
 restore(source): Promise<unknown>;
 ```
 
-Defined in: [rxio-plugin-board/src/board-shell.ts:67](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/board-shell.ts#L67)
+Defined in: [rxio-plugin-board/src/board-shell.ts:67](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/board-shell.ts#L67)
 
 恢复进未连接的空目标（必须在 `rxdb.connect()` 之前）。
 

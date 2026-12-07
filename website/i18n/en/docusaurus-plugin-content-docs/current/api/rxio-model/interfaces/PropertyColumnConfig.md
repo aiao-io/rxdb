@@ -1,6 +1,6 @@
 # PropertyColumnConfig
 
-Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:54](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/columns/column-utils.ts#L54)
+Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:54](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/columns/column-utils.ts#L54)
 
 构建属性列所需的配置
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:54](https://git
 enumItems?: readonly EnumItem[];
 ```
 
-Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:68](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/columns/column-utils.ts#L68)
+Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:68](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/columns/column-utils.ts#L68)
 
 枚举项完整定义（type=enum 时使用，支持 text 国际化、icon 图标；优先级高于 enumValues）
 
@@ -24,7 +24,7 @@ Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:68](https://git
 enumValues?: readonly string[];
 ```
 
-Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:66](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/columns/column-utils.ts#L66)
+Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:66](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/columns/column-utils.ts#L66)
 
 枚举值列表（type=enum 时使用，不含图标/i18n 时的简短形式）
 
@@ -36,7 +36,7 @@ Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:66](https://git
 field: string;
 ```
 
-Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/columns/column-utils.ts#L58)
+Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/columns/column-utils.ts#L58)
 
 字段名（record 中的键）
 
@@ -48,7 +48,7 @@ Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:58](https://git
 format?: FieldFormat;
 ```
 
-Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:80](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/columns/column-utils.ts#L80)
+Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:80](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/columns/column-utils.ts#L80)
 
 字段语义标注（决定展示形态与编辑器选择，不改变运行时值类型）
 
@@ -60,7 +60,7 @@ Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:80](https://git
 i18n?: ModelI18n;
 ```
 
-Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:56](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/columns/column-utils.ts#L56)
+Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:56](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/columns/column-utils.ts#L56)
 
 组件翻译与格式化运行时。
 
@@ -72,7 +72,7 @@ Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:56](https://git
 keyValueSchema?: Record<string, KVSchemaEntry>;
 ```
 
-Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:76](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/columns/column-utils.ts#L76)
+Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:76](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/columns/column-utils.ts#L76)
 
 keyValue 属性 Schema—定义允许的键以及对应的值类型
 
@@ -84,7 +84,7 @@ keyValue 属性 Schema—定义允许的键以及对应的值类型
 nullable?: boolean;
 ```
 
-Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:70](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/columns/column-utils.ts#L70)
+Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:70](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/columns/column-utils.ts#L70)
 
 是否允许 null（type=enum 时使用）
 
@@ -96,7 +96,7 @@ Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:70](https://git
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:84](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/columns/column-utils.ts#L84)
+Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:84](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/columns/column-utils.ts#L84)
 
 枚举/多选值的展示元数据（label / color / disabled），键是 `enum` 的子集
 
@@ -108,7 +108,7 @@ Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:84](https://git
 readonly?: boolean;
 ```
 
-Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:64](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/columns/column-utils.ts#L64)
+Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:64](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/columns/column-utils.ts#L64)
 
 属性级只读：整列不挂编辑器（布尔列禁用开关），键盘切换、剪贴板粘贴、Delete 清空同样拒写
 
@@ -120,7 +120,7 @@ Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:64](https://git
 relatedItems?: RelatedEntityItem[];
 ```
 
-Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:91](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/columns/column-utils.ts#L91)
+Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:91](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/columns/column-utils.ts#L91)
 
 关联实体候选列表（oneToOne / manyToOne 类型使用）
 
@@ -135,7 +135,7 @@ Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:91](https://git
 relatedItemsProvider?: () => RelatedEntityItem[];
 ```
 
-Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:98](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/columns/column-utils.ts#L98)
+Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:98](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/columns/column-utils.ts#L98)
 
 关联实体候选动态 provider（优先级高于 relatedItems）
 
@@ -154,7 +154,7 @@ Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:98](https://git
 sort?: boolean;
 ```
 
-Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:74](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/columns/column-utils.ts#L74)
+Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:74](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/columns/column-utils.ts#L74)
 
 是否启用排序
 
@@ -166,7 +166,7 @@ Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:74](https://git
 title?: string;
 ```
 
-Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/columns/column-utils.ts#L60)
+Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/columns/column-utils.ts#L60)
 
 列标题（默认用 field）
 
@@ -178,7 +178,7 @@ Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:60](https://git
 type: string;
 ```
 
-Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:62](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/columns/column-utils.ts#L62)
+Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:62](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/columns/column-utils.ts#L62)
 
 属性类型
 
@@ -190,6 +190,6 @@ Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:62](https://git
 width?: number | "auto";
 ```
 
-Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:72](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/columns/column-utils.ts#L72)
+Defined in: [rxio-model/src/entity-table/columns/column-utils.ts:72](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/columns/column-utils.ts#L72)
 
 列宽（默认 'auto'，uuid 类型默认 320）

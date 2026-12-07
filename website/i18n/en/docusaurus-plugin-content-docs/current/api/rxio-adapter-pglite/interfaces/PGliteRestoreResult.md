@@ -1,6 +1,6 @@
 # PGliteRestoreResult
 
-Defined in: [rxio-adapter-pglite/src/backup/restore-pglite-database.ts:76](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/backup/restore-pglite-database.ts#L76)
+Defined in: [rxio-adapter-pglite/src/backup/restore-pglite-database.ts:76](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/backup/restore-pglite-database.ts#L76)
 
 PGlite 恢复结果。
 
@@ -16,7 +16,7 @@ PGlite 恢复结果。
 readonly bytes: number;
 ```
 
-Defined in: [rxio/dist/backup/backup.interface.d.ts:94](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/backup/backup.interface.d.ts#L94)
+Defined in: [rxio/dist/backup/backup.interface.d.ts:94](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/backup/backup.interface.d.ts#L94)
 
 文件数据总字节数。
 
@@ -32,7 +32,7 @@ Defined in: [rxio/dist/backup/backup.interface.d.ts:94](https://github.com/aiao-
 readonly database?: PGliteRestoredDatabase;
 ```
 
-Defined in: [rxio-adapter-pglite/src/backup/restore-pglite-database.ts:81](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/backup/restore-pglite-database.ts#L81)
+Defined in: [rxio-adapter-pglite/src/backup/restore-pglite-database.ts:81](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/backup/restore-pglite-database.ts#L81)
 
 内存目标恢复出来的数据库，交给 [PGliteClientOptions.restoredDatabase](/api/rxio-adapter-pglite/interfaces/PGliteClientOptions.md#restoreddatabase) 领取；
 IndexedDB 目标的数据已在存储里，此项为空。
@@ -45,7 +45,7 @@ IndexedDB 目标的数据已在存储里，此项为空。
 readonly entries: number;
 ```
 
-Defined in: [rxio/dist/backup/backup.interface.d.ts:92](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/backup/backup.interface.d.ts#L92)
+Defined in: [rxio/dist/backup/backup.interface.d.ts:92](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/backup/backup.interface.d.ts#L92)
 
 条目数（文件 + 目录）。
 
@@ -61,7 +61,7 @@ Defined in: [rxio/dist/backup/backup.interface.d.ts:92](https://github.com/aiao-
 readonly manifest: RxDBBackupManifest;
 ```
 
-Defined in: [rxio/dist/backup/backup.interface.d.ts:113](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/backup/backup.interface.d.ts#L113)
+Defined in: [rxio/dist/backup/backup.interface.d.ts:113](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/backup/backup.interface.d.ts#L113)
 
 #### Inherited from
 
@@ -75,7 +75,7 @@ Defined in: [rxio/dist/backup/backup.interface.d.ts:113](https://github.com/aiao
 readonly scope: RxDBBackupScope;
 ```
 
-Defined in: [rxio/dist/backup/backup.interface.d.ts:114](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/backup/backup.interface.d.ts#L114)
+Defined in: [rxio/dist/backup/backup.interface.d.ts:114](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/backup/backup.interface.d.ts#L114)
 
 #### Inherited from
 
@@ -89,7 +89,7 @@ Defined in: [rxio/dist/backup/backup.interface.d.ts:114](https://github.com/aiao
 readonly sha256: string;
 ```
 
-Defined in: [rxio/dist/backup/backup.interface.d.ts:96](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/backup/backup.interface.d.ts#L96)
+Defined in: [rxio/dist/backup/backup.interface.d.ts:96](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/backup/backup.interface.d.ts#L96)
 
 结束标记之前全部归档字节的 SHA-256。
 

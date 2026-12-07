@@ -4,7 +4,7 @@
 function useBoard(rxdb, options?): UseBoardReturn;
 ```
 
-Defined in: [rxio-plugin-board-angular/src/use-board.ts:175](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-angular/src/use-board.ts#L175)
+Defined in: [rxio-plugin-board-angular/src/use-board.ts:175](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-angular/src/use-board.ts#L175)
 
 看板领域桥：数据 signal + 动作集合。必须在注入上下文中调用（内部 `inject(DestroyRef)`）。
 

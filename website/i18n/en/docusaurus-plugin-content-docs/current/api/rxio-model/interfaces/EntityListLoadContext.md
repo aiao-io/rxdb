@@ -1,6 +1,6 @@
 # EntityListLoadContext
 
-Defined in: [rxio-model/src/entity-list/headless.ts:38](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-list/headless.ts#L38)
+Defined in: [rxio-model/src/entity-list/headless.ts:38](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-list/headless.ts#L38)
 
 查询数据源收到的请求上下文。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model/src/entity-list/headless.ts:38](https://github.com/aiao-
 readonly page: number;
 ```
 
-Defined in: [rxio-model/src/entity-list/headless.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-list/headless.ts#L41)
+Defined in: [rxio-model/src/entity-list/headless.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-list/headless.ts#L41)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-model/src/entity-list/headless.ts:41](https://github.com/aiao-
 readonly pageSize: number;
 ```
 
-Defined in: [rxio-model/src/entity-list/headless.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-list/headless.ts#L42)
+Defined in: [rxio-model/src/entity-list/headless.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-list/headless.ts#L42)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio-model/src/entity-list/headless.ts:42](https://github.com/aiao-
 readonly query: unknown;
 ```
 
-Defined in: [rxio-model/src/entity-list/headless.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-list/headless.ts#L39)
+Defined in: [rxio-model/src/entity-list/headless.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-list/headless.ts#L39)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rxio-model/src/entity-list/headless.ts:39](https://github.com/aiao-
 readonly signal: AbortSignal;
 ```
 
-Defined in: [rxio-model/src/entity-list/headless.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-list/headless.ts#L43)
+Defined in: [rxio-model/src/entity-list/headless.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-list/headless.ts#L43)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [rxio-model/src/entity-list/headless.ts:43](https://github.com/aiao-
 readonly sorts: readonly OrderBy<string>[];
 ```
 
-Defined in: [rxio-model/src/entity-list/headless.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-list/headless.ts#L40)
+Defined in: [rxio-model/src/entity-list/headless.ts:40](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-list/headless.ts#L40)

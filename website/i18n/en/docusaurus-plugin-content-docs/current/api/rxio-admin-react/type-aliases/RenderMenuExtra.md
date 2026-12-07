@@ -4,7 +4,7 @@
 type RenderMenuExtra = (node) => ReactNode;
 ```
 
-Defined in: [layout/menu-tree.tsx:8](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu-tree.tsx#L8)
+Defined in: [layout/menu-tree.tsx:8](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/layout/menu-tree.tsx#L8)
 
 菜单项右侧的附加内容（徽标、计数）。
 

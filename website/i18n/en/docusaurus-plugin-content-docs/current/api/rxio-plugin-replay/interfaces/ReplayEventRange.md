@@ -1,6 +1,6 @@
 # ReplayEventRange
 
-Defined in: [rxio-plugin-replay/src/types.ts:82](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/types.ts#L82)
+Defined in: [rxio-plugin-replay/src/types.ts:82](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/types.ts#L82)
 
 `readEvents()` 的时间区间（闭区间，epoch ms）。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-replay/src/types.ts:82](https://github.com/aiao-io/rxio
 readonly from: number;
 ```
 
-Defined in: [rxio-plugin-replay/src/types.ts:83](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/types.ts#L83)
+Defined in: [rxio-plugin-replay/src/types.ts:83](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/types.ts#L83)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [rxio-plugin-replay/src/types.ts:83](https://github.com/aiao-io/rxio
 readonly to: number;
 ```
 
-Defined in: [rxio-plugin-replay/src/types.ts:84](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/types.ts#L84)
+Defined in: [rxio-plugin-replay/src/types.ts:84](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/types.ts#L84)

@@ -4,7 +4,7 @@
 function assertWorkingTreeEntryCountIntact(executor, branchId): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:256](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L256)
+Defined in: [rxio-plugin-working-tree/src/working-tree/status.ts:256](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/status.ts#L256)
 
 校验冗余列与实际条目行数一致（data-model.md §2.6）。
 

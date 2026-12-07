@@ -4,7 +4,7 @@
 function getRxDBChangeEntityIdQueryValues(ids): string[];
 ```
 
-Defined in: [rxio/src/system/change-codec.ts:370](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/change-codec.ts#L370)
+Defined in: [rxio/src/system/change-codec.ts:370](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/change-codec.ts#L370)
 
 把一组 ID 拆成"用于 SQL `IN (...)` 列表"的字符串集合。
 

@@ -1,6 +1,6 @@
 # RowMoveEvent
 
-Defined in: [rxio-model/dist/entity-table/vtable/table-row-move.d.ts:17](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/vtable/table-row-move.d.ts#L17)
+Defined in: [rxio-model/dist/entity-table/vtable/table-row-move.d.ts:17](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/vtable/table-row-move.d.ts#L17)
 
 单行拖放的结果：被拖行与它落点前后的邻居
 
@@ -17,7 +17,7 @@ Defined in: [rxio-model/dist/entity-table/vtable/table-row-move.d.ts:17](https:/
 readonly id: string;
 ```
 
-Defined in: [rxio-model/dist/entity-table/vtable/table-row-move.d.ts:19](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/vtable/table-row-move.d.ts#L19)
+Defined in: [rxio-model/dist/entity-table/vtable/table-row-move.d.ts:19](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/vtable/table-row-move.d.ts#L19)
 
 被拖动行的主键
 
@@ -29,7 +29,7 @@ Defined in: [rxio-model/dist/entity-table/vtable/table-row-move.d.ts:19](https:/
 readonly nextId: string | null;
 ```
 
-Defined in: [rxio-model/dist/entity-table/vtable/table-row-move.d.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/vtable/table-row-move.d.ts#L23)
+Defined in: [rxio-model/dist/entity-table/vtable/table-row-move.d.ts:23](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/vtable/table-row-move.d.ts#L23)
 
 落点之后那一行的主键；落到尾部为 `null`
 
@@ -41,6 +41,6 @@ Defined in: [rxio-model/dist/entity-table/vtable/table-row-move.d.ts:23](https:/
 readonly prevId: string | null;
 ```
 
-Defined in: [rxio-model/dist/entity-table/vtable/table-row-move.d.ts:21](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/vtable/table-row-move.d.ts#L21)
+Defined in: [rxio-model/dist/entity-table/vtable/table-row-move.d.ts:21](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/vtable/table-row-move.d.ts#L21)
 
 落点之前那一行的主键；落到首部为 `null`

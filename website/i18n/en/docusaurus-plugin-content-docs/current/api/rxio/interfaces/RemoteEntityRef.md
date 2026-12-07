@@ -1,6 +1,6 @@
 # RemoteEntityRef
 
-Defined in: [rxio/src/rxio-adapter.ts:95](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L95)
+Defined in: [rxio/src/rxio-adapter.ts:95](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L95)
 
 远端回执里的实体引用
 
@@ -17,7 +17,7 @@ Defined in: [rxio/src/rxio-adapter.ts:95](https://github.com/aiao-io/rxio/blob/1
 entity: string;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:99](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L99)
+Defined in: [rxio/src/rxio-adapter.ts:99](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L99)
 
 实体名
 
@@ -29,7 +29,7 @@ Defined in: [rxio/src/rxio-adapter.ts:99](https://github.com/aiao-io/rxio/blob/1
 entityId: string;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:101](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L101)
+Defined in: [rxio/src/rxio-adapter.ts:101](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L101)
 
 实体主键
 
@@ -41,6 +41,6 @@ Defined in: [rxio/src/rxio-adapter.ts:101](https://github.com/aiao-io/rxio/blob/
 namespace: string;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:97](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L97)
+Defined in: [rxio/src/rxio-adapter.ts:97](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L97)
 
 实体命名空间

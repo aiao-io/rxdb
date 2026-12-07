@@ -4,7 +4,7 @@
 function useAction<Options, RT>(promiseFn): ActionResource<Options, RT>;
 ```
 
-Defined in: [rxio-react/src/use-action.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-react/src/use-action.ts#L58)
+Defined in: [rxio-react/src/use-action.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-react/src/use-action.ts#L58)
 
 把一个异步函数包装成带在途状态的 action。
 

@@ -1,6 +1,6 @@
 # JunctionName
 
-Defined in: [rxio/src/entity/many-to-many-entity.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/many-to-many-entity.ts#L39)
+Defined in: [rxio/src/entity/many-to-many-entity.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/many-to-many-entity.ts#L39)
 
 中间表实体的命名空间与名字（`EntityMetadata` 的子集，普通字符串也可以）
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/entity/many-to-many-entity.ts:39](https://github.com/aiao-
 readonly name: string;
 ```
 
-Defined in: [rxio/src/entity/many-to-many-entity.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/many-to-many-entity.ts#L41)
+Defined in: [rxio/src/entity/many-to-many-entity.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/many-to-many-entity.ts#L41)
 
 ---
 
@@ -22,4 +22,4 @@ Defined in: [rxio/src/entity/many-to-many-entity.ts:41](https://github.com/aiao-
 readonly namespace: string;
 ```
 
-Defined in: [rxio/src/entity/many-to-many-entity.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/many-to-many-entity.ts#L40)
+Defined in: [rxio/src/entity/many-to-many-entity.ts:40](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/many-to-many-entity.ts#L40)

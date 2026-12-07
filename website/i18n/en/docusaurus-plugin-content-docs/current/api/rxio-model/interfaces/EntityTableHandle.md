@@ -1,6 +1,6 @@
 # EntityTableHandle
 
-Defined in: [rxio-model/src/entity-table/interfaces.ts:84](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/interfaces.ts#L84)
+Defined in: [rxio-model/src/entity-table/interfaces.ts:84](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/interfaces.ts#L84)
 
 实体表格的命令面：三端 `EntityTable` 组件对外暴露的同一组命令。
 
@@ -18,7 +18,7 @@ input / output、Vue 暴露给内部父组件的状态）不在契约内，按�
 readonly tableInstance: ListTableAll | null;
 ```
 
-Defined in: [rxio-model/src/entity-table/interfaces.ts:86](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/interfaces.ts#L86)
+Defined in: [rxio-model/src/entity-table/interfaces.ts:86](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/interfaces.ts#L86)
 
 当前 VTable 表格实例；未初始化时为 `null`。
 
@@ -34,7 +34,7 @@ changeCellValue(
 ): void;
 ```
 
-Defined in: [rxio-model/src/entity-table/interfaces.ts:88](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/interfaces.ts#L88)
+Defined in: [rxio-model/src/entity-table/interfaces.ts:88](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/interfaces.ts#L88)
 
 从业务层回滚单元格值（校验失败时恢复原值）。
 
@@ -58,7 +58,7 @@ Defined in: [rxio-model/src/entity-table/interfaces.ts:88](https://github.com/ai
 redrawTheme(): void;
 ```
 
-Defined in: [rxio-model/src/entity-table/interfaces.ts:90](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/interfaces.ts#L90)
+Defined in: [rxio-model/src/entity-table/interfaces.ts:90](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/interfaces.ts#L90)
 
 用当前暗色模式与 CSS 变量重绘主题。
 
@@ -74,7 +74,7 @@ Defined in: [rxio-model/src/entity-table/interfaces.ts:90](https://github.com/ai
 restoreRecords(): void;
 ```
 
-Defined in: [rxio-model/src/entity-table/interfaces.ts:92](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/interfaces.ts#L92)
+Defined in: [rxio-model/src/entity-table/interfaces.ts:92](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/interfaces.ts#L92)
 
 把行恢复成最近一次交给表格的顺序（拖放被拒或落库失败时调用）。
 

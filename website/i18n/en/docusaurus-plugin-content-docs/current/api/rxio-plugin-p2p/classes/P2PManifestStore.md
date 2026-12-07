@@ -1,6 +1,6 @@
 # P2PManifestStore
 
-Defined in: [rxio-plugin-p2p/src/manifest.ts:163](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/manifest.ts#L163)
+Defined in: [rxio-plugin-p2p/src/manifest.ts:163](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/manifest.ts#L163)
 
 本地清单仓库；同步适配器可把 upsert/revoke 调用映射到 RxDB repository。
 
@@ -26,7 +26,7 @@ new P2PManifestStore(): P2PManifestStore;
 get size(): number;
 ```
 
-Defined in: [rxio-plugin-p2p/src/manifest.ts:168](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/manifest.ts#L168)
+Defined in: [rxio-plugin-p2p/src/manifest.ts:168](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/manifest.ts#L168)
 
 当前登记的持有声明条数。
 
@@ -42,7 +42,7 @@ Defined in: [rxio-plugin-p2p/src/manifest.ts:168](https://github.com/aiao-io/rxi
 findHolders(contentHash): readonly P2PManifestRecord[];
 ```
 
-Defined in: [rxio-plugin-p2p/src/manifest.ts:224](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/manifest.ts#L224)
+Defined in: [rxio-plugin-p2p/src/manifest.ts:224](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/manifest.ts#L224)
 
 某内容的全部持有声明（副本），按 `updatedAt` 倒序；不因时间流逝删除任何声明。
 
@@ -68,7 +68,7 @@ revoke(
 ): boolean;
 ```
 
-Defined in: [rxio-plugin-p2p/src/manifest.ts:210](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/manifest.ts#L210)
+Defined in: [rxio-plugin-p2p/src/manifest.ts:210](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/manifest.ts#L210)
 
 撤回持有声明，并记下墓碑挡住同步晚到的旧版本。
 
@@ -100,7 +100,7 @@ Defined in: [rxio-plugin-p2p/src/manifest.ts:210](https://github.com/aiao-io/rxi
 upsert(record): void;
 ```
 
-Defined in: [rxio-plugin-p2p/src/manifest.ts:180](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/manifest.ts#L180)
+Defined in: [rxio-plugin-p2p/src/manifest.ts:180](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/manifest.ts#L180)
 
 写入已由同步服务认证过的记录。
 
@@ -129,7 +129,7 @@ TypeError 记录不符合内容寻址规则
 upsertForSubject(record, principal): void;
 ```
 
-Defined in: [rxio-plugin-p2p/src/manifest.ts:194](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/manifest.ts#L194)
+Defined in: [rxio-plugin-p2p/src/manifest.ts:194](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/manifest.ts#L194)
 
 认证主体写入自己的持有声明，禁止伪造其它 holderId。
 

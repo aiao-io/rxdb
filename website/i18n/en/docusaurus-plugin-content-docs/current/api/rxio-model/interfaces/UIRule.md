@@ -1,6 +1,6 @@
 # UIRule
 
-Defined in: [rxio-model/src/query-builder/models/query-builder-state.ts:10](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/models/query-builder-state.ts#L10)
+Defined in: [rxio-model/src/query-builder/models/query-builder-state.ts:10](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/models/query-builder-state.ts#L10)
 
 UI 规则（宽松类型，用于查询构建器组件内部）
 
@@ -17,7 +17,7 @@ UI 规则（宽松类型，用于查询构建器组件内部）
 field: string;
 ```
 
-Defined in: [rxio-model/src/query-builder/models/query-builder-state.ts:19](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/models/query-builder-state.ts#L19)
+Defined in: [rxio-model/src/query-builder/models/query-builder-state.ts:19](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/models/query-builder-state.ts#L19)
 
 字段名
 
@@ -29,7 +29,7 @@ Defined in: [rxio-model/src/query-builder/models/query-builder-state.ts:19](http
 id: string;
 ```
 
-Defined in: [rxio-model/src/query-builder/models/query-builder-state.ts:14](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/models/query-builder-state.ts#L14)
+Defined in: [rxio-model/src/query-builder/models/query-builder-state.ts:14](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/models/query-builder-state.ts#L14)
 
 规则唯一标识符
 
@@ -41,7 +41,7 @@ Defined in: [rxio-model/src/query-builder/models/query-builder-state.ts:14](http
 operator: string;
 ```
 
-Defined in: [rxio-model/src/query-builder/models/query-builder-state.ts:24](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/models/query-builder-state.ts#L24)
+Defined in: [rxio-model/src/query-builder/models/query-builder-state.ts:24](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/models/query-builder-state.ts#L24)
 
 操作符
 
@@ -53,7 +53,7 @@ Defined in: [rxio-model/src/query-builder/models/query-builder-state.ts:24](http
 value?: unknown;
 ```
 
-Defined in: [rxio-model/src/query-builder/models/query-builder-state.ts:29](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/models/query-builder-state.ts#L29)
+Defined in: [rxio-model/src/query-builder/models/query-builder-state.ts:29](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/models/query-builder-state.ts#L29)
 
 规则值（可选）
 
@@ -65,6 +65,6 @@ Defined in: [rxio-model/src/query-builder/models/query-builder-state.ts:29](http
 where?: QueryBuilderRuleGroup<Record<string, unknown>>;
 ```
 
-Defined in: [rxio-model/src/query-builder/models/query-builder-state.ts:33](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/models/query-builder-state.ts#L33)
+Defined in: [rxio-model/src/query-builder/models/query-builder-state.ts:33](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/models/query-builder-state.ts#L33)
 
 EXISTS/NOT EXISTS 操作符的子查询条件

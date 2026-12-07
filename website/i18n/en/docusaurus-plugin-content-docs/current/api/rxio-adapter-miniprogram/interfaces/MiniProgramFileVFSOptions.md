@@ -1,6 +1,6 @@
 # MiniProgramFileVFSOptions
 
-Defined in: [rxio-adapter-miniprogram/src/wechat-file-vfs.ts:109](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/wechat-file-vfs.ts#L109)
+Defined in: [rxio-adapter-miniprogram/src/wechat-file-vfs.ts:109](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/wechat-file-vfs.ts#L109)
 
 平台无关的小程序文件 VFS 配置。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-adapter-miniprogram/src/wechat-file-vfs.ts:109](https://github
 databaseName: string;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/wechat-file-vfs.ts:115](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/wechat-file-vfs.ts#L115)
+Defined in: [rxio-adapter-miniprogram/src/wechat-file-vfs.ts:115](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/wechat-file-vfs.ts#L115)
 
 用于清理数据库文件的名称。
 
@@ -24,7 +24,7 @@ Defined in: [rxio-adapter-miniprogram/src/wechat-file-vfs.ts:115](https://github
 fileSystem?: MiniProgramFileSystemManager;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/wechat-file-vfs.ts:119](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/wechat-file-vfs.ts#L119)
+Defined in: [rxio-adapter-miniprogram/src/wechat-file-vfs.ts:119](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/wechat-file-vfs.ts#L119)
 
 测试或宿主注入的文件系统，优先于 `host.getFileSystemManager()`。
 
@@ -36,7 +36,7 @@ Defined in: [rxio-adapter-miniprogram/src/wechat-file-vfs.ts:119](https://github
 host: MiniProgramHost;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/wechat-file-vfs.ts:111](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/wechat-file-vfs.ts#L111)
+Defined in: [rxio-adapter-miniprogram/src/wechat-file-vfs.ts:111](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/wechat-file-vfs.ts#L111)
 
 小程序宿主，提供同步文件系统、默认目录与报错名称。
 
@@ -48,7 +48,7 @@ Defined in: [rxio-adapter-miniprogram/src/wechat-file-vfs.ts:111](https://github
 name?: string;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/wechat-file-vfs.ts:117](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/wechat-file-vfs.ts#L117)
+Defined in: [rxio-adapter-miniprogram/src/wechat-file-vfs.ts:117](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/wechat-file-vfs.ts#L117)
 
 VFS 名称。默认 `${host.platform}-file`。
 
@@ -60,6 +60,6 @@ VFS 名称。默认 `${host.platform}-file`。
 root?: string;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/wechat-file-vfs.ts:113](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/wechat-file-vfs.ts#L113)
+Defined in: [rxio-adapter-miniprogram/src/wechat-file-vfs.ts:113](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/wechat-file-vfs.ts#L113)
 
 数据库文件目录。默认 `${host.userDataPath}/rxdb-wa-sqlite`。

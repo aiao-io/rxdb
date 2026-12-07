@@ -1,6 +1,6 @@
 # QueryDragDropState
 
-Defined in: [rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts#L22)
+Defined in: [rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts#L22)
 
 拖拽状态
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts:22]
 depth?: number;
 ```
 
-Defined in: [rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts#L27)
+Defined in: [rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts#L27)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts:27]
 draggedItemId: string | null;
 ```
 
-Defined in: [rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts#L23)
+Defined in: [rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts:23](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts#L23)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts:23]
 dropMode: QueryDropMode | null;
 ```
 
-Defined in: [rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts:25](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts#L25)
+Defined in: [rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts:25](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts#L25)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts:25]
 isValidTarget: boolean;
 ```
 
-Defined in: [rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts:26](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts#L26)
+Defined in: [rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts:26](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts#L26)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts:26]
 targetItemId: string | null;
 ```
 
-Defined in: [rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts:24](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts#L24)
+Defined in: [rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts:24](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-vue/src/query-builder/query-group/query-drag-drop.ts#L24)

@@ -1,6 +1,6 @@
 # WorktreeManager
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:151](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L151)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:155](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L155)
 
 检出位的入口：`rxdb.workingTree.checkouts`。
 
@@ -16,7 +16,7 @@ new WorktreeManager(
 ): WorktreeManager;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:167](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L167)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:171](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L171)
 
 由工作树门面构造，一个 RxDB 实例一个。
 
@@ -40,7 +40,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:167](http
 add(branchId, options?): Promise<Worktree>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:328](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L328)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:332](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L332)
 
 开一个可写检出位：登记、持有分支、建那套影子表、播种，一笔主库事务做完；建好不挂，本上下文认领它。
 
@@ -82,7 +82,7 @@ GitHub Desktop 建完会切过去，对应 [WorktreeManager.mount](#mount)。
 attach(id): Promise<WorktreeView>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:231](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L231)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:235](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L235)
 
 再打开一个持久归属的检出位，不重建快照。
 
@@ -111,7 +111,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:231](http
 dispose(): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:183](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L183)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:187](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L187)
 
 **`Internal`**
 
@@ -129,7 +129,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:183](http
 list(): Promise<Worktree[]>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:285](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L285)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:289](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L289)
 
 本库登记着的全部检出位，按登记时间排序。
 
@@ -147,7 +147,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:285](http
 mount(id): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:347](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L347)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:351](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L351)
 
 让主实例挂上一个可写检出位：此后读写都落在那套影子表上，捕获、提交记在它持有的分支上。
 
@@ -183,7 +183,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:347](http
 mountMain(): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:352](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L352)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:356](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L356)
 
 让主实例挂回主检出位；认领着的可写检出位照旧认领着。
 
@@ -199,7 +199,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:352](http
 open(target, options?): Promise<WorktreeView>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:201](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L201)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:205](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L205)
 
 以只读方式打开另一条分支，或当前分支上一个可达提交的完整数据；不切换分支、不动工作树。
 
@@ -229,7 +229,7 @@ metadata；提交不可达、路径上有认不出的实体、或有进行中的
 prune(): Promise<readonly string[]>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:307](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L307)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:311](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L311)
 
 回收没人在用的检出位：会话归属的，没建完的（`building`），以及持有的分支已经不在了的可写检出位。持久归属且已建完的留着。
 还回收没有登记行的孤儿表集（US-314 B2.6）：影子表、分支上的持有键或激活态行还在，登记行却没了。
@@ -259,7 +259,7 @@ AggregateError 有检出位没回收掉；其余的照常回收
 release(id): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:364](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L364)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:368](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L368)
 
 交出对一个可写检出位的认领：挂在它上面就先挂回主检出位，再还锁。表集、持有键与登记行都留着。
 
@@ -285,7 +285,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:364](http
 remove(id): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:377](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L377)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:381](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L381)
 
 删掉一个可写检出位：挂在它上面就先挂回主检出位，再一笔事务删表集、放开持有的分支、删登记行。
 
@@ -315,7 +315,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:377](http
 rename(id, name): Promise<Worktree>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:392](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L392)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:396](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L396)
 
 给一个可写检出位改名（GitHub Desktop 的 Rename…）。
 
@@ -348,7 +348,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:392](http
 stop(): void;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:177](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L177)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-manager.ts:181](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-manager.ts#L181)
 
 **`Internal`**
 

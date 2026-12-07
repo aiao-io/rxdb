@@ -4,7 +4,7 @@
 function createWorkingTreeCommands(database, patch): WorkingTreeCommands;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-commands.ts:216](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/working-tree-commands.ts#L216)
+Defined in: [rxio-plugin-working-tree/src/working-tree/working-tree-commands.ts:216](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/working-tree-commands.ts#L216)
 
 把十四个命令接到状态格子上。
 

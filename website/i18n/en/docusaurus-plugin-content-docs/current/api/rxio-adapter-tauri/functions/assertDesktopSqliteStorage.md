@@ -4,7 +4,7 @@
 function assertDesktopSqliteStorage(storage): asserts storage is DesktopSqliteFileStorage;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:81](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts#L81)
+Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts:81](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-storage.d.ts#L81)
 
 校验存储配置确实是本协议唯一承载的那个引擎——SQLite 单文件。
 

@@ -1,6 +1,6 @@
 # BoardDeleteService
 
-Defined in: [rxio-plugin-board/src/delete-service.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/delete-service.ts#L58)
+Defined in: [rxio-plugin-board/src/delete-service.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/delete-service.ts#L58)
 
 删除服务：事务外出清单、确认后事务内复核集合再按子先父后删除（见文件头）。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-board/src/delete-service.ts:58](https://github.com/aiao
 new BoardDeleteService(rxdb, ctx): BoardDeleteService;
 ```
 
-Defined in: [rxio-plugin-board/src/delete-service.ts:59](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/delete-service.ts#L59)
+Defined in: [rxio-plugin-board/src/delete-service.ts:59](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/delete-service.ts#L59)
 
 #### Parameters
 
@@ -33,7 +33,7 @@ Defined in: [rxio-plugin-board/src/delete-service.ts:59](https://github.com/aiao
 executeDelete(plan): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-board/src/delete-service.ts:166](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/delete-service.ts#L166)
+Defined in: [rxio-plugin-board/src/delete-service.ts:166](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/delete-service.ts#L166)
 
 事务内复核并执行删除；集合与清单不一致时零写退出（`confirm_stale`）。
 
@@ -55,7 +55,7 @@ Defined in: [rxio-plugin-board/src/delete-service.ts:166](https://github.com/aia
 planBoardDelete(boardId): Promise<BoardDeletePlan>;
 ```
 
-Defined in: [rxio-plugin-board/src/delete-service.ts:121](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/delete-service.ts#L121)
+Defined in: [rxio-plugin-board/src/delete-service.ts:121](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/delete-service.ts#L121)
 
 板删除清单（事务外读取）。
 
@@ -77,7 +77,7 @@ Defined in: [rxio-plugin-board/src/delete-service.ts:121](https://github.com/aia
 planColumnDelete(columnId): Promise<ColumnDeletePlan>;
 ```
 
-Defined in: [rxio-plugin-board/src/delete-service.ts:90](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/delete-service.ts#L90)
+Defined in: [rxio-plugin-board/src/delete-service.ts:90](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/delete-service.ts#L90)
 
 列删除清单（事务外读取）。
 
@@ -99,7 +99,7 @@ Defined in: [rxio-plugin-board/src/delete-service.ts:90](https://github.com/aiao
 planTaskDelete(taskId): Promise<TaskDeletePlan>;
 ```
 
-Defined in: [rxio-plugin-board/src/delete-service.ts:65](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/delete-service.ts#L65)
+Defined in: [rxio-plugin-board/src/delete-service.ts:65](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/delete-service.ts#L65)
 
 任务删除清单（事务外读取，不持有事务）。
 

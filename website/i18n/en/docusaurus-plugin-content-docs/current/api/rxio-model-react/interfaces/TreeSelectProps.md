@@ -1,6 +1,6 @@
 # TreeSelectProps
 
-Defined in: [rxio-model-react/src/query-builder/tree-select/tree-select.tsx:101](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/tree-select/tree-select.tsx#L101)
+Defined in: [rxio-model-react/src/query-builder/tree-select/tree-select.tsx:101](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/tree-select/tree-select.tsx#L101)
 
 [TreeSelect](/api/rxio-model-react/functions/TreeSelect.md) 的 props。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model-react/src/query-builder/tree-select/tree-select.tsx:101]
 minWidth?: string;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/tree-select/tree-select.tsx:109](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/tree-select/tree-select.tsx#L109)
+Defined in: [rxio-model-react/src/query-builder/tree-select/tree-select.tsx:109](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/tree-select/tree-select.tsx#L109)
 
 触发器与弹层最小宽度，缺省 `'14rem'`。
 
@@ -24,7 +24,7 @@ Defined in: [rxio-model-react/src/query-builder/tree-select/tree-select.tsx:109]
 nodes: FieldTreeNode[];
 ```
 
-Defined in: [rxio-model-react/src/query-builder/tree-select/tree-select.tsx:103](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/tree-select/tree-select.tsx#L103)
+Defined in: [rxio-model-react/src/query-builder/tree-select/tree-select.tsx:103](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/tree-select/tree-select.tsx#L103)
 
 树节点。
 
@@ -36,7 +36,7 @@ Defined in: [rxio-model-react/src/query-builder/tree-select/tree-select.tsx:103]
 onSelectChange?: (value) => void;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/tree-select/tree-select.tsx:111](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/tree-select/tree-select.tsx#L111)
+Defined in: [rxio-model-react/src/query-builder/tree-select/tree-select.tsx:111](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/tree-select/tree-select.tsx#L111)
 
 选中回调。
 
@@ -58,7 +58,7 @@ Defined in: [rxio-model-react/src/query-builder/tree-select/tree-select.tsx:111]
 placeholder?: string;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/tree-select/tree-select.tsx:107](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/tree-select/tree-select.tsx#L107)
+Defined in: [rxio-model-react/src/query-builder/tree-select/tree-select.tsx:107](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/tree-select/tree-select.tsx#L107)
 
 占位文案，缺省 `'请选择'`。
 
@@ -70,6 +70,6 @@ Defined in: [rxio-model-react/src/query-builder/tree-select/tree-select.tsx:107]
 selected?: string;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/tree-select/tree-select.tsx:105](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/tree-select/tree-select.tsx#L105)
+Defined in: [rxio-model-react/src/query-builder/tree-select/tree-select.tsx:105](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/tree-select/tree-select.tsx#L105)
 
 当前选中值。

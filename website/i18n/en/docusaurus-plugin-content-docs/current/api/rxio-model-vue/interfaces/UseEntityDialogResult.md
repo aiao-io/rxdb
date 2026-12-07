@@ -4,7 +4,7 @@ sidebar_label: 'UseEntityDialogResult⟨TResult, TData⟩'
 
 # UseEntityDialogResult`<TResult, TData>`
 
-Defined in: [rxio-model-vue/src/headless.ts:148](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-vue/src/headless.ts#L148)
+Defined in: [rxio-model-vue/src/headless.ts:148](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-vue/src/headless.ts#L148)
 
 UseEntityDialogResult 的控制器与响应式快照。
 
@@ -23,7 +23,7 @@ UseEntityDialogResult 的控制器与响应式快照。
 readonly controller: EntityDialogController<TResult, TData>;
 ```
 
-Defined in: [rxio-model-vue/src/headless.ts:149](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-vue/src/headless.ts#L149)
+Defined in: [rxio-model-vue/src/headless.ts:149](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-vue/src/headless.ts#L149)
 
 ---
 
@@ -33,4 +33,4 @@ Defined in: [rxio-model-vue/src/headless.ts:149](https://github.com/aiao-io/rxio
 readonly snapshot: ShallowRef<EntityDialogSnapshot<TResult, TData>>;
 ```
 
-Defined in: [rxio-model-vue/src/headless.ts:150](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-vue/src/headless.ts#L150)
+Defined in: [rxio-model-vue/src/headless.ts:150](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-vue/src/headless.ts#L150)

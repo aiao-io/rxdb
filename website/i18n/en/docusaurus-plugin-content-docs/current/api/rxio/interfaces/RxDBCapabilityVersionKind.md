@@ -1,6 +1,6 @@
 # RxDBCapabilityVersionKind
 
-Defined in: [rxio/src/system/migration.ts:148](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/migration.ts#L148)
+Defined in: [rxio/src/system/migration.ts:149](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/migration.ts#L149)
 
 版本不匹配时报给用户的「哪个号」——**插件能力自己的**。
 
@@ -21,7 +21,7 @@ Defined in: [rxio/src/system/migration.ts:148](https://github.com/aiao-io/rxio/b
 readonly capability: string;
 ```
 
-Defined in: [rxio/src/system/migration.ts:150](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/migration.ts#L150)
+Defined in: [rxio/src/system/migration.ts:151](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/migration.ts#L151)
 
 能力名，与贡献它的插件的 `IRxDBPlugin.name` 同值
 
@@ -33,6 +33,6 @@ Defined in: [rxio/src/system/migration.ts:150](https://github.com/aiao-io/rxio/b
 readonly kind: string;
 ```
 
-Defined in: [rxio/src/system/migration.ts:153](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/migration.ts#L153)
+Defined in: [rxio/src/system/migration.ts:154](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/migration.ts#L154)
 
 该能力内部的号名，如 `'commit protocol'`；原样渲染进错误消息

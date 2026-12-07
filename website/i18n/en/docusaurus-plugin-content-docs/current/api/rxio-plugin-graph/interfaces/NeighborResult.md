@@ -4,7 +4,7 @@ sidebar_label: 'NeighborResult⟨T, EdgeInfoType⟩'
 
 # NeighborResult`<T, EdgeInfoType>`
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:124](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L124)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:124](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L124)
 
 图邻居查询结果（基础）
 
@@ -23,7 +23,7 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:124](https://gi
 edge: EdgeInfoType;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:133](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L133)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:133](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L133)
 
 连接边信息
 
@@ -35,7 +35,7 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:133](https://gi
 level: number;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:141](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L141)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:141](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L141)
 
 跳数（从起始节点的距离）
 
@@ -51,6 +51,6 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:141](https://gi
 node: InstanceType<T>;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:128](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L128)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:128](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L128)
 
 邻居节点

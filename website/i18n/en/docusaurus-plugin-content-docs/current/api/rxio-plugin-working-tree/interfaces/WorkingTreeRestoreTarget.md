@@ -1,6 +1,6 @@
 # WorkingTreeRestoreTarget
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L48)
+Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L48)
 
 恢复目标：要把工作树恢复到哪一个 commit、其中的哪些单元。
 
@@ -22,7 +22,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:48](h
 readonly commitId: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:50](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L50)
+Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:50](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L50)
 
 目标 commit 的 id；必须在当前分支 HEAD 的可达父链上（FR-033）
 
@@ -34,7 +34,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:50](h
 readonly entities?: readonly WorkingTreeRestoreEntityRef[];
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:59](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L59)
+Defined in: [rxio-plugin-working-tree/src/working-tree/restore-precheck.ts:59](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/restore-precheck.ts#L59)
 
 只恢复目标 commit 里点名的这些单元；缺省 = 整个 commit 的全部单元
 

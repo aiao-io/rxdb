@@ -1,6 +1,6 @@
 # SchemaParserOptions
 
-Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L31)
+Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L31)
 
 解析器配置选项
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:31](
 displayNameGenerator?: (fieldName, metadata?) => string;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:64](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L64)
+Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:64](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L64)
 
 自定义显示名称生成器
 
@@ -36,7 +36,7 @@ Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:64](
 entityMetadataMap?: Map<string, Readonly<EntityMetadataType>>;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:54](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L54)
+Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:54](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L54)
 
 实体元数据映射（用于解析关系字段的目标实体字段）
 键为实体名称，值为实体元数据
@@ -49,7 +49,7 @@ Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:54](
 fieldFilter?: (field) => boolean;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:59](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L59)
+Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:59](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L59)
 
 自定义字段过滤器
 
@@ -71,7 +71,7 @@ Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:59](
 includeComputedProperties?: boolean;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L42)
+Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L42)
 
 是否包含计算属性
 
@@ -89,7 +89,7 @@ false;
 includeForeignKeys?: boolean;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:36](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L36)
+Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:36](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L36)
 
 是否包含外键字段
 
@@ -107,7 +107,7 @@ false;
 includeRelations?: boolean;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L48)
+Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L48)
 
 是否包含关系字段（用于 EXISTS 操作符）
 

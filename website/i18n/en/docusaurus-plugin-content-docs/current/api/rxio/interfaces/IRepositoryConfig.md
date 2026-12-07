@@ -4,7 +4,7 @@ sidebar_label: 'IRepositoryConfig⟨RT⟩'
 
 # IRepositoryConfig`<RT>`
 
-Defined in: [rxio/src/rxio.types.ts:52](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.types.ts#L52)
+Defined in: [rxio/src/rxio.types.ts:52](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.types.ts#L52)
 
 IRepositoryConfig 统一注册配置
 
@@ -29,7 +29,7 @@ IRepositoryConfig 统一注册配置
 class: RepositoryConstructor<RT>;
 ```
 
-Defined in: [rxio/src/rxio.types.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.types.ts#L58)
+Defined in: [rxio/src/rxio.types.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.types.ts#L58)
 
 ---
 
@@ -41,7 +41,7 @@ entityGenerator?: (metadata) =>
   | EntityType[];
 ```
 
-Defined in: [rxio/src/rxio.types.ts:56](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.types.ts#L56)
+Defined in: [rxio/src/rxio.types.ts:56](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.types.ts#L56)
 
 根据 [EntityMetadata](/api/rxio/type-aliases/EntityMetadata.md) 动态生成 Entity 类（中间表等场景）
 
@@ -64,7 +64,7 @@ Defined in: [rxio/src/rxio.types.ts:56](https://github.com/aiao-io/rxio/blob/167
 unsupportedPermissionRules?: string;
 ```
 
-Defined in: [rxio/src/rxio.types.ts:98](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.types.ts#L98)
+Defined in: [rxio/src/rxio.types.ts:98](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.types.ts#L98)
 
 本仓储撑不住规则形式的写权限（US-029）时，**不支持的理由**。
 
@@ -91,7 +91,7 @@ rxdb.repository('GraphRepository', {
 unsupportedSyncTypes?: Partial<Record<SyncType, string>>;
 ```
 
-Defined in: [rxio/src/rxio.types.ts:80](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.types.ts#L80)
+Defined in: [rxio/src/rxio.types.ts:80](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.types.ts#L80)
 
 本仓储撑不住的同步策略，键是策略、值是**不支持的理由**。
 

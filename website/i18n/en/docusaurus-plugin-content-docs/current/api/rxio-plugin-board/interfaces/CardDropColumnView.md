@@ -1,6 +1,6 @@
 # CardDropColumnView
 
-Defined in: [rxio-plugin-board/src/drop-resolution.ts:18](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/drop-resolution.ts#L18)
+Defined in: [rxio-plugin-board/src/drop-resolution.ts:18](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/drop-resolution.ts#L18)
 
 列视图：容器矩形 + 可见卡片矩形 + 完整任务序列（含被过滤或不在渲染窗口内的行）。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-board/src/drop-resolution.ts:18](https://github.com/aia
 readonly cards: readonly object[];
 ```
 
-Defined in: [rxio-plugin-board/src/drop-resolution.ts:21](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/drop-resolution.ts#L21)
+Defined in: [rxio-plugin-board/src/drop-resolution.ts:21](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/drop-resolution.ts#L21)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-plugin-board/src/drop-resolution.ts:21](https://github.com/aia
 readonly columnId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rxio-plugin-board/src/drop-resolution.ts:19](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/drop-resolution.ts#L19)
+Defined in: [rxio-plugin-board/src/drop-resolution.ts:19](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/drop-resolution.ts#L19)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio-plugin-board/src/drop-resolution.ts:19](https://github.com/aia
 readonly rect: object;
 ```
 
-Defined in: [rxio-plugin-board/src/drop-resolution.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/drop-resolution.ts#L20)
+Defined in: [rxio-plugin-board/src/drop-resolution.ts:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/drop-resolution.ts#L20)
 
 #### bottom
 
@@ -66,4 +66,4 @@ readonly top: number;
 readonly taskIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [rxio-plugin-board/src/drop-resolution.ts:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/drop-resolution.ts#L22)
+Defined in: [rxio-plugin-board/src/drop-resolution.ts:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/drop-resolution.ts#L22)

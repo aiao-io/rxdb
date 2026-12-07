@@ -4,7 +4,7 @@
 function createWindowConnectorTransport(): DevToolsConnectorTransport;
 ```
 
-Defined in: [connector-transport.ts:72](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/connector-transport.ts#L72)
+Defined in: [connector-transport.ts:72](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/connector-transport.ts#L72)
 
 浏览器实现：window 总线 + MessageChannel 私有端口。
 

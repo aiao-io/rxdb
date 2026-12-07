@@ -1,6 +1,6 @@
 # SyncRejectionReport
 
-Defined in: [rxio/src/sync-state.ts:47](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L47)
+Defined in: [rxio/src/sync-state.ts:47](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L47)
 
 一个被远端拒绝的实体，推送提交处上报用
 
@@ -21,7 +21,7 @@ Defined in: [rxio/src/sync-state.ts:47](https://github.com/aiao-io/rxio/blob/167
 code: string;
 ```
 
-Defined in: [rxio/src/sync-state.ts:57](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L57)
+Defined in: [rxio/src/sync-state.ts:57](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L57)
 
 数据库 SQLSTATE，如 `42501`、`RX001`、`23503`
 
@@ -37,7 +37,7 @@ dependsOn?:
 };
 ```
 
-Defined in: [rxio/src/sync-state.ts:63](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L63)
+Defined in: [rxio/src/sync-state.ts:63](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L63)
 
 依赖失败时指向父实体；定位不到父实体时给出约束名
 
@@ -49,7 +49,7 @@ Defined in: [rxio/src/sync-state.ts:63](https://github.com/aiao-io/rxio/blob/167
 entity: string;
 ```
 
-Defined in: [rxio/src/sync-state.ts:51](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L51)
+Defined in: [rxio/src/sync-state.ts:51](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L51)
 
 实体名
 
@@ -61,7 +61,7 @@ Defined in: [rxio/src/sync-state.ts:51](https://github.com/aiao-io/rxio/blob/167
 entityId: string;
 ```
 
-Defined in: [rxio/src/sync-state.ts:53](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L53)
+Defined in: [rxio/src/sync-state.ts:53](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L53)
 
 被拒实体的主键
 
@@ -73,7 +73,7 @@ Defined in: [rxio/src/sync-state.ts:53](https://github.com/aiao-io/rxio/blob/167
 message: string;
 ```
 
-Defined in: [rxio/src/sync-state.ts:61](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L61)
+Defined in: [rxio/src/sync-state.ts:61](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L61)
 
 远端原始消息
 
@@ -85,7 +85,7 @@ Defined in: [rxio/src/sync-state.ts:61](https://github.com/aiao-io/rxio/blob/167
 namespace: string;
 ```
 
-Defined in: [rxio/src/sync-state.ts:49](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L49)
+Defined in: [rxio/src/sync-state.ts:49](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L49)
 
 实体命名空间
 
@@ -97,7 +97,7 @@ Defined in: [rxio/src/sync-state.ts:49](https://github.com/aiao-io/rxio/blob/167
 op: 'INSERT' | 'UPDATE' | 'DELETE';
 ```
 
-Defined in: [rxio/src/sync-state.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L55)
+Defined in: [rxio/src/sync-state.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L55)
 
 合并后的远端操作（取远端回执，不是单条源变更的类型）
 
@@ -109,6 +109,6 @@ Defined in: [rxio/src/sync-state.ts:55](https://github.com/aiao-io/rxio/blob/167
 reason: 'denied' | 'gone' | 'dependency';
 ```
 
-Defined in: [rxio/src/sync-state.ts:59](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L59)
+Defined in: [rxio/src/sync-state.ts:59](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L59)
 
 归类：`denied` 被 RLS 拒绝；`gone` 行已不存在；`dependency` 依赖的父实体失败

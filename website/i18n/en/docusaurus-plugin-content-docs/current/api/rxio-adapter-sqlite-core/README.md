@@ -70,7 +70,7 @@ await rxdb.connect('wa-sqlite');
   完整性（SHA-256）读到末尾才能确认，失败时已写的内容在同一事务里回滚（`corrupt_archive` / `truncated_archive`）。
 - **空目标**：目标只能是引擎新建空库本来的样子。引擎在每条连接上自动建的对象（例如 sqliteai 内置扩展的表）
   由客户端的 `describeBlankDatabase()` 在一条临时 `:memory:` 连接上描述，只有对象清单与内容都与之完全一致才算空；
-  已有业务数据、只有 RxDB 系统表、或引擎表里写过数据的目标都报 `target_not_empty`。
+  已有业务数据、只有 rxio 系统表、或引擎表里写过数据的目标都报 `target_not_empty`。
 - **中断**：持久化目标先提交一张「恢复进行中」标记表，再在一个事务里写入结构与数据。页面在恢复中途被关后，
   连接与再次恢复都会报 `restore_incomplete`，调用 `adapter.cleanupIncompleteRestore()` 清理后即可重新恢复；
   清理失败时报 `cleanup_pending`。内存目标没有残留，恢复出来的库由下一次 `connect()` 接管。
@@ -312,8 +312,8 @@ await rxdb.connect('wa-sqlite');
 | [resolveLocateFile](/api/rxio-adapter-sqlite-core/functions/resolveLocateFile.md)                                             | 解析 Emscripten `locateFile` 钩子。                                                                                                                   |
 | [restoreSqliteDatabase](/api/rxio-adapter-sqlite-core/functions/restoreSqliteDatabase.md)                                     | 把 [writeSqliteBackup](/api/rxio-adapter-sqlite-core/functions/writeSqliteBackup.md) 产出的归档恢复进一个空的 SQLite 库。                             |
 | [rewriteOpfsProxyWorkerUrl](/api/rxio-adapter-sqlite-core/functions/rewriteOpfsProxyWorkerUrl.md)                             | 把 sqlite3 内置的 OPFS proxy worker URL 重写到用户提供的路径。                                                                                        |
-| [rxio\_adapter\_mutations](/api/rxio-adapter-sqlite-core/functions/rxio_adapter_mutations.md)                                 | -                                                                                                                                                     |
 | [rxDBColumnTypeToSqliteType](/api/rxio-adapter-sqlite-core/functions/rxDBColumnTypeToSqliteType.md)                           | 将 RxDB 属性类型转换为 SQLite 数据类型                                                                                                                |
+| [rxio\_adapter\_mutations](/api/rxio-adapter-sqlite-core/functions/rxio_adapter_mutations.md)                                 | -                                                                                                                                                     |
 | [shouldIgnoreSqliteMessage](/api/rxio-adapter-sqlite-core/functions/shouldIgnoreSqliteMessage.md)                             | 判断 SQLite 输出是否属于已知可忽略噪音（如 OPFS 主线程降级提示）。                                                                                    |
 | [shouldUsePreparedStatementPath](/api/rxio-adapter-sqlite-core/functions/shouldUsePreparedStatementPath.md)                   | 判断是否应当走 prepared statement 路径（而非批量 exec）。                                                                                             |
 | [sqliteStorageLockName](/api/rxio-adapter-sqlite-core/functions/sqliteStorageLockName.md)                                     | 保护同一份 SQLite 持久化库的锁名。                                                                                                                    |

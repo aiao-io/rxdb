@@ -1,6 +1,6 @@
 # rxio-client-generator
 
-RxDB 客户端代码生成器，从实体定义生成 JavaScript 实体入口和 TypeScript 声明。
+rxio 客户端代码生成器，从实体定义生成 JavaScript 实体入口和 TypeScript 声明。
 
 ## 功能
 

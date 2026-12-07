@@ -1,6 +1,6 @@
 # InsertSqlOptions
 
-Defined in: [rxio-adapter-sqlite-core/src/entity/insert\_sql.ts:24](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/entity/insert_sql.ts#L24)
+Defined in: [rxio-adapter-sqlite-core/src/entity/insert\_sql.ts:24](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/entity/insert_sql.ts#L24)
 
 生成插入 SQL 时的选项。
 
@@ -16,7 +16,7 @@ Defined in: [rxio-adapter-sqlite-core/src/entity/insert\_sql.ts:24](https://gith
 clientId?: string;
 ```
 
-Defined in: [rxio/dist/rxio.interface.d.ts:70](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/rxio.interface.d.ts#L70)
+Defined in: [rxio/dist/rxio.interface.d.ts:70](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/rxio.interface.d.ts#L70)
 
 客户端唯一 ID
 
@@ -39,7 +39,7 @@ tab 冲突，pull/push 的"自己消息过滤"会失效，导致本 tab 把自�
 createdAt?: Date;
 ```
 
-Defined in: [rxio/dist/repository/query.interface.d.ts:109](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/query.interface.d.ts#L109)
+Defined in: [rxio/dist/repository/query.interface.d.ts:109](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/query.interface.d.ts#L109)
 
 #### Inherited from
 
@@ -53,7 +53,7 @@ Defined in: [rxio/dist/repository/query.interface.d.ts:109](https://github.com/a
 encryption?: EncryptionContext;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/entity/insert\_sql.ts:26](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/entity/insert_sql.ts#L26)
+Defined in: [rxio-adapter-sqlite-core/src/entity/insert\_sql.ts:26](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/entity/insert_sql.ts#L26)
 
 ---
 
@@ -63,7 +63,7 @@ Defined in: [rxio-adapter-sqlite-core/src/entity/insert\_sql.ts:26](https://gith
 returning?: false;
 ```
 
-Defined in: [rxio/dist/repository/query.interface.d.ts:104](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/query.interface.d.ts#L104)
+Defined in: [rxio/dist/repository/query.interface.d.ts:104](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/query.interface.d.ts#L104)
 
 是否返回数据
 
@@ -79,7 +79,7 @@ Defined in: [rxio/dist/repository/query.interface.d.ts:104](https://github.com/a
 updatedAt?: Date;
 ```
 
-Defined in: [rxio/dist/repository/query.interface.d.ts:108](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/query.interface.d.ts#L108)
+Defined in: [rxio/dist/repository/query.interface.d.ts:108](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/query.interface.d.ts#L108)
 
 自定义更新时间
 
@@ -95,7 +95,7 @@ Defined in: [rxio/dist/repository/query.interface.d.ts:108](https://github.com/a
 useReplace?: boolean;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/entity/insert\_sql.ts:25](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/entity/insert_sql.ts#L25)
+Defined in: [rxio-adapter-sqlite-core/src/entity/insert\_sql.ts:25](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/entity/insert_sql.ts#L25)
 
 ---
 
@@ -105,7 +105,7 @@ Defined in: [rxio-adapter-sqlite-core/src/entity/insert\_sql.ts:25](https://gith
 userId?: string;
 ```
 
-Defined in: [rxio/dist/rxio.interface.d.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/rxio.interface.d.ts#L60)
+Defined in: [rxio/dist/rxio.interface.d.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/rxio.interface.d.ts#L60)
 
 当前登录用户 ID
 

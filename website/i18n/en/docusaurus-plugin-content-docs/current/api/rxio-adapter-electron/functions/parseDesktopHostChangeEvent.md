@@ -4,7 +4,7 @@
 function parseDesktopHostChangeEvent(value): SqliteChangeEvent;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:436](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L436)
+Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts:436](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-host-protocol.d.ts#L436)
 
 校验 host 推送过来的变更事件。
 

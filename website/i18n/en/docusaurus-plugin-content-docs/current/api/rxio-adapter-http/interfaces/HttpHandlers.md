@@ -1,6 +1,6 @@
 # HttpHandlers
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:238](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L238)
+Defined in: [rxio-adapter-http/src/http.interface.ts:238](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L238)
 
 阶段 A 的 handler 集合。
 
@@ -21,7 +21,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:238](https://github.com/aia
 onCreate?: CreateHandler;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:241](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L241)
+Defined in: [rxio-adapter-http/src/http.interface.ts:241](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L241)
 
 ---
 
@@ -31,7 +31,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:241](https://github.com/aia
 onDelete?: DeleteHandler;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:243](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L243)
+Defined in: [rxio-adapter-http/src/http.interface.ts:243](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L243)
 
 ---
 
@@ -41,7 +41,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:243](https://github.com/aia
 onFetchMetadata: FetchMetadataHandler;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:239](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L239)
+Defined in: [rxio-adapter-http/src/http.interface.ts:239](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L239)
 
 ---
 
@@ -51,7 +51,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:239](https://github.com/aia
 onFindByIds: FindByIdsHandler;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:240](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L240)
+Defined in: [rxio-adapter-http/src/http.interface.ts:240](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L240)
 
 ---
 
@@ -61,7 +61,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:240](https://github.com/aia
 onIsTableExisted?: IsTableExistedHandler;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:247](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L247)
+Defined in: [rxio-adapter-http/src/http.interface.ts:247](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L247)
 
 未配置则复用 `onFetchMetadata` 的 `limit: 1` 探测
 
@@ -73,7 +73,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:247](https://github.com/aia
 onUpdate?: UpdateHandler;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:242](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L242)
+Defined in: [rxio-adapter-http/src/http.interface.ts:242](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L242)
 
 ---
 
@@ -83,6 +83,6 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:242](https://github.com/aia
 onVersion?: VersionHandler;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:245](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L245)
+Defined in: [rxio-adapter-http/src/http.interface.ts:245](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L245)
 
 未配置则 `version()` 抛 unsupported，**不得**回落到本包 `package.json` 的版本号

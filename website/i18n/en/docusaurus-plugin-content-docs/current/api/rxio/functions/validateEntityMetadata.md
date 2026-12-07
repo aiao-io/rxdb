@@ -9,7 +9,7 @@ function validateEntityMetadata(
 ): readonly EntityMetadataValidationError[];
 ```
 
-Defined in: [rxio/src/entity/metadata-validate.ts:932](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata-validate.ts#L932)
+Defined in: [rxio/src/entity/metadata-validate.ts:932](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata-validate.ts#L932)
 
 校验单个实体的元数据声明，返回按 `namespace/entity/field/rule` 排序的全部违规。
 

@@ -1,6 +1,6 @@
 # SchemaManager
 
-Defined in: [rxio/src/schema/SchemaManager.ts:51](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/schema/SchemaManager.ts#L51)
+Defined in: [rxio/src/schema/SchemaManager.ts:51](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/schema/SchemaManager.ts#L51)
 
 SchemaManager 实现。
 
@@ -12,7 +12,7 @@ SchemaManager 实现。
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [rxio/src/schema/SchemaManager.ts:78](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/schema/SchemaManager.ts#L78)
+Defined in: [rxio/src/schema/SchemaManager.ts:78](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/schema/SchemaManager.ts#L78)
 
 ## Accessors
 
@@ -24,7 +24,7 @@ Defined in: [rxio/src/schema/SchemaManager.ts:78](https://github.com/aiao-io/rxi
 get generatedEntities(): readonly EntityType[];
 ```
 
-Defined in: [rxio/src/schema/SchemaManager.ts:74](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/schema/SchemaManager.ts#L74)
+Defined in: [rxio/src/schema/SchemaManager.ts:74](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/schema/SchemaManager.ts#L74)
 
 本实例 `init()` 时生成的实体类：仓储 `entityGenerator` 的产物与多对多中间表（US-313）
 
@@ -45,7 +45,7 @@ readonly [`EntityType`](/api/rxio/type-aliases/EntityType.md)[]
 findMappedRelation(meta, relation): FindMappedRelationResult<EntityRelationMetadata>;
 ```
 
-Defined in: [rxio/src/schema/SchemaManager.ts:241](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/schema/SchemaManager.ts#L241)
+Defined in: [rxio/src/schema/SchemaManager.ts:241](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/schema/SchemaManager.ts#L241)
 
 查找当前关系属性的映射关系
 
@@ -70,7 +70,7 @@ getEntityMetadata(name, namespace):
   | undefined;
 ```
 
-Defined in: [rxio/src/schema/SchemaManager.ts:360](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/schema/SchemaManager.ts#L360)
+Defined in: [rxio/src/schema/SchemaManager.ts:360](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/schema/SchemaManager.ts#L360)
 
 获取实体元数据
 
@@ -96,7 +96,7 @@ getEntityMetadataByTableName(tableName, namespace):
   | undefined;
 ```
 
-Defined in: [rxio/src/schema/SchemaManager.ts:388](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/schema/SchemaManager.ts#L388)
+Defined in: [rxio/src/schema/SchemaManager.ts:388](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/schema/SchemaManager.ts#L388)
 
 通过 tableName 获取实体元数据
 
@@ -120,7 +120,7 @@ Defined in: [rxio/src/schema/SchemaManager.ts:388](https://github.com/aiao-io/rx
 getEntityType<T>(name, namespace): T | undefined;
 ```
 
-Defined in: [rxio/src/schema/SchemaManager.ts:368](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/schema/SchemaManager.ts#L368)
+Defined in: [rxio/src/schema/SchemaManager.ts:368](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/schema/SchemaManager.ts#L368)
 
 获取实体元数据
 
@@ -149,7 +149,7 @@ Defined in: [rxio/src/schema/SchemaManager.ts:368](https://github.com/aiao-io/rx
 getEntityTypeByTableName<T>(tableName, namespace): T | undefined;
 ```
 
-Defined in: [rxio/src/schema/SchemaManager.ts:378](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/schema/SchemaManager.ts#L378)
+Defined in: [rxio/src/schema/SchemaManager.ts:378](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/schema/SchemaManager.ts#L378)
 
 通过 tableName 获取实体类型
 
@@ -178,7 +178,7 @@ Defined in: [rxio/src/schema/SchemaManager.ts:378](https://github.com/aiao-io/rx
 getFieldRelations(metadata, field): GetFieldRelationsResult;
 ```
 
-Defined in: [rxio/src/schema/SchemaManager.ts:278](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/schema/SchemaManager.ts#L278)
+Defined in: [rxio/src/schema/SchemaManager.ts:278](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/schema/SchemaManager.ts#L278)
 
 通过查询条件的字段找出关系数组
 
@@ -201,7 +201,7 @@ Defined in: [rxio/src/schema/SchemaManager.ts:278](https://github.com/aiao-io/rx
 init(): void;
 ```
 
-Defined in: [rxio/src/schema/SchemaManager.ts:104](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/schema/SchemaManager.ts#L104)
+Defined in: [rxio/src/schema/SchemaManager.ts:104](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/schema/SchemaManager.ts#L104)
 
 注册全部实体元数据，并把缺失的系统表补进 `config.entities`。
 
@@ -237,7 +237,7 @@ Defined in: [rxio/src/schema/SchemaManager.ts:104](https://github.com/aiao-io/rx
 isJunctionEntity(target): boolean;
 ```
 
-Defined in: [rxio/src/schema/SchemaManager.ts:320](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/schema/SchemaManager.ts#L320)
+Defined in: [rxio/src/schema/SchemaManager.ts:320](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/schema/SchemaManager.ts#L320)
 
 是不是本实例为多对多关系生成的中间表（US-228）
 
@@ -261,7 +261,7 @@ Defined in: [rxio/src/schema/SchemaManager.ts:320](https://github.com/aiao-io/rx
 isReferenced(target): boolean;
 ```
 
-Defined in: [rxio/src/schema/SchemaManager.ts:348](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/schema/SchemaManager.ts#L348)
+Defined in: [rxio/src/schema/SchemaManager.ts:348](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/schema/SchemaManager.ts#L348)
 
 有没有实体用外键引用它（US-318）
 
@@ -292,7 +292,7 @@ junctionEndpointsOf(target):
   | undefined;
 ```
 
-Defined in: [rxio/src/schema/SchemaManager.ts:333](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/schema/SchemaManager.ts#L333)
+Defined in: [rxio/src/schema/SchemaManager.ts:333](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/schema/SchemaManager.ts#L333)
 
 中间表的两端（US-228）
 

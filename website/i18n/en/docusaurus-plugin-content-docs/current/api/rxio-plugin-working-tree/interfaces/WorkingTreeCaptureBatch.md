@@ -1,6 +1,6 @@
 # WorkingTreeCaptureBatch
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:295](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L295)
+Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:295](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L295)
 
 一批变更共用的捕获上下文
 
@@ -27,7 +27,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:295](h
 flush(): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:315](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L315)
+Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:315](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L315)
 
 把本批攒下的 `workingTreeRevision` / `entryCount` 一次写回状态行
 
@@ -48,7 +48,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:315](h
 portFor(key): WorkingTreeCapturePort;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:306](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L306)
+Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:306](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L306)
 
 为这一批里的**一条**变更造端口
 

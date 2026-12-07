@@ -1,6 +1,6 @@
 # DurationFormat
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:112](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L112)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:112](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L112)
 
 时长。必须声明单位。
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:112](https://github.co
 kind: 'duration';
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:113](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L113)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:113](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L113)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:113](https://github.co
 max?: number;
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:116](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L116)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:116](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L116)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:116](https://github.co
 min?: number;
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:115](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L115)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:115](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L115)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:115](https://github.co
 step?: number;
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:117](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L117)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:117](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L117)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:117](https://github.co
 unit: 'd' | 'h' | 'min' | 'ms' | 's';
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:114](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L114)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:114](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L114)

@@ -1,6 +1,6 @@
 # BulkWriteGateRequest
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L43)
+Defined in: [rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L43)
 
 一次批量写的判定输入
 
@@ -19,7 +19,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts:43](ht
 readonly capabilityEnabled: boolean;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts:54](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L54)
+Defined in: [rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts:54](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L54)
 
 这个数据库启用提交能力了吗
 
@@ -31,7 +31,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts:54](ht
 readonly entityName: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L45)
+Defined in: [rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L45)
 
 被写的实体名；出现在拒绝信息里
 
@@ -43,7 +43,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts:45](ht
 readonly operation: InterceptedBulkWrite;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L48)
+Defined in: [rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L48)
 
 调的是哪个方法
 
@@ -55,6 +55,6 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts:48](ht
 readonly targetClass: "system" | "versioned" | "untracked";
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts:51](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L51)
+Defined in: [rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts:51](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/bulk-write-gate.ts#L51)
 
 该实体所属的表类别

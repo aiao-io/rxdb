@@ -4,7 +4,7 @@
 function MenuTree(props): ReactElement;
 ```
 
-Defined in: [layout/menu-tree.tsx:136](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/layout/menu-tree.tsx#L136)
+Defined in: [layout/menu-tree.tsx:136](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/layout/menu-tree.tsx#L136)
 
 侧栏菜单树：分组可折叠（手风琴由偏好控制），当前页高亮，折叠为图标轨时压平。
 

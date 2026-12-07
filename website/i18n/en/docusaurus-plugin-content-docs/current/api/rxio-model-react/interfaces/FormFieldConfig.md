@@ -1,6 +1,6 @@
 # FormFieldConfig
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:10](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L10)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:10](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L10)
 
 表单字段配置
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:10](https://github.com/
 displayName: string;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:14](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L14)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:14](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L14)
 
 显示名称
 
@@ -24,7 +24,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:14](https://github.com/
 encrypted?: boolean;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:38](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L38)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:38](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L38)
 
 是否为加密列
 
@@ -36,7 +36,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:38](https://github.com/
 enumValues?: readonly string[];
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:26](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L26)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:26](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L26)
 
 枚举类型的可选值
 
@@ -48,7 +48,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:26](https://github.com/
 field: string;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L12)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:12](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L12)
 
 字段名
 
@@ -60,7 +60,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:12](https://github.com/
 format?: FieldFormat;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L34)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L34)
 
 字段语义标注（只影响展示与控件选择，不改变运行时值类型）
 
@@ -72,7 +72,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:34](https://github.com/
 helpText?: string;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L46)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:46](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L46)
 
 帮助文本
 
@@ -84,7 +84,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:46](https://github.com/
 hidden?: boolean;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L40)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:40](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L40)
 
 是否隐藏
 
@@ -96,7 +96,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:40](https://github.com/
 keyValueSchema?: Record<string, KeyValueSchemaEntry>;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L28)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L28)
 
 键值类型字段的 Schema
 
@@ -108,7 +108,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:28](https://github.com/
 nullable?: boolean;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L20)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L20)
 
 是否可为空
 
@@ -120,7 +120,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:20](https://github.com/
 options?: Readonly<Record<string, FieldOptionDisplay>>;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:36](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L36)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:36](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L36)
 
 枚举/多选值的展示元数据（label / color / disabled）
 
@@ -132,7 +132,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:36](https://github.com/
 order?: number;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L42)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L42)
 
 排序权重
 
@@ -144,7 +144,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:42](https://github.com/
 placeholder?: string;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L44)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L44)
 
 占位提示
 
@@ -156,7 +156,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:44](https://github.com/
 readonly?: boolean;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:18](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L18)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:18](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L18)
 
 是否只读
 
@@ -168,7 +168,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:18](https://github.com/
 relatedEntityName?: string;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L30)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L30)
 
 关系字段关联的实体名
 
@@ -180,7 +180,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:30](https://github.com/
 relatedNamespace?: string;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L32)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L32)
 
 关系字段关联实体的命名空间
 
@@ -192,7 +192,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:32](https://github.com/
 required?: boolean;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L22)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L22)
 
 是否必填
 
@@ -204,7 +204,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:22](https://github.com/
 span?: 1 | 2;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L48)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L48)
 
 占据的栅格列数（1 或 2）
 
@@ -216,7 +216,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:48](https://github.com/
 type: EntityFieldType;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:16](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L16)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:16](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L16)
 
 字段类型
 
@@ -228,6 +228,6 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:16](https://github.com/
 unique?: boolean;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:24](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L24)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:24](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L24)
 
 是否唯一

@@ -4,7 +4,7 @@
 function assertSwitchBranchPreconditions(executor, options?): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/switch-branch-options.ts:85](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/switch-branch-options.ts#L85)
+Defined in: [rxio-plugin-working-tree/src/working-tree/switch-branch-options.ts:85](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/switch-branch-options.ts#L85)
 
 校验调用方**显式提出**的那些前置条件（FR-017、FR-020）。
 

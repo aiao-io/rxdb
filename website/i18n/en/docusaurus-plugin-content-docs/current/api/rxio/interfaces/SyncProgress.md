@@ -1,6 +1,6 @@
 # SyncProgress
 
-Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:19](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/VersionManager.interface.ts#L19)
+Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:19](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/VersionManager.interface.ts#L19)
 
 同步进度信号
 
@@ -28,7 +28,7 @@ Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:19](https://gith
 historyInvalidated: boolean;
 ```
 
-Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/VersionManager.interface.ts#L32)
+Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/VersionManager.interface.ts#L32)
 
 是否有远端变更改写了本地实体数据
 
@@ -42,7 +42,7 @@ Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:32](https://gith
 persistedProgress: boolean;
 ```
 
-Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/VersionManager.interface.ts#L25)
+Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:25](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/VersionManager.interface.ts#L25)
 
 是否已有写入落库（水位线推进 / `remoteId` 回填 / 变更应用，任意一项）
 

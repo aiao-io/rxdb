@@ -1,6 +1,6 @@
 # BoardDeletePlan
 
-Defined in: [rxio-plugin-board/src/delete-service.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/delete-service.ts#L44)
+Defined in: [rxio-plugin-board/src/delete-service.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/delete-service.ts#L44)
 
 板删除清单。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-board/src/delete-service.ts:44](https://github.com/aiao
 readonly boardId: `${string}-${string}-${string}-${string}-${string}`;
 ```
 
-Defined in: [rxio-plugin-board/src/delete-service.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/delete-service.ts#L46)
+Defined in: [rxio-plugin-board/src/delete-service.ts:46](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/delete-service.ts#L46)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-plugin-board/src/delete-service.ts:46](https://github.com/aiao
 readonly boardLabelIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [rxio-plugin-board/src/delete-service.ts:51](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/delete-service.ts#L51)
+Defined in: [rxio-plugin-board/src/delete-service.ts:51](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/delete-service.ts#L51)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio-plugin-board/src/delete-service.ts:51](https://github.com/aiao
 readonly boardTitle: string;
 ```
 
-Defined in: [rxio-plugin-board/src/delete-service.ts:47](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/delete-service.ts#L47)
+Defined in: [rxio-plugin-board/src/delete-service.ts:47](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/delete-service.ts#L47)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rxio-plugin-board/src/delete-service.ts:47](https://github.com/aiao
 readonly columnIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [rxio-plugin-board/src/delete-service.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/delete-service.ts#L48)
+Defined in: [rxio-plugin-board/src/delete-service.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/delete-service.ts#L48)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [rxio-plugin-board/src/delete-service.ts:48](https://github.com/aiao
 readonly kind: "board";
 ```
 
-Defined in: [rxio-plugin-board/src/delete-service.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/delete-service.ts#L45)
+Defined in: [rxio-plugin-board/src/delete-service.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/delete-service.ts#L45)
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: [rxio-plugin-board/src/delete-service.ts:45](https://github.com/aiao
 readonly taskIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [rxio-plugin-board/src/delete-service.ts:49](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/delete-service.ts#L49)
+Defined in: [rxio-plugin-board/src/delete-service.ts:49](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/delete-service.ts#L49)
 
 ---
 
@@ -72,4 +72,4 @@ Defined in: [rxio-plugin-board/src/delete-service.ts:49](https://github.com/aiao
 readonly taskLabelIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [rxio-plugin-board/src/delete-service.ts:50](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/delete-service.ts#L50)
+Defined in: [rxio-plugin-board/src/delete-service.ts:50](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/delete-service.ts#L50)

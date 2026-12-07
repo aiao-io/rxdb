@@ -1,6 +1,6 @@
 # WaSqliteEmscriptenModule
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:171](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L171)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:171](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L171)
 
 wa-sqlite Emscripten 模块中由 adapter 与 VFS 直接使用的字段。
 
@@ -16,7 +16,7 @@ wa-sqlite Emscripten 模块中由 adapter 与 VFS 直接使用的字段。
 readonly HEAP32: Int32Array;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:172](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L172)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:172](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L172)
 
 ---
 
@@ -26,7 +26,7 @@ Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:172](https:/
 readonly HEAPU8: Uint8Array<ArrayBuffer>;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:173](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L173)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:173](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L173)
 
 ## Methods
 
@@ -36,7 +36,7 @@ Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:173](https:/
 _sqlite3_next_stmt(database, statement): number;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:174](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L174)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:174](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L174)
 
 #### Parameters
 
@@ -61,7 +61,7 @@ setValue(
 ): void;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:177](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L177)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:177](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L177)
 
 #### Parameters
 
@@ -87,7 +87,7 @@ stringToUTF8(
 ): void;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:176](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L176)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:176](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L176)
 
 #### Parameters
 
@@ -109,7 +109,7 @@ Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:176](https:/
 UTF8ToString(pointer): string;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:175](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L175)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:175](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L175)
 
 #### Parameters
 

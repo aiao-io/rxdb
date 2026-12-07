@@ -1,6 +1,6 @@
 # P2PFilesProtocolOptions
 
-Defined in: [rxio-plugin-p2p/src/files-protocol.ts:38](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/files-protocol.ts#L38)
+Defined in: [rxio-plugin-p2p/src/files-protocol.ts:38](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/files-protocol.ts#L38)
 
 files 协议的供块选项；两项都提供时本端才供块。
 
@@ -12,7 +12,7 @@ files 协议的供块选项；两项都提供时本端才供块。
 readonly authorize?: (context) => void | Promise<void>;
 ```
 
-Defined in: [rxio-plugin-p2p/src/files-protocol.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/files-protocol.ts#L42)
+Defined in: [rxio-plugin-p2p/src/files-protocol.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/files-protocol.ts#L42)
 
 在查找、读取本地文件之前校验这次请求；抛错即以 `unauthorized` 拒绝，错误文本原样告诉对端。
 
@@ -34,7 +34,7 @@ Defined in: [rxio-plugin-p2p/src/files-protocol.ts:42](https://github.com/aiao-i
 readonly contents?: P2PContentLookup;
 ```
 
-Defined in: [rxio-plugin-p2p/src/files-protocol.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/files-protocol.ts#L40)
+Defined in: [rxio-plugin-p2p/src/files-protocol.ts:40](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/files-protocol.ts#L40)
 
 本端持有的内容表。
 
@@ -46,6 +46,6 @@ Defined in: [rxio-plugin-p2p/src/files-protocol.ts:40](https://github.com/aiao-i
 readonly maxConcurrentRequests?: number;
 ```
 
-Defined in: [rxio-plugin-p2p/src/files-protocol.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/files-protocol.ts#L44)
+Defined in: [rxio-plugin-p2p/src/files-protocol.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/files-protocol.ts#L44)
 
 同时读盘并发送的入站请求数，1～32，缺省 8。

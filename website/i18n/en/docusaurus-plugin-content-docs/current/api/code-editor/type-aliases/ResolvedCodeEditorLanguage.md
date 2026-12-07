@@ -15,7 +15,7 @@ type ResolvedCodeEditorLanguage =
     };
 ```
 
-Defined in: [language-resolution.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/language-resolution.ts#L31)
+Defined in: [language-resolution.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/language-resolution.ts#L31)
 
 一次语言解析的结果。
 

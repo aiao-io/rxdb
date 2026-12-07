@@ -1,6 +1,6 @@
 # RxDBPluginWorkingTree
 
-Defined in: [rxio-plugin-working-tree/src/plugin.ts:221](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/plugin.ts#L221)
+Defined in: [rxio-plugin-working-tree/src/plugin.ts:221](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/plugin.ts#L221)
 
 把工作树与提交历史装到单个 RxDB 实例上的插件生命周期对象。
 
@@ -27,7 +27,7 @@ Defined in: [rxio-plugin-working-tree/src/plugin.ts:221](https://github.com/aiao
 new RxDBPluginWorkingTree(rxdb, options?): RxDBPluginWorkingTree;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/plugin.ts:265](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/plugin.ts#L265)
+Defined in: [rxio-plugin-working-tree/src/plugin.ts:265](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/plugin.ts#L265)
 
 建插件对象，并把 `rxdb.workingTree` 挂上去。
 
@@ -66,7 +66,7 @@ Defined in: [rxio-plugin-working-tree/src/plugin.ts:265](https://github.com/aiao
 readonly instanceLifecycle: object;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/plugin.ts:232](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/plugin.ts#L232)
+Defined in: [rxio-plugin-working-tree/src/plugin.ts:232](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/plugin.ts#L232)
 
 认领锁跨连接保留，实例销毁时等本地事务退出后归还。
 
@@ -102,7 +102,7 @@ stop: () => void;
 readonly lifecycle: "scoped";
 ```
 
-Defined in: [rxio-plugin-working-tree/src/plugin.ts:229](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/plugin.ts#L229)
+Defined in: [rxio-plugin-working-tree/src/plugin.ts:229](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/plugin.ts#L229)
 
 已迁移到作用域拆卸，宿主不再调用 `destroy()`。
 
@@ -118,7 +118,7 @@ Defined in: [rxio-plugin-working-tree/src/plugin.ts:229](https://github.com/aiao
 readonly name: "workingTree" = WORKING_TREE_CAPABILITY;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/plugin.ts:238](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/plugin.ts#L238)
+Defined in: [rxio-plugin-working-tree/src/plugin.ts:238](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/plugin.ts#L238)
 
 RxDB 插件唯一名称。
 
@@ -134,7 +134,7 @@ RxDB 插件唯一名称。
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [rxio/dist/rxio-plugin.d.ts:183](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/rxio-plugin.d.ts#L183)
+Defined in: [rxio/dist/rxio-plugin.d.ts:183](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/rxio-plugin.d.ts#L183)
 
 #### Inherited from
 
@@ -148,7 +148,7 @@ Defined in: [rxio/dist/rxio-plugin.d.ts:183](https://github.com/aiao-io/rxio/blo
 readonly system: RxDBSystemContribution;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/plugin.ts:241](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/plugin.ts#L241)
+Defined in: [rxio-plugin-working-tree/src/plugin.ts:241](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/plugin.ts#L241)
 
 系统层贡献；宿主在 `use()` 里**同步读**这个字段，见 [RxDBSystemContribution](/api/rxio/interfaces/RxDBSystemContribution.md)。
 
@@ -164,7 +164,7 @@ Defined in: [rxio-plugin-working-tree/src/plugin.ts:241](https://github.com/aiao
 install(scope): void;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/plugin.ts:299](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/plugin.ts#L299)
+Defined in: [rxio-plugin-working-tree/src/plugin.ts:299](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/plugin.ts#L299)
 
 只登记一件事：跨连接的能力启用通知（FR-037）。
 

@@ -4,7 +4,7 @@
 function useCount<T>(EntityType, options): RxDBResource<number>;
 ```
 
-Defined in: [rxio-react/src/hooks.ts:266](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-react/src/hooks.ts#L266)
+Defined in: [rxio-react/src/hooks.ts:266](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-react/src/hooks.ts#L266)
 
 统计匹配实体数量。
 

@@ -1,6 +1,6 @@
 # ~~Interface: EntityFieldConfig~~
 
-Defined in: [rxio/src/entity/entity-field.utils.ts:57](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-field.utils.ts#L57)
+Defined in: [rxio/src/entity/entity-field.utils.ts:57](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-field.utils.ts#L57)
 
 ## Deprecated
 
@@ -15,7 +15,7 @@ Defined in: [rxio/src/entity/entity-field.utils.ts:57](https://github.com/aiao-i
 displayName: string;
 ```
 
-Defined in: [rxio/src/entity/entity-field.utils.ts:59](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-field.utils.ts#L59)
+Defined in: [rxio/src/entity/entity-field.utils.ts:59](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-field.utils.ts#L59)
 
 ---
 
@@ -25,7 +25,7 @@ Defined in: [rxio/src/entity/entity-field.utils.ts:59](https://github.com/aiao-i
 enumValues?: readonly string[];
 ```
 
-Defined in: [rxio/src/entity/entity-field.utils.ts:65](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-field.utils.ts#L65)
+Defined in: [rxio/src/entity/entity-field.utils.ts:65](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-field.utils.ts#L65)
 
 ---
 
@@ -35,7 +35,7 @@ Defined in: [rxio/src/entity/entity-field.utils.ts:65](https://github.com/aiao-i
 field: string;
 ```
 
-Defined in: [rxio/src/entity/entity-field.utils.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-field.utils.ts#L58)
+Defined in: [rxio/src/entity/entity-field.utils.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-field.utils.ts#L58)
 
 ---
 
@@ -45,7 +45,7 @@ Defined in: [rxio/src/entity/entity-field.utils.ts:58](https://github.com/aiao-i
 keyValueSchema?: Record<string, KeyValueSchemaEntry>;
 ```
 
-Defined in: [rxio/src/entity/entity-field.utils.ts:66](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-field.utils.ts#L66)
+Defined in: [rxio/src/entity/entity-field.utils.ts:66](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-field.utils.ts#L66)
 
 ---
 
@@ -55,7 +55,7 @@ Defined in: [rxio/src/entity/entity-field.utils.ts:66](https://github.com/aiao-i
 nullable?: boolean;
 ```
 
-Defined in: [rxio/src/entity/entity-field.utils.ts:62](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-field.utils.ts#L62)
+Defined in: [rxio/src/entity/entity-field.utils.ts:62](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-field.utils.ts#L62)
 
 ---
 
@@ -65,7 +65,7 @@ Defined in: [rxio/src/entity/entity-field.utils.ts:62](https://github.com/aiao-i
 readonly?: boolean;
 ```
 
-Defined in: [rxio/src/entity/entity-field.utils.ts:61](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-field.utils.ts#L61)
+Defined in: [rxio/src/entity/entity-field.utils.ts:61](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-field.utils.ts#L61)
 
 ---
 
@@ -75,7 +75,7 @@ Defined in: [rxio/src/entity/entity-field.utils.ts:61](https://github.com/aiao-i
 relatedEntityName?: string;
 ```
 
-Defined in: [rxio/src/entity/entity-field.utils.ts:67](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-field.utils.ts#L67)
+Defined in: [rxio/src/entity/entity-field.utils.ts:67](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-field.utils.ts#L67)
 
 ---
 
@@ -85,7 +85,7 @@ Defined in: [rxio/src/entity/entity-field.utils.ts:67](https://github.com/aiao-i
 relatedNamespace?: string;
 ```
 
-Defined in: [rxio/src/entity/entity-field.utils.ts:68](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-field.utils.ts#L68)
+Defined in: [rxio/src/entity/entity-field.utils.ts:68](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-field.utils.ts#L68)
 
 ---
 
@@ -95,7 +95,7 @@ Defined in: [rxio/src/entity/entity-field.utils.ts:68](https://github.com/aiao-i
 required?: boolean;
 ```
 
-Defined in: [rxio/src/entity/entity-field.utils.ts:63](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-field.utils.ts#L63)
+Defined in: [rxio/src/entity/entity-field.utils.ts:63](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-field.utils.ts#L63)
 
 ---
 
@@ -105,7 +105,7 @@ Defined in: [rxio/src/entity/entity-field.utils.ts:63](https://github.com/aiao-i
 type: EntityFieldType;
 ```
 
-Defined in: [rxio/src/entity/entity-field.utils.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-field.utils.ts#L60)
+Defined in: [rxio/src/entity/entity-field.utils.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-field.utils.ts#L60)
 
 ---
 
@@ -115,4 +115,4 @@ Defined in: [rxio/src/entity/entity-field.utils.ts:60](https://github.com/aiao-i
 unique?: boolean;
 ```
 
-Defined in: [rxio/src/entity/entity-field.utils.ts:64](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-field.utils.ts#L64)
+Defined in: [rxio/src/entity/entity-field.utils.ts:64](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-field.utils.ts#L64)

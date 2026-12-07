@@ -4,7 +4,7 @@
 function resolveSingleActiveBranch(executor, host): Promise<RxDBBranch>;
 ```
 
-Defined in: [rxio/src/system/active-branch-guard.ts:351](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/active-branch-guard.ts#L351)
+Defined in: [rxio/src/system/active-branch-guard.ts:351](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/active-branch-guard.ts#L351)
 
 **只给首次启用迁移用**：读出唯一的 active 分支，零 active 时恢复到 `main`。
 

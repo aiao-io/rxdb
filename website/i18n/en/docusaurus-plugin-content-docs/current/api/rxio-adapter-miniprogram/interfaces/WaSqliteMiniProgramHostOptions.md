@@ -1,6 +1,6 @@
 # WaSqliteMiniProgramHostOptions
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:238](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L238)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:238](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L238)
 
 以平台无关的 [MiniProgramHost](/api/rxio-adapter-miniprogram/interfaces/MiniProgramHost.md) 注入宿主的 adapter 配置。
 
@@ -16,7 +16,7 @@ Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:238](https:/
 cacheSizeKb?: number;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:215](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L215)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:215](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L215)
 
 SQLite 页缓存，单位 KB。
 
@@ -32,7 +32,7 @@ SQLite 页缓存，单位 KB。
 databaseRoot?: string;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:213](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L213)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:213](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L213)
 
 数据库文件目录。默认 `${host.userDataPath}/rxdb-wa-sqlite`（微信为 `wx.env.USER_DATA_PATH`）。
 
@@ -48,7 +48,7 @@ Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:213](https:/
 host: MiniProgramHost;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:240](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L240)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:240](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L240)
 
 平台无关的小程序宿主。
 
@@ -60,7 +60,7 @@ Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:240](https:/
 moduleFactory: WaSqliteModuleFactory;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:207](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L207)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:207](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L207)
 
 同步 wa-sqlite 模块工厂，取自 `loadSubframeModuleFactory()`。
 
@@ -76,7 +76,7 @@ Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:207](https:/
 repositories?: Record<string, WaSqliteMiniProgramRepositoryConstructor<RepositoryBase<AnyEntityType>>>;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:217](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L217)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:217](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L217)
 
 覆盖默认仓库实现。
 
@@ -92,7 +92,7 @@ Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:217](https:/
 wasmPath?: string;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:211](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L211)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:211](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L211)
 
 代码包内 wasm 路径。小程序 WASM 运行时不接受 URL 或 ArrayBuffer。
 
@@ -108,7 +108,7 @@ Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:211](https:/
 wasmRuntime: MiniProgramWasmRuntime;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:209](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L209)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:209](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L209)
 
 小程序 WASM 运行时，微信为全局 `WXWebAssembly`，抖音为 `TTWebAssembly`。
 
@@ -124,6 +124,6 @@ Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:209](https:/
 wechat?: undefined;
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:242](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L242)
+Defined in: [rxio-adapter-miniprogram/src/mini-program.interface.ts:242](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/mini-program.interface.ts#L242)
 
 与 `host` 互斥。

@@ -1,6 +1,6 @@
 # RxDBEntityChangeDirective
 
-Defined in: [rxio-angular/src/rxio-change-detector.directive.ts:61](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/rxio-change-detector.directive.ts#L61)
+Defined in: [rxio-angular/src/rxio-change-detector.directive.ts:61](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/rxio-change-detector.directive.ts#L61)
 
 RxDB 实体变化指令
 如果你使用了 `changeDetection: ChangeDetectionStrategy.OnPush`
@@ -35,7 +35,7 @@ RxDB 实体变化指令
 new RxDBEntityChangeDirective(): RxDBEntityChangeDirective;
 ```
 
-Defined in: [rxio-angular/src/rxio-change-detector.directive.ts:92](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/rxio-change-detector.directive.ts#L92)
+Defined in: [rxio-angular/src/rxio-change-detector.directive.ts:92](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/rxio-change-detector.directive.ts#L92)
 
 #### Returns
 
@@ -49,7 +49,7 @@ Defined in: [rxio-angular/src/rxio-change-detector.directive.ts:92](https://gith
 readonly auditTime: InputSignal<number>;
 ```
 
-Defined in: [rxio-angular/src/rxio-change-detector.directive.ts:90](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/rxio-change-detector.directive.ts#L90)
+Defined in: [rxio-angular/src/rxio-change-detector.directive.ts:90](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/rxio-change-detector.directive.ts#L90)
 
 采样窗口，**单位毫秒**。默认 `0` 表示不采样。
 
@@ -68,7 +68,7 @@ Defined in: [rxio-angular/src/rxio-change-detector.directive.ts:90](https://gith
 readonly debounceTime: InputSignal<number>;
 ```
 
-Defined in: [rxio-angular/src/rxio-change-detector.directive.ts:79](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/rxio-change-detector.directive.ts#L79)
+Defined in: [rxio-angular/src/rxio-change-detector.directive.ts:79](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/rxio-change-detector.directive.ts#L79)
 
 防抖窗口，**单位毫秒**。默认 `0` 表示不防抖（每次 patch 都同步触发一次变更检测）。
 
@@ -87,6 +87,6 @@ Defined in: [rxio-angular/src/rxio-change-detector.directive.ts:79](https://gith
 readonly rxdbChangeDetector: InputSignal<any>;
 ```
 
-Defined in: [rxio-angular/src/rxio-change-detector.directive.ts:68](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/rxio-change-detector.directive.ts#L68)
+Defined in: [rxio-angular/src/rxio-change-detector.directive.ts:68](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/rxio-change-detector.directive.ts#L68)
 
 要监听的实体实例。为 `undefined` 时不建立订阅（可安全地绑定尚未加载的实体）。

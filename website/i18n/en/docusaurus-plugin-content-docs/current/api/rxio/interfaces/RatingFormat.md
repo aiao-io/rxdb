@@ -1,6 +1,6 @@
 # RatingFormat
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:104](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L104)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:104](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L104)
 
 评分。要求 `min < max` 且 `(max - min) / step` 为整数，保证两个端点都可选。
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:104](https://github.co
 kind: 'rating';
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:105](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L105)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:105](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L105)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:105](https://github.co
 max: number;
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:107](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L107)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:107](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L107)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:107](https://github.co
 min: number;
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:106](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L106)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:106](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L106)
 
 ---
 
@@ -42,4 +42,4 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:106](https://github.co
 step: number;
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:108](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L108)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:108](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L108)

@@ -4,7 +4,7 @@
 function createPanelNegotiation(ports): DevToolsPanelNegotiation;
 ```
 
-Defined in: [v2/negotiation-panel.ts:281](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/negotiation-panel.ts#L281)
+Defined in: [v2/negotiation-panel.ts:281](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/v2/negotiation-panel.ts#L281)
 
 创建 panel 侧协商机。
 

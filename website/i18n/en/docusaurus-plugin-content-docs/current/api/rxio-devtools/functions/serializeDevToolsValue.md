@@ -4,7 +4,7 @@
 function serializeDevToolsValue(value): unknown;
 ```
 
-Defined in: [serializer.ts:215](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/serializer.ts#L215)
+Defined in: [serializer.ts:215](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/serializer.ts#L215)
 
 将运行时值转换为脱离原对象且 JSON 安全的 DevTools wire 值。
 

@@ -4,7 +4,7 @@
 function buildVersionedDomain(entities): VersionedDomain;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/versioned-domain.ts:426](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/versioned-domain.ts#L426)
+Defined in: [rxio-plugin-working-tree/src/working-tree/versioned-domain.ts:426](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/versioned-domain.ts#L426)
 
 从实体登记算出版本化域
 

@@ -1,6 +1,6 @@
 # RxDBSystemBootstrapContext
 
-Defined in: [rxio/src/rxio-plugin-system.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin-system.ts#L35)
+Defined in: [rxio/src/rxio-plugin-system.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin-system.ts#L35)
 
 建表时点可用的上下文
 
@@ -18,6 +18,6 @@ Defined in: [rxio/src/rxio-plugin-system.ts:35](https://github.com/aiao-io/rxio/
 readonly branchIds: readonly string[];
 ```
 
-Defined in: [rxio/src/rxio-plugin-system.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin-system.ts#L37)
+Defined in: [rxio/src/rxio-plugin-system.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin-system.ts#L37)
 
 建表时一并写入的分支 id；新库上恰好一个（`'main'`）

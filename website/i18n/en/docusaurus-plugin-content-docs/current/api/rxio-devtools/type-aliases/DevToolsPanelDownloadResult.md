@@ -16,7 +16,7 @@ type DevToolsPanelDownloadResult =
     };
 ```
 
-Defined in: [v2/panel-endpoint.ts:103](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/v2/panel-endpoint.ts#L103)
+Defined in: [v2/panel-endpoint.ts:103](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/v2/panel-endpoint.ts#L103)
 
 一次下载的结果。
 

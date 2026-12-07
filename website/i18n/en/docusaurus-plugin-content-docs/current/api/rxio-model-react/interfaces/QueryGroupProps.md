@@ -1,6 +1,6 @@
 # QueryGroupProps
 
-Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:137](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L137)
+Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:137](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L137)
 
 [QueryGroup](/api/rxio-model-react/functions/QueryGroup.md) 的 props。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:137]
 allowCollapse?: boolean;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:151](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L151)
+Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:151](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L151)
 
 是否允许展开/收起组，缺省 `true`。
 
@@ -24,7 +24,7 @@ Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:151]
 depth?: number;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:145](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L145)
+Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:145](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L145)
 
 嵌套深度，缺省 `0`。
 
@@ -36,7 +36,7 @@ Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:145]
 dragDropHandler?: QueryDragDropHandler;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:149](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L149)
+Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:149](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L149)
 
 拖拽状态管理器；缺省时不渲染拖拽手柄。
 
@@ -48,7 +48,7 @@ Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:149]
 errors?: ValidationError[];
 ```
 
-Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:143](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L143)
+Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:143](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L143)
 
 校验错误列表。
 
@@ -60,7 +60,7 @@ Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:143]
 fields: FieldMetadata[];
 ```
 
-Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:141](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L141)
+Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:141](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L141)
 
 字段列表。
 
@@ -72,7 +72,7 @@ Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:141]
 group: UIRuleGroup;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:139](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L139)
+Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:139](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L139)
 
 规则组。
 
@@ -84,7 +84,7 @@ Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:139]
 maxDepth?: number;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:147](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L147)
+Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:147](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L147)
 
 最大嵌套层级，缺省 `5`。
 
@@ -96,7 +96,7 @@ Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:147]
 onAddGroup?: (parentId) => void;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:155](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L155)
+Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:155](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L155)
 
 添加子组。
 
@@ -118,7 +118,7 @@ Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:155]
 onAddRule?: (event) => void;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:153](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L153)
+Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:153](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L153)
 
 添加规则。
 
@@ -142,7 +142,7 @@ Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:153]
 onRemoveItem?: (id) => void;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:157](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L157)
+Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:157](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L157)
 
 删除规则或组。
 
@@ -164,7 +164,7 @@ Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:157]
 onUpdateCombinator?: (event) => void;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:161](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L161)
+Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:161](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L161)
 
 更新组合器。
 
@@ -188,7 +188,7 @@ Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:161]
 onUpdateRule?: (event) => void;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:159](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L159)
+Defined in: [rxio-model-react/src/query-builder/query-group/query-group.tsx:159](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/query-group/query-group.tsx#L159)
 
 更新规则。
 

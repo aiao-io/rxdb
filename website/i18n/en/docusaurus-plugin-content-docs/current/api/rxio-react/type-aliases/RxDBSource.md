@@ -8,7 +8,7 @@ sidebar_label: 'RxDBSource⟨T⟩'
 type RxDBSource<T> = T | Promise<T> | (() => T | Promise<T>);
 ```
 
-Defined in: [rxio-react/src/rxio-react.tsx:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-react/src/rxio-react.tsx#L28)
+Defined in: [rxio-react/src/rxio-react.tsx:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-react/src/rxio-react.tsx#L28)
 
 `RxDBProvider` 接受的数据库形态：实例、Promise，或返回二者之一的工厂。
 

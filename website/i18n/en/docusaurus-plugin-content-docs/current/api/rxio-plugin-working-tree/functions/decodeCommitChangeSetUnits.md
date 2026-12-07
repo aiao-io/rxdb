@@ -4,7 +4,7 @@
 function decodeCommitChangeSetUnits(context, rows): readonly CommitChangeUnitContent[];
 ```
 
-Defined in: [rxio-plugin-working-tree/src/commit/commit-codec.ts:287](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/commit/commit-codec.ts#L287)
+Defined in: [rxio-plugin-working-tree/src/commit/commit-codec.ts:287](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/commit/commit-codec.ts#L287)
 
 [decodeCommitChangeSetUnit](/api/rxio-plugin-working-tree/functions/decodeCommitChangeSetUnit.md) 的批量版本，**保持入参顺序**。
 

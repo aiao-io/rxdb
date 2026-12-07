@@ -4,7 +4,7 @@
 function provideAdminShell(shell): EnvironmentProviders;
 ```
 
-Defined in: [rxio-admin-angular/src/context.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/context.ts#L34)
+Defined in: [rxio-admin-angular/src/context.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/context.ts#L34)
 
 提供外壳，并在环境初始化时把外壳绑定到浏览器（快捷键、主题、布局变量、标题），注入器销毁时解除。
 环境初始化早于任何组件的首次渲染，因此不会出现主题闪烁；`attach` 幂等。

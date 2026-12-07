@@ -8,6 +8,6 @@ type PreferenceOptions =
     };
 ```
 
-Defined in: [preferences/schema/types.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/schema/types.ts#L23)
+Defined in: [preferences/schema/types.ts:23](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/preferences/schema/types.ts#L23)
 
 选项：静态列表，或指向运行时来源。

@@ -4,7 +4,7 @@
 type EntityInstance = object;
 ```
 
-Defined in: [rxio-model/src/entity-list/types.ts:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-list/types.ts#L12)
+Defined in: [rxio-model/src/entity-list/types.ts:12](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-list/types.ts#L12)
 
 RxDB 实体实例（用于 CRUD 操作）。
 
@@ -31,7 +31,7 @@ RxDB 实体实例（用于 CRUD 操作）。
 remove(): Promise<void>;
 ```
 
-Defined in: [rxio-model/src/entity-list/types.ts:16](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-list/types.ts#L16)
+Defined in: [rxio-model/src/entity-list/types.ts:16](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-list/types.ts#L16)
 
 #### Returns
 
@@ -45,7 +45,7 @@ Defined in: [rxio-model/src/entity-list/types.ts:16](https://github.com/aiao-io/
 save(): Promise<void>;
 ```
 
-Defined in: [rxio-model/src/entity-list/types.ts:15](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-list/types.ts#L15)
+Defined in: [rxio-model/src/entity-list/types.ts:15](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-list/types.ts#L15)
 
 #### Returns
 

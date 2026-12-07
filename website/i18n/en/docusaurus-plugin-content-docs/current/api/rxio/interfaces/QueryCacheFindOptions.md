@@ -4,7 +4,7 @@ sidebar_label: 'QueryCacheFindOptions⟨T⟩'
 
 # QueryCacheFindOptions`<T>`
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:101](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L101)
+Defined in: [rxio/src/repository/query-cache.interface.ts:101](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L101)
 
 查询选项
 
@@ -22,7 +22,7 @@ Defined in: [rxio/src/repository/query-cache.interface.ts:101](https://github.co
 localCacheFirst?: boolean;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:126](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L126)
+Defined in: [rxio/src/repository/query-cache.interface.ts:126](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L126)
 
 本地缓存优先模式 (Stale-While-Revalidate)
 
@@ -46,7 +46,7 @@ false;
 offlineFallback?: boolean;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:136](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L136)
+Defined in: [rxio/src/repository/query-cache.interface.ts:136](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L136)
 
 离线降级模式
 
@@ -69,7 +69,7 @@ false;
 onRemoteError?: (error) => void;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:115](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L115)
+Defined in: [rxio/src/repository/query-cache.interface.ts:115](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L115)
 
 SWR 模式下**被吞掉的**远端校验失败的上报口。
 
@@ -98,7 +98,7 @@ SWR 模式下**被吞掉的**远端校验失败的上报口。
 onSyncStats?: (stats) => void;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:105](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L105)
+Defined in: [rxio/src/repository/query-cache.interface.ts:105](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L105)
 
 同步完成回调，用于获取性能统计信息
 
@@ -120,6 +120,6 @@ Defined in: [rxio/src/repository/query-cache.interface.ts:105](https://github.co
 where: RuleGroup<InstanceType<T>>;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:103](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L103)
+Defined in: [rxio/src/repository/query-cache.interface.ts:103](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L103)
 
 查询条件

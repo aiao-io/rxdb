@@ -1,6 +1,6 @@
 # EncryptedErrorInit
 
-Defined in: [rxio-adapter-encrypted/src/errors.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/errors.ts#L44)
+Defined in: [rxio-adapter-encrypted/src/errors.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/errors.ts#L44)
 
 所有加密错误共享的结构化上下文。字段均可安全用于错误分诊。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-adapter-encrypted/src/errors.ts:44](https://github.com/aiao-io
 cause?: unknown;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/errors.ts:49](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/errors.ts#L49)
+Defined in: [rxio-adapter-encrypted/src/errors.ts:49](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/errors.ts#L49)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-adapter-encrypted/src/errors.ts:49](https://github.com/aiao-io
 entity?: string;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/errors.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/errors.ts#L46)
+Defined in: [rxio-adapter-encrypted/src/errors.ts:46](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/errors.ts#L46)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio-adapter-encrypted/src/errors.ts:46](https://github.com/aiao-io
 hint?: string;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/errors.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/errors.ts#L48)
+Defined in: [rxio-adapter-encrypted/src/errors.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/errors.ts#L48)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rxio-adapter-encrypted/src/errors.ts:48](https://github.com/aiao-io
 message?: string;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/errors.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/errors.ts#L45)
+Defined in: [rxio-adapter-encrypted/src/errors.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/errors.ts#L45)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [rxio-adapter-encrypted/src/errors.ts:45](https://github.com/aiao-io
 property?: string;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/errors.ts:47](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/errors.ts#L47)
+Defined in: [rxio-adapter-encrypted/src/errors.ts:47](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/errors.ts#L47)

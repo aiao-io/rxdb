@@ -1,6 +1,6 @@
 # AdminPreferencesDrawerComponent
 
-Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L22)
+Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L22)
 
 偏好抽屉：由 schema 驱动的五个页签，页脚提供重置 / 复制 / 导入配置。
 以原生模态 `<dialog>` 呈现，焦点陷阱、Esc 与背景惰性由浏览器负责。
@@ -13,7 +13,7 @@ Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:
 new AdminPreferencesDrawerComponent(): AdminPreferencesDrawerComponent;
 ```
 
-Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:36](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L36)
+Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:36](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L36)
 
 #### Returns
 
@@ -27,7 +27,7 @@ Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:
 protected readonly active: WritableSignal<PreferenceTab>;
 ```
 
-Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L30)
+Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L30)
 
 ---
 
@@ -37,7 +37,7 @@ Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:
 protected readonly copyState: WritableSignal<"copy" | "copied" | "copyFailed">;
 ```
 
-Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L32)
+Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L32)
 
 ---
 
@@ -47,7 +47,7 @@ Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:
 protected readonly current: Signal<DrawerTab>;
 ```
 
-Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:33](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L33)
+Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:33](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L33)
 
 ---
 
@@ -57,7 +57,7 @@ Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:
 protected readonly hasDiff: Signal<boolean>;
 ```
 
-Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:29](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L29)
+Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:29](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L29)
 
 ---
 
@@ -67,7 +67,7 @@ Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:
 protected readonly importing: WritableSignal<boolean>;
 ```
 
-Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L31)
+Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L31)
 
 ---
 
@@ -77,7 +77,7 @@ Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:
 protected readonly shell: AdminShell<LucideIconInput>;
 ```
 
-Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:25](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L25)
+Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:25](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L25)
 
 ---
 
@@ -87,7 +87,7 @@ Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:
 protected readonly t: (key, params?) => string;
 ```
 
-Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:26](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L26)
+Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:26](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L26)
 
 翻译外壳文案。
 
@@ -110,7 +110,7 @@ Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:
 protected readonly tabs: Signal<readonly DrawerTab[]>;
 ```
 
-Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L28)
+Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L28)
 
 ---
 
@@ -120,7 +120,7 @@ Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:
 protected readonly ui: Signal<ShellUiState>;
 ```
 
-Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L27)
+Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L27)
 
 ---
 
@@ -130,7 +130,7 @@ Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:
 protected readonly X: typeof LucideX = LucideX;
 ```
 
-Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L34)
+Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L34)
 
 ## Methods
 
@@ -140,7 +140,7 @@ Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:
 protected close(): void;
 ```
 
-Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L40)
+Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:40](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L40)
 
 #### Returns
 
@@ -154,7 +154,7 @@ Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:
 protected copy(): Promise<void>;
 ```
 
-Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L58)
+Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L58)
 
 #### Returns
 
@@ -168,7 +168,7 @@ Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:
 protected isLabelled(row): boolean;
 ```
 
-Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:54](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L54)
+Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:54](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L54)
 
 部件与快捷键列表自带每一项的标签，设置行本身不渲染标题。
 
@@ -190,7 +190,7 @@ Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:
 protected isStacked(row): boolean;
 ```
 
-Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:49](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L49)
+Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:49](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L49)
 
 标题与控件独占一行（控件在标题下方）的设置行。
 
@@ -212,7 +212,7 @@ Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:
 protected onBackdropClick(event): void;
 ```
 
-Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L44)
+Defined in: [rxio-admin-angular/src/preferences/preferences-drawer.component.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/preferences/preferences-drawer.component.ts#L44)
 
 #### Parameters
 

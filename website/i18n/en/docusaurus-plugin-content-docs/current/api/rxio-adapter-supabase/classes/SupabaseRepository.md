@@ -4,7 +4,7 @@ sidebar_label: 'SupabaseRepository⟨T⟩'
 
 # SupabaseRepository`<T>`
 
-Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:99](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L99)
+Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:99](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L99)
 
 Supabase Repository（Supabase 仓库）
 提供对 Supabase 表的 CRUD 操作
@@ -35,7 +35,7 @@ Supabase Repository（Supabase 仓库）
 new SupabaseRepository<T>(adapter, EntityType): SupabaseRepository<T>;
 ```
 
-Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:102](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L102)
+Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:102](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L102)
 
 #### Parameters
 
@@ -60,7 +60,7 @@ Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:102](https://github
 protected readonly adapter: RxDBAdapterSupabase;
 ```
 
-Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:103](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L103)
+Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:103](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L103)
 
 ---
 
@@ -70,7 +70,7 @@ Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:103](https://github
 readonly EntityType: T;
 ```
 
-Defined in: [rxio/dist/repository/RepositoryBase.d.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/RepositoryBase.d.ts#L20)
+Defined in: [rxio/dist/repository/RepositoryBase.d.ts:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/RepositoryBase.d.ts#L20)
 
 #### Inherited from
 
@@ -84,7 +84,7 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:20](https://github.com/aia
 protected readonly metadata: EntityMetadata;
 ```
 
-Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:100](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L100)
+Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:100](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L100)
 
 ---
 
@@ -94,7 +94,7 @@ Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:100](https://github
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [rxio/dist/repository/RepositoryBase.d.ts:19](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/RepositoryBase.d.ts#L19)
+Defined in: [rxio/dist/repository/RepositoryBase.d.ts:19](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/RepositoryBase.d.ts#L19)
 
 #### Inherited from
 
@@ -108,7 +108,7 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:19](https://github.com/aia
 protected static _STATIC_METHODS: string[];
 ```
 
-Defined in: [rxio/dist/repository/RepositoryBase.d.ts:29](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/RepositoryBase.d.ts#L29)
+Defined in: [rxio/dist/repository/RepositoryBase.d.ts:29](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/RepositoryBase.d.ts#L29)
 
 子类声明的"静态方法名"清单，用于把 `User.findOne(...)` 这样的方法
 注入到实体类上（[EntityManager.init](/api/rxio/interfaces/EntityManager.md#init) 时挂）。
@@ -132,7 +132,7 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:29](https://github.com/aia
 get static staticMethods(): string[];
 ```
 
-Defined in: [rxio/dist/repository/RepositoryBase.d.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/RepositoryBase.d.ts#L37)
+Defined in: [rxio/dist/repository/RepositoryBase.d.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/RepositoryBase.d.ts#L37)
 
 当前类（含继承链上各层）声明的全部静态方法名
 
@@ -157,7 +157,7 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:37](https://github.com/aia
 buildSelectFields(where, fields?): string;
 ```
 
-Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:301](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L301)
+Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:301](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L301)
 
 构建包含关系条件所需嵌入的 SELECT 字段。
 
@@ -182,7 +182,7 @@ Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:301](https://github
 protected column_name(field): string;
 ```
 
-Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:313](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L313)
+Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:313](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L313)
 
 #### Parameters
 
@@ -202,7 +202,7 @@ Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:313](https://github
 count(options): Promise<number>;
 ```
 
-Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:196](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L196)
+Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:196](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L196)
 
 统计满足条件的实体数量。
 
@@ -245,7 +245,7 @@ Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:196](https://github
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:221](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L221)
+Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:221](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L221)
 
 创建实体并落库。
 
@@ -283,7 +283,7 @@ Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:221](https://github
 createEntityRef(data): EntityInstanceType<T>;
 ```
 
-Defined in: [rxio/dist/repository/RepositoryBase.d.ts:50](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/RepositoryBase.d.ts#L50)
+Defined in: [rxio/dist/repository/RepositoryBase.d.ts:50](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/RepositoryBase.d.ts#L50)
 
 创建（或复用）一个实体引用
 
@@ -317,7 +317,7 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:50](https://github.com/aia
 find(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:121](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L121)
+Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:121](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L121)
 
 查询多个实体。
 
@@ -358,7 +358,7 @@ getEntityRef(id):
   | undefined;
 ```
 
-Defined in: [rxio/dist/repository/RepositoryBase.d.ts:57](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/RepositoryBase.d.ts#L57)
+Defined in: [rxio/dist/repository/RepositoryBase.d.ts:57](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/RepositoryBase.d.ts#L57)
 
 按 ID 在当前进程的实体缓存中查找实体
 
@@ -387,7 +387,7 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:57](https://github.com/aia
 hasEntityRef(id): boolean;
 ```
 
-Defined in: [rxio/dist/repository/RepositoryBase.d.ts:68](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/RepositoryBase.d.ts#L68)
+Defined in: [rxio/dist/repository/RepositoryBase.d.ts:68](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/RepositoryBase.d.ts#L68)
 
 判定当前进程的实体缓存里是否有指定 ID
 
@@ -420,7 +420,7 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:68](https://github.com/aia
 protected primary_key_column(): string;
 ```
 
-Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:309](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L309)
+Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:309](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L309)
 
 #### Returns
 
@@ -434,7 +434,7 @@ Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:309](https://github
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:280](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L280)
+Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:280](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L280)
 
 按 id 硬删除实体（无软删 / tombstone）。
 
@@ -472,7 +472,7 @@ RLS 拒绝，或删除的行与目标 id 不符
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:256](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L256)
+Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:256](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/SupabaseRepository.ts#L256)
 
 按 id 部分更新实体。
 
@@ -514,7 +514,7 @@ Defined in: [rxio-adapter-supabase/src/SupabaseRepository.ts:256](https://github
 updateEntity(entity, update): void;
 ```
 
-Defined in: [rxio/dist/repository/RepositoryBase.d.ts:80](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/RepositoryBase.d.ts#L80)
+Defined in: [rxio/dist/repository/RepositoryBase.d.ts:80](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/RepositoryBase.d.ts#L80)
 
 用 `update` 覆盖实体字段
 

@@ -22,6 +22,6 @@ type MessageType =
   | 'DELETE_BRANCH';
 ```
 
-Defined in: [types.ts:16](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L16)
+Defined in: [types.ts:16](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/types.ts#L16)
 
-RxDB DevTools 消息类型。
+rxio DevTools 消息类型。

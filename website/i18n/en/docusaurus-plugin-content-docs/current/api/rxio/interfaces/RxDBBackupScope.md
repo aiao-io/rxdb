@@ -1,6 +1,6 @@
 # RxDBBackupScope
 
-Defined in: [rxio/src/backup/backup.interface.ts:18](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/backup/backup.interface.ts#L18)
+Defined in: [rxio/src/backup/backup.interface.ts:18](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/backup/backup.interface.ts#L18)
 
 备份范围声明（AC#14）。
 
@@ -17,7 +17,7 @@ Defined in: [rxio/src/backup/backup.interface.ts:18](https://github.com/aiao-io/
 readonly database: "included";
 ```
 
-Defined in: [rxio/src/backup/backup.interface.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/backup/backup.interface.ts#L20)
+Defined in: [rxio/src/backup/backup.interface.ts:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/backup/backup.interface.ts#L20)
 
 数据库全部持久化状态（用户表、系统表、变更历史、keyring 非秘密元数据）。
 
@@ -29,6 +29,6 @@ Defined in: [rxio/src/backup/backup.interface.ts:20](https://github.com/aiao-io/
 readonly externalFiles: "excluded";
 ```
 
-Defined in: [rxio/src/backup/backup.interface.ts:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/backup/backup.interface.ts#L22)
+Defined in: [rxio/src/backup/backup.interface.ts:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/backup/backup.interface.ts#L22)
 
 外置文件内容。

@@ -4,7 +4,7 @@
 const DEFAULT_NOTIFY_MAX_BATCH_WAIT_MS: 100 = 100;
 ```
 
-Defined in: [rxio-adapter-pglite/src/notify/notification-batcher.ts:33](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/notify/notification-batcher.ts#L33)
+Defined in: [rxio-adapter-pglite/src/notify/notification-batcher.ts:33](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/notify/notification-batcher.ts#L33)
 
 一个批量窗口从开启到**必须**冲刷的上限（毫秒）。
 

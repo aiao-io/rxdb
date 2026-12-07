@@ -1,6 +1,6 @@
 # BoardShellComponent
 
-Defined in: [rxio-plugin-board-angular/src/board-shell.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-angular/src/board-shell.ts#L40)
+Defined in: [rxio-plugin-board-angular/src/board-shell.ts:40](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-angular/src/board-shell.ts#L40)
 
 看板外壳组件（`<board-shell>`，US-537 / US-539 AC#4 / #5）：启动选择（新建空看板 / 装载演示数据 / 从备份恢复）、
 准备中与恢复中、工具栏（重置为演示数据 / 从备份恢复）与应用内确认，看板阶段嵌入 [BoardViewComponent](/api/rxio-plugin-board-angular/classes/BoardViewComponent.md)。
@@ -36,7 +36,7 @@ new BoardShellComponent(): BoardShellComponent;
 protected readonly confirmTitleId: string;
 ```
 
-Defined in: [rxio-plugin-board-angular/src/board-shell.ts:52](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-angular/src/board-shell.ts#L52)
+Defined in: [rxio-plugin-board-angular/src/board-shell.ts:52](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-angular/src/board-shell.ts#L52)
 
 ---
 
@@ -46,7 +46,7 @@ Defined in: [rxio-plugin-board-angular/src/board-shell.ts:52](https://github.com
 readonly options: InputSignal<BoardShellOptions>;
 ```
 
-Defined in: [rxio-plugin-board-angular/src/board-shell.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-angular/src/board-shell.ts#L58)
+Defined in: [rxio-plugin-board-angular/src/board-shell.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-angular/src/board-shell.ts#L58)
 
 宿主配置：实例工厂、本地适配器名、可选的演示数据（初始化时读取一次）。
 
@@ -60,7 +60,7 @@ protected readonly state: WritableSignal<
   | null>;
 ```
 
-Defined in: [rxio-plugin-board-angular/src/board-shell.ts:51](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-angular/src/board-shell.ts#L51)
+Defined in: [rxio-plugin-board-angular/src/board-shell.ts:51](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-angular/src/board-shell.ts#L51)
 
 ---
 
@@ -70,7 +70,7 @@ Defined in: [rxio-plugin-board-angular/src/board-shell.ts:51](https://github.com
 protected readonly t: (key, params?) => string = boardT;
 ```
 
-Defined in: [rxio-plugin-board-angular/src/board-shell.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-angular/src/board-shell.ts#L55)
+Defined in: [rxio-plugin-board-angular/src/board-shell.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-angular/src/board-shell.ts#L55)
 
 看板文案翻译（board 命名空间；测试 vi.mock `./board-i18n.js` 注入固定语言运行时）。
 
@@ -102,7 +102,7 @@ Defined in: [rxio-plugin-board-angular/src/board-shell.ts:55](https://github.com
 protected readonly downloadBackup(): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-board-angular/src/board-shell.ts:82](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-angular/src/board-shell.ts#L82)
+Defined in: [rxio-plugin-board-angular/src/board-shell.ts:82](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-angular/src/board-shell.ts#L82)
 
 看板视图的导出回调：归档完整生成后才交给浏览器下载。
 
@@ -118,7 +118,7 @@ Defined in: [rxio-plugin-board-angular/src/board-shell.ts:82](https://github.com
 ngOnDestroy(): void;
 ```
 
-Defined in: [rxio-plugin-board-angular/src/board-shell.ts:76](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-angular/src/board-shell.ts#L76)
+Defined in: [rxio-plugin-board-angular/src/board-shell.ts:76](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-angular/src/board-shell.ts#L76)
 
 A callback method that performs custom clean-up, invoked immediately
 before a directive, pipe, or service instance is destroyed.
@@ -139,7 +139,7 @@ before a directive, pipe, or service instance is destroyed.
 ngOnInit(): void;
 ```
 
-Defined in: [rxio-plugin-board-angular/src/board-shell.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-angular/src/board-shell.ts#L60)
+Defined in: [rxio-plugin-board-angular/src/board-shell.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-angular/src/board-shell.ts#L60)
 
 A callback method that is invoked immediately after the
 default change detector has checked the directive's
@@ -163,7 +163,7 @@ It is invoked only once when the directive is instantiated.
 protected onConfirmKeydown(event): void;
 ```
 
-Defined in: [rxio-plugin-board-angular/src/board-shell.ts:109](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-angular/src/board-shell.ts#L109)
+Defined in: [rxio-plugin-board-angular/src/board-shell.ts:109](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-angular/src/board-shell.ts#L109)
 
 确认对话框的键盘：Esc 取消；Tab 不离开对话框（WAI-ARIA 模态对话框）。
 
@@ -185,7 +185,7 @@ Defined in: [rxio-plugin-board-angular/src/board-shell.ts:109](https://github.co
 protected onRestoreFile(event): void;
 ```
 
-Defined in: [rxio-plugin-board-angular/src/board-shell.ts:96](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-angular/src/board-shell.ts#L96)
+Defined in: [rxio-plugin-board-angular/src/board-shell.ts:96](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-angular/src/board-shell.ts#L96)
 
 #### Parameters
 
@@ -205,7 +205,7 @@ Defined in: [rxio-plugin-board-angular/src/board-shell.ts:96](https://github.com
 protected resetDemo(): void;
 ```
 
-Defined in: [rxio-plugin-board-angular/src/board-shell.ts:92](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-angular/src/board-shell.ts#L92)
+Defined in: [rxio-plugin-board-angular/src/board-shell.ts:92](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-angular/src/board-shell.ts#L92)
 
 #### Returns
 
@@ -219,7 +219,7 @@ Defined in: [rxio-plugin-board-angular/src/board-shell.ts:92](https://github.com
 protected settleConfirm(confirmed): void;
 ```
 
-Defined in: [rxio-plugin-board-angular/src/board-shell.ts:104](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-angular/src/board-shell.ts#L104)
+Defined in: [rxio-plugin-board-angular/src/board-shell.ts:104](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-angular/src/board-shell.ts#L104)
 
 #### Parameters
 
@@ -239,7 +239,7 @@ Defined in: [rxio-plugin-board-angular/src/board-shell.ts:104](https://github.co
 protected startEmpty(): void;
 ```
 
-Defined in: [rxio-plugin-board-angular/src/board-shell.ts:84](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-angular/src/board-shell.ts#L84)
+Defined in: [rxio-plugin-board-angular/src/board-shell.ts:84](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-angular/src/board-shell.ts#L84)
 
 #### Returns
 
@@ -253,7 +253,7 @@ Defined in: [rxio-plugin-board-angular/src/board-shell.ts:84](https://github.com
 protected startSeed(): void;
 ```
 
-Defined in: [rxio-plugin-board-angular/src/board-shell.ts:88](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board-angular/src/board-shell.ts#L88)
+Defined in: [rxio-plugin-board-angular/src/board-shell.ts:88](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board-angular/src/board-shell.ts#L88)
 
 #### Returns
 

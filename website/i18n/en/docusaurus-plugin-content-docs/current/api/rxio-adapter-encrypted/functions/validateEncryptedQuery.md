@@ -4,7 +4,7 @@
 function validateEncryptedQuery(metadata, args, resolveEntity?, normalizeField?): void;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/validate-encrypted-query.ts:17](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/validate-encrypted-query.ts#L17)
+Defined in: [rxio-adapter-encrypted/src/validate-encrypted-query.ts:17](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/validate-encrypted-query.ts#L17)
 
 把 RxDB 查询参数映射到通用加密查询校验器。
 

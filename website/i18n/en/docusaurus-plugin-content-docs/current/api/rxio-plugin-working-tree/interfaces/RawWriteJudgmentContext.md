@@ -1,6 +1,6 @@
 # RawWriteJudgmentContext
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/raw-write-judgment.ts:53](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L53)
+Defined in: [rxio-plugin-working-tree/src/working-tree/raw-write-judgment.ts:53](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L53)
 
 一次 raw 调用的判定上下文
 
@@ -22,7 +22,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/raw-write-judgment.ts:53]
 readonly capabilityEnabled: boolean;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/raw-write-judgment.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L55)
+Defined in: [rxio-plugin-working-tree/src/working-tree/raw-write-judgment.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L55)
 
 这个数据库启用提交能力了吗；未启用即第 1 步放行
 
@@ -34,6 +34,6 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/raw-write-judgment.ts:55]
 readonly domain: VersionedDomainView;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/raw-write-judgment.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L58)
+Defined in: [rxio-plugin-working-tree/src/working-tree/raw-write-judgment.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L58)
 
 版本化域视图，来自 `buildVersionedDomain()` 的同一份清单

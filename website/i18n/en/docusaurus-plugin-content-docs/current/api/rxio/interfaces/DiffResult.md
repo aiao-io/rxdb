@@ -1,6 +1,6 @@
 # DiffResult
 
-Defined in: [rxio/src/repository/diff-metadata.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/diff-metadata.ts#L31)
+Defined in: [rxio/src/repository/diff-metadata.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/diff-metadata.ts#L31)
 
 Diff 结果，包含分类后的实体 ID
 
@@ -12,7 +12,7 @@ Diff 结果，包含分类后的实体 ID
 freshIds: string[];
 ```
 
-Defined in: [rxio/src/repository/diff-metadata.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/diff-metadata.ts#L37)
+Defined in: [rxio/src/repository/diff-metadata.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/diff-metadata.ts#L37)
 
 两者都存在且本地是最新——跳过拉取
 
@@ -24,7 +24,7 @@ Defined in: [rxio/src/repository/diff-metadata.ts:37](https://github.com/aiao-io
 missingIds: string[];
 ```
 
-Defined in: [rxio/src/repository/diff-metadata.ts:33](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/diff-metadata.ts#L33)
+Defined in: [rxio/src/repository/diff-metadata.ts:33](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/diff-metadata.ts#L33)
 
 存在于远程但本地不存在——需要拉取
 
@@ -36,7 +36,7 @@ Defined in: [rxio/src/repository/diff-metadata.ts:33](https://github.com/aiao-io
 orphanIds: string[];
 ```
 
-Defined in: [rxio/src/repository/diff-metadata.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/diff-metadata.ts#L39)
+Defined in: [rxio/src/repository/diff-metadata.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/diff-metadata.ts#L39)
 
 存在于本地但不在远程结果集中——可能已被删除或不在过滤范围内
 
@@ -48,6 +48,6 @@ Defined in: [rxio/src/repository/diff-metadata.ts:39](https://github.com/aiao-io
 staleIds: string[];
 ```
 
-Defined in: [rxio/src/repository/diff-metadata.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/diff-metadata.ts#L35)
+Defined in: [rxio/src/repository/diff-metadata.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/diff-metadata.ts#L35)
 
 两者都存在但本地已过期——需要更新

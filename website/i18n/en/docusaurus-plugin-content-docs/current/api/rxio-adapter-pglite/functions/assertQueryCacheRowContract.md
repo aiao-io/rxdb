@@ -4,7 +4,7 @@
 function assertQueryCacheRowContract(entityName, rows, metadata): void;
 ```
 
-Defined in: [rxio-adapter-pglite/src/query-cache/query\_cache\_row\_contract.ts:376](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/query-cache/query_cache_row_contract.ts#L376)
+Defined in: [rxio-adapter-pglite/src/query-cache/query\_cache\_row\_contract.ts:376](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/query-cache/query_cache_row_contract.ts#L376)
 
 落地前校验远端行的列集，不合契约就 fail-fast。
 

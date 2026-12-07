@@ -4,7 +4,7 @@
 function createSystemDarkStore(matchMedia): object;
 ```
 
-Defined in: [theme/system-theme.ts:11](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/theme/system-theme.ts#L11)
+Defined in: [theme/system-theme.ts:11](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/theme/system-theme.ts#L11)
 
 观察系统是否处于深色模式。
 

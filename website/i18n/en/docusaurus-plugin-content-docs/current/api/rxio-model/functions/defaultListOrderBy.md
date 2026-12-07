@@ -4,7 +4,7 @@
 function defaultListOrderBy(metadata): OrderBy<string>[];
 ```
 
-Defined in: [rxio-model/src/entity-list/manual-order-list.ts:109](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-list/manual-order-list.ts#L109)
+Defined in: [rxio-model/src/entity-list/manual-order-list.ts:109](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-list/manual-order-list.ts#L109)
 
 列表未按列排序时的游标排序
 

@@ -1,6 +1,6 @@
 # RxDBStoragePluginOptions
 
-Defined in: [rxio-plugin-storage/src/storage.helpers.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/storage.helpers.ts#L30)
+Defined in: [rxio-plugin-storage/src/storage.helpers.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/storage.helpers.ts#L30)
 
 Storage 插件安装选项。
 
@@ -12,7 +12,7 @@ Storage 插件安装选项。
 filesystem?: StorageFilesystemFactory;
 ```
 
-Defined in: [rxio-plugin-storage/src/storage.helpers.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/storage.helpers.ts#L41)
+Defined in: [rxio-plugin-storage/src/storage.helpers.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/storage.helpers.ts#L41)
 
 文件内容落盘用的后端工厂；缺省即浏览器 OPFS。
 
@@ -28,7 +28,7 @@ Defined in: [rxio-plugin-storage/src/storage.helpers.ts:41](https://github.com/a
 previewLimitBytes?: number;
 ```
 
-Defined in: [rxio-plugin-storage/src/storage.helpers.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/storage.helpers.ts#L34)
+Defined in: [rxio-plugin-storage/src/storage.helpers.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/storage.helpers.ts#L34)
 
 允许创建预览 URL 的最大字节数；默认值为 50 MiB。
 
@@ -40,6 +40,6 @@ Defined in: [rxio-plugin-storage/src/storage.helpers.ts:34](https://github.com/a
 rootDir?: string;
 ```
 
-Defined in: [rxio-plugin-storage/src/storage.helpers.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/storage.helpers.ts#L32)
+Defined in: [rxio-plugin-storage/src/storage.helpers.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/storage.helpers.ts#L32)
 
 存储根目录名；默认值为 `files`。

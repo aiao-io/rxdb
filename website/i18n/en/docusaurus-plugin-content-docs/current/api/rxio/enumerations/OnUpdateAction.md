@@ -1,6 +1,6 @@
 # OnUpdateAction
 
-Defined in: [rxio/src/entity/relation-types.interface.ts:118](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/relation-types.interface.ts#L118)
+Defined in: [rxio/src/entity/relation-types.interface.ts:118](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/relation-types.interface.ts#L118)
 
 外键更新行为枚举
 定义当父表主键被更新时的级联行为
@@ -16,7 +16,7 @@ Defined in: [rxio/src/entity/relation-types.interface.ts:118](https://github.com
 CASCADE: 'CASCADE';
 ```
 
-Defined in: [rxio/src/entity/relation-types.interface.ts:139](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/relation-types.interface.ts#L139)
+Defined in: [rxio/src/entity/relation-types.interface.ts:139](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/relation-types.interface.ts#L139)
 
 级联更新
 更新父表主键时，自动更新所有子表中的对应外键值
@@ -36,7 +36,7 @@ Defined in: [rxio/src/entity/relation-types.interface.ts:139](https://github.com
 NO_ACTION: 'NO ACTION';
 ```
 
-Defined in: [rxio/src/entity/relation-types.interface.ts:125](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/relation-types.interface.ts#L125)
+Defined in: [rxio/src/entity/relation-types.interface.ts:125](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/relation-types.interface.ts#L125)
 
 不执行任何操作（默认）
 当父表主键被更新时，不对子表外键做任何处理
@@ -56,7 +56,7 @@ Defined in: [rxio/src/entity/relation-types.interface.ts:125](https://github.com
 RESTRICT: 'RESTRICT';
 ```
 
-Defined in: [rxio/src/entity/relation-types.interface.ts:131](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/relation-types.interface.ts#L131)
+Defined in: [rxio/src/entity/relation-types.interface.ts:131](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/relation-types.interface.ts#L131)
 
 限制更新
 如果存在子表引用，则阻止更新父表主键
@@ -69,7 +69,7 @@ Defined in: [rxio/src/entity/relation-types.interface.ts:131](https://github.com
 SET_DEFAULT: 'SET DEFAULT';
 ```
 
-Defined in: [rxio/src/entity/relation-types.interface.ts:153](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/relation-types.interface.ts#L153)
+Defined in: [rxio/src/entity/relation-types.interface.ts:153](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/relation-types.interface.ts#L153)
 
 设置为默认值
 更新父表主键时，将子表中的外键字段设置为其默认值
@@ -83,7 +83,7 @@ Defined in: [rxio/src/entity/relation-types.interface.ts:153](https://github.com
 SET_NULL: 'SET NULL';
 ```
 
-Defined in: [rxio/src/entity/relation-types.interface.ts:146](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/relation-types.interface.ts#L146)
+Defined in: [rxio/src/entity/relation-types.interface.ts:146](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/relation-types.interface.ts#L146)
 
 设置为 NULL
 更新父表主键时，将子表中的外键字段设置为 NULL

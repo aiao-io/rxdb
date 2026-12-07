@@ -4,7 +4,7 @@ sidebar_label: 'RxDBResource⟨T⟩'
 
 # RxDBResource`<T>`
 
-Defined in: [rxio-angular/src/hooks.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/hooks.ts#L23)
+Defined in: [rxio-angular/src/hooks.ts:23](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/hooks.ts#L23)
 
 ## Type Parameters
 
@@ -20,7 +20,7 @@ Defined in: [rxio-angular/src/hooks.ts:23](https://github.com/aiao-io/rxio/blob/
 readonly error: Signal<Error | undefined>;
 ```
 
-Defined in: [rxio-angular/src/hooks.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/hooks.ts#L27)
+Defined in: [rxio-angular/src/hooks.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/hooks.ts#L27)
 
 资源的错误
 
@@ -32,7 +32,7 @@ Defined in: [rxio-angular/src/hooks.ts:27](https://github.com/aiao-io/rxio/blob/
 readonly hasValue: Signal<boolean>;
 ```
 
-Defined in: [rxio-angular/src/hooks.ts:33](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/hooks.ts#L33)
+Defined in: [rxio-angular/src/hooks.ts:33](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/hooks.ts#L33)
 
 资源是否有值
 
@@ -44,7 +44,7 @@ Defined in: [rxio-angular/src/hooks.ts:33](https://github.com/aiao-io/rxio/blob/
 readonly isEmpty: Signal<boolean | undefined>;
 ```
 
-Defined in: [rxio-angular/src/hooks.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/hooks.ts#L31)
+Defined in: [rxio-angular/src/hooks.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/hooks.ts#L31)
 
 资源是否为空
 
@@ -56,7 +56,7 @@ Defined in: [rxio-angular/src/hooks.ts:31](https://github.com/aiao-io/rxio/blob/
 readonly isLoading: Signal<boolean>;
 ```
 
-Defined in: [rxio-angular/src/hooks.ts:29](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/hooks.ts#L29)
+Defined in: [rxio-angular/src/hooks.ts:29](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/hooks.ts#L29)
 
 资源的加载状态
 
@@ -68,6 +68,6 @@ Defined in: [rxio-angular/src/hooks.ts:29](https://github.com/aiao-io/rxio/blob/
 readonly value: Signal<T>;
 ```
 
-Defined in: [rxio-angular/src/hooks.ts:25](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/hooks.ts#L25)
+Defined in: [rxio-angular/src/hooks.ts:25](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/hooks.ts#L25)
 
 资源的值

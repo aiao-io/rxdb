@@ -4,7 +4,7 @@
 function wrapWithComlinkEndpoint<T>(directClient, options): Promise<T | Remote<T>>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:159](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/create_sqlite_client.ts#L159)
+Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:159](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/create_sqlite_client.ts#L159)
 
 为一次客户端连接创建独立的 Comlink 子端口。
 

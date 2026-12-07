@@ -1,6 +1,6 @@
 # EntityListProps
 
-Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:161](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-list/entity-list.tsx#L161)
+Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:161](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-list/entity-list.tsx#L161)
 
 [EntityList](/api/rxio-model-react/functions/EntityList.md) 的 props。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:161](https://githu
 alreadyLinkedIds?: Set<string>;
 ```
 
-Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:187](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-list/entity-list.tsx#L187)
+Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:187](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-list/entity-list.tsx#L187)
 
 已关联的实体 ID 集合（选择模式下过滤掉）。
 
@@ -24,7 +24,7 @@ Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:187](https://githu
 creationChain?: string[];
 ```
 
-Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:177](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-list/entity-list.tsx#L177)
+Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:177](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-list/entity-list.tsx#L177)
 
 创建链路中的实体类型（namespace:name），用于阻断循环创建。
 
@@ -36,7 +36,7 @@ Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:177](https://githu
 draftParentEntity?: EntityInstance | null;
 ```
 
-Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:173](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-list/entity-list.tsx#L173)
+Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:173](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-list/entity-list.tsx#L173)
 
 草稿父实体（级联新增场景）。
 
@@ -48,7 +48,7 @@ Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:173](https://githu
 editChain?: string[];
 ```
 
-Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:179](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-list/entity-list.tsx#L179)
+Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:179](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-list/entity-list.tsx#L179)
 
 已打开详情对话框的记录 id 栈（含祖先记录），防无限套娃。
 
@@ -60,7 +60,7 @@ Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:179](https://githu
 fixedFormData?: EntityFormData;
 ```
 
-Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:171](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-list/entity-list.tsx#L171)
+Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:171](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-list/entity-list.tsx#L171)
 
 预填充的外键数据（级联新增时传递给子实体对话框）。
 
@@ -72,7 +72,7 @@ Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:171](https://githu
 fixedQuery?: FilterQuery;
 ```
 
-Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:167](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-list/entity-list.tsx#L167)
+Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:167](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-list/entity-list.tsx#L167)
 
 固定查询条件，与用户筛选条件做 AND 合并（用于关系属性过滤）。
 
@@ -84,7 +84,7 @@ Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:167](https://githu
 initialFilter?: string;
 ```
 
-Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:169](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-list/entity-list.tsx#L169)
+Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:169](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-list/entity-list.tsx#L169)
 
 外部导航传入的初始筛选条件（JSON 字符串）。
 
@@ -96,7 +96,7 @@ Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:169](https://githu
 mode?: "select" | "default";
 ```
 
-Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:185](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-list/entity-list.tsx#L185)
+Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:185](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-list/entity-list.tsx#L185)
 
 列表模式：default=普通列表, select=选择模式（带 checkbox 列）。
 
@@ -108,7 +108,7 @@ Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:185](https://githu
 name: string;
 ```
 
-Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:165](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-list/entity-list.tsx#L165)
+Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:165](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-list/entity-list.tsx#L165)
 
 实体名（必填）。
 
@@ -120,7 +120,7 @@ Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:165](https://githu
 namespace: string;
 ```
 
-Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:163](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-list/entity-list.tsx#L163)
+Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:163](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-list/entity-list.tsx#L163)
 
 实体命名空间（必填）。
 
@@ -132,7 +132,7 @@ Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:163](https://githu
 onSelectionCancelled?: () => void;
 ```
 
-Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:193](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-list/entity-list.tsx#L193)
+Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:193](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-list/entity-list.tsx#L193)
 
 选择模式：取消选择时触发。
 
@@ -148,7 +148,7 @@ Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:193](https://githu
 onSelectionConfirmed?: (entities) => void;
 ```
 
-Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:191](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-list/entity-list.tsx#L191)
+Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:191](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-list/entity-list.tsx#L191)
 
 选择模式：确认选择时触发，携带选中的实体实例。
 
@@ -170,7 +170,7 @@ Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:191](https://githu
 onViewEntity?: (record) => void;
 ```
 
-Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:189](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-list/entity-list.tsx#L189)
+Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:189](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-list/entity-list.tsx#L189)
 
 点击「查看」按钮时触发，携带对应行记录。
 
@@ -192,7 +192,7 @@ Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:189](https://githu
 parentEntity?: EntityInstance | null;
 ```
 
-Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:183](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-list/entity-list.tsx#L183)
+Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:183](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-list/entity-list.tsx#L183)
 
 父实体实例（用于 M2M 关系操作）。
 
@@ -204,7 +204,7 @@ Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:183](https://githu
 parentRelationName?: string;
 ```
 
-Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:175](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-list/entity-list.tsx#L175)
+Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:175](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-list/entity-list.tsx#L175)
 
 父实体上关系属性名（如 'children'）。
 
@@ -216,6 +216,6 @@ Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:175](https://githu
 relationKind?: RelationKind;
 ```
 
-Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:181](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-list/entity-list.tsx#L181)
+Defined in: [rxio-model-react/src/entity-list/entity-list.tsx:181](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-list/entity-list.tsx#L181)
 
 关系类型（MANY_TO_MANY 时启用选择模式入口）。

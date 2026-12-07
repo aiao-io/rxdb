@@ -4,7 +4,7 @@
 function canonicalizeLocale(locale): string;
 ```
 
-Defined in: [locale.ts:17](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/locale.ts#L17)
+Defined in: [locale.ts:17](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/locale.ts#L17)
 
 将非空 BCP 47 标签规范化；非法标签抛出 RangeError。
 

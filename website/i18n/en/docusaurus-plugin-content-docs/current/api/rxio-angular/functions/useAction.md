@@ -4,7 +4,7 @@
 function useAction<Options, RT>(promiseFn): ActionResource<Options, RT>;
 ```
 
-Defined in: [rxio-angular/src/use-action.ts:63](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/use-action.ts#L63)
+Defined in: [rxio-angular/src/use-action.ts:63](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/use-action.ts#L63)
 
 把一个异步函数包成带加载状态的可调用 action。
 

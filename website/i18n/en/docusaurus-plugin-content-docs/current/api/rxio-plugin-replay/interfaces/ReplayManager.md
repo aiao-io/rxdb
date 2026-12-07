@@ -1,6 +1,6 @@
 # ReplayManager
 
-Defined in: [rxio-plugin-replay/src/types.ts:94](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/types.ts#L94)
+Defined in: [rxio-plugin-replay/src/types.ts:94](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/types.ts#L94)
 
 录制回放入口（`rxdb.replay`）。
 
@@ -17,7 +17,7 @@ Defined in: [rxio-plugin-replay/src/types.ts:94](https://github.com/aiao-io/rxio
 readonly state$: Observable<ReplayState>;
 ```
 
-Defined in: [rxio-plugin-replay/src/types.ts:96](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/types.ts#L96)
+Defined in: [rxio-plugin-replay/src/types.ts:96](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/types.ts#L96)
 
 录制状态；新订阅者立即收到当前值。
 
@@ -29,7 +29,7 @@ Defined in: [rxio-plugin-replay/src/types.ts:96](https://github.com/aiao-io/rxio
 deleteSession(sessionId): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-replay/src/types.ts:131](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/types.ts#L131)
+Defined in: [rxio-plugin-replay/src/types.ts:131](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/types.ts#L131)
 
 删除一个会话及其全部事件（同一事务）。这是释放录制库空间的唯一途径，插件从不自动删除。
 
@@ -55,7 +55,7 @@ Defined in: [rxio-plugin-replay/src/types.ts:131](https://github.com/aiao-io/rxi
 exportSession(sessionId): Promise<ReplaySessionExport>;
 ```
 
-Defined in: [rxio-plugin-replay/src/types.ts:125](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/types.ts#L125)
+Defined in: [rxio-plugin-replay/src/types.ts:125](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/types.ts#L125)
 
 导出整个会话（可 `JSON.stringify` 后存档或分享）。
 
@@ -81,7 +81,7 @@ Defined in: [rxio-plugin-replay/src/types.ts:125](https://github.com/aiao-io/rxi
 listCommitMarkers(sessionId): Promise<ReplayCommitMarker[]>;
 ```
 
-Defined in: [rxio-plugin-replay/src/types.ts:119](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/types.ts#L119)
+Defined in: [rxio-plugin-replay/src/types.ts:119](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/types.ts#L119)
 
 会话里的 commit 标记，`seq` 升序。
 
@@ -107,7 +107,7 @@ Defined in: [rxio-plugin-replay/src/types.ts:119](https://github.com/aiao-io/rxi
 listSessions(): Promise<ReplaySessionInfo[]>;
 ```
 
-Defined in: [rxio-plugin-replay/src/types.ts:107](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/types.ts#L107)
+Defined in: [rxio-plugin-replay/src/types.ts:107](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/types.ts#L107)
 
 全部会话，`startedAt` 倒序。
 
@@ -123,7 +123,7 @@ Defined in: [rxio-plugin-replay/src/types.ts:107](https://github.com/aiao-io/rxi
 readEvents(sessionId, range?): Promise<eventWithTime[]>;
 ```
 
-Defined in: [rxio-plugin-replay/src/types.ts:113](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/types.ts#L113)
+Defined in: [rxio-plugin-replay/src/types.ts:113](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/types.ts#L113)
 
 读一个会话的事件，`seq` 升序；给了区间则只读 `timestamp` 落在区间内的。
 
@@ -150,7 +150,7 @@ Defined in: [rxio-plugin-replay/src/types.ts:113](https://github.com/aiao-io/rxi
 restoreToCommit(commitId): Promise<ReplayRestoreResult>;
 ```
 
-Defined in: [rxio-plugin-replay/src/types.ts:139](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/types.ts#L139)
+Defined in: [rxio-plugin-replay/src/types.ts:139](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/types.ts#L139)
 
 把工作树恢复到某个 commit（取恢复前那一刻的新鲜凭据调 `workingTree.restore()`）。
 
@@ -176,7 +176,7 @@ Defined in: [rxio-plugin-replay/src/types.ts:139](https://github.com/aiao-io/rxi
 start(): Promise<string>;
 ```
 
-Defined in: [rxio-plugin-replay/src/types.ts:103](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/types.ts#L103)
+Defined in: [rxio-plugin-replay/src/types.ts:103](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/types.ts#L103)
 
 开始录制一个新会话。
 
@@ -198,7 +198,7 @@ Defined in: [rxio-plugin-replay/src/types.ts:103](https://github.com/aiao-io/rxi
 stop(): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-replay/src/types.ts:105](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/types.ts#L105)
+Defined in: [rxio-plugin-replay/src/types.ts:105](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/types.ts#L105)
 
 停止录制并冲刷剩余事件；未在录制时直接返回。冲刷失败时抛原错误。
 
@@ -214,7 +214,7 @@ Defined in: [rxio-plugin-replay/src/types.ts:105](https://github.com/aiao-io/rxi
 usage(): Promise<ReplayUsage>;
 ```
 
-Defined in: [rxio-plugin-replay/src/types.ts:133](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/types.ts#L133)
+Defined in: [rxio-plugin-replay/src/types.ts:133](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/types.ts#L133)
 
 录制库当前用量与生效的上限。
 

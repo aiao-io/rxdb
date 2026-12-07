@@ -4,7 +4,7 @@
 const SYNC_COMPLETE_EVENT: 'SYNC_COMPLETE';
 ```
 
-Defined in: [rxio/src/rxio-events.ts:113](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L113)
+Defined in: [rxio/src/rxio-events.ts:113](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L113)
 
 一轮同步正常结束
 

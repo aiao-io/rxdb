@@ -1,6 +1,6 @@
 # CellTooltipManager
 
-Defined in: [rxio-model/src/entity-table/vtable/table-tooltip.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-tooltip.ts#L30)
+Defined in: [rxio-model/src/entity-table/vtable/table-tooltip.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-tooltip.ts#L30)
 
 单元格错误 tooltip 生命周期管理
 
@@ -24,7 +24,7 @@ new CellTooltipManager(): CellTooltipManager;
 cleanup(): void;
 ```
 
-Defined in: [rxio-model/src/entity-table/vtable/table-tooltip.ts:65](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-tooltip.ts#L65)
+Defined in: [rxio-model/src/entity-table/vtable/table-tooltip.ts:65](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-tooltip.ts#L65)
 
 销毁时清理定时器
 
@@ -40,7 +40,7 @@ Defined in: [rxio-model/src/entity-table/vtable/table-tooltip.ts:65](https://git
 hide(setTooltip): void;
 ```
 
-Defined in: [rxio-model/src/entity-table/vtable/table-tooltip.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-tooltip.ts#L55)
+Defined in: [rxio-model/src/entity-table/vtable/table-tooltip.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-tooltip.ts#L55)
 
 隐藏 tooltip
 
@@ -69,7 +69,7 @@ showError(
 ): void;
 ```
 
-Defined in: [rxio-model/src/entity-table/vtable/table-tooltip.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-tooltip.ts#L35)
+Defined in: [rxio-model/src/entity-table/vtable/table-tooltip.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-tooltip.ts#L35)
 
 延迟显示错误 tooltip
 

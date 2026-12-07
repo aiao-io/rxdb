@@ -4,7 +4,7 @@
 function validateEntityFieldValue(field, value, i18n?): FieldValidationError | null;
 ```
 
-Defined in: [rxio-model/src/entity-value.utils.ts:361](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-value.utils.ts#L361)
+Defined in: [rxio-model/src/entity-value.utils.ts:361](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-value.utils.ts#L361)
 
 校验单个字段值是否满足字段配置约束
 

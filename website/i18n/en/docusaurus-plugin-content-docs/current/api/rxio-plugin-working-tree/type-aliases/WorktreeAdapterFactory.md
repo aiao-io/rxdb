@@ -4,7 +4,7 @@
 type WorktreeAdapterFactory = AdapterFactory;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-options.ts:17](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-options.ts#L17)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-options.ts:17](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-options.ts#L17)
 
 给快照实例造本地适配器：形状与 `rxdb.adapter()` 的工厂相同。
 

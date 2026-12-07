@@ -1,6 +1,6 @@
 # PullBatchRequest
 
-Defined in: [rxio/src/rxio-adapter.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L37)
+Defined in: [rxio/src/rxio-adapter.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L37)
 
 一次批量拉取里针对**单个实体**的水位线请求
 
@@ -20,7 +20,7 @@ Defined in: [rxio/src/rxio-adapter.ts:37](https://github.com/aiao-io/rxio/blob/1
 entity: string;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L39)
+Defined in: [rxio/src/rxio-adapter.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L39)
 
 ---
 
@@ -30,7 +30,7 @@ Defined in: [rxio/src/rxio-adapter.ts:39](https://github.com/aiao-io/rxio/blob/1
 namespace?: string;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:38](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L38)
+Defined in: [rxio/src/rxio-adapter.ts:38](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L38)
 
 ---
 
@@ -40,4 +40,4 @@ Defined in: [rxio/src/rxio-adapter.ts:38](https://github.com/aiao-io/rxio/blob/1
 sinceId: number;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L40)
+Defined in: [rxio/src/rxio-adapter.ts:40](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L40)

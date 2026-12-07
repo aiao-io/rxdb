@@ -1,6 +1,6 @@
 # EncryptedAwareEntity
 
-Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L48)
+Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L48)
 
 schema 与查询安全校验所需的最小实体元数据形状。
 
@@ -12,7 +12,7 @@ schema 与查询安全校验所需的最小实体元数据形状。
 computedProperties?: readonly PropertyShape[];
 ```
 
-Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:53](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L53)
+Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:53](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L53)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:53](https://githu
 encryptedPropertyMap?: ReadonlyMap<string, PropertyShape>;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:59](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L59)
+Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:59](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L59)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:59](https://githu
 foreignKeyColumnNames?: readonly string[];
 ```
 
-Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L58)
+Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L58)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:58](https://githu
 foreignKeyNames?: readonly string[];
 ```
 
-Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:57](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L57)
+Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:57](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L57)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:57](https://githu
 indexes?: readonly IndexShape[];
 ```
 
-Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:56](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L56)
+Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:56](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L56)
 
 ---
 
@@ -62,7 +62,7 @@ Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:56](https://githu
 name?: string;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:49](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L49)
+Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:49](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L49)
 
 ---
 
@@ -72,7 +72,7 @@ Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:49](https://githu
 namespace?: string;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:50](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L50)
+Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:50](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L50)
 
 ---
 
@@ -82,7 +82,7 @@ Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:50](https://githu
 properties?: readonly PropertyShape[];
 ```
 
-Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:52](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L52)
+Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:52](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L52)
 
 ---
 
@@ -92,7 +92,7 @@ Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:52](https://githu
 relationMap?: ReadonlyMap<string, RelationShape>;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L55)
+Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L55)
 
 ---
 
@@ -102,7 +102,7 @@ Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:55](https://githu
 relations?: readonly RelationShape[];
 ```
 
-Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:54](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L54)
+Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:54](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L54)
 
 ---
 
@@ -112,4 +112,4 @@ Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:54](https://githu
 tableName?: string;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:51](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L51)
+Defined in: [rxio-adapter-encrypted/src/metadata-validation.ts:51](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/metadata-validation.ts#L51)

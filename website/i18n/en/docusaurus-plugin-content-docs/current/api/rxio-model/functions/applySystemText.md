@@ -4,7 +4,7 @@
 function applySystemText(table, text, columns?): PendingWrite[];
 ```
 
-Defined in: [rxio-model/src/entity-table/vtable/table-clipboard.ts:296](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-clipboard.ts#L296)
+Defined in: [rxio-model/src/entity-table/vtable/table-clipboard.ts:296](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-clipboard.ts#L296)
 
 从系统剪贴板文本（TSV）收集待写入操作。
 布尔列自动将文本转为布尔值（true/1/yes/是 → true，false/0/no/否/空 → false），

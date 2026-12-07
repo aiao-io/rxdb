@@ -19,7 +19,7 @@ type RxDBBackupErrorCode =
   | 'invalid_state';
 ```
 
-Defined in: [rxio/src/backup/backup-error.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/backup/backup-error.ts#L27)
+Defined in: [rxio/src/backup/backup-error.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/backup/backup-error.ts#L27)
 
 备份 / 恢复的稳定错误分类（US-217 公共契约）。
 

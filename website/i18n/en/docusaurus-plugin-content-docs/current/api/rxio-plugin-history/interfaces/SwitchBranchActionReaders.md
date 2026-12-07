@@ -1,6 +1,6 @@
 # SwitchBranchActionReaders
 
-Defined in: [rxio-plugin-history/src/switch-branch-actions.ts:21](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/switch-branch-actions.ts#L21)
+Defined in: [rxio-plugin-history/src/switch-branch-actions.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/switch-branch-actions.ts#L28)
 
 算切换分支所需操作要用到的最小仓库能力。
 
@@ -17,7 +17,7 @@ Defined in: [rxio-plugin-history/src/switch-branch-actions.ts:21](https://github
 readonly branchRepository: object;
 ```
 
-Defined in: [rxio-plugin-history/src/switch-branch-actions.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/switch-branch-actions.ts#L23)
+Defined in: [rxio-plugin-history/src/switch-branch-actions.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/switch-branch-actions.ts#L30)
 
 读分支行
 
@@ -49,6 +49,6 @@ find(options): Promise<RxDBBranch[]>;
 readonly changeRepository: BranchChangeReader;
 ```
 
-Defined in: [rxio-plugin-history/src/switch-branch-actions.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/switch-branch-actions.ts#L34)
+Defined in: [rxio-plugin-history/src/switch-branch-actions.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/switch-branch-actions.ts#L41)
 
 读变更行；见 BranchChangeReader

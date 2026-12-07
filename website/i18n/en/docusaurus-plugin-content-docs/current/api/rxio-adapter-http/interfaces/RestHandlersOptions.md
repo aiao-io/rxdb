@@ -1,6 +1,6 @@
 # RestHandlersOptions
 
-Defined in: [rxio-adapter-http/src/rest.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/rest.ts#L44)
+Defined in: [rxio-adapter-http/src/rest.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/rest.ts#L44)
 
 [createRestHandlers](/api/rxio-adapter-http/functions/createRestHandlers.md) 的配置。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-adapter-http/src/rest.ts:44](https://github.com/aiao-io/rxio/b
 resources?: Record<string, string>;
 ```
 
-Defined in: [rxio-adapter-http/src/rest.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/rest.ts#L55)
+Defined in: [rxio-adapter-http/src/rest.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/rest.ts#L55)
 
 实体名 → 资源路径片段，例如 `{ Recipe: 'recipes' }`。
 
@@ -32,7 +32,7 @@ Defined in: [rxio-adapter-http/src/rest.ts:55](https://github.com/aiao-io/rxio/b
 templates?: object;
 ```
 
-Defined in: [rxio-adapter-http/src/rest.ts:71](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/rest.ts#L71)
+Defined in: [rxio-adapter-http/src/rest.ts:71](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/rest.ts#L71)
 
 逐操作覆盖路径与方法。
 

@@ -1,6 +1,6 @@
 # SchemaParser
 
-Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:102](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L102)
+Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:102](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L102)
 
 Schema 解析服务
 负责将 RxDB EntityMetadata 转换为 QueryBuilder 可用的字段元数据
@@ -13,7 +13,7 @@ Schema 解析服务
 new SchemaParser(options?): SchemaParser;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:110](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L110)
+Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:110](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L110)
 
 #### Parameters
 
@@ -33,7 +33,7 @@ Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:110]
 parse(metadata): FieldMetadata[];
 ```
 
-Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:134](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L134)
+Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:134](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L134)
 
 从 EntityMetadata 解析字段元数据
 
@@ -65,7 +65,7 @@ const fields = parser.parse(userMetadata);
 parseMany(metadataMap): Map<string, FieldMetadata[]>;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:196](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L196)
+Defined in: [rxio-model/src/query-builder/services/schema-parser.service.ts:196](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/schema-parser.service.ts#L196)
 
 从多个 EntityMetadata 批量解析
 

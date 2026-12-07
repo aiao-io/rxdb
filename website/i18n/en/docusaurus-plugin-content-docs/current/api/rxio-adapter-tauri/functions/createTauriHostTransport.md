@@ -4,7 +4,7 @@
 function createTauriHostTransport(options): DesktopHostTransport;
 ```
 
-Defined in: [rxio-adapter-tauri/src/tauri-host-transport.ts:111](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-tauri/src/tauri-host-transport.ts#L111)
+Defined in: [rxio-adapter-tauri/src/tauri-host-transport.ts:111](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-tauri/src/tauri-host-transport.ts#L111)
 
 用 Tauri 的 `invoke` / `listen` 组装一条桌面 host 传输层。
 

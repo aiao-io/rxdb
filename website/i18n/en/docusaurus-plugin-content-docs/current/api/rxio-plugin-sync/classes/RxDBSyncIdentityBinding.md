@@ -1,6 +1,6 @@
 # RxDBSyncIdentityBinding
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:147](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L147)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:147](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L147)
 
 本地库绑定的同步身份：单行，第一次与远端交换数据时写下（US-033）
 
@@ -30,7 +30,7 @@ new RxDBSyncIdentityBinding(): RxDBSyncIdentityBinding;
 createdAt: Date;
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:155](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L155)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:155](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L155)
 
 创建时间
 
@@ -42,7 +42,7 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:155](https://github.com/
 id: string;
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:149](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L149)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:149](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L149)
 
 固定为 `'singleton'`
 
@@ -54,7 +54,7 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:149](https://github.com/
 identityFingerprint: string;
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:153](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L153)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:153](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L153)
 
 绑定身份的指纹，见 `identityFingerprint()`
 
@@ -66,7 +66,7 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:153](https://github.com/
 identityKind: 'anon' | 'user';
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:151](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L151)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:151](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L151)
 
 绑定身份的种类
 
@@ -78,6 +78,6 @@ Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:151](https://github.com/
 updatedAt: Date;
 ```
 
-Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:157](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L157)
+Defined in: [rxio-plugin-sync/src/scoped-sync.entity.ts:157](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/scoped-sync.entity.ts#L157)
 
 更新时间

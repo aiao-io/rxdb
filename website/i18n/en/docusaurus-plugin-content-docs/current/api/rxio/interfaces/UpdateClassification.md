@@ -1,6 +1,6 @@
 # UpdateClassification
 
-Defined in: [rxio/src/query/merge-update.utils.ts:191](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/query/merge-update.utils.ts#L191)
+Defined in: [rxio/src/query/merge-update.utils.ts:191](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/query/merge-update.utils.ts#L191)
 
 更新分类结果
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/query/merge-update.utils.ts:191](https://github.com/aiao-i
 matchBeforeIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [rxio/src/query/merge-update.utils.ts:197](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/query/merge-update.utils.ts#L197)
+Defined in: [rxio/src/query/merge-update.utils.ts:197](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/query/merge-update.utils.ts#L197)
 
 更新前匹配条件的实体 ID
 
@@ -24,7 +24,7 @@ Defined in: [rxio/src/query/merge-update.utils.ts:197](https://github.com/aiao-i
 matchNowIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [rxio/src/query/merge-update.utils.ts:195](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/query/merge-update.utils.ts#L195)
+Defined in: [rxio/src/query/merge-update.utils.ts:195](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/query/merge-update.utils.ts#L195)
 
 当前匹配条件的实体 ID
 
@@ -36,7 +36,7 @@ Defined in: [rxio/src/query/merge-update.utils.ts:195](https://github.com/aiao-i
 newlyMatchedIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [rxio/src/query/merge-update.utils.ts:199](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/query/merge-update.utils.ts#L199)
+Defined in: [rxio/src/query/merge-update.utils.ts:199](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/query/merge-update.utils.ts#L199)
 
 从 "不匹配" 变为 "匹配" 的实体
 
@@ -48,7 +48,7 @@ Defined in: [rxio/src/query/merge-update.utils.ts:199](https://github.com/aiao-i
 newlyUnmatchedIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [rxio/src/query/merge-update.utils.ts:201](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/query/merge-update.utils.ts#L201)
+Defined in: [rxio/src/query/merge-update.utils.ts:201](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/query/merge-update.utils.ts#L201)
 
 从 "匹配" 变为 "不匹配" 的实体
 
@@ -60,7 +60,7 @@ Defined in: [rxio/src/query/merge-update.utils.ts:201](https://github.com/aiao-i
 stillMatchedIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [rxio/src/query/merge-update.utils.ts:203](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/query/merge-update.utils.ts#L203)
+Defined in: [rxio/src/query/merge-update.utils.ts:203](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/query/merge-update.utils.ts#L203)
 
 更新前后都匹配的实体
 
@@ -72,6 +72,6 @@ Defined in: [rxio/src/query/merge-update.utils.ts:203](https://github.com/aiao-i
 updatedIds: Set<RxDBEntityId>;
 ```
 
-Defined in: [rxio/src/query/merge-update.utils.ts:193](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/query/merge-update.utils.ts#L193)
+Defined in: [rxio/src/query/merge-update.utils.ts:193](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/query/merge-update.utils.ts#L193)
 
 更新的实体 ID 集合

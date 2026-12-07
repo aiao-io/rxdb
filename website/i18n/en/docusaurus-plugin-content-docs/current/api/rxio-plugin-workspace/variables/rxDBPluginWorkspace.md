@@ -4,7 +4,7 @@
 const rxDBPluginWorkspace: (db, options?) => RxDBPluginWorkspace;
 ```
 
-Defined in: [rxio-plugin-workspace/src/RxDBPluginWorkspace.ts:1154](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-workspace/src/RxDBPluginWorkspace.ts#L1154)
+Defined in: [rxio-plugin-workspace/src/RxDBPluginWorkspace.ts:1154](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-workspace/src/RxDBPluginWorkspace.ts#L1154)
 
 安装或取得已安装的 workspace 插件。
 

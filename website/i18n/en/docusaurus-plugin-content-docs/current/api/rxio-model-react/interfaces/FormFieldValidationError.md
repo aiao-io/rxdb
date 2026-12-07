@@ -1,6 +1,6 @@
 # FormFieldValidationError
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:82](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L82)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:82](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L82)
 
 表单字段校验错误
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:82](https://github.com/
 field: string;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:84](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L84)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:84](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L84)
 
 出错字段名
 
@@ -24,7 +24,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:84](https://github.com/
 message: string;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:86](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L86)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:86](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L86)
 
 错误提示信息
 
@@ -36,7 +36,7 @@ Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:86](https://github.com/
 reason?: object;
 ```
 
-Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:88](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-form/interfaces.d.ts#L88)
+Defined in: [rxio-model/dist/entity-form/interfaces.d.ts:88](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-form/interfaces.d.ts#L88)
 
 用于按当前语言重新生成文案的确定性校验来源。
 

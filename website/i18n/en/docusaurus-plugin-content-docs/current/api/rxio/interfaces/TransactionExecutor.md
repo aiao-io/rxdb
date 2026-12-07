@@ -1,6 +1,6 @@
 # TransactionExecutor
 
-Defined in: [rxio/src/transaction/transaction-executor.interface.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/transaction/transaction-executor.interface.ts#L43)
+Defined in: [rxio/src/transaction/transaction-executor.interface.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/transaction/transaction-executor.interface.ts#L43)
 
 一次事务的作用域句柄。
 
@@ -37,7 +37,7 @@ await adapter.transaction(async executor => {
 readonly id: string;
 ```
 
-Defined in: [rxio/src/transaction/transaction-executor.interface.ts:50](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/transaction/transaction-executor.interface.ts#L50)
+Defined in: [rxio/src/transaction/transaction-executor.interface.ts:50](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/transaction/transaction-executor.interface.ts#L50)
 
 事务标识，用于日志与断言。
 
@@ -53,7 +53,7 @@ Defined in: [rxio/src/transaction/transaction-executor.interface.ts:50](https://
 readonly state: TransactionExecutorState;
 ```
 
-Defined in: [rxio/src/transaction/transaction-executor.interface.ts:53](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/transaction/transaction-executor.interface.ts#L53)
+Defined in: [rxio/src/transaction/transaction-executor.interface.ts:53](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/transaction/transaction-executor.interface.ts#L53)
 
 生命周期状态。
 
@@ -65,7 +65,7 @@ Defined in: [rxio/src/transaction/transaction-executor.interface.ts:53](https://
 readonly tableSet: WorktreeTableSet;
 ```
 
-Defined in: [rxio/src/transaction/transaction-executor.interface.ts:62](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/transaction/transaction-executor.interface.ts#L62)
+Defined in: [rxio/src/transaction/transaction-executor.interface.ts:62](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/transaction/transaction-executor.interface.ts#L62)
 
 本事务落在哪一套业务表上：发起它的实例挂的那一套（US-314 可写检出位）
 
@@ -82,7 +82,7 @@ Defined in: [rxio/src/transaction/transaction-executor.interface.ts:62](https://
 getRepository<T>(EntityType): IRepository<T>;
 ```
 
-Defined in: [rxio/src/transaction/transaction-executor.interface.ts:121](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/transaction/transaction-executor.interface.ts#L121)
+Defined in: [rxio/src/transaction/transaction-executor.interface.ts:121](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/transaction/transaction-executor.interface.ts#L121)
 
 在本事务内取仓库。
 
@@ -135,7 +135,7 @@ mergeChanges(
 ): Promise<void>;
 ```
 
-Defined in: [rxio/src/transaction/transaction-executor.interface.ts:156](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/transaction/transaction-executor.interface.ts#L156)
+Defined in: [rxio/src/transaction/transaction-executor.interface.ts:156](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/transaction/transaction-executor.interface.ts#L156)
 
 在本事务内应用压缩后的变更。
 
@@ -168,7 +168,7 @@ Defined in: [rxio/src/transaction/transaction-executor.interface.ts:156](https:/
 mutations<T>(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rxio/src/transaction/transaction-executor.interface.ts:95](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/transaction/transaction-executor.interface.ts#L95)
+Defined in: [rxio/src/transaction/transaction-executor.interface.ts:95](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/transaction/transaction-executor.interface.ts#L95)
 
 在本事务内执行实体变更。
 
@@ -196,7 +196,7 @@ Defined in: [rxio/src/transaction/transaction-executor.interface.ts:95](https://
 query(sql, params?): Promise<RawQueryResult>;
 ```
 
-Defined in: [rxio/src/transaction/transaction-executor.interface.ts:70](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/transaction/transaction-executor.interface.ts#L70)
+Defined in: [rxio/src/transaction/transaction-executor.interface.ts:70](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/transaction/transaction-executor.interface.ts#L70)
 
 在本事务内执行原始查询，不再入队。
 
@@ -219,7 +219,7 @@ Defined in: [rxio/src/transaction/transaction-executor.interface.ts:70](https://
 removeMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rxio/src/transaction/transaction-executor.interface.ts:139](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/transaction/transaction-executor.interface.ts#L139)
+Defined in: [rxio/src/transaction/transaction-executor.interface.ts:139](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/transaction/transaction-executor.interface.ts#L139)
 
 在本事务内删除多个实体。
 
@@ -247,7 +247,7 @@ Defined in: [rxio/src/transaction/transaction-executor.interface.ts:139](https:/
 run<T>(fun): Promise<T>;
 ```
 
-Defined in: [rxio/src/transaction/transaction-executor.interface.ts:171](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/transaction/transaction-executor.interface.ts#L171)
+Defined in: [rxio/src/transaction/transaction-executor.interface.ts:171](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/transaction/transaction-executor.interface.ts#L171)
 
 嵌套内层工作：复用本事务，不新开，也不入队。
 
@@ -280,7 +280,7 @@ Defined in: [rxio/src/transaction/transaction-executor.interface.ts:171](https:/
 saveMany<T>(entities): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rxio/src/transaction/transaction-executor.interface.ts:132](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/transaction/transaction-executor.interface.ts#L132)
+Defined in: [rxio/src/transaction/transaction-executor.interface.ts:132](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/transaction/transaction-executor.interface.ts#L132)
 
 在本事务内保存多个实体。
 
@@ -313,7 +313,7 @@ Defined in: [rxio/src/transaction/transaction-executor.interface.ts:132](https:/
 tableRef(EntityType): string;
 ```
 
-Defined in: [rxio/src/transaction/transaction-executor.interface.ts:88](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/transaction/transaction-executor.interface.ts#L88)
+Defined in: [rxio/src/transaction/transaction-executor.interface.ts:88](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/transaction/transaction-executor.interface.ts#L88)
 
 把实体解析成本后端的**物理表引用**，已按方言加好引号，可直接拼进 SQL。
 

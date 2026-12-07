@@ -4,7 +4,7 @@
 function isDevToolsCommandMessage(message): message is DevToolsCommandMessage;
 ```
 
-Defined in: [types.ts:697](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/types.ts#L697)
+Defined in: [types.ts:697](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/types.ts#L697)
 
 判断合法消息是否为允许进入页面处理器的命令。
 

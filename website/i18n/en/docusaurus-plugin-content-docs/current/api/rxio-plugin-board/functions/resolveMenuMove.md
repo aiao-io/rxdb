@@ -4,7 +4,7 @@
 function resolveMenuMove(columns, movedId, targetColumnId, position): CardDropTarget | null;
 ```
 
-Defined in: [rxio-plugin-board/src/drop-resolution.ts:151](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/drop-resolution.ts#L151)
+Defined in: [rxio-plugin-board/src/drop-resolution.ts:151](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/drop-resolution.ts#L151)
 
 菜单式移动目标（US-539 AC#6 键盘等价路径）：目标列内插入下标 → between 目标。
 

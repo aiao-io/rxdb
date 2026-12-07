@@ -4,7 +4,7 @@ sidebar_label: 'SwitchVersionChange⟨T⟩'
 
 # SwitchVersionChange`<T>`
 
-Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:346](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/VersionManager.interface.ts#L346)
+Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:346](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/VersionManager.interface.ts#L346)
 
 ## Type Parameters
 
@@ -20,7 +20,7 @@ Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:346](https://git
 inversePatch: (Partial<InstanceType<T>>) | null;
 ```
 
-Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:348](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/VersionManager.interface.ts#L348)
+Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:348](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/VersionManager.interface.ts#L348)
 
 ---
 
@@ -30,4 +30,4 @@ Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:348](https://git
 patch: (Partial<InstanceType<T>>) | null;
 ```
 
-Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:347](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/VersionManager.interface.ts#L347)
+Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:347](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/VersionManager.interface.ts#L347)

@@ -1,6 +1,6 @@
 # EntityExclusionMetadataOptions
 
-Defined in: [rxio/src/entity/exclusion-constraint.ts:64](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/exclusion-constraint.ts#L64)
+Defined in: [rxio/src/entity/exclusion-constraint.ts:64](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/exclusion-constraint.ts#L64)
 
 实体级区间排他声明。
 
@@ -30,7 +30,7 @@ class BomLineOccurrence extends EntityBase {}
 equal: readonly string[];
 ```
 
-Defined in: [rxio/src/entity/exclusion-constraint.ts:68](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/exclusion-constraint.ts#L68)
+Defined in: [rxio/src/entity/exclusion-constraint.ts:68](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/exclusion-constraint.ts#L68)
 
 相等列（属性名或关系外键名），至少一列；任一列为 NULL 的行不参与冲突（两后端一致）。
 
@@ -42,7 +42,7 @@ Defined in: [rxio/src/entity/exclusion-constraint.ts:68](https://github.com/aiao
 name: Uncapitalize<string>;
 ```
 
-Defined in: [rxio/src/entity/exclusion-constraint.ts:66](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/exclusion-constraint.ts#L66)
+Defined in: [rxio/src/entity/exclusion-constraint.ts:66](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/exclusion-constraint.ts#L66)
 
 作者给的约束名，限 `[a-z][a-z0-9_]*`，进确定性约束名的中段。
 
@@ -54,6 +54,6 @@ Defined in: [rxio/src/entity/exclusion-constraint.ts:66](https://github.com/aiao
 ranges: readonly EntityExclusionRangeOptions[];
 ```
 
-Defined in: [rxio/src/entity/exclusion-constraint.ts:70](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/exclusion-constraint.ts#L70)
+Defined in: [rxio/src/entity/exclusion-constraint.ts:70](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/exclusion-constraint.ts#L70)
 
 区间维，至少一维；全部维同时相交才算冲突。

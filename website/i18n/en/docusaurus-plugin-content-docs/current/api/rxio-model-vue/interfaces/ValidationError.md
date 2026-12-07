@@ -1,6 +1,6 @@
 # ValidationError
 
-Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:59](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L59)
+Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:59](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L59)
 
 验证错误项
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:59](
 field: string;
 ```
 
-Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:63](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L63)
+Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:63](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L63)
 
 字段名
 
@@ -24,7 +24,7 @@ Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:63](
 message: string;
 ```
 
-Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:71](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L71)
+Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:71](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L71)
 
 错误消息
 
@@ -36,6 +36,6 @@ Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:71](
 rule: string;
 ```
 
-Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:67](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L67)
+Defined in: [rxio-model/dist/query-builder/models/validation.interface.d.ts:67](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/models/validation.interface.d.ts#L67)
 
 规则名

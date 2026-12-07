@@ -4,7 +4,7 @@
 const createEntityFormHeadless: (options) => EntityFormController = createEntityFormController;
 ```
 
-Defined in: [rxio-model/src/entity-form/headless.ts:388](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-form/headless.ts#L388)
+Defined in: [rxio-model/src/entity-form/headless.ts:388](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-form/headless.ts#L388)
 
 与其他框架绑定对齐的工厂别名。
 

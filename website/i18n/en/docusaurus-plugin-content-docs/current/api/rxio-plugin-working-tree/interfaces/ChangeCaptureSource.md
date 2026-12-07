@@ -1,6 +1,6 @@
 # ChangeCaptureSource
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L42)
+Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L42)
 
 捕获需要的 `rxdb_change` 列
 
@@ -18,7 +18,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:42](ht
 readonly branchId?: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:65](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L65)
+Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:65](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L65)
 
 变更记在哪条分支名下，来自 `rxdb_change.branchId`；从 actions 里拼出来、还没落库的变更没有
 
@@ -34,7 +34,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:65](ht
 readonly entity: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:52](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L52)
+Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:52](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L52)
 
 实体名
 
@@ -46,7 +46,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:52](ht
 readonly entityId: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:54](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L54)
+Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:54](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L54)
 
 实体主键
 
@@ -58,7 +58,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:54](ht
 readonly id: number | null;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L44)
+Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L44)
 
 `rxdb_change.id`；尚未落库的变更传 `null`
 
@@ -70,7 +70,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:44](ht
 readonly inversePatch: Record<string, unknown> | null;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L58)
+Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L58)
 
 逆向补丁
 
@@ -82,7 +82,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:58](ht
 readonly namespace: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:50](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L50)
+Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:50](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L50)
 
 实体命名空间
 
@@ -94,7 +94,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:50](ht
 readonly patch: Record<string, unknown> | null;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:56](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L56)
+Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:56](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L56)
 
 正向补丁
 
@@ -106,7 +106,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:56](ht
 readonly transactionId: string | null;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L48)
+Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L48)
 
 产生该变更的事务 id
 
@@ -118,6 +118,6 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:48](ht
 readonly type: "INSERT" | "UPDATE" | "DELETE";
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L46)
+Defined in: [rxio-plugin-working-tree/src/working-tree/capture-runtime.ts:46](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/capture-runtime.ts#L46)
 
 变更种类，来自 `IRxDBChange.type`

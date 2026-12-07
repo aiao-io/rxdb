@@ -45,7 +45,7 @@ type P2PFrame =
     };
 ```
 
-Defined in: [rxio-plugin-p2p/src/session/frame.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/frame.ts#L27)
+Defined in: [rxio-plugin-p2p/src/session/frame.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/frame.ts#L27)
 
 会话帧：JSON 元数据加二进制负载；只有请求与应答带负载。
 

@@ -1,6 +1,6 @@
 # OperatorSelectorProps
 
-Defined in: [rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx:16](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx#L16)
+Defined in: [rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx:16](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx#L16)
 
 [OperatorSelector](/api/rxio-model-react/functions/OperatorSelector.md) 的 props。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model-react/src/query-builder/operator-selector/operator-selec
 fieldMetadata?: FieldMetadata;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx:18](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx#L18)
+Defined in: [rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx:18](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx#L18)
 
 字段元数据（优先于 fieldType 推导操作符）。
 
@@ -24,7 +24,7 @@ Defined in: [rxio-model-react/src/query-builder/operator-selector/operator-selec
 fieldType?: string;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx#L20)
+Defined in: [rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx#L20)
 
 字段类型（无元数据时按类型推导操作符），缺省 `'string'`。
 
@@ -36,7 +36,7 @@ Defined in: [rxio-model-react/src/query-builder/operator-selector/operator-selec
 onOperatorChange?: (operator) => void;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx:24](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx#L24)
+Defined in: [rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx:24](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx#L24)
 
 选中回调。
 
@@ -58,6 +58,6 @@ Defined in: [rxio-model-react/src/query-builder/operator-selector/operator-selec
 selectedOperator?: string;
 ```
 
-Defined in: [rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx#L22)
+Defined in: [rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/query-builder/operator-selector/operator-selector.tsx#L22)
 
 当前选中操作符，缺省 `'='`。

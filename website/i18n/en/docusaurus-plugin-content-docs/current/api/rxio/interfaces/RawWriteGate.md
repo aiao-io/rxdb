@@ -1,6 +1,6 @@
 # RawWriteGate()
 
-Defined in: [rxio/src/capture/raw-write-gate.ts:26](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/raw-write-gate.ts#L26)
+Defined in: [rxio/src/capture/raw-write-gate.ts:26](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/raw-write-gate.ts#L26)
 
 一次 raw 写的判定入口；由捕获运行时提供
 
@@ -13,7 +13,7 @@ Defined in: [rxio/src/capture/raw-write-gate.ts:26](https://github.com/aiao-io/r
 RawWriteGate<T>(sql, execute): Promise<T>;
 ```
 
-Defined in: [rxio/src/capture/raw-write-gate.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/capture/raw-write-gate.ts#L34)
+Defined in: [rxio/src/capture/raw-write-gate.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/capture/raw-write-gate.ts#L34)
 
 ## Type Parameters
 

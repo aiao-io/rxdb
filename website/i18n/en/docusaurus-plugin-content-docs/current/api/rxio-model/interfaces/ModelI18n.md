@@ -1,6 +1,6 @@
 # ModelI18n
 
-Defined in: [rxio-model/src/i18n.ts:6](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/i18n.ts#L6)
+Defined in: [rxio-model/src/i18n.ts:6](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/i18n.ts#L6)
 
 组件消费的翻译运行时。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model/src/i18n.ts:6](https://github.com/aiao-io/rxio/blob/167a
 readonly changes$?: Observable<unknown>;
 ```
 
-Defined in: [rxio-model/src/i18n.ts:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/i18n.ts#L12)
+Defined in: [rxio-model/src/i18n.ts:12](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/i18n.ts#L12)
 
 目录和语言变化通知。
 
@@ -24,7 +24,7 @@ Defined in: [rxio-model/src/i18n.ts:12](https://github.com/aiao-io/rxio/blob/167
 formatDate?(value, options?): string;
 ```
 
-Defined in: [rxio-model/src/i18n.ts:14](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/i18n.ts#L14)
+Defined in: [rxio-model/src/i18n.ts:14](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/i18n.ts#L14)
 
 使用当前语言格式化日期。
 
@@ -47,7 +47,7 @@ Defined in: [rxio-model/src/i18n.ts:14](https://github.com/aiao-io/rxio/blob/167
 formatNumber?(value, options?): string;
 ```
 
-Defined in: [rxio-model/src/i18n.ts:16](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/i18n.ts#L16)
+Defined in: [rxio-model/src/i18n.ts:16](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/i18n.ts#L16)
 
 使用当前语言格式化数字。
 
@@ -70,7 +70,7 @@ Defined in: [rxio-model/src/i18n.ts:16](https://github.com/aiao-io/rxio/blob/167
 resolve?(key, namespace?): object;
 ```
 
-Defined in: [rxio-model/src/i18n.ts:10](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/i18n.ts#L10)
+Defined in: [rxio-model/src/i18n.ts:10](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/i18n.ts#L10)
 
 检查目录中是否存在文案，不记录缺失诊断。
 
@@ -103,7 +103,7 @@ t(
 ): string;
 ```
 
-Defined in: [rxio-model/src/i18n.ts:8](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/i18n.ts#L8)
+Defined in: [rxio-model/src/i18n.ts:8](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/i18n.ts#L8)
 
 解析命名空间中的消息。
 

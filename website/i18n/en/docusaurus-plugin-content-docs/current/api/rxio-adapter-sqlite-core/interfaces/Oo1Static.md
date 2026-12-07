@@ -1,6 +1,6 @@
 # Oo1Static
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:73](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L73)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:73](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L73)
 
 sqlite-wasm 模块导出对象的最小契约：capi、oo1 命名空间与版本信息。
 
@@ -12,7 +12,7 @@ sqlite-wasm 模块导出对象的最小契约：capi、oo1 命名空间与版本
 capi: Oo1Capi;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:74](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L74)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:74](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L74)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:74](https://github.com/ai
 config?: object;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:75](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L75)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:75](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L75)
 
 #### error
 
@@ -64,7 +64,7 @@ warn: (...args) => void;
 oo1: object;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:80](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L80)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:80](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L80)
 
 #### DB
 
@@ -109,7 +109,7 @@ OpfsDb?: new (filename?, flags?) => Oo1Database;
 opfs?: unknown;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:79](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L79)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:79](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L79)
 
 ---
 
@@ -119,7 +119,7 @@ Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:79](https://github.com/ai
 version: object;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:84](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L84)
+Defined in: [rxio-adapter-sqlite-core/src/oo1-types.ts:84](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/oo1-types.ts#L84)
 
 #### downloadVersion
 

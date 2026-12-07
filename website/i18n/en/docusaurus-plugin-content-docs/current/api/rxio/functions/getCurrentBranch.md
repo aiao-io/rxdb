@@ -4,7 +4,7 @@
 function getCurrentBranch(rxdb, tableSet?): Promise<RxDBBranch>;
 ```
 
-Defined in: [rxio/src/system/system-repositories.ts:154](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/system-repositories.ts#L154)
+Defined in: [rxio/src/system/system-repositories.ts:154](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/system-repositories.ts#L154)
 
 取当前分支：本实例挂的那套表持有的分支；主表集没有激活分支时激活（或新建）`main`。
 

@@ -1,6 +1,6 @@
 # RxDBAdapterLocalBase
 
-Defined in: [rxio/src/rxio-adapter.ts:427](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L427)
+Defined in: [rxio/src/rxio-adapter.ts:427](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L427)
 
 数据库适配器基类（本地）
 
@@ -25,7 +25,7 @@ Defined in: [rxio/src/rxio-adapter.ts:427](https://github.com/aiao-io/rxio/blob/
 new RxDBAdapterLocalBase(rxdb): RxDBAdapterLocalBase;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L383)
+Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L383)
 
 #### Parameters
 
@@ -49,7 +49,7 @@ Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/
 protected readonly repository_cache: Map<EntityType, RepositoryInstance<EntityType>>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:381](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L381)
+Defined in: [rxio/src/rxio-adapter.ts:381](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L381)
 
 #### Inherited from
 
@@ -63,7 +63,7 @@ Defined in: [rxio/src/rxio-adapter.ts:381](https://github.com/aiao-io/rxio/blob/
 protected readonly repository_map: Map<string, AdapterRepositoryConstructor<RxDBAdapterLocalBase, RepositoryInstance<EntityType>>>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:380](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L380)
+Defined in: [rxio/src/rxio-adapter.ts:380](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L380)
 
 #### Inherited from
 
@@ -77,7 +77,7 @@ Defined in: [rxio/src/rxio-adapter.ts:380](https://github.com/aiao-io/rxio/blob/
 readonly rxdb: RxDB;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L383)
+Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L383)
 
 #### Inherited from
 
@@ -93,7 +93,7 @@ Defined in: [rxio/src/rxio-adapter.ts:383](https://github.com/aiao-io/rxio/blob/
 get tableSet(): WorktreeTableSet;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:483](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L483)
+Defined in: [rxio/src/rxio-adapter.ts:483](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L483)
 
 本实例挂的那一套业务表（US-314 库内影子表）
 
@@ -119,7 +119,7 @@ get workingTreeCaptureHook():
   | undefined;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:445](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L445)
+Defined in: [rxio/src/rxio-adapter.ts:445](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L445)
 
 **`Internal`**
 
@@ -140,7 +140,7 @@ Defined in: [rxio/src/rxio-adapter.ts:445](https://github.com/aiao-io/rxio/blob/
 get workingTreeRawWriteContext(): RawWriteContext;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:471](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L471)
+Defined in: [rxio/src/rxio-adapter.ts:471](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L471)
 
 **`Internal`**
 
@@ -176,7 +176,7 @@ raw 语句上都被调用，而它不含 per-call 状态。两个字段只在那
 adoptWorktreeEncryption?(source): void;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:780](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L780)
+Defined in: [rxio/src/rxio-adapter.ts:780](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L780)
 
 沿用主库适配器的密钥环（只读检出位，US-313）。
 
@@ -203,7 +203,7 @@ Defined in: [rxio/src/rxio-adapter.ts:780](https://github.com/aiao-io/rxio/blob/
 bootstrapTransaction<T>(fun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:679](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L679)
+Defined in: [rxio/src/rxio-adapter.ts:679](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L679)
 
 **`Internal`**
 
@@ -248,7 +248,7 @@ Defined in: [rxio/src/rxio-adapter.ts:679](https://github.com/aiao-io/rxio/blob/
 canDropStorage?(): boolean;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:814](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L814)
+Defined in: [rxio/src/rxio-adapter.ts:814](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L814)
 
 按当前配置，[dropStorage](#dropstorage) 删不删得掉这个库（只读检出位建快照库之前问一次，US-313）。
 
@@ -271,7 +271,7 @@ Defined in: [rxio/src/rxio-adapter.ts:814](https://github.com/aiao-io/rxio/blob/
 checkEntityConstraints ? EntityTypes : Promise<void>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:737](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L737)
+Defined in: [rxio/src/rxio-adapter.ts:737](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L737)
 
 只读漂移检查：实体元数据声明的存储约束与库里的实际约束不一致时抛
 [RxDBConstraintDriftError](/api/rxio/classes/RxDBConstraintDriftError.md)，列出缺失与多余的约束名（US-030 AC#10）。
@@ -304,7 +304,7 @@ US-030 AC#6 报不支持，不做静默降级。
 completeBootstrap(): void;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:715](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L715)
+Defined in: [rxio/src/rxio-adapter.ts:715](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L715)
 
 **`Internal`**
 
@@ -329,7 +329,7 @@ Defined in: [rxio/src/rxio-adapter.ts:715](https://github.com/aiao-io/rxio/blob/
 abstract createTables(EntityTypes, entities?): Promise<boolean>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:719](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L719)
+Defined in: [rxio/src/rxio-adapter.ts:719](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L719)
 
 #### Parameters
 
@@ -350,7 +350,7 @@ Defined in: [rxio/src/rxio-adapter.ts:719](https://github.com/aiao-io/rxio/blob/
 createWorktreeTableSet ? (executor, tableSet, seed) : Promise<void>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:828](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L828)
+Defined in: [rxio/src/rxio-adapter.ts:828](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L828)
 
 在调用方的事务里建一套可写检出位的表并播种（US-314 B1.5）。
 
@@ -380,7 +380,7 @@ Defined in: [rxio/src/rxio-adapter.ts:828](https://github.com/aiao-io/rxio/blob/
 abstract deleteByIds(entityName, ids): Observable<void>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:931](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L931)
+Defined in: [rxio/src/rxio-adapter.ts:931](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L931)
 
 按 ID 列表批量删除（QueryCache 专用）
 
@@ -413,7 +413,7 @@ adapter.deleteByIds('Product', ['p1', 'p2']).subscribe();
 dropStorage?(): Promise<void>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:803](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L803)
+Defined in: [rxio/src/rxio-adapter.ts:803](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L803)
 
 永久删除本适配器这个库的持久存储（只读检出位回收快照库，US-313）。
 
@@ -438,7 +438,7 @@ Defined in: [rxio/src/rxio-adapter.ts:803](https://github.com/aiao-io/rxio/blob/
 dropWorktreeTableSet ? (executor, tableSet) : Promise<void>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:843](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L843)
+Defined in: [rxio/src/rxio-adapter.ts:843](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L843)
 
 在调用方的事务里删掉一套可写检出位的表（US-314 B1.5）。
 
@@ -465,7 +465,7 @@ Defined in: [rxio/src/rxio-adapter.ts:843](https://github.com/aiao-io/rxio/blob/
 abstract getMetadataByIds(entityName, ids): Observable<Map<string, string>>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:899](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L899)
+Defined in: [rxio/src/rxio-adapter.ts:899](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L899)
 
 获取指定 ID 列表的元数据（QueryCache 专用）
 
@@ -500,7 +500,7 @@ adapter.getMetadataByIds('Product', ['p1', 'p2']).subscribe(map => {
 abstract getRepository<T, RT>(EntityType): RT;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:385](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L385)
+Defined in: [rxio/src/rxio-adapter.ts:385](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L385)
 
 #### Type Parameters
 
@@ -531,7 +531,7 @@ Defined in: [rxio/src/rxio-adapter.ts:385](https://github.com/aiao-io/rxio/blob/
 abstract getRxDBChangeSequence(): Promise<number>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:860](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L860)
+Defined in: [rxio/src/rxio-adapter.ts:860](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L860)
 
 #### Returns
 
@@ -545,7 +545,7 @@ Defined in: [rxio/src/rxio-adapter.ts:860](https://github.com/aiao-io/rxio/blob/
 importWorktreeSnapshot ? snapshot : Promise<void>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:769](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L769)
+Defined in: [rxio/src/rxio-adapter.ts:769](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L769)
 
 把主库读出的行与增量写进本适配器的库（只读检出位建快照，US-313）。
 
@@ -572,7 +572,7 @@ Defined in: [rxio/src/rxio-adapter.ts:769](https://github.com/aiao-io/rxio/blob/
 isEncryptedAtRest ? value : boolean;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:538](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L538)
+Defined in: [rxio/src/rxio-adapter.ts:538](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L538)
 
 判定一个落库值是否已处于「加密后的 at-rest 形态」（FR-038）。
 
@@ -610,7 +610,7 @@ Defined in: [rxio/src/rxio-adapter.ts:538](https://github.com/aiao-io/rxio/blob/
 abstract isTableExisted(EntityType): Promise<boolean>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:589](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L589)
+Defined in: [rxio/src/rxio-adapter.ts:589](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L589)
 
 #### Parameters
 
@@ -630,7 +630,7 @@ Defined in: [rxio/src/rxio-adapter.ts:589](https://github.com/aiao-io/rxio/blob/
 listWorktreeTableSetSuffixes ? executor : Promise<readonly string[]>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:856](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L856)
+Defined in: [rxio/src/rxio-adapter.ts:856](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L856)
 
 按库里的目录列出现存的可写检出位表集（US-314 B2.6）。
 
@@ -664,7 +664,7 @@ abstract mergeChanges(
 ): Promise<number | void>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:876](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L876)
+Defined in: [rxio/src/rxio-adapter.ts:876](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L876)
 
 应用压缩后的变更到本地实体表
 
@@ -696,7 +696,7 @@ Defined in: [rxio/src/rxio-adapter.ts:876](https://github.com/aiao-io/rxio/blob/
 migrateSystemSchema(): Promise<void>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:585](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L585)
+Defined in: [rxio/src/rxio-adapter.ts:585](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L585)
 
 在应用迁移或仓储运行前升级 RxDB 拥有的表。
 不需要持久化系统 schema 状态的 adapter 保持默认的 no-op 实现。
@@ -713,7 +713,7 @@ Defined in: [rxio/src/rxio-adapter.ts:585](https://github.com/aiao-io/rxio/blob/
 physicalTableNames(metadata): readonly string[];
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:577](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L577)
+Defined in: [rxio/src/rxio-adapter.ts:577](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L577)
 
 一张实体表在本适配器发出的 SQL 里可能被写成的全部名字。
 
@@ -756,7 +756,7 @@ raw 写门禁认不出某张受版本控制的表，于是**静默放行**一条
 readWorktreeSnapshotPage ? (executor, EntityType, after, limit) : Promise<WorktreeSnapshotPage>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:753](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L753)
+Defined in: [rxio/src/rxio-adapter.ts:753](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L753)
 
 读一页实体表的存储形态（只读检出位建快照，US-313）。
 
@@ -789,7 +789,7 @@ Defined in: [rxio/src/rxio-adapter.ts:753](https://github.com/aiao-io/rxio/blob/
 reconcileEntityIndexes ? EntityTypes : Promise<void>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:722](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L722)
+Defined in: [rxio/src/rxio-adapter.ts:722](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L722)
 
 在用户迁移和缺表补建后幂等收敛实体索引。
 
@@ -811,7 +811,7 @@ Defined in: [rxio/src/rxio-adapter.ts:722](https://github.com/aiao-io/rxio/blob/
 protected repository<RT>(repositoryName, RepositoryClass): void;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:387](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L387)
+Defined in: [rxio/src/rxio-adapter.ts:387](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L387)
 
 #### Type Parameters
 
@@ -842,7 +842,7 @@ Defined in: [rxio/src/rxio-adapter.ts:387](https://github.com/aiao-io/rxio/blob/
 runInTransaction<T>(fun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:700](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L700)
+Defined in: [rxio/src/rxio-adapter.ts:700](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L700)
 
 新开一个事务，**或者**复用调用方已经在的那个。
 
@@ -884,7 +884,7 @@ Defined in: [rxio/src/rxio-adapter.ts:700](https://github.com/aiao-io/rxio/blob/
 sealWorktreeReadOnly?(): Promise<void>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:792](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L792)
+Defined in: [rxio/src/rxio-adapter.ts:792](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L792)
 
 把本适配器的库封成只读（只读检出位，US-313）：此后的写语句在引擎层被拒。
 
@@ -908,7 +908,7 @@ Defined in: [rxio/src/rxio-adapter.ts:792](https://github.com/aiao-io/rxio/blob/
 protected settleRepositoryTransaction(executor, committed): void;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:934](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L934)
+Defined in: [rxio/src/rxio-adapter.ts:934](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L934)
 
 提交或回滚公开仓库的实体状态，必须在交还事务队列之前调用。
 
@@ -931,7 +931,7 @@ Defined in: [rxio/src/rxio-adapter.ts:934](https://github.com/aiao-io/rxio/blob/
 setWorkingTreeCaptureHook(hook): void;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:504](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L504)
+Defined in: [rxio/src/rxio-adapter.ts:504](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L504)
 
 **`Internal`**
 
@@ -966,7 +966,7 @@ Defined in: [rxio/src/rxio-adapter.ts:504](https://github.com/aiao-io/rxio/blob/
 abstract switchBranch(options): Promise<void>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:858](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L858)
+Defined in: [rxio/src/rxio-adapter.ts:858](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L858)
 
 #### Parameters
 
@@ -988,7 +988,7 @@ Defined in: [rxio/src/rxio-adapter.ts:858](https://github.com/aiao-io/rxio/blob/
 abstract transaction<T>(fun, transactionLog?): Promise<Awaited<ReturnType<T>>>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:623](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L623)
+Defined in: [rxio/src/rxio-adapter.ts:623](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L623)
 
 通过执行器在同一事务内读写。
 
@@ -1043,7 +1043,7 @@ await adapter.transaction(async () => {
 abstract transaction(fun, transactionLog?): Promise<unknown>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:656](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L656)
+Defined in: [rxio/src/rxio-adapter.ts:656](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L656)
 
 通过执行器在同一事务内读写。
 
@@ -1094,7 +1094,7 @@ await adapter.transaction(async () => {
 protected transactionalRepository<T, R>(EntityType, repository): R;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:939](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L939)
+Defined in: [rxio/src/rxio-adapter.ts:939](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L939)
 
 将公开仓库的整次操作放进事务，执行器创建仓库时不调用本方法。
 
@@ -1124,7 +1124,7 @@ Defined in: [rxio/src/rxio-adapter.ts:939](https://github.com/aiao-io/rxio/blob/
 abstract upsertMany<T>(entityName, data): Observable<void>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:915](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L915)
+Defined in: [rxio/src/rxio-adapter.ts:915](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L915)
 
 批量 upsert 数据（QueryCache 专用）
 
@@ -1163,7 +1163,7 @@ adapter.upsertMany('Product', [product1, product2]).subscribe();
 worktreeTableSetMounted(): void;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:549](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L549)
+Defined in: [rxio/src/rxio-adapter.ts:549](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L549)
 
 **`Internal`**
 

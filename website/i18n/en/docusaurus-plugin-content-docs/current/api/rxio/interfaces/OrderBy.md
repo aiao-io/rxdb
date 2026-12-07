@@ -4,7 +4,7 @@ sidebar_label: 'OrderBy⟨T⟩'
 
 # OrderBy`<T>`
 
-Defined in: [rxio/src/repository/query-options.interface.ts:8](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-options.interface.ts#L8)
+Defined in: [rxio/src/repository/query-options.interface.ts:8](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-options.interface.ts#L8)
 
 排序
 
@@ -22,7 +22,7 @@ Defined in: [rxio/src/repository/query-options.interface.ts:8](https://github.co
 field: T;
 ```
 
-Defined in: [rxio/src/repository/query-options.interface.ts:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-options.interface.ts#L12)
+Defined in: [rxio/src/repository/query-options.interface.ts:12](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-options.interface.ts#L12)
 
 排序字段
 
@@ -34,6 +34,6 @@ Defined in: [rxio/src/repository/query-options.interface.ts:12](https://github.c
 sort: 'asc' | 'desc';
 ```
 
-Defined in: [rxio/src/repository/query-options.interface.ts:17](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-options.interface.ts#L17)
+Defined in: [rxio/src/repository/query-options.interface.ts:17](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-options.interface.ts#L17)
 
 排序方式

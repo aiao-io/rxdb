@@ -1,6 +1,6 @@
 # TransactionCommitEvent
 
-Defined in: [rxio/src/rxio-events.ts:400](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L400)
+Defined in: [rxio/src/rxio-events.ts:400](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L400)
 
 事务提交事件
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/rxio-events.ts:400](https://github.com/aiao-io/rxio/blob/1
 new TransactionCommitEvent(transactionId?): TransactionCommitEvent;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:404](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L404)
+Defined in: [rxio/src/rxio-events.ts:404](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L404)
 
 #### Parameters
 
@@ -32,7 +32,7 @@ Defined in: [rxio/src/rxio-events.ts:404](https://github.com/aiao-io/rxio/blob/1
 readonly transactionId?: string;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:404](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L404)
+Defined in: [rxio/src/rxio-events.ts:404](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L404)
 
 要提交的事务身份，须与对应的 [TransactionBeginEvent](/api/rxio/classes/TransactionBeginEvent.md) 一致
 
@@ -44,4 +44,4 @@ Defined in: [rxio/src/rxio-events.ts:404](https://github.com/aiao-io/rxio/blob/1
 type: 'TRANSACTION_COMMIT' = TRANSACTION_COMMIT;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:401](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L401)
+Defined in: [rxio/src/rxio-events.ts:401](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L401)

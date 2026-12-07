@@ -1,6 +1,6 @@
 # BoardFilterSuggestion
 
-Defined in: [rxio-plugin-board/src/filter/board-filter.ts:59](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/filter/board-filter.ts#L59)
+Defined in: [rxio-plugin-board/src/filter/board-filter.ts:59](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/filter/board-filter.ts#L59)
 
 补全项：`query` 是选中后的完整查询串。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-board/src/filter/board-filter.ts:59](https://github.com
 readonly color: string | null;
 ```
 
-Defined in: [rxio-plugin-board/src/filter/board-filter.ts:63](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/filter/board-filter.ts#L63)
+Defined in: [rxio-plugin-board/src/filter/board-filter.ts:63](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/filter/board-filter.ts#L63)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-plugin-board/src/filter/board-filter.ts:63](https://github.com
 readonly description: string;
 ```
 
-Defined in: [rxio-plugin-board/src/filter/board-filter.ts:62](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/filter/board-filter.ts#L62)
+Defined in: [rxio-plugin-board/src/filter/board-filter.ts:62](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/filter/board-filter.ts#L62)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio-plugin-board/src/filter/board-filter.ts:62](https://github.com
 readonly kind: "field" | "value";
 ```
 
-Defined in: [rxio-plugin-board/src/filter/board-filter.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/filter/board-filter.ts#L60)
+Defined in: [rxio-plugin-board/src/filter/board-filter.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/filter/board-filter.ts#L60)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rxio-plugin-board/src/filter/board-filter.ts:60](https://github.com
 readonly query: string;
 ```
 
-Defined in: [rxio-plugin-board/src/filter/board-filter.ts:64](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/filter/board-filter.ts#L64)
+Defined in: [rxio-plugin-board/src/filter/board-filter.ts:64](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/filter/board-filter.ts#L64)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [rxio-plugin-board/src/filter/board-filter.ts:64](https://github.com
 readonly value: string;
 ```
 
-Defined in: [rxio-plugin-board/src/filter/board-filter.ts:61](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/filter/board-filter.ts#L61)
+Defined in: [rxio-plugin-board/src/filter/board-filter.ts:61](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/filter/board-filter.ts#L61)

@@ -1,6 +1,6 @@
 # DesktopHostTransport
 
-Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:16](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L16)
+Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:16](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L16)
 
 renderer 与 host 之间的传输层。
 
@@ -18,7 +18,7 @@ renderer 因此拿不到原始 `ipcRenderer`，也就无法向任意频道发消
 request(payload): Promise<unknown>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L27)
+Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L27)
 
 发一条请求并等待应答。
 
@@ -47,7 +47,7 @@ SQLite、文件与 PGlite 三族请求共用同一条通道：preload 暴露的�
 subscribe(listener): () => void;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L34)
+Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L34)
 
 订阅 host 主动推送的消息。
 
@@ -71,7 +71,7 @@ Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:34
 subscriptionReady?(): Promise<void>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:51](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L51)
+Defined in: [rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts:51](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/dist/desktop/desktop-sqlite-client.d.ts#L51)
 
 上一次 [DesktopHostTransport.subscribe](#subscribe) 触发的通道注册是否已经生效。
 

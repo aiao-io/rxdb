@@ -1,6 +1,6 @@
 # RxDBBranchRemovalContext
 
-Defined in: [rxio/src/rxio-plugin-system.ts:93](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin-system.ts#L93)
+Defined in: [rxio/src/rxio-plugin-system.ts:93](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin-system.ts#L93)
 
 移除一条分支时，贡献方清自己那几行所需的上下文
 
@@ -23,7 +23,7 @@ Defined in: [rxio/src/rxio-plugin-system.ts:93](https://github.com/aiao-io/rxio/
 readonly branchId: string;
 ```
 
-Defined in: [rxio/src/rxio-plugin-system.ts:98](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin-system.ts#L98)
+Defined in: [rxio/src/rxio-plugin-system.ts:98](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin-system.ts#L98)
 
 即将被删、此刻仍在库里的分支 id
 
@@ -35,6 +35,6 @@ Defined in: [rxio/src/rxio-plugin-system.ts:98](https://github.com/aiao-io/rxio/
 readonly executor: TransactionExecutor;
 ```
 
-Defined in: [rxio/src/rxio-plugin-system.ts:95](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-plugin-system.ts#L95)
+Defined in: [rxio/src/rxio-plugin-system.ts:95](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-plugin-system.ts#L95)
 
 正在删这条分支的事务执行器

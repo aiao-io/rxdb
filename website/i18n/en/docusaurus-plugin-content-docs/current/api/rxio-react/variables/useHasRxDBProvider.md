@@ -4,7 +4,7 @@
 const useHasRxDBProvider: () => boolean = defaultProvider.useHasRxDBProvider;
 ```
 
-Defined in: [rxio-react/src/rxio-react.tsx:407](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-react/src/rxio-react.tsx#L407)
+Defined in: [rxio-react/src/rxio-react.tsx:407](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-react/src/rxio-react.tsx#L407)
 
 组件树中有没有最近的 [RxDBProvider](/api/rxio-react/variables/RxDBProvider.md)。
 

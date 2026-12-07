@@ -4,7 +4,7 @@ sidebar_label: 'EntityChangeResource⟨T⟩'
 
 # EntityChangeResource`<T>`
 
-Defined in: [rxio-vue/src/use-entity-change.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-vue/src/use-entity-change.ts#L44)
+Defined in: [rxio-vue/src/use-entity-change.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-vue/src/use-entity-change.ts#L44)
 
 实体 patch 到 Vue 响应式系统的桥接结果。
 
@@ -22,7 +22,7 @@ Defined in: [rxio-vue/src/use-entity-change.ts:44](https://github.com/aiao-io/rx
 readonly error: ComputedRef<Error | undefined>;
 ```
 
-Defined in: [rxio-vue/src/use-entity-change.ts:57](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-vue/src/use-entity-change.ts#L57)
+Defined in: [rxio-vue/src/use-entity-change.ts:57](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-vue/src/use-entity-change.ts#L57)
 
 patch 流的错误；实体切换时复位。
 
@@ -34,7 +34,7 @@ patch 流的错误；实体切换时复位。
 readonly revision: ComputedRef<number>;
 ```
 
-Defined in: [rxio-vue/src/use-entity-change.ts:59](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-vue/src/use-entity-change.ts#L59)
+Defined in: [rxio-vue/src/use-entity-change.ts:59](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-vue/src/use-entity-change.ts#L59)
 
 已收到的 patch 次数，从 `0` 起算；用于调试与测试断言。
 
@@ -46,7 +46,7 @@ Defined in: [rxio-vue/src/use-entity-change.ts:59](https://github.com/aiao-io/rx
 readonly value: Readonly<ShallowRef<T | undefined>>;
 ```
 
-Defined in: [rxio-vue/src/use-entity-change.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-vue/src/use-entity-change.ts#L55)
+Defined in: [rxio-vue/src/use-entity-change.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-vue/src/use-entity-change.ts#L55)
 
 与入参**同一个**实体实例（不是副本）；每次 patch 都强制触发依赖方重新求值。
 

@@ -4,7 +4,7 @@ sidebar_label: 'RxDBMutationsMap⟨T⟩'
 
 # RxDBMutationsMap`<T>`
 
-Defined in: [rxio/src/rxio-adapter.ts:150](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L150)
+Defined in: [rxio/src/rxio-adapter.ts:150](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L150)
 
 一次事务内要落库的全部变更，按「建 / 删 / 改」分好组
 
@@ -30,7 +30,7 @@ Defined in: [rxio/src/rxio-adapter.ts:150](https://github.com/aiao-io/rxio/blob/
 create: Map<T, Set<InstanceType<T>>>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:151](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L151)
+Defined in: [rxio/src/rxio-adapter.ts:151](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L151)
 
 ---
 
@@ -40,7 +40,7 @@ Defined in: [rxio/src/rxio-adapter.ts:151](https://github.com/aiao-io/rxio/blob/
 remove: Map<T, Set<InstanceType<T>>>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:152](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L152)
+Defined in: [rxio/src/rxio-adapter.ts:152](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L152)
 
 ---
 
@@ -50,4 +50,4 @@ Defined in: [rxio/src/rxio-adapter.ts:152](https://github.com/aiao-io/rxio/blob/
 update: Map<T, Set<InstanceType<T>>>;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:153](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L153)
+Defined in: [rxio/src/rxio-adapter.ts:153](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L153)

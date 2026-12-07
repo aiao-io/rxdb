@@ -1,6 +1,6 @@
 # MultiSelectEditor
 
-Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L20)
+Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L20)
 
 VTable 自定义多选编辑器
 
@@ -24,7 +24,7 @@ new MultiSelectEditor(
 ): MultiSelectEditor;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:33](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L33)
+Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:33](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L33)
 
 创建多选编辑器
 
@@ -52,7 +52,7 @@ Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:33](ht
 protected container: HTMLElement | null;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:67](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L67)
+Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:67](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L67)
 
 #### Inherited from
 
@@ -66,7 +66,7 @@ Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:67]
 protected editCol: number;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:71](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L71)
+Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:71](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L71)
 
 #### Inherited from
 
@@ -80,7 +80,7 @@ Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:71]
 readonly editorType: "multiselect-editor" = "multiselect-editor";
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:25](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L25)
+Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:25](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L25)
 
 VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 
@@ -96,7 +96,7 @@ VTable 编辑器类型标识（注册到 VTable 的编辑器名）
 protected editRow: number;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:72](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L72)
+Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:72](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L72)
 
 #### Inherited from
 
@@ -110,7 +110,7 @@ Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:72]
 protected readonly messages: ModelEditorI18n;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:66](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L66)
+Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:66](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L66)
 
 #### Inherited from
 
@@ -128,7 +128,7 @@ protected table:
   | null;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:68](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L68)
+Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:68](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L68)
 
 #### Inherited from
 
@@ -144,7 +144,7 @@ Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:68]
 get protected focusedIndex(): number;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:75](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L75)
+Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:75](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L75)
 
 ##### Returns
 
@@ -164,7 +164,7 @@ Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:75]
 get protected initialFocusIndex(): number;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L22)
+Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L22)
 
 ##### Returns
 
@@ -184,7 +184,7 @@ Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:22](ht
 get protected itemCount(): number;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L23)
+Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:23](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L23)
 
 ##### Returns
 
@@ -202,7 +202,7 @@ Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:23](ht
 adjustPosition(rect): void;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:89](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L89)
+Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:89](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L89)
 
 根据新的单元格矩形重新定位浮层面板
 
@@ -228,7 +228,7 @@ Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:89]
 protected buildRows(panel): void;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L40)
+Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:40](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L40)
 
 #### Parameters
 
@@ -252,7 +252,7 @@ Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:40](ht
 protected close(): void;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:96](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L96)
+Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:96](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L96)
 
 #### Returns
 
@@ -270,7 +270,7 @@ Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:96]
 getValue(): string;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L39)
+Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L39)
 
 返回当前选中选项的 id，以逗号加空格拼接（存储值口径，非显示名）
 
@@ -290,7 +290,7 @@ Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:39](ht
 isEditorElement(target): boolean;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:87](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L87)
+Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:87](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L87)
 
 判断目标元素是否属于浮层面板
 
@@ -316,7 +316,7 @@ Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:87]
 protected onDeleteKey(): void;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:95](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L95)
+Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:95](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L95)
 
 #### Returns
 
@@ -334,7 +334,7 @@ Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:95]
 onEnd(): void;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L37)
+Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L37)
 
 结束编辑时以当前选中的 ID 列表触发提交回调
 
@@ -354,7 +354,7 @@ Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:37](ht
 protected onFocusChange(idx, prev): void;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L42)
+Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L42)
 
 #### Parameters
 
@@ -379,7 +379,7 @@ Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:42](ht
 protected onRowClick(idx): void;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L41)
+Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L41)
 
 #### Parameters
 
@@ -403,7 +403,7 @@ Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:41](ht
 onStart(ctx): void;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L35)
+Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/multiselect-editor.d.ts#L35)
 
 打开浮层：无显式初始选中时从单元格 origin 值解析已选 id
 
@@ -429,7 +429,7 @@ Defined in: [rxio-model/dist/entity-table/editors/multiselect-editor.d.ts:35](ht
 protected refocusTable(): void;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:97](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L97)
+Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:97](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L97)
 
 #### Returns
 
@@ -447,7 +447,7 @@ Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:97]
 protected rowAt(idx): HTMLElement | null;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:93](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L93)
+Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:93](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L93)
 
 #### Parameters
 
@@ -471,7 +471,7 @@ Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:93]
 protected setFocused(idx): void;
 ```
 
-Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:94](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L94)
+Defined in: [rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts:94](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/editors/global-overlay-editor.d.ts#L94)
 
 #### Parameters
 

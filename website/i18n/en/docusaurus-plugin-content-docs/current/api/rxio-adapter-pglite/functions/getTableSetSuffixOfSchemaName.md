@@ -4,7 +4,7 @@
 function getTableSetSuffixOfSchemaName(schemaName): string | undefined;
 ```
 
-Defined in: [rxio-adapter-pglite/src/table-name-resolver.ts:91](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/table-name-resolver.ts#L91)
+Defined in: [rxio-adapter-pglite/src/table-name-resolver.ts:91](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/table-name-resolver.ts#L91)
 
 从目录里的 schema 名认出它属于哪一套影子表集：最后一个 `$` 之后那段是表集后缀的形状就是（US-314 B2.6）。
 

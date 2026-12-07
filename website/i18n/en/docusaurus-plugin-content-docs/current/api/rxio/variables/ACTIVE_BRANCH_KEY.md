@@ -4,7 +4,7 @@
 const ACTIVE_BRANCH_KEY: '*active*' = '*active*';
 ```
 
-Defined in: [rxio/src/system/active-branch-guard.ts:54](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/active-branch-guard.ts#L54)
+Defined in: [rxio/src/system/active-branch-guard.ts:54](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/active-branch-guard.ts#L54)
 
 写进 active 分支 `activeKey` 列的哨兵值。
 

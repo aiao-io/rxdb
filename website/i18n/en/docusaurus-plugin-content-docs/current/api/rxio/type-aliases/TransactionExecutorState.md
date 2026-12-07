@@ -4,7 +4,7 @@
 type TransactionExecutorState = 'active' | 'committed' | 'rolled-back';
 ```
 
-Defined in: [rxio/src/transaction/transaction-executor.interface.ts:15](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/transaction/transaction-executor.interface.ts#L15)
+Defined in: [rxio/src/transaction/transaction-executor.interface.ts:15](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/transaction/transaction-executor.interface.ts#L15)
 
 事务生命周期状态。
 

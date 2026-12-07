@@ -1,6 +1,6 @@
 # IMutationContext
 
-Defined in: [rxio/src/repository/query.interface.ts:167](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query.interface.ts#L167)
+Defined in: [rxio/src/repository/query.interface.ts:167](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query.interface.ts#L167)
 
 操作上下文
 
@@ -20,7 +20,7 @@ Defined in: [rxio/src/repository/query.interface.ts:167](https://github.com/aiao
 clientId?: string;
 ```
 
-Defined in: [rxio/src/rxio.interface.ts:74](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.interface.ts#L74)
+Defined in: [rxio/src/rxio.interface.ts:74](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.interface.ts#L74)
 
 客户端唯一 ID
 
@@ -43,7 +43,7 @@ tab 冲突，pull/push 的"自己消息过滤"会失效，导致本 tab 把自�
 createdAt?: Date;
 ```
 
-Defined in: [rxio/src/repository/query.interface.ts:178](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query.interface.ts#L178)
+Defined in: [rxio/src/repository/query.interface.ts:178](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query.interface.ts#L178)
 
 ---
 
@@ -53,7 +53,7 @@ Defined in: [rxio/src/repository/query.interface.ts:178](https://github.com/aiao
 returning?: false;
 ```
 
-Defined in: [rxio/src/repository/query.interface.ts:171](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query.interface.ts#L171)
+Defined in: [rxio/src/repository/query.interface.ts:171](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query.interface.ts#L171)
 
 是否返回数据
 
@@ -65,7 +65,7 @@ Defined in: [rxio/src/repository/query.interface.ts:171](https://github.com/aiao
 updatedAt?: Date;
 ```
 
-Defined in: [rxio/src/repository/query.interface.ts:176](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query.interface.ts#L176)
+Defined in: [rxio/src/repository/query.interface.ts:176](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query.interface.ts#L176)
 
 自定义更新时间
 
@@ -77,7 +77,7 @@ Defined in: [rxio/src/repository/query.interface.ts:176](https://github.com/aiao
 userId?: string;
 ```
 
-Defined in: [rxio/src/rxio.interface.ts:63](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio.interface.ts#L63)
+Defined in: [rxio/src/rxio.interface.ts:63](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio.interface.ts#L63)
 
 当前登录用户 ID
 

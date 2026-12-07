@@ -4,7 +4,7 @@ sidebar_label: 'EntityDialogController⟨TResult, TData⟩'
 
 # EntityDialogController`<TResult, TData>`
 
-Defined in: [rxio-model/src/entity-dialog/headless.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-dialog/headless.ts#L20)
+Defined in: [rxio-model/src/entity-dialog/headless.ts:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-dialog/headless.ts#L20)
 
 连接消费方弹窗外壳的打开、关闭与结果状态。
 
@@ -23,7 +23,7 @@ Defined in: [rxio-model/src/entity-dialog/headless.ts:20](https://github.com/aia
 new EntityDialogController<TResult, TData>(options?): EntityDialogController<TResult, TData>;
 ```
 
-Defined in: [rxio-model/src/entity-dialog/headless.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-dialog/headless.ts#L34)
+Defined in: [rxio-model/src/entity-dialog/headless.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-dialog/headless.ts#L34)
 
 #### Parameters
 
@@ -45,7 +45,7 @@ Defined in: [rxio-model/src/entity-dialog/headless.ts:34](https://github.com/aia
 get snapshot(): EntityDialogSnapshot<TResult, TData>;
 ```
 
-Defined in: [rxio-model/src/entity-dialog/headless.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-dialog/headless.ts#L30)
+Defined in: [rxio-model/src/entity-dialog/headless.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-dialog/headless.ts#L30)
 
 读取当前弹窗生命周期状态。
 
@@ -61,7 +61,7 @@ Defined in: [rxio-model/src/entity-dialog/headless.ts:30](https://github.com/aia
 close(result?): void;
 ```
 
-Defined in: [rxio-model/src/entity-dialog/headless.ts:54](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-dialog/headless.ts#L54)
+Defined in: [rxio-model/src/entity-dialog/headless.ts:54](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-dialog/headless.ts#L54)
 
 关闭弹窗，可附带关闭结果。
 
@@ -83,7 +83,7 @@ Defined in: [rxio-model/src/entity-dialog/headless.ts:54](https://github.com/aia
 dispose(): void;
 ```
 
-Defined in: [rxio-model/src/entity-dialog/headless.ts:78](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-dialog/headless.ts#L78)
+Defined in: [rxio-model/src/entity-dialog/headless.ts:78](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-dialog/headless.ts#L78)
 
 清理全部监听并拒绝后续生命周期动作。
 
@@ -99,7 +99,7 @@ Defined in: [rxio-model/src/entity-dialog/headless.ts:78](https://github.com/aia
 open(data?): void;
 ```
 
-Defined in: [rxio-model/src/entity-dialog/headless.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-dialog/headless.ts#L46)
+Defined in: [rxio-model/src/entity-dialog/headless.ts:46](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-dialog/headless.ts#L46)
 
 打开弹窗并清除上一次结果。
 
@@ -121,7 +121,7 @@ Defined in: [rxio-model/src/entity-dialog/headless.ts:46](https://github.com/aia
 resolve(result): void;
 ```
 
-Defined in: [rxio-model/src/entity-dialog/headless.ts:61](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-dialog/headless.ts#L61)
+Defined in: [rxio-model/src/entity-dialog/headless.ts:61](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-dialog/headless.ts#L61)
 
 提交结果并关闭弹窗。
 
@@ -143,7 +143,7 @@ Defined in: [rxio-model/src/entity-dialog/headless.ts:61](https://github.com/aia
 setData(data): void;
 ```
 
-Defined in: [rxio-model/src/entity-dialog/headless.ts:71](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-dialog/headless.ts#L71)
+Defined in: [rxio-model/src/entity-dialog/headless.ts:71](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-dialog/headless.ts#L71)
 
 替换消费方弹窗使用的数据；与最近一次数据结构相同时不做任何事。
 
@@ -169,7 +169,7 @@ Defined in: [rxio-model/src/entity-dialog/headless.ts:71](https://github.com/aia
 subscribe(listener): () => void;
 ```
 
-Defined in: [rxio-model/src/entity-dialog/headless.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-dialog/headless.ts#L40)
+Defined in: [rxio-model/src/entity-dialog/headless.ts:40](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-dialog/headless.ts#L40)
 
 订阅打开、关闭、数据和结果事件。
 

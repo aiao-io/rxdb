@@ -4,7 +4,7 @@
 function useFindOneOrFail<T>(EntityType, options): RxDBResource<InstanceType<T> | undefined>;
 ```
 
-Defined in: [rxio-react/src/hooks.ts:204](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-react/src/hooks.ts#L204)
+Defined in: [rxio-react/src/hooks.ts:204](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-react/src/hooks.ts#L204)
 
 查找第一个匹配实体，仓库未找到时把错误写入资源。
 

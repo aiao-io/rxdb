@@ -4,7 +4,7 @@
 function createRestHandlers(options?): HttpHandlers;
 ```
 
-Defined in: [rxio-adapter-http/src/rest.ts:395](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/rest.ts#L395)
+Defined in: [rxio-adapter-http/src/rest.ts:395](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/rest.ts#L395)
 
 用 REST 资源 URL 模板产出一整套 [HttpHandlers](/api/rxio-adapter-http/interfaces/HttpHandlers.md)（US-212 AC#27）。
 

@@ -1,6 +1,6 @@
 # AdminCommandPaletteComponent
 
-Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/palette/command-palette.component.ts#L27)
+Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/palette/command-palette.component.ts#L27)
 
 命令面板：聚合菜单、命令与应用注册的来源（如全文搜索），键盘上下选择、回车执行。
 以原生模态 `<dialog>` 呈现；输入框是 combobox，结果是 listbox。
@@ -13,7 +13,7 @@ Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:27](htt
 new AdminCommandPaletteComponent(): AdminCommandPaletteComponent;
 ```
 
-Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/palette/command-palette.component.ts#L37)
+Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/palette/command-palette.component.ts#L37)
 
 #### Returns
 
@@ -27,7 +27,7 @@ Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:37](htt
 protected readonly Search: typeof LucideSearch = LucideSearch;
 ```
 
-Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/palette/command-palette.component.ts#L35)
+Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/palette/command-palette.component.ts#L35)
 
 ---
 
@@ -37,7 +37,7 @@ Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:35](htt
 protected readonly shell: AdminShell<LucideIconInput>;
 ```
 
-Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/palette/command-palette.component.ts#L32)
+Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/palette/command-palette.component.ts#L32)
 
 ---
 
@@ -47,7 +47,7 @@ Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:32](htt
 protected readonly state: Signal<PaletteState>;
 ```
 
-Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/palette/command-palette.component.ts#L34)
+Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/palette/command-palette.component.ts#L34)
 
 ---
 
@@ -57,7 +57,7 @@ Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:34](htt
 protected readonly t: (key, params?) => string;
 ```
 
-Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:33](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/palette/command-palette.component.ts#L33)
+Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:33](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/palette/command-palette.component.ts#L33)
 
 翻译外壳文案。
 
@@ -80,7 +80,7 @@ Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:33](htt
 protected choose(entry): void;
 ```
 
-Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:76](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/palette/command-palette.component.ts#L76)
+Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:76](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/palette/command-palette.component.ts#L76)
 
 #### Parameters
 
@@ -100,7 +100,7 @@ Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:76](htt
 protected close(): void;
 ```
 
-Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/palette/command-palette.component.ts#L44)
+Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/palette/command-palette.component.ts#L44)
 
 #### Returns
 
@@ -114,7 +114,7 @@ Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:44](htt
 protected groupLabel(group): string | undefined;
 ```
 
-Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:68](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/palette/command-palette.component.ts#L68)
+Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:68](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/palette/command-palette.component.ts#L68)
 
 #### Parameters
 
@@ -134,7 +134,7 @@ Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:68](htt
 protected hover(entry): void;
 ```
 
-Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:72](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/palette/command-palette.component.ts#L72)
+Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:72](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/palette/command-palette.component.ts#L72)
 
 #### Parameters
 
@@ -154,7 +154,7 @@ Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:72](htt
 protected iconOf(entry): LucideIconInput | undefined;
 ```
 
-Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:80](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/palette/command-palette.component.ts#L80)
+Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:80](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/palette/command-palette.component.ts#L80)
 
 #### Parameters
 
@@ -174,7 +174,7 @@ Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:80](htt
 protected onBackdropClick(event): void;
 ```
 
-Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/palette/command-palette.component.ts#L48)
+Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/palette/command-palette.component.ts#L48)
 
 #### Parameters
 
@@ -194,7 +194,7 @@ Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:48](htt
 protected onKeyDown(event): void;
 ```
 
-Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:56](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/palette/command-palette.component.ts#L56)
+Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:56](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/palette/command-palette.component.ts#L56)
 
 #### Parameters
 
@@ -214,7 +214,7 @@ Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:56](htt
 protected onQuery(event): void;
 ```
 
-Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:52](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-admin-angular/src/palette/command-palette.component.ts#L52)
+Defined in: [rxio-admin-angular/src/palette/command-palette.component.ts:52](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-admin-angular/src/palette/command-palette.component.ts#L52)
 
 #### Parameters
 

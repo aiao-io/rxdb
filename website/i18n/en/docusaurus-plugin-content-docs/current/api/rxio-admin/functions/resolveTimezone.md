@@ -4,7 +4,7 @@
 function resolveTimezone(preference): string;
 ```
 
-Defined in: [widgets/timezone.ts:74](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/widgets/timezone.ts#L74)
+Defined in: [widgets/timezone.ts:74](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/widgets/timezone.ts#L74)
 
 解析时区偏好：空串表示浏览器时区。
 

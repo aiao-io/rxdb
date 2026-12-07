@@ -1,6 +1,6 @@
 # WorkingTreeDiffEntry
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:70](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L70)
+Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:70](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L70)
 
 一条未提交单元在 diff 里的样子。
 
@@ -22,7 +22,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:70](https://githu
 readonly entity: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:81](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L81)
+Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:81](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L81)
 
 实体名
 
@@ -34,7 +34,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:81](https://githu
 readonly entityId: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:84](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L84)
+Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:84](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L84)
 
 实体主键
 
@@ -46,7 +46,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:84](https://githu
 readonly inversePatch: Record<string, unknown> | null;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:93](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L93)
+Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:93](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L93)
 
 逆向补丁
 
@@ -58,7 +58,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:93](https://githu
 readonly namespace: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:78](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L78)
+Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:78](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L78)
 
 实体命名空间
 
@@ -70,7 +70,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:78](https://githu
 readonly operation: WorkingTreeEntryOperation;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:87](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L87)
+Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:87](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L87)
 
 操作类型
 
@@ -82,7 +82,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:87](https://githu
 readonly origin: WriteEntryOrigin;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:96](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L96)
+Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:96](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L96)
 
 变更来源；`remote_sync` **不豁免**（硬裁决 6）
 
@@ -94,7 +94,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:96](https://githu
 readonly patch: Record<string, unknown> | null;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:90](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L90)
+Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:90](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L90)
 
 正向补丁
 
@@ -106,7 +106,7 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:90](https://githu
 readonly transactionId: string | null;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:75](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L75)
+Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:75](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L75)
 
 所属事务 id；单次 `save()` 为 `null`
 
@@ -118,6 +118,6 @@ Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:75](https://githu
 readonly unitId: string;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:72](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L72)
+Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:72](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L72)
 
 变更单元 id；完整事务的全部实体共享同一个

@@ -1,6 +1,6 @@
 # FetchMetadataContext
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:59](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L59)
+Defined in: [rxio-adapter-http/src/http.interface.ts:59](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L59)
 
 单页 `fetchMetadata` 请求的上下文。
 
@@ -21,7 +21,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:59](https://github.com/aiao
 entityName: string;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L60)
+Defined in: [rxio-adapter-http/src/http.interface.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L60)
 
 ---
 
@@ -31,7 +31,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:60](https://github.com/aiao
 limit: number;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:65](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L65)
+Defined in: [rxio-adapter-http/src/http.interface.ts:65](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L65)
 
 来自 `pageSize`，适配器保证为 finite 正整数
 
@@ -43,7 +43,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:65](https://github.com/aiao
 offset: number;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:63](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L63)
+Defined in: [rxio-adapter-http/src/http.interface.ts:63](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L63)
 
 本页起始偏移；token 形态可忽略
 
@@ -55,7 +55,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:63](https://github.com/aiao
 pageToken?: string;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:75](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L75)
+Defined in: [rxio-adapter-http/src/http.interface.ts:75](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L75)
 
 上一页返回的 `nextPageToken`；首页为 `undefined`。
 
@@ -74,4 +74,4 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:75](https://github.com/aiao
 where: RuleGroup<unknown>;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:61](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L61)
+Defined in: [rxio-adapter-http/src/http.interface.ts:61](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L61)

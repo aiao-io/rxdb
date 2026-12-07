@@ -1,6 +1,6 @@
 # RxDBGrant
 
-Defined in: [rxio/src/grants/grant-snapshot.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/grants/grant-snapshot.ts#L31)
+Defined in: [rxio/src/grants/grant-snapshot.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/grants/grant-snapshot.ts#L31)
 
 调用者在一个作用域上的权限
 
@@ -16,7 +16,7 @@ Defined in: [rxio/src/grants/grant-snapshot.ts:31](https://github.com/aiao-io/rx
 readonly permissions: readonly string[];
 ```
 
-Defined in: [rxio/src/grants/grant-snapshot.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/grants/grant-snapshot.ts#L35)
+Defined in: [rxio/src/grants/grant-snapshot.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/grants/grant-snapshot.ts#L35)
 
 在该作用域上的权限名，如 `['read', 'edit']`
 
@@ -28,6 +28,6 @@ Defined in: [rxio/src/grants/grant-snapshot.ts:35](https://github.com/aiao-io/rx
 readonly scope: string;
 ```
 
-Defined in: [rxio/src/grants/grant-snapshot.ts:33](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/grants/grant-snapshot.ts#L33)
+Defined in: [rxio/src/grants/grant-snapshot.ts:33](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/grants/grant-snapshot.ts#L33)
 
 作用域键，如 `tenant:<tenantId>`、`user:<userId>`

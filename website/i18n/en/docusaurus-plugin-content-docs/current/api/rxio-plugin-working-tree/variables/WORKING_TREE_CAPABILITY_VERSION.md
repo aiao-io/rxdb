@@ -4,7 +4,7 @@
 const WORKING_TREE_CAPABILITY_VERSION: 1 = 1;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/plugin.ts:69](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/plugin.ts#L69)
+Defined in: [rxio-plugin-working-tree/src/plugin.ts:69](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/plugin.ts#L69)
 
 本能力写进水位行的版本号
 

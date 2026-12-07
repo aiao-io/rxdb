@@ -4,7 +4,7 @@
 function generateNotifyTriggerSQL(tableName): string;
 ```
 
-Defined in: [rxio-adapter-pglite/src/table/notify\_function\_sql.ts:73](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/table/notify_function_sql.ts#L73)
+Defined in: [rxio-adapter-pglite/src/table/notify\_function\_sql.ts:73](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/table/notify_function_sql.ts#L73)
 
 为指定表创建 NOTIFY 触发器
 

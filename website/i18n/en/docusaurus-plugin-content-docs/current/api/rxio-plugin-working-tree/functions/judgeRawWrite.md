@@ -4,7 +4,7 @@
 function judgeRawWrite(sql, context): RawWriteJudgment;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/raw-write-judgment.ts:782](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L782)
+Defined in: [rxio-plugin-working-tree/src/working-tree/raw-write-judgment.ts:782](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/raw-write-judgment.ts#L782)
 
 判定一次 raw 调用该不该下发
 

@@ -1,6 +1,6 @@
 # FieldValidationError
 
-Defined in: [rxio-model/dist/entity-value.utils.d.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-value.utils.d.ts#L44)
+Defined in: [rxio-model/dist/entity-value.utils.d.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-value.utils.d.ts#L44)
 
 字段校验错误
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model/dist/entity-value.utils.d.ts:44](https://github.com/aiao
 field: string;
 ```
 
-Defined in: [rxio-model/dist/entity-value.utils.d.ts:46](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-value.utils.d.ts#L46)
+Defined in: [rxio-model/dist/entity-value.utils.d.ts:46](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-value.utils.d.ts#L46)
 
 出错字段名
 
@@ -24,6 +24,6 @@ Defined in: [rxio-model/dist/entity-value.utils.d.ts:46](https://github.com/aiao
 message: string;
 ```
 
-Defined in: [rxio-model/dist/entity-value.utils.d.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-value.utils.d.ts#L48)
+Defined in: [rxio-model/dist/entity-value.utils.d.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-value.utils.d.ts#L48)
 
 错误提示信息

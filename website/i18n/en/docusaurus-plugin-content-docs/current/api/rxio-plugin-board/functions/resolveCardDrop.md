@@ -4,7 +4,7 @@
 function resolveCardDrop(columns, movedId, x, y): CardDropTarget | null;
 ```
 
-Defined in: [rxio-plugin-board/src/drop-resolution.ts:47](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/drop-resolution.ts#L47)
+Defined in: [rxio-plugin-board/src/drop-resolution.ts:47](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/drop-resolution.ts#L47)
 
 指针坐标 → 列首 / 两邻之间 / 列尾 / 空列；原位落点返回 `null`（调用方不发起重排）。
 

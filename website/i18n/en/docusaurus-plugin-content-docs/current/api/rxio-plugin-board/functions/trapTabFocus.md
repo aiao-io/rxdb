@@ -4,7 +4,7 @@
 function trapTabFocus<T>(focusables, active, backwards): T | null;
 ```
 
-Defined in: [rxio-plugin-board/src/focus-trap.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/focus-trap.ts#L28)
+Defined in: [rxio-plugin-board/src/focus-trap.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/focus-trap.ts#L28)
 
 Tab 焦点循环目标。
 

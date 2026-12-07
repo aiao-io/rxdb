@@ -1,6 +1,6 @@
 # BranchMaterializationPageRequest
 
-Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:48](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/branch-materialization-source.ts#L48)
+Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:48](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/branch-materialization-source.ts#L48)
 
 向来源方要页时交代的事。
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:48](https:/
 readonly fromPageIndex: number;
 ```
 
-Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:62](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/branch-materialization-source.ts#L62)
+Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:62](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/branch-materialization-source.ts#L62)
 
 从第几页开始给；续用时不是 0
 
@@ -29,7 +29,7 @@ Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:62](https:/
 readonly intent: BranchMaterializationIntent;
 ```
 
-Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:53](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/branch-materialization-source.ts#L53)
+Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:53](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/branch-materialization-source.ts#L53)
 
 本次冻结下来的意图；续用一份旧 staging 时，它与那一行上冻结的逐字相同
 
@@ -41,7 +41,7 @@ Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:53](https:/
 readonly previousPage: BranchMaterializationPage | null;
 ```
 
-Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:71](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/branch-materialization-source.ts#L71)
+Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:71](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/branch-materialization-source.ts#L71)
 
 staging 里最后一页；从头拉时为 `null`
 
@@ -58,6 +58,6 @@ staging 里最后一页；从头拉时为 `null`
 readonly targetBranchId: string;
 ```
 
-Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:50](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/branch-materialization-source.ts#L50)
+Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:50](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/branch-materialization-source.ts#L50)
 
 要物化的目标分支 id

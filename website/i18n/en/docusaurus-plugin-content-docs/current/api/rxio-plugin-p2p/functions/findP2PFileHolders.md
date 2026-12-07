@@ -4,7 +4,7 @@
 function findP2PFileHolders(records, contentHash): readonly P2PManifestRecord[];
 ```
 
-Defined in: [rxio-plugin-p2p/src/manifest.ts:149](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/manifest.ts#L149)
+Defined in: [rxio-plugin-p2p/src/manifest.ts:149](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/manifest.ts#L149)
 
 从同步结果中取出某内容的持有声明。
 

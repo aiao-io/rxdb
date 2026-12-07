@@ -1,6 +1,6 @@
 # ConflictDetectedEvent
 
-Defined in: [rxio/src/rxio-events.ts:536](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L536)
+Defined in: [rxio/src/rxio-events.ts:536](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L536)
 
 冲突检测事件
 
@@ -18,7 +18,7 @@ new ConflictDetectedEvent(
 ): ConflictDetectedEvent;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:539](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L539)
+Defined in: [rxio/src/rxio-events.ts:539](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L539)
 
 #### Parameters
 
@@ -40,7 +40,7 @@ Defined in: [rxio/src/rxio-events.ts:539](https://github.com/aiao-io/rxio/blob/1
 readonly conflicts: Conflict[];
 ```
 
-Defined in: [rxio/src/rxio-events.ts:541](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L541)
+Defined in: [rxio/src/rxio-events.ts:541](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L541)
 
 发现的冲突列表
 
@@ -52,7 +52,7 @@ Defined in: [rxio/src/rxio-events.ts:541](https://github.com/aiao-io/rxio/blob/1
 readonly deferred: number;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:545](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L545)
+Defined in: [rxio/src/rxio-events.ts:545](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L545)
 
 延迟处理的数量
 
@@ -64,7 +64,7 @@ Defined in: [rxio/src/rxio-events.ts:545](https://github.com/aiao-io/rxio/blob/1
 readonly resolved: number;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:543](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L543)
+Defined in: [rxio/src/rxio-events.ts:543](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L543)
 
 已自动解决的数量
 
@@ -76,4 +76,4 @@ Defined in: [rxio/src/rxio-events.ts:543](https://github.com/aiao-io/rxio/blob/1
 readonly type: "CONFLICT_DETECTED" = CONFLICT_DETECTED_EVENT;
 ```
 
-Defined in: [rxio/src/rxio-events.ts:537](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-events.ts#L537)
+Defined in: [rxio/src/rxio-events.ts:537](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-events.ts#L537)

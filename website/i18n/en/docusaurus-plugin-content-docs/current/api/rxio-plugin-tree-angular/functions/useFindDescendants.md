@@ -4,7 +4,7 @@
 function useFindDescendants<T>(EntityType, options): RxDBResource<InstanceType<T>[]>;
 ```
 
-Defined in: [use-tree.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/use-tree.ts#L23)
+Defined in: [use-tree.ts:23](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/use-tree.ts#L23)
 
 查找树结构中的所有子孙实体
 

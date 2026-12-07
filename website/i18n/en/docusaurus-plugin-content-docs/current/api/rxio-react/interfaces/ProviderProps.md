@@ -4,7 +4,7 @@ sidebar_label: 'ProviderProps⟨T⟩'
 
 # ProviderProps`<T>`
 
-Defined in: [rxio-react/src/rxio-react.tsx:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-react/src/rxio-react.tsx#L41)
+Defined in: [rxio-react/src/rxio-react.tsx:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-react/src/rxio-react.tsx#L41)
 
 [RxDBProvider](/api/rxio-react/variables/RxDBProvider.md) 的 props。
 
@@ -31,7 +31,7 @@ RRE-008：`db` 是**必填**。早先声明为可选，`<RxDBProvider>` 因此�
 children?: ReactNode;
 ```
 
-Defined in: [rxio-react/src/rxio-react.tsx:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-react/src/rxio-react.tsx#L43)
+Defined in: [rxio-react/src/rxio-react.tsx:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-react/src/rxio-react.tsx#L43)
 
 Provider 子树；未提供时渲染空节点。
 
@@ -43,6 +43,6 @@ Provider 子树；未提供时渲染空节点。
 db: RxDBSource<T>;
 ```
 
-Defined in: [rxio-react/src/rxio-react.tsx:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-react/src/rxio-react.tsx#L45)
+Defined in: [rxio-react/src/rxio-react.tsx:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-react/src/rxio-react.tsx#L45)
 
 数据库实例、Promise，或返回二者之一的工厂。

@@ -4,7 +4,7 @@
 function localizeEntityFormFields(metadata, fields, i18n?): FormFieldConfig[];
 ```
 
-Defined in: [rxio-model/dist/localized-metadata.d.ts:19](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/localized-metadata.d.ts#L19)
+Defined in: [rxio-model/dist/localized-metadata.d.ts:19](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/localized-metadata.d.ts#L19)
 
 更新已打开表单中的显示标签，保留字段配置与调用方的数据状态。
 

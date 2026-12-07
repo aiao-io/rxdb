@@ -1,6 +1,6 @@
 # GetAllRepositorySyncStatusFilter
 
-Defined in: [rxio-plugin-sync/src/get-all-repository-sync-status.ts:14](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/get-all-repository-sync-status.ts#L14)
+Defined in: [rxio-plugin-sync/src/get-all-repository-sync-status.ts:14](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/get-all-repository-sync-status.ts#L14)
 
 getAllRepositorySyncStatus 的过滤选项
 
@@ -12,7 +12,7 @@ getAllRepositorySyncStatus 的过滤选项
 enabled?: boolean;
 ```
 
-Defined in: [rxio-plugin-sync/src/get-all-repository-sync-status.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/get-all-repository-sync-status.ts#L27)
+Defined in: [rxio-plugin-sync/src/get-all-repository-sync-status.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/get-all-repository-sync-status.ts#L27)
 
 按启用状态过滤
 如果为 true，则仅返回启用的仓库
@@ -27,7 +27,7 @@ Defined in: [rxio-plugin-sync/src/get-all-repository-sync-status.ts:27](https://
 hasPendingChanges?: boolean;
 ```
 
-Defined in: [rxio-plugin-sync/src/get-all-repository-sync-status.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/get-all-repository-sync-status.ts#L35)
+Defined in: [rxio-plugin-sync/src/get-all-repository-sync-status.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/get-all-repository-sync-status.ts#L35)
 
 按待处理变更过滤
 如果为 true，则仅返回 pushableCount \> 0 或 pullableCount \> 0 的仓库
@@ -42,7 +42,7 @@ Defined in: [rxio-plugin-sync/src/get-all-repository-sync-status.ts:35](https://
 syncType?: SyncTypeValue[];
 ```
 
-Defined in: [rxio-plugin-sync/src/get-all-repository-sync-status.ts:19](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-sync/src/get-all-repository-sync-status.ts#L19)
+Defined in: [rxio-plugin-sync/src/get-all-repository-sync-status.ts:19](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-sync/src/get-all-repository-sync-status.ts#L19)
 
 按同步类型过滤
 如果提供，则仅返回这些同步类型的仓库

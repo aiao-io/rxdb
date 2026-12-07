@@ -1,6 +1,6 @@
 # HttpEtagUnreadableReport
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:281](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L281)
+Defined in: [rxio-adapter-http/src/http.interface.ts:281](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L281)
 
 「条件请求开着，却读不到 `ETag`」这一刻的**事实**（US-215）。
 
@@ -19,7 +19,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:281](https://github.com/aia
 entityName?: string;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:291](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L291)
+Defined in: [rxio-adapter-http/src/http.interface.ts:291](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L291)
 
 实体名。
 
@@ -36,7 +36,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:291](https://github.com/aia
 message: string;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:303](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L303)
+Defined in: [rxio-adapter-http/src/http.interface.ts:303](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L303)
 
 现成的说明文案：两种成因都点到，且不选边
 
@@ -48,7 +48,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:303](https://github.com/aia
 operation: string;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:283](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L283)
+Defined in: [rxio-adapter-http/src/http.interface.ts:283](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L283)
 
 触发的操作名；参与条件缓存的只有 `fetchMetadata` / `findByIds` 两个
 
@@ -60,7 +60,7 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:283](https://github.com/aia
 responseType: HttpResponseType;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:301](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L301)
+Defined in: [rxio-adapter-http/src/http.interface.ts:301](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L301)
 
 `Response.type` 原样透出，**不作判定**。
 
@@ -77,6 +77,6 @@ Defined in: [rxio-adapter-http/src/http.interface.ts:301](https://github.com/aia
 url: string;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:293](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L293)
+Defined in: [rxio-adapter-http/src/http.interface.ts:293](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L293)
 
 发出该请求的绝对 URL

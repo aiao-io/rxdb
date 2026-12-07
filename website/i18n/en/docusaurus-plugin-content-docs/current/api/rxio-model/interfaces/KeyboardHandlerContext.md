@@ -1,6 +1,6 @@
 # KeyboardHandlerContext
 
-Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:8](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-keyboard.ts#L8)
+Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:8](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-keyboard.ts#L8)
 
 键盘处理上下文 — 由组件提供回调
 
@@ -17,7 +17,7 @@ getColDef(col):
   | undefined;
 ```
 
-Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:19](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-keyboard.ts#L19)
+Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:19](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-keyboard.ts#L19)
 
 按列索引获取列定义（原样返回列定义对象：布尔切换还要读其上的列级只读标记）
 
@@ -71,7 +71,7 @@ getSelectedCell():
   | null;
 ```
 
-Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-keyboard.ts#L12)
+Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:12](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-keyboard.ts#L12)
 
 获取当前选中单元格坐标
 
@@ -114,7 +114,7 @@ row: number;
 getTable(): ListTableAll | null;
 ```
 
-Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:10](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-keyboard.ts#L10)
+Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:10](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-keyboard.ts#L10)
 
 获取当前表格实例
 
@@ -134,7 +134,7 @@ onCellChange(
 ): void;
 ```
 
-Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-keyboard.ts#L34)
+Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-keyboard.ts#L34)
 
 单元格值变更回调
 
@@ -158,7 +158,7 @@ Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:34](https://gi
 onCopy(): void;
 ```
 
-Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-keyboard.ts#L28)
+Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-keyboard.ts#L28)
 
 复制回调
 
@@ -174,7 +174,7 @@ Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:28](https://gi
 onDelete(): void;
 ```
 
-Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-keyboard.ts#L32)
+Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-keyboard.ts#L32)
 
 删除回调
 
@@ -190,7 +190,7 @@ Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:32](https://gi
 onPaste(): void;
 ```
 
-Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-keyboard.ts#L30)
+Defined in: [rxio-model/src/entity-table/vtable/table-keyboard.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-keyboard.ts#L30)
 
 粘贴回调
 

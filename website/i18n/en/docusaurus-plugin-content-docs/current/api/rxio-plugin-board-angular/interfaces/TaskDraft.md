@@ -1,6 +1,6 @@
 # TaskDraft
 
-Defined in: [rxio-plugin-board/dist/detail-service.d.ts:24](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/dist/detail-service.d.ts#L24)
+Defined in: [rxio-plugin-board/dist/detail-service.d.ts:24](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/dist/detail-service.d.ts#L24)
 
 详情草稿：打开后只编辑内存态。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-board/dist/detail-service.d.ts:24](https://github.com/a
 readonly description: string;
 ```
 
-Defined in: [rxio-plugin-board/dist/detail-service.d.ts:26](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/dist/detail-service.d.ts#L26)
+Defined in: [rxio-plugin-board/dist/detail-service.d.ts:26](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/dist/detail-service.d.ts#L26)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-plugin-board/dist/detail-service.d.ts:26](https://github.com/a
 readonly dueDate: string | null;
 ```
 
-Defined in: [rxio-plugin-board/dist/detail-service.d.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/dist/detail-service.d.ts#L27)
+Defined in: [rxio-plugin-board/dist/detail-service.d.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/dist/detail-service.d.ts#L27)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio-plugin-board/dist/detail-service.d.ts:27](https://github.com/a
 readonly labelIds: readonly `${string}-${string}-${string}-${string}-${string}`[];
 ```
 
-Defined in: [rxio-plugin-board/dist/detail-service.d.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/dist/detail-service.d.ts#L28)
+Defined in: [rxio-plugin-board/dist/detail-service.d.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/dist/detail-service.d.ts#L28)
 
 ---
 
@@ -42,4 +42,4 @@ Defined in: [rxio-plugin-board/dist/detail-service.d.ts:28](https://github.com/a
 readonly title: string;
 ```
 
-Defined in: [rxio-plugin-board/dist/detail-service.d.ts:25](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/dist/detail-service.d.ts#L25)
+Defined in: [rxio-plugin-board/dist/detail-service.d.ts:25](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/dist/detail-service.d.ts#L25)

@@ -1,6 +1,6 @@
 # TrustedCallsite
 
-Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:103](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/trusted-write/trusted-write-intent.ts#L103)
+Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:103](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/trusted-write/trusted-write-intent.ts#L103)
 
 登记表的一行
 
@@ -28,7 +28,7 @@ readonly entrance:
   | "notify_external_update";
 ```
 
-Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:125](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/trusted-write/trusted-write-intent.ts#L125)
+Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:125](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/trusted-write/trusted-write-intent.ts#L125)
 
 该意图在写入口语义矩阵里的行
 
@@ -40,7 +40,7 @@ Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:125](https://github.
 readonly file: string;
 ```
 
-Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:113](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/trusted-write/trusted-write-intent.ts#L113)
+Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:113](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/trusted-write/trusted-write-intent.ts#L113)
 
 文件**基名**，不带目录也不带包名
 
@@ -59,7 +59,7 @@ Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:113](https://github.
 readonly intent: TrustedWriteIntent;
 ```
 
-Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:122](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/trusted-write/trusted-write-intent.ts#L122)
+Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:122](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/trusted-write/trusted-write-intent.ts#L122)
 
 调用点自报的意图
 
@@ -71,7 +71,7 @@ Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:122](https://github.
 readonly symbol: string;
 ```
 
-Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:116](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/trusted-write/trusted-write-intent.ts#L116)
+Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:116](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/trusted-write/trusted-write-intent.ts#L116)
 
 实际发起该次批量重写的最内层具名函数
 
@@ -83,7 +83,7 @@ Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:116](https://github.
 readonly verifiedAtLine: number;
 ```
 
-Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:128](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/trusted-write/trusted-write-intent.ts#L128)
+Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:128](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/trusted-write/trusted-write-intent.ts#L128)
 
 本次核对时的行号；**仅供存档**，不参与登记键
 
@@ -95,6 +95,6 @@ Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:128](https://github.
 readonly writePrimitive: TrustedWritePrimitive;
 ```
 
-Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:119](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/trusted-write/trusted-write-intent.ts#L119)
+Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:119](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/trusted-write/trusted-write-intent.ts#L119)
 
 这一行调的是哪个写原语

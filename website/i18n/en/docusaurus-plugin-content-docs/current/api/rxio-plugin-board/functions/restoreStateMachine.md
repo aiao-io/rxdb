@@ -4,7 +4,7 @@
 function restoreStateMachine(snapshot, input): RestoreSnapshot;
 ```
 
-Defined in: [rxio-plugin-board/src/restore-machine.ts:66](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/restore-machine.ts#L66)
+Defined in: [rxio-plugin-board/src/restore-machine.ts:66](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/restore-machine.ts#L66)
 
 纯函数状态机：`(快照, 输入) → 新快照`。
 

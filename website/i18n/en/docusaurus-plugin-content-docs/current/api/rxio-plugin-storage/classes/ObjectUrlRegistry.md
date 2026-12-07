@@ -1,6 +1,6 @@
 # ObjectUrlRegistry
 
-Defined in: [rxio-plugin-storage/src/object-url.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/object-url.ts#L23)
+Defined in: [rxio-plugin-storage/src/object-url.ts:23](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/object-url.ts#L23)
 
 统一管理对象 URL 的创建与回收。
 
@@ -14,7 +14,7 @@ Defined in: [rxio-plugin-storage/src/object-url.ts:23](https://github.com/aiao-i
 new ObjectUrlRegistry(createImpl?, revokeImpl?): ObjectUrlRegistry;
 ```
 
-Defined in: [rxio-plugin-storage/src/object-url.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/object-url.ts#L37)
+Defined in: [rxio-plugin-storage/src/object-url.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/object-url.ts#L37)
 
 创建注册表。
 
@@ -39,7 +39,7 @@ Defined in: [rxio-plugin-storage/src/object-url.ts:37](https://github.com/aiao-i
 get size(): number;
 ```
 
-Defined in: [rxio-plugin-storage/src/object-url.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/object-url.ts#L27)
+Defined in: [rxio-plugin-storage/src/object-url.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/object-url.ts#L27)
 
 尚未回收的对象 URL 数量。
 
@@ -55,7 +55,7 @@ Defined in: [rxio-plugin-storage/src/object-url.ts:27](https://github.com/aiao-i
 clear(): void;
 ```
 
-Defined in: [rxio-plugin-storage/src/object-url.ts:67](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/object-url.ts#L67)
+Defined in: [rxio-plugin-storage/src/object-url.ts:67](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/object-url.ts#L67)
 
 回收注册表仍持有的全部对象 URL。
 
@@ -71,7 +71,7 @@ Defined in: [rxio-plugin-storage/src/object-url.ts:67](https://github.com/aiao-i
 create(blob): string;
 ```
 
-Defined in: [rxio-plugin-storage/src/object-url.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/object-url.ts#L43)
+Defined in: [rxio-plugin-storage/src/object-url.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/object-url.ts#L43)
 
 创建并登记一个对象 URL。
 
@@ -93,7 +93,7 @@ Defined in: [rxio-plugin-storage/src/object-url.ts:43](https://github.com/aiao-i
 createPreview(blob, type?): StoragePreviewResult;
 ```
 
-Defined in: [rxio-plugin-storage/src/object-url.ts:50](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/object-url.ts#L50)
+Defined in: [rxio-plugin-storage/src/object-url.ts:50](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/object-url.ts#L50)
 
 创建带一次性 dispose 回调的预览结果。
 
@@ -116,7 +116,7 @@ Defined in: [rxio-plugin-storage/src/object-url.ts:50](https://github.com/aiao-i
 revoke(url): void;
 ```
 
-Defined in: [rxio-plugin-storage/src/object-url.ts:61](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/object-url.ts#L61)
+Defined in: [rxio-plugin-storage/src/object-url.ts:61](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/object-url.ts#L61)
 
 回收已登记的 URL；未知或已回收的 URL 是空操作。
 

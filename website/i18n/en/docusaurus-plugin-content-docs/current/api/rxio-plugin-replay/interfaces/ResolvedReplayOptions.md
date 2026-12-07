@@ -1,6 +1,6 @@
 # ResolvedReplayOptions
 
-Defined in: [rxio-plugin-replay/src/options.ts:54](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/options.ts#L54)
+Defined in: [rxio-plugin-replay/src/options.ts:54](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/options.ts#L54)
 
 补齐默认值、校验过的选项。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-replay/src/options.ts:54](https://github.com/aiao-io/rx
 readonly createRecordingDb: ReplayRecordingDbFactory;
 ```
 
-Defined in: [rxio-plugin-replay/src/options.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/options.ts#L55)
+Defined in: [rxio-plugin-replay/src/options.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/options.ts#L55)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-plugin-replay/src/options.ts:55](https://github.com/aiao-io/rx
 readonly flush: object;
 ```
 
-Defined in: [rxio-plugin-replay/src/options.ts:57](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/options.ts#L57)
+Defined in: [rxio-plugin-replay/src/options.ts:57](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/options.ts#L57)
 
 #### intervalMs
 
@@ -44,7 +44,7 @@ readonly maxEvents: number;
 readonly limits: object;
 ```
 
-Defined in: [rxio-plugin-replay/src/options.ts:56](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/options.ts#L56)
+Defined in: [rxio-plugin-replay/src/options.ts:56](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/options.ts#L56)
 
 #### sessionBytes
 
@@ -66,4 +66,4 @@ readonly storeBytes: number;
 readonly record: RxDBReplayRecordOptions;
 ```
 
-Defined in: [rxio-plugin-replay/src/options.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/options.ts#L58)
+Defined in: [rxio-plugin-replay/src/options.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/options.ts#L58)

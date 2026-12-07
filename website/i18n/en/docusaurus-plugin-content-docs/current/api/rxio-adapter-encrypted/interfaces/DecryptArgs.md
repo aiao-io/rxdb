@@ -1,6 +1,6 @@
 # DecryptArgs
 
-Defined in: [rxio-adapter-encrypted/src/keyring.ts:105](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/keyring.ts#L105)
+Defined in: [rxio-adapter-encrypted/src/keyring.ts:105](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/keyring.ts#L105)
 
 单元格解密参数。实体 namespace、表、列和类型化主键必须与加密时的 AAD 身份一致。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-adapter-encrypted/src/keyring.ts:105](https://github.com/aiao-
 columnName: string;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/keyring.ts:109](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/keyring.ts#L109)
+Defined in: [rxio-adapter-encrypted/src/keyring.ts:109](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/keyring.ts#L109)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-adapter-encrypted/src/keyring.ts:109](https://github.com/aiao-
 entityNamespace: string;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/keyring.ts:107](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/keyring.ts#L107)
+Defined in: [rxio-adapter-encrypted/src/keyring.ts:107](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/keyring.ts#L107)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio-adapter-encrypted/src/keyring.ts:107](https://github.com/aiao-
 envelope: string;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/keyring.ts:106](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/keyring.ts#L106)
+Defined in: [rxio-adapter-encrypted/src/keyring.ts:106](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/keyring.ts#L106)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rxio-adapter-encrypted/src/keyring.ts:106](https://github.com/aiao-
 primaryKey: RxDBEntityId;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/keyring.ts:110](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/keyring.ts#L110)
+Defined in: [rxio-adapter-encrypted/src/keyring.ts:110](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/keyring.ts#L110)
 
 ---
 
@@ -52,4 +52,4 @@ Defined in: [rxio-adapter-encrypted/src/keyring.ts:110](https://github.com/aiao-
 tableName: string;
 ```
 
-Defined in: [rxio-adapter-encrypted/src/keyring.ts:108](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-encrypted/src/keyring.ts#L108)
+Defined in: [rxio-adapter-encrypted/src/keyring.ts:108](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-encrypted/src/keyring.ts#L108)

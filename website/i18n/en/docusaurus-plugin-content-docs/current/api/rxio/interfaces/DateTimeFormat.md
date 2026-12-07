@@ -1,6 +1,6 @@
 # DateTimeFormat
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:121](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L121)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:121](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L121)
 
 日期时间。`timezone` 是 opaque hint，本层不验证 IANA 数据库。
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:121](https://github.co
 display?: "date" | "datetime" | "time";
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:124](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L124)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:124](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L124)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:124](https://github.co
 kind: 'dateTime';
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:122](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L122)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:122](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L122)
 
 ---
 
@@ -32,4 +32,4 @@ Defined in: [rxio/src/entity/cascade-options.interface.ts:122](https://github.co
 timezone?: string;
 ```
 
-Defined in: [rxio/src/entity/cascade-options.interface.ts:123](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/cascade-options.interface.ts#L123)
+Defined in: [rxio/src/entity/cascade-options.interface.ts:123](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/cascade-options.interface.ts#L123)

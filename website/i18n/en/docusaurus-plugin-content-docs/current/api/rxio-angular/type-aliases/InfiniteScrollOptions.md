@@ -9,7 +9,7 @@ type InfiniteScrollOptions<T> =
   EntityStaticType<T, 'findByCursorOptions'> | (() => EntityStaticType<T, 'findByCursorOptions'>);
 ```
 
-Defined in: [rxio-angular/src/InfiniteScrollingList.ts:79](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-angular/src/InfiniteScrollingList.ts#L79)
+Defined in: [rxio-angular/src/InfiniteScrollingList.ts:79](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-angular/src/InfiniteScrollingList.ts#L79)
 
 Angular 无限滚动查询选项或响应式选项读取器。
 

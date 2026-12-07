@@ -1,6 +1,6 @@
 # WorktreeOptions
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-options.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-options.ts#L20)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-options.ts:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-options.ts#L20)
 
 只读检出位的选项。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-options.ts:20](https
 readonly adapter: AdapterFactory;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-options.ts:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-options.ts#L22)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-options.ts:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-options.ts#L22)
 
 快照库的适配器工厂，见 [WorktreeAdapterFactory](/api/rxio-plugin-working-tree/type-aliases/WorktreeAdapterFactory.md)
 
@@ -24,7 +24,7 @@ Defined in: [rxio-plugin-working-tree/src/checkout/worktree-options.ts:22](https
 readonly plugins?: readonly Plugin[];
 ```
 
-Defined in: [rxio-plugin-working-tree/src/checkout/worktree-options.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/checkout/worktree-options.ts#L30)
+Defined in: [rxio-plugin-working-tree/src/checkout/worktree-options.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/checkout/worktree-options.ts#L30)
 
 装到快照实例上的读侧插件（如树、图）。
 

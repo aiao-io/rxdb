@@ -4,7 +4,7 @@
 function extractRelationTargetFields(metadata, config?): FieldMetadata[];
 ```
 
-Defined in: [rxio-model/src/query-builder/utils/metadata-field-extractor.ts:328](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/utils/metadata-field-extractor.ts#L328)
+Defined in: [rxio-model/src/query-builder/utils/metadata-field-extractor.ts:328](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/utils/metadata-field-extractor.ts#L328)
 
 提取关系目标实体的字段（用于 EXISTS 子查询）
 

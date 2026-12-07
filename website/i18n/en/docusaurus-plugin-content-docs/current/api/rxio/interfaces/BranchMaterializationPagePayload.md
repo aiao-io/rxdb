@@ -1,6 +1,6 @@
 # BranchMaterializationPagePayload
 
-Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:33](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/branch-materialization-source.ts#L33)
+Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:33](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/branch-materialization-source.ts#L33)
 
 来源方交出的一页快照：原样落库的 payload 与它的指纹。
 
@@ -16,7 +16,7 @@ Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:33](https:/
 readonly fingerprint: string;
 ```
 
-Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:38](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/branch-materialization-source.ts#L38)
+Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:38](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/branch-materialization-source.ts#L38)
 
 [branchMaterializationPageFingerprint](/api/rxio/functions/branchMaterializationPageFingerprint.md) 对 `payload` 算出的值
 
@@ -28,6 +28,6 @@ Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:38](https:/
 readonly payload: Record<string, unknown>;
 ```
 
-Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/branch-materialization-source.ts#L35)
+Defined in: [rxio/src/sync-contract/branch-materialization-source.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/branch-materialization-source.ts#L35)
 
 这一页的内容；只能含 JSON 可表达的值，落库后原样读回

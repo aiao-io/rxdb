@@ -4,7 +4,7 @@
 function countRxDBChangeRecords<W>(count, where): Promise<number>;
 ```
 
-Defined in: [rxio/src/sync-contract/change-records.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/change-records.ts#L44)
+Defined in: [rxio/src/sync-contract/change-records.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/change-records.ts#L44)
 
 数变更日志里的记录：同一事务里的变更算一条，不在事务里的变更各算一条。
 

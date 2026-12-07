@@ -28,7 +28,7 @@ type WorkingTreeRestoreResult =
     };
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/restore-command.ts:102](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/restore-command.ts#L102)
+Defined in: [rxio-plugin-working-tree/src/working-tree/restore-command.ts:102](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/restore-command.ts#L102)
 
 一次 `restore()` 的结果。
 

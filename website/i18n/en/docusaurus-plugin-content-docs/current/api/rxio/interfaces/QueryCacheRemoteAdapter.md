@@ -1,6 +1,6 @@
 # QueryCacheRemoteAdapter
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:33](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L33)
+Defined in: [rxio/src/repository/query-cache.interface.ts:33](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L33)
 
 QueryCache 适配器接口（远程）
 
@@ -12,7 +12,7 @@ QueryCache 适配器接口（远程）
 create ? <T>(entityName, data) : Observable<T>;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L39)
+Defined in: [rxio/src/repository/query-cache.interface.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L39)
 
 创建实体（可选 - 写操作需要）
 
@@ -41,7 +41,7 @@ Defined in: [rxio/src/repository/query-cache.interface.ts:39](https://github.com
 delete?(entityName, ids): Observable<void>;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L43)
+Defined in: [rxio/src/repository/query-cache.interface.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L43)
 
 删除实体（可选 - 写操作需要）
 
@@ -64,7 +64,7 @@ Defined in: [rxio/src/repository/query-cache.interface.ts:43](https://github.com
 fetchMetadata<TEntity>(entityName, query): Observable<QueryCacheEntityMetadata[]>;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L35)
+Defined in: [rxio/src/repository/query-cache.interface.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L35)
 
 获取满足查询条件的实体元数据
 
@@ -93,7 +93,7 @@ Defined in: [rxio/src/repository/query-cache.interface.ts:35](https://github.com
 findByIds<T>(entityName, ids): Observable<T[]>;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L37)
+Defined in: [rxio/src/repository/query-cache.interface.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L37)
 
 按 ID 批量获取完整数据
 
@@ -122,7 +122,7 @@ Defined in: [rxio/src/repository/query-cache.interface.ts:37](https://github.com
 update ? <T>(entityName, id, data) : Observable<T>;
 ```
 
-Defined in: [rxio/src/repository/query-cache.interface.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/repository/query-cache.interface.ts#L41)
+Defined in: [rxio/src/repository/query-cache.interface.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/repository/query-cache.interface.ts#L41)
 
 更新实体（可选 - 写操作需要）
 

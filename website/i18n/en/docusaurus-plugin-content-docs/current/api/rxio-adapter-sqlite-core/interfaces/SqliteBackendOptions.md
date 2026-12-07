@@ -1,6 +1,6 @@
 # SqliteBackendOptions
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L35)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L35)
 
 打开 SQLite 后端的选项
 
@@ -12,7 +12,7 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:35](https:
 cacheSizeKb?: number;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L45)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L45)
 
 SQLite 页缓存大小（KB，默认 51200）
 
@@ -24,7 +24,7 @@ SQLite 页缓存大小（KB，默认 51200）
 locateFile?: (name) => string;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L43)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L43)
 
 WASM 文件路径解析器
 
@@ -46,7 +46,7 @@ WASM 文件路径解析器
 opfs?: boolean;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L39)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L39)
 
 启用 OPFS 持久化（仅 Worker）
 
@@ -58,7 +58,7 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:39](https:
 vfs?: string;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L37)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L37)
 
 虚拟文件系统名
 
@@ -70,6 +70,6 @@ Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:37](https:
 wasmPath?: string;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L41)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-backend.interface.ts#L41)
 
 自定义 WASM 文件路径

@@ -1,6 +1,6 @@
 # ValidationResult
 
-Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:92](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/models/validation.interface.ts#L92)
+Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:92](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/models/validation.interface.ts#L92)
 
 验证结果
 
@@ -12,7 +12,7 @@ Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:92](htt
 errors?: ValidationError[];
 ```
 
-Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:101](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/models/validation.interface.ts#L101)
+Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:101](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/models/validation.interface.ts#L101)
 
 错误列表
 
@@ -24,6 +24,6 @@ Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:101](ht
 valid: boolean;
 ```
 
-Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:96](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/models/validation.interface.ts#L96)
+Defined in: [rxio-model/src/query-builder/models/validation.interface.ts:96](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/models/validation.interface.ts#L96)
 
 是否有效

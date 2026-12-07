@@ -4,7 +4,7 @@
 type HttpAuthHook = () => Record<string, string> | Promise<Record<string, string>>;
 ```
 
-Defined in: [rxio-adapter-http/src/http.interface.ts:257](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-http/src/http.interface.ts#L257)
+Defined in: [rxio-adapter-http/src/http.interface.ts:257](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-http/src/http.interface.ts#L257)
 
 auth hook：注入 token / header。
 

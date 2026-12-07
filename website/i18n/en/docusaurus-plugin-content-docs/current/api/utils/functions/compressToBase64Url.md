@@ -4,7 +4,7 @@
 function compressToBase64Url(value, format?): Promise<string>;
 ```
 
-Defined in: [utils/src/string/compressToBase64Url.ts:9](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/string/compressToBase64Url.ts#L9)
+Defined in: [utils/src/string/compressToBase64Url.ts:9](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/utils/src/string/compressToBase64Url.ts#L9)
 
 压缩字符串到 URL 安全的 Base64
 

@@ -1,6 +1,6 @@
 # ListOptions
 
-Defined in: [rxio-plugin-storage/src/storage.helpers.ts:59](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/storage.helpers.ts#L59)
+Defined in: [rxio-plugin-storage/src/storage.helpers.ts:59](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/storage.helpers.ts#L59)
 
 metadata 列表查询选项。
 
@@ -12,7 +12,7 @@ metadata 列表查询选项。
 path?: string;
 ```
 
-Defined in: [rxio-plugin-storage/src/storage.helpers.ts:68](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/storage.helpers.ts#L68)
+Defined in: [rxio-plugin-storage/src/storage.helpers.ts:68](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/storage.helpers.ts#L68)
 
 要列出的目录，省略即整库。
 
@@ -30,7 +30,7 @@ Defined in: [rxio-plugin-storage/src/storage.helpers.ts:68](https://github.com/a
 recursive?: boolean;
 ```
 
-Defined in: [rxio-plugin-storage/src/storage.helpers.ts:76](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/storage.helpers.ts#L76)
+Defined in: [rxio-plugin-storage/src/storage.helpers.ts:76](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/storage.helpers.ts#L76)
 
 是否连同子目录一起返回。
 

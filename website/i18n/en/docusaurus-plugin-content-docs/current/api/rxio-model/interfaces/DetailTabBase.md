@@ -1,6 +1,6 @@
 # DetailTabBase
 
-Defined in: [rxio-model/src/entity-detail/interfaces.ts:15](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-detail/interfaces.ts#L15)
+Defined in: [rxio-model/src/entity-detail/interfaces.ts:15](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-detail/interfaces.ts#L15)
 
 详情页标签基础配置
 
@@ -17,7 +17,7 @@ Defined in: [rxio-model/src/entity-detail/interfaces.ts:15](https://github.com/a
 key: string;
 ```
 
-Defined in: [rxio-model/src/entity-detail/interfaces.ts:17](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-detail/interfaces.ts#L17)
+Defined in: [rxio-model/src/entity-detail/interfaces.ts:17](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-detail/interfaces.ts#L17)
 
 标签唯一标识
 
@@ -29,7 +29,7 @@ Defined in: [rxio-model/src/entity-detail/interfaces.ts:17](https://github.com/a
 label: string;
 ```
 
-Defined in: [rxio-model/src/entity-detail/interfaces.ts:19](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-detail/interfaces.ts#L19)
+Defined in: [rxio-model/src/entity-detail/interfaces.ts:19](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-detail/interfaces.ts#L19)
 
 标签显示名称
 
@@ -41,6 +41,6 @@ Defined in: [rxio-model/src/entity-detail/interfaces.ts:19](https://github.com/a
 type: DetailTabType;
 ```
 
-Defined in: [rxio-model/src/entity-detail/interfaces.ts:21](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-detail/interfaces.ts#L21)
+Defined in: [rxio-model/src/entity-detail/interfaces.ts:21](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-detail/interfaces.ts#L21)
 
 标签类型

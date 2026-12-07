@@ -1,6 +1,6 @@
 # SearchResult
 
-Defined in: [rxio-plugin-search/src/types.ts:60](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/types.ts#L60)
+Defined in: [rxio-plugin-search/src/types.ts:60](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/types.ts#L60)
 
 单条搜索命中。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-search/src/types.ts:60](https://github.com/aiao-io/rxio
 collection: string;
 ```
 
-Defined in: [rxio-plugin-search/src/types.ts:64](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/types.ts#L64)
+Defined in: [rxio-plugin-search/src/types.ts:64](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/types.ts#L64)
 
 collection 表名
 
@@ -24,7 +24,7 @@ collection 表名
 entity: string;
 ```
 
-Defined in: [rxio-plugin-search/src/types.ts:62](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/types.ts#L62)
+Defined in: [rxio-plugin-search/src/types.ts:62](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/types.ts#L62)
 
 命中记录所在实体名（如 `Article`、`Comment`）
 
@@ -36,7 +36,7 @@ Defined in: [rxio-plugin-search/src/types.ts:62](https://github.com/aiao-io/rxio
 id: string;
 ```
 
-Defined in: [rxio-plugin-search/src/types.ts:66](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/types.ts#L66)
+Defined in: [rxio-plugin-search/src/types.ts:66](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/types.ts#L66)
 
 记录主键（string 化）
 
@@ -48,7 +48,7 @@ Defined in: [rxio-plugin-search/src/types.ts:66](https://github.com/aiao-io/rxio
 matchedField: string;
 ```
 
-Defined in: [rxio-plugin-search/src/types.ts:70](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/types.ts#L70)
+Defined in: [rxio-plugin-search/src/types.ts:70](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/types.ts#L70)
 
 命中字段名
 
@@ -60,7 +60,7 @@ Defined in: [rxio-plugin-search/src/types.ts:70](https://github.com/aiao-io/rxio
 rank: number;
 ```
 
-Defined in: [rxio-plugin-search/src/types.ts:68](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/types.ts#L68)
+Defined in: [rxio-plugin-search/src/types.ts:68](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/types.ts#L68)
 
 BM25 rank，值越小越相关
 
@@ -72,6 +72,6 @@ BM25 rank，值越小越相关
 snippet: string;
 ```
 
-Defined in: [rxio-plugin-search/src/types.ts:72](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search/src/types.ts#L72)
+Defined in: [rxio-plugin-search/src/types.ts:72](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search/src/types.ts#L72)
 
 从原文截取的可读摘要（无 HTML / Markdown 标记）

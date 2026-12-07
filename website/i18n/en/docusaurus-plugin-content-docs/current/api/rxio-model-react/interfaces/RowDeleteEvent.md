@@ -1,6 +1,6 @@
 # RowDeleteEvent
 
-Defined in: [rxio-model/dist/entity-table/interfaces.d.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/interfaces.d.ts#L41)
+Defined in: [rxio-model/dist/entity-table/interfaces.d.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/interfaces.d.ts#L41)
 
 行删除事件
 
@@ -12,6 +12,6 @@ Defined in: [rxio-model/dist/entity-table/interfaces.d.ts:41](https://github.com
 record: EntityTableRecord;
 ```
 
-Defined in: [rxio-model/dist/entity-table/interfaces.d.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/interfaces.d.ts#L43)
+Defined in: [rxio-model/dist/entity-table/interfaces.d.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/interfaces.d.ts#L43)
 
 被删除的行记录

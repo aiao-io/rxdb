@@ -4,7 +4,7 @@
 function readWorkingTreeDiff(executor, branchId, options?): Promise<WorkingTreeDiff>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:272](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L272)
+Defined in: [rxio-plugin-working-tree/src/working-tree/diff.ts:272](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/diff.ts#L272)
 
 摊开一条分支的 `HEAD ↔ 工作树` 差异（FR-005）。
 

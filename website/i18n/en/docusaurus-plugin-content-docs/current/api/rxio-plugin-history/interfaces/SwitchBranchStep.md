@@ -1,6 +1,6 @@
 # SwitchBranchStep
 
-Defined in: [rxio-plugin-history/src/find-switch-branch-step.ts:7](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/find-switch-branch-step.ts#L7)
+Defined in: [rxio-plugin-history/src/find-switch-branch-step.ts:7](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/find-switch-branch-step.ts#L7)
 
 **`Internal`**
 
@@ -14,7 +14,7 @@ Defined in: [rxio-plugin-history/src/find-switch-branch-step.ts:7](https://githu
 branch: RxDBBranch;
 ```
 
-Defined in: [rxio-plugin-history/src/find-switch-branch-step.ts:11](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/find-switch-branch-step.ts#L11)
+Defined in: [rxio-plugin-history/src/find-switch-branch-step.ts:11](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/find-switch-branch-step.ts#L11)
 
 分支对象
 
@@ -26,7 +26,7 @@ Defined in: [rxio-plugin-history/src/find-switch-branch-step.ts:11](https://gith
 fromChangeId: number;
 ```
 
-Defined in: [rxio-plugin-history/src/find-switch-branch-step.ts:15](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/find-switch-branch-step.ts#L15)
+Defined in: [rxio-plugin-history/src/find-switch-branch-step.ts:15](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/find-switch-branch-step.ts#L15)
 
 开始变更 ID
 
@@ -38,6 +38,6 @@ Defined in: [rxio-plugin-history/src/find-switch-branch-step.ts:15](https://gith
 toChangeId: number;
 ```
 
-Defined in: [rxio-plugin-history/src/find-switch-branch-step.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-history/src/find-switch-branch-step.ts#L20)
+Defined in: [rxio-plugin-history/src/find-switch-branch-step.ts:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-history/src/find-switch-branch-step.ts#L20)
 
 目标变更 ID

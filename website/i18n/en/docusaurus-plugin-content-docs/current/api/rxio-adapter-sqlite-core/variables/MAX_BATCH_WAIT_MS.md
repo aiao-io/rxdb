@@ -4,7 +4,7 @@
 const MAX_BATCH_WAIT_MS: 100 = 100;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/sqlite-client.utils.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/sqlite-client.utils.ts#L43)
+Defined in: [rxio-adapter-sqlite-core/src/sqlite-client.utils.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/sqlite-client.utils.ts#L43)
 
 批处理事件强制 flush 的硬上限（毫秒）。
 

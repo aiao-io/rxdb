@@ -1,6 +1,6 @@
 # CommitCapabilityVersions
 
-Defined in: [rxio-plugin-working-tree/src/commit/commit-capability.ts:36](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/commit/commit-capability.ts#L36)
+Defined in: [rxio-plugin-working-tree/src/commit/commit-capability.ts:36](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/commit/commit-capability.ts#L36)
 
 本进程支持的三个能力版本号。
 
@@ -16,7 +16,7 @@ Defined in: [rxio-plugin-working-tree/src/commit/commit-capability.ts:36](https:
 readonly codecVersion: number;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/commit/commit-capability.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/commit/commit-capability.ts#L42)
+Defined in: [rxio-plugin-working-tree/src/commit/commit-capability.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/commit/commit-capability.ts#L42)
 
 patch 编解码版本
 
@@ -28,7 +28,7 @@ patch 编解码版本
 readonly protocolVersion: number;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/commit/commit-capability.ts:38](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/commit/commit-capability.ts#L38)
+Defined in: [rxio-plugin-working-tree/src/commit/commit-capability.ts:38](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/commit/commit-capability.ts#L38)
 
 命令层协议版本
 
@@ -40,6 +40,6 @@ Defined in: [rxio-plugin-working-tree/src/commit/commit-capability.ts:38](https:
 readonly schemaVersion: number;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/commit/commit-capability.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/commit/commit-capability.ts#L40)
+Defined in: [rxio-plugin-working-tree/src/commit/commit-capability.ts:40](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/commit/commit-capability.ts#L40)
 
 提交图物理形状版本

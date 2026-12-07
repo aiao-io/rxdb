@@ -4,7 +4,7 @@
 function createGraphQueryResult<T>(items, truncated): GraphQueryResult<T>;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-query-result.ts:4](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-query-result.ts#L4)
+Defined in: [rxio-plugin-graph/src/graph-query-result.ts:4](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-query-result.ts#L4)
 
 给数组附加不可枚举的截断状态，保持既有数组比较与序列化行为。
 

@@ -4,7 +4,7 @@
 type RxDBSystemVersionKind = 'system schema' | 'change codec';
 ```
 
-Defined in: [rxio/src/system/migration.ts:135](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/migration.ts#L135)
+Defined in: [rxio/src/system/migration.ts:136](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/migration.ts#L136)
 
 版本不匹配时报给用户的「哪个号」——**核心自己的**两个。
 

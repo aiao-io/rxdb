@@ -4,7 +4,7 @@
 const SYSTEM_ENTITIES: readonly EntityType[] = SYSTEM_ENTITY_REGISTRY;
 ```
 
-Defined in: [rxio/src/system/system-entities.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/system-entities.ts#L55)
+Defined in: [rxio/src/system/system-entities.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/system-entities.ts#L55)
 
 本进程见过的全部系统表身份
 

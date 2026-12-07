@@ -4,7 +4,7 @@
 const TRUSTED_CALLSITE_REGISTRY: readonly TrustedCallsite[];
 ```
 
-Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:171](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/trusted-write/trusted-write-intent.ts#L171)
+Defined in: [rxio/src/trusted-write/trusted-write-intent.ts:171](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/trusted-write/trusted-write-intent.ts#L171)
 
 与真实代码核对过的 14 行受信调用点（整表核对日期 2026-09-16）
 

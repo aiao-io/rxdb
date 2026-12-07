@@ -1,6 +1,6 @@
 # StorageFileWriter
 
-Defined in: [rxio-plugin-storage/src/filesystem/storage-filesystem.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/filesystem/storage-filesystem.ts#L37)
+Defined in: [rxio-plugin-storage/src/filesystem/storage-filesystem.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/filesystem/storage-filesystem.ts#L37)
 
 单个文件的写入句柄。
 
@@ -17,7 +17,7 @@ Defined in: [rxio-plugin-storage/src/filesystem/storage-filesystem.ts:37](https:
 abort(reason): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-storage/src/filesystem/storage-filesystem.ts:55](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/filesystem/storage-filesystem.ts#L55)
+Defined in: [rxio-plugin-storage/src/filesystem/storage-filesystem.ts:55](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/filesystem/storage-filesystem.ts#L55)
 
 丢弃本次写入并释放资源。
 
@@ -43,7 +43,7 @@ Defined in: [rxio-plugin-storage/src/filesystem/storage-filesystem.ts:55](https:
 close(): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-storage/src/filesystem/storage-filesystem.ts:47](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/filesystem/storage-filesystem.ts#L47)
+Defined in: [rxio-plugin-storage/src/filesystem/storage-filesystem.ts:47](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/filesystem/storage-filesystem.ts#L47)
 
 提交全部已写入的分片。
 
@@ -59,7 +59,7 @@ Defined in: [rxio-plugin-storage/src/filesystem/storage-filesystem.ts:47](https:
 write(chunk): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-storage/src/filesystem/storage-filesystem.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-storage/src/filesystem/storage-filesystem.ts#L45)
+Defined in: [rxio-plugin-storage/src/filesystem/storage-filesystem.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-storage/src/filesystem/storage-filesystem.ts#L45)
 
 追加一个分片；分片按调用顺序拼接。
 

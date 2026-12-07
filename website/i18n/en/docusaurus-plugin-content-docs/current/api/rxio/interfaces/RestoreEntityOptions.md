@@ -1,6 +1,6 @@
 # RestoreEntityOptions
 
-Defined in: [rxio/src/rxio-adapter.ts:406](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L406)
+Defined in: [rxio/src/rxio-adapter.ts:406](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L406)
 
 恢复被删除实体的参数
 
@@ -21,6 +21,6 @@ Defined in: [rxio/src/rxio-adapter.ts:406](https://github.com/aiao-io/rxio/blob/
 changeId: string;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:408](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L408)
+Defined in: [rxio/src/rxio-adapter.ts:408](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L408)
 
 DELETE 类型的 `rxdb_change` 记录 id；实现按 `Number()` 解析，所以只能是十进制整数字符串

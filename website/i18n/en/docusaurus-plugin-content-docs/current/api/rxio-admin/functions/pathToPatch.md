@@ -4,7 +4,7 @@
 function pathToPatch(path, value): UnknownRecord;
 ```
 
-Defined in: [preferences/merge.ts:172](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/preferences/merge.ts#L172)
+Defined in: [preferences/merge.ts:172](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/preferences/merge.ts#L172)
 
 把点分路径的值转成补丁对象。
 

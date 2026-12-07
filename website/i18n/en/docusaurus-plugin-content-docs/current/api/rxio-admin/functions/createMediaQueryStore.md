@@ -4,7 +4,7 @@
 function createMediaQueryStore(matchMedia, query): object;
 ```
 
-Defined in: [media.ts:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/media.ts#L22)
+Defined in: [media.ts:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/media.ts#L22)
 
 把媒体查询的匹配状态做成响应式存储。
 

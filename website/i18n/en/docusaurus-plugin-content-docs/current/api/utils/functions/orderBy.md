@@ -4,7 +4,7 @@
 function orderBy<T>(collection, iteratees?, orders?): T[];
 ```
 
-Defined in: [utils/src/array/orderBy.ts:18](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/array/orderBy.ts#L18)
+Defined in: [utils/src/array/orderBy.ts:18](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/utils/src/array/orderBy.ts#L18)
 
 根据指定属性和排序方向对数组进行多字段排序
 

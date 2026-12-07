@@ -1,6 +1,6 @@
 # CreateSqliteClientOptions
 
-Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:8](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/create_sqlite_client.ts#L8)
+Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:8](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/create_sqlite_client.ts#L8)
 
 创建支持 Worker 的 SQLite 客户端的选项。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:8](https://g
 sharedWorker?: boolean;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:11](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/create_sqlite_client.ts#L11)
+Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:11](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/create_sqlite_client.ts#L11)
 
 ---
 
@@ -22,7 +22,7 @@ Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:11](https://
 sharedWorkerInstance?: SharedWorker;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/create_sqlite_client.ts#L12)
+Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:12](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/create_sqlite_client.ts#L12)
 
 ---
 
@@ -32,7 +32,7 @@ Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:12](https://
 worker?: boolean;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:9](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/create_sqlite_client.ts#L9)
+Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:9](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/create_sqlite_client.ts#L9)
 
 ---
 
@@ -42,7 +42,7 @@ Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:9](https://g
 workerInstance?: Worker;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:10](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/create_sqlite_client.ts#L10)
+Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:10](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/create_sqlite_client.ts#L10)
 
 ---
 
@@ -52,7 +52,7 @@ Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:10](https://
 workerOwnership?: "caller" | "client";
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:19](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/create_sqlite_client.ts#L19)
+Defined in: [rxio-adapter-sqlite-core/src/create\_sqlite\_client.ts:19](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/create_sqlite_client.ts#L19)
 
 Worker transport 的生命周期所有者。
 

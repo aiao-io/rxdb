@@ -1,6 +1,6 @@
 # ResolvedTrustedWrite
 
-Defined in: [rxio/src/trusted-write/trusted-write-scope.ts:57](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/trusted-write/trusted-write-scope.ts#L57)
+Defined in: [rxio/src/trusted-write/trusted-write-scope.ts:57](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/trusted-write/trusted-write-scope.ts#L57)
 
 已解析出入口的声明；[takeDeclaredWrite](/api/rxio/functions/takeDeclaredWrite.md) 的返回形态。
 
@@ -27,7 +27,7 @@ readonly entrance:
   | "notify_external_update";
 ```
 
-Defined in: [rxio/src/trusted-write/trusted-write-scope.ts:59](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/trusted-write/trusted-write-scope.ts#L59)
+Defined in: [rxio/src/trusted-write/trusted-write-scope.ts:59](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/trusted-write/trusted-write-scope.ts#L59)
 
 该登记行在写入口语义矩阵里的行
 
@@ -39,7 +39,7 @@ Defined in: [rxio/src/trusted-write/trusted-write-scope.ts:59](https://github.co
 readonly file: string;
 ```
 
-Defined in: [rxio/src/trusted-write/trusted-write-scope.ts:47](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/trusted-write/trusted-write-scope.ts#L47)
+Defined in: [rxio/src/trusted-write/trusted-write-scope.ts:47](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/trusted-write/trusted-write-scope.ts#L47)
 
 调用点所在文件的**基名**
 
@@ -61,7 +61,7 @@ Defined in: [rxio/src/trusted-write/trusted-write-scope.ts:47](https://github.co
 readonly intent: TrustedWriteIntent;
 ```
 
-Defined in: [rxio/src/trusted-write/trusted-write-scope.ts:53](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/trusted-write/trusted-write-scope.ts#L53)
+Defined in: [rxio/src/trusted-write/trusted-write-scope.ts:53](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/trusted-write/trusted-write-scope.ts#L53)
 
 调用点自报的意图
 
@@ -77,7 +77,7 @@ Defined in: [rxio/src/trusted-write/trusted-write-scope.ts:53](https://github.co
 readonly symbol: string;
 ```
 
-Defined in: [rxio/src/trusted-write/trusted-write-scope.ts:50](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/trusted-write/trusted-write-scope.ts#L50)
+Defined in: [rxio/src/trusted-write/trusted-write-scope.ts:50](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/trusted-write/trusted-write-scope.ts#L50)
 
 发起这次写的最内层具名函数
 

@@ -4,7 +4,7 @@ sidebar_label: 'RxDBDependencyInjection⟨T⟩'
 
 # RxDBDependencyInjection`<T>`
 
-Defined in: [rxio-vue/src/rxio-vue.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-vue/src/rxio-vue.ts#L43)
+Defined in: [rxio-vue/src/rxio-vue.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-vue/src/rxio-vue.ts#L43)
 
 [makeRxDBDependencyInjector](/api/rxio-vue/functions/makeRxDBDependencyInjector.md) 产出的一组互相隔离的 provider / injector。
 
@@ -22,7 +22,7 @@ Defined in: [rxio-vue/src/rxio-vue.ts:43](https://github.com/aiao-io/rxio/blob/1
 injectRxDB: () => T | undefined;
 ```
 
-Defined in: [rxio-vue/src/rxio-vue.ts:47](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-vue/src/rxio-vue.ts#L47)
+Defined in: [rxio-vue/src/rxio-vue.ts:47](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-vue/src/rxio-vue.ts#L47)
 
 注入当前已就绪的数据库实例；无 provider 或未就绪时返回 `undefined`。
 
@@ -40,7 +40,7 @@ injectRxDBRef: (quiet?) =>
   | undefined;
 ```
 
-Defined in: [rxio-vue/src/rxio-vue.ts:49](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-vue/src/rxio-vue.ts#L49)
+Defined in: [rxio-vue/src/rxio-vue.ts:49](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-vue/src/rxio-vue.ts#L49)
 
 注入数据库的响应式引用；无 provider 时返回 `undefined`，`quiet` 为真时不告警。
 
@@ -63,7 +63,7 @@ Defined in: [rxio-vue/src/rxio-vue.ts:49](https://github.com/aiao-io/rxio/blob/1
 provideRxDB: (db) => void;
 ```
 
-Defined in: [rxio-vue/src/rxio-vue.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-vue/src/rxio-vue.ts#L45)
+Defined in: [rxio-vue/src/rxio-vue.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-vue/src/rxio-vue.ts#L45)
 
 在当前组件上提供数据库，供其后代注入。
 

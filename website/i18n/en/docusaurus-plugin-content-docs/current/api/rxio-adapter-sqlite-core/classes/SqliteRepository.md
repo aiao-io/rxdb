@@ -4,7 +4,7 @@ sidebar_label: 'SqliteRepository⟨T⟩'
 
 # SqliteRepository`<T>`
 
-Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts#L23)
+Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:23](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts#L23)
 
 操作实体仓库
 
@@ -34,7 +34,7 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:23](htt
 new SqliteRepository<T>(adapter, EntityType): SqliteRepository<T>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:21](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts#L21)
+Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:21](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts#L21)
 
 #### Parameters
 
@@ -59,7 +59,7 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:21]
 protected adapter: RxDBAdapterSqliteBase;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts#L22)
+Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts#L22)
 
 #### Inherited from
 
@@ -73,7 +73,7 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:22]
 readonly EntityType: T;
 ```
 
-Defined in: [rxio/dist/repository/RepositoryBase.d.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/RepositoryBase.d.ts#L20)
+Defined in: [rxio/dist/repository/RepositoryBase.d.ts:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/RepositoryBase.d.ts#L20)
 
 #### Inherited from
 
@@ -87,7 +87,7 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:20](https://github.com/aia
 readonly metadata: EntityMetadata;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:19](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts#L19)
+Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:19](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts#L19)
 
 #### Inherited from
 
@@ -101,7 +101,7 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:19]
 protected readonly rxdb: RxDB;
 ```
 
-Defined in: [rxio/dist/repository/RepositoryBase.d.ts:19](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/RepositoryBase.d.ts#L19)
+Defined in: [rxio/dist/repository/RepositoryBase.d.ts:19](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/RepositoryBase.d.ts#L19)
 
 #### Inherited from
 
@@ -115,7 +115,7 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:19](https://github.com/aia
 protected static _STATIC_METHODS: string[];
 ```
 
-Defined in: [rxio/dist/repository/RepositoryBase.d.ts:29](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/RepositoryBase.d.ts#L29)
+Defined in: [rxio/dist/repository/RepositoryBase.d.ts:29](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/RepositoryBase.d.ts#L29)
 
 子类声明的"静态方法名"清单，用于把 `User.findOne(...)` 这样的方法
 注入到实体类上（[EntityManager.init](/api/rxio/interfaces/EntityManager.md#init) 时挂）。
@@ -139,7 +139,7 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:29](https://github.com/aia
 get static staticMethods(): string[];
 ```
 
-Defined in: [rxio/dist/repository/RepositoryBase.d.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/RepositoryBase.d.ts#L37)
+Defined in: [rxio/dist/repository/RepositoryBase.d.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/RepositoryBase.d.ts#L37)
 
 当前类（含继承链上各层）声明的全部静态方法名
 
@@ -168,7 +168,7 @@ addQueryCache(
 ): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:70](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts#L70)
+Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:70](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts#L70)
 
 添加缓存
 
@@ -196,7 +196,7 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:70]
 count(options): Promise<number>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:65](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts#L65)
+Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:65](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts#L65)
 
 查询实体数量
 
@@ -224,7 +224,7 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:65](htt
 create(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:71](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts#L71)
+Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:71](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts#L71)
 
 创建实体
 
@@ -252,7 +252,7 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:71](htt
 createEntityRef(data): EntityInstanceType<T>;
 ```
 
-Defined in: [rxio/dist/repository/RepositoryBase.d.ts:50](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/RepositoryBase.d.ts#L50)
+Defined in: [rxio/dist/repository/RepositoryBase.d.ts:50](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/RepositoryBase.d.ts#L50)
 
 创建（或复用）一个实体引用
 
@@ -286,7 +286,7 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:50](https://github.com/aia
 find(options): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:58](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts#L58)
+Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:58](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts#L58)
 
 按查询条件读实体，并把结果行合进身份映射。
 
@@ -326,7 +326,7 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:58](htt
 findByRowIds(rowIds, forceRefresh?): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:29](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts#L29)
+Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:29](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts#L29)
 
 #### Parameters
 
@@ -351,7 +351,7 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:29]
 findOne(options): Promise<InstanceType<T> | undefined>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:36](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts#L36)
+Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:36](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts#L36)
 
 #### Parameters
 
@@ -371,7 +371,7 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:36](htt
 get(id): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:24](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts#L24)
+Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:24](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts#L24)
 
 #### Parameters
 
@@ -393,7 +393,7 @@ getEntityRef(id):
   | undefined;
 ```
 
-Defined in: [rxio/dist/repository/RepositoryBase.d.ts:57](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/RepositoryBase.d.ts#L57)
+Defined in: [rxio/dist/repository/RepositoryBase.d.ts:57](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/RepositoryBase.d.ts#L57)
 
 按 ID 在当前进程的实体缓存中查找实体
 
@@ -422,7 +422,7 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:57](https://github.com/aia
 hasEntityRef(id): boolean;
 ```
 
-Defined in: [rxio/dist/repository/RepositoryBase.d.ts:68](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/RepositoryBase.d.ts#L68)
+Defined in: [rxio/dist/repository/RepositoryBase.d.ts:68](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/RepositoryBase.d.ts#L68)
 
 判定当前进程的实体缓存里是否有指定 ID
 
@@ -455,7 +455,7 @@ Defined in: [rxio/dist/repository/RepositoryBase.d.ts:68](https://github.com/aia
 protected mergeQueryCache(sqliteSuccessResult): Promise<InstanceType<T>[]>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:99](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts#L99)
+Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:99](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts#L99)
 
 把结果行合进身份映射：干净实体整行刷新，脏实体逐字段避让未保存的编辑。
 
@@ -491,7 +491,7 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepositoryBase.ts:99]
 remove(entity): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:113](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts#L113)
+Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:113](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts#L113)
 
 删除实体
 
@@ -519,7 +519,7 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:113](ht
 update(entity, patch): Promise<InstanceType<T>>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:91](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts#L91)
+Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:91](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts#L91)
 
 更新实体
 
@@ -548,7 +548,7 @@ Defined in: [rxio-adapter-sqlite-core/src/repository/SqliteRepository.ts:91](htt
 updateEntity(entity, update): void;
 ```
 
-Defined in: [rxio/dist/repository/RepositoryBase.d.ts:80](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/dist/repository/RepositoryBase.d.ts#L80)
+Defined in: [rxio/dist/repository/RepositoryBase.d.ts:80](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/dist/repository/RepositoryBase.d.ts#L80)
 
 用 `update` 覆盖实体字段
 

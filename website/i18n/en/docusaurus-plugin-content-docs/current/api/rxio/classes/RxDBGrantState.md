@@ -1,6 +1,6 @@
 # RxDBGrantState
 
-Defined in: [rxio/src/grants/grant-state.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/grants/grant-state.ts#L37)
+Defined in: [rxio/src/grants/grant-state.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/grants/grant-state.ts#L37)
 
 授权快照的落库行：单行，主键恒为 RXIO\_GRANT\_STATE\_ID
 
@@ -34,7 +34,7 @@ new RxDBGrantState(): RxDBGrantState;
 grants: unknown;
 ```
 
-Defined in: [rxio/src/grants/grant-state.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/grants/grant-state.ts#L43)
+Defined in: [rxio/src/grants/grant-state.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/grants/grant-state.ts#L43)
 
 规范化后的授权（`RxDBGrant[]`），读回时校验
 
@@ -46,7 +46,7 @@ Defined in: [rxio/src/grants/grant-state.ts:43](https://github.com/aiao-io/rxio/
 id: string;
 ```
 
-Defined in: [rxio/src/grants/grant-state.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/grants/grant-state.ts#L39)
+Defined in: [rxio/src/grants/grant-state.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/grants/grant-state.ts#L39)
 
 恒为 RXIO\_GRANT\_STATE\_ID
 
@@ -58,7 +58,7 @@ Defined in: [rxio/src/grants/grant-state.ts:39](https://github.com/aiao-io/rxio/
 source: string;
 ```
 
-Defined in: [rxio/src/grants/grant-state.ts:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/grants/grant-state.ts#L41)
+Defined in: [rxio/src/grants/grant-state.ts:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/grants/grant-state.ts#L41)
 
 快照来源（`RxDBGrantSource`），读回时校验
 
@@ -70,6 +70,6 @@ Defined in: [rxio/src/grants/grant-state.ts:41](https://github.com/aiao-io/rxio/
 updatedAt: Date;
 ```
 
-Defined in: [rxio/src/grants/grant-state.ts:45](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/grants/grant-state.ts#L45)
+Defined in: [rxio/src/grants/grant-state.ts:45](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/grants/grant-state.ts#L45)
 
 取得时间

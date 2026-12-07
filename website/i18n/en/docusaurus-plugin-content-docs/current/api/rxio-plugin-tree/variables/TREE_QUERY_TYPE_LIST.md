@@ -4,7 +4,7 @@
 const TREE_QUERY_TYPE_LIST: readonly ['findDescendants', 'findAncestors', 'countDescendants', 'countAncestors'];
 ```
 
-Defined in: [rxio-plugin-tree/src/constants.ts:19](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-tree/src/constants.ts#L19)
+Defined in: [rxio-plugin-tree/src/constants.ts:19](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-tree/src/constants.ts#L19)
 
 树查询任务类型的**单一来源**。
 

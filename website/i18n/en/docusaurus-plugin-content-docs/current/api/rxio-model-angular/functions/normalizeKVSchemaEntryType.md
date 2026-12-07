@@ -4,7 +4,7 @@
 function normalizeKVSchemaEntryType(type): 'string' | 'number' | 'boolean' | 'date' | 'integer' | undefined;
 ```
 
-Defined in: [rxio-model/dist/entity-table/columns/build-editable-columns.d.ts:47](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/entity-table/columns/build-editable-columns.d.ts#L47)
+Defined in: [rxio-model/dist/entity-table/columns/build-editable-columns.d.ts:47](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/entity-table/columns/build-editable-columns.d.ts#L47)
 
 将实体属性类型归一化为 keyValue Schema 值类型
 

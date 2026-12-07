@@ -5,7 +5,7 @@ const createEntityDialogHeadless: <TResult, TData>(options) => EntityDialogContr
   createEntityDialogController;
 ```
 
-Defined in: [rxio-model/src/entity-dialog/headless.ts:107](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-dialog/headless.ts#L107)
+Defined in: [rxio-model/src/entity-dialog/headless.ts:107](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-dialog/headless.ts#L107)
 
 对话框控制器工厂的 headless 别名。
 

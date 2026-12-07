@@ -1,6 +1,6 @@
 # SyncStateHub
 
-Defined in: [rxio/src/sync-state.ts:164](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L164)
+Defined in: [rxio/src/sync-state.ts:164](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L164)
 
 同步状态汇聚器
 
@@ -28,7 +28,7 @@ const sub = rxdb.syncState.state$.subscribe(state => {
 new SyncStateHub(sources): SyncStateHub;
 ```
 
-Defined in: [rxio/src/sync-state.ts:187](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L187)
+Defined in: [rxio/src/sync-state.ts:187](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L187)
 
 #### Parameters
 
@@ -48,7 +48,7 @@ Defined in: [rxio/src/sync-state.ts:187](https://github.com/aiao-io/rxio/blob/16
 readonly state$: Observable<SyncState>;
 ```
 
-Defined in: [rxio/src/sync-state.ts:180](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L180)
+Defined in: [rxio/src/sync-state.ts:180](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L180)
 
 汇总快照流；订阅即得当前值
 
@@ -62,7 +62,7 @@ Defined in: [rxio/src/sync-state.ts:180](https://github.com/aiao-io/rxio/blob/16
 get snapshot(): SyncState;
 ```
 
-Defined in: [rxio/src/sync-state.ts:183](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L183)
+Defined in: [rxio/src/sync-state.ts:183](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L183)
 
 当前快照，供不便订阅的同步读取场景使用
 
@@ -78,7 +78,7 @@ Defined in: [rxio/src/sync-state.ts:183](https://github.com/aiao-io/rxio/blob/16
 beginRound(): void;
 ```
 
-Defined in: [rxio/src/sync-state.ts:311](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L311)
+Defined in: [rxio/src/sync-state.ts:311](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L311)
 
 一轮回推开始
 
@@ -94,7 +94,7 @@ Defined in: [rxio/src/sync-state.ts:311](https://github.com/aiao-io/rxio/blob/16
 bindPullableRefresh(refresh): () => void;
 ```
 
-Defined in: [rxio/src/sync-state.ts:273](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L273)
+Defined in: [rxio/src/sync-state.ts:273](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L273)
 
 接上「重算待拉数」的执行者，返回解绑函数
 
@@ -126,7 +126,7 @@ Defined in: [rxio/src/sync-state.ts:273](https://github.com/aiao-io/rxio/blob/16
 bindPushableCount(source$): () => void;
 ```
 
-Defined in: [rxio/src/sync-state.ts:228](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L228)
+Defined in: [rxio/src/sync-state.ts:228](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L228)
 
 接上 changelog 路径的待推数流，返回解绑函数
 
@@ -161,7 +161,7 @@ QueryCache 出站数走 [reportOutboxCount](#reportoutboxcount)，不受这里�
 destroy(): void;
 ```
 
-Defined in: [rxio/src/sync-state.ts:350](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L350)
+Defined in: [rxio/src/sync-state.ts:350](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L350)
 
 断开上游订阅；[state$](#state) 保留最后一份快照
 
@@ -177,7 +177,7 @@ Defined in: [rxio/src/sync-state.ts:350](https://github.com/aiao-io/rxio/blob/16
 endRound(): void;
 ```
 
-Defined in: [rxio/src/sync-state.ts:316](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L316)
+Defined in: [rxio/src/sync-state.ts:316](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L316)
 
 一轮回推结束，无论成败
 
@@ -193,7 +193,7 @@ Defined in: [rxio/src/sync-state.ts:316](https://github.com/aiao-io/rxio/blob/16
 reportConflict(report): void;
 ```
 
-Defined in: [rxio/src/sync-state.ts:331](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L331)
+Defined in: [rxio/src/sync-state.ts:331](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L331)
 
 上报一次冲突判定
 
@@ -215,7 +215,7 @@ Defined in: [rxio/src/sync-state.ts:331](https://github.com/aiao-io/rxio/blob/16
 reportError(error): void;
 ```
 
-Defined in: [rxio/src/sync-state.ts:321](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L321)
+Defined in: [rxio/src/sync-state.ts:321](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L321)
 
 上报本轮的一次失败
 
@@ -237,7 +237,7 @@ Defined in: [rxio/src/sync-state.ts:321](https://github.com/aiao-io/rxio/blob/16
 reportOfflineWrite(): void;
 ```
 
-Defined in: [rxio/src/sync-state.ts:305](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L305)
+Defined in: [rxio/src/sync-state.ts:305](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L305)
 
 上报一次离线写入队
 
@@ -258,7 +258,7 @@ Defined in: [rxio/src/sync-state.ts:305](https://github.com/aiao-io/rxio/blob/16
 reportOutboxCount(count): void;
 ```
 
-Defined in: [rxio/src/sync-state.ts:294](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L294)
+Defined in: [rxio/src/sync-state.ts:294](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L294)
 
 上报 QueryCache 路径当前的出站待推数（绝对值）
 
@@ -288,7 +288,7 @@ Defined in: [rxio/src/sync-state.ts:294](https://github.com/aiao-io/rxio/blob/16
 reportRejections(rejections): void;
 ```
 
-Defined in: [rxio/src/sync-state.ts:344](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L344)
+Defined in: [rxio/src/sync-state.ts:344](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L344)
 
 上报一轮推送的被拒列表
 
@@ -315,7 +315,7 @@ Defined in: [rxio/src/sync-state.ts:344](https://github.com/aiao-io/rxio/blob/16
 reportSuccess(): void;
 ```
 
-Defined in: [rxio/src/sync-state.ts:326](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L326)
+Defined in: [rxio/src/sync-state.ts:326](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L326)
 
 上报一轮全程无失败，清掉上一次的错误
 
@@ -331,7 +331,7 @@ Defined in: [rxio/src/sync-state.ts:326](https://github.com/aiao-io/rxio/blob/16
 requestPullableRefresh(): void;
 ```
 
-Defined in: [rxio/src/sync-state.ts:256](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-state.ts#L256)
+Defined in: [rxio/src/sync-state.ts:256](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-state.ts#L256)
 
 请求重算待拉数
 

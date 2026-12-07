@@ -1,6 +1,6 @@
 # PushRepositoryOptions
 
-Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:461](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/VersionManager.interface.ts#L461)
+Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:461](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/VersionManager.interface.ts#L461)
 
 推送仓库选项
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:461](https://git
 batchSize?: number;
 ```
 
-Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:466](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/VersionManager.interface.ts#L466)
+Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:466](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/VersionManager.interface.ts#L466)
 
 单批次推送的最大变更数
 
@@ -30,7 +30,7 @@ Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:466](https://git
 includeRelated?: boolean;
 ```
 
-Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:482](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/VersionManager.interface.ts#L482)
+Defined in: [rxio/src/sync-contract/VersionManager.interface.ts:482](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/VersionManager.interface.ts#L482)
 
 是否包含关联实体（级联同步）
 

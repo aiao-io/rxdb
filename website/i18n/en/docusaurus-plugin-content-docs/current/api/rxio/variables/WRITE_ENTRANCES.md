@@ -16,7 +16,7 @@ const WRITE_ENTRANCES: readonly [
 ];
 ```
 
-Defined in: [rxio/src/trusted-write/write-entrance.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/trusted-write/write-entrance.ts#L28)
+Defined in: [rxio/src/trusted-write/write-entrance.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/trusted-write/write-entrance.ts#L28)
 
 已登记的写入口身份
 

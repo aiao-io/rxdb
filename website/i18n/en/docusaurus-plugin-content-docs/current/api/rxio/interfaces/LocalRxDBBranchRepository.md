@@ -1,6 +1,6 @@
 # LocalRxDBBranchRepository
 
-Defined in: [rxio/src/system/types.local.ts:25](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.local.ts#L25)
+Defined in: [rxio/src/system/types.local.ts:25](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.local.ts#L25)
 
 RxDBBranch 本地仓库接口
 
@@ -12,7 +12,7 @@ RxDBBranch 本地仓库接口
 count(options): Promise<number>;
 ```
 
-Defined in: [rxio/src/system/types.local.ts:37](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.local.ts#L37)
+Defined in: [rxio/src/system/types.local.ts:37](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.local.ts#L37)
 
 count 查询
 
@@ -36,7 +36,7 @@ count 查询
 create(entity): Promise<RxDBBranch>;
 ```
 
-Defined in: [rxio/src/system/types.local.ts:44](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.local.ts#L44)
+Defined in: [rxio/src/system/types.local.ts:44](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.local.ts#L44)
 
 创建实体
 
@@ -60,7 +60,7 @@ Defined in: [rxio/src/system/types.local.ts:44](https://github.com/aiao-io/rxio/
 find(options): Promise<RxDBBranch[]>;
 ```
 
-Defined in: [rxio/src/system/types.local.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.local.ts#L31)
+Defined in: [rxio/src/system/types.local.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.local.ts#L31)
 
 find 查询
 
@@ -84,7 +84,7 @@ find 查询
 remove(entity): Promise<RxDBBranch>;
 ```
 
-Defined in: [rxio/src/system/types.local.ts:62](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.local.ts#L62)
+Defined in: [rxio/src/system/types.local.ts:62](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.local.ts#L62)
 
 删除实体
 
@@ -108,7 +108,7 @@ Defined in: [rxio/src/system/types.local.ts:62](https://github.com/aiao-io/rxio/
 update(entity, patch): Promise<RxDBBranch>;
 ```
 
-Defined in: [rxio/src/system/types.local.ts:52](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.local.ts#L52)
+Defined in: [rxio/src/system/types.local.ts:52](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.local.ts#L52)
 
 更新实体
 

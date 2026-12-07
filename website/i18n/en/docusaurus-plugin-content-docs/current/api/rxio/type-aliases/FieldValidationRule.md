@@ -19,7 +19,7 @@ type FieldValidationRule =
   | 'uuid';
 ```
 
-Defined in: [rxio/src/entity/entity-value.utils.ts:304](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/entity-value.utils.ts#L304)
+Defined in: [rxio/src/entity/entity-value.utils.ts:304](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/entity-value.utils.ts#L304)
 
 [validateFieldValue](/api/rxio/functions/validateFieldValue.md) 可能命中的规则标识。
 

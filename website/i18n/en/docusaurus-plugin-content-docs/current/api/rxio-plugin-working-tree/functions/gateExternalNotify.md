@@ -4,7 +4,7 @@
 function gateExternalNotify<TResult>(request, notify): TResult;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts:70](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts#L70)
+Defined in: [rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts:70](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/external-notify-gate.ts#L70)
 
 判定一次外部更新通知，放行时才执行通知体
 

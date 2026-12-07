@@ -4,7 +4,7 @@
 const Replayer: ForwardRefExoticComponent<ReplayerProps & RefAttributes<ReplayerRef>>;
 ```
 
-Defined in: [rxio-plugin-replay-react/src/replayer.tsx:50](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-replay-react/src/replayer.tsx#L50)
+Defined in: [rxio-plugin-replay-react/src/replayer.tsx:50](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-replay-react/src/replayer.tsx#L50)
 
 会话回放组件：在一个 `div` 里挂核心的 `mountReplayer`，输入变化走 `update()`，卸载时 `destroy()`。
 

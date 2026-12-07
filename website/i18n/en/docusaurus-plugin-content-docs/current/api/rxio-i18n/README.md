@@ -1,6 +1,6 @@
 # rxio-i18n
 
-A framework-independent client internationalization runtime for Aiao RxDB. It handles ICU messages, locale negotiation, date and number formatting, catalog overlays, persistence, diagnostics, and reactive updates.
+A framework-independent client internationalization runtime for Aiao rxio. It handles ICU messages, locale negotiation, date and number formatting, catalog overlays, persistence, diagnostics, and reactive updates.
 
 ## Use in the workspace
 
@@ -66,7 +66,7 @@ pnpm  nx test rxio-i18n --run
 
 Read the [English i18n guide](https://rxio.aiao.io/en/docs/i18n/) and the [Chinese mirror](https://github.com/aiao-io/rxio/blob/main/packages/rxio-i18n/README.zh-CN.md) for remote catalogs and diagnostics.
 
-Aiao RxDB 客户端的响应式国际化运行时。
+Aiao rxio 客户端的响应式国际化运行时。
 
 ## Classes
 

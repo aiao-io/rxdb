@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderService⟨T⟩'
 
 # QueryBuilderService`<T>`
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:101](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L101)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:101](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L101)
 
 QueryBuilder 核心服务
 基于 RxJS 的响应式状态管理
@@ -23,7 +23,7 @@ QueryBuilder 核心服务
 new QueryBuilderService<T>(options?): QueryBuilderService<T>;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:136](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L136)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:136](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L136)
 
 #### Parameters
 
@@ -43,7 +43,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:136]
 readonly query$: Observable<RuleGroup<T>>;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:133](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L133)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:133](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L133)
 
 RxDB Query 格式的 Observable
 
@@ -55,7 +55,7 @@ RxDB Query 格式的 Observable
 readonly rootGroup$: Observable<QueryBuilderRuleGroup<T>>;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:123](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L123)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:123](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L123)
 
 根规则组的 Observable
 
@@ -67,7 +67,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:123]
 readonly state$: Observable<QueryBuilderState<T>>;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:118](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L118)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:118](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L118)
 
 状态变更的 Observable 流
 
@@ -79,7 +79,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:118]
 readonly validation$: Observable<ValidationResult>;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:128](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L128)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:128](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L128)
 
 校验结果的 Observable（规则或字段元数据变化都会重算，结论不变时不重复发射）
 
@@ -91,7 +91,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:128]
 addGroup(parentGroupId?, combinator?): string;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:269](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L269)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:269](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L269)
 
 添加规则组
 
@@ -114,7 +114,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:269]
 addRule(parentGroupId?, rule?): string;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:245](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L245)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:245](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L245)
 
 添加规则
 
@@ -137,7 +137,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:245]
 clear(): void;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:374](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L374)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:374](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L374)
 
 清空所有规则
 
@@ -153,7 +153,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:374]
 destroy(): void;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:381](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L381)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:381](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L381)
 
 销毁服务
 
@@ -169,7 +169,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:381]
 fromRxDBQuery(query): void;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:401](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L401)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:401](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L401)
 
 从 RxDB Query 加载
 
@@ -194,7 +194,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:401]
 getConfig(): QueryBuilderConfig<T>;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:200](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L200)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:200](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L200)
 
 获取当前配置
 
@@ -210,7 +210,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:200]
 getFields(): FieldMetadata[];
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:221](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L221)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:221](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L221)
 
 获取字段列表
 
@@ -226,7 +226,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:221]
 getMaxNestingLevel(): number;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:207](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L207)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:207](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L207)
 
 获取最大嵌套层级
 
@@ -242,7 +242,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:207]
 getOperatorRegistry(): OperatorRegistry;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:236](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L236)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:236](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L236)
 
 获取操作符注册表
 
@@ -258,7 +258,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:236]
 getState(): QueryBuilderState<T>;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:193](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L193)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:193](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L193)
 
 获取当前状态快照
 
@@ -274,7 +274,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:193]
 isValid(): boolean;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:421](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L421)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:421](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L421)
 
 检查当前状态是否有效
 
@@ -294,7 +294,7 @@ moveItem(
 ): void;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:334](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L334)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:334](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L334)
 
 移动规则或组到目标分组的指定位置
 
@@ -318,7 +318,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:334]
 remove(itemId): void;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:319](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L319)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:319](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L319)
 
 删除规则或组
 
@@ -340,7 +340,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:319]
 setFields(fields): void;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:229](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L229)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:229](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L229)
 
 设置字段列表（空列表同样生效：已有规则引用的字段随即按「不存在」校验）。
 已订阅的 validation$ 立即按新字段重算；查询本身不变，rootGroup$ / query$ 不发射。
@@ -363,7 +363,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:229]
 setMaxNestingLevel(level): void;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:214](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L214)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:214](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L214)
 
 动态更新最大嵌套层级
 
@@ -385,7 +385,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:214]
 toRxDBQuery(): RuleGroup<T>;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:391](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L391)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:391](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L391)
 
 获取 RxDB Query 格式
 
@@ -401,7 +401,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:391]
 updateGroupCombinator(groupId, combinator): void;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:310](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L310)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:310](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L310)
 
 更新组的组合器
 
@@ -424,7 +424,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:310]
 updateRule(ruleId, updates): void;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:297](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L297)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:297](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L297)
 
 更新规则
 
@@ -447,7 +447,7 @@ Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:297]
 validate(): ValidationResult;
 ```
 
-Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:411](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L411)
+Defined in: [rxio-model/src/query-builder/services/query-builder.service.ts:411](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/query-builder/services/query-builder.service.ts#L411)
 
 执行校验并返回结果
 

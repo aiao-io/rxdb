@@ -16,7 +16,7 @@ type RxDBBackupArchiveItem =
     };
 ```
 
-Defined in: [rxio/src/backup/backup-archive.ts:47](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/backup/backup-archive.ts#L47)
+Defined in: [rxio/src/backup/backup-archive.ts:47](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/backup/backup-archive.ts#L47)
 
 [RxDBBackupArchiveReader.next](/api/rxio/classes/RxDBBackupArchiveReader.md#next) 的产出。
 

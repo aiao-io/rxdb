@@ -4,7 +4,7 @@
 function flattenDeep<T>(array): T[];
 ```
 
-Defined in: [utils/src/array/flattenDeep.ts:11](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/array/flattenDeep.ts#L11)
+Defined in: [utils/src/array/flattenDeep.ts:11](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/utils/src/array/flattenDeep.ts#L11)
 
 将任意深度的嵌套数组完全扁平化为一维数组
 

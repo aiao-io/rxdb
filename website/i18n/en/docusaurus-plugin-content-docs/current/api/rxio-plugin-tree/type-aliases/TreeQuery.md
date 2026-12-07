@@ -8,7 +8,7 @@ sidebar_label: 'TreeQuery⟨T⟩'
 type TreeQuery<T> = FindDescendantsQuery<T> | FindAncestorsQuery<T> | CountDescendantsQuery<T> | CountAncestorsQuery<T>;
 ```
 
-Defined in: [rxio-plugin-tree/src/query/tree-query.interface.ts:56](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-tree/src/query/tree-query.interface.ts#L56)
+Defined in: [rxio-plugin-tree/src/query/tree-query.interface.ts:56](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-tree/src/query/tree-query.interface.ts#L56)
 
 四支树查询任务的联合。
 

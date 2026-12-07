@@ -9,7 +9,7 @@ const ALIPAY_UNDOCUMENTED_CAPABILITIES: readonly [
 ];
 ```
 
-Defined in: [rxio-adapter-miniprogram/src/hosts/alipay-capability.ts:17](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-miniprogram/src/hosts/alipay-capability.ts#L17)
+Defined in: [rxio-adapter-miniprogram/src/hosts/alipay-capability.ts:17](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-miniprogram/src/hosts/alipay-capability.ts#L17)
 
 支付宝宿主依赖的无文档能力，与矩阵 YAML 里 alipay 的 `undocumented` 逐项一致（单测核对）。
 

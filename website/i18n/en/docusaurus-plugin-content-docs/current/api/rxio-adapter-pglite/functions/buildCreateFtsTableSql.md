@@ -4,7 +4,7 @@
 function buildCreateFtsTableSql(table, fields, options?): string;
 ```
 
-Defined in: [rxio-adapter-pglite/src/fts/create-fts-table.ts:26](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/fts/create-fts-table.ts#L26)
+Defined in: [rxio-adapter-pglite/src/fts/create-fts-table.ts:26](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/fts/create-fts-table.ts#L26)
 
 生成 PostgreSQL FTS 物理结构 DDL：在原表追加 `_fts` `tsvector` 列 + GIN 索引。
 

@@ -1,6 +1,6 @@
 # EdgeInfoWithWeight
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:81](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L81)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:81](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L81)
 
 边信息（带权重）
 
@@ -20,7 +20,7 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:81](https://git
 direction: 'in' | 'out';
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:75](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L75)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:75](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L75)
 
 #### Inherited from
 
@@ -34,7 +34,7 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:75](https://git
 sourceId: string;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:73](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L73)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:73](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L73)
 
 #### Inherited from
 
@@ -48,7 +48,7 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:73](https://git
 targetId: string;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:74](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L74)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:74](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L74)
 
 #### Inherited from
 
@@ -62,4 +62,4 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:74](https://git
 weight: number | null;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:82](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L82)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:82](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L82)

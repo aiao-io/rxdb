@@ -1,6 +1,6 @@
 # rxio-react
 
-React 19 integration for Aiao RxDB. The package provides the database provider, reactive query hooks, graph queries, cursor infinite scrolling, async actions, persisted state, entity-change rendering, and sync state.
+React 19 integration for Aiao rxio. The package provides the database provider, reactive query hooks, graph queries, cursor infinite scrolling, async actions, persisted state, entity-change rendering, and sync state.
 
 ## Install
 
@@ -56,7 +56,7 @@ pnpm  nx test rxio-react --run
 
 Read the [English React guide](https://rxio.aiao.io/en/docs/frameworks/react) and the [Chinese mirror](https://github.com/aiao-io/rxio/blob/main/packages/rxio-react/README.zh-CN.md) for the complete API.
 
-Aiao RxDB 的 React 绑定。
+Aiao rxio 的 React 绑定。
 提供数据库 Provider 和响应式 React Hooks。
 
 ## Interfaces

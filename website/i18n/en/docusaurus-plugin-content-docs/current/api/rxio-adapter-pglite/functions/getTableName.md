@@ -4,7 +4,7 @@
 function getTableName(entityName, namespace?): string;
 ```
 
-Defined in: [rxio-adapter-pglite/src/table-name-resolver.ts:51](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-pglite/src/table-name-resolver.ts#L51)
+Defined in: [rxio-adapter-pglite/src/table-name-resolver.ts:51](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-pglite/src/table-name-resolver.ts#L51)
 
 拼出形如 `"public"."users"` 的完全限定表名（带双引号转义）。
 

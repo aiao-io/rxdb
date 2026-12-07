@@ -4,7 +4,7 @@
 function useEntityForm(options): UseEntityFormResult;
 ```
 
-Defined in: [rxio-model-vue/src/entity-form/headless.ts:17](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-vue/src/entity-form/headless.ts#L17)
+Defined in: [rxio-model-vue/src/entity-form/headless.ts:17](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-vue/src/entity-form/headless.ts#L17)
 
 Vue 表单绑定；深度同步宿主数据并在卸载时释放控制器。
 

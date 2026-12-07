@@ -1,6 +1,6 @@
 # SupabasePendingChangeProbe
 
-Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:113](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/supabase.interface.ts#L113)
+Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:113](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/supabase.interface.ts#L113)
 
 待拉数探针：`rxdb_pending_change_counts()` 的一项入参（US-236）
 
@@ -16,7 +16,7 @@ Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:113](https://github
 readonly afterId: number;
 ```
 
-Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:124](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/supabase.interface.ts#L124)
+Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:124](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/supabase.interface.ts#L124)
 
 游标：只数 id 大于它的日志
 
@@ -28,7 +28,7 @@ Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:124](https://github
 readonly bucket: string | null;
 ```
 
-Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:121](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/supabase.interface.ts#L121)
+Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:121](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/supabase.interface.ts#L121)
 
 分区；数未分区日志时为 `null`
 
@@ -40,7 +40,7 @@ Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:121](https://github
 readonly entity: string;
 ```
 
-Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:118](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/supabase.interface.ts#L118)
+Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:118](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/supabase.interface.ts#L118)
 
 实体名
 
@@ -52,7 +52,7 @@ Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:118](https://github
 readonly excludeIds: readonly number[];
 ```
 
-Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:127](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/supabase.interface.ts#L127)
+Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:127](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/supabase.interface.ts#L127)
 
 本库推上去的远端 id（推送回执写下的 `RxDBChange.remoteId`）：落在范围里的不算
 
@@ -64,6 +64,6 @@ Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:127](https://github
 readonly namespace: string;
 ```
 
-Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:115](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-supabase/src/supabase.interface.ts#L115)
+Defined in: [rxio-adapter-supabase/src/supabase.interface.ts:115](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-supabase/src/supabase.interface.ts#L115)
 
 实体命名空间

@@ -1,6 +1,6 @@
 # RxDBChangeStaticTypes
 
-Defined in: [rxio/src/system/types.ts:617](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L617)
+Defined in: [rxio/src/system/types.ts:617](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L617)
 
 静态类型
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/system/types.ts:617](https://github.com/aiao-io/rxio/blob/
 countOptions: CountOptions<typeof RxDBChange, RxDBChangeRuleGroup>;
 ```
 
-Defined in: [rxio/src/system/types.ts:649](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L649)
+Defined in: [rxio/src/system/types.ts:649](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L649)
 
 查询选项
 
@@ -24,7 +24,7 @@ Defined in: [rxio/src/system/types.ts:649](https://github.com/aiao-io/rxio/blob/
 findAllOptions: FindAllOptions<typeof RxDBChange, RxDBChangeRuleGroup, RxDBChangeOrderByField>;
 ```
 
-Defined in: [rxio/src/system/types.ts:641](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L641)
+Defined in: [rxio/src/system/types.ts:641](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L641)
 
 查询选项
 
@@ -36,7 +36,7 @@ Defined in: [rxio/src/system/types.ts:641](https://github.com/aiao-io/rxio/blob/
 findByCursorOptions: FindByCursorOptions<typeof RxDBChange, RxDBChangeRuleGroup, RxDBChangeOrderByField>;
 ```
 
-Defined in: [rxio/src/system/types.ts:645](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L645)
+Defined in: [rxio/src/system/types.ts:645](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L645)
 
 查询选项
 
@@ -48,7 +48,7 @@ Defined in: [rxio/src/system/types.ts:645](https://github.com/aiao-io/rxio/blob/
 findOneOptions: FindOneOptions<typeof RxDBChange, RxDBChangeRuleGroup, RxDBChangeOrderByField>;
 ```
 
-Defined in: [rxio/src/system/types.ts:637](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L637)
+Defined in: [rxio/src/system/types.ts:637](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L637)
 
 查询选项
 
@@ -60,7 +60,7 @@ Defined in: [rxio/src/system/types.ts:637](https://github.com/aiao-io/rxio/blob/
 findOneOrFailOptions: FindOneOrFailOptions<typeof RxDBChange, RxDBChangeRuleGroup, RxDBChangeOrderByField>;
 ```
 
-Defined in: [rxio/src/system/types.ts:629](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L629)
+Defined in: [rxio/src/system/types.ts:629](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L629)
 
 查询选项
 
@@ -72,7 +72,7 @@ Defined in: [rxio/src/system/types.ts:629](https://github.com/aiao-io/rxio/blob/
 findOptions: FindOptions<typeof RxDBChange, RxDBChangeRuleGroup, RxDBChangeOrderByField>;
 ```
 
-Defined in: [rxio/src/system/types.ts:633](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L633)
+Defined in: [rxio/src/system/types.ts:633](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L633)
 
 查询选项
 
@@ -84,7 +84,7 @@ Defined in: [rxio/src/system/types.ts:633](https://github.com/aiao-io/rxio/blob/
 getOptions: number;
 ```
 
-Defined in: [rxio/src/system/types.ts:625](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L625)
+Defined in: [rxio/src/system/types.ts:625](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L625)
 
 查询选项
 
@@ -96,6 +96,6 @@ Defined in: [rxio/src/system/types.ts:625](https://github.com/aiao-io/rxio/blob/
 idType: number;
 ```
 
-Defined in: [rxio/src/system/types.ts:621](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/system/types.ts#L621)
+Defined in: [rxio/src/system/types.ts:621](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/system/types.ts#L621)
 
 id 类型

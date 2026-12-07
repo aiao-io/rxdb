@@ -4,7 +4,7 @@
 function sortBy(key): (a, b) => number;
 ```
 
-Defined in: [utils/src/array/sortBy.ts:17](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/utils/src/array/sortBy.ts#L17)
+Defined in: [utils/src/array/sortBy.ts:17](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/utils/src/array/sortBy.ts#L17)
 
 创建按直接属性自然升序排列的比较函数
 

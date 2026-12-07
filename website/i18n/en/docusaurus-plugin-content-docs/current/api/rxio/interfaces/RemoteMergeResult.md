@@ -1,6 +1,6 @@
 # RemoteMergeResult
 
-Defined in: [rxio/src/rxio-adapter.ts:52](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L52)
+Defined in: [rxio/src/rxio-adapter.ts:52](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L52)
 
 远端合并一批本地变更之后回传的结果
 
@@ -19,7 +19,7 @@ Defined in: [rxio/src/rxio-adapter.ts:52](https://github.com/aiao-io/rxio/blob/1
 maxChangeId?: number;
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:54](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L54)
+Defined in: [rxio/src/rxio-adapter.ts:54](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L54)
 
 本次远端最大变更 id
 
@@ -31,6 +31,6 @@ Defined in: [rxio/src/rxio-adapter.ts:54](https://github.com/aiao-io/rxio/blob/1
 results: RemoteChangeResult[];
 ```
 
-Defined in: [rxio/src/rxio-adapter.ts:56](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/rxio-adapter.ts#L56)
+Defined in: [rxio/src/rxio-adapter.ts:56](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/rxio-adapter.ts#L56)
 
 每条源变更的结果；必须恰好覆盖调用时传入的全部 `changes`

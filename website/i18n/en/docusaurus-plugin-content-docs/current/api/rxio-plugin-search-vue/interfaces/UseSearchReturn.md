@@ -1,6 +1,6 @@
 # UseSearchReturn
 
-Defined in: [rxio-plugin-search-vue/src/use-search.ts:72](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search-vue/src/use-search.ts#L72)
+Defined in: [rxio-plugin-search-vue/src/use-search.ts:72](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search-vue/src/use-search.ts#L72)
 
 [useSearch](/api/rxio-plugin-search-vue/functions/useSearch.md) 返回值。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-search-vue/src/use-search.ts:72](https://github.com/aia
 clear: () => void;
 ```
 
-Defined in: [rxio-plugin-search-vue/src/use-search.ts:93](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search-vue/src/use-search.ts#L93)
+Defined in: [rxio-plugin-search-vue/src/use-search.ts:93](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search-vue/src/use-search.ts#L93)
 
 清空查询并回到 idle
 
@@ -28,7 +28,7 @@ Defined in: [rxio-plugin-search-vue/src/use-search.ts:93](https://github.com/aia
 error: Readonly<Ref<SearchExecutionError | undefined>>;
 ```
 
-Defined in: [rxio-plugin-search-vue/src/use-search.ts:87](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search-vue/src/use-search.ts#L87)
+Defined in: [rxio-plugin-search-vue/src/use-search.ts:87](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search-vue/src/use-search.ts#L87)
 
 最近一次执行错误（只读）。
 
@@ -40,7 +40,7 @@ Defined in: [rxio-plugin-search-vue/src/use-search.ts:87](https://github.com/aia
 hasMore: Readonly<Ref<boolean>>;
 ```
 
-Defined in: [rxio-plugin-search-vue/src/use-search.ts:89](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search-vue/src/use-search.ts#L89)
+Defined in: [rxio-plugin-search-vue/src/use-search.ts:89](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search-vue/src/use-search.ts#L89)
 
 是否还有下一页（只读）。
 
@@ -52,7 +52,7 @@ Defined in: [rxio-plugin-search-vue/src/use-search.ts:89](https://github.com/aia
 loadMore: () => Promise<void>;
 ```
 
-Defined in: [rxio-plugin-search-vue/src/use-search.ts:91](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search-vue/src/use-search.ts#L91)
+Defined in: [rxio-plugin-search-vue/src/use-search.ts:91](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search-vue/src/use-search.ts#L91)
 
 加载下一页；无更多时 no-op
 
@@ -68,7 +68,7 @@ Defined in: [rxio-plugin-search-vue/src/use-search.ts:91](https://github.com/aia
 query: Ref<string>;
 ```
 
-Defined in: [rxio-plugin-search-vue/src/use-search.ts:74](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search-vue/src/use-search.ts#L74)
+Defined in: [rxio-plugin-search-vue/src/use-search.ts:74](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search-vue/src/use-search.ts#L74)
 
 可读写查询词；支持 `v-model` 与直接赋值。这是**唯一**可写的输出。
 
@@ -80,7 +80,7 @@ Defined in: [rxio-plugin-search-vue/src/use-search.ts:74](https://github.com/aia
 results: Readonly<Ref<readonly SearchResult[]>>;
 ```
 
-Defined in: [rxio-plugin-search-vue/src/use-search.ts:83](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search-vue/src/use-search.ts#L83)
+Defined in: [rxio-plugin-search-vue/src/use-search.ts:83](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search-vue/src/use-search.ts#L83)
 
 当前结果。
 
@@ -98,7 +98,7 @@ UI 与真实句柄永久分叉。Angular 用只读 `Signal`、React 只返回值
 retry: () => void;
 ```
 
-Defined in: [rxio-plugin-search-vue/src/use-search.ts:95](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search-vue/src/use-search.ts#L95)
+Defined in: [rxio-plugin-search-vue/src/use-search.ts:95](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search-vue/src/use-search.ts#L95)
 
 在 error 状态下以最后一次查询词重试
 
@@ -114,6 +114,6 @@ Defined in: [rxio-plugin-search-vue/src/use-search.ts:95](https://github.com/aia
 state: Readonly<Ref<SearchState>>;
 ```
 
-Defined in: [rxio-plugin-search-vue/src/use-search.ts:85](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-search-vue/src/use-search.ts#L85)
+Defined in: [rxio-plugin-search-vue/src/use-search.ts:85](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-search-vue/src/use-search.ts#L85)
 
 当前状态（只读，见 [UseSearchReturn.results](#results)）。

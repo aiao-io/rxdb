@@ -26,7 +26,7 @@ type MetadataValidationRule =
   | 'reservedName';
 ```
 
-Defined in: [rxio/src/entity/metadata-validate.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/entity/metadata-validate.ts#L42)
+Defined in: [rxio/src/entity/metadata-validate.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/entity/metadata-validate.ts#L42)
 
 注册期元数据校验规则。
 

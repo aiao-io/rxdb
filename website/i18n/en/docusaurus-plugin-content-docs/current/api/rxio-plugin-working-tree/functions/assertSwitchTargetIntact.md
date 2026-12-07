@@ -4,7 +4,7 @@
 function assertSwitchTargetIntact(executor, targetBranchId): Promise<void>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/switch-branch-options.ts:138](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/switch-branch-options.ts#L138)
+Defined in: [rxio-plugin-working-tree/src/working-tree/switch-branch-options.ts:138](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/switch-branch-options.ts#L138)
 
 校验**目标**分支的提交图可达完好（FR-051、SC-013）。
 

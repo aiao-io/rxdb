@@ -1,6 +1,6 @@
 # WaSqliteVfsConfig
 
-Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:24](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L24)
+Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:24](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L24)
 
 wa-sqlite VFS 的只读能力与加载配置。
 
@@ -12,7 +12,7 @@ wa-sqlite VFS 的只读能力与加载配置。
 readonly async: boolean;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:34](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L34)
+Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:34](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L34)
 
 是否支持 asyncify wasm 构建。
 
@@ -24,7 +24,7 @@ Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:34](https://github.
 readonly jsContext: boolean;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:40](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L40)
+Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:40](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L40)
 
 是否支持 Window 等普通 JavaScript 上下文。
 
@@ -36,7 +36,7 @@ Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:40](https://github.
 readonly multipleConnections: boolean;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:42](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L42)
+Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:42](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L42)
 
 是否支持多个连接共享同一存储。
 
@@ -48,7 +48,7 @@ Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:42](https://github.
 readonly name: SupportVFS;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:26](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L26)
+Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:26](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L26)
 
 VFS 预设名称。
 
@@ -60,7 +60,7 @@ VFS 预设名称。
 readonly sharedWorker: boolean;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:38](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L38)
+Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:38](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L38)
 
 是否支持 SharedWorker。
 
@@ -72,7 +72,7 @@ Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:38](https://github.
 readonly sync: boolean;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:32](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L32)
+Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:32](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L32)
 
 是否支持同步 wasm 构建。
 
@@ -84,7 +84,7 @@ Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:32](https://github.
 readonly vfsModule: () => Promise<WaSqliteVfsFactory>;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:28](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L28)
+Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:28](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L28)
 
 加载上游 VFS 工厂。
 
@@ -103,7 +103,7 @@ readonly vfsOptions?: Readonly<{
 }>;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:30](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L30)
+Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:30](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L30)
 
 传给 VFS 工厂的固定选项。
 
@@ -115,6 +115,6 @@ Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:30](https://github.
 readonly worker: boolean;
 ```
 
-Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:36](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L36)
+Defined in: [rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts:36](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-wa-sqlite/src/sqlite-load.utils.ts#L36)
 
 是否支持 dedicated Worker。

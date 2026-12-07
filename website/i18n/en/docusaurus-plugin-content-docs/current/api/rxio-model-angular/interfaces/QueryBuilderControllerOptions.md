@@ -4,7 +4,7 @@ sidebar_label: 'QueryBuilderControllerOptions⟨T⟩'
 
 # QueryBuilderControllerOptions`<T>`
 
-Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:26](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/headless.d.ts#L26)
+Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:26](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/headless.d.ts#L26)
 
 创建查询状态机的选项。
 
@@ -26,7 +26,7 @@ Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:26](https://gi
 config?: QueryBuilderConfig<T>;
 ```
 
-Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:31](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/query-builder.service.d.ts#L31)
+Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:31](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/query-builder.service.d.ts#L31)
 
 配置选项
 
@@ -42,7 +42,7 @@ Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:3
 fields?: FieldMetadata[];
 ```
 
-Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/query-builder.service.d.ts#L27)
+Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/query-builder.service.d.ts#L27)
 
 字段元数据
 
@@ -58,7 +58,7 @@ Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:2
 i18n?: ModelI18n;
 ```
 
-Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:15](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/query-builder.service.d.ts#L15)
+Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:15](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/query-builder.service.d.ts#L15)
 
 文案运行时。
 
@@ -74,7 +74,7 @@ Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:1
 initialQuery?: RuleGroup<T>;
 ```
 
-Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:23](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/query-builder.service.d.ts#L23)
+Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:23](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/query-builder.service.d.ts#L23)
 
 初始 RxDB Query
 
@@ -90,7 +90,7 @@ Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:2
 initialState?: QueryBuilderState<T>;
 ```
 
-Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:19](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/query-builder.service.d.ts#L19)
+Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:19](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/query-builder.service.d.ts#L19)
 
 初始查询状态
 
@@ -106,7 +106,7 @@ Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:1
 operatorRegistry?: OperatorRegistry;
 ```
 
-Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:35](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/query-builder.service.d.ts#L35)
+Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:35](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/query-builder.service.d.ts#L35)
 
 自定义操作符注册表
 
@@ -122,7 +122,7 @@ Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:3
 queryConverter?: QueryConverter<T>;
 ```
 
-Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:43](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/query-builder.service.d.ts#L43)
+Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:43](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/query-builder.service.d.ts#L43)
 
 自定义转换器
 
@@ -138,7 +138,7 @@ Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:4
 readonly readonly?: boolean;
 ```
 
-Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:27](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/headless.d.ts#L27)
+Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:27](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/headless.d.ts#L27)
 
 ---
 
@@ -148,7 +148,7 @@ Defined in: [rxio-model/dist/query-builder/services/headless.d.ts:27](https://gi
 validationService?: ValidationService;
 ```
 
-Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:39](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/dist/query-builder/services/query-builder.service.d.ts#L39)
+Defined in: [rxio-model/dist/query-builder/services/query-builder.service.d.ts:39](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/dist/query-builder/services/query-builder.service.d.ts#L39)
 
 自定义校验服务
 

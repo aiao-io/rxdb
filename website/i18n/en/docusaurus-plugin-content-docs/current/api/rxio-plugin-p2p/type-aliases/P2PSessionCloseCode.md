@@ -12,7 +12,7 @@ type P2PSessionCloseCode =
   | 'transport_failed';
 ```
 
-Defined in: [rxio-plugin-p2p/src/session/errors.ts:18](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-p2p/src/session/errors.ts#L18)
+Defined in: [rxio-plugin-p2p/src/session/errors.ts:18](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-p2p/src/session/errors.ts#L18)
 
 会话结束的原因。
 

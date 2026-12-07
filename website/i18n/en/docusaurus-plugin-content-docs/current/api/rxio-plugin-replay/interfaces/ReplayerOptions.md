@@ -1,6 +1,6 @@
 # ReplayerOptions
 
-Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:11](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/replayer/mount-replayer.ts#L11)
+Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:11](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/replayer/mount-replayer.ts#L11)
 
 回放器的输入（`git show 2e820521:specs/005-us-909-session-replay/contracts/replayer-component.md` §1）。
 
@@ -12,7 +12,7 @@ Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:11](https://githu
 readonly initialTime?: number;
 ```
 
-Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:17](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/replayer/mount-replayer.ts#L17)
+Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:17](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/replayer/mount-replayer.ts#L17)
 
 就绪后落在的时刻：相对会话起点的 ms，默认 0。
 
@@ -24,7 +24,7 @@ Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:17](https://githu
 readonly onCommitRestore?: (event) => void;
 ```
 
-Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:21](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/replayer/mount-replayer.ts#L21)
+Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:21](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/replayer/mount-replayer.ts#L21)
 
 点 commit 标记恢复之后的结果。
 
@@ -46,7 +46,7 @@ Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:21](https://githu
 readonly onTimeChange?: (timeMs) => void;
 ```
 
-Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:19](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/replayer/mount-replayer.ts#L19)
+Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:19](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/replayer/mount-replayer.ts#L19)
 
 时刻变化（跳转、播放中逐帧、播完）。
 
@@ -68,7 +68,7 @@ Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:19](https://githu
 readonly replay: ReplayManager;
 ```
 
-Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:13](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/replayer/mount-replayer.ts#L13)
+Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:13](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/replayer/mount-replayer.ts#L13)
 
 读事件、读标记、恢复到 commit 的来源，通常是 `rxdb.replay`。
 
@@ -80,6 +80,6 @@ Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:13](https://githu
 readonly sessionId: string;
 ```
 
-Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:15](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/replayer/mount-replayer.ts#L15)
+Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:15](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/replayer/mount-replayer.ts#L15)
 
 要回放的会话。

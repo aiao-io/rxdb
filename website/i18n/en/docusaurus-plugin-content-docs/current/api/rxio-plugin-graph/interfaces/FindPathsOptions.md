@@ -4,7 +4,7 @@ sidebar_label: 'FindPathsOptions⟨T, U, V⟩'
 
 # FindPathsOptions`<T, U, V>`
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:237](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L237)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:237](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L237)
 
 图路径查询选项（基础）
 
@@ -24,7 +24,7 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:237](https://gi
 direction?: "in" | "out" | "both";
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:259](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L259)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:259](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L259)
 
 查询方向
 
@@ -46,7 +46,7 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:259](https://gi
 edgeWhere?: V;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:291](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L291)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:291](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L291)
 
 边约束条件
 应用于路径上的所有边
@@ -69,7 +69,7 @@ edgeWhere: `{ weight: { max: 10 } }`;
 fromId: EntityStaticType<T, 'idType'>;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:245](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L245)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:245](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L245)
 
 源节点 ID
 
@@ -81,7 +81,7 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:245](https://gi
 limit?: number;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:298](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L298)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:298](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L298)
 
 最多返回的路径数。
 
@@ -103,7 +103,7 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:298](https://gi
 maxDepth?: number;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:270](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L270)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:270](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L270)
 
 最大搜索深度（防止过度搜索）
 
@@ -130,7 +130,7 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:270](https://gi
 toId: EntityStaticType<T, 'idType'>;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:250](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L250)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:250](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L250)
 
 目标节点 ID
 
@@ -142,7 +142,7 @@ Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:250](https://gi
 where?: U;
 ```
 
-Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:276](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/rxio-plugin-graph/src/graph-repository.interface.ts#L276)
+Defined in: [rxio-plugin-graph/src/graph-repository.interface.ts:276](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/rxio-plugin-graph/src/graph-repository.interface.ts#L276)
 
 节点约束条件
 应用于路径上的所有中间节点

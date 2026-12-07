@@ -4,7 +4,7 @@
 const boardEnMessages: object;
 ```
 
-Defined in: [rxio-plugin-board/src/i18n/messages.ts:264](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-board/src/i18n/messages.ts#L264)
+Defined in: [rxio-plugin-board/src/i18n/messages.ts:264](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-board/src/i18n/messages.ts#L264)
 
 看板英文目录；`satisfies` 保证与中文目录键集合完全一致。
 值不使用 ASCII 单引号（ICU 引号字符），避免与消息格式控制符冲突。
@@ -236,7 +236,7 @@ Defined in: [rxio-plugin-board/src/i18n/messages.ts:264](https://github.com/aiao
 #### shell.startup.eyebrow \{#shellstartupeyebrow\}
 
 ```ts
-"shell.startup.eyebrow": string = 'RxDB local-first board';
+"shell.startup.eyebrow": string = 'rxio local-first board';
 ```
 
 #### shell.startup.fileLabel \{#shellstartupfilelabel\}

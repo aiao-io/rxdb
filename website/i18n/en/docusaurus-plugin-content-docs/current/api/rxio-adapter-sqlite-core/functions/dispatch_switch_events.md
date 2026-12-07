@@ -4,7 +4,7 @@
 function dispatch_switch_events(adapter, switchAction, tableSet?): Promise<void>;
 ```
 
-Defined in: [rxio-adapter-sqlite-core/src/version/execute\_switch\_actions.ts:136](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-adapter-sqlite-core/src/version/execute_switch_actions.ts#L136)
+Defined in: [rxio-adapter-sqlite-core/src/version/execute\_switch\_actions.ts:136](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-adapter-sqlite-core/src/version/execute_switch_actions.ts#L136)
 
 发送 switch 操作对应的本地事件
 

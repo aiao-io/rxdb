@@ -4,7 +4,7 @@
 function mountReplayer(host, options): ReplayerHandle;
 ```
 
-Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:333](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-replay/src/replayer/mount-replayer.ts#L333)
+Defined in: [rxio-plugin-replay/src/replayer/mount-replayer.ts:336](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-replay/src/replayer/mount-replayer.ts#L336)
 
 在 `host` 里渲染一个会话的回放器：rrweb 回放、播放 / 暂停、时间轴、commit 标记（点了恢复工作树）与恢复结果。
 

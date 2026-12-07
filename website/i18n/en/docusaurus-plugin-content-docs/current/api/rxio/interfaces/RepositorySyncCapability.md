@@ -1,6 +1,6 @@
 # RepositorySyncCapability
 
-Defined in: [rxio/src/sync-contract/sync-type-utils.ts:95](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/sync-type-utils.ts#L95)
+Defined in: [rxio/src/sync-contract/sync-type-utils.ts:95](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/sync-type-utils.ts#L95)
 
 某个同步类型的同步能力
 
@@ -12,7 +12,7 @@ Defined in: [rxio/src/sync-contract/sync-type-utils.ts:95](https://github.com/ai
 readonly offlineWrite: boolean;
 ```
 
-Defined in: [rxio/src/sync-contract/sync-type-utils.ts:116](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/sync-type-utils.ts#L116)
+Defined in: [rxio/src/sync-contract/sync-type-utils.ts:116](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/sync-type-utils.ts#L116)
 
 远端不可达时能否先落本地、恢复连接后重放
 
@@ -30,7 +30,7 @@ Defined in: [rxio/src/sync-contract/sync-type-utils.ts:116](https://github.com/a
 readonly pull: boolean;
 ```
 
-Defined in: [rxio/src/sync-contract/sync-type-utils.ts:97](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/sync-type-utils.ts#L97)
+Defined in: [rxio/src/sync-contract/sync-type-utils.ts:97](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/sync-type-utils.ts#L97)
 
 能否从远端拉取
 
@@ -42,7 +42,7 @@ Defined in: [rxio/src/sync-contract/sync-type-utils.ts:97](https://github.com/ai
 readonly push: boolean;
 ```
 
-Defined in: [rxio/src/sync-contract/sync-type-utils.ts:106](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio/src/sync-contract/sync-type-utils.ts#L106)
+Defined in: [rxio/src/sync-contract/sync-type-utils.ts:106](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio/src/sync-contract/sync-type-utils.ts#L106)
 
 能否走 changelog 推送管道（`remoteAdapter.mergeChanges`）
 

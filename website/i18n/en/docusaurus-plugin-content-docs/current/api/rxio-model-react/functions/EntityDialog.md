@@ -4,7 +4,7 @@
 function EntityDialog(__namedParameters): Element;
 ```
 
-Defined in: [rxio-model-react/src/entity-dialog/entity-dialog.tsx:41](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model-react/src/entity-dialog/entity-dialog.tsx#L41)
+Defined in: [rxio-model-react/src/entity-dialog/entity-dialog.tsx:41](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model-react/src/entity-dialog/entity-dialog.tsx#L41)
 
 对话框外壳组件：标题栏（拖拽 / 全屏 / 关闭）+ 八向缩放 + 内容投影。
 

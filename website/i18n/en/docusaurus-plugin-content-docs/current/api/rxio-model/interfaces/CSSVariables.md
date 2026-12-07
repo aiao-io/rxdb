@@ -1,6 +1,6 @@
 # CSSVariables
 
-Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:8](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-theme.ts#L8)
+Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:8](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-theme.ts#L8)
 
 daisyUI 主题 CSS 变量集合
 
@@ -12,7 +12,7 @@ daisyUI 主题 CSS 变量集合
 base100: string;
 ```
 
-Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:12](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-theme.ts#L12)
+Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:12](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-theme.ts#L12)
 
 base-100 面板背景色
 
@@ -24,7 +24,7 @@ base-100 面板背景色
 base200: string;
 ```
 
-Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:14](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-theme.ts#L14)
+Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:14](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-theme.ts#L14)
 
 base-200 次级背景色
 
@@ -36,7 +36,7 @@ base-200 次级背景色
 base300: string;
 ```
 
-Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:16](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-theme.ts#L16)
+Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:16](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-theme.ts#L16)
 
 base-300 边框/分隔线颜色
 
@@ -48,7 +48,7 @@ base-300 边框/分隔线颜色
 baseContent: string;
 ```
 
-Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:18](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-theme.ts#L18)
+Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:18](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-theme.ts#L18)
 
 基础内容文字色
 
@@ -60,7 +60,7 @@ Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:18](https://githu
 primary: string;
 ```
 
-Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:20](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-theme.ts#L20)
+Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:20](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-theme.ts#L20)
 
 主色调
 
@@ -72,7 +72,7 @@ Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:20](https://githu
 primaryContent: string;
 ```
 
-Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:22](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-theme.ts#L22)
+Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:22](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-theme.ts#L22)
 
 主色调上的文字颜色
 
@@ -84,7 +84,7 @@ Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:22](https://githu
 radiusBox: string;
 ```
 
-Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:24](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-theme.ts#L24)
+Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:24](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-theme.ts#L24)
 
 圆角尺寸
 
@@ -96,6 +96,6 @@ Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:24](https://githu
 rootBg: string;
 ```
 
-Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:10](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-model/src/entity-table/vtable/table-theme.ts#L10)
+Defined in: [rxio-model/src/entity-table/vtable/table-theme.ts:10](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-model/src/entity-table/vtable/table-theme.ts#L10)
 
 根背景色

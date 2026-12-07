@@ -4,7 +4,7 @@
 function trackWorkingTreeQuery<T>(emit, isEmpty, run): Promise<T>;
 ```
 
-Defined in: [rxio-plugin-working-tree/src/working-tree/async-state.ts:250](https://github.com/aiao-io/rxio/blob/167a80d18ca198420019dc8763fe1830c1472443/packages/rxio-plugin-working-tree/src/working-tree/async-state.ts#L250)
+Defined in: [rxio-plugin-working-tree/src/working-tree/async-state.ts:250](https://github.com/aiao-io/rxio/blob/6bdf2e75e204555a2a076bf4ebbc77001cd623ad/packages/rxio-plugin-working-tree/src/working-tree/async-state.ts#L250)
 
 跑一次查询，沿途发出 loading → success | empty | error。
 
