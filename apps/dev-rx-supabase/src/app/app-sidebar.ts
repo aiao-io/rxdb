@@ -22,7 +22,7 @@ import { BranchManager } from './branch-manager';
           aria-label="sidebar toggle"
         >
           <svg [lucideIcon]="Database" size="16"></svg>
-          <span id="logo-name">RxDB</span>
+          <span id="logo-name">AiaoRX</span>
         </button>
       </div>
       <button class="btn btn-ghost btn-sm" (click)="app.toggleSidebar()" aria-label="sidebar toggle">
